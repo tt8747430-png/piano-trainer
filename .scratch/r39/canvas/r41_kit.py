@@ -298,7 +298,8 @@ def ROOTGRID(lst='roots'):
     return f'<div role="radiogroup" aria-label="Root" style="display: flex; flex-direction: column; gap: 8px">{track("a")}{track("b")}</div>'
 def _BSHEET(cond, title, body, done='Done', close='closeSheet', head=None):  # head: the title as drawn (a chord's raised extension), title still its name
     return f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><style>[role=dialog].nos > * {{ flex-shrink: 0 }}</style><div onClick="{{{{{close}}}}}" style="position: absolute; inset: 0; z-index: 60; background: rgba(51,41,33,.32)"></div><section role="dialog" aria-modal="true" aria-label="{title}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 86%; overflow-y: auto; border-radius: 22px 22px 0 0; background: {PAGE}; padding: 6px 16px 40px; display: flex; flex-direction: column; gap: 16px" class="nos"><div style="align-self: center; width: 36px; height: 5px; border-radius: 3px; background: {LINE}"></div><div style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 36px"><span style="font-size: 17px; font-weight: 600">{head or title}</span><button type="button" onClick="{{{{{close}}}}}" style="position: absolute; right: 0; height: 44px; padding: 0 4px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 17px; font-weight: 600">{done}</button></div>{body}</section></sc-if>'
-def BSHEET(cond, title, body, done='Done', tall=False, back='', maxh='', close='closeSheet', head=None):
+def BSHEET(cond, title, body, done='Done', tall=False, back='', maxh='', close='closeSheet', head=None, minh=''):
+    # minh: the height a sheet holds while a page inside it is turned (the app's holdTallest, as an iOS detent)
     # back: a sub-page's Back before its title; maxh: a cap other than 86% (a sheet over a bar that stays in reach)
     # done=None: a sheet whose foot closes it (Sort and filter's Show n) carries no second way out in its head;
     # tall: a sheet that keeps its full height while its list changes (Search, a chord type's list)
@@ -311,6 +312,8 @@ def BSHEET(cond, title, body, done='Done', tall=False, back='', maxh='', close='
         t = t.replace('max-height: 86%', 'max-height: ' + maxh, 1)
     if tall:
         t = t.replace('max-height: 86%;', 'height: 86%; box-sizing: border-box;', 1)
+    if minh:
+        t = t.replace('z-index: 61;', f'z-index: 61; min-height: min({minh}, 86%); box-sizing: border-box;', 1)
     return re.sub(r'<button[^>]*>' + '</button>', '', t, count=1) if done is None else t
 # A thing's Settings over its page, never a page of its own (owner, 2026-11-20: "why dont we do such things like the
 # app settings in such popup window"): on a laptop the app Settings' window (centred on the window, 720 wide, 48 under
