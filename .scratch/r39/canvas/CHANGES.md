@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · e1dadf00 · the Genos card's group names (Main, Intro, Ending/rit.) 12/16 as the app, its lamps level with the app's (they stood 1 to 2 high) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 3afed512 · the band's Tempo pill "100 BPM" one phrase, 106 wide as the app (its binding and BPM were two flex items, 108) · ChordPlayerLaptop · **pending**
 
 ## Changes
