@@ -617,16 +617,17 @@ export function ChordPlayer({
       onSelect: inProgressions,
     },
   ]
-  /** Save (the draft kept, or the sheet in hand named) and Discard draft, last. */
+  /** Save as my chord sheet…, the sheet in hand named, right after the sheets (the board's `_saveasact`). */
+  const saveAsAct: MenuAction = {
+    key: 'save-as',
+    group: 'save-as',
+    unnamed: true,
+    label: t('chordPlayer.saveAs'),
+    hidden: sheetId !== undefined,
+    onSelect: onSaveAs,
+  }
+  /** Save (the draft kept) and Discard draft, last. */
   const draftActs: MenuAction[] = [
-    {
-      key: 'save-as',
-      group: 'draft',
-      unnamed: true,
-      label: t('chordPlayer.saveAs'),
-      hidden: sheetId !== undefined,
-      onSelect: onSaveAs,
-    },
     {
       key: 'save-draft',
       label: t('chordPlayer.draft.save'),
@@ -792,7 +793,7 @@ export function ChordPlayer({
                       <ChevronGlyph className="ml-1 inline-block align-[1px]" />
                     </span>
                   }
-                  actions={[...sheetActs, ...draftActs]}
+                  actions={[...sheetActs, saveAsAct, ...draftActs]}
                 />
                 {/* The board's state beside the name: a draft in honey ink, Live after a grass dot. */}
                 <span
@@ -964,7 +965,7 @@ export function ChordPlayer({
                 <ChevronGlyph className="text-on-band-soft" />
               </>
             }
-            actions={[...sheetActs, ...fileActs, ...draftActs]}
+            actions={[...sheetActs, saveAsAct, ...fileActs, ...draftActs]}
           />
           <BandTransport
             playing={playing}
