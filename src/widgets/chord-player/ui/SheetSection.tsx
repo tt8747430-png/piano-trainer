@@ -146,7 +146,7 @@ export const SheetSection = memo(function SheetSection({
                 section.repeats >= SECTION_REPEATS.max ? SECTION_REPEATS.min : section.repeats + 1,
             })
           }
-          aria-label={t('chordPlayer.repeat')}
+          aria-label={t('chordPlayer.plays', { count: section.repeats })}
           title={t('chordPlayer.repeat')}
           className={PILL}
         >
@@ -160,7 +160,6 @@ export const SheetSection = memo(function SheetSection({
               const next = order[(order.indexOf(section.variation) + 1) % order.length]
               if (next !== undefined) onChange(index, { variation: next })
             }}
-            aria-label={t('chordPlayer.variation')}
             title={t('chordPlayer.variation')}
             className={PILL}
           >
@@ -170,7 +169,7 @@ export const SheetSection = memo(function SheetSection({
         <button
           type="button"
           onClick={() => onDelete(index)}
-          aria-label={t('chordPlayer.deleteSection')}
+          aria-label={t('chordPlayer.deleteNamed', { name })}
           title={t('chordPlayer.deleteSection')}
           className="grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted"
         >

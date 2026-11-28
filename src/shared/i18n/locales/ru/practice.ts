@@ -874,6 +874,7 @@ export const practice: LocaleResources['practice'] = {
     },
     section: 'Раздел',
     repeat: 'Повтор',
+    plays: 'Играет ×{{count}}',
     times: '× {{count}}',
     fewer: 'Меньше раз',
     moreTimes: 'Больше раз',
@@ -887,6 +888,7 @@ export const practice: LocaleResources['practice'] = {
     duplicateSection: 'Дублировать раздел',
     sectionDuplicated: 'Раздел продублирован',
     deleteSection: 'Удалить раздел',
+    deleteNamed: 'Удалить: {{name}}',
     sectionDeleted: 'Удалено: {{name}}',
     wrongBar_one:
       'В такте {{bar}} {{count}} доля, а не {{beats}}: нажмите, чтобы задать длительности',

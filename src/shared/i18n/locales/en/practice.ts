@@ -901,6 +901,7 @@ export const practice = {
     },
     section: 'Section',
     repeat: 'Repeat',
+    plays: 'Plays ×{{count}}',
     times: '× {{count}}',
     fewer: 'Fewer times',
     moreTimes: 'More times',
@@ -912,6 +913,7 @@ export const practice = {
     duplicateSection: 'Duplicate section',
     sectionDuplicated: 'Section duplicated',
     deleteSection: 'Delete section',
+    deleteNamed: 'Delete {{name}}',
     sectionDeleted: 'Deleted {{name}}',
     wrongBar_one: 'Bar {{bar}} holds {{count}} beat, not {{beats}}: tap to set its chords’ lengths',
     wrongBar_other:
