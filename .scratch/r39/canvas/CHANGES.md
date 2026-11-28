@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · de2379a2 · Shortcuts lists Type a new chord · A – G under Edit the chord, app too · ChordPlayerLaptop · **pending**
+
 - 2026-11-28 · 6fad8ab8 · the wrong-length mark's 44 reach at -20, the app's (it was -22) · ChordPlayer, ChordPlayerLaptop · **pending**
 
 ## Changes
