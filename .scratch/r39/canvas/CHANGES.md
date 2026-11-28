@@ -8,7 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · 173c7f72 · the chord's sheet titled by the chord (Am), as the app and Chordify (it read "Bar 1 · Am") · ChordPlayer, ChordPlayerLaptop · **pending**
+- 2026-11-28 · d122b8bc · the chord's sheet titled as its tile, extension raised (G⁷), app too; kit BSHEET and POPOVER take head; dead selTitle gone · ChordPlayer, ChordPlayerLaptop · **pending**
+
 
 - 2026-11-28 · 368cd34b · Save of a draft toasts "Saved My verse and chorus", as the app (silent) · ChordPlayer, ChordPlayerLaptop · **pending**
 
