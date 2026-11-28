@@ -8,10 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · 49157b92 · "+" adds the section's last chord as a new bar, picked, brought up with its sheet; the phone's chart keeps room under its last rows while the chord sheet is open, so the last chord comes up too (app too) · ChordPlayer, ChordPlayerLaptop · pending
-
 ## Changes
 
+- 2026-11-28 · 49157b92 · "+" adds the section's last chord as a new bar, picked, brought up with its sheet; the phone's chart keeps room under its last rows while the chord sheet is open, so the last chord comes up too (app too) · ChordPlayer, ChordPlayerLaptop · v909
 - 2026-11-28 · e6647cab · a laptop's chord low in the chart comes up before its sheet opens under it, where the room under it is short of 448, as the app (it flipped above) · ChordPlayerLaptop · v908
 - 2026-11-28 · c3ec783d · a phone's chord comes up 16 under the chart's top before its sheet rises, as the app's reveal (the chord picked was hidden under its own sheet) · ChordPlayer · v908
 - 2026-11-28 · b335b44d · a chord's Suggested chords are the app's: the key's chords likeliest first (C F G Am Dm G7 Em) less the chord picked · ChordPlayer, ChordPlayerLaptop · v908
