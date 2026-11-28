@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · HASH · the phone's sheet-name button 44 tall, as the app (its ⌄ held a 28 line and made it 45, the page 1 lower) · ChordPlayer · **pending**
+- 2026-11-28 · db787ce4 · the phone's sheet-name button 44 tall, as the app (its ⌄ held a 28 line and made it 45, the page 1 lower) · ChordPlayer · **pending**
 - 2026-11-28 · e142f56c · the phone's sheet name and its ⌄ one run of text (⌄ after the last word), the state beside a one-line name, under a longer one; app too · ChordPlayer · **pending**
 - 2026-11-28 · 3e6def1a · Save to my progressions and Open in Progressions hidden on a sheet with no chords (New sheet), as the app · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 1c635e79 · each section's chord grid named "Chords of Verse", as the app's list · ChordPlayer, ChordPlayerLaptop · **pending**
