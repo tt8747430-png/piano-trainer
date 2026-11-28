@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 9bc95f5e · States: A shared sheet that cannot open, A chart with no chords, each the app's toast · ChordPlayer, ChordPlayerLaptop · **pending**
+
 ## Changes
 
 - 2026-11-28 · 84548d94 · States: A link that opens no sheet, the sheet in hand kept and the app's words toasted · ChordPlayer, ChordPlayerLaptop · v920
