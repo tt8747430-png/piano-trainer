@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · 187a3723 · a chord's box dims to brightness .95 under a pointer, as the head's pills, app too · ChordPlayer, ChordPlayerLaptop · **pending**
+- 2026-11-28 · 187a3723 · a chord's box dims to brightness .95 under a pointer, as the head's pills, app too; + fills on hover as the app's · ChordPlayer, ChordPlayerLaptop · **pending**
 
 - 2026-11-28 · d122b8bc · the chord's sheet titled as its tile, extension raised (G⁷), app too; kit BSHEET and POPOVER take head; dead selTitle gone · ChordPlayer, ChordPlayerLaptop · **pending**
 
