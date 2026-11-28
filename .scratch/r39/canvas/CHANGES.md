@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · b28aad08 · the + tiles' padding 0, as the app's buttons (the browser's 1 and 6 stood off the grid) · ChordPlayer, ChordPlayerLaptop · pending
+
 ## Changes
 
 - 2026-11-28 · 49157b92 · "+" adds the section's last chord as a new bar, picked, brought up with its sheet; the phone's chart keeps room under its last rows while the chord sheet is open, so the last chord comes up too (app too) · ChordPlayer, ChordPlayerLaptop · v909
