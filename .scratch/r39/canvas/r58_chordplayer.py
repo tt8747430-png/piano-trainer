@@ -466,8 +466,8 @@ PHPAGES77 = (DRAWER77('cpPhExpOn', 'Export', EXPROWS77) + DRAWER77('cpPhChartOn'
 # open their wheels under their pills
 # one card of rows: Repeats with its stepper at the row's end, Count-in under its name; on a phone the metronome's
 # switch too (Flat's Playback options: the laptop has the metronome in the band)
-_OPTS = GROUP(('step', 'Repeats', 'optRepL', 'optRepDn', 'optRepUp', None, True), ('seg', 'Count-in', 'cntSeg'), bg=SHEET)
-_OPTSP = GROUP(('step', 'Repeats', 'optRepL', 'optRepDn', 'optRepUp', None, True), ('seg', 'Count-in', 'cntSeg'), ('toggle', 'Metronome', 'metSw', 'metTog'), bg=SHEET)
+_OPTS = GROUP(('step', 'Repeats', 'optRepL', 'optRepDn', 'optRepUp', None, True, {'less': 'Fewer times', 'more': 'More times'}), ('seg', 'Count-in', 'cntSeg'), bg=SHEET)
+_OPTSP = GROUP(('step', 'Repeats', 'optRepL', 'optRepDn', 'optRepUp', None, True, {'less': 'Fewer times', 'more': 'More times'}), ('seg', 'Count-in', 'cntSeg'), ('toggle', 'Metronome', 'metSw', 'metTog'), bg=SHEET)
 # Playback options hold the sound too (owner, 2026-11-28: "why audio is not under playback options"): what plays and
 # how it sounds in one place, the speaker opening it on a phone
 OPTSND = lambda opts: f'<div style="display: flex; flex-direction: column; gap: 24px">{opts}{SOUND77}</div>'
