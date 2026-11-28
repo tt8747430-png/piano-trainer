@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 7e377f04 · Share's Copy link closes the sheet and toasts "Link copied", as the app (its words changed, the sheet left open) · ChordPlayer, ChordPlayerLaptop · **pending**
+
 ## Changes
 
 - 2026-11-28 · 9f7c6499 · no "Metronome: on" toast on the band's metronome, no "Connected: Genos" on Try again, as the app · ChordPlayer, ChordPlayerLaptop · v917
