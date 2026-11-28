@@ -270,9 +270,8 @@ CP58 = CP58.replace("states: [{ l: 'Following the Genos', bg: follow ? '#332921'
 assert 'Genos minimized' in CP58
 
 # the sheet's name opens the sheets: the last opened first, as it opens on (a chart opens where it was left)
-CHEVD20 = CHEV_D
 TITLE76 = (f'<button type="button" data-menuroot-anchor onClick="{{{{openSheets}}}}" aria-label="Chord sheet: {{{{sheetsL}}}}. Open another" style="flex: 0 1 auto; min-width: 0; min-height: 44px; margin: -8px 0; padding: 8px 0; border: 0; background: transparent; color: {INK}; font: inherit; text-align: left">'
-           f'<span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; font-size: 22px; line-height: 28px; font-weight: 600">{{{{sheetsL}}}}<span aria-hidden="true" style="display: inline-block; margin-left: 4px; vertical-align: 1px; color: {SOFT}">{CHEVD20}</span></span></button>')
+           f'<span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; font-size: 22px; line-height: 28px; font-weight: 600">{{{{sheetsL}}}}<span aria-hidden="true" style="display: inline-block; margin-left: 4px; vertical-align: 1px; line-height: 0; color: {SOFT}">{CHEV_D}</span></span></button>')
 
 
 # the Genos, three sizes: Full (every control), Compact (Start/Stop and Main A–D in a row), Minimized (a pill)
