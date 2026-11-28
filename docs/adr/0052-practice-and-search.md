@@ -186,11 +186,14 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     in, and the chord sounding in full where it is shown (`LiveKeyboard`'s `sound`, in place of the voicing's own
     keys): its root or slash bass in the left hand, its tones an octave above; kept in sight (`inView`). Play turns
     to Stop, a square, as it is pressed.
-  - **The chord's sheet** hangs under its chord on a laptop (a 460 popover) and is a sheet on a phone that stands
-    on the keys (`SheetContent`'s `foot`: it and its scrim end at their top, the keys lit with the chord and
-    playable while it changes, 16 under its last row): Chord, Bass note, Duration in a white card, Suggested chords
-    (the key's, likeliest first, less the chord picked) under a sentence-case head, then Delete · Duplicate ·
-    Play from here.
+  - **The chord's sheet** hangs under its chord on a laptop (a 460 popover, over it where its 420 would pass the
+    screen's foot: the kit's `sideBy`, the boards' ANCHOR) and is a sheet on a phone that stands on the keys
+    (`SheetContent`'s `foot`: it and its scrim end at their top, the keys lit with the chord and playable while it
+    changes, 16 under its last row): Chord, Bass note, Duration in a white card, Suggested chords (the key's,
+    likeliest first, less the chord picked) under a sentence-case head, then Delete · Duplicate · Play from here.
+    As it opens the chord comes up (`revealChord`): on a phone the least scroll that stands it 16 over the sheet,
+    the chart keeping room under its last rows while the sheet is open; on a laptop only where the room under it is
+    short. "+" adds the section's last chord, picks it and opens its sheet at it (`standAt`).
   - **The Genos** (`ArrangerStrip`) while Follow a MIDI arranger is on: in the rail's panel it is in its place (no
     size controls, its title on one line); over the keys it is Compact (a 64 row, Start/Stop as its glyph and Main
     A–D at 44), Full (Intro, Main, Break and Ending under its head, each group named in sentence case) or
