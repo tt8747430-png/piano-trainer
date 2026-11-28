@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · (this commit) · a section's grip a button named and tipped Move Verse, as the app's DragHandle (a bare span before) · ChordPlayer, ChordPlayerLaptop · **pending**
+- 2026-11-28 · d8d53173 · a section's grip a button named and tipped Move Verse, as the app's DragHandle (a bare span before) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 0b382f1d · the keys a Keyboard group of named key buttons (C3, F sharp 2), one Tab stop on the lowest key fully shown, as the app's PianoKeyboard (a picture before) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · a83b6320 · Loop named Loop the Verse (no L) and the metronome's tip its state alone, as the app; HDRTRANSPORT and PHTRANSPORT take loop_name, loop_key, met_more · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · c342029a · ☰'s pages at a phone page's sizes again (Chart's heads 16, as the app); Tempo's steps named Slower by 10 … Faster by 10 (kit NUDGE); the kit's root grid 17 and 10 round, on the type and corner scales, as the app's RootGrid · ChordPlayer, ChordPlayerLaptop, Metronome(Laptop), Exercise(Laptop), Intervals(Laptop), Lesson(Laptop), PlayChromatic/PlayExercise/PlayProgression/PlayWalk(Laptop), Progression(Laptop) · **pending**
