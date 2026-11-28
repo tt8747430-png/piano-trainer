@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 2d028c9b · the chord sheet's Chord symbol field (typed chords), live, its “Fq” isn’t a chord error; States: A chord typed, A symbol it cannot read · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · e07c9f73 · States: MIDI access blocked, A browser with no MIDI, each the app's arranger line (Try again on blocked); ☰'s MIDI value No device / Blocked / Not available, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 455da78a · Repeats' − and + named Fewer times and More times, as the app (Less, More) · ChordPlayer, ChordPlayerLaptop · **pending**
 
