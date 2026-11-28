@@ -1016,6 +1016,7 @@ export const practice: LocaleResources['practice'] = {
       redo: 'Вернуть',
       chords: 'Перейти между аккордами',
       edit: 'Изменить аккорд',
+      type: 'Набрать новый аккорд',
       length: 'Изменить длительность',
       move: 'Взять или опустить аккорд',
       remove: 'Удалить аккорд',

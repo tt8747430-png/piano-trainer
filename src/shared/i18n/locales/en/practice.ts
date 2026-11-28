@@ -1030,6 +1030,7 @@ export const practice = {
       redo: 'Redo',
       chords: 'Move between chords',
       edit: 'Edit the chord',
+      type: 'Type a new chord',
       length: 'Change its length',
       move: 'Pick up or drop the chord',
       remove: 'Delete the chord',
