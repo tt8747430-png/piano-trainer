@@ -267,6 +267,8 @@ export const ChordTile = memo(function ChordTile({
           // are cropped like that or hidden because not enough space").
           shown === 1 ? 'px-1' : 'px-2',
           lit ? 'bg-primary/35' : 'bg-card',
+          // It answers a pointer as the section head's pills do.
+          'transition-[filter] duration-150 ease-out hover:brightness-95',
           lit || selected
             ? 'shadow-[0_0_0_2px_var(--color-honey-ring)]'
             : 'shadow-[0_0_0_1px_var(--color-border)]',
