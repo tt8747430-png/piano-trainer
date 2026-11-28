@@ -255,7 +255,7 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
       cntSeg: seg(['Off', '1 bar', '2 bars'], st.cnt77 ?? '1 bar', (l) => set({ cnt77: l })),
       metSw: st.met77 === 'on' ? 'true' : 'false', metSwBg: st.met77 === 'on' ? '#44684A' : '#DAD1C8', metSwX: st.met77 === 'on' ? 22 : 2, metTog: () => set({ met77: st.met77 === 'on' ? 'off' : 'on' }),
       hdMet: () => { const n = st.met77 === 'on' ? 'off' : 'on'; set({ met77: n, toastT: 'Metronome: ' + n }); }, hdMetTip: 'Metronome: ' + (st.met77 === 'on' ? 'on' : 'off'), hdMetOff: st.met77 !== 'on',
-      hdLoop: () => set({ loop77: !st.loop77, toastT: st.loop77 ? 'Loop off' : 'Looping the Verse' }), hdLoopOn: st.loop77 ? 'true' : 'false', hdLoopPh: st.loop77 ? '#A8551F' : '#332921', hdLoopTip: st.loop77 ? 'Stop looping the Verse' : 'Loop the Verse',
+      hdLoop: () => set({ loop77: !st.loop77 }), hdLoopOn: st.loop77 ? 'true' : 'false', hdLoopPh: st.loop77 ? '#A8551F' : '#332921', hdLoopTip: st.loop77 ? 'Stop looping the Verse' : 'Loop the Verse',
       // Key, the twelve in sight as the app's (the kit's ROOTGRID, a key one of the pickers): a key taken moves the chart
       keyRoots: rootGrid(k, (i) => set({ key: i, sheet: null, secs: SECS.map(([m, n, r, bars]) => [m, n, r, bars.map((cs) => cs.map((c) => trp(c, i - k)))]) })),
       // as the app's randomSheet: each bar a chord of the key, likeliest first in the pool, with Undo
