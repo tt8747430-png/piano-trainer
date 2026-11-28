@@ -353,7 +353,7 @@ def GENOS77(pos, wide):
 # the band's pills after the transport: what the sheet plays in (Key, from the transport's own pill), at (Tempo) and
 # how (Style), each opening its popover under it; MIDI last, as the Player's band
 BPILL = lambda lab, val, act, x: (f'<button type="button" aria-label="{lab}: {val}" data-tip="{lab}" aria-haspopup="dialog" aria-expanded="{{{{{x}}}}}" onClick="{{{{{act}}}}}" style="flex: none; height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 20px; background: {ONB}; color: {BAND}; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 4px; cursor: pointer">'
-                                  f'{val}<span aria-hidden="true" style="display: flex">{CHEV_D}</span></button>')
+                                  f'<span>{val}</span><span aria-hidden="true" style="display: flex">{CHEV_D}</span></button>')
 _tr = HDRTRANSPORT(play_off='playOff', key_word='Key')
 _mi = _tr.index('<button type="button" aria-label="MIDI keyboard"')
 TRANSPORT77 = (_tr[:_mi]
