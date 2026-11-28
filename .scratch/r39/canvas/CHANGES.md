@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · (this commit) · ☰'s pages at a phone page's sizes again (Chart's heads 16, as the app); Tempo's steps named Slower by 10 … Faster by 10 (kit NUDGE); the kit's root grid 17 and 10 round, on the type and corner scales, as the app's RootGrid · ChordPlayer, ChordPlayerLaptop, Metronome(Laptop), Exercise(Laptop), Intervals(Laptop), Lesson(Laptop), PlayChromatic/PlayExercise/PlayProgression/PlayWalk(Laptop), Progression(Laptop) · **pending**
+- 2026-11-28 · c342029a · ☰'s pages at a phone page's sizes again (Chart's heads 16, as the app); Tempo's steps named Slower by 10 … Faster by 10 (kit NUDGE); the kit's root grid 17 and 10 round, on the type and corner scales, as the app's RootGrid · ChordPlayer, ChordPlayerLaptop, Metronome(Laptop), Exercise(Laptop), Intervals(Laptop), Lesson(Laptop), PlayChromatic/PlayExercise/PlayProgression/PlayWalk(Laptop), Progression(Laptop) · **pending**
 - 2026-11-28 · c833d4a7 · the name menu's sheet in hand and recent sheets are checkbox items, the open one checked, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 603ec5e4 · the laptop's sheet-name button named "Chord sheet: New chord sheet. Open another", as the app's · ChordPlayerLaptop · **pending**
 - 2026-11-28 · e766e54a · the band's popovers (Playback options, Key, Tempo, Style, MIDI) open at their control whatever the sheet's name, as the app (fixed lefts stood 24 to 29 off on New sheet) · ChordPlayerLaptop · **pending**
