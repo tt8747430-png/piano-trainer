@@ -27,7 +27,7 @@ export function SectionSheet({
   const { t } = useTranslation('practice')
   const name = t(`chordPlayer.sections.${section.kind}`)
   return (
-    <Sheet at={{ width: 'w-95' }} open={open} onOpenChange={onOpenChange}>
+    <Sheet at={{ width: 'w-95', tall: 380 }} open={open} onOpenChange={onOpenChange}>
       <SheetContent title={name}>
         <div className="flex flex-col gap-4 lg:gap-3">
           <SheetCard>

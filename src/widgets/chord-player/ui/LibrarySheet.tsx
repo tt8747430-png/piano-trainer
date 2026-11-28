@@ -195,7 +195,7 @@ export function LibrarySheet({
   return (
     <>
       {laptop ? (
-        <Sheet at={{ width: 'w-80' }} open={open} onOpenChange={onOpenChange}>
+        <Sheet at={{ width: 'w-80', tall: 156 }} open={open} onOpenChange={onOpenChange}>
           <SheetContent title={t('chordPlayer.library')} tall>
             {body}
           </SheetContent>
