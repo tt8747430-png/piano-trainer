@@ -910,6 +910,7 @@ export const practice = {
     sectionOpen_one: '{{name}}, once: its settings',
     sectionOpen_other: '{{name}}, ×{{count}}: its settings',
     duplicateSection: 'Duplicate section',
+    sectionDuplicated: 'Section duplicated',
     deleteSection: 'Delete section',
     sectionDeleted: 'Deleted {{name}}',
     wrongBar_one: 'Bar {{bar}} holds {{count}} beat, not {{beats}}: tap to set its chords’ lengths',

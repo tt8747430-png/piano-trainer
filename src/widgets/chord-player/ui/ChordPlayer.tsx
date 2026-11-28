@@ -1159,6 +1159,8 @@ export function ChordPlayer({
           onDuplicate={() => {
             hand.edit((sheet) => duplicateSection(sheet, opened))
             setOpened(null)
+            // The copy lands after the section, often out of sight on a phone: said, as the board's.
+            say(t('chordPlayer.sectionDuplicated'))
           }}
         />
       ) : null}

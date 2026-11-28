@@ -885,6 +885,7 @@ export const practice: LocaleResources['practice'] = {
     sectionOpen_many: '{{name}}, ×{{count}}: настройки',
     sectionOpen_other: '{{name}}, ×{{count}}: настройки',
     duplicateSection: 'Дублировать раздел',
+    sectionDuplicated: 'Раздел продублирован',
     deleteSection: 'Удалить раздел',
     sectionDeleted: 'Удалено: {{name}}',
     wrongBar_one:
