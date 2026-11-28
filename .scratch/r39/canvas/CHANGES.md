@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · (this commit) · Audio keeps one instrument on: the last part on greyed with its reason, Volume only for the parts on, as the app; kit GROUP toggle takes a disabled state · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 9bc95f5e · States: A shared sheet that cannot open, A chart with no chords, each the app's toast · ChordPlayer, ChordPlayerLaptop · **pending**
 
 ## Changes
