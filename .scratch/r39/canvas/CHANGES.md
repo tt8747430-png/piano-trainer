@@ -8,13 +8,12 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · 5dc68785 · a phone's chord comes up 16 over its sheet's top, no further (it went to the chart's top, scrolling the chart away), as the app · ChordPlayer · pending
-- 2026-11-28 · 1ace9c30 · Fold the panel and the panel's chord chips padding 0, as the app's buttons · ChordPlayerLaptop, PlayerDesk, EditorLaptop, EditorDraftLaptop · pending
-- 2026-11-28 · 1d2175b9 · the section's sheet placed by its real 176 (it flipped over its head as if 380, the height before Loop this section went), app too · ChordPlayerLaptop · pending
-- 2026-11-28 · b28aad08 · the + tiles' padding 0, as the app's buttons (the browser's 1 and 6 stood off the grid) · ChordPlayer, ChordPlayerLaptop · pending
-
 ## Changes
 
+- 2026-11-28 · 5dc68785 · a phone's chord comes up 16 over its sheet's top, no further (it went to the chart's top, scrolling the chart away), as the app · ChordPlayer · v910
+- 2026-11-28 · 1ace9c30 · Fold the panel and the panel's chord chips padding 0, as the app's buttons · ChordPlayerLaptop, PlayerDesk, EditorLaptop, EditorDraftLaptop · v910
+- 2026-11-28 · 1d2175b9 · the section's sheet placed by its real 176 (it flipped over its head as if 380, the height before Loop this section went), app too · ChordPlayerLaptop · v910
+- 2026-11-28 · b28aad08 · the + tiles' padding 0, as the app's buttons (the browser's 1 and 6 stood off the grid) · ChordPlayer, ChordPlayerLaptop · v910
 - 2026-11-28 · 49157b92 · "+" adds the section's last chord as a new bar, picked, brought up with its sheet; the phone's chart keeps room under its last rows while the chord sheet is open, so the last chord comes up too (app too) · ChordPlayer, ChordPlayerLaptop · v909
 - 2026-11-28 · e6647cab · a laptop's chord low in the chart comes up before its sheet opens under it, where the room under it is short of 448, as the app (it flipped above) · ChordPlayerLaptop · v908
 - 2026-11-28 · c3ec783d · a phone's chord comes up 16 under the chart's top before its sheet rises, as the app's reveal (the chord picked was hidden under its own sheet) · ChordPlayer · v908
