@@ -354,7 +354,7 @@ def GENOS77(pos, wide):
 # how (Style), each opening its popover under it; MIDI last, as the Player's band
 BPILL = lambda lab, val, act, x: (f'<button type="button" aria-label="{lab}: {val}" data-tip="{lab}" aria-haspopup="dialog" aria-expanded="{{{{{x}}}}}" onClick="{{{{{act}}}}}" style="flex: none; height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 20px; background: {ONB}; color: {BAND}; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 4px; cursor: pointer">'
                                   f'<span>{val}</span><span aria-hidden="true" style="display: flex">{CHEV_D}</span></button>')
-_tr = HDRTRANSPORT(play_off='playOff', key_word='Key')
+_tr = HDRTRANSPORT(play_off='playOff', key_word='Key', loop_name='{{hdLoopTip}}', loop_key='', met_more='')
 _mi = _tr.index('<button type="button" aria-label="MIDI keyboard"')
 TRANSPORT77 = (_tr[:_mi]
                + BPILL('Tempo', '{{bpmL}} BPM', 'bandTempo', 'tempoX') + BPILL('Style', '{{styleL}}', 'bandStyle', 'styleX') + _tr[_mi:])
@@ -443,7 +443,7 @@ lm77 = (f'<div data-menuroot style="position: absolute; inset: 0; display: flex;
 # the phone: Flat's phone header (←, the transport, the keys, ☰), the chart under it with its name, the Genos over the keys
 PHHDR77 = (f'<header data-band style="flex: none; position: relative; z-index: 20; box-sizing: border-box; padding: 0 8px; background: linear-gradient({LINE}, {LINE}) 8px 100% / calc(100% - 16px) 1px no-repeat, {SHEET}; color: {INK}">'
            f'<div style="height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 4px"><a href="Main.dc.html" aria-label="Back" data-tip="Back" style="{_PB}; text-decoration: none">{ARROWLI}</a>'
-           + PHTRANSPORT('playOff') + PHKEYSBTN
+           + PHTRANSPORT('playOff', loop_name='{{hdLoopTip}}') + PHKEYSBTN
            + f'<button type="button" aria-label="Menu" data-tip="Menu" aria-haspopup="dialog" aria-expanded="{{{{phMenuX}}}}" onClick="{{{{phMenu}}}}" style="{_PB}; color: {{{{phMenuFg}}}}">{MENUI}</button></div></header>')
 ph77 = (PHHDR77
         + f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 16px">{SHOWSTATES()}{CHART59(8, 8, 60, 21, 2, TITLE76)}<sc-if value="{{{{cpChordRoomOn}}}}" hint-placeholder-val="{{{{false}}}}"><div aria-hidden="true" style="flex: none; height: 70dvh"></div></sc-if></main>'
