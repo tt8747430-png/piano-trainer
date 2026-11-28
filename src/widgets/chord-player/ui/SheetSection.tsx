@@ -6,7 +6,7 @@ import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
 import { cn, useElementSize, useMediaQuery } from '@/shared/lib'
-import { DragHandle } from '@/shared/ui'
+import { DragHandle, standAt } from '@/shared/ui'
 import {
   sectionBars,
   sectionChords,
@@ -253,13 +253,18 @@ export const SheetSection = memo(function SheetSection({
               aria-label={t('chordPlayer.addChord', { name })}
               title={t('chordPlayer.addChord', { name })}
               onClick={() => {
+                const at = chords.length
                 acts.add(index)
-                // The chord added comes up as its sheet opens over it, as a chord tapped does.
+                // The chord added is picked, then its sheet opens at it, the chord brought up as a tap
+                // brings it (a laptop's popover on the side its place leaves room on).
                 requestAnimationFrame(() => {
                   const added =
                     list.current?.querySelectorAll<HTMLElement>('[aria-roledescription]')
-                  const last = added?.[added.length - 1]
-                  if (last) revealChord(last)
+                  const tile = added?.[added.length - 1]
+                  if (!tile) return
+                  standAt(tile)
+                  revealChord(tile)
+                  acts.open({ section: index, index: at })
                 })
               }}
               className={cn(

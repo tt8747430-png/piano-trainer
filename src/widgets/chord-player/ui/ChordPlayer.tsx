@@ -354,7 +354,7 @@ export function ChordPlayer({
       quality: shown.key.minor ? 'min' : 'maj',
     }
     inSection(section, (each) => insertChord(each, sectionChords(each).length, last, meter))
-    openAt({ section, index: chords.length })
+    setPicked({ section, index: chords.length })
   })
   // Held for good, so the sheet's sections and chords render again only for what they show.
   const acts = useMemo<TileActs & { add(section: number): void }>(

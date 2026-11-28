@@ -22,15 +22,16 @@ const SHEET_ROOM = 448
  * of the sheet's, and Delete and Play from here are never past the screen's foot.
  */
 export function revealChord(tile: HTMLElement) {
-  // After the sheet's state is drawn: on a phone the chart has the room under its last rows then.
-  requestAnimationFrame(() => {
-    if (
-      matchMedia(LAPTOP).matches &&
-      innerHeight - tile.getBoundingClientRect().bottom >= SHEET_ROOM
-    )
-      return
-    tile.scrollIntoView({ block: 'start', behavior: motionReduced() ? 'instant' : 'smooth' })
-  })
+  // A laptop's chord comes up at once, so its popover opens on the side its new place leaves room on.
+  if (matchMedia(LAPTOP).matches) {
+    if (innerHeight - tile.getBoundingClientRect().bottom < SHEET_ROOM)
+      tile.scrollIntoView({ block: 'start', behavior: 'instant' })
+    return
+  }
+  // A phone's after the sheet's state is drawn: the chart has the room under its last rows then.
+  requestAnimationFrame(() =>
+    tile.scrollIntoView({ block: 'start', behavior: motionReduced() ? 'instant' : 'smooth' }),
+  )
 }
 
 /** The arrows that move between the sheet's chords. */

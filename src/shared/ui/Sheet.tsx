@@ -98,6 +98,8 @@ export interface SheetAt {
   readonly align?: 'start' | 'center' | 'end'
   /** Its width class: 320 (`w-80`), 380 (`w-95`, the default), 420 (`w-105`), 460 (`w-115`), 520 (`w-130`). */
   readonly width?: string
+  /** The height it takes, as the boards' `ANCHOR` is told: 160 unless it says. */
+  readonly tall?: number
 }
 
 /** What a popover stands at: the control itself, or a stand-in for one about to go (`justPressed`). */
@@ -119,6 +121,18 @@ function alignBy(anchor: Anchor | null): 'start' | 'end' {
   if (anchor === null) return 'start'
   const { left, right } = anchor.getBoundingClientRect()
   return left + right < window.innerWidth ? 'start' : 'end'
+}
+
+/**
+ * The side of its control a popover opens on when the control does not say (the boards' `ANCHOR`):
+ * under it, or over it where its height and 24 more would pass the screen's foot and there is more
+ * room above, so a chord in the chart's last row opens its sheet over the chart, whole.
+ */
+function sideBy(anchor: Anchor | null, tall = 160): 'top' | 'bottom' {
+  if (anchor === null) return 'bottom'
+  const { top, bottom } = anchor.getBoundingClientRect()
+  const under = window.innerHeight - bottom
+  return bottom + 4 + tall > window.innerHeight - 24 && top > under ? 'top' : 'bottom'
 }
 
 const PRESSABLE = 'button, a[href], [role=button], [role=menuitem], [role=option], [role=row]'
@@ -152,6 +166,16 @@ const justPressed = (): Anchor | null => {
       return (gone ? back : control).getBoundingClientRect()
     },
   }
+}
+/**
+ * A sheet opened next stands at `control`, as if it were pressed: what a press just made (the chord
+ * "+" adds) is where its sheet opens, not the control that made it.
+ */
+export function standAt(control: Element) {
+  pressed = control
+  opener = control
+  behind = null
+  pressedAt = performance.now()
 }
 function notePress(target: EventTarget | null) {
   if (!(target instanceof Element)) return
@@ -241,6 +265,7 @@ export function Sheet({
           value={{
             ...at,
             align: at.align ?? alignBy(anchor),
+            side: at.side ?? sideBy(anchor, at.tall),
             anchor: open === undefined ? null : anchor,
           }}
         >
@@ -331,7 +356,7 @@ export function SheetContent({
     return (
       <PopoverContent
         ref={holdTallestPopped}
-        side={popped.side ?? 'bottom'}
+        side={popped.side}
         align={popped.align ?? 'start'}
         sideOffset={4}
         // It keeps the side it was given and grows no taller than the room there, scrolling inside.

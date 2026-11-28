@@ -109,7 +109,7 @@ export function ChordDialog({
     onChord(next)
   }
   return (
-    <Sheet at={{ width: 'w-115' }} open={open} onOpenChange={onOpenChange}>
+    <Sheet at={{ width: 'w-115', tall: 420 }} open={open} onOpenChange={onOpenChange}>
       <SheetContent title={printedChord(chord)} {...(foot === undefined ? {} : { foot })}>
         {/* 16 apart in a phone's sheet, 12 in a laptop's popover, as the board's BSHEET and POPOVER. */}
         <div className="flex flex-col gap-4 lg:gap-3">
