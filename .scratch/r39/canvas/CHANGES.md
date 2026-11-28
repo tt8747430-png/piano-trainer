@@ -8,11 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · ad78c127 · Audio keeps one instrument on: the last part on greyed with its reason, Volume only for the parts on, as the app; kit GROUP toggle takes a disabled state · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-28 · 9bc95f5e · States: A shared sheet that cannot open, A chart with no chords, each the app's toast · ChordPlayer, ChordPlayerLaptop · **pending**
 
 ## Changes
 
+- 2026-11-28 · ad78c127 · Audio keeps one instrument on: the last part on greyed with its reason, Volume only for the parts on, as the app; kit GROUP toggle takes a disabled state · ChordPlayer, ChordPlayerLaptop · v921
+- 2026-11-28 · 9bc95f5e · States: A shared sheet that cannot open, A chart with no chords, each the app's toast · ChordPlayer, ChordPlayerLaptop · v921
 - 2026-11-28 · 84548d94 · States: A link that opens no sheet, the sheet in hand kept and the app's words toasted · ChordPlayer, ChordPlayerLaptop · v920
 - 2026-11-28 · 463dd718 · Save of a Live sheet's draft toasts "Saved for everyone with the link" (offline "Saved here. Sent when you’re back online."), as the app · ChordPlayer, ChordPlayerLaptop · v919
 - 2026-11-28 · 7e377f04 · Share's Copy link closes the sheet and toasts "Link copied", as the app (its words changed, the sheet left open) · ChordPlayer, ChordPlayerLaptop · v918
