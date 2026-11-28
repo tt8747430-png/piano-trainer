@@ -127,7 +127,7 @@ export function ChordDialog({
           ) : null}
           {/* Musicca's rows (R77, `CP_CHORD59`): one white card, Chord root ⌄ quality ⌄, Bass note ⌄, Duration − n beats +. */}
           <SheetCard>
-            <SheetRow label={t('chordPlayer.chord.quality')}>
+            <SheetRow label={t('chordPlayer.chord.name')}>
               <NotePicker
                 label={t('chordPlayer.chord.root')}
                 bare
