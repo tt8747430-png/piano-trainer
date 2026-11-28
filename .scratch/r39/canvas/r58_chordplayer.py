@@ -165,7 +165,11 @@ assert CP58.count('sec59') == 2, 'R59 patch missed'
 
 def CHART59(cols, gap, bh, bf, plus, title=''):
     # title: the sheet's name over the chart with its state (a phone's); a laptop names it in the band, so none
-    name = (f'<div style="display: flex; align-items: baseline; gap: 8px">{title}<sc-if value="{{{{draftOn}}}}" hint-placeholder-val="{{{{false}}}}"><span style="font-size: 13px; font-weight: 600; color: #7A5418">Draft</span></sc-if><sc-if value="{{{{freshOn}}}}" hint-placeholder-val="{{{{false}}}}"><span style="font-size: 13px; font-weight: 600; color: {SOFT}">Not saved</span></sc-if><sc-if value="{{{{liveOn}}}}" hint-placeholder-val="{{{{true}}}}"><span style="display: inline-flex; align-items: center; gap: 8px; align-self: center; font-size: 13px; font-weight: 600; color: {SOFT}"><span style="width: 8px; height: 8px; border-radius: 4px; background: #44684A"></span>Live</span></sc-if></div>') if title else ''
+    # one run of text, two lines at most: the name, its ⌄ after its last word and the state after that, so a name
+    # on two lines keeps both at its end (a flex row pinned them to the text box's far edge, 137 from the name at 393)
+    # the name and its ⌄ one run of text, two lines at most, the ⌄ after its last word (a flex row pinned it to the text
+    # box's far edge, 137 from the name at 393); the state beside a name of one line, under a longer one (the row wraps)
+    name = (f'<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px">{title}<sc-if value="{{{{draftOn}}}}" hint-placeholder-val="{{{{false}}}}"><span style="font-size: 13px; font-weight: 600; color: #7A5418">Draft</span></sc-if><sc-if value="{{{{freshOn}}}}" hint-placeholder-val="{{{{false}}}}"><span style="font-size: 13px; font-weight: 600; color: {SOFT}">Not saved</span></sc-if><sc-if value="{{{{liveOn}}}}" hint-placeholder-val="{{{{true}}}}"><span style="white-space: nowrap; font-size: 13px; font-weight: 600; color: {SOFT}"><span style="display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 4px; background: #44684A; vertical-align: 1px"></span>Live</span></sc-if></div>') if title else ''
     sup = f'<sup style="font-size: max(12px, .6em); vertical-align: .6em; margin-left: 1px">{{{{b.x}}}}</sup>'
     # a chord's box answers a pointer as the head's pills (brightness .95), the app's `hover:brightness-95`
     box = (f'<style data-box>@media (hover: hover) {{ [data-box]:hover {{ filter: brightness(.95) }} [data-add]:hover {{ background: {FILL} !important }} }}</style><sc-for list="{{{{x.boxes}}}}" as="b" hint-placeholder-count="8"><button type="button" data-box onClick="{{{{b.tap}}}}" aria-label="{{{{b.label}}}}" style="grid-column: {{{{b.span}}}}; position: relative; min-width: 0; height: {bh}px; padding: {{{{b.pad}}}}; container-type: inline-size; border: 0; border-radius: 8px; background: {{{{b.bg}}}}; box-shadow: {{{{b.ring}}}}; color: {INK}; font: inherit; text-align: left; display: flex; align-items: flex-start">'
@@ -267,8 +271,8 @@ assert 'Genos minimized' in CP58
 
 # the sheet's name opens the sheets: the last opened first, as it opens on (a chart opens where it was left)
 CHEVD20 = CHEV_D
-TITLE76 = (f'<button type="button" data-menuroot-anchor onClick="{{{{openSheets}}}}" aria-label="Chord sheet: {{{{sheetsL}}}}. Open another" style="flex: 0 1 auto; min-width: 0; min-height: 44px; margin: -6px 0; padding: 0; border: 0; background: transparent; color: {INK}; font: inherit; display: flex; align-items: center; gap: 4px">'
-           f'<span style="min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; text-align: left; text-wrap: balance; font-size: 22px; line-height: 28px; font-weight: 600">{{{{sheetsL}}}}</span><span style="flex: none; color: {SOFT}; display: flex">{CHEVD20}</span></button>')
+TITLE76 = (f'<button type="button" data-menuroot-anchor onClick="{{{{openSheets}}}}" aria-label="Chord sheet: {{{{sheetsL}}}}. Open another" style="flex: 0 1 auto; min-width: 0; min-height: 44px; margin: -8px 0; padding: 8px 0; border: 0; background: transparent; color: {INK}; font: inherit; text-align: left">'
+           f'<span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; font-size: 22px; line-height: 28px; font-weight: 600">{{{{sheetsL}}}}<span aria-hidden="true" style="display: inline-block; margin-left: 4px; vertical-align: 1px; color: {SOFT}">{CHEVD20}</span></span></button>')
 
 
 # the Genos, three sizes: Full (every control), Compact (Start/Stop and Main A–D in a row), Minimized (a pill)

@@ -773,7 +773,9 @@ export function ChordPlayer({
             )}
           >
             {laptop ? null : (
-              <div className="flex min-w-0 items-center gap-2">
+              // The name and its ⌄ one run of text, two lines at most, the ⌄ after its last word; the state beside a
+              // name of one line, under a longer one (the row wraps), as the board's.
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-2">
                 <ActionMenu
                   label={t('chordPlayer.sheets.menu')}
                   wide
@@ -781,16 +783,14 @@ export function ChordPlayer({
                     <button
                       type="button"
                       aria-label={t('chordPlayer.sheets.open', { name })}
-                      className="-my-1.5 flex min-h-11 min-w-0 items-center gap-1 rounded-control text-left text-foreground"
+                      className="-my-2 min-h-11 min-w-0 rounded-control py-2 text-left text-foreground"
                     />
                   }
                   trigger={
-                    <>
-                      <span className="line-clamp-2 min-w-0 font-sans text-[1.375rem]/7 font-semibold text-balance">
-                        {name}
-                      </span>
-                      <ChevronGlyph />
-                    </>
+                    <span className="line-clamp-2 font-sans text-[1.375rem]/7 font-semibold text-balance">
+                      {name}
+                      <ChevronGlyph className="ml-1 inline-block align-[1px]" />
+                    </span>
                   }
                   actions={[...sheetActs, ...draftActs]}
                 />
@@ -1239,7 +1239,7 @@ function ChevronGlyph({ className }: { className?: string }) {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden
-      className={cn('size-5 shrink-0 text-muted-foreground', className)}
+      className={cn('size-4 shrink-0 text-muted-foreground', className)}
     >
       <path d="m6 9 6 6 6-6" />
     </svg>
