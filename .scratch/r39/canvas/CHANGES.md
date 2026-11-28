@@ -8,13 +8,13 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · db787ce4 · the phone's sheet-name button 44 tall, as the app (its ⌄ held a 28 line and made it 45, the page 1 lower) · ChordPlayer · **pending**
-- 2026-11-28 · e142f56c · the phone's sheet name and its ⌄ one run of text (⌄ after the last word), the state beside a one-line name, under a longer one; app too · ChordPlayer · **pending**
-- 2026-11-28 · 3e6def1a · Save to my progressions and Open in Progressions hidden on a sheet with no chords (New sheet), as the app · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-28 · 1c635e79 · each section's chord grid named "Chords of Verse", as the app's list · ChordPlayer, ChordPlayerLaptop · **pending**
 
 ## Changes
 
+- 2026-11-28 · db787ce4 · the phone's sheet-name button 44 tall, as the app (its ⌄ held a 28 line and made it 45, the page 1 lower) · ChordPlayer · v924
+- 2026-11-28 · e142f56c · the phone's sheet name and its ⌄ one run of text (⌄ after the last word), the state beside a one-line name, under a longer one; app too · ChordPlayer · v924
+- 2026-11-28 · 3e6def1a · Save to my progressions and Open in Progressions hidden on a sheet with no chords (New sheet), as the app · ChordPlayer, ChordPlayerLaptop · v924
+- 2026-11-28 · 1c635e79 · each section's chord grid named "Chords of Verse", as the app's list · ChordPlayer, ChordPlayerLaptop · v924
 - 2026-11-28 · a0134770 · a section's name button named "Verse, ×2: its settings" ("Chorus, once: …"), as the app ("Section: Verse") · ChordPlayer, ChordPlayerLaptop · v923
 - 2026-11-28 · 61c5c332 · the Chords panel's key chords named "C: tap or drag into a bar", as the app ("Put C in the chosen place") · ChordPlayerLaptop · v923
 - 2026-11-28 · 603400b7 · States: Sharing that fails ("Couldn’t share the sheet. Try again." over Copy link), Opening a shared link (its toast); the share and playing States dropped in v922 restored, their anchor asserted · ChordPlayer, ChordPlayerLaptop · v923
