@@ -117,7 +117,8 @@ export function PhoneMenu({
     inPage && inPage !== 'repeats' ? <BackButton onClick={() => onPage('menu')} /> : undefined
   return (
     <>
-      <PhoneMenuButton open={page !== null} onClick={() => onPage('menu')} />
+      {/* Open while its own list or a page of it is up; Playback options is the transport's, which shows it open. */}
+      <PhoneMenuButton open={page !== null && page !== 'repeats'} onClick={() => onPage('menu')} />
       <Sheet open={page !== null} onOpenChange={(open) => (open ? null : onPage(null))}>
         <SheetContent title={inPage ? titles[inPage] : name} back={back}>
           {inPage ? (
