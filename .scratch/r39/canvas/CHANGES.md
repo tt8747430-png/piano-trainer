@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · b89adafe · Chart › Time signature toasts "Laid out in 3/4" with Undo, as the app (no Undo) · ChordPlayer, ChordPlayerLaptop · **pending**
+
 - 2026-11-28 · 8524a9fb · Randomize chords fills every bar from the key and toasts "New chords in C major" with Undo, as the app (it only toasted) · ChordPlayer, ChordPlayerLaptop · **pending**
 
 ## Changes
