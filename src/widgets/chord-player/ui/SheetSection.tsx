@@ -19,7 +19,7 @@ import { boxName } from '../model/box-name'
 import { WIDER_THAN_PHONE } from '../model/lit-keys'
 import { sheetLayout } from '../model/sheet-columns'
 import { chordDragId, endDragId, sectionDragId } from '../model/sheet-dnd'
-import { ChordTile, type TileActs } from './ChordTile'
+import { ChordTile, revealChord, type TileActs } from './ChordTile'
 
 /** Holds every chord's drop in place: chords of different lengths never slide under the finger. */
 const STILL = () => null
@@ -252,7 +252,16 @@ export const SheetSection = memo(function SheetSection({
               type="button"
               aria-label={t('chordPlayer.addChord', { name })}
               title={t('chordPlayer.addChord', { name })}
-              onClick={() => acts.add(index)}
+              onClick={() => {
+                acts.add(index)
+                // The chord added comes up as its sheet opens over it, as a chord tapped does.
+                requestAnimationFrame(() => {
+                  const added =
+                    list.current?.querySelectorAll<HTMLElement>('[aria-roledescription]')
+                  const last = added?.[added.length - 1]
+                  if (last) revealChord(last)
+                })
+              }}
               className={cn(
                 'grid h-[60px] flex-1 place-items-center rounded-tile text-muted-foreground shadow-[0_0_0_1px_var(--color-border)] transition-colors duration-200 ease-out hover:bg-muted lg:h-[76px]',
                 overEnd && 'bg-primary/35',

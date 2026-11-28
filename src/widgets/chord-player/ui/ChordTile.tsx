@@ -15,6 +15,24 @@ import type { BoxPlace } from '../model/engine'
 /** The room a laptop's chord sheet takes under its chord: its 423 and the gaps round it. */
 const SHEET_ROOM = 448
 
+/**
+ * Brings a chord up as its sheet opens. On a phone the sheet rises over the lower part of the
+ * chart, so the chord edited goes to the chart's top first and each change shows above the sheet; a
+ * laptop's sheet hangs under its chord, so the chord comes up only where the room under it is short
+ * of the sheet's, and Delete and Play from here are never past the screen's foot.
+ */
+export function revealChord(tile: HTMLElement) {
+  // After the sheet's state is drawn: on a phone the chart has the room under its last rows then.
+  requestAnimationFrame(() => {
+    if (
+      matchMedia(LAPTOP).matches &&
+      innerHeight - tile.getBoundingClientRect().bottom >= SHEET_ROOM
+    )
+      return
+    tile.scrollIntoView({ block: 'start', behavior: motionReduced() ? 'instant' : 'smooth' })
+  })
+}
+
 /** The arrows that move between the sheet's chords. */
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
 
@@ -146,22 +164,8 @@ export const ChordTile = memo(function ChordTile({
   /** Its length while its handle is dragged: shown at once, saved on letting go. */
   const [stretch, setStretch] = useState<number | null>(null)
   const shown = stretch ?? beats
-  // On a phone the chord's sheet rises over the lower part of the chart: the chord edited is brought to
-  // the chart's top first, so each change shows above the sheet (a laptop's popover stands at it).
   const reveal = () => {
-    const tile = box.current
-    // A laptop's chord sheet hangs under its chord: the chord comes up only where the room under it
-    // is short of the sheet's, so Delete and Play from here are never past the screen's foot.
-    if (
-      !tile ||
-      (matchMedia(LAPTOP).matches &&
-        innerHeight - tile.getBoundingClientRect().bottom >= SHEET_ROOM)
-    )
-      return
-    tile.scrollIntoView({
-      block: 'start',
-      behavior: motionReduced() ? 'instant' : 'smooth',
-    })
+    if (box.current) revealChord(box.current)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     listeners?.onKeyDown?.(event)

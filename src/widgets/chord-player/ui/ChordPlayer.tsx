@@ -354,7 +354,7 @@ export function ChordPlayer({
       quality: shown.key.minor ? 'min' : 'maj',
     }
     inSection(section, (each) => insertChord(each, sectionChords(each).length, last, meter))
-    setDialog({ place: { section, index: chords.length } })
+    openAt({ section, index: chords.length })
   })
   // Held for good, so the sheet's sections and chords render again only for what they show.
   const acts = useMemo<TileActs & { add(section: number): void }>(
@@ -823,6 +823,9 @@ export function ChordPlayer({
                 </button>
               </div>
             ) : null}
+            {/* Room under the chart while a chord's sheet rises over it, so the last rows' chords
+                come up above the sheet too (`revealChord`); hidden under the sheet, gone with it. */}
+            {dialog !== null && !laptop ? <div aria-hidden className="h-[70dvh]" /> : null}
           </main>
           {/* The Genos docked over the keys while another panel is open (the board's GDOCK77); on a
               phone its row stands over the keys always. */}
