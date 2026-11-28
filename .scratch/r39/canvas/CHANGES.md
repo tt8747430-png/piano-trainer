@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 455da78a · Repeats' − and + named Fewer times and More times, as the app (Less, More) · ChordPlayer, ChordPlayerLaptop · **pending**
 
 ## Changes
 
