@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 3d16b11b · Delete removes the chord picked (its bar when alone), closes the sheet and toasts "Deleted Am" with Undo, as the app (it removed the whole bar, sheet left open, no toast); its button padding 0 · ChordPlayer, ChordPlayerLaptop · **pending**
+
 ## Changes
 
 - 2026-11-28 · 8e005954 · Duplicate copies the chord after it and closes the sheet, as the app (it copied the whole bar and stayed open) · ChordPlayer, ChordPlayerLaptop · v911
