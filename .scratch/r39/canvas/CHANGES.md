@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · (this commit) · kit: a sheet's and a popover's title an h2 (BSHEET, POPOVER), as the app's SheetContent; nothing moves · every board with a sheet or popover (80 files) · **pending**
 - 2026-11-28 · d8d53173 · a section's grip a button named and tipped Move Verse, as the app's DragHandle (a bare span before) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 0b382f1d · the keys a Keyboard group of named key buttons (C3, F sharp 2), one Tab stop on the lowest key fully shown, as the app's PianoKeyboard (a picture before) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · a83b6320 · Loop named Loop the Verse (no L) and the metronome's tip its state alone, as the app; HDRTRANSPORT and PHTRANSPORT take loop_name, loop_key, met_more · ChordPlayer, ChordPlayerLaptop · **pending**
