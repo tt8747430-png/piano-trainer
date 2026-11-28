@@ -110,7 +110,12 @@ export function ChordDialog({
   }
   return (
     <Sheet at={{ width: 'w-115', tall: 420 }} open={open} onOpenChange={onOpenChange}>
-      <SheetContent title={printedChord(chord)} {...(foot === undefined ? {} : { foot })}>
+      <SheetContent
+        title={printedChord(chord)}
+        // The chord as the chart sets it, its extension raised (Chordify's chord sheet: C♯m⁷).
+        heading={<LeadSymbol text={printedChord(chord)} />}
+        {...(foot === undefined ? {} : { foot })}
+      >
         {/* 16 apart in a phone's sheet, 12 in a laptop's popover, as the board's BSHEET and POPOVER. */}
         <div className="flex flex-col gap-4 lg:gap-3">
           {typed !== null ? (

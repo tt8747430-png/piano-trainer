@@ -302,6 +302,7 @@ export function Sheet({
 export function SheetContent({
   title,
   description,
+  heading,
   info,
   status,
   back,
@@ -317,6 +318,8 @@ export function SheetContent({
   dismiss = 'done',
 }: {
   title: string
+  /** The title as drawn where its words alone would lose something (a chord's raised extension); `title` still names the sheet. */
+  heading?: ReactNode
   description?: ReactNode
   /** What the sheet's tools do, where their names alone do not say: an ⓘ after the title (ADR 0096). */
   info?: ReactNode
@@ -374,7 +377,7 @@ export function SheetContent({
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
               <h2 className="font-sans text-lg/[normal] font-semibold text-balance break-words">
-                {title}
+                {heading ?? title}
               </h2>
               {info ? <InfoTip name={title}>{info}</InfoTip> : null}
               {status}
@@ -443,7 +446,7 @@ export function SheetContent({
             )}
           >
             <DrawerTitle className="font-sans text-lg leading-snug font-semibold text-balance break-words">
-              {title}
+              {heading ?? title}
             </DrawerTitle>
             {info ? <InfoTip name={title}>{info}</InfoTip> : null}
             {status}

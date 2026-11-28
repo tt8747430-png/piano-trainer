@@ -294,16 +294,17 @@ def ROOTGRID(lst='roots'):
                 f'<sc-for list="{{{{{lst}.{half}}}}}" as="r" hint-placeholder-count="6"><button type="button" role="radio" aria-checked="{{{{r.on}}}}" onClick="{{{{r.pick}}}}" '
                 f'style="height: 44px; min-width: 0; padding: 0; border: 0; border-radius: 11px; background: {{{{r.bg}}}}; box-shadow: {{{{r.sh}}}}; color: {INK}; font: inherit; font-size: 18px; font-weight: {{{{r.fw}}}}">{{{{r.l}}}}</button></sc-for></div>')
     return f'<div role="radiogroup" aria-label="Root" style="display: flex; flex-direction: column; gap: 8px">{track("a")}{track("b")}</div>'
-def _BSHEET(cond, title, body, done='Done', close='closeSheet'):
-    return f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><style>[role=dialog].nos > * {{ flex-shrink: 0 }}</style><div onClick="{{{{{close}}}}}" style="position: absolute; inset: 0; z-index: 60; background: rgba(51,41,33,.32)"></div><section role="dialog" aria-modal="true" aria-label="{title}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 86%; overflow-y: auto; border-radius: 22px 22px 0 0; background: {PAGE}; padding: 6px 16px 40px; display: flex; flex-direction: column; gap: 16px" class="nos"><div style="align-self: center; width: 36px; height: 5px; border-radius: 3px; background: {LINE}"></div><div style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 36px"><span style="font-size: 17px; font-weight: 600">{title}</span><button type="button" onClick="{{{{{close}}}}}" style="position: absolute; right: 0; height: 44px; padding: 0 4px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 17px; font-weight: 600">{done}</button></div>{body}</section></sc-if>'
-def BSHEET(cond, title, body, done='Done', tall=False, back='', maxh='', close='closeSheet'):
+def _BSHEET(cond, title, body, done='Done', close='closeSheet', head=None):  # head: the title as drawn (a chord's raised extension), title still its name
+    return f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><style>[role=dialog].nos > * {{ flex-shrink: 0 }}</style><div onClick="{{{{{close}}}}}" style="position: absolute; inset: 0; z-index: 60; background: rgba(51,41,33,.32)"></div><section role="dialog" aria-modal="true" aria-label="{title}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 86%; overflow-y: auto; border-radius: 22px 22px 0 0; background: {PAGE}; padding: 6px 16px 40px; display: flex; flex-direction: column; gap: 16px" class="nos"><div style="align-self: center; width: 36px; height: 5px; border-radius: 3px; background: {LINE}"></div><div style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 36px"><span style="font-size: 17px; font-weight: 600">{head or title}</span><button type="button" onClick="{{{{{close}}}}}" style="position: absolute; right: 0; height: 44px; padding: 0 4px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 17px; font-weight: 600">{done}</button></div>{body}</section></sc-if>'
+def BSHEET(cond, title, body, done='Done', tall=False, back='', maxh='', close='closeSheet', head=None):
     # back: a sub-page's Back before its title; maxh: a cap other than 86% (a sheet over a bar that stays in reach)
     # done=None: a sheet whose foot closes it (Sort and filter's Show n) carries no second way out in its head;
     # tall: a sheet that keeps its full height while its list changes (Search, a chord type's list)
-    t = _BSHEET(cond, title, body, done or '', close)
+    t = _BSHEET(cond, title, body, done or '', close, head)
+    shown = head or title
     if back:
         # at the head's start, across from Done, the title staying centred (the app's SheetContent `back`)
-        t = t.replace(f'<span style="font-size: 17px; font-weight: 600">{title}</span>', f'<span style="position: absolute; left: 0; display: flex">{back}</span><span style="font-size: 17px; font-weight: 600">{title}</span>', 1)
+        t = t.replace(f'<span style="font-size: 17px; font-weight: 600">{shown}</span>', f'<span style="position: absolute; left: 0; display: flex">{back}</span><span style="font-size: 17px; font-weight: 600">{shown}</span>', 1)
     if maxh:
         t = t.replace('max-height: 86%', 'max-height: ' + maxh, 1)
     if tall:
@@ -357,12 +358,12 @@ def ROWMENU(cond, label, items, posvar='menuPos', w=240, close='closeSheet'):
 def MENUSHELL(cond, label, body, posvar='menuPos', w=240, close='closeSheet'):  # close: the act a tap outside runs
     return (f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{{close}}}}}" style="position: absolute; inset: 0; z-index: 60"></div>'
             f'<div role="menu" aria-label="{label}" style="position: absolute; {{{{{posvar}}}}}; z-index: 61; width: {w}px; box-sizing: border-box; padding: 6px; border-radius: 16px; {GLASSFX}; display: flex; flex-direction: column; transform-origin: top right">{body}</div></sc-if>')
-def POPOVER(cond, title, body, pos='right: 40px; top: 64px', w=380, back='', h=''):  # back: a sub-page's Back, left of its centred title; h: a fixed height for a list that changes
+def POPOVER(cond, title, body, pos='right: 40px; top: 64px', w=380, back='', h='', head=None):  # back: a sub-page's Back, left of its centred title; h: a fixed height for a list that changes
     # never past the screen: its height is capped by the room left from its top or bottom on the 904-tall laptop screen
     m = re.search(r'(?:top|bottom): (\d+)px', pos)
     mh = min(760, 904 - int(m.group(1)) - 16) if m else 760
-    out = (f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><style>[role=dialog].nos > * {{ flex-shrink: 0 }}</style><div onClick="{{{{closeSheet}}}}" style="position: absolute; inset: 0; z-index: 60"></div><div role="dialog" aria-label="{title}" style="position: absolute; {pos}; z-index: 61; width: {w}px; {('height: ' + h) if h else f'max-height: {mh}px'}; overflow-y: auto; box-sizing: border-box; border-radius: 16px; background: {PAGE}; padding: 16px 16px; box-shadow: 0 0 0 1px {LINE}, {SHADOW}; display: flex; flex-direction: column; gap: 12px" class="nos"><span style="font-size: 17px; font-weight: 600">{title}</span>{body}</div></sc-if>')
-    return out.replace(f'<span style="font-size: 17px; font-weight: 600">{title}</span>', f'<div style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px">{back}<span style="font-size: 17px; font-weight: 600">{title}</span></div>', 1) if back else out
+    out = (f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><style>[role=dialog].nos > * {{ flex-shrink: 0 }}</style><div onClick="{{{{closeSheet}}}}" style="position: absolute; inset: 0; z-index: 60"></div><div role="dialog" aria-label="{title}" style="position: absolute; {pos}; z-index: 61; width: {w}px; {('height: ' + h) if h else f'max-height: {mh}px'}; overflow-y: auto; box-sizing: border-box; border-radius: 16px; background: {PAGE}; padding: 16px 16px; box-shadow: 0 0 0 1px {LINE}, {SHADOW}; display: flex; flex-direction: column; gap: 12px" class="nos"><span style="font-size: 17px; font-weight: 600">{head or title}</span>{body}</div></sc-if>')
+    return out.replace(f'<span style="font-size: 17px; font-weight: 600">{head or title}</span>', f'<div style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px">{back}<span style="font-size: 17px; font-weight: 600">{head or title}</span></div>', 1) if back else out
 
 
 def js(body):
