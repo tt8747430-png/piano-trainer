@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 5dc68785 · a phone's chord comes up 16 over its sheet's top, no further (it went to the chart's top, scrolling the chart away), as the app · ChordPlayer · pending
 - 2026-11-28 · 1ace9c30 · Fold the panel and the panel's chord chips padding 0, as the app's buttons · ChordPlayerLaptop, PlayerDesk, EditorLaptop, EditorDraftLaptop · pending
 - 2026-11-28 · 1d2175b9 · the section's sheet placed by its real 176 (it flipped over its head as if 380, the height before Loop this section went), app too · ChordPlayerLaptop · pending
 - 2026-11-28 · b28aad08 · the + tiles' padding 0, as the app's buttons (the browser's 1 and 6 stood off the grid) · ChordPlayer, ChordPlayerLaptop · pending
