@@ -348,13 +348,15 @@ CP_PIANO_JS = r'''
     const lit = new Map(notes.map((n) => [n.m, n]));
     const nW = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter(isW).length, kw = 100 / nW;
     // the keys from lo to hi; a laptop's window, 1462 wide, shows at least C2–C7 so its keys are every board's size
-    const mkKeys = (lo, hi) => { const nW = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter(isW).length, kw = 100 / nW;
+    // each key named as the app's PianoKeyboard (C3, C sharp 3), one Tab stop: the lowest key fully shown (skip: a part key at the left edge)
+    const KN = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'], keyName = (m) => KN[m % 12] + (KN[m % 12].length > 1 ? ' ' : '') + (Math.floor(m / 12) - 1);
+    const mkKeys = (lo, hi, skip = 0) => { const nW = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter(isW).length, kw = 100 / nW;
       let wi = 0; const whites = [], blacks = [];
       for (let m = lo; m <= hi; m++) { const n = lit.get(m), l = n ? labOf(n) : '';
-        if (isW(m)) { whites.push({ left: (wi * kw).toFixed(3) + '%', w: kw.toFixed(3) + '%', bg: n ? HANDC(n) : '#FEFDFB', ol: HANDO(n), olo: HANDOO(n), l: nW <= 36 ? (n ? l : m % 12 === 0 ? 'C' + (Math.floor(m / 12) - 1) : '') : '', ink: n ? '#332921' : '#685E56', fw: n ? 700 : 500 }); wi++; }
-        else blacks.push({ left: (wi * kw - kw * 0.3).toFixed(3) + '%', w: (kw * 0.6).toFixed(3) + '%', bg: n ? HANDC(n) : '#332C28', ol: HANDO(n), olo: HANDOO(n), l: nW <= 22 ? l : '' }); }
+        if (isW(m)) { whites.push({ n: keyName(m), ti: wi === skip ? '0' : '-1', left: (wi * kw).toFixed(3) + '%', w: kw.toFixed(3) + '%', bg: n ? HANDC(n) : '#FEFDFB', ol: HANDO(n), olo: HANDOO(n), l: nW <= 36 ? (n ? l : m % 12 === 0 ? 'C' + (Math.floor(m / 12) - 1) : '') : '', ink: n ? '#332921' : '#685E56', fw: n ? 700 : 500 }); wi++; }
+        else blacks.push({ n: keyName(m), left: (wi * kw - kw * 0.3).toFixed(3) + '%', w: (kw * 0.6).toFixed(3) + '%', bg: n ? HANDC(n) : '#332C28', ol: HANDO(n), olo: HANDOO(n), l: nW <= 22 ? l : '' }); }
       return { whites, blacks }; };
-    const { whites, blacks } = mkKeys(lo, hi), wide = mkKeys(Math.min(lo, 36), Math.max(hi, 96));
+    const { whites, blacks } = mkKeys(lo, hi, 1), wide = mkKeys(Math.min(lo, 36), Math.max(hi, 96));
     const is3d = kbOnS && kbView !== '2d';
     this._handsIn = !is3d ? null : { notes: kbHands ? notes.map((n) => ({ midi: n.m, spelled: {}, hand: n.hand, finger: undefined, startTick: 0, durationTicks: 1920, velocity: 80 })) : [],
       perSecond: 960, now: () => 1, playing: false, held: new Set(notes.map((n) => n.m)), marks: new Map(notes.map((n) => [n.m, { tone: ROLEN[n.role] }])), wrong: undefined, faded: null, skin: 'light', range: { low: lo, high: hi } };
@@ -385,9 +387,9 @@ PT_BUNDLE_CP = open('/home/user/piano-trainer/.scratch/r39/canvas/pthands.bundle
 def CP_KEYS(h, whites='kbw', blacks='kbb', inset=''):
     """The chord's keys: 2D, or the live 3D stage with the hands; `whites` and `blacks` name the keys' lists, `inset`
     the 2D keys' own margin (a phone's run wider than its screen, centred)."""
-    k2 = (f'<sc-if value="{{{{cpKb2}}}}" hint-placeholder-val="{{{{true}}}}"><div role="img" aria-label="The keys of {{{{nowChord}}}}" style="position: relative; {inset}height: {h}px; background: #CBC2B9">'
-          f'<sc-for list="{{{{{whites}}}}}" as="k" hint-placeholder-count="19"><span style="position: absolute; top: 0; bottom: 0; left: {{{{k.left}}}}; width: {{{{k.w}}}}; box-sizing: border-box; border-right: 1px solid rgba(51,41,33,.16); border-radius: 0 0 4px 4px; background: {{{{k.bg}}}}; outline: {{{{k.ol}}}}; outline-offset: {{{{k.olo}}}}; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 12px; font-weight: {{{{k.fw}}}}; color: {{{{k.ink}}}}">{{{{k.l}}}}</span></sc-for>'
-          f'<sc-for list="{{{{{blacks}}}}}" as="k" hint-placeholder-count="13"><span style="position: absolute; top: 0; height: 60%; left: {{{{k.left}}}}; width: {{{{k.w}}}}; border-radius: 0 0 3px 3px; background: {{{{k.bg}}}}; outline: {{{{k.ol}}}}; outline-offset: {{{{k.olo}}}}; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box; font-size: 12px; font-weight: 700; color: {INK}">{{{{k.l}}}}</span></sc-for></div></sc-if>')
+    k2 = (f'<sc-if value="{{{{cpKb2}}}}" hint-placeholder-val="{{{{true}}}}"><div role="group" aria-label="Keyboard" style="position: relative; {inset}height: {h}px; background: #CBC2B9">'
+          f'<sc-for list="{{{{{whites}}}}}" as="k" hint-placeholder-count="19"><button type="button" aria-label="{{{{k.n}}}}" tabindex="{{{{k.ti}}}}" style="position: absolute; top: 0; bottom: 0; left: {{{{k.left}}}}; width: {{{{k.w}}}}; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-right: 1px solid rgba(51,41,33,.16); font-family: inherit; border-radius: 0 0 4px 4px; background: {{{{k.bg}}}}; outline: {{{{k.ol}}}}; outline-offset: {{{{k.olo}}}}; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 12px; font-weight: {{{{k.fw}}}}; color: {{{{k.ink}}}}">{{{{k.l}}}}</button></sc-for>'
+          f'<sc-for list="{{{{{blacks}}}}}" as="k" hint-placeholder-count="13"><button type="button" aria-label="{{{{k.n}}}}" tabindex="-1" style="position: absolute; top: 0; height: 60%; margin: 0; padding: 0; border: 0; font-family: inherit; left: {{{{k.left}}}}; width: {{{{k.w}}}}; border-radius: 0 0 3px 3px; background: {{{{k.bg}}}}; outline: {{{{k.ol}}}}; outline-offset: {{{{k.olo}}}}; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box; font-size: 12px; font-weight: 700; color: {INK}">{{{{k.l}}}}</button></sc-for></div></sc-if>')
     k3 = (f'<sc-if value="{{{{cpKb3}}}}" hint-placeholder-val="{{{{false}}}}"><figure aria-label="The hands at the keys, playing {{{{nowChord}}}}" style="position: relative; margin: 0; height: {h}px; overflow: hidden; background: #EDE6DC; {PS.STAGE_VARS}">'
           f'<canvas ref="{{{{handsRef}}}}" style="display: block; width: 100%; height: 100%"></canvas><div ref="{{{{labelsRef}}}}" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none"></div></figure></sc-if>')
     return k2 + k3
