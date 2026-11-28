@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 173c7f72 · the chord's sheet titled by the chord (Am), as the app and Chordify (it read "Bar 1 · Am") · ChordPlayer, ChordPlayerLaptop · **pending**
+
 - 2026-11-28 · 368cd34b · Save of a draft toasts "Saved My verse and chorus", as the app (silent) · ChordPlayer, ChordPlayerLaptop · **pending**
 
 - 2026-11-28 · 8460d04d · no "From the top" toast on Go to start, no "Style: …" toast on a style picked, no "Looping the Verse" / "Loop off" on Loop, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
