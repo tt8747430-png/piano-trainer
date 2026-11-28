@@ -8,10 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · 84548d94 · States: A link that opens no sheet, the sheet in hand kept and the app's words toasted · ChordPlayer, ChordPlayerLaptop · **pending**
-
 ## Changes
 
+- 2026-11-28 · 84548d94 · States: A link that opens no sheet, the sheet in hand kept and the app's words toasted · ChordPlayer, ChordPlayerLaptop · v920
 - 2026-11-28 · 463dd718 · Save of a Live sheet's draft toasts "Saved for everyone with the link" (offline "Saved here. Sent when you’re back online."), as the app · ChordPlayer, ChordPlayerLaptop · v919
 - 2026-11-28 · 7e377f04 · Share's Copy link closes the sheet and toasts "Link copied", as the app (its words changed, the sheet left open) · ChordPlayer, ChordPlayerLaptop · v918
 - 2026-11-28 · 9f7c6499 · no "Metronome: on" toast on the band's metronome, no "Connected: Genos" on Try again, as the app · ChordPlayer, ChordPlayerLaptop · v917
