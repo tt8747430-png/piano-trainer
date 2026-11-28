@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · a0134770 · a section's name button named "Verse, ×2: its settings" ("Chorus, once: …"), as the app ("Section: Verse") · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 61c5c332 · the Chords panel's key chords named "C: tap or drag into a bar", as the app ("Put C in the chosen place") · ChordPlayerLaptop · **pending**
 - 2026-11-28 · 603400b7 · States: Sharing that fails ("Couldn’t share the sheet. Try again." over Copy link), Opening a shared link (its toast); the share and playing States dropped in v922 restored, their anchor asserted · ChordPlayer, ChordPlayerLaptop · **pending**
 
