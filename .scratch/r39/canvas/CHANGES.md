@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · b1e27ecd · kit: a bottom sheet stops at 86% with its padding inside (it stood 46 over), on every board; the Chord player's phone Playback options at 16 (PHROWS), as the app · every board with a sheet (62 files: all of practice/project) · **pending**
 - 2026-11-28 · cb154862 · the chord sheet's title and Suggested chords raise their part as the app's LeadSymbol (by position, not vertical-align), each name level with the app's (they stood 2 to 3 low) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 0046003e · the chord sheet's Delete chord washed with crimson at 12%, as the app (a one-off #F4DCD6 before) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 45c70883 · a ☰ page holds the drawer's height (Tempo 576, not 237), as the app's holdTallest; the kit's BSHEET takes minh · ChordPlayer · **pending**
