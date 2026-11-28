@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 8e005954 · Duplicate copies the chord after it and closes the sheet, as the app (it copied the whole bar and stayed open) · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
 - 2026-11-28 · 5dc68785 · a phone's chord comes up 16 over its sheet's top, no further (it went to the chart's top, scrolling the chart away), as the app · ChordPlayer · v910
