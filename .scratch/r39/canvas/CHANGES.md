@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 6fad8ab8 · the wrong-length mark's 44 reach at -20, the app's (it was -22) · ChordPlayer, ChordPlayerLaptop · **pending**
+
 ## Changes
 
 - 2026-11-28 · 041fd682 · a bar's wrong-length mark reaches 44 and opens the bar's first chord, its tip naming the act, as the app (a 14 dot that did nothing) · ChordPlayer, ChordPlayerLaptop · v914
