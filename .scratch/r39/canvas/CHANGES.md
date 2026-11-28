@@ -8,10 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · 9f7c6499 · no "Metronome: on" toast on the band's metronome, no "Connected: Genos" on Try again, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
-
 ## Changes
 
+- 2026-11-28 · 9f7c6499 · no "Metronome: on" toast on the band's metronome, no "Connected: Genos" on Try again, as the app · ChordPlayer, ChordPlayerLaptop · v917
 - 2026-11-28 · 187a3723 · a chord's box dims to brightness .95 under a pointer, as the head's pills, app too; + fills on hover as the app's · ChordPlayer, ChordPlayerLaptop · v916
 - 2026-11-28 · d122b8bc · the chord's sheet titled as its tile, extension raised (G⁷), app too; kit BSHEET and POPOVER take head; dead selTitle gone · ChordPlayer, ChordPlayerLaptop · v916
 - 2026-11-28 · 368cd34b · Save of a draft toasts "Saved My verse and chorus", as the app (silent) · ChordPlayer, ChordPlayerLaptop · v916
