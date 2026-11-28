@@ -874,7 +874,7 @@ export const practice: LocaleResources['practice'] = {
     },
     section: 'Раздел',
     repeat: 'Повтор',
-    plays: 'Играет ×{{count}}',
+    plays: 'Играет × {{count}}',
     times: '× {{count}}',
     fewer: 'Меньше раз',
     moreTimes: 'Больше раз',
