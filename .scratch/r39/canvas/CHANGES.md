@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 8460d04d · no "From the top" toast on Go to start, no "Style: …" toast on a style picked, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
+
 - 2026-11-28 · 248e9484 · "Opened …" takes Undo back to the sheet before; Discard draft toasts "Draft discarded" with Undo, as the app (no Undo; silent) · ChordPlayer, ChordPlayerLaptop · **pending**
 
 - 2026-11-28 · b89adafe · Chart › Time signature toasts "Laid out in 3/4" with Undo, as the app (no Undo) · ChordPlayer, ChordPlayerLaptop · **pending**
