@@ -8,9 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · 8e005954 · Duplicate copies the chord after it and closes the sheet, as the app (it copied the whole bar and stayed open) · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
+- 2026-11-28 · 8e005954 · Duplicate copies the chord after it and closes the sheet, as the app (it copied the whole bar and stayed open) · ChordPlayer, ChordPlayerLaptop · v911
 - 2026-11-28 · 5dc68785 · a phone's chord comes up 16 over its sheet's top, no further (it went to the chart's top, scrolling the chart away), as the app · ChordPlayer · v910
 - 2026-11-28 · 1ace9c30 · Fold the panel and the panel's chord chips padding 0, as the app's buttons · ChordPlayerLaptop, PlayerDesk, EditorLaptop, EditorDraftLaptop · v910
 - 2026-11-28 · 1d2175b9 · the section's sheet placed by its real 176 (it flipped over its head as if 380, the height before Loop this section went), app too · ChordPlayerLaptop · v910
