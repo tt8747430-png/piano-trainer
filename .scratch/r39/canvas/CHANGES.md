@@ -8,14 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · f6630129 · Add section adds an empty Verse, as the app (it added "Section D" with C F G C); deleting the last section empties it; the phone chart's 70dvh room stands only with the chord sheet open (it stood at rest, scrolling 666 into bare paper) · ChordPlayer, ChordPlayerLaptop · **pending**
-
-- 2026-11-28 · ebc6eae9 · a section's Delete toasts "Deleted Chorus" with Undo, as the app (it removed the section silently) · ChordPlayer, ChordPlayerLaptop · **pending**
-
-- 2026-11-28 · 2c29e299 · the chord's Duration buttons named Shorter and Longer, as the app (the kit's stepper takes the act's words); app: the quality picker named Quality · ChordPlayer, ChordPlayerLaptop · **pending**
-
 ## Changes
 
+- 2026-11-28 · f6630129 · Add section adds an empty Verse, as the app (it added "Section D" with C F G C); deleting the last section empties it; the phone chart's 70dvh room stands only with the chord sheet open (it stood at rest, scrolling 666 into bare paper) · ChordPlayer, ChordPlayerLaptop · v913
+- 2026-11-28 · ebc6eae9 · a section's Delete toasts "Deleted Chorus" with Undo, as the app (it removed the section silently) · ChordPlayer, ChordPlayerLaptop · v913
+- 2026-11-28 · 2c29e299 · the chord's Duration buttons named Shorter and Longer, as the app (the kit's stepper takes the act's words); app: the quality picker named Quality · ChordPlayer, ChordPlayerLaptop · v913
 - 2026-11-28 · 3d16b11b · Delete removes the chord picked (its bar when alone), closes the sheet and toasts "Deleted Am" with Undo, as the app (it removed the whole bar, sheet left open, no toast); its button padding 0 · ChordPlayer, ChordPlayerLaptop · v912
 - 2026-11-28 · 8e005954 · Duplicate copies the chord after it and closes the sheet, as the app (it copied the whole bar and stayed open) · ChordPlayer, ChordPlayerLaptop · v911
 - 2026-11-28 · 5dc68785 · a phone's chord comes up 16 over its sheet's top, no further (it went to the chart's top, scrolling the chart away), as the app · ChordPlayer · v910
