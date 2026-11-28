@@ -403,12 +403,14 @@ export function ChordPlayer({
   const toggleLoop = () => band.setLoop(band.looped === null ? loopSection : null)
   const loopName = (index: number) =>
     t(`chordPlayer.sections.${shown.sections[index]?.kind ?? 'verse'}`)
+  /** Loop's words name the section it loops, or will. */
+  const loopLabel =
+    band.looped !== null
+      ? t('chordPlayer.looping', { name: loopName(band.looped) })
+      : t('chordPlayer.loop', { name: loopName(loopSection) })
   const metronome = entry.settings.click
-  /** A click every beat, on or off (the count-in is Playback options' alone: one home each). */
-  const toggleMetronome = () => {
-    hand.setSettings({ click: !metronome })
-    say(t(`chordPlayer.metronome.${metronome ? 'off' : 'on'}`))
-  }
+  /** A click every beat, on or off (the count-in is Playback options' alone: one home each); the button's crossed state says which. */
+  const toggleMetronome = () => hand.setSettings({ click: !metronome })
 
   useShortcuts(t('chordPlayer.shortcuts.group'), [
     { label: t('chordPlayer.shortcuts.playStop'), combo: { key: ' ' }, run: toggle },
@@ -989,11 +991,7 @@ export function ChordPlayer({
             metronomeLabel={t(`chordPlayer.metronome.${metronome ? 'on' : 'off'}`)}
             onMetronome={toggleMetronome}
             loop={band.looped !== null}
-            loopLabel={
-              band.looped !== null
-                ? t('chordPlayer.looping', { name: loopName(band.looped) })
-                : t('chordPlayer.loop')
-            }
+            loopLabel={loopLabel}
             onLoop={toggleLoop}
           >
             <PanelPopover
@@ -1091,7 +1089,7 @@ export function ChordPlayer({
             onStart={toStart}
             onPlay={toggle}
             loop={band.looped !== null}
-            loopLabel={t('chordPlayer.loop')}
+            loopLabel={loopLabel}
             onLoop={toggleLoop}
             optionsOpen={page === 'repeats'}
             onOptions={() => setPage('repeats')}
