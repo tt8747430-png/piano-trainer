@@ -191,9 +191,16 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     (`SheetContent`'s `foot`: it and its scrim end at their top, the keys lit with the chord and playable while it
     changes, 16 under its last row): Chord, Bass note, Duration in a white card, Suggested chords (the key's,
     likeliest first, less the chord picked) under a sentence-case head, then Delete · Duplicate · Play from here.
+    Chord's pickers are Root and Quality; Duration's buttons Shorter and Longer. Delete (or Backspace) removes the
+    chord at once, closing the sheet, "Deleted Am" with Undo; Duplicate puts the chord after it and closes.
     As it opens the chord comes up (`revealChord`): on a phone the least scroll that stands it 16 over the sheet,
     the chart keeping room under its last rows while the sheet is open; on a laptop only where the room under it is
     short. "+" adds the section's last chord, picks it and opens its sheet at it (`standAt`).
+  - **A section's head** names its buttons by what they show (Plays × 2, Variation 2, Delete Verse). Its trash
+    removes it at once with Undo (the last one is emptied instead); its sheet's Duplicate section closes and says
+    "Section duplicated", the copy landing out of sight on a phone; Add section adds an empty Verse, none past 12.
+    A bar holding more or fewer beats than its meter carries a crimson mark at its last chord's corner, a 44 target
+    that opens the bar's first chord.
   - **The Genos** (`ArrangerStrip`) while Follow a MIDI arranger is on: in the rail's panel it is in its place (no
     size controls, its title on one line); over the keys it is Compact (a 64 row, Start/Stop as its glyph and Main
     A–D at 44), Full (Intro, Main, Break and Ending under its head, each group named in sentence case) or
