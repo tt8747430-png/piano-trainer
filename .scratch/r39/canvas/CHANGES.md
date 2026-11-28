@@ -8,12 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · de2379a2 · Shortcuts lists Type a new chord · A – G under Edit the chord, app too · ChordPlayerLaptop · **pending**
-
-- 2026-11-28 · 6fad8ab8 · the wrong-length mark's 44 reach at -20, the app's (it was -22) · ChordPlayer, ChordPlayerLaptop · **pending**
-
 ## Changes
 
+- 2026-11-28 · de2379a2 · Shortcuts lists Type a new chord · A – G under Edit the chord, app too · ChordPlayerLaptop · v915
+- 2026-11-28 · 6fad8ab8 · the wrong-length mark's 44 reach at -20, the app's (it was -22) · ChordPlayer, ChordPlayerLaptop · v915
 - 2026-11-28 · 041fd682 · a bar's wrong-length mark reaches 44 and opens the bar's first chord, its tip naming the act, as the app (a 14 dot that did nothing) · ChordPlayer, ChordPlayerLaptop · v914
 - 2026-11-28 · f6630129 · Add section adds an empty Verse, as the app (it added "Section D" with C F G C); deleting the last section empties it; the phone chart's 70dvh room stands only with the chord sheet open (it stood at rest, scrolling 666 into bare paper) · ChordPlayer, ChordPlayerLaptop · v913
 - 2026-11-28 · ebc6eae9 · a section's Delete toasts "Deleted Chorus" with Undo, as the app (it removed the section silently) · ChordPlayer, ChordPlayerLaptop · v913
