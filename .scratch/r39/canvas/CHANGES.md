@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 84548d94 · States: A link that opens no sheet, the sheet in hand kept and the app's words toasted · ChordPlayer, ChordPlayerLaptop · **pending**
+
 ## Changes
 
 - 2026-11-28 · 463dd718 · Save of a Live sheet's draft toasts "Saved for everyone with the link" (offline "Saved here. Sent when you’re back online."), as the app · ChordPlayer, ChordPlayerLaptop · v919
