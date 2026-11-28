@@ -27,6 +27,7 @@ import {
   PhonePage,
   Sheet,
   SheetContent,
+  say,
   sayUndo,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -113,15 +114,18 @@ export function LibrarySheet({
                         key: 'duplicate',
                         label: t('chordPlayer.row.duplicate'),
                         icon: Copy,
-                        onSelect: () =>
-                          duplicateSheet(
+                        // The copy stands under its sheet; a full list says so, as Save does.
+                        onSelect: () => {
+                          const copy = duplicateSheet(
                             store,
                             sheet.id,
                             t('chordPlayer.row.copy', { name: sheet.name }).slice(
                               0,
                               SHEET_NAME_MAX,
                             ),
-                          ),
+                          )
+                          if (!copy) say(t('chordPlayer.save.full'))
+                        },
                       },
                       {
                         key: 'delete',
