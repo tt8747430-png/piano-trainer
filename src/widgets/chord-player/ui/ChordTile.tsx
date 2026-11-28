@@ -17,7 +17,7 @@ const SHEET_ROOM = 448
 
 /**
  * Brings a chord up as its sheet opens. On a phone the sheet rises over the lower part of the
- * chart, so the chord edited goes to the chart's top first and each change shows above the sheet; a
+ * chart, so the chord edited comes up over the sheet's top and each change shows above it; a
  * laptop's sheet hangs under its chord, so the chord comes up only where the room under it is short
  * of the sheet's, and Delete and Play from here are never past the screen's foot.
  */
@@ -28,10 +28,18 @@ export function revealChord(tile: HTMLElement) {
       tile.scrollIntoView({ block: 'start', behavior: 'instant' })
     return
   }
-  // A phone's after the sheet's state is drawn: the chart has the room under its last rows then.
-  requestAnimationFrame(() =>
-    tile.scrollIntoView({ block: 'start', behavior: motionReduced() ? 'instant' : 'smooth' }),
-  )
+  // A phone's once the sheet is drawn (the chart has the room under its last rows then): the least
+  // scroll that stands the chord 16 over the sheet's top, the chart round it kept in sight.
+  requestAnimationFrame(() => {
+    const sheet = document.querySelector<HTMLElement>('[role=dialog][data-swipe-direction=down]')
+    const chart = tile.closest('main')
+    if (sheet && chart) {
+      const sheetTop = innerHeight - parseFloat(getComputedStyle(sheet).bottom) - sheet.offsetHeight
+      tile.style.scrollMarginBottom = `${chart.getBoundingClientRect().bottom - sheetTop + 16}px`
+    }
+    tile.scrollIntoView({ block: 'nearest', behavior: motionReduced() ? 'instant' : 'smooth' })
+    tile.style.scrollMarginBottom = ''
+  })
 }
 
 /** The arrows that move between the sheet's chords. */
