@@ -640,7 +640,8 @@ appears under a finger; the layout's one control.
 - **Layers grow from where they were opened,** on the one curve, closing faster than they open (claude.ai's measured
   values): a dialog from 0.98 in 200ms, a popover, menu or select from 0.97 in 200ms, each closing in 150ms; a tooltip
   from 0.98 in 120ms, closing in 100ms. Menus stand 6 from their button. A toast stays 6 seconds, paused under the
-  pointer.
+  pointer; it rises 16 into place as it fades in (500ms) and leaves 8 down, fading, in 200ms, never its whole
+  height across the keys or the tab bar.
 - **Only `transform` and `opacity` move.** Buttons and chips animate colour alone, and pressing one never moves it; the
   floating actions keep their press.
 - **Strips and diagrams move on their own;** the page does not. Under reduced motion every transition and animation

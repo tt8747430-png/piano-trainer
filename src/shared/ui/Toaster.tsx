@@ -15,6 +15,8 @@ import {
 /**
  * The toasts said, newest at the front, as the canvas's TOASTS: ink, 14 round, its line in the sheet's
  * colour at 15px, its action (Undo) in honey at the right; no Close, it goes by itself or by a swipe.
+ * It rises 16 into place as it fades in and leaves 8 down, fading, in 200ms, as the app's notices: never
+ * its whole height across the keys or the tab bar under it (craft-details, Motion: exits shorter and smaller).
  */
 function Toasts() {
   const { toasts } = useToastManager()
@@ -22,7 +24,7 @@ function Toasts() {
     <Toast
       key={each.id}
       toast={each}
-      className="min-h-13 rounded-card border-0 bg-foreground text-background shadow-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      className="min-h-13 rounded-card border-0 bg-foreground text-background shadow-none data-starting-style:[transform:translateY(1rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-200 [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(0.5rem)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
     >
       <ToastContent className="gap-2 py-1 pr-1 pl-4">
         {/* One short sentence: a long name (a sheet named by its 40 numerals) ends in … on its second line. */}
