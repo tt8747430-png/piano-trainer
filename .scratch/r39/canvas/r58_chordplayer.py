@@ -52,7 +52,7 @@ CP58 = CP58.replace("    return { ...common(st, set),", r'''    return { ...comm
       passes: (tg.mains.length ? tg.mains : ['None']).map((mv, pi) => ({ n: 'Main, ' + ['1st', '2nd', '3rd', '4th'][pi] + ' time', seg: SEGT(['None', 'A', 'B', 'C', 'D'], mv === 'None' ? 'None' : mv.slice(-1), (l) => setTag({ mains: tg.mains.map((x, i) => (i === pi ? (l === 'None' ? 'None' : 'Main ' + l) : x)) })) })),
       intoSeg: SEGT(['None', 'Fill in', 'Break'], tg.into || 'None', (l) => setTag({ into: l })),
       endingSeg: SEGT(['None', 'Ending I', 'Ending II', 'Ending III'], tg.ending || 'None', (l) => setTag({ ending: l })),
-      chordOn58: st.sheet === 'chord', selSym, selTitle: 'Bar ' + ((st.sel ? st.sel[1] : 0) + 1) + ' · ' + selSym, selLen: selLen + (selLen === 1 ? ' beat' : ' beats'), lenDn: () => setLen(-1), lenUp: () => setLen(1),
+      chordOn58: st.sheet === 'chord', selSym, selTitle: selSym, selLen: selLen + (selLen === 1 ? ' beat' : ' beats'), lenDn: () => setLen(-1), lenUp: () => setLen(1),
       chordRoots: rootGrid(Math.max(0, ROOTS.indexOf((selSym.match(/^[A-G][♭♯]?/) || ['C'])[0].replace('D♭', 'C♯').replace('G♭', 'F♯'))), () => {}),
       qualChips: chipsOf(['maj', 'm', '7', 'maj7', 'm7', 'sus4', 'sus2', 'dim', 'add9', '6'], (() => { const q = selSym.split('/')[0].replace(/^[A-G][♭♯]?/, ''); return q === '' ? 'maj' : q === '°' ? 'dim' : q; })(), () => {}),
       duplicate: () => { editSecs((s, l) => { const [si, bi] = st.sel || [0, 0], c = s[si][3][bi][st.selC || 0] || s[si][3][bi][0]; s[si][3].splice(bi + 1, 0, [c]); }); set({ sheet: null }); },
