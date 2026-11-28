@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · ebc6eae9 · a section's Delete toasts "Deleted Chorus" with Undo, as the app (it removed the section silently) · ChordPlayer, ChordPlayerLaptop · **pending**
+
 - 2026-11-28 · 2c29e299 · the chord's Duration buttons named Shorter and Longer, as the app (the kit's stepper takes the act's words); app: the quality picker named Quality · ChordPlayer, ChordPlayerLaptop · **pending**
 
 ## Changes
