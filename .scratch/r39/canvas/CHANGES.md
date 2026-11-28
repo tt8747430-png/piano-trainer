@@ -8,23 +8,15 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-28 · 187a3723 · a chord's box dims to brightness .95 under a pointer, as the head's pills, app too; + fills on hover as the app's · ChordPlayer, ChordPlayerLaptop · **pending**
-
-- 2026-11-28 · d122b8bc · the chord's sheet titled as its tile, extension raised (G⁷), app too; kit BSHEET and POPOVER take head; dead selTitle gone · ChordPlayer, ChordPlayerLaptop · **pending**
-
-
-- 2026-11-28 · 368cd34b · Save of a draft toasts "Saved My verse and chorus", as the app (silent) · ChordPlayer, ChordPlayerLaptop · **pending**
-
-- 2026-11-28 · 8460d04d · no "From the top" toast on Go to start, no "Style: …" toast on a style picked, no "Looping the Verse" / "Loop off" on Loop, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
-
-- 2026-11-28 · 248e9484 · "Opened …" takes Undo back to the sheet before; Discard draft toasts "Draft discarded" with Undo, as the app (no Undo; silent) · ChordPlayer, ChordPlayerLaptop · **pending**
-
-- 2026-11-28 · b89adafe · Chart › Time signature toasts "Laid out in 3/4" with Undo, as the app (no Undo) · ChordPlayer, ChordPlayerLaptop · **pending**
-
-- 2026-11-28 · 8524a9fb · Randomize chords fills every bar from the key and toasts "New chords in C major" with Undo, as the app (it only toasted) · ChordPlayer, ChordPlayerLaptop · **pending**
-
 ## Changes
 
+- 2026-11-28 · 187a3723 · a chord's box dims to brightness .95 under a pointer, as the head's pills, app too; + fills on hover as the app's · ChordPlayer, ChordPlayerLaptop · v916
+- 2026-11-28 · d122b8bc · the chord's sheet titled as its tile, extension raised (G⁷), app too; kit BSHEET and POPOVER take head; dead selTitle gone · ChordPlayer, ChordPlayerLaptop · v916
+- 2026-11-28 · 368cd34b · Save of a draft toasts "Saved My verse and chorus", as the app (silent) · ChordPlayer, ChordPlayerLaptop · v916
+- 2026-11-28 · 8460d04d · no "From the top" toast on Go to start, no "Style: …" toast on a style picked, no "Looping the Verse" / "Loop off" on Loop, as the app · ChordPlayer, ChordPlayerLaptop · v916
+- 2026-11-28 · 248e9484 · "Opened …" takes Undo back to the sheet before; Discard draft toasts "Draft discarded" with Undo, as the app (no Undo; silent) · ChordPlayer, ChordPlayerLaptop · v916
+- 2026-11-28 · b89adafe · Chart › Time signature toasts "Laid out in 3/4" with Undo, as the app (no Undo) · ChordPlayer, ChordPlayerLaptop · v916
+- 2026-11-28 · 8524a9fb · Randomize chords fills every bar from the key and toasts "New chords in C major" with Undo, as the app (it only toasted) · ChordPlayer, ChordPlayerLaptop · v916
 - 2026-11-28 · de2379a2 · Shortcuts lists Type a new chord · A – G under Edit the chord, app too · ChordPlayerLaptop · v915
 - 2026-11-28 · 6fad8ab8 · the wrong-length mark's 44 reach at -20, the app's (it was -22) · ChordPlayer, ChordPlayerLaptop · v915
 - 2026-11-28 · 041fd682 · a bar's wrong-length mark reaches 44 and opens the bar's first chord, its tip naming the act, as the app (a 14 dot that did nothing) · ChordPlayer, ChordPlayerLaptop · v914
