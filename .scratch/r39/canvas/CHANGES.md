@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · (this commit) · the laptop's sheet-name button named "Chord sheet: New chord sheet. Open another", as the app's · ChordPlayerLaptop · **pending**
 - 2026-11-28 · e766e54a · the band's popovers (Playback options, Key, Tempo, Style, MIDI) open at their control whatever the sheet's name, as the app (fixed lefts stood 24 to 29 off on New sheet) · ChordPlayerLaptop · **pending**
 - 2026-11-28 · b1e27ecd · kit: a bottom sheet stops at 86% with its padding inside (it stood 46 over), on every board; the Chord player's phone Playback options at 16 (PHROWS), as the app · every board with a sheet (62 files: all of practice/project) · **pending**
 - 2026-11-28 · cb154862 · the chord sheet's title and Suggested chords raise their part as the app's LeadSymbol (by position, not vertical-align), each name level with the app's (they stood 2 to 3 low) · ChordPlayer, ChordPlayerLaptop · **pending**
