@@ -5,7 +5,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
-import { cn, useElementSize, useMediaQuery } from '@/shared/lib'
+import { cn, useMediaQuery } from '@/shared/lib'
 import { DragHandle, standAt } from '@/shared/ui'
 import {
   sectionBars,
@@ -15,9 +15,8 @@ import {
   type SheetSection as Section,
 } from '@/shared/lib/arrangement'
 import { beatsPerBar, type Key } from '@/shared/lib/music'
-import { boxName } from '../model/box-name'
 import { WIDER_THAN_PHONE } from '../model/lit-keys'
-import { sheetLayout } from '../model/sheet-columns'
+import type { SheetLayout } from '../model/sheet-columns'
 import { chordDragId, endDragId, sectionDragId } from '../model/sheet-dnd'
 import { ChordTile, revealChord, type TileActs } from './ChordTile'
 
@@ -48,6 +47,7 @@ export const SheetSection = memo(function SheetSection({
   beat,
   selected,
   variations,
+  layout,
   acts,
   onOpen,
   onChange,
@@ -68,6 +68,8 @@ export const SheetSection = memo(function SheetSection({
   selected: number | null
   /** How many variations its style has: none shown but one. */
   variations: number
+  /** The chart's columns, one set for every section, so its bar lines stand on one line. */
+  layout: SheetLayout
   /**
    * The acts and handlers below are held for good by the sheet, each told the section's index: a
    * section renders again only for what it shows, so a beat redraws the lit chord's alone.
@@ -86,26 +88,11 @@ export const SheetSection = memo(function SheetSection({
   const name = t(`chordPlayer.sections.${section.kind}`)
   const bars = useMemo(() => sectionBars(section, meter), [section, meter])
   const perBar = beatsPerBar(meter)
-  // Four bars a row once the chart holds them at least as wide as a 1024 laptop's (125 each); fewer where its
-  // names need the room (`sheetLayout`).
+  // Four bars a row from 600 wide, two on a phone; the chart's columns are one set for every section (`sheetLayout`).
   const wide = useMediaQuery(WIDER_THAN_PHONE)
   const chords = useMemo(() => sectionChords(section), [section])
   const list = useRef<HTMLOListElement>(null)
-  const { width } = useElementSize(list)
-  const { columns, template } = useMemo(
-    () =>
-      sheetLayout(
-        chords.map(({ chord, beats }) => ({
-          beats,
-          name: boxName(chord, musicKey, names),
-          inset: beats === 1 ? 4 : 8,
-        })),
-        perBar,
-        wide ? 4 : 2,
-        width,
-      ),
-    [chords, musicKey, names, perBar, wide, width],
-  )
+  const { columns, template } = layout
   const {
     attributes,
     listeners,

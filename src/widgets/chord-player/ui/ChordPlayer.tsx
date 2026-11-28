@@ -46,6 +46,7 @@ import {
   midiFileName,
   REDUCED_MOTION,
   useDragSensors,
+  useElementSize,
   useLatestCallback,
   useMediaQuery,
   useRootSize,
@@ -77,6 +78,7 @@ import {
 } from '@/shared/lib/arrangement'
 import { useChordShare } from '@/shared/lib/chord-share'
 import {
+  beatsPerBar,
   keyParam,
   numeralOf,
   numeralsParam,
@@ -109,6 +111,7 @@ import {
   SettingsGroup,
   type MenuAction,
 } from '@/shared/ui'
+import { boxName } from '../model/box-name'
 import { bandMidi, type BoxPlace } from '../model/engine'
 import { keyChords } from '../model/key-chords'
 import { KEYS_PX } from '../model/keys-px'
@@ -118,6 +121,7 @@ import {
   litKeys,
   WIDER_THAN_PHONE,
 } from '../model/lit-keys'
+import { sheetLayout } from '../model/sheet-columns'
 import { dropMove, landsOn, readDragId, sectionDragId } from '../model/sheet-dnd'
 import { useArrangerPlay } from '../model/use-arranger-play'
 import type { ChordSheetInHand } from '../model/use-chord-sheet'
@@ -317,6 +321,25 @@ export function ChordPlayer({
   /** The phone's Genos row: Compact, Full or Minimized, as its own buttons set it. */
   const [phoneGenos, setPhoneGenos] = useState<GenosSize>('compact')
   const meter = shown.meter
+  // One set of columns for the whole chart, measured on its scroller: every section's bar lines on one line.
+  const chartBox = useRef<HTMLElement>(null)
+  const { width: chartWidth } = useElementSize(chartBox)
+  const layout = useMemo(
+    () =>
+      sheetLayout(
+        shown.sections.map((section) =>
+          sectionChords(section).map(({ chord, beats }) => ({
+            beats,
+            name: boxName(chord, shown.key, prefs.names),
+            inset: beats === 1 ? 4 : 8,
+          })),
+        ),
+        beatsPerBar(meter),
+        widerThanPhone ? 4 : 2,
+        chartWidth,
+      ),
+    [shown.sections, shown.key, prefs.names, meter, widerThanPhone, chartWidth],
+  )
 
   const inSection = (section: number, change: (each: Section) => Section) =>
     hand.editShown((sheet) => withSection(sheet, section, change))
@@ -739,6 +762,7 @@ export function ChordPlayer({
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <main
+            ref={chartBox}
             className={cn(
               // Its parts keep their height and the chart scrolls: a long chart squeezed Add section's card to nothing.
               'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto *:shrink-0',
@@ -798,6 +822,7 @@ export function ChordPlayer({
                   // While a chord sounds, its ring is the only one.
                   selected={!lit && picked?.section === index ? picked.index : null}
                   variations={variations.length}
+                  layout={layout}
                   acts={acts}
                   onOpen={setOpened}
                   onChange={changeSection}

@@ -16,7 +16,7 @@ export interface TileRoom {
   readonly inset: number
 }
 
-/** A section's rows: how many beats a row holds, and its columns' template. */
+/** The chart's rows: how many beats a row holds, and its columns' template. */
 export interface SheetLayout {
   readonly columns: number
   readonly template: string
@@ -34,15 +34,20 @@ function nameWidth(name: string, size: number): number {
   )
 }
 
-/** Where each tile stands in rows of `columns` beats, as the grid places them: its first column and span. */
-function placed(tiles: readonly TileRoom[], columns: number) {
-  let at = 0
-  return tiles.map((tile) => {
-    const span = Math.min(tile.beats, columns)
-    if (at + span > columns) at = 0
-    const place = { tile, from: at, span }
-    at = (at + span) % columns
-    return place
+/**
+ * Where each tile stands in rows of `columns` beats, as the grid places them: its first column and span,
+ * each section starting a row of its own.
+ */
+function placed(sections: readonly (readonly TileRoom[])[], columns: number) {
+  return sections.flatMap((tiles) => {
+    let at = 0
+    return tiles.map((tile) => {
+      const span = Math.min(tile.beats, columns)
+      if (at + span > columns) at = 0
+      const place = { tile, from: at, span }
+      at = (at + span) % columns
+      return place
+    })
   })
 }
 
@@ -62,8 +67,8 @@ function resolved(least: readonly number[], width: number): number[] {
   }
 }
 
-/** How much wider one bar of a row may stand than another before the row is uneven: a fifth. */
-const EVEN = 1.2
+/** How much wider one bar of a row may stand than another before the row is uneven: a half. */
+const EVEN = 1.5
 
 /** Whether a row's bars, `perBar` columns each, stand about as wide as each other: a bar's width is its time. */
 function barsEven(widths: readonly number[], perBar: number): boolean {
@@ -79,14 +84,14 @@ function barsEven(widths: readonly number[], perBar: number): boolean {
  * asks its columns for the room, again until every tile fits.
  */
 function leastWidths(
-  tiles: readonly TileRoom[],
+  sections: readonly (readonly TileRoom[])[],
   columns: number,
   width: number,
   size: number,
 ): number[] | null {
-  const places = placed(tiles, columns)
+  const places = placed(sections, columns)
   const least = Array.from({ length: columns }, () => 0)
-  for (let round = 0; round <= tiles.length; round++) {
+  for (let round = 0; round <= places.length; round++) {
     const widths = resolved(least, width)
     let grew = false
     for (const { tile, from, span } of places) {
@@ -104,17 +109,20 @@ function leastWidths(
 }
 
 /**
- * A section's rows (owner, 2026-11-28: "the chords are cropped … because not enough space"): as many
- * bars a row as `bars` allows, fewer where the row's `width` cannot hold every name whole at `LEAST`;
- * a row's columns give a short beat's name the room for the chart's size (`AIM`) first, in fewer bars a
- * row where that needs it (down to two), so a name on one beat is not set at the floor beside full-size
- * names, and rows whose bars stand about equal (a fifth apart at most) before rows that widen a bar for its name (a bar as wide as
- * its beats, Musicca's box: at 852 four bars of Voi cânta stood 128 to 218 wide, two stand equal, where at 1710 four stand 283 and 330); the floor only where two bars cannot hold them at the chart's size;
- * each beat its share of the row, a column never narrower than the names over it need, so a long name
- * on one beat (Cmaj⁷/E) is set whole and the beats beside it give it the room.
+ * The chart's rows (owner, 2026-11-28: "the chords are cropped … because not enough space"), one set of
+ * columns for every section, so a bar line stands on one line down the whole chart, as iReal Pro's (at
+ * 1710 Voi cânta's Verse and Chorus ended their first bars 12 apart, each section laid out alone):
+ * - as many bars a row as `bars` allows, fewer where the row's `width` cannot hold every name whole;
+ * - a short beat's name has the room for the chart's size (`AIM`) first, in fewer bars a row where that
+ *   needs it (down to two); the floor (`LEAST`) only where two bars cannot hold them;
+ * - rows whose bars stand within a half of each other's width before rows that widen a bar further,
+ *   a bar being as wide as its beats (Musicca's box: at 852 four bars of Voi cânta stood 128 to 290
+ *   wide, two stand equal; at 1710 four stand 228 to 328);
+ * - each beat its share of the row, a column never narrower than the names over it need, so a long
+ *   name on one beat (Cmaj⁷/E) is set whole and the beats beside it give it the room.
  */
 export function sheetLayout(
-  tiles: readonly TileRoom[],
+  sections: readonly (readonly TileRoom[])[],
   perBar: number,
   bars: number,
   width: number,
@@ -132,7 +140,7 @@ export function sheetLayout(
   ]
   for (const [rowBars, size, even] of tries) {
     const columns = perBar * rowBars
-    const least = width > 0 ? leastWidths(tiles, columns, width, size) : null
+    const least = width > 0 ? leastWidths(sections, columns, width, size) : null
     if (!least) continue
     if (even && !barsEven(resolved(least, width), perBar)) continue
     return { columns, template: least.map((px) => `minmax(${px}px, 1fr)`).join(' ') }
