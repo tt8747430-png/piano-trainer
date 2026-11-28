@@ -62,6 +62,17 @@ function resolved(least: readonly number[], width: number): number[] {
   }
 }
 
+/** How much wider one bar of a row may stand than another before the row is uneven: a fifth. */
+const EVEN = 1.2
+
+/** Whether a row's bars, `perBar` columns each, stand about as wide as each other: a bar's width is its time. */
+function barsEven(widths: readonly number[], perBar: number): boolean {
+  const bars: number[] = []
+  for (let from = 0; from < widths.length; from += perBar)
+    bars.push(widths.slice(from, from + perBar).reduce((sum, px) => sum + px, 0))
+  return Math.max(...bars) <= Math.min(...bars) * EVEN
+}
+
 /**
  * Each beat column's least width, px, in rows of `columns` beats across `width`, or null where the row
  * cannot hold every name whole at `size`: a tile whose name does not fit the width the grid gives it
@@ -97,7 +108,8 @@ function leastWidths(
  * bars a row as `bars` allows, fewer where the row's `width` cannot hold every name whole at `LEAST`;
  * a row's columns give a short beat's name the room for the chart's size (`AIM`) first, in fewer bars a
  * row where that needs it (down to two), so a name on one beat is not set at the floor beside full-size
- * names; the floor only where two bars cannot hold them at the chart's size;
+ * names, and rows whose bars stand about equal (a fifth apart at most) before rows that widen a bar for its name (a bar as wide as
+ * its beats, Musicca's box: at 852 four bars of Voi cânta stood 128 to 218 wide, two stand equal, where at 1710 four stand 283 and 330); the floor only where two bars cannot hold them at the chart's size;
  * each beat its share of the row, a column never narrower than the names over it need, so a long name
  * on one beat (Cmaj⁷/E) is set whole and the beats beside it give it the room.
  */
@@ -110,17 +122,20 @@ export function sheetLayout(
   const counts: number[] = []
   for (let rowBars = Math.max(1, bars); rowBars >= 1; rowBars = Math.floor(rowBars / 2))
     counts.push(rowBars)
-  // Every name at the chart's size in rows of two bars or more, else at the floor, else a bar a row.
-  const tries: (readonly [rowBars: number, size: number])[] = [
-    ...counts
-      .filter((rowBars) => rowBars >= 2 || counts.length === 1)
-      .map((rowBars) => [rowBars, AIM] as const),
-    ...counts.map((rowBars) => [rowBars, LEAST] as const),
+  // Every name at the chart's size in rows of two bars or more, every beat as wide as the next first,
+  // else at the floor, else a bar a row.
+  const atAim = counts.filter((rowBars) => rowBars >= 2 || counts.length === 1)
+  const tries: (readonly [rowBars: number, size: number, even: boolean])[] = [
+    ...atAim.map((rowBars) => [rowBars, AIM, true] as const),
+    ...atAim.map((rowBars) => [rowBars, AIM, false] as const),
+    ...counts.map((rowBars) => [rowBars, LEAST, false] as const),
   ]
-  for (const [rowBars, size] of tries) {
+  for (const [rowBars, size, even] of tries) {
     const columns = perBar * rowBars
     const least = width > 0 ? leastWidths(tiles, columns, width, size) : null
-    if (least) return { columns, template: least.map((px) => `minmax(${px}px, 1fr)`).join(' ') }
+    if (!least) continue
+    if (even && !barsEven(resolved(least, width), perBar)) continue
+    return { columns, template: least.map((px) => `minmax(${px}px, 1fr)`).join(' ') }
   }
   const columns = perBar
   return { columns, template: Array.from({ length: columns }, () => 'minmax(0px, 1fr)').join(' ') }
