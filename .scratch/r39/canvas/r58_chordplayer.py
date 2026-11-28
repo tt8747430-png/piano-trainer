@@ -462,10 +462,11 @@ PHNAV77 = BSHEET('phMenuOn', '{{sheetsL}}', '<div style="display: flex; flex-dir
            + f'<sc-if value="{{{{cpHasProg}}}}" hint-placeholder-val="{{{{true}}}}">' + _sep + FROWS([(_FI(LISTPLUSP), 'Save to my progressions', '', 'saveProg', INK, False), (_FI(LISTMUSP), 'Open in Progressions', '', 'Progressions.dc.html')], lines=False, h=48) + '</sc-if></div>', minh='{{cpPhHold}}')
 # Export, the Player's shape: one row, its formats on a page with ← on a phone and a submenu on a laptop
 BACK77 = f'<button type="button" aria-label="Back" data-tip="Back" onClick="{{{{phToMenu}}}}" style="{GLASSST}">{CHEV_L}</button>'
-DRAWER77 = lambda cond, title, body: BSHEET(cond, title, body, back=BACK77, minh='{{cpPhHold}}')
+# a ☰ page at a phone page's sizes (PHROWS: 16, the 16 inset, 48 rows), as the app's
+DRAWER77 = lambda cond, title, body, rows=True: BSHEET(cond, title, PHROWS(body) if rows else body, back=BACK77, minh='{{cpPhHold}}')
 EXPROWS77 = GROUP(('action', 'MIDI', 'exportMidi', INK), ('action', 'Chart (.txt)', 'exportChart', INK), bg=SHEET)
 PHPAGES77 = (DRAWER77('cpPhExpOn', 'Export', EXPROWS77) + DRAWER77('cpPhChartOn', 'Chart', CHART77) + DRAWER77('cpPhMidiOn', 'MIDI', MIDI77)
-             + DRAWER77('cpPhStyleOn', 'Style', STYLEROWS) + DRAWER77('cpPhKeyOn', 'Key', ROOTGRID('keyRoots')) + DRAWER77('cpPhTempoOn', 'Tempo', TEMPO77))
+             + DRAWER77('cpPhStyleOn', 'Style', STYLEROWS) + DRAWER77('cpPhKeyOn', 'Key', ROOTGRID('keyRoots'), False) + DRAWER77('cpPhTempoOn', 'Tempo', TEMPO77, False))
 # the band's popovers on a laptop: Playback options (Repeats, Count-in) under ▾, MIDI under its cable; Key, Tempo and Style
 # open their wheels under their pills
 # one card of rows: Repeats with its stepper at the row's end, Count-in under its name; on a phone the metronome's
