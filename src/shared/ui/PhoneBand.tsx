@@ -12,7 +12,8 @@ const ROUND =
  * A full screen's header on a phone (canvas R77, `PHHDR77`; Flat's phone header): one row 64 high on
  * the card's paper, 8 in, a hairline under it 8 short of each edge: ← up, the transport (`children`
  * first: `PhoneTransport`), then the screen's own buttons, ☰ last. The status bar over it takes the
- * card's paper too (the board's `bar=SHEET`, as Flat's header), while it shows.
+ * card's paper too (the board's `bar=SHEET`, as Flat's header), while it shows: its colour, and the
+ * card reaching up through the status bar's inset the screen leaves.
  */
 export function PhoneBand({ label, children }: { label: string; children: ReactNode }) {
   const { t } = useTranslation('common')
@@ -28,7 +29,7 @@ export function PhoneBand({ label, children }: { label: string; children: ReactN
     <header
       data-band
       aria-label={label}
-      className="relative z-20 shrink-0 bg-card bg-[linear-gradient(var(--color-border),var(--color-border))] bg-[length:calc(100%-16px)_1px] bg-[position:8px_100%] bg-no-repeat px-2 text-foreground"
+      className="relative z-20 -mt-[env(safe-area-inset-top)] shrink-0 bg-card pt-[env(safe-area-inset-top)] bg-[linear-gradient(var(--color-border),var(--color-border))] bg-[length:calc(100%-16px)_1px] bg-[position:8px_100%] bg-no-repeat px-2 text-foreground"
     >
       {/* Spread on a phone, as the board at 402; wider (a phone on its side, a tablet upright) the
           header's own acts keep together at its end and the rest follows Back 24 apart. */}
