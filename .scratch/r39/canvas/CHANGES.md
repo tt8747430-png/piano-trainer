@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 1c635e79 · each section's chord grid named "Chords of Verse", as the app's list · ChordPlayer, ChordPlayerLaptop · **pending**
 
 ## Changes
 
