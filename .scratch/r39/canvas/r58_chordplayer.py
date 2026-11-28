@@ -205,7 +205,7 @@ CP_CHORD59 = (f'<sc-if value="{{{{cpTypedOn}}}}" hint-placeholder-val="{{{{false
               + f'<sc-if value="{{{{qualPopOn}}}}" hint-placeholder-val="{{{{false}}}}">{CHIPROW("qualChips")}</sc-if>'
               + f'<sc-if value="{{{{bassPopOn}}}}" hint-placeholder-val="{{{{false}}}}">{CHIPROW("bassChips")}</sc-if>'
               + f'<section aria-label="Suggested chords" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Suggested chords</h3>{SUGG59}</section>'
-              + f'<div style="display: flex; gap: 8px"><button type="button" onClick="{{{{removeChord}}}}" aria-label="Delete chord" data-tip="Delete chord" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: #F4DCD6; color: #B3261E; display: flex; align-items: center; justify-content: center">{TRASHI}</button>'
+              + f'<div style="display: flex; gap: 8px"><button type="button" onClick="{{{{removeChord}}}}" aria-label="Delete chord" data-tip="Delete chord" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: color-mix(in oklab, {RED} 12%, transparent); color: {RED}; display: flex; align-items: center; justify-content: center">{TRASHI}</button>'
               + QBTN(DUPI, 'Duplicate', 'duplicate') + QBTN(PLAYS, 'Play from here', 'playFrom') + '</div>')
 
 # the section's sheet: what its head cannot hold (its name, Duplicate section); Repeat, Variation and Delete stay on
