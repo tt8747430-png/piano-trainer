@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · 603400b7 · States: Sharing that fails ("Couldn’t share the sheet. Try again." over Copy link), Opening a shared link (its toast); the share and playing States dropped in v922 restored, their anchor asserted · ChordPlayer, ChordPlayerLaptop · **pending**
 
 ## Changes
 
