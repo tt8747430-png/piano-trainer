@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-28 · f6630129 · Add section adds an empty Verse, as the app (it added "Section D" with C F G C); deleting the last section empties it; the phone chart's 70dvh room stands only with the chord sheet open (it stood at rest, scrolling 666 into bare paper) · ChordPlayer, ChordPlayerLaptop · **pending**
+
 - 2026-11-28 · ebc6eae9 · a section's Delete toasts "Deleted Chorus" with Undo, as the app (it removed the section silently) · ChordPlayer, ChordPlayerLaptop · **pending**
 
 - 2026-11-28 · 2c29e299 · the chord's Duration buttons named Shorter and Longer, as the app (the kit's stepper takes the act's words); app: the quality picker named Quality · ChordPlayer, ChordPlayerLaptop · **pending**
