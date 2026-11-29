@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **A prefilled name is selected on focus** (the loop, 2026-11-29). Why: the Chord player's Save as began on New chord sheet, which the learner had to erase to type a name. Never again: a field filled for the learner that typing does not replace. Board and app, every form.
 - **The Chord player board's empty My chord sheets stands 4 under its head** (the loop, 2026-11-29). Why: an empty list left in the column added a second gap, 8 where rows stand 4. Never again: an empty container kept in a flex column beside its empty state. Board.
 - **The Chord player's Save form starts on the sheet's name, 440 wide** (the loop, 2026-11-29). Why: on a laptop it opened empty, 480 wide, where the board starts it on New chord sheet at the kit's 440; the canvas itself drew forms at 400, 440, 460 and 480. Never again: one form drawn at several widths, or a name field that makes the learner type what the screen already shows. Board and app, every form.
 - **A sheet's title stands on the kit's 20 line, not 23** (the loop, 2026-11-29). Why: the Chord player's Share title stood 3 taller than the board's, set on the line of the music fallback fonts. Never again: a heading's line left to `normal` or `snug` where the board sets its own. App, every sheet and popover.

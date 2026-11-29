@@ -81,7 +81,7 @@ SORTSHEET_BODY = (f'{LABELLED("Sort by", SEGC("sorts", 44, 14))}<sc-for list="{{
 # The one sheet that names something new (New folder, New group, New flag): a name and Create at its foot
 # The name field every New sheet opens with: its small label, then the field
 NAMEFIELD = lambda ph, val='', inp='', kb='title': (f'<label style="display: flex; flex-direction: column; gap: 8px">{CAPS("Name")}'
-                  f'<input {KB[kb]}' + (f' value="{{{{{val}}}}}" onInput="{{{{{inp}}}}}"' if val else '') + f' placeholder="{ph}" style="height: 52px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; font: inherit; font-size: 17px; color: {INK}; outline: none"></label>')
+                  f'<input {KB[kb]}' + (f' value="{{{{{val}}}}}" onInput="{{{{{inp}}}}}" onFocus="{{{{selAll}}}}"' if val else '') + f' placeholder="{ph}" style="height: 52px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; font: inherit; font-size: 17px; color: {INK}; outline: none"></label>')
 def NEWNAME(cond, title, ph, val, inp, go, bg, fg, label='Create', kb='title'):
     return BSHEET(cond, title, NAMEFIELD(ph, val, inp, kb) +
                   f'<button type="button" aria-disabled="{{{{{fg[:-2]}Dis}}}}" onClick="{{{{{go}}}}}" style="height: 50px; border: 0; border-radius: 25px; background: {{{{{bg}}}}}; color: {{{{{fg}}}}}; font: inherit; font-size: 16px; font-weight: 700">{label}</button>', 'Cancel')

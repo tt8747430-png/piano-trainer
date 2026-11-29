@@ -137,7 +137,8 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
   const once = rows.filter((r, i) => rows.findIndex((q) => q.l === r.l || (r.l === "Playing" && q.l.startsWith("Playing"))) === i);
   const none = !once.some((r) => r.on);
   const list = [{ l: "As designed", on: none, pick: () => once.filter((r) => r.on).forEach((r) => r.pick()) }].concat(once);
-  return Object.assign({}, v, { statesOpen: !!st.statesOpen, toggleStates: () => set({ statesOpen: !st.statesOpen }),
+  // a name field filled for the learner selects its name as it takes focus, so typing replaces it (Finder, macOS Save)
+  return Object.assign({}, v, { selAll: (e) => e && e.target && e.target.select && e.target.select(), statesOpen: !!st.statesOpen, toggleStates: () => set({ statesOpen: !st.statesOpen }),
     stateList: list.map((r) => ({ l: r.l, on: r.on ? "true" : "false", fw: r.on ? 700 : 450, mark: r.on ? "✓" : "", pick: close(r.pick) })) });
 }; }
 

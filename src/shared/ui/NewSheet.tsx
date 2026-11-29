@@ -102,6 +102,9 @@ export function NewSheet({
           value={name}
           maxLength={maxLength}
           onChange={(event) => onName(event.target.value)}
+          // A name filled for the learner (Save as's, Rename's) is selected as it takes focus, so typing
+          // replaces it, as Finder's and macOS Save's (the board's NAMEFIELD `selAll`).
+          onFocus={(event) => event.currentTarget.select()}
         />
         {hint ? <p className="-mt-2 text-sm text-muted-foreground">{hint}</p> : null}
         {children}

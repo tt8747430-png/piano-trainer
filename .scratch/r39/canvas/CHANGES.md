@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a name field filled for the learner selects its name on focus (NAMEFIELD `selAll`; the states tool's wrapper carries it) · every board with the states tool (104) · **pending**
 ## Changes
 
 - 2026-11-29 · 2df145ae · empty My chord sheets' line 4 under its head, the empty list folded away (`libSome`) · ChordPlayer, ChordPlayerLaptop · v962

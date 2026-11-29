@@ -73,7 +73,8 @@ def _script(lists, buttons, playing=False):
             '  const once = rows.filter((r, i) => rows.findIndex((q) => q.l === r.l || (r.l === "Playing" && q.l.startsWith("Playing"))) === i);\n'
             '  const none = !once.some((r) => r.on);\n'
             '  const list = [{ l: "As designed", on: none, pick: () => once.filter((r) => r.on).forEach((r) => r.pick()) }].concat(once);\n'
-            '  return Object.assign({}, v, { statesOpen: !!st.statesOpen, toggleStates: () => set({ statesOpen: !st.statesOpen }),\n'
+            '  // a name field filled for the learner selects its name as it takes focus, so typing replaces it (Finder, macOS Save)\n'
+            '  return Object.assign({}, v, { selAll: (e) => e && e.target && e.target.select && e.target.select(), statesOpen: !!st.statesOpen, toggleStates: () => set({ statesOpen: !st.statesOpen }),\n'
             '    stateList: list.map((r) => ({ l: r.l, on: r.on ? "true" : "false", fw: r.on ? 700 : 450, mark: r.on ? "✓" : "", pick: close(r.pick) })) });\n'
             '}; }\n')
 
