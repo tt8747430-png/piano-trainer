@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · kit: BSHEET's Back found again before an h2 title (91fc0a82 made the title an h2 and the Back's insertion missed it), so the ☰ pages Export, Chart, MIDI, Style, Key and Tempo carry ‹ again, as the app · ChordPlayer · **pending**
 ## Changes
 
 - 2026-11-29 · 72a2af62 · a chord's sheet says "Bar 4 holds 6 beats, not 4" in crimson under its card while the bar is off, as the app · ChordPlayer, ChordPlayerLaptop · v925

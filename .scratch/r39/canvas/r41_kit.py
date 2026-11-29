@@ -308,7 +308,12 @@ def BSHEET(cond, title, body, done='Done', tall=False, back='', maxh='', close='
     shown = head or title
     if back:
         # at the head's start, across from Done, the title staying centred (the app's SheetContent `back`)
-        t = t.replace(f'<span style="font-size: 17px; font-weight: 600">{shown}</span>', f'<span style="position: absolute; left: 0; display: flex">{back}</span><span style="font-size: 17px; font-weight: 600">{shown}</span>', 1)
+        # the title an h2 since the kit's h2 (91fc0a82): Back goes before whichever the head holds
+        for tag in ('h2 style="margin: 0; font-size: 17px; font-weight: 600"', 'span style="font-size: 17px; font-weight: 600"'):
+            mark = f'<{tag}>{shown}</'
+            if mark in t:
+                t = t.replace(mark, f'<span style="position: absolute; left: 0; display: flex">{back}</span>' + mark, 1)
+                break
     if maxh:
         t = t.replace('max-height: 86%', 'max-height: ' + maxh, 1)
     if tall:
