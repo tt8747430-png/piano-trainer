@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · 9b1c5552 · Duration's − and + dim at 1 and 8 beats · ChordPlayer, ChordPlayerLaptop · pending
 - 2026-11-29 · e10da84c · a chord's Suggested chords move with the sheet's key · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
