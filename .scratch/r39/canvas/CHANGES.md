@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-
 ## Changes
 
 - 2026-11-29 · 8f755fb0 · a pill that shows only its value is named value first (C major, Key), the kit's band pills and transport key pill · ChordPlayer, ChordPlayerLaptop, PlayerDesk, EditorLaptop, EditorDraftLaptop · v949
