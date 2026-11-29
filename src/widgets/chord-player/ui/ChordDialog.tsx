@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { CHORD_BEATS } from '@/shared/lib/arrangement'
+import { LayerFloor } from '@/shared/lib/safe-area'
 import {
   chordBass,
   chordSymbol,
@@ -72,7 +73,7 @@ export function ChordDialog({
   onPlayFrom,
   onDuplicate,
   onRemove,
-  foot,
+  floor,
   aside,
 }: {
   open: boolean
@@ -89,8 +90,8 @@ export function ChordDialog({
   onPlayFrom(): void
   onDuplicate(): void
   onRemove(): void
-  /** On a phone, the keys it stands on, as a length from the screen's foot. */
-  foot?: string
+  /** On a phone, the height of the keys it stands on, over the safe area at the screen's foot. */
+  floor?: number
   /** On a phone on its side, the half it stands on, away from the chord (`SheetContent`'s). */
   aside?: 'start' | 'end'
 }) {
@@ -122,148 +123,151 @@ export function ChordDialog({
         title={printedChord(chord)}
         // The chord as the chart sets it, its extension raised (Chordify's chord sheet: C♯m⁷).
         heading={<LeadSymbol text={printedChord(chord)} />}
-        {...(foot === undefined ? {} : { foot })}
+        {...(floor === undefined ? {} : { foot: `calc(${floor}px + env(safe-area-inset-bottom))` })}
         {...(aside === undefined ? {} : { aside })}
         {...(started === undefined ? {} : { initialFocus: () => field.current ?? true })}
       >
-        {/* 16 apart in a phone's sheet, 12 in a laptop's popover, as the board's BSHEET and POPOVER. */}
-        <div className="flex flex-col gap-4 lg:gap-3">
-          {typed !== null ? (
-            <TypedField
-              ref={field}
-              label={t('chordPlayer.chord.symbol')}
-              value={typed}
-              error={read ? null : t('chordPlayer.unread', { text: typed })}
-              onChange={(text) => {
-                setTyped(text)
-                const chosen = readChordSymbol(rootsInCapitals(text))
-                if (chosen) onChord(chosen)
-              }}
-              // Enter keeps what was typed, as a form's: the sheet closes, the focus back where the letter
-              // was typed, so the next chord is typed straight after.
-              onKeyDown={(event) => {
-                if (event.key !== 'Enter' || !read) return
-                event.preventDefault()
-                onOpenChange(false)
-              }}
-            />
-          ) : null}
-          {/* Musicca's rows (R77, `CP_CHORD59`): one white card, Chord root ⌄ quality ⌄, Bass note ⌄, Duration − n beats +. */}
-          <div className="flex flex-col gap-2">
-            <SheetCard>
-              <SheetRow label={t('chordPlayer.chord.name')}>
-                <NotePicker
-                  label={t('chordPlayer.chord.root')}
-                  bare
-                  className={cn(POP, 'min-w-18')}
-                  value={chord.root}
-                  onChange={(root) => take({ root, quality: chord.quality })}
-                />
-                <MenuPicker
-                  label={t('chordPlayer.chord.quality')}
-                  bare
-                  className={cn(POP, 'min-w-30')}
-                  value={qualitySuffix(chord.quality)}
-                  options={kinds.map((quality) => ({
-                    value: qualitySuffix(quality),
-                    label:
-                      quality === 'maj'
-                        ? t('chordPlayer.chord.major')
-                        : quality === 'min'
-                          ? t('chordPlayer.chord.minor')
-                          : printedSymbol(qualitySuffix(quality)),
-                  }))}
-                  onChange={(suffix) => {
-                    const quality = kinds.find((each) => qualitySuffix(each) === suffix)
-                    if (quality) take({ root: chord.root, quality })
-                  }}
-                />
-              </SheetRow>
-              <SheetRow label={t('chordPlayer.chord.bass')}>
-                <MenuPicker
-                  label={t('chordPlayer.chord.bass')}
-                  bare
-                  className={cn(POP, 'min-w-34')}
-                  value={bassRole}
-                  options={BASS_ROLES.flatMap((role) => {
-                    const tone = tones.find((each) => each.role === role)
-                    if (!tone && role !== 'root') return []
-                    return [
-                      {
-                        value: role,
-                        label:
-                          role === 'root' || !tone
-                            ? t('chordPlayer.chord.bassRoot', { note: printedNote(chord.root) })
-                            : printedNote(tone.note),
-                      },
-                    ]
-                  })}
-                  onChange={(role) => {
-                    const tone = tones.find((each) => each.role === role)
-                    const { bass: _bass, ...plain } = chord
-                    take(
-                      role === 'root' || !tone
-                        ? plain
-                        : { ...plain, bass: chordBass(chord.root, chord.quality, tone.note) },
-                    )
-                  }}
-                />
-              </SheetRow>
-              <SheetRow label={t('chordPlayer.chord.length')}>
-                <Stepper
-                  label={t('chordPlayer.chord.length')}
-                  value={beats}
-                  min={CHORD_BEATS.min}
-                  max={CHORD_BEATS.max}
-                  format={(count) => t('chordPlayer.chord.beats', { count })}
-                  decrease={t('chordPlayer.chord.shorter')}
-                  increase={t('chordPlayer.chord.longer')}
-                  onChange={onBeats}
-                />
-              </SheetRow>
-            </SheetCard>
-            {wrong === null ? null : (
-              <p role="alert" className="px-4 text-sm text-destructive">
-                {wrong}
-              </p>
-            )}
+        {/* A picker's list opened here keeps above the keys the sheet stands on. */}
+        <LayerFloor value={floor ?? 0}>
+          {/* 16 apart in a phone's sheet, 12 in a laptop's popover, as the board's BSHEET and POPOVER. */}
+          <div className="flex flex-col gap-4 lg:gap-3">
+            {typed !== null ? (
+              <TypedField
+                ref={field}
+                label={t('chordPlayer.chord.symbol')}
+                value={typed}
+                error={read ? null : t('chordPlayer.unread', { text: typed })}
+                onChange={(text) => {
+                  setTyped(text)
+                  const chosen = readChordSymbol(rootsInCapitals(text))
+                  if (chosen) onChord(chosen)
+                }}
+                // Enter keeps what was typed, as a form's: the sheet closes, the focus back where the letter
+                // was typed, so the next chord is typed straight after.
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' || !read) return
+                  event.preventDefault()
+                  onOpenChange(false)
+                }}
+              />
+            ) : null}
+            {/* Musicca's rows (R77, `CP_CHORD59`): one white card, Chord root ⌄ quality ⌄, Bass note ⌄, Duration − n beats +. */}
+            <div className="flex flex-col gap-2">
+              <SheetCard>
+                <SheetRow label={t('chordPlayer.chord.name')}>
+                  <NotePicker
+                    label={t('chordPlayer.chord.root')}
+                    bare
+                    className={cn(POP, 'min-w-18')}
+                    value={chord.root}
+                    onChange={(root) => take({ root, quality: chord.quality })}
+                  />
+                  <MenuPicker
+                    label={t('chordPlayer.chord.quality')}
+                    bare
+                    className={cn(POP, 'min-w-30')}
+                    value={qualitySuffix(chord.quality)}
+                    options={kinds.map((quality) => ({
+                      value: qualitySuffix(quality),
+                      label:
+                        quality === 'maj'
+                          ? t('chordPlayer.chord.major')
+                          : quality === 'min'
+                            ? t('chordPlayer.chord.minor')
+                            : printedSymbol(qualitySuffix(quality)),
+                    }))}
+                    onChange={(suffix) => {
+                      const quality = kinds.find((each) => qualitySuffix(each) === suffix)
+                      if (quality) take({ root: chord.root, quality })
+                    }}
+                  />
+                </SheetRow>
+                <SheetRow label={t('chordPlayer.chord.bass')}>
+                  <MenuPicker
+                    label={t('chordPlayer.chord.bass')}
+                    bare
+                    className={cn(POP, 'min-w-34')}
+                    value={bassRole}
+                    options={BASS_ROLES.flatMap((role) => {
+                      const tone = tones.find((each) => each.role === role)
+                      if (!tone && role !== 'root') return []
+                      return [
+                        {
+                          value: role,
+                          label:
+                            role === 'root' || !tone
+                              ? t('chordPlayer.chord.bassRoot', { note: printedNote(chord.root) })
+                              : printedNote(tone.note),
+                        },
+                      ]
+                    })}
+                    onChange={(role) => {
+                      const tone = tones.find((each) => each.role === role)
+                      const { bass: _bass, ...plain } = chord
+                      take(
+                        role === 'root' || !tone
+                          ? plain
+                          : { ...plain, bass: chordBass(chord.root, chord.quality, tone.note) },
+                      )
+                    }}
+                  />
+                </SheetRow>
+                <SheetRow label={t('chordPlayer.chord.length')}>
+                  <Stepper
+                    label={t('chordPlayer.chord.length')}
+                    value={beats}
+                    min={CHORD_BEATS.min}
+                    max={CHORD_BEATS.max}
+                    format={(count) => t('chordPlayer.chord.beats', { count })}
+                    decrease={t('chordPlayer.chord.shorter')}
+                    increase={t('chordPlayer.chord.longer')}
+                    onChange={onBeats}
+                  />
+                </SheetRow>
+              </SheetCard>
+              {wrong === null ? null : (
+                <p role="alert" className="px-4 text-sm text-destructive">
+                  {wrong}
+                </p>
+              )}
+            </div>
+            <SheetSection title={t('chordPlayer.chord.suggested')}>
+              <ul className="grid grid-cols-4 gap-2">
+                {suggested.map((each) => (
+                  <li key={chordSymbol(each)} className="flex min-w-0">
+                    <button
+                      type="button"
+                      onClick={() => take(each)}
+                      className="h-11 min-w-0 flex-1 rounded-control bg-card text-lg font-medium shadow-[0_0_0_1px_var(--color-border)] transition-colors duration-150 ease-out hover:bg-muted"
+                    >
+                      <LeadSymbol text={printedChord(each)} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </SheetSection>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={onRemove}
+                aria-label={t('chordPlayer.chord.remove')}
+                title={t('chordPlayer.chord.remove')}
+                className="grid size-11 shrink-0 place-items-center rounded-control bg-destructive/12 text-destructive transition-colors duration-150 ease-out hover:bg-destructive/20"
+              >
+                <Trash2 aria-hidden className="size-5" />
+              </button>
+              <SheetAct icon={<Copy aria-hidden className="size-5" />} onClick={onDuplicate}>
+                {t('chordPlayer.chord.duplicate')}
+              </SheetAct>
+              <SheetAct
+                icon={<Play aria-hidden className="size-5 fill-current" />}
+                onClick={onPlayFrom}
+              >
+                {t('chordPlayer.chord.playFrom')}
+              </SheetAct>
+            </div>
           </div>
-          <SheetSection title={t('chordPlayer.chord.suggested')}>
-            <ul className="grid grid-cols-4 gap-2">
-              {suggested.map((each) => (
-                <li key={chordSymbol(each)} className="flex min-w-0">
-                  <button
-                    type="button"
-                    onClick={() => take(each)}
-                    className="h-11 min-w-0 flex-1 rounded-control bg-card text-lg font-medium shadow-[0_0_0_1px_var(--color-border)] transition-colors duration-150 ease-out hover:bg-muted"
-                  >
-                    <LeadSymbol text={printedChord(each)} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </SheetSection>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={onRemove}
-              aria-label={t('chordPlayer.chord.remove')}
-              title={t('chordPlayer.chord.remove')}
-              className="grid size-11 shrink-0 place-items-center rounded-control bg-destructive/12 text-destructive transition-colors duration-150 ease-out hover:bg-destructive/20"
-            >
-              <Trash2 aria-hidden className="size-5" />
-            </button>
-            <SheetAct icon={<Copy aria-hidden className="size-5" />} onClick={onDuplicate}>
-              {t('chordPlayer.chord.duplicate')}
-            </SheetAct>
-            <SheetAct
-              icon={<Play aria-hidden className="size-5 fill-current" />}
-              onClick={onPlayFrom}
-            >
-              {t('chordPlayer.chord.playFrom')}
-            </SheetAct>
-          </div>
-        </div>
+        </LayerFloor>
       </SheetContent>
     </Sheet>
   )

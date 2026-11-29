@@ -1,4 +1,4 @@
-import { useMemo, useSyncExternalStore } from 'react'
+import { createContext, use, useMemo, useSyncExternalStore } from 'react'
 
 /** Room on each side of the screen, in CSS pixels. */
 interface Edges {
@@ -51,8 +51,16 @@ function subscribe(onChange: () => void): () => void {
  */
 export function useLayerPadding(): Edges {
   const read = useSyncExternalStore(subscribe, insets)
+  const floor = use(LayerFloor)
   return useMemo(() => {
     const [top = 0, right = 0, bottom = 0, left = 0] = read.split(' ').map(Number)
-    return { top: top + GAP, right: right + GAP, bottom: bottom + GAP, left: left + GAP }
-  }, [read])
+    return { top: top + GAP, right: right + GAP, bottom: bottom + floor + GAP, left: left + GAP }
+  }, [read, floor])
 }
+
+/**
+ * What a sheet stands on, in CSS pixels over the safe area at the screen's foot (the Chord player's
+ * keys under a chord's sheet): a layer opened inside it keeps above it as it keeps from the edge, so a
+ * picker's list never runs under the keys the sheet leaves in sight.
+ */
+export const LayerFloor = createContext(0)

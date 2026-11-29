@@ -193,7 +193,7 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
   - **The chord's sheet** hangs under its chord on a laptop (a 460 popover, over it where its 420 would pass the
     screen's foot: the kit's `sideBy`, the boards' ANCHOR) and is a sheet on a phone that stands on the keys (on a phone on its side at most 420 or half the screen, 8 from the edge away from the chord: `SheetContent`'s `aside`)
     (`SheetContent`'s `foot`: it and its scrim end at their top, the keys lit with the chord and playable while it
-    changes, 16 under its last row): Chord, Bass note, Duration in a white card, Suggested chords (the key's,
+    changes, 16 under its last row; a picker's list opened in it keeps above them, `LayerFloor` adding their height to the room a layer keeps from the screen's foot): Chord, Bass note, Duration in a white card, Suggested chords (the key's,
     likeliest first, less the chord picked) under a sentence-case head, then Delete · Duplicate · Play from here.
     Chord's pickers are Root and Quality; Duration's buttons Shorter and Longer. While the chord's bar holds other
     than the time's beats, the card's foot says so in crimson, 8 under it ("Bar 4 holds 6 beats, not 4", an alert),

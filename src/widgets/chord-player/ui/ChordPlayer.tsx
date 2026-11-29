@@ -1324,9 +1324,7 @@ export function ChordPlayer({
       {dialog && dialogChord ? (
         <ChordDialog
           open
-          {...(standsOnKeys
-            ? { foot: `calc(${KEYS_PX[side ? 'side' : 'phone']}px + env(safe-area-inset-bottom))` }
-            : {})}
+          {...(standsOnKeys ? { floor: KEYS_PX[side ? 'side' : 'phone'] } : {})}
           onOpenChange={(open) => (open ? null : setDialog(null))}
           aside={dialog.aside}
           chord={dialogChord.chord}
