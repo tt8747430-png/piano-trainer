@@ -91,7 +91,8 @@ row bleeds to its edges (the keys), is not judged by its insets, and a row hung 
 board is opened at the device asked for (`mac` is a laptop, whatever the board's name). Scroll steps wheel over the
 page, never the sidebar. A dialog is modal when it says so or a scrim wider or taller than it stands before it or a
 wrapper of it (Base UI's drawer), and then only it is read: a heading or gap under the scrim is not on the screen; a
-sheet's title in its head names the sheet; a 1px focus guard is no neighbour. Parts centred on one line (a band's two-line name
+sheet's title in its head names the sheet; a 1px focus guard is no neighbour. Cards in two panes that each scroll on their own (a
+rail's panel beside the chart) are columns by their divide, and their edges are never read as crossing. Parts centred on one line (a band's two-line name
 beside its toolbar) meet by their middles, not their tops. Two regions that scroll apart (a rail's panel and
 the chart) are compared only at rest; once either has scrolled their edges say nothing. A control is reached by a
 label stretched over its row (a switch row) or by the pseudo-element of the thumb it fills (a slider). A finding the tool prints is a fault to fix on the board; a misreading is a fault in the tool,

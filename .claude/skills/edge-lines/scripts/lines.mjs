@@ -503,6 +503,11 @@ async function analyse(page, scr, phone) {
   for (const a of cards) for (const c of cards) {
     if (a === c || !(a.r <= c.x || c.r <= a.x) || Math.abs((a.r - a.x) - (c.r - c.x)) > 0.3 * (a.r - a.x)) continue
     if (apart(a.el, c.el)) continue
+    // two panes that each scroll on their own (a rail's panel beside the chart) are columns by their divide, never one
+    // row of boxes
+    const pane = (el) => { for (let e = el.parentElement; e; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowY)) return e; return null }
+    const pa = pane(a.el), pc = pane(c.el)
+    if (pa && pc && pa !== pc && !pa.contains(pc) && !pc.contains(pa)) continue
     if (c.y > a.y + 12 && c.y < a.b - 12 && c.b > a.b + 12) problems.push(`boxes side by side cross: ${named(c)} starts ${a.b - c.y}px above where ${named(a)} ends and runs ${c.b - a.b}px below it (edges that cross read as overlap, not columns: align their tops and bottoms, or stack them)`)
     // columns side by side start on one line (Müller-Brockmann; HIG layout): a box whose top misses its neighbour's by up
     // to 40, while they share most of their height, reads as a slip, not two columns (Learn's laptop, 2026-11-17)
