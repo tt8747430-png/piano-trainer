@@ -240,8 +240,8 @@ const RAIL: readonly {
 const FIRST_CHORD: BoxPlace = { section: 0, index: 0 }
 /** The foot's height, which the toasts stand clear of. */
 const FOOT = { block: '--docked' }
-/** The Genos in full floating over a phone's chart on its side: its height, which the chart's end clears. */
-const OVER = { block: '--genos-over' }
+/** The Genos in full floating over a phone's chart on its side: its height, which the chart's end and a toast clear. */
+const OVER = { block: '--over-docked' }
 /** How long a chord changed in its sheet sounds: a beat at 80. */
 const HEARD_MS = 750
 
@@ -910,7 +910,7 @@ export function ChordPlayer({
               // The chart's first head on the panel head's line (its row 74 to 118, the titles level), 40 in, as the board's.
               laptop ? 'px-10 pt-2.5 pb-6' : 'px-4 pt-4 pb-6',
               // The Genos in full floats over its foot: its end clears it, 8 under it and the chart's own 24.
-              genosFloats && 'pb-[calc(var(--genos-over)+32px)]',
+              genosFloats && 'pb-[calc(var(--over-docked)+32px)]',
             )}
           >
             {laptop ? null : (

@@ -1034,11 +1034,15 @@
     --foot-pad: --spacing(12);
   }
 }
-/* Where a toast stands (the canvas's one toast): on a phone over all that stands at the screen's foot;
+/* Where a toast stands (the canvas's one toast): on a phone over all that stands at the screen's foot,
+   what floats over the docked keys too (`--over-docked`, the Chord player's Genos in full on its side);
    on a laptop 28 up, the floating actions at the pane's corner beside it, or 116 up over a floating
    bar that spans the foot (a lesson's), clear of it. */
 @utility toast-foot {
-  bottom: calc(--spacing(3) + var(--nav-bar) + var(--docked, 0px) + var(--floating-foot));
+  bottom: calc(
+    --spacing(3) + var(--nav-bar) + var(--docked, 0px) + var(--over-docked, 0px) +
+      var(--floating-foot)
+  );
   @variant lg {
     bottom: calc(--spacing(7) + var(--docked, 0px));
   }
