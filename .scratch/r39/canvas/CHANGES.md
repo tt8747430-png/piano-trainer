@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · a picked chord's length handle reaches 4 past its tile at a bar's end and 1 inside a bar, never over the next chord, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
+- 2026-11-29 · 1ad2a310 · a picked chord's length handle reaches 4 past its tile at a bar's end and 1 inside a bar, never over the next chord, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-29 · 5e7c2285 · a bar's chords stand 2 apart and bars 8, so a bar reads as one, as the app (Chordify's grid marks each bar) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
