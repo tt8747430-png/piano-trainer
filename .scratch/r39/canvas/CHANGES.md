@@ -8,9 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · 1055b3c2 · a tile written as a numeral or number named by it first, then its chord, as the app · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
+- 2026-11-29 · 1055b3c2 · a tile written as a numeral or number named by it first, then its chord, as the app · ChordPlayer, ChordPlayerLaptop · v935
 - 2026-11-29 · 9214c3c8 · a numeral's bass that is no chord tone dropped, as the app (it printed a bare /) · ChordPlayer, ChordPlayerLaptop · v934
 - 2026-11-29 · 0f6fd15c · Written as rewrites the chart in Numerals or Nashville, figures raised, as the app · ChordPlayer, ChordPlayerLaptop · v933
 - 2026-11-29 · 74f0350b · the Shortcuts card's Pick up or drop the chord · Space is Move the chord · ⌥ ← →, Space playing alone, as the app · ChordPlayerLaptop · v932
