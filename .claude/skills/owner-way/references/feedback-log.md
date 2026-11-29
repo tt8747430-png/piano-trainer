@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's ☰ beside its button on a phone on its side** (the loop, 2026-11-29). Why: at 852×393 it stood 672 wide in the middle, its values about 500 from their labels. Never again: a phone's drawer stretched across a phone on its side when a half beside its trigger holds it. App.
 - **The Chord player's typed chord is never autocorrected** (the loop, 2026-11-29). Why: iOS's autocorrect, left on, would rewrite a symbol as a word, and the return key did not say Done. Never again: a field of music typed by name with the phone's word correction on. Board and app.
 - **The Chord player's count-in stands over Full's Genos** (the loop, 2026-11-29). Why: at 852×393 its 3 2 1 lay behind the floating card, both on one layer. Never again: a layer that must be read put on the same level as what floats. App.
 - **The Chord player's Backspace leaves the focus on the next cell** (the loop, 2026-11-29). Why: it fell to the page, so the next key did nothing. Never again: a keyboard delete that removes the focused element without handing the focus on. App.

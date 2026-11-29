@@ -122,7 +122,12 @@ export function PhoneMenu({
       {/* Open while its own list or a page of it is up; Playback options is the transport's, which shows it open. */}
       <PhoneMenuButton open={page !== null && page !== 'repeats'} onClick={() => onPage('menu')} />
       <Sheet open={page !== null} onOpenChange={(open) => (open ? null : onPage(null))}>
-        <SheetContent title={inPage ? titles[inPage] : name} back={back}>
+        {/* On its side, beside what opened it: ☰ at the right, Playback options by the transport's speaker. */}
+        <SheetContent
+          title={inPage ? titles[inPage] : name}
+          back={back}
+          aside={page === 'repeats' ? 'start' : 'end'}
+        >
           {inPage ? (
             bodies[inPage]
           ) : (

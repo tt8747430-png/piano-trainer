@@ -203,7 +203,7 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     As it opens the chord comes up (`revealChord`): on a phone the least scroll that stands it 16 over the sheet,
     the chart keeping room under its last rows while the sheet is open, waiting for a sheet the + opens after it; a
     sheet on the keys stops 156 under the top (the header, a chord's 60 and 16 round it) on a short phone and
-    scrolls inside, so the chord always fits above it; on its side the floating Full Genos hides while it, a section's sheet or its Genos marks is open, those two standing at the right half; on a laptop only where the room under it is short. "+" adds the section's last chord, picks it and opens its sheet at it (`standAt`).
+    scrolls inside, so the chord always fits above it; on its side the floating Full Genos hides while it, a section's sheet or its Genos marks is open, those two standing at the right half, as ☰ does by its button (Playback options at the left half, by the transport's speaker); on a laptop only where the room under it is short. "+" adds the section's last chord, picks it and opens its sheet at it (`standAt`).
   - **A bar's chords stand together:** the chart's grid sets bars 8 apart and the chords of one bar 4 apart,
     each reaching 2 toward the other (`ChordTile`'s `joinStart` and `joinEnd`), so a bar reads as one with no bar
     line drawn (Chordify's grid draws one). A picked chord's length handle reaches 4 past it at a bar's end and 2
