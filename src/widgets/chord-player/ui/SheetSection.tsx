@@ -130,7 +130,7 @@ export const SheetSection = memo(function SheetSection({
       className={cn('flex min-w-0 flex-col gap-2', isDragging && 'opacity-0')}
     >
       <div className="flex min-h-11 items-center gap-2">
-        <h2 className="flex max-w-40 min-w-0 flex-[0_1_10rem]">
+        <h2 className="flex max-w-40 min-w-0 flex-[0_1_10rem] font-sans">
           <button
             type="button"
             onClick={() => onOpen(index)}
