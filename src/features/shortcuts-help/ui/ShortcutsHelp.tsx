@@ -48,6 +48,17 @@ function ShortcutsList() {
 const THREE_COLUMNS = 8
 
 /**
+ * Three columns where the groups fill them (the Player's and the editor's boards); a group holding more
+ * than half the rows keeps a column to itself and the rest share the second, so two (the Chord player's
+ * board, 640): a third column would stand bare.
+ */
+function takesThree(groups: readonly { readonly rows: readonly unknown[] }[]): boolean {
+  const rows = groups.reduce((sum, group) => sum + group.rows.length, 0)
+  const most = Math.max(0, ...groups.map((group) => group.rows.length))
+  return rows > THREE_COLUMNS && groups.length >= 3 && most * 2 <= rows
+}
+
+/**
  * On a laptop, the boards' Shortcuts card (KEYSCARD_F, Flat's shortcut sheet): centred 120 from the
  * top over the one scrim, its title and Close in a 64 head over a hairline, the groups in two columns
  * (640) or three (840), each row 40 tall with its keys in soft ink at its end.
@@ -61,7 +72,7 @@ function ShortcutsCard({
 }) {
   const { t } = useTranslation('common')
   const groups = useListedShortcuts()
-  const three = groups.reduce((rows, group) => rows + group.rows.length, 0) > THREE_COLUMNS
+  const three = takesThree(groups)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent

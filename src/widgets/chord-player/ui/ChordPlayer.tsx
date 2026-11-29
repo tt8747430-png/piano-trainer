@@ -92,7 +92,7 @@ import {
   type Numeral,
 } from '@/shared/lib/music'
 import { useLiveVoice } from '@/shared/lib/services'
-import { useShortcuts } from '@/shared/lib/shortcuts'
+import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { useSearchPalette } from '@/widgets/search-palette'
 import { SongPrint } from '@/widgets/song-print'
 import {
@@ -389,10 +389,47 @@ export function ChordPlayer({
     inSection(section, (each) => insertChord(each, sectionChords(each).length, last, meter))
     setPicked({ section, index: chords.length })
   })
+  /** Space on a chord: playing, it stops; stopped, it plays from that chord (Space plays, one key one act). */
+  const playAt = useLatestCallback((place: BoxPlace) => {
+    if (playing) return band.toggle()
+    setPicked(place)
+    band.toggle(place)
+  })
+  /** Alt with ← or →: the chord a place before or after, across a section's edge into the next. */
+  const moveBy = useLatestCallback((place: BoxPlace, step: -1 | 1) => {
+    const count = (section: number) => {
+      const held = shown.sections[section]
+      return held ? sectionChords(held).length : 0
+    }
+    const inside = place.index + step
+    const to: BoxPlace | null =
+      inside >= 0 && inside < count(place.section)
+        ? { section: place.section, index: inside }
+        : step < 0 && place.section > 0
+          ? { section: place.section - 1, index: count(place.section - 1) }
+          : step > 0 && place.section < shown.sections.length - 1
+            ? { section: place.section + 1, index: 0 }
+            : null
+    if (!to) return
+    hand.editShown((sheet) => moveChordAcross(sheet, place, to))
+    setPicked(to)
+    // The focus goes with the chord, as a grid's moved cell keeps it.
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`[data-place="${to.section}-${to.index}"]`)?.focus(),
+    )
+  })
   // Held for good, so the sheet's sections and chords render again only for what they show.
   const acts = useMemo<TileActs & { add(section: number): void }>(
-    () => ({ open: openAt, select: setPicked, remove: removeAt, resize: resizeAt, add: addTo }),
-    [openAt, setPicked, removeAt, resizeAt, addTo],
+    () => ({
+      open: openAt,
+      select: setPicked,
+      remove: removeAt,
+      resize: resizeAt,
+      play: playAt,
+      move: moveBy,
+      add: addTo,
+    }),
+    [openAt, setPicked, removeAt, resizeAt, playAt, moveBy, addTo],
   )
   const changeSection = useLatestCallback(
     (index: number, change: Partial<Pick<Section, 'repeats' | 'variation'>>) =>
@@ -433,6 +470,8 @@ export function ChordPlayer({
   /** A click every beat, on or off (the count-in is Playback options' alone: one home each); the button's crossed state says which. */
   const toggleMetronome = () => hand.setSettings({ click: !metronome })
 
+  // The modifiers as the platform's keyboard prints them (⌥ and ⇧ on a Mac), as the bound combos show.
+  const caps = modifierCaps(useShortcutsPlatform())
   useShortcuts(t('chordPlayer.shortcuts.group'), [
     { label: t('chordPlayer.shortcuts.playStop'), combo: { key: ' ' }, run: toggle },
     { label: t('chordPlayer.shortcuts.undo'), combo: { code: 'KeyZ', mod: true }, run: hand.undo },
@@ -445,8 +484,8 @@ export function ChordPlayer({
     { label: t('chordPlayer.shortcuts.chords'), shown: ['←', '→', '↑', '↓'] },
     { label: t('chordPlayer.shortcuts.edit'), shown: ['Enter'] },
     { label: t('chordPlayer.shortcuts.type'), shown: ['A – G'] },
-    { label: t('chordPlayer.shortcuts.length'), shown: ['Shift', '← →'] },
-    { label: t('chordPlayer.shortcuts.move'), shown: ['Space'] },
+    { label: t('chordPlayer.shortcuts.length'), shown: [caps.shift, '← →'] },
+    { label: t('chordPlayer.shortcuts.move'), shown: [caps.alt, '← →'] },
     { label: t('chordPlayer.shortcuts.remove'), shown: ['Backspace'] },
   ])
 

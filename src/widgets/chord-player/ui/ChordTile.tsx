@@ -83,6 +83,10 @@ export interface TileActs {
   select(place: BoxPlace): void
   remove(place: BoxPlace): void
   resize(place: BoxPlace, beats: number): void
+  /** Space on it: Play from it, or Stop while playing. */
+  play(place: BoxPlace): void
+  /** Alt with an arrow: it moves a place before or after. */
+  move(place: BoxPlace, step: -1 | 1): void
 }
 
 /**
@@ -186,6 +190,18 @@ export const ChordTile = memo(function ChordTile({
     if (box.current) revealChord(box.current)
   }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    // Space plays, here as anywhere on the screen; the chord moves by Alt and an arrow, never by a
+    // pick-up on Space (the drag's keyboard start is the section grip's alone).
+    if (event.key === ' ') {
+      event.preventDefault()
+      if (!event.repeat) acts.play(place)
+      return
+    }
+    if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault()
+      acts.move(place, event.key === 'ArrowLeft' ? -1 : 1)
+      return
+    }
     listeners?.onKeyDown?.(event)
     if (event.defaultPrevented) return
     if (/^[a-g]$/i.test(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey) {
@@ -264,6 +280,7 @@ export const ChordTile = memo(function ChordTile({
         {...listeners}
         role="button"
         tabIndex={0}
+        data-place={`${section}-${index}`}
         aria-roledescription={t('chordPlayer.tile')}
         aria-label={t('chordPlayer.box', { chord: symbol, count: shown })}
         aria-current={lit ? 'true' : undefined}
