@@ -8,9 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · the Shortcuts card and the Player's Search for an act 22 round, as every centred dialog; the boards rebuilt with the kit's pickers committed · every board · **pending**
 ## Changes
 
+- 2026-11-29 · 8463b008 · the Shortcuts card and the Player's Search for an act 22 round, as every centred dialog; the boards rebuilt with the kit's pickers committed · every board · v945
 - 2026-11-29 · 9b1c5552 · Duration's − and + dim at 1 and 8 beats · ChordPlayer, ChordPlayerLaptop · v944
 - 2026-11-29 · e10da84c · a chord's Suggested chords move with the sheet's key · ChordPlayer, ChordPlayerLaptop · v944
 - 2026-11-29 · 40d187ee · Quality reads diminished, not a lone °, in its list and on its button · ChordPlayer, ChordPlayerLaptop · v943
