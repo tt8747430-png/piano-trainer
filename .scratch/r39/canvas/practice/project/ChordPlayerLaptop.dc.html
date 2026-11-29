@@ -253,7 +253,7 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
     const setP = (k, o) => set({ lay: { ...LAY, [k]: { ...LAY[k], ...o } }, sheet: st.sheet });
     const gP = LAY.genos;
     const sheetsL = st.sheetName || 'My verse and chorus';
-    const RAIL77 = st.rail77 ?? 'Ch', rp = (k) => ({ ['rail' + k + 'On']: RAIL77 === k, ['rail' + k + 'Bg']: RAIL77 === k ? '#EEE2CF' : 'transparent', ['rail' + k + 'W']: RAIL77 === k ? 600 : 500, ['pick' + k]: () => set({ rail77: RAIL77 === k ? 'none' : k, ...(k === 'Ge' ? { follow: true } : {}) }) });
+    const RAIL77 = st.rail77 ?? 'Ch', rp = (k) => ({ ['rail' + k + 'On']: RAIL77 === k, ['rail' + k + 'Bg']: RAIL77 === k ? '#EEE2CF' : 'transparent', ['rail' + k + 'W']: RAIL77 === k ? 600 : 500, ['pick' + k]: () => set({ rail77: RAIL77 === k ? 'none' : k }) });
     const dev = st.alone ? STY[s] : 'Genos', MAINL = (st.ar || {}).main;
     const cpKeys = st.cpKeys ?? true;
     const READ = (v) => { const m = /^\s*([A-Ga-g])([#b♯♭]?)(m|maj7|maj9|m7|m9|m6|7|6|9|11|13|sus2|sus4|dim7|dim|°|aug|\+|add9|m7b5|m7♭5|ø)?(\/[A-Ga-g][#b♯♭]?)?\s*$/.exec(v); if (!m) return null; const acc = (a) => a === '#' ? '♯' : a === 'b' ? '♭' : a; return m[1].toUpperCase() + acc(m[2]) + (m[3] || '') + (m[4] ? '/' + m[4][1].toUpperCase() + acc(m[4].slice(2)) : ''); };

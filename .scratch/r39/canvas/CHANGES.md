@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · opening the rail's Genos no longer switches Follow on, as the app · ChordPlayerLaptop · pending
 ## Changes
 
 - 2026-11-29 · 1055b3c2 · a tile written as a numeral or number named by it first, then its chord, as the app · ChordPlayer, ChordPlayerLaptop · v935
