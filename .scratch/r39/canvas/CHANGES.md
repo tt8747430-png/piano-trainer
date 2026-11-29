@@ -8,10 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · a section's Genos chip named by its marks first; the board's Genos minimized state keeps only the Genos's size (R76's layout keys and comment gone, nothing drawn changes) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · (this commit) · the chord sheet's Root, Quality and Bass note named value first (G, Root), as the app's · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
+- 2026-11-29 · 3615cda7 · a section's Genos chip named by its marks first; the board's Genos minimized state keeps only the Genos's size (R76's layout keys and comment gone, nothing drawn changes) · ChordPlayer, ChordPlayerLaptop · v950
+- 2026-11-29 · 0f797936 · the chord sheet's Root, Quality and Bass note named value first (G, Root), as the app's · ChordPlayer, ChordPlayerLaptop · v950
 - 2026-11-29 · 8f755fb0 · a pill that shows only its value is named value first (C major, Key), the kit's band pills and transport key pill · ChordPlayer, ChordPlayerLaptop, PlayerDesk, EditorLaptop, EditorDraftLaptop · v949
 - 2026-11-29 · 96adaad7 · a section's repeat pill named "× 1, repeat", its words first · ChordPlayer, ChordPlayerLaptop · v948
 - 2026-11-29 · 04a516a1 · a picker's sheet over the chord's stands on the keys, capped as the chord's; BSHEET's foot and z parameters · ChordPlayer · v947
