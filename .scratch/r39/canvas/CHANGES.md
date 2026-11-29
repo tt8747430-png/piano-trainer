@@ -8,9 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · a saved sheet's row stands 8 from its ··· on Chord sheets (`_LIBMINE` gap 8) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
+- 2026-11-29 · 02423c05 · a saved sheet's row stands 8 from its ··· on Chord sheets (`_LIBMINE` gap 8) · ChordPlayer, ChordPlayerLaptop · v960
 - 2026-11-29 · 3667330f · an empty sheet rests the whole transport, Go to start and Loop with Play; Playback options stays (the kit's PHTRANSPORT and HDRTRANSPORT `play_off`) · ChordPlayer, ChordPlayerLaptop · v959
 - 2026-11-29 · 955b42fe · the band's Key, Tempo and Style pills set their figures tabular, so 92 BPM holds its width as the tempo changes · ChordPlayerLaptop · v958
 - 2026-11-29 · 955fe7f8 · Style: Piano patterns last, by Accompaniment's shelves, each a quiet head over its card · ChordPlayer, ChordPlayerLaptop · v957
