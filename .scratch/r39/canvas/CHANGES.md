@@ -8,9 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · a pill that shows only its value is named value first (C major, Key), the kit's band pills and transport key pill · ChordPlayer, ChordPlayerLaptop, PlayerDesk, EditorLaptop, EditorDraftLaptop · **pending**
+
 ## Changes
 
+- 2026-11-29 · 8f755fb0 · a pill that shows only its value is named value first (C major, Key), the kit's band pills and transport key pill · ChordPlayer, ChordPlayerLaptop, PlayerDesk, EditorLaptop, EditorDraftLaptop · v949
 - 2026-11-29 · 96adaad7 · a section's repeat pill named "× 1, repeat", its words first · ChordPlayer, ChordPlayerLaptop · v948
 - 2026-11-29 · 04a516a1 · a picker's sheet over the chord's stands on the keys, capped as the chord's; BSHEET's foot and z parameters · ChordPlayer · v947
 - 2026-11-29 · ad04edc3 · ☰ honey and expanded on each of its pages, as the app's · ChordPlayer · v946
