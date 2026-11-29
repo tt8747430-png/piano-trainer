@@ -990,6 +990,7 @@ export const practice = {
     bars_one: '{{count}} bar',
     bars_other: '{{count}} bars',
     chordsOf: 'Chords of {{name}}',
+    addAChord: 'Add a chord',
     addChord: 'Add a chord to {{name}}',
     tile: 'Chord',
     box_one: '{{chord}}, {{count}} beat',

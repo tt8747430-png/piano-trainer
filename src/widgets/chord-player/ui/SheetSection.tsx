@@ -234,7 +234,7 @@ export const SheetSection = memo(function SheetSection({
           <li
             ref={endDrop}
             className="flex min-w-11"
-            style={{ gridColumn: `span ${wide ? 1 : 2}` }}
+            style={{ gridColumn: `span ${chords.length === 0 ? 4 : wide ? 1 : 2}` }}
           >
             <button
               type="button"
@@ -256,11 +256,18 @@ export const SheetSection = memo(function SheetSection({
                 })
               }}
               className={cn(
-                'grid h-[60px] flex-1 place-items-center rounded-tile text-muted-foreground shadow-[0_0_0_1px_var(--color-border)] transition-colors duration-150 ease-out hover:bg-muted lg:h-[76px]',
+                'flex h-[60px] flex-1 items-center justify-center gap-2 rounded-tile px-4 text-[15px] font-semibold whitespace-nowrap text-muted-foreground shadow-[0_0_0_1px_var(--color-border)] transition-colors duration-150 ease-out hover:bg-muted lg:h-[76px]',
                 overEnd && 'bg-primary/35',
               )}
             >
-              <Plus aria-hidden className="size-6" />
+              {chords.length === 0 ? (
+                <>
+                  <Plus aria-hidden className="size-5" />
+                  {t('chordPlayer.addAChord')}
+                </>
+              ) : (
+                <Plus aria-hidden className="size-6" />
+              )}
             </button>
           </li>
         </ol>

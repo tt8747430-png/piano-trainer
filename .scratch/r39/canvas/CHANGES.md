@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · an empty section's + a bar wide with Add a chord, as the app · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
 - 2026-11-29 · 4e7354b1 · opening the rail's Genos no longer switches Follow on, as the app · ChordPlayerLaptop · v936

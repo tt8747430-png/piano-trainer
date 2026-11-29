@@ -973,6 +973,7 @@ export const practice: LocaleResources['practice'] = {
     bars_other: '{{count}} такта',
     chordsOf: 'Аккорды: {{name}}',
     tile: 'Аккорд',
+    addAChord: 'Добавить аккорд',
     addChord: 'Добавить аккорд в «{{name}}»',
     box_one: '{{chord}}, долей: {{count}}',
     box_few: '{{chord}}, долей: {{count}}',
