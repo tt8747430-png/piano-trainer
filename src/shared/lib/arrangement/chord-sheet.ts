@@ -523,6 +523,30 @@ export function sheetToChart(
   return { key: sheet.key, meter: sheet.meter, sections }
 }
 
+/**
+ * Short bars side by side that fill the meter's bar exactly, joined into it: a part written in 2/4
+ * under a 4/4 song is two of its bars to one of the sheet's, as a chart in one meter writes it.
+ */
+function joinShort(bars: readonly WrittenBar[], perBar: number): WrittenBar[] {
+  const joined: WrittenBar[] = []
+  let run: SheetChord[] = []
+  const length = (chords: readonly SheetChord[]) =>
+    chords.reduce((sum, each) => sum + each.beats, 0)
+  const flush = () => {
+    if (run.length > 0) joined.push({ chords: run })
+    run = []
+  }
+  for (const bar of bars) {
+    const beats = length(bar.chords)
+    if (beats >= perBar || length(run) + beats > perBar) flush()
+    if (beats >= perBar) joined.push(bar)
+    else run = [...run, ...bar.chords]
+    if (length(run) === perBar) flush()
+  }
+  flush()
+  return joined
+}
+
 /** A first bar shorter than the meter's, before others: the pickup a song opens on. */
 const pickup = (bars: readonly { readonly beats: number }[], perBar: number): boolean =>
   bars.length > 1 && (bars[0]?.beats ?? perBar) < perBar
@@ -534,7 +558,8 @@ const pickup = (bars: readonly { readonly beats: number }[], perBar: number): bo
  * and lasts to the next one's: a push or a passing chord shorter than a beat (Voi cânta's `F@.5`) falls
  * to its neighbour, as a chord chart reads; a bar with no chord holds the chord before it. A song that
  * opens on a pickup starts at its first full bar and its short last bar is held whole, as a chart for
- * playing along writes it (iReal Pro's), so neither reads as a bar of the wrong length. Null for a
+ * playing along writes it (iReal Pro's), so neither reads as a bar of the wrong length; short bars that
+ * fill a bar together are joined (`joinShort`). Null for a
  * meter a sheet has not, or a chart with no chord.
  */
 export function chartToSheet(chart: Chart, kinds: readonly SectionKind[]): ChordSheet | null {
@@ -576,8 +601,11 @@ export function chartToSheet(chart: Chart, kinds: readonly SectionKind[]): Chord
       repeats: 1,
       variation: 1,
       marks: NO_MARKS,
-      bars: (index === 0 && pickup(lines, perBar) ? bars.slice(1) : bars).filter(
-        (bar) => bar.chords.length > 0,
+      bars: joinShort(
+        (index === 0 && pickup(lines, perBar) ? bars.slice(1) : bars).filter(
+          (bar) => bar.chords.length > 0,
+        ),
+        perBar,
       ),
     }
   })
