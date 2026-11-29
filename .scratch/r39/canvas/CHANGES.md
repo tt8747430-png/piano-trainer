@@ -8,9 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · 5086fbfc · the Chord player's own 2D keys (CP_KEYS) end 9 and 6 round as the kit's and the app's (4 and 3 were left from before ed2c0cbc) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
+- 2026-11-29 · 5086fbfc · the Chord player's own 2D keys (CP_KEYS) end 9 and 6 round as the kit's and the app's (4 and 3 were left from before ed2c0cbc) · ChordPlayer, ChordPlayerLaptop · v930
 - 2026-11-29 · 3203fbb7 · the count-in's beats left large over the screen, the keys waiting, as the Player's and the app; a States entry, Counting in · ChordPlayer, ChordPlayerLaptop · v929
 - 2026-11-29 · 544998ff · a bar's chords 4 apart, not 2, so a picked chord's ring stays clear of its neighbour; the handle's reach 2 past it inside a bar · ChordPlayer, ChordPlayerLaptop · v928
 - 2026-11-29 · 1ad2a310 · a picked chord's length handle reaches 4 past its tile at a bar's end and 1 inside a bar, never over the next chord, as the app · ChordPlayer, ChordPlayerLaptop · v928
