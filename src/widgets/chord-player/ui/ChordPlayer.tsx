@@ -1155,7 +1155,7 @@ export function ChordPlayer({
                 <BandPill
                   label={t('chordPlayer.playback.key')}
                   value={keyName(shown.key)}
-                  aria-label={`${t('chordPlayer.playback.key')}: ${keyName(shown.key)}`}
+                  aria-label={`${keyName(shown.key)}, ${t('chordPlayer.playback.key')}`}
                   aria-expanded={popped === 'key'}
                 />
               }
@@ -1171,7 +1171,7 @@ export function ChordPlayer({
                 <BandPill
                   label={t('chordPlayer.tempo')}
                   value={t('chordPlayer.bpm', { count: entry.tempo })}
-                  aria-label={`${t('chordPlayer.tempo')}: ${t('chordPlayer.bpm', { count: entry.tempo })}`}
+                  aria-label={`${t('chordPlayer.bpm', { count: entry.tempo })}, ${t('chordPlayer.tempo')}`}
                   aria-expanded={popped === 'tempo'}
                 />
               }
@@ -1187,7 +1187,7 @@ export function ChordPlayer({
                 <BandPill
                   label={t('chordPlayer.style')}
                   value={styleName}
-                  aria-label={`${t('chordPlayer.style')}: ${styleName}`}
+                  aria-label={`${styleName}, ${t('chordPlayer.style')}`}
                   aria-expanded={popped === 'style'}
                 />
               }

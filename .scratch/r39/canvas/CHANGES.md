@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a pill that shows only its value is named value first (C major, Key), the kit's band pills and transport key pill · ChordPlayer, ChordPlayerLaptop, PlayerDesk, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 96adaad7 · a section's repeat pill named "× 1, repeat", its words first · ChordPlayer, ChordPlayerLaptop · v948

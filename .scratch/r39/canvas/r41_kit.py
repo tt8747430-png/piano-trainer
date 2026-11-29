@@ -1096,7 +1096,7 @@ def HDRTRANSPORT(phone=False, play_off='', key_word='Transpose', loop_name='Loop
     # (owner, 2026-11-26: "it doesnt make sense with these midi button goes to the settings popup"). Volume left the band
     # for the Audio panel, Record for this popover: Flat's band has neither
     # Transpose after Loop: what the whole song sounds in, named on the pill (the key), its popover under it
-    tr = (f'<button type="button" aria-label="{key_word}: {{{{hdKeyL}}}}" data-tip="{key_word} · T" aria-haspopup="dialog" aria-expanded="{{{{hdTrX}}}}" onClick="{{{{hdTr}}}}" style="flex: none; height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 20px; background: {ONB}; color: {BAND}; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 4px; cursor: pointer">'
+    tr = (f'<button type="button" aria-label="{{{{hdKeyL}}}}, {key_word}" data-tip="{key_word} · T" aria-haspopup="dialog" aria-expanded="{{{{hdTrX}}}}" onClick="{{{{hdTr}}}}" style="flex: none; height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 20px; background: {ONB}; color: {BAND}; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 4px; cursor: pointer">'
           f'{{{{hdKeyL}}}}<span aria-hidden="true" style="display: flex">{CHEV_D}</span></button>')
     midi = b('MIDI keyboard', 'MIDI keyboard', CABLEI, 'hdMidi', f'background: {{{{hdMidiBg}}}}; color: {ONB}', ' aria-haspopup="dialog" aria-expanded="{{hdMidiX}}"')
     if phone:

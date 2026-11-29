@@ -86,7 +86,8 @@ export function PickerShell({
   const trigger = ownTrigger ?? (
     <button
       type="button"
-      aria-label={`${label}: ${spoken}`}
+      // a name starts with what the button shows (WCAG 2.5.3): its label where drawn, else its value
+      aria-label={bare || title ? `${spoken}, ${label}` : `${label}: ${spoken}`}
       aria-haspopup="dialog"
       className={cn(PICKER_TRIGGER, title && TITLE_PART, className)}
     />

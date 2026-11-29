@@ -1,0 +1,12 @@
+import { chromium } from 'playwright'
+const [out, size, which] = process.argv.slice(2); const [w, h] = size.split('x').map(Number)
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true })
+await p.goto('http://localhost:5191/practice/chord-player'); await p.waitForTimeout(2500)
+await p.locator('[aria-label*="open another chord sheet"]').first().click(); await p.waitForTimeout(500)
+await p.locator('text=All chord sheets').click(); await p.waitForTimeout(900)
+await p.getByText('Twinkle', { exact: false }).first().click(); await p.waitForTimeout(1500)
+const tile = p.locator('[data-chord-tile], [aria-label*=" beats"]').nth(1); await tile.click(); await p.waitForTimeout(400); await tile.click(); await p.waitForTimeout(900)
+await p.locator(`button[aria-label^="${which}:"], button[aria-label$=", ${which}"]`).first().click(); await p.waitForTimeout(900)
+console.log(await p.evaluate(() => { const o = [...document.querySelectorAll('[role=option]')]; return JSON.stringify(o.slice(0, 3).map((e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return [e.textContent, Math.round(r.width), Math.round(r.height), c.borderRadius, c.paddingLeft, c.fontSize, c.backgroundColor] })) + ' n=' + o.length + ' ' + o.map((e) => e.textContent).join('|') }))
+if (process.env.EVAL2) console.log(await p.evaluate(process.env.EVAL2))
+await p.screenshot({ path: out }); await b.close()

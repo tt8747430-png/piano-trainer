@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's pills name their value first** (the loop, 2026-11-29). Why: Key, Tempo, Style and a chord's Root showed only a value and were named by their kind first. Never again: a name that puts unseen words before what the control shows; walk every button's name against its words. Board and app.
 - **The Chord player's repeat pill says its words first** (the loop, 2026-11-29). Why: it showed × 1 and was named "Plays × 1". Never again: a name that puts a word before what the control shows. Board and app.
 - **The Chord player's Genos lamps keep their gap at 393** (the loop, 2026-11-29). Why: a 44 minimum in narrower grid cells pushed the lamps into their gaps, 1 apart. Never again: a minimum width inside a grid's fixed share, unchecked at the smaller phone; a reach past the edge keeps 44 instead. App.
 - **A picker's list rows 2 apart in the app too** (the loop, 2026-11-29). Why: `MenuPicker`'s gap sat on the listbox while its rows sit in a group, so they touched where the board draws them 2 apart. Never again: a spacing class on a wrapper that is not the rows' parent, taken as applied without measuring. App.

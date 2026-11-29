@@ -362,13 +362,13 @@ def GENOS77(pos, wide):
 
 # the band's pills after the transport: what the sheet plays in (Key, from the transport's own pill), at (Tempo) and
 # how (Style), each opening its popover under it; MIDI last, as the Player's band
-BPILL = lambda lab, val, act, x: (f'<button type="button" aria-label="{lab}: {val}" data-tip="{lab}" aria-haspopup="dialog" aria-expanded="{{{{{x}}}}}" onClick="{{{{{act}}}}}" style="flex: none; height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 20px; background: {ONB}; color: {BAND}; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 4px; cursor: pointer">'
+BPILL = lambda lab, val, act, x: (f'<button type="button" aria-label="{val}, {lab}" data-tip="{lab}" aria-haspopup="dialog" aria-expanded="{{{{{x}}}}}" onClick="{{{{{act}}}}}" style="flex: none; height: 40px; padding: 0 12px 0 16px; border: 0; border-radius: 20px; background: {ONB}; color: {BAND}; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; display: flex; align-items: center; gap: 4px; cursor: pointer">'
                                   f'<span>{val}</span><span aria-hidden="true" style="display: flex">{CHEV_D}</span></button>')
 _tr = HDRTRANSPORT(play_off='playOff', key_word='Key', loop_name='{{hdLoopTip}}', loop_key='', met_more='')
 _mi = _tr.index('<button type="button" aria-label="MIDI keyboard"')
 TRANSPORT77 = (_tr[:_mi]
                + BPILL('Tempo', '{{bpmL}} BPM', 'bandTempo', 'tempoX') + BPILL('Style', '{{styleL}}', 'bandStyle', 'styleX') + _tr[_mi:])
-assert 'Key: {{hdKeyL}}' in TRANSPORT77
+assert '{{hdKeyL}}, Key' in TRANSPORT77
 NAME77 = (f'<button type="button" aria-haspopup="menu" aria-expanded="{{{{sheetsX}}}}" aria-label="{{{{sheetsL}}}}, {{{{cpSubL}}}}: open another chord sheet" onClick="{{{{openSheets}}}}" data-tip="Chord sheets" style="flex: 0 1 auto; min-width: 120px; height: 48px; max-width: 320px; padding: 0 8px 0 12px; border: 0; border-radius: 12px; background: {{{{sheetsBg}}}}; color: {ONB}; font: inherit; text-align: left; display: flex; align-items: center; gap: 8px; cursor: pointer">'
           f'<span style="min-width: 0; display: flex; flex-direction: column"><h1 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 20px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden">{{{{sheetsL}}}}<span aria-hidden="true" style="display: inline-block; margin-left: 4px; vertical-align: -2px; line-height: 0; color: {ONB_SOFT}">{CHEV_D}</span></h1>'
           f'<span style="font-size: 13px; line-height: 16px; color: {ONB_SOFT}; white-space: nowrap">{{{{cpSubL}}}}</span></span></button>')
