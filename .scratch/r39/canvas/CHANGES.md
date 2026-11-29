@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · 18acf2bf · a chord's Root is the app's octave grid (the kit's OCTGRID, black keys split C♯ | D♭), a pick sets the root; the kit's script carries the grid (every board) · every board · pending
 - 2026-11-29 · 60844d2e · Key's grid names a key as the key is named (D♭ major), the board's keys F♯ for G♭; the kit's rootGrid takes names (every board's script) · every board · pending
 
 ## Changes
