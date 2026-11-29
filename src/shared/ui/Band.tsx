@@ -129,7 +129,8 @@ export function PlayGlyph({ playing, className }: { playing: boolean; className?
  * The band's transport (the kit's `HDRTRANSPORT`, Flat's band): round buttons 8 apart, each one act:
  * Go to start, Play (the one honey circle) with its options under ▾ (`options`, a popover's trigger
  * drawn here), the metronome (a click every beat, on or off, crossed while off; the count-in is Playback options'), Loop (its glyph rust
- * while it loops); then the thing's own pills and buttons (`children`).
+ * while it loops); then the thing's own pills and buttons (`children`). With nothing to play
+ * (`canPlay` false: a new sheet's empty Verse) Go to start, Play and Loop rest; the rest stays.
  */
 export function BandTransport({
   playing,
@@ -169,6 +170,7 @@ export function BandTransport({
         type="button"
         aria-label={t('goToStart')}
         title={t('goToStart')}
+        disabled={!canPlay}
         onClick={onStart}
         className={cn(ROUND, 'bg-on-band text-band')}
       >
@@ -208,6 +210,7 @@ export function BandTransport({
         aria-label={loopLabel}
         title={loopLabel}
         aria-pressed={loop}
+        disabled={!canPlay}
         onClick={onLoop}
         className={cn(ROUND, 'bg-on-band', loop ? 'text-bar-on' : 'text-band')}
       >

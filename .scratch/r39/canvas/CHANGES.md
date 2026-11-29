@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · an empty sheet rests the whole transport, Go to start and Loop with Play; Playback options stays (the kit's PHTRANSPORT and HDRTRANSPORT `play_off`) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 955b42fe · the band's Key, Tempo and Style pills set their figures tabular, so 92 BPM holds its width as the tempo changes · ChordPlayerLaptop · v958

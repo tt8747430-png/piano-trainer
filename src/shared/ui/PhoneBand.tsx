@@ -96,7 +96,8 @@ export function PhoneMenuButton({
 /**
  * The phone's transport (the kit's `PHTRANSPORT`, Flat's phone header): a capsule 46 high with a
  * hairline ring, its acts alone: Go to start, Play, Loop, Playback options (the speaker; its page
- * holds what the laptop's ▾ and metronome do).
+ * holds what the laptop's ▾ and metronome do). With nothing to play (`canPlay` false) Go to start, Play and Loop
+ * rest; Playback options stays.
  */
 export function PhoneTransport({
   playing,
@@ -128,13 +129,19 @@ export function PhoneTransport({
       aria-label={t('transport')}
       className="flex h-11.5 shrink-0 items-center rounded-pill px-px shadow-[inset_0_0_0_1px_var(--color-border)]"
     >
-      <PhoneBandButton label={t('goToStart')} onClick={onStart}>
+      <PhoneBandButton label={t('goToStart')} disabled={!canPlay} onClick={onStart}>
         <GoToStartGlyph className="size-5.5" />
       </PhoneBandButton>
       <PhoneBandButton label={playLabel} disabled={!canPlay} onClick={onPlay}>
         <PlayGlyph playing={playing} className="size-6" />
       </PhoneBandButton>
-      <PhoneBandButton label={loopLabel} on={loop} aria-pressed={loop} onClick={onLoop}>
+      <PhoneBandButton
+        label={loopLabel}
+        on={loop}
+        aria-pressed={loop}
+        disabled={!canPlay}
+        onClick={onLoop}
+      >
         <Repeat aria-hidden className="size-5.5" strokeWidth={2} />
       </PhoneBandButton>
       <PhoneBandButton
