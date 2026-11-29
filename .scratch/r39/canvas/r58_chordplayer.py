@@ -145,7 +145,7 @@ CP58 = CP58.replace("    return { ...common(st, set), draftOn:", r"""    const S
       const [sign, roman, num] = NDEG[(pcNum(m[1]) - k + 12) % 12], q = m[2], minor = /^m(?!aj)/.test(q), dim = /^(°|dim)/.test(q), half = /^(ø|m7♭5)/.test(q);
       const rest = half ? 'ø7' : dim ? q.replace(/^dim/, '°') : minor ? q.slice(1) : q;
       let o; if (names === 'Nashville') { const bass = m[3] ? '/' + NDEG[(pcNum(m[3]) - k + 12) % 12][0] + NDEG[(pcNum(m[3]) - k + 12) % 12][2] : ''; o = { r: sign + num + (minor || half ? 'm' : ''), x: half ? '7♭5' : minor ? q.slice(1) : q.replace(/^dim/, '°'), b: bass }; }
-      else { const iv = m[3] ? (pcNum(m[3]) - pcNum(m[1]) + 12) % 12 : -1, bass = iv < 0 ? '' : '/' + ({ 3: '3', 4: '3', 7: '5', 6: '5', 10: '7', 11: '7', 9: '7' }[iv] ?? ''); o = { r: sign + (minor || dim || half ? roman.toLowerCase() : roman), x: rest, b: bass }; }
+      else { const iv = m[3] ? (pcNum(m[3]) - pcNum(m[1]) + 12) % 12 : -1, dg = { 3: '3', 4: '3', 6: '5', 7: '5', 8: '5', 10: '7', 11: '7' }[iv], bass = dg ? '/' + dg : ''; o = { r: sign + (minor || dim || half ? roman.toLowerCase() : roman), x: rest, b: bass }; }
       return { ...o, line: o.r.length + o.b.length, up: o.x.length }; };
     const VARS = st.vars || [2, 2, 3], sb = st.selB59 || null;
     const sec59 = SECS.map(([m, name, rep, bars], si) => { const boxes = [];
