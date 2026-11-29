@@ -26,7 +26,7 @@ seen on screen" with the diagrams on a last page.
   `SongPrint` renders it hidden, the print stylesheet shows it alone, and once drawn it calls `window.print()`. The
   browser's Save as PDF makes the PDF: no PDF library.
   The editor prints its draft the same way, and the Chord player prints its sheet as written (Print after Export,
-  once a bar holds a chord): each section once under its name and times through, as the Grid, then its chords
+  both shown once a bar holds a chord: an empty sheet exports and prints nothing): each section once under its name and times through, as the Grid, then its chords
   (`writtenOrder`, arranged in blocks only to be printed).
 - **Export to MIDI**: the music as the Player plays it, a format-1 file with each track a part named as the screen
   names it, the sustain on the hands' tracks, named `<title> (<bpm> BPM).mid`. A piece with a recording offers two:

@@ -626,6 +626,8 @@ export function ChordPlayer({
       group: 'file',
       unnamed: true,
       label: t('chordPlayer.exportMenu.label'),
+      // A sheet with no chord exports nothing, as it prints nothing.
+      hidden: !hasChords,
       onSelect: () => undefined,
       items: [
         { key: 'export-midi', label: t('chordPlayer.exportMenu.midi'), onSelect: exportMidi },
@@ -637,7 +639,6 @@ export function ChordPlayer({
       group: 'file',
       unnamed: true,
       label: t('player:print'),
-      // A sheet with no chord prints nothing but its name.
       hidden: !hasChords,
       onSelect: () => setPrinting(true),
     },
