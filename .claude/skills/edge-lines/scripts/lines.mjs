@@ -212,11 +212,16 @@ async function analyse(page, scr, phone) {
   const big = blocks.filter((b) => !b.floating && b.r - b.x > 60 && !/^header/.test(b.tag) && b.el.getBoundingClientRect().width < scr.w - 2)
   // The nearest surface (a lighter rounded box) holding a block: its content aligns to its inset.
   const region = (b) => { for (let p = b.el.parentElement; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (parseFloat(cs.borderTopLeftRadius) >= 8 && opaque(bg(p)) && p.parentElement && bg(p) !== bg(p.parentElement) && p.getBoundingClientRect().width >= 160) return p } return null }
+  // Two regions that scroll apart (the rail's panel and the chart) line up only at rest: once either has scrolled,
+  // where their parts stand says nothing about the design.
+  const scroller = (el) => { for (let e = el.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1) return e } return null }
+  const apart = (x, y) => { const p = scroller(x), q = scroller(y); return p !== q && ((p?.scrollTop ?? 0) > 0 || (q?.scrollTop ?? 0) > 0) }
   for (let i = 0; i < big.length; i++) for (let j = i + 1; j < big.length; j++) {
     const a = big[i], c = big[j]
     if (a.el.contains(c.el) || c.el.contains(a.el)) continue
     // Content inside a card sits on the card's inset; the card's own edge is what meets the page's.
     if (region(a) !== region(c)) continue
+    if (apart(a.el, c.el)) continue
     const stacked = Math.min(a.r, c.r) > Math.max(a.x, c.x) || Math.abs(a.y - c.y) > 40
     // centred words (a result's title and its line under it) are held by their middle, not a left edge
     if ([a, c].some(centredWords)) continue
@@ -492,6 +497,7 @@ async function analyse(page, scr, phone) {
   const cards = blocks.filter((b) => b.card && !b.floating && !blocks.some((o) => o !== b && o.card && o.el.contains(b.el)))
   for (const a of cards) for (const c of cards) {
     if (a === c || !(a.r <= c.x || c.r <= a.x) || Math.abs((a.r - a.x) - (c.r - c.x)) > 0.3 * (a.r - a.x)) continue
+    if (apart(a.el, c.el)) continue
     if (c.y > a.y + 12 && c.y < a.b - 12 && c.b > a.b + 12) problems.push(`boxes side by side cross: ${named(c)} starts ${a.b - c.y}px above where ${named(a)} ends and runs ${c.b - a.b}px below it (edges that cross read as overlap, not columns: align their tops and bottoms, or stack them)`)
     // columns side by side start on one line (Müller-Brockmann; HIG layout): a box whose top misses its neighbour's by up
     // to 40, while they share most of their height, reads as a slip, not two columns (Learn's laptop, 2026-11-17)
