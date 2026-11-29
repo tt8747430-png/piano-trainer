@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **A picker's list rows 2 apart in the app too** (the loop, 2026-11-29). Why: `MenuPicker`'s gap sat on the listbox while its rows sit in a group, so they touched where the board draws them 2 apart. Never again: a spacing class on a wrapper that is not the rows' parent, taken as applied without measuring. App.
 - **The Chord player board's picker sheets stand on the keys** (the loop, 2026-11-29). Why: they ran over the keys and the chord the app keeps in sight. Never again: a fix made in the app and not drawn on the board in the same turn. Board; the kit's BSHEET takes `foot` and `z` in place of two `.replace()` patches.
 - **The Chord player board's ☰ shows open on its pages** (the loop, 2026-11-29). Why: on Chart, Style and its other pages the board's ☰ fell back to ink where the app's stays honey. Never again: a trigger marked open for its list but not for the pages the list leads to. Board.
 - **The Shortcuts card is 22 round, as every centred dialog** (the loop, 2026-11-29). Why: the boards drew it and the Player's Search for an act 16, off the radius scale, where the app's centred layers are 22. Never again: a centred layer given a corner the scale does not have. Board (Chord player, Player, editor).
