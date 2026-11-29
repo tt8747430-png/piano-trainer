@@ -89,7 +89,9 @@ band are read by their words; what runs the screen's full width has no edge to m
 centred in what is left, a margin set to auto) is room, not a gap. A sheet docked at the screen's foot, or a box whose
 row bleeds to its edges (the keys), is not judged by its insets, and a row hung outside its box is not its content. A
 board is opened at the device asked for (`mac` is a laptop, whatever the board's name). Scroll steps wheel over the
-page, never the sidebar. A finding the tool prints is a fault to fix on the board; a misreading is a fault in the tool,
+page, never the sidebar. A dialog is modal when it says so or a scrim wider or taller than it stands before it or a
+wrapper of it (Base UI's drawer), and then only it is read: a heading or gap under the scrim is not on the screen; a
+sheet's title in its head names the sheet; a 1px focus guard is no neighbour. A finding the tool prints is a fault to fix on the board; a misreading is a fault in the tool,
 fixed in the tool the same turn, never kept as a list of known false reads.
 
 Then **look at the shot** (Read the png). The script finds near-misses and off-scale gaps; only the eye finds the rest.

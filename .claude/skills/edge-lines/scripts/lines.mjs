@@ -158,7 +158,10 @@ async function analyse(page, scr, phone) {
     return /flex/.test(ps.display) && ps.flexDirection.startsWith('row') && ps.alignItems === 'center' && r.top - pr.top <= 12 && pr.height <= r.height + 24 ? pr.top : r.top
   }
   // a dialog over a scrim is the screen while it is open: the page behind it is not measured against it
-  const MODAL = [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].filter(vis).find((d) => { if (d.getAttribute('aria-modal') === 'true') return true; const pr = d.previousElementSibling; if (!pr) return false; const cs = getComputedStyle(pr); return cs.position === 'absolute' && /rgba\(/.test(cs.backgroundColor) && pr.getBoundingClientRect().width > d.getBoundingClientRect().width + 40 })
+  // A dialog is modal when it says so, or a scrim wider than it stands just before it or before a wrapper of it
+  // (Base UI's drawer: the overlay beside the viewport that holds the popup, which marks the page inert, not aria-modal).
+  const scrimBefore = (d) => { const { width: w, height: h } = d.getBoundingClientRect(); for (let e = d; e && e !== document.body; e = e.parentElement) { const pr = e.previousElementSibling; if (!pr) continue; const cs = getComputedStyle(pr); if (['absolute', 'fixed'].includes(cs.position) && (/rgba\(/.test(cs.backgroundColor) || /overlay|backdrop/.test(pr.getAttribute('data-slot') || '')) && (pr.getBoundingClientRect().width > w + 40 || pr.getBoundingClientRect().height > h + 40)) return true } return false }
+  const MODAL = [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].filter(vis).find((d) => d.getAttribute('aria-modal') === 'true' || scrimBefore(d))
   // Where the eye reads a block's left edge: a drawn surface (a fill unlike its parent's, a ring, a border) by its box;
   // anything else by its ink, where its first word, icon or picture starts (owner, 2026-11-18: "fix all the wrong
   // measured pixels": a header's padded box measured against a section's words read as a 12px miss that was not there)
@@ -236,7 +239,8 @@ async function analyse(page, scr, phone) {
     // A gap set by space-between or a flexible spacer is room, not a step of the scale: not measured.
     // A bar's or a dialog head's centred title sits in room, not on a step.
     if (p.closest('header, [role=dialog] > :first-child, [data-slot$=header]') || /space/.test(getComputedStyle(p).justifyContent) || [...p.children].some((k) => +getComputedStyle(k).flexGrow > 0 && !k.textContent.trim())) continue
-    const kids = [...p.children].filter(vis).map((el) => ({ el, r: el.getBoundingClientRect() }))
+    // a focus guard (a 1px span kept fixed at the layer's edge) holds no place in the flow: not a neighbour
+    const kids = [...p.children].filter(vis).map((el) => ({ el, r: el.getBoundingClientRect() })).filter((k) => !(getComputedStyle(k.el).position === 'fixed' && k.r.height <= 1))
     for (let i = 1; i < kids.length; i++) {
       const a = kids[i - 1].r, c = kids[i].r
       if (getComputedStyle(kids[i].el).position === 'absolute') continue
@@ -447,6 +451,7 @@ async function analyse(page, scr, phone) {
   }
   // Headings: closer to what they head than to what comes before them (proximity).
   for (const hd of document.querySelectorAll('h1, h2, h3, [role=heading]')) {
+    if (MODAL && !MODAL.contains(hd)) continue  // a heading under a modal's scrim is not on the screen read
     // A heading inside a button is a disclosure's label (a fold's head row, 56 tall to be tapped): a control, not a section's heading.
     if (!vis(hd) || hd.closest('button')) continue
     // The heading's own row (a heading beside its + or See all) is the unit.
@@ -473,6 +478,7 @@ async function analyse(page, scr, phone) {
     // A sheet's or dialog's own title under its grabber is the sheet's name, not a group's heading.
     if (prev && vis(prev) && R(prev).height <= 8) continue
     if (hd.closest('[role=dialog]') && !prev) continue
+    if (hd.closest('[role=dialog]') && (hd.closest('[data-slot$=header]') || /title$/.test(hd.getAttribute('data-slot') ?? ''))) continue  // a sheet's title in its head names the sheet
     // An eyebrow (a small line just above, smaller than the heading) is part of the heading, not a group before it.
     if (prev && vis(prev) && parseFloat(getComputedStyle(prev).fontSize) < parseFloat(getComputedStyle(hd).fontSize) * 0.8 && R(prev).height < 24) continue
     const htxt = hd.textContent.trim().slice(0, 24)
