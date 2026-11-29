@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a bar's chords stand 2 apart and bars 8, so a bar reads as one, as the app (Chordify's grid marks each bar) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · ed2c0cbc · kit: the keys' feet 9 and 6 round as DESIGN.md and the app (5 and 3 before); the Chord player's black keys 62% long as the app's BLACK_HEIGHT · every board with keys (34 files) · v927

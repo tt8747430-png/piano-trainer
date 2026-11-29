@@ -222,6 +222,8 @@ export const SheetSection = memo(function SheetSection({
                       : null
                   }
                   wrongAt={first?.chord ?? 0}
+                  joinStart={p > 0}
+                  joinEnd={p < bar.pieces.length - 1}
                   section={index}
                   index={piece.chord}
                   acts={acts}

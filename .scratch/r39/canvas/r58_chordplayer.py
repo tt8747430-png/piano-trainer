@@ -143,7 +143,7 @@ CP58 = CP58.replace("    return { ...common(st, set), draftOn:", r"""    const S
     const sec59 = SECS.map(([m, name, rep, bars], si) => { const boxes = [];
       bars.forEach((cs, bi) => { const ls = lens(si, bi, cs), sum = ls.reduce((a, b) => a + b, 0), wrong = sum !== 4, nowBar = play[0] === si && play[1] === bi; let from = 0;
         cs.forEach((c, ci) => { const L = ls[ci], now = nowBar && beatNow >= from && beatNow < from + L, picked = !!sb && sb[0] === si && sb[1] === bi && sb[2] === ci, f0 = from;
-          boxes.push({ ...SUP(c), pad: L === 1 ? '4px 4px 0' : '4px 8px 0', span: 'span ' + L, label: c + ', ' + L + (L === 1 ? ' beat' : ' beats'),
+          boxes.push({ ...SUP(c), pad: L === 1 ? '4px 4px 0' : '4px 8px 0', span: 'span ' + L, jl: ci > 0 ? 1 : 0, jr: ci < cs.length - 1 ? 1 : 0, label: c + ', ' + L + (L === 1 ? ' beat' : ' beats'),
             ticks: Array.from({ length: L }, (_, k) => ({ bg: now && f0 + k === beatNow ? '#332921' : '#C9BFB5', h: now && f0 + k === beatNow ? '10px' : '6px' })),
             picked, bg: now ? '#F6E7C8' : '#FEFDFB', ring: now || picked ? '0 0 0 2px #B98A32' : '0 0 0 1px #DAD1C8',
             wrong: wrong && ci === cs.length - 1, wrongTip: 'Bar ' + (bi + 1) + ' holds ' + sum + ' beats, not 4: tap to set its chords’ lengths',
@@ -165,6 +165,8 @@ CP58 = CP58.replace("    return { ...common(st, set), draftOn:", r"""    const S
 assert CP58.count('sec59') == 2, 'R59 patch missed'
 
 def CHART59(cols, gap, bh, bf, plus, title=''):
+    # chords that share a bar stand 2 apart, bars the grid's gap: each reaches half the difference toward its
+    # neighbour in the bar, so a bar reads as one (Chordify's grid marks it with a bar line; closeness does it here)
     # title: the sheet's name over the chart with its state (a phone's); a laptop names it in the band, so none
     # one run of text, two lines at most: the name, its ⌄ after its last word and the state after that, so a name
     # on two lines keeps both at its end (a flex row pinned them to the text box's far edge, 137 from the name at 393)
@@ -173,7 +175,7 @@ def CHART59(cols, gap, bh, bf, plus, title=''):
     name = (f'<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px">{title}<sc-if value="{{{{draftOn}}}}" hint-placeholder-val="{{{{false}}}}"><span style="font-size: 13px; font-weight: 600; color: #7A5418">Draft</span></sc-if><sc-if value="{{{{freshOn}}}}" hint-placeholder-val="{{{{false}}}}"><span style="font-size: 13px; font-weight: 600; color: {SOFT}">Not saved</span></sc-if><sc-if value="{{{{liveOn}}}}" hint-placeholder-val="{{{{true}}}}"><span style="white-space: nowrap; font-size: 13px; font-weight: 600; color: {SOFT}"><span style="display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 4px; background: #44684A; vertical-align: 1px"></span>Live</span></sc-if></div>') if title else ''
     sup = f'<sup style="font-size: max(12px, .6em); vertical-align: .6em; margin-left: 1px">{{{{b.x}}}}</sup>'
     # a chord's box answers a pointer as the head's pills (brightness .95), the app's `hover:brightness-95`
-    box = (f'<style data-box>@media (hover: hover) {{ [data-box]:hover {{ filter: brightness(.95) }} [data-add]:hover {{ background: {FILL} !important }} }}</style><sc-for list="{{{{x.boxes}}}}" as="b" hint-placeholder-count="8"><button type="button" data-box onClick="{{{{b.tap}}}}" aria-label="{{{{b.label}}}}" style="grid-column: {{{{b.span}}}}; position: relative; min-width: 0; height: {bh}px; padding: {{{{b.pad}}}}; container-type: inline-size; border: 0; border-radius: 8px; background: {{{{b.bg}}}}; box-shadow: {{{{b.ring}}}}; color: {INK}; font: inherit; text-align: left; display: flex; align-items: flex-start">'
+    box = (f'<style data-box>@media (hover: hover) {{ [data-box]:hover {{ filter: brightness(.95) }} [data-add]:hover {{ background: {FILL} !important }} }}</style><sc-for list="{{{{x.boxes}}}}" as="b" hint-placeholder-count="8"><button type="button" data-box onClick="{{{{b.tap}}}}" aria-label="{{{{b.label}}}}" style="grid-column: {{{{b.span}}}}; margin: 0 calc({{{{b.jr}}}} * -{(gap - 2) / 2:g}px) 0 calc({{{{b.jl}}}} * -{(gap - 2) / 2:g}px); position: relative; min-width: 0; height: {bh}px; padding: {{{{b.pad}}}}; container-type: inline-size; border: 0; border-radius: 8px; background: {{{{b.bg}}}}; box-shadow: {{{{b.ring}}}}; color: {INK}; font: inherit; text-align: left; display: flex; align-items: flex-start">'
            # a name whole in its tile (owner, 2026-11-28: "the chords are cropped like that or hidden because not enough space"):
            # as large as the chart sets it, smaller in a narrow tile, never under 12 (iReal Pro's cells)
            f'<span style="max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: min({bf}px, max(12px, min(calc(100cqi / (({{{{b.line}}}} + {{{{b.up}}}} * 0.6) * 0.9)), calc((100cqi - {{{{b.up}}}} * 10.8px) / ({{{{b.line}}}} * 0.9))))); font-weight: 500; line-height: 1.25">{{{{b.r}}}}{sup}{{{{b.b}}}}</span>'

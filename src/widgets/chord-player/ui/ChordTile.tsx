@@ -128,6 +128,8 @@ export const ChordTile = memo(function ChordTile({
   selected,
   wrong,
   wrongAt,
+  joinStart,
+  joinEnd,
   section,
   index,
   acts,
@@ -147,6 +149,12 @@ export const ChordTile = memo(function ChordTile({
   wrong: string | null
   /** The chord of its section the ! opens: its bar's first. */
   wrongAt: number
+  /**
+   * Whether its start and end meet another chord of its bar: those stand 2 apart where bars stand the grid's 8, each
+   * reaching 3 toward the other, so a bar reads as one (Chordify's grid marks it with a bar line).
+   */
+  joinStart: boolean
+  joinEnd: boolean
   /** Its section, and its index there. */
   section: number
   index: number
@@ -243,6 +251,8 @@ export const ChordTile = memo(function ChordTile({
       className={cn('relative flex min-w-0', isDragging && 'opacity-30')}
       style={{
         gridColumn: `span ${Math.min(shown, columns)}`,
+        marginInlineStart: joinStart ? -3 : undefined,
+        marginInlineEnd: joinEnd ? -3 : undefined,
         transform: CSS.Translate.toString(transform),
         transition,
       }}
