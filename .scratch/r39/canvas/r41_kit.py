@@ -26,6 +26,8 @@ R41PRE = r'''
 const seg = (opts, cur, pick) => opts.map((l) => ({ l, on: l === cur, bg: l === cur ? '#FEFDFB' : 'transparent', sh: l === cur ? '0 1px 2px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.08)' : 'none', fw: l === cur ? 600 : 500, pick: () => pick(l) }));
 const chipsOf = (opts, cur, pick) => opts.map((l) => ({ l, bg: l === cur ? '#332921' : '#EEE9E2', fg: l === cur ? '#FEFDFB' : '#332921', pick: () => pick(l) }));
 const ROOTS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const OCT = [['C'], ['C♯', 'D♭'], ['D'], ['D♯', 'E♭'], ['E'], ['F'], ['F♯', 'G♭'], ['G'], ['G♯', 'A♭'], ['A'], ['A♯', 'B♭'], ['B']];
+const octGrid = (cur, pick) => { const v = { 'E♯': 'F', 'B♯': 'C', 'F♭': 'E', 'C♭': 'B' }[cur] || cur; const h = (l, black) => ({ l, on: l === v, bg: l === v ? '#332921' : 'transparent', fg: l === v ? '#FEFDFB' : black ? '#FFFFFF' : '#332921', pick: () => pick(l) }); return OCT.map((ns) => { const black = ns.length > 1; return { split: black, cbg: black ? '#332C28' : '#FEFDFB', cbd: black ? '#332C28' : '#908479', fs: black ? 14 : 16, a: h(ns[0], black), b: h(ns[1] || '', black) }; }); };
 const rootGrid = (cur, pick, names = ROOTS) => { const all = names.map((r, i) => ({ l: r, on: i === cur, bg: i === cur ? '#FEFDFB' : 'transparent', sh: i === cur ? '0 1px 3px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.12)' : 'none', fw: i === cur ? 700 : 500, pick: () => pick(i) })); return { a: all.slice(0, 6), b: all.slice(6) }; };
 const sheetOf = (st, set) => ({ sheet: st.sheet || '', closeSheet: () => set({ sheet: null }), open: (n) => () => set({ sheet: n }), isSheet: (n) => st.sheet === n });
 '''
@@ -290,6 +292,15 @@ def DOCK_L(inner, w=560):
     return f'<div style="flex: none; display: flex; justify-content: center"><div role="toolbar" style="width: {w}px; height: 68px; box-sizing: border-box; padding: 0 8px; border-radius: 34px; background: {GLASS}; backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0 0 1px {LINE}, {FLOAT}; display: flex; align-items: center; gap: 8px">{inner}</div></div>'
 def CARD(inner, pad='16px', extra=''):
     return f'<div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; padding: {pad}; {extra}">{inner}</div>'
+# a root as it is written (the app's NotePicker, its OctaveGrid): an octave in three rows of four drawn as the keys,
+# white cells key-white with the control's line, black cells key-black split C♯ | D♭ by a 25% line, the chosen half
+# in the selected ink; 52 tall, 12 round, 6 apart, 600 at 16, at 14 where split
+def OCTGRID(lst, label='Root'):
+    half = lambda k, extra='': (f'<button type="button" role="radio" aria-checked="{{{{c.{k}.on}}}}" onClick="{{{{c.{k}.pick}}}}" '
+                                f'style="flex: 1; min-width: 0; padding: 0; border: 0;{extra} background: {{{{c.{k}.bg}}}}; color: {{{{c.{k}.fg}}}}; font: inherit; font-size: {{{{c.fs}}}}px; font-weight: 600; white-space: nowrap">{{{{c.{k}.l}}}}</button>')
+    return (f'<div role="radiogroup" aria-label="{label}" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">'
+            f'<sc-for list="{{{{{lst}}}}}" as="c" hint-placeholder-count="12"><div style="display: flex; min-height: 52px; box-sizing: border-box; overflow: hidden; border-radius: 12px; border: 1px solid {{{{c.cbd}}}}; background: {{{{c.cbg}}}}">'
+            + half('a') + f'<sc-if value="{{{{c.split}}}}" hint-placeholder-val="{{{{false}}}}">' + half('b', ' border-left: 1px solid rgba(255,255,255,.25);') + '</sc-if></div></sc-for></div>')
 # the twelve roots, two tracks of six (the app's RootGrid): 17 on the type scale, each key 10 round, the scale's thumb
 def ROOTGRID(lst='roots'):
     def track(half):

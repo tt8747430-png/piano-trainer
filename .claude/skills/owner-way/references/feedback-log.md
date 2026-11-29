@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player board's Root is the app's octave grid** (the loop, 2026-11-29). Why: the board drew Key's two tracks of six with sharps only and a pick that did nothing, where the app's Root is the kit's split octave grid. Never again: one picker drawn as another on the board. Board.
 - **The Chord player's Key grid says D♭, as its pill** (the loop, 2026-11-29). Why: C♯ picked, the pill read D♭ major, one key under two names; the board's G♭ spelled D major's F♯m as G♭m. Never again: a picker whose cells are named otherwise than the value they set reads. Board and app.
 - **The Chord player's ☰ beside its button on a phone on its side** (the loop, 2026-11-29). Why: at 852×393 it stood 672 wide in the middle, its values about 500 from their labels. Never again: a phone's drawer stretched across a phone on its side when a half beside its trigger holds it. App.
 - **The Chord player's typed chord is never autocorrected** (the loop, 2026-11-29). Why: iOS's autocorrect, left on, would rewrite a symbol as a word, and the return key did not say Done. Never again: a field of music typed by name with the phone's word correction on. Board and app.
