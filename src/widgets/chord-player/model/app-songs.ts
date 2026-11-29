@@ -17,7 +17,10 @@ export interface SongShelf {
   readonly songs: readonly ChordSheetSong[]
 }
 
-/** A song's part as a sheet names it: its Ending the sheet's Outro, a songbook's own part a Verse. */
+/**
+ * A song's part as a sheet names it: its Ending the sheet's Outro; a part lettered B the Bridge, as a
+ * musician calls the contrast of an ABA or AABA tune (Twinkle, Ode to Joy); any other part a Verse.
+ */
 const SHEET_KIND: Partial<Record<PieceSectionKind, SectionKind>> = {
   intro: 'intro',
   verse: 'verse',
@@ -31,7 +34,11 @@ function songOf(piece: Piece): ChordSheetSong | null {
   if (piece.kind !== 'song' || isDegreePiece(piece)) return null
   const sheet = chartToSheet(
     chartOf(piece),
-    piece.sections.map((section) => SHEET_KIND[section.kind] ?? 'verse'),
+    piece.sections.map((section) =>
+      section.kind === 'part' && section.label === 'B'
+        ? 'bridge'
+        : (SHEET_KIND[section.kind] ?? 'verse'),
+    ),
   )
   if (!sheet) return null
   const by = (piece.credits ?? []).flatMap((credit) => ('names' in credit ? [credit.names] : []))
