@@ -1194,6 +1194,7 @@ export function ChordPlayer({
           view="grid"
           title={name}
           performance={printed}
+          tempo={entry.tempo}
           headings={shown.sections.map(
             (section) =>
               t(`chordPlayer.sections.${section.kind}`) +

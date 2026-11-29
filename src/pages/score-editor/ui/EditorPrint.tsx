@@ -22,6 +22,7 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
       title={meta.title}
       performance={performance}
       headings={headings}
+      tempo={draft.tempo}
       sheet={{
         view: { chordNames: view.chordNames, lyrics: view.lyrics, hidden: view.hidden },
         piano: !draft.leadSheet,

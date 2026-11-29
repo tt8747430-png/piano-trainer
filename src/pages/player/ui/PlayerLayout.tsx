@@ -525,6 +525,7 @@ export function PlayerLayout({
           title={title}
           performance={performance}
           headings={headings}
+          tempo={player.tempo}
           sheet={{
             view: sheetView,
             piano,

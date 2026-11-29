@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslation } from 'react-i18next'
 import type { MusicView } from '@/entities/settings'
 import { usePieceInversions } from '@/features/choose-diagram-inversion'
 import { chordSummary } from '@/features/practice'
+import { useKeyName } from '@/shared/i18n'
 import type { Performance } from '@/shared/lib/arrangement'
 import { SheetTitle } from '@/shared/ui'
 import { ChordChart } from '@/widgets/chord-chart'
@@ -37,6 +39,7 @@ export function SongPrint({
   title,
   performance,
   headings,
+  tempo,
   sheet,
   onDone,
 }: {
@@ -44,10 +47,14 @@ export function SongPrint({
   title: string
   performance: Performance
   headings: readonly string[]
+  /** The tempo it is played at, printed with its key and time under a chord view's title. */
+  tempo: number
   /** How the sheet music prints; only the sheet music view has it (the Chord player prints its Grid). */
   sheet?: PrintedSheet
   onDone: () => void
 }) {
+  const { t } = useTranslation('music')
+  const keyName = useKeyName()
   const chosen = usePieceInversions()?.chosen
   const chords = useMemo(() => chordSummary(performance, chosen), [performance, chosen])
   // Asked once, as all of it is drawn.
@@ -79,7 +86,13 @@ export function SongPrint({
         />
       ) : (
         <section className="flex flex-col gap-6">
-          <SheetTitle title={title} place="page" />
+          <div className="flex flex-col gap-1">
+            <SheetTitle title={title} place="page" />
+            {/* What a chart's head says before its bars (the text chart's line): key, time, tempo. */}
+            <p className="text-center text-muted-foreground tabular-nums">
+              {[keyName(performance.key), performance.meter, t('bpm', { tempo })].join(' · ')}
+            </p>
+          </div>
           {view === 'lyrics' ? (
             <PrintedLyrics performance={performance} headings={headings} />
           ) : (
