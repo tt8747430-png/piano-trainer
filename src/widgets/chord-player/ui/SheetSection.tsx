@@ -119,8 +119,8 @@ export const SheetSection = memo(function SheetSection({
         <button
           type="button"
           onClick={() => onOpen(index)}
-          aria-label={t('chordPlayer.sectionOpen', { name, count: section.repeats })}
-          title={t('chordPlayer.sectionOpen', { name, count: section.repeats })}
+          aria-label={t('chordPlayer.sectionOpen', { name })}
+          title={t('chordPlayer.sectionOpen', { name })}
           className={cn(PILL, 'max-w-40 flex-[0_1_10rem] justify-start font-semibold')}
         >
           <span className="truncate">{name}</span>

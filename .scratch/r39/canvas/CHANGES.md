@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a section's name button named "Verse settings" (was "Verse, once: its settings"), as the app · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-29 · 1d49e557 · the keys wear the app's faces again: the felt along their far end, ivory and ebony bevels (keyface missed the named Keyboard group 0b382f1d made, so the keys stood flat) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-29 · 92514995 · Print after Export in the name menu and ☰, shown once a bar holds a chord, as the app's (the Player's SongPrint; Chordify's Export to PDF) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-28 · 91fc0a82 · kit: a sheet's and a popover's title an h2 (BSHEET, POPOVER), as the app's SheetContent; nothing moves · every board with a sheet or popover (80 files) · **pending**
