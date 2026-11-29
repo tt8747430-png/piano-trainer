@@ -180,7 +180,7 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     Volume, Voicing), how the playback sounds.
   - **The count-in** shows its beats left large over the chart (the kit's `CountInBeat`, the Player's Listen's too,
     from the engine's `counting`), centred on the chart beside the rail and its panel as the toast is, each beat fading in from 0.95; a toast left from before steps aside as it starts; Stop clears it.
-  - **An empty section** draws its + a bar wide with Add a chord in words, the first run's one next act; once it holds a chord the + is the plain tile after its last.
+  - **An empty section** draws its + a bar wide with Add a chord in words, the first run's one next act; once it holds a chord the + is the plain tile after its last. A letter A to G on the + adds a chord and opens its sheet with the symbol started, as a letter on a chord does; the letter is taken at once (G is G major), as each one typed after it.
   - **All chord sheets** (`LibrarySheet`) is a 320 popover at the name from 64rem and a `PhonePage` under it: My
     chord sheets (the open one in link blue; each row's ··· Rename, Duplicate, Delete, which goes at once with Undo
     and leaves the sheet in hand Not saved when it was the open one; when none, "None saved yet. Save the sheet in

@@ -108,6 +108,20 @@ export const SheetSection = memo(function SheetSection({
     () => Array.from({ length: chords.length }, (_, at) => chordDragId(index, at)),
     [chords.length, index],
   )
+  /** Adds a chord after the last, picks it, then opens its sheet at it, the chord brought up as a tap brings it
+   * (a laptop's popover on the side its place leaves room on); a letter typed starts its symbol. */
+  const addAndOpen = (typed?: string) => {
+    const at = chords.length
+    acts.add(index)
+    requestAnimationFrame(() => {
+      const added = list.current?.querySelectorAll<HTMLElement>('[aria-roledescription]')
+      const tile = added?.[added.length - 1]
+      if (!tile) return
+      standAt(tile)
+      revealChord(tile)
+      acts.open({ section: index, index: at }, typed)
+    })
+  }
   return (
     <section
       ref={setNodeRef}
@@ -240,20 +254,14 @@ export const SheetSection = memo(function SheetSection({
               type="button"
               aria-label={t('chordPlayer.addChord', { name })}
               title={t('chordPlayer.addChord', { name })}
-              onClick={() => {
-                const at = chords.length
-                acts.add(index)
-                // The chord added is picked, then its sheet opens at it, the chord brought up as a tap
-                // brings it (a laptop's popover on the side its place leaves room on).
-                requestAnimationFrame(() => {
-                  const added =
-                    list.current?.querySelectorAll<HTMLElement>('[aria-roledescription]')
-                  const tile = added?.[added.length - 1]
-                  if (!tile) return
-                  standAt(tile)
-                  revealChord(tile)
-                  acts.open({ section: index, index: at })
-                })
+              onClick={() => addAndOpen()}
+              onKeyDown={(event) => {
+                // Type a new chord: a letter on the + adds one and opens its sheet with the symbol
+                // started, as a letter on a chord does.
+                if (!/^[a-g]$/i.test(event.key) || event.metaKey || event.ctrlKey || event.altKey)
+                  return
+                event.preventDefault()
+                addAndOpen(event.key.toUpperCase())
               }}
               className={cn(
                 'flex h-[60px] flex-1 items-center justify-center gap-2 rounded-tile px-3 text-center text-[15px] leading-5 font-semibold text-balance text-muted-foreground shadow-[0_0_0_1px_var(--color-border)] transition-colors duration-150 ease-out hover:bg-muted lg:h-[76px]',

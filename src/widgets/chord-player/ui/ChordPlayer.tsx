@@ -88,6 +88,8 @@ import {
   parseNumerals,
   printedChord,
   rangeOf,
+  readChordSymbol,
+  rootsInCapitals,
   type Chord,
   type Numeral,
 } from '@/shared/lib/music'
@@ -376,6 +378,12 @@ export function ChordPlayer({
       ?.getBoundingClientRect()
     const aside = box && box.left + box.width / 2 < window.innerWidth / 2 ? 'end' : 'start'
     setDialog(typed === undefined ? { place, aside } : { place, aside, typed })
+    // The letter typed is a readable symbol already (G is G major): taken at once, as each later one is.
+    const read = typed === undefined ? null : readChordSymbol(rootsInCapitals(typed))
+    if (read) {
+      inSection(place.section, (each) => setChord(each, place.index, read))
+      hear(read)
+    }
   })
   const removeAt = useLatestCallback((place: BoxPlace) => {
     const gone = chordAt(place)
