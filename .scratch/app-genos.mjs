@@ -6,5 +6,6 @@ await p.locator('button[aria-label="Menu"]').click(); await p.waitForTimeout(600
 await p.locator('button:has-text("MIDI")').first().click(); await p.waitForTimeout(600)
 await p.getByRole('switch').first().click(); await p.waitForTimeout(400)
 await p.keyboard.press('Escape'); await p.waitForTimeout(800)
+if (process.env.FULL) { await p.locator("button[aria-label=Full]").first().click(); await p.waitForTimeout(700) }
 if (process.env.EVAL) console.log(await p.evaluate(process.env.EVAL))
 await p.screenshot({ path: out }); await b.close()
