@@ -790,9 +790,11 @@ export function ChordPlayer({
   }
 
   const genosOn = prefs.follow
-  // On a phone on its side the compact row stands in the header's free middle, so the chart keeps
-  // its rows between the header and the keys (Full and Minimized stay at the foot).
-  const genosInHeader = genosOn && !laptop && side && phoneGenos === 'compact'
+  // On a phone on its side the compact row and the pill stand in the header's free middle, so the chart
+  // keeps its rows between the header and the keys; Full floats over the chart's foot, its groups in one
+  // row, the keys kept in their place.
+  const genosInHeader = genosOn && !laptop && side && phoneGenos !== 'full'
+  const genosFloats = genosOn && !laptop && side && phoneGenos === 'full'
   // The arranger's Start/Stop is Play: from the chord picked, as Play starts (owner, 2026-11-28: "doesnt
   // start from where i select but always start from the last two chords", the Intro played in first).
   const arranger = { ...band.panel, toggle }
@@ -801,7 +803,7 @@ export function ChordPlayer({
       panel={arranger}
       device={band.device}
       size={size}
-      wide={where === 'dock'}
+      wide={where === 'dock' || (where === 'phone' && genosFloats)}
       flat={where === 'panel'}
       noStart={where === 'header'}
       onSize={(next) => {
@@ -980,7 +982,12 @@ export function ChordPlayer({
                 <div className="w-full max-w-140">{genosStrip('compact', 'dock')}</div>
               </div>
             ) : null}
-            {genosOn && !laptop && !genosInHeader ? (
+            {genosFloats ? (
+              <div className="relative z-30 h-0 shrink-0">
+                <div className="absolute inset-x-4 bottom-2">{genosStrip('full', 'phone')}</div>
+              </div>
+            ) : null}
+            {genosOn && !laptop && !side ? (
               // Wider than a phone (an iPad upright) the row keeps the dock's 560, centred, nothing stranded.
               <div
                 className={cn(
@@ -1216,7 +1223,7 @@ export function ChordPlayer({
           />
           {genosInHeader ? (
             <div className="mx-2 min-w-0 flex-1 [&_[role=toolbar]]:h-12 [&_[role=toolbar]]:shadow-none">
-              {genosStrip('compact', 'header')}
+              {genosStrip(phoneGenos, 'header')}
             </div>
           ) : null}
           <PhoneBandButton
