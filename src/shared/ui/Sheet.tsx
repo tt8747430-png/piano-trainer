@@ -398,7 +398,7 @@ export function SheetContent({
           {back}
           <div className="flex min-w-0 flex-col gap-0.5">
             <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1">
-              <h2 className="font-sans text-lg/[normal] font-semibold text-balance break-words">
+              <h2 className="font-sans text-lg/5 font-semibold text-balance break-words">
                 {heading ?? title}
               </h2>
               {info ? <InfoTip name={title}>{info}</InfoTip> : null}
@@ -461,7 +461,7 @@ export function SheetContent({
         {back ? <div className="col-start-1 row-start-1 justify-self-start">{back}</div> : null}
         <div
           className={cn(
-            'col-start-2 row-start-1 flex min-w-0 flex-col items-center gap-0.5 pt-2.5',
+            'col-start-2 row-start-1 flex min-w-0 flex-col items-center gap-0.5 pt-3',
             !back &&
               'group-data-[swipe-axis=x]/drawer-popup:col-start-1 group-data-[swipe-axis=x]/drawer-popup:items-start group-data-[swipe-axis=x]/drawer-popup:pt-0',
           )}
@@ -472,7 +472,7 @@ export function SheetContent({
               !back && 'group-data-[swipe-axis=x]/drawer-popup:justify-start',
             )}
           >
-            <DrawerTitle className="font-sans text-lg leading-snug font-semibold text-balance break-words">
+            <DrawerTitle className="font-sans text-lg/5 font-semibold text-balance break-words">
               {heading ?? title}
             </DrawerTitle>
             {info ? <InfoTip name={title}>{info}</InfoTip> : null}

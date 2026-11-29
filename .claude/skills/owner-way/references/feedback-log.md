@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **A sheet's title stands on the kit's 20 line, not 23** (the loop, 2026-11-29). Why: the Chord player's Share title stood 3 taller than the board's, set on the line of the music fallback fonts. Never again: a heading's line left to `normal` or `snug` where the board sets its own. App, every sheet and popover.
 - **The Chord player's Share on an unsaved sheet says Save and share** (the loop, 2026-11-29). Why: Share handed the learner a plain Save with no word why, and the board shared a sheet never saved. Never again: a form opened on the way to another act whose button names only the first; a board flow measured only from its own menu. Board and app.
 - **The Chord player's empty My chord sheets holds Save as my chord sheet…** (the loop, 2026-11-29). Why: it told the learner where the act lived instead of giving it. Never again: an empty state that describes the way to its act in words. Board and app.
 - **The Chord player's saved sheet menu is words alone, 240 wide** (the loop, 2026-11-29). Why: it wore icons where the name's menu beside it wore none, and the board drew it 200 where every menu is 240. Never again: one area's menus in two shapes; a helper's width overridden for one board. Board and app.

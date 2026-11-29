@@ -57,7 +57,7 @@ export function MakeSheet({
         className="flex max-h-[86dvh] w-120 max-w-none flex-col gap-0 rounded-sheet bg-background p-0 text-base sm:max-w-none"
       >
         <div className={cn(SHEET_HEAD, 'items-center px-5 pt-3 pb-2')}>
-          <DialogTitle className="col-start-2 text-center font-sans text-lg leading-snug font-semibold text-balance">
+          <DialogTitle className="col-start-2 text-center font-sans text-lg/5 font-semibold text-balance">
             {title}
           </DialogTitle>
           <DialogClose render={<Button variant="ghost" className={SHEET_DISMISS} />}>
