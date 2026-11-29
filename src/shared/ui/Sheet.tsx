@@ -314,6 +314,7 @@ export function SheetContent({
   wide = false,
   rising = false,
   foot,
+  aside,
   initialFocus,
   dismiss = 'done',
 }: {
@@ -347,6 +348,11 @@ export function SheetContent({
    * keys, which stay in sight above the scrim while the chord is changed (Chordify's chord sheet).
    */
   foot?: string
+  /**
+   * On a phone on its side, the half of the screen it stands on, away from what it edits, so that
+   * stays in sight beside it (the Chord player's chord): there is no room above it for it.
+   */
+  aside?: 'start' | 'end'
   /** What takes the focus as it opens, in place of the panel: a picker's value. */
   initialFocus?: () => HTMLElement | true
   /** Its header's way out: Done; Cancel on a sheet that makes something (the canvas's NEWNAME); Close once it reports what was made (Import). */
@@ -419,6 +425,9 @@ export function SheetContent({
         floating && FLOATING_CARD,
         wide && 'data-[swipe-axis=x]:data-[swipe-direction=right]:w-105',
         rising && RISING_CARD,
+        aside && 'landscape-phone:max-w-[min(26.25rem,50%)]',
+        aside === 'start' && 'landscape-phone:ms-2 landscape-phone:me-auto',
+        aside === 'end' && 'landscape-phone:ms-auto landscape-phone:me-2',
       )}
     >
       {/* On a laptop the card is the boards' POPOVER: its title at the start, 16 in, and no Done (a

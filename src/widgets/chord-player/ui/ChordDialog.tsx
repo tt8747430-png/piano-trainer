@@ -73,6 +73,7 @@ export function ChordDialog({
   onDuplicate,
   onRemove,
   foot,
+  aside,
 }: {
   open: boolean
   onOpenChange(open: boolean): void
@@ -90,6 +91,8 @@ export function ChordDialog({
   onRemove(): void
   /** On a phone, the keys it stands on, as a length from the screen's foot. */
   foot?: string
+  /** On a phone on its side, the half it stands on, away from the chord (`SheetContent`'s). */
+  aside?: 'start' | 'end'
 }) {
   const { t } = useTranslation('practice')
   const [typed, setTyped] = useState<string | null>(started ?? null)
@@ -118,6 +121,7 @@ export function ChordDialog({
         // The chord as the chart sets it, its extension raised (Chordify's chord sheet: C♯m⁷).
         heading={<LeadSymbol text={printedChord(chord)} />}
         {...(foot === undefined ? {} : { foot })}
+        {...(aside === undefined ? {} : { aside })}
       >
         {/* 16 apart in a phone's sheet, 12 in a laptop's popover, as the board's BSHEET and POPOVER. */}
         <div className="flex flex-col gap-4 lg:gap-3">

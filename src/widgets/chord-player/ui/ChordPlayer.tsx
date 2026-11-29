@@ -312,7 +312,11 @@ export function ChordPlayer({
   useRootSize(foot, FOOT)
   /** The section whose arranger sheet is open. */
   const [tagged, setTagged] = useState<number | null>(null)
-  const [dialog, setDialog] = useState<{ place: BoxPlace; typed?: string } | null>(null)
+  const [dialog, setDialog] = useState<{
+    place: BoxPlace
+    aside: 'start' | 'end'
+    typed?: string
+  } | null>(null)
   // On a phone the chord's sheet stands on the keys, so its chord stays in sight as it changes.
   const standsOnKeys = keysShown && !laptop && dialog !== null
   /** The chord selected by a tap: Play starts from it (Musicca's). */
@@ -366,7 +370,12 @@ export function ChordPlayer({
   const undoable = (message: string) => sayUndo(message, hand.undo)
   const openAt = useLatestCallback((place: BoxPlace, typed?: string) => {
     setPicked(place)
-    setDialog(typed === undefined ? { place } : { place, typed })
+    // On a phone on its side the sheet takes the half away from the chord, which stays in sight.
+    const box = document
+      .querySelector(`[data-place="${place.section}-${place.index}"]`)
+      ?.getBoundingClientRect()
+    const aside = box && box.left + box.width / 2 < window.innerWidth / 2 ? 'end' : 'start'
+    setDialog(typed === undefined ? { place, aside } : { place, aside, typed })
   })
   const removeAt = useLatestCallback((place: BoxPlace) => {
     const gone = chordAt(place)
@@ -1276,6 +1285,7 @@ export function ChordPlayer({
             ? { foot: `calc(${KEYS_PX[side ? 'side' : 'phone']}px + env(safe-area-inset-bottom))` }
             : {})}
           onOpenChange={(open) => (open ? null : setDialog(null))}
+          aside={dialog.aside}
           chord={dialogChord.chord}
           beats={dialogChord.beats}
           wrong={dialogBar}
