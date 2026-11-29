@@ -8,27 +8,26 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · 72a2af62 · a chord's sheet says "Bar 4 holds 6 beats, not 4" in crimson under its card while the bar is off, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · a4e78c61 · a section's name button named "Verse settings" (was "Verse, once: its settings"), as the app · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · 1d49e557 · the keys wear the app's faces again: the felt along their far end, ivory and ebony bevels (keyface missed the named Keyboard group 0b382f1d made, so the keys stood flat) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · 92514995 · Print after Export in the name menu and ☰, shown once a bar holds a chord, as the app's (the Player's SongPrint; Chordify's Export to PDF) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-28 · 91fc0a82 · kit: a sheet's and a popover's title an h2 (BSHEET, POPOVER), as the app's SheetContent; nothing moves · every board with a sheet or popover (80 files) · **pending**
-- 2026-11-28 · d8d53173 · a section's grip a button named and tipped Move Verse, as the app's DragHandle (a bare span before) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-28 · 0b382f1d · the keys a Keyboard group of named key buttons (C3, F sharp 2), one Tab stop on the lowest key fully shown, as the app's PianoKeyboard (a picture before) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-28 · a83b6320 · Loop named Loop the Verse (no L) and the metronome's tip its state alone, as the app; HDRTRANSPORT and PHTRANSPORT take loop_name, loop_key, met_more · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-28 · c342029a · ☰'s pages at a phone page's sizes again (Chart's heads 16, as the app); Tempo's steps named Slower by 10 … Faster by 10 (kit NUDGE); the kit's root grid 17 and 10 round, on the type and corner scales, as the app's RootGrid · ChordPlayer, ChordPlayerLaptop, Metronome(Laptop), Exercise(Laptop), Intervals(Laptop), Lesson(Laptop), PlayChromatic/PlayExercise/PlayProgression/PlayWalk(Laptop), Progression(Laptop) · **pending**
-- 2026-11-28 · c833d4a7 · the name menu's sheet in hand and recent sheets are checkbox items, the open one checked, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-28 · 603ec5e4 · the laptop's sheet-name button named "Chord sheet: New chord sheet. Open another", as the app's · ChordPlayerLaptop · **pending**
-- 2026-11-28 · e766e54a · the band's popovers (Playback options, Key, Tempo, Style, MIDI) open at their control whatever the sheet's name, as the app (fixed lefts stood 24 to 29 off on New sheet) · ChordPlayerLaptop · **pending**
-- 2026-11-28 · b1e27ecd · kit: a bottom sheet stops at 86% with its padding inside (it stood 46 over), on every board; the Chord player's phone Playback options at 16 (PHROWS), as the app · every board with a sheet (62 files: all of practice/project) · **pending**
-- 2026-11-28 · cb154862 · the chord sheet's title and Suggested chords raise their part as the app's LeadSymbol (by position, not vertical-align), each name level with the app's (they stood 2 to 3 low) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-28 · 0046003e · the chord sheet's Delete chord washed with crimson at 12%, as the app (a one-off #F4DCD6 before) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-28 · 45c70883 · a ☰ page holds the drawer's height (Tempo 576, not 237), as the app's holdTallest; the kit's BSHEET takes minh · ChordPlayer · **pending**
-- 2026-11-28 · e1dadf00 · the Genos card's group names (Main, Intro, Ending/rit.) 12/16 as the app, its lamps level with the app's (they stood 1 to 2 high) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-28 · 3afed512 · the band's Tempo pill "100 BPM" one phrase, 106 wide as the app (its binding and BPM were two flex items, 108) · ChordPlayerLaptop · **pending**
-
 ## Changes
 
+- 2026-11-29 · 72a2af62 · a chord's sheet says "Bar 4 holds 6 beats, not 4" in crimson under its card while the bar is off, as the app · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-29 · a4e78c61 · a section's name button named "Verse settings" (was "Verse, once: its settings"), as the app · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-29 · 1d49e557 · the keys wear the app's faces again: the felt along their far end, ivory and ebony bevels (keyface missed the named Keyboard group 0b382f1d made, so the keys stood flat) · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-29 · 92514995 · Print after Export in the name menu and ☰, shown once a bar holds a chord, as the app's (the Player's SongPrint; Chordify's Export to PDF) · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-28 · 91fc0a82 · kit: a sheet's and a popover's title an h2 (BSHEET, POPOVER), as the app's SheetContent; nothing moves · every board with a sheet or popover (80 files) · v926
+- 2026-11-28 · d8d53173 · a section's grip a button named and tipped Move Verse, as the app's DragHandle (a bare span before) · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-28 · 0b382f1d · the keys a Keyboard group of named key buttons (C3, F sharp 2), one Tab stop on the lowest key fully shown, as the app's PianoKeyboard (a picture before) · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-28 · a83b6320 · Loop named Loop the Verse (no L) and the metronome's tip its state alone, as the app; HDRTRANSPORT and PHTRANSPORT take loop_name, loop_key, met_more · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-28 · c342029a · ☰'s pages at a phone page's sizes again (Chart's heads 16, as the app); Tempo's steps named Slower by 10 … Faster by 10 (kit NUDGE); the kit's root grid 17 and 10 round, on the type and corner scales, as the app's RootGrid · ChordPlayer, ChordPlayerLaptop, Metronome(Laptop), Exercise(Laptop), Intervals(Laptop), Lesson(Laptop), PlayChromatic/PlayExercise/PlayProgression/PlayWalk(Laptop), Progression(Laptop) · v926
+- 2026-11-28 · c833d4a7 · the name menu's sheet in hand and recent sheets are checkbox items, the open one checked, as the app · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-28 · 603ec5e4 · the laptop's sheet-name button named "Chord sheet: New chord sheet. Open another", as the app's · ChordPlayerLaptop · v925
+- 2026-11-28 · e766e54a · the band's popovers (Playback options, Key, Tempo, Style, MIDI) open at their control whatever the sheet's name, as the app (fixed lefts stood 24 to 29 off on New sheet) · ChordPlayerLaptop · v925
+- 2026-11-28 · b1e27ecd · kit: a bottom sheet stops at 86% with its padding inside (it stood 46 over), on every board; the Chord player's phone Playback options at 16 (PHROWS), as the app · every board with a sheet (62 files: all of practice/project) · v926
+- 2026-11-28 · cb154862 · the chord sheet's title and Suggested chords raise their part as the app's LeadSymbol (by position, not vertical-align), each name level with the app's (they stood 2 to 3 low) · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-28 · 0046003e · the chord sheet's Delete chord washed with crimson at 12%, as the app (a one-off #F4DCD6 before) · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-28 · 45c70883 · a ☰ page holds the drawer's height (Tempo 576, not 237), as the app's holdTallest; the kit's BSHEET takes minh · ChordPlayer · v925
+- 2026-11-28 · e1dadf00 · the Genos card's group names (Main, Intro, Ending/rit.) 12/16 as the app, its lamps level with the app's (they stood 1 to 2 high) · ChordPlayer, ChordPlayerLaptop · v925
+- 2026-11-28 · 3afed512 · the band's Tempo pill "100 BPM" one phrase, 106 wide as the app (its binding and BPM were two flex items, 108) · ChordPlayerLaptop · v925
 - 2026-11-28 · db787ce4 · the phone's sheet-name button 44 tall, as the app (its ⌄ held a 28 line and made it 45, the page 1 lower) · ChordPlayer · v924
 - 2026-11-28 · e142f56c · the phone's sheet name and its ⌄ one run of text (⌄ after the last word), the state beside a one-line name, under a longer one; app too · ChordPlayer · v924
 - 2026-11-28 · 3e6def1a · Save to my progressions and Open in Progressions hidden on a sheet with no chords (New sheet), as the app · ChordPlayer, ChordPlayerLaptop · v924
