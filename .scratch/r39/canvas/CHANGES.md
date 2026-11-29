@@ -8,10 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · 9b0c1f19 · the empty section's Add a chord wraps to two lines before it spills (ru at 744) · ChordPlayer, ChordPlayerLaptop · pending
-- 2026-11-29 · 8051ef6e · an empty section's + a bar wide with Add a chord, as the app · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
+- 2026-11-29 · 9b0c1f19 · the empty section's Add a chord wraps to two lines before it spills (ru at 744) · ChordPlayer, ChordPlayerLaptop · v937
+- 2026-11-29 · 8051ef6e · an empty section's + a bar wide with Add a chord, as the app · ChordPlayer, ChordPlayerLaptop · v937
 - 2026-11-29 · 4e7354b1 · opening the rail's Genos no longer switches Follow on, as the app · ChordPlayerLaptop · v936
 - 2026-11-29 · 1055b3c2 · a tile written as a numeral or number named by it first, then its chord, as the app · ChordPlayer, ChordPlayerLaptop · v935
 - 2026-11-29 · 9214c3c8 · a numeral's bass that is no chord tone dropped, as the app (it printed a bare /) · ChordPlayer, ChordPlayerLaptop · v934
