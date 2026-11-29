@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · empty My chord sheets' line 4 under its head, the empty list folded away (`libSome`) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-29 · (this commit) · every centred form at LAPSHEET's 440: Learn's New course (480), Groups' four (460), a practice library's Rename (400) · LearnLaptop, LearnCoursesLaptop, GroupsLaptop, ProgressionsLaptop, AccompanimentLaptop, FingerTechniqueLaptop, JazzVocabularyLaptop · **pending**
 - 2026-11-29 · (this commit) · Share… on an unsaved sheet saves first, its button Save and share (`shareNext`, `saLabel`) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-29 · (this commit) · Save as and Rename rest at 50% honey on an empty name, Rename disabled (`rnDis`) · ChordPlayer, ChordPlayerLaptop · **pending**
