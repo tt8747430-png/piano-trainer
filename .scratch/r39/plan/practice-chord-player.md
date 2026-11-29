@@ -5,6 +5,8 @@ each chord tapped to change it, the keys showing what sounds, nothing on screen 
 
 ## The rulings as they stand
 
+- **Duration's − and + dim at 1 and 8 beats** (the loop, 2026-11-29). Why: a control that cannot act says so (scan-first 4), measured on the board: a chord at 1 beat kept Shorter live and pressing it did nothing; the app's `Stepper` disables the step past `CHORD_BEATS` (1 to 8) and dims it to soft ink at 50%, as the kit's `.stp:disabled`. The board passes its bounds. Board.
+
 - **Suggested chords are the sheet's key's** (the loop, 2026-11-29). Why: every row shows what is true (owner-way, Port from the board's code), measured on the laptop board: with the sheet moved to D major, a chord's Suggested chords still read C F G Am Dm G⁷ Em, where the app gives the key's likeliest (`likeliestChords`: I IV V vi ii V⁷ iii), less the chord picked. The board moves them with the key: D G A Bm Em F♯m for A⁷ in D. Board.
 
 - **Quality names the diminished triad in words, as major and minor** (the loop, 2026-11-29). Why: choices side by side are the same kind of word (ux-writing, Voice and Language) and a label is read at a glance (scan-first 4), measured at 402: Quality's list and its button read major, minor, 7 … and a lone ° of 6 px on a 44 row. It reads diminished (ru уменьшённый) in the list and on the button; the chart, the tiles and Suggested chords keep the symbol B°. Board and app.
