@@ -838,7 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
-- **The Chord player's sections are headings** (the loop, 2026-11-29). Why: a long chart's sections were buttons alone, nothing a reader could jump between. Never again: a page's parts named only by their buttons. Board and app.
+- **The Chord player's sections are headings** (the loop, 2026-11-29). Why: a long chart's sections were buttons alone, nothing a reader could jump between. Never again: a page's parts named only by their buttons; and a heading wrapped round a control without its face checked (the theme sets h1–h3 in the serif, so Verse turned serif until `font-sans`). Board and app.
 - **The Chord player's popovers line up within the chart, not the screen** (the loop, 2026-11-29). Why: at 1024 with the Chords panel open, Verse's settings opened leftward over the panel, its side chosen by the screen's middle. Never again: a layer's side chosen by the window when its control lives in a narrower region. Board (the kit's ANCHOR) and app.
 - **The Chord player keeps its bars even under a long name** (the loop, 2026-11-29). Why: a 2-beat C♯m7♭5/G♯ at 393 stood wider than a 4-beat C and unevened every section. Never again: a rule for whole names checked only with short ones; type the longest symbol into the shortest tile at the smallest phone. App.
 - **The Chord player's pills name their value first** (the loop, 2026-11-29). Why: Key, Tempo, Style and a chord's Root showed only a value and were named by their kind first. Never again: a name that puts unseen words before what the control shows; walk every button's name against its words. Board and app.
