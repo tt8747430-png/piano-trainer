@@ -17,7 +17,7 @@ export function CountInBeat({ count }: { count: number | null }) {
     <div
       role="status"
       data-slot="count-in"
-      className="pointer-events-none fixed inset-0 z-30 grid place-items-center"
+      className="pointer-events-none fixed inset-0 z-40 grid place-items-center"
     >
       <span className="sr-only">{t('counting', { count })}</span>
       <span
