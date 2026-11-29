@@ -380,8 +380,12 @@ export function ChordPlayer({
     setDialog(typed === undefined ? { place, aside } : { place, aside, typed })
     // The letter typed is a readable symbol already (G is G major): taken at once, as each later one is.
     const read = typed === undefined ? null : readChordSymbol(rootsInCapitals(typed))
+    const held = shown.sections[place.section]
+    const now = held ? sectionChords(held)[place.index]?.chord : undefined
     if (read) {
-      inSection(place.section, (each) => setChord(each, place.index, read))
+      // A chord the + just added from the letter is that chord already: nothing more for Undo.
+      if (!now || printedChord(now) !== printedChord(read))
+        inSection(place.section, (each) => setChord(each, place.index, read))
       hear(read)
     }
   })
@@ -396,13 +400,16 @@ export function ChordPlayer({
   const resizeAt = useLatestCallback((place: BoxPlace, beats: number) =>
     inSection(place.section, (section) => resizeChord(section, place.index, beats)),
   )
-  const addTo = useLatestCallback((section: number) => {
+  const addTo = useLatestCallback((section: number, typed?: string) => {
     const held = shown.sections[section]
     const chords = held ? sectionChords(held) : []
-    const last = chords.at(-1)?.chord ?? {
-      root: shown.key.tonic,
-      quality: shown.key.minor ? 'min' : 'maj',
-    }
+    // A letter typed on the + adds its chord, one step for Undo; else the last chord again, or the key's.
+    const read = typed === undefined ? null : readChordSymbol(rootsInCapitals(typed))
+    const last = read ??
+      chords.at(-1)?.chord ?? {
+        root: shown.key.tonic,
+        quality: shown.key.minor ? 'min' : 'maj',
+      }
     inSection(section, (each) => insertChord(each, sectionChords(each).length, last, meter))
     setPicked({ section, index: chords.length })
   })
@@ -436,7 +443,7 @@ export function ChordPlayer({
     )
   })
   // Held for good, so the sheet's sections and chords render again only for what they show.
-  const acts = useMemo<TileActs & { add(section: number): void }>(
+  const acts = useMemo<TileActs & { add(section: number, typed?: string): void }>(
     () => ({
       open: openAt,
       select: setPicked,

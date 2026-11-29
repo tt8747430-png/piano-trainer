@@ -74,7 +74,7 @@ export const SheetSection = memo(function SheetSection({
    * The acts and handlers below are held for good by the sheet, each told the section's index: a
    * section renders again only for what it shows, so a beat redraws the lit chord's alone.
    */
-  acts: TileActs & { add(section: number): void }
+  acts: TileActs & { add(section: number, typed?: string): void }
   /** Its sheet opened: name, times, variation, loop, duplicate, delete. */
   onOpen(index: number): void
   onChange(index: number, change: Partial<Pick<Section, 'repeats' | 'variation'>>): void
@@ -112,7 +112,7 @@ export const SheetSection = memo(function SheetSection({
    * (a laptop's popover on the side its place leaves room on); a letter typed starts its symbol. */
   const addAndOpen = (typed?: string) => {
     const at = chords.length
-    acts.add(index)
+    acts.add(index, typed)
     requestAnimationFrame(() => {
       const added = list.current?.querySelectorAll<HTMLElement>('[aria-roledescription]')
       const tile = added?.[added.length - 1]
