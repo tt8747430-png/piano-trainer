@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · the Shortcuts card's Pick up or drop the chord · Space is Move the chord · ⌥ ← →, Space playing alone, as the app · ChordPlayerLaptop · pending
+- 2026-11-29 · 74f0350b · the Shortcuts card's Pick up or drop the chord · Space is Move the chord · ⌥ ← →, Space playing alone, as the app · ChordPlayerLaptop · pending
 ## Changes
 
 - 2026-11-29 · d652461a · the phone transport's speaker honey while Playback options is open, as ruling 32 and the app (the kit read a state the Chord player never set) · ChordPlayer · v931
