@@ -1,13 +1,14 @@
 import type { ComponentProps, ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
+import { useClearsToast } from './use-clears-toast'
 
 /**
  * A laptop's panel over what opened it, as the canvas's `POPOVER` draws every one (PlayerDesk's
  * Practice and Piano, Go to bar, MIDI keyboard, a song's properties): 16 round, 16 in, 12 between
  * its parts, its title in the sans at 17 over them, no Done (a click outside or Esc closes it).
  * `trigger` opens and closes it itself; without one, `anchor` places it. A phone shows the same
- * body as a bottom sheet.
+ * body as a bottom sheet. A toast left from before goes as it opens, so none lies over its acts.
  */
 export function PanelPopover({
   title,
@@ -30,6 +31,7 @@ export function PanelPopover({
   ComponentProps<typeof PopoverContent>,
   'side' | 'align' | 'sideOffset' | 'anchor' | 'initialFocus' | 'collisionAvoidance'
 >) {
+  useClearsToast(open)
   return (
     <Popover open={open} onOpenChange={onOpenChange}>
       {trigger ? <PopoverTrigger render={trigger} /> : null}
