@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's chord stays over its sheet on a short phone** (the loop, 2026-11-29). Why: at 393×695 a chord added lay wholly under its sheet, the sheet too tall to leave a chord's room and the reveal run before the sheet existed. Never again: a rule for what stays in sight checked only on a tall phone. App.
 - **The Chord player's first letter typed is taken at once, and types on the + too** (the loop, 2026-11-29). Why: a G typed on a chord left it C with G in the field; on the + it did nothing. Never again: a typed field whose first character, typed elsewhere, waits for a second. App.
 - **The Chord player's compact Genos row stands in the header on a phone on its side** (the loop, 2026-11-29). Why: at 852×393 it took 64 over the keys and cut the chart to about 170, and Full's two rows pushed the keys off the screen; Full now floats over the chart in one row. Never again: a strip at the foot of a short screen checked only upright. App.
 - **The Chord player's empty section says Add a chord** (the loop, 2026-11-29). Why: a new sheet's first run was a lone + on bare paper. Never again: an empty state whose act is an unlabelled glyph. Board and app.

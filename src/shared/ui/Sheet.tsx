@@ -345,7 +345,8 @@ export function SheetContent({
   rising?: boolean
   /**
    * On a phone, what the sheet stands on, as a length from the screen's foot: the Chord player's
-   * keys, which stay in sight above the scrim while the chord is changed (Chordify's chord sheet).
+   * keys, which stay in sight above the scrim while the chord is changed (Chordify's chord sheet),
+   * and room under the header for the chord it edits.
    */
   foot?: string
   /**
@@ -406,9 +407,11 @@ export function SheetContent({
       style={foot === undefined ? undefined : { '--sheet-foot': foot }}
       className={cn(
         'page-column rounded-t-sheet bg-background pb-sheet-keyboard text-base landscape-phone:max-h-[calc(100dvh-1rem)]',
-        // Standing on what is at the foot: no bleed under it, and its foot no longer the home indicator's.
+        // Standing on what is at the foot: no bleed under it, and its foot no longer the home indicator's;
+        // on a short screen it stops 156 under the top (the header's 64, a chord's 60 and 16 round it), so the
+        // chord it edits comes up above it, and scrolls inside.
         foot !== undefined &&
-          'data-[swipe-direction=down]:bottom-(--sheet-foot) data-[swipe-direction=down]:after:hidden data-[swipe-direction=down]:[--drawer-content-max-height:calc((var(--app-height,100dvh)-var(--sheet-foot))*0.86)] landscape-phone:max-h-[calc(100dvh-1rem-var(--sheet-foot))]',
+          'data-[swipe-direction=down]:bottom-(--sheet-foot) data-[swipe-direction=down]:after:hidden data-[swipe-direction=down]:[--drawer-content-max-height:min(calc((var(--app-height,100dvh)-var(--sheet-foot))*0.86),calc(var(--app-height,100dvh)-var(--sheet-foot)-env(safe-area-inset-top)-9.75rem))] landscape-phone:max-h-[calc(100dvh-1rem-var(--sheet-foot))]',
         // From the right, a laptop's settings (the boards' POPOVER, EditorLaptop's and PlayerDesk's
         // gear): a card hung under the bar's buttons, 380 wide (420 `wide`), as tall as it holds, 16
         // round with the hairline and the second shade; it fades in place.

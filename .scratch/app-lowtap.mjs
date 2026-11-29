@@ -1,0 +1,11 @@
+import { chromium } from 'playwright'
+const [out, size] = process.argv.slice(2); const [w, h] = size.split('x').map(Number)
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: true })
+await p.goto('http://localhost:5191/practice/chord-player'); await p.waitForTimeout(2500)
+await p.locator('[aria-label^="Chord sheet"]').first().click(); await p.waitForTimeout(500)
+await p.locator('text=All chord sheets').click(); await p.waitForTimeout(900)
+await p.getByText('Twinkle').first().scrollIntoViewIfNeeded(); await p.getByText('Twinkle').first().click(); await p.waitForTimeout(1200)
+const tiles = p.locator('ol [aria-roledescription]'); const n = await tiles.count(); const t = tiles.nth(Math.min(n - 1, 9))
+await t.scrollIntoViewIfNeeded(); await t.click(); await p.waitForTimeout(400); await t.click(); await p.waitForTimeout(1500)
+console.log(n, await p.evaluate(() => { const s = document.querySelector('[role=dialog][data-swipe-direction=down]'); const c = document.querySelector('ol [aria-roledescription][data-picked], [aria-current]'); return JSON.stringify({ sheet: s?.getBoundingClientRect().top }) }), JSON.stringify(await t.boundingBox()))
+await p.screenshot({ path: out }); await b.close()

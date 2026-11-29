@@ -28,18 +28,28 @@ export function revealChord(tile: HTMLElement) {
       tile.scrollIntoView({ block: 'start', behavior: 'instant' })
     return
   }
-  // A phone's once the sheet is drawn (the chart has the room under its last rows then): the least
-  // scroll that stands the chord 16 over the sheet's top, the chart round it kept in sight.
-  requestAnimationFrame(() => {
+  // A phone's once the sheet is drawn (the chart has the room under its last rows then), waiting a
+  // few frames for it where the chord opens it after this call (the +): the least scroll that stands
+  // the chord 16 over the sheet's top, the chart round it kept in sight.
+  const chart = tile.closest('main')
+  const behavior = motionReduced() ? 'instant' : 'smooth'
+  const bring = (tries: number) => {
     const sheet = document.querySelector<HTMLElement>('[role=dialog][data-swipe-direction=down]')
-    const chart = tile.closest('main')
-    if (sheet && chart) {
-      const sheetTop = innerHeight - parseFloat(getComputedStyle(sheet).bottom) - sheet.offsetHeight
-      tile.style.scrollMarginBottom = `${chart.getBoundingClientRect().bottom - sheetTop + 16}px`
+    if (!sheet || !chart) {
+      if (tries > 0) requestAnimationFrame(() => bring(tries - 1))
+      else tile.scrollIntoView({ block: 'nearest', behavior })
+      return
     }
-    tile.scrollIntoView({ block: 'nearest', behavior: motionReduced() ? 'instant' : 'smooth' })
-    tile.style.scrollMarginBottom = ''
-  })
+    const sheetTop = innerHeight - parseFloat(getComputedStyle(sheet).bottom) - sheet.offsetHeight
+    const at = tile.getBoundingClientRect()
+    // Down by what it stands under the sheet, never so far that its top passes the chart's 16;
+    // up when it is above the chart's top.
+    const under = at.bottom - (sheetTop - 16)
+    const above = at.top - (chart.getBoundingClientRect().top + 16)
+    const by = under > 0 ? Math.min(under, above) : Math.min(0, above)
+    if (by !== 0) chart.scrollBy({ top: by, behavior })
+  }
+  requestAnimationFrame(() => bring(10))
 }
 
 /** The arrows that move between the sheet's chords. */
