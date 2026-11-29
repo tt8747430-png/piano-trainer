@@ -18,7 +18,7 @@ import { beatsPerBar, type Key } from '@/shared/lib/music'
 import { WIDER_THAN_PHONE } from '../model/lit-keys'
 import type { SheetLayout } from '../model/sheet-columns'
 import { chordDragId, endDragId, sectionDragId } from '../model/sheet-dnd'
-import { ChordTile, revealChord, type TileActs } from './ChordTile'
+import { ARROWS, ChordTile, revealChord, tileToward, type TileActs } from './ChordTile'
 
 /** Holds every chord's drop in place: chords of different lengths never slide under the finger. */
 const STILL = () => null
@@ -255,11 +255,21 @@ export const SheetSection = memo(function SheetSection({
               aria-label={t('chordPlayer.addChord', { name })}
               title={t('chordPlayer.addChord', { name })}
               onClick={() => addAndOpen()}
+              data-add
               onKeyDown={(event) => {
+                if (event.metaKey || event.ctrlKey || event.altKey) return
+                // The arrows move on through the chart's grid, the + one of its cells.
+                if (ARROWS.has(event.key)) {
+                  const next = tileToward(event.currentTarget, event.key)
+                  if (next) {
+                    event.preventDefault()
+                    next.focus()
+                  }
+                  return
+                }
                 // Type a new chord: a letter on the + adds one and opens its sheet with the symbol
                 // started, as a letter on a chord does.
-                if (!/^[a-g]$/i.test(event.key) || event.metaKey || event.ctrlKey || event.altKey)
-                  return
+                if (!/^[a-g]$/i.test(event.key)) return
                 event.preventDefault()
                 addAndOpen(event.key.toUpperCase())
               }}

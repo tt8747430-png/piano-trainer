@@ -43,15 +43,16 @@ export function revealChord(tile: HTMLElement) {
 }
 
 /** The arrows that move between the sheet's chords. */
-const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
+export const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
 
 /**
  * The chord an arrow moves to from `from`: the one before or after it in the sheet's order, or, up
- * and down, the nearest in the row above or below (a grid's arrows, WAI-ARIA's). Null at an end.
+ * and down, the nearest in the row above or below (a grid's arrows, WAI-ARIA's). Null at an end. Each
+ * section's + after its last chord is one of the grid's cells, so the arrows reach it and leave it.
  */
-function tileToward(from: HTMLElement, key: string): HTMLElement | null {
+export function tileToward(from: HTMLElement, key: string): HTMLElement | null {
   const sheet = from.closest('main') ?? document
-  const tiles = [...sheet.querySelectorAll<HTMLElement>('ol [aria-roledescription]')]
+  const tiles = [...sheet.querySelectorAll<HTMLElement>('ol [aria-roledescription], ol [data-add]')]
   const at = tiles.indexOf(from)
   if (key === 'ArrowLeft') return tiles[at - 1] ?? null
   if (key === 'ArrowRight') return tiles[at + 1] ?? null
