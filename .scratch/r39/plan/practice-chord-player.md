@@ -5,6 +5,8 @@ each chord tapped to change it, the keys showing what sounds, nothing on screen 
 
 ## The rulings as they stand
 
+- **No Toolkit of transitions in the Chord player** (the loop, 2026-11-29; considered and kept out). Chordify's Toolkit (`piano-data/reference-apps/chordify/007-toolkit-learn-intro-chords-transitions.png`, `011-toolkit-learn-bridge-sequences.png`) teaches a song's section: Learn each chord, Practice to the tempo, From C♯m⁷ to E^maj7. That is a song lesson, the Player's reference (owner-way, the quality bar: "Player views, chords, song lessons"), not the band an accompanist writes over; and here Loop the Verse at a slower Tempo already plays a section's changes on repeat. Nothing the owner did not ask for (ui-and-mockups, Actions).
+
 - **Chord sheets' heads 14 on a 20 line, as the app's** (the loop, 2026-11-29). Why: port from the app's kit (`MenuSection`'s head, `text-sm`: 14 on 20), measured at 402 part by part: rows (48), the ··· (44), chips (44, 14/600, 16 in) and the gaps (4 under My chord sheets, 8 under Songs, 24 between) matched; the board's heads stood 18 tall, so every shelf sat 2 higher. `_LIBH` takes line-height 20.
 
 - **A saved sheet's ··· menu, words alone at the kit's 240** (the loop, 2026-11-29). Why: one shape per thing (seven-questions 6): the Chord player's other menus (the name's, ☰'s) are words alone on board and app, and the kit's ROWMENU draws no icon on any board, measured at 393×695: the app's Rename, Duplicate and Delete wore a pencil, a copy and a trash while its name menu wore none, and the board's LIBROW stood 200 wide where the kit's menus and the app's `ActionMenu` are 240. The app's row drops its icons; the board's menu takes the kit's 240.
