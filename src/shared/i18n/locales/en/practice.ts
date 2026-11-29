@@ -913,6 +913,8 @@ export const practice = {
     deleteSection: 'Delete section',
     deleteNamed: 'Delete {{name}}',
     sectionDeleted: 'Deleted {{name}}',
+    wrongBarSheet_one: 'Bar {{bar}} holds {{count}} beat, not {{beats}}',
+    wrongBarSheet_other: 'Bar {{bar}} holds {{count}} beats, not {{beats}}',
     wrongBar_one: 'Bar {{bar}} holds {{count}} beat, not {{beats}}: tap to set its chords’ lengths',
     wrongBar_other:
       'Bar {{bar}} holds {{count}} beats, not {{beats}}: tap to set its chords’ lengths',

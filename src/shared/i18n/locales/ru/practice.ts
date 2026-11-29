@@ -886,6 +886,10 @@ export const practice: LocaleResources['practice'] = {
     deleteSection: 'Удалить раздел',
     deleteNamed: 'Удалить: {{name}}',
     sectionDeleted: 'Удалено: {{name}}',
+    wrongBarSheet_one: 'В такте {{bar}} {{count}} доля, а не {{beats}}',
+    wrongBarSheet_few: 'В такте {{bar}} {{count}} доли, а не {{beats}}',
+    wrongBarSheet_many: 'В такте {{bar}} {{count}} долей, а не {{beats}}',
+    wrongBarSheet_other: 'В такте {{bar}} {{count}} доли, а не {{beats}}',
     wrongBar_one:
       'В такте {{bar}} {{count}} доля, а не {{beats}}: нажмите, чтобы задать длительности',
     wrongBar_few:

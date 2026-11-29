@@ -56,7 +56,7 @@ const sameChord = (a: Chord, b: Chord) =>
 /**
  * A chord's sheet as Musicca's dialog (canvas 173), opened by a tap on it chosen, its bar's !, or a
  * letter typed on it (the symbol then typed): titled by its name; Chord (its root ⌄ and quality ⌄),
- * Bass note ⌄, Duration − n beats +; Suggested chords four across (the key's, a tap takes one); then
+ * Bass note ⌄, Duration − n beats +, and under them, in crimson, a bar that holds the wrong count; Suggested chords four across (the key's, a tap takes one); then
  * Delete, Duplicate and Play from here at its foot.
  */
 export function ChordDialog({
@@ -64,6 +64,7 @@ export function ChordDialog({
   onOpenChange,
   chord,
   beats,
+  wrong,
   musicKey,
   typed: started,
   onChord,
@@ -77,6 +78,8 @@ export function ChordDialog({
   onOpenChange(open: boolean): void
   chord: Chord
   beats: number
+  /** Where the chord's bar holds other than its time's beats, that said (its bar's !). */
+  wrong: string | null
   musicKey: Key
   /** A letter typed on the chord: the symbol starts from it. */
   typed?: string | undefined
@@ -131,78 +134,85 @@ export function ChordDialog({
             />
           ) : null}
           {/* Musicca's rows (R77, `CP_CHORD59`): one white card, Chord root ⌄ quality ⌄, Bass note ⌄, Duration − n beats +. */}
-          <SheetCard>
-            <SheetRow label={t('chordPlayer.chord.name')}>
-              <NotePicker
-                label={t('chordPlayer.chord.root')}
-                bare
-                className={cn(POP, 'min-w-18')}
-                value={chord.root}
-                onChange={(root) => take({ root, quality: chord.quality })}
-              />
-              <MenuPicker
-                label={t('chordPlayer.chord.quality')}
-                bare
-                className={cn(POP, 'min-w-30')}
-                value={qualitySuffix(chord.quality)}
-                options={kinds.map((quality) => ({
-                  value: qualitySuffix(quality),
-                  label:
-                    quality === 'maj'
-                      ? t('chordPlayer.chord.major')
-                      : quality === 'min'
-                        ? t('chordPlayer.chord.minor')
-                        : printedSymbol(qualitySuffix(quality)),
-                }))}
-                onChange={(suffix) => {
-                  const quality = kinds.find((each) => qualitySuffix(each) === suffix)
-                  if (quality) take({ root: chord.root, quality })
-                }}
-              />
-            </SheetRow>
-            <SheetRow label={t('chordPlayer.chord.bass')}>
-              <MenuPicker
-                label={t('chordPlayer.chord.bass')}
-                bare
-                className={cn(POP, 'min-w-34')}
-                value={bassRole}
-                options={BASS_ROLES.flatMap((role) => {
-                  const tone = tones.find((each) => each.role === role)
-                  if (!tone && role !== 'root') return []
-                  return [
-                    {
-                      value: role,
-                      label:
-                        role === 'root' || !tone
-                          ? t('chordPlayer.chord.bassRoot', { note: printedNote(chord.root) })
-                          : printedNote(tone.note),
-                    },
-                  ]
-                })}
-                onChange={(role) => {
-                  const tone = tones.find((each) => each.role === role)
-                  const { bass: _bass, ...plain } = chord
-                  take(
-                    role === 'root' || !tone
-                      ? plain
-                      : { ...plain, bass: chordBass(chord.root, chord.quality, tone.note) },
-                  )
-                }}
-              />
-            </SheetRow>
-            <SheetRow label={t('chordPlayer.chord.length')}>
-              <Stepper
-                label={t('chordPlayer.chord.length')}
-                value={beats}
-                min={CHORD_BEATS.min}
-                max={CHORD_BEATS.max}
-                format={(count) => t('chordPlayer.chord.beats', { count })}
-                decrease={t('chordPlayer.chord.shorter')}
-                increase={t('chordPlayer.chord.longer')}
-                onChange={onBeats}
-              />
-            </SheetRow>
-          </SheetCard>
+          <div className="flex flex-col gap-2">
+            <SheetCard>
+              <SheetRow label={t('chordPlayer.chord.name')}>
+                <NotePicker
+                  label={t('chordPlayer.chord.root')}
+                  bare
+                  className={cn(POP, 'min-w-18')}
+                  value={chord.root}
+                  onChange={(root) => take({ root, quality: chord.quality })}
+                />
+                <MenuPicker
+                  label={t('chordPlayer.chord.quality')}
+                  bare
+                  className={cn(POP, 'min-w-30')}
+                  value={qualitySuffix(chord.quality)}
+                  options={kinds.map((quality) => ({
+                    value: qualitySuffix(quality),
+                    label:
+                      quality === 'maj'
+                        ? t('chordPlayer.chord.major')
+                        : quality === 'min'
+                          ? t('chordPlayer.chord.minor')
+                          : printedSymbol(qualitySuffix(quality)),
+                  }))}
+                  onChange={(suffix) => {
+                    const quality = kinds.find((each) => qualitySuffix(each) === suffix)
+                    if (quality) take({ root: chord.root, quality })
+                  }}
+                />
+              </SheetRow>
+              <SheetRow label={t('chordPlayer.chord.bass')}>
+                <MenuPicker
+                  label={t('chordPlayer.chord.bass')}
+                  bare
+                  className={cn(POP, 'min-w-34')}
+                  value={bassRole}
+                  options={BASS_ROLES.flatMap((role) => {
+                    const tone = tones.find((each) => each.role === role)
+                    if (!tone && role !== 'root') return []
+                    return [
+                      {
+                        value: role,
+                        label:
+                          role === 'root' || !tone
+                            ? t('chordPlayer.chord.bassRoot', { note: printedNote(chord.root) })
+                            : printedNote(tone.note),
+                      },
+                    ]
+                  })}
+                  onChange={(role) => {
+                    const tone = tones.find((each) => each.role === role)
+                    const { bass: _bass, ...plain } = chord
+                    take(
+                      role === 'root' || !tone
+                        ? plain
+                        : { ...plain, bass: chordBass(chord.root, chord.quality, tone.note) },
+                    )
+                  }}
+                />
+              </SheetRow>
+              <SheetRow label={t('chordPlayer.chord.length')}>
+                <Stepper
+                  label={t('chordPlayer.chord.length')}
+                  value={beats}
+                  min={CHORD_BEATS.min}
+                  max={CHORD_BEATS.max}
+                  format={(count) => t('chordPlayer.chord.beats', { count })}
+                  decrease={t('chordPlayer.chord.shorter')}
+                  increase={t('chordPlayer.chord.longer')}
+                  onChange={onBeats}
+                />
+              </SheetRow>
+            </SheetCard>
+            {wrong === null ? null : (
+              <p role="alert" className="px-4 text-sm text-destructive">
+                {wrong}
+              </p>
+            )}
+          </div>
           <SheetSection title={t('chordPlayer.chord.suggested')}>
             <ul className="grid grid-cols-4 gap-2">
               {suggested.map((each) => (

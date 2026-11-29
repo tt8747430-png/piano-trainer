@@ -502,6 +502,19 @@ export function ChordPlayer({
   })
   const openedSection = opened === null ? undefined : shown.sections[opened]
   const dialogChord = dialog ? chordAt(dialog.place) : undefined
+  /** The dialog chord's bar where it holds other than the time's beats, said in its sheet. */
+  const dialogBar = useMemo(() => {
+    const section = dialog ? shown.sections[dialog.place.section] : undefined
+    if (!dialog || !section) return null
+    const bars = sectionBars(section, meter)
+    const at = bars.findIndex((bar) =>
+      bar.pieces.some((piece) => piece.chord === dialog.place.index),
+    )
+    const bar = bars[at]
+    return bar?.wrong
+      ? t('chordPlayer.wrongBarSheet', { bar: at + 1, count: bar.beats, beats: beatsPerBar(meter) })
+      : null
+  }, [dialog, shown.sections, meter, t])
 
   /** Import chart's file picker, the system's. */
   const chartPicker = useRef<HTMLInputElement>(null)
@@ -1213,6 +1226,7 @@ export function ChordPlayer({
           onOpenChange={(open) => (open ? null : setDialog(null))}
           chord={dialogChord.chord}
           beats={dialogChord.beats}
+          wrong={dialogBar}
           musicKey={shown.key}
           typed={dialog.typed}
           onChord={(chord) => {
