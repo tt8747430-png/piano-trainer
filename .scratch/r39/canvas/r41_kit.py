@@ -411,7 +411,7 @@ def POPOVER(cond, title, body, pos='right: 40px; top: 64px', w=380, back='', h='
 
 
 def js(body):
-    return 'class Component extends DCLogic {\n  renderVals() {\n    const st = this.state || {}; const set = (o) => this.setState(o && "toastT" in o ? { ...o, toastS: "sheet" in o ? o.sheet : (st.sheet ?? null) } : o);\n' + R41PRE + '\n' + body + '\n  }\n}\n'
+    return 'class Component extends DCLogic {\n  renderVals() {\n    const st = this.state || {}; const set = (o) => this.setState(o && "toastT" in o ? { ...o, toastS: "sheet" in o ? o.sheet : ((this.state || {}).sheet ?? null) } : o);\n' + R41PRE + '\n' + body + '\n  }\n}\n'
 
 def detail(stem, title, script, phone_body, laptop_main, laptop_aside, sheets_phone='', pops_laptop='', section='Practice'):
     phone(stem, title + ', phone', phone_body, script, sheets_phone)
