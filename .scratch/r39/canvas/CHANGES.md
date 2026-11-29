@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · a numeral's bass that is no chord tone dropped, as the app (it printed a bare /) · ChordPlayer, ChordPlayerLaptop · pending
+- 2026-11-29 · 9214c3c8 · a numeral's bass that is no chord tone dropped, as the app (it printed a bare /) · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
 - 2026-11-29 · 0f6fd15c · Written as rewrites the chart in Numerals or Nashville, figures raised, as the app · ChordPlayer, ChordPlayerLaptop · v933
