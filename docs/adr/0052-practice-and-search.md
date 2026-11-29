@@ -199,6 +199,10 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     As it opens the chord comes up (`revealChord`): on a phone the least scroll that stands it 16 over the sheet,
     the chart keeping room under its last rows while the sheet is open; on a laptop only where the room under it is
     short. "+" adds the section's last chord, picks it and opens its sheet at it (`standAt`).
+  - **A bar's chords stand together:** the chart's grid sets bars 8 apart and the chords of one bar 4 apart,
+    each reaching 2 toward the other (`ChordTile`'s `joinStart` and `joinEnd`), so a bar reads as one with no bar
+    line drawn (Chordify's grid draws one). A picked chord's length handle reaches 4 past it at a bar's end and 2
+    inside a bar, never over the next chord.
   - **A section's head** names its buttons by what they show (Plays × 2, Variation 2, Delete Verse). Its trash
     removes it at once with Undo (the last one is emptied instead); its sheet's Duplicate section closes and says
     "Section duplicated", the copy landing out of sight on a phone; Add section adds an empty Verse, none past 12.
