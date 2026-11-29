@@ -234,7 +234,7 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
     const sec59 = SECS.map(([m, name, rep, bars], si) => { const boxes = [];
       bars.forEach((cs, bi) => { const ls = lens(si, bi, cs), sum = ls.reduce((a, b) => a + b, 0), wrong = sum !== 4, nowBar = play[0] === si && play[1] === bi; let from = 0;
         cs.forEach((c, ci) => { const L = ls[ci], now = nowBar && beatNow >= from && beatNow < from + L, picked = !!sb && sb[0] === si && sb[1] === bi && sb[2] === ci, f0 = from;
-          boxes.push({ ...NAMED(c), pad: L === 1 ? '4px 4px 0' : '4px 8px 0', span: 'span ' + L, jl: ci > 0 ? 1 : 0, jr: ci < cs.length - 1 ? 1 : 0, label: c + ', ' + L + (L === 1 ? ' beat' : ' beats'),
+          const nm = NAMED(c); boxes.push({ ...nm, pad: L === 1 ? '4px 4px 0' : '4px 8px 0', span: 'span ' + L, jl: ci > 0 ? 1 : 0, jr: ci < cs.length - 1 ? 1 : 0, label: ((st.names ?? 'Chords') === 'Chords' ? '' : nm.r + nm.x + nm.b + ', ') + c + ', ' + L + (L === 1 ? ' beat' : ' beats'),
             ticks: Array.from({ length: L }, (_, k) => ({ bg: now && f0 + k === beatNow ? '#332921' : '#C9BFB5', h: now && f0 + k === beatNow ? '10px' : '6px' })),
             picked, bg: now ? '#F6E7C8' : '#FEFDFB', ring: now || picked ? '0 0 0 2px #B98A32' : '0 0 0 1px #DAD1C8',
             wrong: wrong && ci === cs.length - 1, wrongTip: 'Bar ' + (bi + 1) + ' holds ' + sum + ' beats, not 4: tap to set its chords’ lengths',

@@ -282,7 +282,11 @@ export const ChordTile = memo(function ChordTile({
         tabIndex={0}
         data-place={`${section}-${index}`}
         aria-roledescription={t('chordPlayer.tile')}
-        aria-label={t('chordPlayer.box', { chord: symbol, count: shown })}
+        // Its visible words first (WCAG 2.5.3), then the chord where it is written as a numeral or number.
+        aria-label={t('chordPlayer.box', {
+          chord: name === symbol ? symbol : `${name}, ${symbol}`,
+          count: shown,
+        })}
         aria-current={lit ? 'true' : undefined}
         aria-pressed={selected}
         title={t('chordPlayer.boxHint')}

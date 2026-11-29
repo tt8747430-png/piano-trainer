@@ -1,0 +1,11 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const p = await b.newPage({ viewport: { width: 1710, height: 904 } })
+await p.goto('http://localhost:5191/practice/chord-player'); await p.waitForTimeout(2500)
+await p.getByRole('button', { name: /^Chord sheet/ }).first().click(); await p.waitForTimeout(500)
+await p.getByRole('menuitem', { name: /All chord sheets/ }).first().click(); await p.waitForTimeout(900)
+await p.getByText('Hymns', { exact: true }).first().click(); await p.waitForTimeout(500)
+await p.getByText('Amazing Grace').first().click(); await p.waitForTimeout(1500)
+await p.getByRole('tab', { name: 'Chart' }).click(); await p.waitForTimeout(400)
+await p.getByRole('radio', { name: 'Numerals' }).first().click(); await p.waitForTimeout(500)
+console.log(await p.locator('ol [aria-roledescription]').nth(1).getAttribute('aria-label'))
+await b.close()
