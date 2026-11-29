@@ -99,7 +99,7 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `KindTile` | `src/shared/ui/KindTile.tsx` | A kind's glyph on the quiet fill, at the head of a row that makes or adds it (the boards' INSROW and New's dial): | 2 |
 | `Labelled` | `src/shared/ui/Labelled.tsx` | A choice under its name on screen, one field of a page's `grid-fields`: | 18 |
 | `LazyScoreView` | `src/shared/ui/LazyScoreView.tsx` | A score engraved as the Player's is, its engraver (Verovio) loaded only when a staff is first on screen, so a page that shows one keeps it out of its own chunk, and a lesson engrav | 7 |
-| `LeadSymbol` | `src/shared/ui/LeadSymbol.tsx` | A chord's name as Musicca and a lead sheet set it (canvas 173): | 7 |
+| `LeadSymbol` | `src/shared/ui/LeadSymbol.tsx` | A chord's name as Musicca and a lead sheet set it (canvas 173): | 8 |
 | `LearnedBadge` | `src/shared/ui/LearnedBadge.tsx` | Learned, on a row: | 1 |
 | `LessonIcon` | `src/shared/ui/icons/LessonIcon.ts` | A lesson, Lucide's `book` (the canvas's BOOKI, its spine curled): | 8 |
 | `LINES_HEAD` | `src/shared/ui/SheetTitle.tsx` | The head of lines down the screen, the Player's and the editor's alike (their boards): | 2 |
@@ -245,7 +245,7 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `TypedField` | `src/shared/ui/TypedField.tsx` | Music typed by name (a chord, a progression) in the book serif, its label over it and, while it cannot be read, `error` under it. | 3 |
 | `unmarked` | `src/shared/ui/piano-keyboard/index.ts` |  | 6 |
 | `useCanvasReveal` | `src/shared/ui/canvas-reveal.ts` | What brings an element of the canvas into sight (the caret's line, the line playing), or a box on the screen, inside a `PageCanvas` (ADR 0096); null outside one, where the element  | 2 |
-| `useClearsToast` | `src/shared/ui/use-clears-toast.ts` | A layer that opens over the screen (a bottom sheet, a laptop's popover or form, the Chord player's ☰): | 2 |
+| `useClearsToast` | `src/shared/ui/use-clears-toast.ts` | A layer that opens over the screen (a bottom sheet, a laptop's popover or form, the Chord player's ☰): | 3 |
 | `useCreditLine` | `src/shared/ui/use-credit-line.ts` | Who wrote it, in one line, as a score prints it: | 1 |
 | `usePageHeading` | `src/shared/ui/use-page-heading.ts` | A screen's heading: | 3 |
 | `usePlayKey` | `src/shared/ui/use-play-key.ts` | Enter plays a screen's one Play, its honey button, or stops it: | 6 |
@@ -860,7 +860,7 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | Utility | What it is | Used by |
 | --- | --- | --- |
 | `bar-title` | `dark:` follows the app's theme attribute, not the OS, so shadcn primitives obey the setting. | 1 |
-| `caps` | The soft caps every field and group is captioned in (the kit's CAPS): | 27 |
+| `caps` | The soft caps every field and group is captioned in (the kit's CAPS): | 28 |
 | `subject-title` | A Practice page's subject (the interval, the progression, the pattern, the exercise): | 4 |
 | `section-head` | The head over a card of rows on a page (Practise, Options, How to play): | 2 |
 | `settings-pane` | DESIGN's card: | 1 |
