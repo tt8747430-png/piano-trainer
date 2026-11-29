@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Shortcuts card is 22 round, as every centred dialog** (the loop, 2026-11-29). Why: the boards drew it and the Player's Search for an act 16, off the radius scale, where the app's centred layers are 22. Never again: a centred layer given a corner the scale does not have. Board (Chord player, Player, editor).
 - **The Chord player's picker sheets stand on the keys** (the loop, 2026-11-29). Why: at 393×695 Quality's sheet ran under the keys the chord's sheet stands on, its last choices out of reach. Never again: a sheet opened inside a sheet that stands on something, left to run to the screen's foot. App.
 - **The Chord player board's Duration dims at its ends** (the loop, 2026-11-29). Why: at 1 beat Shorter stayed live and did nothing, where the app's stepper dims it. Never again: a stepper drawn without its bounds. Board.
 - **The Chord player board's Suggested chords follow the key** (the loop, 2026-11-29). Why: moved to D major, the board still suggested C major's chords. Never again: a list drawn for the demo's state that a setting on the same board changes. Board.
