@@ -72,7 +72,8 @@ describe('the Player’s Print (ADR 0107)', () => {
     const user = userEvent.setup()
     const { render } = await printed(user, '/play/bz5?transpose=2&version=simple', 'grid')
     expect(diagramsIn(render)).toEqual(['A', 'D', 'F♯m', 'E', 'Bm'])
-    expect(render).not.toHaveTextContent('/')
+    // No slash chord, simplified; the head's 4/4 is its time.
+    expect(render).not.toHaveTextContent(/[A-G][♭♯]?\S*\/[A-G]/)
   })
 
   it('prints Chords over lyrics with its words, each section under its name', async () => {

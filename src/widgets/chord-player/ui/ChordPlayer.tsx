@@ -377,6 +377,17 @@ export function ChordPlayer({
   /** The chord sounding (here or in another copy) is in full; through a count-in and stopped it waits. */
   const sounds = lit !== null
   const shownSounding = useMemo(() => new Set(sounds ? shownKeys.keys : []), [sounds, shownKeys])
+  // A chord changed in its sheet sounds once, as its keys show it (Chordify's chord sheet plays the
+  // chord), while the band is stopped: playing, the band sounds it in its time.
+  const voice = useLiveVoice()
+  const hear = (chord: Chord) => {
+    if (playing) return
+    const { keys } = litKeys(chord)
+    const [first] = keys
+    if (first === undefined) return
+    voice.down(first, keys)
+    window.setTimeout(() => voice.up(first), HEARD_MS)
+  }
   /** A change made at once, said in its toast with Undo (a loss that can be undone, CLAUDE.md). */
   const undoable = (message: string) => sayUndo(message, hand.undo)
   const openAt = useLatestCallback((place: BoxPlace, typed?: string) => {
@@ -471,17 +482,6 @@ export function ChordPlayer({
 
   const numerals = sheetNumerals(shown)
   const hasChords = shown.sections.some((section) => section.bars.length > 0)
-  // A chord changed in its sheet sounds once, as its keys show it (Chordify's chord sheet plays the
-  // chord), while the band is stopped: playing, the band sounds it in its time.
-  const voice = useLiveVoice()
-  const hear = (chord: Chord) => {
-    if (playing) return
-    const { keys } = litKeys(chord)
-    const [first] = keys
-    if (first === undefined) return
-    voice.down(first, keys)
-    window.setTimeout(() => voice.up(first), HEARD_MS)
-  }
   const toggle = () => band.toggle(picked && chordAt(picked) ? picked : undefined)
   const first: BoxPlace = { section: 0, index: 0 }
   /** Go to start: the first chord chosen; playing, it plays on from there. */
@@ -623,7 +623,7 @@ export function ChordPlayer({
       'audio/midi',
     )
   // Musicca's Download as audio: the band once through, rendered offline on the instruments it plays.
-  const exportAudio = async () => {
+  const exportAudio = useLatestCallback(async function makeAudio(): Promise<void> {
     // A second press while the first renders makes nothing more: the first file is coming.
     if (making.current) return
     making.current = true
@@ -638,14 +638,14 @@ export function ChordPlayer({
     if (!rendered)
       return say(t('chordPlayer.exportMenu.failed'), {
         label: t('common:errors.retry'),
-        onClick: () => void exportAudio(),
+        onClick: () => void makeAudio(),
       })
     const channels = Array.from({ length: rendered.numberOfChannels }, (_, at) =>
       rendered.getChannelData(at),
     )
     downloadFile(wavFile(channels, rendered.sampleRate), `${fileTitle(name)}.wav`, 'audio/wav')
     say(t('chordPlayer.exportMenu.made'))
-  }
+  })
   const exportChart = () =>
     downloadFile(
       new TextEncoder().encode(
@@ -715,6 +715,7 @@ export function ChordPlayer({
       onSelect: () => setLibrary(true),
     },
   ]
+  const pickChart = useLatestCallback(() => chartPicker.current?.click())
   /** The file's acts (the board's `_fileacts`): on a laptop in the name's menu, on a phone in ☰. */
   const fileActs: MenuAction[] = [
     {
@@ -755,7 +756,7 @@ export function ChordPlayer({
       group: 'file',
       unnamed: true,
       label: t('chordPlayer.import.action'),
-      onSelect: () => chartPicker.current?.click(),
+      onSelect: pickChart,
     },
     {
       key: 'randomize',

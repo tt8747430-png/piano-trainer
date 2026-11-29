@@ -27,7 +27,7 @@ const layOutStaff = () => {
 
 /** Chooses a chord type by its symbol on the root, from the name's Chord type picker. */
 async function chooseType(user: User, symbol: string) {
-  await user.click(screen.getByRole('button', { name: /^Chord type: / }))
+  await user.click(screen.getByRole('button', { name: /, Chord type$/ }))
   const list = await screen.findByRole('listbox', { name: 'Chord type' })
   const option = within(list)
     .getAllByRole('option')
@@ -164,7 +164,7 @@ describe('Practice → Chords', () => {
       '2nd inversion · G in the bass',
       '3rd inversion · B in the bass',
     ])
-    await user.click(screen.getByRole('button', { name: /^In the bass: / }))
+    await user.click(screen.getByRole('button', { name: /, In the bass$/ }))
     await user.click(await screen.findByRole('option', { name: /^1st inversion/ }))
     expect(router.state.location.search).toMatchObject({ inversion: 1 })
     expect(pickerValue('In the bass')).toBe('1st inversion · E in the bass')
@@ -175,7 +175,7 @@ describe('Practice → Chords', () => {
     expect(await named('C9')).toBeInTheDocument()
     // One hand cannot hold the stack: both hands play it, and the choice is not offered.
     expect(screen.getByRole('button', { name: 'Hands: Both hands' })).toBeDisabled()
-    expect(screen.queryByRole('button', { name: /^In the bass: / })).toBeNull()
+    expect(screen.queryByRole('button', { name: /, In the bass$/ })).toBeNull()
   })
 
   it('opened from a path step, offers its check and its learned toggle', async () => {

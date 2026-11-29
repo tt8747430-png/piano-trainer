@@ -42,9 +42,18 @@ const PERCENT = { style: 'unit', unit: 'percent' } as const
 const STEP = 5
 
 /** A section of a panel or page (the board's `_SECT77`): its head at 15/600 in the rail's panel, 16 on a phone's page (PHROWS), over its control, 8 apart. */
-function PanelSection({ title, children }: { title: string; children: ReactNode }) {
+function PanelSection({
+  title,
+  setting,
+  children,
+}: {
+  title: string
+  /** The preference it sets (`data-setting`): the one page drawing it is its home (R18). */
+  setting?: string
+  children: ReactNode
+}) {
   return (
-    <section aria-label={title} className="flex flex-col gap-2">
+    <section aria-label={title} data-setting={setting} className="flex flex-col gap-2">
       <h3 className="font-sans text-base/[normal] font-semibold lg:text-[0.9375rem]/[normal]">
         {title}
       </h3>
@@ -133,7 +142,7 @@ export function AudioBody({ hand, style }: { hand: ChordSheetInHand; style: Styl
             ))}
         </div>
       </PanelSection>
-      <PanelSection title={t('chordPlayer.settings.voicing')}>
+      <PanelSection title={t('chordPlayer.settings.voicing')} setting="chordPlayer.voicing">
         <Segmented
           label={t('chordPlayer.settings.voicing')}
           value={prefs.voicing}
@@ -170,7 +179,7 @@ export function ChartBody({ hand }: { hand: ChordSheetInHand }) {
           }}
         />
       </PanelSection>
-      <PanelSection title={t('chordPlayer.settings.writtenAs')}>
+      <PanelSection title={t('chordPlayer.settings.writtenAs')} setting="chordPlayer.names">
         <Segmented
           label={t('chordPlayer.settings.writtenAs')}
           value={prefs.names}

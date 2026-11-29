@@ -37,6 +37,11 @@ const ALLOWED = [
   'widgets/player-setup/ui/PatternFoldCard.tsx',
   // The Settings window's Back to its list, on a laptop and in its nav.
   'widgets/settings-screen/ui/SettingsScreen.tsx',
+  // The full-screen phone bar's ← out, a phone page's ‹ back to its list, and ☰'s → on a row that
+  // opens a page, each as the Chord player's board draws them.
+  'shared/ui/PhoneBand.tsx',
+  'shared/ui/PhonePage.tsx',
+  'widgets/chord-player/ui/PhoneMenu.tsx',
   'widgets/settings-screen/ui/SettingsNav.tsx',
 ]
 

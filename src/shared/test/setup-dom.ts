@@ -17,6 +17,7 @@ configure({ asyncUtilTimeout: 5_000 })
 // One of each for the worker, as new for every test: a worker keeps every mock made in it.
 const scrollWindow = vi.fn()
 const scrollElement = vi.fn()
+const scrollElementBy = vi.fn()
 const scrollIntoView = vi.fn()
 const setPointerCapture = vi.fn()
 const releasePointerCapture = vi.fn()
@@ -42,9 +43,10 @@ export function setUpDom() {
     stubResizeObserver()
     // jsdom lays nothing out and cannot scroll the window, which the router resets on every navigation.
     window.scrollTo = scrollWindow.mockReset()
-    // jsdom cannot scroll an element, which the router resets on a full screen's navigation, nor
-    // scroll one into view: one asked to stays where it is.
+    // jsdom cannot scroll an element, which the router resets on a full screen's navigation and a
+    // chord picked brings into sight, nor scroll one into view: one asked to stays where it is.
     Element.prototype.scrollTo = scrollElement.mockReset()
+    Element.prototype.scrollBy = scrollElementBy.mockReset()
     Element.prototype.scrollIntoView = scrollIntoView.mockReset()
     // jsdom has no pointer capture, which a drag takes as the finger goes down (a swipe's, a grip's).
     Element.prototype.setPointerCapture = setPointerCapture.mockReset()

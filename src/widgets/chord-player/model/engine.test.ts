@@ -21,7 +21,8 @@ function setUp(text: string, settings: Partial<ChordSheetSettings> = {}, tempo =
     sheet: sheetOf(text),
     style: POP_1,
     tempo,
-    settings: { ...DEFAULT_SHEET_SETTINGS, ...settings },
+    // Count-in Off unless a test asks for one: a new sheet counts in a bar (DEFAULT_SHEET_SETTINGS).
+    settings: { ...DEFAULT_SHEET_SETTINGS, countIn: 0, ...settings },
   }
   const engine = createChordEngine({
     audio,

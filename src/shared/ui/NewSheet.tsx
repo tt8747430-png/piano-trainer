@@ -115,7 +115,7 @@ export function NewSheet({
             type="submit"
             size="lg"
             disabled={!named || creating}
-            className="rounded-full font-bold shadow-[0_0_0_6px_var(--color-background)]"
+            className="rounded-pill font-bold shadow-[0_0_0_6px_var(--color-background)]"
           >
             {createIcon}
             {creating && creatingLabel ? creatingLabel : createLabel}

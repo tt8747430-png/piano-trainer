@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { SETTING_HOMES, type SettingKey, type SettingsPageId } from '@/entities/settings'
@@ -21,7 +21,7 @@ const PAGES: readonly (readonly [SettingsPageId, string, ...RegExp[]])[] = [
   ['score-editor', '/edit/bz5', /^Recording/],
   ['intervals', '/practice/intervals', /^Interval settings$/],
   ['progressions', '/practice/progressions/doo-wop', /^Progression settings$/],
-  ['chord-player', '/practice/chord-player', /^Chord player settings$/],
+  ['chord-player', '/practice/chord-player', /^Playback options$/],
   ['metronome', '/practice/metronome'],
   ['tuner', '/practice/tuner'],
   ['chord-finder', '/practice/chord-finder', /^Chord finder settings$/],
@@ -38,6 +38,29 @@ async function openPageGear(user: ReturnType<typeof userEvent.setup>, name: RegE
 
 const isKey = (key: string): key is SettingKey => key in SETTING_HOMES
 
+/**
+ * The Chord player's settings have no gear (R77): each stands where it acts, on a phone in Playback
+ * options (Voicing) and ☰'s Chart (Written as) and MIDI (Follow a MIDI arranger). Each is opened in
+ * turn and its rows copied into one place to read.
+ */
+async function openChordPlayerPlaces(user: ReturnType<typeof userEvent.setup>) {
+  const place = document.createElement('div')
+  const copy = async () => {
+    const layer = await screen.findByRole('dialog')
+    layer.querySelectorAll('[data-setting]').forEach((row) => place.append(row.cloneNode(true)))
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  }
+  await user.click(await screen.findByRole('button', { name: 'Playback options' }))
+  await copy()
+  for (const row of [/^Chart/, /^MIDI/]) {
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.click(within(await screen.findByRole('dialog')).getByRole('button', { name: row }))
+    await copy()
+  }
+  return place
+}
+
 describe('each setting drawn on its one home (R18, A10)', () => {
   // Sixteen pages opened in turn: a suite's load slows each, so the walk has room (R32).
   it('draws on each Settings page only the settings whose home it is, none on two', async () => {
@@ -46,7 +69,8 @@ describe('each setting drawn on its one home (R18, A10)', () => {
     for (const [page, path, ...rows] of PAGES) {
       const { unmount } = await renderApp(path)
       let place: ParentNode = document
-      if (rows.length > 0)
+      if (page === 'chord-player') place = await openChordPlayerPlaces(user)
+      else if (rows.length > 0)
         place = path.startsWith('/play/')
           ? await openPlayerGear(user, ...rows)
           : path.startsWith('/practice/')

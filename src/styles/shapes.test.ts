@@ -37,12 +37,14 @@ const PENDING: readonly string[] = ['pages/account/ui/SocialButtons.tsx']
 /**
  * Drawings whose corners scale with what they draw rather than stand on the scale: the small keys'
  * feet (DESIGN.md: the keys are drawings, not controls), a chord chip's corner in its own em so it
- * grows with the chord's name, and the week's bars' 2px tops.
+ * grows with the chord's name, the week's bars' 2px tops, and the slash drawn across the band's
+ * metronome while it is off.
  */
 const DRAWINGS: Readonly<Record<string, readonly string[]>> = {
   'shared/ui/MiniKeys.tsx': ['rounded-b-[5px]', 'rounded-b-[3px]'],
   'widgets/chord-views/ui/ChordChip.tsx': ['rounded-[0.3125em]'],
   'pages/profile/ui/WeekCard.tsx': ['rounded-t-[2px]'],
+  'shared/ui/Band.tsx': ['rounded-[1px]'],
 }
 
 /** A Tailwind corner class, with any side and variant prefix: `first:rounded-t-card`. */

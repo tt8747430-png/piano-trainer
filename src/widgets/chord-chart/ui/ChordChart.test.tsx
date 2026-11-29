@@ -18,7 +18,11 @@ const performance = arrangePiece(bz5, ownChoice(bz5), BUILT_IN_PATTERNS)
 
 /** A bar's beat cells as they read: its number in the first, each chord in the beat it starts in. */
 const beatsOf = (bar: HTMLElement) =>
-  [...bar.querySelectorAll('[data-beat]')].map((cell) => cell.textContent)
+  [...bar.querySelectorAll('[data-beat]')].map(
+    (cell, beat) =>
+      (cell.textContent ?? '') +
+      (bar.querySelector(`[data-beat-chords="${beat}"]`)?.textContent ?? ''),
+  )
 
 describe('ChordChart', () => {
   it('makes every bar a toggle, pressed while it plays, under its section’s heading', () => {

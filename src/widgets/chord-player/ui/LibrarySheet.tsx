@@ -71,7 +71,7 @@ export function LibrarySheet({
   const [style, setStyle] = useState<ProgressionStyle>(groups[0]?.style ?? 'pop')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const shown = groups.find((group) => group.style === style)?.progressions ?? []
-  const songs = useMemo(songShelves, [])
+  const songs = useMemo(() => songShelves(), [])
   const [shelf, setShelf] = useState(songs[0]?.id ?? '')
   const shelfSongs = songs.find((each) => each.id === shelf)?.songs ?? []
   const remove = (sheet: SavedChordSheet) => {

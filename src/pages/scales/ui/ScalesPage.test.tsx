@@ -46,8 +46,8 @@ describe('Practice → Scales and keys', () => {
     await renderApp('/practice/scales?root=B&kind=natural')
     // A major or minor scale is named as its key.
     const heading = await named('B minor')
-    expect(within(heading).getByRole('button', { name: 'Tonic: B' })).toBeInTheDocument()
-    expect(within(heading).getByRole('button', { name: /^Scale: / })).toBeInTheDocument()
+    expect(within(heading).getByRole('button', { name: 'B, Tonic' })).toBeInTheDocument()
+    expect(within(heading).getByRole('button', { name: /, Scale$/ })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Root/ })).not.toBeInTheDocument()
   })
 

@@ -79,7 +79,7 @@ export function BarCells({
           )}
         >
           {sounding === beat ? (
-            <span className="absolute inset-x-1.5 bottom-1 h-0.5 rounded-full bg-background/70" />
+            <span className="absolute inset-x-1.5 bottom-1 h-0.5 rounded-pill bg-background/70" />
           ) : null}
           {beat === 0 && face === 'chart' ? (
             <span className="absolute top-1 left-1 text-xs leading-none tabular-nums opacity-60">
@@ -94,6 +94,7 @@ export function BarCells({
           <span
             key={`chords-${beat}`}
             aria-hidden
+            data-beat-chords={beat}
             className={cn(
               '@container pointer-events-none relative z-10 row-start-1 flex min-w-0',
               face === 'grid'
