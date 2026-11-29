@@ -113,11 +113,12 @@ function leastWidths(
  * columns for every section, so a bar line stands on one line down the whole chart, as iReal Pro's (at
  * 1710 Voi cânta's Verse and Chorus ended their first bars 12 apart, each section laid out alone):
  * - as many bars a row as `bars` allows, fewer where the row's `width` cannot hold every name whole;
- * - a short beat's name has the room for the chart's size (`AIM`) first, in fewer bars a row where that
- *   needs it (down to two); the floor (`LEAST`) only where two bars cannot hold them;
- * - rows whose bars stand within a half of each other's width before rows that widen a bar further,
- *   a bar being as wide as its beats (Musicca's box: at 852 four bars of Voi cânta stood 128 to 290
- *   wide, two stand equal; at 1710 four stand 228 to 328);
+ * - rows whose bars stand within a half of each other's width first, a bar being as wide as its beats
+ *   (Musicca's box: at 852 four bars of Voi cânta stood 128 to 290 wide, two stand equal; at 1710 four
+ *   stand 228 to 328): a short beat's name at the chart's size (`AIM`), in fewer bars a row where that
+ *   needs it (down to two), else set smaller, to the floor (`LEAST`), as Chordify sets D♯maj⁷ (at 393 a
+ *   2-beat C♯m⁷♭⁵/G♯ at the chart's size stood 166 beside a 4-beat C at 123, every section's bars uneven);
+ * - only then rows that widen a bar further;
  * - each beat its share of the row, a column never narrower than the names over it need, so a long
  *   name on one beat (Cmaj⁷/E) is set whole and the beats beside it give it the room.
  */
@@ -130,11 +131,13 @@ export function sheetLayout(
   const counts: number[] = []
   for (let rowBars = Math.max(1, bars); rowBars >= 1; rowBars = Math.floor(rowBars / 2))
     counts.push(rowBars)
-  // Every name at the chart's size in rows of two bars or more, every beat as wide as the next first,
-  // else at the floor, else a bar a row.
+  // Even bars first, as Musicca's and Chordify's grids keep them (a bar's width is its time): every name
+  // at the chart's size in rows of two bars or more, else a long name set smaller, down to the floor; only
+  // where even bars cannot hold every name whole does a long name widen its beats, then a bar a row.
   const atAim = counts.filter((rowBars) => rowBars >= 2 || counts.length === 1)
   const tries: (readonly [rowBars: number, size: number, even: boolean])[] = [
     ...atAim.map((rowBars) => [rowBars, AIM, true] as const),
+    ...atAim.map((rowBars) => [rowBars, LEAST, true] as const),
     ...atAim.map((rowBars) => [rowBars, AIM, false] as const),
     ...counts.map((rowBars) => [rowBars, LEAST, false] as const),
   ]
