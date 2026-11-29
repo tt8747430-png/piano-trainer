@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a section's repeat pill named "× 1, repeat", its words first · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 04a516a1 · a picker's sheet over the chord's stands on the keys, capped as the chord's; BSHEET's foot and z parameters · ChordPlayer · v947

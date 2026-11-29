@@ -5,6 +5,8 @@ each chord tapped to change it, the keys showing what sounds, nothing on screen 
 
 ## The rulings as they stand
 
+- **A section's repeat pill named by its words: "× 1, repeat"** (the loop, 2026-11-29). Why: a control's name starts with its visible words (WCAG 2.5.3, the ruling "One main, one h1, the name's label its words"), measured by Tab at 1710: the pill showing × 1 was named "Plays × 1", its words second. It is "× 1, repeat" (ru "× 1, повтор"), the section sheet's Repeat its kind. Board and app.
+
 - **The phone's Genos lamps 4 apart on the smaller phone** (the loop, 2026-11-29). Why: targets side by side stand apart (craft-details, Hit area: two never overlap) and the board draws them 4 apart, measured at 393: Main A–D kept a 44 minimum in grid cells of 41, so they spilled into the 4 gaps and stood 1 apart, reading as one bar of four. In the compact row each lamp fills its quarter (41 at 393, 43.5 at 402), 4 apart, and reaches 2 past its edge into the gap, so a finger still finds 44 and no two reaches cross; at 744 they keep 91. App.
 
 - **A picker's list rows 2 apart, as drawn** (the loop, 2026-11-29). Why: port from the board's code (the kit's LISTPICK, gap 2, and the ruling on Quality's list: rows 2 apart), measured at 1710: the app's Section list stood 340 tall with its rows touching (44 apart), the board's 352; `MenuPicker` set its 2 on the listbox, while the rows sit inside a group, which had none. The groups take the 2 too, on every `MenuPicker` (Quality, Bass note, a section's kind, and the pickers of Scales, Chords and Settings that use it). App.

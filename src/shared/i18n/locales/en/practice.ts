@@ -900,7 +900,7 @@ export const practice = {
     },
     section: 'Section',
     repeat: 'Repeat',
-    plays: 'Plays × {{count}}',
+    plays: '× {{count}}, repeat',
     times: '× {{count}}',
     fewer: 'Fewer times',
     moreTimes: 'More times',
