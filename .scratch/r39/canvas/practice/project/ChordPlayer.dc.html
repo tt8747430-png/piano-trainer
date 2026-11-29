@@ -221,11 +221,19 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
     const trp1 = (x, d) => { const m = /^([A-G])([♯♭]?)(.*)$/.exec(x); if (!m || !d) return x; return KEYS[((PC[m[1]] + (m[2] === '♯' ? 1 : m[2] === '♭' ? -1 : 0) + d) % 12 + 12) % 12] + m[3]; };
     const trp = (c, d) => c.split('/').map((x) => trp1(x, d)).join('/');
     const SUP = (c) => { const m = c.match(/^([A-G][♭♯]?)((?:m(?!aj))?)([^/]*)(\/.*)?$/); const o = m ? { r: m[1] + m[2], x: m[3] || '', b: m[4] || '' } : { r: c, x: '', b: '' }; return { ...o, line: o.r.length + o.b.length, up: o.x.length }; };
+    const pcNum = (n) => { const m = /^([A-G])([♯♭]?)/.exec(n); return m ? ((PC[m[1]] + (m[2] === '♯' ? 1 : m[2] === '♭' ? -1 : 0)) % 12 + 12) % 12 : 0; };
+    const NDEG = [['', 'I', '1'], ['♭', 'II', '2'], ['', 'II', '2'], ['♭', 'III', '3'], ['', 'III', '3'], ['', 'IV', '4'], ['♯', 'IV', '4'], ['', 'V', '5'], ['♭', 'VI', '6'], ['', 'VI', '6'], ['♭', 'VII', '7'], ['', 'VII', '7']];
+    const NAMED = (c) => { const names = st.names ?? 'Chords'; if (names === 'Chords') return SUP(c); const m = /^([A-G][♯♭]?)([^/]*)(?:\/(.+))?$/.exec(c); if (!m) return SUP(c);
+      const [sign, roman, num] = NDEG[(pcNum(m[1]) - k + 12) % 12], q = m[2], minor = /^m(?!aj)/.test(q), dim = /^(°|dim)/.test(q), half = /^(ø|m7♭5)/.test(q);
+      const rest = half ? 'ø7' : dim ? q.replace(/^dim/, '°') : minor ? q.slice(1) : q;
+      let o; if (names === 'Nashville') { const bass = m[3] ? '/' + NDEG[(pcNum(m[3]) - k + 12) % 12][0] + NDEG[(pcNum(m[3]) - k + 12) % 12][2] : ''; o = { r: sign + num + (minor || half ? 'm' : ''), x: half ? '7♭5' : minor ? q.slice(1) : q.replace(/^dim/, '°'), b: bass }; }
+      else { const iv = m[3] ? (pcNum(m[3]) - pcNum(m[1]) + 12) % 12 : -1, bass = iv < 0 ? '' : '/' + ({ 3: '3', 4: '3', 7: '5', 6: '5', 10: '7', 11: '7', 9: '7' }[iv] ?? ''); o = { r: sign + (minor || dim || half ? roman.toLowerCase() : roman), x: rest, b: bass }; }
+      return { ...o, line: o.r.length + o.b.length, up: o.x.length }; };
     const VARS = st.vars || [2, 2, 3], sb = st.selB59 || null;
     const sec59 = SECS.map(([m, name, rep, bars], si) => { const boxes = [];
       bars.forEach((cs, bi) => { const ls = lens(si, bi, cs), sum = ls.reduce((a, b) => a + b, 0), wrong = sum !== 4, nowBar = play[0] === si && play[1] === bi; let from = 0;
         cs.forEach((c, ci) => { const L = ls[ci], now = nowBar && beatNow >= from && beatNow < from + L, picked = !!sb && sb[0] === si && sb[1] === bi && sb[2] === ci, f0 = from;
-          boxes.push({ ...SUP(c), pad: L === 1 ? '4px 4px 0' : '4px 8px 0', span: 'span ' + L, jl: ci > 0 ? 1 : 0, jr: ci < cs.length - 1 ? 1 : 0, label: c + ', ' + L + (L === 1 ? ' beat' : ' beats'),
+          boxes.push({ ...NAMED(c), pad: L === 1 ? '4px 4px 0' : '4px 8px 0', span: 'span ' + L, jl: ci > 0 ? 1 : 0, jr: ci < cs.length - 1 ? 1 : 0, label: c + ', ' + L + (L === 1 ? ' beat' : ' beats'),
             ticks: Array.from({ length: L }, (_, k) => ({ bg: now && f0 + k === beatNow ? '#332921' : '#C9BFB5', h: now && f0 + k === beatNow ? '10px' : '6px' })),
             picked, bg: now ? '#F6E7C8' : '#FEFDFB', ring: now || picked ? '0 0 0 2px #B98A32' : '0 0 0 1px #DAD1C8',
             wrong: wrong && ci === cs.length - 1, wrongTip: 'Bar ' + (bi + 1) + ' holds ' + sum + ' beats, not 4: tap to set its chords’ lengths',
