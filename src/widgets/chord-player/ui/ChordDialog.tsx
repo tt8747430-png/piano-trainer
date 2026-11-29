@@ -118,17 +118,16 @@ export function ChordDialog({
     onChord(next)
   }
   return (
-    <Sheet at={{ width: 'w-115', tall: 420 }} open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        title={printedChord(chord)}
-        // The chord as the chart sets it, its extension raised (Chordify's chord sheet: C♯m⁷).
-        heading={<LeadSymbol text={printedChord(chord)} />}
-        {...(floor === undefined ? {} : { foot: `calc(${floor}px + env(safe-area-inset-bottom))` })}
-        {...(aside === undefined ? {} : { aside })}
-        {...(started === undefined ? {} : { initialFocus: () => field.current ?? true })}
-      >
-        {/* A picker's list opened here keeps above the keys the sheet stands on. */}
-        <LayerFloor value={floor ?? 0}>
+    // The sheet, and a picker's sheet or list opened in it, keep above the keys it stands on.
+    <LayerFloor value={floor ?? 0}>
+      <Sheet at={{ width: 'w-115', tall: 420 }} open={open} onOpenChange={onOpenChange}>
+        <SheetContent
+          title={printedChord(chord)}
+          // The chord as the chart sets it, its extension raised (Chordify's chord sheet: C♯m⁷).
+          heading={<LeadSymbol text={printedChord(chord)} />}
+          {...(aside === undefined ? {} : { aside })}
+          {...(started === undefined ? {} : { initialFocus: () => field.current ?? true })}
+        >
           {/* 16 apart in a phone's sheet, 12 in a laptop's popover, as the board's BSHEET and POPOVER. */}
           <div className="flex flex-col gap-4 lg:gap-3">
             {typed !== null ? (
@@ -269,8 +268,8 @@ export function ChordDialog({
               </SheetAct>
             </div>
           </div>
-        </LayerFloor>
-      </SheetContent>
-    </Sheet>
+        </SheetContent>
+      </Sheet>
+    </LayerFloor>
   )
 }

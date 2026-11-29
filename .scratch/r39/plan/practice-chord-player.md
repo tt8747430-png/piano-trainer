@@ -5,6 +5,8 @@ each chord tapped to change it, the keys showing what sounds, nothing on screen 
 
 ## The rulings as they stand
 
+- **A picker's sheet stands on the keys too** (the loop, 2026-11-29). Why: nothing a layer offers lies under another (testing, What to look for), measured at 393×695: Quality's sheet, opened over the chord's, ran to the screen's foot (136 to 695) while the keys stood over it from 583, so add9 and 6 lay under them, out of reach. The kit's sheet takes what it stands on from `LayerFloor`, the chord's sheet sitting in it, so a picker's sheet opened there stands on the keys and scrolls (156 to 583); at 402 it stands 227 to 762 over the keys' 762. App; the board draws no 393×695.
+
 - **Duration's − and + dim at 1 and 8 beats** (the loop, 2026-11-29). Why: a control that cannot act says so (scan-first 4), measured on the board: a chord at 1 beat kept Shorter live and pressing it did nothing; the app's `Stepper` disables the step past `CHORD_BEATS` (1 to 8) and dims it to soft ink at 50%, as the kit's `.stp:disabled`. The board passes its bounds. Board.
 
 - **Suggested chords are the sheet's key's** (the loop, 2026-11-29). Why: every row shows what is true (owner-way, Port from the board's code), measured on the laptop board: with the sheet moved to D major, a chord's Suggested chords still read C F G Am Dm G⁷ Em, where the app gives the key's likeliest (`likeliestChords`: I IV V vi ii V⁷ iii), less the chord picked. The board moves them with the key: D G A Bm Em F♯m for A⁷ in D. Board.

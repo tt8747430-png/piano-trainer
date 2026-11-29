@@ -2,6 +2,7 @@ import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { createContext, use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { LayerFloor } from '@/shared/lib/safe-area'
 import { InfoTip } from './InfoTip'
 import { Button } from './primitives/button'
 import {
@@ -313,7 +314,6 @@ export function SheetContent({
   floating = false,
   wide = false,
   rising = false,
-  foot,
   aside,
   initialFocus,
   dismiss = 'done',
@@ -344,12 +344,6 @@ export function SheetContent({
   /** On a laptop, the card rising over the floating bar it opens from: a run's Setup. */
   rising?: boolean
   /**
-   * On a phone, what the sheet stands on, as a length from the screen's foot: the Chord player's
-   * keys, which stay in sight above the scrim while the chord is changed (Chordify's chord sheet),
-   * and room under the header for the chord it edits.
-   */
-  foot?: string
-  /**
    * On a phone on its side, the half of the screen it stands on, away from what it edits, so that
    * stays in sight beside it (the Chord player's chord): there is no room above it for it.
    */
@@ -362,6 +356,11 @@ export function SheetContent({
   const { t } = useTranslation('common')
   const hung = use(HungContext)
   const popped = use(PoppedContext)
+  // On a phone, what the sheet stands on (`LayerFloor`, from the screen's foot): the Chord player's
+  // keys, which stay in sight above the scrim while a chord is changed (Chordify's chord sheet), with
+  // room under the header for the chord it edits; a picker's sheet opened over it stands on them too.
+  const floor = use(LayerFloor)
+  const foot = floor > 0 ? `calc(${floor}px + env(safe-area-inset-bottom))` : undefined
   if (popped)
     return (
       <PopoverContent
