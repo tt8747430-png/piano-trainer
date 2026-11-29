@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · Style: Piano patterns last, by Accompaniment's shelves, each a quiet head over its card · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · a060f765 · a toast a timer raises marks the sheet open now, so the phone shows Audio saved and the failure (the kit's `set`) · every board · v956

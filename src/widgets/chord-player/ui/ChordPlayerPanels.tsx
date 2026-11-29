@@ -243,8 +243,9 @@ export function FollowRow() {
 /**
  * The styles (the board's `STYLEROWS`), by family: each family's name, a sentence-case head over its
  * card of rows 48 high, the chosen checked and its name at 600; a style's feel quiet at the row's end
- * only where it departs from straight 4/4 (swing, 3/4), a piano pattern's shelf in its place. The rail's
- * panel sets them at 15 and 12 in; a phone's page at 16 and 16 in (the board's PHROWS).
+ * only where it departs from straight 4/4 (swing, 3/4). Piano patterns, last, stand by Accompaniment's
+ * shelves, each a quiet 13/600 head over its own card, 16 apart (48 rows tagged by shelf were a wall). The
+ * rail's panel sets them at 15 and 12 in; a phone's page at 16 and 16 in (the board's PHROWS).
  */
 export function StyleRows({
   book,
@@ -259,11 +260,17 @@ export function StyleRows({
   const locale = useLocale()
   const shelfName = useShelfName()
   const feel = (style: Style) =>
-    style.shelf
-      ? shelfName({ shelf: style.shelf })
-      : [style.meter === '4/4' ? '' : style.meter, style.swing ? t('chordPlayer.swing') : '']
-          .filter(Boolean)
-          .join(' ')
+    [style.meter === '4/4' ? '' : style.meter, style.swing ? t('chordPlayer.swing') : '']
+      .filter(Boolean)
+      .join(' ')
+  // A family's styles in runs of one shelf: the built-in families are one run with no shelf.
+  const byShelf = (styles: readonly Style[]) =>
+    styles.reduce<{ shelf: Style['shelf']; styles: Style[] }[]>((runs, style) => {
+      const last = runs.at(-1)
+      if (last && last.shelf === style.shelf) last.styles.push(style)
+      else runs.push({ shelf: style.shelf, styles: [style] })
+      return runs
+    }, [])
   return (
     <div role="radiogroup" aria-label={t('chordPlayer.style')} className="flex flex-col gap-6">
       {book.families.map(({ family, styles }) => (
@@ -275,35 +282,48 @@ export function StyleRows({
           <h3 className="font-sans text-base/[normal] font-semibold lg:text-subhead/[normal]">
             {t(`chordPlayer.families.${family}`)}
           </h3>
-          <div className="flex flex-col overflow-hidden card">
-            {styles.map((style, at) => {
-              const chosen = style.id === value
-              const said = feel(style)
-              return (
-                <button
-                  key={style.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={chosen}
-                  onClick={() => onChoose(style)}
-                  className={cn(
-                    'flex min-h-12 cursor-pointer items-center gap-3 px-4 text-left text-base hover:bg-muted/60 focus-visible:-outline-offset-3 lg:px-3 lg:text-[0.9375rem]',
-                    at > 0 && 'border-t border-border',
-                  )}
-                >
-                  <Check
-                    aria-hidden
-                    className={cn('size-5 shrink-0', chosen ? 'opacity-100' : 'opacity-0')}
-                  />
-                  <span className={cn('min-w-0 flex-1 truncate', chosen && 'font-semibold')}>
-                    {localText(style.name, locale)}
-                  </span>
-                  {said ? (
-                    <span className="shrink-0 text-footnote text-muted-foreground">{said}</span>
-                  ) : null}
-                </button>
-              )
-            })}
+          <div className="flex flex-col gap-4">
+            {byShelf(styles).map((run) => (
+              <div key={run.shelf ?? ''} className="flex flex-col gap-2">
+                {run.shelf ? (
+                  <h4 className="text-footnote font-semibold text-muted-foreground">
+                    {shelfName({ shelf: run.shelf })}
+                  </h4>
+                ) : null}
+                <div className="flex flex-col overflow-hidden card">
+                  {run.styles.map((style, at) => {
+                    const chosen = style.id === value
+                    const said = feel(style)
+                    return (
+                      <button
+                        key={style.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={chosen}
+                        onClick={() => onChoose(style)}
+                        className={cn(
+                          'flex min-h-12 cursor-pointer items-center gap-3 px-4 text-left text-base hover:bg-muted/60 focus-visible:-outline-offset-3 lg:px-3 lg:text-[0.9375rem]',
+                          at > 0 && 'border-t border-border',
+                        )}
+                      >
+                        <Check
+                          aria-hidden
+                          className={cn('size-5 shrink-0', chosen ? 'opacity-100' : 'opacity-0')}
+                        />
+                        <span className={cn('min-w-0 flex-1 truncate', chosen && 'font-semibold')}>
+                          {localText(style.name, locale)}
+                        </span>
+                        {said ? (
+                          <span className="shrink-0 text-footnote text-muted-foreground">
+                            {said}
+                          </span>
+                        ) : null}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       ))}
