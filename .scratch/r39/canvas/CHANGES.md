@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a saved sheet's row stands 8 from its ··· on Chord sheets (`_LIBMINE` gap 8) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 3667330f · an empty sheet rests the whole transport, Go to start and Loop with Play; Playback options stays (the kit's PHTRANSPORT and HDRTRANSPORT `play_off`) · ChordPlayer, ChordPlayerLaptop · v959

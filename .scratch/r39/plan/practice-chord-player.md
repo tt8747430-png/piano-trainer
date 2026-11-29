@@ -5,6 +5,8 @@ each chord tapped to change it, the keys showing what sounds, nothing on screen 
 
 ## The rulings as they stand
 
+- **A saved sheet's row stands 8 from its ···** (the loop, 2026-11-29). Why: targets side by side stand 8 apart edge to edge (craft-details, Hit area; the lines tool), measured at 393×695 on Chord sheets › My chord sheets: the sheet's name button and its 44 ··· stood 4 apart, on the board (`_LIBMINE`'s gap 4) and in the app (`gap-1`). Both are 8 now.
+
 - **Every centred layer clears the toast left from before** (the loop, 2026-11-29). Why: the standing ruling (a toast left from before steps aside for any sheet), measured at 1710: Share… on an unsaved sheet opened Save as my chord sheet, a centred form, with “Opened Twinkle, Twinkle, Little Star · Undo” still beside it, its Undo now about a screen behind the scrim; the phone's sheet cleared it. The kit's `MakeSheet` (every New and Rename form), `SettingsWindow`, `ConfirmDialog`, the Shortcuts card, the Search palette and Settings now clear it as they open, as `Sheet`, `PhonePage` and `PanelPopover` do. App.
 
 - **An empty sheet rests the whole transport but Playback options** (the loop, 2026-11-29). Why: a control that cannot act says so (scan-first 4; the standing ruling "A new sheet's state and its Play"), measured at 393×695 and 1710 on a new sheet: Play rested at 50% while Go to start and Loop stayed live, and Loop pressed lit honey over an empty Verse, nothing to loop. Go to start, Play and Loop now rest together while no bar holds a chord; Playback options stays live, its Repeats, Count-in and parts wanted before the first chord. The kit's PHTRANSPORT and HDRTRANSPORT rest all three on `play_off`; the app's `PhoneTransport` and `BandTransport` on `canPlay`. Board and app.

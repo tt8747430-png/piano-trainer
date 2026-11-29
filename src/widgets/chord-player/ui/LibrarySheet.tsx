@@ -86,7 +86,7 @@ export function LibrarySheet({
             {mine.map((sheet) => {
               const label = t('chordPlayer.row.menu', { name: sheet.name })
               return (
-                <li key={sheet.id} className="flex min-h-12 items-center gap-1">
+                <li key={sheet.id} className="flex min-h-12 items-center gap-2">
                   <button
                     type="button"
                     aria-current={sheet.id === current ? 'true' : undefined}

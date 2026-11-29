@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's saved sheet rows keep their ··· 8 away** (the loop, 2026-11-29). Why: the name and its ··· stood 4 apart, two targets touching. Never again: a row's second target set closer than 8 to its first. Board and app.
 - **Every centred layer clears the toast left from before** (the loop, 2026-11-29). Why: the Chord player's laptop Save as my chord sheet opened beside “Opened Twinkle… · Undo”; the rule lived in the sheet and popover but not in the laptop's dialogs. Never again: a layer rule held per component; when one layer kind is fixed, grep every `Dialog`, `AlertDialog` and `Sheet` for it. App (`MakeSheet`, `SettingsWindow`, `ConfirmDialog`, Shortcuts, Search, Settings).
 - **The Chord player's new sheet rests Go to start and Loop with Play** (the loop, 2026-11-29). Why: on an empty Verse Play rested while Loop stayed live and lit over nothing. Never again: one control of a group rested for an empty state while its neighbours, as idle, stay live; rest the group by what each can act on. Board (the kit's transports) and app.
 - **The Chord player's band popovers clear the toast left from before** (the loop, 2026-11-29). Why: Playback options opened beside “Opened Twinkle… · Undo”, the one layer kind the rule had missed. Never again: a rule for layers held in two kit parts and not the third; grep every layer for the hook. App (`PanelPopover`, the Player and editor too).

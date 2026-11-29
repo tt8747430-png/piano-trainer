@@ -110,7 +110,7 @@ CP_SHARE = lambda signin: (f'<sc-if value="{{{{shareFull}}}}" hint-placeholder-v
 _LIBH = lambda t: f'<h2 style="margin: 0; padding: 0; font-size: 14px; font-weight: 600; color: {SOFT}">{t}</h2>'
 _LIBSEC = lambda t, body, gap=4: f'<section aria-label="{t}" style="display: flex; flex-direction: column; gap: {gap}px">{_LIBH(t)}{body}</section>'
 _MOREI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg>'
-_LIBMINE = (f'<sc-for list="{{{{libMine}}}}" as="p" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 4px; min-height: 48px">'
+_LIBMINE = (f'<sc-for list="{{{{libMine}}}}" as="p" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 8px; min-height: 48px">'
             f'<button type="button" onClick="{{{{p.open}}}}" aria-current="{{{{p.cur}}}}" style="flex: 1; min-width: 0; min-height: 48px; margin-left: -8px; padding: 0 8px; border: 0; border-radius: 12px; background: transparent; color: {{{{p.fg}}}}; font: inherit; font-size: 16px; font-weight: 600; text-align: left">{{{{p.n}}}}</button>'
             f'<button type="button" aria-label="{{{{p.n}}}}: more" data-tip="More" onClick="{{{{p.more}}}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center">'
             + _MOREI + '</button></li></sc-for>')
