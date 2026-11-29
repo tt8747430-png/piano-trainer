@@ -8,11 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · 18acf2bf · a chord's Root is the app's octave grid (the kit's OCTGRID, black keys split C♯ | D♭), a pick sets the root; the kit's script carries the grid (every board) · every board · pending
-- 2026-11-29 · 60844d2e · Key's grid names a key as the key is named (D♭ major), the board's keys F♯ for G♭; the kit's rootGrid takes names (every board's script) · every board · pending
 
 ## Changes
 
+- 2026-11-29 · 18acf2bf · a chord's Root is the app's octave grid (the kit's OCTGRID, black keys split C♯ | D♭), a pick sets the root; the kit's script carries the grid (every board) · every board · v940
+- 2026-11-29 · 60844d2e · Key's grid names a key as the key is named (D♭ major), the board's keys F♯ for G♭; the kit's rootGrid takes names (every board's script) · every board · v940
 - 2026-11-29 · a7ed6e5a · the chord symbol field takes autocorrect off and enterkeyhint done, as the app · ChordPlayer, ChordPlayerLaptop · v939
 - 2026-11-29 · 47a4d98f · the name button named by its words and state ("My verse and chorus, Live: open another chord sheet"), the phone's name an h1, as the app · ChordPlayer, ChordPlayerLaptop · v938
 - 2026-11-29 · 9b0c1f19 · the empty section's Add a chord wraps to two lines before it spills (ru at 744) · ChordPlayer, ChordPlayerLaptop · v937
