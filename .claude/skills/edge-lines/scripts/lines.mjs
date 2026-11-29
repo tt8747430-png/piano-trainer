@@ -161,7 +161,9 @@ async function analyse(page, scr, phone) {
   // A dialog is modal when it says so, or a scrim wider than it stands just before it or before a wrapper of it
   // (Base UI's drawer: the overlay beside the viewport that holds the popup, which marks the page inert, not aria-modal).
   const scrimBefore = (d) => { const { width: w, height: h } = d.getBoundingClientRect(); for (let e = d; e && e !== document.body; e = e.parentElement) { const pr = e.previousElementSibling; if (!pr) continue; const cs = getComputedStyle(pr); if (['absolute', 'fixed'].includes(cs.position) && (/rgba\(/.test(cs.backgroundColor) || /overlay|backdrop/.test(pr.getAttribute('data-slot') || '')) && (pr.getBoundingClientRect().width > w + 40 || pr.getBoundingClientRect().height > h + 40)) return true } return false }
-  const MODAL = [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].filter(vis).find((d) => d.getAttribute('aria-modal') === 'true' || scrimBefore(d))
+  // or a scrim covers the whole screen wherever the portal puts it (Base UI's dialog: its overlay is not beside the popup)
+  const scrimAll = () => [...document.querySelectorAll('[data-slot$=overlay], [data-slot$=backdrop]')].some((o) => { const r = o.getBoundingClientRect(); return getComputedStyle(o).position === 'fixed' && r.width >= innerWidth - 40 && r.height >= innerHeight - 40 })
+  const MODAL = [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].filter(vis).find((d) => d.getAttribute('aria-modal') === 'true' || scrimBefore(d)) ?? [...document.querySelectorAll('[role=dialog], [role=alertdialog]')].filter(vis).find(() => scrimAll())
   // Where the eye reads a block's left edge: a drawn surface (a fill unlike its parent's, a ring, a border) by its box;
   // anything else by its ink, where its first word, icon or picture starts (owner, 2026-11-18: "fix all the wrong
   // measured pixels": a header's padded box measured against a section's words read as a 12px miss that was not there)
@@ -557,7 +559,7 @@ async function analyse(page, scr, phone) {
   if (tight.size) notes.push(`targets side by side under ${phone ? 8 : 4} apart: ${[...tight].slice(0, 6).join(', ')}${tight.size > 6 ? ' …' : ''} (${phone ? 8 : 4} edge to edge, or one row split by a hairline)`)
   // ── Hick: one bar, menu, tab row or list of places offers at most seven choices at once.
   for (const g of document.querySelectorAll('[role=toolbar], [role=menu], [role=tablist], [role=radiogroup], nav, header')) {
-    if (!vis(g)) continue
+    if (!vis(g) || (MODAL && !MODAL.contains(g))) continue
     const n = [...g.querySelectorAll('button, a[href], [role=menuitem], [role=tab], [role=radio]')].filter(vis).length
     // a menu or radio group split by separators or headings is as many choices as its largest group
     const SPLIT = '[role=separator], hr, h2, h3, h4, h5, h6, [role=heading]'

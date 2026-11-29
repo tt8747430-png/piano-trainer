@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from './primitives/alert-dialog'
 import { Input } from './primitives/input'
+import { useClearsToast } from './use-clears-toast'
 
 /**
  * The one dialog that asks before an act that loses or hides work (R17): its title the specific
@@ -47,6 +48,7 @@ export function ConfirmDialog({
   const [written, setWritten] = useState('')
   const field = useId()
   const ready = typed === undefined || written.trim() === typed
+  useClearsToast(open)
   return (
     <AlertDialog
       open={open}

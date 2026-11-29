@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { WindowHeader } from '@/shared/ui'
+import { useClearsToast, WindowHeader } from '@/shared/ui'
 import { Dialog, DialogContent } from '@/shared/ui/primitives/dialog'
 import { SettingsDialogContext, type AdminCounts } from '../model/dialog-context'
 import { settingsPlaceOf } from '../model/sections'
@@ -28,6 +28,8 @@ export function SettingsDialog({
   // What waits in Administration's sections, handed up by its panes for the nav to carry.
   const [counts, setCounts] = useState<AdminCounts>({})
   const dialog = useMemo(() => ({ path, showCounts: setCounts }), [path])
+  // A centred layer over the screen: the toast left from before goes as it opens.
+  useClearsToast(true)
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent

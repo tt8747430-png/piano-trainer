@@ -19,7 +19,16 @@ import { stepLink } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn, LAPTOP, useMediaQuery, type Up } from '@/shared/lib'
 import { printedSymbol } from '@/shared/lib/music'
-import { LessonIcon, OpensMark, PAGE_TILES, Said, Sheet, SheetContent, TileMark } from '@/shared/ui'
+import {
+  LessonIcon,
+  OpensMark,
+  PAGE_TILES,
+  Said,
+  Sheet,
+  SheetContent,
+  TileMark,
+  useClearsToast,
+} from '@/shared/ui'
 import { Kbd } from '@/shared/ui/primitives/kbd'
 import {
   Dialog,
@@ -117,6 +126,8 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
   const router = useRouter()
   const { views } = router.options.context
   const wide = useMediaQuery(LAPTOP)
+  // A layer over the screen: the toast left from before goes as it opens (on a phone `Sheet` does it).
+  useClearsToast(true)
   const recent = useStore(views, selectRecentSearches)
   const learned = useProgress(selectLearned)
   const stepTitle = useStepTitle()

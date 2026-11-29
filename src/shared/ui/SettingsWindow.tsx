@@ -5,6 +5,7 @@ import { BackButton } from './BackButton'
 import { Dialog, DialogContent } from './primitives/dialog'
 import { Sheet, SheetContent } from './Sheet'
 import { WindowHeader } from './WindowHeader'
+import { useClearsToast } from './use-clears-toast'
 
 /**
  * A thing's Settings over its page, never a page of its own (the SongSettings boards' SETWIN): on a
@@ -31,6 +32,7 @@ export function SettingsWindow({
 }) {
   const { t } = useTranslation('common')
   const laptop = useMediaQuery(LAPTOP)
+  useClearsToast(open)
   const back = onBack ? (
     <BackButton label={backTo ?? t('nav.settings')} onClick={onBack} />
   ) : undefined

@@ -3,7 +3,7 @@ import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useListedShortcuts, useShortcuts } from '@/shared/lib/shortcuts'
-import { Sheet, SheetContent } from '@/shared/ui'
+import { Sheet, SheetContent, useClearsToast } from '@/shared/ui'
 import {
   Dialog,
   DialogClose,
@@ -73,6 +73,7 @@ function ShortcutsCard({
   const { t } = useTranslation('common')
   const groups = useListedShortcuts()
   const three = takesThree(groups)
+  useClearsToast(open)
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent

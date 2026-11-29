@@ -4,12 +4,14 @@ import { cn, useMediaQuery, LAPTOP } from '@/shared/lib'
 import { Button } from './primitives/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
 import { Sheet, SheetContent, SHEET_DISMISS, SHEET_HEAD } from './Sheet'
+import { useClearsToast } from './use-clears-toast'
 
 /**
  * What makes something new (the canvas's NEWNAME and its New song, Record and Import sheets): on a
  * phone the app's bottom sheet, its title centred and Cancel at its right; on a laptop the same
  * header and body as a dialog centred on the screen (`_LAPSHEET`: 22 corners, 20 at its sides), 480
- * wide for a name alone as for a form of several parts, as every board's.
+ * wide for a name alone as for a form of several parts, as every board's. A toast left from before goes
+ * as it opens, on a laptop as on a phone.
  */
 export function MakeSheet({
   open,
@@ -33,6 +35,7 @@ export function MakeSheet({
 }) {
   const { t } = useTranslation('common')
   const laptop = useMediaQuery(LAPTOP)
+  useClearsToast(open)
   if (!laptop)
     return (
       <Sheet open={open} onOpenChange={onOpenChange}>

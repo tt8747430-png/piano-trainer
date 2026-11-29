@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **Every centred layer clears the toast left from before** (the loop, 2026-11-29). Why: the Chord player's laptop Save as my chord sheet opened beside “Opened Twinkle… · Undo”; the rule lived in the sheet and popover but not in the laptop's dialogs. Never again: a layer rule held per component; when one layer kind is fixed, grep every `Dialog`, `AlertDialog` and `Sheet` for it. App (`MakeSheet`, `SettingsWindow`, `ConfirmDialog`, Shortcuts, Search, Settings).
 - **The Chord player's new sheet rests Go to start and Loop with Play** (the loop, 2026-11-29). Why: on an empty Verse Play rested while Loop stayed live and lit over nothing. Never again: one control of a group rested for an empty state while its neighbours, as idle, stay live; rest the group by what each can act on. Board (the kit's transports) and app.
 - **The Chord player's band popovers clear the toast left from before** (the loop, 2026-11-29). Why: Playback options opened beside “Opened Twinkle… · Undo”, the one layer kind the rule had missed. Never again: a rule for layers held in two kit parts and not the third; grep every layer for the hook. App (`PanelPopover`, the Player and editor too).
 - **The Chord player's band pills keep their width as the tempo changes** (the loop, 2026-11-29). Why: 92 BPM was set in proportional figures, so its pill grew and shrank as the tempo stepped. Never again: a number that changes in place left proportional; walk every changing figure against the laws' type anatomy. Board and app (`BandPill`).
