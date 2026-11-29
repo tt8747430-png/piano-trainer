@@ -150,8 +150,8 @@ export const ChordTile = memo(function ChordTile({
   /** The chord of its section the ! opens: its bar's first. */
   wrongAt: number
   /**
-   * Whether its start and end meet another chord of its bar: those stand 2 apart where bars stand the grid's 8, each
-   * reaching 3 toward the other, so a bar reads as one (Chordify's grid marks it with a bar line).
+   * Whether its start and end meet another chord of its bar: those stand 4 apart where bars stand the grid's 8, each
+   * reaching 2 toward the other (a picked chord's 2 ring stays clear), so a bar reads as one (Chordify's grid marks it with a bar line).
    */
   joinStart: boolean
   joinEnd: boolean
@@ -251,8 +251,8 @@ export const ChordTile = memo(function ChordTile({
       className={cn('relative flex min-w-0', isDragging && 'opacity-30')}
       style={{
         gridColumn: `span ${Math.min(shown, columns)}`,
-        marginInlineStart: joinStart ? -3 : undefined,
-        marginInlineEnd: joinEnd ? -3 : undefined,
+        marginInlineStart: joinStart ? -2 : undefined,
+        marginInlineEnd: joinEnd ? -2 : undefined,
         transform: CSS.Translate.toString(transform),
         transition,
       }}
@@ -311,11 +311,11 @@ export const ChordTile = memo(function ChordTile({
           onPointerDown={onStretch}
           onMouseDown={(event) => event.stopPropagation()}
           onTouchStart={(event) => event.stopPropagation()}
-          // Its 24 of reach ends inside half the gap (4 at a bar's end, 1 by a chord of its bar), never
+          // Its 24 of reach ends inside half the gap (4 at a bar's end, 2 by a chord of its bar), never
           // over the next chord; the pill stays on the tile's edge.
           className={cn(
             'absolute inset-y-0 z-10 flex w-6 cursor-ew-resize touch-none items-center justify-end',
-            joinEnd ? '-right-px pr-px' : '-right-1 pr-1',
+            joinEnd ? '-right-0.5 pr-0.5' : '-right-1 pr-1',
           )}
         >
           <span className="h-[55%] w-1 rounded-pill bg-foreground" />
