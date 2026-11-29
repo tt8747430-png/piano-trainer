@@ -635,7 +635,11 @@ export function ChordPlayer({
       .finally(() => {
         making.current = false
       })
-    if (!rendered) return say(t('chordPlayer.exportMenu.failed'))
+    if (!rendered)
+      return say(t('chordPlayer.exportMenu.failed'), {
+        label: t('common:errors.retry'),
+        onClick: () => void exportAudio(),
+      })
     const channels = Array.from({ length: rendered.numberOfChannels }, (_, at) =>
       rendered.getChannelData(at),
     )

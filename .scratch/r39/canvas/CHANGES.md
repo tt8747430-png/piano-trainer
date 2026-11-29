@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a failed Audio (.wav) toasts Couldn’t make the audio… with Try again (the kit's TOAST `retry`) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 034476ea · Export › Audio (.wav) says Making the audio… until Audio saved · ChordPlayer, ChordPlayerLaptop · v954

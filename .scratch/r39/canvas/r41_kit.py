@@ -557,7 +557,8 @@ def EMPTY(cond, icon, t, b, btns=''):
 # One toast, every board (owner-way, Undo instead of asking): ink capsule 52 tall, the text, then Undo at its end.
 # A phone toast spans the 16 gutters; a laptop's is 460 wide, centred. `undo` names the handler; `always` shows Undo
 # with no toastUndo condition; `hint` is the placeholder the condition shows while drawing.
-def TOAST(bottom, undo='undo', z=50, laptop=False, always=False, hint='false', on='toastOn', left='50%'):
+def TOAST(bottom, undo='undo', z=50, laptop=False, always=False, hint='false', on='toastOn', left='50%', retry=None):
+    # retry: the handler a failure's Try again runs, shown while toastRetry holds (an export that could not be made)
     # left: where a laptop's toast centres (a screen with a rail centres it on what the rail and its panel leave)
     pos = (f'left: {left}; transform: translateX(-50%); width: 460px; bottom: {bottom}px' if laptop
            else f'left: 16px; right: 16px; bottom: {bottom}px')
@@ -565,6 +566,10 @@ def TOAST(bottom, undo='undo', z=50, laptop=False, always=False, hint='false', o
            f'background: transparent; color: {ACCENT}; font: inherit; font-size: 15px; font-weight: 700">Undo</button>')
     if not always:
         btn = f'<sc-if value="{{{{toastUndo}}}}" hint-placeholder-val="{{{{{hint}}}}}">{btn}</sc-if>'
+    if retry:
+        btn += (f'<sc-if value="{{{{toastRetry}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{{retry}}}}}" '
+                f'style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: {ACCENT}; font: inherit; '
+                f'font-size: 15px; font-weight: 700; white-space: nowrap">Try again</button></sc-if>')
     return (f'<sc-if value="{{{{{on}}}}}" hint-placeholder-val="{{{{false}}}}"><div role="status" style="position: absolute; '
             f'{pos}; z-index: {z}; min-height: 52px; box-sizing: border-box; border-radius: 14px; background: {INK}; '
             f'color: {SHEET}; display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 16px; font-size: 15px">'

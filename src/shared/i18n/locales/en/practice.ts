@@ -942,7 +942,7 @@ export const practice = {
       audio: 'Audio (.wav)',
       making: 'Making the audio…',
       made: 'Audio saved',
-      failed: 'Couldn’t make the audio. Check your connection and try again.',
+      failed: 'Couldn’t make the audio. Check your connection.',
     },
     metronome: {
       label: 'Metronome',
