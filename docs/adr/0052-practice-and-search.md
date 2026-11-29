@@ -163,21 +163,21 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     under it, a menu of the sheets opened last (the open one checked), a hairline, New sheet, All chord sheets,
     then the file's acts: Share…, Export › (MIDI, Chart .txt, a submenu), Import chart…, Randomize chords, Save to
     my progressions, Open in Progressions, and Save and Discard draft while there is a draft; the transport
-    (`BandTransport`): Go to start, Play with Playback options under its ▾, the metronome pressed through
-    Count-in, On and Off (each press said in a toast; On a click on every beat while the sheet plays, the bar's
-    first accented, the sheet's `click`), Loop; the sheet's Key, Tempo and Style as `BandPill`s, each opening its
+    (`BandTransport`): Go to start, Play with Playback options under its ▾, the metronome on or off (a click on
+    every beat while the sheet plays, the bar's first accented, the sheet's `click`; crossed while off), Loop; the sheet's Key, Tempo and Style as `BandPill`s, each opening its
     `PanelPopover` under it (Key the kit's root grid in the sheet's mode, a key taken moving the chart the short
-    way, −5 to +6); MIDI (the keyboard, Follow a MIDI arranger); Undo and the keys at its end.
+    way, −5 to +6); MIDI (the keyboard alone: Follow a MIDI arranger is the Genos place's); Undo and the keys at its end.
   - **The rail** (`Rail`, 76): Chords (the key's chords, tapped or dragged into a bar), Styles (rows, the chosen
-    checked), Genos, Audio (Piano, Bass, Drums, Volume; Voicing), Chart (Time signature, Written as). Its panel
+    checked), Genos (Follow a MIDI arranger first, the panel under it), Chart (Time signature, Written as). Its panel
     (`RailPanel`, 352) opens beside it, « folds it; the chart takes the rest, the keys docked under it. While
     following and another panel is open, the Genos docks over the keys in its compact row.
   - **Under 64rem, the phone's header** (`PhoneBand`): ←, the transport capsule (Go to start, Play, Loop, Playback
-    options), the keys, ☰. ☰ (`PhoneMenu`) is a card under it: the sheet's name, its places as rows (Chords,
-    Style, Key, Tempo, Repeats, Audio, Chart, MIDI), each a `PhonePage` with ← back to ☰, then the file's acts.
+    options), the keys, ☰. ☰ (`PhoneMenu`) is a bottom drawer: the sheet's name, its places as rows (Style, Key,
+    Tempo, Chart, MIDI), each replacing the list in the drawer with ‹ Back and Done, then the file's acts.
     The Genos sits compact over the keys; Full and Minimize at its end.
-  - **Playback options** is one white card on both sizes: Repeats with its stepper, Count-in under its name, and
-    on a phone the Metronome switch, the header having no metronome.
+  - **Playback options** is one white card on both sizes: Repeats with its stepper, Count-in under its name (its
+    one home), and on a phone the Metronome switch, the header having no metronome; then Audio (Piano, Bass, Drums,
+    Volume, Voicing), how the playback sounds.
   - **The count-in** shows its beats left large over the chart (the kit's `CountInBeat`, the Player's Listen's too,
     from the engine's `counting`), centred on the chart beside the rail and its panel as the toast is; Stop clears it.
   - **All chord sheets** (`LibrarySheet`) is a 320 popover at the name from 64rem and a `PhonePage` under it: My
