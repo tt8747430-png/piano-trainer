@@ -790,18 +790,22 @@ export function ChordPlayer({
   }
 
   const genosOn = prefs.follow
+  // On a phone on its side the compact row stands in the header's free middle, so the chart keeps
+  // its rows between the header and the keys (Full and Minimized stay at the foot).
+  const genosInHeader = genosOn && !laptop && side && phoneGenos === 'compact'
   // The arranger's Start/Stop is Play: from the chord picked, as Play starts (owner, 2026-11-28: "doesnt
   // start from where i select but always start from the last two chords", the Intro played in first).
   const arranger = { ...band.panel, toggle }
-  const genosStrip = (size: GenosSize, where: 'panel' | 'dock' | 'phone') => (
+  const genosStrip = (size: GenosSize, where: 'panel' | 'dock' | 'phone' | 'header') => (
     <ArrangerStrip
       panel={arranger}
       device={band.device}
       size={size}
       wide={where === 'dock'}
       flat={where === 'panel'}
+      noStart={where === 'header'}
       onSize={(next) => {
-        if (where === 'phone') return setPhoneGenos(next)
+        if (where === 'phone' || where === 'header') return setPhoneGenos(next)
         // The dock's ⌃ opens the Genos panel in full.
         if (next === 'full') onPanel('genos')
       }}
@@ -976,7 +980,7 @@ export function ChordPlayer({
                 <div className="w-full max-w-140">{genosStrip('compact', 'dock')}</div>
               </div>
             ) : null}
-            {genosOn && !laptop ? (
+            {genosOn && !laptop && !genosInHeader ? (
               // Wider than a phone (an iPad upright) the row keeps the dock's 560, centred, nothing stranded.
               <div
                 className={cn(
@@ -1210,6 +1214,11 @@ export function ChordPlayer({
             optionsOpen={page === 'repeats'}
             onOptions={() => setPage('repeats')}
           />
+          {genosInHeader ? (
+            <div className="mx-2 min-w-0 flex-1 [&_[role=toolbar]]:h-12 [&_[role=toolbar]]:shadow-none">
+              {genosStrip('compact', 'header')}
+            </div>
+          ) : null}
           <PhoneBandButton
             label={keysLabel}
             on={keysShown}

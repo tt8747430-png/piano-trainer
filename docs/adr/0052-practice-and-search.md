@@ -216,7 +216,8 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     size controls, its title on one line); over a phone's keys it is Compact (a 64 row, Start/Stop as its glyph and
     Main A–D at 44, at most 560 wide and centred), Full (Intro, Main, Break and Ending under its head, each group
     named in sentence case) or Minimized (a glass pill, "Genos", or "Genos · Main A" once a Main is set or
-    pressed: none is lit at rest); docked over a laptop's keys its row says Start/Stop in words, Main A–D sharing
+    pressed: none is lit at rest); on a phone on its side Compact stands in the header's free middle, 48 and
+    flat, without its Start (the transport's Play is the arranger's), so the chart keeps its rows; docked over a laptop's keys its row says Start/Stop in words, Main A–D sharing
     the 560 and ⌃ to its panel. A section's tag under its head names what is set for it (Intro I ·
     Main A, Main B · Fill in), or reads Genos in soft ink when nothing is.
   - **Play leads, with or without a Genos** (owner, 2026-11-27: "the mode with the aranger should work the same as

@@ -102,6 +102,7 @@ export function ArrangerStrip({
   size,
   wide = false,
   flat = false,
+  noStart = false,
   onSize,
 }: {
   panel: ArrangerPanel
@@ -109,6 +110,8 @@ export function ArrangerStrip({
   size: GenosSize
   wide?: boolean
   flat?: boolean
+  /** Compact in a phone's header on its side, beside the transport's Play, which is the arranger's Start: no second one. */
+  noStart?: boolean
   onSize(size: GenosSize): void
 }) {
   const { t } = useTranslation(['practice', 'common'])
@@ -208,7 +211,7 @@ export function ArrangerStrip({
             panel; on a phone it is the glyph, filled as the transport's Play,
             with — to minimize. Its lamp says it runs. */}
         {dot}
-        {wide ? (
+        {noStart ? null : wide ? (
           startStop
         ) : (
           <Lamp
