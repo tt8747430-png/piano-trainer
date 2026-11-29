@@ -10,6 +10,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-11-29 · a7ed6e5a · the chord symbol field takes autocorrect off and enterkeyhint done, as the app · ChordPlayer, ChordPlayerLaptop · v939
 - 2026-11-29 · 47a4d98f · the name button named by its words and state ("My verse and chorus, Live: open another chord sheet"), the phone's name an h1, as the app · ChordPlayer, ChordPlayerLaptop · v938
 - 2026-11-29 · 9b0c1f19 · the empty section's Add a chord wraps to two lines before it spills (ru at 744) · ChordPlayer, ChordPlayerLaptop · v937
 - 2026-11-29 · 8051ef6e · an empty section's + a bar wide with Add a chord, as the app · ChordPlayer, ChordPlayerLaptop · v937
