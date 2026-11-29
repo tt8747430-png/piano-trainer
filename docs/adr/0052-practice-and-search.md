@@ -164,7 +164,7 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     then the file's acts: Share…, Export › (MIDI, Chart .txt, Audio .wav: the band rendered offline on its own samplers, "Making the audio…" held until the file is made, a failure offering Try again, a submenu), Import chart…, Randomize chords, Save to
     my progressions, Open in Progressions, and Save and Discard draft while there is a draft; the transport
     (`BandTransport`): Go to start, Play with Playback options under its ▾, the metronome on or off (a click on
-    every beat while the sheet plays, the bar's first accented, the sheet's `click`; crossed while off), Loop; the sheet's Key, Tempo and Style as `BandPill`s, each opening its
+    every beat while the sheet plays, the bar's first accented, the sheet's `click`; crossed while off), Loop, Go to start, Play and Loop resting while no bar holds a chord (`canPlay`, the phone's `PhoneTransport` too); the band's pills in tabular figures; the sheet's Key, Tempo and Style as `BandPill`s, each opening its
     `PanelPopover` under it (Key the kit's root grid in the sheet's mode, each cell named as that key is, D♭ major and C♯ minor (`keyOf`), a key taken moving the chart the short
     way, −5 to +6); MIDI (the keyboard alone: Follow a MIDI arranger is the Genos place's); Undo and the keys at its end.
   - **The rail** (`Rail`, 76): Chords (the key's chords, tapped or dragged into a bar), Styles (rows by family, Piano patterns last by Accompaniment's shelves, the chosen
