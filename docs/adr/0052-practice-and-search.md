@@ -178,6 +178,8 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     The Genos sits compact over the keys; Full and Minimize at its end.
   - **Playback options** is one white card on both sizes: Repeats with its stepper, Count-in under its name, and
     on a phone the Metronome switch, the header having no metronome.
+  - **The count-in** shows its beats left large over the chart (the kit's `CountInBeat`, the Player's Listen's too,
+    from the engine's `counting`), centred on the chart beside the rail and its panel as the toast is; Stop clears it.
   - **All chord sheets** (`LibrarySheet`) is a 320 popover at the name from 64rem and a `PhonePage` under it: My
     chord sheets (the open one in link blue; each row's ··· Rename, Duplicate, Delete, which goes at once with Undo
     and leaves the sheet in hand Not saved when it was the open one; when none, "None saved yet. Save the sheet in
