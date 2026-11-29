@@ -1324,11 +1324,27 @@ export function ChordPlayer({
               midi: <MidiBody follow />,
               export: (
                 <SettingsGroup flush>
-                  <RowButton title={t('chordPlayer.exportMenu.midi')} onClick={exportMidi} />
-                  <RowButton title={t('chordPlayer.exportMenu.chart')} onClick={exportChart} />
+                  {/* A format chosen, the file is made and ☰ closes, as the laptop's menu does. */}
+                  <RowButton
+                    title={t('chordPlayer.exportMenu.midi')}
+                    onClick={() => {
+                      setPage(null)
+                      exportMidi()
+                    }}
+                  />
+                  <RowButton
+                    title={t('chordPlayer.exportMenu.chart')}
+                    onClick={() => {
+                      setPage(null)
+                      exportChart()
+                    }}
+                  />
                   <RowButton
                     title={t('chordPlayer.exportMenu.audio')}
-                    onClick={() => void exportAudio()}
+                    onClick={() => {
+                      setPage(null)
+                      void exportAudio()
+                    }}
                   />
                 </SettingsGroup>
               ),

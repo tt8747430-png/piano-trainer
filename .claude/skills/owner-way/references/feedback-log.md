@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's phone Export closes ☰ on a pick** (the loop, 2026-11-29). Why: the page stayed open over the chart while its toast stood under the scrim, where the board and the laptop's menu close. Never again: an act in a phone page that leaves the page up when its laptop menu closes. App.
 - **The Chord player's Audio (.wav) renders in seconds** (the loop, 2026-11-29). Why: the longest sheet ran past 400 s, every voice placed in the offline graph at once; struck 10 s ahead of the render it takes 4.3. Never again: a feature timed only on the demo song; time the longest content the app holds. App.
 - **The Chord player says Making the audio… until the file is made** (the loop, 2026-11-29). Why: on the longest sheet the band renders for minutes and the toast left after 6 s, the screen silent till the file came. Never again: a wait said in a toast that leaves before the wait ends; time the longest content, not the demo. Board and app (`sayWhile`).
 - **The Chord player exports its band as audio** (the loop, 2026-11-29). Why: Musicca's Download MP3 was proposed in the spec's reference table on 2026-11-11 and never drawn, though the owner asked for every Musicca feature. Never again: a reference table's take left undone; walk every take before calling an area finished. Board and app.
