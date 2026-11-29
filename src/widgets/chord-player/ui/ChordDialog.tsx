@@ -135,6 +135,13 @@ export function ChordDialog({
                 const chosen = readChordSymbol(rootsInCapitals(text))
                 if (chosen) onChord(chosen)
               }}
+              // Enter keeps what was typed, as a form's: the sheet closes, the focus back where the letter
+              // was typed, so the next chord is typed straight after.
+              onKeyDown={(event) => {
+                if (event.key !== 'Enter' || !read) return
+                event.preventDefault()
+                onOpenChange(false)
+              }}
             />
           ) : null}
           {/* Musicca's rows (R77, `CP_CHORD59`): one white card, Chord root ⌄ quality ⌄, Bass note ⌄, Duration − n beats +. */}
