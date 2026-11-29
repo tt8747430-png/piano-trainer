@@ -40,16 +40,22 @@ export function stubScrolling({
   const scrolls: number[] = []
   vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(clientWidth)
   vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(scrollWidth)
-  vi.spyOn(Element.prototype, 'scrollLeft', 'get').mockImplementation(function (this: Element) {
-    return positions.get(this) ?? 0
+  // One descriptor for both sides, put back whole when the test ends: two spies on one property's
+  // get and set restore each other's half, and the worker's next file reads a broken scrollLeft.
+  const scrollLeft = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollLeft')
+  Object.defineProperty(Element.prototype, 'scrollLeft', {
+    configurable: true,
+    get(this: Element) {
+      return positions.get(this) ?? 0
+    },
+    set(this: Element, left: number) {
+      positions.set(this, left)
+      // As a browser does, scrolled by a script or a finger.
+      this.dispatchEvent(new Event('scroll'))
+    },
   })
-  vi.spyOn(Element.prototype, 'scrollLeft', 'set').mockImplementation(function (
-    this: Element,
-    left: number,
-  ) {
-    positions.set(this, left)
-    // As a browser does, scrolled by a script or a finger.
-    this.dispatchEvent(new Event('scroll'))
+  onTestFinished(() => {
+    if (scrollLeft) Object.defineProperty(Element.prototype, 'scrollLeft', scrollLeft)
   })
   Object.defineProperty(Element.prototype, 'scrollTo', {
     configurable: true,
