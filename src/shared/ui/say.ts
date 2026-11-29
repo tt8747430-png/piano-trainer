@@ -30,6 +30,15 @@ export function say(line: string, action?: { label: string; onClick: () => void 
   })
 }
 
+/**
+ * Says what is under way (Making the audio…) until the next toast takes its place: a wait longer
+ * than a toast's few seconds is still said, and what it ends in (made, or failed) replaces it.
+ */
+export function sayWhile(line: string): void {
+  toast.close()
+  toast.add({ title: line, timeout: 0, priority: 'low' })
+}
+
 /** Says what was just done, with Undo, the one word every such toast carries, taking it back. */
 export function sayUndo(line: string, undo: () => void): void {
   say(line, { label: i18n.t('common:undo'), onClick: undo })

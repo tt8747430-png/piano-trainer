@@ -117,6 +117,7 @@ import {
   RowButton,
   say,
   sayUndo,
+  sayWhile,
   SettingsGroup,
   type MenuAction,
 } from '@/shared/ui'
@@ -626,7 +627,7 @@ export function ChordPlayer({
     // A second press while the first renders makes nothing more: the first file is coming.
     if (making.current) return
     making.current = true
-    say(t('chordPlayer.exportMenu.making'))
+    sayWhile(t('chordPlayer.exportMenu.making'))
     const { sounds, seconds, gain } = bandSounds(playPlan())
     const rendered = await audio
       .bounce(sounds, seconds, gain)

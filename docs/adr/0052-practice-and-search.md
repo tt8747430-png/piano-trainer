@@ -161,7 +161,7 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
   panel when not Chords; `keys=off`, the keys hidden), remembered in `pt-views`.
   - **From 64rem, the band** (the kit's `Band`, 64, ink): ✕ up to Practice; the sheet's name with Live or Draft
     under it, a menu of the sheets opened last (the open one checked), a hairline, New sheet, All chord sheets,
-    then the file's acts: Share…, Export › (MIDI, Chart .txt, Audio .wav: the band rendered offline on its own samplers, a submenu), Import chart…, Randomize chords, Save to
+    then the file's acts: Share…, Export › (MIDI, Chart .txt, Audio .wav: the band rendered offline on its own samplers, "Making the audio…" held until the file is made, a submenu), Import chart…, Randomize chords, Save to
     my progressions, Open in Progressions, and Save and Discard draft while there is a draft; the transport
     (`BandTransport`): Go to start, Play with Playback options under its ▾, the metronome on or off (a click on
     every beat while the sheet plays, the bar's first accented, the sheet's `click`; crossed while off), Loop; the sheet's Key, Tempo and Style as `BandPill`s, each opening its

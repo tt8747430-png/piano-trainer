@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · Export › Audio (.wav) says Making the audio… until Audio saved · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 6a455c24 · Export › Audio (.wav) with its toast · ChordPlayer, ChordPlayerLaptop · v953
