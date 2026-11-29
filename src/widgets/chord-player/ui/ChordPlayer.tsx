@@ -846,8 +846,7 @@ export function ChordPlayer({
                   }
                   trigger={
                     <span className="line-clamp-2 font-sans text-[1.375rem]/7 font-semibold text-balance">
-                      {name}
-                      <ChevronGlyph className="ml-1 inline-block align-[1px]" />
+                      <NameRun name={name} chevron="ml-1 align-[1px]" />
                     </span>
                   }
                   actions={[...sheetActs, saveAsAct, ...draftActs]}
@@ -1014,15 +1013,15 @@ export function ChordPlayer({
             trigger={
               <>
                 <span className="flex min-w-0 flex-col">
-                  {/* Two lines before an ellipsis, as the phone's name: a narrow band (1024) cut it to one. */}
+                  {/* Two lines before an ellipsis, as the phone's name (a narrow band, 1024, cut it to one); the ⌄
+                      after the last word, so a wrapped name keeps it beside its words. */}
                   <h1 className="line-clamp-2 font-sans text-[1.0625rem]/5 font-semibold">
-                    {name}
+                    <NameRun name={name} chevron="ml-1 align-[-2px] text-on-band-soft" />
                   </h1>
                   <span className="text-[0.8125rem]/4 whitespace-nowrap text-on-band-soft">
                     {state}
                   </span>
                 </span>
-                <ChevronGlyph className="text-on-band-soft" />
               </>
             }
             actions={[...sheetActs, saveAsAct, ...fileActs, ...draftActs]}
@@ -1308,6 +1307,20 @@ export function ChordPlayer({
 }
 
 /** A menu's chevron after a name. */
+/** A sheet's name with its menu's ⌄ held to the last word, so a wrapped name never leaves the ⌄ alone on a line. */
+function NameRun({ name, chevron }: { name: string; chevron: string }) {
+  const cut = name.lastIndexOf(' ') + 1
+  return (
+    <>
+      {name.slice(0, cut)}
+      <span className="whitespace-nowrap">
+        {name.slice(cut)}
+        <ChevronGlyph className={cn('inline-block', chevron)} />
+      </span>
+    </>
+  )
+}
+
 function ChevronGlyph({ className }: { className?: string }) {
   return (
     <svg

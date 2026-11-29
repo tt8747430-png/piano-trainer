@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · the band's name and its ⌄ one run of text, the ⌄ 4 after the last word, two lines at most, as the app · ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 5086fbfc · the Chord player's own 2D keys (CP_KEYS) end 9 and 6 round as the kit's and the app's (4 and 3 were left from before ed2c0cbc) · ChordPlayer, ChordPlayerLaptop · v930
