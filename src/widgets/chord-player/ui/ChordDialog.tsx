@@ -1,5 +1,5 @@
 import { Copy, Play, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { CHORD_BEATS } from '@/shared/lib/arrangement'
@@ -96,6 +96,8 @@ export function ChordDialog({
 }) {
   const { t } = useTranslation('practice')
   const [typed, setTyped] = useState<string | null>(started ?? null)
+  // Opened by a letter typed, the symbol field takes the focus, a phone's sheet too, so the rest is typed on.
+  const field = useRef<HTMLInputElement>(null)
   const read = typed === null ? chord : readChordSymbol(rootsInCapitals(typed))
   const tones = spellChord(chord.root, chord.quality)
   const bassRole =
@@ -122,11 +124,13 @@ export function ChordDialog({
         heading={<LeadSymbol text={printedChord(chord)} />}
         {...(foot === undefined ? {} : { foot })}
         {...(aside === undefined ? {} : { aside })}
+        {...(started === undefined ? {} : { initialFocus: () => field.current ?? true })}
       >
         {/* 16 apart in a phone's sheet, 12 in a laptop's popover, as the board's BSHEET and POPOVER. */}
         <div className="flex flex-col gap-4 lg:gap-3">
           {typed !== null ? (
             <TypedField
+              ref={field}
               label={t('chordPlayer.chord.symbol')}
               value={typed}
               error={read ? null : t('chordPlayer.unread', { text: typed })}
