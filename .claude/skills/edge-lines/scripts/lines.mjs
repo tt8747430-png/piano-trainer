@@ -254,7 +254,7 @@ async function analyse(page, scr, phone) {
   for (const g of gaps) if (g.bad) problems.push(`gap ${g.g}px is off the 4/8 scale at ${g.x ?? g.x1},${g.y ?? g.y1}`)
   // A lone card: a card whose parent holds no other card, on the page's paper.
   // A pane of the app's places (aside, nav) and an inset grouped list (three rows or more) are the boxes the laws keep.
-  const kept = (el) => /^(ASIDE|NAV)$/.test(el.tagName) || !!el.closest('[role=dialog], [role=alertdialog]') || el.children.length >= 3 && [...el.children].every((k) => /^(A|BUTTON|LI)$/.test(k.tagName) || k.getAttribute('role') === 'row')
+  const kept = (el) => /^(ASIDE|NAV)$/.test(el.tagName) || !!el.closest('[role=dialog], [role=alertdialog], [role=menu]') || el.children.length >= 3 && [...el.children].every((k) => /^(A|BUTTON|LI)$/.test(k.tagName) || k.getAttribute('role') === 'row')
   for (const b of blocks.filter((b) => b.card && !kept(b.el))) {
     const sibs = [...(b.el.parentElement?.children ?? [])].filter((s) => s !== b.el && vis(s) && isCard(s))
     if (sibs.length === 0 && b.r - b.x > 240 && b.b - b.y > 240) notes.push(`a lone card “${b.text}” (${b.r - b.x}×${b.b - b.y}): does it group anything the space could not?`)
@@ -528,7 +528,9 @@ async function analyse(page, scr, phone) {
   for (const g of document.querySelectorAll('[role=toolbar], [role=menu], [role=tablist], [role=radiogroup], nav, header')) {
     if (!vis(g)) continue
     const n = [...g.querySelectorAll('button, a[href], [role=menuitem], [role=tab], [role=radio]')].filter(vis).length
-    if (n > 7 && !g.matches('nav')) notes.push(`Hick: “${(g.getAttribute('aria-label') || g.tagName).slice(0, 24)}” offers ${n} choices at once: group them, or fold the rare ones`)
+    // a menu split by its separators is as many choices as its largest group
+    const run = g.matches('[role=menu]') ? Math.max(0, ...[...g.querySelectorAll('[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=separator], hr')].filter((e) => e.closest('[role=menu]') === g && (e.matches('[role=separator], hr') || vis(e))).reduce((runs, e) => (e.matches('[role=separator], hr') ? [...runs, 0] : [...runs.slice(0, -1), (runs.at(-1) ?? 0) + 1]), [0])) : n
+    if (run > 7 && !g.matches('nav')) notes.push(`Hick: “${(g.getAttribute('aria-label') || g.tagName).slice(0, 24)}” offers ${n} choices at once: group them, or fold the rare ones`)
   }
   // ── Von Restorff: one honey act per screen (the accent on more than one control is two focal points).
   const honey = (c) => { const m = c.match(/\d+(\.\d+)?/g); if (!m) return false; const [r, g, b, a = 1] = m.map(Number); return a > 0.6 && r > 200 && g > 160 && g < 225 && b < 160 && r - b > 70 }
