@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's band pills keep their width as the tempo changes** (the loop, 2026-11-29). Why: 92 BPM was set in proportional figures, so its pill grew and shrank as the tempo stepped. Never again: a number that changes in place left proportional; walk every changing figure against the laws' type anatomy. Board and app (`BandPill`).
 - **The Chord player's piano patterns stand by their shelves** (the loop, 2026-11-29). Why: 48 rows in one card, each tagged with its shelf, and the board drew none of them. Never again: a list the board leaves out growing in the app unchecked; a tag repeated down a list where a head would say it once. Board and app.
 - **The Chord player's phone board shows what the audio export ends in** (the loop, 2026-11-29). Why: a timer on the board set its toast with the state of the render it was made in, so the phone hid it under a sheet already closed. Never again: a board's later result checked only on the laptop; walk a timed state on both sizes. Board (the kit's `set`).
 - **A toast's Try again turns that toast in place** (the loop, 2026-11-29). Why: in the Chord player the failed export's toast closed and a second rose, the two crossing. Never again: an action in a toast that starts a wait and lets its own toast leave behind the new one; poll the toasts through the action, not only after it. App (`sayWhile`).
