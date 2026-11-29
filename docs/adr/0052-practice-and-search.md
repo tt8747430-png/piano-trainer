@@ -191,7 +191,8 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     (`SheetContent`'s `foot`: it and its scrim end at their top, the keys lit with the chord and playable while it
     changes, 16 under its last row): Chord, Bass note, Duration in a white card, Suggested chords (the key's,
     likeliest first, less the chord picked) under a sentence-case head, then Delete · Duplicate · Play from here.
-    Chord's pickers are Root and Quality; Duration's buttons Shorter and Longer. Delete (or Backspace) removes the
+    Chord's pickers are Root and Quality; Duration's buttons Shorter and Longer. A chord changed sounds once, its
+    keys through the live voice for 750 ms, while the band is stopped (Chordify's chord sheet plays its chord). Delete (or Backspace) removes the
     chord at once, closing the sheet, "Deleted Am" with Undo; Duplicate puts the chord after it and closes.
     As it opens the chord comes up (`revealChord`): on a phone the least scroll that stands it 16 over the sheet,
     the chart keeping room under its last rows while the sheet is open; on a laptop only where the room under it is
