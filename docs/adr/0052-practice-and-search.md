@@ -211,9 +211,11 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     A bar holding more or fewer beats than its meter carries a crimson mark at its last chord's corner, a 44 target
     that opens the bar's first chord.
   - **The Genos** (`ArrangerStrip`) while Follow a MIDI arranger is on: in the rail's panel it is in its place (no
-    size controls, its title on one line); over the keys it is Compact (a 64 row, Start/Stop as its glyph and Main
-    A–D at 44), Full (Intro, Main, Break and Ending under its head, each group named in sentence case) or
-    Minimized (a glass pill, "Genos · Main A"). A section's tag under its head names what is set for it (Intro I ·
+    size controls, its title on one line); over a phone's keys it is Compact (a 64 row, Start/Stop as its glyph and
+    Main A–D at 44, at most 560 wide and centred), Full (Intro, Main, Break and Ending under its head, each group
+    named in sentence case) or Minimized (a glass pill, "Genos", or "Genos · Main A" once a Main is set or
+    pressed: none is lit at rest); docked over a laptop's keys its row says Start/Stop in words, Main A–D sharing
+    the 560 and ⌃ to its panel. A section's tag under its head names what is set for it (Intro I ·
     Main A, Main B · Fill in), or reads Genos in soft ink when nothing is.
   - **Play leads, with or without a Genos** (owner, 2026-11-27: "the mode with the aranger should work the same as
     with no, the only difference should be that on the right timing it sends to the genos what styles to play …
