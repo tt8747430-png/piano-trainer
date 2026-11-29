@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · the band's Key, Tempo and Style pills set their figures tabular, so 92 BPM holds its width as the tempo changes · ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 955fe7f8 · Style: Piano patterns last, by Accompaniment's shelves, each a quiet head over its card · ChordPlayer, ChordPlayerLaptop · v957

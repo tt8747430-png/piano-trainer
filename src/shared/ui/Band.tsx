@@ -70,7 +70,8 @@ export function BandButton({
 
 /**
  * A value of the thing in the band (the board's `BPILL`: Key, Tempo, Style): a paper-white pill, 40
- * high, its value in ink at 14/600, a chevron after it; it opens its popover under it.
+ * high, its value in ink at 14/600 in tabular figures (a tempo changes in place), a chevron after it;
+ * it opens its popover under it.
  */
 export function BandPill({
   label,
@@ -85,7 +86,7 @@ export function BandPill({
       title={label}
       {...props}
       className={cn(
-        'relative flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-pill bg-on-band pr-3 pl-4 text-sm font-semibold whitespace-nowrap text-band',
+        'relative flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-pill bg-on-band pr-3 pl-4 text-sm font-semibold whitespace-nowrap text-band tabular-nums',
         REACH,
         className,
       )}
