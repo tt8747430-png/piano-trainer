@@ -5,6 +5,8 @@ each chord tapped to change it, the keys showing what sounds, nothing on screen 
 
 ## The rulings as they stand
 
+- **Chord sheets' progression lines stay on the line, as the Progressions page's** (the loop, 2026-11-29; considered and kept). Measured at 1710 scrolled to the end: Minor line cliché reads i – imaj7 – i7 – i6, its figures on the line where the chart raises them (`LeadSymbol`). The same `libraryLine` text is the Progressions page's row and its search; raising it here alone would draw one line two ways (seven-questions 6). Noted for Practice's own turn: the library's lines raised everywhere at once.
+
 - **Save and Rename rest at 50% on an empty name, as the app's** (the loop, 2026-11-29). Why: a component's disabled state is 50% opacity (craft-details, Instructions 6), measured at 402 with the name cleared to spaces: the app's Save was disabled at 0.5, the board's Rename stayed live (no `rnDis`) and both board forms swapped to a grey fill with soft words. The board's two forms keep honey and ink at 50% and Rename names itself disabled; the kit's NEWNAME, shared with other areas' boards, is left for their own turn.
 
 - **My chord sheets, empty, offers Save as my chord sheet…** (the loop, 2026-11-29). Why: every empty state names one clear next act, as the act (scan-first 8; craft-details, Empty), measured at 393×695 on a fresh profile: Chord sheets said "None saved yet. Save the sheet in hand from its name.", pointing to a menu one layer back. It says "None saved yet." over a link-coloured Save as my chord sheet… (16/600, 44 tall), which closes the library and opens the save form; the same words as the name menu's act. Board (`libNone`) and app (`LibrarySheet`'s `onSaveAs`); en and ru.
