@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · a tile written as a numeral or number named by it first, then its chord, as the app · ChordPlayer, ChordPlayerLaptop · pending
+- 2026-11-29 · 1055b3c2 · a tile written as a numeral or number named by it first, then its chord, as the app · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
 - 2026-11-29 · 9214c3c8 · a numeral's bass that is no chord tone dropped, as the app (it printed a bare /) · ChordPlayer, ChordPlayerLaptop · v934
