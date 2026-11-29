@@ -311,7 +311,12 @@ export const ChordTile = memo(function ChordTile({
           onPointerDown={onStretch}
           onMouseDown={(event) => event.stopPropagation()}
           onTouchStart={(event) => event.stopPropagation()}
-          className="absolute inset-y-0 -right-2.5 z-10 flex w-6 cursor-ew-resize touch-none items-center justify-center"
+          // Its 24 of reach ends inside half the gap (4 at a bar's end, 1 by a chord of its bar), never
+          // over the next chord; the pill stays on the tile's edge.
+          className={cn(
+            'absolute inset-y-0 z-10 flex w-6 cursor-ew-resize touch-none items-center justify-end',
+            joinEnd ? '-right-px pr-px' : '-right-1 pr-1',
+          )}
         >
           <span className="h-[55%] w-1 rounded-pill bg-foreground" />
         </span>
