@@ -37,7 +37,9 @@ export function TypedField({
           aria-describedby={shown === null ? undefined : errorId}
           autoCapitalize="off"
           autoComplete="off"
+          autoCorrect="off"
           spellCheck={false}
+          enterKeyHint="done"
           onChange={(event) => onChange(event.target.value)}
           className="font-display text-xl font-semibold md:text-xl"
         />
