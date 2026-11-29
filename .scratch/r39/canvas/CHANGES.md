@@ -8,9 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · a picker's sheet over the chord's stands on the keys, capped as the chord's; BSHEET's foot and z parameters · ChordPlayer · **pending**
 ## Changes
 
+- 2026-11-29 · 04a516a1 · a picker's sheet over the chord's stands on the keys, capped as the chord's; BSHEET's foot and z parameters · ChordPlayer · v947
 - 2026-11-29 · ad04edc3 · ☰ honey and expanded on each of its pages, as the app's · ChordPlayer · v946
 - 2026-11-29 · 8463b008 · the Shortcuts card and the Player's Search for an act 22 round, as every centred dialog; the boards rebuilt with the kit's pickers committed · every board · v945
 - 2026-11-29 · 9b1c5552 · Duration's − and + dim at 1 and 8 beats · ChordPlayer, ChordPlayerLaptop · v944
