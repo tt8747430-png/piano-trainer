@@ -96,7 +96,7 @@ describe('readInKey', () => {
     expect(symbols('G Bb C G', G)).toEqual(['G', 'B♭', 'C', 'G'])
     expect(numerals('G Bb C G', G)).toEqual(['I', '♭III', 'IV', 'I'])
     expect(symbols('C F#m7b5 B7 Em', C)[1]).toBe('F#m7♭5')
-    expect(numerals('C F#m7b5 B7 Em', C)[1]).toBe('#ivø7')
+    expect(numerals('C F#m7b5 B7 Em', C)[1]).toBe('♯ivø7')
     expect(symbols('Eb Cb Ab Bb7', E_FLAT)[1]).toBe('C♭')
     expect(numerals('Eb Cb Ab Bb7', E_FLAT)[1]).toBe('♭VI')
     expect(symbols('D Bb A D', D)[1]).toBe('B♭')

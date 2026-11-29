@@ -229,7 +229,7 @@ export function parseNumerals(text: string): Numeral[] | null {
  * `i6`), upper case with the table's suffix for any other (`♭VII`, `Imaj7`, `V7♭9`, `Vsus4`).
  */
 export function numeralText(numeral: Numeral): string {
-  const sign = numeral.shift < 0 ? '♭' : numeral.shift > 0 ? '#' : ''
+  const sign = numeral.shift < 0 ? '♭' : numeral.shift > 0 ? '♯' : ''
   const roman = ROMAN_NUMERALS[numeral.degree] ?? ''
   const tail = isTableQuality(numeral.quality) ? LOWER_TAILS.get(numeral.quality) : undefined
   const own =
@@ -242,16 +242,16 @@ export function numeralText(numeral: Numeral): string {
 /** The degree after an applied numeral's slash, lower case for a minor key. */
 function appliedText(of: AppliedDegree): string {
   const roman = ROMAN_NUMERALS[of.degree] ?? ''
-  return (of.shift < 0 ? '♭' : of.shift > 0 ? '#' : '') + (of.minor ? roman.toLowerCase() : roman)
+  return (of.shift < 0 ? '♭' : of.shift > 0 ? '♯' : '') + (of.minor ? roman.toLowerCase() : roman)
 }
 
 /** Numerals as a line to read, a dash between them: `ii – V – I`. */
 export const numeralsLine = (numerals: readonly Numeral[]): string =>
   numerals.map(numeralText).join(' – ')
 
-/** Numerals as a URL holds them: joined by hyphens, flats as `b`. */
+/** Numerals as a URL holds them: joined by hyphens, flats as `b`, sharps as `#`. */
 export const numeralsParam = (numerals: readonly Numeral[]): string =>
-  numerals.map(numeralText).join('-').replaceAll('♭', 'b')
+  numerals.map(numeralText).join('-').replaceAll('♭', 'b').replaceAll('♯', '#')
 
 /**
  * A half-diminished chord grown to a 9th: its 9th is the natural one whatever the key has over it

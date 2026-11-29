@@ -43,7 +43,7 @@ describe('a progression in a mode', () => {
     expect(inMode('I VII', 'C', 'mixolydian')).toEqual({ numerals: 'I ♭VII', chords: 'C B♭' })
     expect(inMode('VI', 'A', 'dorian')).toEqual({ numerals: 'vi°', chords: 'F#°' })
     expect(inMode('I II V', 'B', 'locrian')).toEqual({ numerals: 'i° ♭II ♭V', chords: 'B° C F' })
-    expect(inMode('IV', 'F', 'lydian')).toEqual({ numerals: '#iv°', chords: 'B°' })
+    expect(inMode('IV', 'F', 'lydian')).toEqual({ numerals: '♯iv°', chords: 'B°' })
   })
 
   it('grows each chord as the mode does: Mixolydian’s I a dominant 7th, its ♭VII a major 7th', () => {
