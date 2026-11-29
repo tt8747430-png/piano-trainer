@@ -52,6 +52,11 @@ export function revealChord(tile: HTMLElement) {
   requestAnimationFrame(() => bring(10))
 }
 
+/** The chart's arrow grid: every chord, and each section's + after its last. */
+function gridCells(chart: ParentNode) {
+  return [...chart.querySelectorAll<HTMLElement>('ol [aria-roledescription], ol [data-add]')]
+}
+
 /** The arrows that move between the sheet's chords. */
 export const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
 
@@ -61,8 +66,7 @@ export const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'
  * section's + after its last chord is one of the grid's cells, so the arrows reach it and leave it.
  */
 export function tileToward(from: HTMLElement, key: string): HTMLElement | null {
-  const sheet = from.closest('[data-chart]') ?? document
-  const tiles = [...sheet.querySelectorAll<HTMLElement>('ol [aria-roledescription], ol [data-add]')]
+  const tiles = gridCells(from.closest('[data-chart]') ?? document)
   const at = tiles.indexOf(from)
   if (key === 'ArrowLeft') return tiles[at - 1] ?? null
   if (key === 'ArrowRight') return tiles[at + 1] ?? null
@@ -225,7 +229,12 @@ export const ChordTile = memo(function ChordTile({
       acts.open(place)
     } else if (event.key === 'Backspace' || event.key === 'Delete') {
       event.preventDefault()
+      // The focus stays in the grid: on the cell that takes its place (the next chord, or the
+      // section's + after its last), never dropped to the page.
+      const chart = event.currentTarget.closest('[data-chart]')
+      const at = chart ? gridCells(chart).indexOf(event.currentTarget) : -1
       acts.remove(place)
+      if (chart && at >= 0) requestAnimationFrame(() => gridCells(chart)[at]?.focus())
     } else if (event.shiftKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault()
       acts.resize(place, beats + (event.key === 'ArrowRight' ? 1 : -1))

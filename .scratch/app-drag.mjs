@@ -1,0 +1,11 @@
+import { chromium } from 'playwright'
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const p = await b.newPage({ viewport: { width: 1710, height: 904 } })
+await p.goto('http://localhost:5191/practice/chord-player'); await p.waitForTimeout(2500)
+await p.locator('[aria-label*="open another chord sheet"]').first().click(); await p.waitForTimeout(500)
+await p.locator('text=All chord sheets').click(); await p.waitForTimeout(900)
+await p.getByText('Twinkle').first().scrollIntoViewIfNeeded(); await p.getByText('Twinkle').first().click(); await p.waitForTimeout(1200)
+const names = async () => p.evaluate(() => [...document.querySelectorAll('ol')].map(o => [...o.querySelectorAll('[aria-roledescription]')].map(e => e.getAttribute('aria-label').split(',')[0]).join(' ')))
+console.log(await names())
+const a = await p.locator('ol').nth(0).locator('[aria-roledescription]').nth(1).boundingBox(); const t = await p.locator('ol').nth(1).locator('[aria-roledescription]').nth(0).boundingBox()
+await p.mouse.move(a.x + 40, a.y + 30); await p.mouse.down(); await p.mouse.move(a.x + 60, a.y + 50, { steps: 5 }); await p.mouse.move(t.x + 10, t.y + 30, { steps: 20 }); await p.waitForTimeout(300); await p.mouse.up(); await p.waitForTimeout(600)
+console.log(await names()); await b.close()
