@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · the phone transport's speaker honey while Playback options is open, as ruling 32 and the app (the kit read a state the Chord player never set) · ChordPlayer · **pending**
+- 2026-11-29 · d652461a · the phone transport's speaker honey while Playback options is open, as ruling 32 and the app (the kit read a state the Chord player never set) · ChordPlayer · **pending**
 - 2026-11-29 · 3bbb33c3 · the count-in centred on the chart beside the rail and its panel, as the toast and the app · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-29 · d68d2120 · the band's name and its ⌄ one run of text, the ⌄ 4 after the last word, two lines at most, as the app · ChordPlayerLaptop · **pending**
 ## Changes
