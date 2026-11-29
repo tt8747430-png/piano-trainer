@@ -481,7 +481,7 @@ export function ChordPlayer({
       run: hand.redo,
     },
     // A chord's own keys, bound on its tile (`ChordTile`), listed here.
-    { label: t('chordPlayer.shortcuts.chords'), shown: ['←', '→', '↑', '↓'] },
+    { label: t('chordPlayer.shortcuts.chords'), shown: ['← → ↑ ↓'] },
     { label: t('chordPlayer.shortcuts.edit'), shown: ['Enter'] },
     { label: t('chordPlayer.shortcuts.type'), shown: ['A – G'] },
     { label: t('chordPlayer.shortcuts.length'), shown: [caps.shift, '← →'] },
