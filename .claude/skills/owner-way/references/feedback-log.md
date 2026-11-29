@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **A toast's Try again turns that toast in place** (the loop, 2026-11-29). Why: in the Chord player the failed export's toast closed and a second rose, the two crossing. Never again: an action in a toast that starts a wait and lets its own toast leave behind the new one; poll the toasts through the action, not only after it. App (`sayWhile`).
 - **The Chord player's failed audio export offers Try again** (the loop, 2026-11-29). Why: the toast said to try again and gave no way to, Export two menus deep. Never again: an error that names a next step without the control for it beside it. Board and app.
 - **The Chord player's Audio (.wav) fails rather than save silence** (the loop, 2026-11-29). Why: with the samples unreachable it saved a near-silent file and said Audio saved. Never again: a made file reported made without checking every part of it sounded; break it offline before calling an export done. App.
 - **The Chord player's phone Export closes ☰ on a pick** (the loop, 2026-11-29). Why: the page stayed open over the chart while its toast stood under the scrim, where the board and the laptop's menu close. Never again: an act in a phone page that leaves the page up when its laptop menu closes. App.

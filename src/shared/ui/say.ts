@@ -14,23 +14,26 @@ export function say(line: string, action?: { label: string; onClick: () => void 
   // What a wait ends in turns its toast in place; anything else replaces the toast before it.
   const after = waiting
   waiting = undefined
+  said += 1
   if (!after) toast.close()
   const id = toast.add({
     ...(after ? { id: after } : {}),
     title: line,
     timeout: TOAST_MS,
     priority: 'low',
-    ...(action
+    actionProps: action
       ? {
-          actionProps: {
-            children: action.label,
-            onClick: () => {
-              toast.close(id)
-              action.onClick()
-            },
+          children: action.label,
+          onClick: () => {
+            // An action that starts a wait (Try again) turns this toast in place; any other closes it.
+            const before = said
+            acting = id
+            action.onClick()
+            acting = undefined
+            if (said === before) toast.close(id)
           },
         }
-      : {}),
+      : undefined,
   })
 }
 
@@ -40,11 +43,16 @@ export function say(line: string, action?: { label: string; onClick: () => void 
  * toast in place, never a second one crossing it.
  */
 export function sayWhile(line: string): void {
-  toast.close()
+  // Raised from a toast's own action (Try again), the wait takes that toast's place in place.
+  const from = acting
+  said += 1
+  if (!from) toast.close()
   const id = toast.add({
+    ...(from ? { id: from } : {}),
     title: line,
     timeout: 0,
     priority: 'low',
+    actionProps: undefined,
     onClose: () => {
       if (waiting === id) waiting = undefined
     },
@@ -54,6 +62,10 @@ export function sayWhile(line: string): void {
 
 /** The toast saying what is under way, while it shows. */
 let waiting: string | undefined
+/** The toast whose action is running, which a wait that action starts turns in place. */
+let acting: string | undefined
+/** How many toasts have been said, so an action knows whether it said one. */
+let said = 0
 
 /** Says what was just done, with Undo, the one word every such toast carries, taking it back. */
 export function sayUndo(line: string, undo: () => void): void {
