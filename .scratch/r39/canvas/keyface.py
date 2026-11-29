@@ -31,7 +31,7 @@ def keyface(h):
     h = re.sub(r'(<sc-for list="' + LIST + r'" as="k"[^>]*>)<(span|button)',
                lambda m: m.group(1) + '<' + m.group(3) + ' class="' + ('pk-w' if m.group(2) in ('whites', 'kbw') else 'pk-b') + '"', h)
     # the keyboard: the element that holds the white keys' sc-for
-    h = re.sub(r'<div( role="img"[^>]*?| aria-hidden="true")? style="(position: relative;[^"]*)">(?=<sc-for list="' + LIST + ')',
+    h = re.sub(r'<div( role="img"[^>]*?| role="group" aria-label="Keyboard"| aria-hidden="true")? style="(position: relative;[^"]*)">(?=<sc-for list="' + LIST + ')',
                lambda m: '<div class="pk"' + (m.group(1) or '') + ' style="' + m.group(2) + '">', h)
     h = FELT.sub('', h)
     return h.replace('</head>', KEYCSS + '</head>', 1)
