@@ -1084,13 +1084,15 @@
     bottom: calc(--spacing(29) + var(--docked, 0px));
   }
 }
-/* A full-screen tool with a rail (the Chord player) has no sidebar: its toast centres on what the
-   rail leaves, the rail's 76, or the rail and its open panel's 428 (`data-toast-over`). */
+/* A full-screen tool with a rail (the Chord player) has no sidebar: its toast and count-in centre on
+   what the rail leaves, the rail's 76, or the rail and its open panel's 428 (`data-toast-over`). */
 @media (width >= 64rem) {
-  :root:has([data-toast-over='rail']) :is([data-slot='toast-viewport'], [data-slot='notices']) {
+  :root:has([data-toast-over='rail'])
+    :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
     left: --spacing(19);
   }
-  :root:has([data-toast-over='panel']) :is([data-slot='toast-viewport'], [data-slot='notices']) {
+  :root:has([data-toast-over='panel'])
+    :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
     left: --spacing(107);
   }
 }

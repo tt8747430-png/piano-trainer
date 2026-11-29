@@ -3,14 +3,18 @@ import { useTranslation } from 'react-i18next'
 /**
  * The count-in's beat, large over the music while a count-in sounds (ADR 0105, Chordify's): the
  * beats left, 4 3 2 1, each as its click sounds; nothing once the music plays. The Player's Listen
- * and the Chord player's Play show it. A screen reader
- * hears each as Count-in and its number.
+ * and the Chord player's Play show it, centred on the music (beside the Chord player's rail and panel,
+ * as its toast, `data-toast-over`). A screen reader hears each as Count-in and its number.
  */
 export function CountInBeat({ count }: { count: number | null }) {
   const { t } = useTranslation('common')
   if (count === null) return null
   return (
-    <div role="status" className="pointer-events-none fixed inset-0 z-30 grid place-items-center">
+    <div
+      role="status"
+      data-slot="count-in"
+      className="pointer-events-none fixed inset-0 z-30 grid place-items-center"
+    >
       <span className="sr-only">{t('counting', { count })}</span>
       <span
         key={count}
