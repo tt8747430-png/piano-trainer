@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · Written as rewrites the chart in Numerals or Nashville, figures raised, as the app · ChordPlayer, ChordPlayerLaptop · pending
+- 2026-11-29 · 0f6fd15c · Written as rewrites the chart in Numerals or Nashville, figures raised, as the app · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
 - 2026-11-29 · 74f0350b · the Shortcuts card's Pick up or drop the chord · Space is Move the chord · ⌥ ← →, Space playing alone, as the app · ChordPlayerLaptop · v932
