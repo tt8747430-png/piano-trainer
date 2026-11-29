@@ -17,7 +17,9 @@ generator. Each is one expression that returns JSON; `layout_check.js` here is t
 `python3 checks/regress.py` compares each built board with the last commit and prints `REVERTED?` for a board that
 shrank by more than 15%, grew by more than half, or changed its title. One is never published until the generator that
 rewrote it is found: each board has one generator (`r41.py` runs them in order; a helper file is exec'd in its own
-namespace, never imported, so it cannot re-run an old writer or shadow the kit's names).
+namespace, never imported, so it cannot re-run an old writer or shadow the kit's names). It also prints `LOST` for a
+board with fewer ways back or out than before (`aria-label="Back"`, `"Close"`, Done): a kit change to a sheet's head
+(the h2 title, 91fc0a82) dropped the Chord player's six ☰ pages' ‹ without changing any size enough to show.
 
 ## Running one
 
