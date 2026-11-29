@@ -78,7 +78,7 @@ export function ChordLearning({
               >
                 {/* Filled as it is counted, growing in. */}
                 {i < shown ? (
-                  <span className="size-3 rounded-pill bg-learned animate-in duration-300 ease-out zoom-in-0 motion-reduce:animate-none" />
+                  <span className="size-3 rounded-pill bg-learned animate-in duration-300 ease-out zoom-in-95 motion-reduce:animate-none" />
                 ) : null}
               </span>
             ))}
