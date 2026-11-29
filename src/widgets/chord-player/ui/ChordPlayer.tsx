@@ -88,8 +88,10 @@ import {
   parseNumerals,
   printedChord,
   rangeOf,
+  type Chord,
   type Numeral,
 } from '@/shared/lib/music'
+import { useLiveVoice } from '@/shared/lib/services'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { useSearchPalette } from '@/widgets/search-palette'
 import { SongPrint } from '@/widgets/song-print'
@@ -235,6 +237,9 @@ const RAIL: readonly {
 const FIRST_CHORD: BoxPlace = { section: 0, index: 0 }
 /** The foot's height, which the toasts stand clear of. */
 const FOOT = { block: '--docked' }
+/** How long a chord changed in its sheet sounds: a beat at 80. */
+const HEARD_MS = 750
+
 export function ChordPlayer({
   hand,
   sheetId,
@@ -395,6 +400,17 @@ export function ChordPlayer({
 
   const numerals = sheetNumerals(shown)
   const hasChords = shown.sections.some((section) => section.bars.length > 0)
+  // A chord changed in its sheet sounds once, as its keys show it (Chordify's chord sheet plays the
+  // chord), while the band is stopped: playing, the band sounds it in its time.
+  const voice = useLiveVoice()
+  const hear = (chord: Chord) => {
+    if (playing) return
+    const { keys } = litKeys(chord)
+    const [first] = keys
+    if (first === undefined) return
+    voice.down(first, keys)
+    window.setTimeout(() => voice.up(first), HEARD_MS)
+  }
   const toggle = () => band.toggle(picked && chordAt(picked) ? picked : undefined)
   const first: BoxPlace = { section: 0, index: 0 }
   /** Go to start: the first chord chosen; playing, it plays on from there. */
@@ -1198,9 +1214,10 @@ export function ChordPlayer({
           beats={dialogChord.beats}
           musicKey={shown.key}
           typed={dialog.typed}
-          onChord={(chord) =>
+          onChord={(chord) => {
             inSection(dialog.place.section, (each) => setChord(each, dialog.place.index, chord))
-          }
+            hear(chord)
+          }}
           onBeats={(beats) => acts.resize(dialog.place, beats)}
           onPlayFrom={() => {
             setDialog(null)

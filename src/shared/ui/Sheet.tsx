@@ -254,7 +254,7 @@ export function Sheet({
   const now = open === true && anchor === null ? justPressed() : null
   if (now !== null) setAnchor(now)
   if (open === false && anchor !== null) setAnchor(null)
-  useClearsToast(open === true && !laptop)
+  useClearsToast(open === true)
   if (at !== undefined && laptop)
     return (
       <Popover
