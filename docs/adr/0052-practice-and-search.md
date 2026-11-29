@@ -189,6 +189,7 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     in, and the chord sounding in full where it is shown (`LiveKeyboard`'s `sound`, in place of the voicing's own
     keys): its root or slash bass in the left hand, its tones an octave above; kept in sight (`inView`). Play turns
     to Stop, a square, as it is pressed.
+  - **The chart's columns** are one set for every section, so a bar line stands on one line down the chart (`sheetLayout`): as many bars a row as the width holds, a bar as wide as its time, within a half of the next; a name at the chart's size where even bars hold it, else set smaller to the 12 floor (Chordify's grid), and only where even bars cannot hold a name whole does it widen its beats.
   - **The chart's names** follow Written as: chord names, Numerals (I V vi IV, lower case for minor, figures raised by `LeadSymbol`, V⁷, I/3, ♯ and ♭ engraved) or Nashville (1 5 6m 4, 5⁷); a tile is named by what it shows, then its chord ("I7, G7, 3 beats").
   - **The chord's sheet** hangs under its chord on a laptop (a 460 popover, over it where its 420 would pass the
     screen's foot: the kit's `sideBy`, the boards' ANCHOR) and is a sheet on a phone that stands on the keys (on a phone on its side at most 420 or half the screen, 8 from the edge away from the chord: `SheetContent`'s `aside`)
