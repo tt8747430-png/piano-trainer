@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · e10da84c · a chord's Suggested chords move with the sheet's key · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
 - 2026-11-29 · 40d187ee · Quality reads diminished, not a lone °, in its list and on its button · ChordPlayer, ChordPlayerLaptop · v943
