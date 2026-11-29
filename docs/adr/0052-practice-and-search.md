@@ -189,8 +189,9 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
     in, and the chord sounding in full where it is shown (`LiveKeyboard`'s `sound`, in place of the voicing's own
     keys): its root or slash bass in the left hand, its tones an octave above; kept in sight (`inView`). Play turns
     to Stop, a square, as it is pressed.
+  - **The chart's names** follow Written as: chord names, Numerals (I V vi IV, lower case for minor, figures raised by `LeadSymbol`, V⁷, I/3, ♯ and ♭ engraved) or Nashville (1 5 6m 4, 5⁷); a tile is named by what it shows, then its chord ("I7, G7, 3 beats").
   - **The chord's sheet** hangs under its chord on a laptop (a 460 popover, over it where its 420 would pass the
-    screen's foot: the kit's `sideBy`, the boards' ANCHOR) and is a sheet on a phone that stands on the keys
+    screen's foot: the kit's `sideBy`, the boards' ANCHOR) and is a sheet on a phone that stands on the keys (on a phone on its side at most 420 or half the screen, 8 from the edge away from the chord: `SheetContent`'s `aside`)
     (`SheetContent`'s `foot`: it and its scrim end at their top, the keys lit with the chord and playable while it
     changes, 16 under its last row): Chord, Bass note, Duration in a white card, Suggested chords (the key's,
     likeliest first, less the chord picked) under a sentence-case head, then Delete · Duplicate · Play from here.
