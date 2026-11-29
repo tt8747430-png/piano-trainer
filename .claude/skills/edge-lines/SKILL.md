@@ -95,7 +95,11 @@ sheet's title in its head names the sheet; a 1px focus guard is no neighbour. A 
 whole screen wherever its portal puts it (Base UI's dialog); then the band under it counts neither its honey nor its
 choices. Cards in two panes that each scroll on their own (a
 rail's panel beside the chart) are columns by their divide, and their edges are never read as crossing. Parts centred on one line (a band's two-line name
-beside its toolbar) meet by their middles, not their tops. Two regions that scroll apart (a rail's panel and
+beside its toolbar) meet by their middles, not their tops, each read by its own box (a heading in a centred row
+is not given the row's top for one end and its own bottom for the other). A popover, menu or list that opens at its
+control (inside Base UI's fixed positioner, its popup itself static) is a layer: its edges are its control's, never
+the page's. Alike is one shape in one fill: a white value pill and a filled act button are two parts, not one at two
+sizes. Two regions that scroll apart (a rail's panel and
 the chart) are compared only at rest; once either has scrolled their edges say nothing. A control is reached by a
 label stretched over its row (a switch row) or by the pseudo-element of the thumb it fills (a slider). A finding the tool prints is a fault to fix on the board; a misreading is a fault in the tool,
 fixed in the tool the same turn, never kept as a list of known false reads.

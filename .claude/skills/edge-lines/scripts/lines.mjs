@@ -183,6 +183,8 @@ async function analyse(page, scr, phone) {
     }
     return x === Infinity ? el.getBoundingClientRect().left : x
   }
+  // a non-modal layer (a popover, menu or list) opens at its control, so the page's edges are not its edges
+  const layered = (el) => !MODAL && !!el.closest('[data-slot$="-content"], [data-slot$="-popup"], [role=menu], [role=listbox]')
   const sel = 'header, h1, h2, h3, aside, nav, main > *, section, [role=toolbar], [role=table], [role=tablist], [data-float], [class~=card]'
   const blocks = [...document.querySelectorAll(sel)].filter((e) => vis(e) && (!MODAL || MODAL.contains(e))).map((el) => {
     const r = el.getBoundingClientRect()
@@ -194,7 +196,7 @@ async function analyse(page, scr, phone) {
       // A block centred in a row is read by its row's top: the row is the edge the eye lines up.
       x: Math.round(inkLeft(el)), y: Math.round(rowTop(el)), r: Math.round(r.right), b: Math.round(r.bottom),
       card: isCard(el),
-      floating: cs.position === 'fixed' || cs.position === 'absolute',
+      floating: cs.position === 'fixed' || cs.position === 'absolute' || layered(el),
     }
   }).filter((b) => b.x >= scr.x && b.y >= scr.y && b.x < scr.x + scr.w && b.y < scr.y + scr.h)
   // Cards outside the selector: any lighter ringed surface the eye reads as a box.
@@ -202,7 +204,7 @@ async function analyse(page, scr, phone) {
     if (!vis(el) || !isCard(el) || blocks.some((b) => b.el === el) || (MODAL && !MODAL.contains(el))) continue
     const r = el.getBoundingClientRect()
     if (r.top > scr.y + scr.h || r.left > scr.x + scr.w || r.right < scr.x) continue
-    blocks.push({ el, tag: 'card', text: (el.innerText || '').trim().split('\n')[0].slice(0, 32), x: Math.round(r.left), y: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), card: true, floating: ['absolute', 'fixed'].includes(getComputedStyle(el).position) })
+    blocks.push({ el, tag: 'card', text: (el.innerText || '').trim().split('\n')[0].slice(0, 32), x: Math.round(r.left), y: Math.round(r.top), r: Math.round(r.right), b: Math.round(r.bottom), card: true, floating: ['absolute', 'fixed'].includes(getComputedStyle(el).position) || layered(el) })
   }
   const centredWords = (b) => { for (let e = b.el, i = 0; e && i < 2; e = e.parentElement, i++) { const cs = getComputedStyle(e); if (cs.textAlign === 'center' || /flex/.test(cs.display) && cs.flexDirection.startsWith('column') && cs.alignItems === 'center') return b.x - e.getBoundingClientRect().left > 8 } return false }
   const lines = []
@@ -231,12 +233,13 @@ async function analyse(page, scr, phone) {
     const side = a.b > c.y && c.b > a.y || Math.abs(a.y - c.y) <= 12
     // a heading's row (a fold's 44 button) beside a sibling column's: the h2 inside each meets the other's h2, so the
     // wrapper against the bare h2 is no miss; like is compared with like
-    const twin = (w, o) => big.some((d) => d !== w && w.el.contains(d.el) && d.tag === o.tag && Math.abs(d.y - o.y) <= 1)
+    const mid = (w) => { const r = w.el.getBoundingClientRect(); return r.top + r.bottom }
+    const twin = (w, o) => big.some((d) => d !== w && w.el.contains(d.el) && d.tag === o.tag && (Math.abs(d.y - o.y) <= 1 || Math.abs(mid(d) - mid(o)) <= 2))
     // side by side and centred on one line (a band's two-line name beside its toolbar) they meet by their middles
     // or one is a row that centres its parts and spans the other's height: its parts, not its box, meet the other
     const rowBox = (w) => { const cs = getComputedStyle(w.el); return /flex/.test(cs.display) && !cs.flexDirection.startsWith('column') && cs.alignItems === 'center' }
     const spans = (w, o) => rowBox(w) && w.y <= o.y && w.b >= o.b
-    const middled = Math.abs((a.y + a.b) - (c.y + c.b)) <= 2 || spans(a, c) || spans(c, a)
+    const middled = Math.abs(mid(a) - mid(c)) <= 2 || spans(a, c) || spans(c, a)
     if (near(a.y, c.y) && side && !middled && (a.r <= c.x || c.r <= a.x) && !twin(a, c) && !twin(c, a)) problems.push(`tops miss by ${Math.abs(a.y - c.y)}px: ${a.tag} “${a.text}” at ${a.y}, ${c.tag} “${c.text}” at ${c.y}`)
   }
   const xs = [...new Set(big.map((b) => b.x))].sort((a, b) => a - b)
@@ -601,12 +604,13 @@ async function analyse(page, scr, phone) {
     if (r.top < scr.y || r.bottom > scr.y + scr.h || !(opaque(cs.backgroundColor) || cs.boxShadow !== 'none') || r.height < 24 || r.height > 72) continue
     const rad = parseFloat(cs.borderTopLeftRadius)
     const kind = rad >= r.height / 2 - 1 ? (Math.abs(r.width - r.height) < 2 ? 'round button' : 'pill') : rad >= 6 ? 'rounded control' : null
-    if (kind) (shapes[kind] ??= []).push(Math.round(r.height))
+    // alike is one shape in one fill: a white value pill and a filled act button are two parts, not one at two sizes
+    if (kind) (shapes[kind + ' ' + cs.backgroundColor] ??= []).push(Math.round(r.height))
   }
   for (const [k, hs] of Object.entries(shapes)) {
     const set = [...new Set(hs)].sort((a, b) => a - b)
     const pairs = set.filter((x, i) => i && x - set[i - 1] >= 1 && x - set[i - 1] <= 6)
-    if (pairs.length) notes.push(`similarity: ${k}s ${set.join(', ')}px tall on one screen: alike parts share one size`)
+    if (pairs.length) notes.push(`similarity: ${k.replace(/ rgb.*/, '')}s ${set.join(', ')}px tall on one screen: alike parts share one size`)
   }
   for (const b of cards) lines.push({ kind: 'h', at: b.b, bottom: true })
   // Draw.
