@@ -239,7 +239,14 @@ async function analyse(page, scr, phone) {
     // or one is a row that centres its parts and spans the other's height: its parts, not its box, meet the other
     const rowBox = (w) => { const cs = getComputedStyle(w.el); return /flex/.test(cs.display) && !cs.flexDirection.startsWith('column') && cs.alignItems === 'center' }
     const spans = (w, o) => rowBox(w) && w.y <= o.y && w.b >= o.b
-    const middled = Math.abs(mid(a) - mid(c)) <= 2 || spans(a, c) || spans(c, a)
+    // two columns whose first headings share a line are level by their words, whatever their boxes (a panel's
+    // 64 head row beside a chart's 44 section row, both centred on one line); and a pane hung flush from the bar
+    // (a rail, a panel) is the frame, its top the bar's foot, not an edge the content meets
+    const head = (w) => /^h[1-6]/.test(w.tag) ? w.el : w.el.querySelector('h1, h2, h3')
+    const headsLevel = (() => { const p = head(a), q = head(c); if (!p || !q) return false; const r = p.getBoundingClientRect(), t = q.getBoundingClientRect(); return Math.abs(r.top + r.bottom - t.top - t.bottom) <= 4 })()
+    const bars = [...document.querySelectorAll('header')].filter(vis).map((h) => Math.round(h.getBoundingClientRect().bottom))
+    const hung = (w) => bars.some((y) => Math.abs(w.el.getBoundingClientRect().top - y) <= 1) && w.el.getBoundingClientRect().height > scr.h / 2
+    const middled = Math.abs(mid(a) - mid(c)) <= 2 || spans(a, c) || spans(c, a) || headsLevel || hung(a) || hung(c)
     if (near(a.y, c.y) && side && !middled && (a.r <= c.x || c.r <= a.x) && !twin(a, c) && !twin(c, a)) problems.push(`tops miss by ${Math.abs(a.y - c.y)}px: ${a.tag} “${a.text}” at ${a.y}, ${c.tag} “${c.text}” at ${c.y}`)
   }
   const xs = [...new Set(big.map((b) => b.x))].sort((a, b) => a - b)
