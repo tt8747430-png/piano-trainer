@@ -523,21 +523,34 @@ export function sheetToChart(
   return { key: sheet.key, meter: sheet.meter, sections }
 }
 
+/** A first bar shorter than the meter's, before others: the pickup a song opens on. */
+const pickup = (bars: readonly { readonly beats: number }[], perBar: number): boolean =>
+  bars.length > 1 && (bars[0]?.beats ?? perBar) < perBar
+
 /**
  * A written chart as a chord sheet, to be played and changed in the Chord player: each of its sections
  * one of the sheet's, of the kind given (`kinds`, by section, a Verse where none is), its bars as
  * written. A sheet counts whole beats, so each chord starts on the beat nearest where it is written
  * and lasts to the next one's: a push or a passing chord shorter than a beat (Voi cânta's `F@.5`) falls
- * to its neighbour, as a chord chart reads; a bar with no chord holds the chord before it. Null for a
+ * to its neighbour, as a chord chart reads; a bar with no chord holds the chord before it. A song that
+ * opens on a pickup starts at its first full bar and its short last bar is held whole, as a chart for
+ * playing along writes it (iReal Pro's), so neither reads as a bar of the wrong length. Null for a
  * meter a sheet has not, or a chart with no chord.
  */
 export function chartToSheet(chart: Chart, kinds: readonly SectionKind[]): ChordSheet | null {
   const meter = SHEET_METERS.find((each) => each === chart.meter)
   if (!meter) return null
+  const perBar = beatsPerBar(meter)
+  const written = chart.sections.slice(0, MOST_SECTIONS)
   let held: Chord | null = null
-  const sections = chart.sections.slice(0, MOST_SECTIONS).map((section, index): SheetSection => {
-    const bars = section.lines.flat().map((bar): WrittenBar => {
-      const length = Math.max(CHORD_BEATS.min, Math.round(bar.beats))
+  const sections = written.map((section, index): SheetSection => {
+    const lines = section.lines.flat()
+    const bars = lines.map((bar, place): WrittenBar => {
+      const ending = index === written.length - 1 && place === lines.length - 1
+      const length = Math.max(
+        CHORD_BEATS.min,
+        Math.round(ending ? Math.max(bar.beats, perBar) : bar.beats),
+      )
       let from = 0
       const starts = bar.chords.map((each) => {
         const at = Math.min(length, Math.round(from))
@@ -563,7 +576,9 @@ export function chartToSheet(chart: Chart, kinds: readonly SectionKind[]): Chord
       repeats: 1,
       variation: 1,
       marks: NO_MARKS,
-      bars: bars.filter((bar) => bar.chords.length > 0),
+      bars: (index === 0 && pickup(lines, perBar) ? bars.slice(1) : bars).filter(
+        (bar) => bar.chords.length > 0,
+      ),
     }
   })
   const sheet = { key: chart.key, meter, sections: sections.filter((each) => each.bars.length > 0) }
