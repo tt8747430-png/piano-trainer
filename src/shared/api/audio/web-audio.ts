@@ -838,6 +838,9 @@ export function createWebAudioOutput({
       )
       const band = createInstruments(offline, loader, offline.destination)
       await band.need(sounds)
+      // A voice whose sample could not be had (offline, its file never cached) would leave a hole
+      // in the file: the bounce then fails rather than hand over a band with parts missing.
+      let missed = 0
       const strike = (sound: Sound) => {
         const level = gain(sound)
         if (level <= 0) return
@@ -847,8 +850,13 @@ export function createWebAudioOutput({
             instrument === 'piano'
               ? band.piano(sound.midi, sound.velocity, sound.at, level)
               : band.bass(instrument, sound.midi, sound.velocity, sound.at, level)
-          voice?.release(sound.at + sound.duration)
-        } else if (sound.kind === 'drum') band.drum(sound.piece, sound.velocity, sound.at, level)
+          if (voice) voice.release(sound.at + sound.duration)
+          else missed++
+        } else if (
+          sound.kind === 'drum' &&
+          !band.drum(sound.piece, sound.velocity, sound.at, level)
+        )
+          missed++
       }
       // Every voice in the graph costs each block rendered, sounding or not, so a long band struck
       // all at once renders for minutes: the voices go in a stretch at a time, as the render reaches it.
@@ -865,7 +873,8 @@ export function createWebAudioOutput({
           return offline.resume()
         })
       }
-      return offline.startRendering()
+      const rendered = await offline.startRendering()
+      return missed === 0 ? rendered : null
     },
     async unlock() {
       const audio = startContext()

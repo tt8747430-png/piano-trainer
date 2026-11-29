@@ -74,7 +74,7 @@ export interface AudioOutput {
   notesTo(output: NoteOutput | null): void
   /**
    * Renders `sounds` (their `at` from 0) offline into `seconds` of audio, each as loud as `gain`
-   * says, on the instruments the screen plays: null where the browser cannot render.
+   * says, on the instruments the screen plays: null where the browser cannot render or a sound's sample cannot be had.
    */
   bounce(sounds: readonly Sound[], seconds: number, gain?: SoundGain): Promise<AudioBuffer | null>
   /** Readies a recording (fetched whole) so a Play can start it at once. */

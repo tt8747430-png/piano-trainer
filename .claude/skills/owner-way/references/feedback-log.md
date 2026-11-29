@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's Audio (.wav) fails rather than save silence** (the loop, 2026-11-29). Why: with the samples unreachable it saved a near-silent file and said Audio saved. Never again: a made file reported made without checking every part of it sounded; break it offline before calling an export done. App.
 - **The Chord player's phone Export closes ☰ on a pick** (the loop, 2026-11-29). Why: the page stayed open over the chart while its toast stood under the scrim, where the board and the laptop's menu close. Never again: an act in a phone page that leaves the page up when its laptop menu closes. App.
 - **The Chord player's Audio (.wav) renders in seconds** (the loop, 2026-11-29). Why: the longest sheet ran past 400 s, every voice placed in the offline graph at once; struck 10 s ahead of the render it takes 4.3. Never again: a feature timed only on the demo song; time the longest content the app holds. App.
 - **The Chord player says Making the audio… until the file is made** (the loop, 2026-11-29). Why: on the longest sheet the band renders for minutes and the toast left after 6 s, the screen silent till the file came. Never again: a wait said in a toast that leaves before the wait ends, or its result arriving as a second toast that crosses it; time the longest content, not the demo. Board and app (`sayWhile`, the result upserted in place).
