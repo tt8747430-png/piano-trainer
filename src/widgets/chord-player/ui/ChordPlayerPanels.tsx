@@ -373,6 +373,7 @@ export function KeyBody({ hand }: { hand: ChordSheetInHand }) {
     <RootGrid
       label={t('chordPlayer.playback.key')}
       value={hand.shown.key.tonic}
+      keyOf={hand.shown.key.minor ? 'minor' : 'major'}
       onChange={(root) => {
         const up = (pitchClassOf(root) - pitchClassOf(hand.sheet.key.tonic) + 12) % 12
         hand.setSettings({ transpose: up > TRANSPOSE_RANGE.max ? up - 12 : up })

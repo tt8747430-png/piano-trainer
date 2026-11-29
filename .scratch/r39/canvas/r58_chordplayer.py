@@ -541,7 +541,8 @@ _j77 = r"""    const RAIL77 = st.rail77 ?? 'Ch', rp = (k) => ({ ['rail' + k + 'O
       hdMet: () => { const n = st.met77 === 'on' ? 'off' : 'on'; set({ met77: n }); }, hdMetTip: 'Metronome: ' + (st.met77 === 'on' ? 'on' : 'off'), hdMetOff: st.met77 !== 'on',
       hdLoop: () => set({ loop77: !st.loop77 }), hdLoopOn: st.loop77 ? 'true' : 'false', hdLoopPh: st.loop77 ? '#A8551F' : '#332921', hdLoopTip: st.loop77 ? 'Stop looping the Verse' : 'Loop the Verse',
       // Key, the twelve in sight as the app's (the kit's ROOTGRID, a key one of the pickers): a key taken moves the chart
-      keyRoots: rootGrid(k, (i) => set({ key: i, sheet: null, secs: SECS.map(([m, n, r, bars]) => [m, n, r, bars.map((cs) => cs.map((c) => trp(c, i - k)))]) })),
+      // a key picked by its name as a key (D♭ major, never C♯ major), as the band's pill and the app's RootGrid keyOf
+      keyRoots: rootGrid(k, (i) => set({ key: i, sheet: null, secs: SECS.map(([m, n, r, bars]) => [m, n, r, bars.map((cs) => cs.map((c) => trp(c, i - k)))]) }), KEYS),
       // as the app's randomSheet: each bar a chord of the key, likeliest first in the pool, with Undo
       randomize: () => { const pool = ['C', 'F', 'G', 'Am', 'Dm', 'G7', 'Em'].map((c) => trp(c, k)); set({ sheet: null, secs: SECS.map(([m, n, r, bars]) => [m, n, r, bars.map(() => [pool[Math.floor(Math.random() * pool.length)]])]), len: {}, draft: true, hist: [...(st.hist || []), { secs: st.secs, len: st.len, tags: st.tags, draft: st.draft }], chWas: { secs: st.secs, len: st.len, draft: st.draft }, toastT: 'New chords in ' + KEYS[k] + ' major' }); },
       hdTr: (e) => set({ sheet: st.sheet === 'key' ? null : 'key', bandPos: BANDAT(e) }), hdTrX: st.sheet === 'key' ? 'true' : 'false', hdKeyL: KEYS[k] + ' major',

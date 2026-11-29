@@ -124,7 +124,7 @@ class Component extends DCLogic {
 const seg = (opts, cur, pick) => opts.map((l) => ({ l, on: l === cur, bg: l === cur ? '#FEFDFB' : 'transparent', sh: l === cur ? '0 1px 2px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.08)' : 'none', fw: l === cur ? 600 : 500, pick: () => pick(l) }));
 const chipsOf = (opts, cur, pick) => opts.map((l) => ({ l, bg: l === cur ? '#332921' : '#EEE9E2', fg: l === cur ? '#FEFDFB' : '#332921', pick: () => pick(l) }));
 const ROOTS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-const rootGrid = (cur, pick) => { const all = ROOTS.map((r, i) => ({ l: r, on: i === cur, bg: i === cur ? '#FEFDFB' : 'transparent', sh: i === cur ? '0 1px 3px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.12)' : 'none', fw: i === cur ? 700 : 500, pick: () => pick(i) })); return { a: all.slice(0, 6), b: all.slice(6) }; };
+const rootGrid = (cur, pick, names = ROOTS) => { const all = names.map((r, i) => ({ l: r, on: i === cur, bg: i === cur ? '#FEFDFB' : 'transparent', sh: i === cur ? '0 1px 3px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.12)' : 'none', fw: i === cur ? 700 : 500, pick: () => pick(i) })); return { a: all.slice(0, 6), b: all.slice(6) }; };
 const sheetOf = (st, set) => ({ sheet: st.sheet || '', closeSheet: () => set({ sheet: null }), open: (n) => () => set({ sheet: n }), isSheet: (n) => st.sheet === n });
 
 
@@ -217,7 +217,7 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
     const lamp = (on, next) => ({ on: !!on, bg: on ? '#EEE2CF' : '#FEFDFB', fg: '#332921', ring: on ? '0 0 0 1.5px #332921' : next ? '0 0 0 1.5px #B98A32' : '0 0 0 1px #DAD1C8' });
     const arSet = (o) => set({ ar: { ...ar, ...o } });
     // the dock's Key rewrites the chart in the new key (each chord's root and bass moved by the same step)
-    const KEYS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'], k = st.key ?? 0, reps = st.reps ?? 3, PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+    const KEYS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], k = st.key ?? 0, reps = st.reps ?? 3, PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
     const trp1 = (x, d) => { const m = /^([A-G])([♯♭]?)(.*)$/.exec(x); if (!m || !d) return x; return KEYS[((PC[m[1]] + (m[2] === '♯' ? 1 : m[2] === '♭' ? -1 : 0) + d) % 12 + 12) % 12] + m[3]; };
     const trp = (c, d) => c.split('/').map((x) => trp1(x, d)).join('/');
     const SUP = (c) => { const m = c.match(/^([A-G][♭♯]?)((?:m(?!aj))?)([^/]*)(\/.*)?$/); const o = m ? { r: m[1] + m[2], x: m[3] || '', b: m[4] || '' } : { r: c, x: '', b: '' }; return { ...o, line: o.r.length + o.b.length, up: o.x.length }; };
@@ -274,7 +274,8 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
       hdMet: () => { const n = st.met77 === 'on' ? 'off' : 'on'; set({ met77: n }); }, hdMetTip: 'Metronome: ' + (st.met77 === 'on' ? 'on' : 'off'), hdMetOff: st.met77 !== 'on',
       hdLoop: () => set({ loop77: !st.loop77 }), hdLoopOn: st.loop77 ? 'true' : 'false', hdLoopPh: st.loop77 ? '#A8551F' : '#332921', hdLoopTip: st.loop77 ? 'Stop looping the Verse' : 'Loop the Verse',
       // Key, the twelve in sight as the app's (the kit's ROOTGRID, a key one of the pickers): a key taken moves the chart
-      keyRoots: rootGrid(k, (i) => set({ key: i, sheet: null, secs: SECS.map(([m, n, r, bars]) => [m, n, r, bars.map((cs) => cs.map((c) => trp(c, i - k)))]) })),
+      // a key picked by its name as a key (D♭ major, never C♯ major), as the band's pill and the app's RootGrid keyOf
+      keyRoots: rootGrid(k, (i) => set({ key: i, sheet: null, secs: SECS.map(([m, n, r, bars]) => [m, n, r, bars.map((cs) => cs.map((c) => trp(c, i - k)))]) }), KEYS),
       // as the app's randomSheet: each bar a chord of the key, likeliest first in the pool, with Undo
       randomize: () => { const pool = ['C', 'F', 'G', 'Am', 'Dm', 'G7', 'Em'].map((c) => trp(c, k)); set({ sheet: null, secs: SECS.map(([m, n, r, bars]) => [m, n, r, bars.map(() => [pool[Math.floor(Math.random() * pool.length)]])]), len: {}, draft: true, hist: [...(st.hist || []), { secs: st.secs, len: st.len, tags: st.tags, draft: st.draft }], chWas: { secs: st.secs, len: st.len, draft: st.draft }, toastT: 'New chords in ' + KEYS[k] + ' major' }); },
       hdTr: (e) => set({ sheet: st.sheet === 'key' ? null : 'key', bandPos: BANDAT(e) }), hdTrX: st.sheet === 'key' ? 'true' : 'false', hdKeyL: KEYS[k] + ' major',
