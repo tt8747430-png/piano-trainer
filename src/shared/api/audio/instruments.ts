@@ -49,8 +49,8 @@ export interface Instruments {
   ): SamplerVoice | null
   /** A stroke on the kit. */
   drum(piece: KitPiece, velocity: number, at: number, gain: number): SamplerVoice | null
-  /** Starts loading what `sounds` will strike, so it is in by the time they sound. */
-  need(sounds: readonly Sound[]): void
+  /** Starts loading what `sounds` will strike, so it is in by the time they sound; resolves once it is. */
+  need(sounds: readonly Sound[]): Promise<void>
   /**
    * Loads what the first notes need: the light piano whole, then the grand's mp layer from middle C
    * outwards; then fetches the grand's other files into the cache, one at a time, decoding none.
@@ -91,13 +91,17 @@ export function createInstruments(
       bassOf(instrument).start(key, velocity, at, gain * LEVEL.bass, destination),
     drum: (piece, velocity, at, gain) =>
       kitOf().start(piece, velocity, at, gain * LEVEL.drums, destination),
-    need(sounds) {
+    async need(sounds) {
+      const loads: Promise<void>[] = []
       for (const sound of sounds) {
-        if (sound.kind === 'drum') void kitOf().need(sound.piece, sound.velocity)
+        if (sound.kind === 'drum') loads.push(kitOf().need(sound.piece, sound.velocity))
         if (sound.kind !== 'note') continue
         const instrument = sound.instrument ?? 'piano'
-        void (instrument === 'piano' ? grand : bassOf(instrument)).need(sound.midi, sound.velocity)
+        loads.push(
+          (instrument === 'piano' ? grand : bassOf(instrument)).need(sound.midi, sound.velocity),
+        )
       }
+      await Promise.all(loads)
     },
     warm: () => (warmed ??= warmUp()),
   }

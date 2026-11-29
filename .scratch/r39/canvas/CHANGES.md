@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · Export › Audio (.wav) with its toast · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 4749780a · a chart section's name button stands in an h2 · ChordPlayer, ChordPlayerLaptop · v952

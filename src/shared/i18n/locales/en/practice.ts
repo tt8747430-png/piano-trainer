@@ -935,7 +935,15 @@ export const practice = {
       search: 'Search',
       shortcuts: 'Shortcuts',
     },
-    exportMenu: { label: 'Export', midi: 'MIDI', chart: 'Chart (.txt)' },
+    exportMenu: {
+      label: 'Export',
+      midi: 'MIDI',
+      chart: 'Chart (.txt)',
+      audio: 'Audio (.wav)',
+      making: 'Making the audio…',
+      made: 'Audio saved',
+      failed: 'Couldn’t make the audio. Check your connection and try again.',
+    },
     metronome: {
       label: 'Metronome',
       on: 'Metronome: on',

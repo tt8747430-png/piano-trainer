@@ -82,6 +82,8 @@ export function createFakeAudio(): FakeAudio {
     notesTo(output) {
       notesOut = output
     },
+    // The fake renders nothing: an export says it could not make the audio.
+    bounce: () => Promise.resolve(null),
     loadRecording(src) {
       loadedRecordings.push(src)
     },

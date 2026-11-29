@@ -72,6 +72,11 @@ export interface AudioOutput {
    * and a recording stay in the browser, and so does the live voice; null: the browser again.
    */
   notesTo(output: NoteOutput | null): void
+  /**
+   * Renders `sounds` (their `at` from 0) offline into `seconds` of audio, each as loud as `gain`
+   * says, on the instruments the screen plays: null where the browser cannot render.
+   */
+  bounce(sounds: readonly Sound[], seconds: number, gain?: SoundGain): Promise<AudioBuffer | null>
   /** Readies a recording (fetched whole) so a Play can start it at once. */
   loadRecording(src: string): void
   /**

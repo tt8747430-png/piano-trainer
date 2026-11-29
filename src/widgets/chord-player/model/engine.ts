@@ -261,6 +261,34 @@ function arranged(plan: PlayPlan, last: Arranged | null): Arranged {
   }
 }
 
+/**
+ * The sheet once through as the band plays it, for an audio file: every sound from its start, each
+ * at its part's level, and how long it lasts with the last chord ringing out.
+ */
+export function bandSounds(plan: PlayPlan): {
+  readonly sounds: readonly Sound[]
+  readonly seconds: number
+  readonly gain: (sound: Sound) => number
+} {
+  const { band, windows, style } = arranged(plan, null)
+  const seconds = (ticks: Tick) => (ticks * 60) / (plan.tempo * TICKS_PER_BEAT)
+  const sounds = windows.flatMap((window, at) => {
+    const from = seconds(window.from)
+    return windowSounds(
+      band,
+      window,
+      seconds,
+      style.swing,
+      at === windows.length - 1 ? TAIL : 0,
+    ).map((sound) => ({ ...sound, at: sound.at + from }))
+  })
+  return {
+    sounds,
+    seconds: seconds(band.totalTicks) + TAIL,
+    gain: (sound) => mixGain(plan.settings, sound),
+  }
+}
+
 /** General MIDI's drum keys (channel 10), voice for voice. */
 const DRUM_KEYS: Readonly<Record<DrumVoice, number>> = {
   kick: 36,

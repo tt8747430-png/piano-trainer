@@ -121,7 +121,9 @@ import {
   type MenuAction,
 } from '@/shared/ui'
 import { boxName } from '../model/box-name'
-import { bandMidi, type BoxPlace } from '../model/engine'
+import { useServices } from '@/shared/lib/services'
+import { wavFile } from '@/shared/lib/wav'
+import { bandMidi, bandSounds, type BoxPlace } from '../model/engine'
 import { keyChords } from '../model/key-chords'
 import { KEYS_PX } from '../model/keys-px'
 import {
@@ -282,6 +284,7 @@ export function ChordPlayer({
   const openShortcuts = useOpenShortcuts()
   const sheets = useChordSheetsStoreApi()
   const { t } = useTranslation(['practice', 'common', 'player'])
+  const { audio } = useServices()
   const locale = useLocale()
   const keyName = useKeyName()
   const patterns = usePatternBook()
@@ -599,26 +602,36 @@ export function ChordPlayer({
         ? t('chordPlayer.unsaved')
         : t('chordPlayer.saved')
 
+  /** The sheet as the band plays it, for a file. */
+  const playPlan = () => ({
+    sheet: shown,
+    style,
+    tempo: entry.tempo,
+    settings: entry.settings,
+    block: prefs.voicing === 'block',
+  })
   const exportMidi = () =>
     downloadFile(
-      bandMidi(
-        {
-          sheet: shown,
-          style,
-          tempo: entry.tempo,
-          settings: entry.settings,
-          block: prefs.voicing === 'block',
-        },
-        name,
-        {
-          piano: t('chordPlayer.settings.piano'),
-          bass: t('chordPlayer.settings.bass'),
-          drums: t('chordPlayer.settings.drums'),
-        },
-      ),
+      bandMidi(playPlan(), name, {
+        piano: t('chordPlayer.settings.piano'),
+        bass: t('chordPlayer.settings.bass'),
+        drums: t('chordPlayer.settings.drums'),
+      }),
       midiFileName(name, entry.tempo),
       'audio/midi',
     )
+  // Musicca's Download as audio: the band once through, rendered offline on the instruments it plays.
+  const exportAudio = async () => {
+    say(t('chordPlayer.exportMenu.making'))
+    const { sounds, seconds, gain } = bandSounds(playPlan())
+    const rendered = await audio.bounce(sounds, seconds, gain).catch(() => null)
+    if (!rendered) return say(t('chordPlayer.exportMenu.failed'))
+    const channels = Array.from({ length: rendered.numberOfChannels }, (_, at) =>
+      rendered.getChannelData(at),
+    )
+    downloadFile(wavFile(channels, rendered.sampleRate), `${fileTitle(name)}.wav`, 'audio/wav')
+    say(t('chordPlayer.exportMenu.made'))
+  }
   const exportChart = () =>
     downloadFile(
       new TextEncoder().encode(
@@ -708,6 +721,11 @@ export function ChordPlayer({
       items: [
         { key: 'export-midi', label: t('chordPlayer.exportMenu.midi'), onSelect: exportMidi },
         { key: 'export-chart', label: t('chordPlayer.exportMenu.chart'), onSelect: exportChart },
+        {
+          key: 'export-audio',
+          label: t('chordPlayer.exportMenu.audio'),
+          onSelect: () => void exportAudio(),
+        },
       ],
     },
     {
@@ -1298,6 +1316,10 @@ export function ChordPlayer({
                 <SettingsGroup flush>
                   <RowButton title={t('chordPlayer.exportMenu.midi')} onClick={exportMidi} />
                   <RowButton title={t('chordPlayer.exportMenu.chart')} onClick={exportChart} />
+                  <RowButton
+                    title={t('chordPlayer.exportMenu.audio')}
+                    onClick={() => void exportAudio()}
+                  />
                 </SettingsGroup>
               ),
             }}

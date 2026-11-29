@@ -576,6 +576,8 @@ export function createWebAudioOutput({
   let context: AudioContext | null | undefined
   /** The recorded instruments: the grand, the light piano, the basses and the kit. */
   let instruments: Instruments | null = null
+  /** The context's sample loader: its decoded sets serve an offline render too. */
+  let samples: SampleLoader | null = null
   const voices = new Set<Voice>()
   const recorded = createRecordedSounds(loadSound)
   /**
@@ -610,7 +612,8 @@ export function createWebAudioOutput({
       if (context) {
         context.onstatechange = wake
         void recorded.ready(context)
-        instruments = createInstruments(context, loadSamples(context), outputOf(context))
+        samples = loadSamples(context)
+        instruments = createInstruments(context, samples, outputOf(context))
       }
     }
     return context
@@ -640,6 +643,7 @@ export function createWebAudioOutput({
     held.clear()
     context = undefined
     instruments = null
+    samples = null
     stalled = false
     ran = false
     watched = null
@@ -820,6 +824,31 @@ export function createWebAudioOutput({
   })
 
   return {
+    async bounce(sounds, seconds, gain = () => 1) {
+      const live = openContext()
+      const loader = samples
+      if (!live || !loader || typeof OfflineAudioContext === 'undefined') return null
+      const offline = new OfflineAudioContext(
+        2,
+        Math.ceil(seconds * live.sampleRate),
+        live.sampleRate,
+      )
+      const band = createInstruments(offline, loader, offline.destination)
+      await band.need(sounds)
+      for (const sound of sounds) {
+        const level = gain(sound)
+        if (level <= 0) continue
+        if (sound.kind === 'note') {
+          const instrument = sound.instrument ?? 'piano'
+          const voice =
+            instrument === 'piano'
+              ? band.piano(sound.midi, sound.velocity, sound.at, level)
+              : band.bass(instrument, sound.midi, sound.velocity, sound.at, level)
+          voice?.release(sound.at + sound.duration)
+        } else if (sound.kind === 'drum') band.drum(sound.piece, sound.velocity, sound.at, level)
+      }
+      return offline.startRendering()
+    },
     async unlock() {
       const audio = startContext()
       // With no gesture behind it (a sound as a screen opens), resuming could only fail; a refusal
@@ -850,7 +879,7 @@ export function createWebAudioOutput({
       if (heldBack(audio)) void audio.resume().catch(none)
       const start = at ?? audio.currentTime + PLAY_DELAY
       // What the sounds strike is fetched as they are scheduled: in by the time they sound.
-      instruments?.need(sounds)
+      void instruments?.need(sounds)
       lookahead.add(sounds, start, gain)
       return keys.add(sounds, start)
     },

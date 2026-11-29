@@ -915,7 +915,15 @@ export const practice: LocaleResources['practice'] = {
       search: 'Поиск',
       shortcuts: 'Клавиши',
     },
-    exportMenu: { label: 'Экспорт', midi: 'MIDI', chart: 'Схема (.txt)' },
+    exportMenu: {
+      label: 'Экспорт',
+      midi: 'MIDI',
+      chart: 'Схема (.txt)',
+      audio: 'Аудио (.wav)',
+      making: 'Записываю аудио…',
+      made: 'Аудио сохранено',
+      failed: 'Не удалось записать аудио. Проверьте подключение и попробуйте снова.',
+    },
     metronome: {
       label: 'Метроном',
       on: 'Метроном: включён',
