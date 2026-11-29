@@ -931,7 +931,7 @@ export const practice: LocaleResources['practice'] = {
     keyChordTip: 'Нажмите или перетащите в такт',
     arranger: {
       title: '{{name}} на Genos',
-      tag: '{{name}} на Genos: {{marks}}',
+      tag: '{{marks}}, {{name}} на Genos',
       unset: 'Genos',
       none: 'Нет',
       intro: 'Intro {{n}}',

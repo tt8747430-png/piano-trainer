@@ -951,7 +951,7 @@ export const practice = {
     keyChordTip: 'Tap or drag into a bar',
     arranger: {
       title: '{{name}} on the Genos',
-      tag: '{{name}} on the Genos: {{marks}}',
+      tag: '{{marks}}, {{name}} on the Genos',
       unset: 'Genos',
       none: 'None',
       intro: 'Intro {{n}}',

@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a section's Genos chip named by its marks first; the board's Genos minimized state keeps only the Genos's size (R76's layout keys and comment gone, nothing drawn changes) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-29 · (this commit) · the chord sheet's Root, Quality and Bass note named value first (G, Root), as the app's · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
