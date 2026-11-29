@@ -5,7 +5,7 @@ import type { MusicView } from '@/entities/settings'
 import { usePieceInversions } from '@/features/choose-diagram-inversion'
 import { chordSummary } from '@/features/practice'
 import { useKeyName } from '@/shared/i18n'
-import type { Performance } from '@/shared/lib/arrangement'
+import type { PerformedChord, Performance } from '@/shared/lib/arrangement'
 import { SheetTitle } from '@/shared/ui'
 import { ChordChart } from '@/widgets/chord-chart'
 import { PrintedDiagrams } from '@/widgets/chord-diagrams'
@@ -41,6 +41,7 @@ export function SongPrint({
   headings,
   tempo,
   sheet,
+  chartName,
   onDone,
 }: {
   view: MusicView
@@ -51,12 +52,25 @@ export function SongPrint({
   tempo: number
   /** How the sheet music prints; only the sheet music view has it (the Chord player prints its Grid). */
   sheet?: PrintedSheet
+  /** How the Grid names each chord, where the chart is written otherwise (the Chord player's Numerals, Nashville). */
+  chartName?: (chord: PerformedChord) => string
   onDone: () => void
 }) {
   const { t } = useTranslation('music')
   const keyName = useKeyName()
   const chosen = usePieceInversions()?.chosen
   const chords = useMemo(() => chordSummary(performance, chosen), [performance, chosen])
+  // The Grid in the chart's own names; the diagrams keep the chords' names, as their keys show them.
+  const charted = useMemo(
+    () =>
+      chartName
+        ? {
+            ...performance,
+            chords: performance.chords.map((chord) => ({ ...chord, symbol: chartName(chord) })),
+          }
+        : performance,
+    [performance, chartName],
+  )
   // Asked once, as all of it is drawn.
   const asked = useRef(false)
   const ready = useCallback(() => {
@@ -99,7 +113,7 @@ export function SongPrint({
             <ChordChart
               tap="print"
               rowBeats={PRINTED_ROW}
-              performance={performance}
+              performance={charted}
               headings={headings}
               playing={null}
             />

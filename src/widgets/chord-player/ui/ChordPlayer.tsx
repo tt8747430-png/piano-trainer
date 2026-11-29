@@ -614,6 +614,14 @@ export function ChordPlayer({
         : null,
     [printing, shown, patterns],
   )
+  // Printed as the chart is written: Numerals or Nashville where Written as says so.
+  const printedName = useMemo(
+    () =>
+      prefs.names === 'chords'
+        ? undefined
+        : (chord: Chord) => boxName(chord, shown.key, prefs.names),
+    [prefs.names, shown.key],
+  )
   const toProgressions = () => {
     if (!numerals) return
     saveProgression(practiceLibrary, {
@@ -1251,6 +1259,7 @@ export function ChordPlayer({
           title={name}
           performance={printed}
           tempo={entry.tempo}
+          {...(printedName ? { chartName: printedName } : {})}
           headings={shown.sections.map(
             (section) =>
               t(`chordPlayer.sections.${section.kind}`) +
