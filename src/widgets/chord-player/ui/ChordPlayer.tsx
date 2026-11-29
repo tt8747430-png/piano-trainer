@@ -285,6 +285,7 @@ export function ChordPlayer({
   const sheets = useChordSheetsStoreApi()
   const { t } = useTranslation(['practice', 'common', 'player'])
   const { audio } = useServices()
+  const making = useRef(false)
   const locale = useLocale()
   const keyName = useKeyName()
   const patterns = usePatternBook()
@@ -622,9 +623,17 @@ export function ChordPlayer({
     )
   // Musicca's Download as audio: the band once through, rendered offline on the instruments it plays.
   const exportAudio = async () => {
+    // A second press while the first renders makes nothing more: the first file is coming.
+    if (making.current) return
+    making.current = true
     say(t('chordPlayer.exportMenu.making'))
     const { sounds, seconds, gain } = bandSounds(playPlan())
-    const rendered = await audio.bounce(sounds, seconds, gain).catch(() => null)
+    const rendered = await audio
+      .bounce(sounds, seconds, gain)
+      .catch(() => null)
+      .finally(() => {
+        making.current = false
+      })
     if (!rendered) return say(t('chordPlayer.exportMenu.failed'))
     const channels = Array.from({ length: rendered.numberOfChannels }, (_, at) =>
       rendered.getChannelData(at),
