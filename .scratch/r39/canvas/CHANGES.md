@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · 60844d2e · Key's grid names a key as the key is named (D♭ major), the board's keys F♯ for G♭; the kit's rootGrid takes names (every board's script) · every board · pending
+
 ## Changes
 
 - 2026-11-29 · a7ed6e5a · the chord symbol field takes autocorrect off and enterkeyhint done, as the app · ChordPlayer, ChordPlayerLaptop · v939
