@@ -11,8 +11,12 @@ export const TOAST_MS = 6000
  * something since changed), and its action, once taken, closes it.
  */
 export function say(line: string, action?: { label: string; onClick: () => void }): void {
-  toast.close()
+  // What a wait ends in turns its toast in place; anything else replaces the toast before it.
+  const after = waiting
+  waiting = undefined
+  if (!after) toast.close()
   const id = toast.add({
+    ...(after ? { id: after } : {}),
     title: line,
     timeout: TOAST_MS,
     priority: 'low',
@@ -32,12 +36,24 @@ export function say(line: string, action?: { label: string; onClick: () => void 
 
 /**
  * Says what is under way (Making the audio…) until the next toast takes its place: a wait longer
- * than a toast's few seconds is still said, and what it ends in (made, or failed) replaces it.
+ * than a toast's few seconds is still said, and what it ends in (made, or failed) turns the same
+ * toast in place, never a second one crossing it.
  */
 export function sayWhile(line: string): void {
   toast.close()
-  toast.add({ title: line, timeout: 0, priority: 'low' })
+  const id = toast.add({
+    title: line,
+    timeout: 0,
+    priority: 'low',
+    onClose: () => {
+      if (waiting === id) waiting = undefined
+    },
+  })
+  waiting = id
 }
+
+/** The toast saying what is under way, while it shows. */
+let waiting: string | undefined
 
 /** Says what was just done, with Undo, the one word every such toast carries, taking it back. */
 export function sayUndo(line: string, undo: () => void): void {
