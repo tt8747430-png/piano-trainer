@@ -528,8 +528,9 @@ async function analyse(page, scr, phone) {
   for (const g of document.querySelectorAll('[role=toolbar], [role=menu], [role=tablist], [role=radiogroup], nav, header')) {
     if (!vis(g)) continue
     const n = [...g.querySelectorAll('button, a[href], [role=menuitem], [role=tab], [role=radio]')].filter(vis).length
-    // a menu split by its separators is as many choices as its largest group
-    const run = g.matches('[role=menu]') ? Math.max(0, ...[...g.querySelectorAll('[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=separator], hr')].filter((e) => e.closest('[role=menu]') === g && (e.matches('[role=separator], hr') || vis(e))).reduce((runs, e) => (e.matches('[role=separator], hr') ? [...runs, 0] : [...runs.slice(0, -1), (runs.at(-1) ?? 0) + 1]), [0])) : n
+    // a menu or radio group split by separators or headings is as many choices as its largest group
+    const SPLIT = '[role=separator], hr, h2, h3, h4, h5, h6, [role=heading]'
+    const run = g.matches('[role=menu], [role=radiogroup]') ? Math.max(0, ...[...g.querySelectorAll(`[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio], [role=radio], ${SPLIT}`)].filter((e) => e.closest('[role=menu], [role=radiogroup]') === g && (e.matches(SPLIT) || vis(e))).reduce((runs, e) => (e.matches(SPLIT) ? [...runs, 0] : [...runs.slice(0, -1), (runs.at(-1) ?? 0) + 1]), [0])) : n
     if (run > 7 && !g.matches('nav')) notes.push(`Hick: “${(g.getAttribute('aria-label') || g.tagName).slice(0, 24)}” offers ${n} choices at once: group them, or fold the rare ones`)
   }
   // ── Von Restorff: one honey act per screen (the accent on more than one control is two focal points).

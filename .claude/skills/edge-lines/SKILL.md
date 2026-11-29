@@ -66,8 +66,8 @@ It judges those relations too (PROBLEM or NOTE):
 - targets side by side 2–7 apart edge to edge (NOTE): 8 apart, or one joined row (0–1 apart, or inside one toolbar,
   tab row, radio group or nav capsule), never in between (laws, A phone is not a small laptop 4); a target under
   another layer at its centre (a chart's tile scrolled under docked keys) is no one's neighbour;
-- Hick: more than seven choices at once in one bar, menu, tab row or radio group (a menu counted by its largest
-  group between separators, its open submenu apart; a menu is a layer, never a lone card);
+- Hick: more than seven choices at once in one bar, menu, tab row or radio group (a menu or radio group counted by
+  its largest group between separators or headings, an open submenu apart; a menu is a layer, never a lone card);
 - Von Restorff: more than one honey act on a screen;
 - contrast: text under 4.5:1 (3:1 when large);
 - similarity: pills, round buttons or rounded controls of one screen at near-miss heights (1–6px apart).
