@@ -42,7 +42,9 @@ export function ChordPlayerPage() {
         name={page.saving ?? ''}
         maxLength={SHEET_NAME_MAX}
         onName={page.setSaving}
-        createLabel={t('chordPlayer.save.create')}
+        createLabel={t(
+          page.shareAfterSave ? 'chordPlayer.save.andShare' : 'chordPlayer.save.create',
+        )}
         onCreate={() => page.saveAs(page.saving ?? '')}
       />
     </>

@@ -186,6 +186,8 @@ export function useChordPlayerPage() {
       setSaving(scratchName ?? '')
     },
     saved,
+    /** Save as was opened by Share: its button says Save and share. */
+    shareAfterSave,
     sharing,
     setSharing,
     closeSaving() {

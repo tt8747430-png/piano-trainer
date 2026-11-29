@@ -855,6 +855,7 @@ export const practice = {
       title: 'Save as my chord sheet',
       name: 'Name',
       create: 'Save',
+      andShare: 'Save and share',
       full: 'My chord sheets are full: delete one first.',
       saved: 'Saved {{name}}',
     },

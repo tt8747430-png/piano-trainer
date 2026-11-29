@@ -828,6 +828,7 @@ export const practice: LocaleResources['practice'] = {
       title: 'Сохранить в мои сетки',
       name: 'Название',
       create: 'Сохранить',
+      andShare: 'Сохранить и поделиться',
       full: 'Мои сетки заполнены: сначала удалите одну.',
       saved: 'Сохранено: {{name}}',
     },
