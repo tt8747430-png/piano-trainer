@@ -240,6 +240,8 @@ const RAIL: readonly {
 const FIRST_CHORD: BoxPlace = { section: 0, index: 0 }
 /** The foot's height, which the toasts stand clear of. */
 const FOOT = { block: '--docked' }
+/** The Genos in full floating over a phone's chart on its side: its height, which the chart's end clears. */
+const OVER = { block: '--genos-over' }
 /** How long a chord changed in its sheet sounds: a beat at 80. */
 const HEARD_MS = 750
 
@@ -312,6 +314,8 @@ export function ChordPlayer({
   /** The screen's foot (the Genos row and the keys): its height is `--docked`, so a toast stands over it. */
   const [foot, setFoot] = useState<HTMLDivElement | null>(null)
   useRootSize(foot, FOOT)
+  const [over, setOver] = useState<HTMLDivElement | null>(null)
+  useRootSize(over, OVER)
   /** The section whose arranger sheet is open. */
   const [tagged, setTagged] = useState<number | null>(null)
   const [dialog, setDialog] = useState<{
@@ -905,6 +909,8 @@ export function ChordPlayer({
               'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto *:shrink-0',
               // The chart's first head on the panel head's line (its row 74 to 118, the titles level), 40 in, as the board's.
               laptop ? 'px-10 pt-2.5 pb-6' : 'px-4 pt-4 pb-6',
+              // The Genos in full floats over its foot: its end clears it, 8 under it and the chart's own 24.
+              genosFloats && 'pb-[calc(var(--genos-over)+32px)]',
             )}
           >
             {laptop ? null : (
@@ -999,7 +1005,9 @@ export function ChordPlayer({
             ) : null}
             {genosFloats ? (
               <div className="relative z-30 h-0 shrink-0">
-                <div className="absolute inset-x-4 bottom-2">{genosStrip('full', 'phone')}</div>
+                <div ref={setOver} className="absolute inset-x-4 bottom-2">
+                  {genosStrip('full', 'phone')}
+                </div>
               </div>
             ) : null}
             {genosOn && !laptop && !side ? (
