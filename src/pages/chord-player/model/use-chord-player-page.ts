@@ -151,8 +151,8 @@ export function useChordPlayerPage() {
     setKeysShown: (shown: boolean) => setSearch({ keys: shown ? undefined : 'off' }),
     saving,
     setSaving,
-    /** Save as my chord sheet, its name the sheet in hand's where it came named. */
-    startSaving: () => setSaving(scratchName ?? ''),
+    /** Save as my chord sheet, its name the one the sheet shows (New chord sheet, a song's title). */
+    startSaving: () => setSaving(name),
     /**
      * New sheet, at once: the sheet in hand gives way to a new one, and Undo puts it back, with the sheet
      * that was open (a loss that can be undone is never asked about).
@@ -183,7 +183,7 @@ export function useChordPlayerPage() {
     share() {
       if (saved) return setSharing(true)
       setShareAfterSave(true)
-      setSaving(scratchName ?? '')
+      setSaving(name)
     },
     saved,
     /** Save as was opened by Share: its button says Save and share. */

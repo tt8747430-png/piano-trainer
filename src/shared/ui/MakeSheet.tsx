@@ -9,8 +9,8 @@ import { useClearsToast } from './use-clears-toast'
 /**
  * What makes something new (the canvas's NEWNAME and its New song, Record and Import sheets): on a
  * phone the app's bottom sheet, its title centred and Cancel at its right; on a laptop the same
- * header and body as a dialog centred on the screen (`_LAPSHEET`: 22 corners, 20 at its sides), 480
- * wide for a name alone as for a form of several parts, as every board's. A toast left from before goes
+ * header and body as a dialog centred on the screen (the kit's LAPSHEET: 22 corners, 20 at its sides and
+ * foot, Cancel 16 under its top), 440 wide for a name alone as for a form of several parts, as every board's. A toast left from before goes
  * as it opens, on a laptop as on a phone.
  */
 export function MakeSheet({
@@ -54,9 +54,9 @@ export function MakeSheet({
       <DialogContent
         showCloseButton={false}
         {...(initialFocus ? { initialFocus } : {})}
-        className="flex max-h-[86dvh] w-120 max-w-none flex-col gap-0 rounded-sheet bg-background p-0 text-base sm:max-w-none"
+        className="flex max-h-[86dvh] w-110 max-w-none flex-col gap-0 rounded-sheet bg-background p-0 text-base sm:max-w-none"
       >
-        <div className={cn(SHEET_HEAD, 'items-center px-5 pt-3 pb-2')}>
+        <div className={cn(SHEET_HEAD, 'items-center px-5 pt-4 pb-2')}>
           <DialogTitle className="col-start-2 text-center font-sans text-lg/5 font-semibold text-balance">
             {title}
           </DialogTitle>
@@ -64,10 +64,10 @@ export function MakeSheet({
             {dismiss === 'close' ? t('close') : t('confirm.cancel')}
           </DialogClose>
         </div>
-        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-5 pt-1 pb-6 *:shrink-0">
+        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-5 pt-1 pb-5 *:shrink-0">
           {children}
         </div>
-        {footer ? <div className="border-t border-hairline px-5 pt-4 pb-6">{footer}</div> : null}
+        {footer ? <div className="border-t border-hairline px-5 pt-4 pb-5">{footer}</div> : null}
       </DialogContent>
     </Dialog>
   )

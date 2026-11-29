@@ -295,7 +295,7 @@ grlm = (IF('isList', LTITLEBAR('Groups', IF('joinOk', f'<button type="button" on
         + IF('isGroup', PAGEHEAD_L('back', 'Groups', '') + WIDE(GPAGE_L, 1180))
         + IF('isFolder', PAGEHEAD_L('back', 'Shared with me') + WIDE(FPAGE.replace('Player.dc.html', 'PlayerLaptop.dc.html'), 704))
         + IF('isJoin', PAGEHEAD_L('back', 'Groups') + WIDE(JPAGE, 480)) + TOASTL)
-detail('Groups', 'Groups', GR_JS, grph, grlm, '', GR_SHEETS, LAPSHEET(GR_SHEETS, 460), 'Songs')
+detail('Groups', 'Groups', GR_JS, grph, grlm, '', GR_SHEETS, LAPSHEET(GR_SHEETS), 'Songs')
 print('r53 explore, groups ok')
 
 # ════ Folder and Archive: a folder, its settings, card style, archived; Archive; Trash ════

@@ -129,7 +129,7 @@ NCBODY = (f'{NAMEFIELD('Course name')}{LABELLED("Shelf", WCHIPS("ncShelves"))}{L
           f'<div style="display: flex">{BTN("Create", "mkCourse", "", "primary", 50)}</div>')
 NEWPICK = NEWMENU([('New lesson', 'newLesson'), ('New course', 'newCourse')])
 LSHEETS = BSHEET('pickOn', 'New', NEWPICK) + BSHEET('newOn', '{{newT}}', NEWBODY, 'Cancel') + BSHEET('ncOn', 'New course', NCBODY, 'Cancel')
-LPOPS = POPOVER('pickOn', 'New', NEWPICK, 'right: 60px; top: 300px', 300) + LAPSHEET(BSHEET('newOn', '{{newT}}', NEWBODY, 'Cancel'), 440) + LAPSHEET(BSHEET('ncOn', 'New course', NCBODY, 'Cancel'), 480)
+LPOPS = POPOVER('pickOn', 'New', NEWPICK, 'right: 60px; top: 300px', 300) + LAPSHEET(BSHEET('newOn', '{{newT}}', NEWBODY, 'Cancel'), 440) + LAPSHEET(BSHEET('ncOn', 'New course', NCBODY, 'Cancel'))
 
 # ═════ Learn, refactored (canvas 163; owner: "make proper refactor of the lessons and cources and the header and the
 # structure and organization"): one overview in Practice's shape (Continue, Levels, Courses, your own), a page per
@@ -234,7 +234,7 @@ clm2 = (SHOWSTATES('crStates') + f'<sc-if value="{{{{reading}}}}" hint-placehold
         f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 56px 40px; display: flex; flex-direction: column; gap: 20px"><div style="display: flex; flex-direction: column; gap: 20px">{cl2}</div></main>'
         f'{TOAST(28, laptop=True, hint='true')}')
 detail('LearnCourses', 'Courses', LEARN_JS, cph2, clm2, '', BSHEET('moreOn', 'Courses', MOREC) + BSHEET('infoOn', 'About the courses', INFOBODY) + BSHEET('ncOn', 'New course', NCBODY, 'Cancel'),
-       POPOVER('moreOn', 'Courses', MOREC, 'right: 28px; top: 56px', 300) + POPOVER('infoOn', 'About the courses', INFOBODY, 'right: 98px; top: 56px', 380) + LAPSHEET(BSHEET('ncOn', 'New course', NCBODY, 'Cancel'), 480), 'Learn')
+       POPOVER('moreOn', 'Courses', MOREC, 'right: 28px; top: 56px', 300) + POPOVER('infoOn', 'About the courses', INFOBODY, 'right: 98px; top: 56px', 380) + LAPSHEET(BSHEET('ncOn', 'New course', NCBODY, 'Cancel')), 'Learn')
 
 
 # ── Profile ──
