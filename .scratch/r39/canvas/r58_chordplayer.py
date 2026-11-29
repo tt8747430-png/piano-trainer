@@ -173,7 +173,7 @@ CP58 = CP58.replace("    return { ...common(st, set), draftOn:", r"""    const S
       chordRoots: octGrid(selRoot, (r) => { editSecs((x) => { const b = x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0]; b[selCi] = r + selSym.slice(selRoot.length); }, { pop: null }); }),
       qualChips: listOf([['', 'major'], ['m', 'minor'], '7', 'maj7', 'm7', 'sus4', 'sus2', ['°', 'diminished'], 'add9', '6'], selQ === 'dim' ? '°' : selQ, (q) => editSecs((x) => { x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0][selCi] = selRoot + q; }, { pop: null })),
       bassChips: listOf(selTones.map((n, i) => [i === 0 ? '' : n, i === 0 ? n + ' (root)' : n]), selBass, (b) => editSecs((x) => { x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0][selCi] = selSym.split('/')[0] + (b ? '/' + b : ''); }, { pop: null })),
-      suggest59: ['C', 'F', 'G', 'Am', 'Dm', 'G7', 'Em'].filter((c) => c !== selSym).map((c) => ({ ...SUP(c), pick: () => editSecs((x) => { x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0][selCi] = c; }) })), draftOn:""", 1)
+      suggest59: ['C', 'F', 'G', 'Am', 'Dm', 'G7', 'Em'].map((c) => trp(c, k)).filter((c) => c !== selSym).map((c) => ({ ...SUP(c), pick: () => editSecs((x) => { x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0][selCi] = c; }) })), draftOn:""", 1)
 assert CP58.count('sec59') == 2, 'R59 patch missed'
 
 def CHART59(cols, gap, bh, bf, plus, title=''):

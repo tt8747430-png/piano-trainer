@@ -5,6 +5,8 @@ each chord tapped to change it, the keys showing what sounds, nothing on screen 
 
 ## The rulings as they stand
 
+- **Suggested chords are the sheet's key's** (the loop, 2026-11-29). Why: every row shows what is true (owner-way, Port from the board's code), measured on the laptop board: with the sheet moved to D major, a chord's Suggested chords still read C F G Am Dm G⁷ Em, where the app gives the key's likeliest (`likeliestChords`: I IV V vi ii V⁷ iii), less the chord picked. The board moves them with the key: D G A Bm Em F♯m for A⁷ in D. Board.
+
 - **Quality names the diminished triad in words, as major and minor** (the loop, 2026-11-29). Why: choices side by side are the same kind of word (ux-writing, Voice and Language) and a label is read at a glance (scan-first 4), measured at 402: Quality's list and its button read major, minor, 7 … and a lone ° of 6 px on a 44 row. It reads diminished (ru уменьшённый) in the list and on the button; the chart, the tiles and Suggested chords keep the symbol B°. Board and app.
 
 - **A picker's list keeps above the keys the chord's sheet stands on** (the loop, 2026-11-29). Why: the keys stay in sight, lit with the chord, while it changes (the standing ruling on the chord's sheet), and nothing a layer offers lies under another (testing, What to look for), measured at 852×393: Quality's list opened as a popover from 5 to 388 while the keys stood over it from 313 (their layer 60, the popover's 50), so sus2 was cut and add9 and 6 lay under the keys. A layer opened inside a sheet that stands on the keys keeps their height clear as it keeps the safe area (`LayerFloor` in `useLayerPadding`): the list ends at 308 and scrolls inside. The section's sheet covers the keys, so its list may go over them. App.

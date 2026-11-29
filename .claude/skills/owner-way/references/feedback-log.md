@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player board's Suggested chords follow the key** (the loop, 2026-11-29). Why: moved to D major, the board still suggested C major's chords. Never again: a list drawn for the demo's state that a setting on the same board changes. Board.
 - **The Chord player's Quality says diminished** (the loop, 2026-11-29). Why: beside major and minor in words, the diminished triad was a lone ° on its row and button. Never again: one choice of a list a glyph while its neighbours are words. Board and app.
 - **The Chord player's picker lists keep above the keys on a phone on its side** (the loop, 2026-11-29). Why: Quality's popover ran under the keys the chord's sheet stands on, its last choices out of reach. Never again: a layer opened in a sheet that stands on something, left free to run under it. App.
 - **The Chord player board's pickers open their own layer, as the app's** (the loop, 2026-11-29). Why: the board unfolded Root, Quality, Bass note and Section inside the sheet where the app opens a sheet over it on a phone and a popover at the button on a laptop; and the kit's anchor let a tall popover run off the screen's top. Never again: a picker placed otherwise on the board than in the app, or a layer anchored off the screen. Board, every board's anchor.
