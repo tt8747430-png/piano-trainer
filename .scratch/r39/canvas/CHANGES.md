@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · 02837373 · the chord's and section's pickers open their own layer (a sheet over the chord's on a phone, a popover at the button on a laptop); the kit's anchor keeps a layer on the screen · every board · pending
 ## Changes
 
 - 2026-11-29 · b56202a9 · a chord's Quality and Bass note and a section's kind are the app's lists (the kit's LISTPICK; Bass note the chord's own tones), each pick takes; the keys light the chord picked, not its bar's first · every board · v941
