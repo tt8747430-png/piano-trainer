@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · ☰ honey and expanded on each of its pages, as the app's · ChordPlayer · **pending**
 ## Changes
 
 - 2026-11-29 · 8463b008 · the Shortcuts card and the Player's Search for an act 22 round, as every centred dialog; the boards rebuilt with the kit's pickers committed · every board · v945

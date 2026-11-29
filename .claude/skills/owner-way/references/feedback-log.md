@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player board's ☰ shows open on its pages** (the loop, 2026-11-29). Why: on Chart, Style and its other pages the board's ☰ fell back to ink where the app's stays honey. Never again: a trigger marked open for its list but not for the pages the list leads to. Board.
 - **The Shortcuts card is 22 round, as every centred dialog** (the loop, 2026-11-29). Why: the boards drew it and the Player's Search for an act 16, off the radius scale, where the app's centred layers are 22. Never again: a centred layer given a corner the scale does not have. Board (Chord player, Player, editor).
 - **The Chord player's picker sheets stand on the keys** (the loop, 2026-11-29). Why: at 393×695 Quality's sheet ran under the keys the chord's sheet stands on, its last choices out of reach. Never again: a sheet opened inside a sheet that stands on something, left to run to the screen's foot. App.
 - **The Chord player board's Duration dims at its ends** (the loop, 2026-11-29). Why: at 1 beat Shorter stayed live and did nothing, where the app's stepper dims it. Never again: a stepper drawn without its bounds. Board.
