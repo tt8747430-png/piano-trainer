@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's Audio (.wav) renders in seconds** (the loop, 2026-11-29). Why: the longest sheet ran past 400 s, every voice placed in the offline graph at once; struck 10 s ahead of the render it takes 4.3. Never again: a feature timed only on the demo song; time the longest content the app holds. App.
 - **The Chord player says Making the audio… until the file is made** (the loop, 2026-11-29). Why: on the longest sheet the band renders for minutes and the toast left after 6 s, the screen silent till the file came. Never again: a wait said in a toast that leaves before the wait ends; time the longest content, not the demo. Board and app (`sayWhile`).
 - **The Chord player exports its band as audio** (the loop, 2026-11-29). Why: Musicca's Download MP3 was proposed in the spec's reference table on 2026-11-11 and never drawn, though the owner asked for every Musicca feature. Never again: a reference table's take left undone; walk every take before calling an area finished. Board and app.
 - **The Chord player's sections are headings** (the loop, 2026-11-29). Why: a long chart's sections were buttons alone, nothing a reader could jump between. Never again: a page's parts named only by their buttons; and a heading wrapped round a control without its face checked (the theme sets h1–h3 in the serif, so Verse turned serif until `font-sans`). Board and app.

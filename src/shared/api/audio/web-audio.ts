@@ -108,6 +108,9 @@ function partials(context: AudioContext, frequency: number, filter: AudioNode, a
 const DAMPING = 0.04
 /** How long Stop takes to fade what sounds, in seconds. */
 const STOP_FADE = 0.015
+
+/** How much of a bounce is struck at once, in seconds: the voices of the stretch ahead. */
+const BOUNCE_STRETCH = 10
 /** How long after its damper falls a voice's oscillators stop. */
 const DAMPED = 0.25
 /** The soft pedal's low-pass: this many times the key's pitch, kept between these (Hz), gently. */
@@ -835,9 +838,9 @@ export function createWebAudioOutput({
       )
       const band = createInstruments(offline, loader, offline.destination)
       await band.need(sounds)
-      for (const sound of sounds) {
+      const strike = (sound: Sound) => {
         const level = gain(sound)
-        if (level <= 0) continue
+        if (level <= 0) return
         if (sound.kind === 'note') {
           const instrument = sound.instrument ?? 'piano'
           const voice =
@@ -846,6 +849,21 @@ export function createWebAudioOutput({
               : band.bass(instrument, sound.midi, sound.velocity, sound.at, level)
           voice?.release(sound.at + sound.duration)
         } else if (sound.kind === 'drum') band.drum(sound.piece, sound.velocity, sound.at, level)
+      }
+      // Every voice in the graph costs each block rendered, sounding or not, so a long band struck
+      // all at once renders for minutes: the voices go in a stretch at a time, as the render reaches it.
+      const byTime = [...sounds].sort((a, b) => a.at - b.at)
+      let next = 0
+      const strikeUntil = (end: number) => {
+        for (let sound = byTime[next]; sound && sound.at < end; sound = byTime[++next])
+          strike(sound)
+      }
+      strikeUntil(BOUNCE_STRETCH)
+      for (let at = BOUNCE_STRETCH; at < seconds; at += BOUNCE_STRETCH) {
+        void offline.suspend(at).then(() => {
+          strikeUntil(at + BOUNCE_STRETCH)
+          return offline.resume()
+        })
       }
       return offline.startRendering()
     },

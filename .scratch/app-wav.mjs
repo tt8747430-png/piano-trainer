@@ -11,7 +11,7 @@ await p.getByText(process.env.SONG || 'Twinkle', { exact: false }).first().click
 await name().click(); await p.waitForTimeout(500)
 await p.getByRole('menuitem', { name: /^Export/ }).click(); await p.waitForTimeout(500)
 const t0 = Date.now()
-const dl = p.waitForEvent('download', { timeout: 400000 })
+const dl = p.waitForEvent('download', { timeout: 120000 })
 await p.getByRole('menuitem', { name: /Audio/ }).click()
 await p.waitForTimeout(300); await p.screenshot({ path: out })
 const d = await dl; const path = out.replace('.png', '.wav'); await d.saveAs(path)
