@@ -28,7 +28,8 @@ export function SectionSheet({
   const name = t(`chordPlayer.sections.${section.kind}`)
   return (
     <Sheet at={{ width: 'w-95', tall: 176 }} open={open} onOpenChange={onOpenChange}>
-      <SheetContent title={name}>
+      {/* On a phone on its side, the half away from the section's head, which starts each row. */}
+      <SheetContent aside="end" title={name}>
         <div className="flex flex-col gap-4 lg:gap-3">
           <SheetCard>
             <SheetRow label={t('chordPlayer.section')}>

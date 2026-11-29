@@ -1003,9 +1003,9 @@ export function ChordPlayer({
                 <div className="w-full max-w-140">{genosStrip('compact', 'dock')}</div>
               </div>
             ) : null}
-            {/* Full steps aside while a chord's sheet is open: under the scrim it cannot be pressed, and
-                it would lie over the chord the sheet edits. */}
-            {genosFloats && dialog === null ? (
+            {/* Full steps aside while a sheet over the chart is open (a chord's, a section's, its Genos
+                marks): under the scrim it cannot be pressed, and it would lie over what the sheet edits. */}
+            {genosFloats && dialog === null && opened === null && tagged === null ? (
               <div className="relative z-30 h-0 shrink-0">
                 <div ref={setOver} className="absolute inset-x-4 bottom-2">
                   {genosStrip('full', 'phone')}

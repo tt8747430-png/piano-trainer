@@ -58,7 +58,8 @@ export function ArrangerSheet({
   }
   return (
     <Sheet at={{ width: 'w-115', tall: 460 }} open={open} onOpenChange={onOpenChange}>
-      <SheetContent title={t('chordPlayer.arranger.title', { name })}>
+      {/* On a phone on its side, the half away from the section's head, which starts each row. */}
+      <SheetContent aside="end" title={t('chordPlayer.arranger.title', { name })}>
         <div className="flex flex-col gap-6">
           {first ? (
             <SheetSection title={t('chordPlayer.arranger.introLabel')}>
