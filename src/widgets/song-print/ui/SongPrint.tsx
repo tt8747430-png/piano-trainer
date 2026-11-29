@@ -44,7 +44,8 @@ export function SongPrint({
   title: string
   performance: Performance
   headings: readonly string[]
-  sheet: PrintedSheet
+  /** How the sheet music prints; only the sheet music view has it (the Chord player prints its Grid). */
+  sheet?: PrintedSheet
   onDone: () => void
 }) {
   const chosen = usePieceInversions()?.chosen
@@ -68,7 +69,7 @@ export function SongPrint({
   }, [view, ready])
   return createPortal(
     <div data-slot="song-print" className="hidden text-foreground print:block">
-      {view === 'sheet' ? (
+      {view === 'sheet' && sheet ? (
         <PrintedScore
           performance={performance}
           title={title}

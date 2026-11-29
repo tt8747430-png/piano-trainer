@@ -53,6 +53,7 @@ import {
 } from '@/shared/lib'
 import {
   addSection,
+  arrange,
   duplicateChord,
   duplicateSection,
   insertChord,
@@ -71,7 +72,9 @@ import {
   sectionChords,
   setChord,
   sheetChart,
+  sheetToChart,
   withSection,
+  writtenOrder,
   type ChordSheet,
   type ReadChart,
   type SheetSection as Section,
@@ -89,6 +92,7 @@ import {
 } from '@/shared/lib/music'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { useSearchPalette } from '@/widgets/search-palette'
+import { SongPrint } from '@/widgets/song-print'
 import {
   ActionMenu,
   Band,
@@ -267,7 +271,7 @@ export function ChordPlayer({
   const palette = useSearchPalette()
   const openShortcuts = useOpenShortcuts()
   const sheets = useChordSheetsStoreApi()
-  const { t } = useTranslation(['practice', 'common'])
+  const { t } = useTranslation(['practice', 'common', 'player'])
   const locale = useLocale()
   const keyName = useKeyName()
   const patterns = usePatternBook()
@@ -528,6 +532,19 @@ export function ChordPlayer({
       `${fileTitle(name)}.txt`,
       'text/plain;charset=utf-8',
     )
+  // Print (the Player's, Chordify's Export to PDF): the chart as written, each section once under its
+  // name and times through, as the Player's Grid prints, then its chords as diagrams.
+  const [printing, setPrinting] = useState(false)
+  const printed = useMemo(
+    () =>
+      printing
+        ? arrange(sheetToChart(shown, writtenOrder(shown)), {
+            tonic: shown.key.tonic,
+            pattern: patterns.require('block').pattern,
+          })
+        : null,
+    [printing, shown, patterns],
+  )
   const toProgressions = () => {
     if (!numerals) return
     saveProgression(practiceLibrary, {
@@ -585,6 +602,15 @@ export function ChordPlayer({
         { key: 'export-midi', label: t('chordPlayer.exportMenu.midi'), onSelect: exportMidi },
         { key: 'export-chart', label: t('chordPlayer.exportMenu.chart'), onSelect: exportChart },
       ],
+    },
+    {
+      key: 'print',
+      group: 'file',
+      unnamed: true,
+      label: t('player:print'),
+      // A sheet with no chord prints nothing but its name.
+      hidden: !hasChords,
+      onSelect: () => setPrinting(true),
     },
     {
       key: 'import-chart',
@@ -1147,6 +1173,19 @@ export function ChordPlayer({
         </PhoneBand>
       )}
       {chart}
+      {printed ? (
+        <SongPrint
+          view="grid"
+          title={name}
+          performance={printed}
+          headings={shown.sections.map(
+            (section) =>
+              t(`chordPlayer.sections.${section.kind}`) +
+              (section.repeats === 1 ? '' : ` ×${section.repeats}`),
+          )}
+          onDone={() => setPrinting(false)}
+        />
+      ) : null}
 
       {dialog && dialogChord ? (
         <ChordDialog

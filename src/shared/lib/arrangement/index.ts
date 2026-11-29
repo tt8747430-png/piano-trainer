@@ -33,6 +33,7 @@ export {
   setChord,
   SHEET_METERS,
   sheetToChart,
+  writtenOrder,
   chartToSheet,
   transposeSheet,
   VARIATIONS,

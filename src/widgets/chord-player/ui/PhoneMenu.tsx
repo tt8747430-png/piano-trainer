@@ -10,6 +10,7 @@ import {
   Link,
   ListMusic,
   ListPlus,
+  Printer,
   Shuffle,
   type LucideIcon,
 } from 'lucide-react'
@@ -65,6 +66,7 @@ const PROGRESSION_ACTS = new Set(['to-progressions', 'progressions'])
 const FILE_ICONS: Readonly<Record<string, LucideIcon>> = {
   share: Link,
   export: ArrowDownToLine,
+  print: Printer,
   'import-chart': ArrowUpFromLine,
   randomize: Shuffle,
   'to-progressions': ListPlus,
@@ -74,7 +76,7 @@ const FILE_ICONS: Readonly<Record<string, LucideIcon>> = {
 /**
  * ☰ on a phone: a drawer from the foot (a choice made over the chart keeps the chart in sight), the
  * sheet's name its title; the sheet's places as rows (Style, Key, Tempo, Chart, MIDI), each opening in
- * the same drawer with ‹ back to the list; then the file's acts (Share…, Export ›, Import chart…,
+ * the same drawer with ‹ back to the list; then the file's acts (Share…, Export ›, Print, Import chart…,
  * Randomize chords) and the progressions' two. Playback options, sound included, opens from the
  * transport's speaker alone; the chart's + and a chord's Suggested chords add chords, so no palette.
  */

@@ -494,6 +494,10 @@ export function playOrder(sheet: ChordSheet): PlayedBar[] {
   return played
 }
 
+/** The sheet's bars as written: each section once, as a chart prints it. */
+export const writtenOrder = (sheet: ChordSheet): PlayedBar[] =>
+  playOrder({ ...sheet, sections: sheet.sections.map((section) => ({ ...section, repeats: 1 })) })
+
 /**
  * A chart of the bars as played (`arrange`'s input), the sheet's play order unless given: each
  * section's each time round a section of it, four bars a line.
