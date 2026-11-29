@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's Genos lamps keep their gap at 393** (the loop, 2026-11-29). Why: a 44 minimum in narrower grid cells pushed the lamps into their gaps, 1 apart. Never again: a minimum width inside a grid's fixed share, unchecked at the smaller phone; a reach past the edge keeps 44 instead. App.
 - **A picker's list rows 2 apart in the app too** (the loop, 2026-11-29). Why: `MenuPicker`'s gap sat on the listbox while its rows sit in a group, so they touched where the board draws them 2 apart. Never again: a spacing class on a wrapper that is not the rows' parent, taken as applied without measuring. App.
 - **The Chord player board's picker sheets stand on the keys** (the loop, 2026-11-29). Why: they ran over the keys and the chord the app keeps in sight. Never again: a fix made in the app and not drawn on the board in the same turn. Board; the kit's BSHEET takes `foot` and `z` in place of two `.replace()` patches.
 - **The Chord player board's ☰ shows open on its pages** (the loop, 2026-11-29). Why: on Chart, Style and its other pages the board's ☰ fell back to ink where the app's stays honey. Never again: a trigger marked open for its list but not for the pages the list leads to. Board.

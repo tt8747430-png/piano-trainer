@@ -232,7 +232,9 @@ export function ArrangerStrip({
         <div
           role="group"
           aria-label={t('chordPlayer.arranger.mainLabel')}
-          className="grid min-w-0 flex-1 grid-cols-4 gap-1"
+          // Each lamp fills its quarter, 4 apart, on the smaller phone too (41 at 393), reaching 2 past its
+          // edge into the gap so a finger still finds 44 and no two reaches cross.
+          className="grid min-w-0 flex-1 grid-cols-4 gap-1 [&>button]:relative [&>button]:min-w-0 [&>button]:before:absolute [&>button]:before:inset-y-0 [&>button]:before:-inset-x-0.5 [&>button]:before:content-['']"
         >
           {mainLamps}
         </div>
