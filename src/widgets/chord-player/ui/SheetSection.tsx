@@ -130,15 +130,17 @@ export const SheetSection = memo(function SheetSection({
       className={cn('flex min-w-0 flex-col gap-2', isDragging && 'opacity-0')}
     >
       <div className="flex min-h-11 items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onOpen(index)}
-          aria-label={t('chordPlayer.sectionOpen', { name })}
-          title={t('chordPlayer.sectionOpen', { name })}
-          className={cn(PILL, 'max-w-40 flex-[0_1_10rem] justify-start font-semibold')}
-        >
-          <span className="truncate">{name}</span>
-        </button>
+        <h2 className="flex max-w-40 min-w-0 flex-[0_1_10rem]">
+          <button
+            type="button"
+            onClick={() => onOpen(index)}
+            aria-label={t('chordPlayer.sectionOpen', { name })}
+            title={t('chordPlayer.sectionOpen', { name })}
+            className={cn(PILL, 'min-w-0 flex-auto justify-start font-semibold')}
+          >
+            <span className="truncate">{name}</span>
+          </button>
+        </h2>
         <button
           type="button"
           onClick={() =>

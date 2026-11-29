@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a chart section's name button stands in an h2 · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · ab6c8053 · a popover takes its side by the middle of the region it scrolls in or its dialog, not the screen (the kit's ANCHOR) · every board · v951
