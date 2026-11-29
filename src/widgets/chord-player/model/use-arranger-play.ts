@@ -30,6 +30,8 @@ export interface ArrangerPlay {
   readonly playing: boolean
   readonly lit: BoxPlace | null
   readonly beat: number | null
+  /** The count-in's beats left, 4 3 2 1, while Play counts in. */
+  readonly counting: number | null
   /** Play, or Stop: from `from` where given, else from the top (the looped section's first chord). */
   toggle(from?: BoxPlace): void
   /** Plays from a chord, stopping what plays first. */
@@ -175,6 +177,7 @@ export function useArrangerPlay({
     playing,
     lit: transport.lit,
     beat: transport.beat,
+    counting: transport.counting,
     toggle: (from) => (playing ? stop() : start(from)),
     playFrom: (place) => {
       if (playing) stop()

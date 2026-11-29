@@ -336,7 +336,8 @@ CP_PIANO_JS = r'''
       return [{ m: low, role: bi >= 0 ? roles[bi] : 1, iv: bi >= 0 ? iv[bi] : 0, hand: 'lh' }, ...iv.map((v, i) => ({ m: up1((r + v) % 12), role: roles[i], iv: v, hand: 'rh' }))]; };
     // the keys show the hands (the brief: "left hand violet, right hand orange"): the right hand's brick, the left's lilac
     // ringed, each a wash while it waits and full while it sounds (the app's Key: hand-rh, hand-lh at half with its ring)
-    const HANDC = (n) => n.hand === 'lh' ? (st.playing ? '#DBD3EB' : '#E5DFEF') : (st.playing ? '#E19E8C' : '#F5DCD3'), HANDO = (n) => n && n.hand === 'lh' ? (st.playing ? '2px' : '1px') + ' solid #B8A8D8' : 'none', HANDOO = (n) => n && n.hand === 'lh' ? (st.playing ? '-2px' : '-1px') : '0';
+    const sounding = st.playing && !st.counting;  // through a count-in the keys wait in their wash, as the app's
+    const HANDC = (n) => n.hand === 'lh' ? (sounding ? '#DBD3EB' : '#E5DFEF') : (sounding ? '#E19E8C' : '#F5DCD3'), HANDO = (n) => n && n.hand === 'lh' ? (sounding ? '2px' : '1px') + ' solid #B8A8D8' : 'none', HANDOO = (n) => n && n.hand === 'lh' ? (sounding ? '-2px' : '-1px') : '0';
     const SLOTS = SECS.flatMap(([, , , bars], si) => bars.flatMap((cs, bi) => (cs.length === 1 ? [cs[0], cs[0]] : cs).map((c) => ({ si, bi, c }))));
     const sel = st.sel, slot = st.playing ? SLOTS[(st.pos ?? 4) % SLOTS.length] : (sel ? SLOTS.find((x) => x.si === sel[0] && x.bi === sel[1]) : SLOTS[0]) || null;
     // a sheet with no chord yet (a new sheet's empty Verse) lights nothing over C3 to C5

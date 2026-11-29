@@ -71,6 +71,8 @@ export interface TransportState {
   readonly beat: number | null
   /** The panel's section lit for the bar sounding, while the band stands in for an arranger. */
   readonly lamp: number | null
+  /** The count-in's beats left, 4 3 2 1, while Play counts in; null once the chords sound. */
+  readonly counting: number | null
 }
 
 /** How far ahead a chord is queued. */
@@ -392,12 +394,15 @@ export function createChordEngine({
   /** A bar in play order queued to begin at `at` (the audio clock's seconds): a followed arranger's cue. */
   onBar?: (bar: number, at: number) => void
 }) {
-  let state: TransportState = { playing: false, lit: null, beat: null, lamp: null }
+  let state: TransportState = { playing: false, lit: null, beat: null, lamp: null, counting: null }
   let cache: Arranged | null = null
   let stopTicker: (() => void) | null = null
   /** The next window to queue, by its bar in play order and its start in that bar, in beats. */
   let next: { bar: number; beat: number } | null = null
   let nextAt = 0
+  /** The count-in in hand: when it starts, how long a beat is, and how many beats it counts. */
+  let count: { readonly from: number; readonly perBeat: number; readonly beats: number } | null =
+    null
   let loop: number | null = null
   /** Each window queued: when it sounds, its box, its first beat in its bar, a beat's seconds and the panel's section lit. */
   let queued: {
@@ -419,7 +424,8 @@ export function createChordEngine({
       changed.playing === state.playing &&
       sameBox(changed.lit, state.lit) &&
       changed.beat === state.beat &&
-      changed.lamp === state.lamp
+      changed.lamp === state.lamp &&
+      changed.counting === state.counting
     )
       return
     state = changed
@@ -441,7 +447,7 @@ export function createChordEngine({
     queued = []
     fading = null
     ending = null
-    set({ playing: false, lit: null, beat: null, lamp: null })
+    set({ playing: false, lit: null, beat: null, lamp: null, counting: null })
   }
 
   /** The bars a pass may play: the whole sheet's after any Intro, or the looped section's. */
@@ -518,6 +524,16 @@ export function createChordEngine({
     }
   }
 
+  /** The beats left of the count-in at `now`, 4 3 2 1; null before it or once it is over. */
+  const countingAt = (now: number): number | null => {
+    if (!count) return null
+    const into = Math.floor(Math.max(0, now - count.from) / count.perBeat)
+    if (into >= count.beats) {
+      count = null
+      return null
+    }
+    return count.beats - into
+  }
   const tick = () => {
     const now = audio.now()
     if (fading) {
@@ -540,6 +556,7 @@ export function createChordEngine({
         ? sounding.beat + Math.floor(Math.max(0, now - sounding.at) / sounding.perBeat)
         : null,
       lamp: sounding?.lamp ?? null,
+      counting: countingAt(now),
     })
   }
 
@@ -574,6 +591,7 @@ export function createChordEngine({
         : { bar: loop === null ? 0 : first, beat: 0 }
       const at = Math.max(given ?? 0, audio.now() + PLAY_DELAY)
       nextAt = at
+      count = null
       if (current.settings.countIn) {
         const beats = beatsPerBar(current.sheet.meter)
         const bar = (barTicks(current.sheet.meter) * 60) / (current.tempo * TICKS_PER_BEAT)
@@ -582,13 +600,14 @@ export function createChordEngine({
           (_, i) => ({ kind: 'click', at: (i * bar) / beats, accent: i % beats === 0 }),
         )
         audio.play(clicks, at, gain)
+        count = { from: at, perBeat: bar / beats, beats: clicks.length }
         nextAt = at + bar * current.settings.countIn
       }
       fading = null
       ending = null
       pass = 0
       queued = []
-      state = { playing: true, lit: null, beat: null, lamp: null }
+      state = { playing: true, lit: null, beat: null, lamp: null, counting: count?.beats ?? null }
       queue()
       // Said at once, even while a count-in leaves nothing queued yet: Play turns to Stop as it is pressed.
       state = {
@@ -596,6 +615,7 @@ export function createChordEngine({
         lit: queued[0]?.box ?? null,
         beat: queued[0]?.beat ?? null,
         lamp: queued[0]?.lamp ?? null,
+        counting: count?.beats ?? null,
       }
       onChange()
       stopTicker = ticker(tick)
@@ -607,7 +627,7 @@ export function createChordEngine({
       const tempo = plan().tempo
       fading = { from: audio.now(), seconds: (FADE_BEATS * 60) / tempo }
       next = null
-      set({ playing: false, lit: null, beat: null, lamp: null })
+      set({ playing: false, lit: null, beat: null, lamp: null, counting: null })
     },
     /**
      * The first bar in the sheet's play order still to be queued: where a section pressed on the panel

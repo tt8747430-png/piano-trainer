@@ -1,12 +1,13 @@
 import { useTranslation } from 'react-i18next'
 
 /**
- * The count-in's beat, large over the music while Listen counts its bar in (ADR 0105, Chordify's):
- * the beats left, 4 3 2 1, each as its click sounds; nothing once the music plays. A screen reader
+ * The count-in's beat, large over the music while a count-in sounds (ADR 0105, Chordify's): the
+ * beats left, 4 3 2 1, each as its click sounds; nothing once the music plays. The Player's Listen
+ * and the Chord player's Play show it. A screen reader
  * hears each as Count-in and its number.
  */
 export function CountInBeat({ count }: { count: number | null }) {
-  const { t } = useTranslation('player')
+  const { t } = useTranslation('common')
   if (count === null) return null
   return (
     <div role="status" className="pointer-events-none fixed inset-0 z-30 grid place-items-center">

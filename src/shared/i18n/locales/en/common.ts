@@ -82,6 +82,7 @@ export const common = {
   transport: 'Transport',
   goToStart: 'Go to start',
   playbackOptions: 'Playback options',
+  counting: 'Count-in: {{count}}',
   menu: 'Menu',
   pianoKeys: 'Piano keys',
   panels: 'Panels',

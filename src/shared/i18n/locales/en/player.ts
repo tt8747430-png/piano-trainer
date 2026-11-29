@@ -330,7 +330,6 @@ export const player = {
     onlyChords: 'Only the chords',
   },
   /** The count-in's beat as a screen reader hears it, its number large on the screen. */
-  counting: 'Count-in: {{count}}',
   // How much the 8ths swing (ADR 0115): four feels, each drawn as its beat.
   swing: {
     label: 'Swing',

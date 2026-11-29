@@ -306,7 +306,6 @@ export const player: LocaleResources['player'] = {
     recording: 'Запись',
     onlyChords: 'Только аккорды',
   },
-  counting: 'Отсчёт: {{count}}',
   swing: {
     label: 'Свинг',
     about:

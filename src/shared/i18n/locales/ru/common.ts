@@ -87,6 +87,7 @@ export const common: LocaleResources['common'] = {
   transport: 'Транспорт',
   goToStart: 'В начало',
   playbackOptions: 'Параметры воспроизведения',
+  counting: 'Отсчёт: {{count}}',
   menu: 'Меню',
   pianoKeys: 'Клавиши',
   panels: 'Панели',

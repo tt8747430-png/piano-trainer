@@ -103,6 +103,7 @@ import {
   BandOptions,
   BandPill,
   BandTransport,
+  CountInBeat,
   KeysIcon,
   PanelPopover,
   PhoneBand,
@@ -1300,6 +1301,8 @@ export function ChordPlayer({
           )
         }}
       />
+      {/* The count-in's beats left, large over the screen, as the Player's Listen counts in. */}
+      <CountInBeat count={band.counting} />
     </div>
   )
 }

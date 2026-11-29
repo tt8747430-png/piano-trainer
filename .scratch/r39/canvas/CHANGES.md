@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · the count-in's beats left large over the screen, the keys waiting, as the Player's and the app; a States entry, Counting in · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 544998ff · a bar's chords 4 apart, not 2, so a picked chord's ring stays clear of its neighbour; the handle's reach 2 past it inside a bar · ChordPlayer, ChordPlayerLaptop · v928

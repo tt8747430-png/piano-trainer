@@ -17,12 +17,11 @@ import { cn } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { barNumber, opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
 import type { Recording } from '@/shared/lib/schedule'
-import type { MenuAction } from '@/shared/ui'
+import { CountInBeat, type MenuAction } from '@/shared/ui'
 import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
 import {
   HandsButton,
   TransportPiano,
-  CountInBeat,
   HandsSheet,
   LoopButton,
   PracticeSheet,
