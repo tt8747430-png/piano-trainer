@@ -8,14 +8,14 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · (this commit) · empty My chord sheets' line 4 under its head, the empty list folded away (`libSome`) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · (this commit) · every centred form at LAPSHEET's 440: Learn's New course (480), Groups' four (460), a practice library's Rename (400) · LearnLaptop, LearnCoursesLaptop, GroupsLaptop, ProgressionsLaptop, AccompanimentLaptop, FingerTechniqueLaptop, JazzVocabularyLaptop · **pending**
-- 2026-11-29 · (this commit) · Share… on an unsaved sheet saves first, its button Save and share (`shareNext`, `saLabel`) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · (this commit) · Save as and Rename rest at 50% honey on an empty name, Rename disabled (`rnDis`) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · (this commit) · empty My chord sheets offers Save as my chord sheet… (`libNone`) · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · (this commit) · Chord sheets' section heads on a 20 line, as the app's (`_LIBH`) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
+- 2026-11-29 · 2df145ae · empty My chord sheets' line 4 under its head, the empty list folded away (`libSome`) · ChordPlayer, ChordPlayerLaptop · v962
+- 2026-11-29 · ab31208b · every centred form at LAPSHEET's 440: Learn's New course (480), Groups' four (460), a practice library's Rename (400) · LearnLaptop, LearnCoursesLaptop, GroupsLaptop, ProgressionsLaptop, AccompanimentLaptop, FingerTechniqueLaptop, JazzVocabularyLaptop · v963
+- 2026-11-29 · ab813e79 · Share… on an unsaved sheet saves first, its button Save and share (`shareNext`, `saLabel`) · ChordPlayer, ChordPlayerLaptop · v962
+- 2026-11-29 · 221e89be · Save as and Rename rest at 50% honey on an empty name, Rename disabled (`rnDis`) · ChordPlayer, ChordPlayerLaptop · v962
+- 2026-11-29 · 90d09147 · empty My chord sheets offers Save as my chord sheet… (`libNone`) · ChordPlayer, ChordPlayerLaptop · v962
+- 2026-11-29 · b878de90 · Chord sheets' section heads on a 20 line, as the app's (`_LIBH`) · ChordPlayer, ChordPlayerLaptop · v962
 - 2026-11-29 · 5e21d4ca · a saved sheet's ··· menu at the kit's 240 (LIBROW's 200 gone) · ChordPlayer, ChordPlayerLaptop · v961
 - 2026-11-29 · 02423c05 · a saved sheet's row stands 8 from its ··· on Chord sheets (`_LIBMINE` gap 8) · ChordPlayer, ChordPlayerLaptop · v960
 - 2026-11-29 · 3667330f · an empty sheet rests the whole transport, Go to start and Loop with Play; Playback options stays (the kit's PHTRANSPORT and HDRTRANSPORT `play_off`) · ChordPlayer, ChordPlayerLaptop · v959
