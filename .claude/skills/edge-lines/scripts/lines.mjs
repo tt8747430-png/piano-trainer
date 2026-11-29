@@ -506,7 +506,11 @@ async function analyse(page, scr, phone) {
   if (small.length) problems.push(`Fitts: ${small.length} target${small.length > 1 ? 's' : ''} under ${MIN}px: ${small.slice(0, 6).join(', ')}${small.length > 6 ? ' …' : ''}`)
   // ── Targets side by side stand 8 apart edge to edge, or join into one row split by a hairline (0–1 apart, a
   // segmented control): 2–7 apart is neither (laws.md, A phone is not a small laptop 4).
-  const tg = [...document.querySelectorAll('button, a[href], [role=button], [role=radio], [role=tab], [role=switch]')].filter((el) => vis(el) && !el.closest('p, [aria-hidden=true]') && !el.parentElement?.closest('button, a[href]') && (!MODAL || MODAL.contains(el))).map((el) => ({ el, r: R(el) })).filter(({ r }) => r.width > 0 && r.top >= scr.y && r.bottom <= scr.y + scr.h)
+  const tg = [...document.querySelectorAll('button, a[href], [role=button], [role=radio], [role=tab], [role=switch]')].filter((el) => vis(el) && !el.closest('p, [aria-hidden=true]') && !el.parentElement?.closest('button, a[href]') && (!MODAL || MODAL.contains(el))).map((el) => ({ el, r: R(el) })).filter(({ el, r }) => {
+    if (!(r.width > 0 && r.top >= scr.y && r.bottom <= scr.y + scr.h)) return false
+    const top = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)  // under another layer (a chart scrolled under docked keys): no one's neighbour
+    return !top || el === top || el.contains(top)
+  })
   const tight = new Set()
   for (const a of tg) for (const c of tg) {
     if (a === c || c.r.left < a.r.right - 0.5) continue
