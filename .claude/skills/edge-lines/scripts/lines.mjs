@@ -4,7 +4,7 @@
 //   node lines.mjs flow <url | Board> <steps-json> <url | Board> <steps-json> <device> <out.png>
 //
 // Devices are the owner's (owner-way testing.md): phone 402×874 (iPhone 17 Pro, the installed app), phone-small 393×852,
-// phone-side 852×393, ipad 744×1133, tablet 1024×768, mac 1710×904 (MacBook Air, Safari), mac-app 1710×984. A canvas
+// phone-safari 393×695 (Safari's bars showing), phone-side 852×393, ipad 744×1133, tablet 1024×768, mac 1710×904 (MacBook Air, Safari), mac-app 1710×984. A canvas
 // board is always shot at its own device, cropped to its screen (the phone's 402×874, the laptop's 1710×904), never
 // the frame or the page around it.
 //
@@ -30,7 +30,7 @@
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 
-const DEVICES = { phone: [402, 874], 'phone-small': [393, 852], 'phone-side': [852, 393], ipad: [744, 1133], tablet: [1024, 768], mac: [1710, 904], 'mac-app': [1710, 984] }
+const DEVICES = { phone: [402, 874], 'phone-small': [393, 852], 'phone-safari': [393, 695], 'phone-side': [852, 393], ipad: [744, 1133], tablet: [1024, 768], mac: [1710, 904], 'mac-app': [1710, 984] }
 const argv = process.argv.slice(2)
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] })
 

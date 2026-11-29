@@ -14,7 +14,7 @@ The laws, their sources and what they ask here: [references/laws.md](references/
 ## 1. Draw the lines
 
 Shoot at the owner's own devices, never an invented size (owner, 2026-11-17: "why dont you take the real sizes of the
-devices that i gave you"): `phone` 402×874 (iPhone 17 Pro, the installed app), `phone-small` 393×852, `phone-side`
+devices that i gave you"): `phone` 402×874 (iPhone 17 Pro, the installed app), `phone-small` 393×852, `phone-safari` 393×695 (Safari's bars showing), `phone-side`
 852×393, `ipad` 744×1133, `tablet` 1024×768, `mac` 1710×904 (MacBook Air in Safari), `mac-app` 1710×984. A board is
 always shot at its own device and cropped to its screen; the shot is that screen, nothing round it.
 
