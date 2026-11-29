@@ -506,7 +506,16 @@ async function analyse(page, scr, phone) {
     const r = R(el)
     if (r.left < scr.x || r.top < scr.y || r.right > scr.x + scr.w || r.bottom > scr.y + scr.h) continue
     const before = getComputedStyle(el, '::before')
-    const reach = Math.max(r.height, parseFloat(before.height) || 0), across = Math.max(r.width, parseFloat(before.width) || 0)
+    // A control named by a label stretched over its row (the label's ::after laid over the row, the kit's switch row)
+    // is reached by the whole row.
+    // (Base UI's switch: the label names its hidden input, the drawn span beside it.)
+    const lab = [...(el.parentElement?.querySelectorAll(':scope > label') ?? [])].find((l) => ['::after', '::before'].some((ps) => getComputedStyle(l, ps).position === 'absolute'))
+    const over = lab && lab.offsetParent?.contains(el) ? lab.offsetParent.getBoundingClientRect() : null
+    // A control filling its parent (a slider's range input in its thumb) is reached by the parent's pseudo-element too.
+    const pa = el.parentElement, pr = pa?.getBoundingClientRect()
+    const fills = pr && Math.abs(pr.width - r.width) < 1 && Math.abs(pr.height - r.height) < 1
+    const pse = fills ? ['::after', '::before'].map((ps) => getComputedStyle(pa, ps)).filter((c) => c.position === 'absolute') : []
+    const reach = Math.max(r.height, parseFloat(before.height) || 0, over?.height ?? 0, ...pse.map((c) => parseFloat(c.height) || 0)), across = Math.max(r.width, parseFloat(before.width) || 0, over?.width ?? 0, ...pse.map((c) => parseFloat(c.width) || 0))
     if (reach < MIN - 0.5 && across < MIN + 40) small.push(`“${(el.innerText || el.getAttribute('aria-label') || el.tagName).trim().split('\n')[0].slice(0, 20)}” ${Math.round(r.width)}×${Math.round(r.height)}`)
   }
   if (small.length) problems.push(`Fitts: ${small.length} target${small.length > 1 ? 's' : ''} under ${MIN}px: ${small.slice(0, 6).join(', ')}${small.length > 6 ? ' …' : ''}`)
