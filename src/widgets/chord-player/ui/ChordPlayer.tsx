@@ -1007,13 +1007,16 @@ export function ChordPlayer({
               <button
                 type="button"
                 aria-label={t('chordPlayer.sheets.open', { name })}
-                className="flex h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control pr-2 pl-3 text-left text-on-band hover:bg-on-band/10 data-popup-open:bg-on-band/14"
+                className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-on-band hover:bg-on-band/10 data-popup-open:bg-on-band/14"
               />
             }
             trigger={
               <>
                 <span className="flex min-w-0 flex-col">
-                  <h1 className="truncate font-sans text-[1.0625rem]/5 font-semibold">{name}</h1>
+                  {/* Two lines before an ellipsis, as the phone's name: a narrow band (1024) cut it to one. */}
+                  <h1 className="line-clamp-2 font-sans text-[1.0625rem]/5 font-semibold">
+                    {name}
+                  </h1>
                   <span className="text-[0.8125rem]/4 whitespace-nowrap text-on-band-soft">
                     {state}
                   </span>
