@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · Chord sheets' section heads on a 20 line, as the app's (`_LIBH`) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 5e21d4ca · a saved sheet's ··· menu at the kit's 240 (LIBROW's 200 gone) · ChordPlayer, ChordPlayerLaptop · v961

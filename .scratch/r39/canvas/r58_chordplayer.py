@@ -107,7 +107,7 @@ CP_SHARE = lambda signin: (f'<sc-if value="{{{{shareFull}}}}" hint-placeholder-v
 # All chord sheets (the app's LibrarySheet): My chord sheets (the one open in the link's blue, each row's ··· Rename,
 # Duplicate, Delete), the songs the app holds as sheets, then the progressions by style; a tap opens one in place of
 # the sheet in hand. A popover at the name on a laptop (320, as its menu), a page from the name's menu on a phone.
-_LIBH = lambda t: f'<h2 style="margin: 0; padding: 0; font-size: 14px; font-weight: 600; color: {SOFT}">{t}</h2>'
+_LIBH = lambda t: f'<h2 style="margin: 0; padding: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: {SOFT}">{t}</h2>'
 _LIBSEC = lambda t, body, gap=4: f'<section aria-label="{t}" style="display: flex; flex-direction: column; gap: {gap}px">{_LIBH(t)}{body}</section>'
 _MOREI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"></circle><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle></svg>'
 _LIBMINE = (f'<sc-for list="{{{{libMine}}}}" as="p" hint-placeholder-count="3"><li style="display: flex; align-items: center; gap: 8px; min-height: 48px">'
