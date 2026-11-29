@@ -114,14 +114,30 @@ interface Popped extends SheetAt {
 const PoppedContext = createContext<Popped | null>(null)
 
 /**
+ * The span a control's popover is placed by: the nearest box that scrolls or the dialog it sits in (the
+ * chart beside a rail's panel, a library's list), else the screen.
+ */
+function regionOf(anchor: Anchor): { readonly left: number; readonly right: number } {
+  const control = anchor instanceof Element ? anchor : anchor.contextElement
+  for (let box = control.parentElement; box; box = box.parentElement) {
+    const { overflowY } = getComputedStyle(box)
+    if (overflowY === 'auto' || overflowY === 'scroll' || box.getAttribute('role') === 'dialog')
+      return box.getBoundingClientRect()
+  }
+  return { left: 0, right: window.innerWidth }
+}
+
+/**
  * The edge of its control a popover lines up with when the control does not say (the boards'
- * `ANCHOR`): the control's left edge left of the screen's middle, its right edge past it, so a
- * chord in the chart's last column opens its sheet back over the chart, not off its edge.
+ * `ANCHOR`): the control's left edge left of its region's middle, its right edge past it, so a chord
+ * in the chart's last column opens its sheet back over the chart, not off its edge, and a section's
+ * name at 1024 opens over the chart, not back over the rail's panel beside it.
  */
 function alignBy(anchor: Anchor | null): 'start' | 'end' {
   if (anchor === null) return 'start'
   const { left, right } = anchor.getBoundingClientRect()
-  return left + right < window.innerWidth ? 'start' : 'end'
+  const region = regionOf(anchor)
+  return left + right < region.left + region.right ? 'start' : 'end'
 }
 
 /**
