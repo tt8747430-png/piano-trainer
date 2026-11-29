@@ -339,7 +339,7 @@ CP_PIANO_JS = r'''
     const sounding = st.playing && !st.counting;  // through a count-in the keys wait in their wash, as the app's
     const HANDC = (n) => n.hand === 'lh' ? (sounding ? '#DBD3EB' : '#E5DFEF') : (sounding ? '#E19E8C' : '#F5DCD3'), HANDO = (n) => n && n.hand === 'lh' ? (sounding ? '2px' : '1px') + ' solid #B8A8D8' : 'none', HANDOO = (n) => n && n.hand === 'lh' ? (sounding ? '-2px' : '-1px') : '0';
     const SLOTS = SECS.flatMap(([, , , bars], si) => bars.flatMap((cs, bi) => (cs.length === 1 ? [cs[0], cs[0]] : cs).map((c) => ({ si, bi, c }))));
-    const sel = st.sel, slot = st.playing ? SLOTS[(st.pos ?? 4) % SLOTS.length] : (sel ? SLOTS.find((x) => x.si === sel[0] && x.bi === sel[1]) : SLOTS[0]) || null;
+    const sel = st.sel, slot = st.playing ? SLOTS[(st.pos ?? 4) % SLOTS.length] : (sel && SECS[sel[0]] && SECS[sel[0]][3][sel[1]] ? { si: sel[0], bi: sel[1], c: SECS[sel[0]][3][sel[1]][st.selC ?? 0] || SECS[sel[0]][3][sel[1]][0] } : SLOTS[0]) || null;
     // a sheet with no chord yet (a new sheet's empty Verse) lights nothing over C3 to C5
     const notes = slot ? parse(slot.c) : [], all = SLOTS.length ? SLOTS.flatMap((x) => parse(x.c).map((n) => n.m)) : [48, 72];
     const isW = (m) => [0, 2, 4, 5, 7, 9, 11].includes(m % 12), dn = (m) => { while (!isW(m)) m--; return m; }, up = (m) => { while (!isW(m)) m++; return m; };

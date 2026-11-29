@@ -46,7 +46,7 @@ r'''    const beatNow = st.playing ? ((st.pos ?? 4) % 2) * 2 : -1;
     const arSet = (o) => set({ ar: { ...ar, ...o } });''', 1)
 CP58 = CP58.replace("    return { ...common(st, set),", r'''    return { ...common(st, set), draftOn: !!st.draft, addSec: () => { editSecs((c) => { if (c.length < 12) c.push(['ABCDEFGHIJKL'[c.length], 'Verse', 1, []]); }); set({ tags: [...TAGS, JSON.parse(JSON.stringify(TAGS[TAGS.length - 1] || { mains: [] }))] }); }, copyL: 'Copy link', copyLink: () => set(st.offline ? { shareErr: true } : { sheet: null, toastT: 'Link copied' }), shareErr: !!st.shareErr, shareMine: !st.theirs, saveProg: () => set({ sheet: null, toastT: 'Saved to My progressions' }), importChart: () => set({ sheet: null }), exportMidi: () => set({ sheet: null }), exportChart: () => set({ sheet: null }), printSheet: () => set({ sheet: null }), saveDraft: () => set({ draft: false, sheet: null, toastT: st.fresh ? 'Saved ' + (st.sheetName ?? 'My verse and chorus') : st.offline ? 'Saved here. Sent when you’re back online.' : 'Saved for everyone with the link' }), discardDraft: () => set({ draft: false, secs: null, len: null, tags: null, sheet: null, draftWas: { draft: st.draft, secs: st.secs, len: st.len, tags: st.tags }, toastT: 'Draft discarded' }),
       secOn: st.sheet === 'sec', secTitle: SECS[st.secAt ?? 0] ? SECS[st.secAt ?? 0][1] : '', secPos: st.secPos ?? 'left: 640px; top: 160px', tagPos: st.tagPos ?? 'left: 640px; top: 160px', secPopL: (SECS[st.secAt ?? 0] || [])[1] || '', openSecPop: () => set({ pop: st.pop === 'sec' ? null : 'sec' }), secPopOn: st.pop === 'sec',
-      secChips: chipsOf(['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge', 'Solo', 'Outro'], (SECS[st.secAt ?? 0] || [])[1], (l) => { editSecs((c) => { c[st.secAt ?? 0][1] = l; }); set({ pop: null }); }),
+      secChips: listOf(['Intro', 'Verse', 'Pre-chorus', 'Chorus', 'Bridge', 'Solo', 'Outro'], (SECS[st.secAt ?? 0] || [])[1], (l) => editSecs((c) => { c[st.secAt ?? 0][1] = l; }, { pop: null })),
       dupSec: () => { editSecs((c) => { c.splice((st.secAt ?? 0) + 1, 0, JSON.parse(JSON.stringify(c[st.secAt ?? 0]))); }); set({ sheet: null, pop: null, toastT: 'Section duplicated' }); },
       tagOnSheet: st.sheet === 'tag', tagTitle: SECS[tagAt] ? SECS[tagAt][1] + ' on the Genos' : '', tagIsFirst: tagAt === 0, tagIsLast: tagAt === SECS.length - 1,
       introSeg: SEGT(['None', 'Intro I', 'Intro II', 'Intro III'], tg.intro || 'None', (l) => setTag({ intro: l })),
@@ -54,7 +54,6 @@ CP58 = CP58.replace("    return { ...common(st, set),", r'''    return { ...comm
       intoSeg: SEGT(['None', 'Fill in', 'Break'], tg.into || 'None', (l) => setTag({ into: l })),
       endingSeg: SEGT(['None', 'Ending I', 'Ending II', 'Ending III'], tg.ending || 'None', (l) => setTag({ ending: l })),
       chordOn58: st.sheet === 'chord', selSym, selLen: selLen + (selLen === 1 ? ' beat' : ' beats'), countOn: !!st.counting, countN: st.counting ?? '', selWhyOn: !!selWhy, selWhy, lenDn: () => setLen(-1), lenUp: () => setLen(1),
-      qualChips: chipsOf(['maj', 'm', '7', 'maj7', 'm7', 'sus4', 'sus2', 'dim', 'add9', '6'], (() => { const q = selSym.split('/')[0].replace(/^[A-G][♭♯]?/, ''); return q === '' ? 'maj' : q === '°' ? 'dim' : q; })(), () => {}),
       duplicate: () => { editSecs((s, l) => { const [si, bi] = st.sel || [0, 0], c = s[si][3][bi][st.selC || 0] || s[si][3][bi][0]; s[si][3].splice(bi + 1, 0, [c]); }); set({ sheet: null }); },
       removeChord: () => { const [si, bi] = st.sel || [0, 0], ci = st.selC || 0, c = JSON.parse(JSON.stringify(SECS)), l = JSON.parse(JSON.stringify(LEN)), bar = c[si][3][bi] || [], gone = bar[ci] || bar[0] || ''; if (bar.length > 1) { bar.splice(ci, 1); delete l[si + ':' + bi]; } else c[si][3].splice(bi, 1); set({ secs: c, len: l, draft: true, hist: [...(st.hist || []), { secs: st.secs, len: st.len, tags: st.tags, draft: st.draft }], sheet: null, selB59: null, chWas: { secs: st.secs, len: st.len, draft: st.draft }, toastT: 'Deleted ' + gone }); },
       playFrom: () => set({ sheet: null, playing: true, pos: 0 }),
@@ -80,7 +79,6 @@ assert CP58.count('draftOn') == 1 and CP58.count('SECS0') == 2, 'CP58 patch miss
 BANG = '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#C2412D"></circle><path d="M12 6.5v7M12 17.2v.3" stroke="#FEFDFB" stroke-width="2.6" stroke-linecap="round"></path></svg>'
 
 # ── the chord's sheet, as Musicca's: Root, Chord, Bass note, Duration − n beats +, Suggested chords, the acts ──
-CHIPROW = lambda lst: f'<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{{{{lst}}}}}" as="p" hint-placeholder-count="6"><button type="button" onClick="{{{{p.pick}}}}" style="height: 40px; min-width: 52px; padding: 0 12px; border: 0; border-radius: 10px; background: {{{{p.bg}}}}; color: {{{{p.fg}}}}; font: inherit; font-size: 15px; font-weight: 600">{{{{p.l}}}}</button></sc-for></div>'
 DUPI = f'<svg viewBox="0 0 24 24" width="20" height="20" {I}><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>'
 TRASHI = f'<svg viewBox="0 0 24 24" width="20" height="20" {I}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>'
 PLAYS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5Z"></path></svg>'
@@ -160,15 +158,21 @@ CP58 = CP58.replace("    return { ...common(st, set), draftOn:", r"""    const S
       return { m, name, empty: bars.length === 0, full: bars.length > 0, rep: '× ' + rep, openTip: name + ' settings', vari: 'Variation ' + (VARS[si] ?? 1), tag: follow ? (tagLine(TAGS[si] || { mains: [] }) || 'Genos') : '', tagFg: tagLine(TAGS[si] || { mains: [] }) ? '#332921' : '#685E56', tagOn: follow, openTag: (e) => set({ sheet: 'tag', tagAt: si, tagPos: ANCHOR({ currentTarget: e.currentTarget.firstElementChild }, 460) }), openSec: (e) => set({ sheet: 'sec', secAt: si, pop: null, secPos: ANCHOR(e, 176) }), boxes,
         repUp: () => editSecs((x) => { x[si][2] = (x[si][2] % 4) + 1; }), varUp: () => set({ vars: SECS.map((_, i) => (i === si ? ((VARS[i] ?? 1) % 4) + 1 : VARS[i] ?? 1)), draft: true }),
         del: () => { const c = JSON.parse(JSON.stringify(SECS)), gone = c[si][1]; if (c.length > 1) c.splice(si, 1); else c[0][3] = []; set({ secs: c, draft: true, hist: [...(st.hist || []), { secs: st.secs, len: st.len, tags: st.tags, draft: st.draft }], sheet: null, selB59: null, chWas: { secs: st.secs, len: st.len, draft: st.draft }, toastT: 'Deleted ' + gone }); }, add: (e) => { const btn = e && e.currentTarget, last = (bars[bars.length - 1] || ['C']).slice(-1)[0] || 'C', c = JSON.parse(JSON.stringify(SECS)); c[si][3].push([last]); set({ secs: c, draft: true, hist: [...(st.hist || []), { secs: st.secs, len: st.len, tags: st.tags, draft: st.draft }], sheet: 'chord', sel: [si, bars.length], selC: 0, selB59: [si, bars.length, 0], pop: null, chordPos: btn ? ANCHOR(e, 420) : st.chordPos }); requestAnimationFrame(() => requestAnimationFrame(() => { const t = btn && btn.previousElementSibling; if (t) { REVEAL_NOW(t); set({ chordPos: ANCHOR({ currentTarget: t }, 420) }); } })); } }; });
-    const QN = { '': 'major', m: 'minor', '7': '7', maj7: 'maj7', m7: 'm7', sus4: 'sus4', sus2: 'sus2', dim: 'dim', add9: 'add9', '6': '6', '°': 'dim' };
+    const QN = { '': 'major', m: 'minor', '7': '7', maj7: 'maj7', m7: 'm7', sus4: 'sus4', sus2: 'sus2', dim: '°', add9: 'add9', '6': '6', '°': '°' };
     const selParts = SUP(selSym), selRoot = (selSym.match(/^[A-G][♭♯]?/) || ['C'])[0], selQ = selSym.split('/')[0].replace(/^[A-G][♭♯]?/, ''), selBass = selSym.includes('/') ? selSym.split('/')[1] : '';
+    // the chord's own tones, spelled by letter (the app's Bass note offers the root and the chord's 3rd, 5th and 7th)
+    const selTones = (() => { const L = 'CDEFGAB', PCL = [0, 2, 4, 5, 7, 9, 11], r = selRoot, ri = L.indexOf(r[0]), rpc = (PCL[ri] + (r[1] === '♯' ? 1 : r[1] === '♭' ? -1 : 0) + 12) % 12;
+      const IV = { '': [4, 7], m: [3, 7], '7': [4, 7, 10], maj7: [4, 7, 11], m7: [3, 7, 10], sus4: [5, 7], sus2: [2, 7], '°': [3, 6], dim: [3, 6], add9: [4, 7], '6': [4, 7, 9] }[selQ] || [4, 7];
+      const STEP = { 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 9: 5, 10: 6, 11: 6 };
+      return [r, ...IV.map((iv) => { const li = (ri + STEP[iv]) % 7, d = ((rpc + iv) - PCL[li] + 18) % 12 - 6; return L[li] + (d > 0 ? '♯'.repeat(d) : d < 0 ? '♭'.repeat(-d) : ''); })]; })();
     const pops = (k) => () => set({ pop: st.pop === k ? null : k });
     const ord = SLOTS.findIndex((x) => sb && x.si === sb[0] && x.bi === sb[1]);
     return { ...common(st, set), sec59, togglePlay: () => set(st.playing ? { playing: false } : { playing: true, pos: ord < 0 ? 0 : ord }),
       selParts, rootPopL: selRoot, qualPopL: QN[selQ] ?? selQ, bassPopL: selBass ? selBass : selRoot + ' (root)', openRootPop: pops('root'), openQualPop: pops('qual'), openBassPop: pops('bass'),
       rootPopOn: st.pop === 'root', qualPopOn: st.pop === 'qual', bassPopOn: st.pop === 'bass',
       chordRoots: octGrid(selRoot, (r) => { editSecs((x) => { const b = x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0]; b[selCi] = r + selSym.slice(selRoot.length); }, { pop: null }); }),
-      bassChips: chipsOf(['Root', 'C', 'D', 'E', 'F', 'G', 'A', 'B'], selBass || 'Root', () => {}),
+      qualChips: listOf([['', 'major'], ['m', 'minor'], '7', 'maj7', 'm7', 'sus4', 'sus2', ['°', '°'], 'add9', '6'], selQ === 'dim' ? '°' : selQ, (q) => editSecs((x) => { x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0][selCi] = selRoot + q; }, { pop: null })),
+      bassChips: listOf(selTones.map((n, i) => [i === 0 ? '' : n, i === 0 ? n + ' (root)' : n]), selBass, (b) => editSecs((x) => { x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0][selCi] = selSym.split('/')[0] + (b ? '/' + b : ''); }, { pop: null })),
       suggest59: ['C', 'F', 'G', 'Am', 'Dm', 'G7', 'Em'].filter((c) => c !== selSym).map((c) => ({ ...SUP(c), pick: () => editSecs((x) => { x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0][selCi] = c; }) })), draftOn:""", 1)
 assert CP58.count('sec59') == 2, 'R59 patch missed'
 
@@ -215,8 +219,8 @@ CP_CHORD59 = (f'<sc-if value="{{{{cpTypedOn}}}}" hint-placeholder-val="{{{{false
               + '<div style="display: flex; flex-direction: column; gap: 8px">' + GROUP(ROW59('Chord', POP59('rootPopL', 'openRootPop', 72, 'Root') + POP59('qualPopL', 'openQualPop', 120, 'Quality')),
                     ROW59('Bass note', POP59('bassPopL', 'openBassPop', 136, 'Bass note')), ('step', 'Duration', 'selLen', 'lenDn', 'lenUp', None, False, {'less': 'Shorter', 'more': 'Longer'}), bg=SHEET) + f'<sc-if value="{{{{selWhyOn}}}}" hint-placeholder-val="{{{{false}}}}"><span role="alert" style="padding: 0 16px; font-size: 14px; color: #B3261E">{{{{selWhy}}}}</span></sc-if></div>'
               + f'<sc-if value="{{{{rootPopOn}}}}" hint-placeholder-val="{{{{false}}}}">{OCTGRID("chordRoots")}</sc-if>'
-              + f'<sc-if value="{{{{qualPopOn}}}}" hint-placeholder-val="{{{{false}}}}">{CHIPROW("qualChips")}</sc-if>'
-              + f'<sc-if value="{{{{bassPopOn}}}}" hint-placeholder-val="{{{{false}}}}">{CHIPROW("bassChips")}</sc-if>'
+              + f'<sc-if value="{{{{qualPopOn}}}}" hint-placeholder-val="{{{{false}}}}">{LISTPICK("qualChips", "Quality")}</sc-if>'
+              + f'<sc-if value="{{{{bassPopOn}}}}" hint-placeholder-val="{{{{false}}}}">{LISTPICK("bassChips", "Bass note")}</sc-if>'
               + f'<section aria-label="Suggested chords" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Suggested chords</h3>{SUGG59}</section>'
               + f'<div style="display: flex; gap: 8px"><button type="button" onClick="{{{{removeChord}}}}" aria-label="Delete chord" data-tip="Delete chord" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px; background: color-mix(in oklab, {RED} 12%, transparent); color: {RED}; display: flex; align-items: center; justify-content: center">{TRASHI}</button>'
               + QBTN(DUPI, 'Duplicate', 'duplicate') + QBTN(PLAYS, 'Play from here', 'playFrom') + '</div>')
@@ -225,7 +229,7 @@ CP_CHORD59 = (f'<sc-if value="{{{{cpTypedOn}}}}" hint-placeholder-val="{{{{false
 # the head alone, Loop on the bar's transport (one way to each act: its switch here was the bar's Loop again), the
 # Genos marks on their chip
 CP_SEC = (GROUP(ROW59('Section', POP59('secPopL', 'openSecPop', 136, 'Section')), bg=SHEET)
-          + f'<sc-if value="{{{{secPopOn}}}}" hint-placeholder-val="{{{{false}}}}">{CHIPROW("secChips")}</sc-if>'
+          + f'<sc-if value="{{{{secPopOn}}}}" hint-placeholder-val="{{{{false}}}}">{LISTPICK("secChips", "Section")}</sc-if>'
           + '<div style="display: flex">' + QBTN(DUPI, 'Duplicate section', 'dupSec') + '</div>')
 
 # R59 (owner, 2026-11-14: "improve the genos actions bar and make better … better ui"): the strip as a card that

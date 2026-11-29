@@ -28,6 +28,7 @@ const chipsOf = (opts, cur, pick) => opts.map((l) => ({ l, bg: l === cur ? '#332
 const ROOTS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 const OCT = [['C'], ['C♯', 'D♭'], ['D'], ['D♯', 'E♭'], ['E'], ['F'], ['F♯', 'G♭'], ['G'], ['G♯', 'A♭'], ['A'], ['A♯', 'B♭'], ['B']];
 const octGrid = (cur, pick) => { const v = { 'E♯': 'F', 'B♯': 'C', 'F♭': 'E', 'C♭': 'B' }[cur] || cur; const h = (l, black) => ({ l, on: l === v, bg: l === v ? '#332921' : 'transparent', fg: l === v ? '#FEFDFB' : black ? '#FFFFFF' : '#332921', pick: () => pick(l) }); return OCT.map((ns) => { const black = ns.length > 1; return { split: black, cbg: black ? '#332C28' : '#FEFDFB', cbd: black ? '#332C28' : '#908479', fs: black ? 14 : 16, a: h(ns[0], black), b: h(ns[1] || '', black) }; }); };
+const listOf = (opts, cur, pick) => opts.map((o) => { const [v, l] = Array.isArray(o) ? o : [o, o]; return { l, on: v === cur, pick: () => pick(v) }; });
 const rootGrid = (cur, pick, names = ROOTS) => { const all = names.map((r, i) => ({ l: r, on: i === cur, bg: i === cur ? '#FEFDFB' : 'transparent', sh: i === cur ? '0 1px 3px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.12)' : 'none', fw: i === cur ? 700 : 500, pick: () => pick(i) })); return { a: all.slice(0, 6), b: all.slice(6) }; };
 const sheetOf = (st, set) => ({ sheet: st.sheet || '', closeSheet: () => set({ sheet: null }), open: (n) => () => set({ sheet: n }), isSheet: (n) => st.sheet === n });
 '''
@@ -301,6 +302,13 @@ def OCTGRID(lst, label='Root'):
     return (f'<div role="radiogroup" aria-label="{label}" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">'
             f'<sc-for list="{{{{{lst}}}}}" as="c" hint-placeholder-count="12"><div style="display: flex; min-height: 52px; box-sizing: border-box; overflow: hidden; border-radius: 12px; border: 1px solid {{{{c.cbd}}}}; background: {{{{c.cbg}}}}">'
             + half('a') + f'<sc-if value="{{{{c.split}}}}" hint-placeholder-val="{{{{false}}}}">' + half('b', ' border-left: 1px solid rgba(255,255,255,.25);') + '</sc-if></div></sc-for></div>')
+# one choice of many in a plain list (the app's MenuPicker, its Listbox): rows 44 tall, 12 round, 12 in, 16, 2 apart, the
+# chosen row checked at its end in the selected ink (20, Lucide's check)
+def LISTPICK(lst, label):
+    return (f'<div role="listbox" aria-label="{label}" style="display: flex; flex-direction: column; gap: 2px">'
+            f'<sc-for list="{{{{{lst}}}}}" as="o" hint-placeholder-count="6"><div role="option" aria-selected="{{{{o.on}}}}" tabindex="0" onClick="{{{{o.pick}}}}" '
+            f'style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border-radius: 12px; display: flex; align-items: center; gap: 12px; font-size: 16px; color: {INK}; cursor: default">'
+            f'<span style="flex: 1; min-width: 0">{{{{o.l}}}}</span><sc-if value="{{{{o.on}}}}" hint-placeholder-val="{{{{false}}}}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#332921" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg></sc-if></div></sc-for></div>')
 # the twelve roots, two tracks of six (the app's RootGrid): 17 on the type scale, each key 10 round, the scale's thumb
 def ROOTGRID(lst='roots'):
     def track(half):
