@@ -8,10 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · b56202a9 · a chord's Quality and Bass note and a section's kind are the app's lists (the kit's LISTPICK; Bass note the chord's own tones), each pick takes; the keys light the chord picked, not its bar's first · every board · pending
-
 ## Changes
 
+- 2026-11-29 · b56202a9 · a chord's Quality and Bass note and a section's kind are the app's lists (the kit's LISTPICK; Bass note the chord's own tones), each pick takes; the keys light the chord picked, not its bar's first · every board · v941
 - 2026-11-29 · 18acf2bf · a chord's Root is the app's octave grid (the kit's OCTGRID, black keys split C♯ | D♭), a pick sets the root; the kit's script carries the grid (every board) · every board · v940
 - 2026-11-29 · 60844d2e · Key's grid names a key as the key is named (D♭ major), the board's keys F♯ for G♭; the kit's rootGrid takes names (every board's script) · every board · v940
 - 2026-11-29 · a7ed6e5a · the chord symbol field takes autocorrect off and enterkeyhint done, as the app · ChordPlayer, ChordPlayerLaptop · v939
