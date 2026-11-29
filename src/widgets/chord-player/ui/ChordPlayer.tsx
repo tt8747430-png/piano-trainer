@@ -342,7 +342,7 @@ export function ChordPlayer({
   const [phoneGenos, setPhoneGenos] = useState<GenosSize>('compact')
   const meter = shown.meter
   // One set of columns for the whole chart, measured on its scroller: every section's bar lines on one line.
-  const chartBox = useRef<HTMLElement>(null)
+  const chartBox = useRef<HTMLDivElement>(null)
   const { width: chartWidth } = useElementSize(chartBox)
   const layout = useMemo(
     () =>
@@ -902,7 +902,9 @@ export function ChordPlayer({
           </>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <main
+          {/* The chart: the full-screen layout's own main holds it, so it is no second main. */}
+          <div
+            data-chart
             ref={chartBox}
             className={cn(
               // Its parts keep their height and the chart scrolls: a long chart squeezed Add section's card to nothing.
@@ -923,14 +925,14 @@ export function ChordPlayer({
                   render={
                     <button
                       type="button"
-                      aria-label={t('chordPlayer.sheets.open', { name })}
+                      aria-label={t('chordPlayer.sheets.open', { name, state })}
                       className="-my-2 min-h-11 min-w-0 rounded-control py-2 text-left text-foreground"
                     />
                   }
                   trigger={
-                    <span className="line-clamp-2 font-sans text-[1.375rem]/7 font-semibold text-balance">
+                    <h1 className="line-clamp-2 font-sans text-[1.375rem]/7 font-semibold text-balance">
                       <NameRun name={name} chevron="ml-1 align-[1px]" />
-                    </span>
+                    </h1>
                   }
                   actions={[...sheetActs, saveAsAct, ...draftActs]}
                 />
@@ -994,7 +996,7 @@ export function ChordPlayer({
             {/* Room under the chart while a chord's sheet rises over it, so the last rows' chords
                 come up above the sheet too (`revealChord`); hidden under the sheet, gone with it. */}
             {dialog !== null && !laptop ? <div aria-hidden className="h-[70dvh]" /> : null}
-          </main>
+          </div>
           {/* The Genos docked over the keys while another panel is open (the board's GDOCK77); on a
               phone its row stands over the keys always. */}
           <div ref={setFoot} className="shrink-0">
@@ -1098,7 +1100,7 @@ export function ChordPlayer({
             render={
               <button
                 type="button"
-                aria-label={t('chordPlayer.sheets.open', { name })}
+                aria-label={t('chordPlayer.sheets.open', { name, state })}
                 className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-on-band hover:bg-on-band/10 data-popup-open:bg-on-band/14"
               />
             }
@@ -1109,7 +1111,7 @@ export function ChordPlayer({
                       after the last word, so a wrapped name keeps it beside its words. */}
                   <h1 className="line-clamp-2 font-sans text-[1.0625rem]/5 font-semibold">
                     <NameRun name={name} chevron="ml-1 align-[-2px] text-on-band-soft" />
-                  </h1>
+                  </h1>{' '}
                   <span className="text-[0.8125rem]/4 whitespace-nowrap text-on-band-soft">
                     {state}
                   </span>

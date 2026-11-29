@@ -1,0 +1,12 @@
+import { chromium } from 'playwright'
+const [out, size] = process.argv.slice(2); const [w, h] = size.split('x').map(Number)
+const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const p = await b.newPage({ viewport: { width: w, height: h } })
+await p.goto('http://localhost:5191/practice/chord-player'); await p.waitForTimeout(2500)
+await p.getByRole('button', { name: /^Add a chord to/ }).first().focus(); await p.keyboard.type('G', { delay: 60 }); await p.waitForTimeout(300); await p.keyboard.press('Enter'); await p.waitForTimeout(400)
+await p.locator('[aria-label*="open another chord sheet"]').first().click(); await p.waitForTimeout(500)
+await p.getByText(/^Save as my chord sheet/).first().click(); await p.waitForTimeout(700)
+const at = async (l) => console.log(l, await p.evaluate(() => (document.activeElement?.tagName ?? '') + ' ' + (document.activeElement?.getAttribute('aria-label') ?? '') + ' ' + (document.activeElement?.value ?? '')))
+await at('dialog'); await p.screenshot({ path: out })
+await p.keyboard.type('Morning set', { delay: 30 }); await p.keyboard.press('Enter'); await p.waitForTimeout(800); await at('after Enter')
+console.log(await p.evaluate(() => document.querySelector('header')?.textContent?.slice(0, 80)))
+await b.close()

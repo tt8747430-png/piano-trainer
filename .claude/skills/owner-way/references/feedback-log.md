@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player passes axe** (the loop, 2026-11-29). Why: a second main nested in the layout's, no h1 on the phone, and a name button whose label hid its visible words. Never again: a full screen that brings its own landmark, or a label that does not start with what it shows; axe runs with the visual pass. App.
 - **The Chord player's Full Genos steps aside for a chord's sheet on its side** (the loop, 2026-11-29). Why: at 852×393 it lay over the chord the sheet edited, under the scrim where nothing could press it. Never again: a float left over the content a modal sheet is about. App.
 - **The Chord player's chord stays over its sheet on a short phone** (the loop, 2026-11-29). Why: at 393×695 a chord added lay wholly under its sheet, the sheet too tall to leave a chord's room and the reveal run before the sheet existed. Never again: a rule for what stays in sight checked only on a tall phone. App.
 - **The Chord player's first letter typed is taken at once, and types on the + too** (the loop, 2026-11-29). Why: a G typed on a chord left it C with G in the field; on the + it did nothing. Never again: a typed field whose first character, typed elsewhere, waits for a second. App.

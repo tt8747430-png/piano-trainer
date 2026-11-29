@@ -797,7 +797,7 @@ export const practice: LocaleResources['practice'] = {
     saveAs: 'Сохранить в мои сетки…',
     sheets: {
       menu: 'Гармонические сетки',
-      open: 'Гармоническая сетка: {{name}}. Открыть другую',
+      open: '{{name}}, {{state}}: открыть другую сетку',
       new: 'Новая сетка',
       all: 'Все гармонические сетки',
     },

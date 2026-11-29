@@ -824,7 +824,7 @@ export const practice = {
     saveAs: 'Save as my chord sheet…',
     sheets: {
       menu: 'Chord sheets',
-      open: 'Chord sheet: {{name}}. Open another',
+      open: '{{name}}, {{state}}: open another chord sheet',
       new: 'New sheet',
       all: 'All chord sheets',
     },

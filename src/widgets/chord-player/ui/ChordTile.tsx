@@ -31,7 +31,7 @@ export function revealChord(tile: HTMLElement) {
   // A phone's once the sheet is drawn (the chart has the room under its last rows then), waiting a
   // few frames for it where the chord opens it after this call (the +): the least scroll that stands
   // the chord 16 over the sheet's top, the chart round it kept in sight.
-  const chart = tile.closest('main')
+  const chart = tile.closest<HTMLElement>('[data-chart]')
   const behavior = motionReduced() ? 'instant' : 'smooth'
   const bring = (tries: number) => {
     const sheet = document.querySelector<HTMLElement>('[role=dialog][data-swipe-direction=down]')
@@ -61,7 +61,7 @@ export const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'
  * section's + after its last chord is one of the grid's cells, so the arrows reach it and leave it.
  */
 export function tileToward(from: HTMLElement, key: string): HTMLElement | null {
-  const sheet = from.closest('main') ?? document
+  const sheet = from.closest('[data-chart]') ?? document
   const tiles = [...sheet.querySelectorAll<HTMLElement>('ol [aria-roledescription], ol [data-add]')]
   const at = tiles.indexOf(from)
   if (key === 'ArrowLeft') return tiles[at - 1] ?? null
