@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's empty My chord sheets holds Save as my chord sheet…** (the loop, 2026-11-29). Why: it told the learner where the act lived instead of giving it. Never again: an empty state that describes the way to its act in words. Board and app.
 - **The Chord player's saved sheet menu is words alone, 240 wide** (the loop, 2026-11-29). Why: it wore icons where the name's menu beside it wore none, and the board drew it 200 where every menu is 240. Never again: one area's menus in two shapes; a helper's width overridden for one board. Board and app.
 - **The Chord player's saved sheet rows keep their ··· 8 away** (the loop, 2026-11-29). Why: the name and its ··· stood 4 apart, two targets touching. Never again: a row's second target set closer than 8 to its first. Board and app.
 - **Every centred layer clears the toast left from before** (the loop, 2026-11-29). Why: the Chord player's laptop Save as my chord sheet opened beside “Opened Twinkle… · Undo”; the rule lived in the sheet and popover but not in the laptop's dialogs. Never again: a layer rule held per component; when one layer kind is fixed, grep every `Dialog`, `AlertDialog` and `Sheet` for it. App (`MakeSheet`, `SettingsWindow`, `ConfirmDialog`, Shortcuts, Search, Settings).

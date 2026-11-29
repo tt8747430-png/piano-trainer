@@ -1437,6 +1437,10 @@ export function ChordPlayer({
           setLibrary(false)
           routes.openSheet(sheet.id)
         }}
+        onSaveAs={() => {
+          setLibrary(false)
+          onSaveAs()
+        }}
         onOpenSong={(song) => {
           setLibrary(false)
           routes.openSong(song)

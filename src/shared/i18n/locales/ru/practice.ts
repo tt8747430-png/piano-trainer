@@ -789,7 +789,7 @@ export const practice: LocaleResources['practice'] = {
     untitled: 'Новая гармоническая сетка',
     library: 'Гармонические сетки',
     mine: 'Мои сетки',
-    noneMine: 'Пока ничего не сохранено. Сохраните сетку из меню её названия.',
+    noneMine: 'Пока ничего не сохранено.',
     songs: 'Песни',
     progressions: 'Последовательности',
     opened: 'Открыто: {{name}}',

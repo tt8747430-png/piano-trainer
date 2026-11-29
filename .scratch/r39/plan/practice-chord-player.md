@@ -5,6 +5,8 @@ each chord tapped to change it, the keys showing what sounds, nothing on screen 
 
 ## The rulings as they stand
 
+- **My chord sheets, empty, offers Save as my chord sheet…** (the loop, 2026-11-29). Why: every empty state names one clear next act, as the act (scan-first 8; craft-details, Empty), measured at 393×695 on a fresh profile: Chord sheets said "None saved yet. Save the sheet in hand from its name.", pointing to a menu one layer back. It says "None saved yet." over a link-coloured Save as my chord sheet… (16/600, 44 tall), which closes the library and opens the save form; the same words as the name menu's act. Board (`libNone`) and app (`LibrarySheet`'s `onSaveAs`); en and ru.
+
 - **No Toolkit of transitions in the Chord player** (the loop, 2026-11-29; considered and kept out). Chordify's Toolkit (`piano-data/reference-apps/chordify/007-toolkit-learn-intro-chords-transitions.png`, `011-toolkit-learn-bridge-sequences.png`) teaches a song's section: Learn each chord, Practice to the tempo, From C♯m⁷ to E^maj7. That is a song lesson, the Player's reference (owner-way, the quality bar: "Player views, chords, song lessons"), not the band an accompanist writes over; and here Loop the Verse at a slower Tempo already plays a section's changes on repeat. Nothing the owner did not ask for (ui-and-mockups, Actions).
 
 - **Chord sheets' heads 14 on a 20 line, as the app's** (the loop, 2026-11-29). Why: port from the app's kit (`MenuSection`'s head, `text-sm`: 14 on 20), measured at 402 part by part: rows (48), the ··· (44), chips (44, 14/600, 16 in) and the gaps (4 under My chord sheets, 8 under Songs, 24 between) matched; the board's heads stood 18 tall, so every shelf sat 2 higher. `_LIBH` takes line-height 20.

@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · empty My chord sheets offers Save as my chord sheet… (`libNone`) · ChordPlayer, ChordPlayerLaptop · **pending**
 - 2026-11-29 · (this commit) · Chord sheets' section heads on a 20 line, as the app's (`_LIBH`) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 

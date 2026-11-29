@@ -46,6 +46,7 @@ export function LibrarySheet({
   onOpenSaved,
   onOpenSong,
   onOpenProgression,
+  onSaveAs,
   laptop,
 }: {
   open: boolean
@@ -59,6 +60,8 @@ export function LibrarySheet({
   onOpenSaved(sheet: SavedChordSheet): void
   onOpenSong(song: ChordSheetSong): void
   onOpenProgression(progression: LibraryProgression): void
+  /** Save as my chord sheet…, the empty state's one act (the board's `libNone`). */
+  onSaveAs(): void
 }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
@@ -80,7 +83,16 @@ export function LibrarySheet({
     <div className="flex flex-col gap-6">
       <MenuSection title={t('chordPlayer.mine')} className="gap-1">
         {mine.length === 0 ? (
-          <p className="text-pretty text-muted-foreground">{t('chordPlayer.noneMine')}</p>
+          <>
+            <p className="text-pretty text-muted-foreground">{t('chordPlayer.noneMine')}</p>
+            <button
+              type="button"
+              onClick={onSaveAs}
+              className="-ms-2 min-h-11 self-start rounded-control px-2 font-semibold text-link hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring"
+            >
+              {t('chordPlayer.saveAs')}
+            </button>
+          </>
         ) : (
           <ul className="flex flex-col">
             {mine.map((sheet) => {

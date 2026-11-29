@@ -816,7 +816,7 @@ export const practice = {
     untitled: 'New chord sheet',
     library: 'Chord sheets',
     mine: 'My chord sheets',
-    noneMine: 'None saved yet. Save the sheet in hand from its name.',
+    noneMine: 'None saved yet.',
     songs: 'Songs',
     progressions: 'Progressions',
     opened: 'Opened {{name}}',
