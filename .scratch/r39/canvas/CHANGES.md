@@ -8,11 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · 544998ff · a bar's chords 4 apart, not 2, so a picked chord's ring stays clear of its neighbour; the handle's reach 2 past it inside a bar · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · 1ad2a310 · a picked chord's length handle reaches 4 past its tile at a bar's end and 1 inside a bar, never over the next chord, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · 5e7c2285 · a bar's chords stand 2 apart and bars 8, so a bar reads as one, as the app (Chordify's grid marks each bar) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
+- 2026-11-29 · 544998ff · a bar's chords 4 apart, not 2, so a picked chord's ring stays clear of its neighbour; the handle's reach 2 past it inside a bar · ChordPlayer, ChordPlayerLaptop · v928
+- 2026-11-29 · 1ad2a310 · a picked chord's length handle reaches 4 past its tile at a bar's end and 1 inside a bar, never over the next chord, as the app · ChordPlayer, ChordPlayerLaptop · v928
+- 2026-11-29 · 5e7c2285 · a bar's chords stand 2 apart and bars 8, so a bar reads as one, as the app (Chordify's grid marks each bar) · ChordPlayer, ChordPlayerLaptop · v928
 - 2026-11-29 · ed2c0cbc · kit: the keys' feet 9 and 6 round as DESIGN.md and the app (5 and 3 before); the Chord player's black keys 62% long as the app's BLACK_HEIGHT · every board with keys (34 files) · v927
 - 2026-11-29 · 913b8504 · Export hides with Print until a bar holds a chord, in the name menu and ☰, as the app · ChordPlayer, ChordPlayerLaptop · v927
 - 2026-11-29 · d293b5e0 · kit: BSHEET's Back found again before an h2 title (91fc0a82 made the title an h2 and the Back's insertion missed it), so the ☰ pages Export, Chart, MIDI, Style, Key and Tempo carry ‹ again, as the app · ChordPlayer · v927
