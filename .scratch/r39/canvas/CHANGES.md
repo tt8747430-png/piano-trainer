@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a saved sheet's ··· menu at the kit's 240 (LIBROW's 200 gone) · ChordPlayer, ChordPlayerLaptop · **pending**
 ## Changes
 
 - 2026-11-29 · 02423c05 · a saved sheet's row stands 8 from its ··· on Chord sheets (`_LIBMINE` gap 8) · ChordPlayer, ChordPlayerLaptop · v960

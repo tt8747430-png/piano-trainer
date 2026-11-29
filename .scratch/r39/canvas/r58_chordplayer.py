@@ -496,7 +496,7 @@ _draftacts = f'<sc-if value="{{{{draftOn}}}}" hint-placeholder-val="{{{{false}}}
 _saveasact = f'<sc-if value="{{{{freshOn}}}}" hint-placeholder-val="{{{{false}}}}">{MENUSEP}' + _MI('Save as my chord sheet…', 'openSaveAs') + '</sc-if>'
 NAMEMENU77L = NAMEMENU77(_saveasact + _fileacts + _draftacts)
 NAMEMENU77P = NAMEMENU77(_saveasact + _draftacts)
-LIBROW = ROWMENU('libRowOn', '{{libRowT}}', [('action', 'Rename', 'libRename'), ('action', 'Duplicate', 'libDup'), ('action', 'Delete', 'libDel', RED)], 'libPos', 200, 'libRowOff')
+LIBROW = ROWMENU('libRowOn', '{{libRowT}}', [('action', 'Rename', 'libRename'), ('action', 'Duplicate', 'libDup'), ('action', 'Delete', 'libDel', RED)], 'libPos', close='libRowOff')
 RENAME77 = NEWNAME('renameOn', 'Rename chord sheet', 'Name', 'rnName', 'typeRn', 'doRename', 'rnBg', 'rnFg', 'Rename')
 SAVEAS77 = NEWNAME('saveAsOn', 'Save as my chord sheet', 'Name', 'saName', 'typeSa', 'saveAs', 'saBg', 'saFg', 'Save')
 

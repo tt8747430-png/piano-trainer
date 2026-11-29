@@ -1,4 +1,4 @@
-import { Copy, Ellipsis, PencilLine, Trash2 } from 'lucide-react'
+import { Ellipsis } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -107,13 +107,11 @@ export function LibrarySheet({
                       {
                         key: 'rename',
                         label: t('chordPlayer.row.rename'),
-                        icon: PencilLine,
                         onSelect: () => setRenaming({ id: sheet.id, name: sheet.name }),
                       },
                       {
                         key: 'duplicate',
                         label: t('chordPlayer.row.duplicate'),
-                        icon: Copy,
                         // The copy stands under its sheet; a full list says so, as Save does.
                         onSelect: () => {
                           const copy = duplicateSheet(
@@ -130,7 +128,6 @@ export function LibrarySheet({
                       {
                         key: 'delete',
                         label: t('chordPlayer.row.delete'),
-                        icon: Trash2,
                         destructive: true,
                         onSelect: () => remove(sheet),
                       },
