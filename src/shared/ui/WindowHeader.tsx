@@ -28,9 +28,7 @@ export function WindowHeader({
       )}
     >
       {back}
-      <DialogTitle className="flex-1 font-sans text-lg leading-normal font-semibold">
-        {title}
-      </DialogTitle>
+      <DialogTitle className="flex-1 font-sans text-lg/5 font-semibold">{title}</DialogTitle>
       <DialogClose
         render={<Button variant="ghost" size="icon" aria-label={closeLabel} title={closeLabel} />}
       >

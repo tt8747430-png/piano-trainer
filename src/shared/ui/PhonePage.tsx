@@ -44,9 +44,7 @@ export function PhonePage({
               <ChevronLeft aria-hidden className="size-6" strokeWidth={2} />
             </button>
           </div>
-          <DialogTitle className="truncate font-sans text-[1.0625rem] font-semibold">
-            {title}
-          </DialogTitle>
+          <DialogTitle className="truncate font-sans text-lg/5 font-semibold">{title}</DialogTitle>
           <span />
         </header>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-12">
