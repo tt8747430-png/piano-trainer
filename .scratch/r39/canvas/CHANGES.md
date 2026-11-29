@@ -8,11 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-11-29 · ed2c0cbc · kit: the keys' feet 9 and 6 round as DESIGN.md and the app (5 and 3 before); the Chord player's black keys 62% long as the app's BLACK_HEIGHT · every board with keys (34 files) · **pending**
-- 2026-11-29 · 913b8504 · Export hides with Print until a bar holds a chord, in the name menu and ☰, as the app · ChordPlayer, ChordPlayerLaptop · **pending**
-- 2026-11-29 · d293b5e0 · kit: BSHEET's Back found again before an h2 title (91fc0a82 made the title an h2 and the Back's insertion missed it), so the ☰ pages Export, Chart, MIDI, Style, Key and Tempo carry ‹ again, as the app · ChordPlayer · **pending**
 ## Changes
 
+- 2026-11-29 · ed2c0cbc · kit: the keys' feet 9 and 6 round as DESIGN.md and the app (5 and 3 before); the Chord player's black keys 62% long as the app's BLACK_HEIGHT · every board with keys (34 files) · v927
+- 2026-11-29 · 913b8504 · Export hides with Print until a bar holds a chord, in the name menu and ☰, as the app · ChordPlayer, ChordPlayerLaptop · v927
+- 2026-11-29 · d293b5e0 · kit: BSHEET's Back found again before an h2 title (91fc0a82 made the title an h2 and the Back's insertion missed it), so the ☰ pages Export, Chart, MIDI, Style, Key and Tempo carry ‹ again, as the app · ChordPlayer · v927
 - 2026-11-29 · 72a2af62 · a chord's sheet says "Bar 4 holds 6 beats, not 4" in crimson under its card while the bar is off, as the app · ChordPlayer, ChordPlayerLaptop · v925
 - 2026-11-29 · a4e78c61 · a section's name button named "Verse settings" (was "Verse, once: its settings"), as the app · ChordPlayer, ChordPlayerLaptop · v925
 - 2026-11-29 · 1d49e557 · the keys wear the app's faces again: the felt along their far end, ivory and ebony bevels (keyface missed the named Keyboard group 0b382f1d made, so the keys stood flat) · ChordPlayer, ChordPlayerLaptop · v925
