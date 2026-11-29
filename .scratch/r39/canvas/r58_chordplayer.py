@@ -283,8 +283,8 @@ CP58 = CP58.replace("states: [{ l: 'Following the Genos', bg: follow ? '#332921'
 assert 'Genos minimized' in CP58
 
 # the sheet's name opens the sheets: the last opened first, as it opens on (a chart opens where it was left)
-TITLE76 = (f'<button type="button" data-menuroot-anchor onClick="{{{{openSheets}}}}" aria-label="Chord sheet: {{{{sheetsL}}}}. Open another" style="flex: 0 1 auto; min-width: 0; min-height: 44px; margin: -8px 0; padding: 8px 0; border: 0; background: transparent; color: {INK}; font: inherit; text-align: left">'
-           f'<span style="display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; font-size: 22px; line-height: 28px; font-weight: 600">{{{{sheetsL}}}}<span aria-hidden="true" style="display: inline-block; margin-left: 4px; vertical-align: 1px; line-height: 0; color: {SOFT}">{CHEV_D}</span></span></button>')
+TITLE76 = (f'<button type="button" data-menuroot-anchor onClick="{{{{openSheets}}}}" aria-label="{{{{sheetsL}}}}, {{{{cpSubL}}}}: open another chord sheet" style="flex: 0 1 auto; min-width: 0; min-height: 44px; margin: -8px 0; padding: 8px 0; border: 0; background: transparent; color: {INK}; font: inherit; text-align: left">'
+           f'<h1 style="margin: 0; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-wrap: balance; font-size: 22px; line-height: 28px; font-weight: 600">{{{{sheetsL}}}}<span aria-hidden="true" style="display: inline-block; margin-left: 4px; vertical-align: 1px; line-height: 0; color: {SOFT}">{CHEV_D}</span></h1></button>')
 
 
 # the Genos, three sizes: Full (every control), Compact (Start/Stop and Main A–D in a row), Minimized (a pill)
@@ -376,7 +376,7 @@ _mi = _tr.index('<button type="button" aria-label="MIDI keyboard"')
 TRANSPORT77 = (_tr[:_mi]
                + BPILL('Tempo', '{{bpmL}} BPM', 'bandTempo', 'tempoX') + BPILL('Style', '{{styleL}}', 'bandStyle', 'styleX') + _tr[_mi:])
 assert 'Key: {{hdKeyL}}' in TRANSPORT77
-NAME77 = (f'<button type="button" aria-haspopup="menu" aria-expanded="{{{{sheetsX}}}}" aria-label="Chord sheet: {{{{sheetsL}}}}. Open another" onClick="{{{{openSheets}}}}" data-tip="Chord sheets" style="flex: 0 1 auto; min-width: 120px; height: 48px; max-width: 320px; padding: 0 8px 0 12px; border: 0; border-radius: 12px; background: {{{{sheetsBg}}}}; color: {ONB}; font: inherit; text-align: left; display: flex; align-items: center; gap: 8px; cursor: pointer">'
+NAME77 = (f'<button type="button" aria-haspopup="menu" aria-expanded="{{{{sheetsX}}}}" aria-label="{{{{sheetsL}}}}, {{{{cpSubL}}}}: open another chord sheet" onClick="{{{{openSheets}}}}" data-tip="Chord sheets" style="flex: 0 1 auto; min-width: 120px; height: 48px; max-width: 320px; padding: 0 8px 0 12px; border: 0; border-radius: 12px; background: {{{{sheetsBg}}}}; color: {ONB}; font: inherit; text-align: left; display: flex; align-items: center; gap: 8px; cursor: pointer">'
           f'<span style="min-width: 0; display: flex; flex-direction: column"><h1 style="margin: 0; font-size: 17px; font-weight: 600; line-height: 20px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden">{{{{sheetsL}}}}<span aria-hidden="true" style="display: inline-block; margin-left: 4px; vertical-align: -2px; line-height: 0; color: {ONB_SOFT}">{CHEV_D}</span></h1>'
           f'<span style="font-size: 13px; line-height: 16px; color: {ONB_SOFT}; white-space: nowrap">{{{{cpSubL}}}}</span></span></button>')
 _bb = lambda lab, tip, svg, act, extra='': f'<button type="button" aria-label="{lab}" data-tip="{tip}" onClick="{{{{{act}}}}}"{extra} style="{_HB}; background: transparent; color: {ONB}">{svg}</button>'

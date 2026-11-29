@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · the name button named by its words and state ("My verse and chorus, Live: open another chord sheet"), the phone's name an h1, as the app · ChordPlayer, ChordPlayerLaptop · pending
 ## Changes
 
 - 2026-11-29 · 9b0c1f19 · the empty section's Add a chord wraps to two lines before it spills (ru at 744) · ChordPlayer, ChordPlayerLaptop · v937
