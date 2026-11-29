@@ -230,7 +230,12 @@ async function analyse(page, scr, phone) {
     // a heading's row (a fold's 44 button) beside a sibling column's: the h2 inside each meets the other's h2, so the
     // wrapper against the bare h2 is no miss; like is compared with like
     const twin = (w, o) => big.some((d) => d !== w && w.el.contains(d.el) && d.tag === o.tag && Math.abs(d.y - o.y) <= 1)
-    if (near(a.y, c.y) && side && (a.r <= c.x || c.r <= a.x) && !twin(a, c) && !twin(c, a)) problems.push(`tops miss by ${Math.abs(a.y - c.y)}px: ${a.tag} “${a.text}” at ${a.y}, ${c.tag} “${c.text}” at ${c.y}`)
+    // side by side and centred on one line (a band's two-line name beside its toolbar) they meet by their middles
+    // or one is a row that centres its parts and spans the other's height: its parts, not its box, meet the other
+    const rowBox = (w) => { const cs = getComputedStyle(w.el); return /flex/.test(cs.display) && !cs.flexDirection.startsWith('column') && cs.alignItems === 'center' }
+    const spans = (w, o) => rowBox(w) && w.y <= o.y && w.b >= o.b
+    const middled = Math.abs((a.y + a.b) - (c.y + c.b)) <= 2 || spans(a, c) || spans(c, a)
+    if (near(a.y, c.y) && side && !middled && (a.r <= c.x || c.r <= a.x) && !twin(a, c) && !twin(c, a)) problems.push(`tops miss by ${Math.abs(a.y - c.y)}px: ${a.tag} “${a.text}” at ${a.y}, ${c.tag} “${c.text}” at ${c.y}`)
   }
   const xs = [...new Set(big.map((b) => b.x))].sort((a, b) => a - b)
   for (const x of xs) lines.push({ kind: 'v', at: x, bad: xs.some((o) => near(o, x)) })
