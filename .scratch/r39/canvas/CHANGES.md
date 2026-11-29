@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-11-29 · (this commit) · a picker's sheet over the chord's stands on the keys, capped as the chord's; BSHEET's foot and z parameters · ChordPlayer · **pending**
 ## Changes
 
 - 2026-11-29 · ad04edc3 · ☰ honey and expanded on each of its pages, as the app's · ChordPlayer · v946

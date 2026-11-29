@@ -318,7 +318,10 @@ def ROOTGRID(lst='roots'):
     return f'<div role="radiogroup" aria-label="Root" style="display: flex; flex-direction: column; gap: 8px">{track("a")}{track("b")}</div>'
 def _BSHEET(cond, title, body, done='Done', close='closeSheet', head=None):  # head: the title as drawn (a chord's raised extension), title still its name
     return f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><style>[role=dialog].nos > * {{ flex-shrink: 0 }}</style><div onClick="{{{{{close}}}}}" style="position: absolute; inset: 0; z-index: 60; background: rgba(51,41,33,.32)"></div><section role="dialog" aria-modal="true" aria-label="{title}" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 86%; box-sizing: border-box; overflow-y: auto; border-radius: 22px 22px 0 0; background: {PAGE}; padding: 6px 16px 40px; display: flex; flex-direction: column; gap: 16px" class="nos"><div style="align-self: center; width: 36px; height: 5px; border-radius: 3px; background: {LINE}"></div><div style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 36px"><h2 style="margin: 0; font-size: 17px; font-weight: 600">{head or title}</h2><button type="button" onClick="{{{{{close}}}}}" style="position: absolute; right: 0; height: 44px; padding: 0 4px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 17px; font-weight: 600">{done}</button></div>{body}</section></sc-if>'
-def BSHEET(cond, title, body, done='Done', tall=False, back='', maxh='', close='closeSheet', head=None, minh=''):
+def BSHEET(cond, title, body, done='Done', tall=False, back='', maxh='', close='closeSheet', head=None, minh='', foot=None, z=60):
+    # foot: what the sheet stands on, as (its height from the foot, the sheet's own foot padding, the home indicator's
+    # strip under it, scrimmed with the page): the Chord player's keys, which stay in sight while a chord is changed
+    # (the app's LayerFloor, which a sheet opened over it stands on too); z: the scrim's level, the sheet's one over it
     # minh: the height a sheet holds while a page inside it is turned (the app's holdTallest, as an iOS detent)
     # back: a sub-page's Back before its title; maxh: a cap other than 86% (a sheet over a bar that stays in reach)
     # done=None: a sheet whose foot closes it (Sort and filter's Show n) carries no second way out in its head;
@@ -339,6 +342,17 @@ def BSHEET(cond, title, body, done='Done', tall=False, back='', maxh='', close='
         t = t.replace('max-height: 86%;', 'height: 86%;', 1)
     if minh:
         t = t.replace('z-index: 61;', f'z-index: 61; min-height: min({minh}, 86%);', 1)
+    if foot:
+        bottom, pad, strip = foot
+        t = t.replace('<section role="dialog"', f'<div onClick="{{{{{close}}}}}" style="position: absolute; left: 0; right: 0; bottom: 0; height: {strip}; z-index: 60; background: rgba(51,41,33,.32)"></div><section role="dialog"', 1)
+        t = (t.replace('position: absolute; inset: 0; z-index: 60;', f'position: absolute; inset: 0 0 {bottom}; z-index: 60;', 1)
+              .replace('position: absolute; left: 0; right: 0; bottom: 0; z-index: 61;', f'position: absolute; left: 0; right: 0; bottom: {bottom}; z-index: 61;', 1)
+              .replace('padding: 6px 16px 40px;', f'padding: 6px 16px {pad};', 1)
+              # on a short screen it stops 156 under the status bar (the header's 64, a chord's 60 and 16 round it),
+              # so the chord it edits stays above it, as the app's sheet on its floor
+              .replace('max-height: 86%', f'max-height: min(86%, calc(100% - {bottom} - 218px))', 1))
+    if z != 60:
+        t = t.replace('z-index: 61;', f'z-index: {z + 1};').replace('z-index: 60;', f'z-index: {z};')
     return re.sub(r'<button[^>]*>' + '</button>', '', t, count=1) if done is None else t
 # A thing's Settings over its page, never a page of its own (owner, 2026-11-20: "why dont we do such things like the
 # app settings in such popup window"): on a laptop the app Settings' window (centred on the window, 720 wide, 48 under

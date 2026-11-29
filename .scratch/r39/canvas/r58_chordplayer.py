@@ -322,17 +322,10 @@ _MI = lambda l, a, col=INK: f'<button type="button" role="menuitem" onClick="{{{
 # a phone's chord sheet stands on the keys (the loop, 2026-11-28; Chordify's chord sheet leads with the chord on the
 # keys): its scrim and card end at the keys' top, so the keys stay lit and unscrimmed while the chord is changed; the
 # card's foot is 16 (the keys hold the home indicator), at the screen's foot when the keys are hidden
+# the chord's sheet on a phone stands on the keys, as the app's (`LayerFloor`); a picker's sheet over it too
+CPFOOT = ('{{cpChordFoot}}', '{{cpChordPad}}', '{{cpChordStrip}}')
 def CHSHEET_PH(cond, title, body, head=None):
-    t = BSHEET(cond, title, body, head=head)
-    a = 'position: absolute; inset: 0; z-index: 60;'
-    b = 'position: absolute; left: 0; right: 0; bottom: 0; z-index: 61;'
-    assert a in t and b in t and 'padding: 6px 16px 40px;' in t
-    # the home indicator's strip under the keys is scrimmed with the page, as the app's (its foot's inset is the layout's)
-    strip = '<div onClick="{{closeSheet}}" style="position: absolute; left: 0; right: 0; bottom: 0; height: {{cpChordStrip}}; z-index: 60; background: rgba(51,41,33,.32)"></div>'
-    t = t.replace('<section role="dialog"', strip + '<section role="dialog"', 1)
-    return (t.replace(a, 'position: absolute; inset: 0 0 {{cpChordFoot}}; z-index: 60;', 1)
-             .replace(b, 'position: absolute; left: 0; right: 0; bottom: {{cpChordFoot}}; z-index: 61;', 1)
-             .replace('padding: 6px 16px 40px;', 'padding: 6px 16px {{cpChordPad}};', 1))
+    return BSHEET(cond, title, body, head=head, foot=CPFOOT)
 # a phone's toast steps aside when a sheet rises over it (the app's Sheet closes it), and shows one raised from that sheet
 # a phone's toast stands 12 over the foot: the keys (112 over the 34 home indicator) and the Genos row (64 and its
 # 8) when shown, as the app's (`--docked`); it stood at 256 whatever stood under it
@@ -559,7 +552,7 @@ CP77 = CP77.replace(_r, _j77 + "    return { ...common(st, set), ...CP77K, " + "
 # popover at its button, 320 wide, 16 in, 16 round, untitled
 PICKS = [('rootPopOn', 'Root', OCTGRID('chordRoots')), ('qualPopOn', 'Quality', LISTPICK('qualChips', 'Quality')),
          ('bassPopOn', 'Bass note', LISTPICK('bassChips', 'Bass note')), ('secPopOn', 'Section', LISTPICK('secChips', 'Section'))]
-PICKS_PH = ''.join(BSHEET(c, t, b, close='closePop').replace('z-index: 60', 'z-index: 74').replace('z-index: 61', 'z-index: 75') for c, t, b in PICKS)
+PICKS_PH = ''.join(BSHEET(c, t, b, close='closePop', foot=CPFOOT, z=74) for c, t, b in PICKS)
 PICKS_MAC = ''.join(f'<sc-if value="{{{{{c}}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{closePop}}}}" style="position: absolute; inset: 0; z-index: 74"></div><div role="dialog" aria-label="{t}" style="position: absolute; {{{{popPos}}}}; z-index: 75; width: 320px; max-height: 560px; overflow-y: auto; box-sizing: border-box; border-radius: 16px; background: {PAGE}; padding: 16px; box-shadow: 0 0 0 1px {LINE}, {SHADOW}">{b}</div></sc-if>' for c, t, b in PICKS)
 _SHL = SH58(lambda c, t, b, head=None: POPOVER(c, t, b, '{{chordPos}}' if c == 'chordOn58' else '{{secPos}}' if c == 'secOn' else '{{tagPos}}' if c == 'tagOnSheet' else 'left: 64px; top: 60px', 380 if c == 'secOn' else 460, head=head), '', lambda c, t, b: POPOVER(c, t, b, {'styleOn': '{{stylePos}}', 'keyOn': '{{keyPos}}', 'tempoOn': '{{tempoPos}}'}[c], 320), 'SignInLaptop.dc.html')
 phone('ChordPlayer', 'Chord player, phone', ph77 + TOAST76 + COUNTIN(), CP77, SH58(BSHEET, '', C=CHSHEET_PH) + PICKS_PH + PHNAV77 + PHPAGES77 + NAMEMENU77P + FSHEET('libOn', 'Chord sheets', CP_LIB, close='closeSheet') + LIBROW + RENAME77.replace('z-index: 60', 'z-index: 72').replace('z-index: 61', 'z-index: 73') + SAVEAS77 + BSHEET('hdOptsOn', 'Playback options', PHROWS(OPTSND(_OPTSP))), bar=SHEET)
