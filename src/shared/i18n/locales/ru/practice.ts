@@ -1000,6 +1000,7 @@ export const practice: LocaleResources['practice'] = {
       quality: 'Вид',
       major: 'мажор',
       minor: 'минор',
+      diminished: 'уменьшённый',
       suggested: 'Подходящие аккорды',
       playFrom: 'Играть отсюда',
       duplicate: 'Дублировать',

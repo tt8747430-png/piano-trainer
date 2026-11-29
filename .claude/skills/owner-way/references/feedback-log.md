@@ -838,6 +838,7 @@ owner's, typos fixed.
 
 ## Practice
 
+- **The Chord player's Quality says diminished** (the loop, 2026-11-29). Why: beside major and minor in words, the diminished triad was a lone ° on its row and button. Never again: one choice of a list a glyph while its neighbours are words. Board and app.
 - **The Chord player's picker lists keep above the keys on a phone on its side** (the loop, 2026-11-29). Why: Quality's popover ran under the keys the chord's sheet stands on, its last choices out of reach. Never again: a layer opened in a sheet that stands on something, left free to run under it. App.
 - **The Chord player board's pickers open their own layer, as the app's** (the loop, 2026-11-29). Why: the board unfolded Root, Quality, Bass note and Section inside the sheet where the app opens a sheet over it on a phone and a popover at the button on a laptop; and the kit's anchor let a tall popover run off the screen's top. Never again: a picker placed otherwise on the board than in the app, or a layer anchored off the screen. Board, every board's anchor.
 - **The Chord player board's Quality, Bass note and section kind are the app's lists, and its keys light the chord picked** (the loop, 2026-11-29). Why: the board drew chips in other words whose picks did nothing, a Bass note of every letter, and lit a bar's first chord when its second was picked. Never again: a picker drawn on the board that sets nothing, or its options other than the app's. Board.

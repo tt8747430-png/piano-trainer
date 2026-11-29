@@ -174,7 +174,9 @@ export function ChordDialog({
                           ? t('chordPlayer.chord.major')
                           : quality === 'min'
                             ? t('chordPlayer.chord.minor')
-                            : printedSymbol(qualitySuffix(quality)),
+                            : quality === 'dim'
+                              ? t('chordPlayer.chord.diminished')
+                              : printedSymbol(qualitySuffix(quality)),
                     }))}
                     onChange={(suffix) => {
                       const quality = kinds.find((each) => qualitySuffix(each) === suffix)

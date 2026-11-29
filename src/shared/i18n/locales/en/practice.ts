@@ -1014,6 +1014,7 @@ export const practice = {
       quality: 'Quality',
       major: 'major',
       minor: 'minor',
+      diminished: 'diminished',
       suggested: 'Suggested chords',
       playFrom: 'Play from here',
       duplicate: 'Duplicate',
