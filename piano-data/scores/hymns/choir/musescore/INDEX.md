@@ -103,7 +103,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 69 | N-am sa uit Isuse Doamne | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 70 | Doamne Isuse ai indurare | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 | 2 | – |
 | 71 | Noi suntem frati | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 72 | Toata viata Doamne | Done: a part per voice (no words in any of its files) | – | – | – | – | Soprano, Alto, Tenor, Bass | 2 | 1 |  | – |
+| 72 | Toata viata Doamne | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 73 | Sfant esti, sfant esti | Done: a part per voice (no words in any of its files) | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 | 1 | – |
 | 74 | O Tatal nostru Te rugam | Done: a part per voice | 1 | 2 staves, voices 2/2, 9 bars, `O Tatal nostru Te rugam.mscz`, 6 chords | yes | – | Soprano, Alto, Tenor, Bass | 2 | 1 |  | piano |
 | 75 | Vorbind cu El | Done: a part per voice | 2 | 2 staves, voices 2/2, 36 bars, `75._Vorbind_cu_El_3.0.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
