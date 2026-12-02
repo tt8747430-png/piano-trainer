@@ -356,3 +356,7 @@ by hand.
 - **A stray 8 over the bass clef.** Song 78's print gives the men's staff a bass clef with an 8 above (a MuseScore
   "F8va" left in its file); the men sing at plain bass-clef pitch, as the harmony shows.
 - **A sheet in a subfolder.** Song 79 keeps its PDF in a folder of its own; `compare` now looks there too.
+- **A men's labels on a mixed choir's staves.** Song 81's sheet names its staves Tenor 1/2 and Bariton/Bas, yet writes
+  them on a plain treble clef at the mixed choir's pitch and it stands with the mixed choir's songs; it is built as an
+  SATB score at the written pitch, the labels not printed. Its bass staff (with a stray 8) was read against the
+  harmony where the detector placed heads a line off (bar 4's G♯3/E3).
