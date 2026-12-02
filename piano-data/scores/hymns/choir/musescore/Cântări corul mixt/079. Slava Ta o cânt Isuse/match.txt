@@ -1,0 +1,51 @@
+# From Slava Ta o cânt Isuse/079. Slava Ta o cânt Isuse.pdf (1 page, a scan of a MuseScore print). The song has no
+# MuseScore file: every voice is measured from the sheet at the pitch it sounds (the men's staff carries a stray 8
+# over its bass clef), the four verses written in, the women's refrain words above their staff and the men's own
+# under theirs. The pickup is unnumbered.
+title: 79. Slava Ta o cânt, Isuse
+footer: Corul Biserici Maranata Nürnberg/Fürth
+key: G
+time: 4/4
+tempo: 90
+show-tempo
+show-names
+bar-length: 0 1/4
+systems: 0 4 8 13
+unslurred: 7
+beams
+
+[Soprano notes]
+1: @0 D4:8. D4:16 @1 G4:4 F#4:4 G4:4 A4:4 @2 B4:2 G4:4 G4:8. F#4:16 @3 E4:4 G4:4 F#4:4 E4:4
+1: @4 D4:2. D4:8. D4:16 @5 E4:4 F#4:4 G4:4 A4:4 @6 B4:2 D5:4 B4:8. B4:16 @7 A4:4 A4:4 G4:8 F#4:8 E4:4
+1: @8 D4:2. D4:4 @9 B4:2. B4:8. A4:16 @10 G4:2. D4:4 @11 C5:2. C5:8. B4:16 @12 A4:2. D4:4
+1: @13 D5:2. D5:8. C5:16 @14 B4:2. C5:4 @15 B4:4. G4:8 B4:4 A4:4 @16 G4:2. r:4
+
+[Alto notes]
+1: @0 u:8. u:16 @1 D4:4 D4:4 D4:4 D4:4 @2 D4:2 D4:4 D4:8. D4:16 @3 C4:4 E4:4 D4:4 C4:4
+1: @4 B3:2. u:8. u:16 @5 C4:4 D4:4 D4:4 E4:4 @6 G4:2 G4:4 G4:8. G4:16 @7 F#4:4 F#4:4 E4:8 D4:8 C4:4
+1: @8 B3:2. u:4 @9 G4:2. G4:8. F#4:16 @10 D4:2. u:4 @11 A4:2. A4:8. G4:16 @12 F#4:2. u:4
+1: @13 G4:2. G4:8. G4:16 @14 G4:2. G4:4 @15 G4:4. D4:8 G4:4 F#4:4 @16 D4:2. r:4
+
+[Tenor notes]
+1: @0 B3:8. B3:16 @1 B3:4 A3:4 B3:4 C4:4 @2 D4:2 B3:4 B3:8. A3:16 @3 G3:4 G3:4 A3:4 C4:4
+1: @4 B3:2. B3:8. B3:16 @5 G3:4 A3:4 B3:4 C4:4 @6 D4:2 B3:4 B3:8. B3:16 @7 C4:4 C4:4 C4:8 C4:8 C4:4
+1: @8 B3:2. B3:4 @9 D4:4 B3:4 D4:4 D4:4 @10 B3:4 G3:4 B3:4 B3:4 @11 A3:4 C4:4 E4:4 E4:4 @12 C4:4 C4:4 C4:4 B3:4
+1: @13 B3:4 B3:4 B3:4 B3:4 @14 D4:4 B3:4 D4:4 E4:4 @15 D4:4. B3:8 D4:4 C4:4 @16 B3:2. r:4
+
+[Bass notes]
+1: @0 G3:8. G3:16 @1 G3:4 D3:4 B2:4 A2:4 @2 G2:2 D3:4 D3:8. D3:16 @3 C3:4 C3:4 D3:4 E3:4
+1: @4 G3:2. G3:8. G3:16 @5 C3:4 D3:4 B2:4 G2:4 @6 G2:2 G2:4 G2:8. G2:16 @7 D3:4 D3:4 E3:8 F#3:8 G3:4
+1: @8 G3:2. D3:4 @9 G2:4 B2:4 D3:4 D3:4 @10 E3:4 B2:4 E3:4 D3:4 @11 A2:4 C3:4 E3:4 C3:4 @12 D3:4 D3:4 D3:4 D3:4
+1: @13 G2:4 B2:4 D3:4 D3:4 @14 G3:4 D3:4 G3:4 G3:4 @15 G3:4. G3:8 D3:4 D3:4 @16 G2:2. r:4
+
+[Soprano]
+1: @0 1.Sla -- va @1 Ta o cânt, I -- @2 su -- se, Pen -- tru -- @3 că m-ai mân -- tu -- @4 it, Prin jert -- @5 fi -- rea Ta pe @6 cru -- ce, M-ai ier -- @7 tat, m-ai mân _ -- tu -- @8 it. @14 * A -- @15 ici şi-n veş -- ni -- @16 cii.
+2: @0 2.Tu po -- @1 va -- ra de pă -- @2 ca -- te Mi-ai lu -- @3 a -- t-o, m-ai spă -- @4 lat Şi în @5 schim -- bul re -- muş -- @6 că -- rii Pa -- ce @7 sfâ -- tă Tu _ mi-ai @8 dat.
+3: @0 3.Şi de @1 ce să nu cânt @2 oa -- re? Când Tu @3 via -- ţă-mi dă -- ru -- @4 ieşti, N-am pe @5 ni -- me -- nea sub @6 soa -- re Mai mă -- @7 reţ de -- cât _ îmi @8 eşti.
+4: @0 4.Sunt al @1 Tău în în -- tre -- @2 gi -- me, Bu -- nu -- @3 le Păs -- tor di -- @4 vin, Tot ce @5 azi îmi a -- par -- @6 ţi -- ne, Ţi -- e, @7 Doam -- ne Îţi _ în -- @8 chin.
+
+[Soprano above]
+1: @8 * Slă -- @9 vit Miel di -- @10 vin, Slă -- @11 vit Miel di -- @12 vin, Slă -- @13 vit Miel di -- @14 vin,
+
+[Tenor]
+1: @8 * Slă -- @9 vit să fii, o, @10 Miel di -- vin, Slă -- @11 vit să fii, o, @12 Miel di -- vin Slă -- @13 vit să fii, o, @14 Miel di -- vin,
