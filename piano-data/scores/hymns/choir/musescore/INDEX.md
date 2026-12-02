@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 83 | 3 | 1 | 6 | 13 | 1 | 0 |
+| Mixed choir | 107 | 84 | 3 | 1 | 5 | 13 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -101,8 +101,8 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 67 | Fiti tari | Done: as printed (matched to its PDF) | – | – | – | – | – | 3 | 1 |  | – |
 | 68 | Poate fi in orice clipa | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 69 | N-am sa uit Isuse Doamne | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
-| 70 | Doamne Isuse ai indurare | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
-| 71 | Noi suntem frati | Single voices only, no full score | – | – | – | – | Soprano, Tenor | 1 |  |  | – |
+| 70 | Doamne Isuse ai indurare | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 | 2 | – |
+| 71 | Noi suntem frati | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 72 | Toata viata Doamne | Done: a part per voice (no words in any of its files) | – | – | – | – | Soprano, Alto, Tenor, Bass | 2 | 1 |  | – |
 | 73 | Sfant esti, sfant esti | Done: a part per voice (no words in any of its files) | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 | 1 | – |
 | 74 | O Tatal nostru Te rugam | Done: a part per voice | 1 | 2 staves, voices 2/2, 9 bars, `O Tatal nostru Te rugam.mscz`, 6 chords | yes | – | Soprano, Alto, Tenor, Bass | 2 | 1 |  | piano |
