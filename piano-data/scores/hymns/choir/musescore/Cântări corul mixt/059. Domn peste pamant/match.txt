@@ -1,0 +1,10 @@
+# From 059. Domn peste pământ.pdf (1 page, the choir's own MuseScore print of its full file, two verses). The full
+# file holds the four voices and the words; the sheet names the staves S A and T B, numbers every bar and prints the
+# tempo; the basses' bar 14 slur, which the file lacks.
+title: 59 Domn peste pământ
+footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-names
+show-tempo
+bar-numbers: every
+systems: 1 5 9 13
+slur: Bass 14 +1/2
