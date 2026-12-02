@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 76 | 4 | 1 | 10 | 15 | 1 | 0 |
+| Mixed choir | 107 | 77 | 4 | 1 | 10 | 14 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -82,7 +82,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 48 | O, Doamne sfânt Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 49 | Cum sa-Ti multumesc | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 50 | Bine e in Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 51 | Cant Aleluia | No MuseScore | – | – | – | – | – | 1 |  |  | – |
+| 51 | Cant Aleluia | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 52 | Cânt Aleluia Domnului | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 53 | El e Iehova | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
 | 54 | Domn al Domnilor | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
