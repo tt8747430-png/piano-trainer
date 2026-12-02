@@ -1,0 +1,12 @@
+# From 057. Doi ochi senini.pdf (1 page, the choir's own MuseScore print of its full file, six verses). The file
+# holds the four voices and the six verses; the sheet names the staves S A and T B, numbers every bar and prints
+# Andantino.
+title: 57 Doi ochi senini au plâns pe cruce
+lyricist: T. Dorz
+composer: N. Moldoveanu
+footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-names
+bar-numbers: every
+systems: 1 5 10 15
+marks: 1 text:Andantino
+spatium: 1.3
