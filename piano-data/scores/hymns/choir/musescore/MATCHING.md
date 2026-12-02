@@ -282,3 +282,19 @@ by hand.
   every note of them (`[Tenor italic]`), and the Bass part takes them from it.
 - **A slur's length to its last note's start.** Song 55's dashed slur over two eighths (bar 3, beat 4) was written
   `+1/4` and reached the next bar's first note; the length runs from the first note to the start of the last (`+1/8`).
+- **A file's slurs dropped under its own words.** Song 56 keeps the choir file's words; the builder dropped the file's
+  slurs over held syllables in every worded bar and drew none in their place (it draws them only from words written in
+  `match.txt`), so song 49 lost its bar 24 and 39 slurs and song 50 its men's in bars 37 and 50. A song with no words
+  in `match.txt` keeps the file's slurs; a `slur:` line adds one the file lacks (song 56, the tenors' bar 23) and
+  never doubles one already there.
+- **A file's words in their own font, or above a staff the sheet prints them under.** Song 56's file sets its words
+  in Franklin Gothic (song 48's in Arial Black); the house's Arial now sets every word. Its bars 24-27 stand above
+  the men's staff where the sheet prints them under it: `below: 19-27`. A file's words above a staff otherwise keep
+  their place, as a men's echo printed between the staves (songs 32, 50, 54).
+- **A bar split where a voice enters on an unprinted rest.** Song 56's altos and basses enter bar 9's second half an
+  eighth in, after a MusicXML forward that names no voice; the split dropped it and the voice started at the bar's
+  start. A forward now goes with the next note's voice, cut in two where it crosses the split.
+- **A text that keeps a hidden staff showing.** Song 56's men sing bars 19-27 alone, the women's staff left out; a
+  "Solo." text on the top staff kept it. `text: 19 lower …` stands over the second staff.
+- **Two bars broken at a line's end and counted.** Song 56 numbers the second halves of bars 9 and 26 as bars of their
+  own (`split: 9+1/2 counted, 26+1/2 counted`), so the sheet's 50 bars are the file's 48.

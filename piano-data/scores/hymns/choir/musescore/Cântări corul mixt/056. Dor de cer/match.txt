@@ -1,0 +1,19 @@
+# From 056. Dor de cer.pdf (2 pages). The choir's file holds the four voices and the three verses. The sheet breaks
+# bars 9 and 26 at a line's end and numbers each second half as a bar of its own; a staff with nothing to sing in a
+# line is left out, the first line too. The pencilled S+A, T+B and TUTTI are not printed.
+title: 56 Dor de cer...
+lyricist: Chris Rice / Adapt: Dorin Giurgiu
+composer: Chris Rice / trad: Lorelai
+footer: Variantă: strofa 1 - S.A., strofa 2 - T.B., strofa 3 - unison
+split: 9+1/2 counted, 26+1/2 counted
+hide-empty-staves: all
+below: 19-27
+slur: Tenor 23 +1/4
+systems: 1 5 10 14 19 23 28 | 33 37 41 45
+marks: 1 mp, 36+1/2 f, 48 text:più f
+text: 6+1/2 above italic cresc.
+text: 17+5/8 above bold italic unison
+text: 19 lower bold italic Solo.
+text: 19+1/2 lower italic express.
+text: 24+1/2 lower italic cresc.
+text: 33 above italic cresc.
