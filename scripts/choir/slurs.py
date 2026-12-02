@@ -8,13 +8,15 @@ from common import find_voice, staves, voice_of
 from engrave import chord_lengths
 
 
-def add_slur(first, last, length):
+def add_slur(first, last, length, dashed=False):
     """A slur from one chord to another `length` (whole notes) later: MuseScore writes its start in the first and
     its end in the last."""
     for c, kind, frac in ((first, 'next', length), (last, 'prev', -length)):
         sp = ET.Element('Spanner', type='Slur')
         if kind == 'next':
-            ET.SubElement(sp, 'Slur')
+            slur = ET.SubElement(sp, 'Slur')
+            if dashed:
+                ET.SubElement(slur, 'lineType').text = '2'
         loc = ET.SubElement(ET.SubElement(sp, kind), 'location')
         ET.SubElement(loc, 'fractions').text = f'{frac.numerator}/{frac.denominator}'
         c.insert(0, sp)
@@ -29,6 +31,26 @@ def bar_lengths(staff):
             sig = Fraction(int(ts.findtext('sigN')), int(ts.findtext('sigD')))
         out.append(Fraction(m.get('len')) if m.get('len') else sig)
     return out
+
+
+def plain_slurs(staff):
+    """Every slur's ends as a length from its start alone: MuseScore writes a slur across a barline as measures and a
+    fraction (`1` and `-7/8`), which every reader here takes as a plain length (songs 58, 75, 90 got reversed slurs
+    in their parts)."""
+    lengths = bar_lengths(staff)
+    starts = [sum(lengths[:k], Fraction(0)) for k in range(len(lengths) + 1)]
+    for voice in range(4):
+        for el, t, k in staff_events(staff, voice):
+            for sp in el.findall("Spanner[@type='Slur']"):
+                for kind in ('next', 'prev'):
+                    loc = sp.find(f'{kind}/location')
+                    if loc is None or loc.find('measures') is None:
+                        continue
+                    target = k + int(loc.findtext('measures'))
+                    length = starts[target] + (t - starts[k]) + Fraction(loc.findtext('fractions') or '0') - t
+                    for x in list(loc):
+                        loc.remove(x)
+                    ET.SubElement(loc, 'fractions').text = f'{length.numerator}/{length.denominator}'
 
 
 def staff_events(staff, voice):
@@ -159,27 +181,60 @@ def drop_slurs(staffs, bars):
                                 break
 
 
-def slur_pairs(staff, voice):
-    """A voice's slurs as (start, end) moments."""
+def slur_pairs(staff, voice, dashed=False):
+    """A voice's slurs as (start, end) moments; with `dashed`, (start, end, whether it is drawn dashed)."""
     out = []
     for el, t, k in staff_events(staff, voice):
         for sp in el.findall("Spanner[@type='Slur']"):
             nx = sp.find('next/location/fractions')
             if nx is not None:
-                out.append((t, t + Fraction(nx.text)))
+                end = t + Fraction(nx.text)
+                out.append((t, end, sp.findtext('Slur/lineType') == '2') if dashed else (t, end))
     return out
 
 
 def copy_slurs(part_staff, pairs):
-    """A part's slurs made the main score's for its voice."""
+    """A part's slurs made the main score's for its voice: (start, end, dashed) moments."""
     ev = staff_events(part_staff, 0)
     for el, t, k in ev:
         for sp in el.findall("Spanner[@type='Slur']"):
             el.remove(sp)
     at = {t: el for el, t, k in ev if el.tag == 'Chord'}
-    for t0, t1 in pairs:
+    for t0, t1, dashed in pairs:
         if t0 in at and t1 in at:
-            add_slur(at[t0], at[t1], t1 - t0)
+            add_slur(at[t0], at[t1], t1 - t0, dashed)
+
+
+def one_slur_each(staff, voices=(0,)):
+    """A slur drawn twice over the same notes (the sheet's and a held syllable's, or a part's own and the same one
+    from the voice it sings in unison with: songs 56, 67, 90) kept once."""
+    for voice in voices:
+        one_voice_slurs(staff, voice)
+
+
+def one_voice_slurs(staff, voice):
+    def where(sp, kind):
+        loc = sp.find(f'{kind}/location')
+        return None if loc is None else tuple((x.tag, x.text) for x in loc)
+
+    events = [el for el, t, k in staff_events(staff, voice)]
+    for i, el in enumerate(events):
+        seen = set()
+        for sp in el.findall("Spanner[@type='Slur']"):
+            to = where(sp, 'next')
+            if to is None:
+                continue
+            if to in seen:
+                el.remove(sp)
+                # its end: the first chord after, ending a slur at the same distance back
+                back = tuple((tag, text[1:] if text.startswith('-') else text if text == '0' else f'-{text}')
+                             for tag, text in to)
+                for stop in events[i + 1:]:
+                    end = next((x for x in stop.findall("Spanner[@type='Slur']") if where(x, 'prev') == back), None)
+                    if end is not None:
+                        stop.remove(end)
+                        break
+            seen.add(to)
 
 
 def slurs_mscx(score, spec, info, nums):

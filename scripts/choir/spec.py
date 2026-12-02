@@ -27,7 +27,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     count-pickup                       the sheet numbers its pickup as bar 1 (bars here follow the sheet)
     clear-dynamics                     the file's dynamics left out (the sheet prints none, or only `marks:`)
     pickup                             the file's first bar is a pickup the sheet leaves unnumbered (`@0` here)
-    dashed: 20 22                      ties and slurs in these bars drawn dashed, as printed
+    dashed: 20 22                      ties and slurs in these bars drawn dashed, as printed (`5:slur`: the slurs
+                                       alone, the ties solid, song 102)
     beams                              eighths beamed together (by default each has its own flag, as sung lines are)
     beat-beams                         entered eighths beamed beat by beat, as a sheet beamed by hand (by default as
                                        MuseScore groups them)
@@ -80,7 +81,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        point in it to another, or + its length in whole notes
     segno: 54                          the segno stands at this bar
     text: 81 above bold italic D.S.% al Coda   printed text at a bar (`8+3/8`: that far into it), above or below the
-                                       top staff, `solo` over the solo staff, or `lower` over the second staff (% is
+                                       top staff, `solo` over the solo staff, `lower` over the second staff or
+                                       `lower-below` under it (song 102) (% is
                                        the segno; Fine, % alone and D.C. or D.S. al Fine or al Coda become the marks
                                        MuseScore plays; a split bar's text stands on its first part)
 
@@ -273,7 +275,7 @@ def read(song_dir):
                 a, _, b = item.strip().partition('-')
                 spec.setdefault(key, set()).update(range(int(a), int(b or a) + 1))
         elif key == 'dashed':
-            spec['dashed'] = [int(b) for b in value.split()]
+            spec['dashed'] = [(int(b.partition(':')[0]), b.partition(':')[2] or None) for b in value.split()]
         elif key == 'segno':
             spec['segno'] = int(value)
         elif key == 'text':

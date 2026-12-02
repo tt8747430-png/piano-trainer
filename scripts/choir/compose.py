@@ -125,6 +125,8 @@ def compose(s, dst, imported):
     for el in score.findall('Score'):
         score.remove(el)
     staffs = score.findall('Staff')
+    for st in staffs:
+        slurs.plain_slurs(st)
     info = s['info']
     sx = s.get('score_xml')
     by_staff = {}
@@ -263,6 +265,8 @@ def compose(s, dst, imported):
         if spec.get('unslurred'):
             slurs.drop_slurs(staffs, {k for k, n in enumerate(nums) if n in spec['unslurred']})
         slurs.slurs_mscx(score, spec, info, nums)
+    for st in staffs:
+        slurs.one_slur_each(st, range(4))
     engrave.dash(score, spec)
     files['score_style.mss'] = house.apply(files['score_style.mss'], spec)
     files[mname] = xml_bytes(root)

@@ -473,3 +473,28 @@ by hand.
 - **A part's name over a long credit.** Song 100's words' author runs to four lines, up to the frame's top, where each
   part prints its name: the part's frame now grows to hold the name above them (`parts.header`). A footer of two
   lines: ` // ` (a single `/` is printed, as song 91's "Nürnberg / Fürth").
+- **A rhythm the file has wrong, a tie it lacks.** Song 102, bar 13: the sheet prints a half and two quarters, the
+  choir's MusicXML a dotted quarter and an eighth; bar 14's half is tied to the eighth (the file has none). The words
+  fit the sheet's rhythm; written from the sheet in every voice.
+- **A dashed slur over a solid tie.** Song 102, bar 5: verse 1 holds "lo" through the tie, verse 2 holds "in" one
+  eighth further, a dashed slur under the solid tie. `dashed: 5:slur` dashes the slurs alone (`dashed: 5` dashes both).
+- **A unison part loses the shared slur.** Song 102: the altos sing bars 1–16 in unison with the sopranos (`u:`), so
+  the alto part's notes come from the sopranos' but its slurs did not, and copied slurs lost their dashes. A part now
+  takes the other voice's slurs where it sings in unison, dashed as drawn (`parts`, `slurs.copy_slurs`).
+- **A text under the lower staff.** Song 102 prints "Bărbații la Unis." under the men's staff at bar 9:
+  `text: 9 lower-below italic …`.
+- **A slur drawn twice.** Songs 56, 67, 85, 90 and 91 drew some slurs twice over the same notes (the sheet's slur
+  and the one over a held syllable; in the parts, a voice's own and the same one from the voice it sings in unison
+  with). Invisible on the page, two in MuseScore's list; now kept once in the score and in every part
+  (`slurs.one_slur_each`).
+- **One-voice files written an octave up, half the song.** Song 103's four files hold bars 1–12 with the men written
+  an octave above where they sound (their notes over the women's, a tenor's D5 in the refrain); the sheet prints 24
+  bars, verses 2 and 3 on bars 13–20 under a segno and "Dal %" at the end. Every voice is written from the sheet at its
+  sounding pitch; "Dal %" is now the D.S. MuseScore plays (`engrave.JUMPS`).
+- **A slur across a barline read as running backwards.** MuseScore stores a slur that crosses a barline as measures
+  and a fraction (`1`, `-7/8`); the builder read the fraction alone, so the parts of songs 58, 75 and 90 carried
+  slurs ending before they start. Every slur is now made a plain length when the score is read
+  (`slurs.plain_slurs`); the check (starts, ends, doubles, reversed) runs over every rebuilt score and part.
+- **Compound time beamed by the eighth.** Song 103 (12/8), bar 9: a dotted beat holding sixteenths was flagged
+  eighth by eighth, where the sheet beams the whole dotted beat. In a compound time the beam stays the dotted beat,
+  sixteenths and all (`sheet.beam_groups`).

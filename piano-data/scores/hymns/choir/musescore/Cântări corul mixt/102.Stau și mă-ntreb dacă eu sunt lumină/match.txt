@@ -1,0 +1,68 @@
+# From "Stau si ma-ntreb.Cor mixt.pdf" (2 pages, Finale) and the choir's MusicXML (XML/), which has every voice and
+# no words. The sopranos and altos sing bars 1–16 in unison on the treble staff (one notehead), the men in unison on
+# the bass staff from bar 9 ("Bărbații la Unis." under it), their staff left out of the first two lines as printed.
+# The sheet wins over the file in bar 13 (a half and two quarters, the file a dotted rhythm) and bar 14 (the half
+# tied to the eighth). The refrain opens a repeat at bar 17 and again at bar 25, closed at bar 32, as printed.
+title: Stau și mă-ntreb dacă eu sunt lumină
+composer: Alexandru Groza
+footer: © Verona
+key: Ab
+time: 4/4
+beams
+systems: 1 5 9 13 17 21 | 25 29
+hide-empty-staves: all
+slur: Soprano 5 +5/8
+dashed: 5:slur
+double: 16
+repeat: 17 -, 25 32
+marks: 17 text:Refren
+text: 1 above italic Sopran și Alt Unison
+text: 9 lower-below italic Bărbații la Unis.
+
+[Soprano notes]
+1: @1 Ab4:2 C4:4 Ab4:4 @2 G4:2 C4:4 G4:4 @3 F4:2 C4:4 F4:4 @4 Eb4:2 Db4:4. Db4:8
+1: @5 C4:2~ C4:8 C4:8 C4:8 C4:8 @6 Ab4:2~ Ab4:8 G4:8 G4:8 E4:8 @7 F4:1~ @8 F4:2. r:4
+1: @9 Ab4:2 C4:4 Ab4:4 @10 G4:2 C4:4 G4:4 @11 F4:2 C4:4 F4:4 @12 Eb4:2 Db4:4. Db4:16 Db4:16
+1: @13 C4:2 C4:4 C4:4 @14 Ab4:2~ Ab4:8 G4:8 G4:8 E4:8 @15 F4:1~ @16 F4:2. r:4
+1: @17 C5:4. C5:8 Db5:8 C5:8~ C5:8 Db5:16 C5:16 @18 C5:2 Bb4:2 @19 Bb4:4. Bb4:8 C5:8 Bb4:8~ Bb4:8 C5:16 Bb4:16 @20 Bb4:2 Ab4:2
+1: @21 Ab4:4. Ab4:8 Bb4:8 Ab4:8~ Ab4:8 Bb4:16 Ab4:16 @22 Ab4:2 G4:2 @23 G4:4. G4:8 Ab4:8 G4:8~ G4:8 G4:16 F4:16 @24 F4:2. r:4
+1: @25 C5:4. C5:8 Db5:8 C5:8~ C5:8 Db5:16 C5:16 @26 C5:2 Bb4:2 @27 Bb4:4. Bb4:8 C5:8 Bb4:8~ Bb4:8 C5:16 Bb4:16 @28 Bb4:2 Ab4:2
+1: @29 Ab4:4. Ab4:8 Bb4:8 Ab4:8~ Ab4:8 Bb4:16 Ab4:16 @30 Ab4:2 G4:2 @31 G4:4. G4:8 Ab4:8 G4:8~ G4:8 G4:16 F4:16 @32 F4:1
+
+[Alto notes]
+1: @1 u:2 u:4 u:4 @2 u:2 u:4 u:4 @3 u:2 u:4 u:4 @4 u:2 u:4. u:8
+1: @5 u:2~ u:8 u:8 u:8 u:8 @6 u:2~ u:8 u:8 u:8 u:8 @7 u:1~ @8 u:2. r:4
+1: @9 u:2 u:4 u:4 @10 u:2 u:4 u:4 @11 u:2 u:4 u:4 @12 u:2 u:4. u:16 u:16
+1: @13 u:2 u:4 u:4 @14 u:2~ u:8 u:8 u:8 u:8 @15 u:1~ @16 u:2. r:4
+1: @17 Ab4:4. Ab4:8 Ab4:8 Ab4:8~ Ab4:8 Ab4:16 Ab4:16 @18 Ab4:2 F4:2 @19 G4:4. G4:8 Ab4:8 G4:8~ G4:8 Ab4:16 G4:16 @20 G4:2 F4:2
+1: @21 F4:4. F4:8 F4:8 F4:8~ F4:8 F4:16 F4:16 @22 F4:2 F4:2 @23 E4:4. E4:8 F4:8 E4:8~ E4:8 E4:16 C4:16 @24 C4:2. r:4
+1: @25 Ab4:4. Ab4:8 Ab4:8 Ab4:8~ Ab4:8 Ab4:16 Ab4:16 @26 Ab4:2 F4:2 @27 G4:4. G4:8 Ab4:8 G4:8~ G4:8 Ab4:16 G4:16 @28 G4:2 F4:2
+1: @29 F4:4. F4:8 F4:8 F4:8~ F4:8 F4:16 F4:16 @30 F4:2 F4:2 @31 E4:4. E4:8 F4:8 E4:8~ E4:8 E4:16 C4:16 @32 C4:1
+
+[Tenor notes]
+1: @1 r:1 @2 r:1 @3 r:1 @4 r:1 @5 r:1 @6 r:1 @7 r:1 @8 r:1
+1: @9 C4:2 Ab3:4 C4:4 @10 Bb3:2 G3:4 Bb3:4 @11 Ab3:2 Ab3:4 Ab3:4 @12 A3:2 Bb3:4. Bb3:16 Bb3:16
+1: @13 Ab3:2 Ab3:4 Ab3:4 @14 C4:2~ C4:8 Bb3:8 Bb3:8 G3:8 @15 Ab3:1~ @16 Ab3:2. r:4
+1: @17 Eb4:4. Eb4:8 F4:8 Eb4:8~ Eb4:8 F4:16 Eb4:16 @18 Eb4:2 Db4:2 @19 Db4:4. Db4:8 Eb4:8 Db4:8~ Db4:8 Eb4:16 Db4:16 @20 Db4:2 C4:2
+1: @21 C4:4. C4:8 Db4:8 C4:8~ C4:8 Db4:16 C4:16 @22 C4:2 Bb3:2 @23 Bb3:4. Bb3:8 C4:8 Bb3:8~ Bb3:8 Bb3:16 Ab3:16 @24 Ab3:2. r:4
+1: @25 Eb4:4. Eb4:8 F4:8 Eb4:8~ Eb4:8 F4:16 Eb4:16 @26 Eb4:2 Db4:2 @27 Db4:4. Db4:8 Eb4:8 Db4:8~ Db4:8 Eb4:16 Db4:16 @28 Db4:2 C4:2
+1: @29 C4:4. C4:8 Db4:8 C4:8~ C4:8 Db4:16 C4:16 @30 C4:2 Bb3:2 @31 Bb3:4. Bb3:8 C4:8 Bb3:8~ Bb3:8 Bb3:16 Ab3:16 @32 Ab3:1
+
+[Bass notes]
+1: @1 r:1 @2 r:1 @3 r:1 @4 r:1 @5 r:1 @6 r:1 @7 r:1 @8 r:1
+1: @9 u:2 u:4 u:4 @10 u:2 u:4 u:4 @11 u:2 u:4 u:4 @12 u:2 u:4. u:16 u:16
+1: @13 u:2 u:4 u:4 @14 u:2~ u:8 u:8 u:8 u:8 @15 u:1~ @16 u:2. r:4
+1: @17 Ab2:4. Ab2:8 Ab2:8 Ab2:8~ Ab2:8 Ab2:16 Ab2:16 @18 Ab2:2 Bb2:2 @19 Eb3:4. Eb3:8 Eb3:8 Eb3:8~ Eb3:8 Eb3:16 Eb3:16 @20 E3:2 F3:2
+1: @21 F3:4. F3:8 F3:8 F3:8~ F3:8 F3:16 F3:16 @22 F3:2 C3:2 @23 C3:4. C3:8 C3:8 C3:8~ C3:8 C3:16 F3:16 @24 F3:2. r:4
+1: @25 Ab2:4. Ab2:8 Ab2:8 Ab2:8~ Ab2:8 Ab2:16 Ab2:16 @26 Ab2:2 Bb2:2 @27 Eb3:4. Eb3:8 Eb3:8 Eb3:8~ Eb3:8 Eb3:16 Eb3:16 @28 E3:2 F3:2
+1: @29 F3:4. F3:8 F3:8 F3:8~ F3:8 F3:16 F3:16 @30 F3:2 C3:2 @31 C3:4. C3:8 C3:8 C3:8~ C3:8 C3:16 F3:16 @32 F3:1
+
+[Soprano]
+1: @1 1.Stau și mă-n -- treb da -- că eu sunt lu -- mi -- nă, În lo -- cul un -- de Tu m-ai a -- șe -- zat.
+1: Cât am lu -- crat, Doam -- ne, eu pen -- tru Ti -- ne, Cu -- ta -- lan -- tul pe ca -- re mi L-ai dat?
+1: Măr -- gi -- nit e tim -- pul vie -- ții, Ce-l tră -- iești a -- ici sub soa -- re,
+1: Nu ți-l ri -- si -- pi za -- dar -- nic, Pen -- tru lu -- cruri de ni -- mic!
+1: E Cu -- vân -- tul ca -- re spu -- ne: "Nu -- mai dra -- gos -- tea ră -- mâ -- ne!
+1: Cel ce um -- blă în lu -- mi -- nă, Va tră -- i și-n veș -- ni -- cii!"
+2: @1 2.Doam -- ne, Tu știi că am pus în lu -- cra -- re Vo -- in _ -- ță, pu -- teri ce Tu mi-ai dat.
+2: La pă -- că -- toși eu le-am spus des -- pre Ti -- ne, _ _ Să se în -- toar -- că din pă -- cat.

@@ -17,7 +17,7 @@ from fractions import Fraction
 
 from common import hide, main_name, read_mscz, staves, xml_bytes
 from engrave import bar_numbers, sung_bars, unbeam
-from slurs import add_slur, copy_slurs, slur_pairs, staff_events, tied_on
+from slurs import add_slur, copy_slurs, one_slur_each, slur_pairs, staff_events, tied_on
 
 
 def events(staff, voice):
@@ -486,12 +486,21 @@ def apply(files, spec):
             for tempo in score.iter('Tempo'):
                 hide(tempo)
         if matched:
-            copy_slurs(part, slur_pairs(main[track // 4], track % 4))
+            # its own slurs, and where it sings in unison (its notes written only in the staff's other voice, `u:`)
+            # the slurs of that voice's notes it sings (song 102, bar 5: the dashed slur over the women's unison)
+            staff, own = main[track // 4], track % 4
+            sung = {t for el, t, k in staff_events(staff, own) if el.tag == 'Chord'}
+            mine = slur_pairs(staff, own, True)
+            shared = [sl for v in (0, 1) if v != own for sl in slur_pairs(staff, v, True)
+                      if not any(sl[0] <= t <= sl[1] for t in sung)
+                      and not any(a <= sl[1] and sl[0] <= b for a, b, d in mine)]
+            copy_slurs(part, mine + shared)
         # the solo staff is the score's last until compose.solo_on_top moves it
         copied = part_words(main, part, track, {len(main) - 1} if spec.get('solo') else ())
         if matched:
             nums = bar_numbers(main[0].findall('Measure'), spec.get('count_pickup'))
             melismas(part, copied, {k for k, n in enumerate(nums) if n in spec.get('unslurred', ())})
+            one_slur_each(part)
         files[n] = xml_bytes(root)
 
 

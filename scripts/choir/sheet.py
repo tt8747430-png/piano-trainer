@@ -466,11 +466,11 @@ def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=
 
 def beam_groups(notes, beat, beats, by_beat=False):
     """The beams of a bar's entered notes, as MuseScore groups them (an entered bar beamed like the file's, song 40):
-    eighths by the half bar in 4/4, by the beat otherwise (a compound time's dotted beat), by the beat where a
-    sixteenth is among them, or always (`by_beat`, a sheet beamed by hand, song 34); a rest breaks a group. A
-    value per note: begin, continue, end or None."""
-    window = beat * 3 if beat < 1 and beats % 3 == 0 else beat if by_beat else beat * 2 if beats == 4 and beat == 1 \
-        else beat
+    eighths by the half bar in 4/4, by the beat otherwise (a compound time's dotted beat, sixteenths and all: song
+    103), by the beat where a sixteenth is among them, or always (`by_beat`, a sheet beamed by hand, song 34); a rest
+    breaks a group. A value per note: begin, continue, end or None."""
+    compound = beat < 1 and beats % 3 == 0
+    window = beat * 3 if compound else beat if by_beat else beat * 2 if beats == 4 and beat == 1 else beat
     starts, t = [], Fraction(0)
     for nd in notes:
         starts.append(t)
@@ -479,7 +479,7 @@ def beam_groups(notes, beat, beats, by_beat=False):
 
     def key(i):
         w = window
-        if w > beat and any(s and notes[j]['length'] >= 16 and starts[j] // w == starts[i] // w
+        if w > beat and not compound and any(s and notes[j]['length'] >= 16 and starts[j] // w == starts[i] // w
                             for j, s in enumerate(short)):
             w = beat
         return w, starts[i] // w

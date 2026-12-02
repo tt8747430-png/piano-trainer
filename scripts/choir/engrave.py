@@ -289,11 +289,12 @@ def layout_mscx(score, spec):
     for m, n in zip(staffs[1].findall('Measure') if len(staffs) > 1 else [], nums):
         lower_bars.setdefault(n, m)
     for t in spec['texts']:
-        # `lower`: over the choir's second staff, where it sings alone (song 56's men's Solo, the women's staff hidden)
-        where = {'solo': solo_bars, 'lower': lower_bars}.get(t['place'], by_bar)
+        # `lower`: over the choir's second staff, where it sings alone (song 56's men's Solo, the women's staff hidden);
+        # `lower-below`: under it (song 102's "Bărbații la Unis.")
+        where = {'solo': solo_bars, 'lower': lower_bars, 'lower-below': lower_bars}.get(t['place'], by_bar)
         v = where[t['bar']].find('voice')
         st = ET.Element('StaffText')
-        ET.SubElement(st, 'placement').text = 'above' if t['place'] in ('solo', 'lower') else t['place']
+        ET.SubElement(st, 'placement').text = {'solo': 'above', 'lower': 'above', 'lower-below': 'below'}.get(t['place'], t['place'])
         tx = ET.SubElement(st, 'text')
         inner = tx
         for flag, tag in ((t['bold'], 'b'), (t['italic'], 'i')):
@@ -364,7 +365,8 @@ def clamp_lines(staffs):
 
 JUMPS = {'dc al fine': ('start', 'fine', ''), 'ds al fine': ('segno', 'fine', ''),
          'dc al coda': ('start', 'coda', 'codab'), 'ds al coda': ('segno', 'coda', 'codab'),
-         'dc': ('start', 'end', ''), 'ds': ('segno', 'end', '')}
+         'dc': ('start', 'end', ''), 'ds': ('segno', 'end', ''),
+         'dal \U0001d10b': ('segno', 'end', '')}  # "Dal %" (song 103)
 
 
 def repeat_marks(staffs):
@@ -408,12 +410,13 @@ def dash(score, spec):
     after the sheet's own slurs are drawn (song 48's `slur:` in bar 1)."""
     staffs = staves(score)
     nums = bar_numbers(staffs[0].findall('Measure'), spec.get('count_pickup'))
-    for bar in spec.get('dashed', []):
+    for bar, only in spec.get('dashed', []):
+        kinds = ('Slur',) if only == 'slur' else ('Tie', 'Slur')
         for st in staffs:
             for m, n in zip(st.findall('Measure'), nums):
                 if n == bar:
                     for el in m.iter():
-                        if el.tag in ('Tie', 'Slur'):
+                        if el.tag in kinds:
                             lt = el.find('lineType')
                             if lt is None:
                                 lt = ET.SubElement(el, 'lineType')
