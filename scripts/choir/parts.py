@@ -357,6 +357,12 @@ def header(main_score, part_score, name):
         return
     for t in box.findall('Text'):
         box.remove(t)
+    if main_box.find('height') is not None:
+        # the score's frame height (a subtitle of several lines, song 45)
+        h = box.find('height')
+        if h is None:
+            h = ET.SubElement(box, 'height')
+        h.text = main_box.findtext('height')
     for t in main_box.findall('Text'):
         t = copy.deepcopy(t)
         # the style's alignment for each text (the words' author at the bottom left, under the part's name), never

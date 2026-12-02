@@ -52,13 +52,13 @@ def structure_xml(score, spec):
             for snd in d.findall('sound'):
                 if snd.get('tempo'):
                     snd.set('tempo', str(spec['tempo']))
-    for bar, at in spec.get('splits', []):
+    for bar, at in sorted(spec.get('splits', []), reverse=True):
         # a bar the sheet breaks over a line's end, its second part on the next line (song 42, bar 15)
         for part in score.findall('part'):
             measures = part.findall('measure')
             nums = numbered(measures, spec.get('count_pickup'))
             div = int(next(a.findtext('divisions') for a in part.iter('attributes') if a.findtext('divisions')))
-            split_bar(part, measures[nums.index(bar)], at * 4, div)
+            split_bar(part, measures[nums.index(bar)], at * 4, div, bar in spec.get('counted_splits', ()))
     for start, at, end in spec.get('repeats', []):
         repeat_xml(score, spec, start, at * 4, end)  # at: from a fraction of a whole note to beats (quarters)
     if spec.get('endings'):
@@ -168,10 +168,10 @@ def ending_xml(score, spec, first, last, number, closed):
         right.insert(list(right).index(rep) if rep is not None else len(right), stop)
 
 
-def split_bar(part, first, at, div):
+def split_bar(part, first, at, div, counted=False):
     """A bar split at `at` (quarters from its start): what sounds from there on goes to a new bar after it, sharing
     its number (a repeat that starts inside a bar, or a bar the sheet breaks over a line's end); the new bar."""
-    second = ET.Element('measure', number=first.get('number') + 'X', implicit='yes')
+    second = ET.Element('measure', number=first.get('number') + 'X', **({} if counted else {'implicit': 'yes'}))
     t = Fraction(0)
     keep, move = [], []
     for el in list(first):
@@ -214,6 +214,14 @@ def split_bar(part, first, at, div):
     rebuild(second, move, length2)
     idx = list(part).index(first)
     part.insert(idx + 1, second)
+    if counted:
+        # a bar of its own: it and every later bar numbered one on, so MuseScore keeps the count without an offset
+        later = part.findall('measure')
+        k = later.index(second)
+        second.set('number', str(int(first.get('number')) + 1))
+        for m in later[k + 1:]:
+            if m.get('number', '').isdigit():
+                m.set('number', str(int(m.get('number')) + 1))
     return second
 
 

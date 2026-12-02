@@ -253,3 +253,8 @@ by hand.
 - **A solo in no file.** Song 44's solo (bars 20-28) is read from the sheet onto its own staff (`solo:`), its text
   over that staff (`text: … solo …`).
 - **A subtitle repeating the title.** Song 44's file carried "Psalmul 86" again under the title; it is dropped.
+- **A bar broken at a line's end and counted as two.** Song 45's sheet breaks bar 11 after its fifth beat and
+  numbers the last beat (the refrain's pickup) 12: `split: 11+5/4 counted` makes the second part a bar of its own and
+  numbers every later bar one on, as printed.
+- **A subtitle of several lines over the credits.** Song 45's subtitle (the choir and two Bible verses) ran into the
+  composer and the words' author; the title frame grows with the subtitle's lines, in the parts too.

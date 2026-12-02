@@ -35,7 +35,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        lines where they rest, a part for each
     drop-part: 1                       a part of the choir's file the sheet does not print (an accompaniment), left out
     split: 15+5/8                      a bar the sheet breaks over a line's end, there (its second part starts the
-                                       next line: `systems: … 15+5/8`)
+                                       next line: `systems: … 15+5/8`); `11+5/4 counted`: the sheet numbers the
+                                       second part as the next bar (`systems: … 12`, and every later bar one on;
+                                       `[Voice notes]` keep the bars before the split)
     repeat: 9+3/4 17, 63 70            a repeat from bar 9, 3/4 in (the bar is split there, as printed), to bar 17;
                                        several, by commas
     ending: 69-70 1, 71-72 2           first and second endings over those bars, in place of the file's (the last left
@@ -195,8 +197,12 @@ def read(song_dir):
             spec['drop_parts'] = [int(v) for v in value.split()]
         elif key == 'split':
             for item in value.split(','):
-                bar, at = item.strip().split('+')
+                words = item.split()
+                bar, at = words[0].split('+')
                 spec.setdefault('splits', []).append((int(bar), Fraction(at)))
+                if 'counted' in words[1:]:
+                    # the sheet numbers the bar's second part as a bar of its own (song 45)
+                    spec.setdefault('counted_splits', set()).add(int(bar))
         elif key == 'multirests':
             spec['multirests'] = True
         elif key == 'brace':

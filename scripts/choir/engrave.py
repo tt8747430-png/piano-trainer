@@ -128,7 +128,18 @@ def mark_split(score, spec):
     """The second half of a bar split for a repeat or a line's end is not counted, as the sheet numbers it (MuseScore
     reads it from MusicXML as a bar of its own)."""
     staffs = staves(score)
+    shift = 0
     for bar, at in sorted(spec.get('splits', [])):
+        if bar in spec.get('counted_splits', ()):
+            # its second part a bar of its own, as the sheet numbers it (MuseScore reads a short bar as irregular)
+            k = bar_numbers(staffs[0].findall('Measure'), spec.get('count_pickup')).index(bar + shift)
+            for st in staffs:
+                tail = st.findall('Measure')[k + 1]
+                for el in tail.findall('irregular'):
+                    tail.remove(el)
+            shift += 1
+            continue
+        bar += shift
         top = staffs[0].findall('Measure')
         k = bar_numbers(top, spec.get('count_pickup')).index(bar)
         for st in staffs:
@@ -205,6 +216,12 @@ def layout_mscx(score, spec):
             ET.SubElement(t, 'style').text = {'composer': 'composer', 'lyricist': 'poet', 'subtitle': 'subtitle'}[role]
             tx = ET.SubElement(t, 'text')
         tx.text = spec[role]
+        if role == 'subtitle' and '\n' in spec[role]:
+            # a subtitle of several lines needs the frame's room, or the credits under it run into it (song 45)
+            h = vb.find('height')
+            if h is None:
+                h = ET.SubElement(vb, 'height')
+            h.text = str(10 + 5 * spec[role].count('\n'))
     staffs = staves(score)
     for ly in score.iter('Lyrics'):
         # The house places the words: a file's hand-moved syllable (song 32's verse numbers, dragged under the

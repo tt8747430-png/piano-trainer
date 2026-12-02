@@ -1,0 +1,58 @@
+# From 045. Un rob.pdf (1 page). The choir's files hold only the tenors (an octave high): every voice is written in
+# from the sheet, at the pitch it sounds, and the song is built from the template. Four verses, then the refrain. The
+# pickup is bar 1; the sheet breaks bar 11 at the line's end and numbers its last beat 12 (the refrain's "A-"). The
+# footer keeps the copyright line without the arranger's address.
+subtitle: Cor mixt (SATB) a cappella / „...să-i găureşti urechea de uşă, şi să-ţi fie rob pentru totdeauna...“ Deut. 15:17 / „Tu nu doreşti nici jertfă, nici dar de mâncare, ci mi-ai străpuns urechile.“ Ps. 40:6a
+lyricist: Florian Guler
+composer: Iacob Brâncovan / Aranj.: Teodor Caciora
+footer: © 2010 Teodor Caciora, 2011 Pro Music T.C. Folosit cu permisiune.
+key: F
+time: 6/4
+count-pickup
+split: 11+5/4 counted
+bar-length: 22 5/4
+spatium: 1.35
+systems: 1 7 12 18
+marks: 1 mp, 1 text:Lento, 12 mf, 16+1/2 <3/4, 17 f, 19+1 >1/2, 20+5/4 mp, 21+5/4 text:rall., 22+3/4 fermata
+text: 12 above Refren
+slur: Alto 13 +1/4, Alto 14 +1/4, Alto 15 +1/4, Alto 16 +1/2, Tenor 16 +1/2, Alto 17 +1/4, Alto 18 +1/4, Alto 19 +1/4
+slur: Alto 22 +1/2, Tenor 22 +1/2, Bass 22 +1/2
+
+[Soprano notes]
+1: @1 C4:4 @2 A4:2 A4:4 C5:2 C5:4 @3 F4:2 F4:4 A4:2 A4:4 @4 D4:2 D4:4 F4:2 Bb4:4 @5 A4:2. G4:2 C4:4
+1: @6 A4:2 A4:4 C5:2 C5:4 @7 F4:2 F4:4 A4:2 A4:4 @8 D4:2 D4:4 F4:2 F4:4 @9 Bb4:2 A4:4 G4:2 C4:4
+1: @10 Bb4:2 A4:4 G4:2 A4:4 @11 G4:2. F4:2 F4:4
+1: @12 D5:2 D5:4 Bb4:2 Bb4:4 @13 C5:2 C5:4 A4:2 A4:4 @14 Bb4:2 Bb4:4 C5:2 A4:4 @15 Bb4:2. A4:2 F4:4
+1: @16 D5:2 D5:4 E5:2 E5:4 @17 C5:2 C5:4 D5:2 A4:4 @18 Bb4:2 Bb4:4 C5:2 C5:4 @19 G4:4. A4:8 Bb4:4 Bb4:2 C4:4
+1: @20 D4:2 F4:4 Bb4:2 A4:4 @21 G4:2. F4:2 r:4
+
+[Alto notes]
+1: @1 u:4 @2 C4:2 C4:4 C4:2 C4:4 @3 D4:2 D4:4 A3:2 A3:4 @4 Bb3:2 Bb3:4 C4:2 D4:4 @5 C4:2. C4:2 u:4
+1: @6 C4:2 C4:4 C4:2 C4:4 @7 D4:2 D4:4 A3:2 A3:4 @8 Bb3:2 Bb3:4 C4:2 u:4 @9 D4:2 D4:4 E4:2 u:4
+1: @10 G4:2 F#4:4 F4:2 F4:4 @11 E4:2. C4:2 u:4
+1: @12 F4:4 Bb4:4 A4:4 G4:2 G4:4 @13 E4:4 A4:4 A4:4 F4:2 F4:4 @14 D4:4 G4:4 F4:4 E4:2 F4:4 @15 F4:2 E4:4 F4:2 u:4
+1: @16 F4:4 Bb4:4 A4:4 G#4:2 G#4:4 @17 E4:4 A4:4 G4:4 F#4:2 F#4:4 @18 D4:4 G4:4 F4:4 E4:2 E4:4 @19 F4:2 E4:4 G4:2 u:4
+1: @20 u:2 u:4 G4:2 F#4:4 @21 F4:2 E4:4 C4:2 r:4
+
+[Tenor notes]
+1: @1 C3:4 @2 F3:2 F3:4 G3:2 G3:4 @3 A3:2 A3:4 E3:2 E3:4 @4 F3:2 F3:4 F3:2 F3:4 @5 F3:2. E3:2 C3:4
+1: @6 F3:2 F3:4 G3:2 G3:4 @7 A3:2 A3:4 E3:2 E3:4 @8 F3:2 F3:4 F3:2 C4:4 @9 Bb3:2 Bb3:4 Bb3:2 C4:4
+1: @10 D4:2 C4:4 B3:2 B3:4 @11 Bb3:2. A3:2 C4:4
+1: @12 D4:2 Bb3:4 D4:2 D4:4 @13 C4:2 A3:4 C4:2 C4:4 @14 Bb3:2 G3:4 Bb3:2 Bb3:4 @15 D4:2 Db4:4 C4:2 C4:4
+1: @16 D4:2 Bb3:4 D4:2 D4:4 @17 C4:2 A3:4 C4:2 C4:4 @18 Bb3:2 G3:4 Bb3:2 Bb3:4 @19 D4:2 Db4:4 C4:2 F3:4
+1: @20 F3:2 C4:4 D4:2 C4:4 @21 B3:2 Bb3:4 A3:2 r:4
+
+[Bass notes]
+1: @1 u:4 @2 u:2 u:4 E3:2 E3:4 @3 D3:2 D3:4 C3:2 C3:4 @4 Bb2:2 Bb2:4 A2:2 G2:4 @5 C3:2. C3:2 u:4
+1: @6 u:2 u:4 E3:2 E3:4 @7 D3:2 D3:4 C3:2 C3:4 @8 Bb2:2 Bb2:4 A2:2 A2:4 @9 G2:2 G2:4 C3:2 C3:4
+1: @10 D3:2 D3:4 G2:2 G2:4 @11 C3:2. F2:2 A2:4
+1: @12 Bb2:2 F3:4 E3:2 E3:4 @13 A2:2 F3:4 D3:2 D3:4 @14 G2:2 D3:4 C3:2 C3:4 @15 F3:2. F2:2 A2:4
+1: @16 Bb2:2 F3:4 E3:2 E3:4 @17 A2:2 E3:4 D3:2 D3:4 @18 G2:2 D3:4 C3:2 C3:4 @19 F3:2 F3:4 F2:2 A2:4
+1: @20 Bb2:2 A2:4 D3:2 D3:4 @21 G2:2 C3:4 F2:2 r:4
+
+[Soprano]
+1: @1 1.Să @2 răs -- ti -- gneşti u -- @3 re -- chea mea pe @4 lem -- nul u -- şii @5 Ta -- le, Pe -- @6 ce -- tea Ta s-o @7 port a -- şa pe @8 tru -- pul meu şi-n @9 car -- nea mea în -- @10 trea -- ga vie -- ţii @11 ca -- le.
+2: @1 2.Să @2 fiu cu u -- me -- @3 rii în jug sub @4 sar -- ci -- na Ta @5 bu -- nă, Să @6 strâng cu mâi -- ni -- @7 le de plug, s-as -- @8 cult la gla -- sul @9 Tău din rug cu @10 do -- rul la cu -- @11 nu -- nă!
+3: @1 3.Prin @2 ar -- şi -- ţă şi @3 ploi a -- rând în @4 ţa -- ri -- na Ta @5 sfân -- tă, Cu @6 Ha -- rul ne-n -- ţe -- @7 les în gând să @8 pun să -- mân -- ţa @9 Ta plân -- gând când @10 i -- ni -- ma mea @11 cân -- tă!
+4: @1 4.Şi-a -- @2 poi când sea -- ra @3 pe co -- lini e @4 zi -- ua mea a -- @5 pu -- să, De @6 am să vin cu @7 snopi pu -- ţini, să @8 va -- dă o -- chii @9 Tăi di -- vini u -- @10 re -- chea mea stră -- @11 pun -- să!
+1: @12 A -- @13 leg de-a -- cum ro -- @14 bi -- a Ta cu @15 frân -- ge -- rea de @16 si -- ne Şi @17 să ră -- mân a -- @18 şa aş vrea ne -- @19 vred -- nic rob în @20 ca _ -- sa Ta, să @21 nu ies de la @22 Ti -- ne!
