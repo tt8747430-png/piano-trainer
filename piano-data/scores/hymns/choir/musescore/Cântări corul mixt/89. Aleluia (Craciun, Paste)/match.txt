@@ -1,0 +1,87 @@
+# From 089. Aliluia (Crăciun, Paște).pdf (2 pages, a scan). The song's only MuseScore file is the altos', kept in
+# Colinde/Aleluia ("Aleluia (nasterea lui Isus) - alt cu versuri.mscz"): the altos are its, the sopranos, tenors
+# and basses measured from the sheet. Bars 1-12 are the Aliluia refrain sung again after the D.C.; verse 1 is for
+# Christmas, verse 2 for Easter. In F from bar 21, back in C from bar 33.
+title: 89 Aliluia(Craciun, Pasti)
+footer: Corul Bisericii "Sf. Ilie"
+key: C
+time: 4/4
+key-change: 21 F, 33 C
+beams
+systems: 1 4 8 12 16 | 20 25 29 33 38
+double: 20 32
+marks: 20 fermata, 20+1/4 fermata, 20+1/2 fermata
+text: 20 above bold italic Fine
+text: 40 above bold italic D.C.
+text: 13 above italic Craciun
+text: 13 lower italic Pasti
+text: 40 lower bold italic Amin
+
+[Soprano notes]
+1: @1 C5:4. G4:8 A4:8 G4:8 r:4 @2 C5:4. G4:8 A4:8 G4:8 r:8 C5:16 C5:16 @3 C5:8 C5:8 r:8 C5:16 C5:16 C5:8 C5:8 r:8 C5:8 @4 B4:8 C5:4 B4:8 C5:4 r:4
+1: @5 D5:4. G4:8 E5:8 D5:8 r:4 @6 D5:4. G4:8 E5:8 D5:8 r:8 D5:16 D5:16 @7 E5:8 D5:8 r:8 D5:16 D5:16 E5:8 D5:8 r:8 D5:8 @8 E5:8 D5:8 C5:4 B4:4 r:4
+1: @9 C5:4. G4:8 A4:8 G4:8 r:4 @10 C5:4. G4:8 A4:8 G4:8 r:8 C5:16 C5:16 @11 C5:8 C5:8 r:8 C5:16 C5:16 C5:8 C5:8 r:8 C5:8 @12 B4:8 C5:4 B4:8 C5:4 r:4
+1: @13 C5:4 G4:4 E4:4 C4:4 @14 F4:8 G4:8 A4:8 B4:8 C5:2 @15 D5:4 D5:4 D5:4. C5:8 @16 B4:4 A4:4 G4:2
+1: @17 G4:8 A4:8 B4:8 C5:8 D5:4 B4:4 @18 C5:4 D5:4 E5:2 @19 G5:8 F5:8 E5:8 D5:8 C5:8 B4:8 A4:8 D5:8 @20 C5:4 B4:4 C5:2
+1: @21 C5:4. Bb4:8 A4:4 F4:4 @22 G4:4 C4:4 F4:2 @23 F5:4 D5:4 C5:4 A4:4 @24 G4:4 D5:4 C5:2
+1: @25 r:1 @26 r:1 @27 D5:8 D5:8 F5:2 D5:4 @28 D5:4 C5:4 C5:2
+1: @29 F5:4 D5:4 C5:4 A4:4 @30 F5:4 D5:4 C5:2 @31 F5:4. D5:8 C5:8. D5:16 C5:8 Bb4:8 @32 A4:4 G4:4 F4:2
+1: @33 G4:4. G4:8 C5:4 E4:4 @34 F4:8 G4:8 A4:8 B4:8 C5:2 @35 D5:4 D5:4 D5:4 D5:8 C5:8 @36 B4:4 A4:4 G4:2
+1: @37 E4:4. E4:8 A4:4 A4:4 @38 B4:4. B4:8 C5:2 @39 C5:4. C5:8 D5:4 E5:4 @40 F5:4 E5:4 D5:2
+
+[Alto notes]
+1: @1 E4:4. u:8 F4:8 E4:8 r:4 @2 E4:4. u:8 F4:8 E4:8 r:8 G4:16 G4:16 @3 A4:8 G4:8 r:8 G4:16 G4:16 A4:8 G4:8 r:8 G4:8 @4 F4:8 E4:8 D4:8 D4:8 E4:4 r:4
+1: @5 G4:4. u:8 G4:8 G4:8 r:4 @6 G4:4. u:8 G4:8 G4:8 r:8 G4:16 G4:16 @7 G4:8 G4:8 r:8 G4:16 G4:16 G4:8 G4:8 r:8 G4:8 @8 G4:4. F#4:8 G4:4 r:4
+1: @9 E4:4. u:8 F4:8 E4:8 r:4 @10 G4:4. u:8 F4:8 E4:8 r:8 G4:16 G4:16 @11 A4:8 G4:8 r:8 G4:16 G4:16 A4:8 G4:8 r:8 G4:8 @12 F4:8 E4:8 D4:8 D4:8 E4:4 r:4
+1: @13 u:4 u:4 u:4 u:4 @14 u:8 u:8 u:8 u:8 u:2 @15 G4:4 F#4:4 G4:4. A4:8 @16 G4:4 F#4:4 u:2
+1: @17 G4:4 G4:4 G4:4 G4:4 @18 G4:4 G4:4 G4:2 @19 G4:4. F4:8 E4:8 G4:8 F4:8 A4:8 @20 G4:4 F4:4 E4:2
+1: @21 u:4. u:8 u:4 u:4 @22 u:4 u:4 u:2 @23 A4:4 Bb4:4 A4:4 F4:4 @24 E4:4 F4:4 E4:2
+1: @25 r:1 @26 r:1 @27 Bb4:8 Bb4:8 D5:2 Bb4:4 @28 Bb4:4 A4:4 A4:2
+1: @29 A4:4 Bb4:4 A4:4 F4:4 @30 A4:4 Bb4:4 A4:2 @31 D5:4. Bb4:8 A4:8. Bb4:16 A4:8 G4:8 @32 F4:4 E4:4 u:2
+1: @33 u:4. u:8 u:4 u:4 @34 u:8 u:8 u:8 u:8 u:2 @35 G4:4 F#4:4 G4:4 A4:4 @36 G4:4 F#4:4 u:2
+1: @37 u:4. u:8 u:4 u:4 @38 E4:4. E4:8 E4:2 @39 E4:4. E4:8 G4:4 G4:4 @40 G4:4 G4:4 G4:2
+
+[Tenor notes]
+1: @1 G3:4. C4:8 C4:8 C4:8 r:4 @2 E4:4. C4:8 C4:8 C4:8 r:8 C4:16 C4:16 @3 F4:8 E4:8 r:8 C4:16 C4:16 F4:8 E4:8 r:8 C4:8 @4 D4:8 G3:4 G3:8 G3:4 r:4
+1: @5 B3:4. D4:8 C4:8 B3:8 r:4 @6 B3:4. D4:8 C4:8 B3:8 r:8 D4:16 D4:16 @7 C4:8 B3:8 r:8 D4:16 D4:16 C4:8 B3:8 r:8 D4:8 @8 C4:8 D4:8 E4:8 D4:8 D4:4 r:4
+1: @9 G3:4. C4:8 C4:8 C4:8 r:4 @10 E4:4. C4:8 C4:8 C4:8 r:8 C4:16 C4:16 @11 F4:8 E4:8 r:8 C4:16 C4:16 F4:8 E4:8 r:8 C4:8 @12 D4:8 G3:4 G3:8 G3:4 r:4
+1: @13 C4:4 G3:4 E3:4 C3:4 @14 F3:8 G3:8 A3:8 B3:8 C4:2 @15 B3:4 A3:4 B3:4. E4:8 @16 D4:4 C4:4 B3:2
+1: @17 B3:8 C4:8 D4:8 E4:8 F4:4 D4:4 @18 C4:4 B3:4 C4:2 @19 E4:8 D4:8 C4:8 B3:8 C4:4. F4:8 @20 E4:4 D4:4 C4:2
+1: @21 C4:4. Bb3:8 A3:4 F3:4 @22 G3:4 C3:4 F3:2 @23 C4:4 D4:8 E4:8 F4:4 C4:4 @24 C4:4 B3:4 C4:2
+1: @25 C4:4. Bb3:8 A3:4 G3:4 @26 A3:8 Bb3:8 C4:4 D4:2 @27 r:1 @28 r:1
+1: @29 C4:4 D4:8 E4:8 F4:4 C4:4 @30 C4:4 D4:8 E4:8 F4:2 @31 F4:4. F4:8 F4:4. D4:8 @32 C4:4 Bb3:4 A3:2
+1: @33 G3:4. G3:8 C4:4 E3:4 @34 F3:8 G3:8 A3:8 B3:8 C4:2 @35 B3:4 A3:4 B3:4 E4:4 @36 D4:4 C4:4 B3:2
+1: @37 E3:4. E3:8 A3:4 A3:4 @38 G#3:4. G#3:8 A3:2 @39 A3:4. A3:8 B3:4 C4:4 @40 D4:4 C4:4 B3:2
+
+[Bass notes]
+1: @1 C3:4. E3:8 F3:8 C3:8 r:4 @2 C3:4. E3:8 F3:8 C3:8 r:8 E3:16 E3:16 @3 F3:8 C3:8 r:8 E3:16 E3:16 F3:8 C3:8 r:8 C3:8 @4 D3:8 C3:8 G2:8 G2:8 C3:4 r:4
+1: @5 G3:4. B3:8 u:8 G3:8 r:4 @6 G3:4. B3:8 u:8 G3:8 r:8 B3:16 B3:16 @7 u:8 G3:8 r:8 B3:16 B3:16 u:8 G3:8 r:8 B3:8 @8 A3:8 B3:8 A3:8 A3:8 G3:4 r:4
+1: @9 C3:4. E3:8 F3:8 C3:8 r:4 @10 C3:4. E3:8 F3:8 C3:8 r:8 E3:16 E3:16 @11 F3:8 C3:8 r:8 E3:16 E3:16 F3:8 C3:8 r:8 C3:8 @12 D3:8 C3:8 G2:8 G2:8 C3:4 r:4
+1: @13 u:4 u:4 u:4 u:4 @14 u:8 u:8 u:8 u:8 u:2 @15 G3:4 D3:4 G3:4. C3:8 @16 D3:4 D3:4 G2:2
+1: @17 G3:4 G3:4 G3:4 G3:8 F3:8 @18 E3:4 G3:4 u:2 @19 C4:8 B3:8 A3:8 G3:8 A3:8 E3:8 F3:8 D3:8 @20 G3:4 G3:4 C3:2
+1: @21 u:4. u:8 u:4 u:4 @22 u:4 u:4 u:2 @23 F3:4 F3:4 F3:4 F3:4 @24 G3:4 G3:4 C3:2
+1: @25 A3:4. G3:8 F3:4 E3:4 @26 F3:8 G3:8 A3:4 Bb3:2 @27 r:1 @28 r:1
+1: @29 F3:4 F3:4 F3:4 F3:4 @30 F3:4 F3:4 F3:2 @31 Bb2:8 C3:8 D3:8 E3:8 F3:4. Bb2:8 @32 C3:4 C3:4 F3:2
+1: @33 u:4. u:8 u:4 u:4 @34 u:8 u:8 u:8 u:8 u:2 @35 G3:4 D3:4 G3:4 C3:4 @36 D3:4 D3:4 G2:2
+1: @37 u:4. u:8 u:4 u:4 @38 E3:4. E3:8 u:2 @39 u:4. u:8 G3:4 G3:4 @40 G3:4 G3:4 G3:2
+
+[Soprano]
+1: @1 A -- li -- lu -- ia, @2 A -- li -- lu -- ia, A -- li -- @3 lu -- ia, A -- li -- lu -- ia, A -- @4 li _ lu -- ia,
+1: @5 A -- li -- lu -- ia, @6 A -- li -- lu -- ia, A -- li -- @7 lu -- ia, A -- li -- lu -- ia, A -- @8 li _ lu -- ia,
+1: @9 A -- li -- lu -- ia, @10 A -- li -- lu -- ia, A -- li -- @11 lu -- ia, A -- li -- lu -- ia, A -- @12 li _ lu -- ia
+1: @13 1.Ia -- ta s'a nas -- @14 cut _ I _ sus! @15 A ve -- nit din @16 cer de sus! @17 Stati _ pe _ loc va
+1: @18 mi -- nu -- nati! @19 Si _ _ cu în _ _ ge -- @20 rii cân -- tati! @21 Dom -- nul fi -- e @22 prea -- ma -- rit
+1: @23 caci pe Fi -- ul @24 L'a jert -- fit! @27 Si în cer a -- @28 poi sa fim. @29 Azi ve -- niti va
+1: @30 în -- chi -- nati, @31 Lui I -- sus _ _ sa @32 va pre -- dati! @33 Sa va fi -- e @34 Sal _ va _ tor
+1: @35 doar I -- sus Mân _ @36 tu -- i -- tor. @37 Pa -- ce, pa -- ce @38 pe pa -- mânt! @39 Sla -- va, sla -- va'n
+1: @40 ce -- rul sfânt!
+2: @13 2.Azi Hris -- tos a @14 în _ vi _ at! @15 Moar -- tea El a @16 sfa -- râ -- mat! @17 Noi _ cân _ tam cu
+2: @18 to -- tii'n cor, @19 Scum _ _ pu -- lui _ _ Mân -- @20 tu -- i -- tor. @21 Pia -- tra s'a ros -- @22 to -- go -- lit
+2: @23 si stra -- je -- rii @24 au fu -- git. @27 Dar si ce -- rul @28 l'a des -- chis. @29 Sin -- gu -- rul Mân --
+2: @30 tu -- i -- tor, @31 e pe veci _ _ bi -- @32 ru -- i -- tor. @33 El tra -- ies -- te, @34 e _ cu _ noi
+2: @35 si la bi -- ne _ @36 si'n ne -- voi. @37 Noi cu drag Îl @38 as -- cul -- tam, @39 Sla -- va Lui în
+2: @40 veci cân -- tam!
+
+[Tenor above]
+1: @25 Nu -- mai sa ne @26 mân _ tu -- im
+2: @25 Moar -- tea ia -- dul @26 a _ în -- vins,

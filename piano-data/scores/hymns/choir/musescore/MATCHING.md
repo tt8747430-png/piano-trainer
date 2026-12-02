@@ -410,3 +410,7 @@ by hand.
 - **A song with no folder.** Song 88 ("Isus e viu!") stood in the book only; its sheet and files are the Pasti
   folder's `Isus e viu` (the book's pages 74–76 printed from the same file). They were copied into a song folder,
   `88. Isus e viu!`, and the song built there; Pasti keeps its own.
+- **A song's voice file in another collection.** Song 89's only file is the altos' in `Colinde/Aleluia`; the altos
+  were taken from it (bar 34's B♭ made B♮, the sheet being back in C there) and the rest read from the scan with
+  per-bar gridded crops (`grid2.py`, each staff's lines measured at both edges of a narrow crop, so a skewed scan
+  names its pitches right). The Colinde file stays with its collection.
