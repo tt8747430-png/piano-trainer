@@ -16,6 +16,7 @@ voice (with its `key:` and `time:`), is built from the house template's two empt
 
 import copy
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -57,12 +58,16 @@ def build(wanted=()):
         if not files:
             todo.append(dict(d=d, sub=sub, why='only a PDF: to be written in by hand'))
             continue
-        xmls = []
+        xmls, clean = [], {}
         for i, f in enumerate(files):
             x = os.path.join(work, f'{len(todo):03d}-{i:02d}.musicxml')
-            jobs.append((os.path.abspath(f), x))
+            src = cleaned(f, os.path.join(work, f'{len(todo):03d}-{i:02d}'))
+            if src != f:
+                clean[f] = src
+            jobs.append((os.path.abspath(src), x))
             xmls.append((f, x))
-        todo.append(dict(d=d, sub=sub, kind=kind, tag=tag, dir=song_dir, root=root, xmls=xmls, why=None, spec=spec))
+        todo.append(dict(d=d, sub=sub, kind=kind, tag=tag, dir=song_dir, root=root, xmls=xmls, why=None, spec=spec,
+                         clean=clean))
     print(f'reading {len(jobs)} files', file=sys.stderr)
     done = set(mscore_job(jobs))
 
@@ -86,6 +91,26 @@ def build(wanted=()):
             compose.compose(s, made_name(s['dir'], s['tag']), imported='score_xml' not in s or s.get('imported'))
             msg = f"made from {s['from']}"
         print(f"{s['sub']} | {s['d']} | {msg}")
+
+
+PERC_CLEF = re.compile(rb'<Clef>\s*<concertClefType>PERC</concertClefType>\s*(<transposingClefType>PERC'
+                       rb'</transposingClefType>\s*)?</Clef>\s*')
+
+
+def cleaned(path, folder):
+    """The file, or a copy without what a choir's score never holds and MuseScore misreads: a percussion clef left in
+    a voice's bar (song 67, bar 4: its MusicXML drops every accidental after it)."""
+    if not path.endswith('.mscz'):
+        return path
+    files = read_mscz(path)
+    main = next((n for n in files if n.endswith('.mscx') and '/' not in n), None)
+    if main is None or not PERC_CLEF.search(files[main]):
+        return path
+    files[main] = PERC_CLEF.sub(b'', files[main])
+    os.makedirs(folder, exist_ok=True)
+    out = os.path.join(folder, os.path.basename(path))
+    write_mscz(out, files, list(files))
+    return out
 
 
 def whole(blocks):
@@ -129,6 +154,10 @@ def split(s, done, work, n, second):
         full = [t for t in infos if t[2] >= 1]
     full.sort(key=lambda t: (bool([v for v in voices_of(os.path.basename(t[0])) if v != 'All voices']),
                              -t[2], t[0].count(os.sep), len(t[0])))
+    if spec.get('file'):
+        # the file the sheet is printed from, where the folder holds another full score (song 67's "Audio", its
+        # repeat written out)
+        full.sort(key=lambda t: os.path.basename(t[0]) != spec['file'])
     lyric_srcs = [root for f, root, lines, lyr in infos if lyr]
     if s.get('from_template'):
         score, s['from'] = template.skeleton(s['kind'], spec), 'the template, every voice from the sheet'
@@ -197,7 +226,7 @@ def split(s, done, work, n, second):
         second.append(s['parts'][-1])
     if full and not corrected:
         # The main score is the choir's own file, saved again by MuseScore.
-        s['main_src'] = os.path.abspath(full[0][0])
+        s['main_src'] = os.path.abspath(s['clean'].get(full[0][0], full[0][0]))
         s['score_xml'] = score
     elif full:
         # Corrected: the main score is the corrected full score, read back by MuseScore, each staff's barlines its

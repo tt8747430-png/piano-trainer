@@ -7,6 +7,7 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     lyricist: Valentin Popovici        the name printed at the left (the words' author); in both, ` / ` starts a new
                                        line (a credit printed on several)
     subtitle: Cor mixt (SATB)          the line printed under the title
+    file: 67. Fiti tari.mscz           the full score the sheet is printed from, where the folder has another
     multirests                         bars of rest in every voice printed as one rest with their count, as the sheet
     key: F                             the key (a major key's tonic, or a minor's with m: Dm), for a song written in
                                        from its sheet alone (every voice in [Voice notes])
@@ -33,7 +34,7 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     below: 24-27                       bars where the file sets its words above their staff and the sheet prints
                                        them under it (by default the file's place stays: a men's echo between the
                                        staves)
-    bar-numbers: every                 a number over every bar (by default only at a line's start)
+    bar-numbers: every                 a number over every bar (`2`: every second; by default only at a line's start)
     solo: Duet 1, Duet 2               voices on a staff of their own above the choir (a duet or a solo), their
                                        notes in `[Duet 1 notes]` blocks (as the choir's), the staff hidden in the
                                        lines where they rest, a part for each
@@ -207,6 +208,8 @@ def read(song_dir):
                 if 'counted' in words[1:]:
                     # the sheet numbers the bar's second part as a bar of its own (song 45)
                     spec.setdefault('counted_splits', set()).add(int(bar))
+        elif key == 'file':
+            spec['file'] = value.strip()
         elif key == 'multirests':
             spec['multirests'] = True
         elif key == 'brace':

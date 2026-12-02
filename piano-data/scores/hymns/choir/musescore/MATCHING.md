@@ -322,3 +322,11 @@ by hand.
   read head by head from the straightened scan (`gy.py` at 1.4–2× scale; at 1× a half note was read a step low,
   bar 10's Bb4 as G4). Each bar was checked against the file voices' chord, and the compare images against the scan.
   The slurs of every voice that sings words printed elsewhere are `slur:` lines (song 65 has 22).
+- **A stray percussion clef in a voice's bar.** Song 67's file has a percussion clef at bar 4 of the women's staff
+  (no clef on the sheet); MuseScore's MusicXML drops every sharp after it, and the Soprano and Alto parts sang F and C
+  for F# and C#. The builder strips such clefs from a source before reading it.
+- **Two full scores in one folder.** Song 67's "Audio.mscz" writes the repeat out (114 bars) and was taken over the
+  sheet's 100-bar file; `file:` names the file the sheet is printed from. The sheet numbers every second bar
+  (`bar-numbers: 2`).
+- **Not the choir's files.** Song 67's folder also holds two PDFs that are not music (bank-style letters); they were
+  neither opened nor touched, and are the owner's to remove.
