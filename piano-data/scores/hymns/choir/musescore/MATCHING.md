@@ -258,3 +258,9 @@ by hand.
   numbers every later bar one on, as printed.
 - **A subtitle of several lines over the credits.** Song 45's subtitle (the choir and two Bible verses) ran into the
   composer and the words' author; the title frame grows with the subtitle's lines, in the parts too.
+- **An instrument's staff read as a bass staff.** Song 46 prints a flute's staff over the choir, so `heads` named the
+  treble staves' notes as bass notes (staves alternate treble and bass only on a choir's sheet); `HEADS_CLEFS` gives
+  each staff's clef. The flute (intro, lines over the choir, close) is a `solo:` staff, hidden where it rests.
+- **Two voices read from a small view and mistaken.** Song 46's bass in bar 39 (C3, not D3) and the flute's bar 29 (G5
+  G5 E5 D5) were first read wrong from the scan; each was set right against the compare image. Compare every bar of a
+  voice written in before finishing.

@@ -19,8 +19,11 @@ class Staff:
         self.top, self.bot = staff_lines(im)[k - 1]
         self.sp = (self.bot - self.top) / 4
         self.lines = [self.top + i * self.sp for i in range(5)]
-        # the choir's sheets: treble staves odd, bass staves even; (letter, octave) of the bottom line
-        self.bottom = (2, 4) if k % 2 == 1 else (4, 2)
+        # the choir's sheets: treble staves odd, bass staves even; (letter, octave) of the bottom line. A sheet with
+        # another staff (an instrument's, song 46) names each staff's clef in HEADS_CLEFS, top to bottom (`ttb…`)
+        clefs = os.environ.get('HEADS_CLEFS')
+        treble = clefs[k - 1] == 't' if clefs else k % 2 == 1
+        self.bottom = (2, 4) if treble else (4, 2)
 
     def heads_at(self, x):
         px, sp, top, bot = self.px, self.sp, self.top, self.bot

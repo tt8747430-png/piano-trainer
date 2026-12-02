@@ -63,7 +63,8 @@ only read to write it); a block of a few bars corrects those bars of the file's 
 them. A file's Fine and D.C. or D.S. marks, which MusicXML brings as plain words, become MuseScore's marks again. The sheet's
 structure is a line each: `repeat:` (several), `ending:`, `time-change:`, `double:`; a voice divided is a chord
 (`C#4+E4:2.`), a rest left unprinted `x:`. `heads` reads the sheet's noteheads for it: `ruler` saves a staff with
-an x ruler, `scan` lists every column of heads between the barlines, and x values name the heads there.
+an x ruler, `scan` lists every column of heads between the barlines, and x values name the heads there
+(`HEADS_CLEFS=tttb…` gives each staff's clef where the staves are not treble and bass in turn).
 
 | Module      | Holds                                                                         |
 | ----------- | ----------------------------------------------------------------------------- |
