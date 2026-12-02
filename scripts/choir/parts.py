@@ -311,7 +311,8 @@ def marks(main_staffs, part_staff, track):
     # A fermata printed once over a staff (above its upper voice or below its lower) holds both its voices: the
     # voice without one of its own takes it, where it sings or rests at that moment too.
     held = {t for t, el in wanted if el.tag == 'Fermata'}
-    for t, el in marks_of(own[0], 1 - own[1]):
+    mate = own[1] ^ 1  # the staff's other voice of the pair (voices 3 and 4 pair as 1 and 2 do)
+    for t, el in marks_of(own[0], mate):
         if el.tag == 'Fermata' and t not in held:
             held.add(t)
             wanted.append((t, el))

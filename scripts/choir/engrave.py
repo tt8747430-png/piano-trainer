@@ -46,7 +46,7 @@ def chord_lengths(measure, voice):
     """Every chord of a voice in a measure with its length as a fraction of a whole note (tuplets included), and
     each gap the voice leaves (a `location`, song 40's altos after the sopranos' rest) with its length."""
     vs = measure.findall('voice')
-    if voice >= len(vs):
+    if not 0 <= voice < len(vs):
         return []
     out, ratio = [], Fraction(1)
     for el in vs[voice]:

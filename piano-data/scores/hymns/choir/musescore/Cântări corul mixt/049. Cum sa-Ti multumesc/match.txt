@@ -1,0 +1,9 @@
+# From 49. Cum sa-Ti multumesc.pdf (2 pages, the choir's own MuseScore print of its full file; 049. Cum să-Ți
+# mulțumesc.pdf is the same print). The full file holds the four voices and the words: the women sing the opening
+# alone, the men's staff left empty, as printed.
+title: 49 Cum să-Ţi mulţumesc
+lyricist: Trad: D. Stăuceanu
+composer: Andraé Crouch
+footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-names
+systems: 1 7 11 16 | 22 27 32 38 43

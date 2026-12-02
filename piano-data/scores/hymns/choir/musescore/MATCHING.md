@@ -267,3 +267,5 @@ by hand.
 - **Two printings of one song.** Song 48 has an older two-verse sheet and the choir's four-verse print of its file;
   the four-verse print is the sheet (it holds the other's words), and `compare` now takes the PDF the `match.txt`
   names first. Its dashed slurs (verse 4 holds "mari" in bar 1) come from `slur:` lines, dashed after they are drawn.
+- **A staff's voices written as voices 3 and 4.** Song 49's file writes the men as the third and fourth voices of
+  their staff; a part's fermata lookup took "the other voice" as `1 - voice` and failed. The pair is now voice ^ 1.
