@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 75 | 4 | 1 | 11 | 15 | 1 | 0 |
+| Mixed choir | 107 | 76 | 4 | 1 | 10 | 15 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -77,7 +77,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 43 | A înviat Hristos | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
 | 44 | Psalmul 86 | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
 | 45 | Un rob | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 46 | Să n-ai teamă | Single voices only, no full score | – | – | – | – | Soprano, Alto | 1 |  |  | – |
+| 46 | Să n-ai teamă | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 47 | M-a aflat al meu Păstor (1 subfolders) | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 17 bars, `047. M-a aflat al meu Păstor.mscz` | no | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
 | 48 | O, Doamne sfânt Isus | Done: a part per voice | 1 | 2 staves, voices 2/2, 16 bars, `048. O, Doamne Sfânt Isus.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 2 | 1 |  | piano |
 | 49 | Cum sa-Ti multumesc | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 2 | 1 |  | – |
