@@ -7,5 +7,7 @@ subtitle: Cor mixt cu pian
 lyricist: Linda Lee Johnson, adap. de K. Tucker
 composer: Tom Fettke
 footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-names
+bar-numbers: 2
 systems: 1 10 17 24 | 32 40 47 53 62 | 69 77 85 93
 spatium: 1.4

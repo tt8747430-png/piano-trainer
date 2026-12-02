@@ -5,6 +5,8 @@ title: 57 Doi ochi senini au plâns pe cruce
 lyricist: T. Dorz
 composer: N. Moldoveanu
 footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-names
+bar-numbers: every
 systems: 1 5 10 15
 marks: 1 text:Andantino
 spatium: 1.3

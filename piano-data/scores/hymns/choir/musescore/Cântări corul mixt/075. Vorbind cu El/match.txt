@@ -6,5 +6,7 @@ lyricist: Valdecir Lima
 composer: Lineu Soares
 footer: Corul bisericii Maranata Nürnberg/Fürth
 file: 75._Vorbind_cu_El_3.0.mscz
+show-names
+bar-numbers: every
 systems: 0 4 8 13 | 17 22 26 32
 beams

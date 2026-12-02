@@ -3,5 +3,7 @@
 # T B, prints the tempo and numbers every bar after the unnumbered pickup.
 title: 80 La masa iubirii
 file: La_masa_iubirii.mscz
+show-names
 show-tempo
+bar-numbers: every
 systems: 0 3 7 11 19

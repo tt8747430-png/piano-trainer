@@ -4,6 +4,7 @@ title: 73 Sfânt esti
 lyricist: R. Heber
 composer: J. B. Dykes
 footer: Biserica Crestină Baptistă Română Torino, Italia
+show-names
 systems: 1 5 9 13
 slur: Alto 2 +1/4, Alto 2+1/2 +1/4, Alto 10 +1/4, Alto 10+1/2 +1/4, Alto 14+1/2 +1/4
 slur: Tenor 2 +1/4, Tenor 2+1/2 +1/4, Tenor 4 +1/4, Tenor 8 +1/2, Tenor 10 +1/4, Tenor 10+1/2 +1/4, Tenor 12 +1/4, Tenor 13 +1/4

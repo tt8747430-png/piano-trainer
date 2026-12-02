@@ -4,6 +4,7 @@ composer: A. J. Gordon
 count-pickup
 systems: 1 6 11 15
 show-tempo
+bar-numbers: every
 footer: Corul Bisericii Maranata Nürnberg / Fürth
 brace
 repeat: 9+3/4 17

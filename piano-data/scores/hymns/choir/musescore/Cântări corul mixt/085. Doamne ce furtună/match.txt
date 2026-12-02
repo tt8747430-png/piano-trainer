@@ -3,5 +3,7 @@ title: 85 Doamne, ce furtună !
 lyricist: M. A. Baker / Daniel Stăuceanu
 composer: H. R. Palmer
 footer: Doamne, ce furtună !
+show-names
+bar-numbers: every
 systems: 1 5 9 13 | 17 23 28 33
 beams

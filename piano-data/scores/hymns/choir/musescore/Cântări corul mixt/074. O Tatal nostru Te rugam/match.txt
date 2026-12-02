@@ -4,4 +4,6 @@
 title: 74 O Tatăl nostru Te rugăm
 footer: Biserica Maranata Nürnberg / Fürth
 pickup
+show-names
+bar-numbers: every
 systems: 0 3 6

@@ -3,6 +3,7 @@
 # 48, the tempo printed.
 composer: Bob Kroagstadt
 footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-names
 show-tempo
 systems: 1 8 16 24 30 | 37 46 54 60 69
 spatium: 1.4

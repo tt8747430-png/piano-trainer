@@ -5,6 +5,8 @@
 title: 70 Doamne Isuse, ai îndurare
 composer: Aranj. P. Prostinojenco
 pickup
+show-names
+bar-numbers: every
 systems: 0 4 8 11 15
 spatium: 1.3
 marks: 0 text:Espressivo

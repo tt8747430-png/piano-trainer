@@ -4,5 +4,6 @@
 title: 58 Doamne am adus ...
 composer: P.P.Bliss
 footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-names
 show-tempo
 systems: 1 6 11 16

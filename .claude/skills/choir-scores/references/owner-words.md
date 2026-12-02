@@ -26,9 +26,9 @@ Verbatim, in order (session of 2026-11-24 to 26). The latest words win where two
 - "all things should be the same, even the font size", then: "no, research about the margins and such things and
   make me a professional score" (the house template: the sheet's content and breaks, the house's sizes).
 - "the layout should also be the same as the main score" (each part keeps the score's lines and pages).
-- "make a the songs the same and continue" (2026-12-02): one house look for every song. A bar number only at a
-  line's start and no voice names before the staves, whatever the sheet prints (`bar-numbers` and `show-names` are
-  no longer used in a `match.txt`); only the sheet's music, words, marks and breaks differ from song to song.
+- "make a the songs the same as the original pdfs i meant and continue" (2026-12-02): every song as its own sheet
+  prints it, bar numbers and voice names included (`bar-numbers`, `show-names`). An earlier "make the songs the
+  same" was taken for one house look across songs, which removed them; that was wrong and was undone.
 
 ## How the work runs
 

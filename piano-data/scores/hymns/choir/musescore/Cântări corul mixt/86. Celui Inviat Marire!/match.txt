@@ -5,6 +5,8 @@ title: 86 Celui înviat mărire !
 composer: O. Mitensky
 key: D
 time: 3/4
+show-names: S/A, T/B
+bar-numbers: every
 systems: 1 5 9 13 | 17 22
 text: 1 above bold italic Moderato
 text: 17 above bold Refren

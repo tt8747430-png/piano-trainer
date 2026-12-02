@@ -396,6 +396,6 @@ by hand.
   written with `slur:` for each voice.
 - **A sheet's own staff labels.** Song 86 prints "S A" and "T B" before its staves; a song built from the template
   printed "Soprano, Alto". `show-names: S/A, T/B` names the staves as printed.
-- **Songs that looked different.** Songs 16, 49, 50, 54, 57–59, 64, 67, 70, 73–76, 78–80, 83, 85 and 86 numbered
-  every bar or printed voice names because their sheets do; the owner asked for every song the same (2026-12-02).
-  They follow the house look now: a number at each line's start, no names.
+- **"The same" means the same as the sheet.** Asked to "make the songs the same", the bar numbers and voice names
+  that 20 songs print as their sheets do were taken out for one look across songs; the owner meant the same as the
+  original PDFs, and it was undone (2026-12-02). Read "the same" as the sheet, never as other songs.
