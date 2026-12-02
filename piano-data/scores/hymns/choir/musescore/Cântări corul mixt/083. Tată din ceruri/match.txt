@@ -1,0 +1,7 @@
+# From 083. Tata din ceruri_4.pdf (7 pages, a MuseScore 3 print) and the choir's MuseScore files.
+title: 83 Tată din ceruri, Isus Hristos şi Duhul Sfânt
+composer: S. Dan Micu
+footer: Tată din ceruri, Isus Hristos şi Duhul Sfânt
+show-names
+bar-numbers: every
+systems: 1 8 12 15 18 | 20 23 25 28 31 | 35 39 43 49 54 | 58 61 65 69 73 | 76 79 83 88 93 | 98 103 107 111 115 | 118 121 125 128 131
