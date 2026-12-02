@@ -1,0 +1,30 @@
+# From 052. Cânt Aleluia Domnului.pdf (1 page). The choir has no MuseScore file of it: both lines are written in from
+# the sheet, at the pitch they sound (the women and the men each in unison), and the song is built from the template.
+# The men sing alone at first, the women's staff left out until they enter, as printed.
+title: 52 Cânt Aleluia Domnului
+key: D
+time: 4/4
+hide-empty-staves: all
+systems: 1 6 10 12 15
+
+[Soprano notes]
+1: @1 r:1 @2 r:1 @3 r:1 @4 r:1 @5 r:1 @6 r:1 @7 r:1 @8 r:1 @9 r:1 @10 F#4:4 E4:8 D4:8 C#4:8 B3:8 A3:8 C#4:8 @11 B3:2 r:2 @12 F#4:4 F#4:8 G#4:8 A#4:4 B4:8 C#5:8 @13 D5:2 C#5:2 @14 B4:2 A4:2 @15 r:1 @16 F#4:4 E4:8 D4:8 C#4:8 B3:8 A3:8 C#4:8 @17 B3:1
+[Alto notes]
+1: @1 r:1 @2 r:1 @3 r:1 @4 r:1 @5 r:1 @6 r:1 @7 r:1 @8 r:1 @9 r:1 @10 u:4 u:8 u:8 u:8 u:8 u:8 u:8 @11 u:2 r:2 @12 u:4 u:8 u:8 u:4 u:8 u:8 @13 u:2 u:2 @14 u:2 u:2 @15 r:1 @16 u:4 u:8 u:8 u:8 u:8 u:8 u:8 @17 u:1
+[Tenor notes]
+1: @1 F#3:4 E3:8 D3:8 C#3:8 B2:8 A2:8 C#3:8 @2 B2:2 r:2 @3 F#3:4 D3:8 F#3:8 A3:8 F#3:8 D3:8 F#3:8 @4 F#3:2 r:2 @5 B3:4 C#4:8 D4:8 C#4:8 A3:8 F#3:4 @6 G3:4 A3:8 B3:8 A3:8 E3:8 D3:4 @7 F#3:4 E3:8 D3:8 C#3:8 B2:8 A2:8 C#3:8 @8 B2:1 @9 F#3:4 E3:8 D3:8 C#3:8 B2:8 A2:8 C#3:8 @10 B2:2 r:2 @11 F#3:4 D3:8 F#3:8 A3:8 F#3:8 D3:8 F#3:8 @12 F#3:2 r:2 @13 B3:4 C#4:8 D4:8 C#4:8 A3:8 F#3:4 @14 G3:4 A3:8 B3:8 A3:8 E3:8 D3:4 @15 F#3:4 E3:8 D3:8 C#3:8 B2:8 A2:8 C#3:8 @16 B2:1~ @17 B2:1
+[Bass notes]
+1: @1 u:4 u:8 u:8 u:8 u:8 u:8 u:8 @2 u:2 r:2 @3 u:4 u:8 u:8 u:8 u:8 u:8 u:8 @4 u:2 r:2 @5 u:4 u:8 u:8 u:8 u:8 u:4 @6 u:4 u:8 u:8 u:8 u:8 u:4 @7 u:4 u:8 u:8 u:8 u:8 u:8 u:8 @8 u:1 @9 u:4 u:8 u:8 u:8 u:8 u:8 u:8 @10 u:2 r:2 @11 u:4 u:8 u:8 u:8 u:8 u:8 u:8 @12 u:2 r:2 @13 u:4 u:8 u:8 u:8 u:8 u:4 @14 u:4 u:8 u:8 u:8 u:8 u:4 @15 u:4 u:8 u:8 u:8 u:8 u:8 u:8 @16 u:1~ @17 u:1
+
+[Soprano]
+1: @10 1.Cânt a -- le -- lu -- jia Dom -- nu -- @11 lui, @12 Cânt a -- le -- lu -- ia _ @13 A -- le -- @14 lu -- ia, @16 Cânt a -- le -- lu -- ia Dom -- nu -- @17 lui!
+2: @10 2.I -- ni -- mă no -- uă El mi-a @11 dat, @12 I -- ni -- mă no -- uă, _ @13 A -- le -- @14 lu -- ia, @16 I -- ni -- mă no -- uă El mi-a @17 dat!
+3: @10 3.Cânt a -- le -- lu -- ia lui I -- @11 sus, @12 Cânt a -- le -- lu -- ia _ @13 A -- le -- @14 lu -- ia, @16 Cânt a -- le -- lu -- ia lui I -- @17 sus!
+
+[Tenor above]
+1: @1 Cânt a -- le -- lu -- ia Dom -- nu -- @2 lui, @3 Cânt a -- le -- lu -- ia Dom -- nu -- @4 lui, @5 Cânt a -- le -- lu _ -- ia, @6 cânt a -- le -- lu _ -- ia, @7 Cânt a -- le -- lu -- ia Dom -- nu -- @8 lui;
+
+[Tenor]
+1: @9 1.Cânt a -- le -- lu -- ia Dom -- nu -- @10 lui, @11 Cânt a -- le -- lu -- ia Dom -- nu -- @12 lui, @13 Cânt a -- le -- lu _ -- ia, @14 cânt a -- le -- lu _ -- ia, @15 Cânt a -- le -- lu -- ia Dom -- nu -- @16 lui!
+2: @9 2.I -- ni -- mă no -- uă El mi-a @10 dat, @11 I -- ni -- mă no -- uă El mi-a @12 dat, @13 I -- ni -- mă no _ -- uă, @14 i -- ni -- mă no _ -- uă, @15 I -- ni -- mă no -- uă El mi-a @16 dat!
+3: @9 3.Cânt a -- le -- lu -- ia lui I -- @10 sus, @11 Cânt a -- le -- lu -- ia lui I -- @12 sus, @13 Cânt a -- le -- lu _ -- ia, @14 cânt a -- le -- lu _ -- ia, @15 Cânt a -- le -- lu -- ia lui I -- @16 sus!

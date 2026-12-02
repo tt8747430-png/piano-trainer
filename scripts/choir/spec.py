@@ -14,7 +14,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     spatium: 1.4                       staff space in mm, only where the house size cannot keep the sheet's pages
     systems: 1 5 9 13 16 | 20 22 25    first bar of each line; | starts a new page (0: a pickup the sheet leaves
                                        unnumbered, written in as `@0`)
-    hide-empty-staves                  a staff with nothing to sing in a line is left out, as printed
+    hide-empty-staves                  a staff with nothing to sing in a line is left out, as printed (`: all` in the
+                                       first line too, song 52)
     show-tempo                         the tempo mark printed, as a sheet exported from MuseScore has it
     show-names                         the voice names printed before the staves
     lyrics-size: 10                    the words' size in points, only where the house size does not fit
@@ -157,7 +158,7 @@ def read(song_dir):
             spec['systems'] = [[int(b.partition('+')[0]) for b in page.split()] for page in value.split('|')]
             spec['split_starts'] = {int(b.partition('+')[0]) for b in value.split() if '+' in b}
         elif key == 'hide-empty-staves':
-            spec['hide_empty'] = True
+            spec['hide_empty'] = value.strip() or True
         elif key == 'show-tempo':
             spec['hide_tempo'] = False
         elif key == 'repeat':

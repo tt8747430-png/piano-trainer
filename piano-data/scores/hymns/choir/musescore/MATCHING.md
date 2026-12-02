@@ -272,3 +272,5 @@ by hand.
 - **A MIDI of another arrangement.** Song 51 has no MuseScore file; its MIDI (from the Sibelius file beside it) is an
   orchestral arrangement whose two choir tracks carry the sheet's pitches but not its rests or rhythm, and are offset
   by its introduction. It was used to check pitches only; every bar was read from the sheet.
+- **The men alone at the start.** Song 52's sheet leaves the women's staff out of its first two lines; `hide-empty-staves: all`
+  hides an empty staff in the first line too.
