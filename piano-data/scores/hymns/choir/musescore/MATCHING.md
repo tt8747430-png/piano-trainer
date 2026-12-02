@@ -330,3 +330,7 @@ by hand.
   (`bar-numbers: 2`).
 - **Not the choir's files.** Song 67's folder also holds two PDFs that are not music (bank-style letters); they were
   neither opened nor touched, and are the owner's to remove.
+- **A soprano held over a bar line read as a rest.** Song 68's files write the sopranos' first beats of bars 17 and
+  21 as rests where the sheet holds a whole note tied over the bar line; the sopranos and basses were measured from
+  the sheet, the soprano's held notes (bars 4, 8, 16, 20, 24, 32) tied into the next bar. The blob detector read bar
+  19 a third lower than the sheet once; bar 17 (in the file) settled which reading was right.
