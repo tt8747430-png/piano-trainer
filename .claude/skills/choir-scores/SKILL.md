@@ -36,6 +36,11 @@ made so far). Writing a song from a PDF or image: also [from the sheet](referenc
    one line and make the next tool call on the next song, in the same turn; no summary, no closing report, no
    question. The turn of 2026-11-27 ended with a report after song 34: that was wrong. Only the word "stop" ends
    the work; when the mixed choir is done the men's choir follows, then a second pass from song 1.
+   What ended the turns of 2026-12-02 (after songs 86 and 93), each wrong: an owner's question still unanswered,
+   held back and then answered in a closing summary; a handful of finished songs taken for a natural break; a known
+   open fault (song 90's parts) written into a report as "next" instead of fixed. An owner's question is answered in
+   one line inside the loop and the next tool call follows; a known fault is the next item; "next is …" is never
+   written without its tool call after it. A turn ends only on "stop".
 
 ## Rules that sent work back
 
