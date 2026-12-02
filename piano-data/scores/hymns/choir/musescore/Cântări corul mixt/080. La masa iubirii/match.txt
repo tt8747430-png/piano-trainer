@@ -1,0 +1,9 @@
+# From 080. La masa iubirii.pdf (1 page, the choir's own MuseScore print of its full file La_masa_iubirii.mscz). The
+# file holds the four voices, the three verses, the refrain and the time changes; the sheet names the staves S A and
+# T B, prints the tempo and numbers every bar after the unnumbered pickup.
+title: 80 La masa iubirii
+file: La_masa_iubirii.mscz
+show-names
+show-tempo
+bar-numbers: every
+systems: 0 3 7 11 19
