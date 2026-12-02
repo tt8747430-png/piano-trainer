@@ -1,0 +1,12 @@
+# From 076. Singur în noaptea rece.pdf (1 page, a scan of the choir's MuseScore print Singur in noaptea
+# rece-transpus.pdf, in A flat; the folder's other files are the same song in F, and as number 49). The transposed
+# file holds the four voices, the two verses and the refrain; the sheet names the staves, numbers every bar and beams
+# its eighths.
+title: 76 Singur în noaptea rece
+lyricist: C. Greising
+composer: Arr. Bl. Maeber
+file: Singur in noaptea rece-transpus.mscz
+show-names
+bar-numbers: every
+beams
+systems: 1 3 6 9 12
