@@ -307,3 +307,7 @@ by hand.
   and first ending (14 bars against the others' 13), and the men's are an octave high on a bass clef with an 8 above.
   The builder cannot assemble files of different lengths: every voice is written in from them (`xml2notes`-style,
   pitch for pitch), the first ending as bar 7 has it, and the song built from the template.
+- **An echo's words under the voice that echoes.** Song 61's altos and tenors echo the sopranos in italics ("voi
+  cân-ta" while the sopranos hold a tied note): the sopranos' line ends its syllable with `|` (no line under the
+  echo), the echo is `[Alto italic]` with `*` over the notes that sing the sopranos' words. A `*` passes a note,
+  never a rest: the men's bar 10 starts after a rest, and a leading `*` put "Voi" a note late.

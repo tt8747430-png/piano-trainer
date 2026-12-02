@@ -1,0 +1,22 @@
+# From 061. Voi cânta iubirea Sa.pdf (1 page). The choir's full file holds the four voices (the men an octave high)
+# and no words: every word is written in from the sheet. The sopranos and basses hold where the altos and tenors
+# echo (italics: "voi cân-ta", "lui I-sus", "şi mu-rind"), and in the refrain the men echo above their staff. The
+# file writes the pickup as a whole bar; the sheet counts it as bar 1.
+lyricist: Jean Staneschi
+count-pickup
+bar-length: 1 1/4
+systems: 1 4 7 11 14
+slur: Alto 14 +1/4
+
+[Soprano]
+1: @1 1.Voi cân -- @2 ta,| de @3 dra -- gos -- tea lui I -- @4 sus,| ve -- @5 nit de sus Şi mu -- @6 rind,| cru -- @7 ci -- fi -- cat, Via -- ţa @8 mea El a sal -- @9 vat. Voi cân -- @10 ta iu _ -- @11 bi -- rea Sa şi voi @12 sta la _ @13 Gol -- go -- ta; Moar -- tea @14 Sa e @15 via -- ţa mea. A -- le -- @16 lu -- ia voi cân -- @17 ta.
+2: @1 2.Ru -- i -- @2 nat,| greu @3 de pă -- cat de I -- @4 sus,| mă @5 simt sal -- vat. El mi'a @6 dat,| vi -- @7 a -- ţa Sa, Şi cu -- @8 rat o voi păs -- @9 tra.
+3: @1 3.Dra -- gos -- @2 te,| făr' @3 de sfâr -- şit, mi'a tur -- @4 nat,| I -- @5 sus iu -- bit. M'a um -- @6 plut,| de @7 pa -- cea Sa Şi mi'a @8 dat re -- naş -- te -- @9 rea.
+
+[Alto italic]
+1: @2 * voi cân -- ta * @4 * lui I -- sus * @6 * şi mu -- rind *
+2: @2 * ru -- i -- nat * @4 * de I -- sus * @6 * El mi'a dat *
+3: @2 * dra -- gos -- te * @4 * mi'a tur -- nat * @6 * m'a um -- plut *
+
+[Tenor italic above]
+1: @10 Voi cân -- ta @12 * şi voi sta @14 * Moar -- tea Sa
