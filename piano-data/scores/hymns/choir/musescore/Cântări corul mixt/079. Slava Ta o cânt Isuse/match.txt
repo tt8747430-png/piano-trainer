@@ -8,7 +8,6 @@ key: G
 time: 4/4
 tempo: 90
 show-tempo
-show-names
 bar-length: 0 1/4
 systems: 0 4 8 13
 unslurred: 7

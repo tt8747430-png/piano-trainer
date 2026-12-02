@@ -5,8 +5,6 @@ title: 64 Milă ai de mine, Doamne
 subtitle: David - Psalmul 51
 composer: Nicolae Moldoveanu
 footer: Corul Bisericii Maranata Nürnberg / Fürth
-show-names
-bar-numbers: every
 systems: 1 5 9 13
 beams
 marks: 1 text:Andantino

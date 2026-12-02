@@ -1,6 +1,5 @@
 # From 54. Domn al Domnilor.pdf (2 pages, the choir's own MuseScore print of its full file). The full file holds the
 # four voices, the three verses, the men's echoes, the repeat and its endings as printed.
 footer: Corul Bisericii Maranata Nürnberg / Fürth
-show-names
 systems: 1 6 12 23 | 32 42 50
 spatium: 1.1
