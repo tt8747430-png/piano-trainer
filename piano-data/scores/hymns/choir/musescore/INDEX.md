@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 77 | 5 | 1 | 10 | 13 | 1 | 0 |
+| Mixed choir | 107 | 78 | 5 | 1 | 9 | 13 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -86,7 +86,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 52 | Cânt Aleluia Domnului | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
 | 53 | El e Iehova | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 54 | Domn al Domnilor | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 55 | Oare-atunci când vine Isus | Single voices only, no full score | – | – | – | – | Tenor | 1 |  |  | – |
+| 55 | Oare-atunci când vine Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 56 | Dor de cer (1 subfolders) | Done: a part per voice | 4 | 2 staves, voices 2/2, 48 bars, `056. Dor de cer.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
 | 57 | Doi ochi senini | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
 | 58 | Doamne am adus copilul (1 subfolders) | Done: a part per voice | – | – | – | – | Soprano, Tenor | 1 | 1 |  | – |
