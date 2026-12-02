@@ -1,0 +1,55 @@
+# From 77. Cand spun Isus.pdf (1 page, a scan). The song has no MuseScore file: every voice is measured from the sheet,
+# at the pitch it sounds, and its three verses written in. The pickup is unnumbered and the last bar two beats.
+title: 77 Când spun ISUS
+footer: Betel Medias D.M. 2011
+key: Ab
+time: C
+bar-length: 0 3/8, 16 1/2
+systems: 0 4 8 12 14
+beams
+spatium: 1.3
+
+[Soprano notes]
+1: @0 C4:8 Eb4:8. Eb4:16 @1 Ab4:4. Ab4:8 Bb4:8. Ab4:16 G4:8. Ab4:16 @2 G4:4 F4:2~ F4:8 F4:8
+1: @3 Bb4:8. Ab4:16 G4:8. F4:16 Eb4:8. F4:16 Db4:8. Eb4:16 @4 C4:2 r:8 C4:8 Eb4:8 Ab4:8
+1: @5 C5:4. C5:8 Db5:8. C5:16 Bb4:8. A4:16 @6 Bb4:4 Bb4:2~ Bb4:8 Db5:8
+1: @7 Db5:8. Db5:16 C5:8. Ab4:16 Bb4:8. Ab4:16 G4:8. Bb4:16 @8 Ab4:2 r:8 C5:8 C5:8. C5:16
+1: @9 F4:4. C4:8 F4:8. F4:16 Ab4:8. Ab4:16 @10 C5:4 G4:2~ G4:8 G4:8
+1: @11 G4:8. Ab4:16 Bb4:8. Bb4:16 Bb4:8. C5:16 Ab4:8. Bb4:16 @12 C5:2~ C5:8 C5:8 C5:8. Db5:16
+1: @13 Eb5:4. C5:8 Bb4:8. Ab4:16 Ab4:8. Ab4:16 @14 Db5:4 Db5:2~ Db5:8 Bb4:8
+1: @15 C5:8. Db5:16 C5:8. Ab4:16 G4:8. Ab4:16 Bb4:8. G4:16 @16 Ab4:2
+
+[Alto notes]
+1: @0 u:8 C4:8. C4:16 @1 C4:4. C4:8 Db4:8. Db4:16 Db4:8. Db4:16 @2 Db4:4 Db4:2~ Db4:8 Db4:8
+1: @3 D4:8. D4:16 D4:8. D4:16 u:8. Db4:16 Bb3:8. Bb3:16 @4 u:2 r:8 u:8 u:8 u:8
+1: @5 Eb4:4. Eb4:8 Eb4:8. Eb4:16 Db4:8. C4:16 @6 Eb4:4 Db4:2~ Db4:8 F4:8
+1: @7 F4:8. F4:16 Eb4:8. C4:16 Db4:8. C4:16 Eb4:8. Eb4:16 @8 Eb4:2 r:8 E4:8 E4:8. E4:16
+1: @9 C4:4. u:8 Db4:8. Db4:16 F4:8. F4:16 @10 E4:4 E4:2~ E4:8 u:8
+1: @11 E4:8. F4:16 G4:8. G4:16 G4:8. G4:16 F4:8. Ab4:16 @12 G4:2~ G4:8 Eb4:8 Eb4:8. Eb4:16
+1: @13 Eb4:4. F4:8 F4:8. F4:16 F4:8. F4:16 @14 F4:4 F4:2~ F4:8 F4:8
+1: @15 Eb4:8. Eb4:16 Eb4:8. Eb4:16 Eb4:8. Eb4:16 Eb4:8. Eb4:16 @16 Eb4:2
+
+[Tenor notes]
+1: @0 Ab3:8 Ab3:8. Ab3:16 @1 Ab3:4. Ab3:8 F3:8. F3:16 F3:8. F3:16 @2 F3:4 Ab3:2~ Ab3:8 A3:8
+1: @3 Bb3:8. Bb3:16 Bb3:8. Ab3:16 G3:8. G3:16 G3:8. G3:16 @4 Ab3:2 r:8 C3:8 Eb3:8 Ab3:8
+1: @5 Ab3:4. Ab3:8 A3:8. A3:16 F3:8. F3:16 @6 F3:4 F3:2~ F3:8 Bb3:8
+1: @7 G3:8. G3:16 Ab3:8. Ab3:16 G3:8. Ab3:16 Bb3:8. Db4:16 @8 C4:2 r:8 G3:8 G3:8. G3:16
+1: @9 Ab3:4. Ab3:8 Ab3:8. Ab3:16 F3:8. F3:16 @10 G3:4 G3:2~ G3:8 C4:8
+1: @11 C4:8. C4:16 C4:8. C4:16 C4:8. C4:16 C4:8. Bb3:16 @12 G3:2~ G3:8 Ab3:8 Ab3:8. Bb3:16
+1: @13 C4:4. Ab3:8 Ab3:8. Ab3:16 Ab3:8. Ab3:16 @14 Ab3:4 Ab3:2~ Ab3:8 Ab3:8
+1: @15 Ab3:8. G3:16 Ab3:8. C4:16 Bb3:8. C4:16 Db4:8. Db4:16 @16 C4:2
+
+[Bass notes]
+1: @0 Ab2:8 Ab2:8. Ab2:16 @1 Ab2:4. Ab2:8 Db3:8. Db3:16 Db3:8. Db3:16 @2 Db3:4 Db3:2~ Db3:8 C3:8
+1: @3 Bb2:8. Bb2:16 Bb2:8. Bb2:16 Eb3:8. Eb3:16 Eb3:8. Eb3:16 @4 Ab2:2 r:8 u:8 u:8 u:8
+1: @5 u:4. Gb3:8 F3:8. F3:16 u:8. u:16 @6 Bb2:4 Bb2:2~ Bb2:8 Bb2:8
+1: @7 Eb3:8. Eb3:16 Eb3:8. Eb3:16 Eb3:8. Eb3:16 Eb3:8. Eb3:16 @8 Ab2:2 r:8 C3:8 C3:8. C3:16
+1: @9 F3:4. F3:8 Db3:8. Db3:16 Db3:8. Db3:16 @10 C3:4 C3:2~ C3:8 C3:8
+1: @11 Bb3:8. Ab3:16 G3:8. G3:16 E3:8. E3:16 F3:8. Db3:16 @12 C3:2~ C3:8 Ab2:8 Ab2:8. Eb3:16
+1: @13 Ab2:4. Ab2:8 Db3:8. Db3:16 Db3:8. Db3:16 @14 Db3:4 Db3:2~ Db3:8 Db3:8
+1: @15 Eb3:8. Eb3:16 Eb3:8. Eb3:16 Eb3:8. Eb3:16 Eb3:8. Eb3:16 @16 Ab2:2
+
+[Soprano]
+1: @0 Când spun I -- @1 sus mă um -- plu de lu -- @2 mi -- nă şi'mi @3 creş -- te'n i -- ni -- mă un nou a -- @4 vânt pu -- te -- rea @5 Lui îmi dă nă -- dej -- de @6 pli -- nă ce @7 mă con -- du -- ce pe a -- cest pă -- @8 mânt Când spun I -- @9 sus tot ce -- rul mi se'a @10 ra -- tă şi @11 a -- de -- vă -- ru'n treg ve -- nit de @12 sus în El am @13 veş -- ni -- ci -- a mi -- nu -- @14 na -- tă cu @15 fo -- cul dra -- gos -- tei Tu ne'ai a -- @16 prins
+2: @0 Când spun I -- @1 sus scrip -- tu -- ra se des -- @2 chi -- de şi'i @3 în -- ţe -- leg a -- dân -- cu -- ri -- le @4 ei El ca -- lea @5 că -- tre cer îmi pre -- gă -- @6 teş -- te pe @7 căi stră -- i -- ne să nu ră -- tă -- @8 cesc Când spun I -- @9 sus ră -- mân în pri -- mă -- @10 va -- ră şi'n @11 mi -- res -- ma -- tă es -- te via -- ţa @12 mea în di -- mi -- @13 neţi îmi schim -- bă ori -- ce @14 sea -- ră şi @15 ori -- ce'n -- frân -- geri în iz -- bân -- dă @16 grea
+3: @0 Când spun I -- @1 sus simt dul -- ce u -- ni -- @2 ta -- te cu @3 toţi a -- cei ce sunt răs -- cum -- pă -- @4 raţi văd toa -- te @5 zi -- du -- ri -- le dă -- râ -- @6 ma -- te şi'i @7 simt pe toţi a -- dânc în mi -- ne @8 fraţi Când spun I -- @9 sus sunt co -- ple -- şit de @10 via -- ţa şi @11 ha -- rul vea -- cu -- ri -- lor ca -- re @12 vin îmi lu -- mi -- @13 nea -- ză su -- fle -- tul şi @14 fa -- ţa că'n @15 El am to -- tul to -- tul pe de -- @16 plin

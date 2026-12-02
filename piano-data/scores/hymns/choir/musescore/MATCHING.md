@@ -346,3 +346,7 @@ by hand.
   sheet does not print; such a credit now goes.
 - **Images in a song's folder.** Song 70's folder holds two scans of its sheet as JPGs; the clean-up took them with
   the old MuseScore files and they were restored. Images stay with the sheet.
+- **A song with no MuseScore file, from a scan.** Song 77 was measured whole: the notehead detector names filled
+  heads well on a straightened scan, but its gridded crops (`gy.py`, `sysgrid2.py`) can sit a step off; hollow heads
+  (halves) were read on 4× crops against the staff's own lines, and every chord checked against its harmony (bar 2's
+  F4/D♭4/A♮3/C3, bar 11's C7 with E♮). "ori" is one syllable in the sheet's second verse.

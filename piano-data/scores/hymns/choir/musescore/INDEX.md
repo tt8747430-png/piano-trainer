@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 84 | 3 | 1 | 5 | 13 | 1 | 0 |
+| Mixed choir | 107 | 85 | 3 | 1 | 5 | 12 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -108,7 +108,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 74 | O Tatal nostru Te rugam | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 75 | Vorbind cu El | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 76 | Singur in noaptea rece | Done: as printed (matched to its PDF) | – | – | – | – | – | 4 | 1 | 2 | – |
-| 77 | Cand spun Isus | No MuseScore | – | – | – | – | – | 1 |  |  | – |
+| 77 | Cand spun Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 78 | Nu te-ngrijora | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 79 | Slava Ta o cânt Isuse (1 subfolders) | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 80 | La masa iubirii | Done: a part per voice | 1 | 2 staves, voices 2/2, 27 bars, `La_masa_iubirii.mscz`, 1 chords | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 | 2 | piano |
