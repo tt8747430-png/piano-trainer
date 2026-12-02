@@ -1,0 +1,65 @@
+# From 078. Nu te-ngrijora.pdf (2 pages, a scan of a MuseScore print). The song has no MuseScore file: every voice
+# is measured from the sheet at the pitch it sounds (its men's staff carries a stray 8 over the bass clef), the three
+# verses, the refrain and the men's own refrain words written in. The pencilled "Final" is not printed.
+title: 78. Nu te-ngrijora
+lyricist: D. S.
+composer: C. H. Gabriel
+footer: Corul Biserici Maranata Nürnberg/Fürth
+key: Ab
+time: 4/4
+tempo: 85
+show-tempo
+show-names
+systems: 1 3 5 7 | 9 11 13 15
+dashed: 3
+beams
+slur: Soprano 3+3/4 +1/8, Alto 3+3/4 +1/8, Tenor 3+3/4 +1/8, Alto 4+1/2 +1/4, Alto 14 +1/8, Tenor 15+1/2 +1/8
+slur: Bass 9 +1/8, Bass 9+1/4 +1/8, Bass 13 +1/8, Bass 13+1/4 +1/8
+
+[Soprano notes]
+1: @1 Eb4:8 Eb4:8 Ab4:8 Bb4:8 C5:4 C5:8 C5:8 @2 C5:8 Db5:8 Bb4:8 C5:8 Ab4:4 Eb4:4
+1: @3 Ab4:8 Bb4:8 C5:8 Db5:8 Eb5:4 C5:8 C5:8 @4 Db5:8 C5:8 Bb4:8 Ab4:8 Bb4:2
+1: @5 Eb4:8 Eb4:8 Ab4:8 Bb4:8 C5:4 C5:4 @6 C5:8 Db5:8 Bb4:8 C5:8 Ab4:4 Eb4:4
+1: @7 F4:8 G4:8 Ab4:8 Db5:8 C5:4 Ab4:4 @8 G4:8 Ab4:8 Bb4:8 C5:8 Ab4:2
+1: @9 Eb5:2~ Eb5:8. Db5:16 C5:8 Bb4:8 @10 Ab4:8 Bb4:8 C5:8 Ab4:8 F4:4 Eb4:4
+1: @11 Eb4:8 G4:8 G4:8 Bb4:8 Bb4:8 Db5:8 Db5:8 Eb4:8 @12 Eb4:8 Ab4:8 Ab4:8 C5:8 C5:8 Eb5:8 Eb5:4
+1: @13 Eb5:2~ Eb5:8. Db5:16 C5:8 Bb4:8 @14 Ab4:8 Bb4:8 C5:8 Eb5:8 Eb5:4 Db5:4
+1: @15 Ab4:8 G4:8 Ab4:8 Db5:8 C5:4 Ab4:4 @16 G4:8 Ab4:8 Bb4:8 C5:8 Ab4:2
+
+[Alto notes]
+1: @1 C4:8 C4:8 C4:8 Db4:8 Eb4:4 Eb4:8 Eb4:8 @2 Eb4:8 F4:8 Db4:8 Eb4:8 C4:4 C4:4
+1: @3 Eb4:8 Db4:8 Eb4:8 Eb4:8 Eb4:4 Eb4:8 Eb4:8 @4 Eb4:8 Eb4:8 Eb4:8 D4:8 Eb4:4 Db4:4
+1: @5 C4:8 C4:8 C4:8 Db4:8 Eb4:4 Eb4:4 @6 Eb4:8 F4:8 Db4:8 Eb4:8 C4:4 C4:4
+1: @7 Db4:8 Eb4:8 F4:8 F4:8 Eb4:4 Eb4:4 @8 Eb4:8 Eb4:8 G4:8 G4:8 Eb4:2
+1: @9 Ab4:2~ Ab4:8. Eb4:16 Eb4:8 Db4:8 @10 C4:8 Db4:8 Eb4:8 C4:8 Db4:4 C4:4
+1: @11 Bb3:8 Eb4:8 Eb4:8 G4:8 G4:8 G4:8 G4:8 u:8 @12 C4:8 Eb4:8 Eb4:8 Ab4:8 Ab4:8 Ab4:8 Ab4:4
+1: @13 Ab4:2~ Ab4:8. Eb4:16 Eb4:8 Db4:8 @14 C4:8 Db4:8 Eb4:8 Gb4:8 Gb4:4 F4:4
+1: @15 F4:8 E4:8 F4:8 F4:8 Eb4:4 Eb4:4 @16 Eb4:8 Eb4:8 G4:8 G4:8 Eb4:2
+
+[Tenor notes]
+1: @1 Ab3:8 Eb3:8 Ab3:8 Ab3:8 Ab3:4 Ab3:8 Ab3:8 @2 Ab3:8 Ab3:8 G3:8 G3:8 Ab3:4 Ab3:4
+1: @3 Ab3:8 G3:8 Ab3:8 Bb3:8 C4:4 Ab3:8 Ab3:8 @4 Bb3:8 Ab3:8 Bb3:8 Bb3:8 G3:2
+1: @5 Ab3:8 Eb3:8 Ab3:8 Ab3:8 Ab3:4 Ab3:4 @6 Ab3:8 Ab3:8 G3:8 G3:8 Ab3:4 Ab3:4
+1: @7 Ab3:8 Ab3:8 Ab3:8 Bb3:8 Ab3:4 C4:4 @8 Bb3:8 C4:8 Db4:8 Eb4:8 C4:2
+1: @9 C4:8 Db4:8 Eb4:8 Db4:8 C4:8 Bb3:8 Ab3:4 @10 Ab3:4 Eb3:4 Ab3:4 Ab3:4
+1: @11 G3:8 Bb3:8 Bb3:8 Db4:8 Db4:8 Bb3:8 Bb3:8 G3:8 @12 Ab3:8 C4:8 C4:8 Eb4:8 Eb4:8 Db4:8 C4:4
+1: @13 C4:8 Db4:8 Eb4:8 Db4:8 C4:8 Bb3:8 Ab3:4 @14 Ab3:4 Ab3:8 Ab3:8 Ab3:4 Ab3:4
+1: @15 Ab3:8 Ab3:8 Ab3:8 Bb3:8 Ab3:8 Bb3:8 C4:4 @16 Bb3:8 C4:8 Db4:8 Eb4:8 C4:2
+
+[Bass notes]
+1: @1 Ab2:8 Ab2:8 Ab2:8 Ab2:8 Ab2:4 Ab2:8 Ab2:8 @2 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Ab2:4 Ab2:4
+1: @3 C3:8 Eb3:8 u:8 Ab3:8 Ab3:4 u:8 u:8 @4 Ab3:8 u:8 G3:8 F3:8 Eb3:2
+1: @5 Ab2:8 Ab2:8 Ab2:8 Ab2:8 Ab2:4 Ab2:4 @6 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Ab2:4 Ab2:4
+1: @7 Db3:8 Db3:8 Db3:8 Bb2:8 Eb3:4 Eb3:4 @8 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Ab2:2
+1: @9 Ab3:8 Bb3:8 C4:8 Bb3:8 Ab3:8 u:8 u:4 @10 Ab2:4 Ab2:4 Ab2:4 Ab2:4
+1: @11 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Eb3:8 @12 u:8 Ab3:8 Ab3:8 Ab3:8 Ab3:8 Ab3:8 Ab3:4
+1: @13 Ab3:8 Bb3:8 C4:8 Bb3:8 Ab3:8 u:8 u:4 @14 Ab2:4 Ab2:8 C3:8 Db3:4 Db3:4
+1: @15 Db3:8 Db3:8 Db3:8 Bb2:8 Eb3:8 u:8 Eb3:4 @16 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Ab2:2
+
+[Soprano]
+1: @1 1.Nu te-n -- gri -- jo -- ra nu te @2 te -- me că eşti sin -- gur @3 Dom -- nul ţi-a pro -- mis că me -- @4 reu te va -- nso -- ţi. @5 Chiar când te -- mpre -- soa -- ră @6 ne -- gu -- ra de-a -- fa -- ră @7 El stă -- pâ -- nul lu -- mii, @8 te va spri -- ji -- ni. @9 Sin -- gur nu vei @10 fi pe a ta ca -- le @11 El te va că -- lă -- u -- zi, Tot @12 I -- sus te va o -- cro -- ti @13 Nu te va lă -- @14 sa _ nici -- o -- da -- tă. @15 Dom -- nul a pro -- mis, Deci, @16 sin -- gur nu vei fi!
+2: @1 2.Iar când în -- do -- ia -- la cu -- @2 prin -- de al tău su -- flet @3 Sin -- gur când te crezi ui _ -- @4 tat şi pă -- ră -- sit, @5 Lui I -- sus a -- tunci în -- @6 tin -- de-l a ta mâ -- nă @7 El în a -- ju -- tor îţi @8 va ve -- ni gră -- bit.
+3: @1 3.Sal -- va -- to -- rul tău es -- te @2 Dom -- nul tot -- dea -- u -- na @3 Să te -- ncrezi în El în cu -- @4 vân -- tul Său cel sfânt @5 El al că -- rui nu -- me @6 es -- te A -- de -- vă -- rul, @7 Ţi-a pro -- mis că sin -- gur @8 nu vei fi nci când.
+
+[Tenor]
+1: @9 Sin _ -- gur _ nu _ vei @10 fi pe ca -- le @13 Nu _ te _ va _ lă -- @14 sa nici -- o -- da -- tă
