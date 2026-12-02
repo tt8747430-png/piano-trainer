@@ -269,3 +269,6 @@ by hand.
   names first. Its dashed slurs (verse 4 holds "mari" in bar 1) come from `slur:` lines, dashed after they are drawn.
 - **A staff's voices written as voices 3 and 4.** Song 49's file writes the men as the third and fourth voices of
   their staff; a part's fermata lookup took "the other voice" as `1 - voice` and failed. The pair is now voice ^ 1.
+- **A MIDI of another arrangement.** Song 51 has no MuseScore file; its MIDI (from the Sibelius file beside it) is an
+  orchestral arrangement whose two choir tracks carry the sheet's pitches but not its rests or rhythm, and are offset
+  by its introduction. It was used to check pitches only; every bar was read from the sheet.
