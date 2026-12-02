@@ -84,7 +84,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 50 | Bine e in Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 51 | Cant Aleluia | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 52 | Cânt Aleluia Domnului | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
-| 53 | El e Iehova | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
+| 53 | El e Iehova | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 54 | Domn al Domnilor | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
 | 55 | Oare-atunci când vine Isus | Single voices only, no full score | – | – | – | – | Tenor | 1 |  |  | – |
 | 56 | Dor de cer (1 subfolders) | Done: a part per voice | 4 | 2 staves, voices 2/2, 48 bars, `056. Dor de cer.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
