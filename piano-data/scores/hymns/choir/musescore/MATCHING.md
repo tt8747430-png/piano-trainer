@@ -407,3 +407,6 @@ by hand.
   scan with ASCII profiles of each column (`colread.py`, a row of ink per pixel row), which separate stacked heads
   and beams where the blob readers merged them. A men's beat with one notehead and one stem up (bars 3 and 7) is the
   tenors and basses in unison. A syllable over a slurred pair has no extender line in the sheet (`|`).
+- **A song with no folder.** Song 88 ("Isus e viu!") stood in the book only; its sheet and files are the Pasti
+  folder's `Isus e viu` (the book's pages 74–76 printed from the same file). They were copied into a song folder,
+  `88. Isus e viu!`, and the song built there; Pasti keeps its own.

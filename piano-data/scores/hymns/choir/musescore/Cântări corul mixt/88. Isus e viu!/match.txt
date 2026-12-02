@@ -1,0 +1,8 @@
+# From 088. Isus e viu!.pdf (3 pages, a MuseScore 3 print, the choir book's pages for song 88) and the choir's files.
+# The song had no folder; its files and sheet are kept in Pasti/Isus e viu, copied here.
+title: 88 Isus e viu !
+show-names: S/A, T/B
+show-tempo
+beams
+systems: 1 3 7 11 14 | 17 21 25 28 | 31 34 37 40
+bar-numbers: every
