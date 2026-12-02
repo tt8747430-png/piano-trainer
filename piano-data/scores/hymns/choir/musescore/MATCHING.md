@@ -394,3 +394,5 @@ by hand.
   `repeat: 16 -` draws the sign alone.
 - **Humming slurred as printed.** Song 84's humming choir (bars 35–37) is slurred note to note, which no word shows;
   written with `slur:` for each voice.
+- **A sheet's own staff labels.** Song 86 prints "S A" and "T B" before its staves; a song built from the template
+  printed "Soprano, Alto". `show-names: S/A, T/B` names the staves as printed.

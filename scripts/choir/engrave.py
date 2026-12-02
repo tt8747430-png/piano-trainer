@@ -322,6 +322,14 @@ def layout_mscx(score, spec):
                 for tag in ('longName', 'shortName'):
                     for el in ins.findall(tag):
                         ins.remove(el)
+    if spec.get('names'):
+        # the staves named as printed (S over A), in the choir's staff order
+        for part, name in zip(score.findall('Part'), spec['names']):
+            for ins in part.findall('Instrument'):
+                for tag in ('longName', 'shortName'):
+                    for el in ins.findall(tag):
+                        ins.remove(el)
+                ET.SubElement(ins, 'longName').text = name
     if spec['hide_tempo']:
         for t in score.iter('Tempo'):
             hide(t)

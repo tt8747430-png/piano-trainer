@@ -18,7 +18,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     hide-empty-staves                  a staff with nothing to sing in a line is left out, as printed (`: all` in the
                                        first line too, song 52)
     show-tempo                         the tempo mark printed, as a sheet exported from MuseScore has it
-    show-names                         the voice names printed before the staves
+    show-names                         the voice names printed before the staves (`: S/A, T/B`: as the sheet prints
+                                       them, a staff's name to each, `/` a new line; song 86)
     lyrics-size: 10                    the words' size in points, only where the house size does not fit
     count-pickup                       the sheet numbers its pickup as bar 1 (bars here follow the sheet)
     clear-dynamics                     the file's dynamics left out (the sheet prints none, or only `marks:`)
@@ -272,6 +273,8 @@ def read(song_dir):
                                       text=' '.join(words[2 + len(flags):])))
         elif key == 'show-names':
             spec['hide_names'] = False
+            if value.strip():
+                spec['names'] = [n.strip().replace('/', '\n') for n in value.split(',')]
         elif key == 'clear-dynamics':
             spec['clear_dynamics'] = True
         elif key == 'pickup':
