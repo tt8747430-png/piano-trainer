@@ -399,3 +399,7 @@ by hand.
 - **"The same" means the same as the sheet.** Asked to "make the songs the same", the bar numbers and voice names
   that 20 songs print as their sheets do were taken out for one look across songs; the owner meant the same as the
   original PDFs, and it was undone (2026-12-02). Read "the same" as the sheet, never as other songs.
+- **A file kept in another folder.** Song 86 was written in from its scan as if it had no file, but
+  `Pasti/Celui inviat marire/Celui inviat marire.mscz` is the same arrangement. Checked against it, bars 5 and 13
+  began A4 over F♯4, not G4 over E4: the pixel reader merges two stacked heads into one blob and named its middle.
+  Before writing a song in from its scan, search every folder (`Pasti`, `Colinde`, `Casatorie` …) for its title.
