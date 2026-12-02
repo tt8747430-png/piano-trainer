@@ -298,3 +298,8 @@ by hand.
   "Solo." text on the top staff kept it. `text: 19 lower …` stands over the second staff.
 - **Two bars broken at a line's end and counted.** Song 56 numbers the second halves of bars 9 and 26 as bars of their
   own (`split: 9+1/2 counted, 26+1/2 counted`), so the sheet's 50 bars are the file's 48.
+- **A verse number skipped.** Song 58's file numbers its three verses 1, 3 and 4, leaving an empty line between the
+  first and second; a staff's verses now stand on consecutive lines (song 32's basses gained their bar 11 and 13
+  slurs with it, as printed).
+- **A file's slur shorter than the sheet's.** Song 59's file slurs the basses' bar 14 over two notes where the sheet
+  holds the syllable over three; a `slur:` line starting on the same note replaces the file's.

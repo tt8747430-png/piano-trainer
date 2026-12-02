@@ -184,6 +184,22 @@ def compose(s, dst, imported):
                     else:
                         parent.text = (parent.text or '') + f.tail
                 parent.remove(f)
+    # A staff's verses on consecutive lines: a file that skips a verse's number (song 58 numbers its three 1, 3, 4)
+    # would leave that line empty.
+    for st in staffs:
+        used = sorted({int(ly.findtext('no') or 0) for ly in st.iter('Lyrics')})
+        to = {n: k for k, n in enumerate(used)}
+        if any(n != k for n, k in to.items()):
+            for ly in st.iter('Lyrics'):
+                no = ly.find('no')
+                k = to[int(no.text) if no is not None else 0]
+                if k:
+                    if no is None:
+                        no = ET.Element('no')
+                        ly.insert(0, no)
+                    no.text = str(k)
+                elif no is not None:
+                    ly.remove(no)
     # The house template's title, names and tempo on every score; the sheet's corrections where it is matched.
     spec = s['spec']
     if spec['matched']:

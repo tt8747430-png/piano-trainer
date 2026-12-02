@@ -197,6 +197,16 @@ def slurs_mscx(score, spec, info, nums):
         at = {tt: el for el, tt, k in staff_events(staffs[p['mstaff']], voice) if el.tag == 'Chord'}
         if t0 not in at or t1 not in at:
             raise SystemExit(f'slur {name} {b1}+{a1}: no note there')
-        if at[t0].find("Spanner[@type='Slur']/next") is not None:
-            continue  # the file's own slur already stands there (songs 48 and 50 keep the file's slurs)
+        own = next((sp for sp in at[t0].findall("Spanner[@type='Slur']") if sp.find('next') is not None), None)
+        if own is not None:
+            # the file's own slur starts there (a song that keeps the file's slurs: 48, 50): the same one stays, a
+            # shorter or longer one gives way to the sheet's (song 59, the basses' bar 14)
+            if Fraction(own.findtext('next/location/fractions') or '0') == t1 - t0:
+                continue
+            end = t0 + Fraction(own.findtext('next/location/fractions') or '0')
+            at[t0].remove(own)
+            if end in at:
+                for sp in at[end].findall("Spanner[@type='Slur']"):
+                    if sp.find('prev') is not None and Fraction(sp.findtext('prev/location/fractions') or '0') == t0 - end:
+                        at[end].remove(sp)
         add_slur(at[t0], at[t1], t1 - t0)
