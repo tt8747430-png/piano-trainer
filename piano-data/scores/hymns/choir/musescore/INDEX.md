@@ -94,7 +94,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 60 | De-ai luat pe umeri crucea | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 61 | Voi cânta iubirea Sa | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 62 | Ca cerbul după ape | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 63 | Un cor îngeresc | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 1/2, 15 bars, `Un cor ingeresc - tenor, bas, sopran.mscz` | no | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
+| 63 | Un cor îngeresc | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 64 | Mila ai de mine Doamne (1 subfolders) | Done: a part per voice | 1 | 2 staves, voices 1/1, 16 bars, `64. Mila ai de mine Doamne.mscz`, 2 chords | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
 | 65 | Cantati marire lui Isus | Single voices only, no full score | – | – | – | – | Alto | 1 |  |  | – |
 | 66 | O, frunte-nsangerata | Single voices only, no full score | – | – | – | – | – | 2 |  |  | – |
