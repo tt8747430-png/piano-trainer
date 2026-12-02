@@ -111,7 +111,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 77 | Cand spun Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 78 | Nu te-ngrijora | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 79 | Slava Ta o cânt Isuse (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 80 | La masa iubirii | Done: a part per voice | 1 | 2 staves, voices 2/2, 27 bars, `La_masa_iubirii.mscz`, 1 chords | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 | 2 | piano |
+| 80 | La masa iubirii | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 | 81 | Din Tine am venit iubire | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 82 | Mai este har - Ce har, ce har | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 83 | Tată din ceruri (1 subfolders) | Done: a part per voice | 6 | 2 staves, voices 2/2, 133 bars, `Tata din ceruri.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 | 1 | piano |
