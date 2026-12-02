@@ -1,0 +1,8 @@
+# From 90. Mă iubești tu?.pdf (2 pages, a scan of a MuseScore print) and the choir's files.
+title: 90 Mă iubești tu ?
+subtitle: L-a întrebat a treia oară: Simone, fiul lui Iona, Mă iubești ? / Petru s-a întristat pentru că-i zisese a treia oară: "Mă iubești ?" și I-a răspuns: / Doamne, Tu le știi pe toate, Tu știi că Te iubesc!
+show-names: S/A, T/B
+show-tempo
+bar-numbers: every
+systems: 1 4 7 11 14 | 17 21 25 28
+beams
