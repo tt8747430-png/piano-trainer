@@ -101,7 +101,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 67 | Fiti tari | Done: as printed (matched to its PDF) | – | – | – | – | – | 3 | 1 |  | – |
 | 68 | Poate fi in orice clipa | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 69 | N-am sa uit Isuse Doamne | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
-| 70 | Doamne Isuse ai indurare | Done: as printed (matched to its PDF) | – | – | – | – | Soprano, Alto, Tenor, Bass | 2 | 1 | 2 | – |
+| 70 | Doamne Isuse ai indurare | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 71 | Noi suntem frati | Single voices only, no full score | – | – | – | – | Soprano, Tenor | 1 |  |  | – |
 | 72 | Toata viata Doamne | Done: a part per voice (no words in any of its files) | – | – | – | – | Soprano, Alto, Tenor, Bass | 2 | 1 |  | – |
 | 73 | Sfant esti, sfant esti | Done: a part per voice (no words in any of its files) | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 | 1 | – |
