@@ -89,8 +89,8 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 55 | Oare-atunci când vine Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 56 | Dor de cer | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 57 | Doi ochi senini | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 58 | Doamne am adus copilul (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | Soprano, Tenor | 1 | 1 |  | – |
-| 59 | Domn peste pamant | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
+| 58 | Doamne am adus copilul | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
+| 59 | Domn peste pamant | Done: as printed (matched to its PDF) | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
 | 60 | De-ai luat pe umeri crucea | Single voices only, no full score | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 |  |  | – |
 | 61 | Voi cânta iubirea Sa | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 17 bars, `061. Voi cânta iubirea Sa.mscz` | no | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
 | 62 | Ca cerbul după ape | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
