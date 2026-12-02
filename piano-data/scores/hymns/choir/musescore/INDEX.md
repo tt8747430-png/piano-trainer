@@ -130,7 +130,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 96 | Eu nu ma tem | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 97 | ÎN FAȚA TRONULUI DE SUS (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 3 | 1 |  | – |
 | 98 | Ce bucurie am in Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 99 | Așteptăm ceruri noi (1 subfolders) | Done: a part per voice (no words in any of its files) | 1 | 4 staves, voices 1/1/1/1, 64 bars, `Asteptam ceruri noi - Toate vocile.mscz` | no | – | Soprano, Alto, Tenor, Bass, All voices | 2 | 1 |  | piano |
+| 99 | Așteptăm ceruri noi | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 100 | Privim spre mielul (1 subfolders) | No MuseScore | – | – | – | – | – | 1 | 1 |  | – |
 | 102 | Stau și mă-ntreb dacă eu sunt lumină (1 subfolders) | No MuseScore | – | – | – | – | – | 1 | 1 |  | – |
 | 103 | Am fost acolo (1 subfolders) | Single voices only, no full score | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 |  |  | – |
