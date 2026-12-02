@@ -204,6 +204,7 @@ def compose(s, dst, imported):
         if spec.get('unslurred'):
             slurs.drop_slurs(staffs, {k for k, n in enumerate(nums) if n in spec['unslurred']})
         slurs.slurs_mscx(score, spec, info, nums)
+    engrave.dash(score, spec)
     files['score_style.mss'] = house.apply(files['score_style.mss'], spec)
     files[mname] = xml_bytes(root)
     if imported:

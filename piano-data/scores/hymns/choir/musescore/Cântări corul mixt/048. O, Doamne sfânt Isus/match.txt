@@ -1,0 +1,9 @@
+# From 048. O, Doamne sfânt Isus-4 strofe.pdf (1 page, the choir's own MuseScore print of its full file, four verses)
+# and the older 048. O, Doamne sfânt Isus.pdf (two verses). The full file holds the four voices and the four verses;
+# the second half is repeated, as printed, and the fourth verse holds "mari" over bar 1's slurred notes (dashed).
+title: 48 O, Doamne Sfânt Isus
+composer: W. H. Doane
+systems: 1 5 9 13
+repeat: 9 16
+dashed: 1
+slur: Soprano 1+1/2 +1/4, Alto 1+1/2 +1/4, Tenor 1+1/2 +1/4, Bass 1+1/2 +1/4

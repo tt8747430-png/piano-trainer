@@ -26,16 +26,17 @@ def song(name):
 
 
 def sheet_pdf(song_dir):
-    """The song's printed sheet: the PDF named for its folder, else the one its match.txt names, else its only one."""
-    own = os.path.join(song_dir, os.path.basename(song_dir) + '.pdf')
-    if os.path.exists(own):
-        return own
+    """The song's printed sheet: the PDF its match.txt names first (song 48 has two printings), else the one named for
+    its folder, else its only one."""
     m = os.path.join(song_dir, 'match.txt')
     if os.path.exists(m):
         first = open(m, encoding='utf-8').readline()
-        for f in glob.glob(os.path.join(song_dir, '*.pdf')):
-            if os.path.basename(f) in first:
-                return f
+        named = [f for f in glob.glob(os.path.join(song_dir, '*.pdf')) if os.path.basename(f) in first]
+        if named:
+            return max(named, key=lambda f: len(os.path.basename(f)))
+    own = os.path.join(song_dir, os.path.basename(song_dir) + '.pdf')
+    if os.path.exists(own):
+        return own
     pdfs = sorted(glob.glob(os.path.join(song_dir, '*.pdf')))
     if not pdfs:
         raise SystemExit(f'{song_dir} has no PDF')

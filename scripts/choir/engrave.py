@@ -290,17 +290,6 @@ def layout_mscx(score, spec):
     repeat_marks(staffs)
     if not spec.get('beams'):
         unbeam(staffs, sung_bars(staffs, spec))
-    # Ties and slurs the sheet draws dashed (one verse holds where another sings on), in every staff of those bars.
-    for bar in spec.get('dashed', []):
-        for st in staffs:
-            for m, n in zip(st.findall('Measure'), nums):
-                if n == bar:
-                    for el in m.iter():
-                        if el.tag in ('Tie', 'Slur'):
-                            lt = el.find('lineType')
-                            if lt is None:
-                                lt = ET.SubElement(el, 'lineType')
-                            lt.text = '2'
     if spec.get('brace'):
         defs = [st for part in score.findall('Part') for st in part.findall('Staff')]
         for d in defs:
@@ -388,6 +377,23 @@ def repeat_marks(staffs):
                     if st is staffs[0]:
                         at = next((i for i, x in enumerate(m) if x.tag == 'voice'), len(m))
                         m.insert(at, mark)
+
+
+def dash(score, spec):
+    """Ties and slurs the sheet draws dashed (one verse holds where another sings on), in every staff of those bars:
+    after the sheet's own slurs are drawn (song 48's `slur:` in bar 1)."""
+    staffs = staves(score)
+    nums = bar_numbers(staffs[0].findall('Measure'), spec.get('count_pickup'))
+    for bar in spec.get('dashed', []):
+        for st in staffs:
+            for m, n in zip(st.findall('Measure'), nums):
+                if n == bar:
+                    for el in m.iter():
+                        if el.tag in ('Tie', 'Slur'):
+                            lt = el.find('lineType')
+                            if lt is None:
+                                lt = ET.SubElement(el, 'lineType')
+                            lt.text = '2'
 
 
 def sung_bars(staffs, spec=None):

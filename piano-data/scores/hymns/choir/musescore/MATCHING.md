@@ -264,3 +264,6 @@ by hand.
 - **Two voices read from a small view and mistaken.** Song 46's bass in bar 39 (C3, not D3) and the flute's bar 29 (G5
   G5 E5 D5) were first read wrong from the scan; each was set right against the compare image. Compare every bar of a
   voice written in before finishing.
+- **Two printings of one song.** Song 48 has an older two-verse sheet and the choir's four-verse print of its file;
+  the four-verse print is the sheet (it holds the other's words), and `compare` now takes the PDF the `match.txt`
+  names first. Its dashed slurs (verse 4 holds "mari" in bar 1) come from `slur:` lines, dashed after they are drawn.
