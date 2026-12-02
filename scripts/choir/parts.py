@@ -148,6 +148,24 @@ def part_words(main_staffs, part_staff, track):
         if part_run:
             rest.append(part_run)
         queue += [(r, tried | {other}) for r in rest]
+    # a bar whose struck notes are left partly without words, where the voice it takes words from sings as many
+    # syllables in that bar: one to each note, in order (song 69, bar 7: the tenors' two quarters under the sopranos'
+    # dotted quarter and eighth, "uit iu-")
+    by_bar = {}
+    for el, t, k in part:
+        if el.tag == 'Chord' and not tied_on(el) and t not in mine:
+            by_bar.setdefault(k, []).append(t)
+    for k, ts in by_bar.items():
+        if len(ts) < 2 or all(t in take for t in ts):
+            continue
+        sources = {take_from[t] for t in ts if t in take_from}
+        if len(sources) != 1:
+            continue  # only the one voice the bar already sings with (another voice's words are not borrowed)
+        other = sources.pop()
+        sung = [el for el, t, kk in voices.get(other, []) if kk == k and el.find('Lyrics') is not None]
+        if len(sung) == len(ts):
+            for t, el in zip(ts, sung):
+                take[t], take_from[t] = el, other
     # whole words from one voice: a syllable that continues a word takes the word's earlier syllables from the same
     # voice, where that voice sings them on the part's notes (song 1, bar 15: the altos' "lă-u", not "lău u")
     order = [t for el, t, k in part if el.tag == 'Chord' and t not in mine]

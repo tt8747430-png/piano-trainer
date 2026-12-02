@@ -334,3 +334,11 @@ by hand.
   21 as rests where the sheet holds a whole note tied over the bar line; the sopranos and basses were measured from
   the sheet, the soprano's held notes (bars 4, 8, 16, 20, 24, 32) tied into the next bar. The blob detector read bar
   19 a third lower than the sheet once; bar 17 (in the file) settled which reading was right.
+- **A part's second note read as held.** Song 69's tenors sing two quarters ("uit iu-") under the sopranos' dotted
+  quarter and eighth; the part took the second as held under "uit" and printed no "iu-" (bars 7, 25, 28). A bar of a
+  part's struck notes left partly without words, where the one voice it sings with has as many syllables in that bar,
+  now takes them in order (songs 50 and 67 gained a syllable so: "sân-ge-le", "noas-tră în"). Taken from any other
+  voice it put the wrong words in songs 9, 18, 51 and 61: never from a voice the bar did not already sing with.
+- **Two prints of one sheet.** Song 69's scan is hard to measure; the folder's `_official.pdf` is the same
+  arrangement as a vector print, and the sopranos and altos were measured on it. The choir's file leaves out the
+  second ending, so its bars after the first ending are one behind the sheet's.
