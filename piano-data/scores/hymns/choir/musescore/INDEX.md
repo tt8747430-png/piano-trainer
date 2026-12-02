@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 79 | 5 | 1 | 8 | 13 | 1 | 0 |
+| Mixed choir | 107 | 80 | 5 | 1 | 7 | 13 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -96,7 +96,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 62 | Ca cerbul după ape | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 63 | Un cor îngeresc | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 64 | Mila ai de mine Doamne | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 65 | Cantati marire lui Isus | Single voices only, no full score | – | – | – | – | Alto | 1 |  |  | – |
+| 65 | Cantati marire lui Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 66 | O, frunte-nsangerata | Single voices only, no full score | – | – | – | – | – | 2 |  |  | – |
 | 67 | Fiti tari | Done: a part per voice | 4 | 2 staves, voices 2/2, 114 bars, `Audio.mscz`, 14 chords | yes | – | Soprano, Alto, Tenor, Bass | 3 | 1 |  | piano |
 | 68 | Poate fi in orice clipa | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | Alto, Tenor | 1 | 2 |  | – |
