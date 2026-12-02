@@ -1,0 +1,9 @@
+# From 074. O Tatăl nostru Te rugăm.pdf (1 page, a scan of the choir's MuseScore print O Tatal nostru Te rugam.pdf).
+# The full file holds the four voices and the seven verses; the sheet names the staves, numbers every bar after the
+# unnumbered pickup, and marks the refrain.
+title: 74 O Tatăl nostru Te rugăm
+footer: Biserica Maranata Nürnberg / Fürth
+pickup
+show-names
+bar-numbers: every
+systems: 0 3 6
