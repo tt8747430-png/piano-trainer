@@ -1,0 +1,13 @@
+# From 067. Fiți tari.pdf (3 pages, the choir's own MuseScore print of its full file "67. Fiti tari"). The file holds
+# the four voices, the words, the repeat with its endings, the piano's rests and the key change at bar 58; the sheet
+# names the staves S A and T B and numbers every second bar.
+title: 67 Fiți tari
+file: 67. Fiti tari.mscz
+subtitle: Cor mixt cu pian
+lyricist: Linda Lee Johnson, adap. de K. Tucker
+composer: Tom Fettke
+footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-names
+bar-numbers: 2
+systems: 1 10 17 24 | 32 40 47 53 62 | 69 77 85 93
+spatium: 1.4
