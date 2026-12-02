@@ -274,3 +274,11 @@ by hand.
   by its introduction. It was used to check pitches only; every bar was read from the sheet.
 - **The men alone at the start.** Song 52's sheet leaves the women's staff out of its first two lines; `hide-empty-staves: all`
   hides an empty staff in the first line too.
+- **A unison written where the pitches part.** Song 55's bar 3 has the basses on G3 under the tenors' B3 and C4; written
+  `u:` (as if in unison), the Bass part sang the tenors' notes. `u:` only where both voices sing the same pitch; else
+  the voice's own notes, which MuseScore draws on one head where they meet.
+- **The men's own words under a voice of unisons.** Song 55's refrain has the men's words under the bass staff; under
+  `[Bass italic]` they ran out of notes where the basses are `u:` (bar 15). The words go under the voice that sings
+  every note of them (`[Tenor italic]`), and the Bass part takes them from it.
+- **A slur's length to its last note's start.** Song 55's dashed slur over two eighths (bar 3, beat 4) was written
+  `+1/4` and reached the next bar's first note; the length runs from the first note to the start of the last (`+1/8`).
