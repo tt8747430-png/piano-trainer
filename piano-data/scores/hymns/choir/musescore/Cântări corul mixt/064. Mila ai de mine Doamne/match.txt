@@ -1,0 +1,12 @@
+# From 064. Milă ai de mine Doamne.pdf (1 page, the choir's own MuseScore print of its full file, four verses). The
+# full file holds the four voices and the words; the sheet names the staves S A and T B, numbers every bar and prints
+# Andantino; its eighths beamed.
+title: 64 Milă ai de mine, Doamne
+subtitle: David - Psalmul 51
+composer: Nicolae Moldoveanu
+footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-names
+bar-numbers: every
+systems: 1 5 9 13
+beams
+marks: 1 text:Andantino
