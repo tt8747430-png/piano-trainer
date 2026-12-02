@@ -1,0 +1,10 @@
+# From 50. Bine e in Isus.pdf (2 pages, the choir's own MuseScore print of its full file). The full file holds the four
+# voices and the words, the men's own words ("(Bi-ne e)", "(În I-sus)") under their staff; the key changes to D at bar
+# 48, the tempo printed.
+composer: Bob Kroagstadt
+footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-names
+show-tempo
+systems: 1 8 16 24 30 | 37 46 54 60 69
+spatium: 1.4
+slur: Soprano 4 +1/4, Soprano 50 +1/4, Soprano 50+3/4 +1/8, Tenor 27 +1/4
