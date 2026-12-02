@@ -290,6 +290,8 @@ def repeat_xml(score, spec, start, at, end):
             ET.SubElement(bl, 'bar-style').text = 'heavy-light'
             ET.SubElement(bl, 'repeat', direction='forward')
             first.insert(0, bl)
+        if end is None:
+            continue  # a repeat sign the sheet opens and never closes (song 84, bar 16)
         measures = part.findall('measure')
         nums = numbered(measures, spec.get('count_pickup'))
         last = [m for m, n in zip(measures, nums) if n == end][-1]
@@ -449,10 +451,10 @@ def measure_length(m, div):
 
 
 def clef_xml(name):
-    """A MusicXML clef: G (treble) or G8 (treble with the 8 below)."""
+    """A MusicXML clef: G (treble), G8 (treble with the 8 below) or F (bass)."""
     c = ET.Element('clef')
-    ET.SubElement(c, 'sign').text = 'G'
-    ET.SubElement(c, 'line').text = '2'
+    ET.SubElement(c, 'sign').text = 'F' if name == 'F' else 'G'
+    ET.SubElement(c, 'line').text = '4' if name == 'F' else '2'
     if name == 'G8':
         ET.SubElement(c, 'clef-octave-change').text = '-1'
     return c

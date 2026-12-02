@@ -1,0 +1,115 @@
+# From 084. Doamne bun ascultă.pdf (3 pages, a scan of the choir book's pages 146-148). The choir's file holds the
+# music on four staves (an alto solo, the women, the men written an octave high, a bass solo) and no words; the
+# builder cannot split it, so every voice is written in, its notes taken from the file and the women's choir under
+# the duet (bars 24-32, not in the file) measured on the scan. The sheet counts its pickup as bar 1 and breaks bar 15
+# before the repeat (3/4 + 1/4, counted). Its solos stand on a staff of their own: the alto (16-24) and the duet of a
+# soprano and an alto (24-32) above the choir, the bass (34-37) below it, kept here on the one solo staff above,
+# in the bass clef from bar 33. The sheet opens a repeat at bar 16 that it never closes.
+title: 84 Doamne bun ascultă
+key: G
+time: C
+count-pickup
+bar-length: 1 1/4, 15 3/4, 16 1/4
+solo: Solo 1, Solo 2, Solo Bas
+solo-clef: 1 G, 33 F
+systems: 1 6 10 13 16 | 20 24 28 30 | 33 35 37 39
+repeat: 33 37, 16 -
+double: 15
+text: 16 solo bold Solo: alto
+text: 24 solo bold Duet: sopran+alto
+text: 33 above bold Cor mut
+text: 34 solo bold Solo: bas
+slur: Alto 6+3/4 +1/6, Bass 4+3/4 +1/8
+slur: Soprano 35 +1/2, Soprano 36 +1/2, Soprano 36+1/2 +1/2, Soprano 37 +1/4, Soprano 37+1/4 +1/4, Alto 35 +1/2, Alto 36 +1/2, Alto 36+1/2 +1/2, Alto 37 +1/4, Alto 37+1/4 +1/4, Tenor 35 +1/2, Tenor 36 +1/2, Tenor 36+1/2 +1/2, Tenor 37 +1/4, Tenor 37+1/4 +1/4, Bass 35 +1/2, Bass 36 +1/2, Bass 36+1/2 +1/2, Bass 37 +1/4, Bass 37+1/4 +1/4
+slur: Tenor 39+1/4 +1/8, Tenor 40+1/2 +1/4
+
+[Soprano notes]
+1: @1 r:4 @2 r:1 @3 r:1 @4 r:1
+1: @5 r:2 r:4 D4:8. D4:16 @6 B4:2. A4:8t B4:8t C5:8t @7 B4:2. B4:8. B4:16 @8 C5:2. B4:8. A4:16
+1: @9 B4:2. A4:8. G4:16 @10 F#4:2~ F#4:8 A4:8 G4:8 F#4:8 @11 E4:2. B4:8. B4:16 @12 C5:2. B4:8. A4:16
+1: @13 B4:2. A4:8. G4:16 @14 F#4:2~ F#4:8 A4:8 G4:8 F#4:8 @15 E4:2. @16 r:4
+1: @17 E4:4 E4:4 E4:4 E4:4 @18 F#4:4 F#4:4 F#4:4 r:4 @19 F#4:4 F#4:4 F#4:4 F#4:4 @20 E4:4 E4:4 E4:4 r:4
+1: @21 E4:4 E4:4 E4:4 E4:4 @22 F#4:4 F#4:4 F#4:4 r:4 @23 F#4:4 F#4:4 F#4:4 F#4:4 @24 E4:4 E4:4 E4:4 r:4
+1: @25 G4:4 G4:4 G4:4 G4:4 @26 F#4:4 F#4:4 F#4:4 r:4 @27 F#4:4 F#4:4 F#4:4 F#4:4 @28 E4:4 E4:4 E4:4 r:4
+1: @29 G4:4 G4:4 G4:4 G4:4 @30 F#4:4 F#4:4 F#4:4 r:4 @31 D#4:4 D#4:4 D#4:4 D#4:4 @32 E4:4 E4:4 E4:4 r:4
+1: @33 G4:1~ @34 G4:2 F#4:2~ @35 F#4:2 G4:2~ @36 G4:2 A4:2
+1: @37 G4:4 F#4:4 E4:2 @38 B4:8 C5:8 B4:8 A4:8 G4:8 F#4:8 G4:4 @39 B4:8 C5:8 B4:8 A4:8 G4:8 F#4:8 G4:4 @40 G4:2 F#4:2
+1: @41 E4:2. r:4
+
+[Alto notes]
+1: @1 r:4 @2 r:1 @3 r:1 @4 r:1
+1: @5 r:2 r:4 u:8. u:16 @6 G4:2. F#4:8t G4:8t A4:8t @7 G4:2. G4:8. G4:16 @8 A4:2. G4:8. F#4:16
+1: @9 G4:2. F#4:8. E4:16 @10 D#4:2~ D#4:8 F#4:8 E4:8 D#4:8 @11 B3:2. G4:8. G4:16 @12 A4:2. G4:8. F#4:16
+1: @13 G4:2. F#4:8. E4:16 @14 D#4:2~ D#4:8 F#4:8 E4:8 D#4:8 @15 B3:2. @16 r:4
+1: @17 B3:4 B3:4 B3:4 B3:4 @18 D#4:4 D#4:4 D#4:4 r:4 @19 D#4:4 D#4:4 D#4:4 D#4:4 @20 B3:4 B3:4 B3:4 r:4
+1: @21 B3:4 B3:4 B3:4 B3:4 @22 D#4:4 D#4:4 D#4:4 r:4 @23 D#4:4 D#4:4 D#4:4 D#4:4 @24 B3:4 B3:4 B3:4 r:4
+1: @25 E4:4 E4:4 E4:4 E4:4 @26 D#4:4 D#4:4 D#4:4 r:4 @27 D#4:4 D#4:4 D#4:4 D#4:4 @28 B3:4 B3:4 B3:4 r:4
+1: @29 E4:4 E4:4 E4:4 E4:4 @30 D#4:4 D#4:4 D#4:4 r:4 @31 B3:4 B3:4 B3:4 B3:4 @32 B3:4 B3:4 B3:4 r:4
+1: @33 E4:1~ @34 E4:2 D#4:2~ @35 D#4:2 E4:2~ @36 E4:2 F#4:2
+1: @37 E4:4 D#4:4 B3:2 @38 G4:8 A4:8 G4:8 F#4:8 E4:8 D#4:8 E4:4 @39 G4:8 A4:8 G4:8 F#4:8 E4:8 D#4:8 E4:4 @40 E4:2 D#4:2
+1: @41 B3:2. r:4
+
+[Tenor notes]
+1: @1 B2:4 @2 G3:4 F#3:4 E3:4 D#3:8 F#3:8 @3 E3:2. B2:4 @4 B3:4 A3:4 G3:4 F#3:8 A3:8
+1: @5 G3:2. r:4 @6 r:4 D4:8. D4:16 D4:4 D4:4 @7 D4:2. r:4 @8 r:4 C4:8. C4:16 C4:4 r:4
+1: @9 r:4 B3:8. B3:16 B3:4 r:4 @10 r:4 B3:8. B3:16 B3:4 r:4 @11 r:8 B3:8 B3:8 G3:8 E3:4 r:4 @12 r:4 C4:8. C4:16 C4:4 r:4
+1: @13 r:4 B3:8. B3:16 B3:4 r:4 @14 r:4 B3:8. B3:16 B3:4 r:4 @15 G3:4 G3:8 G3:8 G3:4 @16 r:4
+1: @17 G3:4 G3:4 G3:4 G3:4 @18 B3:4 B3:4 B3:4 r:4 @19 B3:4 B3:4 B3:4 B3:4 @20 G3:4 G3:4 G3:4 r:4
+1: @21 G3:4 G3:4 G3:4 G3:4 @22 B3:4 B3:4 B3:4 r:4 @23 B3:4 B3:4 B3:4 B3:4 @24 G3:4 G3:4 G3:4 r:4
+1: @25 B3:4 B3:4 B3:4 B3:4 @26 C4:4 C4:4 C4:4 r:4 @27 B3:4 B3:4 B3:4 B3:4 @28 G3:4 G3:4 G3:4 r:4
+1: @29 B3:4 B3:4 B3:4 B3:4 @30 C4:4 C4:4 C4:4 r:4 @31 A3:4 A3:4 A3:4 A3:4 @32 G3:4 G3:4 G3:4 r:4
+1: @33 B3:1~ @34 B3:1~ @35 B3:2~ B3:2~ @36 B3:2 C4:2
+1: @37 B3:4 A3:4 G3:2 @38 B3:8 C4:8 B3:8 A3:8 G3:8 F#3:8 G3:4 @39 B3:8 C4:8 B3:8 A3:8 G3:8 F#3:8 G3:4 @40 B3:2 B3:4 A3:4
+1: @41 G3:2. r:4
+
+[Bass notes]
+1: @1 u:4 @2 u:4 u:4 u:4 u:8 u:8 @3 u:2. u:4 @4 G3:4 F#3:4 E3:4 D#3:8 F#3:8
+1: @5 E3:2. r:4 @6 r:4 G3:8. G3:16 G3:4 D3:4 @7 G3:2. r:4 @8 r:4 A3:8. A3:16 A3:4 r:4
+1: @9 r:4 E3:8. E3:16 E3:4 r:4 @10 r:4 B2:8. B2:16 B2:4 r:4 @11 r:8 u:8 u:8 u:8 u:4 r:4 @12 r:4 A3:8. A3:16 A3:4 r:4
+1: @13 r:4 E3:8. E3:16 E3:4 r:4 @14 r:4 B2:8. B2:16 B2:4 r:4 @15 E3:4 E3:8 E3:8 E3:4 @16 r:4
+1: @17 E3:4 E3:4 E3:4 E3:4 @18 B2:4 B2:4 B2:4 r:4 @19 B2:4 B2:4 B2:4 B2:4 @20 E3:4 E3:4 E3:4 r:4
+1: @21 E3:4 E3:4 E3:4 E3:4 @22 B2:4 B2:4 B2:4 r:4 @23 B2:4 B2:4 B2:4 B2:4 @24 E3:4 E3:4 E3:4 r:4
+1: @25 E3:4 E3:4 E3:4 E3:4 @26 A3:4 A3:4 A3:4 r:4 @27 B2:4 B2:4 B2:4 B2:4 @28 E3:4 E3:4 E3:4 r:4
+1: @29 E3:4 E3:4 E3:4 E3:4 @30 A3:4 A3:4 A3:4 r:4 @31 B2:4 B2:4 B2:4 B2:4 @32 E3:4 E3:4 E3:4 r:4
+1: @33 E3:1~ @34 E3:2 B2:2~ @35 B2:2 E3:2~ @36 E3:2 A2:2
+1: @37 E3:4 B2:4 E3:2 @38 G3:8 A3:8 G3:8 F#3:8 E3:8 D#3:8 E3:4 @39 G3:8 A3:8 G3:8 F#3:8 E3:8 D#3:8 E3:4 @40 B2:2 B2:2
+1: @41 E3:2. r:4
+
+[Solo 1 notes]
+1: @16 G4:8. F#4:16 @17 E4:2~ E4:8 D#4:8 E4:8 G4:8 @18 F#4:2. A4:8. G4:16 @19 F#4:2~ F#4:8 E4:8 F#4:8 G4:8
+1: @20 E4:2. G4:8. F#4:16 @21 E4:2~ E4:8 D#4:8 E4:8 G4:8 @22 F#4:2. A4:8. G4:16 @23 F#4:2~ F#4:8 E4:8 F#4:8 G4:8
+1: @24 E4:2. B4:8. B4:16 @25 E5:2~ E5:8 D5:8 C5:8 B4:8 @26 A4:2. B4:8. C5:16 @27 F#4:2~ F#4:8 A4:8 G4:8 F#4:8
+1: @28 E4:2. B4:8. B4:16 @29 E5:2~ E5:8 F#5:8 G5:8 E5:8 @30 A4:2. B4:8. C5:16 @31 F#4:2~ F#4:8 A4:8 G4:8 F#4:8
+1: @32 E4:2. r:4 @33 x:1 @34 x:1 @35 x:1
+1: @36 x:1 @37 x:1 @38 x:1
+
+[Solo 2 notes]
+1: @24 x:2. B4:8. B4:16 @25 G4:2~ G4:8 B4:8 A4:8 G4:8 @26 F#4:2. G4:8. A4:16 @27 D#4:2~ D#4:8 F#4:8 E4:8 D#4:8
+1: @28 B3:2. G4:8. G4:16 @29 G4:2~ G4:8 A4:8 B4:8 G4:8 @30 F#4:2. G4:8. A4:16 @31 D#4:2~ D#4:8 F#4:8 E4:8 D#4:8
+1: @32 B3:2. r:4
+
+[Solo Bas notes]
+1: @33 r:1 @34 E3:16 F#3:16 G3:16 F#3:16 E3:8 G3:8 F#3:2 @35 B2:16 D#3:16 F#3:16 A3:16 G3:8 F#3:8 E3:2 @36 B3:16 G3:16 E3:16 C3:16 E3:8 G3:8 A3:2
+1: @37 B3:16 C4:16 B3:16 B2:16 G3:8 F#3:8 E3:2 @38 r:1
+
+[Soprano]
+1: @5 ru -- gă -- @6 ciu -- nea _ _ @7 mea. Şi a @8 mea stri -- ga -- @9 re la Ti -- @10 ne să a -- jun --
+1: @11 gă. Şi a @12 mea stri -- ga -- @13 re la Ti -- @14 ne să a -- jun -- @15 gă.
+1: @17 Doam -- ne eu Te @18 rog a -- cum @19 să Te'n -- duri şi @20 să pri -- meşti @21 Ru -- ga mea să
+1: @22 n'o re -- fuzi @23 în zi -- ua când @24 am ne -- caz. @25 Cel ce ştii i -- @26 ni -- ma mea
+1: @27 fi -- e'Ţi mi -- lă @28 şi de ea. @29 Cu -- ră -- ţeş -- te @30 o pe ea @31 du -- pă sfân -- tă @32 vo -- ia Ta.
+1: @38 Că -- tre mi -- ne bun Stă -- pân, @39 Că -- tre mi -- ne bun Stă -- pân @40 Doam -- ne @41 bun.
+
+[Tenor]
+1: @1 Doam -- @2 ne bun as -- cul _ @3 tă, Doam -- @4 ne bun as -- cul _ @5 tă @6 ru -- gă -- ciu -- nea @7 mea.
+1: @8 Şi a mea @9 stri -- ga -- re @10 la Ti -- ne @11 să a -- jun -- gă. @12 Şi a mea @13 stri -- ga -- re
+1: @14 la Ti -- ne @15 să a -- jun -- gă.
+
+[Solo 1 italic]
+1: @16 Doam -- ne @17 eu Te rog a -- @18 cum să Te'n -- @19 duri şi să pri -- @20 meşti Ru -- ga @21 mea să n'o re --
+1: @22 fuzi în zi -- @23 ua când am ne -- @24 caz. Cel ce @25 ştii i -- ni -- ma @26 mea fi -- e'Ţi @27 mi -- lă şi de
+1: @28 ea. Cu -- ră -- @29 ţeş -- te -- o pe @30 ea du -- pă @31 sfân -- tă vo -- ia @32 Ta.
+
+[Solo Bas]
+1: @34 Nu'Ţi în -- toar -- ce o fa -- ţa @35 în zi -- ua când am ne -- caz. @36 Plea -- că'Ţi u -- re -- chea de -- grab
+1: @37 că -- tre mi -- ne Doam -- ne bun

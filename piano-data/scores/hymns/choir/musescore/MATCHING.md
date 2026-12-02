@@ -382,3 +382,15 @@ by hand.
   "rupi" is one syllable in the sheet (bar 170).
 - **Not written in, in song 82:** the sheet's chord symbols (the builder has no way to enter them) and the basses' low
   E flat printed after the last chord, an optional lower octave.
+- **A file the builder cannot split.** Song 84's file holds six voices on four staves (an alto solo, the women,
+  the men written an octave high in a treble clef, a bass solo) and no words, and it leaves out the women's choir
+  under the duet. Every voice is written in: the notes taken from the file (exported to MusicXML), the missing bars
+  measured on the scan, every word from the sheet. Its bars run one behind the sheet's after bar 15, which the sheet
+  breaks (3/4 + 1/4, counted) before a repeat; written as two short bars (`bar-length`), as song 19's.
+- **Three solos on one staff.** Song 84 has an alto solo and a soprano-and-alto duet above the choir, and a bass
+  solo below it. They share the one solo staff above (voices Solo 1, Solo 2, Solo Bas), in the bass clef from bar 33
+  (`solo-clef: … F`). The sheet's placing of the bass solo under the choir is not kept.
+- **A repeat sign never closed.** Song 84 opens a repeat at bar 16 and closes only the one opened at 33;
+  `repeat: 16 -` draws the sign alone.
+- **Humming slurred as printed.** Song 84's humming choir (bars 35–37) is slurred note to note, which no word shows;
+  written with `slur:` for each voice.

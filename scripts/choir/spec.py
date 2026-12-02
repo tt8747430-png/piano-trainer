@@ -39,14 +39,15 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        notes in `[Duet 1 notes]` blocks (as the choir's), the staff hidden in the
                                        lines where they rest, a part for each
     solo-clef: 1 G8, 105 G             the solo staff's clef from those bars (G8: treble with the 8 below, a man's
-                                       voice; G: treble), where the sheet changes it (song 82); by default G
+                                       voice; G: treble; F: bass), where the sheet changes it (song 82); by default G
     drop-part: 1                       a part of the choir's file the sheet does not print (an accompaniment), left out
     split: 15+5/8                      a bar the sheet breaks over a line's end, there (its second part starts the
                                        next line: `systems: … 15+5/8`); `11+5/4 counted`: the sheet numbers the
                                        second part as the next bar (`systems: … 12`, and every later bar one on;
                                        `[Voice notes]` keep the bars before the split)
     repeat: 9+3/4 17, 63 70            a repeat from bar 9, 3/4 in (the bar is split there, as printed), to bar 17;
-                                       several, by commas
+                                       several, by commas; `16 -` a repeat sign the sheet opens and never closes
+                                       (song 84)
     ending: 69-70 1, 71-72 2           first and second endings over those bars, in place of the file's (the last left
                                        open, as printed, unless it is the only one)
     double: 28 45                      a double barline at the end of these bars, as printed
@@ -172,7 +173,8 @@ def read(song_dir):
             for item in value.split(','):
                 a, b = item.split()
                 bar, _, at = a.partition('+')
-                spec.setdefault('repeats', []).append((int(bar), Fraction(at) if at else Fraction(0), int(b)))
+                spec.setdefault('repeats', []).append((int(bar), Fraction(at) if at else Fraction(0),
+                                                       None if b == '-' else int(b)))
             spec['repeat'] = spec['repeats'][0]
         elif key == 'bar-length':
             for item in value.split(','):
