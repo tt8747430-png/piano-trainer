@@ -1,0 +1,18 @@
+# From 042. Zace-n rece mormânt.pdf (1 page). The choir's full file holds the four voices without words: three
+# verses and the refrain are written in from the sheet, with the men's echoes ("a'nviat;", "s'a sculat;") on the
+# second line between the staves. The sheet breaks bar 15 over the third line's end.
+title: 42 Zace-n Rece Mormânt
+lyricist: Robert Lowry
+composer: Robert Lowry / 1826 - 1869
+time: C
+split: 15+11/16
+systems: 1 7 12 15+11/16
+
+[Soprano]
+1: @1 1.Za -- ce-n re -- ce mor -- mânt, @3 Mân -- tu -- i -- to -- rul, @5 Zi de-n -- vi -- e -- re vin, @7 Doam -- ne I -- sus!
+2: @1 2.Mor -- mân -- tul si -- gi -- laţi, @3 O, Doam -- ne sfin -- te! @5 Pe Re -- ge'n -- tem -- ni -- ţaţi, @7 Doam -- ne I -- sus!
+3: @1 3.Al mor -- ţii bold ai frânt, @3 O, Prinţ al vie -- ţii! @5 În -- vin -- s-ai su -- fe -- rind, @7 Doam -- ne I -- sus!
+1: @9 Luaţi pia -- tra, de pe mor -- mânt Căci I -- sus din morţi a în -- vi -- at El fu -- se -- se răs -- tig -- nit ne -- vi -- no -- vat, Dar mu -- rind pu -- te -- rea mor -- ţii a sur -- pat: A'n -- vi -- at A'n -- vi -- at; A -- le -- lu -- ia a'n -- vi -- at!
+
+[Tenor above]
+2: @10 * a'n -- vi -- at; @12 * s'a scu -- lat; @17 a'n -- vi -- at; @18 a'n -- vi -- at;
