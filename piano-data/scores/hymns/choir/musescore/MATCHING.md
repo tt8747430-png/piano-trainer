@@ -423,3 +423,7 @@ by hand.
   they are, the systems written in the file's numbers. The file set its 3/4 four bars late (bar 14 for 10):
   `time-change:` now also sets a file's time where the sheet prints it and drops the late one. Its empty last bar
   goes with `bar-length: 79 0`. Every word, dynamic and fermata was written in from the sheet.
+- **A parts check against chords.** Song 90's file writes each staff as one voice of chords, so the re-save check
+  reports every bar of every part as differing (it compares a part's single notes with its staff's chord): the parts
+  were read instead (the altos the chords' lower notes, with their words) and are right. Its "no syllable" notes are
+  the second notes of tied chords under a held syllable.
