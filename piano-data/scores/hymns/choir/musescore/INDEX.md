@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 74 | 3 | 1 | 12 | 16 | 1 | 0 |
+| Mixed choir | 107 | 75 | 3 | 1 | 12 | 15 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -72,8 +72,8 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 38 | Mărețul har | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 39 | Cânta-voi Domnului | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 40 | Cat mai aproape de Tine | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 41 | Psalmul 139 | No MuseScore | – | – | – | – | – | 1 |  |  | – |
-| 42 | Zace-n rece mormânt | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 20 bars, `042. Zace-n rece mormânt.mscz` | no | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
+| 41 | Psalmul 139 | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
+| 42 | Zace-n rece mormânt | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 43 | A înviat Hristos (1 subfolders) | To do: unfinished, a staff has no notes | 7 | 4 staves, voices 2/0/2/2, 27 bars, `043. A înviat Hristos.mscz` | no | – | Soprano, Tenor, Bass | 1 |  |  | piano |
 | 44 | Psalmul 86 | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
 | 45 | Un rob | Single voices only, no full score | – | – | – | – | Tenor | 1 |  |  | – |
