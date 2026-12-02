@@ -174,12 +174,32 @@ def split_bar(part, first, at, div, counted=False):
     second = ET.Element('measure', number=first.get('number') + 'X', **({} if counted else {'implicit': 'yes'}))
     t = Fraction(0)
     keep, move = [], []
+    els = list(first)
+    for k, el in enumerate(els):
+        if el.tag == 'forward' and el.find('voice') is None:
+            # a forward names no voice when MuseScore writes it: it is the next note's
+            nxt = next((n for n in els[k + 1:] if n.tag == 'note'), None)
+            if nxt is not None:
+                for tag in ('voice', 'staff'):
+                    if nxt.find(tag) is not None:
+                        ET.SubElement(el, tag).text = nxt.findtext(tag)
     for el in list(first):
         if el.tag == 'backup':
             t -= Fraction(int(el.findtext('duration')), div)
             continue
         if el.tag == 'forward':
-            t += Fraction(int(el.findtext('duration')), div)
+            # a voice's unprinted rest goes with its voice's notes (song 56, bar 9: the altos enter an eighth in);
+            # one across the split is cut in two
+            d = Fraction(int(el.findtext('duration')), div)
+            if t < at < t + d:
+                tail = copy.deepcopy(el)
+                el.find('duration').text = str(int((at - t) * div))
+                tail.find('duration').text = str(int((t + d - at) * div))
+                keep.append(el)
+                move.append(tail)
+            else:
+                (move if t >= at else keep).append(el)
+            t += d
             continue
         if el.tag == 'note':
             if el.find('chord') is None:
@@ -196,7 +216,7 @@ def split_bar(part, first, at, div, counted=False):
         # Notes in voice order, each voice from the bar's start.
         voices = {}
         for el in els:
-            if el.tag == 'note':
+            if el.tag in ('note', 'forward'):
                 voices.setdefault((el.findtext('staff') or '1', el.findtext('voice') or '1'), []).append(el)
             else:
                 m.append(el)
@@ -208,8 +228,10 @@ def split_bar(part, first, at, div, counted=False):
                 m.append(n)
     rebuild(first, keep, at)
     # The second bar is as long as its first voice's notes.
-    first_voice = (move[0].findtext('staff') or '1', move[0].findtext('voice') or '1') if move else None
+    move_notes = [n for n in move if n.tag in ('note', 'forward')]
+    first_voice = (move_notes[0].findtext('staff') or '1', move_notes[0].findtext('voice') or '1') if move_notes else None
     length2 = sum((Fraction(int(n.findtext('duration') or 0), div) for n in move if n.find('chord') is None
+                   and n.tag in ('note', 'forward')
                    and (n.findtext('staff') or '1', n.findtext('voice') or '1') == first_voice), Fraction(0))
     rebuild(second, move, length2)
     idx = list(part).index(first)

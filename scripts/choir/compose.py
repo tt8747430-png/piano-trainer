@@ -168,6 +168,22 @@ def compose(s, dst, imported):
             set_text(ins, 'instrumentId', 'keyboard.piano')
             for pr in ins.iter('program'):
                 pr.set('value', '0')
+    # The file's words in the house's look: its own font (song 56's Franklin Gothic, song 48's Arial Black) goes.
+    for ly in score.iter('Lyrics'):
+        for el in ly.findall('family') + ly.findall('size'):
+            ly.remove(el)
+        for tx in ly.findall('text'):
+            for f in [el for el in tx.iter() if el.tag == 'font']:
+                parent = next(p for p in tx.iter() if f in list(p))
+                at = list(parent).index(f)
+                # the marker's tail (the syllable after it) stays where it stood
+                if f.tail:
+                    if at:
+                        prev = parent[at - 1]
+                        prev.tail = (prev.tail or '') + f.tail
+                    else:
+                        parent.text = (parent.text or '') + f.tail
+                parent.remove(f)
     # The house template's title, names and tempo on every score; the sheet's corrections where it is matched.
     spec = s['spec']
     if spec['matched']:
@@ -176,6 +192,15 @@ def compose(s, dst, imported):
         # the file's ties the sheet has not, gone before the words are placed: an untied note takes its syllable
         # (song 39, bars 6, 10 and 11: the men's triplets)
         engrave.untie_mscx(score, spec, info, nums)
+        if spec.get('below'):
+            # the file's words set above their staff where the sheet prints them under it (song 56, bars 24-27); a
+            # men's echo printed between the staves keeps its place (song 54)
+            for st in staffs:
+                for m, n in zip(st.findall('Measure'), nums):
+                    if n in spec['below']:
+                        for ly in m.iter('Lyrics'):
+                            for el in ly.findall('placement'):
+                                ly.remove(el)
         done_voices, held = set(), set()
         for block in spec['blocks']:
             p = find_voice(info, block['voice'])
@@ -198,7 +223,13 @@ def compose(s, dst, imported):
         # Slurs where a syllable spans several notes: each staff's voices sing its words, a voice with words of
         # its own in a bar sings those.
         top = slurs.onsets_of(staffs[0], 0)
+        # A song that sings the file's own words throughout (none written in match.txt) keeps the file's slurs over
+        # its held syllables (song 56), a `slur:` line adding what the file lacks; elsewhere they are drawn from the
+        # words written in.
+        own_words = not spec['blocks']
         for k, ps in by_staff.items():
+            if own_words:
+                continue
             vs = sorted({voice_of(p) for p in ps})
             slurs.melisma_slurs(staffs[k], vs, held, None if k == 0 else top)
         if spec.get('unslurred'):

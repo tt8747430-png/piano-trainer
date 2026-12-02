@@ -30,6 +30,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     beamed: 4, 8                       sung bars whose eighths the sheet beams (a melisma), beamed as MuseScore groups them
     unslurred: 1-21                    bars where the sheet draws no slur over a held syllable (its beams show it): none
                                        is made there, in the score or a part (a `slur:` line still draws one)
+    below: 24-27                       bars where the file sets its words above their staff and the sheet prints
+                                       them under it (by default the file's place stays: a men's echo between the
+                                       staves)
     bar-numbers: every                 a number over every bar (by default only at a line's start)
     solo: Duet 1, Duet 2               voices on a staff of their own above the choir (a duet or a solo), their
                                        notes in `[Duet 1 notes]` blocks (as the choir's), the staff hidden in the
@@ -65,9 +68,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        point in it to another, or + its length in whole notes
     segno: 54                          the segno stands at this bar
     text: 81 above bold italic D.S.% al Coda   printed text at a bar (`8+3/8`: that far into it), above or below the
-                                       top staff, or `solo` over the solo staff (% is the segno;
-                                       Fine, % alone and D.C. or D.S. al Fine or al Coda become the marks MuseScore
-                                       plays; a split bar's text stands on its first part)
+                                       top staff, `solo` over the solo staff, or `lower` over the second staff (% is
+                                       the segno; Fine, % alone and D.C. or D.S. al Fine or al Coda become the marks
+                                       MuseScore plays; a split bar's text stands on its first part)
 
     [Soprano]                          words under a voice (any of the choir's voice names)
     1: @1 Bi -- ne -- cu -- vân -- tat să fi -- e Dom -- nul, ...
@@ -234,7 +237,7 @@ def read(song_dir):
             spec['beams'] = True
         elif key == 'beat-beams':
             spec['beat_beams'] = True
-        elif key in ('flagged', 'beamed', 'unslurred'):
+        elif key in ('flagged', 'beamed', 'unslurred', 'below'):
             for item in value.split(','):
                 a, _, b = item.strip().partition('-')
                 spec.setdefault(key, set()).update(range(int(a), int(b or a) + 1))

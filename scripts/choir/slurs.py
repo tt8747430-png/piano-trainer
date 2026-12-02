@@ -197,4 +197,6 @@ def slurs_mscx(score, spec, info, nums):
         at = {tt: el for el, tt, k in staff_events(staffs[p['mstaff']], voice) if el.tag == 'Chord'}
         if t0 not in at or t1 not in at:
             raise SystemExit(f'slur {name} {b1}+{a1}: no note there')
+        if at[t0].find("Spanner[@type='Slur']/next") is not None:
+            continue  # the file's own slur already stands there (songs 48 and 50 keep the file's slurs)
         add_slur(at[t0], at[t1], t1 - t0)

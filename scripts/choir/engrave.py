@@ -273,11 +273,15 @@ def layout_mscx(score, spec):
         # the solo staff is the score's last until it is moved above the choir (compose.solo_on_top)
         for m, n in zip(staffs[-1].findall('Measure'), nums):
             solo_bars.setdefault(n, m)
+    lower_bars = {}
+    for m, n in zip(staffs[1].findall('Measure') if len(staffs) > 1 else [], nums):
+        lower_bars.setdefault(n, m)
     for t in spec['texts']:
-        where = solo_bars if t['place'] == 'solo' else by_bar
+        # `lower`: over the choir's second staff, where it sings alone (song 56's men's Solo, the women's staff hidden)
+        where = {'solo': solo_bars, 'lower': lower_bars}.get(t['place'], by_bar)
         v = where[t['bar']].find('voice')
         st = ET.Element('StaffText')
-        ET.SubElement(st, 'placement').text = 'above' if t['place'] == 'solo' else t['place']
+        ET.SubElement(st, 'placement').text = 'above' if t['place'] in ('solo', 'lower') else t['place']
         tx = ET.SubElement(st, 'text')
         inner = tx
         for flag, tag in ((t['bold'], 'b'), (t['italic'], 'i')):
