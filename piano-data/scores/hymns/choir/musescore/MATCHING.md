@@ -427,3 +427,8 @@ by hand.
   reports every bar of every part as differing (it compares a part's single notes with its staff's chord): the parts
   were read instead (the altos the chords' lower notes, with their words) and are right. Its "no syllable" notes are
   the second notes of tied chords under a held syllable.
+- **One voice's file over three verses.** Song 94's only file is the altos', with every verse's words; the other
+  voices were read from the scan with `stems.py` (note columns from stems, each read with `probe2.py`, holes filled so
+  hollow heads read) beside gridded crops. The verses share their harmony: verses 2 and 3 took the sopranos' and
+  men's notes sounding at the same point of verse 1, in their own rhythm, then were checked bar by bar against the
+  sheet (the men rest in verse 2 up to bar 34, and sing all of verse 3).
