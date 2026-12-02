@@ -1,0 +1,16 @@
+# From 047. M-a aflat al meu Păstor.pdf (1 page). The choir's full file holds the four voices without words: three
+# verses and the refrain are written in from the sheet. The sheet is set as a hymnal prints it: eighths beamed by the
+# beat and no slurs over the held syllables. The file writes the pickup as a whole bar and the last bar full.
+lyricist: Robert Robinson
+composer: Melodie tradiţională americană
+count-pickup
+bar-length: 1 1/4, 17 1/2
+systems: 1 5 9 14
+beams
+unslurred: 1-17
+
+[Soprano]
+1: @1 1.M-a a -- @2 flat al meu Păs -- @3 tor bun şi pe @4 bra -- ţe -- le-I m-a @5 pus. Din a -- @6 dânc, un -- de ză -- @7 ceam eu, la lu -- @8 mi -- nă m-a a -- @9 dus.
+2: @1 2.Bu -- nul @2 Me -- dic vin -- de -- @3 ca -- t-a a -- le @4 me -- le ra -- ne @5 mari. Mi-a dat @6 hra -- nă, în -- gri -- @7 ji -- re, m-a scă -- @8 pat din -- tre tâl -- @9 hari.
+3: @1 3.Sunt sal -- @2 vat de Sal -- va -- @3 to -- rul şi a -- @4 poi de El sfin -- @5 ţit. M-a spă -- @6 lat prin al Său @7 sân -- ge. O, cât @8 sunt de fe -- ri -- @9 cit!
+2: @9 * A -- le _ -- @10 lu -- ia! A -- le -- @11 lu _ -- ia! Su -- nă _ @12 azi cân -- ta -- rea @13 mea! Fi -- e @14 Dom -- nu -- lui mă -- @15 ri -- re căci mi-a @16 dat ier -- ta -- rea @17 Sa.
