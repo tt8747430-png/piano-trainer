@@ -116,7 +116,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 82 | Mai este har - Ce har, ce har | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
 | 83 | Tată din ceruri | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 1 | – |
 | 84 | Doamne bun ascultă | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 4 | 1 | 3 | – |
-| 85 | Doamne ce furtună | Done: a part per voice | 1 | 2 staves, voices 2/2, 37 bars, `085. Doamne, ce furtună.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 | 2 | piano |
+| 85 | Doamne ce furtună | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 | 86 | Celui Inviat Marire! | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 87 | Tu Cel înviat | Single voices only, no full score | – | – | – | – | Alto | 1 |  |  | – |
 | 88 | Isus e viu! | No folder (in the book only) | – | – | – | – | – |  |  |  | – |
