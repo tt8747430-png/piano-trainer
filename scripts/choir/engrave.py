@@ -10,7 +10,8 @@ from words import Tied, place
 DYNAMICS = ('ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'sf', 'sfz')
 
 
-PLACEHOLDERS = {'text', 'muzica', 'muzică', 'versuri', 'composer', 'lyricist', 'subtitle', 'compozitor'}
+PLACEHOLDERS = {'text', 'muzica', 'muzică', 'versuri', 'composer', 'lyricist', 'subtitle', 'compozitor', 'untertitel',
+                'komponist / arrangeur', 'komponist', 'texter'}
 VOICE_LABELS = {'sopran', 'soprano', 'alt', 'alto', 'tenor', 'bas', 'bass', 'bariton', 'baritone'}
 
 

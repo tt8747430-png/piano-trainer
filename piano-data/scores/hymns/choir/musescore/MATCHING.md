@@ -432,3 +432,6 @@ by hand.
   hollow heads read) beside gridded crops. The verses share their harmony: verses 2 and 3 took the sopranos' and
   men's notes sounding at the same point of verse 1, in their own rhythm, then were checked bar by bar against the
   sheet (the men rest in verse 2 up to bar 34, and sing all of verse 3).
+- **A wizard's German placeholders.** Song 95's file keeps MuseScore's "Untertitel" and "Komponist / Arrangeur"
+  credits; they are placeholders like "Text" and now go. Its full file has no words: the altos' file has them, without
+  diacritics; the words were written in from the sheet, the men's echo ("I-sus", "lă-u-dăm") in italics.

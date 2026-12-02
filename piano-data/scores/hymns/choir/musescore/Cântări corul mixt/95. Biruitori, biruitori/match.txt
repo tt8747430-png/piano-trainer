@@ -1,0 +1,28 @@
+# From 095. Biruitori, biruitori.pdf (2 pages, the choir book's printing) and the choir's files; the folder's
+# 249. Biruitori … .pdf is the same arrangement from another book.
+title: 95 Biruitori, biruitori
+text: 1 above bold italic Moderato
+beams
+systems: 1 5 9 | 13 17 23 28
+
+[Soprano]
+1: @1 1.Bi -- ru -- i -- tori, @2 bi -- ru -- i -- tori, @3 bi -- ru -- i -- tori _ sun -- @4 tem,
+1: @5 când mai de -- plin, @6 când mai a -- dânc, @7 I -- su -- se Te _ a -- @8 vem!
+1: @9 În sluj -- ba Ta, @10 în sluj -- ba Ta, @11 în -- flă -- că -- rați _ por -- @12 nim,
+1: @13 un rod bo -- gat, @14 un rod fru -- mos, @15 noi vrem să-Ți dă -- ru -- _ @16 im!
+1: @17 I -- sus, I -- @18 sus, @19 I -- sus, I -- @20 sus, @21 ce har e -- @22 tern pen -- tru
+1: @23 noi ai a -- @24 dus! _ @25 Te lă -- u -- @26 dăm, @27 Te lă -- u -- @28 dăm! _
+1: @29 Nu -- me -- le Tău, @30 _ _ drag I -- @31 sus, lă -- u -- @32 dăm!
+2: @1 2.În -- cre -- din -- tați, @2 în -- cre -- din -- tați, @3 în -- cre -- din -- tați _ me -- @4 reu,
+2: @5 de ha -- rul Tău, @6 de ha -- rul Tău, @7 noi tre -- cem ori -- _ ce @8 greu.
+2: @9 Și ne păs -- trăm, @10 și ne păs -- trăm @11 se -- nini și-n -- cre -- _ ză -- @12 tori,
+2: @13 când vin fur -- tuni, @14 când vin du -- reri, @15 când ce -- ru-i nu -- mai _ @16 nori.
+3: @1 3.Ne-ai pre -- gă -- tit, @2 ne-ai pre -- gă -- tit, @3 un vi -- i -- tor _ su -- @4 blim,
+3: @5 în stări de rai, @6 în stări de cer @7 cu Ti -- ne-n veci _ să @8 fim.
+3: @9 Ce fe -- ri -- ciri, @10 ce fe -- ri -- ciri @11 a -- dânci noi vom _ tră -- @12 i,
+3: @13 căci noap -- tea grea @14 se va sfâr -- și @15 și veș -- nic fi -- va _ @16 zi!
+
+[Tenor italic]
+1: @16 * * I -- sus @17 * * * @18 * * * @19 * * * @20 * I -- sus @21 * * * @22 * * * @23 * I -- sus
+1: @24 * * * @25 Lă -- u -- dăm, @26 lă -- u -- dăm, @27 lă -- u -- dăm, @28 lă -- u -- dăm,
+1: @29 lă -- u -- dăm, @30 lă -- u -- dăm, drag I -- @31 sus, I -- sus @32 lă -- u -- dăm!
