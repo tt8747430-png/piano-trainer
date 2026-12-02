@@ -1,0 +1,9 @@
+# From 085. Doamne, ce furtună.pdf (2 pages, a MuseScore 3 print) and the choir's MuseScore files.
+title: 85 Doamne, ce furtună !
+lyricist: M. A. Baker / Daniel Stăuceanu
+composer: H. R. Palmer
+footer: Doamne, ce furtună !
+show-names
+bar-numbers: every
+systems: 1 5 9 13 | 17 23 28 33
+beams
