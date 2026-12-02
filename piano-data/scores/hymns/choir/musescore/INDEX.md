@@ -107,7 +107,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 73 | Sfant esti, sfant esti | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 1 | – |
 | 74 | O Tatal nostru Te rugam | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 75 | Vorbind cu El | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 76 | Singur in noaptea rece | Done: a part per voice | 3 | 2 staves, voices 2/2, 12 bars, `Singur in noaptea rece.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 4 | 1 | 2 | piano |
+| 76 | Singur in noaptea rece | Done: as printed (matched to its PDF) | – | – | – | – | – | 4 | 1 | 2 | – |
 | 77 | Cand spun Isus | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 78 | Nu te-ngrijora | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 79 | Slava Ta o cânt Isuse (1 subfolders) | No MuseScore | – | – | – | – | – | 1 |  |  | – |
