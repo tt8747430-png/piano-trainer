@@ -1,0 +1,36 @@
+# From 071. Noi suntem frați.pdf (1 page, a scan). The choir's file holds the sopranos and tenors (an octave high) and
+# no words: the altos and basses are measured from the sheet, the four verses written in. The pickup is unnumbered
+# and bar 6 broken at the second line's end; the pencilled Refren, breath marks and repeat dots are not printed.
+title: 71 Noi suntem frați
+composer: Mihai Damian
+key: Eb
+time: 4/4
+bar-length: 0 5/8, 8 3/8
+split: 6+3/8
+systems: 0 3 6+3/8
+
+[Soprano notes]
+1: @0 Eb4:8 Eb4:4 F4:4 @1 G4:4. G4:8 G4:8 G4:8 Ab4:8 G4:8 @2 G4:4 F4:8 F4:8 F4:4 G4:4 @3 Ab4:4. Ab4:8 Ab4:8 C5:8 Bb4:8 Ab4:8
+1: @4 Ab4:4 G4:8 Eb4:8 Eb4:4 Eb4:4 @5 C5:4. C5:8 C5:8 Eb4:8 Ab4:8 C5:8 @6 Bb4:4. Eb4:8 Eb4:4 F4:4 @7 G4:8 G4:8 Bb4:8 Ab4:8 G4:4 F4:4
+1: @8 Eb4:4. r:8
+
+[Alto notes]
+1: @0 Bb3:8 Bb3:4 D4:4 @1 Eb4:4. Eb4:8 Eb4:8 Eb4:8 Eb4:8 Eb4:8 @2 Eb4:4 D4:8 D4:8 D4:4 Eb4:4 @3 F4:4. F4:8 F4:8 D4:8 Eb4:8 F4:8
+1: @4 F4:4 Eb4:8 u:8 u:4 u:4 @5 Eb4:4. Eb4:8 Eb4:8 u:8 Eb4:8 Eb4:8 @6 Eb4:4. Bb3:8 C4:4 Eb4:4 @7 Eb4:8 Eb4:8 C4:8 Eb4:8 Eb4:4 Bb3:4
+1: @8 Bb3:4. r:8
+
+[Tenor notes]
+1: @0 G3:8 G3:4 Ab3:4 @1 Bb3:4. Bb3:8 Bb3:8 Bb3:8 C4:8 Bb3:8 @2 Bb3:4 Bb3:8 Bb3:8 Bb3:4 Bb3:4 @3 C4:4. C4:8 Bb3:8 Ab3:8 F3:8 Bb3:8
+1: @4 Bb3:4 Bb3:8 Eb3:8 Eb3:4 Eb3:4 @5 Ab3:4. Ab3:8 Ab3:8 C4:8 C4:8 Ab3:8 @6 G3:4. G3:8 G3:4 Ab3:4 @7 Bb3:8 G3:8 Eb3:8 C4:8 Bb3:4 Ab3:4
+1: @8 G3:4. r:8
+
+[Bass notes]
+1: @0 Eb3:8 Eb3:4 Eb3:4 @1 Eb3:4. Eb3:8 Eb3:8 Eb3:8 Eb3:8 Eb3:8 @2 Bb2:4 Bb2:8 u:8 Ab3:4 G3:4 @3 F3:4. Eb3:8 D3:8 Bb2:8 C3:8 D3:8
+1: @4 Eb3:4 Eb3:8 u:8 u:4 u:4 @5 Ab2:4. Ab2:8 u:8 Ab3:8 Ab3:8 u:8 @6 Eb3:4. D3:8 C3:4 Cb3:4 @7 Bb2:8 Bb2:8 Ab2:8 Ab2:8 Bb2:4 Bb2:4
+1: @8 Eb3:4. r:8
+
+[Soprano]
+1: @0 Noi sun -- tem @1 fraţi, ce ma -- re bu -- cu -- @2 ri -- e să ai în @3 lu -- me fraţi a -- se -- meni @4 ti -- e, a -- vând un @5 Domn şi'un Ta -- tă cre -- din -- @6 cios! Noi sun -- tem @7 fraţi în Tru -- pul lui Hris -- @8 tos.
+2: @0 Noi sun -- tem @1 fraţi sal -- vaţi prin sfân -- tul @2 sân -- ge. Ne în -- tris -- @3 tăm când cel de'a -- lă -- turi @4 plân -- ge, ne bu -- cu -- @5 răm cu cel ce'i bu -- cu -- @6 ros.
+3: @0 Noi sun -- tem @1 fraţi, fa -- mi -- li -- e u -- @2 ni -- tă, ca -- re'm -- pre -- @3 u -- nă es -- te fe -- ri -- @4 ci -- tă, şi toţi a -- @5 lă -- turi vie -- ţu -- im fru -- @6 mos.
+4: @0 Noi sun -- tem @1 fraţi şi'a -- vem un Fra -- te @2 ma -- re ce ne'a gă -- @3 tit un loc la fi -- e -- @4 ca -- re. Cu El vom @5 sta în ce -- ru -- glo -- ri -- @6 os.
