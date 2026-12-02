@@ -1,0 +1,12 @@
+# From Minunat și îndurat.pdf (3 pages, a MuseScore 4 print).
+# The folder's other "PDF", named for the song, is the full MuseScore score under a PDF's name; it is the file the
+# score is built from (copied as .mscz).
+file: 91. Isus, minunat și îndurat.mscz
+title: 91. Isus, minunat și îndurat
+composer: Aranjament: Cornel I. Basa
+footer: Corul bisericii Maranata Nürnberg / Fürth
+show-names: S/A, T/B
+show-tempo
+bar-numbers: every
+systems: 1 5 11 16 | 21 29 39 46 52 | 57 62 72 82
+spatium: 1.2

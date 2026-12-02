@@ -414,3 +414,7 @@ by hand.
   were taken from it (bar 34's B♭ made B♮, the sheet being back in C there) and the rest read from the scan with
   per-bar gridded crops (`grid2.py`, each staff's lines measured at both edges of a narrow crop, so a skewed scan
   names its pitches right). The Colinde file stays with its collection.
+- **A score under a PDF's name.** Song 91's "91. Isus, minunat și îndurat.pdf" is a MuseScore file (a zip); the
+  builder took a one-voice file instead, and `compare` tried to render it as the sheet. It is copied as .mscz and
+  named with `file:`; `compare.sheet_pdf` now takes only real PDFs and compares names as composed letters (the file
+  names spell ș as s and a combining comma, so a name in `match.txt` never matched).

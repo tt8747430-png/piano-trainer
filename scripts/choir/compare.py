@@ -3,6 +3,7 @@ image per system, for reading voice by voice (MATCHING.md, the order). Needs pdf
 
 import glob
 import os
+import unicodedata
 import subprocess
 import sys
 import tempfile
@@ -25,22 +26,29 @@ def song(name):
     raise SystemExit(f'no song {name}')
 
 
+def is_pdf(path):
+    """A real PDF, not another file under a PDF's name (song 91's MuseScore score)."""
+    with open(path, 'rb') as f:
+        return f.read(5) == b'%PDF-'
+
+
 def sheet_pdf(song_dir):
     """The song's printed sheet: the PDF its match.txt names first (song 48 has two printings), else the one named for
     its folder, else its only one."""
     m = os.path.join(song_dir, 'match.txt')
     if os.path.exists(m):
-        first = open(m, encoding='utf-8').readline()
+        first = unicodedata.normalize('NFC', open(m, encoding='utf-8').readline())
+        # names compared as composed letters: a file name may spell ș as s and a combining comma (song 91)
         named = [f for f in glob.glob(os.path.join(song_dir, '**', '*.pdf'), recursive=True)
-                 if os.path.basename(f) in first]
+                 if unicodedata.normalize('NFC', os.path.basename(f)) in first and is_pdf(f)]
         if named:
             return max(named, key=lambda f: len(os.path.basename(f)))
     own = os.path.join(song_dir, os.path.basename(song_dir) + '.pdf')
     if os.path.exists(own):
         return own
     # a sheet kept in a subfolder (song 79)
-    pdfs = sorted(glob.glob(os.path.join(song_dir, '*.pdf'))) or sorted(glob.glob(os.path.join(song_dir, '**', '*.pdf'),
-                                                                                recursive=True))
+    pdfs = [f for f in sorted(glob.glob(os.path.join(song_dir, '*.pdf'))) if is_pdf(f)] or \
+        [f for f in sorted(glob.glob(os.path.join(song_dir, '**', '*.pdf'), recursive=True)) if is_pdf(f)]
     if not pdfs:
         raise SystemExit(f'{song_dir} has no PDF')
     return pdfs[0]
