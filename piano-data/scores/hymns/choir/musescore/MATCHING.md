@@ -350,3 +350,8 @@ by hand.
   heads well on a straightened scan, but its gridded crops (`gy.py`, `sysgrid2.py`) can sit a step off; hollow heads
   (halves) were read on 4× crops against the staff's own lines, and every chord checked against its harmony (bar 2's
   F4/D♭4/A♮3/C3, bar 11's C7 with E♮). "ori" is one syllable in the sheet's second verse.
+- **A tempo with no mark to set.** `tempo:` only rewrote a file's own metronome mark; a song built from the template
+  has none, so song 69's ♩=80 was never printed. The builder now adds the mark when the score has none (song 78's
+  ♩=85 too).
+- **A stray 8 over the bass clef.** Song 78's print gives the men's staff a bass clef with an 8 above (a MuseScore
+  "F8va" left in its file); the men sing at plain bass-clef pitch, as the harmony shows.

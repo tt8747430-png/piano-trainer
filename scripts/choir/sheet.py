@@ -46,12 +46,24 @@ def numbered(measures, count_pickup):
 def structure_xml(score, spec):
     """The tempo, repeats, endings and double barlines as printed, in every part."""
     if spec.get('tempo'):
+        found = False
         for d in score.iter('direction'):
             for pm in d.iter('per-minute'):
                 pm.text = str(spec['tempo'])
+                found = True
             for snd in d.findall('sound'):
                 if snd.get('tempo'):
                     snd.set('tempo', str(spec['tempo']))
+        if not found:
+            # a song written in from its sheet (the template has no tempo mark): a quarter = the tempo printed
+            m = score.find('part').find('measure')
+            d = ET.Element('direction', placement='above')
+            mt = ET.SubElement(ET.SubElement(d, 'direction-type'), 'metronome')
+            ET.SubElement(mt, 'beat-unit').text = 'quarter'
+            ET.SubElement(mt, 'per-minute').text = str(spec['tempo'])
+            ET.SubElement(d, 'sound', tempo=str(spec['tempo']))
+            at = next((k + 1 for k, el in enumerate(m) if el.tag == 'attributes'), 0)
+            m.insert(at, d)
     for bar, at in sorted(spec.get('splits', []), reverse=True):
         # a bar the sheet breaks over a line's end, its second part on the next line (song 42, bar 15)
         for part in score.findall('part'):
