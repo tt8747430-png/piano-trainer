@@ -1,0 +1,15 @@
+# From 053. El e Iehova.pdf (2 pages, the choir's own MuseScore print). The choir's files hold each voice on its own
+# and only the altos' carries words (four verses and the refrain): the words are written in under the altos, where the
+# sheet prints them between the staves, in the sheet's spelling. The sheet counts the pickup as bar 1.
+footer: Corul Bisericii Maranata Nürnberg / Fürth
+show-tempo
+tempo: 90
+count-pickup
+slur: Tenor 2 +1/8, Tenor 3 +1/8, Tenor 4 +1/8, Tenor 5 +1/8, Tenor 6 +1/8, Tenor 10 +1/8, Tenor 12 +1/8, Tenor 13 +1/8, Tenor 14 +1/8, Tenor 15 +1/8
+systems: 1 4 7 | 10 13 16
+
+[Alto]
+1: @1 1.Ie -- ho -- va @2 E -- lo -- him, E -- ter -- nul @3 Cre -- a -- tor Ie -- ho -- va @4 A -- do -- nai A -- tot -- pu -- @5 ter -- nic Domn El e Ie -- @6 ho -- va Shur Stân -- ca vea -- @7 cu -- ri -- lor El e Ie -- @8 ho -- va A -- tot -- pu -- ter -- nic @9 Domn.
+2: @1 2.E ma -- re -- @2 le "Eu sunt" Ta -- tal lui @3 Av -- ra -- am Ie -- ho -- va @4 Sha _ -- lom Dom -- nul e @5 pa -- cea mea Ie -- ho -- va @6 Ro _ -- hi Dom -- nul Pas -- @7 to -- rul meu El e Ie -- @8 ho -- va, sin -- gu -- rul Dum -- ne -- @9 zeu. Cânt A -- le -- @10 lu _ -- ia cânt A -- le -- @11 lu -- ia, cânt A -- le -- @12 lu _ -- ia, cânt A -- le -- @13 lu _ -- ia El e Ie -- @14 ho -- va Dom -- nul pu -- @15 ter _ -- nic El e Ie -- @16 ho -- va Dom -- nul ce m'a iu -- @17 bit.
+3: @1 3.Ie -- ho -- va @2 Ii _ -- re poar -- ta de @3 gri _ -- ja Ie -- ho -- va @4 Ra _ -- pha Dom -- nul ma @5 vin -- de -- ca Ie -- ho -- va @6 Nis _ -- si Dom -- nul e @7 stea -- gul meu Ie -- ho -- va @8 Sham -- ma a -- ici e Dum -- ne -- @9 zeu.
+4: @1 4.Ie -- ho -- va @2 Tsi -- dke -- nu e drept Ju -- @3 de -- ca -- tor Ie -- ho -- va @4 Sa -- va -- oth Dom -- nul os -- @5 ti -- ri -- lor Ie -- ho -- va @6 Ho -- she -- nu al nos -- tru @7 Fa -- ca -- tor El e Ie -- @8 ho -- va al nos -- tru Sal -- va -- @9 tor.
