@@ -4,7 +4,10 @@ voice names before the staves, the tempo set but not printed, template/house.mss
 
     title: 4 Ce poate fi mai minunat?  the title as printed, where it is not the folder's name (its punctuation)
     composer: Valer Bogdan             the name printed at the right, under the title
-    lyricist: Valentin Popovici        the name printed at the left (the words' author)
+    lyricist: Valentin Popovici        the name printed at the left (the words' author); in both, ` / ` starts a new
+                                       line (a credit printed on several)
+    subtitle: Cor mixt (SATB)          the line printed under the title
+    multirests                         bars of rest in every voice printed as one rest with their count, as the sheet
     key: F                             the key (a major key's tonic, or a minor's with m: Dm), for a song written in
                                        from its sheet alone (every voice in [Voice notes])
     time: 6/8                          its time signature, likewise (C common time, C| cut time, as printed)
@@ -25,6 +28,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     unslurred: 1-21                    bars where the sheet draws no slur over a held syllable (its beams show it): none
                                        is made there, in the score or a part (a `slur:` line still draws one)
     bar-numbers: every                 a number over every bar (by default only at a line's start)
+    split: 15+5/8                      a bar the sheet breaks over a line's end, there (its second part starts the
+                                       next line: `systems: … 15+5/8`)
     repeat: 9+3/4 17, 63 70            a repeat from bar 9, 3/4 in (the bar is split there, as printed), to bar 17;
                                        several, by commas
     ending: 69-70 1, 71-72 2           first and second endings over those bars, in place of the file's (the last left
@@ -39,17 +44,20 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     brace                              the staves joined by a brace, as a sheet exported from MuseScore draws them
     italic: Tenor                      a voice's words already in the file, set in italics as printed
     hide-chords                        chord symbols the file has are left off, as the sheet prints none
-    marks: 1 pp, 2+1/4 <3/4, 14 fermata, 1 text:Moderato religioso
+    marks: 1 pp, 2+1/4 <3/4, 14 fermata, 29 tenuto, 1 text:Moderato religioso
                                        marks as printed: a dynamic (pp p mp mf f ff), a hairpin (< or > with its
                                        length in whole notes) at a bar (+ where in the bar), a fermata over every
-                                       voice at that point (fermata/Bass: over that voice alone), a bold italic text
+                                       voice at that point (fermata/Bass: over that voice alone), a tenuto on every
+                                       voice's note there (tenuto/Bass: that voice's), a bold italic text
     hide-staff: Tenor 25-32            a voice's staff left out in those bars (an empty staff, as the sheet has it)
     untie: Bass 38                     a tie the file has and the sheet does not, in that voice's bars (commas)
     slur: Alto 13+1/2 +1/8, ...        a slur the sheet prints for a voice that sings words printed elsewhere
                                        (a voice's own held syllables are slurred from its words): from a bar and
                                        point in it to another, or + its length in whole notes
     segno: 54                          the segno stands at this bar
-    text: 81 above bold italic D.S.% al Coda   printed text at a bar, above or below the top staff (% is the segno)
+    text: 81 above bold italic D.S.% al Coda   printed text at a bar, above or below the top staff (% is the segno;
+                                       Fine, % alone and D.C. or D.S. al Fine or al Coda become the marks MuseScore
+                                       plays; a split bar's text stands on its first part)
 
     [Soprano]                          words under a voice (any of the choir's voice names)
     1: @1 Bi -- ne -- cu -- vân -- tat să fi -- e Dom -- nul, ...
@@ -123,8 +131,8 @@ def read(song_dir):
         key = key.strip()
         if key == 'title':
             spec['title'] = value.strip()
-        elif key in ('composer', 'lyricist'):
-            spec[key] = value.strip()
+        elif key in ('composer', 'lyricist', 'subtitle'):
+            spec[key] = value.strip().replace(' / ', '\n')  # ` / `: a new line, as a credit printed on several
         elif key == 'key':
             spec['key'] = FIFTHS[value.strip()]
         elif key == 'time':
@@ -134,7 +142,9 @@ def read(song_dir):
         elif key == 'lyrics-size':
             spec['lyrics_size'] = value.strip()
         elif key == 'systems':
-            spec['systems'] = [[int(b) for b in page.split()] for page in value.split('|')]
+            # `15+5/8`: a line that starts inside bar 15, where the sheet breaks it (with `split:`)
+            spec['systems'] = [[int(b.partition('+')[0]) for b in page.split()] for page in value.split('|')]
+            spec['split_starts'] = {int(b.partition('+')[0]) for b in value.split() if '+' in b}
         elif key == 'hide-empty-staves':
             spec['hide_empty'] = True
         elif key == 'show-tempo':
@@ -170,6 +180,12 @@ def read(song_dir):
             spec['bar_numbers'] = value.strip()
         elif key == 'footer':
             spec['footer'] = value.strip()
+        elif key == 'split':
+            for item in value.split(','):
+                bar, at = item.strip().split('+')
+                spec.setdefault('splits', []).append((int(bar), Fraction(at)))
+        elif key == 'multirests':
+            spec['multirests'] = True
         elif key == 'brace':
             spec['brace'] = True
         elif key == 'marks':

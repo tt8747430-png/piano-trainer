@@ -34,6 +34,9 @@ def values(spec=None):
             v[f'{side}FooterC'] = spec['footer']
             v[f'{side}FooterL'] = ''
             v[f'{side}FooterR'] = ''
+    if spec.get('multirests'):
+        v['createMultiMeasureRests'] = '1'
+        v['minEmptyMeasures'] = '2'
     if spec.get('hide_empty'):
         v['hideEmptyStaves'] = '1'
         v['dontHideStavesInFirstSystem'] = '1'

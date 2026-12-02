@@ -231,3 +231,9 @@ by hand.
   syllable (bars 1-4, beat by beat, as beamed by hand) and flags the rest; its notes, all written in, carried no
   beams, so `beamed:` could not show them. Entered notes now carry beams (MuseScore's grouping, or `beat-beams`),
   and a sung bar is flagged unless the sheet beams it.
+- **What the builder could not print.** Song 41 (from its sheet alone) needed a subtitle, credits on three lines, rests
+  of several bars counted as one, tenuto marks, a segno and Fine written as text, "1." and "2." over the endings, and a
+  Fine at a bar split by a repeat; each is now a `match.txt` line (`subtitle:`, ` / ` in a credit, `multirests`,
+  `marks: … tenuto`, `text: … %`, `text: … Fine`), and the parts take the articulations.
+- **A line that would not fit.** Song 41's third line (bars 10-13, the endings and the men's echo) ran past the page
+  width at the house size, and MuseScore moved bar 13 to a line of its own: `spatium: 1.4` keeps the sheet's lines.

@@ -125,11 +125,20 @@ def lyrics_mscx(staff, voice, block, nums, clear=True, held_chords=None, lined=(
 
 
 def mark_split(score, spec):
-    """The second half of a bar split for a repeat is not counted, as the sheet numbers it (MuseScore reads it from
-    MusicXML as a bar of its own)."""
+    """The second half of a bar split for a repeat or a line's end is not counted, as the sheet numbers it (MuseScore
+    reads it from MusicXML as a bar of its own)."""
+    staffs = staves(score)
+    for bar, at in sorted(spec.get('splits', [])):
+        top = staffs[0].findall('Measure')
+        k = bar_numbers(top, spec.get('count_pickup')).index(bar)
+        for st in staffs:
+            m = st.findall('Measure')[k + 1]
+            if m.find('irregular') is None:
+                el = ET.Element('irregular')
+                el.text = '1'
+                m.insert(0, el)
     if not spec.get('repeat') or not spec['repeat'][1]:
         return
-    staffs = staves(score)
     for st in staffs:
         for m in st.findall('Measure')[1:]:
             if m.get('len') and m.find('startRepeat') is not None:
@@ -170,11 +179,11 @@ def layout_mscx(score, spec):
                 if t.findtext('style') != 'title' and ''.join(t.find('text').itertext()).strip().isdigit():
                     vb.remove(t)
             break
-    for role in ('composer', 'lyricist'):
+    for role in ('composer', 'lyricist', 'subtitle'):
         if not spec.get(role):
             continue
         vb = next(score.iter('VBox'))
-        styles = {'composer': ('composer',), 'lyricist': ('lyricist', 'poet')}[role]
+        styles = {'composer': ('composer',), 'lyricist': ('lyricist', 'poet'), 'subtitle': ('subtitle',)}[role]
         texts = [t for t in vb.findall('Text') if t.findtext('style') in styles]
         if texts:
             t = texts[0]
@@ -188,7 +197,7 @@ def layout_mscx(score, spec):
         else:
             t = ET.SubElement(vb, 'Text')
             # MuseScore 4 names the words' author's style "poet" (a "lyricist" text is dropped on reading: song 11)
-            ET.SubElement(t, 'style').text = {'composer': 'composer', 'lyricist': 'poet'}[role]
+            ET.SubElement(t, 'style').text = {'composer': 'composer', 'lyricist': 'poet', 'subtitle': 'subtitle'}[role]
             tx = ET.SubElement(t, 'text')
         tx.text = spec[role]
     staffs = staves(score)
@@ -198,7 +207,6 @@ def layout_mscx(score, spec):
         for off in ly.findall('offset'):
             ly.remove(off)
     clamp_lines(staffs)
-    repeat_marks(staffs)
     first = staffs[0]
     measures = first.findall('Measure')
     nums = bar_numbers(measures, spec.get('count_pickup'))
@@ -216,14 +224,22 @@ def layout_mscx(score, spec):
         starts = {}
         for pi, page in enumerate(spec['systems']):
             for si, bar in enumerate(page):
-                starts[bar] = 'page' if si == 0 and pi > 0 else 'line'
+                if bar not in spec.get('split_starts', ()):
+                    starts[bar] = 'page' if si == 0 and pi > 0 else 'line'
         for k, (m, n) in enumerate(zip(measures, nums)):
             nxt = nums[k + 1] if k + 1 < len(nums) else None
-            if nxt in starts and nxt != n:
+            if nxt == n and n in spec.get('split_starts', ()):
+                # a line that starts inside a bar the sheet breaks (`systems: … 15+5/8`)
+                br = ET.Element('LayoutBreak')
+                ET.SubElement(br, 'subtype').text = 'line'
+                m.insert(0, br)
+            elif nxt in starts and nxt != n:
                 br = ET.Element('LayoutBreak')
                 ET.SubElement(br, 'subtype').text = starts[nxt]
                 m.insert(0, br)
-    by_bar = {n: m for m, n in zip(measures, nums)}
+    by_bar = {}
+    for m, n in zip(measures, nums):
+        by_bar.setdefault(n, m)  # a split bar's texts stand on its first part (song 41: Fine at bar 41's repeat)
     if spec['segno']:
         for m in measures:
             for mk in m.findall('Marker'):
@@ -242,6 +258,7 @@ def layout_mscx(score, spec):
         inner.text = t['text'].replace('%', '\U0001D10B')
         at = next((k for k, el in enumerate(v) if el.tag in ('Chord', 'Rest')), len(v))
         v.insert(at, st)
+    repeat_marks(staffs)
     if not spec.get('beams'):
         unbeam(staffs, sung_bars(staffs, spec))
     # Ties and slurs the sheet draws dashed (one verse holds where another sings on), in every staff of those bars.
@@ -309,8 +326,8 @@ JUMPS = {'dc al fine': ('start', 'fine', ''), 'ds al fine': ('segno', 'fine', ''
 
 
 def repeat_marks(staffs):
-    """Fine and D.C. or D.S. al Fine or al Coda, which a file's MusicXML brings as plain words over a beat, made the
-    marks MuseScore plays and sets at the bar's end, as the sheets print them (song 40)."""
+    """Fine, a segno and D.C. or D.S. al Fine or al Coda, which a file's MusicXML brings as plain words over a beat
+    (song 40) or a `text:` line writes (song 41), made the marks MuseScore plays, set where the sheets print them."""
     for k, m in enumerate(staffs[0].findall('Measure')):
         for st in staffs:
             sm = st.findall('Measure')[k]
@@ -318,7 +335,14 @@ def repeat_marks(staffs):
                 for el in v.findall('StaffText'):
                     words = ''.join(el.find('text').itertext()).strip()
                     key = ' '.join(words.lower().replace('.', ' ').replace('d c', 'dc').replace('d s', 'ds').split())
-                    if key == 'fine':
+                    if key == '\U0001d10b':
+                        # a segno written as text (`text: 14 above %`), the mark the D.S. returns to
+                        mark = ET.Element('Marker')
+                        ET.SubElement(mark, 'style').text = 'repeat_left'
+                        ET.SubElement(ET.SubElement(mark, 'text'), 'sym').text = 'segno'
+                        ET.SubElement(mark, 'label').text = 'segno'
+                        ET.SubElement(mark, 'markerType').text = 'segno'
+                    elif key == 'fine':
                         mark = ET.Element('Marker')
                         ET.SubElement(mark, 'style').text = 'Repeat Text Right'
                         ET.SubElement(mark, 'text').text = words
@@ -401,6 +425,9 @@ def chord_at(measure, at, voice=0):
     return None
 
 
+ORDER_PLACE = {name: (k // 2, k % 2) for names in ORDER.values() for k, name in enumerate(names)}
+
+
 def marks_mscx(score, spec, nums):
     """Dynamics, hairpins, fermatas and texts on the top staff, where the sheet prints them."""
     staffs = staves(score)
@@ -444,6 +471,24 @@ def marks_mscx(score, spec, nums):
             loc = ET.SubElement(pv, 'location')
             ET.SubElement(loc, 'fractions').text = f'-{length.numerator}/{length.denominator}'
             ev.insert(list(ev).index(et) if et is not None else len(ev), end_sp)
+        elif what.split('/')[0] == 'tenuto':
+            # On every voice's note at that point (tenuto/Bass: that voice's alone), above the upper voice of a
+            # staff and below the lower, as printed (song 41, bar 29)
+            only = what.split('/')[1] if '/' in what else None
+            for si, st_ in enumerate(staffs):
+                for m2, n2 in zip(st_.findall('Measure'), nums):
+                    if n2 != mk['bar']:
+                        continue
+                    for vi, v2 in enumerate(m2.findall('voice')[:2]):
+                        if only is not None and ORDER_PLACE.get(only) != (si, vi):
+                            continue
+                        t2 = chord_at(m2, mk['at'], vi)
+                        if t2 is None or t2.tag != 'Chord' or t2.find('Articulation') is not None:
+                            continue
+                        a = ET.Element('Articulation')
+                        ET.SubElement(a, 'subtype').text = 'articTenutoAbove' if vi == 0 else 'articTenutoBelow'
+                        t2.insert(0, a)
+                    break
         elif what.split('/')[0] == 'fermata':
             # On every staff of the bar, over the top voice and under the lower, as printed; or over one voice
             # (fermata/Bass: the voice's place on the two staves, its staff's upper or lower voice).

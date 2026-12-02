@@ -330,6 +330,25 @@ def marks(main_staffs, part_staff, track):
         v.insert(list(v).index(target), el)
 
 
+def articulations(main_staffs, part_staff, track):
+    """The part's articulations (tenuto) as its voice's in the score, placed over its one voice (song 41)."""
+    own = {tt: el for el, tt, k in staff_events(main_staffs[track // 4], track % 4) if el.tag == 'Chord'}
+    for el, tt, k in staff_events(part_staff, 0):
+        if el.tag != 'Chord':
+            continue
+        for a in el.findall('Articulation'):
+            el.remove(a)
+        src = own.get(tt)
+        for a in (src.findall('Articulation') if src is not None else []):
+            a = copy.deepcopy(a)
+            for e in a.findall('eid') + a.findall('linkedTo'):
+                a.remove(e)
+            sub = a.find('subtype')
+            if sub is not None:
+                sub.text = sub.text.replace('Below', 'Above')
+            el.insert(0, a)
+
+
 def header(main_score, part_score, name):
     """The part's title frame as the score's (title, composer, words' author), with the part's name."""
     main_box = next(main_score.iter('VBox'), None)
@@ -402,6 +421,7 @@ def apply(files, spec):
         system_marks(main[0], part)
         header(main_score, score, score.findtext('name') or n.split('/')[1].split('_', 1)[1].replace('_', ' '))
         marks(main, part, track)
+        articulations(main, part, track)
         if not spec.get('beams'):
             unbeam([part], sung_bars(main, spec))
         if spec['hide_tempo']:

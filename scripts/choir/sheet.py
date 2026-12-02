@@ -52,6 +52,13 @@ def structure_xml(score, spec):
             for snd in d.findall('sound'):
                 if snd.get('tempo'):
                     snd.set('tempo', str(spec['tempo']))
+    for bar, at in spec.get('splits', []):
+        # a bar the sheet breaks over a line's end, its second part on the next line (song 42, bar 15)
+        for part in score.findall('part'):
+            measures = part.findall('measure')
+            nums = numbered(measures, spec.get('count_pickup'))
+            div = int(next(a.findtext('divisions') for a in part.iter('attributes') if a.findtext('divisions')))
+            split_bar(part, measures[nums.index(bar)], at * 4, div)
     for start, at, end in spec.get('repeats', []):
         repeat_xml(score, spec, start, at * 4, end)  # at: from a fraction of a whole note to beats (quarters)
     if spec.get('endings'):
@@ -154,11 +161,60 @@ def ending_xml(score, spec, first, last, number, closed):
         if left is None:
             left = ET.Element('barline', location='left')
             a.insert(0, left)
-        ET.SubElement(left, 'ending', number=number, type='start')
+        ET.SubElement(left, 'ending', number=number, type='start').text = f'{number}.'  # "1.", as printed
         right = right_barline(b)
         rep = right.find('repeat')
         stop = ET.Element('ending', number=number, type='stop' if closed else 'discontinue')
         right.insert(list(right).index(rep) if rep is not None else len(right), stop)
+
+
+def split_bar(part, first, at, div):
+    """A bar split at `at` (quarters from its start): what sounds from there on goes to a new bar after it, sharing
+    its number (a repeat that starts inside a bar, or a bar the sheet breaks over a line's end); the new bar."""
+    second = ET.Element('measure', number=first.get('number') + 'X', implicit='yes')
+    t = Fraction(0)
+    keep, move = [], []
+    for el in list(first):
+        if el.tag == 'backup':
+            t -= Fraction(int(el.findtext('duration')), div)
+            continue
+        if el.tag == 'forward':
+            t += Fraction(int(el.findtext('duration')), div)
+            continue
+        if el.tag == 'note':
+            if el.find('chord') is None:
+                start_t = t
+                t += Fraction(int(el.findtext('duration') or 0), div)
+            (move if start_t >= at else keep).append(el)
+        elif el.tag in ('attributes', 'print'):
+            keep.append(el)
+        else:
+            keep.append(el)
+    for el in list(first):
+        first.remove(el)
+    def rebuild(m, els, length):
+        # Notes in voice order, each voice from the bar's start.
+        voices = {}
+        for el in els:
+            if el.tag == 'note':
+                voices.setdefault((el.findtext('staff') or '1', el.findtext('voice') or '1'), []).append(el)
+            else:
+                m.append(el)
+        for k, (key, ns) in enumerate(voices.items()):
+            if k:
+                bk = ET.SubElement(m, 'backup')
+                ET.SubElement(bk, 'duration').text = str(int(length * div))
+            for n in ns:
+                m.append(n)
+    rebuild(first, keep, at)
+    # The second bar is as long as its first voice's notes.
+    first_voice = (move[0].findtext('staff') or '1', move[0].findtext('voice') or '1') if move else None
+    length2 = sum((Fraction(int(n.findtext('duration') or 0), div) for n in move if n.find('chord') is None
+                   and (n.findtext('staff') or '1', n.findtext('voice') or '1') == first_voice), Fraction(0))
+    rebuild(second, move, length2)
+    idx = list(part).index(first)
+    part.insert(idx + 1, second)
+    return second
 
 
 def repeat_xml(score, spec, start, at, end):
@@ -169,53 +225,11 @@ def repeat_xml(score, spec, start, at, end):
         first = measures[nums.index(start)]
         if at:
             # Split the bar: what sounds from `at` on goes to a new bar that the repeat opens.
-            second = ET.Element('measure', number=first.get('number') + 'X', implicit='yes')
-            t = Fraction(0)
-            keep, move = [], []
-            for el in list(first):
-                if el.tag == 'backup':
-                    t -= Fraction(int(el.findtext('duration')), div)
-                    continue
-                if el.tag == 'forward':
-                    t += Fraction(int(el.findtext('duration')), div)
-                    continue
-                if el.tag == 'note':
-                    if el.find('chord') is None:
-                        start_t = t
-                        t += Fraction(int(el.findtext('duration') or 0), div)
-                    (move if start_t >= at else keep).append(el)
-                elif el.tag in ('attributes', 'print'):
-                    keep.append(el)
-                else:
-                    keep.append(el)
-            for el in list(first):
-                first.remove(el)
-            def rebuild(m, els, length):
-                # Notes in voice order, each voice from the bar's start.
-                voices = {}
-                for el in els:
-                    if el.tag == 'note':
-                        voices.setdefault((el.findtext('staff') or '1', el.findtext('voice') or '1'), []).append(el)
-                    else:
-                        m.append(el)
-                for k, (key, ns) in enumerate(voices.items()):
-                    if k:
-                        bk = ET.SubElement(m, 'backup')
-                        ET.SubElement(bk, 'duration').text = str(int(length * div))
-                    for n in ns:
-                        m.append(n)
-            rebuild(first, keep, at)
-            # The second bar is as long as its first voice's notes.
-            first_voice = (move[0].findtext('staff') or '1', move[0].findtext('voice') or '1') if move else None
-            length2 = sum((Fraction(int(n.findtext('duration') or 0), div) for n in move if n.find('chord') is None
-                           and (n.findtext('staff') or '1', n.findtext('voice') or '1') == first_voice), Fraction(0))
-            rebuild(second, move, length2)
+            second = split_bar(part, first, at, div)
             bl = ET.Element('barline', location='left')
             ET.SubElement(bl, 'bar-style').text = 'heavy-light'
             ET.SubElement(bl, 'repeat', direction='forward')
             second.insert(0, bl)
-            idx = list(part).index(first)
-            part.insert(idx + 1, second)
         else:
             bl = ET.Element('barline', location='left')
             ET.SubElement(bl, 'bar-style').text = 'heavy-light'

@@ -1,0 +1,102 @@
+# From 041. Psalmul 139.pdf (3 pages). The choir has no MuseScore file of it: every voice is written in from the
+# sheet, at the pitch it sounds, and the song is built from the template. Verses 1 and 2 in unison (the women, then the
+# men an octave below), verses 3 and 5 in four parts, the middle section's own words for each voice, verse 4 with the
+# men in unison under the women; D.S. al Fine.
+subtitle: Cor mixt (SATB), pian şi flaut
+lyricist: Benoni Catană
+composer: Benoni Catană / Acomp.: Iulian Teodorescu / Aranj. str. 4 cor: Vladimir Cusursuz
+footer: © Folosit cu permisiune.
+key: Eb
+time: 4/4
+multirests
+spatium: 1.4
+beams
+systems: 1 7 10 14 | 18 22 25 28 | 32 35 38 44 47
+repeat: 5 12, 22 37, 41+3/4 49
+ending: 12 1, 13 2
+marks: 4+7/8 mf, 12+7/8 mf, 14 f, 22 p, 29 mf, 29 tenuto, 29+1/2 tenuto
+text: 5 above Strofa 1 SA
+text: 5 above Strofa 2 TB
+text: 14 above %
+text: 22 above italic poco a poco cresc.
+text: 41 above italic Fine
+text: 41 above unison
+text: 49 above italic D.S. al Fine
+
+[Soprano notes]
+1: @1 r:1 @2 r:1 @3 r:1 @4 r:2 r:4 r:8 Bb3:8
+1: @5 G4:8 F4:8 G4:8 Eb4:8 Ab4:4. G4:8 @6 F4:8 F4:8 G4:8 Ab4:8 G4:4. F4:8 @7 Eb4:8 D4:8 Eb4:8 C4:8 F4:4. Eb4:8 @8 D4:8 D4:8 Eb4:8 F4:8 G4:4. Bb3:8
+1: @9 G4:8 F4:8 G4:8 Eb4:8 Ab4:4. G4:8 @10 F4:8 F4:8 G4:8 Ab4:8 G4:4. F4:8 @11 Eb4:8 D4:8 Eb4:8 C4:8 F4:4. Eb4:8 @12 D4:8 D4:8 Eb4:8 F4:8 Eb4:4. r:8 @13 r:1
+1: @14 Bb4:8. Bb4:16 Bb4:8 Bb4:8 Eb5:4 D5:8 C5:8 @15 Bb4:8. Bb4:16 Bb4:8 C5:8 G4:4. F4:8 @16 Eb4:8. Eb4:16 Eb4:8 Eb4:8 F4:8. F4:16 Eb4:8 F4:8 @17 G4:2 F4:2
+1: @18 Bb4:8. Bb4:16 Bb4:8 Bb4:8 Eb5:4 D5:8 C5:8 @19 Bb4:8. Bb4:16 Bb4:8 C5:8 G4:4. F4:8 @20 Eb4:8. Eb4:16 Eb4:8 Eb4:8 F4:8. F4:16 Eb4:8 D4:8 @21 Eb4:2 Eb4:2
+1: @22 G4:2~ G4:8 Ab4:8 G4:8 F4:8 @23 Eb4:1 @24 Bb4:2 Ab4:8 Bb4:8 Ab4:8 G4:8 @25 F4:1 @26 Bb4:2~ Bb4:8 C5:8 Bb4:8 Ab4:8 @27 G4:2~ G4:8 Ab4:8 G4:8 F4:8
+1: @28 Eb4:4 F4:4 G4:4 Eb4:4 @29 F4:2 Bb4:2 @30 G4:2~ G4:8 Ab4:8 G4:8 F4:8 @31 Eb4:1
+1: @32 G4:2 Ab4:8 Bb4:8 Ab4:8 G4:8 @33 F4:1 @34 Bb4:2~ Bb4:8 Bb4:8 C5:8 D5:8 @35 Eb5:2. D5:8 C5:8 @36 Bb4:8 Ab4:8 G4:8 Ab4:8 G4:4 F4:4 @37 Eb4:2. r:4
+1: @38 r:1 @39 r:1 @40 r:1 @41 r:2 r:4 r:8 Bb3:8 @42 G4:8 F4:8 G4:8 Eb4:8 Ab4:4. G4:8 @43 F4:8 F4:8 G4:8 Ab4:8 G4:4. F4:8
+1: @44 Eb4:8 D4:8 Eb4:8 C4:8 F4:4. Eb4:8 @45 D4:8 D4:8 Eb4:8 F4:8 G4:4. Bb3:8 @46 G4:8 F4:8 G4:8 Eb4:8 Ab4:4. G4:8
+1: @47 F4:8 F4:8 G4:8 Ab4:8 G4:4. F4:8 @48 Eb4:8 D4:8 Eb4:8 C4:8 F4:4. Eb4:8 @49 D4:8 D4:8 Eb4:8 F4:8 Eb4:2
+
+[Alto notes]
+1: @1 r:1 @2 r:1 @3 r:1 @4 r:2 r:4 r:8 u:8
+1: @5 u:8 u:8 u:8 u:8 u:4. u:8 @6 u:8 u:8 u:8 u:8 u:4. u:8 @7 u:8 u:8 u:8 u:8 u:4. u:8 @8 u:8 u:8 u:8 u:8 u:4. u:8
+1: @9 u:8 u:8 u:8 u:8 u:4. u:8 @10 u:8 u:8 u:8 u:8 u:4. u:8 @11 u:8 u:8 u:8 u:8 u:4. u:8 @12 u:8 u:8 u:8 u:8 u:4. r:8 @13 r:1
+1: @14 G4:8. G4:16 F4:8 F4:8 Eb4:4 Eb4:8 Eb4:8 @15 D4:8. D4:16 D4:8 D4:8 D4:4. D4:8 @16 C4:8. C4:16 C4:8 C4:8 D4:8. D4:16 C4:8 D4:8 @17 Eb4:2 D4:2
+1: @18 G4:8. G4:16 F4:8 F4:8 Eb4:4 Eb4:8 Eb4:8 @19 D4:8. D4:16 D4:8 D4:8 D4:4. D4:8 @20 C4:8. C4:16 C4:8 C4:8 C4:8. C4:16 Bb3:8 Ab3:8 @21 Bb3:2 Bb3:2
+1: @22 Eb4:8 F4:8 Eb4:8 D4:8 Eb4:2 @23 Eb4:8 F4:8 Eb4:8 D4:8 Eb4:8 C4:8 D4:8 Eb4:8 @24 F4:8 G4:8 F4:8 Eb4:8 F4:2 @25 D4:8 Eb4:8 F4:8 Eb4:8 F4:8 Ab4:8 G4:8 F4:8
+1: @26 G4:8 Ab4:8 G4:8 F4:8 E4:4 r:4 @27 G4:8 F4:8 Eb4:8 D4:8 Db4:8 F4:8 Eb4:8 D4:8 @28 C4:4 C4:4 Eb4:4 Eb4:4 @29 D4:2 D4:2
+1: @30 Eb4:8 F4:8 Eb4:8 D4:8 Eb4:2 @31 Eb4:8 F4:8 Eb4:8 D4:8 Eb4:8 C4:8 D4:8 Eb4:8
+1: @32 F4:8 G4:8 F4:8 Eb4:8 F4:2 @33 D4:8 Eb4:8 F4:8 Eb4:8 F4:8 Ab4:8 G4:8 F4:8 @34 G4:8 G4:8 Ab4:8 G4:8 F4:2 @35 Eb4:4 F4:8 G4:8 Ab4:4 Ab4:4 @36 G4:8 F4:8 Eb4:8 F4:8 Eb4:4 D4:4 @37 Bb3:2. r:4
+1: @38 r:1 @39 r:1 @40 r:1 @41 r:2 r:4 r:8 u:8 @42 u:8 u:8 u:8 u:8 u:4. u:8 @43 u:8 u:8 u:8 u:8 u:4. u:8
+1: @44 u:8 u:8 u:8 u:8 u:4. u:8 @45 u:8 u:8 u:8 u:8 u:4. u:8 @46 u:8 u:8 u:8 u:8 u:4. u:8
+1: @47 u:8 u:8 u:8 u:8 u:4. u:8 @48 u:8 u:8 u:8 u:8 u:4. u:8 @49 u:8 u:8 u:8 u:8 u:2
+
+[Tenor notes]
+1: @1 r:1 @2 r:1 @3 r:1 @4 r:1
+1: @5 G3:8 F3:8 G3:8 Eb3:8 Ab3:4. G3:8 @6 F3:8 F3:8 G3:8 Ab3:8 G3:4. F3:8 @7 Eb3:8 D3:8 Eb3:8 C3:8 F3:4. Eb3:8 @8 D3:8 D3:8 Eb3:8 F3:8 G3:4. Bb2:8
+1: @9 G3:8 F3:8 G3:8 Eb3:8 Ab3:4. G3:8 @10 F3:8 F3:8 G3:8 Ab3:8 G3:4. F3:8 @11 Eb3:8 D3:8 Eb3:8 C3:8 F3:4. Eb3:8 @12 r:2 r:4 r:8 Bb2:8 @13 D3:8 D3:8 Eb3:8 F3:8 Eb3:2
+1: @14 Bb3:8. Bb3:16 Bb3:8 Bb3:8 G3:4 G3:8 G3:8 @15 G3:8. G3:16 G3:8 G3:8 G3:4. G3:8 @16 G3:8. G3:16 G3:8 G3:8 Bb3:8. Bb3:16 Bb3:8 Bb3:8 @17 Bb3:2 Bb3:2
+1: @18 Bb3:8. Bb3:16 Bb3:8 Bb3:8 G3:4 G3:8 G3:8 @19 G3:8. G3:16 G3:8 G3:8 G3:4. G3:8 @20 G3:8. G3:16 G3:8 G3:8 Ab3:8. Ab3:16 G3:8 F3:8 @21 G3:2 G3:2
+1: @22 Bb3:4 Bb3:4 Bb3:4 Bb3:4 @23 G3:8 Ab3:8 G3:8 F3:8 G3:4 C4:4 @24 C4:4 C4:4 C4:4 C4:4 @25 Bb3:4 Bb3:4 Bb3:4 Bb3:4
+1: @26 Bb3:4 Bb3:4 G3:8 Ab3:8 G3:8 F3:8 @27 G3:4 G3:4 G3:4 G3:4 @28 Ab3:4 Ab3:4 G3:4 G3:4 @29 Bb3:2 F3:2
+1: @30 Bb3:4 Bb3:4 Bb3:4 Bb3:4 @31 G3:8 Ab3:8 G3:8 F3:8 G3:4 C4:4
+1: @32 C4:4 C4:4 C4:4 C4:4 @33 Bb3:4 Bb3:4 Bb3:4 Bb3:4 @34 Bb3:8 Bb3:8 C4:8 Bb3:8 Bb3:8 Bb3:8 C4:8 Ab3:8 @35 G3:4. C4:8 C4:4 Bb3:8 Ab3:8 @36 G3:8 G3:8 Ab3:8 Ab3:8 Bb3:2 @37 G3:2. r:4
+1: @38 r:1 @39 r:1 @40 r:1 @41 r:2 r:4 r:8 Bb2:8 @42 G3:8 Ab3:8 Bb3:8 G3:8 F3:4. G3:8 @43 Ab3:8 Ab3:8 Bb3:8 C4:8 Bb3:4. Bb3:8
+1: @44 C4:8 C4:8 Bb3:8 Bb3:8 Ab3:4. Ab3:8 @45 Bb3:8 Bb3:8 Ab3:8 Ab3:8 G3:4. Bb2:8 @46 G3:8 Ab3:8 Bb3:8 G3:8 F3:4. G3:8
+1: @47 Ab3:8 Ab3:8 Bb3:8 C4:8 B3:4. B3:8 @48 C4:8 C4:8 Bb3:8 Bb3:8 Ab3:4. Ab3:8 @49 Bb3:8 Bb3:8 Bb3:8 Ab3:8 G3:2
+
+[Bass notes]
+1: @1 r:1 @2 r:1 @3 r:1 @4 r:1
+1: @5 u:8 u:8 u:8 u:8 u:4. u:8 @6 u:8 u:8 u:8 u:8 u:4. u:8 @7 u:8 u:8 u:8 u:8 u:4. u:8 @8 u:8 u:8 u:8 u:8 u:4. u:8
+1: @9 u:8 u:8 u:8 u:8 u:4. u:8 @10 u:8 u:8 u:8 u:8 u:4. u:8 @11 u:8 u:8 u:8 u:8 u:4. u:8 @12 r:2 r:4 r:8 u:8 @13 u:8 u:8 u:8 u:8 u:2
+1: @14 Eb3:8. Eb3:16 D3:8 D3:8 C3:4 C3:8 C3:8 @15 G2:8. G2:16 G2:8 A2:8 B2:4. B2:8 @16 C3:8. C3:16 C3:8 C3:8 Bb2:8. Bb2:16 Bb2:8 Bb2:8 @17 Eb3:2 Bb2:2
+1: @18 Eb3:8. Eb3:16 D3:8 D3:8 C3:4 C3:8 C3:8 @19 G2:8. G2:16 G2:8 A2:8 B2:4. B2:8 @20 C3:8. C3:16 C3:8 C3:8 Ab2:8. Ab2:16 Bb2:8 Bb2:8 @21 Eb3:2 Eb3:2
+1: @22 Eb3:4 Eb3:4 Eb3:4 D3:4 @23 C3:1 @24 F3:4 F3:4 F3:4 F3:4 @25 F3:8 Eb3:8 D3:8 C3:8 Bb2:2
+1: @26 Db3:4 Db3:4 C3:4 C3:4 @27 B2:4 B2:4 Bb2:4 Bb2:4 @28 Ab2:4 F2:4 Bb2:4 Bb2:4 @29 Bb2:2 Bb2:2
+1: @30 Eb3:4 Eb3:4 Eb3:4 D3:4 @31 C3:1
+1: @32 F3:4 F3:4 F3:4 F3:4 @33 F3:8 Eb3:8 D3:8 C3:8 Bb2:2 @34 Eb3:2 D3:4 D3:4 @35 C3:4 D3:8 Eb3:8 F3:4 F3:4 @36 G3:8 G3:8 Ab3:8 Ab3:8 Ab3:4 Bb2:4 @37 Eb3:2. r:4
+1: @38 r:1 @39 r:1 @40 r:1 @41 r:2 r:4 r:8 u:8 @42 u:8 u:8 u:8 u:8 u:4. u:8 @43 u:8 u:8 u:8 u:8 u:4. u:8
+1: @44 u:8 u:8 u:8 u:8 u:4. u:8 @45 u:8 u:8 u:8 u:8 u:4. u:8 @46 u:8 u:8 u:8 u:8 u:4. u:8
+1: @47 u:8 u:8 u:8 u:8 u:4. u:8 @48 u:8 u:8 u:8 u:8 u:4. u:8 @49 u:8 u:8 u:8 u:8 u:2
+
+[Soprano]
+1: @4 1.Cu @5 Ti -- ne nu sunt sin -- gur, @6 Doam -- ne, ori -- ce-ar fi, Căci @7 Tu mă cer -- ce -- tezi de-a -- @8 proa -- pe şi mă ştii, Tu @9 ştii când stau pe loc sau @10 când la drum por -- nesc, Pă -- @11 trunzi în gân -- dul meu cu @12 Du -- hul Tău ce -- resc!
+2: @5 ştii cu -- vân -- tul meu 'na -- @6 in -- te de-al ros -- ti, Cu @7 drag mă în -- con -- jori prin @8 har să pot tră -- i, Eu @9 nu pot să cu -- prind în -- @10 ţe -- lep -- ciu -- nea Ta, Dar @11 vreau să Te slă -- vesc cât
+1: @14 3.Un -- de pot fu -- gi să m-as -- @15 cund de fa -- ţa Ta? În @16 ce -- ruri sau la mar -- gi -- ne de @17 ma -- re? @18 Chiar şi-n a -- dân -- cimi de mor -- @19 mânt mă vei a -- fla, În @20 bez -- na lu -- mii Tu eşti al meu @21 Soa -- re!
+2: @14 5.Ni -- mi -- ceş -- te, Doam -- ne, tot @15 pla -- nul ce -- lui rău Şi @16 u -- ra ce-o a -- ra -- tă pen -- tru @17 Ti -- ne! @18 Prea -- mă -- rit să fi -- e în @19 veci Nu -- me -- le Tău, Drep -- @20 ta -- tea Ta şi fap -- te -- le-Ţi di -- @21 vi -- ne!
+1: @41 4.Când @42 nu e -- ram năs -- cut ști -- @43 ai vi -- a -- ța mea, Cu @44 dra -- gos -- te de-a -- tunci mai @45 scris în car -- tea Ta. O, @46 cât de ne -- pă -- truns e @47 pla -- nul Tău di -- vin, A @48 Ta e via -- ța mea și @49 Ți -- e Ți-o în -- chin!
+
+[Soprano above]
+1: @22 Tu m-ai în -- toc -- @23 mit, @24 Tu _ m-ai ză -- mis -- @25 lit, @26 Tu ai fost me -- @27 reu cu mi -- ne @28 Dum -- ne -- zeu şi @29 Ta -- tă, @30 Fii în veci slă -- @31 vit, @32 Veş _ -- nic prea -- mă -- @33 rit, @34 Căci Tu m-ai zi -- @35 dit o făp -- @36 tu -- ră mi -- nu -- na _ -- @37 tă!
+
+[Alto]
+1: @22 Tu m-ai în -- toc -- mit, @23 Tu m-ai în -- toc -- mit, prin ha -- rul @24 Tău m-ai ză -- mis -- lit, @25 Tu m-ai în -- toc -- mit, m-ai ză -- mis -- @26 lit, ai fost me -- reu, @27 Tu ai fost me -- reu cu mi -- ne @28 Dum -- ne -- zeu şi @29 Ta -- tă,
+1: @30 Fii în veci slă -- vit, @31 fii în veci slă -- vit şi veş -- nic, @32 veş -- nic prea -- mă -- rit. @33 Fii în veci slă -- vit şi veş -- nic, @34 veş -- nic prea -- mă -- rit, @35 Tu m-ai zi -- dit făp -- @36 tu -- ră mi -- nu -- na _ -- @37 tă!
+
+[Tenor above]
+2: @12 2.Tu @13 via -- ţă voi a -- vea!
+1: @22 Tu m-ai în -- toc -- @23 mit, m-ai în -- toc -- mit şi @24 Tu m-ai ză -- mis -- @25 lit, m-ai ză -- mis -- @26 lit, căci Tu ai fost şi @27 pen -- tru mi -- ne @28 Dum -- ne -- zeu şi @29 Ta -- tă,
+1: @30 Fii în veci slă -- @31 vit, în veci slă -- vit şi @32 veş -- nic prea -- mă -- @33 rit şi veş -- nic, @34 veş -- nic prea -- mă -- rit, Tu m-ai zi -- @35 dit, zi -- dit o făp -- @36 tu -- ră mi -- nu -- na -- @37 tă!
+
+[Bass]
+1: @22 Tu m-ai în -- toc -- @23 mit, @24 Tu m-ai ză -- mis -- @25 lit, m-ai ză -- mis -- lit, @26 Tu ai fost şi @27 pen -- tru mi -- ne @28 Dum -- ne -- zeu şi @29 Ta -- tă,
+1: @30 Fii în veci slă -- @31 vit, @32 Veş -- nic prea -- mă -- @33 rit, în veci slă -- vit. @34 Tu m-ai zi -- @35 dit, m-ai zi -- dit făp -- @36 tu -- ră mi -- nu -- na _ -- @37 tă!
