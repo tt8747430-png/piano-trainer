@@ -435,3 +435,6 @@ by hand.
 - **A wizard's German placeholders.** Song 95's file keeps MuseScore's "Untertitel" and "Komponist / Arrangeur"
   credits; they are placeholders like "Text" and now go. Its full file has no words: the altos' file has them, without
   diacritics; the words were written in from the sheet, the men's echo ("I-sus", "lă-u-dăm") in italics.
+- **Another song's files in a folder.** Song 96's folder held song 98's MuseScore file and sheet, and song 96 was
+  "built" from them. They were moved to 98's folder and 96 written in from its scan. Check that a folder's files
+  carry its song's title before building from them.
