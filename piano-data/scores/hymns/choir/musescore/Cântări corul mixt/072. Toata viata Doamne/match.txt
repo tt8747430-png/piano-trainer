@@ -1,0 +1,15 @@
+# From 072. Toată viața Doamne.pdf (1 page, a scan). The choir's full file holds the four voices and no words: the
+# four verses are written in from the sheet. The sheet counts the pickup as bar 1.
+# The sheet marks the second verse "(Solo)" beside its number.
+title: 72 Toată viața Doamne
+composer: B.C.
+count-pickup
+systems: 1 5 9 13
+slur: Soprano 4 +1/2, Soprano 5 +1/2, Soprano 10 +1/2, Soprano 11 +1/2, Soprano 14 +1/2, Soprano 15 +1/2, Alto 5 +1/2
+slur: Bass 10 +1/2, Bass 11 +1/2, Bass 14 +1/2, Bass 15 +1/2
+
+[Soprano]
+1: @1 1.Toa -- tă @2 via -- ţa, Doam -- ne nu -- mai pen -- tru @3 Ti _ -- ne aş cân -- @4 ta, _ _ aş cân -- @5 ta, _ _ Aş cân -- @6 ta cu toa -- te stru -- ne -- le din @7 mi _ -- ne, Ca şi @8 Da -- vid _ aş cân -- @9 ta, Aş cân -- @10 ta, _ _ aş cân -- @11 ta, _ _ Ca şi @12 Da -- vid _ aş cân -- @13 ta, Aş cân -- @14 ta, _ _ aş cân -- @15 ta, _ _ Toa -- tă @16 via -- ţa _ aş cân -- @17 ta!
+2: @1 2.Toa -- tă @2 via -- ţa, pen -- tru cei de lân -- gă @3 mi _ -- ne m'aş ru -- @4 ga, _ _ m'aş ru -- @5 ga, _ _ Să se'n -- @6 toar -- că să te ca -- u -- te pe @7 Ti _ -- ne, Ca şi @8 Moi -- se _ m'aş ru -- @9 ga, M'aş ru -- @10 ga, _ _ m'aş ru -- @11 ga, _ _ Ca şi @12 Moi -- se _ m'aş ru -- @13 ga, M'aş ru -- @14 ga, _ _ m'aş ru -- @15 ga, _ _ Toa -- tă @16 via -- ţa _ m'aş ru -- @17 ga!
+3: @1 3.Toa -- tă @2 via -- ţa, Doam -- ne aş pri -- vi la @3 Ti _ -- ne aş pri -- @4 vi, _ _ aş pri -- @5 vi, _ _ Fru -- mu -- @6 se -- ţea Ta s'o pot a -- du -- ce'n @7 mi _ -- ne, Ca I -- @8 oan te'aş _ tot pri -- @9 vi, Te'aş pri -- @10 vi, _ _ Te'aş pri -- @11 vi, _ _ Ca I -- @12 oan te'aş _ tot pri -- @13 vi, Te'aş pri -- @14 vi, _ _ Te'aş pri -- @15 vi, _ _ Toa -- tă @16 via -- ţa _ Te'aş pri -- @17 vi!
+4: @1 4.Pu -- ne @2 Doam -- ne Du -- hul Tău Cel Sfânt în @3 mi _ -- ne, să pot @4 plân -- ge, _ să pot @5 plân -- ge, _ Pen -- tru @6 lu -- mea ca -- re pie -- re fă -- ră @7 Ti _ -- ne, Să pot @8 plân -- ge _ ca I -- @9 sus, Să pot @10 plân _ -- ge, Să pot @11 plân _ -- ge, Să pot @12 plân -- ge _ ca I -- @13 sus, Să pot @14 plân _ -- ge, să pot @15 plân _ -- ge, Du -- pă @16 Ti -- ne _ scump I -- @17 sus!
