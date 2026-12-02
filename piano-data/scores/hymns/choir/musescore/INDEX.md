@@ -135,7 +135,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 102 | Stau și mă-ntreb dacă eu sunt lumină (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 2 |  | – |
 | 103 | Am fost acolo | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Casatorie/Cantarea cantarilor (1 subfolders) | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 4 |  | – |
-|  | Casatorie/Domnul nostru cel bun | Done: as printed (matched to its PDF) | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 |  |  | – |
+|  | Casatorie/Domnul nostru cel bun | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Casatorie/Har ceresc | Done: as printed (matched to its PDF) | 1 | 2 staves, voices 2/2, 18 bars, `Har ceresc.mscz` | no | – | Soprano, Alto, Tenor, Bass | 1 |  |  | piano |
 |  | Casatorie/O Doamne Te rugam (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | Soprano, Alto, Tenor, Bass | 3 |  |  | – |
 |  | Colinde/(11.)Slava Lui Dumnezeu (1 subfolders) | Single voices only, no full score | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 |  |  | – |

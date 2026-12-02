@@ -246,6 +246,13 @@ def layout_mscx(score, spec):
     first = staffs[0]
     measures = first.findall('Measure')
     nums = bar_numbers(measures, spec.get('count_pickup'))
+    if spec.get('bar_one_unnumbered'):
+        for m, n in zip(measures, nums):
+            if n == 1:
+                mode = ET.Element('measureNumberMode')
+                mode.text = '2'  # hidden
+                m.insert(0, mode)
+                break
     if spec.get('count_pickup'):
         # The pickup counts as bar 1; a split bar later on stays uncounted.
         for st in staffs:

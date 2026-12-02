@@ -271,12 +271,17 @@ def melismas(part_staff, copied, unslurred=()):
 
 
 def layout(main_staff, part_staff):
-    """A part's lines and pages as the main score's: the same bars start each line and page."""
+    """A part's lines and pages as the main score's: the same bars start each line and page, the same numbers."""
     for mm, pm in zip(main_staff.findall('Measure'), part_staff.findall('Measure')):
         for b in pm.findall('LayoutBreak'):
             pm.remove(b)
         for i, b in enumerate(mm.findall('LayoutBreak')):
             pm.insert(i, copy.deepcopy(b))
+        # a bar's number hidden or shown as the score's (`bar-one-unnumbered`)
+        for b in pm.findall('measureNumberMode'):
+            pm.remove(b)
+        for b in mm.findall('measureNumberMode'):
+            pm.insert(0, copy.deepcopy(b))
 
 
 def system_marks(main_staff, part_staff):

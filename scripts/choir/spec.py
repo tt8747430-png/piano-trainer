@@ -42,6 +42,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        them under it (by default the file's place stays: a men's echo between the
                                        staves)
     bar-numbers: every                 a number over every bar (`2`: every second; by default only at a line's start)
+    bar-one-unnumbered                 bar 1 (after a pickup) printed without its number, as a MuseScore 2 sheet
+                                       numbers every bar but the first (Casatorie)
     solo: Duet 1, Duet 2               voices on a staff of their own above the choir (a duet or a solo), their
                                        notes in `[Duet 1 notes]` blocks (as the choir's), the staff hidden in the
                                        lines where they rest, a part for each
@@ -288,6 +290,8 @@ def read(song_dir):
             spec['texts'].append(dict(bar=int(bar), at=Fraction(at) if at else Fraction(0), place=place,
                                       bold='bold' in flags, italic='italic' in flags,
                                       text=' '.join(words[2 + len(flags):])))
+        elif key == 'bar-one-unnumbered':
+            spec['bar_one_unnumbered'] = True
         elif key == 'verse-labels':
             spec['verse_labels'] = dict((int(n), t.strip()) for n, t in (v.strip().split(None, 1) for v in value.split(',')))
         elif key == 'show-names':

@@ -1,0 +1,12 @@
+# From "Domnul nostru Cel bun.pdf" (1 page, the choir's MuseScore 2 print of "Domnul nostru Cel bun.mscz", the full
+# file beside the four one-voice files). A number over every bar, the staves named "S A" and "T B" as printed; the men's
+# staff's 8 over the bass clef is the file's stray "F8va": the men sing at plain bass-clef pitch, as the harmony shows.
+title: Domnul nostru Cel bun
+subtitle: - CĂSĂTORIE -
+file: Domnul nostru Cel bun.mscz
+footer: Corul bisericii Maranata Nürnberg / Fürth
+pickup
+systems: 0 5 10 13
+bar-numbers: every
+bar-one-unnumbered
+show-names: S/A, T/B

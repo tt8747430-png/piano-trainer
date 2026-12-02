@@ -515,3 +515,7 @@ by hand.
   voice does hold under the others' new words.
 - **Unisons with both stems.** Bar 18's women and the men's echo (bars 19–22) print one head with two stems; where a
   slur ends on such a note the lower voice is written out (bar 18's altos), elsewhere `u:`.
+- **A pickup the file counts, a bar 1 the sheet leaves bare.** Casatorie's "Domnul nostru Cel bun" (a MuseScore 2
+  print) starts with a half-bar pickup and numbers every bar from 2: built as it was, the pickup counted as bar 1 and
+  every line broke a bar late. `pickup` with `systems: 0 …`, and `bar-one-unnumbered` hides the "1" over the first
+  full bar, in every part too.
