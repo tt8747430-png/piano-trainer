@@ -443,3 +443,6 @@ by hand.
   voice was read without guessing (`z97/svg2notes.py` in the session's scratch). Its one misreading: a stem taken for
   a barline (bar 16). The sheet counts the second ending and the pickup into E flat as one bar (23): `split: 23+3/8`
   with the new `key-change: 23+3/8 Eb`. Prefer a vector print, when a folder has one, over reading a scan.
+- **Markup printed as words.** Song 98's file marks its refrain with a repeat marker whose text is markup
+  ("<b><font size="8"/>Refren</b>"); read back from MusicXML it became a staff text showing the markup itself. A
+  staff text written as markup now prints its words, bold where the markup was.

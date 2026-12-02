@@ -1,0 +1,13 @@
+# From 98. Ce bucurie am in Isus.pdf (1 page, a MuseScore 3 print) and the choir's file (both moved here from song
+# 96's folder; a second copy of the same PDF went).
+title: 98. Ce bucurie am în Isus
+footer: Biserica Penticostală Maranata Nürnberg/Fürth
+show-names: S/A, T/B
+show-tempo
+bar-numbers: every
+systems: 1 5 8 11 15
+beams
+double: 17
+text: 17 above bold D.C.
+text: 18 above Coda
+marks: 17 fermata, 20 fermata

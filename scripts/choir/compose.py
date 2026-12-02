@@ -168,6 +168,18 @@ def compose(s, dst, imported):
             set_text(ins, 'instrumentId', 'keyboard.piano')
             for pr in ins.iter('program'):
                 pr.set('value', '0')
+    # A text the file kept as markup written out (a repeat marker's "<b><font size="8"/>Refren</b>", read back from
+    # MusicXML as a staff text: song 98) prints as its words alone, bold where the markup was.
+    for st in score.iter('StaffText'):
+        tx = st.find('text')
+        if tx is not None and tx.text and re.search(r'<[/a-z][^>]*>', tx.text) and len(tx) == 0:
+            raw = tx.text
+            words = re.sub(r'<[^>]*>', '', raw).strip()
+            tx.text = None
+            if '<b>' in raw:
+                ET.SubElement(tx, 'b').text = words
+            else:
+                tx.text = words
     # The file's words in the house's look: its own font (song 56's Franklin Gothic, song 48's Arial Black) goes.
     for ly in score.iter('Lyrics'):
         for el in ly.findall('family') + ly.findall('size'):
