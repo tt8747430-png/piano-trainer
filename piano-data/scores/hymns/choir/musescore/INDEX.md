@@ -122,7 +122,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 88 | Isus e viu! | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 89 | Aleluia (Craciun, Paste) | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 90 | Ma iubesti tu | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 91 | Isus, minunat si indurat | Done: a part per voice | 4 | 2 staves, voices 2/1, 88 bars, `Minunat și îndurat - Bas.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 2 | 1 |  | piano |
+| 91 | Isus, minunat si indurat | Done: as printed (matched to its PDF) | 1 | 2 staves, voices 2/2, 88 bars, `91. Isus, minunat și îndurat.mscz` | yes | – | – | 2 | 1 |  | piano |
 | 92 | Hristos a inviat | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 93 | La crucea Ta | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 94 | Curand vei reveni | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
