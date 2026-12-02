@@ -43,6 +43,19 @@ def numbered(measures, count_pickup):
     return nums
 
 
+def tempo_mark(m, bpm, words):
+    """A metronome mark (a quarter = `bpm`), its word before it where printed, at the start of measure `m`."""
+    d = ET.Element('direction', placement='above')
+    if words:
+        ET.SubElement(ET.SubElement(d, 'direction-type'), 'words', {'font-weight': 'bold'}).text = words + '\u00a0'
+    mt = ET.SubElement(ET.SubElement(d, 'direction-type'), 'metronome')
+    ET.SubElement(mt, 'beat-unit').text = 'quarter'
+    ET.SubElement(mt, 'per-minute').text = str(bpm)
+    ET.SubElement(d, 'sound', tempo=str(bpm))
+    at = next((k + 1 for k, el in enumerate(m) if el.tag == 'attributes'), 0)
+    m.insert(at, d)
+
+
 def structure_xml(score, spec):
     """The tempo, repeats, endings and double barlines as printed, in every part."""
     if spec.get('tempo'):
@@ -56,14 +69,12 @@ def structure_xml(score, spec):
                     snd.set('tempo', str(spec['tempo']))
         if not found:
             # a song written in from its sheet (the template has no tempo mark): a quarter = the tempo printed
-            m = score.find('part').find('measure')
-            d = ET.Element('direction', placement='above')
-            mt = ET.SubElement(ET.SubElement(d, 'direction-type'), 'metronome')
-            ET.SubElement(mt, 'beat-unit').text = 'quarter'
-            ET.SubElement(mt, 'per-minute').text = str(spec['tempo'])
-            ET.SubElement(d, 'sound', tempo=str(spec['tempo']))
-            at = next((k + 1 for k, el in enumerate(m) if el.tag == 'attributes'), 0)
-            m.insert(at, d)
+            tempo_mark(score.find('part').find('measure'), spec['tempo'], spec.get('tempo_words', ''))
+    for bar, bpm, words in spec.get('tempo_changes', []):
+        # a new tempo later in the song (song 82's Andante), in the first part
+        measures = score.find('part').findall('measure')
+        nums = numbered(measures, spec.get('count_pickup'))
+        tempo_mark(measures[nums.index(bar)], bpm, words)
     for bar, at in sorted(spec.get('splits', []), reverse=True):
         # a bar the sheet breaks over a line's end, its second part on the next line (song 42, bar 15)
         for part in score.findall('part'):
@@ -437,8 +448,20 @@ def measure_length(m, div):
     return total
 
 
-def blank_part(part, pid):
-    """A part of rests in the bars of `part`, one treble staff, for voices written in from the sheet (a solo staff)."""
+def clef_xml(name):
+    """A MusicXML clef: G (treble) or G8 (treble with the 8 below)."""
+    c = ET.Element('clef')
+    ET.SubElement(c, 'sign').text = 'G'
+    ET.SubElement(c, 'line').text = '2'
+    if name == 'G8':
+        ET.SubElement(c, 'clef-octave-change').text = '-1'
+    return c
+
+
+def blank_part(part, pid, clefs=None):
+    """A part of rests in the bars of `part`, one treble staff, for voices written in from the sheet (a solo staff);
+    `clefs` the clef from a bar on, by the bar's number (G or G8, `solo-clef:`)."""
+    clefs = clefs or {}
     div = int(next(a.findtext('divisions') for a in part.iter('attributes') if a.findtext('divisions')))
     new = ET.Element('part', id=pid)
     for m in part.findall('measure'):
@@ -449,17 +472,23 @@ def blank_part(part, pid):
                 at = copy.deepcopy(el)
                 for x in at.findall('staves'):
                     at.remove(x)
-                clefs = at.findall('clef')
-                for c in clefs:
+                old = at.findall('clef')
+                for c in old:
                     at.remove(c)
-                if clefs:
-                    c = ET.Element('clef')
-                    ET.SubElement(c, 'sign').text = 'G'
-                    ET.SubElement(c, 'line').text = '2'
-                    at.insert(len([x for x in at if x.tag in ('divisions', 'key', 'time')]), c)
+                if old:
+                    at.insert(len([x for x in at if x.tag in ('divisions', 'key', 'time')]), clef_xml(clefs.get(1, 'G')))
                 nm.append(at)
             elif el.tag in ('print', 'barline'):
                 nm.append(copy.deepcopy(el))
+        bar = int(m.get('number', '0') or 0)
+        if bar in clefs and bar != 1:
+            at = nm.find('attributes')
+            if at is None:
+                at = ET.Element('attributes')
+                nm.insert(0, at)
+            for c in at.findall('clef'):
+                at.remove(c)
+            at.insert(len([x for x in at if x.tag in ('divisions', 'key', 'time')]), clef_xml(clefs[bar]))
         rest = ET.SubElement(nm, 'note')
         ET.SubElement(rest, 'rest', measure='yes')
         ET.SubElement(rest, 'duration').text = str(int(length * div))

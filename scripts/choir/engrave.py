@@ -543,7 +543,10 @@ def marks_mscx(score, spec, nums):
             # On every staff of the bar, over the top voice and under the lower, as printed; or over one voice
             # (fermata/Bass: the voice's place on the two staves, its staff's upper or lower voice).
             only = None
-            if '/' in what:
+            if '/' in what and what.split('/')[1] in spec.get('solo', []):
+                # a solo voice's: its staff is the score's last until compose.solo_on_top moves it (song 82)
+                only = (len(staffs) - 1, spec['solo'].index(what.split('/')[1]))
+            elif '/' in what:
                 k = next(names.index(what.split('/')[1]) for names in ORDER.values() if what.split('/')[1] in names)
                 only = (k // 2, k % 2)
             for si, st_ in enumerate(staffs):

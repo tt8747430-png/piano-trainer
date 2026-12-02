@@ -38,6 +38,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     solo: Duet 1, Duet 2               voices on a staff of their own above the choir (a duet or a solo), their
                                        notes in `[Duet 1 notes]` blocks (as the choir's), the staff hidden in the
                                        lines where they rest, a part for each
+    solo-clef: 1 G8, 105 G             the solo staff's clef from those bars (G8: treble with the 8 below, a man's
+                                       voice; G: treble), where the sheet changes it (song 82); by default G
     drop-part: 1                       a part of the choir's file the sheet does not print (an accompaniment), left out
     split: 15+5/8                      a bar the sheet breaks over a line's end, there (its second part starts the
                                        next line: `systems: … 15+5/8`); `11+5/4 counted`: the sheet numbers the
@@ -52,7 +54,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        rests left out
     time-change: 91 6/8                a new time signature from that bar (as `time:`)
     key-change: 64 C, 67 Bb            a new key signature from that bar (as `key:`)
-    tempo: 105                         the tempo as printed
+    tempo: 105                         the tempo as printed (`110 Allegro`: with its word, printed before it)
+    tempo-change: 158 65 Andante       a new tempo from that bar, with its word where printed (song 82)
     footer: Corul ...                  a line of text at the foot of each page
     brace                              the staves joined by a brace, as a sheet exported from MuseScore draws them
     italic: Tenor                      a voice's words already in the file, set in italics as printed
@@ -191,13 +194,22 @@ def read(song_dir):
                 bar, sig = item.split()
                 spec.setdefault('time_changes', []).append((int(bar), time_of(sig)))
         elif key == 'tempo':
-            spec['tempo'] = int(value)
+            bpm, _, words = value.strip().partition(' ')
+            spec['tempo'] = int(bpm)
+            if words:
+                spec['tempo_words'] = words.strip()
+        elif key == 'tempo-change':
+            for item in value.split(','):
+                bar, bpm, *words = item.split()
+                spec.setdefault('tempo_changes', []).append((int(bar), int(bpm), ' '.join(words)))
         elif key == 'bar-numbers':
             spec['bar_numbers'] = value.strip()
         elif key == 'footer':
             spec['footer'] = value.strip()
         elif key == 'solo':
             spec['solo'] = [v.strip() for v in value.split(',')]
+        elif key == 'solo-clef':
+            spec['solo_clefs'] = {int(b): c for b, c in (x.split() for x in value.split(','))}
         elif key == 'drop-part':
             spec['drop_parts'] = [int(v) for v in value.split()]
         elif key == 'split':

@@ -42,10 +42,13 @@ def nearest(track, tracks):
     return sorted((t for t in tracks if t != track), key=lambda t: (abs(t // 4 - track // 4), t // 4, t % 4))
 
 
-def part_words(main_staffs, part_staff, track):
-    """Rewrites a part's words from the main score; returns the chords given another voice's syllables."""
+def part_words(main_staffs, part_staff, track, apart=()):
+    """Rewrites a part's words from the main score; returns the chords given another voice's syllables. Staves in
+    `apart` (a solo staff, for a choir voice's part) lend it no words: a choir voice never sings the soloist's."""
     voices = {}
     for si, st in enumerate(main_staffs):
+        if si in apart and si != track // 4:
+            continue
         for v in range(4):
             ev = [(el, t, k) for el, t, k in events(st, v) if el.tag == 'Chord']
             if ev:
@@ -264,8 +267,8 @@ def layout(main_staff, part_staff):
 
 
 def system_marks(main_staff, part_staff):
-    """The score's endings, Fine and D.C. or D.S. marks in the part, at the same bars (song 40): they stand on the
-    score's top staff alone, so a part from any other staff had none."""
+    """The score's endings, Fine and D.C. or D.S. marks and tempo marks in the part, at the same bars (song 40): they
+    stand on the score's top staff alone, so a part from any other staff had none."""
     def bare(el):
         el = copy.deepcopy(el)
         for e in list(el.iter()):
@@ -282,8 +285,21 @@ def system_marks(main_staff, part_staff):
         for el in mm.findall('Marker') + mm.findall('Jump'):
             pm.insert(at, bare(el))
             at += 1
+        # and the score's tempo marks at a bar's start, so every part plays and prints at the score's tempo (only the
+        # part of the top staff's voice had them)
+        for x in list(pv):
+            if x.tag in ('Chord', 'Rest', 'location'):
+                break
+            if x.tag == 'Tempo':
+                pv.remove(x)
         mv = mm.find('voice')
-        for i, el in enumerate(x for x in mv if x.tag == 'Spanner' and x.get('type') == 'Volta'):
+        head = [x for x in mv if x.tag == 'Spanner' and x.get('type') == 'Volta']
+        for x in mv:
+            if x.tag in ('Chord', 'Rest', 'location'):
+                break
+            if x.tag == 'Tempo':
+                head.append(x)
+        for i, el in enumerate(head):
             pv.insert(i, bare(el))
 
 
@@ -454,7 +470,8 @@ def apply(files, spec):
                 hide(tempo)
         if matched:
             copy_slurs(part, slur_pairs(main[track // 4], track % 4))
-        copied = part_words(main, part, track)
+        # the solo staff is the score's last until compose.solo_on_top moves it
+        copied = part_words(main, part, track, {len(main) - 1} if spec.get('solo') else ())
         if matched:
             nums = bar_numbers(main[0].findall('Measure'), spec.get('count_pickup'))
             melismas(part, copied, {k for k, n in enumerate(nums) if n in spec.get('unslurred', ())})

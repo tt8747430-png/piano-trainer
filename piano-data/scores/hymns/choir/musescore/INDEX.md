@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 88 | 3 | 1 | 5 | 9 | 1 | 0 |
+| Mixed choir | 107 | 88 | 4 | 1 | 5 | 8 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -113,7 +113,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 79 | Slava Ta o cânt Isuse (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 80 | La masa iubirii | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 | 81 | Din Tine am venit iubire | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 82 | Mai este har - Ce har, ce har | No MuseScore | – | – | – | – | – | 1 |  |  | – |
+| 82 | Mai este har - Ce har, ce har | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
 | 83 | Tată din ceruri (1 subfolders) | Done: a part per voice | 6 | 2 staves, voices 2/2, 133 bars, `Tata din ceruri.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 | 1 | piano |
 | 84 | Doamne bun ascultă | To check: 6 voices (a voice divides), not four | 6 | 4 staves, voices 1/2/2/1, 40 bars, `084. Doamne bun ascultă.mscz` | no | – | Soprano, Alto, Tenor, Bass | 4 |  | 3 | piano |
 | 85 | Doamne ce furtună | Done: a part per voice | 1 | 2 staves, voices 2/2, 37 bars, `085. Doamne, ce furtună.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 | 2 | piano |

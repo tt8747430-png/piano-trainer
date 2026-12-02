@@ -304,6 +304,8 @@ def solo_on_top(data, spec):
     score.insert(list(score).index(mparts[0]) if solo is not mparts[0] else 0, solo)
     score.remove(st)
     score.insert(list(score).index(staffs[0]), st)
+    if st is not staffs[0]:
+        system_marks_to(staffs[0], st)
     for i, s in enumerate(score.findall('Staff')):
         s.set('id', str(i + 1))
     i = 0
@@ -316,7 +318,50 @@ def solo_on_top(data, spec):
     if hide is None:
         hide = ET.SubElement(sdef, 'hideWhenEmpty')
     hide.text = '1'  # always, where the staff is empty
+    if not spec.get('hide_empty'):
+        # the choir's staves stay in every line, their rests printed, unless the sheet leaves them out (song 82)
+        for p in score.findall('Part'):
+            if p is solo:
+                continue
+            for d in p.findall('Staff'):
+                h = d.find('hideWhenEmpty')
+                if h is None:
+                    h = ET.SubElement(d, 'hideWhenEmpty')
+                h.text = '2'
     return xml_bytes(root)
+
+
+def system_marks_to(old_top, new_top):
+    """The marks MuseScore keeps on the top staff for the whole system (endings, tempo) moved to the staff now on
+    top, so they stand above it as printed (song 82's solo staff); only those at a bar's start, as the builder
+    makes them. The frames (the title's) and the line and page breaks, which MuseScore reads only from the first
+    staff, go with them (songs 43, 44 and 46 had lost their titles)."""
+    k = 0
+    for el in list(old_top):
+        if el.tag == 'Measure':
+            k += 1
+        elif el.tag in ('VBox', 'HBox', 'TBox'):
+            old_top.remove(el)
+            new_measures = new_top.findall('Measure')
+            at = list(new_top).index(new_measures[k]) if k < len(new_measures) else len(new_top)
+            new_top.insert(at, el)
+    for m_old, m_new in zip(old_top.findall('Measure'), new_top.findall('Measure')):
+        for lb in m_old.findall('LayoutBreak'):
+            m_old.remove(lb)
+            m_new.insert(0, lb)
+    for m_old, m_new in zip(old_top.findall('Measure'), new_top.findall('Measure')):
+        v_old, v_new = m_old.find('voice'), m_new.find('voice')
+        if v_old is None or v_new is None:
+            continue
+        moved = []
+        for el in list(v_old):
+            if el.tag in ('Chord', 'Rest', 'location'):
+                break
+            if el.tag == 'Tempo' or (el.tag == 'Spanner' and el.get('type') == 'Volta'):
+                v_old.remove(el)
+                moved.append(el)
+        for k, el in enumerate(moved):
+            v_new.insert(k, el)
 
 
 def moved_clef(clef, shift):

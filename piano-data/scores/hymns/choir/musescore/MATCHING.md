@@ -360,3 +360,24 @@ by hand.
   them on a plain treble clef at the mixed choir's pitch and it stands with the mixed choir's songs; it is built as an
   SATB score at the written pitch, the labels not printed. Its bass staff (with a stray 8) was read against the
   harmony where the detector placed heads a line off (bar 4's G♯3/E3).
+- **A solo staff whose clef changes.** Song 82's solo staff is a treble with the 8 below for the baritone (bars 1–104,
+  174–193) and a plain treble for the trio's chords (105–157); the solo staff was always a plain treble. `solo-clef:`
+  sets its clef from a bar on.
+- **A tempo change, and its word.** Song 82 turns to "Andante ♩ = 65" at bar 158; `tempo:` set one mark, without its
+  word. `tempo: 110 Allegro` prints the word, `tempo-change:` sets a later mark.
+- **A score that lost its title.** The solo staff is moved above the choir at the end of the build, but the title's
+  frame and the line breaks stay with the staff that was first, where MuseScore ignores the frame: songs 43, 44 and 46
+  printed with no title. Frames, line breaks, endings and tempo marks now move to the staff on top (found on song 82).
+- **The choir's staves hidden with the solo's.** With a solo staff the house hid every empty staff, so the choir's
+  staves left the lines where only the soloist sings (song 82, bars 17–26), where the sheet prints their rests. The
+  choir's staves now stay, unless `hide-empty-staves` asks otherwise; songs 43 and 44 print as before.
+- **A choir part singing the soloist's words.** Song 82's tenor part took "1. Cât în-" from the solo staff in the
+  introduction's last bars (its notes there are the piano-like chords), and drew hyphens through ten bars of rest. A
+  choir voice's part now never takes words from the solo staff.
+- **A part with no tempo.** Every song's parts but the soprano's had no tempo mark (MuseScore leaves it on the top
+  staff's part), so they printed none and played at MuseScore's own speed. Each part now carries the score's marks.
+- **Two words on one note.** "pe-al", "s-o", "n-o", "te-n", "să-I" are two words sung on one note, their hyphen part of
+  the print; written with `--` they became two syllables and pushed the words a note on (song 82, bars 21, 110, 170).
+  "rupi" is one syllable in the sheet (bar 170).
+- **Not written in, in song 82:** the sheet's chord symbols (the builder has no way to enter them) and the basses' low
+  E flat printed after the last chord, an optional lower octave.

@@ -1,0 +1,341 @@
+# From 082. Mai este har - Ce har, ce har.pdf (4 pages, a scan). The song has no MuseScore file: every voice is
+# measured from the sheet. Pages 1-2 in A flat (2/4): a piano-like introduction on the choir's staves, a baritone
+# solo (verse 1) answered by the choir, the choir's verse 2, the introduction again. Page 3 is page 2 a semitone up
+# in A, the solo staff a trio (T.S.A.) of chords singing verse 3 with the choir. Page 4 is "Ce har, ce har!" (Nicolae
+# Moldoveanu) in D, 4/4, two verses under a repeat, then E flat with the baritone (verse 3), a repeated refrain and a
+# coda. The solo staff is a treble with the 8 below for the baritone, a plain treble for the trio. The bass's low
+# E flat printed after the last chord (an optional lower octave) is left out. The sheet's chord symbols are not
+# written in.
+title: 82 Mai este har cu Ce har, ce har!
+subtitle: „Şi noi toţi am primit din plinătatea Lui şi har după har; / Căci Legea a fost dată prin Moise, dar harul şi adevărul au venit prin Isus Hristos” / 1 Ioan 16-17
+composer: Puiu Chibici / Aranj.: Marian Fedur
+footer: © Corul Evanghelic „Laudate Dominum” Turneu România Iulie 2017 www.traiestetiviatacufolos.com
+key: Ab
+time: 2/4
+spatium: 1.15
+tempo: 110 Allegro
+tempo-change: 158 65 Andante
+show-tempo
+beams
+unslurred: 174
+key-change: 105 A, 158 D, 175 Eb
+time-change: 156 4/4
+solo: Solo
+solo-clef: 1 G8, 105 G, 174 G8
+systems: 1 9 17 27 37 | 45 55 64 74 83 92 98 | 105 115 127 137 149 | 158 166 174 180 187
+double: 15 31 91 104 155 174 191
+repeat: 158 173, 183 190
+ending: 173 1, 174 2, 190 1, 191 2
+marks: 27+3/8 f, 31+3/8 f, 53 mf, 105+3/8 f, 117+3/8 f, 121+3/8 f, 154 ff, 157+3/4 mp, 174+3/4 f
+marks: 191+3/4 pp, 192+1/4 p, 192 fermata/Soprano, 192 fermata/Alto, 192 fermata/Tenor, 192 fermata/Bass, 192+1/2 fermata/Solo, 192+3/4 fermata/Solo, 193+1/2 fermata
+text: 15 solo italic solo Bariton
+text: 105 solo italic Trio T.S.A. (opţional S.S.A/T.T.B.)
+text: 158 above bold CE HAR, CE HAR! (Nicolae Moldoveanu)
+text: 153 above italic rit.
+text: 174 solo italic rit. solo Bariton
+text: 191 above italic molto rit.
+text: 192 above bold CODA
+text: 192 solo italic liber
+slur: Tenor 61 +1/4, Alto 178 +1/2, Alto 186 +1/2, Bass 175 +1/4, Bass 179 +1/4, Bass 183 +1/4, Bass 187 +1/4
+slur: Bass 185 +1/2, Bass 189 +1/2, Tenor 184 +1/2, Tenor 188 +1/2, Tenor 191+3/4 +1/4, Bass 191+3/4 +1/4
+slur: Alto 193+1/4 +1/4, Tenor 193+1/4 +1/4
+
+[Soprano notes]
+1: @1 r:4. Ab3+C4+Eb4:8 @2 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16~ Ab3+Db4+F4:16 Ab3+Db4+F4:16 Db4+F4+Ab4:8 @3 Db4+Eb4+G4:4. Eb4:8 @4 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16~ Ab3+Db4+F4:16 Ab3+Db4+F4:16 Db4+F4+Ab4:8
+1: @5 Db4+Eb4+G4:4. Eb4:8 @6 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16~ Ab3+Db4+F4:16 Ab3+Db4+F4:16 Db4+F4+Ab4:8 @7 Db4+Eb4+G4:8 Db4+Eb4+G4:4 Db4+Eb4:8 @8 C4+F4+Ab4:4 Db4+Eb4+Bb4:8. Db4+Eb4+Bb4:16
+1: @9 C4+Eb4+Ab4+C5:4. Ab4:8 @10 F4+Ab4+Db5:16 F4+Ab4+Db5:16 F4+Ab4+Db5:16 F4+Ab4+Db5:16~ F4+Ab4+Db5:16 F4+Ab4+Db5:16 Eb4+Ab4+C5:8 @11 Db4+Eb4+G4+Bb4:8 Db4+Eb4+G4+Bb4:8 r:8 Db4+Eb4+G4+Bb4:8 @12 r:8 Db4+Eb4+G4+Bb4:8 r:8 Eb4+G4+Bb4+Db5:8
+1: @13 Eb4+Ab4+C5:16 Eb4+Ab4+C5:16 Eb4+Ab4+C5:16 Eb4+Ab4+C5:16~ Eb4+Ab4+C5:16 Eb4+Ab4+C5:16 Db4+Eb4+G4+Bb4:8 @14 C4+Eb4+Ab4:8 C4+Eb4+Ab4:8 G4:8 F4:8 @15 Eb4:8 Db4:8 C4:8 Bb3+Db4+Eb4:8 @16 Ab3+C4+Eb4:4 r:4
+1: @17 r:2 @18 r:2 @19 r:2 @20 r:2
+1: @21 r:2 @22 r:2 @23 r:2 @24 r:2
+1: @25 r:2 @26 r:2 @27 r:4. Ab4:8 @28 Bb4:4 r:4
+1: @29 r:2 @30 r:2 @31 r:4. Eb4:8 @32 Db5:4 C5:4
+1: @33 Bb4:2~ @34 Bb4:4. Db5:8 @35 C5:4 Bb4:4 @36 Ab4:2~
+1: @37 Ab4:2~ @38 Ab4:4. Eb4:8 @39 F4:4 F4:8 Ab4:8 @40 G4:8 G4:4.
+1: @41 F4:4 F4:8 Ab4:8 @42 G4:4. Eb4:8 @43 F4:4 F4:8 Ab4:8 @44 G4:4 Eb4:8 Eb4:8
+1: @45 Ab4:4 Bb4:8 Bb4:8 @46 C5:4. Ab4:8 @47 Db5:4 C5:4 @48 Bb4:2~
+1: @49 Bb4:4. Db5:8 @50 C5:4 Bb4:4 @51 Ab4:2~ @52 Ab4:2
+1: @53 C4+Eb4+Ab4:8 C4+Eb4+Ab4:8 G4:8 F4:8 @54 Eb4:8 Db4:8 C4:8 Eb4:8 @55 Eb4:4 C4:8 Eb4:8 @56 F4:4 Db4:8 F4:8
+1: @57 G4:4 Eb4:8 Bb4:8 @58 Ab4:4. Ab4:8 @59 Bb4:4 Bb4:8 Bb4:8 @60 Bb4:4 F4:8 Ab4:8
+1: @61 G4:2~ @62 G4:4. Eb4:8 @63 Eb4:4 C4:8 Eb4:8 @64 F4:4 Db4:8 F4:8
+1: @65 G4:4 E4:8 G4:8 @66 Ab4:4. Ab4:8 @67 Bb4:4 Bb4:8 Ab4:8 @68 G4:4 Bb4:4
+1: @69 Ab4:2~ @70 Ab4:4. Eb4:8 @71 Db5:4 C5:4 @72 Bb4:2~
+1: @73 Bb4:4. Db5:8 @74 C5:4 Bb4:4 @75 Ab4:2~ @76 Ab4:2~
+1: @77 Ab4:4. Eb4:8 @78 F4:4 F4:8 Ab4:8 @79 G4:8 G4:4 Eb4:8 @80 F4:4 F4:8 Ab4:8
+1: @81 G4:4. Eb4:8 @82 F4:4 F4:8 Ab4:8 @83 G4:8 G4:4. @84 Ab4:8. Ab4:16 Bb4:8. Bb4:16
+1: @85 C5:4. Ab4:8 @86 Db5:4 C5:4 @87 Bb4:2~ @88 Bb4:4. Db5:8
+1: @89 C5:4 Bb4:4 @90 Ab4:2~ @91 Ab4:4. Ab3+C4+Eb4:8 @92 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16~ Ab3+Db4+F4:16 Ab3+Db4+F4:16 Db4+F4+Ab4:8
+1: @93 Db4+Eb4+G4:4. Eb4:8 @94 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16~ Ab3+Db4+F4:16 Ab3+Db4+F4:16 Db4+F4+Ab4:8 @95 Db4+Eb4+G4:4. Eb4:8 @96 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16 Ab3+Db4+F4:16~ Ab3+Db4+F4:16 Ab3+Db4+F4:16 Db4+F4+Ab4:8
+1: @97 Db4+Eb4+G4:8 Db4+Eb4+G4:4 Db4+Eb4:8 @98 C4+F4+Ab4:4 Db4+Eb4+Bb4:8. Db4+Eb4+Bb4:16 @99 C4+Eb4+Ab4+C5:4. Ab4:8 @100 F4+Ab4+Db5:16 F4+Ab4+Db5:16 F4+Ab4+Db5:16 F4+Ab4+Db5:16~ F4+Ab4+Db5:16 F4+Ab4+Db5:16 Eb4+Ab4+C5:8
+1: @101 Db4+Eb4+G4+Bb4:8 Db4+Eb4+G4+Bb4:8 r:8 Db4+Eb4+G4+Bb4:8 @102 r:8 Db4+Eb4+G4+Bb4:8 r:8 Eb4+G4+Bb4+Db5:8 @103 Eb4+Ab4+C5:16 Eb4+Ab4+C5:16 Eb4+Ab4+C5:16 Eb4+Ab4+C5:16~ Eb4+Ab4+C5:16 Eb4+Ab4+C5:16 Db4+Eb4+G4+Bb4:8 @104 C4+Eb4+Ab4:8 C4+Eb4+Ab4:8 G4:8 F4:8
+1: @105 G#3+B3+D4:4 A3+D4+F#4:8 B3+D4+G#4:8 @106 C#4+E4+A4:4 r:4 @107 r:2 @108 r:2
+1: @109 r:2 @110 r:2 @111 r:2 @112 r:2
+1: @113 r:2 @114 r:2 @115 r:2 @116 r:2
+1: @117 r:4. A4:8 @118 B4:4 B4:8 C#5:8 @119 D5:4 E5:4 @120 E5:2~
+1: @121 E5:4. E4:8 @122 D5:4 C#5:4 @123 B4:2~ @124 B4:4. D5:8
+1: @125 C#5:4 B4:4 @126 A4:2~ @127 A4:2~ @128 A4:4. E4:8
+1: @129 F#4:4 F#4:8 A4:8 @130 G#4:8 G#4:4 E4:8 @131 F#4:4 F#4:8 A4:8 @132 G#4:4. E4:8
+1: @133 F#4:4 F#4:8 A4:8 @134 G#4:4 E4:8 E4:8 @135 A4:4 B4:8 B4:8 @136 C#5:4. A4:8
+1: @137 D5:4 C#5:4 @138 B4:2~ @139 B4:4. D5:8 @140 C#5:4 B4:4
+1: @141 A4:2~ @142 A4:2~ @143 A4:4. E4:8 @144 F#4:4 F#4:8 A4:8
+1: @145 G#4:8 G#4:4 E4:8 @146 F#4:4 F#4:8 A4:8 @147 G#4:4. E4:8 @148 F#4:4 F#4:8 A4:8
+1: @149 G#4:8 G#4:4 E4:8 @150 A4:4 B4:8 B4:8 @151 C#5:4. A4:8 @152 D5:4 C#5:4
+1: @153 B4:2~ @154 B4:4. D5:8 @155 C#5:4 E5:4 @156 E5:2 r:2
+1: @157 r:2. A3:4 @158 D4:4. D4:8 D4:8 D4:8 E4:8 E4:8 @159 F#4:2. A4:4 @160 E4:2. A4:4
+1: @161 F#4:2. A3:4 @162 D4:4. D4:8 D4:8 D4:8 E4:8 E4:8 @163 F#4:2. A4:4 @164 E4:2. F#4:4
+1: @165 D4:2. D4:4 @166 B4:4. B4:8 B4:8 G4:8 G4:8 F#4:8 @167 A4:2. A4:4 @168 E4:2. A4:4
+1: @169 F#4:2. D4:4 @170 B4:4. B4:8 B4:8 G4:8 G4:8 F#4:8 @171 A4:2. A4:4 @172 E4:2. F#4:4
+1: @173 D4:2. A3:4 @174 D4:2 Ab4+Bb4:4 Bb3:4 @175 Eb4:4. Eb4:8 Eb4:8. Eb4:16 F4:8. F4:16 @176 G4:2. Bb4:4
+1: @177 F4:2. Bb4:4 @178 G4:2. Bb3:4 @179 Eb4:4. Eb4:8 Eb4:8. Eb4:16 F4:8. F4:16 @180 G4:2. Bb4:4
+1: @181 F4:2. G4:4 @182 Eb4:2. Eb4:4 @183 C5:4. C5:8 C5:8. Ab4:16 Ab4:8. G4:16 @184 Bb4:2. Bb4:4
+1: @185 F4:2. Bb4:4 @186 G4:2. Eb4:4 @187 C5:4. C5:8 C5:8. Ab4:16 Ab4:8. G4:16 @188 Bb4:2. Bb4:4
+1: @189 F4:2. Bb4:4 @190 Eb4:2. Eb4:4 @191 Eb4:2. Bb4:4 @192 F4:2. r:4
+1: @193 r:4 G4:4 Eb4:2
+
+[Alto notes]
+1: @1 r:4. u:8 @2 u:16 u:16 u:16 u:16~ u:16 u:16 u:8 @3 u:4. u:8 @4 u:16 u:16 u:16 u:16~ u:16 u:16 u:8
+1: @5 u:4. u:8 @6 u:16 u:16 u:16 u:16~ u:16 u:16 u:8 @7 u:8 u:4 u:8 @8 u:4 u:8. u:16
+1: @9 u:4. u:8 @10 u:16 u:16 u:16 u:16~ u:16 u:16 u:8 @11 u:8 u:8 u:8 u:8 @12 u:8 u:8 u:8 u:8
+1: @13 u:16 u:16 u:16 u:16~ u:16 u:16 u:8 @14 u:8 u:8 u:8 u:8 @15 u:8 u:8 u:8 u:8 @16 u:4 u:4
+1: @17 r:2 @18 r:2 @19 r:2 @20 r:2
+1: @21 r:2 @22 r:2 @23 r:2 @24 r:2
+1: @25 r:2 @26 r:2 @27 r:4. F4:8 @28 F4:4 r:4
+1: @29 r:2 @30 r:2 @31 r:4. u:8 @32 Ab4:4 Ab4:4
+1: @33 G4:2~ @34 G4:4. Ab4:8 @35 Ab4:4 G4:4 @36 Eb4:2~
+1: @37 Eb4:2~ @38 Eb4:4. u:8 @39 u:4 u:8 u:8 @40 u:8 u:4.
+1: @41 u:4 u:8 u:8 @42 u:4. u:8 @43 Db4:4 Db4:8 Db4:8 @44 Db4:4 C4:8 C4:8
+1: @45 F4:4 G4:8 G4:8 @46 Ab4:4. u:8 @47 Ab4:4 Ab4:4 @48 G4:2~
+1: @49 G4:4. Ab4:8 @50 Ab4:4 G4:4 @51 Eb4:2~ @52 Eb4:2
+1: @53 u:8 u:8 u:8 u:8 @54 u:8 u:8 u:8 Db4:8 @55 C4:4 C4:8 C4:8 @56 Db4:4 Db4:8 Db4:8
+1: @57 Db4:4 Db4:8 Db4:8 @58 C4:4. F4:8 @59 F4:4 F4:8 F4:8 @60 F4:4 F4:8 F4:8
+1: @61 Eb4:2~ @62 Db4:4. Db4:8 @63 C4:4 C4:8 C4:8 @64 Db4:4 Db4:8 Db4:8
+1: @65 E4:4 E4:8 E4:8 @66 F4:4. F4:8 @67 F4:4 F4:8 F4:8 @68 Eb4:4 Eb4:4
+1: @69 Eb4:2~ @70 Eb4:4. C4:8 @71 Ab4:4 Ab4:4 @72 G4:2~
+1: @73 G4:4. Ab4:8 @74 Ab4:4 G4:4 @75 Eb4:2~ @76 Eb4:2~
+1: @77 Eb4:4. u:8 @78 u:4 u:8 u:8 @79 u:8 u:4 u:8 @80 u:4 u:8 u:8
+1: @81 u:4. u:8 @82 Db4:4 Db4:8 Db4:8 @83 Db4:8 Db4:4. @84 F4:8. F4:16 G4:8. G4:16
+1: @85 Ab4:4. u:8 @86 Ab4:4 Ab4:4 @87 G4:2~ @88 G4:4. Ab4:8
+1: @89 Ab4:4 G4:4 @90 Eb4:2~ @91 Eb4:4. u:8 @92 u:16 u:16 u:16 u:16~ u:16 u:16 u:8
+1: @93 u:4. u:8 @94 u:16 u:16 u:16 u:16~ u:16 u:16 u:8 @95 u:4. u:8 @96 u:16 u:16 u:16 u:16~ u:16 u:16 u:8
+1: @97 u:8 u:4 u:8 @98 u:4 u:8. u:16 @99 u:4. u:8 @100 u:16 u:16 u:16 u:16~ u:16 u:16 u:8
+1: @101 u:8 u:8 u:8 u:8 @102 u:8 u:8 u:8 u:8 @103 u:16 u:16 u:16 u:16~ u:16 u:16 u:8 @104 u:8 u:8 u:8 u:8
+1: @105 u:4 u:8 u:8 @106 u:4 r:4 @107 r:2 @108 r:2
+1: @109 r:2 @110 r:2 @111 r:2 @112 r:2
+1: @113 r:2 @114 r:2 @115 r:2 @116 r:2
+1: @117 r:4. F#4:8 @118 F#4:4 F#4:8 F#4:8 @119 G#4:4 G#4:4 @120 A4:2~
+1: @121 A4:4. u:8 @122 A4:4 A4:4 @123 G#4:2~ @124 G#4:4. A4:8
+1: @125 A4:4 G#4:4 @126 E4:2~ @127 E4:2~ @128 E4:4. u:8
+1: @129 u:4 u:8 u:8 @130 u:8 u:4 u:8 @131 u:4 u:8 u:8 @132 u:4. u:8
+1: @133 D4:4 D4:8 D4:8 @134 D4:4 C#4:8 C#4:8 @135 F#4:4 G#4:8 G#4:8 @136 A4:4. u:8
+1: @137 A4:4 A4:4 @138 G#4:2~ @139 G#4:4. A4:8 @140 A4:4 G#4:4
+1: @141 E4:2~ @142 E4:2~ @143 E4:4. u:8 @144 u:4 u:8 u:8
+1: @145 u:8 u:4 u:8 @146 u:4 u:8 u:8 @147 u:4. u:8 @148 D4:4 D4:8 D4:8
+1: @149 D4:8 D4:4 C#4:8 @150 F#4:4 G#4:8 G#4:8 @151 A4:4. u:8 @152 A4:4 A4:4
+1: @153 G#4:2~ @154 G#4:4. A4:8 @155 A4:4 G#4:4 @156 A4:2 B3+D4+G4:2
+1: @157 A3+C#4+F#4:2 G3+B3+E4:2 @158 A3:4. A3:8 A3:8 A3:8 B3:8 B3:8 @159 D4:2. D4:4 @160 D4:2. E4:4
+1: @161 D4:2. u:4 @162 A3:4. A3:8 A3:8 A3:8 B3:8 B3:8 @163 D4:2. D4:4 @164 D4:2. C#4:4
+1: @165 A3:2. u:4 @166 G4:4. G4:8 G4:8 E4:8 E4:8 D4:8 @167 E4:2. E4:4 @168 D4:2. E4:4
+1: @169 D4:2. u:4 @170 G4:4. G4:8 G4:8 E4:8 E4:8 D4:8 @171 E4:2. E4:4 @172 D4:2. C#4:4
+1: @173 A3:2. u:4 @174 A3:2 D4+F4:4 u:4 @175 Bb3:4. Bb3:8 Bb3:8. Bb3:16 D4:8. D4:16 @176 Eb4:2. Eb4:4
+1: @177 Eb4:2. F4:4 @178 F4:2 Eb4:4 u:4 @179 Bb3:4. Bb3:8 Bb3:8. Bb3:16 D4:8. D4:16 @180 Eb4:2. Eb4:4
+1: @181 Eb4:2. D4:4 @182 Bb3:2. u:4 @183 Ab4:4. Ab4:8 Ab4:8. F4:16 F4:8. Eb4:16 @184 F4:2. Eb4:4
+1: @185 Eb4:2. F4:4 @186 F4:2 Eb4:4 u:4 @187 Ab4:4. Ab4:8 Ab4:8. F4:16 F4:8. Eb4:16 @188 F4:2. Eb4:4
+1: @189 Eb4:2. F4:4 @190 Bb3:2. u:4 @191 Bb3:2. Eb4:4~ @192 Eb4:2. r:4
+1: @193 r:4 Eb4:4 Bb3:2
+
+[Tenor notes]
+1: @1 r:4. u:8 @2 u:4 u:4 @3 u:4 u:4 @4 u:4 u:4
+1: @5 u:4 u:4 @6 u:4 u:4 @7 u:4 u:4 @8 u:4 u:8. u:16
+1: @9 u:4 u:8 u:8 @10 u:4 u:4 @11 u:4 u:4 @12 u:4 u:4
+1: @13 u:4 u:4 @14 u:8 u:8 u:8 u:8 @15 u:8 u:8 u:8 u:8 @16 u:4 u:4
+1: @17 r:2 @18 r:2 @19 r:2 @20 r:2
+1: @21 r:2 @22 r:2 @23 r:2 @24 r:2
+1: @25 r:2 @26 r:2 @27 r:4. C4:8 @28 Db4:4 r:4
+1: @29 r:2 @30 r:2 @31 r:4. C4:8 @32 F4:4 Eb4:4
+1: @33 Db4:2~ @34 Db4:4. F4:8 @35 Eb4:4 Db4:4 @36 C4:2~
+1: @37 C4:2~ @38 C4:4. Eb3:8 @39 F3:4 F3:8 Ab3:8 @40 G3:8 G3:4.
+1: @41 F3:4 F3:8 Ab3:8 @42 G3:4. Ab3:8 @43 Ab3:4 Ab3:8 F3:8 @44 Bb3:4 C4:8 C4:8
+1: @45 C4:4 Db4:8 Db4:8 @46 Eb4:4. C4:8 @47 F4:4 Eb4:4 @48 Db4:2~
+1: @49 Db4:4. F4:8 @50 Eb4:4 Db4:4 @51 C4:2~ @52 C4:2
+1: @53 u:8 u:8 u:8 u:8 @54 u:8 u:8 u:8 G3:8 @55 Ab3:4 Eb3:8 Ab3:8 @56 Ab3:4 F3:8 Ab3:8
+1: @57 G3:4 Bb3:8 G3:8 @58 Ab3:4. C4:8 @59 Db4:4 Db4:8 Db4:8 @60 D4:4 D4:8 D4:8
+1: @61 Db4:4 C4:4 @62 Bb3:4. G3:8 @63 Ab3:4 Eb3:8 Ab3:8 @64 Ab3:4 F3:8 Ab3:8
+1: @65 Bb3:4 Ab3:8 Bb3:8 @66 C4:4. C4:8 @67 Db4:4 Db4:8 C4:8 @68 Bb3:4 Db4:4
+1: @69 C4:2~ @70 C4:4. C4:8 @71 F4:4 Eb4:4 @72 Db4:2~
+1: @73 Db4:4. F4:8 @74 Eb4:4 Db4:4 @75 C4:2~ @76 C4:2~
+1: @77 C4:4. Eb3:8 @78 F3:4 F3:8 Ab3:8 @79 G3:8 G3:4 Eb3:8 @80 F3:4 F3:8 Ab3:8
+1: @81 G3:4. Ab3:8 @82 Ab3:4 Ab3:8 F3:8 @83 Bb3:8 Bb3:4. @84 C4:8. C4:16 Db4:8. Db4:16
+1: @85 Eb4:4. C4:8 @86 F4:4 Eb4:4 @87 Db4:2~ @88 Db4:4. F4:8
+1: @89 Eb4:4 Db4:4 @90 C4:2~ @91 C4:4. r:8 @92 u:4 u:4
+1: @93 u:4 u:4 @94 u:4 u:4 @95 u:4 u:4 @96 u:4 u:4
+1: @97 u:4 u:4 @98 u:4 u:8. u:16 @99 u:4 u:8 u:8 @100 u:4 u:4
+1: @101 u:4 u:4 @102 u:4 u:4 @103 u:4 u:4 @104 u:8 u:8 u:8 u:8
+1: @105 u:4 u:8 u:8 @106 u:4 r:4 @107 r:2 @108 r:2
+1: @109 r:2 @110 r:2 @111 r:2 @112 r:2
+1: @113 r:2 @114 r:2 @115 r:2 @116 r:2
+1: @117 r:4. C#4:8 @118 D4:4 D4:8 C#4:8 @119 B3:4 D4:4 @120 C#4:2~
+1: @121 C#4:4. C#4:8 @122 F#4:4 E4:4 @123 D4:2~ @124 D4:4. F#4:8
+1: @125 E4:4 D4:4 @126 C#4:2~ @127 C#4:2~ @128 C#4:4. E3:8
+1: @129 F#3:4 F#3:8 A3:8 @130 G#3:8 G#3:4 E3:8 @131 F#3:4 F#3:8 A3:8 @132 G#3:4. A3:8
+1: @133 A3:4 A3:8 F#3:8 @134 B3:4 C#4:8 C#4:8 @135 C#4:4 D4:8 D4:8 @136 E4:4. C#4:8
+1: @137 F#4:4 E4:4 @138 D4:2~ @139 D4:4. F#4:8 @140 E4:4 D4:4
+1: @141 C#4:2~ @142 C#4:2~ @143 C#4:4. E3:8 @144 F#3:4 F#3:8 A3:8
+1: @145 G#3:8 G#3:4 E3:8 @146 F#3:4 F#3:8 A3:8 @147 G#3:4. A3:8 @148 A3:4 A3:8 F#3:8
+1: @149 B3:8 B3:4 C#4:8 @150 C#4:4 D4:8 D4:8 @151 E4:4. C#4:8 @152 F#4:4 E4:4
+1: @153 D4:2~ @154 D4:4. F#4:8 @155 E4:4 D4:4 @156 C#4:2 r:2
+1: @157 r:2. G3:4 @158 F#3:4. F#3:8 F#3:8 F#3:8 G3:8 G3:8 @159 A3:2. F#3:4 @160 G3:2. A3:4
+1: @161 A3:2. G3:4 @162 F#3:4. F#3:8 F#3:8 F#3:8 G3:8 G3:8 @163 A3:2. F#3:4 @164 G3:2. G3:4
+1: @165 F#3:2. D4:4 @166 D4:4. D4:8 D4:8 B3:8 B3:8 D4:8 @167 C#4:2. C#4:4 @168 B3:2. A3:4
+1: @169 A3:2. D4:4 @170 D4:4. D4:8 D4:8 B3:8 B3:8 D4:8 @171 C#4:2. C#4:4 @172 B3:2. G3:4
+1: @173 F#3:2. G3:4 @174 F#3:2 Bb3:4 Bb3:4 @175 G3:4. G3:8 G3:8. G3:16 Ab3:8. Ab3:16 @176 Bb3:2. G3:4
+1: @177 Ab3:2. Bb3:4 @178 Bb3:2. Bb3:4 @179 G3:4. G3:8 G3:8. G3:16 Ab3:8. Ab3:16 @180 Bb3:2. G3:4
+1: @181 Ab3:2. Ab3:4 @182 G3:4 Ab3:4 Bb3:4 Eb4:4 @183 Eb4:4. Eb4:8 Eb4:8. C4:16 C4:8. Eb4:16 @184 D4:2 C4:4 C4:4
+1: @185 C4:2. Bb3:4 @186 Bb3:2. Eb4:4 @187 Eb4:4. Eb4:8 Eb4:8. C4:16 C4:8. Eb4:16 @188 D4:2 C4:4 C4:4
+1: @189 C4:2. Bb3:4 @190 G3:4 Ab3:4 Bb3:4 Eb4:4 @191 G3:2. Bb3:4 @192 Bb3+C4:2. r:4
+1: @193 r:4 Bb3:4 G3:2
+
+[Bass notes]
+1: @1 r:4. Ab2:8 @2 Db2+Db3:4 Ab2:4 @3 Eb2+Eb3:4 Bb2:4 @4 Db2+Db3:4 Ab2:4
+1: @5 Eb2+Eb3:4 Bb2:4 @6 Db2+Db3:4 Ab2:4 @7 Eb2+Eb3:4 Bb2:4 @8 F2+F3:4 G2+G3:8. G2+G3:16
+1: @9 Ab2+Ab3:4 Eb3:8 C3:8 @10 Db3:4 Ab2:4 @11 Eb2+Eb3:4 Bb2:4 @12 Eb2+Eb3:4 Bb2:4
+1: @13 Ab2+Ab3:4 Eb3:4 @14 Ab2+Ab3:8 Ab2+Ab3:8 G3:8 F3:8 @15 Eb3:8 Db3:8 C3:8 G2+Eb3:8 @16 Ab2+Eb3:4 r:4
+1: @17 r:2 @18 r:2 @19 r:2 @20 r:2
+1: @21 r:2 @22 r:2 @23 r:2 @24 r:2
+1: @25 r:2 @26 r:2 @27 r:4. F3:8 @28 Db3:4 r:4
+1: @29 r:2 @30 r:2 @31 r:4. Ab3:8 @32 Ab3:4 Ab3:4
+1: @33 Eb3:2~ @34 Eb3:4. Eb3:8 @35 Eb3:4 Eb3:4 @36 Ab2:2~
+1: @37 Ab2:2~ @38 Ab2:4. u:8 @39 u:4 u:8 u:8 @40 u:8 u:4.
+1: @41 u:4 u:8 u:8 @42 u:4. C3:8 @43 Db3:4 Db3:8 Db3:8 @44 Eb3:4 Ab3:8 Ab3:8
+1: @45 F3:4 Eb3:8 Eb3:8 @46 Ab3:4. Ab3:8 @47 Ab3:4 Ab3:4 @48 Eb3:2~
+1: @49 Eb3:4. Eb3:8 @50 Eb3:4 Eb3:4 @51 Ab2:2~ @52 Ab2:2
+1: @53 Ab2+Ab3:8 Ab2+Ab3:8 G3:8 F3:8 @54 Eb3:8 Db3:8 C3:8 Eb3:8 @55 Ab2:4 Ab2:8 Ab2:8 @56 Db3:4 Db3:8 Db3:8
+1: @57 Eb3:4 Eb3:8 Eb3:8 @58 Ab2:4. F3:8 @59 Db3:4 Db3:8 C3:8 @60 Bb2:4 Bb2:8 Bb2:8
+1: @61 Eb3:2~ @62 Eb3:4. Eb3:8 @63 Ab2:4 Ab2:8 Ab2:8 @64 Db3:4 Db3:8 Db3:8
+1: @65 C3:4 C3:8 C3:8 @66 F3:4. F3:8 @67 Db3:4 Db3:8 Db3:8 @68 Eb3:4 G3:4
+1: @69 Ab3:2~ @70 Ab3:4. Ab3:8 @71 Ab3:4 Ab3:4 @72 Eb3:2~
+1: @73 Eb3:4. Eb3:8 @74 Eb3:4 Eb3:4 @75 Ab2:2~ @76 Ab2:2~
+1: @77 Ab2:4. u:8 @78 u:4 u:8 u:8 @79 u:8 u:4 u:8 @80 u:4 u:8 u:8
+1: @81 u:4. C3:8 @82 Db3:4 Db3:8 Db3:8 @83 Eb3:8 Eb3:4. @84 F3:8. F3:16 Eb3:8. Eb3:16
+1: @85 Ab3:4. Ab3:8 @86 Ab3:4 Ab3:4 @87 Eb3:2~ @88 Eb3:4. Eb3:8
+1: @89 Eb3:4 Eb3:4 @90 Ab2:2~ @91 Ab2:4. Ab2:8 @92 Db2+Db3:4 Ab2:4
+1: @93 Eb2+Eb3:4 Bb2:4 @94 Db2+Db3:4 Ab2:4 @95 Eb2+Eb3:4 Bb2:4 @96 Db2+Db3:4 Ab2:4
+1: @97 Eb2+Eb3:4 Bb2:4 @98 F2+F3:4 G2+G3:8. G2+G3:16 @99 Ab2+Ab3:4 Eb3:8 C3:8 @100 Db3:4 Ab2:4
+1: @101 Eb2+Eb3:4 Bb2:4 @102 Eb2+Eb3:4 Bb2:4 @103 Ab2+Ab3:4 Eb3:4 @104 Ab2+Ab3:8 Ab2+Ab3:8 G3:8 F3:8
+1: @105 E2+E3:4 B2:4 @106 A2+A3:4 r:4 @107 r:2 @108 r:2
+1: @109 r:2 @110 r:2 @111 r:2 @112 r:2
+1: @113 r:2 @114 r:2 @115 r:2 @116 r:2
+1: @117 r:4. F#3:8 @118 D3:4 D3:8 D3:8 @119 E3:4 E3:4 @120 A3:2~
+1: @121 A3:4. A3:8 @122 A3:4 A3:4 @123 E3:2~ @124 E3:4. E3:8
+1: @125 E3:4 E3:4 @126 A2:2~ @127 A2:2~ @128 A2:4. u:8
+1: @129 u:4 u:8 u:8 @130 u:8 u:4 u:8 @131 u:4 u:8 u:8 @132 u:4. C#3:8
+1: @133 D3:4 D3:8 D3:8 @134 E3:4 A3:8 A3:8 @135 F#3:4 E3:8 E3:8 @136 A3:4. A3:8
+1: @137 A3:4 A3:4 @138 E3:2~ @139 E3:4. E3:8 @140 E3:4 E3:4
+1: @141 A2:2~ @142 A2:2~ @143 A2:4. u:8 @144 u:4 u:8 u:8
+1: @145 u:8 u:4 u:8 @146 u:4 u:8 u:8 @147 u:4. C#3:8 @148 D3:4 D3:8 D3:8
+1: @149 E3:8 E3:4 A3:8 @150 F#3:4 E3:8 E3:8 @151 A3:4. A3:8 @152 A3:4 A3:4
+1: @153 E3:2~ @154 E3:4. E3:8 @155 E3:4 E3:4 @156 A2:2 r:4 A1+A2:4~
+1: @157 A1+A2:4 A1+A2:2 A2:4 @158 D3:4. D3:8 D3:8 D3:8 D3:8 D3:8 @159 D3:2. D3:4 @160 D3:2. C#3:4
+1: @161 D3:2. A2:4 @162 D3:4. D3:8 D3:8 D3:8 D3:8 D3:8 @163 D3:2. D3:4 @164 D3:2. A2:4
+1: @165 D3:2. D3:4 @166 G3:4. G3:8 E3:8 E3:8 E3:8 E3:8 @167 F#3:2. F#3:4 @168 G3:2. C#3:4
+1: @169 D3:2. D3:4 @170 G3:4. G3:8 E3:8 E3:8 E3:8 E3:8 @171 F#3:2. F#3:4 @172 G3:2. A2:4
+1: @173 D3:2. A2:4 @174 D3:2 Bb2:4 Bb2:4 @175 Eb3:4 D3:8 D3:8 C3:8. C3:16 Bb2:8. Bb2:16 @176 Eb3:2. Eb3:4
+1: @177 Eb3:2. D3:4 @178 Eb3:2. Bb2:4 @179 Eb3:4 D3:8 D3:8 C3:8. C3:16 Bb2:8. Bb2:16 @180 Eb3:2. Eb3:4
+1: @181 Eb3:2. Bb2:4 @182 Eb3:4 F3:4 G3:4 Eb3:4 @183 Ab3:4 G3:8 G3:8 F3:8. F3:16 F3:8. F3:16 @184 G3:2. G3:4
+1: @185 Ab3:2 Bb2:4 D3:4 @186 Eb3:2. Eb3:4 @187 Ab3:4 G3:8 G3:8 F3:8. F3:16 F3:8. F3:16 @188 G3:2. G3:4
+1: @189 Ab3:2 Bb2:4 D3:4 @190 Eb3:4 F3:4 G3:4 Eb3:4 @191 Eb3:2. G3:4 @192 Ab3:2. r:4
+1: @193 r:4 Eb2+Eb3:4~ Eb2+Eb3:2
+
+[Solo notes]
+1: @1 r:2 @2 r:2 @3 r:2 @4 r:2
+1: @5 r:2 @6 r:2 @7 r:2 @8 r:2
+1: @9 r:2 @10 r:2 @11 r:2 @12 r:2
+1: @13 r:2 @14 r:2 @15 r:4. Eb3:8 @16 Eb3:4 C3:8 Eb3:8
+1: @17 F3:4 Db3:8 F3:8 @18 G3:4 Eb3:8 Bb3:8 @19 Ab3:4. Ab3:8 @20 Bb3:4 Bb3:8 Bb3:8
+1: @21 Bb3:4 F3:8 Ab3:8 @22 G3:2~ @23 G3:4. Eb3:8 @24 Eb3:4 C3:8 Eb3:8
+1: @25 F3:4 Db3:8 F3:8 @26 G3:4 F3:8 G3:8 @27 Ab3:4. Ab3:8 @28 Bb3:4 Bb3:8 Ab3:8
+1: @29 G3:4 Bb3:4 @30 Ab3:2~ @31 Ab3:4. Eb3:8 @32 Db4:4 C4:4
+1: @33 Bb3:2~ @34 Bb3:4. Db4:8 @35 C4:4 Bb3:4 @36 Ab3:2~
+1: @37 Ab3:2~ @38 Ab3:4. Eb3:8 @39 F3:4 F3:8 Ab3:8 @40 G3:8 G3:4.
+1: @41 F3:4 F3:8 Ab3:8 @42 G3:4. Eb3:8 @43 F3:4 F3:8 Ab3:8 @44 G3:4 Eb3:8 Eb3:8
+1: @45 Ab3:4 Bb3:8 Bb3:8 @46 C4:4. Ab3:8 @47 Db4:4 C4:4 @48 Bb3:2~
+1: @49 Bb3:4. Db4:8 @50 C4:4 Bb3:4 @51 Ab3:2~ @52 Ab3:2
+1: @53 r:2 @54 r:2 @55 r:2 @56 r:2
+1: @57 r:2 @58 r:2 @59 r:2 @60 r:2
+1: @61 r:2 @62 r:2 @63 r:2 @64 r:2
+1: @65 r:2 @66 r:2 @67 r:2 @68 r:2
+1: @69 r:2 @70 r:2 @71 r:2 @72 r:2
+1: @73 r:2 @74 r:2 @75 r:2 @76 r:2
+1: @77 r:2 @78 r:2 @79 r:2 @80 r:2
+1: @81 r:2 @82 r:2 @83 r:2 @84 r:2
+1: @85 r:2 @86 r:2 @87 r:2 @88 r:2
+1: @89 r:2 @90 r:2 @91 r:2 @92 r:2
+1: @93 r:2 @94 r:2 @95 r:2 @96 r:2
+1: @97 r:2 @98 r:2 @99 r:2 @100 r:2
+1: @101 r:2 @102 r:2 @103 r:2 @104 r:2
+1: @105 r:4. D4+E4:8 @106 C#4+E4+A4:4 C#4+A4:8 C#4+E4+A4:8 @107 D4+F#4+A4:4 D4+A4:8 D4+F#4+A4:8 @108 E4+G#4+B4:4 E4+D5:8 E4+G#4+D5:8
+1: @109 E4+A4+C#5:4. E4+A4+C#5:8 @110 F#4+B4+D5:4 F#4+B4+D5:8 F#4+B4+D5:8 @111 F#4+B4+D#5:4 F#4+B4+D#5:8 F#4+A4+D#5:8 @112 E4+G#4+D5:2~
+1: @113 E4+G#4+D5:4. D4+E4:8 @114 C#4+E4+A4:4 C#4+A4:8 C#4+E4+A4:8 @115 D4+F#4+A4:4 D4+A4:8 D4+F#4+A4:8 @116 E#4+G#4+C#5:4 D#4+F#4+C#5:8 E#4+G#4+C#5:8
+1: @117 F#4+A4+C#5:4. F#4+A4+C#5:8 @118 F#4+B4+D5:4 F#4+B4+D5:8 F#4+A4+C#5:8 @119 E4+G#4+B4:4 E4+B4+D5:4 @120 E4+A4+C#5:2~
+1: @121 E4+A4+C#5:4. E4+A4+C#5:8 @122 A4+D5+F#5:4 A4+C#5+E5:4 @123 G#4+B4+D5:2~ @124 G#4+B4+D5:4. A4+D5+F#5:8
+1: @125 A4+C#5+E5:4 G#4+B4+D5:4 @126 E4+A4+C#5:2~ @127 E4+A4+C#5:2~ @128 E4+A4+C#5:4. E4:8
+1: @129 F#4:4 F#4:8 A4:8 @130 G#4:8 G#4:4 E4:8 @131 F#4:4 F#4:8 A4:8 @132 G#4:4. C#4+E4+A4:8
+1: @133 D4+F#4+A4:4 D4+F#4+A4:8 F#4+A4+D5:8 @134 G#4+B4+E5:4 E4+A4+C#5:8 E4+A4+C#5:8 @135 F#4+A4+C#5:4 G#4+B4+E5:8 G#4+B4+E5:8 @136 A4+C#5+E5:4. E4+A4+C#5:8
+1: @137 A4+D5+F#5:4 A4+C#5+E5:4 @138 G#4+B4+D5:2~ @139 G#4+B4+D5:4. A4+D5+F#5:8 @140 A4+C#5+E5:4 G#4+B4+D5:4
+1: @141 E4+A4+C#5:2~ @142 E4+A4+C#5:2~ @143 E4+A4+C#5:4. E4:8 @144 F#4:4 F#4:8 A4:8
+1: @145 G#4:8 G#4:4 E4:8 @146 F#4:4 F#4:8 A4:8 @147 G#4:4. C#4+E4+A4:8 @148 D4+F#4+A4:4 D4+F#4+A4:8 F#4+A4+D5:8
+1: @149 G#4+B4+E5:8 G#4+B4+E5:4 E4+A4+C#5:8 @150 F#4+A4+C#5:4 G#4+B4+E5:8 G#4+B4+E5:8 @151 A4+C#5+E5:4. E4+A4+C#5:8 @152 A4+D5+F#5:4 A4+C#5+E5:4
+1: @153 G#4+B4+D5:2~ @154 G#4+B4+D5:4. A4+D5+F#5:8 @155 A4+C#5+E5:4 G#4+B4+E5:4 @156 A4+C#5+E5:2 r:2
+1: @157 r:1 @158 r:1 @159 r:1 @160 r:1
+1: @161 r:1 @162 r:1 @163 r:1 @164 r:1
+1: @165 r:1 @166 r:1 @167 r:1 @168 r:1
+1: @169 r:1 @170 r:1 @171 r:1 @172 r:1
+1: @173 r:1 @174 r:2. Bb2:4 @175 Eb3:4. Eb3:8 Eb3:8. Eb3:16 F3:8. F3:16 @176 G3:2. Bb3:4
+1: @177 F3:2. Bb3:4 @178 G3:2. Bb2:4 @179 Eb3:4. Eb3:8 Eb3:8. Eb3:16 F3:8. F3:16 @180 G3:2. Bb3:4
+1: @181 F3:2. G3:4 @182 Eb3:2. r:4 @183 r:4 D4:8 Eb4:8 F4:2~ @184 F4:4 Bb3:4 Eb4:2~
+1: @185 Eb4:4 F3:4 Bb3:2~ @186 Bb3:2. r:4 @187 r:4 D4:8 Eb4:8 F4:2~ @188 F4:4 Bb3:4 Eb4:2~
+1: @189 Eb4:4 F3:4 Bb3:2~ @190 Bb3:2. r:4 @191 Bb3:2. r:4 @192 r:4 F3:4 Bb3:4 G3:4
+1: @193 G3:8t F3:8t Eb3:8t~ Eb3:4~ Eb3:2
+
+[Soprano]
+1: @27 Eu @28 ştiu @31 Mai @32 es -- te @33 har, @34 mai @35 es -- te @36 har! @38 Cât @39 în -- că mai
+1: @40 cur -- ge @41 al vie -- ţii @42 râu, Cât @43 în -- că se @44 strâng în grâ -- @45 nar snopi de
+1: @46 grâu, Mai @47 es -- te @48 har, @49 mai @50 es -- te @51 har! @54 * * * 2.Cât @55 în -- că mai
+1: @56 cur -- ge-al vi --  @57 e -- ţii iz -- @58 vor şi-o @59 jert -- fă mai @60 es -- te-n cal -- @61 var,
+1: @62 Cât @63 în -- că se @64 sim -- te-al iu -- @65 bi -- rii fi -- @66 or, eu @67 ştiu că mai @68 es -- te
+1: @69 har. @70 Mai @71 es -- te @72 har, @73 mai @74 es -- te @75 har! @77 Cât @78 în -- că mai @79 es -- te un
+1: @80 Mân -- tu -- i --  @81 tor şi-n @82 ce -- ruri un @83 Ta -- tă @84 bun şi ier -- tă -- @85 tor, mai
+1: @86 es -- te @87 har, @88 mai @89 es -- te @90 har! @117 să @118 ştii că mai @119 es -- te @120 har. @121 Mai
+1: @122 es -- te @123 har, @124 mai @125 es -- te @126 har! @128 Cât @129 în -- că che -- @130 ma -- rea ră --
+1: @131 su -- nă şi @132 azi sme -- @133 rit şi su -- @134 pus la pi -- @135 cioa -- re să-I @136 cazi, cât
+1: @137 mai e @138 har, @139 cât @140 mai e @141 har! @143 Cât @144 în -- că ier -- @145 ta -- rea se
+1: @146 ca -- pă -- tă-n @147 dar, al -- @148 beş -- te-ţi a -- @149 cu -- ma veş -- @150 mân -- tul mur --
+1: @151 dar, cât @152 mai e @153 har, @154 cât @155 mai e @156 har! @157 1.Ce @158 har, ce har să poţi să
+1: @159 crezi! Ce @160 har! Ce @161 har! Ce @162 har pe Dom -- nul să-l ur -- @163 mezi! Ce @164 har! Ce
+1: @165 har! Ce @166 har de -- plin să te pre -- @167 dai, ce @168 har, ce @169 har! Ce
+1: @170 har s-o rupi cu-al lu -- mii @171 trai, ce @172 har, ce @173 har! 2.Ce @174 * * 3.Ce
+1: @175 har să mergi pe ca -- lea @176 Sa, ce @177 har, ce @178 har! Ce @179 har cu -- rat să-i poţi cân --
+1: @180 ta, ce @181 har, ce @182 har! Ce @183 har să fiu um -- plut de -- @184 plin cu @185 har, cu
+1: @186 har! Vi --  @187 a -- ţa s-o tră -- iesc de -- @188 plin în @189 har, în @190 har! Ce @191 har! Uu, @192 _
+1: @193 Uu. _
+2: @158 har, să poţi să spui me -- @159 reu Ce @160 har! Ce @161 har! I -- @162 sus Mân -- tu -- i -- to -- rul
+2: @163 meu! Ce @164 har! Ce @165 har! Ce @166 har să poţi s-as -- culţi de @167 El, ce @168 har, ce @169 har! Să
+2: @170 ai blân -- de -- ţea lui de @171 Miel, ce @172 har, ce @174 har!
+
+[Tenor above]
+1: @182 * ce har, * @190 * în har! *
+
+[Solo]
+1: @15 1.Cât @16 în -- că mai @17 cur -- ge u -- @18 le -- iul în @19 vas, Când @20 în -- că ard
+1: @21 jer -- fe pe-al @22 tar, @23 Cât @24 în -- că se-a @25 u -- de o, @26 Doam -- ne-al Tău @27 glas, Eu
+1: @28 ştiu că mai @29 es -- te @30 har. @31 Mai @32 es -- te @33 har, @34 mai @35 es -- te @36 har! @38 Cât
+1: @39 în -- că mai @40 cur -- ge @41 al vie -- ţii @42 râu, Cât @43 în -- că se @44 strâng în grâ --
+1: @45 nar snopi de @46 grâu, Mai @47 es -- te @48 har, @49 mai @50 es -- te @51 har! @105 3.Cât @106 în -- că ai
+1: @107 via -- ţă iu --  @108 bit mu -- ri -- @109 tor Să @110 n-o i -- ro -- @111 seşti în za -- @112 dar.
+1: @113 Cât @114 în -- că mai @115 es -- te I -- @116 sus Sal -- va -- @117 tor să @118 ştii că mai @119 es -- te
+1: @120 har. @121 Mai @122 es -- te @123 har, @124 mai @125 es -- te @126 har! @128 Cât @129 în -- că che --
+1: @130 ma -- rea ră --  @131 su -- nă şi @132 azi sme -- @133 rit şi su -- @134 pus la pi -- @135 cioa -- re să-I
+1: @136 cazi, cât @137 mai e @138 har, @139 cât @140 mai e @141 har! @143 Cât @144 în -- că ier --
+1: @145 ta -- rea se @146 ca -- pă -- tă-n @147 dar, al -- @148 beş -- te-ţi a -- @149 cu -- ma veş --
+1: @150 mân -- tul mur --  @151 dar, cât @152 mai e @153 har, @154 cât @155 mai e @156 har! @174 3.Ce
+1: @175 har să mergi pe ca -- lea @176 Sa, ce @177 har, ce @178 har! Ce @179 har cu -- rat să-i poţi cân --
+1: @180 ta, ce @181 har, ce @182 har! @183 Ce _ har @184 cu har, @185 cu har! @187 În _ har, @188 în har,
+1: @189 în har! @191 * @192 În har, în @193 har! _ _

@@ -190,7 +190,7 @@ def split(s, done, work, n, second):
         # the solo voices' staff, after the choir's, written in from the sheet (moved above the choir when the score
         # is made, compose.solo_on_top)
         idx = len(score.findall('part'))
-        score.append(sheet.blank_part(score.findall('part')[0], 'PSOLO'))
+        score.append(sheet.blank_part(score.findall('part')[0], 'PSOLO', spec.get('solo_clefs')))
         sp = ET.SubElement(next(score.iter('part-list')), 'score-part', id='PSOLO')
         ET.SubElement(sp, 'part-name').text = ', '.join(spec['solo'])
         for v, name in enumerate(spec['solo']):
@@ -199,7 +199,7 @@ def split(s, done, work, n, second):
             solo_info.append(dict(name=name, part=idx, staff='1', voice=str(v + 1), upper=v == 0, shift=0,
                                   clef=('G', 0)))
         corrected = True
-    if any(spec.get(k) for k in ('repeat', 'endings', 'doubles', 'bar_lengths', 'tempo', 'splits')):
+    if any(spec.get(k) for k in ('repeat', 'endings', 'doubles', 'bar_lengths', 'tempo', 'tempo_changes', 'splits')):
         # Repeats and tempo as printed, after any notes are entered (a repeat may split a bar).
         sheet.structure_xml(score, spec)
         corrected = True
