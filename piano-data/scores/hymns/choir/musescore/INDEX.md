@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 93 | 5 | 0 | 4 | 5 | 0 | 0 |
+| Mixed choir | 107 | 94 | 5 | 0 | 4 | 4 | 0 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -124,7 +124,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 90 | Ma iubesti tu | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 91 | Isus, minunat si indurat | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 92 | Hristos a inviat | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 93 | La crucea Ta | No MuseScore | – | – | – | – | – | 1 |  |  | – |
+| 93 | La crucea Ta | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 94 | Curand vei reveni | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
 | 95 | Biruitori, biruitori | Done: a part per voice | 1 | 2 staves, voices 2/2, 32 bars, `Biruitori, biruitori.mscz` | no | – | Alto | 2 | 1 |  | other |
 | 96 | Eu nu ma tem | Done: a part per voice | 1 | 2 staves, voices 2/2, 20 bars, `98 Ce bucurie am in Isus.mscz` | yes | – | – | 2 | 1 |  | piano |

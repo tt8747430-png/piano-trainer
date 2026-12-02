@@ -1,0 +1,70 @@
+# From 093. La crucea Ta.pdf (1 page, a scan of a MuseScore print). The song has no MuseScore file: every voice is
+# measured from the sheet. 8/8 (3+3+2); the choir sings in octaves (women, men) to bar 17, then in four parts; the
+# refrain's words are printed once, on the second verse's line.
+title: 93. La crucea Ta
+lyricist: Gheorge Urda
+composer: Bejinariu Mihai Laurentiu
+footer: Biserica Maranata Nürnberg/Fürth / Corul Mixt
+key: E
+time: 8/8
+tempo: 120
+show-tempo
+count-pickup
+bar-length: 1 1/4
+bar-numbers: every
+systems: 1 8 15 22 29
+marks: 17+3/8 fermata, 33+3/8 fermata
+
+[Soprano notes]
+1: @1 C#4:4 @2 G#4:4. F#4:4. E4:4 @3 E4:4. D#4:4. C#4:4 @4 D#4:4. E4:4. F#4:4 @5 G#4:4. E4:4. C#4:4
+1: @6 G#4:4. F#4:4. E4:4 @7 E4:4. D#4:4. C#4:4 @8 D#4:4. E4:4. F#4:4 @9 G#4:4. G#4:4. E4:8 F#4:8
+1: @10 G#4:4. F#4:4. G#4:4 @11 A4:4. G#4:4. A4:4 @12 B4:4. G#4:4. E4:4 @13 C#4:4. B3:4. A3:4
+1: @14 B3:4. G#4:4. F#4:4 @15 E4:4. A4:4. G#4:4 @16 F#4:4. E4:4. F#4:4 @17 E4:4. E4:4. E4:4
+1: @18 A4:4. A4:4. G#4:4 @19 F#4:4. F#4:4. F#4:4 @20 B4:4. B4:4. D#4:4 @21 E4:4. E4:4. E4:4
+1: @22 C#5:4. C#5:4. B4:4 @23 B4:4. E4:4. E4:4 @24 F#4:4. G#4:4. A4:4 @25 B4:4. C#5:4. D#5:4
+1: @26 E5:4. E5:4. D#5:4 @27 C#5:4. B4:4. A4:4 @28 B4:4. G#4:4. E4:4 @29 C#4:4. A3:4. C#4:4
+1: @30 B4:4. A4:4. G#4:4 @31 E4:4. C#4:4. B3:4 @32 A4:4. G#4:4. E4:4 @33 E4:4.~ E4:4. r:4
+
+[Alto notes]
+1: @1 u:4 @2 u:4. u:4. u:4 @3 u:4. u:4. u:4 @4 u:4. u:4. u:4 @5 u:4. u:4. u:4
+1: @6 u:4. u:4. u:4 @7 u:4. u:4. u:4 @8 u:4. u:4. u:4 @9 u:4. u:4. u:8 u:8
+1: @10 u:4. u:4. u:4 @11 u:4. u:4. u:4 @12 u:4. u:4. u:4 @13 u:4. u:4. u:4
+1: @14 u:4. u:4. u:4 @15 u:4. u:4. u:4 @16 u:4. u:4. u:4 @17 u:4. u:4. u:4
+1: @18 C#4:4. C#4:4. E4:4 @19 D#4:4. D#4:4. D#4:4 @20 D#4:4. D#4:4. B3:4 @21 C#4:4. C#4:4. C#4:4
+1: @22 E4:4. E4:4. E4:4 @23 E4:4. u:4. u:4 @24 u:4. E4:4. E4:4 @25 F#4:4. B4:4. B4:4
+1: @26 G#4:4. G#4:4. G#4:4 @27 E4:4. E4:4. E4:4 @28 F#4:4. E4:4. u:4 @29 u:4. u:4. u:4
+1: @30 C#4:4. C#4:4. E4:4 @31 u:4. u:4. u:4 @32 C#4:4. D#4:4. B3:4 @33 B3:4.~ B3:4. r:4
+
+[Tenor notes]
+1: @1 C#3:4 @2 G#3:4. F#3:4. E3:4 @3 E3:4. D#3:4. C#3:4 @4 D#3:4. E3:4. F#3:4 @5 G#3:4. E3:4. C#3:4
+1: @6 G#3:4. F#3:4. E3:4 @7 E3:4. D#3:4. C#3:4 @8 D#3:4. E3:4. F#3:4 @9 G#3:4. G#3:4. E3:8 F#3:8
+1: @10 G#3:4. F#3:4. G#3:4 @11 A3:4. G#3:4. A3:4 @12 B3:4. G#3:4. E3:4 @13 C#3:4. B2:4. A2:4
+1: @14 B2:4. G#3:4. F#3:4 @15 E3:4. A3:4. G#3:4 @16 F#3:4. E3:4. F#3:4 @17 E3:4. E3:4. E3:4
+1: @18 A3:4. A3:4. A3:4 @19 F#3:4. F#3:4. F#3:4 @20 G#3:4. G#3:4. G#3:4 @21 G#3:4. G#3:4. G#3:4
+1: @22 A3:4. A3:4. B3:4 @23 B3:4. B3:4. B3:4 @24 C#4:4. C#4:4. C#4:4 @25 D#4:4.~ D#4:4. D#4:4
+1: @26 E4:4. E4:4. D#4:4 @27 C#4:4. B3:4. B3:4 @28 B3:4. B3:4. B3:4 @29 A3:4. A3:4. A3:4
+1: @30 F#3:4. F#3:4. G#3:4 @31 B3:4. A3:4. G#3:4 @32 F#3:4. B3:4. A3:4 @33 G#3:4.~ G#3:4. r:4
+
+[Bass notes]
+1: @1 u:4 @2 u:4. u:4. u:4 @3 u:4. u:4. u:4 @4 u:4. u:4. u:4 @5 u:4. u:4. u:4
+1: @6 u:4. u:4. u:4 @7 u:4. u:4. u:4 @8 u:4. u:4. u:4 @9 u:4. u:4. u:8 u:8
+1: @10 u:4. u:4. u:4 @11 u:4. u:4. u:4 @12 u:4. u:4. u:4 @13 u:4. u:4. u:4
+1: @14 u:4. u:4. u:4 @15 u:4. u:4. u:4 @16 u:4. u:4. u:4 @17 u:4. u:4. u:4
+1: @18 A2:4. A2:4. A2:4 @19 B2:4. B2:4. A2:4 @20 G#2:4. G#2:4. G#2:4 @21 C#3:4. C#3:4. B2:4
+1: @22 A2:4. A2:4. G#2:4 @23 G#2:4. G#2:4. G#2:4 @24 A2:4. A2:4. A2:4 @25 A2:4. B2:4. G#2:4
+1: @26 C#3:4. C#3:4. G#2:4 @27 A2:4. A2:4. A2:4 @28 G#2:4. G#2:4. G#2:4 @29 A2:4. A2:4. A2:4
+1: @30 A2:4. A2:4. A2:4 @31 A2:4. A2:4. A2:4 @32 B2:4. B2:4. B2:4 @33 E3:4.~ E3:4. r:4
+
+[Soprano]
+1: @1 1.Pe-un @2 deal sin -- gur -- @3 ra -- tic, prin @4 ne -- guri de @5 pa -- timi, o @6 cru -- ce mă
+1: @7 chea -- mă cu @8 șoap -- tai se -- @9 ni -- nă Cu _ @10 i -- ni -- ma @11 frân -- tă pri -- @12 vesc prin -- tre
+1: @13 la -- crimi, Să @14 văd Chi -- pul @15 Tău sfânt iz -- @16 vor de lu -- @17 mi -- nă;
+2: @1 2.Pe @2 dru -- mul du -- @3 re -- rii, zdro -- @4 bit de pă -- @5 ca -- te, ur -- @6 ca -- tai cal --
+2: @7 va -- rul, pur -- @8 tând vi -- na @9 mea, _ Mi ai @10 dat bi -- ru -- @11 in -- ța să @12 trec pes -- te
+2: @13 noap -- te Și-n @14 loc de o -- @15 sân -- dă mi-ai @16 dat via -- ța @17 Ta; _ Pe @18 cru -- ce I --
+2: @19 su -- se mi-ai @20 scris mân -- tu -- @21 i -- rea Cu @22 pre -- țul de @23 sân -- gea-i des -- @24 chis dru -- mul
+2: @25 meu, _ În @26 pal -- me -- le @27 Ta -- le-am gă -- @28 sit fe -- ri -- @29 ci -- rea, Dea --
+2: @30 cum vreau I -- @31 su -- se să @32 fiu doar al @33 Tău
+3: @1 3.Spre @2 Zi -- ua ve -- @3 ci -- ei pri -- @4 vesc î -- na -- @5 in -- te când @6 fa -- ța Ta
+3: @7 sfân -- tă cu @8 drag voi pri -- @9 vi; _ În _ @10 tra -- voi în @11 pa -- ce pe @12 por -- ți -- le
+3: @13 sfin -- te, în @14 Ce -- ruri a -- @15 ca -- să cu @16 Ti -- ne voi @17 fi;
