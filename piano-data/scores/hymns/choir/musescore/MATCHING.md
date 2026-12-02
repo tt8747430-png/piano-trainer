@@ -446,3 +446,18 @@ by hand.
 - **Markup printed as words.** Song 98's file marks its refrain with a repeat marker whose text is markup
   ("<b><font size="8"/>Refren</b>"); read back from MusicXML it became a staff text showing the markup itself. A
   staff text written as markup now prints its words, bold where the markup was.
+- **Piano files that are not the sheet's arrangement.** Song 99's files are piano scores (the full one, and one per
+  voice on two staves); assembled (`assemble`, each one-voice file's empty staff dropped by `build.one_staff`), the
+  refrain had rests where the sheet sings half notes and 43 bars for the sheet's 58. Every voice was written in
+  instead, read from the folder's vector print of the same arrangement. Its eighths are beamed, not flagged, so the
+  reader takes a note's length from the beams its stem ends in (a filled quad crossing the stem's far end: one an
+  eighth, two a sixteenth), its ties from the filled curves starting just after a head (`z99s/beamread.py` in the
+  session's scratch). A staff where one stem carries the voice is a unison (`u:` in the lower voice).
+- **A verse sung on another's tie.** Song 99, bar 11: verses 1 and 2 hold "noi" through a tie the third verse sings
+  "în" on (`^în`). Measure the words' x against the heads before writing a verse that runs on where the others hold.
+- **A held syllable over bars that strike none.** Song 99, bars 20–21: "fi," held from the last sixteenth of bar 19
+  through two tied half notes. In the parts, the part kept the words it was built with in bars where the score
+  strikes no syllable (bar 20 got "Iar" and "Un" from bar 22). Bars a syllable is held through now count as worded
+  (`parts.part_words`), so the part takes the score's words there too.
+- **Web pages under a score's name.** "Colinde vocea alt" holds four `.mscz` files that are HTML pages (a failed Drive
+  download, 1.8 KB each); a full rebuild stopped on them. `common.song_files` now leaves out a file that is no score.

@@ -73,13 +73,21 @@ def made_name(song_dir, tag):
     return os.path.join(song_dir, f'{os.path.basename(song_dir)} ({tag}).mscz')
 
 
+def real_score(path):
+    """A MuseScore file that is one: a .mscz is a zip, a .mscx starts as XML (the Drive copy of "Colinde vocea alt"
+    holds web pages saved under .mscz names)."""
+    with open(path, 'rb') as f:
+        head = f.read(5)
+    return head.startswith(b'PK') if path.endswith('.mscz') else head.lstrip().startswith(b'<')
+
+
 def song_files(song_dir):
-    """A song's MuseScore files, its backups left out."""
+    """A song's MuseScore files, its backups and the files that are no score left out."""
     out = []
     for dp, dn, fn in os.walk(song_dir):
         dn[:] = [d for d in dn if d != '.mscbackup']
         out += [os.path.join(dp, f) for f in fn if f.endswith(('.mscz', '.mscx'))]
-    return sorted(out)
+    return sorted(f for f in out if real_score(f))
 
 
 def mscore_job(pairs):

@@ -136,6 +136,43 @@ def choir_only(score, spec):
     return view
 
 
+def one_staff(root):
+    """A one-voice file kept as a piano part of two staves, one of them empty (song 99): the empty staff goes, with
+    the backups that led to it, so the part is one staff holding the voice."""
+    for part in root.findall('part'):
+        staves = max([int(x.text) for x in part.iter('staves')] or [1])
+        if staves < 2:
+            continue
+        sounding = {n.findtext('staff') or '1' for n in part.iter('note') if n.find('rest') is None}
+        if len(sounding) != 1:
+            continue
+        keep = sounding.pop()
+        for m in part.findall('measure'):
+            for el in list(m):
+                if el.tag == 'note' and (el.findtext('staff') or '1') != keep:
+                    m.remove(el)
+                elif el.tag in ('backup', 'forward'):
+                    m.remove(el)
+                elif el.tag == 'note':
+                    for st in el.findall('staff'):
+                        el.remove(st)
+                elif el.tag == 'attributes':
+                    for x in el.findall('staves'):
+                        el.remove(x)
+                    for tag in ('clef', 'staff-details', 'transpose'):
+                        for c in el.findall(tag):
+                            if (c.get('number') or keep) != keep:
+                                el.remove(c)
+                            else:
+                                c.attrib.pop('number', None)
+                    for x in el.findall('part-symbol'):
+                        el.remove(x)
+                elif el.tag == 'direction':
+                    for st in el.findall('staff'):
+                        el.remove(st)
+    return root
+
+
 def split(s, done, work, n, second):
     """A song's score corrected and split into its voices; queues the main score and each part for MuseScore."""
     infos = []
@@ -159,6 +196,11 @@ def split(s, done, work, n, second):
         # the file the sheet is printed from, where the folder holds another full score (song 67's "Audio", its
         # repeat written out)
         full.sort(key=lambda t: unicodedata.normalize('NFC', os.path.basename(t[0])) != unicodedata.normalize('NFC', spec['file']))
+    if spec.get('assemble'):
+        # the full file is not the choir's (song 99's piano score): the one-voice files are assembled instead
+        full = []
+        infos = [(f, one_staff(root), lines, lyr) for f, root, lines, lyr in infos
+                 if [v for v in voices_of(os.path.basename(f)) if v != 'All voices']]
     lyric_srcs = [root for f, root, lines, lyr in infos if lyr]
     if s.get('from_template'):
         score, s['from'] = template.skeleton(s['kind'], spec), 'the template, every voice from the sheet'

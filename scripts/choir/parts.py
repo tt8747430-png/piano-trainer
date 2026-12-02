@@ -53,7 +53,14 @@ def part_words(main_staffs, part_staff, track, apart=()):
             ev = [(el, t, k) for el, t, k in events(st, v) if el.tag == 'Chord']
             if ev:
                 voices[si * 4 + v] = ev
-    worded_bars = {k for ev in voices.values() for el, t, k in ev if el.find('Lyrics') is not None}
+    # bars with words in the main score, and bars a syllable is held through (song 99, bars 20–21: "fi," held over
+    # two bars that strike no syllable; the part's own words from its build must not stay there)
+    worded_bars = set()
+    for ev in voices.values():
+        for el, t, k in ev:
+            if el.find('Lyrics') is not None:
+                end = held_until(el, t)
+                worded_bars |= {kk for e, u, kk in ev if t <= u <= end}
     own = {t: el for el, t, k in voices.get(track, [])}
     part = events(part_staff, 0)
     # the voice's own slurs (the sheet's): the notes after a slur's first are held

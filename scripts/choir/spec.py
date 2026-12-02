@@ -8,6 +8,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        line (a credit printed on several)
     subtitle: Cor mixt (SATB)          the line printed under the title
     file: 67. Fiti tari.mscz           the full score the sheet is printed from, where the folder has another
+    assemble                           build from the one-voice files, the full file not being the choir's (a
+                                       piano score: song 99)
     multirests                         bars of rest in every voice printed as one rest with their count, as the sheet
     key: F                             the key (a major key's tonic, or a minor's with m: Dm), for a song written in
                                        from its sheet alone (every voice in [Voice notes])
@@ -51,7 +53,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        several, by commas; `16 -` a repeat sign the sheet opens and never closes
                                        (song 84)
     ending: 69-70 1, 71-72 2           first and second endings over those bars, in place of the file's (the last left
-                                       open, as printed, unless it is the only one)
+                                       open, as printed, unless it is the only one); `23 1+2+3`: one ending for
+                                       several verses, printed "1, 2, 3." (song 100)
     double: 28 45                      a double barline at the end of these bars, as printed
     bar-length: 17 7/8                 a bar printed shorter than its time (the last after a pickup), its trailing
                                        rests left out; `79 0`: a bar of rests the sheet does not print, left out
@@ -189,7 +192,7 @@ def read(song_dir):
             for item in value.split(','):
                 bars, number = item.split()
                 a, _, b = bars.partition('-')
-                spec.setdefault('endings', []).append((int(a), int(b or a), number))
+                spec.setdefault('endings', []).append((int(a), int(b or a), number.replace('+', ', ')))
         elif key == 'key-change':
             for item in value.split(','):
                 bar, k = item.split()
@@ -232,6 +235,8 @@ def read(song_dir):
                     spec.setdefault('counted_splits', set()).add(int(bar))
         elif key == 'file':
             spec['file'] = value.strip()
+        elif key == 'assemble':
+            spec['assemble'] = True
         elif key == 'multirests':
             spec['multirests'] = True
         elif key == 'brace':
