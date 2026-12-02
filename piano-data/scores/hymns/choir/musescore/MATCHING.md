@@ -342,3 +342,7 @@ by hand.
 - **Two prints of one sheet.** Song 69's scan is hard to measure; the folder's `_official.pdf` is the same
   arrangement as a vector print, and the sopranos and altos were measured on it. The choir's file leaves out the
   second ending, so its bars after the first ending are one behind the sheet's.
+- **A wizard's placeholder credits.** Song 74's file keeps MuseScore's unfilled "Text" and "Muzica" credits, which the
+  sheet does not print; such a credit now goes.
+- **Images in a song's folder.** Song 70's folder holds two scans of its sheet as JPGs; the clean-up took them with
+  the old MuseScore files and they were restored. Images stay with the sheet.

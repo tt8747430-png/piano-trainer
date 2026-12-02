@@ -10,6 +10,7 @@ from words import Tied, place
 DYNAMICS = ('ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'sf', 'sfz')
 
 
+PLACEHOLDERS = {'text', 'muzica', 'muzică', 'versuri', 'composer', 'lyricist', 'subtitle', 'compozitor'}
 VOICE_LABELS = {'sopran', 'soprano', 'alt', 'alto', 'tenor', 'bas', 'bass', 'bariton', 'baritone'}
 
 
@@ -199,6 +200,12 @@ def layout_mscx(score, spec):
                     # carries both; a subtitle naming one voice is a one-voice file's label (song 62's "Sopran")
                     vb.remove(t)
             break
+    for vb in score.iter('VBox'):
+        for t in vb.findall('Text'):
+            # a credit MuseScore's new-score wizard leaves unfilled (song 74's "Text" and "Muzica"): the sheet
+            # prints none
+            if ''.join(t.find('text').itertext()).strip().lower() in PLACEHOLDERS and t.findtext('style') != 'title':
+                vb.remove(t)
     for role in ('composer', 'lyricist', 'subtitle'):
         if not spec.get(role):
             continue
