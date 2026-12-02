@@ -1,0 +1,14 @@
+# From 062. Ca cerbul după ape.pdf (1 page). The choir's files hold a voice each (the main file only the men, an
+# octave high); the women's have the first verse alone: the five verses and the refrain are written in from the
+# sheet. The pickup counts as bar 1. The pencilled breath marks are not printed.
+composer: Pavel Bobic
+count-pickup
+systems: 1 5 9 13
+slur: Alto 7 +3/8, Alto 11 +1/4, Alto 15 +3/8, Tenor 7 +3/8, Tenor 15 +3/8
+
+[Soprano]
+1: @1 1.Ca @2 cer -- bul du -- pă @3 a -- pe, în @4 cal -- de -- le a -- @5 miezi. Caut @6 fa -- ţa Ta I -- @7 su _ -- se, De @8 Ti -- ne în -- se -- @9 tez. O, @10 um -- ple'mi Tu fi -- @11 in -- ţa, Cu'al @12 ha -- ru -- ri -- lor @13 miez. De @14 dra -- gos -- te I -- @15 su _ -- se, De @16 Ti -- ne în -- se -- @17 tez.
+2: @1 2.Cu @2 i -- ni -- ma sme -- @3 ri -- tă, Eu @4 pa -- şii Ţi'i ur -- @5 moz. Caut @6 fa -- ţa Ta iu -- @7 bi _ -- tă, De @8 Ti -- ne în -- se -- @9 tez.
+3: @1 3.Când @2 frun -- te'ami o -- bo -- @3 si -- tă, Pe @4 u -- măr ţi'o a -- @5 şez. În @6 do -- rul fă -- ră @7 mar _ -- gini, De @8 Ti -- ne în -- se -- @9 tez.
+4: @1 4.Cu @2 cât mai mult a -- @3 dân -- cul, Fi -- @4 in -- ţa'mi lu -- mi -- @5 nezi. De @6 pa -- ce de lu -- @7 mi _ -- nă, De @8 Ti -- ne în -- se -- @9 tez.
+5: @1 5.Şi'a -- @2 fun -- dă -- mă'n o -- @3 cea -- nul, Iu -- @4 bi -- ri'n ca -- re @5 cred. Să @6 n'o mai chem a -- @7 tâ _ -- ta, Să @8 nu mai în -- se -- @9 tez.
