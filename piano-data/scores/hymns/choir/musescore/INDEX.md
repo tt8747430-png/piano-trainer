@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 75 | 3 | 1 | 12 | 15 | 1 | 0 |
+| Mixed choir | 107 | 75 | 4 | 1 | 11 | 15 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -74,9 +74,9 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 40 | Cat mai aproape de Tine | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 41 | Psalmul 139 | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 42 | Zace-n rece mormânt | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 43 | A înviat Hristos (1 subfolders) | To do: unfinished, a staff has no notes | 7 | 4 staves, voices 2/0/2/2, 27 bars, `043. A înviat Hristos.mscz` | no | – | Soprano, Tenor, Bass | 1 |  |  | piano |
-| 44 | Psalmul 86 | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
-| 45 | Un rob | Single voices only, no full score | – | – | – | – | Tenor | 1 |  |  | – |
+| 43 | A înviat Hristos | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
+| 44 | Psalmul 86 | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
+| 45 | Un rob | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 46 | Să n-ai teamă | Single voices only, no full score | – | – | – | – | Soprano, Alto | 1 |  |  | – |
 | 47 | M-a aflat al meu Păstor (1 subfolders) | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 17 bars, `047. M-a aflat al meu Păstor.mscz` | no | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
 | 48 | O, Doamne sfânt Isus | Done: a part per voice | 1 | 2 staves, voices 2/2, 16 bars, `048. O, Doamne Sfânt Isus.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 2 | 1 |  | piano |
