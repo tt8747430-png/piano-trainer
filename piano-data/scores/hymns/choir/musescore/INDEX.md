@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 78 | 5 | 1 | 9 | 13 | 1 | 0 |
+| Mixed choir | 107 | 79 | 5 | 1 | 8 | 13 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -91,7 +91,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 57 | Doi ochi senini | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 58 | Doamne am adus copilul | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 59 | Domn peste pamant | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 60 | De-ai luat pe umeri crucea | Single voices only, no full score | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 |  |  | – |
+| 60 | De-ai luat pe umeri crucea | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 61 | Voi cânta iubirea Sa | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 17 bars, `061. Voi cânta iubirea Sa.mscz` | no | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
 | 62 | Ca cerbul după ape | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | – |
 | 63 | Un cor îngeresc | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 1/2, 15 bars, `Un cor ingeresc - tenor, bas, sopran.mscz` | no | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
