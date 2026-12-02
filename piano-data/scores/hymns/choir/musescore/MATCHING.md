@@ -373,7 +373,8 @@ by hand.
   choir's staves now stay, unless `hide-empty-staves` asks otherwise; songs 43 and 44 print as before.
 - **A choir part singing the soloist's words.** Song 82's tenor part took "1. Cât în-" from the solo staff in the
   introduction's last bars (its notes there are the piano-like chords), and drew hyphens through ten bars of rest. A
-  choir voice's part now never takes words from the solo staff.
+  choir voice's part now never takes words from the solo staff. Song 44's choir parts had sung the soloist's words
+  ("drum", "torci", "rog") in bars 21-28, where the choir hums "Mm" under the solo.
 - **A part with no tempo.** Every song's parts but the soprano's had no tempo mark (MuseScore leaves it on the top
   staff's part), so they printed none and played at MuseScore's own speed. Each part now carries the score's marks.
 - **Two words on one note.** "pe-al", "s-o", "n-o", "te-n", "să-I" are two words sung on one note, their hyphen part of
