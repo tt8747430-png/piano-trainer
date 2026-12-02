@@ -200,7 +200,7 @@ def split(s, done, work, n, second):
             solo_info.append(dict(name=name, part=idx, staff='1', voice=str(v + 1), upper=v == 0, shift=0,
                                   clef=('G', 0)))
         corrected = True
-    if any(spec.get(k) for k in ('repeat', 'endings', 'doubles', 'bar_lengths', 'tempo', 'tempo_changes', 'time_changes', 'splits')):
+    if any(spec.get(k) for k in ('repeat', 'endings', 'doubles', 'bar_lengths', 'tempo', 'tempo_changes', 'time_changes', 'split_key_changes', 'splits')):
         # Repeats and tempo as printed, after any notes are entered (a repeat may split a bar).
         sheet.structure_xml(score, spec)
         corrected = True

@@ -82,6 +82,21 @@ def structure_xml(score, spec):
             nums = numbered(measures, spec.get('count_pickup'))
             div = int(next(a.findtext('divisions') for a in part.iter('attributes') if a.findtext('divisions')))
             split_bar(part, measures[nums.index(bar)], at * 4, div, bar in spec.get('counted_splits', ()))
+    for bar, at, fifths in spec.get('split_key_changes', []):
+        # a key signature from a split bar's second part (song 97: the second ending, then E flat)
+        for part in score.findall('part'):
+            measures = part.findall('measure')
+            nums = numbered(measures, spec.get('count_pickup'))
+            second = measures[nums.index(bar) + 1]
+            at_ = second.find('attributes')
+            if at_ is None:
+                at_ = ET.Element('attributes')
+                second.insert(0, at_)
+            for k in at_.findall('key'):
+                at_.remove(k)
+            ET.SubElement(at_, 'key').append(ET.Element('fifths'))
+            at_.find('key/fifths').text = str(fifths)
+            at_.insert(0, at_.find('key')) if at_.find('divisions') is None else None
     for start, at, end in spec.get('repeats', []):
         repeat_xml(score, spec, start, at * 4, end)  # at: from a fraction of a whole note to beats (quarters)
     if spec.get('endings'):

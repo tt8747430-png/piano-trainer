@@ -1,0 +1,84 @@
+# From 097. În fața tronului de sus.pdf (2 pages, the choir book's scan) and the folder's vector print of the same
+# arrangement (In fata tronului de sus .pdf, no MuseScore file): every voice was read off the vector print's own
+# geometry (its noteheads, dots, flags and accidentals as drawn, through pdftocairo -svg). Bars 1-3 are a rest the
+# sheet prints as one; verses 1-2 sung under the repeat (the first time the whole choir in unison on the sopranos'
+# line); the second ending is the first part of bar 23, which turns to E flat for verse 3 (the bar split there, uncounted).
+title: 97 În fața tronului de sus
+footer: weer.ro vt 02-2010
+key: D
+time: 3/4
+multirests
+split: 23+3/8
+key-change: 23+3/8 Eb
+repeat: 5 22
+ending: 22 1, 23 2
+systems: 1 8 13 18 | 22 27 32 37
+text: 1 above bold Andante con moto
+text: 4 above 1 X tot corul unison S. / 2 X div. (S:A:T:B.)
+marks: 41 fermata
+
+[Soprano notes]
+1: @1 r:2. @2 r:2. @3 r:2. @4 r:4 r:8 A3:8 D4:8 E4:8
+1: @5 F#4:4 D4:4 B3:8 D4:8 @6 D4:4. A3:8 D4:8 E4:8 @7 F#4:4 D4:4 F#4:8 A4:8 @8 A4:4. D4:8 F#4:8 A4:8
+1: @9 B4:4 A4:4 E4:8 F#4:8 @10 D4:4. B3:8 D4:8 F#4:8 @11 E4:8. D4:16 B3:4 D4:4 @12 D4:4. D5:8 D5:8 C#5:8
+1: @13 B4:4 A4:4 F#4:8 A4:8 @14 A4:4. D5:8 D5:8 C#5:8 @15 B4:4 A4:4 B4:8 C#5:8 @16 D5:4 r:8 E5:8 D5:8 C#5:8
+1: @17 B4:4 A4:4 E4:8 F#4:8 @18 D4:4. B3:8 D4:8 F#4:8 @19 E4:8 D4:8 B3:4 D4:4 @20 D4:4. B3:8 D4:8 F#4:8
+1: @21 E4:8 D4:8 B3:4 D4:4 @22 D4:4. A3:8 D4:8 E4:8 @23 D4:4. Bb3:8 Eb4:8 F4:8 @24 G4:4 Eb4:4 C4:8 Eb4:8
+1: @25 Eb4:4. Bb3:8 Eb4:8 F4:8 @26 G4:4 Eb4:4 G4:8 Bb4:8 @27 Bb4:4. Eb4:8 G4:8 Bb4:8 @28 C5:4 Bb4:4 F4:8 G4:8
+1: @29 Eb4:4. C4:8 Eb4:8 G4:8 @30 F4:8. Eb4:16 C4:4 Eb4:4 @31 Eb4:4. Eb5:8 Eb5:8 D5:8 @32 C5:4 Bb4:4 G4:8 Bb4:8
+1: @33 Bb4:4. Eb5:8 Eb5:8 D5:8 @34 C5:4 Bb4:4 C5:8 D5:8 @35 Eb5:4 r:8 F5:8 Eb5:8 D5:8 @36 C5:4 Bb4:4 F4:8 G4:8
+1: @37 Eb4:4. C4:8 Eb4:8 G4:8 @38 F4:8 Eb4:8 C4:4 Eb4:4 @39 Eb4:4. C4:8 Eb4:8 G4:8 @40 C5:8 C5:8 C5:4 Eb5:4
+1: @41 Eb5:2.
+
+[Alto notes]
+1: @1 r:2. @2 r:2. @3 r:2. @4 r:4 r:8 u:8 u:8 u:8
+1: @5 u:4 u:4 u:8 u:8 @6 u:4. u:8 u:8 u:8 @7 u:4 u:4 u:8 u:8 @8 u:4. u:8 u:8 u:8
+1: @9 u:4 u:4 u:8 u:8 @10 u:4. u:8 u:8 u:8 @11 u:8. u:16 u:4 u:4 @12 u:4. D4:8 D4:8 E4:8
+1: @13 D4:4 D4:4 D4:8 D4:8 @14 E4:4. D4:8 D4:8 E4:8 @15 D4:4 D4:4 D4:8 C#4:8 @16 B3:4 r:8 F#4:8 F#4:8 F#4:8
+1: @17 D4:4 D4:4 C#4:8 C#4:8 @18 C#4:4. u:8 B3:8 B3:8 @19 B3:8 B3:8 u:4 B3:4 @20 B3:4. u:8 B3:8 B3:8
+1: @21 B3:8 B3:8 u:4 A3:4 @22 A3:4. u:8 u:8 u:8 @23 A3:4. u:8 u:8 u:8 @24 u:4 u:4 u:8 C4:8
+1: @25 Bb3:4. u:8 u:8 u:8 @26 u:4 u:4 u:8 G4:8 @27 G4:4. u:8 Eb4:8 Eb4:8 @28 Eb4:4 Eb4:4 D4:8 D4:8
+1: @29 D4:4. u:8 C4:8 C4:8 @30 C4:8. C4:16 u:4 C4:4 @31 Bb3:4. Eb4:8 Eb4:8 F4:8 @32 Eb4:4 Eb4:4 Eb4:8 Eb4:8
+1: @33 F4:4. Eb4:8 Eb4:8 F4:8 @34 Eb4:4 Eb4:4 Eb4:8 D4:8 @35 C4:4 r:8 G4:8 G4:8 G4:8 @36 Eb4:4 Eb4:4 D4:8 D4:8
+1: @37 D4:4. u:8 C4:8 C4:8 @38 C4:8 C4:8 u:4 C4:4 @39 C4:4. u:8 C4:8 C4:8 @40 F4:8 Eb4:8 C4:4 Eb4:8 F4:8
+1: @41 G4+Bb4:2.
+
+[Tenor notes]
+1: @1 r:2. @2 r:2. @3 r:2. @4 r:4 r:8 A3:8 F#3:8 G3:8
+1: @5 A3:4 F#3:4 G3:8 G3:8 @6 F#3:4. A3:8 F#3:8 G3:8 @7 A3:4 F#3:4 A3:8 D4:8 @8 C#4:4. D4:8 D4:8 D4:8
+1: @9 D4:4 A3:4 A3:8 A3:8 @10 F#3:4. F#3:8 F#3:8 F#3:8 @11 G3:8. G3:16 E3:4 G3:4 @12 F#3:4. A3:8 A3:8 A3:8
+1: @13 G3:4 A3:4 A3:8 D4:8 @14 C#4:4. A3:8 A3:8 A3:8 @15 G3:4 A3:4 G3:8 G3:8 @16 F#3:4 r:8 B3:8 B3:8 C#4:8
+1: @17 D4:4 A3:4 A3:8 A3:8 @18 F#3:4. F#3:8 F#3:8 F#3:8 @19 G3:8 G3:8 E3:4 G3:4 @20 F#3:4. F#3:8 F#3:8 F#3:8
+1: @21 G3:8 G3:8 E3:4 G3:4 @22 F#3:4. A3:8 F#3:8 G3:8 @23 F#3:4. Bb3:8 G3:8 Ab3:8 @24 Bb3:4 G3:4 Ab3:8 Ab3:8
+1: @25 G3:4. Bb3:8 G3:8 Ab3:8 @26 Bb3:4 G3:4 Bb3:8 Eb4:8 @27 D4:4. Eb4:8 Eb4:8 Eb4:8 @28 Eb4:4 Bb3:4 Bb3:8 Bb3:8
+1: @29 G3:4. G3:8 G3:8 G3:8 @30 Ab3:8. Ab3:16 F3:4 Ab3:4 @31 G3:4. Bb3:8 Bb3:8 Bb3:8 @32 Ab3:4 Bb3:4 Bb3:8 Eb4:8
+1: @33 D4:4. Bb3:8 Bb3:8 Bb3:8 @34 Ab3:4 Bb3:4 Ab3:8 Ab3:8 @35 G3:4 r:8 C4:8 C4:8 D4:8 @36 Eb4:4 Bb3:4 Bb3:8 Bb3:8
+1: @37 G3:4. G3:8 G3:8 G3:8 @38 Ab3:8 Ab3:8 F3:4 Ab3:4 @39 G3:4. G3:8 G3:8 G3:8 @40 Ab3:8 Ab3:8 F3:4 C4:4
+1: @41 Bb3:2.
+
+[Bass notes]
+1: @1 r:2. @2 r:2. @3 r:2. @4 r:4 r:8 u:8 u:8 u:8
+1: @5 u:4 u:4 D3:8 D3:8 @6 D3:4. u:8 u:8 u:8 @7 u:4 u:4 D3:8 D3:8 @8 F#3:4. u:8 A3:8 F#3:8
+1: @9 G3:4 F#3:4 A2:8 A2:8 @10 B2:4. D3:8 B2:8 A2:8 @11 G2:8. G2:16 G2:4 A2:4 @12 D3:4. F#3:8 F#3:8 F#3:8
+1: @13 u:4 F#3:4 D3:8 D3:8 @14 A3:4. F#3:8 F#3:8 F#3:8 @15 u:4 F#3:4 u:8 A2:8 @16 B2:4 r:8 u:8 u:8 A3:8
+1: @17 G3:4 F#3:4 A2:8 A2:8 @18 B2:4. D3:8 B2:8 A2:8 @19 G2:8 G2:8 G2:4 A2:4 @20 B2:4. D3:8 B2:8 A2:8
+1: @21 G2:8 G2:8 G2:4 A2:4 @22 D3:4. u:8 u:8 u:8 @23 D3:4. u:8 u:8 u:8 @24 u:4 u:4 Eb3:8 Eb3:8
+1: @25 Eb3:4. u:8 u:8 u:8 @26 u:4 u:4 Eb3:8 Eb3:8 @27 G3:4. u:8 Bb3:8 G3:8 @28 Ab3:4 G3:4 Bb2:8 Bb2:8
+1: @29 C3:4. Eb3:8 C3:8 Bb2:8 @30 Ab2:8. Ab2:16 Ab2:4 Bb2:4 @31 Eb3:4. G3:8 G3:8 G3:8 @32 u:4 G3:4 Eb3:8 Eb3:8
+1: @33 Bb3:4. G3:8 G3:8 G3:8 @34 u:4 G3:4 u:8 Bb2:8 @35 C3:4 r:8 u:8 u:8 Bb3:8 @36 Ab3:4 G3:4 Bb2:8 Bb2:8
+1: @37 C3:4. Eb3:8 C3:8 Bb2:8 @38 Ab2:8 Ab2:8 Ab2:4 Bb2:4 @39 C3:4. Eb3:8 C3:8 Bb2:8 @40 Ab2:8 Ab2:8 Ab2:4 Bb2:4
+1: @41 Eb2+Eb3:2.
+
+[Soprano]
+1: @4 1.În fa -- ța @5 tro -- nu -- lui de @6 sus Eu am un @7 bun A -- pă -- ră -- @8 tor, Un Ma -- re @9 Pre -- ot, pe I --
+1: @10 sus La ca -- re @11 a -- flu a -- ju -- @12 tor. Să -- pat eu @13 sunt pe mâ -- na @14 Sa Și pe'a Lui
+1: @15 i -- ni -- mă sunt @16 scris, Iar cât în @17 ce -- ruri El va @18 sta Pâ -- râ -- șul @19 meu va fi în --
+1: @20 vins, Pâ -- râ -- șul @21 meu va fi în -- @22 vins. 2.Sa -- tan' când
+1: @23 * 3.Și ia -- tă @24 Mie -- lul î -- năl -- @25 țat Cel ne -- pă -- @26 tat, ne -- pri -- hă -- @27 nit, Cu -- vân -- tul
+1: @28 viu și în -- tru -- @29 pat E Re -- ge-al @30 re -- gi -- lor slă -- @31 vit. U -- nit cu @32 El nu voi mu --
+1: @33 ri, Cu sân -- ge @34 m-a răs -- cum -- pă -- @35 rat: Voi fi cu @36 El în veș -- ni -- @37 cii, Cu Dom -- nul
+1: @38 meu glo -- ri -- fi -- @39 cat! Cu Dom -- nul @40 meu glo -- ri -- fi -- @41 cat!
+2: @5 mă va a -- cu -- @6 za Spu -- nân -- du-mi @7 că sunt vi -- no -- @8 vat, Pri -- vesc la @9 Dom -- nul, Stân -- ca
+2: @10 mea Ce'a șters pe @11 cru -- ce-al meu pă -- @12 cat; Fi -- ind -- că @13 Dom -- nul a mu -- @14 rit Eu am a --
+2: @15 juns ne -- pri -- hă -- @16 nit, Drep -- ta -- tea @17 s-a în -- de -- pli -- @18 nit, Prin moar -- tea @19 Lui sunt mân -- tu --
+2: @20 it, Prin moar -- tea @21 Lui sunt mân -- tu -- @23 it.

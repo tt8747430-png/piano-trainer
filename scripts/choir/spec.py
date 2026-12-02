@@ -56,7 +56,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     bar-length: 17 7/8                 a bar printed shorter than its time (the last after a pickup), its trailing
                                        rests left out; `79 0`: a bar of rests the sheet does not print, left out
     time-change: 91 6/8                a new time signature from that bar (as `time:`)
-    key-change: 64 C, 67 Bb            a new key signature from that bar (as `key:`)
+    key-change: 64 C, 67 Bb            a new key signature from that bar (as `key:`); `23+3/8 Eb` inside a bar
+                                       the sheet splits there (`split: 23+3/8`): from the split on
     tempo: 105                         the tempo as printed (`110 Allegro`: with its word, printed before it)
     tempo-change: 158 65 Andante       a new tempo from that bar, with its word where printed (song 82)
     footer: Corul ...                  a line of text at the foot of each page
@@ -192,7 +193,12 @@ def read(song_dir):
         elif key == 'key-change':
             for item in value.split(','):
                 bar, k = item.split()
-                spec.setdefault('key_changes', []).append((int(bar), FIFTHS[k]))
+                if '+' in bar:
+                    # inside a bar the sheet splits (`split: 23+3/8`): set on its second part (song 97)
+                    b, at = bar.split('+')
+                    spec.setdefault('split_key_changes', []).append((int(b), Fraction(at), FIFTHS[k]))
+                else:
+                    spec.setdefault('key_changes', []).append((int(bar), FIFTHS[k]))
         elif key == 'time-change':
             for item in value.split(','):
                 bar, sig = item.split()

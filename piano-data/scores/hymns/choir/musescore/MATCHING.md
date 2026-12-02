@@ -438,3 +438,8 @@ by hand.
 - **Another song's files in a folder.** Song 96's folder held song 98's MuseScore file and sheet, and song 96 was
   "built" from them. They were moved to 98's folder and 96 written in from its scan. Check that a folder's files
   carry its song's title before building from them.
+- **A vector print read from its geometry.** Song 97 has no MuseScore file, but the folder's second PDF is a vector
+  print: `pdftocairo -svg` gives every notehead, dot, flag, accidental and staff line at its exact place, so each
+  voice was read without guessing (`z97/svg2notes.py` in the session's scratch). Its one misreading: a stem taken for
+  a barline (bar 16). The sheet counts the second ending and the pickup into E flat as one bar (23): `split: 23+3/8`
+  with the new `key-change: 23+3/8 Eb`. Prefer a vector print, when a folder has one, over reading a scan.
