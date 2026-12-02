@@ -1,0 +1,73 @@
+# From 069. N-am să uit Isuse Doamne.pdf (3 pages, a scan) and its clean print N-am să uit Isuse Doamne_official.pdf
+# (the same arrangement, from Sibelius), on which the notes were measured. The choir's full file holds the tenors and
+# basses (the second ending left out: bars 1-17 here are its 2-18) and no words; the sopranos' file is another
+# arrangement. The sopranos and altos are written in from the print, the tenors and basses from the file, every word
+# from the print. The sheet's four staves are the house's two; the tenors' last words under the men's staff.
+title: 69 N-am să uit, Isuse, Doamne, niciodată
+lyricist: Traian Dorz
+composer: Nicolae Moldoveanu / Aranj: Emanuel Bălăceanu
+footer: This arrangement copyright ©2012 Emanuel Bălăceanu. Folosit cu permisiune
+key: Db
+time: 3/4
+tempo: 80
+show-tempo
+spatium: 1.1
+bar-length: 0 1/4
+time-change: 2 2/4, 3 4/4, 4 3/4, 5 2/4, 6 3/4, 7 2/4, 8 3/4, 9 4/4, 10 2/4, 11 3/4, 12 4/4, 13 2/4, 14 3/4, 16 4/4
+time-change: 19 3/4, 20 2/4, 21 4/4, 22 3/4, 23 2/4, 24 3/4, 25 2/4, 26 3/4, 27 4/4, 28 2/4, 29 3/4, 30 4/4
+time-change: 31 2/4, 32 3/4, 34 2/4, 35 4/4, 36 3/4, 37 2/4, 38 4/4
+repeat: 1 17
+ending: 17 1, 18 2
+systems: 0 5 | 11 16 21 | 27 32 36
+marks: 0 text:Moderato, 15 fermata/Soprano, 15+1/4 fermata/Alto, 15 fermata/Tenor, 15 fermata/Bass
+marks: 33 fermata/Soprano, 33+1/4 fermata/Alto, 33 fermata/Tenor, 33 fermata/Bass, 37 fermata/Soprano
+marks: 37+1/4 fermata/Alto, 37+1/4 fermata/Tenor, 37 fermata/Bass
+text: 36 above bold rall.
+slur: Alto 15 +1/4, Alto 21+1/4 +1/4, Alto 33 +1/4, Alto 35 +1/4, Alto 36 +1, Soprano 36 +3/4
+
+[Soprano notes]
+1: @0 F4:8. Gb4:16 @1 Ab4:4. Ab4:8 Ab4:8. Ab4:16 @2 Bb4:8. Bb4:16 Ab4:8. Ab4:16 @3 F4:4 Db4:2 Db4:8. Eb4:16 @4 F4:4. F4:8 F4:8. F4:16
+1: @5 Gb4:8. Gb4:16 Bb4:8. Bb4:16 @6 Ab4:2 Ab4:8. Ab4:16 @7 Db5:4. C5:8 @8 Bb4:8. C5:16 Db5:8. Bb4:16 Ab4:8. Bb4:16 @9 Ab4:4 F4:2 F4:8. F4:16
+1: @10 Bb4:4. Ab4:8 @11 Gb4:8. Ab4:16 Bb4:8. Gb4:16 F4:8. Gb4:16 @12 F4:4 Eb4:2 Eb4:8. F4:16 @13 Gb4:4. Gb4:8 @14 F4:8. Eb4:16 F4:8. Gb4:16 Ab4:8. Ab4:16
+1: @15 Db5:2 Db4:8. Eb4:16 @16 F4:4. F4:8 Eb4:8. Db4:16 Eb4:8. F4:16 @17 Db4:2. F4:8. Gb4:16 @18 Db4:2. F4:8. Gb4:16 @19 Ab4:4. Ab4:8 Ab4:8. Ab4:16
+1: @20 Bb4:8. Bb4:16 Ab4:8. Ab4:16 @21 F4:4 Db4:2 Db4:8. Eb4:16 @22 F4:4. F4:8 F4:8. F4:16 @23 Gb4:8. Gb4:16 Bb4:8. Bb4:16 @24 Ab4:2 Ab4:8. Ab4:16
+1: @25 Db5:4. C5:8 @26 Bb4:8. C5:16 Db5:8. Bb4:16 Ab4:8. Bb4:16 @27 Ab4:4 F4:2 F4:8. F4:16 @28 Bb4:4. Ab4:8 @29 Gb4:8. Ab4:16 Bb4:8. Gb4:16 F4:8. Gb4:16
+1: @30 F4:4 Eb4:2 Eb4:8. F4:16 @31 Gb4:4. Gb4:8 @32 F4:8. Eb4:16 F4:8. Gb4:16 Ab4:8. Ab4:16 @33 Db5:2 Db4:8. Eb4:16 @34 F4:4. F4:8
+1: @35 Eb4:4 Db4:4 Eb4:4 F4:4 @36 F4:2. @37 Gb4:4. r:8 @38 Db4:1~ @39 Db4:1
+
+[Alto notes]
+1: @0 F4:8. Gb4:16 @1 Db4:4. Db4:8 Db4:8. Db4:16 @2 Gb4:8. Gb4:16 Eb4:8. Eb4:16 @3 Db4:4 Ab3:2 Ab3:8. Ab3:16 @4 Db4:4 C4:4 Eb4:8. Db4:16
+1: @5 Db4:8. Db4:16 Gb4:8. Gb4:16 @6 Gb4:2 Eb4:8. Eb4:16 @7 Ab4:4. Ab4:8 @8 Gb4:8. Ab4:16 Bb4:8. Gb4:16 Eb4:8. Eb4:16 @9 Db4:4 Db4:2 Db4:8. Db4:16
+1: @10 F4:4. F4:8 @11 Gb4:8. Eb4:16 Db4:8. Db4:16 Db4:8. Db4:16 @12 Db4:4 C4:2 C4:8. Db4:16 @13 Db4:4. Db4:8 @14 C4:8. C4:16 Eb4:8. Db4:16 F4:8. F4:16
+1: @15 Ab4:4 Gb4:4 Db4:8. Eb4:16 @16 Eb4:4 Db4:4 Bb3:4 Ab3:4 @17 Ab3:2. F4:8. Gb4:16 @18 Ab3:2. F4:8. Gb4:16 @19 Eb4:4 Db4:4 Db4:8. Db4:16
+1: @20 Gb4:8. Gb4:16 Eb4:8. Eb4:16 @21 Db4:4 Ab3:4 Bb3:4 Ab3:8. Ab3:16 @22 Db4:4 C4:4 Eb4:8. Db4:16 @23 Db4:8. Db4:16 Gb4:8. Gb4:16 @24 Gb4:2 Eb4:8. Eb4:16
+1: @25 Ab4:4. Ab4:8 @26 Gb4:8. Ab4:16 Bb4:8. Gb4:16 Eb4:8. Eb4:16 @27 Db4:4 Db4:2 Db4:8. Db4:16 @28 F4:4. F4:8 @29 Gb4:8. Eb4:16 Db4:8. Db4:16 Db4:8. Db4:16
+1: @30 Db4:2 C4:4 C4:8. Db4:16 @31 Db4:4. Db4:8 @32 C4:8. C4:16 Eb4:8. Db4:16 F4:8. F4:16 @33 Ab4:4 Gb4:4 Db4:8. Eb4:16 @34 Eb4:4 Db4:4
+1: @35 Bb3:4 Ab3:4 Ab3:2 @36 Db4:2.~ @37 Db4:4 Eb4:8 r:8 @38 Ab3:1~ @39 Ab3:1
+
+[Tenor notes]
+1: @0 F3:8. Gb3:16 @1 Ab3:4. Ab3:8 C4:8. C4:16 @2 Db4:8. Db4:16 Ab3:8. Ab3:16 @3 Ab3:4 Db3:2 Gb3:8. Ab3:16 @4 Ab3:4 Ab3:4 Ab3:8. Ab3:16
+1: @5 Gb3:8. Gb3:16 Db4:8. Db4:16 @6 Db4:2 C4:8. C4:16 @7 Db4:4 Db4:4 @8 Db4:8. Db4:16 Db4:8. Db4:16 C4:8. C4:16 @9 Db4:4 Ab3:2 Ab3:8. Ab3:16
+1: @10 Db4:4. Db4:8 @11 Bb3:8. Bb3:16 Bb3:8. Bb3:16 Bb3:8. Bb3:16 @12 Ab3:4 Ab3:2 Ab3:8. Ab3:16 @13 Bb3:4. Bb3:8 @14 Ab3:8. Ab3:16 Ab3:8. Db4:16 C4:8. C4:16
+1: @15 Db4:2 F3:8. Gb3:16 @16 Ab3:4. Ab3:8 Gb3:8. F3:16 Gb3:8. Ab3:16 @17 F3:2. F3:8. Gb3:16 @18 F3:2. F3:8. Gb3:16 @19 Ab3:4 Db4:4 C4:8. C4:16
+1: @20 Db4:8. Db4:16 Ab3:8. Ab3:16 @21 Ab3:4 Db3:2 Gb3:8. Ab3:16 @22 Ab3:4 Ab3:4 Ab3:8. Ab3:16 @23 Gb3:8. Gb3:16 Db4:8. Db4:16 @24 Db4:8 C4:16 Bb3:16 C4:4 C4:8. C4:16
+1: @25 Db4:4 Db4:4 @26 Db4:8. Db4:16 Db4:8. Db4:16 C4:8. C4:16 @27 Db4:2 C4:4 Ab3:8. Ab3:16 @28 Db4:4 Db4:4 @29 Bb3:8. Bb3:16 Bb3:8. Bb3:16 Bb3:8. Bb3:16
+1: @30 Ab3:4 Ab3:2 Ab3:8. Ab3:16 @31 Bb3:4. Bb3:8 @32 Ab3:8. Ab3:16 Ab3:8. Db4:16 C4:8. C4:16 @33 Db4:2 Gb3:8. Gb3:16 @34 Ab3:4. Ab3:8
+1: @35 Gb3:4 F3:4 Gb3:4 F3:8. Gb3:16 @36 Ab3:4. Ab3:8 Ab3:8. Ab3:16 @37 Bb3:8. Bb3:16 Ab3:8.~ Ab3:16 @38 F3:2 F3:2~ @39 F3:1
+
+[Bass notes]
+1: @0 F3:8. Gb3:16 @1 F3:4. F3:8 F3:8. F3:16 @2 Gb3:8. Gb3:16 C3:8. C3:16 @3 Db3:4 F2:2 Bb2:8. C3:16 @4 Db3:2.
+1: @5 Eb3:8. Eb3:16 Eb3:8. Eb3:16 @6 Ab2:2 Gb3:8. Gb3:16 @7 F3:4 F3:4 @8 Gb3:8. Gb3:16 Gb3:8. Gb3:16 Gb3:8. Gb3:16 @9 F3:4 Db3:2 C3:8. C3:16
+1: @10 Bb2:4. Bb2:8 @11 Eb3:8. Eb3:16 F3:8. F3:16 Gb3:8. Gb3:16 @12 Ab3:4 Ab2:2 Gb3:8. F3:16 @13 Eb3:4. Eb3:8 @14 Ab2:8. Ab2:16 Ab3:8. Ab3:16 Gb3:8. F3:16
+1: @15 Bb3:2 Bb2:8. Bb2:16 @16 Ab2:4. Ab2:8 Ab2:4 Ab2:4 @17 Db3:2. F3:8. Gb3:16 @18 Db3:2. F3:8. Gb3:16 @19 F3:4. F3:8 F3:8. F3:16
+1: @20 Gb3:8. Gb3:16 C3:8. C3:16 @21 Db3:4 F2:4 Gb2:4 Bb2:8. C3:16 @22 Db3:4. Db3:8 Db3:8. Db3:16 @23 Eb3:8. Eb3:16 Eb3:8. Eb3:16 @24 Ab2:2 Gb3:8. Gb3:16
+1: @25 F3:4 F3:4 @26 Gb3:8. Gb3:16 Gb3:8. Gb3:16 Gb3:8. Gb3:16 @27 F3:4 Db3:2 C3:8. C3:16 @28 Bb2:4 Bb2:4 @29 Eb3:8. Eb3:16 F3:8. F3:16 Gb3:8. Gb3:16
+1: @30 Ab3:2 Ab2:4 Gb3:8. F3:16 @31 Eb3:4. Eb3:8 @32 Ab2:8. Ab2:16 Ab3:8. Ab3:16 Gb3:8. F3:16 @33 Bb3:2 Bb2:8. Bb2:16 @34 Ab2:4. Ab2:8
+1: @35 Ab2:2 Ab2:2 @36 Db2:2.~ @37 Db2:4~ Db2:8 r:8 @38 Db2:1~ @39 Db2:1
+
+[Soprano]
+1: @0 1.N-am să @1 uit I -- su -- se, @2 Doam -- ne ni -- ci -- @3 o -- da -- tă Din ce @4 greu, prin ce mi @5 nu -- ne m-ai scă -- @6 pat, N-am să @7 uit iu -- @8 bi -- rea Ta ne -- mă -- su -- @9 ra -- tă, Dra -- gos -- @10 tea şi @11 gri -- ja Ta cea mi -- nu -- @12 na -- tă, C-am fost @13 mort şi @14 din -- tre morţi m-ai în -- vi -- @15 at! Din -- tre @16 morţi m-ai în _ -- vi _ -- @17 at! 2.N-am să @18 * 3.As -- tăzi @19 am, I -- su -- se, @20 Doam -- ne,-o pri -- mă -- @21 va -- ră Fă -- ră @22 nori şi fă -- ră @23 plâns şi fă -- ră @24 chin Să-Ţi a -- @25 duc a @26 mul -- ţu -- mi -- rii floa -- re @27 ra -- ră, Re -- văr -- @28 sând în -- @29 trea -- ga i -- ni -- mii co -- @30 moa -- ră Din po -- @31 ti -- rul @32 sfânt al ru -- gă -- ciu -- nii @33 plin! Sfânt al @34 ru -- gă -- @35 ciu _ -- nii _ @36 plin! _ @38 plin!
+2: @1 uit cum, când du -- @2 re -- rea e -- ra @3 ma -- re Şi-am stri -- @4 gat să nu mă @5 laşi, că nu mai @6 pot, N-am să @7 uit cum @8 mi-ai răs -- puns, cu ce-n -- du -- @9 ra -- re, Când în @10 noap -- tea @11 cea mai nea -- gră de-n -- tris -- @12 ta -- re Mi-ai um -- @13 plut de @14 stră -- lu -- ci -- re ce -- rul @15 tot! Stră -- lu -- @16 ci -- re ce _ -- rul _ @18 tot!
+
+[Tenor]
+1: @35 ciu _ -- nii, N-am să @36 uit, I -- su -- se, @37 Doam -- ne, nici -- ^o @38 da -- tă!
