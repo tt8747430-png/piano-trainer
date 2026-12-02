@@ -1,0 +1,63 @@
+# From 087. Tu, cel înviat.pdf (1 page, a scan) and the choir's alto file (87. Tu, Cel inviat - Alt.mscz), the only
+# MuseScore file the song has: the altos are the file's, the sopranos, tenors and basses measured from the sheet.
+# Bars 17-24 repeat bars 1-8.
+title: 87 Tu, Cel înviat
+lyricist: Edmond L. Budry
+composer: Georg Friedrich Händel
+footer: weer.ro vt 2004
+key: Eb
+time: 4/4
+spatium: 1.35
+beams
+systems: 1 7 13 19
+double: 24
+[Soprano notes]
+1: @1 Bb4:2 G4:4. Ab4:8 @2 Bb4:2 Eb4:2 @3 F4:8 G4:8 Ab4:8 Bb4:8 Ab4:4 G4:4 @4 F4:2. r:4
+1: @5 G4:8 Ab4:8 Bb4:8 C5:8 Bb4:4 Bb4:4 @6 Eb5:2 Bb4:2 @7 Ab4:4 G4:4 F4:4. Eb4:8 @8 Eb4:2. r:4
+1: @9 G4:8 F4:8 G4:8 Ab4:8 G4:4 G4:4 @10 F4:2 Eb4:2 @11 Ab4:4 G4:4 F4:4 Eb4:4 @12 D4:2. r:4
+1: @13 Eb4:8 D4:8 Eb4:8 F4:8 Eb4:4 Eb4:4 @14 C5:2 A4:2 @15 Bb4:4 C5:8 Bb4:8 A4:4. Bb4:8 @16 Bb4:2. r:4
+1: @17 Bb4:2 G4:4. Ab4:8 @18 Bb4:2 Eb4:2 @19 F4:8 G4:8 Ab4:8 Bb4:8 Ab4:4 G4:4 @20 F4:2. r:4
+1: @21 G4:8 Ab4:8 Bb4:8 C5:8 Bb4:4 Bb4:4 @22 Eb5:2 Bb4:2 @23 Ab4:4 G4:4 F4:4. Eb4:8 @24 Eb4:2. r:4
+1: @25 Ab4:1 @26 G4:1
+
+[Alto notes]
+1: @1 Eb4:2 Eb4:4. D4:8 @2 Eb4:2 u:2 @3 D4:8 Eb4:8 F4:8 G4:8 F4:4 Eb4:4 @4 D4:2. r:4
+1: @5 Eb4:4 Eb4:4 Eb4:4 Eb4:4 @6 Eb4:2 Eb4:2 @7 C4:8 D4:8 Eb4:4 Eb4:4 D4:4 @8 u:2. r:4
+1: @9 Eb4:8 D4:8 Eb4:8 F4:8 Eb4:4 Eb4:4 @10 D4:2 C4:2 @11 F4:4 Eb4:4 D4:4 C4:4 @12 B3:2. r:4
+1: @13 C4:8 B3:8 C4:8 D4:8 C4:4 C4:4 @14 Eb4:2 Eb4:2 @15 D4:4 Eb4:8 D4:8 C4:4 Eb4:4 @16 D4:2. r:4
+1: @17 Eb4:2 Eb4:4. D4:8 @18 Eb4:2 u:2 @19 D4:8 Eb4:8 F4:8 G4:8 F4:4 Eb4:4 @20 D4:2. r:4
+1: @21 Eb4:4 Eb4:4 Eb4:4 Eb4:4 @22 Eb4:2 Eb4:2 @23 C4:8 D4:8 Eb4:4 Eb4:4 D4:4 @24 u:2. r:4
+1: @25 Eb4:1 @26 Eb4:1
+
+[Tenor notes]
+1: @1 G3:2 Bb3:4. Ab3:8 @2 G3:2 Bb3:2 @3 Bb3:4 Bb3:4 Bb3:4 Bb3:4 @4 Bb3:2. r:4
+1: @5 Bb3:4 Bb3:8 Ab3:8 Bb3:4 Bb3:4 @6 Bb3:2 G3:2 @7 Ab3:4 Bb3:4 Bb3:4 Ab3:4 @8 G3:2. r:4
+1: @9 Bb3:4 Bb3:4 Bb3:4 Bb3:4 @10 Ab3:2 G3:2 @11 B3:4 C4:4 Ab3:4 G3:4 @12 G3:2. r:4
+1: @13 G3:4 G3:4 G3:4 G3:4 @14 A3:2 C4:2 @15 Bb3:4 G3:4 F3:4 F3:4 @16 F3:2. r:4
+1: @17 G3:2 Bb3:4. Ab3:8 @18 G3:2 Bb3:2 @19 Bb3:4 Bb3:4 Bb3:4 Bb3:4 @20 Bb3:2. r:4
+1: @21 Bb3:4 Bb3:8 Ab3:8 Bb3:4 Bb3:4 @22 Bb3:2 G3:2 @23 Ab3:4 Bb3:4 Bb3:4 Ab3:4 @24 G3:2. r:4
+1: @25 C4:1 @26 Bb3:1
+
+[Bass notes]
+1: @1 Eb3:2 G3:4. Bb2:8 @2 Eb3:2 G3:2 @3 u:4 Bb2:4 D3:4 Eb3:4 @4 Bb2:2. r:4
+1: @5 Eb3:8 F3:8 G3:8 Ab3:8 G3:4 G3:4 @6 G3:2 Eb3:2 @7 F3:4 G3:8 Ab3:8 u:4 Bb2:4 @8 Eb3:2. r:4
+1: @9 Eb3:4 Eb3:4 Eb3:4 Eb3:4 @10 B2:2 C3:2 @11 D3:4 Eb3:4 F3:4 C3:4 @12 G2:2. r:4
+1: @13 C3:4 C3:4 C3:4 C3:4 @14 F3:2 F3:2 @15 G3:4 Eb3:4 u:4 F2:4 @16 Bb2:2. r:4
+1: @17 Eb3:2 G3:4. Bb2:8 @18 Eb3:2 G3:2 @19 u:4 Bb2:4 D3:4 Eb3:4 @20 Bb2:2. r:4
+1: @21 Eb3:8 F3:8 G3:8 Ab3:8 G3:4 G3:4 @22 G3:2 Eb3:2 @23 F3:4 G3:8 Ab3:8 u:4 Bb2:4 @24 Eb3:2. r:4
+1: @25 Ab2:1 @26 Eb3:1
+
+[Soprano]
+1: @1 1.Mă -- ri -- re @2 Ți -- e, @3 Tu,| _ Cel| _ în -- vi -- @4 at. @5 Nu -- _ me -- _ le-Ți să @6 fi -- e
+1: @7 ves -- nic lă -- u -- @8 dat; @9 Noap -- _ tea-n -- _ tu -- ne -- @10 coa -- să @11 viu s-a lu -- mi -- @12 nat,
+1: @13 Mâ -- _ nă| _ glo -- ri -- @14 oa -- să @15 pia -- tra-a| _ răs -- tur -- @16 nat; @17 Mă -- ri -- re @18 Ți -- e,
+1: @19 Tu,| _ Cel| _ în -- vi -- @20 at, @21 Nu -- _ me -- _ le să-Ți @22 fi -- e @23 ves -- nic lă -- u -- @24 dat!!
+2: @1 2.Ia -- tă ce @2 ma -- re @3 e| _ Hris -- _ tos I -- @4 sus! @5 El| _ cu| _ mâ -- nă @6 ta -- re,
+2: @7 moar -- tea a ră -- @8 pus; @9 Bu -- _ cu -- _ ră -- te, @10 da -- ră @11 tu al Său po -- @12 por
+2: @13 Și| _ mă -- _ res -- te @14 ia -- ră @15 pe În| _ vin -- gă -- @16 tor. @17 Ia -- tă ce @18 ma -- re
+2: @19 e| _ Hris -- _ tos I -- @20 sus, @21 El| _ cu| _ mâ -- nă @22 ta -- re @23 moar -- tea a ră -- @24 pus!
+3: @1 3.Ce bi -- ru -- @2 in -- ță! @3 Hris -- _ tos| _ a-n -- vi -- @4 at! @5 Cu| _ El| _ prin cre -- @6 din -- ță,
+3: @7 eu am în -- vi -- @8 at. @9 De| _ a -- _ cum 'na -- @10 in -- te, @11 pe de -- plin al @12 Său,
+3: @13 Cânt| _ cu-n -- _ trea -- ga @14 fiin -- ță @15 sfânt Nu -- _ me -- le @16 Său. @17 Mă -- ri -- re @18 Ți -- e,
+3: @19 o,| _ Domn| _ î -- năl -- @20 țat, @21 A| _ Ta-i| _ bi -- ru -- @22 in -- ța, @23 Fii glo -- ri -- fi -- @24 cat!
+3: @25 A -- @26 min!

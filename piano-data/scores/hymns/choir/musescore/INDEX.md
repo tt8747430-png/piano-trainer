@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 89 | 5 | 0 | 5 | 7 | 1 | 0 |
+| Mixed choir | 107 | 90 | 5 | 0 | 4 | 7 | 1 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -118,7 +118,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 84 | Doamne bun ascultă | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 4 | 1 | 3 | – |
 | 85 | Doamne ce furtună | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 | 86 | Celui Inviat Marire! | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 87 | Tu Cel înviat | Single voices only, no full score | – | – | – | – | Alto | 1 |  |  | – |
+| 87 | Tu Cel înviat | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 88 | Isus e viu! | No folder (in the book only) | – | – | – | – | – |  |  |  | – |
 | 89 | Aleluia (Craciun, Paste) | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 90 | Ma iubesti tu | Done: a part per voice | 3 | 2 staves, voices 1/1, 31 bars, `90. Mă_iubești_tu - toate vocile.mscz`, 302 chords | yes | – | Soprano, Alto, Tenor, Bass, All voices | 1 | 1 |  | piano |

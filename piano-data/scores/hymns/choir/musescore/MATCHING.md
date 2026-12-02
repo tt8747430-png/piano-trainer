@@ -403,3 +403,7 @@ by hand.
   `Pasti/Celui inviat marire/Celui inviat marire.mscz` is the same arrangement. Checked against it, bars 5 and 13
   began A4 over F♯4, not G4 over E4: the pixel reader merges two stacked heads into one blob and named its middle.
   Before writing a song in from its scan, search every folder (`Pasti`, `Colinde`, `Casatorie` …) for its title.
+- **A voice's single file, the rest from a scan.** Song 87 has only an alto file; the other voices were read from the
+  scan with ASCII profiles of each column (`colread.py`, a row of ink per pixel row), which separate stacked heads
+  and beams where the blob readers merged them. A men's beat with one notehead and one stem up (bars 3 and 7) is the
+  tenors and basses in unison. A syllable over a slurred pair has no extender line in the sheet (`|`).
