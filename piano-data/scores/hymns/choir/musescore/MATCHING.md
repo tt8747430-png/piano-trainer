@@ -314,3 +314,7 @@ by hand.
 - **A one-voice file's label as the song's subtitle.** Songs 53 and 62 are assembled from one-voice files, and the
   sopranos' file names itself "Sopran" in its subtitle; it printed under the title in the score and every part. A
   subtitle that only names a voice goes.
+- **A voice's file sung through its verses.** Song 63's altos' file writes the melody out through the three verses
+  (50 bars): where a verse holds one syllable over two notes it writes them as one, which says how each verse fits
+  the sheet's dotted slurs (the first and third hold, the second does not). Its bar 9 has G4 where the sheet prints
+  E4: the sheet wins.
