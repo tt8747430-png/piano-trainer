@@ -96,8 +96,36 @@ def structure_xml(score, spec):
     for first, last, number in spec.get('endings', []):
         ending_xml(score, spec, first, last, number,
                    closed=len(spec['endings']) == 1 or (first, last, number) != spec['endings'][-1])
+    for bar, (beats, beat_type, sym) in spec.get('time_changes', []):
+        # a time signature where the sheet prints it: set in that bar, and a file's same signature a few bars later
+        # (song 92's 3/4, which its file sets four bars late) left out
+        for part in score.findall('part'):
+            measures = part.findall('measure')
+            nums = numbered(measures, spec.get('count_pickup'))
+            k = nums.index(bar)
+            at = measures[k].find('attributes')
+            if at is None:
+                at = ET.Element('attributes')
+                measures[k].insert(0, at)
+            for t in at.findall('time'):
+                at.remove(t)
+            tm = ET.Element('time', **({'symbol': sym} if sym else {}))
+            ET.SubElement(tm, 'beats').text = str(beats)
+            ET.SubElement(tm, 'beat-type').text = str(beat_type)
+            at.insert(len([x for x in at if x.tag in ('divisions', 'key')]), tm)
+            for m in measures[k + 1:]:
+                t = m.find('attributes/time')
+                if t is None:
+                    continue
+                if (t.findtext('beats'), t.findtext('beat-type')) == (str(beats), str(beat_type)):
+                    m.find('attributes').remove(t)
+                    continue
+                break
     for bar, length in spec.get('bar_lengths', []):
-        cut_bar(score, spec, bar, length * 4)
+        if length == 0:
+            drop_bar(score, spec, bar)
+        else:
+            cut_bar(score, spec, bar, length * 4)
     for bar in spec.get('doubles', []):
         for part in score.findall('part'):
             measures = part.findall('measure')
@@ -106,6 +134,25 @@ def structure_xml(score, spec):
             if bl.find('bar-style') is None:
                 bl.insert(0, ET.Element('bar-style'))
                 bl[0].text = 'light-light'
+
+
+def drop_bar(score, spec, bar):
+    """A bar of rests the file has and the sheet does not print (song 92's empty last bar), left out; its right
+    barline (the final one) goes to the bar before."""
+    for part in score.findall('part'):
+        measures = part.findall('measure')
+        nums = numbered(measures, spec.get('count_pickup'))
+        m = [x for x, n in zip(measures, nums) if n == bar][-1]
+        k = measures.index(m)
+        if any(n.find('rest') is None for n in m.findall('note')):
+            raise SystemExit(f'bar {bar} has notes: it cannot be left out')
+        right = [b for b in m.findall('barline') if b.get('location', 'right') == 'right']
+        if right and k:
+            for b in measures[k - 1].findall('barline'):
+                if b.get('location', 'right') == 'right':
+                    measures[k - 1].remove(b)
+            measures[k - 1].append(right[0])
+        part.remove(m)
 
 
 def cut_bar(score, spec, bar, length):

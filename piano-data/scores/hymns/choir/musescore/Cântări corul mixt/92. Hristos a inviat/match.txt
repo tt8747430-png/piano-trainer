@@ -1,0 +1,30 @@
+# From 092. Hristos a înviat! Aleluia!.pdf (3 pages, a scan) and the choir's files, which the song's folder lacked:
+# they are kept in Pasti/Hristos a inviat Aleluia (its sheet is the same print) and copied here. The sheet's printed
+# bar numbers skip two (10 to 12, and once between 37 and 42); the bars here are counted as they are, so from
+# there the numbers run one, then two, below the sheet's. The file's empty last bar is left out.
+title: 92 HRISTOS A ÎNVIAT! ALELUIA!
+composer: Carol Grunholzer
+show-names: S, A; T, B
+count-pickup
+time-change: 10 3/4
+bar-length: 79 0
+systems: 1 6 11 17 23 | 29 36 40 43 47 50 | 54 58 62 66 70 74
+marks: 1 ff, 1 text:Cu bucurie, 9+3/4 mp, 36 fermata, 46+3/4 ff, 48+1/2 p, 50 fermata, 50+3/4 f, 50+3/4 text:Cu mare bucurie
+marks: 64+3/4 f, 74+3/4 mf, 75+3/4 f, 76+3/4 ff
+double: 35 36 50
+
+[Soprano]
+1: @1 Hris -- @2 tos a în -- vi -- @3 at! _ Hris -- @4 tos a în -- vi -- @5 at! _ Hris -- _ @6 tos a-n -- vi -- _
+1: @7 at! _ A -- @8 le -- lu -- @9 ia! Pe @10 Dom -- nul @11 moar -- tea-L ți -- @12 nea le -- @13 gat, Pu --
+1: @14 te -- rea-n -- tu -- @15 ne -- _ ri -- @16 cu -- @17 lui @18 L-a a -- @19 co -- _ pe -- @20 rit, L-a
+1: @21 a -- co -- pe -- @22 rit. @23 Pen -- tru-a @24 noas -- _ tră @25 vi -- @26 nă, @27 pen -- tru-a
+1: @28 noas -- _ tră @29 vi -- @30 nă @31 Dom -- @32 nul @33 a co -- bo -- @34 rât _ în @35 groa -- @36 pă. De mor --
+1: @37 mânt o -- prit nu pu -- @38 tea fi! Sfăr -- @39 mând le -- gă -- tu -- ri -- le @40 mor -- ții, dă -- ru --
+1: @41 i -- tu -- ne-a El @42 no -- uă via -- _ ță @43 veș -- ni -- @44 că, Moar -- @45 tea pe El nu L-a bi -- ru --
+1: @46 it! Un -- de @47 es -- te a -- cum bol -- dul @48 mor -- ții? Un -- de @49 es -- te pu -- te -- rea ia -- du --
+1: @50 lui? Dom -- nul @51 nos -- tru a-n -- vi -- @52 at _ și cu @53 Ta -- tăl ne-a -- mpă -- @54 cat! Vezi cum
+1: @55 du -- pă ce a @56 su -- fe -- rit, în mă -- @57 ri -- re s-a su -- @58 it! Sus la @59 tro -- nul Ta -- tă --
+1: @60 lui, _ de du -- @61 reri, gri -- juri _ scă -- _ @62 pat, stă -- pâ -- @63 neș -- te-n glo -- ri -- @64 e, _ stă -- pâ --
+1: @65 neș -- te-n glo -- ri -- @66 e! Î -- na -- @67 in -- te-I vă pros -- @68 ter -- neți, El vă @69 'nal -- ță că -- tre
+1: @70 cer! Î -- na -- @71 in -- te-I vă pros -- _ @72 ter -- neți, El vă @73 'nal -- ță că -- _ tre _
+1: @74 cer! A-n -- vi -- @75 at, a-n -- vi -- @76 at, A -- le -- @77 lu -- ia, a-n -- vi -- @78 at!

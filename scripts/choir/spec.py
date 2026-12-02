@@ -19,7 +19,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        first line too, song 52)
     show-tempo                         the tempo mark printed, as a sheet exported from MuseScore has it
     show-names                         the voice names printed before the staves (`: S/A, T/B`: as the sheet prints
-                                       them, a staff's name to each, `/` a new line; song 86)
+                                       them, a staff's name to each, `/` a new line; song 86; `;` between
+                                       them where a name holds a comma: `S, A; T, B`, song 92)
     lyrics-size: 10                    the words' size in points, only where the house size does not fit
     count-pickup                       the sheet numbers its pickup as bar 1 (bars here follow the sheet)
     clear-dynamics                     the file's dynamics left out (the sheet prints none, or only `marks:`)
@@ -53,7 +54,7 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        open, as printed, unless it is the only one)
     double: 28 45                      a double barline at the end of these bars, as printed
     bar-length: 17 7/8                 a bar printed shorter than its time (the last after a pickup), its trailing
-                                       rests left out
+                                       rests left out; `79 0`: a bar of rests the sheet does not print, left out
     time-change: 91 6/8                a new time signature from that bar (as `time:`)
     key-change: 64 C, 67 Bb            a new key signature from that bar (as `key:`)
     tempo: 105                         the tempo as printed (`110 Allegro`: with its word, printed before it)
@@ -274,7 +275,7 @@ def read(song_dir):
         elif key == 'show-names':
             spec['hide_names'] = False
             if value.strip():
-                spec['names'] = [n.strip().replace('/', '\n') for n in value.split(',')]
+                spec['names'] = [n.strip().replace('/', '\n') for n in value.split(';' if ';' in value else ',')]
         elif key == 'clear-dynamics':
             spec['clear_dynamics'] = True
         elif key == 'pickup':

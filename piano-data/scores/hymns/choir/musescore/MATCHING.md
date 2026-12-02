@@ -418,3 +418,8 @@ by hand.
   builder took a one-voice file instead, and `compare` tried to render it as the sheet. It is copied as .mscz and
   named with `file:`; `compare.sheet_pdf` now takes only real PDFs and compares names as composed letters (the file
   names spell ș as s and a combining comma, so a name in `match.txt` never matched).
+- **A sheet whose bar numbers skip.** Song 92's print numbers its bars 1–10, then 12, and skips again between 37 and
+  42; the choir's file (kept in `Pasti/Hristos a inviat Aleluia`) has every bar and no words. The bars are counted as
+  they are, the systems written in the file's numbers. The file set its 3/4 four bars late (bar 14 for 10):
+  `time-change:` now also sets a file's time where the sheet prints it and drops the late one. Its empty last bar
+  goes with `bar-length: 79 0`. Every word, dynamic and fermata was written in from the sheet.
