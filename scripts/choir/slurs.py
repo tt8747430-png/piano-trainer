@@ -207,6 +207,7 @@ def slurs_mscx(score, spec, info, nums):
             at[t0].remove(own)
             if end in at:
                 for sp in at[end].findall("Spanner[@type='Slur']"):
-                    if sp.find('prev') is not None and Fraction(sp.findtext('prev/location/fractions') or '0') == t0 - end:
+                    back = Fraction(sp.findtext('prev/location/fractions') or '0')
+                    if sp.find('prev') is not None and back == t0 - end:
                         at[end].remove(sp)
         add_slur(at[t0], at[t1], t1 - t0)

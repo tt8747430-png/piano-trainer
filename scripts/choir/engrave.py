@@ -10,6 +10,9 @@ from words import Tied, place
 DYNAMICS = ('ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'sf', 'sfz')
 
 
+VOICE_LABELS = {'sopran', 'soprano', 'alt', 'alto', 'tenor', 'bas', 'bass', 'bariton', 'baritone'}
+
+
 def bar_numbers(measures, count_pickup=False):
     """Each measure's number as printed: a measure marked irregular (a pickup) is not counted, unless the sheet counts
     its pickup as bar 1."""
@@ -190,9 +193,10 @@ def layout_mscx(score, spec):
             for t in vb.findall('Text'):
                 words = ''.join(t.find('text').itertext()).strip()
                 if t.findtext('style') != 'title' and (words.isdigit() or (
-                        t.findtext('style') == 'subtitle' and words.lower() == name.lower())):
+                        t.findtext('style') == 'subtitle'
+                        and (words.lower() == name.lower() or words.lower() in VOICE_LABELS))):
                     # a number printed apart (song 32), or a subtitle repeating the title (song 44): the title
-                    # carries both
+                    # carries both; a subtitle naming one voice is a one-voice file's label (song 62's "Sopran")
                     vb.remove(t)
             break
     for role in ('composer', 'lyricist', 'subtitle'):

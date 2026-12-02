@@ -229,7 +229,9 @@ def split_bar(part, first, at, div, counted=False):
     rebuild(first, keep, at)
     # The second bar is as long as its first voice's notes.
     move_notes = [n for n in move if n.tag in ('note', 'forward')]
-    first_voice = (move_notes[0].findtext('staff') or '1', move_notes[0].findtext('voice') or '1') if move_notes else None
+    first_voice = None
+    if move_notes:
+        first_voice = (move_notes[0].findtext('staff') or '1', move_notes[0].findtext('voice') or '1')
     length2 = sum((Fraction(int(n.findtext('duration') or 0), div) for n in move if n.find('chord') is None
                    and n.tag in ('note', 'forward')
                    and (n.findtext('staff') or '1', n.findtext('voice') or '1') == first_voice), Fraction(0))

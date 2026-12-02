@@ -311,3 +311,6 @@ by hand.
   cân-ta" while the sopranos hold a tied note): the sopranos' line ends its syllable with `|` (no line under the
   echo), the echo is `[Alto italic]` with `*` over the notes that sing the sopranos' words. A `*` passes a note,
   never a rest: the men's bar 10 starts after a rest, and a leading `*` put "Voi" a note late.
+- **A one-voice file's label as the song's subtitle.** Songs 53 and 62 are assembled from one-voice files, and the
+  sopranos' file names itself "Sopran" in its subtitle; it printed under the title in the score and every part. A
+  subtitle that only names a voice goes.
