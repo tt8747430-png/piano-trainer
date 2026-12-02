@@ -95,7 +95,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 61 | Voi cânta iubirea Sa | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 62 | Ca cerbul după ape | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 63 | Un cor îngeresc | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 64 | Mila ai de mine Doamne (1 subfolders) | Done: a part per voice | 1 | 2 staves, voices 1/1, 16 bars, `64. Mila ai de mine Doamne.mscz`, 2 chords | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
+| 64 | Mila ai de mine Doamne | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 65 | Cantati marire lui Isus | Single voices only, no full score | – | – | – | – | Alto | 1 |  |  | – |
 | 66 | O, frunte-nsangerata | Single voices only, no full score | – | – | – | – | – | 2 |  |  | – |
 | 67 | Fiti tari | Done: a part per voice | 4 | 2 staves, voices 2/2, 114 bars, `Audio.mscz`, 14 chords | yes | – | Soprano, Alto, Tenor, Bass | 3 | 1 |  | piano |
