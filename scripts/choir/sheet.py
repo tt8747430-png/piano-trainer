@@ -378,6 +378,80 @@ def beam_groups(notes, beat, beats, by_beat=False):
     return out
 
 
+def measure_length(m, div):
+    """A MusicXML measure's length in quarters: its first voice's notes."""
+    first = None
+    total = Fraction(0)
+    for el in m:
+        if el.tag == 'backup' and first is not None:
+            break
+        if el.tag == 'note' and el.find('chord') is None:
+            first = first or el.findtext('voice')
+            total += Fraction(int(el.findtext('duration') or 0), div)
+        elif el.tag == 'forward':
+            total += Fraction(int(el.findtext('duration') or 0), div)
+    return total
+
+
+def blank_part(part, pid):
+    """A part of rests in the bars of `part`, one treble staff, for voices written in from the sheet (a solo staff)."""
+    div = int(next(a.findtext('divisions') for a in part.iter('attributes') if a.findtext('divisions')))
+    new = ET.Element('part', id=pid)
+    for m in part.findall('measure'):
+        length = measure_length(m, div)
+        nm = ET.SubElement(new, 'measure', m.attrib)
+        for el in m:
+            if el.tag == 'attributes':
+                at = copy.deepcopy(el)
+                for x in at.findall('staves'):
+                    at.remove(x)
+                clefs = at.findall('clef')
+                for c in clefs:
+                    at.remove(c)
+                if clefs:
+                    c = ET.Element('clef')
+                    ET.SubElement(c, 'sign').text = 'G'
+                    ET.SubElement(c, 'line').text = '2'
+                    at.insert(len([x for x in at if x.tag in ('divisions', 'key', 'time')]), c)
+                nm.append(at)
+            elif el.tag in ('print', 'barline'):
+                nm.append(copy.deepcopy(el))
+        rest = ET.SubElement(nm, 'note')
+        ET.SubElement(rest, 'rest', measure='yes')
+        ET.SubElement(rest, 'duration').text = str(int(length * div))
+        ET.SubElement(rest, 'voice').text = '1'
+    return new
+
+
+def voice_score(score, part_index, voice):
+    """A score of one voice of a part (a solo staff's voice), as voice 1 of its own part: what MuseScore saves as that
+    voice's part."""
+    one = copy.deepcopy(score)
+    parts = one.findall('part')
+    keep = parts[part_index]
+    for p in parts:
+        if p is not keep:
+            one.remove(p)
+    for pl in one.iter('part-list'):
+        for el in list(pl):
+            if el.tag != 'score-part' or el.get('id') != keep.get('id'):
+                pl.remove(el)
+    div = int(next(a.findtext('divisions') for a in keep.iter('attributes') if a.findtext('divisions')))
+    for m in keep.findall('measure'):
+        length = measure_length(m, div)
+        for el in list(m):
+            if el.tag in ('backup', 'forward') or (el.tag == 'note' and (el.findtext('voice') or '1') != voice):
+                m.remove(el)
+        for el in m.findall('note'):
+            el.find('voice').text = '1'
+        if m.find('note') is None:
+            rest = ET.SubElement(m, 'note')
+            ET.SubElement(rest, 'rest', measure='yes')
+            ET.SubElement(rest, 'duration').text = str(int(length * div))
+            ET.SubElement(rest, 'voice').text = '1'
+    return one
+
+
 def lyrics_xml(score, part_index, staff, voice, block, count_pickup=False, clear=True):
     """A block's words under a voice, in place of any it had (cleared once, before the voice's first block)."""
     part = score.findall('part')[part_index]

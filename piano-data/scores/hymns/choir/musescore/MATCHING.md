@@ -237,3 +237,12 @@ by hand.
   `marks: … tenuto`, `text: … %`, `text: … Fine`), and the parts take the articulations.
 - **A line that would not fit.** Song 41's third line (bars 10-13, the endings and the men's echo) ran past the page
   width at the house size, and MuseScore moved bar 13 to a line of its own: `spatium: 1.4` keeps the sheet's lines.
+- **A voice in no file at all.** Song 43's altos are in none of the choir's files (its full file holds the sopranos,
+  tenors and basses); they are read from the sheet bar by bar, the unisons as `u:`.
+- **A duet over the choir.** Song 43's last line sets a duet on a staff of its own above the choir; the file held it as
+  a piano part. `solo:` makes that staff (with a part per voice, hidden in the lines where it rests) and `drop-part:`
+  leaves the file's piano part out.
+- **A pickup the file counts.** Song 43's file numbers its pickup as bar 1 while the sheet leaves it unnumbered:
+  `pickup` renumbers the bars from 0 (a jump from 0 to 2 would be read by MuseScore as a number offset, and every
+  verse's words fell a bar early).
+- **A dynamic the sheet does not print.** Song 43's file opens ff; `clear-dynamics` leaves the file's dynamics out.

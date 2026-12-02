@@ -19,6 +19,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     show-names                         the voice names printed before the staves
     lyrics-size: 10                    the words' size in points, only where the house size does not fit
     count-pickup                       the sheet numbers its pickup as bar 1 (bars here follow the sheet)
+    clear-dynamics                     the file's dynamics left out (the sheet prints none, or only `marks:`)
+    pickup                             the file's first bar is a pickup the sheet leaves unnumbered (`@0` here)
     dashed: 20 22                      ties and slurs in these bars drawn dashed, as printed
     beams                              eighths beamed together (by default each has its own flag, as sung lines are)
     beat-beams                         entered eighths beamed beat by beat, as a sheet beamed by hand (by default as
@@ -28,6 +30,10 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     unslurred: 1-21                    bars where the sheet draws no slur over a held syllable (its beams show it): none
                                        is made there, in the score or a part (a `slur:` line still draws one)
     bar-numbers: every                 a number over every bar (by default only at a line's start)
+    solo: Duet 1, Duet 2               voices on a staff of their own above the choir (a duet or a solo), their
+                                       notes in `[Duet 1 notes]` blocks (as the choir's), the staff hidden in the
+                                       lines where they rest, a part for each
+    drop-part: 1                       a part of the choir's file the sheet does not print (an accompaniment), left out
     split: 15+5/8                      a bar the sheet breaks over a line's end, there (its second part starts the
                                        next line: `systems: … 15+5/8`)
     repeat: 9+3/4 17, 63 70            a repeat from bar 9, 3/4 in (the bar is split there, as printed), to bar 17;
@@ -55,7 +61,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        (a voice's own held syllables are slurred from its words): from a bar and
                                        point in it to another, or + its length in whole notes
     segno: 54                          the segno stands at this bar
-    text: 81 above bold italic D.S.% al Coda   printed text at a bar, above or below the top staff (% is the segno;
+    text: 81 above bold italic D.S.% al Coda   printed text at a bar (`8+3/8`: that far into it), above or below the
+                                       top staff (% is the segno;
                                        Fine, % alone and D.C. or D.S. al Fine or al Coda become the marks MuseScore
                                        plays; a split bar's text stands on its first part)
 
@@ -104,7 +111,8 @@ def read(song_dir):
     matched = os.path.exists(path)
     # An unmatched song keeps its file's own title (its number may stand apart from it).
     spec = dict(title=folder_title(song_dir) if matched else None, spatium=None, systems=[], hide_empty=False,
-                hide_tempo=True, hide_names=True, blocks=[], texts=[], segno=None, notes=[], matched=matched)
+                hide_tempo=True, hide_names=True, blocks=[], texts=[], segno=None, notes=[], solo_notes=[],
+                matched=matched)
     if not matched:
         return spec
     block = None
@@ -118,10 +126,11 @@ def read(song_dir):
             italic = 'italic' in words
             is_notes = 'notes' in words
             name = ' '.join(w for w in words if w not in ('italic', 'notes', 'above'))
-            if name not in VOICE_NAMES:
+            solo = name in spec.get('solo', [])
+            if name not in VOICE_NAMES and not solo:
                 raise SystemExit(f'{path}: unknown voice {name}')
             block = dict(voice=name, italic=italic, above='above' in words, verses={})
-            spec['notes' if is_notes else 'blocks'].append(block)
+            spec[('solo_notes' if solo else 'notes') if is_notes else 'blocks'].append(block)
             continue
         m = re.match(r'\s*(\d+):\s*(.*)$', line)
         if m and block is not None:
@@ -180,6 +189,10 @@ def read(song_dir):
             spec['bar_numbers'] = value.strip()
         elif key == 'footer':
             spec['footer'] = value.strip()
+        elif key == 'solo':
+            spec['solo'] = [v.strip() for v in value.split(',')]
+        elif key == 'drop-part':
+            spec['drop_parts'] = [int(v) for v in value.split()]
         elif key == 'split':
             for item in value.split(','):
                 bar, at = item.strip().split('+')
@@ -224,12 +237,18 @@ def read(song_dir):
             spec['segno'] = int(value)
         elif key == 'text':
             words = value.split()
-            bar, place = int(words[0]), words[1]
+            bar, _, at = words[0].partition('+')
+            place = words[1]
             flags = [w for w in words[2:4] if w in ('bold', 'italic')]
-            spec['texts'].append(dict(bar=bar, place=place, bold='bold' in flags, italic='italic' in flags,
+            spec['texts'].append(dict(bar=int(bar), at=Fraction(at) if at else Fraction(0), place=place,
+                                      bold='bold' in flags, italic='italic' in flags,
                                       text=' '.join(words[2 + len(flags):])))
         elif key == 'show-names':
             spec['hide_names'] = False
+        elif key == 'clear-dynamics':
+            spec['clear_dynamics'] = True
+        elif key == 'pickup':
+            spec['pickup'] = True
         elif key == 'count-pickup':
             spec['count_pickup'] = True
         else:

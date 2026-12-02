@@ -97,6 +97,19 @@ def whole(blocks):
     return all(v >= set(range(min(v), last + 1)) and min(v) <= 1 for v in bars.values())
 
 
+def choir_only(score, spec):
+    """The score without its solo staff, for splitting the choir's voices."""
+    if not spec.get('solo'):
+        return score
+    view = copy.deepcopy(score)
+    for p in [x for x in view.findall('part') if x.get('id') == 'PSOLO']:
+        view.remove(p)
+    for pl in view.iter('part-list'):
+        for sp in [x for x in pl if x.get('id') == 'PSOLO']:
+            pl.remove(sp)
+    return view
+
+
 def split(s, done, work, n, second):
     """A song's score corrected and split into its voices; queues the main score and each part for MuseScore."""
     infos = []
@@ -125,14 +138,44 @@ def split(s, done, work, n, second):
     else:
         score, s['from'] = compose.assemble([(f, root, lines) for f, root, lines, lyr in infos], s['kind'])
     corrected = False
+    if spec.get('pickup'):
+        # the file numbers its pickup as bar 1; the sheet leaves it unnumbered (song 43)
+        for part in score.findall('part'):
+            for k, m in enumerate(part.findall('measure')):
+                # renumbered from 0: a jump from 0 to 2 is read by MuseScore as a bar number offset
+                m.set('number', str(k))
+            part.find('measure').set('implicit', 'yes')
+        corrected = True
+    for k in sorted(spec.get('drop_parts', []), reverse=True):
+        # a part of the file the sheet does not print (song 43's accompaniment)
+        gone = score.findall('part')[k - 1]
+        score.remove(gone)
+        for sp in [x for x in score.iter('score-part') if x.get('id') == gone.get('id')]:
+            next(pl for pl in score.iter('part-list') if sp in list(pl)).remove(sp)
+        corrected = True
     if entering:
         enter_notes(score, s['kind'], spec, lyric_srcs)
+        corrected = True
+    solo_info = []
+    if spec.get('solo'):
+        # the solo voices' staff, after the choir's, written in from the sheet (moved above the choir when the score
+        # is made, compose.solo_on_top)
+        idx = len(score.findall('part'))
+        score.append(sheet.blank_part(score.findall('part')[0], 'PSOLO'))
+        sp = ET.SubElement(next(score.iter('part-list')), 'score-part', id='PSOLO')
+        ET.SubElement(sp, 'part-name').text = ', '.join(spec['solo'])
+        for v, name in enumerate(spec['solo']):
+            for block in (b for b in spec['solo_notes'] if b['voice'] == name):
+                sheet.notes_xml(score, idx, '1', str(v + 1), block, False, spec.get('count_pickup'))
+            solo_info.append(dict(name=name, part=idx, staff='1', voice=str(v + 1), upper=v == 0, shift=0,
+                                  clef=('G', 0)))
         corrected = True
     if any(spec.get(k) for k in ('repeat', 'endings', 'doubles', 'bar_lengths', 'tempo', 'splits')):
         # Repeats and tempo as printed, after any notes are entered (a repeat may split a bar).
         sheet.structure_xml(score, spec)
         corrected = True
-    out, info = voices.build(score, s['kind'], lyric_srcs)
+    out, info = voices.build(choir_only(score, spec), s['kind'], lyric_srcs)
+    info += solo_info
     if spec['matched']:
         # The words as printed go under their voices before the split, so every part carries them.
         done_voices = set()
@@ -141,12 +184,15 @@ def split(s, done, work, n, second):
             sheet.lyrics_xml(score, p['part'], p['staff'], p['voice'], block, spec.get('count_pickup'),
                              clear=block['voice'] not in done_voices)
             done_voices.add(block['voice'])
-        out, info = voices.build(score, s['kind'], [])
+        out, info = voices.build(choir_only(score, spec), s['kind'], [])
+        info += solo_info
     s['info'] = info
     s['parts'] = []
-    for i in range(len(out.findall('part'))):
+    singles = [compose.single_part(out, i) for i in range(len(out.findall('part')))]
+    singles += [sheet.voice_score(score, p['part'], p['voice']) for p in solo_info]
+    for i, one in enumerate(singles):
         x = os.path.join(work, f'{n:03d}-part{i}.musicxml')
-        write_xml(compose.single_part(out, i), x)
+        write_xml(one, x)
         s['parts'].append((x, x[:-9] + '.mscz'))
         second.append(s['parts'][-1])
     if full and not corrected:

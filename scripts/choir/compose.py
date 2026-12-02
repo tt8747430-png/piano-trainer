@@ -161,6 +161,10 @@ def compose(s, dst, imported):
     engrave.layout_mscx(score, spec)
     if spec['matched']:
         nums = engrave.bar_numbers(staffs[0].findall('Measure'), spec.get('count_pickup'))
+        if spec.get('clear_dynamics'):
+            for v in score.iter('voice'):
+                for d in v.findall('Dynamic'):
+                    v.remove(d)
         engrave.marks_mscx(score, spec, nums)
         engrave.hide_staff(score, spec, info, nums)
         # Slurs where a syllable spans several notes: each staff's voices sing its words, a voice with words of
@@ -196,6 +200,8 @@ def compose(s, dst, imported):
 
     # Each part's words from the main score, bar by bar from the voice it moves with.
     parts.apply(files, spec)
+    if spec.get('solo'):
+        files[mname] = solo_on_top(files[mname], spec)
 
     # The container lists the main score, then each part.
     out_name = os.path.basename(dst)[:-5] + '.mscx'
@@ -206,6 +212,35 @@ def compose(s, dst, imported):
         [f'    <rootfile full-path="{n}"/>' for n in order] + ['    </rootfiles>', '  </container>', '']
     files['META-INF/container.xml'] = '\n'.join(cont).encode('utf-8')
     write_mscz(dst, files, order + ['META-INF/container.xml'])
+
+
+def solo_on_top(data, spec):
+    """The solo voices' staff moved above the choir, as printed (song 43's duet), and hidden in the lines where it
+    only rests. Done last, when every part is tied to its staff by the staff's own id, not its place."""
+    root = ET.fromstring(data)
+    score = root.find('Score')
+    mparts = score.findall('Part')
+    solo = next(p for p in mparts if spec['solo'][0] in (p.findtext('trackName') or ''))
+    k = sum(len(p.findall('Staff')) for p in mparts[:mparts.index(solo)])
+    staffs = score.findall('Staff')
+    st = staffs[k]
+    score.remove(solo)
+    score.insert(list(score).index(mparts[0]) if solo is not mparts[0] else 0, solo)
+    score.remove(st)
+    score.insert(list(score).index(staffs[0]), st)
+    for i, s in enumerate(score.findall('Staff')):
+        s.set('id', str(i + 1))
+    i = 0
+    for p in score.findall('Part'):
+        for s in p.findall('Staff'):
+            i += 1
+            s.set('id', str(i))
+    sdef = solo.find('Staff')
+    hide = sdef.find('hideWhenEmpty')
+    if hide is None:
+        hide = ET.SubElement(sdef, 'hideWhenEmpty')
+    hide.text = '1'  # always, where the staff is empty
+    return xml_bytes(root)
 
 
 def moved_clef(clef, shift):

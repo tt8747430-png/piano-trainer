@@ -256,7 +256,8 @@ def layout_mscx(score, spec):
             if flag:
                 inner = ET.SubElement(inner, tag)
         inner.text = t['text'].replace('%', '\U0001D10B')
-        at = next((k for k, el in enumerate(v) if el.tag in ('Chord', 'Rest')), len(v))
+        target = chord_at(by_bar[t['bar']], t['at'])
+        at = list(v).index(target) if target is not None else len(v)
         v.insert(at, st)
     repeat_marks(staffs)
     if not spec.get('beams'):
