@@ -31,13 +31,16 @@ def sheet_pdf(song_dir):
     m = os.path.join(song_dir, 'match.txt')
     if os.path.exists(m):
         first = open(m, encoding='utf-8').readline()
-        named = [f for f in glob.glob(os.path.join(song_dir, '*.pdf')) if os.path.basename(f) in first]
+        named = [f for f in glob.glob(os.path.join(song_dir, '**', '*.pdf'), recursive=True)
+                 if os.path.basename(f) in first]
         if named:
             return max(named, key=lambda f: len(os.path.basename(f)))
     own = os.path.join(song_dir, os.path.basename(song_dir) + '.pdf')
     if os.path.exists(own):
         return own
-    pdfs = sorted(glob.glob(os.path.join(song_dir, '*.pdf')))
+    # a sheet kept in a subfolder (song 79)
+    pdfs = sorted(glob.glob(os.path.join(song_dir, '*.pdf'))) or sorted(glob.glob(os.path.join(song_dir, '**', '*.pdf'),
+                                                                                recursive=True))
     if not pdfs:
         raise SystemExit(f'{song_dir} has no PDF')
     return pdfs[0]

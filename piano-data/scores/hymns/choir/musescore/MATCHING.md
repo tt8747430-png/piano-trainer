@@ -355,3 +355,4 @@ by hand.
   ♩=85 too).
 - **A stray 8 over the bass clef.** Song 78's print gives the men's staff a bass clef with an 8 above (a MuseScore
   "F8va" left in its file); the men sing at plain bass-clef pitch, as the harmony shows.
+- **A sheet in a subfolder.** Song 79 keeps its PDF in a folder of its own; `compare` now looks there too.
