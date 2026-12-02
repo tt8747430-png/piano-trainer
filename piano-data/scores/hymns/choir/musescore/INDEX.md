@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 97 | 5 | 0 | 3 | 2 | 0 | 0 |
+| Mixed choir | 107 | 97 | 6 | 0 | 3 | 1 | 0 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -131,7 +131,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 97 | ÎN FAȚA TRONULUI DE SUS (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 3 | 1 |  | – |
 | 98 | Ce bucurie am in Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 99 | Așteptăm ceruri noi | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
-| 100 | Privim spre mielul (1 subfolders) | No MuseScore | – | – | – | – | – | 1 | 1 |  | – |
+| 100 | Privim spre mielul (1 subfolders) | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 2 |  | – |
 | 102 | Stau și mă-ntreb dacă eu sunt lumină (1 subfolders) | No MuseScore | – | – | – | – | – | 1 | 1 |  | – |
 | 103 | Am fost acolo (1 subfolders) | Single voices only, no full score | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 |  |  | – |
 |  | Casatorie (6 subfolders) | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 18 bars, `Har ceresc.mscz` | no | – | Soprano, Alto, Tenor, Bass | 6 | 4 |  | piano |

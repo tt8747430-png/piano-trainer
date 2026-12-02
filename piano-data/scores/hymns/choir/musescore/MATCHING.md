@@ -461,3 +461,15 @@ by hand.
   (`parts.part_words`), so the part takes the score's words there too.
 - **Web pages under a score's name.** "Colinde vocea alt" holds four `.mscz` files that are HTML pages (a failed Drive
   download, 1.8 KB each); a full rebuild stopped on them. `common.song_files` now leaves out a file that is no score.
+- **"SATB unison" on one staff.** Song 100 sings bars 5–8 "SATB unison" on the treble staff alone; the choir's
+  MusicXML has the men rest there and come in at bar 9. A staff holding notes, even hidden ones, is never left out of a
+  line, so the men rest as their file has them and `hide-empty-staves: all` leaves their staff out of the first line,
+  as printed. The file starts at the first sung bar: its bars are the sheet's less the four bars of rest.
+- **A note the file has wrong.** Song 100, bar 18: the sopranos' half note is E (on the bottom line), the file's F#;
+  read every voice's file against the sheet, not only its words.
+- **A small sixteenth for one verse.** Song 100, bar 16 prints a sixteenth before the beat's eighth for verse 3's
+  "Iu-bi-rea"; the other verses hold the syllable before onto it (their extenders, "Lui,___"). Written as two
+  sixteenths, the other verses' `_`, no slur (`unslurred: 16`). An ending for several verses: `ending: 23 1+2+3`.
+- **A part's name over a long credit.** Song 100's words' author runs to four lines, up to the frame's top, where each
+  part prints its name: the part's frame now grows to hold the name above them (`parts.header`). A footer of two
+  lines: ` // ` (a single `/` is printed, as song 91's "Nürnberg / Fürth").

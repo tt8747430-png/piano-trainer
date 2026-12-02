@@ -391,8 +391,9 @@ def articulations(main_staffs, part_staff, track):
             el.insert(0, a)
 
 
-def header(main_score, part_score, name):
-    """The part's title frame as the score's (title, composer, words' author), with the part's name."""
+def header(main_score, part_score, name, spatium):
+    """The part's title frame as the score's (title, composer, words' author), with the part's name; the frame grows
+    where the words' author runs over several lines up to its top, so the name stands above them (song 100's four)."""
     main_box = next(main_score.iter('VBox'), None)
     box = next(part_score.iter('VBox'), None)
     if main_box is None or box is None:
@@ -416,6 +417,14 @@ def header(main_score, part_score, name):
     label = ET.SubElement(box, 'Text')
     ET.SubElement(label, 'style').text = 'instrument_excerpt'
     ET.SubElement(label, 'text').text = name
+    poet = next((t.findtext('text') or '' for t in main_box.findall('Text') if t.findtext('style') == 'poet'), '')
+    need = (poet.count('\n') + 2) * 10 * 0.3528 * 1.2 / spatium  # its lines and the name's, 10 pt each, in spaces
+    h = box.find('height')
+    if h is None:
+        h = ET.SubElement(box, 'height')
+        h.text = '10'
+    if float(h.text) < need:
+        h.text = f'{need:.1f}'
 
 
 def apply(files, spec):
@@ -467,7 +476,8 @@ def apply(files, spec):
                           copy.deepcopy(sm.find('irregular')))
         layout(main[0], part)
         system_marks(main[0], part)
-        header(main_score, score, score.findtext('name') or n.split('/')[1].split('_', 1)[1].replace('_', ' '))
+        header(main_score, score, score.findtext('name') or n.split('/')[1].split('_', 1)[1].replace('_', ' '),
+               float(spec.get('spatium') or 1.5))
         marks(main, part, track)
         articulations(main, part, track)
         if not spec.get('beams'):

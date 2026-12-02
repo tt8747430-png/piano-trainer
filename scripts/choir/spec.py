@@ -63,7 +63,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        the sheet splits there (`split: 23+3/8`): from the split on
     tempo: 105                         the tempo as printed (`110 Allegro`: with its word, printed before it)
     tempo-change: 158 65 Andante       a new tempo from that bar, with its word where printed (song 82)
-    footer: Corul ...                  a line of text at the foot of each page
+    footer: Corul ...                  a line of text at the foot of each page (` // ` starts a new line: song 100;
+                                       a single `/` is printed, as song 91's "Nürnberg / Fürth")
     brace                              the staves joined by a brace, as a sheet exported from MuseScore draws them
     italic: Tenor                      a voice's words already in the file, set in italics as printed
     hide-chords                        chord symbols the file has are left off, as the sheet prints none

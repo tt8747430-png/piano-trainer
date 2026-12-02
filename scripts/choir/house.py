@@ -32,7 +32,7 @@ def values(spec=None):
     if spec.get('footer'):
         v['showFooter'] = '1'
         for side in ('odd', 'even'):
-            v[f'{side}FooterC'] = spec['footer']
+            v[f'{side}FooterC'] = spec['footer'].replace(' // ', '\n')  # ` // `: a new line (song 100)
             v[f'{side}FooterL'] = ''
             v[f'{side}FooterR'] = ''
     if spec.get('multirests'):
