@@ -16,6 +16,7 @@ voice (with its `key:` and `time:`), is built from the house template's two empt
 
 import copy
 import os
+import unicodedata
 import re
 import subprocess
 import sys
@@ -157,7 +158,7 @@ def split(s, done, work, n, second):
     if spec.get('file'):
         # the file the sheet is printed from, where the folder holds another full score (song 67's "Audio", its
         # repeat written out)
-        full.sort(key=lambda t: os.path.basename(t[0]) != spec['file'])
+        full.sort(key=lambda t: unicodedata.normalize('NFC', os.path.basename(t[0])) != unicodedata.normalize('NFC', spec['file']))
     lyric_srcs = [root for f, root, lines, lyr in infos if lyr]
     if s.get('from_template'):
         score, s['from'] = template.skeleton(s['kind'], spec), 'the template, every voice from the sheet'
