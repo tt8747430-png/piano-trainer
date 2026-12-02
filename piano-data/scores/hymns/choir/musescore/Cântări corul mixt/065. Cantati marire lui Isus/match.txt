@@ -1,0 +1,51 @@
+# From 065. Cântați mărire lui Isus.pdf (1 page, a scan). The choir's files hold only the altos and the tenors (an
+# octave high), with no words: they are written in from them, the sopranos and basses measured from the sheet, and
+# the three verses and the refrain's words from the sheet. The pickup counts as bar 1; the last bar is two beats.
+title: 65 CÂNTAȚI MĂRIRE LUI ISUS
+composer: James Eller
+key: Bb
+time: 3/4
+count-pickup
+bar-length: 1 1/4, 24 1/2
+systems: 1 8 15 20
+slur: Alto 8 +1/4, Bass 2 +1/4, Bass 12 +1/4, Bass 13 +1/4, Bass 18+1/4 +3/8, Bass 19+1/4 +3/8, Bass 20+1/4 +1/4
+slur: Alto 4 +1/4, Alto 9+1/2 +1/8, Alto 10+1/2 +1/8, Alto 19+1/4 +3/8, Bass 4 +1/4, Soprano 22 +1/4
+slur: Tenor 2 +1/4, Tenor 3 +1/4, Tenor 4 +1/4, Tenor 7 +1/4, Tenor 10+1/2 +1/8, Tenor 12 +1/4, Tenor 13 +1/4
+slur: Tenor 14 +1/4, Tenor 15+1/4 +3/8, Tenor 16+1/4 +3/8, Tenor 17+1/4 +3/8, Tenor 22 +1/4
+
+[Soprano notes]
+1: @1 F4:4 @2 Bb4:2 C5:4 @3 D5:8. Eb5:16 F5:4 Bb4:4 @4 C5:4 Bb4:4 A4:4
+1: @5 Bb4:2 A4:8 G4:8 @6 F4:4. G4:8 F4:8 Eb4:8 @7 D4:4 F4:4 Bb4:4 @8 G4:4 Eb5:4 Eb5:4
+1: @9 D5:2 C5:4 @10 Bb4:2 Bb4:8 C5:8 @11 D5:2 D5:4 @12 D5:4 C5:4 Bb4:4
+1: @13 C5:4 Bb4:4 A4:4 @14 Bb4:8. C5:16 D5:4 F5:4 @15 Eb5:4 Eb5:8 D5:8 C5:8 Eb5:8 @16 D5:4 D5:8 C5:8 Bb4:8 D5:8
+1: @17 C5:4 C5:8 Bb4:8 A4:8 C5:8 @18 Bb4:4 Bb4:4 r:4 @19 Eb5:4 Eb5:4 r:4 @20 C5:4 C5:4 r:4
+1: @21 D5:4 D5:4 F5:4 @22 Bb4:8. C5:16 D5:4 C5:4 @23 Bb4:2 A4:4 @24 Bb4:2 r:4
+
+[Alto notes]
+1: @1 D4:4 @2 F4:2 F4:4 @3 F4:2 F4:4 @4 G4:4 F4:4 F4:4
+1: @5 F4:2 Eb4:4 @6 D4:4. Eb4:8 D4:8 C4:8 @7 u:4 F4:4 F4:4 @8 Eb4:4 G4:4 G4:4
+1: @9 F4:2 F4:8 Eb4:8 @10 D4:2 D4:8 Eb4:8 @11 F4:2 F4:4 @12 F4:2 F4:4
+1: @13 G4:4 F4:4 F4:4 @14 F4:2 F4:4 @15 G4:4 G4:4 r:4 @16 F4:4 F4:4 r:4
+1: @17 F4:4 F4:4 r:4 @18 F4:4 F4:4 r:4 @19 G4:4 G4:8 F4:8 Eb4:8 D4:8 @20 F4:4 F4:4 r:4
+1: @21 F4:4 F4:4 F4:4 @22 F4:2 G4:4 @23 F4:2 Eb4:4 @24 D4:2 r:4
+
+[Tenor notes]
+1: @1 Bb3:4 @2 D4:4 Bb3:4 A3:4 @3 Bb3:8. C4:16 D4:4 D4:4 @4 Eb4:4 D4:4 C4:4
+1: @5 D4:2 C4:4 @6 D4:4. Bb3:8 Bb3:8 Bb3:8 @7 Bb3:4 D4:4 D4:4 @8 C4:2 Bb3:4
+1: @9 Bb3:2 A3:4 @10 Bb3:2 D4:8 C4:8 @11 Bb3:2 D4:4 @12 Bb3:4 C4:4 D4:4
+1: @13 Eb4:4 D4:4 C4:4 @14 D4:8. C4:16 Bb3:4 D4:4 @15 C4:4 C4:8 Bb3:8 A3:8 C4:8 @16 Bb3:4 Bb3:8 C4:8 D4:8 Bb3:8
+1: @17 A3:4 A3:8 Bb3:8 C4:8 Eb4:8 @18 D4:4 D4:4 r:4 @19 C4:4 C4:4 r:4 @20 A3:4 A3:4 r:4
+1: @21 Bb3:4 Bb3:4 D4:4 @22 D4:8. Eb4:16 F4:4 Eb4:4 @23 D4:2 C4:4 @24 Bb3:2 r:4
+
+[Bass notes]
+1: @1 Bb2:4 @2 Bb2:4 D3:4 F3:4 @3 Bb3:2 Bb3:4 @4 Eb3:4 F3:4 F3:4
+1: @5 Bb2:2 r:4 @6 r:2. @7 r:2 Bb2:4 @8 Eb3:2 Eb3:4
+1: @9 F3:2 F3:4 @10 Bb2:2 Bb2:4 @11 u:2 Bb3:4 @12 Bb3:4 A3:4 Bb3:4
+1: @13 Eb3:4 F3:4 F3:4 @14 Bb2:2 Bb3:4 @15 Eb3:4 Eb3:4 r:4 @16 Bb2:4 Bb2:4 r:4
+1: @17 F3:4 F3:4 r:4 @18 Bb3:4 Bb3:8 A3:8 G3:8 F3:8 @19 Eb3:4 Eb3:8 D3:8 C3:8 Bb2:8 @20 F3:4 F3:4 G3:8 A3:8
+1: @21 u:4 Bb2:4 Bb2:4 @22 Bb3:2 Eb3:4 @23 F3:2 F3:4 @24 Bb2:2 r:4
+
+[Soprano]
+1: @1 Cân -- @2 taţi mă -- @3 ri _ _ -- re @4 lui _ I -- @5 sus, Ce _ -- @6 rul lau -- dă pe @7 El, _ Ce -- @8 rul _ lau -- @9 dă pe @10 El, Slă _ -- @11 veş -- te @12 pe _ al @13 său _ Îm -- @14 pă _ _ -- rat @15 sla -- vă _ _ _ @16 sla -- vă _ _ _ @17 sla -- vă _ _ _ @18 sla -- vă @19 sla -- vă @20 sla -- vă @21 sla -- vă Tu @22 eşti _ Domn şi @23 Îm -- pă -- @24 rat
+2: @1 Ves -- @2 tiţi a -- @3 ceas _ _ -- ta @4 voi, _ mar -- @5 tiri, Ce _ @6 pen -- tru El v'aţi @7 dat, _ Ce @8 pen _ -- tru @9 El v'aţi @10 dat: Slă _ -- @11 viţi O -- @12 dras _ -- la @13 lui _ I -- @14 şai. _ _ _
+3: @1 O @2 pă -- că -- @3 toşi _ _ ne -- @4 mân _ -- tu -- @5 iţi Che _ -- @6 maţi sun -- teţi ve -- @7 niţi _ Che -- @8 maţi _ sun -- @9 teţi ve -- @10 niţi De _ @11 plin voi @12 să _ vă @13 mân _ -- tu -- @14 iţi _ _ Şi

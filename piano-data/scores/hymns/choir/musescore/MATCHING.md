@@ -318,3 +318,7 @@ by hand.
   (50 bars): where a verse holds one syllable over two notes it writes them as one, which says how each verse fits
   the sheet's dotted slurs (the first and third hold, the second does not). Its bar 9 has G4 where the sheet prints
   E4: the sheet wins.
+- **Two voices measured from a scan.** Song 65's files hold only the altos and tenors: the sopranos and basses were
+  read head by head from the straightened scan (`gy.py` at 1.4–2× scale; at 1× a half note was read a step low,
+  bar 10's Bb4 as G4). Each bar was checked against the file voices' chord, and the compare images against the scan.
+  The slurs of every voice that sings words printed elsewhere are `slur:` lines (song 65 has 22).
