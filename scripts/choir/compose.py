@@ -64,7 +64,35 @@ def closed(out, kind):
                             el.remove(l)
                     mu.append(el)
         sc.remove(low)
+    for part in sc.findall('part'):
+        hide_unisons(part)
     return sc
+
+
+def hide_unisons(part):
+    """Where a staff's two voices sing one note together (the same pitch, start and length), the lower is hidden:
+    the sheet prints one notehead (song 44's unisons, `u:` where a voice is written in); its part keeps the note."""
+    for m in part.findall('measure'):
+        t, at = 0, {}
+        for el in m:
+            if el.tag == 'backup':
+                t -= int(el.findtext('duration'))
+            elif el.tag == 'forward':
+                t += int(el.findtext('duration'))
+            elif el.tag == 'note':
+                if el.find('chord') is None:
+                    at.setdefault(el.findtext('voice'), {})[t] = el
+                    t += int(el.findtext('duration') or 0)
+        up, low = at.get('1', {}), at.get('2', {})
+        for start, n2 in low.items():
+            n1 = up.get(start)
+            if n1 is None or n1.find('rest') is not None or n2.find('rest') is not None:
+                continue
+            same = all(ET.tostring(n1.find(k) if n1.find(k) is not None else ET.Element('x'))
+                       == ET.tostring(n2.find(k) if n2.find(k) is not None else ET.Element('x'))
+                       for k in ('pitch', 'duration', 'type'))
+            if same and len(n1.findall('dot')) == len(n2.findall('dot')):
+                n2.set('print-object', 'no')
 
 
 def closed_info(info):

@@ -175,8 +175,13 @@ def layout_mscx(score, spec):
                         tx.text = spec['title']
             # a text holding only the song's number (song 32's file printed it apart, in a credit's place) goes: the
             # title carries it
+            name = spec['title'].partition(' ')[2] if spec['title'].partition(' ')[0].isdigit() else spec['title']
             for t in vb.findall('Text'):
-                if t.findtext('style') != 'title' and ''.join(t.find('text').itertext()).strip().isdigit():
+                words = ''.join(t.find('text').itertext()).strip()
+                if t.findtext('style') != 'title' and (words.isdigit() or (
+                        t.findtext('style') == 'subtitle' and words.lower() == name.lower())):
+                    # a number printed apart (song 32), or a subtitle repeating the title (song 44): the title
+                    # carries both
                     vb.remove(t)
             break
     for role in ('composer', 'lyricist', 'subtitle'):
@@ -246,17 +251,23 @@ def layout_mscx(score, spec):
                 if mk.findtext('markerType') == 'segno':
                     m.remove(mk)
                     by_bar[spec['segno']].insert(0, mk)
+    solo_bars = {}
+    if spec.get('solo'):
+        # the solo staff is the score's last until it is moved above the choir (compose.solo_on_top)
+        for m, n in zip(staffs[-1].findall('Measure'), nums):
+            solo_bars.setdefault(n, m)
     for t in spec['texts']:
-        v = by_bar[t['bar']].find('voice')
+        where = solo_bars if t['place'] == 'solo' else by_bar
+        v = where[t['bar']].find('voice')
         st = ET.Element('StaffText')
-        ET.SubElement(st, 'placement').text = t['place']
+        ET.SubElement(st, 'placement').text = 'above' if t['place'] == 'solo' else t['place']
         tx = ET.SubElement(st, 'text')
         inner = tx
         for flag, tag in ((t['bold'], 'b'), (t['italic'], 'i')):
             if flag:
                 inner = ET.SubElement(inner, tag)
         inner.text = t['text'].replace('%', '\U0001D10B')
-        target = chord_at(by_bar[t['bar']], t['at'])
+        target = chord_at(where[t['bar']], t['at'])
         at = list(v).index(target) if target is not None else len(v)
         v.insert(at, st)
     repeat_marks(staffs)

@@ -1,0 +1,45 @@
+# From 044. Psalmul 86.pdf (3 pages). The choir's files hold each voice on its own (the altos' with words without
+# diacritics); the words of every voice are written in from the sheet, the solo of bars 20-28 on a staff of its own
+# above the choir (in no file), and the altos' bar 38 as printed. The last lines print each voice on its own staff;
+# here they keep the choir's two staves, the altos' and basses' words on a second line.
+composer: Carl J. Nygard Jr.
+solo: Solo
+unslurred: 21-28
+systems: 1 4 7 11 14 | 17 20 23 26 | 29 32 35 38 41
+marks: 2+1/2 mp, 13+1/4 mp, 14+3/4 mf, 21 mf, 29+3/4 f, 30 mf, 37+3/4 mp, 43 fermata
+text: 20 solo Solo poco f
+text: 28 above italic poco rit.
+text: 29 above a tempo
+text: 39 above italic decresc.
+text: 40+1/2 above italic rit.
+
+[Soprano notes]
+1: @4 G4:2. G4:8 F#4:8 @8 G4:2 C5:4 B4:8 A4:8 @10 G4:2. r:4
+[Alto notes]
+1: @38 r:2 r:4 E4:8 F#4:8
+
+[Solo notes]
+1: @20 r:2 r:4 B4:8 C5:8 @21 B4:4. E4:8 F#4:4 B4:8 C5:8 @22 B4:4. E4:8 D#4:4 B4:8 B4:8
+1: @23 B4:4 E4:8 E5:8 D5:8 C5:8 B4:8 A4:8 @24 G4:4. A4:8 B4:4 B4:8 C5:8 @25 B4:4. E4:8 F#4:4 B4:8 C5:8
+1: @26 B4:4. G4:8 D4:4 B4:8 D5:8 @27 D5:4 G4:8 D5:8 C5:4 B4:8 A4:8 @28 B4:4 A4:8 G4:8 F#4:2
+
+[Soprano]
+1: @2 Că -- tre @3 Ti -- ne strig Doam -- ne @4 bun Din a -- @5 dânc eu Te chem, iz -- bă -- @6 veş -- te -- mă În -- du -- @7 ra -- rea Ta o aş -- @8 tept Că _ -- tre @9 Ti -- ne strig Doam -- ne @10 bun
+1: @13 O, Doam -- @14 ne, O, @15 Doam -- ne, Te @16 rog s-as -- @17 culţi ru -- ga mea O. @18 Doam -- ne @19 bun
+1: @21 Mm,| _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+1: @29 Voi cân -- @30 ta în zori fe -- ri -- @31 cit, voi cân -- @32 ta fe -- ri -- cit că m-ai @33 iz -- bă -- vit Pen -- tru @34 mi -- ne Tu ai mu -- @35 rit Fiind _ -- c-a -- @36 tât de mult m-ai iu -- @37 bit A -- le --
+1: @38 lu -- ia, A -- le -- @39 lu _ -- ia, _ A -- le -- lu -- @40 ia, A -- le -- @41 lu -- ia, @42 A -- @43 min.
+
+[Alto]
+2: @38 A -- le -- @39 lu -- ia, A -- le -- lu -- @40 ia, A -- le -- lu -- @41 ia, A -- le -- lu -- @42 ia, A -- @43 min.
+
+[Tenor]
+1: @11 Că -- tre @12 Ti -- ne strig Doam -- ne @13 bun din a -- @14 dânc eu Te chem iz -- bă -- @15 veş -- te -- mă În -- du -- @16 ra -- rea Ta o aş -- @17 tept _ Că -- tre @18 Ti -- ne strig Doam -- ne @19 bun
+1: @30 A -- le -- lu -- ia, @31 A -- le -- lu _ _ _ @32 ia, A -- le -- lu _ @33 ia, A -- le _ -- lu _ @34 ia, A -- le -- @35 lu _ _ -- ia, @36 A -- le -- lu -- @37 ia,
+1: @38 A -- le -- lu -- @39 ia, A _ -- le _ -- lu _ @40 ia, A -- le -- lu -- @41 ia, A -- le -- lu -- @42 ia, A -- @43 min.
+
+[Bass]
+2: @38 A -- le -- @39 lu _ _ @40 ia, A -- le -- @41 lu -- ia, @42 A -- @43 min.
+
+[Solo]
+1: @20 De pe-al @21 mor -- ţii drum, să mă-n -- @22 torci, Te rog iar -- tă-mi @23 vi -- na _ mea ori -- cât ar @24 fi de grea În ne -- @25 ca -- zul meu, în du -- @26 re -- rea mea Eu mă @27 rog şi-aş _ -- tept iz -- bă -- @28 vi -- rea _ Ta.

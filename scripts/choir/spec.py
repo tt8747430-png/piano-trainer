@@ -62,7 +62,7 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        point in it to another, or + its length in whole notes
     segno: 54                          the segno stands at this bar
     text: 81 above bold italic D.S.% al Coda   printed text at a bar (`8+3/8`: that far into it), above or below the
-                                       top staff (% is the segno;
+                                       top staff, or `solo` over the solo staff (% is the segno;
                                        Fine, % alone and D.C. or D.S. al Fine or al Coda become the marks MuseScore
                                        plays; a split bar's text stands on its first part)
 

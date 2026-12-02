@@ -246,3 +246,10 @@ by hand.
   `pickup` renumbers the bars from 0 (a jump from 0 to 2 would be read by MuseScore as a number offset, and every
   verse's words fell a bar early).
 - **A dynamic the sheet does not print.** Song 43's file opens ff; `clear-dynamics` leaves the file's dynamics out.
+- **Unisons printed twice.** A song assembled from one-voice files (song 44) showed two noteheads wherever the
+  voices of a staff sing one note; the lower is now hidden in the closed score (its part keeps the note), as printed.
+- **A voice file's rests where the sheet holds a shared note.** Song 44's sopranos' file rests in bars 4, 8 and 10
+  where the sheet's upper stem holds the note with the altos; those bars are written in from the sheet.
+- **A solo in no file.** Song 44's solo (bars 20-28) is read from the sheet onto its own staff (`solo:`), its text
+  over that staff (`text: … solo …`).
+- **A subtitle repeating the title.** Song 44's file carried "Psalmul 86" again under the title; it is dropped.

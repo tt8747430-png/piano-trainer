@@ -214,9 +214,19 @@ def split(s, done, work, n, second):
         s['imported'] = True
     else:
         x = os.path.join(work, f'{n:03d}-closed.musicxml')
-        write_xml(compose.closed(out, s['kind']), x)
+        closed = compose.closed(out, s['kind'])
+        choir = [p for p in info if p not in solo_info]
+        s['info'] = compose.closed_info(choir)
+        if solo_info:
+            # the solo staff after the choir's two (moved above them when the score is made)
+            solo = copy.deepcopy(score.findall('part')[solo_info[0]['part']])
+            solo.set('id', 'PSOLO')
+            closed.append(solo)
+            sp = copy.deepcopy(next(x for x in score.iter('score-part') if x.get('id') == 'PSOLO'))
+            next(closed.iter('part-list')).append(sp)
+            s['info'] += [dict(p, part=2) for p in solo_info]
+        write_xml(closed, x)
         s['main_src'] = x
-        s['info'] = compose.closed_info(info)
     s['main'] = os.path.join(work, f'{n:03d}-main.mscz')
     second.append((s['main_src'], s['main']))
 
