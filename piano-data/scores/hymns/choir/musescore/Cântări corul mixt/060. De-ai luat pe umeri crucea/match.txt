@@ -1,0 +1,43 @@
+# From 060. De-ai luat pe umeri crucea.pdf (1 page). The choir's files hold one voice each (the main file only the
+# tenors, the men an octave high on a bass clef with an 8 above), and only the altos' has the refrain's repeat and
+# its first ending; every voice is written in from them, at the pitch it sounds, the first ending's "Î-na-" as bar 7
+# has it, and the four verses from the sheet (the altos' file has the first, without diacritics). The pickup counts
+# as bar 1, as printed.
+composer: Pavel Bobic
+key: G
+time: 9/8
+count-pickup
+systems: 1 5 8 11
+repeat: 8 13
+ending: 13 1, 14 2
+marks: 1 text:Andante
+
+[Soprano notes]
+1: @1 G4:4 A4:8 @2 B4:4 B4:8 C5:4 B4:8 B4:4 A4:8 @3 G4:4 G4:8 A4:4 G4:8 F#4:4 E4:8 @4 F#4:4.~ F#4:4 r:8 E4:4 F#4:8
+1: @5 G4:4 G4:8 A4:4 G4:8 F#4:4 E4:8 @6 D#4:4 E4:8 F#4:4 F#4:8 E4:4 D#4:8 @7 E4:4.~ E4:4. E5:4 E5:8 @8 D#5:4 D#5:8 E5:4 E5:8 B4:4 B4:8
+1: @9 D5:4 C5:8 B4:4 A4:8 G4:4 A4:8 @10 B4:4.~ B4:4 r:8 E4:4 F#4:8 @11 G4:4 G4:8 A4:4 G4:8 F#4:4 E4:8 @12 D#4:4 E4:8 F#4:4 F#4:8 E4:4 D#4:8
+1: @13 E4:4.~ E4:4. E5:4 E5:8 @14 E4:4.~ E4:4. r:4.
+
+[Alto notes]
+1: @1 D4:4 D4:8 @2 G4:4 G4:8 G4:4 G4:8 G4:4 F#4:8 @3 E4:4 E4:8 E4:4 E4:8 D#4:4 E4:8 @4 D#4:4.~ D#4:4 r:8 E4:4 E4:8
+1: @5 E4:4 E4:8 E4:4 E4:8 E4:4 E4:8 @6 B3:4 B3:8 D4:4 D4:8 B3:4 B3:8 @7 B3:4.~ B3:4. G4:4 G4:8 @8 F#4:4 F#4:8 G4:4 G4:8 G4:4 G4:8
+1: @9 B4:4 A4:8 G4:4 F#4:8 E4:4 E4:8 @10 D#4:4.~ D#4:4 r:8 E4:4 E4:8 @11 E4:4 E4:8 E4:4 E4:8 E4:4 E4:8 @12 B3:4 B3:8 D4:4 D4:8 B3:4 B3:8
+1: @13 B3:4.~ B3:4. G4:4 G4:8 @14 B3:4.~ B3:4. r:4.
+
+[Tenor notes]
+1: @1 B3:4 C4:8 @2 D4:4 D4:8 E4:4 D4:8 D4:4 C4:8 @3 B3:4 B3:8 C4:4 B3:8 B3:4 B3:8 @4 B3:4.~ B3:4 r:8 G3:4 A3:8
+1: @5 B3:4 B3:8 C4:4 B3:8 A3:4 G3:8 @6 F#3:4 G3:8 A3:4 A3:8 G3:4 F#3:8 @7 G3:4.~ G3:4. B3:4 B3:8 @8 B3:4 B3:8 B3:4 B3:8 E4:4 E4:8
+1: @9 D4:4 D4:8 D4:4 C4:8 B3:4 C4:8 @10 F#3:4.~ F#3:4 r:8 G3:4 A3:8 @11 B3:4 B3:8 C4:4 B3:8 A3:4 G3:8 @12 F#3:4 G3:8 A3:4 A3:8 G3:4 F#3:8
+1: @13 G3:4.~ G3:4. B3:4 B3:8 @14 G3:4.~ G3:4. r:4.
+
+[Bass notes]
+1: @1 G3:4 G3:8 @2 G3:4 G3:8 G3:4 G3:8 D3:4 D3:8 @3 E3:4 E3:8 E3:4 E3:8 F#3:4 G3:8 @4 B3:4.~ B3:4 r:8 E3:4 E3:8
+1: @5 E3:4 E3:8 E3:4 E3:8 E3:4 E3:8 @6 B2:4 B2:8 B2:4 B2:8 B2:4 B2:8 @7 E3:4.~ E3:4. E3:4 E3:8 @8 B2:4 B2:8 E3:4 E3:8 E3:4 E3:8
+1: @9 G3:4 G3:8 D3:4 D3:8 E3:4 C3:8 @10 B2:4.~ B2:4 r:8 E3:4 E3:8 @11 E3:4 E3:8 E3:4 E3:8 E3:4 E3:8 @12 B2:4 B2:8 B2:4 B2:8 B2:4 B2:8
+1: @13 E3:4.~ E3:4. E3:4 E3:8 @14 E3:4.~ E3:4. r:4.
+
+[Soprano]
+1: @1 1.De'ai lu -- @2 at pe u -- meri cru -- cea, @3 Şi'ai por -- nit la drum cu @4 ea. Du -- o @5 fra -- te cu răb -- da -- re, @6 Şi din 'trân -- sa nu tă -- @7 ia. Î -- na -- @8 in -- te sus cu cru -- cea, @9 Î -- na -- in -- te tot me -- @10 reu. Dom -- nul @11 ne va da pu -- te -- re, @12 S'o pur -- tăm pe dru -- mul @13 greu. Î -- na -- @14 greu.
+2: @1 2.De'ai lu -- @2 at pe u -- meri cru -- cea, @3 Şi'ai por -- nit pe deal în @4 sus. Du -- o @5 pâ -- nă la Gol -- go -- ta, @6 Cum a du -- s'o şi I -- @7 sus.
+3: @1 3.Nu'ţi a -- @2 le -- ge sin -- gur cru -- cea, @3 Cum îţi pla -- ce sau cum @4 vrei. Cu ea @5 jos tu vei pe -- tre -- ce, @6 Pâ -- nă vei a -- jun -- ge'n @7 rai.
+4: @1 4.Cru -- cea @2 tre -- bu -- ie pur -- ta -- tă, @3 Pri -- tre spini şi su -- fe -- @4 rinţi. Căci a -- @5 şa a du -- s'o Dom -- nul @6 Şi ur -- ma -- şii Lui cei @7 sfinţi.

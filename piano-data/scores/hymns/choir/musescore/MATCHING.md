@@ -303,3 +303,7 @@ by hand.
   slurs with it, as printed).
 - **A file's slur shorter than the sheet's.** Song 59's file slurs the basses' bar 14 over two notes where the sheet
   holds the syllable over three; a `slur:` line starting on the same note replaces the file's.
+- **One-voice files of different shapes.** Song 60's files hold a voice each; only the altos' has the refrain's repeat
+  and first ending (14 bars against the others' 13), and the men's are an octave high on a bass clef with an 8 above.
+  The builder cannot assemble files of different lengths: every voice is written in from them (`xml2notes`-style,
+  pitch for pitch), the first ending as bar 7 has it, and the song built from the template.
