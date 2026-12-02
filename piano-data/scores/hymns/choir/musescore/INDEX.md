@@ -126,7 +126,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 92 | Hristos a inviat | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 93 | La crucea Ta | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 94 | Curand vei reveni | Done: as printed (matched to its PDF) | – | – | – | – | Alto | 2 | 1 |  | – |
-| 95 | Biruitori, biruitori | Done: a part per voice | 1 | 2 staves, voices 2/2, 32 bars, `Biruitori, biruitori.mscz` | no | – | Alto | 2 | 1 |  | other |
+| 95 | Biruitori, biruitori | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 96 | Eu nu ma tem | Done: a part per voice | 1 | 2 staves, voices 2/2, 20 bars, `98 Ce bucurie am in Isus.mscz` | yes | – | – | 2 | 1 |  | piano |
 | 97 | ÎN FAȚA TRONULUI DE SUS (1 subfolders) | No MuseScore | – | – | – | – | – | 3 |  |  | – |
 | 98 | Ce bucurie am in Isus | No MuseScore | – | – | – | – | – | 1 |  |  | – |
