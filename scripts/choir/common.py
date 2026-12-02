@@ -58,13 +58,33 @@ def midi(note):
     return 12 * (int(p.findtext('octave')) + 1) + STEPS[p.findtext('step')] + int(float(p.findtext('alter') or 0))
 
 
+# folders inside a song's folder that hold its files, not songs of their own
+SOURCE_DIRS = {'.mscbackup', 'musescore', 'musescore file', 'xml', 'mxl', 'internet', 'instrumental'}
+
+
+def song_dirs(base):
+    """A choir's song folders as (name, path), in order: a numbered folder is one song; an unnumbered folder of
+    song folders (Casatorie, Colinde, Pasti: a collection) is a song for each of them, named `Casatorie/Har ceresc`;
+    an unnumbered folder of files is one song (Sprijin mi.e Hristos)."""
+    for d in sorted(os.listdir(base)):
+        path = os.path.join(base, d)
+        if not os.path.isdir(path):
+            continue
+        subs = sorted(x for x in os.listdir(path) if os.path.isdir(os.path.join(path, x))
+                      and x.lower() not in SOURCE_DIRS and not x.lower().startswith('varianta'))
+        if subs and not d[:1].isdigit():
+            for x in subs:
+                yield f'{d}/{x}', os.path.join(path, x)
+        else:
+            yield d, path
+
+
 def songs(wanted=()):
-    """Every song folder: (choir folder, kind, tag, folder name, path), in order; only the wanted ones if named."""
+    """Every song folder: (choir folder, kind, tag, folder name, path), in order; only the wanted ones if named (by
+    the name or, in a collection, the song's own folder name)."""
     for sub, kind, tag in CHOIRS:
-        base = os.path.join(ROOT, sub)
-        for d in sorted(os.listdir(base)):
-            path = os.path.join(base, d)
-            if os.path.isdir(path) and (not wanted or d in wanted):
+        for d, path in song_dirs(os.path.join(ROOT, sub)):
+            if not wanted or d in wanted or os.path.basename(d) in wanted:
                 yield sub, kind, tag, d, path
 
 

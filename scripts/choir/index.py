@@ -8,7 +8,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
 
-from common import FILE_VOICES, ROOT, voices_of
+from common import FILE_VOICES, ROOT, song_dirs, voices_of
 
 
 def inspect(path):
@@ -49,9 +49,7 @@ def made_words(path):
 
 def song_rows(base):
     rows = []
-    for d in sorted(os.listdir(base)):
-        p = os.path.join(base, d)
-        if not os.path.isdir(p): continue
+    for d, p in song_dirs(base):
         m = re.match(r'(\d+)\.?\s*(.*)', d)
         nr, title = (int(m.group(1)), m.group(2)) if m else (None, d)
         files = []

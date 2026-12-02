@@ -498,3 +498,20 @@ by hand.
 - **Compound time beamed by the eighth.** Song 103 (12/8), bar 9: a dotted beat holding sixteenths was flagged
   eighth by eighth, where the sheet beams the whole dotted beat. In a compound time the beam stays the dotted beat,
   sixteenths and all (`sheet.beam_groups`).
+- **A collection song with only MusicXML.** Casatorie's "Cantarea cantarilor" has its sheet and three MusicXML copies
+  (`XML/`) and no MuseScore file; the builder reads only `.mscz`. The copy whose words are the sheet's
+  ("…new.mxl") was read voice by voice into `[Voice notes]` and set against the sheet bar by bar.
+- **Words split between a staff's two voices in the file.** The same file put verse 1's "Să mă" and verse 2's
+  "păs-trez" (bars 15–16) on the sopranos and the rest on the altos, so verse 2 lost them; it also leaves "fe-ri" with
+  no hyphen before "ci-tă". Count each verse's syllables against the notes, bar by bar, whatever voice the file
+  writes them under.
+- **Verse labels before the first syllable.** The sheet names its two verses "S+A" and "T+B" in bold italics before
+  their first syllables: `verse-labels: 1 S+A, 2 T+B`, the syllable kept under its note (an offset keeps the style's
+  3 sp below; one written `y='0'` lifted the verse a line).
+- **A phrase's arc read as a held syllable in a part.** The altos' slur from bar 17's C to the shared B♭ of bar 18
+  ("sesc." to "Doam-") made the Alto part hold "sesc." and drop "Doam". A slurred note that the staff's other voice
+  strikes at the same pitch with a new syllable (one head, two stems) is not held (`parts.part_words`). Tried first
+  as "every other voice strikes a new syllable there", it moved the words of songs 38, 63, 65, 69 and 90's parts: a
+  voice does hold under the others' new words.
+- **Unisons with both stems.** Bar 18's women and the men's echo (bars 19–22) print one head with two stems; where a
+  slur ends on such a note the lower voice is written out (bar 18's altos), elsewhere `u:`.

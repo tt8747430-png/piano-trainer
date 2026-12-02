@@ -23,6 +23,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     show-names                         the voice names printed before the staves (`: S/A, T/B`: as the sheet prints
                                        them, a staff's name to each, `/` a new line; song 86; `;` between
                                        them where a name holds a comma: `S, A; T, B`, song 92)
+    verse-labels: 1 S+A, 2 T+B         a verse's label printed in bold italics before its first syllable, as the
+                                       sheet names who sings it (the syllable stays under its note)
     lyrics-size: 10                    the words' size in points, only where the house size does not fit
     count-pickup                       the sheet numbers its pickup as bar 1 (bars here follow the sheet)
     clear-dynamics                     the file's dynamics left out (the sheet prints none, or only `marks:`)
@@ -286,6 +288,8 @@ def read(song_dir):
             spec['texts'].append(dict(bar=int(bar), at=Fraction(at) if at else Fraction(0), place=place,
                                       bold='bold' in flags, italic='italic' in flags,
                                       text=' '.join(words[2 + len(flags):])))
+        elif key == 'verse-labels':
+            spec['verse_labels'] = dict((int(n), t.strip()) for n, t in (v.strip().split(None, 1) for v in value.split(',')))
         elif key == 'show-names':
             spec['hide_names'] = False
             if value.strip():

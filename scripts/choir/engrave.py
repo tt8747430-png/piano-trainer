@@ -240,6 +240,8 @@ def layout_mscx(score, spec):
         # others) stands on its verse's line.
         for off in ly.findall('offset'):
             ly.remove(off)
+    for no, label in spec.get('verse_labels', {}).items():
+        verse_label(score, no, label, spec.get('spatium') or 1.5)
     clamp_lines(staffs)
     first = staffs[0]
     measures = first.findall('Measure')
@@ -475,6 +477,26 @@ def italicize(staff, voice):
             tx.text = None
             i = ET.SubElement(tx, 'i')
             i.text = words
+
+
+def verse_label(score, no, label, spatium):
+    """A verse's label in bold italics before its first syllable (Cantarea cantarilor's "S+A", "T+B"), the syllable
+    kept under its note: the text is moved left by half the label's width, as MuseScore centres the whole text."""
+    for ly in staves(score)[0].iter('Lyrics'):
+        if int(ly.findtext('no') or 0) == no - 1:
+            tx = ly.find('text')
+            syllable = ''.join(tx.itertext())
+            tx.clear()
+            tx.tag = 'text'
+            b = ET.SubElement(tx, 'b')
+            i = ET.SubElement(b, 'i')
+            i.text = label
+            b.tail = '\u00a0' + syllable
+            # Arial 11 pt bold: about 0.62 em a letter and 0.28 em a space, an em being 11/72 in over a 1.5 mm spatium
+            em = 11 / 72 * 25.4 / spatium
+            # y stays the style's lyricsPosBelow (3 sp), which an offset replaces
+            ET.SubElement(ly, 'offset', x=f'{-(0.62 * len(label) + 0.28) * em / 2:.2f}', y='3')
+            return
 
 
 def chord_at(measure, at, voice=0):

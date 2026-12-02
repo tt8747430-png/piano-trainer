@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 107 | 99 | 6 | 0 | 2 | 0 | 0 | 0 |
+| Mixed choir | 116 | 103 | 7 | 0 | 6 | 0 | 0 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -134,10 +134,19 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 100 | Privim spre mielul (1 subfolders) | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 2 |  | – |
 | 102 | Stau și mă-ntreb dacă eu sunt lumină (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 2 |  | – |
 | 103 | Am fost acolo | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-|  | Casatorie (6 subfolders) | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 18 bars, `Har ceresc.mscz` | no | – | Soprano, Alto, Tenor, Bass | 6 | 4 |  | piano |
-|  | Colinde (6 subfolders) | Single voices only, no full score | – | – | – | – | Soprano, Alto, Tenor, Bass | 8 |  |  | – |
+|  | Casatorie/Cantarea cantarilor (1 subfolders) | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 4 |  | – |
+|  | Casatorie/Domnul nostru cel bun | Done: as printed (matched to its PDF) | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 |  |  | – |
+|  | Casatorie/Har ceresc | Done: as printed (matched to its PDF) | 1 | 2 staves, voices 2/2, 18 bars, `Har ceresc.mscz` | no | – | Soprano, Alto, Tenor, Bass | 1 |  |  | piano |
+|  | Casatorie/O Doamne Te rugam (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | Soprano, Alto, Tenor, Bass | 3 |  |  | – |
+|  | Colinde/(11.)Slava Lui Dumnezeu (1 subfolders) | Single voices only, no full score | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 |  |  | – |
+|  | Colinde/Aleluia | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
+|  | Colinde/Bucurați-vă de vestea bună | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
+|  | Colinde/O noapte sfanta, binecuvantata | Single voices only, no full score | – | – | – | – | Alto | 1 |  |  | – |
+|  | Colinde/O, noapte preasfințită | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
 |  | Colinde vocea alt | Single voices only, no full score | – | – | – | – | Alto | 4 |  |  | – |
-|  | Pasti (3 subfolders) | Done: a part per voice | 5 | 2 staves, voices 2/2, 46 bars, `Isus e viu.mscz` | yes | – | Soprano, Alto, Tenor, Bass, All voices | 5 | 1 | 2 | piano |
+|  | Pasti/Celui inviat marire | Done: a part per voice | 2 | 2 staves, voices 2/2, 25 bars, `Celui inviat marire.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 2 |  | 2 | piano |
+|  | Pasti/Hristos a inviat Aleluia | Done: a part per voice (no words in any of its files) | 2 | 2 staves, voices 2/2, 79 bars, `Hristos a inviat, Aleluia! - toate vocile.mscz` | no | – | Soprano, Alto, Tenor, Bass, All voices | 1 |  |  | piano |
+|  | Pasti/Isus e viu | Done: a part per voice | 1 | 2 staves, voices 2/2, 46 bars, `Isus e viu.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 2 |  |  | piano |
 |  | Sprijin mi.e Hristos | Done: a part per voice (no words in any of its files) | 3 | 2 staves, voices 2/1, 28 bars, `Kopie Toate vocile(1).mscz`, 113 chords | no | – | Soprano, Alto, Tenor, Bass, All voices | 1 | 1 |  | piano |
 
 ## Men's choir (`Cântări corul bărbătesc/`)

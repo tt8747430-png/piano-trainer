@@ -21,7 +21,7 @@ def song(name):
     for sub, kind, tag, d, path in songs():
         if (kind == 'men') != men:
             continue
-        if d == key or (key.isdigit() and d.split('.')[0].lstrip('0') == key.lstrip('0')):
+        if key in (d, os.path.basename(d)) or (key.isdigit() and d.split('.')[0].lstrip('0') == key.lstrip('0')):
             return path, made_name(path, tag)
     raise SystemExit(f'no song {name}')
 

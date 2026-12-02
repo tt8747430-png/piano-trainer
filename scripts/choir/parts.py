@@ -65,8 +65,14 @@ def part_words(main_staffs, part_staff, track, apart=()):
     part = events(part_staff, 0)
     # the voice's own slurs (the sheet's): the notes after a slur's first are held
     slurred = set()
+    # a note the staff's other voice strikes at the same pitch with a new syllable (one head, two stems) holds
+    # nothing, though a slur ends on it: a phrase's arc (Cantarea cantarilor, bars 17–18: the altos' C to the shared
+    # B flat of "Doam-")
+    mate = {t: el for el, t, k in voices.get(track ^ 1, []) if el.find('Lyrics') is not None and not tied_on(el)}
+    shared = {t for el, t, k in voices.get(track, []) if t in mate
+              and {n.findtext('pitch') for n in el.findall('Note')} == {n.findtext('pitch') for n in mate[t].findall('Note')}}
     for t0, t1 in (slur_pairs(main_staffs[track // 4], track % 4) if track in voices else []):
-        slurred |= {t for el, t, k in part if t0 < t <= t1}
+        slurred |= {t for el, t, k in part if t0 < t <= t1 and t not in shared}
     # the part's notes that are its own voice's: a syllable of its own, or held under one (to its last note)
     mine, held = {}, Fraction(-1)
     for el, t, k in part:
