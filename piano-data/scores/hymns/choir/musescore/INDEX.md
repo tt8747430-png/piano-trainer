@@ -80,7 +80,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 46 | Să n-ai teamă | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 47 | M-a aflat al meu Păstor | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 48 | O, Doamne sfânt Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
-| 49 | Cum sa-Ti multumesc | Done: a part per voice | – | – | – | – | Soprano, Alto, Tenor, Bass | 2 | 1 |  | – |
+| 49 | Cum sa-Ti multumesc | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 50 | Bine e in Isus (1 subfolders) | Done: a part per voice | 2 | 2 staves, voices 2/2, 78 bars, `50. Bine e in Isus.mscz`, 8 chords | yes | – | Soprano, Alto, Tenor, Bass | 1 | 1 |  | piano |
 | 51 | Cant Aleluia | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 52 | Cânt Aleluia Domnului | No MuseScore | – | – | – | – | – | 1 |  |  | – |
