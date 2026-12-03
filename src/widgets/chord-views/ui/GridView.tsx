@@ -1,6 +1,6 @@
 import type { ScoreHeader } from '@/entities/piece'
 import { useGridBars } from '@/entities/settings'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { writtenBarOf, type BarRange, type PlayedBeat } from '@/features/practice'
 import { barUnder, useElementSize, useScrollMotion } from '@/shared/lib'
@@ -12,7 +12,6 @@ import { loopedBars, playedOf } from '../model/beat-span'
 import { inSight } from '../model/in-sight'
 import { useFollow } from '../model/use-follow'
 import { BackToPlayhead } from './BackToPlayhead'
-import { gridWords } from '../model/lyric-lines'
 import { ViewTitle } from './ViewTitle'
 
 /**
@@ -21,8 +20,7 @@ import { ViewTitle } from './ViewTitle'
  * bar (`onLoop`); a beat tapped takes the cursor there. Its own scroller, with room to scroll its last line clear of the transport floating over its foot. The
  * bar the cursor is in is kept in sight as the music moves on, as the sheet keeps the line playing;
  * opening, the Grid stays at its top, its title in sight, where that bar is in sight there (a loop's
- * further on is brought to). With the View's Lyrics, each bar's words under the beats they are sung
- * on (ADR 0108).
+ * further on is brought to).
  */
 export function GridView({
   title,
@@ -31,7 +29,6 @@ export function GridView({
   headings,
   beat,
   loop,
-  words,
   playing,
   onBeat,
   onLoop,
@@ -42,8 +39,6 @@ export function GridView({
   headings: readonly string[]
   beat: PlayedBeat
   loop: BarRange | null
-  /** The View's Lyrics: the words under the beats. */
-  words: boolean
   /** Whether the music plays: a scroll by hand then pauses following (A37). */
   playing: boolean
   /** A beat tapped: the tick it is first played at. */
@@ -53,8 +48,7 @@ export function GridView({
 }) {
   const { t } = useTranslation('player')
   const bar = writtenBarOf(performance, beat.bar)
-  const perRow = useGridBars()
-  const sung = useMemo(() => (words ? gridWords(performance) : undefined), [words, performance])
+  const perRow = useGridBars().bars
   const scroller = useRef<HTMLElement>(null)
   // The bar last kept in sight; none before the Grid opens.
   const kept = useRef<string | null>(null)
@@ -88,7 +82,6 @@ export function GridView({
           playing={bar}
           beat={beat.beat}
           looped={loopedBars(performance, loop)}
-          words={sung}
           onBar={(_, at) => onBeat(at)}
         />
         {loop ? <GridLoopGrips performance={performance} loop={loop} onLoop={onLoop} /> : null}

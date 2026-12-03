@@ -6,7 +6,6 @@ import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { barNumber, opensOnPickup, printedBar, type Tick } from '@/shared/lib/music'
-import type { BarWords } from '../model/bar-words'
 import {
   chartBar,
   chartSections,
@@ -23,9 +22,6 @@ import { PrintedBar } from './PrintedBar'
 const BEAT_MOST = 4
 /** No bar in the loop. */
 const NO_BARS: ReadonlySet<number> = new Set()
-/** No words under the bars. */
-const NO_WORDS: ReadonlyMap<number, BarWords> = new Map()
-
 /**
  * Beats of a row where no bar stands: before a pickup, or after a section's last bar, the barline
  * closing that bar before them (`closes`).
@@ -63,8 +59,7 @@ function Blank({
  * fall in step; the beats after a section's last bar are blank too. The bar playing is marked: on a
  * song's chart a tap plays a bar, pressed while it sounds; on the Player's (`tap="go"`, ADR 0108) a
  * tap goes to the beat tapped (`onBar`, the bar and the tick of that beat, its first time), the bar
- * the Player is in current and its beat sounding filled. With `words`, each bar's words under its
- * beats (ADR 0108). A meter that changes is named under its bar; a pickup's length is its beats.
+ * the Player is in current and its beat sounding filled. A meter that changes is named under its bar; a pickup's length is its beats.
  * Printed (`tap="print"`, ADR 0107), its bars to read alone.
  */
 export function ChordChart({
@@ -74,7 +69,6 @@ export function ChordChart({
   playing,
   beat = null,
   looped = NO_BARS,
-  words = NO_WORDS,
   onBar,
   rowBeats,
   rowBars,
@@ -89,8 +83,6 @@ export function ChordChart({
   beat?: number | null
   /** The bars as written the loop goes round. */
   looped?: ReadonlySet<number>
-  /** Each bar's words as written, verse by verse, by its number from 0: the Grid's Lyrics. */
-  words?: ReadonlyMap<number, BarWords>
   /** How many beats a row holds: the screen's room by default. */
   rowBeats?: number
   /** How many bars a row holds, where chosen: the Grid's Bars per row. */
@@ -245,7 +237,6 @@ export function ChordChart({
                         symbols={symbols}
                         cells={cells}
                         notes={notes}
-                        words={words.get(written)}
                         marked={playing === written}
                         sounding={playing === written ? beat : null}
                         looped={looped.has(written)}

@@ -311,18 +311,21 @@ describe('createSettingsStore', () => {
       expect(restored({ scoreView: { music } }).scoreView.music).toBe(music)
   })
 
-  it('opens Diagrams animated, and a song in the view saved, asking nothing (ADR 0108)', () => {
-    expect(DEFAULT_SCORE_VIEW).toMatchObject({ diagrams: 'animated' })
-    expect(restored({ scoreView: { diagrams: 'summary' } }).scoreView.diagrams).toBe('summary')
+  it('opens Diagrams and Chords over lyrics with their beat strips, the marks shown (the View panel)', () => {
+    expect(DEFAULT_SCORE_VIEW).toMatchObject({
+      diagramsStrip: true,
+      lyricsStrip: true,
+      annotations: true,
+    })
+    expect(restored({ scoreView: { diagramsStrip: false } }).scoreView.diagramsStrip).toBe(false)
   })
 
   it('pins Chords over lyrics’ diagrams at its words’ own size, a size saved one of its steps (ADR 0108)', () => {
-    expect(DEFAULT_SCORE_VIEW).toMatchObject({ pinned: true, textSize: 100 })
-    expect(TEXT_SIZES).toContain(100)
+    expect(DEFAULT_SCORE_VIEW).toMatchObject({ pinned: true, textSize: 'medium' })
     for (const textSize of TEXT_SIZES)
       expect(restored({ scoreView: { textSize } }).scoreView.textSize).toBe(textSize)
-    for (const textSize of [99, '115', 0, null])
-      expect(restored({ scoreView: { textSize } }).scoreView.textSize).toBe(100)
+    for (const textSize of [99, 'huge', 0, null])
+      expect(restored({ scoreView: { textSize } }).scoreView.textSize).toBe('medium')
     expect(restored({ scoreView: { pinned: 'no' } }).scoreView.pinned).toBe(true)
   })
 

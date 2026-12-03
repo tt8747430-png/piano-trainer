@@ -1,5 +1,4 @@
 import { beatCells, type CellBar } from '@/features/practice'
-import type { BarWords, BeatWords } from '@/widgets/chord-chart'
 import type { Performance, PerformanceNote } from '@/shared/lib/arrangement'
 import { beatsToTicks, type Syllable, type Tick } from '@/shared/lib/music'
 
@@ -247,42 +246,4 @@ export function soundingChip(
     }),
   )
   return found
-}
-
-/**
- * The Grid's words (ADR 0108): each bar's, as written (its first pass), verse by verse, each verse
- * the words sung in each beat, a word the next beat goes on with hyphened. Only the bars with words;
- * none for music of none.
- */
-export function gridWords(performance: Performance): ReadonlyMap<number, BarWords> {
-  const sung = sungNotes(performance)
-  const verses = Math.max(0, ...sung.map((note) => note.lyrics?.length ?? 0))
-  const words = new Map<number, BarWords>()
-  if (verses === 0) return words
-  for (const bar of beatCells(performance)) {
-    const start = performance.bars[bar.played]?.startTick ?? 0
-    const end = start + (bar.cells.at(-1)?.to ?? 0)
-    // Each verse's syllables by beat, in time.
-    const beats = Array.from({ length: verses }, () => new Map<number, Syllable[]>())
-    for (const note of sung) {
-      if (note.startTick < start || note.startTick >= end) continue
-      const beat = Math.max(
-        0,
-        bar.cells.findLastIndex(({ from }) => from <= note.startTick - start),
-      )
-      note.lyrics?.forEach((syllable, verse) => {
-        if (!syllable) return
-        const sungThere = beats[verse]?.get(beat) ?? []
-        beats[verse]?.set(beat, [...sungThere, syllable])
-      })
-    }
-    const shown = beats.map((byBeat) =>
-      [...byBeat].map(([beat, syllables]): BeatWords => {
-        const { text, goesOn } = wordsOf(syllables)
-        return { beat, text: goesOn ? `${text}-` : text }
-      }),
-    )
-    if (shown.some((verse) => verse.length > 0)) words.set(bar.written, shown)
-  }
-  return words
 }

@@ -511,7 +511,7 @@ export function PlayerLayout({
                   onJump={practice.jumpToBeatGroup}
                   playing={practice.state.playing}
                   onLoopChange={player.setLoop}
-                  annotations={annotations}
+                  annotations={scoreView.annotations ? annotations : undefined}
                 />
               ) : (
                 <ChordView
@@ -524,7 +524,8 @@ export function PlayerLayout({
                   loop={player.loop}
                   onLoopChange={player.setLoop}
                   words={scoreView.lyrics}
-                  mode={scoreView.diagrams}
+                  diagramsStrip={scoreView.diagramsStrip}
+                  lyricsStrip={scoreView.lyricsStrip}
                   pinned={scoreView.pinned}
                   textSize={scoreView.textSize}
                 />

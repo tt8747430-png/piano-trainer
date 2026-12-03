@@ -25,16 +25,29 @@ function usePart(part: SheetPart): readonly [boolean, (on: boolean) => void] {
       return [practice.fingerNumbers, (on) => setPracticeToggle(store, 'fingerNumbers', on)]
     case 'noteNames':
       return [practice.namedNotes, (on) => setPracticeToggle(store, 'namedNotes', on)]
+    case 'annotations':
+      return [view.annotations, (annotations) => setScoreView(store, { annotations })]
   }
 }
 
 /**
  * What the music shows, turned on or off in the View (ADR 0114, 0108, 0115): one of the sheet
- * music's parts as a switch row, saved for every piece; Diagrams and the Grid show the words too. Greyed
- * where the music has nothing for it to show, the `reason` its tooltip (ADR 0108).
+ * music's parts as a switch row, saved for every piece; Diagrams shows the words too, named by its own
+ * `label` (its Lyrics line). Greyed where the music has nothing for it to show, the `reason` its
+ * tooltip (ADR 0108).
  */
-export function ViewPart({ part, reason }: { part: SheetPart; reason?: string | undefined }) {
+export function ViewPart({
+  part,
+  label,
+  reason,
+}: {
+  part: SheetPart
+  label?: string
+  reason?: string | undefined
+}) {
   const { t } = useTranslation('music')
   const [on, turn] = usePart(part)
-  return <PartRow label={t(`view.parts.${part}`)} on={on} reason={reason} onChange={turn} />
+  return (
+    <PartRow label={label ?? t(`view.parts.${part}`)} on={on} reason={reason} onChange={turn} />
+  )
 }

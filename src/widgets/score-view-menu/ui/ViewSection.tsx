@@ -36,9 +36,9 @@ function LayoutField() {
 
 /**
  * The view shown's own options (ADR 0108), nothing of another view's, as the board's View panel draws
- * them: the sheet music's Layout, then what it shows On the page (`SheetViewFields`); Diagrams' mode
- * and words; Chords over lyrics' text size and pinned diagrams; the Grid's bars a row and words. The
- * words' switches are greyed where the music has none (`words`), saying why.
+ * them: the sheet music's Layout, then what it shows On the page (`SheetViewFields`); Diagrams' beat
+ * strip and lyrics line; Chords over lyrics' text size, chord diagrams and beat strip; the Grid's bars
+ * a row. Diagrams' lyrics line is greyed where the music has no words (`words`), saying why.
  */
 export function ViewOptions({
   view,
@@ -63,7 +63,7 @@ export function ViewOptions({
     case 'lyrics':
       return <LyricsFields />
     case 'grid':
-      return <GridFields noWords={noWords} />
+      return <GridFields />
   }
 }
 

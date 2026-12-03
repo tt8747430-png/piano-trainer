@@ -49,7 +49,6 @@ import {
   REMEMBERED_CHORDS,
   defaultKeyboard,
   detectLocale,
-  isDiagramsMode,
   isTextSize,
   isGridBars,
   isOtherHandLook,
@@ -94,7 +93,7 @@ import {
 
 /** Read before first paint by index.html's #theme-boot script: keep the key and shape in step. */
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 59
+export const SETTINGS_VERSION = 60
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -343,22 +342,34 @@ function chordsSettings(value: unknown): ChordsSettings {
 const isSheetView = isOneOf(SHEET_VIEWS)
 
 /**
- * The Player's view: the music's view, Diagrams' mode and Chords over lyrics' text size, each switch
+ * The Player's view: the music's view and Chords over lyrics' text size, each switch
  * and the layout as saved where still valid.
  */
 function scoreViewSettings(value: unknown): ScoreViewSettings {
   const saved = savedObject<ScoreViewSettings>(value)
-  const switched = (key: 'chordNames' | 'lyrics' | 'pinned' | 'keys' | 'hands' | 'handsOnKeys') =>
-    typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_SCORE_VIEW[key]
+  const switched = (
+    key:
+      | 'chordNames'
+      | 'lyrics'
+      | 'pinned'
+      | 'keys'
+      | 'hands'
+      | 'handsOnKeys'
+      | 'diagramsStrip'
+      | 'lyricsStrip'
+      | 'annotations',
+  ) => (typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_SCORE_VIEW[key])
   return {
     layout: isSheetView(saved.layout) ? saved.layout : DEFAULT_SCORE_VIEW.layout,
     music: isMusicView(saved.music) ? saved.music : DEFAULT_SCORE_VIEW.music,
-    diagrams: isDiagramsMode(saved.diagrams) ? saved.diagrams : DEFAULT_SCORE_VIEW.diagrams,
+    diagramsStrip: switched('diagramsStrip'),
     gridBars: isGridBars(saved.gridBars) ? saved.gridBars : DEFAULT_SCORE_VIEW.gridBars,
     chordNames: switched('chordNames'),
     lyrics: switched('lyrics'),
     pinned: switched('pinned'),
+    lyricsStrip: switched('lyricsStrip'),
     textSize: isTextSize(saved.textSize) ? saved.textSize : DEFAULT_SCORE_VIEW.textSize,
+    annotations: switched('annotations'),
     keys: switched('keys'),
     hands: switched('hands'),
     angle: isCameraAngle(saved.angle) ? saved.angle : DEFAULT_SCORE_VIEW.angle,

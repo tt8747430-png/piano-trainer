@@ -1,7 +1,7 @@
 import type { ScoreHeader } from '@/entities/piece'
 import { Fragment, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { TextSize } from '@/entities/settings'
+import { TEXT_PERCENT, type TextSize } from '@/entities/settings'
 import { usePieceInversions } from '@/features/choose-diagram-inversion'
 import {
   chordSummary,
@@ -11,7 +11,7 @@ import {
   type CellBar,
   type PlayedBeat,
 } from '@/features/practice'
-import { useScrollMotion } from '@/shared/lib'
+import { cn, useScrollMotion } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import { ChordSummary } from '@/widgets/chord-diagrams'
@@ -26,7 +26,7 @@ import { ViewTitle } from './ViewTitle'
 import { LyricRow } from './LyricRow'
 
 /**
- * Chords over lyrics (ADR 0108, Chordify's): under the title the beat strip across the view,
+ * Chords over lyrics (ADR 0108, Chordify's): under the title the beat strip across the view (its Beat strip),
  * held at the top as the song scrolls under it with, where pinned (`pinned`), the song's chords as
  * diagrams in a row under it, the one sounding outlined; then in one column in its middle the song by
  * section, each under its name in spaced capitals, each line its chords as chips over its words
@@ -45,6 +45,7 @@ export function ChordsOverLyrics({
   beat,
   written,
   loop,
+  strip: stripShown,
   pinned,
   textSize,
   playing,
@@ -62,6 +63,8 @@ export function ChordsOverLyrics({
   /** The beat sounding, as its bar is written (its first pass). */
   written: Span
   loop: BarRange | null
+  /** The beat strip over the words (the View panel's Beat strip). */
+  strip: boolean
   /** The song's chord diagrams pinned under the strip. */
   pinned: boolean
   /** The words and their chords, as a percent of their own size. */
@@ -126,29 +129,33 @@ export function ChordsOverLyrics({
       className="-mx-gutter flex h-full scroll-pb-(--float-room) flex-col gap-4 overflow-y-auto overscroll-contain px-gutter text-base *:shrink-0 sm:text-lg landscape-phone:mx-0 landscape-phone:px-0"
     >
       <ViewTitle title={title} credits={credits} />
-      <div
-        ref={strip}
-        className="sticky top-0 z-20 -mx-gutter bg-background py-2 landscape-phone:mx-0"
-      >
-        <BeatStrip
-          performance={performance}
-          bars={bars}
-          beat={beat}
-          loop={loop}
-          onBeat={onGo}
-          onLoop={onLoop}
-        />
-        {pinned ? (
-          <div className="page-column mt-1 px-gutter landscape-phone:px-0">
-            <ChordSummary chords={summary} sounding={sounding} onChord={onSymbol} />
-          </div>
-        ) : null}
-      </div>
+      {stripShown || pinned ? (
+        <div
+          ref={strip}
+          className="sticky top-0 z-20 -mx-gutter bg-background py-2 landscape-phone:mx-0"
+        >
+          {stripShown ? (
+            <BeatStrip
+              performance={performance}
+              bars={bars}
+              beat={beat}
+              loop={loop}
+              onBeat={onGo}
+              onLoop={onLoop}
+            />
+          ) : null}
+          {pinned ? (
+            <div className={cn('page-column px-gutter landscape-phone:px-0', stripShown && 'mt-1')}>
+              <ChordSummary chords={summary} sounding={sounding} onChord={onSymbol} />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       {/* The song in one column, in the middle of a wide screen as the Grid's chart is, at a reading
           width; the strip above runs across the view. The width is in rem: a width in the font's own
           `ch` had Chrome restyle the whole screen at every beat played. Its text at the size chosen,
           every length in its lines in `em`. */}
-      <div className="page-column flex flex-col" style={{ fontSize: `${textSize}%` }}>
+      <div className="page-column flex flex-col" style={{ fontSize: `${TEXT_PERCENT[textSize]}%` }}>
         {shown.map(({ line, index, starts }) => {
           const heading = headings[line.section]
           return (

@@ -34,20 +34,16 @@ export const player: LocaleResources['player'] = {
     diagrams: 'Схемы аккордов',
     grid: 'Сетка',
     shown: 'Вид: {{view}}',
-    pinned: {
-      label: 'Схемы закреплены',
-      about: 'Аккорды песни схемами в ряд под долями, звучащий отмечен',
-    },
-    textSize: { label: 'Размер текста', smaller: 'Мельче', larger: 'Крупнее' },
+    beatStrip: 'Полоса долей',
+    lyricsLine: 'Строка текста',
+    chordDiagrams: 'Схемы аккордов',
+    textSize: { label: 'Размер текста', small: 'Мелкий', medium: 'Средний', large: 'Крупный' },
     noWords: 'В музыке нет текста',
     barsPerRow: 'Тактов в строке',
-    mode: {
-      label: 'Режим',
-      animated: 'Анимация',
-      summary: 'Сводка',
-      about:
-        'Анимация: звучащий аккорд и следующий, по ходу музыки. Сводка: все аккорды песни сразу, звучащий отмечен.',
-    },
+    bars_one: '{{count}} такт',
+    bars_few: '{{count}} такта',
+    bars_many: '{{count}} тактов',
+    bars_other: '{{count}} такта',
   },
   foot: { label: 'Инструменты занятия' },
   version: {

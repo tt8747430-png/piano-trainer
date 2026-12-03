@@ -39,23 +39,16 @@ export const player = {
     grid: 'Grid',
     // The tools row's View, named by the view shown (ADR 0108).
     shown: 'View: {{view}}',
-    // Diagrams' own (ADR 0108, Chordify's "Diagram view mode").
-    // Chords over lyrics' own (ADR 0108, Chordify's view settings).
-    pinned: {
-      label: 'Diagrams pinned',
-      about: 'The song’s chords as diagrams in a row under the beats, the one sounding marked',
-    },
-    textSize: { label: 'Text size', smaller: 'Smaller text', larger: 'Larger text' },
+    // Each view's options, as the View panel names them (ADR 0108).
+    beatStrip: 'Beat strip',
+    lyricsLine: 'Lyrics line',
+    chordDiagrams: 'Chord diagrams',
+    textSize: { label: 'Text size', small: 'Small', medium: 'Medium', large: 'Large' },
     // Why the words' switch is greyed (ADR 0108).
     noWords: 'The music has no words',
     barsPerRow: 'Bars per row',
-    mode: {
-      label: 'Mode',
-      animated: 'Animated',
-      summary: 'Summary',
-      about:
-        'Animated: the chord sounding and the next, moving with the music. Summary: the song’s chords all at once, the one sounding marked.',
-    },
+    bars_one: '{{count}} bar',
+    bars_other: '{{count}} bars',
   },
   // The row of tools under the Player's bar (ADR 0108), as a screen reader names it.
   foot: { label: 'Practice tools' },
