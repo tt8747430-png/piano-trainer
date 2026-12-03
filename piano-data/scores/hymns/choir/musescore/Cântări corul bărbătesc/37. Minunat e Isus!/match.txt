@@ -1,0 +1,46 @@
+# From "37. Minunat e Isus.pdf" (one page, the choir's MuseScore 4.5 print of "Musescore file/Minunat e Isus.mxl",
+# a vector print). The folder has no MuseScore file, only that MusicXML (the sheet's, every voice and three verses)
+# and an earlier 13-bar draft ("Minunat e Isus 1.mxl", no words): every voice is written in from the sheet's file, bar
+# for bar, the unisons as `u:`. The sheet counts the halves of bars 4-5 and 9-10 as bars of their own (the second
+# line opens on the verse's pickup, the third on the refrain's); its "Untertitel" and "Komponist / Arrangeur" are a
+# wizard's placeholders and are not set.
+title: 37. Minunat e Isus
+show-names: TENOR/LEAD, BARI/BASS
+key: Bb
+time: 4/4
+tempo: 100
+show-tempo
+beams
+systems: 0 5 10
+repeat: 10 14
+marks: 0 mf, 10 f
+slur: Tenor 2 13 +1/4, Baritone 13 +1/4, Bass 13 +1/4
+
+[Tenor 1]
+1: @0 1.Mi -- nu -- nat e I -- sus, Dom -- nul meu cel de sus, Pe pă -- mânt ni -- meni nu e ca El! E vă -- zut și-a -- u -- zit, prin Cu -- vân -- tul Său ves -- tit, Mi -- nu -- nat, mi -- nu -- nat e I -- sus! Mi -- nu -- nat, mi -- nu -- nat; Dom -- nul es _ -- te mi -- nu -- nat!
+2: @0 2.Mi -- nu -- nat e I -- sus, Dom -- nul meu cel de sus, Pe pă -- mânt ni -- meni nu e ca El! Pen -- tru mi -- ne-a mu -- rit, de pă -- cat m-a cu -- ră -- țit, Mi -- nu -- nat, mi -- nu -- nat e I -- sus!
+3: @0 3.Mi -- nu -- nat e I -- sus, Dom -- nul meu cel de sus, Pe pă -- mânt ni -- meni nu e ca El! El îmi um -- ple me -- reu tot mai mult lă -- un -- trul meu, Mi -- nu -- nat, mi -- nu -- nat e I -- sus!
+
+[Tenor 1 notes]
+1: @0 D3:8 Eb3:8 @1 F3:4 D4:8 C#4:8 D4:4 C4:8 Bb3:8 @2 G3:4 Eb4:8 Eb4:8 Eb4:4 Eb4:8 D4:8 @3 C4:4 C4:8 Bb3:8 A3:4 Eb4:8 Eb4:8
+1: @4 D4:2. @5 Bb3:8 C4:8 @6 D4:4 F4:8 E4:8 F4:4 Eb4:8 D4:8 @7 Eb4:8 Eb4:8/ Eb4:8/ Eb4:8 Eb4:4 Eb4:8 D4:8
+1: @8 C4:4 C4:8 Bb3:8 A3:4 C4:8 D4:8 @9 Bb3:2. @10 D4:8 D4:8 @11 D4:2. D4:8 D4:8
+1: @12 Eb4:2. D4:8 Eb4:8 @13 F4:4 Bb3:8 Eb4:8 D4:4 C4:4 @14 Bb3:2.
+
+[Tenor 2 notes]
+1: @0 u:8 u:8 @1 u:4 Bb3:8 Bb3:8 Bb3:4 A3:8 Bb3:8 @2 u:4 Bb3:8 Bb3:8 Bb3:4 C4:8 Bb3:8 @3 A3:4 A3:8 G3:8 F3:4 G3:8 A3:8
+1: @4 Bb3:2. @5 F3:8 A3:8 @6 Bb3:4 D4:8 C#4:8 D4:4 C4:8 Bb3:8 @7 Bb3:8/ Bb3:8/ Bb3:8 Bb3:8 Bb3:4 C4:8 Bb3:8
+1: @8 A3:4 A3:8 G3:8 F3:4 A3:8 A3:8 @9 u:2. @10 u:8 u:8 @11 A3:2. Bb3:8 Bb3:8
+1: @12 A3:2. Bb3:8 Bb3:8 @13 Bb3:4 Bb3:8 A3:8 Bb3:4 A3:4 @14 F3:2.
+
+[Baritone notes]
+1: @0 D3:8 Eb3:8 @1 F3:4 F3:8 E3:8 F3:4 F3:8 F3:8 @2 Eb3:4 G3:8 F#3:8 G3:4 G3:8 G3:8 @3 A3:4 A3:8 G3:8 F3:4 G3:8 F3:8
+1: @4 F3:2. @5 D3:8 Eb3:8 @6 F3:4 Bb3:8 Bb3:8 Bb3:4 F3:8 F3:8 @7 G3:8 G3:8/ G3:8/ F#3:8 G3:4 G#3:8 G#3:8
+1: @8 A3:4 A3:8 G3:8 F3:4 Eb3:8 F3:8 @9 D3:2. @10 D3:8 D3:8 @11 F#3:2. F3:8 F3:8
+1: @12 F3:2. F3:8 F3:8 @13 A3:4 G3:8 G3:8 F3:4 Eb3:4 @14 D3:2.
+
+[Bass notes]
+1: @0 u:8 u:8 @1 u:4 Bb2:8 Bb2:8 Bb2:4 C3:8 D3:8 @2 u:4 Eb3:8 Eb3:8 Eb3:4 C3:8 D3:8 @3 Eb3:4 Eb3:8 E3:8 u:4 C3:8 C3:8
+1: @4 Bb2:2. @5 Bb2:8 Bb2:8 @6 Bb2:4 Bb2:8 Bb2:8 Bb2:4 C3:8 D3:8 @7 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Eb3:4 C3:8 D3:8
+1: @8 Eb3:4 Eb3:8 E3:8 u:4 F2:8 F2:8 @9 Bb2:2. @10 u:8 u:8 @11 D3:2. Bb2:8 Bb2:8
+1: @12 C3:2. Bb2:8 C3:8 @13 D3:4 Eb3:8 C3:8 u:4 F2:4 @14 Bb2:2.

@@ -149,7 +149,9 @@ printed short (men's 12, bar 26: a 3/8 bar of rest in 6/8); `x:4` a rest not pri
 alone there, as the sheet prints it); `u:4` the note the staff's other voice sings, in unison (one notehead, as printed;
 the voice's part takes that note); `~` after a length ties to the next note; `t` after a length makes it a triplet's
 third; `!` last prints the note's accidental where the key or the bar would not (a courtesy accidental: men's 12, bar
-31's natural), `?` prints it in parentheses (men's 13, bars 14 and 22: the flat back after a B natural); `C#5+E4:8` is a
+31's natural), `?` prints it in parentheses (men's 13, bars 14 and 22: the flat back after a B natural); `/` last ends
+a beam at the note, the next one flagged or starting a beam of its own, where the sheet breaks a beam MuseScore would
+draw (men's 37, bar 7: two eighths flagged between beamed pairs); `C#5+E4:8` is a
 chord (a voice divided, both notes in its part). A bar holds only the notes written in it: one the sheet prints short (a
 pickup, a bar cut before a repeat) is short.
 """
@@ -456,13 +458,13 @@ def note_tokens(tokens):
             cur = (int(t[1:]), [])
             bars.append(cur)
             continue
-        m = re.match(r'(r|R|u|x|[A-G](?:#|b)?\d(?:\+[A-G](?:#|b)?\d)*):(\d+)(\.*)(t?)(~?)([!?]?)$', t)
+        m = re.match(r'(r|R|u|x|[A-G](?:#|b)?\d(?:\+[A-G](?:#|b)?\d)*):(\d+)(\.*)(t?)(~?)([!?]?)(/?)$', t)
         if not m or cur is None:
             raise SystemExit(f'cannot read note {t}')
-        pitch, length, dots, trip, tie, courtesy = m.groups()
+        pitch, length, dots, trip, tie, courtesy, brk = m.groups()
         pitches = pitch.split('+')
         rest = pitch in ('r', 'R', 'u', 'x')
         cur[1].append(dict(pitch=None if rest else pitches[0], more=[] if rest else pitches[1:], unison=pitch == 'u',
                            hidden=pitch == 'x', bar_rest=pitch == 'R', length=int(length), dots=len(dots), triplet=bool(trip), tie=bool(tie),
-                           courtesy=courtesy))
+                           courtesy=courtesy, beam_break=bool(brk)))
     return bars

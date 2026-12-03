@@ -859,3 +859,11 @@ by hand.
 - **A dynamic glyph in a verse's first syllable.** Men's 36 prints p and f before "1.La", "2.Azi", "3.Du" at the
   music's size (a size-15 font in the file's words); MusicXML drops the size, and the glyph printed as small as the
   words. A syllable opening with a dynamic glyph now keeps it at 15 pt.
+- **A song with only MusicXML, the sheet printed from it.** Men's 37 has no MuseScore file: "Musescore file/" holds
+  the sheet's own MusicXML (every voice, three verses) and an earlier 13-bar draft with no words. Every voice was
+  written into `[Voice notes]` from the sheet's file, bar for bar, the unisons `u:` (a unison inside a beam of the
+  voice's own keeps its pitch), and the words checked against the print syllable by syllable; the halves of bars 4-5
+  and 9-10 are bars of their own, as the print counts them (each line opens on a pickup).
+- **A beam broken where MuseScore would draw it whole.** Men's 37, bar 7: the print flags two eighths between beamed
+  pairs (the first tenors' third and fourth, the second tenors' first and second, the baritones' third and fourth);
+  entered notes were beamed as MuseScore groups them, four to a half bar. `Eb4:8/` ends a beam at that note.

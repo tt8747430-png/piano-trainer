@@ -518,7 +518,8 @@ def beam_groups(notes, beat, beats, by_beat=False, bar_time=None):
     eighths by the half bar in 4/4, by the beat otherwise (a compound time's dotted beat, sixteenths and all: song
     103), by the beat where a sixteenth is among them, or always (`by_beat`, a sheet beamed by hand, song 34); a rest
     breaks a group. A pickup (the first bar, `bar_time` given) no longer than the half bar is one group, as a sheet beams it (men's 34: an eighth, a
-    dotted eighth and a sixteenth). A value per note: begin, continue, end or None."""
+    dotted eighth and a sixteenth). A note marked `/` ends its group (men's 37). A value per note: begin, continue,
+    end or None."""
     compound = beat < 1 and beats % 3 == 0
     window = beat * 3 if compound else beat if by_beat else beat * 2 if beats == 4 and beat == 1 else beat
     starts, t = [], Fraction(0)
@@ -540,7 +541,7 @@ def beam_groups(notes, beat, beats, by_beat=False, bar_time=None):
     i = 0
     while i < len(notes):
         j = i
-        while j + 1 < len(notes) and short[i] and short[j + 1] and key(j + 1) == key(i):
+        while j + 1 < len(notes) and short[i] and short[j + 1] and key(j + 1) == key(i) and not notes[j].get('beam_break'):
             j += 1
         if j > i:
             out[i], out[j] = 'begin', 'end'
