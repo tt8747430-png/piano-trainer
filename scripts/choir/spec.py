@@ -26,7 +26,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     show-tempo                         the tempo mark printed, as a sheet exported from MuseScore has it
     show-names                         the voice names printed before the staves (`: S/A, T/B`: as the sheet prints
                                        them, a staff's name to each, `/` a new line; song 86; `;` between
-                                       them where a name holds a comma: `S, A; T, B`, song 92)
+                                       them where a name holds a comma: `S, A; T, B`, song 92; `TENOR 1/TENOR 2 =
+                                       T1/T2`: the short name the later lines print, men's 25)
     verse-labels: 1 S+A, 2 T+B         a verse's label printed in bold italics before its first syllable, as the
                                        sheet names who sings it (the syllable stays under its note)
     lyrics-size: 10                    the words' size in points, only where the house size does not fit
@@ -330,7 +331,9 @@ def read(song_dir):
             for name in names:
                 spec.setdefault('wordless', {}).setdefault(name, set()).update(bars)
         elif key in ('flagged', 'beamed', 'unslurred', 'below'):
-            for item in value.split(','):
+            # bars by commas; only `beamed` names a staff after a space, the others take spaces as commas too
+            # (`unslurred: 3 5 11` once left bars 5 and 11 slurred, men's 25)
+            for item in (value.split(',') if key == 'beamed' else value.replace(',', ' ').split()):
                 item, _, where = item.strip().partition(' ')
                 item, _, at = item.partition('+')
                 a, _, b = item.partition('-')

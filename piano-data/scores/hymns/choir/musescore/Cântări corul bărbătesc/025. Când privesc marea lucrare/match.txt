@@ -1,0 +1,29 @@
+# From "25. Când privesc marea lucrare - Nou.pdf" (the choir's MuseScore 4 print of its file, one page, no words):
+# its layout, names, credits and tempo. The words are written in from the book's scan ("25. Când privesc marea
+# lucrare.pdf", three verses), whose notes are the file's. Its tenors are on a plain treble, read with the house's
+# 8 below; the 8 over its bass clef is stray. The triplets the verses hold over (bars 3 and 5) carry no slur. The
+# refrain's repeat back to bar 9 prints no words under ending 1's pickup. The basses' slur in bar 3 (B to A, under
+# "ia") is the scan's; the reprint leaves it out. In bar 14 the baritones and basses strike four notes under the
+# tenors' five syllables ("es-ti Domn cu'a-de-vă-"), and no words are printed for them: their parts sing four.
+file: 25. Când privesc marea lucrare.mscz
+title: 25 Când privesc marea lucrare
+subtitle: CORUL BĂRBĂTESC
+lyricist: Aranjament voci: Sami Filip
+composer: Autor: Dorel Breabăn
+show-names: TENOR 1/TENOR 2 = T1/T2, BARITON/BASS = B1/B2
+show-tempo
+pickup
+beams
+unslurred: 3, 5, 11
+bar-number-style: 8 italic
+systems: 0 5 10 14
+slur: Bass 3 +1/4
+
+[Tenor 1]
+1: @0 1.Când pri -- @1 vesc ma -- rea lu -- @2 cra -- re ce'ai cre -- @3 ia -- t'o Dom| _ -- nul @4 meu La a -- @5 ei| ne -- măr -- gi -- @6 ni -- re În toa -- @7 te văd ha -- rul @8 Tău.
+1: În lu -- @9 mi -- nă stră -- lu -- @10 cesti glo -- ri -- @11 os si î| _ -- năl -- @12 tat. Mai pre -- @13 sus de slă -- vi ce -- resti Tu @14 esti Domn cu'a -- de -- vă -- @15 rat. @16 rat
+2: @0 2.Când pri -- @1 vim jert -- fa di -- @2 vi -- nă L'ai tri -- @3 mis chiar pe| _ I -- @4 sus Ca să @5 poar -- ^te| ma| _ -- rea @6 vi -- nă Si ier -- @7 ta -- rea ne'a a -- @8 dus.
+3: @0 3.Să'Ti pri -- @1 vesti Doam -- ne lu -- @2 cra -- rea Ca -- re @3 poar -- tă Chi| _ -- pul @4 Tău Dar a -- @5 ra -- ^tă'Ti în| _ -- du -- @6 ra -- rea Te ru -- @7 găm Bun Dum -- ne -- @8 zeu
+
+[Baritone above]
+1: @9 În lu -- mi -- nă @10 stră -- lu -- cesti @11 Glo -- ri -- os si î -- năl -- @12 tat.

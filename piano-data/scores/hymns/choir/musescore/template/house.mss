@@ -15,7 +15,9 @@
   - a part's words a whole space apart, their hyphens always drawn (many of the choir's files space them tightly);
   - one rest where both voices of a staff rest together, as the choir's sheets print it;
   - no hyphen before a word's syllable that starts a line (the hyphen ends the line before it), as printed;
-  - a part's name printed once, at its top left, not again before its staff.
+  - a part's name printed once, at its top left, not again before its staff;
+  - no time or key signature repeated in parentheses where a repeat or an ending jumps back (MuseScore 4.5's
+    courtesies), which no print of the choir's sheets has (men's 25).
   Sizes are in inches, as MuseScore keeps them: 210 mm = 8.2677, 297 mm = 11.6929, 180 mm = 7.0866, 15 mm = 0.5906.
 -->
 <museScore version="4.70">
@@ -73,5 +75,9 @@
     <showFooter>0</showFooter>
     <mergeMatchingRests>1</mergeMatchingRests>
     <hideInstrumentNameIfOneInstrument>1</hideInstrumentNameIfOneInstrument>
+    <showCourtesiesRepeats>0</showCourtesiesRepeats>
+    <showCourtesiesAfterCancellingRepeats>0</showCourtesiesAfterCancellingRepeats>
+    <showCourtesiesOtherJumps>0</showCourtesiesOtherJumps>
+    <showCourtesiesAfterCancellingOtherJumps>0</showCourtesiesAfterCancellingOtherJumps>
   </Style>
 </museScore>

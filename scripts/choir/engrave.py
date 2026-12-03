@@ -381,7 +381,11 @@ def layout_mscx(score, spec):
                 for tag in ('longName', 'shortName'):
                     for el in ins.findall(tag):
                         ins.remove(el)
-                ET.SubElement(ins, 'longName').text = name
+                # `long = short`: the name over the first line, and the short one the later lines print (men's 25)
+                long, _, short = name.partition('=')
+                ET.SubElement(ins, 'longName').text = long.strip()
+                if short.strip():
+                    ET.SubElement(ins, 'shortName').text = short.strip()
     if spec['hide_tempo']:
         for t in score.iter('Tempo'):
             hide(t)

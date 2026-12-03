@@ -769,3 +769,15 @@ by hand.
   verse 2 holds "vi-" under a dotted slur; only dashed slurs counted as holding in some verses, so the Tenor 2 and
   Bass parts held "a," and lost "Fi-", and their slur came out solid. A dotted slur is broken like a dashed one, and a
   part keeps its line type (`slurs.slur_pairs`).
+- **A reprint without words.** Men's 25 has the choir's MuseScore 4 print of its file ("- Nou.pdf": the layout, the
+  voice names, the credits and the tempo, no words) and the book's scan with three verses. The print is the sheet
+  (named first in `match.txt`); every word is written in from the scan, and a slur only the scan prints goes with the
+  words it holds (the basses' B to A under "ia", bar 3), or the part sings a syllable a note early.
+- **Short staff names on the later lines.** The print names its staves "TENOR 1 / TENOR 2" on the first line and
+  "T1 / T2" after: `show-names: TENOR 1/TENOR 2 = T1/T2` gives each staff its short name too.
+- **Signatures repeated at an ending.** MuseScore 4.5 and later print the time signature again, in parentheses, where
+  an ending jumps back to a bar in another time (men's 25: "(2/4)" before the first ending's repeat, "(4/4)" at the
+  second); no print of the choir's has them, and the house turns them off (`showCourtesiesRepeats` and the rest).
+- **A list read to its first item.** `unslurred: 3 5 11` left bars 5 and 11 slurred: the bar lists were split by
+  commas alone, the words after a space taken for a staff's name. Only `beamed` names a staff so; `flagged`,
+  `unslurred` and `below` now take spaces as commas.
