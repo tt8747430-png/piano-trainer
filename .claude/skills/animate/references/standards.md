@@ -2,6 +2,8 @@
 
 The precise values, curves, and rules behind the review. Cite these in findings instead of approximating. Distilled from Emil Kowalski's design engineering philosophy.
 
+This is the one copy of the shared tables (frequency, easing, curves, duration, springs, reduced motion) for every job in this skill: [build.md](build.md), [find-opportunities.md](find-opportunities.md), [audit-catalog.md](audit-catalog.md) and [review.md](review.md) link here. Where piano-trainer's own rules differ, they win: see [SKILL.md](../SKILL.md#where-piano-trainers-rules-win).
+
 ## Should it animate? (frequency table)
 
 | Frequency | Decision |
@@ -10,6 +12,8 @@ The precise values, curves, and rules behind the review. Cite these in findings 
 | Tens of times/day (hover effects, list navigation) | Remove or drastically reduce |
 | Occasional (modals, drawers, toasts) | Standard animation |
 | Rare / first-time (onboarding, feedback, celebrations) | Can add delight |
+
+> **piano-trainer:** things done tens of times a day (chips, list rows, keys, shortcuts) do not animate, they change (`craft-details.md`, Motion); the "Tens of times/day" row is stricter here.
 
 **Never animate keyboard-initiated actions** — they repeat hundreds of times daily; animation makes them feel slow and disconnected. (Raycast has no open/close animation — correct for something used hundreds of times a day.)
 
@@ -34,6 +38,8 @@ Built-in CSS easings are too weak. Use strong custom curves:
 --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);     /* iOS-like drawer curve (Ionic) */
 ```
 
+> **piano-trainer:** the app has one curve, `--ease-out: cubic-bezier(0.22, 1, 0.36, 1)` in `src/styles/theme.css`, for enters and exits; sheets rise on the iOS sheet curve. Use those tokens, not the values above (`DESIGN.md`, Motion).
+
 Find curves at [easing.dev](https://easing.dev/) or [easings.co](https://easings.co/) — don't hand-roll from scratch.
 
 ## Duration
@@ -46,6 +52,8 @@ Find curves at [easing.dev](https://easing.dev/) or [easings.co](https://easings
 | Modals, drawers | 200–500ms |
 | Marketing / explanatory | Can be longer |
 
+> **piano-trainer:** the app's measured values win: colour 200ms, keys 80ms; a dialog from 0.98 in 200ms, a popover, menu or select from 0.97 in 200ms, each closing in 150ms; a tooltip from 0.98 in 120ms, closing in 100ms; sheets about 450ms; a toast fades in over 500ms and leaves in 200ms (`DESIGN.md`, Motion).
+
 **Rule: UI animations stay under 300ms.** A 180ms dropdown feels more responsive than a 400ms one. Faster spinners make load feel faster (same actual time). Instant tooltips after the first (skip delay + animation) make a toolbar feel faster.
 
 ## Physicality
@@ -57,6 +65,8 @@ Find curves at [easing.dev](https://easing.dev/) or [easings.co](https://easings
   ```
   **Modals are exempt** — they appear centered in the viewport, keep `transform-origin: center`.
 - **Button press feedback.** `transform: scale(0.97)` on `:active`, `transition: transform 160ms ease-out`. Subtle (0.95–0.98). Applies to any pressable element.
+
+> **piano-trainer:** nothing starts smaller than 0.95; buttons and chips animate colour alone and never move when pressed, only the floating actions keep their press (`active:scale-96`) (`DESIGN.md`, Motion; `craft-details.md`).
 
 ## Springs
 
@@ -74,6 +84,8 @@ Keep bounce subtle (0.1–0.3); avoid bounce in most UI — reserve for drag-to-
 
 Mouse interactions: interpolate with `useSpring` rather than tying value directly to mouse position (direct = artificial, no momentum). Only do this when the motion is decorative.
 
+> **piano-trainer:** springs for everything touchable do not apply; the one curve does, and sheets follow the finger (`craft-details.md`, Where the app's own rules differ).
+
 ## Interruptibility
 
 CSS **transitions** can be interrupted and retargeted mid-animation; **keyframes** restart from zero. For anything triggered rapidly (toasts being added, toggles), transitions are smoother.
@@ -86,26 +98,11 @@ CSS **transitions** can be interrupted and retargeted mid-animation; **keyframes
 @keyframes slideIn { from { transform: translateY(100%); } to { transform: translateY(0); } }
 ```
 
-Use `@starting-style` for entry without JS:
-
-```css
-.toast {
-  opacity: 1; transform: translateY(0);
-  transition: opacity 400ms ease, transform 400ms ease;
-  @starting-style { opacity: 0; transform: translateY(100%); }
-}
-```
-
-Legacy fallback: `useEffect(() => setMounted(true), [])` + `data-mounted` attribute.
+Use `@starting-style` for entry without JS, with the `useEffect` + `data-mounted` legacy fallback: see the Toast recipe in [build-recipes.md](build-recipes.md#toast).
 
 ## Asymmetric timing
 
-Slow where the user is deciding, fast where the system responds.
-
-```css
-.overlay { transition: clip-path 200ms ease-out; }            /* release: fast */
-.button:active .overlay { transition: clip-path 2s linear; }  /* press: slow, deliberate */
-```
+Slow where the user is deciding, fast where the system responds. The code (release 200ms, press 2s `linear`) is the Hold to confirm recipe in [build-recipes.md](build-recipes.md#hold-to-confirm).
 
 ## Performance
 
@@ -121,11 +118,9 @@ Slow where the user is deciding, fast where the system responds.
   <motion.div animate={{ transform: "translateX(100px)" }} />  // hardware accelerated in every version
   ```
 - **CSS animations beat JS under load** — they run off the main thread; rAF-based animations stutter while the browser loads/scripts/paints. Use CSS for predetermined motion, JS for dynamic/interruptible.
-- **WAAPI** gives JS control with CSS performance (hardware-accelerated, interruptible, no library):
-  ```js
-  element.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 0 0)' }],
-    { duration: 1000, fill: 'forwards', easing: 'cubic-bezier(0.77, 0, 0.175, 1)' });
-  ```
+- **WAAPI** gives JS control with CSS performance (hardware-accelerated, interruptible, no library): see [build-recipes.md](build-recipes.md#programmatic-without-a-library) for the code.
+
+> **piano-trainer:** only `transform` and `opacity` move, never `width` or `height`, and never a large blur; `clip-path` and `filter` are not animated here (`DESIGN.md`, Motion; `craft-details.md`).
 
 ## Transforms & clip-path
 
@@ -137,25 +132,17 @@ Slow where the user is deciding, fast where the system responds.
 ## Gestures & drag
 
 - **Momentum dismissal**: don't require crossing a distance threshold — compute velocity (`Math.abs(distance)/elapsedMs`); dismiss if `> ~0.11`. A flick should be enough.
-- **Damping at boundaries**: dragging past a natural edge moves less the further you go (real things slow before stopping).
-- **Pointer capture** once dragging starts, so it continues when the pointer leaves bounds.
-- **Multi-touch protection**: ignore extra touch points after the drag begins (`if (isDragging) return`) — prevents jumps.
-- **Friction over hard stops** — allow over-drag with rising resistance rather than an invisible wall.
+- **Damping at boundaries, pointer capture, multi-touch protection, friction over hard stops**: the four drag details are in the Drag to dismiss recipe, [build-recipes.md](build-recipes.md#drag-to-dismiss).
 
 ## Masking imperfect crossfades
 
-When a crossfade shows two overlapping states despite tuning easing/duration, add subtle `filter: blur(2px)` during the transition to blend them into one perceived transformation. Keep blur < 20px (heavy blur is expensive, especially Safari).
+When a crossfade shows two overlapping states despite tuning easing/duration, add subtle `filter: blur(2px)` during the transition to blend them into one perceived transformation: the code and the < 20px limit are in [build-recipes.md](build-recipes.md#masking-a-crossfade-that-wont-settle).
 
 ## Stagger
 
-Stagger group entrances; 30–80ms between items. Longer delays feel slow. Stagger is decorative — never block interaction while it plays.
+Stagger group entrances; 30–80ms between items. Longer delays feel slow. Stagger is decorative — never block interaction while it plays. The code is the Stagger recipe in [build-recipes.md](build-recipes.md#stagger-a-group-entrance); several elements moving together are [choreograph.md](choreograph.md).
 
-```css
-.item { opacity: 0; transform: translateY(8px); animation: fadeIn 300ms ease-out forwards; }
-.item:nth-child(2) { animation-delay: 50ms; }
-.item:nth-child(3) { animation-delay: 100ms; }
-@keyframes fadeIn { to { opacity: 1; transform: translateY(0); } }
-```
+> **piano-trainer:** no enter animation on first render, and no motion on load (`craft-details.md`, Motion and instruction 4).
 
 ## Accessibility
 
@@ -175,9 +162,11 @@ const closedX = reduce ? 0 : '-100%';
 
 Reduced motion means fewer and gentler animations, not zero — keep transitions that aid comprehension, remove movement/position changes.
 
+> **piano-trainer:** under reduced motion every transition and animation is instant, app-wide (`theme.css`), and motion is never the only sign of a change (`DESIGN.md`, Motion; `craft-details.md`). Hover gating stands; the `scale(1.05)` hover is only an example, buttons here do not move.
+
 ## Debugging (recommend in reviews when feel is uncertain)
 
-- **Slow motion**: bump duration 2–5× or use DevTools animation inspector. Check colors crossfade cleanly, easing doesn't stop abruptly, `transform-origin` is right, coordinated properties stay in sync.
+- **Slow motion**: bump duration 2–5× or use DevTools animation inspector (piano-trainer reviews at 10% in the Animations panel, `craft-details.md`). Check colors crossfade cleanly, easing doesn't stop abruptly, `transform-origin` is right, coordinated properties stay in sync.
 - **Frame-by-frame**: Chrome DevTools Animations panel reveals timing drift between coordinated properties.
 - **Real devices** for gestures (drawers, swipe) — connect a phone, hit the dev server by IP, use Safari remote devtools.
 - **Fresh eyes next day** — imperfections invisible during development surface later.

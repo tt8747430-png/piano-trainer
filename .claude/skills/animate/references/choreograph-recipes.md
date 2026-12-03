@@ -1,6 +1,8 @@
 # Choreography Recipes
 
-Copy-ready patterns for the relationships in [SKILL.md](SKILL.md). The values are starting points, so tune them on a recording.
+Copy-ready patterns for the relationships in [choreograph.md](choreograph.md). The values are starting points, so tune them on a recording.
+
+> **piano-trainer:** the app's own values win: one curve, `--ease-out` (`cubic-bezier(0.22, 1, 0.36, 1)`), only `transform` and `opacity` move (never `height`), no springs, no enter animation on first render, reduced motion instant ([SKILL.md](../SKILL.md#where-piano-trainers-rules-win)).
 
 ## Overlap: CSS stagger with an index variable
 
@@ -158,6 +160,8 @@ const fadeDuration = useMemo(() => {
 - `key` on the child is what tells `AnimatePresence` a view left. A missing key is the first thing to check when an exit doesn't play.
 - If the container is part of a larger component (a drawer), bring that component's own open duration in line with this one so the whole thing feels like one entity.
 
+> **piano-trainer:** animating `height` is not allowed here (`craft-details.md`, Motion); keep the crossfade and let the container change size at once, or move it by `transform`.
+
 ## Direction-aware steps
 
 ```tsx
@@ -190,6 +194,8 @@ const variants = {
 `custom` goes on **both** `AnimatePresence` and the child. The exiting child reads the latest direction from `AnimatePresence`. Without that, it uses the direction it had when it mounted.
 
 For small containers or similar views, swap the 110% slide for a crossfade with an 8px shift and a light blur. The eyes barely move and the change still reads.
+
+> **piano-trainer:** springs and an animated blur do not apply; use the one curve and the 8px shift with opacity (`craft-details.md`).
 
 ## Sequence: one draw after another
 
@@ -290,3 +296,5 @@ function startIdle() {
 
 - Target elements with `data-animate` selectors inside `scope` instead of keeping a ref per element.
 - Await `Promise.all` when the durations differ. Awaiting just one animation is only safe when they all share a duration.
+
+> **piano-trainer:** the idle loop (`repeat: Infinity`) is motion that loops on its own off the music, which the app does not draw (`craft-details.md`, instruction 4).
