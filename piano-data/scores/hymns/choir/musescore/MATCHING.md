@@ -781,3 +781,11 @@ by hand.
 - **A list read to its first item.** `unslurred: 3 5 11` left bars 5 and 11 slurred: the bar lists were split by
   commas alone, the words after a space taken for a staff's name. Only `beamed` names a staff so; `flagged`,
   `unslurred` and `below` now take spaces as commas.
+- **A folder of arrangements, the sheet's in a subfolder.** Men's 26 holds five arrangements ("Varianta 1"–"5"),
+  each with its own file and print; the sheet ("26. Mă va ridica.pdf") is in "Varianta 5" with the file it was
+  printed from (`file:`). Count a print's bars and words against each variant before choosing.
+- **Another voice's held word written as a second verse.** The file sets the others' "Aaa..." (bars 48-49) as Tenor
+  1's verse 2; it is Tenor 2's (`[Tenor 2]` with `2:`), held to bar 49 as the sheet's line runs, and Tenor 1's words
+  are written out without it.
+- **Lines drawn over ties the print leaves bare.** Men's 26's MuseScore 3 print draws no line after a word ending on a
+  tied note ("de ce", "fur-tu-nă", "li-ber", bars 2, 11, 15 …); MuseScore 4.7 draws one. Such a syllable ends in `|`.

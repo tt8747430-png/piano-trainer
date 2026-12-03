@@ -1,0 +1,31 @@
+# From "Varianta 5/26. Mă va ridica.pdf" (the choir's MuseScore 3 print of its file, three pages, the collection's
+# number and subtitle), printed from "Varianta 5/Ma va ridica-varianta5.mscz" (52 bars, the sheet's). The folder's
+# other files and prints are other arrangements (the full "Ma va ridica.mscz" is the photos' 57-bar setting, with
+# its introduction, solo and duet; varianta 1-4 their own); the photos stay with the folder. The file sets the
+# others' "Aaa ..." (bars 48-49) as Tenor 1's second verse, under the tenors' own words: it is the second tenors'
+# here, held to bar 49's half note as the sheet's line runs, and Tenor 1's words are written out without it.
+file: Ma va ridica-varianta5.mscz
+title: 26 Mă va ridica
+subtitle: COR BĂRBĂTESC
+footer: Biserica Maranata Nürnberg / Fürth
+show-names: Tenor1/Tenor2, Bariton/Bas
+bar-numbers: every
+beams
+systems: 1 4 7 11 15 | 18 22 25 29 33 | 39 43 46 49
+
+[Tenor 1]
+1: @1 Nu în -- @2 țe -- le -- geam de ce| e grea po -- @3 va -- _ ra, fu -- ri -- a @4 lup -- tei ce m-a -- pă --
+1: @5 sa, nu ști -- @6 am cum Dom -- nul meu mă va con -- @7 du -- _ ce prin bez -- na @8 nop -- ții ce mă-n -- tu --
+1: @9 ne -- ca. Mă va @10 ri -- di -- ca-n fur -- @11 tu -- nă| spre un @12 loc fă -- ră de în -- tris --
+1: @13 tări. _ În cu -- @14 rând eu voi fi @15 li -- ber| cu @16 Dom -- nul meu cân -- tând spre al -- @17 te zări. O fân --
+1: @18 tâ -- nă cu-a -- pă vi -- e pen -- tru @19 ti -- _ ne în fur -- @20 tu -- _ nă| ți-e a -- _ dă --
+1: @21 post. E ca @22 ro -- ua di -- mi -- ne -- ții, ră -- să -- @23 rit de zi; ca un @24 ta -- tă ce-și iu -- beș -- te-ai săi
+1: @25 co -- pii. _ Te va @26 ri -- di -- ca-n fur -- @27 tu -- nă| spre un @28 loc fă -- ră de în -- tris --
+1: @29 tări. _ În cu -- @30 rând eu voi fi @31 li -- ber| cu @32 Dom -- nul meu cân -- tând spre al -- @33 te zări.
+1: @34 Când po -- va -- ra @35 e prea grea @36 te va ți -- ne-n @37 pal -- ma @38 Sa. @39 Ne va @40 ri -- di -- ca-n fur --
+1: @41 tu -- nă| și vom @42 sta pe veci 'na -- in -- tea @43 Sa. _ _ _ Chiar a -- @44 tunci noi vom fi @45 li -- beri,| cu
+1: @46 Dom -- nul nos -- tru veș -- nic vom cân -- @47 ta. Chiar a -- @48 tunci noi vom fi @49 li -- beri. Li -- beri,
+1: @50 * * * cu Dom -- nul @51 nos -- tru veș -- nic! O -- sa -- @52 na!
+
+[Tenor 2]
+2: @48 Aaa... _ _ @49 _
