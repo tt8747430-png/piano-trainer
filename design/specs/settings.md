@@ -32,3 +32,10 @@ one page per group.
 
 - Loop round 10 (2026-11-13): built against Settings and SettingsLaptop: General wears the sun, Storage the database, Swipe actions the arrow to a line (User guide and Report a problem keep theirs: the book is a course, the triangle an error); About says Up to date (ru "Актуальна") or Update available, the version on its page; the laptop list stands on its own divider. Kept: the one bar, `ScreenHeader`, on every screen.
 - Loop round 10: Selection toolbar and Swipe actions built as the canvas draws the toolbar, iOS's edit list: a row per act with its red − at the start and its handle at the end, Available with green +, Restore defaults on its own (`BarEditor`); the tiles with a − badge on their corner, whose reach overlapped the tile, are gone. Swipe actions keeps the same editor per side (one implementation), where the canvas draws First and Second rows.
+
+## Decided against
+
+From r63 `research-takeaways.md` (removed; git f7e9ef0b9 keeps it):
+
+- Tiny Instrument 21 (app text size, contrast): the system's settings carry them; the score keeps its own text size.
+- Tiny Instrument 23 (solfège note names): a Russian-wide change of every note name, checked only in English; left for a ruling.

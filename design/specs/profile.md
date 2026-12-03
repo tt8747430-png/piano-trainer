@@ -23,6 +23,11 @@ Premium for Profile means memory-palaces' ProfilePage and Noji: the learner, thr
   ("Cmaj7 · Inversions"), its tempo and time ("72 BPM · 14:20"); each row opens its results (PracticeResult: a
   verdict, "11 of 12 correct · 72 BPM", Accuracy, Timing, Tempo, the run on the staff, Practise mistakes and Retry).
 
+- **Rest days (built, v375):** a streak earns a rest day every 7 days in a row, at most 2; a missed day spends one.
+  Streak page: the month rings a rested day, Rest days n of 2 with ⓘ. Logic in `entities/progress/model/days.ts` (`streakOf`).
+- **Streak line true to the day (built, v377)** and **badges' next tier in its own unit over a bar (built, v378):** Scale Runner 11's honest copy, Tiny Instrument 3's locked-badge progress.
+- **Last 7 days:** a day practised with no timed minutes counts and shows as a stub; the empty line only for a week with none.
+
 ## Practice history, built (loop round 10)
 
 - **Built:** every trainer run is kept in the progress store (`history`, the latest 200, `withRun`), its
@@ -43,3 +48,13 @@ Premium for Profile means memory-palaces' ProfilePage and Noji: the learner, thr
 
 - Canvas 128 (2026-11-11): Profile drawn on the one canvas, phone and laptop.
 - Loop round 1 (2026-11-13): the week, the next badge as a ring and the laptop's two columns built in the app (`WeekCard`, `NextMilestone` on `ProgressRing`'s new `track`).
+
+## Decided against
+
+From r63 `research-takeaways.md` (removed; git f7e9ef0b9 keeps it):
+
+### Decided against the rulings, not built
+
+- Scale Runner 10 / Tiny Instrument 1–2 (scores, XP, levels, ranks): a second ladder beside badges and the streak; "fewer things that say the same" (owner-way, question every part).
+- Scale Runner 12 (three reminders): needs Web Push and its keys, a security and hosting decision, the owner's.
+- Tiny Instrument 4 (daily and weekly challenges): a second goal system beside the streak; not drawn.

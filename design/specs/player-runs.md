@@ -19,6 +19,8 @@
   of two bars on a phone, one of four on a laptop at 1.35, the playhead bringing its line; its place is Key k of 12
   round Next key's order, Next key › at the row's end after a pass; the keys light the notes sounding now.
 
+- **Pauses (built, v376):** a Wait step over 2 beats is a pause for its bar, shown beside the slips on Played through, never scored; a tie between weakest bars goes to more pauses (`practice-machine.ts` `pause`, `use-practice.ts` `PAUSE_BEATS`).
+
 ## A run's results (2026-11-19, from `PlayChord` and `PracticeResult`, `results.py`'s `RS_RESULTS`)
 
 - **Source:** the boards end a run in its results, full screen, and Profile › Practice history opens the same page
@@ -94,6 +96,9 @@ The chord run (`PlayChord`) is the app's Inversions exercise in the run view (20
 run view's bar and transport. Still to port: its results as a full-screen page kept in Profile › Practice history
 (canvas 160; the app opens Played through, the song Player's sheet, and records only a trainer's runs), and its staff
 as the app engraves it (the grand staff, half-note chords, Key 1 of 12; the board draws whole notes on the treble).
-</content>
-</invoke>
-<parameter name="file_path">/home/user/piano-trainer/design/specs/player-runs.md
+
+## Decided against
+
+From r63 `research-takeaways.md` (removed; git f7e9ef0b9 keeps it):
+
+- Scale Runner 9 (weakness analytics), 13 (mode guide): Practise mistakes on a run's results and the first-run tips already do it.

@@ -86,3 +86,13 @@ Its §1 and §2 (l.1-350) and §3.4's fixture rows (l.416, l.419) are handed ove
 - `research-theory.md`:430 · (d) · done in d2e707461 ("Music tests: expect maj7, as the chord table writes it")
 - `research-theory.md`:431-432 · (d) · done in 3cc77d124 ("One implementation of a chord: read every symbol by the builder's grammar"; "the finder, the editor's Chord mode, the chord-sheet reader … share one chord")
 - `research-theory.md`:433-434 · (d) · done in e85bd7c0f (the foreign bass and its rank, the full 13th, the five qualities, three readings at most, the cases as tests) and 3cc77d124 (two or more alterations in brackets, `C6(9)/E`)
+
+## research-takeaways.md
+
+Its l.17 (Chords' Build chord) and l.25 (spans the app) are handed over verbatim in `research-and-port-chords.md`.
+
+- `research-takeaways.md`:1 · (d) · the title of the R63 takeaways, decided in 0018a247c ("R63 spec: the research takeaways decided"); every item is placed (rulings in `profile.md` and `player-runs.md`, the rest under each area's "Decided against")
+- `research-takeaways.md`:3 · (a) · the canvas link, kept in `design/specs/player-editor-port.md:3` and `design/specs/practice-overview.md:14`
+- `research-takeaways.md`:5 · (a) · the heading, which each target spec carries: `design/specs/profile.md:5`, `design/specs/player-runs.md:3`
+- `research-takeaways.md`:9 · (a) · a near-duplicate of the r61 Rejected rows kept in `design/specs/player-pace-and-settings.md`, Decided against: "Interpret / AI Tempo … Tiny Instrument "chase the notes / falling notes"", "Live timing colours …", "Cursor modes …"
+- `research-takeaways.md`:11 · (a) · a near-duplicate of its own l.15, kept in `design/specs/profile.md` ("Decided against the rulings, not built"), whose items follow it into each area's "Decided against"

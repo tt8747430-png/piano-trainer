@@ -872,3 +872,7 @@ Research items that conflict with a ruling, with the ruling quoted.
   - Rulings: "One gear per screen … Settings never scattered over four menus". CLAUDE.md: each preference has one home (MIDI devices).
 - **Finger numbers or note names under the keys, a piano roll** (Metronaut TAKEAWAYS #27, Tiny Instrument falling notes).
   - Ruling: "i don't want finger number under the keyboard and no piano roll yet".
+
+From r63 `research-takeaways.md` (removed; git f7e9ef0b9 keeps it):
+
+- Tiny Instrument 13 (falling notes, strictness): ruled out in r61.
