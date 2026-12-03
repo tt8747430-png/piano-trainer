@@ -1,0 +1,13 @@
+# From "15. Nimic nu sunt - nou.pdf" (the choir's MuseScore 4.0 print of its file), over the older scan
+# "15. Nimic nu sunt.pdf" (the choir book's page).
+file: 15. Nimic nu sunt.mscz
+title: 15 Nimic nu sunt
+subtitle: COR BĂRBĂTESC
+show-names: Tenor 1/Tenor 2, Bariton/Bas
+bar-numbers: every
+unnumbered: 1
+show-tempo
+beams
+spatium: 1.3
+lyrics-size: 10
+systems: 0 4 8 13

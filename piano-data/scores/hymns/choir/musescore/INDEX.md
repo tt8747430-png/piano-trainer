@@ -166,7 +166,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 12 | Mă gândesc ades la Tine | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 13 | Ești pacea mea | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 14 | Departe ești încă | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 15 | Nimic nu sunt (1 subfolders) | Done: a part per voice | 2 | 2 staves, voices 2/2, 17 bars, `15. Nimic nu sunt.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |
+| 15 | Nimic nu sunt | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 16 | Doamne eu la cruce vin | Done: a part per voice | – | – | – | – | Tenor 2, Baritone, Bass | 1 | 1 | 1 | – |
 | 17 | Răscumpărat din grea robie | Single voices only, no full score | – | – | – | – | Baritone | 1 |  |  | – |
 | 18 | Unde vei fi | Single voices only, no full score | – | – | – | – | Tenor 2 | 1 |  |  | – |
