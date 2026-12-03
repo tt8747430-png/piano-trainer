@@ -33,7 +33,7 @@ import { ShareSaid, useShareSong, type SongToShare } from '@/features/share-song
 import { useSongExport } from '@/features/song-files'
 import { useLocale, useKeyName } from '@/shared/i18n'
 import { useUp, useSetSearch } from '@/shared/lib'
-import { isCompound, opensOnPickup } from '@/shared/lib/music'
+import { isCompound, opensOnPickup, transposition } from '@/shared/lib/music'
 import { ButtonLink, NotFound, type MenuAction } from '@/shared/ui'
 import { SwingField, useScoreTracks } from '@/widgets/practice-player'
 import type { PlayerSearch } from '../model/player-search'
@@ -168,6 +168,15 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         bestBefore={bestBefore}
         title={title}
         about={[keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }), piece.meter]}
+        version={t(`player:version.level.${choice.version}`)}
+        // The band's key pill (R74): semitones from the written key, played at once, as Flat's
+        // Transpose acts on the whole song.
+        transpose={{
+          by: transposition(pieceKey(piece).tonic, choice.tonic),
+          key: keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }),
+          home: keyName(pieceKey(piece)),
+          onBy: (by) => changeSetup({ transpose: by }),
+        }}
         credits={isDegreePiece(piece) ? undefined : printedHeader(piece)}
         layout={isDegreePiece(piece) ? undefined : piece.layout}
         onClose={close}

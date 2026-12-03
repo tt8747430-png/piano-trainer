@@ -5,7 +5,19 @@ export const common = {
   back: 'Back',
   undo: 'Undo',
   // Edit mode (Noji's, iOS's): a pencil in the bar enters it, a check leaves it.
-  editMode: { label: 'Mode', play: 'Play', editing: 'Edit', edit: 'Edit', done: 'Done' },
+  versionHistory: {
+    title: 'Version history',
+    saved: 'Saved {{when}}',
+    label: 'Version history: saved {{when}}',
+  },
+  editMode: {
+    label: 'Mode',
+    play: 'Play',
+    practice: 'Practice',
+    editing: 'Edit',
+    edit: 'Edit',
+    done: 'Done',
+  },
   nav: {
     label: 'Main navigation',
     songs: 'Songs',
@@ -187,6 +199,7 @@ export const common = {
     denied: 'MIDI access was blocked.',
     unsupported: 'This browser can’t connect a MIDI keyboard.',
     off: 'MIDI input is off.',
+    connectHow: 'Plug in a keyboard by USB or pair it by Bluetooth, then press a key.',
   },
   // How a take is recorded (ADR 0028): in Settings › Recording and the recording strip's settings.
   recorderSettings: {

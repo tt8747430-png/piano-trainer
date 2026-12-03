@@ -1,4 +1,4 @@
-import { ChevronDown, Repeat, X } from 'lucide-react'
+import { ChevronDown, History, Music, Pencil, Repeat, X } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@/shared/lib'
@@ -242,6 +242,98 @@ export function BandOptions({
       )}
     >
       <ChevronDown aria-hidden className="size-4" strokeWidth={2} />
+    </button>
+  )
+}
+
+/**
+ * Practice | Edit on the band (the board's `MODESW`; Flat's Read-only | Edit pair): two tabs side by side
+ * in one ring (1.5 at 55 % paper), 40 high; the mode shown filled paper with ink, the other bare; each its
+ * glyph (18) and word at 15/600, P and E their keys. Choosing the other calls its own act.
+ */
+export function BandModes({
+  mode,
+  onPractice,
+  onEdit,
+  waiting,
+}: {
+  mode: 'practice' | 'edit'
+  onPractice(): void
+  onEdit(): void
+  /** Why Practice waits (a take recording): said in its tooltip, the tab resting. */
+  waiting?: string | undefined
+}) {
+  const { t } = useTranslation('common')
+  const tab = (
+    which: 'practice' | 'edit',
+    Icon: typeof Music,
+    label: string,
+    key: string,
+    act: () => void,
+  ) => {
+    const chosen = mode === which
+    const reason = which === 'practice' && !chosen ? waiting : undefined
+    return (
+      <button
+        type="button"
+        role="tab"
+        aria-selected={chosen}
+        title={reason ?? `${label} · ${key}`}
+        disabled={reason !== undefined}
+        onClick={chosen ? undefined : act}
+        className={cn(
+          'flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 ease-out disabled:cursor-default disabled:opacity-50',
+          chosen ? 'bg-on-band text-band' : 'text-on-band hover:bg-on-band/10',
+        )}
+      >
+        <Icon aria-hidden className="size-4.5" strokeWidth={2} />
+        {label}
+      </button>
+    )
+  }
+  return (
+    <div
+      role="tablist"
+      aria-label={t('editMode.label')}
+      className="flex h-10 shrink-0 items-center gap-0.5 rounded-pill ring-[1.5px] ring-on-band/55 ring-inset"
+    >
+      {tab('practice', Music, t('editMode.practice'), 'P', onPractice)}
+      {tab('edit', Pencil, t('editMode.editing'), 'E', onEdit)}
+    </div>
+  )
+}
+
+/**
+ * Version history on the band (the board's `data-hist` pill): a clock and when the song was last saved,
+ * 40 high in the band's ring, 14/500; under 1280 the clock alone (`@container/band`), its words in its name.
+ */
+export function BandHistory({
+  saved,
+  open,
+  onClick,
+}: {
+  /** When the song was last saved, said after "Saved" ("today at 13:42"). */
+  saved: string
+  open?: boolean
+  onClick(): void
+}) {
+  const { t } = useTranslation('common')
+  const label = t('versionHistory.saved', { when: saved })
+  return (
+    <button
+      type="button"
+      aria-label={t('versionHistory.label', { when: saved })}
+      title={t('versionHistory.title')}
+      aria-pressed={open}
+      onClick={onClick}
+      className={cn(
+        'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill pr-4 pl-3 text-sm font-medium whitespace-nowrap text-on-band ring-[1.5px] ring-on-band/55 ring-inset transition-colors duration-150 ease-out @max-[1279px]/band:w-10 @max-[1279px]/band:justify-center @max-[1279px]/band:p-0',
+        open ? 'bg-on-band/14' : 'hover:bg-on-band/10',
+        REACH,
+      )}
+    >
+      <History aria-hidden className="size-4.5" strokeWidth={2} />
+      <span className="@max-[1279px]/band:hidden">{label}</span>
     </button>
   )
 }

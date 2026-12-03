@@ -61,3 +61,4 @@ Order: 1, 2, 9, 10, 6, 7, 8, 4, 5, 3, 14, 11, 12, 13, 15, 16 (the laptop Player)
 
 ## Log
 
+- 2026-12-03 · item 1 · the laptop Player's band from the kit (`PlayerBand`): ✕, the name over its version with its menu, Go to start, Play with ▾ Playback options (Playback speed 0.2–2.0× by 0.1, Mode, Hands), the metronome cycling Count-in · On · Off, Loop, the key pill with Transpose (−5 to +6, Back to the written key), MIDI with its keyboard rows, Practice | Edit, Piano keys; 64 at 0,0 edge to edge, every control at PlayerDesk's x (measured). The phone keeps ScoreBar until item 24; Version history waits for item 15.

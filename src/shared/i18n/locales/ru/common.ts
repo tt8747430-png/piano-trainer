@@ -6,7 +6,19 @@ export const common: LocaleResources['common'] = {
   progressGroup: 'Ваш прогресс',
   back: 'Назад',
   undo: 'Отменить',
-  editMode: { label: 'Режим', play: 'Играть', editing: 'Правка', edit: 'Изменить', done: 'Готово' },
+  versionHistory: {
+    title: 'История версий',
+    saved: 'Сохранено {{when}}',
+    label: 'История версий: сохранено {{when}}',
+  },
+  editMode: {
+    label: 'Режим',
+    play: 'Играть',
+    practice: 'Практика',
+    editing: 'Правка',
+    edit: 'Изменить',
+    done: 'Готово',
+  },
   nav: {
     label: 'Основная навигация',
     songs: 'Песни',
@@ -168,6 +180,7 @@ export const common: LocaleResources['common'] = {
     denied: 'Доступ к MIDI запрещён.',
     unsupported: 'Этот браузер не может подключить MIDI-клавиатуру.',
     off: 'MIDI-вход выключен.',
+    connectHow: 'Подключите клавиатуру по USB или Bluetooth и нажмите любую клавишу.',
   },
   recorderSettings: {
     click: 'Метроном при записи',

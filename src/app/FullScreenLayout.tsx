@@ -14,7 +14,8 @@ export const FULL_SCREEN_SCROLL = 'full-screen'
  * a laptop's gutter is 24, not the 56 beside a sidebar, and its bar stands 14 under the top, as the
  * Player's and the editor's laptop boards draw them. A screen that draws its own edges (`edgeToEdge`:
  * the Chord player's band, rail and docked keys, R77) gets the whole viewport, its safe areas kept,
- * and scrolls its own parts.
+ * and scrolls its own parts. A screen showing the band on a laptop (the Player's) starts it at the top, edge to
+ * edge, and scrolls under it.
  */
 export function FullScreenLayout() {
   const edgeToEdge = useRouterState({
@@ -29,6 +30,10 @@ export function FullScreenLayout() {
         edgeToEdge
           ? 'overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
           : 'overflow-y-auto px-gutter-safe pt-safe pb-safe landscape-phone:pb-safe-2 lg:pt-1.5 lg:[--gutter:--spacing(6)]',
+        // A laptop screen with the band (the Player's, R74) starts it at the window's top edge to edge; its
+        // music keeps the 24 gutter under it.
+        !edgeToEdge &&
+          'has-[[data-band]]:px-0 has-[[data-band]]:pt-0 has-[[data-band]]:*:[[data-player-screen]]:px-6',
       )}
     >
       {/* Search over a full screen too: the Chord player's rail opens it (R77). */}

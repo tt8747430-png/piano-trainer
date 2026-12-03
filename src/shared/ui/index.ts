@@ -202,6 +202,8 @@ export {
   Band,
   BandButton,
   BandClose,
+  BandHistory,
+  BandModes,
   BandOptions,
   BandPill,
   BandTransport,
