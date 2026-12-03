@@ -141,3 +141,28 @@ The reference apps each page was refactored to, in the calm language (owner: "re
 the example apps and websites"):
 
 - My songs: Apple Music Library (Sort, Recently Added), forScore's library, Simply Piano (heart, search), Mindscape.
+
+## Decided against
+
+From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §3 (the Songs rows; the Player's are in
+`player-pace-and-settings.md`):
+
+### 3. Rejected
+
+Research items that conflict with a ruling, with the ruling quoted.
+
+- **Difficulty dots or level on a library row** (Metronaut `showDifficulty`, `level1..3`).
+  - Ruling: a song row is "its small cover (its first notes on a printed staff), 'Composer · Key', a ♡ one tap".
+  - Level lives in the filter and sort instead (Songs items 3 and 6).
+- **A "Recently played" place chip or section beside Continue** (Metronaut "Already Played", Flat "Recent").
+  - Ruling: "the place chips All · Favourites · Learning · Learned (no Recently played)".
+- **Filters as chips (Created by Me / Community, privacy, With chords)** (Flat B6).
+  - Rulings: "No 'Chords I know' or 'With chords' chips"; the place chips are "never repeated as removable chips or in the button's count".
+- **A delete or archive dialog first** (Flat B5 "Delete score?").
+  - Ruling: "archiving a song, a folder or what Select chose happens at once with Undo in its toast, never asked first".
+- **"Explore the community" / Browse as an empty state's way out, or in the add menu** (Flat B8).
+  - Ruling: "The Public library is a place, never an add option."
+- **Card style at Home** (Flat playlist covers, Metronaut playlist art).
+  - Ruling: "Card style is a folder's alone, from its Settings, as the board draws it."
+- **A changed empty-search line naming tags** (Songs item 4).
+  - Ruling (loop round 24): the line is "Check the spelling, or try a song’s title or its composer." It stays word for word.

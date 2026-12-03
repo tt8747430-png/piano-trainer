@@ -334,6 +334,58 @@ settings drawer"; v151's icon list "still not good. research more and look also 
   needed. `handsView.skin` goes; the canvas's 3D hands keep their current tone until R37-1 changes the material.
 - **Resume following after a scroll: dropped** ("ok"). Following resumes on its own.
 
+### The research's findings built with no ruling in the feedback log (r61)
+
+From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it); its other findings are the log's "Loop round 61"
+and "loop round 62" rulings (Player views and settings; Library, adding, publishing).
+
+#### Research → Player and Songs: what to change (r61)
+
+Sources read: `piano-data/research/` Flat (PLAYER_AND_PIANO, LIBRARIES, UI_SHELL_AND_MOTION), Metronaut (PRACTICE_AND_SCORE_FOLLOWING, METRONOME, SETTINGS, UI_FLOWS_AND_MENUS, COMPONENTS_LAYOUT_MOTION, CATALOG_MODEL, SCORE_RENDERING, PIANO_TRAINER_TAKEAWAYS), Tiny Instrument (03, 04, 06, TAKEAWAYS), Chordio (PRACTICE_LESSON_PLAYER, UI_FLOWS, SETTINGS, ACCOMPANIMENT_SOUND_MIDI, TAKEAWAYS), Scale Runner (GAME_AND_SCORING, TAKEAWAYS), Dorico comparison (PLAYER_AND_PIANO_SETTINGS, SETTINGS_ARCHITECTURE). Checked against the owner's rulings in `.claude/skills/owner-way/references/feedback-log.md` ("Player and editor together", "Player views and settings", "Song page", "Library, adding, publishing").
+
+Each bullet gives: **Research** (file § section, [exact] or [inferred], as the research file marks it), **Today** (file:line under `src/`, exact label or value), **Change** (control, exact English label, values, default, numbers). New strings need `en` and `ru`. A shape change to a saved store bumps its version with no migration (CLAUDE.md).
+
+Ranked by impact. Behaviour and algorithms first.
+
+#### 1. Player findings that apply
+
+3. **One wrong key counts once per step.** (built, c88f3661d)
+   - **Research:** Metronaut PRACTICE §4.4 has `readingAudioSuppressedPitch` and a delayed, cancellable `readingAudioPendingWrongFeedback` [exact fields]; "suppress repeat feedback for the same pitch" [inferred]. Chordio §3 step 5: a wrong note only flashes, with "no penalty and no counter" [exact].
+   - **Change:**
+     - Add a state field `wrongHere: Midi[]`, reset in `moveTo`.
+     - `slips[bar]` goes up only for a key not already in `wrongHere`.
+     - The line still says "Not {{note}}" each time.
+
+6. **Practice time in Wait mode stops while nobody plays.** (built, 428f787eb)
+   - **Research:** Metronaut PRACTICE §5 step 4: the user counts as playing at activity ≥ 0.6 and as idle below 0.4, "after 5 s" [exact]; on a freeze it shows "Are you there?" [exact].
+   - **Change:**
+     - In Wait mode, pass `playing && mode === 'listen'` to the clock and call `touch()` on every key.
+     - Time then counts up to 30 s past the last key, the same rule as the trainers.
+     - `useSongPlayRecord`'s seconds take the same rule.
+
+7. **In Wait mode, the first right key starts the music.** (built, c88f3661d)
+   - **Research:**
+     - Metronaut PRACTICE §10: "I am listening…" + "Start playing when you are ready." [exact]. The bridge has `startNoteByNoteFromBeatPosition:waitForUser:` [exact].
+     - Flat PLAYER §2.5: "Play to start recording — The take starts on your first note" [exact].
+     - Chordio §3 step 1: turning Wait Mode on connects the inputs at once [exact].
+   - **Change:**
+     - In `wait`, when stopped and not `finished`, a key that is in `expected` dispatches `play` and is then matched as usual.
+     - A wrong key while stopped is ignored and counts no slip.
+     - The first tip stays "Tap a note to start from there, then press Play" (ruled). Pressing Play still works.
+
+10. **Tap tempo forgets a stray tap.** (built, c88f3661d)
+    - **Research:** Chordio ACCOMPANIMENT_SOUND_MIDI, Metronome: "If the newest interval differs from the running average by a ratio > 1.5, all but the last two taps are discarded (restart)" [exact].
+    - **Change:**
+      - Let `mean` be the average of the earlier gaps.
+      - When `gap / mean > 1.5` or `< 1/1.5`, keep only `[previous, time]`.
+      - `TAPS_KEPT = 5` and `TAP_PAUSE = 2000` stay. Add a unit test beside it.
+
+13. **A wrong key in the other hand's notes is not a slip.** [inferred; no reference does this exactly] (built, c88f3661d)
+    - **Research:** Chordio §3 step 3: only notes of the active hand are expected; any other key is "wrong" (flash only) [exact]. Metronaut §4.3: "Play the right hand → Metronaut will play the left hand" [exact].
+    - **Change:**
+      - A key that the not-practised hand plays at this beat group (`accompanyingHands`) is ignored: no slip, no "Not" line.
+      - It still sounds from the learner's piano.
+
 ## Source
 
 - Owner, 2026-11-07: "research and look at all the resources and app examples and improve the other settings like
@@ -740,3 +792,83 @@ sheets and not for recording")
   icon and a word, **Easy** (one bar), **Medium** (two bars), **Original** (three bars), the chosen one outlined.
   There is no "Difficulty" label, because the tiles say it. One component serves both (`tiles`). Transpose follows in
   its own group.
+
+## Open from research
+
+From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §1 items 8 and 16 (item 8's Restart was deleted
+in 70cff3314, no control calling it):
+
+8. **Restart goes back in two steps.**
+   - **Research:**
+     - Metronaut SCORE_RENDERING §5: "Tap on the rewind button to move the cursor to the previous starting position. Tap again to set the cursor at the beginning." [exact]. TAKEAWAYS #30: "Copy exactly" [inferred].
+     - Dorico PLAYER §1.3: ⇧Space "Play from the last start position" [exact].
+     - Flat PLAYER §1.1: `resumePlayback`, Shift+Space [exact].
+   - **Today:** `features/practice/use-practice.ts:358` (`restart`) always jumps to `state.loop?.first ?? 0`. Its label is "Restart" (`en/player.ts:44`).
+   - **Change:**
+     - Keep `startedAt`, the beat group where the last Play began.
+     - First Restart: back to `startedAt` when the cursor is elsewhere and `startedAt` is not already the start.
+     - Next Restart: bar 1, or the loop's first bar.
+     - The label stays "Restart", and so does the shortcut "Back to the first bar"; the shortcut keeps going to the start in one step.
+
+16. **Loop with nothing chosen: keep it, and check it.**
+    - **Research:** Flat PLAYER §1.5: "Without a selection the loop covers the bar at the cursor" [exact]; shortcut L [exact].
+    - **Today:** the shortcut "Loop the bar, or remove the loop" (`en/player.ts:409`) matches.
+    - **Change:** none. Keep it, and check in the browser that the transport's Loop button without a range loops the bar at the cursor, as the shortcut does.
+
+## Decided against
+
+From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §1 items 17 and 18 and §3:
+
+17. **The count-in and the speed trainer already match the references: keep them.**
+    - **Research:**
+      - Flat §1.2: count-in is 1 bar, from the start bar's meter, scaled by speed [exact].
+      - Dorico §1.1: count-in 1 bar [exact].
+      - Chordio §3: 1 bar at "tempo × speed%", playback starting "on downbeat" [exact].
+    - **Today:**
+      - `shared/lib/schedule/grid.ts:77-88` counts one bar of the meter before `fromTick`, on the first pass only, at the pass tempo.
+      - Speed training climbs `speedStep` (2/5/10 %, `types.ts:87`) each pass, up to 100 % (`features/practice/speed.ts:77-81`).
+    - **Change:** none. Do not add Metronaut's two-bar count-in (Flat uses 2 bars only for Live MIDI takes).
+
+18. **Wait-mode feedback on the score: matched notes inked, the awaited ones marked.** [cosmetic, lowest]
+    - **Research:** Chordio §3 step 6: expected notes blue, matched green, wrong flashes red for 0.32 s [exact]. TAKEAWAYS #10: "matched / expected" pill [inferred].
+    - **Today:** the keyboard labels a received key "✓" (`features/practice/marks.ts:36-38`). Whether the score marks received notes was not checked in code. Verify in the browser before changing anything.
+    - **Checked (loop round 61):** the awaited heads are lit on the score in their hand's colour, since the Player's
+      playhead stands at the awaited group in Wait mode and lights its heads (`SheetOverlay.tsx` passes `lights` to
+      `Playhead.tsx`, which marks `soundingHeads`); a received key carries its ✓ on the piano (`marks.ts`), where the
+      hands and eyes are. **No change:** a second received mark on the score would say the same thing twice, and the
+      line "Not {{note}}" already answers a wrong key.
+
+### 3. Rejected
+
+Research items that conflict with a ruling, with the ruling quoted.
+
+- **Interpret / AI Tempo, Magic Performing, Training / AI Feedback, Listening as separate modes** (Metronaut PRACTICE §4.2, Tiny Instrument "chase the notes / falling notes", Chordio Play with the Band).
+  - Ruling: "Modes are Wait and Play only, no Follow, no group titles."
+- **Live timing colours (early orange, on time teal, late blue), practice zones over the score, a "How did I play" run in Play mode** (Metronaut §7.1–7.3, Scale Runner "beat indicator").
+  - Ruling: "No My recordings, no How did I play, no Voice commands, anywhere."
+  - Timing is judged only on takes (Songs item 10), which the song page shows.
+- **Cursor modes (None / Beats / Continuous / Detected events), scroll anticipation in beats, page vs continuous scroll** (Metronaut SETTINGS §4.2, SCORE_RENDERING §4–5, TAKEAWAYS #23–24).
+  - Ruling: "No cursor or scrolling settings at all, neither a switch nor choices (rejected twice)."
+- **Visual or Audible countdown, or Short / Long countdown** (Metronaut METRONOME §4).
+  - Ruling: "The metronome is Flat's: one Off · Count-in · On choice under the tempo".
+  - Player item 12 removes the dead `'visual'`.
+- **Downbeat accent and subdivision settings, beat squares in the Player** (Metronaut TAKEAWAYS #19, Dorico click pitches).
+  - Ruling: "The meter and accents come from the score: no beat squares, no subdivision in the Player."
+- **Tempo as a percentage slider snapping to 100 %, tortoise and hare** (Metronaut METRONOME §5, TAKEAWAYS #21).
+  - Ruling: "The tempo belongs to the metronome, in BPM with − + Tap and its marking, Score tempo to go back."
+- **Rhythm game / tap pad, voice commands, audio or video recording, recordings list, Tuner and A4 tuning reference in the Player** (Metronaut §4.5, §12, §13; UI §8.1 `rec`, `tap_rhythm`).
+  - Ruling: "The Player keeps Sections, Print and Share link. No My recordings, no How did I play, no Voice commands, anywhere; no Tuner in the Player."
+- **Sustain-pedal dimming of keys (Subtle / Strong), "Play repeats" switch, Dorico pedal timings as settings** (Chordio TAKEAWAYS #27, Dorico §3).
+  - Ruling: "No pedal setting: 'remove it'. Playback pedals as marked or automatically."
+- **Study notes / Markdown panel beside the score, piece info in the Player** (Chordio §3 "Study notes", TAKEAWAYS #24).
+  - Ruling: "No Song information and no Song page row in the Player."
+- **"Choose your version" sheet before playing** (Metronaut UI §7, piece preview).
+  - Ruling: "No ask-on-open, no skin tone (one neutral hand), no resume-following setting."
+- **Named swing presets A–F, voicing and swing in the Song gear** (Chordio TAKEAWAYS #14).
+  - Ruling: "No Voicing or Swing; the accompaniment is not in Practice."
+- **"Hear the other hand", "Play the left hand → app plays the right"** (Metronaut §4.3).
+  - Ruling: "Hear the other hand, Player settings › Hands and the other hand's Hide are gone: the volume and Dim say it all, in one home."
+- **Latency, metronome volume and MIDI rows in the Player's sheets** (Metronaut SETTINGS §4.2–4.3).
+  - Rulings: "One gear per screen … Settings never scattered over four menus". CLAUDE.md: each preference has one home (MIDI devices).
+- **Finger numbers or note names under the keys, a piano roll** (Metronaut TAKEAWAYS #27, Tiny Instrument falling notes).
+  - Ruling: "i don't want finger number under the keyboard and no piano roll yet".

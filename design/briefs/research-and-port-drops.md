@@ -42,3 +42,36 @@ the feedback log included, as the brief rules a finding that became a ruling; (b
 - `research-editor.md`:274-278 · (d) · F25, the stale strings deleted in e5587c708 ("Unused palette strings deleted"): `palette.hide`, `palette.show`, `palette.asList`, `palette.asGrid` are gone from `src/shared/i18n/locales/en/editor.ts` (grep = 0), and its `selectors.ts` line went in the same commit
 - `research-editor.md`:288 · (d) · the glossary review's one change is made: `src/shared/i18n/locales/ru/editor.ts:494,606` read "Разрыв системы"; the rest keeps ours, as the line says
 - `research-editor.md`:291 · (d) · the shortcut files were design input for F3–F14, all built: be47399cb (F3, F4) and the log's Loop round 61 rulings, feedback-log.md:105-114
+
+## research-player-songs.md
+
+- `research-player-songs.md`:13-21 · (a) · Player item 1 became a ruling: feedback-log.md:428 ("Loop round 61, Wait mode waits for keys"); built 31ca07b34
+- `research-player-songs.md`:23-31 · (a) · Player item 2 became a ruling: feedback-log.md:429 ("a Wait pass's score and best (research items 2, 4)") and :288 (Played through ported from its board)
+- `research-player-songs.md`:35 · (c) · item 3's "Today", the machine before the change; replaced by the kept item 3 (`design/specs/player-pace-and-settings.md`), built in c88f3661d
+- `research-player-songs.md`:41-50 · (a) · Player item 4 became a ruling: feedback-log.md:429 ("one hardest-bars rule with the takes'")
+- `research-player-songs.md`:54-57 · (c) · item 5's "Today", the ladder before the change; replaced by the kept item 5 (`design/specs/practice-exercises-quiz.md`), built in 11e15e1bc
+- `research-player-songs.md`:67-69 · (c) · item 6's "Today", the clock before the change; replaced by the kept item 6 (`design/specs/player-pace-and-settings.md`), built in 428f787eb
+- `research-player-songs.md`:80 · (c) · item 7's "Today"; replaced by the kept item 7 (`design/specs/player-pace-and-settings.md`), built in c88f3661d
+- `research-player-songs.md`:98-105 · (a) · Player item 9 is the ruling feedback-log.md:406 ("The tempo belongs to the metronome, in BPM with − + Tap and its marking, Score tempo to go back."), quoted in the item; built in c88f3661d ("the tempo's Tap and marking")
+- `research-player-songs.md`:109 · (c) · item 10's "Today"; replaced by the kept item 10 (`design/specs/player-pace-and-settings.md`), built in c88f3661d
+- `research-player-songs.md`:115-123 · (a) · Player item 11 carries out the ruling feedback-log.md:387 ("Modes are Wait and Play only, no Follow"), quoted in the item; the code went in c88f3661d ("Interpret (follow) removed from the code")
+- `research-player-songs.md`:125-129 · (a) · Player item 12 carries out the ruling feedback-log.md:401 ("The metronome is Flat's: one Off · Count-in · On choice"), quoted in the item; the dead value went in 70cff3314 (settings version 51)
+- `research-player-songs.md`:133 · (c) · item 13's "Today"; replaced by the kept item 13 (`design/specs/player-pace-and-settings.md`), built in c88f3661d
+- `research-player-songs.md`:138-145 · (a) · Player item 14 became a ruling: feedback-log.md:287 ("A Wait pass counts its pauses (loop round 62, research item 14…)"); built a3fe80947
+- `research-player-songs.md`:147-150 · (a) · Player item 15 became a ruling: feedback-log.md:430 ("a lesson done from a good pass (research item 15)")
+- `research-player-songs.md`:178 · (a) · the heading of the Songs findings, every one of which the log holds or replaced (below)
+- `research-player-songs.md`:180-184 · (a) · Songs item 1 became a ruling: feedback-log.md:568 ("Recently played says one progress and one clock (research Songs 1, 2)")
+- `research-player-songs.md`:186-195 · (a) · Songs item 2 became a ruling: feedback-log.md:568
+- `research-player-songs.md`:197-202 · (a) · Songs item 3 became a ruling: feedback-log.md:569 ("Level reads the learner's own level (research Songs 3)")
+- `research-player-songs.md`:204-213 · (a) · Songs item 4 became a ruling: feedback-log.md:570 ("search reads what the learner wrote about a song (research Songs 4)")
+- `research-player-songs.md`:215-221 · (b) · Songs item 5 (a Genre section in Sort and filter) replaced by feedback-log.md:668, 2026-11-17 ("All songs sorts as R72's SORTMENU; the filter page, place chips and laptop tree gone")
+- `research-player-songs.md`:223-229 · (b) · Songs item 6 (sort by Level) replaced by feedback-log.md:668, 2026-11-17: the sorts are "Last played · Title · Composer · Added", and "the Key and Level filters went with the board"
+- `research-player-songs.md`:231-237 · (a) · Songs item 7 (Recently added) became the ruling feedback-log.md:668 ("… · Added", "a learner's song keeps when it came in ("Not started · Added today")"); `LIBRARY_SORTS` holds `added` (`src/entities/library/model/types.ts:97`)
+- `research-player-songs.md`:239-250 · (a) · Songs item 8 became a ruling: feedback-log.md:679 ("one search and one list of words (research 8, 9)")
+- `research-player-songs.md`:252-261 · (a) · Songs item 9 became a ruling: feedback-log.md:679
+- `research-player-songs.md`:263-280 · (a) · Songs item 10 became a ruling: feedback-log.md:681 ("takes judged by the beat (research 10)")
+- `research-player-songs.md`:282-288 · (a) · Songs item 11 became a ruling: feedback-log.md:682 ("Your practice shows Wait mode (research 11)")
+- `research-player-songs.md`:290-296 · (a) · Songs item 12 became a ruling: feedback-log.md:680 ("Learning is what was played (research 12)")
+- `research-player-songs.md`:298-303 · (a) · Songs item 13 (both directions) became the ruling feedback-log.md:668 ("then Ascending · Descending (Title and Composer start A to Z, the dates newest first)")
+- `research-player-songs.md`:305-308 · (a) · Songs item 14 decided in feedback-log.md:561 ("research Songs 14 and 15 not built: … a window of time would be a second control")
+- `research-player-songs.md`:310-316 · (a) · Songs item 15 decided in feedback-log.md:561 ("a "From Explore" row on the copy would say it twice")

@@ -20,6 +20,17 @@ line) and a quiz shows how far you have come at a glance, as Tenuto's and Functi
   the playing hand's staff alone, "Bars 1–2 of 30" under it. Built 2026-11-15. Never the hand drawing with finger numbers, the Key as a row as well as in the bar, or Listen
   and Start as a dock of two buttons.
 
+From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §1 item 5:
+
+5. **The exercise tempo ladder climbs by itself, as its ⓘ promises.** (built, 11e15e1bc)
+   - **Research:** Tiny Instrument TAKEAWAYS #16: `BPMGoalRecord` with "next rung after a goal" [exact name]. 03 §3: `MasteryRule … cleanRuns(count)` [exact]. Metronaut UI §6.3: "Score above %u%% to validate this step" [exact].
+   - **Change:**
+     - In `useExercisePlayer`, on each counted Wait pass (`passes` increments):
+       - 0 slips: `cleanRun += 1`. At 4, `setTempo(rungAbove(tempo))` and reset the count.
+       - ≥ 1 slip: set the tempo to the rung below `rungOf(tempo)` (not below 60) and reset the count.
+     - The machine must report whether the last pass was clean before `moveTo` clears `slips` (add `lastPassClean: boolean`).
+     - Wait mode measures no evenness, so the ⓘ becomes: "Climb one rung once four passes in a row are clean. After a slip, step back a rung. The exercise opens at the tempo you last played it at."
+
 ## Today
 
 `src/pages/exercises` (the library, `widgets/practice-library`), `src/pages/exercise` (an exercise's page),
