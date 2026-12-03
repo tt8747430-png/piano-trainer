@@ -1,0 +1,15 @@
+# From "16. Doamne eu la cruce vin.pdf" (the choir's MuseScore 2 print of its file). The print's lower clef carries a
+# stray 8 (the men sing at plain bass-clef pitch, as the harmony shows); its tenors are on a plain treble, read with
+# the house's 8 below. The file excludes its first full bar from the count, as the print numbers it: bar 0
+# here, and bar 1 printed unnumbered.
+file: Doamne eu la cruce vin.mscz
+title: 16 Doamne eu la cruce vin
+subtitle: COR BĂRBĂTESC
+footer: Biserica Maranata Nürnberg / Fürth
+show-names: Tenor1/Tenor2, Bariton/Bas
+bar-numbers: every
+pickup
+unnumbered: 1
+bar-number-style: 6 upright
+beams
+systems: 0 4 8 12

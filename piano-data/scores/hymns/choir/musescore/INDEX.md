@@ -167,7 +167,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 13 | Ești pacea mea | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 14 | Departe ești încă | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 15 | Nimic nu sunt | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
-| 16 | Doamne eu la cruce vin | Done: a part per voice | – | – | – | – | Tenor 2, Baritone, Bass | 1 | 1 | 1 | – |
+| 16 | Doamne eu la cruce vin | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 1 | – |
 | 17 | Răscumpărat din grea robie | Single voices only, no full score | – | – | – | – | Baritone | 1 |  |  | – |
 | 18 | Unde vei fi | Single voices only, no full score | – | – | – | – | Tenor 2 | 1 |  |  | – |
 | 19 | Viata aceasta pe pamant (1 subfolders) | Done: a part per voice | – | – | – | – | Tenor 2, Baritone, Bass | 1 | 1 |  | – |

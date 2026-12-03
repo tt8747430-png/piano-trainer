@@ -705,3 +705,7 @@ by hand.
 - **A refrain's pickup pushed to a line of its own.** Men's 14's second line ends with the refrain's pickup after the
   sign (bar 13 split); five verses under it made the line too wide at the house size: `spatium: 1.2` with
   `lyrics-size: 9.5` keeps it.
+- **A full first bar the file leaves uncounted.** Men's 16's MuseScore 2 file marks its first bar (a whole 4/4 bar,
+  no pickup) "exclude from measure count", so its print numbers the third bar 2; built as counted, every line broke a
+  bar late. `pickup` with `systems: 0 …` and `unnumbered: 1` numbers it as printed, and `bar-number-style: 6 upright`
+  sets the print's small numbers.
