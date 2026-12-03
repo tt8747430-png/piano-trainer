@@ -1419,7 +1419,7 @@ owner's, typos fixed.
   inversion.
 - **Test a canvas in its own runtime, not a look-alike (R42, v34):** "the settings arent working and the fingering
   still doesn't work". A local renderer showed both working; the canvas did not. Tap every control in
-  `.scratch/r39/canvas/realrt.mjs` before saying it works.
+  `.scratch/r39/canvas/checks/run.mjs` (the real Design runtime) before saying it works.
 - **A setting must earn its place; draw notation as engravers do (R42, v33):** "why do we need them … this setting
   is also weird". Piano gets the grand staff with no clef choice. A switch whose effect contradicts the page (a left-hand
   root under a slash chord) goes. - **Moved means removed from the old place too; a control lives on what it controls (R42, v32):** "you didn't
@@ -2501,7 +2501,7 @@ are reference only, but progressions are facts.
   autonomously": a loop's report ends with what was decided, never a question.
 - **No unintended shots of sign-in prompts, welcomes or tours** (2026-11-05): dismissed before every shot
   (`clearOnboarding`), shot only when needed or asked for (`ONBOARDING=1`).
-- **Never a screenshot before the page has fully loaded** (2026-11-05): `scripts/settle.mjs` before every shot.
+- **Never a screenshot before the page has fully loaded** (2026-11-05): `.claude/skills/owner-way/scripts/settle.mjs` before every shot.
 - **Mockups in the owner's frames:** the real iPhone 17 Pro (app, Safari, and the smaller iPhone) and the MacBook Air
   with a macOS Safari window; inspired by the example apps and sites the owner sends (2026-11-05).
 - **A signed-in learner is never asked to sign in again** after an update (2026-11-05).

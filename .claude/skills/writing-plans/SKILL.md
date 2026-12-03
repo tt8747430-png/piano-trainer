@@ -13,6 +13,8 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 **Context:** If working in an isolated worktree, it should have been created via the `superpowers:using-git-worktrees` skill at execution time.
 
+> **Repo rule:** no worktrees, and plans are saved beside the spec in `.scratch/<round>/plan/`, never `docs/superpowers/`; they run inline with `executing-plans`, with no execution question (`owner-way/references/practices.md`, Outside skills).
+
 **Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
 
@@ -50,6 +52,8 @@ independently testable deliverable.
 - "Commit" - step
 
 ## Plan Document Header
+
+> **Repo rule:** in this repo the header's line reads "REQUIRED SUB-SKILL: Use `executing-plans` to implement this plan task-by-task", run inline.
 
 **Every plan MUST start with this header:**
 
@@ -177,6 +181,10 @@ After writing the complete plan, look at the spec with fresh eyes and check the 
 If you find issues, fix them inline. No need to re-review — just fix and move on. If you find a spec requirement with no task, add the task.
 
 ## Execution Handoff
+
+> **Repo rule:** here the plan runs inline with `executing-plans`, with no execution question; `subagent-driven-development`
+> was removed, and the header below names `executing-plans` alone. The owner reads the plan first except in autonomous
+> mode or a loop (`owner-way`, Plan before building).
 
 After saving and self-reviewing the plan, link it for your human partner
 to read. If they have already explicitly supplied an execution method, ask

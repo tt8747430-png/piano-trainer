@@ -345,7 +345,7 @@ A tool for research, not a design lesson. Kept for how this repo's sessions fetc
 
 ## Kevin (AI and tech explainers): Matt Pocock's agent skills, v1.3 (transcript)
 
-How the work is run, not how a screen looks. The repo already carries most of these skills (`grilling`, `prototype`,
+How the work is run, not how a screen looks. The repo already carries most of these skills (`grill-with-docs`, `prototype`,
 `tdd`, `code-review`, `domain-modeling`, `research`).
 
 - **The agent fills every gap with a guess.** One sentence from the owner ("improve the hands") hides a tree of
@@ -353,7 +353,7 @@ How the work is run, not how a screen looks. The repo already carries most of th
   the owner's.
 - **Grill before building, when rounds keep bouncing.** After two rejections of the same part, stop drawing: put the
   open decisions to the owner with a recommended answer each, the parent decision first, and build only when they
-  are settled. `grilling` (v1.3) asks every open question whose parent is settled in one numbered round.
+  are settled. `grill-with-docs` (v1.3's `grilling`, folded in) asks every open question whose parent is settled in one numbered round.
 - **What cannot be settled by talking gets a prototype:** a few versions that look nothing alike, to click and pick
   from; the canvas is that, but with the variants side by side, not one guess per round.
 - **Keep the glossary:** one line per term and the words to avoid (`CLAUDE.md`'s "Words in code", the avoid-words

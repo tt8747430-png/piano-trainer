@@ -69,7 +69,7 @@ as the installed app: the status bar and the home indicator are emulated as safe
 - a page wider than its screen, or a page error.
 
 **A page is shot only once fully loaded** (the owner's rule): every capture, the app's and a reference site's, waits on
-`scripts/settle.mjs` (load, network quiet, fonts, images, no busy region or spinner, a still layout) and reports a
+`.claude/skills/owner-way/scripts/settle.mjs` (load, network quiet, fonts, images, no busy region or spinner, a still layout) and reports a
 part that never settles instead of shooting past it. **Nothing that only greets or interrupts is shot** (the owner's
 rule): `clearOnboarding` dismisses a sign-in or sign-up prompt, product tours and cookie or newsletter
 banners by their gentlest way out as each page loads, before any act (so a sheet a step opens is kept), and reports what it dismissed. It presses Escape only for a layer left open with no way out: on a bare screen Escape is the screen's own key, and the Player closes on it. `ONBOARDING=1` keeps them, only when
