@@ -247,7 +247,7 @@ export const music = {
     // Dorico's and Sibelius's: A4 pages, lines down the screen, one line across.
     layout: {
       label: 'Layout',
-      page: 'Page view',
+      page: 'Page',
       vertical: 'Vertical scroll',
       panorama: 'Panorama',
       // The layout chosen, said in one line under the tiles (R32).

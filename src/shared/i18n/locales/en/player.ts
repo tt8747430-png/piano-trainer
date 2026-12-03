@@ -25,6 +25,9 @@ export const player = {
   // The menu beside the song's head in the Player's settings, named as the View menu is.
   songMenu: 'Song',
   views: {
+    title: 'Views',
+    options: '{{view}} options',
+    onThePage: 'On the page',
     backToPlayhead: 'Back to the music',
     pick: 'Pick your view',
     done: 'Done',

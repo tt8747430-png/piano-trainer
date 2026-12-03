@@ -1,21 +1,46 @@
+import { Eye, SlidersHorizontal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import type { MusicView } from '@/entities/settings'
-import { GroupRow, GroupRows, MenuSection } from '@/shared/ui'
+import {
+  selectScoreView,
+  useSettings,
+  useSettingsStoreApi,
+  type MusicView,
+} from '@/entities/settings'
+import { useFold } from '@/features/fold-section'
+import { setScoreView } from '@/features/set-preference'
+import { SHEET_VIEWS } from '@/shared/lib'
+import { MenuSection, PanelField, PanelFold, Segmented } from '@/shared/ui'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'
 import { LyricsFields } from './LyricsFields'
-import { SheetLayoutTools } from './SheetLayoutTools'
 import { SheetViewFields } from './SheetViewFields'
+import { ViewCards } from './ViewCards'
+
+/** The sheet music's layout, saved for every score: one segment each, as the board's View panel. */
+function LayoutField() {
+  const { t } = useTranslation('music')
+  const store = useSettingsStoreApi()
+  const layout = useSettings((state) => selectScoreView(state).layout)
+  const label = t('sheet.layout.label')
+  return (
+    <PanelField label={label}>
+      <Segmented
+        label={label}
+        value={layout}
+        options={SHEET_VIEWS.map((each) => ({ value: each, label: t(`sheet.layout.${each}`) }))}
+        onChange={(chosen) => setScoreView(store, { layout: chosen })}
+      />
+    </PanelField>
+  )
+}
 
 /**
- * The view shown's own part of the Player's View (ADR 0108), headed by its name and holding nothing
- * of another view's: the sheet music's Layout as a row first, as the Player board's view sheet
- * draws it, then what it shows (`SheetViewFields`);
- * Diagrams' mode and words (`DiagramsFields`); Chords over lyrics' diagrams pinned and text size
- * (`LyricsFields`, ADR 0108); the Grid's words (`GridFields`). The words' switches are greyed where
- * the music has none (`words`), saying why.
+ * The view shown's own options (ADR 0108), nothing of another view's, as the board's View panel draws
+ * them: the sheet music's Layout, then what it shows On the page (`SheetViewFields`); Diagrams' mode
+ * and words; Chords over lyrics' text size and pinned diagrams; the Grid's bars a row and words. The
+ * words' switches are greyed where the music has none (`words`), saying why.
  */
-export function ViewSection({
+export function ViewOptions({
   view,
   words,
 }: {
@@ -23,37 +48,66 @@ export function ViewSection({
   /** Whether the music has words, sung on some note. */
   words: boolean
 }) {
-  const { t } = useTranslation(['player', 'music'])
+  const { t } = useTranslation('player')
   const noWords = words ? undefined : t('views.noWords')
   switch (view) {
     case 'sheet':
       return (
-        <MenuSection title={t('views.sheet')} className="gap-4">
-          <GroupRows surface="sheet">
-            <GroupRow label={t('music:sheet.layout.label')}>
-              <SheetLayoutTools />
-            </GroupRow>
-          </GroupRows>
+        <>
+          <LayoutField />
           <SheetViewFields />
-        </MenuSection>
+        </>
       )
     case 'diagrams':
-      return (
-        <MenuSection title={t('views.diagrams')} className="gap-4">
-          <DiagramsFields noWords={noWords} />
-        </MenuSection>
-      )
+      return <DiagramsFields noWords={noWords} />
     case 'lyrics':
-      return (
-        <MenuSection title={t('views.lyrics')}>
-          <LyricsFields />
-        </MenuSection>
-      )
+      return <LyricsFields />
     case 'grid':
-      return (
-        <MenuSection title={t('views.grid')}>
-          <GridFields noWords={noWords} />
-        </MenuSection>
-      )
+      return <GridFields noWords={noWords} />
   }
+}
+
+/** The view shown's options under its name, a section of a phone's Display page. */
+export function ViewSection({ view, words }: { view: MusicView; words: boolean }) {
+  const { t } = useTranslation('player')
+  return (
+    <MenuSection title={t(`views.${view}`)} className="gap-3">
+      <ViewOptions view={view} words={words} />
+    </MenuSection>
+  )
+}
+
+/**
+ * The laptop's View panel, as the board's (`VIEWPANEL`): Views, the ways to read the music as picture
+ * cards, then the view shown's options; each a fold of the panel, folded as the learner left it.
+ */
+export function ViewPanel({
+  view,
+  words,
+  reasons,
+  onPick,
+}: {
+  view: MusicView
+  words: boolean
+  /** The views the music cannot show, with what each needs. */
+  reasons: Partial<Record<MusicView, string>>
+  onPick: (view: MusicView) => void
+}) {
+  const { t } = useTranslation('player')
+  const views = useFold('player.view.views')
+  const options = useFold('player.view.options')
+  return (
+    <div className="flex flex-col">
+      <PanelFold icon={Eye} title={t('views.title')} fold={views}>
+        <ViewCards value={view} reasons={reasons} onChange={onPick} />
+      </PanelFold>
+      <PanelFold
+        icon={SlidersHorizontal}
+        title={t('views.options', { view: t(`views.short.${view}`) })}
+        fold={options}
+      >
+        <ViewOptions view={view} words={words} />
+      </PanelFold>
+    </div>
+  )
 }

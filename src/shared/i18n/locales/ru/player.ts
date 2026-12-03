@@ -21,6 +21,9 @@ export const player: LocaleResources['player'] = {
   // The menu beside the song's head in the Player's settings, named as the View menu is.
   songMenu: 'Песня',
   views: {
+    title: 'Виды',
+    options: 'Параметры: {{view}}',
+    onThePage: 'На странице',
     backToPlayhead: 'К месту игры',
     pick: 'Выберите вид',
     done: 'Готово',

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { GroupRows, Labelled, SwitchRow } from '@/shared/ui'
+import { GroupRows, SwitchRow } from '@/shared/ui'
 
 /**
  * One part the music shows, on or off: a switch row in its group's card, as the Player's view sheets
@@ -28,34 +28,12 @@ export function PartRow({
       disabled={reason !== undefined}
       reason={reason}
       onCheckedChange={onChange}
-      className="min-h-12 border-b-0 ps-4 pe-3"
+      className="min-h-11 border-b-0 px-3 text-[0.9375rem]"
     />
   )
 }
 
-/**
- * A view's group of rows on the sheet, one card as its board draws it, under its name where it has
- * one (Show); what its rows do, where their names alone do not say, the ⓘ beside it (ADR 0096).
- */
-export function PartRows({
-  label,
-  info,
-  children,
-}: {
-  label?: string
-  info?: ReactNode
-  children: ReactNode
-}) {
-  const rows = (
-    <GroupRows label={label} surface="sheet">
-      {children}
-    </GroupRows>
-  )
-  return label ? (
-    <Labelled label={label} info={info}>
-      {rows}
-    </Labelled>
-  ) : (
-    rows
-  )
+/** A view's group of rows, one card as the board's View panel draws it (`_CARD`, its rows 44 at 15). */
+export function PartRows({ children }: { children: ReactNode }) {
+  return <GroupRows surface="sheet">{children}</GroupRows>
 }

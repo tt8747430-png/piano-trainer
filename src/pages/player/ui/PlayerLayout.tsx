@@ -56,7 +56,7 @@ import { ModeSwitch } from '@/widgets/mode-switch'
 import { SongPrint } from '@/widgets/song-print'
 import { PianoHands } from '@/widgets/piano-hands'
 import { PlayerPlayback } from '@/widgets/player-settings'
-import { ViewSection } from '@/widgets/score-view-menu'
+import { ViewPanel, ViewSection } from '@/widgets/score-view-menu'
 import {
   SettingsExtrasContext,
   SettingsPanelContext,
@@ -403,8 +403,14 @@ export function PlayerLayout({
       </SettingsPanelContext>
     ) : panel === 'view' ? (
       <RailPanel title={t('rail.view')} onFold={fold}>
-        <PickView shown={shown} needs={needs} />
-        <ViewSection view={shown} words={needs.lyrics !== 'words'} />
+        <ViewPanel
+          view={shown}
+          words={needs.lyrics !== 'words'}
+          reasons={Object.fromEntries(
+            Object.entries(needs).map(([view, need]) => [view, t(`needs.${need}`)]),
+          )}
+          onPick={(music) => setScoreView(settingsStore, { music })}
+        />
         {display}
       </RailPanel>
     ) : panel === 'audio' ? (
