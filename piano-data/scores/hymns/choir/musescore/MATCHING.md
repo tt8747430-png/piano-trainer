@@ -580,3 +580,7 @@ by hand.
   sheet printing no words for them; their parts took syllables from the women wherever a note fell with one, and
   held "sus" (bar 48) over the whole line. `wordless: Tenor Bass 49-64` leaves those bars without words or a
   hold, and the parts check leaves them out.
+- **A line held wide by its words, not its staff.** Men's song 2's third line (bars 10–15, a syllable on every
+  eighth) broke before bar 15 at the house size and still did at `spatium: 1.1`: the words keep their point size
+  whatever the staff space, so they set the line's width. `spatium: 1.3` with `lyrics-size: 9.5` keeps the sheet's
+  lines; check a line that will not fit with the words' size as well as the staff's.
