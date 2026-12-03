@@ -120,6 +120,8 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     app: raw.app === true ? true : undefined,
     bar: bar(raw),
     staves: isStavesParam(raw.staves) ? raw.staves : undefined,
+    panel:
+      raw.panel === 'view' || raw.panel === 'audio' || raw.panel === 'none' ? raw.panel : undefined,
   }
 }
 export const playerSearch = routeSearch(readPlayerSearch, PLAYER_DEFAULTS)
@@ -149,6 +151,7 @@ export const PLAYER_KEPT: readonly (keyof PlayerSearch & string)[] = [
   'chordSize',
   'version',
   'staves',
+  'panel',
   ...PLAYING,
 ]
 

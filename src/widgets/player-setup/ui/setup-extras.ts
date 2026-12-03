@@ -52,3 +52,14 @@ export interface SettingsExtras {
 export const SettingsExtrasContext = createContext<SettingsExtras>({ pages: [], acts: [] })
 
 export const useSettingsExtras = (): SettingsExtras => use(SettingsExtrasContext)
+
+/**
+ * Where a laptop shows the Settings (R74, Flat's rail): the rail's panel, named by its place, folded
+ * by its «. None on a phone, where they are the gear's sheet.
+ */
+export interface SettingsPanel {
+  readonly title: string
+  onFold(): void
+}
+
+export const SettingsPanelContext = createContext<SettingsPanel | null>(null)

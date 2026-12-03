@@ -30,10 +30,9 @@ export function FullScreenLayout() {
         edgeToEdge
           ? 'overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
           : 'overflow-y-auto px-gutter-safe pt-safe pb-safe landscape-phone:pb-safe-2 lg:pt-1.5 lg:[--gutter:--spacing(6)]',
-        // A laptop screen with the band (the Player's, R74) starts it at the window's top edge to edge; its
-        // music keeps the 24 gutter under it.
-        !edgeToEdge &&
-          'has-[[data-band]]:px-0 has-[[data-band]]:pt-0 has-[[data-band]]:*:[[data-player-screen]]:px-6',
+        // A laptop screen with the band (the Player's, R74) starts it at the window's top edge to edge, its
+        // rail at the window's left; the music keeps its 24 gutter beside them.
+        !edgeToEdge && 'has-[[data-band]]:px-0 has-[[data-band]]:pt-0',
       )}
     >
       {/* Search over a full screen too: the Chord player's rail opens it (R77). */}

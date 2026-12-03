@@ -372,6 +372,13 @@ export const player = {
     },
   },
   // The Player's band (R74, PlayerDesk's): its transport, Playback options and Transpose.
+  rail: {
+    versions: 'Versions',
+    view: 'View',
+    audio: 'Audio',
+    search: 'Search',
+    shortcuts: 'Shortcuts',
+  },
   band: {
     mode: 'Mode',
     listen: 'Listen',

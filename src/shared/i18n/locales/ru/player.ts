@@ -342,6 +342,13 @@ export const player: LocaleResources['player'] = {
       none: 'Нет',
     },
   },
+  rail: {
+    versions: 'Версии',
+    view: 'Вид',
+    audio: 'Звук',
+    search: 'Поиск',
+    shortcuts: 'Клавиши',
+  },
   band: {
     mode: 'Режим',
     listen: 'Слушать',

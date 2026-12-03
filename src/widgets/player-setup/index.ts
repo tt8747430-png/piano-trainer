@@ -10,6 +10,7 @@ export { PatternCard } from './ui/PatternCard'
 export { PlayerSetup, type MusicPage } from './ui/PlayerSetup'
 export {
   SettingsExtrasContext,
+  SettingsPanelContext,
   type SettingsAct,
   type SettingsExtras,
   type SettingsPageRow,

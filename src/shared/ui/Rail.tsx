@@ -106,15 +106,18 @@ export function RailButton({
 
 /**
  * The panel a rail's place opens beside it (the board's `_PANEL`): 352 wide, a hairline at its end;
- * its head 64 (its title at 17/600, « Fold the panel), its body scrolling 16 in, 24 at its foot, its
- * parts 16 apart.
+ * its head 64 (its title at 17/600, « Fold the panel; a page pushed in it, its Back first), its body
+ * scrolling 16 in, 24 at its foot, its parts 16 apart.
  */
 export function RailPanel({
   title,
+  back,
   onFold,
   children,
 }: {
   title: ReactNode
+  /** A page pushed in the panel: its Back, before the title (Flat's PanelStack). */
+  back?: ReactNode
   onFold(): void
   children: ReactNode
 }) {
@@ -124,7 +127,13 @@ export function RailPanel({
       role="tabpanel"
       className="flex min-h-0 w-88 shrink-0 flex-col shadow-[inset_-1px_0_0_var(--color-border)]"
     >
-      <header className="flex h-16 shrink-0 items-center gap-2 pr-2 pl-4 shadow-[inset_0_-1px_0_var(--color-border)]">
+      <header
+        className={cn(
+          'flex h-16 shrink-0 items-center gap-2 pr-2 shadow-[inset_0_-1px_0_var(--color-border)]',
+          back ? 'pl-2' : 'pl-4',
+        )}
+      >
+        {back}
         <h2 className="flex-1 truncate font-sans text-lg/5 font-semibold">{title}</h2>
         <button
           type="button"

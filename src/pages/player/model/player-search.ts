@@ -12,6 +12,10 @@ import type { SetupChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/practice-player'
 import { ownLeftOut } from './own-left-out'
 
+/** The rail's panels on a laptop (R74, PlayerDesk): Versions open at first, so the URL says the others. */
+export const PLAYER_PANELS = ['versions', 'view', 'audio', 'none'] as const
+export type PlayerPanel = (typeof PLAYER_PANELS)[number]
+
 /** A piece's own choices as the Player's URL holds them: its Setup's, and its version (R29 B8). */
 type PieceParams = SetupParams & { readonly version?: SongVersion }
 
@@ -29,6 +33,8 @@ export type PlayerSearch = PracticeView &
     readonly bar?: number
     /** Which tracks play and show (A35): `u1s0,l0s1`, all on where absent (`stavesParam`). */
     readonly staves?: string
+    /** The rail's panel on a laptop (R74): Versions where absent. */
+    readonly panel?: Exclude<PlayerPanel, 'versions'>
   }
 
 /**

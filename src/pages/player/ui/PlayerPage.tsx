@@ -169,6 +169,8 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         title={title}
         about={[keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }), piece.meter]}
         version={t(`player:version.level.${choice.version}`)}
+        panel={search.panel ?? 'versions'}
+        onPanel={(panel) => setSearch({ panel: panel === 'versions' ? undefined : panel })}
         // The band's key pill (R74): semitones from the written key, played at once, as Flat's
         // Transpose acts on the whole song.
         transpose={{
