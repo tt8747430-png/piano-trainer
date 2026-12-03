@@ -590,3 +590,11 @@ by hand.
   MuseScore draws on the shared head.
 - **Words written in by hand on the sheet.** Song 3's "Vi-no as-tazi" under the basses' last bar is handwritten on the
   print (the lead back to the start); it is the choir's sheet, so it is set as the basses' words.
+- **Breath marks and a subtitle the sheet leaves out.** Men's song 4 prints commas over every staff before bars 6, 10,
+  14, 18 and 22, and its file carries "COR BĂRBĂTESC" as a subtitle the sheet does not print: `marks: 5+3/4 breath`
+  sets a breath mark over every staff after the note before that point, `subtitle: -` drops the file's subtitle.
+- **A part's words lost under a dashed slur.** Men's song 4, bar 16: verse 3 holds "vom" under a dashed slur while
+  verses 1 and 2 sing on; the parts took the dashed slur for a hold and the Bass and Tenor 2 parts lost "El", "răs"
+  and "Ce". A dashed slur holds in some verses only, so it holds no note by itself in a part; each verse's words there
+  come from the voice the part moves with (`parts.part_words`). Mixed songs 48, 55, 63 and 78 gained their syllables
+  the same way (song 48's altos "Doam-ne", "ma-re" where verse 4 holds "mari").

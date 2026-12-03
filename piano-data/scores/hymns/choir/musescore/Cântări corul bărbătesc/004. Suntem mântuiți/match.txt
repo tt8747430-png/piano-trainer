@@ -1,0 +1,25 @@
+# From "4. Suntem mântuiți.pdf" (one page, a scan) and the choir's file (notes, no words): the words of the three
+# verses and the refrain written in from the sheet, its breath marks, its dashed slurs (verse 3's "vom", bar 16).
+title: 4. SUNTEM MÂNTUIȚI
+subtitle: -
+composer: Music by I.MICLEA / Arranged by I.MICLEA
+lyricist: Words by I.MICLEA
+show-names: Tenor/Lead, Bari/Bass
+bar-numbers: every
+count-pickup
+beams
+systems: 1 8 14 21
+bar-length: 25 3/4
+double: 17
+text: 18 above bold italic REFREN:
+marks: 5+3/4 breath, 9+3/4 breath, 13+3/4 breath, 17+1 breath, 21+1 breath
+slur: Tenor 1 16 +3/8, Tenor 2 16 +3/8, Baritone 16 +3/8, Bass 16 +3/8, Tenor 1 19+1/2 +1/2, Tenor 2 19+1/2 +1/2
+dashed: 16:slur 19:slur
+
+[Tenor 1]
+1: @1 1.Sun -- tem mân -- tu -- iți prin cre -- din -- ță și har, În sân -- ge -- le scump ce s'a scurs la Cal -- var. I -- sus, Mie -- lul sfânt, pen -- tru noi S'a jert -- fit, S'a -- ra -- te la toți cât de mult El ne'a iu -- bit.
+1: @21 dar ne'a a -- dus. Ce -- rul Îl lau -- dă că El a bi -- ru -- it când bol -- dul mor -- ții l'a zdro -- bit.
+2: @1 2.Cu El sus în cer -- ruri ne vom bu -- cu -- ra Și im -- nuri de sla -- vă în cor vom cân -- ta, Căci vred -- nic de lau -- dă e'al pă -- cii'm -- pă -- rat: I -- sus. Sal -- va -- to -- rul ce ne'a răs -- cum -- pă -- rat.
+2: @18 Sla -- vă și cins -- te Ce -- lui ce ier -- ta -- re'n
+3: @1 3.A -- vem o nă -- dej -- de că va re -- ve -- ni, Și toți mân -- tu -- i -- ții Lui cu El vor
+3: @9 fi; O, ce glo -- ri -- oa -- să va fi a -- cea zi, A -- tunci în mă -- ri -- re Îl vom _ pro -- slă -- vi.

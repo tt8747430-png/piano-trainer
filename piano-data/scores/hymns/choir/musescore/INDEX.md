@@ -155,7 +155,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 1 | Dacă ne-adunăm în Domnul | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 1 | – |
 | 2 | E plin de miraje pământul | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 3 | Vino la cruce | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 4 | Suntem mântuiți | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 25 bars, `4. Suntem mântuiți.mscz` | no | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 |  | piano |
+| 4 | Suntem mântuiți | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 5 | Sprijin în clipa grea | Single voices only, no full score | – | – | – | – | Baritone, Bass | 1 |  |  | – |
 | 6 | Când pace noi spunem | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 7 | Domnului voi cânta - Psalmul 9 (1 subfolders) | Done: a part per voice | 1 | 2 staves, voices 2/2, 16 bars, `7. Psalmul 9 - Domnului voi cânta.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |

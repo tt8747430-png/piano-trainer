@@ -211,6 +211,13 @@ def layout_mscx(score, spec):
     for role in ('composer', 'lyricist', 'subtitle'):
         if not spec.get(role):
             continue
+        if role == 'subtitle' and spec[role] == '-':
+            # the file's subtitle, which the sheet does not print (men's 4's "COR BĂRBĂTESC")
+            for vb in score.iter('VBox'):
+                for t in vb.findall('Text'):
+                    if t.findtext('style') == 'subtitle':
+                        vb.remove(t)
+            continue
         vb = next(score.iter('VBox'))
         styles = {'composer': ('composer',), 'lyricist': ('lyricist', 'poet'), 'subtitle': ('subtitle',)}[role]
         texts = [t for t in vb.findall('Text') if t.findtext('style') in styles]
@@ -653,6 +660,18 @@ def marks_mscx(score, spec, nums):
                         f = ET.Element('Fermata')
                         ET.SubElement(f, 'subtype').text = 'fermataAbove' if vi == 0 else 'fermataBelow'
                         v2.insert(idx, f)
+                    break
+        elif what == 'breath':
+            # A breath mark (the sheet's comma) after the note before that point, over every staff (men's 4)
+            for st_ in staffs:
+                for m2, n2 in zip(st_.findall('Measure'), nums):
+                    if n2 != mk['bar']:
+                        continue
+                    v2 = m2.find('voice')
+                    t2 = chord_at(m2, mk['at'])
+                    br = ET.Element('Breath')
+                    ET.SubElement(br, 'subtype').text = 'breathMarkComma'
+                    v2.insert(list(v2).index(t2) if t2 is not None else len(v2), br)
                     break
         elif what.startswith('text:'):
             st = ET.Element('StaffText')

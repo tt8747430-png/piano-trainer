@@ -6,7 +6,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     composer: Valer Bogdan             the name printed at the right, under the title
     lyricist: Valentin Popovici        the name printed at the left (the words' author); in both, ` / ` starts a new
                                        line (a credit printed on several)
-    subtitle: Cor mixt (SATB)          the line printed under the title
+    subtitle: Cor mixt (SATB)          the line printed under the title (`-`: the file's, which the sheet does not
+                                       print, left out)
     same-as: 089. Aleluia              a collection's copy of a numbered song: no score is made here (build skips it)
     alone: Alto                        all there is of the song is one voice's file, its sheet printed from it: no
                                        score is made (Colinde's "O noapte sfanta")
@@ -88,7 +89,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        marks as printed: a dynamic (pp p mp mf f ff), a hairpin (< or > with its
                                        length in whole notes) at a bar (+ where in the bar), a fermata over every
                                        voice at that point (fermata/Bass: over that voice alone), a tenuto on every
-                                       voice's note there (tenuto/Bass: that voice's), a bold italic text
+                                       voice's note there (tenuto/Bass: that voice's), a bold italic text, a
+                                       breath mark (the sheet's comma) after the note before that point (5+3/4 breath)
     hide-staff: Tenor 25-32            a voice's staff left out in those bars (an empty staff, as the sheet has it)
     untie: Bass 38                     a tie the file has and the sheet does not, in that voice's bars (commas)
     slur: Alto 13+1/2 +1/8, ...        a slur the sheet prints for a voice that sings words printed elsewhere
