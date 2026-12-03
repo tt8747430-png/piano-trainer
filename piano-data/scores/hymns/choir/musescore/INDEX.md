@@ -26,7 +26,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
 | Mixed choir | 115 | 115 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Men's choir | 41 | 31 | 0 | 0 | 0 | 10 | 0 | 0 |
+| Men's choir | 41 | 32 | 0 | 0 | 0 | 9 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
 
@@ -172,7 +172,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 18 | Unde vei fi | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 19 | Viata aceasta pe pamant | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 20 | Exista Dumnezeu | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 21 | Cu Domnul să mergem | No MuseScore | – | – | – | – | – | 1 |  |  | – |
+| 21 | Cu Domnul să mergem | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 22 | Prin har mântuit | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 23 | Cand eram ratacit | Done: a part per voice | – | – | – | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 |  | – |
 | 24 | Dar a-nviat | Done: a part per voice | 4 | 2 staves, voices 2/2, 32 bars, `Dar a-nviat.mscz`, 2 chords | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 | 1 | piano |
