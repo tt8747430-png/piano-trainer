@@ -371,13 +371,11 @@ function CategoryStrip({
 }
 
 /**
- * The editor's panel at the sheet's side from 48rem (its canvas, Flat's web panel), its left or
- * right as Note input says: the selection strip at its head, then every section stacked in one
- * scroll; a sign tapped on the score scrolls to its section. Never over the music. In the laptop's
- * rail it is the Notation panel (R74, EditorLaptop's `PANEL_NOT`): no strip, the toolbar above the
- * score holding the note input its sections then leave out.
+ * The editor's panel at the sheet's side from 48rem below a laptop (its canvas, Flat's web panel),
+ * its left or right as Note input says: the selection strip at its head, then every section stacked
+ * in one scroll; a sign tapped on the score scrolls to its section. Never over the music.
  */
-export function EditorPanel({ strip = true }: { strip?: boolean }) {
+export function EditorPanel() {
   const { t } = useTranslation('editor')
   const { takes } = useScoreEditorContext()
   const [category, choose] = useCategory()
@@ -385,24 +383,39 @@ export function EditorPanel({ strip = true }: { strip?: boolean }) {
   const onScroll = useSectionInSight(box, category, choose)
   return (
     <MotionConfig reducedMotion="user">
-      <section aria-label={t('panel.label')} className="flex min-h-0 flex-1 flex-col">
-        {strip ? <SelectionStrip className="border-b border-hairline py-2 ps-4 pe-2" /> : null}
+      <section aria-label={t('panel.label')} className="flex min-h-0 flex-col">
+        <SelectionStrip className="border-b border-hairline py-2 ps-4 pe-2" />
         <fieldset
           ref={box}
           disabled={takes.stage !== 'idle'}
           onScroll={onScroll}
-          className={cn(
-            'relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 pb-6',
-            strip ? 'pt-4' : 'pt-3',
-          )}
+          className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 pt-4 pb-6"
         >
-          <ToolbarHere value={!strip}>
-            <Laid form="grid">
-              <Sections />
-            </Laid>
-          </ToolbarHere>
+          <Laid form="grid">
+            <Sections />
+          </Laid>
         </fieldset>
       </section>
+    </MotionConfig>
+  )
+}
+
+/**
+ * The palette's sections in the laptop's Notation panel (R74, EditorLaptop's `ED_SECTIONS`): each a
+ * fold by its head, the toolbar's note input left out of them, as the board's sections leave out
+ * the toolbar's tools; the panel scrolls them.
+ */
+export function NotationSections() {
+  const { takes } = useScoreEditorContext()
+  return (
+    <MotionConfig reducedMotion="user">
+      <fieldset disabled={takes.stage !== 'idle'} className="flex flex-col gap-5">
+        <ToolbarHere value>
+          <Laid form="grid">
+            <Sections />
+          </Laid>
+        </ToolbarHere>
+      </fieldset>
     </MotionConfig>
   )
 }

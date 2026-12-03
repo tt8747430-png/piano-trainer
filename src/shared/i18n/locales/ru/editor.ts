@@ -1,6 +1,15 @@
 import type { LocaleResources } from '../../types'
 
 export const editor: LocaleResources['editor'] = {
+  accompany: {
+    title: 'Аккомпанемент',
+    where: 'Где записать',
+    bar: 'Такт {{n}}',
+    phrase: 'Фраза {{n}}',
+    song: 'Вся песня',
+    written: '{{pattern}}: записано в {{where}}',
+    wholeSong: 'всю песню',
+  },
   play: 'Сыграть',
   stop: 'Стоп',
   undo: 'Отменить',

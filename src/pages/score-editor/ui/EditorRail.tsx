@@ -29,7 +29,7 @@ import { ViewPanel } from '@/widgets/score-view-menu'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import type { EditorPanel } from '../model/edit-search'
 import { useEditorStaves } from '../model/use-editor-staves'
-import { EditorPanel as NotationPanel } from './EditorPalette'
+import { NotationPanel } from './NotationPanel'
 import { InstrumentsPanel } from './InstrumentsPanel'
 import { LayoutPanel } from './LayoutPanel'
 
@@ -167,9 +167,7 @@ export function EditorRail({
           />
         </RailPanel>
       ) : panel === 'notation' ? (
-        <RailPanel title={t('rail.notation')} onFold={fold} flush>
-          <NotationPanel strip={false} />
-        </RailPanel>
+        <NotationPanel title={t('rail.notation')} onFold={fold} />
       ) : panel === 'instruments' ? (
         <RailPanel title={t('rail.instruments')} onFold={fold}>
           <InstrumentsPanel />

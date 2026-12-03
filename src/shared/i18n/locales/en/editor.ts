@@ -1,4 +1,13 @@
 export const editor = {
+  accompany: {
+    title: 'Accompaniment',
+    where: 'Where it is written',
+    bar: 'Bar {{n}}',
+    phrase: 'Phrase {{n}}',
+    song: 'Whole song',
+    written: '{{pattern}} written in {{where}}',
+    wholeSong: 'the whole song',
+  },
   play: 'Play',
   stop: 'Stop',
   undo: 'Undo',

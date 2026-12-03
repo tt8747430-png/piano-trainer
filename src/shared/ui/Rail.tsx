@@ -113,15 +113,12 @@ export function RailPanel({
   title,
   back,
   onFold,
-  flush = false,
   children,
 }: {
   title: ReactNode
   /** A page pushed in the panel: its Back, before the title (Flat's PanelStack). */
   back?: ReactNode
   onFold(): void
-  /** A body that scrolls and pads itself (the editor's Notation, its sections kept in sight). */
-  flush?: boolean
   children: ReactNode
 }) {
   const { t } = useTranslation('common')
@@ -148,12 +145,7 @@ export function RailPanel({
           <ChevronsLeft aria-hidden className="size-5" strokeWidth={2} />
         </button>
       </header>
-      <div
-        className={cn(
-          'flex min-h-0 flex-1 flex-col',
-          !flush && 'gap-4 overflow-y-auto px-4 pt-3 pb-6',
-        )}
-      >
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-3 pb-6">
         {children}
       </div>
     </section>
