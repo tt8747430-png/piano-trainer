@@ -1,0 +1,10 @@
+# From "Dar a-nviat.pdf" (the choir's MuseScore 3 print of its file, one page). Its tenors are on a plain treble,
+# read with the house's 8 below; its first line leaves the empty lower staff out. The second ending's first beat
+# (bar 26) holds "veci" from bar 22 and prints no syllable, as the parts leave it.
+file: Dar a-nviat.mscz
+title: 24 Dar a-nviat !
+subtitle: COR BĂRBĂTESC
+bar-numbers: every
+hide-empty-staves: all
+beams
+systems: 1 8 15 21 26

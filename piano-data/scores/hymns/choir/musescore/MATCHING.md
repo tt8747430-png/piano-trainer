@@ -762,3 +762,10 @@ by hand.
 - **A slur over a held syllable shorter in the file.** Men's 23, bars 23-24: every voice holds "cat." under one slur to
   bar 24's last note, but the file ends the second tenors' slur in bar 23 and the baritones' and basses' on bar 24's
   first beat (the basses' tied C under it): `slur:` lines from the same notes replace them.
+- **A Coda's sign typed in a text font.** Men's 24's file writes its "Coda" mark as the music font's private character
+  for the sign (U+E048) in Franklin Gothic, which printed as a stray letter ("ǒCoda"); a mark's sign written so is
+  drawn from the music font (`engrave.marker_signs`).
+- **A dotted slur taken for a solid one in the parts.** Men's 24, bar 14: verse 1 sings "a, Fi-" on two eighths where
+  verse 2 holds "vi-" under a dotted slur; only dashed slurs counted as holding in some verses, so the Tenor 2 and
+  Bass parts held "a," and lost "Fi-", and their slur came out solid. A dotted slur is broken like a dashed one, and a
+  part keeps its line type (`slurs.slur_pairs`).

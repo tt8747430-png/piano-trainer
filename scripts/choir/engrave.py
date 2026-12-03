@@ -349,6 +349,7 @@ def layout_mscx(score, spec):
     instrument_texts(staffs)
     doubled_system_texts(staffs)
     repeat_marks(staffs)
+    marker_signs(staffs)
     if not spec.get('beams'):
         for i, st in enumerate(staffs):
             unbeam([st], sung_bars(staffs, spec, i), beamed_from(staffs, spec, i))
@@ -555,6 +556,34 @@ def repeat_marks(staffs):
                     if st is staffs[0]:
                         at = next((i for i, x in enumerate(m) if x.tag == 'voice'), len(m))
                         m.insert(at, mark)
+
+
+SMUFL_SIGNS = {'\ue047': 'segno', '\ue048': 'coda'}
+
+
+def marker_signs(staffs):
+    """A file's segno or Coda mark whose sign is a music font's character typed into its words in a text font (men's
+    24's "\ue048Coda" in Franklin Gothic, printed as a stray letter): the sign from the music font, the words after it
+    in the house's font."""
+    for st in staffs:
+        for m in st.findall('Measure'):
+            for mk in m.findall('Marker'):
+                el = mk.find('text')
+                words = ''.join(el.itertext()) if el is not None else ''
+                sign = next((s for c, s in SMUFL_SIGNS.items() if c in words), None)
+                if sign is None:
+                    continue
+                for c in SMUFL_SIGNS:
+                    words = words.replace(c, '')
+                for child in list(el):
+                    el.remove(child)
+                el.text = None
+                sym = ET.SubElement(el, 'sym')
+                sym.text = sign
+                sym.tail = words.strip()
+                fam = mk.find('family')
+                if fam is not None:
+                    mk.remove(fam)
 
 
 def dash(score, spec):

@@ -175,7 +175,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 21 | Cu Domnul să mergem | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 22 | Prin har mântuit | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 23 | Cand eram ratacit | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 24 | Dar a-nviat | Done: a part per voice | 4 | 2 staves, voices 2/2, 32 bars, `Dar a-nviat.mscz`, 2 chords | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 | 1 | piano |
+| 24 | Dar a-nviat | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 1 | – |
 | 25 | Când privesc marea lucrare | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 17 bars, `25. Când privesc marea lucrare.mscz` | no | Piano, Piano, Piano 1, Piano 1 | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |
 | 26 | Ma va ridica (4 subfolders) | Done: a part per voice | 14 | 2 staves, voices 2/2, 57 bars, `Ma va ridica.mscz`, 5 chords | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 6 | 1 | 3 | piano |
 | 28 | Vino acasa degrab | Done: a part per voice | 2 | 2 staves, voices 2/2, 64 bars, `Vino acasa degrab.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 | 2 | piano |

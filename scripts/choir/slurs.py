@@ -10,13 +10,13 @@ from engrave import chord_lengths
 
 def add_slur(first, last, length, dashed=False):
     """A slur from one chord to another `length` (whole notes) later: MuseScore writes its start in the first and
-    its end in the last."""
+    its end in the last; `dashed` draws it broken, dashed or as the line type it names ('1' dotted, men's 24)."""
     for c, kind, frac in ((first, 'next', length), (last, 'prev', -length)):
         sp = ET.Element('Spanner', type='Slur')
         if kind == 'next':
             slur = ET.SubElement(sp, 'Slur')
             if dashed:
-                ET.SubElement(slur, 'lineType').text = '2'
+                ET.SubElement(slur, 'lineType').text = dashed if isinstance(dashed, str) else '2'
         loc = ET.SubElement(ET.SubElement(sp, kind), 'location')
         ET.SubElement(loc, 'fractions').text = f'{frac.numerator}/{frac.denominator}'
         c.insert(0, sp)
@@ -182,14 +182,16 @@ def drop_slurs(staffs, bars):
 
 
 def slur_pairs(staff, voice, dashed=False):
-    """A voice's slurs as (start, end) moments; with `dashed`, (start, end, whether it is drawn dashed)."""
+    """A voice's slurs as (start, end) moments; with `dashed`, (start, end, its broken line's type or None): dotted
+    as well as dashed (men's 24, bar 14), a slur that holds in some verses only."""
     out = []
     for el, t, k in staff_events(staff, voice):
         for sp in el.findall("Spanner[@type='Slur']"):
             nx = sp.find('next/location/fractions')
             if nx is not None:
                 end = t + Fraction(nx.text)
-                out.append((t, end, sp.findtext('Slur/lineType') == '2') if dashed else (t, end))
+                broken = sp.findtext('Slur/lineType') if sp.findtext('Slur/lineType') in ('1', '2') else None
+                out.append((t, end, broken) if dashed else (t, end))
     return out
 
 
