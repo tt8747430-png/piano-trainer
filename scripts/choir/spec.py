@@ -34,6 +34,10 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     lyrics-size: 10                    the words' size in points, only where the house size does not fit
     line-hyphens                       a hyphen before a word's syllable that starts a line, where the sheet prints
                                        one (a MuseScore 4.5 print: men's 36)
+    no-courtesy-times                  no time signature at a line's end before a change at the next line's start,
+                                       where the sheet prints none (song 7, bar 90)
+    changes-after-repeats              a time or key change after a repeat's closing barline, as printed (song 7,
+                                       bar 107), not before it
     count-pickup                       the sheet numbers its pickup as bar 1 (bars here follow the sheet)
     clear-dynamics                     the file's dynamics and hairpins left out (the sheet prints none, or only `marks:`)
     pickup                             the file's first bar is a pickup the sheet leaves unnumbered (`@0` here)
@@ -415,6 +419,10 @@ def read(song_dir):
             spec['count_pickup'] = True
         elif key == 'line-hyphens':
             spec['line_hyphens'] = True
+        elif key == 'no-courtesy-times':
+            spec['no_courtesy_times'] = True
+        elif key == 'changes-after-repeats':
+            spec['changes_after_repeats'] = True
         else:
             raise SystemExit(f'{path}: cannot read: {line}')
     return spec

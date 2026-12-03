@@ -27,6 +27,12 @@ def values(spec=None):
         v['lyricsOddFontSize'] = v['lyricsEvenFontSize'] = spec['lyrics_size']
     if spec.get('line_hyphens'):
         v['lyricsShowDashIfSyllableOnFirstNote'] = '1'
+    if spec.get('no_courtesy_times'):
+        # no time signature at a line's end before a change on the next line (song 7, bar 90)
+        v['genCourtesyTimesig'] = '0'
+    if spec.get('changes_after_repeats'):
+        # a change of time after the repeat's closing barline (song 7, bar 107)
+        v['changesBeforeBarlineRepeats'] = '0'
     if spec.get('bar_numbers') == 'none':
         # a sheet that numbers no bar (men's 13)
         v['showMeasureNumber'] = '0'
