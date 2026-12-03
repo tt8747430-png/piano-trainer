@@ -598,3 +598,11 @@ by hand.
   and "Ce". A dashed slur holds in some verses only, so it holds no note by itself in a part; each verse's words there
   come from the voice the part moves with (`parts.part_words`). Mixed songs 48, 55, 63 and 78 gained their syllables
   the same way (song 48's altos "Doam-ne", "ma-re" where verse 4 holds "mari").
+- **A voice's own words after a unison.** Men's song 5, bar 12: the basses sing "vi," in unison with the baritones
+  (`u:`, so the note is not in the basses' voice) and then their own "lo-vi"; written `* lo -- vi`, the `*` passed
+  their first own note and the words fell a beat late, in the score and the Bass part. A `*` passes only a note the
+  voice itself holds, never a `u:`.
+- **Beams on one staff only.** Men's song 5, bar 23: the tenors beam "Dum-ne" in pairs while the baritones below flag
+  theirs; `beamed: 23 upper` beams the upper staff alone, and `beat-beams` groups them by the beat, as printed.
+- **Voices in no file, and a file's bar that is three.** Men's song 5's files hold only the baritones and basses, an
+  octave high, with the sheet's bars 19-21 as one long bar: every voice is written in, the tenors read from the sheet.

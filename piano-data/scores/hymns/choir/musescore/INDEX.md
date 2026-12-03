@@ -26,7 +26,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
 | Mixed choir | 115 | 115 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Men's choir | 41 | 23 | 0 | 0 | 3 | 15 | 0 | 0 |
+| Men's choir | 41 | 24 | 0 | 0 | 2 | 15 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
 
@@ -156,7 +156,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 2 | E plin de miraje pământul | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 3 | Vino la cruce | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 4 | Suntem mântuiți | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 5 | Sprijin în clipa grea | Single voices only, no full score | – | – | – | – | Baritone, Bass | 1 |  |  | – |
+| 5 | Sprijin în clipa grea | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 6 | Când pace noi spunem | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 7 | Domnului voi cânta - Psalmul 9 (1 subfolders) | Done: a part per voice | 1 | 2 staves, voices 2/2, 16 bars, `7. Psalmul 9 - Domnului voi cânta.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |
 | 8 | Văd doar cenușă | No MuseScore | – | – | – | – | – | 1 |  |  | – |

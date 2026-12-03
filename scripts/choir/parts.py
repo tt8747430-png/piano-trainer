@@ -512,7 +512,7 @@ def apply(files, spec):
         marks(main, part, track)
         articulations(main, part, track)
         if not spec.get('beams'):
-            unbeam([part], sung_bars(main, spec))
+            unbeam([part], sung_bars(main, spec, track // 4))
         if spec['hide_tempo']:
             for tempo in score.iter('Tempo'):
                 hide(tempo)

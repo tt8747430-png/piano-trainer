@@ -329,7 +329,8 @@ def layout_mscx(score, spec):
         v.insert(at, st)
     repeat_marks(staffs)
     if not spec.get('beams'):
-        unbeam(staffs, sung_bars(staffs, spec))
+        for i, st in enumerate(staffs):
+            unbeam([st], sung_bars(staffs, spec, i))
     if spec.get('brace') or spec.get('bracket'):
         # one brace (`brace`) or one bracket (`bracket`: where the file's own brace is not printed) over the staves
         defs = [st for part in score.findall('Part') for st in part.findall('Staff')]
@@ -480,10 +481,10 @@ def dash(score, spec):
                             lt.text = '2'
 
 
-def sung_bars(staffs, spec=None):
+def sung_bars(staffs, spec=None, staff=None):
     """The bars some staff sings in (a bar sung by one voice is sung by all), and the bars the sheet prints as sung
     though it gives them no words (`flagged:`, a choir humming); less the bars it beams (`beamed:`, a melisma's
-    eighths beamed as printed)."""
+    eighths beamed as printed), and those it beams on this staff alone (`beamed: 23 upper`)."""
     sung = {k for st in staffs for k, m in enumerate(st.findall('Measure')) if m.find('.//Lyrics') is not None}
     if spec and spec.get('flagged'):
         nums = bar_numbers(staffs[0].findall('Measure'), spec.get('count_pickup'))
@@ -491,6 +492,9 @@ def sung_bars(staffs, spec=None):
     if spec and spec.get('beamed'):
         nums = bar_numbers(staffs[0].findall('Measure'), spec.get('count_pickup'))
         sung -= {k for k, n in enumerate(nums) if n in spec['beamed']}
+    if spec and staff is not None and spec.get('beamed_on', {}).get(staff):
+        nums = bar_numbers(staffs[0].findall('Measure'), spec.get('count_pickup'))
+        sung -= {k for k, n in enumerate(nums) if n in spec['beamed_on'][staff]}
     return sung
 
 

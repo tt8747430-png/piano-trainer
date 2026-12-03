@@ -43,6 +43,7 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        them (Sprijin mi-e Hristos: the men under the women's verse 3, a line of
                                        their own that no other voice's syllables fit)
     beamed: 4, 8                       sung bars whose eighths the sheet beams (a melisma), beamed as MuseScore groups them
+                                       (`23 upper`: on the upper staff only, `lower` the lower)
     unslurred: 1-21                    bars where the sheet draws no slur over a held syllable (its beams show it): none
                                        is made there, in the score or a part (a `slur:` line still draws one)
     below: 24-27                       bars where the file sets its words above their staff and the sheet prints
@@ -303,8 +304,14 @@ def read(song_dir):
                 spec.setdefault('wordless', {}).setdefault(name, set()).update(bars)
         elif key in ('flagged', 'beamed', 'unslurred', 'below'):
             for item in value.split(','):
-                a, _, b = item.strip().partition('-')
-                spec.setdefault(key, set()).update(range(int(a), int(b or a) + 1))
+                item, _, where = item.strip().partition(' ')
+                a, _, b = item.partition('-')
+                bars = range(int(a), int(b or a) + 1)
+                if key == 'beamed' and where:
+                    # beamed on one staff only (`23 upper`: men's 5, the tenors beam where the baritones flag)
+                    spec.setdefault('beamed_on', {}).setdefault(('upper', 'lower').index(where), set()).update(bars)
+                else:
+                    spec.setdefault(key, set()).update(bars)
         elif key == 'dashed':
             spec['dashed'] = [(int(b.partition(':')[0]), b.partition(':')[2] or None) for b in value.split()]
         elif key == 'segno':
