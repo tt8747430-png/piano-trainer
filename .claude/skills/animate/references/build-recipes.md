@@ -2,7 +2,9 @@
 
 Ready-to-build implementations for the cases that come up most. Start from the recipe, then adapt — don't rebuild from scratch.
 
-Curves are the `--ease-out`, `--ease-in-out`, and `--ease-drawer` tokens defined in SKILL.md.
+Curves are the `--ease-out`, `--ease-in-out`, and `--ease-drawer` tokens defined in [standards.md](standards.md#easing).
+
+> **piano-trainer:** the app's own values win over every recipe here: one curve, `--ease-out` (`cubic-bezier(0.22, 1, 0.36, 1)`), its measured durations, only `transform` and `opacity` ([SKILL.md](../SKILL.md#where-piano-trainers-rules-win)). Each recipe below notes where it differs.
 
 ---
 
@@ -23,6 +25,8 @@ Any pressable element. Instant feedback that the interface heard the user.
 `scale()` scales children too — the label and icons come along, which is what makes it read as a physical press.
 
 No hover gating needed here: `:active` is a real press on touch. Gate any `:hover` styling separately.
+
+> **piano-trainer:** buttons and chips animate colour alone and never move when pressed; only the floating actions keep their press, `active:scale-96` (`DESIGN.md`, Motion).
 
 ---
 
@@ -46,6 +50,8 @@ Scales out of its trigger, not out of thin air.
 ```
 
 The `transform-origin` is the whole point — the panel should look like it came out of the thing you clicked.
+
+> **piano-trainer:** a popover, menu or select grows from 0.97 in 200ms and closes in 150ms; menus stand 6 from their button (`DESIGN.md`, Motion).
 
 ---
 
@@ -75,6 +81,8 @@ Same shape as a popover, faster, plus the detail most implementations miss.
 
 The initial delay prevents accidental activation. After that, skipping both the delay and the animation makes the whole toolbar feel faster.
 
+> **piano-trainer:** a tooltip grows from 0.98 in 120ms and closes in 100ms (`DESIGN.md`, Motion).
+
 ---
 
 ## Modal
@@ -102,6 +110,8 @@ The one popover that stays centered.
 
 Animate the backdrop's opacity alongside it so they read as one surface.
 
+> **piano-trainer:** a dialog grows from 0.98 in 200ms and closes in 150ms (`DESIGN.md`, Motion).
+
 ---
 
 ## Drawer / sheet
@@ -120,6 +130,8 @@ Animate the backdrop's opacity alongside it so they read as one surface.
 This is how Vaul hides a drawer before animating it in.
 
 Add drag and it becomes a gesture problem — see **Drag to dismiss** below.
+
+> **piano-trainer:** sheets rise on the iOS sheet curve in about 450ms and follow the finger; on a phone the editor's panel is a bottom sheet (`DESIGN.md`, Motion; `CLAUDE.md`).
 
 ---
 
@@ -150,6 +162,8 @@ useEffect(() => { setMounted(true); }, []);
 
 When toasts stack and the list reflows, the opacity change has to work against the height change. There's no formula for that pair — adjust until it feels right, then check it again the next day.
 
+> **piano-trainer:** a toast stays 6 seconds, paused under the pointer; it rises 16 into place as it fades in (500ms) and leaves 8 down, fading, in 200ms, never its whole height across the keys or the tab bar (`DESIGN.md`, Motion).
+
 ---
 
 ## Accordion / collapse
@@ -164,6 +178,8 @@ When toasts stack and the list reflows, the opacity change has to work against t
 ```
 
 Keep it short — this is one of the few animations that costs layout on every frame, so a long duration is expensive as well as sluggish. Measure the content height in JS (or use a headless primitive that supplies it) rather than animating to `auto`.
+
+> **piano-trainer:** never `width` or `height`; only `transform` and `opacity` move (`craft-details.md`, Motion).
 
 ---
 
@@ -192,6 +208,8 @@ For a list or grid the user sees occasionally — not for a list they scroll pas
 
 Stagger is decorative — it must never block interaction while it plays.
 
+> **piano-trainer:** no enter animation on first render and no motion on load (`craft-details.md`). For several elements moving together, see [choreograph.md](choreograph.md).
+
 ---
 
 ## Hold to confirm
@@ -216,6 +234,8 @@ For destructive actions where a plain click is too easy to fire by accident.
 
 `linear` is correct here — the fill is a progress indicator, and progress shouldn't ease.
 
+> **piano-trainer:** hold-to-delete does not apply: a loss that can be undone happens at once with Undo; one that cannot asks through `ConfirmDialog` (`CLAUDE.md`; `craft-details.md`).
+
 ---
 
 ## Tab indicator with a color transition
@@ -232,6 +252,8 @@ Duplicate the tab list. Style the copy as the active state — different backgro
 ```
 
 The text and background change together, in perfect sync, because they're one element being revealed rather than two colors being interpolated.
+
+> **piano-trainer:** `clip-path` is not animated here; only `transform` and `opacity` move (`DESIGN.md`, Motion).
 
 ---
 
@@ -251,6 +273,8 @@ Marketing surfaces only. Don't do this to functional UI a user visits daily.
 ```
 
 Trigger with `IntersectionObserver`, or Motion's `useInView` with `{ once: true, margin: "-100px" }`. Fire it once — re-animating on every scroll-by is an interface fighting its reader.
+
+> **piano-trainer:** no motion on scroll (`craft-details.md`, instruction 4).
 
 ---
 
@@ -287,6 +311,8 @@ Settle with a spring so an interrupted drag keeps its velocity:
 { type: "spring", duration: 0.5, bounce: 0.2 }
 ```
 
+> **piano-trainer:** springs do not apply; sheets follow the finger and settle on the iOS sheet curve (`craft-details.md`, Where the app's own rules differ).
+
 ---
 
 ## Masking a crossfade that won't settle
@@ -307,6 +333,8 @@ When two states overlap visibly during a transition and no amount of easing or d
 ```
 
 Without blur the eye reads two distinct objects swapping. Blur blends them into one perceived transformation. Keep it under 20px — heavy blur is expensive, especially in Safari.
+
+> **piano-trainer:** `filter` is not animated here, and never a large blur (`DESIGN.md`; `craft-details.md`).
 
 ---
 

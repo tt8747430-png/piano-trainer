@@ -1,9 +1,3 @@
----
-name: animation-vocabulary
-description: Reverse-lookup glossary that turns a vague description of a web animation or motion effect into its exact term ("the bouncy thing when a popover opens" → Pop in; "the iOS rubber-band scroll" → Rubber-banding). Use when the user asks "what's it called when…", or describes a motion effect without knowing its name and wants the right word to prompt an AI or designer with. For naming an effect, not designing or building one.
-disable-model-invocation: true
----
-
 # Animation Vocabulary
 
 ## Initial Response
@@ -64,7 +58,7 @@ Output:
 
 ## Glossary
 
-_A curated snapshot mirroring the project's `/vocabulary` page; keep the two in sync when either changes._
+_A curated snapshot mirroring the project's `/vocabulary` page; keep the two in sync when either changes._ (The project is Emil Kowalski's upstream site, github.com/emilkowalski/skills; piano-trainer has no such page.)
 
 ### Entrances & Exits — how elements appear and disappear
 - **Fade in / Fade out** — Element appears or disappears by changing opacity.

@@ -54,6 +54,10 @@ refactors); only security, keys, accounts and hosting are left untouched.
 - Tasks are mostly independent — the same precondition as
   superpowers:subagent-driven-development.
 
+> **Repo rule:** plans here always run inline with this skill; `subagent-driven-development`, `using-superpowers` and
+> `finishing-a-development-branch` were removed (2026-11-13) and the superpowers plugin is off (`practices.md`, Outside
+> skills). Its `sdd-workspace`, `review-package` and `task-brief` scripts live in this skill's `scripts/`.
+
 A fully specified plan makes inline execution transcription plus testing:
 it runs well on a mid-tier session model, and the one place the most
 capable model earns its cost is the final review, which this skill
@@ -114,6 +118,9 @@ superpowers:using-git-worktrees to create one or verify the existing one.
 Never start implementation on a main/master branch without your human
 partner's explicit consent.
 
+> **Repo rule:** no worktrees; work on the session branch (`practices.md`, Outside skills: "No pull requests, no
+> worktrees for your own work").
+
 Conversation memory does not survive compaction. An inline executor that
 loses its place re-implements tasks whose commits already exist — the same
 failure as a controller re-dispatching them, paid for in your own context.
@@ -125,7 +132,7 @@ The workspace and ledger are shared with superpowers:subagent-driven-development
 and the new one resumes from the same ledger.
 
 - Each plan owns a workspace: at skill start, run
-  `../subagent-driven-development/scripts/sdd-workspace PLAN_FILE` — it
+  `scripts/sdd-workspace PLAN_FILE` — it
   prints the plan's git-ignored directory
   (`<repo-root>/.superpowers/sdd/<plan-basename>/`), home to every
   artifact for THIS plan: ledger, briefs, review packages. Another plan's
@@ -152,6 +159,9 @@ rulings made without one are provisional.
 before Task 1. It governs every step of every task below; a plan whose
 steps already say "write the failing test first" does not exempt you
 from reading it.
+
+> **Repo rule:** read it as `tdd`, the one TDD skill here; in a loop or a refactor no tests are written or run (`owner-way`,
+> Loops and refactors).
 
 Before Task 1, scan the plan for conflicts between tasks. The plan's
 Interfaces blocks tell you where to look: for every task that consumes
@@ -235,13 +245,13 @@ mark the todo complete and take the next task.
 
 ## Final Review
 
-Run `../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD`
+Run `scripts/review-package PLAN_FILE MERGE_BASE HEAD`
 (MERGE_BASE = the commit the branch started from, e.g.
 `git merge-base main HEAD`) and review from the file it prints.
 
 **With a subagent tool:** dispatch the reviewer on the most capable
 available model — the whole-branch review is a judgment task — using
-superpowers:requesting-code-review's
+`code-review`'s
 [code-reviewer.md](../code-review/references/code-reviewer.md), with the
 package path, the plan and spec paths, the plan's Review Focus section
 verbatim if it has one (the input classes and failure modes the plan's
@@ -304,6 +314,9 @@ plan's workspace directory — the git history is the record now. Sibling
 directories belong to other plans; leave them alone.
 
 Use superpowers:finishing-a-development-branch.
+
+> **Repo rule:** that skill was removed; finish with `owner-way` (How work runs, Commits and Merge): commit by path, push
+> the session branch, and reach `main` only after the full suite and build, or when the owner asks in a loop.
 
 ## Common Rationalizations
 

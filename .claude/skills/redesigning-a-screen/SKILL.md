@@ -152,10 +152,10 @@ source; installing one is the owner's decision.
 | John (Meta engineer): shipping a vibe-coded app (transcript) | QA by breaking it, the non-functional list |
 | A UI-design channel: "weirdly perfect" and "every UI concept" (transcripts, Figma files seen as thumbnails only) | edges, differentiated content, pictures over words, states on every control, emphasis as a difference, no cards in cards; one font, tight headings, dark depth by lighter cards |
 | A UI-design channel: the seven things every good UI has (transcript) | the seven questions: focal point, spacing scale, weight and colour, one accent, real content, matching details, motion from where the user acted |
-| ibelick/ui-skills `baseline-ui` (MIT) | empty states with one action, errors by the action, `dvh`, motion limits |
-| jakubkrehel/make-interfaces-feel-better (MIT) | corners, optical alignment, icons, hit areas, 10% review, findings table |
-| emilkowalski/skills `emil-design-eng`, `ui-cheatsheet` (MIT) | whether to animate by frequency, durations, origin-aware popovers |
-| benjitaylor/skills `stageshow` (MIT) | the five ways a canvas fails, the exacting designer's look |
+| ibelick/ui-skills `baseline-ui` (MIT), now in `ui-craft` | empty states with one action, errors by the action, `dvh`, motion limits |
+| jakubkrehel/make-interfaces-feel-better (MIT), now in `ui-craft` | corners, optical alignment, icons, hit areas, 10% review, findings table |
+| emilkowalski/skills `emil-design-eng`, `ui-cheatsheet` (MIT), now in `ui-craft` and `animate` | whether to animate by frequency, durations, origin-aware popovers |
+| benjitaylor/skills `stageshow` (MIT) | the five ways a canvas fails, the exacting designer's look; the skill removed 2026-12-03, its lessons kept here |
 | benjitaylor/agentation (PolyForm Shield) | removed 2026-11-13; the owner's screenshots do its job |
 | Articles: Chawla (trends), Nurkhon (design engineer), Malewicz (UI direction), Babich (DESIGN.md) | glass bars low-key, never hidden; every width between phone and laptop holds; components handed over with every state; tokens by role with when-not; no trend textures |
 | Nine design skills the owner pasted, written for Figma (source and licence not stated) | rewritten for the canvas and installed: `product-designer`, `screen-design`, `state-expander`, `phone-from-laptop`, `ux-writing`, `interface-review`, `spacing-audit`, `design-consistency`, `board-cleanup` |

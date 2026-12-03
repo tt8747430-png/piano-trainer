@@ -50,7 +50,7 @@ context, so load the one the task needs, and ask: would it change what I do next
 | Situation                                   | Skill                                                             |
 | ------------------------------------------- | ----------------------------------------------------------------- |
 | Any new code or bug fix                     | `tdd`                                                             |
-| A bug that survived a fix or is intermittent | `systematic-debugging`, `diagnosing-bugs`                        |
+| A bug that survived a fix or is intermittent | `systematic-debugging` (its diagnosis loop for hard bugs)        |
 | Anything visual                             | `impeccable` (below); `web-design-guidelines` for accessibility   |
 | A mockup or any published page              | `artifact-design`, `artifact-capabilities`                        |
 | A component in `shared/ui/primitives`       | `shadcn`, its CLI, never by hand                                  |
@@ -62,7 +62,7 @@ context, so load the one the task needs, and ask: would it change what I do next
 | A multi-task plan                           | `writing-plans`, run inline with `executing-plans`                |
 | A request with real choices left open       | `brainstorming`; `grill-with-docs` only when asked                |
 | About to say done                           | `verification-before-completion`                                  |
-| A large or risky change wanting fresh eyes  | `code-review` or `requesting-code-review`, never as a gate on every push |
+| A large or risky change wanting fresh eyes  | `code-review`, never as a gate on every push                      |
 | Findings from a reviewer                    | `receiving-code-review`                                           |
 | A merge conflict                            | `resolving-merge-conflicts`                                       |
 | A question needing primary sources          | `research`                                                        |
@@ -125,7 +125,7 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
   the session's branch, commit each task, and push to `main` after the gate (SKILL.md, Merge), or in a loop when the owner asks (SKILL.md, Loops and refactors). `executing-plans` and
   `writing-plans` run that way: plans beside the spec in `.scratch/<round>/plan/`, no execution question, no stop
   before a push, its final fresh reviewer only for a large or risky change.
-- **Every finding is fixed,** whatever its grade: no "deferred minors" (`executing-plans`, `requesting-code-review`).
+- **Every finding is fixed,** whatever its grade: no "deferred minors" (`executing-plans`, `code-review`).
 - **No questions in autonomous mode or a loop:** `brainstorming`, `tdd`'s seams, `receiving-code-review`'s clarifications,
   `systematic-debugging`'s "discuss before more fixes" and every `impeccable` reference's "Ask with the AskUserQuestion
   tool and wait" (`critique`, `distill`, `quieter`, `init`, `extract`, `overdrive`, `document`) take the recommendation
@@ -134,13 +134,13 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
 - **`grill-with-docs` is the one grilling skill,** its rules in its own file. Its glossary is `CLAUDE.md`'s "Words in
   code", and its ADRs are amended per area, never superseded by a new numbered one (`domain-modeling`'s format yields).
 - **Screens are shot through [testing](testing.md)'s harness;** `agent-browser` only for reference sites.
-- **Outside skills are read for their rules;** a scripted opening (`emil-design-eng`'s "I'm ready to help") is skipped.
-- **One motion-performance skill:** `animation-performance`; `fixing-motion-performance` was its duplicate.
+- **Outside skills are read for their rules;** a scripted opening (`ui-craft`'s Emil reference: "I'm ready to help") is skipped.
+- **One motion skill:** `animate` (its `performance.md` for frame budgets); one UI-craft skill: `ui-craft`.
 - **Skills load when they change what you do next,** not on a 1% chance; no "Using [skill]" announcement before the
   answer.
 - **Never stage with `git add .`** or deploy; hosting is the owner's. Never read `.env`.
 - **Nothing written outside its home:** no `docs/superpowers/`, `design-plans/`, `.ua/`, `MISSION.md`, questionnaires
-  or a new `DESIGN.md` (`impeccable`'s redesign, `create-design-md`); `DESIGN.md` is amended in place.
+  or a new `DESIGN.md` (`impeccable`'s redesign); `DESIGN.md` is amended in place.
 
 ## Agents
 

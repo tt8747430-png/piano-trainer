@@ -1,8 +1,3 @@
----
-name: animation-performance
-description: Keep web animations inside the frame budget — animate composite-only properties, keep motion off the main thread when the page is busy, and find the cause when an animation drops frames. Covers the layout/paint/composite pipeline, cheaper property swaps, CSS vs WAAPI vs requestAnimationFrame, Motion's hardware-accelerated path, React re-rendering per frame, inherited CSS variable recalculation, blur cost, and when `will-change` actually helps. Use when an animation is janky, choppy, stutters, or drops frames; when choosing which property to animate; when deciding between CSS and JS animation on performance grounds; or when reaching for `will-change` or GPU layers. For choosing easing, duration, or whether to animate at all use animate; for reviewing motion as a whole use review-animations.
----
-
 # Animation Performance
 
 ## Initial Response
@@ -13,7 +8,7 @@ When this skill is first invoked without a specific question, respond only with:
 
 Do not provide any other information until the user asks a question.
 
-A diagnostic skill. It does ONE thing: make motion land every frame. It does not pick easing or duration (that's `animate`), judge whether the motion should exist (that's `review-animations`), or handle React Native's threads (that's `animate-expo`). The question here is never "does it look right?" but "does each frame finish in time?".
+A diagnostic skill. It does ONE thing: make motion land every frame. It does not pick easing or duration (that's [build.md](build.md)), judge whether the motion should exist (that's [review.md](review.md)), or handle React Native's threads (that's `animate-expo`, not installed in this repo). The question here is never "does it look right?" but "does each frame finish in time?".
 
 ## Why This Matters
 
@@ -78,6 +73,8 @@ Every property enters this pipeline at one of three points, and the cost differs
 | Composite only | `transform`, `opacity`, and in current Chrome/Firefox also `filter`, `clip-path`, `background-color` | Cheapest. Browsers promote these to their own layer. |
 | Paint + composite | `box-shadow`, `border-radius`, `color` | No re-measuring, but a redraw every frame. |
 | Layout + paint + composite | `width`, `height`, `padding`, `margin`, `top`, `left`, `border-width` | Most expensive. One growing element can move everything around it. |
+
+> **piano-trainer:** only `transform` and `opacity` move; buttons and chips animate colour alone (`DESIGN.md`, Motion). The rest of the composite tier is not used for motion here.
 
 `transform` and `opacity` change how an element looks, not where it sits in the document flow, so nothing needs re-measuring. Anything else in the composite tier needs testing across browsers and devices; support is uneven.
 
@@ -156,6 +153,8 @@ const style = { transform: `translateY(${draggedDistance}px)` };
 CSS variables inherit, so changing one on a parent triggers style recalculation for every child. The more content, the slower each frame. Suspect this whenever a `transform` animation degrades as content grows.
 
 **Blur.** `filter: blur()` gets expensive fast, especially in Safari. Keep animated blur under 20px; 2–5px is enough to soften a crossfade.
+
+> **piano-trainer:** never animate a large blur, and `filter` is not animated at all (`craft-details.md`, Motion).
 
 ## `will-change`
 

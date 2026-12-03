@@ -236,8 +236,8 @@ Four videos (the channel's sponsor code reads "sided").
   and anything that jumps. Fix the worst first and film again. A check finds mistakes but not a boring idea, so watch
   it yourself.
 - **Feedback goes back into the skill,** so the next demo doesn't repeat the mistake.
-- For us, `stageshow` is the tool for the Explore and landing pages, and for any picture of the app in Learn or in
-  the store.
+- For us: `stageshow` was removed (2026-12-03); it draws marketing pictures, not app screens. A picture of the app
+  in Learn, Explore or the store is a shot of the real app.
 
 ## UX Peak: junior, mid, senior and staff (a list, then its filters)
 
@@ -321,10 +321,9 @@ make marketing video, not app screens, and some run large local models. The less
 - A skill that should run only when asked for gets `disable-model-invocation: true`.
 - Rules go stale and contradict each other; when a better model arrives, try removing instructions first.
 - Audit regularly: skills unused or overlapping, `CLAUDE.md` pointing to places that moved, rules that contradict.
-- Applied here (2026-11-07): ten of the installed skills now run only when called by name. They are `stageshow`,
-  `agentation`, `agentation-self-driving`, `ask-sonner`, `animation-vocabulary`, `fixing-metadata`,
-  `create-canvas`, `component-canvas`, `create-design-md` and `ui-skills-root`. `prototype-variants` and
-  `pick-ui-library` were already so.
+- Applied here: on 2026-11-07 ten installed skills were set to run only when called; on 2026-11-13 and 2026-12-03
+  the unused ones were removed and the overlapping ones merged (`animate`, `ui-craft`), the list in
+  `.claude/skills/SOURCES.md`.
 
 (A data-structures video, sponsored by InsForge, has nothing for design and is not used.)
 
@@ -346,7 +345,7 @@ A tool for research, not a design lesson. Kept for how this repo's sessions fetc
 
 ## Kevin (AI and tech explainers): Matt Pocock's agent skills, v1.3 (transcript)
 
-How the work is run, not how a screen looks. The repo already carries most of these skills (`grilling`, `prototype`,
+How the work is run, not how a screen looks. The repo already carries most of these skills (`grill-with-docs`, `prototype`,
 `tdd`, `code-review`, `domain-modeling`, `research`).
 
 - **The agent fills every gap with a guess.** One sentence from the owner ("improve the hands") hides a tree of
@@ -354,7 +353,7 @@ How the work is run, not how a screen looks. The repo already carries most of th
   the owner's.
 - **Grill before building, when rounds keep bouncing.** After two rejections of the same part, stop drawing: put the
   open decisions to the owner with a recommended answer each, the parent decision first, and build only when they
-  are settled. `grilling` (v1.3) asks every open question whose parent is settled in one numbered round.
+  are settled. `grill-with-docs` (v1.3's `grilling`, folded in) asks every open question whose parent is settled in one numbered round.
 - **What cannot be settled by talking gets a prototype:** a few versions that look nothing alike, to click and pick
   from; the canvas is that, but with the variants side by side, not one guess per round.
 - **Keep the glossary:** one line per term and the words to avoid (`CLAUDE.md`'s "Words in code", the avoid-words
@@ -363,8 +362,8 @@ How the work is run, not how a screen looks. The repo already carries most of th
   and against the standards.
 - **Retro before the chat is cleared:** what the agent struggled with becomes a check where a machine can spot it,
   an instruction where it is a judgment; the owner picks which to keep (the feedback log is this).
-- **Installed 2026-11-09** at the owner's word: the v1.3 set (`INSTALLED-FROM-VIDEOS.md`). `implement-spec` (one agent
-  per ticket) is an allowed exception to working inline when its job fits (`owner-way`).
+- **Installed 2026-11-09** at the owner's word: the v1.3 set (`.claude/skills/SOURCES.md`); the ticket skills (`implement-spec`,
+  `to-tickets`) were removed with the issue tracker they need.
 
 ## A UI-design channel: the seven things every good UI has (transcript, 2026-11-10)
 

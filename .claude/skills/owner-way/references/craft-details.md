@@ -3,7 +3,8 @@
 Distilled 2026-11-07 from the video transcripts in `redesigning-a-screen/references/lessons-from-videos.md` and the
 design-engineering skills shown in Tim Gabe's "Why People Trust Products That Look Made
 With Care": ibelick/ui-skills `baseline-ui` (MIT), jakubkrehel/make-interfaces-feel-better (MIT), emilkowalski/skills
-`emil-design-eng` and `ui-cheatsheet` (MIT), benjitaylor/skills `stageshow` (MIT). Only what fits Piano Trainer is kept.
+`emil-design-eng` and `ui-cheatsheet` (MIT), benjitaylor/skills `stageshow` (MIT); all but `stageshow` are now in `ui-craft`
+and `animate`. Only what fits Piano Trainer is kept.
 `DESIGN.md` and the owner's rulings win where they differ; the differences are listed at the end. Read before any screen,
 beside `ui-and-mockups.md` and `impeccable`.
 
@@ -105,19 +106,19 @@ follow, not a trend to note; `DESIGN.md` and the rulings still win.
   only the floating actions keep their press (`active:scale-96`).
 - **Depth:** cards separate by their lighter paper and a 1px ring, never a shadow, as the boards draw them;
   shadows belong to what floats (`DESIGN.md`).
-- **Letter-spacing:** `baseline-ui` forbids changing it; the boards tighten large titles (-0.01em, a tempo's figures
+- **Letter-spacing:** `ui-craft`'s baseline forbids changing it; the boards tighten large titles (-0.01em, a tempo's figures
   -0.03em), and `seven-questions` (large headings tighten 2 to 3%) stands over the ban.
-- **Motion values:** `animate`, `emil-design-eng` and `review-animations` share one table (curves, durations, press
+- **Motion values:** `animate` (its `standards.md`) and `ui-craft` share one table (curves, durations, press
   0.97, reduced motion "gentler, not zero"). The app overrides four rows: its one curve is `--ease-out`
   `cubic-bezier(0.22, 1, 0.36, 1)` (`src/styles/theme.css`); sheets take about 450ms; buttons do not scale on press;
   under reduced motion every transition is instant. `impeccable`'s craft floor lets blur, clip-path, mask and shadow
-  animate: here only `transform` and `opacity` move (`DESIGN.md`). `apple-design`'s springs for everything touchable
+  animate: here only `transform` and `opacity` move (`DESIGN.md`). `ui-craft`'s Apple springs for everything touchable
   do not apply; the one curve does.
-- **Destructive actions:** `baseline-ui`'s AlertDialog for every destructive act and `emil-design-eng`'s
+- **Destructive actions:** `ui-craft`'s AlertDialog for every destructive act (baseline) and its
   hold-to-delete do not apply: what can be undone happens at once with Undo; only what cannot asks (`CLAUDE.md`).
-- **Defaults:** `baseline-ui`'s "no animation unless asked", Tailwind's default shadows and Base UI give way to
+- **Defaults:** `ui-craft`'s baseline "no animation unless asked", Tailwind's default shadows and Base UI give way to
   `DESIGN.md`'s motion, the `elevation-*` tokens and shadcn (`practices.md`).
-- **Zoom:** `mobile-native`'s "never disable zoom" yields to the installed app's zoom lock (`#standalone-boot`).
+- **Zoom:** `ui-craft`'s mobile-native "never disable zoom" yields to the installed app's zoom lock (`#standalone-boot`).
 
 ## Not adopted
 

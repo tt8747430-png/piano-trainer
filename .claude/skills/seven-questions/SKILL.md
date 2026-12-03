@@ -55,7 +55,7 @@ Source: a UI-design channel's video, "the seven things every good UI has" (trans
 
 - One radius per kind of surface; a nested element a little smaller, concentric with its container.
 - Borders 1px and subtle; shadows, on what floats, soft and layered, deeper by Night, never one heavy blur.
-- Icons one set, one size and stroke, sitting on the text's line (`make-interfaces-feel-better`). An icon in a 44px button is
+- Icons one set, one size and stroke, sitting on the text's line (`ui-craft`, feel-better icons). An icon in a 44px button is
   20px, a place's icon 24px (`DESIGN.md`), rarely larger.
 - By Night there are no shadows to lift a card: a card is lighter than the page, its line lower in contrast, and a
   chip's paint dimmed. If a shadow is the first thing you notice, it is too strong.
@@ -84,8 +84,8 @@ written as an engraver would). The website, when there is one, is built from the
 | 3 hierarchy | `review_measure.js` (fonts, weights) | `design-consistency` |
 | 4 accent | `system_measure.js` (colours) | `design-consistency` |
 | 5 content | the board's text against `src/shared/i18n/locales/en` | `ux-writing` |
-| 6 details | `system_measure.js` (radii, shadows) | `make-interfaces-feel-better` |
-| 7 motion | the board's `<style data-motion>`; screenshots taken 60ms after a tap | `emil-design-eng` |
+| 6 details | `system_measure.js` (radii, shadows) | `ui-craft`                    |
+| 7 motion | the board's `<style data-motion>`; screenshots taken 60ms after a tap | `animate`        |
 
 ## Reporting
 
