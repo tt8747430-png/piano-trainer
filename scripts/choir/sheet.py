@@ -109,9 +109,8 @@ def structure_xml(score, spec):
             for bl in m.findall('barline'):
                 if not len(bl) and bl.get('location') == 'left':
                     m.remove(bl)
-    for first, last, number in spec.get('endings', []):
-        ending_xml(score, spec, first, last, number,
-                   closed=len(spec['endings']) == 1 or (first, last, number) != spec['endings'][-1])
+    for ending in spec.get('endings', []):
+        ending_xml(score, spec, *ending, closed=len(spec['endings']) == 1 or ending != spec['endings'][-1])
     for bar, (beats, beat_type, sym) in spec.get('time_changes', []):
         # a time signature where the sheet prints it: set in that bar, and a file's same signature a few bars later
         # (song 92's 3/4, which its file sets four bars late) left out
@@ -258,7 +257,7 @@ def right_barline(m):
     return bl
 
 
-def ending_xml(score, spec, first, last, number, closed):
+def ending_xml(score, spec, first, last, number, label, closed):
     """A first or second ending's bracket over its bars; the last is left open at its end, as printed. Written in
     the first part alone: MuseScore draws a part's ending over that part's staff, and a bracket in every part stood
     over each staff (songs 7 and 40)."""
@@ -271,7 +270,17 @@ def ending_xml(score, spec, first, last, number, closed):
         if left is None:
             left = ET.Element('barline', location='left')
             a.insert(0, left)
-        ET.SubElement(left, 'ending', number=number, type='start').text = f'{number}.'  # "1.", as printed
+        ET.SubElement(left, 'ending', number=number, type='start').text = f'{number}. {label}'.strip()  # "1.", as printed
+        times = max(int(n) for n in number.split(', '))
+        if times > 2:
+            # a third or later ending (men's 29's "3. Coda", song 100's "4."): the repeat before it is played as
+            # many times, or MuseScore leaves the repeat after two and skips the ending
+            # in every part: MuseScore keeps the count of the last part read
+            for each in score.findall('part'):
+                ms = each.findall('measure')
+                back = ms[measures.index(a) - 1].find("barline[@location='right']/repeat[@direction='backward']")
+                if back is not None:
+                    back.set('times', str(times))
         right = right_barline(b)
         rep = right.find('repeat')
         stop = ET.Element('ending', number=number, type='stop' if closed else 'discontinue')

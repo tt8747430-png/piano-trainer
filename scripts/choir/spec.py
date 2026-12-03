@@ -77,7 +77,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        uncounted (men's 12: the Coda's pickup after the sign)
     ending: 69-70 1, 71-72 2           first and second endings over those bars, in place of the file's (the last left
                                        open, as printed, unless it is the only one); `23 1+2+3`: one ending for
-                                       several verses, printed "1, 2, 3." (song 100)
+                                       several verses, printed "1, 2, 3." (song 100); `17-24 3 Coda`: the word
+                                       after the number printed with it ("3. Coda", men's 29); an ending past
+                                       2 has the repeat before it played as many times
     double: 28 45                      a double barline at the end of these bars, as printed
                                        (`10+1/2`: after the first part of bar 10, split there)
     final: 23                          a final barline (thin, thick) at the end of these bars, as printed before a
@@ -237,9 +239,10 @@ def read(song_dir):
             spec['finals'] = [(int(b), False) for b in value.split()]
         elif key == 'ending':
             for item in value.split(','):
-                bars, number = item.split()
+                # `17-24 3 Coda`: a word after the number is printed with it ("3. Coda", men's 29)
+                bars, number, *label = item.split()
                 a, _, b = bars.partition('-')
-                spec.setdefault('endings', []).append((int(a), int(b or a), number.replace('+', ', ')))
+                spec.setdefault('endings', []).append((int(a), int(b or a), number.replace('+', ', '), ' '.join(label)))
         elif key == 'key-change':
             for item in value.split(','):
                 bar, k = item.split()

@@ -789,3 +789,14 @@ by hand.
   are written out without it.
 - **Lines drawn over ties the print leaves bare.** Men's 26's MuseScore 3 print draws no line after a word ending on a
   tied note ("de ce", "fur-tu-nă", "li-ber", bars 2, 11, 15 …); MuseScore 4.7 draws one. Such a syllable ends in `|`.
+- **An ending past the second, with a word.** Men's 29 repeats bars 1-16 for three verses and prints "3. Coda" over
+  bars 17-24, with no first or second ending: `ending: 17-24 3 Coda` prints the word with its number, and the repeat
+  before an ending numbered past 2 is played that many times (MuseScore left it after two and skipped the Coda; song
+  100's "4." plays now too).
+- **A part's hold slurred where its staff-mate sings on.** Men's 29, bar 23: the first tenors sing "a" on a half note
+  while the second tenors strike two quarters under it; the Tenor 2 part held "a" over both under a slur the sheet does
+  not print. A bar where one voice of a staff holds what the other strikes gets `unslurred:` when the sheet draws no
+  slur.
+- **A bass leap read as a step from a small view.** Men's 29, bar 4: the basses jump an octave (A♭2 to A♭3, one head
+  with both stems and dots for the second beat); read from a small view it was F3. Read every lower voice's beat
+  where the heads merge against an enlarged crop of that beat.

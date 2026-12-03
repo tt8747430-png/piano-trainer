@@ -1,0 +1,66 @@
+# From "29. Înălțați cântări de bucurie.pdf" (a scan of two pages, no text layer, no MuseScore file in any folder):
+# every voice written in from the sheet, each head read against its staff's own lines and checked against the
+# harmony. Bars 9-16 carry the three verses; the repeat closes at bar 16 with no opening sign (back to the start), and
+# the third time goes on to the Coda (bars 17-24, "3. Coda").
+title: 29. Înălțați cântări de bucurie
+composer: Melodie: Jeremiah Clarke (1673-1707) / Satz: Klaus Heizmann
+show-names: Tenor 1/Tenor 2, Bariton/Bass
+key: Ab
+time: 4/4
+beams
+systems: 1 5 9 13 15 | 17 20
+repeat: - 16
+ending: 17-24 3 Coda
+final: 24
+unslurred: 20 23
+
+[Tenor 1]
+1: @1 Î -- năl -- țați cân -- tări de bu -- cu -- ri -- e Dom -- nul es -- te Ma -- re -- le'm -- pă -- rat Din tot su -- fle -- tul să'l dați o -- noa -- re sfân -- tu'l Nu -- me fi -- e bi -- ne -- cu -- vân -- tat!
+1: @9 1.Mul -- țu -- mi -- ți'l pen -- tru ha -- ru'l ma -- re Pen -- tru da -- ruri, bi -- ne -- cu -- vân -- tări Î -- na -- in -- tea Lui ple -- cați fi -- in -- ța voas -- tră'n -- trea -- gă Un -- de'ați mai pu -- tea gă -- si a -- se -- meni Domn?
+1: @17 Fi -- e'a -- du -- să sla -- vă Lui în veci de veci! A -- min, a -- min! A -- le -- lu -- ia a| _ -- min! A -- le -- lu -- ia A -- min, a -- min a -- le -- lu -- ia a -- min!
+2: @9 2.Lă -- u -- da -- ți'L pen -- tru'a Sa iu -- bi -- re, Pen -- tru'a Sa răb -- da -- re pen -- tru noi Ne'a pă -- zit cu Mâ -- na Sa în ori -- ce în -- cer -- ca -- re Pe'al Său braț vom fi cu toți bi -- ru -- i -- tori.
+3: @9 3.Pro -- slă -- viți pe Cel A -- tot -- pu -- ter -- nic Pro -- slă -- viți pe Ma -- re -- le -- 'mpă -- rat Vă'n -- tă -- riți cre -- din -- ța voas -- tră în ce -- res -- cul Ta -- tă Fi -- e'a -- du -- să sla -- vă Lui în veci de veci!
+
+[Tenor 1 notes]
+1: @1 Eb4:4 Eb4:4 Eb4:4. Db4:8 @2 C4:8. Bb3:16 Ab3:8. C4:16 Bb3:4 Eb3:4 @3 C3:4 Eb3:4 Ab3:4 Eb3:4
+1: @4 Ab3:8. Bb3:16 C4:8. Db4:16 Bb3:2 @5 Eb4:4 Eb4:4 Eb4:4. Db4:8 @6 C4:8. Bb3:16 Ab3:8. C4:16 Bb3:4 Eb3:4
+1: @7 Ab3:8. Bb3:16 Ab3:8. Bb3:16 C4:8. D4:16 C4:8. D4:16 @8 D4:4. D4:8 Eb4:2
+1: @9 Bb3:4 Bb3:4 Bb3:4. C4:8 @10 Bb3:8. Ab3:16 G3:8. Ab3:16 Bb3:4 Eb3:4 @11 Eb4:4 Eb4:4 Eb4:4. F4:8
+1: @12 Eb4:8. Db4:16 C4:8. Db4:16 Eb4:2 @13 Eb4:8. Db4:16 C4:8. Eb4:16 Db4:8. C4:16 Bb3:8. Db4:16
+1: @14 C4:8. Bb3:16 Ab3:8. C4:16 Bb3:4 Eb3:4 @15 Ab3:8. C4:16 Bb3:8. Db4:16 C4:8. Eb4:16 Db4:8. C4:16 @16 Bb3:4. Ab3:8 Ab3:2
+1: @17 Ab3:8. C4:16 Bb3:8. Db4:16 C4:8. Eb4:16 Db4:8. C4:16 @18 Bb3:4. Ab3:8 Ab3:2 @19 F4:4 Db4:8 r:8 Eb4:4 C4:8 r:8
+1: @20 Db4:8. C4:16 Bb3:8. Ab3:16 Ab3:4 Bb3:4 @21 C4:2 Ab3:8. Bb3:16 C4:8. Ab3:16 @22 F4:4 Db4:8 r:8 Eb4:4 C4:8 r:8
+1: @23 Ab3:8. Bb3:16 C4:8. Db4:16 Eb4:2 @24 Ab4:1
+
+[Tenor 2 notes]
+1: @1 C4:4 C4:4 Bb3:4. Bb3:8 @2 Ab3:8. Ab3:16 Ab3:8. Ab3:16 u:4 u:4 @3 u:4 u:4 u:4 u:4
+1: @4 Ab3:8. Bb3:16 C4:8. Db4:16 Bb3:2 @5 C4:4 C4:4 Bb3:4. Bb3:8 @6 Ab3:8. Ab3:16 Ab3:8. Ab3:16 u:4 u:4
+1: @7 Ab3:8. Bb3:16 Ab3:8. Bb3:16 C4:8. C4:16 C4:8. C4:16 @8 Bb3:4. Bb3:8 Bb3:2
+1: @9 G3:4 G3:4 G3:4. Ab3:8 @10 G3:8. F3:16 Eb3:8. F3:16 G3:4 u:4 @11 u:4 Db4:4 C4:4. Db4:8
+1: @12 C4:8. Bb3:16 Ab3:8. Bb3:16 C4:2 @13 C4:8. Bb3:16 Ab3:8. Ab3:16 Ab3:8. Bb3:16 G3:8. Bb3:16
+1: @14 Ab3:8. G3:16 F3:8. Ab3:16 G3:4 u:4 @15 Ab3:8. Ab3:16 Bb3:8. Bb3:16 C4:8. C4:16 Ab3:8. Ab3:16 @16 Ab3:4 G3:4 u:2
+1: @17 Ab3:8. Ab3:16 Bb3:8. Bb3:16 C4:8. C4:16 Ab3:8. Ab3:16 @18 Ab3:4 G3:4 u:2 @19 Db4:4 Ab3:8 r:8 C4:4 Ab3:8 r:8
+1: @20 Db4:8. C4:16 Bb3:8. Ab3:16 u:4 G3:4 @21 Ab3:2 u:8. u:16 u:8. u:16 @22 Db4:4 Ab3:8 r:8 C4:4 Ab3:8 r:8
+1: @23 Ab3:8. Bb3:16 C4:8. Db4:16 Bb3:4 Db4:4 @24 C4:1
+
+[Baritone notes]
+1: @1 Ab3:4 Ab3:4 G3:4. G3:8 @2 Ab3:8. Eb3:16 C3:8. Ab3:16 G3:4 G3:4 @3 Ab3:4 G3:4 Eb3:4 G3:4
+1: @4 Ab3:8. Ab3:16 Ab3:8. Ab3:16 G3:2 @5 C4:4 C4:4 G3:4. G3:8 @6 Ab3:8. Eb3:16 C3:8. Ab3:16 G3:4 G3:4
+1: @7 Ab3:8. Bb3:16 Ab3:8. Bb3:16 Ab3:8. Ab3:16 Ab3:8. Ab3:16 @8 Ab3:4. Ab3:8 G3:2
+1: @9 Eb3:4 Eb3:4 Eb3:4. Eb3:8 @10 Eb3:8. Eb3:16 Eb3:8. Bb2:16 Eb3:4 Eb3:4 @11 C4:4 Bb3:4 Ab3:4. Ab3:8
+1: @12 Ab3:8. Ab3:16 Ab3:8. Ab3:16 Ab3:2 @13 Ab3:8. Ab3:16 Ab3:8. Ab3:16 F3:8. F3:16 G3:8. G3:16
+1: @14 F3:8. F3:16 F3:8. Ab3:16 G3:4 G3:4 @15 Ab3:8. Ab3:16 G3:8. G3:16 Ab3:8. Ab3:16 F3:8. F3:16 @16 Eb3:4 Eb3:4 Ab3:2
+1: @17 Ab3:8. Ab3:16 G3:8. G3:16 Ab3:8. Ab3:16 F3:8. F3:16 @18 Eb3:4 Eb3:4 Ab3:2 @19 Ab3:4 Ab3:8 r:8 Ab3:4 Ab3:8 r:8
+1: @20 Ab3:8. Ab3:16 G3:8. F3:16 Eb3:4 Eb3:4 @21 Eb3:1 @22 Ab3:4 Ab3:8 r:8 Ab3:4 Ab3:8 r:8
+1: @23 Ab3:8. Ab3:16 Ab3:8. Ab3:16 G3:4 Bb3:4 @24 Ab3:1
+
+[Bass notes]
+1: @1 u:4 u:4 Eb3:4. Eb3:8 @2 Ab3:8. Eb3:16 C3:8. Eb3:16 Eb3:4 Eb3:4 @3 Eb3:4 Eb3:4 C3:4 Bb2:4
+1: @4 Ab2:8. Ab2:16 Ab3:8. Ab3:16 Eb3:2 @5 Ab3:4 Ab3:4 Eb3:4. Eb3:8 @6 Ab3:8. Eb3:16 C3:8. Eb3:16 Eb3:4 Eb3:4
+1: @7 Ab3:8. Bb3:16 Ab3:8. Bb3:16 Ab3:8. Ab3:16 Ab3:8. Ab3:16 @8 F3:4. F3:8 Eb3:2
+1: @9 u:4 u:4 u:4. u:8 @10 Eb3:8. Eb3:16 Eb3:8. Bb2:16 u:4 u:4 @11 u:4 u:4 u:4. u:8
+1: @12 Ab3:8. Ab3:16 Ab3:8. Ab3:16 u:2 @13 Ab3:8. Ab3:16 Eb3:8. C3:16 Db3:8. Db3:16 Eb3:8. Eb3:16
+1: @14 F3:8. F3:16 F3:8. F3:16 Eb3:4 Eb3:4 @15 Ab3:8. Ab3:16 G3:8. G3:16 Ab3:8. Ab3:16 Db3:8. Db3:16 @16 u:4 u:4 u:2
+1: @17 Ab3:8. Ab3:16 G3:8. G3:16 Ab3:8. Ab3:16 Db3:8. Db3:16 @18 u:4 u:4 u:2 @19 Db3:4 Db3:8 r:8 u:4 Eb3:8 r:8
+1: @20 Eb3:8. F3:16 Eb3:8. Db3:16 C3:4 Bb2:4 @21 Ab2:1 @22 Db3:4 Db3:8 r:8 u:4 Eb3:8 r:8
+1: @23 F3:8. F3:16 F3:8. F3:16 Eb3:2 @24 Ab2:1

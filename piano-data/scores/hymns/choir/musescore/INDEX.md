@@ -26,7 +26,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
 | Mixed choir | 115 | 115 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Men's choir | 41 | 33 | 0 | 0 | 0 | 8 | 0 | 0 |
+| Men's choir | 41 | 34 | 0 | 0 | 0 | 7 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
 
@@ -179,7 +179,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 25 | Când privesc marea lucrare | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 26 | Ma va ridica (4 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 6 | 1 | 3 | – |
 | 28 | Vino acasa degrab | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
-| 29 | Înălțați cântări de bucurie | No MuseScore | – | – | – | – | – | 1 |  |  | – |
+| 29 | Înălțați cântări de bucurie | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 30 | Eu stau pe stâncă | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 19 bars, `30. Eu stau pe stâncă.mscz` | no | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |
 | 32 | Pe baricadele credinței | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 32 bars, `032. Pe baricadele credintei - toate vocile.mscz` | no | – | Tenor 1, Tenor 2, Baritone, Bass, All voices | 1 | 1 |  | piano |
 | 33 | Prin furtuni | Done: a part per voice | 1 | 2 staves, voices 2/2, 32 bars, `Prin furtuni.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |
