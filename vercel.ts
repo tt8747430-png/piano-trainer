@@ -17,16 +17,12 @@ export const NOT_DEPLOYED = [
   // Source material and design work
   'piano-data',
   '.scratch',
-  'r10',
   '.impeccable',
   'DESIGN.md',
   'PRODUCT.md',
   // Agents, their skills and prompts
   '.claude',
-  '.agents',
-  '.codex',
   'prompts',
-  'skills-lock.json',
   '.mcp.json',
   'CLAUDE.md',
   // Docs, scripts, the backend and the tools around the code

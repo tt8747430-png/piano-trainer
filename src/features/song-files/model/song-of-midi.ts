@@ -258,7 +258,7 @@ export function songOfMidi(bytes: Uint8Array, fileName: string): ReadSong {
 const MARK_TEMPO = { min: 20, max: 400 } as const
 
 /**
- * The file's music in sections, a new one where the time signature changes (ADR 0095: a section's
+ * The file's music in sections, a new one where the time signature changes (ADR 0097: a section's
  * meter from it on), each its bars. A change that falls inside a bar, or to a meter of the other
  * kind (simple to compound), which the song's one beat cannot count, is left out and counted.
  */
