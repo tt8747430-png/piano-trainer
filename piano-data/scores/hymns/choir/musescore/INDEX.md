@@ -140,19 +140,19 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 |  | Casatorie/O Doamne Te rugam (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 3 | 1 |  | – |
 |  | Colinde/(11.)Slava Lui Dumnezeu | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Colinde/Aleluia | Done: the same as 89. Aleluia (Craciun, Paste) | – | – | – | – | – | 2 |  |  | – |
-|  | Colinde/Bucurați-vă de vestea bună | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
+|  | Colinde/Bucurați-vă de vestea bună | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Colinde/O noapte sfanta, binecuvantata | Done: the altos' part alone, as its sheet prints it; no other voice exists | – | – | – | – | Alto | 1 |  |  | – |
-|  | Colinde/O, noapte preasfințită | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
+|  | Colinde/O, noapte preasfințită | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Pasti/Celui inviat marire | Done: the same as 86. Celui Inviat Marire! | – | – | – | – | – | 2 |  | 2 | – |
 |  | Pasti/Hristos a inviat Aleluia | Done: the same as 92. Hristos a inviat | – | – | – | – | – | 1 |  |  | – |
 |  | Pasti/Isus e viu | Done: the same as 88. Isus e viu! | – | – | – | – | – | 2 |  |  | – |
-|  | Sprijin mi.e Hristos | Done: a part per voice (no words in any of its files) | 3 | 2 staves, voices 2/1, 28 bars, `Kopie Toate vocile(1).mscz`, 113 chords | no | – | Soprano, Alto, Tenor, Bass, All voices | 1 | 1 |  | piano |
+|  | Sprijin mi.e Hristos | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 
 ## Men's choir (`Cântări corul bărbătesc/`)
 
 | Nr | Song | State | Score | Shape | Words | Parts | Voice files | PDF | XML | Img | Sound |
 | --: | --- | --- | :-: | --- | :-: | --- | --- | --: | --: | --: | --- |
-| 1 | Dacă ne-adunăm în Domnul | Done: a part per voice | 1 | 2 staves, voices 2/2, 16 bars, `1. Dacă ne-adunăm în Domnul.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 | 1 | piano |
+| 1 | Dacă ne-adunăm în Domnul | Done: as printed (matched to its PDF) | 1 | 2 staves, voices 2/2, 16 bars, `1. Dacă ne-adunăm în Domnul.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 | 1 | piano |
 | 2 | E plin de miraje pământul | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 3 | Vino la cruce | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 4 | Suntem mântuiți | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 25 bars, `4. Suntem mântuiți.mscz` | no | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 |  | piano |

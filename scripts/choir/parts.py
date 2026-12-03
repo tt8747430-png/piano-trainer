@@ -12,9 +12,11 @@ is slurred, as a vocal part's melismas are. Where the main score has no words in
 the part keeps the words it was built with (a voice's own practice file may have them)."""
 
 import copy
+import os
 import xml.etree.ElementTree as ET
 from fractions import Fraction
 
+import spec
 from common import hide, main_name, read_mscz, staves, xml_bytes
 from engrave import bar_numbers, sung_bars, unbeam
 from slurs import add_slur, copy_slurs, one_slur_each, slur_pairs, staff_events, tied_on
@@ -259,9 +261,10 @@ def part_words(main_staffs, part_staff, track, apart=()):
     return copied
 
 
-def melismas(part_staff, copied, unslurred=()):
+def melismas(part_staff, copied, unslurred=(), wordless=()):
     """A slur over each syllable the part sings across several notes, where it took the syllable from another
-    voice (its own syllables have their slurs from the score)."""
+    voice (its own syllables have their slurs from the score). A bar it sings without words ends the syllable before
+    it (Sprijin mi-e Hristos, bar 48: "sus" is not held over the men's line under verse 3)."""
     run = []
 
     def close():
@@ -270,6 +273,10 @@ def melismas(part_staff, copied, unslurred=()):
             add_slur(run[0][0], run[-1][0], run[-1][1] - run[0][1])
 
     for el, t, k in staff_events(part_staff, 0):
+        if k in wordless:
+            close()
+            run = []
+            continue
         if el.tag == 'Rest' or el.find('Lyrics') is not None:
             close()
             run = [(el, t, k)] if el.tag == 'Chord' else []
@@ -518,17 +525,27 @@ def apply(files, spec):
             copy_slurs(part, mine + shared)
         # the solo staff is the score's last until compose.solo_on_top moves it
         copied = part_words(main, part, track, {len(main) - 1} if spec.get('solo') else ())
+        # bars the sheet prints no words for this voice: whatever another voice sings there is not its
+        nums = bar_numbers(main[0].findall('Measure'), spec.get('count_pickup'))
+        silent = spec.get('wordless', {}).get(score.findtext('name') or '', set())
+        wordless = {k for k, n in enumerate(nums) if n in silent}
+        for k, m in enumerate(part.findall('Measure')):
+            if k in wordless:
+                for chord in m.iter('Chord'):
+                    for ly in chord.findall('Lyrics'):
+                        chord.remove(ly)
+                copied -= {id(ch) for ch in m.iter('Chord')}
         if matched:
-            nums = bar_numbers(main[0].findall('Measure'), spec.get('count_pickup'))
-            melismas(part, copied, {k for k, n in enumerate(nums) if n in spec.get('unslurred', ())})
+            melismas(part, copied, {k for k, n in enumerate(nums) if n in spec.get('unslurred', ())}, wordless)
             one_slur_each(part)
         files[n] = xml_bytes(root)
 
 
-def check(files):
+def check(files, wordless=None):
     """What a part's words get wrong, verse by verse: a note that neither starts a syllable nor is held (by a tie, a
     slur or its syllable's line), and a slur over a note where every verse starts a new syllable (a slur for one
-verse's held syllable, where another sings on, stands)."""
+verse's held syllable, where another sings on, stands). Bars a part sings without words (`wordless:`) are left
+out."""
     main = staves(ET.fromstring(files[main_name(files)]).find('Score'))
     nums = bar_numbers(main[0].findall('Measure'))
     problems = []
@@ -537,13 +554,14 @@ verse's held syllable, where another sings on, stands)."""
             continue
         name = n.split('/')[1].split('_', 1)[1].replace('_', ' ')
         part = staves(ET.fromstring(files[n]).find('Score'))[0]
+        silent = (wordless or {}).get(name, set())
         verses = {ly.findtext('no') or '0' for ly in part.iter('Lyrics')}
         if not verses and any(True for st in main for _ in st.iter('Lyrics')):
             problems.append((name, 1, '0', 'no words at all, where the score has words'))
         for verse in sorted(verses):
             held_any, slur_start, slur_end, started = (Fraction(-1),) * 3 + (False,)
             for el, t, k in events(part, 0):
-                if el.tag == 'Rest':
+                if el.tag == 'Rest' or nums[k] in silent:
                     held_any, started = Fraction(-1), False
                     continue
                 mine = [ly for ly in el.findall('Lyrics') if (ly.findtext('no') or '0') == verse]
@@ -564,7 +582,7 @@ verse's held syllable, where another sings on, stands)."""
 
 
 def report(path):
-    problems = check(read_mscz(path))
+    problems = check(read_mscz(path), spec.read(os.path.dirname(path)).get('wordless'))
     for name, bar, verse, what in problems:
         print(f'{name} bar {bar}, verse {int(verse) + 1}: {what}')
     print(f'{len(problems)} problems')

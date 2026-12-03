@@ -38,6 +38,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     beat-beams                         entered eighths beamed beat by beat, as a sheet beamed by hand (by default as
                                        MuseScore groups them)
     flagged: 1-9, 35-36                bars sung without words (a choir humming), flagged as the sung bars are
+    wordless: Tenor Bass 49-64         bars where those voices' parts take no words, the sheet printing none for
+                                       them (Sprijin mi-e Hristos: the men under the women's verse 3, a line of
+                                       their own that no other voice's syllables fit)
     beamed: 4, 8                       sung bars whose eighths the sheet beams (a melisma), beamed as MuseScore groups them
     unslurred: 1-21                    bars where the sheet draws no slur over a held syllable (its beams show it): none
                                        is made there, in the score or a part (a `slur:` line still draws one)
@@ -287,6 +290,15 @@ def read(song_dir):
             spec['beams'] = True
         elif key == 'beat-beams':
             spec['beat_beams'] = True
+        elif key == 'wordless':
+            names = [w for w in value.replace(',', ' ').split() if not w[0].isdigit()]
+            bars = set()
+            for item in value.replace(',', ' ').split():
+                if item[0].isdigit():
+                    a, _, b = item.partition('-')
+                    bars.update(range(int(a), int(b or a) + 1))
+            for name in names:
+                spec.setdefault('wordless', {}).setdefault(name, set()).update(bars)
         elif key in ('flagged', 'beamed', 'unslurred', 'below'):
             for item in value.split(','):
                 a, _, b = item.strip().partition('-')

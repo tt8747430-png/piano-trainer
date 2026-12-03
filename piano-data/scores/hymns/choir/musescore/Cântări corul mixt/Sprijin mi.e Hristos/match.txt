@@ -1,0 +1,9 @@
+# Sprijin mi-e Hristos: the sheet ("Partitura cu versuri.pdf", 3 pages, 76 bars, three verses) is the MuseScore print of
+# "Kopie Toate vocile(2).mscz"; the other files are an earlier 28-bar draft with no words.
+file: Kopie Toate vocile(2).mscz
+title: Sprijin mi-e Hristos
+subtitle: Toate vocile
+composer: Arrangeur: Lidia Regetz
+show-tempo
+systems: 1 5 10 16 22 | 28 33 38 45 50 | 55 60 65 71 76
+wordless: Tenor Bass 49-64

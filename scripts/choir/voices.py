@@ -152,19 +152,37 @@ def plan(score):
     raise SystemExit(f'unusual layout: {len(staves)} staves holding {sum(len(s) for s in staves)} voices')
 
 
-def voice_events(events, line, fallback):
+def voice_events(events, line, fallback, upper=True):
     """One part's events in a measure, each with the chord note it sings: the line's own, and where it has none (a bar
-    or the part of a bar its staff writes as one line) its staff's other voice."""
+    or the part of a bar its staff writes as one line) its staff's other voice. A voice kept whole sings all of a chord
+    (a voice divided) only where the staff's other voice sings too; where that voice is silent the chord is the two
+    voices written as one (Sprijin mi-e Hristos: the women's chords in voice 1, voice 2 used for a few bars only), and
+    the upper part takes its top note, the lower its bottom."""
     pi, staff, voice, k = line
-    # a rest not printed is the other voice's note sung in unison, unless the rest is kept (a rest the sheet leaves out)
-    own = [e for e in events.get((staff, voice), [])
-           if not (e.rest and e.notes[0].get('print-object') == 'no' and e.notes[0].get('rest-kept') != 'yes')]
-    out = [(e, k) for e in own]
+
+    def sung(st, vo):
+        # a rest not printed is the other voice's note sung in unison, unless the rest is kept (a rest the sheet
+        # leaves out)
+        return [e for e in events.get((st, vo), [])
+                if not (e.rest and e.notes[0].get('print-object') == 'no' and e.notes[0].get('rest-kept') != 'yes')]
+
+    own = sung(staff, voice)
+    others = sung(fallback[1], fallback[2]) if fallback is not None else []
+
+    def alone(e):
+        return not any(o.start < e.start + e.dur and e.start < o.start + o.dur for o in others)
+
+    def which(e, kk, by_itself):
+        if kk is None and not e.rest and len(e.notes) > 1 and fallback is not None and by_itself:
+            return 0 if upper else len(e.notes) - 1
+        return kk
+
+    out = [(e, which(e, k, alone(e))) for e in own]
     if fallback is not None:
         covered = [(e.start, e.start + e.dur) for e in own]
         for e in events.get((fallback[1], fallback[2]), []):
             if not any(a < e.start + e.dur and e.start < b for a, b in covered):
-                out.append((e, fallback[3]))
+                out.append((e, which(e, fallback[3], True)))
     out.sort(key=lambda p: p[0].start)
     return out
 
@@ -210,16 +228,20 @@ def build(score, kind, sources):
 
     read = {pi: read_voices(p) for pi, p in enumerate(parts)}
     nmeas = len(read[0])
-    def mean_of(line, other):
+    def is_upper(i):
+        return [x for x in targets if x[0] == targets[i][0]].index(targets[i]) == 0
+
+    def mean_of(line, other, upper):
         ps = []
         for m, head, events, div in read[line[0]]:
-            ps += [midi(e.notes[min(k or 0, len(e.notes) - 1)]) for e, k in voice_events(events, line, other) if not e.rest]
+            ps += [midi(e.notes[min(k or 0, len(e.notes) - 1)]) for e, k in voice_events(events, line, other, upper)
+                   if not e.rest]
         return sum(ps) / len(ps) if ps else None
 
     # Two voices of a staff that come out upside down (the lower above the upper) change places.
     for j in range(0, 4, 1):
         if j + 1 < 4 and targets[j][0] == targets[j + 1][0]:
-            hi, lo = mean_of(targets[j][1], targets[j][2]), mean_of(targets[j + 1][1], targets[j + 1][2])
+            hi, lo = mean_of(targets[j][1], targets[j][2], True), mean_of(targets[j + 1][1], targets[j + 1][2], False)
             if hi is not None and lo is not None and lo > hi + 1:
                 targets[j], targets[j + 1] = targets[j + 1], targets[j]
 
@@ -234,7 +256,7 @@ def build(score, kind, sources):
         shifts.append(-1 if change > 0 or (men_voice and sign_ == 'G' and change == 0) else 0)
     for skey in dict.fromkeys(t[0] for t in targets):
         idx = [i for i, t in enumerate(targets) if t[0] == skey]
-        ms = [mean_of(targets[i][1], targets[i][2]) for i in idx]
+        ms = [mean_of(targets[i][1], targets[i][2], is_upper(i)) for i in idx]
         if any(m is None for m in ms):
             continue
         have = sum(m + 12 * shifts[i] for m, i in zip(ms, idx)) / len(idx)
@@ -305,7 +327,7 @@ def build(score, kind, sources):
                     ET.SubElement(fw, 'duration').text = str(int((to - now) * div))
                 return to
 
-            for ev, k in voice_events(events, line, other):
+            for ev, k in voice_events(events, line, other, is_upper(i)):
                 if ev.start < t:
                     continue
                 t = advance(ev.start, t)

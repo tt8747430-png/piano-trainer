@@ -568,3 +568,15 @@ by hand.
   lines with `dashed:`, since a voice's own holds are slurred only where every verse holds.
 - **A repeat opened and never closed.** The sheet prints `|:` at bar 17 and no closing sign before the Coda: kept as
   printed (`repeat: 17 -`).
+- **The sheet printed from another file than the one built.** "Sprijin mi.e Hristos" was built from `Kopie Toate
+  vocile(1).mscz`, an earlier 28-bar draft with no words; its sheet is the 76-bar, three-verse print of `Kopie Toate
+  vocile(2).mscz`. Count the sheet's bars and words against every file in the folder before choosing (`file:`).
+- **A staff's two voices written as one voice's chords, its second voice used for a few bars.** The same file
+  writes the women in voice 1's chords and uses voice 2 only where they part (bars 1–3, 25, 49): the builder kept
+  each voice whole, so both parts sang every chord. A chord whose staff's other voice is silent at that moment is now
+  the two voices together, the upper part taking its top note and the lower its bottom (`voices.voice_events`); a
+  chord sung while the other voice sings or rests stays a voice divided (the altos' D and F in bar 25).
+- **A part given words that are not its own.** Under verse 3 (bars 49–64) the men sing a line of their own, the
+  sheet printing no words for them; their parts took syllables from the women wherever a note fell with one, and
+  held "sus" (bar 48) over the whole line. `wordless: Tenor Bass 49-64` leaves those bars without words or a
+  hold, and the parts check leaves them out.
