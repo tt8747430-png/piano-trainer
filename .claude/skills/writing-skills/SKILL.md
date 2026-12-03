@@ -1,6 +1,6 @@
 ---
 name: writing-skills
-description: Use when creating new skills, editing existing skills, or verifying skills work before deployment
+description: Use when creating new skills, editing existing skills, or verifying skills work before deployment; or when writing or modifying any document an agent consumes, such as CLAUDE.md, AGENTS.md or a doc reached by a pointer.
 ---
 
 # Writing Skills
@@ -9,7 +9,9 @@ description: Use when creating new skills, editing existing skills, or verifying
 
 **Writing skills IS Test-Driven Development applied to process documentation.**
 
-**Personal skills live in your runtime's skills directory** (`~/.claude/skills/` on Claude Code) — see [codex-tools.md](../using-superpowers/references/codex-tools.md) or [gemini-tools.md](../using-superpowers/references/gemini-tools.md) for the path on those runtimes. Codex, Copilot CLI, and Gemini CLI all also recognize `~/.agents/skills/` as a cross-runtime alias.
+**Personal skills live in your runtime's skills directory** (`~/.claude/skills/` on Claude Code) — see `codex-tools.md` or `gemini-tools.md` in the `using-superpowers` skill for the path on those runtimes. Codex, Copilot CLI, and Gemini CLI all also recognize `~/.agents/skills/` as a cross-runtime alias.
+
+> **Repo rule:** this repo's skills live in `.claude/skills/<name>/` and are read from there (`owner-way/references/practices.md`, Outside skills); `using-superpowers` is not installed (the plugin is off), so its two files are named, not linked.
 
 You write test cases (pressure scenarios with subagents), watch them fail (baseline behavior), write the skill (documentation), watch tests pass (agents comply), and refactor (close loopholes).
 
@@ -17,7 +19,11 @@ You write test cases (pressure scenarios with subagents), watch them fail (basel
 
 **REQUIRED BACKGROUND:** You MUST understand superpowers:test-driven-development before using this skill. That skill defines the fundamental RED-GREEN-REFACTOR cycle. This skill adapts TDD to documentation.
 
+> **Repo rule:** read it as `tdd`, the one TDD skill here (`practices.md`, Outside skills). Testing a skill change is a fresh agent given the old text and a task it got wrong, then the new text (`practices.md`, Writing skills and docs), within the owner's two or three agents at most (`owner-way`, Work inline by default).
+
 **Official guidance:** For Anthropic's official skill authoring best practices, see references/anthropic-best-practices.md. This document provides additional patterns and guidelines that complement the TDD-focused approach in this skill.
+
+**Writing for agents:** for the levers that make any agent-facing document predictable (a skill, `CLAUDE.md`, `AGENTS.md`, a doc behind a pointer): context pointers, context and cognitive load, the information hierarchy and progressive disclosure, completion criteria, when to split, leading words, negation and pruning, read [references/writing-for-agents.md](references/writing-for-agents.md). For a skill's frontmatter, model- vs user-invocation and router skills, read [references/SKILL-MECHANICS.md](references/SKILL-MECHANICS.md).
 
 ## What is a Skill?
 
@@ -384,6 +390,8 @@ Deploying untested skills = deploying untested code. It's a violation of quality
 **Deployment:**
 - [ ] Commit skill to git and push to your fork (if configured)
 - [ ] Consider contributing back via PR (if broadly useful)
+
+> **Repo rule:** commit by path to the session branch; skills that touch no code may go to `main` at once (`owner-way`, How work runs, Merge). No pull requests, no forks (`practices.md`). A renamed or deleted skill is brought level in `CLAUDE.md`'s map (`owner-way`, Docs each round).
 
 ## Discovery Workflow
 
