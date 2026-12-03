@@ -31,3 +31,6 @@ From r63 `research-takeaways.md` (removed; `git show f7e9ef0b9:.scratch/r63/plan
 
 - Tiny Instrument 21 (app text size, contrast): the system's settings carry them; the score keeps its own text size.
 - Tiny Instrument 23 (solfège note names): a Russian-wide change of every note name, checked only in English; left for a ruling.
+  _(Ruled 2026-12-03: not built. A notation-language setting is a feature the owner did not ask for (2026-11-26, "remove
+  all the thigns that i didnt asked for"); notes stay letters, as chord symbols write them, and Russian search already
+  reads a tonic typed in solfège, `search-palette/model/index-entries.ts`.)_

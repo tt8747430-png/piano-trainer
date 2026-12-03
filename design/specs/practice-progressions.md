@@ -153,6 +153,8 @@ classical 10, soul 1, gospel 5, modal 4, theory 3 (ids in the file's `LIBRARY`).
 The GarageBand material (`garageband/README.md` Notes, `THEORY_RULES.md`) is a description of Apple's software,
 whose licence restricts reverse engineering: use its ideas (the cadence weights, the parallel-key tie), not its tables
 verbatim in shipped code without the owner's say. That is a licence question, the owner's.
+_(Settled 2026-12-03 by what is built: `keysOfChords` (`key-of-chords.ts`) takes the two ideas, cadences weigh more and a
+tie goes to the key whose tonic sounds, with Gorshkov's own weights; no GarageBand table ships.)_
 
 #### 4. Order of work
 
