@@ -20,7 +20,7 @@ from fractions import Fraction
 import spec
 from common import hide, main_name, read_mscz, staves, xml_bytes
 from engrave import bar_numbers, beamed_from, sung_bars, unbeam
-from slurs import add_slur, copy_slurs, one_slur_each, slur_pairs, staff_events, tied_on
+from slurs import add_slur, copy_slurs, one_slur_each, plain_slurs, slur_pairs, staff_events, tied_on
 
 
 def events(staff, voice):
@@ -50,7 +50,39 @@ def nearest(track, tracks):
     return sorted((t for t in tracks if t != track), key=lambda t: (abs(t // 4 - track // 4), t // 4, t % 4))
 
 
-def part_words(main_staffs, part_staff, track, apart=()):
+def join_syllables(ly, t, later):
+    """A syllable with the rest of its word that its verse sings on notes the part does not strike, sung on its one
+    note, joined by a hyphen ("de-a")."""
+    no = ly.findtext('no') or '0'
+    for e, u in later:
+        nx = next((x for x in e.findall('Lyrics') if (x.findtext('no') or '0') == no), None)
+        if nx is None:
+            continue
+        before = ly.findtext('syllabic') or 'single'
+        after = nx.findtext('syllabic') or 'single'
+        more = ''.join(nx.find('text').itertext()) if nx.find('text') is not None else ''
+        if before not in ('begin', 'middle') or not more:
+            return  # only the rest of the word it began (song 51's altos hold "Sfânt" under the sopranos' "iz-")
+        text = ly.find('text')
+        last = text[-1] if len(text) else None  # an italic syllable's words are in its <i>
+        if last is not None:
+            last.text = (last.text or '') + '-' + more
+        else:
+            text.text = (text.text or '') + '-' + more
+        starts, ends = before in ('single', 'begin'), after in ('single', 'end')
+        kind = {(True, True): 'single', (True, False): 'begin', (False, True): 'end', (False, False): 'middle'}
+        for x in ly.findall('syllabic'):
+            ly.remove(x)
+        if kind[starts, ends] != 'single':
+            ET.SubElement(ly, 'syllabic').text = kind[starts, ends]
+        for x in ly.findall('ticks_f') + ly.findall('ticks'):
+            ly.remove(x)
+        f = nx.find('ticks_f')
+        if f is not None:
+            ET.SubElement(ly, 'ticks_f').text = str(u + Fraction(f.text) - t)
+
+
+def part_words(main_staffs, part_staff, track, apart=(), by_time=False):
     """Rewrites a part's words from the main score; returns the chords given another voice's syllables. Staves in
     `apart` (a solo staff, for a choir voice's part) lend it no words: a choir voice never sings the soloist's."""
     voices = {}
@@ -104,13 +136,18 @@ def part_words(main_staffs, part_staff, track, apart=()):
             run.append((el, t, k))
     if run:
         runs.append(run)
-    take, take_from = {}, {}
+    take, take_from, joined = {}, {}, {}
+    bars_of = {o: {t: k for el, t, k in ev} for o, ev in voices.items()}
+
+    def bar_of(o, t):
+        return bars_of[o][t]
+
     queue = [(run, set()) for run in runs]
     while queue:
         run, tried = queue.pop(0)
         moments = {t for el, t, k in run}
         lo, hi = run[0][1], run[-1][1]
-        exact, partial, sequence = None, None, None
+        exact, partial, aligned, sequence = None, None, None, None
         for other in nearest(track, voices):
             if other in tried:
                 continue
@@ -129,6 +166,11 @@ def part_words(main_staffs, part_staff, track, apart=()):
                 continue
             if words <= moments and (partial is None or len(words) > len(partial[2])):
                 partial = (other, inside, words)
+            if by_time and moments <= starts and not words <= moments and aligned is None:
+                # a note struck at the moment of each of its notes, and syllables between them: each note takes the
+                # one sung at its moment, or holds the one held there (the men's "Îngeri mii": the basses' quarters under the tenors' eighths numbered the
+                # tenors' syllables over the whole song, and taken in order every word from bar 3 fell a note late)
+                aligned = (other, inside)
             if len(words) == len(moments) and sequence is None:
                 # the same words in its own rhythm: one syllable to each of its notes, in order
                 sequence = (other, dict(zip(sorted(moments), (inside[t] for t in sorted(words)))))
@@ -142,7 +184,7 @@ def part_words(main_staffs, part_staff, track, apart=()):
             # (song 22, bar 9: the basses' own words after bars the tenors sang with the sopranos)
             queue += [(b, tried) for b in bars.values()]
             continue
-        chosen = exact or (partial[:2] if partial else None) or sequence
+        chosen = exact or (partial[:2] if partial else None) or aligned or sequence
         if not chosen:
             # No voice fits the whole run (song 11: the altos' line runs unbroken from the first bar to the last):
             # it is tried again bar by bar, and within a bar each note takes the syllable another voice sings at its
@@ -155,6 +197,12 @@ def part_words(main_staffs, part_staff, track, apart=()):
                     src = next((e for e, u, kk in voices[other] if u == t), None)
                     if src is not None and src.find('Lyrics') is not None:
                         take[t], take_from[t] = src, other
+                        # syllables that voice strikes before the part's next note, in the bar: sung on this one
+                        # (men's "Îngeri mii", bar 3: the basses' quarter under the tenors' "de-a", two eighths)
+                        nxt = min((u for e, u, kk in part if u > t and not (u in mine and mine[u] is None)), default=None)
+                        if by_time:
+                            joined[t] = (src, [(e, u) for e, u, kk in voices[other] if t < u and kk == k
+                                               and (nxt is None or u < nxt) and e.find('Lyrics') is not None])
                         break
             continue
         other, source = chosen
@@ -164,6 +212,11 @@ def part_words(main_staffs, part_staff, track, apart=()):
             if el.find('Lyrics') is not None and t in moments:
                 take[t] = el
                 take_from[t] = other
+                if chosen is aligned:
+                    nxt = min((u for e, u, kk in part if u > t and not (u in mine and mine[u] is None)), default=None)
+                    joined[t] = (el, [(e, u) for u, e in sorted(source.items())
+                                      if t < u and bar_of(other, u) == bar_of(other, t)
+                                      and (nxt is None or u < nxt) and e.find('Lyrics') is not None])
                 covered.add(t)
                 until = held_until(el, t) if chosen is not sequence else t
             elif t <= until or tied_on(el):
@@ -241,6 +294,8 @@ def part_words(main_staffs, part_staff, track, apart=()):
             ly = copy.deepcopy(ly)
             for p in ly.findall('placement'):
                 ly.remove(p)  # a part's words stand under its own staff
+            if t in joined and joined[t][0] is src:
+                join_syllables(ly, t, joined[t][1])
             el.insert(at, ly)
             at += 1
     # A syllable taken from another voice holds its line only until the part's own next syllable, in any verse (the
@@ -561,7 +616,8 @@ def apply(files, spec):
                       and not any(a <= sl[1] and sl[0] <= b for a, b, d in mine)]
             copy_slurs(part, mine + shared)
         # the solo staff is the score's last until compose.solo_on_top moves it
-        copied = part_words(main, part, track, {len(main) - 1} if spec.get('solo') else ())
+        copied = part_words(main, part, track, {len(main) - 1} if spec.get('solo') else (),
+                            spec.get('words_by_time', False))
         # bars the sheet prints no words for this voice: whatever another voice sings there is not its
         nums = bar_numbers(main[0].findall('Measure'), spec.get('count_pickup'))
         silent = spec.get('wordless', {}).get(score.findtext('name') or '', set())
@@ -591,6 +647,7 @@ out."""
             continue
         name = n.split('/')[1].split('_', 1)[1].replace('_', ' ')
         part = staves(ET.fromstring(files[n]).find('Score'))[0]
+        plain_slurs(part)
         silent = (wordless or {}).get(name, set())
         verses = {ly.findtext('no') or '0' for ly in part.iter('Lyrics')}
         if not verses and any(True for st in main for _ in st.iter('Lyrics')):

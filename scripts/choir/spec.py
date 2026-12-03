@@ -42,6 +42,15 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     beams                              eighths beamed together (by default each has its own flag, as sung lines are)
     beat-beams                         entered eighths beamed beat by beat, as a sheet beamed by hand (by default as
                                        MuseScore groups them)
+    slurs-as-musescore                 slurs written as MuseScore writes them: a chord's slur end before the next
+                                       one's start, a slur across a barline in measures and a fraction (two slurs
+                                       of one length in a voice were read joined by the wrong ends: men's "Îngeri
+                                       mii", bars 9-12 and 15-18)
+    melisma-through                    a held syllable's slur runs on through bars that strike no syllable (men's
+                                       "Îngeri mii": "Glo" over bars 9-12)
+    words-by-time                      a part whose notes each fall on another voice's note takes that voice's words
+                                       by moment, not in order; a note that spans the rest of a word sings it
+                                       ("de-a", men's "Îngeri mii", bar 3)
     flagged: 1-9, 35-36                bars sung without words (a choir humming), flagged as the sung bars are
     wordless: Tenor Bass 49-64         bars where those voices' parts take no words, the sheet printing none for
                                        them (Sprijin mi-e Hristos: the men under the women's verse 3, a line of
@@ -337,6 +346,8 @@ def read(song_dir):
             spec['beams'] = True
         elif key == 'beat-beams':
             spec['beat_beams'] = True
+        elif key in ('slurs-as-musescore', 'melisma-through', 'words-by-time'):
+            spec[key.replace('-', '_')] = True
         elif key == 'wordless':
             names = [w for w in value.replace(',', ' ').split() if not w[0].isdigit()]
             bars = set()

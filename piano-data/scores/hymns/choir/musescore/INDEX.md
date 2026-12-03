@@ -26,7 +26,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
 | Mixed choir | 115 | 115 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Men's choir | 41 | 39 | 0 | 0 | 0 | 2 | 0 | 0 |
+| Men's choir | 41 | 40 | 0 | 0 | 0 | 1 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
 
@@ -192,4 +192,4 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 |  | O, Te privim, Isuse | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 |  | Sus pe boltă | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | În această zi de sărbătoare | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-|  | Îngeri mii în ceruri cântă | No MuseScore | – | – | – | – | – | 1 |  |  | – |
+|  | Îngeri mii în ceruri cântă | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |

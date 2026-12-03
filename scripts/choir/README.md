@@ -5,7 +5,7 @@ two staves of the printed sheet, a part per voice tied to its voice, piano as th
 the repo root, with MuseScore Studio 4 as `mscore` (on a server, under `xvfb-run`):
 
 ```bash
-python3 scripts/choir build [song ...]    # every song when none is named
+python3 scripts/choir build 2             # song 2 alone; never run with no song
 python3 scripts/choir compare 2           # each system of song 2's sheet above ours, as images
 python3 scripts/choir notes 2 [1 0]       # song 2's voices (or staff 1, voice 0) bar by bar
 python3 scripts/choir heads 3 1 1 scan    # song 3's sheet, page 1, staff 1: its noteheads by pitch, bar by bar
@@ -53,8 +53,9 @@ Every made score and each of its parts takes the house template, so no song need
    title frame (with the part's name), marks and tempo too, its slurs its voice's, and its words the ones its voice sings: its own, or, run by run, those of the voice it moves
    with (the tenors with the sopranos, the altos with the basses' echo), a word whole from one voice, a syllable it
    holds over several notes slurred. `parts` lists what is still wrong.
-6. A song whose old files are removed is final: a build makes it again from them as git keeps them, so a rule
-   fixed in the builder reaches every finished song.
+6. A song whose old files are removed is final: a build makes it again from them as git keeps them. Each song is
+   built on its own, and building it changes no other song: a rule one song needs is a `match.txt` key of that song
+   (`words-by-time`, `melisma-through`, `slurs-as-musescore` …), off for every other, and only that song is built.
 
 A song that exists only as a PDF, or whose files lack voices, is written in whole from its sheet: its `match.txt`
 gives `key:`, `time:` and a `[Voice notes]` block for every voice, each from its first bar to the last, and the build

@@ -16,7 +16,9 @@ is written.
 4. Check the parts: `python3 scripts/choir parts <song>` lists a part's note left unsung or a slur over a new
    syllable; export them (`mscore -j` with `["out.pdf", ["part-", ".pdf"]]`) and read each part against the
    sheet, its words above all.
-5. Fix, rebuild, and look again at every system changed, until a full pass finds nothing.
+5. Fix, rebuild, and look again at every system changed, until a full pass finds nothing. Build only this song:
+   a rule the builder gains for it is a key in its own `match.txt`, so no other song changes (owner, 2026-12-03:
+   "each song is built independently not depending on others").
 6. Only then remove the song's old MuseScore files, commit, and go on to the next song.
 
 A song with only its PDF (song 3) is written in whole: every voice in `[Voice notes]` at the pitch it sounds, with
@@ -910,3 +912,37 @@ by hand.
   Tenor 2 part had no note starting there and printed none. A fermata from a staff-mate now goes on the note the part
   holds at that moment, once (a note with its own fermata takes no second): mixed song 19's Soprano part gained bar
   80's, which the sheet prints over every voice.
+- **A melisma's slur cut at the first bar that strikes no syllable.** Men's "Îngeri mii în ceruri cântă" holds "Glo"
+  from bar 9 to bar 12's first beat; the slur over a held syllable was drawn only in bars that start a syllable, so it
+  ended at bar 9's last eighth. With `melisma-through` a held note carries the melisma on whatever bar it falls in (`slurs.melisma_slurs`).
+  Mixed songs 99 (bars 19-20) and 82 (the basses' bar 191) and men's 26 (the second tenors' "Aaa...", bars 48-49)
+  have the same cut slur and take the key in their own turn.
+- **A slur's end and the next one's start on one chord.** The same song's lower staff ends a three-bar slur on bar
+  12's first chord and starts a short one there; written start first, MuseScore paired the new start with the old end
+  and drew both slurs across the next lines. With `slurs-as-musescore` a chord holds a slur's end before any start
+  (`slurs.add_slur`).
+- **One song's rule changing other songs.** Each rule above was first made for every song, and the whole collection
+  was rebuilt after each: songs 1, 5, 27, 38, 82, 84, 99 and men's 26 changed while only "Îngeri mii" was being
+  matched. A rule a song needs is a key in its `match.txt`; only that song is built, the others left as committed.
+- **A syllable printed apart from the rest of its word.** "Glo" stands under bar 9 and "ri - a" under bar 12 with no
+  hyphen between them across the melisma; written `Glo| _ … -- ri`, MuseScore drew a hyphen every few notes. Written
+  as printed, `Glo| _ … ri -- a`.
+- **One word over two notes, printed as one.** Verse 3 prints "Pruncul" under bar 1's first two quarters, where the
+  other verses set a syllable each ("În-geri", "Vi-no"): two syllables, `Prun -- cul`.
+- **Three heads on one stem in a staff of two voices.** The lower staff sets the refrain as chords on one stem, twice
+  with three heads (bar 13: E4 and C4 over C3; bar 21: B3 and G3 over G2): the upper pair is the baritones divided
+  (`C4+E4:4`), the lowest the basses.
+- **Two slurs of one length in a voice, joined by the wrong ends.** The same song slurs "Glo" over bars 9-12 and
+  again over 15-18 in every voice. Written as a plain length of three whole notes, MuseScore read bar 9's start with
+  bar 18's end and bar 15's with bar 12's, and drew every slur across two lines and a page. With `slurs-as-musescore` a slur
+  that crosses a barline is written as MuseScore writes it, measures and a fraction (`slurs.measured_slurs`), in the
+  score and every part; the builder's readers take it back as a plain length (`slurs.plain_slurs`). Look at the page, not only
+  the slur list: the file's lengths were right.
+- **A part given another voice's words in order, across bars.** The same song's baritones and basses sing quarters
+  under the tenors' eighths in bars 3 and 7 (verse 1's "de-a", verse 2's "ce-as"). Over the whole song their notes
+  happened to number the tenors' syllables, so the parts took the words one per note in order, and from bar 3 every
+  word fell a note late ("vă" on bar 3's last beat, "lor," in bar 5). With `words-by-time` a part whose notes
+  each fall on a note of that voice takes the syllable sung at each note's moment, and a note that spans the rest of
+  a word sings it, joined as printed ("de-a", `parts.join_syllables`; only within a word, never "Sfânt-iz").
+  Mixed songs 1 (tenors and basses, bars 70-71), 5 (basses, 12), 27 (tenors and basses, 3), 38 (tenors, 11-14), 81
+  (6) and 84 (tenors, 38-39) show the same late words and take the key in their own turn.

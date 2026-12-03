@@ -2,10 +2,14 @@
 without words of its own (`slur:` in match.txt), and each part's slurs made its voice's in the score."""
 
 import xml.etree.ElementTree as ET
+from bisect import bisect_right
 from fractions import Fraction
 
 from common import find_voice, staves, voice_of
 from engrave import chord_lengths
+
+# Set per song from its match.txt (`slurs-as-musescore`): a rule one song needed stays that song's alone.
+ENDS_FIRST = False
 
 
 def add_slur(first, last, length, dashed=False):
@@ -19,7 +23,13 @@ def add_slur(first, last, length, dashed=False):
                 ET.SubElement(slur, 'lineType').text = dashed if isinstance(dashed, str) else '2'
         loc = ET.SubElement(ET.SubElement(sp, kind), 'location')
         ET.SubElement(loc, 'fractions').text = f'{frac.numerator}/{frac.denominator}'
-        c.insert(0, sp)
+        # with `slurs-as-musescore`, a chord that ends one slur and starts another holds the end first: written
+        # after the start, MuseScore tied the start to the earlier slur's end (men's "Îngeri mii", bar 12)
+        if not ENDS_FIRST:
+            c.insert(0, sp)
+            continue
+        ends = [i for i, x in enumerate(c) if x.tag == 'Spanner' and x.find('prev') is not None]
+        c.insert(0 if kind == 'prev' else (ends[-1] + 1 if ends else 0), sp)
 
 
 def bar_lengths(staff):
@@ -53,6 +63,31 @@ def plain_slurs(staff):
                     ET.SubElement(loc, 'fractions').text = f'{length.numerator}/{length.denominator}'
 
 
+def measured_slurs(staff):
+    """Every slur that crosses a barline written as MuseScore writes it, measures and a fraction (the inverse of
+    `plain_slurs`): read as a plain length longer than a bar, MuseScore paired a voice's slurs of equal length by the
+    wrong ends (men's "Îngeri mii": bar 9's start with bar 18's end, bar 15's with bar 12's)."""
+    lengths = bar_lengths(staff)
+    starts = [sum(lengths[:k], Fraction(0)) for k in range(len(lengths))]
+    for voice in range(4):
+        for el, t, k in staff_events(staff, voice):
+            for sp in el.findall("Spanner[@type='Slur']"):
+                for kind in ('next', 'prev'):
+                    loc = sp.find(f'{kind}/location')
+                    if loc is None or loc.find('measures') is not None or loc.find('fractions') is None:
+                        continue
+                    other = t + Fraction(loc.findtext('fractions'))
+                    k2 = min(bisect_right(starts, other) - 1, len(starts) - 1)
+                    if k2 == k:
+                        continue
+                    frac = (other - starts[k2]) - (t - starts[k])
+                    for x in list(loc):
+                        loc.remove(x)
+                    ET.SubElement(loc, 'measures').text = str(k2 - k)
+                    if frac:
+                        ET.SubElement(loc, 'fractions').text = f'{frac.numerator}/{frac.denominator}'
+
+
 def staff_events(staff, voice):
     """A voice's chords and rests through the staff, each with its start (whole notes from the beginning) and its
     bar's index."""
@@ -79,7 +114,7 @@ def onsets_of(staff, voice):
             {k for el, t, k in ev if el.tag == 'Chord' and el.find('Lyrics') is not None})
 
 
-def melisma_slurs(staff, voices, held, fallback=None):
+def melisma_slurs(staff, voices, held, fallback=None, through=False):
     """Slurs where a syllable is sung across several notes, as vocal music is engraved: a note that starts no
     syllable and is not tied on is slurred, with the notes before it, to the note that began its syllable.
 
@@ -137,6 +172,11 @@ def melisma_slurs(staff, voices, held, fallback=None):
                 run = []
                 continue
             if tied_on(el):
+                continue
+            if through and run and id(el) in held and el.find('Lyrics') is None:
+                # `melisma-through`: a syllable held on through bars that strike none (men's "Îngeri mii": "Glo"
+                # over bars 9-12)
+                run.append((el, t))
                 continue
             got = source(v, k)
             if got is None:

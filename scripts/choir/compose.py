@@ -118,6 +118,7 @@ def staff_index(score_xml, part, staff):
 
 def compose(s, dst, imported):
     """The song's file: its main score corrected, and a part per voice tied to its voice of the score."""
+    slurs.ENDS_FIRST = bool(s['spec'].get('slurs_as_musescore'))
     files = {n: v for n, v in read_mscz(s['main']).items() if not n.startswith('Excerpts/')}
     mname = main_name(files)
     root = ET.fromstring(files[mname])
@@ -281,7 +282,7 @@ def compose(s, dst, imported):
             if own_words:
                 continue
             vs = sorted({voice_of(p) for p in ps})
-            slurs.melisma_slurs(staffs[k], vs, held, None if k == 0 else top)
+            slurs.melisma_slurs(staffs[k], vs, held, None if k == 0 else top, spec.get('melisma_through', False))
         if spec.get('unslurred'):
             slurs.drop_slurs(staffs, {k for k, n in enumerate(nums) if n in spec['unslurred']})
         slurs.slurs_mscx(score, spec, info, nums)
@@ -314,6 +315,13 @@ def compose(s, dst, imported):
     parts.apply(files, spec)
     if spec.get('solo'):
         files[mname] = solo_on_top(files[mname], spec)
+
+    # `slurs-as-musescore`: slurs across barlines in MuseScore's own measures and fraction, in the score and every part.
+    for n in [n for n in files if n.endswith('.mscx') and spec.get('slurs_as_musescore')]:
+        sroot = ET.fromstring(files[n])
+        for st in sroot.find('Score').findall('Staff'):
+            slurs.measured_slurs(st)
+        files[n] = xml_bytes(sroot)
 
     # The container lists the main score, then each part.
     out_name = os.path.basename(dst)[:-5] + '.mscx'

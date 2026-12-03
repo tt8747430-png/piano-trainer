@@ -53,8 +53,12 @@ made so far). Writing a song from a PDF or image: also [from the sheet](referenc
 - **Slurs as printed**: a voice's own held syllables are slurred; any other slur comes from the sheet (`slur:`);
   none is guessed.
 - **One look for all**: change the template (`template/house.mss`, `spec.read`'s defaults) or the builder, never one
-  song's file by hand; rebuild every song after a builder change (`python3 scripts/choir build`) and check that
-  nothing else moved.
+  song's file by hand.
+- **Each song on its own** (owner, 2026-12-03: "each song is built independently not depending on others"; "when
+  building one song it doesnt rebuilt other automatically"): a rule the builder gains for one song is a key in that
+  song's `match.txt`, off for every other song, so no other song's output changes; only the song in hand is built
+  (`python3 scripts/choir build <song>`), never the whole collection, and no other song's files are touched. Another
+  song that needs the same rule turns the key on in its own turn.
 - **Each part is the score's**: its lines and pages, title, marks, tempo and words come from the finished score,
   and it opens in MuseScore with one instrument showing only its voice.
 - **Every mistake becomes a check**: a new kind of mistake is written into `MATCHING.md` the same turn, with the
