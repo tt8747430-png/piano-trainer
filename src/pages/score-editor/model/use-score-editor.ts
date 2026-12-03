@@ -34,7 +34,7 @@ import {
 } from '@/shared/lib'
 import type { Midi } from '@/shared/lib/music'
 import { audibleHands, chordSounds, schedule, type Scheduled } from '@/shared/lib/schedule'
-import { usePlay, usePlayback } from '@/shared/lib/services'
+import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { inPopUp, isTyping } from '@/shared/lib/shortcuts'
 import { arrangeDraft } from './arrange-draft'
 import type { ScoreEditorValue } from './editor-context'
@@ -49,6 +49,7 @@ import { useEditorTakes } from './use-editor-takes'
 import { useEditorStaves } from './use-editor-staves'
 import { heardSounds } from './heard-staves'
 import { useOpenField } from './use-open-field'
+import type { PlayHandle } from '@/shared/api/audio'
 
 /** Where every key press is the field's or the open popup's own, not the editor's. */
 const OWN_KEYS =
@@ -159,6 +160,7 @@ export function useScoreEditor(
     if (bar !== undefined) openAt(bar)
   }, [bar])
   const playback = usePlayback<'piece'>()
+  const { audio } = useServices()
   // The staves heard and in sight (A40): the Instruments' All, S and eye, the Player's `staves`.
   const [staves] = useEditorStaves()
   const hidden = useMemo(() => hiddenStaves(staves), [staves])
@@ -252,14 +254,20 @@ export function useScoreEditor(
     wanted.current = playback.playing !== 'piece'
     playback.toggle('piece', sounds)
   }
-  const again = useEffectEvent(() => playback.start('piece', sounds()))
-  useEffect(() => {
-    if (playback.playing === null && wanted.current) {
-      if (looping) again()
-      else wanted.current = false
-    }
-  }, [playback.playing, looping])
+  // The pass's end is the audio port's to tell: a loop starts again from its signal, never from a render.
   const { handle } = playback
+  const lastPass = useRef<PlayHandle | null>(null)
+  useEffect(() => {
+    if (handle) lastPass.current = handle
+  }, [handle])
+  const onSounding = useEffectEvent(() => {
+    const ended = lastPass.current !== null && !audio.isPlaying(lastPass.current)
+    if (!ended || !wanted.current) return
+    lastPass.current = null
+    if (looping) playback.start('piece', sounds())
+    else wanted.current = false
+  })
+  useEffect(() => audio.onSounding(onSounding), [audio])
   const heard = useMemo(() => (handle && pass ? { handle, pass } : null), [handle, pass])
 
   // The editor reads its keys layer by layer (`shortcutOf`), and lists them for the sheet
