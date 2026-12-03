@@ -1,5 +1,12 @@
 import { ChevronsLeft, type LucideIcon } from 'lucide-react'
-import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react'
+import {
+  createContext,
+  use,
+  useLayoutEffect,
+  useRef,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 
@@ -109,6 +116,9 @@ export function RailButton({
  * its head 64 (its title at 17/600, « Fold the panel; a page pushed in it, its Back first), its body
  * scrolling 16 in, 24 at its foot, its parts 16 apart.
  */
+/** A panel's width where its edge was dragged (R74, the editor's 280–520); none, the board's 352. */
+export const RailPanelWidth = createContext<number | null>(null)
+
 export function RailPanel({
   title,
   back,
@@ -122,9 +132,11 @@ export function RailPanel({
   children: ReactNode
 }) {
   const { t } = useTranslation('common')
+  const width = use(RailPanelWidth)
   return (
     <section
       role="tabpanel"
+      style={width === null ? undefined : { width }}
       className="flex min-h-0 w-88 shrink-0 flex-col shadow-[inset_-1px_0_0_var(--color-border)]"
     >
       <header

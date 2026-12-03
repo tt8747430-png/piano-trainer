@@ -1,6 +1,7 @@
 import type { LocaleResources } from '../../types'
 
 export const editor: LocaleResources['editor'] = {
+  resize: { panel: 'Ширина панели', keys: 'Высота клавиатуры' },
   accompany: {
     title: 'Аккомпанемент',
     where: 'Где записать',

@@ -22,7 +22,15 @@ import { verseCount } from '@/features/score-editor'
 import { setScoreView } from '@/features/set-preference'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
-import { ActSearch, Rail, RailButton, RailPanel, type SearchedAct } from '@/shared/ui'
+import {
+  ActSearch,
+  Rail,
+  RailButton,
+  RailPanel,
+  RailPanelWidth,
+  ResizeGrip,
+  type SearchedAct,
+} from '@/shared/ui'
 import { AudioPanel, SongVersions } from '@/widgets/player-setup'
 import { controlsFor, useScoreTracks } from '@/widgets/practice-player'
 import { ViewPanel } from '@/widgets/score-view-menu'
@@ -32,6 +40,11 @@ import { useEditorStaves } from '../model/use-editor-staves'
 import { NotationPanel } from './NotationPanel'
 import { InstrumentsPanel } from './InstrumentsPanel'
 import { LayoutPanel } from './LayoutPanel'
+
+/** The panel's width, its edge dragged (EditorLaptop's 280–520, 352 at first). */
+export const PANEL_LEAST = 280
+export const PANEL_MOST = 520
+export const PANEL_WIDTH = 352
 
 /** The rail's places in the editor (R74, EditorLaptop's `RAIL`), each opening its panel. */
 const PLACES: readonly {
@@ -59,11 +72,16 @@ export function EditorRail({
   piece,
   panel,
   onPanel,
+  width,
+  onWidth,
 }: {
   /** The song edited, where it is one the Player opens: its versions. */
   piece: Piece | undefined
   panel: EditorPanel
   onPanel: (panel: EditorPanel) => void
+  /** The panel's width, dragged by its edge between 280 and 520 (R74, EditorLaptop's VGRIP). */
+  width: number
+  onWidth: (width: number) => void
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
   const { actions, meta } = useScoreEditorContext()
@@ -151,36 +169,48 @@ export function EditorRail({
           />
         ))}
       </Rail>
-      {panel === 'versions' && piece ? (
-        <RailPanel title={t('rail.versions')} onFold={fold}>
-          <EditorVersions piece={piece} />
-        </RailPanel>
-      ) : panel === 'view' ? (
-        <RailPanel title={t('rail.view')} onFold={fold}>
-          <EditorView
-            onPick={(music) => {
-              // Diagrams, the Grid and Lyrics are read in Practice (item 29 brings Edit to them).
-              setScoreView(settings, { music })
-              if (music !== 'sheet')
-                void navigate({ to: '/play/$pieceId', params: { pieceId: meta.id } })
-            }}
-          />
-        </RailPanel>
-      ) : panel === 'notation' ? (
-        <NotationPanel title={t('rail.notation')} onFold={fold} />
-      ) : panel === 'instruments' ? (
-        <RailPanel title={t('rail.instruments')} onFold={fold}>
-          <InstrumentsPanel />
-        </RailPanel>
-      ) : panel === 'layout' ? (
-        <RailPanel title={t('rail.layout')} onFold={fold}>
-          <LayoutPanel />
-        </RailPanel>
-      ) : panel === 'audio' ? (
-        <RailPanel title={t('rail.audio')} onFold={fold}>
-          <EditorAudio />
-        </RailPanel>
-      ) : null}
+      <RailPanelWidth value={width}>
+        {panel === 'versions' && piece ? (
+          <RailPanel title={t('rail.versions')} onFold={fold}>
+            <EditorVersions piece={piece} />
+          </RailPanel>
+        ) : panel === 'view' ? (
+          <RailPanel title={t('rail.view')} onFold={fold}>
+            <EditorView
+              onPick={(music) => {
+                // Diagrams, the Grid and Lyrics are read in Practice (item 29 brings Edit to them).
+                setScoreView(settings, { music })
+                if (music !== 'sheet')
+                  void navigate({ to: '/play/$pieceId', params: { pieceId: meta.id } })
+              }}
+            />
+          </RailPanel>
+        ) : panel === 'notation' ? (
+          <NotationPanel title={t('rail.notation')} onFold={fold} />
+        ) : panel === 'instruments' ? (
+          <RailPanel title={t('rail.instruments')} onFold={fold}>
+            <InstrumentsPanel />
+          </RailPanel>
+        ) : panel === 'layout' ? (
+          <RailPanel title={t('rail.layout')} onFold={fold}>
+            <LayoutPanel />
+          </RailPanel>
+        ) : panel === 'audio' ? (
+          <RailPanel title={t('rail.audio')} onFold={fold}>
+            <EditorAudio />
+          </RailPanel>
+        ) : null}
+      </RailPanelWidth>
+      {panel === 'none' || (panel === 'versions' && !piece) ? null : (
+        <ResizeGrip
+          orientation="vertical"
+          label={t('editor:resize.panel')}
+          value={width}
+          min={PANEL_LEAST}
+          max={PANEL_MOST}
+          onChange={onWidth}
+        />
+      )}
       <ActSearch open={searching} onOpenChange={setSearching} acts={acts} />
     </>
   )

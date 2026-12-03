@@ -1,4 +1,5 @@
 export const editor = {
+  resize: { panel: 'Panel width', keys: 'Keyboard height' },
   accompany: {
     title: 'Accompaniment',
     where: 'Where it is written',
