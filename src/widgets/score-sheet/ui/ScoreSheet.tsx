@@ -2,10 +2,21 @@ import { useCallback, useMemo, useRef, useState, type ReactNode, type Ref } from
 import { useTranslation } from 'react-i18next'
 import { staffScale, useStaffNames, useStaffTitle } from '@/entities/piece'
 import { barAt, barsOf, type Draft, type Layer } from '@/features/score-editor'
-import { PAGE, paginate, PRINT_SCALE, useElementSize, type SheetView } from '@/shared/lib'
+import {
+  PAGE,
+  paginate,
+  PHONE_UPRIGHT,
+  PRINT_SCALE,
+  useElementSize,
+  useMediaQuery,
+  type SheetView,
+} from '@/shared/lib'
 import {
   PageCanvas,
   pageHeadRoom,
+  PHONE_PAGE_INSET,
+  PHONE_PAGE_MOST,
+  PhoneScorePage,
   SheetPage,
   useSameWhileEqual,
   type TitlePlace,
@@ -26,6 +37,9 @@ import { useHeadings } from './use-headings'
 const NO_STAVES: readonly StaffId[] = []
 /** The room between lines on a page at full size, for dealing lines onto pages. */
 const LINE_GAP = 16
+/** A phone's page's lines at their own size on a screen this wide, smaller down to the least. */
+const FULL_WIDTH = 760
+const LEAST_SCALE = 0.62
 /** The room between the title and the line across, as `gap-2` keeps it. */
 const ACROSS_GAP = 8
 /** A line across measured this much taller or shorter than before is fitted again; less is not. */
@@ -159,11 +173,16 @@ export function ScoreSheet({
    */
   title: (place: TitlePlace) => ReactNode
 }) {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'music'])
   const [sheetsOf] = useState(createLineSheets)
   const across = view === 'panorama'
-  // Pages as they print, on a canvas that zooms them to the screen (ADR 0096): laid out alike on any.
+  // Pages as they print, on a canvas that zooms them to the screen (ADR 0096): laid out alike on any
+  // screen but a phone held upright, whose page is one of its own width on the desk (the Editor board).
   const pages = view === 'page'
+  const upright = useMediaQuery(PHONE_UPRIGHT)
+  const phonePage = pages && upright
+  const desk = useRef<HTMLElement>(null)
+  const { width: deskWidth } = useElementSize(desk)
   // The piece's music whole, for each bar's width: lines are cut by width, as an engraver cuts them.
   const whole = useMemo(() => {
     const [all] = oneLine(draft)
@@ -216,18 +235,31 @@ export function ScoreSheet({
           natural: acrossHeight,
         })
       : 1
-  // A page's lines at the print size, the score's own staff size over it (ADR 0114).
-  const sized = PRINT_SCALE * staffScale(draft.layout)
+  // A page's lines at the print size, the score's own staff size over it (ADR 0114); a phone's page's
+  // as large as its paper's width allows, as the Player's.
+  const paper = deskWidth - PHONE_PAGE_INSET
+  const sized = phonePage
+    ? Math.min(1, Math.max(LEAST_SCALE, paper / FULL_WIDTH)) * staffScale(draft.layout)
+    : PRINT_SCALE * staffScale(draft.layout)
   const widths = useMemo(
     () => (whole ? measureWidths({ ...whole, staves: drawn }, sized, chordNames, labels) : []),
     [whole, drawn, sized, chordNames, labels],
   )
   const lead = whole ? lineLead(whole) : 0
   // The room a page's line has for its bars, in the engraving's units, less the clef and key.
-  const roomAcross = (PAGE.width - 2 * PAGE.margin) / sized - lead
+  const roomAcross = (phonePage ? paper : PAGE.width - 2 * PAGE.margin) / sized - lead
   const sheets = useMemo(
-    () => sheetsOf(draft, across ? { across: true } : { room: roomAcross, widths }, lyrics),
-    [sheetsOf, draft, across, roomAcross, widths, lyrics],
+    () =>
+      sheetsOf(
+        draft,
+        across
+          ? { across: true }
+          : phonePage
+            ? { room: roomAcross, widths, most: PHONE_PAGE_MOST }
+            : { room: roomAcross, widths },
+        lyrics,
+      ),
+    [sheetsOf, draft, across, phonePage, roomAcross, widths, lyrics],
   )
   const caretBar = caret === null ? null : barAt(draft, caret).index
   const barsInAll = barsOf(draft).length
@@ -277,6 +309,27 @@ export function ScoreSheet({
     )
   }
 
+  if (phonePage)
+    return (
+      <LayerNames value={layerName}>
+        <section
+          ref={desk}
+          aria-label={t('sheet.label')}
+          className="h-full overflow-y-auto overscroll-contain"
+        >
+          <PhoneScorePage
+            label={t('music:sheet.page', { n: 1, of: 1 })}
+            foot={draft.header?.copyright}
+          >
+            <div className="flex flex-col" style={{ gap: LINE_GAP }}>
+              {heading('phone')}
+              {deskWidth > 0 ? sheets.map((sheet) => line(sheet, sized)) : null}
+            </div>
+          </PhoneScorePage>
+        </section>
+      </LayerNames>
+    )
+
   if (pages) {
     const scale = sized
     // A line's height as engraved: its staves and the verses under its tune (ADR 0097).
@@ -303,7 +356,7 @@ export function ScoreSheet({
               <SheetPage
                 key={index}
                 number={index + 1}
-                label={t('sheet.page', { n: index + 1, of: dealt.length })}
+                label={t('music:sheet.page', { n: index + 1, of: dealt.length })}
                 // Every page but the last filled to its height (ADR 0087).
                 filled={index < dealt.length - 1}
                 foot={index === 0 ? draft.header?.copyright : undefined}

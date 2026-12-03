@@ -3,12 +3,13 @@ import { cn } from '@/shared/lib'
 import { usePageHeading } from './use-page-heading'
 
 /**
- * Where a title is printed: centred over a page as it prints (the boards' `A4PAGE`: 30 at 1.1), or over
- * a view's lines (the boards' 24, 36 on a laptop, at 1.1); at the head of one line across, where the
- * line starts.
+ * Where a title is printed: centred over a page as it prints (the boards' `A4PAGE`: 30 at 1.1), over a
+ * phone's page (the PlayerApp board's 24 at 1.1), or over a view's lines (the boards' 24, 36 on a
+ * laptop, at 1.1); at the head of one line across, where the line starts.
  */
 const PLACES = {
   page: 'text-center text-[1.875rem]/[1.1] font-normal',
+  phone: 'text-center text-[1.5rem]/[1.1] font-normal',
   lines:
     'text-center text-[1.5rem]/[1.1] font-normal sm:text-[2.25rem]/[1.1] landscape-phone:text-xl',
   across: 'text-xl',

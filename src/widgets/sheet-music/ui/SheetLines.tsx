@@ -3,12 +3,23 @@ import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Midi, Tick } from '@/shared/lib/music'
-import { LANDSCAPE_PHONE, PAGE, PRINT_SCALE, useElementSize, useMediaQuery } from '@/shared/lib'
+import {
+  LANDSCAPE_PHONE,
+  PAGE,
+  PHONE_UPRIGHT,
+  PRINT_SCALE,
+  useElementSize,
+  useMediaQuery,
+} from '@/shared/lib'
 import { staffScale, type PieceLayout, type ScoreHeader } from '@/entities/piece'
 import {
   hasCredits,
   LINES_HEAD,
   PageCanvas,
+  PageCredits,
+  PHONE_PAGE_INSET,
+  PHONE_PAGE_MOST,
+  PhoneScorePage,
   SheetCredits,
   SheetTitle,
   type VerdictMark,
@@ -36,7 +47,9 @@ const LEAST_SCALE = 0.62
  * than the screen holds. Each line is justified to the width and carries its labels, the loop's part
  * and its bars to jump to; the playhead stands on the line playing, which comes into sight as it
  * starts (ADR 0096). On a phone on its side, a line down the screen is drawn small enough that its
- * whole system is in sight, as the editor's is.
+ * whole system is in sight, as the editor's is. On a phone held upright the pages are one page of its
+ * width on the desk, three bars a line at most, so the staff keeps a readable size (the PlayerApp
+ * board).
  */
 export function SheetLines({
   score,
@@ -114,34 +127,44 @@ export function SheetLines({
   const box = useRef<HTMLElement>(null)
   const { width, height } = useElementSize(box)
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
+  const upright = useMediaQuery(PHONE_UPRIGHT)
+  const phonePage = pages && upright
   // The labels' row over each line, the editor's height: the chord names' and the bars' labels, or the
   // labels alone.
   const labels = labelRow(chordNames)
   // Down the screen as large as the width allows; on a phone on its side, a whole system, its
   // fingers and the verses under its tune in the sheet's height. Pages as they print, on a canvas
   // that zooms them to the screen (ADR 0096).
-  const across = Math.min(1, Math.max(LEAST_SCALE, width / FULL_WIDTH)) * staffScale(layout)
-  const scale = pages
-    ? PRINT_SCALE * staffScale(layout)
-    : onSide
-      ? systemFit({
-          room: height - (fingers ? FINGERS : 0),
-          natural: scoreHeight(score, staves),
-          labels,
-          most: across,
-        })
-      : across
+  // A phone's page: its lines as large as the paper's width allows, inside the desk's and the paper's insets.
+  const seen = phonePage ? width - PHONE_PAGE_INSET : width
+  const across = Math.min(1, Math.max(LEAST_SCALE, seen / FULL_WIDTH)) * staffScale(layout)
+  const scale = phonePage
+    ? across
+    : pages
+      ? PRINT_SCALE * staffScale(layout)
+      : onSide
+        ? systemFit({
+            room: height - (fingers ? FINGERS : 0),
+            natural: scoreHeight(score, staves),
+            labels,
+            most: across,
+          })
+        : across
   const margin = pages ? PAGE.margin : 0
-  const inner = pages ? PAGE.width - 2 * margin : width
+  const inner = phonePage ? seen : pages ? PAGE.width - 2 * margin : width
   // Each chart line cut by width to the room a line has, less its clef and key (ADR 0087).
   const widths = useMemo(
     () => measureWidths(score, scale, chordNames, staffNames),
     [score, scale, chordNames, staffNames],
   )
   const room = inner > 0 ? inner / scale - lineLead(score) : Infinity
+  // The most bars a line holds: the score's own, and three at most on a phone's page.
+  const most = phonePage
+    ? Math.min(PHONE_PAGE_MOST, layout?.barsPerLine ?? PHONE_PAGE_MOST)
+    : layout?.barsPerLine
   const lines = useMemo(
-    () => scoreLines(score, performance, { room, widths, most: layout?.barsPerLine }),
-    [score, performance, room, widths, layout?.barsPerLine],
+    () => scoreLines(score, performance, { room, widths, most }),
+    [score, performance, room, widths, most],
   )
 
   // The beat group's line: only it and the line just left render as the music moves on (R32).
@@ -185,6 +208,25 @@ export function SheetLines({
       />
     )
   }
+
+  if (phonePage)
+    return (
+      <section
+        ref={box}
+        aria-label={t('sheet.label')}
+        className="-mx-gutter h-full overflow-y-auto overscroll-contain"
+      >
+        <PhoneScorePage label={t('sheet.page', { n: 1, of: 1 })} foot={credits?.copyright}>
+          <div className="flex flex-col" style={{ gap: LINE_GAP }}>
+            <div>
+              <SheetTitle title={title} place="phone" />
+              {hasCredits(credits) ? <PageCredits credits={credits} phone /> : null}
+            </div>
+            {lines.map(line)}
+          </div>
+        </PhoneScorePage>
+      </section>
+    )
 
   if (!pages)
     return (

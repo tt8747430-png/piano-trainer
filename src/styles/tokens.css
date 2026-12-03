@@ -268,6 +268,12 @@
   --elevation-menu:
     0 0 0 1px color-mix(in oklab, var(--shade) 6%, transparent),
     0 18px 48px -12px color-mix(in oklab, var(--shade) 38%, transparent);
+  /* A score's page lying on the desk on a phone (the PlayerApp board's article): a faint ring, a near
+     shade and a long soft one under it, so the paper reads as a sheet laid on the grey. Not for a card. */
+  --elevation-page:
+    0 0 0 1px color-mix(in oklab, var(--shade) 6%, transparent),
+    0 2px 4px color-mix(in oklab, var(--shade) 6%, transparent),
+    0 12px 32px -16px color-mix(in oklab, var(--shade) 28%, transparent);
   /* A window over the page (the app Settings, a thing's Settings): a deep, soft shade, the board's
      SETDLG and THINGWIN. */
   --elevation-window: 0 24px 64px color-mix(in oklab, var(--shade) 28%, transparent);

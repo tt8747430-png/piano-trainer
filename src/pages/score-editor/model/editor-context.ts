@@ -3,6 +3,7 @@ import { useStore } from 'zustand'
 import type { EditorAction, EditorState, EditorStore } from '@/features/score-editor'
 import type { PlayHandle } from '@/shared/api/audio'
 import type { SheetView } from '@/shared/lib'
+import type { OwnLayout } from '@/widgets/score-view-menu'
 import type { Midi } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Scheduled } from '@/shared/lib/schedule'
@@ -67,8 +68,14 @@ export interface ScoreEditorValue {
      */
     readonly credits: CreditsFrom | null
     readonly setCredits: (from: CreditsFrom | null) => void
-    /** How the score is laid out, the View's: down the screen, on A4 pages, or as one line across. */
+    /**
+     * How the score is laid out: the View's, on A4 pages or as one line across; on a phone held upright
+     * the editor's own, Panorama as it opens (the Editor board's first view, Flat's phone editor's track
+     * view), never saved.
+     */
     readonly layout: SheetView
+    /** The phone's own layout, while it is held upright; null where the View's saved one holds. */
+    readonly own: OwnLayout | null
     /** The staves out of sight (A40, the Instruments' eye): the Player's `staves`. */
     readonly hidden: readonly StaffId[]
     /** The field open over the sheet at the caret, typing what is printed there (ADR 0096); null while none is. */

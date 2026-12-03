@@ -33,7 +33,7 @@ import {
 } from '@/shared/ui'
 import { AudioPanel, SongVersions } from '@/widgets/player-setup'
 import { controlsFor, useScoreTracks } from '@/widgets/practice-player'
-import { ViewPanel } from '@/widgets/score-view-menu'
+import { OwnLayoutContext, ViewPanel } from '@/widgets/score-view-menu'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import type { EditorPanel } from '../model/edit-search'
 import { useEditorStaves } from '../model/use-editor-staves'
@@ -238,20 +238,23 @@ export function EditorVersions({ piece }: { piece: Piece }) {
  * cards and its options. Diagrams, the Grid and Lyrics are read in Practice (item 29 brings Edit to them).
  */
 export function EditorView() {
-  const { meta } = useScoreEditorContext()
+  const { meta, view } = useScoreEditorContext()
   const navigate = useNavigate()
   const settings = useSettingsStoreApi()
   const words = useEditorState((state) => verseCount(state.draft) > 0)
   return (
-    <ViewPanel
-      view="sheet"
-      words={words}
-      reasons={{}}
-      onPick={(music) => {
-        setScoreView(settings, { music })
-        if (music !== 'sheet') void navigate({ to: '/play/$pieceId', params: { pieceId: meta.id } })
-      }}
-    />
+    <OwnLayoutContext value={view.own}>
+      <ViewPanel
+        view="sheet"
+        words={words}
+        reasons={{}}
+        onPick={(music) => {
+          setScoreView(settings, { music })
+          if (music !== 'sheet')
+            void navigate({ to: '/play/$pieceId', params: { pieceId: meta.id } })
+        }}
+      />
+    </OwnLayoutContext>
   )
 }
 

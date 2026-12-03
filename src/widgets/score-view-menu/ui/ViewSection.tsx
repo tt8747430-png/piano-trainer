@@ -10,17 +10,23 @@ import { useFold } from '@/features/fold-section'
 import { setScoreView } from '@/features/set-preference'
 import { SHEET_VIEWS } from '@/shared/lib'
 import { MenuSection, PanelField, PanelFold, Segmented } from '@/shared/ui'
+import { useOwnLayout } from '../model/layout-context'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'
 import { LyricsFields } from './LyricsFields'
 import { SheetViewFields } from './SheetViewFields'
 import { ViewCards } from './ViewCards'
 
-/** The sheet music's layout, saved for every score: one segment each, as the board's View panel. */
+/**
+ * The sheet music's layout, saved for every score (or the screen's own, `OwnLayoutContext`): one
+ * segment each, as the board's View panel.
+ */
 function LayoutField() {
   const { t } = useTranslation('music')
   const store = useSettingsStoreApi()
-  const layout = useSettings((state) => selectScoreView(state).layout)
+  const saved = useSettings((state) => selectScoreView(state).layout)
+  const own = useOwnLayout()
+  const layout = own?.layout ?? saved
   const label = t('sheet.layout.label')
   return (
     <PanelField label={label}>
@@ -28,7 +34,9 @@ function LayoutField() {
         label={label}
         value={layout}
         options={SHEET_VIEWS.map((each) => ({ value: each, label: t(`sheet.layout.${each}`) }))}
-        onChange={(chosen) => setScoreView(store, { layout: chosen })}
+        onChange={(chosen) =>
+          own ? own.onLayout(chosen) : setScoreView(store, { layout: chosen })
+        }
       />
     </PanelField>
   )

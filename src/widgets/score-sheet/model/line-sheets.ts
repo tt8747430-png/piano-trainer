@@ -41,7 +41,13 @@ function lastUsed<T>(): (key: string, make: () => T) => T {
 /** How the sheet's lines are cut: all its bars as one line (`across`), or each chart line to fit. */
 type LineCut =
   | { readonly across: true }
-  | { readonly across?: false; readonly room: number; readonly widths: readonly number[] }
+  | {
+      readonly across?: false
+      readonly room: number
+      readonly widths: readonly number[]
+      /** The most bars a line holds on this screen (a phone's page), under the score's own. */
+      readonly most?: number
+    }
 
 /**
  * The draft's lines as the sheet shows them (each chart line cut to fit its room; or all its bars

@@ -27,6 +27,8 @@ export const hasCredits = (credits: SheetCreditLines | undefined): credits is Sh
  */
 const PAGE_TITLE = 33
 export const PAGE_HEAD_GAP = 16
+/** The room between the title and the credits on a phone's page (the PlayerApp board's 12). */
+export const PHONE_HEAD_GAP = 12
 const PAGE_CREDIT_ROW = 18
 
 /** The room a page's head takes over its first system: its title, its subtitle and its credits. */

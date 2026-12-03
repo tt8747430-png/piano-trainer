@@ -74,10 +74,12 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
  */
 export function linesOf(
   draft: Draft,
-  fit?: { readonly room: number; readonly widths: readonly number[] },
+  fit?: { readonly room: number; readonly widths: readonly number[]; readonly most?: number },
 ): SheetLineBars[] {
-  // The most bars a line holds, the score's layout's (ADR 0114): fewer where they do not fit.
-  const most = draft.layout?.barsPerLine
+  // The most bars a line holds, the score's layout's (ADR 0114), and the screen's where it has fewer
+  // (a phone's page): fewer where they do not fit.
+  const own = draft.layout?.barsPerLine
+  const most = fit?.most === undefined ? own : Math.min(fit.most, own ?? fit.most)
   const cut = chartLines(draft).flatMap((line) => {
     if (!fit && most === undefined) return [line]
     const sizes = breakLine(

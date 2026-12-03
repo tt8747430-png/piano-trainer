@@ -229,6 +229,8 @@ export const music: LocaleResources['music'] = {
   sheet: {
     label: 'Ноты',
     firstPage: 'Первая страница',
+    // A page of the score, as a screen reader names it.
+    page: 'Страница {{n}} из {{of}}',
     play: 'Сыграть {{chord}}',
     pick: 'Показать и сыграть {{chord}}',
     layout: {

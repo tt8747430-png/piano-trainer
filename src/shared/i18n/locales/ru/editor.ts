@@ -307,7 +307,6 @@ export const editor: LocaleResources['editor'] = {
   },
   sheet: {
     label: 'Ноты',
-    page: 'Страница {{n}} из {{of}}',
     drag: 'Перетащите вверх или вниз, чтобы изменить высоту',
   },
 

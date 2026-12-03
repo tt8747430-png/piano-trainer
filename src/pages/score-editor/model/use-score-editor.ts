@@ -24,7 +24,14 @@ import {
   recordMoment,
 } from '@/features/score-editor'
 import { useLocale } from '@/shared/i18n'
-import { useUp, useSetSearch, useWakeLock } from '@/shared/lib'
+import {
+  PHONE_UPRIGHT,
+  useMediaQuery,
+  useSetSearch,
+  useUp,
+  useWakeLock,
+  type SheetView,
+} from '@/shared/lib'
 import type { Midi } from '@/shared/lib/music'
 import { audibleHands, chordSounds, schedule, type Scheduled } from '@/shared/lib/schedule'
 import { usePlay, usePlayback } from '@/shared/lib/services'
@@ -77,6 +84,13 @@ export function useScoreEditor(
   // How the score is shown is the View's, the Player's too (ADR 0115, 0114): its layout (the music
   // stands still between Practise and Edit), its words (ADR 0097), staves, chord symbols and fingers.
   const shown = useSettings(selectScoreView)
+  // A phone held upright opens on Panorama, its own layout while the editor is open (the Editor board).
+  const upright = useMediaQuery(PHONE_UPRIGHT)
+  const [phoneLayout, setPhoneLayout] = useState<SheetView>('panorama')
+  const own = useMemo(
+    () => (upright ? { layout: phoneLayout, onLayout: setPhoneLayout } : null),
+    [upright, phoneLayout],
+  )
   const fingers = useSettings((state) => selectPractice(state).fingerNumbers)
   /** The music last saved here, or read: what the store holds unless another tab saved since. */
   const [saved] = useState(() => ({ music: target.music }))
@@ -356,7 +370,8 @@ export function useScoreEditor(
       setMenu,
       credits: creditsFrom,
       setCredits,
-      layout: shown.layout,
+      layout: own?.layout ?? shown.layout,
+      own,
       hidden,
       field,
       openField,

@@ -240,6 +240,8 @@ export const music = {
   sheet: {
     label: 'Sheet music',
     firstPage: 'The first page',
+    // A page of the score, as a screen reader names it.
+    page: 'Page {{n}} of {{of}}',
     // A chord's bar on the Chords staff, where several share it.
     play: 'Play {{chord}}',
     pick: 'Show and play {{chord}}',

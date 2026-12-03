@@ -341,7 +341,6 @@ export const editor = {
   },
   sheet: {
     label: 'Score',
-    page: 'Page {{n}} of {{of}}',
     drag: 'Drag vertically to change the pitch',
   },
 
