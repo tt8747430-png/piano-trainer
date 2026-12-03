@@ -84,8 +84,20 @@ def songs(wanted=()):
     the name or, in a collection, the song's own folder name)."""
     for sub, kind, tag in CHOIRS:
         for d, path in song_dirs(os.path.join(ROOT, sub)):
-            if not wanted or d in wanted or os.path.basename(d) in wanted:
+            if (not wanted or d in wanted or os.path.basename(d) in wanted) and not same_as(path):
                 yield sub, kind, tag, d, path
+
+
+def same_as(song_dir):
+    """The numbered song a collection's folder holds again (its match.txt's `same-as:`), or None: that folder gets
+    no score of its own, its song being made once, under its number."""
+    path = os.path.join(song_dir, 'match.txt')
+    if not os.path.exists(path):
+        return None
+    for line in open(path, encoding='utf-8'):
+        if line.startswith('same-as:'):
+            return line.partition(':')[2].strip()
+    return None
 
 
 def made_name(song_dir, tag):

@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 116 | 104 | 7 | 0 | 5 | 0 | 0 | 0 |
+| Mixed choir | 116 | 112 | 0 | 0 | 4 | 0 | 0 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -74,8 +74,8 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 40 | Cat mai aproape de Tine | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 41 | Psalmul 139 | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 42 | Zace-n rece mormânt | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 43 | A înviat Hristos | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
-| 44 | Psalmul 86 | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
+| 43 | A înviat Hristos | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
+| 44 | Psalmul 86 | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 45 | Un rob | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 46 | Să n-ai teamă | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 47 | M-a aflat al meu Păstor | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
@@ -83,7 +83,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 49 | Cum sa-Ti multumesc | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 50 | Bine e in Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 51 | Cant Aleluia | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 52 | Cânt Aleluia Domnului | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
+| 52 | Cânt Aleluia Domnului | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 53 | El e Iehova | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 54 | Domn al Domnilor | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 55 | Oare-atunci când vine Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
@@ -113,9 +113,9 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 79 | Slava Ta o cânt Isuse (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 80 | La masa iubirii | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 | 81 | Din Tine am venit iubire | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 82 | Mai este har - Ce har, ce har | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 1 |  | – |
+| 82 | Mai este har - Ce har, ce har | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 83 | Tată din ceruri | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 1 | – |
-| 84 | Doamne bun ascultă | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 4 | 1 | 3 | – |
+| 84 | Doamne bun ascultă | Done: as printed (matched to its PDF) | – | – | – | – | – | 4 | 1 | 3 | – |
 | 85 | Doamne ce furtună | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 | 86 | Celui Inviat Marire! | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 87 | Tu Cel înviat | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
@@ -131,22 +131,22 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 97 | ÎN FAȚA TRONULUI DE SUS (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 3 | 1 |  | – |
 | 98 | Ce bucurie am in Isus | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 99 | Așteptăm ceruri noi | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
-| 100 | Privim spre mielul (1 subfolders) | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 2 |  | – |
+| 100 | Privim spre mielul (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 2 |  | – |
 | 102 | Stau și mă-ntreb dacă eu sunt lumină (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 2 |  | – |
 | 103 | Am fost acolo | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-|  | Casatorie/Cantarea cantarilor (1 subfolders) | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 4 |  | – |
+|  | Casatorie/Cantarea cantarilor (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 4 |  | – |
 |  | Casatorie/Domnul nostru cel bun | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Casatorie/Har ceresc | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Casatorie/O Doamne Te rugam (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 3 | 1 |  | – |
 |  | Colinde/(11.)Slava Lui Dumnezeu | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-|  | Colinde/Aleluia | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
+|  | Colinde/Aleluia | Done: the same song as 89. Aleluia (Craciun, Paste) | – | – | – | – | – | 2 |  |  | – |
 |  | Colinde/Bucurați-vă de vestea bună | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
 |  | Colinde/O noapte sfanta, binecuvantata | Single voices only, no full score | – | – | – | – | Alto | 1 |  |  | – |
 |  | Colinde/O, noapte preasfințită | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
 |  | Colinde vocea alt | Single voices only, no full score | – | – | – | – | Alto | 4 |  |  | – |
-|  | Pasti/Celui inviat marire | Done: a part per voice | 2 | 2 staves, voices 2/2, 25 bars, `Celui inviat marire.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 2 |  | 2 | piano |
-|  | Pasti/Hristos a inviat Aleluia | Done: a part per voice (no words in any of its files) | 2 | 2 staves, voices 2/2, 79 bars, `Hristos a inviat, Aleluia! - toate vocile.mscz` | no | – | Soprano, Alto, Tenor, Bass, All voices | 1 |  |  | piano |
-|  | Pasti/Isus e viu | Done: a part per voice | 1 | 2 staves, voices 2/2, 46 bars, `Isus e viu.mscz` | yes | – | Soprano, Alto, Tenor, Bass | 2 |  |  | piano |
+|  | Pasti/Celui inviat marire | Done: the same song as 86. Celui Inviat Marire! | – | – | – | – | – | 2 |  | 2 | – |
+|  | Pasti/Hristos a inviat Aleluia | Done: the same song as 92. Hristos a inviat | – | – | – | – | – | 1 |  |  | – |
+|  | Pasti/Isus e viu | Done: the same song as 88. Isus e viu! | – | – | – | – | – | 2 |  |  | – |
 |  | Sprijin mi.e Hristos | Done: a part per voice (no words in any of its files) | 3 | 2 staves, voices 2/1, 28 bars, `Kopie Toate vocile(1).mscz`, 113 chords | no | – | Soprano, Alto, Tenor, Bass, All voices | 1 | 1 |  | piano |
 
 ## Men's choir (`Cântări corul bărbătesc/`)

@@ -8,7 +8,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 import zipfile
 
-from common import FILE_VOICES, ROOT, song_dirs, voices_of
+from common import FILE_VOICES, ROOT, same_as, song_dirs, voices_of
 
 
 def inspect(path):
@@ -72,11 +72,15 @@ def song_rows(base):
         fulls.sort(key=lambda i: (-(len([e for e in i['ex'] if len(voices_of(e)) == 1]) >= 4), bool([v for v in voices_of(os.path.basename(i['path'])) if v != 'All voices']), -i['lines'], i['path'].count(os.sep), len(i['path'])))
         main = fulls[0] if fulls else None
         full = fulls
-        rows.append(dict(matched=os.path.exists(os.path.join(p, 'match.txt')),
+        rows.append(dict(same=same_as(p), matched=os.path.exists(os.path.join(p, 'match.txt')),
                          made=made_words(made[0]) if made else None, nr=nr, title=title, kinds=kinds, nfull=len(full), main=main, mainf=main['path'] if main else None,
                          voices=voice_files, sub=[v for v in variants if v not in ('.',)], dir=d))
     return rows
 def status(r, men):
+    if r.get('same'):
+        return f"Done: the same song as {r['same']}"
+    if r.get('matched') and r.get('made'):
+        return 'Done: as printed (matched to its PDF)'
     if r.get('made') and r['made']['cover'] and min(r['made']['cover']) < 0.6:
         return 'To do: its file leaves whole voices out; write them in from the PDF'
     if r.get('matched') and r.get('made'):
