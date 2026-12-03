@@ -23,8 +23,9 @@ export const MARK_CLASS = {
   band: 'rounded-control bg-ring/15',
   line: 'w-0.5 rounded-pill bg-ring',
   playhead: 'w-0.5 rounded-pill bg-key-down',
-  // The loop is the practice's, not a selection: honey, as the Player's boards (a 12% wash).
-  loop: 'bg-honey-ring/12',
+  // The loop is the practice's, not a selection: honey behind its bars, the notes still ink (the
+  // boards' PLAYHEAD wash, 38%).
+  loop: 'rounded-sm bg-primary/38',
 } as const
 
 export type MarkKind = keyof typeof MARK_CLASS
