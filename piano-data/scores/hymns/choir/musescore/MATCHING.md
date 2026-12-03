@@ -905,3 +905,8 @@ by hand.
   98's Tenor and Bass parts lost the doubled mp, mf and p they printed at bars 1, 5, 9 and 18.
 - **A word printed apart.** The refrain's "Cu vân-tul" (bar 15) is printed with no hyphen after "Cu" over the
   tenors, "Cu-vân-tul" under the basses: each as printed.
+- **A fermata lost where a part holds through it.** Men's "În această zi de sărbătoare", bar 38: the fermata stands
+  over the first tenors' E, struck on the second beat, while the second tenors hold a dotted half from the first; the
+  Tenor 2 part had no note starting there and printed none. A fermata from a staff-mate now goes on the note the part
+  holds at that moment, once (a note with its own fermata takes no second): mixed song 19's Soprano part gained bar
+  80's, which the sheet prints over every voice.

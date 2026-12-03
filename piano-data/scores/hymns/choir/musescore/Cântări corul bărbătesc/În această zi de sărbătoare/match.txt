@@ -1,0 +1,9 @@
+# From "În această zi de sărbătoare.pdf" (the choir's MuseScore 4.0 print of its file, two pages): its layout,
+# names, credits, tempo, a number over every bar and the title at each page's foot. Its bass clef's 8 is stray (the
+# baritones and basses sing at plain bass-clef pitch, as the harmony shows).
+file: În această zi de sărbătoare.mscz
+show-names: Tenor 1/Tenor 2, Bariton/Bass
+show-tempo
+bar-numbers: every
+footer: În această zi de sărbătoare
+systems: 1 4 8 12 | 16 20 25 30 35

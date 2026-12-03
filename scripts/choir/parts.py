@@ -411,8 +411,19 @@ def marks(main_staffs, part_staff, track):
             wanted.append((t, el))
     slot = {t: el for el, t, k in staff_events(part_staff, 0)}
     parent = {id(c): v for v in part_staff.iter('voice') for c in v}
+    # the part's notes given a fermata: one each, its own or its staff-mate's
+    crowned = {id(slot[t]) for t, el in wanted if el.tag == 'Fermata' and t in slot}
     for t, el in wanted:
         target = slot.get(t)
+        if target is None and el.tag == 'Fermata':
+            # a fermata over its staff-mate's note struck while this part holds one struck before it (In această zi
+            # de sărbătoare, bar 38: the second tenors' dotted half under the first tenors' held E) goes on the
+            # part's held note
+            before = [x for x in slot if x <= t]
+            target = slot[max(before)] if before else None
+            if target is None or id(target) in crowned:
+                continue
+            crowned.add(id(target))
         if target is None:
             continue
         v = parent[id(target)]

@@ -191,5 +191,5 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 |  | E sarbatoare | No MuseScore | – | – | – | – | – |  |  |  | – |
 |  | O, Te privim, Isuse | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 |  | Sus pe boltă | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-|  | În această zi de sărbătoare (1 subfolders) | Done: a part per voice | 2 | 2 staves, voices 2/2, 38 bars, `În această zi de sărbătoare.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 |  | piano |
+|  | În această zi de sărbătoare | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Îngeri mii în ceruri cântă | No MuseScore | – | – | – | – | – | 1 |  |  | – |
