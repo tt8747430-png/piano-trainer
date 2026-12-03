@@ -25,6 +25,8 @@ def values(spec=None):
         v['spatium'] = spec['spatium']
     if spec.get('lyrics_size'):
         v['lyricsOddFontSize'] = v['lyricsEvenFontSize'] = spec['lyrics_size']
+    if spec.get('line_hyphens'):
+        v['lyricsShowDashIfSyllableOnFirstNote'] = '1'
     if spec.get('bar_numbers') == 'none':
         # a sheet that numbers no bar (men's 13)
         v['showMeasureNumber'] = '0'

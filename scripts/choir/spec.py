@@ -31,8 +31,10 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     verse-labels: 1 S+A, 2 T+B         a verse's label printed in bold italics before its first syllable, as the
                                        sheet names who sings it (the syllable stays under its note)
     lyrics-size: 10                    the words' size in points, only where the house size does not fit
+    line-hyphens                       a hyphen before a word's syllable that starts a line, where the sheet prints
+                                       one (a MuseScore 4.5 print: men's 36)
     count-pickup                       the sheet numbers its pickup as bar 1 (bars here follow the sheet)
-    clear-dynamics                     the file's dynamics left out (the sheet prints none, or only `marks:`)
+    clear-dynamics                     the file's dynamics and hairpins left out (the sheet prints none, or only `marks:`)
     pickup                             the file's first bar is a pickup the sheet leaves unnumbered (`@0` here)
     dashed: 20 22                      ties and slurs in these bars drawn dashed, as printed (`5:slur`: the slurs
                                        alone, the ties solid, song 102)
@@ -105,7 +107,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        length in whole notes) at a bar (+ where in the bar), a fermata over every
                                        voice at that point (fermata/Bass: over that voice alone), a tenuto on every
                                        voice's note there (tenuto/Bass: that voice's), a bold italic text, a
-                                       breath mark (the sheet's comma) after the note before that point (5+3/4 breath)
+                                       breath mark (the sheet's comma) after the note before that point (5+3/4 breath);
+                                       ` lower` after a dynamic or hairpin sets it on the second staff, beside the top's
+                                       where the sheet prints it on both (`1 f, 1 f lower`: men's 35)
     hide-staff: Tenor 25-32            a voice's staff left out in those bars (an empty staff, as the sheet has it)
     untie: Bass 38                     a tie the file has and the sheet does not, in that voice's bars (commas)
     slur: Alto 13+1/2 +1/8, ...        a slur the sheet prints for a voice that sings words printed elsewhere
@@ -385,6 +389,8 @@ def read(song_dir):
             spec['pickup'] = True
         elif key == 'count-pickup':
             spec['count_pickup'] = True
+        elif key == 'line-hyphens':
+            spec['line_hyphens'] = True
         else:
             raise SystemExit(f'{path}: cannot read: {line}')
     return spec

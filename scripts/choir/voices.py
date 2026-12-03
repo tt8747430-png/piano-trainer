@@ -347,7 +347,14 @@ def build(score, kind, sources):
                     ET.SubElement(fw, 'duration').text = str(int((to - now) * div))
                 return to
 
-            for ev, k in voice_events(events, line, other, is_upper(i)):
+            sung_here = voice_events(events, line, other, is_upper(i))
+            own_ids = {id(e) for e in events.get((line[1], line[2]), [])}
+            # A bar that mixes the voice's own notes with the staff's other voice's (a unison, `u:`) takes its beams
+            # from that voice where both strike the same length at the same moment, so the part's beams run across
+            # both as the score's do (men's 35, bar 22: the second tenors' A after the shared C and B).
+            mixed = other is not None and len({id(e) in own_ids for e, _ in sung_here if not e.rest}) == 2
+            twin = {(e.start, e.dur): e for e in events.get((other[1], other[2]), [])} if mixed else {}
+            for ev, k in sung_here:
                 if ev.start < t:
                     continue
                 t = advance(ev.start, t)
@@ -371,6 +378,13 @@ def build(score, kind, sources):
                         for l in n.findall('lyric'):
                             n.remove(l)
                     n.find('voice').text = '1'
+                    tw = twin.get((ev.start, ev.dur)) if id(ev) in own_ids and not ev.rest else None
+                    if tw is not None and not tw.rest and not ci:
+                        for b in n.findall('beam'):
+                            n.remove(b)
+                        at = next((j for j, c in enumerate(n) if c.tag in ('notations', 'lyric')), len(n))
+                        for b in reversed(tw.notes[0].findall('beam')):
+                            n.insert(at, copy.deepcopy(b))
                     if shifts[i] and n.find('pitch/octave') is not None:
                         n.find('pitch/octave').text = str(int(n.findtext('pitch/octave')) + shifts[i])
                     if ev.rest and n.find('rest') is not None:

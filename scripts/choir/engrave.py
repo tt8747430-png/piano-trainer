@@ -739,12 +739,21 @@ def marks_mscx(score, spec, nums):
     by_bar = {}
     for m, n in zip(staffs[0].findall('Measure'), nums):
         by_bar.setdefault(n, m)
+    lower_bar = {}
+    if len(staffs) > 1:
+        for m, n in zip(staffs[1].findall('Measure'), nums):
+            lower_bar.setdefault(n, m)
     for mk in spec.get('marks', []):
-        m = by_bar[mk['bar']]
+        what = mk['what']
+        # `f lower`, `<3/2 lower`: the mark of the second staff, where the sheet prints it there too (men's 35)
+        lower = what.endswith(' lower')
+        if lower:
+            what = what[:-len(' lower')].strip()
+        bars = lower_bar if lower else by_bar
+        m = bars[mk['bar']]
         v = m.find('voice')
         target = chord_at(m, mk['at'])
         at_index = list(v).index(target) if target is not None else len(v)
-        what = mk['what']
         if what in DYNAMICS:
             d = ET.Element('Dynamic')
             ET.SubElement(d, 'subtype').text = what
@@ -762,12 +771,12 @@ def marks_mscx(score, spec, nums):
             v.insert(at_index, sp)
             # its end, `length` later
             end_bar, end_at = mk['bar'], mk['at'] + length
-            em = by_bar[end_bar]
+            em = bars[end_bar]
             sizes = [l for _, l in chord_lengths(em, 0)]
-            while end_at >= sum(sizes) and end_bar + 1 in by_bar:
+            while end_at >= sum(sizes) and end_bar + 1 in bars:
                 end_at -= sum(sizes)
                 end_bar += 1
-                em = by_bar[end_bar]
+                em = bars[end_bar]
                 sizes = [l for _, l in chord_lengths(em, 0)]
             ev = em.find('voice')
             et = chord_at(em, end_at)

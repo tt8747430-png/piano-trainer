@@ -832,3 +832,17 @@ by hand.
   the pitch between them: read each such run against the local lines, never a crop's labels alone.
 - **A last line too wide again.** Men's 34's fourth line (bars 12-16, three verses under it) put bar 16 on a line of
   its own even at `spatium: 1.4`; `spatium: 1.3` with `lyrics-size: 9.5` keeps the sheet's four lines (as men's 2).
+- **A vector print whose staff lines are drawn bar by bar.** Men's 35 (no file, a MuseScore 3.6 print) draws each
+  staff's five lines as one path per bar, five pieces to a path, so a reader that looks for lines across the page found
+  none; the lines are collected bar by bar, and each head read against its own bar's lines.
+- **Dynamics and hairpins on both staves.** Men's 35 prints every dynamic and hairpin over the tenors and again over the
+  baritones and basses; `marks:` set them on the top staff only. `1 f lower` sets one on the second staff.
+- **A part's beams broken where its own notes follow a unison.** Men's 35, bar 22: the second tenors sing C and B in
+  unison with the first (`u:`) and their own A after, under one beam; the Tenor 2 part flagged its own A apart (bar 28
+  and the basses' bar 13 too). A part's own notes in such a bar now take the beams of the voice it shares the bar with
+  (`voices.build`).
+- **A word's end held with no line, flagged by the parts check.** Men's 35, bar 22: "vor" is held over two eighths with
+  no line or slur printed (`vor| _`, `unslurred: 22`); `parts` reports the held eighth as a note with no syllable in
+  every part. The parts were read: they hold it as printed.
+- **One syllable in italics.** Men's 35 prints "S-a" (verse 1, bar 4) in italics, the rest upright; `match.txt` sets
+  italics by voice block, not by syllable, so it is set upright.

@@ -248,6 +248,9 @@ def compose(s, dst, imported):
             for v in score.iter('voice'):
                 for d in v.findall('Dynamic'):
                     v.remove(d)
+                # and its hairpins, where `marks:` sets the sheet's in their place (men's 36: above both staves)
+                for h in v.findall("Spanner[@type='HairPin']"):
+                    v.remove(h)
         engrave.marks_mscx(score, spec, nums)
         engrave.hide_staff(score, spec, info, nums)
         # Slurs where a syllable spans several notes: each staff's voices sing its words, a voice with words of
