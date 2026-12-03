@@ -234,11 +234,9 @@ export const music: LocaleResources['music'] = {
     layout: {
       label: 'Расположение',
       page: 'Страницы',
-      vertical: 'Прокрутка вниз',
       panorama: 'Панорама',
       describe: {
         page: 'Страницы A4 — так, как ноты будут напечатаны.',
-        vertical: 'Системы одна под другой во всю ширину экрана.',
         panorama: 'Одна непрерывная система с прокруткой вбок.',
       },
     },

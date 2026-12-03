@@ -4,15 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { SheetLayoutPicker } from './SheetLayoutPicker'
 
 describe('SheetLayoutPicker', () => {
-  it('offers the three layouts as icon radios, each named and saying what it does', () => {
-    render(<SheetLayoutPicker value="vertical" onChange={() => {}} />)
+  it('offers the two layouts as icon radios, each named and saying what it does', () => {
+    render(<SheetLayoutPicker value="panorama" onChange={() => {}} />)
     const radios = screen.getAllByRole('radio')
-    expect(radios.map((radio) => radio.ariaLabel)).toEqual([
-      'Page view',
-      'Vertical scroll',
-      'Panorama',
-    ])
-    expect(screen.getByRole('radio', { name: 'Vertical scroll' })).toBeChecked()
+    expect(radios.map((radio) => radio.ariaLabel)).toEqual(['Page view', 'Panorama'])
+    expect(screen.getByRole('radio', { name: 'Panorama' })).toBeChecked()
     expect(screen.getByRole('radio', { name: 'Page view' })).toHaveAttribute(
       'title',
       'Page view: Printed A4 pages, as the score will print.',
@@ -27,6 +23,6 @@ describe('SheetLayoutPicker', () => {
     expect(onChange).toHaveBeenLastCalledWith('panorama')
     screen.getByRole('radio', { name: 'Page view' }).focus()
     await user.keyboard('{ArrowRight}')
-    expect(onChange).toHaveBeenLastCalledWith('vertical')
+    expect(onChange).toHaveBeenLastCalledWith('panorama')
   })
 })

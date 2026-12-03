@@ -244,16 +244,14 @@ export const music = {
     play: 'Play {{chord}}',
     pick: 'Show and play {{chord}}',
     // How a score is laid out (ADR 0096, 0108, 0115), the same words in the Player and the editor,
-    // Dorico's and Sibelius's: A4 pages, lines down the screen, one line across.
+    // Dorico's and Flat's: A4 pages, one line across (R74).
     layout: {
       label: 'Layout',
       page: 'Page',
-      vertical: 'Vertical scroll',
       panorama: 'Panorama',
       // The layout chosen, said in one line under the tiles (R32).
       describe: {
         page: 'Printed A4 pages, as the score will print.',
-        vertical: 'Systems down the screen at full width.',
         panorama: 'One continuous system that scrolls sideways.',
       },
     },

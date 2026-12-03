@@ -1,21 +1,19 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { FileText, GalleryHorizontalEnd, Rows3, type LucideIcon } from 'lucide-react'
+import { FileText, GalleryHorizontalEnd, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { cn, SHEET_VIEWS, type SheetView } from '@/shared/lib'
 
-/** Each layout's picture: pages, systems down the screen, one line across. */
+/** Each layout's picture: pages, one line across. */
 const ICONS: Readonly<Record<SheetView, LucideIcon>> = {
   page: FileText,
-  vertical: Rows3,
   panorama: GalleryHorizontalEnd,
 }
 
 /**
- * How a score is laid out (ADR 0096, 0108, 0115, R34), chosen in the sheet's pill (Songscription's
- * Page · Infinite height · Infinite width): Page view, Vertical scroll or Panorama (Dorico's and
- * Sibelius's names), three icon radios on the kit's radio group, each named and saying what it does
- * when pointed at; the arrows move to one and choose it.
+ * How a score is laid out (ADR 0096, 0108, 0115, R74): Page view or Panorama (Dorico's and Flat's
+ * names), two icon radios on the kit's radio group, each named and saying what it does when pointed
+ * at; the arrows move to one and choose it.
  */
 export function SheetLayoutPicker({
   value,

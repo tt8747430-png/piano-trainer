@@ -20,6 +20,8 @@ export const ZOOM = { least: 0.1, most: 4 } as const
 export const ZOOM_STEP = 1.25
 /** What is kept round the content where it is fitted, and in sight of the viewport where it is moved. */
 const FIT_MARGIN = 16
+/** The largest a page is fitted: the boards' A4 page read at 1.5 on a laptop (A4PAGE, R74). */
+const FIT_MOST = 1.5
 const KEPT_IN_SIGHT = 64
 
 export const clampZoom = (zoom: number): number => Math.min(ZOOM.most, Math.max(ZOOM.least, zoom))
@@ -41,7 +43,7 @@ export function zoomAt(
 
 /**
  * The content's `column` (the width a page takes) fitted to the viewport's width, its top in sight:
- * a page read across as a PDF viewer opens it, never larger than full size; in the room left of what
+ * a page read across as a PDF viewer opens it, never larger than `FIT_MOST`; in the room left of what
  * floats over the viewport's right edge (`right`: a palette beside the pages), centred there; and
  * never so large that a whole `line` of it (its tallest, at full size) is taller than the screen (a
  * phone on its side).
@@ -55,7 +57,7 @@ export function fitWidth(
   const room = viewport.width - right
   const zoom = clampZoom(
     Math.min(
-      1,
+      FIT_MOST,
       (room - 2 * FIT_MARGIN) / column,
       line && line > 0 ? (viewport.height - 2 * FIT_MARGIN) / line : Infinity,
     ),

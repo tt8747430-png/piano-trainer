@@ -76,7 +76,7 @@ describe('ScoreSheet', () => {
     expect(edited).toHaveBeenLastCalledWith({ kind: 'section', section: 0 })
   })
 
-  it.each(['vertical', 'page', 'panorama'] as const)(
+  it.each(['page', 'panorama'] as const)(
     'prints the title it is given at the sheet’s head, %s (ADR 0114)',
     async (view) => {
       render(
@@ -272,7 +272,7 @@ describe('ScoreSheet', () => {
     expect(onField).toHaveBeenCalledTimes(1)
   })
 
-  it.each(['vertical', 'page', 'panorama'] as const)(
+  it.each(['page', 'panorama'] as const)(
     'puts the open field’s place over the chord row at the caret’s beat, on its line, %s (ADR 0096)',
     async (view) => {
       const anchors: (HTMLElement | null)[] = []
@@ -379,7 +379,6 @@ describe('ScoreSheet', () => {
   })
 
   it.each([
-    ['vertical', 2],
     ['page', 2],
     ['panorama', 1],
   ] as const)(
@@ -606,7 +605,7 @@ describe('ScoreSheet', () => {
     expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' })
   })
 
-  it.each(['vertical', 'page', 'panorama'] as const)(
+  it.each(['page', 'panorama'] as const)(
     'draws the playhead on the line Play is on, over its staves, apart from the caret, %s (ADR 0096)',
     async (view) => {
       const props = {

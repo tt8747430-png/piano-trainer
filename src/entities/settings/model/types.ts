@@ -272,12 +272,11 @@ export interface ScoreViewSettings {
 }
 
 /**
- * Down the screen, a line at a time, as a phone held upright reads best (one line across shows a bar
- * or two there); Diagrams moving with the music; a song opening in the view last chosen; the chord
+ * On A4 pages as it prints (R74, the boards' Page view first); Diagrams moving with the music; a song opening in the view last chosen; the chord
  * names, the words.
  */
 export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
-  layout: 'vertical',
+  layout: 'page',
   music: 'sheet',
   diagramsStrip: true,
   gridBars: null,

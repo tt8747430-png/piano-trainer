@@ -192,7 +192,7 @@ export function SheetLines({
       >
         <div className={LINES_HEAD}>
           <SheetTitle title={title} place="lines" />
-          {hasCredits(credits) ? <SheetCredits credits={credits} align="center" /> : null}
+          {hasCredits(credits) ? <SheetCredits credits={credits} /> : null}
         </div>
         {lines.map(line)}
         {/* Room to scroll the last line clear of what floats over the sheet's foot (`--float-room`),

@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
-import { useElementSize, useLatestCallback, type SheetView } from '@/shared/lib'
+import { useElementSize, useLatestCallback, type SheetLayout } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { noteIds, type ScoreAnnotation, type StaffId } from '@/shared/lib/notation'
 import type { PieceLayout, ScoreHeader } from '@/entities/piece'
@@ -23,7 +23,7 @@ import { useSheetScore } from './use-sheet-score'
  * that sings them (ADR 0097), the staves hidden (ADR 0097).
  */
 export interface SheetViewChoice {
-  readonly layout: SheetView
+  readonly layout: SheetLayout
   readonly chordNames: boolean
   readonly lyrics: boolean
   readonly hidden: readonly StaffId[]

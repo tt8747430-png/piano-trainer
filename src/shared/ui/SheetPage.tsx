@@ -8,7 +8,8 @@ interface PageBlock {
 }
 
 /**
- * An A4 page of a score as it prints (ADR 0096), its number at its foot. A page that is not the last
+ * An A4 page of a score as it prints (ADR 0096; the boards' `A4PAGE`), its number at its head from the
+ * second page on and its first page's foot the score's copyright line. A page that is not the last
  * is filled to its height (ADR 0087), as LilyPond's and MuseScore's are: the gaps between its blocks
  * grow alike until its last system meets the bottom margin, each by `PAGE_STRETCH` at most; the last
  * page is left ragged.
@@ -19,6 +20,7 @@ export function SheetPage({
   filled,
   gap,
   blocks,
+  foot,
 }: {
   /** Its number, from 1. */
   number: number
@@ -29,6 +31,8 @@ export function SheetPage({
   /** The room between blocks before any is spread, in CSS px. */
   gap: number
   blocks: readonly PageBlock[]
+  /** Printed centred at its foot, 32 up, the book serif at 11 in soft ink: the first page's copyright. */
+  foot?: string | undefined
 }) {
   return (
     <article
@@ -54,17 +58,25 @@ export function SheetPage({
           {block.content}
         </Fragment>
       ))}
-      {/* Its number at the head's outer corner, as an engraver prints it (and Flat): right on an odd page, left on an even one. */}
-      <span
-        aria-hidden
-        className="absolute text-xs text-muted-foreground tabular-nums"
-        style={{
-          top: PAGE.margin / 2,
-          ...(number % 2 === 1 ? { right: PAGE.margin } : { left: PAGE.margin }),
-        }}
-      >
-        {number}
-      </span>
+      {/* Its number at the head's outer corner from the second page, as an engraver prints it (and Flat):
+          right on an odd page, left on an even one; the first page carries its title instead. */}
+      {number > 1 ? (
+        <span
+          aria-hidden
+          className="absolute text-xs text-muted-foreground tabular-nums"
+          style={{
+            top: PAGE.margin / 2,
+            ...(number % 2 === 1 ? { right: PAGE.margin } : { left: PAGE.margin }),
+          }}
+        >
+          {number}
+        </span>
+      ) : null}
+      {foot ? (
+        <p className="absolute inset-x-0 bottom-8 m-0 text-center font-display text-[0.6875rem] text-muted-foreground">
+          {foot}
+        </p>
+      ) : null}
     </article>
   )
 }
