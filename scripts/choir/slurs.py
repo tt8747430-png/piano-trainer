@@ -286,7 +286,7 @@ def slurs_mscx(score, spec, info, nums):
     for bar, n in zip(bar_lengths(staffs[0]), nums):
         starts.setdefault(n, t)
         t += bar
-    for name, (b1, a1), (b2, a2) in spec.get('slurs', []):
+    for name, (b1, a1), (b2, a2), dashed in spec.get('slurs', []):
         p = find_voice(info, name)
         voice = voice_of(p)
         t0 = starts[b1] + a1
@@ -307,4 +307,4 @@ def slurs_mscx(score, spec, info, nums):
                     back = Fraction(sp.findtext('prev/location/fractions') or '0')
                     if sp.find('prev') is not None and back == t0 - end:
                         at[end].remove(sp)
-        add_slur(at[t0], at[t1], t1 - t0)
+        add_slur(at[t0], at[t1], t1 - t0, dashed)

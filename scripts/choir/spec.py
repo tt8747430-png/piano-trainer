@@ -127,7 +127,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     untie: Bass 38                     a tie the file has and the sheet does not, in that voice's bars (commas)
     slur: Alto 13+1/2 +1/8, ...        a slur the sheet prints for a voice that sings words printed elsewhere
                                        (a voice's own held syllables are slurred from its words): from a bar and
-                                       point in it to another, or + its length in whole notes
+                                       point in it to another, or + its length in whole notes; `dashed` after
+                                       it draws that slur dashed, as printed (song 81: one verse sings on where
+                                       the others hold)
     text-above: Allegretto             a text of the file's set above the staves, as printed (an Expression text,
                                        which MuseScore 4 sets below; men's 33)
     drop-text: REFREN                  a text or rehearsal mark of the file's that the sheet does not print (men's 33)
@@ -330,7 +332,9 @@ def read(song_dir):
         elif key == 'slur':
             for item in value.split(','):
                 parts = item.split()
-                spec.setdefault('slurs', []).append((' '.join(parts[:-2]), point(parts[-2]), point(parts[-1])))
+                dashed = parts[-1] == 'dashed'
+                parts = parts[:-1] if dashed else parts
+                spec.setdefault('slurs', []).append((' '.join(parts[:-2]), point(parts[-2]), point(parts[-1]), dashed))
         elif key == 'untie':
             name, _, bars = value.strip().rpartition(' ')
             spec.setdefault('untie', []).append((name.strip(), [int(b) for b in bars.split(',')]))

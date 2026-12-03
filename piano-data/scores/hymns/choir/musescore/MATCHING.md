@@ -944,5 +944,11 @@ by hand.
   word fell a note late ("vă" on bar 3's last beat, "lor," in bar 5). With `words-by-time` a part whose notes
   each fall on a note of that voice takes the syllable sung at each note's moment, and a note that spans the rest of
   a word sings it, joined as printed ("de-a", `parts.join_syllables`; only within a word, never "Sfânt-iz").
-  Mixed songs 1 (tenors and basses, bars 70-71), 5 (basses, 12), 27 (tenors and basses, 3), 38 (tenors, 11-14), 81
-  (6) and 84 (tenors, 38-39) show the same late words and take the key in their own turn.
+  Mixed songs 1 (tenors and basses, bars 70-71), 5 (basses, 12), 27 (tenors and basses, 3), 38 (tenors, 11-14) and
+  84 (tenors, 38-39) show late words too; each is read in its own turn for its own cause.
+- **A dashed slur drawn solid, and every word after it a note late.** Song 81, bar 4: verse 1 sings "Fru-mu" on two
+  eighths where verses 2-4 hold "Mă", "Ca", "Că'n", and the sheet dashes the men's slur over them; drawn solid, the
+  Tenor and Bass parts held "Fru" over both and sang verse 1 a note late to bar 6 ("Fru-" under bar 5's "se"). A
+  `slur:` item ending in `dashed` draws that one slur dashed (`dashed:` dashes every slur of the bar, and bar 4's
+  slurs over the half notes are solid). The verse 1 line also lost a stray hold after "reu" (`reu _ Fru`): the
+  sheet sets "Fru-mu" on the two eighths.

@@ -14,7 +14,7 @@ show-tempo
 beams
 bar-length: 0 1/4
 systems: 0 3 5 | 7 10 14
-slur: Alto 4 +1/2, Tenor 4 +1/2, Bass 4 +1/2, Tenor 4+3/4 +1/8, Bass 4+3/4 +1/8, Alto 12 +1/2, Bass 12 +1/2
+slur: Alto 4 +1/2, Tenor 4 +1/2, Bass 4 +1/2, Tenor 4+3/4 +1/8 dashed, Bass 4+3/4 +1/8 dashed, Alto 12 +1/2, Bass 12 +1/2
 slur: Alto 15+3/4 +1/8, Tenor 15+3/4 +1/8, Bass 15+3/4 +1/8
 
 [Soprano notes]
@@ -42,7 +42,7 @@ slur: Alto 15+3/4 +1/8, Tenor 15+3/4 +1/8, Bass 15+3/4 +1/8
 1: @13 G3:4 G3:2 G3:8 G3:8 @14 D3:4 D3:2 Bb2:8 C#3:8 @15 D3:4 D3:4 E3:4 A2:8 A2:8 @16 D3:2. r:4
 
 [Soprano]
-1: @0 1.Din @1 Ti -- ne am ve -- nit iu -- @2 bi -- re şi @3 tot spre ti -- ne merg me -- @4 reu _ Fru -- mu -- @5 se -- ţe şi de -- să -- vâr -- @6 şi _ doar @7 Tu dai su -- fle -- tu -- lui @8 meu. O iu -- @9 bi -- re, o iu -- @10 bi -- re, har e -- @11 tern ve -- nit de @12 sus, Mân -- tu -- @13 i -- re, mân -- tu -- @14 i -- re, prin Gol -- @15 go -- ta ne'ai a _ -- @16 dus
+1: @0 1.Din @1 Ti -- ne am ve -- nit iu -- @2 bi -- re şi @3 tot spre ti -- ne merg me -- @4 reu Fru -- mu -- @5 se -- ţe şi de -- să -- vâr -- @6 şi _ doar @7 Tu dai su -- fle -- tu -- lui @8 meu. O iu -- @9 bi -- re, o iu -- @10 bi -- re, har e -- @11 tern ve -- nit de @12 sus, Mân -- tu -- @13 i -- re, mân -- tu -- @14 i -- re, prin Gol -- @15 go -- ta ne'ai a _ -- @16 dus
 2: @0 2.De -- @1 şi în -- tru -- na eşti cu @2 mi -- ne şi @3 ne -- cur -- mat mă fe -- ri -- @4 ceşti, Mă @5 ar -- de do -- rul du -- pă @6 ti _ Să @7 te pă -- trund mai mult cum @8 eşti.
 3: @0 3.Fă @1 cli -- pe -- le vi -- e -- ţii @2 me -- le iz -- @3 voa -- re proas -- pe -- te de @4 Har, Ca @5 să ţâş -- neşti doar tu din @6 e _ îm -- @7 bel -- şu -- gat pe'ori -- ce ho -- @8 tar.
 4: @0 4.Din @1 Ti -- ne am ve -- nit, iu -- @2 bi -- re şi @3 merg spre ti -- ne ne'n -- ce -- @4 tat, Că'n @5 bi -- ne -- cu -- vân -- ta -- ta'ţi @6 fi _ -- e @7 Dum -- ne -- zeu cu'a -- de -- vă -- @8 rat.
