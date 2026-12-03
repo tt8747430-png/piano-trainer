@@ -1,3 +1,25 @@
+# Handed over: the Chords spec's items and one for the coordinator
+
+The brief (`research-and-port.md`, Boundaries) keeps `design/specs/practice-chords.md` for another agent: every item of
+the folded files that belongs there (chord detection, chord vocabulary and spelling) is copied here verbatim, with
+its source file:line (as it stood at git `f7e9ef0b9`), to be added there. Status, checked in the code and `git log`:
+
+- §1.2 "What ours does today" is the finder before the research was built; its stale test (l.120-122) was fixed in
+  d2e707461 ("Music tests: expect maj7").
+- §1.3 rules 1-5 and 7 were built in e85bd7c0f ("Chord finder: the foreign bass, the full 13th, five qualities,
+  three readings"); rule 6 (dyads stay intervals) is the code as it stands (`finding.ts`). No feedback-log ruling holds
+  them; ADR 0046 does.
+- §1.4 and §1.5: the cases are `src/shared/lib/music/chord-finder.test.ts`'s data (its comment at l.195 cites
+  "r61 research-theory 1.4"), added in e85bd7c0f.
+- §2.2: the five "Yes" qualities and the full 13th built in e85bd7c0f; the "No" rows and the augmented sixths (ruled
+  out in 7c3b03850, §3.2 of the same file, folded into `practice-progressions.md`, Decided against) are decided against.
+- §2.3: the two "Adopt" rows built in 3cc77d124 ("Two or more alterations are written in brackets by degree … a 6/9
+  over a bass writes C6(9)/E"); the "Keep" rows are the code as it stands.
+- §2.4: built in 3cc77d124 ("One implementation of a chord: read every symbol by the builder's grammar").
+- §3.4's fixture rows (l.416, l.419) are the detection and vocabulary tests' data.
+
+## From `.scratch/r61/plan/research-theory.md`, l.1-350 (title, plan, §1 Detection, §2 Vocabulary and spelling)
+
 # Research: chord detection, chord vocabulary and progressions (r61)
 
 The plan for naming the keys held, the chords we can name and spell, and the progression data, from the owner's
@@ -349,93 +371,19 @@ name the finder says round-trips. Test: every `CHORD_PARTS` symbol parses back t
 spellings and Suggester 2's reader aliases (`min`, `m7b5`, `hdim7`, `min7b5`, `Maj`, `mMaj`, `mM`, `minMaj`, `aug`,
 `dim`, `7b5`; THEORY_ENGINE.md §10) read as their formulas.
 
----
-
-## 3. Progressions and keys
-
-### 3.1 Key detection
-
-| Who | Method | Source |
-|---|---|---|
-| Ours, chords | `keysOfChords` (`key-of-chords.ts:215-238`): +2 per chord whose notes are all the key's, +1 if the tonic chord opens, +2 if it closes, +1 per applied dominant; ties to the key nearest C, then major | used by `widgets/progression-explorer/model/typed-progression.ts:35` |
-| Ours, notes | `keyOfNotes` (`features/song-files/model/song-of-midi.ts:35-79`): Krumhansl–Kessler correlation over duration-weighted pitch classes, 24 keys | MIDI import without a key signature (`:199-205`) |
-| Chordio | the same Krumhansl–Kessler profiles and Pearson correlation, drums (channel 10) ignored, minor returned as its relative major + flag | THEORY_ENGINE.md §7; `data/engine_tables.json` `keyProfiles` |
-| GarageBand | (1) tonic progressions weighted: V7→I 9; V→I, I→IV, vii°→I, ♭II7→I, ii→V→I, vi→ii→V→I 8; iv→V→I 6; IV→iiø7→I 10; minor ii→V→i 8, V→i 4; (2) cadence progressions 8/4/2; (3) for undecided regions a weight per key: +duration for each chord wholly in the scale (natural minor), +10% if its root is the tonic, +10% more if first or last; parallel keys: the one whose tonic triad occurs wins; then fewer accidentals; (4) merge equal neighbours, the song's key = the most frequent centre | `_shared/piano-theory-and-libraries/theory-engine/THEORY_RULES.md` §5 |
-| Suggester 2 | each scale scored by the share of the song's chords it contains (`matchingRatio`), "Best matches" and "All results" | THEORY_ENGINE.md §9 |
-
-Plan:
-
-1. **Move `keyOfNotes` into the kernel** (`shared/lib/music/key-of-notes.ts` with a colocated test): it is pure logic
-   (CLAUDE.md, "pure logic is in `shared/lib`"), and MusicXML without a key, a recorded take and the Chord finder's trail
-   can use it. Keep the drums out, as Chordio does (`song-of-midi.ts:175` already leaves them).
-2. **`keysOfChords` takes durations where they are known** (a chart's chords have lengths): GarageBand's
-   duration-weighted membership, and its parallel-key tie (the key whose tonic triad sounds) before "nearest C".
-3. **Cadence weights instead of a flat +1 per applied dominant**: GarageBand's tonic-progression table (V7→I 9, ii→V→I
-   8, iv→V→I 6, minor ii°→V→i 8). Test: Amazing Grace and the library's `jazz-cadence`, `andalusian`, `picardy` lines
-   in every key find their written key.
-4. Regions (GarageBand step 4) wait until a song shows modulation in the Player; not now.
-
-### 3.2 Roman numerals
-
-Ours (`numerals.ts`): upper case for a chord without a minor 3rd, lower case with one, the tail a symbol without its
-`m` (`ii7`, `imaj7`), `°`, `°7`, `ø7`, `ø9` (`LOWER_TAILS` 77-92); ♭/♯ shifts; applied `/x` (`APPLIED` 62); a bass as
-`/3 /5 /7` (64); a minor key's vi° and vii° on the raised degrees (243-249); borrowed flats from the major scale
-(304). This matches Piano Companion's `RomanQuality` (THEORY_ENGINE.md §4.2 rule 8: `°`, `°7`, `ø7`, `+`, minor-type
-lower case) and Suggester 2's (§2.3).
-
-| Research rule | Ours | Plan |
-|---|---|---|
-| Suggester 2: lower case unless a major 3rd, so a sus chord is lower case (§2.3) | `Vsus4` upper | Keep ours: a sus V is a dominant (`harmony.ts:30-53`) |
-| Suggester 2 `N` (Neapolitan), `It+6`, `Fr+6`, `Gr+6` (§2.3, §5) | `♭II`; `borrowedName` has `neapolitan` (`scale-chord.ts:186-189`); no augmented sixths | `N` read as `♭II` (built). **Augmented sixths not built (loop round 61, decided):** a numeral needs a chord quality, and three new qualities (`r M3 A6`, `r M3 A4 A6`, `r M3 P5 A6`) would join the quality table's 28 uses (pickers, the finder, Skills), where the finder would name A♭ C E♭ F♯ both A♭7 and Gr+6; the app writes chord symbols, and a lead sheet writes an augmented sixth as its dominant 7th (A♭7 in C). Suggester 2's three resolutions stay out with them |
-| Suggester 2 `subV7` (tritone substitute) | `♭II7` (`harmony.ts:38-39` reads it as a dominant) | Keep `♭II7`; read `subV7` as an alias |
-| Suggester 2 tertiary `V/V/x` | one slash only (`APPLIED`, `numerals.ts:62`) | Not now: no library line needs it |
-| Suggester 2 `I7` = the diatonic 7th (Jazz 251 `ii7 – V7 – I7`, §11) | `I7` = dominant 7th, as a chart writes it | When importing, a `DiatonicSeventh` step becomes the explicit quality (`Imaj7`, `ii7`, `V7`, `viiø7`) |
-| GarageBand Riemann functions T, S, D, Tp, Sp… (`THEORY_RULES.md` §4) | home · away · tension (`harmony.ts:59-65`) | Keep ours (the learner's words) |
-| Piano Companion: ♭III in C spelled D♯ (THEORY_ENGINE.md §8, a bug) | E♭ | Keep ours; fix theirs on import |
-
-### 3.3 "What comes next"
-
-Piano Companion's `ChordSuccessors` (THEORY_ENGINE.md §9; `chord-detection.ts:909-1041`): a 7×7 degree-to-degree weight
-table (from I: IV 0.9, V 0.9, vi 0.7, ii 0.7, iii 0.4, vii 0.3; from V: I 1.0, vi 0.7 …), a root-motion bonus (4th
-up 0.35, 2nd/6th up 0.2, same root −0.5), +0.05 a common tone, −0.12 a 7th chord, summed over the 24 keys where the
-chord is diatonic. After C: F 5.00, Am 4.10, Dm 3.90, G 2.40. Ours: `randomProgression` walks a function graph
-(`progression-random.ts`, `NEXT`: tonic → subdominant/tonic, subdominant → dominant/subdominant, dominant → tonic).
-Adopt the weights as `nextChords(numeral, key)` in the kernel, to rank the Progressions page's next chord and weight
-Randomize; its `successorExamples` (`piano-companion/data/progressions.json`) are the test's expected values.
-
-### 3.4 Progression data worth importing
-
-Our library: 54 entries (`entities/progression-library/content/library.ts`): pop 10, rock 4, jazz 11, blues 6,
-classical 10, soul 1, gospel 5, modal 4, theory 3 (ids in the file's `LIBRARY`).
+## From `.scratch/r61/plan/research-theory.md`, l.411-412, 416, 419 (§3.4, the fixture rows)
 
 | Data | Path | Count | Overlap with ours | Licence | Plan |
 |---|---|---|---|---|---|
-| Suggester 2 classic progressions | `suggester-2/data/classic_progressions.json` | 28 in 7 groups, en + fr titles, step kinds `DiatonicTriad`, `DiatonicSeventh`, `Degree`, `DegreeOfMajor`, `Semitones` | 50s, pop-punk (axis), royal road, ii–V–I, I–vi–ii–V, 12-bar, jazz 251, tritone sub, iii–vi–ii–V, Andalusian, ragtime, circle, Pachelbel, Neapolitan, authentic, plagal, minor plagal | Proprietary app (RESOURCES_AND_LICENCES.md §1, strings "Proprietary text"); the numeral sequences are theory facts, the titles generic | Import as our own entries, en + ru written by us: **V–IV–I turnaround** (`V IV I`), **retrograde Andalusian** (`V ♭VI ♭VII i`), **Super Mario cadence** (`V ♭VI ♭VII I`), **backdoor A** (`ii7 ♭VII7 I`), **root-movement hotline** (`Imaj7 IVmaj7 viiø7 iii7 vi7 ii7 V7 Imaj7`), **jazz I–ii–iii–vi** (`Imaj7 ii7 iii7 vi7`); the three **augmented-sixth resolutions** once 3.2 adds the numerals |
-| Piano Companion mode patterns | `piano-companion/data/progressions.json` → `patterns` | 45: Ionian 6, Dorian 6, Phrygian 6, Lydian 6, Mixolydian 7, Aeolian 8, Locrian 6 | 4 (`I V vi IV`, `I IV V I`, `I vi ii V`, `i VI III VII`); 41 new | Proprietary app (`RESOURCES_AND_LICENCES.md` row "PianoCompanion… Proprietary"); sequences are facts | Take two a mode for the `modal` style, in our notation with `mode`: Dorian `i IV v i`, `i ii IV i`; Mixolydian `I ♭VII IV IV`, `I IV I ♭VII I`; Lydian `I II V I`, `I vi II V`; Phrygian `i ♭II ♭III i`, `i iv i ♭II i`; Aeolian `i iv ♭VII i`, `i VI VII v` (minor-key flats as our library writes them). Skip the Locrian six (a diminished tonic is no loop a learner plays) and their spelling bug (D♯ for E♭) |
-| Piano Companion successor model | same file → `successorModel`, `successorExamples` | 7×7 weights, 12 root motions, worked examples | none | as above; numbers are facts | Section 3.3 |
 | ChordLab packs | `chordlab/content/beginner.json`, `intermediate.json` | 4 progressions (28 chords with MIDI voicings, beats), 16 voicings, 11 melodies | 2-5-1 and the pop loop exist | README "Licensing note": the packs and the "Just the Two of Us" arrangement are the developer's; rewrite before shipping | **Test fixtures only** (detection, 1.5), never content |
-| Chordio chord packs | not in the repo: `chordio/data/content_stats.json` holds statistics only | 7 packs, 556 progressions, 6149 chords | — | PROPRIETARY (RESOURCES_LICENCES.md) | Do not import; use its quality frequencies (1.1) to order vocabulary work |
-| Chordio ML vocabulary | `chordio/data/chord_dictionary_tables.json` | 67 qualities, 135 spellings → formulas | — | REF (RESOURCES_LICENCES.md) | Parser test fixture (2.4) |
 | ChordLab quality table | `chordlab/reference/chord_qualities.json` = `_shared/app-ready-data/chord-qualities.json` | 42 qualities with intervals | ours names all 40 of 3+ tones in root position (`/tmp/claude-0/r61/cl42.ts`) | facts (app-ready-data README "Licences") | Fixture for the vocabulary test |
-| Suggester 2 roles | `suggester-2/data/chord_roles.json` | 9 roles with build rules (`V/x` = root + P5, dominant 7th; `vii°/x` = root + M7, °7; `ii/x` = root + M2, m7) | ours: applied `/x` generic | as above | Rules confirm ours; its `ii/x` over a minor target building °7 is a decoded bug (§5), do not copy |
 
-The GarageBand material (`garageband/README.md` Notes, `THEORY_RULES.md`) is a description of Apple's software,
-whose licence restricts reverse engineering: use its ideas (the cadence weights, the parallel-key tie), not its tables
-verbatim in shipped code without the owner's say. That is a licence question, the owner's.
+## From `.scratch/r63/plan/research-takeaways.md`, l.17 (Decided against the rulings, not built; Chords' Build chord)
 
----
+- Scale Runner 8 (chord latch): Build chord already toggles keys and checks; nothing to add.
 
-## 4. Order of work
+## For the coordinator: spans the app, fits no area spec, not about bars
 
-1. Fix the three stale `Maj` assertions in `chord-finder.test.ts`.
-2. The parser reads by the builder's grammar; `Chord` holds parts (2.4). One implementation, used by the finder, the
-   editor's Chord mode and the chord-sheet reader.
-3. The foreign bass and its rank (1.3 rules 1, 2, 7), the full 13th (3), the five qualities (4, 2.2), the alternatives
-   cap (5), with the case table as tests; the symbol style for two or more alterations and `6(9)` over a bass (2.3).
-4. `keyOfNotes` into the kernel; `keysOfChords` with durations and cadence weights (3.1).
-5. Numerals `N`, `subV7`, `It+6 Fr+6 Gr+6` (3.2); `nextChords` (3.3).
-6. Library entries from 3.4, en and ru, each with its note.
+From `.scratch/r63/plan/research-takeaways.md`, l.25 (Decided against the rulings, not built):
 
-Every screen this reaches (the Chord finder's name and chips, the held chord over the piano, the editor's Chord mode,
-Progressions) is drawn on the canvas first, per the owner's 2026-11-13 ruling (`owner-way`, Loops and refactors); this
-spec is the kernel's side.
+- Tiny Instrument 24 (no caches in `dist/`): Vite's build ships none; nothing to add.

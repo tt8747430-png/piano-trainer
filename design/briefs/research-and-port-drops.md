@@ -75,3 +75,14 @@ the feedback log included, as the brief rules a finding that became a ruling; (b
 - `research-player-songs.md`:298-303 · (a) · Songs item 13 (both directions) became the ruling feedback-log.md:668 ("then Ascending · Descending (Title and Composer start A to Z, the dates newest first)")
 - `research-player-songs.md`:305-308 · (a) · Songs item 14 decided in feedback-log.md:561 ("research Songs 14 and 15 not built: … a window of time would be a second control")
 - `research-player-songs.md`:310-316 · (a) · Songs item 15 decided in feedback-log.md:561 ("a "From Explore" row on the copy would say it twice")
+
+## research-theory.md
+
+Its §1 and §2 (l.1-350) and §3.4's fixture rows (l.416, l.419) are handed over verbatim in `research-and-port-chords.md`.
+
+- `research-theory.md`:368-370 · (d) · §3.1 plan 1, done in 25520e82e ("Theory kernel: keyOfNotes moved in"): `src/shared/lib/music/key-of-notes.ts`
+- `research-theory.md`:414 · (a) · the mode patterns became the ruling feedback-log.md:1544 ("Loop round 61, modal progressions (research 3.4): … Dorian i–IV–v–i, Lydian I–II–vii–I and Phrygian i–♭II–III–i … Mixolydian and Aeolian already had theirs"); built 982061ff5
+- `research-theory.md`:418 · (d) · Chordio's 135 spellings are the parser's test fixture, done in 3cc77d124 ("Chordio's 135 spellings read as their tones")
+- `research-theory.md`:430 · (d) · done in d2e707461 ("Music tests: expect maj7, as the chord table writes it")
+- `research-theory.md`:431-432 · (d) · done in 3cc77d124 ("One implementation of a chord: read every symbol by the builder's grammar"; "the finder, the editor's Chord mode, the chord-sheet reader … share one chord")
+- `research-theory.md`:433-434 · (d) · done in e85bd7c0f (the foreign bass and its rank, the full 13th, the five qualities, three readings at most, the cases as tests) and 3cc77d124 (two or more alterations in brackets, `C6(9)/E`)
