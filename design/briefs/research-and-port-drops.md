@@ -96,3 +96,229 @@ Its l.17 (Chords' Build chord) and l.25 (spans the app) are handed over verbatim
 - `research-takeaways.md`:5 · (a) · the heading, which each target spec carries: `design/specs/profile.md:5`, `design/specs/player-runs.md:3`
 - `research-takeaways.md`:9 · (a) · a near-duplicate of the r61 Rejected rows kept in `design/specs/player-pace-and-settings.md`, Decided against: "Interpret / AI Tempo … Tiny Instrument "chase the notes / falling notes"", "Live timing colours …", "Cursor modes …"
 - `research-takeaways.md`:11 · (a) · a near-duplicate of its own l.15, kept in `design/specs/profile.md` ("Decided against the rulings, not built"), whose items follow it into each area's "Decided against"
+
+## port.md
+
+Every item of the R67 port plan is a feedback-log ruling (the plan's own scope: "every feedback-log ruling added since the last app port"); each is listed with the log line that holds it.
+
+- `port.md`:1 · (d) · the plan's title; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:3 · (a) · the canvas link, kept in `design/specs/player-editor-port.md:3` and `design/specs/practice-overview.md:14`
+- `port.md`:4 · (d) · the plan's source, the owner's order to port (2026-11-18); the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling; the standing rule is `owner-way`, "Port from the board's code, exactly"
+- `port.md`:5 · (d) · the plan's scope; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:7 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:9 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:10 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:11 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:12 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:13 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:15 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:22 · (a) · exact duplicate of feedback-log.md:2150
+- `port.md`:23 · (a) · exact duplicate of feedback-log.md:2151
+- `port.md`:24 · (a) · exact duplicate of feedback-log.md:2152
+- `port.md`:25 · (a) · exact duplicate of feedback-log.md:2153
+- `port.md`:26 · (a) · exact duplicate of feedback-log.md:2154
+- `port.md`:27 · (a) · exact duplicate of feedback-log.md:2155
+- `port.md`:28 · (a) · exact duplicate of feedback-log.md:2156
+- `port.md`:29 · (a) · exact duplicate of feedback-log.md:2157
+- `port.md`:30 · (a) · exact duplicate of feedback-log.md:2158
+- `port.md`:31 · (a) · exact duplicate of feedback-log.md:2159
+- `port.md`:32 · (a) · exact duplicate of feedback-log.md:2160
+- `port.md`:33 · (a) · exact duplicate of feedback-log.md:2161
+- `port.md`:34 · (a) · exact duplicate of feedback-log.md:2162
+- `port.md`:35 · (a) · exact duplicate of feedback-log.md:2163
+- `port.md`:36 · (a) · exact duplicate of feedback-log.md:2164
+- `port.md`:37 · (a) · exact duplicate of feedback-log.md:2165
+- `port.md`:38 · (a) · exact duplicate of feedback-log.md:2166
+- `port.md`:39 · (a) · exact duplicate of feedback-log.md:2167
+- `port.md`:40 · (a) · exact duplicate of feedback-log.md:2168
+- `port.md`:41 · (a) · exact duplicate of feedback-log.md:2169
+- `port.md`:42 · (a) · exact duplicate of feedback-log.md:2170
+- `port.md`:43 · (a) · exact duplicate of feedback-log.md:2171
+- `port.md`:44 · (a) · exact duplicate of feedback-log.md:2172
+- `port.md`:45 · (a) · exact duplicate of feedback-log.md:2173
+- `port.md`:46 · (a) · exact duplicate of feedback-log.md:2174
+- `port.md`:47 · (a) · exact duplicate of feedback-log.md:2175
+- `port.md`:48 · (a) · exact duplicate of feedback-log.md:2176
+- `port.md`:49 · (a) · exact duplicate of feedback-log.md:2177
+- `port.md`:50 · (a) · exact duplicate of feedback-log.md:2178
+- `port.md`:51 · (a) · exact duplicate of feedback-log.md:2179
+- `port.md`:52 · (a) · exact duplicate of feedback-log.md:2180
+- `port.md`:53 · (a) · near-exact duplicate of feedback-log.md:2181 (the log names `player/base` where the plan named `player/r43_player.py`, the board's file since)
+- `port.md`:54 · (a) · exact duplicate of feedback-log.md:2182
+- `port.md`:55 · (a) · exact duplicate of feedback-log.md:2183
+- `port.md`:56 · (a) · exact duplicate of feedback-log.md:2184
+- `port.md`:57 · (a) · exact duplicate of feedback-log.md:2185
+- `port.md`:58 · (a) · exact duplicate of feedback-log.md:2186
+- `port.md`:59 · (a) · exact duplicate of feedback-log.md:2187
+- `port.md`:60 · (a) · exact duplicate of feedback-log.md:2188
+- `port.md`:61 · (a) · exact duplicate of feedback-log.md:2189
+- `port.md`:62 · (a) · exact duplicate of feedback-log.md:2190
+- `port.md`:63 · (a) · exact duplicate of feedback-log.md:2191
+- `port.md`:64 · (a) · exact duplicate of feedback-log.md:2192
+- `port.md`:65 · (a) · exact duplicate of feedback-log.md:2194
+- `port.md`:66 · (a) · exact duplicate of feedback-log.md:2195
+- `port.md`:67 · (a) · exact duplicate of feedback-log.md:2196
+- `port.md`:68 · (a) · exact duplicate of feedback-log.md:2197
+- `port.md`:69 · (a) · exact duplicate of feedback-log.md:2198
+- `port.md`:70 · (a) · exact duplicate of feedback-log.md:2199
+- `port.md`:73 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:76 · (a) · exact duplicate of feedback-log.md:1760
+- `port.md`:77 · (a) · exact duplicate of feedback-log.md:1808
+- `port.md`:78 · (a) · exact duplicate of feedback-log.md:1830
+- `port.md`:86 · (a) · exact duplicate of feedback-log.md:2091
+- `port.md`:89 · (a) · exact duplicate of feedback-log.md:2104
+- `port.md`:92 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:98 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:103 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:108 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:113 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:115 · (a) · exact duplicate of feedback-log.md:2454
+- `port.md`:116 · (a) · exact duplicate of feedback-log.md:2455
+- `port.md`:117 · (a) · exact duplicate of feedback-log.md:2462
+- `port.md`:118 · (a) · exact duplicate of feedback-log.md:2471
+- `port.md`:119 · (a) · exact duplicate of feedback-log.md:2480
+- `port.md`:120 · (a) · exact duplicate of feedback-log.md:2481
+- `port.md`:122 · (a) · exact duplicate of feedback-log.md:2531
+- `port.md`:123 · (a) · exact duplicate of feedback-log.md:2532
+- `port.md`:124 · (a) · exact duplicate of feedback-log.md:2533
+- `port.md`:125 · (a) · exact duplicate of feedback-log.md:2534
+- `port.md`:126 · (a) · exact duplicate of feedback-log.md:2535
+- `port.md`:127 · (a) · exact duplicate of feedback-log.md:2536
+- `port.md`:128 · (a) · exact duplicate of feedback-log.md:2537
+- `port.md`:129 · (a) · exact duplicate of feedback-log.md:2538
+- `port.md`:130 · (a) · exact duplicate of feedback-log.md:2539
+- `port.md`:131 · (a) · exact duplicate of feedback-log.md:2540
+- `port.md`:132 · (a) · exact duplicate of feedback-log.md:2541
+- `port.md`:133 · (a) · exact duplicate of feedback-log.md:2542
+- `port.md`:134 · (a) · exact duplicate of feedback-log.md:2543
+- `port.md`:135 · (a) · exact duplicate of feedback-log.md:2544
+- `port.md`:136 · (a) · exact duplicate of feedback-log.md:2548
+- `port.md`:137 · (a) · exact duplicate of feedback-log.md:2552
+- `port.md`:138 · (a) · exact duplicate of feedback-log.md:2559
+- `port.md`:139 · (a) · exact duplicate of feedback-log.md:2562
+- `port.md`:140 · (a) · exact duplicate of feedback-log.md:2568
+- `port.md`:141 · (a) · exact duplicate of feedback-log.md:2575
+- `port.md`:142 · (a) · exact duplicate of feedback-log.md:2580
+- `port.md`:145 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:148 · (a) · exact duplicate of feedback-log.md:710
+- `port.md`:149 · (a) · exact duplicate of feedback-log.md:711
+- `port.md`:150 · (a) · exact duplicate of feedback-log.md:712
+- `port.md`:151 · (a) · exact duplicate of feedback-log.md:713
+- `port.md`:152 · (a) · exact duplicate of feedback-log.md:714
+- `port.md`:153 · (a) · exact duplicate of feedback-log.md:715
+- `port.md`:154 · (a) · exact duplicate of feedback-log.md:716
+- `port.md`:155 · (a) · exact duplicate of feedback-log.md:717
+- `port.md`:156 · (a) · exact duplicate of feedback-log.md:718
+- `port.md`:157 · (a) · exact duplicate of feedback-log.md:719
+- `port.md`:158 · (a) · exact duplicate of feedback-log.md:720
+- `port.md`:159 · (a) · exact duplicate of feedback-log.md:721
+- `port.md`:160 · (a) · exact duplicate of feedback-log.md:722
+- `port.md`:167 · (a) · exact duplicate of feedback-log.md:806
+- `port.md`:168 · (a) · exact duplicate of feedback-log.md:807
+- `port.md`:169 · (a) · exact duplicate of feedback-log.md:808
+- `port.md`:171 · (a) · exact duplicate of feedback-log.md:810
+- `port.md`:172 · (a) · exact duplicate of feedback-log.md:811
+- `port.md`:173 · (a) · exact duplicate of feedback-log.md:812
+- `port.md`:174 · (a) · exact duplicate of feedback-log.md:813
+- `port.md`:175 · (a) · exact duplicate of feedback-log.md:814
+- `port.md`:176 · (a) · exact duplicate of feedback-log.md:815
+- `port.md`:177 · (a) · exact duplicate of feedback-log.md:816
+- `port.md`:178 · (a) · exact duplicate of feedback-log.md:817
+- `port.md`:179 · (a) · exact duplicate of feedback-log.md:818
+- `port.md`:180 · (a) · exact duplicate of feedback-log.md:819
+- `port.md`:181 · (a) · exact duplicate of feedback-log.md:820
+- `port.md`:182 · (a) · exact duplicate of feedback-log.md:821
+- `port.md`:183 · (a) · exact duplicate of feedback-log.md:822
+- `port.md`:184 · (a) · exact duplicate of feedback-log.md:823
+- `port.md`:185 · (a) · exact duplicate of feedback-log.md:824
+- `port.md`:186 · (a) · exact duplicate of feedback-log.md:825
+- `port.md`:187 · (a) · exact duplicate of feedback-log.md:826
+- `port.md`:189 · (a) · exact duplicate of feedback-log.md:828
+- `port.md`:190 · (a) · exact duplicate of feedback-log.md:829
+- `port.md`:191 · (a) · exact duplicate of feedback-log.md:830
+- `port.md`:194 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:196 · (a) · exact duplicate of feedback-log.md:2224
+- `port.md`:197 · (a) · exact duplicate of feedback-log.md:2225
+- `port.md`:198 · (a) · exact duplicate of feedback-log.md:2226
+- `port.md`:199 · (a) · exact duplicate of feedback-log.md:2227
+- `port.md`:200 · (a) · exact duplicate of feedback-log.md:2228
+- `port.md`:201 · (a) · exact duplicate of feedback-log.md:2229
+- `port.md`:202 · (a) · exact duplicate of feedback-log.md:2230
+- `port.md`:203 · (a) · exact duplicate of feedback-log.md:2231
+- `port.md`:204 · (a) · exact duplicate of feedback-log.md:2232
+- `port.md`:205 · (a) · exact duplicate of feedback-log.md:2233
+- `port.md`:206 · (a) · exact duplicate of feedback-log.md:2234
+- `port.md`:207 · (a) · exact duplicate of feedback-log.md:2235
+- `port.md`:208 · (a) · exact duplicate of feedback-log.md:2236
+- `port.md`:209 · (a) · exact duplicate of feedback-log.md:2237
+- `port.md`:210 · (a) · exact duplicate of feedback-log.md:2238
+- `port.md`:211 · (a) · exact duplicate of feedback-log.md:2239
+- `port.md`:212 · (a) · exact duplicate of feedback-log.md:2240
+- `port.md`:213 · (a) · exact duplicate of feedback-log.md:2241
+- `port.md`:214 · (a) · exact duplicate of feedback-log.md:2242
+- `port.md`:215 · (a) · exact duplicate of feedback-log.md:2243
+- `port.md`:221 · (a) · exact duplicate of feedback-log.md:2425
+- `port.md`:222 · (a) · exact duplicate of feedback-log.md:2426
+- `port.md`:223 · (a) · exact duplicate of feedback-log.md:2427
+- `port.md`:224 · (a) · exact duplicate of feedback-log.md:2428
+- `port.md`:225 · (a) · exact duplicate of feedback-log.md:2429
+- `port.md`:228 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:230 · (a) · exact duplicate of feedback-log.md:546
+- `port.md`:232 · (a) · exact duplicate of feedback-log.md:548
+- `port.md`:233 · (a) · exact duplicate of feedback-log.md:549
+- `port.md`:234 · (a) · exact duplicate of feedback-log.md:550
+- `port.md`:235 · (a) · exact duplicate of feedback-log.md:551
+- `port.md`:236 · (a) · exact duplicate of feedback-log.md:552
+- `port.md`:237 · (a) · exact duplicate of feedback-log.md:553
+- `port.md`:238 · (a) · exact duplicate of feedback-log.md:554
+- `port.md`:239 · (a) · exact duplicate of feedback-log.md:555
+- `port.md`:240 · (a) · exact duplicate of feedback-log.md:556
+- `port.md`:249 · (a) · exact duplicate of feedback-log.md:684
+- `port.md`:252 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:255 · (a) · exact duplicate of feedback-log.md:493
+- `port.md`:261 · (a) · the log holds it at feedback-log.md:518 under "A section's rows one height; its one column replaced the same evening" (the later two-column ruling, commit 5499c8ff, named there)
+- `port.md`:264 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:267 · (a) · exact duplicate of feedback-log.md:1058
+- `port.md`:268 · (a) · exact duplicate of feedback-log.md:1065
+- `port.md`:269 · (a) · exact duplicate of feedback-log.md:1066
+- `port.md`:270 · (a) · exact duplicate of feedback-log.md:1067
+- `port.md`:271 · (a) · exact duplicate of feedback-log.md:1068
+- `port.md`:272 · (a) · exact duplicate of feedback-log.md:1069
+- `port.md`:273 · (a) · exact duplicate of feedback-log.md:1070
+- `port.md`:275 · (a) · exact duplicate of feedback-log.md:1072
+- `port.md`:277 · (a) · exact duplicate of feedback-log.md:1074
+- `port.md`:278 · (a) · exact duplicate of feedback-log.md:1075
+- `port.md`:279 · (a) · exact duplicate of feedback-log.md:1076
+- `port.md`:280 · (a) · exact duplicate of feedback-log.md:1077
+- `port.md`:281 · (a) · exact duplicate of feedback-log.md:1078
+- `port.md`:282 · (a) · exact duplicate of feedback-log.md:1079
+- `port.md`:283 · (a) · exact duplicate of feedback-log.md:1080
+- `port.md`:284 · (a) · exact duplicate of feedback-log.md:1081
+- `port.md`:285 · (a) · exact duplicate of feedback-log.md:1082
+- `port.md`:286 · (a) · exact duplicate of feedback-log.md:1083
+- `port.md`:287 · (a) · exact duplicate of feedback-log.md:1084
+- `port.md`:288 · (a) · exact duplicate of feedback-log.md:1085
+- `port.md`:289 · (a) · exact duplicate of feedback-log.md:1086
+- `port.md`:290 · (a) · exact duplicate of feedback-log.md:1087
+- `port.md`:307 · (a) · exact duplicate of feedback-log.md:1558
+- `port.md`:309 · (a) · exact duplicate of feedback-log.md:1560
+- `port.md`:311 · (a) · exact duplicate of feedback-log.md:1562
+- `port.md`:313 · (a) · exact duplicate of feedback-log.md:1564
+- `port.md`:315 · (a) · exact duplicate of feedback-log.md:1566
+- `port.md`:316 · (a) · exact duplicate of feedback-log.md:1567
+- `port.md`:317 · (a) · exact duplicate of feedback-log.md:1568
+- `port.md`:318 · (a) · exact duplicate of feedback-log.md:1569
+- `port.md`:320 · (a) · exact duplicate of feedback-log.md:1571
+- `port.md`:323 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:325 · (a) · exact duplicate of feedback-log.md:285
+- `port.md`:334 · (a) · exact duplicate of feedback-log.md:432
+- `port.md`:335 · (a) · exact duplicate of feedback-log.md:433
+- `port.md`:336 · (a) · exact duplicate of feedback-log.md:434
+- `port.md`:337 · (a) · exact duplicate of feedback-log.md:435
+- `port.md`:339 · (a) · exact duplicate of feedback-log.md:437
+- `port.md`:342 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:344 · (a) · exact duplicate of feedback-log.md:226
+- `port.md`:345 · (a) · exact duplicate of feedback-log.md:229
+- `port.md`:348 · (a) · exact duplicate of feedback-log.md:241
+- `port.md`:351 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
+- `port.md`:357 · (d) · the plan's order and its area headings with their counts; the R67 port of these rulings ran in the R67 commits (5cefdb2d2 … 46d0d087f, e.g. 99535a043, 39ade0d81, 85a700473); the brief rules port status out of the fold, every item being a feedback-log ruling
