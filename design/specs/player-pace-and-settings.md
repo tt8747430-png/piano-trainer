@@ -143,7 +143,7 @@ settings and its pages, Played through, Pattern, Sort and filter, Metronome soun
 
 **The Chords page's language (canvas Version 116 of The ideal Piano Trainer, 2026-11-10).** Owner: "now read all
 the skills and instructions and update the player with the same style updates and instructions". Generator:
-`design/canvas/player/r43_player.py`, on the merged pages in `player/base/`.
+`design/canvas/player/r43_player.py` (removed in 40f79f58d); its pages are `player/base/`, read by `player/versions.py`.
 
 - The bar's Close, views and gear are the Chords page's light glass on every view, the 3D keys included; the chosen
   view is ink with light text; every icon-only control names itself in a tooltip.

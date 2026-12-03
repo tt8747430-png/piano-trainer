@@ -30,7 +30,7 @@
   - bass hidden (`staves=l1s0`), the board's Right hand (`r`);
   - treble hidden (`staves=u1s0`), the board's Left hand (`l`).
   The capture is written to `player/score/*.json`.
-- **The page view.** `player/r46_score.py` replaces the tiles: four systems per view, each the app's SVG.
+- **The page view.** `player/r46_score.py` (removed in 40f79f58d; its pages are `player/base/`) replaces the tiles: four systems per view, each the app's SVG.
   - Above each system: its heading ("1 · Verse · ♩ = 80", then 5, 9, 13) and its chord names, at the app's places and type.
   - `SYS`, `BEATX` and `SHEET_GEOM` are written from the capture.
 - **One verse.** Verse 2 and its logic go. The run ends after bar 16, and Done no longer says "Both verses".

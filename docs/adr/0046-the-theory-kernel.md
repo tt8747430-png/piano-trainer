@@ -110,7 +110,7 @@ something to play, and the root goes to the left hand.
   augmented 7th chord's raised 5th counts), so C13#11's notes offer `D9♭13/C`, never `F#7(♭5,#9,♭13)/C`.
 - **The research's qualities:** the major triad with its ♭5 (`C(♭5)`), `C°(maj7)`, the Phrygian `Cm7♭9`, the
   Dorian `Cm9#11` and `Cmaj7♭5`; a °(maj7) is read in root position only. The builder alters a triad or a minor
-  chord only with no tone added. Its 183 chords and the research's cases (r61 research-theory 1.4, handed to the Chords spec in `design/briefs/research-and-port-chords.md`) are tests.
+  chord only with no tone added. Its 183 chords and the research's cases (r61 research-theory 1.4, now in `design/specs/practice-chords.md`, Chord detection and vocabulary) are tests.
 - **The tools' rules:** the chords that hold a melody note are the owner's table as roles (`chordsHolding`); passing
   chords are rules from the target's root in The Ultimate Piano's six categories (`passingChords`); the keys a line of
   chords is in are scored from the chords alone (`keysOfChords`: two for each chord the key holds, its tonic chord
