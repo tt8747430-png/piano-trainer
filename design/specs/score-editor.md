@@ -196,6 +196,84 @@ printed time and key signatures open their categories); the gear holds only what
 5. **Built (2026-11-17).** Saved as `C4*`. Checked in the browser: bar 2's left-hand note, ⌘⇧↑, engraved on the
    upper staff with its stem from the lower; ⌘⇧↓ brings it back.
 
+## Score editor: what the Flat and Dorico research asks of it
+
+The findings built with no ruling in the feedback log, from r61 `research-editor.md` (removed; git f7e9ef0b9 keeps it); the
+others are the log's "Loop round 61" rulings (Score editor).
+
+**Source.** `piano-data/research/flat/*.md` (Flat 26.11.0, read from its bundle), `piano-data/research/dorico/**`
+(Dorico 6.2.31), `piano-data/research/_shared/app-ready-data/`. Held against the editor as built
+(`src/pages/score-editor`, `src/widgets/score-sheet`, `src/widgets/mode-switch`, `src/features/score-editor`,
+`src/features/edit-piece`, labels from `src/shared/i18n/locales/en/editor.ts`) and the standing rulings
+(`.claude/skills/owner-way/references/feedback-log.md`: Score editor, Pickers and tempo, Player and editor together,
+Sheet, selection and playhead).
+
+**Scope.** Only what a piano learner's notation editor needs. Ranked by impact. Each item: the research, the editor
+today, the change. "Flat" = Flat's desktop editor; "Dorico" = Dorico's Write mode.
+
+### 1. Findings that apply
+
+#### F1. One hide-vs-disable rule for every key (high) (built, e5587c708)
+
+- **Research.** Flat hides a tool only when it can never apply in this context (rights, instrument type, toolset) and
+  *disables* one that could apply but not at this cursor, with `aria-disabled` so it stays focusable and its tooltip
+  reads "`<Title>: <reason>`" (`flat/FLAT_UI_SHELL_AND_MOTION.md` §2, §2.2; Takeaway 4). Dorico's panels keep every
+  item in place and disable what cannot run (`dorico/ui-flow/UX_PATTERNS.md` P15, P22). The owner ruled the same
+  (feedback log, Score editor, loop round 31: "the tools stay in place, greyed, as Flat's … 'Choose a note' their
+  tooltip").
+- **Change.**
+  - Hide only what can never act in this place: the chord row's categories (`categoryOpen`, already so), Add note in
+    the chord row, a tuplet the meter writes plainly (e.g. a duplet in 2/4). Everything else stays in its cell.
+  - Disable the rest with `aria-disabled="true"` on `ToolKey`, never the native `disabled`, so the tooltip still opens
+    and the key stays in the roving focus; a click does nothing.
+  - Tooltip: "`<name>: <reason>`", e.g. "Tie: No note of the same pitch follows.", "Dotted: This value can't be
+    dotted in 3/8.", "Staccato: Select one or more notes first.". The reasons live in `editor.reason.*`; delete the
+    duplicate `palette.chooseNote` ("Select a note to use these tools.") and use `reason.chooseNote` ("Select one or
+    more notes first.", the fields' already, `fields.ts:60`) everywhere. New `reason` keys: `noTie` "No note of the same pitch follows.", `noDot` "This
+    value can't take a dot here.", `noTuplet` "This value is too short for this tuplet.", `noLine` "Select the notes
+    to draw it over.", in `en` and `ru`.
+  - The category-level `fieldset disabled` goes; each key carries its own reason.
+
+#### F2. One disabled look (high, part of F1) (built, e5587c708)
+
+- **Research.** Flat's editor tools grey by colour token, not opacity: icon `--icon-general-secondary-disabled`,
+  `cursor: not-allowed`, hover suppressed; opacity (.4/.5) only on cards and sliders
+  (`FLAT_UI_SHELL_AND_MOTION.md` §2.3).
+- **Change.** One rule in `ToolKey` and `SignTile`: `aria-disabled:text-muted-foreground/40
+  aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent`; no opacity on the cell, so the ruled table's
+  hairlines stay full strength.
+
+#### F3. Space plays from the caret, as in the Player (high) (built, be47399cb)
+
+- **Research.** Flat: Space play/stop, Shift+Space resume where stopped (`FLAT_PLAYER_AND_PIANO.md` §1.1;
+  `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.3 `togglePlayStopResume`). Dorico: Space start/stop, P play from selection
+  (`SHORTCUTS_BY_MODE.md`, Global).
+- **Change.** In the editor Space = "Play from here" / "Stop" (`togglePlay`), listed in the shortcuts sheet as "Play
+  from here, or stop", shown in the button's tooltip ("Play from here (Space)"). `EditorKeyboard` passes
+  `spacePedal={false}`; while a take records Space still stops it (`STOPS_A_TAKE`, unchanged).
+
+#### F4. Shortcuts in every tooltip of the bar and strip (high) (built, be47399cb)
+
+- **Research.** Flat's play tooltip names its keys ("Play or stop ({{playShortcut}})…", `FLAT_PLAYER_AND_PIANO.md`
+  §1.1); the owner: "Shortcuts in every tooltip" (Score editor, "Notation we have").
+- **Change.** Through `useKeyTip`: "Undo (⌘Z)", "Redo (⇧⌘Z)", "Delete (⌫)", "Play from here (Space)", "Diatonic step
+  up (↑)", "Semitone up (⇧↑)", "Octave up (⌘↑)" and their downs; Ctrl on Windows and Linux, as `modifierCaps` prints.
+
+#### F15. One word for a bar (medium, labels) (built, e5587c708)
+
+- **Research.** Dorico writes "bar" throughout (Insert Bars, bar numbers, "Move Caret Left by Bar",
+  `SHORTCUTS_BY_MODE.md`; `PALETTES.md` barsbarlinespanel). The app already says "bar" everywhere the learner reads a
+  place ("Bar 4 · beat 1", "Add bar after", "Delete bars", "Write from bar 3").
+- **Change.** `palette.category.measures` "Bars"; `layout.groups.measures` "Bars"; "Bar numbers"; "Bars per system";
+  "Fewer bars per system" / "More bars per system"; "Every bar". `ru` already says такт.
+
+#### F17. Dynamics named as the musician names them (low-medium, labels) (built, e5587c708)
+
+- **Research.** Flat: sfz "Sforzando", sf "Sforzando (sf)", sffz "Sforzando-fortissimo", rfz "Rinforzando", rf
+  "Rinforzando (rf)", fp "Fortepiano", pf "Pianoforte" (`FLAT_SETTINGS_TOOLS_FLOWS.md` §3.1 dynamics).
+- **Change.** As Flat, the commoner terms: sfz "Sforzando", sf "Sforzando (sf)", sffz "Sforzando-fortissimo", rfz
+  "Rinforzando", rf "Rinforzando (rf)", fp "Fortepiano", pf "Pianoforte".
+
 ## Today
 
 Phone: ✕ and Done both, then a filled piano circle, a filled honey Play, Undo, Redo and the gear, all in one row with
@@ -243,3 +321,52 @@ The reference apps each page was refactored to, in the calm language (owner: "re
 the example apps and websites"):
 
 - Score editor: Flat (named category tabs over their tools), Sibelius for iPhone (Back, Play, Undo in one bar).
+
+## Open from research
+
+From r61 `research-editor.md` (removed; git f7e9ef0b9 keeps it), §1 F1 (the code's wording was fixed in e5587c708; ADR 0114
+still says "not drawn, never greyed" at l.39-40 and l.117):
+
+- Remove the stale wording that still says the opposite: `palette-categories.ts:11-12` ("never greyed (R32-B)"),
+  `palette-keys.tsx:85-86`, `ToolKey.tsx:8-9`, ADR 0114 l.29-36 and l.98 (amend to the round-31 ruling, as
+  `CLAUDE.md` asks when code and an ADR disagree).
+
+From the same file, §2 "Data to import":
+
+### 2. Data to import
+
+| File (`piano-data/research/_shared/app-ready-data/`) | Use | Target in our code |
+|---|---|---|
+| `engraving-defaults-verovio.json` | Dorico 6's 21 line thicknesses in staff spaces, as Verovio's `engravingDefaults`; spacing `spacingStaff 12`, `spacingSystem 20` | `src/shared/ui/score/verovio/toolkit.ts` (the screen options at l.105-121 set `spacingSystem: 4`, Dorico's 10 spaces is 20); check every field against the installed Verovio types first |
+| `tempo-words.json` | Each word's own BPM (Adagio 66, Andante 80, Moderato 108, Allegro 140, Presto 172…) where a word is chosen on the dial | `src/shared/lib/music/tempo-words.ts`: a `bpm` per `TempoTerm`, used when the tempo ruler lands on a word (today the range's `from`) |
+| `clefs.json`, `octave-lines.json` | Names and octave transpositions to check ours (17 clefs, 4 octave lines) | `editor.clef.*`, `lines.*`; nothing to add for a pianist (22ma/22mb, Loco left out) |
+| `ornaments.json` | `realisation` steps (Mordent `0,1`, Turn `1,0,-1`, Inverted turn `-1,0,1`) | a check of `src/shared/lib/schedule/marks.ts`'s ornament playback |
+
+## Decided against
+
+From r61 `research-editor.md` (removed; git f7e9ef0b9 keeps it), §2 and §3:
+
+Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `swing-feels.json`
+(ours: Swing eighths, Swing sixteenths, Straight), `page-sizes.json` (Layout has A4 · A3 · Letter; more sizes are
+a printing feature), `accidentals.json`, `notehead-sets.json`, `line-styles.json`, `playing-techniques.json`.
+
+### 3. Rejected
+
+| Research item | Why not | The ruling |
+|---|---|---|
+| A–G type the pitch; ⇧A–G add a chord tone; single-letter commands S, T, P, J, L, Q (Flat §3.2; Dorico P9) | Letters play the piano | `CLAUDE.md`: "A letter alone is the piano's." |
+| Notes A–G only while a note-input caret is on (Dorico's context model, `PIANO_TRAINER_VS_DORICO.md` R2) | Same | as above |
+| Hide every key that cannot act (ADR 0114's R32-B, MuseScore) | Overruled | Score editor, loop round 31: "the tools stay in place, greyed, as Flat's … replaces R32-B's 'only the tools that act on what is chosen are drawn'" |
+| A separate Tempo category between Dynamics and Measure (Flat's current `tempo` preset, §1.4) | The owner placed it | Score editor, 2026-11-05: "Time signature as Flat's tiles with Customize; Key signature and Clef bare tables; Tempo in Measure." |
+| Time signature, key or clef also set in the gear or a New-song-style dialog (Flat's Fine-tune, Dorico's dialogs) | One home | Score editor, 2026-11-05: "we can at the same time edit the time signature from the settings and from the palette which is strange … set in the palette's category" |
+| Workflow modes: ⌘1–7 switch the category, digits 1–9 become its tools (Flat §3.2) | Digits are the note values; ⌘1–9 are the browser's tabs | owner: "Tools that only repeat a tap on the sheet go" (Score editor, Palette) |
+| Hand separation, a part per hand, Dorico's players and layouts (M9) | Not in the editor | Score editor: "No hand separation, pattern adding or verse adding inside it." |
+| A staff selector or Dorico's Setup mode | Not in the editor | Score editor: "No staff selector." |
+| A folded toolbar at the laptop's foot, Dorico's lower zone | Owner refused | Score editor: "a docked side panel and a note-entry toolbar, never a folded bar at the foot ('annoying and not movable')" |
+| A fog or fade at the end of the category strip | Owner refused | Score editor: "No fog at a strip's end." |
+| Dorico's popovers (⇧C, ⇧K, ⇧T… type a code) | Shift+letters are taken (F, J, P, S, T); the palette is the one way in | "Palette: … Tools that only repeat a tap on the sheet go"; "One control each" (Pickers and tempo) |
+| Circle of fifths as the key picker, or in Transpose | Owner refused | Pickers and tempo: "No circle of fifths as a picker."; Player and editor together: "No circle of fifths." |
+| A second chosen-note colour (Dorico's orange `#ff8000`) | Sky is the selection | Player and editor together, loop round 32: the key down and chosen keys `#85B8DC`, "the score's selection colour" |
+| Selection as a column over the staff | Owner refused | Sheet, selection and playhead, loop round 58: "wraps the note's head and stem alone" |
+| Flat's Live MIDI Arm panel and Place-your-recording step as separate screens | The takes flow is drawn and ruled | Score editor: "Review your recording ported to its board"; "The takes are drawn (canvas 194)" |
+| Quantize subdivisions in two rows (3 + 2) | Owner ruled one row | Score editor: "Quantize as one row of five (1/4 1/8 1/16 1/4t 1/8t, never 3 + 2)" |

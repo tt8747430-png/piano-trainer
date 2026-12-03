@@ -12,3 +12,33 @@ the feedback log included, as the brief rules a finding that became a ruling; (b
 - `editor-voice-2.md`:9 · (c) · the "Today" heading over the state before F8 and F9, which the kept "Will build" and its "Built (2026-11-17)" lines replaced (`design/specs/score-editor.md`, F8 · Voice 2 on a staff)
 - `editor-voice-2.md`:11-17 · (c) · the editor before F8 and F9 (no voice, no cross-staff); replaced by the kept Built lines and the code: `src/features/score-editor/model/draft.ts:81,83` (`voice?: 2`, `cross?: true`), commits 319ab2b83 (F8) and fae9b19f3 (F9); the log's "Loop round 61, Voice 2" and "cross-staff" (feedback-log.md:113-114)
 - `editor-voice-2.md`:55-57 · (d) · the order of work, done: 319ab2b83 "F8: Voice 2 on the piano staves", fae9b19f3 "F9: cross-staff notes on the piano"; canvas `design/canvas/editor.py` draws Voice 2 and "Crossed to the lower staff"
+
+## research-editor.md
+
+- `research-editor.md`:82-93 · (a) · F5 became a ruling: feedback-log.md:105 ("Loop round 61 … (research F5…)")
+- `research-editor.md`:95-104 · (a) · F6 became a ruling: feedback-log.md:106 ("Loop round 61 … (research F6…)")
+- `research-editor.md`:106-114 · (a) · F7 became a ruling: feedback-log.md:107 ("Loop round 61 … (research F7…)")
+- `research-editor.md`:116-125 · (a) · F8 became a ruling: feedback-log.md:113 ("Loop round 61 … (research F8…)")
+- `research-editor.md`:127-134 · (a) · F9 became a ruling: feedback-log.md:114 ("Loop round 61 … (research F9…)")
+- `research-editor.md`:136-144 · (a) · F10 became a ruling: feedback-log.md:108 ("Loop round 61 … (research F10…)")
+- `research-editor.md`:146-151 · (a) · F11 became a ruling: feedback-log.md:28 ("Loop round 61 … (research F11…)")
+- `research-editor.md`:153-159 · (a) · F12 became a ruling: feedback-log.md:109 ("Loop round 61 … (research F12…)")
+- `research-editor.md`:161-167 · (a) · F13 became a ruling: feedback-log.md:112 ("Loop round 61 … (research F13…)")
+- `research-editor.md`:169-177 · (a) · F14 became a ruling: feedback-log.md:110 ("Loop round 61 … (research F14…)")
+- `research-editor.md`:190-196 · (a) · F16 became a ruling: feedback-log.md:110 ("Loop round 61 … (research F16…)")
+- `research-editor.md`:207-213 · (a) · F18 became a ruling: feedback-log.md:110 ("Loop round 61 … (research F18…)")
+- `research-editor.md`:215-225 · (a) · F19 became a ruling: feedback-log.md:111 ("Loop round 61 … (research F19…)")
+- `research-editor.md`:227-234 · (a) · F20 became a ruling: feedback-log.md:26 ("Loop round 61 … (research F20…)")
+- `research-editor.md`:236-245 · (a) · F21 became a ruling: feedback-log.md:29 ("Loop round 61 … (research F21…)")
+- `research-editor.md`:247-254 · (a) · F22 became a ruling: feedback-log.md:27 ("Loop round 61 … (research F22…)")
+- `research-editor.md`:256-263 · (a) · F23 became a ruling: feedback-log.md:31 ("Loop round 61 … (research F23…)")
+- `research-editor.md`:265-272 · (a) · F24 became a ruling: feedback-log.md:30 ("Loop round 61 … (research F24…)")
+- `research-editor.md`:25-31 · (c) · F1's "Today", the editor before the change; replaced by the kept F1 "Change" (`design/specs/score-editor.md`), built in e5587c708
+- `research-editor.md`:53-54 · (c) · F2's "Today", the editor before the change; replaced by the kept F2 "Change" (`design/specs/score-editor.md`), built in e5587c708
+- `research-editor.md`:64-67 · (c) · F3's "Today", the editor before the change; replaced by the kept F3 "Change" (`design/specs/score-editor.md`), built in be47399cb
+- `research-editor.md`:76-78 · (c) · F4's "Today", the editor before the change; replaced by the kept F4 "Change" (`design/specs/score-editor.md`), built in be47399cb
+- `research-editor.md`:184-186 · (c) · F15's "Today", the editor before the change; replaced by the kept F15 "Change" (`design/specs/score-editor.md`), built in e5587c708
+- `research-editor.md`:202-203 · (c) · F17's "Today", the editor before the change; replaced by the kept F17 "Change" (`design/specs/score-editor.md`), built in e5587c708
+- `research-editor.md`:274-278 · (d) · F25, the stale strings deleted in e5587c708 ("Unused palette strings deleted"): `palette.hide`, `palette.show`, `palette.asList`, `palette.asGrid` are gone from `src/shared/i18n/locales/en/editor.ts` (grep = 0), and its `selectors.ts` line went in the same commit
+- `research-editor.md`:288 · (d) · the glossary review's one change is made: `src/shared/i18n/locales/ru/editor.ts:494,606` read "Разрыв системы"; the rest keeps ours, as the line says
+- `research-editor.md`:291 · (d) · the shortcut files were design input for F3–F14, all built: be47399cb (F3, F4) and the log's Loop round 61 rulings, feedback-log.md:105-114
