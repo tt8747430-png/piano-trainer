@@ -289,17 +289,19 @@ def layout_mscx(score, spec):
         for m in measures:
             for b in m.findall('LayoutBreak'):
                 m.remove(b)
-        starts = {}
+        starts, split_pages = {}, set()
         for pi, page in enumerate(spec['systems']):
             for si, bar in enumerate(page):
                 if bar not in spec.get('split_starts', ()):
                     starts[bar] = 'page' if si == 0 and pi > 0 else 'line'
+                elif si == 0 and pi > 0:
+                    split_pages.add(bar)  # a page that starts inside a split bar (men's 33: `| 20+3/4`)
         for k, (m, n) in enumerate(zip(measures, nums)):
             nxt = nums[k + 1] if k + 1 < len(nums) else None
             if nxt == n and n in spec.get('split_starts', ()):
                 # a line that starts inside a bar the sheet breaks (`systems: … 15+5/8`)
                 br = ET.Element('LayoutBreak')
-                ET.SubElement(br, 'subtype').text = 'line'
+                ET.SubElement(br, 'subtype').text = 'page' if n in split_pages else 'line'
                 m.insert(0, br)
             elif nxt in starts and nxt != n:
                 br = ET.Element('LayoutBreak')
@@ -346,6 +348,21 @@ def layout_mscx(score, spec):
         target = chord_at(m, at)
         at = list(v).index(target) if target is not None else len(v)
         v.insert(at, st)
+    parent_of = {c: p for staff in staffs for p in staff.iter() for c in p}
+    for st in [el for el in parent_of if el.tag in ('StaffText', 'Expression', 'RehearsalMark')]:
+        # a file's text the sheet does not print goes (men's 33's "REFREN" box); one printed above the staves,
+        # upright, that its style sets below in italics (men's 33's "Allegretto", an Expression) becomes a staff
+        # text of its words
+        words = ''.join(st.find('text').itertext()).strip()
+        if words in spec.get('texts_dropped', ()):
+            parent_of[st].remove(st)
+        elif words in spec.get('texts_above', ()):
+            st.tag = 'StaffText'
+            for el in list(st):
+                if el.tag != 'eid':
+                    st.remove(el)
+            ET.SubElement(st, 'placement').text = 'above'
+            ET.SubElement(st, 'text').text = words
     instrument_texts(staffs)
     doubled_system_texts(staffs)
     repeat_marks(staffs)

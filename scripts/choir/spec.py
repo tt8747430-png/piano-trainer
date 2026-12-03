@@ -111,6 +111,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     slur: Alto 13+1/2 +1/8, ...        a slur the sheet prints for a voice that sings words printed elsewhere
                                        (a voice's own held syllables are slurred from its words): from a bar and
                                        point in it to another, or + its length in whole notes
+    text-above: Allegretto             a text of the file's set above the staves, as printed (an Expression text,
+                                       which MuseScore 4 sets below; men's 33)
+    drop-text: REFREN                  a text or rehearsal mark of the file's that the sheet does not print (men's 33)
     segno: 54                          the segno stands at this bar
     text: 81 above bold italic D.S.% al Coda   printed text at a bar (`8+3/8`: that far into it), above or below the
                                        top staff, `solo` over the solo staff, `lower` over the second staff or
@@ -362,6 +365,10 @@ def read(song_dir):
             spec['texts'].append(dict(bar=int(bar), at=Fraction(at) if at else Fraction(0), place=place,
                                       bold='bold' in flags, italic='italic' in flags,
                                       text=' '.join(words[2 + len(flags):])))
+        elif key == 'drop-text':
+            spec.setdefault('texts_dropped', set()).add(value.strip())
+        elif key == 'text-above':
+            spec.setdefault('texts_above', set()).add(value.strip())
         elif key == 'bracket':
             spec['bracket'] = True
         elif key == 'unnumbered':

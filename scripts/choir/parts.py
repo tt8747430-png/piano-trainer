@@ -341,7 +341,7 @@ def system_marks(main_staff, part_staff):
             pv.insert(i, bare(el))
 
 
-MARKS = ('Dynamic', 'StaffText', 'SystemText', 'RehearsalMark', 'Fermata')
+MARKS = ('Dynamic', 'StaffText', 'SystemText', 'Expression', 'RehearsalMark', 'Fermata')
 
 
 def marks_of(staff, voice):
@@ -377,7 +377,7 @@ def marks(main_staffs, part_staff, track):
             if el.tag == 'Fermata' and (st, v) != own:
                 continue
             # a word printed over the top staff and again at its own staff (men's 20's "rit.") once in the part
-            words = el.find('text') if el.tag in ('StaffText', 'SystemText') else None
+            words = el.find('text') if el.tag in ('StaffText', 'SystemText', 'Expression') else None
             key = (t, ''.join(words.itertext()).strip()) if words is not None else (t, ET.tostring(el))
             if key not in seen:
                 seen.add(key)

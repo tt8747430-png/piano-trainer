@@ -1,0 +1,29 @@
+# From "Prin furtuni-original.pdf" (the choir book's print, two pages, headed "8." in its own count; "Prin
+# furtuni.pdf" is the choir's MuseScore print of the file, the same music in another layout). The notes are the
+# file's ("Prin furtuni.mscz"); its words are the sheet's but for capitals and punctuation, so every word is written
+# in as printed. The sheet breaks bars 8 and 20 over a line's end; the refrain's words are in italics; the basses' A
+# flat in bar 13 carries a courtesy flat after the tenors' A natural.
+title: 33. Prin furtuni
+subtitle: Cor bărbătesc (TTBB) „a cappella”
+lyricist: Trad. şi Adapt.: / Benone BURTESCU / Doru HNATIUC
+composer: Muzica: Andraé CROUCH
+show-names: T.1,2.; B.1,2.
+beams
+bar-numbers: every
+unnumbered: 1 2 3 6 7 8 10 11 12 15 16 18 19 20 22 23 24 26 28 30 31 32
+split: 8+3/4, 20+3/4
+systems: 1 4 8+3/4 14 | 20+3/4 27
+text: 17 above italic Refren:
+text-above: Allegretto
+drop-text: REFREN
+
+[Tenor 1]
+1: @1 1.Ci -- ne să-n -- țe -- lea -- gă oa -- re Dru -- mul vie -- ții mult ce doa -- re? Ci -- ne ru -- ga mea va as -- cul -- ta? _ _ _ I _ -- sus e iz -- bă -- vi _ -- re, I -- sus e mân -- tu -- i _ -- re, În fi -- e -- ca -- re zi eu cânt a -- șa:
+2: @1 2.Oa -- re pen -- tru ce m-aș plân -- ge, I -- ni -- ma de ce mi-aș frân -- ge? Pen -- tru ce aș fi ne -- li -- niș -- tit? _ _ _ I _ -- sus e iz -- bă -- vi _ -- re, I -- sus e mân -- tu -- i _ -- re, În lo -- cul meu pe cru -- ce a mu -- rit.
+3: @1 3.Mai pre -- sus de nor e soa -- re, Din -- tr-un spin ră -- sa -- re floa -- re, La -- cri -- ma se fa -- ce-n cer o stea. _ _ _ I _ -- sus e iz -- bă -- vi _ -- re, I -- sus e mân -- tu -- i _ -- re Și o -- chii mei pe El Îl vor ve -- dea.
+
+[Tenor 1 italic]
+1: @17 Prin fur -- tuni, prin fur -- tuni Eu mă în -- cred în Dom -- nul, în Dum -- ne -- ze -- ul Sfânt, Prin fur -- tuni, prin fur -- tuni În -- văț să de -- pind de-al Său Cu -- vânt.
+
+[Bass notes]
+1: @13 Bb2:4 Ab2:4? G2:4 Bb2:4

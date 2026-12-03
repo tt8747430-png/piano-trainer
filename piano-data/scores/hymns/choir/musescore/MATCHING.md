@@ -812,3 +812,14 @@ by hand.
   baritones and basses (bars 3, 5, 6, 7, 10, 11) went: each is a `slur:` line, read from the sheet.
 - **A page header the builder does not set.** Men's 32's Sibelius print heads page 2 "continuare: "Pe baricadele
   credinței"" and numbers the song 42 (an older count); neither is set, the title keeping the collection's 32.
+- **Two prints, the book's the sheet.** Men's 33 has the choir book's scan ("Prin furtuni-original.pdf", headed "8.")
+  and the choir's MuseScore print of its file, the same music in another layout: the book's is the sheet (its lines,
+  bars broken at 8 and 20, its credits, numbers on bars 5, 9, 13 … and each line's first, `unnumbered:` the rest).
+- **A file's tempo word set under the staff.** Men's 33's "Allegretto" is an Expression text in its file, which
+  MuseScore 4 prints below the staff in italics; the sheet prints it above, upright: `text-above: Allegretto`. Its
+  file's "REFREN" box, which the sheet does not print, goes with `drop-text: REFREN`, and the parts take the score's
+  expressions, so a part does not keep the file's own as well.
+- **A page that starts inside a split bar.** `systems: … | 20+3/4` broke only the line; a break inside a split bar is
+  now a page break where the sheet turns the page there (men's 10's page 2 too).
+- **A courtesy flat across the staves.** Men's 33, bar 13: the basses' A♭ carries "(♭)" after the tenors' A♮ in bar
+  12; written in (`Ab2:4?`).
