@@ -137,7 +137,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 |  | Casatorie/Cantarea cantarilor (1 subfolders) | To do: its file leaves whole voices out; write them in from the PDF | – | – | – | – | – | 1 | 4 |  | – |
 |  | Casatorie/Domnul nostru cel bun | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Casatorie/Har ceresc | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-|  | Casatorie/O Doamne Te rugam (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | Soprano, Alto, Tenor, Bass | 3 |  |  | – |
+|  | Casatorie/O Doamne Te rugam (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 3 | 1 |  | – |
 |  | Colinde/(11.)Slava Lui Dumnezeu (1 subfolders) | Single voices only, no full score | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 |  |  | – |
 |  | Colinde/Aleluia | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
 |  | Colinde/Bucurați-vă de vestea bună | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |

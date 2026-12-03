@@ -8,5 +8,6 @@ footer: Corul bisericii Maranata Nürnberg / Fürth
 pickup
 systems: 0 5 10 13
 bar-numbers: every
+bar-number-style: 6 upright
 bar-one-unnumbered
 show-names: S/A, T/B

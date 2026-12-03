@@ -1,0 +1,13 @@
+# From "O Doamne Te rugam.pdf" (1 page, the choir's MuseScore 2 print of "O Doamne Te rugam.mscz"; the two PDFs in
+# internet/ are other printings). A number over every bar; the staves named "S A" and "T B" as printed; the men's
+# staff's 8 over the bass clef is the file's stray "F8va" (they sing at plain bass-clef pitch).
+title: O, Doamne, Te rugăm
+subtitle: - CĂSĂTORIE -
+file: O Doamne Te rugam.mscz
+footer: Corul bisericii Maranata Nürnberg / Fürth
+time: C
+systems: 1 5 10 14
+bar-numbers: every
+bar-number-style: 6 upright
+show-names: S/A, T/B
+bracket

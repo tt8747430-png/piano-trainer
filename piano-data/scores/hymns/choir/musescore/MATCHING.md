@@ -531,3 +531,7 @@ by hand.
   every bar's first chord against the sheet, not only the words; the bar is written in (`[Alto notes]`).
 - **No words in any file.** None of its files has words: all three verses and the refrain were written from the sheet,
   its elisions ("nu-a", "m-po", "e-un", "ce-a") one syllable on one note, as printed.
+- **Bar numbers in the file's own font, not the sheet's.** The house leaves the bar numbers' font to each file:
+  "Har ceresc" and "Domnul nostru Cel bun" came out in italics at 10 pt where their sheets print them small and
+  upright, as "O, Doamne, Te rugăm" did by its file. Compare the numbers' size and slant too, and set them with
+  `bar-number-style: 6 upright` (Casatorie's three MuseScore 2 prints).

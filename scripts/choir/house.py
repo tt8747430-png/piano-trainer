@@ -29,6 +29,8 @@ def values(spec=None):
         # `every`, or every n-th bar (song 67 numbers the even bars)
         v['measureNumberSystem'] = '0'
         v['measureNumberInterval'] = '1' if spec['bar_numbers'] == 'every' else spec['bar_numbers']
+    if spec.get('bar_number_style'):
+        v['measureNumberFontSize'], v['measureNumberFontStyle'] = spec['bar_number_style']
     if spec.get('footer'):
         v['showFooter'] = '1'
         for side in ('odd', 'even'):
