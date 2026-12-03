@@ -198,7 +198,7 @@ printed time and key signatures open their categories); the gear holds only what
 
 ## Score editor: what the Flat and Dorico research asks of it
 
-The findings built with no ruling in the feedback log, from r61 `research-editor.md` (removed; git f7e9ef0b9 keeps it); the
+The findings built with no ruling in the feedback log, from r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`); the
 others are the log's "Loop round 61" rulings (Score editor).
 
 **Source.** `piano-data/research/flat/*.md` (Flat 26.11.0, read from its bundle), `piano-data/research/dorico/**`
@@ -324,7 +324,7 @@ the example apps and websites"):
 
 ## Open from research
 
-From r61 `research-editor.md` (removed; git f7e9ef0b9 keeps it), §2 "Data to import":
+From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 "Data to import":
 
 ### 2. Data to import
 
@@ -337,7 +337,7 @@ From r61 `research-editor.md` (removed; git f7e9ef0b9 keeps it), §2 "Data to im
 
 ## Decided against
 
-From r61 `research-editor.md` (removed; git f7e9ef0b9 keeps it), §2 and §3:
+From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 and §3:
 
 Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `swing-feels.json`
 (ours: Swing eighths, Swing sixteenths, Straight), `page-sizes.json` (Layout has A4 · A3 · Letter; more sizes are

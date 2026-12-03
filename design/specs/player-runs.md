@@ -99,6 +99,6 @@ as the app engraves it (the grand staff, half-note chords, Key 1 of 12; the boar
 
 ## Decided against
 
-From r63 `research-takeaways.md` (removed; git f7e9ef0b9 keeps it):
+From r63 `research-takeaways.md` (removed; `git show f7e9ef0b9:.scratch/r63/plan/research-takeaways.md`):
 
 - Scale Runner 9 (weakness analytics), 13 (mode guide): Practise mistakes on a run's results and the first-run tips already do it.

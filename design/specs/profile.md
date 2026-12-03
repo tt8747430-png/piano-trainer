@@ -51,7 +51,7 @@ Premium for Profile means memory-palaces' ProfilePage and Noji: the learner, thr
 
 ## Decided against
 
-From r63 `research-takeaways.md` (removed; git f7e9ef0b9 keeps it):
+From r63 `research-takeaways.md` (removed; `git show f7e9ef0b9:.scratch/r63/plan/research-takeaways.md`):
 
 ### Decided against the rulings, not built
 

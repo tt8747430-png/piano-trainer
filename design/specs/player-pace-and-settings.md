@@ -334,7 +334,7 @@ settings drawer"; v151's icon list "still not good. research more and look also 
 
 ### The research's findings built with no ruling in the feedback log (r61)
 
-From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it); its other findings are the log's "Loop round 61"
+From r61 `research-player-songs.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-player-songs.md`); its other findings are the log's "Loop round 61"
 and "loop round 62" rulings (Player views and settings; Library, adding, publishing).
 
 #### Research → Player and Songs: what to change (r61)
@@ -793,7 +793,7 @@ sheets and not for recording")
 
 ## Open from research
 
-From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §1 item 16:
+From r61 `research-player-songs.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-player-songs.md`), §1 item 16:
 
 16. **Loop with nothing chosen: keep it, and check it.**
     - **Research:** Flat PLAYER §1.5: "Without a selection the loop covers the bar at the cursor" [exact]; shortcut L [exact].
@@ -802,7 +802,7 @@ From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §1 item 
 
 ## Decided against
 
-From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §1 items 17 and 18 and §3:
+From r61 `research-player-songs.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-player-songs.md`), §1 items 17 and 18 and §3:
 
 17. **The count-in and the speed trainer already match the references: keep them.**
     - **Research:**
@@ -858,6 +858,6 @@ Research items that conflict with a ruling, with the ruling quoted.
 - **Finger numbers or note names under the keys, a piano roll** (Metronaut TAKEAWAYS #27, Tiny Instrument falling notes).
   - Ruling: "i don't want finger number under the keyboard and no piano roll yet".
 
-From r63 `research-takeaways.md` (removed; git f7e9ef0b9 keeps it):
+From r63 `research-takeaways.md` (removed; `git show f7e9ef0b9:.scratch/r63/plan/research-takeaways.md`):
 
 - Tiny Instrument 13 (falling notes, strictness): ruled out in r61.

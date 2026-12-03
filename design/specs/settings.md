@@ -35,7 +35,7 @@ one page per group.
 
 ## Decided against
 
-From r63 `research-takeaways.md` (removed; git f7e9ef0b9 keeps it):
+From r63 `research-takeaways.md` (removed; `git show f7e9ef0b9:.scratch/r63/plan/research-takeaways.md`):
 
 - Tiny Instrument 21 (app text size, contrast): the system's settings carry them; the score keeps its own text size.
 - Tiny Instrument 23 (solfège note names): a Russian-wide change of every note name, checked only in English; left for a ruling.

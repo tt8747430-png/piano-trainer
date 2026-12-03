@@ -144,7 +144,7 @@ the example apps and websites"):
 
 ## Decided against
 
-From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §3 (the Songs rows; the Player's are in
+From r61 `research-player-songs.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-player-songs.md`), §3 (the Songs rows; the Player's are in
 `player-pace-and-settings.md`):
 
 ### 3. Rejected

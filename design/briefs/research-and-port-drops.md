@@ -42,6 +42,7 @@ the feedback log included, as the brief rules a finding that became a ruling; (b
 - `research-editor.md`:274-278 · (d) · F25, the stale strings deleted in e5587c708 ("Unused palette strings deleted"): `palette.hide`, `palette.show`, `palette.asList`, `palette.asGrid` are gone from `src/shared/i18n/locales/en/editor.ts` (grep = 0), and its `selectors.ts` line went in the same commit
 - `research-editor.md`:288 · (d) · the glossary review's one change is made: `src/shared/i18n/locales/ru/editor.ts:494,606` read "Разрыв системы"; the rest keeps ours, as the line says
 - `research-editor.md`:291 · (d) · the shortcut files were design input for F3–F14, all built: be47399cb (F3, F4) and the log's Loop round 61 rulings, feedback-log.md:105-114
+- `research-editor.md`:44-46 · (d) · F1's stale-wording step, done: `palette-categories.ts:11-12` now says a tool that cannot act "stays in its place, greyed", and ADR 0114 says the same (a4034bd0b)
 
 ## research-player-songs.md
 
@@ -52,6 +53,7 @@ the feedback log included, as the brief rules a finding that became a ruling; (b
 - `research-player-songs.md`:54-57 · (c) · item 5's "Today", the ladder before the change; replaced by the kept item 5 (`design/specs/practice-exercises-quiz.md`), built in 11e15e1bc
 - `research-player-songs.md`:67-69 · (c) · item 6's "Today", the clock before the change; replaced by the kept item 6 (`design/specs/player-pace-and-settings.md`), built in 428f787eb
 - `research-player-songs.md`:80 · (c) · item 7's "Today"; replaced by the kept item 7 (`design/specs/player-pace-and-settings.md`), built in c88f3661d
+- `research-player-songs.md`:86-96 · (d) · Player item 8, Restart in two steps: the Restart it changes is gone, 70cff3314 ("Player: one count-in, heard; the unused Restart gone"); the transport's button is Go to start (`player.ts`, `start`)
 - `research-player-songs.md`:98-105 · (a) · Player item 9 is the ruling feedback-log.md:406 ("The tempo belongs to the metronome, in BPM with − + Tap and its marking, Score tempo to go back."), quoted in the item; built in c88f3661d ("the tempo's Tap and marking")
 - `research-player-songs.md`:109 · (c) · item 10's "Today"; replaced by the kept item 10 (`design/specs/player-pace-and-settings.md`), built in c88f3661d
 - `research-player-songs.md`:115-123 · (a) · Player item 11 carries out the ruling feedback-log.md:387 ("Modes are Wait and Play only, no Follow"), quoted in the item; the code went in c88f3661d ("Interpret (follow) removed from the code")

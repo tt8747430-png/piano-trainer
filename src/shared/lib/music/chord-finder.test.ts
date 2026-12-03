@@ -192,7 +192,7 @@ const first = (keys: readonly number[]) => {
 const printed = (...keys: number[]) => named(...keys).map(printedSymbol)
 
 /**
- * The research's cases (r61 research-theory 1.4: ChordLab's, GarageBand's, Piano Companion's and
+ * The research's cases (`design/specs/practice-chords.md`, research 1.4: ChordLab's, GarageBand's, Piano Companion's and
  * Chordio's verdicts, the ChordLab packs' voicings), each with the name it is read by first: two keys
  * (D1-D3, O3) are the Chord finder's interval, never a chord.
  */

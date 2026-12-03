@@ -30,7 +30,7 @@ harmony itself: what each chord does and how the root moves, in any key, heard a
   the right. Never Chord size or Approach chords as fields on the page, the keys docked at the foot, or the name in
   the bar.
 
-Roman numerals, from r61 `research-theory.md` (removed; git f7e9ef0b9 keeps it), §3.2:
+Roman numerals, from r61 `research-theory.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-theory.md`), §3.2:
 
 | Research rule | Ours | Plan |
 |---|---|---|
@@ -94,7 +94,7 @@ the example apps and websites"):
 
 ## Open from research
 
-From r61 `research-theory.md` (removed; git f7e9ef0b9 keeps it), §3 and §4 (its §1 and §2, chord detection, vocabulary
+From r61 `research-theory.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-theory.md`), §3 and §4 (its §1 and §2, chord detection, vocabulary
 and spelling, are the Chords spec's):
 
 ### Research: chord detection, chord vocabulary and progressions (r61)
@@ -168,7 +168,7 @@ spec is the kernel's side.
 
 ## Decided against
 
-From r61 `research-theory.md` (removed; git f7e9ef0b9 keeps it), §3.2 and §3.4:
+From r61 `research-theory.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-theory.md`), §3.2 and §3.4:
 
 ### 3.2 Roman numerals
 

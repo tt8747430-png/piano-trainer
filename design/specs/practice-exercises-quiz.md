@@ -20,7 +20,7 @@ line) and a quiz shows how far you have come at a glance, as Tenuto's and Functi
   the playing hand's staff alone, "Bars 1–2 of 30" under it. Built 2026-11-15. Never the hand drawing with finger numbers, the Key as a row as well as in the bar, or Listen
   and Start as a dock of two buttons.
 
-From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §1 item 5:
+From r61 `research-player-songs.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-player-songs.md`), §1 item 5:
 
 5. **The exercise tempo ladder climbs by itself, as its ⓘ promises.** (built, 11e15e1bc)
    - **Research:** Tiny Instrument TAKEAWAYS #16: `BPMGoalRecord` with "next rung after a goal" [exact name]. 03 §3: `MasteryRule … cleanRuns(count)` [exact]. Metronaut UI §6.3: "Score above %u%% to validate this step" [exact].
