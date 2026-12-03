@@ -584,3 +584,9 @@ by hand.
   eighth) broke before bar 15 at the house size and still did at `spatium: 1.1`: the words keep their point size
   whatever the staff space, so they set the line's width. `spatium: 1.3` with `lyrics-size: 9.5` keeps the sheet's
   lines; check a line that will not fit with the words' size as well as the staff's.
+- **A unison of unequal lengths.** Men's song 3, bar 14: the basses share the baritones' C on the first beat but hold
+  it a quarter (their "Vi-no as-tazi" follows) under the baritones' dotted half. Written `u:4`, the Bass part lost the
+  note and its word. `u:` only where both voices hold the note equally long; else the voice's own pitch, which
+  MuseScore draws on the shared head.
+- **Words written in by hand on the sheet.** Song 3's "Vi-no as-tazi" under the basses' last bar is handwritten on the
+  print (the lead back to the start); it is the choir's sheet, so it is set as the basses' words.
