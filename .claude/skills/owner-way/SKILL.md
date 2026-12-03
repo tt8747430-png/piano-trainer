@@ -20,7 +20,7 @@ sometimes German, and send phone screenshots of our app and of apps they admire.
 | Before touching any area, and after every compaction | the research folder (owner, 2026-12-03: "always read also the research folder of the apps that we researched and the code that is there and the ui flows"): `piano-data/research/README.md`, then for the area every app folder that bears on it, in full: its README, its UI-flow and behaviour docs, and its code (Player and editor: `flat/` FLAT_UI_SHELL_AND_MOTION, FLAT_PLAYER_AND_PIANO, FLAT_SETTINGS_TOOLS_FLOWS; `dorico/` ui-flow, options, palettes, piano-trainer-comparison; `metronaut/`, `chordio/` Wait Mode, `tiny-instrument/` for practice. Chords and theory: `chordlab/`, `garageband/`, `piano-companion/`, `suggester-2/`. Settings, menus, shortcuts: `claude-ai/`, `flat/`). A flow, control or value is taken from there, cited by file and heading, before it is invented; `_shared/app-ready-data/` before typing data by hand |
 | Any screen, or a question to draw     | [ui-and-mockups](references/ui-and-mockups.md), `impeccable`           |
 | Polish, motion, the small details     | [craft-details](references/craft-details.md)                           |
-| Any outside design skill (`ui-craft`, `animate`, `impeccable`…) | `.claude/skills/SOURCES.md`; `CLAUDE.md`, `DESIGN.md` and the rulings win over it |
+| Any outside design skill (`ui-craft`, `impeccable`…) | `.claude/skills/SOURCES.md`; `CLAUDE.md`, `DESIGN.md` and the rulings win over it |
 | Refactoring a whole screen or its settings | `redesigning-a-screen`                                            |
 | Before saying a screen is done        | [testing](references/testing.md)                                       |
 | Reviewing a screen                    | [ux-principles](references/ux-principles.md); `edge-lines` (its lines and laws) |
@@ -192,7 +192,8 @@ Generic descriptions produced wrong builds and cost a full audit. Every item is 
    - **Today:** what the app does now, with the files.
    - **Will build:** the route, how it is reached, each control in order with its kind, exact English label, values and
      default; what moves; what goes.
-2. **The implementation plan** per subsystem (`writing-plans`), beside the spec, for anything with several tasks.
+2. **The implementation plan** per subsystem, beside the spec, for anything with several tasks: files, signatures,
+   test names and the check that proves each step ([practices](references/practices.md), Before building).
 3. **The owner reads both,** then it is built inline, one task one commit, each commit naming its item ("A39: …").
 
 Everything must be built and nothing left. A small fix skips step 2, not the description, which is three lines in the
@@ -271,7 +272,7 @@ does not read first: write the spec, build it, and log it.
 
 - Never commit `.env`, a key or any account value, even a public one. Never read a learner's saved data.
 - Security, secrets, accounts and hosting are never decided on the owner's behalf, not even in autonomous mode.
-- `supabase` skills come before any database work. The Supabase server is in `.mcp.json`; the owner authenticates it. In
+- The Supabase plugin's skills (`supabase:supabase`, `supabase:supabase-postgres-best-practices`) come before any database work. The Supabase server is in `.mcp.json`; the owner authenticates it. In
   autonomous mode Supabase does not ask the owner to allow an action: do it directly, with best practices.
 - **Transcriptions** match the source note for note, checked again before merging. Bobrova's material, and anything marked
   "n.b.", is credited to Bobrova. Music theory is checked in English and Russian, and sites' errors are noted.

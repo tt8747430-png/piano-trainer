@@ -1,7 +1,11 @@
 ---
 name: ui-craft
 description: >-
-  UI craft for web interfaces: polish and the invisible details that make software feel great (component design,
+  UI craft for web interfaces, motion included: all web motion (animate something, add motion, build a transition;
+  several elements moving together: stagger, sequence, crossfade, entrances, morph, "feels mechanical"; janky or
+  dropped frames, which property to animate, CSS vs JS, `will-change`; naming a motion effect; what could animate;
+  auditing a codebase's motion and planning fixes; "feels slow", "too much animation", toning motion down; reviewing
+  motion code); polish and the invisible details that make software feel great (component design,
   animation decisions, hover states, shadows, borders, radii, optical alignment, typography, tabular numbers, image
   outlines, icons and their stroke and states, enter/exit and stagger, motion restraint, "make it feel better", "feels
   off", quick and full polish reviews); a fast deslop pass on spacing, hierarchy, typography and small layout issues;
@@ -17,7 +21,7 @@ description: >-
 
 # UI craft
 
-One skill for the craft of an interface, merged from eight. Each reference keeps its source's text verbatim; read the
+One skill for the craft of an interface, merged from eight, with the eight motion skills (`animate`) beside them. Each reference keeps its source's text verbatim; read the
 one for the job in full before acting.
 
 ## Which file for which job
@@ -32,10 +36,11 @@ one for the job in full before acting.
 | Stress-testing a component or screen with worst-case data, the toggle and the break report | [break-ui.md](references/break-ui.md), with its [break-ui-catalog.md](references/break-ui-catalog.md) |
 | Accessibility audit and fixes (`/ui-craft accessibility [file]`) | [accessibility.md](references/accessibility.md) |
 | Choosing a library for a frontend task | [pick-library.md](references/pick-library.md) |
+| Motion: build, choreograph, performance, vocabulary, what could animate, audit and plan, remove, review (`/ui-craft motion <job>`) | [motion.md](references/motion.md), then its job's file in [motion/](references/motion/); the values every job cites in [standards.md](references/motion/standards.md) |
 
 Several jobs at once (a screen built for the phone, then reviewed): read each file in turn. Motion itself (building,
-reviewing, performance) is also the `animate` skill's, where the files below still say `review-animations`,
-`animation-performance` or `animate-expo` by their old names; this skill's files are the craft beside it.
+reviewing, performance) is [motion.md](references/motion.md)'s; where the files below say `animate`,
+`review-animations` or `animation-performance` by their old names, read it (`animate-expo`, React Native, is not here).
 
 ## Shared rules
 

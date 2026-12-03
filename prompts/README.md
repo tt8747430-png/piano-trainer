@@ -6,7 +6,6 @@ Prompts to paste into a new Claude Code session on this repo, and the shape ever
 | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
 | [review-loop.md](review-loop.md)                                 | review and improve the app round after round until the owner says stop                         |
 | [feature-round.md](feature-round.md)                             | turn feedback and screenshots into one round of finished work                                  |
-| [handoff.md](handoff.md)                                         | hand unfinished work to the next session                                                       |
 
 The brief an agent gets, when one is worth its cost, lives in the owner's skill: [`.claude/skills/owner-way/references/agent-brief.md`](../.claude/skills/owner-way/references/agent-brief.md).
 

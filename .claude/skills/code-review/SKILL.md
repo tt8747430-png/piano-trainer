@@ -87,7 +87,7 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 ## One reviewer for a finished task
 
-When a completed task or feature needs one fresh reviewer against its plan before the work goes on (rather than the two-axis review of a branch), follow [references/requesting-code-review.md](references/requesting-code-review.md): get the base and head SHAs, dispatch one reviewer with the prompt template in [references/code-reviewer.md](references/code-reviewer.md), then act on its Critical, Important and Minor findings. Its notes say where this repo's rules win: a fresh reviewer only for a large or risky change, and every finding fixed. Answering the findings is `receiving-code-review`.
+When a completed task or feature needs one fresh reviewer against its plan before the work goes on (rather than the two-axis review of a branch), follow [references/requesting-code-review.md](references/requesting-code-review.md): get the base and head SHAs, dispatch one reviewer with the prompt template in [references/code-reviewer.md](references/code-reviewer.md), then act on its Critical, Important and Minor findings. Its notes say where this repo's rules win: a fresh reviewer only for a large or risky change, and every finding fixed. Each finding is checked against the code before it is acted on, and pushed back on with the reason when it is wrong (`owner-way`, practices: Reviews).
 
 ## Why two axes
 

@@ -85,7 +85,7 @@ written as an engraver would). The website, when there is one, is built from the
 | 4 accent | `system_measure.js` (colours) | `design-consistency` |
 | 5 content | the board's text against `src/shared/i18n/locales/en` | `ux-writing` |
 | 6 details | `system_measure.js` (radii, shadows) | `ui-craft`                    |
-| 7 motion | the board's `<style data-motion>`; screenshots taken 60ms after a tap | `animate`        |
+| 7 motion | the board's `<style data-motion>`; screenshots taken 60ms after a tap | `ui-craft` (motion) |
 
 ## Reporting
 

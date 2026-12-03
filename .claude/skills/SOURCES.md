@@ -34,20 +34,14 @@ Copied from each repository's default branch; each folder keeps its licence.
 
 | Skill | Holds | Source | Licence |
 | ----- | ----- | ------ | ------- |
-| `animate` | all web motion: build, choreograph, performance, vocabulary, find, audit, remove, review | github.com/emilkowalski/skills (c8a7962): `animate`, `choreograph`, `animation-performance`, `animation-vocabulary`, `find-animation-opportunities`, `improve-animations`, `remove-animations`, `review-animations` | MIT |
-| `ui-craft` | polish, a fast deslop pass, Apple-style motion, a native-feeling phone app, worst-case data, accessibility, picking a library | emilkowalski/skills (`emil-design-eng` with `ui-cheatsheet.md`, `apple-design`, `mobile-native`, `break-ui`, `pick-ui-library`); github.com/jakubkrehel/make-interfaces-feel-better (35545ea); github.com/ibelick/ui-skills (97dea9e: `baseline-ui`, `fixing-accessibility`) | MIT |
-| `grill-with-docs`, `code-review`, `tdd`, `prototype`, `research`, `domain-modeling`, `codebase-design`, `handoff` | | github.com/mattpocock/skills v1.3.2 (4ae2317); `code-review` holds superpowers' `requesting-code-review`, `codebase-design` holds `improve-codebase-architecture`, `prototype` holds Emil's `prototype` (as `prototype-variants`) | MIT (`LICENSE-mattpocock-skills.txt`) |
-| `brainstorming`, `writing-plans`, `executing-plans`, `systematic-debugging`, `verification-before-completion`, `receiving-code-review`, `writing-skills` | | github.com/obra/superpowers; `systematic-debugging` holds Matt Pocock's `diagnosing-bugs`, `writing-skills` his `writing-for-agents`. The superpowers plugin is off, so these copies are the ones that load | MIT |
+| `ui-craft` | all web motion (`motion.md`: build, choreograph, performance, vocabulary, find, audit, remove, review), polish, a fast deslop pass, Apple-style motion, a native-feeling phone app, worst-case data, accessibility, picking a library | emilkowalski/skills (c8a7962: `animate`, `choreograph`, `animation-performance`, `animation-vocabulary`, `find-animation-opportunities`, `improve-animations`, `remove-animations`, `review-animations`, `emil-design-eng` with `ui-cheatsheet.md`, `apple-design`, `mobile-native`, `break-ui`, `pick-ui-library`); github.com/jakubkrehel/make-interfaces-feel-better (35545ea); github.com/ibelick/ui-skills (97dea9e: `baseline-ui`, `fixing-accessibility`) | MIT |
+| `grill-with-docs`, `code-review`, `tdd`, `prototype`, `research`, `domain-modeling` | | github.com/mattpocock/skills v1.3.2 (4ae2317); `code-review` holds superpowers' `requesting-code-review`, `prototype` holds Emil's `prototype` (as `prototype-variants`) | MIT (`LICENSE-mattpocock-skills.txt`) |
+| `systematic-debugging`, `writing-skills` | | github.com/obra/superpowers; `systematic-debugging` holds Matt Pocock's `diagnosing-bugs`, `writing-skills` his `writing-for-agents`. The superpowers plugin is off, so these copies are the ones that load | MIT |
 | `impeccable` | the design skill for every visual change; its four agents are `.claude/agents/impeccable-*.md` | impeccable, v4.8.0 | Apache 2.0 |
 | `shadcn` | | github.com/shadcn/ui | not stated in the folder |
-| `supabase`, `supabase-postgres-best-practices` | | github.com/supabase/agent-skills | not stated in `supabase`; MIT in the other |
-| `vercel-composition-patterns`, `vercel-react-best-practices`, `vercel-react-view-transitions`, `web-design-guidelines`, `writing-guidelines` | | github.com/vercel-labs/agent-skills | MIT, where the skill states one |
-| `building-components` | | github.com/vercel/components.build | not stated in the folder |
-| `vercel-cli` | | github.com/vercel/vercel | not stated in the folder |
-| `knowledge-update` | | Vercel's platform notes | not stated in the folder |
+| `vercel-composition-patterns`, `web-design-guidelines` | | github.com/vercel-labs/agent-skills | MIT, where the skill states one |
 | `humanizer` | | github.com/blader/humanizer | MIT |
 | `vite-react-best-practices` | | github.com/claudiocebpaz/vite-react-best-practices | MIT |
-| `resolving-merge-conflicts` | | github.com/mattpocock/skills | MIT |
 
 ## Removed
 
@@ -71,3 +65,10 @@ Copied from each repository's default branch; each folder keeps its licence.
   Each skill keeps only what Claude Code reads: the Codex metadata (`agents/openai.yaml`) and `humanizer`'s repository
   scaffolding (plugin manifests, issue templates, CI, changelog, maintainer notes, install README) are gone; its
   `SKILL.md` and `LICENSE` stay.
+- **2026-12-03, later** (owner, from the skill-use stats on their Mac: "remove these 11 … and also remove all the
+  duplicates … and merge some skills that we need"): never used, `brainstorming`, `building-components`,
+  `codebase-design`, `executing-plans`, `writing-plans`, `handoff` (with `prompts/handoff.md`),
+  `receiving-code-review`, `resolving-merge-conflicts`, `verification-before-completion`, `writing-guidelines`,
+  `vercel-react-view-transitions`; copies of the Vercel and Supabase plugins' skills, `knowledge-update`,
+  `vercel-cli`, `supabase`, `supabase-postgres-best-practices`, `vercel-react-best-practices`. Merged: `animate` into
+  `ui-craft`, its text kept verbatim as `references/motion.md` and its job files in `references/motion/`.

@@ -54,25 +54,21 @@ context, so load the one the task needs, and ask: would it change what I do next
 | Anything visual                             | `impeccable` (below); `web-design-guidelines` for accessibility   |
 | A mockup or any published page              | `artifact-design`, `artifact-capabilities`                        |
 | A component in `shared/ui/primitives`       | `shadcn`, its CLI, never by hand                                  |
-| A new component's anatomy                   | `building-components`, `vercel-composition-patterns`              |
-| React, bundle, Vite performance             | `vite-react-best-practices`, `vercel-react-best-practices`        |
-| A module's shape                            | `codebase-design`                                                 |
-| View transitions                            | `vercel-react-view-transitions`                                   |
-| Docs and any prose the app shows            | `humanizer`, `writing-guidelines`                                 |
-| A multi-task plan                           | `writing-plans`, run inline with `executing-plans`                |
-| A request with real choices left open       | `brainstorming`; `grill-with-docs` only when asked                |
-| About to say done                           | `verification-before-completion`                                  |
+| A new component's anatomy                   | `vercel-composition-patterns`                                     |
+| React, bundle, Vite performance             | `vite-react-best-practices`; the Vercel plugin's `vercel:react-best-practices` |
+| Docs and any prose the app shows            | `humanizer`                                                       |
+| A multi-task plan                           | a written plan beside the spec (Before building, above), run inline, one task one commit |
+| A request with real choices left open       | Before building, above; `grill-with-docs` only when asked         |
+| About to say done                           | Before saying done, below                                         |
 | A large or risky change wanting fresh eyes  | `code-review`, never as a gate on every push                      |
-| Findings from a reviewer                    | `receiving-code-review`                                           |
-| A merge conflict                            | `resolving-merge-conflicts`                                       |
+| Findings from a reviewer                    | Reviews, below                                                    |
 | A question needing primary sources          | `research`                                                        |
 | A throwaway try-out                         | `prototype`, kept out of `src/` and never pushed; a screen question is a canvas |
-| The database                                | `supabase`, then `supabase-postgres-best-practices`               |
-| Vercel config                               | `knowledge-update` before touching `vercel.ts`, the one config (never a `vercel.json`); `vercel-cli` |
+| The database                                | the Supabase plugin's `supabase:supabase`, then `supabase:supabase-postgres-best-practices`; in a cloud session, the Supabase server's `search_docs` |
+| Vercel config                               | the Vercel plugin's `vercel:knowledge-update` before touching `vercel.ts`, the one config (never a `vercel.json`); `vercel:vercel-cli` |
 | Changing a skill                            | `writing-skills`                                                  |
-| Handing work on                             | `handoff`, `prompts/handoff.md`                                   |
 
-Plans run inline (`executing-plans`), because a fresh context per task is what eats the usage.
+Plans run inline, because a fresh context per task is what eats the usage.
 
 ## Impeccable
 
@@ -118,15 +114,19 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
   `owner-way` were removed by the owner (2026-11-13); if one reappears, ignore it. The superpowers plugin is off.
 - **Skills removed (2026-11-13, owner: "remove the duplicates and unneeded things"):** pull requests, worktrees and
   deploys; secrets; issue-tracker workflows; agent fan-out; files outside their home; duplicates (`review`,
-  `test-driven-development`, `grilling`, `grill-me`). A skill that still names one of them (`executing-plans`'s
-  finishing step, `writing-plans`' subagent header) is read without that step.
+  `test-driven-development`, `grilling`, `grill-me`). A skill that still names one of them is read without that step.
+- **Skills removed (2026-12-03, owner, by the skill-use stats: never used, or a copy of a plugin's):** `brainstorming`,
+  `building-components`, `codebase-design`, `executing-plans`, `writing-plans`, `handoff`, `receiving-code-review`,
+  `resolving-merge-conflicts`, `verification-before-completion`, `writing-guidelines`,
+  `vercel-react-view-transitions`; the copies `knowledge-update`, `vercel-cli`, `supabase`,
+  `supabase-postgres-best-practices` and `vercel-react-best-practices` (the Vercel and Supabase plugins hold them). A
+  skill that names one of them is read with this file's rule for that moment.
 - **No pull requests, no worktrees for your own work:** an agent started with `isolation: "worktree"`
   ([agent-brief](agent-brief.md)) is the one use. Work on
-  the session's branch, commit each task, and push to `main` after the gate (SKILL.md, Merge), or in a loop when the owner asks (SKILL.md, Loops and refactors). `executing-plans` and
-  `writing-plans` run that way: plans beside the spec in `design/specs/`, no execution question, no stop
-  before a push, its final fresh reviewer only for a large or risky change.
-- **Every finding is fixed,** whatever its grade: no "deferred minors" (`executing-plans`, `code-review`).
-- **No questions in autonomous mode or a loop:** `brainstorming`, `tdd`'s seams, `receiving-code-review`'s clarifications,
+  the session's branch, commit each task, and push to `main` after the gate (SKILL.md, Merge), or in a loop when the owner asks (SKILL.md, Loops and refactors). Plans run that way: beside the spec in `design/specs/`, no execution question, no stop
+  before a push, a final fresh reviewer only for a large or risky change.
+- **Every finding is fixed,** whatever its grade: no "deferred minors" (`code-review`).
+- **No questions in autonomous mode or a loop:** `tdd`'s seams,
   `systematic-debugging`'s "discuss before more fixes" and every `impeccable` reference's "Ask with the AskUserQuestion
   tool and wait" (`critique`, `distill`, `quieter`, `init`, `extract`, `overdrive`, `document`) take the recommendation
   and go; nothing is asked and nothing waits.
@@ -136,7 +136,7 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
 - **Screens are shot through [testing](testing.md)'s harness;** a reference site is read with Firecrawl or shot
   with Playwright, waiting on `settle.mjs` as the harness does.
 - **Outside skills are read for their rules;** a scripted opening (`ui-craft`'s Emil reference: "I'm ready to help") is skipped.
-- **One motion skill:** `animate` (its `performance.md` for frame budgets); one UI-craft skill: `ui-craft`.
+- **One craft skill, motion in it:** `ui-craft`; motion is its `motion.md` (its `motion/performance.md` for frame budgets).
 - **Skills load when they change what you do next,** not on a 1% chance; no "Using [skill]" announcement before the
   answer.
 - **Never stage with `git add .`** or deploy; hosting is the owner's. Never read `.env`.

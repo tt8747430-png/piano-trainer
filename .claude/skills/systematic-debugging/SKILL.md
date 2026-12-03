@@ -192,7 +192,7 @@ You MUST complete each phase before proceeding to the next.
    - Issue actually resolved?
    - Use the `superpowers:verification-before-completion` skill before claiming success
 
-   > **Repo rule:** read it as `verification-before-completion` in `.claude/skills/`; the `superpowers` plugin is off (`practices.md`, Outside skills).
+   > **Repo rule:** that skill is removed; its rule is `CLAUDE.md`'s "Verify before claiming done" and `owner-way`'s practices, Before saying done: run the check fresh, read the output, say what it showed.
 
 4. **If Fix Doesn't Work**
    - STOP

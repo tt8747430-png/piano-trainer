@@ -4,7 +4,7 @@ Distilled 2026-11-07 from the video transcripts in `redesigning-a-screen/referen
 design-engineering skills shown in Tim Gabe's "Why People Trust Products That Look Made
 With Care": ibelick/ui-skills `baseline-ui` (MIT), jakubkrehel/make-interfaces-feel-better (MIT), emilkowalski/skills
 `emil-design-eng` and `ui-cheatsheet` (MIT), benjitaylor/skills `stageshow` (MIT); all but `stageshow` are now in `ui-craft`
-and `animate`. Only what fits Piano Trainer is kept.
+(motion in its `motion.md`). Only what fits Piano Trainer is kept.
 `DESIGN.md` and the owner's rulings win where they differ; the differences are listed at the end. Read before any screen,
 beside `ui-and-mockups.md` and `impeccable`.
 
@@ -108,7 +108,7 @@ follow, not a trend to note; `DESIGN.md` and the rulings still win.
   shadows belong to what floats (`DESIGN.md`).
 - **Letter-spacing:** `ui-craft`'s baseline forbids changing it; the boards tighten large titles (-0.01em, a tempo's figures
   -0.03em), and `seven-questions` (large headings tighten 2 to 3%) stands over the ban.
-- **Motion values:** `animate` (its `standards.md`) and `ui-craft` share one table (curves, durations, press
+- **Motion values:** `ui-craft`'s `motion/standards.md` and its craft files share one table (curves, durations, press
   0.97, reduced motion "gentler, not zero"). The app overrides four rows: its one curve is `--ease-out`
   `cubic-bezier(0.22, 1, 0.36, 1)` (`src/styles/theme.css`); sheets take about 450ms; buttons do not scale on press;
   under reduced motion every transition is instant. `impeccable`'s craft floor lets blur, clip-path, mask and shadow

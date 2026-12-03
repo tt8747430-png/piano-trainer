@@ -153,7 +153,7 @@ source; installing one is the owner's decision.
 | A UI-design channel: the seven things every good UI has (transcript) | the seven questions: focal point, spacing scale, weight and colour, one accent, real content, matching details, motion from where the user acted |
 | ibelick/ui-skills `baseline-ui` (MIT), now in `ui-craft` | empty states with one action, errors by the action, `dvh`, motion limits |
 | jakubkrehel/make-interfaces-feel-better (MIT), now in `ui-craft` | corners, optical alignment, icons, hit areas, 10% review, findings table |
-| emilkowalski/skills `emil-design-eng`, `ui-cheatsheet` (MIT), now in `ui-craft` and `animate` | whether to animate by frequency, durations, origin-aware popovers |
+| emilkowalski/skills `emil-design-eng`, `ui-cheatsheet` (MIT), now in `ui-craft` (motion in its `motion.md`) | whether to animate by frequency, durations, origin-aware popovers |
 | benjitaylor/skills `stageshow` (MIT) | the five ways a canvas fails, the exacting designer's look; the skill removed 2026-12-03, its lessons kept here |
 | benjitaylor/agentation (PolyForm Shield) | removed 2026-11-13; the owner's screenshots do its job |
 | Articles: Chawla (trends), Nurkhon (design engineer), Malewicz (UI direction), Babich (DESIGN.md) | glass bars low-key, never hidden; every width between phone and laptop holds; components handed over with every state; tokens by role with when-not; no trend textures |
