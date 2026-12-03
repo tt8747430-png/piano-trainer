@@ -171,7 +171,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 17 | Răscumpărat din grea robie | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 18 | Unde vei fi | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 19 | Viata aceasta pe pamant | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 20 | Exista Dumnezeu | Done: a part per voice | – | – | – | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | – |
+| 20 | Exista Dumnezeu | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 21 | Cu Domnul să mergem | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 22 | Prin har mântuit | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 23 | Cand eram ratacit | Done: a part per voice | – | – | – | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 |  | – |

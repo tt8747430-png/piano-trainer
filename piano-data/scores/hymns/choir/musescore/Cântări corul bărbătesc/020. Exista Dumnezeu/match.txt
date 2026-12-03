@@ -1,0 +1,16 @@
+# From "20. Există Dumnezeu.pdf" (2 pages), the choir's MuseScore 2 print of "Exista Dumnezeu.mscz". The print
+# numbers the song 18 (an older count); the collection's number, 20, is kept. Its lower clef carries a stray 8 (the
+# men sing at plain bass-clef pitch); its tenors are on a plain treble, read with the house's 8 below. Its words are
+# set smaller than the house's to keep the print's lines (bars 20-24 and 29-33).
+file: Exista Dumnezeu.mscz
+title: 20 Există Dumnezeu
+subtitle: COR BĂRBĂTESC
+lyricist: Costache Ioanid
+footer: Biserica Maranata Nürnberg / Fürth
+show-names: Tenor1/Tenor2, Bariton/Bas
+bar-numbers: every
+bar-number-style: 6 upright
+beams
+systems: 1 4 8 12 16 | 20 25 29 34 39
+spatium: 1.3
+lyrics-size: 9.5
