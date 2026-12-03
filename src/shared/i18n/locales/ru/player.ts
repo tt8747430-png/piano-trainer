@@ -396,6 +396,7 @@ export const player: LocaleResources['player'] = {
     pause: 'Пауза',
     menu: 'Меню песни: {{name}}',
     recordings: 'Записи',
+    credits: 'Авторы',
   },
   history: {
     title: 'История версий',

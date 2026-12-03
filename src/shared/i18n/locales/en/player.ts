@@ -423,6 +423,7 @@ export const player = {
     pause: 'Pause',
     menu: 'The song’s menu: {{name}}',
     recordings: 'Recordings',
+    credits: 'Credits',
   },
   history: {
     title: 'Version history',

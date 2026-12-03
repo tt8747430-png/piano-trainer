@@ -10,6 +10,7 @@ import { setPaletteFolded } from '@/features/set-preference'
 import {
   cn,
   LANDSCAPE_PHONE,
+  LAPTOP,
   useElementSize,
   useHiddenWhileReading,
   useKeyboardHeight,
@@ -25,7 +26,10 @@ import { useEditorShortcutList } from '../model/use-editor-shortcut-list'
 import { usePalettePanel } from '../model/use-palette-panel'
 import { useScoreEditor } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
+import { SongExportSheet } from '@/features/song-files'
 import { CaretLine } from './CaretLine'
+import { EditorBand } from './EditorBand'
+import { EditorPrint } from './EditorPrint'
 import { EditorGear, type EditorDraft } from './EditorGear'
 import { GoToBar } from './GoToBar'
 import { SelectionActions } from './SelectionActions'
@@ -106,6 +110,9 @@ function EditorScreen({
   useEditorShortcutList()
   useAnswerRecord()
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
+  const laptop = useMediaQuery(LAPTOP)
+  const [exporting, setExporting] = useState(false)
+  const [printing, setPrinting] = useState(false)
   const panel = usePalettePanel()
   const right = useSettings((state) => selectEditing(state).paletteSide) === 'right'
   const idle = editor.takes.stage === 'idle'
@@ -182,11 +189,20 @@ function EditorScreen({
       {/* The Player's frame (ADR 0115): its bar's two groups, the work and the keys in the Player's
           places, so the bar and the keys stand still as Practise · Edit switches. */}
       <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
-        <ScoreBar
-          lead={<EditorLead own={own !== undefined} said={draft?.status} />}
-          middle={<EditorMode done={done} />}
-          actions={<EditorActions />}
-        />
+        {laptop && !done ? (
+          <div className="z-20 -mx-gutter">
+            <EditorBand
+              onExport={own ? () => setExporting(true) : undefined}
+              onPrint={() => setPrinting(true)}
+            />
+          </div>
+        ) : (
+          <ScoreBar
+            lead={<EditorLead own={own !== undefined} said={draft?.status} />}
+            middle={<EditorMode done={done} />}
+            actions={<EditorActions />}
+          />
+        )}
         {/* Where the caret is, a screen reader's alone, in the Player's status line's place. */}
         <PlayerArea area="status">{idle ? <CaretLine /> : null}</PlayerArea>
         <div
@@ -274,7 +290,14 @@ function EditorScreen({
         <OpenField anchor={typing ? docked : anchor} />
       </FieldDocked>
       <TakesPage />
-      <EditorGear draft={draft} own={own} />
+      <EditorGear
+        draft={draft}
+        own={own}
+        onExport={() => setExporting(true)}
+        onPrint={() => setPrinting(true)}
+      />
+      <SongExportSheet piece={exporting ? (own ?? null) : null} onOpenChange={setExporting} />
+      {printing ? <EditorPrint onDone={() => setPrinting(false)} /> : null}
     </>
   )
 }
