@@ -1,0 +1,40 @@
+# From "17. Răscumpărat din grea robie.pdf" (a scan of the choir book's page, no text layer). The choir's file holds
+# the first tenors and the baritones alone, without words; the second tenors and the basses are read from the scan
+# head by head against each staff's own lines (the basses divide F/D flat on the opening chords, the second tenors
+# take a B natural in bars 8 and 16), every word from the sheet. The lower staff sings its own refrain words, printed
+# between the staves under the tenors' line.
+file: Rascumparat din grea robie.mscz
+title: 17. Răscumpărat din grea robie
+subtitle: -
+lyricist: Text: Pitt Popovici
+composer: W. J. Krikpatrick
+bar-numbers: none
+bar-length: 1 1/8, 17 5/8
+systems: 1 4 7 11 15
+double: 9
+text: 1 above bold italic Moderato
+text: 9+5/8 above bold italic Refren
+marks: 15+3/8 fermata
+slur: Tenor 2 14 +3/8, Tenor 2 15 +3/8
+
+[Tenor 1]
+1: @1 1.Răs -- cum -- pă -- rat din grea ro -- bi -- e, Sunt prin sân -- ge -- le Mie -- lu -- lui, Mu -- tat în sfân -- ta-m -- pă -- ră -- ţi -- e, Eu sunt pe veci co -- pi -- lul Lui. Sal -- vat, sal -- vat, Es -- te a -- cum su -- fle -- tul meu, Ier -- tat| _ prin har,| _ Eu sunt pe veci co -- pi -- lul Său.
+2: @1 2.Nu-i grai a -- ici să poa -- tă spu -- ne, Ex -- ta -- zul su -- fle -- tu -- lui meu, Căci glo -- ri -- a pre -- zen -- ţei Sa -- le, Cu mi -- ne es -- te tot me -- reu.
+3: @1 3.Eu ştiu că voi ve -- dea în sla -- vă, Pe Dom -- nul meu cel a -- do -- rat, Ce zil -- nic m-a pur -- tat pe bra -- ţe, Şi-n noap -- tea grea cân -- tări mi-a dat.
+
+[Baritone above]
+1: @9 * Sal -- vat pe veci scă -- pat prin har * * * * * * * * Ier -- tat de -- plin, ier -- tat prin har,
+
+[Tenor 2 notes]
+1: @1 r:2 r:8 u:8 @2 Ab3:8 Ab3:8 Ab3:8 Ab3:8 Ab3:8 Ab3:8 @3 Ab3:4. u:4 Ab3:8 @4 C4:8 C4:8 C4:8 C4:8 Bb3:8 C4:8
+1: @5 Db4:4.~ Db4:4 u:8 @6 Ab3:8 Ab3:8 Ab3:8 Ab3:8 Ab3:8 Ab3:8 @7 Ab3:4. u:4 Ab3:8 @8 C4:8 Bb3:8 B3:8 C4:8 C4:8 C4:8
+1: @9 Ab3:4.~ Ab3:4 F3:8 @10 Bb3:4.~ Bb3:4 Bb3:8 @11 Db4:4.~ Db4:4 Ab3:8 @12 C4:8 C4:8 C4:8 C4:8 Bb3:8 C4:8
+1: @13 Db4:4.~ Db4:4 F3:8 @14 Gb3:4. Bb3:4 Gb3:8 @15 F3:4. Ab3:4 Ab3:8 @16 C4:8 Bb3:8 B3:8 C4:8 C4:8 C4:8
+1: @17 Ab3:4.~ Ab3:4
+
+[Bass notes]
+1: @1 r:2 r:8 F3+Db3:8 @2 F3+Db3:8 F3+Db3:8 F3+Db3:8 Ab2:8 Ab2:8 Ab2:8 @3 Db3:4. Db3:4 Db3:8 @4 Ab2:8 Ab2:8 Ab2:8 Ab2:8 Ab2:8 Ab2:8
+1: @5 Db3:4.~ Db3:4 Db3:8 @6 Db3:8 Db3:8 Db3:8 Ab2:8 Ab2:8 Ab2:8 @7 Db3:4. Db3:4 Db3:8 @8 Ab2:8 Ab2:8 Ab2:8 Ab2:8 Ab2:8 Ab2:8
+1: @9 Db3:4.~ Db3:4 u:8 @10 Gb2:4 Gb2:8 Gb2:4 Gb2:8 @11 Db3:4 Db3:8 Db3:4 Db3:8 @12 Ab2:8 Ab2:8 Ab2:8 Ab2:8 Ab2:8 Ab2:8
+1: @13 Db3:4.~ Db3:4 u:8 @14 Gb2:4 Gb2:8 Gb2:4 Gb2:8 @15 Db3:4 Db3:8 Db3:4 Db3:8 @16 Ab2:8 Ab2:8 Ab2:8 Ab2:8 Ab2:8 Ab2:8
+1: @17 Db3:4.~ Db3:4

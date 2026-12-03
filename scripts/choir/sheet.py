@@ -143,11 +143,11 @@ def structure_xml(score, spec):
         else:
             cut_bar(score, spec, bar, length * 4)
     for style, bars in (('light-light', spec.get('doubles', [])), ('light-heavy', spec.get('finals', []))):
-        for bar in bars:
+        for bar, first in bars:
             for part in score.findall('part'):
                 measures = part.findall('measure')
                 nums = numbered(measures, spec.get('count_pickup'))
-                bl = right_barline([m for m, n in zip(measures, nums) if n == bar][-1])
+                bl = right_barline([m for m, n in zip(measures, nums) if n == bar][0 if first else -1])
                 if bl.find('bar-style') is None:
                     bl.insert(0, ET.Element('bar-style'))
                     bl[0].text = style
@@ -197,8 +197,11 @@ def cut_bar(score, spec, bar, length):
         # each voice to `length`: its rests after it dropped, and a pickup's rests before its notes (a file that
         # writes its pickup as a whole bar with a hidden rest first: song 32)
         size = lambda n: Fraction(int(n.findtext('duration') or 0), div) if n.find('chord') is None else 0
+        # an entered unison is a rest not printed that the part sings (`u:`): a note here, never cut (men's 17, whose
+        # second tenors' pickup is the first tenors' note)
+        resting = lambda n: n.find('rest') is not None and n.get('unison') != 'yes'
         for key, ns in voices.items():
-            if ns and all(n.find('rest') is not None for n in ns) and sum(size(n) for n in ns) > length:
+            if ns and all(resting(n) for n in ns) and sum(size(n) for n in ns) > length:
                 # a voice silent through the bar (a whole-bar rest): one rest the bar's new length, so the bar is
                 # short on every staff (song 39's men in its pickup)
                 r = ns[0]
@@ -210,9 +213,9 @@ def cut_bar(score, spec, bar, length):
                         r.remove(el)
                 del ns[1:]
                 continue
-            while sum(size(n) for n in ns) > length and ns[-1].find('rest') is not None:
+            while sum(size(n) for n in ns) > length and resting(ns[-1]):
                 ns.pop()
-            while sum(size(n) for n in ns) > length and ns[0].find('rest') is not None:
+            while sum(size(n) for n in ns) > length and resting(ns[0]):
                 ns.pop(0)
             gap = length - sum(size(n) for n in ns)
             if ns and gap > 0:
@@ -450,6 +453,8 @@ def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=
                     # sung with the staff's other voice on its note (the part takes that note), or a rest the sheet
                     # leaves out where the other voice sings alone: not printed here
                     el.set('print-object', 'no')
+                    if nd.get('unison'):
+                        el.set('unison', 'yes')  # a note sung, kept when a bar is cut short (men's 17's pickup)
                     if nd.get('hidden'):
                         el.set('rest-kept', 'yes')  # the voice's part keeps its rest (read by voices.voice_events)
             else:

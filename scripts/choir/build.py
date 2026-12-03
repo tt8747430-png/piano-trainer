@@ -96,18 +96,21 @@ def build(wanted=()):
 
 PERC_CLEF = re.compile(rb'<Clef>\s*<concertClefType>PERC</concertClefType>\s*(<transposingClefType>PERC'
                        rb'</transposingClefType>\s*)?</Clef>\s*')
+# a time signature's glyphs typed into a syllable as spacing (men's 20's "4. Nu,"), printed as crosses
+SPACER_SYMS = re.compile(rb'<sym>timeSigComb\w*</sym>')
 
 
 def cleaned(path, folder):
     """The file, or a copy without what a choir's score never holds and MuseScore misreads: a percussion clef left in
-    a voice's bar (song 67, bar 4: its MusicXML drops every accidental after it)."""
+    a voice's bar (song 67, bar 4: its MusicXML drops every accidental after it), a time signature's glyphs typed into
+    a syllable as spacing (men's 20, bar 22)."""
     if not path.endswith('.mscz'):
         return path
     files = read_mscz(path)
     main = next((n for n in files if n.endswith('.mscx') and '/' not in n), None)
-    if main is None or not PERC_CLEF.search(files[main]):
+    if main is None or not (PERC_CLEF.search(files[main]) or SPACER_SYMS.search(files[main])):
         return path
-    files[main] = PERC_CLEF.sub(b'', files[main])
+    files[main] = SPACER_SYMS.sub(b'', PERC_CLEF.sub(b'', files[main]))
     os.makedirs(folder, exist_ok=True)
     out = os.path.join(folder, os.path.basename(path))
     write_mscz(out, files, list(files))
@@ -310,6 +313,15 @@ def enter_notes(score, kind, spec, lyric_srcs):
     shifts = {}
     if len(voices.lines_of(score)) < 4:
         places = {b['voice']: sheet.default_place(score, kind, b['voice']) for b in spec['notes']}
+        # a tenor entered on a file's plain treble staff is moved down an octave with the staff's own voices: written
+        # where that move brings it to the pitch it sounds (men's 17's second tenors, beside the file's first)
+        clefs = voices.clef_of(score)
+        for b in spec['notes']:
+            part, staff, _ = places[b['voice']]
+            sign, change = clefs.get((part, staff), ('G', 0))
+            i = ORDER[kind].index(b['voice'])
+            if sign == 'G' and change == 0 and (kind == 'men' and i < 2 or kind == 'mixed' and i == 2):
+                shifts[b['voice']] = -1
     else:
         _, info = voices.build(score, kind, lyric_srcs)
         places = {}

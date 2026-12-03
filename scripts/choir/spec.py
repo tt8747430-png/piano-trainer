@@ -78,6 +78,7 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        open, as printed, unless it is the only one); `23 1+2+3`: one ending for
                                        several verses, printed "1, 2, 3." (song 100)
     double: 28 45                      a double barline at the end of these bars, as printed
+                                       (`10+1/2`: after the first part of bar 10, split there)
     final: 23                          a final barline (thin, thick) at the end of these bars, as printed before a
                                        Coda (men's 14)
     bar-length: 17 7/8                 a bar printed shorter than its time (the last after a pickup), its trailing
@@ -229,9 +230,10 @@ def read(song_dir):
                 bar, length = item.split()
                 spec.setdefault('bar_lengths', []).append((int(bar), Fraction(length)))
         elif key == 'double':
-            spec['doubles'] = [int(b) for b in value.split()]
+            # `10+1/2`: at the end of the first part of a bar split there (men's 18: the double bar before its Coda)
+            spec['doubles'] = [(int(b.split('+')[0]), '+' in b) for b in value.split()]
         elif key == 'final':
-            spec['finals'] = [int(b) for b in value.split()]
+            spec['finals'] = [(int(b), False) for b in value.split()]
         elif key == 'ending':
             for item in value.split(','):
                 bars, number = item.split()

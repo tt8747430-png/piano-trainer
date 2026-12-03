@@ -709,3 +709,41 @@ by hand.
   no pickup) "exclude from measure count", so its print numbers the third bar 2; built as counted, every line broke a
   bar late. `pickup` with `systems: 0 …` and `unnumbered: 1` numbers it as printed, and `bar-number-style: 6 upright`
   sets the print's small numbers.
+- **A file of two voices, without words.** Men's 17's file holds only the first tenors and the baritones, no words:
+  the second tenors and the basses were read from the scan head by head against each staff's own lines (the basses
+  divide F/D♭ on the opening chords, the second tenors take a B♮ in bars 8 and 16), and every word from the sheet.
+- **Second tenors written an octave low.** Entered into a file of fewer than four voices, men's 17's second tenors
+  stood an octave under the first: the file's plain treble staff is moved down with all its voices, so the entered
+  voice is now written where that move brings it to its sounding pitch (`build.enter_notes`).
+- **A unison pickup cut away.** Men's 17's second tenors sing the pickup with the first (`r:2 r:8 u:8`); cutting bar 1
+  to its eighth took the unison for a rest and left a bar rest, and the Tenor 2 part lost "1.Răs". An entered unison
+  is now kept when a bar is cut (`sheet.cut_bar`), and the last bar is cut to the pickup's complement
+  (`bar-length: 1 1/8, 17 5/8`), as printed.
+- **The lower staff's own refrain words.** Men's 17's refrain prints the baritones' and basses' own words ("Sal-vat pe
+  veci scă-pat prin har") under the tenors' line, between the staves: `[Baritone above]` sets them over the lower
+  staff, and the Bass part takes them from the voice it moves with.
+- **A Coda that starts inside a bar, after a double bar.** Men's 18's file writes bar 10 whole (the song's last "fi?"
+  and the Coda's "Da,"); the sheet ends the song on its first half and prints the double bar and "Coda Largo" before
+  the second. `split: 10+1/2` with `double: 10+1/2` (a double bar after the split bar's first part; a plain `double:
+  10` set it after the second). The baritones and basses, in no file, were read from the scan; the Coda's chord is a
+  diminished seventh on the basses' G♮.
+- **A part's notes hidden by the file.** Men's 19's MuseScore 2 file writes the basses' unisons with the baritones
+  (bars 4, 16, 24) with no notehead (`<notehead>none</notehead>`), as the print shows one head; the Bass part copied
+  the missing head and showed empty bars. A part now prints its own notes (`voices.build` drops a `none` head). The
+  parts check compares notes, not their heads: read the exported parts.
+- **An octave rule too wide.** The rule that writes an entered tenor where the file's plain treble staff moves it
+  (men's 17) first also took any clef marked an octave up, and song 2's entered basses moved an octave and lost their
+  slurs; it is the plain treble only.
+- **A text written as an instrument change.** Men's 19's file sets "Final" (bar 17) as an instrument change, which
+  the parts dropped and MuseScore would play as a change of sound; song 67's "PIAN / SCHIMBARE / DE GAMĂ" the same.
+  Each is now a staff text in its own words and style, in the score and every part (`engrave.instrument_texts`).
+- **A time signature's glyphs as spacing in a syllable.** Men's 20's file pads verse 4's "4.Nu," with time-signature
+  glyphs (`timeSigComb…` symbols), which MuseScore 2 printed as a gap and MuseScore 4 as crosses ("4.–××Nu,"): the
+  builder drops them from a source before reading it (`build.cleaned`).
+- **A word printed over the top staff and under the bottom one.** Men's 20's "rit." (bar 39) is two system texts at
+  one moment in its MuseScore 2 file, the second placed below; in the house layout both stood over the staves, and
+  the baritones' and basses' parts had none (a part took only staff texts). The second is now the bottom staff's own
+  text under it (`engrave.doubled_system_texts`), every part takes the score's system texts, and a part prints a
+  word the score sets at one moment on two staves once (`parts.marks`).
+- **A print numbered in an older count.** Men's 20's print heads it "18"; the collection numbers it 20 (its folder,
+  the songs before and after it): the title keeps the collection's number.

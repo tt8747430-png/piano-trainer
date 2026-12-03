@@ -264,10 +264,10 @@ def layout_mscx(score, spec):
     measures = first.findall('Measure')
     nums = bar_numbers(measures, spec.get('count_pickup'))
     for kind, bars in (('double', spec.get('doubles', [])), ('end', spec.get('finals', []))):
-        for bar in bars:
+        for bar, first in bars:
             # a double bar before a repeat's start, which the MusicXML import drops (song 11's bars 18, 45, 65);
-            # a final bar before a Coda (men's 14)
-            k = max(i for i, n in enumerate(nums) if n == bar)
+            # a final bar before a Coda (men's 14); after a split bar's first part (men's 18)
+            k = (min if first else max)(i for i, n in enumerate(nums) if n == bar)
             for st in staffs:
                 m = st.findall('Measure')[k]
                 if m.find('voice/BarLine') is None:
@@ -346,6 +346,8 @@ def layout_mscx(score, spec):
         target = chord_at(m, at)
         at = list(v).index(target) if target is not None else len(v)
         v.insert(at, st)
+    instrument_texts(staffs)
+    doubled_system_texts(staffs)
     repeat_marks(staffs)
     if not spec.get('beams'):
         for i, st in enumerate(staffs):
@@ -444,6 +446,60 @@ JUMPS = {'dc al fine': ('start', 'fine', ''), 'ds al fine': ('segno', 'fine', ''
          'dc al coda': ('start', 'coda', 'codab'), 'ds al coda': ('segno', 'coda', 'codab'),
          'dc': ('start', 'end', ''), 'ds': ('segno', 'end', ''),
          'dal \U0001d10b': ('segno', 'end', '')}  # "Dal %" (song 103)
+
+
+def instrument_texts(staffs):
+    """A file's instrument change used as a word over the music (men's 19's "Final", song 67's "PIAN", which changed
+    the staff to an instrument of its own and printed in no part): a staff text in its place, the staff keeping its
+    piano."""
+    for st in staffs:
+        for v in st.iter('voice'):
+            for el in v.findall('InstrumentChange'):
+                k = list(v).index(el)
+                v.remove(el)
+                words = el.find('text')
+                if words is None or not ''.join(words.itertext()).strip():
+                    continue
+                # its words as the file sets them (song 67's three-line "PIAN / SCHIMBARE / DE GAMĂ"), in the
+                # instrument change's own style, where the file placed them
+                text = ET.Element('StaffText')
+                ET.SubElement(text, 'style').text = 'instrument_change'
+                for tag in ('placement', 'offset'):
+                    if el.find(tag) is not None:
+                        text.append(el.find(tag))
+                text.append(words)
+                v.insert(k, text)
+
+
+def doubled_system_texts(staffs):
+    """A word a MuseScore 2 file prints over the top staff and again under the bottom one as two system texts at one
+    moment, the second placed below (men's 20's "rit.", bar 39): the second the bottom staff's own, under it, so the
+    lower voices' parts print it."""
+    def text(el):
+        return ''.join(el.find('text').itertext()).strip() if el.find('text') is not None else ''
+    for m, low in zip(staffs[0].findall('Measure'), staffs[-1].findall('Measure')):
+        for vi, v in enumerate(m.findall('voice')):
+            lengths = {id(el): n for el, n in chord_lengths(m, vi)}
+            t, seen = Fraction(0), {}
+            for el in list(v):
+                if el.tag == 'SystemText' and text(el):
+                    key = (t, text(el))
+                    if key not in seen:
+                        seen[key] = el
+                        continue
+                    first = seen[key]
+                    below = el if el.findtext('placement') == 'below' else first
+                    if below.findtext('placement') != 'below':
+                        continue
+                    v.remove(below)
+                    below.tag = 'StaffText'
+                    for x in below.findall('offset') + below.findall('eid'):
+                        below.remove(x)
+                    lv = low.find('voice')
+                    at = chord_at(low, t)
+                    lv.insert(list(lv).index(at) if at is not None else len(lv), below)
+                elif id(el) in lengths:
+                    t += lengths[id(el)]
 
 
 def repeat_marks(staffs):

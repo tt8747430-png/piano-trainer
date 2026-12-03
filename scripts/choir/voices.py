@@ -361,6 +361,11 @@ def build(score, kind, sources):
                             n.remove(c)
                     for tag in ('default-x', 'default-y', 'print-object', 'relative-y', 'relative-x', 'rest-kept'):
                         n.attrib.pop(tag, None)
+                    for nh in n.findall('notehead'):
+                        if nh.text == 'none':
+                            # a head the file leaves out where the staff's other voice prints it (men's 19's basses
+                            # in unison): the part prints its own note
+                            n.remove(nh)
                     if ci:
                         n.insert(0, ET.Element('chord'))
                         for l in n.findall('lyric'):
