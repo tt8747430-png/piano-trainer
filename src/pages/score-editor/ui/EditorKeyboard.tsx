@@ -44,10 +44,16 @@ function scoreSpan({ draft }: EditorState): KeyRange {
 export function EditorKeyboard({
   stepAside = false,
   edge,
+  height,
 }: {
   stepAside?: boolean
-  /** Under the sheet beside a docked panel: the screen's edge it reaches, past the gutter. */
-  edge?: 'left' | 'right'
+  /**
+   * Under the sheet beside a docked panel: the screen's edge it reaches, past the gutter; `inside`,
+   * beside the laptop's rail, already at the screen's edge (R74).
+   */
+  edge?: 'left' | 'right' | 'inside'
+  /** The keys' height where their top edge was dragged (R74, 96–260). */
+  height?: number | undefined
 }) {
   const { actions } = useScoreEditorContext()
   const here = useEditorState(useShallow(caretKeys))
@@ -64,9 +70,11 @@ export function EditorKeyboard({
         'vt-keys min-w-0 shrink-0',
         edge === undefined
           ? '-mx-gutter'
-          : edge === 'left'
-            ? '-mr-3 ml-[calc(-1*var(--gutter))]'
-            : '-ml-3 mr-[calc(-1*var(--gutter))]',
+          : edge === 'inside'
+            ? undefined
+            : edge === 'left'
+              ? '-mr-3 ml-[calc(-1*var(--gutter))]'
+              : '-ml-3 mr-[calc(-1*var(--gutter))]',
       )}
     >
       <LiveKeyboard
@@ -78,6 +86,7 @@ export function EditorKeyboard({
         selected={selected}
         onKeyPress={actions.play}
         spacePedal={false}
+        height={height}
       />
     </div>
   )

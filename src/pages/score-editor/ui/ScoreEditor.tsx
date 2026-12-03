@@ -20,7 +20,13 @@ import {
   useMediaQuery,
   useSetSearch,
 } from '@/shared/lib'
-import { CanvasZoomHost, SheetPill, SheetToolsContext, type CanvasZoom } from '@/shared/ui'
+import {
+  CanvasZoomHost,
+  ResizeGrip,
+  SheetPill,
+  SheetToolsContext,
+  type CanvasZoom,
+} from '@/shared/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
 import { SheetLayoutTools } from '@/widgets/score-view-menu'
 import { ScoreEditorContext, useScoreEditorContext } from '../model/editor-context'
@@ -32,7 +38,7 @@ import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/song-files'
 import { CaretLine } from './CaretLine'
 import { EditorBand } from './EditorBand'
-import { EditorRail } from './EditorRail'
+import { EditorRail, PANEL_WIDTH } from './EditorRail'
 import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
 import { EditorPrint } from './EditorPrint'
 import { EditorToolbar } from './EditorToolbar'
@@ -48,6 +54,11 @@ import { OpenField } from './OpenField'
 import { RecordingBar } from './RecordingBar'
 import { TakesPage } from './TakesPage'
 import { UnsavedNotice } from './UnsavedNotice'
+
+/** The keys' height as their top edge is dragged (EditorLaptop's 96–260, 150 at first). */
+const KEYS_LEAST = 96
+const KEYS_MOST = 260
+const KEYS_HEIGHT = 150
 
 /** What the sheet keeps between its music and what floats over it, in CSS px. */
 const GAP = 8
@@ -117,7 +128,7 @@ function EditorScreen({
   /** The song the Player opens: its versions. */
   played: Piece | undefined
 }) {
-  const { t } = useTranslation('player')
+  const { t } = useTranslation(['player', 'editor'])
   const editor = useScoreEditorContext()
   useEditorShortcutList()
   useAnswerRecord()
@@ -129,6 +140,9 @@ function EditorScreen({
   const railPanel: RailPlace = shownPanel ?? 'notation'
   const rail = laptop && !done
   const preview = rail && railPanel === 'layout'
+  // The panes' sizes as their edges are dragged (R74, EditorLaptop's VGRIP and HGRIP).
+  const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH)
+  const [keysHeight, setKeysHeight] = useState(KEYS_HEIGHT)
   const [exporting, setExporting] = useState(false)
   const [printing, setPrinting] = useState(false)
   // The page canvas's zoom, shown in the laptop's toolbar (R74, EditorLaptop's ZOOMG).
@@ -253,6 +267,8 @@ function EditorScreen({
                 piece={played}
                 panel={railPanel}
                 onPanel={(next) => setSearch({ panel: next === 'notation' ? undefined : next })}
+                width={panelWidth}
+                onWidth={setPanelWidth}
               />
             ) : panel ? (
               <aside
@@ -315,7 +331,17 @@ function EditorScreen({
               </div>
               {rail ? (
                 preview ? null : (
-                  <EditorKeyboard edge="right" />
+                  <>
+                    <ResizeGrip
+                      orientation="horizontal"
+                      label={t('editor:resize.keys')}
+                      value={keysHeight}
+                      min={KEYS_LEAST}
+                      max={KEYS_MOST}
+                      onChange={setKeysHeight}
+                    />
+                    <EditorKeyboard edge="inside" height={keysHeight} />
+                  </>
                 )
               ) : panel ? (
                 <EditorKeyboard edge={right ? 'left' : 'right'} />
