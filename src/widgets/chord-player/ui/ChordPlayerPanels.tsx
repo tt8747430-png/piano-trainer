@@ -206,7 +206,7 @@ export function MidiBody({ follow = false }: { follow?: boolean }) {
   return (
     <MidiKeyboardRows>
       {follow ? (
-        <SwitchRow
+        <GroupSwitch
           label={t('chordPlayer.settings.follow')}
           setting="chordPlayer.follow"
           checked={prefs.follow}

@@ -333,7 +333,7 @@ export function PlayerBand({
           align="start"
           className="w-80"
         >
-          <MidiKeyboardRows />
+          <MidiKeyboardRows surface="band" sound />
         </PanelPopover>
       </BandTransport>
       {onEdit ? <BandModes mode="practice" onPractice={() => undefined} onEdit={onEdit} /> : null}

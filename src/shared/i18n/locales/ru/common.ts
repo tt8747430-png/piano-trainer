@@ -177,6 +177,8 @@ export const common: LocaleResources['common'] = {
     unsupported: 'Этот браузер не может подключить MIDI-клавиатуру.',
     off: 'MIDI-вход выключен.',
     connectHow: 'Подключите клавиатуру по USB или Bluetooth и нажмите любую клавишу.',
+    none: 'Нет',
+    soundFromApp: 'Звук из приложения',
   },
   recorderSettings: {
     click: 'Метроном при записи',

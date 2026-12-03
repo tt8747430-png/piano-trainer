@@ -196,6 +196,8 @@ export const common = {
     unsupported: 'This browser can’t connect a MIDI keyboard.',
     off: 'MIDI input is off.',
     connectHow: 'Plug in a keyboard by USB or pair it by Bluetooth, then press a key.',
+    none: 'None',
+    soundFromApp: 'Sound from the app',
   },
   // How a take is recorded (ADR 0028): in Settings › Recording and the recording strip's settings.
   recorderSettings: {
