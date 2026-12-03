@@ -431,7 +431,7 @@ def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=
     bar_time = Fraction(4 * int(time.findtext('beats')), int(time.findtext('beat-type')))
     for bar, notes in note_tokens(block['verses'].get(1, [])):
         # beamed as MuseScore groups them (a sung bar is flagged later, unless the sheet beams it)
-        groups = beam_groups(notes, beat, int(time.findtext('beats')), by_beat)
+        groups = beam_groups(notes, beat, int(time.findtext('beats')), by_beat, bar_time if bar == nums[0] else None)
         m = measures[nums.index(bar)]
         for el in list(m):
             if el.tag == 'note' and (el.findtext('staff') or '1') == staff and (el.findtext('voice') or '1') == voice:
@@ -513,11 +513,12 @@ def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=
             tied = nd['tie']
 
 
-def beam_groups(notes, beat, beats, by_beat=False):
+def beam_groups(notes, beat, beats, by_beat=False, bar_time=None):
     """The beams of a bar's entered notes, as MuseScore groups them (an entered bar beamed like the file's, song 40):
     eighths by the half bar in 4/4, by the beat otherwise (a compound time's dotted beat, sixteenths and all: song
     103), by the beat where a sixteenth is among them, or always (`by_beat`, a sheet beamed by hand, song 34); a rest
-    breaks a group. A value per note: begin, continue, end or None."""
+    breaks a group. A pickup (the first bar, `bar_time` given) no longer than the half bar is one group, as a sheet beams it (men's 34: an eighth, a
+    dotted eighth and a sixteenth). A value per note: begin, continue, end or None."""
     compound = beat < 1 and beats % 3 == 0
     window = beat * 3 if compound else beat if by_beat else beat * 2 if beats == 4 and beat == 1 else beat
     starts, t = [], Fraction(0)
@@ -525,8 +526,11 @@ def beam_groups(notes, beat, beats, by_beat=False):
         starts.append(t)
         t += duration(nd)
     short = [nd['pitch'] is not None and nd['length'] >= 8 for nd in notes]
+    pickup = bar_time is not None and not compound and t < bar_time and t <= beat * 2
 
     def key(i):
+        if pickup:
+            return 0
         w = window
         if w > beat and not compound and any(s and notes[j]['length'] >= 16 and starts[j] // w == starts[i] // w
                             for j, s in enumerate(short)):

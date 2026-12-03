@@ -823,3 +823,12 @@ by hand.
   now a page break where the sheet turns the page there (men's 10's page 2 too).
 - **A courtesy flat across the staves.** Men's 33, bar 13: the basses' A♭ carries "(♭)" after the tenors' A♮ in bar
   12; written in (`Ab2:4?`).
+- **A pickup beamed as one group, flagged in two.** Men's 34's pickup (an eighth, a dotted eighth and a sixteenth)
+  is one beam on the sheet; the builder grouped its entered notes by the beat and flagged the eighth apart. A pickup
+  no longer than half the bar is now one group (`sheet.beam_groups`).
+- **Labels a step off on a scan's crop.** Men's 34 (a scan of one page, no file anywhere) read bar 12's half note as
+  G4/E♭4 from a gridded crop whose labels had drifted; the ink against the five lines measured beside the head says
+  F4/D4, and the words then fell on their notes. Two heads a third apart merge into one run of ink whose middle names
+  the pitch between them: read each such run against the local lines, never a crop's labels alone.
+- **A last line too wide again.** Men's 34's fourth line (bars 12-16, three verses under it) put bar 16 on a line of
+  its own even at `spatium: 1.4`; `spatium: 1.3` with `lyrics-size: 9.5` keeps the sheet's four lines (as men's 2).
