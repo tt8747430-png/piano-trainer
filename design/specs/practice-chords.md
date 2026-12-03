@@ -12,6 +12,9 @@ ChordsLaptop. Generator: `design/canvas/chords.py` (run by `build.py`, last).
 ### The page, its bar and its settings
 
 - **One chord, a clean page** (owner, 2026-11-26: "remove all the thigns that i didnt asked for, make more clean interface"): the staff holds the one chord the pickers name, with no name over it, no + and no second bar; a run of chords is the Chord player's. On a laptop the staff and Practise in the Player stand side by side. Replaces the staff's + (Add a chord, the Next chord sheet) and "Practise these chords".
+- **The Key drawer moves the one chord** (2026-12-03, following the clean page of 2026-11-26): − the key + (half
+  steps), the key picker and Major · Minor; Transpose moves the chord shown. Its Chords to transpose list (canvases 151
+  and 153) went, there being no other chord to keep (`chords.py`, `B_TR`).
 
 - **Canvas Version 109: the musician's words, suggestions only, nothing cut.** Owner: "use proper wordings like
   diatonically is more clear than in the key I thing. research more of how you should write text in the ui in
@@ -430,6 +433,7 @@ ChordsLaptop. Generator: `design/canvas/chords.py` (run by `build.py`, last).
 
 - Fingers on the keys, by choice; Chords to transpose (canvas 151, "I want to have a fingerings option in the piano labels. and also the keep all, transpose all is not clear what it means rewrite it"): the piano's Labels are Note names · Degrees · Intervals · Fingers · None, two rows (three over two) so none is cut; Fingers puts each note's finger on its key, the same numbers as the Fingering table. In the Key sheet the chords are "Chords to transpose", "3 of 4" and Select all / Clear all, as every checkbox list; a chord left out says "Stays". Replaces "Transpose with the key" with Keep all / Transpose all. Replaces v90's Labels in two rows of two.
 - Chords to transpose, chosen in the ink fill (canvas 153, "when It is white its means not selected and when selected it should change color"; owner 2026-11-13, the ink fill over honey): a chord chosen to transpose has the chosen look of every choice (the chosen fill, ink, an umber tick in its corner); one not chosen is plain white with a hairline. "Stays" is gone. Honey stays the page's one main action.
+  _(The list went 2026-12-03: the Key drawer moves the one chord.)_
 
 - **Canvas Version 113: the name over its notes, every chord painted, nothing selected by a long press, an empty
   state with a way on, a simpler Key.** Owner, with four phone screenshots: "the chord name and the chord alignment
@@ -1302,11 +1306,6 @@ spellings and Suggester 2's reader aliases (`min`, `m7b5`, `hdim7`, `min7b5`, `M
 |---|---|---|---|---|---|
 | ChordLab packs | `chordlab/content/beginner.json`, `intermediate.json` | 4 progressions (28 chords with MIDI voicings, beats), 16 voicings, 11 melodies | 2-5-1 and the pop loop exist | README "Licensing note": the packs and the "Just the Two of Us" arrangement are the developer's; rewrite before shipping | **Test fixtures only** (detection, 1.5), never content |
 | ChordLab quality table | `chordlab/reference/chord_qualities.json` = `_shared/app-ready-data/chord-qualities.json` | 42 qualities with intervals | ours names all 40 of 3+ tones in root position (`/tmp/claude-0/r61/cl42.ts`) | facts (app-ready-data README "Licences") | Fixture for the vocabulary test |
-
-## Open
-
-- The Key drawer's Chords to transpose (canvas 151 and 153) chooses among several chords; since 2026-11-26 the staff
-  holds one, yet `chords.py` still draws the list. For the owner: keep the drawer with Transpose alone, or remove the list.
 
 ## Decided against
 

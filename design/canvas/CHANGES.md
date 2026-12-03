@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-03 · (this commit) · the Key drawer moves the one chord: its Chords to transpose list, and the state behind it (`trOff`), went · Chords, ChordsLaptop · **pending**
 - 2026-12-03 · (this commit) · a palette category tapped while the phone palette is folded opens it at that section (it lit the tab and showed nothing) · Editor · **pending**
 
 ## Changes
