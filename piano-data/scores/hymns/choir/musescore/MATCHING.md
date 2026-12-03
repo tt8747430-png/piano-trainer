@@ -679,3 +679,14 @@ by hand.
   pickups and the bars' last beats): `beamed:` names those bars, MuseScore's grouping leaving the lone eighths flagged.
 - **A hold line the sheet leaves out after a tie.** Men's 12, bar 16: verse 1 holds "sa" through a tie verse 2 sings
   "ţul" on (`^`), with no line printed; bar 41's "vie-ţii" too: `sa|`, `ţii|`.
+- **A sheet that numbers no bar.** Men's 13 prints no bar number anywhere; the house numbers each line's first bar.
+  `bar-numbers: none` turns them off, in the parts too.
+- **Courtesy accidentals.** Men's 13 prints a flat in parentheses before Tenor 2's B♭ in bars 14 and 22 (after the
+  B♮ of the bar before), and men's 12 a plain natural before Tenor 2's G in bar 31 (after bar 30's G♯): MuseScore
+  prints neither, the key and the barline already giving the pitch. `Bb3:2.?` prints the accidental in parentheses,
+  `G3:8!` plain.
+- **A phrase's end slurred where one voice ties.** Men's 13's arcs in bars 4, 12 and 20 join two pitches in the
+  second tenors, baritones and basses (C to D, F to C), measured head by head; only the baritones' bar 4 is one pitch,
+  a tie. Each arc is read against its two heads before it is called a tie or a slur.
+- **Words printed in capitals.** Men's 13 prints every word in capitals with no diacritics but Â and Î, and Ã for Ă:
+  kept as printed (ESTI, SI, PACEA), the print's Ã written Ă.

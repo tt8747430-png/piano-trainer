@@ -51,7 +51,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     below: 24-27                       bars where the file sets its words above their staff and the sheet prints
                                        them under it (by default the file's place stays: a men's echo between the
                                        staves)
-    bar-numbers: every                 a number over every bar (`2`: every second; by default only at a line's start)
+    bar-numbers: every                 a number over every bar (`2`: every second; `none`: none, as a sheet that
+                                       numbers no bar, men's 13; by default only at a line's start)
     bar-number-style: 6 upright        the bar numbers' size in points and slant (upright, italic), as the sheet
                                        prints them (the house's are its file's own; Casatorie's MuseScore 2 prints)
     unnumbered: 1                      bars printed without their number: bar 1 after a pickup, as a MuseScore 2
@@ -125,13 +126,14 @@ alone shows the hold: `Pri| _ -- ier`, men's 8, bar 25), `@N` moves to the first
 note of bar N (as the bar is numbered on the page). `python3 scripts/choir notes <score.mscz> <staff> <voice>` lists
 a voice's notes bar by bar, for writing the words against them.
 
-Notes: `Eb4:8.` is a pitch and octave, its length (1 2 4 8 16 32) and dots; `r:4` a rest; `R:4.` the bar rest of a bar printed short
-(men's 12, bar 26: a 3/8 bar of rest in 6/8); `x:4` a rest not
-printed (the staff's other voice sings alone there, as the sheet prints it); `u:4` the note the staff's other voice
-sings, in unison (one notehead, as printed; the voice's part takes that note); `~` after a
-length ties to the next note; `t` after a length makes it a triplet's third; `C#5+E4:8` is a chord (a voice divided,
-both notes in its part). A bar holds only the notes written in it: one the sheet prints short (a pickup, a bar cut
-before a repeat) is short.
+Notes: `Eb4:8.` is a pitch and octave, its length (1 2 4 8 16 32) and dots; `r:4` a rest; `R:4.` the bar rest of a bar
+printed short (men's 12, bar 26: a 3/8 bar of rest in 6/8); `x:4` a rest not printed (the staff's other voice sings
+alone there, as the sheet prints it); `u:4` the note the staff's other voice sings, in unison (one notehead, as printed;
+the voice's part takes that note); `~` after a length ties to the next note; `t` after a length makes it a triplet's
+third; `!` last prints the note's accidental where the key or the bar would not (a courtesy accidental: men's 12, bar
+31's natural), `?` prints it in parentheses (men's 13, bars 14 and 22: the flat back after a B natural); `C#5+E4:8` is a
+chord (a voice divided, both notes in its part). A bar holds only the notes written in it: one the sheet prints short (a
+pickup, a bar cut before a repeat) is short.
 """
 
 import os
@@ -424,12 +426,13 @@ def note_tokens(tokens):
             cur = (int(t[1:]), [])
             bars.append(cur)
             continue
-        m = re.match(r'(r|R|u|x|[A-G](?:#|b)?\d(?:\+[A-G](?:#|b)?\d)*):(\d+)(\.*)(t?)(~?)$', t)
+        m = re.match(r'(r|R|u|x|[A-G](?:#|b)?\d(?:\+[A-G](?:#|b)?\d)*):(\d+)(\.*)(t?)(~?)([!?]?)$', t)
         if not m or cur is None:
             raise SystemExit(f'cannot read note {t}')
-        pitch, length, dots, trip, tie = m.groups()
+        pitch, length, dots, trip, tie, courtesy = m.groups()
         pitches = pitch.split('+')
         rest = pitch in ('r', 'R', 'u', 'x')
         cur[1].append(dict(pitch=None if rest else pitches[0], more=[] if rest else pitches[1:], unison=pitch == 'u',
-                           hidden=pitch == 'x', bar_rest=pitch == 'R', length=int(length), dots=len(dots), triplet=bool(trip), tie=bool(tie)))
+                           hidden=pitch == 'x', bar_rest=pitch == 'R', length=int(length), dots=len(dots), triplet=bool(trip), tie=bool(tie),
+                           courtesy=courtesy))
     return bars

@@ -1,0 +1,51 @@
+# From "13. Ești pacea mea.pdf" (a scan of one page, no text layer, no MuseScore file in any folder): every voice
+# written in from the sheet, the filled heads measured against each staff's own lines, the hollow ones read from
+# enlarged crops, every chord checked against the harmony (B flat; Sibelius's Finlandia, arranged by Wayne Hooper).
+# The sheet prints its words in capitals, numbers no bar and names no staff. The phrase ends hold their syllable
+# under slurs (bars 4, 12, 20; the baritones tie bar 4) or ties (bars 8, 16, 24).
+title: NR. 13. ESTI PACEA MEA
+subtitle: COR BARBATESC.
+lyricist: Katharina von Schlegel. / Trad. Jane L. Borthwick.
+composer: Jean Sibelius. / Arr. Wayne Hooper.
+key: Bb
+time: 4/4
+bar-numbers: none
+systems: 1 5 10 15 20
+slur: Tenor 2 4 +1/4, Bass 4 +1/4, Tenor 2 12 +1/4, Baritone 12 +1/4, Bass 12 +1/4, Tenor 2 20 +1/4, Baritone 20 +1/4, Bass 20 +1/4
+
+[Tenor 1]
+1: @1 1.ESTI PA -- CEA MEA I -- SU -- SE-N ORI -- CE CEAS; _ ÎN CLI -- PA GREA TU ESTI DE PAR -- TEA MEA; IU -- BI -- REA TA VE -- GHEA -- ZĂ AL MEU PAS; _ SI CRU -- CEA GREA VO -- IOS O VOI PUR -- TA. ESTI PA -- CEA MEA PE DRU -- MUL CEL SPI -- NOS, _ PRI -- E -- TEN BUN ESTI PU -- RURI CRE -- DIN -- CIOS.
+2: @1 2.ESTI PA -- CEA MEA SI AZI CA SI-N TRE -- CUT, _ SPE -- RAN -- TA MEA ÎN SU -- FLE -- TUL RĂ -- NIT. ÎN FA -- TA MEA E-UN TĂRM NE -- CU -- NOS -- CUT; _ ÎN NOAP -- TE PA -- SUL MEU A O -- BO -- SIT. ESTI PA -- CEA MEA CU GLA -- SU-TI MI -- NU -- NAT, _ A -- LI -- NĂ SU -- FLE -- TUL MEU ZBU -- CIU -- MAT.
+3: @1 3.ESTI PA -- CEA MEA CÂND TIM -- PU-I PE SFÂR -- SIT, _ CU -- RÂND VOM FI PE VECI CU DUM -- NE -- ZEU, O SU -- FLET SCUMP FII AS -- TĂZI LI -- NIS -- TIT, _ CU MÂ -- NA SA EL STER -- GE PLÂN -- SUL TĂU. I -- SUS IU -- BIT CU -- RÂND TE VOI VE -- DEA, _ TE-A -- STEPT CU-A -- TÂ -- TA DOR ESTI PA -- CEA MEA.
+
+[Tenor 1 notes]
+1: @1 r:4 D4:4 C4:4 D4:4 @2 Eb4:2. D4:4 @3 C4:4 D4:4 Bb3:4. C4:8 @4 C4:4 D4:2.
+1: @5 r:4 D4:4 C4:4 D4:4 @6 Eb4:2. D4:4 @7 C4:4 D4:4 Bb3:4. C4:8 @8 D4:2~ D4:2
+1: @9 r:4 F4:4 F4:4 F4:4 @10 G4:2. D4:4 @11 D4:4 F4:4 F4:4. C4:8 @12 C4:4 Eb4:2.
+1: @13 r:4 Eb4:4 D4:4 C4:4 @14 D4:2. Bb3:4 @15 Bb3:4 C4:4 C4:4. D4:8 @16 D4:2~ D4:2
+1: @17 r:4 F4:4 F4:4 F4:4 @18 G4:2. D4:4 @19 D4:4 F4:4 F4:4. C4:8 @20 C4:4 Eb4:2.
+1: @21 r:4 Eb4:4 D4:4 C4:4 @22 D4:2. Bb3:4 @23 Bb3:4 C4:4 C4:4. Bb3:8 @24 Bb3:2~ Bb3:2
+
+[Tenor 2 notes]
+1: @1 r:4 Bb3:4 A3:4 Bb3:4 @2 A3:2. Bb3:4 @3 A3:4 Bb3:4 G3:4. A3:8 @4 A3:4 Bb3:2.
+1: @5 r:4 Bb3:4 A3:4 Bb3:4 @6 A3:2. Bb3:4 @7 A3:4 Bb3:4 G3:4. A3:8 @8 Bb3:2~ Bb3:2
+1: @9 r:4 D4:4 D4:4 D4:4 @10 D4:2. Bb3:4 @11 Bb3:4 Bb3:4 Bb3:4. A3:8 @12 A3:4 C4:2.
+1: @13 r:4 C4:4 B3:4 u:4 @14 Bb3:2.? u:4 @15 G3:4 G3:4 A3:4. A3:8 @16 A3:2~ A3:2
+1: @17 r:4 D4:4 D4:4 D4:4 @18 D4:2. Bb3:4 @19 Bb3:4 Bb3:4 Bb3:4. A3:8 @20 A3:4 C4:2.
+1: @21 r:4 C4:4 B3:4 u:4 @22 Bb3:2.? F3:4 @23 F3:4 Bb3:4 A3:4. F3:8 @24 F3:2~ F3:2
+
+[Baritone notes]
+1: @1 r:4 F3:4 F3:4 F3:4 @2 F3:2. F3:4 @3 F3:4 F3:4 Eb3:4. F3:8 @4 F3:4~ F3:2.
+1: @5 r:4 F3:4 F3:4 F3:4 @6 F3:2. F3:4 @7 F3:4 F3:4 Eb3:4. F3:8 @8 F3:2~ F3:2
+1: @9 r:4 Bb3:4 Bb3:4 Bb3:4 @10 Bb3:2. G3:4 @11 G3:4 F3:4 F3:4. F3:8 @12 F3:4 G3:2.
+1: @13 r:4 G3:4 G3:4 G3:4 @14 F3:2. F3:4 @15 Eb3:4 G3:4 G3:4. F#3:8 @16 F#3:2~ F#3:2
+1: @17 r:4 Bb3:4 Bb3:4 Bb3:4 @18 Bb3:2. G3:4 @19 G3:4 F3:4 F3:4. F3:8 @20 F3:4 G3:2.
+1: @21 r:4 G3:4 G3:4 G3:4 @22 F3:2. D3:4 @23 D3:4 Eb3:4 Eb3:4. D3:8 @24 D3:2~ D3:2
+
+[Bass notes]
+1: @1 r:4 Bb2:4 Eb3:4 D3:4 @2 C3:2. Bb2:4 @3 Eb3:4 D3:4 u:4. C3:8 @4 C3:4 Bb2:2.
+1: @5 r:4 Bb2:4 Eb3:4 D3:4 @6 C3:2. Bb2:4 @7 Eb3:4 D3:4 u:4. C3:8 @8 Bb2:2~ Bb2:2
+1: @9 r:4 u:4 u:4 A3:4 @10 G3:2. u:4 @11 u:4 D3:4 D3:4. u:8 @12 F3:4 C3:2.
+1: @13 r:4 C3:4 D3:4 Eb3:4 @14 u:2. D3:4 @15 u:4 Eb3:4 Eb3:4. D3:8 @16 D3:2~ D3:2
+1: @17 r:4 Bb2:4 u:4 A3:4 @18 G3:2. u:4 @19 u:4 D3:4 D3:4. u:8 @20 F3:4 C3:2.
+1: @21 r:4 C3:4 D3:4 Eb3:4 @22 u:2. F2:4 @23 F2:4 F2:4 F2:4. Bb2:8 @24 Bb2:2~ Bb2:2

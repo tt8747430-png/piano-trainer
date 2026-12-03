@@ -446,6 +446,11 @@ def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=
                 ET.SubElement(el, 'type').text = TYPES[nd['length']]
                 for _ in range(nd['dots']):
                     ET.SubElement(el, 'dot')
+                if nd.get('courtesy') and nd['pitch']:
+                    # a courtesy accidental, printed (`!`) or in parentheses (`?`), as the sheet prints it
+                    acc = nd['pitch'][1:-1]
+                    ET.SubElement(el, 'accidental', parentheses='yes' if nd['courtesy'] == '?' else 'no').text = \
+                        {'#': 'sharp', 'b': 'flat'}.get(acc, 'natural')
             if nd['triplet']:
                 tm = ET.SubElement(el, 'time-modification')
                 ET.SubElement(tm, 'actual-notes').text = '3'

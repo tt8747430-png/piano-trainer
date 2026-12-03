@@ -25,7 +25,10 @@ def values(spec=None):
         v['spatium'] = spec['spatium']
     if spec.get('lyrics_size'):
         v['lyricsOddFontSize'] = v['lyricsEvenFontSize'] = spec['lyrics_size']
-    if spec.get('bar_numbers'):
+    if spec.get('bar_numbers') == 'none':
+        # a sheet that numbers no bar (men's 13)
+        v['showMeasureNumber'] = '0'
+    elif spec.get('bar_numbers'):
         # `every`, or every n-th bar (song 67 numbers the even bars)
         v['measureNumberSystem'] = '0'
         v['measureNumberInterval'] = '1' if spec['bar_numbers'] == 'every' else spec['bar_numbers']
