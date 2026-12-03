@@ -1,0 +1,15 @@
+# From "11. Lasă-L pe Isus azi în barca ta.pdf" (the choir's MuseScore 3.6 print of its file, a number over every bar),
+# over the older scan "- scan.pdf" (the choir book's pages, the same notes and words, beamed in pairs). The file holds
+# every voice and verse; the print's lower clef carries a stray 8 (the men sing at plain bass-clef pitch, as men's 9),
+# and its refrain is verse 1 lowered by hand between the verses' lines, set here on verse 1's line.
+file: 11. Lasă-L pe Isus azi în barca ta.mscz
+title: 11 Lasă-L pe Isus azi în barca ta
+show-names: Tenor 1/Tenor 2, Bariton/Bas
+bar-numbers: every
+pickup
+beams
+bar-length: 0 1/4
+unnumbered: 1
+systems: 0 4 9 13 | 18 23 29 35
+repeat: 16+1/2 31
+text: 33+1/4 above bold Coda rar ...
