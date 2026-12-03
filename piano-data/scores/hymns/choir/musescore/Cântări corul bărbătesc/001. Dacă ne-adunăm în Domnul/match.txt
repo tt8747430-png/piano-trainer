@@ -1,0 +1,9 @@
+# From "1. Dacă ne-adunăm în Domnul.pdf" (1 page), the MuseScore 3.6 print of "1. Dacă ne-adunăm în Domnul.mscz".
+subtitle: COR BĂRBĂTESC
+composer: Nicolae Moldoveanu / arr. A. Pele
+lyricist: Nicolae Moldoveanu
+show-tempo
+show-names: Tenor1 / Tenor2, Bariton / Bas
+bar-numbers: every
+systems: 1 5 9 13
+beams
