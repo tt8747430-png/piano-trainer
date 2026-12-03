@@ -120,24 +120,6 @@ export interface KeyboardSettings {
   readonly foldedLandscape: boolean
 }
 
-/** The sizes of screen the keys' height is kept for (R34): a phone upright, on its side, a wider screen. */
-export type KeysScreenSize = 'phone' | 'side' | 'wide'
-/**
- * The keys' window where the learner left it (loop round 24): px from the screen's left and its foot,
- * its width and height.
- */
-export interface KeysWindow {
-  readonly left: number
-  readonly bottom: number
-  readonly width: number
-  readonly height: number
-}
-/** The keys' window for each size of screen; null: at the foot over the transport, the screen's width, a piano's proportion. */
-export type KeysWindows = Readonly<Record<KeysScreenSize, KeysWindow | null>>
-export const DEFAULT_KEYS_WINDOWS: KeysWindows = { phone: null, side: null, wide: null }
-/** The farthest a window's edge is kept: no screen is wider or taller. */
-export const KEYS_WINDOW_MOST = 8000
-
 const SIDEBARS = ['open', 'collapsed'] as const
 /** A laptop's sidebar: its places named, or their icons alone. */
 export type Sidebar = (typeof SIDEBARS)[number]
@@ -350,8 +332,6 @@ export interface SettingsState {
   sound: SoundSettings
   trainer: TrainerSettings
   keyboard: KeyboardSettings
-  /** The keys' window, moved and sized by the learner, per size of screen (loop round 24). */
-  keysWindow: KeysWindows
   recorder: RecorderSettings
   /** How the score editor writes (round 28). */
   editing: EditingSettings

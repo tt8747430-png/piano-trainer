@@ -56,9 +56,6 @@ export {
   type TunerSettings,
   DEFAULT_SCALE_STAFF,
   type ScaleStaffSettings,
-  type KeysWindow,
-  type KeysWindows,
-  type KeysScreenSize,
 } from './model/types'
 export { resolveTheme } from './model/resolve-theme'
 export {
@@ -78,7 +75,6 @@ export {
   selectTuner,
   selectScoreView,
   selectKeyboard,
-  selectKeysWindow,
   selectLocale,
   selectOtherHand,
   selectPlayback,

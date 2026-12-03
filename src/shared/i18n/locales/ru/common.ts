@@ -142,10 +142,6 @@ export const common: LocaleResources['common'] = {
       label: 'Правая педаль — удерживайте или коснитесь, чтобы зафиксировать',
     },
   },
-  keysWindow: {
-    move: 'Переместить клавиатуру',
-    hint: 'Перетащите, чтобы переместить клавиатуру · двойное нажатие — вернуть на место',
-  },
   keyboardTools: {
     short: { keys: '2D', hands: '3D', off: 'Выкл.' },
     keyboard: 'Клавиатура',

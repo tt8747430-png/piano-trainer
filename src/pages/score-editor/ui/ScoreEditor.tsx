@@ -17,7 +17,7 @@ import {
   useMediaQuery,
 } from '@/shared/lib'
 import { SheetPill, SheetToolsContext } from '@/shared/ui'
-import { PlayerArea, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
+import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
 import { SheetLayoutTools } from '@/widgets/score-view-menu'
 import { ScoreEditorContext, useScoreEditorContext } from '../model/editor-context'
 import type { EditorTarget } from '../model/editor-target'
@@ -181,14 +181,7 @@ function EditorScreen({
     <>
       {/* The Player's frame (ADR 0115): its bar's two groups, the work and the keys in the Player's
           places, so the bar and the keys stand still as Practise · Edit switches. */}
-      <div
-        className={cn(
-          SCORE_SCREEN,
-          // As Flat's, what stands at the foot (the keys, else the palette) runs on under the home
-          // indicator to the screen's edge, its own paper filling the inset.
-          '-mb-[calc(env(safe-area-inset-bottom)+0.5rem)] landscape-phone:mb-0 [&>[data-area=keys]]:bg-card [&>[data-area=keys]]:pb-safe',
-        )}
-      >
+      <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
         <ScoreBar
           lead={<EditorLead own={own !== undefined} said={draft?.status} />}
           middle={<EditorMode done={done} />}

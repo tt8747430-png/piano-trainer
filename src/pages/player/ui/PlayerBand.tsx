@@ -3,6 +3,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { MidiKeyboardRows } from '@/features/connect-midi'
+import { PianoKeysPopover, type PianoKeysShown } from '@/features/live-keyboard'
 import { setPlayback } from '@/features/set-preference'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import type { Hands } from '@/shared/lib/schedule'
@@ -34,7 +35,7 @@ const SPEED = { min: 0.2, max: 2, step: 0.1 } as const
 type Metronome = 'countIn' | 'on' | 'off'
 const NEXT: Readonly<Record<Metronome, Metronome>> = { countIn: 'on', on: 'off', off: 'countIn' }
 
-type Popped = 'options' | 'transpose' | 'midi'
+type Popped = 'options' | 'transpose' | 'midi' | 'keys'
 
 /** What Transpose moves (the song's own semitones, from the written key) and where it lands. */
 export interface BandTranspose {
@@ -88,7 +89,7 @@ function Stepped({ value, less, more }: { value: string; less: ReactNode; more: 
  * The Player's band on a laptop (R74, PlayerDesk's `BANDHDR`; Flat's new band, FLAT_PLAYER_AND_PIANO
  * §1.1): ✕; the song's name over its version, its menu; Go to start, Play with Playback options under
  * ▾ (speed, Mode, Hands), the metronome cycling Count-in · On · Off, Loop; the key pill (Transpose); the
- * MIDI cable (its keyboard); Practice | Edit; then at its end Piano keys.
+ * MIDI cable (its keyboard); Practice | Edit; then at its end Piano keys (Piano 3D · 2D · Off, Labels).
  */
 export function PlayerBand({
   title,
@@ -99,6 +100,8 @@ export function PlayerBand({
   twoHands,
   transpose,
   onEdit,
+  keysShown,
+  onKeysShown,
   end,
 }: {
   title: string
@@ -112,6 +115,9 @@ export function PlayerBand({
   twoHands: boolean
   transpose?: BandTranspose | undefined
   onEdit?: (() => void) | undefined
+  /** What stands in the keys' place, chosen in Piano keys' popover. */
+  keysShown: PianoKeysShown
+  onKeysShown: (shown: PianoKeysShown) => void
   /** What stands at the band's end, before Piano keys. */
   end?: ReactNode
 }) {
@@ -323,14 +329,17 @@ export function PlayerBand({
       {onEdit ? <BandModes mode="practice" onPractice={() => undefined} onEdit={onEdit} /> : null}
       <span className="flex-1" />
       {end}
-      <BandButton
-        label={t('common:pianoKeys')}
-        open={player.keys}
-        aria-pressed={player.keys}
-        onClick={() => player.setKeys(!player.keys)}
-      >
-        <KeysIcon aria-hidden className="size-5" />
-      </BandButton>
+      <PianoKeysPopover
+        shown={keysShown}
+        onShown={onKeysShown}
+        {...pop('keys')}
+        align="end"
+        trigger={
+          <BandButton label={t('common:pianoKeys')} open={popped === 'keys'} aria-haspopup="dialog">
+            <KeysIcon aria-hidden className="size-5" />
+          </BandButton>
+        }
+      />
     </Band>
   )
 }

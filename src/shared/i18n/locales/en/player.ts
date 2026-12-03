@@ -362,6 +362,9 @@ export const player = {
     ranges: { chord: 'Fit the chord', two: '2 octaves', four: '4 octaves' },
     // The Player's Range (its Piano sheet, the canvas's): the song's keys, or a keyboard's span.
     songRanges: { song: 'Fit the song', '61': '61 keys', '76': '76 keys', '88': '88 keys' },
+    piano: 'Piano',
+    // The band's Labels on a laptop (PlayerDesk's Piano keys popover): `keyboard.namedKeys`.
+    named: { c: 'C only', all: 'All notes', none: 'None' },
     labels: 'Labels',
     label: {
       names: 'Note names',

@@ -28,8 +28,6 @@ import {
   DEFAULT_RECORDER,
   RECORDER_COUNT_INS,
   DEFAULT_SIDEBAR,
-  DEFAULT_KEYS_WINDOWS,
-  KEYS_WINDOW_MOST,
   DEFAULT_OTHER_HAND,
   DEFAULT_PLAYBACK,
   DEFAULT_SOUND,
@@ -75,8 +73,6 @@ import {
   isIntervalOrder,
   isIntervalSpeed,
   type KeyboardSettings,
-  type KeysWindow,
-  type KeysWindows,
   type MetronomeSettings,
   type MidiSettings,
   type OtherHandSettings,
@@ -98,7 +94,7 @@ import {
 
 /** Read before first paint by index.html's #theme-boot script: keep the key and shape in step. */
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 58
+export const SETTINGS_VERSION = 59
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -121,7 +117,6 @@ export function createSettingsStore({
         sound: DEFAULT_SOUND,
         trainer: DEFAULT_TRAINER,
         keyboard: defaultKeyboard(finePointer),
-        keysWindow: DEFAULT_KEYS_WINDOWS,
         recorder: DEFAULT_RECORDER,
         editing: DEFAULT_EDITING,
         sidebar: DEFAULT_SIDEBAR,
@@ -426,20 +421,6 @@ function foldedSections(value: unknown): string[] {
   return [...new Set(ids)].slice(-FOLDED_MAX)
 }
 
-/** Each size's window kept where its edges are whole px a screen could hold, else none. */
-function keysWindows(value: unknown): KeysWindows {
-  const saved = savedObject<KeysWindows>(value)
-  const px = (each: unknown, least: number): each is number =>
-    typeof each === 'number' && Number.isInteger(each) && each >= least && each <= KEYS_WINDOW_MOST
-  const window = (each: unknown): KeysWindow | null => {
-    const kept = savedObject<KeysWindow>(each)
-    return px(kept.left, 0) && px(kept.bottom, 0) && px(kept.width, 1) && px(kept.height, 1)
-      ? { left: kept.left, bottom: kept.bottom, width: kept.width, height: kept.height }
-      : null
-  }
-  return { phone: window(saved.phone), side: window(saved.side), wide: window(saved.wide) }
-}
-
 /** Each saved choice that is still one of its values stands; anything else takes the current one. */
 function keyboardSettings(value: unknown, current: KeyboardSettings): KeyboardSettings {
   const saved = savedObject<KeyboardSettings>(value)
@@ -474,7 +455,6 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     sound: soundSettings(saved.sound),
     trainer: trainerSettings(saved.trainer),
     keyboard: keyboardSettings(saved.keyboard, current.keyboard),
-    keysWindow: keysWindows(saved.keysWindow),
     recorder: recorderSettings(saved.recorder),
     editing: editingSettings(saved.editing),
     sidebar: isSidebar(saved.sidebar) ? saved.sidebar : current.sidebar,

@@ -333,6 +333,9 @@ export const player: LocaleResources['player'] = {
     ranges: { chord: 'По аккорду', two: '2 октавы', four: '4 октавы' },
     // The Player's Range (its Piano sheet, the canvas's): the song's keys, or a keyboard's span.
     songRanges: { song: 'По песне', '61': '61 клавиша', '76': '76 клавиш', '88': '88 клавиш' },
+    piano: 'Фортепиано',
+    // The band's Labels on a laptop (PlayerDesk's Piano keys popover): `keyboard.namedKeys`.
+    named: { c: 'Только C', all: 'Все ноты', none: 'Нет' },
     labels: 'Подписи',
     label: {
       names: 'Ноты',

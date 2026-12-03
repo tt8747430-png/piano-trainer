@@ -37,7 +37,6 @@ export const NOT_PREFERENCES = [
   'paletteRecent',
   'chordFinder.chords',
   'keyboard.folded',
-  'keysWindow',
   'keyboard.foldedLandscape',
 ] as const
 
