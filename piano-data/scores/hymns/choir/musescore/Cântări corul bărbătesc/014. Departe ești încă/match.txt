@@ -1,0 +1,45 @@
+# From "14. Departe ești încă.pdf" (a scan of one page) and the choir's file "14. MuseScore/14. Departe ești încă.mscz"
+# (every voice, no words): the five verses and the refrain written in from the sheet. The sheet prints bar 1 whole,
+# rests before the pickup, and numbers every bar after it; bar 13 breaks at the refrain's sign, its last two eighths
+# the refrain's pickup, uncounted; bar 23 is printed five eighths long before the Coda.
+title: 14. DEPARTE ESTI ÎNCĂ...
+subtitle: Cor bărbătesc
+composer: Autor necunoscut / Armonizarea: M.P
+count-pickup
+bar-length: 1 3/4, 23 5/8
+split: 13+1/2
+final: 23
+bar-numbers: every
+beams
+spatium: 1.2
+lyrics-size: 9.5
+bar-number-style: 9 upright
+systems: 1 7 14 19 23
+text: 1 above bold Larghetto
+text: 1 below bold italic dolce
+text: 13+1/2 above bold ®
+text: 14 above bold Vivo
+text: 14+1/8 above italic repede....
+text: 24 above bold italic 𝄌 Coda
+text: 27 above bold italic rit
+marks: 27+3/8 fermata/Tenor 1, 27+5/8 fermata/Tenor 1, 27+3/8 fermata/Bass
+slur: Tenor 1 27 +5/8, Baritone 27 +5/8
+
+[Tenor 1]
+1: @1 1.De -- par -- te esti în -- că| cu -- ra -- tă fe -- cioa -- ră Si a -- pe si co -- drii| si munti te'n -- con -- joa -- ră Si mun -- cân -- de -- lun -- gă| te ti -- ne te ti -- ne Si dul -- ce -- le Mi -- re| nu vi -- ne nu vi -- ne Mai coa -- se mai te -- se mai cân -- tă mai plân -- ge| Mai în -- că pu -- ti -- ne po -- doa -- be mai strân -- ge Pu -- ti -- ne sus -- pi -- ne si tot mai pu -- ti -- ne| Că dul -- ce -- le Mi -- re gră -- bes -- te spre ti -- ne! Că dul -- ce -- le Mi -- re gră -- bes -- te spre ti| _ -- ne! spre ti -- ne!
+2: @1 2.De -- par -- te esti în -- că,| si noap -- te'ai târ -- zi -- e, Si can -- de -- la'ti ar -- de,| în ca -- sa pus -- ti -- e, Si grea'i as -- tep -- ta -- rea,| si la -- cri -- ma'ti vi -- ne, Dar dul -- ce -- le Mi -- re| gân -- des -- te la ti -- ne,
+3: @1 3.Azi ori -- ce iu -- bi -- re,| din ur -- mă'ti dis -- pa -- re, Dar u -- na'i a -- prin -- să,| si scum -- pă si ma -- re, Si zi -- dul te'a pa -- să,| si lan -- tul te ti -- ne, Iar dul -- ce -- le Mi -- re,| nu vi -- ne, nu vi -- ne.
+4: @1 4.Mai greu trec ca a -- nii,| azi cli -- pe -- le ta -- le, Pri -- vesc sus în za -- re,| de -- par -- te pe ca -- le, Tre -- sari când se'a -- u -- de,| un pas ca -- re vi -- ne, Dar dul -- ce -- le Mi -- re,| gân -- des -- te la ti -- ne!
+5: @1 5.As -- teap -- tă, mai în -- că,| Pu -- ti -- n'as -- tep -- ta -- re, pu -- ti -- nă ve -- ghe -- re,| pu -- ti -- nă răb -- da -- re, Dar pâ -- nă când oa -- re,| a -- ces -- tea vor ti -- ne, Iar dul -- ce -- le Mi -- re,| nu vi -- ne, nu vi -- ne!
+
+[Tenor 2 notes]
+1: @15 C#4:8 D4:8 C#4:8 D4:8 D4:4~ @16 D4:4 u:8 u:8 u:8 u:8 @23 B3:8 B3:4. r:8
+
+[Tenor 1 notes]
+1: @23 D4:8 D4:4. r:8
+
+[Baritone notes]
+1: @23 F#3:8 F#3:4. r:8
+
+[Bass notes]
+1: @16 u:4 u:8 u:8 u:8 u:8 @23 B2:8 B2:4. r:8

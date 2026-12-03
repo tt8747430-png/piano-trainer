@@ -78,8 +78,12 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        open, as printed, unless it is the only one); `23 1+2+3`: one ending for
                                        several verses, printed "1, 2, 3." (song 100)
     double: 28 45                      a double barline at the end of these bars, as printed
+    final: 23                          a final barline (thin, thick) at the end of these bars, as printed before a
+                                       Coda (men's 14)
     bar-length: 17 7/8                 a bar printed shorter than its time (the last after a pickup), its trailing
-                                       rests left out; `79 0`: a bar of rests the sheet does not print, left out
+                                       rests left out; `79 0`: a bar of rests the sheet does not print, left out;
+                                       `1 3/4` longer than the file writes it: rests before its notes (a pickup
+                                       the sheet prints as a whole bar, men's 14)
     time-change: 91 6/8                a new time signature from that bar (as `time:`)
     key-change: 64 C, 67 Bb            a new key signature from that bar (as `key:`); `23+3/8 Eb` inside a bar
                                        the sheet splits there (`split: 23+3/8`): from the split on
@@ -106,9 +110,10 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     segno: 54                          the segno stands at this bar
     text: 81 above bold italic D.S.% al Coda   printed text at a bar (`8+3/8`: that far into it), above or below the
                                        top staff, `solo` over the solo staff, `lower` over the second staff or
-                                       `lower-below` under it (song 102) (% is
-                                       the segno; Fine, % alone and D.C. or D.S. al Fine or al Coda become the marks
-                                       MuseScore plays; a split bar's text stands on its first part)
+                                       `lower-below` under it (song 102) (% is the segno, 𝄌 the Coda's
+                                       sign, printed from the music font; Fine, % alone and D.C. or D.S. al
+                                       Fine or al Coda become the marks MuseScore plays; a split bar's text stands on its
+                                       first part)
 
     [Soprano]                          words under a voice (any of the choir's voice names)
     1: @1 Bi -- ne -- cu -- vân -- tat să fi -- e Dom -- nul, ...
@@ -225,6 +230,8 @@ def read(song_dir):
                 spec.setdefault('bar_lengths', []).append((int(bar), Fraction(length)))
         elif key == 'double':
             spec['doubles'] = [int(b) for b in value.split()]
+        elif key == 'final':
+            spec['finals'] = [int(b) for b in value.split()]
         elif key == 'ending':
             for item in value.split(','):
                 bars, number = item.split()

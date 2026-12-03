@@ -263,14 +263,16 @@ def layout_mscx(score, spec):
     first = staffs[0]
     measures = first.findall('Measure')
     nums = bar_numbers(measures, spec.get('count_pickup'))
-    for bar in spec.get('doubles', []):
-        # a double bar before a repeat's start, which the MusicXML import drops (song 11's bars 18, 45, 65)
-        k = max(i for i, n in enumerate(nums) if n == bar)
-        for st in staffs:
-            m = st.findall('Measure')[k]
-            if m.find('voice/BarLine') is None:
-                bl = ET.SubElement(m.find('voice'), 'BarLine')
-                ET.SubElement(bl, 'subtype').text = 'double'
+    for kind, bars in (('double', spec.get('doubles', [])), ('end', spec.get('finals', []))):
+        for bar in bars:
+            # a double bar before a repeat's start, which the MusicXML import drops (song 11's bars 18, 45, 65);
+            # a final bar before a Coda (men's 14)
+            k = max(i for i, n in enumerate(nums) if n == bar)
+            for st in staffs:
+                m = st.findall('Measure')[k]
+                if m.find('voice/BarLine') is None:
+                    bl = ET.SubElement(m.find('voice'), 'BarLine')
+                    ET.SubElement(bl, 'subtype').text = kind
     for m, n in zip(measures, nums):
         if n in spec.get('unnumbered', ()):
             mode = ET.Element('measureNumberMode')
@@ -461,6 +463,25 @@ def repeat_marks(staffs):
                         ET.SubElement(ET.SubElement(mark, 'text'), 'sym').text = 'segno'
                         ET.SubElement(mark, 'label').text = 'segno'
                         ET.SubElement(mark, 'markerType').text = 'segno'
+                    elif words.startswith('\U0001d10c'):
+                        # the Coda's sign written as text (`text: 24 above 𝄌 Coda`): the sign from the music font,
+                        # its words after it, a text as MuseScore makes of a MusicXML coda (men's 14)
+                        # (the sign may stand in a formatting node's text or after one, as its tail: men's 36)
+                        sym = ET.Element('sym')
+                        sym.text = 'coda'
+                        for parent in el.find('text').iter():
+                            if (parent.text or '').lstrip().startswith('\U0001d10c'):
+                                sym.tail = parent.text.lstrip()[1:]
+                                parent.text = None
+                                parent.insert(0, sym)
+                                break
+                            child = next((c for c in parent if (c.tail or '').lstrip().startswith('\U0001d10c')), None)
+                            if child is not None:
+                                sym.tail = child.tail.lstrip()[1:]
+                                child.tail = None
+                                parent.insert(list(parent).index(child) + 1, sym)
+                                break
+                        continue
                     elif key == 'fine':
                         mark = ET.Element('Marker')
                         ET.SubElement(mark, 'style').text = 'Repeat Text Right'

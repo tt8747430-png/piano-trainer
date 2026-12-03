@@ -690,3 +690,18 @@ by hand.
   a tie. Each arc is read against its two heads before it is called a tie or a slur.
 - **Words printed in capitals.** Men's 13 prints every word in capitals with no diacritics but Â and Î, and Ã for Ă:
   kept as printed (ESTI, SI, PACEA), the print's Ã written Ă.
+- **A pickup printed as a whole bar.** Men's 14 prints its first bar whole, a half and an eighth rest before the
+  pickup, and numbers the next bar 2; the file writes an eighth's pickup. `count-pickup` with `bar-length: 1 3/4`
+  gives the bar its rests before the note (`bar-length` lengthened a bar for the first time).
+- **Unisons the file writes as one voice, and its rests where the sheet sings.** Men's 14's file leaves the second
+  tenors and the basses empty wherever they sing with the voice above (the verses, two stems on the sheet), which the
+  parts take as unison; in bar 16 it writes them rests where the sheet prints one note with both stems (the tenors'
+  "Mai"): written in as `u:`, the tenors' tie from bar 15 entered with it.
+- **A bar the file fills that the sheet prints short.** Men's 14, bar 23: an eighth, a dotted quarter and an eighth's
+  rest before the final bar and the Coda, where the file has a half; written in, `bar-length: 23 5/8`.
+- **The Coda's sign and a final bar inside the song.** `final: 23` draws the thin-and-thick bar the sheet prints before
+  the Coda; `text: 24 above bold italic 𝄌 Coda` prints the sign from the music font with its word. A file's own sign
+  written as text is drawn the same way, wherever it stands in the text's formatting (men's 36, after a size).
+- **A refrain's pickup pushed to a line of its own.** Men's 14's second line ends with the refrain's pickup after the
+  sign (bar 13 split); five verses under it made the line too wide at the house size: `spatium: 1.2` with
+  `lyrics-size: 9.5` keeps it.

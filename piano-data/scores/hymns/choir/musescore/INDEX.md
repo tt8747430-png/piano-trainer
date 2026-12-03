@@ -165,7 +165,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 11 | Lasă-L pe Isus azi în barca ta | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 12 | Mă gândesc ades la Tine | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 13 | Ești pacea mea | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 14 | Departe ești încă (1 subfolders) | Done: as printed (matched to its PDF) | 1 | 2 staves, voices 2/2, 27 bars, `14. Departe ești încă.mscz` | no | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 |  | piano |
+| 14 | Departe ești încă | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 15 | Nimic nu sunt (1 subfolders) | Done: a part per voice | 2 | 2 staves, voices 2/2, 17 bars, `15. Nimic nu sunt.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |
 | 16 | Doamne eu la cruce vin | Done: a part per voice | – | – | – | – | Tenor 2, Baritone, Bass | 1 | 1 | 1 | – |
 | 17 | Răscumpărat din grea robie | Single voices only, no full score | – | – | – | – | Baritone | 1 |  |  | – |

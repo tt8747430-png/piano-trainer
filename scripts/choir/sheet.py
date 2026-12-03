@@ -142,14 +142,15 @@ def structure_xml(score, spec):
             drop_bar(score, spec, bar)
         else:
             cut_bar(score, spec, bar, length * 4)
-    for bar in spec.get('doubles', []):
-        for part in score.findall('part'):
-            measures = part.findall('measure')
-            nums = numbered(measures, spec.get('count_pickup'))
-            bl = right_barline([m for m, n in zip(measures, nums) if n == bar][-1])
-            if bl.find('bar-style') is None:
-                bl.insert(0, ET.Element('bar-style'))
-                bl[0].text = 'light-light'
+    for style, bars in (('light-light', spec.get('doubles', [])), ('light-heavy', spec.get('finals', []))):
+        for bar in bars:
+            for part in score.findall('part'):
+                measures = part.findall('measure')
+                nums = numbered(measures, spec.get('count_pickup'))
+                bl = right_barline([m for m, n in zip(measures, nums) if n == bar][-1])
+                if bl.find('bar-style') is None:
+                    bl.insert(0, ET.Element('bar-style'))
+                    bl[0].text = style
 
 
 def drop_bar(score, spec, bar):
@@ -173,7 +174,8 @@ def drop_bar(score, spec, bar):
 
 def cut_bar(score, spec, bar, length):
     """A bar printed shorter than its time (a pickup, the last bar after one): the rests past `length` (in quarters)
-    dropped from every voice, each voice again from the bar's start, so MuseScore reads the bar as that long."""
+    dropped from every voice, each voice again from the bar's start, so MuseScore reads the bar as that long; a bar
+    the file writes shorter than the sheet prints it (a pickup printed whole) gets rests before its notes."""
     for part in score.findall('part'):
         measures = part.findall('measure')
         nums = numbered(measures, spec.get('count_pickup'))
@@ -212,6 +214,25 @@ def cut_bar(score, spec, bar, length):
                 ns.pop()
             while sum(size(n) for n in ns) > length and ns[0].find('rest') is not None:
                 ns.pop(0)
+            gap = length - sum(size(n) for n in ns)
+            if ns and gap > 0:
+                # a pickup the sheet prints as a whole bar, its rests before the notes (men's 14: a half and an
+                # eighth rest before the eighth), the longest first, as printed
+                rests = []
+                for name, q in (('whole', 4), ('half', 2), ('quarter', 1), ('eighth', Fraction(1, 2)),
+                                ('16th', Fraction(1, 4))):
+                    while gap >= q:
+                        r = ET.Element('note')
+                        ET.SubElement(r, 'rest')
+                        ET.SubElement(r, 'duration').text = str(int(q * div))
+                        if ns[0].find('voice') is not None:
+                            ET.SubElement(r, 'voice').text = ns[0].findtext('voice')
+                        ET.SubElement(r, 'type').text = name
+                        if ns[0].find('staff') is not None:
+                            ET.SubElement(r, 'staff').text = ns[0].findtext('staff')
+                        rests.append(r)
+                        gap -= q
+                ns[:0] = rests
         for el in keep:
             if el.tag != 'barline':
                 m.append(el)
