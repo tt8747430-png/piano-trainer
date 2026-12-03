@@ -1,0 +1,8 @@
+# From "28. Vino acasă degrab.pdf" (the choir's MuseScore 3.2 print of its file, two pages) and the photos of the
+# book's pages (1-2.jpeg, 2-2.jpeg).
+title: 28 Vino acasă degrab'!
+show-names: Tenor1/Tenor2, Bariton/Bas
+bar-numbers: every
+beams
+footer: Biserica Maranata Nürnberg / Fürth
+systems: 1 9 16 24 | 32 41 50 59

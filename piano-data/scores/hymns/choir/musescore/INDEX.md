@@ -178,7 +178,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 24 | Dar a-nviat | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 1 | – |
 | 25 | Când privesc marea lucrare | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 26 | Ma va ridica (4 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 6 | 1 | 3 | – |
-| 28 | Vino acasa degrab | Done: a part per voice | 2 | 2 staves, voices 2/2, 64 bars, `Vino acasa degrab.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 | 2 | piano |
+| 28 | Vino acasa degrab | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 | 29 | Înălțați cântări de bucurie | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 30 | Eu stau pe stâncă | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 19 bars, `30. Eu stau pe stâncă.mscz` | no | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |
 | 32 | Pe baricadele credinței | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 32 bars, `032. Pe baricadele credintei - toate vocile.mscz` | no | – | Tenor 1, Tenor 2, Baritone, Bass, All voices | 1 | 1 |  | piano |
