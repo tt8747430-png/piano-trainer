@@ -519,3 +519,15 @@ by hand.
   print) starts with a half-bar pickup and numbers every bar from 2: built as it was, the pickup counted as bar 1 and
   every line broke a bar late. `pickup` with `systems: 0 …`, and `bar-one-unnumbered` hides the "1" over the first
   full bar, in every part too.
+- **A pickup of an odd length, its rests in the file.** Casatorie's "Har ceresc" (a MuseScore 2 file) holds its
+  pickup as a whole bar of rests and three notes, its last bar filled out and one empty bar after: the sheet's pickup
+  is 5/16 and bar 16 11/16 (`bar-length: 0 5/16, 16 11/16, 17 0`). Measure a pickup's notes before naming its length;
+  1/4 there set every note a sixteenth off its beat.
+- **Both staves in one part.** The same file writes the four voices as one piano part of two staves: `show-names`
+  named only the treble staff, and MuseScore names a part, not a staff. The builder splits such a part into a part
+  per staff before naming them (`engrave.split_parts`); a song's `bracket` (the sheet's square bracket) replaces the
+  brace the piano part drew.
+- **A note the file has wrong.** Its first alto note is D♭; the sheet prints E♭ (the A♭ chord). Read the pickup and
+  every bar's first chord against the sheet, not only the words; the bar is written in (`[Alto notes]`).
+- **No words in any file.** None of its files has words: all three verses and the refrain were written from the sheet,
+  its elisions ("nu-a", "m-po", "e-un", "ce-a") one syllable on one note, as printed.

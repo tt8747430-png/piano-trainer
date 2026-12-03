@@ -1,6 +1,7 @@
 """The made score in MuseScore's own file (.mscx), corrected to its printed sheet: the words under each voice, the
 title and names, the line and page breaks, the marks, ties and hidden staves. The slurs are in slurs.py."""
 
+import copy
 import xml.etree.ElementTree as ET
 from fractions import Fraction
 
@@ -316,12 +317,14 @@ def layout_mscx(score, spec):
     repeat_marks(staffs)
     if not spec.get('beams'):
         unbeam(staffs, sung_bars(staffs, spec))
-    if spec.get('brace'):
+    if spec.get('brace') or spec.get('bracket'):
+        # one brace (`brace`) or one bracket (`bracket`: where the file's own brace is not printed) over the staves
         defs = [st for part in score.findall('Part') for st in part.findall('Staff')]
         for d in defs:
             for b in d.findall('bracket'):
                 d.remove(b)
-        ET.SubElement(defs[0], 'bracket', type='1', span=str(len(defs)), col='0', visible='1')
+        ET.SubElement(defs[0], 'bracket', type='1' if spec.get('brace') else '0', span=str(len(defs)), col='0',
+                      visible='1')
     if spec.get('hide_chords'):
         for st in staffs:
             for parent in st.iter():
@@ -334,7 +337,9 @@ def layout_mscx(score, spec):
                     for el in ins.findall(tag):
                         ins.remove(el)
     if spec.get('names'):
-        # the staves named as printed (S over A), in the choir's staff order
+        # the staves named as printed (S over A), in the choir's staff order; a file that holds both staves in one
+        # (piano-like) part is split into a part per staff first, since MuseScore names a part, not a staff
+        split_parts(score)
         for part, name in zip(score.findall('Part'), spec['names']):
             for ins in part.findall('Instrument'):
                 for tag in ('longName', 'shortName'):
@@ -344,6 +349,36 @@ def layout_mscx(score, spec):
     if spec['hide_tempo']:
         for t in score.iter('Tempo'):
             hide(t)
+
+
+def split_parts(score):
+    """Each staff its own part: a part holding several staves (a file written as a piano part) gives each staff after
+    its first a new part with a copy of its instrument, the staff's own clef its first."""
+    for part in score.findall('Part'):
+        defs = part.findall('Staff')
+        at = list(score).index(part) + 1
+        for k, st in enumerate(defs[1:], start=2):
+            part.remove(st)
+            new = ET.Element('Part', id='0')
+            new.append(st)
+            for el in part:
+                if el.tag != 'Staff':
+                    new.append(copy.deepcopy(el))
+            for ins in new.findall('Instrument'):
+                clefs = ins.findall('clef')
+                own = next((c for c in clefs if c.get('staff') == str(k)), None)
+                for c in clefs:
+                    ins.remove(c)
+                if own is not None:
+                    ET.SubElement(ins, 'clef').text = own.text
+            score.insert(at, new)
+            at += 1
+        for ins in part.findall('Instrument'):
+            for c in ins.findall('clef'):
+                if c.get('staff') not in (None, '1'):
+                    ins.remove(c)
+    for k, part in enumerate(score.findall('Part'), start=1):
+        part.set('id', str(k))
 
 
 def clamp_lines(staffs):

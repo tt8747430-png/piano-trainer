@@ -71,6 +71,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     footer: Corul ...                  a line of text at the foot of each page (` // ` starts a new line: song 100;
                                        a single `/` is printed, as song 91's "Nürnberg / Fürth")
     brace                              the staves joined by a brace, as a sheet exported from MuseScore draws them
+    bracket                            the staves joined by a bracket where the file has a brace the sheet does not
+                                       print (Casatorie's "Har ceresc")
     italic: Tenor                      a voice's words already in the file, set in italics as printed
     hide-chords                        chord symbols the file has are left off, as the sheet prints none
     marks: 1 pp, 2+1/4 <3/4, 14 fermata, 29 tenuto, 1 text:Moderato religioso
@@ -290,6 +292,8 @@ def read(song_dir):
             spec['texts'].append(dict(bar=int(bar), at=Fraction(at) if at else Fraction(0), place=place,
                                       bold='bold' in flags, italic='italic' in flags,
                                       text=' '.join(words[2 + len(flags):])))
+        elif key == 'bracket':
+            spec['bracket'] = True
         elif key == 'bar-one-unnumbered':
             spec['bar_one_unnumbered'] = True
         elif key == 'verse-labels':

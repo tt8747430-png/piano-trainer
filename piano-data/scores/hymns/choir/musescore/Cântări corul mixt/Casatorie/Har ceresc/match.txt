@@ -1,0 +1,25 @@
+# From "Har ceresc.pdf" (1 page, the choir's MuseScore 2 print of "Har ceresc.mscz"). None of the files has words:
+# every verse is written in from the sheet. The pickup is unnumbered; a number over every bar; the staves named "S A"
+# and "T B" as printed; the file's first alto note (Db) is the sheet's Eb, written in; the men's staff's 8 over the bass clef is the file's stray "F8va" (they sing at plain
+# bass-clef pitch). The file's pickup is a whole bar with rests before it, its last
+# bar filled with rests and another empty one after: the sheet prints the pickup (5/16) and bar 16 (11/16) short. The sheet squeezes elisions into one note: "nu-a", "m-po", "e-un", "ce-a", "nu-a".
+title: Har ceresc
+subtitle: - CĂSĂTORIE -
+file: Har ceresc.mscz
+footer: Corul bisericii Maranata Nürnberg / Fürth
+pickup
+bar-length: 0 5/16, 16 11/16, 17 0
+bracket
+slur: Bass 6 +3/16
+systems: 0 4 9 13
+bar-numbers: every
+bar-one-unnumbered
+show-names: S/A, T/B
+
+[Soprano]
+1: @0 1.Do -- rim ca @1 ce -- rul să re -- @2 ver -- se bi -- ne -- @3 cu -- vân -- ta -- rea @4 Sa, A -- su -- pra @5 voas -- tră în con -- @6 ti _ -- nuu, fe -- ri -- @7 ci -- re a a -- @8 fla! @9 Har ce -- resc că -- @10 mi -- nu-a -- m-po -- do -- bi să @11 fi -- e-un colț de rai, fe -- @12 ri -- ce-a vă sim -- ți! @13 Dom -- nul I -- sus cu @14 voi a lo -- cu -- i, păr -- @15 tași cu El con -- ti -- nu-a @16 fi!
+2: @0 2.Pe-al vie -- ții @1 drum, I -- sus vă @2 fi -- e ne-n -- ce -- @3 tat în -- dru -- mă -- @4 tor, Când gre -- ul @5 vie -- ții va să @6 vi _ -- e, El vă @7 fi -- e a -- ju -- @8 tor!
+3: @0 3.Doar cu I -- @1 sus me -- reu în @2 via -- ță o cu -- @3 nu -- nă vă-m -- ple -- @4 tiți, Fă -- când fe -- @5 ri -- ce-al vos -- tru @6 um _ -- blet, pâ -- nă-n @7 cer veți po -- po -- @8 si!
+
+[Alto notes]
+1: @0 Eb4:16 D4:8. Eb4:16
