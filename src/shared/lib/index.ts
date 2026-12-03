@@ -111,6 +111,7 @@ export { READ_DISTANCE, useHiddenWhileReading } from './use-hidden-while-reading
 export { hasFinePointer } from './fine-pointer'
 export {
   LANDSCAPE_PHONE,
+  PHONE_UPRIGHT,
   LAPTOP,
   motionReduced,
   REDUCED_MOTION,

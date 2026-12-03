@@ -29,9 +29,14 @@ export function TitleField({ place }: { place: TitlePlace }) {
   const credits = useEditorState((state) => state.draft.header)
   const example = meta.kind === 'example'
   const open = () => view.setCredits('score')
-  // A page sets the words at its left margin and the music at its right (the boards' A4PAGE).
+  // A page sets the words at its left margin and the music at its right (the boards' A4PAGE, a
+  // phone's page too).
   const printed = (shown: NonNullable<typeof credits>) =>
-    place === 'page' ? <PageCredits credits={shown} /> : <SheetCredits credits={shown} />
+    place === 'page' || place === 'phone' ? (
+      <PageCredits credits={shown} phone={place === 'phone'} />
+    ) : (
+      <SheetCredits credits={shown} />
+    )
   return (
     <div
       className={cn(

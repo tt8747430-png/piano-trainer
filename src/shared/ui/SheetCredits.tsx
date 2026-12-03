@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
-import { CREDITS_GAP, PAGE_HEAD_GAP, type SheetCreditLines } from './sheet-credits'
+import { CREDITS_GAP, PAGE_HEAD_GAP, PHONE_HEAD_GAP, type SheetCreditLines } from './sheet-credits'
 import { useCreditLine, useCreditSides } from './use-credit-line'
 
 /**
@@ -43,9 +43,16 @@ export function SheetCredits({
 /**
  * A page's credits as the boards' `A4PAGE` prints them, at print size: its subtitle centred under the
  * title, then 16 under it the words at the left margin and the music at the right, the book serif at
- * 13 in ink, an arrangement in italic soft under the music, as an engraver prints "Arr.".
+ * 13 in ink, an arrangement in italic soft under the music, as an engraver prints "Arr.". On a phone's
+ * page (`phone`, the PlayerApp board's) 12 under the title, at 12 on 16.
  */
-export function PageCredits({ credits }: { credits: SheetCreditLines }): ReactNode {
+export function PageCredits({
+  credits,
+  phone = false,
+}: {
+  credits: SheetCreditLines
+  phone?: boolean
+}): ReactNode {
   const { words, music, arranger } = useCreditSides(credits)
   const { subtitle } = credits
   return (
@@ -60,8 +67,11 @@ export function PageCredits({ credits }: { credits: SheetCreditLines }): ReactNo
       ) : null}
       {words.length + music.length > 0 || arranger ? (
         <div
-          className="flex justify-between gap-6 font-display text-[0.8125rem]/[18px] text-foreground"
-          style={{ paddingTop: PAGE_HEAD_GAP }}
+          className={cn(
+            'flex justify-between font-display text-foreground',
+            phone ? 'gap-4 text-xs/4' : 'gap-6 text-[0.8125rem]/[18px]',
+          )}
+          style={{ paddingTop: phone ? PHONE_HEAD_GAP : PAGE_HEAD_GAP }}
         >
           <p className="wrap-break-word">
             {words.map((line) => (

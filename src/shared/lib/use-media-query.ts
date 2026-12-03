@@ -4,6 +4,12 @@ import { useCallback, useSyncExternalStore } from 'react'
 export const LANDSCAPE_PHONE =
   '(orientation: landscape) and (max-height: 520px) and (max-width: 1023px)'
 
+/**
+ * A phone held upright: narrower than the 48rem a palette's panel takes beside the sheet. Its score's
+ * page is one page of its width on the desk, not an A4 page shrunk to it (the PlayerApp board).
+ */
+export const PHONE_UPRIGHT = '(max-width: 47.99rem)'
+
 /** A laptop: the sidebar shows, Settings a place of its own. */
 export const LAPTOP = '(min-width: 64rem)'
 
