@@ -1,10 +1,15 @@
 import {
+  ArrowUpDown,
   Download,
   Eye,
+  Hand,
+  Hourglass,
   Keyboard,
   Layers,
   LayoutPanelTop,
+  Play,
   Printer,
+  Repeat,
   Search,
   SlidersHorizontal,
   Volume2,
@@ -28,6 +33,7 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { barNumber, opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
+  ActSearch,
   CountInBeat,
   Rail,
   RailButton,
@@ -36,7 +42,7 @@ import {
   type MenuItem,
 } from '@/shared/ui'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { useSearchPalette } from '@/widgets/search-palette'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
 import {
   HandsButton,
@@ -72,7 +78,7 @@ import { useChordKeys } from '../model/use-chord-keys'
 import { PlayerExport, useExportItems, usePlayerFiles } from './PlayerExport'
 import type { MusicXmlFormat } from '@/features/song-files'
 import { PickView, ViewMenu } from './PickView'
-import { PlayerBand, type BandTranspose } from './PlayerBand'
+import { PlayerBand, type BandTranspose, type Popped } from './PlayerBand'
 import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
 import type { ScoreAnnotation } from '@/shared/lib/notation'
@@ -405,8 +411,38 @@ export function PlayerLayout({
       )}
     </PlayerArea>
   )
-  const palette = useSearchPalette()
   const openShortcuts = useOpenShortcuts()
+  const [searching, setSearching] = useState(false)
+  const [popped, setPopped] = useState<Popped | null>(null)
+  // The rail's foot from the keys (PlayerDesk's Shortcuts, Panels): Search ⌘K; Shortcuts' ? is the app's.
+  useShortcuts(t('shortcuts.panels'), [
+    { label: t('rail.search'), combo: { code: 'KeyK', mod: true }, run: () => setSearching(true) },
+  ])
+  // Search for an act's Suggested, PlayerDesk's: Play, Loop, Transpose, Mode, Hands (the last two in Playback options).
+  const acts = [
+    {
+      id: 'play',
+      label: t('shortcuts.playStop'),
+      icon: Play,
+      keys: 'Space',
+      run: playing ? practice.stop : practice.play,
+    },
+    { id: 'loop', label: t('shortcuts.loop'), icon: Repeat, keys: 'R', run: player.toggleLoop },
+    ...(transpose
+      ? [
+          {
+            id: 'transpose',
+            label: t('band.transpose'),
+            icon: ArrowUpDown,
+            run: () => setPopped('transpose'),
+          },
+        ]
+      : []),
+    { id: 'mode', label: t('band.mode'), icon: Hourglass, run: () => setPopped('options') },
+    ...(twoHands
+      ? [{ id: 'hands', label: t('hands'), icon: Hand, run: () => setPopped('options') }]
+      : []),
+  ]
   // The rail's places (R74, PlayerDesk): Versions, View, Audio; the place open again folds its panel.
   const rail = (
     <Rail
@@ -418,7 +454,7 @@ export function PlayerLayout({
             icon={Search}
             tab={false}
             tip={`${t('rail.search')} · ⌘K`}
-            onClick={() => palette.open()}
+            onClick={() => setSearching(true)}
           />
           <RailButton
             label={t('rail.shortcuts')}
@@ -488,6 +524,8 @@ export function PlayerLayout({
               if (next !== 'off') setScoreView(settingsStore, { hands: next === 'hands' })
             }}
             end={bandEnd}
+            popped={popped}
+            onPopped={setPopped}
           />
         </div>
       ) : null}
@@ -496,6 +534,7 @@ export function PlayerLayout({
           <>
             {rail}
             {panelBody}
+            <ActSearch open={searching} onOpenChange={setSearching} acts={acts} />
           </>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:px-6">

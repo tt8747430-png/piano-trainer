@@ -151,6 +151,16 @@ export const common: LocaleResources['common'] = {
     typingNote: 'Буквенные клавиши играют на экранной клавиатуре.',
     typingHint: 'Z и X сдвигают октаву · Пробел держит правую педаль',
   },
+  actSearch: {
+    title: 'Поиск действия',
+    placeholder: 'Найти действие или инструмент',
+    suggested: 'Предложено',
+    found: 'Действия',
+    none: 'Нет действия «{{query}}»',
+    choose: '↑↓ выбрать',
+    do: 'Enter выполнить',
+    close: 'Esc закрыть',
+  },
   shortcuts: {
     title: 'Горячие клавиши',
     show: 'Показать горячие клавиши',

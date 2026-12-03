@@ -481,19 +481,20 @@ export const player = {
   },
   // The Player's shortcuts, as the sheet lists them.
   shortcuts: {
-    group: 'Player',
+    group: 'Playback',
     playStop: 'Play or stop',
     back: 'A step back',
     next: 'A step forward',
     faster: 'Listen 5% faster',
     slower: 'Listen 5% slower',
-    loop: 'Loop the bar, or remove the loop',
-    start: 'Back to the first bar',
+    loop: 'Loop',
+    start: 'Go to start',
     reachBack: 'Loop a bar further back, or one less',
     reachNext: 'Loop a bar further on, or one less',
     reachStart: 'Loop to the first bar',
     reachEnd: 'Loop to the last bar',
     close: 'Remove the loop, or close',
+    panels: 'Panels',
   },
   loop: 'Loop',
   // The transport's Loop while bars are looped: named by them, a tap removes the loop (its boards).

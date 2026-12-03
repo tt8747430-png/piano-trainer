@@ -96,3 +96,9 @@ Order: 1, 2, 9, 10, 6, 7, 8, 4, 5, 3, 14, 11, 12, 13, 15, 16 (the laptop Player)
 - **Model:** `pt-history` (`createHistoryStore`, version 1), each song's or version's moments, a save joining the newest within 10 minutes, 40 kept; the editor's save records a moment (`recordMoment`), Restore writes the moment back (`restoreMoment`) with Undo in its toast.
 - **Kept on the device:** the moments are not among the synced saves; a song's history is this device's.
 - **Waits:** the pill in Edit comes with the editor's band (item 17); the phone's ☰ Version history row with item 25.
+
+### Item 16, Search for an act and Shortcuts (2026-12-03)
+
+- **Built:** the rail's Search (and ⌘K) opens Search for an act, the kit's `ActSearch` from SEARCHCARD_F: 584 wide, 200 from the top over the one scrim, 22 round, the 60 field "Search for an act or a tool", Suggested the Player's acts as PlayerDesk lists them (Play or stop · Space, Loop · R, Transpose, Mode, Hands; the last three open their popover in the band), typing narrows them, ↑ ↓ and Enter, the foot of keys. The band's open popover is the Player's state so an act can open it.
+- **Shortcuts:** the Player's keys grouped as the board's card, Playback (Play or stop, Go to start, Loop …) and Panels (Search ⌘K); "?" stays the app's.
+- **Kept from the board's keys:** Loop stays R and the board's P E, K, T and L are not bound: a letter alone is the piano's (CLAUDE.md, Keys; the typing keys A to ’ play the on-screen piano). Go to start stays Home: the shortcuts' combo has no Control apart from ⌘.

@@ -1,5 +1,5 @@
 import { Cable, ChevronDown, Minus, Plus } from 'lucide-react'
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import { type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { MidiKeyboardRows } from '@/features/connect-midi'
@@ -35,7 +35,7 @@ const SPEED = { min: 0.2, max: 2, step: 0.1 } as const
 type Metronome = 'countIn' | 'on' | 'off'
 const NEXT: Readonly<Record<Metronome, Metronome>> = { countIn: 'on', on: 'off', off: 'countIn' }
 
-type Popped = 'options' | 'transpose' | 'midi' | 'keys'
+export type Popped = 'options' | 'transpose' | 'midi' | 'keys'
 
 /**
  * Where each popover hangs from its button's edge, as PlayerDesk's POPX places them: Playback options
@@ -110,6 +110,8 @@ export function PlayerBand({
   keysShown,
   onKeysShown,
   end,
+  popped,
+  onPopped,
 }: {
   title: string
   /** The version open, under the name ("Simplified"). */
@@ -127,14 +129,16 @@ export function PlayerBand({
   onKeysShown: (shown: PianoKeysShown) => void
   /** What stands at the band's end, before Piano keys. */
   end?: ReactNode
+  /** The band's popover open, the Player's: Search for an act opens Transpose and Playback options. */
+  popped: Popped | null
+  onPopped: (popped: Popped | null) => void
 }) {
   const { t } = useTranslation(['player', 'common'])
   const settings = useSettingsStoreApi()
   const { countdown } = useSettings(selectPlayback)
-  const [popped, setPopped] = useState<Popped | null>(null)
   const pop = (which: Popped) => ({
     open: popped === which,
-    onOpenChange: (open: boolean) => setPopped(open ? which : null),
+    onOpenChange: (open: boolean) => onPopped(open ? which : null),
     band: true,
     // 1 under the 64 band, the board's top 65 (the buttons end 12 above the band's foot)
     sideOffset: 13,

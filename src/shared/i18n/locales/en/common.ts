@@ -169,6 +169,17 @@ export const common = {
     typingNote: 'The letter keys play the on-screen piano.',
     typingHint: 'Z and X shift the octave · Space holds the sustain pedal',
   },
+  // Search for an act, the rail's Search on the Player and the editor (the boards' SEARCHCARD_F).
+  actSearch: {
+    title: 'Search for an act',
+    placeholder: 'Search for an act or a tool',
+    suggested: 'Suggested',
+    found: 'Acts',
+    none: 'No act called “{{query}}”',
+    choose: '↑↓ to choose',
+    do: 'Enter to do',
+    close: 'Esc to close',
+  },
   // The computer's shortcuts: the sheet, and the groups every screen shares.
   shortcuts: {
     title: 'Shortcuts',
