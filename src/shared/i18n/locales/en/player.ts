@@ -370,6 +370,16 @@ export const player = {
       none: 'None',
     },
   },
+  // The Audio panel (R74, the board's AUDPANEL; Flat's Audio): the room, then each part's level.
+  audio: {
+    room: 'Room',
+    rooms: { off: 'Off', studio: 'Studio', hall: 'Hall', cathedral: 'Cathedral' },
+    volume: 'Volume',
+    master: 'Master volume',
+    solo: 'Solo {{part}}',
+    mute: 'Mute {{part}}',
+    level: '{{part}} volume',
+  },
   // The Player's band (R74, PlayerDesk's): its transport, Playback options and Transpose.
   rail: {
     versions: 'Versions',

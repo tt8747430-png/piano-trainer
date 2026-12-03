@@ -18,3 +18,4 @@ export {
 export { useSetup } from './ui/setup-context'
 export { SettingsSheet } from './ui/SettingsSheet'
 export { StavesSection, type RecordingSync } from './ui/StavesSection'
+export { AudioPanel } from './ui/AudioPanel'

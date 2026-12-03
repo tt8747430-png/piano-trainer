@@ -21,6 +21,7 @@ import {
 } from '@/shared/lib'
 import type { Midi } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
+import type { Room } from '@/shared/api/audio'
 import {
   METRONOME_SOUNDS,
   SUBDIVISIONS,
@@ -46,15 +47,17 @@ export type PracticeToggle = 'fingerNumbers' | 'namedNotes' | 'positions' | 'met
 export type PracticeToggles = Readonly<Record<PracticeToggle, boolean>>
 
 /**
- * How loud each part of the Player's music sounds (ADR 0105, A35, Flat's Audio playback), in whole
- * percent, 100 its own loudness and 0 none: each staff by its place (the piano's upper and lower, a
- * single staff's, the same for every song; one never set at full), a piece's recording, and the click
- * (the count-in's and the metronome's).
+ * How the Player's music sounds (ADR 0105, A35, Flat's Audio panel): how loud, in whole percent, 100
+ * its own loudness and 0 none: the whole (Master volume), each staff by its place (the piano's upper
+ * and lower, a single staff's, the same for every song; one never set at full), a piece's recording,
+ * and the click (the count-in's and the metronome's); and the room everything is heard in.
  */
 export interface SoundSettings {
+  readonly master: number
   readonly staves: Readonly<Partial<Record<StaffId, number>>>
   readonly recording: number
   readonly click: number
+  readonly room: Room
 }
 
 /**
@@ -420,7 +423,13 @@ export const DEFAULT_PRACTICE: PracticeToggles = {
 }
 
 /** Every part as loud as it is. */
-export const DEFAULT_SOUND: SoundSettings = { staves: {}, recording: 100, click: 100 }
+export const DEFAULT_SOUND: SoundSettings = {
+  master: 100,
+  staves: {},
+  recording: 100,
+  click: 100,
+  room: 'off',
+}
 
 export const DEFAULT_TRAINER: TrainerSettings = { autoNext: false }
 

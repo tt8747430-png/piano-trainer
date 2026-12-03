@@ -19,7 +19,7 @@ import { createSampleLoader, type SampleLoader } from './sample-loader'
 import type { SamplerVoice } from './sampler'
 import { createSoundingKeys, NOTHING_PLAYED } from './sounding'
 import { stringDecay } from './string-decay'
-import { PLAY_DELAY, type AudioOutput } from './types'
+import { PLAY_DELAY, type AudioOutput, type Room } from './types'
 import {
   createRecordedSounds,
   fetchSound,
@@ -45,10 +45,45 @@ const frequencyOf = (key: Midi) => 440 * 2 ** ((key - 69) / 12)
  */
 const LIMITER = { threshold: -3, knee: 0, ratio: 20, attack: 0.002, release: 0.2 } as const
 
-/** Each context's way out, made once: through the limiter to the speakers. */
-const outputs = new WeakMap<BaseAudioContext, AudioNode>()
-function outputOf(context: BaseAudioContext): AudioNode {
-  const made = outputs.get(context)
+/**
+ * Each room's reverberation (Flat's Audio › Room; its own engine's convolver): how long its tail rings,
+ * in seconds, and how much of it is heard beside the dry sound. A studio is a short, close room, a hall
+ * a concert hall's two seconds, a cathedral's tail longest and loudest.
+ */
+const ROOM_SOUND: Readonly<
+  Record<Exclude<Room, 'off'>, { readonly tail: number; readonly wet: number }>
+> = {
+  studio: { tail: 0.8, wet: 0.14 },
+  hall: { tail: 2.2, wet: 0.24 },
+  cathedral: { tail: 4.5, wet: 0.34 },
+}
+
+/**
+ * A room's impulse: stereo noise dying away over its tail, as Flat's engine makes its own (each
+ * sample `(random × 2 − 1) × (1 − t / length) ^ decay`), so no recorded hall need be fetched.
+ */
+function roomImpulse(context: BaseAudioContext, tail: number): AudioBuffer {
+  const length = Math.max(1, Math.round(tail * context.sampleRate))
+  const impulse = context.createBuffer(2, length, context.sampleRate)
+  for (let channel = 0; channel < 2; channel++) {
+    const data = impulse.getChannelData(channel)
+    for (let at = 0; at < length; at++) data[at] = (Math.random() * 2 - 1) * (1 - at / length) ** 3
+  }
+  return impulse
+}
+
+/** A context's way out: the room's reverberation beside the dry sound, then the limiter. */
+interface Bus {
+  readonly input: GainNode
+  readonly reverb: ConvolverNode
+  readonly wet: GainNode
+  room: Room
+}
+
+/** Each context's way out, made once: through its room and the limiter to the speakers. */
+const buses = new WeakMap<BaseAudioContext, Bus>()
+function busOf(context: BaseAudioContext): Bus {
+  const made = buses.get(context)
   if (made) return made
   const limiter = context.createDynamicsCompressor()
   limiter.threshold.value = LIMITER.threshold
@@ -57,8 +92,30 @@ function outputOf(context: BaseAudioContext): AudioNode {
   limiter.attack.value = LIMITER.attack
   limiter.release.value = LIMITER.release
   limiter.connect(context.destination)
-  outputs.set(context, limiter)
-  return limiter
+  const input = context.createGain()
+  const reverb = context.createConvolver()
+  const wet = context.createGain()
+  wet.gain.value = 0
+  input.connect(limiter)
+  input.connect(reverb).connect(wet).connect(limiter)
+  const bus: Bus = { input, reverb, wet, room: 'off' }
+  buses.set(context, bus)
+  return bus
+}
+const outputOf = (context: BaseAudioContext): AudioNode => busOf(context).input
+
+/** Hears a context in `room` from now on: its tail made afresh, its level set; off, none of it. */
+function setRoom(context: BaseAudioContext, room: Room): void {
+  const bus = busOf(context)
+  if (bus.room === room) return
+  bus.room = room
+  if (room === 'off') {
+    bus.wet.gain.value = 0
+    return
+  }
+  const sound = ROOM_SOUND[room]
+  bus.reverb.buffer = roomImpulse(context, sound.tail)
+  bus.wet.gain.value = sound.wet
 }
 
 /**
@@ -577,6 +634,8 @@ export function createWebAudioOutput({
   watcher?: Ticker
 } = {}): AudioOutput {
   let context: AudioContext | null | undefined
+  /** The room the learner hears in: kept so a context made later, or a bounce, takes it. */
+  let room: Room = 'off'
   /** The recorded instruments: the grand, the light piano, the basses and the kit. */
   let instruments: Instruments | null = null
   /** The context's sample loader: its decoded sets serve an offline render too. */
@@ -617,6 +676,7 @@ export function createWebAudioOutput({
         void recorded.ready(context)
         samples = loadSamples(context)
         instruments = createInstruments(context, samples, outputOf(context))
+        setRoom(context, room)
       }
     }
     return context
@@ -827,6 +887,10 @@ export function createWebAudioOutput({
   })
 
   return {
+    room(next) {
+      room = next
+      if (context) setRoom(context, next)
+    },
     async bounce(sounds, seconds, gain = () => 1) {
       const live = openContext()
       const loader = samples
@@ -836,7 +900,8 @@ export function createWebAudioOutput({
         Math.ceil(seconds * live.sampleRate),
         live.sampleRate,
       )
-      const band = createInstruments(offline, loader, offline.destination)
+      setRoom(offline, room)
+      const band = createInstruments(offline, loader, outputOf(offline))
       await band.need(sounds)
       // A voice whose sample could not be had (offline, its file never cached) would leave a hole
       // in the file: the bounce then fails rather than hand over a band with parts missing.

@@ -344,6 +344,15 @@ export const player: LocaleResources['player'] = {
       none: 'Нет',
     },
   },
+  audio: {
+    room: 'Помещение',
+    rooms: { off: 'Нет', studio: 'Студия', hall: 'Зал', cathedral: 'Собор' },
+    volume: 'Громкость',
+    master: 'Общая громкость',
+    solo: 'Соло: {{part}}',
+    mute: 'Без звука: {{part}}',
+    level: 'Громкость: {{part}}',
+  },
   rail: {
     versions: 'Версии',
     view: 'Вид',

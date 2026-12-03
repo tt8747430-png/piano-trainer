@@ -8,15 +8,16 @@ export type MixPart = StaffId | 'recording' | 'click'
 
 /**
  * How loud each part of the music plays (ADR 0105, A35), each a gain from 0 (not played at all) to 1
- * (as loud as it is); a part it does not name as loud as it is.
+ * (as loud as it is); a part it does not name as loud as it is; all of them under `master` (the Audio
+ * panel's Master volume), at full where none is given.
  */
-export type Mix = Readonly<Partial<Record<MixPart, number>>>
+export type Mix = Readonly<Partial<Record<MixPart | 'master', number>>>
 
 /** Every part as loud as it is. */
 export const FULL_MIX: Mix = {}
 
-/** How loud the mix plays a part. */
-export const partGain = (mix: Mix, part: MixPart): number => mix[part] ?? 1
+/** How loud the mix plays a part, its own gain under the master. */
+export const partGain = (mix: Mix, part: MixPart): number => (mix[part] ?? 1) * (mix.master ?? 1)
 
 /**
  * Of the hands asked for, the ones heard: a hand whose staff is turned right down is not played at

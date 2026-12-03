@@ -36,6 +36,7 @@ import { useUp, useSetSearch } from '@/shared/lib'
 import { isCompound, opensOnPickup, transposition } from '@/shared/lib/music'
 import { ButtonLink, NotFound, type MenuAction } from '@/shared/ui'
 import { SwingField, useScoreTracks } from '@/widgets/practice-player'
+import { AudioPanel } from '@/widgets/player-setup'
 import type { PlayerSearch } from '../model/player-search'
 import { sectionAt, sectionStarts } from '../model/section-starts'
 import { usePlayer } from '../model/use-player'
@@ -254,6 +255,13 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           isSingleStaff(piece) ? (
             <ClefChoice value={choice.clef} onChange={(clef) => changeSetup({ clef })} />
           ) : undefined
+        }
+        audio={
+          <AudioPanel
+            tracks={tracks}
+            staves={staves}
+            onStaves={(next) => setSearch({ staves: stavesParam(next) })}
+          />
         }
         playback={
           !controls.has('accompaniment') && controls.has('swing') && !isCompound(piece.meter) ? (

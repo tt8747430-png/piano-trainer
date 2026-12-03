@@ -30,6 +30,7 @@ import { type Services, ServicesProvider } from '@/shared/lib/services'
 import type { SyncRunner } from '@/shared/lib/sync'
 import { ShortcutsProvider } from '@/shared/lib/shortcuts'
 import { Confirmer, Toaster } from '@/shared/ui'
+import { AudioRoom } from './providers/AudioRoom'
 import { AudioUnlock } from './providers/AudioUnlock'
 import { ErrorListener } from './providers/ErrorListener'
 import { LocaleSync } from './providers/LocaleSync'
@@ -95,6 +96,7 @@ export function App({
                                             <ServicesProvider services={services}>
                                               <LocaleSync />
                                               <AudioUnlock />
+                                              <AudioRoom />
                                               <MidiReconnect />
                                               <MidiSync />
                                               <ThemeProvider>

@@ -136,6 +136,7 @@ export function PlayerLayout({
   status,
   display,
   playback,
+  audio,
   moreActs = NO_ACTS_MORE,
   annotations,
   annotating,
@@ -162,6 +163,8 @@ export function PlayerLayout({
   moreActs?: readonly MenuAction[]
   /** The music's own on the Settings' Playback page (R31-P): a score's Swing. */
   playback?: ReactNode
+  /** The laptop's Audio panel (the board's AUDPANEL): the room and each part's level; a run has none. */
+  audio?: ReactNode
   /**
    * Whether the sheet writes the piano's staves: not for a song that hides them, a lead sheet (ADR
    * 0114). The keys and what plays are the same.
@@ -415,7 +418,7 @@ export function PlayerLayout({
       </RailPanel>
     ) : panel === 'audio' ? (
       <RailPanel title={t('rail.audio')} onFold={fold}>
-        <PlayerPlayback>{playback}</PlayerPlayback>
+        {audio ?? <PlayerPlayback>{playback}</PlayerPlayback>}
       </RailPanel>
     ) : null
   return (

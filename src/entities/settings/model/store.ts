@@ -2,6 +2,7 @@ import { BAR_SURFACES, DEFAULT_BARS, normaliseBar, type Bars } from './bars'
 import type { StoreApi } from 'zustand/vanilla'
 import { isLocale } from '@/shared/i18n/locale'
 import { isStaffId } from '@/shared/lib/notation'
+import { ROOMS } from '@/shared/api/audio'
 import {
   createSavedStore,
   isCount,
@@ -93,7 +94,7 @@ import {
 
 /** Read before first paint by index.html's #theme-boot script: keep the key and shape in step. */
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 60
+export const SETTINGS_VERSION = 61
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -160,6 +161,9 @@ function practiceToggles(value: unknown): PracticeToggles {
   }
 }
 
+/** A room as saved: one the audio knows. */
+const isRoom = isOneOf(ROOMS)
+
 /** A volume as saved: a whole percent from 0 to 100. */
 const isVolume = (value: unknown): value is number => isCount(value) && value <= 100
 
@@ -168,6 +172,7 @@ function soundSettings(value: unknown): SoundSettings {
   const saved = savedObject<SoundSettings>(value)
   const staves = savedObject<Record<string, unknown>>(saved.staves)
   return {
+    master: isVolume(saved.master) ? saved.master : DEFAULT_SOUND.master,
     staves: Object.fromEntries(
       Object.entries(staves).filter(
         (entry): entry is [string, number] => isStaffId(entry[0]) && isVolume(entry[1]),
@@ -175,6 +180,7 @@ function soundSettings(value: unknown): SoundSettings {
     ),
     recording: isVolume(saved.recording) ? saved.recording : DEFAULT_SOUND.recording,
     click: isVolume(saved.click) ? saved.click : DEFAULT_SOUND.click,
+    room: isRoom(saved.room) ? saved.room : DEFAULT_SOUND.room,
   }
 }
 

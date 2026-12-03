@@ -151,9 +151,11 @@ export function usePracticePlayer(
   // The pedal played as the settings say (A27): as written, none, or with each chord.
   const played = useMemo(() => withPedal(written), [written])
   const performance = played
-  // Each staff as loud as its volume, none where its Play is off (A35).
+  // Each staff as loud as its volume, none where its Play is off (A35), all of it under the Master
+  // volume (the Audio panel's).
   const mix = useMemo<Mix>(
     () => ({
+      master: volumeGain(sound.master),
       ...Object.fromEntries(
         Object.entries(sound.staves).map(([staff, percent]) => [staff, volumeGain(percent ?? 100)]),
       ),
