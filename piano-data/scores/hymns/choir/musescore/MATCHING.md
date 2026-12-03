@@ -952,3 +952,12 @@ by hand.
   `slur:` item ending in `dashed` draws that one slur dashed (`dashed:` dashes every slur of the bar, and bar 4's
   slurs over the half notes are solid). The verse 1 line also lost a stray hold after "reu" (`reu _ Fru`): the
   sheet sets "Fru-mu" on the two eighths.
+- **The men's slurs a second pass found missing.** Song 1 slurs the tenors' and basses' held notes in bars 40, 75
+  and 79 (the words between the staves, so no hold of their own draws them): `slur:` lines for each, as printed.
+- **An echo verse's holds a note off.** Song 1, bars 73-77: verse 2 of the men's italic words held "noas" and "vor"
+  a note early and sang bar 77 with a slur the sheet does not draw; counted note by note against the sheet, each
+  verse holds where it prints a slur, and bar 77 sings all six notes.
+- **A part holding a slur its staff-mate sings on under.** Song 1, bar 79: the tenors and basses share one slur where
+  verse 1 sings "ne-în" and verse 2 holds "ne___"; the tenors carry the words, so the Bass part held "ne" over both
+  notes and lost "în". With `verse-slurs` a slur both voices of a staff share, under which the mate's words sing on
+  in some verse, holds only the verses that hold, and the part takes the mate's words there (`parts.part_words`).

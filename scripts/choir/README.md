@@ -55,7 +55,7 @@ Every made score and each of its parts takes the house template, so no song need
    holds over several notes slurred. `parts` lists what is still wrong.
 6. A song whose old files are removed is final: a build makes it again from them as git keeps them. Each song is
    built on its own, and building it changes no other song: a rule one song needs is a `match.txt` key of that song
-   (`words-by-time`, `melisma-through`, `slurs-as-musescore` …), off for every other, and only that song is built.
+   (`words-by-time`, `melisma-through`, `slurs-as-musescore`, `verse-slurs` …), off for every other, and only that song is built.
 
 A song that exists only as a PDF, or whose files lack voices, is written in whole from its sheet: its `match.txt`
 gives `key:`, `time:` and a `[Voice notes]` block for every voice, each from its first bar to the last, and the build

@@ -51,6 +51,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     words-by-time                      a part whose notes each fall on another voice's note takes that voice's words
                                        by moment, not in order; a note that spans the rest of a word sings it
                                        ("de-a", men's "Îngeri mii", bar 3)
+    verse-slurs                        a slur both voices of a staff share, under which the staff-mate's own words
+                                       sing on in some verse, holds only the verses that hold: the part takes the
+                                       mate's words there (song 1, bar 79: the basses' "ne-în", verse 2 "ne___")
     flagged: 1-9, 35-36                bars sung without words (a choir humming), flagged as the sung bars are
     wordless: Tenor Bass 49-64         bars where those voices' parts take no words, the sheet printing none for
                                        them (Sprijin mi-e Hristos: the men under the women's verse 3, a line of
@@ -350,7 +353,7 @@ def read(song_dir):
             spec['beams'] = True
         elif key == 'beat-beams':
             spec['beat_beams'] = True
-        elif key in ('slurs-as-musescore', 'melisma-through', 'words-by-time'):
+        elif key in ('slurs-as-musescore', 'melisma-through', 'words-by-time', 'verse-slurs'):
             spec[key.replace('-', '_')] = True
         elif key == 'wordless':
             names = [w for w in value.replace(',', ' ').split() if not w[0].isdigit()]

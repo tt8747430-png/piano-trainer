@@ -82,7 +82,7 @@ def join_syllables(ly, t, later):
             ET.SubElement(ly, 'ticks_f').text = str(u + Fraction(f.text) - t)
 
 
-def part_words(main_staffs, part_staff, track, apart=(), by_time=False):
+def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_slurs=False):
     """Rewrites a part's words from the main score; returns the chords given another voice's syllables. Staves in
     `apart` (a solo staff, for a choir voice's part) lend it no words: a choir voice never sings the soloist's."""
     voices = {}
@@ -113,7 +113,15 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False):
               and {n.findtext('pitch') for n in el.findall('Note')} == {n.findtext('pitch') for n in mate[t].findall('Note')}}
     # a dashed slur holds in some verses only (men's 4, bar 16: verse 3's "vom"), so it holds no note by itself: each
     # verse's words there come from the voice the part moves with
-    for t0, t1, dashed in (slur_pairs(main_staffs[track // 4], track % 4, True) if track in voices else []):
+    # with `verse-slurs`, a slur the staff-mate shares, its own words singing on under it in some verse, holds only
+    # the verses that hold (song 1, bar 79: verse 1 "ne-în" where verse 2 holds "ne___"): each verse's words come
+    # from the mate, as under a dashed slur
+    staff = main_staffs[track // 4]
+    mate_pairs = {(a, b) for a, b, d in slur_pairs(staff, (track % 4) ^ 1, True)} if verse_slurs else set()
+    mate_sung = {t for el, t, k in voices.get(track ^ 1, []) if el.find('Lyrics') is not None and not tied_on(el)}
+    for t0, t1, dashed in (slur_pairs(staff, track % 4, True) if track in voices else []):
+        if (t0, t1) in mate_pairs and any(t0 < t <= t1 for t in mate_sung):
+            continue
         if not dashed:
             slurred |= {t for el, t, k in part if t0 < t <= t1 and t not in shared}
     # the part's notes that are its own voice's: a syllable of its own, or held under one (to its last note)
@@ -617,7 +625,7 @@ def apply(files, spec):
             copy_slurs(part, mine + shared)
         # the solo staff is the score's last until compose.solo_on_top moves it
         copied = part_words(main, part, track, {len(main) - 1} if spec.get('solo') else (),
-                            spec.get('words_by_time', False))
+                            spec.get('words_by_time', False), spec.get('verse_slurs', False))
         # bars the sheet prints no words for this voice: whatever another voice sings there is not its
         nums = bar_numbers(main[0].findall('Measure'), spec.get('count_pickup'))
         silent = spec.get('wordless', {}).get(score.findtext('name') or '', set())
