@@ -500,11 +500,13 @@ def apply(files, spec):
         matched = spec['matched']
         # Its bars counted as the score's (a pickup the sheet counts as bar 1 is counted in the part too).
         for pm, sm in zip(part.findall('Measure'), main[0].findall('Measure')):
-            for el in pm.findall('irregular'):
-                pm.remove(el)
-            if sm.find('irregular') is not None:
-                pm.insert(list(pm).index(pm.find('eid')) + 1 if pm.find('eid') is not None else 0,
-                          copy.deepcopy(sm.find('irregular')))
+            # and numbered as the score's (a line starting mid-bar carries the bar's number: men's 10)
+            for tag in ('irregular', 'noOffset'):
+                for el in pm.findall(tag):
+                    pm.remove(el)
+                if sm.find(tag) is not None:
+                    pm.insert(list(pm).index(pm.find('eid')) + 1 if pm.find('eid') is not None else 0,
+                              copy.deepcopy(sm.find(tag)))
         layout(main[0], part)
         system_marks(main[0], part)
         header(main_score, score, score.findtext('name') or n.split('/')[1].split('_', 1)[1].replace('_', ' '),

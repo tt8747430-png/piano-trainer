@@ -151,7 +151,15 @@ def mark_split(score, spec):
         k = bar_numbers(top, spec.get('count_pickup')).index(bar)
         for st in staffs:
             m = st.findall('Measure')[k + 1]
-            if m.find('irregular') is None:
+            if bar - shift in spec.get('numbered_splits', ()):
+                # the line that starts here carries the bar's number (men's 10): counted, one less, so MuseScore
+                # prints the bar's own number at the line's start and the next bar keeps its number
+                for el in m.findall('irregular'):
+                    m.remove(el)
+                el = ET.Element('noOffset')
+                el.text = '-1'
+                m.insert(0, el)
+            elif m.find('irregular') is None:
                 el = ET.Element('irregular')
                 el.text = '1'
                 m.insert(0, el)
@@ -316,7 +324,15 @@ def layout_mscx(score, spec):
         # `lower`: over the choir's second staff, where it sings alone (song 56's men's Solo, the women's staff hidden);
         # `lower-below`: under it (song 102's "Bărbații la Unis.")
         where = {'solo': solo_bars, 'lower': lower_bars, 'lower-below': lower_bars}.get(t['place'], by_bar)
-        v = where[t['bar']].find('voice')
+        m, at = where[t['bar']], t['at']
+        if where is by_bar:
+            # a point past a split bar's first part stands on its second (men's 10: "Refren:" at 17+3/8, where the
+            # line starts)
+            parts = [x for x, n in zip(measures, nums) if n == t['bar']]
+            while len(parts) > 1 and parts[0].get('len') and at >= Fraction(parts[0].get('len')):
+                at -= Fraction(parts.pop(0).get('len'))
+            m = parts[0]
+        v = m.find('voice')
         st = ET.Element('StaffText')
         ET.SubElement(st, 'placement').text = {'solo': 'above', 'lower': 'above', 'lower-below': 'below'}.get(t['place'], t['place'])
         tx = ET.SubElement(st, 'text')
@@ -325,7 +341,7 @@ def layout_mscx(score, spec):
             if flag:
                 inner = ET.SubElement(inner, tag)
         inner.text = t['text'].replace('%', '\U0001D10B')
-        target = chord_at(where[t['bar']], t['at'])
+        target = chord_at(m, at)
         at = list(v).index(target) if target is not None else len(v)
         v.insert(at, st)
     repeat_marks(staffs)

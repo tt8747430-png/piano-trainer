@@ -66,7 +66,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     split: 15+5/8                      a bar the sheet breaks over a line's end, there (its second part starts the
                                        next line: `systems: … 15+5/8`); `11+5/4 counted`: the sheet numbers the
                                        second part as the next bar (`systems: … 12`, and every later bar one on;
-                                       `[Voice notes]` keep the bars before the split)
+                                       `[Voice notes]` keep the bars before the split); `5+3/8 numbered`: the
+                                       line that starts there carries bar 5's number and bar 6 none (men's 10)
     repeat: 9+3/4 17, 63 70            a repeat from bar 9, 3/4 in (the bar is split there, as printed), to bar 17;
                                        several, by commas; `16 -` a repeat sign the sheet opens and never closes
                                        (song 84); `- 9` one it closes and never opens (back to the start, men's 6)
@@ -262,6 +263,10 @@ def read(song_dir):
                 if 'counted' in words[1:]:
                     # the sheet numbers the bar's second part as a bar of its own (song 45)
                     spec.setdefault('counted_splits', set()).add(int(bar))
+                if 'numbered' in words[1:]:
+                    # the line that starts in the bar's second part carries the bar's number, the next bar none
+                    # (men's 10: "5" over the second line, which starts in bar 5's second half)
+                    spec.setdefault('numbered_splits', set()).add(int(bar))
         elif key == 'file':
             spec['file'] = value.strip()
         elif key == 'assemble':

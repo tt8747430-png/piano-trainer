@@ -642,3 +642,29 @@ by hand.
 - **A word broken across two verses' lines.** Men's 9, bars 12-13: the print sets "Slă-" on verse 2's line and the
   close "vi-ți-L ne-n-ce tat," on verse 1's; each stays on its line, and the hyphen after "Slă" (to a syllable on
   another line) is not drawn.
+- **A voice silent in the verses taken for the upper.** Men's song 10 sings its verses in unison (the tenors' one head
+  is Tenor 1's, Tenor 2 written `u:`), so Tenor 2 sang only the refrain's high notes and its mean pitch stood above
+  Tenor 1's: the builder ordered the staff's voices by mean pitch, made Tenor 2 the upper and put the verses' words
+  under a voice with no notes there ("more words than notes"). A voice never above the other where both sing, and
+  below it at least once, is now the lower whatever its mean (`voices.pitch_order`). Tried first as "the sum of their
+  differences where both sing", it swapped Sprijin's Soprano and Alto parts (its melody crosses under the upper voice
+  in bars 1-3 and 25) and reordered song 90's chord notes: voices that cross, and one voice's chord notes, keep the
+  mean's order.
+- **A line that starts mid-bar, numbered by that bar.** Men's 10 breaks every line in the middle of a 6/8 bar (bars 5,
+  9, 13 …) and prints the bar's number over the line's first half-bar; the uncounted split showed the next bar's
+  number there (6, 10 …). `split: 5+3/8 numbered` counts the second part one less, so MuseScore prints 5 at the line's
+  start and bar 6 keeps its number, in the parts too.
+- **A text at a split bar's second part.** "Refren:" stands where the line starts, inside bar 17 (`text: 17+3/8 …`);
+  every text went on a split bar's first part, so it printed at the end of the line before. A text past the first
+  part's length now stands on the second part.
+- **Several texts on one line.** `text:` takes one text a line; written with commas ("Refren:, 35+3/8 above bold
+  CODA") it printed the rest as words. Each text its own `text:` line.
+- **Struck notes counted with tied ones.** Men's 10's verse lines hold a dotted half tied into the next bar's quarter
+  (bars 2-3, 6-7): that quarter takes no syllable, so bar 3 sings three syllables, not four. Count only the struck
+  notes of each bar against the words before adding a hold.
+- **A refrain moved down by hand.** Men's song 11's print (MuseScore 3.6, of its file) sets the refrain's words as
+  verse 1 lowered by an offset to stand between the verses' lines; the builder drops every offset (song 32), so the
+  refrain stands on verse 1's line, as a refrain sung by every verse.
+- **A repeat that opens inside a bar.** Men's 11 opens its refrain's repeat after bar 16's half note, the four eighths
+  after it unnumbered: `repeat: 16+1/2 31` splits the bar there, and the pickup the file writes as a whole bar is cut to
+  its quarter (`pickup`, `bar-length: 0 1/4`), bar 1's number hidden as printed (`unnumbered: 1`).

@@ -12,6 +12,7 @@ import copy
 import sys
 import xml.etree.ElementTree as ET
 from fractions import Fraction
+from functools import cmp_to_key
 
 from common import VOICES, midi
 
@@ -93,14 +94,33 @@ def lines_of(score):
     return found
 
 
-def pitch_mean(score, line):
+def pitches(score, line):
+    """A line's sung pitches by (bar, start)."""
     pi, staff, voice, k = line
-    ps = []
-    for m, head, events, div in read_voices(score.findall('part')[pi]):
+    out = {}
+    for b, (m, head, events, div) in enumerate(read_voices(score.findall('part')[pi])):
         for ev in events.get((staff, voice), []):
             if not ev.rest and len(ev.notes) > (k or 0):
-                ps.append(midi(ev.notes[k or 0]))
-    return sum(ps) / len(ps) if ps else 0
+                out[(b, ev.start)] = midi(ev.notes[k or 0])
+    return out
+
+
+def pitch_order(score, lines):
+    """A staff's lines top to bottom, by their mean pitch, unless where they sing together one is never above the
+    other and is below it at least once: a voice silent through verses the other sings alone in unison is still the
+    lower (men's 10's Tenor 2). Voices that cross keep the mean's order (Sprijin's melody in the lower voice), as do
+    the notes of one voice's chords (song 90)."""
+    ps = {ln: pitches(score, ln) for ln in lines}
+    mean = {ln: sum(p.values()) / len(p) if p else 0 for ln, p in ps.items()}
+
+    def above(a, b):
+        d = [ps[a][t] - ps[b][t] for t in ps[a].keys() & ps[b].keys()] if a[:3] != b[:3] else []
+        if d and all(x >= 0 for x in d) and any(d):
+            return 1
+        if d and all(x <= 0 for x in d) and any(d):
+            return -1
+        return mean[a] - mean[b]
+    return sorted(lines, key=cmp_to_key(lambda a, b: -above(a, b)))
 
 
 def clef_of(score):
@@ -134,7 +154,7 @@ def staff_lines(score):
     for line in lines_of(score):
         staves.setdefault((line[0], line[1]), []).append(line)
     for key in staves:
-        staves[key].sort(key=lambda ln: -pitch_mean(score, ln))
+        staves[key] = pitch_order(score, staves[key])
     return [staves[k] for k in sorted(staves)]
 
 

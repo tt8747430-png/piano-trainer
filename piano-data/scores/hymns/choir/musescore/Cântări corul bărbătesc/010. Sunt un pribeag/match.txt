@@ -1,0 +1,73 @@
+# From "10. Sunt un pribeag.pdf" (a scan of two pages, no text layer, no MuseScore file in any folder): every voice
+# written in from the sheet, each head read against its staff's own lines on the PDF's image, enlarged. The sheet
+# counts its pickup as bar 1 and breaks a bar over every line's end (the second half, three eighths, starts the next
+# line and keeps its number). The verses are sung in unison (one head, two stems); the refrain (bars 17-35) and the
+# close divide. The refrain repeats from bar 18, its first ending over bars 32-33.
+title: 10. Sunt un pribeag
+subtitle: COR BĂRBĂTESC
+composer: aranjament. Adi Mura
+show-names: TENOR 1,2; BASS 1,2
+key: F
+time: 6/8
+count-pickup
+beams
+systems: 1 5+3/8 9+3/8 13+3/8 17+3/8 | 21+3/8 25+3/8 29+3/8 35+3/8 39+3/8
+split: 5+3/8 numbered, 9+3/8 numbered, 13+3/8 numbered, 17+3/8 numbered, 21+3/8 numbered, 25+3/8 numbered, 29+3/8 numbered, 35+3/8 numbered, 39+3/8 numbered
+bar-length: 44 3/8
+repeat: 18 33
+ending: 32-33 1, 34 2
+text: 17+3/8 above bold Refren:
+text: 35+3/8 above bold CODA
+
+[Tenor 1]
+1: @1 1.Sunt un pri -- beag fă -- ră de ța -- ră ră -- tă -- ci -- tor prin lungi pus -- tii, Dar am în ce -- ruri o co -- moa -- ră și ța -- ra mea din veș -- ni -- cii! Mă'n -- drept spre cer să'L văd pe Dom -- nul, să nu mai fiu un pe -- re -- grin, Că du -- pă ce'am să trec Ior -- da -- nul se va sfâr -- și cu'al meu sus -- pin! Mă'n -- drept spre pin! Un imn ce -- resc spre sla -- va Ce -- lui ce ne'a cre -- at ai Lui să fim!
+2: @1 2.Voi le -- pă -- da a mea po -- va -- ră e -- li -- be -- rat sub cru -- cea Sa, Nă -- dej -- dea mea nu o să moa -- ră când voi in -- tra'n o -- dih -- na Sa. Și vom cân -- ta în cor de în -- geri, ar -- han -- gheli și cu se -- ra -- fimi, Un imn ce -- resc spre sla -- va Ce -- lui ce ne'a cre -- at ai Lui să fim! Și vom cân -- fim!
+3: @1 3.Voi fi cu'A -- vraam, I -- saac și Ia -- cov, cu'n -- treg po -- po -- rul Is -- ra -- el! Toți ce'L ur -- mea -- ză azi pe Dom -- nul vor fi în cer pre -- zenți cu El!
+
+[Tenor 1 notes]
+1: @1 D3:8 D3:8 F3:8 @2 A3:2.~ @3 A3:4 G3:8 A3:4 G3:8 @4 F3:8 D3:8~ D3:8~ D3:4.~
+1: @5 D3:4 r:8 D3:8 F3:8 A3:8 @6 G3:2.~ @7 G3:4 F3:8 D3:4 E3:8 @8 F3:4.~ F3:4.~
+1: @9 F3:4 r:8 D3:8 D3:8 F3:8 @10 A3:2.~ @11 A3:4 G3:8 A3:4 G3:8 @12 F3:8 D3:8~ D3:8~ D3:4.~
+1: @13 D3:4 r:8 D3:8 F3:8 A3:8 @14 G3:2.~ @15 G3:4 F3:8 D3:4 C3:8 @16 D3:4.~ D3:8~ D3:4~
+1: @17 D3:8 r:8 r:8 A3:8 A3:8 C4:8 @18 F4:2.~ @19 F4:4 E4:8 F4:4 F4:8 @20 E4:8 E4:8~ E4:8~ E4:4.~
+1: @21 E4:4 r:8 E4:8 E4:8 E4:8 @22 F4:2.~ @23 F4:4 F4:8 F4:4 F4:8 @24 E4:2.~
+1: @25 E4:4 r:8 D3:8 D3:8 F3:8 @26 A3:2.~ @27 A3:4 G3:8 A3:4 G3:8 @28 F3:8 D3:8~ D3:8~ D3:4.~
+1: @29 D3:4 r:8 D3:8 F3:8 A3:8 @30 G3:2.~ @31 G3:4 F3:8 D3:4 C3:8 @32 D3:2.~ @33 D3:4. A3:8 A3:8 C4:8 @34 D3:2.~
+1: @35 D3:4. D3:8 D3:8 F3:8 @36 A3:2.~ @37 A3:4 G3:8 A3:4 G3:8 @38 F3:8 D3:8~ D3:8~ D3:4.~
+1: @39 D3:4 r:8 D3:8 F3:8 A3:8 @40 G3:2.~ @41 G3:4 r:8 A3:4. @42 B3:4. E4:4. @43 F#4:2.~ @44 F#4:4.
+
+[Tenor 2 notes]
+1: @1 u:8 u:8 u:8 @2 u:2.~ @3 u:4 u:8 u:4 u:8 @4 u:8 u:8~ u:8~ u:4.~
+1: @5 u:4 r:8 u:8 u:8 u:8 @6 u:2.~ @7 u:4 u:8 u:4 u:8 @8 u:4.~ u:4.~
+1: @9 u:4 r:8 u:8 u:8 u:8 @10 u:2.~ @11 u:4 u:8 u:4 u:8 @12 u:8 u:8~ u:8~ u:4.~
+1: @13 u:4 r:8 u:8 u:8 u:8 @14 u:2.~ @15 u:4 u:8 u:4 u:8 @16 u:4.~ u:8~ u:4~
+1: @17 u:8 r:8 r:8 u:8 u:8 u:8 @18 D4:2.~ @19 D4:4 C4:8 D4:4 C4:8 @20 A3:8 C4:8~ C4:8~ C4:4.~
+1: @21 C4:4 r:8 D4:8 D4:8 C4:8 @22 D4:2.~ @23 D4:4 C4:8 D4:4 C4:8 @24 A3:2.~
+1: @25 A3:4 r:8 u:8 u:8 u:8 @26 u:2.~ @27 u:4 u:8 u:4 u:8 @28 u:8 u:8~ u:8~ u:4.~
+1: @29 u:4 r:8 u:8 u:8 u:8 @30 u:2.~ @31 u:4 u:8 u:4 u:8 @32 u:2.~ @33 u:4. u:8 u:8 u:8 @34 u:2.~
+1: @35 u:4. u:8 u:8 u:8 @36 u:2.~ @37 u:4 u:8 u:4 u:8 @38 u:8 u:8~ u:8~ u:4.~
+1: @39 u:4 r:8 u:8 u:8 u:8 @40 u:2.~ @41 u:4 r:8 u:4. @42 u:4. C#4:4. @43 D4:2.~ @44 D4:4.
+
+[Baritone notes]
+1: @1 D3:8 D3:8 F3:8 @2 A3:2.~ @3 A3:4 G3:8 A3:4 G3:8 @4 F3:8 D3:8~ D3:8~ D3:4.~
+1: @5 D3:4 r:8 D3:8 F3:8 A3:8 @6 G3:2.~ @7 G3:4 F3:8 D3:4 C3:8 @8 D3:4.~ D3:8~ D3:4~
+1: @9 D3:4 r:8 D3:8 D3:8 F3:8 @10 A3:2.~ @11 A3:4 G3:8 A3:4 G3:8 @12 F3:8 D3:8~ D3:8~ D3:4.~
+1: @13 D3:4 r:8 D3:8 F3:8 A3:8 @14 G3:2.~ @15 G3:4 F3:8 D3:4 C3:8 @16 D3:4.~ D3:8~ D3:4~
+1: @17 D3:8 r:8 r:8 F3:8 F3:8 A3:8 @18 Bb3:2.~ @19 Bb3:4 F3:8 Bb3:4 F3:8 @20 E3:8 E3:8~ E3:8~ E3:4.~
+1: @21 E3:4 r:8 A3:8 A3:8 A3:8 @22 Bb3:2.~ @23 Bb3:4 F3:8 Bb3:4 C4:8 @24 C#4:2.~
+1: @25 C#4:4 r:8 D3:8 D3:8 F3:8 @26 A3:2.~ @27 A3:4 G3:8 A3:4 G3:8 @28 F3:8 D3:8~ D3:8~ D3:4.~
+1: @29 D3:4 r:8 D3:8 F3:8 A3:8 @30 G3:2.~ @31 G3:4 F3:8 D3:4 C3:8 @32 D3:2.~ @33 D3:4. F3:8 F3:8 A3:8 @34 D3:2.~
+1: @35 D3:4. D3:8 D3:8 F3:8 @36 A3:2.~ @37 A3:4 G3:8 A3:4 G3:8 @38 F3:8 D3:8~ D3:8~ D3:4.~
+1: @39 D3:4 r:8 D3:8 F3:8 A3:8 @40 G3:2.~ @41 G3:4 r:8 A3:4. @42 B3:4. A3:4. @43 A3:2.~ @44 A3:4.
+
+[Bass notes]
+1: @1 u:8 u:8 u:8 @2 u:2.~ @3 u:4 u:8 u:4 u:8 @4 u:8 u:8~ u:8~ u:4.~
+1: @5 u:4 r:8 u:8 u:8 u:8 @6 u:2.~ @7 u:4 u:8 u:4 u:8 @8 u:4.~ u:8~ u:4~
+1: @9 u:4 r:8 u:8 u:8 u:8 @10 u:2.~ @11 u:4 u:8 u:4 u:8 @12 u:8 u:8~ u:8~ u:4.~
+1: @13 u:4 r:8 u:8 u:8 u:8 @14 u:2.~ @15 u:4 u:8 u:4 u:8 @16 u:4.~ u:8~ u:4~
+1: @17 u:8 r:8 r:8 u:8 u:8 u:8 @18 Bb2:2.~ @19 Bb2:4 Bb2:8 Bb2:4 Bb2:8 @20 A2:8 A2:8~ A2:8~ A2:4.~
+1: @21 A2:4 r:8 F2:8 G2:8 A2:8 @22 Bb2:2.~ @23 Bb2:4 Bb2:8 Bb2:4 Bb2:8 @24 A2:2.~
+1: @25 A2:4 r:8 u:8 u:8 u:8 @26 u:2.~ @27 u:4 u:8 u:4 u:8 @28 u:8 u:8~ u:8~ u:4.~
+1: @29 u:4 r:8 u:8 u:8 u:8 @30 u:2.~ @31 u:4 u:8 u:4 u:8 @32 u:2.~ @33 u:4. u:8 u:8 u:8 @34 u:2.~
+1: @35 u:4. u:8 u:8 u:8 @36 u:2.~ @37 u:4 u:8 u:4 u:8 @38 u:8 u:8~ u:8~ u:4.~
+1: @39 u:4 r:8 u:8 u:8 u:8 @40 u:2.~ @41 u:4 r:8 u:4. @42 F3:4. A2:4. @43 D3:2.~ @44 D3:4.
