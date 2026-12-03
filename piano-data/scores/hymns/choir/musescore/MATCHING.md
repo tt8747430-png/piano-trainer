@@ -961,3 +961,12 @@ by hand.
   verse 1 sings "ne-în" and verse 2 holds "ne___"; the tenors carry the words, so the Bass part held "ne" over both
   notes and lost "în". With `verse-slurs` a slur both voices of a staff share, under which the mate's words sing on
   in some verse, holds only the verses that hold, and the part takes the mate's words there (`parts.part_words`).
+- **A half note read on the wrong ledger line.** Song 5, bar 19: the tenors' half note stands on the second ledger
+  line above the bass staff (E4, the A chord's fifth), over the basses' C♯4 on the first; written C♯4, the two
+  voices sang one note and the chord lost its fifth. The first compare at page size passed it: read every lower
+  staff's ledger-line heads on an enlarged crop (`heads` named E4/C4 there). The basses' slur in that bar starts on
+  the D4 they share with the tenors, so they write the D4 (not `u:`) and the slur runs from it (`Bass 19 +1/2`).
+- **Words a part takes in order, kept so.** Song 5, bars 12-13: the basses hold D3 under the sopranos' "mă-reș" and
+  move to F♯3 on "te,"; by time (`words-by-time`) verses 2 and 3 lost "mor" and "lău" (no note of theirs is struck
+  there). In order, the three notes sing the three syllables and "te," falls on the chord the sopranos hold, so the
+  song keeps the default.
