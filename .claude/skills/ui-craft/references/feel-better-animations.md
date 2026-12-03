@@ -1,3 +1,5 @@
+> Merged into `ui-craft` from `make-interfaces-feel-better/animations.md` (jakubkrehel/make-interfaces-feel-better 35545ea, MIT; [licence](../LICENSE-jakubkrehel.txt)), verbatim except for the `In this repo` notes and links. Index: [feel-better.md](feel-better.md).
+
 # Animations
 
 Interruptible animations, enter/exit transitions, contextual icon animations, and motion restraint.
@@ -42,6 +44,8 @@ Users change intent mid-interaction. If animations aren't interruptible, the int
 ## Enter Animations: Split and Stagger
 
 Use this pattern for infrequent staged entrances where sequence helps communicate hierarchy, such as the first load of a page hero, success state, or empty state. Break a large container into semantic chunks and animate each individually. Do not stagger routine interactions such as row hovers, keystrokes, or repeated tab changes.
+
+> **In this repo:** no motion on load and no blur; motion confirms an act (`craft-details.md`, rule 4; `DESIGN.md`, Motion). [emil-philosophy.md](emil-philosophy.md#stagger-animations) staggers 30-80ms.
 
 ### Step by Step
 
@@ -182,6 +186,8 @@ Exit animations should be softer and less attention-grabbing than enter animatio
 - Exit duration should be shorter than enter duration (150ms vs 300ms)
 - Use a subtle exit when it preserves spatial context. Remove immediately when motion adds no information, the interaction repeats frequently, or reduced motion is requested.
 
+> **In this repo:** layers close in 150ms (tooltips 100ms), a toast leaves 8 down in 200ms, on the one curve; no blur (`DESIGN.md`, Motion).
+
 ## Contextual Icon Animations
 
 When icons appear or disappear contextually (on hover, on state change), animate them with `opacity`, `scale`, and `blur` rather than just toggling visibility.
@@ -280,11 +286,15 @@ The non-absolute icon (InactiveIcon) defines the layout size. The absolute icon 
 - `filter`: `"blur(4px)"` → `"blur(0px)"`
 - `transition`: `{ type: "spring", duration: 0.3, bounce: 0 }` — **bounce must always be `0`**, never `0.1` or any other value
 
+> **In this repo:** the icon swap uses `scale` and `opacity` only, on `--ease-out` (`DESIGN.md`, Motion: only `transform` and `opacity` move, one curve).
+
 ## Scale on Press
 
 A subtle scale-down on click gives buttons tactile feedback. Always use `scale(0.96)`. Never use a value smaller than `0.95` — anything below feels exaggerated. Use CSS transitions for interruptibility — if the user releases mid-press, it should smoothly return.
 
 Not every button needs this. Add a `static` prop to your button component that disables the scale effect when the motion would be distracting.
+
+> **In this repo:** buttons and chips never move when pressed; only the floating actions keep `active:scale-96` (`DESIGN.md`, Motion).
 
 ### CSS Example
 
@@ -388,6 +398,8 @@ Motion is a budget, not a garnish:
 - **Motion is never the only feedback channel.** Every animated state change also needs a static cue such as color, icon, or label.
 - **Brief and precise beats prominent.** If a shorter, smaller animation communicates the same thing, use it.
 - **Honor reduced-motion preferences.** Preserve the static cue and remove unnecessary movement.
+
+> **In this repo:** colour changes take 200ms (keys 80ms), and under reduced motion every transition is instant (`DESIGN.md`, Motion).
 
 ```css
 /* Good: high-frequency hover gets a minimal transition */

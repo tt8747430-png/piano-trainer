@@ -1,3 +1,5 @@
+> Merged into `ui-craft` from `make-interfaces-feel-better/performance.md` (jakubkrehel/make-interfaces-feel-better 35545ea, MIT; [licence](../LICENSE-jakubkrehel.txt)), verbatim except for the `In this repo` notes and links. Index: [feel-better.md](feel-better.md).
+
 # Performance
 
 Transition specificity and GPU compositing hints.
@@ -86,3 +88,5 @@ This particularly helps when an element is changing `scale`, `rotation`, or movi
 ### When to Skip
 
 Modern browsers are already good at optimizing on their own. Only add `will-change` when you notice first-frame stutter — Safari in particular benefits from it. Don't add it preemptively to every animated element; each extra compositing layer costs memory.
+
+> **In this repo:** `will-change` only on what is animating now (`craft-details.md`, Motion), as [baseline.md](baseline.md#performance) also says; [apple.md §11](apple.md#11-frame-level-smoothness)'s "where motion is imminent" yields.

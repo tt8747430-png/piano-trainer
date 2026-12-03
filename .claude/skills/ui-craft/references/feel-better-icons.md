@@ -1,3 +1,5 @@
+> Merged into `ui-craft` from `make-interfaces-feel-better/icons.md` (jakubkrehel/make-interfaces-feel-better 35545ea, MIT; [licence](../LICENSE-jakubkrehel.txt)), verbatim except for the `In this repo` notes and links. Index: [feel-better.md](feel-better.md).
+
 # Icons
 
 Icon weight, states, sizing, and direction: the details that make icons sit naturally in an interface.
@@ -13,6 +15,8 @@ An icon next to text should carry the same optical weight as the text.
 | Bold (700), or emphasized standalone | `2.5px` |
 
 Use one stroke weight per icon set on a surface. Size inline icons relative to the text's cap height, typically `1em`–`1.25em`.
+
+> **In this repo:** one set, Lucide; colours are `DESIGN.md`'s tokens, not the example values below (`craft-details.md`; `DESIGN.md`, Colors).
 
 ## One SVG, Recolored per State
 
@@ -36,7 +40,7 @@ Use one SVG drawn with `currentColor`; let CSS drive hover, selected, and disabl
 | Outline | Default state: toolbars, list rows, inline with text |
 | Fill | Selected or active state: active tab, toggled bookmark, liked heart |
 
-The swap between variants is a contextual icon animation; use the exact cross-fade values in [animations.md](animations.md).
+The swap between variants is a contextual icon animation; use the exact cross-fade values in [feel-better-animations.md](feel-better-animations.md).
 
 ## Design at Render Size
 

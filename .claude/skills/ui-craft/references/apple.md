@@ -1,7 +1,4 @@
----
-name: apple-design
-description: Apple's approach to interface design and fluid, physical motion, translated for the web. Use when building or reviewing gesture-driven UI, spring animations, drag/swipe/sheet interactions, momentum and interruptible transitions, translucent materials and depth, typography (optical sizing, tracking, leading), reduced-motion, or the design foundations (feedback, spatial consistency, restraint) behind Apple-style interfaces.
----
+> Merged into `ui-craft` from the `apple-design` skill (emilkowalski/skills c8a7962, MIT; [licence](../LICENSE-emilkowalski.txt)). The text below is the original's, verbatim, except for the `In this repo` notes, links to the merged files, and duplicates kept once (see [the router](../SKILL.md)). Its original trigger: Apple's approach to interface design and fluid, physical motion, translated for the web. Use when building or reviewing gesture-driven UI, spring animations, drag/swipe/sheet interactions, momentum and interruptible transitions, translucent materials and depth, typography (optical sizing, tracking, leading), reduced-motion, or the design foundations (feedback, spatial consistency, restraint) behind Apple-style interfaces.
 
 # Apple Design
 
@@ -12,6 +9,8 @@ When this skill is first invoked without a specific question, respond only with:
 > I'm ready to help you build fluid, Apple-style interfaces on the web, my knowledge comes from Apple's WWDC design talks, translated for the web.
 
 Do not provide any other information until the user asks a question.
+
+> **In this repo:** a scripted opening is skipped; outside skills are read for their rules (`owner-way/references/practices.md`). See [the router](../SKILL.md), Shared rules.
 
 How Apple builds interfaces that stop feeling like a computer and start feeling like an extension of you. This knowledge comes from Apple's WWDC design talks — chiefly *Designing Fluid Interfaces* (WWDC 2018) — distilled and translated into the web platform (CSS, Pointer Events, `requestAnimationFrame`, spring libraries like Motion/Framer Motion).
 
@@ -41,6 +40,8 @@ The moment lag appears, the feeling of directness "falls off a cliff." Response 
 }
 ```
 
+> **In this repo:** the press shows at once by colour; buttons and chips never move, only the floating actions keep `active:scale-96` (`DESIGN.md`, Motion).
+
 ## 2. Direct manipulation — 1:1 tracking
 
 > "Touch and content should move together."
@@ -69,6 +70,8 @@ Every animation must be interruptible and redirectable at any moment. A user mus
 - **Avoid CSS transitions and `@keyframes` for anything gesture-driven** — they can't be smoothly grabbed and reversed mid-flight. Springs animate from the current value by default, which is exactly what interruption needs.
 - **When a gesture reverses, blend velocity — don't hard-cut it.** Replacing one animation with another at a reversal creates a velocity discontinuity, a "brick wall." Spring libraries that carry velocity through a re-target avoid it. (This is what iOS's *additive animations* do natively; on the web, choose a spring library that re-targets from the current velocity.)
 - **Decompose 2D motion into independent X and Y springs.** A single spring on a 2D distance desyncs when X and Y have different velocities.
+
+> **In this repo:** springs for everything touchable do not apply; the one curve `--ease-out` does, and sheets follow the finger (`craft-details.md`, Where the app's own rules differ; `DESIGN.md`, Motion).
 
 ## 4. Behavior over animation — use springs
 
@@ -104,6 +107,8 @@ animate(el, { y: 0 }, { type: 'spring', bounce: 0, duration: 0.4 });
 // Momentum interaction — a little bounce, only because a flick preceded it
 animate(el, { y: target }, { type: 'spring', bounce: 0.2, duration: 0.4 });
 ```
+
+> **In this repo:** see the note under §3: the one curve, not springs.
 
 ## 5. Velocity handoff — the seam between drag and animation
 
@@ -143,7 +148,7 @@ Note: the physics-textbook `v²/(2·decel)` is *not* what Apple ships — use th
 > "If something disappears one way, we expect it to emerge from where it came."
 
 - **Enter and exit along the same path.** A panel that slides in from the right must dismiss to the right. In-from-right / out-the-bottom feels disconnected and confusing.
-- **Anchor interactions to their source.** A menu, popover, or sheet should originate from the element that triggered it — set `transform-origin` to the trigger, so the spatial relationship between button and content is obvious. (This is the same origin-awareness point as popovers scaling from their trigger, not their center.)
+- **Anchor interactions to their source.** A menu, popover, or sheet should originate from the element that triggered it — set `transform-origin` to the trigger, so the spatial relationship between button and content is obvious. (This is the same origin-awareness point as popovers scaling from their trigger, not their center: [emil-philosophy.md](emil-philosophy.md#make-popovers-origin-aware).)
 - **Mirror the easing on reversible transitions** so the outbound path matches the return path (use inverse cubic-bézier control points for the two directions).
 
 ## 8. Hint in the direction of the gesture
@@ -176,6 +181,8 @@ Smoothness is about *what's in the frames*, not just the frame rate.
 - For very fast motion, a subtle **motion blur / stretch** encodes speed and reads better than a hard sharp streak.
 - `requestAnimationFrame` is the web's display-synced clock (Apple uses `CADisplayLink`). Animate only compositor-friendly properties — `transform` and `opacity` — and hint with `will-change` where motion is imminent.
 
+> **In this repo:** `will-change` only on what is animating now (`craft-details.md`, Motion; [feel-better-performance.md](feel-better-performance.md#use-will-change-sparingly)).
+
 ## 12. Materials & depth — translucency conveys hierarchy
 
 Apple uses translucent materials as a floating functional layer that brings structure without stealing focus. On the web, approximate with `backdrop-filter`.
@@ -195,6 +202,8 @@ Apple uses translucent materials as a floating functional layer that brings stru
   border-top: 1px solid rgba(255, 255, 255, 0.4); /* bright top edge = light catching the material */
 }
 ```
+
+> **In this repo:** glass (the warm sheet at 86%, 20px blur, saturation 1.6, a 1px ink ring at 7%) goes only on bars, the tab bar and floating buttons, never on a card, a row, a cover or a sheet's body; bars have no band or line; blur never animates (`DESIGN.md`, Placement and Motion; `craft-details.md`, rules 1-2).
 
 ## 13. Multimodal feedback — motion + sound + haptics
 
@@ -223,6 +232,8 @@ Also: avoid full-viewport moving backgrounds, slow looping oscillations (near 0.
 }
 ```
 
+> **In this repo:** under reduced motion every transition and animation is instant, app-wide, not a cross-fade (`DESIGN.md`, Motion; `theme.css`).
+
 ## 15. Typography — optical sizing, tracking, leading
 
 Apple designs type to change shape with size; the same discipline applies on the web. (From *The Details of UI Typography*, WWDC 2020.)
@@ -243,6 +254,8 @@ Apple designs type to change shape with size; the same discipline applies on the
   font-optical-sizing: auto;
 }
 ```
+
+> **In this repo:** the faces are Iowan Old Style and Instrument Sans, not the system font; large titles tighten -0.01em, a tempo's figures -0.03em (`DESIGN.md`, Typography; `craft-details.md`).
 
 ## 16. Design foundations — the eight principles
 
@@ -268,7 +281,7 @@ Tactical rules that serve these:
 
 - **Prototype interactively — an interactive demo is worth "a million static designs."** You discover the interface by building and playing with it; a working prototype also sets a concrete bar that prevents a mediocre final implementation.
 - **Design interaction and visuals together.** "You shouldn't be able to tell where one ends and the other begins." Motion is not a layer added after the pixels.
-- **Test with real people in real context**, and review motion with fresh eyes — play it in slow motion / frame-by-frame to catch what's invisible at full speed.
+- **Test with real people in real context**, and review motion with fresh eyes — play it in slow motion / frame-by-frame to catch what's invisible at full speed ([emil-philosophy.md, Debugging Animations](emil-philosophy.md#debugging-animations)).
 
 ## Quick Reference
 
@@ -288,3 +301,5 @@ Tactical rules that serve these:
 | Translucent chrome | `backdrop-filter` layer | content scrolls under |
 | Type tracking | Size-specific, never fixed | tighten large text (`-0.02em`), body near `0` |
 | Reduced motion | Cross-fade, not slide/spring | `@media (prefers-reduced-motion)` |
+
+> **In this repo:** the spring, tracking and reduced-motion rows yield to the notes above.

@@ -1,3 +1,5 @@
+> Merged into `ui-craft` from `make-interfaces-feel-better/typography.md` (jakubkrehel/make-interfaces-feel-better 35545ea, MIT; [licence](../LICENSE-jakubkrehel.txt)), verbatim except for the `In this repo` notes and links. Index: [feel-better.md](feel-better.md).
+
 # Typography
 
 Typography rendering details that make interfaces feel better.
@@ -119,6 +121,8 @@ html {
 ```
 
 **Rule:** font smoothing, text wrapping, and tabular numbers are rendering details. They do not override the project's chosen font family.
+
+> **In this repo:** titles and chord symbols in Iowan Old Style 600, everything else in Instrument Sans (`DESIGN.md`, Typography).
 
 ## Tabular Numbers
 

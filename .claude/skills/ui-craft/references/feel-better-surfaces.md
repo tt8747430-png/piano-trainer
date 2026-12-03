@@ -1,3 +1,5 @@
+> Merged into `ui-craft` from `make-interfaces-feel-better/surfaces.md` (jakubkrehel/make-interfaces-feel-better 35545ea, MIT; [licence](../LICENSE-jakubkrehel.txt)), verbatim except for the `In this repo` notes and links. Index: [feel-better.md](feel-better.md).
+
 # Surfaces
 
 Border radius, optical alignment, shadows, and image outlines.
@@ -53,6 +55,8 @@ This rule is most useful when nested surfaces are close together. If padding is 
 ```
 
 Mismatched border radii on nested elements is one of the most common things that makes interfaces feel off. Always calculate concentrically.
+
+> **In this repo:** one scale of corners, never written another way (`src/styles/shapes.test.ts`): control 12, card 14, sheet 22, menu 16, thumb 10, tile 8, mark 4, pill; the inner corner is the step nearest the outer radius less the inset (`DESIGN.md`, Shapes; `craft-details.md`).
 
 ## Optical Alignment
 
@@ -119,6 +123,8 @@ Some icons have uneven visual weight. The best fix is adjusting the SVG directly
 For **buttons, cards, and containers** that use a border for depth or elevation, prefer replacing it with a subtle `box-shadow`. Shadows adapt to any background since they use transparency; solid borders don't. This also helps when using images or multiple colors as backgrounds — solid border colors don't work well on backgrounds other than the ones they were designed for.
 
 **Do not apply this to dividers** (`border-b`, `border-t`, side borders) or any border whose purpose is layout separation rather than element depth. Those should stay as borders.
+
+> **In this repo:** cards and buttons in content keep their 1px soft line and never take a shadow; shadows are the `elevation-*` tokens on what floats, and the float shadow does not deepen under a pointer (`DESIGN.md`, Elevation & Depth).
 
 ### Shadow as Border (Light Mode)
 
@@ -221,6 +227,8 @@ Use `outline-black/10` and `outline-white/10` specifically — not `outline-slat
 ## Minimum Hit Area
 
 Interactive elements should prefer a 44×44px hit area for touch or mobile contexts. In dense desktop interfaces, use at least 40×40px. If the visible element is smaller (e.g., a 20×20 checkbox), extend the hit area with a pseudo-element.
+
+> **In this repo:** 44px targets (`DESIGN.md`); 40px at least only in a dense laptop row (`craft-details.md`).
 
 ### CSS Example
 

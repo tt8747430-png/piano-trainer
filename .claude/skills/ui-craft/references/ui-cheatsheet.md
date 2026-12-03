@@ -1,3 +1,5 @@
+> Merged into `ui-craft` from `emil-design-eng/ui-cheatsheet.md` (emilkowalski/skills c8a7962, MIT; [licence](../LICENSE-emilkowalski.txt)), verbatim except for the note under the table.
+
 # UI Cheatsheet
 
 | Problem                            | Solution                                                     |
@@ -13,4 +15,6 @@
 | Dropdown feels sluggish            | `ease-out` under 300ms, never `ease-in`                      |
 | Popover grows from the wrong spot  | `transform-origin` at the trigger (modals stay centered)     |
 | Count reads "1 members"            | Pluralize with `Intl.PluralRules`                            |
+
+> **In this repo:** large titles tighten -0.01em and a tempo's figures -0.03em (`craft-details.md`; `seven-questions`: 2 to 3%); buttons do not scale on press; blur is not animated; counts go through ICU plural rules in en and ru (`craft-details.md`). Details in [emil-philosophy.md](emil-philosophy.md).
 

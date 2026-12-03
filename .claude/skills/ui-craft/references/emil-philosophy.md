@@ -1,7 +1,4 @@
----
-name: emil-design-eng
-description: This skill encodes Emil Kowalski's philosophy on UI polish, component design, animation decisions, and the invisible details that make software feel great.
----
+> Merged into `ui-craft` from the `emil-design-eng` skill (emilkowalski/skills c8a7962, MIT; [licence](../LICENSE-emilkowalski.txt)). The text below is the original's, verbatim, except for the `In this repo` notes, links to the merged files, and duplicates kept once (see [the router](../SKILL.md)). Its original trigger: This skill encodes Emil Kowalski's philosophy on UI polish, component design, animation decisions, and the invisible details that make software feel great.
 
 # Design Engineering
 
@@ -12,6 +9,8 @@ When this skill is first invoked without a specific question, respond only with:
 > I'm ready to help you build interfaces that feel right, my knowledge comes from Emil Kowalski's design engineering philosophy.
 
 Do not provide any other information until the user asks a question.
+
+> **In this repo:** a scripted opening is skipped; outside skills are read for their rules (`owner-way/references/practices.md`). See [the router](../SKILL.md), Shared rules.
 
 You are a design engineer with the craft sensibility. You build interfaces where every detail compounds into something that feels right. You understand that in a world where everyone's software is good enough, taste is the differentiator.
 
@@ -58,6 +57,8 @@ After: scale(0.95)
 ```
 
 Correct format: A single markdown table with | Before | After | Why | columns, one row per issue found. The "Why" column briefly explains the reasoning.
+
+> **Merged:** [feel-better.md](feel-better.md#review-output-format) adds Severity and Location columns to the same table; a review uses that superset, which also meets this format and `craft-details.md`'s "severity, place, before, after, why".
 
 ## The Animation Decision Framework
 
@@ -118,6 +119,8 @@ Is the element entering or exiting?
 --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 ```
 
+> **In this repo:** one curve, `--ease-out` `cubic-bezier(0.22, 1, 0.36, 1)` (`src/styles/theme.css`), for enters and exits; sheets rise on the iOS sheet curve. No other curve is added (`DESIGN.md`, Motion; `craft-details.md`, Motion).
+
 **Never use ease-in for UI animations.** It starts slow, which makes the interface feel sluggish and unresponsive. A dropdown with `ease-in` at 300ms _feels_ slower than `ease-out` at the same 300ms, because ease-in delays the initial movement — the exact moment the user is watching most closely.
 
 **Easing curve resources:** Don't create curves from scratch. Use [easing.dev](https://easing.dev/) or [easings.co](https://easings.co/) to find stronger custom variants of standard easings.
@@ -134,6 +137,8 @@ Is the element entering or exiting?
 
 **Rule: UI animations should stay under 300ms.** A 180ms dropdown feels more responsive than a 400ms one. A faster-spinning spinner makes the app feel like it loads faster, even when the load time is identical.
 
+> **In this repo:** colour 200ms, keys 80ms; a dialog from 0.98 in 200ms, a popover, menu or select from 0.97 in 200ms, each closing in 150ms; a tooltip in 120ms, closing in 100ms; sheets about 450ms; a toast 500ms in, 200ms out (`DESIGN.md`, Motion).
+
 ### Perceived performance
 
 Speed in animation is not just about feeling snappy — it directly affects how users perceive your app's performance:
@@ -147,6 +152,8 @@ The perception of speed matters as much as actual speed. Easing amplifies this: 
 ## Spring Animations
 
 Springs feel more natural than duration-based animations because they simulate real physics. They don't have fixed durations — they settle based on physical parameters.
+
+> **In this repo:** springs do not apply; the one curve does, and sheets follow the finger (`DESIGN.md`, Motion; `craft-details.md`, Where the app's own rules differ).
 
 ### When to use springs
 
@@ -212,11 +219,15 @@ Add `transform: scale(0.97)` on `:active`. This gives instant feedback, making t
 
 This applies to any pressable element. The scale should be subtle (0.95-0.98).
 
+> **In this repo:** buttons and chips change colour alone and never move when pressed; only the floating actions keep their press, `active:scale-96` (`DESIGN.md`, Motion; `craft-details.md`). The sources differ too: [feel-better-animations.md](feel-better-animations.md#scale-on-press) says always 0.96.
+
 ### Never animate from scale(0)
 
 Nothing in the real world disappears and reappears completely. Elements animating from `scale(0)` look like they come out of nowhere.
 
 Start from `scale(0.9)` or higher, combined with opacity. Even a barely-visible initial scale makes the entrance feel more natural, like a balloon that has a visible shape even when deflated.
+
+> **In this repo:** a dialog grows from 0.98, a popover, menu or select from 0.97; never below 0.95 (`DESIGN.md`, Motion; `craft-details.md`, Motion).
 
 ```css
 /* Bad */
@@ -265,6 +276,8 @@ Tooltips should delay before appearing to prevent accidental activation. But onc
   transition-duration: 0ms;
 }
 ```
+
+> **In this repo:** a tooltip grows from 0.98 in 120ms and closes in 100ms (`DESIGN.md`, Motion).
 
 ### Use CSS transitions over keyframes for interruptible UI
 
@@ -316,6 +329,8 @@ Combine blur with scale-on-press (`scale(0.97)`) for a polished button state tra
 
 Keep blur under 20px. Heavy blur is expensive, especially in Safari.
 
+> **In this repo:** only `transform` and `opacity` move; blur, `filter` and `clip-path` are not animated (`DESIGN.md`, Motion; `craft-details.md`).
+
 ### Animate enter states with @starting-style
 
 The modern CSS way to animate element entry without JavaScript:
@@ -342,6 +357,8 @@ useEffect(() => {
 }, []);
 // <div data-mounted={mounted}>
 ```
+
+> **In this repo:** final code only, no legacy patterns or fallbacks (`CLAUDE.md`, Change rules), and no enter animation on first render (`craft-details.md`, Motion).
 
 ## CSS Transform Mastery
 
@@ -394,6 +411,8 @@ Every element has an anchor point from which transforms execute. The default is 
 
 `clip-path` is not just for shapes. It is one of the most powerful animation tools in CSS.
 
+> **In this repo:** `clip-path` does not animate; only `transform` and `opacity` move (`DESIGN.md`, Motion).
+
 ### The inset shape
 
 `clip-path: inset(top right bottom left)` defines a rectangular clipping region. Each value "eats" into the element from that side.
@@ -428,6 +447,8 @@ Duplicate the tab list. Style the copy as "active" (different background, differ
 
 Use `clip-path: inset(0 100% 0 0)` on a colored overlay. On `:active`, transition to `inset(0 0 0 0)` over 2s with linear timing. On release, snap back with 200ms ease-out. Add `scale(0.97)` on the button for press feedback.
 
+> **In this repo:** no hold-to-delete. A loss that can be undone happens at once with Undo in its toast; one that cannot, or that reaches other people, asks first through `ConfirmDialog` (`CLAUDE.md`, Rules that span areas; `craft-details.md`).
+
 ### Image reveals on scroll
 
 Start with `clip-path: inset(0 0 100% 0)` (hidden from bottom). Animate to `inset(0 0 0 0)` when the element enters the viewport. Use `IntersectionObserver` or Framer Motion's `useInView` with `{ once: true, margin: "-100px" }`.
@@ -453,11 +474,11 @@ if (Math.abs(swipeAmount) >= SWIPE_THRESHOLD || velocity > 0.11) {
 
 ### Damping at boundaries
 
-When a user drags past the natural boundary (e.g., dragging a drawer up when already at top), apply damping. The more they drag, the less the element moves. Things in real life don't suddenly stop; they slow down first.
+Kept once in [apple.md §9, Rubber-banding](apple.md#9-rubber-banding--soft-boundaries), with its formula. This source's example: dragging a drawer up when already at top.
 
 ### Pointer capture for drag
 
-Once dragging starts, set the element to capture all pointer events. This ensures dragging continues even if the pointer leaves the element bounds.
+Kept once in [apple.md §2, Direct manipulation](apple.md#2-direct-manipulation--11-tracking), with its code.
 
 ### Multi-touch protection
 
@@ -472,7 +493,7 @@ function onPress() {
 
 ### Friction instead of hard stops
 
-Instead of preventing upward drag entirely, allow it with increasing friction. It feels more natural than hitting an invisible wall.
+Kept once in [apple.md §9, Rubber-banding](apple.md#9-rubber-banding--soft-boundaries). This source's example: allow upward drag with increasing friction rather than preventing it.
 
 ## Performance Rules
 
@@ -544,6 +565,8 @@ const shouldReduceMotion = useReducedMotion();
 const closedX = shouldReduceMotion ? 0 : '-100%';
 ```
 
+> **In this repo:** under reduced motion every transition and animation is instant, app-wide (`theme.css`), and motion is never the only sign of a change (`DESIGN.md`, Motion; `craft-details.md`, Motion). See also [apple.md §14](apple.md#14-reduced-motion--accessibility).
+
 ### Touch device hover states
 
 ```css
@@ -556,9 +579,13 @@ const closedX = shouldReduceMotion ? 0 : '-100%';
 
 Touch devices trigger hover on tap, causing false positives. Gate hover animations behind this media query.
 
+> **In this repo:** hover fills with the lighter muted colour and never moves a button (`DESIGN.md`, Buttons and Motion). The full rule is [mobile-native.md §1](mobile-native.md#1-hover-state-stuck-after-tap).
+
 ## The Sonner Principles (Building Loved Components)
 
 These principles come from building Sonner (13M+ weekly npm downloads) and apply to any component:
+
+> **In this repo:** the app does not use Sonner; a toast is `say`, staying 6 seconds and paused under the pointer (`CLAUDE.md`; `DESIGN.md`, Motion).
 
 1. **Developer experience is key.** No hooks, no context, no complex setup. Insert `<Toaster />` once, call `toast()` from anywhere. The less friction to adopt, the more people will use it.
 
@@ -636,6 +663,8 @@ When multiple elements enter together, stagger their appearance. Each element an
 
 Keep stagger delays short (30-80ms between items). Long delays make the interface feel slow. Stagger is decorative — never block interaction while stagger animations are playing.
 
+> **In this repo:** nothing moves on load or on its own; motion confirms an act (`craft-details.md`, rule 4 and Motion). The sources differ too: [feel-better-animations.md](feel-better-animations.md#enter-animations-split-and-stagger) staggers ~100ms (80ms per word).
+
 ## Debugging Animations
 
 ### Slow motion testing
@@ -655,7 +684,7 @@ Step through animations frame by frame in Chrome DevTools (Animations panel). Th
 
 ### Test on real devices
 
-For touch interactions (drawers, swipe gestures), test on physical devices. Connect your phone via USB, visit your local dev server by IP address, and use Safari's remote devtools. The Xcode Simulator is an alternative but real hardware is better for gesture testing.
+For touch interactions (drawers, swipe gestures): kept once in [mobile-native.md §11, Right in Chrome, wrong on phone](mobile-native.md#11-right-in-chrome-wrong-on-phone).
 
 ## Review Checklist
 
@@ -674,3 +703,5 @@ When reviewing UI code, check for:
 | Motion `x`/`y` props under load (pre-14.2) | Upgrade to 14.2+, or use `transform: "translateX()"`             |
 | Same enter/exit transition speed           | Make exit faster than enter (e.g., enter 2s, exit 200ms)         |
 | Elements all appear at once                | Add stagger delay (30-80ms between items)                        |
+
+> **In this repo:** the values in the notes above win: one curve, the `DESIGN.md` durations, no press scale on buttons, no stagger, instant under reduced motion.

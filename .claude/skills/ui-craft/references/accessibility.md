@@ -1,7 +1,4 @@
----
-name: fixing-accessibility
-description: Audit and fix HTML accessibility issues including ARIA labels, keyboard navigation, focus management, color contrast, and form errors. Use when adding interactive controls, forms, dialogs, or reviewing WCAG compliance.
----
+> Merged into `ui-craft` from the `fixing-accessibility` skill (ibelick/ui-skills 97dea9e, MIT; [licence](../LICENSE-ibelick.txt)). The text below is the original's, verbatim, except for the `In this repo` notes, links to the merged files, and duplicates kept once (see [the router](../SKILL.md)). Its original trigger: Audit and fix HTML accessibility issues including ARIA labels, keyboard navigation, focus management, color contrast, and form errors. Use when adding interactive controls, forms, dialogs, or reviewing WCAG compliance.
 
 **In a loop** (`owner-way`, Loops and refactors): what this skill calls a report is one line inside the turn, and the next item starts with the next tool call; it never ends the turn and never becomes a closing report.
 
@@ -11,10 +8,10 @@ Fix accessibility issues.
 
 ## how to use
 
-- `/fixing-accessibility`
+- `/ui-craft accessibility` ([this file](accessibility.md))
   Apply these constraints to any UI work in this conversation.
 
-- `/fixing-accessibility <file>`
+- `/ui-craft accessibility <file>`
   Review the file against all rules below and report:
   - violations (quote the exact line or snippet)
   - why it matters (one short sentence)
@@ -101,11 +98,15 @@ Reference these guidelines when:
 - disabled states must not rely on color alone
 - do not remove focus outlines without a visible replacement
 
+> **In this repo:** focus is one 3px deep-sky outline 2px off, from `theme.css`, never restated (`DESIGN.md`, Buttons; `craft-details.md`, rule 6).
+
 ### 8. media and motion (low-medium)
 
 - images must have correct alt text (meaningful or empty)
 - videos with speech should provide captions when relevant
 - respect prefers-reduced-motion for non-essential motion
+
+> **In this repo:** under reduced motion every transition and animation is instant, app-wide (`DESIGN.md`, Motion).
 - avoid autoplaying media with sound
 
 ### 9. tool boundaries (critical)

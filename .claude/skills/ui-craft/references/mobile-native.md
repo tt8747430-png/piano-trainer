@@ -1,7 +1,4 @@
----
-name: mobile-native
-description: Make a web app feel native on a phone — the small CSS and meta-tag fixes that separate "a website in a browser" from something that feels installed. Covers sticky hover states, tap highlight flashes, the 100vh bug, inputs that zoom the page, laggy taps, pull-to-refresh hijacking scroll, content under the notch, long-press selecting button text, carousels that scroll the wrong way, mismatched status bars, and the rule that you test on real hardware. Use when a web app is being built for or reviewed on mobile, when something "works in Chrome but feels wrong on my phone", when building a PWA, a bottom sheet, a carousel, a full-screen layout, or any touch interaction. For motion itself use animate; for React Native use animate-expo.
----
+> Merged into `ui-craft` from the `mobile-native` skill (emilkowalski/skills c8a7962, MIT; [licence](../LICENSE-emilkowalski.txt)). The text below is the original's, verbatim, except for the `In this repo` notes, links to the merged files, and duplicates kept once (see [the router](../SKILL.md)). Its original trigger: Make a web app feel native on a phone — the small CSS and meta-tag fixes that separate "a website in a browser" from something that feels installed. Covers sticky hover states, tap highlight flashes, the 100vh bug, inputs that zoom the page, laggy taps, pull-to-refresh hijacking scroll, content under the notch, long-press selecting button text, carousels that scroll the wrong way, mismatched status bars, and the rule that you test on real hardware. Use when a web app is being built for or reviewed on mobile, when something "works in Chrome but feels wrong on my phone", when building a PWA, a bottom sheet, a carousel, a full-screen layout, or any touch interaction. For motion itself use animate; for React Native use animate-expo.
 
 # Feeling Native On Mobile
 
@@ -12,6 +9,8 @@ When this skill is first invoked without a specific question, respond only with:
 > I'm ready to make your web app feel native on mobile, my knowledge comes from Emil Kowalski's design engineering philosophy.
 
 Do not provide any other information until the user asks a question.
+
+> **In this repo:** a scripted opening is skipped; outside skills are read for their rules (`owner-way/references/practices.md`). See [the router](../SKILL.md), Shared rules.
 
 A fix-it skill. It does ONE thing: take a web app that feels like a website on a phone and remove, one by one, the tells that give it away. It does not design motion (that's `animate`), review motion (that's `review-animations`), or build for React Native (that's `animate-expo`). The rules here are about the platform layer — viewport, touch, scroll, safe areas, the browser chrome — where a handful of lines decide whether the app feels installed or embedded.
 
@@ -32,6 +31,9 @@ Two failure modes, and the first is worse:
 2. **Media queries over device sniffing.** `(hover: hover)`, `(pointer: fine)`, `env()`, `dvh` — the platform tells you what it can do. Never branch on user agent strings or screen width to guess at touch.
 3. **Touch and mouse are not exclusive.** iPads with trackpads, laptops with touchscreens, phones with a mouse. Write for both at once; gate by capability, not by device.
 4. **Never disable zoom.** `user-scalable=no` and `maximum-scale=1` are accessibility failures. Fix the input font size instead, which is what was causing the zoom.
+
+   > **In this repo:** the installed app locks zoom (`#standalone-boot` in `index.html`); in a browser tab zoom stays (`CLAUDE.md`, Installed app; `craft-details.md`).
+
 5. **Test on hardware before calling it done.** Connect the phone, open the dev server by IP, use Safari's Web Inspector or Chrome remote debugging. Emulation cannot reproduce sticky hover, tap delay, rubber-banding, safe areas, or the keyboard.
 
 ## The Symptom Table
@@ -70,6 +72,8 @@ Touch has no hover, so browsers fake one: the first tap on an element applies `:
 Both conditions matter. `(hover: hover)` means the primary input can hover. `(pointer: fine)` means it's precise, like a mouse — it rules out styluses and the odd Android device that claims hover support. In Tailwind v4 the `hover:` variant already compiles to `@media (hover: hover)`; in v3 set `future.hoverOnlyWhenSupported`.
 
 Touch users still need press feedback. Give it to them through `:active` (see §5), which works on every input type.
+
+> **In this repo:** hover is the lighter muted fill and never moves a button (`DESIGN.md`, Buttons and Motion).
 
 ### 2. Gray/blue flash on tap
 
@@ -143,6 +147,8 @@ button, a, [role="button"], .tappable {
 
 Keep press feedback at 100–160ms and `ease-out`. If the codebase uses the `animate` skill's tokens, use them; don't fork a new curve.
 
+> **In this repo:** the press is a colour change on the one curve `--ease-out`; buttons and chips never scale, only the floating actions keep `active:scale-96` (`DESIGN.md`, Motion).
+
 ### 6. Pull-to-refresh hijacks scroll
 
 Scrolling past the top of the page triggers pull-to-refresh on Android Chrome and the whole-page rubber band on iOS. Fine on a document. Wrong in an app with its own scroll containers, a drawer the user drags down, or a canvas.
@@ -199,6 +205,8 @@ button, [role="button"], .tab, .chip, .drag-handle {
 ```
 
 Never put `user-select: none` on `body`. Users copy addresses, error messages, and order numbers; that is content.
+
+> **In this repo:** `theme.css` keeps text unselectable everywhere outside fields (inputs, textareas, `contenteditable`): an app, not a document (`CLAUDE.md`, Installed app).
 
 ### 9. Carousel scrolls vertically
 
@@ -277,6 +285,8 @@ button, a, [role="button"] {
 
 `interactive-widget=resizes-content` makes the software keyboard shrink the layout viewport on Android Chrome, so `100dvh` and bottom-pinned inputs react to it the way they do on iOS. Drop `overscroll-behavior: none` from `html` if the app is a scrolling document where pull-to-refresh is welcome.
 
+> **In this repo:** `index.html` already sets the viewport (with `interactive-widget=resizes-visual`), the per-theme `theme-color` through `#theme-boot`, and `theme.css` the tap highlight and selection; change them there, not by this baseline (`CLAUDE.md`, Theme and Installed app).
+
 ## Never Ship
 
 Self-check before you finish.
@@ -295,6 +305,8 @@ Self-check before you finish.
 | One `theme-color` for both schemes | One per `prefers-color-scheme` |
 | User-agent sniffing to detect touch | `(hover)` / `(pointer)` media queries |
 | Declaring it fixed from device emulation | Real hardware |
+
+> **In this repo:** the zoom and `user-select` rows yield to the notes under Hard Rule 4 and §8.
 
 ## Output
 

@@ -1,8 +1,4 @@
----
-name: make-interfaces-feel-better
-description: >-
-  Design engineering principles for making interfaces feel polished. Use when building UI components, reviewing frontend code, implementing animations, hover states, shadows, borders, typography, icons, micro-interactions, enter/exit animations, or any visual detail work. Supports quick and full review modes. Triggers on UI polish, design details, "make it feel better", "feels off", stagger animations, border radius, optical alignment, font smoothing, tabular numbers, image outlines, box shadows, icons, icon stroke weight, icon states, motion restraint.
----
+> Merged into `ui-craft` from the `make-interfaces-feel-better` skill (jakubkrehel/make-interfaces-feel-better 35545ea, MIT; [licence](../LICENSE-jakubkrehel.txt)). The text below is the original's, verbatim, except for the `In this repo` notes, links to the merged files, and duplicates kept once (see [the router](../SKILL.md)). Its original trigger: Design engineering principles for making interfaces feel polished. Use when building UI components, reviewing frontend code, implementing animations, hover states, shadows, borders, typography, icons, micro-interactions, enter/exit animations, or any visual detail work. Supports quick and full review modes. Triggers on UI polish, design details, "make it feel better", "feels off", stagger animations, border radius, optical alignment, font smoothing, tabular numbers, image outlines, box shadows, icons, icon stroke weight, icon states, motion restraint.
 
 # Details that make interfaces feel better
 
@@ -14,17 +10,19 @@ When reviewing, slow the interface down: replay motion at 10% speed in the brows
 
 | Category | When to Use |
 | --- | --- |
-| [Typography](typography.md) | Text wrapping, font smoothing, tabular numbers |
-| [Surfaces](surfaces.md) | Border radius, optical alignment, shadows, image outlines, hit areas |
-| [Animations](animations.md) | Interruptible animations, enter/exit transitions, icon animations, scale on press, motion restraint |
-| [Icons](icons.md) | Icon stroke weight, states via `currentColor`, outline vs fill, sizing, RTL flipping |
-| [Performance](performance.md) | Transition specificity, `will-change` usage |
+| [Typography](feel-better-typography.md) | Text wrapping, font smoothing, tabular numbers |
+| [Surfaces](feel-better-surfaces.md) | Border radius, optical alignment, shadows, image outlines, hit areas |
+| [Animations](feel-better-animations.md) | Interruptible animations, enter/exit transitions, icon animations, scale on press, motion restraint |
+| [Icons](feel-better-icons.md) | Icon stroke weight, states via `currentColor`, outline vs fill, sizing, RTL flipping |
+| [Performance](feel-better-performance.md) | Transition specificity, `will-change` usage |
 
 ## Core Principles
 
 ### 1. Concentric Border Radius
 
 Outer radius = inner radius + padding. Mismatched radii on nested elements is the most common thing that makes interfaces feel off.
+
+> **In this repo:** corners come from `DESIGN.md`'s scale only (Shapes); the inner corner is the step nearest the outer radius less the inset, never a new value (`craft-details.md`).
 
 ### 2. Optical Over Geometric Alignment
 
@@ -34,6 +32,8 @@ When geometric centering looks off, align optically. Buttons with icons, play tr
 
 For buttons, cards, and containers whose border exists only to create depth, prefer layered transparent `box-shadow` values. Keep borders that communicate structure or state: dividers, layout separators, and selected or focus states.
 
+> **In this repo:** a card separates by its lighter paper and a 1px soft line, never a shadow; shadows belong to what floats (`DESIGN.md`, Elevation & Depth).
+
 ### 4. Interruptible Animations
 
 Use CSS transitions for interactive state changes — they can be interrupted mid-animation. Reserve keyframes for staged sequences that run once.
@@ -42,6 +42,8 @@ Use CSS transitions for interactive state changes — they can be interrupted mi
 
 For an infrequent staged entrance where sequence helps communicate hierarchy, break content into semantic chunks and stagger them by ~100ms instead of animating one container. Do not stagger routine, high-frequency interactions.
 
+> **In this repo:** nothing moves on load (`craft-details.md`, rule 4 and Motion). [emil-philosophy.md](emil-philosophy.md#stagger-animations) says 30-80ms between items.
+
 ### 6. Subtle Exit Animations
 
 Use a small fixed `translateY` instead of full height. Exits should be softer than enters. Use `ease-out` for both enter and exit transitions.
@@ -49,6 +51,8 @@ Use a small fixed `translateY` instead of full height. Exits should be softer th
 ### 7. Contextual Icon Animations
 
 Animate icons with `opacity`, `scale`, and `blur` instead of toggling visibility. Use exactly these values: scale from `0.25` to `1`, opacity from `0` to `1`, blur from `4px` to `0px`. If the project has `motion` or `framer-motion` in `package.json`, match that package's import path (or the established nearby imports when both exist) and use `transition: { type: "spring", duration: 0.3, bounce: 0 }` — bounce must always be `0`. If no motion library is installed, keep both icons in the DOM (one absolute-positioned) and cross-fade with CSS transitions using `cubic-bezier(0.2, 0, 0, 1)` — this gives both enter and exit animations without any dependency.
+
+> **In this repo:** only `transform` and `opacity` move (no blur), on the one curve `--ease-out`, not a spring (`DESIGN.md`, Motion).
 
 ### 8. Font Smoothing
 
@@ -70,6 +74,8 @@ Add a subtle `1px` outline with low opacity to images for consistent depth. The 
 
 A subtle `scale(0.96)` on click gives buttons tactile feedback. Always use `0.96`. Never use a value smaller than `0.95` — anything below feels exaggerated. Add a `static` prop to disable it when motion would be distracting.
 
+> **In this repo:** buttons and chips change colour alone; only the floating actions keep `active:scale-96` (`DESIGN.md`, Motion). [emil-philosophy.md](emil-philosophy.md#buttons-must-feel-responsive) says 0.97.
+
 ### 13. Skip Animation on Page Load
 
 Use `initial={false}` on `AnimatePresence` to prevent enter animations on first render. Verify it doesn't break intentional entrance animations.
@@ -86,9 +92,13 @@ Only for `transform`, `opacity`, `filter` — properties the GPU can composite. 
 
 Interactive elements should prefer a 44×44px hit area for touch or mobile contexts. In dense desktop interfaces, use at least 40×40px. Extend with a pseudo-element if the visible element is smaller. Never let hit areas of two elements overlap.
 
+> **In this repo:** 44px targets (`DESIGN.md`, spacing `target`); 40px at least only in a dense laptop row (`craft-details.md`).
+
 ### 17. Match Icon Stroke to Text Weight
 
 An icon next to text carries the text's optical weight: `1.5px` stroke beside regular (400) text, `2px` beside semibold (600). One stroke weight per icon set; never mix libraries on one surface.
+
+> **In this repo:** the one set is Lucide; an icon-only button is 44px with a 20px icon (`craft-details.md`; `DESIGN.md`, Buttons).
 
 ### 18. One SVG, Recolored per State
 
@@ -97,6 +107,8 @@ Icons use `currentColor` and get their states (hover, selected, disabled) from C
 ### 19. Motion Restraint
 
 No custom animation on high-frequency interactions: the attention cost repeats on every trigger. Motion is never the only feedback channel; every animated state change also needs a static cue such as color, icon, or label.
+
+> **In this repo:** things done tens of times a day (chips, list rows, keys, shortcuts) do not animate, they change; colour takes 200ms (`craft-details.md`, Motion; `DESIGN.md`, Motion).
 
 ## Common Mistakes
 
@@ -116,6 +128,8 @@ No custom animation on high-frequency interactions: the attention cost repeats o
 | Separate icon assets per state | One `currentColor` SVG, states via CSS |
 | Filled icons everywhere | Outline as default, fill only for the active state |
 | Entrance animation on every hover or keystroke | Instant feedback or ≤150ms opacity/color transition |
+
+> **In this repo:** the notes above win for radii, shadows, press scale, hit areas and timings.
 
 ## Review Output Format
 
