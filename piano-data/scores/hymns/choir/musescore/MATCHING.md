@@ -747,3 +747,11 @@ by hand.
   word the score sets at one moment on two staves once (`parts.marks`).
 - **A print numbered in an older count.** Men's 20's print heads it "18"; the collection numbers it 20 (its folder,
   the songs before and after it): the title keeps the collection's number.
+- **A unison inside a beam written `u:`.** Men's 22, bars 7, 12 and 17: the lower voice's last eighth (or dotted
+  eighth) is the upper's note, printed on one head with both stems and beamed in each voice; written `u:`, the lower
+  voice lost the note and its beam, its other eighth drawn flagged. Where the shared note is part of a beam, the
+  lower voice writes its pitch (MuseScore draws the one head), as where a slur ends on it.
+- **Two voices of a staff with their own words, on two lines.** Men's 22's refrain (bars 1-7) sets the first tenors'
+  words on the first line and the second tenors' answer ("Prin har, Prin har," "În dar,") on the second, both under
+  the treble staff: the second tenors' words are their line 2 (`[Tenor 2]` with `2:`), and each part takes the
+  rest from the voice it moves with.

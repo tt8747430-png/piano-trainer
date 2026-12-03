@@ -1,0 +1,63 @@
+# From "22. Prin har mântuit.pdf" (a scan of one page, no text layer, no MuseScore file in any folder): every voice
+# written in from the sheet, each head read against its staff's own lines in enlarged crops and checked against the
+# harmony. The tenors are printed on a plain treble, read with the house's 8 below; the 8 over the bass clef is
+# stray (the men sing at plain bass-clef pitch). Bars 1-9 are sung after each verse (Fine at bar 9, D.C. al Fine at
+# bar 19). In bars 1-7 the second tenors' own words stand on the second line and the basses' under their staff, as
+# printed.
+title: 22. Prin har mântuit
+subtitle: (Efeseni C. 2-8)
+lyricist: Müller Cristiansen
+composer: Müller Cristiansen
+footer: Biserica Maranata Nürnberg/Fürth
+show-names: Tenor1/Tenor2, Bariton/Bas
+show-tempo
+tempo: 100
+key: D
+time: 4/4
+bar-numbers: every
+beams
+systems: 1 6 11 16
+text: 9 above Fine
+text: 19 above D.C. al Fine
+slur: Tenor 2 11+1/2 +1/8, Baritone 11+1/2 +1/8, Tenor 2 16+1/2 +1/8, Baritone 16+1/2 +1/8
+
+[Tenor 1]
+1: @1 Prin @2 har, @3 prin har, am @4 fost mân -- tu -- iți prin @5 har. @7 în dar, via -- ță @8 El ne'a dat în @9 dar.
+1: @10 1.Prin cre -- din -- ță, @11 prin cre -- din _ -- ță, @12 Și a -- ceas -- ta nu vi -- ne @13 de la @14 noi.
+1: @15 Dum -- ne -- zeu prin @16 po -- că -- in _ -- ță, @17 ne'a năs -- cut din El să fim @18 oa -- meni @19 noi.
+2: @10 2.Mul -- țu -- mi -- re, @11 mul -- țu -- mi _ -- re, @12 Pen -- tru da -- rul mă -- reț ve -- @13 nit de @14 sus.
+2: @15 Cu iu -- bi -- re @16 în slu -- ji _ -- re, @17 Ți -- e ne în -- chi -- năm slă -- @18 vit I -- @19 sus.
+
+[Tenor 2]
+2: @2 Prin har, Prin @3 har, @5 * În @6 dar, În @7 dar,
+
+[Bass]
+1: @2 Prin har, @3 prin har, @6 În dar, @7 în dar,
+
+[Tenor 1 notes]
+1: @1 r:4 r:4 r:4 A3:4 @2 D4:2. r:4 @3 r:4 D4:4 D4:4 A3:4 @4 D4:4 D4:8. E4:16 F#4:4 D4:4 @5 E4:2. r:4
+1: @6 r:4 D4:4 D4:4 r:4 @7 r:4 D4:4 D4:4 F#4:8. G4:16 @8 F#4:4 E4:4 D4:4 C#4:4 @9 D4:2. r:4
+1: @10 D4:4 C#4:4 B3:4 G4:4 @11 F#4:4 E4:4 F#4:8 E4:8 D4:4 @12 C#4:8 D4:8 E4:4 E4:8. E4:16 D4:8 A3:8
+1: @13 D4:2 E4:2 @14 F#4:2. r:4 @15 D4:4 C#4:4 B3:4 G4:4 @16 F#4:4 E4:4 F#4:8 E4:8 D4:4
+1: @17 C#4:8 D4:8 E4:4 E4:8. E4:16 D4:8 A3:8 @18 F#4:2 E4:2 @19 D4:2. r:4
+
+[Tenor 2 notes]
+1: @1 r:4 r:4 r:4 x:4 @2 r:4 A3:4 A3:4 A3:4 @3 A3:2. u:4 @4 A3:4 A3:8. C#4:16 D4:4 A3:4 @5 C#4:2. D4:4
+1: @6 B3:2. D4:4 @7 A3:2. D4:8. D4:16 @8 D4:4 B3:4 A3:4 A3:4 @9 A3:2. r:4
+1: @10 u:4 u:4 u:4 D4:4 @11 D4:4 C#4:4 D4:8 C#4:8 A3:4 @12 A3:8 B3:8 C#4:4 C#4:8. C#4:16 B3:8 A3:8
+1: @13 A3:2 C#4:2 @14 D4:2. r:4 @15 u:4 u:4 u:4 D4:4 @16 D4:4 C#4:4 D4:8 C#4:8 A3:4
+1: @17 A3:8 B3:8 C#4:4 C#4:8. C#4:16 B3:8 A3:8 @18 D4:2 C#4:2 @19 A3:2. r:4
+
+[Baritone notes]
+1: @1 r:4 r:4 r:4 A3:4 @2 F#3:2. A3:4 @3 G3:2. A3:4 @4 F#3:4 F#3:8. G3:16 A3:4 F#3:4 @5 G3:2. r:4
+1: @6 r:4 G3:4 G3:4 r:4 @7 r:4 F#3:4 F#3:4 A3:8. B3:16 @8 A3:4 G3:4 F#3:4 E3:4 @9 F#3:2. r:4
+1: @10 D4:4 C#4:4 B3:4 B3:4 @11 A3:4 A3:4 A3:8 G3:8 F#3:4 @12 E3:8 F#3:8 G3:4 G3:8. G3:16 F#3:8 E3:8
+1: @13 F#3:2 G3:2 @14 A3:2. r:4 @15 D4:4 C#4:4 B3:4 B3:4 @16 A3:4 A3:4 A3:8 G3:8 F#3:4
+1: @17 E3:8 F#3:8 G3:4 G3:8. G3:16 F#3:8 E3:8 @18 A3:2 G3:2 @19 F#3:2. r:4
+
+[Bass notes]
+1: @1 r:4 r:4 r:4 x:4 @2 r:4 D3:4 D3:4 r:4 @3 r:4 G2:4 G2:4 u:4 @4 D3:4 D3:8. C#3:16 D3:4 D3:4 @5 A2:2. r:4
+1: @6 r:4 G2:4 G2:4 r:4 @7 r:4 D3:4 D3:4 A3:8. G3:16 @8 D3:4 A2:4 A2:4 A2:4 @9 D3:2. r:4
+1: @10 u:4 u:4 u:4 G3:4 @11 D3:4 A2:4 A2:4 D3:4 @12 A2:8 A2:8 A2:4 C#3:8. E3:16 D3:8 C#3:8
+1: @13 D3:2 A2:2 @14 D3:2. r:4 @15 u:4 u:4 u:4 G3:4 @16 D3:4 A2:4 A2:4 D3:4
+1: @17 A2:8 A2:8 A2:4 C#3:8. E3:16 D3:8 C#3:8 @18 D3:2 A2:2 @19 D3:2. r:4
