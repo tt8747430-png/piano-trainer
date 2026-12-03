@@ -44,8 +44,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     bar-numbers: every                 a number over every bar (`2`: every second; by default only at a line's start)
     bar-number-style: 6 upright        the bar numbers' size in points and slant (upright, italic), as the sheet
                                        prints them (the house's are its file's own; Casatorie's MuseScore 2 prints)
-    bar-one-unnumbered                 bar 1 (after a pickup) printed without its number, as a MuseScore 2 sheet
-                                       numbers every bar but the first (Casatorie)
+    unnumbered: 1                      bars printed without their number: bar 1 after a pickup, as a MuseScore 2
+                                       sheet numbers every bar but the first (Casatorie); a bar after a line that
+                                       starts mid-bar (`split:`), which a sheet numbering lines leaves bare (song 11)
     solo: Duet 1, Duet 2               voices on a staff of their own above the choir (a duet or a solo), their
                                        notes in `[Duet 1 notes]` blocks (as the choir's), the staff hidden in the
                                        lines where they rest, a part for each
@@ -299,8 +300,8 @@ def read(song_dir):
                                       text=' '.join(words[2 + len(flags):])))
         elif key == 'bracket':
             spec['bracket'] = True
-        elif key == 'bar-one-unnumbered':
-            spec['bar_one_unnumbered'] = True
+        elif key == 'unnumbered':
+            spec['unnumbered'] = {int(n) for n in value.replace(',', ' ').split()}
         elif key == 'verse-labels':
             spec['verse_labels'] = dict((int(n), t.strip()) for n, t in (v.strip().split(None, 1) for v in value.split(',')))
         elif key == 'show-names':

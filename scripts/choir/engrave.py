@@ -247,13 +247,19 @@ def layout_mscx(score, spec):
     first = staffs[0]
     measures = first.findall('Measure')
     nums = bar_numbers(measures, spec.get('count_pickup'))
-    if spec.get('bar_one_unnumbered'):
-        for m, n in zip(measures, nums):
-            if n == 1:
-                mode = ET.Element('measureNumberMode')
-                mode.text = '2'  # hidden
-                m.insert(0, mode)
-                break
+    for bar in spec.get('doubles', []):
+        # a double bar before a repeat's start, which the MusicXML import drops (song 11's bars 18, 45, 65)
+        k = max(i for i, n in enumerate(nums) if n == bar)
+        for st in staffs:
+            m = st.findall('Measure')[k]
+            if m.find('voice/BarLine') is None:
+                bl = ET.SubElement(m.find('voice'), 'BarLine')
+                ET.SubElement(bl, 'subtype').text = 'double'
+    for m, n in zip(measures, nums):
+        if n in spec.get('unnumbered', ()):
+            mode = ET.Element('measureNumberMode')
+            mode.text = '2'  # hidden
+            m.insert(0, mode)
     if spec.get('count_pickup'):
         # The pickup counts as bar 1; a split bar later on stays uncounted.
         for st in staffs:

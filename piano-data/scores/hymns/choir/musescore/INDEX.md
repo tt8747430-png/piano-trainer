@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 116 | 103 | 7 | 0 | 6 | 0 | 0 | 0 |
+| Mixed choir | 116 | 104 | 7 | 0 | 5 | 0 | 0 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -138,7 +138,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 |  | Casatorie/Domnul nostru cel bun | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Casatorie/Har ceresc | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Casatorie/O Doamne Te rugam (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 3 | 1 |  | – |
-|  | Colinde/(11.)Slava Lui Dumnezeu (1 subfolders) | Single voices only, no full score | – | – | – | – | Soprano, Alto, Tenor, Bass | 1 |  |  | – |
+|  | Colinde/(11.)Slava Lui Dumnezeu | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Colinde/Aleluia | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
 |  | Colinde/Bucurați-vă de vestea bună | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
 |  | Colinde/O noapte sfanta, binecuvantata | Single voices only, no full score | – | – | – | – | Alto | 1 |  |  | – |

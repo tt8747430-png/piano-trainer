@@ -517,7 +517,7 @@ by hand.
   slur ends on such a note the lower voice is written out (bar 18's altos), elsewhere `u:`.
 - **A pickup the file counts, a bar 1 the sheet leaves bare.** Casatorie's "Domnul nostru Cel bun" (a MuseScore 2
   print) starts with a half-bar pickup and numbers every bar from 2: built as it was, the pickup counted as bar 1 and
-  every line broke a bar late. `pickup` with `systems: 0 …`, and `bar-one-unnumbered` hides the "1" over the first
+  every line broke a bar late. `pickup` with `systems: 0 …`, and `unnumbered: 1` hides the "1" over the first
   full bar, in every part too.
 - **A pickup of an odd length, its rests in the file.** Casatorie's "Har ceresc" (a MuseScore 2 file) holds its
   pickup as a whole bar of rests and three notes, its last bar filled out and one empty bar after: the sheet's pickup
@@ -535,3 +535,21 @@ by hand.
   "Har ceresc" and "Domnul nostru Cel bun" came out in italics at 10 pt where their sheets print them small and
   upright, as "O, Doamne, Te rugăm" did by its file. Compare the numbers' size and slant too, and set them with
   `bar-number-style: 6 upright` (Casatorie's three MuseScore 2 prints).
+- **One-voice files written as piano scores.** Colinde's "(11.)Slava lui Dumnezeu" has only a Finale print and four
+  files, each a two-staff piano score holding one voice with no words, counting the pickup as bar 1 and writing the
+  men an octave high. The builder cannot split them: every voice went into `[Voice notes]` at the sheet's bar
+  numbers, unisons as `u:`, and the sheet checked bar by bar against them. It differs three times: the sopranos'
+  bar 70 (the file copies the altos'), the men's bar 30 (D B D where verse 1 and the sheet sing D A D), and the
+  basses' bars 23, 50 and 70 (B2 on the sheet, an octave under the tenors).
+- **A bar split over a line, numbered by lines.** The same sheet breaks bars 9 and 31 over a line's end (`split:`)
+  and numbers only whole lines, so the bars after them (10, 32) carry no number: `unnumbered: 10 32` (one key with
+  bar 1's case, `unnumbered: 1`, which replaced `bar-one-unnumbered`).
+- **A 6/8 bar of rest as a dotted half.** An entered rest filling its bar printed as a dotted half rest; the sheet
+  prints the bar rest. A rest that fills its bar is now the bar rest (`sheet.notes_xml`).
+- **A double bar before a repeat lost.** `double:` at bars 18, 45 and 65 printed nothing: the MusicXML import drops a
+  double bar where the next bar opens a repeat. The builder writes it into the score after the import.
+- **A hold written over a tie.** "ste _ -- le" and "tori _ au" held the syllable over the note after the tie: a tied
+  note takes no syllable, so the hold is the tie itself and no `_` is written.
+- **Slurs that end on a unison.** The altos' and basses' slurs in bars 26, 53 and 73 end on a note they share with
+  the voice above: written out there, as in "Cantarea cantarilor". A `slur:` length runs to the start of the note
+  it ends on (B. then A: `+3/8`, not `+1/2`).

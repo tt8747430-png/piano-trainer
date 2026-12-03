@@ -391,6 +391,7 @@ def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=
     tied = False
     time = next(a.find('time') for a in part.iter('attributes') if a.find('time') is not None)
     beat = Fraction(4, int(time.findtext('beat-type')))
+    bar_time = Fraction(4 * int(time.findtext('beats')), int(time.findtext('beat-type')))
     for bar, notes in note_tokens(block['verses'].get(1, [])):
         # beamed as MuseScore groups them (a sung bar is flagged later, unless the sheet beams it)
         groups = beam_groups(notes, beat, int(time.findtext('beats')), by_beat)
@@ -434,9 +435,13 @@ def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=
             if nd['tie']:
                 ET.SubElement(el, 'tie', type='start')
             ET.SubElement(el, 'voice').text = voice
-            ET.SubElement(el, 'type').text = TYPES[nd['length']]
-            for _ in range(nd['dots']):
-                ET.SubElement(el, 'dot')
+            if nd['pitch'] is None and len(notes) == 1 and duration(nd) == bar_time:
+                # a rest through the whole bar: the bar rest, centred, as printed (a 6/8 bar's, not a dotted half)
+                el.find('rest').set('measure', 'yes')
+            else:
+                ET.SubElement(el, 'type').text = TYPES[nd['length']]
+                for _ in range(nd['dots']):
+                    ET.SubElement(el, 'dot')
             if nd['triplet']:
                 tm = ET.SubElement(el, 'time-modification')
                 ET.SubElement(tm, 'actual-notes').text = '3'

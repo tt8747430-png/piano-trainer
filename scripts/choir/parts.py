@@ -277,7 +277,7 @@ def layout(main_staff, part_staff):
             pm.remove(b)
         for i, b in enumerate(mm.findall('LayoutBreak')):
             pm.insert(i, copy.deepcopy(b))
-        # a bar's number hidden or shown as the score's (`bar-one-unnumbered`)
+        # a bar's number hidden or shown as the score's (`unnumbered`)
         for b in pm.findall('measureNumberMode'):
             pm.remove(b)
         for b in mm.findall('measureNumberMode'):

@@ -14,7 +14,7 @@ slur: Bass 6 +3/16
 systems: 0 4 9 13
 bar-numbers: every
 bar-number-style: 6 upright
-bar-one-unnumbered
+unnumbered: 1
 show-names: S/A, T/B
 
 [Soprano]
