@@ -341,7 +341,7 @@ def system_marks(main_staff, part_staff):
             pv.insert(i, bare(el))
 
 
-MARKS = ('Dynamic', 'StaffText', 'SystemText', 'Fermata')
+MARKS = ('Dynamic', 'StaffText', 'SystemText', 'RehearsalMark', 'Fermata')
 
 
 def marks_of(staff, voice):
@@ -363,8 +363,8 @@ def marks_of(staff, voice):
 
 
 def marks(main_staffs, part_staff, track):
-    """The part's marks as the score's: the dynamics, hairpins and texts printed for the system (the top staff's,
-    and its own staff's), and the fermatas over its own voice or printed once for its staff."""
+    """The part's marks as the score's: the dynamics, hairpins, texts and rehearsal marks printed for the system
+    (the top staff's, and its own staff's), and the fermatas over its own voice or printed once for its staff."""
     for v in part_staff.iter('voice'):
         for el in list(v):
             if el.tag in MARKS or (el.tag == 'Spanner' and el.get('type') == 'HairPin'):

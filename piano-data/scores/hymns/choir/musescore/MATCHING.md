@@ -755,3 +755,10 @@ by hand.
   words on the first line and the second tenors' answer ("Prin har, Prin har," "În dar,") on the second, both under
   the treble staff: the second tenors' words are their line 2 (`[Tenor 2]` with `2:`), and each part takes the
   rest from the voice it moves with.
+- **A rehearsal mark in the top part only.** Men's 23's "Refren" box (bar 17) printed in the Tenor 1 part alone: a part
+  took the score's dynamics and texts but not its rehearsal marks. Every part now takes them (`parts.MARKS`).
+- **Bar numbers a MuseScore 2 print leaves out.** Men's 23's print numbers every bar but the one under its "Refren"
+  box (17) and those under the endings' brackets after a line's first (31, 32, 34): `unnumbered: 1 17 31 32 34`.
+- **A slur over a held syllable shorter in the file.** Men's 23, bars 23-24: every voice holds "cat." under one slur to
+  bar 24's last note, but the file ends the second tenors' slur in bar 23 and the baritones' and basses' on bar 24's
+  first beat (the basses' tied C under it): `slur:` lines from the same notes replace them.
