@@ -23,9 +23,7 @@ import {
   DEFAULT_MIDI,
   DEFAULT_SCORE_VIEW,
   DEFAULT_PRACTICE,
-  DEFAULT_EDITING,
   EDITOR_START_MODES,
-  PALETTE_SIDES,
   DEFAULT_RECORDER,
   RECORDER_COUNT_INS,
   DEFAULT_SIDEBAR,
@@ -79,7 +77,6 @@ import {
   type PlaybackSettings,
   type PracticeToggle,
   type PracticeToggles,
-  type EditingSettings,
   type RecorderSettings,
   type ScoreViewSettings,
   type SettingsState,
@@ -94,7 +91,7 @@ import {
 
 /** Read before first paint by index.html's #theme-boot script: keep the key and shape in step. */
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 62
+export const SETTINGS_VERSION = 63
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -118,7 +115,6 @@ export function createSettingsStore({
         trainer: DEFAULT_TRAINER,
         keyboard: defaultKeyboard(finePointer),
         recorder: DEFAULT_RECORDER,
-        editing: DEFAULT_EDITING,
         sidebar: DEFAULT_SIDEBAR,
         paletteFolded: true,
         paletteCategory: null,
@@ -243,16 +239,6 @@ function recorderSettings(value: unknown): RecorderSettings {
 }
 
 const isStartMode = isOneOf(EDITOR_START_MODES)
-const isPaletteSide = isOneOf(PALETTE_SIDES)
-
-/** The editor's preferences keep what was saved; one never saved, or not valid, takes its default. */
-function editingSettings(value: unknown): EditingSettings {
-  const saved = savedObject<EditingSettings>(value)
-  return {
-    hearNotes: typeof saved.hearNotes === 'boolean' ? saved.hearNotes : DEFAULT_EDITING.hearNotes,
-    paletteSide: isPaletteSide(saved.paletteSide) ? saved.paletteSide : DEFAULT_EDITING.paletteSide,
-  }
-}
 
 /** A keyboard's name: one a keyboard could have, else any keyboard. */
 const deviceName = (value: unknown): string | null =>
@@ -473,7 +459,6 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     trainer: trainerSettings(saved.trainer),
     keyboard: keyboardSettings(saved.keyboard, current.keyboard),
     recorder: recorderSettings(saved.recorder),
-    editing: editingSettings(saved.editing),
     sidebar: isSidebar(saved.sidebar) ? saved.sidebar : current.sidebar,
     paletteFolded:
       typeof saved.paletteFolded === 'boolean' ? saved.paletteFolded : current.paletteFolded,

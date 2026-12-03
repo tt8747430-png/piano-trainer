@@ -79,8 +79,6 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'recorder.click': 'score-editor',
   'recorder.tune': 'score-editor',
   'recorder.countIn': 'score-editor',
-  'editing.hearNotes': 'score-editor',
-  'editing.paletteSide': 'score-editor',
   'midi.input': 'connect-piano',
   'midi.device': 'connect-piano',
   'midi.sound': 'connect-piano',

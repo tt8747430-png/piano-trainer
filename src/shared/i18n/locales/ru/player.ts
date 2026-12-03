@@ -387,6 +387,8 @@ export const player: LocaleResources['player'] = {
     speed: 'Скорость',
     slower: 'Медленнее',
     faster: 'Быстрее',
+    metronomeRow: 'Метроном',
+    metronomeIs: { countIn: 'Отсчёт', on: 'Вкл.', off: 'Выкл.' },
     metronome: { countIn: 'Метроном: отсчёт', on: 'Метроном: вкл.', off: 'Метроном: выкл.' },
     transpose: 'Транспонировать',
     semitones: 'Полутоны',

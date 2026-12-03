@@ -29,7 +29,7 @@ const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] 
 const SPEED = { min: 0.2, max: 2, step: 0.1 } as const
 
 /** The metronome's three modes, cycled by its button as Flat's (§1.2): Count-in, On, Off. */
-type Metronome = 'countIn' | 'on' | 'off'
+export type Metronome = 'countIn' | 'on' | 'off'
 const NEXT: Readonly<Record<Metronome, Metronome>> = { countIn: 'on', on: 'off', off: 'countIn' }
 
 export type Popped = 'options' | 'transpose' | 'midi' | 'keys'
@@ -69,7 +69,7 @@ export interface BandTranspose {
   onBy(by: number): void
 }
 
-/** A row's − and + (the board's `qb`): 40 round, bare, dimmed at its end. */
+/** A row's − and + (the board's `qb`): 40 round, bare, dimmed at its end (44 on a phone page). */
 function Step({
   label,
   disabled,
@@ -103,6 +103,96 @@ function Stepped({ value, less, more }: { value: string; less: ReactNode; more: 
       <span className="min-w-11 text-center text-[0.9375rem] tabular-nums">{value}</span>
       {more}
     </span>
+  )
+}
+
+/** The metronome's mode (Count-in, On, Off) from the click and the count-in, and how to set it. */
+export function useMetronome(playback: BandPlayback) {
+  const settings = useSettingsStoreApi()
+  const { countdown } = useSettings(selectPlayback)
+  const metronome: Metronome = playback.click ? 'on' : countdown === 'none' ? 'off' : 'countIn'
+  const setMetronome = (next: Metronome) => {
+    setPlayback(settings, { countdown: next === 'off' ? 'none' : 'audible' })
+    playback.onClick(next === 'on')
+  }
+  return { metronome, setMetronome, cycleMetronome: () => setMetronome(NEXT[metronome]) }
+}
+
+/** Playback speed, a row with − and + (Flat's 0.2× to 2.0×, by 0.1). */
+export function SpeedRow({ playback }: { playback: BandPlayback }) {
+  const { t } = useTranslation('player')
+  // The speed as a share of the score's tempo, one decimal, as Flat's 1.0×.
+  const speed = Math.round(playback.speed * 10) / 10
+  const toSpeed = (next: number) =>
+    playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
+  return (
+    <GroupRow label={t('band.speed')}>
+      <Stepped
+        value={`${speed.toFixed(1)}×`}
+        less={
+          <Step
+            label={t('band.slower')}
+            disabled={speed <= SPEED.min}
+            onClick={() => toSpeed(speed - SPEED.step)}
+          >
+            <Minus aria-hidden className="size-5" strokeWidth={2} />
+          </Step>
+        }
+        more={
+          <Step
+            label={t('band.faster')}
+            disabled={speed >= SPEED.max}
+            onClick={() => toSpeed(speed + SPEED.step)}
+          >
+            <Plus aria-hidden className="size-5" strokeWidth={2} />
+          </Step>
+        }
+      />
+    </GroupRow>
+  )
+}
+
+/** Transpose's rows (the board's TRROWS): Semitones − +, the key it lands in, Back to the written key. */
+export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
+  const { t } = useTranslation('player')
+  return (
+    <>
+      <GroupRow label={t('band.semitones')}>
+        <Stepped
+          value={`${transpose.by > 0 ? '+' : transpose.by < 0 ? '−' : ''}${Math.abs(transpose.by)}`}
+          less={
+            <Step
+              label={t('band.down')}
+              disabled={transpose.by <= TRANSPOSITION_RANGE.min}
+              onClick={() => transpose.onBy(transpose.by - 1)}
+            >
+              <Minus aria-hidden className="size-5" strokeWidth={2} />
+            </Step>
+          }
+          more={
+            <Step
+              label={t('band.up')}
+              disabled={transpose.by >= TRANSPOSITION_RANGE.max}
+              onClick={() => transpose.onBy(transpose.by + 1)}
+            >
+              <Plus aria-hidden className="size-5" strokeWidth={2} />
+            </Step>
+          }
+        />
+      </GroupRow>
+      <GroupRow label={t('band.key')}>
+        <span className="me-2 text-muted-foreground">{transpose.key}</span>
+      </GroupRow>
+      {transpose.by === 0 ? null : (
+        <button
+          type="button"
+          onClick={() => transpose.onBy(0)}
+          className="min-h-11 w-full cursor-pointer px-3 text-left text-[0.9375rem] text-link"
+        >
+          {t('band.backTo', { key: transpose.home })}
+        </button>
+      )}
+    </>
   )
 }
 
@@ -155,8 +245,7 @@ export function ScoreBand({
   onPopped: (popped: Popped | null) => void
 }) {
   const { t } = useTranslation(['player', 'common'])
-  const settings = useSettingsStoreApi()
-  const { countdown } = useSettings(selectPlayback)
+  const { metronome, cycleMetronome } = useMetronome(playback)
   const pop = (which: Popped) => ({
     open: popped === which,
     onOpenChange: (open: boolean) => onPopped(open ? which : null),
@@ -167,16 +256,6 @@ export function ScoreBand({
     collisionAvoidance: UNDER_THE_BAND,
   })
   const { playing } = playback
-  const metronome: Metronome = playback.click ? 'on' : countdown === 'none' ? 'off' : 'countIn'
-  const cycleMetronome = () => {
-    const next = NEXT[metronome]
-    setPlayback(settings, { countdown: next === 'off' ? 'none' : 'audible' })
-    playback.onClick(next === 'on')
-  }
-  // The speed as a share of the score's tempo, one decimal, as Flat's 1.0×.
-  const speed = Math.round(playback.speed * 10) / 10
-  const toSpeed = (next: number) =>
-    playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
   return (
     <Band label={title}>
       <BandClose />
@@ -222,29 +301,7 @@ export function ScoreBand({
             className="w-80"
           >
             <GroupRows surface="band" label={t('common:playbackOptions')}>
-              <GroupRow label={t('band.speed')}>
-                <Stepped
-                  value={`${speed.toFixed(1)}×`}
-                  less={
-                    <Step
-                      label={t('band.slower')}
-                      disabled={speed <= SPEED.min}
-                      onClick={() => toSpeed(speed - SPEED.step)}
-                    >
-                      <Minus aria-hidden className="size-5" strokeWidth={2} />
-                    </Step>
-                  }
-                  more={
-                    <Step
-                      label={t('band.faster')}
-                      disabled={speed >= SPEED.max}
-                      onClick={() => toSpeed(speed + SPEED.step)}
-                    >
-                      <Plus aria-hidden className="size-5" strokeWidth={2} />
-                    </Step>
-                  }
-                />
-              </GroupRow>
+              <SpeedRow playback={playback} />
               {practiceRows}
             </GroupRows>
           </PanelPopover>
@@ -272,41 +329,7 @@ export function ScoreBand({
             className="w-75"
           >
             <GroupRows surface="band" label={t('band.transpose')}>
-              <GroupRow label={t('band.semitones')}>
-                <Stepped
-                  value={`${transpose.by > 0 ? '+' : transpose.by < 0 ? '−' : ''}${Math.abs(transpose.by)}`}
-                  less={
-                    <Step
-                      label={t('band.down')}
-                      disabled={transpose.by <= TRANSPOSITION_RANGE.min}
-                      onClick={() => transpose.onBy(transpose.by - 1)}
-                    >
-                      <Minus aria-hidden className="size-5" strokeWidth={2} />
-                    </Step>
-                  }
-                  more={
-                    <Step
-                      label={t('band.up')}
-                      disabled={transpose.by >= TRANSPOSITION_RANGE.max}
-                      onClick={() => transpose.onBy(transpose.by + 1)}
-                    >
-                      <Plus aria-hidden className="size-5" strokeWidth={2} />
-                    </Step>
-                  }
-                />
-              </GroupRow>
-              <GroupRow label={t('band.key')}>
-                <span className="me-2 text-muted-foreground">{transpose.key}</span>
-              </GroupRow>
-              {transpose.by === 0 ? null : (
-                <button
-                  type="button"
-                  onClick={() => transpose.onBy(0)}
-                  className="min-h-11 w-full cursor-pointer px-3 text-left text-[0.9375rem] text-link"
-                >
-                  {t('band.backTo', { key: transpose.home })}
-                </button>
-              )}
+              <TransposeRows transpose={transpose} />
             </GroupRows>
           </PanelPopover>
         ) : null}

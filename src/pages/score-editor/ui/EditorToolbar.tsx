@@ -1,32 +1,13 @@
-import {
-  ClipboardPaste,
-  Copy,
-  Download,
-  Minus,
-  Plus,
-  Printer,
-  Redo2,
-  Scissors,
-  Trash2,
-  Undo2,
-} from 'lucide-react'
+import { Download, Minus, Plus, Printer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFoldKeys } from '@/features/live-keyboard'
+import { cn } from '@/shared/lib'
 import { modifierCaps, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { KeysIcon, ToolKey, type CanvasZoom } from '@/shared/ui'
-import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { AccidentalKeys, DotKey, RestKey, TieKey, TupletKey, ValueKeys } from './NoteKeys'
 import { PaletteFormContext, PaletteTipSide } from './palette-form'
-
-/** A tool in the toolbar's acts (EditorLaptop's TBTN): 44 square, 12 round, ink; dimmed with its reason. */
-const ACT =
-  'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 text-foreground shadow-none hover:bg-muted active:scale-100 aria-pressed:text-primary-deep [&_svg]:size-5.5'
-
-/** A hairline between the toolbar's groups (TSEP: 1 × 24, 4 either side). */
-function Sep() {
-  return <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
-}
+import { ACT, EditActs, Sep } from './EditActs'
 
 /**
  * The laptop editor's toolbar under the band (R74, EditorLaptop's TOOLBAR_L; Flat's essentials and acts,
@@ -45,13 +26,9 @@ export function EditorToolbar({
   onPrint: () => void
 }) {
   const { t } = useTranslation(['editor', 'music', 'common', 'songs', 'player'])
-  const { actions, takes } = useScoreEditorContext()
-  const recording = takes.stage !== 'idle'
-  const canUndo = useEditorState((state) => state.past.length > 0)
-  const canRedo = useEditorState((state) => state.future.length > 0)
   const { folded, fold } = useFoldKeys()
   const mac = useShortcutsPlatform()
-  const { mod, shift } = modifierCaps(mac)
+  const { mod } = modifierCaps(mac)
   const keys = (...caps: string[]) => caps.join(mac ? '' : '+')
   const act = (
     label: string,
@@ -67,12 +44,11 @@ export function EditorToolbar({
       disabled={disabled?.when}
       reason={disabled?.reason}
       onClick={onClick}
-      className={ACT}
+      className={cn(ACT, 'text-foreground')}
     >
       {icon}
     </ToolKey>
   )
-  const clip = (edit: 'copy' | 'cut' | 'paste') => actions.dispatch({ type: 'clip', edit })
   return (
     <div
       role="toolbar"
@@ -97,34 +73,7 @@ export function EditorToolbar({
         </PaletteTipSide>
       </PaletteFormContext>
       <span className="flex-1" />
-      {act(
-        t('deleteNotes'),
-        <Trash2 aria-hidden />,
-        () => actions.dispatch({ type: 'delete' }),
-        '⌫',
-      )}
-      <Sep />
-      {act(
-        t('undo'),
-        <Undo2 aria-hidden />,
-        () => actions.dispatch({ type: 'undo' }),
-        keys(mod, 'Z'),
-        {
-          when: !canUndo || recording,
-          reason: t('reason.nothingToUndo'),
-        },
-      )}
-      {act(
-        t('redo'),
-        <Redo2 aria-hidden />,
-        () => actions.dispatch({ type: 'redo' }),
-        keys(shift, mod, 'Z'),
-        { when: !canRedo || recording, reason: t('reason.nothingToRedo') },
-      )}
-      <Sep />
-      {act(t('copy'), <Copy aria-hidden />, () => clip('copy'), keys(mod, 'C'))}
-      {act(t('cut'), <Scissors aria-hidden />, () => clip('cut'), keys(mod, 'X'))}
-      {act(t('paste'), <ClipboardPaste aria-hidden />, () => clip('paste'), keys(mod, 'V'))}
+      <EditActs />
       {zoom ? (
         <>
           <Sep />
@@ -160,7 +109,7 @@ export function EditorToolbar({
         tipSide="bottom"
         pressed={!folded}
         onClick={() => fold(!folded)}
-        className={ACT}
+        className={cn(ACT, 'text-foreground')}
       >
         <KeysIcon aria-hidden />
       </ToolKey>

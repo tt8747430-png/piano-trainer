@@ -17,8 +17,7 @@ const ALLOWED = [
   'shared/ui/BackButton.tsx',
   // A section head's See all, its › after the count.
   'shared/ui/ShowAll.tsx',
-  // The transport's bar back and on, a lesson's previous and next section.
-  'widgets/practice-player/ui/Transport.tsx',
+  // A lesson's previous and next section.
   'widgets/lesson-view/ui/LessonView.tsx',
   // The Streak calendar's month back and on.
   'widgets/practice-days/ui/PracticeCalendar.tsx',

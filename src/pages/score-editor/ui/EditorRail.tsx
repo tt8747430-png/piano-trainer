@@ -84,10 +84,8 @@ export function EditorRail({
   onWidth: (width: number) => void
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
-  const { actions, meta } = useScoreEditorContext()
+  const { actions } = useScoreEditorContext()
   const openShortcuts = useOpenShortcuts()
-  const navigate = useNavigate()
-  const settings = useSettingsStoreApi()
   const [searching, setSearching] = useState(false)
   const caps = modifierCaps(useShortcutsPlatform())
   const mac = useShortcutsPlatform()
@@ -176,14 +174,7 @@ export function EditorRail({
           </RailPanel>
         ) : panel === 'view' ? (
           <RailPanel title={t('rail.view')} onFold={fold}>
-            <EditorView
-              onPick={(music) => {
-                // Diagrams, the Grid and Lyrics are read in Practice (item 29 brings Edit to them).
-                setScoreView(settings, { music })
-                if (music !== 'sheet')
-                  void navigate({ to: '/play/$pieceId', params: { pieceId: meta.id } })
-              }}
-            />
+            <EditorView />
           </RailPanel>
         ) : panel === 'notation' ? (
           <NotationPanel title={t('rail.notation')} onFold={fold} />
@@ -220,7 +211,7 @@ export function EditorRail({
  * The song's versions in Edit (R74, the editor's Versions panel, the Player's VERPANEL): a version is
  * a set of the Player's choices, so one picked or made opens in Practice; Edit writes the song itself.
  */
-function EditorVersions({ piece }: { piece: Piece }) {
+export function EditorVersions({ piece }: { piece: Piece }) {
   const navigate = useNavigate()
   const levels = controlsFor(hasWrittenStaves(piece) ? 'score' : 'chart').has('simplify')
     ? (['original', 'simple', 'easy'] as const)
@@ -242,14 +233,30 @@ function EditorVersions({ piece }: { piece: Piece }) {
   )
 }
 
-/** The View panel in Edit (the board's `PANEL_VIEW`): the Sheet's cards and its options. */
-function EditorView({ onPick }: { onPick: Parameters<typeof ViewPanel>[0]['onPick'] }) {
+/**
+ * The View in Edit (the board's `PANEL_VIEW`, the laptop's panel and the phone's page): the Sheet's
+ * cards and its options. Diagrams, the Grid and Lyrics are read in Practice (item 29 brings Edit to them).
+ */
+export function EditorView() {
+  const { meta } = useScoreEditorContext()
+  const navigate = useNavigate()
+  const settings = useSettingsStoreApi()
   const words = useEditorState((state) => verseCount(state.draft) > 0)
-  return <ViewPanel view="sheet" words={words} reasons={{}} onPick={onPick} />
+  return (
+    <ViewPanel
+      view="sheet"
+      words={words}
+      reasons={{}}
+      onPick={(music) => {
+        setScoreView(settings, { music })
+        if (music !== 'sheet') void navigate({ to: '/play/$pieceId', params: { pieceId: meta.id } })
+      }}
+    />
+  )
 }
 
 /** The Audio panel in Edit (the board's `PANEL_AUD`): the room, the master and each part's level. */
-function EditorAudio() {
+export function EditorAudio() {
   const draftStaves = useEditorState((state) => state.draft.staves)
   const piano = useEditorState((state) => !state.draft.leadSheet)
   const tracks = useScoreTracks({ staves: draftStaves, piano, recording: false })

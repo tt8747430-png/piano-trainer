@@ -2,7 +2,6 @@ import { useStore } from 'zustand'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { entryTitles, sameMusic, useHistoryStoreApi, usePiecesStoreApi } from '@/entities/piece'
 import {
-  selectEditing,
   selectEditorMode,
   selectPlayback,
   selectPractice,
@@ -38,7 +37,6 @@ import { layerInSight, rowsInSight } from './rows-in-sight'
 import { shortcutOf } from './shortcuts'
 import { fieldOf } from './fields'
 import type { CreditsFrom } from './editor-context'
-import type { GearPage } from './gear-pages'
 import { heardEdit } from './heard-edit'
 import { useEditorTakes } from './use-editor-takes'
 import { useEditorStaves } from './use-editor-staves'
@@ -150,8 +148,8 @@ export function useScoreEditor(
   // The staves heard and in sight (A40): the Instruments' All, S and eye, the Player's `staves`.
   const [staves] = useEditorStaves()
   const hidden = useMemo(() => hiddenStaves(staves), [staves])
-  // The gear's sheet (R31-E), at its page, or shut (null).
-  const [gear, setGear] = useState<GearPage | null>(null)
+  // ☰ on a phone (R74, the Editor board's PHMENU), open or shut: Credits' Back reopens it.
+  const [menu, setMenu] = useState(false)
   // Credits open over the score (item 23, Flat's Edit Score Credits): where the song's page's pencil
   // opened the editor too, and the URL forgets it.
   const [creditsFrom, setCredits] = useState<CreditsFrom | null>(credits ? 'score' : null)
@@ -174,23 +172,21 @@ export function useScoreEditor(
   const takes = useEditorTakes(target.id, store, title)
   const recording = takes.stage !== 'idle'
 
-  // The gear's sheet open (R31-E): its fields and switches have the keys, and nothing is written at
-  // a caret under it.
-  const away = gear !== null || creditsFrom !== null
+  // ☰ or Credits open: their rows and fields have the keys, and nothing is written at a caret under them.
+  const away = menu || creditsFrom !== null
   // A note heard as it is chosen or its pitch moved (round 28), the editor's preference; never over
   // Play, which it would cut off.
-  const hearNotes = useSettings((state) => selectEditing(state).hearNotes)
   const sound = usePlay()
-  const hearing = useRef({ hearNotes, playing: false })
+  const hearing = useRef({ playing: false })
   const playingNow = playback.playing !== null
   useEffect(() => {
-    hearing.current = { hearNotes, playing: playingNow }
-  }, [hearNotes, playingNow])
+    hearing.current = { playing: playingNow }
+  }, [playingNow])
   const dispatch = useCallback(
     (action: EditorAction) => {
       const before = store.getState()
       store.dispatch(action)
-      if (!hearing.current.hearNotes || hearing.current.playing) return
+      if (hearing.current.playing) return
       const keys = heardEdit(action, before, store.getState())
       if (keys.length > 0) sound(chordSounds(keys, { arpeggio: false }))
     },
@@ -356,8 +352,8 @@ export function useScoreEditor(
       chordNames: shown.chordNames,
       lyrics: shown.lyrics,
       fingers,
-      gear,
-      setGear,
+      menu,
+      setMenu,
       credits: creditsFrom,
       setCredits,
       layout: shown.layout,

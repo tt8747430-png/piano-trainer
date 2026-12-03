@@ -216,6 +216,8 @@ export {
 export { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './PhoneBand'
 export { PhonePage } from './PhonePage'
 export { FormDialog } from './FormDialog'
+export { CheckedRows } from './CheckedRows'
+export { PHONE_MENU_RULE, PhoneMenuPanel, PhoneMenuRow } from './PhoneMenuPanel'
 export { DialogField } from './DialogField'
 export { ActSearch, type SearchedAct } from './ActSearch'
 export { Rail, RailButton, RailPanel, RailPanelWidth } from './Rail'

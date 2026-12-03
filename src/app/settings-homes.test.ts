@@ -17,7 +17,7 @@ const PAGE_PATHS: Readonly<Record<SettingsPageId, readonly string[]>> = {
   'piano-sheet': ['features/live-keyboard/ui/PianoSheet.tsx'],
   'connect-piano': ['pages/midi-settings/', 'features/connect-midi/', 'features/live-keyboard/'],
   'score-editor': [
-    'pages/score-editor/ui/ScoreSettingsPages.tsx',
+    'pages/score-editor/ui/EditorPalette.tsx',
     'features/record-take/ui/',
     // The recorder's click and count-in, set as a take is set up in Songs' Record sheet.
     'pages/songs/ui/RecordSheet.tsx',
@@ -61,7 +61,6 @@ const COMMANDS: Readonly<Record<string, readonly (keyof typeof SETTING_HOMES)[]>
   setRecorderClick: ['recorder.click'],
   setRecorderTune: ['recorder.tune'],
   setRecorderCountIn: ['recorder.countIn'],
-  setEditing: ['editing.hearNotes'],
   setMidi: ['midi.input'],
   setChordFinder: ['chordFinder.remember'],
   setProgressions: ['progressions.names'],

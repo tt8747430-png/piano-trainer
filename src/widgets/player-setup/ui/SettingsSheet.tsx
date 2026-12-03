@@ -118,32 +118,45 @@ export function SettingsSheet({
     ) : undefined
   // On a laptop the rail's panel (R74): the music's own choices and its pages, each pushed in the panel
   // with Back; how the Player works is the View's and the Audio's, the acts the name's menu.
-  if (panel)
-    return (
+  if (panel) {
+    const body =
+      page === 'main' ? (
+        <>
+          {children}
+          {music.length > 0 ? (
+            <SettingsGroup flush>
+              {music.map(({ id, label, icon, value }) => (
+                <RowButton
+                  key={id}
+                  title={label}
+                  value={value}
+                  icon={icon}
+                  paint={PAGE_PAINT[id] ?? 'sky'}
+                  onClick={() => onPage(id)}
+                />
+              ))}
+            </SettingsGroup>
+          ) : null}
+        </>
+      ) : (
+        (inner?.content ?? null)
+      )
+    return panel.onFold ? (
       <RailPanel title={page === 'main' ? panel.title : title} back={back} onFold={panel.onFold}>
-        {page === 'main' ? (
-          <>
-            {children}
-            {music.length > 0 ? (
-              <SettingsGroup flush>
-                {music.map(({ id, label, icon, value }) => (
-                  <RowButton
-                    key={id}
-                    title={label}
-                    value={value}
-                    icon={icon}
-                    paint={PAGE_PAINT[id] ?? 'sky'}
-                    onClick={() => onPage(id)}
-                  />
-                ))}
-              </SettingsGroup>
-            ) : null}
-          </>
-        ) : (
-          (inner?.content ?? null)
-        )}
+        {body}
       </RailPanel>
+    ) : (
+      <div className="flex flex-col gap-4">
+        {back ? (
+          <div className="flex items-center gap-2">
+            {back}
+            <h3 className="font-sans text-[0.9375rem] font-semibold">{title}</h3>
+          </div>
+        ) : null}
+        {body}
+      </div>
     )
+  }
   return (
     <Sheet
       hung="score-bar"

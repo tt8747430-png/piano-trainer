@@ -9,7 +9,6 @@ import {
   DEFAULT_METRONOME,
   DEFAULT_MIDI,
   DEFAULT_PRACTICE,
-  DEFAULT_EDITING,
   DEFAULT_RECORDER,
   DEFAULT_SIDEBAR,
   DEFAULT_OTHER_HAND,
@@ -41,7 +40,6 @@ const DEFAULTS = {
   trainer: DEFAULT_TRAINER,
   keyboard: defaultKeyboard(false),
   recorder: DEFAULT_RECORDER,
-  editing: DEFAULT_EDITING,
   sidebar: DEFAULT_SIDEBAR,
   paletteFolded: true,
   paletteCategory: null,
@@ -148,7 +146,6 @@ describe('createSettingsStore', () => {
         foldedLandscape: false,
       },
       recorder: { click: false, tune: true, countIn: 2 },
-      editing: { hearNotes: false, paletteSide: 'right' },
       sidebar: 'collapsed',
       paletteFolded: false,
       paletteCategory: 'clef',
@@ -280,25 +277,9 @@ describe('createSettingsStore', () => {
     expect(restored({ paletteCategory: ['clef'] }).paletteCategory).toBeNull()
   })
 
-  it('hears notes as they are edited unless the learner saved otherwise (round 28)', () => {
-    expect(DEFAULT_EDITING.hearNotes).toBe(true)
-    expect(restored({ editing: { hearNotes: 'no' } }).editing).toEqual(DEFAULT_EDITING)
-    expect(restored({ editing: { hearNotes: false } }).editing).toEqual({
-      ...DEFAULT_EDITING,
-      hearNotes: false,
-    })
-  })
-
-  it('opens the editor in Replace, its palette at the right, unless left otherwise (R29 B7, R31-E)', () => {
-    expect(DEFAULT_EDITING).toMatchObject({ paletteSide: 'right' })
-    expect(restored({ editorMode: 'chord', editing: { paletteSide: 'top' } })).toMatchObject({
-      editorMode: 'replace',
-      editing: DEFAULT_EDITING,
-    })
-    expect(restored({ editorMode: 'insert', editing: { paletteSide: 'left' } })).toMatchObject({
-      editorMode: 'insert',
-      editing: { ...DEFAULT_EDITING, paletteSide: 'left' },
-    })
+  it('opens the editor in Replace unless left otherwise (R29 B7, R31-E)', () => {
+    expect(restored({ editorMode: 'chord' }).editorMode).toBe('replace')
+    expect(restored({ editorMode: 'insert' }).editorMode).toBe('insert')
   })
 
   it('turns a click that is not a boolean on, its default', () => {

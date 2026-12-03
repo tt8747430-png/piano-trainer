@@ -54,7 +54,7 @@ import { ClefChoice } from './ClefChoice'
 import { TransposePage } from './TransposePage'
 import { type VersionChoice } from './PlayCards'
 import { AnnotateBar } from './AnnotateBar'
-import { SongHistory } from '@/widgets/sheet-music'
+import { useSongHistory } from '@/widgets/sheet-music'
 
 /** A song with no typed marks. */
 const NO_MARKS: readonly Annotation[] = []
@@ -180,6 +180,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       openOne({ id: versions.opens, saved: null })
   })
   useEffect(() => openDefault(), [])
+  const history = useSongHistory(piece.id, title)
   const versionsPanel = (
     <SongVersions
       piece={piece}
@@ -195,7 +196,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       <PlayerLayout
         bestBefore={bestBefore}
         title={title}
-        bandEnd={<SongHistory pieceId={piece.id} title={title} />}
+        history={history}
         about={[keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }), piece.meter]}
         version={versions.nameOf(openVersion)}
         panel={search.panel ?? 'versions'}
