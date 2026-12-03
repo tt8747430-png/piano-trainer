@@ -7,21 +7,27 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 
 | Part | File | What it is | Used by |
 | --- | --- | --- | --- |
-| `ActionMenu` | `src/shared/ui/ActionMenu.tsx` | A pull-down button (Apple's), a real menu (Base UI's Menu, memory-palaces' `FlyoutMenu`): | 27 |
+| `ActionMenu` | `src/shared/ui/ActionMenu.tsx` | A pull-down button (Apple's), a real menu (Base UI's Menu, memory-palaces' `FlyoutMenu`): | 28 |
 | `ActionRow` | `src/shared/ui/ActionRow.tsx` | A row that does something (R24), as iOS's "Sign Out" and Settings' "Sync now" read: | 14 |
+| `ActSearch` | `src/shared/ui/ActSearch.tsx` | Search for an act, the rail's Search (the boards' SEARCHCARD_F; Flat's rail action, FLAT_UI_SHELL_AND_MOTION §1.2): | 2 |
 | `Asking` | `src/shared/ui/confirm.ts` | What `confirm` asks: | 2 |
 | `Avatar` | `src/shared/ui/Avatar.tsx` | The learner's picture: | 11 |
-| `BackButton` | `src/shared/ui/BackButton.tsx` | A screen's Back (R23's ‹): | 58 |
-| `Band` | `src/shared/ui/Band.tsx` | A full screen's band on a laptop (canvas R77, `BAND77`; Flat's dark band): | 7 |
-| `BandButton` | `src/shared/ui/Band.tsx` | A round button on the band, its glyph paper-white: | 1 |
-| `BandClose` | `src/shared/ui/Band.tsx` | The band's ✕: | 1 |
-| `BandOptions` | `src/shared/ui/Band.tsx` | Playback options' ▾ beside Play: | 1 |
-| `BandPill` | `src/shared/ui/Band.tsx` | A value of the thing in the band (the board's `BPILL`: | 1 |
-| `BandTransport` | `src/shared/ui/Band.tsx` | The band's transport (the kit's `HDRTRANSPORT`, Flat's band): | 1 |
+| `BackButton` | `src/shared/ui/BackButton.tsx` | A screen's Back (R23's ‹): | 57 |
+| `Band` | `src/shared/ui/Band.tsx` | A full screen's band on a laptop (canvas R77, `BAND77`; Flat's dark band): | 8 |
+| `BandButton` | `src/shared/ui/Band.tsx` | A round button on the band, its glyph paper-white: | 2 |
+| `BandClose` | `src/shared/ui/Band.tsx` | The band's ✕: | 2 |
+| `BandHistory` | `src/shared/ui/Band.tsx` | Version history on the band (the board's `data-hist` pill): | **0** |
+| `BandModes` | `src/shared/ui/Band.tsx` | Practice \| Edit on the band (the board's `MODESW`; Flat's Read-only \| Edit pair): | 1 |
+| `BandOptions` | `src/shared/ui/Band.tsx` | Playback options' ▾ beside Play: | 2 |
+| `BandPill` | `src/shared/ui/Band.tsx` | A value of the thing in the band (the board's `BPILL`: | 2 |
+| `BandTransport` | `src/shared/ui/Band.tsx` | The band's transport (the kit's `HDRTRANSPORT`, Flat's band): | 2 |
 | `BUILT_IN_AVATARS` | `src/shared/ui/avatars.ts` | The built-in profile pictures (B1): | 2 |
 | `ButtonLink` | `src/shared/ui/ButtonLink.tsx` | A link that looks like a button: | 43 |
+| `CanvasZoom` | `src/shared/ui/canvas-zoom.ts` | A page canvas's zoom, handed to the toolbar that shows it (the editor's, EditorLaptop's ZOOMG). | 2 |
+| `CanvasZoomHost` | `src/shared/ui/canvas-zoom.ts` | Where a page canvas hands its zoom (R74, EditorLaptop: | 3 |
+| `CheckedRows` | `src/shared/ui/CheckedRows.tsx` | A page's choices as rows, the current one checked (the kit's FRADIO; Flat's pages, iOS Settings): | 1 |
 | `CheckMark` | `src/shared/ui/CheckMark.tsx` | The one check a chosen thing wears (the boards' CHECKBOX, 24 round, a 2 ring): | 7 |
-| `ChoiceCard` | `src/shared/ui/ChoiceCard.tsx` | A setting chosen among three or more, every choice in sight (Flat's settings, R29 Decided 23): | 4 |
+| `ChoiceCard` | `src/shared/ui/ChoiceCard.tsx` | A setting chosen among three or more, every choice in sight (Flat's settings, R29 Decided 23): | 3 |
 | `ChoiceChips` | `src/shared/ui/ChoiceChips.tsx` | One choice of a few whose names are too long for a segmented control's track: | 15 |
 | `ChoiceList` | `src/shared/ui/GroupRows.tsx` | One choice of several in a sheet, as the canvas's lists draw them (its Subdivision): | 2 |
 | `ChoiceRow` | `src/shared/ui/ChoiceRow.tsx` | A settings row whose value is chosen in place: | 2 |
@@ -29,18 +35,18 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `ChordButton` | `src/shared/ui/ChordButton.tsx` | A chord to tap in a grid of chords: | 1 |
 | `ChordSizeField` | `src/shared/ui/ChordSizeField.tsx` | How much of each chord a progression plays: | 3 |
 | `ChordText` | `src/shared/ui/ChordText.tsx` | A chord's symbol in a line of text, set as the reference app sets it: | 3 |
-| `confirm` | `src/shared/ui/confirm.ts` | Asks before an act that loses or hides work, in the app's one `ConfirmDialog` (`Confirmer`, beside the toasts): | 41 |
+| `confirm` | `src/shared/ui/confirm.ts` | Asks before an act that loses or hides work, in the app's one `ConfirmDialog` (`Confirmer`, beside the toasts): | 42 |
 | `ConfirmDialog` | `src/shared/ui/ConfirmDialog.tsx` | The one dialog that asks before an act that loses or hides work (R17): | 20 |
 | `Confirmer` | `src/shared/ui/Confirmer.tsx` | Shows what `confirm` asks, one question at a time (beside the app's `Toaster`). | 2 |
 | `confirmQueue` | `src/shared/ui/confirm.ts` | The question waiting, for `Confirmer`. | 2 |
 | `CountInBeat` | `src/shared/ui/CountInBeat.tsx` | The count-in's beat, large over the music while a count-in sounds (ADR 0105, Chordify's): | 2 |
 | `CountSort` | `src/shared/ui/CountSort.tsx` | A list's count and its sort (the R72 board's COUNTROW, Flat's library): | 1 |
-| `creditsRoom` | `src/shared/ui/sheet-credits.ts` | The room a score's credits take under its title (a page's, dealing its lines): | 2 |
 | `DangerGroup` | `src/shared/ui/DangerGroup.tsx` | What ends or destroys (R25): | 9 |
 | `DangerRow` | `src/shared/ui/DangerGroup.tsx` | A row that ends or destroys (R24): | 9 |
+| `DialogField` | `src/shared/ui/DialogField.tsx` | A field of a form (the kit's credits fields, `_IN` and `_TXT`): | 1 |
 | `Docked` | `src/shared/ui/Docked.tsx` | Keeps its content at the foot of the screen, over the phone's tab bar, the screen's width beside a rail or a sidebar, while the page scrolls above it. | 9 |
 | `DragHandle` | `src/shared/ui/DragHandle.tsx` | The one thing a drag starts from, by mouse, held finger or keyboard: | 6 |
-| `Dropdown` | `src/shared/ui/Dropdown.tsx` | One choice of many behind a pop-up button (Apple's): | 12 |
+| `Dropdown` | `src/shared/ui/Dropdown.tsx` | One choice of many behind a pop-up button (Apple's): | 16 |
 | `EditAction` | `src/shared/ui/ScreenHeader.tsx` | A screen's Edit (the canvas's EDITR; Apple HIG, Edit buttons): | 10 |
 | `ExitFocus` | `src/shared/ui/ScreenHeader.tsx` | While Focus is on, the bar's first button (canvas v398): | 1 |
 | `Fab` | `src/shared/ui/FloatingActions.tsx` | The screen's main action, a large round button named by its label: | 6 |
@@ -54,9 +60,9 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `FilterIcon` | `src/shared/ui/icons/FilterIcon.ts` | Sort and filter (the boards' `FILTERI`): | 2 |
 | `FilterSheet` | `src/shared/ui/FilterSheet.tsx` | A library's Filter button and its filters (ADR 0106, the owner's example): | 1 |
 | `FloatingActions` | `src/shared/ui/FloatingActions.tsx` | A screen's actions in the thumb's reach, floating at the foot of the screen over the page, at its bottom right as the canvas's New (Material 3's FAB, owner 2026-11-15): | 21 |
-| `FloatingBar` | `src/shared/ui/FloatingBar.tsx` | The screen's floating bar, the canvas's DOCK value for value: | 3 |
-| `FloatingBarButton` | `src/shared/ui/FloatingBar.tsx` | One of a bar's controls: | 5 |
-| `FloatingBarPlay` | `src/shared/ui/FloatingBar.tsx` | The bar's Play, its largest control: | 1 |
+| `FloatingBar` | `src/shared/ui/FloatingBar.tsx` | The screen's floating bar, the canvas's DOCK value for value: | 2 |
+| `FloatingBarButton` | `src/shared/ui/FloatingBar.tsx` | One of a bar's controls: | **0** |
+| `FloatingBarPlay` | `src/shared/ui/FloatingBar.tsx` | The bar's Play, its largest control: | **0** |
 | `FloatingBarValue` | `src/shared/ui/FloatingBar.tsx` | A setting the bar shows and opens, the canvas's PBTN: | **0** |
 | `FloatingHost` | `src/shared/ui/FloatingActions.tsx` | The one row every screen's floating actions stand in, at the foot of the screen over the tab bar and the keys docked there, the width of the screen beside a rail or a sidebar, at i | 2 |
 | `FloatingPiece` | `src/shared/ui/FloatingPieces.tsx` | A glass piece with its picture over its word (Voicing's name, Hands), the kit's PIECE: | 10 |
@@ -65,26 +71,27 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `FloatingPlayLink` | `src/shared/ui/FloatingPieces.tsx` | The floating primary that opens where the playing happens (an exercise's Start, the Player), tinted honey glass, 176 wide as `FloatingPlayPiece`: | 1 |
 | `FloatingPlayPiece` | `src/shared/ui/FloatingPieces.tsx` | The floating primary of a tool with nothing to choose about how it plays (the Metronome's Start), tinted honey glass, 176 wide: | 2 |
 | `FloatingPlaySplit` | `src/shared/ui/FloatingPieces.tsx` | The floating primary that plays, tinted honey glass, 176 wide: | 5 |
-| `Fold` | `src/shared/ui/FoldSection.tsx` | Whether a section shows its body, and how its heading changes that. | 5 |
-| `FoldSection` | `src/shared/ui/FoldSection.tsx` | A titled section of a page; given a `fold`, its heading is the button that folds its body away, a chevron saying which way it is, the heading itself staying in sight. | 12 |
+| `Fold` | `src/shared/ui/FoldSection.tsx` | Whether a section shows its body, and how its heading changes that. | 8 |
+| `FoldSection` | `src/shared/ui/FoldSection.tsx` | A titled section of a page; given a `fold`, its heading is the button that folds its body away, a chevron saying which way it is, the heading itself staying in sight. | 13 |
+| `FormDialog` | `src/shared/ui/FormDialog.tsx` | A form a laptop centres over the screen it changes (the kit's DIALOGBOX and DLGFOOT; Flat's Edit Score Credits dialog, FLAT_SETTINGS_TOOLS_FLOWS §1.3): | 1 |
 | `FormField` | `src/shared/ui/FormField.tsx` | A form's field (an email, a password, a name), the kit's one field: | 8 |
-| `Glyph` | `src/shared/ui/Glyph.tsx` | Text drawn for the eye alone (CSS `content`): | 3 |
+| `Glyph` | `src/shared/ui/Glyph.tsx` | Text drawn for the eye alone (CSS `content`): | 4 |
 | `GoToStartGlyph` | `src/shared/ui/Band.tsx` | Go to start's glyph, filled (the board's): | 1 |
-| `GroupAction` | `src/shared/ui/GroupRows.tsx` | A row that does something at once, in the link's colour, as the canvas's `GROUP` action rows; a loss (Unpublish, Delete) in crimson, in a group of its own. | 2 |
+| `GroupAction` | `src/shared/ui/GroupRows.tsx` | A row that does something at once, in the link's colour, as the canvas's `GROUP` action rows; a loss (Unpublish, Delete) in crimson, in a group of its own. | 3 |
 | `GroupChips` | `src/shared/ui/GroupRows.tsx` | A row of values under a quiet heading (Also read as, Played), as the canvas's `GROUP` raw rows and its `CHIPL`: | 3 |
 | `GROUPED_LIST` | `src/shared/ui/library-row-class.ts` | A grouped list's card (canvas 133): | 6 |
-| `GroupField` | `src/shared/ui/GroupRows.tsx` | A row whose control stands under its name, across the group's width, as the canvas's `GROUP` seg rows draw it (canvas 127): | 4 |
-| `GroupLink` | `src/shared/ui/GroupRows.tsx` | A row that opens what it names, its value in Soft Ink and a chevron at its end: | 15 |
-| `GroupRow` | `src/shared/ui/GroupRows.tsx` | A row whose control stands at its end: | 24 |
-| `GroupRows` | `src/shared/ui/GroupRows.tsx` | A group of settings' rows on the muted fill, as the canvas's `GROUP` draws them (canvas 179): | 24 |
+| `GroupField` | `src/shared/ui/GroupRows.tsx` | A row whose control stands under its name, across the group's width, as the canvas's `GROUP` seg rows draw it (canvas 127): | 3 |
+| `GroupLink` | `src/shared/ui/GroupRows.tsx` | A row that opens what it names, its value in Soft Ink and a chevron at its end: | 16 |
+| `GroupRow` | `src/shared/ui/GroupRows.tsx` | A row whose control stands at its end: | 23 |
+| `GroupRows` | `src/shared/ui/GroupRows.tsx` | A group of settings' rows on the muted fill, as the canvas's `GROUP` draws them (canvas 179): | 27 |
 | `GroupSegmented` | `src/shared/ui/GroupRows.tsx` | A row of two or three choices: | 7 |
 | `GroupSwitch` | `src/shared/ui/GroupRows.tsx` | On or off as a row of the group: | 8 |
-| `HandsPicture` | `src/shared/ui/HandsSegmented.tsx` | Hands as a picture, as the canvas draws them: | 3 |
+| `HandsPicture` | `src/shared/ui/HandsSegmented.tsx` | Hands as a picture, as the canvas draws them: | 2 |
 | `HandsSegmented` | `src/shared/ui/HandsSegmented.tsx` | The one choice of hands (R35, after Ivory's parts): | 3 |
 | `hasCredits` | `src/shared/ui/sheet-credits.ts` | Whether a score prints any credits under its title. | 4 |
 | `HEADED_SECTION` | `src/shared/ui/SectionHead.tsx` | A page's section under a `SectionHead` as the boards' `H2` stands in its section (`kit.py`): | 3 |
 | `HeartToggle` | `src/shared/ui/HeartToggle.tsx` | The ♡ at a library row's end (canvas 133, Songs' and Practice's alike): | 3 |
-| `InfoTip` | `src/shared/ui/InfoTip.tsx` | A control's explanation, out of the way until asked for (ADR 0096): | 27 |
+| `InfoTip` | `src/shared/ui/InfoTip.tsx` | A control's explanation, out of the way until asked for (ADR 0096): | 26 |
 | `INVERSION_NAMES` | `src/shared/ui/inversion-names.ts` | Each inversion's name on screen, root position first: | 5 |
 | `InversionChoice` | `src/shared/ui/InversionChoice.tsx` | A chord of `notes` notes in root position or one of its inversions, at most the third: | 4 |
 | `isBuiltInAvatar` | `src/shared/ui/avatars.ts` |  | 2 |
@@ -94,10 +101,10 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `KeyMark` | `src/shared/ui/piano-keyboard/index.ts` |  | 20 |
 | `KeyPicker` | `src/shared/ui/pickers/KeyPicker.tsx` | A key (a progression's, an example's, the Chord finder's): | 9 |
 | `KeysChecklist` | `src/shared/ui/pickers/KeysChecklist.tsx` | Several keys (a drill's Custom keys, Chord Trainer's Keys sheet): | 1 |
-| `KeysIcon` | `src/shared/ui/icons/KeysIcon.ts` | The piano's keys (the canvas's `KEYSI`): | 13 |
+| `KeysIcon` | `src/shared/ui/icons/KeysIcon.ts` | The piano's keys (the canvas's `KEYSI`): | 14 |
 | `KeysWait` | `src/shared/ui/keys-wait.ts` | Why the keys inside cannot act now ("Select one or more notes first."), for a palette's section that waits on a choice: | 4 |
 | `KindTile` | `src/shared/ui/KindTile.tsx` | A kind's glyph on the quiet fill, at the head of a row that makes or adds it (the boards' INSROW and New's dial): | 2 |
-| `Labelled` | `src/shared/ui/Labelled.tsx` | A choice under its name on screen, one field of a page's `grid-fields`: | 18 |
+| `Labelled` | `src/shared/ui/Labelled.tsx` | A choice under its name on screen, one field of a page's `grid-fields`: | 17 |
 | `LazyScoreView` | `src/shared/ui/LazyScoreView.tsx` | A score engraved as the Player's is, its engraver (Verovio) loaded only when a staff is first on screen, so a page that shows one keeps it out of its own chunk, and a lesson engrav | 7 |
 | `LeadSymbol` | `src/shared/ui/LeadSymbol.tsx` | A chord's name as Musicca and a lead sheet set it (canvas 173): | 8 |
 | `LearnedBadge` | `src/shared/ui/LearnedBadge.tsx` | Learned, on a row: | 1 |
@@ -105,14 +112,16 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `LINES_HEAD` | `src/shared/ui/SheetTitle.tsx` | The head of lines down the screen, the Player's and the editor's alike (their boards): | 2 |
 | `Listbox` | `src/shared/ui/Listbox.tsx` | One choice of several, in a list (a Setup page's patterns, the tempo and hands popovers): | 6 |
 | `loadScoreView` | `src/shared/ui/score/load.ts` | The score view's module, loaded on its own the first time a staff is shown, its engraver warming as it loads. | 2 |
-| `LoopGrip` | `src/shared/ui/LoopGrip.tsx` | One end of the loop (ADR 0096, R37: | 3 |
+| `LoopGrip` | `src/shared/ui/LoopGrip.tsx` | One end of the loop (ADR 0096, R37; the boards' PLAYHEAD grips), the same on every view: | 3 |
 | `MakeSheet` | `src/shared/ui/MakeSheet.tsx` | What makes something new (the canvas's NEWNAME and its New song, Record and Import sheets): | 7 |
-| `MenuAction` | `src/shared/ui/ActionMenu.tsx` | One command of a menu: | 25 |
+| `MenuAction` | `src/shared/ui/ActionMenu.tsx` | One command of a menu: | 24 |
+| `MenuItem` | `src/shared/ui/ActionMenu.tsx` |  | 6 |
 | `menuOf` | `src/shared/ui/row-actions.ts` | A row's actions as its More lists them. | 5 |
 | `MenuPicker` | `src/shared/ui/pickers/MenuPicker.tsx` | One choice of many in a plain list (a chord's quality, its voicing, a scale's kind, a tempo's rung): | 9 |
-| `MenuSection` | `src/shared/ui/MenuSection.tsx` | One group of a menu or sheet under its heading (ADR 0115): | 7 |
+| `MenuSection` | `src/shared/ui/MenuSection.tsx` | One group of a menu or sheet under its heading (ADR 0115): | 8 |
+| `MenuSubmenu` | `src/shared/ui/ActionMenu.tsx` | An item that opens its own commands beside it with a › (the Player's Export: | **0** |
 | `MetronomeIcon` | `src/shared/ui/icons/MetronomeIcon.ts` | The metronome (the canvas's `METI`): | 1 |
-| `MIN_KEYS_PX` | `src/shared/ui/piano-keyboard/index.ts` |  | 2 |
+| `MIN_KEYS_PX` | `src/shared/ui/piano-keyboard/index.ts` |  | 1 |
 | `MiniKeys` | `src/shared/ui/MiniKeys.tsx` | A chord as a picture of the keys (the boards' MINIKEYS, on Scales' chord cards and a song's chords): | 2 |
 | `MoreMenu` | `src/shared/ui/MoreMenu.tsx` | More (⋯), the one for every place: | 12 |
 | `MultiDropdown` | `src/shared/ui/MultiDropdown.tsx` | Several choices of many behind a pop-up button: | 1 |
@@ -121,7 +130,7 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `nameMark` | `src/shared/ui/piano-keyboard/index.ts` |  | 4 |
 | `NewDial` | `src/shared/ui/NewActions.tsx` | New on a phone (canvas 169: | 5 |
 | `NewMenu` | `src/shared/ui/NewActions.tsx` | New on a laptop (canvas 169): | 2 |
-| `NewSheet` | `src/shared/ui/NewSheet.tsx` | Making anything new, one way across the app (round 25, after Flat's new score and Noji's): | 11 |
+| `NewSheet` | `src/shared/ui/NewSheet.tsx` | Making anything new, one way across the app (round 25, after Flat's new score and Noji's): | 12 |
 | `NO_KEYS` | `src/shared/ui/piano-keyboard/index.ts` |  | 5 |
 | `NotePicker` | `src/shared/ui/pickers/NotePicker.tsx` | A root as it is written (Chords' root, a scale's, a walk's): | 7 |
 | `NotFound` | `src/shared/ui/NotFound.tsx` | A page that is not there, or no longer (deleted in another tab): | 11 |
@@ -130,15 +139,25 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `PAGE_PICTURES` | `src/shared/ui/page-pictures.ts` | The pictures Practice's rows and cards wear (the canvas's `pic`): | 2 |
 | `PAGE_TILES` | `src/shared/ui/page-tiles.ts` | The tile each page wears on every row that leads to it, so a lesson's link, the Player's Setup, Practice's own lists and Search show a page alike. | 6 |
 | `PageCanvas` | `src/shared/ui/PageCanvas.tsx` | Pages floating on a canvas (ADR 0096), as a notation app's page view: | 3 |
+| `PageCredits` | `src/shared/ui/SheetCredits.tsx` | A page's credits as the boards' `A4PAGE` prints them, at print size: | 3 |
+| `pageHeadRoom` | `src/shared/ui/sheet-credits.ts` | The room a page's head takes over its first system: | 2 |
 | `PageName` | `src/shared/ui/PageName.tsx` | A page's name as its serif heading (the LearnLevel, Lesson and Course boards' h1): | 4 |
 | `Paint` | `src/shared/ui/paint.ts` | The chrome's paints that name places and kinds of step (DESIGN.md, the paint set). | 23 |
 | `PAINT` | `src/shared/ui/paint.ts` | A paint as the book prints it on a place: | 28 |
+| `PanelField` | `src/shared/ui/PanelFold.tsx` | A choice's name over its control inside a panel's section (the board's `segh`): | 4 |
+| `PanelFold` | `src/shared/ui/PanelFold.tsx` | A section of a rail panel, as Flat's panels fold theirs (the board's `FOLD`; the owner's Flat 26.11 Layout and Audio panels): | 2 |
 | `PanelPopover` | `src/shared/ui/PanelPopover.tsx` | A laptop's panel over what opened it, as the canvas's `POPOVER` draws every one (PlayerDesk's Practice and Piano, Go to bar, MIDI keyboard, a song's properties): | 7 |
-| `PhoneBand` | `src/shared/ui/PhoneBand.tsx` | A full screen's header on a phone (canvas R77, `PHHDR77`; Flat's phone header): | 2 |
-| `PhoneBandButton` | `src/shared/ui/PhoneBand.tsx` | A phone header's own button: | 1 |
-| `PhoneMenuButton` | `src/shared/ui/PhoneBand.tsx` | ☰, the phone header's last button: | 1 |
-| `PhonePage` | `src/shared/ui/PhonePage.tsx` | A page a phone's ☰ opens (the kit's `THINGPAGE`, the boards' `FSHEET`): | 3 |
-| `PhoneTransport` | `src/shared/ui/PhoneBand.tsx` | The phone's transport (the kit's `PHTRANSPORT`, Flat's phone header): | 1 |
+| `PHONE_MENU_RULE` | `src/shared/ui/PhoneMenuPanel.tsx` | The hairline between ☰'s groups, 12 in, never squeezed by the scrolling column. | 2 |
+| `PHONE_PAGE_INSET` | `src/shared/ui/PhoneScorePage.tsx` | The room a phone's page takes from the screen's width: | 2 |
+| `PHONE_PAGE_MOST` | `src/shared/ui/PhoneScorePage.tsx` | The most bars a line holds on a phone's page, so its staff keeps a readable size. | 2 |
+| `PhoneBand` | `src/shared/ui/PhoneBand.tsx` | A full screen's header on a phone (canvas R77, `PHHDR77`; Flat's phone header): | 3 |
+| `PhoneBandButton` | `src/shared/ui/PhoneBand.tsx` | A phone header's own button: | 2 |
+| `PhoneMenuButton` | `src/shared/ui/PhoneBand.tsx` | ☰, the phone header's last button: | 2 |
+| `PhoneMenuPanel` | `src/shared/ui/PhoneMenuPanel.tsx` | ☰ on a phone in the Player and the editor (the kit's `PHMENU`; Flat's ≡ menu, flat-score-editor 083): | 1 |
+| `PhoneMenuRow` | `src/shared/ui/PhoneMenuPanel.tsx` | A row of a phone's ☰ (the kit's `FROW` in a menu: | 2 |
+| `PhonePage` | `src/shared/ui/PhonePage.tsx` | A page a phone's ☰ opens (the kit's `THINGPAGE`, the boards' `FSHEET`): | 5 |
+| `PhoneScorePage` | `src/shared/ui/PhoneScorePage.tsx` | A score's page on a phone held upright (the PlayerApp and Editor boards' article; Flat's phone shows the page as paper on a grey desk): | 2 |
+| `PhoneTransport` | `src/shared/ui/PhoneBand.tsx` | The phone's transport (the kit's `PHTRANSPORT`, Flat's phone header): | 2 |
 | `Piano2DPicture` | `src/shared/ui/PianoPictures.tsx` | The keys seen from above, flat. | 1 |
 | `Piano3DPicture` | `src/shared/ui/PianoPictures.tsx` | A piano seen from the seat, its keys running away from you. | 1 |
 | `PianoKeyboard` | `src/shared/ui/piano-keyboard/index.ts` |  | 2 |
@@ -160,12 +179,14 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `ProgressionTiles` | `src/shared/ui/ProgressionTiles.tsx` | A progression's chords as small tiles, each tinted by its role in the key (A23, DESIGN.md, Harmony: | 1 |
 | `ProgressMeter` | `src/shared/ui/ProgressMeter.tsx` | How much is done: | 2 |
 | `ProgressRing` | `src/shared/ui/ProgressRing.tsx` | A round mark with how much of it is done drawn as an arc round its edge, from the top clockwise (a lesson's sections read round its node): | 2 |
-| `RadioCards` | `src/shared/ui/RadioCards.tsx` | Two or three exclusive choices as cards, the boards' CARDV and the Practice sheet's mode tiles value for value: | 3 |
-| `Rail` | `src/shared/ui/Rail.tsx` | A full screen's rail on a laptop (canvas R77, `RAIL77`; the Player's and the editor's, Flat's): | 1 |
-| `RailButton` | `src/shared/ui/Rail.tsx` | A place on the rail (the kit's `_RAILBTN`): | 1 |
-| `RailPanel` | `src/shared/ui/Rail.tsx` | The panel a rail's place opens beside it (the board's `_PANEL`): | 1 |
+| `RadioCards` | `src/shared/ui/RadioCards.tsx` | Two or three exclusive choices as cards, the boards' CARDV and the Practice sheet's mode tiles value for value: | 2 |
+| `Rail` | `src/shared/ui/Rail.tsx` | A full screen's rail on a laptop (canvas R77, `RAIL77`; the Player's and the editor's, Flat's): | 3 |
+| `RailButton` | `src/shared/ui/Rail.tsx` | A place on the rail (the kit's `_RAILBTN`): | 3 |
+| `RailPanel` | `src/shared/ui/Rail.tsx` |  | 4 |
+| `RailPanelWidth` | `src/shared/ui/Rail.tsx` | A panel's width where its edge was dragged (R74, the editor's 280–520); none, the board's 352. | 1 |
 | `RaisedSymbol` | `src/shared/ui/RaisedSymbol.tsx` | A chord's symbol as printed (`C♯m⁷♭⁵`, `G/B`): | 3 |
 | `RankMark` | `src/shared/ui/RankMark.tsx` | A rank of four as rising pips, the first `rank` filled, named for a screen reader by `label`. | 1 |
+| `ResizeGrip` | `src/shared/ui/ResizeGrip.tsx` | A pane's resize grip (R74, EditorLaptop's VGRIP and HGRIP; Flat's panels): | 2 |
 | `ROLE_BG` | `src/shared/ui/role-classes.ts` | Complete class strings per chord role, so Tailwind sees every one (CODE_STYLE §4). | 1 |
 | `ROLE_PAINT` | `src/shared/ui/paint.ts` | What each role is painted, on every chord of a progression and its legend (A23, DESIGN.md, Harmony; canvas 177): | 3 |
 | `RoleLegend` | `src/shared/ui/RoleTiles.tsx` | What the tiles' paints mean, in one line under them (Tonic, Predominant, Dominant), the terms theory books use, with no ⓘ, as the Progression board draws it. | 1 |
@@ -183,37 +204,39 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `ROW_FLAT` | `src/shared/ui/library-row-class.ts` | A row of a grouped list (canvas 133: | 5 |
 | `ROW_LIBRARY_FACE` | `src/shared/ui/library-row-class.ts` | A library row's face (canvas 133): | 5 |
 | `RowAction` | `src/shared/ui/row-actions.ts` | One of a row's actions: | 8 |
-| `RowButton` | `src/shared/ui/RowButton.tsx` | A list row that acts in place, over its page (a chord's sheet, a lesson played in the Player): | 21 |
+| `RowButton` | `src/shared/ui/RowButton.tsx` | A list row that acts in place, over its page (a chord's sheet, a lesson played in the Player): | 19 |
 | `RowCheck` | `src/shared/ui/RowCheck.tsx` | A list row that is on or off (a song ticked to move into a folder, Apple Music's Add Music): | 2 |
 | `RowFace` | `src/shared/ui/RowFace.tsx` | What a list row shows (`RowLink`, `RowButton`): | 11 |
 | `RowGroup` | `src/shared/ui/RowGroup.tsx` | A titled group of rows in one card (a grouped list, as Settings' and Practice's), in as many columns as the width holds: | 3 |
-| `RowLink` | `src/shared/ui/RowLink.tsx` | A list row that leads to a page: | 32 |
+| `RowLink` | `src/shared/ui/RowLink.tsx` | A list row that leads to a page: | 31 |
 | `RowsLoading` | `src/shared/ui/RowsLoading.tsx` | A list of rows being read, drawn as their outlines (one 64 card a row, 8 apart), pulsing where motion is allowed and named once for a screen reader. | 7 |
 | `Said` | `src/shared/ui/Said.tsx` | A state with nothing to list, the kit's one empty state (the canvas's EMPTY, r53): | 41 |
-| `say` | `src/shared/ui/say.ts` | Says what was just done in a toast (Mindscape's, ADR 0106: | 124 |
-| `sayUndo` | `src/shared/ui/say.ts` | Says what was just done, with Undo, the one word every such toast carries, taking it back. | 23 |
+| `say` | `src/shared/ui/say.ts` | Says what was just done in a toast (Mindscape's, ADR 0106: | 129 |
+| `sayUndo` | `src/shared/ui/say.ts` | Says what was just done, with Undo, the one word every such toast carries, taking it back. | 25 |
+| `sayWhile` | `src/shared/ui/say.ts` | Says what is under way (Making the audio…) until the next toast takes its place: | 1 |
 | `ScaleIcon` | `src/shared/ui/icons/ScaleIcon.ts` | A scale, its notes climbing step by step (the canvas's `SCALESI`): | 4 |
 | `ScreenBarProvider` | `src/shared/ui/ScreenBarProvider.tsx` | A screen's bar: | 3 |
 | `ScreenHeader` | `src/shared/ui/ScreenHeader.tsx` | A screen's bar: | 50 |
 | `ScreenHeaderProps` | `src/shared/ui/ScreenHeader.tsx` |  | 1 |
+| `SearchedAct` | `src/shared/ui/ActSearch.tsx` | One act the screen offers to its search: | 1 |
 | `SearchField` | `src/shared/ui/SearchField.tsx` | A screen's search box, with a clear button while it holds text and, joined to its end, what sorts what it finds (`end`); `/` puts the cursor in it (a sheet's box, of no `screen`, l | 10 |
 | `SectionHead` | `src/shared/ui/SectionHead.tsx` | A section's head (the boards' `H2`): | 7 |
 | `SeeAll` | `src/shared/ui/SectionHead.tsx` | A section head's See all: | 6 |
-| `Segmented` | `src/shared/ui/Segmented.tsx` | One choice of a few: | 40 |
+| `Segmented` | `src/shared/ui/Segmented.tsx` | One choice of a few: | 41 |
 | `SelectAct` | `src/shared/ui/SelectDock.tsx` | One act of a selection bar (the boards' SELACT; owner, 2026-11-17: | 4 |
 | `SelectDock` | `src/shared/ui/SelectDock.tsx` | The selection bar at the foot (the boards' SELBAR, a glass DOCK in New's place): | 4 |
 | `SelectionBarIcon` | `src/shared/ui/icons/SelectionBarIcon.ts` | The selection toolbar (the canvas's Settings picture): | 1 |
 | `SettingField` | `src/shared/ui/SettingField.tsx` | One choice in Settings: | 2 |
-| `SettingRows` | `src/shared/ui/SettingRows.tsx` | Settings' rows, one under the other as an app's settings list has them (ADR 0096): | 2 |
-| `SettingsGroup` | `src/shared/ui/SettingsGroup.tsx` | A group of settings, as an app's settings read (iOS's grouped list, memory-palaces' `SettingsSection`): | 63 |
+| `SettingRows` | `src/shared/ui/SettingRows.tsx` | Settings' rows, one under the other as an app's settings list has them (ADR 0096): | 1 |
+| `SettingsGroup` | `src/shared/ui/SettingsGroup.tsx` | A group of settings, as an app's settings read (iOS's grouped list, memory-palaces' `SettingsSection`): | 59 |
 | `SettingsWindow` | `src/shared/ui/SettingsWindow.tsx` | A thing's Settings over its page, never a page of its own (the SongSettings boards' SETWIN): | 8 |
-| `Sheet` | `src/shared/ui/Sheet.tsx` | The app's bottom sheet: | 48 |
-| `SheetContent` | `src/shared/ui/Sheet.tsx` | The sheet's panel (R42, the canvas's one sheet): | 43 |
+| `Sheet` | `src/shared/ui/Sheet.tsx` | The app's bottom sheet: | 44 |
+| `SheetContent` | `src/shared/ui/Sheet.tsx` | The sheet's panel (R42, the canvas's one sheet): | 39 |
 | `SheetCreditLines` | `src/shared/ui/sheet-credits.ts` | What a score prints under its title (Flat's credits), each line as the learner typed it. | 2 |
-| `SheetCredits` | `src/shared/ui/SheetCredits.tsx` | A score's credits printed under its title, as the canvas prints them (the Player's and the editor's title block): | 4 |
-| `SheetLayoutPicker` | `src/shared/ui/SheetLayoutPicker.tsx` | How a score is laid out (ADR 0096, 0108, 0115, R34), chosen in the sheet's pill (Songscription's Page · Infinite height · Infinite width): | 1 |
+| `SheetCredits` | `src/shared/ui/SheetCredits.tsx` | A score's credits printed under its title over a view's lines (the Player's and the editor's title block): | 3 |
+| `SheetLayoutPicker` | `src/shared/ui/SheetLayoutPicker.tsx` | How a score is laid out (ADR 0096, 0108, 0115, R74): | 1 |
 | `SheetOption` | `src/shared/ui/SheetOption.tsx` | One of a staff's own options, inline on its card: | 1 |
-| `SheetPage` | `src/shared/ui/SheetPage.tsx` | An A4 page of a score as it prints (ADR 0096), its number at its foot. | 2 |
+| `SheetPage` | `src/shared/ui/SheetPage.tsx` | An A4 page of a score as it prints (ADR 0096; the boards' `A4PAGE`), its number at its head from the second page on and its first page's foot the score's copyright line. | 2 |
 | `SheetPart` | `src/shared/ui/NewSheet.tsx` | A part of a New sheet (Flat's new score): | 8 |
 | `SheetPill` | `src/shared/ui/SheetPill.tsx` | The sheet's one small floating control (R34, Songscription's view pill): | 2 |
 | `SheetTitle` | `src/shared/ui/SheetTitle.tsx` | A score's title printed at the head of its sheet (ADR 0114), as a printed score has it: | 6 |
@@ -222,6 +245,7 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `ShowAll` | `src/shared/ui/ShowAll.tsx` | A folded list's way to the rest, the boards' quiet link under its card (owner, 2026-11-16: | 3 |
 | `ShownKeys` | `src/shared/ui/piano-keyboard/index.ts` |  | 29 |
 | `Skeleton` | `src/shared/ui/Skeleton.tsx` | The outline of something being read: | 3 |
+| `SoloIcon` | `src/shared/ui/icons/SoloIcon.ts` | Solo (the canvas's `SOLOS`; Flat's instruments sheet): | 1 |
 | `SortMenu` | `src/shared/ui/CountSort.tsx` | A list's sort (the R72 board's COUNTROW and its table's head): | 4 |
 | `SpeedDial` | `src/shared/ui/FloatingActions.tsx` | The screen's other actions, folded into one round button: | 2 |
 | `SpeedDialAction` | `src/shared/ui/FloatingActions.tsx` | One of a dial's actions: | 1 |
@@ -230,7 +254,7 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `SwipeAction` | `src/shared/ui/SwipeRow.tsx` | One action a swipe reveals: | 1 |
 | `swipeOf` | `src/shared/ui/row-actions.ts` | The actions a swipe shows, those of `keys` in that order: | 3 |
 | `SwipeRow` | `src/shared/ui/SwipeRow.tsx` | A row a finger swipes sideways (Mindscape's `SwipeRow`, ADR 0106): | 5 |
-| `SwitchRow` | `src/shared/ui/SwitchRow.tsx` | On or off in its row of a list: | 24 |
+| `SwitchRow` | `src/shared/ui/SwitchRow.tsx` | On or off in its row of a list: | 22 |
 | `symbolLetters` | `src/shared/ui/LeadSymbol.tsx` | A name's letters as a tile sets them (`chord-fit`): | 3 |
 | `TempoSteps` | `src/shared/ui/TempoSteps.tsx` | The tempo as the Metronome's board draws it (canvas 179): | 2 |
 | `ThingHead` | `src/shared/ui/ThingHead.tsx` | A thing's head on its own Settings page (the board's THINGHEAD, one shape for a lesson's, a course's and the account's): | 8 |
@@ -240,12 +264,12 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `Toaster` | `src/shared/ui/Toaster.tsx` | Where toasts stand, mounted once by the app: | 2 |
 | `ToggleChips` | `src/shared/ui/ToggleChips.tsx` | Several on-or-offs of a few, every one in sight: | 2 |
 | `toneMark` | `src/shared/ui/piano-keyboard/index.ts` |  | 4 |
-| `Toolbar` | `src/shared/ui/Toolbar.tsx` | A row of controls that acts on one thing (a selection's acts, the Player's transport, a block's tools), as WAI-ARIA's toolbar: | 10 |
-| `ToolKey` | `src/shared/ui/ToolKey.tsx` | A palette's key: | 1 |
+| `Toolbar` | `src/shared/ui/Toolbar.tsx` | A row of controls that acts on one thing (a selection's acts, the Player's transport, a block's tools), as WAI-ARIA's toolbar: | 9 |
+| `ToolKey` | `src/shared/ui/ToolKey.tsx` | A palette's key: | 3 |
 | `TypedField` | `src/shared/ui/TypedField.tsx` | Music typed by name (a chord, a progression) in the book serif, its label over it and, while it cannot be read, `error` under it. | 3 |
 | `unmarked` | `src/shared/ui/piano-keyboard/index.ts` |  | 6 |
 | `useCanvasReveal` | `src/shared/ui/canvas-reveal.ts` | What brings an element of the canvas into sight (the caret's line, the line playing), or a box on the screen, inside a `PageCanvas` (ADR 0096); null outside one, where the element  | 2 |
-| `useClearsToast` | `src/shared/ui/use-clears-toast.ts` | A layer that opens over the screen (a bottom sheet, a laptop's popover or form, the Chord player's ☰): | 3 |
+| `useClearsToast` | `src/shared/ui/use-clears-toast.ts` | A layer that opens over the screen (a bottom sheet, a laptop's popover or form, the Chord player's ☰): | 11 |
 | `useCreditLine` | `src/shared/ui/use-credit-line.ts` | Who wrote it, in one line, as a score prints it: | 1 |
 | `usePageHeading` | `src/shared/ui/use-page-heading.ts` | A screen's heading: | 3 |
 | `usePlayKey` | `src/shared/ui/use-play-key.ts` | Enter plays a screen's one Play, its honey button, or stops it: | 6 |
@@ -255,7 +279,7 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `VERDICT_INK` | `src/shared/ui/verdict-shape.ts` | Each verdict's ink, as a CSS colour: | 2 |
 | `VERDICT_SHAPE` | `src/shared/ui/verdict-shape.ts` | Each verdict's shape, drawn beside its colour wherever a verdict is shown (DESIGN.md, Second Cue Rule): | 2 |
 | `VerdictMark` | `src/shared/ui/verdict-shape.ts` | How a written note was played: | 7 |
-| `ViewPill` | `src/shared/ui/ViewPill.tsx` | A screen's views as one pill in its bar's middle (the Player's canvas: | 2 |
+| `ViewPill` | `src/shared/ui/ViewPill.tsx` | A screen's views as one pill in its bar's middle (the Player's canvas: | 1 |
 | `VolumeSlider` | `src/shared/ui/VolumeSlider.tsx` | One volume, 0 to 100 %: | 3 |
 | `WindowHeader` | `src/shared/ui/WindowHeader.tsx` | A laptop window's bar, as the boards' Settings and THINGWIN draw it: | 2 |
 
@@ -264,20 +288,20 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | Primitive | Exports | Used by |
 | --- | --- | --- |
 | `alert-dialog` | AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogOverlay, AlertDialogPortal, AlertDialogTitle, AlertDialogTrigger | 8 |
-| `button` | Button, buttonVariants | 149 |
+| `button` | Button, buttonVariants | 145 |
 | `checkbox` | Checkbox | 2 |
-| `dialog` | Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger | 7 |
+| `dialog` | Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger | 10 |
 | `drawer` | Drawer, DrawerPortal, DrawerOverlay, DrawerSwipeHandle, DrawerTrigger, DrawerClose, DrawerContent, DrawerHeader, DrawerFooter, DrawerTitle, DrawerDescription | 1 |
-| `dropdown-menu` | DropdownMenu, DropdownMenuPortal, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent | 4 |
+| `dropdown-menu` | DropdownMenu, DropdownMenuPortal, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuGroup, DropdownMenuLabel, DropdownMenuItem, DropdownMenuCheckboxItem, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent | 3 |
 | `input-group` | InputGroup, InputGroupAddon, InputGroupButton, InputGroupText, InputGroupInput, InputGroupTextarea | 4 |
 | `input` | Input | 12 |
 | `kbd` | Kbd, KbdGroup | 3 |
-| `popover` | Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger | 10 |
+| `popover` | Popover, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger | 11 |
 | `radio-group` | RadioGroup, RadioGroupItem | 1 |
 | `select` | Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue | 4 |
 | `slider` | Slider, SliderLabel | 5 |
 | `spinner` | Spinner | 1 |
-| `switch` | Switch | 5 |
+| `switch` | Switch | 4 |
 | `textarea` | Textarea | 6 |
 | `toast` | Toast, ToastAction, ToastContent, ToastPortal, ToastProvider, ToastTitle, toast, useToastManager | 3 |
 | `toggle` | Toggle, toggleVariants | 4 |
@@ -289,12 +313,12 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | --- | --- | --- |
 | `app-nav` | Its icon in the phone's tab bar, filled (the canvas's tab bar). | 3 |
 | `bar-editor` | The round mark at a row's start: | 2 |
-| `chord-chart` | The widest a beat is drawn, in rem: | 4 |
-| `chord-diagrams` | A chord of the music drawn on the diagram's keys, F3 to B4 (ADR 0108), a bass it has not a ring; named for a screen reader by its symbol as printed and the notes it marks ("C♯m7: | 7 |
+| `chord-chart` | The widest a beat is drawn, in rem: | 3 |
+| `chord-diagrams` | A chord of the music drawn on the diagram's keys, F3 to B4 (ADR 0108), a bass it has not a ring; named for a screen reader by its symbol as printed and the notes it marks ("C♯m7: | 6 |
 | `chord-explorer` | What the Chords explorer shows: | 2 |
 | `chord-finder` | The chords played, oldest first, and the keys down now (ADR 0052). | 2 |
 | `chord-player` |  | 3 |
-| `chord-views` | The Player's music as one of its chord views (ADR 0108), shown only for music with chord symbols (ADR 0108): | 3 |
+| `chord-views` | The Player's music as one of its chord views (ADR 0108), shown only for music with chord symbols (ADR 0108): | 2 |
 | `content-editor` | Each reason the form is not open, its picture (the boards' EMPTYICON: | 19 |
 | `continue-action` | What to do next (ADR 0053), Learn's first card, the canvas's CONT: | 1 |
 | `curriculum` | What Continue opens: | 13 |
@@ -302,25 +326,26 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `interval-explorer` | How a row plays its interval, in Play as's order: | 2 |
 | `lesson-document` | A mark on a run of text: | 3 |
 | `lesson-view` | Where a lesson's section is, for a link to it: | 4 |
-| `mode-switch` | A piece's score played or edited (loop round 61, the one switch between the Player and the editor): | 2 |
+| `mode-switch` | A piece's score played or edited (loop round 61, the one switch between the Player and the editor): | **0** |
 | `pattern-music` | The piece a pattern that plays the tune is heard over: | 5 |
 | `piano-hands` | A tag over a key's far end (Chords' stage): | 2 |
 | `piece-cover` | The engraving's scale per pixel of the cover's width: | 12 |
 | `piece-list` | A piece or listing in a list, linking to its page on its shelf: | 6 |
 | `player-settings` | How the Player plays, every song (the Player's Settings › Playback, R31-P, R32): | 2 |
-| `player-setup` | The clefs a single staff may be read in besides its own (Display's Clef). | 16 |
+| `player-setup` | The clefs a single staff may be read in besides its own (Display's Clef). | 19 |
 | `practice-days` | The month's arrows, the board's CAL: | 6 |
 | `practice-library` | How a practice library sorts: | 13 |
 | `practice-pages` | Practice's pages (ADR 0052), each where it is and the tile it wears: | 12 |
-| `practice-player` | What the Player plays (A35): | 24 |
+| `practice-player` | What the Player plays (A35): | 26 |
 | `progression-explorer` | What a progression's page shows (A23, R30-4): | 8 |
 | `run-results` | The bars with a slip, to loop: | 2 |
 | `scale-explorer` | The key a major or minor scale is the scale of, as the circle of fifths spells it; null for any other scale. | 2 |
-| `score-sheet` | No staff hidden, and none written. | 17 |
-| `score-view-menu` | The score's layout, saved for every score: | 3 |
+| `score-band` | A band's popover never leaves the band's foot: | 2 |
+| `score-sheet` | No staff hidden, and none written. | 16 |
+| `score-view-menu` | The score's layout, saved for every score: | 4 |
 | `search-palette` | Search as a tool over the screen (rule 27): | 8 |
 | `settings-screen` | What waits in Administration's sections, by section: | 23 |
-| `sheet-music` | The width a page's line is spread to, inside its margins. | 3 |
+| `sheet-music` | The width a page's line is spread to, inside its margins. | 5 |
 | `song-library` | A row's body in the hand: | 13 |
 | `song-preview` | Who published an item, as Explore names them: | 6 |
 | `song-print` | The beats a printed Grid's row holds: | 3 |
@@ -330,7 +355,7 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `tool-page` | A tool's one floating Start/Stop, where it has one: | 4 |
 | `trainer-board` | A run summed up (Clefs' result, without points or pressure): | 2 |
 | `trainer-setup` | Each drill as its picture: | 1 |
-| `transpose` | What a sheet only shown prints as it is: | 2 |
+| `transpose` | What a sheet only shown prints as it is: | 1 |
 | `tuner` | Each key's name, sharps for the black keys, as a tuner reads them. | 1 |
 
 ## Features (`src/features`)
@@ -339,40 +364,41 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | --- | --- | --- |
 | `annotate` | A song's typed mark set (R29 B8): | 1 |
 | `backup-data` | No backup the app writes comes near this: | 2 |
-| `choose-diagram-inversion` | Draws a chord of a piece in an inversion wherever the piece shows its diagram (ADR 0108); the inversion its notes fold into (`folded`) forgets the choice, so nothing is kept for th | 12 |
+| `choose-diagram-inversion` | Draws a chord of a piece in an inversion wherever the piece shows its diagram (ADR 0108); the inversion its notes fold into (`folded`) forgets the choice, so nothing is kept for th | 11 |
 | `connect-midi` | The keys held down on the MIDI keyboard now, each for at least the shortest press. | 23 |
-| `edit-original` | Where an item's draft stands as its editor opens: | 17 |
-| `edit-piece` | A copy of a song as the learner's own (R29 B9, Duplicate): | 14 |
-| `fold-section` | A page's section that folds under its heading (`FoldSection`), folded or open as the learner left it, on every visit and every device's tab: | 8 |
+| `edit-original` | Where an item's draft stands as its editor opens: | 19 |
+| `edit-piece` | A copy of a song as the learner's own (R29 B9, Duplicate): | 15 |
+| `fold-section` | A page's section that folds under its heading (`FoldSection`), folded or open as the learner left it, on every visit and every device's tab: | 10 |
 | `keep-on-device` | Bytes as a learner reads them: | 1 |
 | `keep-tempo` | Keeps an exercise's tempo as its last (under `tempoKey`), so it opens there next time. | 1 |
-| `live-keyboard` | What a screen's keys are for: | 22 |
+| `live-keyboard` | What a screen's keys are for: | 24 |
 | `manage-chord-sheets` | The sheet in hand changed (R29 CP5): | 4 |
 | `manage-library` | A folder, with its songs, out of the library into the archive (ADR 0106). | 20 |
 | `manage-own-lessons` | Add lesson: | 9 |
 | `manage-patterns` | What a delete took, to put back as it was: | 5 |
-| `manage-practice-library` | Puts a library's row first in its Recently used, as its page opens; the oldest past eight goes. | 12 |
+| `manage-practice-library` | Puts a library's row first in its Recently used, as its page opens; the oldest past eight goes. | 13 |
 | `manage-takes` | Deletes a take, its number never given again; what it returns puts it back where it was (its Undo). | 4 |
 | `mark-learned` | A step's or a lesson's Learned toggle: | 3 |
-| `metronome` | How every click sounds (R29 B11, A35, A39): | 4 |
+| `metronome` | How every click sounds (R29 B11, A35, A39): | 3 |
 | `play-example` | A chord's keys as a page shows them: | 15 |
-| `practice` | The loop's beat groups; null goes through the whole piece. | 85 |
+| `practice` | The loop's beat groups; null goes through the whole piece. | 84 |
 | `publish` | The paints a published item's tile may wear: | 7 |
 | `record-answer` | Records a quiz answer as evidence on its skill; the answer that makes every skill of a chord or scale step Known marks that step learned (`withAnswer`). | 1 |
 | `record-lesson` | Saves a song lesson done now; once it is kept nothing is written: | 2 |
 | `record-practised` | How long a connected piano is played before it counts as the first session on one (B1). | 8 |
 | `record-reading` | Saves a lesson's section read, by its place: | 1 |
 | `record-run` | Records a trainer's run at a level: | 2 |
-| `record-take` | How often the recorder looks at the audio clock. | 3 |
+| `record-take` | How often the recorder looks at the audio clock. | 2 |
 | `remember-view` | A passage of one session, a path step's panel, and the click and keys a song lesson opens the Player with for its visit (ADR 0111): | 2 |
 | `reset-progress` | Forgets everything the learner has done on this device. | 6 |
 | `score-editor` | What a score's rows are read from: | 63 |
-| `set-preference` | Saves whether a trainer moves on by itself after a right answer. | 50 |
+| `set-preference` | Saves whether a trainer moves on by itself after a right answer. | 51 |
 | `share-chord-sheet` | A shared sheet's link, opened in the Chord player. | 4 |
 | `share-folder` | A song as a shared folder holds it: | 10 |
 | `share-song` | How a piece is played, as its page shares it (ADR 0107): | 5 |
-| `shortcuts-help` | The shortcuts' sheet from a settings group: | 4 |
+| `shortcuts-help` | The shortcuts' sheet from a settings group: | 5 |
 | `song-files` | Makes a song read from a file the learner's own, under the next number, where the learner is (ADR 0106): | 8 |
+| `song-versions` | A new version of a song (R74, VERPANEL's New version): | 1 |
 | `track-achievements` | What the Profile counts (B1), from the progress and the learner's takes, songs and folders. | 6 |
 | `trainer` | A chord a level asks: | 20 |
 
@@ -389,15 +415,15 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `library` | A folder the learner made: | 84 |
 | `notification` | What a notification tells of (B1): | 6 |
 | `own-lessons` | A lesson the learner wrote (R30-5): | 38 |
-| `pattern` | Groups use the glossary's words; their displayed names keep the source's wording. | 89 |
-| `piece` | A saved id may name a piece a later version removed, so it stays a plain name. | 217 |
-| `practice-library` | The libraries of Practice a learner keeps favourites in (R30-4): | 26 |
+| `pattern` | Groups use the glossary's words; their displayed names keep the source's wording. | 94 |
+| `piece` | A saved id may name a piece a later version removed, so it stays a plain name. | 226 |
+| `practice-library` | The libraries of Practice a learner keeps favourites in (R30-4): | 27 |
 | `progress` | One quiz answer on a skill. | 97 |
 | `progression-library` | The styles the Progressions library groups its progressions by. | 16 |
-| `settings` | The Player's saved switches: | 134 |
+| `settings` | The Player's saved switches: | 131 |
 | `step` | The four levels, beginner to professional: | 59 |
-| `take` | A take's id: | 40 |
-| `views` | What the learner searched for last, the latest first (rule 27): | 11 |
+| `take` | A take's id: | 41 |
+| `views` | What the learner searched for last, the latest first (rule 27): | 10 |
 
 ## Pages (`src/pages`)
 
@@ -429,7 +455,7 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `pattern` | How many songs and lessons Used in shows before Show all. | 1 |
 | `pattern-editor` | One of the learner's own patterns changed: | 1 |
 | `piece` |  | 1 |
-| `player` | A piece's own choices as the Player's URL holds them: | 2 |
+| `player` | The rail's panels on a laptop (R74, PlayerDesk): | 2 |
 | `practice` | One place Practice lists: | 1 |
 | `profile` | Achievements (B1): | 1 |
 | `progression` | A line of chords typed (`/practice/progressions/line`, ADR 0052, R30-4): | 1 |
@@ -476,40 +502,40 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `--card-foreground` | `src/styles/tokens.css` | 1 |
 | `--chosen` | `src/styles/tokens.css` | 1 |
 | `--chosen-honey` | `src/styles/tokens.css` | 1 |
-| `--color-accent` | `src/styles/theme.css` | 9 |
+| `--color-accent` | `src/styles/theme.css` | 8 |
 | `--color-accent-foreground` | `src/styles/theme.css` | 1 |
 | `--color-alert` | `src/styles/theme.css` | 2 |
 | `--color-alert-foreground` | `src/styles/theme.css` | 2 |
 | `--color-attention` | `src/styles/theme.css` | 2 |
-| `--color-background` | `src/styles/theme.css` | 43 |
-| `--color-band` | `src/styles/theme.css` | 4 |
-| `--color-bar-on` | `src/styles/theme.css` | 2 |
-| `--color-border` | `src/styles/theme.css` | 93 |
-| `--color-card` | `src/styles/theme.css` | 134 |
-| `--color-card-foreground` | `src/styles/theme.css` | 4 |
+| `--color-background` | `src/styles/theme.css` | 44 |
+| `--color-band` | `src/styles/theme.css` | 10 |
+| `--color-bar-on` | `src/styles/theme.css` | 5 |
+| `--color-border` | `src/styles/theme.css` | 103 |
+| `--color-card` | `src/styles/theme.css` | 141 |
+| `--color-card-foreground` | `src/styles/theme.css` | 5 |
 | `--color-chosen` | `src/styles/theme.css` | 22 |
-| `--color-chosen-honey` | `src/styles/theme.css` | 6 |
-| `--color-destructive` | `src/styles/theme.css` | 46 |
+| `--color-chosen-honey` | `src/styles/theme.css` | 7 |
+| `--color-destructive` | `src/styles/theme.css` | 45 |
 | `--color-destructive-foreground` | `src/styles/theme.css` | 4 |
 | `--color-eyebrow` | `src/styles/theme.css` | 4 |
-| `--color-foreground` | `src/styles/theme.css` | 355 |
+| `--color-foreground` | `src/styles/theme.css` | 362 |
 | `--color-glass` | `src/styles/theme.css` | 2 |
-| `--color-hairline` | `src/styles/theme.css` | 66 |
+| `--color-hairline` | `src/styles/theme.css` | 63 |
 | `--color-hand-lh` | `src/styles/theme.css` | 3 |
-| `--color-hand-lh-wash` | `src/styles/theme.css` | 3 |
+| `--color-hand-lh-wash` | `src/styles/theme.css` | 2 |
 | `--color-hand-rh` | `src/styles/theme.css` | 3 |
-| `--color-hand-rh-wash` | `src/styles/theme.css` | 2 |
+| `--color-hand-rh-wash` | `src/styles/theme.css` | 1 |
 | `--color-hand-staff` | `src/styles/theme.css` | 1 |
 | `--color-hand-staff-wash` | `src/styles/theme.css` | 1 |
 | `--color-heart` | `src/styles/theme.css` | 4 |
 | `--color-heart-rest` | `src/styles/theme.css` | 1 |
 | `--color-honey-ink` | `src/styles/theme.css` | 4 |
-| `--color-honey-ring` | `src/styles/theme.css` | 9 |
+| `--color-honey-ring` | `src/styles/theme.css` | 6 |
 | `--color-honey-wash` | `src/styles/theme.css` | 1 |
-| `--color-input` | `src/styles/theme.css` | 22 |
+| `--color-input` | `src/styles/theme.css` | 28 |
 | `--color-key-bed` | `src/styles/theme.css` | 3 |
 | `--color-key-black` | `src/styles/theme.css` | 6 |
-| `--color-key-down` | `src/styles/theme.css` | 2 |
+| `--color-key-down` | `src/styles/theme.css` | 3 |
 | `--color-key-focus` | `src/styles/theme.css` | 1 |
 | `--color-key-focus-halo` | `src/styles/theme.css` | 1 |
 | `--color-key-scale` | `src/styles/theme.css` | 1 |
@@ -518,20 +544,20 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `--color-key-white` | `src/styles/theme.css` | 3 |
 | `--color-learned` | `src/styles/theme.css` | 25 |
 | `--color-learned-foreground` | `src/styles/theme.css` | 2 |
-| `--color-link` | `src/styles/theme.css` | 41 |
+| `--color-link` | `src/styles/theme.css` | 42 |
 | `--color-medal-bronze` | `src/styles/theme.css` | 1 |
 | `--color-medal-gold` | `src/styles/theme.css` | 1 |
 | `--color-medal-none` | `src/styles/theme.css` | 1 |
 | `--color-medal-platinum` | `src/styles/theme.css` | 1 |
 | `--color-medal-silver` | `src/styles/theme.css` | 1 |
-| `--color-muted` | `src/styles/theme.css` | 159 |
-| `--color-muted-foreground` | `src/styles/theme.css` | 298 |
+| `--color-muted` | `src/styles/theme.css` | 166 |
+| `--color-muted-foreground` | `src/styles/theme.css` | 306 |
 | `--color-nav-current` | `src/styles/theme.css` | 2 |
 | `--color-nav-current-foreground` | `src/styles/theme.css` | 3 |
 | `--color-nav-foreground` | `src/styles/theme.css` | 2 |
-| `--color-on-band` | `src/styles/theme.css` | 2 |
-| `--color-on-band-ring` | `src/styles/theme.css` | **0** |
-| `--color-on-band-soft` | `src/styles/theme.css` | 1 |
+| `--color-on-band` | `src/styles/theme.css` | 5 |
+| `--color-on-band-ring` | `src/styles/theme.css` | 1 |
+| `--color-on-band-soft` | `src/styles/theme.css` | 2 |
 | `--color-on-key-black` | `src/styles/theme.css` | 3 |
 | `--color-on-key-down` | `src/styles/theme.css` | 1 |
 | `--color-on-key-scale` | `src/styles/theme.css` | 1 |
@@ -541,7 +567,7 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `--color-on-paint-lilac` | `src/styles/theme.css` | 3 |
 | `--color-on-paint-sand` | `src/styles/theme.css` | 2 |
 | `--color-on-paint-sky` | `src/styles/theme.css` | 3 |
-| `--color-on-paint-yellow` | `src/styles/theme.css` | 9 |
+| `--color-on-paint-yellow` | `src/styles/theme.css` | 8 |
 | `--color-on-role` | `src/styles/theme.css` | 1 |
 | `--color-paint-full-grass` | `src/styles/theme.css` | 4 |
 | `--color-paint-full-lilac` | `src/styles/theme.css` | 1 |
@@ -557,16 +583,16 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `--color-paint-tile-sand` | `src/styles/theme.css` | 1 |
 | `--color-paint-tile-sky` | `src/styles/theme.css` | 2 |
 | `--color-paint-tile-yellow` | `src/styles/theme.css` | 3 |
-| `--color-paint-yellow` | `src/styles/theme.css` | 17 |
+| `--color-paint-yellow` | `src/styles/theme.css` | 16 |
 | `--color-played` | `src/styles/theme.css` | 7 |
 | `--color-popover` | `src/styles/theme.css` | 5 |
 | `--color-popover-foreground` | `src/styles/theme.css` | 8 |
 | `--color-practised-day` | `src/styles/theme.css` | 2 |
-| `--color-primary` | `src/styles/theme.css` | 31 |
+| `--color-primary` | `src/styles/theme.css` | 33 |
 | `--color-primary-foreground` | `src/styles/theme.css` | 10 |
 | `--color-rail-chosen` | `src/styles/theme.css` | 2 |
 | `--color-raised` | `src/styles/theme.css` | 6 |
-| `--color-ring` | `src/styles/theme.css` | 21 |
+| `--color-ring` | `src/styles/theme.css` | 20 |
 | `--color-role-11th` | `src/styles/theme.css` | 1 |
 | `--color-role-13th` | `src/styles/theme.css` | 1 |
 | `--color-role-3rd` | `src/styles/theme.css` | 1 |
@@ -579,7 +605,7 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `--color-scrim` | `src/styles/theme.css` | 3 |
 | `--color-secondary` | `src/styles/theme.css` | 4 |
 | `--color-secondary-foreground` | `src/styles/theme.css` | 4 |
-| `--color-selected` | `src/styles/theme.css` | 11 |
+| `--color-selected` | `src/styles/theme.css` | 16 |
 | `--color-selected-foreground` | `src/styles/theme.css` | 4 |
 | `--color-slip-0` | `src/styles/theme.css` | 1 |
 | `--color-slip-1` | `src/styles/theme.css` | 1 |
@@ -587,19 +613,20 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `--color-slip-3` | `src/styles/theme.css` | 1 |
 | `--color-switch-knob` | `src/styles/theme.css` | 1 |
 | `--color-switch-on` | `src/styles/theme.css` | 1 |
-| `--color-thumb` | `src/styles/theme.css` | 42 |
+| `--color-thumb` | `src/styles/theme.css` | 44 |
 | `--color-toast-action` | `src/styles/theme.css` | 1 |
 | `--color-wheel-near` | `src/styles/theme.css` | 1 |
 | `--color-wheel-near-inner` | `src/styles/theme.css` | 1 |
 | `--color-wheel-relative` | `src/styles/theme.css` | 1 |
 | `--destructive` | `src/styles/tokens.css` | 3 |
 | `--destructive-foreground` | `src/styles/tokens.css` | 1 |
-| `--ease-out` | `src/styles/theme.css` | 115 |
+| `--ease-out` | `src/styles/theme.css` | 118 |
 | `--elevation-1` | `src/styles/tokens.css` | 1 |
-| `--elevation-2` | `src/styles/tokens.css` | 5 |
-| `--elevation-3` | `src/styles/tokens.css` | 4 |
+| `--elevation-2` | `src/styles/tokens.css` | 6 |
+| `--elevation-3` | `src/styles/tokens.css` | 3 |
 | `--elevation-float` | `src/styles/tokens.css` | 1 |
 | `--elevation-menu` | `src/styles/tokens.css` | 1 |
+| `--elevation-page` | `src/styles/tokens.css` | 1 |
 | `--elevation-thumb` | `src/styles/tokens.css` | 2 |
 | `--elevation-window` | `src/styles/tokens.css` | 1 |
 | `--eyebrow` | `src/styles/tokens.css` | 1 |
@@ -609,9 +636,9 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `--floating-gap` | `src/styles/theme.css` | 1 |
 | `--floating-left` | `src/styles/theme.css` | 1 |
 | `--floating-right` | `src/styles/theme.css` | 1 |
-| `--font-display` | `src/styles/theme.css` | 56 |
+| `--font-display` | `src/styles/theme.css` | 57 |
 | `--font-music` | `src/styles/theme.css` | 8 |
-| `--font-sans` | `src/styles/theme.css` | 79 |
+| `--font-sans` | `src/styles/theme.css` | 88 |
 | `--foot-pad` | `src/styles/theme.css` | 1 |
 | `--foreground` | `src/styles/tokens.css` | 3 |
 | `--glass` | `src/styles/tokens.css` | 1 |
@@ -620,10 +647,10 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `--gutter` | `src/styles/theme.css` | 11 |
 | `--hairline` | `src/styles/tokens.css` | 4 |
 | `--hand-lh` | `src/styles/tokens.css` | 2 |
-| `--hand-lh-ink` | `src/styles/tokens.css` | 2 |
+| `--hand-lh-ink` | `src/styles/tokens.css` | 1 |
 | `--hand-lh-wash` | `src/styles/tokens.css` | 2 |
 | `--hand-rh` | `src/styles/tokens.css` | 2 |
-| `--hand-rh-ink` | `src/styles/tokens.css` | 2 |
+| `--hand-rh-ink` | `src/styles/tokens.css` | 1 |
 | `--hand-rh-wash` | `src/styles/tokens.css` | 3 |
 | `--hand-staff` | `src/styles/tokens.css` | 2 |
 | `--hand-staff-ink` | `src/styles/tokens.css` | 1 |
@@ -790,20 +817,20 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `--radius-2xl` | `src/styles/theme.css` | 2 |
 | `--radius-3xl` | `src/styles/theme.css` | 0, kept: a primitive's size mapped onto the scale |
 | `--radius-4xl` | `src/styles/theme.css` | 0, kept: a primitive's size mapped onto the scale |
-| `--radius-card` | `src/styles/theme.css` | 46 |
-| `--radius-control` | `src/styles/theme.css` | 127 |
+| `--radius-card` | `src/styles/theme.css` | 45 |
+| `--radius-control` | `src/styles/theme.css` | 131 |
 | `--radius-key-black` | `src/styles/theme.css` | 2 |
 | `--radius-key-white` | `src/styles/theme.css` | 1 |
-| `--radius-keys` | `src/styles/theme.css` | 2 |
+| `--radius-keys` | `src/styles/theme.css` | 1 |
 | `--radius-lg` | `src/styles/theme.css` | 4 |
-| `--radius-mark` | `src/styles/theme.css` | 11 |
+| `--radius-mark` | `src/styles/theme.css` | 10 |
 | `--radius-md` | `src/styles/theme.css` | 2 |
 | `--radius-menu` | `src/styles/theme.css` | 8 |
-| `--radius-pill` | `src/styles/theme.css` | 132 |
-| `--radius-sheet` | `src/styles/theme.css` | 15 |
-| `--radius-sm` | `src/styles/theme.css` | 0, kept: a primitive's size mapped onto the scale |
-| `--radius-thumb` | `src/styles/theme.css` | 37 |
-| `--radius-tile` | `src/styles/theme.css` | 10 |
+| `--radius-pill` | `src/styles/theme.css` | 136 |
+| `--radius-sheet` | `src/styles/theme.css` | 18 |
+| `--radius-sm` | `src/styles/theme.css` | 1 |
+| `--radius-thumb` | `src/styles/theme.css` | 40 |
+| `--radius-tile` | `src/styles/theme.css` | 9 |
 | `--radius-xl` | `src/styles/theme.css` | 3 |
 | `--radius-xs` | `src/styles/theme.css` | 0, kept: a primitive's size mapped onto the scale |
 | `--rail-chosen` | `src/styles/tokens.css` | 1 |
@@ -834,16 +861,16 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `--switch-knob` | `src/styles/tokens.css` | 1 |
 | `--switch-on` | `src/styles/tokens.css` | 1 |
 | `--tab-bar-foot` | `src/styles/theme.css` | 2 |
-| `--text-2xl` | `src/styles/theme.css` | 21 |
-| `--text-3xl` | `src/styles/theme.css` | 13 |
+| `--text-2xl` | `src/styles/theme.css` | 20 |
+| `--text-3xl` | `src/styles/theme.css` | 12 |
 | `--text-4xl` | `src/styles/theme.css` | 7 |
 | `--text-5xl` | `src/styles/theme.css` | 3 |
-| `--text-footnote` | `src/styles/theme.css` | 65 |
-| `--text-lg` | `src/styles/theme.css` | 71 |
+| `--text-footnote` | `src/styles/theme.css` | 63 |
+| `--text-lg` | `src/styles/theme.css` | 74 |
 | `--text-name` | `src/styles/theme.css` | 4 |
 | `--text-place` | `src/styles/theme.css` | 4 |
 | `--text-subhead` | `src/styles/theme.css` | 84 |
-| `--text-xl` | `src/styles/theme.css` | 39 |
+| `--text-xl` | `src/styles/theme.css` | 38 |
 | `--thumb` | `src/styles/tokens.css` | 1 |
 | `--toast-action` | `src/styles/tokens.css` | 1 |
 | `--tracking-caps` | `src/styles/theme.css` | 9 |
@@ -860,16 +887,16 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | Utility | What it is | Used by |
 | --- | --- | --- |
 | `bar-title` | `dark:` follows the app's theme attribute, not the OS, so shadcn primitives obey the setting. | 1 |
-| `caps` | The soft caps every field and group is captioned in (the kit's CAPS): | 28 |
+| `caps` | The soft caps every field and group is captioned in (the kit's CAPS): | 31 |
 | `subject-title` | A Practice page's subject (the interval, the progression, the pattern, the exercise): | 4 |
 | `section-head` | The head over a card of rows on a page (Practise, Options, How to play): | 2 |
 | `settings-pane` | DESIGN's card: | 1 |
 | `picture-edge` | The card's ring is a shadow: | 6 |
-| `card` |  | 225 |
+| `card` |  | 224 |
 | `rows-line` | * Rows parted by a line that takes no room, as the boards' GROUP draws them (an inset line under each * row but the last, not a border): | 3 |
 | `rows-hairline` |  | 26 |
 | `px-gutter` | * A block's or a place's look (R29 B9, `shared/lib/style`): | 15 |
-| `-mx-gutter` |  | 16 |
+| `-mx-gutter` |  | 17 |
 | `scroll-px-gutter` | A row that scrolls sideways snaps its first item to the gutter, not to the screen's edge. | 5 |
 | `px-gutter-safe` | The same gutter clear of a notch at the side, on a phone on its side: | 2 |
 | `pr-gutter-safe` | The right edge alone, where the left is a rail's or a sidebar's, which clear the notch themselves. | 2 |
@@ -900,11 +927,11 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `key-cap` | A computer key's cap printed on a key: | 1 |
 | `key-felt` | The key slip's felt along the keys' far end, its shadow on them. | 2 |
 | `elevation-float` |  | 8 |
-| `elevation-thumb` |  | 6 |
+| `elevation-thumb` |  | 5 |
 | `elevation-menu` |  | **0** |
 | `elevation-1` |  | 3 |
-| `glass` | What floats over the page (the canvas's docks): | 37 |
-| `glass-honey` |  | 2 |
+| `glass` | What floats over the page (the canvas's docks): | 34 |
+| `glass-honey` |  | 1 |
 | `layer-shadow` | A layer over the page that is not glass (a dialog, a popover): | 6 |
 | `window-shadow` | A window over the page (the app Settings, a thing's Settings): | 2 |
 | `elevation-2` |  | 2 |
@@ -924,6 +951,6 @@ Primitives (`--p-*`) are read by the roles only; a role is used through `var()` 
 | `left-sidebar` | The actions keep their size, held from the column's top, so the button nearest the keys is the only one to come or go. | 4 |
 | `left-sidebar-collapsed` |  | 4 |
 | `player-screen` | The Player's screen, and the score editor's (widgets/practice-player, ADR 0061, 0115): | 1 |
-| `score-bar` | The music's scroll room under the transport floating over its foot: | 5 |
+| `score-bar` | The music's scroll room under the transport floating over its foot: | 3 |
 | `diagrams-view` | Over the music, whose area is positioned for what floats on it. | 2 |
 | `scrollbar-none` | The Player's Diagrams board (loop round 61): | 22 |
