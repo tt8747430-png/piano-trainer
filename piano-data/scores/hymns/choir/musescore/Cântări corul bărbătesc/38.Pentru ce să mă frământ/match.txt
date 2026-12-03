@@ -1,0 +1,51 @@
+# From "Pentru ce să mă frământ.jpeg" (a photo of the choir book's page 276, headed "250."; "La b M" written by hand
+# beside the title). The folder's file ("Musescore/pentru-ce-sa-ma-framint.mscz") is an OCR import of this page: its
+# voices are chords in one voice, some chord notes lost (bars 2, 11, 15), credits misread ("Muzie: L. Michian") and
+# "rall..." read as "rit.". Every voice is written in from the page, each chord read against the file and the ink of
+# its own staff lines; the title keeps the collection's 38.
+title: 38. Pentru ce să mă frămînt?
+composer: Muzica: I. Miclea
+show-names: T 1-2, B 1-2
+key: Bb
+time: 4/4
+beams
+bar-numbers: none
+systems: 0 5 9 13
+marks: 0 mf, 0 mf lower, 8+1/2 fermata/Tenor 1, 8+1/2 fermata/Baritone, 8+3/4 f, 8+3/4 f lower, 16+1/2 fermata/Tenor 1, 16+1/2 fermata/Baritone
+text: 0 above bold italic Andantino
+text: 8+3/4 above bold italic Refren:
+text: 15+1/4 above bold italic rall...
+slur: Baritone 16 +1/4, Bass 16 +1/4
+
+[Tenor 1]
+1: @0 1.Pen -- tru ce să mă fră -- mînt, Tul -- bu -- rat de'n -- gri -- jo -- ra -- re, Cînd eu am pe-a -- cest pă -- mînt Un Pă -- rin -- te-a -- șa de ma -- re? @9 șeș -- te-al meu Păs -- tor, Dreap -- tă e a Sa'n -- du -- ra -- re, Și eu sunt în -- cre -- ză -- tor În iu -- bi -- rea _ Lui cea ma -- re.
+2: @0 2.Fi -- e ca -- lea cît de grea, Fi -- e vînt, fi -- e vîl -- toa -- re: El, I -- sus, îmi es -- te stea, Far și Stîn -- că de scă -- pa -- re! Nu gre
+3: @0 3.Co -- lo sus la cru -- cea Lui Re -- gă -- sesc a mea tă -- ri -- e; Prin pu -- te -- rea Dom -- nu -- lui, Toa -- te trec cu bu -- cu -- ri -- e.
+
+[Tenor 1 notes]
+1: @0 D4:8. C4:16 @1 Bb3:4 G3:4 F3:4 G3:4 @2 F3:2. D4:8. C4:16 @3 Bb3:4 G3:4 A3:4 Bb3:4
+1: @4 C4:2 C4:4 C4:8. D4:16 @5 Eb4:4 Eb4:4 D4:4 C4:4 @6 Bb3:2. G3:8. A3:16 @7 Bb3:4 Bb3:4 C4:4 D4:4
+1: @8 D4:2 C4:4 F3:8. F3:16 @9 F4:4 D4:4 Bb3:4 A3:4 @10 G3:2. G3:8. G3:16 @11 Eb4:4 C4:4 A3:4 Eb4:4
+1: @12 Eb4:2 D4:4 Bb3:8. Bb3:16 @13 G4:4. G4:8 F4:4 E4:4 @14 F4:2. Bb3:8. C4:16 @15 D4:4 F4:8 Eb4:8 D4:4 C4:4
+1: @16 C4:2 Bb3:4
+
+[Tenor 2 notes]
+1: @0 Bb3:8. A3:16 @1 u:4 u:4 u:4 u:4 @2 u:2. Bb3:8. A3:16 @3 u:4 u:4 u:4 G3:4
+1: @4 A3:2 A3:4 A3:8. Bb3:16 @5 C4:4 C4:4 A3:4 A3:4 @6 G3:2. G3:8. F#3:16 @7 G3:4 G3:4 A3:4 Bb3:4
+1: @8 Bb3:2 A3:4 u:8. u:16 @9 Bb3:4 Bb3:4 u:4 u:4 @10 u:2. u:8. u:16 @11 C4:4 u:4 u:4 C4:4
+1: @12 Bb3:2 Bb3:4 u:8. u:16 @13 Eb4:4. Eb4:8 D4:4 C#4:4 @14 D4:2. Bb3:8. Bb3:16 @15 Bb3:4 Bb3:4 Bb3:4 Bb3:4
+1: @16 A3:2 u:4
+
+[Baritone notes]
+1: @0 F3:8. F3:16 @1 F3:4 Eb3:4 D3:4 Eb3:4 @2 D3:2. F3:8. F3:16 @3 F3:4 Eb3:4 F3:4 E3:4
+1: @4 F3:2 F3:4 F3:8. F3:16 @5 F3:4 F3:4 F#3:4 F#3:4 @6 D3:2. D3:8. D3:16 @7 D3:4 E3:4 F3:4 E3:4
+1: @8 F3:2 F3:4 F3:8. F3:16 @9 Bb3:4 F3:4 F3:4 F3:4 @10 Eb3:2. Eb3:8. Eb3:16 @11 G3:4 G3:4 F3:4 F3:4
+1: @12 G3:2 F3:4 F3:8. F3:16 @13 Bb3:4. Bb3:8 Bb3:4 Bb3:4 @14 Bb3:2. G3:8. G3:16 @15 F3:4 G3:4 F3:4 G3:4
+1: @16 F3:4 Eb3:4 D3:4
+
+[Bass notes]
+1: @0 Bb2:8. C3:16 @1 D3:4 u:4 Bb2:4 Bb2:4 @2 Bb2:2. Bb2:8. C3:16 @3 D3:4 u:4 C3:4 C3:4
+1: @4 F2:2 F2:4 F2:8. F2:16 @5 F2:4 A2:4 D3:4 D3:4 @6 G2:2. Bb2:8. A2:16 @7 G2:4 C3:4 C3:4 C3:4
+1: @8 u:2 F2:4 u:8. u:16 @9 D3:4 Bb2:4 D3:4 D3:4 @10 u:2. u:8. u:16 @11 C3:4 Eb3:4 u:4 A2:4
+1: @12 Bb2:2 Bb2:4 D3:8. D3:16 @13 Eb3:4. Eb3:8 Bb2:4 Bb2:4 @14 Bb2:2. Eb3:8. Eb3:16 @15 u:4 C3:4 u:4 E3:4
+1: @16 F3:4 F2:4 Bb2:4

@@ -867,3 +867,12 @@ by hand.
 - **A beam broken where MuseScore would draw it whole.** Men's 37, bar 7: the print flags two eighths between beamed
   pairs (the first tenors' third and fourth, the second tenors' first and second, the baritones' third and fourth);
   entered notes were beamed as MuseScore groups them, four to a half bar. `Eb4:8/` ends a beam at that note.
+- **An OCR import of a book page.** Men's 38's only file is a scan read by OCR: each staff one voice of chords, chord
+  notes lost (bar 2's pickup C, bar 11's bass C, bar 15's second tenors), the credit misread ("Muzie: L. Michian") and
+  "rall..." read as "rit.". Every voice was written in from the photo, each chord of the file checked against the
+  ink measured on its own staff's lines (the photo tilts: read the lines beside the head).
+- **A refrain begun on the second verse's line.** Men's 38 prints the refrain's pickup "Nu gre-" on verse 2's line and
+  the refrain after it on one line: the pickup stays on verse 2's line and the refrain goes on verse 1's (as men's 9's
+  word across two lines).
+- **A fermata printed once per staff.** Men's 38 prints its fermatas over each staff only, none under the lower voice:
+  `fermata/Tenor 1, fermata/Baritone`, and each part takes its staff's.

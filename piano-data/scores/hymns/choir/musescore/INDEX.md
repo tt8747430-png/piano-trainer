@@ -187,7 +187,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 35 | Biruitor, spre biruinta! | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 36 | Mare bucurie, mormântu-i gol! | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 37 | Minunat e Isus! (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 3 |  | – |
-| 38 | Pentru ce să mă frământ (1 subfolders) | Done: a part per voice | 1 | 2 staves, voices 2/2, 17 bars, `pentru-ce-sa-ma-framint.mscz`, 84 chords | yes | – | – |  | 2 | 1 | other |
+| 38 | Pentru ce să mă frământ | Done: as printed (matched to its PDF) | – | – | – | – | – |  | 1 | 1 | – |
 |  | E sarbatoare | No MuseScore | – | – | – | – | – |  |  |  | – |
 |  | O, Te privim, Isuse | No MuseScore | – | – | – | – | – | 1 |  | 2 | – |
 |  | Sus pe boltă | No MuseScore | – | – | – | – | – | 1 |  |  | – |
