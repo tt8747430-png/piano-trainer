@@ -89,14 +89,18 @@ def songs(wanted=()):
 
 
 def same_as(song_dir):
-    """The numbered song a collection's folder holds again (its match.txt's `same-as:`), or None: that folder gets
-    no score of its own, its song being made once, under its number."""
+    """Why a folder gets no score of its own, or None: the numbered song a collection's folder holds again (its
+    match.txt's `same-as:`, the song made once, under its number), or the one voice that is all there is of it
+    (`alone:`, its file printed as its sheet)."""
     path = os.path.join(song_dir, 'match.txt')
     if not os.path.exists(path):
         return None
     for line in open(path, encoding='utf-8'):
-        if line.startswith('same-as:'):
-            return line.partition(':')[2].strip()
+        key, _, value = line.partition(':')
+        if key == 'same-as':
+            return f'the same as {value.strip()}'
+        if key == 'alone':
+            return f'the {value.strip().lower()}s\' part alone, as its sheet prints it; no other voice exists'
     return None
 
 

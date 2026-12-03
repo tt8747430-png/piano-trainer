@@ -25,7 +25,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
-| Mixed choir | 116 | 112 | 0 | 0 | 4 | 0 | 0 | 0 |
+| Mixed choir | 115 | 115 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Men's choir | 41 | 21 | 0 | 0 | 3 | 17 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
@@ -139,14 +139,13 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 |  | Casatorie/Har ceresc | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 |  | Casatorie/O Doamne Te rugam (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 3 | 1 |  | – |
 |  | Colinde/(11.)Slava Lui Dumnezeu | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-|  | Colinde/Aleluia | Done: the same song as 89. Aleluia (Craciun, Paste) | – | – | – | – | – | 2 |  |  | – |
-|  | Colinde/Bucurați-vă de vestea bună | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
-|  | Colinde/O noapte sfanta, binecuvantata | Single voices only, no full score | – | – | – | – | Alto | 1 |  |  | – |
-|  | Colinde/O, noapte preasfințită | Single voices only, no full score | – | – | – | – | Alto | 2 |  |  | – |
-|  | Colinde vocea alt | Single voices only, no full score | – | – | – | – | Alto | 4 |  |  | – |
-|  | Pasti/Celui inviat marire | Done: the same song as 86. Celui Inviat Marire! | – | – | – | – | – | 2 |  | 2 | – |
-|  | Pasti/Hristos a inviat Aleluia | Done: the same song as 92. Hristos a inviat | – | – | – | – | – | 1 |  |  | – |
-|  | Pasti/Isus e viu | Done: the same song as 88. Isus e viu! | – | – | – | – | – | 2 |  |  | – |
+|  | Colinde/Aleluia | Done: the same as 89. Aleluia (Craciun, Paste) | – | – | – | – | – | 2 |  |  | – |
+|  | Colinde/Bucurați-vă de vestea bună | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
+|  | Colinde/O noapte sfanta, binecuvantata | Done: the altos' part alone, as its sheet prints it; no other voice exists | – | – | – | – | Alto | 1 |  |  | – |
+|  | Colinde/O, noapte preasfințită | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
+|  | Pasti/Celui inviat marire | Done: the same as 86. Celui Inviat Marire! | – | – | – | – | – | 2 |  | 2 | – |
+|  | Pasti/Hristos a inviat Aleluia | Done: the same as 92. Hristos a inviat | – | – | – | – | – | 1 |  |  | – |
+|  | Pasti/Isus e viu | Done: the same as 88. Isus e viu! | – | – | – | – | – | 2 |  |  | – |
 |  | Sprijin mi.e Hristos | Done: a part per voice (no words in any of its files) | 3 | 2 staves, voices 2/1, 28 bars, `Kopie Toate vocile(1).mscz`, 113 chords | no | – | Soprano, Alto, Tenor, Bass, All voices | 1 | 1 |  | piano |
 
 ## Men's choir (`Cântări corul bărbătesc/`)

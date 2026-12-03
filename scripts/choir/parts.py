@@ -37,6 +37,11 @@ def held_until(chord, t):
     return end
 
 
+def shape(chord):
+    """A chord's written length: its duration and dots."""
+    return chord.findtext('durationType'), chord.findtext('dots')
+
+
 def nearest(track, tracks):
     """The other voices in the order a part looks to them: its staff's other voice, then the nearer staves."""
     return sorted((t for t in tracks if t != track), key=lambda t: (abs(t // 4 - track // 4), t // 4, t % 4))
@@ -109,8 +114,13 @@ def part_words(main_staffs, part_staff, track, apart=()):
                 continue
             starts = {t for t, el in inside.items() if not tied_on(el)}
             if starts == moments:
-                exact = (other, inside)
-                break
+                # of the voices that strike with it, the one whose notes are as long as its own (Colinde's
+                # "Bucurați-vă", bar 20: the tenors' half holds the sopranos' "lui", not the basses' quarter "Dom")
+                exact = exact or (other, inside)
+                if all(shape(inside[t]) == shape(el) for el, t, k in run):
+                    exact = (other, inside)
+                    break
+                continue
             if words <= moments and (partial is None or len(words) > len(partial[2])):
                 partial = (other, inside, words)
             if len(words) == len(moments) and sequence is None:

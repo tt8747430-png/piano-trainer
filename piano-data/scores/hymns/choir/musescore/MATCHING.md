@@ -553,3 +553,18 @@ by hand.
 - **Slurs that end on a unison.** The altos' and basses' slurs in bars 26, 53 and 73 end on a note they share with
   the voice above: written out there, as in "Cantarea cantarilor". A `slur:` length runs to the start of the note
   it ends on (B. then A: `+3/8`, not `+1/2`).
+- **A song whose PDF is a scan, its only file one voice.** Colinde's "Bucurați-vă de vestea bună" has the choir
+  book's two pages (no text layer) and the altos' file: every voice was written in from the sheet, the filled heads
+  measured (`heads` reads them poorly on a tilted scan: find each staff's lines beside the head, not at the line's
+  start) and the hollow ones (halves, wholes) read from enlarged crops and checked against the harmony. A head with a
+  ledger line visible under it and none through it sits on the next ledger line, hidden by the black head (E♭4 over
+  a bass staff, not D4), unless the chord says otherwise.
+- **A part takes the words of a voice that strikes with it but holds shorter.** The same song's tenors hold two
+  slurred halves in bar 20 under the sopranos' "lui" while the basses sing "Dom-nu-lui" in quarters: the tenors'
+  part took the basses' "Dom", the nearer voice striking at the same moment. A part's notes now take their words from
+  the voice whose notes there are as long as its own, the nearer only where none is.
+- **A held syllable in the second verse only.** Bars 17–18 sing "sus în cer" on two eighths in verse 1 and hold
+  "lu" over them in verse 2, under a dashed slur over the sopranos and another under the altos: both are `slur:`
+  lines with `dashed:`, since a voice's own holds are slurred only where every verse holds.
+- **A repeat opened and never closed.** The sheet prints `|:` at bar 17 and no closing sign before the Coda: kept as
+  printed (`repeat: 17 -`).

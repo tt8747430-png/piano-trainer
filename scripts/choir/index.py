@@ -78,7 +78,7 @@ def song_rows(base):
     return rows
 def status(r, men):
     if r.get('same'):
-        return f"Done: the same song as {r['same']}"
+        return f"Done: {r['same']}"
     if r.get('matched') and r.get('made'):
         return 'Done: as printed (matched to its PDF)'
     if r.get('made') and r['made']['cover'] and min(r['made']['cover']) < 0.6:

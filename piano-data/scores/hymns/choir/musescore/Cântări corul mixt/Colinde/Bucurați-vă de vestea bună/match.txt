@@ -1,0 +1,53 @@
+# From "Bucurați-vă de vestea bună.pdf" (2 pages, the choir book's pages 56-57, no text layer) and the altos' file
+# "Bucurati-va de vestea buna - alt cu versuri.mscz" (one voice, its notes as the sheet's): every voice written in
+# from the sheet, its noteheads measured. The sheet opens a repeat at bar 17 and never closes it;
+# the men sing their own words in bars 17-20, in italics.
+title: 9 Bucurați-vă de vestea bună
+key: Eb
+time: 4/4
+systems: 1 4 7 10 | 13 16 19 23
+repeat: 17 -
+dashed: 17 18
+text: 25 above bold Coda
+slur: Soprano 17+1/2 +1/8, Soprano 18+1/2 +1/8, Alto 17+1/2 +1/8, Alto 18+1/2 +1/8, Tenor 20 +1/2, Alto 22+1/2 +1/8
+
+[Soprano]
+1: @1 1.Bu -- cu -- ra -- ți -- @2 vă de ves -- tea bu -- nă @3 și des -- chi -- de -- @4 ți -- vă i -- ni -- ma. @5 Fa -- ceți și voi @6 azi din ea o ies -- le @7 să se nas -- că @8 Dom -- nul și în ea. @9 Pre -- gă -- ti -- ți'l @10 as -- tăzi loc de cins -- te @11 prun -- cu -- lui prea -- @12 sfânt ve -- nit de sus. @13 Aș -- tep -- ta -- ți'L @14 toți cu bu -- cu -- ri -- e @15 pe Me -- si -- a, @16 Dom -- nul, pe I -- sus. @17 "Sla -- vă sus în cer, @18 pa -- ce pe pă -- mânt!" @19 cân -- tă oas -- tea sfân -- tă Dom -- nu -- @20 lui. _ @21 Pa -- ce fi -- e @22 în -- tre oa -- meni, @23 Pa -- ce în -- tre'a -- ce -- ia plă -- cuți @24 Lui! @25 Pa -- ce în -- tre'a -- ce -- ia plă -- cuți @26 Lui!
+2: @1 2.Du -- ceți mai de -- @2 par -- te ves -- tea bu -- nă, @3 că 'ni s'a năs -- @4 cut Mân -- tu -- i -- tor, @5 Tot a -- șa cum @6 în -- ge -- rii din sla -- vă @7 ves -- tea au a -- @8 dus păs -- to -- ri -- lor. @9 Dați și voi, Îi @10 dați cu bu -- cu -- ri -- e @11 i -- nimi sfin -- te @12 as -- tăzi lui I -- sus, @13 Tot a -- șa cum @14 ma -- gii din ve -- chi -- me @15 da -- ruri scum -- pe @16 prun -- cu -- lui au dus. @17 "A -- li -- lu _ -- ia, @18 A -- li -- lu _ -- ia!" @19 să ră -- su -- ne sla -- vă Dom -- nu -- @20 lui. _ @21 A -- li -- lu -- ia, @22 A -- li -- lu -- ia,
+3: @1 3.Să ne bu -- cu -- @2 răm că El tră -- ieș -- te @3 și că viu în @4 i -- nimi Îl a -- vem @5 Pe'm -- pă -- ra -- tul @6 ce în u -- mi -- lin -- ță @7 S'a năs -- cut în @8 ies -- le'n Bet -- le -- em. @9 Să'l cân -- tăm cu @10 i -- nimi bu -- cu -- roa -- se, @11 sla -- vă fi -- e @12 Ce -- lui ce'a ve -- nit @13 Să ne mân -- tu -- @14 ias -- că din pier -- za -- re, @15 Dom -- nul fi -- e @16 în veci prea -- mă -- rit.
+[Bass italic]
+1: @17 "Sla -- vă, pa -- ce!" @19 cân -- tă oas -- tea @20 Dom -- nu -- lui. _
+2: @17 "A -- li -- lu -- ia!" @19 să ră -- su -- ne @20 Dom -- nu -- lui.| _
+
+[Soprano notes]
+1: @1 Bb3:4 Bb3:4 Eb4:4. D4:8 @2 Eb4:8 F4:8 G4:8 Ab4:8 Bb4:4 G4:4 @3 Bb4:4 Ab4:4 G4:4. F4:8 @4 G4:8 F4:8 G4:8 Ab4:8 G4:2
+1: @5 Bb3:4 Bb3:4 Eb4:4. D4:8 @6 Eb4:8 F4:8 G4:8 Ab4:8 Bb4:4 G4:4 @7 Bb4:4 Ab4:4 G4:4. Eb4:8 @8 F4:8 Ab4:8 G4:8 F4:8 Eb4:2
+1: @9 C5:4 C5:4 C5:4. C5:8 @10 C5:8 Eb5:8 D5:8 C5:8 Bb4:4 G4:4 @11 Bb4:4 Ab4:4 G4:4. F4:8 @12 G4:8 Ab4:8 G4:8 Ab4:8 Bb4:2
+1: @13 Bb3:4 Bb3:4 Eb4:4. D4:8 @14 Eb4:8 F4:8 G4:8 Ab4:8 Bb4:4 G4:4 @15 Bb4:4 Ab4:4 G4:4. Eb4:8 @16 F4:8 Ab4:8 G4:8 F4:8 Eb4:2
+1: @17 F4:4 F4:4 F4:8 G4:8 Ab4:4 @18 G4:4 G4:4 G4:8 Ab4:8 Bb4:4 @19 A4:8 A4:8 A4:8 A4:8 A4:8 A4:8 A4:8 A4:8 @20 Bb4:2 Ab4:2
+1: @21 Bb4:4. C5:8 Bb4:4 Ab4:4 @22 G4:4. Ab4:8 G4:4 Eb4:4 @23 G4:8 Ab4:8 G4:8 D4:8 F4:8 G4:8 F4:8 Eb4:8 @24 Eb4:1
+1: @25 G4:8 Ab4:8 G4:8 Eb4:8 F4:8 G4:8 Bb4:8 Bb4:8 @26 Eb5:1
+[Alto notes]
+1: @1 u:4 u:4 Bb3:4. Bb3:8 @2 u:8 D4:8 Eb4:8 F4:8 G4:4 Eb4:4 @3 G4:4 F4:4 Eb4:4. D4:8 @4 Eb4:8 D4:8 Eb4:8 F4:8 Eb4:2
+1: @5 u:4 u:4 Bb3:4. Bb3:8 @6 u:8 D4:8 Eb4:8 F4:8 G4:4 Eb4:4 @7 G4:4 F4:4 Eb4:4. Bb3:8 @8 C4:8 F4:8 Eb4:8 D4:8 Bb3:2
+1: @9 Ab4:4 Ab4:4 Ab4:4. Ab4:8 @10 Ab4:8 C5:8 Bb4:8 Ab4:8 G4:4 Eb4:4 @11 G4:4 F4:4 Eb4:4. D4:8 @12 Eb4:8 F4:8 Eb4:8 F4:8 G4:2
+1: @13 u:4 u:4 Bb3:4. Bb3:8 @14 u:8 D4:8 Eb4:8 F4:8 G4:4 Eb4:4 @15 G4:4 F4:4 Eb4:4. Bb3:8 @16 C4:8 F4:8 Eb4:8 D4:8 Bb3:2
+1: @17 D4:4 D4:4 D4:8 Eb4:8 F4:4 @18 Eb4:4 Eb4:4 Eb4:8 F4:8 G4:4 @19 F4:8 F4:8 F4:8 G4:8 F4:8 Eb4:8 D4:8 Eb4:8 @20 F4:2~ F4:2
+1: @21 G4:4. Ab4:8 G4:4 F4:4 @22 Eb4:4. F4:8 Eb4:8 D4:8 C4:4 @23 Eb4:8 F4:8 Eb4:8 Bb3:8 D4:8 Eb4:8 D4:8 Bb3:8 @24 Bb3:1
+1: @25 Eb4:8 F4:8 Eb4:8 Bb3:8 D4:8 Eb4:8 F4:8 F4:8 @26 G4:1
+[Tenor notes]
+1: @1 Bb3:4 Bb3:4 G3:4. G3:8 @2 G3:8 Bb3:8 Bb3:8 Eb4:8 Eb4:4 Bb3:4 @3 Eb4:4 C4:4 Bb3:4. Bb3:8 @4 Bb3:8 Bb3:8 Bb3:8 Bb3:8 Bb3:2
+1: @5 Bb3:4 Bb3:4 G3:4. G3:8 @6 G3:8 Bb3:8 Bb3:8 Eb4:8 Eb4:4 Bb3:4 @7 Eb4:4 C4:4 Bb3:4. G3:8 @8 Ab3:8 C4:8 Bb3:8 Ab3:8 G3:2
+1: @9 Eb4:4 Eb4:4 Eb4:4. Eb4:8 @10 Eb4:8 Eb4:8 D4:8 C4:8 Bb3:4 G3:4 @11 D4:4 C4:4 Bb3:4. Bb3:8 @12 Bb3:8 Bb3:8 Bb3:8 Bb3:8 Eb4:2
+1: @13 Bb3:4 Bb3:4 G3:4. G3:8 @14 G3:8 Bb3:8 Bb3:8 Eb4:8 Eb4:4 Bb3:4 @15 Eb4:4 C4:4 Bb3:4. G3:8 @16 Ab3:8 C4:8 Bb3:8 Ab3:8 G3:2
+1: @17 Bb3:2 Bb3:2 @18 Bb3:2 Eb4:2 @19 C4:8 C4:8 C4:8 C4:8 C4:8 C4:8 C4:8 C4:8 @20 Ab3:2 D4:2
+1: @21 Eb4:4. Eb4:8 Eb4:4 C4:4 @22 Bb3:4. C4:8 Bb3:4 G3:4 @23 Bb3:8 Bb3:8 Bb3:8 G3:8 Ab3:8 C4:8 Bb3:8 Ab3:8 @24 G3:1
+1: @25 Bb3:8 Bb3:8 Bb3:8 G3:8 Ab3:8 C4:8 Bb3:8 Bb3:8 @26 G3:1
+[Bass notes]
+1: @1 u:4 u:4 Eb3:4. Eb3:8 @2 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Eb3:4 Eb3:4 @3 Eb3:4 Eb3:4 Eb3:4. Eb3:8 @4 Bb2:8 Bb2:8 Bb2:8 Bb2:8 Eb3:2
+1: @5 u:4 u:4 Eb3:4. Eb3:8 @6 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Eb3:4 Eb3:4 @7 Eb3:4 Eb3:4 Eb3:4. Eb3:8 @8 F3:8 F3:8 Bb2:8 Bb2:8 Eb3:2
+1: @9 Ab3:4 Ab3:4 Ab3:4. Ab3:8 @10 Ab3:8 C4:8 Bb3:8 Ab3:8 G3:4 Eb3:4 @11 Bb3:4 Ab3:4 G3:4. F3:8 @12 Eb3:8 Bb2:8 Bb2:8 Bb2:8 Eb3:2
+1: @13 u:4 u:4 Eb3:4. Eb3:8 @14 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Eb3:4 Eb3:4 @15 Eb3:4 Eb3:4 Eb3:4. Eb3:8 @16 F3:8 F3:8 Bb2:8 Bb2:8 Eb3:2
+1: @17 Bb2:2 Bb2:2 @18 Eb3:2 Eb3:2 @19 F3:8 r:8 F3:8 r:8 F3:8 r:8 F3:8 r:8 @20 Bb3:4 Ab3:4 G3:4 F3:4
+1: @21 Eb3:4. Eb3:8 Eb3:4 F3:4 @22 Bb2:4. Bb2:8 Bb2:4 C3:4 @23 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Bb2:8 Bb2:8 Bb2:8 Bb2:8 @24 Eb3:1
+1: @25 Eb3:8 Eb3:8 Eb3:8 Eb3:8 Bb2:8 Bb2:8 Bb2:8 Bb2:8 @26 Eb3:1

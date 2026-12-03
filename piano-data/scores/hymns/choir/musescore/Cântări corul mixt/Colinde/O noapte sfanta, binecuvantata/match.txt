@@ -1,0 +1,3 @@
+# All there is of this song is the altos' file and its print ("5. O noapte sfanta", one staff with three verses,
+# exported from that file): no other voice exists to make a choir score from.
+alone: Alto

@@ -8,6 +8,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        line (a credit printed on several)
     subtitle: Cor mixt (SATB)          the line printed under the title
     same-as: 089. Aleluia              a collection's copy of a numbered song: no score is made here (build skips it)
+    alone: Alto                        all there is of the song is one voice's file, its sheet printed from it: no
+                                       score is made (Colinde's "O noapte sfanta")
     file: 67. Fiti tari.mscz           the full score the sheet is printed from, where the folder has another
     assemble                           build from the one-voice files, the full file not being the choir's (a
                                        piano score: song 99)
@@ -170,8 +172,8 @@ def read(song_dir):
         key = key.strip()
         if key == 'title':
             spec['title'] = value.strip()
-        elif key == 'same-as':
-            spec['same_as'] = value.strip()
+        elif key in ('same-as', 'alone'):
+            spec[key.replace('-', '_')] = value.strip()
         elif key in ('composer', 'lyricist', 'subtitle'):
             spec[key] = value.strip().replace(' / ', '\n')  # ` / `: a new line, as a credit printed on several
         elif key == 'key':
