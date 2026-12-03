@@ -339,8 +339,10 @@ def repeat_xml(score, spec, start, at, end):
         measures = part.findall('measure')
         nums = numbered(measures, spec.get('count_pickup'))
         div = int(next(a.findtext('divisions') for a in part.iter('attributes') if a.findtext('divisions')))
-        first = measures[nums.index(start)]
-        if at:
+        first = measures[nums.index(start)] if start is not None else None
+        if first is None:
+            pass  # a repeat the sheet closes and never opens: back to the start (men's 6, bar 9)
+        elif at:
             # Split the bar: what sounds from `at` on goes to a new bar that the repeat opens.
             second = split_bar(part, first, at, div)
             bl = ET.Element('barline', location='left')

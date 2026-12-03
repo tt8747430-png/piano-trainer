@@ -18,7 +18,7 @@ from fractions import Fraction
 
 import spec
 from common import hide, main_name, read_mscz, staves, xml_bytes
-from engrave import bar_numbers, sung_bars, unbeam
+from engrave import bar_numbers, beamed_from, sung_bars, unbeam
 from slurs import add_slur, copy_slurs, one_slur_each, slur_pairs, staff_events, tied_on
 
 
@@ -512,7 +512,7 @@ def apply(files, spec):
         marks(main, part, track)
         articulations(main, part, track)
         if not spec.get('beams'):
-            unbeam([part], sung_bars(main, spec, track // 4))
+            unbeam([part], sung_bars(main, spec, track // 4), beamed_from(main, spec, track // 4))
         if spec['hide_tempo']:
             for tempo in score.iter('Tempo'):
                 hide(tempo)

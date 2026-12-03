@@ -43,7 +43,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        them (Sprijin mi-e Hristos: the men under the women's verse 3, a line of
                                        their own that no other voice's syllables fit)
     beamed: 4, 8                       sung bars whose eighths the sheet beams (a melisma), beamed as MuseScore groups them
-                                       (`23 upper`: on the upper staff only, `lower` the lower)
+                                       (`23 upper`: on the upper staff only, `lower` the lower; `7+3/4 lower`:
+                                       from that point of the bar on, the bar's earlier eighths flagged, men's 6)
     unslurred: 1-21                    bars where the sheet draws no slur over a held syllable (its beams show it): none
                                        is made there, in the score or a part (a `slur:` line still draws one)
     below: 24-27                       bars where the file sets its words above their staff and the sheet prints
@@ -67,7 +68,7 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        `[Voice notes]` keep the bars before the split)
     repeat: 9+3/4 17, 63 70            a repeat from bar 9, 3/4 in (the bar is split there, as printed), to bar 17;
                                        several, by commas; `16 -` a repeat sign the sheet opens and never closes
-                                       (song 84)
+                                       (song 84); `- 9` one it closes and never opens (back to the start, men's 6)
     ending: 69-70 1, 71-72 2           first and second endings over those bars, in place of the file's (the last left
                                        open, as printed, unless it is the only one); `23 1+2+3`: one ending for
                                        several verses, printed "1, 2, 3." (song 100)
@@ -202,7 +203,7 @@ def read(song_dir):
             for item in value.split(','):
                 a, b = item.split()
                 bar, _, at = a.partition('+')
-                spec.setdefault('repeats', []).append((int(bar), Fraction(at) if at else Fraction(0),
+                spec.setdefault('repeats', []).append((None if a == '-' else int(bar), Fraction(at) if at else Fraction(0),
                                                        None if b == '-' else int(b)))
             spec['repeat'] = spec['repeats'][0]
         elif key == 'bar-length':
@@ -305,9 +306,14 @@ def read(song_dir):
         elif key in ('flagged', 'beamed', 'unslurred', 'below'):
             for item in value.split(','):
                 item, _, where = item.strip().partition(' ')
+                item, _, at = item.partition('+')
                 a, _, b = item.partition('-')
                 bars = range(int(a), int(b or a) + 1)
-                if key == 'beamed' and where:
+                if key == 'beamed' and at:
+                    # beamed from a point in the bar on (`7+3/4 lower`: men's 6, the men's slurred pair on beat 4)
+                    spec.setdefault('beamed_from', {}).setdefault(('upper', 'lower').index(where), {})[int(a)] = \
+                        Fraction(at)
+                elif key == 'beamed' and where:
                     # beamed on one staff only (`23 upper`: men's 5, the tenors beam where the baritones flag)
                     spec.setdefault('beamed_on', {}).setdefault(('upper', 'lower').index(where), set()).update(bars)
                 else:

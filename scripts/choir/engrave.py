@@ -330,7 +330,7 @@ def layout_mscx(score, spec):
     repeat_marks(staffs)
     if not spec.get('beams'):
         for i, st in enumerate(staffs):
-            unbeam([st], sung_bars(staffs, spec, i))
+            unbeam([st], sung_bars(staffs, spec, i), beamed_from(staffs, spec, i))
     if spec.get('brace') or spec.get('bracket'):
         # one brace (`brace`) or one bracket (`bracket`: where the file's own brace is not printed) over the staves
         defs = [st for part in score.findall('Part') for st in part.findall('Staff')]
@@ -498,15 +498,34 @@ def sung_bars(staffs, spec=None, staff=None):
     return sung
 
 
-def unbeam(staffs, sung=None):
+def beamed_from(staffs, spec, staff):
+    """The bars this staff beams from a point on (`beamed: 7+3/4 lower`), by measure index: that point."""
+    at = (spec or {}).get('beamed_from', {}).get(staff, {})
+    if not at:
+        return {}
+    nums = bar_numbers(staffs[0].findall('Measure'), spec.get('count_pickup'))
+    return {k: at[n] for k, n in enumerate(nums) if n in at}
+
+
+def unbeam(staffs, sung=None, keep_from=None):
     """Each eighth and sixteenth on its own flag, as the choir's sheets print a sung line (a triplet keeps its beam):
-    in every sung bar (only a bar no one sings in, an instrumental one, keeps its beams)."""
+    in every sung bar (only a bar no one sings in, an instrumental one, keeps its beams), before the point a bar is
+    beamed from (`keep_from`, by measure index)."""
     sung = sung_bars(staffs) if sung is None else sung
+    keep_from = keep_from or {}
     for st in staffs:
-        worded = [m for k, m in enumerate(st.findall('Measure')) if k in sung]
-        for v in (v for m in worded for v in m.findall('voice')):
+        worded = [(k, m) for k, m in enumerate(st.findall('Measure')) if k in sung]
+        for k, v in ((k, v) for k, m in worded for v in m.findall('voice')):
             in_tuplet = False
+            at = Fraction(0)
             for el in v:
+                if el.tag == 'location':
+                    at += Fraction(el.findtext('fractions') or '0')
+                elif el.tag in ('Chord', 'Rest') and el.findtext('durationType') in DURATIONS:
+                    start = at
+                    at += DURATIONS[el.findtext('durationType')] * (2 - Fraction(1, 2 ** int(el.findtext('dots') or 0)))
+                    if k in keep_from and start >= keep_from[k]:
+                        continue
                 if el.tag == 'Tuplet':
                     in_tuplet = True
                 elif el.tag == 'endTuplet':
@@ -515,8 +534,7 @@ def unbeam(staffs, sung=None):
                     bm = el.find('BeamMode')
                     if bm is None:
                         bm = ET.Element('BeamMode')
-                        at = next((k for k, c in enumerate(el) if c.tag == 'durationType'), 0)
-                        el.insert(at, bm)
+                        el.insert(next((j for j, c in enumerate(el) if c.tag == 'durationType'), 0), bm)
                     bm.text = 'no'
 
 

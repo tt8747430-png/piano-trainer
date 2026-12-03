@@ -606,3 +606,10 @@ by hand.
   theirs; `beamed: 23 upper` beams the upper staff alone, and `beat-beams` groups them by the beat, as printed.
 - **Voices in no file, and a file's bar that is three.** Men's song 5's files hold only the baritones and basses, an
   octave high, with the sheet's bars 19-21 as one long bar: every voice is written in, the tenors read from the sheet.
+- **A repeat closed and never opened.** Men's song 6 prints `:|` at bar 9 and no opening sign (back to the start);
+  `repeat: 1 9` would draw one at bar 1. `repeat: - 9` closes it alone.
+- **A bar beamed from its middle.** Men's song 6, bar 7: the baritones and basses flag their eighths on beat 2 and
+  beam the slurred pair "Și" on beat 4; `beamed: 7 lower` beamed both. `beamed: 7+3/4 lower` beams from that point on.
+- **Tenors written low on a plain treble.** Men's song 6 sets its tenors on a treble clef with no 8, their pickup on
+  A3 under the basses' A3; read against the house's 8 below (every men's sheet's convention), they sound an octave
+  lower, as the other men's songs.
