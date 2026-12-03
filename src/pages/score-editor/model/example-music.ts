@@ -42,7 +42,7 @@ const spans = (count: number, ticks: Tick) =>
 /**
  * An example's notes as the score editor opens them (round 27): a line alone a single staff in its
  * clef, the piano hidden (a lead sheet); a tune over a bass line the grand staff, each hand its own.
- * Its bars as many as its longer line fills, none with a chord symbol (ADR 0094 C), in its key and
+ * Its bars as many as its longer line fills, none with a chord symbol (ADR 0114), in its key and
  * time.
  */
 export function exampleMusic(block: NotesBlock): PieceMusic {

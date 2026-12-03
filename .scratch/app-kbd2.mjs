@@ -1,5 +1,0 @@
-import { chromium } from 'playwright'
-const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }); const p = await b.newPage({ viewport: { width: +process.argv[2], height: +process.argv[3] } })
-await p.goto('http://localhost:5191/practice/chord-player'); await p.waitForTimeout(2500)
-console.log(await p.evaluate(() => { const g = document.querySelector('[role=group][aria-label=Keyboard]'); let s = g.parentElement; while (s && getComputedStyle(s).overflowX === 'visible') s = s.parentElement; const sr = s.getBoundingClientRect(); const vis = [...g.querySelectorAll('button')].filter(k => { const r = k.getBoundingClientRect(); return r.left >= sr.left - 1 && r.right <= sr.right + 1 }); return JSON.stringify({ scroller: [sr.x, sr.width, s.scrollLeft, s.scrollWidth, getComputedStyle(s).overflowX], first: vis[0]?.getAttribute('aria-label'), last: vis.at(-1)?.getAttribute('aria-label'), n: vis.length, tab: g.querySelector('[tabindex="0"]')?.getAttribute('aria-label') }) }))
-await b.close()
