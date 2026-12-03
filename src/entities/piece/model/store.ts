@@ -25,6 +25,7 @@ import { musicOf, type PieceMusic } from './music'
 import { readPedalLine, writePedalLine } from './pedal-line'
 import { savedLayout } from './piece-layout'
 import { savedHeader } from './score-header'
+import { songVersionsOf, type SongVersions } from './song-versions'
 import {
   isOwnSongId,
   ownSongNumber,
@@ -47,7 +48,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 13
+export const PIECES_VERSION = 14
 
 /** The learner's pieces. */
 export interface PiecesState {
@@ -64,6 +65,8 @@ export interface PiecesState {
    * (R34): later where positive, −500 to +500 in steps of 10; a song in time is left out.
    */
   readonly recordingSync: Readonly<Record<string, number>>
+  /** The versions the learner made of each song and the one it opens on, by its id (R74). */
+  readonly songVersions: Readonly<Record<string, SongVersions>>
 }
 
 export type PiecesStore = StoreApi<PiecesState>
@@ -74,6 +77,7 @@ const INITIAL: PiecesState = {
   nextSong: 1,
   annotations: {},
   recordingSync: {},
+  songVersions: {},
 }
 
 export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
@@ -340,11 +344,19 @@ function sanitize(persisted: unknown, current: PiecesState): PiecesState {
       if (kept !== 0) recordingSync[id] = kept
     }
   }
+  const songVersions: Record<string, SongVersions> = {}
+  if (isRecord(saved.songVersions)) {
+    for (const [id, value] of Object.entries(saved.songVersions)) {
+      const read = songVersionsOf(value)
+      if (read) songVersions[id] = same(read, current.songVersions[id])
+    }
+  }
   return {
     versions,
     songs,
     nextSong: Math.max(next, past, 1),
     annotations,
     recordingSync,
+    songVersions,
   }
 }

@@ -13,6 +13,7 @@ import { asChartPiece } from './degree-chart'
 import { factsOf } from './facts'
 import type { PieceMusic } from './music'
 import type { OwnSong } from './own'
+import { NO_VERSIONS, type SongVersions } from './song-versions'
 import type { PiecesState } from './store'
 import {
   isDegreePiece,
@@ -125,6 +126,12 @@ export const selectVersion = (
 /** Whether the learner has a version of a catalog song, study or listing. */
 export const selectHasVersion = (state: Pick<PiecesState, 'versions'>, id: string): boolean =>
   selectVersion(state, id) !== undefined
+
+/** The versions the learner made of a song and the one it opens on (R74). */
+export const selectSongVersions = (
+  state: Pick<PiecesState, 'songVersions'>,
+  id: string,
+): SongVersions => state.songVersions[id] ?? NO_VERSIONS
 
 /** How far the learner moved this song's recording against its music, in milliseconds (R34). */
 export const selectRecordingSync = (

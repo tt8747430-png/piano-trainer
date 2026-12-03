@@ -125,6 +125,7 @@ export function PlayerLayout({
   performance,
   headings = NO_HEADINGS,
   setup,
+  versions,
   pages: musicPages = NO_PAGES,
   onEdit,
   piano = true,
@@ -192,6 +193,8 @@ export function PlayerLayout({
   headings?: readonly string[]
   /** The Settings: its gear, in the bar, and the sheet it opens (`SettingsSheet`). */
   setup: ReactNode
+  /** The laptop's Versions panel, where the song's versions are listed (R74, VERPANEL); else the Setup. */
+  versions?: ReactNode
   /** The music's own pages of the Settings: a piece's Transpose and Version; none for a walk. */
   pages?: readonly SettingsPageRow[]
   /** The bar's Play · Edit (loop round 61): a piece's own, none for a walk. */
@@ -399,7 +402,11 @@ export function PlayerLayout({
   )
   const fold = () => onPanel('none')
   const panelBody =
-    panel === 'versions' ? (
+    panel === 'versions' && versions ? (
+      <RailPanel title={t('rail.versions')} onFold={fold}>
+        {versions}
+      </RailPanel>
+    ) : panel === 'versions' ? (
       // The music's own choices: its versions, its staves, a chart's accompaniment (the gear's first page).
       <SettingsPanelContext value={{ title: t('rail.versions'), onFold: fold }}>
         <SettingsExtrasContext value={extras}>{setup}</SettingsExtrasContext>

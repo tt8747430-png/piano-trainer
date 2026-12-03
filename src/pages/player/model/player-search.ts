@@ -30,6 +30,8 @@ export type PlayerSearch = PracticeView &
     readonly version: SongVersion
     /** The app's own song played, not the learner's version of it (R29 B8, the Version sheet). */
     readonly app?: boolean
+    /** The learner's own version open (R74, VERPANEL): its id, its choices written beside it. */
+    readonly ver?: string
     readonly bar?: number
     /** Which tracks play and show (A35): `u1s0,l0s1`, all on where absent (`stavesParam`). */
     readonly staves?: string

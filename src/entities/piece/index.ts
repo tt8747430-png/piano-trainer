@@ -133,6 +133,7 @@ export {
   selectHasVersion,
   selectOwnSong,
   selectRecordingSync,
+  selectSongVersions,
   selectVersion,
   songCollections,
   versionableEntry,
@@ -166,3 +167,12 @@ export {
   type AnnotationKind,
 } from './model/annotations'
 export { asChartPiece } from './model/degree-chart'
+export {
+  BUILT_IN_VERSIONS,
+  VERSION_NAME_MAX,
+  isBuiltInVersion,
+  type BuiltInVersion,
+  type SavedVersion,
+  type SongVersions,
+  type VersionParams,
+} from './model/song-versions'

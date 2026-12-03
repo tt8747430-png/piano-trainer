@@ -16,6 +16,7 @@ const NONE: PiecesState = {
   nextSong: 1,
   annotations: {},
   recordingSync: {},
+  songVersions: {},
 }
 const SONG = {
   id: 'my-1' as const,

@@ -10,8 +10,11 @@ import {
   isPiece,
   musicOf,
   printedHeader,
+  isBuiltInVersion,
   selectHasVersion,
+  selectSongVersions,
   usePieces,
+  VERSION_NAME_MAX,
   usePiecesStoreApi,
   useRepertoire,
   type Annotation,
@@ -20,6 +23,12 @@ import {
 } from '@/entities/piece'
 import { clearAnnotations, setAnnotation } from '@/features/annotate'
 import { PieceInversions } from '@/features/choose-diagram-inversion'
+import {
+  addSongVersion,
+  deleteSongVersion,
+  renameSongVersion,
+  setDefaultSongVersion,
+} from '@/features/song-versions'
 import {
   beatGroupInBar,
   isSingleStaff,
@@ -34,11 +43,12 @@ import { useSongExport } from '@/features/song-files'
 import { useLocale, useKeyName } from '@/shared/i18n'
 import { useUp, useSetSearch } from '@/shared/lib'
 import { isCompound, opensOnPickup, transposition } from '@/shared/lib/music'
-import { ButtonLink, NotFound, type MenuAction } from '@/shared/ui'
+import { ButtonLink, NotFound, say, sayUndo, type MenuAction } from '@/shared/ui'
 import { SwingField, useScoreTracks } from '@/widgets/practice-player'
-import { AudioPanel } from '@/widgets/player-setup'
+import { AudioPanel, VersionsPanel, type VersionRow } from '@/widgets/player-setup'
 import type { PlayerSearch } from '../model/player-search'
 import { sectionAt, sectionStarts } from '../model/section-starts'
+import { AS_WRITTEN, versionParams, versionSearch } from '../model/song-version-search'
 import { usePlayer } from '../model/use-player'
 import { PieceSetup } from './PieceSetup'
 import { PlayerLayout } from './PlayerLayout'
@@ -162,6 +172,91 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       }
     : undefined
   const files = useSongExport(piece)
+  // The song's versions (R74, VERPANEL): Original, its Simplified and Easy where it has them, then the
+  // learner's own, each a set of the Player's choices; the one open is the URL's.
+  const versions = usePieces((state) => selectSongVersions(state, piece.id))
+  const levels = controls.has('simplify')
+    ? (['original', 'simple', 'easy'] as const)
+    : (['original'] as const)
+  const versionRows: VersionRow[] = [
+    ...levels.map((level) => ({
+      id: level,
+      name: versions.names[level] ?? t(`player:version.level.${level}`),
+      sub:
+        level !== 'original'
+          ? t('player:version.difficulty', { n: level === 'simple' ? 2 : 1 })
+          : isLeadSheet(piece)
+            ? t('player:versions.lead')
+            : t('player:versions.asWritten'),
+      builtIn: true,
+    })),
+    ...versions.list.map((saved) => ({
+      id: saved.id,
+      name: saved.name,
+      sub:
+        saved.params.pattern === undefined
+          ? t(`player:version.level.${versionSearch(saved.params).version}`)
+          : t('player:versions.withAccompaniment'),
+      builtIn: false,
+    })),
+  ]
+  const openVersion =
+    search.ver && versions.list.some((saved) => saved.id === search.ver)
+      ? search.ver
+      : choice.version
+  const nameOf = (id: string) => versionRows.find((row) => row.id === id)?.name ?? ''
+  const pickVersion = (id: string) => {
+    const saved = versions.list.find((each) => each.id === id)
+    if (saved) setSearch({ ...AS_WRITTEN, ...versionSearch(saved.params), ver: saved.id })
+    else if (isBuiltInVersion(id)) setSearch({ ...AS_WRITTEN, version: id, ver: undefined })
+  }
+  // Opened with no version chosen, the song opens on its default (Set as default), once.
+  const openDefault = useEffectEvent(() => {
+    if (search.ver !== undefined || Object.keys(versionParams(search)).length > 0) return
+    if (versions.opens !== 'original') pickVersion(versions.opens)
+  })
+  useEffect(() => openDefault(), [])
+  const newVersion = () => {
+    const base = nameOf(openVersion)
+    const taken = new Set(versionRows.map((row) => row.name))
+    let n = 2
+    while (taken.has(t('player:versions.copyName', { name: base, n }))) n += 1
+    const id = addSongVersion(
+      pieces,
+      piece.id,
+      t('player:versions.copyName', { name: base, n }),
+      versionParams(search),
+    )
+    if (!id) return
+    setSearch({ ver: id })
+    say(t('player:versions.made', { name: base }))
+  }
+  const versionsPanel = (
+    <VersionsPanel
+      rows={versionRows}
+      current={openVersion}
+      opens={versions.opens}
+      maxName={VERSION_NAME_MAX}
+      onPick={pickVersion}
+      onNew={newVersion}
+      onRename={(id, name) => {
+        if (!renameSongVersion(pieces, piece.id, id, name)) return false
+        say(t('player:versions.renamed', { name: name.trim() }))
+        return true
+      }}
+      onSetDefault={(id) => {
+        setDefaultSongVersion(pieces, piece.id, id)
+        say(t('player:versions.opensFirst', { name: nameOf(id) }))
+      }}
+      onDelete={(id) => {
+        const name = nameOf(id)
+        const undo = deleteSongVersion(pieces, piece.id, id)
+        if (!undo) return
+        if (openVersion === id) pickVersion('original')
+        sayUndo(t('player:versions.deleted', { name }), undo)
+      }}
+    />
+  )
   return (
     // Its chords drawn in the inversions chosen for them in this piece (ADR 0108).
     <PieceInversions pieceId={piece.id}>
@@ -169,7 +264,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         bestBefore={bestBefore}
         title={title}
         about={[keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }), piece.meter]}
-        version={t(`player:version.level.${choice.version}`)}
+        version={nameOf(openVersion)}
         panel={search.panel ?? 'versions'}
         onPanel={(panel) => setSearch({ panel: panel === 'versions' ? undefined : panel })}
         // The band's key pill (R74): semitones from the written key, played at once, as Flat's
@@ -201,6 +296,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             replace: true,
           })
         }
+        versions={versionsPanel}
         setup={
           <PieceSetup
             piece={piece}

@@ -118,6 +118,7 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     chordSize: chordSize(raw),
     version: valueOr(isVersion, raw.version, PLAYER_DEFAULTS.version),
     app: raw.app === true ? true : undefined,
+    ver: typeof raw.ver === 'string' && /^v[1-9]\d*$/.test(raw.ver) ? raw.ver : undefined,
     bar: bar(raw),
     staves: isStavesParam(raw.staves) ? raw.staves : undefined,
     panel:
@@ -150,6 +151,7 @@ export const PLAYER_KEPT: readonly (keyof PlayerSearch & string)[] = [
   'clef',
   'chordSize',
   'version',
+  'ver',
   'staves',
   'panel',
   ...PLAYING,
