@@ -133,7 +133,8 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
 - **`tdd` is the one TDD skill;** where another skill says `test-driven-development`, read `tdd`.
 - **`grill-with-docs` is the one grilling skill,** its rules in its own file. Its glossary is `CLAUDE.md`'s "Words in
   code", and its ADRs are amended per area, never superseded by a new numbered one (`domain-modeling`'s format yields).
-- **Screens are shot through [testing](testing.md)'s harness;** `agent-browser` only for reference sites.
+- **Screens are shot through [testing](testing.md)'s harness;** a reference site is read with Firecrawl or shot
+  with Playwright, waiting on `settle.mjs` as the harness does.
 - **Outside skills are read for their rules;** a scripted opening (`ui-craft`'s Emil reference: "I'm ready to help") is skipped.
 - **One motion skill:** `animate` (its `performance.md` for frame budgets); one UI-craft skill: `ui-craft`.
 - **Skills load when they change what you do next,** not on a 1% chance; no "Using [skill]" announcement before the

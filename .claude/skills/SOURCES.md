@@ -42,7 +42,6 @@ Copied from each repository's default branch; each folder keeps its licence.
 | `shadcn` | | github.com/shadcn/ui | not stated in the folder |
 | `supabase`, `supabase-postgres-best-practices` | | github.com/supabase/agent-skills | not stated in `supabase`; MIT in the other |
 | `vercel-composition-patterns`, `vercel-react-best-practices`, `vercel-react-view-transitions`, `web-design-guidelines`, `writing-guidelines` | | github.com/vercel-labs/agent-skills | MIT, where the skill states one |
-| `agent-browser` | reference sites only (`practices.md`) | github.com/vercel-labs/agent-browser | not stated in the folder |
 | `building-components` | | github.com/vercel/components.build | not stated in the folder |
 | `vercel-cli` | | github.com/vercel/vercel | not stated in the folder |
 | `knowledge-update` | | Vercel's platform notes | not stated in the folder |
