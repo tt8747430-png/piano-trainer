@@ -16,6 +16,7 @@ import { printedKeyName, type Midi } from '@/shared/lib/music'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
 import {
+  CheckedRows,
   Dropdown,
   GroupRow,
   GroupRows,
@@ -289,5 +290,49 @@ export function PianoKeysPopover({
         </GroupRow>
       </GroupRows>
     </PanelPopover>
+  )
+}
+
+/**
+ * Piano keys on a phone (R74, the phone's Piano keys page): Piano and Labels as two headed lists of
+ * checked rows, both in sight at once as the laptop's popover shows them, a pick staying on the page.
+ */
+export function PianoKeysChoices({
+  shown,
+  onShown,
+}: {
+  shown: PianoKeysShown
+  onShown: (shown: PianoKeysShown) => void
+}) {
+  const { t } = useTranslation(['player', 'common'])
+  const store = useSettingsStoreApi()
+  const { namedKeys } = useSettings(selectKeyboard)
+  return (
+    <>
+      <section className="flex flex-col gap-2">
+        <h2 className="mx-1 font-sans text-[0.9375rem] font-semibold">{t('pianoSheet.piano')}</h2>
+        <CheckedRows<PianoKeysShown>
+          label={t('pianoSheet.piano')}
+          value={shown}
+          options={(['hands', 'keys', 'off'] as const).map((each) => ({
+            value: each,
+            label: t(`common:keyboardTools.short.${each}`),
+          }))}
+          onChange={onShown}
+        />
+      </section>
+      <section data-setting="keyboard.namedKeys" className="flex flex-col gap-2">
+        <h2 className="mx-1 font-sans text-[0.9375rem] font-semibold">{t('pianoSheet.labels')}</h2>
+        <CheckedRows
+          label={t('pianoSheet.labels')}
+          value={namedKeys}
+          options={NAMED_KEYS.map((each) => ({
+            value: each,
+            label: t(`pianoSheet.named.${each}`),
+          }))}
+          onChange={(each) => setKeyboard(store, { namedKeys: each })}
+        />
+      </section>
+    </>
   )
 }

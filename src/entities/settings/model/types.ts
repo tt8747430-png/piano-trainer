@@ -141,24 +141,12 @@ export interface RecorderSettings {
   readonly countIn: RecorderCountIn
 }
 
-/** How the score editor writes (round 28, MuseScore's and Dorico's note input preferences). */
-export interface EditingSettings {
-  /** A note sounds as it is chosen on the score or its pitch is changed (the keys sound themselves). */
-  readonly hearNotes: boolean
-  /** Which side of the sheet the palette docks on, from 48rem wide. */
-  readonly paletteSide: PaletteSide
-}
-
 /**
  * The modes the editor opens in, as it was left (R31-E): Chord is chosen for a moment, never a way
  * to start.
  */
 export const EDITOR_START_MODES = ['replace', 'insert'] as const
 export type EditorStartMode = (typeof EDITOR_START_MODES)[number]
-
-/** The palette's sides. */
-export const PALETTE_SIDES = ['left', 'right'] as const
-export type PaletteSide = (typeof PALETTE_SIDES)[number]
 
 /** The MIDI keyboard's settings. */
 export interface MidiSettings {
@@ -346,7 +334,6 @@ export interface SettingsState {
   keyboard: KeyboardSettings
   recorder: RecorderSettings
   /** How the score editor writes (round 28). */
-  editing: EditingSettings
   sidebar: Sidebar
   /**
    * Whether the score editor's palette floating on a phone is folded to its category's row and the
@@ -436,10 +423,6 @@ export const DEFAULT_TRAINER: TrainerSettings = { autoNext: false }
 export const DEFAULT_RECORDER: RecorderSettings = { click: true, tune: false, countIn: 1 }
 
 /** A note heard as it is edited, as notation software does by default. */
-export const DEFAULT_EDITING: EditingSettings = {
-  hearNotes: true,
-  paletteSide: 'right',
-}
 
 /** The owner's piano sounds itself: the app sounds no MIDI key until asked. */
 export const DEFAULT_MIDI: MidiSettings = {

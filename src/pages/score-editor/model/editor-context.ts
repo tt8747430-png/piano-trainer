@@ -9,10 +9,9 @@ import type { Scheduled } from '@/shared/lib/schedule'
 import type { SheetField } from '@/widgets/score-sheet'
 import type { EditorTakes } from './use-editor-takes'
 import type { EditorTarget } from './editor-target'
-import type { GearPage } from './gear-pages'
 
 /** What Play plays, while it plays: its pass, and where it started on the audio clock. */
-/** Where Credits were opened from: the gear's menu, or the score's title and the band's menu. */
+/** Where Credits were opened from: ☰ on a phone (Back reopens it), or the score's title and the band's menu. */
 export type CreditsFrom = 'menu' | 'score'
 
 export interface Heard {
@@ -59,10 +58,9 @@ export interface ScoreEditorValue {
     readonly lyrics: boolean
     /** The notes' fingers printed, the View's Finger numbers: the fingering field types them there. */
     readonly fingers: boolean
-    /** The gear's sheet (R31-E) at its page, or shut (null). */
-    readonly gear: GearPage | null
-    /** Opens the gear's sheet at a page, turns it, or shuts it (null). */
-    readonly setGear: (page: GearPage | null) => void
+    /** ☰ on a phone (R74, PHMENU): open or shut. */
+    readonly menu: boolean
+    readonly setMenu: (open: boolean) => void
     /**
      * Credits open over the score (Flat's Edit Score Credits), a page on a phone and a form on a
      * laptop, and where they were opened from: the menu (Back returns to it) or the score; null shut.

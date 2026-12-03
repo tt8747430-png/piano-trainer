@@ -42,7 +42,7 @@ function CreditsLayer() {
   const back = () => {
     const from = view.credits
     shut()
-    if (from === 'menu') view.setGear('main')
+    if (from === 'menu') view.setMenu(true)
   }
   const save = () => {
     const lines: Partial<Record<HeaderField, string>> = {}

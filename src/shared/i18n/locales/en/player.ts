@@ -414,6 +414,8 @@ export const player = {
     speed: 'Playback speed',
     slower: 'Slower',
     faster: 'Faster',
+    metronomeRow: 'Metronome',
+    metronomeIs: { countIn: 'Count-in', on: 'On', off: 'Off' },
     metronome: { countIn: 'Metronome: count-in', on: 'Metronome: on', off: 'Metronome: off' },
     transpose: 'Transpose',
     semitones: 'Semitones',

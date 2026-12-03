@@ -1,12 +1,7 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  selectEditing,
-  selectPaletteFolded,
-  useSettings,
-  useSettingsStoreApi,
-} from '@/entities/settings'
+import { selectPaletteFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useRepertoire, type Piece } from '@/entities/piece'
 import { setPaletteFolded } from '@/features/set-preference'
 import {
@@ -43,10 +38,11 @@ import { EditorRail, PANEL_WIDTH } from './EditorRail'
 import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
 import { EditorPrint } from './EditorPrint'
 import { EditorToolbar } from './EditorToolbar'
-import { EditorGear, type EditorDraft } from './EditorGear'
+import type { EditorDraft } from '../model/editor-draft'
+import { EditActs } from './EditActs'
 import { GoToBar } from './GoToBar'
 import { SelectionActions } from './SelectionActions'
-import { EditorActions, EditorLead, EditorMode } from './EditorHeader'
+import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
 import { EditorPanel, PaletteSheet } from './EditorPalette'
 import { EditorSheet } from './EditorSheet'
@@ -72,9 +68,6 @@ const DOCKED_GAP = 6
  */
 const PANEL_EDGE =
   'ml-[calc(-1*max(var(--gutter),env(safe-area-inset-left)))] pl-[env(safe-area-inset-left)]'
-/** Docked at the right (Note input's Palette side): the screen's right edge, the sheet in the first column. */
-const PANEL_EDGE_RIGHT =
-  'col-start-2 row-start-1 mr-[calc(-1*max(var(--gutter),env(safe-area-inset-right)))] pr-[env(safe-area-inset-right)]'
 
 /**
  * The score editor (ADR 0096, 0114, R31-E), laid out as Flat's, one screen that never scrolls as a
@@ -149,7 +142,6 @@ function EditorScreen({
   // The page canvas's zoom, shown in the laptop's toolbar (R74, EditorLaptop's ZOOMG).
   const [zoom, setZoom] = useState<CanvasZoom | null>(null)
   const panel = usePalettePanel()
-  const right = useSettings((state) => selectEditing(state).paletteSide) === 'right'
   const idle = editor.takes.stage === 'idle'
   const settings = useSettingsStoreApi()
   const folded = useSettings(selectPaletteFolded)
@@ -225,13 +217,22 @@ function EditorScreen({
           places, so the bar and the keys stand still as Practise · Edit switches. */}
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
         <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
-          {laptop && !done ? (
+          {done ? (
+            // A lesson's example: its Done, back to its lesson, in the bar.
+            <ScoreBar lead={<EditorLead />} middle={done} actions={<EditorActions />} />
+          ) : (
             <div className="z-20 -mx-gutter">
               <EditorBand
+                played={played}
+                own={own !== undefined}
+                draft={draft}
                 onExport={own ? () => setExporting(true) : undefined}
                 onPrint={() => setPrinting(true)}
               />
-              {preview ? null : (
+              {!laptop ? (
+                // Flat's second row on a phone (R74, the Editor board's ACTS_P), under the header.
+                <EditActs phone />
+              ) : preview ? null : (
                 <EditorToolbar
                   zoom={zoom}
                   onExport={own ? () => setExporting(true) : undefined}
@@ -239,12 +240,6 @@ function EditorScreen({
                 />
               )}
             </div>
-          ) : (
-            <ScoreBar
-              lead={<EditorLead own={own !== undefined} said={draft?.status} />}
-              middle={<EditorMode done={done} />}
-              actions={<EditorActions />}
-            />
           )}
           {/* Where the caret is, a screen reader's alone, in the Player's status line's place. */}
           <PlayerArea area="status">{idle ? <CaretLine /> : null}</PlayerArea>
@@ -254,12 +249,7 @@ function EditorScreen({
               rail
                 ? 'flex min-h-0 -mx-gutter'
                 : panel
-                  ? cn(
-                      'grid min-h-0 gap-x-3',
-                      right
-                        ? 'grid-cols-[minmax(0,1fr)_20rem] landscape-phone:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_23.75rem]'
-                        : 'grid-cols-[20rem_minmax(0,1fr)] landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]',
-                    )
+                  ? 'grid min-h-0 grid-cols-[20rem_minmax(0,1fr)] gap-x-3 landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]'
                   : 'flex min-h-0 flex-col'
             }
           >
@@ -272,13 +262,7 @@ function EditorScreen({
                 onWidth={setPanelWidth}
               />
             ) : panel ? (
-              <aside
-                data-side={right ? 'right' : 'left'}
-                className={cn(
-                  'flex min-h-0 flex-col border-hairline bg-card',
-                  right ? cn('border-l', PANEL_EDGE_RIGHT) : cn('border-r', PANEL_EDGE),
-                )}
-              >
+              <aside className={cn('flex min-h-0 flex-col border-r border-hairline bg-card', PANEL_EDGE)}>
                 <EditorPanel />
               </aside>
             ) : null}
@@ -345,7 +329,7 @@ function EditorScreen({
                   </>
                 )
               ) : panel ? (
-                <EditorKeyboard edge={right ? 'left' : 'right'} />
+                <EditorKeyboard edge="right" />
               ) : null}
             </div>
             {panel || typing ? null : (
@@ -366,12 +350,7 @@ function EditorScreen({
       </FieldDocked>
       <TakesPage />
       <CreditsForm />
-      <EditorGear
-        draft={draft}
-        own={own}
-        onExport={() => setExporting(true)}
-        onPrint={() => setPrinting(true)}
-      />
+      {draft?.dialogs}
       <SongExportSheet piece={exporting ? (own ?? null) : null} onOpenChange={setExporting} />
       {printing ? <EditorPrint onDone={() => setPrinting(false)} /> : null}
     </>

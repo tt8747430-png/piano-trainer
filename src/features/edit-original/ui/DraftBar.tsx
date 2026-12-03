@@ -1,5 +1,5 @@
 import { CloudCheck, CloudOff, Ellipsis, History, LoaderCircle, Trash2 } from 'lucide-react'
-import { useState, type ReactElement } from 'react'
+import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import {
@@ -296,45 +296,54 @@ export function DraftPublishing({
   )
 }
 
+/** One of the draft's acts in the score editor's menus: Publish…, Publishing history, Discard changes. */
+export interface DraftAct {
+  readonly key: 'publish' | 'history' | 'discard'
+  readonly label: string
+  readonly onSelect: () => void
+  /** Discard changes, the loss: last, alone, in the warning colour. */
+  readonly destructive?: boolean
+}
+
 /**
- * The draft's acts as rows (R31-E), in the score editor's menu as the EditorDraft board draws them:
- * `versions`, the first group's last row, opens the published versions to restore one; `publishing`,
- * the last group, is Publish… (its page, the rights ticked there) and Discard changes, asked first as
- * the bar's menu asks (`DraftDialogs`).
+ * The draft's acts in the score editor (R74, the EditorDraft boards' `pub` and `loss`): Publish… (its
+ * page, the rights ticked there) and Publishing history (the published versions, to restore one), a
+ * group of their own; Discard changes, while there are changes, last and alone, asked first as the
+ * bar's menu asks (`DraftDialogs`, its `dialogs`). The laptop's name menu and the phone's ☰ list them.
  */
-export function DraftRows({
-  part,
+export function useDraftActs({
   draft,
   title,
   unreadable,
   onReset,
   toPublish,
 }: {
-  part: 'versions' | 'publishing'
   draft: DraftActing
   title: string
   unreadable: string
   onReset: () => void
   toPublish: ToPublish
-}) {
+}): { acts: readonly DraftAct[]; dialogs: ReactNode } {
   const { t } = useTranslation('editor')
   const ask = useDraftAsk()
-  return (
-    <>
-      {part === 'versions' ? (
-        <RowButton opens title={t('original.versions')} onClick={() => ask.setAsked('versions')} />
-      ) : (
-        <>
-          <RowButton opens title={t('original.publishMore')} onClick={toPublish.open} />
-          <RowButton
-            title={t('original.discard')}
-            destructive
-            disabled={!draft.drafted}
-            reason={t('original.nothingToDiscard')}
-            onClick={() => ask.setAsked('discard')}
-          />
-        </>
-      )}
+  const discard: DraftAct = {
+    key: 'discard',
+    label: t('original.discard'),
+    destructive: true,
+    onSelect: () => ask.setAsked('discard'),
+  }
+  const acts: DraftAct[] = [
+    { key: 'publish', label: t('original.publishMore'), onSelect: toPublish.open },
+    {
+      key: 'history',
+      label: t('original.publishingHistory'),
+      onSelect: () => ask.setAsked('versions'),
+    },
+    ...(draft.drafted ? [discard] : []),
+  ]
+  return {
+    acts,
+    dialogs: (
       <DraftDialogs
         ask={ask}
         draft={draft}
@@ -342,6 +351,6 @@ export function DraftRows({
         unreadable={unreadable}
         onReset={onReset}
       />
-    </>
-  )
+    ),
+  }
 }

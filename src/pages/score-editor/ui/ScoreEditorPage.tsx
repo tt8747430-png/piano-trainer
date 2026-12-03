@@ -14,9 +14,9 @@ import {
   type ChartPiece,
 } from '@/entities/piece'
 import {
-  DraftRows,
   DraftSaid,
   draftWithMusic,
+  useDraftActs,
   useMadeSong,
   useOriginalDraft,
 } from '@/features/edit-original'
@@ -72,6 +72,13 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
     link: <Link {...publishRoute} onClick={() => void draft.flush()} />,
     open: () => void draft.flush().then(() => navigate(publishRoute)),
   }
+  const { acts, dialogs } = useDraftActs({
+    draft,
+    title: entryTitles(piece, locale).primary,
+    unreadable: t('original.unreadable'),
+    onReset: draft.reopen,
+    toPublish,
+  })
   // The score writes the draft's music; the rest of the song (what its page says) stays the draft's.
   const target = useMemo(() => {
     if (load.state !== 'ready') return null
@@ -105,31 +112,9 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
       target={target}
       bar={bar}
       credits={credits}
-      // Where the draft stands, beside the gear's title, and its acts, the gear's last group (R31-E):
-      // never over the music, never beside Done.
-      draft={{
-        status: <DraftSaid draft={draft} />,
-        versions: (
-          <DraftRows
-            part="versions"
-            draft={draft}
-            title={entryTitles(piece, locale).primary}
-            unreadable={t('original.unreadable')}
-            onReset={draft.reopen}
-            toPublish={toPublish}
-          />
-        ),
-        rows: (
-          <DraftRows
-            part="publishing"
-            draft={draft}
-            title={entryTitles(piece, locale).primary}
-            unreadable={t('original.unreadable')}
-            onReset={draft.reopen}
-            toPublish={toPublish}
-          />
-        ),
-      }}
+      // Where the draft stands, under the song's name in ☰ and beside it on a laptop, and its acts,
+      // the name menu's and ☰'s last groups (R74, the EditorDraft boards).
+      draft={{ status: <DraftSaid draft={draft} />, acts, dialogs }}
     />
   )
 }

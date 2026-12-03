@@ -1,6 +1,5 @@
 import {
   ArrowDownToLine,
-  ArrowRight,
   ArrowUpDown,
   ArrowUpFromLine,
   Cable,
@@ -17,47 +16,18 @@ import {
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMidiSummary } from '@/features/connect-midi'
-import { BackButton, PhoneMenuButton, Sheet, SheetContent, type MenuItem } from '@/shared/ui'
+import {
+  BackButton,
+  PHONE_MENU_RULE,
+  PhoneMenuButton,
+  PhoneMenuRow,
+  Sheet,
+  SheetContent,
+  type MenuItem,
+} from '@/shared/ui'
 
 /** ☰'s list and its pages, each in the one drawer, ‹ back to the list; Playback options opens from the transport. */
 export type PhonePage = 'menu' | 'style' | 'key' | 'tempo' | 'repeats' | 'chart' | 'midi' | 'export'
-
-/**
- * A row of ☰ (the kit's `FROW` in a menu: 48 high at 17, 12 in, its parts 16 apart): its glyph, its word, its
- * value at 15 in soft ink, and the ink → of a row that opens a page (none on a row that acts where it stands).
- */
-function MenuRow({
-  icon: Icon,
-  label,
-  value,
-  opens = true,
-  onClick,
-}: {
-  icon: LucideIcon
-  label: string
-  value?: string
-  opens?: boolean
-  onClick(): void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex min-h-12 w-full cursor-pointer items-center gap-4 rounded-thumb px-3 text-left text-[1.0625rem] text-foreground hover:bg-muted/60"
-    >
-      <Icon aria-hidden className="size-6 shrink-0" strokeWidth={2} />
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      {value ? (
-        <span className="shrink-0 text-[0.9375rem] text-muted-foreground tabular-nums">
-          {value}
-        </span>
-      ) : null}
-      {opens ? <ArrowRight aria-hidden className="size-5.5 shrink-0" strokeWidth={2} /> : null}
-    </button>
-  )
-}
-
-const RULE = <div role="separator" className="mx-3 my-1 h-px shrink-0 bg-border" />
 
 /** The progressions' two acts, after their own hairline as the board's third group. */
 const PROGRESSION_ACTS = new Set(['to-progressions', 'progressions'])
@@ -133,31 +103,31 @@ export function PhoneMenu({
           ) : (
             <div className="-mx-2 flex flex-col gap-2">
               <div className="flex flex-col">
-                <MenuRow
+                <PhoneMenuRow
                   icon={Drum}
                   label={t('chordPlayer.style')}
                   value={rows.styleName}
                   onClick={go('style')}
                 />
-                <MenuRow
+                <PhoneMenuRow
                   icon={ArrowUpDown}
                   label={t('chordPlayer.playback.key')}
                   value={rows.keyName}
                   onClick={go('key')}
                 />
-                <MenuRow
+                <PhoneMenuRow
                   icon={Gauge}
                   label={t('chordPlayer.tempo')}
                   value={rows.tempo}
                   onClick={go('tempo')}
                 />
-                <MenuRow
+                <PhoneMenuRow
                   icon={FileText}
                   label={t('chordPlayer.rail.chart')}
                   value={rows.chart}
                   onClick={go('chart')}
                 />
-                <MenuRow
+                <PhoneMenuRow
                   icon={Cable}
                   label={t('chordPlayer.settings.midi')}
                   value={midi}
@@ -170,10 +140,10 @@ export function PhoneMenu({
               ].map((group, at) =>
                 group.length === 0 ? null : (
                   <div key={at} className="contents">
-                    {RULE}
+                    {PHONE_MENU_RULE}
                     <div className="flex flex-col">
                       {group.map((act) => (
-                        <MenuRow
+                        <PhoneMenuRow
                           key={act.key}
                           icon={FILE_ICONS[act.key] ?? FileText}
                           label={act.label}

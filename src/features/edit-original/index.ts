@@ -18,10 +18,11 @@ export { useProgressionDraft } from './model/use-progression-draft'
 export {
   DraftActions,
   DraftPublishing,
-  DraftRows,
   DraftSaid,
   DraftStatus,
   PublishWord,
+  useDraftActs,
+  type DraftAct,
 } from './ui/DraftBar'
 export { RemoveGroup } from './ui/RemoveGroup'
 export { VersionsDialog } from './ui/VersionsDialog'

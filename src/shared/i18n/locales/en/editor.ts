@@ -12,6 +12,7 @@ export const editor = {
   },
   play: 'Play',
   stop: 'Stop',
+  editActs: 'Edit',
   undo: 'Undo',
   redo: 'Redo',
   // A change the song's music cannot be written with: nothing saved over what was.
@@ -809,6 +810,7 @@ export const editor = {
     notSaved: 'Not saved. It will retry with your next change.',
     publish: 'Publish',
     publishMore: 'Publish…',
+    publishingHistory: 'Publishing history',
     publishedWord: 'Published',
     publishChanges: 'Publish changes',
     unpublishedChange: 'The earlier version is published again. Your changes are kept in Versions.',
