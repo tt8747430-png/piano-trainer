@@ -1,0 +1,13 @@
+# From "19. Viața aceasta pe pământ.pdf" (the choir's MuseScore 2 print of its file, two pages). The print's lower
+# clef carries a stray 8 (the men sing at plain bass-clef pitch, as the harmony shows); its tenors are on a plain
+# treble, read with the house's 8 below. The refrain (bars 9-16) closes with a repeat back to the start, and "Final"
+# sings it again after the last verse (bars 17-24).
+file: Viata aceasta pe pamant.mscz
+title: 19 Viața aceasta pe pământ
+subtitle: COR BĂRBĂTESC
+footer: Biserica Maranata Nürnberg / Fürth
+show-names: Tenor1/Tenor2, Bariton/Bas
+bar-numbers: every
+bar-number-style: 6 upright
+beams
+systems: 1 5 9 13 | 17 21
