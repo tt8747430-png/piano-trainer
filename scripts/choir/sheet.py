@@ -97,8 +97,9 @@ def structure_xml(score, spec):
             ET.SubElement(at_, 'key').append(ET.Element('fifths'))
             at_.find('key/fifths').text = str(fifths)
             at_.insert(0, at_.find('key')) if at_.find('divisions') is None else None
-    for start, at, end in spec.get('repeats', []):
-        repeat_xml(score, spec, start, at * 4, end)  # at: from a fraction of a whole note to beats (quarters)
+    for start, at, end, end_at in spec.get('repeats', []):
+        # at, end_at: from a fraction of a whole note to beats (quarters)
+        repeat_xml(score, spec, start, at * 4, end, end_at * 4)
     if spec.get('endings'):
         # the sheet's endings replace the file's own
         for bl in list(score.iter('barline')):
@@ -334,7 +335,7 @@ def split_bar(part, first, at, div, counted=False):
     return second
 
 
-def repeat_xml(score, spec, start, at, end):
+def repeat_xml(score, spec, start, at, end, end_at):
     for part in score.findall('part'):
         measures = part.findall('measure')
         nums = numbered(measures, spec.get('count_pickup'))
@@ -358,7 +359,8 @@ def repeat_xml(score, spec, start, at, end):
             continue  # a repeat sign the sheet opens and never closes (song 84, bar 16)
         measures = part.findall('measure')
         nums = numbered(measures, spec.get('count_pickup'))
-        last = [m for m, n in zip(measures, nums) if n == end][-1]
+        # a repeat that closes inside a bar closes its first part, the bar split there (`spec.read`; men's 12, bar 35)
+        last = [m for m, n in zip(measures, nums) if n == end][0 if end_at else -1]
         bl = right_barline(last)
         for x in bl.findall('bar-style'):
             bl.remove(x)
@@ -437,7 +439,7 @@ def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=
             if nd['tie']:
                 ET.SubElement(el, 'tie', type='start')
             ET.SubElement(el, 'voice').text = voice
-            if nd['pitch'] is None and len(notes) == 1 and duration(nd) == bar_time:
+            if nd['pitch'] is None and len(notes) == 1 and (duration(nd) == bar_time or nd.get('bar_rest')):
                 # a rest through the whole bar: the bar rest, centred, as printed (a 6/8 bar's, not a dotted half)
                 el.find('rest').set('measure', 'yes')
             else:

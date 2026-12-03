@@ -70,7 +70,9 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        line that starts there carries bar 5's number and bar 6 none (men's 10)
     repeat: 9+3/4 17, 63 70            a repeat from bar 9, 3/4 in (the bar is split there, as printed), to bar 17;
                                        several, by commas; `16 -` a repeat sign the sheet opens and never closes
-                                       (song 84); `- 9` one it closes and never opens (back to the start, men's 6)
+                                       (song 84); `- 9` one it closes and never opens (back to the start, men's 6);
+                                       `- 35+1/4` one that closes 1/4 into bar 35, the rest of the bar after it
+                                       uncounted (men's 12: the Coda's pickup after the sign)
     ending: 69-70 1, 71-72 2           first and second endings over those bars, in place of the file's (the last left
                                        open, as printed, unless it is the only one); `23 1+2+3`: one ending for
                                        several verses, printed "1, 2, 3." (song 100)
@@ -123,7 +125,8 @@ alone shows the hold: `Pri| _ -- ier`, men's 8, bar 25), `@N` moves to the first
 note of bar N (as the bar is numbered on the page). `python3 scripts/choir notes <score.mscz> <staff> <voice>` lists
 a voice's notes bar by bar, for writing the words against them.
 
-Notes: `Eb4:8.` is a pitch and octave, its length (1 2 4 8 16 32) and dots; `r:4` a rest; `x:4` a rest not
+Notes: `Eb4:8.` is a pitch and octave, its length (1 2 4 8 16 32) and dots; `r:4` a rest; `R:4.` the bar rest of a bar printed short
+(men's 12, bar 26: a 3/8 bar of rest in 6/8); `x:4` a rest not
 printed (the staff's other voice sings alone there, as the sheet prints it); `u:4` the note the staff's other voice
 sings, in unison (one notehead, as printed; the voice's part takes that note); `~` after a
 length ties to the next note; `t` after a length makes it a triplet's third; `C#5+E4:8` is a chord (a voice divided,
@@ -206,8 +209,13 @@ def read(song_dir):
             for item in value.split(','):
                 a, b = item.split()
                 bar, _, at = a.partition('+')
+                end, _, end_at = b.partition('+')
                 spec.setdefault('repeats', []).append((None if a == '-' else int(bar), Fraction(at) if at else Fraction(0),
-                                                       None if b == '-' else int(b)))
+                                                       None if b == '-' else int(end),
+                                                       Fraction(end_at) if end_at else Fraction(0)))
+                if end_at:
+                    # what follows the sign is the bar's uncounted second part
+                    spec.setdefault('splits', []).append((int(end), Fraction(end_at)))
             spec['repeat'] = spec['repeats'][0]
         elif key == 'bar-length':
             for item in value.split(','):
@@ -416,12 +424,12 @@ def note_tokens(tokens):
             cur = (int(t[1:]), [])
             bars.append(cur)
             continue
-        m = re.match(r'(r|u|x|[A-G](?:#|b)?\d(?:\+[A-G](?:#|b)?\d)*):(\d+)(\.*)(t?)(~?)$', t)
+        m = re.match(r'(r|R|u|x|[A-G](?:#|b)?\d(?:\+[A-G](?:#|b)?\d)*):(\d+)(\.*)(t?)(~?)$', t)
         if not m or cur is None:
             raise SystemExit(f'cannot read note {t}')
         pitch, length, dots, trip, tie = m.groups()
         pitches = pitch.split('+')
-        rest = pitch in ('r', 'u', 'x')
+        rest = pitch in ('r', 'R', 'u', 'x')
         cur[1].append(dict(pitch=None if rest else pitches[0], more=[] if rest else pitches[1:], unison=pitch == 'u',
-                           hidden=pitch == 'x', length=int(length), dots=len(dots), triplet=bool(trip), tie=bool(tie)))
+                           hidden=pitch == 'x', bar_rest=pitch == 'R', length=int(length), dots=len(dots), triplet=bool(trip), tie=bool(tie)))
     return bars

@@ -668,3 +668,14 @@ by hand.
 - **A repeat that opens inside a bar.** Men's 11 opens its refrain's repeat after bar 16's half note, the four eighths
   after it unnumbered: `repeat: 16+1/2 31` splits the bar there, and the pickup the file writes as a whole bar is cut to
   its quarter (`pickup`, `bar-length: 0 1/4`), bar 1's number hidden as printed (`unnumbered: 1`).
+- **A repeat that closes inside a bar, before a Coda.** Men's 12 closes its refrain's repeat after bar 35's tied
+  quarter (back to the start, no opening sign) and sets the Coda's pickup after the sign in the same bar, uncounted:
+  `repeat: - 35+1/4` splits the bar there and closes the repeat on its first part, and `text: 35+1/4 above bold Coda`
+  stands over the pickup.
+- **A short bar of rest printed as a bar rest.** Men's 12 prints bars 21 and 26 three eighths long in 6/8: bar 21 with a
+  quarter and an eighth rest, bar 26 with the bar rest. A rest that fills a short bar was drawn as a dotted quarter;
+  `R:4.` is the bar rest of a bar printed short.
+- **Sixteenths beamed in a flagged song.** Men's 12 flags its sung eighths and beams every pair of sixteenths (the
+  pickups and the bars' last beats): `beamed:` names those bars, MuseScore's grouping leaving the lone eighths flagged.
+- **A hold line the sheet leaves out after a tie.** Men's 12, bar 16: verse 1 holds "sa" through a tie verse 2 sings
+  "ţul" on (`^`), with no line printed; bar 41's "vie-ţii" too: `sa|`, `ţii|`.
