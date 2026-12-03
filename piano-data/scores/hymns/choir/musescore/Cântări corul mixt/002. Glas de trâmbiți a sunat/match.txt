@@ -3,7 +3,7 @@
 # in unison (one line on each staff, as printed): the alto and bass are left out there and take the line above them.
 # The bass is written an octave above where it sounds, as the file writes its tenor; the build moves both down.
 systems: 1 5 10 13
-marks: 1 text:Marciale, 1 f, 3 pp, 5 f, 7 ff, 9 p, 11 pp, 12+1/2 fermata, 12+3/4 mf, 15 ff
+marks: 1 text:Marciale, 1 f, 3 pp, 5 f, 7 ff, 8+3/4 p, 11 pp, 12+1/2 fermata/Soprano, 12+1/2 fermata/Alto, 12+1/2 fermata/Tenor, 12+3/4 mf, 15 ff
 slur: Tenor 1+1/2 +1/8, Tenor 5+1/2 +1/8
 
 [Soprano notes]

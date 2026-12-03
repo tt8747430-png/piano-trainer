@@ -970,3 +970,6 @@ by hand.
   move to F♯3 on "te,"; by time (`words-by-time`) verses 2 and 3 lost "mor" and "lău" (no note of theirs is struck
   there). In order, the three notes sing the three syllables and "te," falls on the chord the sopranos hold, so the
   song keeps the default.
+- **A dynamic on the next bar's downbeat.** Song 2 prints its p over bar 8's last beat (the pickup "Ce"), not bar
+  9's first; written `9 p`, it stood a beat late. Read each dynamic's beat, not only its bar (`8+3/4 p`). The same
+  song prints bar 12's fermata over the men's staff only (`fermata/Tenor`), as men's 38.
