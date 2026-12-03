@@ -81,7 +81,7 @@ describe('the Vercel config', () => {
             '-c',
             `set -e
             dir=$(mktemp -d) && cd "$dir" && git init -q && git config user.email t@t && git config user.name t
-            mkdir -p piano-data .scratch docs src && for f in piano-data/a .scratch/a docs/a CLAUDE.md src/a; do echo a > $f; done && git add . && git commit -qm one
+            mkdir -p piano-data design docs src && for f in piano-data/a design/a docs/a CLAUDE.md src/a; do echo a > $f; done && git add . && git commit -qm one
             echo b > ${changed} && git add . && git commit -qm two
             export VERCEL_GIT_PREVIOUS_SHA=$(git rev-parse HEAD^)
             ${command}`,
@@ -91,7 +91,7 @@ describe('the Vercel config', () => {
           return 'built'
         }
       })()
-    for (const path of ['piano-data/a', '.scratch/a', 'docs/a', 'CLAUDE.md'])
+    for (const path of ['piano-data/a', 'design/a', 'docs/a', 'CLAUDE.md'])
       expect(runs(path), path).toBe('skipped')
     expect(runs('src/a')).toBe('built')
   })

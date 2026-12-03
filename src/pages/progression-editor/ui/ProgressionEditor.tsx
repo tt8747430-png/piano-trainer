@@ -22,7 +22,7 @@ import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 const lineOf = (text: string): string | undefined => (text.trim() === '' ? undefined : text)
 
 /**
- * The progression as its board's form (`r54_practice_more.py`'s PEEDIT), in one language: its name
+ * The progression as its board's form (`practice_more.py`'s PEEDIT), in one language: its name
  * and how it sounds as fields, its style as chips, its lines of numerals typed in the serif in one
  * card, a key to a row, a line that does not read saying so under it. Each change saved to the draft
  * as it rests. Sections 24 apart, 8 inside.

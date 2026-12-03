@@ -29,7 +29,7 @@ interface BadgeDef {
 
 export type BadgeId = BadgeDef['id']
 
-/** The thresholds, one table (`.scratch/r29/profile/spec.md`). */
+/** The thresholds, one table. */
 export const BADGES: readonly BadgeDef[] = [
   { id: 'streak', figure: 'bestStreak', tiers: [3, 7, 30, 100] },
   { id: 'repertoire', figure: 'songsLearned', tiers: [1, 5, 15, 40] },

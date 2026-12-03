@@ -63,7 +63,7 @@ Copied from each repository's default branch; each folder keeps its licence.
 - **2026-12-03** (owner: "remove all that is not needed and old and merge all the needed skills … remove the
   duplicates"): `stageshow` (marketing pictures, not app screens), `ask-sonner` (the app has no Sonner),
   `ui-skills-root` (needs its CLI), `component-canvas`, `create-canvas` (the canvas is the generators in
-  `.scratch/r39/canvas/`), `create-design-md` (`DESIGN.md` is amended in place), `fixing-metadata`, `pr` (no pull
+  `design/canvas/`), `create-design-md` (`DESIGN.md` is amended in place), `fixing-metadata`, `pr` (no pull
   requests), `retro`, `wait-what`, `implement` (needs an issue tracker). Merged, each source kept verbatim as a
   reference: the eight motion skills into `animate`; eight UI-craft skills into `ui-craft`; `diagnosing-bugs` into
   `systematic-debugging`, `requesting-code-review` into `code-review`, `improve-codebase-architecture` into

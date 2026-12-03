@@ -32,7 +32,7 @@ care shows in a hundred small things done the same way.
 
 1. **Read before touching anything:** the area's section of `owner-way/references/feedback-log.md` (find it by the
    area's words; Songs is "Library, adding, publishing") and every earlier spec for
-   the area (`grep -ril <area> .scratch/*/plan`), above all a **"The rulings as they stand"** section. A thing a
+   the area (`grep -ril <area> design/specs`), above all a **"The rulings as they stand"** section. A thing a
    ruling removed is never redrawn. The ADRs are not read: a redesign uses best practice and the UI skills freely
    (`owner-way`, Loops and refactors), and the ADR is rewritten to what was built at the feature's end.
 2. **Audit today, in the code:** list every control on the screen and in its settings, with its file, exact label,
@@ -50,13 +50,12 @@ care shows in a hundred small things done the same way.
    sheet-music and learning apps only (Flat, forScore, MuseScore, Soundslice, flowkey, Smart Pianist, Band-in-a-Box,
    Yamaha, Chordify), never recording software. First check whether the app already has the same thing elsewhere
    (a library, a filter sheet, a picker): reuse its shape, one implementation. Cite every source in the spec.
-4. **Spec:** the area's spec beside the one canvas, `.scratch/r39/plan/<area>.md` (Chords: `.scratch/r42/plan/chords.md`);
-   a new `.scratch/rN/plan/` only for a new brief, `rN` the next free round after the newest in `.scratch` and `git log`,
-   unless the owner named one. An area with older specs carries their standing rulings over. Top: **The rulings as they stand**, one bullet each, the owner's words
+4. **Spec:** the area's one spec beside the one canvas, `design/specs/<area>.md` (Chords: `practice-chords.md`); a
+   new file only for an area that has none, never a second spec for one area and never a folder per round. Top: **The rulings as they stand**, one bullet each, the owner's words
    quoted, the decision, its references. No history below it: when a later ruling replaces a line, the old line is deleted in the
    same edit (git keeps it).
 5. **Canvas, in the four phases** (sketch in the spec, wireframe, mockup, prototype; `owner-way/references/ui-and-mockups.md`, Building a screen, 4)**:** one canvas holds every place (owner, v15): the area is a page of The ideal Piano Trainer, built by
-   `.scratch/r39/canvas/index.py`, its rows the phone boards, their Night boards, the laptop boards and theirs (canvas
+   `design/canvas/index.py`, its rows the phone boards, their Night boards, the laptop boards and theirs (canvas
    100–101). A place drawn elsewhere is merged in. Phone and laptop, drawn from
    the screenshots of step 2 with the real songs and the exact labels, every panel and page reachable and working
    (taps, sounds, filters). It may leave the app's design system where the owner asks for the ideal design. Publish
@@ -98,7 +97,7 @@ canvas against it before each publish.
 
 Before every publish, and again before a port is called done:
 
-0. **Check, then look.** Run the board's layout check (`.scratch/r39/canvas/checks/layout_check.js`, in the runtime test) in
+0. **Check, then look.** Run the board's layout check (`design/canvas/checks/layout_check.js`, in the runtime test) in
    every state that changed, at phone and laptop: controls inside the screen's margin, a floating bar's gaps equal
    and its middle centred. Then open the whole-screen screenshots, never only a crop of the part changed, and look
    at the edges, the floating bar and each open menu. A publish without both is the mistake that sent a button off
@@ -165,7 +164,7 @@ source; installing one is the owner's decision.
 ## The detail skills
 
 Each is one job inside the loop, rewritten from a Figma skill for this canvas; `CLAUDE.md` lists when each loads.
-The measurements they cite are in `.scratch/r39/canvas/checks/` (its `README.md` says how to run one).
+The measurements they cite are in `design/canvas/checks/` (its `README.md` says how to run one).
 
 - Before drawing: `product-designer` (the stance), `screen-design` (the Screen Contract, discovery, the state
   matrix), `state-expander` (what nobody has drawn).
@@ -186,8 +185,8 @@ the owner answers with a question gets the facts from the code, the choices, and
 
 ## The canvas tools
 
-The one canvas's generator is `.scratch/r39/canvas/`: `index.py` lists every page and board, one Python file per
-area writes its phone and laptop boards from the same parts and state, and the r39 kit (`r41_kit.py`: `GROUP`,
+The one canvas's generator is `design/canvas/`: `index.py` lists every page and board, one Python file per
+area writes its phone and laptop boards from the same parts and state, and the r39 kit (`kit.py`: `GROUP`,
 `BSHEET`, `POPOVER`, `SEGC`, `TOGGLE`, `CARD`; `calm_kit.py`: `PAGE`, `SHEET`, `INK`, `SOFT`, `FILL`, `LINE`,
 `ACCENT`, `SHADOW`) holds the shared helpers and colours. `checks/` measures a board in the real runtime and
 `checks/run.mjs` taps through it and shoots it (`checks/README.md`). A new area is a new file and a new page in

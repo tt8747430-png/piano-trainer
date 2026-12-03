@@ -465,7 +465,7 @@ square at the top.
   saturation 1.6, a 1px ink ring at 7% and a soft shadow (0 4px 14px −6px, ink at 25%). A lone button is a 44 circle;
   buttons of one function share one capsule (View with Settings; Undo, Redo and More), More last. Glass never
   goes on content: a card, a cover, a list row or a sheet's own rows (Apple HIG, Materials: "Don't use Liquid Glass
-  in the content layer"). The full rules, from Apple's Toolbars guidance, are in `.scratch/r39/plan/bars.md`:
+  in the content layer"). The full rules, from Apple's Toolbars guidance, are in `design/specs/bars.md`:
   Back or Close alone at the leading edge, as its symbol; at most three groups; a text button (Edit, Done, Save) in a
   capsule of its own, never sharing glass with a symbol; one honey action at most, trailing.
 - **A bar has no background** (owner, 2026-11-16: "why the header in the player has background"): no band, no

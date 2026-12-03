@@ -5,7 +5,7 @@ import { INTERVAL_ROWS, type RowInterval } from '../model/interval-rows'
 import { useIntervalName } from './use-interval-name'
 
 /**
- * The intervals as tiles, seven to a row, in the musician's two groups (`r61_intervals.py`, GRID61):
+ * The intervals as tiles, seven to a row, in the musician's two groups (`intervals.py`, GRID61):
  * Simple (P1 to P8) and Compound (beyond the octave), each under its caption on the column, 8 over
  * its tiles and 16 between the groups; one choice across both. Each tile is its short name with its
  * semitones under it, pressed and filled in ink when chosen (canvas 176). A tap chooses and plays it.

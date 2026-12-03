@@ -60,7 +60,7 @@ const SHOWN = 8
 
 /**
  * A run's own view (walk the chords, a chromatic walk, a progression through the keys), as the run
- * boards draw it (`r56_results.py`'s `PV_RUN`), never the song Player's chrome: the bar (Close, the
+ * boards draw it (`results.py`'s `PV_RUN`), never the song Player's chrome: the bar (Close, the
  * run's name, the gear), its chords on the paper as whole notes on the treble staff, where it stands
  * ("Chord 1 of 8", "Key 1 of 12"), the keys edge to edge at the foot with the chord sounding in its
  * tones' paints, and the floating Setup · Play · Tempo 12 over them. Setup opens with the run, its

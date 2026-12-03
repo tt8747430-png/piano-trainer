@@ -16,7 +16,7 @@ import { PatternRoll } from '@/widgets/pattern-music'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
 /**
- * A pattern of the learner's own made or changed, as its board (`r54_practice_more.py`'s PATED): its
+ * A pattern of the learner's own made or changed, as its board (`practice_more.py`'s PATED): its
  * name, how it plays as a piano roll, and a figure for each hand chosen from the catalog's chips, by
  * family. Save keeps it and opens its page in the editor's place; Cancel leaves it unsaved. On a
  * laptop the name and the roll are a band across the top, Cancel and Save under the name, the two

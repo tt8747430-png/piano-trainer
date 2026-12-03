@@ -26,7 +26,7 @@ Before changing a canvas:
 1. `owner-way`, and the area's section of its feedback log.
 2. `redesigning-a-screen`: the loop every canvas turn follows, and the polish pass before each publish.
 3. `artifact-design` before the first publish of a new canvas (Artifact `quickstart`, intent `design`).
-4. The runtime checks in `.scratch/r39/canvas/checks/` for visual and structural validation: the layout check in
+4. The runtime checks in `design/canvas/checks/` for visual and structural validation: the layout check in
    every changed state, then whole-screen screenshots at both sizes.
 5. The detail skills as the work calls for them: `product-designer`, `state-expander`, `ux-writing`,
    `spacing-audit`, `design-consistency`, `interface-review`.
@@ -109,7 +109,7 @@ Complete all items below before creating or modifying nodes.
 Identify:
 
 - The area's canvas, its boards (`index.py`), and the board in hand.
-- Its generator and the kit it uses (`.scratch/<round>/canvas/`).
+- Its generator and the kit it uses (`design/canvas/`).
 - The app's files for the same screen (`pages/`, `widgets/`, `features/`), with every control's exact label, values
   and default.
 - The phone and laptop widths every board uses (402 and 1710).
@@ -137,7 +137,7 @@ For each needed component, use this discovery order:
 
 1. The same thing already drawn on a board of this area.
 2. A part this area's generator already defines.
-3. The shared kit (`r41_kit.py`, `calm_kit.py`).
+3. The shared kit (`kit.py`, `calm_kit.py`).
 4. The app's own component in `shared/ui`, drawn as it looks there.
 5. A platform control only where the product already uses one.
 6. A new local proposed component as the final option.

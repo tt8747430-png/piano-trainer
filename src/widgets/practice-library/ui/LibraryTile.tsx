@@ -13,7 +13,7 @@ export function LibraryTile({
   small = false,
 }: {
   picture: LibraryPicture
-  /** In a laptop's table: 40 with a 9 corner, as the board's rows (r41_lib's table). */
+  /** In a laptop's table: 40 with a 9 corner, as the board's rows (lib.py's table). */
   small?: boolean
 }) {
   const size = small ? 'size-10 rounded-thumb' : 'size-11'

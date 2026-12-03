@@ -6,7 +6,7 @@ import { BackButton, GroupLink, GroupRows, GroupSwitch, Sheet, SheetContent } fr
 import { useScaleSettingsSheet } from '../model/settings-sheet'
 
 /**
- * A scale's page, as the Scales board reads (`r60_scales.py`): the keys at the top, edge to edge; then
+ * A scale's page, as the Scales board reads (`scales.py`): the keys at the top, edge to edge; then
  * its name, its music and its sections, one column. On a laptop the column is centred, 880 wide at most,
  * the music 640 inside it, the keys 28 above it. The view's
  * choices are Scale settings, the gear's sheet (canvas 196), over On the staff, a page inside the

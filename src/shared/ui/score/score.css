@@ -99,7 +99,7 @@
   stroke-width: 40px;
 }
 /* The chord chosen on the Chords staff, alone or among several: its heads ringed in sky and its
-   accidentals in sky, as the canvas's (`r42_chords`, the current chord's 2.2 ring). */
+   accidentals in sky, as the canvas's (`chords.py`, the current chord's 2.2 ring). */
 [data-slot='score'] g.measure[data-chosen] g.note .notehead use {
   stroke: var(--color-link);
   stroke-width: 55px;

@@ -23,7 +23,7 @@ import { blockNode, DOC, type DocNode } from '../model/lesson-doc'
  */
 export type Insertable = InsertableBlock | 'pattern'
 
-/** The Insert menu's kinds in the board's order (`r47_edit.py`'s INSERT): words, music, then ask and link. */
+/** The Insert menu's kinds in the board's order (`edit.py`'s INSERT): words, music, then ask and link. */
 export const INSERTABLES: readonly Insertable[] = [
   'text',
   'steps',

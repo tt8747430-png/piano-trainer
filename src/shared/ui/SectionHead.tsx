@@ -2,7 +2,7 @@ import { useRender } from '@base-ui/react/use-render'
 import type { ReactNode } from 'react'
 
 /**
- * A page's section under a `SectionHead` as the boards' `H2` stands in its section (`r41_kit.py`): the
+ * A page's section under a `SectionHead` as the boards' `H2` stands in its section (`kit.py`): the
  * head 16 into the section, so a section stands 16 further from the one above than the page's own gap,
  * and its content 8 under the head.
  */

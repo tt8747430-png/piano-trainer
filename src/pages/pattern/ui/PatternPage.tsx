@@ -155,7 +155,7 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
 }
 
 /**
- * A pattern's page, as its board (`r63_pattern.py`): Back · Pattern · the keys' tools · More; the keys
+ * A pattern's page, as its board (`pattern.py`): Back · Pattern · the keys' tools · More; the keys
  * at the top lighting what it plays; its name in the serif with its ♡, its book and whether it is
  * built in; its bar on the grand staff with what it is; Practise in the Player, round and round in C
  * and through the keys (a tune's pattern, in its song); Used in; one floating bar Loop · Play ⌄ (Play

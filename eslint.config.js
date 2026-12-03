@@ -59,11 +59,9 @@ export default defineConfig(
     'node_modules',
     'public',
     '.superpowers',
-    '.agents',
     '.claude',
-    '.codex',
     '.impeccable',
-    '.scratch',
+    'design',
   ]),
   {
     files: ['**/*.{ts,tsx}'],

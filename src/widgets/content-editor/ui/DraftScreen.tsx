@@ -26,7 +26,7 @@ const WHY_ICONS = {
 } as const
 
 /**
- * A screen saying why the form is not open (yet), as the editor boards draw it (`r55_editor_draft`): the
+ * A screen saying why the form is not open (yet), as the editor boards draw it (`editor_draft.py`): the
  * kit's one empty state, its picture for the reason, what stops it, a line on what happens or what to do,
  * and the way on: the honey pill (Try again, the way back to one who cannot edit), or the quiet one back
  * while offline.
@@ -65,7 +65,7 @@ export function NotOpen({
 }
 
 /**
- * Why a draft's form is not open yet, or nothing once it is (the boards' `r55_editor_draft`): opening;
+ * Why a draft's form is not open yet, or nothing once it is (the boards' `editor_draft.py`): opening;
  * offline, with the quiet way on (`back` where the screen has one, else Try again); failed, with the
  * honey Try again. Every editor over a draft says it this one way.
  */

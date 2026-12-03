@@ -38,7 +38,7 @@ Measure the padding, gap and margin of every element on the board:
 
 ## How to audit
 
-1. Run `.scratch/r39/canvas/checks/spacing_measure.js` on the board at rest and with each sheet open; it returns every value off the 4-step grid and where it occurs.
+1. Run `design/canvas/checks/spacing_measure.js` on the board at rest and with each sheet open; it returns every value off the 4-step grid and where it occurs.
 2. For each spacing value, compare it against the allowed scale.
 3. For each off-grid value, choose the nearest allowed step. When exactly between two steps, round to the one closer to the surrounding rhythm of that group.
 4. Prefer consistency within a group over per-element correctness. If three cards use 14, 16, 16, align all three to 16.

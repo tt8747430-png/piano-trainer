@@ -111,7 +111,7 @@ How a screen gets built, and how a question gets drawn. The look is in `DESIGN.m
 **Layout**
 
 - Every bar and floating button is glass; a bar has no background band or line (`DESIGN.md`, Placement; Apple's
-  grouping rules in `.scratch/r39/plan/bars.md`). Glass never goes on content.
+  grouping rules in `design/specs/bars.md`). Glass never goes on content.
 - Phone and desktop have the same features, text and layout logic.
 - Nothing hangs under a bar: a status or language goes in the bar or its menu.
 - Floating things float, reserve no space, and auto-hide reliably. **The scroll's end clears them:** at the last scroll
@@ -170,14 +170,14 @@ question about a screen is always a drawing of that screen.
 
 ### What a mockup is
 
-One canvas holds every place (v15): The ideal Piano Trainer, built by `.scratch/r39/canvas/index.py` from the r39 kit
-(`r41_kit.py`, `calm_kit.py`). Each area is a page of it, every page and option of that area drawn on it; a place
+One canvas holds every place (v15): The ideal Piano Trainer, built by `design/canvas/index.py` from the r39 kit
+(`kit.py`, `calm_kit.py`). Each area is a page of it, every page and option of that area drawn on it; a place
 drawn elsewhere is merged in, never left in a canvas of its own. On each area's page, four rows (canvas 100–101): the
 flow's phone boards in order, their Night boards, the laptop boards, their Night boards.
 
 - **The whole screen, never the control alone:** bar, toolbar, content, floating actions, tab bar.
 - **Phone and laptop** for every option: the phone is the owner's iPhone 17 Pro, 402×874, the board's screen at 24,23
-  in its 450×920 frame (`.scratch/r30/mockups/iphone-17-pro.png`); the laptop the owner's MacBook Air, the 1710-wide
+  in its 450×920 frame (`design/devices/iphone-17-pro.png`); the laptop the owner's MacBook Air, the 1710-wide
   page (`macbook-air.png`, `safari-light.png`, `safari-dark.png`). The smaller 393×852 phone is a check, not a
   board (`testing.md`); the iPhone 17 Pro in Safari (`iphone-safari.png`, its floating bottom bar over the page) is
   drawn where a question depends on the browser's bars.

@@ -151,7 +151,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
             <div ref={column} className="flex min-w-0 flex-col gap-2">
               {width > 0
                 ? systems.map((system) => (
-                    // the board's system: 138 tall, its staff 49 under its top (r68_exercise)
+                    // the board's system: 138 tall, its staff 49 under its top (exercise.py)
                     <div key={system.from} className="pt-2.5 pb-1">
                       <TappableStaff
                         music={system.music}

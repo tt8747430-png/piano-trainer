@@ -61,7 +61,7 @@ When two domains appear to cover the same issue, assign it to the one that owns 
 
 ### Require evidence
 
-Every finding on app code cites `path/to/file:line` and shows the current implementation. A finding on a canvas board cites the board, the control by its visible label, and the number measured in the runtime (`.scratch/r39/canvas/checks/review_measure.js`). Do not report a code-level finding from visual appearance alone, or a visual finding from source code alone when runtime behavior determines the result.
+Every finding on app code cites `path/to/file:line` and shows the current implementation. A finding on a canvas board cites the board, the control by its visible label, and the number measured in the runtime (`design/canvas/checks/review_measure.js`). Do not report a code-level finding from visual appearance alone, or a visual finding from source code alone when runtime behavior determines the result.
 
 ### Review without mutating by default
 

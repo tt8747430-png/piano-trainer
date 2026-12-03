@@ -9,7 +9,7 @@ import { LazyScoreView } from '@/shared/ui'
 import { LAPTOP } from '@/shared/lib'
 
 /**
- * The canvas's staff (`r42_chords.py`, `sv`), in its units: the lines 14 in from each side, the
+ * The canvas's staff (`chords.py`, `sv`), in its units: the lines 14 in from each side, the
  * clef's room from the lines' start, each chord's bar, the empty place after the last (the + 28
  * into it), and the room left at the staff's end. A unit is the canvas's scale, 1.5 on a phone and
  * 1.75 on a laptop, a staff space 10 units.

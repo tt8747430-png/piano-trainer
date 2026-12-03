@@ -36,7 +36,7 @@ reference shows what to add as well as what to copy. The brief and the owner's c
 | -------------------------------------------- | ------------------------------------------------------------------------------ |
 | Score editor                                 | Dorico and Flat first, looked at most; Sibelius for iPhone, forScore, MuseScore, Soundslice |
 | Engraving                                    | LilyPond and abcjs rules; Verovio, the engine                                  |
-| Player views, chords, song lessons           | Chordify, without guitar features; Songscription's score page (`.scratch/r39/plan/player-reference-songscription.md`) |
+| Player views, chords, song lessons           | Chordify, without guitar features; Songscription's score page (`design/specs/player-reference-songscription.md`) |
 | Library, folders, swipe actions              | Mindscape and the owner's `memory-palaces` repo, whose code may be copied      |
 | Metronome and the time, key, clef pickers    | the owner's screenshots, the Chordify apps, other references in `piano-data`   |
 | New song, creating things                    | Flat's new score (`flat-score-editor` 072–078, `newscore-…`)                          |
@@ -81,8 +81,8 @@ wins there.
   backwards compatibility, you should do the design and ui as the design artifact says").
 - **Port from the board's code, exactly** (owner, 2026-11-13: "why dont you follow the design artifact and dont read
   its code how it implements and does things to create accurate redesign of our app … what is with this white border
-  around the actions"): before writing a line, open the board's generator in `.scratch/r39/canvas/` and every kit
-  helper it calls (`r41_kit.py`: `DOCK`, `GROUP`, `SEGC`, `STEPPER`, `BTN`, `PLAYBTN`, `CARD`, `BSHEET`; `calm_kit.py`'s
+  around the actions"): before writing a line, open the board's generator in `design/canvas/` and every kit
+  helper it calls (`kit.py`: `DOCK`, `GROUP`, `SEGC`, `STEPPER`, `BTN`, `PLAYBTN`, `CARD`, `BSHEET`; `calm_kit.py`'s
   colours; `keyface.py` for the piano), and copy its structure, order, words, sizes, paddings, gaps, radii, colours,
   shadows, blur and fonts value for value. The app's kit and tokens change to the board's values; the board is never
   bent to fit an existing component, and "the kit already has one" is no reason to keep a part that looks different.
@@ -92,7 +92,7 @@ wins there.
   one.
 - **The Chord player alone, canvas and app** (owner, 2026-11-27: "now you work only on the chords player: implement the new
   design in the app and continue in loop only on the chords player"): the loop holds the Chord player only; its board
-  (R77, `r58_chordplayer.py`) is ported to the app value for value, item by item in the spec's port table, then the
+  (R77, `chordplayer.py`) is ported to the app value for value, item by item in the spec's port table, then the
   loop goes on improving the Chord player's board and app together. This lifts "Design only" for the Chord player alone.
 - **Design only, for now** (owner, 2026-11-15: "now you need to work only on the design and no app implementation at
   all. fix all the inconsistencies in the design"): until the owner says otherwise, the loop changes the canvas alone
@@ -117,7 +117,7 @@ wins there.
   as a module, which re-ran the old R40 Chords writer, and the old design went out. Each board has one generator;
   old canvases and their generators are deleted, not kept beside the new ones; after every rebuild
   `python3 checks/regress.py` runs before the publish, and a board it prints is published only once its writer is
-  found and fixed (`.scratch/r39/canvas/checks/README.md`).
+  found and fixed (`design/canvas/checks/README.md`).
 - **A refactor** is a screen's design and its code. It does not read the ADRs: it uses best practice and the UI skills
   freely. The area's rulings (feedback log, the spec's "The rulings as they stand") are read where they bear on the
   change; a ruling changes only when the owner changes it.
@@ -187,7 +187,7 @@ report, drawn; in a loop or autonomous mode there is no question at all ([Loops 
 
 Generic descriptions produced wrong builds and cost a full audit. Every item is built from a written description.
 
-1. **The item's spec** (`.scratch/<round>/plan/<part>.md`), with these parts in order:
+1. **The item's spec**, in its area's spec (`design/specs/<area>.md`), with these parts in order:
    - **Source:** the brief's lines, and later corrections.
    - **Today:** what the app does now, with the files.
    - **Will build:** the route, how it is reached, each control in order with its kind, exact English label, values and
@@ -243,7 +243,7 @@ does not read first: write the spec, build it, and log it.
   worked around (no other tool to send the boards); it is simply tried again with the next change's publish.
 - **Every canvas change goes in the ledger before the next item** (owner, 2026-11-19: "record your changes before
   compacting … so that the changes record of your changes to the artifact are not compacted and deleted"):
-  `.scratch/r39/canvas/CHANGES.md`, one line newest first (date, commit, what, boards, version or **pending**),
+  `design/canvas/CHANGES.md`, one line newest first (date, commit, what, boards, version or **pending**),
   committed with the change. `.claude/hooks/canvas-ledger.sh` prints it on PreCompact and after a compaction or
   resume; a publish sends the Pending section's boards too, then moves those lines to Changes with the version.
 - **Rounds:** a round closes with its items done, its report, an `impeccable` audit and the full gate (in a loop, the

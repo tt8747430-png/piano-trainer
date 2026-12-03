@@ -73,7 +73,7 @@ You: [Fix progress indicators]
 [Continue to Task 3]
 ```
 
-> **Repo rule:** plans live beside the spec in `.scratch/<round>/plan/`; nothing is written to `docs/superpowers/` (`practices.md`, Outside skills).
+> **Repo rule:** plans live beside the spec in `design/specs/`; nothing is written to `docs/superpowers/` (`practices.md`, Outside skills).
 
 ## Common Rationalizations
 

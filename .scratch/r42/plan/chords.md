@@ -1,7 +1,7 @@
 # R42 · Chords in the Player's shape
 
 Canvas: The ideal Piano Trainer, v16 (https://claude.ai/artifact/9J6uVajsp9EDULa5zsKwJH), boards Chords and
-ChordsLaptop. Generator: `.scratch/r39/canvas/r42_chords.py` (run by `r41.py`, last).
+ChordsLaptop. Generator: `design/canvas/chords.py` (run by `build.py`, last).
 
 ## The rulings as they stand
 
@@ -419,7 +419,7 @@ ChordsLaptop. Generator: `.scratch/r39/canvas/r42_chords.py` (run by `r41.py`, l
   - **The bar:** Voicing · Play · Hands, the two side buttons the same width (68), each a symbol over its name, equal
     gaps (10 on a phone, 12 on a laptop), Play at the screen's centre, 16 from the edges. The page fades out under
     the bar so the staff never shows through it (the tab bar's rule, v24).
-  - **Before every publish** (now in `redesigning-a-screen`): run `.scratch/r39/canvas/checks/layout_check.js` in the board
+  - **Before every publish** (now in `redesigning-a-screen`): run `design/canvas/checks/layout_check.js` in the board
     in every state changed (controls inside the screen's margin, tap targets, a toolbar's gaps equal and its middle
     centred), then open the screenshots and look at the bar, the edges and each open menu, phone and laptop.
 - **v81 (canvas Version 81): design A is the Chords page; the bar's left button reads "Voicing".** Owner: "I like the
@@ -820,7 +820,7 @@ ChordsLaptop. Generator: `.scratch/r39/canvas/r42_chords.py` (run by `r41.py`, l
 - **v40: the root picker is two rows of six, as GarageBand's Key Signature.** Owner (with a GarageBand screenshot):
   "look at these notes grid , but i dont think we need the major minor switch here and the follow songs key".
   - The 4 × 3 grid of boxed buttons becomes two segmented tracks, C to F and F♯ to B, the chosen note a raised
-    thumb on the track. One implementation (`ROOTGRID` in `r41_kit.py`): Scales' Tonic, Intervals' From, a
+    thumb on the track. One implementation (`ROOTGRID` in `kit.py`): Scales' Tonic, Intervals' From, a
     progression's and an exercise's Key. _(Chords' Root: letter and accidental since v41.)_
   - Not taken from GarageBand: the major | minor switch (the chord or scale list already says which) and Follow Song
     Key (a recording setting; no recordings here), nor the explanation lines under them.
@@ -886,7 +886,7 @@ ChordsLaptop. Generator: `.scratch/r39/canvas/r42_chords.py` (run by `r41.py`, l
     the staff's sharps and flats, and the Circle of fifths' key names were missing. Each is now literal text (one
     `sc-if` per value), or HTML over the drawing.
   - Show the keyboard's condition was written with single braces, so it was always true. Fixed.
-  - Every board is now checked with `.scratch/r39/canvas/realrt.mjs`, the canvas's own runtime (read from the
+  - Every board is now checked with `design/canvas/realrt.mjs`, the canvas's own runtime (read from the
     artifact, `RT=` its path), before a publish.
   - The fingering has no settings: it is shown, as in printed music.
 

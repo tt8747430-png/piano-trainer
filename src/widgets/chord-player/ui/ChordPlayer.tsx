@@ -224,7 +224,7 @@ const RAIL: readonly {
 ]
 
 /**
- * The Chord player (canvas R77, `r58_chordplayer.py`): a screen of its own, in the Player's model.
+ * The Chord player (canvas R77, `chordplayer.py`): a screen of its own, in the Player's model.
  * On a laptop the dark band (✕; the sheet's name with Live, Draft or Saved under it, its menu of the
  * recent sheets and the file's acts; the transport: Go to start, Play with Playback options under ▾,
  * the metronome, Loop for the section; the sheet's Key, Tempo and Style as pills, each a popover; MIDI;

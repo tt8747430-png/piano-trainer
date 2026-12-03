@@ -23,7 +23,7 @@ export interface RunChord {
 }
 
 /**
- * The run's chords as the run boards draw them (`r56_results.py`'s `PV_LINE`): each the right hand's
+ * The run's chords as the run boards draw them (`results.py`'s `PV_LINE`): each the right hand's
  * chord as it is voiced, spelled as its chord spells it, lowest first. A chord whose right hand plays
  * no voiced chord (a figure of its own) reads its right hand's notes.
  */

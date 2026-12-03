@@ -1,6 +1,6 @@
 # An agent's brief
 
-Used only when SKILL.md's agent test passes. Write one brief per agent to `.scratch/<round>/briefs/<area>.md`, launch with
+Used only when SKILL.md's agent test passes. Write one brief per agent to `design/briefs/<area>.md` (deleted once its work is merged), launch with
 `isolation: "worktree"` and a one-line prompt giving the brief's path and a free dev-server port (5191, 5192, …). The agent
 cannot see the chat, so the brief carries everything.
 
@@ -9,7 +9,7 @@ cannot see the chat, so the brief carries everything.
 1. **The job** in one line.
 2. **Docs:** the ADRs to read and amend.
 3. **Boundaries:** what other agents are changing now, named by file, to stay out of.
-4. **The owner's screenshots:** paths under `.scratch/<round>/owner/`, each described in a line or two.
+4. **The owner's screenshots:** paths under `design/owner/<area>/`, each described in a line or two.
 5. **The owner's words,** quoted verbatim.
 6. **Build:** numbered, checkable items naming the components and model functions. Say "decide and say why in the ADR" where
    a choice is the agent's.

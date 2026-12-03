@@ -156,7 +156,7 @@ URL. The owner asked for less jumping between pages, and then for a metronome to
   three chords to try (C major, A minor 7th, D dominant 7th); the staff waits for a chord. Its Settings are grouped
   (Chord names: slash chords for inversions; Analysis: the keys that contain it, the key's scale on the keyboard;
   History: keep the last chords) on their own page, not a sheet.
-- **The Chord player's screen** (`/practice/chord-player`, canvas R77, `r58_chordplayer.py`; the sheet and its
+- **The Chord player's screen** (`/practice/chord-player`, canvas R77, `chordplayer.py`; the sheet and its
   engine are ADR 0112's): a full screen in the Player's model, no sidebar, its view in the URL (`panel`, the rail's
   panel when not Chords; `keys=off`, the keys hidden), remembered in `pt-views`.
   - **From 64rem, the band** (the kit's `Band`, 64, ink): ✕ up to Practice; the sheet's name with Live or Draft

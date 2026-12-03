@@ -25,7 +25,7 @@ Divergence is not an excuse to drop the craft bar. Every variant individually me
 
 1. **Never touch production code during exploration.** Everything lives in an isolated prototype surface (see Phase 4). Integration happens only in Phase 6, only for the variant the user picked.
 
-   > **Repo rule:** a prototype is kept out of `src/` and never pushed, and a screen question is a canvas board (`practices.md`, Skills table; `owner-way`, Loops and refactors, "Design first, then build to it"). Where this and [UI.md](../UI.md)'s sub-shape A (variants on the existing route) differ, this repo's rule wins: the isolated surface lives outside `src/`, in `.scratch/`.
+   > **Repo rule:** a prototype is kept out of `src/` and never pushed, and a screen question is a canvas board (`practices.md`, Skills table; `owner-way`, Loops and refactors, "Design first, then build to it"). Where this and [UI.md](../UI.md)'s sub-shape A (variants on the existing route) differ, this repo's rule wins: the isolated surface lives outside `src/`, in the session's scratchpad, never pushed.
 2. **Variants diverge on a named axis** — layout, density, personality, motion, interaction model. Before building, you must be able to state each variant's axis in a phrase. Sharing the project's tokens is not convergence; variants *should* feel native to the product.
 3. **Every variant fully works.** Real interactions, real motion, realistic content — actual product-shaped copy, plausible names and numbers. No lorem ipsum, no dead buttons, no "imagine this part".
 4. **The picker is chrome, not a contestant.** Its exact markup, styles, and behavior are specified in [PICKER.md](PICKER.md) — copy them verbatim. Its look is not a design decision and never adapts to the project.

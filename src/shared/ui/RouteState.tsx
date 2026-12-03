@@ -15,7 +15,7 @@ const MARKS: Record<Mark, ReactNode> = {
 }
 
 /**
- * A screen that cannot show what it was opened for (the canvas's route states, `r52_global.py`): a 72
+ * A screen that cannot show what it was opened for (the canvas's route states, `global_parts.py`): a 72
  * tile, 16 over what happened in 18 bold, 4 over why in a 15 line, and the ways on 20 below, centred
  * in the room under the bar: the title nearest the line it heads.
  */

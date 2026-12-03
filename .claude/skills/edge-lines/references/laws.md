@@ -597,7 +597,7 @@ Our layers, and where each lives:
 | Foundations | `DESIGN.md` (look, type, the named rules) | the same `DESIGN.md` |
 | Tokens | `calm_kit.py`'s constants (`INK`, `SOFT`, `LINE`, `FILL`, `PAGE`, `SHEET`, `LINK`, `ACCENT`) | `DESIGN.md`'s frontmatter, `src/styles/tokens.css` |
 | Core systems | the 4/8 spacing scale, the type scale, the four radii, elevation (glass on what floats) | the same, in `theme.css` |
-| Components | `r41_kit.py`'s helpers (`GROUP`, `BSHEET`, `ROWMENU`, `SEGC`, `BTN`, `DOCK`) | `src/shared/ui` |
+| Components | `kit.py`'s helpers (`GROUP`, `BSHEET`, `ROWMENU`, `SEGC`, `BTN`, `DOCK`) | `src/shared/ui` |
 
 1. **A value comes from the layer below, never typed in:** a colour on a board is a kit constant; a gap is on the
    scale; a radius is one of the four; a size is a type-scale step. A literal hex, a gap of 10 or a radius of 15 in a

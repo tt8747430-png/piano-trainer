@@ -12,7 +12,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-This repo has no issue tracker: the spec is the owner's request and the area's spec in `.scratch/<round>/plan/`.
+This repo has no issue tracker: the spec is the owner's request and the area's spec in `design/specs/`.
 
 ## Process
 
@@ -35,7 +35,7 @@ Look for the originating spec, in this order:
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
-> **Repo rule:** there are no issues to fetch (step 1) and nothing is asked in a loop (step 4); the spec is the owner's request and `.scratch/<round>/plan/`, and with neither the Spec sub-agent skips.
+> **Repo rule:** there are no issues to fetch (step 1) and nothing is asked in a loop (step 4); the spec is the owner's request and `design/specs/`, and with neither the Spec sub-agent skips.
 
 ### 3. Identify the standards sources
 

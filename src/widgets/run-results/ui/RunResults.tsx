@@ -36,7 +36,7 @@ function Mark({ step }: { step: RunStep }) {
 }
 
 /**
- * A run's results (`r56_results.py`'s `RS_RESULTS`), as the run ends in them and as Practice history
+ * A run's results (`results.py`'s `RS_RESULTS`), as the run ends in them and as Practice history
  * opens them: the verdict (✓ on sage, ★ on honey for a perfect run), the run's name, Accuracy · Pauses
  * · Tempo, the run on the staff with each bar's mark, then what to do next (Practise mistakes over
  * Retry and Done, or Retry a little faster after a perfect run), at the foot on a phone; the personal

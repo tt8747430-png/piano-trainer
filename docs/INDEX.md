@@ -82,7 +82,7 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `HandsPicture` | `src/shared/ui/HandsSegmented.tsx` | Hands as a picture, as the canvas draws them: | 3 |
 | `HandsSegmented` | `src/shared/ui/HandsSegmented.tsx` | The one choice of hands (R35, after Ivory's parts): | 3 |
 | `hasCredits` | `src/shared/ui/sheet-credits.ts` | Whether a score prints any credits under its title. | 4 |
-| `HEADED_SECTION` | `src/shared/ui/SectionHead.tsx` | A page's section under a `SectionHead` as the boards' `H2` stands in its section (`r41_kit.py`): | 3 |
+| `HEADED_SECTION` | `src/shared/ui/SectionHead.tsx` | A page's section under a `SectionHead` as the boards' `H2` stands in its section (`kit.py`): | 3 |
 | `HeartToggle` | `src/shared/ui/HeartToggle.tsx` | The ♡ at a library row's end (canvas 133, Songs' and Practice's alike): | 3 |
 | `InfoTip` | `src/shared/ui/InfoTip.tsx` | A control's explanation, out of the way until asked for (ADR 0096): | 27 |
 | `INVERSION_NAMES` | `src/shared/ui/inversion-names.ts` | Each inversion's name on screen, root position first: | 5 |
@@ -175,7 +175,7 @@ is (its doc comment) and how many files use it. **0** marks a part nothing uses.
 | `RoundButton` | `src/shared/ui/RoundButton.tsx` | A 44px round icon button, named by its label, which it says when pointed at. | 23 |
 | `RoundLink` | `src/shared/ui/RoundLink.tsx` | A bar's 44px glass icon link, named by its label: | 2 |
 | `RouteShellContext` | `src/shared/ui/route-shell.ts` |  | 1 |
-| `RouteState` | `src/shared/ui/RouteState.tsx` | A screen that cannot show what it was opened for (the canvas's route states, `r52_global.py`): | 3 |
+| `RouteState` | `src/shared/ui/RouteState.tsx` | A screen that cannot show what it was opened for (the canvas's route states, `global_parts.py`): | 3 |
 | `ROW_BODY` | `src/shared/ui/library-row-class.ts` | The row's own part: | 5 |
 | `ROW_CARD` | `src/shared/ui/library-row-class.ts` | The row's card. | 1 |
 | `ROW_CLASS` | `src/shared/ui/row-class.ts` | A list row's look, a link's or a button's alike (`RowLink`, `RowButton`), as the board's GROUP rows: | 7 |

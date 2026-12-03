@@ -215,7 +215,7 @@ export const practice = {
     twoOctaves: 'The same note, two octaves apart',
     inverts: 'Inverts to',
     chosen: 'Interval',
-    // The musician's two groups over the tiles (r61_intervals.py, GRID61).
+    // The musician's two groups over the tiles (intervals.py, GRID61).
     group: { simple: 'Simple', compound: 'Compound' },
     written: 'The interval written',
     // How every row plays its interval, as ear-training apps and exam syllabi name it (R29-P12).

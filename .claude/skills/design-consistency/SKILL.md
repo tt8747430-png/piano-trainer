@@ -183,7 +183,7 @@ Flag:
 
 There are two, and the report says which one each finding is against:
 
-- **The canvas's own:** the kit's constants and helpers (`calm_kit.py`, `r41_kit.py`), and what the area's boards
+- **The canvas's own:** the kit's constants and helpers (`calm_kit.py`, `kit.py`), and what the area's boards
   do consistently.
 - **The app's:** `DESIGN.md`, the theme, the kit in `shared/ui`.
 
@@ -192,7 +192,7 @@ A canvas may leave the app's system on purpose (the owner asked for the ideal de
 
 ### Step 2 — Inspect the target
 
-Run `.scratch/r39/canvas/checks/system_measure.js` on the board at rest and with each sheet open. It returns the
+Run `design/canvas/checks/system_measure.js` on the board at rest and with each sheet open. It returns the
 distinct text colours, backgrounds, radii (each with the height of the element that carries it), shadows and
 weights, with counts. Add `spacing_measure.js` for spacing and `review_measure.js` for font sizes. Read the
 generator only to find where a measured value comes from.

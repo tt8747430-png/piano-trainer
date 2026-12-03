@@ -202,7 +202,7 @@ export const practice: LocaleResources['practice'] = {
     twoOctaves: 'Тот же звук через две октавы',
     inverts: 'Обращается в',
     chosen: 'Интервал',
-    // Две группы интервалов над плитками (r61_intervals.py, GRID61).
+    // Две группы интервалов над плитками (intervals.py, GRID61).
     group: { simple: 'Простые', compound: 'Составные' },
     written: 'Интервал на нотном стане',
     playAs: 'Играть',

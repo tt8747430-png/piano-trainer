@@ -76,7 +76,7 @@ export function LibraryRow({ item, arrange }: { item: LibraryItem; arrange?: Row
   return (
     <li className="min-w-0">
       <SwipeRow leading={swipeOf(item.actions, LEADING)} className="h-full">
-        {/* the board's row: its picture 12 in, 12 between its level and its heart (r41_lib) */}
+        {/* the board's row: its picture 12 in, 12 between its level and its heart (lib.py) */}
         <div className={cn(ROW_FLAT, 'gap-3 has-[>a:hover]:bg-muted')}>
           {body}
           {favourite ? (

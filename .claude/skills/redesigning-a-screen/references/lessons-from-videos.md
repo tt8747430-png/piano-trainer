@@ -453,7 +453,7 @@ Read as data. Punit Chawla, "New UX/UI trends" (Muzli, 2026-07-30); Nurkhon, "Wh
 ## Rulings the videos led to
 
 - **Undo instead of asking** (owner: "adopt also this"): Kole Jain's act first and offer Undo replaces "a loss asks
-  first". Only what can't be undone, or reaches other people, still asks. The port is `.scratch/r38/plan/undo-and-loss.md`.
+  first". Only what can't be undone, or reaches other people, still asks. The port is `design/specs/undo-and-loss.md`.
 - **A loss is shown as a loss** (owner: "i don't like your rejection"): UX Peak's loss framing is adopted, kept true:
   the learner's own things named, the way out naming its cost, never an invented countdown or scarcity.
 - **Shadows for depth: yes** (owner, 2026-11-07, "yes to shadows"). A card is a lighter surface on a darker sand

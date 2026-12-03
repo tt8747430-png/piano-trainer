@@ -109,7 +109,7 @@ RxDB with the accounts, sync and deletion we need; we copy its design and code w
     open at once for an example that does not read yet), Edit music for notes, Duplicate, Delete. Versions are
     written there too: each version under its number, its name (the chip's word), caption and its own example's
     fields, Add a version copying the last, ✕ while two stay;
-  - **Insert** (and `/`) offers the board's kinds in its order (`r47_edit.py`'s INSERT): Text, Steps, Note, Rule;
+  - **Insert** (and `/`) offers the board's kinds in its order (`edit.py`'s INSERT): Text, Steps, Note, Rule;
     Chords, One chord on every root, Scale, Interval, Notes, Voicings, Pattern (the first built-in pattern over a
     piece that plays it), Progression, Versions (two versions of a row of chords); Question, Link, Picture. A
     section's heading and its In short are made from words by Turn into, not inserted;

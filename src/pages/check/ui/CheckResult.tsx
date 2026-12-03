@@ -10,7 +10,7 @@ import { GroupLink, SettingsGroup } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 /**
- * The Check's results (`r54_practice_more.py`'s `CKRES`): Results over the score, a card saying where the step
+ * The Check's results (`practice_more.py`'s `CKRES`): Results over the score, a card saying where the step
  * stands (marked learned, or what to practise first), the skills still to practise each a way to its explorer,
  * then Again beside the honey Done.
  */

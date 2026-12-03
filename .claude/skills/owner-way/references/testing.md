@@ -110,7 +110,7 @@ last pass found nothing. A quick request, a late hour or a green suite changes n
 
 ## The shots a pass must include
 
-The owner's phone found what a shot of a page at its top never shows (`.scratch/r30/plan/owner-shots-compared.md`):
+The owner's phone found what a shot of a page at its top never shows ([owner-shots-compared](owner-shots-compared.md)):
 
 - **Scrolled.** Every screen with more than one screenful, part way and at the end: sticky previews and bars cover what
   scrolls under them.

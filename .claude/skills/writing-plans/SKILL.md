@@ -13,7 +13,7 @@ Write implementation plans for an engineer who has not seen this codebase or thi
 
 **Context:** If working in an isolated worktree, it should have been created via the `superpowers:using-git-worktrees` skill at execution time.
 
-> **Repo rule:** no worktrees, and plans are saved beside the spec in `.scratch/<round>/plan/`, never `docs/superpowers/`; they run inline with `executing-plans`, with no execution question (`owner-way/references/practices.md`, Outside skills).
+> **Repo rule:** no worktrees, and plans are saved beside the spec in `design/specs/`, never `docs/superpowers/`; they run inline with `executing-plans`, with no execution question (`owner-way/references/practices.md`, Outside skills).
 
 **Save plans to:** `docs/superpowers/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)

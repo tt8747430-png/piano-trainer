@@ -141,7 +141,7 @@
   --color-key-focus-halo: var(--key-focus-halo);
 
   /*
-   * The canvas's two faces (r41_kit FONT and SERIF): Instrument Sans for reading and acting, Iowan
+   * The canvas's two faces (kit.py FONT and SERIF): Instrument Sans for reading and acting, Iowan
    * Old Style, the book serif Apple ships, for titles and chord symbols. Instrument Sans has no
    * Cyrillic, so Russian reads in the system's sans after it, as the boards set it. Neither face
    * has ♭ ♮ ♯: both take them from Text Accidentals, set for text (fonts/), not a staff, and the
@@ -189,7 +189,7 @@
   --radius-tile: calc(var(--radius) - 4px);
   /* A small picture, a cover, a sidebar's row: 10, a step in from the control's 12. */
   --radius-thumb: calc(var(--radius) - 2px);
-  /* The keys' frame, the canvas's FRAME (r47_blocks): a keyboard on its own, fixed or in a lesson: 20. */
+  /* The keys' frame, the canvas's FRAME (blocks.py): a keyboard on its own, fixed or in a lesson: 20. */
   --radius-keys: calc(var(--radius) + 8px);
   /* The smallest marks: a checkbox, a bar in a strip, a cover's staff card: 4. */
   --radius-mark: calc(var(--radius) - 8px);

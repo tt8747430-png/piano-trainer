@@ -52,7 +52,7 @@ export function IntervalHero({
   if (songs?.down)
     facts.push({ label: t('intervals.songsDown'), value: songs.down[locale].join(' · ') })
   if (inverse) facts.push({ label: t('intervals.inverts'), value: said(inverse).title })
-  // A compound interval sounds as its simple one an octave wider, as the board says it (r41_practice).
+  // A compound interval sounds as its simple one an octave wider, as the board says it (practice_pages.py).
   const { semitones } = INTERVALS[name]
   const heard =
     songs?.up[locale][0] ??

@@ -123,7 +123,7 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
 - **No pull requests, no worktrees for your own work:** an agent started with `isolation: "worktree"`
   ([agent-brief](agent-brief.md)) is the one use. Work on
   the session's branch, commit each task, and push to `main` after the gate (SKILL.md, Merge), or in a loop when the owner asks (SKILL.md, Loops and refactors). `executing-plans` and
-  `writing-plans` run that way: plans beside the spec in `.scratch/<round>/plan/`, no execution question, no stop
+  `writing-plans` run that way: plans beside the spec in `design/specs/`, no execution question, no stop
   before a push, its final fresh reviewer only for a large or risky change.
 - **Every finding is fixed,** whatever its grade: no "deferred minors" (`executing-plans`, `code-review`).
 - **No questions in autonomous mode or a loop:** `brainstorming`, `tdd`'s seams, `receiving-code-review`'s clarifications,

@@ -12,7 +12,7 @@ import { PractiseRow, PractiseRows } from '@/shared/ui'
 import type { InPlayer } from '../model/progressions-view'
 import { walkPreview } from '../model/walk-preview'
 
-/** The walks the page offers, as its board (`r62_progression`): the Player's setup has them all. */
+/** The walks the page offers, as its board (`progression.py`): the Player's setup has them all. */
 const PAGE_WALKS: readonly KeyWalk[] = [
   'semitones-up',
   'semitones-down',

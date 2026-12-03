@@ -80,7 +80,7 @@ written as an engraver would). The website, when there is one, is built from the
 | Question | Where to look | Tool |
 | -------- | ------------- | ---- |
 | 1 focal point | whole-screen screenshots, both sizes | look, then remove |
-| 2 spacing | `.scratch/r39/canvas/checks/spacing_measure.js` | `spacing-audit` |
+| 2 spacing | `design/canvas/checks/spacing_measure.js` | `spacing-audit` |
 | 3 hierarchy | `review_measure.js` (fonts, weights) | `design-consistency` |
 | 4 accent | `system_measure.js` (colours) | `design-consistency` |
 | 5 content | the board's text against `src/shared/i18n/locales/en` | `ux-writing` |

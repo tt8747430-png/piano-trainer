@@ -9,7 +9,7 @@
 // the frame or the page around it.
 //
 // A URL opens the app (the dev server); a bare name opens that canvas board from
-// .scratch/r39/canvas/practice/project/<Board>.dc.html, with RT naming the canvas runtime (as checks/run.mjs).
+// design/canvas/practice/project/<Board>.dc.html, with RT naming the canvas runtime (as checks/run.mjs).
 //
 // One screen: it finds the blocks (bars, titles, columns, cards, panes, toolbars, tables, floating actions), then
 //   - draws each block's left edge and top edge as a line, and every card's bottom edge across the screen: blue where
@@ -48,7 +48,7 @@ async function open(target, device, steps) {
   page.on('pageerror', (e) => errs.push(e.message))
   if (!board) await page.goto(target, { waitUntil: 'networkidle' }).catch(() => {})
   else {
-    const boards = new URL('../../../../.scratch/r39/canvas/practice/project/', import.meta.url).pathname
+    const boards = new URL('../../../../design/canvas/practice/project/', import.meta.url).pathname
     const runtime = readFileSync(process.env.RT, 'utf8')
     await page.route('http://canvas.local/**', (route) => {
       const path = new URL(route.request().url()).pathname

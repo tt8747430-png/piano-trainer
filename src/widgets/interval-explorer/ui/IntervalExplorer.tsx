@@ -84,7 +84,7 @@ export function IntervalExplorer({
     )
   const fromName = printedNote(usualName(pitchClassOf(root)))
   return (
-    // The board's one column (`r61_intervals.py`): the keys edge to edge, 28 over a centred column
+    // The board's one column (`intervals.py`): the keys edge to edge, 28 over a centred column
     // 880 wide at most, its name, its music and every interval in one grid, 24 apart on a laptop.
     <div className="flex flex-col gap-4 lg:gap-7">
       <PinnedKeyboard shown={example.shown} place="top" least={least} fitInView />

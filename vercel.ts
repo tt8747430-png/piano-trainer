@@ -16,7 +16,7 @@ import { routes, type VercelConfig } from '@vercel/config/v1'
 export const NOT_DEPLOYED = [
   // Source material and design work
   'piano-data',
-  '.scratch',
+  'design',
   '.impeccable',
   'DESIGN.md',
   'PRODUCT.md',

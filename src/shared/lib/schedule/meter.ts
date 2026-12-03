@@ -8,7 +8,7 @@ import {
 } from '@/shared/lib/music'
 
 /**
- * The metronome's one model of time (A39, `.scratch/r29/metronome-engine/spec.md`): any time
+ * The metronome's one model of time (A39): any time
  * signature, counted as players count it (the dotted beat in 6/8, 9/8 and 12/8; the half in 2/2; an
  * odd meter's eighths grouped, 7/8 as 2+2+3), each beat's level as its square sets it, and a bar's
  * clicks with their subdivision, or the drum groove of the meter.
