@@ -1,7 +1,7 @@
 # The canvas's inventory (owner, 2026-11-17: "first make an index of all the pages, all the popups and all the
 # components and check all of them"): every board by area, every layer each board opens (sheets, popovers, menus,
 # dialogs), and every kit component with the generators that call it. Run from canvas/: python3 checks/inventory.py
-# Writes ../plan/inventory.md and checks/inventory.json (the list the checks walk).
+# Writes design/specs/inventory.md and checks/inventory.json (the list the checks walk).
 import re, os, json, glob
 C = '/home/user/piano-trainer/design/canvas/'
 P = C + 'practice/project/'
@@ -74,5 +74,5 @@ nl = sum(len(v) for v in inv['boards'].values())
 L += ['', f'{len(boards)} boards, {nl} layers.', '', '## Components', '', '| Component | Kit | Used by |', '| --- | --- | --- |']
 for n, v in sorted(inv['components'].items()):
     L.append(f'| `{n}` | {v["kit"]} | {", ".join(v["users"]) or "the kit alone"} |')
-open(C + '../plan/inventory.md', 'w').write('\n'.join(L) + '\n')
+open(C + '../specs/inventory.md', 'w').write('\n'.join(L) + '\n')
 print(len(boards), 'boards,', nl, 'layers,', len(inv['components']), 'components; unplaced:', len(rest))

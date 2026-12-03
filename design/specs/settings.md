@@ -1,7 +1,8 @@
 # Settings (canvas 128)
 
 Premium for Settings means iOS Settings and memory-palaces' SettingsPage: coloured squares to hunt by, values in grey,
-one page per group.
+one page per group. Claude's Settings dialog and sidebar, measured: `claude-code-reference.md`; every setting and its
+home: `settings-index.md`.
 
 ## The rulings as they stand
 

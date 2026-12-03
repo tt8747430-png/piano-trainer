@@ -321,6 +321,7 @@ The reference apps each page was refactored to, in the calm language (owner: "re
 the example apps and websites"):
 
 - Score editor: Flat (named category tabs over their tools), Sibelius for iPhone (Back, Play, Undo in one bar).
+- The palette's look, Flat's value for value: `palette-flat-look.md`.
 
 ## Open from research
 

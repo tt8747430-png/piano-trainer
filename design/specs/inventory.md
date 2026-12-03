@@ -17,26 +17,22 @@ boards themselves; run it after a rebuild. A layer is named by its `aria-label` 
 | ExploreLaptop | menu: Ana Popescu; menu: Order; sheet or dialog: Report this song? |
 | Folder | menu: New; menu: Sort; menu: {{rowT}}; sheet or dialog: New playlist; sheet or dialog: New song; sheet or dialog: Import; sheet or dialog: Record; menu: Hymns |
 | FolderLaptop | menu: Ana Popescu; menu: Sort; menu: New; menu: {{rowT}}; menu: Hymns; sheet or dialog: New playlist; sheet or dialog: New song; sheet or dialog: Import; sheet or dialog: Record |
-| SharedFolder | — |
-| SharedFolderLaptop | menu: Ana Popescu |
-| Archive | menu: New; sheet or dialog: Apply style to; question: {{permT}}; question: Apply to all folders?; question: Delete “Hymns”?; menu: {{whoT}} |
-| ArchiveLaptop | menu: Ana Popescu; menu: New; sheet or dialog: Apply style to; question: {{permT}}; question: Apply to all folders?; question: Delete “Hymns”?; menu: {{whoT}} |
-| Trash | menu: New; sheet or dialog: Apply style to; question: {{permT}}; question: Apply to all folders?; question: Delete “Hymns”?; menu: {{whoT}} |
-| TrashLaptop | menu: Ana Popescu; menu: New; sheet or dialog: Apply style to; question: {{permT}}; question: Apply to all folders?; question: Delete “Hymns”?; menu: {{whoT}} |
+| SharedFolder | menu: {{rowT}} |
+| SharedFolderLaptop | menu: Ana Popescu; menu: {{rowT}} |
+| Archive | sheet or dialog: Apply style to; question: {{permT}}; question: Apply to all folders?; question: Delete “Hymns”?; menu: {{whoT}} |
+| ArchiveLaptop | menu: Ana Popescu; sheet or dialog: Apply style to; question: {{permT}}; question: Apply to all folders?; question: Delete “Hymns”?; menu: {{whoT}} |
+| Trash | sheet or dialog: Apply style to; question: {{permT}}; question: Apply to all folders?; question: Delete “Hymns”?; menu: {{whoT}} |
+| TrashLaptop | menu: Ana Popescu; sheet or dialog: Apply style to; question: {{permT}}; question: Apply to all folders?; question: Delete “Hymns”?; menu: {{whoT}} |
 | Groups | sheet or dialog: New group; sheet or dialog: Join with a link; sheet or dialog: Choose a folder; sheet or dialog: Share with a group; question: {{rmT}}; question: Delete Choir accompanists?; question: Stop sharing Choir hymns? |
 | GroupsLaptop | menu: Ana Popescu; sheet or dialog: New group; sheet or dialog: Join with a link; sheet or dialog: Choose a folder; sheet or dialog: Share with a group; question: {{rmT}}; question: Delete Choir accompanists?; question: Stop sharing Choir hymns? |
-| Song | menu: Amazing Grace; sheet or dialog: Title and credits |
-| SongLaptop | menu: Ana Popescu; menu: Amazing Grace; sheet or dialog: Title and credits |
-| SongSettings | sheet or dialog: About this; question: Unpublish it?; sheet or dialog: Licence; sheet or dialog: Export |
-| SongSettingsLaptop | menu: Ana Popescu; sheet or dialog: About this; question: Unpublish it?; sheet or dialog: Licence; sheet or dialog: Export |
-| Section | sheet or dialog: About this; question: Unpublish it?; sheet or dialog: Licence; sheet or dialog: Export |
-| SectionLaptop | menu: Ana Popescu; sheet or dialog: About this; question: Unpublish it?; sheet or dialog: Licence; sheet or dialog: Export |
-| Editor | sheet or dialog: Amazing Grace; sheet or dialog: About publishing; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: Add an instrument |
-| EditorLaptop | sheet or dialog: Amazing Grace; sheet or dialog: About publishing; sheet or dialog: Go to bar; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: Add an instrument |
-| EditorDraft | sheet or dialog: Amazing Grace; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: Add an instrument; sheet or dialog: Version history; question: Publish Amazing Grace?; question: Restore this version?; question: Discard changes? |
-| EditorDraftLaptop | sheet or dialog: Amazing Grace; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: Add an instrument; sheet or dialog: Version history; question: Publish Amazing Grace?; question: Restore this version?; question: Discard changes? |
+| SongSettings | sheet or dialog: {{pageT}}; question: Unpublish it?; sheet or dialog: Licence; sheet or dialog: Export |
+| SongSettingsLaptop | menu: Ana Popescu; sheet or dialog: {{pageT}}; question: Unpublish it?; sheet or dialog: Licence; sheet or dialog: Export |
+| Editor | sheet or dialog: Versions; menu: {{v.name}}; sheet or dialog: View; sheet or dialog: Export; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Audio; sheet or dialog: Metronome; sheet or dialog: Playback speed; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: New instrument; sheet or dialog: Layout |
+| EditorLaptop | menu: Amazing Grace; menu: Export; menu: {{v.name}}; sheet or dialog: Rename version; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Export; sheet or dialog: Search for an act; sheet or dialog: Shortcuts; sheet or dialog: Credits; sheet or dialog: Go to bar |
+| EditorDraft | sheet or dialog: Versions; menu: {{v.name}}; sheet or dialog: View; sheet or dialog: Export; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Audio; sheet or dialog: Metronome; sheet or dialog: Playback speed; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: New instrument; sheet or dialog: Layout; sheet or dialog: Publishing history; question: Publish Amazing Grace?; question: Restore this version?; question: Discard changes? |
+| EditorDraftLaptop | menu: Amazing Grace; menu: Export; menu: {{v.name}}; sheet or dialog: Rename version; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Export; sheet or dialog: Search for an act; sheet or dialog: Shortcuts; sheet or dialog: Credits; sheet or dialog: Publishing history; question: Publish Amazing Grace?; question: Restore this version?; question: Discard changes? |
 | Takes | menu: {{moreT}}; sheet or dialog: Into |
-| TakesLaptop | menu: Ana Popescu; menu: {{moreT}}; sheet or dialog: Into |
+| TakesLaptop | menu: {{moreT}}; sheet or dialog: Into |
 | Take | question: {{keepT}} |
 | TakeLaptop | menu: Ana Popescu; question: {{keepT}} |
 
@@ -56,27 +52,42 @@ boards themselves; run it after a rebuild. A layer is named by its `aria-label` 
 | PlayerLaptopParts | — |
 | PlayerViewSheet | — |
 | PlayerLaptopSheet | — |
-| PlayWalk | sheet or dialog: Setup; sheet or dialog: About this |
-| PlayWalkLaptop | menu: Ana Popescu; sheet or dialog: Setup; sheet or dialog: About this |
-| PlayChromatic | sheet or dialog: Setup; sheet or dialog: About this |
-| PlayChromaticLaptop | menu: Ana Popescu; sheet or dialog: Setup; sheet or dialog: About this |
-| PlayProgression | sheet or dialog: Setup; sheet or dialog: About this |
-| PlayProgressionLaptop | menu: Ana Popescu; sheet or dialog: Setup; sheet or dialog: About this |
-| PlayExercise | sheet or dialog: Setup; sheet or dialog: About this |
-| PlayExerciseLaptop | menu: Ana Popescu; sheet or dialog: Setup; sheet or dialog: About this |
+| PlayWalk | sheet or dialog: Setup; sheet or dialog: Tempo ladder |
+| PlayWalkLaptop | menu: Ana Popescu; sheet or dialog: Setup; sheet or dialog: Tempo ladder |
+| PlayChromatic | sheet or dialog: Setup; sheet or dialog: Tempo ladder |
+| PlayChromaticLaptop | menu: Ana Popescu; sheet or dialog: Setup; sheet or dialog: Tempo ladder |
+| PlayProgression | sheet or dialog: Setup; sheet or dialog: Tempo ladder |
+| PlayProgressionLaptop | menu: Ana Popescu; sheet or dialog: Setup; sheet or dialog: Tempo ladder |
+| PlayExercise | sheet or dialog: Setup; sheet or dialog: Tempo ladder |
+| PlayExerciseLaptop | menu: Ana Popescu; sheet or dialog: Setup; sheet or dialog: Tempo ladder |
+| PlayerDiagrams | — |
+| PlayerLaptopDiagrams | — |
+| PlayerViewGrid | — |
+| PlayerLaptopGrid | — |
+| PlayerViewLyrics | — |
+| PlayerLaptopLyrics | — |
+| EditorDiagrams | — |
+| EditorLaptopDiagrams | — |
+| EditorGrid | — |
+| EditorLaptopGrid | — |
+| EditorLyrics | — |
+| EditorLaptopLyrics | — |
+| EditorDraftDiagrams | — |
+| EditorDraftLaptopDiagrams | — |
+| EditorDraftGrid | — |
+| EditorDraftLaptopGrid | — |
+| EditorDraftLyrics | — |
+| EditorDraftLaptopLyrics | — |
 | PlayerPractice | — |
 | PlayerViewDiagrams | — |
-| PlayerViewGrid | — |
-| PlayerViewLyrics | — |
 | PlayerSettings | — |
 | PlayerKey | — |
-| PlayerDiagrams | — |
 
 ### Practice
 
 | Board | Layers it opens |
 | --- | --- |
-| Main | — |
+| Main | menu: New |
 | Laptop | menu: Ana Popescu |
 | Chords | menu: Play as; menu: Hands; sheet or dialog: Piano; sheet or dialog: {{nextTitle}}; sheet or dialog: Key; sheet or dialog: Voicing; sheet or dialog: Root; sheet or dialog: Chord type; sheet or dialog: In the bass |
 | ChordsLaptop | menu: Ana Popescu; menu: Play as; menu: Hands; sheet or dialog: Piano; sheet or dialog: {{nextTitle}}; sheet or dialog: Key; sheet or dialog: Voicing; sheet or dialog: Root; sheet or dialog: In the bass; sheet or dialog: Chord type |
@@ -86,24 +97,24 @@ boards themselves; run it after a rebuild. A layer is named by its `aria-label` 
 | ScalesLaptop | menu: Ana Popescu; menu: Play; menu: Hands; sheet or dialog: Tempo; sheet or dialog: Tonic; sheet or dialog: Scale; sheet or dialog: Scale settings; sheet or dialog: Piano |
 | Intervals | sheet or dialog: {{name}}; menu: Play as; sheet or dialog: From; sheet or dialog: Interval settings; sheet or dialog: Piano |
 | IntervalsLaptop | menu: Ana Popescu; sheet or dialog: {{name}}; menu: Play as; sheet or dialog: From; sheet or dialog: Interval settings; sheet or dialog: Piano |
-| Progressions | menu: New; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; sheet or dialog: New folder |
-| ProgressionsLaptop | menu: Ana Popescu; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; menu: New; sheet or dialog: New folder |
+| Progressions | menu: New; menu: {{secT}}; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; sheet or dialog: New folder |
+| ProgressionsLaptop | menu: Ana Popescu; menu: {{rowT}}; sheet or dialog: {{moveT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; menu: New; sheet or dialog: New folder |
 | Progression | menu: What it plays; sheet or dialog: Key; sheet or dialog: Progression settings; sheet or dialog: Piano |
 | ProgressionLaptop | menu: Ana Popescu; menu: What it plays; sheet or dialog: Key; sheet or dialog: Progression settings; sheet or dialog: Piano |
-| ProgressionEdit | sheet or dialog: About this; sheet or dialog: Publishing; question: Discard your changes? |
-| ProgressionEditLaptop | menu: Ana Popescu; sheet or dialog: About this; sheet or dialog: Publishing; question: Discard your changes? |
-| Accompaniment | menu: New; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; sheet or dialog: New folder |
-| AccompanimentLaptop | menu: Ana Popescu; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; menu: New; sheet or dialog: New folder |
-| Pattern | menu: Play over; sheet or dialog: {{name}}; sheet or dialog: Piano |
-| PatternLaptop | menu: Ana Popescu; menu: Play over; sheet or dialog: {{name}}; sheet or dialog: Piano |
+| ProgressionEdit | sheet or dialog: About this; sheet or dialog: {{pageT}}; menu: Publishing; question: Discard your changes? |
+| ProgressionEditLaptop | menu: Ana Popescu; sheet or dialog: About this; sheet or dialog: {{pageT}}; menu: Publishing; question: Discard your changes? |
+| Accompaniment | menu: New; menu: {{secT}}; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; sheet or dialog: New folder |
+| AccompanimentLaptop | menu: Ana Popescu; menu: {{rowT}}; sheet or dialog: {{moveT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; menu: New; sheet or dialog: New folder |
+| Pattern | menu: Play over; sheet or dialog: Publish; sheet or dialog: {{name}}; sheet or dialog: Piano |
+| PatternLaptop | menu: Ana Popescu; menu: Play over; sheet or dialog: Publish; sheet or dialog: {{name}}; sheet or dialog: Piano |
 | PatternNew | sheet or dialog: {{name}} |
 | PatternNewLaptop | menu: Ana Popescu; sheet or dialog: {{name}} |
-| ChordPlayer | sheet or dialog: {{selSym}}; sheet or dialog: {{tagTitle}}; sheet or dialog: Share; sheet or dialog: Style; sheet or dialog: Key; sheet or dialog: Tempo; sheet or dialog: Repeats; sheet or dialog: Chord player settings; sheet or dialog: Piano; sheet or dialog: Chord sheet |
-| ChordPlayerLaptop | menu: Ana Popescu; sheet or dialog: {{selSym}}; sheet or dialog: {{tagTitle}}; sheet or dialog: Share; sheet or dialog: Style; sheet or dialog: Key; sheet or dialog: Tempo; sheet or dialog: Repeats; sheet or dialog: Chord player settings; sheet or dialog: Piano; sheet or dialog: Chord sheet |
-| FingerTechnique | menu: New; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; sheet or dialog: New folder |
-| FingerTechniqueLaptop | menu: Ana Popescu; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; menu: New; sheet or dialog: New folder |
-| JazzVocabulary | menu: New; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; sheet or dialog: New folder |
-| JazzVocabularyLaptop | menu: Ana Popescu; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; menu: New; sheet or dialog: New folder |
+| ChordPlayer | sheet or dialog: {{selSym}}; sheet or dialog: {{tagTitle}}; sheet or dialog: {{secTitle}}; sheet or dialog: Share; sheet or dialog: Style; sheet or dialog: Key; sheet or dialog: Tempo; sheet or dialog: Root; sheet or dialog: Quality; sheet or dialog: Bass note; sheet or dialog: Section; sheet or dialog: {{sheetsL}}; sheet or dialog: Export; sheet or dialog: Chart; sheet or dialog: MIDI; menu: Chord sheets; sheet or dialog: Chord sheets; menu: {{libRowT}}; sheet or dialog: Rename chord sheet; sheet or dialog: Save as my chord sheet; sheet or dialog: Playback options |
+| ChordPlayerLaptop | sheet or dialog: {{selSym}}; sheet or dialog: {{tagTitle}}; sheet or dialog: {{secTitle}}; sheet or dialog: Share; sheet or dialog: Style; sheet or dialog: Key; sheet or dialog: Tempo; sheet or dialog: Root; sheet or dialog: Quality; sheet or dialog: Bass note; sheet or dialog: Section; sheet or dialog: Playback options; sheet or dialog: MIDI; menu: Chord sheets; menu: Export; sheet or dialog: Chord sheets; menu: {{libRowT}}; sheet or dialog: Rename chord sheet; sheet or dialog: Save as my chord sheet; sheet or dialog: Shortcuts; sheet or dialog: Search |
+| FingerTechnique | menu: {{secT}}; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; sheet or dialog: New folder |
+| FingerTechniqueLaptop | menu: Ana Popescu; menu: {{rowT}}; sheet or dialog: {{moveT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; sheet or dialog: New folder |
+| JazzVocabulary | menu: {{secT}}; menu: {{rowT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; sheet or dialog: New folder |
+| JazzVocabularyLaptop | menu: Ana Popescu; menu: {{rowT}}; sheet or dialog: {{moveT}}; sheet or dialog: Rename; sheet or dialog: Sort and filter; sheet or dialog: New folder |
 | Exercise | sheet or dialog: Key; sheet or dialog: Piano |
 | ExerciseLaptop | menu: Ana Popescu; sheet or dialog: Key; sheet or dialog: Piano |
 | Check | sheet or dialog: Level; sheet or dialog: Chord qualities |
@@ -129,27 +140,27 @@ boards themselves; run it after a rebuild. A layer is named by its `aria-label` 
 | LearnCoursesLaptop | menu: Ana Popescu; sheet or dialog: Courses; sheet or dialog: About the courses; sheet or dialog: New course |
 | LearnYours | menu: New; sheet or dialog: {{newT}}; sheet or dialog: Sort; menu: {{rowT}} |
 | LearnYoursLaptop | menu: Ana Popescu; menu: New; sheet or dialog: New; sheet or dialog: {{newT}}; sheet or dialog: Sort; menu: {{rowT}} |
-| Profile | question: Clear all notifications?; sheet or dialog: Notifications |
+| Profile | menu: New; question: Clear all notifications?; sheet or dialog: Notifications |
 | ProfileLaptop | menu: Ana Popescu; question: Clear all notifications?; sheet or dialog: Notifications |
 | PracticeResult | — |
 | PracticeResultLaptop | menu: Ana Popescu |
-| Settings | sheet or dialog: About this; question: Sign out?; question: Reset progress?; question: Remove downloaded piano samples?; question: Restore this backup?; question: Delete your account?; sheet or dialog: Change photo; sheet or dialog: Connect a Bluetooth MIDI keyboard; sheet or dialog: Shortcuts; sheet or dialog: {{swTitle}} |
-| SettingsLaptop | menu: Ana Popescu; sheet or dialog: About this; question: Sign out?; question: Reset progress?; question: Remove downloaded piano samples?; question: Restore this backup?; question: Delete your account?; sheet or dialog: Change photo; sheet or dialog: Connect a Bluetooth MIDI keyboard; sheet or dialog: Shortcuts; sheet or dialog: {{swTitle}} |
+| Settings | sheet or dialog: About this; question: Sign out?; question: Reset progress?; question: Remove downloaded piano samples?; question: Restore this backup?; question: Delete your account?; sheet or dialog: Change photo; sheet or dialog: Connect a Bluetooth MIDI keyboard; sheet or dialog: {{swTitle}} |
+| SettingsLaptop | menu: Ana Popescu; sheet or dialog: About this; question: Sign out?; question: Reset progress?; question: Remove downloaded piano samples?; question: Restore this backup?; question: Delete your account?; sheet or dialog: Change photo; sheet or dialog: Connect a Bluetooth MIDI keyboard; sheet or dialog: {{swTitle}} |
 | Admin | question: {{dlg.t}}; sheet or dialog: New group; sheet or dialog: Add member; sheet or dialog: {{mMenuT}}; sheet or dialog: New flag |
 | AdminLaptop | menu: Ana Popescu; question: {{dlg.t}}; sheet or dialog: New group; sheet or dialog: Add member; sheet or dialog: {{mMenuT}}; sheet or dialog: New flag |
-| Lesson | sheet or dialog: The colours; question: Delete How major scales work?; sheet or dialog: Insert; sheet or dialog: Scale; sheet or dialog: About Notes; sheet or dialog: {{blkT}}; sheet or dialog: How major scales work; sheet or dialog: In this lesson; sheet or dialog: Tools; sheet or dialog: Versions of How major scales work; sheet or dialog: Style: Scale |
-| LessonLaptop | menu: Ana Popescu; sheet or dialog: The colours; question: Delete How major scales work?; sheet or dialog: Insert; sheet or dialog: Scale; sheet or dialog: About Notes; sheet or dialog: {{blkT}}; sheet or dialog: How major scales work; sheet or dialog: In this lesson; sheet or dialog: Tools; sheet or dialog: Versions of How major scales work; sheet or dialog: Style: Scale |
-| Course | question: Delete Intro to Music Reading?; sheet or dialog: New lesson; menu: Publishing |
-| CourseLaptop | menu: Ana Popescu; question: Delete Intro to Music Reading?; sheet or dialog: New lesson; menu: Publishing |
-| YourLessonSettings | sheet or dialog: Rename; sheet or dialog: In courses |
-| YourLessonSettingsLaptop | menu: Ana Popescu; sheet or dialog: Rename; sheet or dialog: In courses |
-| YourCourseSettings | sheet or dialog: Rename |
-| YourCourseSettingsLaptop | menu: Ana Popescu; sheet or dialog: Rename |
+| Lesson | sheet or dialog: {{pageT}}; question: Delete How major scales work?; sheet or dialog: Insert; sheet or dialog: Scale; sheet or dialog: About Notes; sheet or dialog: {{blkT}}; sheet or dialog: In this lesson; sheet or dialog: Versions of How major scales work; sheet or dialog: Style: Scale |
+| LessonLaptop | menu: Ana Popescu; sheet or dialog: {{pageT}}; question: Delete How major scales work?; sheet or dialog: Insert; sheet or dialog: Scale; sheet or dialog: About Notes; sheet or dialog: {{blkT}}; sheet or dialog: In this lesson; sheet or dialog: Versions of How major scales work; sheet or dialog: Style: Scale |
+| Course | sheet or dialog: {{pageT}}; question: Delete Intro to Music Reading?; sheet or dialog: New lesson; sheet or dialog: Versions of Intro to Music Reading |
+| CourseLaptop | menu: Ana Popescu; sheet or dialog: {{pageT}}; question: Delete Intro to Music Reading?; sheet or dialog: New lesson; sheet or dialog: Versions of Intro to Music Reading |
+| YourLessonSettings | sheet or dialog: {{pageT}}; question: Delete How major scales work?; sheet or dialog: Settings; sheet or dialog: Rename; sheet or dialog: In courses |
+| YourLessonSettingsLaptop | menu: Ana Popescu; sheet or dialog: {{pageT}}; question: Delete How major scales work?; sheet or dialog: Settings; sheet or dialog: Rename; sheet or dialog: In courses |
+| YourCourseSettings | sheet or dialog: {{pageT}}; question: Delete Intro to Music Reading?; sheet or dialog: Settings; sheet or dialog: Rename |
+| YourCourseSettingsLaptop | menu: Ana Popescu; sheet or dialog: {{pageT}}; question: Delete Intro to Music Reading?; sheet or dialog: Settings; sheet or dialog: Rename |
 | SignIn | — |
-| SignInLaptop | menu: Ana Popescu |
+| SignInLaptop | menu: Account |
 | Legal | — |
 | LegalLaptop | menu: Ana Popescu |
-| AppLayers | sheet or dialog: Search |
+| AppLayers | menu: New; sheet or dialog: Search |
 | AppLayersLaptop | menu: Ana Popescu; sheet or dialog: Search |
 | Laptop | menu: Ana Popescu |
 | Songs | menu: New; sheet or dialog: New playlist; sheet or dialog: New song; sheet or dialog: Import; sheet or dialog: Record |
@@ -158,74 +169,133 @@ boards themselves; run it after a rebuild. A layer is named by its `aria-label` 
 
 PlayerApp, PlayerDesk: boards only the published canvas holds, kept by index.py as they are (the owner's own)
 
-129 boards, 463 layers.
+140 boards, 526 layers.
 
 ## Components
 
 | Component | Kit | Used by |
 | --- | --- | --- |
-| `ADDCARD` | lib.py | practice_pages.py, places.py, chordplayer.py |
-| `ADDROW` | lib.py | places.py, admin.py, course.py, songs_more.py |
+| `A4PAGE` | kit.py | editor.py |
+| `ACCPANEL` | kit.py | editor.py |
+| `ADDCARD` | lib.py | chordplayer.py, places.py |
+| `ADDROW` | lib.py | admin.py, course.py, places.py, songs_more.py |
+| `ASK` | kit.py | admin.py, course.py, edit.py, editor_draft.py, practice_more.py, profile.py, settings.py, songs_more.py |
+| `AUDPANEL` | kit.py | editor.py |
+| `BANDHDR` | kit.py | editor.py |
 | `BAR` | calm_kit.py | settings.py |
 | `BARE` | lib.py | the kit alone |
-| `BSHEET` | kit.py | practice_pages.py, songs.py, chords.py, editor.py, places.py, admin.py, edit.py, course.py, settings.py, profile.py, global_parts.py, songs_more.py, practice_more.py, editor_draft.py, results.py, yours.py, takes.py, scales.py, intervals.py, progression.py, pattern.py, metronome.py, chord_finder.py, exercise.py, flat_songs.py |
-| `BTN` | kit.py | practice_pages.py, songs.py, editor.py, places.py, admin.py, edit.py, course.py, settings.py, profile.py, account.py, global_parts.py, songs_more.py, practice_more.py, editor_draft.py, results.py, yours.py, chordplayer.py, takes.py, tuner.py, flat_songs.py |
-| `CAPS` | kit.py | practice_pages.py, songs.py, places.py, admin.py, edit.py, course.py, settings.py, profile.py, global_parts.py, songs_more.py, practice_more.py, yours.py, chordplayer.py |
-| `CARD` | kit.py | practice_pages.py, places.py, settings.py, profile.py, global_parts.py, songs_more.py, practice_more.py, results.py, takes.py, scales.py, intervals.py, progression.py, pattern.py, exercise.py |
-| `CHIPS` | kit.py | edit.py, yours.py |
+| `BSHEET` | kit.py | admin.py, chord_finder.py, chordplayer.py, chords.py, course.py, edit.py, editor_draft.py, exercise.py, flat_songs.py, global_parts.py, intervals.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, results.py, scales.py, settings.py, songs_more.py, takes.py, yours.py |
+| `BTN` | kit.py | account.py, admin.py, chordplayer.py, course.py, edit.py, editor.py, editor_draft.py, flat_songs.py, global_parts.py, places.py, practice_more.py, practice_pages.py, profile.py, results.py, settings.py, songs.py, songs_more.py, takes.py, tuner.py, yours.py |
+| `CAPS` | kit.py | admin.py, chordplayer.py, course.py, edit.py, global_parts.py, intervals.py, places.py, practice_more.py, practice_pages.py, profile.py, settings.py, songs_more.py, yours.py |
+| `CARD` | kit.py | exercise.py, global_parts.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, scales.py, settings.py, songs_more.py, takes.py |
+| `CHIPS` | kit.py | chordplayer.py, edit.py, songs_more.py, yours.py |
 | `CLOSEB` | kit.py | account.py, practice_more.py, results.py |
-| `DOCK` | kit.py | practice_pages.py, edit.py, songs_more.py, yours.py, chordplayer.py, takes.py, flat_songs.py |
-| `DOCK_L` | kit.py | practice_pages.py, chordplayer.py |
-| `DOTS` | kit.py | practice_pages.py, songs.py |
-| `EDITR` | kit.py | places.py, edit.py, course.py |
-| `EMPTY_T` | kit.py | songs_more.py |
+| `DIALOGBOX` | kit.py | editor.py, global_parts.py, songs_more.py |
+| `DLGFOOT` | kit.py | editor.py |
+| `DOCK` | kit.py | edit.py, flat_songs.py, practice_pages.py, songs_more.py, takes.py, yours.py |
+| `DOCK_L` | kit.py | practice_pages.py |
+| `DOTS` | kit.py | practice_pages.py |
+| `EDITB` | kit.py | the kit alone |
+| `EDITR` | kit.py | course.py, edit.py, places.py |
+| `EMPTY` | kit.py | admin.py, chordplayer.py, editor_draft.py, flat_songs.py, global_parts.py, pattern.py, practice_more.py, songs_more.py, takes.py, yours.py |
+| `EMPTY_T` | kit.py | the kit alone |
+| `EXPROWS` | kit.py | the kit alone |
 | `FACES` | lib.py | songs_more.py |
-| `GEAR` | kit.py | practice_pages.py, chordplayer.py |
-| `GROUP` | kit.py | practice_pages.py, songs.py, chords.py, editor.py, places.py, admin.py, edit.py, course.py, settings.py, profile.py, account.py, songs_more.py, practice_more.py, editor_draft.py, yours.py, chordplayer.py, takes.py, progression.py, pattern.py, metronome.py, tuner.py, chord_finder.py, exercise.py, flat_songs.py |
-| `H2` | kit.py | practice_pages.py, songs.py, places.py, course.py, profile.py, global_parts.py, songs_more.py |
-| `IB` | kit.py | practice_pages.py, songs.py, places.py, admin.py, edit.py, course.py, settings.py, profile.py, global_parts.py, songs_more.py, practice_more.py, chordplayer.py, scales.py, pattern.py, flat_songs.py |
-| `INFOB` | kit.py | editor.py, edit.py, settings.py, practice_more.py, intervals.py, pattern.py |
-| `INFOTIP` | kit.py | editor.py, edit.py, settings.py, practice_more.py, intervals.py, pattern.py |
-| `KEYS` | calm_kit.py | practice_pages.py, songs.py, editor.py, results.py, scales.py |
-| `LABELLED` | kit.py | places.py |
-| `LAPSHEET` | lib.py | places.py, course.py, songs_more.py, practice_more.py, editor_draft.py, yours.py |
-| `LCOL` | kit.py | profile.py, songs_more.py, practice_more.py, yours.py, pattern.py |
-| `LEMPTY` | lib.py | admin.py, yours.py |
+| `FOLD` | kit.py | the kit alone |
+| `FOLDKEYS` | kit.py | editor.py |
+| `FRADIO` | kit.py | the kit alone |
+| `FROW` | kit.py | chordplayer.py |
+| `FROWS` | kit.py | chordplayer.py |
+| `FSHEET` | kit.py | chordplayer.py, editor.py, editor_draft.py |
+| `GEAR` | kit.py | practice_pages.py |
+| `GROUP` | kit.py | account.py, admin.py, chord_finder.py, chordplayer.py, chords.py, course.py, edit.py, editor.py, exercise.py, flat_songs.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, settings.py, songs_more.py, takes.py, tuner.py, yours.py |
+| `H2` | kit.py | course.py, global_parts.py, places.py, practice_pages.py, profile.py, songs.py, songs_more.py |
+| `HDRKEYS` | kit.py | editor.py |
+| `HDRPOPS` | kit.py | editor.py |
+| `HDRTRANSPORT` | kit.py | chordplayer.py |
+| `HEADG` | calm_parts.py | blocks.py, edit.py, practice_pages.py, takes.py |
+| `HISTKEYS` | kit.py | editor.py |
+| `HISTVIEW` | kit.py | editor.py |
+| `IB` | kit.py | admin.py, course.py, edit.py, flat_songs.py, global_parts.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, results.py, scales.py, settings.py, songs.py, songs_more.py |
+| `ICON` | calm_kit.py | account.py, blocks.py, chordplayer.py, chords.py, course.py, edit.py, exercise.py, flat_songs.py, global_parts.py, places.py, practice_more.py, practice_pages.py, profile.py, scales.py, settings.py, songs.py, songs_more.py, takes.py, yours.py |
+| `INFOB` | kit.py | edit.py, intervals.py, pattern.py, practice_more.py, settings.py |
+| `INFOTIP` | kit.py | edit.py, intervals.py, pattern.py, practice_more.py, settings.py |
+| `KEYS` | calm_kit.py | editor.py, practice_pages.py, results.py, scales.py |
+| `KEYSCARD_F` | kit.py | chordplayer.py, editor.py |
+| `LABELLED` | kit.py | places.py, songs_more.py |
+| `LAPSHEET` | lib.py | chordplayer.py, course.py, editor_draft.py, flat_songs.py, places.py, practice_more.py, songs_more.py, yours.py |
+| `LCOL` | kit.py | flat_songs.py, pattern.py, practice_more.py, profile.py, songs_more.py, yours.py |
+| `LGRIP` | lib.py | the kit alone |
 | `LIB_ROW` | lib.py | the kit alone |
-| `LPAD` | kit.py | chords.py, account.py, songs_more.py, practice_more.py, results.py, scales.py, intervals.py, progression.py, pattern.py, metronome.py, tuner.py, chord_finder.py, circle.py, exercise.py |
-| `LPLACEBAR` | kit.py | songs_more.py, flat_songs.py |
-| `LTITLEBAR` | kit.py | places.py, admin.py, profile.py, account.py, global_parts.py, songs_more.py, practice_more.py, yours.py, takes.py, pattern.py |
-| `LTOP` | kit.py | practice_pages.py, places.py, edit.py, course.py, global_parts.py, songs_more.py, practice_more.py, results.py, chordplayer.py |
+| `LISTPICK` | kit.py | chordplayer.py |
+| `LPAD` | kit.py | account.py, chord_finder.py, chords.py, circle.py, exercise.py, intervals.py, metronome.py, pattern.py, practice_more.py, progression.py, results.py, scales.py, songs_more.py, tuner.py |
+| `LPLACEBAR` | kit.py | flat_songs.py, global_parts.py, places.py, songs_more.py |
+| `LTITLEBAR` | kit.py | account.py, admin.py, flat_songs.py, pattern.py, places.py, practice_more.py, profile.py, songs_more.py, takes.py, yours.py |
+| `LTOP` | kit.py | course.py, edit.py, global_parts.py, practice_more.py, practice_pages.py, results.py, songs_more.py, yours.py |
 | `MENUSHELL` | kit.py | the kit alone |
-| `MODESW` | kit.py | editor.py |
-| `NAMEFIELD` | lib.py | places.py, course.py |
-| `NEWDIAL` | kit.py | places.py, songs_more.py, yours.py, flat_songs.py |
+| `MODESW` | kit.py | the kit alone |
+| `NAMEFIELD` | lib.py | course.py, places.py, songs_more.py |
+| `NEWDIAL` | kit.py | flat_songs.py, places.py, yours.py |
 | `NEWFAB` | kit.py | admin.py, songs_more.py |
 | `NEWMENU` | kit.py | places.py, yours.py |
-| `NEWNAME` | lib.py | admin.py, songs_more.py |
+| `NEWNAME` | lib.py | admin.py, chordplayer.py, songs_more.py |
 | `NEWNAME_L` | lib.py | admin.py |
 | `NONE` | lib.py | the kit alone |
-| `PILL` | calm_kit.py | edit.py |
-| `PLAYBTN` | kit.py | practice_pages.py, songs.py, practice_more.py, results.py |
-| `POPOVER` | kit.py | practice_pages.py, songs.py, chords.py, editor.py, places.py, edit.py, settings.py, profile.py, practice_more.py, editor_draft.py, results.py, yours.py, chordplayer.py, takes.py, scales.py, intervals.py, progression.py, pattern.py, metronome.py, chord_finder.py, exercise.py |
+| `OCTGRID` | kit.py | chordplayer.py |
+| `PARTKEYS` | kit.py | editor.py |
+| `PARTSECTION` | kit.py | the kit alone |
+| `PHACTS` | kit.py | editor.py |
+| `PHBAND` | kit.py | editor.py |
+| `PHHIST` | kit.py | editor.py |
+| `PHKEYS` | kit.py | the kit alone |
+| `PHMENU` | kit.py | editor.py |
+| `PHMODE` | kit.py | editor.py |
+| `PHRASE` | kit.py | the kit alone |
+| `PHROWS` | kit.py | chordplayer.py |
+| `PHTRANSPORT` | kit.py | chordplayer.py |
+| `PICKJS` | kit.py | the kit alone |
+| `PICKKEYS` | kit.py | the kit alone |
+| `PICKLAYER` | kit.py | the kit alone |
+| `PILL` | calm_kit.py | the kit alone |
+| `PLAYBTN` | kit.py | practice_more.py, practice_pages.py |
+| `PLAYHEAD` | kit.py | editor.py |
+| `POPOVER` | kit.py | chord_finder.py, chordplayer.py, chords.py, course.py, edit.py, editor.py, exercise.py, intervals.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, results.py, scales.py, settings.py, takes.py, yours.py |
 | `PREVPILL` | kit.py | edit.py, settings.py |
-| `PSEARCH` | kit.py | songs_more.py, flat_songs.py |
-| `ROOTGRID` | kit.py | practice_pages.py, edit.py, practice_more.py, chordplayer.py, intervals.py, progression.py, exercise.py |
-| `ROWMENU` | kit.py | songs.py, course.py, songs_more.py, yours.py, takes.py, flat_songs.py |
+| `PSEARCH` | kit.py | flat_songs.py, songs_more.py |
+| `RENAMEDLG` | kit.py | editor.py |
+| `ROOTGRID` | kit.py | chordplayer.py, edit.py, exercise.py, intervals.py, practice_more.py, practice_pages.py, progression.py |
+| `ROWMENU` | kit.py | chordplayer.py, flat_songs.py, practice_more.py, songs_more.py, takes.py, yours.py |
 | `ROWS` | calm_kit.py | admin.py |
+| `SEARCHBOX` | kit.py | admin.py, flat_songs.py, settings.py, songs_more.py |
+| `SEARCHCARD_F` | kit.py | editor.py |
 | `SEARCHROW` | lib.py | the kit alone |
 | `SECTIONS` | lib.py | the kit alone |
-| `SEGC` | kit.py | practice_pages.py, songs.py, settings.py, global_parts.py, songs_more.py, practice_more.py, yours.py, chordplayer.py, takes.py |
-| `SHOWSTATES` | kit.py | practice_pages.py, editor.py, places.py, admin.py, edit.py, course.py, settings.py, account.py, songs_more.py, practice_more.py, yours.py, chordplayer.py, takes.py, scales.py, intervals.py, pattern.py, metronome.py, tuner.py, chord_finder.py, flat_songs.py |
+| `SEGC` | kit.py | chordplayer.py, practice_more.py, practice_pages.py, settings.py, songs_more.py, takes.py, yours.py |
+| `SELFROM` | kit.py | editor.py |
+| `SELKEYS` | kit.py | editor.py |
+| `SELROW` | kit.py | the kit alone |
+| `SHOWSTATES` | kit.py | account.py, admin.py, chord_finder.py, chordplayer.py, course.py, edit.py, editor.py, flat_songs.py, intervals.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, scales.py, settings.py, songs_more.py, takes.py, tuner.py, yours.py |
 | `SIDEBAR` | calm_kit.py | chords.py |
 | `SKELROW` | lib.py | the kit alone |
+| `SONGMENU` | kit.py | the kit alone |
+| `SONGMENU_KEYS` | kit.py | editor.py |
 | `SONGS_SUB` | calm_kit.py | the kit alone |
-| `STEPPER` | kit.py | the kit alone |
+| `STEPPER` | kit.py | practice_more.py |
 | `SUBJECT` | kit.py | practice_pages.py |
-| `TABBAR` | kit.py | practice_pages.py, places.py, profile.py, global_parts.py, flat_songs.py |
-| `TB` | kit.py | places.py, edit.py, course.py, songs_more.py, yours.py, takes.py, flat_songs.py |
-| `TITLEBAR` | kit.py | practice_pages.py, places.py, profile.py, global_parts.py, yours.py, flat_songs.py |
-| `TOGGLE` | kit.py | practice_more.py |
-| `TOP` | kit.py | practice_pages.py, songs.py, chords.py, places.py, admin.py, edit.py, course.py, settings.py, profile.py, account.py, global_parts.py, songs_more.py, practice_more.py, results.py, yours.py, chordplayer.py, takes.py, scales.py, progression.py, pattern.py, flat_songs.py |
-| `WCHIPS` | kit.py | places.py |
-| `WHEEL` | calm_kit.py | practice_pages.py, chordplayer.py |
+| `SWITCHROW` | kit.py | the kit alone |
+| `SZ` | kit.py | editor.py |
+| `TABBAR` | kit.py | flat_songs.py, global_parts.py, places.py, practice_pages.py, profile.py |
+| `TB` | kit.py | course.py, edit.py, flat_songs.py, places.py, songs_more.py, takes.py, yours.py |
+| `TBTN` | kit.py | editor.py |
+| `THINGPAGE` | kit.py | editor.py |
+| `THINGWIN` | kit.py | course.py, edit.py, pattern.py, practice_more.py, songs_more.py, yours.py |
+| `TITLEBAR` | kit.py | flat_songs.py, global_parts.py, places.py, practice_pages.py, profile.py, yours.py |
+| `TOAST` | kit.py | chordplayer.py, chords.py, course.py, edit.py, places.py, settings.py, songs_more.py, yours.py |
+| `TOGGLE` | kit.py | the kit alone |
+| `TOP` | kit.py | account.py, admin.py, chords.py, course.py, edit.py, flat_songs.py, global_parts.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, results.py, scales.py, settings.py, songs_more.py, takes.py, yours.py |
+| `TRROWS` | kit.py | editor.py |
+| `VERPANEL` | kit.py | editor.py |
+| `VERSW` | kit.py | the kit alone |
+| `VIEWPANEL` | kit.py | editor.py |
+| `WCHIPS` | kit.py | places.py, practice_more.py, songs_more.py |
+| `WHEEL` | calm_kit.py | the kit alone |

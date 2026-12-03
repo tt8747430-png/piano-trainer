@@ -194,7 +194,7 @@ pitch is always the one heard. A rest takes no marks.
 **The pedal** is the piece's own line, not a note's mark (ADR 0097): `pedal: 'down@0 change@4 up@15.5'`, each
 event `down`, `up` or `change` at its beat from the music's start (beats as the staves count them, `31:3` where a
 decimal cannot write it), so it lifts over a rest or after the last note where the score does. An up and a down at
-one beat are a change. `node scripts/pedal-line.mjs` moved the old marks (`ped`, `pedch`, `pedup`) into it.
+one beat are a change.
 
 ## A recording
 

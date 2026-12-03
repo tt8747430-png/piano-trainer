@@ -39,7 +39,7 @@ RT=<path to the Design type's dc-runtime.js> CSP=1 node run.mjs <Board> <width> 
 
 ## The inventory and the layers
 
-- `python3 checks/inventory.py` writes `../plan/inventory.md`: every board by canvas page, every sheet, popover, menu
+- `python3 checks/inventory.py` writes `design/specs/inventory.md`: every board by canvas page, every sheet, popover, menu
   and dialog it holds (by its `aria-label`), and every kit component with the generators that call it. Run it after a
   rebuild; a component used by nothing is deleted, and a board on no canvas page is placed or deleted.
 - `RT=… node design/canvas/checks/layers.mjs [Board …]` (from the repo root) opens every board, taps every
