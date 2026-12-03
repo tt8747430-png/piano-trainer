@@ -112,7 +112,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        voice's note there (tenuto/Bass: that voice's), a bold italic text, a
                                        breath mark (the sheet's comma) after the note before that point (5+3/4 breath);
                                        ` lower` after a dynamic or hairpin sets it on the second staff, beside the top's
-                                       where the sheet prints it on both (`1 f, 1 f lower`: men's 35)
+                                       where the sheet prints it on both (`1 f, 1 f lower`: men's 35); ` lower-below`
+                                       under the second staff (men's "Sus pe boltă")
     hide-staff: Tenor 25-32            a voice's staff left out in those bars (an empty staff, as the sheet has it)
     untie: Bass 38                     a tie the file has and the sheet does not, in that voice's bars (commas)
     slur: Alto 13+1/2 +1/8, ...        a slur the sheet prints for a voice that sings words printed elsewhere

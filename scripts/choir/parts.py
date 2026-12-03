@@ -363,6 +363,16 @@ def marks_of(staff, voice):
     return out
 
 
+def mark_key(el):
+    """A dynamic or hairpin as itself, wherever it is placed: printed over the top staff and again under the
+    part's own (men's "Sus pe boltă": the basses' mf and hairpin), the part prints it once."""
+    el = copy.deepcopy(el)
+    for x in el.iter():
+        for e in x.findall('placement') + x.findall('eid') + x.findall('linkedTo'):
+            x.remove(e)
+    return ET.tostring(el)
+
+
 def marks(main_staffs, part_staff, track):
     """The part's marks as the score's: the dynamics, hairpins, texts and rehearsal marks printed for the system
     (the top staff's, and its own staff's), and the fermatas over its own voice or printed once for its staff."""
@@ -387,7 +397,7 @@ def marks(main_staffs, part_staff, track):
                 continue
             # a word printed over the top staff and again at its own staff (men's 20's "rit.") once in the part
             words = el.find('text') if el.tag in ('StaffText', 'SystemText', 'Expression') else None
-            key = (t, ''.join(words.itertext()).strip()) if words is not None else (t, ET.tostring(el))
+            key = (t, ''.join(words.itertext()).strip()) if words is not None else (t, mark_key(el))
             if key not in seen:
                 seen.add(key)
                 wanted.append((t, el))

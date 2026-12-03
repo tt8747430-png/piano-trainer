@@ -890,3 +890,18 @@ by hand.
   system's. A top staff's text naming its voices (T.1, Ten., Sop.) now stays out of a lower staff's part that prints
   its own text at that moment (men's 32's "Ten.1+Ten.2 versurii" too); a word for everyone ("liber", "Craciun")
   stays in every part.
+- **A scan read by its ink, column by column.** Men's "Sus pe boltă" (two book pages, no file anywhere): the blob
+  readers named its stacked heads wrongly, so each beat was read from the ink's width at every half-step position of
+  the five lines measured beside it (a profile per x), the hollow heads from enlarged crops, and every chord checked
+  against its harmony. Where two voices share a head in a triplet (the baritones' and basses' D and F), both stems
+  print on one head and each voice writes its pitch.
+- **Echo words under the lower staff.** The baritones and basses sing their own words in italics under the bass
+  staff (bars 8-17) while the tenors sing the refrain: `[Baritone italic]`, the basses taking them where they sing in
+  unison (`u:`), and their own slurs as `slur:` lines where their rhythm parts. The basses' bar 4 echo ("am ză-rit
+  o stea", four verses) is `[Bass italic]` with `*` over the note they sing with the tenors.
+- **Marks under the lower staff.** The scan prints the basses' mf and their second hairpin under the bass staff;
+  `marks:` set a second staff's marks only above it. `mf lower-below` sets one under it. A part printed such a mark
+  twice (the top staff's and its own, placed apart); it now prints it once (`parts.mark_key`), and mixed song
+  98's Tenor and Bass parts lost the doubled mp, mf and p they printed at bars 1, 5, 9 and 18.
+- **A word printed apart.** The refrain's "Cu vân-tul" (bar 15) is printed with no hyphen after "Cu" over the
+  tenors, "Cu-vân-tul" under the basses: each as printed.

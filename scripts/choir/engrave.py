@@ -745,10 +745,13 @@ def marks_mscx(score, spec, nums):
             lower_bar.setdefault(n, m)
     for mk in spec.get('marks', []):
         what = mk['what']
-        # `f lower`, `<3/2 lower`: the mark of the second staff, where the sheet prints it there too (men's 35)
-        lower = what.endswith(' lower')
+        # `f lower`, `<3/2 lower`: the mark of the second staff, where the sheet prints it there too (men's 35);
+        # `f lower-below`: under that staff (men's "Sus pe boltă": the basses' mf and second hairpin)
+        placing = 'above'
+        lower = what.endswith(' lower') or what.endswith(' lower-below')
         if lower:
-            what = what[:-len(' lower')].strip()
+            placing = 'below' if what.endswith('-below') else 'above'
+            what = what.rsplit(' ', 1)[0].strip()
         bars = lower_bar if lower else by_bar
         m = bars[mk['bar']]
         v = m.find('voice')
@@ -757,14 +760,14 @@ def marks_mscx(score, spec, nums):
         if what in DYNAMICS:
             d = ET.Element('Dynamic')
             ET.SubElement(d, 'subtype').text = what
-            ET.SubElement(d, 'placement').text = 'above'
+            ET.SubElement(d, 'placement').text = placing
             v.insert(at_index, d)
         elif what.startswith('<') or what.startswith('>'):
             length = Fraction(what[1:]) if what[1:] else Fraction(1, 2)
             sp = ET.Element('Spanner', type='HairPin')
             hp = ET.SubElement(sp, 'HairPin')
             ET.SubElement(hp, 'subtype').text = '0' if what[0] == '<' else '1'
-            ET.SubElement(hp, 'placement').text = 'above'
+            ET.SubElement(hp, 'placement').text = placing
             nx = ET.SubElement(sp, 'next')
             loc = ET.SubElement(nx, 'location')
             ET.SubElement(loc, 'fractions').text = f'{length.numerator}/{length.denominator}'
