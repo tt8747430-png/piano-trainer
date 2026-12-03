@@ -36,7 +36,13 @@ import {
   TwoNoteTremoloKeys,
 } from './MarkKeys'
 import { NoteKeys, PitchKeys } from './NoteKeys'
-import { PaletteFormContext, RecentTools, usePaletteForm, type PaletteForm } from './palette-form'
+import {
+  PaletteFormContext,
+  RecentTools,
+  ToolbarHere,
+  usePaletteForm,
+  type PaletteForm,
+} from './palette-form'
 import { GroupName, KeyGrid, PaletteSection } from './palette-keys'
 import { ClefKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { SelectionStrip } from './SelectionStrip'
@@ -367,9 +373,11 @@ function CategoryStrip({
 /**
  * The editor's panel at the sheet's side from 48rem (its canvas, Flat's web panel), its left or
  * right as Note input says: the selection strip at its head, then every section stacked in one
- * scroll; a sign tapped on the score scrolls to its section. Never over the music.
+ * scroll; a sign tapped on the score scrolls to its section. Never over the music. In the laptop's
+ * rail it is the Notation panel (R74, EditorLaptop's `PANEL_NOT`): no strip, the toolbar above the
+ * score holding the note input its sections then leave out.
  */
-export function EditorPanel() {
+export function EditorPanel({ strip = true }: { strip?: boolean }) {
   const { t } = useTranslation('editor')
   const { takes } = useScoreEditorContext()
   const [category, choose] = useCategory()
@@ -377,17 +385,22 @@ export function EditorPanel() {
   const onScroll = useSectionInSight(box, category, choose)
   return (
     <MotionConfig reducedMotion="user">
-      <section aria-label={t('panel.label')} className="flex min-h-0 flex-col">
-        <SelectionStrip className="border-b border-hairline py-2 ps-4 pe-2" />
+      <section aria-label={t('panel.label')} className="flex min-h-0 flex-1 flex-col">
+        {strip ? <SelectionStrip className="border-b border-hairline py-2 ps-4 pe-2" /> : null}
         <fieldset
           ref={box}
           disabled={takes.stage !== 'idle'}
           onScroll={onScroll}
-          className="relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 pt-4 pb-6"
+          className={cn(
+            'relative flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-4 pb-6',
+            strip ? 'pt-4' : 'pt-3',
+          )}
         >
-          <Laid form="grid">
-            <Sections />
-          </Laid>
+          <ToolbarHere value={!strip}>
+            <Laid form="grid">
+              <Sections />
+            </Laid>
+          </ToolbarHere>
         </fieldset>
       </section>
     </MotionConfig>

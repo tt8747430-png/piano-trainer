@@ -33,7 +33,12 @@ import type {
   ProgressionSearch,
   WalkSearch,
 } from '@/pages/player'
-import type { EditSearch, ExampleSearch } from '@/pages/score-editor'
+import {
+  EDITOR_PANELS,
+  type EditSearch,
+  type EditorPanel,
+  type ExampleSearch,
+} from '@/pages/score-editor'
 import { isOneOf, readNote, valueOr, wholeIn } from '@/shared/lib'
 import { isInversion, keyParam, note, noteParam, TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { SWING_FEELS, TEMPO_RANGE, type SwingFeel } from '@/shared/lib/schedule'
@@ -272,6 +277,13 @@ export const EXERCISE_KEPT: readonly (keyof ExerciseSearch & string)[] = [
   'speedTraining',
 ]
 
+/** The editor's rail's panel named in the URL; Notation, open at first, is said by none. */
+const isEditorPanel = isOneOf(EDITOR_PANELS)
+const editorPanelOf = (raw: unknown): Exclude<EditorPanel, 'notation'> | undefined =>
+  isEditorPanel(raw) && raw !== 'notation' ? raw : undefined
+
+const withPanel = (panel: Exclude<EditorPanel, 'notation'> | undefined) => (panel ? { panel } : {})
+
 // The score editor: whether its takes' sheet is open, whether Record is pressed as it opens, the
 // bar its caret opens on (its layout is a setting).
 export const EDIT_DEFAULTS: EditSearch = { takes: false, record: false }
@@ -282,6 +294,7 @@ const readEditSearch = (raw: Raw): EditSearch => ({
   ...(raw.credits === true ? { credits: true } : {}),
   // Which staves play and show (A40), the Player's own `staves` (A35).
   ...(isStavesParam(raw.staves) ? { staves: raw.staves } : {}),
+  ...withPanel(editorPanelOf(raw.panel)),
 })
 export const editSearch = routeSearch(readEditSearch, EDIT_DEFAULTS)
 

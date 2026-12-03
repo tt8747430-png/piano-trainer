@@ -1,4 +1,6 @@
+import { useSearch } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   selectEditing,
   selectPaletteFolded,
@@ -16,6 +18,7 @@ import {
   useKeyboardHeight,
   useKeyboardTop,
   useMediaQuery,
+  useSetSearch,
 } from '@/shared/lib'
 import { CanvasZoomHost, SheetPill, SheetToolsContext, type CanvasZoom } from '@/shared/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
@@ -29,6 +32,8 @@ import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/song-files'
 import { CaretLine } from './CaretLine'
 import { EditorBand } from './EditorBand'
+import { EditorRail } from './EditorRail'
+import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
 import { EditorPrint } from './EditorPrint'
 import { EditorToolbar } from './EditorToolbar'
 import { EditorGear, type EditorDraft } from './EditorGear'
@@ -90,9 +95,11 @@ export function ScoreEditor({
   const repertoire = useRepertoire()
   const own =
     target.kind === 'song' || target.kind === 'version' ? repertoire.piece(target.id) : undefined
+  // The song the Player opens, its versions in the rail: the learner's own, or the app's song edited.
+  const played = own ?? repertoire.piece(editor.meta.id)
   return (
     <ScoreEditorContext value={editor}>
-      <EditorScreen draft={draft} done={done} own={own} />
+      <EditorScreen draft={draft} done={done} own={own} played={played} />
     </ScoreEditorContext>
   )
 }
@@ -102,16 +109,26 @@ function EditorScreen({
   draft,
   done,
   own,
+  played,
 }: {
   draft?: EditorDraft | undefined
   done?: ReactNode
   own: Piece | undefined
+  /** The song the Player opens: its versions. */
+  played: Piece | undefined
 }) {
+  const { t } = useTranslation('player')
   const editor = useScoreEditorContext()
   useEditorShortcutList()
   useAnswerRecord()
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const laptop = useMediaQuery(LAPTOP)
+  const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
+  const setSearch = useSetSearch<EditSearch>()
+  // The laptop's rail (R74): Notation open at first; Layout shows the page whole, toolbar and keys away.
+  const railPanel: RailPlace = shownPanel ?? 'notation'
+  const rail = laptop && !done
+  const preview = rail && railPanel === 'layout'
   const [exporting, setExporting] = useState(false)
   const [printing, setPrinting] = useState(false)
   // The page canvas's zoom, shown in the laptop's toolbar (R74, EditorLaptop's ZOOMG).
@@ -199,11 +216,13 @@ function EditorScreen({
                 onExport={own ? () => setExporting(true) : undefined}
                 onPrint={() => setPrinting(true)}
               />
-              <EditorToolbar
-                zoom={zoom}
-                onExport={own ? () => setExporting(true) : undefined}
-                onPrint={() => setPrinting(true)}
-              />
+              {preview ? null : (
+                <EditorToolbar
+                  zoom={zoom}
+                  onExport={own ? () => setExporting(true) : undefined}
+                  onPrint={() => setPrinting(true)}
+                />
+              )}
             </div>
           ) : (
             <ScoreBar
@@ -217,17 +236,25 @@ function EditorScreen({
           <div
             data-area="work"
             className={
-              panel
-                ? cn(
-                    'grid min-h-0 gap-x-3',
-                    right
-                      ? 'grid-cols-[minmax(0,1fr)_20rem] landscape-phone:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_23.75rem]'
-                      : 'grid-cols-[20rem_minmax(0,1fr)] landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]',
-                  )
-                : 'flex min-h-0 flex-col'
+              rail
+                ? 'flex min-h-0 -mx-gutter'
+                : panel
+                  ? cn(
+                      'grid min-h-0 gap-x-3',
+                      right
+                        ? 'grid-cols-[minmax(0,1fr)_20rem] landscape-phone:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_23.75rem]'
+                        : 'grid-cols-[20rem_minmax(0,1fr)] landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]',
+                    )
+                  : 'flex min-h-0 flex-col'
             }
           >
-            {panel ? (
+            {rail ? (
+              <EditorRail
+                piece={played}
+                panel={railPanel}
+                onPanel={(next) => setSearch({ panel: next === 'notation' ? undefined : next })}
+              />
+            ) : panel ? (
               <aside
                 data-side={right ? 'right' : 'left'}
                 className={cn(
@@ -240,15 +267,20 @@ function EditorScreen({
             ) : null}
             {/* Beside a docked panel the keys stand under the sheet alone, the panel running on to the
               screen's foot, as the EditorLaptop board draws them. */}
-            <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {preview ? (
+                <p className="shrink-0 pt-4 text-center text-sm font-semibold text-muted-foreground">
+                  {t('rail.preview')}
+                </p>
+              ) : null}
               <div className="relative flex min-h-0 flex-1 flex-col">
                 {/* The sheet's one pill at its foot, clear of what floats there (R34, Songscription's):
                 the layout, and in Page view the canvas's zoom beside it; on a phone held upright
                 the layout is the gear's View's, the zoom alone. */}
-                <SheetToolsContext value={panel ? <SheetLayoutTools /> : null}>
+                <SheetToolsContext value={panel && !rail ? <SheetLayoutTools /> : null}>
                   <div className="min-h-0 flex-1">{music}</div>
                 </SheetToolsContext>
-                {editor.view.layout === 'page' || !panel ? null : (
+                {editor.view.layout === 'page' || !panel || rail ? null : (
                   <SheetPill covered={{ bottom: below + GAP }}>
                     <SheetLayoutTools />
                   </SheetPill>
@@ -281,7 +313,13 @@ function EditorScreen({
                   </div>
                 </div>
               </div>
-              {panel ? <EditorKeyboard edge={right ? 'left' : 'right'} /> : null}
+              {rail ? (
+                preview ? null : (
+                  <EditorKeyboard edge="right" />
+                )
+              ) : panel ? (
+                <EditorKeyboard edge={right ? 'left' : 'right'} />
+              ) : null}
             </div>
             {panel || typing ? null : (
               // The palette docked under the sheet, over the keys (R34, as the keys dock).

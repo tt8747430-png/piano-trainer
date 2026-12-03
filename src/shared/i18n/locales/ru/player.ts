@@ -370,6 +370,10 @@ export const player: LocaleResources['player'] = {
     level: 'Громкость: {{part}}',
   },
   rail: {
+    notation: 'Нотация',
+    instruments: 'Инструменты',
+    layout: 'Макет',
+    preview: 'Так выглядит ваша партитура',
     versions: 'Версии',
     view: 'Вид',
     audio: 'Звук',

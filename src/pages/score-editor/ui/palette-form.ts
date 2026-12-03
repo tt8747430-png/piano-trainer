@@ -16,6 +16,13 @@ export const PaletteFormContext = createContext<PaletteForm>('grid')
 export const usePaletteForm = (): PaletteForm => use(PaletteFormContext)
 
 /**
+ * Whether the laptop's toolbar stands over the score (R74, EditorLaptop's TOOLBAR_L): its note input
+ * (rest, whole to 16th, dot, tie, triplet, ♮ ♯ ♭) then leaves the Notation panel's sections, as the
+ * board's sections leave out the toolbar's tools.
+ */
+export const ToolbarHere = createContext(false)
+
+/**
  * The Recent group's tools, the latest first, around the keys drawn in it (loop round 57, Flat's
  * recent notation); `null` elsewhere. In it a key stands only when it is among them, in their order.
  */

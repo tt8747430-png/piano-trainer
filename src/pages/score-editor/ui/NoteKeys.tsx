@@ -24,7 +24,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { TUPLET_WORDS, VALUE_GLYPHS, VALUE_WORDS } from '../model/value-words'
 import type { Tool } from '../model/shortcuts'
-import { PaletteFormContext, RecentTools, usePaletteForm } from './palette-form'
+import { PaletteFormContext, RecentTools, ToolbarHere, usePaletteForm } from './palette-form'
 import { GroupName, KeyGrid, PaletteKey } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import { PaletteGlyph, TupletGlyph } from './palette-glyph'
@@ -61,6 +61,9 @@ const VALUE_TOOLS: Readonly<Partial<Record<number, Tool>>> = {
   32: 'thirtySecond',
   64: 'sixtyFourth',
 }
+
+/** The values the laptop's toolbar leaves to the panel: those past its 16th. */
+const PAST_TOOLBAR = [32, 64] as const
 
 /**
  * The values whole to 64th (ADR 0114): with a note chosen it is made that value; else the next note
@@ -295,6 +298,8 @@ function NoteBar() {
   )
   const onStaff = useEditorState((state) => state.layer !== 'chords')
   const spelt = useEditorState((state) => spellNotes(state).length > 0)
+  // The toolbar's note input stands over the score: its tools leave the section (R74).
+  const toolbar = use(ToolbarHere)
   return (
     <>
       {onStaff ? (
@@ -302,9 +307,9 @@ function NoteBar() {
           <AddNoteIcon />
         </PaletteKey>
       ) : null}
-      <ValueKeys />
+      <ValueKeys values={toolbar ? PAST_TOOLBAR : NOTE_VALUES} />
       <Divider />
-      <DotKey />
+      {toolbar ? null : <DotKey />}
       <PaletteKey
         label={t('doubleDot')}
         tool="doubleDot"
@@ -317,9 +322,9 @@ function NoteBar() {
           {VALUE_GLYPHS[4]}..
         </span>
       </PaletteKey>
-      {onStaff ? <TieKey /> : null}
+      {onStaff && !toolbar ? <TieKey /> : null}
       <TupletsKey />
-      <RestKey />
+      {toolbar ? null : <RestKey />}
       {onStaff ? (
         <PaletteKey
           label={t('repeat')}
@@ -334,7 +339,7 @@ function NoteBar() {
         </PaletteKey>
       ) : null}
       <Divider />
-      <AccidentalKeys />
+      {toolbar ? null : <AccidentalKeys />}
       {onStaff ? (
         <PaletteKey
           label={t('respell')}
