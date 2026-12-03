@@ -13,6 +13,7 @@ the part keeps the words it was built with (a voice's own practice file may have
 
 import copy
 import os
+import re
 import xml.etree.ElementTree as ET
 from fractions import Fraction
 
@@ -372,9 +373,17 @@ def marks(main_staffs, part_staff, track):
     wanted, seen = [], set()
     own = (main_staffs[track // 4], track % 4)
     sources = [(main_staffs[0], 0), (main_staffs[track // 4], 0), own]
+    # a top staff's text naming its own voices, where this part's staff prints a text of its own at the same
+    # moment, is the top staff's alone (men's "O, Te privim": "T.1.div." over the tenors, "B.1.div." under the
+    # basses, bar 64; men's 32's "Ten.1+Ten.2 versurii"); a word for everyone ("liber", "Craciun") stays
+    own_texts = {t for t, el in marks_of(main_staffs[track // 4], 0) if el.tag == 'StaffText'} if track >= 4 else set()
+    names_voices = re.compile(r'\b(?:Ten|Sop|Alt|T|S|A)\.\s*\d|\b(?:Ten|Sop)\b')
     for st, v in dict.fromkeys(sources):
         for t, el in marks_of(st, v):
             if el.tag == 'Fermata' and (st, v) != own:
+                continue
+            if (st is main_staffs[0] and track >= 4 and el.tag == 'StaffText' and t in own_texts
+                    and names_voices.search(''.join(el.find('text').itertext()))):
                 continue
             # a word printed over the top staff and again at its own staff (men's 20's "rit.") once in the part
             words = el.find('text') if el.tag in ('StaffText', 'SystemText', 'Expression') else None

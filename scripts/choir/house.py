@@ -44,7 +44,7 @@ def values(spec=None):
             v[f'{side}FooterR'] = ''
     if spec.get('multirests'):
         v['createMultiMeasureRests'] = '1'
-        v['minEmptyMeasures'] = '2'
+        v['minEmptyMeasures'] = str(spec['multirests'])
     if spec.get('hide_empty') or spec.get('solo'):
         v['hideEmptyStaves'] = '1'
         # a solo staff is hidden in the first line too, where it rests (song 43)

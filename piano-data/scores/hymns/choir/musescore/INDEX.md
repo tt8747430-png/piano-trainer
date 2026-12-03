@@ -26,7 +26,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
 | Mixed choir | 115 | 115 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Men's choir | 41 | 37 | 0 | 0 | 0 | 4 | 0 | 0 |
+| Men's choir | 41 | 38 | 0 | 0 | 0 | 3 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
 
@@ -189,7 +189,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 37 | Minunat e Isus! (1 subfolders) | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 3 |  | – |
 | 38 | Pentru ce să mă frământ | Done: as printed (matched to its PDF) | – | – | – | – | – |  | 1 | 1 | – |
 |  | E sarbatoare | No MuseScore | – | – | – | – | – |  |  |  | – |
-|  | O, Te privim, Isuse | No MuseScore | – | – | – | – | – | 1 |  | 2 | – |
+|  | O, Te privim, Isuse | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 |  | Sus pe boltă | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 |  | În această zi de sărbătoare (1 subfolders) | Done: a part per voice | 2 | 2 staves, voices 2/2, 38 bars, `În această zi de sărbătoare.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 1 | 1 |  | piano |
 |  | Îngeri mii în ceruri cântă | No MuseScore | – | – | – | – | – | 1 |  |  | – |

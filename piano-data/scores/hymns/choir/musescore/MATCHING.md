@@ -876,3 +876,17 @@ by hand.
   word across two lines).
 - **A fermata printed once per staff.** Men's 38 prints its fermatas over each staff only, none under the lower voice:
   `fermata/Tenor 1, fermata/Baritone`, and each part takes its staff's.
+- **A phone photo of two pages, read head by head.** Men's "O, Te privim, Isuse" (no file anywhere) is two phone
+  photos: each staff's heads were found by filling only small holes (a fill of every hole took whole bars between
+  barlines for heads) and named against the five lines measured beside each head; near a line's clef and key the
+  reader misnames, so those beats were read from enlarged crops, and every chord checked against the tune (Aurelia)
+  and its harmony.
+- **A print headed by another collection's number.** The photo heads the song "12."; its folder in the men's
+  collection has no number, so the title has none.
+- **Single bars of rest printed as a numbered rest.** The photo prints each empty bar (1, 42, 43, 62) as a rest with
+  "1" over it; `multirests` started a numbered rest at two bars. `multirests: 1` starts it at one, in the parts too.
+- **A text naming one staff's voices in the other staff's parts.** Bar 64 prints "T.1.div." over the tenors and
+  "B.1.div." under the basses; the Baritone and Bass parts took both, a part taking the top staff's texts as the
+  system's. A top staff's text naming its voices (T.1, Ten., Sop.) now stays out of a lower staff's part that prints
+  its own text at that moment (men's 32's "Ten.1+Ten.2 versurii" too); a word for everyone ("liber", "Craciun")
+  stays in every part.

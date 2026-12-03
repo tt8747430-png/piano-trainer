@@ -15,6 +15,7 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     assemble                           build from the one-voice files, the full file not being the choir's (a
                                        piano score: song 99)
     multirests                         bars of rest in every voice printed as one rest with their count, as the sheet
+                                       (`: 1`: a single bar of rest too, as a numbered rest: men's "O, Te privim")
     key: F                             the key (a major key's tonic, or a minor's with m: Dm), for a song written in
                                        from its sheet alone (every voice in [Voice notes])
     time: 6/8                          its time signature, likewise (C common time, C| cut time, as printed)
@@ -306,7 +307,7 @@ def read(song_dir):
         elif key == 'assemble':
             spec['assemble'] = True
         elif key == 'multirests':
-            spec['multirests'] = True
+            spec['multirests'] = int(value.strip() or 2)
         elif key == 'brace':
             spec['brace'] = True
         elif key == 'marks':
