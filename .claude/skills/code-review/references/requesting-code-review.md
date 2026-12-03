@@ -1,9 +1,7 @@
----
-name: requesting-code-review
-description: Use when completing tasks, implementing major features, or before merging to verify work meets requirements
----
 
 # Requesting Code Review
+
+The single-reviewer branch of `code-review`, merged in from the former `requesting-code-review` skill and kept verbatim: one fresh reviewer for a finished task or feature, against its plan, with the template in [code-reviewer.md](code-reviewer.md). The notes marked **Repo rule** say where this repo's rules win.
 
 Dispatch a code reviewer subagent to catch issues before they cascade. The reviewer gets precisely crafted context for evaluation — never your session's history.
 
@@ -15,6 +13,8 @@ Dispatch a code reviewer subagent to catch issues before they cascade. The revie
 - After each task in subagent-driven development
 - After completing major feature
 - Before merge to main
+
+> **Repo rule:** a fresh reviewer is asked only for a large or risky change, never as a gate on every push or after each task (`owner-way/references/practices.md`, Reviews and Skills); subagent-driven development is not used here (agents are two or three at most, `owner-way`, Work inline by default). Reviewing your own work is reading the diff with the owner's rules beside it.
 
 **Optional but valuable:**
 - When stuck (fresh perspective)
@@ -43,6 +43,7 @@ Dispatch a `general-purpose` subagent, filling the template at [code-reviewer.md
 - Fix Critical issues immediately
 - Fix Important issues before proceeding
 - Note Minor issues for later
+  > **Repo rule:** every finding is fixed, whatever its grade: no deferred minors (`practices.md`, Outside skills).
 - Push back if reviewer is wrong (with reasoning)
 
 ## Example
@@ -72,6 +73,8 @@ You: [Fix progress indicators]
 [Continue to Task 3]
 ```
 
+> **Repo rule:** plans live beside the spec in `.scratch/<round>/plan/`; nothing is written to `docs/superpowers/` (`practices.md`, Outside skills).
+
 ## Common Rationalizations
 
 | Excuse | Reality |
@@ -79,10 +82,13 @@ You: [Fix progress indicators]
 | "I'll just review the diff myself instead of dispatching a reviewer" | You're the coordinator — reviewing the diff inline burns the context window you need to keep driving the work. Dispatch a reviewer subagent: the diff and the evaluation live in its context, and only the findings come back to you. |
 | "The reviewer needs my whole session history to understand the change" | Hand it precisely crafted context, never your session's history. That keeps the reviewer on the work product, not your thought process. |
 
+> **Repo rule:** the first row yields to the owner's: work inline by default, and reviewing your own work is reading the diff with the owner's rules beside it; a reviewer is dispatched only for a large or risky change (`practices.md`, Reviews).
+
 ## Red Flags
 
 **Never:**
 - Skip review because "it's simple"
+  > **Repo rule:** a simple change gets no fresh reviewer; you read its diff yourself (`practices.md`, Reviews).
 - Ignore Critical issues
 - Proceed with unfixed Important issues
 - Argue with valid technical feedback
@@ -91,5 +97,7 @@ You: [Fix progress indicators]
 - Push back with technical reasoning
 - Show code/tests that prove it works
 - Request clarification
+
+> **Repo rule:** in autonomous mode or a loop nothing is asked; verify the claim against the code and decide (`practices.md`, Outside skills and Reviews).
 
 See template at: [code-reviewer.md](code-reviewer.md)

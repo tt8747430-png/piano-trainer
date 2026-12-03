@@ -1,10 +1,7 @@
----
-name: improve-codebase-architecture
-description: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
-disable-model-invocation: true
----
 
 # Improve Codebase Architecture
+
+The architecture-scan branch of `codebase-design`, merged in from the former `improve-codebase-architecture` skill (once user-invoked only) and kept verbatim. "This command" is this branch; the vocabulary it calls for is [SKILL.md](../SKILL.md) itself, and design-it-twice is [DESIGN-IT-TWICE.md](../DESIGN-IT-TWICE.md). The notes marked **Repo rule** say where this repo's rules win.
 
 Surface architectural friction and propose **deepening opportunities**: refactors that turn shallow modules into deep ones. The aim is testability and AI-navigability.
 
@@ -12,6 +9,8 @@ This command is _informed_ by the project's domain model and built on a shared d
 
 - Call the Skill tool with "codebase-design" for the architecture vocabulary (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**) and its principles (the deletion test, "the interface is the test surface", "one adapter = hypothetical seam, two = real"). Use these terms exactly in every suggestion, and don't drift into "component," "service," "API," or "boundary."
 - The domain language in `GLOSSARY.md` gives names to good seams; ADRs in `docs/adr/` record decisions this command should not re-litigate.
+
+> **Repo rule:** this repo has no `GLOSSARY.md`; its domain glossary is `CLAUDE.md`'s "Words in code" (`owner-way/references/practices.md`, Outside skills), read wherever this branch says `GLOSSARY.md`. Contradicting an ADR is allowed: say so, then amend it (`CLAUDE.md`).
 
 ## Process
 
@@ -24,7 +23,11 @@ This command is _informed_ by the project's domain model and built on a shared d
 
 Read the project's domain glossary (`GLOSSARY.md`) and any ADRs in the area you're touching first.
 
-Then spawn a sub-agent with a fresh context window to walk the codebase. Don't follow rigid heuristics; explore organically and note where you experience friction:
+Then spawn a sub-agent with a fresh context window to walk the codebase.
+
+> **Repo rule:** work inline by default; an agent only when the work is hours long and splits by files, two or three at most (`owner-way`, How work runs, "Work inline by default"). Walk the codebase yourself unless that holds.
+
+ Don't follow rigid heuristics; explore organically and note where you experience friction:
 
 - Where does understanding one concept require bouncing between many small modules?
 - Where are modules **shallow**, with an interface nearly as complex as the implementation?
@@ -59,6 +62,8 @@ See [HTML-REPORT.md](HTML-REPORT.md) for the full HTML scaffold, diagram pattern
 
 Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
 
+> **Repo rule:** in autonomous mode or a loop nothing is asked (`practices.md`, Outside skills, "No questions"): take the top recommendation and go on, and the grilling below runs without the owner, each question answered from the code, the ADRs and the rulings.
+
 ### 3. Grilling loop
 
 Once the user picks a candidate, call the Skill tool with "grill-with-docs" to walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
@@ -67,5 +72,10 @@ Side effects happen inline as decisions crystallize; call the Skill tool with "d
 
 - **Naming a deepened module after a concept not in `GLOSSARY.md`?** Add the term to `GLOSSARY.md`. Create the file lazily if it doesn't exist.
 - **Sharpening a fuzzy term during the conversation?** Update `GLOSSARY.md` right there.
+
+  > **Repo rule:** no `GLOSSARY.md` is created; a term goes into `CLAUDE.md`'s "Words in code" (nothing is written outside its home, `practices.md`).
 - **User rejects the candidate with a load-bearing reason?** Offer an ADR, framed as: _"Want me to record this as an ADR so future architecture reviews don't re-suggest it?"_ Only offer when the reason would actually be needed by a future explorer to avoid re-suggesting the same thing; skip ephemeral reasons ("not worth it right now") and self-evident ones.
+
+  > **Repo rule:** ADRs are amended per area, never superseded by a new numbered one (`domain-modeling`'s format yields, `practices.md`); the reason goes into the area's ADR in `docs/adr/`, and in a loop it is recorded without asking.
 - **Want to explore alternative interfaces for the deepened module?** Call the Skill tool with "codebase-design" and use its design-it-twice parallel sub-agent pattern.
+  > Path: that pattern is [DESIGN-IT-TWICE.md](../DESIGN-IT-TWICE.md) in this skill; its sub-agents are capped at two or three by the owner's rule (`owner-way`, Work inline by default).

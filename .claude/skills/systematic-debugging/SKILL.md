@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
+description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes; when the user says "diagnose" or "debug this"; or when something is reported broken, throwing, failing or slow, including hard bugs and performance regressions.
 ---
 
 # Systematic Debugging
@@ -28,6 +28,8 @@ Use for ANY technical issue:
 - Performance problems
 - Build failures
 - Integration issues
+
+**For a hard bug or a performance regression** (the user says "diagnose" or "debug this", or reports something broken, throwing, failing or slow), run the diagnosis loop in [references/diagnosing-bugs.md](references/diagnosing-bugs.md): build a tight feedback loop that goes red on the bug, reproduce and minimise, rank 3–5 falsifiable hypotheses, instrument, fix with a regression test, clean up. It is Phase 1 to Phase 4 below, with the feedback loop built first.
 
 **Use this ESPECIALLY when:**
 - Under time pressure (emergencies make guessing tempting)
@@ -176,6 +178,8 @@ You MUST complete each phase before proceeding to the next.
    - MUST have before fixing
    - Use the `superpowers:test-driven-development` skill for writing proper failing tests
 
+   > **Repo rule:** `tdd` is the one TDD skill (`superpowers` is off); in a loop or a refactor no tests are written or run (`owner-way`, Loops and refactors), so there the reproduction is a script or the feedback loop of [references/diagnosing-bugs.md](references/diagnosing-bugs.md), not a test.
+
 2. **Implement Single Fix**
    - Address the root cause identified
    - ONE change at a time
@@ -187,6 +191,8 @@ You MUST complete each phase before proceeding to the next.
    - No other tests broken?
    - Issue actually resolved?
    - Use the `superpowers:verification-before-completion` skill before claiming success
+
+   > **Repo rule:** read it as `verification-before-completion` in `.claude/skills/`; the `superpowers` plugin is off (`practices.md`, Outside skills).
 
 4. **If Fix Doesn't Work**
    - STOP
@@ -208,6 +214,8 @@ You MUST complete each phase before proceeding to the next.
    - Should we refactor architecture vs. continue fixing symptoms?
 
    **Discuss with your human partner before attempting more fixes**
+
+   > **Repo rule:** in autonomous mode or a loop nothing is asked (`practices.md`, Outside skills, "No questions"): question the design yourself, decide, say what was decided in the report, and go on.
 
    This is NOT a failed hypothesis - this is a wrong architecture.
 
@@ -281,3 +289,5 @@ These techniques are part of systematic debugging and available in this director
 - **`root-cause-tracing.md`** - Trace bugs backward through call stack to find original trigger
 - **`defense-in-depth.md`** - Add validation at multiple layers after finding root cause
 - **`condition-based-waiting.md`** - Replace arbitrary timeouts with condition polling
+- **[`references/diagnosing-bugs.md`](references/diagnosing-bugs.md)** - The diagnosis loop for hard bugs and performance regressions: feedback loop first, then reproduce, hypothesise, instrument, fix, clean up
+- **[`scripts/hitl-loop.template.sh`](scripts/hitl-loop.template.sh)** - Human-in-the-loop reproduction script, run as `bash scripts/hitl-loop.template.sh` when a person must click

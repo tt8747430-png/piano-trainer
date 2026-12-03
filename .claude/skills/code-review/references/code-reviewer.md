@@ -1,5 +1,7 @@
 # Code Reviewer Prompt Template
 
+Moved verbatim from the former `requesting-code-review` skill; used by [requesting-code-review.md](requesting-code-review.md). Notes marked **Repo rule** are this repo's.
+
 Use this template when dispatching a code reviewer subagent.
 
 **Purpose:** Review completed work against requirements and code quality standards before it cascades into more work.
@@ -150,6 +152,8 @@ Subagent (general-purpose):
     - Be vague ("improve error handling")
     - Avoid giving a clear verdict
 ```
+
+> **Repo rule:** the temporary `git worktree` in the template is the reviewer's read-only copy only; no worktrees for your own work (`owner-way/references/practices.md`, "No pull requests, no worktrees"). "Migration strategy" and "Backward compatibility" yield to `CLAUDE.md`'s Change rules: final code only, no legacy, shims or fallbacks, and a saved store's shape change bumps its version with no migration; a Supabase schema change is a new migration. "Ready to merge?" means ready for `main` after the gate; there are no pull requests. Every issue the reviewer grades, Minor included, is fixed (`practices.md`).
 
 **Placeholders:**
 - `[DESCRIPTION]` — brief summary of what was built

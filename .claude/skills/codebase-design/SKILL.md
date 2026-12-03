@@ -1,6 +1,6 @@
 ---
 name: codebase-design
-description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.
+description: Shared vocabulary for designing deep modules. Use when the user wants to design or improve a module's interface, find deepening opportunities, decide where a seam goes, make code more testable or AI-navigable, or when another skill needs the deep-module vocabulary; also when the user asks to improve the codebase's architecture or scan it for deepening opportunities, presented as a visual HTML report and grilled through one candidate.
 ---
 
 # Codebase Design
@@ -112,3 +112,4 @@ Good interfaces make testing natural:
 
 - **Deepening a cluster given its dependencies**, see [DEEPENING.md](DEEPENING.md): dependency categories, seam discipline, and replace-don't-layer testing.
 - **Exploring alternative interfaces**, see [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md): spin up parallel sub-agents to design the interface several radically different ways, then compare on depth, locality, and seam placement.
+- **Scanning a codebase for deepening opportunities** (improving its architecture), see [references/improve-codebase-architecture.md](references/improve-codebase-architecture.md): explore the hot spots, present the candidates as a visual HTML report ([references/HTML-REPORT.md](references/HTML-REPORT.md)), then grill through the one picked.

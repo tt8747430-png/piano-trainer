@@ -1,6 +1,8 @@
 # Skill mechanics
 
-The skill-specific branch of [`writing-for-agents`](SKILL.md): what changes when the document is a skill (frontmatter, the invocation choice, and router skills). Everything else about writing it is the universal reference in `SKILL.md`.
+The skill-specific branch of [`writing-for-agents`](writing-for-agents.md): what changes when the document is a skill (frontmatter, the invocation choice, and router skills). Everything else about writing it is the universal reference in `writing-for-agents.md`.
+
+Moved verbatim from the former `writing-for-agents` skill; `SKILL.md` in its text means [writing-for-agents.md](writing-for-agents.md), and the folder's own [SKILL.md](../SKILL.md) is `writing-skills`.
 
 ## Invocation
 
@@ -8,6 +10,8 @@ Two choices, trading the two loads:
 
 - A **model-invoked** skill keeps a `description`, so the agent can fire it autonomously, and other skills can reach it. You can still type its name: model-invocation always _includes_ user reach; a description only ever adds agent discovery, never removes the human's. The description is the skill's top-level context pointer, forced to stay loaded at all times: permanent context load in exchange for discoverability. A model-invoked skill whose content is all reference is also one home for shared reference: another skill can invoke it, so reference needed by several skills lives in one place. Mechanics: omit `disable-model-invocation`, and write a model-facing description carrying the trigger branches (the pointer-writing rules in `SKILL.md` apply in full).
 - A **user-invoked** skill strips the description from the agent's reach: only the human typing its name can invoke it, and no other skill can. Zero context load, but it spends cognitive load: you are the index that must remember it exists. Mechanics: set `disable-model-invocation: true`; the `description` becomes human-facing: a one-line summary, trigger lists stripped.
+
+  > **Note:** [discovery.md](discovery.md)'s "Use when...", triggers-only description is for a model-invoked skill; a user-invoked one takes the human-facing summary above. A skill in this repo is model-invoked unless the owner says otherwise, and its description says when to use it, never what it does step by step (`owner-way/references/practices.md`, Writing skills and docs).
 
 Pick model-invocation only when the agent must reach the skill on its own, or another skill must. If it only ever fires by hand, make it user-invoked and pay no context load.
 

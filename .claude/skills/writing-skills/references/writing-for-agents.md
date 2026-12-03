@@ -1,7 +1,7 @@
----
-name: writing-for-agents
-description: Writing documents for agents. Use when creating or editing skills, or modifying AGENTS.md or CLAUDE.md.
----
+
+# Writing for Agents
+
+Merged into `writing-skills` from the former `writing-for-agents` skill and kept verbatim: the levers for writing any document an agent consumes, a skill, `CLAUDE.md` or a doc behind a pointer. It sits beside [SKILL.md](../SKILL.md)'s testing loop and [discovery.md](discovery.md)'s description rules. The notes marked **Note** or **Repo rule** say where the pair or this repo's rules differ.
 
 Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
 
@@ -70,6 +70,8 @@ Hunt for opportunities to refactor with leading words. A triad spelled out at th
 - "a loop you believe in" → _red_, turning a fuzzy gate into a binary observable state (the loop goes _red_ on the bug, or it doesn't).
 
 You win twice: fewer tokens, and a sharper hook for the agent to hang its thinking on. Assume every document is carrying restatements that leading words retire. Go find them.
+
+> **Note:** [SKILL.md](../SKILL.md)'s "Match the Form to the Failure" refines the next paragraph: a prohibition with a rationalization table and red flags is the right form for a discipline failure (a rule skipped under pressure); the positive recipe is right for wrong-shaped output. `owner-way/references/practices.md` (Writing skills and docs) says the same.
 
 **Negation** is the failure mode beside this lever: steering by prohibition drags the forbidden behaviour into context and makes it _more_ available, not less. _Don't think of an elephant_, and the elephant is all there is; the negation is a weak modifier the strongly-activated concept overruns, so the ban half-reads as an instruction to do the thing. Prompt the **positive**: state the target behaviour ("write one-line comments") so the banned one is never spoken. A prohibition earns its place only as a hard guardrail you cannot phrase positively; even then, pair it with the positive target so attention lands on what to do.
 

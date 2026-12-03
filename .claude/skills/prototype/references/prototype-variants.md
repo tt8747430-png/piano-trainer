@@ -1,10 +1,7 @@
----
-name: prototype-variants
-description: Build multiple genuinely different versions of a UI piece you describe, rendered behind a visual picker so you can flip through them live and promote the one that feels right. Only runs when explicitly invoked; it does not trigger on its own.
-disable-model-invocation: true
----
 
 # Prototyping Variants
+
+The variants branch of `prototype`, merged in from the former `prototype-variants` skill (Emil Kowalski's `prototype`, once user-invoked only; MIT, see [LICENSE-prototype-variants](LICENSE-prototype-variants)) and kept verbatim: several genuinely different versions of one UI piece behind the picker in [PICKER.md](PICKER.md). Where [UI.md](../UI.md) varies a whole page behind `?variant=`, this branch varies one piece and promotes the winner. The notes marked **Repo rule** say where this repo's rules win.
 
 ## Initial Response
 
@@ -13,6 +10,8 @@ When this skill is first invoked without a specific question, respond only with:
 > I'm ready to build several genuinely different versions of a UI piece for you to flip through, my craft bar comes from Emil Kowalski's design engineering philosophy.
 
 Do not provide any other information until the user asks a question.
+
+> **Repo rule:** a scripted opening is skipped; outside skills are read for their rules (`owner-way/references/practices.md`, Outside skills).
 
 A divergence skill. It does ONE thing: take a described piece of UI ("a toast", "the pricing card", "a hold-to-delete button"), build several genuinely different versions of it, and put them behind a visual picker so the user can flip through them live and choose a winner. It does not review existing UI (that's `review-animations`), plan fixes for it (that's `improve-animations`), or choose dependencies (that's `pick-ui-library`).
 
@@ -25,6 +24,8 @@ Divergence is not an excuse to drop the craft bar. Every variant individually me
 ## Hard Rules
 
 1. **Never touch production code during exploration.** Everything lives in an isolated prototype surface (see Phase 4). Integration happens only in Phase 6, only for the variant the user picked.
+
+   > **Repo rule:** a prototype is kept out of `src/` and never pushed, and a screen question is a canvas board (`practices.md`, Skills table; `owner-way`, Loops and refactors, "Design first, then build to it"). Where this and [UI.md](../UI.md)'s sub-shape A (variants on the existing route) differ, this repo's rule wins: the isolated surface lives outside `src/`, in `.scratch/`.
 2. **Variants diverge on a named axis** — layout, density, personality, motion, interaction model. Before building, you must be able to state each variant's axis in a phrase. Sharing the project's tokens is not convergence; variants *should* feel native to the product.
 3. **Every variant fully works.** Real interactions, real motion, realistic content — actual product-shaped copy, plausible names and numbers. No lorem ipsum, no dead buttons, no "imagine this part".
 4. **The picker is chrome, not a contestant.** Its exact markup, styles, and behavior are specified in [PICKER.md](PICKER.md) — copy them verbatim. Its look is not a design decision and never adapts to the project.
@@ -55,6 +56,8 @@ Before writing any code, list the set: a name and an axis for each. Names descri
 
 **Completion criterion:** every variant has a name and a stated axis, and no two variants share an axis position.
 
+> **Repo rule:** the app's own motion and design rules win over Emil Kowalski's where they differ (`owner-way/references/craft-details.md`, "Where the app's own rules differ"; `DESIGN.md`).
+
 ### Phase 4 — Build the picker harness
 
 Two branches, by what exists:
@@ -70,6 +73,8 @@ Run the harness. Confirm every variant renders, every interaction responds, and 
 
 Then present the set and **stop — the choice belongs to the user**:
 
+> **Repo rule:** in autonomous mode or a loop nothing is asked and nothing waits (`owner-way`, Loops and refactors, "No questions"): present the table, pick the variant the product's personality and frequency of use favour, say why, and go on.
+
 | # | Variant | Axis | When it's the right choice | Its cost |
 | --- | --- | --- | --- | --- |
 | 1 | Quiet | Minimal motion, borders over shadows | The product is a daily-use tool | Least memorable |
@@ -81,7 +86,10 @@ Close with where the picker is running (URL or file path) and the keys to flip.
 
 ### Phase 6 — Promote on selection
 
-When the user picks: integrate that variant where it belongs, following the project's existing conventions (file layout, naming, token usage), then delete the prototype surface per Hard Rule 5. If the user instead wants another round, keep the harness and run Phase 3 again, diverging *around* the direction they gravitated to.
+When the user picks: integrate that variant where it belongs, following the project's existing conventions (file layout, naming, token usage), then delete the prototype surface per Hard Rule 5.
+
+> **Repo rule:** a screen's change is drawn on the canvas first and the app is then built to the board, value for value (`owner-way`, Loops and refactors, "Port from the board's code, exactly"); the winner is promoted to the board before any port. Deleting the surface matches "never pushed"; [SKILL.md](../SKILL.md)'s rule 6 throwaway branch is not used here.
+ If the user instead wants another round, keep the harness and run Phase 3 again, diverging *around* the direction they gravitated to.
 
 ## Invocation Variants
 
