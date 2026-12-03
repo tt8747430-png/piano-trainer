@@ -43,6 +43,7 @@ interface SheetLineProps {
   /** Listen's clock, on the line playing alone. */
   readonly clock: (() => Tick | null) | null | undefined
   readonly loop: BarRange | null
+  readonly washed?: readonly number[] | undefined
   readonly playheadShown: boolean
   /** A take's verdicts, by each judged head's engraved id. */
   readonly verdicts?: ReadonlyMap<string, VerdictMark> | undefined

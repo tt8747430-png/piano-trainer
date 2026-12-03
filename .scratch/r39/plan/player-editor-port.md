@@ -89,3 +89,10 @@ Order: 1, 2, 9, 10, 6, 7, 8, 4, 5, 3, 14, 11, 12, 13, 15, 16 (the laptop Player)
   - New version copies the open one as "My version", "My version 2"…; New version with accompaniment copies it with the song's own pattern; each opens at once.
   - The Accompaniment card, Scoring and Level leave the laptop panel (ruling 213: the accompaniment is written in the editor's Notation, item 18); the phone keeps its gear until item 24.
 - **Model:** the pieces store's `songVersions` (by piece id: the list, the default, the next number), PIECES_VERSION bumped.
+
+### Item 15, Version history (2026-12-03)
+
+- **Built:** the band's pill "Saved today at 13:42" (HISTBTN: 40 high, the clock, its words hidden under 1280) opens the history over the screen (HISTVIEW): the 64 band with Close version history, the moment's time and, on an older moment, Restore this version; the page at 1.5 on the desk with the changed bars washed; the 352 aside "Version history" whose rows (the newest Current) say when and what changed (n notes added, n removed, bars changed, Created, Restored). On a phone the list fills the screen with Restore at its foot.
+- **Model:** `pt-history` (`createHistoryStore`, version 1), each song's or version's moments, a save joining the newest within 10 minutes, 40 kept; the editor's save records a moment (`recordMoment`), Restore writes the moment back (`restoreMoment`) with Undo in its toast.
+- **Kept on the device:** the moments are not among the synced saves; a song's history is this device's.
+- **Waits:** the pill in Edit comes with the editor's band (item 17); the phone's ☰ Version history row with item 25.

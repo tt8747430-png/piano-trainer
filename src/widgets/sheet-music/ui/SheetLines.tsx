@@ -51,6 +51,7 @@ export function SheetLines({
   current,
   clock,
   loop,
+  washed,
   fingers,
   names,
   positions,
@@ -85,6 +86,8 @@ export function SheetLines({
   /** Where Listen's music is while it plays: the playhead moves with it. */
   clock?: (() => Tick | null) | null | undefined
   loop: BarRange | null
+  /** Bars washed in honey: what a saved moment changed. */
+  washed?: readonly number[] | undefined
   fingers: boolean
   names: boolean
   positions: boolean
@@ -172,6 +175,7 @@ export function SheetLines({
         current={here ? current : ELSEWHERE}
         clock={here ? clock : null}
         loop={loop}
+        washed={washed}
         playheadShown={playheadShown}
         verdicts={verdicts}
         onJump={onJump}

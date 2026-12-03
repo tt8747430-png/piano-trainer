@@ -101,6 +101,7 @@ export function SheetMusic({
   clock,
   cursor = true,
   loop,
+  washed,
   playing = false,
   fingers,
   names,
@@ -138,6 +139,8 @@ export function SheetMusic({
   /** Whether the playhead is drawn at all: the Player's settings may say none (B7). */
   cursor?: boolean
   loop: BarRange | null
+  /** Bars washed in honey, the piece's from 0: what a saved moment changed (Version history). */
+  washed?: readonly number[] | undefined
   /** Whether the music plays (or waits on the keys): the playhead is shown in a loop then. */
   playing?: boolean
   fingers: boolean
@@ -260,6 +263,7 @@ export function SheetMusic({
           current={current}
           clock={clock}
           loop={loop}
+          washed={washed}
           fingers={fingers}
           names={names}
           positions={positions}
@@ -317,6 +321,7 @@ export function SheetMusic({
                   current={current}
                   clock={clock}
                   loop={loop}
+                  washed={washed}
                   playheadShown={playheadShown}
                   onJump={onJump}
                   onPick={onPick}

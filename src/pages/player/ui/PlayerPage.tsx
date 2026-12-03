@@ -57,6 +57,7 @@ import { ClefChoice } from './ClefChoice'
 import { TransposePage } from './TransposePage'
 import { type VersionChoice } from './PlayCards'
 import { AnnotateBar } from './AnnotateBar'
+import { SongHistory } from '@/widgets/sheet-music'
 
 /** A song with no typed marks. */
 const NO_MARKS: readonly Annotation[] = []
@@ -248,6 +249,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       <PlayerLayout
         bestBefore={bestBefore}
         title={title}
+        bandEnd={<SongHistory pieceId={piece.id} title={title} />}
         about={[keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }), piece.meter]}
         version={nameOf(openVersion)}
         panel={search.panel ?? 'versions'}

@@ -1,6 +1,6 @@
 import { useStore } from 'zustand'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { entryTitles, sameMusic, usePiecesStoreApi } from '@/entities/piece'
+import { entryTitles, sameMusic, useHistoryStoreApi, usePiecesStoreApi } from '@/entities/piece'
 import {
   selectEditing,
   selectEditorMode,
@@ -21,6 +21,7 @@ import {
   musicToSave,
   shownRows,
   type EditorAction,
+  recordMoment,
 } from '@/features/score-editor'
 import { useLocale } from '@/shared/i18n'
 import { useUp, useSetSearch, useWakeLock } from '@/shared/lib'
@@ -71,6 +72,7 @@ export function useScoreEditor(
   // The screen stays on while this screen is open: a phone on the stand does not lock mid-song.
   useWakeLock()
   const pieces = usePiecesStoreApi()
+  const moments = useHistoryStoreApi()
   const locale = useLocale()
   // How the score is shown is the View's, the Player's too (ADR 0115, 0114): its layout (the music
   // stands still between Practise and Edit), its words (ADR 0097), staves, chord symbols and fingers.
@@ -93,7 +95,11 @@ export function useScoreEditor(
         if (!music) return
         saved.music = music
         if (target.kind === 'original' || target.kind === 'example') target.save(music)
-        else saveMusic(pieces, savingTo(target), music)
+        else {
+          saveMusic(pieces, savingTo(target), music)
+          // The learner's own music keeps its Version history (the boards' HISTVIEW).
+          recordMoment(moments, target.id, target.music, music, Date.now())
+        }
       },
       startMode,
     ),

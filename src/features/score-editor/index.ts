@@ -62,3 +62,4 @@ export { singsHere, sungAt, sungFrom, sungNear, syllableAt, verseCount } from '.
 export { lineDrawn, type Line } from './model/lines'
 export { transpose, type TransposeApplies } from './model/settings'
 export { firstLine } from './model/first-line'
+export { draftChanges, recordMoment, type DraftChanges } from './model/moments'

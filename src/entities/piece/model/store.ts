@@ -198,7 +198,7 @@ const optional = <K extends string, V>(key: K, value: V | undefined): Partial<Re
  * where it is one (ADR 0114), a lead sheet only where it has a single staff: a score never hides
  * every staff (ADR 0114, 0097).
  */
-function musicOfSaved(saved: unknown): PieceMusic | null {
+export function musicOfSaved(saved: unknown): PieceMusic | null {
   if (!isRecord(saved)) return null
   const { key, meter, tempo, pattern, sections, staves, leadSheet, hands, lyrics, lyricsOn } = saved
   if (!isKeyText(key) || !isMeter(meter) || !isTempo(tempo) || !isPatternId(pattern)) return null

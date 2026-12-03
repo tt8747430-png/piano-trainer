@@ -147,6 +147,7 @@ export function PlayerLayout({
   bestBefore = null,
   version,
   transpose,
+  bandEnd,
   panel,
   onPanel,
 }: {
@@ -157,6 +158,8 @@ export function PlayerLayout({
   version?: string | undefined
   /** The band's Transpose: a piece's semitones and the key they land in. */
   transpose?: BandTranspose | undefined
+  /** What stands at the band's end, before Piano keys: the song's Version history. */
+  bandEnd?: ReactNode
   /** A song's best Wait pass before the one just finished, said beside its score; none elsewhere. */
   bestBefore?: number | null
   /** The learner's typed marks, written on the score (R29 B8); none for a walk. */
@@ -484,6 +487,7 @@ export function PlayerLayout({
               player.setKeys(next !== 'off')
               if (next !== 'off') setScoreView(settingsStore, { hands: next === 'hands' })
             }}
+            end={bandEnd}
           />
         </div>
       ) : null}
