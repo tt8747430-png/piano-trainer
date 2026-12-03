@@ -325,8 +325,6 @@ settings drawer"; v151's icon list "still not good. research more and look also 
 - **Practice, not Pace** ("i don't like that it is called pace"): the transport's menu is titled Practice, the
   musician's word for what it holds (how you play along: Wait · Play, the metronome, the accompaniment, the loop). Its
   bar button still shows the mode itself (Wait or Play), so the word Practice is only the menu's title.
-- **Accompaniment** goes in Practice, after the metronome, for a song played from its chords: Pattern (a row with the
-  pattern's name, opening the pattern list), Voicing (Close · Drop 2), Swing (Straight · Light · Medium · Hard).
 - **Recording: no settings** (later ruling, see Song settings above).
 - **Ask which view on open: dropped** ("ok"). The Player opens the view used last (`pt-views`).
 - **Hands skin tone: dropped** ("do we need this"). The 3D hands are a guide to where the fingers go, not a portrait of
@@ -795,20 +793,7 @@ sheets and not for recording")
 
 ## Open from research
 
-From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §1 items 8 and 16 (item 8's Restart was deleted
-in 70cff3314, no control calling it):
-
-8. **Restart goes back in two steps.**
-   - **Research:**
-     - Metronaut SCORE_RENDERING §5: "Tap on the rewind button to move the cursor to the previous starting position. Tap again to set the cursor at the beginning." [exact]. TAKEAWAYS #30: "Copy exactly" [inferred].
-     - Dorico PLAYER §1.3: ⇧Space "Play from the last start position" [exact].
-     - Flat PLAYER §1.1: `resumePlayback`, Shift+Space [exact].
-   - **Today:** `features/practice/use-practice.ts:358` (`restart`) always jumps to `state.loop?.first ?? 0`. Its label is "Restart" (`en/player.ts:44`).
-   - **Change:**
-     - Keep `startedAt`, the beat group where the last Play began.
-     - First Restart: back to `startedAt` when the cursor is elsewhere and `startedAt` is not already the start.
-     - Next Restart: bar 1, or the loop's first bar.
-     - The label stays "Restart", and so does the shortcut "Back to the first bar"; the shortcut keeps going to the start in one step.
+From r61 `research-player-songs.md` (removed; git f7e9ef0b9 keeps it), §1 item 16:
 
 16. **Loop with nothing chosen: keep it, and check it.**
     - **Research:** Flat PLAYER §1.5: "Without a selection the loop covers the bar at the cursor" [exact]; shortcut L [exact].

@@ -36,13 +36,14 @@ phone has the laptop's tools; signs are chosen in sheets of pictures.
   respelling), so C♯ played on the keys becomes D♭ without going back to it. ⌥2 to ⌥8 add a note a 2nd to an octave
   above the chord chosen or just written, in the key, ⇧⌥ below (`addInterval`, Flat's addNoteInterval); no palette
   key, as Flat has none; the shortcuts sheet lists them. ♯ ♭ ♮ are toggles; a rest makes a range's notes rests.
-- **Only what applies is shown** (R32-B, MuseScore's Properties panel; the owner: "show only the actions relevant at
-  that time"): a key that cannot act on what is chosen is not drawn, never greyed (the tie with no note of the same
-  key after it nor one just written before the caret, `canTie`; a dot or tuplet the value cannot take; the accidentals and Respell with no note chosen nor
-  one just written, the expressions, Roman numeral and Tempo change with no note chosen; a line with nothing to draw over; a field that cannot open there).
-  Pitch, Articulations, Ornaments and Dynamics, whose every tool changes notes, say "Select a note to use these
-  tools." in place of their grid. The strip holds only the categories that act where the caret writes: in the chord
-  row Note (the values), Measures, Key signature, Time signature, Barlines and repeats.
+- **A tool that cannot act stays in place, greyed** (loop round 31, 2026-11-15, Flat's: "make the design exactly like
+  the flat editor"; it replaced R32-B's "not drawn"): a key that cannot act on what is chosen keeps its place,
+  disabled at 40%, its tooltip saying why (`KeysWait`): the tie with no note of the same key after it nor one just
+  written before the caret (`canTie`); a dot or tuplet the value cannot take; the accidentals and Respell with no note
+  chosen nor one just written, the expressions, Roman numeral and Tempo change with no note chosen; a line with nothing
+  to draw over; a field that cannot open there. With no note chosen, Pitch, Articulations, Ornaments and Dynamics keep
+  every key in place; no line of text stands in their place. The strip holds only the categories that act where the
+  caret writes: in the chord row Note (the values), Measures, Key signature, Time signature, Barlines and repeats.
 - **Three editing modes**, Flat's: **Replace** writes over what is at the caret; **Insert** writes there and pushes the
   staff's later notes right, adding bars at the end to hold them, and Delete or Cut close the gap; **Chord** adds the
   key to the chord at the caret. I cycles them. Keys struck within 100 ms of the first are one chord in every mode,
@@ -114,7 +115,7 @@ phone has the laptop's tools; signs are chosen in sheets of pictures.
     row, a picker's signs alone (`PickerLayoutContext`: `row`; the sections' `palette`).
   - **Keys** are Flat's: equal cells of a bordered table, 44px at the least; a table of fewer keys than a row holds
     (Input mode's four) shares the row among them; pressed, a sky glyph on a sky wash. A
-    tooltip is the key's name then its shortcut, as Flat's. A key that cannot act is not drawn (R32-B).
+    tooltip is the key's name then its shortcut, as Flat's. A key that cannot act stays in place, greyed (loop round 31).
   - **Voice 2** (Flat's and Dorico's V; Shift with V, a letter alone being the piano's) is a toggle on the piano's
     two staves, greyed on a single staff. On, a note is written in the staff's second voice, stems down under the
     first, and a key played, a rest, Delete, Repeat and the pitch and mark edits reach that voice's notes alone

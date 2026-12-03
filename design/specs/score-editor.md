@@ -324,14 +324,7 @@ the example apps and websites"):
 
 ## Open from research
 
-From r61 `research-editor.md` (removed; git f7e9ef0b9 keeps it), §1 F1 (the code's wording was fixed in e5587c708; ADR 0114
-still says "not drawn, never greyed" at l.39-40 and l.117):
-
-- Remove the stale wording that still says the opposite: `palette-categories.ts:11-12` ("never greyed (R32-B)"),
-  `palette-keys.tsx:85-86`, `ToolKey.tsx:8-9`, ADR 0114 l.29-36 and l.98 (amend to the round-31 ruling, as
-  `CLAUDE.md` asks when code and an ADR disagree).
-
-From the same file, §2 "Data to import":
+From r61 `research-editor.md` (removed; git f7e9ef0b9 keeps it), §2 "Data to import":
 
 ### 2. Data to import
 
