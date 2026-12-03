@@ -18,7 +18,6 @@ import { gearBack, type GearPage } from '../model/gear-pages'
 import { usePalettePanel } from '../model/use-palette-panel'
 import { useRecordTake } from '../model/use-record-take'
 import { TAKES_PAGE } from '../model/use-editor-takes'
-import { CreditsPage } from './CreditsPage'
 import { EditorTranspose } from './EditorTranspose'
 import { ScorePageBody } from './ScoreSettingsPages'
 
@@ -135,7 +134,10 @@ function MainPage({
             opens
             title={t('scoreSettings.pages.credits')}
             value={meta.title}
-            onClick={() => view.setGear('credits')}
+            onClick={() => {
+              view.setGear(null)
+              view.setCredits('menu')
+            }}
           />
         )}
         <RowButton
@@ -239,8 +241,6 @@ function PageBody({ page }: { page: Exclude<GearPage, 'main'> }) {
       return <EditorTranspose onDone={back} />
     case 'record':
       return <RecordPage />
-    case 'credits':
-      return <CreditsPage />
     default:
       return <ScorePageBody page={page} />
   }

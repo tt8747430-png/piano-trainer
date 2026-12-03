@@ -37,6 +37,7 @@ import { savedMusic, savingTo, type EditorTarget } from './editor-target'
 import { layerInSight, rowsInSight } from './rows-in-sight'
 import { shortcutOf } from './shortcuts'
 import { fieldOf } from './fields'
+import type { CreditsFrom } from './editor-context'
 import type { GearPage } from './gear-pages'
 import { heardEdit } from './heard-edit'
 import { useEditorTakes } from './use-editor-takes'
@@ -149,9 +150,11 @@ export function useScoreEditor(
   // The staves heard and in sight (A40): the Instruments' All, S and eye, the Player's `staves`.
   const [staves] = useEditorStaves()
   const hidden = useMemo(() => hiddenStaves(staves), [staves])
-  // The gear's sheet (R31-E), at its page, or shut (null); on Title and credits where the song's
-  // page's pencil opened the editor, and the URL forgets it.
-  const [gear, setGear] = useState<GearPage | null>(credits ? 'credits' : null)
+  // The gear's sheet (R31-E), at its page, or shut (null).
+  const [gear, setGear] = useState<GearPage | null>(null)
+  // Credits open over the score (item 23, Flat's Edit Score Credits): where the song's page's pencil
+  // opened the editor too, and the URL forgets it.
+  const [creditsFrom, setCredits] = useState<CreditsFrom | null>(credits ? 'score' : null)
   useEffect(() => {
     if (credits) setSearch({ credits: undefined })
   }, [credits, setSearch])
@@ -173,7 +176,7 @@ export function useScoreEditor(
 
   // The gear's sheet open (R31-E): its fields and switches have the keys, and nothing is written at
   // a caret under it.
-  const away = gear !== null
+  const away = gear !== null || creditsFrom !== null
   // A note heard as it is chosen or its pitch moved (round 28), the editor's preference; never over
   // Play, which it would cut off.
   const hearNotes = useSettings((state) => selectEditing(state).hearNotes)
@@ -355,6 +358,8 @@ export function useScoreEditor(
       fingers,
       gear,
       setGear,
+      credits: creditsFrom,
+      setCredits,
       layout: shown.layout,
       hidden,
       field,

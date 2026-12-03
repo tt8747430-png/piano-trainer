@@ -1,4 +1,5 @@
 export const editor = {
+  credits: { title: 'Credits', licence: 'Licence text', save: 'Save' },
   resize: { panel: 'Panel width', keys: 'Keyboard height' },
   accompany: {
     title: 'Accompaniment',
@@ -839,10 +840,10 @@ export const editor = {
   // The score's Settings (round 28, Flat's score settings): its credits, instruments, music, layout
   // and how the editor writes.
   scoreSettings: {
-    credits: 'Title and credits',
+    credits: 'Credits',
     // The gear's pages (R32-B, Flat's document menu): what the score does not print.
     pages: {
-      credits: 'Title and credits',
+      credits: 'Credits',
       instruments: 'Instruments',
       layout: 'Layout',
       input: 'Note input',
@@ -869,10 +870,6 @@ export const editor = {
       year: 'Year',
       copyright: 'Copyright',
     },
-    addCredit: 'Add credit',
-    add: 'Add',
-    namesInfo:
-      'Credits are printed beneath the title as in an engraved score: the subtitle centred, with the hymn tune name below it; the lyricist and translator at the left; the composer and arranger at the right. Source, year and copyright are stored with the score and included on export.',
     instruments: 'Instruments',
     instrumentsInfo:
       'Each instrument has its own staff. Removing an instrument deletes its notes; use Undo to restore them. To rename a staff, tap its name in the score.',

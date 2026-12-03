@@ -1,6 +1,7 @@
 import type { LocaleResources } from '../../types'
 
 export const editor: LocaleResources['editor'] = {
+  credits: { title: 'Авторы', licence: 'Текст лицензии', save: 'Сохранить' },
   resize: { panel: 'Ширина панели', keys: 'Высота клавиатуры' },
   accompany: {
     title: 'Аккомпанемент',
@@ -770,9 +771,9 @@ export const editor: LocaleResources['editor'] = {
     actionFailed: 'Не получилось. Попробуйте ещё раз.',
   },
   scoreSettings: {
-    credits: 'Название и авторы',
+    credits: 'Авторы',
     pages: {
-      credits: 'Название и авторы',
+      credits: 'Авторы',
       instruments: 'Инструменты',
       layout: 'Вёрстка',
       input: 'Ввод нот',
@@ -798,10 +799,6 @@ export const editor: LocaleResources['editor'] = {
       year: 'Год',
       copyright: 'Авторские права',
     },
-    addCredit: 'Добавить автора',
-    add: 'Добавить',
-    namesInfo:
-      'Сведения об авторах печатаются под названием, как в изданных нотах: подзаголовок по центру и под ним название напева; автор текста и переводчик слева; композитор и аранжировщик справа. Источник, год и авторские права хранятся с партитурой и включаются при экспорте.',
     instruments: 'Инструменты',
     instrumentsInfo:
       'У каждого инструмента свой нотоносец. При удалении инструмента удаляются его ноты; вернуть их можно командой «Отменить». Чтобы переименовать нотоносец, нажмите на его название в партитуре.',

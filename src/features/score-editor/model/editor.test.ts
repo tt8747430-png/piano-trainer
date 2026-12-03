@@ -1104,37 +1104,40 @@ describe('the editor', () => {
   })
 
   it('gives the song a title of the learner’s own, saved with its music, an empty one changing nothing (ADR 0114)', () => {
-    const named = run(initialEditor(draftOf()), { type: 'title', title: '  Evening  ' })
+    const titled = (title: string): EditorAction => ({ type: 'credits', title, header: {} })
+    const named = run(initialEditor(draftOf()), titled('  Evening  '))
     expect(named.draft.title).toBe('Evening')
     const saved = musicToSave(named.draft)
     if (!saved) throw new Error('music that reads')
     expect(saved.title).toBe('Evening')
     expect(readDraft(saved).title).toBe('Evening')
-    expect(run(named, { type: 'title', title: '   ' })).toBe(named)
-    expect(run(named, { type: 'title', title: 'x'.repeat(81) })).toBe(named)
-    expect(run(named, { type: 'title', title: 'Evening' })).toBe(named)
+    expect(run(named, titled('   '))).toBe(named)
+    expect(run(named, titled('x'.repeat(81)))).toBe(named)
+    expect(run(named, titled('Evening'))).toBe(named)
     // Undone, the title it had: none of its own, the catalog's.
     expect(run(named, { type: 'undo' }).draft.title).toBeUndefined()
     expect(musicToSave(draftOf())).not.toHaveProperty('title')
   })
 
-  it('writes the lines under the title, saved with the music, an empty one taking its line away (ADR 0114)', () => {
-    const credited = run(
-      initialEditor(draftOf()),
-      { type: 'header', field: 'composer', text: '  J. S. Bach ' },
-      { type: 'header', field: 'subtitle', text: 'BWV 846' },
-    )
+  it('saves the lines under the title in one step, an empty one taking its line away (ADR 0114)', () => {
+    const credited = run(initialEditor(draftOf()), {
+      type: 'credits',
+      title: '',
+      header: { composer: '  J. S. Bach ', subtitle: 'BWV 846' },
+    })
     expect(credited.draft.header).toEqual({ composer: 'J. S. Bach', subtitle: 'BWV 846' })
     const saved = musicToSave(credited.draft)
     expect(saved?.header).toEqual({ composer: 'J. S. Bach', subtitle: 'BWV 846' })
-    expect(run(credited, { type: 'header', field: 'composer', text: 'J. S. Bach' })).toBe(credited)
-    const cleared = run(
+    expect(run(credited, { type: 'credits', title: '', header: { composer: 'J. S. Bach' } })).toBe(
       credited,
-      { type: 'header', field: 'composer', text: ' ' },
-      { type: 'header', field: 'subtitle', text: '' },
     )
+    const cleared = run(credited, {
+      type: 'credits',
+      title: '',
+      header: { composer: ' ', subtitle: '' },
+    })
     expect(cleared.draft).not.toHaveProperty('header')
-    expect(run(cleared, { type: 'undo' }).draft.header).toEqual({ subtitle: 'BWV 846' })
+    expect(run(cleared, { type: 'undo' }).draft.header).toEqual(credited.draft.header)
   })
 
   it('makes the song so many bars long at its end, one bar at the least (round 28)', () => {
