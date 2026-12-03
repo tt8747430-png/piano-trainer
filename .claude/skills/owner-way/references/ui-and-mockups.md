@@ -14,6 +14,10 @@ How a screen gets built, and how a question gets drawn. The look is in `DESIGN.m
    in the spec. **Mobbin** (the connector, `search_screens` and `search_flows`, iOS and web; owner, 2026-11-26) is
    the screenshot library for shipped apps: search the screen by its kind and the app's kind ("music learning app
    sign in screen"), look at the images, and cite each by its `mobbin_url`.
+   **Read the research folder too** (owner, 2026-12-03): `piano-data/research/` holds what was read out of the apps
+   themselves (their code, data, menus, UI flows, motion and exact values, each claim marked exact or inferred):
+   its README, then every folder that bears on the screen, its flow docs and its code, in full. A control, flow,
+   timing or default is taken from there, cited by file and heading, before it is drawn or built.
    Dorico and Flat (`dorico/`, `flat-score-editor/`) come first and are looked at most;
    `piano-chords-and-scales-app/` is a welcome source for any screen. `music-theory-book-app/` is for its learning
    content only, never as a UI example. The app's own old screens are never an example.

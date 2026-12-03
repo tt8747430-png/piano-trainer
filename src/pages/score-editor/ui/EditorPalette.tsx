@@ -36,7 +36,13 @@ import {
   TwoNoteTremoloKeys,
 } from './MarkKeys'
 import { NoteKeys, PitchKeys } from './NoteKeys'
-import { PaletteFormContext, RecentTools, usePaletteForm, type PaletteForm } from './palette-form'
+import {
+  PaletteFormContext,
+  RecentTools,
+  ToolbarHere,
+  usePaletteForm,
+  type PaletteForm,
+} from './palette-form'
 import { GroupName, KeyGrid, PaletteSection } from './palette-keys'
 import { ClefKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { SelectionStrip } from './SelectionStrip'
@@ -365,9 +371,9 @@ function CategoryStrip({
 }
 
 /**
- * The editor's panel at the sheet's side from 48rem (its canvas, Flat's web panel), its left or
- * right as Note input says: the selection strip at its head, then every section stacked in one
- * scroll; a sign tapped on the score scrolls to its section. Never over the music.
+ * The editor's panel at the sheet's side from 48rem below a laptop (its canvas, Flat's web panel),
+ * its left or right as Note input says: the selection strip at its head, then every section stacked
+ * in one scroll; a sign tapped on the score scrolls to its section. Never over the music.
  */
 export function EditorPanel() {
   const { t } = useTranslation('editor')
@@ -390,6 +396,26 @@ export function EditorPanel() {
           </Laid>
         </fieldset>
       </section>
+    </MotionConfig>
+  )
+}
+
+/**
+ * The palette's sections in the laptop's Notation panel (R74, EditorLaptop's `ED_SECTIONS`): each a
+ * fold by its head, the toolbar's note input left out of them, as the board's sections leave out
+ * the toolbar's tools; the panel scrolls them.
+ */
+export function NotationSections() {
+  const { takes } = useScoreEditorContext()
+  return (
+    <MotionConfig reducedMotion="user">
+      <fieldset disabled={takes.stage !== 'idle'} className="flex flex-col gap-5">
+        <ToolbarHere value>
+          <Laid form="grid">
+            <Sections />
+          </Laid>
+        </ToolbarHere>
+      </fieldset>
     </MotionConfig>
   )
 }

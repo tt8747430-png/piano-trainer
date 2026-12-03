@@ -17,7 +17,7 @@ import {
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMidiSummary } from '@/features/connect-midi'
-import { BackButton, PhoneMenuButton, Sheet, SheetContent, type MenuAction } from '@/shared/ui'
+import { BackButton, PhoneMenuButton, Sheet, SheetContent, type MenuItem } from '@/shared/ui'
 
 /** ☰'s list and its pages, each in the one drawer, ‹ back to the list; Playback options opens from the transport. */
 export type PhonePage = 'menu' | 'style' | 'key' | 'tempo' | 'repeats' | 'chart' | 'midi' | 'export'
@@ -98,7 +98,7 @@ export function PhoneMenu({
     readonly chart: string
   }
   /** The file's acts doable here (Export opens its page). */
-  fileActs: readonly MenuAction[]
+  fileActs: readonly MenuItem[]
   bodies: Readonly<Record<Exclude<PhonePage, 'menu'>, ReactNode>>
 }) {
   const { t } = useTranslation(['practice', 'common'])
@@ -178,9 +178,9 @@ export function PhoneMenu({
                           icon={FILE_ICONS[act.key] ?? FileText}
                           label={act.label}
                           // Export opens its page; Open in Progressions goes to another place: both carry →.
-                          opens={act.items !== undefined || act.key === 'progressions'}
+                          opens={'items' in act || act.key === 'progressions'}
                           onClick={() => {
-                            if (act.items) return onPage('export')
+                            if ('items' in act) return onPage('export')
                             onPage(null)
                             act.onSelect()
                           }}

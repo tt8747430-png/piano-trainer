@@ -3,7 +3,7 @@ import type { BarRange } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, type Tick } from '@/shared/lib/music'
 import type { VerdictMark } from '@/shared/ui'
-import { Playhead, type Picked, type ScoreLayout } from '@/shared/ui/score'
+import { barsBand, Playhead, ScoreMark, type Picked, type ScoreLayout } from '@/shared/ui/score'
 import { BarTargets } from './BarTargets'
 import { LoopBand } from './LoopBand'
 import { SheetLabels } from './SheetLabels'
@@ -19,6 +19,7 @@ export function SheetOverlay({
   current,
   clock,
   loop,
+  washed,
   playheadShown = true,
   onJump,
   onPick,
@@ -30,6 +31,8 @@ export function SheetOverlay({
   labelSize = 1,
   verdicts,
 }: {
+  /** Bars washed in honey, the piece's from 0: what a saved moment changed (the boards' HISTVIEW). */
+  washed?: readonly number[] | undefined
   /** A take's verdicts, each judged head's by its engraved id: a shape beside each (R34). */
   verdicts?: ReadonlyMap<string, VerdictMark> | undefined
   /** The size its labels are drawn at: the line's, smaller with a staff drawn smaller. */
@@ -83,6 +86,19 @@ export function SheetOverlay({
         data-ends={layout.measures.map((measure) => measure.x + measure.width).join(',')}
         className="pointer-events-none absolute inset-0"
       />
+      {washed
+        ?.filter((bar) => bar >= firstBar && bar < firstBar + layout.measures.length)
+        .map((bar) => (
+          <ScoreMark
+            key={bar}
+            slot="washed"
+            kind="loop"
+            box={barsBand(layout, bar - firstBar, bar - firstBar, {
+              top: layout.staffTop,
+              bottom: layout.staffBottom,
+            })}
+          />
+        ))}
       {loop ? (
         <LoopBand
           layout={layout}

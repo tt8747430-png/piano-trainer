@@ -5,7 +5,19 @@ export const common = {
   back: 'Back',
   undo: 'Undo',
   // Edit mode (Noji's, iOS's): a pencil in the bar enters it, a check leaves it.
-  editMode: { label: 'Mode', play: 'Play', editing: 'Edit', edit: 'Edit', done: 'Done' },
+  versionHistory: {
+    title: 'Version history',
+    saved: 'Saved {{when}}',
+    label: 'Version history: saved {{when}}',
+  },
+  editMode: {
+    label: 'Mode',
+    play: 'Play',
+    practice: 'Practice',
+    editing: 'Edit',
+    edit: 'Edit',
+    done: 'Done',
+  },
   nav: {
     label: 'Main navigation',
     songs: 'Songs',
@@ -146,10 +158,6 @@ export const common = {
     sustain: { name: 'Sustain', label: 'Sustain pedal — hold, or tap to latch' },
   },
   // The on-screen keyboard's controls in the screen's bar (R34).
-  keysWindow: {
-    move: 'Move the piano',
-    hint: 'Drag to move the piano · double-tap to put it back',
-  },
   keyboardTools: {
     // The transport's Keyboard caption: what stands in the keys' place.
     short: { keys: '2D', hands: '3D', off: 'Off' },
@@ -160,6 +168,17 @@ export const common = {
     typing: 'Play with computer keyboard',
     typingNote: 'The letter keys play the on-screen piano.',
     typingHint: 'Z and X shift the octave · Space holds the sustain pedal',
+  },
+  // Search for an act, the rail's Search on the Player and the editor (the boards' SEARCHCARD_F).
+  actSearch: {
+    title: 'Search for an act',
+    placeholder: 'Search for an act or a tool',
+    suggested: 'Suggested',
+    found: 'Acts',
+    none: 'No act called “{{query}}”',
+    choose: '↑↓ to choose',
+    do: 'Enter to do',
+    close: 'Esc to close',
   },
   // The computer's shortcuts: the sheet, and the groups every screen shares.
   shortcuts: {
@@ -187,6 +206,9 @@ export const common = {
     denied: 'MIDI access was blocked.',
     unsupported: 'This browser can’t connect a MIDI keyboard.',
     off: 'MIDI input is off.',
+    connectHow: 'Plug in a keyboard by USB or pair it by Bluetooth, then press a key.',
+    none: 'None',
+    soundFromApp: 'Sound from the app',
   },
   // How a take is recorded (ADR 0028): in Settings › Recording and the recording strip's settings.
   recorderSettings: {

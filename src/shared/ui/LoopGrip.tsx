@@ -1,4 +1,3 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
@@ -12,9 +11,9 @@ const STEPS: Readonly<Record<string, number>> = {
 }
 
 /**
- * One end of the loop (ADR 0096, R37: Flowkey's grips), the same on every view: a line in the
- * selection colour down the loop's edge and a white tab on it with a chevron, ‹ at its start, › at its
- * end. A slider between `min` and `max`, dragged (the view says which bar is under the pointer,
+ * One end of the loop (ADR 0096, R37; the boards' PLAYHEAD grips), the same on every view: a rust bar
+ * 4 wide down the loop's edge, its 44 reach running into the loop (never past the page's margin). A
+ * slider between `min` and `max`, dragged (the view says which bar is under the pointer,
  * `barAt`) or moved by the arrow keys, Home and End, saying bars as the piece numbers them. On a view
  * that is a picture (`pointerOnly`), it is out of the tab order and hidden from a screen reader: the
  * views with bars are the way through.
@@ -41,7 +40,7 @@ export function LoopGrip({
   /** The bar under a point on the screen, or none; `grip` is this grip, placed in the view. */
   barAt: (x: number, y: number, grip: HTMLElement) => number | null
   onMove: (bar: number) => void
-  /** Where it stands: its centre on the loop's edge. */
+  /** Where it stands: `left` the loop's edge. */
   style: CSSProperties
   pointerOnly?: boolean
   className?: string
@@ -57,7 +56,6 @@ export function LoopGrip({
   useEffect(() => {
     moveRef.current = move
   })
-  const Chevron = end === 'start' ? ChevronLeft : ChevronRight
   return (
     <div
       role={pointerOnly ? undefined : 'slider'}
@@ -112,18 +110,20 @@ export function LoopGrip({
       }}
       onClick={(event) => event.stopPropagation()}
       className={cn(
-        'group absolute z-30 flex w-11 -translate-x-1/2 cursor-ew-resize touch-none justify-center rounded-control outline-none',
+        'absolute z-30 w-11 cursor-ew-resize touch-none rounded-control outline-none',
+        // Its reach into the loop: 8 outside the edge and 36 in, the bar centred on the edge.
+        end === 'start' ? '-translate-x-2' : '-translate-x-9',
         className,
       )}
       style={style}
     >
-      <span aria-hidden className="h-full w-0.75 bg-honey-ring" />
       <span
         aria-hidden
-        className="absolute top-1/2 left-1/2 flex h-13 max-h-full w-6.5 -translate-1/2 items-center justify-center rounded-tile bg-card text-honey-ring elevation-thumb transition-transform duration-200 ease-out group-hover:scale-110"
-      >
-        <Chevron className="size-4" strokeWidth={3} />
-      </span>
+        className={cn(
+          'absolute inset-y-0 w-1 rounded-pill bg-bar-on',
+          end === 'start' ? 'left-1.5' : 'left-8.5',
+        )}
+      />
     </div>
   )
 }

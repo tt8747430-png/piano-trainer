@@ -3,6 +3,7 @@ import type { Voice } from './voices'
 import type { CrossTo } from './notes'
 import type { HeaderField, PieceLayout, SectionKind, StaffName } from '@/entities/piece'
 import type { Chord, Clef, Finger, Key, Midi, TempoUnit, Tick } from '@/shared/lib/music'
+import type { AccompanimentChoice, PatternBook } from '@/entities/pattern'
 import type { Clip } from './clip'
 import type { Draft, Layer, NoteLayer } from './draft'
 import { topStaff } from './rows'
@@ -251,6 +252,17 @@ export type EditorAction =
       readonly text?: string | null
     }
   /** The music moved by semitones, the key and the chord symbols with it as asked (ADR 0115). */
+  /**
+   * The accompaniment written into a span of bars (R74, Notation's Accompaniment): the pattern and
+   * the right hand's position chosen, arranged over the bars' chords from the book.
+   */
+  | {
+      readonly type: 'accompany'
+      readonly from: Tick
+      readonly to: Tick
+      readonly choice: AccompanimentChoice
+      readonly book: PatternBook
+    }
   | {
       readonly type: 'transpose'
       readonly semitones: number

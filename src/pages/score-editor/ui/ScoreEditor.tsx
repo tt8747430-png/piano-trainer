@@ -1,4 +1,6 @@
+import { useSearch } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   selectEditing,
   selectPaletteFolded,
@@ -10,14 +12,16 @@ import { setPaletteFolded } from '@/features/set-preference'
 import {
   cn,
   LANDSCAPE_PHONE,
+  LAPTOP,
   useElementSize,
   useHiddenWhileReading,
   useKeyboardHeight,
   useKeyboardTop,
   useMediaQuery,
+  useSetSearch,
 } from '@/shared/lib'
-import { SheetPill, SheetToolsContext } from '@/shared/ui'
-import { PlayerArea, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
+import { CanvasZoomHost, SheetPill, SheetToolsContext, type CanvasZoom } from '@/shared/ui'
+import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
 import { SheetLayoutTools } from '@/widgets/score-view-menu'
 import { ScoreEditorContext, useScoreEditorContext } from '../model/editor-context'
 import type { EditorTarget } from '../model/editor-target'
@@ -25,7 +29,13 @@ import { useEditorShortcutList } from '../model/use-editor-shortcut-list'
 import { usePalettePanel } from '../model/use-palette-panel'
 import { useScoreEditor } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
+import { SongExportSheet } from '@/features/song-files'
 import { CaretLine } from './CaretLine'
+import { EditorBand } from './EditorBand'
+import { EditorRail } from './EditorRail'
+import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
+import { EditorPrint } from './EditorPrint'
+import { EditorToolbar } from './EditorToolbar'
 import { EditorGear, type EditorDraft } from './EditorGear'
 import { GoToBar } from './GoToBar'
 import { SelectionActions } from './SelectionActions'
@@ -85,9 +95,11 @@ export function ScoreEditor({
   const repertoire = useRepertoire()
   const own =
     target.kind === 'song' || target.kind === 'version' ? repertoire.piece(target.id) : undefined
+  // The song the Player opens, its versions in the rail: the learner's own, or the app's song edited.
+  const played = own ?? repertoire.piece(editor.meta.id)
   return (
     <ScoreEditorContext value={editor}>
-      <EditorScreen draft={draft} done={done} own={own} />
+      <EditorScreen draft={draft} done={done} own={own} played={played} />
     </ScoreEditorContext>
   )
 }
@@ -97,15 +109,30 @@ function EditorScreen({
   draft,
   done,
   own,
+  played,
 }: {
   draft?: EditorDraft | undefined
   done?: ReactNode
   own: Piece | undefined
+  /** The song the Player opens: its versions. */
+  played: Piece | undefined
 }) {
+  const { t } = useTranslation('player')
   const editor = useScoreEditorContext()
   useEditorShortcutList()
   useAnswerRecord()
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
+  const laptop = useMediaQuery(LAPTOP)
+  const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
+  const setSearch = useSetSearch<EditSearch>()
+  // The laptop's rail (R74): Notation open at first; Layout shows the page whole, toolbar and keys away.
+  const railPanel: RailPlace = shownPanel ?? 'notation'
+  const rail = laptop && !done
+  const preview = rail && railPanel === 'layout'
+  const [exporting, setExporting] = useState(false)
+  const [printing, setPrinting] = useState(false)
+  // The page canvas's zoom, shown in the laptop's toolbar (R74, EditorLaptop's ZOOMG).
+  const [zoom, setZoom] = useState<CanvasZoom | null>(null)
   const panel = usePalettePanel()
   const right = useSettings((state) => selectEditing(state).paletteSide) === 'right'
   const idle = editor.takes.stage === 'idle'
@@ -181,107 +208,144 @@ function EditorScreen({
     <>
       {/* The Player's frame (ADR 0115): its bar's two groups, the work and the keys in the Player's
           places, so the bar and the keys stand still as Practise · Edit switches. */}
-      <div
-        className={cn(
-          SCORE_SCREEN,
-          // As Flat's, what stands at the foot (the keys, else the palette) runs on under the home
-          // indicator to the screen's edge, its own paper filling the inset.
-          '-mb-[calc(env(safe-area-inset-bottom)+0.5rem)] landscape-phone:mb-0 [&>[data-area=keys]]:bg-card [&>[data-area=keys]]:pb-safe',
-        )}
-      >
-        <ScoreBar
-          lead={<EditorLead own={own !== undefined} said={draft?.status} />}
-          middle={<EditorMode done={done} />}
-          actions={<EditorActions />}
-        />
-        {/* Where the caret is, a screen reader's alone, in the Player's status line's place. */}
-        <PlayerArea area="status">{idle ? <CaretLine /> : null}</PlayerArea>
-        <div
-          data-area="work"
-          className={
-            panel
-              ? cn(
-                  'grid min-h-0 gap-x-3',
-                  right
-                    ? 'grid-cols-[minmax(0,1fr)_20rem] landscape-phone:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_23.75rem]'
-                    : 'grid-cols-[20rem_minmax(0,1fr)] landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]',
-                )
-              : 'flex min-h-0 flex-col'
-          }
-        >
-          {panel ? (
-            <aside
-              data-side={right ? 'right' : 'left'}
-              className={cn(
-                'flex min-h-0 flex-col border-hairline bg-card',
-                right ? cn('border-l', PANEL_EDGE_RIGHT) : cn('border-r', PANEL_EDGE),
+      <CanvasZoomHost value={laptop && !done ? setZoom : null}>
+        <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
+          {laptop && !done ? (
+            <div className="z-20 -mx-gutter">
+              <EditorBand
+                onExport={own ? () => setExporting(true) : undefined}
+                onPrint={() => setPrinting(true)}
+              />
+              {preview ? null : (
+                <EditorToolbar
+                  zoom={zoom}
+                  onExport={own ? () => setExporting(true) : undefined}
+                  onPrint={() => setPrinting(true)}
+                />
               )}
-            >
-              <EditorPanel />
-            </aside>
-          ) : null}
-          {/* Beside a docked panel the keys stand under the sheet alone, the panel running on to the
+            </div>
+          ) : (
+            <ScoreBar
+              lead={<EditorLead own={own !== undefined} said={draft?.status} />}
+              middle={<EditorMode done={done} />}
+              actions={<EditorActions />}
+            />
+          )}
+          {/* Where the caret is, a screen reader's alone, in the Player's status line's place. */}
+          <PlayerArea area="status">{idle ? <CaretLine /> : null}</PlayerArea>
+          <div
+            data-area="work"
+            className={
+              rail
+                ? 'flex min-h-0 -mx-gutter'
+                : panel
+                  ? cn(
+                      'grid min-h-0 gap-x-3',
+                      right
+                        ? 'grid-cols-[minmax(0,1fr)_20rem] landscape-phone:grid-cols-[minmax(0,1fr)_17rem] xl:grid-cols-[minmax(0,1fr)_23.75rem]'
+                        : 'grid-cols-[20rem_minmax(0,1fr)] landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]',
+                    )
+                  : 'flex min-h-0 flex-col'
+            }
+          >
+            {rail ? (
+              <EditorRail
+                piece={played}
+                panel={railPanel}
+                onPanel={(next) => setSearch({ panel: next === 'notation' ? undefined : next })}
+              />
+            ) : panel ? (
+              <aside
+                data-side={right ? 'right' : 'left'}
+                className={cn(
+                  'flex min-h-0 flex-col border-hairline bg-card',
+                  right ? cn('border-l', PANEL_EDGE_RIGHT) : cn('border-r', PANEL_EDGE),
+                )}
+              >
+                <EditorPanel />
+              </aside>
+            ) : null}
+            {/* Beside a docked panel the keys stand under the sheet alone, the panel running on to the
               screen's foot, as the EditorLaptop board draws them. */}
-          <div className="flex min-h-0 flex-1 flex-col">
-            <div className="relative flex min-h-0 flex-1 flex-col">
-              {/* The sheet's one pill at its foot, clear of what floats there (R34, Songscription's):
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+              {preview ? (
+                <p className="shrink-0 pt-4 text-center text-sm font-semibold text-muted-foreground">
+                  {t('rail.preview')}
+                </p>
+              ) : null}
+              <div className="relative flex min-h-0 flex-1 flex-col">
+                {/* The sheet's one pill at its foot, clear of what floats there (R34, Songscription's):
                 the layout, and in Page view the canvas's zoom beside it; on a phone held upright
                 the layout is the gear's View's, the zoom alone. */}
-              <SheetToolsContext value={panel ? <SheetLayoutTools /> : null}>
-                <div className="min-h-0 flex-1">{music}</div>
-              </SheetToolsContext>
-              {editor.view.layout === 'page' || !panel ? null : (
-                <SheetPill covered={{ bottom: below + GAP }}>
-                  <SheetLayoutTools />
-                </SheetPill>
-              )}
-              {/* What floats over the music (ADR 0115): above it, only its own controls taking a touch. */}
-              <div className="pointer-events-none absolute inset-0 z-30">
-                {/* Go to bar's card, hung under the sheet's head (⌘G). */}
-                <GoToBar />
-                {/* A change that could not be saved, said at the sheet's head. */}
-                <div className="absolute inset-x-0 top-2 flex justify-center px-2">
-                  <div className="pointer-events-auto w-full max-w-md">
-                    <UnsavedNotice />
+                <SheetToolsContext value={panel && !rail ? <SheetLayoutTools /> : null}>
+                  <div className="min-h-0 flex-1">{music}</div>
+                </SheetToolsContext>
+                {editor.view.layout === 'page' || !panel || rail ? null : (
+                  <SheetPill covered={{ bottom: below + GAP }}>
+                    <SheetLayoutTools />
+                  </SheetPill>
+                )}
+                {/* What floats over the music (ADR 0115): above it, only its own controls taking a touch. */}
+                <div className="pointer-events-none absolute inset-0 z-30">
+                  {/* Go to bar's card, hung under the sheet's head (⌘G). */}
+                  <GoToBar />
+                  {/* A change that could not be saved, said at the sheet's head. */}
+                  <div className="absolute inset-x-0 top-2 flex justify-center px-2">
+                    <div className="pointer-events-auto w-full max-w-md">
+                      <UnsavedNotice />
+                    </div>
                   </div>
-                </div>
-                <div
-                  ref={foot}
-                  data-hidden={footShown ? undefined : true}
-                  inert={!footShown}
-                  // The selection's commands, or a take's strip, at the sheet's foot (ADR 0115).
-                  className="absolute inset-x-0 bottom-0 flex justify-center px-1 pb-2 transition-[opacity,translate] duration-200 ease-out data-hidden:translate-y-2 data-hidden:opacity-0 motion-reduce:transition-none landscape-phone:pb-1"
-                >
-                  <div className="flex shrink-0 flex-col items-center gap-2">
-                    <SelectionActions />
-                    {idle ? null : (
-                      <div className="pointer-events-auto">
-                        <RecordingBar />
-                      </div>
-                    )}
+                  <div
+                    ref={foot}
+                    data-hidden={footShown ? undefined : true}
+                    inert={!footShown}
+                    // The selection's commands, or a take's strip, at the sheet's foot (ADR 0115).
+                    className="absolute inset-x-0 bottom-0 flex justify-center px-1 pb-2 transition-[opacity,translate] duration-200 ease-out data-hidden:translate-y-2 data-hidden:opacity-0 motion-reduce:transition-none landscape-phone:pb-1"
+                  >
+                    <div className="flex shrink-0 flex-col items-center gap-2">
+                      <SelectionActions />
+                      {idle ? null : (
+                        <div className="pointer-events-auto">
+                          <RecordingBar />
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
+              {rail ? (
+                preview ? null : (
+                  <EditorKeyboard edge="right" />
+                )
+              ) : panel ? (
+                <EditorKeyboard edge={right ? 'left' : 'right'} />
+              ) : null}
             </div>
-            {panel ? <EditorKeyboard edge={right ? 'left' : 'right'} /> : null}
+            {panel || typing ? null : (
+              // The palette docked under the sheet, over the keys (R34, as the keys dock).
+              <PaletteSheet folded={folded} onFold={fold} />
+            )}
+            {typing ? (
+              // The field's slim bar stands over the phone's own keyboard, where the palette was.
+              <KeyboardAnchor ref={setDocked} />
+            ) : null}
           </div>
-          {panel || typing ? null : (
-            // The palette docked under the sheet, over the keys (R34, as the keys dock).
-            <PaletteSheet folded={folded} onFold={fold} />
-          )}
-          {typing ? (
-            // The field's slim bar stands over the phone's own keyboard, where the palette was.
-            <KeyboardAnchor ref={setDocked} />
-          ) : null}
+          {/* Under the unfolded palette the keys step aside, as Flat's (owner, 2026-11-15). */}
+          {panel ? null : <EditorKeyboard stepAside={!typing && !folded} />}
         </div>
-        {/* Under the unfolded palette the keys step aside, as Flat's (owner, 2026-11-15). */}
-        {panel ? null : <EditorKeyboard stepAside={!typing && !folded} />}
-      </div>
+      </CanvasZoomHost>
       <FieldDocked value={typing}>
         <OpenField anchor={typing ? docked : anchor} />
       </FieldDocked>
       <TakesPage />
-      <EditorGear draft={draft} own={own} />
+      <EditorGear
+        draft={draft}
+        own={own}
+        onExport={() => setExporting(true)}
+        onPrint={() => setPrinting(true)}
+      />
+      <SongExportSheet piece={exporting ? (own ?? null) : null} onOpenChange={setExporting} />
+      {printing ? <EditorPrint onDone={() => setPrinting(false)} /> : null}
     </>
   )
 }

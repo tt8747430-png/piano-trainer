@@ -223,25 +223,16 @@ describe('Settings › Score view, the view shown’s own (ADR 0108, R29)', () =
     expect(settingsStore.getState().scoreView.layout).toBe('panorama')
   })
 
-  it('holds Diagrams’ own: its Mode, then its Lyrics, and nothing of the sheet music’s', async () => {
+  it('holds Diagrams’ own: its Beat strip and Lyrics line, and nothing of the sheet music’s', async () => {
     const user = userEvent.setup()
     const { settingsStore } = await savedAs('diagrams', '/play/silent')
     const page = await openDisplay(user)
     expect(groupsOf(page)).toEqual(['Diagrams'])
     const diagrams = within(page).getByRole('region', { name: 'Diagrams' })
-    const mode = within(diagrams).getByRole('radiogroup', { name: 'Mode' })
-    expect(segmentsOf(mode)).toEqual(['Animated', 'Summary'])
-    expect(within(mode).getByRole('radio', { name: 'Animated' })).toBeChecked()
-    switchesAre(diagrams, 'Lyrics')
+    switchesAre(diagrams, 'Beat strip', 'Lyrics line')
     expect(within(page).queryByRole('radiogroup', { name: 'Layout' })).not.toBeInTheDocument()
-    await user.click(within(mode).getByRole('radio', { name: 'Summary' }))
-    expect(settingsStore.getState().scoreView.diagrams).toBe('summary')
-    await user.click(within(diagrams).getByRole('button', { name: 'About Mode' }))
-    expect(
-      await screen.findByText(
-        'Animated: the chord sounding and the next, moving with the music. Summary: the song’s chords all at once, the one sounding marked.',
-      ),
-    ).toBeInTheDocument()
+    await user.click(within(diagrams).getByRole('switch', { name: 'Beat strip' }))
+    expect(settingsStore.getState().scoreView.diagramsStrip).toBe(false)
   })
 
   it('holds Chords over lyrics’ own: its text size and its diagrams pinned', async () => {

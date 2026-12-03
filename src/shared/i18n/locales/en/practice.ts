@@ -1067,7 +1067,6 @@ export const practice = {
       voicings: { led: 'Voice-led', block: 'Block' },
       relaid: 'Laid out in {{meter}}',
       // MIDI's page and popover: how to connect a keyboard while none is (the board's MIDI77).
-      connectHow: 'Plug in a keyboard by USB or pair it by Bluetooth, then press a key.',
       follow: 'Follow a MIDI arranger',
     },
   },

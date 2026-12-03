@@ -6,6 +6,7 @@ import {
   type AudioOutput,
   type LiveEvent,
   type NoteOutput,
+  type Room,
   type SoundGain,
 } from './types'
 
@@ -30,6 +31,8 @@ export interface FakeAudio extends AudioOutput {
   /** The keyboard's speaker the notes are sent to; null: the browser. */
   readonly notesOut: NoteOutput | null
   readonly loadedRecordings: readonly string[]
+  /** The room everything sounds in now. */
+  readonly heardIn: Room
   readonly recordings: readonly {
     readonly src: string
     readonly play: RecordingPlay
@@ -48,6 +51,7 @@ export function createFakeAudio(): FakeAudio {
   const recordings: { src: string; play: RecordingPlay; volume?: () => number }[] = []
   const voice: LiveEvent[] = []
   let notesOut: NoteOutput | null = null
+  let room: Room = 'off'
   const keys = createSoundingKeys({ now: () => clock })
   const live = createLiveVoice({ strike() {}, silence() {}, changed: keys.setLive })
   return {
@@ -84,6 +88,9 @@ export function createFakeAudio(): FakeAudio {
     },
     // The fake renders nothing: an export says it could not make the audio.
     bounce: () => Promise.resolve(null),
+    room(next) {
+      room = next
+    },
     loadRecording(src) {
       loadedRecordings.push(src)
     },
@@ -118,6 +125,9 @@ export function createFakeAudio(): FakeAudio {
     },
     get notesOut() {
       return notesOut
+    },
+    get heardIn() {
+      return room
     },
     get loadedRecordings() {
       return loadedRecordings

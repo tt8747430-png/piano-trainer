@@ -12,19 +12,17 @@ export const player = {
     slower: 'Slower',
     faster: 'Faster',
   },
-  // The bar's More (ADR 0108, 0107): a piece's information and its sections as sheets, Share as the
-  // song page's, Print, the music as a MIDI file (with a recording, at a fixed tempo or time aligned
-  // to it).
+  // The phone gear's More (ADR 0108, 0107): Share as the song page's, Print, Export.
   more: 'More',
-  sections: {
-    title: 'Sections',
-  },
   print: 'Print',
   // The Player's views of the music (ADR 0108), Pick your view's (R29); each names its own part of the
   // screen.
   // The menu beside the song's head in the Player's settings, named as the View menu is.
   songMenu: 'Song',
   views: {
+    title: 'Views',
+    options: '{{view}} options',
+    onThePage: 'On the page',
     backToPlayhead: 'Back to the music',
     pick: 'Pick your view',
     done: 'Done',
@@ -36,23 +34,16 @@ export const player = {
     grid: 'Grid',
     // The tools row's View, named by the view shown (ADR 0108).
     shown: 'View: {{view}}',
-    // Diagrams' own (ADR 0108, Chordify's "Diagram view mode").
-    // Chords over lyrics' own (ADR 0108, Chordify's view settings).
-    pinned: {
-      label: 'Diagrams pinned',
-      about: 'The song’s chords as diagrams in a row under the beats, the one sounding marked',
-    },
-    textSize: { label: 'Text size', smaller: 'Smaller text', larger: 'Larger text' },
+    // Each view's options, as the View panel names them (ADR 0108).
+    beatStrip: 'Beat strip',
+    lyricsLine: 'Lyrics line',
+    chordDiagrams: 'Chord diagrams',
+    textSize: { label: 'Text size', small: 'Small', medium: 'Medium', large: 'Large' },
     // Why the words' switch is greyed (ADR 0108).
     noWords: 'The music has no words',
     barsPerRow: 'Bars per row',
-    mode: {
-      label: 'Mode',
-      animated: 'Animated',
-      summary: 'Summary',
-      about:
-        'Animated: the chord sounding and the next, moving with the music. Summary: the song’s chords all at once, the one sounding marked.',
-    },
+    bars_one: '{{count}} bar',
+    bars_other: '{{count}} bars',
   },
   // The row of tools under the Player's bar (ADR 0108), as a screen reader names it.
   foot: { label: 'Practice tools' },
@@ -69,6 +60,26 @@ export const player = {
     difficulty: 'Difficulty {{n}} of 3',
     levels: 'Level',
     alreadySimple: 'Its chords are already simple',
+  },
+  // The song's versions in the rail's Versions panel (R74, VERPANEL): its own and the learner's.
+  versions: {
+    more: '{{name}}: more',
+    default: 'Default',
+    new: 'New version',
+    rename: 'Rename…',
+    setDefault: 'Set as default',
+    delete: 'Delete version',
+    renameTitle: 'Rename version',
+    name: 'Version name',
+    save: 'Save',
+    asWritten: 'As written',
+    lead: 'Melody, chords and words',
+    withAccompaniment: 'With accompaniment',
+    copyName: '{{name}} {{n}}',
+    made: 'New version from {{name}}',
+    opensFirst: '{{name}} opens first now',
+    deleted: '{{name}} deleted',
+    renamed: 'Renamed to {{name}}',
   },
   tuner: {
     title: 'Tuner',
@@ -362,6 +373,9 @@ export const player = {
     ranges: { chord: 'Fit the chord', two: '2 octaves', four: '4 octaves' },
     // The Player's Range (its Piano sheet, the canvas's): the song's keys, or a keyboard's span.
     songRanges: { song: 'Fit the song', '61': '61 keys', '76': '76 keys', '88': '88 keys' },
+    piano: 'Piano',
+    // The band's Labels on a laptop (PlayerDesk's Piano keys popover): `keyboard.namedKeys`.
+    named: { c: 'C only', all: 'All notes', none: 'None' },
     labels: 'Labels',
     label: {
       names: 'Note names',
@@ -370,6 +384,70 @@ export const player = {
       fingers: 'Fingers',
       none: 'None',
     },
+  },
+  // The Audio panel (R74, the board's AUDPANEL; Flat's Audio): the room, then each part's level.
+  audio: {
+    room: 'Room',
+    rooms: { off: 'Off', studio: 'Studio', hall: 'Hall', cathedral: 'Cathedral' },
+    volume: 'Volume',
+    master: 'Master volume',
+    solo: 'Solo {{part}}',
+    mute: 'Mute {{part}}',
+    level: '{{part}} volume',
+  },
+  // The Player's band (R74, PlayerDesk's): its transport, Playback options and Transpose.
+  rail: {
+    notation: 'Notation',
+    instruments: 'Instruments',
+    layout: 'Layout',
+    preview: 'Preview of your score',
+    versions: 'Versions',
+    view: 'View',
+    audio: 'Audio',
+    search: 'Search',
+    shortcuts: 'Shortcuts',
+  },
+  band: {
+    mode: 'Mode',
+    listen: 'Listen',
+    wait: 'Wait',
+    speed: 'Playback speed',
+    slower: 'Slower',
+    faster: 'Faster',
+    metronome: { countIn: 'Metronome: count-in', on: 'Metronome: on', off: 'Metronome: off' },
+    transpose: 'Transpose',
+    semitones: 'Semitones',
+    down: 'Down a semitone',
+    up: 'Up a semitone',
+    key: 'Key',
+    backTo: 'Back to {{key}}',
+    loop: 'Loop',
+    stopLoop: 'Stop looping',
+    play: 'Play',
+    pause: 'Pause',
+    menu: 'The song’s menu: {{name}}',
+    recordings: 'Recordings',
+    credits: 'Credits',
+  },
+  history: {
+    title: 'Version history',
+    // The band's clock: when the song was last saved (the boards' HISTBTN).
+    saved: 'Saved {{when}}',
+    open: 'Version history: saved {{when}}',
+    close: 'Close version history',
+    restore: 'Restore this version',
+    current: 'Current',
+    moments: 'Saved moments',
+    today: 'Today at {{time}}',
+    todayInline: 'today at {{time}}',
+    added_one: '+{{count}} note',
+    added_other: '+{{count}} notes',
+    removed_one: '−{{count}} note',
+    removed_other: '−{{count}} notes',
+    changed: 'Chords changed',
+    created: 'Created',
+    restored: 'Restored {{when}}',
+    said: 'Restored the version of {{when}}',
   },
   practiceSheet: {
     tempo: 'Tempo',
@@ -408,19 +486,20 @@ export const player = {
   },
   // The Player's shortcuts, as the sheet lists them.
   shortcuts: {
-    group: 'Player',
+    group: 'Playback',
     playStop: 'Play or stop',
     back: 'A step back',
     next: 'A step forward',
     faster: 'Listen 5% faster',
     slower: 'Listen 5% slower',
-    loop: 'Loop the bar, or remove the loop',
-    start: 'Back to the first bar',
+    loop: 'Loop',
+    start: 'Go to start',
     reachBack: 'Loop a bar further back, or one less',
     reachNext: 'Loop a bar further on, or one less',
     reachStart: 'Loop to the first bar',
     reachEnd: 'Loop to the last bar',
     close: 'Remove the loop, or close',
+    panels: 'Panels',
   },
   loop: 'Loop',
   // The transport's Loop while bars are looped: named by them, a tap removes the loop (its boards).

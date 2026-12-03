@@ -6,7 +6,19 @@ export const common: LocaleResources['common'] = {
   progressGroup: 'Ваш прогресс',
   back: 'Назад',
   undo: 'Отменить',
-  editMode: { label: 'Режим', play: 'Играть', editing: 'Правка', edit: 'Изменить', done: 'Готово' },
+  versionHistory: {
+    title: 'История версий',
+    saved: 'Сохранено {{when}}',
+    label: 'История версий: сохранено {{when}}',
+  },
+  editMode: {
+    label: 'Режим',
+    play: 'Играть',
+    practice: 'Практика',
+    editing: 'Правка',
+    edit: 'Изменить',
+    done: 'Готово',
+  },
   nav: {
     label: 'Основная навигация',
     songs: 'Песни',
@@ -130,10 +142,6 @@ export const common: LocaleResources['common'] = {
       label: 'Правая педаль — удерживайте или коснитесь, чтобы зафиксировать',
     },
   },
-  keysWindow: {
-    move: 'Переместить клавиатуру',
-    hint: 'Перетащите, чтобы переместить клавиатуру · двойное нажатие — вернуть на место',
-  },
   keyboardTools: {
     short: { keys: '2D', hands: '3D', off: 'Выкл.' },
     keyboard: 'Клавиатура',
@@ -142,6 +150,16 @@ export const common: LocaleResources['common'] = {
     typing: 'Играть на клавиатуре компьютера',
     typingNote: 'Буквенные клавиши играют на экранной клавиатуре.',
     typingHint: 'Z и X сдвигают октаву · Пробел держит правую педаль',
+  },
+  actSearch: {
+    title: 'Поиск действия',
+    placeholder: 'Найти действие или инструмент',
+    suggested: 'Предложено',
+    found: 'Действия',
+    none: 'Нет действия «{{query}}»',
+    choose: '↑↓ выбрать',
+    do: 'Enter выполнить',
+    close: 'Esc закрыть',
   },
   shortcuts: {
     title: 'Горячие клавиши',
@@ -168,6 +186,9 @@ export const common: LocaleResources['common'] = {
     denied: 'Доступ к MIDI запрещён.',
     unsupported: 'Этот браузер не может подключить MIDI-клавиатуру.',
     off: 'MIDI-вход выключен.',
+    connectHow: 'Подключите клавиатуру по USB или Bluetooth и нажмите любую клавишу.',
+    none: 'Нет',
+    soundFromApp: 'Звук из приложения',
   },
   recorderSettings: {
     click: 'Метроном при записи',

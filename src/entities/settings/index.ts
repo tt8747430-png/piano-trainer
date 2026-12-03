@@ -18,13 +18,12 @@ export {
   INTERVAL_SPEEDS,
   PROGRESSION_VOICINGS,
   DEFAULT_SCORE_VIEW,
-  DIAGRAMS_MODES,
   MUSIC_VIEWS,
+  TEXT_PERCENT,
   TEXT_SIZES,
   GRID_BARS,
   type TextSize,
   type GridBars,
-  type DiagramsMode,
   type MusicView,
   type ScoreViewSettings,
   type EditingSettings,
@@ -56,9 +55,6 @@ export {
   type TunerSettings,
   DEFAULT_SCALE_STAFF,
   type ScaleStaffSettings,
-  type KeysWindow,
-  type KeysWindows,
-  type KeysScreenSize,
 } from './model/types'
 export { resolveTheme } from './model/resolve-theme'
 export {
@@ -78,7 +74,6 @@ export {
   selectTuner,
   selectScoreView,
   selectKeyboard,
-  selectKeysWindow,
   selectLocale,
   selectOtherHand,
   selectPlayback,

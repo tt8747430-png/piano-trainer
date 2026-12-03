@@ -1053,7 +1053,6 @@ export const practice: LocaleResources['practice'] = {
       voicings: { led: 'Плавное', block: 'Блоками' },
       relaid: 'Переписано в размере {{meter}}',
       // MIDI's page and popover: how to connect a keyboard while none is (the board's MIDI77).
-      connectHow: 'Подключите клавиатуру по USB или Bluetooth и нажмите любую клавишу.',
       follow: 'Следовать за MIDI-аранжировщиком',
     },
   },

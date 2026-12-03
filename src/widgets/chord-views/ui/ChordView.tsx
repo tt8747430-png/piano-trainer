@@ -1,6 +1,6 @@
 import type { ScoreHeader } from '@/entities/piece'
 import { useMemo } from 'react'
-import type { DiagramsMode, MusicView, TextSize } from '@/entities/settings'
+import type { MusicView, TextSize } from '@/entities/settings'
 import {
   beatGroupFrom,
   playedBeatCells,
@@ -18,7 +18,7 @@ import { GridView } from './GridView'
 
 /**
  * The Player's music as one of its chord views (ADR 0108), shown only for music with chord symbols
- * (ADR 0108): Chords over lyrics, Diagrams (in its mode, ADR 0108) or the Grid, each following the
+ * (ADR 0108): Chords over lyrics, Diagrams or the Grid, each following the
  * cursor a beat at a time (`useBeat`: Listen's clock while it plays, else the beat the cursor stands
  * on) and taking it to the beat tapped, the beat group there or the next (`jumpToBeatGroup`, which
  * sounds it while nothing plays). A chord tapped anywhere, a chip, a diagram, a card, a beat, takes
@@ -35,7 +35,8 @@ export function ChordView({
   loop,
   onLoopChange,
   words,
-  mode,
+  diagramsStrip,
+  lyricsStrip,
   pinned,
   textSize,
 }: {
@@ -50,10 +51,12 @@ export function ChordView({
   loop: BarRange | null
   /** The loop dragged by a grip to other bars. */
   onLoopChange: (loop: BarRange) => void
-  /** The View's Lyrics: the Diagrams view's line sung, the Grid's words under its beats. */
+  /** The View's Lyrics: the Diagrams view's line sung under its strip (its Lyrics line). */
   words: boolean
-  /** How Diagrams shows the chords: the one sounding and the next, or the song's all at once. */
-  mode: DiagramsMode
+  /** Diagrams' beat strip under its chords (the View panel's Beat strip). */
+  diagramsStrip: boolean
+  /** Chords over lyrics' beat strip over its words (the View panel's Beat strip). */
+  lyricsStrip: boolean
   /** Chords over lyrics' chord diagrams pinned under its strip (ADR 0108). */
   pinned: boolean
   /** Chords over lyrics' words and chords, as a percent of their own size. */
@@ -80,7 +83,6 @@ export function ChordView({
       headings={headings}
       beat={beat}
       loop={loop}
-      words={words}
       playing={practice.state.playing}
       onBeat={go}
       onLoop={onLoopChange}
@@ -95,6 +97,7 @@ export function ChordView({
       beat={beat}
       written={span.written}
       loop={loop}
+      strip={lyricsStrip}
       pinned={pinned}
       textSize={textSize}
       playing={practice.state.playing}
@@ -112,7 +115,7 @@ export function ChordView({
       span={span}
       loop={loop}
       words={words}
-      mode={mode}
+      strip={diagramsStrip}
       onGo={go}
       onLoop={onLoopChange}
     />

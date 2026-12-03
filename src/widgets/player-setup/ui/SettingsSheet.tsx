@@ -1,7 +1,8 @@
-import { useState, type ReactElement, type ReactNode } from 'react'
+import { use, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BackButton,
+  RailPanel,
   RowButton,
   RowLink,
   Sheet,
@@ -10,7 +11,12 @@ import {
   type Paint,
 } from '@/shared/ui'
 import { SetupTrigger } from './SetupTrigger'
-import { useSettingsExtras, type SettingsAct, type SettingsRow } from './setup-extras'
+import {
+  SettingsPanelContext,
+  useSettingsExtras,
+  type SettingsAct,
+  type SettingsRow,
+} from './setup-extras'
 
 /**
  * Where each page's row stands (R32, R36): by what a pianist reaches for most, the score's look
@@ -103,6 +109,41 @@ export function SettingsSheet({
     page === 'main'
       ? t('settingsPage.open')
       : (extra?.label ?? inner?.title ?? t('settingsPage.open'))
+  const panel = use(SettingsPanelContext)
+  const back =
+    page === 'main' ? undefined : extra ? (
+      <BackButton onClick={() => onPage('main')} />
+    ) : inner ? (
+      <BackButton onClick={inner.onBack} />
+    ) : undefined
+  // On a laptop the rail's panel (R74): the music's own choices and its pages, each pushed in the panel
+  // with Back; how the Player works is the View's and the Audio's, the acts the name's menu.
+  if (panel)
+    return (
+      <RailPanel title={page === 'main' ? panel.title : title} back={back} onFold={panel.onFold}>
+        {page === 'main' ? (
+          <>
+            {children}
+            {music.length > 0 ? (
+              <SettingsGroup flush>
+                {music.map(({ id, label, icon, value }) => (
+                  <RowButton
+                    key={id}
+                    title={label}
+                    value={value}
+                    icon={icon}
+                    paint={PAGE_PAINT[id] ?? 'sky'}
+                    onClick={() => onPage(id)}
+                  />
+                ))}
+              </SettingsGroup>
+            ) : null}
+          </>
+        ) : (
+          (inner?.content ?? null)
+        )}
+      </RailPanel>
+    )
   return (
     <Sheet
       hung="score-bar"
@@ -113,16 +154,7 @@ export function SettingsSheet({
       }}
     >
       <SetupTrigger />
-      <SheetContent
-        title={title}
-        back={
-          page === 'main' ? undefined : extra ? (
-            <BackButton onClick={() => onPage('main')} />
-          ) : inner ? (
-            <BackButton onClick={inner.onBack} />
-          ) : undefined
-        }
-      >
+      <SheetContent title={title} back={back}>
         {page === 'main' ? (
           <div className="flex flex-col gap-5">
             {head}

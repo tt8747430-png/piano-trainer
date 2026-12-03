@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
-import { useElementSize, useLatestCallback, type SheetView } from '@/shared/lib'
+import { useElementSize, useLatestCallback, type SheetLayout } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { noteIds, type ScoreAnnotation, type StaffId } from '@/shared/lib/notation'
 import type { PieceLayout, ScoreHeader } from '@/entities/piece'
@@ -23,7 +23,7 @@ import { useSheetScore } from './use-sheet-score'
  * that sings them (ADR 0097), the staves hidden (ADR 0097).
  */
 export interface SheetViewChoice {
-  readonly layout: SheetView
+  readonly layout: SheetLayout
   readonly chordNames: boolean
   readonly lyrics: boolean
   readonly hidden: readonly StaffId[]
@@ -101,6 +101,7 @@ export function SheetMusic({
   clock,
   cursor = true,
   loop,
+  washed,
   playing = false,
   fingers,
   names,
@@ -138,6 +139,8 @@ export function SheetMusic({
   /** Whether the playhead is drawn at all: the Player's settings may say none (B7). */
   cursor?: boolean
   loop: BarRange | null
+  /** Bars washed in honey, the piece's from 0: what a saved moment changed (Version history). */
+  washed?: readonly number[] | undefined
   /** Whether the music plays (or waits on the keys): the playhead is shown in a loop then. */
   playing?: boolean
   fingers: boolean
@@ -228,12 +231,9 @@ export function SheetMusic({
       ? { staff: here.staff, from: here.tick, to: here.tick + 1, midi: here.midi }
       : undefined
   }, [loop, performance, here])
-  // While the loop stands chosen and nothing moves, the loop is the mark, the playhead out of sight
-  // (ADR 0096). Playing, or stepped on since, the playhead is where the music is.
-  const loopKey = loop ? `${loop.first}-${loop.last}` : ''
-  const [resting, setResting] = useState({ loop: loopKey, at: current })
-  if (resting.loop !== loopKey) setResting({ loop: loopKey, at: current })
-  const playheadShown = cursor && (!loop || playing || current !== resting.at)
+  // The playhead while the music plays and where a pause left it; at rest at the song's start, none
+  // (the boards' PLAYHEAD).
+  const playheadShown = cursor && (playing || current > 0)
   // Each judged head's verdict by its engraved id: a shape beside each (R34, Second Cue Rule).
   const heads = useMemo(
     () => (verdicts ? verdictHeads(noteIds(score), verdicts) : undefined),
@@ -263,6 +263,7 @@ export function SheetMusic({
           current={current}
           clock={clock}
           loop={loop}
+          washed={washed}
           fingers={fingers}
           names={names}
           positions={positions}
@@ -320,6 +321,7 @@ export function SheetMusic({
                   current={current}
                   clock={clock}
                   loop={loop}
+                  washed={washed}
                   playheadShown={playheadShown}
                   onJump={onJump}
                   onPick={onPick}

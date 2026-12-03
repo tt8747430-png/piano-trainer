@@ -42,6 +42,7 @@ export { LearnedBadge } from './LearnedBadge'
 export { PAGE_TILES, type Tile } from './page-tiles'
 export { ScaleIcon } from './icons/ScaleIcon'
 export { KeysIcon } from './icons/KeysIcon'
+export { SoloIcon } from './icons/SoloIcon'
 export { FilterIcon } from './icons/FilterIcon'
 export { LessonIcon } from './icons/LessonIcon'
 export { SelectionBarIcon } from './icons/SelectionBarIcon'
@@ -55,7 +56,7 @@ export {
   SpeedDial,
   SpeedDialAction,
 } from './FloatingActions'
-export { ActionMenu, type MenuAction } from './ActionMenu'
+export { ActionMenu, type MenuAction, type MenuItem, type MenuSubmenu } from './ActionMenu'
 export { NewDial, NewMenu } from './NewActions'
 export { ActionRow } from './ActionRow'
 export { DangerGroup, DangerRow } from './DangerGroup'
@@ -151,10 +152,12 @@ export { LeadSymbol, symbolLetters } from './LeadSymbol'
 export { SheetLayoutPicker } from './SheetLayoutPicker'
 export { SheetPill } from './SheetPill'
 export { SheetToolsContext } from './sheet-tools'
+export { CanvasZoomHost, type CanvasZoom } from './canvas-zoom'
 export { PictureTiles } from './PictureTiles'
 export { Sheet, SheetContent, SheetTrigger, standAt } from './Sheet'
 export { useClearsToast } from './use-clears-toast'
 export { SettingsWindow } from './SettingsWindow'
+export { PanelFold, PanelField } from './PanelFold'
 export { PanelPopover } from './PanelPopover'
 export { MakeSheet } from './MakeSheet'
 export { SettingField } from './SettingField'
@@ -171,9 +174,9 @@ export { TypedField } from './TypedField'
 export { PageCanvas } from './PageCanvas'
 export { SheetPage } from './SheetPage'
 export { LINES_HEAD, SheetTitle, type TitlePlace } from './SheetTitle'
-export { SheetCredits } from './SheetCredits'
+export { PageCredits, SheetCredits } from './SheetCredits'
 export { useCreditLine } from './use-credit-line'
-export { creditsRoom, hasCredits, type SheetCreditLines } from './sheet-credits'
+export { hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
 export { useCanvasReveal } from './canvas-reveal'
 export { useSameWhileEqual } from './use-same-while-equal'
 export { FilterChips, type FilterChipOn } from './FilterChips'
@@ -202,6 +205,8 @@ export {
   Band,
   BandButton,
   BandClose,
+  BandHistory,
+  BandModes,
   BandOptions,
   BandPill,
   BandTransport,
@@ -210,5 +215,6 @@ export {
 } from './Band'
 export { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './PhoneBand'
 export { PhonePage } from './PhonePage'
+export { ActSearch, type SearchedAct } from './ActSearch'
 export { Rail, RailButton, RailPanel } from './Rail'
 export { MetronomeIcon } from './icons/MetronomeIcon'

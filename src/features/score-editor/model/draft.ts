@@ -155,7 +155,7 @@ export interface Draft {
 }
 
 /** A hand's note as the Player plays it, on the piece's timeline, cut at `end` (its bar's). */
-const playedNote = (n: Performance['notes'][number], end: Tick): DraftNote => ({
+export const playedNote = (n: Performance['notes'][number], end: Tick): DraftNote => ({
   midi: n.midi,
   spelled: n.spelled,
   startTick: n.startTick,

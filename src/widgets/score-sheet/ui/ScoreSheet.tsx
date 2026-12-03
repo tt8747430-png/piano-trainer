@@ -3,7 +3,13 @@ import { useTranslation } from 'react-i18next'
 import { staffScale, useStaffNames, useStaffTitle } from '@/entities/piece'
 import { barAt, barsOf, type Draft, type Layer } from '@/features/score-editor'
 import { PAGE, paginate, PRINT_SCALE, useElementSize, type SheetView } from '@/shared/lib'
-import { creditsRoom, PageCanvas, SheetPage, useSameWhileEqual, type TitlePlace } from '@/shared/ui'
+import {
+  PageCanvas,
+  pageHeadRoom,
+  SheetPage,
+  useSameWhileEqual,
+  type TitlePlace,
+} from '@/shared/ui'
 import { lineLead, measureWidths, notate, type StaffId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { labelRow, scoreHeight, useStaffLabels, versesOf } from '@/shared/ui/score'
@@ -24,17 +30,6 @@ const LINE_GAP = 16
 const ACROSS_GAP = 8
 /** A line across measured this much taller or shorter than before is fitted again; less is not. */
 const HEIGHT_CHANGE = 0.02
-/** The title's room over the first page's first line, for dealing lines onto pages. */
-const TITLE_ROOM = 52
-/**
- * The staff's size down the screen (ADR 0087), as LilyPond sets a staff size per paper: full from a
- * sheet this wide, smaller on a phone, so a line holds more than a bar, never under `least`.
- */
-const SCROLL_SCALE = { full: 600, least: 0.72 } as const
-
-/** The staff's size on a sheet this wide, down the screen. */
-const scrollScale = (width: number) =>
-  width > 0 ? Math.min(1, Math.max(SCROLL_SCALE.least, width / SCROLL_SCALE.full)) : 1
 
 type PageItem = { readonly kind: 'title' } | { readonly kind: 'line'; readonly sheet: LineSheet }
 
@@ -62,9 +57,9 @@ function blocksOf(page: readonly PageItem[]): PageItem[][] {
 }
 
 /**
- * The editor's sheet (ADR 0096), as `view` lays it out: its title at its head (ADR 0114);
- * the piece down the screen, each chart line a system of its staves; the same on A4 pages as it will
- * print, its title on the first; or all of it as one line across. Over each line its labels' row, as
+ * The editor's sheet (ADR 0096), as `view` lays it out: its title at its head (ADR 0114); on A4 pages
+ * as it will print (the boards' `A4PAGE`), each chart line a system of its staves, the title and
+ * credits on the first and its copyright at its foot; or all of it as one line across. Over each line its labels' row, as
  * the Player's: its first bar's number, a section's name at its first bar (ADR 0097), the tempo and
  * the chord symbols; the caret on its layer's staff; while Play plays, the playhead apart from it
  * (ADR 0096). A line is drawn again only when what it shows changes.
@@ -87,7 +82,7 @@ export function ScoreSheet({
   fingers = false,
   edit,
   hidden = NO_STAVES,
-  view = 'vertical',
+  view = 'page',
   title: heading,
   room,
   covered,
@@ -160,15 +155,13 @@ export function ScoreSheet({
   view?: SheetView
   /**
    * The piece's title as the page prints it, its heading (ADR 0114), where it is printed: at the head
-   * of the first page, of the lines down the screen, or of the line across.
+   * of the first page, or of the line across.
    */
   title: (place: TitlePlace) => ReactNode
 }) {
   const { t } = useTranslation('editor')
   const [sheetsOf] = useState(createLineSheets)
   const across = view === 'panorama'
-  const box = useRef<HTMLElement>(null)
-  const { width } = useElementSize(box)
   // Pages as they print, on a canvas that zooms them to the screen (ADR 0096): laid out alike on any.
   const pages = view === 'page'
   // The piece's music whole, for each bar's width: lines are cut by width, as an engraver cuts them.
@@ -211,35 +204,27 @@ export function ScoreSheet({
   )
   const titleBox = useRef<HTMLDivElement>(null)
   const { height: titleHeight } = useElementSize(titleBox)
-  // A whole system in the height the sheet is seen in, where it is short (a phone on its side); a
-  // line across under its title, as engraved, never under the keys.
+  // The line across under its title, a whole system in the height the sheet is seen in, as engraved,
+  // never under the keys.
   const fit =
-    room && room > 0
-      ? across
-        ? lineFit({
-            room: room - titleHeight - ACROSS_GAP,
-            staves,
-            chordNames,
-            verses,
-            natural: acrossHeight,
-          })
-        : lineFit({ room, staves, chordNames, verses })
+    across && room && room > 0
+      ? lineFit({
+          room: room - titleHeight - ACROSS_GAP,
+          staves,
+          chordNames,
+          verses,
+          natural: acrossHeight,
+        })
       : 1
-  // The score's own staff size (ADR 0114) over the size the sheet gives it; a short sheet's fit
-  // still holds a whole system.
-  const size = staffScale(draft.layout)
-  const sized = pages ? PRINT_SCALE * size : Math.min(fit, scrollScale(width) * size)
+  // A page's lines at the print size, the score's own staff size over it (ADR 0114).
+  const sized = PRINT_SCALE * staffScale(draft.layout)
   const widths = useMemo(
     () => (whole ? measureWidths({ ...whole, staves: drawn }, sized, chordNames, labels) : []),
     [whole, drawn, sized, chordNames, labels],
   )
   const lead = whole ? lineLead(whole) : 0
-  // The room a line's bars have, in the engraving's units: the sheet's or the page's, less the clef and key.
-  const roomAcross = pages
-    ? (PAGE.width - 2 * PAGE.margin) / sized - lead
-    : width <= 0
-      ? Infinity
-      : width / sized - lead
+  // The room a page's line has for its bars, in the engraving's units, less the clef and key.
+  const roomAcross = (PAGE.width - 2 * PAGE.margin) / sized - lead
   const sheets = useMemo(
     () => sheetsOf(draft, across ? { across: true } : { room: roomAcross, widths }, lyrics),
     [sheetsOf, draft, across, roomAcross, widths, lyrics],
@@ -304,7 +289,7 @@ export function ScoreSheet({
     const dealt = paginate(
       items,
       (item) =>
-        item.kind === 'line' ? lineHeight(item.sheet) : TITLE_ROOM + creditsRoom(draft.header),
+        item.kind === 'line' ? lineHeight(item.sheet) : pageHeadRoom(draft.header) + LINE_GAP,
       PAGE.height - 2 * PAGE.margin,
       (item) => item.kind !== 'line',
       // A page break before a line's first bar (ADR 0097).
@@ -321,6 +306,7 @@ export function ScoreSheet({
                 label={t('sheet.page', { n: index + 1, of: dealt.length })}
                 // Every page but the last filled to its height (ADR 0087).
                 filled={index < dealt.length - 1}
+                foot={index === 0 ? draft.header?.copyright : undefined}
                 gap={LINE_GAP * scale}
                 blocks={blocksOf(page).map((block) => ({
                   key: block.map(itemKey).join(' '),
@@ -344,28 +330,11 @@ export function ScoreSheet({
     )
   }
 
-  if (across) {
-    return (
-      <LayerNames value={layerName}>
-        <section ref={box} aria-label={t('sheet.label')} className="flex flex-col gap-2">
-          <div ref={titleBox}>{heading('across')}</div>
-          {sheets.map((sheet) => line(sheet, fit, false, onAcross))}
-        </section>
-      </LayerNames>
-    )
-  }
-
-  // The lines down the screen as the Player's are, each section named in its first line's labels.
   return (
     <LayerNames value={layerName}>
-      <section
-        ref={box}
-        aria-label={t('sheet.label')}
-        className="flex flex-col"
-        style={{ gap: LINE_GAP }}
-      >
-        {heading('lines')}
-        {sheets.map((sheet) => line(sheet, sized))}
+      <section aria-label={t('sheet.label')} className="flex flex-col gap-2">
+        <div ref={titleBox}>{heading('across')}</div>
+        {sheets.map((sheet) => line(sheet, fit, false, onAcross))}
       </section>
     </LayerNames>
   )

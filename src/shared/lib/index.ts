@@ -149,6 +149,7 @@ export {
   paginate,
   PRINT_SCALE,
   SHEET_VIEWS,
+  type SheetLayout,
   type SheetView,
 } from './sheet-views'
 export {

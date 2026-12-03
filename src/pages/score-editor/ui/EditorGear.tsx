@@ -1,13 +1,12 @@
 import { Circle } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectScoreView, useSettings } from '@/entities/settings'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import type { Piece } from '@/entities/piece'
 import { MidiControl, useMidiConnection } from '@/features/connect-midi'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { SongExportSheet } from '@/features/song-files'
 import { useKeyName } from '@/shared/i18n'
 import { hasFinePointer, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
@@ -20,7 +19,6 @@ import { usePalettePanel } from '../model/use-palette-panel'
 import { useRecordTake } from '../model/use-record-take'
 import { TAKES_PAGE } from '../model/use-editor-takes'
 import { CreditsPage } from './CreditsPage'
-import { EditorPrint } from './EditorPrint'
 import { EditorTranspose } from './EditorTranspose'
 import { ScorePageBody } from './ScoreSettingsPages'
 
@@ -259,15 +257,17 @@ function PageBody({ page }: { page: Exclude<GearPage, 'main'> }) {
 export function EditorGear({
   draft,
   own,
+  onExport,
+  onPrint,
 }: {
   draft: EditorDraft | undefined
   /** The learner's own song or version, which Export writes. */
   own?: Piece | undefined
+  onExport: () => void
+  onPrint: () => void
 }) {
   const { t } = useTranslation('editor')
   const { account } = useAccount()
-  const [exporting, setExporting] = useState(false)
-  const [printing, setPrinting] = useState(false)
   const { view } = useScoreEditorContext()
   const laptop = useMediaQuery(LAPTOP)
   const page = view.gear ?? 'main'
@@ -303,11 +303,11 @@ export function EditorGear({
               own={own}
               onExport={() => {
                 view.setGear(null)
-                setExporting(true)
+                onExport()
               }}
               onPrint={() => {
                 view.setGear(null)
-                setPrinting(true)
+                onPrint()
               }}
             />
           ) : (
@@ -315,8 +315,6 @@ export function EditorGear({
           )}
         </SheetContent>
       </Sheet>
-      <SongExportSheet piece={exporting ? (own ?? null) : null} onOpenChange={setExporting} />
-      {printing ? <EditorPrint onDone={() => setPrinting(false)} /> : null}
     </>
   )
 }

@@ -15,14 +15,17 @@ const GRAB = 0.35
 
 /**
  * The marks' look (ADR 0096): what is chosen is coloured (the notes themselves, ScoreView's
- * `selected`); a range is a light band of the selection colour; the caret and the playhead a thin
- * line of it, its ends rounded.
+ * `selected`); a range is a light band of the selection colour; the caret a thin line of it, its
+ * ends rounded; the playhead the same line in the sky of a key down, so the page and the keys light
+ * together (the boards' PLAYHEAD).
  */
 export const MARK_CLASS = {
   band: 'rounded-control bg-ring/15',
   line: 'w-0.5 rounded-pill bg-ring',
-  // The loop is the practice's, not a selection: honey, as the Player's boards (a 12% wash).
-  loop: 'bg-honey-ring/12',
+  playhead: 'w-0.5 rounded-pill bg-key-down',
+  // The loop is the practice's, not a selection: honey behind its bars, the notes still ink (the
+  // boards' PLAYHEAD wash, 38%).
+  loop: 'rounded-sm bg-primary/38',
 } as const
 
 export type MarkKind = keyof typeof MARK_CLASS

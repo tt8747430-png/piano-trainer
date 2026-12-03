@@ -1730,7 +1730,7 @@ describe('the score editor', () => {
     expect(screen.getByRole('button', { name: 'Play from here' })).toBeInTheDocument()
   })
 
-  it.each(['vertical', 'page', 'panorama'] as const)(
+  it.each(['page', 'panorama'] as const)(
     'draws the playhead as Play plays, moving with the music, the caret left where it was, %s (ADR 0096)',
     async (layout) => {
       const user = userEvent.setup()

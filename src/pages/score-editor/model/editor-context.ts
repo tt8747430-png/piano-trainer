@@ -24,12 +24,24 @@ export interface ScoreEditorValue {
   readonly takes: EditorTakes
   /** What Play plays while it plays, which the playhead follows (ADR 0096); null while it does not. */
   readonly heard: Heard | null
+  /** The band's transport in Edit: Playback speed (1 the score's tempo), the click, the loop. */
+  readonly transport: {
+    readonly speed: number
+    readonly setSpeed: (speed: number) => void
+    readonly click: boolean
+    readonly setClick: (on: boolean) => void
+    /** Loop on: Play repeats the notes chosen, or the caret's bar. */
+    readonly looping: boolean
+    readonly toggleLoop: () => void
+  }
   readonly actions: {
     readonly dispatch: (action: EditorAction) => void
     /** A key played on the keys, the computer keyboard or MIDI: written at the caret, unless a take records. */
     readonly play: (key: Midi) => void
     /** Play from the caret's bar to the end, or Stop. */
     readonly togglePlay: () => void
+    /** The caret to the first beat (the band's Go to start). */
+    readonly goToStart: () => void
     readonly close: () => void
     /** Closes the notice of a change that could not be saved. */
     readonly dismissUnsaved: () => void

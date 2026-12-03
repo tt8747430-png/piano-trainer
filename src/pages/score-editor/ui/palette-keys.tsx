@@ -17,6 +17,10 @@ const PRESSED = 'aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed
 const TILE =
   'h-12 min-w-12 shrink-0 rounded-control border-0 bg-transparent px-2 text-muted-foreground shadow-none hover:bg-accent hover:text-foreground focus-visible:-outline-offset-3 active:scale-100 landscape-phone:h-11 landscape-phone:min-w-11'
 
+/** A tool in the laptop's toolbar (EditorLaptop's TOOLB 44): ink, 12 round; chosen, white and lifted. */
+const TOOLBAR_TILE =
+  'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 text-foreground shadow-none hover:bg-card/60 active:scale-100 aria-pressed:bg-card aria-pressed:shadow-[0_1px_2px_rgba(51,41,33,.18),0_0_0_0.5px_rgba(51,41,33,.08)] aria-pressed:hover:bg-card'
+
 /** A tile two wide: a term's words, a barline's drawing. */
 const WIDE = 'min-w-24 px-3'
 
@@ -108,6 +112,7 @@ export function PaletteKey({
   const recent = use(RecentTools)
   const tip = useKeyTip(label, tool)
   const tipSide = use(PaletteTipSide)
+  const toolbar = usePaletteForm() === 'toolbar'
   const name = id ?? tool
   const place = recent === null || name === undefined ? -1 : recent.indexOf(name)
   if (recent !== null && place < 0) return null
@@ -117,7 +122,7 @@ export function PaletteKey({
       data-span={span}
       tip={tip}
       tipSide={tipSide}
-      className={cn(TILE, PRESSED, span === 'wide' && WIDE, className)}
+      className={cn(toolbar ? TOOLBAR_TILE : cn(TILE, PRESSED), span === 'wide' && WIDE, className)}
       style={recent === null ? undefined : { order: place }}
       onClick={
         onClick &&

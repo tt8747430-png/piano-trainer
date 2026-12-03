@@ -13,6 +13,13 @@ export type LiveEvent =
  */
 export type SoundGain = (sound: Sound) => number
 
+/**
+ * The space the sound is heard in (Flat's Audio › Room): none, or a studio's, a hall's or a
+ * cathedral's reverberation, each longer and wetter than the last.
+ */
+export const ROOMS = ['off', 'studio', 'hall', 'cathedral'] as const
+export type Room = (typeof ROOMS)[number]
+
 /** One call to `play()`: the port says whether it still sounds (`isPlaying`). */
 export interface PlayHandle {
   /** When it starts on the audio clock: its sounds' `at` counts from here. */
@@ -77,6 +84,11 @@ export interface AudioOutput {
    * says, on the instruments the screen plays: null where the browser cannot render or a sound's sample cannot be had.
    */
   bounce(sounds: readonly Sound[], seconds: number, gain?: SoundGain): Promise<AudioBuffer | null>
+  /**
+   * The room everything sounds in from now on, the notes, the click and a recording alike, a bounce
+   * too; 'off' at first.
+   */
+  room(room: Room): void
   /** Readies a recording (fetched whole) so a Play can start it at once. */
   loadRecording(src: string): void
   /**

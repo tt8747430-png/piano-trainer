@@ -110,7 +110,23 @@ export {
   type PiecesStore,
   type SharedSong,
 } from './model/store'
-export { PiecesStoreProvider, usePieces, usePiecesStoreApi } from './model/context'
+export {
+  HistoryStoreProvider,
+  PiecesStoreProvider,
+  useHistory,
+  useHistoryStoreApi,
+  usePieces,
+  usePiecesStoreApi,
+} from './model/context'
+export {
+  createHistoryStore,
+  HISTORY_STORAGE_KEY,
+  MOMENT_SPAN_MS,
+  selectMoments,
+  withMoment,
+  type HistoryStore,
+  type Moment,
+} from './model/history'
 export { repertoire, type Repertoire } from './model/repertoire'
 export { useRepertoire } from './model/use-repertoire'
 export { writeBar } from './model/write-chart'
@@ -133,6 +149,7 @@ export {
   selectHasVersion,
   selectOwnSong,
   selectRecordingSync,
+  selectSongVersions,
   selectVersion,
   songCollections,
   versionableEntry,
@@ -166,3 +183,12 @@ export {
   type AnnotationKind,
 } from './model/annotations'
 export { asChartPiece } from './model/degree-chart'
+export {
+  BUILT_IN_VERSIONS,
+  VERSION_NAME_MAX,
+  isBuiltInVersion,
+  type BuiltInVersion,
+  type SavedVersion,
+  type SongVersions,
+  type VersionParams,
+} from './model/song-versions'

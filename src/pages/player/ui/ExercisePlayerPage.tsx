@@ -40,7 +40,7 @@ function useExerciseOf(exercise: Exercise, choice: ExerciseChoice): string {
 
 /** An exercise's line on the paper: its music in lines, as the run boards' (`PV_RUN`). */
 const RUN_SHEET: SheetViewChoice = {
-  layout: 'vertical',
+  layout: 'lines',
   chordNames: false,
   lyrics: false,
   hidden: [],

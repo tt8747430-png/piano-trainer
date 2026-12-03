@@ -10,6 +10,7 @@ export { PatternCard } from './ui/PatternCard'
 export { PlayerSetup, type MusicPage } from './ui/PlayerSetup'
 export {
   SettingsExtrasContext,
+  SettingsPanelContext,
   type SettingsAct,
   type SettingsExtras,
   type SettingsPageRow,
@@ -17,3 +18,5 @@ export {
 export { useSetup } from './ui/setup-context'
 export { SettingsSheet } from './ui/SettingsSheet'
 export { StavesSection, type RecordingSync } from './ui/StavesSection'
+export { AudioPanel } from './ui/AudioPanel'
+export { SongVersions, useSongVersions, type OpenedVersion } from './ui/SongVersions'

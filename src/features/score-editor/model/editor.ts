@@ -53,6 +53,7 @@ import {
   setStaffInstrument,
 } from './staves'
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
+import { accompany } from './accompany'
 import { nextMode, type EditorAction, type EditorState } from './state'
 import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
@@ -515,6 +516,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return commit(state, setTempoMark(draft, action.mark, action.unit, action.text))
     case 'transpose':
       return commit(state, transpose(draft, action.semitones, action.applies))
+    case 'accompany':
+      return commit(state, accompany(draft, action.from, action.to, action.choice, action.book))
     case 'title': {
       const title = songTitle(action.title)
       return title === null || title === draft.title ? state : commit(state, { ...draft, title })

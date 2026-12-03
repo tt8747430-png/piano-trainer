@@ -46,7 +46,7 @@ care shows in a hundred small things done the same way.
    - Note every place the area stops looking like the rest of the app: the same situation drawn two ways.
    - Find the moment learners come back on their own, from aggregates only, and judge whether it is the area's
      best screen.
-3. **Research:** the area's reference apps (`owner-way`'s table), read in their manuals and help pages (web-fetch),
+3. **Research:** first `piano-data/research/` (its README, then each app folder that bears on the area: its UI-flow docs, values and code, read in full and cited by file and heading), then the area's reference apps (`owner-way`'s table), read in their manuals and help pages (web-fetch),
    sheet-music and learning apps only (Flat, forScore, MuseScore, Soundslice, flowkey, Smart Pianist, Band-in-a-Box,
    Yamaha, Chordify), never recording software. First check whether the app already has the same thing elsewhere
    (a library, a filter sheet, a picker): reuse its shape, one implementation. Cite every source in the spec.

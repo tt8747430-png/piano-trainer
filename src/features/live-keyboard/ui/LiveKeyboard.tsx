@@ -9,7 +9,6 @@ import { useShortcuts } from '@/shared/lib/shortcuts'
 import { PianoKeyboard } from '@/shared/ui'
 import { useSpacePedal } from '../model/use-space-pedal'
 import { useTyping } from '../model/use-typing'
-import { KeysPlace } from './KeysPlace'
 
 /** A key plays itself unless the screen says otherwise. */
 const ALONE = (key: Midi): readonly Midi[] => [key]
@@ -38,15 +37,12 @@ export function LiveKeyboard({
   showsSound = true,
   sound,
   typable = true,
-  floating,
   height,
   ...keyboard
 }: Omit<
   ComponentProps<typeof PianoKeyboard>,
   'down' | 'keySize' | 'swipe' | 'namedKeys' | 'markNotes' | 'letters' | 'onKeyPress' | 'height'
 > & {
-  /** The keys in their floating window (`KeysPlace`), standing at this foot until moved; none inside a card. */
-  floating?: string | undefined
   /** The keys' height where no divider sets it (a page's pinned keys, as the boards draw them); else a piano's proportion. */
   height?: number | undefined
   /** What a tap means besides its sound: a quiz's choice, Wait mode's answer. */
@@ -116,7 +112,7 @@ export function LiveKeyboard({
         : new Set([...sounding, ...live, ...held, ...[...typed.held].flatMap(plays)]),
     [sounding, live, held, typed.held, plays],
   )
-  const keys = (height: number | undefined) => (
+  return (
     <PianoKeyboard
       {...keyboard}
       {...settings}
@@ -129,5 +125,4 @@ export function LiveKeyboard({
       onKeyRelease={letGo}
     />
   )
-  return floating === undefined ? keys(height) : <KeysPlace foot={floating}>{keys}</KeysPlace>
 }

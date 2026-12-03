@@ -1,6 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import type { ComponentProps, ReactNode } from 'react'
+import { createContext, use, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { InfoTip } from './InfoTip'
 import { Listbox } from './Listbox'
@@ -12,6 +12,12 @@ import { SwitchRow } from './SwitchRow'
 
 /** A group's row: the kit's one row room, the group's width, its name in the body's size. */
 const ROW = `${ROW_ROOM} w-full text-base`
+
+/** A row of the band's popover (the board's `_HPOP` rows, SELROW): 44 tall, 12 in and 4 at its end, at 15. */
+const BAND_ROW = 'flex min-h-11 w-full items-center gap-3 ps-3 pe-1 text-[0.9375rem]'
+
+/** Which surface the rows stand on, so a row takes that surface's room. */
+const Surface = createContext<'fill' | 'sheet' | 'band'>('fill')
 
 /** A row that acts, on the group's fill: its hover a shade over the fill (the fill is the Row family's hover). */
 const ROW_PRESS =
@@ -30,8 +36,11 @@ export function GroupRows({
 }: {
   /** What a screen reader calls the group, where no heading names it. */
   label?: string
-  /** The board's `bg`: the muted `FILL` for settings, the white `SHEET` for figures. */
-  surface?: 'fill' | 'sheet'
+  /**
+   * The board's `bg`: the muted `FILL` for settings, the white `SHEET` for figures; `band`, the
+   * rows of a band's popover running to its edges, a hairline between them and no card.
+   */
+  surface?: 'fill' | 'sheet' | 'band'
   className?: string
   children: ReactNode
 }) {
@@ -45,11 +54,15 @@ export function GroupRows({
         'flex flex-col rows-line overflow-hidden',
         // On the page's paper a group is the card (14 corners, the hairline ring), as the kit's GROUP
         // draws `bg=SHEET`; a filled group keeps its fill alone, 12 round.
-        surface === 'sheet' ? 'card' : 'rounded-control bg-muted',
+        surface === 'band'
+          ? '-mx-3 overflow-visible'
+          : surface === 'sheet'
+            ? 'card'
+            : 'rounded-control bg-muted',
         className,
       )}
     >
-      {children}
+      <Surface value={surface}>{children}</Surface>
     </div>
   )
 }
@@ -59,7 +72,7 @@ export function GroupRows({
  * after the label) in the group's row, the group drawing the hairline between rows.
  */
 export function GroupSwitch(props: Omit<ComponentProps<typeof SwitchRow>, 'className' | 'icon'>) {
-  return <SwitchRow {...props} className={ROW} />
+  return <SwitchRow {...props} className={use(Surface) === 'band' ? BAND_ROW : ROW} />
 }
 
 /** A row whose control stands at its end: a stepper, a picker. */
@@ -74,7 +87,7 @@ export function GroupRow({
   children: ReactNode
 }) {
   return (
-    <div data-setting={setting} className={ROW}>
+    <div data-setting={setting} className={use(Surface) === 'band' ? BAND_ROW : ROW}>
       <span className="min-w-0 flex-1">{label}</span>
       {children}
     </div>

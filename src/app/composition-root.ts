@@ -25,7 +25,13 @@ import {
   PRACTICE_LIBRARY_STORAGE_KEY,
   type PracticeLibraryStore,
 } from '@/entities/practice-library'
-import { createPiecesStore, PIECES_STORAGE_KEY, type PiecesStore } from '@/entities/piece'
+import {
+  createHistoryStore,
+  createPiecesStore,
+  PIECES_STORAGE_KEY,
+  type HistoryStore,
+  type PiecesStore,
+} from '@/entities/piece'
 import { createProgressStore, PROGRESS_STORAGE_KEY, type ProgressStore } from '@/entities/progress'
 import { createSettingsStore, SETTINGS_STORAGE_KEY, type SettingsStore } from '@/entities/settings'
 import { createTakesStore, TAKES_STORAGE_KEY, type TakesStore } from '@/entities/take'
@@ -77,6 +83,7 @@ export interface Stores {
   readonly patterns: PatternsStore
   readonly pieces: PiecesStore
   readonly takes: TakesStore
+  readonly moments: HistoryStore
   readonly views: ViewsStore
   readonly library: LibraryStore
   readonly diagramInversions: DiagramInversionsStore
@@ -100,6 +107,7 @@ export function createStores(
     patterns: createPatternsStore(saving),
     pieces: createPiecesStore(saving),
     takes: createTakesStore(saving),
+    moments: createHistoryStore(saving),
     views: createViewsStore(saving),
     library: createLibraryStore(saving),
     diagramInversions: createDiagramInversionsStore(saving),

@@ -2,6 +2,7 @@ import { BAR_SURFACES, DEFAULT_BARS, normaliseBar, type Bars } from './bars'
 import type { StoreApi } from 'zustand/vanilla'
 import { isLocale } from '@/shared/i18n/locale'
 import { isStaffId } from '@/shared/lib/notation'
+import { ROOMS } from '@/shared/api/audio'
 import {
   createSavedStore,
   isCount,
@@ -28,8 +29,6 @@ import {
   DEFAULT_RECORDER,
   RECORDER_COUNT_INS,
   DEFAULT_SIDEBAR,
-  DEFAULT_KEYS_WINDOWS,
-  KEYS_WINDOW_MOST,
   DEFAULT_OTHER_HAND,
   DEFAULT_PLAYBACK,
   DEFAULT_SOUND,
@@ -51,7 +50,6 @@ import {
   REMEMBERED_CHORDS,
   defaultKeyboard,
   detectLocale,
-  isDiagramsMode,
   isTextSize,
   isGridBars,
   isOtherHandLook,
@@ -75,8 +73,6 @@ import {
   isIntervalOrder,
   isIntervalSpeed,
   type KeyboardSettings,
-  type KeysWindow,
-  type KeysWindows,
   type MetronomeSettings,
   type MidiSettings,
   type OtherHandSettings,
@@ -98,7 +94,7 @@ import {
 
 /** Read before first paint by index.html's #theme-boot script: keep the key and shape in step. */
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 58
+export const SETTINGS_VERSION = 62
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -121,7 +117,6 @@ export function createSettingsStore({
         sound: DEFAULT_SOUND,
         trainer: DEFAULT_TRAINER,
         keyboard: defaultKeyboard(finePointer),
-        keysWindow: DEFAULT_KEYS_WINDOWS,
         recorder: DEFAULT_RECORDER,
         editing: DEFAULT_EDITING,
         sidebar: DEFAULT_SIDEBAR,
@@ -166,6 +161,9 @@ function practiceToggles(value: unknown): PracticeToggles {
   }
 }
 
+/** A room as saved: one the audio knows. */
+const isRoom = isOneOf(ROOMS)
+
 /** A volume as saved: a whole percent from 0 to 100. */
 const isVolume = (value: unknown): value is number => isCount(value) && value <= 100
 
@@ -174,6 +172,7 @@ function soundSettings(value: unknown): SoundSettings {
   const saved = savedObject<SoundSettings>(value)
   const staves = savedObject<Record<string, unknown>>(saved.staves)
   return {
+    master: isVolume(saved.master) ? saved.master : DEFAULT_SOUND.master,
     staves: Object.fromEntries(
       Object.entries(staves).filter(
         (entry): entry is [string, number] => isStaffId(entry[0]) && isVolume(entry[1]),
@@ -181,6 +180,7 @@ function soundSettings(value: unknown): SoundSettings {
     ),
     recording: isVolume(saved.recording) ? saved.recording : DEFAULT_SOUND.recording,
     click: isVolume(saved.click) ? saved.click : DEFAULT_SOUND.click,
+    room: isRoom(saved.room) ? saved.room : DEFAULT_SOUND.room,
   }
 }
 
@@ -348,22 +348,34 @@ function chordsSettings(value: unknown): ChordsSettings {
 const isSheetView = isOneOf(SHEET_VIEWS)
 
 /**
- * The Player's view: the music's view, Diagrams' mode and Chords over lyrics' text size, each switch
+ * The Player's view: the music's view and Chords over lyrics' text size, each switch
  * and the layout as saved where still valid.
  */
 function scoreViewSettings(value: unknown): ScoreViewSettings {
   const saved = savedObject<ScoreViewSettings>(value)
-  const switched = (key: 'chordNames' | 'lyrics' | 'pinned' | 'keys' | 'hands' | 'handsOnKeys') =>
-    typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_SCORE_VIEW[key]
+  const switched = (
+    key:
+      | 'chordNames'
+      | 'lyrics'
+      | 'pinned'
+      | 'keys'
+      | 'hands'
+      | 'handsOnKeys'
+      | 'diagramsStrip'
+      | 'lyricsStrip'
+      | 'annotations',
+  ) => (typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_SCORE_VIEW[key])
   return {
     layout: isSheetView(saved.layout) ? saved.layout : DEFAULT_SCORE_VIEW.layout,
     music: isMusicView(saved.music) ? saved.music : DEFAULT_SCORE_VIEW.music,
-    diagrams: isDiagramsMode(saved.diagrams) ? saved.diagrams : DEFAULT_SCORE_VIEW.diagrams,
+    diagramsStrip: switched('diagramsStrip'),
     gridBars: isGridBars(saved.gridBars) ? saved.gridBars : DEFAULT_SCORE_VIEW.gridBars,
     chordNames: switched('chordNames'),
     lyrics: switched('lyrics'),
     pinned: switched('pinned'),
+    lyricsStrip: switched('lyricsStrip'),
     textSize: isTextSize(saved.textSize) ? saved.textSize : DEFAULT_SCORE_VIEW.textSize,
+    annotations: switched('annotations'),
     keys: switched('keys'),
     hands: switched('hands'),
     angle: isCameraAngle(saved.angle) ? saved.angle : DEFAULT_SCORE_VIEW.angle,
@@ -426,20 +438,6 @@ function foldedSections(value: unknown): string[] {
   return [...new Set(ids)].slice(-FOLDED_MAX)
 }
 
-/** Each size's window kept where its edges are whole px a screen could hold, else none. */
-function keysWindows(value: unknown): KeysWindows {
-  const saved = savedObject<KeysWindows>(value)
-  const px = (each: unknown, least: number): each is number =>
-    typeof each === 'number' && Number.isInteger(each) && each >= least && each <= KEYS_WINDOW_MOST
-  const window = (each: unknown): KeysWindow | null => {
-    const kept = savedObject<KeysWindow>(each)
-    return px(kept.left, 0) && px(kept.bottom, 0) && px(kept.width, 1) && px(kept.height, 1)
-      ? { left: kept.left, bottom: kept.bottom, width: kept.width, height: kept.height }
-      : null
-  }
-  return { phone: window(saved.phone), side: window(saved.side), wide: window(saved.wide) }
-}
-
 /** Each saved choice that is still one of its values stands; anything else takes the current one. */
 function keyboardSettings(value: unknown, current: KeyboardSettings): KeyboardSettings {
   const saved = savedObject<KeyboardSettings>(value)
@@ -474,7 +472,6 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     sound: soundSettings(saved.sound),
     trainer: trainerSettings(saved.trainer),
     keyboard: keyboardSettings(saved.keyboard, current.keyboard),
-    keysWindow: keysWindows(saved.keysWindow),
     recorder: recorderSettings(saved.recorder),
     editing: editingSettings(saved.editing),
     sidebar: isSidebar(saved.sidebar) ? saved.sidebar : current.sidebar,

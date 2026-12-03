@@ -21,6 +21,7 @@ import {
 } from '@/shared/lib'
 import type { Midi } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
+import type { Room } from '@/shared/api/audio'
 import {
   METRONOME_SOUNDS,
   SUBDIVISIONS,
@@ -46,15 +47,17 @@ export type PracticeToggle = 'fingerNumbers' | 'namedNotes' | 'positions' | 'met
 export type PracticeToggles = Readonly<Record<PracticeToggle, boolean>>
 
 /**
- * How loud each part of the Player's music sounds (ADR 0105, A35, Flat's Audio playback), in whole
- * percent, 100 its own loudness and 0 none: each staff by its place (the piano's upper and lower, a
- * single staff's, the same for every song; one never set at full), a piece's recording, and the click
- * (the count-in's and the metronome's).
+ * How the Player's music sounds (ADR 0105, A35, Flat's Audio panel): how loud, in whole percent, 100
+ * its own loudness and 0 none: the whole (Master volume), each staff by its place (the piano's upper
+ * and lower, a single staff's, the same for every song; one never set at full), a piece's recording,
+ * and the click (the count-in's and the metronome's); and the room everything is heard in.
  */
 export interface SoundSettings {
+  readonly master: number
   readonly staves: Readonly<Partial<Record<StaffId, number>>>
   readonly recording: number
   readonly click: number
+  readonly room: Room
 }
 
 /**
@@ -119,24 +122,6 @@ export interface KeyboardSettings {
    */
   readonly foldedLandscape: boolean
 }
-
-/** The sizes of screen the keys' height is kept for (R34): a phone upright, on its side, a wider screen. */
-export type KeysScreenSize = 'phone' | 'side' | 'wide'
-/**
- * The keys' window where the learner left it (loop round 24): px from the screen's left and its foot,
- * its width and height.
- */
-export interface KeysWindow {
-  readonly left: number
-  readonly bottom: number
-  readonly width: number
-  readonly height: number
-}
-/** The keys' window for each size of screen; null: at the foot over the transport, the screen's width, a piano's proportion. */
-export type KeysWindows = Readonly<Record<KeysScreenSize, KeysWindow | null>>
-export const DEFAULT_KEYS_WINDOWS: KeysWindows = { phone: null, side: null, wide: null }
-/** The farthest a window's edge is kept: no screen is wider or taller. */
-export const KEYS_WINDOW_MOST = 8000
 
 const SIDEBARS = ['open', 'collapsed'] as const
 /** A laptop's sidebar: its places named, or their icons alone. */
@@ -224,36 +209,40 @@ export const MUSIC_VIEWS = ['sheet', 'lyrics', 'diagrams', 'grid'] as const
 export type MusicView = (typeof MUSIC_VIEWS)[number]
 
 /**
- * The Diagrams view's modes (ADR 0108, Chordify's "Diagram view mode"): the chord sounding beside
- * the next, moving with the music; or the song's chords all at once, the one sounding marked.
+ * How many bars a row of the Grid holds (the View panel's Bars per row): on a phone held upright two
+ * or three, from 640px four or eight, the first of each its default (`GRID_CHOICES`).
  */
-export const DIAGRAMS_MODES = ['animated', 'summary'] as const
-export type DiagramsMode = (typeof DIAGRAMS_MODES)[number]
-
-/**
- * How many bars a row of the Grid holds (PlayerViewGrid's Bars per row): two, or four.
- */
-export const GRID_BARS = [2, 4] as const
+export const GRID_BARS = [2, 3, 4, 8] as const
 export type GridBars = (typeof GRID_BARS)[number]
+export const GRID_CHOICES = {
+  narrow: [2, 3],
+  wide: [4, 8],
+} as const satisfies Record<'narrow' | 'wide', readonly GridBars[]>
 
 /**
- * Chords over lyrics' text sizes (ADR 0108, Chordify's font size): its words and chords as a percent
- * of their own size, smallest first, a step at a time by its − and +.
+ * Chords over lyrics' text sizes (ADR 0108, the board's View panel: Small · Medium · Large), smallest
+ * first, each its words and chords as a percent of their own size (`TEXT_PERCENT`).
  */
-export const TEXT_SIZES = [80, 90, 100, 115, 130, 150] as const
+export const TEXT_SIZES = ['small', 'medium', 'large'] as const
 export type TextSize = (typeof TEXT_SIZES)[number]
+export const TEXT_PERCENT: Readonly<Record<TextSize, number>> = {
+  small: 85,
+  medium: 100,
+  large: 125,
+}
 
 /**
  * How the Player and the score editor show a score (ADR 0096, Soundslice's view settings): laid out
  * as one line across, lines down the screen or A4 pages; the Player's view of it (ADR 0108: the
- * editor always shows the score), Diagrams' mode, and whether a song opens asking for it (ADR 0108);
+ * editor always shows the score), Diagrams' and Chords over lyrics' beat strips, and whether a song opens asking for it (ADR 0108);
  * the chord names; the words under the staff they are written on (ADR 0097); and the keys, or the
  * score alone. Which staves are in sight is the Player's Staves, in its URL (A35).
  */
 export interface ScoreViewSettings {
   readonly layout: SheetView
   readonly music: MusicView
-  readonly diagrams: DiagramsMode
+  /** Diagrams' beat strip under its chords (the board's View panel). */
+  readonly diagramsStrip: boolean
   /** The Grid's bars a row; none chosen, the screen's: two on a phone, four from 640px (its boards). */
   readonly gridBars: GridBars | null
   readonly chordNames: boolean
@@ -261,8 +250,12 @@ export interface ScoreViewSettings {
   readonly lyrics: boolean
   /** Chords over lyrics' chord diagrams pinned under its strip (ADR 0108). */
   readonly pinned: boolean
-  /** Chords over lyrics' words and chords, as a percent of their own size (ADR 0108). */
+  /** Chords over lyrics' beat strip over its words (the board's View panel). */
+  readonly lyricsStrip: boolean
+  /** Chords over lyrics' words and chords, Small, Medium or Large (ADR 0108). */
   readonly textSize: TextSize
+  /** The learner's own marks on the sheet music (R29 B8), shown or hidden: On the page's Your annotations. */
+  readonly annotations: boolean
   /** The keys under the score: off, the score has the screen. */
   readonly keys: boolean
   /**
@@ -279,19 +272,20 @@ export interface ScoreViewSettings {
 }
 
 /**
- * Down the screen, a line at a time, as a phone held upright reads best (one line across shows a bar
- * or two there); Diagrams moving with the music; a song opening in the view last chosen; the chord
+ * On A4 pages as it prints (R74, the boards' Page view first); Diagrams moving with the music; a song opening in the view last chosen; the chord
  * names, the words.
  */
 export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
-  layout: 'vertical',
+  layout: 'page',
   music: 'sheet',
-  diagrams: 'animated',
+  diagramsStrip: true,
   gridBars: null,
   chordNames: true,
   lyrics: true,
   pinned: true,
-  textSize: 100,
+  lyricsStrip: true,
+  textSize: 'medium',
+  annotations: true,
   keys: true,
   hands: true,
   angle: 'seat',
@@ -350,8 +344,6 @@ export interface SettingsState {
   sound: SoundSettings
   trainer: TrainerSettings
   keyboard: KeyboardSettings
-  /** The keys' window, moved and sized by the learner, per size of screen (loop round 24). */
-  keysWindow: KeysWindows
   recorder: RecorderSettings
   /** How the score editor writes (round 28). */
   editing: EditingSettings
@@ -430,7 +422,13 @@ export const DEFAULT_PRACTICE: PracticeToggles = {
 }
 
 /** Every part as loud as it is. */
-export const DEFAULT_SOUND: SoundSettings = { staves: {}, recording: 100, click: 100 }
+export const DEFAULT_SOUND: SoundSettings = {
+  master: 100,
+  staves: {},
+  recording: 100,
+  click: 100,
+  room: 'off',
+}
 
 export const DEFAULT_TRAINER: TrainerSettings = { autoNext: false }
 
@@ -569,7 +567,6 @@ export const isOctaveShift = isOneOf(OCTAVE_SHIFTS)
 export const isTouch = isOneOf(TOUCHES)
 export const isPedalWay = isOneOf(PEDAL_WAYS)
 export const isMusicView = isOneOf(MUSIC_VIEWS)
-export const isDiagramsMode = isOneOf(DIAGRAMS_MODES)
 export const isTextSize = isOneOf(TEXT_SIZES)
 export const isGridBars = isOneOf(GRID_BARS)
 export const isOtherHandLook = isOneOf(OTHER_HAND_LOOKS)

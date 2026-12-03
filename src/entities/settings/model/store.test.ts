@@ -40,7 +40,6 @@ const DEFAULTS = {
   sound: DEFAULT_SOUND,
   trainer: DEFAULT_TRAINER,
   keyboard: defaultKeyboard(false),
-  keysWindow: { phone: null, side: null, wide: null },
   recorder: DEFAULT_RECORDER,
   editing: DEFAULT_EDITING,
   sidebar: DEFAULT_SIDEBAR,
@@ -147,11 +146,6 @@ describe('createSettingsStore', () => {
         typing: true,
         folded: true,
         foldedLandscape: false,
-      },
-      keysWindow: {
-        phone: { left: 8, bottom: 96, width: 386, height: 200 },
-        side: null,
-        wide: null,
       },
       recorder: { click: false, tune: true, countIn: 2 },
       editing: { hearNotes: false, paletteSide: 'right' },
@@ -317,18 +311,21 @@ describe('createSettingsStore', () => {
       expect(restored({ scoreView: { music } }).scoreView.music).toBe(music)
   })
 
-  it('opens Diagrams animated, and a song in the view saved, asking nothing (ADR 0108)', () => {
-    expect(DEFAULT_SCORE_VIEW).toMatchObject({ diagrams: 'animated' })
-    expect(restored({ scoreView: { diagrams: 'summary' } }).scoreView.diagrams).toBe('summary')
+  it('opens Diagrams and Chords over lyrics with their beat strips, the marks shown (the View panel)', () => {
+    expect(DEFAULT_SCORE_VIEW).toMatchObject({
+      diagramsStrip: true,
+      lyricsStrip: true,
+      annotations: true,
+    })
+    expect(restored({ scoreView: { diagramsStrip: false } }).scoreView.diagramsStrip).toBe(false)
   })
 
   it('pins Chords over lyrics’ diagrams at its words’ own size, a size saved one of its steps (ADR 0108)', () => {
-    expect(DEFAULT_SCORE_VIEW).toMatchObject({ pinned: true, textSize: 100 })
-    expect(TEXT_SIZES).toContain(100)
+    expect(DEFAULT_SCORE_VIEW).toMatchObject({ pinned: true, textSize: 'medium' })
     for (const textSize of TEXT_SIZES)
       expect(restored({ scoreView: { textSize } }).scoreView.textSize).toBe(textSize)
-    for (const textSize of [99, '115', 0, null])
-      expect(restored({ scoreView: { textSize } }).scoreView.textSize).toBe(100)
+    for (const textSize of [99, 'huge', 0, null])
+      expect(restored({ scoreView: { textSize } }).scoreView.textSize).toBe('medium')
     expect(restored({ scoreView: { pinned: 'no' } }).scoreView.pinned).toBe(true)
   })
 
@@ -349,23 +346,10 @@ describe('createSettingsStore', () => {
   })
 
   it('starts afresh over a save of the version before the hands at the keys (R36)', () => {
-    expect(SETTINGS_VERSION).toBe(58)
+    expect(SETTINGS_VERSION).toBe(59)
     expect(restored({ theme: 'dark', editing: { hearNotes: false } }, 36)).toEqual(
       createSettingsStore({ storage: createMemoryStorage(), languages: ['en'] }).getState(),
     )
-  })
-
-  it('keeps the piano’s window per screen size where its sides are whole px, else none (loop round 24)', () => {
-    const window = { left: 8, bottom: 96, width: 386, height: 200 }
-    expect(
-      restored({ keysWindow: { phone: window, side: { ...window, width: -3 }, wide: 'tall' } })
-        .keysWindow,
-    ).toEqual({ phone: window, side: null, wide: null })
-    expect(restored({ keysWindow: 'tall' }).keysWindow).toEqual({
-      phone: null,
-      side: null,
-      wide: null,
-    })
   })
 
   it('keeps the Tuner’s A where it reads, 440 otherwise (R29 B11)', () => {

@@ -5,14 +5,22 @@ import { toolCaps, type Tool } from '../model/shortcuts'
 /**
  * How the palette's keys are laid out where they stand (its canvas, Flat's): `grid`, a section's
  * tiles wrapping under its title, each key its picture alone, named in its tooltip; `bar`, one row
- * (the phone's folded palette), the sections' titles left out.
+ * (the phone's folded palette), the sections' titles left out; `toolbar`, the laptop's toolbar under the
+ * band (EditorLaptop's ESS: 44 tools in a filled pill, the chosen one white and lifted).
  */
-export type PaletteForm = 'grid' | 'bar'
+export type PaletteForm = 'grid' | 'bar' | 'toolbar'
 
 export const PaletteFormContext = createContext<PaletteForm>('grid')
 
 /** How the keys around are laid out. */
 export const usePaletteForm = (): PaletteForm => use(PaletteFormContext)
+
+/**
+ * Whether the laptop's toolbar stands over the score (R74, EditorLaptop's TOOLBAR_L): its note input
+ * (rest, whole to 16th, dot, tie, triplet, ♮ ♯ ♭) then leaves the Notation panel's sections, as the
+ * board's sections leave out the toolbar's tools.
+ */
+export const ToolbarHere = createContext(false)
 
 /**
  * The Recent group's tools, the latest first, around the keys drawn in it (loop round 57, Flat's

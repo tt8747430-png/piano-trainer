@@ -549,7 +549,7 @@ describe('Player', () => {
     expect(audio.stops).toBeGreaterThan(0)
   })
 
-  it.each(['vertical', 'page', 'panorama'] as const)(
+  it.each(['page', 'panorama'] as const)(
     'steps the playhead with the music as Listen plays, note by note, %s (ADR 0096, R37)',
     async (layout) => {
       const user = userEvent.setup()

@@ -1,6 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
-import { hasCredits, LINES_HEAD, SheetCredits, SheetTitle, type TitlePlace } from '@/shared/ui'
+import {
+  hasCredits,
+  LINES_HEAD,
+  PageCredits,
+  SheetCredits,
+  SheetTitle,
+  type TitlePlace,
+} from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
 /** The title: at the line's head across, else centred. */
@@ -22,6 +29,9 @@ export function TitleField({ place }: { place: TitlePlace }) {
   const credits = useEditorState((state) => state.draft.header)
   const example = meta.kind === 'example'
   const open = () => view.setGear('credits')
+  // A page sets the words at its left margin and the music at its right (the boards' A4PAGE).
+  const printed = (shown: NonNullable<typeof credits>) =>
+    place === 'page' ? <PageCredits credits={shown} /> : <SheetCredits credits={shown} />
   return (
     <div
       className={cn(
@@ -49,7 +59,7 @@ export function TitleField({ place }: { place: TitlePlace }) {
         )}
       </SheetTitle>
       {place === 'across' || !hasCredits(credits) ? null : example ? (
-        <SheetCredits credits={credits} align="center" />
+        printed(credits)
       ) : (
         <button
           type="button"
@@ -61,7 +71,7 @@ export function TitleField({ place }: { place: TitlePlace }) {
             OPENS,
           )}
         >
-          <SheetCredits credits={credits} align="center" />
+          {printed(credits)}
         </button>
       )}
     </div>

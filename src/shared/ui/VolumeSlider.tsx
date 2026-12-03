@@ -19,14 +19,37 @@ export function VolumeSlider({
   value,
   onChange,
   speakers = false,
+  bare = false,
 }: {
   label: string
   speakers?: boolean
+  /** The level alone on its row, its percent at the end and its name for a screen reader (the Audio panel's level). */
+  bare?: boolean
   setting: string
   value: number
   onChange: (percent: number) => void
 }) {
   const locale = useLocale()
+  if (bare)
+    return (
+      <div data-setting={setting}>
+        <Slider
+          min={0}
+          max={100}
+          step={VOLUME_STEP}
+          value={value}
+          onValueChange={onChange}
+          format={PERCENT}
+          locale={locale}
+          className="flex min-h-10 items-center gap-3 pe-2"
+        >
+          <SliderLabel className="sr-only">{label}</SliderLabel>
+          <span className="order-1 w-10 shrink-0 text-end text-sm tabular-nums">
+            {formatPercent(locale, value)}
+          </span>
+        </Slider>
+      </div>
+    )
   if (speakers)
     return (
       <div data-setting={setting}>

@@ -1,6 +1,15 @@
 import type { LocaleResources } from '../../types'
 
 export const editor: LocaleResources['editor'] = {
+  accompany: {
+    title: 'Аккомпанемент',
+    where: 'Где записать',
+    bar: 'Такт {{n}}',
+    phrase: 'Фраза {{n}}',
+    song: 'Вся песня',
+    written: '{{pattern}}: записано в {{where}}',
+    wholeSong: 'всю песню',
+  },
   play: 'Сыграть',
   stop: 'Стоп',
   undo: 'Отменить',
@@ -48,6 +57,10 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   reason: {
+    nothingToUndo: 'нечего отменить',
+    nothingToRedo: 'нечего повторить',
+    leastZoom: 'уже самый мелкий масштаб',
+    mostZoom: 'уже самый крупный масштаб',
     chooseNote: 'Сначала выделите одну или несколько нот.',
     noDot: 'Эту длительность здесь нельзя продлить точкой.',
     noTie: 'Дальше нет ноты той же высоты.',

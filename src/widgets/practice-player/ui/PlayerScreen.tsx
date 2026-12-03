@@ -12,6 +12,14 @@ import { dockTap } from '../model/tap-on-screen'
 export const SCORE_SCREEN =
   'player-screen min-h-0 flex-1 gap-x-3 py-2 max-sm:gap-x-2 landscape-phone:gap-x-2 landscape-phone:py-0'
 
+/**
+ * The frame's foot (ADR 0115, R74's docked keys), as Flat's: what stands last (the keys, else the
+ * palette or the music) runs on under the home indicator to the screen's edge, the keys' own paper
+ * filling the inset.
+ */
+export const SCORE_FOOT =
+  '-mb-[calc(env(safe-area-inset-bottom)+0.5rem)] landscape-phone:mb-0 [&>[data-area=keys]]:bg-card [&>[data-area=keys]]:pb-safe'
+
 /** Whether an event happened on the music (`data-area="sheet"`). */
 const onSheet = (event: SyntheticEvent) =>
   event.target instanceof Element && event.target.closest('[data-area="sheet"]') !== null
@@ -32,8 +40,8 @@ export function PlayerScreen({
 }: {
   aside?: boolean
   /**
-   * The keys are a window over the music's foot (the Player's, loop round 24): the music's scroll
-   * room under its last line reaches above the window, else above the floating transport.
+   * What stands last reaches the screen's foot, as the editor's (R74, the keys docked on both sizes):
+   * the keys on their paper filling the home indicator's inset, else the music under the transport.
    */
   docked?: boolean
   children: ReactNode
@@ -58,13 +66,7 @@ export function PlayerScreen({
     // A tap anywhere is the transport's business only by `dockTap`: every control keeps its own. On
     // a phone held upright the bar's two groups closer, so a phone from 320px has its buttons in a row.
     <div
-      className={cn(
-        SCORE_SCREEN,
-        // The room under the music's last line clears the keys' window, else the transport; the music
-        // runs on to the screen's foot under the floating transport, as the board draws it.
-        docked &&
-          '-mb-[calc(env(safe-area-inset-bottom)+0.5rem)] [--float-room:max(var(--keys-room,0px),5.5rem)] landscape-phone:mb-0',
-      )}
+      className={cn(SCORE_SCREEN, docked && SCORE_FOOT)}
       onPointerDown={onMusic(reading.onPointerDown)}
       onPointerMove={onMusic(reading.onPointerMove)}
       onTouchStart={onMusic(reading.onTouchStart)}

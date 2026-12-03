@@ -37,7 +37,6 @@ export const NOT_PREFERENCES = [
   'paletteRecent',
   'chordFinder.chords',
   'keyboard.folded',
-  'keysWindow',
   'keyboard.foldedLandscape',
 ] as const
 
@@ -69,7 +68,9 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'practice.namedNotes': 'player',
   'practice.positions': 'player',
   'practice.metronome': 'player',
+  'sound.master': 'player',
   'sound.staves': 'player',
+  'sound.room': 'player',
   'sound.recording': 'player',
   'sound.click': 'player',
   'trainer.autoNext': 'trainers',
@@ -107,7 +108,9 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'chords.handsOnKeys': 'chords',
   'scoreView.layout': 'player',
   'scoreView.music': 'player',
-  'scoreView.diagrams': 'player',
+  'scoreView.diagramsStrip': 'player',
+  'scoreView.lyricsStrip': 'player',
+  'scoreView.annotations': 'player',
   'scoreView.gridBars': 'player',
   'scoreView.chordNames': 'player',
   'scoreView.lyrics': 'player',
