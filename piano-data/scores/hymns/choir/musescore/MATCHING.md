@@ -613,3 +613,9 @@ by hand.
 - **Tenors written low on a plain treble.** Men's song 6 sets its tenors on a treble clef with no 8, their pickup on
   A3 under the basses' A3; read against the house's 8 below (every men's sheet's convention), they sound an octave
   lower, as the other men's songs.
+- **A scan corrected by hand, and its reprint.** Men's song 7 has the choir book's scan, with "Ju-de-că-tor!" and
+  "și ne-păr-ti-ni-re" corrected by hand ("-to-rul!", "și cu"), and the choir's MuseScore print of its file
+  ("Psalmul 9 - nou.pdf") that writes the corrections in. The reprint is the sheet (named first in `match.txt`), its
+  title, subtitle, voice names and a number over every bar.
+- **A hold over a tie drawn by an old MuseScore only.** The reprint (MuseScore 4.0) draws "mea:___" over a tied eighth
+  (men's 7, bar 14); MuseScore 4.7 draws no line that short, even with `lyricsMelismaForce`. The file's hold is kept.

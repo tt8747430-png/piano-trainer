@@ -158,7 +158,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 4 | Suntem mântuiți | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 5 | Sprijin în clipa grea | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 6 | Când pace noi spunem | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 7 | Domnului voi cânta - Psalmul 9 (1 subfolders) | Done: a part per voice | 1 | 2 staves, voices 2/2, 16 bars, `7. Psalmul 9 - Domnului voi cânta.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |
+| 7 | Domnului voi cânta - Psalmul 9 | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 8 | Văd doar cenușă | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 9 | Din lanțul morții (1 subfolders) | Done: a part per voice | 1 | 2 staves, voices 2/2, 17 bars, `9. Din lanțul morții.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |
 | 10 | Sunt un pribeag | No MuseScore | – | – | – | – | – | 1 |  |  | – |

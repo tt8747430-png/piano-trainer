@@ -1,0 +1,8 @@
+# From "7. Psalmul 9 - nou.pdf" (the choir's MuseScore print of its file, with the handwritten corrections of the
+# older scan "7. Domnului voi cânta - Psalmul 9.pdf" written in: "Ju-de-că-to-rul!", "și cu ne-păr-ti-ni-re").
+file: 7. Psalmul 9 - Domnului voi cânta.mscz
+title: 7 Psalmul 9 - Domnului voi cânta
+subtitle: COR BĂRBĂTESC
+show-names: Tenor 1/Tenor 2, Bariton/Bass
+bar-numbers: every
+systems: 1 5 9 13
