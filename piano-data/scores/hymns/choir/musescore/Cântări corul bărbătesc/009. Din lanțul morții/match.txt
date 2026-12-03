@@ -1,0 +1,24 @@
+# From "9. Din lanțul morții - nou.pdf" (the choir's MuseScore 4.0 print of its file, three verses), over the older
+# scan "9. Din lanțul morții.pdf" (the choir book's page, its rit. and ff written in by hand). The file holds verse 1
+# alone, without the print's dynamics; verses 2 and 3 are written in from the print. The print's lower clef carries a
+# stray 8 (the men sing at plain bass-clef pitch, as the harmony shows); its tenors are on a plain treble, read with
+# the house's 8 below. "Slă-" (bar 12) stands on verse 2's line and the close (bars 13-16) on verse 1's, as printed.
+file: 9. Din lanțul morții.mscz
+title: 9 Din lanțul morții
+subtitle: COR BĂRBĂTESC
+composer: Franz Schubert
+footer: Biserica Maranata Nürnberg / Fürth
+show-names: Tenor1/Tenor2, Bariton/Bass
+bar-numbers: every
+unnumbered: 1
+systems: 0 4 9 13
+bar-length: 16 3/4
+beamed: 2, 3, 6, 7
+unslurred: 2-3, 6-7
+marks: 0 f, 8+3/4 ff
+
+[Tenor 1]
+1: @0 1.Din lan -- țul mor -- ții și mor -- mânt, Hris| _ -- tos a în -- vi| _ -- at! Cu moar -- tea Lui moar -- tea căl -- când. Hris| _ -- tos a în -- vi| _ -- at! Tră -- ieș -- te El Cel răs -- tig -- nit, ce moar -- tea-n veci a bi -- ru -- it!
+1: @13 vi -- ți-L ne-n -- ce tat, Hris -- tos a în -- vi -- at!
+2: @0 2.Ma -- ri -- a vi -- ne-n zori de zi cu _ su -- fle -- tu-n -- tris| _ -- tat. Mor -- mân -- tu-i gol, ce poa -- te fi? Hris| _ -- tos a în -- vi| _ -- at! Și ia -- tă co -- rul în -- ge -- resc; pe I -- sus toți Îl prea -- mă -- resc. Slă --
+3: @0 3.Prin moar -- tea Lui în gre -- ul chin, Hris| _ -- tos a în -- vi| _ -- at! Și-n via -- ța Lui a -- cum tră -- im, Hris| _ -- tos a în -- vi| _ -- at! Ce har mă -- reț ne-a dă -- ru -- it! Cre -- din -- ța-n El ne-a mân -- tu -- it!

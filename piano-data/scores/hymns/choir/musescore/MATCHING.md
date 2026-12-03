@@ -635,3 +635,10 @@ by hand.
   both.
 - **A voice left blank, not resting.** Men's 8, bar 8: the baritones and basses print nothing on the last beat where
   the tenors sing the pickup ("E"); `x:4` leaves the staff blank in the score, and each part prints its rest.
+- **A file with one verse, its print with three.** Men's song 9's file holds verse 1 alone and no dynamics; its
+  MuseScore 4.0 print ("- nou.pdf") has three verses, f and ff, beams over the held eighths and no slurs. Verses 2
+  and 3 are written in from the print, every verse with its `|` holds (`Hris| _ -- tos`, the hyphen alone, in the
+  `unslurred:` bars), and `marks:` sets the dynamics. Read a file's verse count against its print before building.
+- **A word broken across two verses' lines.** Men's 9, bars 12-13: the print sets "Slă-" on verse 2's line and the
+  close "vi-ți-L ne-n-ce tat," on verse 1's; each stays on its line, and the hyphen after "Slă" (to a syllable on
+  another line) is not drawn.
