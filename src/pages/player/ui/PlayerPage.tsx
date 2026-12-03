@@ -1,6 +1,7 @@
 import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
-import { ArrowUpDown, Highlighter, ListTree } from 'lucide-react'
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { ArrowUpDown, Highlighter } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   entryTitles,
@@ -40,19 +41,18 @@ import {
 import { singleStaff } from '@/shared/lib/notation'
 import { ShareSaid, useShareSong, type SongToShare } from '@/features/share-song'
 import { useSongExport } from '@/features/song-files'
+import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
 import { useUp, useSetSearch } from '@/shared/lib'
-import { isCompound, opensOnPickup, transposition } from '@/shared/lib/music'
-import { ButtonLink, NotFound, say, sayUndo, type MenuAction } from '@/shared/ui'
+import { isCompound, transposition } from '@/shared/lib/music'
+import { ButtonLink, NotFound, say, sayUndo } from '@/shared/ui'
 import { SwingField, useScoreTracks } from '@/widgets/practice-player'
 import { AudioPanel, VersionsPanel, type VersionRow } from '@/widgets/player-setup'
 import type { PlayerSearch } from '../model/player-search'
-import { sectionAt, sectionStarts } from '../model/section-starts'
 import { AS_WRITTEN, versionParams, versionSearch } from '../model/song-version-search'
 import { usePlayer } from '../model/use-player'
 import { PieceSetup } from './PieceSetup'
 import { PlayerLayout } from './PlayerLayout'
-import { SectionsSheet } from './SectionsSheet'
 import { ClefChoice } from './ClefChoice'
 import { TransposePage } from './TransposePage'
 import { type VersionChoice } from './PlayCards'
@@ -136,10 +136,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
   useEffect(() => {
     if (search.bar !== undefined) openAt(search.bar)
   }, [search.bar])
-  // Its sections as a sheet (ADR 0107); Export…'s link shares as its page does, saying so where the
-  // status line is.
-  const [sectionsOpen, setSectionsOpen] = useState(false)
-  const starts = useMemo(() => sectionStarts(performance), [performance])
+  // Share link shares as the song's page does, saying so where the status line is.
   const shared = useShareSong()
   // An own song carries its music, one of the app's is a link to itself as it is played.
   const sharing: SongToShare | null = !isOwnSongId(piece.id)
@@ -152,19 +149,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     : isDegreePiece(piece)
       ? null
       : { kind: 'own', song: { title, music: musicOf(piece) } }
-  // Only what works here (ui-and-mockups): Sections where the music has more than one.
-  const more: MenuAction[] = [
-    ...(starts.length < 2
-      ? []
-      : [
-          {
-            key: 'sections',
-            label: t('player:sections.title'),
-            icon: ListTree,
-            onSelect: () => setSectionsOpen(true),
-          },
-        ]),
-  ]
   // Its link, a way out in Export… as on its page (ADR 0107).
   const share = sharing
     ? {
@@ -172,6 +156,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       }
     : undefined
   const files = useSongExport(piece)
+  const takes = useTakes(useShallow((state) => selectTakesOf(state, piece.id)))
   // The song's versions (R74, VERPANEL): Original, its Simplified and Easy where it has them, then the
   // learner's own, each a set of the Player's choices; the one open is the URL's.
   const versions = usePieces((state) => selectSongVersions(state, piece.id))
@@ -286,7 +271,15 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         piano={!isLeadSheet(piece)}
         // A piece written in degrees has the piano's staves alone.
         staves={isDegreePiece(piece) ? undefined : piece.staves}
-        recording={piece.recording}
+        recordings={{
+          count: takes.length,
+          onSelect: () =>
+            void navigate({
+              to: '/edit/$pieceId',
+              params: { pieceId: piece.id },
+              search: { takes: true },
+            }),
+        }}
         // Every piece is edited: one written in degrees as its chart in its key (ADR 0115).
         onEdit={() =>
           void navigate({
@@ -343,7 +336,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             ),
           },
         ]}
-        more={more}
         musicXml={files.musicXml}
         share={share}
         status={shared.said ? <ShareSaid said={shared.said} /> : null}
@@ -385,15 +377,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             onSelect: () => setAnnotating(true),
           },
         ]}
-      />
-      <SectionsSheet
-        starts={starts}
-        headings={headings}
-        pickup={opensOnPickup(performance.bars, performance.meter)}
-        current={sectionAt(performance, player.practice.state.beatGroup)}
-        onGo={goToBar}
-        open={sectionsOpen}
-        onOpenChange={setSectionsOpen}
       />
     </PieceInversions>
   )

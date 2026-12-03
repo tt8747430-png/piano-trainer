@@ -4,7 +4,6 @@ import {
   Keyboard,
   Layers,
   LayoutPanelTop,
-  Link2,
   Printer,
   Search,
   SlidersHorizontal,
@@ -28,8 +27,14 @@ import { LiveKeyboard } from '@/features/live-keyboard'
 import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { barNumber, opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
-import type { Recording } from '@/shared/lib/schedule'
-import { CountInBeat, Rail, RailButton, RailPanel, type MenuAction } from '@/shared/ui'
+import {
+  CountInBeat,
+  Rail,
+  RailButton,
+  RailPanel,
+  type MenuAction,
+  type MenuItem,
+} from '@/shared/ui'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { useSearchPalette } from '@/widgets/search-palette'
 import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
@@ -64,7 +69,7 @@ import {
   type SettingsPageRow,
 } from '@/widgets/player-setup'
 import { useChordKeys } from '../model/use-chord-keys'
-import { PlayerExport } from './PlayerExport'
+import { PlayerExport, useExportItems, usePlayerFiles } from './PlayerExport'
 import type { MusicXmlFormat } from '@/features/song-files'
 import { PickView, ViewMenu } from './PickView'
 import { PlayerBand, type BandTranspose } from './PlayerBand'
@@ -77,7 +82,6 @@ const NO_HEADINGS: readonly string[] = []
 /** A walk or a progression: the piano's staves alone. */
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []
 /** A walk or a progression: no acts of its own. */
-const NO_ACTS: readonly MenuAction[] = []
 /** A walk or a progression: no tools of its own. */
 const NO_ACTS_MORE: readonly MenuAction[] = []
 /** A walk or a progression: no pages of its own in the Settings. */
@@ -130,8 +134,7 @@ export function PlayerLayout({
   onEdit,
   piano = true,
   staves = NO_STAVES,
-  recording,
-  more = NO_ACTS,
+  recordings,
   musicXml,
   share,
   status,
@@ -173,11 +176,8 @@ export function PlayerLayout({
   piano?: boolean
   /** The piece's single staves, top down, each printed and switched in the View by its name (ADR 0097). */
   staves?: readonly { readonly name?: StaffName }[]
-  /**
-   * The piece's recording: the Sound offers its volume (ADR 0105), Export… its MIDI time aligned to it
-   * (ADR 0107).
-   */
-  recording?: Recording | undefined
+  /** The song's recordings in the name's menu (SONGMENU): how many, and the way to them; a piece's. */
+  recordings?: { readonly count: number; readonly onSelect: () => void } | undefined
   title: string
   /** What the Settings' head says of the music before its tempo: its key and its time ("G major", "3/4"). */
   about?: readonly string[] | undefined
@@ -199,8 +199,6 @@ export function PlayerLayout({
   pages?: readonly SettingsPageRow[]
   /** The bar's Play · Edit (loop round 61): a piece's own, none for a walk. */
   onEdit?: (() => void) | undefined
-  /** The music's own acts in Settings, before Print: a piece's Song information and Sections (ADR 0107). */
-  more?: readonly MenuAction[] | undefined
   /** Export…'s MusicXML: a piece's music as written (ADR 0107). */
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
   /** Share link: a piece's, as its page shares it; its own act, never Export's row (R31-S). */
@@ -262,7 +260,6 @@ export function PlayerLayout({
   // the tools, sharing. Every setting is the gear's; Share link is the head's own button.
   const moreMenu: MenuAction[] = (
     [
-      ...more.map((act) => ({ ...act, group: 'song' })),
       ...moreActs.map((act) => ({ ...act, group: 'practice' })),
       {
         key: 'print',
@@ -280,6 +277,47 @@ export function PlayerLayout({
       },
     ] satisfies MenuAction[]
   ).map((act): MenuAction => ({ ...act, unnamed: true }))
+  const files = usePlayerFiles({
+    music: { performance, title, tempo: player.tempo },
+    staves: names,
+    musicXml,
+  })
+  const exportItems = useExportItems(files)
+  // The name's menu on a laptop, as the board's SONGMENU: Recordings with their count, then the file's
+  // acts after a hairline (Share link, Export › its files, Print), then the music's own (Annotate).
+  const bandActs: MenuItem[] = (
+    [
+      ...(recordings
+        ? [
+            {
+              key: 'recordings',
+              group: 'song',
+              label: t('band.recordings'),
+              value: String(recordings.count),
+              onSelect: recordings.onSelect,
+            },
+          ]
+        : []),
+      ...(share
+        ? [
+            {
+              key: 'share',
+              group: 'file',
+              label: t('songs:library.shareLink'),
+              onSelect: share.onSelect,
+            },
+          ]
+        : []),
+      {
+        key: 'export',
+        group: 'file',
+        label: t('songs:export.title'),
+        items: exportItems,
+      },
+      { key: 'print', group: 'file', label: t('print'), onSelect: () => setPrinting(true) },
+      ...moreActs.map(({ key, label, onSelect }) => ({ key, label, onSelect, group: 'practice' })),
+    ] satisfies MenuItem[]
+  ).map((act): MenuItem => ({ ...act, unnamed: true }))
   // The Player's one Settings (R29, Flat's one menu): how the Player works, then the acts on this
   // music: its own (a piece's Sections and Song information), Export… and Print.
   const extras: SettingsExtras = {
@@ -435,19 +473,7 @@ export function PlayerLayout({
           <PlayerBand
             title={title}
             version={version}
-            acts={[
-              ...(share
-                ? [
-                    {
-                      key: 'share',
-                      label: t('songs:library.shareLink'),
-                      icon: Link2,
-                      onSelect: share.onSelect,
-                    },
-                  ]
-                : []),
-              ...moreMenu,
-            ]}
+            acts={bandActs}
             player={player}
             view={view}
             twoHands={twoHands}
@@ -673,10 +699,8 @@ export function PlayerLayout({
             <PlayerExport
               open={exporting}
               onOpenChange={setExporting}
-              music={{ performance, title, tempo: player.tempo }}
-              recording={recording}
-              staves={names}
-              musicXml={musicXml}
+              files={files}
+              title={title}
             />
             {printing ? (
               <SongPrint

@@ -14,9 +14,6 @@ export const player: LocaleResources['player'] = {
     faster: 'Быстрее',
   },
   more: 'Ещё',
-  sections: {
-    title: 'Разделы',
-  },
   print: 'Печать',
   // The menu beside the song's head in the Player's settings, named as the View menu is.
   songMenu: 'Песня',
@@ -398,6 +395,7 @@ export const player: LocaleResources['player'] = {
     play: 'Играть',
     pause: 'Пауза',
     menu: 'Меню песни: {{name}}',
+    recordings: 'Записи',
   },
   practiceSheet: {
     tempo: 'Темп',

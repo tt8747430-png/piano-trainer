@@ -12,13 +12,8 @@ export const player = {
     slower: 'Slower',
     faster: 'Faster',
   },
-  // The bar's More (ADR 0108, 0107): a piece's information and its sections as sheets, Share as the
-  // song page's, Print, the music as a MIDI file (with a recording, at a fixed tempo or time aligned
-  // to it).
+  // The phone gear's More (ADR 0108, 0107): Share as the song page's, Print, Export.
   more: 'More',
-  sections: {
-    title: 'Sections',
-  },
   print: 'Print',
   // The Player's views of the music (ADR 0108), Pick your view's (R29); each names its own part of the
   // screen.
@@ -427,6 +422,7 @@ export const player = {
     play: 'Play',
     pause: 'Pause',
     menu: 'The song’s menu: {{name}}',
+    recordings: 'Recordings',
   },
   practiceSheet: {
     tempo: 'Tempo',

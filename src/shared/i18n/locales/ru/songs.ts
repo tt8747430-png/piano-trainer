@@ -587,6 +587,9 @@ export const songs: LocaleResources['songs'] = {
     mxl: 'Сжатый MusicXML (.mxl)',
     midi: 'MIDI',
     midiAligned: 'MIDI по записи',
+    saidMusicXml: 'Сохранено в MusicXML',
+    saidMxl: 'Сохранено в сжатый MusicXML',
+    saidMidi: 'Сохранено в MIDI',
   },
   import: {
     action: 'Импорт',

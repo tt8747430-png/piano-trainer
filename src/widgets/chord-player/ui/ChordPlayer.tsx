@@ -120,6 +120,7 @@ import {
   sayWhile,
   SettingsGroup,
   type MenuAction,
+  type MenuItem,
 } from '@/shared/ui'
 import { boxName } from '../model/box-name'
 import { useServices } from '@/shared/lib/services'
@@ -717,7 +718,7 @@ export function ChordPlayer({
   ]
   const pickChart = useLatestCallback(() => chartPicker.current?.click())
   /** The file's acts (the board's `_fileacts`): on a laptop in the name's menu, on a phone in ☰. */
-  const fileActs: MenuAction[] = [
+  const fileActs: MenuItem[] = [
     {
       key: 'share',
       group: 'file',
@@ -732,7 +733,6 @@ export function ChordPlayer({
       label: t('chordPlayer.exportMenu.label'),
       // A sheet with no chord exports nothing, as it prints nothing.
       hidden: !hasChords,
-      onSelect: () => undefined,
       items: [
         { key: 'export-midi', label: t('chordPlayer.exportMenu.midi'), onSelect: exportMidi },
         { key: 'export-chart', label: t('chordPlayer.exportMenu.chart'), onSelect: exportChart },

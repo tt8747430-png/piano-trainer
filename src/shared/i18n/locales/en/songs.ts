@@ -571,6 +571,9 @@ export const songs = {
     mxl: 'Compressed MusicXML (.mxl)',
     midi: 'MIDI',
     midiAligned: 'MIDI, time aligned',
+    saidMusicXml: 'Exported as MusicXML',
+    saidMxl: 'Exported as compressed MusicXML',
+    saidMidi: 'Exported as MIDI',
   },
   // A song read from a MusicXML or MIDI file (ADR 0107): New's Import, or a file dropped on the
   // library; what the file holds that a song can't, listed after.

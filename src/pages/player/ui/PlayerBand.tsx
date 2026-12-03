@@ -21,7 +21,7 @@ import {
   GroupRows,
   KeysIcon,
   PanelPopover,
-  type MenuAction,
+  type MenuItem,
 } from '@/shared/ui'
 import { speedTempo, type PracticePlayer, type PracticeView } from '@/widgets/practice-player'
 
@@ -115,7 +115,7 @@ export function PlayerBand({
   /** The version open, under the name ("Simplified"). */
   version?: string | undefined
   /** The name's menu: the song's acts. */
-  acts: readonly MenuAction[]
+  acts: readonly MenuItem[]
   player: PracticePlayer
   view: PracticeView
   /** Whether the music has both hands: else Hands is no choice. */
