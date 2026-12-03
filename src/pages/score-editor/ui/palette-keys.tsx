@@ -21,12 +21,19 @@ const TILE =
 const TOOLBAR_TILE =
   'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 text-foreground shadow-none hover:bg-card/60 active:scale-100 aria-pressed:bg-card aria-pressed:shadow-[0_1px_2px_rgba(51,41,33,.18),0_0_0_0.5px_rgba(51,41,33,.08)] aria-pressed:hover:bg-card'
 
+/**
+ * A tool in the phone palette's note-input row (the Editor board's ESS('phone'), TOOLB 44): a bare
+ * glyph in ink, 12 round, 6 in at its sides; chosen, honey-deep, with no wash.
+ */
+const BAR_TILE =
+  'h-11 min-w-11 shrink-0 rounded-control border-0 bg-transparent px-1.5 text-foreground shadow-none hover:bg-accent active:scale-100 aria-pressed:text-bar-on'
+
 /** A tile two wide: a term's words, a barline's drawing. */
 const WIDE = 'min-w-24 px-3'
 
 /**
  * A category's tools (ADR 0114, R31-E), the one chosen in the palette: a region named for it, its
- * sections each a titled grid (`GroupName` over a `KeyGrid`); in the row, its keys alone.
+ * sections each a titled grid (`GroupName` over a `KeyGrid`).
  */
 export function PaletteSection({
   category,
@@ -37,14 +44,11 @@ export function PaletteSection({
   title: string
   children: ReactNode
 }) {
-  const bar = usePaletteForm() === 'bar'
   return (
     <section
       aria-label={title}
       data-category={category}
-      className={
-        bar ? 'flex shrink-0 items-center gap-0.5' : 'flex scroll-mt-2 flex-col gap-2 pb-1'
-      }
+      className="flex scroll-mt-2 flex-col gap-2 pb-1"
     >
       {children}
     </section>
@@ -53,11 +57,11 @@ export function PaletteSection({
 
 /**
  * A section's title over its grid (Flat's Notation, Pitch and representation), with what its tools
- * do in the ⓘ beside it (ADR 0096); nothing in the row.
+ * do in the ⓘ beside it (ADR 0096); nothing in Recent.
  */
 export function GroupName({ name, info }: { name: string; info?: ReactNode }) {
   const recent = use(RecentTools) !== null
-  if (usePaletteForm() === 'bar' || recent) return null
+  if (recent) return null
   return (
     <div className="flex min-h-6 items-center gap-1.5 pt-1">
       <h3 className="font-sans text-subhead leading-tight font-semibold">{name}</h3>
@@ -67,12 +71,11 @@ export function GroupName({ name, info }: { name: string; info?: ReactNode }) {
 }
 
 /**
- * A group of keys as the form lays them out (the Editor board, Flat's palettes): in a section one
- * ruled table of 44px-wide cells in a hairline box, a wide key two cells; in the row, in line.
+ * A group of keys (the Editor board, Flat's palettes): one ruled table of 44px-wide cells in a
+ * hairline box, a wide key two cells; in Recent, in line with the others.
  */
 export function KeyGrid({ label, children }: { label?: string | undefined; children: ReactNode }) {
   const group = { role: label ? 'group' : undefined, 'aria-label': label }
-  const form = usePaletteForm()
   // Inside Recent's grid, a category's own grids give their keys to it; every key, however deep,
   // narrows to its 44 cell.
   const inRecent = use(RecentTools) !== null
@@ -81,7 +84,7 @@ export function KeyGrid({ label, children }: { label?: string | undefined; child
       {...group}
       data-slot="key-grid"
       className={
-        form === 'bar' || inRecent
+        inRecent
           ? 'contents'
           : 'grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] overflow-hidden rounded-card border border-hairline bg-card [&_button]:min-w-0! [&>*]:rounded-none! [&>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2'
       }
@@ -112,7 +115,7 @@ export function PaletteKey({
   const recent = use(RecentTools)
   const tip = useKeyTip(label, tool)
   const tipSide = use(PaletteTipSide)
-  const toolbar = usePaletteForm() === 'toolbar'
+  const form = usePaletteForm()
   const name = id ?? tool
   const place = recent === null || name === undefined ? -1 : recent.indexOf(name)
   if (recent !== null && place < 0) return null
@@ -122,7 +125,11 @@ export function PaletteKey({
       data-span={span}
       tip={tip}
       tipSide={tipSide}
-      className={cn(toolbar ? TOOLBAR_TILE : cn(TILE, PRESSED), span === 'wide' && WIDE, className)}
+      className={cn(
+        form === 'toolbar' ? TOOLBAR_TILE : form === 'bar' ? BAR_TILE : cn(TILE, PRESSED),
+        span === 'wide' && WIDE,
+        className,
+      )}
       style={recent === null ? undefined : { order: place }}
       onClick={
         onClick &&

@@ -11,7 +11,6 @@ import {
 import { SwitchRow } from '../SwitchRow'
 import { TimeSignatureSign } from '../smufl'
 import { PickerCell } from './PickerGrid'
-import { usePickerLayout } from './picker-layout'
 import { StaffWheel } from './StaffWheel'
 
 /** A time signature as the score writes it: its meter, and whether 4/4 or 2/2 prints as C or ¢. */
@@ -76,7 +75,6 @@ export function TimeSignatureTiles({
 }) {
   const { t } = useTranslation('music')
   const name = useTileName()
-  const row = usePickerLayout() === 'row'
   const cells = PALETTE_TILES.filter((tile) => !barred(tile.meter)).map((tile) => (
     <PickerCell
       key={name(tile)}
@@ -87,17 +85,6 @@ export function TimeSignatureTiles({
       <TimeSignatureTile value={tile} />
     </PickerCell>
   ))
-  if (row)
-    return (
-      <div
-        role="group"
-        aria-label={t('timeField.label')}
-        className="flex shrink-0 items-center gap-0.5"
-      >
-        {cells}
-        {customize}
-      </div>
-    )
   return (
     <div className="flex flex-col gap-2">
       <div className="overflow-hidden rounded-control border border-hairline bg-card">

@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-03 · (this commit) · a palette category tapped while the phone palette is folded opens it at that section (it lit the tab and showed nothing) · Editor · **pending**
+
 ## Changes
 
 - 2026-11-29 · 7651b70f · a name field filled for the learner selects its name on focus (NAMEFIELD `selAll`; the states tool's wrapper carries it) · every board with the states tool (104) · v964

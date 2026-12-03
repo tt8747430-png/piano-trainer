@@ -44,7 +44,7 @@ import { GoToBar } from './GoToBar'
 import { SelectionActions } from './SelectionActions'
 import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
-import { EditorPanel, PaletteSheet } from './EditorPalette'
+import { PaletteSheet } from './EditorPalette'
 import { EditorSheet } from './EditorSheet'
 import { FieldDocked } from './field-docked'
 import { OpenField } from './OpenField'
@@ -218,8 +218,19 @@ function EditorScreen({
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
         <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           {done ? (
-            // A lesson's example: its Done, back to its lesson, in the bar.
-            <ScoreBar lead={<EditorLead />} middle={done} actions={<EditorActions />} />
+            // A lesson's example: its Done, back to its lesson, in the bar; on a phone the acts row under it.
+            <div className="z-20">
+              <ScoreBar
+                lead={<EditorLead />}
+                middle={done}
+                actions={<EditorActions phone={!laptop} />}
+              />
+              {laptop ? null : (
+                <div className="-mx-gutter">
+                  <EditActs phone />
+                </div>
+              )}
+            </div>
           ) : (
             <div className="z-20 -mx-gutter">
               <EditorBand
@@ -262,8 +273,10 @@ function EditorScreen({
                 onWidth={setPanelWidth}
               />
             ) : panel ? (
-              <aside className={cn('flex min-h-0 flex-col border-r border-hairline bg-card', PANEL_EDGE)}>
-                <EditorPanel />
+              <aside
+                className={cn('flex min-h-0 flex-col border-r border-hairline bg-card', PANEL_EDGE)}
+              >
+                <PaletteSheet docked folded={folded} onFold={fold} />
               </aside>
             ) : null}
             {/* Beside a docked panel the keys stand under the sheet alone, the panel running on to the

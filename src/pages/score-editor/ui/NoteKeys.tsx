@@ -24,7 +24,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { TUPLET_WORDS, VALUE_GLYPHS, VALUE_WORDS } from '../model/value-words'
 import type { Tool } from '../model/shortcuts'
-import { PaletteFormContext, RecentTools, ToolbarHere, usePaletteForm } from './palette-form'
+import { PaletteFormContext, ToolbarHere } from './palette-form'
 import { GroupName, KeyGrid, PaletteKey } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import { PaletteGlyph, TupletGlyph } from './palette-glyph'
@@ -94,13 +94,6 @@ export function ValueKeys({
       ))}
     </div>
   )
-}
-
-/** A hairline between the toolbar's groups; nothing in a grid, a list or Recent's mixed row. */
-function Divider() {
-  const recent = use(RecentTools) !== null
-  if (usePaletteForm() !== 'bar' || recent) return null
-  return <span aria-hidden className="mx-1 h-6 w-px shrink-0 self-center bg-hairline" />
 }
 
 /** A natural, drawn as the staff draws it. */
@@ -285,8 +278,7 @@ function AddNoteIcon() {
  * The everyday tools, Flat's Notation in its order (R31-E): Add note, the values whole to 64th,
  * Dotted and Double dotted (out of reach where the meter takes none), Tie, Tuplets (the meter's
  * first, a triplet or a duplet in compound time, its ⌄ opening the others), Rest, Repeat, then the
- * accidentals ♮ ♯ ♭ and Respell. The note-entry toolbar over the sheet on a laptop, the phone's
- * folded row, and the Notes' grid.
+ * accidentals ♮ ♯ ♭ and Respell: the Notes' grid, less what the note-input row over it holds.
  */
 function NoteBar() {
   const { t } = useTranslation('editor')
@@ -298,7 +290,7 @@ function NoteBar() {
   )
   const onStaff = useEditorState((state) => state.layer !== 'chords')
   const spelt = useEditorState((state) => spellNotes(state).length > 0)
-  // The toolbar's note input stands over the score: its tools leave the section (R74).
+  // The note-input row stands over the sections (R74, the laptop's toolbar and the phone's row): its tools leave them.
   const toolbar = use(ToolbarHere)
   return (
     <>
@@ -308,7 +300,6 @@ function NoteBar() {
         </PaletteKey>
       ) : null}
       <ValueKeys values={toolbar ? PAST_TOOLBAR : NOTE_VALUES} />
-      <Divider />
       {toolbar ? null : <DotKey />}
       <PaletteKey
         label={t('doubleDot')}
@@ -338,7 +329,6 @@ function NoteBar() {
           </span>
         </PaletteKey>
       ) : null}
-      <Divider />
       {toolbar ? null : <AccidentalKeys />}
       {onStaff ? (
         <PaletteKey

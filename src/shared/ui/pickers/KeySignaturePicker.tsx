@@ -104,17 +104,6 @@ export function KeySignaturePicker({
       </div>
     )
   }
-  // In a row (the score editor's folded palette, R31-E): the signatures alone.
-  if (layout === 'row')
-    return (
-      <div
-        role="group"
-        aria-label={t('music:key.label')}
-        className="flex shrink-0 items-center gap-0.5"
-      >
-        {SIGNATURES.map(cell)}
-      </div>
-    )
   return (
     <>
       {/* The mode written to the score, on the same tonic: C major to C minor. */}

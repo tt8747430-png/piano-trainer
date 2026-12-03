@@ -11,6 +11,7 @@ export const editor = {
     wholeSong: 'the whole song',
   },
   play: 'Play',
+  playFromHere: 'Play from here',
   stop: 'Stop',
   editActs: 'Edit',
   undo: 'Undo',
@@ -38,15 +39,13 @@ export const editor = {
     inPlayer: 'In the Player: {{by}} ({{key}})',
     useThis: 'Use this',
   },
-  // The one palette (ADR 0114, Flat's): on a laptop a panel docked at the sheet's left, its sections
-  // folding; on a phone a sheet docked at its foot, compact (the quick row and the categories) or
-  // expanded (every section, as keys or a list of names). The note-entry toolbar over the sheet.
+  // The one palette (ADR 0114, Flat's): on a laptop the Notation panel, its sections folding; on a
+  // phone a sheet at the sheet music's foot: the note-input row, every section when open, the categories.
   palette: {
-    toolbar: 'Note input',
-    open: 'Expand palette',
-    close: 'Collapse palette',
+    open: 'Open the palette',
+    close: 'Fold the palette',
     categories: 'Palette categories',
-    keys: 'Keys',
+    recentlyUsed: 'Recently used',
     // A category's sections, each a titled grid (R31-E, Flat's).
     groups: {
       notation: 'Notation',
@@ -345,19 +344,7 @@ export const editor = {
     page: 'Page {{n}} of {{of}}',
     drag: 'Drag vertically to change the pitch',
   },
-  strip: {
-    label: 'What the caret is on',
-    notes: '{{what}} · {{value}} note',
-    at: '{{what}}',
-    held: '{{what}} held',
-    grace: 'Grace note {{what}}',
-    rest: 'Rest',
-    noChord: 'No chord',
-    end: 'End of score',
-    where: 'Bar {{bar}} · beat {{beat}} · {{part}}',
-    playFrom: 'Play from here',
-    keys: 'Piano keys',
-  },
+
   caret: {
     at: 'Bar {{bar}}, beat {{beat}} · {{what}}',
     notes: 'Bar {{bar}}, beat {{beat}} · {{what}} {{value}}',

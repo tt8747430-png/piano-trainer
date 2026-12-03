@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { barsOf, meterBar, sectionMeter } from '@/features/score-editor'
 import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@/shared/lib/music'
-import { usePickerLayout } from '@/shared/ui/pickers/picker-layout'
 import {
   TimeSignatureTiles,
   TimeSignatureWheels,
@@ -75,21 +74,10 @@ function Customize() {
   const { t } = useTranslation('music')
   const { song, written, barred, write } = useTimeAt()
   const [staged, setStaged] = useState<Chosen | null>(null)
-  const row = usePickerLayout() === 'row'
   const chosen = staged ?? written
   const blocked = barred(chosen.value.meter)
   const label = t('timeField.customize')
-  const trigger = row ? (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      title={label}
-      className="h-10 min-w-11 shrink-0 rounded-control text-foreground/75"
-    >
-      <Pencil aria-hidden />
-    </Button>
-  ) : (
+  const trigger = (
     <Button variant="outline" className="h-12 justify-start gap-2.5 rounded-control px-4">
       <Pencil data-icon="inline-start" aria-hidden />
       {label}

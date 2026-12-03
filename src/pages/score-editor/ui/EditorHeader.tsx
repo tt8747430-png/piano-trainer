@@ -1,4 +1,4 @@
-import { Redo2, Undo2, X } from 'lucide-react'
+import { Play, Redo2, Square, Undo2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { modifierCaps, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { Button } from '@/shared/ui/primitives/button'
@@ -22,12 +22,13 @@ export function EditorLead() {
 }
 
 /**
- * A lesson's example's bar end: Undo and Redo, waiting for Stop while a take records. Play, the keys
- * and Delete are the selection strip's.
+ * A lesson's example's bar end: on a laptop Undo and Redo, waiting for Stop while a take records
+ * (a phone has them in the acts row under its bar), then Play from here, the screen's one honey
+ * control, Stop while it sounds.
  */
-export function EditorActions() {
+export function EditorActions({ phone = false }: { phone?: boolean }) {
   const { t } = useTranslation('editor')
-  const { actions, takes } = useScoreEditorContext()
+  const { actions, meta, takes } = useScoreEditorContext()
   const canUndo = useEditorState((state) => state.past.length > 0)
   const canRedo = useEditorState((state) => state.future.length > 0)
   const recording = takes.stage !== 'idle'
@@ -35,28 +36,47 @@ export function EditorActions() {
   const mac = useShortcutsPlatform()
   const { mod, shift } = modifierCaps(mac)
   const join = (...caps: string[]) => caps.join(mac ? '' : '+')
+  const play = meta.playing ? t('stop') : t('playFromHere')
   return (
-    // Undo and redo in one glass pill, floating over the music as the editor board draws them.
-    <div className="flex items-center rounded-pill glass">
+    <div className="flex items-center gap-2">
+      {phone ? null : (
+        // Undo and redo in one glass pill, floating over the music as the editor board draws them.
+        <div className="flex items-center rounded-pill glass">
+          <Button
+            variant="tool"
+            size="icon"
+            aria-label={t('undo')}
+            title={`${t('undo')} (${join(mod, 'Z')})`}
+            disabled={!canUndo || recording}
+            onClick={() => actions.dispatch({ type: 'undo' })}
+          >
+            <Undo2 aria-hidden />
+          </Button>
+          <Button
+            variant="tool"
+            size="icon"
+            aria-label={t('redo')}
+            title={`${t('redo')} (${join(shift, mod, 'Z')})`}
+            disabled={!canRedo || recording}
+            onClick={() => actions.dispatch({ type: 'redo' })}
+          >
+            <Redo2 aria-hidden />
+          </Button>
+        </div>
+      )}
       <Button
-        variant="tool"
         size="icon"
-        aria-label={t('undo')}
-        title={`${t('undo')} (${join(mod, 'Z')})`}
-        disabled={!canUndo || recording}
-        onClick={() => actions.dispatch({ type: 'undo' })}
+        aria-label={play}
+        title={`${play} (${t('shortcuts.space')})`}
+        disabled={recording}
+        className="rounded-pill"
+        onClick={actions.togglePlay}
       >
-        <Undo2 aria-hidden />
-      </Button>
-      <Button
-        variant="tool"
-        size="icon"
-        aria-label={t('redo')}
-        title={`${t('redo')} (${join(shift, mod, 'Z')})`}
-        disabled={!canRedo || recording}
-        onClick={() => actions.dispatch({ type: 'redo' })}
-      >
-        <Redo2 aria-hidden />
+        {meta.playing ? (
+          <Square aria-hidden className="fill-current" />
+        ) : (
+          <Play aria-hidden className="fill-current" />
+        )}
       </Button>
     </div>
   )

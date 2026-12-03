@@ -13,6 +13,7 @@ export const editor: LocaleResources['editor'] = {
     wholeSong: 'всю песню',
   },
   play: 'Сыграть',
+  playFromHere: 'Играть отсюда',
   stop: 'Стоп',
   editActs: 'Правка',
   undo: 'Отменить',
@@ -34,11 +35,10 @@ export const editor: LocaleResources['editor'] = {
     useThis: 'Взять это',
   },
   palette: {
-    toolbar: 'Ввод нот',
-    open: 'Развернуть панель',
+    open: 'Открыть панель',
     close: 'Свернуть панель',
     categories: 'Разделы панели',
-    keys: 'Клавиши',
+    recentlyUsed: 'Недавние',
     groups: {
       notation: 'Нотация',
       tuplets: 'Дуоли, триоли и др.',
@@ -310,19 +310,7 @@ export const editor: LocaleResources['editor'] = {
     page: 'Страница {{n}} из {{of}}',
     drag: 'Перетащите вверх или вниз, чтобы изменить высоту',
   },
-  strip: {
-    label: 'Где курсор',
-    notes: '{{what}} · {{value}}',
-    at: '{{what}}',
-    held: '{{what}} звучит',
-    grace: 'Форшлаг {{what}}',
-    rest: 'Пауза',
-    noChord: 'Без аккорда',
-    end: 'Конец партитуры',
-    where: 'Такт {{bar}} · доля {{beat}} · {{part}}',
-    playFrom: 'Играть отсюда',
-    keys: 'Клавиши',
-  },
+
   caret: {
     at: 'Такт {{bar}}, доля {{beat}} · {{what}}',
     notes: 'Такт {{bar}}, доля {{beat}} · {{what}} {{value}}',
