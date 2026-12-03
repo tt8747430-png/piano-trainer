@@ -807,3 +807,8 @@ by hand.
   verse by default.
 - **A verse that holds where the others sing on.** Men's 30, bar 5: verse 3 holds "resc" over two notes the other
   verses sing (`resc| _`), with no slur printed (`unslurred: 5`).
+- **The staff-mates' slurs lost when the words are written in.** Men's 32's file has no words; once they were
+  written in, the builder drew slurs only over Tenor 1's held syllables, and the file's slurs of the second tenors,
+  baritones and basses (bars 3, 5, 6, 7, 10, 11) went: each is a `slur:` line, read from the sheet.
+- **A page header the builder does not set.** Men's 32's Sibelius print heads page 2 "continuare: "Pe baricadele
+  credinței"" and numbers the song 42 (an older count); neither is set, the title keeping the collection's 32.

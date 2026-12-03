@@ -181,7 +181,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 28 | Vino acasa degrab | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 2 | – |
 | 29 | Înălțați cântări de bucurie | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 30 | Eu stau pe stâncă | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
-| 32 | Pe baricadele credinței | Done: a part per voice (no words in any of its files) | 1 | 2 staves, voices 2/2, 32 bars, `032. Pe baricadele credintei - toate vocile.mscz` | no | – | Tenor 1, Tenor 2, Baritone, Bass, All voices | 1 | 1 |  | piano |
+| 32 | Pe baricadele credinței | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 33 | Prin furtuni | Done: a part per voice | 1 | 2 staves, voices 2/2, 32 bars, `Prin furtuni.mscz` | yes | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | piano |
 | 34 | De ce mai plangi cand sunt aici cu tine? | No MuseScore | – | – | – | – | – | 1 |  |  | – |
 | 35 | Biruitor, spre biruinta! | No MuseScore | – | – | – | – | – | 1 |  |  | – |
