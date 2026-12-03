@@ -1,0 +1,33 @@
+# From "18. Unde vei fi.pdf" (a scan of one page, no text layer). The choir's file holds the tenors alone (both
+# voices, written an octave up, no words); the baritones and basses are read from the scan head by head against each
+# staff's own lines (bar 10's Coda "Da," a diminished chord on the basses' G natural), every word from the sheet.
+# The file writes bar 10 whole: the sheet ends the song's "fi?" on its first half and starts the Coda after a double
+# bar on its second.
+file: Unde vei fi.mscz
+title: 18. Unde vei fi?
+subtitle: (cor bărbătesc)
+lyricist: Nathaniel Norton
+composer: C. Zollner
+bar-numbers: none
+systems: 1 5 8
+split: 10+1/2
+double: 10+1/2
+text: 1 above bold Largo
+text: 2+3/4 above bold Vivace
+text: 10+1/2 above bold Coda Largo
+marks: 2 fermata, 10 fermata, 12 p
+
+[Tenor 1]
+1: @1 1.Un -- de vei fi? Du -- pă lup -- tă în zi -- ua sfin -- tei în -- vi -- eri Când sfâr -- şi -- se -- vor toa -- te'a -- le lu -- mii plă -- ceri, Vei a -- jun -- ge în veş -- ni -- cul chin sau în cer? Un -- de vei fi?
+2: @1 2.Un -- de vei fi? Când vei mer -- ge o -- da -- tă să fii ju -- de -- cat, În -- na -- in -- tea ce -- res -- cu -- lui tron lu -- mi -- nat, Vei fi'n sla -- vă pri -- mit sau vei fi con -- dam -- nat? Un -- de vei fi?
+3: @1 3.Un -- de vei fi? O, I -- su -- se, ier -- ta -- rea eu vreau s'o pri -- mesc. Să fiu vred -- nic în glo -- ri -- e să Te slă -- vesc, Şi în ca -- sa do -- ri -- tă în lo -- cul ce -- resc Veş -- nic să fiu. Da, veş -- nic să fiu.
+
+[Baritone notes]
+1: @1 Ab3:2 Ab3:4 F3:4 @2 Eb3:2. Db3:8. F3:16 @3 Ab3:4 Ab3:8. Ab3:16 Ab3:4 F3:8. Ab3:16 @4 F3:4 Ab3:8. Ab3:16 Ab3:4 Db3:8. F3:16
+1: @5 Ab3:4 Ab3:8. Ab3:16 Ab3:4 F3:8. Ab3:16 @6 F3:4 Ab3:8. Ab3:16 Ab3:4 F3:8. Ab3:16 @7 Bb3:4 Bb3:8. Bb3:16 Bb3:4 Bb3:8. Bb3:16
+1: @8 Bb3:4 Ab3:8. Ab3:16 Bb3:2 @9 Ab3:2 Eb3:4 Gb3:4 @10 F3:2 Db3:2 @11 Db3:2 C3:4 Eb3:4 @12 Db3:1
+
+[Bass notes]
+1: @1 u:2 F3:4 Db3:4 @2 Ab2:2. u:8. u:16 @3 u:4 u:8. u:16 u:4 u:8. u:16 @4 Db3:4 Ab2:8. Ab2:16 Db3:4 u:8. u:16
+1: @5 u:4 u:8. u:16 u:4 u:8. u:16 @6 Db3:4 Ab2:8. Ab2:16 Db3:4 Db3:8. F3:16 @7 Gb3:4 Gb3:8. Gb3:16 Gb3:4 Gb3:8. Gb3:16
+1: @8 Gb3:4 F3:8. F3:16 Eb3:2 @9 Ab2:2 Ab2:4 Ab2:4 @10 Db3:2 G2:2 @11 Ab2:2 Ab2:4 Ab2:4 @12 Db2:1

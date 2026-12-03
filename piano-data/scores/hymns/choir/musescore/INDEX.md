@@ -26,7 +26,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | Choir | Songs | Done | To do | To check | Single voices only, no full score | No MuseScore | No folder (in the book only) | Unreadable |
 | --- | --: | --: | --: | --: | --: | --: | --: | --: |
 | Mixed choir | 115 | 115 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Men's choir | 41 | 30 | 0 | 0 | 1 | 10 | 0 | 0 |
+| Men's choir | 41 | 31 | 0 | 0 | 0 | 10 | 0 | 0 |
 
 ## Mixed choir (`Cântări corul mixt/`)
 
@@ -169,7 +169,7 @@ saved in it; **Voice files** separate MuseScore files per voice; **PDF**, **XML*
 | 15 | Nimic nu sunt | Done: as printed (matched to its PDF) | – | – | – | – | – | 2 | 1 |  | – |
 | 16 | Doamne eu la cruce vin | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 | 1 | – |
 | 17 | Răscumpărat din grea robie | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
-| 18 | Unde vei fi | Single voices only, no full score | – | – | – | – | Tenor 2 | 1 |  |  | – |
+| 18 | Unde vei fi | Done: as printed (matched to its PDF) | – | – | – | – | – | 1 | 1 |  | – |
 | 19 | Viata aceasta pe pamant (1 subfolders) | Done: a part per voice | – | – | – | – | Tenor 2, Baritone, Bass | 1 | 1 |  | – |
 | 20 | Exista Dumnezeu | Done: a part per voice | – | – | – | – | Tenor 1, Tenor 2, Baritone, Bass | 2 | 1 |  | – |
 | 21 | Cu Domnul să mergem | No MuseScore | – | – | – | – | – | 1 |  |  | – |
