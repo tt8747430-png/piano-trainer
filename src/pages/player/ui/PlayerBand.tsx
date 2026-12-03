@@ -37,6 +37,13 @@ const NEXT: Readonly<Record<Metronome, Metronome>> = { countIn: 'on', on: 'off',
 
 type Popped = 'options' | 'transpose' | 'midi' | 'keys'
 
+/**
+ * Where each popover hangs from its button's edge, as PlayerDesk's POPX places them: Playback options
+ * from Play (294, its ▾ at 332), Transpose 470 and MIDI keyboard 576 (their buttons at 460 and 568),
+ * Piano keys 24 from the screen's right (its button 16).
+ */
+const HUNG: Readonly<Record<Popped, number>> = { options: -38, transpose: 10, midi: 8, keys: 8 }
+
 /** What Transpose moves (the song's own semitones, from the written key) and where it lands. */
 export interface BandTranspose {
   /** Semitones from the written key, within `TRANSPOSITION_RANGE`. */
@@ -128,7 +135,10 @@ export function PlayerBand({
   const pop = (which: Popped) => ({
     open: popped === which,
     onOpenChange: (open: boolean) => setPopped(open ? which : null),
-    sideOffset: 20,
+    band: true,
+    // 1 under the 64 band, the board's top 65 (the buttons end 12 above the band's foot)
+    sideOffset: 13,
+    alignOffset: HUNG[which],
     collisionAvoidance: UNDER_THE_BAND,
   })
   const { practice } = player
@@ -190,7 +200,7 @@ export function PlayerBand({
             align="start"
             className="w-80"
           >
-            <GroupRows surface="sheet" label={t('common:playbackOptions')}>
+            <GroupRows surface="band" label={t('common:playbackOptions')}>
               <GroupRow label={t('band.speed')}>
                 <Stepped
                   value={`${speed.toFixed(1)}×`}
@@ -216,7 +226,7 @@ export function PlayerBand({
               </GroupRow>
               <GroupRow label={t('band.mode')}>
                 <Dropdown
-                  bare
+                  quiet
                   align="end"
                   label={t('band.mode')}
                   value={mode}
@@ -232,7 +242,7 @@ export function PlayerBand({
               {twoHands ? (
                 <GroupRow label={t('hands')}>
                   <Dropdown<Hands>
-                    bare
+                    quiet
                     align="end"
                     label={t('hands')}
                     value={view.hands}
@@ -269,7 +279,7 @@ export function PlayerBand({
             align="start"
             className="w-75"
           >
-            <GroupRows surface="sheet" label={t('band.transpose')}>
+            <GroupRows surface="band" label={t('band.transpose')}>
               <GroupRow label={t('band.semitones')}>
                 <Stepped
                   value={`${transpose.by > 0 ? '+' : transpose.by < 0 ? '−' : ''}${Math.abs(transpose.by)}`}
@@ -294,7 +304,7 @@ export function PlayerBand({
                 />
               </GroupRow>
               <GroupRow label={t('band.key')}>
-                <span className="text-[0.9375rem] text-muted-foreground">{transpose.key}</span>
+                <span className="me-2 text-muted-foreground">{transpose.key}</span>
               </GroupRow>
               {transpose.by === 0 ? null : (
                 <button

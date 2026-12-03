@@ -13,6 +13,7 @@ export function Dropdown<V extends OptionValue>({
   value,
   onChange,
   bare = false,
+  quiet = false,
   face,
   align,
   disabled = false,
@@ -24,6 +25,8 @@ export function Dropdown<V extends OptionValue>({
   onChange: (value: V) => void
   /** Under a name already printed: the button shows its value alone. */
   bare?: boolean
+  /** In a band popover's row, the board's SELROW: the value with no box (`bare` with it). */
+  quiet?: boolean
   /** How the button shows the value where it is not its label: shorter, beside a picture. */
   face?: (value: V) => ReactNode
   /** Where the list opens from the button's edge, in place of over the button. */
@@ -45,12 +48,14 @@ export function Dropdown<V extends OptionValue>({
         if (next !== null && next !== value) onChange(next)
       }}
     >
-      <DropdownTrigger label={label} bare={bare} className={className}>
+      <DropdownTrigger label={label} bare={bare || quiet} quiet={quiet} className={className}>
         {face}
       </DropdownTrigger>
       <SelectContent
         key={listKey(groups)}
         {...(align ? { align, alignItemWithTrigger: false } : {})}
+        // the board's SELROW list: 200 wide, right under its value
+        {...(quiet ? { className: 'w-50', sideOffset: 0 } : {})}
       >
         <OptionItems groups={groups} />
       </SelectContent>

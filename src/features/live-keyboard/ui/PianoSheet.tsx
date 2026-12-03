@@ -260,10 +260,10 @@ export function PianoKeysPopover({
   const title = t('common:pianoKeys')
   return (
     <PanelPopover title={title} className="w-80" {...popover}>
-      <GroupRows surface="sheet" label={title}>
+      <GroupRows surface="band" label={title}>
         <GroupRow label={t('pianoSheet.piano')}>
           <Dropdown<PianoKeysShown>
-            bare
+            quiet
             align="end"
             label={t('pianoSheet.piano')}
             value={shown}
@@ -276,7 +276,7 @@ export function PianoKeysPopover({
         </GroupRow>
         <GroupRow label={t('pianoSheet.labels')} setting="keyboard.namedKeys">
           <Dropdown
-            bare
+            quiet
             align="end"
             label={t('pianoSheet.labels')}
             value={namedKeys}

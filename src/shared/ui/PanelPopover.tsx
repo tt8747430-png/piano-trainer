@@ -9,6 +9,9 @@ import { useClearsToast } from './use-clears-toast'
  * its parts, its title in the sans at 17 over them, no Done (a click outside or Esc closes it).
  * `trigger` opens and closes it itself; without one, `anchor` places it. A phone shows the same
  * body as a bottom sheet. A toast left from before goes as it opens, so none lies over its acts.
+ * `band`, hung from the Player's band, is the board's `_HPOP`: 12 in at the top and sides and 8 at
+ * the foot, its parts 4 apart, its title 15 semibold 4 over and under, its rows (`GroupRows`
+ * `surface="band"`) running to its edges.
  */
 export function PanelPopover({
   title,
@@ -16,6 +19,7 @@ export function PanelPopover({
   onOpenChange,
   trigger,
   className,
+  band = false,
   children,
   ...place
 }: {
@@ -26,10 +30,12 @@ export function PanelPopover({
   trigger?: ComponentProps<typeof PopoverTrigger>['render']
   /** Its width (PlayerDesk's Practice 420, `w-105`; its Piano 380, `w-95`), and any type of its own. */
   className: string
+  /** Hung from the Player's band, in the board's `_HPOP` shape. */
+  band?: boolean
   children: ReactNode
 } & Pick<
   ComponentProps<typeof PopoverContent>,
-  'side' | 'align' | 'sideOffset' | 'anchor' | 'initialFocus' | 'collisionAvoidance'
+  'side' | 'align' | 'sideOffset' | 'alignOffset' | 'anchor' | 'initialFocus' | 'collisionAvoidance'
 >) {
   useClearsToast(open)
   return (
@@ -41,11 +47,16 @@ export function PanelPopover({
         {...place}
         aria-label={title}
         className={cn(
-          'max-h-[min(47.5rem,calc(var(--available-height)-11px))] gap-3 overflow-y-auto rounded-menu p-4',
+          'max-h-[min(47.5rem,calc(var(--available-height)-11px))] overflow-y-auto rounded-menu',
+          band ? 'gap-1 px-3 pt-3 pb-2' : 'gap-3 p-4',
           className,
         )}
       >
-        <h2 className="font-sans text-lg/5 font-semibold">{title}</h2>
+        <h2
+          className={cn('font-sans font-semibold', band ? 'py-1 text-[0.9375rem]/5' : 'text-lg/5')}
+        >
+          {title}
+        </h2>
         {children}
       </PopoverContent>
     </Popover>
