@@ -51,6 +51,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     unslurred: 1-21                    bars where the sheet draws no slur over a held syllable (its beams show it): none
                                        is made there, in the score or a part (a `slur:` line still draws one); a
                                        syllable held inside a word draws its line there, unless it ends in `|`
+    unlined: 10                        bars where the file's words hold a syllable and the sheet draws no line after it
+                                       (an older MuseScore left a short one out: men's 36, bar 10)
     below: 24-27                       bars where the file sets its words above their staff and the sheet prints
                                        them under it (by default the file's place stays: a men's echo between the
                                        staves)
@@ -340,7 +342,7 @@ def read(song_dir):
                     bars.update(range(int(a), int(b or a) + 1))
             for name in names:
                 spec.setdefault('wordless', {}).setdefault(name, set()).update(bars)
-        elif key in ('flagged', 'beamed', 'unslurred', 'below'):
+        elif key in ('flagged', 'beamed', 'unslurred', 'below', 'unlined'):
             # bars by commas; only `beamed` names a staff after a space, the others take spaces as commas too
             # (`unslurred: 3 5 11` once left bars 5 and 11 slurred, men's 25)
             for item in (value.split(',') if key == 'beamed' else value.replace(',', ' ').split()):

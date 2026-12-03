@@ -846,3 +846,16 @@ by hand.
   every part. The parts were read: they hold it as printed.
 - **One syllable in italics.** Men's 35 prints "S-a" (verse 1, bar 4) in italics, the rest upright; `match.txt` sets
   italics by voice block, not by syllable, so it is set upright.
+- **A MuseScore 4.5 print's hyphens at a line's start.** Men's 36's print (of its file) sets a hyphen before a word's
+  syllable that starts a line ("-ieș", "-sus", "-at"); the house leaves it out. `line-hyphens` prints it.
+- **A file's dynamics and hairpins under the staves.** Men's 36's file places its f, ff and hairpins where the house
+  sets them under the staves; the print has them over both. `clear-dynamics` now drops the file's hairpins too, and
+  `marks:` with ` lower` sets every one over each staff.
+- **A short hold line an older MuseScore left out.** Men's 36: "morți" holds over a tie in bars 10 and 21 alike in
+  the file; MuseScore 4.5 drew the line only in bar 21, MuseScore 4.7 in both. `unlined: 10` drops the file's line
+  in that bar.
+- **A part slurring the tenors' held word on the lower staff.** Men's 36, bars 11-12 and 22-23: the baritones and
+  basses hold "at!" with the tenors, and their parts slurred it where the print draws no slur (`unslurred:`).
+- **A dynamic glyph in a verse's first syllable.** Men's 36 prints p and f before "1.La", "2.Azi", "3.Du" at the
+  music's size (a size-15 font in the file's words); MusicXML drops the size, and the glyph printed as small as the
+  words. A syllable opening with a dynamic glyph now keeps it at 15 pt.

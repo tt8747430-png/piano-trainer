@@ -198,6 +198,15 @@ def compose(s, dst, imported):
                     else:
                         parent.text = (parent.text or '') + f.tail
                 parent.remove(f)
+            # a dynamic glyph before a verse's number (men's 36: "p1.La", "f2.Azi") at the size the file gives it,
+            # the syllable after it at the words' size
+            holder = tx.find('b') if tx.find('b') is not None else tx
+            glyphs = re.match('[\U0001D18C-\U0001D193]+', holder.text or '')
+            if glyphs and not len(holder):
+                rest = holder.text[glyphs.end():]
+                holder.text = None
+                ET.SubElement(holder, 'font', size='15').tail = glyphs.group()
+                ET.SubElement(holder, 'font', size=house.values(s['spec'])['lyricsOddFontSize']).tail = rest
     # A staff's verses on consecutive lines: a file that skips a verse's number (song 58 numbers its three 1, 3, 4)
     # would leave that line empty.
     for st in staffs:
@@ -251,6 +260,14 @@ def compose(s, dst, imported):
                 # and its hairpins, where `marks:` sets the sheet's in their place (men's 36: above both staves)
                 for h in v.findall("Spanner[@type='HairPin']"):
                     v.remove(h)
+        if spec.get('unlined'):
+            # the file's hold lines the sheet leaves out (men's 36, bar 10: "morți" over a tie)
+            for st in staffs:
+                for m, n in zip(st.findall('Measure'), nums):
+                    if n in spec['unlined']:
+                        for ly in m.iter('Lyrics'):
+                            for t in ly.findall('ticks') + ly.findall('ticks_f'):
+                                ly.remove(t)
         engrave.marks_mscx(score, spec, nums)
         engrave.hide_staff(score, spec, info, nums)
         # Slurs where a syllable spans several notes: each staff's voices sing its words, a voice with words of

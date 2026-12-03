@@ -1,0 +1,12 @@
+# From "36.Mare bucurie, mormântu-i gol!.pdf" (the choir's MuseScore 4.5 print of the folder's file, two pages).
+title: 36. Mare bucurie, mormântu-i gol!
+show-names: TENOR 1/TENOR 2, BARITON/BASS
+bar-numbers: every
+systems: 1 4 7 10 13 | 15 17 19 21
+beams
+line-hyphens
+clear-dynamics
+marks: 1 f, 17 <5/4, 18+1/4 f, 22 <3/4, 22+3/4 ff
+marks: 1 f lower, 17 <5/4 lower, 18+1/4 f lower, 22 <3/4 lower, 22+3/4 ff lower
+unlined: 10
+unslurred: 11 12 22 23
