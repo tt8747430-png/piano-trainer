@@ -25,15 +25,14 @@ export function playheadX(layout: Laid, tick: Tick): number {
 }
 
 /**
- * The playhead's height (ADR 0096): the whole system's, from its highest staff's top line to its
- * lowest's foot and a little past them, the same wherever on the line it stands.
+ * The playhead's height (ADR 0096, the boards' PLAYHEAD): the whole system's, from its highest
+ * staff's top line to its lowest's bottom one, the same wherever on the line it stands.
  */
-export function playheadSpan(layout: Pick<ScoreLayout, 'staffTop' | 'staffBottom' | 'staves'>): {
+export function playheadSpan(layout: Pick<ScoreLayout, 'staffTop' | 'staffBottom'>): {
   readonly top: number
   readonly height: number
 } {
-  const reach = MARK.reach * spaceOf(layout)
-  return { top: layout.staffTop - reach, height: layout.staffBottom - layout.staffTop + 2 * reach }
+  return { top: layout.staffTop, height: layout.staffBottom - layout.staffTop }
 }
 
 /**

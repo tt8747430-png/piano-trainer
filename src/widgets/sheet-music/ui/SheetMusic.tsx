@@ -228,12 +228,9 @@ export function SheetMusic({
       ? { staff: here.staff, from: here.tick, to: here.tick + 1, midi: here.midi }
       : undefined
   }, [loop, performance, here])
-  // While the loop stands chosen and nothing moves, the loop is the mark, the playhead out of sight
-  // (ADR 0096). Playing, or stepped on since, the playhead is where the music is.
-  const loopKey = loop ? `${loop.first}-${loop.last}` : ''
-  const [resting, setResting] = useState({ loop: loopKey, at: current })
-  if (resting.loop !== loopKey) setResting({ loop: loopKey, at: current })
-  const playheadShown = cursor && (!loop || playing || current !== resting.at)
+  // The playhead while the music plays and where a pause left it; at rest at the song's start, none
+  // (the boards' PLAYHEAD).
+  const playheadShown = cursor && (playing || current > 0)
   // Each judged head's verdict by its engraved id: a shape beside each (R34, Second Cue Rule).
   const heads = useMemo(
     () => (verdicts ? verdictHeads(noteIds(score), verdicts) : undefined),

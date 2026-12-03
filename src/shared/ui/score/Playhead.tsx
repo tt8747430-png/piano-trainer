@@ -157,7 +157,7 @@ export function Playhead({
       data-slot="playhead"
       className={cn(
         'pointer-events-none absolute z-0',
-        MARK_CLASS.line,
+        MARK_CLASS.playhead,
         !moving && 'transition-[left] duration-200 ease-out motion-reduce:transition-none',
         hidden && 'invisible',
       )}
