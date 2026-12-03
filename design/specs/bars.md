@@ -16,8 +16,10 @@ Every screen's top bar, on the phone and the laptop, the Player's and the editor
 - **Back or Close stands alone, at the leading edge.** Apple: "Group navigation controls and critical actions like
   Done, Close, or Save in dedicated, familiar, and visually distinct sections." Back and Close are the symbol, never
   the word. Apple: "Prefer the standard symbols for each, and don't use a text label that says Back or Close."
-- **Buttons share one glass when they belong together by function** (View and Settings; Undo, Redo and More), and
-  More is last in its group. Apple: "Group toolbar items logically by function and frequency of use."
+- **Every bar button is its own 44 glass circle, 8 apart** (loop round 62, 2026-11-17; held app-wide 2026-11-19,
+  feedback log: "no board draws a joined run"), ordered by function with More last. A view switch keeps its own
+  segmented glass. It replaced 2026-11-16's one glass for the buttons of one function (View and Settings; Undo, Redo
+  and More). Apple: "Group toolbar items logically by function and frequency of use."
 - **At most three groups in a bar:** leading (Back or Close, then the title), centre (a view switch, a mode such as
   Play · Edit), trailing (the screen's actions, More last). Apple: "Minimize the number of groups … aim for a
   maximum of three."
@@ -41,11 +43,3 @@ Every screen's top bar, on the phone and the laptop, the Player's and the editor
 
 Sources: Apple Human Interface Guidelines, Toolbars (updated 16 December 2025 for Liquid Glass), Materials (Liquid
 Glass), read 2026-11-16.
-
-## History
-
-- 2026-11-16 (replaced 2026-11-17, loop round 62: every bar button its own 44 glass circle, 8 apart, as every board draws it): icons side by side in a bar shared one glass capsule on every board (`index.py`, `_glassgroups`): the song's Favourite and More, Songs' Archive and More, the Chord player's Undo, Settings and More, a lesson's Metronome and Settings, the theory pages' Settings and Piano, Learn's Search and MIDI keyboard, Profile's bell and Settings; text buttons (Learned, Edit) keep their own capsules in the same glass.
-- 2026-11-16: the Player's bar drops its band; Close is glass, View and Settings share one glass; the laptop's Close,
-  Settings and view switch use the same glass. Then the rules above, from Apple's guidelines, held against every board.
-- 2026-11-16: the kit's `TOP` centred its title between the bar's sides; it now leads after Back or Close, 8 from its glass, on every board that draws it.
-- 2026-11-16, loop round 61: the round-54 glass bar had been a hand edit to the built boards and a rebuild lost it; the Player's one base (`player/base`) holds it, the editor and the Player take one switch from the kit, and the song sheet's Edit score went.

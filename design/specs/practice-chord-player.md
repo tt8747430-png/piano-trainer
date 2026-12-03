@@ -524,15 +524,12 @@ Proposed for the canvas: Variation 1–4 per section; Time signature in Settings
 each chord with its right edge dragging its length on a laptop; typing a chord on a laptop; chords that drag, by finger,
 mouse and keyboard.
 
-## History
+## Sources
 
-- 2026-11-08: drawn (canvas v8); waiting for the owner.
-- 2026-11-11: Musicca's chord player page read from the owner's export and compared above; six proposals, not drawn yet.
-
-Sources: Musicca's chord player (sections, bars, chord picker, instruments); Chordify's chord grid; Band-in-a-Box's
+Musicca's chord player (sections, bars, chord picker, instruments); Chordify's chord grid; Band-in-a-Box's
 lead sheet (bars four to a row, chords split by beats); `practice.ts` `chordPlayer`.
 
-### Canvas 171 (2026-11-13): the board redrawn to the rulings
+## Canvas 171 (2026-11-13): the board redrawn to the rulings
 
 `design/canvas/chordplayer.py`, over practice_pages.py's ChordPlayer board. The chart: each bar's chords sized
 by their beats over a row of beat ticks (the sounding beat in ink while playing); the chorus's 4th bar holds F 4 and

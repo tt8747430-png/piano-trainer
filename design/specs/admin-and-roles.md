@@ -41,7 +41,3 @@ r6 content edited in the app, r21 the lesson editor as one document), the en str
   a Remove (Undo in the toast) and a handle, Add lesson under each chapter, Add chapter at the end; Continue hides.
 - **Preview as learner** (Settings › Administration, a switch): hides every editing and administration control for
   the session; a dark strip "Previewing as learner · Exit" shows while it is on.
-
-## History
-
-- Canvas 129 (2026-11-11): Administration, the lesson read and edited in place, Learn's Edit mode, Preview as learner.

@@ -40,11 +40,9 @@ Remember the chords played, All piano settings.
 Circle of fifths: majors outside with their signatures, minors inside; a tap chooses a key, its neighbours lit; the
 key, its signature, relative minor, its neighbours, the diatonic chords marked by role, Open in Scales and keys.
 
-## History
+## Sources
 
-- 2026-11-08: drawn (canvas v10); waiting for the owner.
-
-Sources: Soundbrenner Metronome (beats you set, subdivisions), Chordify's metronome; a chromatic tuner's cents gauge
+Soundbrenner Metronome (beats you set, subdivisions), Chordify's metronome; a chromatic tuner's cents gauge
 (Peterson, TonalEnergy); the app's chord finder strings; `circle-of-fifths` in `practice.ts`.
 
 ## Ported: the Metronome (canvas 179, loop 2026-11-14)

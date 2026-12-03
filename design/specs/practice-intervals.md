@@ -45,11 +45,9 @@ Up and Down songs); Simple · Compound; one list of rows (abbreviation, name, se
 outlined, a tap plays it; Train your ear ›; Play P5 and Play all in their bar above the keys, which light the two
 notes. Laptop: the list on the left, the interval, Play, Play all and Train your ear on the right, the keys at the foot.
 
-## History
+## Sources
 
-- 2026-11-08: drawn (canvas v5); waiting for the owner.
-
-Sources: musicca's intervals pages; the ABRSM aural syllabus's names (harmonic, ascending, descending); the app's own
+musicca's intervals pages; the ABRSM aural syllabus's names (harmonic, ascending, descending); the app's own
 song list (`interval-songs.ts`).
 
 ## Canvas 127 (2026-11-11): one segmented control, one stepper, 44 high

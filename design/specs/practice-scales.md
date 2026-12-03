@@ -57,11 +57,9 @@ the signature engraved with its name and count, Relative, Parallel, Beside it on
 lit; Fingering by hand; Practise this scale (Hands together, Tempo ladder, Hanon 1–20). Play up and down with the tempo
 (− 72 BPM +) sits above the keys. Laptop: three columns, the keys across the foot.
 
-## History
+## Sources
 
-- 2026-11-08: drawn (canvas v4); waiting for the owner.
-
-Sources: the ABRSM scale books' fingerings; Hanon, _The Virtuoso Pianist_; Piano Companion's scale page; musicca's
+the ABRSM scale books' fingerings; Hanon, _The Virtuoso Pianist_; Piano Companion's scale page; musicca's
 scale and key-signature pages.
 
 ## Ported (loop, 2026-11-14)

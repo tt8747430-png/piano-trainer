@@ -37,11 +37,9 @@ opens the pattern in a sheet: book and group, name, level · texture · feel, a 
 Listen, Practise in the Player, Over a progression ›, In a song ›. + Add: New pattern, New folder. Laptop: the
 library on the left, the pattern on the right (an empty state until one is chosen), Add in the bar.
 
-## History
+## Sources
 
-- 2026-11-08: drawn (canvas v7); waiting for the owner.
-
-Sources: Yamaha Smart Pianist's Style list (Accompaniment, Pattern, listen before choosing); the app's pattern books
+Yamaha Smart Pianist's Style list (Accompaniment, Pattern, listen before choosing); the app's pattern books
 (`patterns.ts`).
 
 ## Ported (loop, 2026-11-14), canvas 178

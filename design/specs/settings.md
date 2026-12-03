@@ -25,15 +25,6 @@ home: `settings-index.md`.
   typed DELETE). Each explanation is an ⓘ beside its group's heading. The Settings pages keep the app's strings
   word for word; Legal shows the app's Privacy Policy and Terms of Service.
 
-## History
-
-- Canvas 128 (2026-11-11): Settings drawn on the one canvas, the list, General, and each group's page.
-- Loop round 10 (2026-11-13): General's row shows the appearance chosen ("Match system", "Light", "Dark"), as the ruling's grey values; the laptop's tree shows none, its page beside it.
-- Built to canvas 128 (2026-11-13, "as the design artifact says and as close as possible"): the list's rows, tiles, small-capital headings and account card as drawn; the laptop's pane is the list itself, its tree removed; General's ringed screens and language buttons.
-
-- Loop round 10 (2026-11-13): built against Settings and SettingsLaptop: General wears the sun, Storage the database, Swipe actions the arrow to a line (User guide and Report a problem keep theirs: the book is a course, the triangle an error); About says Up to date (ru "Актуальна") or Update available, the version on its page; the laptop list stands on its own divider. Kept: the one bar, `ScreenHeader`, on every screen.
-- Loop round 10: Selection toolbar and Swipe actions built as the canvas draws the toolbar, iOS's edit list: a row per act with its red − at the start and its handle at the end, Available with green +, Restore defaults on its own (`BarEditor`); the tiles with a − badge on their corner, whose reach overlapped the tile, are gone. Swipe actions keeps the same editor per side (one implementation), where the canvas draws First and Second rows.
-
 ## Decided against
 
 From r63 `research-takeaways.md` (removed; `git show f7e9ef0b9:.scratch/r63/plan/research-takeaways.md`):

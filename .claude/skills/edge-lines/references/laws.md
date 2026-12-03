@@ -457,14 +457,14 @@ lesson, Continue, a level placement, a practice pace. The source's words, then t
 
 ## Type anatomy (Uxcel, "Characters in Typography", sent 2026-11-18)
 
-The source's terms, then what each asks of our two faces (Literata for what is named, Onest for what is read and
+The source's terms, then what each asks of our two faces (Iowan Old Style for what is named, Instrument Sans for what is read and
 pressed; `DESIGN.md`, Typography). Each rule is a yes-or-no check on a board's shot.
 
 - **X-height:** "the larger the x-height … the more legible the typeface is, even at small font sizes."
-  1. Nothing on a screen is under 12px. 12px is only the Label and Key label, in Onest, never Literata, and never
+  1. Nothing on a screen is under 12px. 12px is only the Label and Key label, in Instrument Sans, never Iowan Old Style, and never
      a sentence: a 12px line is at most a few words (a bar number, a degree, "6 of 13").
-  2. Literata sets nothing under 16px (the Lines of a progression, a chord in a row) and nothing that is read as a
-     sentence; a sentence is Onest Body.
+  2. Iowan Old Style sets nothing under 16px (the Lines of a progression, a chord in a row) and nothing that is read as a
+     sentence; a sentence is Instrument Sans Body.
 - **Cap height and the baseline:** "the invisible horizontal line that all letters sit on … plays an important role
   in measuring the vertical distance between text and an element."
   3. Gaps around text are judged from the ink, not the line box: a heading's space above and below is measured from
@@ -724,7 +724,7 @@ own FAB." It stays in place on scroll.
   changes type, an icon or a line.
 - **Type:** at most two families (one for headings, one for text); fixed sizes for each level, headings about twice
   the text; weight and italic used on purpose; left-aligned ragged text, never justified; about 50–70 characters a line.
-  (The course prefers a sans for screens; `DESIGN.md`'s Literata for names and Onest for text stands: two families.)
+  (The course prefers a sans for screens; `DESIGN.md`'s Iowan Old Style for names and Instrument Sans for text stands: two families.)
 - **Accessibility (WCAG):** perceivable, operable, understandable, robust; large enough targets; clear structure, the
   same labels for the same things, predictable links, plain language; text that scales.
 - **Dark patterns:** "you expect something to happen from experience, and something quite different happens":

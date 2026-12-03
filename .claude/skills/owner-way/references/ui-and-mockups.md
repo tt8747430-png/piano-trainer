@@ -181,7 +181,7 @@ flow's phone boards in order, their Night boards, the laptop boards, their Night
   page (`macbook-air.png`, `safari-light.png`, `safari-dark.png`). The smaller 393×852 phone is a check, not a
   board (`testing.md`); the iPhone 17 Pro in Safari (`iphone-safari.png`, its floating bottom bar over the page) is
   drawn where a question depends on the browser's bars.
-- **Real parts:** `DESIGN.md`'s tokens copied in as CSS variables, Literata and Onest, the app's real 44px sizes, corners,
+- **Real parts:** `DESIGN.md`'s tokens copied in as CSS variables, Iowan Old Style and Instrument Sans, the app's real 44px sizes, corners,
   icons and honey. It must read as our app.
 - **Real content:** a real song, real chords, the exact English label each control will carry; checked in English
   only (owner, 2026-11-16). No lorem ipsum, no "Hymn 1", no internal names.

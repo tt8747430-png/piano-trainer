@@ -2,7 +2,7 @@
 
 ## Goal
 
-Turn the owner's feedback (text and screenshots) into finished, merged work that matches the reference apps they point at, for the least usage that gets it right (the owner-way skill's maximum principle).
+Turn the owner's feedback (text and screenshots) into finished, merged work that matches the reference apps they point at, for the least usage that gets it right (the owner-way skill, How work runs: inline by default).
 
 ## Context
 

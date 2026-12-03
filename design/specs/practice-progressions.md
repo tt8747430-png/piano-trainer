@@ -52,11 +52,9 @@ chord in the key) four to a row like bars, coloured by role, the chosen one fill
 chosen chord named with its role; About this progression; Practise it (In all 12 keys, In the Chord player); More like
 it; Play with tempo above the keys, which light the chord (left hand root, right hand voiced).
 
-## History
+## Sources
 
-- 2026-11-08: drawn (canvas v6); waiting for the owner.
-
-Sources: the app's progression library (names, numerals, notes); Hooktheory's function colours; Chordify's chord
+the app's progression library (names, numerals, notes); Hooktheory's function colours; Chordify's chord
 tiles four to a bar.
 
 ## Ported (loop, 2026-11-14), canvas 177

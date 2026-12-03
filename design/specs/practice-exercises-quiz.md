@@ -56,11 +56,9 @@ automatically), Start. A run: × End the run, Round 3 of 10, the tally, progress
 the keys, four answers on one root, the verdict (Not quite: it's F major, with A lowest) and Next. Laptop: the
 trainers left, the setup right.
 
-## History
+## Sources
 
-- 2026-11-08: drawn (canvas v9); waiting for the owner.
-
-Sources: Hanon, The Virtuoso Pianist (No. 1); Tenuto and musictheory.net's exercise setup (drill, range, rounds);
+Hanon, The Virtuoso Pianist (No. 1); Tenuto and musictheory.net's exercise setup (drill, range, rounds);
 Functional Ear Trainer's progress rings; `catalog.ts`, `quiz-groups.ts`, `quiz.ts`.
 
 ## Canvas 127 (2026-11-11): one segmented control, one stepper, 44 high

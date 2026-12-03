@@ -165,7 +165,7 @@ build the practice habit, under the honesty rule below.
   works from screenshots of the screen itself and of the reference apps.
 - **Proven components over generated ones,** where a library does the job well (shadcn here).
 - **Animate sparingly, and name the exact effect wanted.** "Make it animated" gets everything moving.
-- **Type carries the feel:** a face chosen for the subject. Ours is Literata for what is named and Onest for what is
+- **Type carries the feel:** a face chosen for the subject. Ours is Iowan Old Style for what is named and Instrument Sans for what is
   read and pressed.
 - **Name the responsive layout exactly:** for example a bento grid that becomes one column on a phone. "Responsive"
   alone isn't enough.

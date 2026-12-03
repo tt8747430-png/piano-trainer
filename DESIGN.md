@@ -462,8 +462,8 @@ square at the top.
 - **Glass is the controls' layer, and every bar and floating button wears it** (owner, 2026-11-16: "I want
   consistency and all the buttons should be glass"): Back, Close, the bar's tools, Settings, More, a view switch,
   the floating actions and the transport float over the page in one glass: the warm sheet at 86%, 20px blur with
-  saturation 1.6, a 1px ink ring at 7% and a soft shadow (0 4px 14px −6px, ink at 25%). A lone button is a 44 circle;
-  buttons of one function share one capsule (View with Settings; Undo, Redo and More), More last. Glass never
+  saturation 1.6, a 1px ink ring at 7% and a soft shadow (0 4px 14px −6px, ink at 25%). Every bar button is its own 44 circle,
+  8 apart, More last; a view switch keeps its own segmented glass (2026-11-19: no board draws a joined run). Glass never
   goes on content: a card, a cover, a list row or a sheet's own rows (Apple HIG, Materials: "Don't use Liquid Glass
   in the content layer"). The full rules, from Apple's Toolbars guidance, are in `design/specs/bars.md`:
   Back or Close alone at the leading edge, as its symbol; at most three groups; a text button (Edit, Done, Save) in a
