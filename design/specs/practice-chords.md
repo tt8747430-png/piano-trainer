@@ -172,6 +172,7 @@ ChordsLaptop. Generator: `design/canvas/chords.py` (run by `build.py`, last).
   - **At the top**, three glass controls: Back (to Practice) · the views · the gear (Chord settings). The views sit in
     the title's place (`TitleTabs`, owner 2026-11-13) and are **Staff · Inversions · Fingering · Tones**, words on both
     sizes (v18). Staff's one setting is in the gear (v17).
+    _(The view switch went in v32: the page has one staff.)_
   - **The keys run edge to edge** under them, where the Player's keys are, the chord coloured by its role (root,
     3rd, 5th, 7th, tensions) and named on its keys; no finger numbers on the keys.
   - **The chord is the title**, as the song is: the symbol in serif, its full name, its inversion and voicing, its
@@ -421,7 +422,9 @@ ChordsLaptop. Generator: `design/canvas/chords.py` (run by `build.py`, last).
 - "every chord type, fingering by hand and inversion, voicings to choose. Add, add2, add9 named as chords are": the
   Chord picker lists Triads, Added notes (add2, add9, madd9, 6, m6), Sevenths and Extended (9 to 13), each by its symbol
   on the root chosen and its full name; Voicing is a picker of its own; Fingering is a table by hand.
+  _(Fingering: on the staff beside the notes since v32, and in words under it since Version 89.)_
 - "A key or root is one of shared/ui/pickers": Root opens the root grid; "No strip hides options": no chip strips.
+  _(Chords' Root: not the root grid since Version 111.)_
 
 ### The staff and the key
 
@@ -542,6 +545,7 @@ ChordsLaptop. Generator: `design/canvas/chords.py` (run by `build.py`, last).
 
 - "No finger numbers on or under keys": the keys show only the chord's colours (right hand honey, left hand violet)
   and C4; the fingers are in the Fingering table, each over its note. Amended by canvas 151: the fingers may be shown on the keys when the learner picks Fingers in the piano's Labels; never by default.
+  _(The keys coloured per chord tone since v80; the fingers on the staff since v32.)_
 
 - **Canvas Version 104: the left hand low on roots and fifths, the right hand moving least.** Owner: four
   pianochord.org pages, no words (Chord Trainer, Chord Progression Explorer, PlayAlong Studio progressions and
@@ -700,6 +704,10 @@ ChordsLaptop. Generator: `design/canvas/chords.py` (run by `build.py`, last).
 
 ### Practise in the Player, and Random chords
 
+_(Random chords, a page of its own (v105), was withdrawn by canvas 160 (2026-11-11): "Never a separate trainer or
+quiz beside the topic's page"; its boards went with the Chord trainer's (`chords.py`). Its rulings below are kept as
+they stand, for the owner to remove or bring back.)_
+
 - Practise on the topic's own page, results after the run, history in Profile (canvas 160, the grilling: "remove the quiz page completely", "i do want results how the chords practice for example was", "i dont want this from c to am… but i do want more chords pratice", "I like shuffle better than random order", "i want this history but not in the practices page"): no Chord trainer, no Quiz, no Trainer, no Train your ear. Chords practises the chords chosen on it, in the Player. One chord: Inversions, Arpeggio, Over the root (LH C · RH C E G B), Chromatically, Circle of fifths, Diatonically. Several: Chord changes, Inversions, Arpeggio, Over the root, Chromatically, Circle of fifths, Shuffle; each row shows its music, never a paraphrase. A run ends in a full-screen results page (memory-palaces' ResultScreen): "Cmaj7 · Inversions", "11 of 12 correct · 72 BPM", tiles Accuracy, Timing (on time, early, late), Tempo; the run on the staff, each chord marked ✓, Wrong notes, or Early or Late with its ms; "Personal best 96% · Attempt 5"; Practise mistakes, Retry, Done (a perfect run: Retry at 80 BPM, Done); "All practice in Profile". Profile › Practice history: the last 30 days' minutes as a chart, the runs by day, each opening its results; "Stored on this device", and kept on every device when signed in. The Practice overview: Theory (Chords, Scales and keys, Intervals, Progressions, Accompaniment) · Exercises (Finger technique, Jazz vocabulary) · Tools (Chord player, Metronome, Tuner, Chord finder, Circle of fifths). Scale Master counts scales whose run on Scales and keys ends with every key correct.
 - A chord practised through the keys (canvas 150, "I selected the c seventh diminished chord and I want to be able to practice it chromatically or diatonically. how can I do this"): Practise in the Player lists, after Blocked and Broken, three drills, each saying the chords it plays: Chromatically (C°7 · C♯°7 · D°7 · D♯°7 … all 12), Round the circle of fifths (C°7 · F°7 · A♯°7 …), and Diatonically, in the key the chord belongs to, each step the key's own chord, up the scale and back (Cmaj7 in C major: Cmaj7 · Dm7 · Em7 · Fmaj7; E♭m7 as ii of D♭ major; C°7 as vii°7 of D♭ harmonic minor: C°7 · D♭m(maj7) · E♭ø7 · F♭+maj7). A chord with no home key (sus, added notes, altered) has no diatonic row. Replaces "In all 12 keys: up by half steps, or round the circle of fifths", where the choice could not be made.
 - Random chords' Roots on the page, no drawer (canvas 147, "no circle"): under Chord types and Inversions, a Roots card: "Roots", "3 of 12", Select all or Clear all, and the twelve notes in keyboard order as two rows of six round toggles (ink when in), the way an alarm picks its days: one tap each, all in view. Replaces the circle of canvas 146; never a circle, a keyboard, named sets or twelve rows for roots. Replaces the Roots of canvases 141 and 144.
@@ -803,6 +811,7 @@ Still to port, in this order:
    Undo); Play all with "All 3 chords, in order" · "Only Dm7"; Practise these chords with Chord changes (the
    progression Player, the chords as numerals in the staff's key). Left: the sounding chord chosen while Play all
    plays; Shuffle and the several-chord drills come with item 4.
+   _(Withdrawn 2026-11-26, one chord, a clean page: the app's `NextChordSheet.tsx` goes at the port.)_
 4. ~~The drills Over the root and Diatonically~~ (d52f93a5): one chord adds Over the root (LH root · RH chord, the
    Player's whole-note figures) and Diatonically, in the key it belongs to (a major key's I ii V7 vii, a °7 on vii
    of harmonic minor), up to its octave and back; several chords Over the root, Chromatically and Circle of fifths
@@ -819,6 +828,8 @@ Still to port, in this order:
 | 3 | Fingering on the staff beside every chord's notes, "Right hand 1 2 3 5" under it | a Fingering table (`ChordFingering`) | fingers drawn on the staff, the table goes |
 | 4 | Several chords on the staff, + to add, Next chord suggestions, the Key drawer with Transpose with the key | one chord | the chord list on the staff, its + and sheet |
 | 5 | Keys on top with the hands, by the piano's settings | the keys docked by the app-wide Keyboard setting | none: the dock and 3D are the learner's settings, one piano |
+
+Row 4 is withdrawn (2026-11-26, one chord, a clean page): the app keeps one chord.
 
 ## Chords: research for the redesign (2026-11-09)
 
@@ -1291,6 +1302,11 @@ spellings and Suggester 2's reader aliases (`min`, `m7b5`, `hdim7`, `min7b5`, `M
 |---|---|---|---|---|---|
 | ChordLab packs | `chordlab/content/beginner.json`, `intermediate.json` | 4 progressions (28 chords with MIDI voicings, beats), 16 voicings, 11 melodies | 2-5-1 and the pop loop exist | README "Licensing note": the packs and the "Just the Two of Us" arrangement are the developer's; rewrite before shipping | **Test fixtures only** (detection, 1.5), never content |
 | ChordLab quality table | `chordlab/reference/chord_qualities.json` = `_shared/app-ready-data/chord-qualities.json` | 42 qualities with intervals | ours names all 40 of 3+ tones in root position (`/tmp/claude-0/r61/cl42.ts`) | facts (app-ready-data README "Licences") | Fixture for the vocabulary test |
+
+## Open
+
+- The Key drawer's Chords to transpose (canvas 151 and 153) chooses among several chords; since 2026-11-26 the staff
+  holds one, yet `chords.py` still draws the list. For the owner: keep the drawer with Transpose alone, or remove the list.
 
 ## Decided against
 
