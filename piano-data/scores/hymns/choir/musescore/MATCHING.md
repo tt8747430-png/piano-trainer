@@ -800,3 +800,10 @@ by hand.
 - **A bass leap read as a step from a small view.** Men's 29, bar 4: the basses jump an octave (A♭2 to A♭3, one head
   with both stems and dots for the second beat); read from a small view it was F3. Read every lower voice's beat
   where the heads merge against an enlarged crop of that beat.
+- **A file of another arrangement, again.** Men's 30's full file and its one-voice files are not the sheet's
+  setting; every voice and word was written in from the sheet (`[Voice notes]`), as for mixed song 30.
+- **A tie only one verse sings on, placed by the words.** Men's 30, bar 1: verse 2 sings "tul" on the tied eighth
+  (`^tul`) while verses 1 and 3 hold; the syllables' x under the heads says which verse runs on, never the first
+  verse by default.
+- **A verse that holds where the others sing on.** Men's 30, bar 5: verse 3 holds "resc" over two notes the other
+  verses sing (`resc| _`), with no slur printed (`unslurred: 5`).

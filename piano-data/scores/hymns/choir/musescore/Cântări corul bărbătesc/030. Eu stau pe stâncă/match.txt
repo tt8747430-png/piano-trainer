@@ -1,0 +1,25 @@
+# From "30. Eu stau pe stâncă.pdf" (the choir's print, one page; "Eu stau pe stâncă.pdf" is a phone scan of the
+# same page). The notes are the folder's full file's ("30. Eu stau pe stâncă.mscz", every voice, no words); every
+# word is written in from the sheet. Each verse sings bars 5-8 twice (its words written once, read again at the
+# repeat); the refrain (bars 10-17) is verse 1's line. Verse 2 sings a syllable on bar 1's tied eighth, where verses 1
+# and 3 hold.
+title: 30 Eu stau pe stâncă
+composer: Autor : Dorel Breabăn / Aranjament voci : Sami Filip
+footer: Corul bărbătesc Bucovina
+show-names: Tenor = T., Bass = B.
+bar-numbers: every
+systems: 0 4 8 12 15
+repeat: 5 8, 10 17
+ending: 8 1, 9 2, 17 1, 18 2
+unslurred: 5
+subtitle: -
+bar-length: 18 5/8
+
+[Tenor 1]
+1: @0 1.Mi'ai pus| pi -- cio -- rul pe stân -- că| pe vâr -- ful î -- nalt al cre -- din -- ței ar -- zând| În lu -- me e noap -- te a -- dân -- că Pu -- ți -- nă lu -- mi -- nă ză -- resc li -- că -- rind| În
+1: @9 rind| Eu stau pe stân -- că și nu mă cla -- tin I -- sus e mai ta -- re ca stânci de gra -- nit| Când vân -- tul lo -- veș -- te pu -- ter -- nic Cu Dom -- nul ră -- mân ne -- clin -- tit.| Eu
+1: @18 tit.|
+2: @0 2.Pă -- ca -- ^tul dom -- neș -- te în va -- le| A -- co -- lo nici -- când nu mai vreau să pri -- vesc| Și prin în -- tu -- ne -- ri -- cul ma -- re Lu -- mi -- nă eu am de la Ta -- tăl ce -- resc.| Și
+2: @9 resc.|
+3: @0 3.Când stau pe stân -- ca vi -- e -- ții| Mă simt iz -- bă -- vit de al mor -- ții bles -- tem| Ză -- resc| _ lu -- mi -- na Ce -- tă -- ții A Ta -- tă -- lui Tron glo -- ri -- os și su -- prem| Ză --
+3: @9 prem|
