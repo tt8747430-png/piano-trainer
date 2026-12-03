@@ -280,6 +280,7 @@ export const music = {
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
       fit: 'Fit the page to the width',
+      actual: 'Actual size',
       zoom: '{{percent}} %',
     },
   },

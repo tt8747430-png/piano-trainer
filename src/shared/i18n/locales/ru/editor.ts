@@ -48,6 +48,10 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   reason: {
+    nothingToUndo: 'нечего отменить',
+    nothingToRedo: 'нечего повторить',
+    leastZoom: 'уже самый мелкий масштаб',
+    mostZoom: 'уже самый крупный масштаб',
     chooseNote: 'Сначала выделите одну или несколько нот.',
     noDot: 'Эту длительность здесь нельзя продлить точкой.',
     noTie: 'Дальше нет ноты той же высоты.',

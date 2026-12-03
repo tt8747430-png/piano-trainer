@@ -15,13 +15,16 @@ import {
   panBy,
   reveal,
   useElementSize,
+  useLatestCallback,
   zoomAt,
+  ZOOM,
   ZOOM_STEP,
   type CanvasView,
 } from '@/shared/lib'
 import { RevealContext, type Revealed } from './canvas-reveal'
 import { Button } from './primitives/button'
 import { SheetPill } from './SheetPill'
+import { CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
 
 /** How far a press moves before it is a drag of the canvas, not a click on what it holds. */
@@ -76,6 +79,7 @@ export function PageCanvas({
   // Fitted until the learner moves or zooms it; fitted again when the screen or the pages change.
   const moved = useRef(false)
   const tools = use(SheetToolsContext)
+  const host = use(CanvasZoomHost)
 
   // While the canvas moves, its pages are one layer the browser only slides and stretches; once it
   // settles they are drawn again at the zoom, so the music is sharp however close it is read.
@@ -154,6 +158,20 @@ export function PageCanvas({
     )
   }
 
+  // A toolbar showing the zoom (the editor's): handed the zoom as it changes, null as the canvas goes.
+  const zoomStep = useLatestCallback(zoomBy)
+  const toActual = useLatestCallback(() => zoomBy(1 / view.current.zoom))
+  useEffect(() => {
+    host?.({
+      percent: Math.round(zoom * 100),
+      least: zoom <= ZOOM.least,
+      most: zoom >= ZOOM.most,
+      zoomIn: () => zoomStep(ZOOM_STEP),
+      zoomOut: () => zoomStep(1 / ZOOM_STEP),
+      actual: toActual,
+    })
+  }, [host, zoom, zoomStep, toActual])
+  useEffect(() => (host ? () => host(null) : undefined), [host])
   // The wheel moves the canvas, and with Ctrl or ⌘ (a trackpad's pinch says Ctrl) zooms it at the
   // pointer: a listener of its own, so it can keep the page from scrolling.
   useEffect(() => {
@@ -247,42 +265,44 @@ export function PageCanvas({
       <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
         <RevealContext value={revealElement}>{children}</RevealContext>
       </div>
-      <SheetPill covered={covered}>
-        {tools}
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t('sheet.canvas.zoomOut')}
-          title={t('sheet.canvas.zoomOut')}
-          onClick={() => zoomBy(1 / ZOOM_STEP)}
-        >
-          <ZoomOut aria-hidden />
-        </Button>
-        <span className="min-w-12 text-center text-sm tabular-nums" aria-live="polite">
-          {t('sheet.canvas.zoom', { percent: Math.round(zoom * 100) })}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t('sheet.canvas.zoomIn')}
-          title={t('sheet.canvas.zoomIn')}
-          onClick={() => zoomBy(ZOOM_STEP)}
-        >
-          <ZoomIn aria-hidden />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t('sheet.canvas.fit')}
-          title={t('sheet.canvas.fit')}
-          onClick={() => {
-            moved.current = false
-            fit()
-          }}
-        >
-          <Maximize2 aria-hidden />
-        </Button>
-      </SheetPill>
+      {host ? null : (
+        <SheetPill covered={covered}>
+          {tools}
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('sheet.canvas.zoomOut')}
+            title={t('sheet.canvas.zoomOut')}
+            onClick={() => zoomBy(1 / ZOOM_STEP)}
+          >
+            <ZoomOut aria-hidden />
+          </Button>
+          <span className="min-w-12 text-center text-sm tabular-nums" aria-live="polite">
+            {t('sheet.canvas.zoom', { percent: Math.round(zoom * 100) })}
+          </span>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('sheet.canvas.zoomIn')}
+            title={t('sheet.canvas.zoomIn')}
+            onClick={() => zoomBy(ZOOM_STEP)}
+          >
+            <ZoomIn aria-hidden />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={t('sheet.canvas.fit')}
+            title={t('sheet.canvas.fit')}
+            onClick={() => {
+              moved.current = false
+              fit()
+            }}
+          >
+            <Maximize2 aria-hidden />
+          </Button>
+        </SheetPill>
+      )}
     </div>
   )
 }

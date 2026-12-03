@@ -59,6 +59,11 @@ export const editor = {
   // Why a category's tools are greyed: each greyed key's tooltip, and its section's ⓘ (ADR 0096).
   reason: {
     chooseNote: 'Select one or more notes first.',
+    // The toolbar's disabled acts say why (FLAT_UI_SHELL_AND_MOTION §2.2).
+    nothingToUndo: 'nothing to undo',
+    nothingToRedo: 'nothing to redo',
+    leastZoom: 'at the smallest size',
+    mostZoom: 'at the largest size',
     noDot: 'This value can’t take a dot here.',
     noTie: 'No note of the same pitch follows.',
     noTuplet: 'This value is too short for this tuplet.',

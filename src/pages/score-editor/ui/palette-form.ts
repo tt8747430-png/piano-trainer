@@ -5,9 +5,10 @@ import { toolCaps, type Tool } from '../model/shortcuts'
 /**
  * How the palette's keys are laid out where they stand (its canvas, Flat's): `grid`, a section's
  * tiles wrapping under its title, each key its picture alone, named in its tooltip; `bar`, one row
- * (the phone's folded palette), the sections' titles left out.
+ * (the phone's folded palette), the sections' titles left out; `toolbar`, the laptop's toolbar under the
+ * band (EditorLaptop's ESS: 44 tools in a filled pill, the chosen one white and lifted).
  */
-export type PaletteForm = 'grid' | 'bar'
+export type PaletteForm = 'grid' | 'bar' | 'toolbar'
 
 export const PaletteFormContext = createContext<PaletteForm>('grid')
 
