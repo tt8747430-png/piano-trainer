@@ -28,7 +28,7 @@ export function TitleField({ place }: { place: TitlePlace }) {
   const { meta, view } = useScoreEditorContext()
   const credits = useEditorState((state) => state.draft.header)
   const example = meta.kind === 'example'
-  const open = () => view.setGear('credits')
+  const open = () => view.setCredits('score')
   // A page sets the words at its left margin and the music at its right (the boards' A4PAGE).
   const printed = (shown: NonNullable<typeof credits>) =>
     place === 'page' ? <PageCredits credits={shown} /> : <SheetCredits credits={shown} />

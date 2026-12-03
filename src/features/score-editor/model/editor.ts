@@ -1,4 +1,4 @@
-import { savedLayout, songTitle, withHeaderLine } from '@/entities/piece'
+import { HEADER_FIELDS, savedLayout, songTitle, withHeaderLine } from '@/entities/piece'
 import { addNoteKey } from './add-note'
 import { markBars } from './bar-marks'
 import { setClefIn } from './clefs'
@@ -518,15 +518,20 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return commit(state, transpose(draft, action.semitones, action.applies))
     case 'accompany':
       return commit(state, accompany(draft, action.from, action.to, action.choice, action.book))
-    case 'title': {
-      const title = songTitle(action.title)
-      return title === null || title === draft.title ? state : commit(state, { ...draft, title })
-    }
-    case 'header': {
-      const header = withHeaderLine(draft.header ?? {}, action.field, action.text)
-      if (header[action.field] === draft.header?.[action.field]) return state
+    case 'credits': {
+      const title = songTitle(action.title) ?? draft.title
+      let header = draft.header ?? {}
+      for (const field of HEADER_FIELDS) {
+        const text = action.header[field]
+        if (text !== undefined) header = withHeaderLine(header, field, text)
+      }
+      const same =
+        title === draft.title &&
+        HEADER_FIELDS.every((field) => header[field] === draft.header?.[field])
+      if (same) return state
       const { header: _was, ...rest } = draft
-      return commit(state, Object.keys(header).length > 0 ? { ...rest, header } : rest)
+      const named = title === undefined ? rest : { ...rest, title }
+      return commit(state, Object.keys(header).length > 0 ? { ...named, header } : named)
     }
     case 'layout': {
       // Kept as the score keeps it: each field read, the standard ones left out (A40).

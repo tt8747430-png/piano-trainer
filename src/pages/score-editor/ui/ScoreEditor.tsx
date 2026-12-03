@@ -37,6 +37,7 @@ import { useScoreEditor } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/song-files'
 import { CaretLine } from './CaretLine'
+import { CreditsForm } from './CreditsForm'
 import { EditorBand } from './EditorBand'
 import { EditorRail, PANEL_WIDTH } from './EditorRail'
 import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
@@ -364,6 +365,7 @@ function EditorScreen({
         <OpenField anchor={typing ? docked : anchor} />
       </FieldDocked>
       <TakesPage />
+      <CreditsForm />
       <EditorGear
         draft={draft}
         own={own}

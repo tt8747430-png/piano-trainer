@@ -268,10 +268,16 @@ export type EditorAction =
       readonly semitones: number
       readonly applies: TransposeApplies
     }
-  /** The title printed at the sheet's head, given anew (ADR 0114): an empty one changes nothing. */
-  | { readonly type: 'title'; readonly title: string }
-  /** A line of what prints under the title, given anew (ADR 0114): an empty one takes it away. */
-  | { readonly type: 'header'; readonly field: HeaderField; readonly text: string }
+  /**
+   * Credits saved (ADR 0114, Flat's Edit Score Credits): the title printed at the sheet's head (an
+   * empty one keeps the title) and the lines given under it (an empty one takes its line away), one
+   * Undo step.
+   */
+  | {
+      readonly type: 'credits'
+      readonly title: string
+      readonly header: Readonly<Partial<Record<HeaderField, string>>>
+    }
   /** How the score is laid out (A40, Flat's Layout): the whole layout anew, none its own. */
   | { readonly type: 'layout'; readonly layout: PieceLayout }
   | { readonly type: 'undo' }

@@ -62,7 +62,7 @@ export function EditorBand({
         key: 'credits',
         group: 'song',
         label: t('band.credits'),
-        onSelect: () => view.setGear('credits'),
+        onSelect: () => view.setCredits('score'),
       },
       {
         key: 'recordings',

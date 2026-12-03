@@ -12,6 +12,9 @@ import type { EditorTarget } from './editor-target'
 import type { GearPage } from './gear-pages'
 
 /** What Play plays, while it plays: its pass, and where it started on the audio clock. */
+/** Where Credits were opened from: the gear's menu, or the score's title and the band's menu. */
+export type CreditsFrom = 'menu' | 'score'
+
 export interface Heard {
   readonly handle: PlayHandle
   readonly pass: Scheduled
@@ -60,6 +63,12 @@ export interface ScoreEditorValue {
     readonly gear: GearPage | null
     /** Opens the gear's sheet at a page, turns it, or shuts it (null). */
     readonly setGear: (page: GearPage | null) => void
+    /**
+     * Credits open over the score (Flat's Edit Score Credits), a page on a phone and a form on a
+     * laptop, and where they were opened from: the menu (Back returns to it) or the score; null shut.
+     */
+    readonly credits: CreditsFrom | null
+    readonly setCredits: (from: CreditsFrom | null) => void
     /** How the score is laid out, the View's: down the screen, on A4 pages, or as one line across. */
     readonly layout: SheetView
     /** The staves out of sight (A40, the Instruments' eye): the Player's `staves`. */

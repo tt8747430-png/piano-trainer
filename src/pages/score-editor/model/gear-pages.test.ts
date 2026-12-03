@@ -9,10 +9,6 @@ describe('the gear’s pages (R32-B)', () => {
     expect(gearBack('input')).toBe('main')
   })
 
-  it('goes back from Title and credits to the first page, which leads with it', () => {
-    expect(gearBack('credits')).toBe('main')
-  })
-
   it('holds nothing the score prints and sets where it prints it', () => {
     expect(GEAR_PAGES).not.toContain('key')
     expect(GEAR_PAGES).not.toContain('time')
