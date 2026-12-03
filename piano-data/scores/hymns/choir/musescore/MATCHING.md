@@ -619,3 +619,19 @@ by hand.
   title, subtitle, voice names and a number over every bar.
 - **A hold over a tie drawn by an old MuseScore only.** The reprint (MuseScore 4.0) draws "mea:___" over a tied eighth
   (men's 7, bar 14); MuseScore 4.7 draws no line that short, even with `lyricsMelismaForce`. The file's hold is kept.
+- **A pitch read from a crop's guides, not the staff's own lines.** Men's song 8 is a tilted scan of one page with no
+  file: guides drawn from a staff's top measured once were a quarter space off at the line's ends, and heads read
+  from small views came out a step wrong. Each head is read against the five lines found beside it (filled where one
+  is faint, checked against the staff space), the tenors taken an octave down from the written pitch.
+- **A staff too faint to measure.** The bass staff of men's 8's fourth line barely prints its lines; it was read from
+  the PDF's own image (`pdfimages`), its lines fixed from the treble staff's space, and every chord checked against
+  the harmony.
+- **A hyphen alone after a held syllable.** Men's 8, bar 25: "Pri - ier-ta-re" holds "Pri" over two notes with a
+  hyphen and no line or slur, in bars the sheet leaves unslurred. `unslurred:` made every held syllable inside a word
+  draw its line; `Pri| _ -- ier` now draws none, and the parts check counts a note after a hyphenated syllable as
+  held.
+- **A repeat sung twice by one verse.** Men's 8, bars 9-16: verse 1 sings its line twice (its words written once,
+  read again at the repeat), verse 2 has its own line under it; the second ending (bar 17) takes the next words of
+  both.
+- **A voice left blank, not resting.** Men's 8, bar 8: the baritones and basses print nothing on the last beat where
+  the tenors sing the pickup ("E"); `x:4` leaves the staff blank in the score, and each part prints its rest.

@@ -562,10 +562,10 @@ out."""
         if not verses and any(True for st in main for _ in st.iter('Lyrics')):
             problems.append((name, 1, '0', 'no words at all, where the score has words'))
         for verse in sorted(verses):
-            held_any, slur_start, slur_end, started = (Fraction(-1),) * 3 + (False,)
+            held_any, slur_start, slur_end, started, hyphen = (Fraction(-1),) * 3 + (False, False)
             for el, t, k in events(part, 0):
                 if el.tag == 'Rest' or nums[k] in silent:
-                    held_any, started = Fraction(-1), False
+                    held_any, started, hyphen = Fraction(-1), False, False
                     continue
                 mine = [ly for ly in el.findall('Lyrics') if (ly.findtext('no') or '0') == verse]
                 if el.findall('Lyrics'):
@@ -575,10 +575,12 @@ out."""
                     if slur_start < t <= slur_end and every:
                         problems.append((name, nums[k], verse, 'a slur over a new syllable'))
                 elif verse == '0' and not el.findall('Lyrics') and not tied_on(el) and \
-                        not (t <= held_any or t <= slur_end) and started:
+                        not (t <= held_any or t <= slur_end) and started and not hyphen:
                     problems.append((name, nums[k], verse, 'a note with no syllable in any verse, not held'))
                 if el.findall('Lyrics'):
                     held_any = max([held_any] + [held_until(el, t)])
+                    # A syllable held up to its hyphen, with no line or slur (`Pri| _ -- ier`, men's 8, bar 25).
+                    hyphen = any(ly.findtext('syllabic') in ('begin', 'middle') for ly in el.findall('Lyrics'))
                 for f in el.findall("Spanner[@type='Slur']/next/location/fractions"):
                     slur_start, slur_end = t, max(slur_end, t + Fraction(f.text))
     return problems

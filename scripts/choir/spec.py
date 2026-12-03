@@ -46,7 +46,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        (`23 upper`: on the upper staff only, `lower` the lower; `7+3/4 lower`:
                                        from that point of the bar on, the bar's earlier eighths flagged, men's 6)
     unslurred: 1-21                    bars where the sheet draws no slur over a held syllable (its beams show it): none
-                                       is made there, in the score or a part (a `slur:` line still draws one)
+                                       is made there, in the score or a part (a `slur:` line still draws one); a
+                                       syllable held inside a word draws its line there, unless it ends in `|`
     below: 24-27                       bars where the file sets its words above their staff and the sheet prints
                                        them under it (by default the file's place stays: a men's echo between the
                                        staves)
@@ -116,7 +117,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
 Words are syllables in order, one per note the voice sings (a note that only continues a tie takes none, unless the
 syllable starts with `^`, as where one verse holds and another sings on): `--` joins the syllables of a word, `_`
 holds a syllable over the next note, `*` passes over a note that is not sung to these words (an instrumental note), a
-syllable ending in `|` draws no line over the notes it holds (where the sheet prints none), `@N` moves to the first
+syllable ending in `|` draws no line over the notes it holds (where the sheet prints none; inside a word, its hyphen
+alone shows the hold: `Pri| _ -- ier`, men's 8, bar 25), `@N` moves to the first
 note of bar N (as the bar is numbered on the page). `python3 scripts/choir notes <score.mscz> <staff> <voice>` lists
 a voice's notes bar by bar, for writing the words against them.
 

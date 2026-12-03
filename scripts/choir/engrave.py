@@ -92,10 +92,11 @@ def lyrics_mscx(staff, voice, block, nums, clear=True, held_chords=None, lined=(
             no_line = text.endswith('|')
             text = text.rstrip('|')
             bar_of = next((n for n, chords in slots.items() for c in chords if c is chord), None)
-            if (kind in ('end', 'single') and not no_line) or (kind in ('begin', 'middle') and bar_of in lined):
+            if not no_line and (kind in ('end', 'single') or (kind in ('begin', 'middle') and bar_of in lined)):
                 # The line runs over the notes the syllable is held on: its holds, and any note tied on. Inside a
                 # word it does so only in bars the sheet leaves unslurred, where the line alone shows the hold (and
-                # tells a part the notes are the voice's own: song 34).
+                # tells a part the notes are the voice's own: song 34), unless the sheet prints its hyphen alone
+                # there (`|`, men's 8, bar 25: "Pri - ier").
                 k = next(i for i, (c, _) in enumerate(sequence) if c is chord)
                 own = sequence[k][1]
                 held = Fraction(0)
