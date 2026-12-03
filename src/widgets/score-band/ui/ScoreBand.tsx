@@ -6,7 +6,6 @@ import { MidiKeyboardRows } from '@/features/connect-midi'
 import { PianoKeysPopover, type PianoKeysShown } from '@/features/live-keyboard'
 import { setPlayback } from '@/features/set-preference'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
-import type { Hands } from '@/shared/lib/schedule'
 import {
   ActionMenu,
   Band,
@@ -16,14 +15,12 @@ import {
   BandOptions,
   BandPill,
   BandTransport,
-  Dropdown,
   GroupRow,
   GroupRows,
   KeysIcon,
   PanelPopover,
   type MenuItem,
 } from '@/shared/ui'
-import { speedTempo, type PracticePlayer, type PracticeView } from '@/widgets/practice-player'
 
 /** A band's popover never leaves the band's foot: on a short screen it scrolls in the room below. */
 const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] = { side: 'none' }
@@ -43,6 +40,23 @@ export type Popped = 'options' | 'transpose' | 'midi' | 'keys'
  * Piano keys 24 from the screen's right (its button 16).
  */
 const HUNG: Readonly<Record<Popped, number>> = { options: -38, transpose: 10, midi: 8, keys: 8 }
+
+/** What the band's transport plays: the Player's practice, or the editor's draft. */
+export interface BandPlayback {
+  readonly playing: boolean
+  onStart(): void
+  onPlay(): void
+  /** The speed, 1 the score's own tempo (Flat's 1.0×). */
+  readonly speed: number
+  onSpeed(speed: number): void
+  /** The click on every beat: the metronome On. */
+  readonly click: boolean
+  onClick(on: boolean): void
+  /** Whether bars are looped: the Player's chosen bars, the editor's selection. */
+  readonly loop: boolean
+  readonly loopLabel: string
+  onLoop(): void
+}
 
 /** What Transpose moves (the song's own semitones, from the written key) and where it lands. */
 export interface BandTranspose {
@@ -93,20 +107,23 @@ function Stepped({ value, less, more }: { value: string; less: ReactNode; more: 
 }
 
 /**
- * The Player's band on a laptop (R74, PlayerDesk's `BANDHDR`; Flat's new band, FLAT_PLAYER_AND_PIANO
- * §1.1): ✕; the song's name over its version, its menu; Go to start, Play with Playback options under
- * ▾ (speed, Mode, Hands), the metronome cycling Count-in · On · Off, Loop; the key pill (Transpose); the
- * MIDI cable (its keyboard); Practice | Edit; then at its end Piano keys (Piano 3D · 2D · Off, Labels).
+ * The band of the Player and the editor on a laptop, one in Practice and Edit (R74, PlayerDesk's and
+ * EditorLaptop's `BANDHDR`; Flat's new band, FLAT_PLAYER_AND_PIANO §1.1): ✕; the song's name over its
+ * version, its menu; Go to start, Play with Playback options under ▾ (speed, and in Practice Mode and
+ * Hands), the metronome cycling Count-in · On · Off, Loop; the key pill (Transpose); the MIDI cable (its
+ * keyboard); Practice | Edit; then at its end Version history and Piano keys (Piano 3D · 2D · Off, Labels).
  */
-export function PlayerBand({
+export function ScoreBand({
   title,
   version,
   acts,
-  player,
-  view,
-  twoHands,
+  playback,
+  practiceRows,
   transpose,
+  mode,
+  onPractice,
   onEdit,
+  waiting,
   keysShown,
   onKeysShown,
   end,
@@ -118,18 +135,22 @@ export function PlayerBand({
   version?: string | undefined
   /** The name's menu: the song's acts. */
   acts: readonly MenuItem[]
-  player: PracticePlayer
-  view: PracticeView
-  /** Whether the music has both hands: else Hands is no choice. */
-  twoHands: boolean
+  playback: BandPlayback
+  /** Practice's own rows in Playback options (Mode, Hands), under Playback speed. */
+  practiceRows?: ReactNode
   transpose?: BandTranspose | undefined
+  mode: 'practice' | 'edit'
+  onPractice(): void
+  /** Edit, where the score can be edited: none, no Practice | Edit (a lesson's run). */
   onEdit?: (() => void) | undefined
+  /** Why Practice waits (a take recording). */
+  waiting?: string | undefined
   /** What stands in the keys' place, chosen in Piano keys' popover. */
   keysShown: PianoKeysShown
   onKeysShown: (shown: PianoKeysShown) => void
   /** What stands at the band's end, before Piano keys. */
   end?: ReactNode
-  /** The band's popover open, the Player's: Search for an act opens Transpose and Playback options. */
+  /** The band's popover open: Search for an act opens Transpose and Playback options. */
   popped: Popped | null
   onPopped: (popped: Popped | null) => void
 }) {
@@ -145,21 +166,17 @@ export function PlayerBand({
     alignOffset: HUNG[which],
     collisionAvoidance: UNDER_THE_BAND,
   })
-  const { practice } = player
-  const playing = practice.state.playing
-  const metronome: Metronome = player.click ? 'on' : countdown === 'none' ? 'off' : 'countIn'
+  const { playing } = playback
+  const metronome: Metronome = playback.click ? 'on' : countdown === 'none' ? 'off' : 'countIn'
   const cycleMetronome = () => {
     const next = NEXT[metronome]
     setPlayback(settings, { countdown: next === 'off' ? 'none' : 'audible' })
-    player.setClick(next === 'on')
+    playback.onClick(next === 'on')
   }
   // The speed as a share of the score's tempo, one decimal, as Flat's 1.0×.
-  const speed = Math.round((player.tempo / player.ownTempo) * 10) / 10
-  const toSpeed = (next: number) => {
-    const clamped = Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10))
-    player.setTempo(speedTempo(player.ownTempo, clamped))
-  }
-  const mode = view.mode === 'listen' ? 'listen' : 'wait'
+  const speed = Math.round(playback.speed * 10) / 10
+  const toSpeed = (next: number) =>
+    playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
   return (
     <Band label={title}>
       <BandClose />
@@ -194,8 +211,8 @@ export function PlayerBand({
       <BandTransport
         playing={playing}
         playLabel={t(playing ? 'band.pause' : 'band.play')}
-        onStart={() => practice.jumpToBeatGroup(0)}
-        onPlay={playing ? practice.stop : practice.play}
+        onStart={playback.onStart}
+        onPlay={playback.onPlay}
         options={
           <PanelPopover
             title={t('common:playbackOptions')}
@@ -228,45 +245,16 @@ export function PlayerBand({
                   }
                 />
               </GroupRow>
-              <GroupRow label={t('band.mode')}>
-                <Dropdown
-                  quiet
-                  align="end"
-                  label={t('band.mode')}
-                  value={mode}
-                  options={[
-                    { value: 'listen', label: t('band.listen') },
-                    { value: 'wait', label: t('band.wait') },
-                  ]}
-                  onChange={(next) =>
-                    next === 'wait' ? player.setMode('wait') : player.listenAt(player.tempo)
-                  }
-                />
-              </GroupRow>
-              {twoHands ? (
-                <GroupRow label={t('hands')}>
-                  <Dropdown<Hands>
-                    quiet
-                    align="end"
-                    label={t('hands')}
-                    value={view.hands}
-                    options={(['both', 'rh', 'lh'] as const).map((hands) => ({
-                      value: hands,
-                      label: t(`common:hands.${hands}`),
-                    }))}
-                    onChange={player.setHands}
-                  />
-                </GroupRow>
-              ) : null}
+              {practiceRows}
             </GroupRows>
           </PanelPopover>
         }
         metronome={metronome !== 'off'}
         metronomeLabel={t(`band.metronome.${metronome}`)}
         onMetronome={cycleMetronome}
-        loop={player.loop !== null}
-        loopLabel={t(player.loop ? 'band.stopLoop' : 'band.loop')}
-        onLoop={player.toggleLoop}
+        loop={playback.loop}
+        loopLabel={playback.loopLabel}
+        onLoop={playback.onLoop}
       >
         {transpose ? (
           <PanelPopover
@@ -340,7 +328,9 @@ export function PlayerBand({
           <MidiKeyboardRows surface="band" sound />
         </PanelPopover>
       </BandTransport>
-      {onEdit ? <BandModes mode="practice" onPractice={() => undefined} onEdit={onEdit} /> : null}
+      {onEdit ? (
+        <BandModes mode={mode} onPractice={onPractice} onEdit={onEdit} waiting={waiting} />
+      ) : null}
       <span className="flex-1" />
       {end}
       <PianoKeysPopover

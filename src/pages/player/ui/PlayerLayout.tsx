@@ -35,6 +35,8 @@ import { barNumber, opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
   ActSearch,
   CountInBeat,
+  Dropdown,
+  GroupRow,
   Rail,
   RailButton,
   RailPanel,
@@ -42,6 +44,8 @@ import {
   type MenuItem,
 } from '@/shared/ui'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
+import { ScoreBand, type BandTranspose, type Popped } from '@/widgets/score-band'
+import type { Hands } from '@/shared/lib/schedule'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
 import {
@@ -78,7 +82,6 @@ import { useChordKeys } from '../model/use-chord-keys'
 import { PlayerExport, useExportItems, usePlayerFiles } from './PlayerExport'
 import type { MusicXmlFormat } from '@/features/song-files'
 import { PickView, ViewMenu } from './PickView'
-import { PlayerBand, type BandTranspose, type Popped } from './PlayerBand'
 import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
 import type { ScoreAnnotation } from '@/shared/lib/notation'
@@ -509,14 +512,59 @@ export function PlayerLayout({
     <div data-player-screen="" className="flex min-h-0 flex-1 flex-col">
       {laptop ? (
         <div className="z-20">
-          <PlayerBand
+          <ScoreBand
             title={title}
             version={version}
             acts={bandActs}
-            player={player}
-            view={view}
-            twoHands={twoHands}
+            playback={{
+              playing,
+              onStart: () => practice.jumpToBeatGroup(0),
+              onPlay: playing ? practice.stop : practice.play,
+              speed: player.tempo / player.ownTempo,
+              onSpeed: (speed) => player.setTempo(speedTempo(player.ownTempo, speed)),
+              click: player.click,
+              onClick: player.setClick,
+              loop: player.loop !== null,
+              loopLabel: t(player.loop ? 'band.stopLoop' : 'band.loop'),
+              onLoop: player.toggleLoop,
+            }}
+            practiceRows={
+              <>
+                <GroupRow label={t('band.mode')}>
+                  <Dropdown
+                    quiet
+                    align="end"
+                    label={t('band.mode')}
+                    value={view.mode === 'listen' ? 'listen' : 'wait'}
+                    options={[
+                      { value: 'listen', label: t('band.listen') },
+                      { value: 'wait', label: t('band.wait') },
+                    ]}
+                    onChange={(next) =>
+                      next === 'wait' ? player.setMode('wait') : player.listenAt(player.tempo)
+                    }
+                  />
+                </GroupRow>
+                {twoHands ? (
+                  <GroupRow label={t('hands')}>
+                    <Dropdown<Hands>
+                      quiet
+                      align="end"
+                      label={t('hands')}
+                      value={view.hands}
+                      options={(['both', 'rh', 'lh'] as const).map((hands) => ({
+                        value: hands,
+                        label: t(`common:hands.${hands}`),
+                      }))}
+                      onChange={player.setHands}
+                    />
+                  </GroupRow>
+                ) : null}
+              </>
+            }
             transpose={transpose}
+            mode="practice"
+            onPractice={() => undefined}
             onEdit={onEdit}
             keysShown={player.keys ? (scoreView.hands ? 'hands' : 'keys') : 'off'}
             onKeysShown={(next) => {
