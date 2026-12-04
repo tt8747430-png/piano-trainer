@@ -398,7 +398,7 @@ function TupletsKey() {
       />
       <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
         <PaletteFormContext value="grid">
-          <KeyGrid label={label}>
+          <KeyGrid label={label} fit>
             {TUPLET_COUNTS.map((num) => (
               <TupletKey key={num} num={num} />
             ))}

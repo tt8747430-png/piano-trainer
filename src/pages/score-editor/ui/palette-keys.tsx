@@ -1,7 +1,7 @@
 import { use, type ComponentProps, type ReactNode } from 'react'
-import { cn } from '@/shared/lib'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { notePaletteToolUsed } from '@/features/set-preference'
+import { cn } from '@/shared/lib'
 import { KeysWait, ToolKey } from '@/shared/ui'
 import type { PaletteCategory } from '../model/palette-categories'
 import type { Tool } from '../model/shortcuts'
@@ -40,7 +40,15 @@ export function PaletteSection({
   )
 }
 
-export function KeyGrid({ label, children }: { label?: string | undefined; children: ReactNode }) {
+export function KeyGrid({
+  label,
+  fit = false,
+  children,
+}: {
+  label?: string | undefined
+  fit?: boolean
+  children: ReactNode
+}) {
   const group = { role: label ? 'group' : undefined, 'aria-label': label }
   const inRecent = use(RecentTools) !== null
   return (
@@ -50,7 +58,10 @@ export function KeyGrid({ label, children }: { label?: string | undefined; child
       className={
         inRecent
           ? 'contents'
-          : 'grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] overflow-hidden rounded-card border border-hairline bg-card [&_button]:min-w-0! [&>*]:rounded-none! [&>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2'
+          : cn(
+              'grid overflow-hidden rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*]:rounded-none! [&>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
+              fit ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]' : 'grid-cols-8',
+            )
       }
     >
       {children}
