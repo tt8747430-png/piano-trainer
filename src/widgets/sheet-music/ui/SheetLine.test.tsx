@@ -35,6 +35,7 @@ describe('SheetLine', () => {
       staves: score.staves,
       staffNames: undefined,
       fill: 600,
+      gap: 6,
       selected: undefined,
       performance: watched,
       headings: [],

@@ -552,7 +552,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       const layout = savedLayout(action.layout)
       if (JSON.stringify(layout ?? {}) === JSON.stringify(draft.layout ?? {})) return state
       const { layout: _was, ...rest } = draft
-      return commit(state, layout ? { ...rest, layout } : rest)
+      return commit(state, layout ? { ...rest, layout } : rest, {}, action.joins ?? false)
     }
     case 'undo':
     case 'redo':

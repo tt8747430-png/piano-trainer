@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { staffScale, usePrintedNames, useStaffNames } from '@/entities/piece'
+import { fullLayout, staffScale, usePrintedNames, useStaffNames } from '@/entities/piece'
 import { barAt, barsOf, type Draft, type Layer } from '@/features/score-editor'
 import {
   PAGE,
@@ -86,6 +86,7 @@ export function ScoreSheet({
   onWrite,
   onDrag,
   onLengthen,
+  onSpace,
   field = null,
   fieldAnchor,
   onField,
@@ -100,6 +101,7 @@ export function ScoreSheet({
   onWrite?: (tick: Tick, layer: Layer, key: Midi) => void
   onDrag?: (steps: number, joins: boolean) => void
   onLengthen?: (steps: number, joins: boolean) => void
+  onSpace?: (spaces: number, joins: boolean) => void
   draft: Draft
   caret: Tick | null
   playhead?: { readonly tick: Tick; readonly clock: () => Tick | null } | null
@@ -152,6 +154,7 @@ export function ScoreSheet({
       ),
     [],
   )
+  const gap = fullLayout(draft.layout).staffSpace
   const fit =
     across && room && room > 0
       ? lineFit({
@@ -160,6 +163,7 @@ export function ScoreSheet({
           chordNames,
           verses,
           natural: acrossHeight,
+          gap,
         })
       : PANORAMA_SIZE
   const paper = deskWidth - PHONE_PAGE_INSET
@@ -227,6 +231,8 @@ export function ScoreSheet({
         onWrite={onWrite}
         onDrag={onDrag}
         onLengthen={onLengthen}
+        onSpace={onSpace}
+        gap={gap}
         marks={marks}
         {...(scale === undefined ? {} : { scale })}
         print={print}
@@ -259,7 +265,7 @@ export function ScoreSheet({
   if (pages) {
     const scale = sized
     const lineHeight = (sheet: LineSheet) =>
-      labelRow(chordNames, scale, true) + (scoreHeight(sheet.score, drawn) + LINE_GAP) * scale
+      labelRow(chordNames, scale, true) + (scoreHeight(sheet.score, drawn, gap) + LINE_GAP) * scale
     const items: PageItem[] = [
       { kind: 'title' },
       ...sheets.map((sheet) => ({ kind: 'line', sheet }) as const),

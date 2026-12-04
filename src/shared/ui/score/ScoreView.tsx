@@ -29,9 +29,11 @@ export function ScoreView({
   labels,
   selected,
   fill,
+  gap,
   bars,
   children,
 }: {
+  gap?: number | undefined
   bars?: SkeletonBars | undefined
   score: Score
   scale: number
@@ -86,6 +88,7 @@ export function ScoreView({
         next: nextLine,
         labels: shownLabels,
         fill,
+        gap,
       },
       stopped.signal,
     )
@@ -96,7 +99,19 @@ export function ScoreView({
         if (!stopped.signal.aborted) setEngraving({ status: 'error' })
       })
     return () => stopped.abort()
-  }, [score, scale, fingers, names, drawn, beforeCount, beforeUnit, nextLine, shownLabels, fill])
+  }, [
+    score,
+    scale,
+    fingers,
+    names,
+    drawn,
+    beforeCount,
+    beforeUnit,
+    nextLine,
+    shownLabels,
+    fill,
+    gap,
+  ])
 
   const selectedStaff = selected?.staff
   const selectedFrom = selected?.from
@@ -148,7 +163,7 @@ export function ScoreView({
   const size =
     engraving.status === 'ready'
       ? { width: engraving.layout.width, height: engraving.layout.height }
-      : { height: scoreHeight(score, drawn) * scale, width: fill }
+      : { height: scoreHeight(score, drawn, gap) * scale, width: fill }
   return (
     <div className="relative isolate" style={size}>
       <div
@@ -163,7 +178,7 @@ export function ScoreView({
           <ScoreSkeleton
             systems={1}
             staves={drawn.length}
-            height={scoreHeight(score, drawn)}
+            height={scoreHeight(score, drawn, gap)}
             scale={scale}
             bars={bars}
           />

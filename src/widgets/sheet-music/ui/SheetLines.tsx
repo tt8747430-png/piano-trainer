@@ -11,7 +11,7 @@ import {
   useElementSize,
   useMediaQuery,
 } from '@/shared/lib'
-import { staffScale, type PieceLayout, type ScoreHeader } from '@/entities/piece'
+import { fullLayout, staffScale, type PieceLayout, type ScoreHeader } from '@/entities/piece'
 import {
   hasCredits,
   LINES_HEAD,
@@ -109,6 +109,7 @@ export function SheetLines({
   const upright = useMediaQuery(PHONE_UPRIGHT)
   const phonePage = pages && upright
   const labels = labelRow(chordNames)
+  const gap = fullLayout(layout).staffSpace
   const seen = phonePage ? width - PHONE_PAGE_INSET : width
   const across = Math.min(1, Math.max(LEAST_SCALE, seen / FULL_WIDTH)) * staffScale(layout)
   const scale = phonePage
@@ -118,7 +119,7 @@ export function SheetLines({
       : onSide
         ? systemFit({
             room: height - (fingers ? FINGERS : 0),
-            natural: scoreHeight(score, staves),
+            natural: scoreHeight(score, staves, gap),
             labels,
             most: across,
           })
@@ -150,7 +151,7 @@ export function SheetLines({
         key={each.first}
         line={each}
         labels={labels}
-        height={scoreHeight(each.score, staves) * scale}
+        height={scoreHeight(each.score, staves, gap) * scale}
         scale={scale}
         fingers={fingers}
         names={names}
@@ -158,6 +159,7 @@ export function SheetLines({
         staves={staves}
         staffNames={each.first === 0 ? staffNames : undefined}
         fill={inner > 0 ? inner : undefined}
+        gap={gap}
         selected={selected}
         performance={performance}
         headings={headings}
@@ -219,7 +221,7 @@ export function SheetLines({
       <section aria-label={t('sheet.label')} className="flex flex-col items-center gap-8 p-6">
         <SheetPages
           lines={lines}
-          height={(each) => labels + scoreHeight(each.score, staves) * scale}
+          height={(each) => labels + scoreHeight(each.score, staves, gap) * scale}
           title={title}
           credits={credits}
           line={line}

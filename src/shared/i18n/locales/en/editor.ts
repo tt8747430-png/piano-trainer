@@ -303,6 +303,7 @@ export const editor = {
   sheet: {
     label: 'Score',
     drag: 'Drag vertically to change the pitch',
+    staffGap: 'Drag to change the space between staves',
   },
 
   caret: {

@@ -206,6 +206,12 @@ swing.
    tripleTapRedo, `FLAT_SETTINGS_TOOLS_FLOWS.md` §1.2), a tap being every finger lifted within 300 ms and none moved
    10, so a pinch never undoes; not while a recording runs, as Undo's own rule (`useFingerTaps`). A mark held drags
    as the mouse does, its target taking no scroll.
+8. **The space between staves dragged** (built; Sibelius's staff drag, "pull the left hand away from the right",
+   `sibelius/score-editing/DRAG_INTERACTIONS.md` §2, S2 and S5): the mouse over the gap between two staves of a line
+   turns to the row cursor, "Drag to change the space between staves"; dragged, every gap of the score follows, half a
+   space at a time from 2 to 16, the same value as Layout's Space between staves, one Undo step for the drag. That
+   space now shapes the score on the page, in Panorama and in the Player, not only the printed page. The grip keeps
+   below the words under a staff. The finger scrolls there as before; Layout's stepper is its way.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

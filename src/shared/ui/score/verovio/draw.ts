@@ -20,6 +20,7 @@ export interface DrawOptions {
   readonly next?: NextLine | undefined
   readonly fill?: number | undefined
   readonly labels?: StaffLabels | undefined
+  readonly gap?: number | undefined
 }
 
 const SHRINK = 0.97
@@ -45,7 +46,12 @@ export async function drawScore(
   const natural = options.next ? meiOf(undefined) : justified
   const drawn = async (scale: number, width: number | undefined) => {
     const mei = width === undefined ? natural : justified
-    const [svg = ''] = await engrave(mei, { width, scale, braced: options.staves.length > 1 })
+    const [svg = ''] = await engrave(mei, {
+      width,
+      scale,
+      braced: options.staves.length > 1,
+      gap: options.gap,
+    })
     const sheet = host.ownerDocument.createElement('div')
     sheet.innerHTML = svg
     const element = sheet.querySelector('svg')

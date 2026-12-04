@@ -1,5 +1,6 @@
 import { useRef, type MouseEvent, type PointerEvent, type Ref, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
+import { STAFF_SPACE } from '@/entities/piece'
 import { staffLayer, type Layer } from '@/features/score-editor'
 import { useBarName } from '@/shared/i18n'
 import { keySignature, printedBar, printedChord, type Midi, type Tick } from '@/shared/lib/music'
@@ -38,6 +39,7 @@ import { StaffNames } from './StaffNames'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const LENGTH_STEP = 3
+const GAP_GRIP = 12
 function zoomOf(element: HTMLElement, box: DOMRect): number {
   const laid = element.offsetWidth
   return laid > 0 && box.width > 0 ? box.width / laid : 1
@@ -67,6 +69,8 @@ export function LineOverlay({
   onWrite,
   onDrag,
   onLengthen,
+  onSpace,
+  gap,
   field = null,
   fieldAnchor,
   onField,
@@ -82,6 +86,8 @@ export function LineOverlay({
   onWrite?: ((tick: Tick, layer: Layer, key: Midi) => void) | undefined
   onDrag?: ((steps: number, joins: boolean) => void) | undefined
   onLengthen?: ((steps: number, joins: boolean) => void) | undefined
+  onSpace?: ((spaces: number, joins: boolean) => void) | undefined
+  gap: number
   layout: ScoreLayout
   music: TimedMusic
   line: SheetLineBars
@@ -272,6 +278,46 @@ export function LineOverlay({
       drag.current = null
     },
   }
+  const stacked = Object.values(layout.staves)
+    .flatMap((lines) => (lines ? [lines] : []))
+    .sort((a, b) => a.top - b.top)
+  const gaps = stacked.slice(1).map((lower, index) => {
+    const above = stacked[index]?.bottom ?? lower.top
+    const words = (layout.syllables ?? [])
+      .filter((syllable) => syllable.top >= above && syllable.bottom <= lower.top)
+      .reduce((lowest, syllable) => Math.max(lowest, syllable.bottom), above)
+    return (words + lower.top - GAP_GRIP) / 2
+  })
+  const spaced = useRef<{
+    y: number
+    start: number
+    shown: number
+    moved: boolean
+  } | null>(null)
+  const gapGrip = {
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === 'touch') return
+      event.currentTarget.setPointerCapture(event.pointerId)
+      spaced.current = { y: event.clientY, start: gap, shown: gap, moved: false }
+    },
+    onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
+      const held = spaced.current
+      if (!held || !onSpace) return
+      const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
+      const moved = (event.clientY - held.y) / zoom / spaceOf(layout)
+      const stepped = held.start + Math.round(moved / STAFF_SPACE.step) * STAFF_SPACE.step
+      const spaces = Math.min(STAFF_SPACE.max, Math.max(STAFF_SPACE.min, stepped))
+      if (spaces === held.shown) return
+      onSpace(spaces, held.moved)
+      spaced.current = { ...held, shown: spaces, moved: true }
+    },
+    onPointerUp: () => {
+      spaced.current = null
+    },
+    onPointerCancel: () => {
+      spaced.current = null
+    },
+  }
   return (
     <>
       {chosen ? <ScoreMark slot="notes-chosen" kind="band" box={chosen} /> : null}
@@ -324,6 +370,20 @@ export function LineOverlay({
           {...grip}
         />
       ) : null}
+      {onSpace
+        ? gaps.map((top) => (
+            <div
+              key={top}
+              aria-hidden
+              data-slot="staff-gap"
+              data-grip
+              title={t('sheet.staffGap')}
+              className="absolute z-30 cursor-row-resize"
+              style={{ left: 0, width: layout.width, top, height: GAP_GRIP }}
+              {...gapGrip}
+            />
+          ))
+        : null}
       <PrintedSigns
         layout={layout}
         bars={line.bars.map((placed) => placed.index)}

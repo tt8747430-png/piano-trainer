@@ -119,6 +119,11 @@ export function EditorSheet({
     (steps: number, joins: boolean) => dispatch({ type: 'lengthen', steps, joins }),
     [dispatch],
   )
+  const onSpace = useCallback(
+    (staffSpace: number, joins: boolean) =>
+      dispatch({ type: 'layout', layout: { ...draft.layout, staffSpace }, joins }),
+    [dispatch, draft.layout],
+  )
   const marks = useMemo<SheetMarks>(
     () => ({
       chosen: mark,
@@ -155,6 +160,7 @@ export function EditorSheet({
       onWrite={onWrite}
       onDrag={onDrag}
       onLengthen={onLengthen}
+      onSpace={onSpace}
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}

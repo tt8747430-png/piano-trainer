@@ -305,6 +305,7 @@ export const editor: LocaleResources['editor'] = {
   sheet: {
     label: 'Ноты',
     drag: 'Перетащите вверх или вниз, чтобы изменить высоту',
+    staffGap: 'Перетащите, чтобы изменить расстояние между нотоносцами',
   },
 
   caret: {
