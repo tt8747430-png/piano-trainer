@@ -1,0 +1,226 @@
+{
+ "source": "Resources/en.lproj/Music Color Presets/*.xml (exact)",
+ "colorFormat": "#AARRGGBB (alpha first, Qt QColor::name(HexArgb) style)",
+ "presets": [
+  {
+   "file": "Grayscale.xml",
+   "name": "Grayscale",
+   "objectColors": [
+    {
+     "type": "note_voice_1",
+     "base": "#ff525252",
+     "highlight": "#ff808080"
+    },
+    {
+     "type": "note_voice_2",
+     "base": "#ff888888",
+     "highlight": "#ff9d9d9d"
+    },
+    {
+     "type": "note_voice_3",
+     "base": "#ff9e9e9e",
+     "highlight": "#ffb7b7b7"
+    },
+    {
+     "type": "note_voice_4",
+     "base": "#ffadadad",
+     "highlight": "#ffd2d2d2"
+    },
+    {
+     "type": "note_voice_multi",
+     "base": "#ff000000",
+     "highlight": "#ffa9a9a9"
+    },
+    {
+     "type": "note_professional_range",
+     "base": "#ffb39495",
+     "highlight": "#ffa49998"
+    },
+    {
+     "type": "note_out_of_range",
+     "base": "#ff987172",
+     "highlight": "#ffe1a2a3"
+    },
+    {
+     "type": "item_collision",
+     "base": "#fff6b4b5"
+    },
+    {
+     "type": "selection_staff",
+     "base": "#ff000000",
+     "highlight": "#ffeaeaea"
+    },
+    {
+     "type": "selection_system",
+     "base": "#ff000000",
+     "highlight": "#ff9a9a9a"
+    }
+   ]
+  },
+  {
+   "file": "Monochromatic.xml",
+   "name": "Monochromatic",
+   "objectColors": [
+    {
+     "type": "note_voice_1",
+     "base": "#ff0004ff",
+     "highlight": "#ff3639ff"
+    },
+    {
+     "type": "note_voice_2",
+     "base": "#ff3f42ff",
+     "highlight": "#ff494cff"
+    },
+    {
+     "type": "note_voice_3",
+     "base": "#ff7779ff",
+     "highlight": "#ff9fa1ff"
+    },
+    {
+     "type": "note_voice_4",
+     "base": "#ffa0a1ff",
+     "highlight": "#ffc4c5ff"
+    },
+    {
+     "type": "note_voice_multi",
+     "base": "#ff000000",
+     "highlight": "#ff7071a9"
+    },
+    {
+     "type": "note_professional_range",
+     "base": "#ffb39495",
+     "highlight": "#ffa48d8b"
+    },
+    {
+     "type": "note_out_of_range",
+     "base": "#ff987172",
+     "highlight": "#ffe1a2a3"
+    },
+    {
+     "type": "item_collision",
+     "base": "#fff6b4b5"
+    },
+    {
+     "type": "selection_staff",
+     "base": "#ff000000",
+     "highlight": "#ffcbccea"
+    },
+    {
+     "type": "selection_system",
+     "base": "#ff000000",
+     "highlight": "#ff9a9a9a"
+    }
+   ]
+  },
+  {
+   "file": "Vivid.xml",
+   "name": "Vivid",
+   "objectColors": [
+    {
+     "type": "note_voice_1",
+     "base": "#ff0800ff",
+     "highlight": "#ff54ddff"
+    },
+    {
+     "type": "note_voice_2",
+     "base": "#ff37de00",
+     "highlight": "#ff48ff00"
+    },
+    {
+     "type": "note_voice_3",
+     "base": "#ffe59500",
+     "highlight": "#ffffb03a"
+    },
+    {
+     "type": "note_voice_4",
+     "base": "#ffe000e4",
+     "highlight": "#ffff67f0"
+    },
+    {
+     "type": "note_voice_multi",
+     "base": "#ff000000",
+     "highlight": "#ff1ad9f2"
+    },
+    {
+     "type": "note_professional_range",
+     "base": "#ffcc0000",
+     "highlight": "#ffc56c62"
+    },
+    {
+     "type": "note_out_of_range",
+     "base": "#ffff0004",
+     "highlight": "#ffff7f81"
+    },
+    {
+     "type": "item_collision",
+     "base": "#ffff0004"
+    },
+    {
+     "type": "selection_staff",
+     "base": "#ff000000",
+     "highlight": "#fff8ffa9"
+    },
+    {
+     "type": "selection_system",
+     "base": "#ff000000",
+     "highlight": "#ffc680ff"
+    }
+   ]
+  },
+  {
+   "file": "Working Late.xml",
+   "name": "Working Late",
+   "objectColors": [
+    {
+     "type": "note_voice_1",
+     "base": "#ff7931ff",
+     "highlight": "#ff5724ff"
+    },
+    {
+     "type": "note_voice_2",
+     "base": "#ff154b18",
+     "highlight": "#ff0f781f"
+    },
+    {
+     "type": "note_voice_3",
+     "base": "#ffb24320",
+     "highlight": "#fff36e29"
+    },
+    {
+     "type": "note_voice_4",
+     "base": "#ff7e0b2a",
+     "highlight": "#fffb4159"
+    },
+    {
+     "type": "note_voice_multi",
+     "base": "#ff000000",
+     "highlight": "#ffceb963"
+    },
+    {
+     "type": "note_professional_range",
+     "base": "#ff8c1c1c",
+     "highlight": "#ff8f291e"
+    },
+    {
+     "type": "note_out_of_range",
+     "base": "#ffbc2a28",
+     "highlight": "#ffea4533"
+    },
+    {
+     "type": "item_collision",
+     "base": "#ffbb2b2d"
+    },
+    {
+     "type": "selection_staff",
+     "base": "#ff000000",
+     "highlight": "#ffcec79f"
+    },
+    {
+     "type": "selection_system",
+     "base": "#ff000000",
+     "highlight": "#ffa87398"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,690 @@
+{
+ "_source": "file names of /Applications/Sibelius.app/Contents/Resources/{en,ru}.lproj/Manuscript Paper/**/*.sib (exact names); category descriptions Reference p.81-82; contents of the .sib files are encrypted and were not decoded",
+ "count": 76,
+ "papers": [
+  {
+   "category": "(top level)",
+   "categoryRu": "(верхний уровень)",
+   "name": "Bass staff",
+   "nameRu": "Нотоносец с басовым ключом",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 41124,
+   "categoryDescription": "Common (top level): basic templates"
+  },
+  {
+   "category": "(top level)",
+   "categoryRu": "(верхний уровень)",
+   "name": "Blank",
+   "nameRu": "Пустой документ",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 83079,
+   "categoryDescription": "Common (top level): basic templates"
+  },
+  {
+   "category": "(top level)",
+   "categoryRu": "(верхний уровень)",
+   "name": "Lead sheet",
+   "nameRu": "Lead sheet",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 40660,
+   "categoryDescription": "Common (top level): basic templates"
+  },
+  {
+   "category": "(top level)",
+   "categoryRu": "(верхний уровень)",
+   "name": "Piano",
+   "nameRu": "Piano",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 84877,
+   "categoryDescription": "Common (top level): basic templates"
+  },
+  {
+   "category": "(top level)",
+   "categoryRu": "(верхний уровень)",
+   "name": "Treble staff",
+   "nameRu": "Нотоносцы со скрипичным ключом",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 41118,
+   "categoryDescription": "Common (top level): basic templates"
+  },
+  {
+   "category": "Band",
+   "categoryRu": "Ансамбль",
+   "name": "Brass band",
+   "nameRu": "Духовой ансамбль",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 90705,
+   "categoryDescription": "brass band, concert band, school bands"
+  },
+  {
+   "category": "Band",
+   "categoryRu": "Ансамбль",
+   "name": "Concert band",
+   "nameRu": "Концертный ансамбль",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 104081,
+   "categoryDescription": "brass band, concert band, school bands"
+  },
+  {
+   "category": "Band",
+   "categoryRu": "Ансамбль",
+   "name": "Concert band, small",
+   "nameRu": "Концертный ансамбль, небольшой",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 97555,
+   "categoryDescription": "brass band, concert band, school bands"
+  },
+  {
+   "category": "Band",
+   "categoryRu": "Ансамбль",
+   "name": "School band 6-8",
+   "nameRu": "Школьный оркестр 6-8",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 90314,
+   "categoryDescription": "brass band, concert band, school bands"
+  },
+  {
+   "category": "Band",
+   "categoryRu": "Ансамбль",
+   "name": "School band 9-12",
+   "nameRu": "Школьный оркестр 9-12",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 94271,
+   "categoryDescription": "brass band, concert band, school bands"
+  },
+  {
+   "category": "Band",
+   "categoryRu": "Ансамбль",
+   "name": "School band K-5",
+   "nameRu": "Школьный оркестр К-5",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 87044,
+   "categoryDescription": "brass band, concert band, school bands"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "Brass choir",
+   "nameRu": "Группа медных духовых",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 87431,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "Brass quartet",
+   "nameRu": "Духовой квартет",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85461,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "Brass quintet",
+   "nameRu": "Духовой квинтет",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 86413,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "Brass trio",
+   "nameRu": "Духовое трио",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85493,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "Saxophone quartet",
+   "nameRu": "Саксофонный квартет",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85515,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "String quartet",
+   "nameRu": "Струнный квартет",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85402,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "String trio",
+   "nameRu": "Струнное трио",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85207,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "Wind quartet",
+   "nameRu": "Квартет деревянных духовых",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85580,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "Wind quintet",
+   "nameRu": "Квинтет деревянных духовых",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85510,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "Woodwind choir",
+   "nameRu": "Группа деревянных духовых",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 87577,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Chamber Groups",
+   "categoryRu": "Камерные ансамбли",
+   "name": "Woodwind trio",
+   "nameRu": "Трио деревянных духовых",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85407,
+   "categoryDescription": "brass, wind and string trio/quartet/quintet"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Choir barbershop",
+   "nameRu": "Хор «барбершоп»",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85166,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Choir reduction",
+   "nameRu": "Сокращенный состав хора",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85175,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Choir reduction + organ",
+   "nameRu": "Сокращенный состав хора + орган",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85501,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Choir SATB",
+   "nameRu": "Хор SATB",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85157,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Choir SATB + organ",
+   "nameRu": "Хор SATB + орган",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85585,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Choir SATB + piano",
+   "nameRu": "Хор SATB + фортепиано",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85581,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Choir SSA",
+   "nameRu": "Хор SSA",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85170,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Choir SSA + piano",
+   "nameRu": "Хор SSA + фортепиано",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85216,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Choir TTBB",
+   "nameRu": "Хор TTBB",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85060,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Choir TTBB + piano",
+   "nameRu": "Хор TTBB + фортепиано",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85508,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Hymn",
+   "nameRu": "Гимн",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 84688,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Voice + keyboard",
+   "nameRu": "Голос + клавишные",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 84923,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Choral and Song",
+   "categoryRu": "Хоралы и песни",
+   "name": "Voice, Guitar, Piano",
+   "nameRu": "Voice, Guitar, Piano",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 84877,
+   "categoryDescription": "choirs (reduction = closed score on two staves), with organ/piano, Voice + keyboard"
+  },
+  {
+   "category": "Handbells",
+   "categoryRu": "Колокольчики",
+   "name": "Handbells (1 staff)",
+   "nameRu": "Колокольчики (1 нотоносец)",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 41101,
+   "categoryDescription": "handbells on one or two staves"
+  },
+  {
+   "category": "Handbells",
+   "categoryRu": "Колокольчики",
+   "name": "Handbells (2 staves)",
+   "nameRu": "Колокольчики (2 нотоносца)",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 35856,
+   "categoryDescription": "handbells on one or two staves"
+  },
+  {
+   "category": "Jazz",
+   "categoryRu": "Джаз",
+   "name": "Big band",
+   "nameRu": "Биг-бенд",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 88555,
+   "categoryDescription": "jazz templates using handwritten house styles"
+  },
+  {
+   "category": "Jazz",
+   "categoryRu": "Джаз",
+   "name": "Chamber Jazz Septet",
+   "nameRu": "Chamber Jazz Septet",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 43956,
+   "categoryDescription": "jazz templates using handwritten house styles"
+  },
+  {
+   "category": "Jazz",
+   "categoryRu": "Джаз",
+   "name": "Jazz combo, 2 horns",
+   "nameRu": "Джазовый ансабль, 2 трубы",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 43509,
+   "categoryDescription": "jazz templates using handwritten house styles"
+  },
+  {
+   "category": "Jazz",
+   "categoryRu": "Джаз",
+   "name": "Jazz combo, 3 horns",
+   "nameRu": "Джазовый ансабль, 3 трубы",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 43931,
+   "categoryDescription": "jazz templates using handwritten house styles"
+  },
+  {
+   "category": "Jazz",
+   "categoryRu": "Джаз",
+   "name": "Jazz combo, 4 horns",
+   "nameRu": "Джазовый ансабль, 4 трубы",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 44284,
+   "categoryDescription": "jazz templates using handwritten house styles"
+  },
+  {
+   "category": "Jazz",
+   "categoryRu": "Джаз",
+   "name": "Jazz quartet",
+   "nameRu": "Джазовый квартет",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 42546,
+   "categoryDescription": "jazz templates using handwritten house styles"
+  },
+  {
+   "category": "Latin",
+   "categoryRu": "Латино",
+   "name": "Mariachi band",
+   "nameRu": "Ансамбль мариачи",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 86233,
+   "categoryDescription": "mariachi and salsa bands"
+  },
+  {
+   "category": "Latin",
+   "categoryRu": "Латино",
+   "name": "Salsa band",
+   "nameRu": "Сальса-ансамбль",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 88078,
+   "categoryDescription": "mariachi and salsa bands"
+  },
+  {
+   "category": "Marching Band and Percussion",
+   "categoryRu": "Брасс-бенд и ударные",
+   "name": "Drum corps, battery",
+   "nameRu": "Группа ударных",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85648,
+   "categoryDescription": "drum corps battery/brass, marching and military band"
+  },
+  {
+   "category": "Marching Band and Percussion",
+   "categoryRu": "Брасс-бенд и ударные",
+   "name": "Drum corps, brass",
+   "nameRu": "Группа ударных, тарелки",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names); note: the ru file name means \"percussion group, cymbals\", which does not match the English",
+   "bytes": 88135,
+   "categoryDescription": "drum corps battery/brass, marching and military band"
+  },
+  {
+   "category": "Marching Band and Percussion",
+   "categoryRu": "Брасс-бенд и ударные",
+   "name": "Drum corps, percussion",
+   "nameRu": "Группа ударных, перкуссия",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 88833,
+   "categoryDescription": "drum corps battery/brass, marching and military band"
+  },
+  {
+   "category": "Marching Band and Percussion",
+   "categoryRu": "Брасс-бенд и ударные",
+   "name": "Marching band 1",
+   "nameRu": "Брасс-бенд 1",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 91041,
+   "categoryDescription": "drum corps battery/brass, marching and military band"
+  },
+  {
+   "category": "Marching Band and Percussion",
+   "categoryRu": "Брасс-бенд и ударные",
+   "name": "Marching band 2",
+   "nameRu": "Брасс-бенд 2",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 89016,
+   "categoryDescription": "drum corps battery/brass, marching and military band"
+  },
+  {
+   "category": "Marching Band and Percussion",
+   "categoryRu": "Брасс-бенд и ударные",
+   "name": "Military band",
+   "nameRu": "Военный оркестр",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 93771,
+   "categoryDescription": "drum corps battery/brass, marching and military band"
+  },
+  {
+   "category": "Marching Band and Percussion",
+   "categoryRu": "Брасс-бенд и ударные",
+   "name": "Percussion corps 1",
+   "nameRu": "Группа ударных 1",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 88023,
+   "categoryDescription": "drum corps battery/brass, marching and military band"
+  },
+  {
+   "category": "Marching Band and Percussion",
+   "categoryRu": "Брасс-бенд и ударные",
+   "name": "Percussion corps 2",
+   "nameRu": "Группа ударных 2",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 88531,
+   "categoryDescription": "drum corps battery/brass, marching and military band"
+  },
+  {
+   "category": "Orchestral",
+   "categoryRu": "Оркестр",
+   "name": "Orchestra, Classical",
+   "nameRu": "Классический оркестр",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 87775,
+   "categoryDescription": "Classical, Romantic, modern, concert, string and film orchestras (film designed by Alf and Kyle Clausen)"
+  },
+  {
+   "category": "Orchestral",
+   "categoryRu": "Оркестр",
+   "name": "Orchestra, concert",
+   "nameRu": "Концертный оркестр",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 91355,
+   "categoryDescription": "Classical, Romantic, modern, concert, string and film orchestras (film designed by Alf and Kyle Clausen)"
+  },
+  {
+   "category": "Orchestral",
+   "categoryRu": "Оркестр",
+   "name": "Orchestra, film",
+   "nameRu": "Кинематографический оркестр",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 91298,
+   "categoryDescription": "Classical, Romantic, modern, concert, string and film orchestras (film designed by Alf and Kyle Clausen)"
+  },
+  {
+   "category": "Orchestral",
+   "categoryRu": "Оркестр",
+   "name": "Orchestra, modern",
+   "nameRu": "Современный оркестр",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 94093,
+   "categoryDescription": "Classical, Romantic, modern, concert, string and film orchestras (film designed by Alf and Kyle Clausen)"
+  },
+  {
+   "category": "Orchestral",
+   "categoryRu": "Оркестр",
+   "name": "Orchestra, Romantic",
+   "nameRu": "Романтический оркестр",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 91553,
+   "categoryDescription": "Classical, Romantic, modern, concert, string and film orchestras (film designed by Alf and Kyle Clausen)"
+  },
+  {
+   "category": "Orchestral",
+   "categoryRu": "Оркестр",
+   "name": "String orchestra",
+   "nameRu": "Струнный оркестр",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85575,
+   "categoryDescription": "Classical, Romantic, modern, concert, string and film orchestras (film designed by Alf and Kyle Clausen)"
+  },
+  {
+   "category": "Orff Instruments",
+   "categoryRu": "Инструменты Орфа",
+   "name": "Orff body percussion",
+   "nameRu": "Ударные Орфа",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 41943,
+   "categoryDescription": "Orff classroom groups"
+  },
+  {
+   "category": "Orff Instruments",
+   "categoryRu": "Инструменты Орфа",
+   "name": "Orff classroom 1",
+   "nameRu": "Класс Орфа 1",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 43305,
+   "categoryDescription": "Orff classroom groups"
+  },
+  {
+   "category": "Orff Instruments",
+   "categoryRu": "Инструменты Орфа",
+   "name": "Orff classroom 2",
+   "nameRu": "Класс Орфа 2",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 42797,
+   "categoryDescription": "Orff classroom groups"
+  },
+  {
+   "category": "Rock and Pop",
+   "categoryRu": "Рок и поп",
+   "name": "Pop group",
+   "nameRu": "Поп-группа",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 42995,
+   "categoryDescription": "guitar-driven pop groups and R & B bands"
+  },
+  {
+   "category": "Rock and Pop",
+   "categoryRu": "Рок и поп",
+   "name": "R & B band",
+   "nameRu": "Ансамбль R&B",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 44643,
+   "categoryDescription": "guitar-driven pop groups and R & B bands"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Accordion",
+   "nameRu": "Accordion",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 84544,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Cello",
+   "nameRu": "Cello",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 84752,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Cowbell",
+   "nameRu": "Cowbell",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 40551,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Guitar",
+   "nameRu": "Гитара",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 84988,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Guitar + tab",
+   "nameRu": "Гитара + табулатура",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 41565,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Guitar tab",
+   "nameRu": "Гитарная табулатура",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 41177,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Harp",
+   "nameRu": "Harp",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 84539,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Lute tablature",
+   "nameRu": "Лютневая табулатура",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85038,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Marimba",
+   "nameRu": "Marimba",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 40785,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Organ",
+   "nameRu": "Organ",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 85530,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Ukulele",
+   "nameRu": "Ukulele",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 40904,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  },
+  {
+   "category": "Solo Instruments",
+   "categoryRu": "Сольные инструменты",
+   "name": "Violin",
+   "nameRu": "Violin",
+   "ruPairing": "inferred (matched by meaning of the Russian file name in ru.lproj; ru names are exact file names)",
+   "bytes": 84763,
+   "categoryDescription": "solo instruments, guitar notation/tab, lute tablature"
+  }
+ ]
+}
