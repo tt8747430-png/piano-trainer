@@ -25,9 +25,14 @@ export function FieldKey({ field }: { field: Kind }) {
   const { view } = useScoreEditorContext()
   const why = useFieldReason(field)
   const key = KEYS[field]
-  if (why !== undefined) return null
   return (
-    <PaletteKey label={t(key.label)} tool={key.tool} onClick={() => view.openField(fieldOf(field))}>
+    <PaletteKey
+      label={t(key.label)}
+      tool={key.tool}
+      disabled={why !== undefined}
+      reason={why}
+      onClick={() => view.openField(fieldOf(field))}
+    >
       <span aria-hidden className="grid size-7 place-items-center [&_svg]:size-6">
         {key.picture}
       </span>
