@@ -212,6 +212,7 @@ export function PhoneScoreBand({
             {exportItems.items.map((item) => (
               <GroupAction
                 key={item.key}
+                tone="ink"
                 label={item.label}
                 onClick={() => {
                   shut()

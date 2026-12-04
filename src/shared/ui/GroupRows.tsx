@@ -185,15 +185,21 @@ export function ChoiceList<T extends string>({
   )
 }
 
+const ACTION_TONE = {
+  link: 'text-link',
+  ink: 'text-foreground',
+  destructive: 'text-destructive',
+} as const
+
 export function GroupAction({
   label,
   onClick,
-  destructive = false,
+  tone = 'link',
   disabled = false,
 }: {
   label: string
   onClick: () => void
-  destructive?: boolean
+  tone?: keyof typeof ACTION_TONE
   disabled?: boolean
 }) {
   return (
@@ -205,7 +211,7 @@ export function GroupAction({
         ROW,
         ROW_PRESS,
         'disabled:pointer-events-none disabled:opacity-50',
-        destructive ? 'text-destructive' : 'text-link',
+        ACTION_TONE[tone],
       )}
     >
       {label}

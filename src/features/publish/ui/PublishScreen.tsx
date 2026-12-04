@@ -170,7 +170,7 @@ function Published({
       </GroupRows>
       <GroupRows surface="sheet">
         <GroupAction
-          destructive
+          tone="destructive"
           label={t('public.unpublishShort')}
           onClick={() => setUnpublishing(true)}
         />
