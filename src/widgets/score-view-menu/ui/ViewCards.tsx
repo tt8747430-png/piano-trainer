@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MusicView } from '@/entities/settings'
-import { cn } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
 
 const THUMBS: Record<MusicView, ReactNode> = {
   sheet: (
@@ -110,6 +110,7 @@ export function ViewCards({
   onChange: (view: MusicView) => void
 }) {
   const { t } = useTranslation('player')
+  const laptop = useMediaQuery(LAPTOP)
   return (
     <div role="radiogroup" aria-label={t('views.label')} className="grid grid-cols-2 gap-3">
       {ORDER.map((view) => {
@@ -127,7 +128,8 @@ export function ViewCards({
               if (reason === undefined) onChange(view)
             }}
             className={cn(
-              'flex min-h-24 cursor-pointer flex-col gap-1.5 rounded-control bg-card px-2.5 pt-2.5 pb-2 text-left text-[0.9375rem]/5',
+              'flex min-h-24 cursor-pointer flex-col gap-1.5 rounded-control bg-card px-2.5 pt-2.5 pb-2 text-left',
+              laptop ? 'text-[0.9375rem]/5' : 'text-base/5',
               on
                 ? 'font-semibold shadow-[inset_0_0_0_2px_var(--color-foreground)]'
                 : 'font-medium shadow-[inset_0_0_0_1px_var(--color-border)]',
