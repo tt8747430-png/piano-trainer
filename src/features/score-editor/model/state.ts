@@ -7,6 +7,7 @@ import type {
   Chord,
   Clef,
   Finger,
+  Hand,
   Key,
   Midi,
   TempoUnit,
@@ -135,6 +136,13 @@ export type EditorAction =
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'chooseMark'; readonly mark: MarkRef }
   | { readonly type: 'moveMark'; readonly from: Tick; readonly to: Tick; readonly joins?: boolean }
+  | {
+      readonly type: 'moveClef'
+      readonly hand: Hand
+      readonly from: number
+      readonly to: number
+      readonly joins?: boolean
+    }
   | {
       readonly type: 'moveSyllable'
       readonly verse: number

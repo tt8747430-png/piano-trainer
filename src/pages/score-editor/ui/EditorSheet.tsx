@@ -1,9 +1,12 @@
 import { useCallback, useMemo } from 'react'
 import {
   barAt,
+  isHandLayer,
   movedChord,
+  movedClef,
   movedSyllable,
   moveMark,
+  staffLayer,
   stretchMark,
   notesAt,
   placesIn,
@@ -14,6 +17,7 @@ import {
   type MarkRef,
 } from '@/features/score-editor'
 import type { Midi, Tick } from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
 import { usePlay } from '@/shared/lib/services'
 import {
   ScoreSheet,
@@ -144,6 +148,16 @@ export function EditorSheet({
     },
     [dispatch, draft],
   )
+  const onClefMove = useCallback(
+    (staff: StaffId, from: number, to: number, joins: boolean) => {
+      const hand = staffLayer(staff)
+      if (!isHandLayer(hand)) return false
+      if (!joins && !movedClef(draft, hand, from, to)) return false
+      dispatch({ type: 'moveClef', hand, from, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
   const marks = useMemo<SheetMarks>(
     () => ({
       chosen: mark,
@@ -193,6 +207,7 @@ export function EditorSheet({
       onSpace={onSpace}
       onChordMove={onChordMove}
       onSyllableMove={onSyllableMove}
+      onClefMove={onClefMove}
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}

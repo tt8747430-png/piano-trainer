@@ -12,7 +12,7 @@ import {
   type Midi,
   type Tick,
 } from '@/shared/lib/music'
-import { staffClefAt, type BeatMark, type TimedMusic } from '@/shared/lib/notation'
+import { staffClefAt, type BeatMark, type StaffId, type TimedMusic } from '@/shared/lib/notation'
 import {
   MARK,
   pickAt,
@@ -83,6 +83,7 @@ export function LineOverlay({
   onSpace,
   onChordMove,
   onSyllableMove,
+  onClefMove,
   gap,
   field = null,
   fieldAnchor,
@@ -102,6 +103,7 @@ export function LineOverlay({
   onSpace?: ((spaces: number, joins: boolean) => void) | undefined
   onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
+  onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
   gap: number
   layout: ScoreLayout
   music: TimedMusic
@@ -468,6 +470,7 @@ export function LineOverlay({
         pickup={line.pickup}
         keyless={keySignature(music.bars[0]?.key ?? music.key) === 0}
         edit={edit}
+        onClefMove={onClefMove}
       />
       <StaffNames layout={layout} edit={edit} />
       {onChordMove && chordNames ? (

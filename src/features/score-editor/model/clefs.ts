@@ -27,3 +27,14 @@ export function setClefIn(draft: Draft, index: number, hand: Hand, clef: Clef, t
   const changed = setClef(draft, index, hand, clef)
   return after === null ? changed : setClef(changed, to + 1, hand, after)
 }
+
+export function movedClef(draft: Draft, hand: Hand, from: number, to: number): Draft | null {
+  const bars = barsOf(draft)
+  const clef = bars[from]?.bar.clefs?.[hand]
+  if (from === 0 || to <= 0 || from === to || !clef || !bars[to]) return null
+  const lifted = withBar(draft, from, ({ clefs, ...bar }) => {
+    const { [hand]: _was, ...others } = clefs ?? {}
+    return Object.keys(others).length > 0 ? { ...bar, clefs: others } : bar
+  })
+  return setClef(lifted, to, hand, clef)
+}

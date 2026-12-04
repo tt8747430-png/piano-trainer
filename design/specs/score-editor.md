@@ -227,6 +227,10 @@ swing.
 11. **A shadow note under the mouse** (built; Sibelius's grey shadow note in note input, Dorico's shadow notehead): with
     a mouse, a soft notehead follows the pointer over a staff, on the place and the staff position a double-click
     writes, up to six steps past the staff; it goes when the pointer leaves the bars or a button is held. Not on touch.
+12. **A clef change dragged to another bar** (built; Sibelius's clef dragged along the staff, `DRAG_INTERACTIONS.md` §6
+    O1): a clef change on a hand's staff, after the first bar, drags past 8 to the start of the bar under the pointer on
+    its line; the notes keep their pitches and are drawn in the clef now in force; a click still opens the Clef section,
+    and no click follows a drag. One Undo step. Key and time changes belong to their section and are not dragged.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
