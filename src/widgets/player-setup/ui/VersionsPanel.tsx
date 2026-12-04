@@ -60,8 +60,8 @@ export function VersionsPanel({
             <div
               key={row.id}
               className={cn(
-                'flex items-center border-t',
-                place > 0 ? 'border-border' : 'border-transparent',
+                'flex items-center',
+                place > 0 && 'shadow-[inset_0_1px_0_var(--color-border)]',
               )}
             >
               <button
@@ -120,7 +120,11 @@ export function VersionsPanel({
         <button
           type="button"
           onClick={onNew}
-          className={cn(rowLook, laptop ? 'min-h-11' : 'min-h-12', 'border-t border-border')}
+          className={cn(
+            rowLook,
+            laptop ? 'min-h-11' : 'min-h-12',
+            'shadow-[inset_0_1px_0_var(--color-border)]',
+          )}
         >
           <Slot>
             <Plus className="size-4" />

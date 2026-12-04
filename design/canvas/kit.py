@@ -813,28 +813,28 @@ def TRROWS(big=False):
     qb2 = lambda lab, act, svg: f'<button type="button" aria-label="{lab}" onClick="{{{{{act}}}}}" disabled="{{{{{act}Dis}}}}" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
     semis = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 12px"><span style="flex: 1; font-size: 15px">Semitones</span>' + qb2('Down a semitone', 'hdTrDown', STEP_MINUS)
              + f'<span style="min-width: 44px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums">{{{{hdTrL}}}}</span>' + qb2('Up a semitone', 'hdTrUp', STEP_PLUS) + '</div>')
-    keyrow = f'<div style="min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; border-top: 1px solid {LINE}"><span style="flex: 1; font-size: 15px">Key</span><span style="font-size: 15px; color: {SOFT}">{{{{hdKeyL}}}}</span></div>'
-    back = (f'<sc-if value="{{{{hdTrMoved}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{hdTrReset}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-top: 1px solid {LINE}; background: transparent; color: #356A8C; font: inherit; font-size: 15px; text-align: left; cursor: pointer">Back to G major</button></sc-if>')
+    keyrow = f'<div style="min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; box-shadow: inset 0 1px 0 {LINE}"><span style="flex: 1; font-size: 15px">Key</span><span style="font-size: 15px; color: {SOFT}">{{{{hdKeyL}}}}</span></div>'
+    back = (f'<sc-if value="{{{{hdTrMoved}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{hdTrReset}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: #356A8C; font: inherit; font-size: 15px; text-align: left; cursor: pointer">Back to G major</button></sc-if>')
     if not big:
         return f'<div style="display: flex; flex-direction: column; margin: 0 -12px">{semis}{keyrow}{back}</div>'
     return f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{semis}{keyrow}{back}</div>'
 def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=False):
     rows = lambda *r: f'<div style="display: flex; flex-direction: column; margin: 0 -12px">{"".join(r)}</div>'
     qb = lambda lab, act, svg: f'<button type="button" aria-label="{lab}" onClick="{{{{{act}}}}}" disabled="{{{{{act}Dis}}}}" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
-    speed = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 12px;' + (f' border-top: 1px solid {LINE}' if practice else '') + '">'
+    speed = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 12px;' + (f' box-shadow: inset 0 1px 0 {LINE}' if practice else '') + '">'
              f'<span style="flex: 1; font-size: 15px">Playback speed</span>' + qb('Slower', 'hdSlower', STEP_MINUS)
              + f'<span style="min-width: 44px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums">{{{{hdSpeedL}}}}</span>' + qb('Faster', 'hdFaster', STEP_PLUS) + '</div>')
     met = SELROW('Metronome', 'selMet', practice) if phone else ''
     if phone and not practice:
-        speed = speed.replace('padding: 0 4px 0 12px;', f'padding: 0 4px 0 12px; border-top: 1px solid {LINE}', 1)
+        speed = speed.replace('padding: 0 4px 0 12px;', f'padding: 0 4px 0 12px; box-shadow: inset 0 1px 0 {LINE}', 1)
     if phone:
         opts = rows(*((SELROW('Mode', 'selMode', False), SELROW('Hands', 'selHands')) if practice else ()), met, speed)
     else:
-        opts = rows(speed.replace(f' border-top: 1px solid {LINE}', '', 1), *((SELROW('Mode', 'selMode'), SELROW('Hands', 'selHands')) if practice else ()))
+        opts = rows(speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '', 1), *((SELROW('Mode', 'selMode'), SELROW('Hands', 'selHands')) if practice else ()))
     if phone:
         items = [('Aud', 'Audio', '{{hdRoomL}}', 'hdGoAud'), ('Met', 'Metronome', '{{selMetV}}', 'hdGoMet'), ('Speed', 'Playback speed', '{{hdSpeedL}}', 'hdGoSpeed')] + ([('Mode', 'Mode', '{{selModeV}}', 'hdGoMode'), ('Hands', 'Hands', '{{selHandsV}}', 'hdGoHands')] if practice else [])
         out = FSHEET('hdOptsMain', 'Playback options', f'<div style="overflow: hidden; {_CARD}">' + FROWS(items, fs=16) + '</div>', close='hdClose')
-        sp = speed.replace(f' border-top: 1px solid {LINE}', '').replace('Playback speed', 'Speed')
+        sp = speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '').replace('Playback speed', 'Speed')
         if practice:
             out += FSHEET('hdSubModeOn', 'Mode', FRADIO('selMode'), close='hdClose', back='hdSubBack')
             out += FSHEET('hdSubHandsOn', 'Hands', FRADIO('selHands'), close='hdClose', back='hdSubBack')
@@ -844,9 +844,9 @@ def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=Fals
     else:
         out = _HPOPOVER('hdOptsOn', 'Playback options', opts, f'left: {opts_left}px; top: 65px', 320, phone)
     snd = SWITCHROW('Sound from the app', 'hdSndOn', 'hdSnd', 'hdSndTr', 'hdSndKn')
-    none = (f'<div style="padding: 10px 12px 12px; border-top: 1px solid {LINE}; font-size: 15px; line-height: 1.4; color: {SOFT}">'
+    none = (f'<div style="padding: 10px 12px 12px; box-shadow: inset 0 1px 0 {LINE}; font-size: 15px; line-height: 1.4; color: {SOFT}">'
             'Plug in a keyboard by USB or pair it by Bluetooth, then press a key.</div>')
-    rec = (f'<button type="button" aria-pressed="{{{{hdRecOn}}}}" onClick="{{{{hdRec}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 8px 0 12px; border: 0; border-top: 1px solid {LINE}; background: transparent; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer">'
+    rec = (f'<button type="button" aria-pressed="{{{{hdRecOn}}}}" onClick="{{{{hdRec}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 8px 0 12px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer">'
            f'<span aria-hidden="true" style="flex: none; width: 12px; height: 12px; border-radius: {{{{hdRecR}}}}; background: #D2483A"></span><span style="flex: 1">{{{{hdRecL}}}}</span>' + ('' if phone else f'<span style="font-size: 13px; color: {SOFT}">R</span>') + '</button>')
     out += _HPOPOVER('hdTrOn', 'Transpose', TRROWS(), f'left: {tr_left}px; top: 65px', 300, phone)
     out += _HPOPOVER('hdMidiOn', 'MIDI keyboard', rows(SELROW('Keyboard', 'selMidi', False),
@@ -917,14 +917,14 @@ def VERPANEL():
             f'<div role="menu" aria-label="{{{{v.name}}}}" style="{_SMBOX}; right: 4px; top: 48px; width: 220px">' + mi('Rename…', 'actRename')
             + '<sc-if value="{{v.canDef}}" hint-placeholder-val="{{true}}">' + mi('Set as default', 'actSetDef') + '</sc-if>'
             + '<sc-if value="{{v.canDel}}" hint-placeholder-val="{{true}}">' + _SMSEP + mi('Delete version', 'actDelVer', RED) + '</sc-if></div></sc-if>')
-    vrow = (f'<sc-for list="{{{{verRows}}}}" as="v" hint-placeholder-count="2"><div style="position: relative; display: flex; align-items: center; border-top: 1px solid {{{{v.line}}}}">'
+    vrow = (f'<sc-for list="{{{{verRows}}}}" as="v" hint-placeholder-count="2"><div style="position: relative; display: flex; align-items: center; box-shadow: inset 0 1px 0 {{{{v.line}}}}">'
             f'<button type="button" role="radio" aria-checked="{{{{v.on}}}}" onClick="{{{{v.pick}}}}" style="{_VPROW}; flex: 1; min-width: 0; padding-right: 0">'
             + _VSLOT(f'<sc-if value="{{{{v.cur}}}}" hint-placeholder-val="{{{{false}}}}">{CHECK}</sc-if>')
             + f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-weight: {{{{v.fw}}}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{v.name}}}}</span><span style="font-size: 13px; color: {SOFT}">{{{{v.sub}}}}</span></span>'
             + f'<sc-if value="{{{{v.isDef}}}}" hint-placeholder-val="{{{{false}}}}"><span style="flex: none; font-size: 13px; color: {SOFT}">Default</span></sc-if></button>'
             + f'<button type="button" aria-label="{{{{v.name}}}}: more" aria-haspopup="menu" aria-expanded="{{{{v.menuX}}}}" onClick="{{{{v.menu}}}}" style="flex: none; width: 44px; height: 44px; margin-right: 4px; border: 0; border-radius: 22px; background: transparent; color: {SOFT}; display: flex; align-items: center; justify-content: center; cursor: pointer">{MORE.replace('width="24" height="24"', 'width="20" height="20"')}</button>'
             + menu + '</div></sc-for>')
-    add = lambda lab, act: f'<button type="button" onClick="{{{{{act}}}}}" style="{_VPROW}; min-height: 44px; border-top: 1px solid {LINE}">{_VSLOT(PLUSI_S)}<span style="flex: 1">{lab}</span></button>'
+    add = lambda lab, act: f'<button type="button" onClick="{{{{{act}}}}}" style="{_VPROW}; min-height: 44px; box-shadow: inset 0 1px 0 {LINE}">{_VSLOT(PLUSI_S)}<span style="flex: 1">{lab}</span></button>'
     body = (f'<div role="radiogroup" aria-label="Versions" style="border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}">{vrow}'
             + add('New version', 'actNewVer') + '<sc-if value="{{isLead}}" hint-placeholder-val="{{false}}">' + add('New version with accompaniment', 'actNewAcc') + '</sc-if></div>')
     return body
@@ -948,7 +948,7 @@ def FOLDKEYS(S, SET, ids):
 _CARD = f'border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}'
 def SWITCHROW(lab, on, act, track, knob, line=True):
     return (f'<button type="button" role="switch" aria-checked="{{{{{on}}}}}" onClick="{{{{{act}}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0;'
-            + (f' border-top: 1px solid {LINE};' if line else '') + f' background: transparent; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer">'
+            + (f' box-shadow: inset 0 1px 0 {LINE};' if line else '') + f' background: transparent; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer">'
             f'<span style="flex: 1; min-width: 0">{lab}</span><span aria-hidden="true" style="flex: none; width: 51px; height: 31px; border-radius: 16px; background: {{{{{track}}}}}; box-shadow: inset 0 0 0 1px rgba(51,41,33,.12); position: relative">'
             f'<span style="position: absolute; top: 2px; left: {{{{{knob}}}}}px; width: 27px; height: 27px; border-radius: 14px; background: {SHEET}; box-shadow: 0 2px 4px rgba(51,41,33,.2)"></span></span></button>')
 _TH = lambda inner: f'<svg viewBox="0 0 120 52" width="100%" height="52" aria-hidden="true" style="display: block; color: {SOFT}">{inner}</svg>'
@@ -982,7 +982,7 @@ def VIEWPANEL(links=False, inset=True):
                               + SEGC(name + 'Seg', 36, 14, True) + '</div>')
     sheet = (segh('Layout', 'selLayout') +
              f'<div style="display: flex; flex-direction: column; gap: 8px"><h4 style="margin: 0; font-size: 13px; font-weight: 600; color: {SOFT}">On the page</h4><div style="{_CARD}">'
-             f'<sc-for list="{{{{showChips}}}}" as="c" hint-placeholder-count="6">' + SWITCHROW('{{c.name}}', 'c.on', 'c.pick', 'c.track', 'c.knob').replace(f'border-top: 1px solid {LINE};', 'border-top: {{c.sep}};') + '</sc-for></div></div>')
+             f'<sc-for list="{{{{showChips}}}}" as="c" hint-placeholder-count="6">' + SWITCHROW('{{c.name}}', 'c.on', 'c.pick', 'c.track', 'c.knob').replace(f'box-shadow: inset 0 1px 0 {LINE};', 'border-top: {{c.sep}};') + '</sc-for></div></div>')
     dia = f'<div style="{_CARD}">' + SWITCHROW('Beat strip', 'dStripSw.on', 'dStripSw.flip', 'dStripSw.track', 'dStripSw.knob', False) + SWITCHROW('Lyrics line', 'dLineSw.on', 'dLineSw.flip', 'dLineSw.track', 'dLineSw.knob') + '</div>'
     grid = segh('Bars per row', 'selPerRow')
     lyr = (segh('Text size', 'selText') + f'<div style="{_CARD}">' + SWITCHROW('Chord diagrams', 'lSumSw.on', 'lSumSw.flip', 'lSumSw.track', 'lSumSw.knob', False)
@@ -997,7 +997,7 @@ def SELFROM(S, SET, name, expr):
 
 CHEV_UD = '<svg viewBox="0 0 12 18" width="10" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; align-self: center; opacity: .55"><path d="m2.500 6.500 3.500-3.500 3.500 3.500M2.500 11.500l3.500 3.500 3.500-3.500"></path></svg>'
 def SELROW(label, name, line=True):
-    return (f'<div style="position: relative; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 12px;' + (f' border-top: 1px solid {LINE}' if line else '') + '">'
+    return (f'<div style="position: relative; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 12px;' + (f' box-shadow: inset 0 1px 0 {LINE}' if line else '') + '">'
             f'<span style="flex: 1; min-width: 0; font-size: 15px">{label}</span>'
             f'<button type="button" aria-haspopup="listbox" aria-expanded="{{{{{name}X}}}}" aria-label="{label}: {{{{{name}V}}}}" onClick="{{{{{name}Tg}}}}" style="flex: none; height: 40px; padding: 0 8px 0 12px; border: 0; border-radius: 12px; background: {{{{{name}Bg}}}}; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 4px; cursor: pointer">{{{{{name}V}}}}<span aria-hidden="true" style="display: flex; color: {SOFT}">{CHEV_UD}</span></button>'
             f'<sc-if value="{{{{{name}On}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{{name}Tg}}}}" style="position: fixed; inset: 0; z-index: 69"></div><div role="listbox" aria-label="{label}" style="{_SMBOX}; right: 4px; top: 42px; width: 200px">'
@@ -1013,7 +1013,7 @@ def SELKEYS(S, SET, specs):
 def ACCPANEL():
     link = (f'<button type="button" onClick="{{{{openPattern}}}}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; background: transparent; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer">'
             f'<span style="flex: 1">Pattern</span><span style="display: flex; align-items: center; gap: 4px; min-width: 0; color: {SOFT}"><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{patternName}}}}</span><span style="display: flex">{CHEV_R}</span></span></button>')
-    reset = (f'<sc-if value="{{{{accOwn}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{accReset}}}}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-top: 1px solid {LINE}; background: transparent; color: #356890; font: inherit; font-size: 15px; width: 100%; text-align: left; cursor: pointer">{{{{accResetL}}}}</button></sc-if>')
+    reset = (f'<sc-if value="{{{{accOwn}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{accReset}}}}" style="min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: #356890; font: inherit; font-size: 15px; width: 100%; text-align: left; cursor: pointer">{{{{accResetL}}}}</button></sc-if>')
     body = SEGC('accScopes', 36, 14, True) + f'<div style="{_CARD}">' + link + SELROW('First chord’s inversion', 'selInv') + SELROW('Voicing', 'selVoice') + reset + '</div>'
     head = (f'<h3 style="margin: 0"><button type="button" aria-expanded="{{{{fAccX}}}}" onClick="{{{{fAccTg}}}}" style="width: 100%; min-height: 44px; margin: -6px 0 -10px; padding: 0; border: 0; background: transparent; color: {INK}; font: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; cursor: pointer">Accompaniment'
             f'<span style="color: {SOFT}; display: flex; transform: rotate({{{{fAccR}}}}); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1)">{CHEV_D}</span></button></h3>')
