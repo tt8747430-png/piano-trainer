@@ -949,8 +949,8 @@ _CARD = f'border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}
 def SWITCHROW(lab, on, act, track, knob, line=True):
     return (f'<button type="button" role="switch" aria-checked="{{{{{on}}}}}" onClick="{{{{{act}}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0;'
             + (f' border-top: 1px solid {LINE};' if line else '') + f' background: transparent; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer">'
-            f'<span style="flex: 1; min-width: 0">{lab}</span><span aria-hidden="true" style="flex: none; width: 44px; height: 26px; border-radius: 13px; background: {{{{{track}}}}}; position: relative">'
-            f'<span style="position: absolute; top: 2px; left: {{{{{knob}}}}}px; width: 22px; height: 22px; border-radius: 11px; background: {SHEET}; box-shadow: 0 1px 3px rgba(51,41,33,.25)"></span></span></button>')
+            f'<span style="flex: 1; min-width: 0">{lab}</span><span aria-hidden="true" style="flex: none; width: 51px; height: 31px; border-radius: 16px; background: {{{{{track}}}}}; box-shadow: inset 0 0 0 1px rgba(51,41,33,.12); position: relative">'
+            f'<span style="position: absolute; top: 2px; left: {{{{{knob}}}}}px; width: 27px; height: 27px; border-radius: 14px; background: {SHEET}; box-shadow: 0 2px 4px rgba(51,41,33,.2)"></span></span></button>')
 _TH = lambda inner: f'<svg viewBox="0 0 120 52" width="100%" height="52" aria-hidden="true" style="display: block; color: {SOFT}">{inner}</svg>'
 _THUMBS = {
     'isSheet': _TH(''.join(f'<path d="M10 {y}h100" stroke="currentColor" stroke-width="1" opacity=".55"></path>' for y in (12, 18, 24, 30, 36))

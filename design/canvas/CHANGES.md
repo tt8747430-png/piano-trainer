@@ -12,6 +12,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-04 · SWITCH · the switch rows of the Player's and editor's panels and popovers (SWITCHROW: View's On the page, Diagrams and Lyrics options, Sound from the app) wear the kit's one switch, 51 × 31 with its 27 knob, as TOGGLE and the app; the 44 × 26 second shape is gone · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-04 · c7f9155b · Panorama's line label stands at the line's edge (the pad's 12 on a phone, 32 on a laptop), as the page's stands at its margin, not at the staff · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v983
 
 - 2026-12-04 · 4d627eaf · Panorama prints its line's label (Verse ♩ = 80, the serif 12 bold on a phone, 14 on a laptop) at the system's start, 4 over the chords, as the app and every line's label (the ruling "a line's label … never under 12 (14 on a laptop)"; Dorico's galley prints its tempo); one LINELABEL for the A4 page and Panorama · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v982
