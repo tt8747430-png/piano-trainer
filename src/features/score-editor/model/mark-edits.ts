@@ -241,6 +241,31 @@ function startsOf(notes: readonly DraftNote[], kind: string): Tick[] {
   return []
 }
 
+const NOTE_MARKS = [
+  ...ARTICULATIONS,
+  'ornament',
+  'arpeggio',
+  'glissando',
+  'slur',
+  'hairpin',
+  'octave',
+  'dynamic',
+  'expression',
+  'tempo',
+  'swing',
+  'numeral',
+  'text',
+] as const
+
+export function marksAt(draft: Draft, layer: NoteLayer, tick: Tick): MarkRef[] {
+  const notes = notesOf(draft, layer)
+  const own = NOTE_MARKS.filter((kind) => startsOf(notes, kind).includes(tick)).map(
+    (kind): MarkRef => ({ layer, tick, kind }),
+  )
+  const pedalled = draft.pedal.some((event) => event.kind === 'down' && event.tick === tick)
+  return pedalled ? [...own, { layer, tick, kind: 'pedal' }] : own
+}
+
 export function marksLike(draft: Draft, ref: MarkRef): MarkRef[] {
   if (ref.kind === 'pedal')
     return draft.pedal

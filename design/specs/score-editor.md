@@ -324,6 +324,13 @@ swing.
     (♮) on a B in G major; pressed again, the brackets go. Kept with the note (`?` after its pitch in the saved
     music), written to MusicXML as `<accidental parentheses="yes">` and read back from it. One Undo step. Listed in
     Shortcuts.
+33. **The keys reach a note's marks** (Sibelius: ⌥↑ ⌥↓ "next higher or lower note within the chord, then … the
+    nearest articulation"; ⌘⌥↑ ⌘⌥↓ "the staff above or below", `SELECTION.md` §4.1, Ref p.205): ⌥↑ walks the chord at
+    the caret up its notes and, past the top one, on through the marks printed at that note, the articulations first,
+    then the ornament, arpeggio, glissando, slur, hairpin, octave line, dynamic, expression, tempo change, swing,
+    Roman numeral, text and pedal; ⌥↓ walks back, the first mark returning to the top note. A mark reached so is chosen
+    as a click chooses it (Delete, ⌥← ⌥→, R). ⌘⌥↑ and ⌘⌥↓ take the caret to the staff above or below, as ⌥ alone did
+    past the chord's end. Listed in Shortcuts as two rows.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

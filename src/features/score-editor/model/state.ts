@@ -111,6 +111,7 @@ export type EditorAction =
   | { readonly type: 'swap'; readonly direction: -1 | 1 }
   | { readonly type: 'copyTo'; readonly tick: Tick; readonly layer: NoteLayer }
   | { readonly type: 'chordNote'; readonly direction: -1 | 1 }
+  | { readonly type: 'staff'; readonly direction: -1 | 1 }
   | { readonly type: 'key'; readonly key: Midi; readonly time: number }
   | { readonly type: 'rest' }
   | { readonly type: 'delete'; readonly back?: boolean }

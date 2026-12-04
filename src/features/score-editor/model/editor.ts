@@ -6,7 +6,7 @@ import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway 
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
 import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
-import { chordNoteStep } from './chord-note'
+import { chordNoteStep, staffStep } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
 import { isHandLayer, lyricsLayer, type Draft, type Layer } from './draft'
@@ -252,6 +252,8 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
         ? state
         : reduce(state, { type: 'stretchMark', from: mark.tick, end: 'end', to })
     }
+    case 'chordNote':
+      return chordNoteStep(state, action.direction)
     case 'deselect':
       return { ...state, mark: null }
     default:
@@ -377,6 +379,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : { ...state, selection: null, chordNote: null }
     case 'chordNote':
       return chordNoteStep(state, action.direction)
+    case 'staff':
+      return staffStep(state, action.direction)
     case 'key':
       return keyPlayed(state, action.key, action.time)
     case 'rest': {
