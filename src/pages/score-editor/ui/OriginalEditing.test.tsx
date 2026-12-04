@@ -54,8 +54,8 @@ describe('an editor’s draft of a built-in song’s original (ADR 0116)', () =>
   it('is an editor’s alone: a learner edits their own version, with no draft', async () => {
     const user = userEvent.setup()
     await renderApp(`/edit/${SONG.id}`, { auth: await signedInAs('learner') })
-    const gear = await openMenu(user)
-    expect(within(gear).queryByRole('button', { name: /^Publish/ })).not.toBeInTheDocument()
+    const menu = await openMenu(user)
+    expect(within(menu).queryByRole('button', { name: /^Publish/ })).not.toBeInTheDocument()
   })
 
   it('saves a change to the draft, never the learner’s version, then publishes it', async () => {
@@ -65,10 +65,11 @@ describe('an editor’s draft of a built-in song’s original (ADR 0116)', () =>
       auth: await signedInAs('editor'),
       contentEditing: content,
     })
-    const gear = await openMenu(user)
-    expect(within(gear).getByRole('button', { name: 'Publish…' })).toBeInTheDocument()
-    expect(within(gear).queryByText(/not published/i)).not.toBeInTheDocument()
-    await user.click(within(gear).getByRole('button', { name: 'Done' }))
+    const menu = await openMenu(user)
+    expect(within(menu).getByRole('button', { name: 'Publish…' })).toBeInTheDocument()
+    expect(within(menu).queryByText(/not published/i)).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(menu).not.toBeInTheDocument())
 
     await writeChord(user, 'Dm7')
     const again = await openMenu(user)
@@ -97,9 +98,9 @@ describe('an editor’s draft of a built-in song’s original (ADR 0116)', () =>
       auth: await signedInAs('editor'),
       contentEditing: content,
     })
-    const gear = await openMenu(user)
-    expect(await within(gear).findByText('Not published')).toBeInTheDocument()
-    await user.click(within(gear).getByRole('button', { name: 'Discard changes' }))
+    const menu = await openMenu(user)
+    expect(await within(menu).findByText('Not published')).toBeInTheDocument()
+    await user.click(within(menu).getByRole('button', { name: 'Discard changes' }))
     const asked = await screen.findByRole('alertdialog')
     await user.click(within(asked).getByRole('button', { name: 'Discard changes' }))
     expect(await screen.findByText('Changes discarded')).toBeInTheDocument()
