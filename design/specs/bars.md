@@ -6,7 +6,7 @@ Every screen's top bar, on the phone and the laptop, the Player's and the editor
 
 - **Every bar button is glass, and a bar has no band** (owner, 2026-11-16: "why the header in the player has
   background and the buttons are not glass? I want consistency and all the buttons should be glass"). Its buttons
-  float over the page in the kit's glass: the one fill, 20px blur, the ink ring and the soft shadow. No white band and
+  float over the page in the kit's glass: the one fill, 24px blur with 1.8 saturation, the hairline ring and the soft shadow. No white band and
   no hairline under it; where content scrolls under a bar, a scroll edge fade keeps it legible. Apple: "Reduce the use of
   toolbar backgrounds … use a ScrollEdgeEffectStyle when necessary to distinguish the toolbar area from the content
   area."
