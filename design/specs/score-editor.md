@@ -236,6 +236,11 @@ swing.
     D.S. jumps, a repeat count and a 1st to 4th ending each carry an id in the engraving (`bm-<bar>-<kind>`) and a
     target over their ink with 6 around it, named "Segno, bar 1"; a click or tap takes the caret to that bar and opens
     Barlines and repeats there, as a printed clef, key or time opens its own section.
+14. **The keys move a chosen mark** (built; Sibelius gives every drag a key, `DRAG_INTERACTIONS.md` §1 and §8.2;
+    Dorico's ⌥← ⌥→ move the selection and ⌥⇧← ⌥⇧→ lengthen it, `dorico/ui-flow/APP_FLOW.md` §3.4): with a mark chosen
+    on the score, ⌥← and ⌥→ move it to the previous or next note of its staff, as the drag does; ⌥⇧← and ⌥⇧→ draw a
+    chosen slur, hairpin or octave line's end back or on by one note, never past its start. Each press is one Undo
+    step. With no mark chosen ⌥⇧← ⌥⇧→ still shorten and lengthen the note. Listed in Shortcuts.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

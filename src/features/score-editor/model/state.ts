@@ -136,6 +136,7 @@ export type EditorAction =
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'chooseMark'; readonly mark: MarkRef }
   | { readonly type: 'moveMark'; readonly from: Tick; readonly to: Tick; readonly joins?: boolean }
+  | { readonly type: 'markStep'; readonly direction: -1 | 1 }
   | {
       readonly type: 'moveClef'
       readonly hand: Hand
