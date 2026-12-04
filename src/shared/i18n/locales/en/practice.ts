@@ -38,7 +38,6 @@ export const practice = {
   hands: 'Hands',
   arpeggio: 'Arpeggio',
   transport: 'Transport',
-  inPlayer: 'Practise in the Player',
   checkYourself: 'Check yourself',
   chords: {
     next: {
@@ -520,19 +519,6 @@ export const practice = {
         name: 'Gospel walk-up',
         why: '{{chord}} and {{next}} climb by whole tones into {{to}}, borrowed from its minor.',
       },
-    },
-  },
-
-  reharmonise: {
-    note: 'Melody note',
-    as: 'as {{degree}}',
-    inKey: 'in the key',
-    onlyInKey: 'In the key only',
-    group: {
-      triads: 'Triads',
-      major: 'Major 7ths',
-      minor: 'Minor 7ths',
-      dominant: 'Dominant 7ths',
     },
   },
   exercisePage: {

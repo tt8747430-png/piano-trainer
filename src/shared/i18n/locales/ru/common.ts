@@ -85,7 +85,6 @@ export const common: LocaleResources['common'] = {
     restarting: 'Перезапуск…',
   },
   picker: {
-    select: 'Выбрать: {{key}}',
     selectAll: 'Выбрать все',
     clearAll: 'Снять все',
     apply: 'Применить',
@@ -141,7 +140,6 @@ export const common: LocaleResources['common'] = {
   },
   keyboardTools: {
     short: { keys: '2D', hands: '3D', off: 'Выкл.' },
-    keyboard: 'Клавиатура',
   },
   keyboardSettings: {
     typing: 'Играть на клавиатуре компьютера',

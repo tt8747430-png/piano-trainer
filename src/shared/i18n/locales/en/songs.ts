@@ -232,8 +232,6 @@ export const songs = {
     more: 'More',
     start: 'Select',
     done: 'Done',
-    all: 'Select all',
-    none: 'Deselect all',
     count: '{{count}} selected',
     cancel: 'Cancel',
     toggle: 'Select {{name}}',
@@ -368,9 +366,6 @@ export const songs = {
   },
   setup: {
     piano: 'Piano',
-    fewer: 'One {{staff}} fewer',
-    more: 'One more {{staff}}',
-    count: '{{staff}}: {{count}}',
   },
   public: {
     reportSong: 'Report this song',

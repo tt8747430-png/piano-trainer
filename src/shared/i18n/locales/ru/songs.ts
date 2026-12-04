@@ -249,8 +249,6 @@ export const songs: LocaleResources['songs'] = {
     more: 'Ещё',
     start: 'Выбрать',
     done: 'Готово',
-    all: 'Выбрать все',
-    none: 'Снять выбор',
     count: 'Выбрано: {{count}}',
     cancel: 'Отмена',
     toggle: 'Выбрать: {{name}}',
@@ -389,9 +387,6 @@ export const songs: LocaleResources['songs'] = {
   },
   setup: {
     piano: 'Фортепиано',
-    fewer: 'На один меньше: {{staff}}',
-    more: 'Ещё один: {{staff}}',
-    count: '{{staff}}: {{count}}',
   },
   public: {
     reportSong: 'Пожаловаться на песню',

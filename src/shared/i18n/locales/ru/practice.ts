@@ -44,7 +44,6 @@ export const practice: LocaleResources['practice'] = {
   hands: 'Руки',
   arpeggio: 'Арпеджио',
   transport: 'Воспроизведение',
-  inPlayer: 'Играть в плеере',
   checkYourself: 'Проверить себя',
   chords: {
     next: {
@@ -529,19 +528,6 @@ export const practice: LocaleResources['practice'] = {
         name: 'Госпел-подход',
         why: '{{chord}} и {{next}} поднимаются к {{to}} целыми тонами; они взяты из одноимённого минора.',
       },
-    },
-  },
-
-  reharmonise: {
-    note: 'Нота мелодии',
-    as: 'как {{degree}}',
-    inKey: 'в тональности',
-    onlyInKey: 'Только в тональности',
-    group: {
-      triads: 'Трезвучия',
-      major: 'Мажорные септаккорды',
-      minor: 'Минорные септаккорды',
-      dominant: 'Доминантсептаккорды',
     },
   },
   exercisePage: {

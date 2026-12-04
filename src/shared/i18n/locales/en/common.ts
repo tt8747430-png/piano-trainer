@@ -93,7 +93,6 @@ export const common = {
   foldPanel: 'Fold the panel',
   done: 'Done',
   picker: {
-    select: 'Select: {{key}}',
     selectAll: 'Select all',
     clearAll: 'Clear all',
     apply: 'Apply',
@@ -136,7 +135,6 @@ export const common = {
   },
   keyboardTools: {
     short: { keys: '2D', hands: '3D', off: 'Off' },
-    keyboard: 'Keyboard',
   },
   keyboardSettings: {
     typing: 'Play with computer keyboard',

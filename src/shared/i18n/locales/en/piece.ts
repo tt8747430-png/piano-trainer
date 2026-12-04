@@ -2,11 +2,7 @@ export const piece = {
   barOne: 'bar {{n}}',
   barsFromTo: 'bars {{first}}–{{last}}',
   learnSong: {
-    progress: '{{done}} of {{total}}',
     sections: 'Sections',
-    lessons_one: '{{count}} lesson',
-    lessons_other: '{{count}} lessons',
-    lessonsDone: '{{lessons}} · {{done}} done',
   },
   learnSection: {
     title: 'Learn the {{section}}',

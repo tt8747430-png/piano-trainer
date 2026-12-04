@@ -4,13 +4,7 @@ export const piece: LocaleResources['piece'] = {
   barOne: 'такт {{n}}',
   barsFromTo: 'такты {{first}}–{{last}}',
   learnSong: {
-    progress: '{{done}} из {{total}}',
     sections: 'Разделы',
-    lessons_one: '{{count}} урок',
-    lessons_few: '{{count}} урока',
-    lessons_many: '{{count}} уроков',
-    lessons_other: '{{count}} урока',
-    lessonsDone: '{{lessons}} · пройдено: {{done}}',
   },
   learnSection: {
     title: 'Учим раздел «{{section}}»',
