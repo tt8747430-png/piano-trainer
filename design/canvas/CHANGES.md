@@ -8,10 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-04 · item 30 · the empty Recordings say where Record now is (In the editor, press Record in MIDI keyboard…); the Take board's script carries no comment; Legal reads the app's renamed recordings · Takes, TakesLaptop, Take, TakeLaptop, Legal, LegalLaptop · **pending**
 
 ## Changes
 
+- 2026-12-04 · 1926fd44 · the empty Recordings say where Record now is (In the editor, press Record in MIDI keyboard…); the Take board's script carries no comment; Legal reads the app's renamed recordings · Takes, TakesLaptop, Take, TakeLaptop, Legal, LegalLaptop · v969
 - 2026-12-04 · 3fbedf8a · the Key drawer moves the one chord: its Chords to transpose list, and the state behind it (`trOff`), went · Chords, ChordsLaptop · v967
 - 2026-12-04 · d7fb73f6 · a palette category tapped while the phone palette is folded opens it at that section (it lit the tab and showed nothing); EditorLaptop, EditorDraft and EditorDraftLaptop carried their unpublished builds too · Editor, EditorLaptop, EditorDraft, EditorDraftLaptop · v967
 - 2026-11-29 · 7651b70f · a name field filled for the learner selects its name on focus (NAMEFIELD `selAll`; the states tool's wrapper carries it) · every board with the states tool (104) · v964
