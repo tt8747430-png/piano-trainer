@@ -1,68 +1,78 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { openBandPage, openMenu, openMenuPage } from '@/app/testing/player-band'
 import { renderApp } from '@/app/testing/render-app'
 import { stubMatchMedia } from '@/shared/test/match-media'
 
-type User = ReturnType<typeof userEvent.setup>
+const rows = (place: HTMLElement) =>
+  within(place)
+    .getAllByRole('button')
+    .map((row) => row.textContent?.trim())
 
-async function openGear(user: User) {
-  await user.click(await screen.findByRole('button', { name: 'Player settings' }))
-  return screen.findByRole('dialog', { name: 'Player settings' })
-}
-
-const pageTitles = (sheet: HTMLElement) =>
-  [...sheet.querySelectorAll('button, a')]
-    .map((row) =>
-      ['Transpose', 'Score view', 'Playback', 'Staves'].find((title) =>
-        row.textContent?.startsWith(title),
-      ),
-    )
-    .filter((title) => title !== undefined)
-
-describe('the Player’s bar, foot and gear (R31-P)', () => {
-  it('has no Tools button: its bar holds Close, the mode and the one gear', async () => {
+describe('the Player’s phone band and ☰ (items 24–26)', () => {
+  it('holds in its band Back, View, the transport, Piano keys and ☰; no Tools', async () => {
     await renderApp('/play/bz5')
-    expect(await screen.findByRole('button', { name: 'Player settings' })).toBeInTheDocument()
+    const band = await screen.findByRole('banner', { name: 'Still, my soul, be still' })
+    expect(
+      within(band)
+        .getAllByRole('button')
+        .map((control) => control.getAttribute('aria-label')),
+    ).toEqual([
+      'Back',
+      'View',
+      'Go to start',
+      'Play',
+      'Loop',
+      'Playback options',
+      'Piano keys',
+      'Menu',
+    ])
     expect(screen.queryByRole('button', { name: 'Tools' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('toolbar', { name: 'Tools' })).not.toBeInTheDocument()
   })
 
-  it('lists in its Settings what the Player does while you play, no acts of the music', async () => {
+  it('lists in ☰ the song’s places, then its files', async () => {
     const user = userEvent.setup()
     await renderApp('/play/bz5')
-    const sheet = await openGear(user)
-    expect(pageTitles(sheet)).toEqual(['Transpose', 'Score view', 'Playback', 'Staves'])
-    expect(within(sheet).getByRole('radiogroup', { name: 'What you play' })).toBeInTheDocument()
-    for (const name of ['This song', 'Share'])
-      expect(within(sheet).queryByRole('region', { name })).not.toBeInTheDocument()
+    const menu = await openMenu(user)
+    expect(within(menu).getByRole('tab', { name: 'Practice' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(rows(menu).filter((row) => row !== 'Practice' && row !== 'Edit')).toEqual([
+      'VersionsOriginal',
+      'TransposeG major',
+      'MIDI keyboardNot connected',
+      'Recordings0',
+      'Annotate',
+      'Share link',
+      'Export',
+      'Print',
+    ])
   })
 
-  it('opens the Player’s Score view in its Settings: one home', async () => {
+  it('opens the View: its views and their options, Page or Panorama', async () => {
     const user = userEvent.setup()
     await renderApp('/play/bz5')
-    const sheet = await openGear(user)
-    await user.click(within(sheet).getByRole('button', { name: /^Score view/ }))
-    const settings = await screen.findByRole('dialog', { name: 'Score view' })
-    expect(within(settings).getByRole('radiogroup', { name: 'Layout' })).toBeInTheDocument()
+    const view = await openBandPage(user, 'View')
+    expect(within(view).getByRole('radiogroup', { name: 'Show the music as' })).toBeInTheDocument()
+    expect(within(view).getByRole('radiogroup', { name: 'Layout' })).toBeInTheDocument()
   })
 
-  it('chooses the version in its Settings’ Level', async () => {
+  it('chooses the version in ☰’s Versions', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/play/bz5')
-    const sheet = await openGear(user)
-    const level = within(sheet).getByRole('radiogroup', { name: 'Level' })
-    expect(within(level).getByRole('radio', { name: 'Original' })).toBeChecked()
-    await user.click(within(level).getByRole('radio', { name: 'Simplified' }))
+    const page = await openMenuPage(user, /^Versions/)
+    const versions = within(page).getByRole('radiogroup', { name: 'Versions' })
+    expect(within(versions).getByRole('radio', { name: /^Original/ })).toBeChecked()
+    await user.click(within(versions).getByRole('radio', { name: /^Simplified/ }))
     expect(router.state.location.search).toMatchObject({ version: 'simple' })
   })
 
-  it('opens Transpose from its Settings’ Transpose', async () => {
+  it('opens Transpose from ☰’s Transpose', async () => {
     const user = userEvent.setup()
     await renderApp('/play/bz5')
-    const sheet = await openGear(user)
-    await user.click(within(sheet).getByRole('button', { name: /^Transpose/ }))
-    const transpose = await screen.findByRole('dialog', { name: 'Transpose' })
+    const transpose = await openMenuPage(user, /^Transpose/)
     expect(within(transpose).getByRole('button', { name: 'Down a semitone' })).toBeInTheDocument()
   })
 
@@ -70,10 +80,8 @@ describe('the Player’s bar, foot and gear (R31-P)', () => {
     stubMatchMedia({ dark: true })
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/play/bz5')
-    const sheet = await openGear(user)
-    await user.click(within(sheet).getByRole('button', { name: 'More' }))
-    const menu = await screen.findByRole('menu')
-    await user.click(within(menu).getByRole('menuitem', { name: 'Annotate' }))
+    await user.click(await screen.findByRole('button', { name: /^Still, my soul, be still/ }))
+    await user.click(await screen.findByRole('menuitem', { name: 'Annotate' }))
     const bar = await screen.findByRole('toolbar', { name: 'Annotations' })
     await user.click(within(bar).getByRole('button', { name: 'Pause' }))
     await user.click(within(bar).getByRole('button', { name: 'Fingering' }))

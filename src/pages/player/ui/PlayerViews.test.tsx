@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { openBandPage, openMenu } from '@/app/testing/player-band'
 import { renderApp } from '@/app/testing/render-app'
 import { untranslated } from '@/app/testing/untranslated'
 import { PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
@@ -11,7 +12,7 @@ import { stubBox } from '@/shared/test/layout'
 
 async function inView(music: MusicView, path: string, options?: Parameters<typeof renderApp>[1]) {
   const opened = await renderApp(path, options)
-  await screen.findByRole('heading', { level: 1 })
+  await screen.findAllByRole('heading', { level: 1 })
   act(() => {
     setScoreView(opened.settingsStore, { music, hands: false })
     setPlayback(opened.settingsStore, { countdown: 'none' })
@@ -91,23 +92,27 @@ function keysDown(audio: { played: readonly { at: number }[]; setNow: (now: numb
 }
 
 describe('the View’s views of the music (ADR 0108)', () => {
-  it('chooses a view in the bar’s views, saved for every piece', async () => {
+  it('chooses a view in the View’s cards, saved for every piece', async () => {
     const user = userEvent.setup()
     const { settingsStore } = await renderApp('/play/silent')
     await screen.findByRole('heading', { level: 1 })
-    const views = within(screen.getByRole('banner')).getByRole('radiogroup', {
-      name: 'Show the music as',
-    })
-    await user.click(within(views).getByRole('radio', { name: 'Diagrams' }))
-    expect(settingsStore.getState().scoreView.music).toBe('diagrams')
-    expect(within(views).getByRole('radio', { name: 'Diagrams' })).toBeChecked()
+    const pick = async (view: string) => {
+      const page = await openBandPage(user, 'View')
+      const views = within(page).getByRole('radiogroup', { name: 'Show the music as' })
+      await user.click(within(views).getByRole('radio', { name: view }))
+      expect(within(views).getByRole('radio', { name: view })).toBeChecked()
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    }
     const music = document.querySelector<HTMLElement>('[data-area="sheet"]')
     if (!music) throw new Error('the music’s area')
+    await pick('Diagrams')
+    expect(settingsStore.getState().scoreView.music).toBe('diagrams')
     expect(within(music).getByRole('region', { name: 'Diagrams' })).toBeInTheDocument()
     expect(within(music).queryByRole('region', { name: 'Sheet music' })).not.toBeInTheDocument()
-    await user.click(within(views).getByRole('radio', { name: 'Lyrics' }))
+    await pick('Lyrics')
     expect(within(music).getByRole('region', { name: 'Chords over lyrics' })).toBeInTheDocument()
-    await user.click(within(views).getByRole('radio', { name: 'Sheet' }))
+    await pick('Sheet')
     expect(settingsStore.getState().scoreView.music).toBe('sheet')
     expect(await within(music).findByRole('region', { name: 'Sheet music' })).toBeInTheDocument()
   })
@@ -163,7 +168,7 @@ describe('the Grid (ADR 0108)', () => {
     )
     expect(second).toHaveAttribute('aria-current', 'step')
     expect(screen.getByRole('button', { name: 'Bar 1: G' })).not.toHaveAttribute('aria-current')
-    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
   })
 
   it('goes to a beat tapped, kept in sight: it sounds where it lands, on the keys, and Edit opens there', async () => {
@@ -182,7 +187,7 @@ describe('the Grid (ADR 0108)', () => {
     const down = keysDown(audio)
     expect(down.length).toBeGreaterThan(0)
     expect(down.every((name) => /^[GBD]\d$/.test(name))).toBe(true)
-    await user.click(screen.getByRole('radio', { name: 'Edit' }))
+    await user.click(within(await openMenu(user)).getByRole('tab', { name: 'Edit' }))
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/Bar 3, beat 1/))
   })
 
@@ -372,7 +377,7 @@ describe('Chords over lyrics (ADR 0108)', () => {
     const start = audio.played.at(-1)?.at ?? 0
     act(() => audio.setNow(start + (2 * 60) / 84 + 0.1))
     await waitFor(() => expect(stripBeat()).toBe('6'))
-    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
   })
 
   it('keeps the line playing in the top third under its strip as the music reaches it', async () => {
@@ -404,7 +409,7 @@ describe('Diagrams (ADR 0108)', () => {
       'data-cell',
       '4',
     )
-    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
   })
 
   it('shows the chord sounding as its keys beside the next, and the line sung under the strip', async () => {
@@ -511,7 +516,7 @@ describe('Diagrams (ADR 0108)', () => {
     const start = audio.played[0]?.at ?? 0
     act(() => audio.setNow(start + (4 * 60) / 72 + 0.1))
     await waitFor(() => expect(markedKeys()).toEqual(['G3', 'C4', 'E4']))
-    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
     act(() => setScoreView(settingsStore, { music: 'sheet' }))
     expect(markedKeys()).not.toEqual(['G3', 'C4', 'E4'])
   })
@@ -561,27 +566,5 @@ describe('Diagrams (ADR 0108)', () => {
     })
     await inView('diagrams', '/play/my-1', { storage })
     expect(rowSlots()).toEqual(['N.C.*', 'G', 'D'])
-  })
-
-  it('shows the song’s chords at once in its summary, as Display’s Mode says (ADR 0108)', async () => {
-    const user = userEvent.setup()
-    await inView('diagrams', '/play/silent')
-    await user.click(await screen.findByRole('button', { name: 'Player settings' }))
-    await user.click(await screen.findByRole('button', { name: /^Score view/ }))
-    const menu = await screen.findByRole('dialog', { name: 'Score view' })
-    const mode = within(within(menu).getByRole('region', { name: 'Diagrams' })).getByRole(
-      'radiogroup',
-      { name: 'Mode' },
-    )
-    await user.click(within(mode).getByRole('radio', { name: 'Summary' }))
-    await user.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    const view = screen.getByRole('region', { name: 'Diagrams' })
-    const cards = within(within(view).getByRole('list', { name: 'In this song' })).getAllByRole(
-      'button',
-    )
-    expect(cards.map((card) => card.getAttribute('aria-label'))).toEqual(['C', 'G7', 'F'])
-    expect(cards[0]).toHaveAttribute('aria-current', 'true')
-    expect(within(view).queryByRole('button', { name: 'Next: G7' })).not.toBeInTheDocument()
   })
 })

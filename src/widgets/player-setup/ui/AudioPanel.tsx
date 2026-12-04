@@ -1,48 +1,13 @@
-import { AudioWaveform, Mic, MicVocal, Volume2, VolumeX } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { AudioWaveform, Volume2, VolumeX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useFold } from '@/features/fold-section'
 import { trackOf, withTrack, type PlayerStaves, type TrackId } from '@/features/practice'
 import { setSound, setStaffVolume } from '@/features/set-preference'
 import { ROOMS } from '@/shared/api/audio'
-import { cn } from '@/shared/lib'
-import { isSingleStaff } from '@/shared/lib/notation'
-import { KeysIcon, PanelFold, Segmented, SoloIcon, VolumeSlider } from '@/shared/ui'
+import { PanelFold, Segmented, SoloIcon, VolumeSlider } from '@/shared/ui'
 import type { ScoreTrack } from '@/widgets/practice-player'
-
-function PartGlyph({ id }: { id: TrackId }) {
-  const Glyph = id === 'recording' ? MicVocal : isSingleStaff(id) ? Mic : KeysIcon
-  return <Glyph aria-hidden className="me-2 size-5 shrink-0 text-muted-foreground" />
-}
-
-function PartToggle({
-  label,
-  on,
-  onPress,
-  children,
-}: {
-  label: string
-  on: boolean
-  onPress: () => void
-  children: ReactNode
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      aria-pressed={on}
-      onClick={onPress}
-      className={cn(
-        'grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill',
-        on ? 'bg-foreground text-background' : 'text-foreground hover:bg-muted',
-      )}
-    >
-      {children}
-    </button>
-  )
-}
+import { PartGlyph, PartToggle } from './PartControls'
 
 const CARD = 'flex flex-col card py-1 ps-4 pe-2'
 

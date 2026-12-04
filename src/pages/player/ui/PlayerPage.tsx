@@ -41,6 +41,7 @@ import { ButtonLink, NotFound } from '@/shared/ui'
 import { SwingField, useScoreTracks } from '@/widgets/practice-player'
 import {
   AudioPanel,
+  PartsFold,
   SongVersions,
   useSongVersions,
   type OpenedVersion,
@@ -270,6 +271,13 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           isSingleStaff(piece) ? (
             <ClefChoice value={choice.clef} onChange={(clef) => changeSetup({ clef })} />
           ) : undefined
+        }
+        parts={
+          <PartsFold
+            tracks={tracks}
+            staves={staves}
+            onStaves={(next) => setSearch({ staves: stavesParam(next) })}
+          />
         }
         audio={
           <AudioPanel

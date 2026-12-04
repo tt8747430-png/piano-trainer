@@ -1,6 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { openBandPage } from '@/app/testing/player-band'
 import { renderApp } from '@/app/testing/render-app'
 
 describe('the Player’s shortcuts', () => {
@@ -10,7 +11,7 @@ describe('the Player’s shortcuts', () => {
     await screen.findByRole('button', { name: 'Play' })
     await user.keyboard(' ')
     expect(audio.played).toHaveLength(1)
-    expect(screen.getByRole('button', { name: 'Stop' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument()
     await user.keyboard(' ')
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument()
   })
@@ -40,9 +41,8 @@ describe('the Player’s shortcuts', () => {
     await screen.findByRole('button', { name: 'Play' })
     await user.keyboard('{ArrowDown}{ArrowDown}')
     expect(router.state.location.search).toMatchObject({ tempo: 65 })
-    await user.click(screen.getByRole('button', { name: /^Practice:/ }))
-    const practice = await screen.findByRole('dialog', { name: 'Practice' })
-    expect(within(practice).getByText('Tempo: 65 BPM')).toBeInTheDocument()
+    const options = await openBandPage(user, 'Playback options')
+    expect(within(options).getByText('0.9×')).toBeInTheDocument()
     await user.keyboard('{Escape}')
     await user.keyboard('{ArrowUp}')
     expect(router.state.location.search).toMatchObject({ tempo: 68 })
@@ -82,16 +82,10 @@ describe('the Player’s shortcuts', () => {
     expect(screen.getByRole('link', { name: 'Practise' })).toBeInTheDocument()
   })
 
-  it('says each button’s key on hover', async () => {
+  it('names each button of the transport on hover, as the phone’s band draws it', async () => {
     await renderApp('/play/bz5')
-    expect(await screen.findByRole('button', { name: 'Play' })).toHaveAttribute(
-      'title',
-      'Play (Space)',
-    )
-    expect(screen.getByRole('button', { name: 'Loop' })).toHaveAttribute('title', 'Loop (R)')
-    expect(screen.getByRole('button', { name: 'Next note' })).toHaveAttribute(
-      'title',
-      'Next note (→)',
-    )
+    const transport = await screen.findByRole('toolbar', { name: 'Transport' })
+    for (const name of ['Go to start', 'Play', 'Loop', 'Playback options'])
+      expect(within(transport).getByRole('button', { name })).toHaveAttribute('title', name)
   })
 })
