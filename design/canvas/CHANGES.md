@@ -12,7 +12,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
-- 2026-12-04 · MIDIPAGE · the phone MIDI keyboard page's help line (Plug in a keyboard by USB…) stands on the 16 inset as every phone page row (PHROWS), not 12 · PlayerApp, Editor, EditorDraft · pending
+- 2026-12-04 · 951bd982 · the phone MIDI keyboard page's help line (Plug in a keyboard by USB…) stands on the 16 inset as every phone page row (PHROWS), not 12 · PlayerApp, Editor, EditorDraft · v978
 
 - 2026-12-04 · 9fa57a37 · the rail's chosen tile and the Genos lamp chosen are the honey wash #F6E7C8, as R74's "the rail's active entry honey-tinted" and the Player's and editor's rails (the Chord player had drifted to #EEE2CF, and the app's `--rail-chosen` with it) · ChordPlayer, ChordPlayerLaptop · v977
 
