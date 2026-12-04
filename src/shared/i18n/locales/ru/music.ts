@@ -255,9 +255,9 @@ export const music: LocaleResources['music'] = {
       label: 'Страницы: перетащите, чтобы сдвинуть; сведите пальцы или Ctrl с колёсиком — масштаб',
       zoomIn: 'Крупнее',
       zoomOut: 'Мельче',
-      fit: 'Страница по ширине',
       actual: 'Реальный размер',
       zoom: '{{percent}} %',
+      keys: 'Масштаб',
     },
   },
   view: {

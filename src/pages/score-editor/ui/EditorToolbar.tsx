@@ -28,27 +28,6 @@ export function EditorToolbar({
   const mac = useShortcutsPlatform()
   const { mod } = modifierCaps(mac)
   useShortcuts(t('shortcuts.view'), [
-    ...(zoom
-      ? [
-          {
-            label: t('music:sheet.canvas.zoomIn'),
-            combo: { code: 'Equal', mod: true },
-            repeat: true,
-            run: () => (zoom.most ? undefined : zoom.zoomIn()),
-          },
-          {
-            label: t('music:sheet.canvas.zoomOut'),
-            combo: { code: 'Minus', mod: true },
-            repeat: true,
-            run: () => (zoom.least ? undefined : zoom.zoomOut()),
-          },
-          {
-            label: t('music:sheet.canvas.actual'),
-            combo: { code: 'Digit0', mod: true },
-            run: zoom.actual,
-          },
-        ]
-      : []),
     { label: t('player:print'), combo: { code: 'KeyP', mod: true }, run: onPrint },
   ])
   const act = (

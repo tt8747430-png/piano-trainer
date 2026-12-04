@@ -253,9 +253,9 @@ export const music = {
       label: 'Pages: drag to move, pinch or Ctrl and scroll to zoom',
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
-      fit: 'Fit the page to the width',
       actual: 'Actual size',
       zoom: '{{percent}} %',
+      keys: 'Zoom',
     },
   },
   view: {

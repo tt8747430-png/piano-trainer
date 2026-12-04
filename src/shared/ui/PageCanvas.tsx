@@ -1,4 +1,3 @@
-import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
 import {
   use,
   useCallback,
@@ -21,8 +20,8 @@ import {
   ZOOM_STEP,
   type CanvasView,
 } from '@/shared/lib'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { RevealContext, type Revealed } from './canvas-reveal'
-import { Button } from './primitives/button'
 import { SheetPill } from './SheetPill'
 import { CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
@@ -132,6 +131,21 @@ export function PageCanvas({
 
   const zoomStep = useLatestCallback(zoomBy)
   const toActual = useLatestCallback(() => zoomBy(1 / view.current.zoom))
+  useShortcuts(t('sheet.canvas.keys'), [
+    {
+      label: t('sheet.canvas.zoomIn'),
+      combo: { code: 'Equal', mod: true },
+      repeat: true,
+      run: () => (zoom >= ZOOM.most ? undefined : zoomStep(ZOOM_STEP)),
+    },
+    {
+      label: t('sheet.canvas.zoomOut'),
+      combo: { code: 'Minus', mod: true },
+      repeat: true,
+      run: () => (zoom <= ZOOM.least ? undefined : zoomStep(1 / ZOOM_STEP)),
+    },
+    { label: t('sheet.canvas.actual'), combo: { code: 'Digit0', mod: true }, run: toActual },
+  ])
   useEffect(() => {
     host?.({
       percent: Math.round(zoom * 100),
@@ -227,44 +241,7 @@ export function PageCanvas({
       <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
         <RevealContext value={revealElement}>{children}</RevealContext>
       </div>
-      {host ? null : (
-        <SheetPill covered={covered}>
-          {tools}
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('sheet.canvas.zoomOut')}
-            title={t('sheet.canvas.zoomOut')}
-            onClick={() => zoomBy(1 / ZOOM_STEP)}
-          >
-            <ZoomOut aria-hidden />
-          </Button>
-          <span className="min-w-12 text-center text-sm tabular-nums" aria-live="polite">
-            {t('sheet.canvas.zoom', { percent: Math.round(zoom * 100) })}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('sheet.canvas.zoomIn')}
-            title={t('sheet.canvas.zoomIn')}
-            onClick={() => zoomBy(ZOOM_STEP)}
-          >
-            <ZoomIn aria-hidden />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('sheet.canvas.fit')}
-            title={t('sheet.canvas.fit')}
-            onClick={() => {
-              moved.current = false
-              fit()
-            }}
-          >
-            <Maximize2 aria-hidden />
-          </Button>
-        </SheetPill>
-      )}
+      {tools ? <SheetPill covered={covered}>{tools}</SheetPill> : null}
     </div>
   )
 }
