@@ -122,13 +122,26 @@ function Step({
   )
 }
 
-function Stepped({ value, less, more }: { value: string; less: ReactNode; more: ReactNode }) {
+function SteppedRow({
+  label,
+  value,
+  less,
+  more,
+}: {
+  label: string
+  value: string
+  less: ReactNode
+  more: ReactNode
+}) {
+  const phone = useRowSurface() === 'sheet'
   return (
-    <span className="flex shrink-0 items-center gap-1">
-      {less}
-      <span className="min-w-11 text-center tabular-nums">{value}</span>
-      {more}
-    </span>
+    <GroupRow label={label} className={phone ? 'py-0 pe-1.5' : undefined}>
+      <span className="flex shrink-0 items-center gap-1">
+        {less}
+        <span className="min-w-11 text-center tabular-nums">{value}</span>
+        {more}
+      </span>
+    </GroupRow>
   )
 }
 
@@ -149,72 +162,73 @@ export function useMetronome(playback: BandPlayback) {
 
 export function SpeedRow({ playback, label }: { playback: BandPlayback; label?: string }) {
   const { t } = useTranslation('player')
-  const phone = useRowSurface() === 'sheet'
   const speed = Math.round(playback.speed * 10) / 10
   const toSpeed = (next: number) =>
     playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
   return (
-    <GroupRow label={label ?? t('band.speed')} className={phone ? 'py-0 pe-1.5' : undefined}>
-      <Stepped
-        value={`${speed.toFixed(1)}×`}
+    <SteppedRow
+      label={label ?? t('band.speed')}
+      value={`${speed.toFixed(1)}×`}
+      less={
+        <Step
+          label={t('band.slower')}
+          disabled={speed <= SPEED.min}
+          onClick={() => toSpeed(speed - SPEED.step)}
+        >
+          <Minus aria-hidden className="size-5" strokeWidth={2} />
+        </Step>
+      }
+      more={
+        <Step
+          label={t('band.faster')}
+          disabled={speed >= SPEED.max}
+          onClick={() => toSpeed(speed + SPEED.step)}
+        >
+          <Plus aria-hidden className="size-5" strokeWidth={2} />
+        </Step>
+      }
+    />
+  )
+}
+
+export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
+  const { t } = useTranslation('player')
+  const phone = useRowSurface() === 'sheet'
+  return (
+    <>
+      <SteppedRow
+        label={t('band.semitones')}
+        value={`${transpose.by > 0 ? '+' : transpose.by < 0 ? '−' : ''}${Math.abs(transpose.by)}`}
         less={
           <Step
-            label={t('band.slower')}
-            disabled={speed <= SPEED.min}
-            onClick={() => toSpeed(speed - SPEED.step)}
+            label={t('band.down')}
+            disabled={transpose.by <= TRANSPOSITION_RANGE.min}
+            onClick={() => transpose.onBy(transpose.by - 1)}
           >
             <Minus aria-hidden className="size-5" strokeWidth={2} />
           </Step>
         }
         more={
           <Step
-            label={t('band.faster')}
-            disabled={speed >= SPEED.max}
-            onClick={() => toSpeed(speed + SPEED.step)}
+            label={t('band.up')}
+            disabled={transpose.by >= TRANSPOSITION_RANGE.max}
+            onClick={() => transpose.onBy(transpose.by + 1)}
           >
             <Plus aria-hidden className="size-5" strokeWidth={2} />
           </Step>
         }
       />
-    </GroupRow>
-  )
-}
-
-export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
-  const { t } = useTranslation('player')
-  return (
-    <>
-      <GroupRow label={t('band.semitones')}>
-        <Stepped
-          value={`${transpose.by > 0 ? '+' : transpose.by < 0 ? '−' : ''}${Math.abs(transpose.by)}`}
-          less={
-            <Step
-              label={t('band.down')}
-              disabled={transpose.by <= TRANSPOSITION_RANGE.min}
-              onClick={() => transpose.onBy(transpose.by - 1)}
-            >
-              <Minus aria-hidden className="size-5" strokeWidth={2} />
-            </Step>
-          }
-          more={
-            <Step
-              label={t('band.up')}
-              disabled={transpose.by >= TRANSPOSITION_RANGE.max}
-              onClick={() => transpose.onBy(transpose.by + 1)}
-            >
-              <Plus aria-hidden className="size-5" strokeWidth={2} />
-            </Step>
-          }
-        />
-      </GroupRow>
-      <GroupRow label={t('band.key')}>
-        <span className="me-2 text-muted-foreground">{transpose.key}</span>
+      <GroupRow label={t('band.key')} className={phone ? 'pe-4' : undefined}>
+        <span className={cn('text-muted-foreground', !phone && 'me-2')}>{transpose.key}</span>
       </GroupRow>
       {transpose.by === 0 ? null : (
         <button
           type="button"
           onClick={() => transpose.onBy(0)}
-          className="min-h-11 w-full cursor-pointer px-3 text-left text-[0.9375rem] text-link"
+          className={cn(
+            'w-full cursor-pointer text-left text-link',
+            phone ? 'min-h-12 px-4 text-base' : 'min-h-11 px-3 text-[0.9375rem]',
+          )}
         >
           {t('band.backTo', { key: transpose.home })}
         </button>
