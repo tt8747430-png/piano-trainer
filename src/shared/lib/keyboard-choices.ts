@@ -4,7 +4,7 @@ export type KeySize = (typeof KEY_SIZES)[number]
 export const SWIPES = ['scroll', 'glissando'] as const
 export type Swipe = (typeof SWIPES)[number]
 
-export const NAMED_KEYS = ['c', 'all', 'none'] as const
+export const NAMED_KEYS = ['none', 'c', 'all'] as const
 export type NamedKeys = (typeof NAMED_KEYS)[number]
 
 export const CHORD_LABELS = ['names', 'degrees', 'intervals', 'fingers', 'none'] as const

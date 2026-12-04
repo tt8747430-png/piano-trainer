@@ -274,9 +274,9 @@ export function PianoKeysChoices({
   const store = useSettingsStoreApi()
   const { namedKeys } = useSettings(selectKeyboard)
   return (
-    <>
-      <section className="flex flex-col gap-2">
-        <h2 className="mx-1 font-sans text-[0.9375rem] font-semibold">{t('pianoSheet.piano')}</h2>
+    <div className="flex flex-col gap-6">
+      <section aria-label={t('pianoSheet.piano')} className="flex flex-col gap-2">
+        <h3 className="font-sans text-[0.9375rem] font-semibold">{t('pianoSheet.piano')}</h3>
         <CheckedRows<PianoKeysShown>
           label={t('pianoSheet.piano')}
           value={shown}
@@ -287,8 +287,12 @@ export function PianoKeysChoices({
           onChange={onShown}
         />
       </section>
-      <section data-setting="keyboard.namedKeys" className="flex flex-col gap-2">
-        <h2 className="mx-1 font-sans text-[0.9375rem] font-semibold">{t('pianoSheet.labels')}</h2>
+      <section
+        aria-label={t('pianoSheet.labels')}
+        data-setting="keyboard.namedKeys"
+        className="flex flex-col gap-2"
+      >
+        <h3 className="font-sans text-[0.9375rem] font-semibold">{t('pianoSheet.labels')}</h3>
         <CheckedRows
           label={t('pianoSheet.labels')}
           value={namedKeys}
@@ -299,6 +303,6 @@ export function PianoKeysChoices({
           onChange={(each) => setKeyboard(store, { namedKeys: each })}
         />
       </section>
-    </>
+    </div>
   )
 }
