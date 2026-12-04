@@ -29,6 +29,7 @@ const DRAWINGS: Readonly<Record<string, readonly string[]>> = {
   'widgets/chord-views/ui/ChordChip.tsx': ['rounded-[0.3125em]'],
   'pages/profile/ui/WeekCard.tsx': ['rounded-t-[2px]'],
   'shared/ui/Band.tsx': ['rounded-[1px]'],
+  'widgets/score-band/ui/RecordRow.tsx': ['rounded-[2px]'],
 }
 
 const CORNER =
