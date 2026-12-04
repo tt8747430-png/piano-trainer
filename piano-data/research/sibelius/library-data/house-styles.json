@@ -1,0 +1,247 @@
+{
+ "_source": "Resources/en.lproj/House Styles/*.lib names (exact); Reference p.743-744",
+ "count": 22,
+ "ruRenamed": {
+  "enOnly": [
+   "Jazz Reprise.lib",
+   "Keyboard Reprise.lib",
+   "Lead sheet Reprise.lib",
+   "Standard Reprise.lib"
+  ],
+  "ruOnly": [
+   "Джазовая реприза.lib",
+   "Обычная реприза.lib",
+   "Реприза клавишных.lib",
+   "Реприза основной партии.lib"
+  ],
+  "note": "the 4 Reprise styles are renamed in ru.lproj; other names unchanged"
+ },
+ "factoryDefaultFromBinary": {
+  "houseStyle": "Standard Opus (Times)",
+  "MusicTextFontName": "Opus Text Std",
+  "BaseTextFontName": "Times New Roman",
+  "source": "factory score embedded in MacOS/Sibelius (see engraving/)"
+ },
+ "houseStyles": [
+  {
+   "name": "Handwritten",
+   "bytes": 127374,
+   "headerVersionByte": "0x45",
+   "type": "not documented",
+   "musicFont": "not documented (not in name)",
+   "textFont": "not documented",
+   "whatDiffers": "not documented; .lib header version 0x45 vs 0x3D for the 19 documented styles (exact); music font not recoverable (inferred: possibly a SMuFL font)",
+   "confidence": "name only"
+  },
+  {
+   "name": "Jazz Inkpen2",
+   "bytes": 121230,
+   "headerVersionByte": "0x3d",
+   "type": "Jazz",
+   "musicFont": "Inkpen2",
+   "textFont": "Inkpen2 (Inkpen2 Text)",
+   "whatDiffers": "as Standard + winged repeat barlines, all articulations above the staff",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Jazz Opus (Times)",
+   "bytes": 121265,
+   "headerVersionByte": "0x3d",
+   "type": "Jazz",
+   "musicFont": "Opus",
+   "textFont": "Times New Roman",
+   "whatDiffers": "as Standard + winged repeat barlines, all articulations above the staff",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Jazz Reprise",
+   "bytes": 121339,
+   "headerVersionByte": "0x3d",
+   "type": "Jazz",
+   "musicFont": "Reprise",
+   "textFont": "Reprise (Reprise Text/Title/Stamp)",
+   "whatDiffers": "as Standard + winged repeat barlines, all articulations above the staff",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Keyboard Helsinki (Georgia)",
+   "bytes": 121204,
+   "headerVersionByte": "0x3d",
+   "type": "Keyboard",
+   "musicFont": "Helsinki",
+   "textFont": "Georgia",
+   "whatDiffers": "as Standard + dynamics exactly between the hands, no instrument names, no staff justification",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Keyboard Inkpen2",
+   "bytes": 121233,
+   "headerVersionByte": "0x3d",
+   "type": "Keyboard",
+   "musicFont": "Inkpen2",
+   "textFont": "Inkpen2 (Inkpen2 Text)",
+   "whatDiffers": "as Standard + dynamics exactly between the hands, no instrument names, no staff justification",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Keyboard Opus (Arial)",
+   "bytes": 121261,
+   "headerVersionByte": "0x3d",
+   "type": "Keyboard",
+   "musicFont": "Opus",
+   "textFont": "Arial",
+   "whatDiffers": "as Standard + dynamics exactly between the hands, no instrument names, no staff justification",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Keyboard Opus (Georgia)",
+   "bytes": 121265,
+   "headerVersionByte": "0x3d",
+   "type": "Keyboard",
+   "musicFont": "Opus",
+   "textFont": "Georgia",
+   "whatDiffers": "as Standard + dynamics exactly between the hands, no instrument names, no staff justification",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Keyboard Opus (Times)",
+   "bytes": 121270,
+   "headerVersionByte": "0x3d",
+   "type": "Keyboard",
+   "musicFont": "Opus",
+   "textFont": "Times New Roman",
+   "whatDiffers": "as Standard + dynamics exactly between the hands, no instrument names, no staff justification",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Keyboard Reprise",
+   "bytes": 121342,
+   "headerVersionByte": "0x3d",
+   "type": "Keyboard",
+   "musicFont": "Reprise",
+   "textFont": "Reprise (Reprise Text/Title/Stamp)",
+   "whatDiffers": "as Standard + dynamics exactly between the hands, no instrument names, no staff justification",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Larger notes Opus (Times)",
+   "bytes": 121271,
+   "headerVersionByte": "0x3d",
+   "type": "Larger notes",
+   "musicFont": "Opus",
+   "textFont": "Times New Roman",
+   "whatDiffers": "as Standard + alternative notehead shape following US Music Publishers Association recommendations",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Lead sheet Inkpen2",
+   "bytes": 121229,
+   "headerVersionByte": "0x3d",
+   "type": "Lead sheet",
+   "musicFont": "Inkpen2",
+   "textFont": "Inkpen2 (Inkpen2 Text)",
+   "whatDiffers": "as Jazz + initial barlines on single-line systems",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Lead sheet Opus (Times)",
+   "bytes": 121268,
+   "headerVersionByte": "0x3d",
+   "type": "Lead sheet",
+   "musicFont": "Opus",
+   "textFont": "Times New Roman",
+   "whatDiffers": "as Jazz + initial barlines on single-line systems",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Lead sheet Reprise",
+   "bytes": 121343,
+   "headerVersionByte": "0x3d",
+   "type": "Lead sheet",
+   "musicFont": "Reprise",
+   "textFont": "Reprise (Reprise Text/Title/Stamp)",
+   "whatDiffers": "as Jazz + initial barlines on single-line systems",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Moderna",
+   "bytes": 127426,
+   "headerVersionByte": "0x45",
+   "type": "not documented",
+   "musicFont": "not documented (not in name)",
+   "textFont": "not documented",
+   "whatDiffers": "not documented; .lib header version 0x45 vs 0x3D for the 19 documented styles (exact); music font not recoverable (inferred: possibly a SMuFL font)",
+   "confidence": "name only"
+  },
+  {
+   "name": "Podium",
+   "bytes": 127436,
+   "headerVersionByte": "0x45",
+   "type": "not documented",
+   "musicFont": "not documented (not in name)",
+   "textFont": "not documented",
+   "whatDiffers": "not documented; .lib header version 0x45 vs 0x3D for the 19 documented styles (exact); music font not recoverable (inferred: possibly a SMuFL font)",
+   "confidence": "name only"
+  },
+  {
+   "name": "Standard Helsinki (Georgia)",
+   "bytes": 121200,
+   "headerVersionByte": "0x3d",
+   "type": "Standard",
+   "musicFont": "Helsinki",
+   "textFont": "Georgia",
+   "whatDiffers": "the style of the Blank manuscript paper; most kinds of music",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Standard Inkpen2",
+   "bytes": 121228,
+   "headerVersionByte": "0x3d",
+   "type": "Standard",
+   "musicFont": "Inkpen2",
+   "textFont": "Inkpen2 (Inkpen2 Text)",
+   "whatDiffers": "the style of the Blank manuscript paper; most kinds of music",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Standard Opus (Arial)",
+   "bytes": 121256,
+   "headerVersionByte": "0x3d",
+   "type": "Standard",
+   "musicFont": "Opus",
+   "textFont": "Arial",
+   "whatDiffers": "the style of the Blank manuscript paper; most kinds of music",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Standard Opus (Georgia)",
+   "bytes": 121261,
+   "headerVersionByte": "0x3d",
+   "type": "Standard",
+   "musicFont": "Opus",
+   "textFont": "Georgia",
+   "whatDiffers": "the style of the Blank manuscript paper; most kinds of music",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Standard Opus (Times)",
+   "bytes": 121266,
+   "headerVersionByte": "0x3d",
+   "type": "Standard",
+   "musicFont": "Opus",
+   "textFont": "Times New Roman",
+   "whatDiffers": "the style of the Blank manuscript paper; most kinds of music",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  },
+  {
+   "name": "Standard Reprise",
+   "bytes": 121337,
+   "headerVersionByte": "0x3d",
+   "type": "Standard",
+   "musicFont": "Reprise",
+   "textFont": "Reprise (Reprise Text/Title/Stamp)",
+   "whatDiffers": "the style of the Blank manuscript paper; most kinds of music",
+   "confidence": "type/fonts from name + Reference p.743-744 (exact); full font list not decodable (.lib encrypted)"
+  }
+ ]
+}
