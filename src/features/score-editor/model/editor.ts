@@ -57,7 +57,7 @@ import { accompany } from './accompany'
 import { nextMode, type EditorAction, type EditorState } from './state'
 import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
-import { toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
+import { NOTE_VALUES, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
 
 function rowAfterRemoving(next: Draft, layer: Layer, place: number): Layer {
   if (layer === 'chords' || isHandLayer(layer)) return layer
@@ -73,15 +73,16 @@ function movedNote(state: EditorState, move: (key: Midi) => Midi | null): Partia
   return { chordNote: move(state.chordNote) }
 }
 
-function valueChosen(state: EditorState, value: ChosenValue): EditorState {
+function valueChosen(state: EditorState, value: ChosenValue, joins = false): EditorState {
   if (state.layer === 'chords' || chosenNotes(state).length === 0)
     return { ...state, value, struck: null }
   const ticks = ticksOf(value, state.draft.meter)
-  return commit(state, setDuration(state.draft, state.layer, chosenSpan(state), ticks), {
-    value,
-    struck: null,
-    selection: state.selection,
-  })
+  return commit(
+    state,
+    setDuration(state.draft, state.layer, chosenSpan(state), ticks),
+    { value, struck: null, selection: state.selection },
+    joins,
+  )
 }
 
 function accidentalMoved(state: EditorState, next: Draft): Partial<EditorState> {
@@ -216,6 +217,14 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         state,
         withValue(shownValue(state) ?? state.value, action.value, draft.meter),
       )
+    case 'lengthen': {
+      const shown = shownValue(state) ?? state.value
+      const at = NOTE_VALUES.indexOf(shown.value)
+      const next = NOTE_VALUES[Math.min(Math.max(at - action.steps, 0), NOTE_VALUES.length - 1)]
+      return next === undefined || next === shown.value
+        ? state
+        : valueChosen(state, withValue(shown, next, draft.meter), action.joins ?? false)
+    }
     case 'dot':
     case 'tuplet': {
       const shown = shownValue(state) ?? state.value

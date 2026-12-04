@@ -163,8 +163,11 @@ export function shortcutOf(press: KeyPress, layer: Layer): Shortcut | null {
   switch (press.key) {
     case 'ArrowLeft':
     case 'ArrowRight': {
-      if (press.altKey) return null
       const direction = press.key === 'ArrowLeft' ? -1 : 1
+      if (press.altKey)
+        return press.shiftKey && !mod && layer !== 'chords'
+          ? { type: 'lengthen', steps: direction }
+          : null
       return move(mod ? 'bar' : 'step', direction)
     }
     case 'Home':

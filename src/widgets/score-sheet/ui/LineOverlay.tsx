@@ -37,6 +37,7 @@ import { PrintedSigns } from './PrintedSigns'
 import { StaffNames } from './StaffNames'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
+const LENGTH_STEP = 3
 function zoomOf(element: HTMLElement, box: DOMRect): number {
   const laid = element.offsetWidth
   return laid > 0 && box.width > 0 ? box.width / laid : 1
@@ -65,6 +66,7 @@ export function LineOverlay({
   edit,
   onWrite,
   onDrag,
+  onLengthen,
   field = null,
   fieldAnchor,
   onField,
@@ -79,6 +81,7 @@ export function LineOverlay({
   headings: readonly string[]
   onWrite?: ((tick: Tick, layer: Layer, key: Midi) => void) | undefined
   onDrag?: ((steps: number, joins: boolean) => void) | undefined
+  onLengthen?: ((steps: number, joins: boolean) => void) | undefined
   layout: ScoreLayout
   music: TimedMusic
   line: SheetLineBars
@@ -190,6 +193,7 @@ export function LineOverlay({
   const pulled = useRef<{
     lines: { readonly top: number; readonly bottom: number }
     applied: number
+    lengthened: number
   } | null>(null)
   const grab = (point: SheetPoint) => {
     pulled.current = null
@@ -205,8 +209,16 @@ export function LineOverlay({
       false,
       picked.index === undefined ? undefined : picked.midi,
     )
-    pulled.current = { lines, applied: 0 }
+    pulled.current = { lines, applied: 0, lengthened: 0 }
     return true
+  }
+  const stretch = (dx: number) => {
+    const held = pulled.current
+    if (!held || !onLengthen) return
+    const steps = Math.trunc(dx / (LENGTH_STEP * spaceOf(layout)))
+    if (steps === held.lengthened) return
+    onLengthen(steps - held.lengthened, held.lengthened !== 0)
+    pulled.current = { ...held, lengthened: steps }
   }
   const pull = (dy: number) => {
     const held = pulled.current
@@ -227,6 +239,7 @@ export function LineOverlay({
     reach: onReach,
     grab: (_start, point) => grab(point),
     pull,
+    stretch: onLengthen ? stretch : undefined,
   })
   const write = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
     const point = writeAt(index, pointOf(event, index))

@@ -196,6 +196,12 @@ swing.
    its ink, so a slur's knob sits on its tip), 44 to touch, named "Slur start" and "Slur end"; dragged, the end goes to
    the nearest note of its staff, never past the other end; the line redrawn keeps its form (a crescendo stays one, an
    8va stays 8va); one Undo step for the drag.
+7. **A note dragged sideways changes its length** (built; Flat's horizontalDragRhythm, Dorico's Lengthen and Shorten
+   Duration): a drag that starts more sideways than upright moves the note through whole, half, quarter … 64th, a
+   value every 3 staff spaces, right longer and left shorter, as setting the value with the note chosen; one Undo step
+   for the drag. ⌥⇧→ and ⌥⇧← do the same a value at a time (Flat's and Dorico's keys), listed in Shortcuts. On the
+   laptop's page a mouse drag over the bars is the score's (the note, or the bars it crosses), the desk around them
+   still panning; the finger pans and holds as before.
 6. **Touch** (built): two fingers tapped on the score undo, three redo (Flat's gesture settings doubleTapUndo and
    tripleTapRedo, `FLAT_SETTINGS_TOOLS_FLOWS.md` §1.2), a tap being every finger lifted within 300 ms and none moved
    10, so a pinch never undoes; not while a recording runs, as Undo's own rule (`useFingerTaps`). A mark held drags

@@ -85,6 +85,7 @@ export function ScoreSheet({
   covered,
   onWrite,
   onDrag,
+  onLengthen,
   field = null,
   fieldAnchor,
   onField,
@@ -98,6 +99,7 @@ export function ScoreSheet({
   covered?: { readonly right?: number; readonly bottom?: number } | undefined
   onWrite?: (tick: Tick, layer: Layer, key: Midi) => void
   onDrag?: (steps: number, joins: boolean) => void
+  onLengthen?: (steps: number, joins: boolean) => void
   draft: Draft
   caret: Tick | null
   playhead?: { readonly tick: Tick; readonly clock: () => Tick | null } | null
@@ -224,6 +226,7 @@ export function ScoreSheet({
         justify={!across}
         onWrite={onWrite}
         onDrag={onDrag}
+        onLengthen={onLengthen}
         marks={marks}
         {...(scale === undefined ? {} : { scale })}
         print={print}

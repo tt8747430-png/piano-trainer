@@ -605,6 +605,7 @@ export const editor: LocaleResources['editor'] = {
     octave: 'На октаву вверх или вниз',
     intervalUp: 'Добавить ноту на секунду — октаву выше',
     intervalDown: 'Добавить ноту на секунду — октаву ниже',
+    length: 'Укоротить или удлинить ноту',
     delete: 'Удалить',
     chord: 'Ввести обозначение аккорда',
     lyrics: 'Ввести текст',

@@ -197,6 +197,7 @@ export function PageCanvas({
     if (!(target instanceof Element)) return
     if (target.closest('[data-slot="sheet-pill"]')) return
     if (event.button !== 0 || target.closest('[data-grip]')) return
+    if (event.pointerType === 'mouse' && target.closest('[data-choose-at]')) return
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {

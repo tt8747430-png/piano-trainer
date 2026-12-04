@@ -601,6 +601,7 @@ export const editor = {
     octave: 'Octave up or down',
     intervalUp: 'Add a note a 2nd to an octave above',
     intervalDown: 'Add a note a 2nd to an octave below',
+    length: 'Shorten or lengthen the note',
     delete: 'Delete',
     chord: 'Enter a chord symbol',
     lyrics: 'Enter lyrics',

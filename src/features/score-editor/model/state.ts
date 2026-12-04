@@ -191,6 +191,7 @@ export type EditorAction =
       readonly header: Readonly<Partial<Record<HeaderField, string>>>
     }
   | { readonly type: 'layout'; readonly layout: PieceLayout }
+  | { readonly type: 'lengthen'; readonly steps: number; readonly joins?: boolean }
   | { readonly type: 'undo' }
   | { readonly type: 'redo' }
 

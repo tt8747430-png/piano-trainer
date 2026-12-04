@@ -58,6 +58,7 @@ export const SheetLine = memo(function SheetLine({
   justify = true,
   onWrite,
   onDrag,
+  onLengthen,
   field = null,
   fieldAnchor,
   onField,
@@ -71,6 +72,7 @@ export const SheetLine = memo(function SheetLine({
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
   onWrite?: ((tick: Tick, layer: Layer, key: Midi) => void) | undefined
   onDrag?: ((steps: number, joins: boolean) => void) | undefined
+  onLengthen?: ((steps: number, joins: boolean) => void) | undefined
   scale?: number
   print?: boolean
   justify?: boolean
@@ -189,6 +191,7 @@ export const SheetLine = memo(function SheetLine({
               edit={edit}
               onWrite={onWrite}
               onDrag={onDrag}
+              onLengthen={onLengthen}
               field={field}
               fieldAnchor={fieldAnchor}
               onField={onField}

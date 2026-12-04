@@ -115,6 +115,10 @@ export function EditorSheet({
     },
     [dispatch, store, play],
   )
+  const onLengthen = useCallback(
+    (steps: number, joins: boolean) => dispatch({ type: 'lengthen', steps, joins }),
+    [dispatch],
+  )
   const marks = useMemo<SheetMarks>(
     () => ({
       chosen: mark,
@@ -150,6 +154,7 @@ export function EditorSheet({
       covered={covered}
       onWrite={onWrite}
       onDrag={onDrag}
+      onLengthen={onLengthen}
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}
