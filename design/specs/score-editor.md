@@ -308,6 +308,9 @@ swing.
     accent, tenuto, portato or marcato chosen on the score, ⇧X moves the note's articulations to the other side of the
     note, read from where they are drawn; kept with the music (MEI `place`, MusicXML `placement`) and gone with the last
     articulation. One Undo step. Fermata, breath mark and caesura keep their own place.
+30. **⇧X flips a chosen tie** (Sibelius's X on a tie, Ref p.491): with a tie chosen on the score (item 16), ⇧X turns
+    its arc to the other side, read from its drawn arc; every tie of that held note follows, and the side is kept with
+    the music (MEI `curvedir`, MusicXML `orientation`). One Undo step.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

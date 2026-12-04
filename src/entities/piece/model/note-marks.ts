@@ -184,6 +184,8 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === ')') read = once('slurEnd', true)
     else if (word === 'stem^') read = once('stem', 'up')
     else if (word === 'art^') read = once('articSide', 'above')
+    else if (word === 'tie^') read = once('tieSide', 'above')
+    else if (word === 'tiev') read = once('tieSide', 'below')
     else if (word === 'artv') read = once('articSide', 'below')
     else if (word === 'stemv') read = once('stem', 'down')
     else if (word.startsWith(GRACE)) {
@@ -216,6 +218,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.slurEnd && ')',
     marks.stem && (marks.stem === 'up' ? 'stem^' : 'stemv'),
     marks.articSide && (marks.articSide === 'above' ? 'art^' : 'artv'),
+    marks.tieSide && (marks.tieSide === 'above' ? 'tie^' : 'tiev'),
     marks.octave,
     marks.glissando && GLISS,
     marks.twoNoteTremolo && `ftrem${marks.twoNoteTremolo}`,

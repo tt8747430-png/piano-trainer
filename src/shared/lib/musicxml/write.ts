@@ -602,7 +602,12 @@ class PartWriter {
       const first = i === 0
       const notations = [
         ends ? tag('tied', { type: 'stop' }) : '',
-        written.tie ? tag('tied', { type: 'start' }) : '',
+        written.tie
+          ? tag('tied', {
+              type: 'start',
+              orientation: marks?.tieSide && (marks.tieSide === 'above' ? 'over' : 'under'),
+            })
+          : '',
         first ? this.slurs(marks, staff, number) : '',
         first && tuplet ? tag('tuplet', { type: tuplet, bracket: 'yes' }) : '',
         first ? this.glissando(marks, staff, number) : '',

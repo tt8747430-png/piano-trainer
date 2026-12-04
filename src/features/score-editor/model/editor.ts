@@ -21,6 +21,7 @@ import {
   copyMark,
   flipArticulations,
   flipSlur,
+  flipTie,
   lineEndOf,
   markAnchor,
   marksLike,
@@ -222,7 +223,9 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
       const flipped =
         mark.kind === 'slur'
           ? flipSlur(state.draft, mark, side)
-          : flipArticulations(state.draft, mark, side)
+          : mark.kind.startsWith('tie')
+            ? flipTie(state.draft, mark, side)
+            : flipArticulations(state.draft, mark, side)
       return flipped === state.draft
         ? state
         : commit(state, flipped, { mark: { ...mark, curve: side }, struck: null })

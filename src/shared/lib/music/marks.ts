@@ -144,6 +144,7 @@ export type StemSide = 'up' | 'down'
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]
   readonly articSide?: CurveSide
+  readonly tieSide?: CurveSide
   readonly ornament?: Ornament
   readonly arpeggio?: Arpeggio
   readonly slurStart?: SlurStart

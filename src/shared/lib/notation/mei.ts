@@ -289,6 +289,7 @@ function tremoloPairs(
 
 class Writer {
   private readonly tied = new Map<string, Map<number, string>>()
+  private readonly tieSides = new Map<string, CurveSide>()
   private readonly open = new Map<StaffId, Open>()
   private readonly words = new Map<number, boolean>()
   private readonly octaves = new Map<number, string[]>()
@@ -467,11 +468,15 @@ class Writer {
       const noteId = `n-${staff}-${event.tick}-${i}`
       const from = tied.get(written.midi)
       tied.delete(written.midi)
+      const side = marks?.tieSide ?? (from ? this.tieSides.get(from) : undefined)
       if (from)
         controls.push(
-          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"/>`,
+          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}/>`,
         )
-      if (written.tie) tied.set(written.midi, noteId)
+      if (written.tie) {
+        tied.set(written.midi, noteId)
+        if (side) this.tieSides.set(noteId, side)
+      }
       if (this.options.fingers && written.finger !== undefined)
         controls.push(
           `<fing xml:id="${markId(staff, event.tick, `finger${i}`)}" startid="#${noteId}" place="${below ? 'below' : 'above'}">${written.finger}</fing>`,
