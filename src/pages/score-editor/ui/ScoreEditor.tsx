@@ -25,6 +25,7 @@ import {
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
 import { SheetLayoutTools } from '@/widgets/score-view-menu'
 import { ScoreEditorContext, useScoreEditorContext } from '../model/editor-context'
+import { useFingerTaps } from '@/shared/lib/finger-taps'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 import type { EditorTarget } from '../model/editor-target'
 import { useEditorShortcutList } from '../model/use-editor-shortcut-list'
@@ -123,6 +124,9 @@ function EditorScreen({
   const fold = (next: boolean) => setPaletteFolded(settings, next)
   const sheet = useRef<HTMLDivElement>(null)
   const foot = useRef<HTMLDivElement>(null)
+  useFingerTaps(sheet, (fingers) => {
+    if (idle) editor.actions.dispatch({ type: fingers === 2 ? 'undo' : 'redo' })
+  })
   const { height } = useElementSize(sheet)
   const { height: floated } = useElementSize(foot)
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)

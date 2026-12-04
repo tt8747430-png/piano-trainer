@@ -196,7 +196,10 @@ swing.
    its ink, so a slur's knob sits on its tip), 44 to touch, named "Slur start" and "Slur end"; dragged, the end goes to
    the nearest note of its staff, never past the other end; the line redrawn keeps its form (a crescendo stays one, an
    8va stays 8va); one Undo step for the drag.
-6. **Touch:** two fingers tapped undo, three redo (Flat's doubleTapUndo, tripleTapRedo); a held mark drags as the mouse.
+6. **Touch** (built): two fingers tapped on the score undo, three redo (Flat's gesture settings doubleTapUndo and
+   tripleTapRedo, `FLAT_SETTINGS_TOOLS_FLOWS.md` §1.2), a tap being every finger lifted within 300 ms and none moved
+   10, so a pinch never undoes; not while a recording runs, as Undo's own rule (`useFingerTaps`). A mark held drags
+   as the mouse does, its target taking no scroll.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
