@@ -372,13 +372,13 @@ export function PhoneScoreBand({
                 onClick={() => open('transpose', 'menu')}
               />
             ) : null}
-            {songRows.map(row)}
             <PhoneMenuRow
               icon={Cable}
               label={t('common:midi.label')}
               value={midi}
               onClick={() => open('midi', 'menu')}
             />
+            {songRows.map(row)}
             {moreRows.map(row)}
           </div>
           {PHONE_MENU_RULE}

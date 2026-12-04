@@ -22,7 +22,7 @@ import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { transposedKey } from '@/shared/lib/music'
 import type { MenuItem } from '@/shared/ui'
-import type { Piece } from '@/entities/piece'
+import { fullLayout, type Piece } from '@/entities/piece'
 import type { DraftAct } from '@/features/edit-original'
 import { PhoneScoreBand, ScoreBand, type PhonePlace, type Popped } from '@/widgets/score-band'
 import { useBuiltInName } from '@/widgets/player-setup'
@@ -71,6 +71,10 @@ export function EditorBand({
   const draftKey = useEditorState((state) => state.draft.key)
   const bar = useEditorState((state) => barAt(state.draft, state.caret).index + 1)
   const count = useTakes((state) => selectTakesOf(state, takes.pieceId).length)
+  const instruments = useEditorState(
+    (state) => state.draft.staves.length + (state.draft.leadSheet ? 0 : 1),
+  )
+  const pageSize = useEditorState((state) => fullLayout(state.draft.layout).pageSize)
   const [popped, setPopped] = useState<Popped | null>(null)
   const [by, setBy] = useState(0)
   const moveBy = (next: number) => {
@@ -149,12 +153,25 @@ export function EditorBand({
               key: 'versions',
               icon: Layers,
               label: t('rail.versions'),
+              value: version,
               page: <EditorVersions piece={played} />,
             },
           ]
         : []),
-      { key: 'instruments', icon: Piano, label: t('rail.instruments'), page: <InstrumentsPanel /> },
-      { key: 'layout', icon: PanelsTopLeft, label: t('rail.layout'), page: <LayoutPanel /> },
+      {
+        key: 'instruments',
+        icon: Piano,
+        label: t('rail.instruments'),
+        value: String(instruments),
+        page: <InstrumentsPanel />,
+      },
+      {
+        key: 'layout',
+        icon: PanelsTopLeft,
+        label: t('rail.layout'),
+        value: t(`editor:layout.pageSizes.${pageSize}`),
+        page: <LayoutPanel />,
+      },
     ]
     const more: PhonePlace[] = [
       {
