@@ -301,7 +301,10 @@ export function ScoreSheet({
 
   return (
     <LayerNames value={layerName}>
-      <section aria-label={t('sheet.label')} className="flex flex-col">
+      <section
+        aria-label={t('sheet.label')}
+        className="flex flex-col [--line-edge:0.75rem] md:[--line-edge:2rem]"
+      >
         {heading('across')}
         {sheets.map((sheet) => line(sheet, fit, false, onAcross))}
       </section>

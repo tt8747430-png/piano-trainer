@@ -203,7 +203,7 @@ PANO = lambda sc, pad: (f'<sc-if value="{{{{panoOn}}}}" hint-placeholder-val="{{
                         f'<div style="flex: none; padding: {pad}; zoom: {{{{zf}}}}">' + PANOSC(sc) + '</div></div></sc-if>')
 def PANOSC(sc, piano=True):
     s = score_grand(0, [list(range(13))], sel=(3, 0), size=1.0, natural=sc, piano=piano).replace(ACCENT, '#85B8DC')
-    return LINELABEL(12 if sc < 1 else 14, f'0 0 4px {66 * sc:.0f}px') + '<div style="position: relative">' + s + PLAYHEAD(GEO['last']) + '</div>'
+    return LINELABEL(12 if sc < 1 else 14, '0 0 4px') + '<div style="position: relative">' + s + PLAYHEAD(GEO['last']) + '</div>'
 SCOREAREA = lambda inner: f'<div data-score style="flex: 1; min-height: 0; position: relative">{inner}</div>'
 VGRIP = (f'<div role="separator" aria-orientation="vertical" aria-label="Palette width" aria-valuenow="{{{{pw}}}}" aria-valuemin="280" aria-valuemax="520" tabindex="0" data-tip="Drag to resize" onPointerDown="{{{{dragPanel}}}}" onPointerMove="{{{{dragPanel}}}}" onKeyDown="{{{{keyPanel}}}}" '
          f'style="flex: none; position: relative; z-index: 5; width: 9px; margin: 0 -4px; cursor: col-resize; touch-action: none; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: {LINE}"></span><span aria-hidden="true" style="position: relative; width: 5px; height: 36px; border-radius: 3px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}"></span></div>')

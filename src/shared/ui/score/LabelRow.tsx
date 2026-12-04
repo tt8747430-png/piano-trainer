@@ -121,8 +121,11 @@ export function LabelRow({
             data-slot="bar-label"
             className="absolute top-0 truncate font-display text-xs text-foreground"
             style={{
-              left: measure.x + LABEL_INSET_PX,
-              maxWidth: Math.max(0, until - measure.x - 2 * LABEL_INSET_PX),
+              left: index === 0 ? 'var(--line-edge, 0px)' : measure.x + LABEL_INSET_PX,
+              maxWidth:
+                index === 0
+                  ? `calc(${until - LABEL_INSET_PX}px - var(--line-edge, 0px))`
+                  : Math.max(0, until - measure.x - 2 * LABEL_INSET_PX),
               fontSize: `${Math.max(PHONE_LABEL_REM, labelRem * size)}rem`,
             }}
           >
