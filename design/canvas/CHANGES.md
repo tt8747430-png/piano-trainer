@@ -8,10 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-04 · 76696c76 · the phone header's Piano keys glyph honey-deep while the keys show, not only while its page is open, as the phone ruling ("the keys while they show … honey-deep") and the app · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
 
 
 ## Changes
+
+- 2026-12-04 · 42bcbca9 · the phone header's Piano keys glyph honey-deep while the keys show, not only while its page is open, as the phone ruling ("the keys while they show … honey-deep") and the app · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v979
 
 - 2026-12-04 · 951bd982 · the phone MIDI keyboard page's help line (Plug in a keyboard by USB…) stands on the 16 inset as every phone page row (PHROWS), not 12 · PlayerApp, Editor, EditorDraft · v978
 
