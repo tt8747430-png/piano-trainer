@@ -12,7 +12,10 @@ the next publish sends every pending board and the lines get the new version.
 
 
 
+
 ## Changes
+
+- 2026-12-04 · REINPUT · Notes gains Re-input pitches (I cycles it after Chord; a notehead with an up-and-down arrow), as Sibelius's Re-input Pitches and Dorico's Lock durations: the keys played give the notes at the caret new pitches, keeping their rhythm; Settings' Edit a score help says so · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, Settings, SettingsLaptop · v990
 
 - 2026-12-04 · 780d9865 · Pitch gains Enharmonic spelling (⇧J, as the app has it) and Courtesy accidental (⌥=, (♯)) after the double sharp, as Flat's courtesy toggle and Sibelius's bracketed accidental · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v989
 
