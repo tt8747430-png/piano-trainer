@@ -1,8 +1,13 @@
 import { useCallback, useMemo } from 'react'
 import {
   barAt,
+  isHandLayer,
   movedChord,
+  movedClef,
+  movedSyllable,
   moveMark,
+  moveSection,
+  staffLayer,
   stretchMark,
   notesAt,
   placesIn,
@@ -13,6 +18,7 @@ import {
   type MarkRef,
 } from '@/features/score-editor'
 import type { Midi, Tick } from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
 import { usePlay } from '@/shared/lib/services'
 import {
   ScoreSheet,
@@ -135,6 +141,32 @@ export function EditorSheet({
     },
     [dispatch, draft],
   )
+  const onSyllableMove = useCallback(
+    (verse: number, from: Tick, to: Tick, joins: boolean) => {
+      if (!joins && !movedSyllable(draft, verse, from, to)) return false
+      dispatch({ type: 'moveSyllable', verse, from, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
+  const onSectionMove = useCallback(
+    (section: number, to: number, joins: boolean) => {
+      if (!joins && moveSection(draft, section, to) === draft) return false
+      dispatch({ type: 'moveSection', section, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
+  const onClefMove = useCallback(
+    (staff: StaffId, from: number, to: number, joins: boolean) => {
+      const hand = staffLayer(staff)
+      if (!isHandLayer(hand)) return false
+      if (!joins && !movedClef(draft, hand, from, to)) return false
+      dispatch({ type: 'moveClef', hand, from, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
   const marks = useMemo<SheetMarks>(
     () => ({
       chosen: mark,
@@ -183,6 +215,9 @@ export function EditorSheet({
       onLengthen={onLengthen}
       onSpace={onSpace}
       onChordMove={onChordMove}
+      onSyllableMove={onSyllableMove}
+      onClefMove={onClefMove}
+      onSectionMove={onSectionMove}
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}

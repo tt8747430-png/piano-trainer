@@ -8,7 +8,6 @@ import {
   type Lyric,
   type PrintedChord,
   type ScoreLayout,
-  type SheetPoint,
 } from '@/shared/ui/score'
 import { nearestPlace } from './nearest'
 
@@ -111,15 +110,12 @@ export function fingeringFieldBox(
 
 const SYLLABLE_GRAB = 0.3
 
-export function lyricAt(layout: Sung, { x, y }: SheetPoint): Lyric | null {
+export function syllableBox(layout: Pick<ScoreLayout, 'staves'>, syllable: Lyric): FieldBox {
   const grab = SYLLABLE_GRAB * spaceOf(layout)
-  return (
-    (layout.syllables ?? []).find(
-      (each) =>
-        x >= each.left - grab &&
-        x <= each.right + grab &&
-        y >= each.top - grab &&
-        y <= each.bottom + grab,
-    ) ?? null
-  )
+  return {
+    left: syllable.left - grab,
+    top: syllable.top - grab,
+    width: syllable.right - syllable.left + 2 * grab,
+    height: syllable.bottom - syllable.top + 2 * grab,
+  }
 }

@@ -1,10 +1,25 @@
-import { useRef, type MouseEvent, type PointerEvent, type Ref, type RefObject } from 'react'
+import {
+  Fragment,
+  useRef,
+  type MouseEvent,
+  type PointerEvent,
+  type Ref,
+  type RefObject,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
 import { staffLayer, type Layer } from '@/features/score-editor'
+import { hasFinePointer } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
-import { keySignature, printedBar, printedChord, type Midi, type Tick } from '@/shared/lib/music'
-import { staffClefAt, type BeatMark, type TimedMusic } from '@/shared/lib/notation'
+import {
+  barNumber,
+  keySignature,
+  printedBar,
+  printedChord,
+  type Midi,
+  type Tick,
+} from '@/shared/lib/music'
+import { staffClefAt, type BeatMark, type StaffId, type TimedMusic } from '@/shared/lib/notation'
 import {
   MARK,
   pickAt,
@@ -23,7 +38,7 @@ import {
   chordFieldBox,
   chordRowTick,
   fingeringFieldBox,
-  lyricAt,
+  syllableBox,
   lyricsFieldBox,
   type FieldBox,
   type SheetField,
@@ -32,7 +47,7 @@ import { nearestPlace, roomAt } from '../model/nearest'
 import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
-import { ChordTargets } from './ChordTargets'
+import { AlongTargets } from './AlongTargets'
 import { LineLabels } from './LineLabels'
 import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
@@ -41,6 +56,9 @@ import { StaffNames } from './StaffNames'
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const LENGTH_STEP = 3
 const GAP_GRIP = 12
+const SHADOW_REACH = 6
+const BAR_MARK_REACH = 6
+const SHADOW_WIDTH = 1.3
 function zoomOf(element: HTMLElement, box: DOMRect): number {
   const laid = element.offsetWidth
   return laid > 0 && box.width > 0 ? box.width / laid : 1
@@ -72,6 +90,9 @@ export function LineOverlay({
   onLengthen,
   onSpace,
   onChordMove,
+  onSyllableMove,
+  onClefMove,
+  onSectionMove,
   gap,
   field = null,
   fieldAnchor,
@@ -90,6 +111,9 @@ export function LineOverlay({
   onLengthen?: ((steps: number, joins: boolean) => void) | undefined
   onSpace?: ((spaces: number, joins: boolean) => void) | undefined
   onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
+  onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
+  onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
+  onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
   gap: number
   layout: ScoreLayout
   music: TimedMusic
@@ -122,6 +146,39 @@ export function LineOverlay({
       : fingeringFieldBox(layout, caretStaff.staff, at, chordNote ?? undefined)
   }
   const fieldBox = field && caret !== null ? placeOf(field, caret) : null
+  const end = line.start + line.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
+  const inLine = (tick: Tick) => tick >= line.start && tick < end
+  const xOfTick = (tick: Tick) => xAtTick(layout, tick - line.start)
+  const barAtTick = (tick: Tick) => {
+    const placed = line.bars.find(
+      (each) => tick >= each.start && tick < each.start + each.bar.ticks,
+    )
+    return barNumber(placed?.index ?? line.bars[0]?.index ?? 0, line.pickup)
+  }
+  const chordItems = printed.map((chord) => ({
+    key: String(chord.startTick),
+    from: line.start + chord.startTick,
+    x: chord.x,
+    box: { left: chord.x, top: -row, width: chord.width, height: row },
+    name: t('printed.markAt', { mark: chord.symbol, bar: barAtTick(line.start + chord.startTick) }),
+  }))
+  const syllables = layout.syllables ?? []
+  const syllableItems = syllables.map((syllable) => ({
+    key: `${syllable.verse} ${syllable.tick}`,
+    from: line.start + syllable.tick,
+    x: xAtTick(layout, syllable.tick),
+    box: syllableBox(layout, syllable),
+    name: t('printed.markAt', {
+      mark: t('printed.mark.syllable'),
+      bar: barAtTick(line.start + syllable.tick),
+    }),
+    verse: syllable.verse,
+    staff: syllable.staff,
+  }))
+  const sungStaff = syllables[0]?.staff
+  const sungPlaces = (layout.columns ?? [])
+    .filter((column) => column.staff === sungStaff)
+    .map((column) => line.start + column.tick)
   const chosen = chosenBand(layout, line.start, selection, {
     row,
     staff: staffOfLayer(layout.staves, layer),
@@ -155,11 +212,6 @@ export function LineOverlay({
     if (!placed || !measure) return
     if (!point) {
       onPlace(placed.start, layer, extend)
-      return
-    }
-    const sung = onField && !extend && !held ? lyricAt(layout, point) : null
-    if (sung && onField) {
-      onField({ kind: 'lyrics', verse: sung.verse }, line.start + sung.tick, staffLayer(sung.staff))
       return
     }
     const target = layerAt(point.y, layout, chordNames)
@@ -259,6 +311,35 @@ export function LineOverlay({
     const { midi } = noteAtStaffY(clef, point.y, lines, music.bars[index]?.key ?? music.key)
     onWrite(point.tick, point.target, midi)
   }
+  const shadow = useRef<HTMLSpanElement>(null)
+  const hide = () => {
+    if (shadow.current) shadow.current.style.display = 'none'
+  }
+  const hover = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
+    const ghost = shadow.current
+    if (!ghost || !onWrite || event.buttons !== 0 || !hasFinePointer()) return
+    const point = writeAt(index, pointOf(event, index))
+    const lines =
+      point && point.target !== 'chords' ? staffOfLayer(layout.staves, point.target) : null
+    if (!point || !lines) {
+      hide()
+      return
+    }
+    const step = (lines.bottom - lines.top) / 8
+    const steps = Math.round((point.y - lines.top) / step)
+    if (steps < -SHADOW_REACH || steps > 8 + SHADOW_REACH) {
+      hide()
+      return
+    }
+    const space = 2 * step
+    Object.assign(ghost.style, {
+      display: 'block',
+      left: `${xAtTick(layout, point.tick - line.start)}px`,
+      top: `${lines.top + steps * step - space / 2}px`,
+      width: `${space * SHADOW_WIDTH}px`,
+      height: `${space}px`,
+    })
+  }
   const drag = useRef<{ y: number; applied: number } | null>(null)
   const grip = {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
@@ -324,6 +405,12 @@ export function LineOverlay({
   return (
     <>
       {chosen ? <ScoreMark slot="notes-chosen" kind="band" box={chosen} /> : null}
+      <span
+        ref={shadow}
+        aria-hidden
+        data-slot="shadow-note"
+        className="pointer-events-none absolute z-10 hidden -rotate-20 rounded-pill bg-foreground/30"
+      />
       {caret === null || selection ? null : (
         <EditorCaret layout={layout} layer={layer} tick={caret} chords={chordRow(layout, row)} />
       )}
@@ -342,6 +429,8 @@ export function LineOverlay({
         layout={layout}
         music={music}
         labels={line.labels}
+        bars={line.bars.map((placed) => placed.index)}
+        onSectionMove={onSectionMove}
         headings={headings}
         chordNames={chordNames}
         row={row}
@@ -393,17 +482,57 @@ export function LineOverlay({
         pickup={line.pickup}
         keyless={keySignature(music.bars[0]?.key ?? music.key) === 0}
         edit={edit}
+        onClefMove={onClefMove}
       />
       <StaffNames layout={layout} edit={edit} />
+      {(layout.barMarks ?? []).map((sign) => {
+        const bar = line.bars[sign.measure]?.index ?? 0
+        const name = t('printed.markAt', {
+          mark: t(`printed.barMark.${sign.kind}`),
+          bar: barNumber(bar, line.pickup),
+        })
+        return (
+          <Fragment key={`${sign.measure} ${sign.kind}`}>
+            {edit(
+              { kind: 'repeats', bar },
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label={name}
+                title={name}
+                data-slot="bar-mark-target"
+                className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
+                style={{
+                  left: sign.left - BAR_MARK_REACH,
+                  top: sign.top - BAR_MARK_REACH,
+                  width: sign.right - sign.left + 2 * BAR_MARK_REACH,
+                  height: sign.bottom - sign.top + 2 * BAR_MARK_REACH,
+                }}
+              />,
+            )}
+          </Fragment>
+        )
+      })}
       {onChordMove && chordNames ? (
-        <ChordTargets
-          layout={layout}
-          line={line}
-          printed={printed}
-          row={row}
-          places={placesOf('chords')}
-          onMove={onChordMove}
-          onField={onField}
+        <AlongTargets
+          slot="chord-target"
+          items={chordItems}
+          places={placesOf('chords').filter(inLine)}
+          xOf={xOfTick}
+          onMove={(item, to, joins) => onChordMove(item.from, to, joins)}
+          onTap={(item) => onField?.({ kind: 'chord' }, item.from, 'chords')}
+        />
+      ) : null}
+      {onField ? (
+        <AlongTargets
+          slot="syllable-target"
+          items={syllableItems}
+          places={sungPlaces}
+          xOf={xOfTick}
+          onMove={(item, to, joins) => onSyllableMove?.(item.verse, item.from, to, joins) ?? false}
+          onTap={(item) =>
+            onField({ kind: 'lyrics', verse: item.verse }, item.from, staffLayer(item.staff))
+          }
         />
       ) : null}
       {marks ? (
@@ -420,6 +549,8 @@ export function LineOverlay({
             tabIndex={-1}
             aria-label={barName(printedBar(placed?.index ?? 0, line.pickup), chords.join(' '))}
             onDoubleClick={write(index)}
+            onMouseMove={hover(index)}
+            onMouseLeave={hide}
             {...chosenBy}
             className="absolute bottom-0 z-20 cursor-text outline-none"
             style={{ left: measure.x, width: measure.width, top: -row }}

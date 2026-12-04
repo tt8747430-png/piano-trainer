@@ -175,6 +175,14 @@ export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
   )
 }
 
+export function markStep(draft: Draft, ref: MarkRef, direction: -1 | 1): Tick | null {
+  const onsets = [...new Set(notesOf(draft, ref.layer).map((n) => n.startTick))].sort(
+    (a, b) => a - b,
+  )
+  const at = onsets.indexOf(ref.tick)
+  return at < 0 ? null : (onsets[at + direction] ?? null)
+}
+
 export type MarkEnd = 'start' | 'end'
 
 const STRETCHED = new Set<string>(['slur', 'hairpin', 'octave'])
@@ -186,6 +194,9 @@ function lineEnd(notes: readonly DraftNote[], { kind, tick }: MarkRef): Tick | n
   if (kind === 'hairpin') return endAfter(notes, tick, (marks) => marks?.hairpin === 'end')
   return [...octaveRun(notes, tick)].at(-1) ?? null
 }
+
+export const lineEndOf = (draft: Draft, ref: MarkRef): Tick | null =>
+  stretches(ref.kind) ? lineEnd(notesOf(draft, ref.layer), ref) : null
 
 function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick) {
   return (at: Tick, marks: Writable) => {

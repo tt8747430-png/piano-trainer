@@ -47,6 +47,7 @@ export function PrintedEdit({ printed, trigger }: { printed: Printed; trigger: T
     case 'key':
     case 'time':
     case 'clef':
+    case 'repeats':
       return <SignButton sign={printed} trigger={trigger} />
     case 'staff':
       return <StaffMenu staves={printed.staves} trigger={trigger} />

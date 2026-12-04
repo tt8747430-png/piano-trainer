@@ -7,6 +7,7 @@ import type {
   Chord,
   Clef,
   Finger,
+  Hand,
   Key,
   Midi,
   TempoUnit,
@@ -135,6 +136,21 @@ export type EditorAction =
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'chooseMark'; readonly mark: MarkRef }
   | { readonly type: 'moveMark'; readonly from: Tick; readonly to: Tick; readonly joins?: boolean }
+  | { readonly type: 'markStep'; readonly direction: -1 | 1 }
+  | {
+      readonly type: 'moveClef'
+      readonly hand: Hand
+      readonly from: number
+      readonly to: number
+      readonly joins?: boolean
+    }
+  | {
+      readonly type: 'moveSyllable'
+      readonly verse: number
+      readonly from: Tick
+      readonly to: Tick
+      readonly joins?: boolean
+    }
   | {
       readonly type: 'moveChord'
       readonly from: Tick
@@ -167,6 +183,12 @@ export type EditorAction =
     }
   | { readonly type: 'sectionKind'; readonly section: number; readonly kind: SectionKind }
   | { readonly type: 'joinSection'; readonly section: number }
+  | {
+      readonly type: 'moveSection'
+      readonly section: number
+      readonly to: number
+      readonly joins?: boolean
+    }
   | { readonly type: 'sectionKey'; readonly bar: number; readonly key: Key }
   | { readonly type: 'time'; readonly bar: number; readonly time: TimeChoice }
   | {

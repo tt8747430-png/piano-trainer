@@ -198,13 +198,13 @@ swing.
    its ink, so a slur's knob sits on its tip), 44 to touch, named "Slur start" and "Slur end"; dragged, the end goes to
    the nearest note of its staff, never past the other end; the line redrawn keeps its form (a crescendo stays one, an
    8va stays 8va); one Undo step for the drag.
-7. **A note dragged sideways changes its length** (built; Flat's horizontalDragRhythm, Dorico's Lengthen and Shorten
+6. **A note dragged sideways changes its length** (built; Flat's horizontalDragRhythm, Dorico's Lengthen and Shorten
    Duration): a drag that starts more sideways than upright moves the note through whole, half, quarter … 64th, a
    value every 3 staff spaces, right longer and left shorter, as setting the value with the note chosen; one Undo step
    for the drag. ⌥⇧→ and ⌥⇧← do the same a value at a time (Flat's and Dorico's keys), listed in Shortcuts. On the
    laptop's page a mouse drag over the bars is the score's (the note, or the bars it crosses), the desk around them
    still panning; the finger pans and holds as before.
-6. **Touch** (built): two fingers tapped on the score undo, three redo (Flat's gesture settings doubleTapUndo and
+7. **Touch** (built): two fingers tapped on the score undo, three redo (Flat's gesture settings doubleTapUndo and
    tripleTapRedo, `FLAT_SETTINGS_TOOLS_FLOWS.md` §1.2), a tap being every finger lifted within 300 ms and none moved
    10, so a pinch never undoes; not while a recording runs, as Undo's own rule (`useFingerTaps`). A mark held drags
    as the mouse does, its target taking no scroll.
@@ -220,6 +220,32 @@ swing.
    any bar of the line, passing over other chords without touching them, and replaces only a chord it is dropped on. A
    bar's first chord always stands on beat 1 (the rule of the chord row), so a chord dropped in an empty bar goes to
    its start. One Undo step for the drag.
+10. **A sung syllable dragged to another note** (built; Sibelius's lyrics moved along, `DRAG_INTERACTIONS.md` §5 T8):
+    each printed syllable is a target named "Syllable, bar 2"; a tap opens the lyrics field on it as before; dragged past
+    8, it goes to the sung note under the pointer, its verse, hyphen and hold with it, replacing only a syllable it is
+    dropped on. One Undo step. Chords and syllables share one target (`AlongTargets`): tap to open, drag along.
+11. **A shadow note under the mouse** (built; Sibelius's grey shadow note in note input, Dorico's shadow notehead): with
+    a mouse, a soft notehead follows the pointer over a staff, on the place and the staff position a double-click
+    writes, up to six steps past the staff; it goes when the pointer leaves the bars or a button is held. Not on touch.
+12. **A clef change dragged to another bar** (built; Sibelius's clef dragged along the staff, `DRAG_INTERACTIONS.md` §6
+    O1): a clef change on a hand's staff, after the first bar, drags past 8 to the start of the bar under the pointer on
+    its line; the notes keep their pitches and are drawn in the clef now in force; a click still opens the Clef section,
+    and no click follows a drag. One Undo step. Key and time changes belong to their section and are not dragged.
+13. **Bar marks open their section** (built; Flat's "You can click on all existing elements to edit them", §5.5 C;
+    Sibelius's repeat structures chosen on the score, `EDITING_BY_OBJECT.md`): a segno, coda, To Coda, Fine, D.C. and
+    D.S. jumps, a repeat count and a 1st to 4th ending each carry an id in the engraving (`bm-<bar>-<kind>`) and a
+    target over their ink with 6 around it, named "Segno, bar 1"; a click or tap takes the caret to that bar and opens
+    Barlines and repeats there, as a printed clef, key or time opens its own section.
+14. **The keys move a chosen mark** (built; Sibelius gives every drag a key, `DRAG_INTERACTIONS.md` §1 and §8.2;
+    Dorico's ⌥← ⌥→ move the selection and ⌥⇧← ⌥⇧→ lengthen it, `dorico/ui-flow/APP_FLOW.md` §3.4): with a mark chosen
+    on the score, ⌥← and ⌥→ move it to the previous or next note of its staff, as the drag does; ⌥⇧← and ⌥⇧→ draw a
+    chosen slur, hairpin or octave line's end back or on by one note, never past its start. Each press is one Undo
+    step. With no mark chosen ⌥⇧← ⌥⇧→ still shorten and lengthen the note. Listed in Shortcuts.
+15. **A section's start dragged to another bar** (built; Sibelius's rehearsal mark snapped to the barlines,
+    `DRAG_INTERACTIONS.md` §5 T5): a section's printed name ("Verse 2"), after the first, drags past 8 to the bar
+    under the pointer on its line, never onto the section before's start or the next's; the bars it leaves join the
+    section before, and the system break where it stood stays, as Join with the previous section keeps it. A tap
+    still opens the section's menu, and no menu opens after a drag. One Undo step.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
@@ -285,7 +311,7 @@ today, the change. "Flat" = Flat's desktop editor; "Dorico" = Dorico's Write mod
 #### F1. One hide-vs-disable rule for every key (high) (built, e5587c708)
 
 - **Research.** Flat hides a tool only when it can never apply in this context (rights, instrument type, toolset) and
-  *disables* one that could apply but not at this cursor, with `aria-disabled` so it stays focusable and its tooltip
+  _disables_ one that could apply but not at this cursor, with `aria-disabled` so it stays focusable and its tooltip
   reads "`<Title>: <reason>`" (`flat/FLAT_UI_SHELL_AND_MOTION.md` §2, §2.2; Takeaway 4). Dorico's panels keep every
   item in place and disable what cannot run (`dorico/ui-flow/UX_PATTERNS.md` P15, P22). The owner ruled the same
   (feedback log, Score editor, loop round 31: "the tools stay in place, greyed, as Flat's … 'Choose a note' their
@@ -309,7 +335,7 @@ today, the change. "Flat" = Flat's desktop editor; "Dorico" = Dorico's Write mod
   `cursor: not-allowed`, hover suppressed; opacity (.4/.5) only on cards and sliders
   (`FLAT_UI_SHELL_AND_MOTION.md` §2.3).
 - **Change.** One rule in `ToolKey` and `SignTile`: `aria-disabled:text-muted-foreground/40
-  aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent`; no opacity on the cell, so the ruled table's
+aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent`; no opacity on the cell, so the ruled table's
   hairlines stay full strength.
 
 #### F3. Space plays from the caret, as in the Player (high) (built, be47399cb)
@@ -398,12 +424,12 @@ From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/re
 
 ### 2. Data to import
 
-| File (`piano-data/research/_shared/app-ready-data/`) | Use | Target in our code |
-|---|---|---|
-| `engraving-defaults-verovio.json` | Dorico 6's 21 line thicknesses in staff spaces, as Verovio's `engravingDefaults`; spacing `spacingStaff 12`, `spacingSystem 20` | `src/shared/ui/score/verovio/toolkit.ts` (the screen options at l.105-121 set `spacingSystem: 4`, Dorico's 10 spaces is 20); check every field against the installed Verovio types first |
-| `tempo-words.json` | Each word's own BPM (Adagio 66, Andante 80, Moderato 108, Allegro 140, Presto 172…) where a word is chosen on the dial | `src/shared/lib/music/tempo-words.ts`: a `bpm` per `TempoTerm`, used when the tempo ruler lands on a word (today the range's `from`) |
-| `clefs.json`, `octave-lines.json` | Names and octave transpositions to check ours (17 clefs, 4 octave lines) | `editor.clef.*`, `lines.*`; nothing to add for a pianist (22ma/22mb, Loco left out) |
-| `ornaments.json` | `realisation` steps (Mordent `0,1`, Turn `1,0,-1`, Inverted turn `-1,0,1`) | a check of `src/shared/lib/schedule/marks.ts`'s ornament playback |
+| File (`piano-data/research/_shared/app-ready-data/`) | Use                                                                                                                             | Target in our code                                                                                                                                                                       |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `engraving-defaults-verovio.json`                    | Dorico 6's 21 line thicknesses in staff spaces, as Verovio's `engravingDefaults`; spacing `spacingStaff 12`, `spacingSystem 20` | `src/shared/ui/score/verovio/toolkit.ts` (the screen options at l.105-121 set `spacingSystem: 4`, Dorico's 10 spaces is 20); check every field against the installed Verovio types first |
+| `tempo-words.json`                                   | Each word's own BPM (Adagio 66, Andante 80, Moderato 108, Allegro 140, Presto 172…) where a word is chosen on the dial          | `src/shared/lib/music/tempo-words.ts`: a `bpm` per `TempoTerm`, used when the tempo ruler lands on a word (today the range's `from`)                                                     |
+| `clefs.json`, `octave-lines.json`                    | Names and octave transpositions to check ours (17 clefs, 4 octave lines)                                                        | `editor.clef.*`, `lines.*`; nothing to add for a pianist (22ma/22mb, Loco left out)                                                                                                      |
+| `ornaments.json`                                     | `realisation` steps (Mordent `0,1`, Turn `1,0,-1`, Inverted turn `-1,0,1`)                                                      | a check of `src/shared/lib/schedule/marks.ts`'s ornament playback                                                                                                                        |
 
 ## Decided against
 
@@ -415,21 +441,21 @@ a printing feature), `accidentals.json`, `notehead-sets.json`, `line-styles.json
 
 ### 3. Rejected
 
-| Research item | Why not | The ruling |
-|---|---|---|
-| A–G type the pitch; ⇧A–G add a chord tone; single-letter commands S, T, P, J, L, Q (Flat §3.2; Dorico P9) | Letters play the piano | `CLAUDE.md`: "A letter alone is the piano's." |
-| Notes A–G only while a note-input caret is on (Dorico's context model, `PIANO_TRAINER_VS_DORICO.md` R2) | Same | as above |
-| Hide every key that cannot act (ADR 0114's R32-B, MuseScore) | Overruled | Score editor, loop round 31: "the tools stay in place, greyed, as Flat's … replaces R32-B's 'only the tools that act on what is chosen are drawn'" |
-| A separate Tempo category between Dynamics and Measure (Flat's current `tempo` preset, §1.4) | The owner placed it | Score editor, 2026-11-05: "Time signature as Flat's tiles with Customize; Key signature and Clef bare tables; Tempo in Measure." |
-| Time signature, key or clef also set in the gear or a New-song-style dialog (Flat's Fine-tune, Dorico's dialogs) | One home | Score editor, 2026-11-05: "we can at the same time edit the time signature from the settings and from the palette which is strange … set in the palette's category" |
-| Workflow modes: ⌘1–7 switch the category, digits 1–9 become its tools (Flat §3.2) | Digits are the note values; ⌘1–9 are the browser's tabs | owner: "Tools that only repeat a tap on the sheet go" (Score editor, Palette) |
-| Hand separation, a part per hand, Dorico's players and layouts (M9) | Not in the editor | Score editor: "No hand separation, pattern adding or verse adding inside it." |
-| A staff selector or Dorico's Setup mode | Not in the editor | Score editor: "No staff selector." |
-| A folded toolbar at the laptop's foot, Dorico's lower zone | Owner refused | Score editor: "a docked side panel and a note-entry toolbar, never a folded bar at the foot ('annoying and not movable')" |
-| A fog or fade at the end of the category strip | Owner refused | Score editor: "No fog at a strip's end." |
-| Dorico's popovers (⇧C, ⇧K, ⇧T… type a code) | Shift+letters are taken (F, J, P, S, T); the palette is the one way in | "Palette: … Tools that only repeat a tap on the sheet go"; "One control each" (Pickers and tempo) |
-| Circle of fifths as the key picker, or in Transpose | Owner refused | Pickers and tempo: "No circle of fifths as a picker."; Player and editor together: "No circle of fifths." |
-| A second chosen-note colour (Dorico's orange `#ff8000`) | Sky is the selection | Player and editor together, loop round 32: the key down and chosen keys `#85B8DC`, "the score's selection colour" |
-| Selection as a column over the staff | Owner refused | Sheet, selection and playhead, loop round 58: "wraps the note's head and stem alone" |
-| Flat's Live MIDI Arm panel and Place-your-recording step as separate screens | The takes flow is drawn and ruled | Score editor: "Review your recording ported to its board"; "The takes are drawn (canvas 194)" |
-| Quantize subdivisions in two rows (3 + 2) | Owner ruled one row | Score editor: "Quantize as one row of five (1/4 1/8 1/16 1/4t 1/8t, never 3 + 2)" |
+| Research item                                                                                                    | Why not                                                                | The ruling                                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A–G type the pitch; ⇧A–G add a chord tone; single-letter commands S, T, P, J, L, Q (Flat §3.2; Dorico P9)        | Letters play the piano                                                 | `CLAUDE.md`: "A letter alone is the piano's."                                                                                                                       |
+| Notes A–G only while a note-input caret is on (Dorico's context model, `PIANO_TRAINER_VS_DORICO.md` R2)          | Same                                                                   | as above                                                                                                                                                            |
+| Hide every key that cannot act (ADR 0114's R32-B, MuseScore)                                                     | Overruled                                                              | Score editor, loop round 31: "the tools stay in place, greyed, as Flat's … replaces R32-B's 'only the tools that act on what is chosen are drawn'"                  |
+| A separate Tempo category between Dynamics and Measure (Flat's current `tempo` preset, §1.4)                     | The owner placed it                                                    | Score editor, 2026-11-05: "Time signature as Flat's tiles with Customize; Key signature and Clef bare tables; Tempo in Measure."                                    |
+| Time signature, key or clef also set in the gear or a New-song-style dialog (Flat's Fine-tune, Dorico's dialogs) | One home                                                               | Score editor, 2026-11-05: "we can at the same time edit the time signature from the settings and from the palette which is strange … set in the palette's category" |
+| Workflow modes: ⌘1–7 switch the category, digits 1–9 become its tools (Flat §3.2)                                | Digits are the note values; ⌘1–9 are the browser's tabs                | owner: "Tools that only repeat a tap on the sheet go" (Score editor, Palette)                                                                                       |
+| Hand separation, a part per hand, Dorico's players and layouts (M9)                                              | Not in the editor                                                      | Score editor: "No hand separation, pattern adding or verse adding inside it."                                                                                       |
+| A staff selector or Dorico's Setup mode                                                                          | Not in the editor                                                      | Score editor: "No staff selector."                                                                                                                                  |
+| A folded toolbar at the laptop's foot, Dorico's lower zone                                                       | Owner refused                                                          | Score editor: "a docked side panel and a note-entry toolbar, never a folded bar at the foot ('annoying and not movable')"                                           |
+| A fog or fade at the end of the category strip                                                                   | Owner refused                                                          | Score editor: "No fog at a strip's end."                                                                                                                            |
+| Dorico's popovers (⇧C, ⇧K, ⇧T… type a code)                                                                      | Shift+letters are taken (F, J, P, S, T); the palette is the one way in | "Palette: … Tools that only repeat a tap on the sheet go"; "One control each" (Pickers and tempo)                                                                   |
+| Circle of fifths as the key picker, or in Transpose                                                              | Owner refused                                                          | Pickers and tempo: "No circle of fifths as a picker."; Player and editor together: "No circle of fifths."                                                           |
+| A second chosen-note colour (Dorico's orange `#ff8000`)                                                          | Sky is the selection                                                   | Player and editor together, loop round 32: the key down and chosen keys `#85B8DC`, "the score's selection colour"                                                   |
+| Selection as a column over the staff                                                                             | Owner refused                                                          | Sheet, selection and playhead, loop round 58: "wraps the note's head and stem alone"                                                                                |
+| Flat's Live MIDI Arm panel and Place-your-recording step as separate screens                                     | The takes flow is drawn and ruled                                      | Score editor: "Review your recording ported to its board"; "The takes are drawn (canvas 194)"                                                                       |
+| Quantize subdivisions in two rows (3 + 2)                                                                        | Owner ruled one row                                                    | Score editor: "Quantize as one row of five (1/4 1/8 1/16 1/4t 1/8t, never 3 + 2)"                                                                                   |

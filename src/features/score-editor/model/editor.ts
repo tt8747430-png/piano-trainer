@@ -1,6 +1,6 @@
 import { HEADER_FIELDS, savedLayout, songTitle, withHeaderLine } from '@/entities/piece'
 import { markBars } from './bar-marks'
-import { setClefIn } from './clefs'
+import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
@@ -9,15 +9,15 @@ import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
 import { chordNoteStep } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi } from '@/shared/lib/music'
-import { isHandLayer, type Draft, type Layer } from './draft'
+import { isHandLayer, lyricsLayer, type Draft, type Layer } from './draft'
 import { barsCounted, barsEdited, chordSet, chosenBars } from './form-edits'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice } from './voices'
 import { lineOver, lineSpan } from './lines'
-import { setSyllable, singsHere } from './lyrics'
+import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
-import { moveMark, stretchMark, unmark } from './mark-edits'
+import { lineEndOf, markStep, moveMark, stretchMark, unmark } from './mark-edits'
 import {
   backFrom,
   deleteNotes,
@@ -41,7 +41,7 @@ import {
   writeRest,
 } from './notes'
 import { setTime } from './meters'
-import { joinSection, setSectionKey, setSectionKind } from './sections'
+import { joinSection, moveSection, setSectionKey, setSectionKind } from './sections'
 import {
   addStaff,
   moveStaff,
@@ -148,7 +148,7 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
   }
   const mark = state.mark
   if (!mark)
-    return action.type === 'moveMark' || action.type === 'stretchMark'
+    return action.type === 'moveMark' || action.type === 'stretchMark' || action.type === 'markStep'
       ? state
       : noted(state, action)
   switch (action.type) {
@@ -183,6 +183,18 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
         },
         joins,
       )
+    }
+    case 'markStep': {
+      const to = markStep(state.draft, mark, action.direction)
+      return to === null ? state : reduce(state, { type: 'moveMark', from: mark.tick, to })
+    }
+    case 'lengthen': {
+      const last = lineEndOf(state.draft, mark)
+      if (last === null || action.joins) return noted({ ...state, mark: null }, action)
+      const to = markStep(state.draft, { ...mark, tick: last }, action.steps > 0 ? 1 : -1)
+      return to === null
+        ? state
+        : reduce(state, { type: 'stretchMark', from: mark.tick, end: 'end', to })
     }
     case 'deselect':
       return { ...state, mark: null }
@@ -493,6 +505,26 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : state
     case 'chord':
       return chordSet(state, action.chord)
+    case 'moveClef': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = movedClef(before, action.hand, action.from, action.to)
+      if (!moved && !joins) return state
+      return commit(state, moved ?? before, { struck: null }, joins)
+    }
+    case 'moveSyllable': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = movedSyllable(before, action.verse, action.from, action.to)
+      const at = moved ? action.to : action.from
+      if (!moved && !joins) return state
+      return commit(
+        state,
+        moved ?? before,
+        { caret: at, layer: lyricsLayer(draft), struck: null },
+        joins,
+      )
+    }
     case 'moveChord': {
       const joins = action.joins ?? false
       const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
@@ -528,6 +560,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return commit(state, setSectionKind(draft, action.section, action.kind))
     case 'joinSection':
       return commit(state, joinSection(draft, action.section))
+    case 'moveSection': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = moveSection(before, action.section, action.to)
+      if (moved === before && !joins) return state
+      return commit(state, moved, { struck: null }, joins)
+    }
     case 'sectionKey': {
       const section = barsOf(draft)[action.bar]?.section ?? 0
       return commit(state, setSectionKey(draft, section, action.key))
@@ -574,6 +613,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return undone(state, action.type)
     case 'chooseMark':
     case 'moveMark':
+    case 'markStep':
     case 'stretchMark':
       return state
   }

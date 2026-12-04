@@ -125,6 +125,25 @@ export function newSection(draft: Draft, index: number): Draft {
   return withVerse(split, containing + 1, heading)
 }
 
+export function moveSection(draft: Draft, index: number, to: number): Draft {
+  if (index < 1) return draft
+  const slots = slotsOf(draft)
+  const starts = slots.flatMap((slot, i) => (slot.newSection ? [i] : []))
+  const from = starts[index]
+  const before = starts[index - 1]
+  if (from === undefined || before === undefined || to === from) return draft
+  if (to <= before || to >= (starts[index + 1] ?? slots.length)) return draft
+  const heading = slots[from]?.newSection ?? null
+  return withSlots(
+    draft,
+    slots.map((slot, i) => {
+      if (i === from) return { ...slot, newSection: null, newLine: true }
+      if (i === to) return { ...slot, newSection: heading, newLine: true }
+      return slot
+    }),
+  )
+}
+
 export function joinSection(draft: Draft, index: number): Draft {
   const joined = draft.sections[index]
   if (index < 1 || !joined) return draft
