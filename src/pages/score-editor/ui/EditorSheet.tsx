@@ -187,10 +187,16 @@ export function EditorSheet({
       chosen: mark ? [mark, ...moreMarks] : [],
       onChoose: (chosen: MarkRef, more: boolean) =>
         dispatch({ type: 'chooseMark', mark: chosen, more }),
-      onMove: (from: Tick, to: Tick, joins: boolean) => {
+      onMove: (from: MarkRef, to: Tick, layer: NoteLayer, joins: boolean) => {
         if (!mark) return false
-        if (!joins && moveMark(draft, { ...mark, tick: from }, to) === draft) return false
-        dispatch({ type: 'moveMark', from, to, joins })
+        if (!joins && moveMark(draft, from, to, layer) === draft) return false
+        dispatch({
+          type: 'moveMark',
+          from: from.tick,
+          to,
+          layers: { from: from.layer, to: layer },
+          joins,
+        })
         return true
       },
       onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => {

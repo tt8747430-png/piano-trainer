@@ -207,11 +207,15 @@ function laid(draft: Draft, layer: NoteLayer, to: Tick, carried: Partial<Writabl
   )
 }
 
-function carriedTo(draft: Draft, ref: MarkRef, to: Tick): Partial<Writable> | null {
-  if (to === ref.tick) return null
-  const notes = notesOf(draft, ref.layer)
-  if (!notes.some((n) => n.startTick === to)) return null
-  const carried = markOf(notes, ref.tick, ref.kind)
+function carriedTo(
+  draft: Draft,
+  ref: MarkRef,
+  to: Tick,
+  layer: NoteLayer,
+): Partial<Writable> | null {
+  if (to === ref.tick && layer === ref.layer) return null
+  if (!notesOf(draft, layer).some((n) => n.startTick === to)) return null
+  const carried = markOf(notesOf(draft, ref.layer), ref.tick, ref.kind)
   return Object.keys(carried).length === 0 ? null : carried
 }
 
@@ -277,16 +281,16 @@ export function marksLike(draft: Draft, ref: MarkRef): MarkRef[] {
     : ticks.map((tick) => ({ layer: ref.layer, tick, kind: ref.kind }))
 }
 
-export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
-  if (to === ref.tick || !movesAlong(ref.kind)) return draft
-  if (ref.kind === 'pedal') return repedal(draft, ref.tick, to)
-  const carried = carriedTo(draft, ref, to)
-  return carried ? laid(unmark(draft, ref), ref.layer, to, carried) : draft
+export function moveMark(draft: Draft, ref: MarkRef, to: Tick, layer = ref.layer): Draft {
+  if (!movesAlong(ref.kind)) return draft
+  if (ref.kind === 'pedal') return to === ref.tick ? draft : repedal(draft, ref.tick, to)
+  const carried = carriedTo(draft, ref, to, layer)
+  return carried ? laid(unmark(draft, ref), layer, to, carried) : draft
 }
 
-export function copyMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
-  const carried = carriedTo(draft, ref, to)
-  return carried ? laid(draft, ref.layer, to, carried) : draft
+export function copyMark(draft: Draft, ref: MarkRef, to: Tick, layer = ref.layer): Draft {
+  const carried = carriedTo(draft, ref, to, layer)
+  return carried ? laid(draft, layer, to, carried) : draft
 }
 
 export function onsetNear(draft: Draft, layer: NoteLayer, tick: Tick): Tick | null {

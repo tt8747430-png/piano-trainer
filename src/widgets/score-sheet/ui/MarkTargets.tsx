@@ -8,9 +8,11 @@ import {
   type Layer,
   type MarkEnd,
   type MarkRef,
+  type NoteLayer,
 } from '@/features/score-editor'
 import { followPointer, useLatestCallback } from '@/shared/lib'
 import { ARTICULATIONS, barNumber, type Tick } from '@/shared/lib/music'
+import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import type { Marked, ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
 import type { EditPrinted } from '../model/printed'
@@ -19,7 +21,7 @@ import type { SheetLineBars } from '../model/line-music'
 export interface SheetMarks {
   readonly chosen: readonly MarkRef[]
   readonly onChoose: (mark: MarkRef, more: boolean) => void
-  readonly onMove: (from: Tick, to: Tick, joins: boolean) => boolean
+  readonly onMove: (from: MarkRef, to: Tick, layer: NoteLayer, joins: boolean) => boolean
   readonly onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => boolean
 }
 
@@ -32,6 +34,8 @@ const centre = (box: { readonly left: number; readonly right: number }) =>
   (box.left + box.right) / 2
 
 const articulationOf = (kind: string) => ARTICULATIONS.find((each) => each === kind)
+
+const staffOf = (name: string, fallback: StaffId): StaffId => (isStaffId(name) ? name : fallback)
 
 export function MarkTargets({
   layout,
@@ -82,10 +86,22 @@ export function MarkTargets({
     kind: mark.kind,
     ...(mark.curve ? { curve: mark.curve } : {}),
   })
-  const nearest = (mark: Marked, x: number): Tick | undefined =>
+  const nearest = (mark: Marked, x: number, staff: StaffId = mark.staff): Tick | undefined =>
     (layout.columns ?? [])
-      .filter((column) => column.staff === mark.staff)
+      .filter((column) => column.staff === staff)
       .sort((a, b) => Math.abs(centre(a) - x) - Math.abs(centre(b) - x))[0]?.tick
+  const staffNear = (mark: Marked, y: number): StaffId => {
+    if (mark.kind === 'pedal') return mark.staff
+    const bands = Object.entries(layout.staves).flatMap(([staff, band]) =>
+      band
+        ? [{ staff, gap: y < band.top ? band.top - y : y > band.bottom ? y - band.bottom : 0 }]
+        : [],
+    )
+    const own = bands.find((band) => band.staff === mark.staff)
+    const best = bands.sort((a, b) => a.gap - b.gap)[0]
+    return best && own && best.gap < own.gap ? staffOf(best.staff, mark.staff) : mark.staff
+  }
+  const staffNearNow = useLatestCallback(staffNear)
   const nearestNow = useLatestCallback(nearest)
   const moveNow = useLatestCallback(marks.onMove)
   const stretchNow = useLatestCallback(marks.onStretch)
@@ -104,21 +120,26 @@ export function MarkTargets({
     const more = event.metaKey || event.ctrlKey
     marks.onChoose(refOf(mark, mark.tick), more)
     if (more || !movesAlong(mark.kind)) return
-    const from = line.start + mark.tick
+    const from = refOf(mark, mark.tick)
     const x = event.clientX
+    const y = event.clientY
     const zoom = zoomOf(event.currentTarget)
     let at: Tick = mark.tick
+    let staff = mark.staff
     let moved = false
     let joins = false
     followPointer(
       (event) => {
         const dx = (event.clientX - x) / zoom
-        if (!moved && Math.abs(dx) < SLIP) return
+        const dy = (event.clientY - y) / zoom
+        if (!moved && Math.hypot(dx, dy) < SLIP) return
         moved = true
-        const tick = nearestNow(mark, centre(mark) + dx)
-        if (tick === undefined || tick === at) return
-        joins = moveNow(from, line.start + tick, joins) || joins
+        const over = staffNearNow(mark, (mark.top + mark.bottom) / 2 + dy)
+        const tick = nearestNow(mark, centre(mark) + dx, over)
+        if (tick === undefined || (tick === at && over === staff)) return
+        joins = moveNow(from, line.start + tick, staffLayer(over), joins) || joins
         at = tick
+        staff = over
       },
       () => undefined,
     )

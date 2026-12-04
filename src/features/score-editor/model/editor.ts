@@ -9,7 +9,7 @@ import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
 import { chordNoteStep, staffStep } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
-import { isHandLayer, lyricsLayer, type Draft, type Layer } from './draft'
+import { isHandLayer, lyricsLayer, type Draft, type Layer, type NoteLayer } from './draft'
 import { barsCounted, barsEdited, chordRespelt, chordSet, chosenBars } from './form-edits'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
@@ -224,15 +224,18 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
     case 'moveMark': {
       const joins = action.joins ?? false
       const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
-      const moved = moveMark(before, { ...mark, tick: action.from }, action.to)
-      if (moved === before && !joins) return state
-      const at = moved === before ? action.from : action.to
-      return commit(
-        state,
-        moved,
-        { mark: { ...mark, tick: at }, caret: at, layer: mark.layer, struck: null },
-        joins,
+      const layers = action.layers ?? { from: mark.layer, to: mark.layer }
+      const moved = moveMark(
+        before,
+        { ...mark, layer: layers.from, tick: action.from },
+        action.to,
+        layers.to,
       )
+      if (moved === before && !joins) return state
+      const [at, layer] = moved === before ? [action.from, layers.from] : [action.to, layers.to]
+      const { curve: _side, ...plain } = mark
+      const now = layer === mark.layer ? { ...mark, tick: at } : { ...plain, tick: at, layer }
+      return commit(state, moved, { mark: now, caret: at, layer, struck: null }, joins)
     }
     case 'stretchMark': {
       const joins = action.joins ?? false
@@ -268,9 +271,10 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
       return to === null ? state : markCopied(state, mark, to)
     }
     case 'copyTo': {
-      if (action.layer !== mark.layer) return noted({ ...state, mark: null }, action)
-      const to = onsetNear(state.draft, mark.layer, action.tick)
-      return to === null ? state : markCopied(state, mark, to)
+      if (mark.kind === 'pedal' && action.layer !== mark.layer)
+        return noted({ ...state, mark: null }, action)
+      const to = onsetNear(state.draft, action.layer, action.tick)
+      return to === null ? state : markCopied(state, mark, to, action.layer)
     }
     case 'markStep': {
       const to = markStep(state.draft, mark, action.direction)
@@ -301,14 +305,20 @@ function withMore(state: EditorState, added: MarkRef): EditorState {
   return { ...state, mark: first ?? null, moreMarks: rest }
 }
 
-function markCopied(state: EditorState, mark: MarkRef, to: Tick): EditorState {
-  const copied = copyMark(state.draft, mark, to)
+function markCopied(
+  state: EditorState,
+  mark: MarkRef,
+  to: Tick,
+  layer: NoteLayer = mark.layer,
+): EditorState {
+  const copied = copyMark(state.draft, mark, to, layer)
+  const { curve: _side, ...copy } = mark
   return copied === state.draft
     ? state
     : commit(state, copied, {
-        mark: { ...mark, tick: to },
+        mark: layer === mark.layer ? { ...mark, tick: to } : { ...copy, tick: to, layer },
         caret: to,
-        layer: mark.layer,
+        layer,
         struck: null,
       })
 }

@@ -346,6 +346,12 @@ swing.
     on; each note written after it on that staff carries the line on to it, in the note's own Undo step; the same key
     again, a rest, Esc, a click elsewhere or another staff ends it. Where notes follow the caret the key draws the line
     over them as before.
+37. **A mark dragged onto another staff moves there** (Sibelius: "Dragging it far enough to touch another staff
+    re-attaches it", `DRAG_INTERACTIONS.md` D0.6; ⌥-click copy across staves, `EDITING_BY_OBJECT.md` §0 U-COPY): a
+    mark that moves along its staff (item 3) dragged up or down until it is nearer another staff of its line than its
+    own goes to that staff's note nearest the pointer, a melody's dynamic onto the right hand, say; the caret and the
+    chosen mark go with it. ⌥-click with a mark chosen copies it to the clicked staff's nearest note the same way. The
+    pedal keeps to the piano. One Undo step for the drag.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

@@ -148,7 +148,13 @@ export type EditorAction =
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'chooseMark'; readonly mark: MarkRef; readonly more?: boolean }
-  | { readonly type: 'moveMark'; readonly from: Tick; readonly to: Tick; readonly joins?: boolean }
+  | {
+      readonly type: 'moveMark'
+      readonly from: Tick
+      readonly to: Tick
+      readonly layers?: { readonly from: NoteLayer; readonly to: NoteLayer }
+      readonly joins?: boolean
+    }
   | { readonly type: 'markStep'; readonly direction: -1 | 1 }
   | { readonly type: 'flip' }
   | {
