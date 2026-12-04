@@ -92,11 +92,15 @@ export function useMetronome(playback: BandPlayback) {
   const settings = useSettingsStoreApi()
   const { countdown } = useSettings(selectPlayback)
   const metronome: Metronome = playback.click ? 'on' : countdown === 'none' ? 'off' : 'countIn'
-  const setMetronome = (next: Metronome) => {
+  const chooseMetronome = (next: Metronome) => {
     setPlayback(settings, { countdown: next === 'off' ? 'none' : 'audible' })
     playback.onClick(next === 'on')
   }
-  return { metronome, setMetronome, cycleMetronome: () => setMetronome(NEXT[metronome]) }
+  return {
+    metronome,
+    setMetronome: chooseMetronome,
+    cycleMetronome: () => chooseMetronome(NEXT[metronome]),
+  }
 }
 
 export function SpeedRow({ playback }: { playback: BandPlayback }) {

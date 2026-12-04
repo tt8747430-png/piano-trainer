@@ -71,7 +71,7 @@ export function ResizeGrip({
       <span
         aria-hidden
         className={cn(
-          'relative rounded-[3px] bg-card shadow-[0_0_0_1px_var(--color-border)]',
+          'relative rounded-pill bg-card shadow-[0_0_0_1px_var(--color-border)]',
           vertical ? 'h-9 w-1.25' : 'h-1.25 w-9',
         )}
       />

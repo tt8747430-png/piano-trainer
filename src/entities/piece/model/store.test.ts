@@ -31,6 +31,7 @@ describe('createPiecesStore', () => {
       nextSong: 1,
       annotations: {},
       recordingSync: {},
+      songVersions: {},
     })
     store.setState({ versions: { bz1: MUSIC } })
     expect(JSON.parse(storage.getItem('pt-pieces') ?? 'null')).toEqual({
@@ -40,6 +41,7 @@ describe('createPiecesStore', () => {
         nextSong: 1,
         annotations: {},
         recordingSync: {},
+        songVersions: {},
       },
       version: PIECES_VERSION,
     })
@@ -52,6 +54,7 @@ describe('createPiecesStore', () => {
       nextSong: 2,
       annotations: {},
       recordingSync: { romashki: -30 },
+      songVersions: {},
     }
     expect(restored(saved)).toEqual(saved)
   })
@@ -302,6 +305,7 @@ describe('createPiecesStore', () => {
       nextSong: 1,
       annotations: {},
       recordingSync: {},
+      songVersions: {},
     })
   })
 

@@ -53,7 +53,7 @@ export function EditorToolbar({
           <div
             role="group"
             aria-label={t('values.label')}
-            className="flex shrink-0 items-center rounded-[0.875rem] bg-muted p-0.5"
+            className="flex shrink-0 items-center rounded-card bg-muted p-0.5"
           >
             <RestKey />
             <ValueKeys values={[1, 2, 4, 8, 16]} />
