@@ -8,11 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-04 · b02aace5 · Connect a Bluetooth MIDI keyboard is a page of Settings (Back to MIDI keyboard, the six steps in one card), as its chevron says; the sheet and the popover that ran off the window gone · Settings, SettingsLaptop · **pending**
-
 
 
 ## Changes
+
+- 2026-12-04 · b02aace5 · Connect a Bluetooth MIDI keyboard is a page of Settings (Back to MIDI keyboard, the six steps in one card), as its chevron says; the sheet and the popover that ran off the window gone · Settings, SettingsLaptop · v976
 
 - 2026-12-04 · 14655db9 · the Player's phone ☰ lists Versions, Transpose, MIDI keyboard, as the laptop band reads (Transpose came after MIDI) · PlayerApp · v975
 - 2026-12-04 · 59b25bdf · the phone ☰'s Practice | Edit tabs 44 high, as every segmented row (the kit's SEGC); 40 measured SMALL in the app · PlayerApp, Editor, EditorDraft · v975
