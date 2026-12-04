@@ -16,6 +16,7 @@ import {
   type Layer,
   type MarkEnd,
   type MarkRef,
+  type NoteLayer,
 } from '@/features/score-editor'
 import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
@@ -167,6 +168,10 @@ export function EditorSheet({
     },
     [dispatch, draft],
   )
+  const onCopyTo = useCallback(
+    (tick: Tick, to: NoteLayer) => dispatch({ type: 'copyTo', tick, layer: to }),
+    [dispatch],
+  )
   const marks = useMemo<SheetMarks>(
     () => ({
       chosen: mark,
@@ -218,6 +223,7 @@ export function EditorSheet({
       onSyllableMove={onSyllableMove}
       onClefMove={onClefMove}
       onSectionMove={onSectionMove}
+      onCopyTo={onCopyTo}
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}

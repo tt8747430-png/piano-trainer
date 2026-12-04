@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fullLayout, staffScale, usePrintedNames, useStaffNames } from '@/entities/piece'
-import { barAt, barsOf, type Draft, type Layer } from '@/features/score-editor'
+import { barAt, barsOf, type Draft, type Layer, type NoteLayer } from '@/features/score-editor'
 import {
   PAGE,
   paginate,
@@ -91,6 +91,7 @@ export function ScoreSheet({
   onSyllableMove,
   onClefMove,
   onSectionMove,
+  onCopyTo,
   field = null,
   fieldAnchor,
   onField,
@@ -110,6 +111,7 @@ export function ScoreSheet({
   onSyllableMove?: (verse: number, from: Tick, to: Tick, joins: boolean) => boolean
   onClefMove?: (staff: StaffId, from: number, to: number, joins: boolean) => boolean
   onSectionMove?: (section: number, to: number, joins: boolean) => boolean
+  onCopyTo?: (tick: Tick, layer: NoteLayer) => void
   draft: Draft
   caret: Tick | null
   playhead?: { readonly tick: Tick; readonly clock: () => Tick | null } | null
@@ -244,6 +246,7 @@ export function ScoreSheet({
         onSyllableMove={onSyllableMove}
         onClefMove={onClefMove}
         onSectionMove={onSectionMove}
+        onCopyTo={onCopyTo}
         gap={gap}
         marks={marks}
         {...(scale === undefined ? {} : { scale })}

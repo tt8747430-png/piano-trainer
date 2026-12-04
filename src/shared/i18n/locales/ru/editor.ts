@@ -608,6 +608,8 @@ export const editor: LocaleResources['editor'] = {
     intervalDown: 'Добавить ноту на секунду — октаву ниже',
     length: 'Укоротить или удлинить ноту или выбранную лигу, вилку или октавную линию',
     markStep: 'Сдвинуть выбранный знак к предыдущей или следующей ноте',
+    copyTo: 'Скопировать выбранные ноты туда, где щёлкнете',
+    click: 'Щелчок',
     delete: 'Удалить',
     chord: 'Ввести обозначение аккорда',
     lyrics: 'Ввести текст',
@@ -669,6 +671,7 @@ export const editor: LocaleResources['editor'] = {
       hairpin: 'Вилка',
       pedal: 'Педаль',
       fingering: 'Аппликатура',
+      tie: 'Связующая лига',
     },
   },
   example: {

@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
-import { staffLayer, type Layer } from '@/features/score-editor'
+import { staffLayer, TUPLET_WORDS, type Layer, type NoteLayer } from '@/features/score-editor'
 import { hasFinePointer } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
@@ -93,6 +93,7 @@ export function LineOverlay({
   onSyllableMove,
   onClefMove,
   onSectionMove,
+  onCopyTo,
   gap,
   field = null,
   fieldAnchor,
@@ -114,6 +115,7 @@ export function LineOverlay({
   onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
   onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
+  onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
   gap: number
   layout: ScoreLayout
   music: TimedMusic
@@ -264,12 +266,10 @@ export function LineOverlay({
     const target = staffLayer(picked.staff)
     const lines = staffOfLayer(layout.staves, target)
     if (!lines) return false
-    onPlace(
-      line.start + picked.tick,
-      target,
-      false,
-      picked.index === undefined ? undefined : picked.midi,
-    )
+    const at = line.start + picked.tick
+    const inChoice =
+      selection !== null && target === layer && at >= selection.from && at < selection.to
+    if (!inChoice) onPlace(at, target, false, picked.index === undefined ? undefined : picked.midi)
     pulled.current = { lines, applied: 0, lengthened: 0 }
     return true
   }
@@ -298,12 +298,28 @@ export function LineOverlay({
         held,
       ),
     reach: onReach,
+    copy: (start, point) => {
+      if (!onCopyTo) return false
+      const written = writeAt(
+        line.bars.findIndex((placed) => placed.start === start),
+        point,
+      )
+      if (!written || written.target === 'chords') return false
+      onCopyTo(written.tick, written.target)
+      return true
+    },
     grab: (_start, point) => grab(point),
     pull,
     stretch: onLengthen ? stretch : undefined,
   })
   const write = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
-    const point = writeAt(index, pointOf(event, index))
+    const at = pointOf(event, index)
+    const head = pickAt(layout, at.x, at.y)
+    if (head && head.index !== undefined && !head.grace) {
+      onPlace(line.start + head.tick, staffLayer(head.staff), false)
+      return
+    }
+    const point = writeAt(index, at)
     if (!point || !onWrite || point.target === 'chords') return
     const lines = staffOfLayer(layout.staves, point.target)
     if (!lines) return
@@ -511,6 +527,36 @@ export function LineOverlay({
               />,
             )}
           </Fragment>
+        )
+      })}
+      {(layout.tuplets ?? []).map((group) => {
+        const name = t('printed.markAt', {
+          mark: t(`tuplets.${TUPLET_WORDS[group.num]}`),
+          bar: barAtTick(line.start + group.from),
+        })
+        const layer = staffLayer(group.staff)
+        return (
+          <button
+            key={`${group.staff} ${group.from}`}
+            type="button"
+            tabIndex={-1}
+            aria-label={name}
+            title={name}
+            data-slot="tuplet-target"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation()
+              onPlace(line.start + group.from, layer, false)
+              onPlace(line.start + group.last, layer, true)
+            }}
+            className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
+            style={{
+              left: group.left - BAR_MARK_REACH,
+              top: group.top - BAR_MARK_REACH,
+              width: group.right - group.left + 2 * BAR_MARK_REACH,
+              height: group.bottom - group.top + 2 * BAR_MARK_REACH,
+            }}
+          />
         )
       })}
       {onChordMove && chordNames ? (

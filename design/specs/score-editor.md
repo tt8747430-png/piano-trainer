@@ -177,7 +177,9 @@ swing.
 ### Will build, one commit each
 
 1. **The mouse drags as the finger does** (built): a note grabbed and dragged up or down moves a diatonic step per half
-   space (Flat's verticalDragPitch, Dorico's pitch drag); a drag begun off a note chooses the bars it crosses.
+   space (Flat's verticalDragPitch, Dorico's pitch drag); a drag begun off a note chooses the bars it crosses. A note
+   inside the selection grabbed drags the whole selection, which stays chosen (Sibelius: "you drag the selection",
+   `DRAG_INTERACTIONS.md` D0.1).
 2. **Every mark a target** (built): each mark the editor writes (dynamic, hairpin, slur, glissando, octave line, expression,
    articulation, fermata, breath, caesura, arpeggio, ornament, tempo change, swing, Roman numeral, text, pedal,
    fingering) carries an id in the engraving naming its staff, beat and kind, and a target over its ink. A click or tap
@@ -246,6 +248,23 @@ swing.
     under the pointer on its line, never onto the section before's start or the next's; the bars it leaves join the
     section before, and the system break where it stood stays, as Join with the previous section keeps it. A tap
     still opens the section's menu, and no menu opens after a drag. One Undo step.
+16. **A tie chosen and taken off** (built; Sibelius's tie selected on the score and toggled off, `EDITING_BY_OBJECT.md`
+    §1.8): each printed tie carries an id naming the note it reaches (`k-<staff>-<tick>-tie<midi>`) and a target over
+    its arc named "Tie, bar 2"; a click or tap chooses it, the caret going to the note it holds, and Delete or
+    Backspace unties it: the held note becomes two notes of that pitch, the second without the first's marks, words
+    or finger. One Undo step; the Tie key ties them again.
+17. **A tuplet chosen by its number** (built; Sibelius's tuplet selected by its number or bracket and deleted with its
+    notes, `EDITING_BY_OBJECT.md` §1.5): each printed tuplet carries an id naming its staff, voice, first beat and count
+    (`tu-<staff>-<voice>-<tick>-<num>`), and its number and bracket a target with 6 around them, named "Triplet, bar 1";
+    a click or tap chooses the tuplet's notes from its first to its last, so the palette's keys act on them, Delete
+    clears them to rests, and the Triplet key takes the tuplet off.
+18. **⌥-click copies the chosen notes there** (built; Sibelius's ⌥-click copy, `EDITING_BY_OBJECT.md` §0 U-COPY,
+    Ref p.208): with notes chosen (or the caret's note), a click with ⌥ held on a staff copies them to the place under
+    the pointer, on that staff, as Paste would (Insert mode pushing the music on), without touching what Copy holds;
+    the copy is chosen, so a second ⌥-click copies it on. One Undo step. Listed in Shortcuts ("⌥ Click").
+19. **A double-click on a note chooses its chord** (built; Sibelius: "Double-click a notehead … selects all notes in
+    the chord", `SELECTION.md` §3, Ref p.834): a double-click writes a note only on an empty place of a staff or a rest;
+    on a printed notehead it chooses the whole chord there, never rewriting the note in the value now chosen.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

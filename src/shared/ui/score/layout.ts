@@ -1,5 +1,5 @@
 import type { Midi, Tick } from '@/shared/lib/music'
-import type { BarMarkKind, SingleStaff, StaffId } from '@/shared/lib/notation'
+import type { BarMarkKind, SingleStaff, StaffId, TupletCount } from '@/shared/lib/notation'
 
 export interface ScoreLayout {
   readonly width: number
@@ -24,6 +24,14 @@ export interface ScoreLayout {
   readonly syllables?: readonly Lyric[]
   readonly marks?: readonly Marked[]
   readonly barMarks?: readonly BarMarked[]
+  readonly tuplets?: readonly Tupleted[]
+}
+
+export interface Tupleted extends Extent {
+  readonly staff: StaffId
+  readonly from: Tick
+  readonly last: Tick
+  readonly num: TupletCount
 }
 
 export interface Extent {

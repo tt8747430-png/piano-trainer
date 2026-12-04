@@ -94,8 +94,39 @@ function unpedal(draft: Draft, tick: Tick): Draft {
   return { ...draft, pedal: pedalLine(draft.pedal.filter((each) => !gone.includes(each))) }
 }
 
+const tiedMidi = (kind: string): number | null => {
+  const midi = /^tie(\d+)$/.exec(kind)?.[1]
+  return midi === undefined ? null : Number(midi)
+}
+
+const holding = (notes: readonly DraftNote[], { tick, kind }: MarkRef): DraftNote | undefined => {
+  const midi = tiedMidi(kind)
+  return notes.find(
+    (n) => n.midi === midi && n.startTick < tick && tick < n.startTick + n.durationTicks,
+  )
+}
+
+function untie(draft: Draft, ref: MarkRef): Draft {
+  const notes = notesOf(draft, ref.layer)
+  const held = holding(notes, ref)
+  if (!held) return draft
+  const { marks: _marks, lyrics: _lyrics, finger: _finger, ...plain } = held
+  const end = held.startTick + held.durationTicks
+  return withNotes(draft, ref.layer, [
+    ...notes.filter((n) => n !== held),
+    { ...held, durationTicks: ref.tick - held.startTick },
+    { ...plain, startTick: ref.tick, durationTicks: end - ref.tick },
+  ])
+}
+
+export const markAnchor = (draft: Draft, ref: MarkRef): Tick =>
+  tiedMidi(ref.kind) === null
+    ? ref.tick
+    : (holding(notesOf(draft, ref.layer), ref)?.startTick ?? ref.tick)
+
 export function unmark(draft: Draft, { layer, tick, kind }: MarkRef): Draft {
   if (kind === 'pedal') return unpedal(draft, tick)
+  if (tiedMidi(kind) !== null) return untie(draft, { layer, tick, kind })
   const notes = notesOf(draft, layer)
   if (kind === 'slur' || kind === 'hairpin') {
     const end =

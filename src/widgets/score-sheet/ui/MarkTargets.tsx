@@ -50,6 +50,7 @@ export function MarkTargets({
     const articulation = articulationOf(kind)
     if (articulation) return t(`marks.${articulation}`)
     if (kind.startsWith('finger')) return t('printed.mark.fingering')
+    if (kind.startsWith('tie')) return t('printed.mark.tie')
     switch (kind) {
       case 'dynamic':
       case 'expression':

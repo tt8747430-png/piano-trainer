@@ -604,6 +604,8 @@ export const editor = {
     intervalDown: 'Add a note a 2nd to an octave below',
     length: 'Shorten or lengthen the note, or the chosen slur, hairpin or octave line',
     markStep: 'Move the chosen mark to the previous or next note',
+    copyTo: 'Copy the chosen notes to where you click',
+    click: 'Click',
     delete: 'Delete',
     chord: 'Enter a chord symbol',
     lyrics: 'Enter lyrics',
@@ -663,6 +665,7 @@ export const editor = {
       hairpin: 'Hairpin',
       pedal: 'Pedal',
       fingering: 'Fingering',
+      tie: 'Tie',
     },
   },
   example: {

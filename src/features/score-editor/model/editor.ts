@@ -4,7 +4,7 @@ import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
-import { clipEdited, repeated } from './clip-edits'
+import { clipEdited, copiedTo, repeated } from './clip-edits'
 import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
 import { chordNoteStep } from './chord-note'
 import { deleteChord, movedChord } from './chords'
@@ -17,7 +17,7 @@ import { editedInVoice } from './voices'
 import { lineOver, lineSpan } from './lines'
 import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
-import { lineEndOf, markStep, moveMark, stretchMark, unmark } from './mark-edits'
+import { lineEndOf, markAnchor, markStep, moveMark, stretchMark, unmark } from './mark-edits'
 import {
   backFrom,
   deleteNotes,
@@ -140,7 +140,7 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
       { ...state, mark: null },
       {
         type: 'place',
-        tick: action.mark.tick,
+        tick: markAnchor(state.draft, action.mark),
         layer: action.mark.layer,
       },
     )
@@ -547,6 +547,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return clipEdited(state, action.edit)
     case 'repeat':
       return repeated(state)
+    case 'copyTo':
+      return copiedTo(state, action.tick, action.layer)
     case 'barMarks':
       return commit(state, markBars(draft, chosenBars(state), action.choice))
     case 'clef':
