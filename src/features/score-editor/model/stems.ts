@@ -1,7 +1,9 @@
-import { LETTERS, topLineStep, writtenShift, type StemSide } from '@/shared/lib/music'
+import { LETTERS, ON_THE_NOTE, topLineStep, writtenShift, type StemSide } from '@/shared/lib/music'
+import { spellNotes } from './chosen'
 import { clefAt } from './clefs'
 import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
 import { isAt, notesOf, withNotes, type Where } from './notes'
+import type { EditorState } from './state'
 import { barAt } from './timeline'
 
 const staffStep = (n: DraftNote): number => {
@@ -50,4 +52,16 @@ export function flipStems(draft: Draft, layer: NoteLayer, where: Where): Draft {
       return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
     }),
   )
+}
+
+export function flippable(state: EditorState): boolean {
+  const { mark } = state
+  if (mark)
+    return (
+      mark.curve !== undefined &&
+      (mark.kind === 'slur' ||
+        /^tie\d+$/.test(mark.kind) ||
+        ON_THE_NOTE.some((each) => each === mark.kind))
+    )
+  return spellNotes(state).length > 0
 }

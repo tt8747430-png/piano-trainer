@@ -311,6 +311,11 @@ swing.
     chord popover the same): in the chord field Space writes the chord and goes to the next beat, ⇧Space the beat
     before, Tab the next bar's first beat, ⇧Tab the bar before; in the lyrics field ⇧Space goes back a note as Space
     goes on.
+31. **Flip in the palette** (Flat keeps flip in its slur and tie tools, `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.4 "flip tie;
+    slur placement Auto / Above / Below"): Articulations carries Flip after Slur, the up-and-down glyph, named "Flip"
+    with ⇧X in its tooltip; it does what ⇧X does (items 22 and 27–29), so the phone, with no keyboard, turns a stem,
+    slur, tie or articulation too. Greyed, "Choose a note, slur, tie or articulation.", when nothing chosen can flip.
+    Drawn on the Editor boards (canvas v987).
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

@@ -86,6 +86,7 @@ export {
   verseCount,
 } from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
+export { flippable } from './model/stems'
 export { transpose, type TransposeApplies } from './model/settings'
 export { firstLine } from './model/first-line'
 export { draftChanges, recordMoment, type DraftChanges } from './model/moments'
