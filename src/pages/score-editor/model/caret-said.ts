@@ -10,7 +10,15 @@ import {
   type EditMode,
   type EditorState,
 } from '@/features/score-editor'
-import { barNumber, printedChord, TICKS_PER_BEAT, writtenName, type Tick } from '@/shared/lib/music'
+import {
+  barNumber,
+  nameChords,
+  printedChord,
+  printedSymbol,
+  TICKS_PER_BEAT,
+  writtenName,
+  type Tick,
+} from '@/shared/lib/music'
 import type { Duration } from '@/shared/lib/notation'
 
 interface Place {
@@ -24,6 +32,7 @@ type CaretPlace =
       readonly kind: 'notes'
       readonly what: string
       readonly value: Duration | null
+      readonly harmony?: string
     })
   | (Place & { readonly kind: 'at' | 'held' | 'rest' | 'grace'; readonly what: string })
   | (Place & { readonly kind: 'noChord' })
@@ -76,7 +85,10 @@ function placeSaid(
   if (first) {
     const same = notes.every((n) => n.durationTicks === first.durationTicks)
     const value = same ? valueOf(first.durationTicks, draft.meter) : null
-    return { kind: 'notes', ...at, what: names(notes), value }
+    const found =
+      notes === all ? nameChords(all.map((n) => n.midi).sort((a, b) => a - b))[0] : undefined
+    const harmony = found ? { harmony: printedSymbol(found.symbol) } : {}
+    return { kind: 'notes', ...at, what: names(notes), value, ...harmony }
   }
   const held = notesOf(draft, layer).filter(
     (n) => n.startTick < caret && n.startTick + n.durationTicks > caret,

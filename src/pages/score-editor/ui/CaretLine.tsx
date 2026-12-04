@@ -23,9 +23,10 @@ export function CaretLine() {
     if (said.kind === 'noChord') return t('caret.noChord', { bar: said.bar, beat: said.beat })
     const { bar, beat, what } = said
     if (said.kind !== 'notes') return t(`caret.${said.kind}`, { bar, beat, what })
-    return said.value
+    const notes = said.value
       ? t('caret.notes', { bar, beat, what, value: valueWord(said.value) })
       : t('caret.at', { bar, beat, what })
+    return said.harmony ? `${notes} · ${said.harmony}` : notes
   })()
   const { field } = view
   const part =

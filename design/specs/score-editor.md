@@ -335,6 +335,10 @@ swing.
     with the caret on a chord symbol, ⇧J or the Enharmonic spelling key in Pitch respells its root as a note's
     spelling is turned (C♯7 to D♭7, C to B♯, back again), an altered bass with it (D♭/A♭ to C♯/G♯); the key is on
     there as with a note chosen. One Undo step.
+35. **The caret's chord named** (Sibelius's status bar, "harmony of the selected notes, shown as a chord symbol",
+    `SELECTION.md` §9): the caret's spoken line ends with the chord its notes make, read by the Chord finder's naming,
+    "Right hand · Bar 2, beat 2 · G3 B3 D4 F4 quarter · G7"; one note of the chord chosen, or fewer than three tones,
+    names none.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
