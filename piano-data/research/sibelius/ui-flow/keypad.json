@@ -1,0 +1,1182 @@
+{
+ "source": "Sibelius 26.8.0.12116 (hybrid/resizable Keypad); citation Reference p.N = printed page, PDF = N+56",
+ "grid": {
+  "rows": [
+   [
+    "Clear",
+    "=",
+    "/",
+    "*"
+   ],
+   [
+    "7",
+    "8",
+    "9",
+    "-"
+   ],
+   [
+    "4",
+    "5",
+    "6",
+    "+"
+   ],
+   [
+    "1",
+    "2",
+    "3",
+    "Enter"
+   ],
+   [
+    "0",
+    "."
+   ]
+  ],
+  "note": "exact: mirrors the Mac numeric keypad (Reference p.235). 0 is double width; Enter is double height (inferred from standard numpad shape, matches images p.237)."
+ },
+ "chrome": {
+  "topBar": [
+   "Delete",
+   "Undo",
+   "Redo"
+  ],
+  "tabs": [
+   "Common notes",
+   "More notes",
+   "Beams/tremolos",
+   "Articulations",
+   "Jazz Articulations",
+   "Accidentals"
+  ],
+  "bottomRow": [
+   {
+    "label": "Voice 1",
+    "color": "Blue"
+   },
+   {
+    "label": "Voice 2",
+    "color": "Green"
+   },
+   {
+    "label": "Voice 3",
+    "color": "Orange"
+   },
+   {
+    "label": "Voice 4",
+    "color": "Pink"
+   },
+   {
+    "label": "All",
+    "color": "Light Blue"
+   }
+  ],
+  "source": "exact: tabs/voices Reference pp.236–241; top-bar buttons from binary keypad resource strings (inferred order)"
+ },
+ "behaviours": [
+  {
+   "item": "Selection reflects state",
+   "detail": "buttons of the selected note light up; tabs of other layouts light blue if the note has properties on them",
+   "ref": "Reference p.239",
+   "tag": "exact"
+  },
+  {
+   "item": "Toggle",
+   "detail": "clicking or pressing a key toggles the property on the selection",
+   "ref": "Reference p.239",
+   "tag": "exact"
+  },
+  {
+   "item": "Voice colour highlight",
+   "detail": "keypad selections highlight in the colour of the voice being edited",
+   "ref": "Reference p.242",
+   "tag": "exact"
+  },
+  {
+   "item": "Layout switching",
+   "detail": "tabs; F7–F12; + next layout; – or F7 first layout (– / + act as layout keys only via keyboard on layouts 1–2, where the mouse buttons are Pitch Correction / Chord Input)",
+   "ref": "Reference pp.238–239",
+   "tag": "exact"
+  },
+  {
+   "item": "0 key",
+   "detail": "\"non-things\": rests or remove articulations/accidentals",
+   "ref": "Reference p.239",
+   "tag": "exact"
+  },
+  {
+   "item": "Pitch Correction Tool",
+   "detail": "press-and-drag: up raise, down lower, left flatten, right sharpen; Option-drag left/right = quarter-tone",
+   "ref": "Reference p.240",
+   "tag": "exact"
+  },
+  {
+   "item": "Chord Input Tool",
+   "detail": "click adds a third above; press-and-drag as Pitch Correction to choose the added pitch",
+   "ref": "Reference pp.240–241",
+   "tag": "exact"
+  },
+  {
+   "item": "Resizable",
+   "detail": "drag edges/corners; double-click title bar resets; commands keypad_larger / keypad_smaller / keypad_default_size",
+   "ref": "Reference p.243",
+   "tag": "exact"
+  },
+  {
+   "item": "Floating Keypad button",
+   "detail": "Minimize Keypad button collapses the panel to a draggable floating button; Preferences > Display > Minimize Keypad to floating button",
+   "ref": "Reference pp.235–236",
+   "tag": "exact"
+  },
+  {
+   "item": "Alternative arrangement",
+   "detail": "Preferences > Note Input > \"To enter a quarter note (crotchet) type\" = 5 on Keypad (Finale-style: 128th…breve on one layout). Exact key map not documented.",
+   "ref": "Reference p.242",
+   "tag": "exact (option), mapping not documented"
+  },
+  {
+   "item": "Tier greying",
+   "detail": "features not in the licensed tier (First/Artist) are greyed on the keypad (e.g. stemlets, feathered beams)",
+   "ref": "Reference p.236 images",
+   "tag": "inferred from images"
+  },
+  {
+   "item": "Feature flags",
+   "detail": "/Sibelius/Application/HybridKeypad, LegacyKeypad, ResizableKeypad, KeypadCustomArticulations, KeypadSwipeNoteInput; View > Panels > Legacy Keypad exists",
+   "ref": "binary strings",
+   "tag": "exact strings, behaviour inferred"
+  }
+ ],
+ "layouts": [
+  {
+   "layout": 1,
+   "name": "Common notes",
+   "shortcut": "F7",
+   "tabCommand": "keypad_palette1",
+   "commandCategory": 21,
+   "source": "exact: key contents from Reference pp.237–239 keypad images + binary icon/command order; display names from the binary string table",
+   "keys": [
+    {
+     "macKey": "Clear",
+     "windowsKey": "NumLock (Windows: not used)",
+     "positionCommand": null,
+     "content": "Escape / deselect",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": "=",
+     "windowsKey": "/",
+     "positionCommand": "keypad_/(windows)_=(mac)",
+     "content": "Accent",
+     "keyword": "accent",
+     "commandId": 392,
+     "comm": "COMM_ACCENT"
+    },
+    {
+     "macKey": "/",
+     "windowsKey": "*",
+     "positionCommand": "keypad_*(windows)_/(mac)",
+     "content": "Staccato",
+     "keyword": "staccato",
+     "commandId": 393,
+     "comm": "COMM_STACCATO"
+    },
+    {
+     "macKey": "*",
+     "windowsKey": "-",
+     "positionCommand": "keypad_-(windows)_*(mac)",
+     "content": "Tenuto",
+     "keyword": "tenuto",
+     "commandId": 394,
+     "comm": "COMM_TENUTO"
+    },
+    {
+     "macKey": "7",
+     "windowsKey": "7",
+     "positionCommand": "keypad7",
+     "content": "Natural",
+     "keyword": "natural",
+     "commandId": 405,
+     "comm": "COMM_NATURAL"
+    },
+    {
+     "macKey": "8",
+     "windowsKey": "8",
+     "positionCommand": "keypad8",
+     "content": "Sharp",
+     "keyword": "sharp",
+     "commandId": 406,
+     "comm": "COMM_SHARP"
+    },
+    {
+     "macKey": "9",
+     "windowsKey": "9",
+     "positionCommand": "keypad9",
+     "content": "Flat",
+     "keyword": "flat",
+     "commandId": 404,
+     "comm": "COMM_FLAT"
+    },
+    {
+     "macKey": "-",
+     "windowsKey": "- (Mac only, COMM_NUMPADMAC)",
+     "positionCommand": "keypad_-(mac)",
+     "content": "Pitch Correction Tool (keyboard: First keypad layout)",
+     "keyword": "keypad_pitchcorrect",
+     "commandId": 492,
+     "comm": "COMM_PITCH_CORRECTION_KEYPAD_DRAG"
+    },
+    {
+     "macKey": "4",
+     "windowsKey": "4",
+     "positionCommand": "keypad4",
+     "content": "Quarter note (crotchet)",
+     "keyword": "quarter_note",
+     "commandId": 416,
+     "comm": "COMM_CROTCHET"
+    },
+    {
+     "macKey": "5",
+     "windowsKey": "5",
+     "positionCommand": "keypad5",
+     "content": "Half note (minim)",
+     "keyword": "half_note",
+     "commandId": 417,
+     "comm": "COMM_MINIM"
+    },
+    {
+     "macKey": "6",
+     "windowsKey": "6",
+     "positionCommand": "keypad6",
+     "content": "Whole note (semibreve)",
+     "keyword": "whole_note",
+     "commandId": 418,
+     "comm": "COMM_SEMIBREVE"
+    },
+    {
+     "macKey": "+",
+     "windowsKey": "+",
+     "positionCommand": "keypad_+",
+     "content": "Chord Input Tool (keyboard: Next keypad layout)",
+     "keyword": "keypad_chordtool",
+     "commandId": 491,
+     "comm": "COMM_KEYPAD_CHORD_NOTE_ADDER"
+    },
+    {
+     "macKey": "1",
+     "windowsKey": "1",
+     "positionCommand": "keypad1",
+     "content": "32nd note (demisemiquaver)",
+     "keyword": "32nd_note",
+     "commandId": 420,
+     "comm": "COMM_DEMISEMIQUAVER"
+    },
+    {
+     "macKey": "2",
+     "windowsKey": "2",
+     "positionCommand": "keypad2",
+     "content": "16th note (semiquaver)",
+     "keyword": "16th_note",
+     "commandId": 419,
+     "comm": "COMM_SEMIQUAVER"
+    },
+    {
+     "macKey": "3",
+     "windowsKey": "3",
+     "positionCommand": "keypad3",
+     "content": "Eighth note (quaver)",
+     "keyword": "8th_note",
+     "commandId": 421,
+     "comm": "COMM_QUAVER"
+    },
+    {
+     "macKey": "Enter",
+     "windowsKey": "Enter",
+     "positionCommand": "keypad_enter",
+     "content": "Tie",
+     "keyword": "tie",
+     "commandId": 457,
+     "comm": "COMM_TIE"
+    },
+    {
+     "macKey": "0",
+     "windowsKey": "0",
+     "positionCommand": "keypad0",
+     "content": "Rest",
+     "keyword": "rest",
+     "commandId": 446,
+     "comm": "COMM_REST"
+    },
+    {
+     "macKey": ".",
+     "windowsKey": ".",
+     "positionCommand": "keypad_.",
+     "content": "Rhythm dot",
+     "keyword": "rhythm_dot",
+     "commandId": 426,
+     "comm": "COMM_DOT"
+    }
+   ]
+  },
+  {
+   "layout": 2,
+   "name": "More notes",
+   "shortcut": "F8",
+   "tabCommand": "keypad_palette2",
+   "commandCategory": 22,
+   "source": "exact: key contents from Reference pp.237–239 keypad images + binary icon/command order; display names from the binary string table",
+   "keys": [
+    {
+     "macKey": "Clear",
+     "windowsKey": "NumLock (Windows: not used)",
+     "positionCommand": null,
+     "content": "Escape / deselect",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": "=",
+     "windowsKey": "/",
+     "positionCommand": "keypad_/(windows)_=(mac)",
+     "content": "Appoggiatura",
+     "keyword": "appoggiatura",
+     "commandId": 981,
+     "comm": "COMM_APPOGGIATURA"
+    },
+    {
+     "macKey": "/",
+     "windowsKey": "*",
+     "positionCommand": "keypad_*(windows)_/(mac)",
+     "content": "Acciaccatura",
+     "keyword": "acciacatura",
+     "commandId": 982,
+     "comm": "COMM_ACCIACATURA"
+    },
+    {
+     "macKey": "*",
+     "windowsKey": "-",
+     "positionCommand": "keypad_-(windows)_*(mac)",
+     "content": "Pre-bend note",
+     "keyword": "prebend_note",
+     "commandId": 463,
+     "comm": "COMM_PREBEND"
+    },
+    {
+     "macKey": "7",
+     "windowsKey": "7",
+     "positionCommand": "keypad7",
+     "content": "512th note",
+     "keyword": "512th_note",
+     "commandId": 449,
+     "comm": "COMM_512THNOTELENGTH"
+    },
+    {
+     "macKey": "8",
+     "windowsKey": "8",
+     "positionCommand": "keypad8",
+     "content": "Double whole note (breve)",
+     "keyword": "double_whole_note",
+     "commandId": 424,
+     "comm": "COMM_BREVE"
+    },
+    {
+     "macKey": "9",
+     "windowsKey": "9",
+     "positionCommand": "keypad9",
+     "content": "Long",
+     "keyword": "long",
+     "commandId": 425,
+     "comm": "COMM_LONG"
+    },
+    {
+     "macKey": "-",
+     "windowsKey": "- (Mac only, COMM_NUMPADMAC)",
+     "positionCommand": "keypad_-(mac)",
+     "content": "Pitch Correction Tool (keyboard: First keypad layout)",
+     "keyword": "keypad_pitchcorrect",
+     "commandId": 492,
+     "comm": "COMM_PITCH_CORRECTION_KEYPAD_DRAG"
+    },
+    {
+     "macKey": "4",
+     "windowsKey": "4",
+     "positionCommand": "keypad4",
+     "content": "64th note (hemidemisemiquaver)",
+     "keyword": "64th_note",
+     "commandId": 423,
+     "comm": "COMM_HEMIDEMISEMIQUAVER"
+    },
+    {
+     "macKey": "5",
+     "windowsKey": "5",
+     "positionCommand": "keypad5",
+     "content": "128th note",
+     "keyword": "128th_note",
+     "commandId": 422,
+     "comm": "COMM_SEMIHEMIDEMISEMIQUAVER"
+    },
+    {
+     "macKey": "6",
+     "windowsKey": "6",
+     "positionCommand": "keypad6",
+     "content": "256th note",
+     "keyword": "256th_note",
+     "commandId": 448,
+     "comm": "COMM_256THNOTELENGTH"
+    },
+    {
+     "macKey": "+",
+     "windowsKey": "+",
+     "positionCommand": "keypad_+",
+     "content": "Chord Input Tool (keyboard: Next keypad layout)",
+     "keyword": "keypad_chordtool",
+     "commandId": 491,
+     "comm": "COMM_KEYPAD_CHORD_NOTE_ADDER"
+    },
+    {
+     "macKey": "1",
+     "windowsKey": "1",
+     "positionCommand": "keypad1",
+     "content": "Bracket notehead",
+     "keyword": "bracket_notehead",
+     "commandId": 462,
+     "comm": "COMM_NOTEBRACKET"
+    },
+    {
+     "macKey": "2",
+     "windowsKey": "2",
+     "positionCommand": "keypad2",
+     "content": "Double dot",
+     "keyword": "double_dot",
+     "commandId": 427,
+     "comm": "COMM_DOUBLEDOT"
+    },
+    {
+     "macKey": "3",
+     "windowsKey": "3",
+     "positionCommand": "keypad3",
+     "content": "Triple dot",
+     "keyword": "triple_dot",
+     "commandId": 428,
+     "comm": "COMM_TRIPLEDOT"
+    },
+    {
+     "macKey": "Enter",
+     "windowsKey": "Enter",
+     "positionCommand": "keypad_enter",
+     "content": "Cue size (on/off)",
+     "keyword": "toggle_cue_size",
+     "commandId": 447,
+     "comm": "COMM_TOGGLECUESIZE"
+    },
+    {
+     "macKey": "0",
+     "windowsKey": "0",
+     "positionCommand": "keypad0",
+     "content": "Bar Rest",
+     "keyword": "bar_rest",
+     "commandId": 369,
+     "comm": "COMM_BARREST"
+    },
+    {
+     "macKey": ".",
+     "windowsKey": ".",
+     "positionCommand": "keypad_.",
+     "content": "Slide",
+     "keyword": "slide",
+     "commandId": 461,
+     "comm": "COMM_SLIDE"
+    }
+   ]
+  },
+  {
+   "layout": 3,
+   "name": "Beams/tremolos",
+   "shortcut": "F9",
+   "tabCommand": "keypad_palette3",
+   "commandCategory": 18,
+   "source": "exact: key contents from Reference pp.237–239 keypad images + binary icon/command order; display names from the binary string table",
+   "keys": [
+    {
+     "macKey": "Clear",
+     "windowsKey": "NumLock (Windows: not used)",
+     "positionCommand": null,
+     "content": "Escape / deselect",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": "=",
+     "windowsKey": "/",
+     "positionCommand": "keypad_/(windows)_=(mac)",
+     "content": "Start secondary beam",
+     "keyword": "start_sub_beam",
+     "commandId": 434,
+     "comm": "COMM_STARTSUBBEAM"
+    },
+    {
+     "macKey": "/",
+     "windowsKey": "*",
+     "positionCommand": "keypad_*(windows)_/(mac)",
+     "content": "No beam",
+     "keyword": "no_beam",
+     "commandId": 438,
+     "comm": "COMM_NOBEAM"
+    },
+    {
+     "macKey": "*",
+     "windowsKey": "-",
+     "positionCommand": "keypad_-(windows)_*(mac)",
+     "content": "Stemlet",
+     "keyword": "stemlet",
+     "commandId": 3293,
+     "comm": "COMM_STEMLET"
+    },
+    {
+     "macKey": "7",
+     "windowsKey": "7",
+     "positionCommand": "keypad7",
+     "content": "Start beam",
+     "keyword": "start_beam",
+     "commandId": 435,
+     "comm": "COMM_STARTBEAM"
+    },
+    {
+     "macKey": "8",
+     "windowsKey": "8",
+     "positionCommand": "keypad8",
+     "content": "Middle of beam",
+     "keyword": "mid_beam",
+     "commandId": 436,
+     "comm": "COMM_MIDBEAM"
+    },
+    {
+     "macKey": "9",
+     "windowsKey": "9",
+     "positionCommand": "keypad9",
+     "content": "End beam",
+     "keyword": "end_beam",
+     "commandId": 437,
+     "comm": "COMM_ENDBEAM"
+    },
+    {
+     "macKey": "-",
+     "windowsKey": "- (Mac only, COMM_NUMPADMAC)",
+     "positionCommand": "keypad_-(mac)",
+     "content": "First keypad layout",
+     "keyword": "keypad_first_layout",
+     "commandId": 389,
+     "comm": "COMM_PALETTECHANGE_1"
+    },
+    {
+     "macKey": "4",
+     "windowsKey": "4",
+     "positionCommand": "keypad4",
+     "content": "16 tremolos",
+     "keyword": "16_tremolos",
+     "commandId": 443,
+     "comm": "COMM_TREMOLO4"
+    },
+    {
+     "macKey": "5",
+     "windowsKey": "5",
+     "positionCommand": "keypad5",
+     "content": "32 tremolos",
+     "keyword": "32_tremolos",
+     "commandId": 444,
+     "comm": "COMM_TREMOLO5"
+    },
+    {
+     "macKey": "6",
+     "windowsKey": "6",
+     "positionCommand": "keypad6",
+     "content": "Buzz roll (Z on stem)",
+     "keyword": "buzz_roll",
+     "commandId": 445,
+     "comm": "COMM_ZSTEM"
+    },
+    {
+     "macKey": "+",
+     "windowsKey": "+",
+     "positionCommand": "keypad_+",
+     "content": "Next keypad layout",
+     "keyword": "keypad_next_layout",
+     "commandId": 390,
+     "comm": "COMM_PALETTECHANGE_NEXT"
+    },
+    {
+     "macKey": "1",
+     "windowsKey": "1",
+     "positionCommand": "keypad1",
+     "content": "2 tremolos",
+     "keyword": "2_tremolos",
+     "commandId": 440,
+     "comm": "COMM_TREMOLO1"
+    },
+    {
+     "macKey": "2",
+     "windowsKey": "2",
+     "positionCommand": "keypad2",
+     "content": "4 tremolos",
+     "keyword": "4_tremolos",
+     "commandId": 441,
+     "comm": "COMM_TREMOLO2"
+    },
+    {
+     "macKey": "3",
+     "windowsKey": "3",
+     "positionCommand": "keypad3",
+     "content": "8 tremolos",
+     "keyword": "8_tremolos",
+     "commandId": 442,
+     "comm": "COMM_TREMOLO3"
+    },
+    {
+     "macKey": "Enter",
+     "windowsKey": "Enter",
+     "positionCommand": "keypad_enter",
+     "content": "Tremolo with next note",
+     "keyword": "tremolo_with_next_note",
+     "commandId": 439,
+     "comm": "COMM_DOUBLETREMOLO"
+    },
+    {
+     "macKey": "0",
+     "windowsKey": "0",
+     "positionCommand": "keypad0",
+     "content": "Feathered beam accel.",
+     "keyword": "feathered_beam_accel",
+     "commandId": 3304,
+     "comm": "COMM_FEATHERED_BEAM_ACCEL"
+    },
+    {
+     "macKey": ".",
+     "windowsKey": ".",
+     "positionCommand": "keypad_.",
+     "content": "Feathered beam rit.",
+     "keyword": "feathered_beam_rit",
+     "commandId": 3305,
+     "comm": "COMM_FEATHERED_BEAM_RIT"
+    }
+   ]
+  },
+  {
+   "layout": 4,
+   "name": "Articulations",
+   "shortcut": "F10",
+   "tabCommand": "keypad_palette4",
+   "commandCategory": 19,
+   "source": "exact: key contents from Reference pp.237–239 keypad images + binary icon/command order; display names from the binary string table",
+   "keys": [
+    {
+     "macKey": "Clear",
+     "windowsKey": "NumLock (Windows: not used)",
+     "positionCommand": null,
+     "content": "Escape / deselect",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": "=",
+     "windowsKey": "/",
+     "positionCommand": "keypad_/(windows)_=(mac)",
+     "content": "Custom articulation 1 (blank by default)",
+     "keyword": "custom_articulation1",
+     "commandId": 458,
+     "comm": "COMM_CUSTOMARTIC1"
+    },
+    {
+     "macKey": "/",
+     "windowsKey": "*",
+     "positionCommand": "keypad_*(windows)_/(mac)",
+     "content": "Custom articulation 2 (blank by default)",
+     "keyword": "custom_articulation2",
+     "commandId": 459,
+     "comm": "COMM_CUSTOMARTIC2"
+    },
+    {
+     "macKey": "*",
+     "windowsKey": "-",
+     "positionCommand": "keypad_-(windows)_*(mac)",
+     "content": "Custom articulation 3 (blank by default)",
+     "keyword": "custom_articulation3",
+     "commandId": 460,
+     "comm": "COMM_CUSTOMARTIC3"
+    },
+    {
+     "macKey": "7",
+     "windowsKey": "7",
+     "positionCommand": "keypad7",
+     "content": "Wedge",
+     "keyword": "wedge",
+     "commandId": 395,
+     "comm": "COMM_WEDGE"
+    },
+    {
+     "macKey": "8",
+     "windowsKey": "8",
+     "positionCommand": "keypad8",
+     "content": "Marcato",
+     "keyword": "marcato",
+     "commandId": 396,
+     "comm": "COMM_MARCATO"
+    },
+    {
+     "macKey": "9",
+     "windowsKey": "9",
+     "positionCommand": "keypad9",
+     "content": "Staccatissimo",
+     "keyword": "staccatissimo",
+     "commandId": 397,
+     "comm": "COMM_STACCATISSIMO"
+    },
+    {
+     "macKey": "-",
+     "windowsKey": "- (Mac only, COMM_NUMPADMAC)",
+     "positionCommand": "keypad_-(mac)",
+     "content": "First keypad layout",
+     "keyword": "keypad_first_layout",
+     "commandId": 389,
+     "comm": "COMM_PALETTECHANGE_1"
+    },
+    {
+     "macKey": "4",
+     "windowsKey": "4",
+     "positionCommand": "keypad4",
+     "content": "Plus",
+     "keyword": "plus",
+     "commandId": 398,
+     "comm": "COMM_PLUS"
+    },
+    {
+     "macKey": "5",
+     "windowsKey": "5",
+     "positionCommand": "keypad5",
+     "content": "Up-bow",
+     "keyword": "upbow",
+     "commandId": 399,
+     "comm": "COMM_UPBOW"
+    },
+    {
+     "macKey": "6",
+     "windowsKey": "6",
+     "positionCommand": "keypad6",
+     "content": "Down-bow",
+     "keyword": "downbow",
+     "commandId": 400,
+     "comm": "COMM_DOWNBOW"
+    },
+    {
+     "macKey": "+",
+     "windowsKey": "+",
+     "positionCommand": "keypad_+",
+     "content": "Next keypad layout",
+     "keyword": "keypad_next_layout",
+     "commandId": 390,
+     "comm": "COMM_PALETTECHANGE_NEXT"
+    },
+    {
+     "macKey": "1",
+     "windowsKey": "1",
+     "positionCommand": "keypad1",
+     "content": "Fermata (pause)",
+     "keyword": "pause",
+     "commandId": 391,
+     "comm": "COMM_PAUSE"
+    },
+    {
+     "macKey": "2",
+     "windowsKey": "2",
+     "positionCommand": "keypad2",
+     "content": "Tri-pause",
+     "keyword": "tripause",
+     "commandId": 401,
+     "comm": "COMM_TRIPAUSE"
+    },
+    {
+     "macKey": "3",
+     "windowsKey": "3",
+     "positionCommand": "keypad3",
+     "content": "Square pause",
+     "keyword": "squarepause",
+     "commandId": 402,
+     "comm": "COMM_SQUAREPAUSE"
+    },
+    {
+     "macKey": "Enter",
+     "windowsKey": "Enter",
+     "positionCommand": "keypad_enter",
+     "content": "Tie Into",
+     "keyword": "tie_into",
+     "commandId": 932,
+     "comm": "COMM_TIEINTO"
+    },
+    {
+     "macKey": "0",
+     "windowsKey": "0",
+     "positionCommand": "keypad0",
+     "content": "Remove articulations",
+     "keyword": "remove_articulation",
+     "commandId": 450,
+     "comm": "COMM_NOARTICULATION"
+    },
+    {
+     "macKey": ".",
+     "windowsKey": ".",
+     "positionCommand": "keypad_.",
+     "content": "Harmonic circle",
+     "keyword": "harmonic_circle",
+     "commandId": 403,
+     "comm": "COMM_HARMONICCIRCLE"
+    }
+   ]
+  },
+  {
+   "layout": 5,
+   "name": "Jazz Articulations",
+   "shortcut": "F11",
+   "tabCommand": "keypad_palette5",
+   "commandCategory": 32,
+   "source": "exact: key contents from Reference pp.237–239 keypad images + binary icon/command order; display names from the binary string table",
+   "keys": [
+    {
+     "macKey": "Clear",
+     "windowsKey": "NumLock (Windows: not used)",
+     "positionCommand": null,
+     "content": "Escape / deselect",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": "=",
+     "windowsKey": "/",
+     "positionCommand": "keypad_/(windows)_=(mac)",
+     "content": "Arpeggio",
+     "keyword": "arpeggio",
+     "commandId": 3288,
+     "comm": "COMM_NORMAL_ARPEGGIO"
+    },
+    {
+     "macKey": "/",
+     "windowsKey": "*",
+     "positionCommand": "keypad_*(windows)_/(mac)",
+     "content": "Arpeggio Up",
+     "keyword": "arpeggio_up",
+     "commandId": 3289,
+     "comm": "COMM_UP_ARPEGGIO"
+    },
+    {
+     "macKey": "*",
+     "windowsKey": "-",
+     "positionCommand": "keypad_-(windows)_*(mac)",
+     "content": "Arpeggio Down",
+     "keyword": "arpeggio_down",
+     "commandId": 3290,
+     "comm": "COMM_DOWN_ARPEGGIO"
+    },
+    {
+     "macKey": "7",
+     "windowsKey": "7",
+     "positionCommand": "keypad7",
+     "content": "Scoop",
+     "keyword": "scoop",
+     "commandId": 3284,
+     "comm": "COMM_SCOOP"
+    },
+    {
+     "macKey": "8",
+     "windowsKey": "8",
+     "positionCommand": "keypad8",
+     "content": "Fall",
+     "keyword": "fall",
+     "commandId": 3285,
+     "comm": "COMM_FALL"
+    },
+    {
+     "macKey": "9",
+     "windowsKey": "9",
+     "positionCommand": "keypad9",
+     "content": "Doit",
+     "keyword": "doit",
+     "commandId": 3292,
+     "comm": "COMM_DOIT"
+    },
+    {
+     "macKey": "-",
+     "windowsKey": "- (Mac only, COMM_NUMPADMAC)",
+     "positionCommand": "keypad_-(mac)",
+     "content": "First keypad layout",
+     "keyword": "keypad_first_layout",
+     "commandId": 389,
+     "comm": "COMM_PALETTECHANGE_1"
+    },
+    {
+     "macKey": "4",
+     "windowsKey": "4",
+     "positionCommand": "keypad4",
+     "content": "4 bar Repeat Bar",
+     "keyword": "repeat_4_bars",
+     "commandId": 3280,
+     "comm": "COMM_4_BAR_REPEAT_BARREST"
+    },
+    {
+     "macKey": "5",
+     "windowsKey": "5",
+     "positionCommand": "keypad5",
+     "content": "Plop",
+     "keyword": "plop",
+     "commandId": 4568,
+     "comm": "COMM_PLOP"
+    },
+    {
+     "macKey": "6",
+     "windowsKey": "6",
+     "positionCommand": "keypad6",
+     "content": "(empty)",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": "+",
+     "windowsKey": "+",
+     "positionCommand": "keypad_+",
+     "content": "Next keypad layout",
+     "keyword": "keypad_next_layout",
+     "commandId": 390,
+     "comm": "COMM_PALETTECHANGE_NEXT"
+    },
+    {
+     "macKey": "1",
+     "windowsKey": "1",
+     "positionCommand": "keypad1",
+     "content": "Repeat Bar",
+     "keyword": "repeat_bar",
+     "commandId": 3278,
+     "comm": "COMM_REPEAT_BARREST"
+    },
+    {
+     "macKey": "2",
+     "windowsKey": "2",
+     "positionCommand": "keypad2",
+     "content": "2 bar Repeat Bar",
+     "keyword": "repeat_2_bars",
+     "commandId": 3279,
+     "comm": "COMM_2_BAR_REPEAT_BARREST"
+    },
+    {
+     "macKey": "3",
+     "windowsKey": "3",
+     "positionCommand": "keypad3",
+     "content": "(empty)",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": "Enter",
+     "windowsKey": "Enter",
+     "positionCommand": "keypad_enter",
+     "content": "(empty)",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": "0",
+     "windowsKey": "0",
+     "positionCommand": "keypad0",
+     "content": "(empty)",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": ".",
+     "windowsKey": ".",
+     "positionCommand": "keypad_.",
+     "content": "(empty)",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    }
+   ]
+  },
+  {
+   "layout": 6,
+   "name": "Accidentals",
+   "shortcut": "F12",
+   "tabCommand": "keypad_palette6",
+   "commandCategory": 20,
+   "source": "exact: key contents from Reference pp.237–239 keypad images + binary icon/command order; display names from the binary string table",
+   "keys": [
+    {
+     "macKey": "Clear",
+     "windowsKey": "NumLock (Windows: not used)",
+     "positionCommand": null,
+     "content": "Escape / deselect",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": "=",
+     "windowsKey": "/",
+     "positionCommand": "keypad_/(windows)_=(mac)",
+     "content": "Double sharp",
+     "keyword": "double_sharp",
+     "commandId": 407,
+     "comm": "COMM_DOUBLESHARP"
+    },
+    {
+     "macKey": "/",
+     "windowsKey": "*",
+     "positionCommand": "keypad_*(windows)_/(mac)",
+     "content": "Double flat",
+     "keyword": "double_flat",
+     "commandId": 408,
+     "comm": "COMM_DOUBLEFLAT"
+    },
+    {
+     "macKey": "*",
+     "windowsKey": "-",
+     "positionCommand": "keypad_-(windows)_*(mac)",
+     "content": "(empty)",
+     "keyword": null,
+     "commandId": null,
+     "comm": null
+    },
+    {
+     "macKey": "7",
+     "windowsKey": "7",
+     "positionCommand": "keypad7",
+     "content": "Natural",
+     "keyword": "natural",
+     "commandId": 405,
+     "comm": "COMM_NATURAL"
+    },
+    {
+     "macKey": "8",
+     "windowsKey": "8",
+     "positionCommand": "keypad8",
+     "content": "Sharp",
+     "keyword": "sharp",
+     "commandId": 406,
+     "comm": "COMM_SHARP"
+    },
+    {
+     "macKey": "9",
+     "windowsKey": "9",
+     "positionCommand": "keypad9",
+     "content": "Flat",
+     "keyword": "flat",
+     "commandId": 404,
+     "comm": "COMM_FLAT"
+    },
+    {
+     "macKey": "-",
+     "windowsKey": "- (Mac only, COMM_NUMPADMAC)",
+     "positionCommand": "keypad_-(mac)",
+     "content": "First keypad layout",
+     "keyword": "keypad_first_layout",
+     "commandId": 389,
+     "comm": "COMM_PALETTECHANGE_1"
+    },
+    {
+     "macKey": "4",
+     "windowsKey": "4",
+     "positionCommand": "keypad4",
+     "content": "Natural sharp",
+     "keyword": "natural_sharp",
+     "commandId": 409,
+     "comm": "COMM_NATURALSHARP"
+    },
+    {
+     "macKey": "5",
+     "windowsKey": "5",
+     "positionCommand": "keypad5",
+     "content": "Quarter sharp",
+     "keyword": "quarter_sharp",
+     "commandId": 410,
+     "comm": "COMM_QUARTERSHARP"
+    },
+    {
+     "macKey": "6",
+     "windowsKey": "6",
+     "positionCommand": "keypad6",
+     "content": "Quarter flat",
+     "keyword": "quarter_flat",
+     "commandId": 411,
+     "comm": "COMM_QUARTERFLAT"
+    },
+    {
+     "macKey": "+",
+     "windowsKey": "+",
+     "positionCommand": "keypad_+",
+     "content": "Next keypad layout",
+     "keyword": "keypad_next_layout",
+     "commandId": 390,
+     "comm": "COMM_PALETTECHANGE_NEXT"
+    },
+    {
+     "macKey": "1",
+     "windowsKey": "1",
+     "positionCommand": "keypad1",
+     "content": "Natural flat",
+     "keyword": "natural_flat",
+     "commandId": 412,
+     "comm": "COMM_NATURALFLAT"
+    },
+    {
+     "macKey": "2",
+     "windowsKey": "2",
+     "positionCommand": "keypad2",
+     "content": "Three quarter sharp",
+     "keyword": "three_quarter_sharp",
+     "commandId": 413,
+     "comm": "COMM_THREEQUARTERSHARP"
+    },
+    {
+     "macKey": "3",
+     "windowsKey": "3",
+     "positionCommand": "keypad3",
+     "content": "Three quarter flat",
+     "keyword": "three_quarter_flat",
+     "commandId": 414,
+     "comm": "COMM_THREEQUARTERFLAT"
+    },
+    {
+     "macKey": "Enter",
+     "windowsKey": "Enter",
+     "positionCommand": "keypad_enter",
+     "content": "Bracket accidental",
+     "keyword": "bracket_accidental",
+     "commandId": 415,
+     "comm": "COMM_ACCIDENTALBRACKET"
+    },
+    {
+     "macKey": "0",
+     "windowsKey": "0",
+     "positionCommand": "keypad0",
+     "content": "Remove accidentals",
+     "keyword": "remove_accidental",
+     "commandId": 451,
+     "comm": "COMM_NOACCIDENTAL"
+    },
+    {
+     "macKey": ".",
+     "windowsKey": ".",
+     "positionCommand": "keypad_.",
+     "content": "Suppress auto cautionary accidental",
+     "keyword": "suppress_auto_cautionary_accidental",
+     "commandId": 3306,
+     "comm": "COMM_SUPPRESS_AUTO_CAUTIONARY"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,4018 @@
+{
+ "source": "Sibelius 26.8.0.12116; .ui files decompressed from the binary Qt resources; manual Reference pp.123–147 (+ linked pages); local plist ~/Library/Preferences/com.avid.sibelius.plist (key names and non-personal values only)",
+ "citation": "Reference p.N = printed page (PDF page = N+56)",
+ "tags": {
+  "exact": "manual states the default, or a structural fact read from the .ui file",
+  "plist": "default not documented; value shown is what the local plist holds (an essentially untouched install, but may be user-changed)",
+  "inferred": "reasoned, reason given",
+  "ui design value": "checked state saved in Qt Designer file; NOT a proven runtime default"
+ },
+ "redacted": [
+  "Paths/* (folder paths)",
+  "AudioDevice names",
+  "recent files / pinned items",
+  "comment user name override",
+  "window geometry",
+  "licence/account/trial/news timestamps",
+  "Mixer state",
+  "plug-in paths"
+ ],
+ "pages": [
+  {
+   "page": "General",
+   "tiers": "First, Artist only (Ultimate spreads these over other pages)",
+   "uiClass": "IDD_PREFERENCESDIALOG_GENERAL",
+   "ref": "Reference p.124",
+   "controls": [
+    {
+     "group": "During Play and Flexi-time",
+     "label": "Use different zoom:",
+     "control": "checkbox + combo",
+     "options": "zoom levels (see View > Zoom)",
+     "default": "off",
+     "defaultTag": "not documented; plist",
+     "plistKey": "PlayingOptions/UseDifferentZoomForPlayback",
+     "plistObserved": "PlayingOptions/UseDifferentZoomForPlayback=False",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "Warning Messages",
+     "label": "Show All Messages",
+     "control": "button",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.141"
+    },
+    {
+     "group": "Default Page Size",
+     "label": "When creating new scores, use: European sizes (A4, A3, etc.) / US sizes (Letter, Tabloid, etc.)",
+     "control": "radio",
+     "options": "European; US",
+     "default": "follows OS regional settings",
+     "defaultTag": "exact",
+     "plistKey": "DocumentSetupOptions/DefaultPageSizeLocale",
+     "plistObserved": "DocumentSetupOptions/DefaultPageSizeLocale=1",
+     "ref": "Reference p.127"
+    },
+    {
+     "group": "Auto-Completion",
+     "label": "Chord symbol suggestions",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ChordSymbols/ChordSymbolAIAutocompletion",
+     "plistObserved": "ChordSymbols/ChordSymbolAIAutocompletion=True",
+     "ref": "Reference p.493"
+    },
+    {
+     "group": "Auto-Completion",
+     "label": "Display confidence values",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ChordSymbols/ChordSymbolAIAutocompletionConfidence",
+     "plistObserved": "ChordSymbols/ChordSymbolAIAutocompletionConfidence=True",
+     "ref": "Reference p.493"
+    },
+    {
+     "group": "Auto-Completion",
+     "label": "as percentage / as category (high, medium, low)",
+     "control": "radio",
+     "options": "as percentage; as category (high, medium, low)",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ChordSymbols/ChordSymbolAIAutocompletionConfidenceAsPercentage",
+     "plistObserved": "ChordSymbols/ChordSymbolAIAutocompletionConfidenceAsPercentage=False",
+     "ref": "Reference p.493"
+    },
+    {
+     "group": "Auto-Completion",
+     "label": "Suggest only on new chord symbols (not during navigation)",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ChordSymbols/ChordSymbolAIAutocompletionOnRequest",
+     "plistObserved": "ChordSymbols/ChordSymbolAIAutocompletionOnRequest=False",
+     "ref": "Reference p.493"
+    },
+    {
+     "group": "Tool Windows",
+     "label": "Minimize Keypad to floating button",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "MinimizeKeypadToButton",
+     "plistObserved": "MinimizeKeypadToButton=True",
+     "ref": "Reference p.236"
+    },
+    {
+     "group": "Comments",
+     "label": "Override default username: / Use:",
+     "control": "checkbox + text",
+     "options": "—",
+     "default": "off",
+     "defaultTag": "inferred (empty string in plist)",
+     "plistKey": "CommentUsernameOverride",
+     "plistObserved": "CommentUsernameOverride=(empty)",
+     "ref": "Reference p.730"
+    },
+    {
+     "group": "Menus and Shortcuts",
+     "label": "Use: (feature set)",
+     "control": "combo",
+     "options": "Standard menus and shortcuts; Notebook (laptop) shortcuts (binary strings IDS_MENUS_AND_SHORTCUTS_STANDARD / _LAPTOP)",
+     "default": "Standard menus and shortcuts",
+     "defaultTag": "exact",
+     "plistKey": "CommandSet",
+     "plistObserved": "CommandSet=Notebook (laptop) shortcuts",
+     "ref": "Reference p.146"
+    },
+    {
+     "group": "Menus and Shortcuts",
+     "label": "Automatically detect my keyboard language / My keyboard language is:",
+     "control": "radio + combo",
+     "options": "keyboard layouts (runtime list, not documented)",
+     "default": "language of the running UI",
+     "defaultTag": "exact",
+     "plistKey": "KeyboardSettings/KeyboardLanguage + KeyboardSettings/KeyboardType",
+     "plistObserved": "KeyboardSettings/KeyboardLanguage=65535; KeyboardSettings/KeyboardType=10000",
+     "ref": "Reference p.145"
+    },
+    {
+     "group": "Language",
+     "label": "Automatically detect my application language / My application language is:",
+     "control": "radio + combo",
+     "options": "installed UI languages (runtime list)",
+     "default": "OS language",
+     "defaultTag": "exact",
+     "plistKey": "LanguageOverride",
+     "plistObserved": "LanguageOverride=(empty)",
+     "ref": "Reference p.130"
+    },
+    {
+     "group": "Launch Options",
+     "label": "When Sibelius starts: Open most recent score / Open to a blank score / Show Quick Start",
+     "control": "radio",
+     "options": "Open most recent score; Open to a blank score; Show Quick Start",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "SibeliusStartupOption",
+     "plistObserved": "SibeliusStartupOption=0",
+     "ref": "Reference p.141"
+    },
+    {
+     "group": "Launch Options",
+     "label": "Play music",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "StartupSound",
+     "plistObserved": "StartupSound=True",
+     "ref": "Reference p.141"
+    },
+    {
+     "group": "Launch Options",
+     "label": "Show Quick Start again after closing last score",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": "exact (Reference p.14 \"By default … Quick Start window opens again\")",
+     "plistKey": "ShowQuickStartOnClose",
+     "plistObserved": "ShowQuickStartOnClose=True",
+     "ref": "Reference p.14"
+    },
+    {
+     "group": "Feature Discovery",
+     "label": "Show all features",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ShowAllFeatures",
+     "plistObserved": "ShowAllFeatures=True",
+     "ref": "not documented"
+    }
+   ]
+  },
+  {
+   "page": "Accessibility",
+   "tiers": "Artist, Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_ACCESSIBILITY",
+   "ref": "Reference p.124",
+   "controls": [
+    {
+     "group": "Verbosity",
+     "label": "High / Low / Custom",
+     "control": "radio",
+     "options": "High; Low; Custom",
+     "default": "Custom",
+     "defaultTag": ".ui design value (checked=\"true\")",
+     "plistKey": "AccessibilityOptions/Verbosity",
+     "plistObserved": "AccessibilityOptions/Verbosity=1",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Verbosity",
+     "label": "Read Ribbon tooltips on focus",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": ".ui design value",
+     "plistKey": "AccessibilityOptions/GlobalVerbositySettings/ReadRibbonTips",
+     "plistObserved": "AccessibilityOptions/GlobalVerbositySettings/ReadRibbonTips=True",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Verbosity",
+     "label": "Include property changes in prompt",
+     "control": "checkbox",
+     "options": "—",
+     "default": "off (.ui) — plist shows True",
+     "defaultTag": ".ui design value",
+     "plistKey": "AccessibilityOptions/GlobalVerbositySettings/ReadKeypadProps",
+     "plistObserved": "AccessibilityOptions/GlobalVerbositySettings/ReadKeypadProps=True",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Verbosity (Custom)",
+     "label": "Harmonic information:",
+     "control": "combo",
+     "options": "High: \"Chord Cm\"; Medium: \"Cm\"; None",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "AccessibilityOptions/CustomVerbositySettings/Harmonic",
+     "plistObserved": "AccessibilityOptions/CustomVerbositySettings/Harmonic=1",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Verbosity (Custom)",
+     "label": "Pitch information:",
+     "control": "combo",
+     "options": "High: \"Pitch C4\"; Medium: \"C4\"; Low: \"C\"; None",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "AccessibilityOptions/CustomVerbositySettings/Pitch",
+     "plistObserved": "AccessibilityOptions/CustomVerbositySettings/Pitch=0",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Verbosity (Custom)",
+     "label": "Duration information:",
+     "control": "combo",
+     "options": "High: \"Quarter note in a 3 note tuplet\"; Medium: \"Quarter in a 3 note tuplet\"; Low: \"Quarter\"; None",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "AccessibilityOptions/CustomVerbositySettings/Duration",
+     "plistObserved": "AccessibilityOptions/CustomVerbositySettings/Duration=0",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Verbosity (Custom)",
+     "label": "Read caret position",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": ".ui design value",
+     "plistKey": "AccessibilityOptions/CustomVerbositySettings/ReadCaret",
+     "plistObserved": "AccessibilityOptions/CustomVerbositySettings/ReadCaret=True",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Verbosity (Custom)",
+     "label": "Always include bar number in prompt",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": ".ui design value",
+     "plistKey": "AccessibilityOptions/CustomVerbositySettings/IncludeBarNum",
+     "plistObserved": "AccessibilityOptions/CustomVerbositySettings/IncludeBarNum=True",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Verbosity (Custom)",
+     "label": "Include out-of-range and professional range warning in prompt",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": ".ui design value",
+     "plistKey": "AccessibilityOptions/CustomVerbositySettings/IncludeRangeWarning",
+     "plistObserved": "AccessibilityOptions/CustomVerbositySettings/IncludeRangeWarning=True",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Verbosity (Custom)",
+     "label": "Include notehead style in prompt",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": ".ui design value",
+     "plistKey": "AccessibilityOptions/CustomVerbositySettings/IncludeNoteheadStyle",
+     "plistObserved": "AccessibilityOptions/CustomVerbositySettings/IncludeNoteheadStyle=True",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Verbosity (Custom)",
+     "label": "Exclude action types in prompt:",
+     "control": "checklist",
+     "options": "Edit Properties; Move Selection; Note Input (plist sub-keys)",
+     "default": "none excluded",
+     "defaultTag": "plist",
+     "plistKey": "AccessibilityOptions/CustomVerbositySettings/ExcludeTransactions/Note Input",
+     "plistObserved": "AccessibilityOptions/CustomVerbositySettings/ExcludeTransactions/Note Input=False",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Color Preset",
+     "label": "(preset combo) + New... / Rename... / Delete....",
+     "control": "combo + buttons",
+     "options": "Grayscale; Monochromatic; Vivid; Working Late (bundled Music Color Presets XML) + user presets",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "CustomColorOptions/CurrentPreset",
+     "plistObserved": "CustomColorOptions/CurrentPreset=(empty)",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Color Preset",
+     "label": "Choose default colors for objects:",
+     "control": "table",
+     "options": "10 object types (see ui-flow/music-color-presets.json)",
+     "default": "—",
+     "defaultTag": "exact (bundle XML)",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Color Preset",
+     "label": "Display color names:",
+     "control": "combo",
+     "options": "Dec: \"rgb(255,255,255)\"; Hex: \"#ffffffff\"; None",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "CustomColorOptions/NameFormat",
+     "plistObserved": "CustomColorOptions/NameFormat=0",
+     "ref": "Reference p.124"
+    }
+   ]
+  },
+  {
+   "page": "Appearance",
+   "tiers": "all (Textures page in First/Artist)",
+   "uiClass": "IDD_PREFERENCESDIALOG_APPEARANCE",
+   "ref": "Reference p.125",
+   "controls": [
+    {
+     "group": "Color Theme",
+     "label": "Light / Dark",
+     "control": "radio",
+     "options": "Light; Dark",
+     "default": "Light (\"Sibelius appears as it always has\")",
+     "defaultTag": "exact",
+     "plistKey": "ColorTheme",
+     "plistObserved": "ColorTheme=light",
+     "ref": "Reference p.125"
+    },
+    {
+     "group": "Textures",
+     "label": "Edit textures for",
+     "control": "combo",
+     "options": "Score; Parts; Ideas; Versions (Reference p.143); plist groups Score, Parts, Ideas, VersionsPaper and *Background",
+     "default": "not documented",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.143"
+    },
+    {
+     "group": "Textures",
+     "label": "Paper:",
+     "control": "combo + Color...",
+     "options": "\"Use color, not texture\" + 66 bundled textures (Components/Textures, see ui-flow/LAYOUT_AND_MOTION.md)",
+     "default": "Score: Paper, white cotton; Parts: Paper, cream fine laid; Ideas: Paper, white cotton; Versions: Paper, white crumpled",
+     "defaultTag": "plist TextureFile values (inferred defaults; Restore Defaults target)",
+     "plistKey": "TheColourScheme/Score/TextureFile + TheColourScheme/Parts/TextureFile + TheColourScheme/Ideas/TextureFile + TheColourScheme/VersionsPaper/TextureFile",
+     "plistObserved": "TheColourScheme/Score/TextureFile=Paper, white cotton; TheColourScheme/Parts/TextureFile=Paper, cream fine laid; TheColourScheme/Ideas/TextureFile=Paper, white cotton; TheColourScheme/VersionsPaper/TextureFile=Paper, white crumpled",
+     "ref": "Reference p.143"
+    },
+    {
+     "group": "Textures",
+     "label": "Desk:",
+     "control": "combo + Color...",
+     "options": "same list",
+     "default": "Sibelius stripe (Parts, Ideas, Versions backgrounds)",
+     "defaultTag": "plist (inferred defaults)",
+     "plistKey": "TheColourScheme/Background/TextureFile + TheColourScheme/PartsBackground/TextureFile",
+     "plistObserved": "TheColourScheme/Background/TextureFile=(empty); TheColourScheme/PartsBackground/TextureFile=Sibelius stripe",
+     "ref": "Reference p.143"
+    },
+    {
+     "group": "Textures",
+     "label": "Restore Defaults",
+     "control": "button",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.143"
+    }
+   ]
+  },
+  {
+   "page": "Display",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_DISPLAY",
+   "ref": "Reference p.126",
+   "controls": [
+    {
+     "group": "Tool Windows",
+     "label": "Translucent tool windows",
+     "control": "checkbox",
+     "options": "—",
+     "default": "recommended on",
+     "defaultTag": "exact (recommendation)",
+     "plistKey": "TranslucentWindows",
+     "plistObserved": "TranslucentWindows=True",
+     "ref": "Reference p.143"
+    },
+    {
+     "group": "Tool Windows",
+     "label": "Translucency: (slider 0–100)",
+     "control": "slider",
+     "options": "0 = opaque … 100 = invisible",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "TranslucentWindowsPercent",
+     "plistObserved": "TranslucentWindowsPercent=10",
+     "ref": "Reference p.143"
+    },
+    {
+     "group": "Tool Windows",
+     "label": "Except video window",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "TranslucentWindowsExcludeVideo",
+     "plistObserved": "TranslucentWindowsExcludeVideo=True",
+     "ref": "Reference p.143"
+    },
+    {
+     "group": "Tool Windows",
+     "label": "Minimize Keypad to floating button",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "MinimizeKeypadToButton",
+     "plistObserved": "MinimizeKeypadToButton=True",
+     "ref": "Reference p.236"
+    },
+    {
+     "group": "Panorama",
+     "label": "Expand note spacing to: … %",
+     "control": "number",
+     "options": "percent",
+     "default": "not documented",
+     "defaultTag": "plist (factor)",
+     "plistKey": "PanoramicViewOptions/JustificationFactor",
+     "plistObserved": "PanoramicViewOptions/JustificationFactor=0.200000",
+     "ref": "Reference p.750"
+    },
+    {
+     "group": "Panorama",
+     "label": "Expand default staff spacing to: … %",
+     "control": "number",
+     "options": "percent",
+     "default": "not documented",
+     "defaultTag": "plist (multiplier)",
+     "plistKey": "PanoramicViewOptions/StaveSpacingMultiplier",
+     "plistObserved": "PanoramicViewOptions/StaveSpacingMultiplier=1.300000",
+     "ref": "Reference p.750"
+    },
+    {
+     "group": "Staff Names and Bar Numbers",
+     "label": "Show bar numbers on all staves",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ShowBarNumbersOnAllStaves",
+     "plistObserved": "ShowBarNumbersOnAllStaves=False",
+     "ref": "Reference p.754"
+    },
+    {
+     "group": "Default View Options",
+     "label": "Open scores using: View options saved in score / Custom View options",
+     "control": "radio",
+     "options": "View options saved in score; Custom View options",
+     "default": "View options saved in score",
+     "defaultTag": "exact (Custom is chosen automatically only after Set Custom View Options)",
+     "plistKey": "UseCustomViewOptions",
+     "plistObserved": "UseCustomViewOptions=False",
+     "ref": "Reference p.142"
+    },
+    {
+     "group": "Default View Options",
+     "label": "Set Custom View Options",
+     "control": "button",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.142"
+    },
+    {
+     "group": "Smoothing",
+     "label": "Smooth staff lines, barlines and stems",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist (inferred key)",
+     "plistKey": "V7ScoreAntiAliasLevel",
+     "plistObserved": "V7ScoreAntiAliasLevel=2",
+     "ref": "Reference p.126"
+    },
+    {
+     "group": "Scroll Bars",
+     "label": "Show scroll bars",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ShowScrollbars",
+     "plistObserved": "ShowScrollbars=True",
+     "ref": "not documented"
+    }
+   ]
+  },
+  {
+   "page": "Files",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_FILES",
+   "ref": "Reference p.127",
+   "controls": [
+    {
+     "group": "Opening Files",
+     "label": "Open at zoom level:",
+     "control": "checkbox + combo",
+     "options": "zoom levels",
+     "default": "off (opens at zoom saved in score)",
+     "defaultTag": "exact",
+     "plistKey": "OpenAtDefaultZoom + DefaultZoomType + DefaultZoomFactor",
+     "plistObserved": "OpenAtDefaultZoom=False; DefaultZoomType=0; DefaultZoomFactor=1.000000",
+     "ref": "Reference p.142"
+    },
+    {
+     "group": "Opening Files",
+     "label": "Open scores using: View last used for score / Normal view / Panorama",
+     "control": "radio",
+     "options": "View last used for score; Normal view; Panorama",
+     "default": "View last used for score",
+     "defaultTag": "exact (\"the default\")",
+     "plistKey": "OpenWithDefaultViewType + DefaultViewType",
+     "plistObserved": "OpenWithDefaultViewType=False; DefaultViewType=0",
+     "ref": "Reference p.142"
+    },
+    {
+     "group": "Opening Files",
+     "label": "For page view, use: View last used for score / Spreads horizontally / Spreads vertically / Single pages horizontally / Single pages vertically",
+     "control": "radio",
+     "options": "5 options as listed",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "OpenWithDefaultPageArrangement + DefaultPageArrangement",
+     "plistObserved": "OpenWithDefaultPageArrangement=False; DefaultPageArrangement=0",
+     "ref": "Reference p.142"
+    },
+    {
+     "group": "Opening Files",
+     "label": "If score uses Magnetic Layout, also use it in Panorama",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PanoramicViewOptions/UseDodger",
+     "plistObserved": "PanoramicViewOptions/UseDodger=True",
+     "ref": "Reference p.666"
+    },
+    {
+     "group": "Opening Files",
+     "label": "Warn about missing fonts",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "WarnOfMissingFonts",
+     "plistObserved": "WarnOfMissingFonts=True",
+     "ref": "not documented"
+    },
+    {
+     "group": "Window Sizes and Positions",
+     "label": "When starting a new score…: Open at page width / Open maximized / Open to custom size and position",
+     "control": "radio",
+     "options": "3 options (custom only after Set Custom Size and Position)",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "OpenNewScoreWithPageWidth + AlwaysOpenNewScoresMaximized + AlwaysOpenNewScoresAtCustomSize",
+     "plistObserved": "OpenNewScoreWithPageWidth=False; AlwaysOpenNewScoresMaximized=True; AlwaysOpenNewScoresAtCustomSize=False",
+     "ref": "Reference p.141"
+    },
+    {
+     "group": "Window Sizes and Positions",
+     "label": "When re-opening an existing score: Restore saved window sizes and positions / Open maximized / Open to custom size and position",
+     "control": "radio",
+     "options": "3 options",
+     "default": "Restore saved window sizes and positions (\"By default, Sibelius keeps track…\")",
+     "defaultTag": "exact",
+     "plistKey": "RestoreExistingScoreSizeAndPosition + AlwaysOpenExistingScoresMaximized + AlwaysOpenExistingScoresAtCustomSize",
+     "plistObserved": "RestoreExistingScoreSizeAndPosition=True; AlwaysOpenExistingScoresMaximized=False; AlwaysOpenExistingScoresAtCustomSize=False",
+     "ref": "Reference p.141"
+    },
+    {
+     "group": "Window Sizes and Positions",
+     "label": "Clear History",
+     "control": "button",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.142"
+    },
+    {
+     "group": "Window Sizes and Positions",
+     "label": "Set Custom Size and Position",
+     "control": "button",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.142"
+    },
+    {
+     "group": "Print Date and Time Footer",
+     "label": "Use date of: Printing / Last save",
+     "control": "checkbox + radio",
+     "options": "Printing; Last save",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PrintFooterSettings/DateSetting",
+     "plistObserved": "PrintFooterSettings/DateSetting=1",
+     "ref": "Reference p.81"
+    },
+    {
+     "group": "Print Date and Time Footer",
+     "label": "Format:",
+     "control": "combo",
+     "options": "date/time formats (runtime list, not documented)",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "PrintFooterSettings/DatePrintFormat",
+     "plistObserved": "PrintFooterSettings/DatePrintFormat=2",
+     "ref": "Reference p.81"
+    },
+    {
+     "group": "Print Date and Time Footer",
+     "label": "Use filename / Include full path",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PrintFooterSettings/FileNameSetting",
+     "plistObserved": "PrintFooterSettings/FileNameSetting=1",
+     "ref": "Reference p.81"
+    },
+    {
+     "group": "Print Date and Time Footer",
+     "label": "Use username",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PrintFooterSettings/Username",
+     "plistObserved": "PrintFooterSettings/Username=False",
+     "ref": "Reference p.81"
+    },
+    {
+     "group": "Default Page Size",
+     "label": "When creating new scores, use: European sizes (A4, A3, etc.) / US sizes (Letter, Tabloid, etc.)",
+     "control": "radio",
+     "options": "European; US",
+     "default": "from OS regional settings",
+     "defaultTag": "exact",
+     "plistKey": "DocumentSetupOptions/DefaultPageSizeLocale",
+     "plistObserved": "DocumentSetupOptions/DefaultPageSizeLocale=1",
+     "ref": "Reference p.127"
+    },
+    {
+     "group": "Default Page Size",
+     "label": "Default measurement units:",
+     "control": "combo",
+     "options": "inches; mm; points",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "DocumentUnits",
+     "plistObserved": "DocumentUnits=0",
+     "ref": "not documented"
+    },
+    {
+     "group": "Repair File Associations",
+     "label": "Repair",
+     "control": "button",
+     "options": "Windows only",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.127"
+    }
+   ]
+  },
+  {
+   "page": "Font Equivalents",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_TEXTFONTEQUIVALENTS",
+   "ref": "Reference p.128 → p.535",
+   "controls": [
+    {
+     "group": "—",
+     "label": "Font: + Choose... + Add Font / Remove",
+     "control": "list editor",
+     "options": "user fonts",
+     "default": "empty",
+     "defaultTag": "inferred",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.535"
+    },
+    {
+     "group": "—",
+     "label": "If font is not available, replace it with one of these (in decreasing order of priority): + Choose... / Add Substitute / Move Up / Move Down / Remove",
+     "control": "ordered list",
+     "options": "user fonts",
+     "default": "empty",
+     "defaultTag": "inferred",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.535"
+    },
+    {
+     "group": "—",
+     "label": "Automatically switch font to match chosen input source (in the input menu)",
+     "control": "checkbox",
+     "options": "Mac only (inferred)",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "TextEditorUseKeyboardSyncMask",
+     "plistObserved": "TextEditorUseKeyboardSyncMask=False",
+     "ref": "not documented"
+    }
+   ]
+  },
+  {
+   "page": "Ideas",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_IDEAS",
+   "ref": "Reference p.128 → p.157",
+   "controls": [
+    {
+     "group": "Capturing Ideas",
+     "label": "Add captured ideas to: Current score / Library",
+     "control": "radio",
+     "options": "Current score; Library",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "AddNewIdeasToLibrary",
+     "plistObserved": "AddNewIdeasToLibrary=False",
+     "ref": "Reference p.157"
+    },
+    {
+     "group": "Pasting Ideas",
+     "label": "Transpose to match current key signature",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "IdeaPasteOptions/TransposeToMatchKeySig",
+     "plistObserved": "IdeaPasteOptions/TransposeToMatchKeySig=True",
+     "ref": "Reference p.157"
+    },
+    {
+     "group": "Pasting Ideas",
+     "label": "Transpose by octaves to fit within instrument range",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "IdeaPasteOptions/TransposeToMatchRange",
+     "plistObserved": "IdeaPasteOptions/TransposeToMatchRange=True",
+     "ref": "Reference p.157"
+    },
+    {
+     "group": "Pasting Ideas",
+     "label": "Create colored highlight",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "IdeaPasteOptions/CreateHighlight",
+     "plistObserved": "IdeaPasteOptions/CreateHighlight=True",
+     "ref": "Reference p.157"
+    },
+    {
+     "group": "Pasting Ideas",
+     "label": "Create instrument changes for unpitched ideas",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "IdeaPasteOptions/CreateInstrumentChangesForUnpitchedIdeas",
+     "plistObserved": "IdeaPasteOptions/CreateInstrumentChangesForUnpitchedIdeas=True",
+     "ref": "Reference p.157"
+    },
+    {
+     "group": "Ideas Window",
+     "label": "Show notation preview in Ideas window",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.157"
+    },
+    {
+     "group": "Ideas Window",
+     "label": "Show built-in ideas",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "LoadAppFolderIdeas",
+     "plistObserved": "LoadAppFolderIdeas=True",
+     "ref": "Reference p.157"
+    },
+    {
+     "group": "Ideas Window",
+     "label": "Automatically repeat ideas when auditioned",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "RepeatIdeasWhenAuditioning",
+     "plistObserved": "RepeatIdeasWhenAuditioning=True",
+     "ref": "Reference p.157"
+    }
+   ]
+  },
+  {
+   "page": "Input Devices",
+   "tiers": "all",
+   "uiClass": "IDD_PREFERENCESDIALOG_INPUTDEVICES",
+   "ref": "Reference p.129 → pp.280–281",
+   "controls": [
+    {
+     "group": "Device table",
+     "label": "Use (column)",
+     "control": "checkbox per device",
+     "options": "—",
+     "default": "on for all devices",
+     "defaultTag": "exact",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/UseNewInputDevices (inferred)",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/UseNewInputDevices=True",
+     "ref": "Reference p.281"
+    },
+    {
+     "group": "Device table",
+     "label": "Device Name (column)",
+     "control": "read-only",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.281"
+    },
+    {
+     "group": "Device table",
+     "label": "Type (column)",
+     "control": "combo",
+     "options": "Keyboard; Guitar",
+     "default": "Keyboard",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.281"
+    },
+    {
+     "group": "Device table",
+     "label": "Input Map (column)",
+     "control": "combo",
+     "options": "bundled Input Maps XML (Components/Input Maps)",
+     "default": "not documented",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.281"
+    },
+    {
+     "group": "Device table",
+     "label": "Test: (indicator)",
+     "control": "meter",
+     "options": "lights green on input",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.281"
+    },
+    {
+     "group": "—",
+     "label": "Find New Input Devices",
+     "control": "button",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.281"
+    },
+    {
+     "group": "Sibelius Connect",
+     "label": "Allow Sibelius to be remotely controlled by other applications",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "RemoteControlEnabled",
+     "plistObserved": "RemoteControlEnabled=False",
+     "ref": "not documented"
+    },
+    {
+     "group": "Sibelius Connect",
+     "label": "Network port",
+     "control": "number",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "RemoteControlNetworkPort",
+     "plistObserved": "RemoteControlNetworkPort=1898",
+     "ref": "not documented"
+    },
+    {
+     "group": "MIDI Guitar Channels",
+     "label": "MIDI channel of highest pitched string",
+     "control": "number",
+     "options": "1–16",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "MIDIChannelToStringNumMap",
+     "plistObserved": "MIDIChannelToStringNumMap=1,2,3,4,5,6",
+     "ref": "Reference p.287"
+    },
+    {
+     "group": "MIDI Guitar Channels",
+     "label": "Number of strings: 6 / 4",
+     "control": "radio",
+     "options": "6; 4",
+     "default": "not documented",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.287"
+    },
+    {
+     "group": "MIDI Device Settings",
+     "label": "Echo notes when in background",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/EchoNotesInBackground",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/EchoNotesInBackground=True",
+     "ref": "not documented"
+    },
+    {
+     "group": "MIDI Device Settings",
+     "label": "Use low-latency MIDI input",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on (\"should be left switched on\")",
+     "defaultTag": "exact",
+     "plistKey": "—",
+     "plistObserved": null,
+     "ref": "Reference p.281"
+    },
+    {
+     "group": "MIDI Device Settings",
+     "label": "MIDI Thru",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on only if keyboard has no built-in sounds",
+     "defaultTag": "exact (guidance; actual default not documented)",
+     "plistKey": "MIDIThru",
+     "plistObserved": "MIDIThru=True",
+     "ref": "Reference p.281"
+    },
+    {
+     "group": "MIDI Device Settings",
+     "label": "Release MIDI devices on exit",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/ReleaseMidiDriversOnExit",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/ReleaseMidiDriversOnExit=True",
+     "ref": "not documented"
+    },
+    {
+     "group": "MIDI Device Settings",
+     "label": "Send default dynamic for sustaining instruments",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ShouldSendDefaultDynamicController",
+     "plistObserved": "ShouldSendDefaultDynamicController=True",
+     "ref": "not documented"
+    },
+    {
+     "group": "MIDI Device Settings",
+     "label": "Record system exclusive messages",
+     "control": "checkbox",
+     "options": "(required for HyperControl devices. Requires restart of Sibelius)",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/RecordSysExMessages",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/RecordSysExMessages=True",
+     "ref": "not documented"
+    }
+   ]
+  },
+  {
+   "page": "Keyboard Shortcuts",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_COMMANDSETDIALOG",
+   "ref": "Reference p.130 → pp.144–147",
+   "controls": [
+    {
+     "group": "—",
+     "label": "Current feature set:",
+     "control": "combo",
+     "options": "Standard menus and shortcuts; Notebook (laptop) shortcuts; School shortcuts; user sets",
+     "default": "Standard menus and shortcuts",
+     "defaultTag": "exact",
+     "plistKey": "CommandSet",
+     "plistObserved": "CommandSet=Notebook (laptop) shortcuts",
+     "ref": "Reference p.146"
+    },
+    {
+     "group": "—",
+     "label": "Add Feature Set...",
+     "control": "button → New Feature Set dialog (\"Enter the name of the new feature set:\", Base on default set)",
+     "options": "—",
+     "default": "Base on default set: on",
+     "defaultTag": "exact",
+     "plistKey": "—",
+     "plistObserved": null,
+     "ref": "Reference p.146"
+    },
+    {
+     "group": "—",
+     "label": "Edit Feature Sets...",
+     "control": "button (delete / rename / duplicate)",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.147"
+    },
+    {
+     "group": "—",
+     "label": "Keyboard language:",
+     "control": "combo",
+     "options": "keyboard layouts",
+     "default": "UI language layout",
+     "defaultTag": "exact",
+     "plistKey": "KeyboardSettings/KeyboardLanguage",
+     "plistObserved": "KeyboardSettings/KeyboardLanguage=65535",
+     "ref": "Reference p.145"
+    },
+    {
+     "group": "—",
+     "label": "Search feature... + Search",
+     "control": "text + button",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.146"
+    },
+    {
+     "group": "—",
+     "label": "Tab or category:",
+     "control": "list",
+     "options": "categories (see ui-flow/SHORTCUTS.md §5)",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.146"
+    },
+    {
+     "group": "—",
+     "label": "Feature:",
+     "control": "list",
+     "options": "commands of the category",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.146"
+    },
+    {
+     "group": "Keyboard Shortcuts",
+     "label": "(shortcut list) + Add... / Delete",
+     "control": "list + buttons",
+     "options": "first listed shortcut is shown in menus",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.146"
+    },
+    {
+     "group": "Enable or Disable",
+     "label": "Enable feature",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on (cannot disable in default set)",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.147"
+    },
+    {
+     "group": "Enable or Disable",
+     "label": "All '%1' features: Enable All / Disable All",
+     "control": "buttons",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact (.ui)",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "not documented"
+    },
+    {
+     "group": "—",
+     "label": "Export Shortcut List + Group by category + Sort by: Shortcut / Feature",
+     "control": "button + checkbox + radio",
+     "options": "Shortcut; Feature",
+     "default": "Sort by Shortcut",
+     "defaultTag": ".ui design value",
+     "plistKey": "—",
+     "plistObserved": null,
+     "ref": "Reference p.147"
+    },
+    {
+     "group": "—",
+     "label": "Fix Mac Shortcuts",
+     "control": "button + log",
+     "options": "—",
+     "default": "—",
+     "defaultTag": ".ui only",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "not documented"
+    }
+   ]
+  },
+  {
+   "page": "Language",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_LANGUAGE",
+   "ref": "Reference p.130",
+   "controls": [
+    {
+     "group": "—",
+     "label": "Automatically detect my application language / My application language is:",
+     "control": "radio + combo",
+     "options": "installed UI languages",
+     "default": "Automatically detect (OS language)",
+     "defaultTag": "exact",
+     "plistKey": "LanguageOverride",
+     "plistObserved": "LanguageOverride=(empty)",
+     "ref": "Reference p.130"
+    }
+   ]
+  },
+  {
+   "page": "Mouse",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_MOUSE",
+   "ref": "Reference p.131",
+   "controls": [
+    {
+     "group": "Creating Objects",
+     "label": "When you create an object: It appears near the current selection / Click the mouse to position it",
+     "control": "radio",
+     "options": "2 options",
+     "default": "It appears near the current selection",
+     "defaultTag": "exact",
+     "plistKey": "CreateWithMouse",
+     "plistObserved": "CreateWithMouse=False",
+     "ref": "Reference p.131"
+    },
+    {
+     "group": "Creating Objects",
+     "label": "Enable copying with mouse",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "MiddleButtonPaste",
+     "plistObserved": "MiddleButtonPaste=False",
+     "ref": "Reference p.131"
+    },
+    {
+     "group": "Dragging the Paper",
+     "label": "To drag the paper (instead of making a selection box): Drag / Hold Shift and drag",
+     "control": "radio",
+     "options": "Drag; Hold Shift and drag (Hold Command and drag on Mac)",
+     "default": "Drag",
+     "defaultTag": "exact",
+     "plistKey": "DragDragsPaper",
+     "plistObserved": "DragDragsPaper=True",
+     "ref": "Reference p.131"
+    },
+    {
+     "group": "Navigator",
+     "label": "Automatically scroll when dragging close to the edges",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "UseRadarEdgeThresh",
+     "plistObserved": "UseRadarEdgeThresh=True",
+     "ref": "Reference p.131"
+    },
+    {
+     "group": "Mouse Note Input",
+     "label": "When note input caret is visible, clicking mouse: Inputs notes / Moves caret / Selects object and leaves note input / Selects object and stays in note input",
+     "control": "radio",
+     "options": "4 options",
+     "default": "Inputs notes",
+     "defaultTag": "exact",
+     "plistKey": "NoteInputMouseBehaviour",
+     "plistObserved": "NoteInputMouseBehaviour=0",
+     "ref": "Reference p.131"
+    },
+    {
+     "group": "Mouse Note Input",
+     "label": "Use voice 2 when rhythms conflict",
+     "control": "checkbox (under Inputs notes)",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "AutoVoicesInMouseInput",
+     "plistObserved": "AutoVoicesInMouseInput=False",
+     "ref": "Reference p.131"
+    }
+   ]
+  },
+  {
+   "page": "Music Fonts",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_MUSICFONTEQUIVALENTS",
+   "ref": "Reference p.132 → p.701",
+   "controls": [
+    {
+     "group": "—",
+     "label": "Music font: + Choose... + Add Font / Remove",
+     "control": "list editor",
+     "options": "installed music fonts",
+     "default": "—",
+     "defaultTag": "exact (.ui)",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Common Symbols:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Special Symbols:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Special Symbols (Extra):",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Special Noteheads:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Note Name Noteheads:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Ornaments:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Note Flags:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Tuplets:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Multirests:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Time Signatures:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Time Signatures (Large):",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Time Signatures (Huge):",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Time Signatures (Film Score):",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Time Signatures (one staff only):",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Chord Symbols:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Function Symbols:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Metric Modulations:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Percussion Instruments:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions (per selected music font)",
+     "label": "Text Font:",
+     "control": "text + Choose...",
+     "options": "font name",
+     "default": "font-specific",
+     "defaultTag": "not documented",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Substitutions",
+     "label": "Set Substitutions",
+     "control": "button",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact (.ui)",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.701"
+    },
+    {
+     "group": "Automatic Music Font Substitution",
+     "label": "Automatically stylize dynamics when using Expression text style",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "AutoSubstituteDynamics",
+     "plistObserved": "AutoSubstituteDynamics=True",
+     "ref": "Reference p.701"
+    }
+   ]
+  },
+  {
+   "page": "Note Input",
+   "tiers": "all (Artist/First have a reduced version)",
+   "uiClass": "IDD_PREFERENCESDIALOG_MIDI (r285)",
+   "ref": "Reference p.133 → pp.277–279",
+   "controls": [
+    {
+     "group": "Note Input Options",
+     "label": "Note input preset:",
+     "control": "combo",
+     "options": "Duration before pitch; Pitch before duration; (Custom — IDS_NOTE_INPUT_PRESET_SPEEDY_CUSTOM, inferred label)",
+     "default": "Duration before pitch",
+     "defaultTag": "exact (standard method)",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.278"
+    },
+    {
+     "group": "Note Input Options",
+     "label": "Move caret with arrow keys",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "NavigateCaretPosWithArrowKeys",
+     "plistObserved": "NavigateCaretPosWithArrowKeys=False",
+     "ref": "Reference p.278"
+    },
+    {
+     "group": "Note Input Options",
+     "label": "Show shadow note",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "NoteInputShowGhostItems",
+     "plistObserved": "NoteInputShowGhostItems=True",
+     "ref": "Reference p.278"
+    },
+    {
+     "group": "Note Input Options",
+     "label": "Move shadow note with the arrow keys",
+     "control": "checkbox (only with Specify pitch, then duration)",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "NoteInputChangePitchWithArrowKeys",
+     "plistObserved": "NoteInputChangePitchWithArrowKeys=False",
+     "ref": "Reference p.278"
+    },
+    {
+     "group": "Note Input Options",
+     "label": "When inputting notes: Specify duration, then pitch / Specify pitch, then duration",
+     "control": "radio",
+     "options": "2 options",
+     "default": "Specify duration, then pitch",
+     "defaultTag": "exact (standard Sibelius method)",
+     "plistKey": "NoteInputPitchBeforeDuration",
+     "plistObserved": "NoteInputPitchBeforeDuration=False",
+     "ref": "Reference p.278"
+    },
+    {
+     "group": "Note Input Options",
+     "label": "Use MIDI Keyboard / Use QWERTY Keyboard",
+     "control": "radio (pitch-first only)",
+     "options": "2 options",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "NoteInputUseMIDIKeyboardForPitchBeforeDuration",
+     "plistObserved": "NoteInputUseMIDIKeyboardForPitchBeforeDuration=True",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Note Input Options",
+     "label": "To specify pitch for shadow note: Use letter names (A-G) / Use piano arrangement (A=C, S=D, D=E etc.)",
+     "control": "radio",
+     "options": "2 options",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "NoteInputUsePianoQWERTYInput",
+     "plistObserved": "NoteInputUsePianoQWERTYInput=False",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Note Input Options",
+     "label": "To enter a quarter note (crotchet) type: 4 on Keypad / 5 on Keypad",
+     "control": "radio",
+     "options": "4 on Keypad; 5 on Keypad",
+     "default": "4 on Keypad",
+     "defaultTag": "exact (\"By default…\")",
+     "plistKey": "NoteInputCrotchetIsKeypad5",
+     "plistObserved": "NoteInputCrotchetIsKeypad5=False",
+     "ref": "Reference p.242"
+    },
+    {
+     "group": "Guitar Tab Fingering",
+     "label": "Lowest fret:",
+     "control": "number",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "FretAllocator/MinPreferredFret",
+     "plistObserved": "FretAllocator/MinPreferredFret=0",
+     "ref": "Reference p.253"
+    },
+    {
+     "group": "Guitar Tab Fingering",
+     "label": "Highest fret:",
+     "control": "number",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "FretAllocator/MaxPreferredFret",
+     "plistObserved": "FretAllocator/MaxPreferredFret=5",
+     "ref": "Reference p.253"
+    },
+    {
+     "group": "Guitar Tab Fingering",
+     "label": "Prefer to use open strings",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "FretAllocator/UseOpenStrings",
+     "plistObserved": "FretAllocator/UseOpenStrings=True",
+     "ref": "Reference p.253"
+    },
+    {
+     "group": "Guitar Tab Fingering",
+     "label": "Maximum stretch in chords: … frets",
+     "control": "number",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "FretAllocator/MaxSpan",
+     "plistObserved": "FretAllocator/MaxSpan=4",
+     "ref": "Reference p.253"
+    },
+    {
+     "group": "Guitar Tab Fingering",
+     "label": "Remember fingering when copying to a notation staff",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "KeepFingering",
+     "plistObserved": "KeepFingering=True",
+     "ref": "Reference p.253"
+    },
+    {
+     "group": "Editing",
+     "label": "Play notes as you edit",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "SoundNoteDrags",
+     "plistObserved": "SoundNoteDrags=True",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Editing",
+     "label": "Play all notes in chord when any note selected",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "SoundAllNotesInChord",
+     "plistObserved": "SoundAllNotesInChord=False",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Editing",
+     "label": "Volume (0-127):",
+     "control": "spinbox 0–127",
+     "options": "—",
+     "default": "100",
+     "defaultTag": "exact",
+     "plistKey": "SoundNoteVolume",
+     "plistObserved": "SoundNoteVolume=100",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Editing",
+     "label": "Replace subsequent notes with rests when extending duration",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist (inferred key)",
+     "plistKey": "OldErosionBehaviourPreference",
+     "plistObserved": "OldErosionBehaviourPreference=False",
+     "ref": "not documented"
+    },
+    {
+     "group": "Editing",
+     "label": "Left arrow in note input hides caret and selects previous note",
+     "control": "checkbox",
+     "options": "—",
+     "default": "off",
+     "defaultTag": "exact",
+     "plistKey": "LeftArrowInNoteInputSelectsPreviousNote",
+     "plistObserved": "LeftArrowInNoteInputSelectsPreviousNote=True",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Editing",
+     "label": "Truncate notes at end of bars when using Repeat",
+     "control": "checkbox",
+     "options": "—",
+     "default": "off",
+     "defaultTag": "exact",
+     "plistKey": "TruncateRepeatedNotesAtEndOfBar",
+     "plistObserved": "TruncateRepeatedNotesAtEndOfBar=False",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Editing",
+     "label": "Respace multi-voice passages during note input and editing",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "AutoMultiVoiceRespace",
+     "plistObserved": "AutoMultiVoiceRespace=True",
+     "ref": "not documented"
+    },
+    {
+     "group": "Editing",
+     "label": "Restore original item after single-bar selections (For time signatures, key signatures, clefs, etc.)",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "AddStopperForOneBarSelections",
+     "plistObserved": "AddStopperForOneBarSelections=True",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Editing",
+     "label": "Respace includes hidden notes and rests",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "RespaceIncludesHiddenNotes",
+     "plistObserved": "RespaceIncludesHiddenNotes=False",
+     "ref": "not documented"
+    },
+    {
+     "group": "Snap Positions",
+     "label": "Rhythmic positions to snap to:",
+     "control": "combo",
+     "options": "note values (runtime list)",
+     "default": "quarter notes (crotchets)",
+     "defaultTag": "exact",
+     "plistKey": "SnapValue (ticks; 256 = quarter)",
+     "plistObserved": "SnapValue=256",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Snap Positions",
+     "label": "Snap in guitar tab input",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ApplySnapValueToTabInput",
+     "plistObserved": "ApplySnapValueToTabInput=True",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Snap Positions",
+     "label": "Snap in note input",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ApplySnapValueToMouseInput",
+     "plistObserved": "ApplySnapValueToMouseInput=True",
+     "ref": "Reference p.279"
+    }
+   ]
+  },
+  {
+   "page": "Paste as Cue",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_PASTEASCUE",
+   "ref": "Reference p.134 → pp.156–157",
+   "controls": [
+    {
+     "group": "Pitch of Cue",
+     "label": "Change clef if necessary / Add octave line if necessary / Neither",
+     "control": "radio",
+     "options": "3 options",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "PasteAsCueOptions/AdjustmentType",
+     "plistObserved": "PasteAsCueOptions/AdjustmentType=0",
+     "ref": "Reference p.156"
+    },
+    {
+     "group": "Copy into Cue",
+     "label": "Slurs",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PasteAsCueOptions/IncludeSlurs",
+     "plistObserved": "PasteAsCueOptions/IncludeSlurs=True",
+     "ref": "Reference p.156"
+    },
+    {
+     "group": "Copy into Cue",
+     "label": "Articulations",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PasteAsCueOptions/IncludeArticulations",
+     "plistObserved": "PasteAsCueOptions/IncludeArticulations=False",
+     "ref": "Reference p.156"
+    },
+    {
+     "group": "Copy into Cue",
+     "label": "Dynamics",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PasteAsCueOptions/IncludeDynamics",
+     "plistObserved": "PasteAsCueOptions/IncludeDynamics=False",
+     "ref": "Reference p.156"
+    },
+    {
+     "group": "Copy into Cue",
+     "label": "Lyrics",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PasteAsCueOptions/IncludeLyrics",
+     "plistObserved": "PasteAsCueOptions/IncludeLyrics=True",
+     "ref": "Reference p.156"
+    },
+    {
+     "group": "Copy into Cue",
+     "label": "Technique text",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PasteAsCueOptions/IncludeTechniqueText",
+     "plistObserved": "PasteAsCueOptions/IncludeTechniqueText=False",
+     "ref": "Reference p.156"
+    },
+    {
+     "group": "—",
+     "label": "Show bar rests with cue (in parts)",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": "exact",
+     "plistKey": "PasteAsCueOptions/IncludeRestsInCues",
+     "plistObserved": "PasteAsCueOptions/IncludeRestsInCues=True",
+     "ref": "Reference p.157"
+    },
+    {
+     "group": "—",
+     "label": "Write 'Play' after cue",
+     "control": "checkbox",
+     "options": "—",
+     "default": "off",
+     "defaultTag": "exact",
+     "plistKey": "PasteAsCueOptions/AddPlayText",
+     "plistObserved": "PasteAsCueOptions/AddPlayText=False",
+     "ref": "Reference p.157"
+    },
+    {
+     "group": "—",
+     "label": "Hide cues in full score",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": "exact",
+     "plistKey": "PasteAsCueOptions/HideInScore",
+     "plistObserved": "PasteAsCueOptions/HideInScore=True",
+     "ref": "Reference p.157"
+    }
+   ]
+  },
+  {
+   "page": "Playback",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_PLAYBACK",
+   "ref": "Reference p.134 → pp.552–554",
+   "controls": [
+    {
+     "group": "Default Playback Configuration",
+     "label": "When starting Sibelius, load this playback configuration: + combo",
+     "control": "checkbox + combo",
+     "options": "playback configurations",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/UseStartupConfig",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/UseStartupConfig=False",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Opening Files",
+     "label": "If playback configuration used in score is different…: Let me choose whether to change to the new configuration / Always change… / Never change…",
+     "control": "radio",
+     "options": "3 options",
+     "default": "Let me choose whether to change to the new configuration",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Sample Player Options",
+     "label": "Load sounds immediately",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/LoadSoundsWithScore",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/LoadSoundsWithScore=True",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Sample Player Options",
+     "label": "Re-use already loaded sounds",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on (recommended)",
+     "defaultTag": "exact (guidance)",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/ReuseLanesIfSoundAlreadyLoaded",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/ReuseLanesIfSoundAlreadyLoaded=True",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Sibelius Player Options",
+     "label": "Use convolution reverb (sounds better, uses more CPU)",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PlayingOptions/UseConvolutionReverb",
+     "plistObserved": "PlayingOptions/UseConvolutionReverb=True",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Sibelius Player Options",
+     "label": "But not during Flexi-time input (for lowest latency)",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PlayingOptions/UseConvolutionReverbInFlexiTime",
+     "plistObserved": "PlayingOptions/UseConvolutionReverbInFlexiTime=False",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Sibelius Player Options",
+     "label": "Unload sounds when switching between scores",
+     "control": "checkbox",
+     "options": "—",
+     "default": "off (switch on only if needed)",
+     "defaultTag": "exact (guidance)",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/UnloadWhenSwitching",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/UnloadWhenSwitching=True",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Sibelius Player Options",
+     "label": "Maximum number of channels:",
+     "control": "combo",
+     "options": "channel counts (runtime list)",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "SibeliusPlayer/NumSlots",
+     "plistObserved": "SibeliusPlayer/NumSlots=128",
+     "ref": "Reference p.624"
+    },
+    {
+     "group": "Audio Engine Balancing",
+     "label": "Balance virtual instruments and effects between CPU cores",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": "exact",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/UsePlogueEngine",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/UsePlogueEngine=True",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Audio Engine Balancing",
+     "label": "Specify number of CPU cores to use: (1–16)",
+     "control": "checkbox + spinbox",
+     "options": "1–16",
+     "default": "off (all cores)",
+     "defaultTag": "exact",
+     "plistKey": "Configuration/PluginEngineOptions/NumberOfCoresToUse",
+     "plistObserved": "Configuration/PluginEngineOptions/NumberOfCoresToUse=0",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Display",
+     "label": "When a sound set is available, display: Sound IDs / Program names",
+     "control": "radio",
+     "options": "2 options",
+     "default": "Program names",
+     "defaultTag": "exact",
+     "plistKey": "PlayingOptions/DisplayProgramNames",
+     "plistObserved": "PlayingOptions/DisplayProgramNames=True",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Slot and Channel Sharing",
+     "label": "Use same slot for all staves of keyboard instruments",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on (inferred: \"Switch off … to adjust each staff\")",
+     "defaultTag": "inferred",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/GrandStaffLaneSharing",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/GrandStaffLaneSharing=True",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Slot and Channel Sharing",
+     "label": "Use same slot for similar instruments",
+     "control": "checkbox",
+     "options": "—",
+     "default": "off (inferred: \"Switch on …\")",
+     "defaultTag": "inferred",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/SameInstrumentSharing",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/SameInstrumentSharing=False",
+     "ref": "Reference p.553"
+    },
+    {
+     "group": "Slot and Channel Sharing",
+     "label": "Use variant sounds for identical instruments",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/UseVariantSounds",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/UseVariantSounds=True",
+     "ref": "Reference p.554"
+    },
+    {
+     "group": "Slot and Channel Sharing",
+     "label": "Automatically allocate slot for click track",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on (recommended)",
+     "defaultTag": "exact (guidance)",
+     "plistKey": "Kontakt/AutomaticallyAllocateSlotForClick",
+     "plistObserved": "Kontakt/AutomaticallyAllocateSlotForClick=True",
+     "ref": "Reference p.554"
+    },
+    {
+     "group": "MIDI Messages",
+     "label": "Send reset controllers after playback",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/OutputResetControllers",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/OutputResetControllers=True",
+     "ref": "Reference p.554"
+    },
+    {
+     "group": "MIDI Messages",
+     "label": "Send bank high (controller 0)",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/SendBankChangeMSB",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/SendBankChangeMSB=True",
+     "ref": "Reference p.554"
+    },
+    {
+     "group": "MIDI Messages",
+     "label": "Send bank low (controller 32)",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/SendBankChangeLSB",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/SendBankChangeLSB=True",
+     "ref": "Reference p.554"
+    },
+    {
+     "group": "MIDI Messages",
+     "label": "Send program changes",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/SendProgramChanges",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/SendProgramChanges=True",
+     "ref": "Reference p.554"
+    },
+    {
+     "group": "MIDI Messages",
+     "label": "Convert Live Playback velocities to dynamics",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PlayingOptions/ConvertLiveVelocitiesToDynamics",
+     "plistObserved": "PlayingOptions/ConvertLiveVelocitiesToDynamics=True",
+     "ref": "Reference p.554"
+    },
+    {
+     "group": "MIDI Messages",
+     "label": "Send note offs for all notes",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PlayingOptions/NoteOffsForAllPitches",
+     "plistObserved": "PlayingOptions/NoteOffsForAllPitches=False",
+     "ref": "Reference p.554"
+    },
+    {
+     "group": "Error Reporting",
+     "label": "Warn when MIDI devices return errors",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "Configuration/PlaybackSystemRackOptions/WarnAboutMIDIFailures",
+     "plistObserved": "Configuration/PlaybackSystemRackOptions/WarnAboutMIDIFailures=True",
+     "ref": "not documented"
+    },
+    {
+     "group": "Kontakt and Kontakt Player",
+     "label": "Allow manual sound sets",
+     "control": "checkbox",
+     "options": "—",
+     "default": "off (\"leave this switched off\")",
+     "defaultTag": "exact (guidance)",
+     "plistKey": "Kontakt/AllowManualSoundsets",
+     "plistObserved": "Kontakt/AllowManualSoundsets=True",
+     "ref": "Reference p.553"
+    }
+   ]
+  },
+  {
+   "page": "Saving and Exporting",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_PATHS",
+   "ref": "Reference p.135",
+   "controls": [
+    {
+     "group": "Saving Scores",
+     "label": "By default, save scores in: + Set...",
+     "control": "path",
+     "options": "—",
+     "default": "Scores folder (path redacted)",
+     "defaultTag": "exact (path not copied)",
+     "plistKey": "Paths/Scores (redacted)",
+     "plistObserved": null,
+     "ref": "Reference p.135"
+    },
+    {
+     "group": "Auto-save",
+     "label": "Auto-save every … minutes",
+     "control": "checkbox + number",
+     "options": "—",
+     "default": "on, 10 minutes",
+     "defaultTag": "exact",
+     "plistKey": "AutoSaveEnabled + AutoSaveInterval",
+     "plistObserved": "AutoSaveEnabled=True; AutoSaveInterval=10",
+     "ref": "Reference p.20"
+    },
+    {
+     "group": "Auto-backup",
+     "label": "Back up to: + Set...",
+     "control": "path",
+     "options": "—",
+     "default": "Backup Scores in the Scores folder",
+     "defaultTag": "exact",
+     "plistKey": "BackupPath",
+     "plistObserved": "BackupPath=Backup Scores",
+     "ref": "Reference p.20"
+    },
+    {
+     "group": "Auto-backup",
+     "label": "Keep … backups in total",
+     "control": "number",
+     "options": "—",
+     "default": "200",
+     "defaultTag": "exact",
+     "plistKey": "BackupNum",
+     "plistObserved": "BackupNum=200",
+     "ref": "Reference p.20"
+    },
+    {
+     "group": "Exporting Files",
+     "label": "Audio export: + Set...",
+     "control": "checkbox + path",
+     "options": "—",
+     "default": "off (same folder as the score)",
+     "defaultTag": "exact (.ui blurb \"By default … use the same folder as the score\")",
+     "plistKey": "UseAudioExportPath",
+     "plistObserved": "UseAudioExportPath=False",
+     "ref": "Reference p.135"
+    },
+    {
+     "group": "Exporting Files",
+     "label": "Video export: + Set...",
+     "control": "checkbox + path",
+     "options": "—",
+     "default": "off (same folder as the score)",
+     "defaultTag": "exact (.ui blurb \"By default … use the same folder as the score\")",
+     "plistKey": "UseVideoExportPath",
+     "plistObserved": "UseVideoExportPath=False",
+     "ref": "Reference p.135"
+    },
+    {
+     "group": "Exporting Files",
+     "label": "PDF export: + Set...",
+     "control": "checkbox + path",
+     "options": "—",
+     "default": "off (same folder as the score)",
+     "defaultTag": "exact (.ui blurb \"By default … use the same folder as the score\")",
+     "plistKey": "UsePDFExportPath",
+     "plistObserved": "UsePDFExportPath=False",
+     "ref": "Reference p.135"
+    },
+    {
+     "group": "Exporting Files",
+     "label": "Graphics export: + Set...",
+     "control": "checkbox + path",
+     "options": "—",
+     "default": "off (same folder as the score)",
+     "defaultTag": "exact (.ui blurb \"By default … use the same folder as the score\")",
+     "plistKey": "UseGraphicsExportPath",
+     "plistObserved": "UseGraphicsExportPath=False",
+     "ref": "Reference p.135"
+    },
+    {
+     "group": "Exporting Files",
+     "label": "Avid Scorch export: + Set...",
+     "control": "checkbox + path",
+     "options": "—",
+     "default": "off (same folder as the score)",
+     "defaultTag": "exact (.ui blurb \"By default … use the same folder as the score\")",
+     "plistKey": "UseAvidScorchExportPath",
+     "plistObserved": "UseAvidScorchExportPath=(absent)",
+     "ref": "Reference p.135"
+    },
+    {
+     "group": "Exporting Files",
+     "label": "MusicXML export: + Set...",
+     "control": "checkbox + path",
+     "options": "—",
+     "default": "off (same folder as the score)",
+     "defaultTag": "exact (.ui blurb \"By default … use the same folder as the score\")",
+     "plistKey": "UseMusicXMLExportPath",
+     "plistObserved": "UseMusicXMLExportPath=False",
+     "ref": "Reference p.135"
+    },
+    {
+     "group": "Exporting Files",
+     "label": "MIDI export: + Set...",
+     "control": "checkbox + path",
+     "options": "—",
+     "default": "off (same folder as the score)",
+     "defaultTag": "exact (.ui blurb \"By default … use the same folder as the score\")",
+     "plistKey": "UseMIDIExportPath",
+     "plistObserved": "UseMIDIExportPath=False",
+     "ref": "Reference p.135"
+    },
+    {
+     "group": "Exporting Files",
+     "label": "Previous version export: + Set...",
+     "control": "checkbox + path",
+     "options": "—",
+     "default": "off (same folder as the score)",
+     "defaultTag": "exact (.ui blurb \"By default … use the same folder as the score\")",
+     "plistKey": "UsePreviousVersionExportPath",
+     "plistObserved": "UsePreviousVersionExportPath=False",
+     "ref": "Reference p.135"
+    }
+   ]
+  },
+  {
+   "page": "Score Position",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_SCORE_POSITION",
+   "ref": "Reference pp.135–136",
+   "controls": [
+    {
+     "group": "During Input and Editing",
+     "label": "Follow selection",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist (inferred key)",
+     "plistKey": "ScoreScrollBehaviour/LockView (inverse, inferred)",
+     "plistObserved": "ScoreScrollBehaviour/LockView=False",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "During Input and Editing",
+     "label": "During note input, follow caret",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ScoreScrollBehaviour/FollowCaret",
+     "plistObserved": "ScoreScrollBehaviour/FollowCaret=True",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "During Input and Editing",
+     "label": "Center selection",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ScoreScrollBehaviour/KeepCentred",
+     "plistObserved": "ScoreScrollBehaviour/KeepCentred=False",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "During Input and Editing",
+     "label": "Avoid tool windows",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ScoreScrollBehaviour/AvoidToolWindows",
+     "plistObserved": "ScoreScrollBehaviour/AvoidToolWindows=True",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "During Input and Editing",
+     "label": "When moving onto a new system, preferably: View whole width of system",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ScoreScrollBehaviour/SnapHorizontallyAfterPagBreak",
+     "plistObserved": "ScoreScrollBehaviour/SnapHorizontallyAfterPagBreak=True",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "During Input and Editing",
+     "label": "View whole height of system",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ScoreScrollBehaviour/SnapVerticallyAfterSystemBreak",
+     "plistObserved": "ScoreScrollBehaviour/SnapVerticallyAfterSystemBreak=True",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "During Play and Flexi-time",
+     "label": "Hide unnecessary tool windows",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": "exact (\"switched on by default\")",
+     "plistKey": "PlayingOptions/PlaybackShowKeypad (inferred related key)",
+     "plistObserved": "PlayingOptions/PlaybackShowKeypad=False",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "During Play and Flexi-time",
+     "label": "Use different zoom: + combo",
+     "control": "checkbox + combo",
+     "options": "zoom levels",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PlayingOptions/UseDifferentZoomForPlayback + PlayingOptions/PlaybackZoomType + PlayingOptions/PlaybackZoomFactor",
+     "plistObserved": "PlayingOptions/UseDifferentZoomForPlayback=False; PlayingOptions/PlaybackZoomType=1; PlayingOptions/PlaybackZoomFactor=1.000000",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "During Play and Flexi-time",
+     "label": "Move … beats early",
+     "control": "number",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PlayingOptions/NumBeatsLookAhead",
+     "plistObserved": "PlayingOptions/NumBeatsLookAhead=0",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "During Play and Flexi-time",
+     "label": "Follow playback line",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on (implied: \"If you'd rather … switch off\")",
+     "defaultTag": "inferred",
+     "plistKey": "PlayingOptions/FollowScore",
+     "plistObserved": "PlayingOptions/FollowScore=True",
+     "ref": "Reference p.136"
+    }
+   ]
+  },
+  {
+   "page": "Status Bar",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_STATUSBAR",
+   "ref": "Reference p.136",
+   "controls": [
+    {
+     "group": "—",
+     "label": "Choose the objects you want to appear on the Status Bar: (table)",
+     "control": "checklist",
+     "options": "page; bars; instrument; selection range; timecode; pitches; harmony; operation; concert/transposing; Focus on Staves; Magnetic Layout; text font/size; view buttons; zoom (Reference p.9)",
+     "default": "all shown",
+     "defaultTag": "inferred",
+     "plistKey": "StatusBarOptions/Controls",
+     "plistObserved": "StatusBarOptions/Controls=(empty)",
+     "ref": "Reference p.9"
+    },
+    {
+     "group": "—",
+     "label": "Clear All / Select All",
+     "control": "buttons",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact (.ui)",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "—",
+     "label": "Show Status Bar",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": "plist",
+     "plistKey": "StatusBarOptions/ShowStatusBar",
+     "plistObserved": "StatusBarOptions/ShowStatusBar=True",
+     "ref": "Reference p.13"
+    }
+   ]
+  },
+  {
+   "page": "Step-time and Flexi-time",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_MIDI (r458)",
+   "ref": "Reference p.137 → p.280",
+   "controls": [
+    {
+     "group": "Step-time Chords",
+     "label": "Accuracy when you input chords: Tight … Loose",
+     "control": "slider",
+     "options": "Tight–Loose",
+     "default": "\"quite a long way towards Tight\"",
+     "defaultTag": "exact",
+     "plistKey": "StepTimeChordTiming",
+     "plistObserved": "StepTimeChordTiming=80",
+     "ref": "Reference p.280"
+    },
+    {
+     "group": "Transposing Staves",
+     "label": "For step-time and Flexi-time input into transposing instruments: Input sounding pitches / Input written pitches",
+     "control": "radio",
+     "options": "2 options",
+     "default": "Input sounding pitches",
+     "defaultTag": "exact",
+     "plistKey": "RecordTransposingPitch",
+     "plistObserved": "RecordTransposingPitch=False",
+     "ref": "Reference p.280"
+    },
+    {
+     "group": "Percussion Staves",
+     "label": "…defined in: The instrument / The MIDI device's drum map",
+     "control": "radio",
+     "options": "2 options",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PlayingOptions/UseStaveDrumMap",
+     "plistObserved": "PlayingOptions/UseStaveDrumMap=True",
+     "ref": "Reference p.280"
+    },
+    {
+     "group": "Omit Wrong Notes",
+     "label": "Pitches sounding between Lowest … Highest …",
+     "control": "checkbox + 2 combos",
+     "options": "pitches",
+     "default": "off",
+     "defaultTag": "exact",
+     "plistKey": "MIDIInputFilter/g_UseFilterPitch + MIDIInputFilter/g_PitchMin + MIDIInputFilter/g_PitchMax",
+     "plistObserved": "MIDIInputFilter/g_UseFilterPitch=False; MIDIInputFilter/g_PitchMin=80; MIDIInputFilter/g_PitchMax=160",
+     "ref": "Reference p.280"
+    },
+    {
+     "group": "Omit Wrong Notes",
+     "label": "Notes with velocities higher than … (0 - 127)",
+     "control": "checkbox + number",
+     "options": "0–127",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "MIDIInputFilter/g_UseFilterVelocity + MIDIInputFilter/g_VelocityMin",
+     "plistObserved": "MIDIInputFilter/g_UseFilterVelocity=True; MIDIInputFilter/g_VelocityMin=10",
+     "ref": "Reference p.280"
+    },
+    {
+     "group": "Omit Wrong Notes",
+     "label": "Notes longer than … ticks; 256 ticks = 1 quarter note (crotchet)",
+     "control": "checkbox + number",
+     "options": "ticks",
+     "default": "10 ticks",
+     "defaultTag": "exact",
+     "plistKey": "MIDIInputFilter/g_UseFilterDuration + MIDIInputFilter/g_DurationMin",
+     "plistObserved": "MIDIInputFilter/g_UseFilterDuration=True; MIDIInputFilter/g_DurationMin=10",
+     "ref": "Reference p.280"
+    }
+   ]
+  },
+  {
+   "page": "Timeline",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_TIMELINE",
+   "ref": "Reference p.138 → pp.752–753",
+   "controls": [
+    {
+     "group": "Presets",
+     "label": "(preset combo) + New... / Rename... / Delete...",
+     "control": "combo + buttons",
+     "options": "default (not editable) + user presets",
+     "default": "default",
+     "defaultTag": "exact",
+     "plistKey": "Timeline/CurrentTimelinePreset",
+     "plistObserved": "Timeline/CurrentTimelinePreset=(empty)",
+     "ref": "Reference p.753"
+    },
+    {
+     "group": "—",
+     "label": "Choose the order in which you want objects to appear in the Timeline: (table: Show, Object Type, colour) + Move Up / Move Down",
+     "control": "table",
+     "options": "lane list",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.753"
+    },
+    {
+     "group": "Display",
+     "label": "Font Size",
+     "control": "spinbox 5–72 pt, step 0.5",
+     "options": "—",
+     "default": "10 pt",
+     "defaultTag": ".ui value",
+     "plistKey": "—",
+     "plistObserved": null,
+     "ref": "Reference p.753"
+    },
+    {
+     "group": "Display",
+     "label": "Show Timecode Ruler",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.753"
+    },
+    {
+     "group": "Display",
+     "label": "Show Replay Line",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "not documented"
+    },
+    {
+     "group": "Display",
+     "label": "Show Repeats",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.753"
+    }
+   ]
+  },
+  {
+   "page": "Versions",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_VERSIONS",
+   "ref": "Reference p.138 → p.731",
+   "controls": [
+    {
+     "group": "Creating Versions",
+     "label": "Create a new version when closing the score",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ScoreVersioningOptions/MarkNewVersionsWhenScoreClosed",
+     "plistObserved": "ScoreVersioningOptions/MarkNewVersionsWhenScoreClosed=True",
+     "ref": "Reference p.731"
+    },
+    {
+     "group": "Viewing Versions",
+     "label": "View versions in new windows",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ScoreVersioningOptions/OpenVersionsInNewWindows",
+     "plistObserved": "ScoreVersioningOptions/OpenVersionsInNewWindows=False",
+     "ref": "Reference p.731"
+    },
+    {
+     "group": "Comparing Versions",
+     "label": "Tile windows when comparing versions",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ScoreVersioningOptions/TileComparedVersions",
+     "plistObserved": "ScoreVersioningOptions/TileComparedVersions=True",
+     "ref": "Reference p.731"
+    },
+    {
+     "group": "Comparing Versions",
+     "label": "Show simple summary of differences",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ScoreVersioningOptions/ShowSimpleSummaryOfDifferences",
+     "plistObserved": "ScoreVersioningOptions/ShowSimpleSummaryOfDifferences=True",
+     "ref": "Reference p.731"
+    },
+    {
+     "group": "Comments",
+     "label": "When creating a new version: Don't prompt for a comment / Prompt for an optional comment / Require a comment",
+     "control": "radio",
+     "options": "3 options",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "ScoreVersioningOptions/PromptForCommentWhenMarkingVersion",
+     "plistObserved": "ScoreVersioningOptions/PromptForCommentWhenMarkingVersion=1",
+     "ref": "Reference p.731"
+    },
+    {
+     "group": "(hidden)",
+     "label": "auto-version thresholds",
+     "control": "—",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "plist only",
+     "plistKey": "ScoreVersioningOptions/MinimumNumEditsForAutoVersion + ScoreVersioningOptions/MinimumTimeBetweenAutoVersions",
+     "plistObserved": "ScoreVersioningOptions/MinimumNumEditsForAutoVersion=20; ScoreVersioningOptions/MinimumTimeBetweenAutoVersions=60",
+     "ref": "not documented"
+    }
+   ]
+  },
+  {
+   "page": "Word Menus",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_MUSICTERMS",
+   "ref": "Reference p.139 → p.446",
+   "controls": [
+    {
+     "group": "Word Menus",
+     "label": "(menu list) + New / Delete",
+     "control": "list",
+     "options": "bundled word menus",
+     "default": "—",
+     "defaultTag": "exact (.ui)",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.446"
+    },
+    {
+     "group": "Word Menus",
+     "label": "Menu name: / Menu font size: + Apply",
+     "control": "text + combo",
+     "options": "font sizes",
+     "default": "not documented",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.446"
+    },
+    {
+     "group": "Edit Words",
+     "label": "Words: (table) + New / Delete / Move Up / Move Down",
+     "control": "table",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact (.ui)",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.446"
+    },
+    {
+     "group": "Edit Words",
+     "label": "Text: / Shortcut: + Apply",
+     "control": "text + hotkey field",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact (.ui)",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.446"
+    },
+    {
+     "group": "Edit Words",
+     "label": "Use music text font",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.446"
+    }
+   ]
+  },
+  {
+   "page": "Other",
+   "tiers": "Ultimate",
+   "uiClass": "IDD_PREFERENCESDIALOG_OTHER",
+   "ref": "Reference pp.139–141",
+   "controls": [
+    {
+     "group": "Rulers",
+     "label": "Staff rulers:",
+     "control": "combo",
+     "options": "units (runtime list; inferred: spaces, mm, inches, points)",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "StaffUnits",
+     "plistObserved": "StaffUnits=0",
+     "ref": "Reference p.756"
+    },
+    {
+     "group": "Rulers",
+     "label": "Selection and object rulers:",
+     "control": "combo",
+     "options": "units (runtime list)",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "PropertiesUnits",
+     "plistObserved": "PropertiesUnits=3",
+     "ref": "Reference p.756"
+    },
+    {
+     "group": "Undo",
+     "label": "Approx. number of notes: (slider 0 – 30,000)",
+     "control": "slider",
+     "options": "0–30,000",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "MaxUndoActions",
+     "plistObserved": "MaxUndoActions=300000",
+     "ref": "Reference p.14"
+    },
+    {
+     "group": "Comments",
+     "label": "Show username in comments",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ViewCommentUsername",
+     "plistObserved": "ViewCommentUsername=True",
+     "ref": "Reference p.730"
+    },
+    {
+     "group": "Comments",
+     "label": "Override default username:",
+     "control": "checkbox + text",
+     "options": "—",
+     "default": "off",
+     "defaultTag": "plist (empty)",
+     "plistKey": "CommentUsernameOverride",
+     "plistObserved": "CommentUsernameOverride=(empty)",
+     "ref": "Reference p.730"
+    },
+    {
+     "group": "Comments",
+     "label": "Show date and time in comments",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ViewCommentDate",
+     "plistObserved": "ViewCommentDate=True",
+     "ref": "Reference p.730"
+    },
+    {
+     "group": "Comments",
+     "label": "Order of text in comment header: Username, date and time / Date and time, username",
+     "control": "radio",
+     "options": "2 options",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "CommentUsernameFirst",
+     "plistObserved": "CommentUsernameFirst=True",
+     "ref": "Reference p.730"
+    },
+    {
+     "group": "Chord Symbols",
+     "label": "Use legacy chord symbol input",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ChordSymbols/UseLegacyChordSymbolInput",
+     "plistObserved": "ChordSymbols/UseLegacyChordSymbolInput=False",
+     "ref": "Reference p.494"
+    },
+    {
+     "group": "Chord Symbols",
+     "label": "Revoice Chord Diagram should prefer user-defined chord diagrams",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ChordSymbols/PreferUserDiagramsWhenCycling",
+     "plistObserved": "ChordSymbols/PreferUserDiagramsWhenCycling=False",
+     "ref": "Reference p.494"
+    },
+    {
+     "group": "KeyTips",
+     "label": "Enable KeyTips to access the ribbon",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "EnableKeyTipsInRibbon/EnableKeyTipsInRibbon",
+     "plistObserved": "EnableKeyTipsInRibbon/EnableKeyTipsInRibbon=True",
+     "ref": "not documented"
+    },
+    {
+     "group": "Auto-Completion",
+     "label": "Chord symbol suggestions / Display confidence values / as percentage / as category (high, medium, low) / Suggest only on new chord symbols (not during navigation)",
+     "control": "checkboxes + radio",
+     "options": "as General page",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "ChordSymbols/ChordSymbolAIAutocompletion",
+     "plistObserved": "ChordSymbols/ChordSymbolAIAutocompletion=True",
+     "ref": "Reference p.493"
+    },
+    {
+     "group": "Warning Messages",
+     "label": "Show All Messages",
+     "control": "button",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.141"
+    },
+    {
+     "group": "Paste Graphics into Other Programs",
+     "label": "Monochrome (uses less memory)",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PasteAsGraphicMonochrome",
+     "plistObserved": "PasteAsGraphicMonochrome=True",
+     "ref": "Reference p.140"
+    },
+    {
+     "group": "Paste Graphics into Other Programs",
+     "label": "Dots per inch",
+     "control": "combo",
+     "options": "dpi values (runtime list)",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PasteAsGraphicDPI",
+     "plistObserved": "PasteAsGraphicDPI=300",
+     "ref": "Reference p.140"
+    },
+    {
+     "group": "Paste Lyrics from Clipboard",
+     "label": "Automatically syllabify pasted lyrics",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "SyllabificationOptions/AutoSyllabifyPastedLyrics",
+     "plistObserved": "SyllabificationOptions/AutoSyllabifyPastedLyrics=True",
+     "ref": "Reference p.472"
+    },
+    {
+     "group": "Paste Lyrics from Clipboard",
+     "label": "If language of lyrics is ambiguous, assume:",
+     "control": "combo",
+     "options": "syllabification dictionary languages (Components/Syllabification Dictionaries)",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "SyllabificationOptions/DefaultLyricsPastingLanguage",
+     "plistObserved": "SyllabificationOptions/DefaultLyricsPastingLanguage=English",
+     "ref": "Reference p.472"
+    },
+    {
+     "group": "Paste Lyrics from Clipboard",
+     "label": "Favor abbreviations for ambiguous words",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "SyllabificationOptions/FavourAbbreviationsWhenPastingLyrics",
+     "plistObserved": "SyllabificationOptions/FavourAbbreviationsWhenPastingLyrics=False",
+     "ref": "Reference p.472"
+    },
+    {
+     "group": "Paste Lyrics from Clipboard",
+     "label": "Use apostrophes to show combined syllables",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "SyllabificationOptions/AbbreviateUsingApostrophe",
+     "plistObserved": "SyllabificationOptions/AbbreviateUsingApostrophe=True",
+     "ref": "Reference p.472"
+    },
+    {
+     "group": "Launch Options",
+     "label": "When Sibelius starts: Open most recent score / Open to a blank score / Show Quick Start",
+     "control": "radio",
+     "options": "3 options",
+     "default": "not documented",
+     "defaultTag": "plist index",
+     "plistKey": "SibeliusStartupOption",
+     "plistObserved": "SibeliusStartupOption=0",
+     "ref": "Reference p.141"
+    },
+    {
+     "group": "Launch Options",
+     "label": "Play music",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "StartupSound",
+     "plistObserved": "StartupSound=True",
+     "ref": "Reference p.141"
+    },
+    {
+     "group": "Launch Options",
+     "label": "Show Quick Start again after closing last score",
+     "control": "checkbox",
+     "options": "—",
+     "default": "on",
+     "defaultTag": "exact",
+     "plistKey": "ShowQuickStartOnClose",
+     "plistObserved": "ShowQuickStartOnClose=True",
+     "ref": "Reference p.14"
+    },
+    {
+     "group": "Global Preferences",
+     "label": "Set Global Preferences",
+     "control": "button (network site licence, Windows)",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.141"
+    }
+   ]
+  },
+  {
+   "page": "Preferences (simplified dialog)",
+   "tiers": "First (IDD_SIMPLE_PREFERENCES_DIALOG, inferred)",
+   "uiClass": "IDD_SIMPLE_PREFERENCES_DIALOG",
+   "ref": "Reference p.123",
+   "controls": [
+    {
+     "group": "When Sibelius starts",
+     "label": "Play music",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "StartupSound",
+     "plistObserved": "StartupSound=True",
+     "ref": "Reference p.124"
+    },
+    {
+     "group": "Snap Positions",
+     "label": "Rhythmic positions to snap to:",
+     "control": "combo",
+     "options": "note values",
+     "default": "quarter notes",
+     "defaultTag": "exact",
+     "plistKey": "SnapValue",
+     "plistObserved": "SnapValue=256",
+     "ref": "Reference p.279"
+    },
+    {
+     "group": "Textures",
+     "label": "Edit textures for / Paper: / Desk: / Color...",
+     "control": "combos",
+     "options": "as Appearance",
+     "default": "as Appearance",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.143"
+    },
+    {
+     "group": "Textures",
+     "label": "Alternative texture drawing (Faster on some computers…)",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist (inferred key)",
+     "plistKey": "UseSymbolCache",
+     "plistObserved": "UseSymbolCache=False",
+     "ref": "not documented"
+    },
+    {
+     "group": "During Play and Flexi-time",
+     "label": "Use different zoom:",
+     "control": "checkbox + combo",
+     "options": "zoom levels",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "PlayingOptions/UseDifferentZoomForPlayback",
+     "plistObserved": "PlayingOptions/UseDifferentZoomForPlayback=False",
+     "ref": "Reference p.136"
+    },
+    {
+     "group": "Mouse Input of Notes",
+     "label": "Show shadow note",
+     "control": "checkbox",
+     "options": "—",
+     "default": "not documented",
+     "defaultTag": "plist",
+     "plistKey": "NoteInputShowGhostItems",
+     "plistObserved": "NoteInputShowGhostItems=True",
+     "ref": "Reference p.278"
+    },
+    {
+     "group": "Comments",
+     "label": "Override default username:",
+     "control": "checkbox + text",
+     "options": "—",
+     "default": "off",
+     "defaultTag": "plist",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.730"
+    },
+    {
+     "group": "Warning Messages",
+     "label": "Show All Messages",
+     "control": "button",
+     "options": "—",
+     "default": "—",
+     "defaultTag": "exact",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.141"
+    },
+    {
+     "group": "Input Devices",
+     "label": "Select the device or devices you want to use for input: + Test: + Input device is a MIDI guitar with 6 strings / 4 strings + Find New Input Devices",
+     "control": "list + checkbox + radio",
+     "options": "6 strings; 4 strings",
+     "default": "not documented",
+     "defaultTag": "—",
+     "plistKey": null,
+     "plistObserved": null,
+     "ref": "Reference p.281"
+    },
+    {
+     "group": "Menus and Shortcuts",
+     "label": "Use: + Automatically detect my keyboard language / My keyboard language is:",
+     "control": "combo + radio",
+     "options": "Standard menus and shortcuts; Notebook (laptop) shortcuts",
+     "default": "Standard menus and shortcuts",
+     "defaultTag": "exact",
+     "plistKey": "CommandSet",
+     "plistObserved": "CommandSet=Notebook (laptop) shortcuts",
+     "ref": "Reference p.146"
+    }
+   ]
+  }
+ ],
+ "plistOnlyGroups": {
+  "note": "plist groups that back dialogs other than Preferences (key names + observed values)",
+  "groups": [
+   {
+    "group": "QuantizeOptions",
+    "keys": [
+     {
+      "key": "QuantizeOptions/StaccatoThreshold",
+      "observed": "0.350000"
+     },
+     {
+      "key": "QuantizeOptions/JoinNotesOnDrumStaves",
+      "observed": "True"
+     },
+     {
+      "key": "QuantizeOptions/Tuplet2",
+      "observed": "0"
+     },
+     {
+      "key": "QuantizeOptions/Tuplet9",
+      "observed": "0"
+     },
+     {
+      "key": "QuantizeOptions/BarsIntro",
+      "observed": "1"
+     },
+     {
+      "key": "QuantizeOptions/Flexibility",
+      "observed": "1"
+     },
+     {
+      "key": "QuantizeOptions/Tenuto",
+      "observed": "False"
+     },
+     {
+      "key": "QuantizeOptions/Staccato",
+      "observed": "True"
+     },
+     {
+      "key": "QuantizeOptions/Tuplet3",
+      "observed": "1"
+     },
+     {
+      "key": "QuantizeOptions/AutoSplitPoint",
+      "observed": "True"
+     },
+     {
+      "key": "QuantizeOptions/KeySwitchFilterBelowPitch",
+      "observed": "34"
+     },
+     {
+      "key": "QuantizeOptions/Voice",
+      "observed": "0"
+     },
+     {
+      "key": "QuantizeOptions/Tuplet4",
+      "observed": "0"
+     },
+     {
+      "key": "QuantizeOptions/UseMultipleVoices",
+      "observed": "False"
+     },
+     {
+      "key": "QuantizeOptions/Tuplet10",
+      "observed": "0"
+     },
+     {
+      "key": "QuantizeOptions/SplitPitch",
+      "observed": "120"
+     },
+     {
+      "key": "QuantizeOptions/Tuplet5",
+      "observed": "0"
+     },
+     {
+      "key": "QuantizeOptions/KeySwitchFilterAbovePitch",
+      "observed": "220"
+     },
+     {
+      "key": "QuantizeOptions/AdjustRhythms",
+      "observed": "True"
+     },
+     {
+      "key": "QuantizeOptions/Tuplet6",
+      "observed": "0"
+     },
+     {
+      "key": "QuantizeOptions/MinimumBars",
+      "observed": "100"
+     },
+     {
+      "key": "QuantizeOptions/Replace",
+      "observed": "True"
+     },
+     {
+      "key": "QuantizeOptions/TempoScale",
+      "observed": "100"
+     },
+     {
+      "key": "QuantizeOptions/Tuplet7",
+      "observed": "0"
+     },
+     {
+      "key": "QuantizeOptions/TenutoThreshold",
+      "observed": "1.200000"
+     },
+     {
+      "key": "QuantizeOptions/MinNoteValue",
+      "observed": "64"
+     },
+     {
+      "key": "QuantizeOptions/Tuplet8",
+      "observed": "0"
+     }
+    ]
+   },
+   {
+    "group": "MIDIImport",
+    "keys": [
+     {
+      "key": "MIDIImport/RespaceAfterImport",
+      "observed": "True"
+     },
+     {
+      "key": "MIDIImport/ShowMetronomeMarks",
+      "observed": "True"
+     },
+     {
+      "key": "MIDIImport/UseFrameRateFromSMPTEHeader",
+      "observed": "True"
+     },
+     {
+      "key": "MIDIImport/KeepTrackNames",
+      "observed": "True"
+     },
+     {
+      "key": "MIDIImport/KeepOtherMessages",
+      "observed": "True"
+     },
+     {
+      "key": "MIDIImport/KeepTrackOrder",
+      "observed": "False"
+     },
+     {
+      "key": "MIDIImport/ExplodeOneToMany",
+      "observed": "True"
+     },
+     {
+      "key": "MIDIImport/KeepProgBanks",
+      "observed": "True"
+     },
+     {
+      "key": "MIDIImport/ImportAsTab",
+      "observed": "False"
+     },
+     {
+      "key": "MIDIImport/HideEmptyStaves",
+      "observed": "False"
+     },
+     {
+      "key": "MIDIImport/RoundMetronomeMarks",
+      "observed": "True"
+     },
+     {
+      "key": "MIDIImport/ManualSMPTEFrameRate",
+      "observed": "0"
+     },
+     {
+      "key": "MIDIImport/KeepControllers",
+      "observed": "True"
+     },
+     {
+      "key": "MIDIImport/OneStavePerTrack",
+      "observed": "False"
+     },
+     {
+      "key": "MIDIImport/Template",
+      "observed": "Blank"
+     }
+    ]
+   },
+   {
+    "group": "MusicXMLImport",
+    "keys": [
+     {
+      "key": "MusicXMLImport/RespaceAfterImport",
+      "observed": "True"
+     },
+     {
+      "key": "MusicXMLImport/ExplodeOneToMany",
+      "observed": "True"
+     },
+     {
+      "key": "MusicXMLImport/UseLayoutAndFormatting",
+      "observed": "True"
+     },
+     {
+      "key": "MusicXMLImport/DeduceInstruments",
+      "observed": "True"
+     },
+     {
+      "key": "MusicXMLImport/UsePageAndStaffSize",
+      "observed": "True"
+     },
+     {
+      "key": "MusicXMLImport/ImportInitialClef",
+      "observed": "True"
+     },
+     {
+      "key": "MusicXMLImport/UseInstrumentNames",
+      "observed": "True"
+     }
+    ]
+   },
+   {
+    "group": "ExportGraphics",
+    "keys": [
+     {
+      "key": "ExportGraphics/CreateSubFolder",
+      "observed": "True"
+     },
+     {
+      "key": "ExportGraphics/CompressionType",
+      "observed": "0"
+     },
+     {
+      "key": "ExportGraphics/SubstituteBraces",
+      "observed": "True"
+     },
+     {
+      "key": "ExportGraphics/AppSig",
+      "observed": "0"
+     },
+     {
+      "key": "ExportGraphics/IncludeViewOptions",
+      "observed": "False"
+     },
+     {
+      "key": "ExportGraphics/IncludeHalos",
+      "observed": "False"
+     },
+     {
+      "key": "ExportGraphics/GraphicFormat",
+      "observed": "7"
+     },
+     {
+      "key": "ExportGraphics/ZoomType",
+      "observed": "0"
+     },
+     {
+      "key": "ExportGraphics/IncludeComments",
+      "observed": "False"
+     },
+     {
+      "key": "ExportGraphics/IncludeAnnotations",
+      "observed": "False"
+     },
+     {
+      "key": "ExportGraphics/SubstituteLines",
+      "observed": "True"
+     },
+     {
+      "key": "ExportGraphics/Monochrome",
+      "observed": "False"
+     },
+     {
+      "key": "ExportGraphics/ZoomFactor",
+      "observed": "1.000000"
+     },
+     {
+      "key": "ExportGraphics/Antialiased",
+      "observed": "True"
+     },
+     {
+      "key": "ExportGraphics/AdjustDPIToImproveAppearance",
+      "observed": "True"
+     },
+     {
+      "key": "ExportGraphics/DrawPageBorders",
+      "observed": "False"
+     },
+     {
+      "key": "ExportGraphics/MonochromePreview",
+      "observed": "True"
+     },
+     {
+      "key": "ExportGraphics/CalculateBoundingBox",
+      "observed": "True"
+     },
+     {
+      "key": "ExportGraphics/IncludePreview",
+      "observed": "True"
+     },
+     {
+      "key": "ExportGraphics/DPI",
+      "observed": "0"
+     },
+     {
+      "key": "ExportGraphics/IncludeObjectColours",
+      "observed": "True"
+     }
+    ]
+   },
+   {
+    "group": "PlayingOptions",
+    "keys": [
+     {
+      "key": "PlayingOptions/UseDifferentZoomForPlayback",
+      "observed": "False"
+     },
+     {
+      "key": "PlayingOptions/ClickLowDrumSoundID",
+      "observed": "unpitched.wood.low.woodblock"
+     },
+     {
+      "key": "PlayingOptions/MIDIExportResolution",
+      "observed": "256"
+     },
+     {
+      "key": "PlayingOptions/FollowScore",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/ClickUseGroups",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/PlaybackShowKeypad",
+      "observed": "False"
+     },
+     {
+      "key": "PlayingOptions/ImmediateProgramChanges",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/MIDIExportIsType1",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/MIDIExportPadPickupBars",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/VideoExportOmitsMutedInstruments",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/ClickHighDrumSoundID",
+      "observed": "unpitched.wood.high.woodblock"
+     },
+     {
+      "key": "PlayingOptions/ListSoundsMode",
+      "observed": "0"
+     },
+     {
+      "key": "PlayingOptions/UseStaveDrumMap",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/DisplayProgramNumbersFrom0",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/PlaybackZoomType",
+      "observed": "1"
+     },
+     {
+      "key": "PlayingOptions/MIDIExportOmitsMutedInstruments",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/UseConvolutionReverbInFlexiTime",
+      "observed": "False"
+     },
+     {
+      "key": "PlayingOptions/AudioExportOmitsMutedInstruments",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/ConvertLiveVelocitiesToDynamics",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/LinkedFaders",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/ClickInRecord",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/DisplayProgramNames",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/NumBeatsLookAhead",
+      "observed": "0"
+     },
+     {
+      "key": "PlayingOptions/UseConvolutionReverb",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/ClickInPlayback",
+      "observed": "False"
+     },
+     {
+      "key": "PlayingOptions/MIDIExportOverrideSoundSet",
+      "observed": "General MIDI"
+     },
+     {
+      "key": "PlayingOptions/PlaybackZoomFactor",
+      "observed": "1.000000"
+     },
+     {
+      "key": "PlayingOptions/ClickOffbeats",
+      "observed": "True"
+     },
+     {
+      "key": "PlayingOptions/NoteOffsForAllPitches",
+      "observed": "False"
+     },
+     {
+      "key": "PlayingOptions/MIDIExportUsesRackDevices",
+      "observed": "False"
+     }
+    ]
+   },
+   {
+    "group": "UpdateScoreOptions",
+    "keys": [
+     {
+      "key": "UpdateScoreOptions/UseAutoCautionaryAccidentals",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/V4BeamAngleRule",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/NewConflictingVoicesRule",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/NewStemLengthRule",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/PreferPatchesOverInstruments",
+      "observed": "True"
+     },
+     {
+      "key": "UpdateScoreOptions/RespaceScore",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/PlayRepeats",
+      "observed": "True"
+     },
+     {
+      "key": "UpdateScoreOptions/ConvertSlurs",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/ExtendTupletsToLastNote",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/USOPreserveCustomBeamGroups",
+      "observed": "True"
+     },
+     {
+      "key": "UpdateScoreOptions/UseMagneticLayout",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/ContractSpacings",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/ConvertSlursOnCross",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/ConvertChordSymbolText",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/UseNewV6SlurDirectionRule",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/V2VoicePositioningRule",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/V4TieOptions",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/MagneticTuplets",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/FixEnharmonics",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/CreateVirtualParts",
+      "observed": "True"
+     },
+     {
+      "key": "UpdateScoreOptions/V5NewTextYPosRule",
+      "observed": "False"
+     },
+     {
+      "key": "UpdateScoreOptions/UseNormalStemLengthsForBeamedRests",
+      "observed": "False"
+     }
+    ]
+   },
+   {
+    "group": "KeyboardWindow",
+    "keys": [
+     {
+      "key": "KeyboardWindow/StartNote",
+      "observed": "0"
+     },
+     {
+      "key": "KeyboardWindow/KeySize",
+      "observed": "1"
+     },
+     {
+      "key": "KeyboardWindow/QWERTYOctave",
+      "observed": "4"
+     },
+     {
+      "key": "KeyboardWindow/NumWhiteKeys",
+      "observed": "10"
+     },
+     {
+      "key": "KeyboardWindow/ChordMode",
+      "observed": "False"
+     },
+     {
+      "key": "KeyboardWindow/StartOctave",
+      "observed": "4"
+     }
+    ]
+   },
+   {
+    "group": "FretWindow",
+    "keys": [
+     {
+      "key": "FretWindow/PrefGuitarBitmap",
+      "observed": "0"
+     },
+     {
+      "key": "FretWindow/PrefBassBitmap",
+      "observed": "3"
+     },
+     {
+      "key": "FretWindow/Bitmap",
+      "observed": "0"
+     },
+     {
+      "key": "FretWindow/WinSize",
+      "observed": "1"
+     }
+    ]
+   },
+   {
+    "group": "SibeliusPlayer",
+    "keys": [
+     {
+      "key": "SibeliusPlayer/NumSlots",
+      "observed": "128"
+     },
+     {
+      "key": "SibeliusPlayer/PreloadPercent",
+      "observed": "100"
+     }
+    ]
+   },
+   {
+    "group": "SyllabificationOptions",
+    "keys": [
+     {
+      "key": "SyllabificationOptions/SyllabifyConsistently",
+      "observed": "False"
+     },
+     {
+      "key": "SyllabificationOptions/DeleteExistingLyricsFirst",
+      "observed": "True"
+     },
+     {
+      "key": "SyllabificationOptions/AbbreviateUsingApostrophe",
+      "observed": "True"
+     },
+     {
+      "key": "SyllabificationOptions/FavourAbbreviationsWhenPastingLyrics",
+      "observed": "False"
+     },
+     {
+      "key": "SyllabificationOptions/WarnWhenLyricsDoNotFitMusic",
+      "observed": "True"
+     },
+     {
+      "key": "SyllabificationOptions/AutoSyllabifyPastedLyrics",
+      "observed": "True"
+     },
+     {
+      "key": "SyllabificationOptions/SyllabifyIntelligently",
+      "observed": "True"
+     },
+     {
+      "key": "SyllabificationOptions/DefaultLyricsPastingLanguage",
+      "observed": "English"
+     }
+    ]
+   },
+   {
+    "group": "PanoramicViewOptions",
+    "keys": [
+     {
+      "key": "PanoramicViewOptions/StaveSpacingMultiplier",
+      "observed": "1.300000"
+     },
+     {
+      "key": "PanoramicViewOptions/UseDodger",
+      "observed": "True"
+     },
+     {
+      "key": "PanoramicViewOptions/ShowMargin",
+      "observed": "True"
+     },
+     {
+      "key": "PanoramicViewOptions/JustificationFactor",
+      "observed": "0.200000"
+     }
+    ]
+   },
+   {
+    "group": "PrinterCollationSettings",
+    "keys": [
+     {
+      "key": "PrinterCollationSettings/SibeliusHandlesCollation",
+      "observed": "True"
+     },
+     {
+      "key": "PrinterCollationSettings/SibeliusHandlesNonCollation",
+      "observed": "False"
+     }
+    ]
+   },
+   {
+    "group": "Configuration/PlaybackSystemRackOptions",
+    "keys": [
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/LowMemoryErrorThresholdMb",
+      "observed": "200"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/SendBankChangeMSB",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/DelayForLoadingMAudioGMPatch",
+      "observed": "0"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/SendProgramChanges",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/RecordSysExMessages",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/EchoNotesInBackground",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/UnloadWhenSwitching",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/OffsetForResetKeyswitches",
+      "observed": "2"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/OffsetForResetControllerSwitches",
+      "observed": "0"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/LowMemoryWarningThresholdMb",
+      "observed": "400"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/OffsetForSetControllerSwitches",
+      "observed": "0"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/ReleaseMidiDriversOnExit",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/SameInstrumentSharing",
+      "observed": "False"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/UsePlogueEngine",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/WarnAboutMIDIFailures",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/StartupConfig",
+      "observed": ""
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/OffsetForSetKeyswitches",
+      "observed": "1"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/GrandStaffLaneSharing",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/ReuseLanesIfSoundAlreadyLoaded",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/OutputResetControllers",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/UseNewInputDevices",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/UseVariantSounds",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/MidiThruFromDriverCallback",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/SendBankChangeLSB",
+      "observed": "True"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/UseStartupConfig",
+      "observed": "False"
+     },
+     {
+      "key": "Configuration/PlaybackSystemRackOptions/LoadSoundsWithScore",
+      "observed": "True"
+     }
+    ]
+   },
+   {
+    "group": "TheColourScheme (colours are signed 32-bit ARGB ints; hex given)",
+    "keys": [
+     {
+      "key": "TheColourScheme/Background/ShowTexture",
+      "observed": "False"
+     },
+     {
+      "key": "TheColourScheme/Background/Colour",
+      "observed": "-13027015 = #FF393939"
+     },
+     {
+      "key": "TheColourScheme/Ideas/ShowTexture",
+      "observed": "False"
+     },
+     {
+      "key": "TheColourScheme/Ideas/TextureFile",
+      "observed": "Paper, white cotton"
+     },
+     {
+      "key": "TheColourScheme/Ideas/Colour",
+      "observed": "-1296 = #FFFFFAF0"
+     },
+     {
+      "key": "TheColourScheme/VersionsBackground/ShowTexture",
+      "observed": "False"
+     },
+     {
+      "key": "TheColourScheme/VersionsBackground/TextureFile",
+      "observed": "Sibelius stripe"
+     },
+     {
+      "key": "TheColourScheme/VersionsBackground/Colour",
+      "observed": "-9210506 = #FF737576"
+     },
+     {
+      "key": "TheColourScheme/Score/ShowTexture",
+      "observed": "False"
+     },
+     {
+      "key": "TheColourScheme/Score/TextureFile",
+      "observed": "Paper, white cotton"
+     },
+     {
+      "key": "TheColourScheme/Score/Colour",
+      "observed": "-1644826 = #FFE6E6E6"
+     },
+     {
+      "key": "TheColourScheme/Parts/ShowTexture",
+      "observed": "False"
+     },
+     {
+      "key": "TheColourScheme/Parts/TextureFile",
+      "observed": "Paper, cream fine laid"
+     },
+     {
+      "key": "TheColourScheme/Parts/Colour",
+      "observed": "-394759 = #FFF9F9F9"
+     },
+     {
+      "key": "TheColourScheme/IdentifyTranslatedTextureNames",
+      "observed": "False"
+     },
+     {
+      "key": "TheColourScheme/PartsBackground/ShowTexture",
+      "observed": "False"
+     },
+     {
+      "key": "TheColourScheme/PartsBackground/TextureFile",
+      "observed": "Sibelius stripe"
+     },
+     {
+      "key": "TheColourScheme/PartsBackground/Colour",
+      "observed": "-12434878 = #FF424242"
+     },
+     {
+      "key": "TheColourScheme/VersionsPaper/ShowTexture",
+      "observed": "False"
+     },
+     {
+      "key": "TheColourScheme/VersionsPaper/TextureFile",
+      "observed": "Paper, white crumpled"
+     },
+     {
+      "key": "TheColourScheme/VersionsPaper/Colour",
+      "observed": "-524297 = #FFF7FFF7"
+     },
+     {
+      "key": "TheColourScheme/IdeasBackground/ShowTexture",
+      "observed": "False"
+     },
+     {
+      "key": "TheColourScheme/IdeasBackground/TextureFile",
+      "observed": "Sibelius stripe"
+     },
+     {
+      "key": "TheColourScheme/IdeasBackground/Colour",
+      "observed": "-13421516 = #FF333434"
+     }
+    ]
+   }
+  ]
+ }
+}
