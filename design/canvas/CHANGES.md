@@ -8,10 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-04 · RENAMEDLG · Rename version is the kit's one name form (NEWNAME: Name field, Rename at 50% honey on an empty name, Cancel), a bottom sheet on the phone and LAPSHEET's centred 440 on the laptop, as the Chord player's Rename and the app's NewSheet; the editor kit's own dialog (title left, Cancel and Save at its foot) gone · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · **pending**
 
 ## Changes
 
+- 2026-12-04 · RENAMEDLG · Rename version is the kit's one name form (NEWNAME: Name field, Rename at 50% honey on an empty name, Cancel), a bottom sheet on the phone and LAPSHEET's centred 440 on the laptop, as the Chord player's Rename and the app's NewSheet; the editor kit's own dialog (title left, Cancel and Save at its foot) gone · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v972
 - 2026-12-04 · A32 · Bluetooth's last step says the keyboard appears under Keyboard (the page's section; Connected devices went with item 32) · Settings, SettingsLaptop · v971
 - 2026-12-04 · 1926fd44 · the empty Recordings say where Record now is (In the editor, press Record in MIDI keyboard…); the Take board's script carries no comment; Legal reads the app's renamed recordings · Takes, TakesLaptop, Take, TakeLaptop, Legal, LegalLaptop · v969
 - 2026-12-04 · 3fbedf8a · the Key drawer moves the one chord: its Chords to transpose list, and the state behind it (`trOff`), went · Chords, ChordsLaptop · v967
