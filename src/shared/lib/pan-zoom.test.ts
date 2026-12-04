@@ -16,12 +16,12 @@ describe('the page canvas', () => {
     expect(clampZoom(40)).toBe(ZOOM.most)
   })
 
-  it('fits a page’s width to the screen, centred, its top in sight, never past full size', () => {
+  it('fits a page’s width to the screen, centred, its top in sight, never past the board’s 1.5', () => {
     const fitted = fitWidth(content, 794, viewport)
     expect(fitted.zoom).toBeCloseTo(368 / 794)
     expect(fitted.x).toBeCloseTo(16)
     expect(fitted.y).toBe(16)
-    expect(fitWidth(content, 794, { width: 2000, height: 1000 }).zoom).toBe(1)
+    expect(fitWidth(content, 794, { width: 2000, height: 1000 }).zoom).toBe(1.5)
   })
 
   it('fits a page in the room what floats beside it leaves (a palette at its right), centred there', () => {
