@@ -1,7 +1,7 @@
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PIECE_TEMPO } from '@/entities/piece'
-import { notesOf } from '@/features/score-editor'
+import { notesOf, type EditorState } from '@/features/score-editor'
 import { beatUnit, tempoMark, tempoUnitsFor, type Meter, type TempoUnit } from '@/shared/lib/music'
 import { Button } from '@/shared/ui/primitives/button'
 import { TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
@@ -81,15 +81,19 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
   )
 }
 
+function tempoMarkedAtCaret(state: EditorState) {
+  return state.layer === 'chords'
+    ? undefined
+    : notesOf(state.draft, state.layer).find((n) => n.startTick === state.caret)?.marks?.tempo
+}
+
+export const tempoAtCaret = (state: EditorState) => tempoMarkedAtCaret(state) ?? state.draft.tempo
+
 function TempoChangePicker({ onDone }: { onDone: () => void }) {
   const { actions } = useScoreEditorContext()
   const unit = useEditorState((state) => beatUnit(state.draft.meter))
   const song = useEditorState((state) => Math.round(state.draft.tempo))
-  const marked = useEditorState((state) =>
-    state.layer === 'chords'
-      ? undefined
-      : notesOf(state.draft, state.layer).find((n) => n.startTick === state.caret)?.marks?.tempo,
-  )
+  const marked = useEditorState(tempoMarkedAtCaret)
   const [value, setValue] = useState<TempoValue>({ mark: marked ?? song, unit, text: null })
   return (
     <div className="flex flex-col gap-3">

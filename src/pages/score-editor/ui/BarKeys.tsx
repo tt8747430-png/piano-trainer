@@ -36,11 +36,22 @@ export function BarKeys() {
           label={t(`bars.${edit}`)}
           tool={BAR_TOOLS[edit]}
           {...(edit === 'newLine' && { pressed: broken })}
+          {...(edit === 'insert' && { span: 'wide' as const })}
           onClick={() => actions.dispatch({ type: 'bars', edit })}
         >
-          <span aria-hidden className="size-7">
-            <BarIcon edit={edit} />
-          </span>
+          {edit === 'insert' ? (
+            <span aria-hidden className="text-sm font-semibold">
+              {t('bars.insertSign')}
+            </span>
+          ) : edit === 'newLine' ? (
+            <span aria-hidden className="text-[1.0625rem] font-semibold">
+              ↵
+            </span>
+          ) : (
+            <span aria-hidden className="size-7">
+              <BarIcon edit={edit} />
+            </span>
+          )}
         </PaletteKey>
       ))}
       <PaletteKey

@@ -224,6 +224,7 @@ export const editor = {
     save: 'Save',
     delete: 'Delete',
     change: 'Tempo change',
+    mark: '♩ = {{bpm}}',
     units: {
       '2': 'Half note',
       '2.': 'Dotted half note',
@@ -472,6 +473,7 @@ export const editor = {
   },
   bars: {
     insert: 'Add bar after',
+    insertSign: '+ Bar',
     insertBefore: 'Add bar before',
     delete: 'Delete bars',
     newLine: 'System break',
@@ -497,7 +499,6 @@ export const editor = {
   },
   recordingBar: {
     label: 'Recording',
-    tempo: '♩ = {{bpm}}',
     device: 'MIDI keyboard: {{name}}',
     anyDevice: 'Any MIDI keyboard',
     playToStart: 'Start playing to begin recording. The recording begins with your first note.',

@@ -45,10 +45,7 @@ export function RecordingBar() {
       className="flex w-full max-w-3xl flex-col gap-2 card px-4 py-3"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <RecordingChoices
-          tempo={t('recordingBar.tempo', { bpm: Math.round(tempo) })}
-          countdown={!going}
-        />
+        <RecordingChoices tempo={t('tempo.mark', { bpm: Math.round(tempo) })} countdown={!going} />
         <span className="min-w-0 truncate text-sm text-muted-foreground">{device}</span>
       </div>
       <div className="flex items-center gap-3">

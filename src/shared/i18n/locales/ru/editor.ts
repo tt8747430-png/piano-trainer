@@ -226,6 +226,7 @@ export const editor: LocaleResources['editor'] = {
     save: 'Сохранить',
     delete: 'Удалить',
     change: 'Смена темпа',
+    mark: '♩ = {{bpm}}',
     units: {
       '2': 'Половинная',
       '2.': 'Половинная с точкой',
@@ -474,6 +475,7 @@ export const editor: LocaleResources['editor'] = {
   },
   bars: {
     insert: 'Добавить такт после',
+    insertSign: '+ Такт',
     insertBefore: 'Добавить такт перед',
     delete: 'Удалить такты',
     newLine: 'Разрыв системы',
@@ -499,7 +501,6 @@ export const editor: LocaleResources['editor'] = {
   },
   recordingBar: {
     label: 'Запись',
-    tempo: '♩ = {{bpm}}',
     device: 'MIDI-клавиатура: {{name}}',
     anyDevice: 'Любая MIDI-клавиатура',
     playToStart: 'Начните играть, чтобы начать запись. Запись начинается с первой ноты.',

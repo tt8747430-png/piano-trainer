@@ -7,13 +7,13 @@ import {
   type ExpressionGroup,
 } from '@/shared/lib/music'
 import { KeysWait } from '@/shared/ui'
-import { useScoreEditorContext } from '../model/editor-context'
+import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { isJumpWords, JUMP_SIGNS, JUMP_WORDS } from '../model/palette-categories'
 import { isTool } from '../model/shortcuts'
 import { useNotesChosen } from '../model/use-notes-chosen'
 import { FieldKey } from './FieldKey'
-import { CodaSign, FieldIcon } from './palette-icons'
-import { TempoChangePopover } from './TempoPopover'
+import { CodaSign } from './palette-icons'
+import { TempoChangePopover, tempoAtCaret } from './TempoPopover'
 import { KeyGrid, PaletteKey, Printed, SignTile, TermKey } from './palette-keys'
 import { useClefAt } from '../model/use-clef-at'
 import { ClefPicker } from './ClefPicker'
@@ -104,13 +104,14 @@ function ExpressionKeys({ group }: { group: ExpressionGroup }) {
 export function TempoKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()
+  const tempo = useEditorState((state) => Math.round(tempoAtCaret(state)))
   return (
     <KeysWait value={chosen ? null : t('reason.chooseNote')}>
       <TempoChangePopover
         trigger={
-          <PaletteKey label={t('tempo.change')}>
-            <span aria-hidden className="size-7">
-              <FieldIcon field="tempo" />
+          <PaletteKey label={t('tempo.change')} span="wide">
+            <span aria-hidden className="text-sm font-semibold tabular-nums">
+              {t('tempo.mark', { bpm: tempo })}
             </span>
           </PaletteKey>
         }

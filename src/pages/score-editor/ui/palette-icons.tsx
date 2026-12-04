@@ -101,14 +101,7 @@ export function FieldIcon({ field }: { field: keyof typeof FIELD_ICONS }) {
 
 export type BarKeyEdit = Exclude<BarEdit, 'insertEnd'>
 
-const BAR_ICONS: Readonly<Record<BarKeyEdit, ReactNode>> = {
-  insert: (
-    <Icon>
-      {STAFF}
-      <path d="M3 6 V18 M11 6 V18" strokeWidth="1.5" />
-      <path d="M17 8 V16 M13 12 H21" strokeWidth="2.25" />
-    </Icon>
-  ),
+const BAR_ICONS: Readonly<Record<Exclude<BarKeyEdit, 'insert' | 'newLine'>, ReactNode>> = {
   insertBefore: (
     <Icon>
       {STAFF}
@@ -121,13 +114,6 @@ const BAR_ICONS: Readonly<Record<BarKeyEdit, ReactNode>> = {
       {STAFF}
       <path d="M3 6 V18 M21 6 V18" strokeWidth="1.5" />
       <path d="M8 8 L16 16 M16 8 L8 16" strokeWidth="2.25" />
-    </Icon>
-  ),
-  newLine: (
-    <Icon>
-      <path d="M3 6 H20 V12 H5" />
-      <path d="M8.5 8.5 L5 12 L8.5 15.5" />
-      <path d="M5 18 H14" opacity="0.45" />
     </Icon>
   ),
   newSection: (
@@ -151,7 +137,7 @@ const BAR_ICONS: Readonly<Record<BarKeyEdit, ReactNode>> = {
   ),
 }
 
-export function BarIcon({ edit }: { edit: BarKeyEdit }) {
+export function BarIcon({ edit }: { edit: Exclude<BarKeyEdit, 'insert' | 'newLine'> }) {
   return BAR_ICONS[edit]
 }
 
