@@ -8,11 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-03 · (this commit) · the Key drawer moves the one chord: its Chords to transpose list, and the state behind it (`trOff`), went · Chords, ChordsLaptop · **pending**
-- 2026-12-03 · (this commit) · a palette category tapped while the phone palette is folded opens it at that section (it lit the tab and showed nothing) · Editor · **pending**
 
 ## Changes
 
+- 2026-12-04 · 3fbedf8a · the Key drawer moves the one chord: its Chords to transpose list, and the state behind it (`trOff`), went · Chords, ChordsLaptop · v967
+- 2026-12-04 · d7fb73f6 · a palette category tapped while the phone palette is folded opens it at that section (it lit the tab and showed nothing); EditorLaptop, EditorDraft and EditorDraftLaptop carried their unpublished builds too · Editor, EditorLaptop, EditorDraft, EditorDraftLaptop · v967
 - 2026-11-29 · 7651b70f · a name field filled for the learner selects its name on focus (NAMEFIELD `selAll`; the states tool's wrapper carries it) · every board with the states tool (104) · v964
 - 2026-11-29 · 2df145ae · empty My chord sheets' line 4 under its head, the empty list folded away (`libSome`) · ChordPlayer, ChordPlayerLaptop · v962
 - 2026-11-29 · ab31208b · every centred form at LAPSHEET's 440: Learn's New course (480), Groups' four (460), a practice library's Rename (400) · LearnLaptop, LearnCoursesLaptop, GroupsLaptop, ProgressionsLaptop, AccompanimentLaptop, FingerTechniqueLaptop, JazzVocabularyLaptop · v963
