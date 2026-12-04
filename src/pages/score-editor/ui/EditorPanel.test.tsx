@@ -34,49 +34,57 @@ const withSong = () => {
 }
 
 describe('the editor’s palette (R31-E)', () => {
-  it('shows the category chosen in the strip, and opens on it the next time', async () => {
+  it('shows the category chosen in the strip, opens the palette on it, and opens on it the next time', async () => {
     const user = userEvent.setup()
     const storage = withSong()
     const first = await renderApp('/edit/my-1', { storage })
-    const [kinds] = await screen.findAllByRole('toolbar', { name: 'Palette categories' })
-    if (!kinds) throw new Error('the palette’s categories')
-    expect(within(kinds).getByRole('button', { name: 'Recent' })).toHaveAttribute(
-      'aria-current',
+    const kinds = await screen.findByRole('tablist', { name: 'Palette categories' })
+    expect(within(kinds).queryByRole('tab', { name: 'Recent' })).not.toBeInTheDocument()
+    await user.click(within(kinds).getByRole('tab', { name: 'Note' }))
+    expect(within(kinds).getByRole('tab', { name: 'Note' })).toHaveAttribute(
+      'aria-selected',
       'true',
     )
-    await user.click(within(kinds).getByRole('button', { name: 'Note' }))
     expect(
-      within(screen.getByRole('region', { name: 'Note' })).getByRole('button', {
+      within(await screen.findByRole('region', { name: 'Note' })).getByRole('button', {
         name: 'Add note',
       }),
     ).toBeInTheDocument()
-    await user.click(within(kinds).getByRole('button', { name: 'Dynamics' }))
+    await user.click(within(kinds).getByRole('tab', { name: 'Dynamics' }))
+    expect(within(kinds).getByRole('tab', { name: 'Dynamics' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
+    expect(within(kinds).getByRole('tab', { name: 'Note' })).toHaveAttribute(
+      'aria-selected',
+      'false',
+    )
     expect(await screen.findByRole('region', { name: 'Dynamics' })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Note' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('radiogroup', { name: 'Editor panel' })).not.toBeInTheDocument()
     expect(first.settingsStore.getState().paletteCategory).toBe('dynamics')
     first.unmount()
     await renderApp('/edit/my-1', { storage })
-    expect(await screen.findByRole('region', { name: 'Dynamics' })).toBeInTheDocument()
+    expect(
+      within(await screen.findByRole('tablist', { name: 'Palette categories' })).getByRole('tab', {
+        name: 'Dynamics',
+      }),
+    ).toHaveAttribute('aria-selected', 'true')
   })
 
-  it('unfolds to every tool of the category as titled grids, and folds again', async () => {
+  it('unfolds to every section as titled grids, and folds again', async () => {
     const user = userEvent.setup()
     const { settingsStore } = await renderApp('/edit/my-1', { storage: withSong() })
-    const [kinds] = await screen.findAllByRole('toolbar', { name: 'Palette categories' })
-    if (!kinds) throw new Error('the palette’s categories')
-    await user.click(within(kinds).getByRole('button', { name: 'Note' }))
-    const [expand] = screen.getAllByRole('button', { name: 'Expand palette' })
-    if (!expand) throw new Error('Expand palette')
-    await user.click(expand)
+    const kinds = await screen.findByRole('tablist', { name: 'Palette categories' })
+    expect(screen.queryByRole('region', { name: 'Note' })).not.toBeInTheDocument()
+    await user.click(within(kinds).getByRole('tab', { name: 'Note' }))
     const notes = await screen.findByRole('region', { name: 'Note' })
     expect(within(notes).getByRole('group', { name: 'Input mode' })).toBeInTheDocument()
-    expect(within(notes).getByRole('heading', { name: 'Notation' })).toBeInTheDocument()
+    expect(within(notes).getByRole('group', { name: 'Notation' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Dynamics' })).toBeInTheDocument()
     expect(settingsStore.getState().paletteFolded).toBe(false)
-    const [collapse] = screen.getAllByRole('button', { name: 'Collapse palette' })
-    if (!collapse) throw new Error('Collapse palette')
-    await user.click(collapse)
-    await waitFor(() => expect(screen.queryAllByRole('heading', { name: 'Notation' })).toEqual([]))
+    const [fold] = screen.getAllByRole('button', { name: 'Fold the palette' })
+    if (!fold) throw new Error('Fold the palette')
+    await user.click(fold)
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Note' })).toBeNull())
     expect(settingsStore.getState().paletteFolded).toBe(true)
   })
 })
