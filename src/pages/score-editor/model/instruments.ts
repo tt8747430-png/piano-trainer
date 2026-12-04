@@ -48,14 +48,4 @@ export function instrumentCount(draft: Draft, instrument: ScoreInstrument): Inst
   }
 }
 
-export function scoreOrder(staves: readonly { readonly name?: StaffName }[]): number[] {
-  const rank = (name: StaffName | undefined) => {
-    const voice = voiceOf(name)
-    return voice ? VOICE_IDS.indexOf(voice) : VOICE_IDS.length
-  }
-  return staves
-    .map((_, place) => place)
-    .sort((a, b) => rank(staves[a]?.name) - rank(staves[b]?.name) || a - b)
-}
-
 export const NEW_INSTRUMENTS: readonly ScoreInstrument[] = ['piano', ...VOICE_IDS, 'staff']

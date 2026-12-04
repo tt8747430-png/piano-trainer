@@ -20,7 +20,6 @@ export {
   readStaves,
   stavesParam,
   trackOf,
-  withAllPlaying,
   withShown,
   withSolo,
   withTrack,

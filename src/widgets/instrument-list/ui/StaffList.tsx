@@ -2,18 +2,19 @@ import { DndContext } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Ellipsis, Eye, EyeOff, PencilLine, Plus } from 'lucide-react'
+import { Ellipsis, Eye, EyeOff, Mic, Music, PencilLine, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useSortableList } from '@/shared/lib'
-import { ActionMenu, DragHandle, type MenuAction } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { cn, LAPTOP, useMediaQuery, useSortableList } from '@/shared/lib'
+import { ActionMenu, DragHandle, KeysIcon, SoloIcon, type MenuAction } from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
-import { Switch } from '@/shared/ui/primitives/switch'
+
+export type StaffGlyph = 'voice' | 'piano' | 'staff'
 
 export interface StaffRow {
   readonly key: string
   readonly name: string
+  readonly glyph: StaffGlyph
   readonly movable: boolean
   readonly solo: boolean
   readonly shown: boolean
@@ -23,7 +24,9 @@ export interface StaffRow {
   readonly actions: readonly MenuAction[]
 }
 
-const ROW = 'flex min-h-14 items-center gap-1 border-b border-hairline py-1 pr-1 last:border-b-0'
+const GLYPHS = { voice: Mic, piano: KeysIcon, staff: Music } as const
+
+const ROUND = 'grid shrink-0 cursor-pointer place-items-center rounded-pill transition-colors'
 
 function RowName({
   name,
@@ -38,7 +41,8 @@ function RowName({
 }) {
   const { t } = useTranslation('editor')
   const [text, setText] = useState(name)
-  if (!renaming || !onRename) return <span className="min-w-0 flex-1 truncate">{name}</span>
+  if (!renaming || !onRename)
+    return <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
   const keep = () => {
     if (text.trim() !== name) onRename(text)
     onDone()
@@ -59,44 +63,88 @@ function RowName({
   )
 }
 
-function RowTools({ row, onRename }: { row: StaffRow; onRename: () => void }) {
+function RowCard({
+  row,
+  renaming,
+  onRename,
+  onDone,
+}: {
+  row: StaffRow
+  renaming: boolean
+  onRename: () => void
+  onDone: () => void
+}) {
   const { t } = useTranslation('editor')
-  const more = t('instruments.more', { staff: row.name })
+  const laptop = useMediaQuery(LAPTOP)
+  const Glyph = GLYPHS[row.glyph]
+  const solo = t('instruments.solo', { staff: row.name })
   const show = t(row.shown ? 'instruments.hide' : 'instruments.show', { staff: row.name })
+  const more = t('instruments.more', { staff: row.name })
+  const size = laptop ? 'size-10' : 'size-11'
   return (
     <>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-pressed={row.solo}
-        aria-label={t('instruments.solo', { staff: row.name })}
-        title={t('instruments.solo', { staff: row.name })}
-        onClick={row.onSolo}
+      <div
         className={cn(
-          'size-11 rounded-pill text-sm font-bold text-muted-foreground',
-          row.solo && 'bg-chosen text-foreground',
+          'flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control bg-muted',
+          laptop ? 'ps-3 pe-1 text-[0.9375rem]' : 'ps-4 pe-1.5 text-base',
         )}
       >
-        S
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        aria-pressed={row.shown}
-        aria-label={show}
-        title={show}
-        onClick={() => row.onShow(!row.shown)}
-        className={cn('size-11 rounded-pill', !row.shown && 'text-muted-foreground')}
-      >
-        {row.shown ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
-      </Button>
+        <Glyph aria-hidden className="size-5.5 shrink-0 text-foreground" />
+        <RowName
+          key={renaming ? 'renaming' : 'name'}
+          name={row.name}
+          renaming={renaming}
+          onRename={row.onRename}
+          onDone={onDone}
+        />
+        <button
+          type="button"
+          aria-label={solo}
+          title={solo}
+          aria-pressed={row.solo}
+          onClick={row.onSolo}
+          className={cn(
+            ROUND,
+            size,
+            row.solo
+              ? 'bg-foreground text-background'
+              : 'text-foreground hover:bg-foreground/[0.06]',
+          )}
+        >
+          <SoloIcon aria-hidden className="size-6" strokeWidth={1.6} />
+        </button>
+        <button
+          type="button"
+          aria-label={show}
+          title={show}
+          aria-pressed={row.shown}
+          onClick={() => row.onShow(!row.shown)}
+          className={cn(
+            ROUND,
+            size,
+            'hover:bg-foreground/[0.06]',
+            row.shown ? 'text-foreground' : 'text-muted-foreground',
+          )}
+        >
+          {row.shown ? (
+            <Eye aria-hidden className="size-5.5" strokeWidth={2} />
+          ) : (
+            <EyeOff aria-hidden className="size-5.5" strokeWidth={2} />
+          )}
+        </button>
+      </div>
       <ActionMenu
         label={more}
         align="end"
-        trigger={<Ellipsis aria-hidden />}
-        render={<Button variant="ghost" size="icon" aria-label={more} title={more} />}
+        trigger={<Ellipsis aria-hidden className="size-6" />}
+        render={
+          <button
+            type="button"
+            aria-label={more}
+            title={more}
+            className={cn(ROUND, 'size-11 text-foreground hover:bg-muted')}
+          />
+        }
         actions={[
           ...(row.onRename
             ? [
@@ -124,10 +172,11 @@ function SortableRow({ row, children }: { row: StaffRow; children: ReactNode }) 
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn(ROW, 'bg-card', isDragging && 'relative z-10 shadow-md')}
+      className={cn('flex items-center gap-1', isDragging && 'relative z-10')}
     >
       <DragHandle
         label={t('instruments.move', { staff: row.name })}
+        className="h-12 w-5 rounded-sm hover:bg-transparent"
         {...attributes}
         {...listeners}
       />
@@ -139,21 +188,16 @@ function SortableRow({ row, children }: { row: StaffRow; children: ReactNode }) 
 export function StaffList({
   label,
   rows,
-  all,
-  onAll,
   onMove,
-  sort,
   onNew,
 }: {
   label: string
   rows: readonly StaffRow[]
-  all: boolean
-  onAll: (all: boolean) => void
   onMove: (order: string[]) => void
-  sort: ReactNode
-  onNew: readonly MenuAction[]
+  onNew?: (() => void) | undefined
 }) {
   const { t } = useTranslation('editor')
+  const laptop = useMediaQuery(LAPTOP)
   const [renaming, setRenaming] = useState<string | null>(null)
   const movable = rows.filter((row) => row.movable)
   const fixed = rows.filter((row) => !row.movable)
@@ -162,60 +206,49 @@ export function StaffList({
     onDrop: (next) => onMove(next),
   })
   const byKey = new Map(rows.map((row) => [row.key, row]))
-  const body = (row: StaffRow) => (
-    <>
-      <RowName
-        key={renaming === row.key ? 'renaming' : 'name'}
-        name={row.name}
-        renaming={renaming === row.key}
-        onRename={row.onRename}
-        onDone={() => setRenaming(null)}
-      />
-      <RowTools row={row} onRename={() => setRenaming(row.key)} />
-    </>
+  const card = (row: StaffRow) => (
+    <RowCard
+      row={row}
+      renaming={renaming === row.key}
+      onRename={() => setRenaming(row.key)}
+      onDone={() => setRenaming(null)}
+    />
   )
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex min-h-12 items-center gap-3">
-        <label className="flex flex-1 items-center gap-3 font-semibold">
-          <Switch
-            checked={all}
-            onCheckedChange={(on) => onAll(on)}
-            aria-label={t('instruments.playAll')}
-          />
-          <span aria-hidden>{t('instruments.all')}</span>
-        </label>
-        {sort}
-      </div>
+    <div className="flex flex-col gap-4">
       <DndContext {...sortable.dnd} modifiers={[restrictToVerticalAxis]}>
         <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
-          <ul aria-label={label} className="flex flex-col card pl-1">
+          <ul aria-label={label} className="flex flex-col gap-2">
             {sortable.items.map((key) => {
               const row = byKey.get(key)
               return row ? (
                 <SortableRow key={key} row={row}>
-                  {body(row)}
+                  {card(row)}
                 </SortableRow>
               ) : null
             })}
             {fixed.map((row) => (
-              <li key={row.key} className={cn(ROW, 'pl-3')}>
-                {body(row)}
+              <li key={row.key} className="flex items-center gap-1">
+                <span aria-hidden className="w-5 shrink-0" />
+                {card(row)}
               </li>
             ))}
           </ul>
         </SortableContext>
       </DndContext>
-      <ActionMenu
-        label={t('instruments.new')}
-        trigger={
-          <>
-            <Plus aria-hidden />
-            {t('instruments.new')}
-          </>
-        }
-        actions={onNew}
-      />
+      {onNew ? (
+        <button
+          type="button"
+          onClick={onNew}
+          className={cn(
+            'ms-6 flex h-11 cursor-pointer items-center gap-2 self-start rounded-pill px-3.5 font-semibold text-foreground transition-colors hover:bg-muted',
+            laptop ? 'text-[0.9375rem]' : 'text-base',
+          )}
+        >
+          <Plus aria-hidden className="size-5" strokeWidth={2} />
+          {t('instruments.new')}
+        </button>
+      ) : null}
     </div>
   )
 }

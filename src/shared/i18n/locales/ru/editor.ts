@@ -162,10 +162,6 @@ export const editor: LocaleResources['editor'] = {
     apply: 'Применить',
   },
   instruments: {
-    all: 'Все',
-    playAll: 'Играть все',
-    sort: 'Сортировка',
-    scoreOrder: 'Порядок партитуры',
     solo: 'Соло: {{staff}}',
     show: 'Показать: {{staff}}',
     hide: 'Скрыть: {{staff}}',
@@ -175,6 +171,7 @@ export const editor: LocaleResources['editor'] = {
     rename: 'Переименовать',
     change: 'Сменить инструмент',
     delete: 'Удалить',
+    backTo: 'Назад к инструментам',
     new: 'Новый инструмент',
     deleted: 'Удалено: {{staff}}',
     pianoHidden: 'Нотоносцы фортепиано скрыты',

@@ -160,10 +160,6 @@ export const editor = {
     apply: 'Apply',
   },
   instruments: {
-    all: 'All',
-    playAll: 'Play all',
-    sort: 'Sort',
-    scoreOrder: 'Score order',
     solo: 'Solo {{staff}}',
     show: 'Show {{staff}}',
     hide: 'Hide {{staff}}',
@@ -173,6 +169,7 @@ export const editor = {
     rename: 'Rename',
     change: 'Change instrument',
     delete: 'Delete',
+    backTo: 'Back to Instruments',
     new: 'New instrument',
     deleted: 'Deleted {{staff}}',
     pianoHidden: 'Piano staves hidden',

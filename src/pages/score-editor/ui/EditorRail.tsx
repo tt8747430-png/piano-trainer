@@ -171,9 +171,7 @@ export function EditorRail({
         ) : panel === 'notation' ? (
           <NotationPanel title={t('rail.notation')} onFold={fold} />
         ) : panel === 'instruments' ? (
-          <RailPanel title={t('rail.instruments')} onFold={fold}>
-            <InstrumentsPanel />
-          </RailPanel>
+          <InstrumentsPanel onFold={fold} />
         ) : panel === 'layout' ? (
           <RailPanel title={t('rail.layout')} onFold={fold}>
             <LayoutPanel />
