@@ -7,7 +7,7 @@ export {
   type BarMarkChoice,
 } from './model/bar-marks'
 export { copyTarget, whyNoPaste } from './model/clip-edits'
-export { chordSuggestions } from './model/chords'
+export { chordSuggestions, movedChord } from './model/chords'
 export {
   isHandLayer,
   layerStaff,

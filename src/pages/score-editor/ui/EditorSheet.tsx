@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import {
   barAt,
+  movedChord,
   notesAt,
   placesIn,
   selectionSpan,
@@ -124,6 +125,14 @@ export function EditorSheet({
       dispatch({ type: 'layout', layout: { ...draft.layout, staffSpace }, joins }),
     [dispatch, draft.layout],
   )
+  const onChordMove = useCallback(
+    (from: Tick, to: Tick, joins: boolean) => {
+      if (!joins && !movedChord(draft, from, to)) return false
+      dispatch({ type: 'moveChord', from, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
   const marks = useMemo<SheetMarks>(
     () => ({
       chosen: mark,
@@ -161,6 +170,7 @@ export function EditorSheet({
       onDrag={onDrag}
       onLengthen={onLengthen}
       onSpace={onSpace}
+      onChordMove={onChordMove}
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}

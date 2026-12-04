@@ -60,6 +60,7 @@ export const SheetLine = memo(function SheetLine({
   onDrag,
   onLengthen,
   onSpace,
+  onChordMove,
   gap,
   field = null,
   fieldAnchor,
@@ -76,6 +77,7 @@ export const SheetLine = memo(function SheetLine({
   onDrag?: ((steps: number, joins: boolean) => void) | undefined
   onLengthen?: ((steps: number, joins: boolean) => void) | undefined
   onSpace?: ((spaces: number, joins: boolean) => void) | undefined
+  onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   gap: number
   scale?: number
   print?: boolean
@@ -198,6 +200,7 @@ export const SheetLine = memo(function SheetLine({
               onDrag={onDrag}
               onLengthen={onLengthen}
               onSpace={onSpace}
+              onChordMove={onChordMove}
               gap={gap}
               field={field}
               fieldAnchor={fieldAnchor}

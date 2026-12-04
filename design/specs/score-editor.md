@@ -212,6 +212,12 @@ swing.
    space at a time from 2 to 16, the same value as Layout's Space between staves, one Undo step for the drag. That
    space now shapes the score on the page, in Panorama and in the Player, not only the printed page. The grip keeps
    below the words under a staff. The finger scrolls there as before; Layout's stepper is its way.
+9. **A chord symbol dragged along the line** (built; Sibelius's chord symbols moved on the score,
+   `sibelius/score-editing/DRAG_INTERACTIONS.md` §5 T9; Flat's chords placed on any beat): each printed chord is a target
+   named "G7, bar 2"; a tap or click opens its field as before; dragged past 8, it moves to the beat under the pointer in
+   any bar of the line, passing over other chords without touching them, and replaces only a chord it is dropped on. A
+   bar's first chord always stands on beat 1 (the rule of the chord row), so a chord dropped in an empty bar goes to
+   its start. One Undo step for the drag.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

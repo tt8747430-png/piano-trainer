@@ -7,7 +7,7 @@ import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-mo
 import { clipEdited, repeated } from './clip-edits'
 import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
 import { chordNoteStep } from './chord-note'
-import { deleteChord } from './chords'
+import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi } from '@/shared/lib/music'
 import { isHandLayer, type Draft, type Layer } from './draft'
 import { barsCounted, barsEdited, chordSet, chosenBars } from './form-edits'
@@ -488,6 +488,16 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : state
     case 'chord':
       return chordSet(state, action.chord)
+    case 'moveChord': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = movedChord(before, action.from, action.to)
+      if (!moved)
+        return joins
+          ? commit(state, before, { caret: action.from, layer: 'chords', struck: null }, true)
+          : state
+      return commit(state, moved.draft, { caret: moved.at, layer: 'chords', struck: null }, joins)
+    }
     case 'take':
       return commit(state, writeTake(draft, barAt(draft, caret).start, action.parts), {
         struck: null,

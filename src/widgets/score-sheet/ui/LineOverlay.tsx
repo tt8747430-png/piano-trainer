@@ -32,6 +32,7 @@ import { nearestPlace, roomAt } from '../model/nearest'
 import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
+import { ChordTargets } from './ChordTargets'
 import { LineLabels } from './LineLabels'
 import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
@@ -70,6 +71,7 @@ export function LineOverlay({
   onDrag,
   onLengthen,
   onSpace,
+  onChordMove,
   gap,
   field = null,
   fieldAnchor,
@@ -87,6 +89,7 @@ export function LineOverlay({
   onDrag?: ((steps: number, joins: boolean) => void) | undefined
   onLengthen?: ((steps: number, joins: boolean) => void) | undefined
   onSpace?: ((spaces: number, joins: boolean) => void) | undefined
+  onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   gap: number
   layout: ScoreLayout
   music: TimedMusic
@@ -392,6 +395,17 @@ export function LineOverlay({
         edit={edit}
       />
       <StaffNames layout={layout} edit={edit} />
+      {onChordMove && chordNames ? (
+        <ChordTargets
+          layout={layout}
+          line={line}
+          printed={printed}
+          row={row}
+          places={placesOf('chords')}
+          onMove={onChordMove}
+          onField={onField}
+        />
+      ) : null}
       {marks ? (
         <MarkTargets layout={layout} line={line} marks={marks} edit={edit} onField={onField} />
       ) : null}
