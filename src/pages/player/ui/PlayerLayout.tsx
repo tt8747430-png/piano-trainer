@@ -9,7 +9,6 @@ import {
   Hourglass,
   Keyboard,
   Layers,
-  LayoutPanelTop,
   Play,
   Printer,
   Repeat,
@@ -38,6 +37,7 @@ import {
   RailPanel,
   type MenuAction,
   type MenuItem,
+  ViewIcon,
 } from '@/shared/ui'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import {
@@ -89,7 +89,7 @@ const NO_PAGES: readonly SettingsPageRow[] = []
 const RAIL: readonly { readonly panel: Exclude<PlayerPanel, 'none'>; readonly icon: LucideIcon }[] =
   [
     { panel: 'versions', icon: Layers },
-    { panel: 'view', icon: LayoutPanelTop },
+    { panel: 'view', icon: ViewIcon },
     { panel: 'audio', icon: Volume2 },
   ]
 

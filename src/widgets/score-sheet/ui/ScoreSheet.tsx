@@ -25,7 +25,7 @@ import { lineLead, measureWidths, notate, type StaffId } from '@/shared/lib/nota
 import type { Midi, Tick } from '@/shared/lib/music'
 import { labelRow, scoreHeight, useStaffLabels, versesOf } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
-import { lineFit } from '../model/line-fit'
+import { lineFit, PANORAMA_SIZE } from '../model/line-fit'
 import { createLineSheets, untimed, type LineSheet } from '../model/line-sheets'
 import { lineMusic, oneLine } from '../model/line-music'
 import type { EditPrinted } from '../model/printed'
@@ -156,7 +156,7 @@ export function ScoreSheet({
           verses,
           natural: acrossHeight,
         })
-      : 1
+      : PANORAMA_SIZE
   const paper = deskWidth - PHONE_PAGE_INSET
   const sized = phonePage
     ? Math.min(1, Math.max(LEAST_SCALE, paper / FULL_WIDTH)) * staffScale(draft.layout)

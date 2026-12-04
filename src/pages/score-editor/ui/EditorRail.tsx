@@ -1,10 +1,9 @@
 import { useNavigate } from '@tanstack/react-router'
 import {
-  ClipboardPaste,
+  Clipboard,
   Copy,
   Keyboard,
   Layers,
-  LayoutPanelTop,
   Music,
   PanelsTopLeft,
   Piano,
@@ -35,6 +34,7 @@ import {
   RailPanelWidth,
   ResizeGrip,
   type SearchedAct,
+  ViewIcon,
 } from '@/shared/ui'
 import { AudioPanel, SongVersions } from '@/widgets/player-setup'
 import { controlsFor, useScoreTracks } from '@/widgets/practice-player'
@@ -56,7 +56,7 @@ const PLACES: readonly {
   readonly icon: LucideIcon
 }[] = [
   { panel: 'versions', icon: Layers },
-  { panel: 'view', icon: LayoutPanelTop },
+  { panel: 'view', icon: ViewIcon },
   { panel: 'notation', icon: Music },
   { panel: 'instruments', icon: Piano },
   { panel: 'layout', icon: PanelsTopLeft },
@@ -119,7 +119,7 @@ export function EditorRail({
     {
       id: 'paste',
       label: t('editor:paste'),
-      icon: ClipboardPaste,
+      icon: Clipboard,
       keys: keys(caps.mod, 'V'),
       run: clip('paste'),
     },

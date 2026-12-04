@@ -46,6 +46,7 @@ export { SoloIcon } from './icons/SoloIcon'
 export { FilterIcon } from './icons/FilterIcon'
 export { LessonIcon } from './icons/LessonIcon'
 export { SelectionBarIcon } from './icons/SelectionBarIcon'
+export { ViewIcon } from './icons/ViewIcon'
 export { PAGE_PICTURES } from './page-pictures'
 export type { PagePicture } from './PagePictures'
 export {

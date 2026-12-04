@@ -1,4 +1,4 @@
-import { ClipboardPaste, Copy, Delete, Redo2, Scissors, Undo2 } from 'lucide-react'
+import { Clipboard, Copy, Delete, Redo2, Scissors, Undo2 } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
@@ -68,7 +68,7 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
     [
       act(t('copy'), <Copy aria-hidden />, () => clip('copy'), [mod, 'C']),
       act(t('cut'), <Scissors aria-hidden />, () => clip('cut'), [mod, 'X']),
-      act(t('paste'), <ClipboardPaste aria-hidden />, () => clip('paste'), [mod, 'V'], {
+      act(t('paste'), <Clipboard aria-hidden />, () => clip('paste'), [mod, 'V'], {
         when: !copied,
         reason: t('reason.nothingToPaste'),
       }),

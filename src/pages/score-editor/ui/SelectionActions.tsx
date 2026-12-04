@@ -1,4 +1,4 @@
-import { ClipboardPaste, Copy, Scissors } from 'lucide-react'
+import { Clipboard, Copy, Scissors } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
@@ -91,7 +91,7 @@ export function SelectionActions() {
         <Scissors aria-hidden />
       </EditButton>
       <EditButton label={t('paste')} {...paste} onClick={clip('paste')}>
-        <ClipboardPaste aria-hidden />
+        <Clipboard aria-hidden />
       </EditButton>
     </Toolbar>
   )

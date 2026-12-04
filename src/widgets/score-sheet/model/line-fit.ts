@@ -2,6 +2,7 @@ import { labelRow, staffHeight } from '@/shared/ui/score'
 
 const TEMPO_ROOM = 32
 const LEAST_FIT = 0.4
+export const PANORAMA_SIZE = 0.8
 
 export function lineFit({
   room,
@@ -18,5 +19,5 @@ export function lineFit({
 }): number {
   const system = natural ?? staffHeight(undefined, staves, verses) + TEMPO_ROOM
   const left = room - labelRow(chordNames)
-  return Math.min(1, Math.max(LEAST_FIT, left / system))
+  return Math.min(PANORAMA_SIZE, Math.max(LEAST_FIT, left / system))
 }

@@ -3,7 +3,6 @@ import {
   ArrowUpDown,
   Cable,
   Gauge,
-  LayoutPanelTop,
   Link,
   Music,
   Pencil,
@@ -33,6 +32,7 @@ import {
   PhonePageLinks,
   PhoneTransport,
   type MenuItem,
+  ViewIcon,
 } from '@/shared/ui'
 import {
   chosenOf,
@@ -315,7 +315,7 @@ export function PhoneScoreBand({
           aria-expanded={page === 'view'}
           onClick={() => open('view', null)}
         >
-          <LayoutPanelTop aria-hidden className="size-6" strokeWidth={2} />
+          <ViewIcon aria-hidden className="size-6" strokeWidth={2} />
         </PhoneBandButton>
         <PhoneTransport
           playing={playback.playing}
