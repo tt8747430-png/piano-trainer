@@ -248,6 +248,11 @@ swing.
     under the pointer on its line, never onto the section before's start or the next's; the bars it leaves join the
     section before, and the system break where it stood stays, as Join with the previous section keeps it. A tap
     still opens the section's menu, and no menu opens after a drag. One Undo step.
+16. **A tie chosen and taken off** (built; Sibelius's tie selected on the score and toggled off, `EDITING_BY_OBJECT.md`
+    §1.8): each printed tie carries an id naming the note it reaches (`k-<staff>-<tick>-tie<midi>`) and a target over
+    its arc named "Tie, bar 2"; a click or tap chooses it, the caret going to the note it holds, and Delete or
+    Backspace unties it: the held note becomes two notes of that pitch, the second without the first's marks, words
+    or finger. One Undo step; the Tie key ties them again.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

@@ -287,7 +287,7 @@ function tremoloPairs(
 }
 
 class Writer {
-  private readonly tied = new Map<string, Set<number>>()
+  private readonly tied = new Map<string, Map<number, string>>()
   private readonly open = new Map<StaffId, Open>()
   private readonly words = new Map<number, boolean>()
   private readonly octaves = new Map<number, string[]>()
@@ -436,7 +436,7 @@ class Writer {
     stem: string,
     controls: string[],
   ): string {
-    const tied = this.tied.get(layer) ?? new Set<number>()
+    const tied = this.tied.get(layer) ?? new Map<number, string>()
     this.tied.set(layer, tied)
     const dots = event.duration.dots > 0 ? ` dots="${event.duration.dots}"` : ''
     const dur = `dur="${event.duration.value}"${dots}`
@@ -460,10 +460,14 @@ class Writer {
     const verses = event.lyrics ? this.verses(event.lyrics, `${staff}-${event.tick}`) : ''
     const inside = artics + verses
     const notes = event.notes.map((written, i) => {
-      const ends = tied.delete(written.midi)
-      if (written.tie) tied.add(written.midi)
-      const tie = written.tie && ends ? 'm' : written.tie ? 'i' : ends ? 't' : ''
       const noteId = `n-${staff}-${event.tick}-${i}`
+      const from = tied.get(written.midi)
+      tied.delete(written.midi)
+      if (from)
+        controls.push(
+          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"/>`,
+        )
+      if (written.tie) tied.set(written.midi, noteId)
       if (this.options.fingers && written.finger !== undefined)
         controls.push(
           `<fing xml:id="${markId(staff, event.tick, `finger${i}`)}" startid="#${noteId}" place="${below ? 'below' : 'above'}">${written.finger}</fing>`,
@@ -478,7 +482,6 @@ class Writer {
             ? `accid.ges="${ACCID[written.spelled.accidental]}"`
             : '',
         single ? `${dur}${stem}${tremolo(marks?.ornament)}` : '',
-        tie ? `tie="${tie}"` : '',
         written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',
         written.role ? `type="role-${written.role}" head.fill="solid"` : '',
       ].filter(Boolean)

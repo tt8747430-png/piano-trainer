@@ -663,6 +663,7 @@ export const editor = {
       hairpin: 'Hairpin',
       pedal: 'Pedal',
       fingering: 'Fingering',
+      tie: 'Tie',
     },
   },
   example: {

@@ -669,6 +669,7 @@ export const editor: LocaleResources['editor'] = {
       hairpin: 'Вилка',
       pedal: 'Педаль',
       fingering: 'Аппликатура',
+      tie: 'Связующая лига',
     },
   },
   example: {

@@ -17,7 +17,7 @@ import { editedInVoice } from './voices'
 import { lineOver, lineSpan } from './lines'
 import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
-import { lineEndOf, markStep, moveMark, stretchMark, unmark } from './mark-edits'
+import { lineEndOf, markAnchor, markStep, moveMark, stretchMark, unmark } from './mark-edits'
 import {
   backFrom,
   deleteNotes,
@@ -140,7 +140,7 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
       { ...state, mark: null },
       {
         type: 'place',
-        tick: action.mark.tick,
+        tick: markAnchor(state.draft, action.mark),
         layer: action.mark.layer,
       },
     )
