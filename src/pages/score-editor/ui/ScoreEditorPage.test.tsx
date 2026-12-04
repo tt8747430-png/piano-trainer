@@ -2057,7 +2057,7 @@ describe('the score editor’s takes', () => {
     expect(takesStore.getState().takes.map((take) => take.pieceId)).toEqual(['my-1'])
   })
 
-  it('holds the takes’ sheet in the URL, not while a take records, and opens it from ☰’s Takes', async () => {
+  it('holds the takes’ sheet in the URL, not while a take records, and opens it from ☰’s Recordings', async () => {
     const user = userEvent.setup()
     const {
       audio,
@@ -2082,7 +2082,7 @@ describe('the score editor’s takes', () => {
     await waitFor(() => expect(form).not.toBeInTheDocument())
     expect(router.state.location.search).toEqual({})
 
-    await user.click(within(await openMenu(user)).getByRole('button', { name: /^Takes/ }))
+    await user.click(within(await openMenu(user)).getByRole('button', { name: /^Recordings/ }))
     expect(await screen.findByRole('region', { name: 'Takes' })).toBeInTheDocument()
     expect(router.state.location.search).toEqual({ takes: true })
   })
