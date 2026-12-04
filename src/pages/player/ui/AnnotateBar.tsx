@@ -1,5 +1,5 @@
 import { Check, Eraser } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/entities/piece'
 import type { StaffId } from '@/shared/lib/notation'
@@ -38,6 +38,7 @@ export function AnnotateBar({
   const [staff, setStaff] = useState<StaffId>(staves[0] ?? 'treble')
   const [text, setText] = useState('')
   const [open, setOpen] = useState<AnnotationKind | null>(null)
+  const barRef = useRef<HTMLDivElement>(null)
   const mark = (made: Annotation) => {
     onMark(made)
     setOpen(null)
@@ -56,6 +57,8 @@ export function AnnotateBar({
         {kind === 'dynamic' ? <i className="font-display">{FACE.dynamic}</i> : FACE[kind]}
       </PopoverTrigger>
       <PopoverContent
+        anchor={barRef}
+        sideOffset={8}
         aria-label={t(`annotate.kind.${kind}`)}
         className={kind === 'text' ? 'w-64 p-2' : 'w-max p-2'}
       >
@@ -98,51 +101,56 @@ export function AnnotateBar({
     </Popover>
   )
   return (
-    <Toolbar
-      label={t('annotate.bar')}
-      className="card absolute inset-x-0 top-2 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1 p-1 elevation-float"
+    <div
+      ref={barRef}
+      className="absolute inset-x-0 top-2 z-20 mx-auto w-fit max-w-[calc(100%-1rem)]"
     >
-      {staves.length > 1 ? (
-        <div className="w-max">
-          <Segmented
-            label={t('annotate.staff')}
-            value={staff}
-            options={staves.map((value, place) => ({
-              value,
-              label: t(place === 0 ? 'annotate.upper' : 'annotate.lower'),
-            }))}
-            onChange={setStaff}
-          />
-        </div>
-      ) : null}
-      {chooser('text')}
-      {chooser('fingering')}
-      {chooser('dynamic')}
-      {(['breath', 'pause', 'circle'] as const).map((kind) => (
-        <Button
-          key={kind}
-          variant="tool"
-          aria-label={t(`annotate.kind.${kind}`)}
-          title={t(`annotate.kind.${kind}`)}
-          onClick={() => mark({ at, staff, kind })}
-        >
-          {FACE[kind]}
-        </Button>
-      ))}
-      <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
-      <Button
-        variant="tool"
-        size="icon"
-        aria-label={t('annotate.clear')}
-        title={t('annotate.clear')}
-        onClick={() => onClear(at, staff)}
+      <Toolbar
+        label={t('annotate.bar')}
+        className="card flex flex-wrap items-center justify-center gap-1 p-1 elevation-float"
       >
-        <Eraser aria-hidden />
-      </Button>
-      <Button variant="tool" onClick={onDone}>
-        <Check data-icon="inline-start" />
-        {t('annotate.done')}
-      </Button>
-    </Toolbar>
+        {staves.length > 1 ? (
+          <div className="w-max">
+            <Segmented
+              label={t('annotate.staff')}
+              value={staff}
+              options={staves.map((value, place) => ({
+                value,
+                label: t(place === 0 ? 'annotate.upper' : 'annotate.lower'),
+              }))}
+              onChange={setStaff}
+            />
+          </div>
+        ) : null}
+        {chooser('text')}
+        {chooser('fingering')}
+        {chooser('dynamic')}
+        {(['breath', 'pause', 'circle'] as const).map((kind) => (
+          <Button
+            key={kind}
+            variant="tool"
+            aria-label={t(`annotate.kind.${kind}`)}
+            title={t(`annotate.kind.${kind}`)}
+            onClick={() => mark({ at, staff, kind })}
+          >
+            {FACE[kind]}
+          </Button>
+        ))}
+        <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
+        <Button
+          variant="tool"
+          size="icon"
+          aria-label={t('annotate.clear')}
+          title={t('annotate.clear')}
+          onClick={() => onClear(at, staff)}
+        >
+          <Eraser aria-hidden />
+        </Button>
+        <Button variant="tool" onClick={onDone}>
+          <Check data-icon="inline-start" />
+          {t('annotate.done')}
+        </Button>
+      </Toolbar>
+    </div>
   )
 }
