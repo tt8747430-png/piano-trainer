@@ -19,6 +19,12 @@ const KEYS = {
     face: 'text-lg font-semibold leading-none',
     tool: 'annotation',
   },
+  dynamic: {
+    label: 'words.dynamic',
+    sign: 'mf…',
+    face: cn(SERIF_SIGN, 'italic'),
+    tool: 'dynamicField',
+  },
 } as const satisfies Readonly<
   Record<Kind, { label: string; sign: string; face: string; tool: Tool }>
 >

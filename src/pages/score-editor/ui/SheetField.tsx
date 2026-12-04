@@ -31,6 +31,7 @@ const PLACES = {
   lyrics: ON,
   fingering: OVER,
   text: OVER,
+  dynamic: UNDER,
   staffName: ON,
 } as const satisfies Readonly<Record<Kind, object>>
 
@@ -39,6 +40,7 @@ const FACES = {
   lyrics: 'w-32 font-display',
   fingering: 'w-24 text-center font-display font-semibold tabular-nums',
   text: 'w-44 font-display italic',
+  dynamic: 'w-24 text-center font-display font-semibold italic',
   staffName: 'w-44 font-display',
 } as const satisfies Readonly<Record<Kind, string>>
 
@@ -47,6 +49,7 @@ const INPUT_MODES = {
   lyrics: 'text',
   fingering: 'numeric',
   text: 'text',
+  dynamic: 'text',
   staffName: 'text',
 } as const satisfies Readonly<Record<Kind, 'text' | 'numeric'>>
 

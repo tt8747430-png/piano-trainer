@@ -143,8 +143,8 @@ export function MarkTargets({
     )
   }
   const openText = (mark: Marked) => () => {
-    if (mark.kind === 'text')
-      onField?.({ kind: 'text' }, line.start + mark.tick, staffLayer(mark.staff))
+    if (mark.kind === 'text' || mark.kind === 'dynamic')
+      onField?.({ kind: mark.kind }, line.start + mark.tick, staffLayer(mark.staff))
   }
   return (layout.marks ?? []).map((mark) => {
     const ref = refOf(mark, mark.tick)

@@ -294,6 +294,11 @@ swing.
     to lengthen or shorten the ending"; dragged past 8, the ending covers the bars up to the barline nearest the
     pointer on its line, never fewer than its first bar and never over a bar that carries another ending. One Undo
     step. A click on the ending still opens Barlines and repeats.
+27. **A dynamic typed at the note (⇧D)** (Dorico's dynamics popover, `dorico/ui-flow/UX_PATTERNS.md` P6; Sibelius's
+    ⌘E expression typed at the note, `TEXT_AND_CHORD_SYMBOLS.md`): a field under the note at the caret takes ppp to fff,
+    sf to pf, `<` or cresc for a crescendo, `>` or dim for a diminuendo; an empty field takes the note's dynamic off; a
+    word it does not know says "Type a dynamic: pp, mf, sfz, < or >" beside the field, which stays open. Also the
+    palette's Dynamic key (mf…) in Dynamics, and a double-click on a printed dynamic. Listed in Shortcuts.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
