@@ -1,4 +1,4 @@
-import { Fragment, useRef, type PointerEvent } from 'react'
+import { Fragment, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   movesAlong,
@@ -8,6 +8,7 @@ import {
   type MarkEnd,
   type MarkRef,
 } from '@/features/score-editor'
+import { followPointer, useLatestCallback } from '@/shared/lib'
 import { ARTICULATIONS, barNumber, type Tick } from '@/shared/lib/music'
 import type { Marked, ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
@@ -17,32 +18,14 @@ import type { SheetLineBars } from '../model/line-music'
 export interface SheetMarks {
   readonly chosen: MarkRef | null
   readonly onChoose: (mark: MarkRef) => void
-  readonly onMove: (to: Tick, joins: boolean) => void
-  readonly onStretch: (end: MarkEnd, to: Tick, joins: boolean) => void
+  readonly onMove: (from: Tick, to: Tick, joins: boolean) => boolean
+  readonly onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => boolean
 }
 
 const REACH = 6
 const SLIP = 8
 const GRIP = 44
 const KNOB = 10
-
-type Stretch = {
-  readonly mark: Marked
-  readonly end: MarkEnd
-  readonly x: number
-  readonly zoom: number
-  readonly at: Tick | undefined
-  readonly joins: boolean
-}
-
-type Held = {
-  readonly mark: Marked
-  readonly x: number
-  readonly zoom: number
-  readonly at: Tick
-  readonly moved: boolean
-  readonly joins: boolean
-}
 
 const centre = (box: { readonly left: number; readonly right: number }) =>
   (box.left + box.right) / 2
@@ -63,8 +46,6 @@ export function MarkTargets({
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
 }) {
   const { t } = useTranslation('editor')
-  const held = useRef<Held | null>(null)
-  const stretching = useRef<Stretch | null>(null)
   const nameOf = (kind: string) => {
     const articulation = articulationOf(kind)
     if (articulation) return t(`marks.${articulation}`)
@@ -102,68 +83,60 @@ export function MarkTargets({
     (layout.columns ?? [])
       .filter((column) => column.staff === mark.staff)
       .sort((a, b) => Math.abs(centre(a) - x) - Math.abs(centre(b) - x))[0]?.tick
+  const nearestNow = useLatestCallback(nearest)
+  const moveNow = useLatestCallback(marks.onMove)
+  const stretchNow = useLatestCallback(marks.onStretch)
+  const zoomOf = (element: HTMLElement) => {
+    const box = element.getBoundingClientRect()
+    const laid = element.offsetWidth
+    return laid > 0 && box.width > 0 ? box.width / laid : 1
+  }
   const down = (mark: Marked) => (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
-    const box = event.currentTarget.getBoundingClientRect()
-    const laid = event.currentTarget.offsetWidth
-    event.currentTarget.setPointerCapture(event.pointerId)
-    held.current = {
-      mark,
-      x: event.clientX,
-      zoom: laid > 0 && box.width > 0 ? box.width / laid : 1,
-      at: mark.tick,
-      moved: false,
-      joins: false,
-    }
     if (mark.kind.startsWith('finger')) {
       onField?.({ kind: 'fingering' }, line.start + mark.tick, staffLayer(mark.staff))
       return
     }
     marks.onChoose(refOf(mark, mark.tick))
-  }
-  const move = (event: PointerEvent<HTMLButtonElement>) => {
-    const now = held.current
-    if (!now || !movesAlong(now.mark.kind)) return
-    const dx = (event.clientX - now.x) / now.zoom
-    if (!now.moved && Math.abs(dx) < SLIP) return
-    const tick = nearest(now.mark, centre(now.mark) + dx)
-    if (tick === undefined || tick === now.at) {
-      held.current = { ...now, moved: true }
-      return
-    }
-    marks.onMove(line.start + tick, now.joins)
-    held.current = { ...now, at: tick, moved: true, joins: true }
-  }
-  const up = () => {
-    held.current = null
+    if (!movesAlong(mark.kind)) return
+    const from = line.start + mark.tick
+    const x = event.clientX
+    const zoom = zoomOf(event.currentTarget)
+    let at: Tick = mark.tick
+    let moved = false
+    let joins = false
+    followPointer(
+      (event) => {
+        const dx = (event.clientX - x) / zoom
+        if (!moved && Math.abs(dx) < SLIP) return
+        moved = true
+        const tick = nearestNow(mark, centre(mark) + dx)
+        if (tick === undefined || tick === at) return
+        joins = moveNow(from, line.start + tick, joins) || joins
+        at = tick
+      },
+      () => undefined,
+    )
   }
   const edgeOf = (mark: Marked, end: MarkEnd) => (end === 'start' ? mark.left : mark.right)
   const grab = (mark: Marked, end: MarkEnd) => (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
-    const box = event.currentTarget.getBoundingClientRect()
-    const laid = event.currentTarget.offsetWidth
-    event.currentTarget.setPointerCapture(event.pointerId)
-    stretching.current = {
-      mark,
-      end,
-      x: event.clientX,
-      zoom: laid > 0 && box.width > 0 ? box.width / laid : 1,
-      at: nearest(mark, edgeOf(mark, end)),
-      joins: false,
-    }
-  }
-  const stretch = (event: PointerEvent<HTMLSpanElement>) => {
-    const now = stretching.current
-    if (!now) return
-    const tick = nearest(now.mark, edgeOf(now.mark, now.end) + (event.clientX - now.x) / now.zoom)
-    if (tick === undefined || tick === now.at) return
-    marks.onStretch(now.end, line.start + tick, now.joins)
-    stretching.current = { ...now, at: tick, joins: true }
-  }
-  const release = () => {
-    stretching.current = null
+    const from = line.start + mark.tick
+    const x = event.clientX
+    const zoom = zoomOf(event.currentTarget)
+    let at = nearest(mark, edgeOf(mark, end))
+    let joins = false
+    followPointer(
+      (event) => {
+        const tick = nearestNow(mark, edgeOf(mark, end) + (event.clientX - x) / zoom)
+        if (tick === undefined || tick === at) return
+        joins = stretchNow(from, end, line.start + tick, joins) || joins
+        at = tick
+      },
+      () => undefined,
+    )
   }
   const openText = (mark: Marked) => () => {
     if (mark.kind === 'text')
@@ -186,9 +159,6 @@ export function MarkTargets({
         title={name}
         data-slot="mark-target"
         onPointerDown={down(mark)}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
         onClick={(event) => event.stopPropagation()}
         onDoubleClick={openText(mark)}
         className="absolute z-30 cursor-pointer touch-none rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
@@ -214,9 +184,6 @@ export function MarkTargets({
                 aria-label={label}
                 data-slot="mark-end"
                 onPointerDown={grab(mark, end)}
-                onPointerMove={stretch}
-                onPointerUp={release}
-                onPointerCancel={release}
                 onClick={(event) => event.stopPropagation()}
                 className="absolute z-40 grid cursor-ew-resize touch-none place-items-center"
                 style={{

@@ -37,7 +37,7 @@ export function LazyScoreView({
       place={place}
       systems={1}
       staves={count}
-      height={scoreHeight(props.score, drawn)}
+      height={scoreHeight(props.score, drawn, props.gap)}
       scale={scale}
       bars={props.bars}
     />

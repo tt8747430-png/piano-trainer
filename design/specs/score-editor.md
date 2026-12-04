@@ -187,6 +187,8 @@ swing.
    "Dynamic, bar 1" in its tooltip (`MarkTargets`, read from the engraving's `k-` and `ped-` ids by `marksOf`).
 3. **A mark dragged along its staff moves to the note under the pointer** (built, the pedal too; past 8 of slip; Dorico's rhythmic drag in Write mode):
    dynamics, expressions, text, tempo changes, swing, Roman numerals, ornaments and fermatas; one Undo step for the drag.
+   Each step of a drag (a mark's, an end's, a chord's) is laid on the score as it was when the drag began, so what it
+   passes over is kept; the drag follows the pointer even as its target is redrawn.
 4. **The words edited in place** (built): a double-click on text opens the text field at its note, a double-click on a
    tempo change its Tempo change picker (a single click only chooses it, so it still drags); a tap on fingering opens
    the fingering field. A Roman numeral is read from the chord under it, so it has no field: it is chosen, moved and
@@ -196,10 +198,28 @@ swing.
    its ink, so a slur's knob sits on its tip), 44 to touch, named "Slur start" and "Slur end"; dragged, the end goes to
    the nearest note of its staff, never past the other end; the line redrawn keeps its form (a crescendo stays one, an
    8va stays 8va); one Undo step for the drag.
+7. **A note dragged sideways changes its length** (built; Flat's horizontalDragRhythm, Dorico's Lengthen and Shorten
+   Duration): a drag that starts more sideways than upright moves the note through whole, half, quarter … 64th, a
+   value every 3 staff spaces, right longer and left shorter, as setting the value with the note chosen; one Undo step
+   for the drag. ⌥⇧→ and ⌥⇧← do the same a value at a time (Flat's and Dorico's keys), listed in Shortcuts. On the
+   laptop's page a mouse drag over the bars is the score's (the note, or the bars it crosses), the desk around them
+   still panning; the finger pans and holds as before.
 6. **Touch** (built): two fingers tapped on the score undo, three redo (Flat's gesture settings doubleTapUndo and
    tripleTapRedo, `FLAT_SETTINGS_TOOLS_FLOWS.md` §1.2), a tap being every finger lifted within 300 ms and none moved
    10, so a pinch never undoes; not while a recording runs, as Undo's own rule (`useFingerTaps`). A mark held drags
    as the mouse does, its target taking no scroll.
+8. **The space between staves dragged** (built; Sibelius's staff drag, "pull the left hand away from the right",
+   `sibelius/score-editing/DRAG_INTERACTIONS.md` §2, S2 and S5): the mouse over the gap between two staves of a line
+   turns to the row cursor, "Drag to change the space between staves"; dragged, every gap of the score follows, half a
+   space at a time from 2 to 16, the same value as Layout's Space between staves, one Undo step for the drag. That
+   space now shapes the score on the page, in Panorama and in the Player, not only the printed page. The grip keeps
+   below the words under a staff. The finger scrolls there as before; Layout's stepper is its way.
+9. **A chord symbol dragged along the line** (built; Sibelius's chord symbols moved on the score,
+   `sibelius/score-editing/DRAG_INTERACTIONS.md` §5 T9; Flat's chords placed on any beat): each printed chord is a target
+   named "G7, bar 2"; a tap or click opens its field as before; dragged past 8, it moves to the beat under the pointer in
+   any bar of the line, passing over other chords without touching them, and replaces only a chord it is dropped on. A
+   bar's first chord always stands on beat 1 (the rule of the chord row), so a chord dropped in an empty bar goes to
+   its start. One Undo step for the drag.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

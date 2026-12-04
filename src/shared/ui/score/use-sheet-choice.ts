@@ -13,6 +13,7 @@ export interface SheetChoice {
   readonly reach: (bar: number) => void
   readonly grab?: ((bar: number, point: SheetPoint) => boolean) | undefined
   readonly pull?: ((dy: number) => void) | undefined
+  readonly stretch?: ((dx: number) => void) | undefined
 }
 
 function barAt(x: number, y: number): number | null {
@@ -40,7 +41,7 @@ interface MousePress {
   readonly bar: number
   readonly point: SheetPoint
   readonly zoom: number
-  readonly mode: 'pending' | 'pitch' | 'range'
+  readonly mode: 'pending' | 'pitch' | 'rhythm' | 'range'
 }
 
 const hold = (event: TouchEvent) => event.preventDefault()
@@ -129,7 +130,10 @@ export function useSheetChoice(choice: SheetChoice) {
           choosing.current = event.pointerId
           if (grabbed) {
             event.currentTarget.setPointerCapture(event.pointerId)
-            mouse.current = { ...pressed, mode: 'pitch' }
+            const sideways =
+              latest.current.stretch !== undefined &&
+              Math.abs(event.clientX - pressed.x) > Math.abs(event.clientY - pressed.y)
+            mouse.current = { ...pressed, mode: sideways ? 'rhythm' : 'pitch' }
           } else {
             mouse.current = { ...pressed, mode: 'range' }
             reached.current = pressed.bar
@@ -139,6 +143,10 @@ export function useSheetChoice(choice: SheetChoice) {
         event.preventDefault()
         if (mouse.current?.mode === 'pitch') {
           latest.current.pull?.((event.clientY - pressed.y) / pressed.zoom)
+          return
+        }
+        if (mouse.current?.mode === 'rhythm') {
+          latest.current.stretch?.((event.clientX - pressed.x) / pressed.zoom)
           return
         }
         const under = barAt(event.clientX, event.clientY)

@@ -8,7 +8,7 @@ import {
 } from '@/shared/lib/music'
 import type { Draft, DraftChord } from './draft'
 import { withBar } from './notes'
-import { barsOf, keyAt } from './timeline'
+import { barAt, barsOf, keyAt } from './timeline'
 
 export const setChord = (draft: Draft, index: number, from: Tick, chord: Chord): Draft =>
   withBar(draft, index, (bar) => {
@@ -35,6 +35,21 @@ export function deleteChord(draft: Draft, index: number, at: Tick): Draft {
     return { ...bar, chords: kept.map((chord, i) => (i === 0 ? { ...chord, at: 0 } : chord)) }
   })
   return changed ? next : draft
+}
+
+export function movedChord(
+  draft: Draft,
+  from: Tick,
+  to: Tick,
+): { readonly draft: Draft; readonly at: Tick } | null {
+  const source = barAt(draft, from)
+  const moving = source.bar.chords.find((placed) => placed.at === from - source.start)
+  if (!moving || from === to) return null
+  const lifted = deleteChord(draft, source.index, moving.at)
+  const target = barAt(lifted, to)
+  const at = target.bar.chords.length === 0 ? target.start : to
+  if (at === from) return null
+  return { draft: setChord(lifted, target.index, at - target.start, moving.chord), at }
 }
 
 const DEGREES = [0, 1, 2, 3, 4, 5, 6] as const

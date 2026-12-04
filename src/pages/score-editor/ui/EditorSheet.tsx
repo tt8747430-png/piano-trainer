@@ -1,6 +1,9 @@
 import { useCallback, useMemo } from 'react'
 import {
   barAt,
+  movedChord,
+  moveMark,
+  stretchMark,
   notesAt,
   placesIn,
   selectionSpan,
@@ -115,15 +118,42 @@ export function EditorSheet({
     },
     [dispatch, store, play],
   )
+  const onLengthen = useCallback(
+    (steps: number, joins: boolean) => dispatch({ type: 'lengthen', steps, joins }),
+    [dispatch],
+  )
+  const onSpace = useCallback(
+    (staffSpace: number, joins: boolean) =>
+      dispatch({ type: 'layout', layout: { ...draft.layout, staffSpace }, joins }),
+    [dispatch, draft.layout],
+  )
+  const onChordMove = useCallback(
+    (from: Tick, to: Tick, joins: boolean) => {
+      if (!joins && !movedChord(draft, from, to)) return false
+      dispatch({ type: 'moveChord', from, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
   const marks = useMemo<SheetMarks>(
     () => ({
       chosen: mark,
       onChoose: (chosen: MarkRef) => dispatch({ type: 'chooseMark', mark: chosen }),
-      onMove: (to: Tick, joins: boolean) => dispatch({ type: 'moveMark', to, joins }),
-      onStretch: (end: MarkEnd, to: Tick, joins: boolean) =>
-        dispatch({ type: 'stretchMark', end, to, joins }),
+      onMove: (from: Tick, to: Tick, joins: boolean) => {
+        if (!mark) return false
+        if (!joins && moveMark(draft, { ...mark, tick: from }, to) === draft) return false
+        dispatch({ type: 'moveMark', from, to, joins })
+        return true
+      },
+      onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => {
+        if (!mark) return false
+        if (!joins && stretchMark(draft, { ...mark, tick: from }, end, to).draft === draft)
+          return false
+        dispatch({ type: 'stretchMark', from, end, to, joins })
+        return true
+      },
     }),
-    [mark, dispatch],
+    [mark, dispatch, draft],
   )
   return (
     <ScoreSheet
@@ -150,6 +180,9 @@ export function EditorSheet({
       covered={covered}
       onWrite={onWrite}
       onDrag={onDrag}
+      onLengthen={onLengthen}
+      onSpace={onSpace}
+      onChordMove={onChordMove}
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}

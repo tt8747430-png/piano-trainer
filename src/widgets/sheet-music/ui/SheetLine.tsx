@@ -21,6 +21,7 @@ interface SheetLineProps {
   readonly staves: readonly StaffId[]
   readonly staffNames: StaffLabels | undefined
   readonly fill: number | undefined
+  readonly gap: number
   readonly selected:
     | {
         readonly staff?: StaffId
@@ -57,6 +58,7 @@ function SheetLineView({
   staves,
   staffNames,
   fill,
+  gap,
   selected,
   ...overlay
 }: SheetLineProps) {
@@ -77,6 +79,7 @@ function SheetLineView({
         next={line.next}
         labels={staffNames}
         fill={fill}
+        gap={gap}
         selected={selected}
       >
         {(layout) => <SheetOverlay layout={layout} firstBar={line.first} {...overlay} />}

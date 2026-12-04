@@ -10,14 +10,16 @@ export function lineFit({
   chordNames = true,
   verses = 0,
   natural,
+  gap,
 }: {
+  gap?: number | undefined
   room: number
   staves: number
   chordNames?: boolean
   verses?: number
   natural?: number | undefined
 }): number {
-  const system = natural ?? staffHeight(undefined, staves, verses) + TEMPO_ROOM
+  const system = natural ?? staffHeight(undefined, staves, verses, gap) + TEMPO_ROOM
   const left = room - labelRow(chordNames)
   return Math.min(PANORAMA_SIZE, Math.max(LEAST_FIT, left / system))
 }

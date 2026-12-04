@@ -134,9 +134,16 @@ export type EditorAction =
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'chooseMark'; readonly mark: MarkRef }
-  | { readonly type: 'moveMark'; readonly to: Tick; readonly joins?: boolean }
+  | { readonly type: 'moveMark'; readonly from: Tick; readonly to: Tick; readonly joins?: boolean }
+  | {
+      readonly type: 'moveChord'
+      readonly from: Tick
+      readonly to: Tick
+      readonly joins?: boolean
+    }
   | {
       readonly type: 'stretchMark'
+      readonly from: Tick
       readonly end: MarkEnd
       readonly to: Tick
       readonly joins?: boolean
@@ -190,7 +197,8 @@ export type EditorAction =
       readonly title: string
       readonly header: Readonly<Partial<Record<HeaderField, string>>>
     }
-  | { readonly type: 'layout'; readonly layout: PieceLayout }
+  | { readonly type: 'layout'; readonly layout: PieceLayout; readonly joins?: boolean }
+  | { readonly type: 'lengthen'; readonly steps: number; readonly joins?: boolean }
   | { readonly type: 'undo' }
   | { readonly type: 'redo' }
 

@@ -7,7 +7,7 @@ import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-mo
 import { clipEdited, repeated } from './clip-edits'
 import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
 import { chordNoteStep } from './chord-note'
-import { deleteChord } from './chords'
+import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi } from '@/shared/lib/music'
 import { isHandLayer, type Draft, type Layer } from './draft'
 import { barsCounted, barsEdited, chordSet, chosenBars } from './form-edits'
@@ -57,7 +57,7 @@ import { accompany } from './accompany'
 import { nextMode, type EditorAction, type EditorState } from './state'
 import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
-import { toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
+import { NOTE_VALUES, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
 
 function rowAfterRemoving(next: Draft, layer: Layer, place: number): Layer {
   if (layer === 'chords' || isHandLayer(layer)) return layer
@@ -73,15 +73,16 @@ function movedNote(state: EditorState, move: (key: Midi) => Midi | null): Partia
   return { chordNote: move(state.chordNote) }
 }
 
-function valueChosen(state: EditorState, value: ChosenValue): EditorState {
+function valueChosen(state: EditorState, value: ChosenValue, joins = false): EditorState {
   if (state.layer === 'chords' || chosenNotes(state).length === 0)
     return { ...state, value, struck: null }
   const ticks = ticksOf(value, state.draft.meter)
-  return commit(state, setDuration(state.draft, state.layer, chosenSpan(state), ticks), {
-    value,
-    struck: null,
-    selection: state.selection,
-  })
+  return commit(
+    state,
+    setDuration(state.draft, state.layer, chosenSpan(state), ticks),
+    { value, struck: null, selection: state.selection },
+    joins,
+  )
 }
 
 function accidentalMoved(state: EditorState, next: Draft): Partial<EditorState> {
@@ -154,18 +155,23 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     case 'delete':
       return commit(state, unmark(state.draft, mark), { mark: null, struck: null })
     case 'moveMark': {
-      const draft = moveMark(state.draft, mark, action.to)
-      if (draft === state.draft) return state
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+      const moved = moveMark(before, { ...mark, tick: action.from }, action.to)
+      if (moved === before && !joins) return state
+      const at = moved === before ? action.from : action.to
       return commit(
         state,
-        draft,
-        { mark: { ...mark, tick: action.to }, caret: action.to, layer: mark.layer, struck: null },
-        action.joins ?? false,
+        moved,
+        { mark: { ...mark, tick: at }, caret: at, layer: mark.layer, struck: null },
+        joins,
       )
     }
     case 'stretchMark': {
-      const stretched = stretchMark(state.draft, mark, action.end, action.to)
-      if (stretched.draft === state.draft) return state
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+      const stretched = stretchMark(before, { ...mark, tick: action.from }, action.end, action.to)
+      if (stretched.draft === before && !joins) return state
       return commit(
         state,
         stretched.draft,
@@ -175,7 +181,7 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
           layer: mark.layer,
           struck: null,
         },
-        action.joins ?? false,
+        joins,
       )
     }
     case 'deselect':
@@ -216,6 +222,14 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         state,
         withValue(shownValue(state) ?? state.value, action.value, draft.meter),
       )
+    case 'lengthen': {
+      const shown = shownValue(state) ?? state.value
+      const at = NOTE_VALUES.indexOf(shown.value)
+      const next = NOTE_VALUES[Math.min(Math.max(at - action.steps, 0), NOTE_VALUES.length - 1)]
+      return next === undefined || next === shown.value
+        ? state
+        : valueChosen(state, withValue(shown, next, draft.meter), action.joins ?? false)
+    }
     case 'dot':
     case 'tuplet': {
       const shown = shownValue(state) ?? state.value
@@ -479,6 +493,16 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : state
     case 'chord':
       return chordSet(state, action.chord)
+    case 'moveChord': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = movedChord(before, action.from, action.to)
+      if (!moved)
+        return joins
+          ? commit(state, before, { caret: action.from, layer: 'chords', struck: null }, true)
+          : state
+      return commit(state, moved.draft, { caret: moved.at, layer: 'chords', struck: null }, joins)
+    }
     case 'take':
       return commit(state, writeTake(draft, barAt(draft, caret).start, action.parts), {
         struck: null,
@@ -543,7 +567,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       const layout = savedLayout(action.layout)
       if (JSON.stringify(layout ?? {}) === JSON.stringify(draft.layout ?? {})) return state
       const { layout: _was, ...rest } = draft
-      return commit(state, layout ? { ...rest, layout } : rest)
+      return commit(state, layout ? { ...rest, layout } : rest, {}, action.joins ?? false)
     }
     case 'undo':
     case 'redo':

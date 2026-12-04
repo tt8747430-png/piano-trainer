@@ -1,4 +1,5 @@
 import type { VerovioToolkit } from 'verovio/esm'
+import { GAP_SPACES } from '../size'
 
 export interface PageSetup {
   readonly width: number
@@ -59,6 +60,7 @@ export interface EngraveOptions {
   readonly scale: number
   readonly pageHeight?: number | undefined
   readonly braced?: boolean | undefined
+  readonly gap?: number | undefined
   readonly page?: PageSetup | undefined
 }
 
@@ -71,6 +73,7 @@ function verovioOptions({
   scale,
   pageHeight,
   braced = true,
+  gap = GAP_SPACES,
 }: EngraveOptions): Record<string, unknown> {
   const verovioScale = Math.max(1, Math.round(scale * SCALE_PER_ONE))
   const units = (css: number) => (css * 100) / verovioScale
@@ -93,7 +96,7 @@ function verovioOptions({
     mnumInterval: 0,
     font: 'Bravura',
     unit: 9,
-    spacingStaff: 12,
+    spacingStaff: Math.round(gap * 2),
     spacingSystem: 4,
     spacingLinear: 0.25,
     condense: 'auto',

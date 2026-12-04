@@ -4,9 +4,17 @@ export const TOP_LINE = 30
 export const STAFF_GAP = 101
 export const LAST_STAFF = 101
 export const VERSE = 22
+export const GAP_SPACES = 6
+const SPACE_PX = 10
 
-export const staffHeight = (staff: StaffId | undefined, count = 2, verses = 0): number =>
-  STAFF_GAP * ((staff ? 1 : count) - 1) + LAST_STAFF + verses * VERSE
+const gapOf = (spaces: number): number => STAFF_GAP + (spaces - GAP_SPACES) * SPACE_PX
+
+export const staffHeight = (
+  staff: StaffId | undefined,
+  count = 2,
+  verses = 0,
+  gap = GAP_SPACES,
+): number => gapOf(gap) * ((staff ? 1 : count) - 1) + LAST_STAFF + verses * VERSE
 
 export function versesOf(score: Score, staves: readonly StaffId[] = score.staves): number {
   let verses = 0
@@ -19,8 +27,11 @@ export function versesOf(score: Score, staves: readonly StaffId[] = score.staves
   return verses
 }
 
-export const scoreHeight = (score: Score, staves: readonly StaffId[] = score.staves): number =>
-  staffHeight(undefined, staves.length, versesOf(score, staves))
+export const scoreHeight = (
+  score: Score,
+  staves: readonly StaffId[] = score.staves,
+  gap = GAP_SPACES,
+): number => staffHeight(undefined, staves.length, versesOf(score, staves), gap)
 
 export const staffTops = (count: number): number[] =>
   Array.from({ length: count }, (_, index) => index * STAFF_GAP + TOP_LINE)
