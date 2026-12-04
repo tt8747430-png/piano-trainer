@@ -3,6 +3,7 @@ export { clefAt, movedClef } from './model/clefs'
 export { moveSection } from './model/sections'
 export {
   BARLINE_CHOICES,
+  stretchedEnding,
   JUMP_CHOICES,
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,

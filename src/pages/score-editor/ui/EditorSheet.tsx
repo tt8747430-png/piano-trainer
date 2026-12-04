@@ -9,6 +9,7 @@ import {
   moveSection,
   staffLayer,
   stretchMark,
+  stretchedEnding,
   notesAt,
   placesIn,
   selectionSpan,
@@ -169,6 +170,14 @@ export function EditorSheet({
     },
     [dispatch, draft],
   )
+  const onEndingStretch = useCallback(
+    (bar: number, to: number, joins: boolean) => {
+      if (!joins && !stretchedEnding(draft, bar, to)) return false
+      dispatch({ type: 'stretchEnding', bar, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
   const onCopyTo = useCallback(
     (tick: Tick, to: NoteLayer) => dispatch({ type: 'copyTo', tick, layer: to }),
     [dispatch],
@@ -224,6 +233,7 @@ export function EditorSheet({
       onChordMove={onChordMove}
       onSyllableMove={onSyllableMove}
       onClefMove={onClefMove}
+      onEndingStretch={onEndingStretch}
       onSectionMove={onSectionMove}
       onCopyTo={onCopyTo}
       field={view.field}

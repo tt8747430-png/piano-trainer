@@ -654,6 +654,7 @@ export const editor = {
     markAt: '{{mark}}, bar {{bar}}',
     markStart: '{{mark}} start',
     markEnd: '{{mark}} end',
+    endingEnd: 'Drag to lengthen or shorten the ending',
     mark: {
       syllable: 'Syllable',
       dynamic: 'Dynamic',

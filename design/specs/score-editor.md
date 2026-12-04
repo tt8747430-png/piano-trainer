@@ -289,6 +289,11 @@ swing.
     selection's colour; ⌘⇧A with a mark chosen chooses every mark of its kind on its staff (every pedal mark for the
     pedal); Delete removes them all in one Undo step. Any other act goes back to the one mark first chosen, and the
     ends' knobs show only while one line is chosen. Listed in Shortcuts.
+26. **A repeat ending's end dragged** (built; Sibelius's 1st- and 2nd-time bars lengthened by dragging the end,
+    `EDITING_BY_OBJECT.md` §2.5): the right end of a printed 1st to 4th ending is a grip 20 wide, the ↔ cursor, "Drag
+    to lengthen or shorten the ending"; dragged past 8, the ending covers the bars up to the barline nearest the
+    pointer on its line, never fewer than its first bar and never over a bar that carries another ending. One Undo
+    step. A click on the ending still opens Barlines and repeats.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

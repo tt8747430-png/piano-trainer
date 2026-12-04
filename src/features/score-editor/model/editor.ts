@@ -1,5 +1,5 @@
 import { HEADER_FIELDS, savedLayout, songTitle, withHeaderLine } from '@/entities/piece'
-import { markBars } from './bar-marks'
+import { markBars, stretchedEnding } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
@@ -589,6 +589,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : state
     case 'chord':
       return chordSet(state, action.chord)
+    case 'stretchEnding': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const stretched = stretchedEnding(before, action.bar, action.to)
+      if (!stretched && !joins) return state
+      return commit(state, stretched ?? before, { struck: null }, joins)
+    }
     case 'moveClef': {
       const joins = action.joins ?? false
       const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft

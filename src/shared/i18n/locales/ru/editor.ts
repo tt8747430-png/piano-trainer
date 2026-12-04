@@ -659,6 +659,7 @@ export const editor: LocaleResources['editor'] = {
     markAt: '{{mark}}, такт {{bar}}',
     markStart: '{{mark}}: начало',
     markEnd: '{{mark}}: конец',
+    endingEnd: 'Перетащите, чтобы удлинить или укоротить вольту',
     mark: {
       syllable: 'Слог',
       dynamic: 'Динамика',

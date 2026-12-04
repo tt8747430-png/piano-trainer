@@ -63,6 +63,7 @@ export const SheetLine = memo(function SheetLine({
   onChordMove,
   onSyllableMove,
   onClefMove,
+  onEndingStretch,
   onSectionMove,
   onCopyTo,
   gap,
@@ -84,6 +85,7 @@ export const SheetLine = memo(function SheetLine({
   onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
+  onEndingStretch?: ((bar: number, to: number, joins: boolean) => boolean) | undefined
   onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
   onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
   gap: number
@@ -206,6 +208,7 @@ export const SheetLine = memo(function SheetLine({
               onChordMove={onChordMove}
               onSyllableMove={onSyllableMove}
               onClefMove={onClefMove}
+              onEndingStretch={onEndingStretch}
               onSectionMove={onSectionMove}
               onCopyTo={onCopyTo}
               gap={gap}
