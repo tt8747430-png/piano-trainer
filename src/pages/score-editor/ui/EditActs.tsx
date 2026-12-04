@@ -31,6 +31,7 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
     disabled?: { when: boolean; reason: string },
   ) => (
     <ToolKey
+      key={label}
       label={label}
       tip={phone ? label : `${label} · ${key}`}
       tipSide="bottom"

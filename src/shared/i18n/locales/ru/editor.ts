@@ -341,6 +341,7 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   values: {
+    input: 'Ввод нот',
     label: 'Длительность',
     whole: 'Целая',
     half: 'Половинная',

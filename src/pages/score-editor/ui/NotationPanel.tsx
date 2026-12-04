@@ -26,7 +26,8 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
   const book = usePatternBook()
   const locale = useLocale()
   const draft = useEditorState((state) => state.draft)
-  const at = useEditorState((state) => barAt(state.draft, state.caret))
+  const index = useEditorState((state) => barAt(state.draft, state.caret).index)
+  const section = useEditorState((state) => barAt(state.draft, state.caret).section)
   const chorded = barsOf(draft).some((placed) => placed.bar.chords.length > 0)
   const [scope, setScope] = useState<AccompanyScope>('bar')
   const [choice, setChoice] = useState<AccompanimentChoice>({
@@ -44,9 +45,9 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
   }
   const name = (scoped: AccompanyScope) =>
     scoped === 'bar'
-      ? t('accompany.bar', { n: at.index + 1 })
+      ? t('accompany.bar', { n: index + 1 })
       : scoped === 'phrase'
-        ? t('accompany.phrase', { n: at.section + 1 })
+        ? t('accompany.phrase', { n: section + 1 })
         : t('accompany.song')
   const write = (change: FigureChange) => {
     const next: AccompanimentChoice = {
@@ -57,7 +58,7 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
       nearest: 'nearest' in change ? change.nearest !== false : choice.nearest,
     }
     setChoice(next)
-    const { from, to } = scopeSpan(draft, at.index, scope)
+    const { from, to } = scopeSpan(draft, index, scope)
     actions.dispatch({ type: 'accompany', from, to, choice: next, book })
     const pattern =
       next.pattern === 'chart'

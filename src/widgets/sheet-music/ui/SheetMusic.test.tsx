@@ -218,7 +218,7 @@ describe('SheetMusic', () => {
   )
 
   it.each(['panorama', 'lines', 'page'] as const)(
-    'draws the loop as one band over every staff, its notes coloured as the editor’s chosen, %s (ADR 0096)',
+    'draws the loop as one band over every staff, past the playhead’s lines, its notes coloured as the editor’s chosen, %s (ADR 0096)',
     async (layout) => {
       renderSheet({
         current: 5,
@@ -230,9 +230,12 @@ describe('SheetMusic', () => {
       expect(bands).toHaveLength(1)
       expect(bands[0]).toHaveAttribute('data-slot', 'loop')
       const playhead = document.querySelector<HTMLElement>('[data-slot="playhead"]')
-      expect(Number.parseFloat(bands[0]?.style.height ?? '')).toBe(
-        Number.parseFloat(playhead?.style.height ?? ''),
-      )
+      const span = (mark: HTMLElement | null | undefined) => {
+        const top = Number.parseFloat(mark?.style.top ?? '')
+        return { top, bottom: top + Number.parseFloat(mark?.style.height ?? '') }
+      }
+      expect(span(bands[0]).top).toBeLessThan(span(playhead).top)
+      expect(span(bands[0]).bottom).toBeGreaterThan(span(playhead).bottom)
       expect(screen.getByRole('slider', { name: 'Loop start' })).toHaveStyle({
         top: bands[0]?.style.top,
       })
@@ -240,7 +243,7 @@ describe('SheetMusic', () => {
     },
   )
 
-  it('keeps the playhead out of sight while the loop stands chosen and nothing moves, then where it is stepped to (ADR 0096)', async () => {
+  it('shows no playhead at rest at the song’s start, a loop chosen or not, then where it is stepped to (ADR 0096)', async () => {
     const sheet = (current: number) => (
       <SheetMusic
         title="Amazing Grace"
@@ -256,7 +259,7 @@ describe('SheetMusic', () => {
         onLoopChange={vi.fn()}
       />
     )
-    const { rerender } = render(sheet(4))
+    const { rerender } = render(sheet(0))
     await screen.findByRole('button', { name: 'Bar 2: G' })
     expect(document.querySelectorAll('[data-mark="loop"]')).toHaveLength(1)
     expect(document.querySelector('[data-slot="playhead"]')).toHaveClass('invisible')

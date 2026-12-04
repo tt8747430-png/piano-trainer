@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { cloneElement } from 'react'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
@@ -6,12 +6,22 @@ import { TICKS_PER_BEAT } from '@/shared/lib/music'
 import type { PieceMusic } from '@/entities/piece'
 import { createEditorStore, placesIn, readDraft, tapsIn, type Layer } from '@/features/score-editor'
 import { stubBox } from '@/shared/test/layout'
+import { stubResizeObserver } from '@/shared/test/resize'
 import { stubMatchMedia } from '@/shared/test/match-media'
 import { loadScoreView } from '@/shared/ui'
+import { labelRow } from '@/shared/ui/score'
+import { PRINT_SCALE } from '@/shared/lib'
 import type { EditPrinted, Printed } from '../model/printed'
 import { ScoreSheet } from './ScoreSheet'
 
 const B = TICKS_PER_BEAT
+
+const canvasY = (region: HTMLElement) =>
+  Number(
+    /translate\(-?[\d.]+px, (-?[\d.]+)px\)/.exec(
+      (region.firstElementChild as HTMLElement).style.transform,
+    )?.[1] ?? Number.NaN,
+  )
 
 const writtenMusic = {
   key: 'G',
@@ -222,6 +232,7 @@ describe('ScoreSheet', () => {
         edit={editing(vi.fn())}
         title={() => null}
         onWrite={onWrite}
+        view="panorama"
       />,
     )
     const chorus = await screen.findByRole('button', { name: 'Bar 2: E' })
@@ -362,7 +373,9 @@ describe('ScoreSheet', () => {
     expect(screen.getByRole('button', { name: 'Tempo: 90 BPM' })).toHaveTextContent(
       '\u{1D15F} = 90',
     )
-    expect(rows.every((row) => row.style.height === '20px')).toBe(true)
+    const bare = labelRow(false, PRINT_SCALE, true)
+    expect(bare).toBeLessThan(labelRow(true, PRINT_SCALE, true))
+    expect(rows.map((row) => row.style.height)).toEqual(rows.map(() => `${bare}px`))
   })
 
   it.each([
@@ -558,8 +571,7 @@ describe('ScoreSheet', () => {
   })
 
   it('opens where it is with the caret’s line in sight, and brings a line the caret moves onto into view', async () => {
-    const scrolled = vi.mocked(Element.prototype.scrollIntoView)
-    scrolled.mockClear()
+    stubResizeObserver({ width: 804, height: 305 })
     const props = {
       draft,
       layer: 'chords' as const,
@@ -575,9 +587,18 @@ describe('ScoreSheet', () => {
     }
     const { rerender } = render(<ScoreSheet {...props} caret={4 * B} />)
     await screen.findByRole('button', { name: 'Bar 2: C D' })
-    expect(scrolled).not.toHaveBeenCalled()
+    const region = screen.getByRole('region', { name: /^Pages/ })
+    const pages = region.firstElementChild as HTMLElement
+    stubBox(pages, { top: 0, width: 842, height: 1200 })
+    const lines = [...document.querySelectorAll<HTMLElement>('[data-slot="sheet-line"]')]
+    lines.forEach((line, index) =>
+      stubBox(line, { top: 100 + 400 * index, width: 700, height: 120 }),
+    )
+    await act(async () => {})
+    const opened = canvasY(region)
     rerender(<ScoreSheet {...props} caret={12 * B} />)
-    expect(scrolled).toHaveBeenCalledWith({ block: 'nearest' })
+    await act(async () => {})
+    expect(canvasY(region)).toBeLessThan(opened)
   })
 
   it.each(['page', 'panorama'] as const)(

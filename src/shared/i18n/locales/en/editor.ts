@@ -339,6 +339,7 @@ export const editor = {
     },
   },
   values: {
+    input: 'Note input',
     label: 'Note value',
     whole: 'Whole note',
     half: 'Half note',

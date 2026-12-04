@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { SETTING_HOMES, type SettingKey, type SettingsPageId } from '@/entities/settings'
-import { openGear } from './testing/editor-gear'
+import { openMenu } from './testing/editor-gear'
 import { openPlayerGear } from './testing/player-gear'
 import { renderApp } from './testing/render-app'
 
@@ -63,7 +63,7 @@ describe('each setting drawn on its one home (R18, A10)', () => {
           ? await openPlayerGear(user, ...rows)
           : path.startsWith('/practice/')
             ? await openPageGear(user, rows[0])
-            : await openGear(user, ...rows)
+            : await openMenu(user, ...rows)
       else await screen.findByRole('heading', { level: 1 })
       const keys = [
         ...new Set(

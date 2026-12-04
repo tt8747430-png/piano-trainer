@@ -37,7 +37,8 @@ function CreditsLayer() {
   const save = () => {
     const lines: Partial<Record<HeaderField, string>> = {}
     for (const field of FIELDS) lines[field] = typed[field]
-    actions.dispatch({ type: 'credits', title: typed.title, header: lines })
+    const renamed = typed.title === meta.title ? '' : typed.title
+    actions.dispatch({ type: 'credits', title: renamed, header: lines })
     shut()
   }
   const field = (name: keyof Typed, rows?: number) => {
