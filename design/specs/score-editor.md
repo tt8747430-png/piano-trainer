@@ -258,6 +258,10 @@ swing.
     (`tu-<staff>-<voice>-<tick>-<num>`), and its number and bracket a target with 6 around them, named "Triplet, bar 1";
     a click or tap chooses the tuplet's notes from its first to its last, so the palette's keys act on them, Delete
     clears them to rests, and the Triplet key takes the tuplet off.
+18. **⌥-click copies the chosen notes there** (built; Sibelius's ⌥-click copy, `EDITING_BY_OBJECT.md` §0 U-COPY,
+    Ref p.208): with notes chosen (or the caret's note), a click with ⌥ held on a staff copies them to the place under
+    the pointer, on that staff, as Paste would (Insert mode pushing the music on), without touching what Copy holds;
+    the copy is chosen, so a second ⌥-click copies it on. One Undo step. Listed in Shortcuts ("⌥ Click").
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

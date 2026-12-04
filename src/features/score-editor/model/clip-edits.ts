@@ -1,4 +1,4 @@
-import { barNumber } from '@/shared/lib/music'
+import { barNumber, type Tick } from '@/shared/lib/music'
 import { copyBars, deleteBars, draftPickup, pasteBars } from './bars'
 import { selectionSpan, startOf } from './caret-moves'
 import { chosenSpan, spellSpan, takenAway } from './chosen'
@@ -115,6 +115,22 @@ export function repeated(state: EditorState): EditorState {
   const copy = { from: at, to: pasted.end }
   return commit(state, pasted.draft, {
     caret: pasted.end,
+    selection: { anchor: copy, head: copy },
+    chordNote: null,
+    struck: null,
+  })
+}
+
+export function copiedTo(state: EditorState, at: Tick, layer: NoteLayer): EditorState {
+  const { draft } = state
+  if (state.layer === 'chords') return state
+  const clip = copied(state, state.layer)
+  if (!clip) return state
+  const pasted = pasteNotes(draft, layer, at, clip, state.mode === 'insert')
+  const copy = { from: at, to: pasted.end }
+  return commit(state, pasted.draft, {
+    caret: pasted.end,
+    layer,
     selection: { anchor: copy, head: copy },
     chordNote: null,
     struck: null,

@@ -1,5 +1,5 @@
 import { memo, useEffect, useEffectEvent, useRef, type Ref } from 'react'
-import { layerStaff, type Layer } from '@/features/score-editor'
+import { layerStaff, type Layer, type NoteLayer } from '@/features/score-editor'
 import { markId, pedalId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { beatGrid, type StaffId, type StaffLabels } from '@/shared/lib/notation'
@@ -64,6 +64,7 @@ export const SheetLine = memo(function SheetLine({
   onSyllableMove,
   onClefMove,
   onSectionMove,
+  onCopyTo,
   gap,
   field = null,
   fieldAnchor,
@@ -84,6 +85,7 @@ export const SheetLine = memo(function SheetLine({
   onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
   onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
+  onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
   gap: number
   scale?: number
   print?: boolean
@@ -210,6 +212,7 @@ export const SheetLine = memo(function SheetLine({
               onSyllableMove={onSyllableMove}
               onClefMove={onClefMove}
               onSectionMove={onSectionMove}
+              onCopyTo={onCopyTo}
               gap={gap}
               field={field}
               fieldAnchor={fieldAnchor}

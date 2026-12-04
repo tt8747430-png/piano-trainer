@@ -59,6 +59,7 @@ export function useEditorShortcutList(): void {
     { label: t('shortcuts.intervalDown'), shown: [shift, alt, '2–8'] },
     { label: t('shortcuts.length'), shown: [alt, shift, '←', '→'] },
     { label: t('shortcuts.markStep'), shown: [alt, '←', '→'] },
+    { label: t('shortcuts.copyTo'), shown: [alt, t('shortcuts.click')] },
     { label: t('shortcuts.delete'), shown: ['Backspace'] },
     { label: t('shortcuts.chord'), shown: keys('chord') },
     { label: t('shortcuts.lyrics'), shown: keys('lyrics') },

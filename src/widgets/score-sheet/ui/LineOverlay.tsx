@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
-import { staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
+import { staffLayer, TUPLET_WORDS, type Layer, type NoteLayer } from '@/features/score-editor'
 import { hasFinePointer } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
@@ -93,6 +93,7 @@ export function LineOverlay({
   onSyllableMove,
   onClefMove,
   onSectionMove,
+  onCopyTo,
   gap,
   field = null,
   fieldAnchor,
@@ -114,6 +115,7 @@ export function LineOverlay({
   onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
   onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
+  onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
   gap: number
   layout: ScoreLayout
   music: TimedMusic
@@ -296,6 +298,16 @@ export function LineOverlay({
         held,
       ),
     reach: onReach,
+    copy: (start, point) => {
+      if (!onCopyTo) return false
+      const written = writeAt(
+        line.bars.findIndex((placed) => placed.start === start),
+        point,
+      )
+      if (!written || written.target === 'chords') return false
+      onCopyTo(written.tick, written.target)
+      return true
+    },
     grab: (_start, point) => grab(point),
     pull,
     stretch: onLengthen ? stretch : undefined,
