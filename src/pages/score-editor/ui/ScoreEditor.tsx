@@ -189,7 +189,7 @@ function EditorScreen({
               )}
             </div>
           ) : (
-            <div className="z-20 -mx-gutter">
+            <div className="z-20">
               <EditorBand
                 played={played}
                 own={own !== undefined}
@@ -262,10 +262,10 @@ function EditorScreen({
                     inert={!footShown}
                     className="absolute inset-x-0 bottom-0 flex justify-center px-1 pb-2 transition-[opacity,translate] duration-200 ease-out data-hidden:translate-y-2 data-hidden:opacity-0 motion-reduce:transition-none landscape-phone:pb-1"
                   >
-                    <div className="flex shrink-0 flex-col items-center gap-2">
+                    <div className="flex max-w-full min-w-0 flex-col items-center gap-2">
                       <SelectionActions />
                       {idle ? null : (
-                        <div className="pointer-events-auto">
+                        <div className="pointer-events-auto w-full">
                           <RecordingBar />
                         </div>
                       )}

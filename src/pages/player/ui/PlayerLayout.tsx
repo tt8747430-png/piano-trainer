@@ -301,7 +301,7 @@ export function PlayerLayout({
   )
   const cursorTick = performance.beatGroups[practice.state.beatGroup]?.tick ?? 0
   const keys = !player.keys ? null : (
-    <PlayerArea area="keys" className="-mx-gutter shadow-[0_-1px_0_var(--color-border)] lg:-mx-6">
+    <PlayerArea area="keys" className="-mx-gutter shadow-[0_-1px_0_var(--color-border)]">
       {scoreView.hands ? (
         <PianoHands
           height={keysPx}

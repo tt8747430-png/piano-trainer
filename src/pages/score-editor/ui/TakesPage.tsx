@@ -60,7 +60,7 @@ export function TakesPage() {
       aria-label={title}
       className="fixed inset-0 z-40 overflow-y-auto bg-background"
     >
-      <div className="flex flex-col gap-2 px-gutter-safe pt-safe pb-safe lg:gap-6 lg:pt-1.5 lg:[--gutter:--spacing(6)]">
+      <div className="flex flex-col gap-2 [--gutter:--spacing(4)] px-gutter-safe pt-safe pb-safe lg:gap-6 lg:pt-1.5 lg:[--gutter:--spacing(6)]">
         <ScreenHeader
           title={title}
           back={<BackButton onClick={writing && !laptop ? () => takes.show(TAKES_PAGE) : close} />}
