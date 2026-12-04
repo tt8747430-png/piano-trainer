@@ -19,6 +19,7 @@ import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
 import {
   copyMark,
+  flipArticulations,
   flipSlur,
   lineEndOf,
   markAnchor,
@@ -218,7 +219,10 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     }
     case 'flip': {
       const side = mark.curve === 'above' ? 'below' : 'above'
-      const flipped = flipSlur(state.draft, mark, side)
+      const flipped =
+        mark.kind === 'slur'
+          ? flipSlur(state.draft, mark, side)
+          : flipArticulations(state.draft, mark, side)
       return flipped === state.draft
         ? state
         : commit(state, flipped, { mark: { ...mark, curve: side }, struck: null })

@@ -848,7 +848,9 @@ const accidentalXml = (accidental: number) =>
 function articulationsXml(marks: NoteMarks | undefined): string {
   const written = (marks?.articulations ?? []).flatMap((articulation) => {
     const name = ARTICULATIONS[articulation]
-    return name ? [`<${name}/>`] : []
+    return name
+      ? [marks?.articSide ? `<${name} placement="${marks.articSide}"/>` : `<${name}/>`]
+      : []
   })
   return written.length > 0 ? tag('articulations', {}, ...written) : ''
 }

@@ -1,5 +1,5 @@
 import { isOneOf } from '@/shared/lib'
-import type { CurveSide } from '@/shared/lib/music'
+import { ON_THE_NOTE, type CurveSide } from '@/shared/lib/music'
 import {
   BAR_MARK_KINDS,
   isStaffId,
@@ -71,6 +71,19 @@ function sideOf(
   return arc < (ends.start + ends.end) / 2 ? 'above' : 'below'
 }
 
+function sideOfNote(
+  svg: SVGSVGElement,
+  space: number,
+  staff: string,
+  tick: number,
+  box: Extent,
+): CurveSide | null {
+  const head = svg.querySelector(`#n-${staff}-${tick}-0 .notehead`)
+  const at = head ? boxOf(head, space) : null
+  if (!at) return null
+  return box.top + box.bottom < at.top + at.bottom ? 'above' : 'below'
+}
+
 function boxOf(group: Element, space: number): Extent | null {
   return union([
     ...[...group.querySelectorAll('use')].map((use) => glyphBox(use, space)),
@@ -96,7 +109,12 @@ export function marksOf(
     const placed = at(box)
     const ends = endsOf(group)
     const heightOf = (y: number) => at({ left: box.left, right: box.left, top: y, bottom: y }).top
-    const curve = kind === 'slur' && ends ? sideOf(group, ends) : null
+    const curve =
+      kind === 'slur' && ends
+        ? sideOf(group, ends)
+        : ON_THE_NOTE.some((each) => each === kind)
+          ? sideOfNote(svg, space, staff, tick, box)
+          : null
     return [
       {
         id: group.id,

@@ -452,7 +452,9 @@ class Writer {
     const artics = (marks?.articulations ?? [])
       .flatMap((artic) =>
         ARTIC[artic]
-          ? [`<artic xml:id="${markId(staff, event.tick, artic)}" artic="${ARTIC[artic]}"/>`]
+          ? [
+              `<artic xml:id="${markId(staff, event.tick, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}/>`,
+            ]
           : [],
       )
       .join('')

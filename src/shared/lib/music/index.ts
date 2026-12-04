@@ -344,6 +344,7 @@ export {
   type NoteMarks,
   type Arpeggio,
   type CurveSide,
+  ON_THE_NOTE,
   type StemSide,
   type OctaveLine,
   type Ornament,

@@ -304,6 +304,10 @@ swing.
     beside it, else by the clef's middle line); pressed again, the stem goes back to its own side. The side is kept with
     the music, saved and written to MusicXML as `<stem>`; a chosen slur is flipped by the same key (item 22). One Undo
     step.
+29. **⇧X flips a chosen articulation** (Sibelius's X on articulations, Ref p.479): with a staccato, staccatissimo,
+    accent, tenuto, portato or marcato chosen on the score, ⇧X moves the note's articulations to the other side of the
+    note, read from where they are drawn; kept with the music (MEI `place`, MusicXML `placement`) and gone with the last
+    articulation. One Undo step. Fermata, breath mark and caesura keep their own place.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
