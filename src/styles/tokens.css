@@ -106,7 +106,6 @@
   --bar-on: var(--p-rust);
   --rail-chosen: #eee2cf;
   --toast-action: var(--p-honey);
-  --eyebrow: var(--p-rust);
   --played: var(--p-copper);
   --practised-day: var(--p-ember);
   --medal-bronze: var(--p-medal-bronze);
@@ -114,7 +113,7 @@
   --medal-gold: var(--p-medal-gold);
   --medal-platinum: var(--p-medal-platinum);
   --medal-none: var(--p-medal-none);
-  --scrim: rgb(51 41 33 / 0.28);
+  --scrim: rgb(51 41 33 / 0.32);
   --wheel-near: color-mix(in oklab, var(--primary) 43%, var(--card));
   --wheel-relative: color-mix(in oklab, var(--primary) 70%, var(--card));
   --wheel-near-inner: color-mix(in oklab, var(--primary) 26%, var(--card));
@@ -186,8 +185,8 @@
     0 6px 14px -4px color-mix(in oklab, var(--shade) var(--shade-far), transparent),
     0 14px 28px -8px color-mix(in oklab, var(--shade) var(--shade-far), transparent);
   --elevation-thumb:
-    0 1px 3px color-mix(in oklab, var(--shade) 20%, transparent),
-    0 0 0 0.5px color-mix(in oklab, var(--shade) 10%, transparent);
+    0 1px 2px color-mix(in oklab, var(--shade) 18%, transparent),
+    0 0 0 0.5px color-mix(in oklab, var(--shade) 8%, transparent);
   --elevation-menu:
     0 0 0 1px color-mix(in oklab, var(--shade) 6%, transparent),
     0 18px 48px -12px color-mix(in oklab, var(--shade) 38%, transparent);
@@ -275,7 +274,6 @@
     --on-band-ring: rgb(237 233 225 / 0.5);
     --bar-on: var(--p-rust-night);
     --rail-chosen: var(--p-dusk-sand);
-    --eyebrow: var(--p-rust-night);
     --played: var(--p-copper-night);
     --practised-day: var(--p-ember-night);
     --scrim: rgb(10 7 5 / 0.84);

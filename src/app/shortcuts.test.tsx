@@ -61,7 +61,7 @@ describe('the shell’s shortcuts', () => {
     await user.keyboard('?')
     const sheet = await screen.findByRole('dialog', { name: 'Shortcuts' })
     const groups = within(sheet).getAllByRole('heading', { level: 3 })
-    expect(groups[0]).toHaveTextContent('Player')
+    expect(groups[0]).toHaveTextContent('Playback')
     expect(groups.at(-1)).toHaveTextContent('Anywhere')
     expect(within(sheet).queryByText('Songs')).not.toBeInTheDocument()
   })

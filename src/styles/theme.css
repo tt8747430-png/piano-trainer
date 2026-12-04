@@ -108,7 +108,6 @@
   --color-wheel-near-inner: var(--wheel-near-inner);
   --color-honey-ink: var(--honey-ink);
   --color-toast-action: var(--toast-action);
-  --color-eyebrow: var(--eyebrow);
   --color-played: var(--played);
   --color-practised-day: var(--practised-day);
   --color-medal-bronze: var(--medal-bronze);
@@ -184,6 +183,7 @@
   --text-5xl--line-height: 1.1;
   --text-place: 1.875rem;
   --text-name: 1.625rem;
+  --text-long-title: 1.5rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 

@@ -120,6 +120,8 @@ describe('set-preference', () => {
       staves: { bass: 40, staff0: 70 },
       recording: 100,
       click: 0,
+      master: 100,
+      room: 'off',
     })
   })
 
@@ -142,6 +144,8 @@ describe('set-preference', () => {
       staves: { treble: 100, bass: 100, staff0: 70 },
       recording: 0,
       click: 30,
+      master: 100,
+      room: 'off',
     })
   })
 

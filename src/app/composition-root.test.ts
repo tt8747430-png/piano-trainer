@@ -37,6 +37,7 @@ describe('createStores', () => {
       'chordSheets',
       'diagramInversions',
       'library',
+      'moments',
       'notifications',
       'ownLessons',
       'patterns',

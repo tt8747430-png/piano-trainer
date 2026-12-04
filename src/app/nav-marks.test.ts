@@ -23,7 +23,7 @@ const ALLOWED = [
   'widgets/settings-screen/ui/SettingsScreen.tsx',
   'shared/ui/PhoneBand.tsx',
   'shared/ui/PhonePage.tsx',
-  'widgets/chord-player/ui/PhoneMenu.tsx',
+  'shared/ui/PhoneMenuPanel.tsx',
   'widgets/settings-screen/ui/SettingsNav.tsx',
 ]
 
