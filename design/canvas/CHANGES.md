@@ -8,13 +8,13 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-04 · COURTESY · Pitch gains Enharmonic spelling (⇧J, as the app has it) and Courtesy accidental (⌥=, (♯)) after the double sharp, as Flat's courtesy toggle and Sibelius's bracketed accidental · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-
 
 
 
 
 ## Changes
+
+- 2026-12-04 · 780d9865 · Pitch gains Enharmonic spelling (⇧J, as the app has it) and Courtesy accidental (⌥=, (♯)) after the double sharp, as Flat's courtesy toggle and Sibelius's bracketed accidental · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v989
 
 - 2026-12-04 · FLIPKEY · Articulations gain Flip (⇧X) after Slur, the up-and-down glyph, as Flat keeps flip in its slur and tie tools (`FLAT_SETTINGS_TOOLS_FLOWS.md` §3.4) and Sibelius's X: the touch way to turn a stem, slur, tie or articulation to the other side · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v987
 
