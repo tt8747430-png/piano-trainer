@@ -16,6 +16,7 @@ import {
   keySignature,
   printedBar,
   printedChord,
+  type Barline,
   type Midi,
   type Tick,
 } from '@/shared/lib/music'
@@ -58,6 +59,9 @@ const LENGTH_STEP = 3
 const GAP_GRIP = 12
 const SHADOW_REACH = 6
 const BAR_MARK_REACH = 6
+const BARLINE_REACH = 10
+
+type PrintedBarline = 'repeatStart' | 'repeatEnd' | Exclude<Barline, 'repeat'>
 const SHADOW_WIDTH = 1.3
 function zoomOf(element: HTMLElement, box: DOMRect): number {
   const laid = element.offsetWidth
@@ -528,6 +532,49 @@ export function LineOverlay({
             )}
           </Fragment>
         )
+      })}
+      {line.bars.flatMap((placed, index) => {
+        const measure = layout.measures[index]
+        if (!measure) return []
+        const right = placed.bar.barline
+        const ends: { readonly kind: PrintedBarline; readonly x: number }[] = [
+          ...(placed.bar.repeatStart ? [{ kind: 'repeatStart' as const, x: measure.x }] : []),
+          ...(right
+            ? [
+                {
+                  kind: right === 'repeat' ? ('repeatEnd' as const) : right,
+                  x: measure.x + measure.width,
+                },
+              ]
+            : []),
+        ]
+        return ends.map((end) => {
+          const name = t('printed.markAt', {
+            mark: t(`barline.${end.kind}`),
+            bar: barNumber(placed.index, line.pickup),
+          })
+          return (
+            <Fragment key={`${placed.index} ${end.kind}`}>
+              {edit(
+                { kind: 'repeats', bar: placed.index },
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={name}
+                  title={name}
+                  data-slot="barline-target"
+                  className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
+                  style={{
+                    left: end.x - BARLINE_REACH,
+                    top: layout.staffTop,
+                    width: 2 * BARLINE_REACH,
+                    height: layout.staffBottom - layout.staffTop,
+                  }}
+                />,
+              )}
+            </Fragment>
+          )
+        })
       })}
       {(layout.tuplets ?? []).map((group) => {
         const name = t('printed.markAt', {

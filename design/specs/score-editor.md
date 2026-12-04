@@ -268,6 +268,10 @@ swing.
 20. **⌘⇧A chooses more** (built; Sibelius's Select More, `SELECTION.md` §4.2, Ref p.206): one note of a chord chosen
     widens to the whole chord; a note, a chord or a part of a bar widens to the whole bars it touches, on its staff.
     Listed in Shortcuts.
+21. **A special barline opens its section** (built; Sibelius's barline chosen on the score, `EDITING_BY_OBJECT.md`
+    §4.9): a start repeat, an end repeat, a double or a final barline is a target 20 wide over the system's staves,
+    named "Final barline, bar 8", and a click or tap opens Barlines and repeats at that bar, where Single barline puts
+    it back, as the bar marks do (item 13).
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
