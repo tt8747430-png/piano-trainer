@@ -48,6 +48,7 @@ export interface PhonePlace {
   readonly value?: string | undefined
   readonly page?: ReactNode
   readonly onSelect?: () => void
+  readonly opens?: boolean
   readonly destructive?: boolean
 }
 
@@ -126,7 +127,7 @@ export function PhoneScoreBand({
       icon={place.icon}
       label={place.label}
       value={place.value}
-      opens={place.page !== undefined}
+      opens={place.page !== undefined || place.opens === true}
       destructive={place.destructive}
       onClick={() => {
         if (place.page !== undefined) return open(`place:${place.key}`, 'menu')

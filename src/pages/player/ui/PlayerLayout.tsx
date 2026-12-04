@@ -409,6 +409,7 @@ export function PlayerLayout({
             label: t('band.recordings'),
             value: String(recordings.count),
             onSelect: recordings.onSelect,
+            opens: true,
           },
         ]
       : []),

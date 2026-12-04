@@ -161,6 +161,7 @@ export function EditorBand({
         label: t('band.recordings'),
         value: String(count),
         onSelect: () => takes.show(TAKES_PAGE),
+        opens: true,
       },
       ...(history
         ? [
