@@ -41,11 +41,13 @@ export function MidiKeyboardRows({
     if (!on) turn(true)
   }
   const label = t('keyboard')
+  const page = surface === 'sheet'
   return (
     <GroupRows surface={surface} label={t('midi.label')}>
-      <GroupRow label={label}>
+      <GroupRow label={label} className={page ? 'py-0 pe-1.5' : undefined}>
         <Dropdown<Heard>
           quiet
+          className={page ? 'text-base' : undefined}
           align="end"
           label={label}
           value={heard}
@@ -72,7 +74,7 @@ export function MidiKeyboardRows({
         <p
           className={cn(
             'pt-2.5 pb-3 text-pretty text-muted-foreground',
-            surface === 'band' ? 'px-3 text-[0.9375rem]/[1.4]' : 'px-4 text-base/[1.4]',
+            page ? 'px-4 text-base/[1.4]' : 'px-3 text-[0.9375rem]/[1.4]',
           )}
         >
           {unsupported ? t('midi.unsupported') : t('midi.connectHow')}

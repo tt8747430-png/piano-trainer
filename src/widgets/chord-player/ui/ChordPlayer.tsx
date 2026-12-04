@@ -1126,7 +1126,7 @@ export function ChordPlayer({
               align="start"
               className="w-90"
             >
-              <MidiBody />
+              <MidiBody surface="band" />
             </PanelPopover>
           </BandTransport>
           <span className="flex-1" />

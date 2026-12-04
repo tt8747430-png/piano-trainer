@@ -712,7 +712,7 @@ def FROWS(items, lines=True, h=48, fs=17):
 def PHROWS(html):
     for a, b in (('width: 40px; height: 40px; border: 0; border-radius: 20px', 'width: 44px; height: 44px; border: 0; border-radius: 22px'),
                  ('min-height: 44px', 'min-height: 48px'), ('font-size: 15px', 'font-size: 16px'),
-                 ('padding: 0 4px 0 12px', 'padding: 0 6px 0 16px'), ('padding: 0 8px 0 12px', 'padding: 0 8px 0 16px'), ('padding: 0 12px', 'padding: 0 16px')):
+                 ('padding: 0 4px 0 12px', 'padding: 0 6px 0 16px'), ('padding: 10px 12px 12px', 'padding: 10px 16px 12px'), ('padding: 0 8px 0 12px', 'padding: 0 8px 0 16px'), ('padding: 0 12px', 'padding: 0 16px')):
         html = html.replace(a, b)
     return html
 def FSHEET(cond, title, body, close='closeSheet', back=None, **_):

@@ -182,12 +182,18 @@ export function ChartBody({ hand }: { hand: ChordSheetInHand }) {
   )
 }
 
-export function MidiBody({ follow = false }: { follow?: boolean }) {
+export function MidiBody({
+  follow = false,
+  surface = 'sheet',
+}: {
+  follow?: boolean
+  surface?: 'sheet' | 'band'
+}) {
   const { t } = useTranslation('practice')
   const prefs = useSettings(selectChordPlayer)
   const settingsStore = useSettingsStoreApi()
   return (
-    <MidiKeyboardRows>
+    <MidiKeyboardRows surface={surface}>
       {follow ? (
         <GroupSwitch
           label={t('chordPlayer.settings.follow')}
