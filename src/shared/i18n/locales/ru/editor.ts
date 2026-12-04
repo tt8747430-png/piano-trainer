@@ -39,7 +39,6 @@ export const editor: LocaleResources['editor'] = {
     groups: {
       notation: 'Нотация',
       tuplets: 'Дуоли, триоли и др.',
-      bars: 'Такты',
     },
     category: {
       recent: 'Недавние',
@@ -120,8 +119,6 @@ export const editor: LocaleResources['editor'] = {
     'ds-fine': 'D.S. al Fine',
     'ds-coda': 'D.S. al Coda',
   },
-  barlines: 'Тактовые черты и вольты',
-  jumps: 'Знаки и переходы',
   jumpMeaning: {
     toCoda: 'Переход к коде',
     fine: 'Конец пьесы',
@@ -257,8 +254,6 @@ export const editor: LocaleResources['editor'] = {
     straight: 'Ровные восьмые',
     numeral: 'Римская цифра',
   },
-  expressions: { character: 'Характер', tempo: 'Изменения темпа', technique: 'Техника' },
-  pedal: 'Педаль',
   lyrics: {
     label: 'Текст',
     field: 'Слог',
@@ -374,9 +369,6 @@ export const editor: LocaleResources['editor'] = {
     tremolo1: 'Тремоло, одна черта (восьмые)',
     tremolo2: 'Тремоло, две черты (шестнадцатые)',
     tremolo3: 'Тремоло, три черты (тридцать вторые)',
-    twoNoteTremolo: 'Тремоло между двумя нотами',
-    twoNoteTremoloInfo:
-      'Ставится на первую из двух нот равной длительности (четвертей или половинных). Ноты чередуются в течение их общей длительности, и каждая записывается длительностью всей пары.',
     twoNoteTremolo1: 'Тремоло между двумя нотами, одна черта (восьмые)',
     twoNoteTremolo2: 'Тремоло между двумя нотами, две черты (шестнадцатые)',
     twoNoteTremolo3: 'Тремоло между двумя нотами, три черты (тридцать вторые)',
@@ -486,9 +478,6 @@ export const editor: LocaleResources['editor'] = {
     delete: 'Удалить такты',
     newLine: 'Разрыв системы',
     newSection: 'Новый раздел',
-    repeats: 'Паузы и повторы',
-    repeatsInfo:
-      'Повтор такта копирует предыдущий такт (или два) в выделенные такты и обозначает их знаком повтора, пока музыка не изменится. Многотактовая пауза очищает выделенные такты и записывает их одной паузой с числом тактов.',
   },
   section: {
     kind: 'Раздел',

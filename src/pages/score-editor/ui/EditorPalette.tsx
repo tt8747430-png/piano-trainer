@@ -47,7 +47,7 @@ import {
   ValueKeys,
 } from './NoteKeys'
 import { PaletteFormContext, PaletteTipSide, RecentTools, ToolbarHere } from './palette-form'
-import { GroupName, KeyGrid, PaletteSection } from './palette-keys'
+import { KeyGrid, PaletteSection } from './palette-keys'
 import { ClefKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { TimePicker } from './TimePicker'
 
@@ -107,7 +107,6 @@ export function FoldHead({ fold, title }: { fold: string; title: string }) {
 }
 
 function Tools({ category }: { category: PaletteCategory }) {
-  const { t } = useTranslation('editor')
   switch (category) {
     case 'recent':
       return <RecentKeys />
@@ -125,39 +124,26 @@ function Tools({ category }: { category: PaletteCategory }) {
       )
     case 'ornaments':
       return (
-        <>
-          <KeyGrid>
-            <OrnamentKeys />
-          </KeyGrid>
-          <GroupName name={t('marks.twoNoteTremolo')} info={t('marks.twoNoteTremoloInfo')} />
-          <KeyGrid label={t('marks.twoNoteTremolo')}>
-            <TwoNoteTremoloKeys />
-          </KeyGrid>
-        </>
+        <KeyGrid>
+          <OrnamentKeys />
+          <TwoNoteTremoloKeys />
+        </KeyGrid>
       )
     case 'dynamics':
       return (
-        <>
-          <KeyGrid>
-            <DynamicKeys />
-            <LineKeys lines={['cresc', 'dim']} />
-          </KeyGrid>
-          <GroupName name={t('pedal')} />
-          <KeyGrid label={t('pedal')}>
-            <PedalKeys />
-          </KeyGrid>
-        </>
+        <KeyGrid>
+          <DynamicKeys />
+          <LineKeys lines={['cresc', 'dim']} />
+          <PedalKeys />
+        </KeyGrid>
       )
     case 'measures':
       return (
-        <>
+        <KeyGrid>
           <BarKeys />
           <TempoKeys />
-          <GroupName name={t('words.swing')} />
-          <KeyGrid label={t('words.swing')}>
-            <SwingKeys />
-          </KeyGrid>
-        </>
+          <SwingKeys />
+        </KeyGrid>
       )
     case 'clef':
       return <ClefKeys />

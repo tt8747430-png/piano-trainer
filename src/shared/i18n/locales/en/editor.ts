@@ -37,7 +37,6 @@ export const editor = {
     groups: {
       notation: 'Notation',
       tuplets: 'Tuplets',
-      bars: 'Bars',
     },
     category: {
       recent: 'Recent',
@@ -118,8 +117,6 @@ export const editor = {
     'ds-fine': 'D.S. al Fine',
     'ds-coda': 'D.S. al Coda',
   },
-  barlines: 'Barlines and endings',
-  jumps: 'Signs and jumps',
   jumpMeaning: {
     toCoda: 'Jump to the coda',
     fine: 'End of the piece',
@@ -255,8 +252,6 @@ export const editor = {
     straight: 'Straight eighths',
     numeral: 'Roman numeral',
   },
-  expressions: { character: 'Character', tempo: 'Tempo changes', technique: 'Technique' },
-  pedal: 'Pedal',
   lyrics: {
     label: 'Lyrics',
     field: 'Syllable',
@@ -372,9 +367,6 @@ export const editor = {
     tremolo1: 'Tremolo, one stroke (8ths)',
     tremolo2: 'Tremolo, two strokes (16ths)',
     tremolo3: 'Tremolo, three strokes (32nds)',
-    twoNoteTremolo: 'Two-note tremolo',
-    twoNoteTremoloInfo:
-      'Apply to the first of two notes of equal duration (quarter or half notes). The notes alternate for their combined duration, and each is notated at the full length of the pair.',
     twoNoteTremolo1: 'Two-note tremolo, one stroke (8ths)',
     twoNoteTremolo2: 'Two-note tremolo, two strokes (16ths)',
     twoNoteTremolo3: 'Two-note tremolo, three strokes (32nds)',
@@ -484,9 +476,6 @@ export const editor = {
     delete: 'Delete bars',
     newLine: 'System break',
     newSection: 'New section',
-    repeats: 'Rests and repeats',
-    repeatsInfo:
-      'A bar repeat copies the preceding bar (or two bars) into the selection and notates it with a repeat sign while the music remains unchanged. A multi-bar rest clears the selected bars and notates them as a single rest with a bar count.',
   },
   section: {
     kind: 'Section',

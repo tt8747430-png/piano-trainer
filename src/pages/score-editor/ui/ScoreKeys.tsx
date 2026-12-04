@@ -1,4 +1,3 @@
-import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BARLINE_CHOICES, JUMP_CHOICES, type BarMarkChoice } from '@/features/score-editor'
 import {
@@ -15,7 +14,7 @@ import { useNotesChosen } from '../model/use-notes-chosen'
 import { FieldKey } from './FieldKey'
 import { CodaSign, FieldIcon } from './palette-icons'
 import { TempoChangePopover } from './TempoPopover'
-import { GroupName, KeyGrid, PaletteKey, Printed, SignTile, TermKey } from './palette-keys'
+import { KeyGrid, PaletteKey, Printed, SignTile, TermKey } from './palette-keys'
 import { useClefAt } from '../model/use-clef-at'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
@@ -55,25 +54,20 @@ export function RepeatKeys() {
   const words = JUMP_CHOICES.filter(isJumpWords)
   const signs = JUMP_CHOICES.filter((choice) => !isJumpWords(choice))
   return (
-    <>
-      <KeyGrid label={t('barlines')}>
-        {BARLINE_CHOICES.map((choice) => (
-          <SignTile
-            key={choice}
-            label={t(`barline.${choice}`)}
-            tool={isTool(choice) ? choice : undefined}
-            onClick={mark(choice)}
-          >
-            <BarlinePicture choice={choice} />
-          </SignTile>
-        ))}
-      </KeyGrid>
-      <GroupName name={t('jumps')} />
-      <KeyGrid label={t('jumps')}>
-        {signs.map(key)}
-        {words.map(key)}
-      </KeyGrid>
-    </>
+    <KeyGrid>
+      {BARLINE_CHOICES.map((choice) => (
+        <SignTile
+          key={choice}
+          label={t(`barline.${choice}`)}
+          tool={isTool(choice) ? choice : undefined}
+          onClick={mark(choice)}
+        >
+          <BarlinePicture choice={choice} />
+        </SignTile>
+      ))}
+      {signs.map(key)}
+      {words.map(key)}
+    </KeyGrid>
   )
 }
 
@@ -112,19 +106,16 @@ export function TempoKeys() {
   const chosen = useNotesChosen()
   return (
     <KeysWait value={chosen ? null : t('reason.chooseNote')}>
-      <GroupName name={t('expressions.tempo')} />
-      <KeyGrid label={t('expressions.tempo')}>
-        <TempoChangePopover
-          trigger={
-            <PaletteKey label={t('tempo.change')}>
-              <span aria-hidden className="size-7">
-                <FieldIcon field="tempo" />
-              </span>
-            </PaletteKey>
-          }
-        />
-        <ExpressionKeys group="tempo" />
-      </KeyGrid>
+      <TempoChangePopover
+        trigger={
+          <PaletteKey label={t('tempo.change')}>
+            <span aria-hidden className="size-7">
+              <FieldIcon field="tempo" />
+            </span>
+          </PaletteKey>
+        }
+      />
+      <ExpressionKeys group="tempo" />
     </KeysWait>
   )
 }
@@ -133,25 +124,18 @@ export function TextKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()
   return (
-    <>
-      <KeyGrid>
-        <FieldKey field="lyrics" />
-        <FieldKey field="chord" />
-        <KeysWait value={chosen ? null : t('reason.chooseNote')}>
-          <NumeralKey />
-        </KeysWait>
-        <FieldKey field="text" />
-      </KeyGrid>
+    <KeyGrid>
+      <FieldKey field="lyrics" />
+      <FieldKey field="chord" />
+      <KeysWait value={chosen ? null : t('reason.chooseNote')}>
+        <NumeralKey />
+      </KeysWait>
+      <FieldKey field="text" />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
         {TEXT_GROUPS.map((group) => (
-          <Fragment key={group}>
-            <GroupName name={t(`expressions.${group}`)} />
-            <KeyGrid label={t(`expressions.${group}`)}>
-              <ExpressionKeys group={group} />
-            </KeyGrid>
-          </Fragment>
+          <ExpressionKeys key={group} group={group} />
         ))}
       </KeysWait>
-    </>
+    </KeyGrid>
   )
 }

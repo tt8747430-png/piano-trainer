@@ -655,7 +655,7 @@ describe('the score editor', () => {
       'Page break',
     ])
       expect(within(bars).getByRole('button', { name })).toBeInTheDocument()
-    expect(within(bars).getByRole('group', { name: 'Rests and repeats' })).toBeInTheDocument()
+    expect(within(bars).getByRole('button', { name: 'Multi-bar rest' })).toBeInTheDocument()
     expect(within(bars).queryByRole('group', { name: /^Bar length/ })).not.toBeInTheDocument()
     expect(within(bars).queryByRole('button', { name: 'Start repeat' })).not.toBeInTheDocument()
   })
@@ -1530,25 +1530,22 @@ describe('the score editor', () => {
     })
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Melody · Bar 1/))
     const text = await openCategory(user, 'Text')
-    const character = within(text).getByRole('group', { name: 'Character' })
-    const dolce = within(character).getByRole('button', { name: 'Dolce' })
+    const dolce = within(text).getByRole('button', { name: 'Dolce' })
     expect(within(dolce).getByText('dolce')).toBeVisible()
     expect(dolce).toHaveAccessibleDescription('Sweetly')
     expect(within(text).getByText('Sweetly')).not.toBeVisible()
-    expect(within(character).getByRole('button', { name: 'Con brio' })).toHaveAccessibleDescription(
+    expect(within(text).getByRole('button', { name: 'Con brio' })).toHaveAccessibleDescription(
       'With spirit',
     )
-    expect(within(text).queryByRole('group', { name: 'Tempo changes' })).not.toBeInTheDocument()
-    const measure = await openCategory(user, 'Bars')
-    const tempo = within(measure).getByRole('group', { name: 'Tempo changes' })
+    expect(within(text).queryByRole('button', { name: 'Ritardando' })).not.toBeInTheDocument()
+    const tempo = await openCategory(user, 'Bars')
     const rit = within(tempo).getByRole('button', { name: 'Ritardando' })
     expect(within(rit).getByText('rit.')).toBeVisible()
     expect(rit).toHaveAccessibleDescription('Gradually slower')
     expect(within(tempo).getByRole('button', { name: 'Ritenuto' })).toHaveAccessibleDescription(
       'Immediately slower',
     )
-    const technique = within(text).getByRole('group', { name: 'Technique' })
-    expect(within(technique).getByRole('button', { name: 'Mano destra' })).toHaveTextContent('m.d.')
+    expect(within(text).getByRole('button', { name: 'Mano destra' })).toHaveTextContent('m.d.')
     await user.click(within(text).getByRole('button', { name: 'Dolce' }))
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({
@@ -1561,8 +1558,7 @@ describe('the score editor', () => {
     const user = userEvent.setup()
     await renderApp('/edit/my-1', { storage: withSong() })
     const repeats = await openCategory(user, 'Barlines and repeats')
-    const jumps = within(repeats).getByRole('group', { name: 'Signs and jumps' })
-    const dcFine = within(jumps).getByRole('button', { name: 'D.C. al Fine' })
+    const dcFine = within(repeats).getByRole('button', { name: 'D.C. al Fine' })
     expect(dcFine).toHaveAccessibleDescription('Return to the beginning and play to Fine')
     expect(within(repeats).getByText('Return to the beginning and play to Fine')).not.toBeVisible()
   })

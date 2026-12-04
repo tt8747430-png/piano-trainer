@@ -2,7 +2,7 @@ import { use, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { notePaletteToolUsed } from '@/features/set-preference'
-import { InfoTip, KeysWait, ToolKey } from '@/shared/ui'
+import { KeysWait, ToolKey } from '@/shared/ui'
 import type { PaletteCategory } from '../model/palette-categories'
 import type { Tool } from '../model/shortcuts'
 import { PaletteTipSide, RecentTools, useKeyTip, usePaletteForm } from './palette-form'
@@ -37,17 +37,6 @@ export function PaletteSection({
     >
       {children}
     </section>
-  )
-}
-
-export function GroupName({ name, info }: { name: string; info?: ReactNode }) {
-  const recent = use(RecentTools) !== null
-  if (recent) return null
-  return (
-    <div className="flex min-h-6 items-center gap-1.5 pt-1">
-      <h3 className="font-sans text-subhead leading-tight font-semibold">{name}</h3>
-      {info ? <InfoTip name={name}>{info}</InfoTip> : null}
-    </div>
   )
 }
 

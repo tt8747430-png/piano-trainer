@@ -8,7 +8,7 @@ import {
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
 import type { Tool } from '../model/shortcuts'
-import { GroupName, KeyGrid, PaletteKey } from './palette-keys'
+import { PaletteKey } from './palette-keys'
 
 const BAR_KEYS: readonly BarKeyEdit[] = [
   'insertBefore',
@@ -30,51 +30,46 @@ export function BarKeys() {
   const broken = useEditorState((state) => startsLine(state.draft, chosenBars(state).from))
   return (
     <>
-      <KeyGrid label={t('palette.groups.bars')}>
-        {BAR_KEYS.map((edit) => (
-          <PaletteKey
-            key={edit}
-            label={t(`bars.${edit}`)}
-            tool={BAR_TOOLS[edit]}
-            {...(edit === 'newLine' && { pressed: broken })}
-            onClick={() => actions.dispatch({ type: 'bars', edit })}
-          >
-            <span aria-hidden className="size-7">
-              <BarIcon edit={edit} />
-            </span>
-          </PaletteKey>
-        ))}
+      {BAR_KEYS.map((edit) => (
         <PaletteKey
-          label={t('barline.pageBreak')}
-          onClick={() => actions.dispatch({ type: 'barMarks', choice: 'pageBreak' })}
+          key={edit}
+          label={t(`bars.${edit}`)}
+          tool={BAR_TOOLS[edit]}
+          {...(edit === 'newLine' && { pressed: broken })}
+          onClick={() => actions.dispatch({ type: 'bars', edit })}
         >
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-6"
-          >
-            <path d="M6 3h8l4 4v14H6z M14 3v4h4" />
-            <path d="M15 11v4h-6 M11 13l-2 2 2 2" />
-          </svg>
+          <span aria-hidden className="size-7">
+            <BarIcon edit={edit} />
+          </span>
         </PaletteKey>
-      </KeyGrid>
-      <GroupName name={t('bars.repeats')} info={t('bars.repeatsInfo')} />
-      <KeyGrid label={t('bars.repeats')}>
-        {REPEAT_BAR_CHOICES.map((choice) => (
-          <PaletteKey
-            key={choice}
-            label={t(`barline.${choice}`)}
-            onClick={() => actions.dispatch({ type: 'barMarks', choice })}
-          >
-            <RepeatBarSign choice={choice} />
-          </PaletteKey>
-        ))}
-      </KeyGrid>
+      ))}
+      <PaletteKey
+        label={t('barline.pageBreak')}
+        onClick={() => actions.dispatch({ type: 'barMarks', choice: 'pageBreak' })}
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-6"
+        >
+          <path d="M6 3h8l4 4v14H6z M14 3v4h4" />
+          <path d="M15 11v4h-6 M11 13l-2 2 2 2" />
+        </svg>
+      </PaletteKey>
+      {REPEAT_BAR_CHOICES.map((choice) => (
+        <PaletteKey
+          key={choice}
+          label={t(`barline.${choice}`)}
+          onClick={() => actions.dispatch({ type: 'barMarks', choice })}
+        >
+          <RepeatBarSign choice={choice} />
+        </PaletteKey>
+      ))}
     </>
   )
 }
