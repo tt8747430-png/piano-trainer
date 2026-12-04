@@ -249,8 +249,6 @@ export const editor = {
     swingSixteenths: 'Swing sixteenths',
     straight: 'Straight eighths',
     numeral: 'Roman numeral',
-    dynamic: 'Dynamic',
-    dynamicWrong: 'Type a dynamic: pp, mf, sfz, < or >',
   },
   lyrics: {
     label: 'Lyrics',
@@ -569,7 +567,6 @@ export const editor = {
     doubleDot: 'Double dotted',
     tuplet: 'Tuplet (2 to 8)',
     annotation: 'Text above the note',
-    dynamicField: 'Type a dynamic or hairpin under the note',
     numeral: 'Roman numeral analysis',
     rest: 'Rest',
     repeat: 'Repeat',

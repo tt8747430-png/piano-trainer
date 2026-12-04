@@ -16,7 +16,6 @@ export type SheetField =
   | { readonly kind: 'lyrics'; readonly verse: number }
   | { readonly kind: 'fingering' }
   | { readonly kind: 'text' }
-  | { readonly kind: 'dynamic' }
 
 export interface FieldBox {
   readonly left: number

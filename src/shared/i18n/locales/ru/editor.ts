@@ -251,8 +251,6 @@ export const editor: LocaleResources['editor'] = {
     swingSixteenths: 'Свинг шестнадцатыми',
     straight: 'Ровные восьмые',
     numeral: 'Римская цифра',
-    dynamic: 'Динамика',
-    dynamicWrong: 'Введите динамику: pp, mf, sfz, < или >',
   },
   lyrics: {
     label: 'Текст',
@@ -573,7 +571,6 @@ export const editor: LocaleResources['editor'] = {
     doubleDot: 'С двумя точками',
     tuplet: 'Группа (от 2 до 8)',
     annotation: 'Текст над нотой',
-    dynamicField: 'Ввести динамику или вилку под нотой',
     numeral: 'Гармонический анализ римскими цифрами',
     rest: 'Пауза',
     repeat: 'Повторить',

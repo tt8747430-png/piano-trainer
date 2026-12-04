@@ -25,7 +25,6 @@ export function useEditorShortcutList(): void {
     { label: t('shortcuts.tie'), shown: keys('tie') },
     { label: t('shortcuts.tuplet'), shown: [shift, '2', '–', '8'] },
     { label: t('shortcuts.annotation'), shown: keys('annotation') },
-    { label: t('shortcuts.dynamicField'), shown: keys('dynamicField') },
     { label: t('shortcuts.numeral'), shown: keys('numeral') },
     { label: t('shortcuts.mode'), shown: keys('mode') },
     { label: t('voice.two'), shown: keys('voiceTwo') },

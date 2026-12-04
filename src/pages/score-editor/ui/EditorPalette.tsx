@@ -133,7 +133,6 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <KeyGrid>
           <DynamicKeys />
-          <FieldKey field="dynamic" />
           <LineKeys lines={['cresc', 'dim']} />
           <PedalKeys />
         </KeyGrid>

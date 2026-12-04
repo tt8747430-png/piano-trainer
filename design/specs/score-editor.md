@@ -294,24 +294,19 @@ swing.
     to lengthen or shorten the ending"; dragged past 8, the ending covers the bars up to the barline nearest the
     pointer on its line, never fewer than its first bar and never over a bar that carries another ending. One Undo
     step. A click on the ending still opens Barlines and repeats.
-27. **A dynamic typed at the note (⇧D)** (Dorico's dynamics popover, `dorico/ui-flow/UX_PATTERNS.md` P6; Sibelius's
-    ⌘E expression typed at the note, `TEXT_AND_CHORD_SYMBOLS.md`): a field under the note at the caret takes ppp to fff,
-    sf to pf, `<` or cresc for a crescendo, `>` or dim for a diminuendo; an empty field takes the note's dynamic off; a
-    word it does not know says "Type a dynamic: pp, mf, sfz, < or >" beside the field, which stays open. Also the
-    palette's Dynamic key (mf…) in Dynamics, and a double-click on a printed dynamic. Listed in Shortcuts.
-28. **⇧X flips a note's stem** (Sibelius's X on a note, `DRAG_INTERACTIONS.md` §3 N7: "Use X to flip"): with notes chosen,
+27. **⇧X flips a note's stem** (Sibelius's X on a note, `DRAG_INTERACTIONS.md` §3 N7: "Use X to flip"): with notes chosen,
     or the note at the caret, ⇧X turns each chord's stem to the side opposite the one drawn (voice 2 down, voice 1 up
     beside it, else by the clef's middle line); pressed again, the stem goes back to its own side. The side is kept with
     the music, saved and written to MusicXML as `<stem>`; a chosen slur is flipped by the same key (item 22). One Undo
     step.
-29. **⇧X flips a chosen articulation** (Sibelius's X on articulations, Ref p.479): with a staccato, staccatissimo,
+28. **⇧X flips a chosen articulation** (Sibelius's X on articulations, Ref p.479): with a staccato, staccatissimo,
     accent, tenuto, portato or marcato chosen on the score, ⇧X moves the note's articulations to the other side of the
     note, read from where they are drawn; kept with the music (MEI `place`, MusicXML `placement`) and gone with the last
     articulation. One Undo step. Fermata, breath mark and caesura keep their own place.
-30. **⇧X flips a chosen tie** (Sibelius's X on a tie, Ref p.491): with a tie chosen on the score (item 16), ⇧X turns
+29. **⇧X flips a chosen tie** (Sibelius's X on a tie, Ref p.491): with a tie chosen on the score (item 16), ⇧X turns
     its arc to the other side, read from its drawn arc; every tie of that held note follows, and the side is kept with
     the music (MEI `curvedir`, MusicXML `orientation`). One Undo step.
-31. **The chord and lyrics fields walk along with Space** (Sibelius: chord symbols Space to the next beat, Tab to the
+30. **The chord and lyrics fields walk along with Space** (Sibelius: chord symbols Space to the next beat, Tab to the
     next bar; lyrics Space and ⇧Space to the next and previous note, `DRAG_INTERACTIONS.md` §1 and §5 T8; Dorico's
     chord popover the same): in the chord field Space writes the chord and goes to the next beat, ⇧Space the beat
     before, Tab the next bar's first beat, ⇧Tab the bar before; in the lyrics field ⇧Space goes back a note as Space
@@ -523,6 +518,7 @@ a printing feature), `accidentals.json`, `notehead-sets.json`, `line-styles.json
 | A staff selector or Dorico's Setup mode                                                                          | Not in the editor                                                      | Score editor: "No staff selector."                                                                                                                                  |
 | A folded toolbar at the laptop's foot, Dorico's lower zone                                                       | Owner refused                                                          | Score editor: "a docked side panel and a note-entry toolbar, never a folded bar at the foot ('annoying and not movable')"                                           |
 | A fog or fade at the end of the category strip                                                                   | Owner refused                                                          | Score editor: "No fog at a strip's end."                                                                                                                            |
+| A right-click menu on the score (Sibelius's Item and Create menus, `CONTEXT_MENUS_AND_INSPECTOR.md` §1–2)        | Its acts are the toolbar's and the keys'                               | ui-and-mockups: "One way to each action. Adding a direct way removes the old one."                                                                                  |
 | Dorico's popovers (⇧C, ⇧K, ⇧T… type a code)                                                                      | Shift+letters are taken (F, J, P, S, T); the palette is the one way in | "Palette: … Tools that only repeat a tap on the sheet go"; "One control each" (Pickers and tempo)                                                                   |
 | Circle of fifths as the key picker, or in Transpose                                                              | Owner refused                                                          | Pickers and tempo: "No circle of fifths as a picker."; Player and editor together: "No circle of fifths."                                                           |
 | A second chosen-note colour (Dorico's orange `#ff8000`)                                                          | Sky is the selection                                                   | Player and editor together, loop round 32: the key down and chosen keys `#85B8DC`, "the score's selection colour"                                                   |

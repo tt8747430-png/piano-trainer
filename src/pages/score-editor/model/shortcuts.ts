@@ -109,12 +109,6 @@ export const TOOL_SHORTCUTS = {
   lyrics: { code: 'KeyL', cap: 'L', mod: true, does: { type: 'field', field: 'lyrics' } },
   fingering: { code: 'KeyF', cap: 'F', shift: true, does: { type: 'field', field: 'fingering' } },
   annotation: { code: 'KeyE', cap: 'E', mod: true, does: { type: 'field', field: 'text' } },
-  dynamicField: {
-    code: 'KeyD',
-    cap: 'D',
-    shift: true,
-    does: { type: 'field', field: 'dynamic' },
-  },
   numeral: { code: 'KeyK', cap: 'K', shift: true, mod: true, does: { type: 'numeral' } },
 } as const satisfies Readonly<Record<string, ToolShortcut>>
 export type Tool = keyof typeof TOOL_SHORTCUTS
