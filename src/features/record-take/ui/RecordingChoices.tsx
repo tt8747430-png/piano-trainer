@@ -15,7 +15,7 @@ export function RecordingChoices({ tempo, countdown }: { tempo: string; countdow
   const { click, countIn } = useSettings(selectRecorder)
   return (
     <>
-      <label className="flex items-center gap-2">
+      <label data-setting="recorder.click" className="flex items-center gap-2">
         <Switch
           checked={click}
           onCheckedChange={(on) => setRecorderClick(settings, on)}
@@ -24,7 +24,7 @@ export function RecordingChoices({ tempo, countdown }: { tempo: string; countdow
         <span aria-hidden>{t('recorderSettings.metronome')}</span>
         <span className="text-muted-foreground tabular-nums">{tempo}</span>
       </label>
-      <div className="min-w-48">
+      <div data-setting="recorder.countIn" className="min-w-48">
         <Segmented
           label={t('recorderSettings.countIn')}
           compact

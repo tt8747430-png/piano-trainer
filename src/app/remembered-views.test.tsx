@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { VIEWS_STORAGE_KEY, VIEWS_VERSION } from '@/entities/views'
 import { createMemoryStorage } from '@/shared/lib'
+import { openMenuPage } from './testing/player-band'
 import { renderApp } from './testing/render-app'
 
 async function useScreen(path: string, storage: Storage) {
@@ -33,13 +34,11 @@ describe('Remembered views', () => {
     const user = userEvent.setup()
     const storage = createMemoryStorage()
     const first = await renderApp('/play/lightly-row', { storage })
-    await user.click(await screen.findByRole('button', { name: 'Player settings' }))
-    await user.click(await screen.findByRole('button', { name: /^Transpose/ }))
-    await user.click(await screen.findByRole('button', { name: 'Down a semitone' }))
-    await user.click(screen.getByRole('button', { name: 'Transpose' }))
-    await user.click(await screen.findByRole('button', { name: 'Back' }))
-    const levels = await screen.findByRole('radiogroup', { name: 'Level' })
-    await user.click(within(levels).getByRole('radio', { name: 'Simplified' }))
+    const transpose = await openMenuPage(user, /^Transpose/)
+    await user.click(within(transpose).getByRole('button', { name: 'Down a semitone' }))
+    await user.keyboard('{Escape}')
+    const versions = await openMenuPage(user, /^Versions/)
+    await user.click(within(versions).getByRole('radio', { name: /^Simplified/ }))
     await waitFor(() =>
       expect(first.viewsStore.getState().views['/play/lightly-row']).toEqual({
         transpose: -1,
@@ -52,9 +51,8 @@ describe('Remembered views', () => {
     await waitFor(() =>
       expect(plain.router.state.location.search).toEqual({ transpose: -1, version: 'simple' }),
     )
-    await user.click(await screen.findByRole('button', { name: 'Player settings' }))
-    const kept = await screen.findByRole('radiogroup', { name: 'Level' })
-    expect(within(kept).getByRole('radio', { name: 'Simplified' })).toBeChecked()
+    const kept = await openMenuPage(user, /^Versions/)
+    expect(within(kept).getByRole('radio', { name: /^Simplified/ })).toBeChecked()
     plain.unmount()
     const looped = await renderApp('/play/lightly-row?loop=2-3', { storage })
     await waitFor(() =>
@@ -66,7 +64,7 @@ describe('Remembered views', () => {
     )
     looped.unmount()
     const other = await renderApp('/play/bz5?loop=1-1', { storage })
-    await screen.findByRole('button', { name: 'Player settings' })
+    await screen.findByRole('button', { name: 'Menu' })
     expect(other.router.state.location.search).toEqual({ loop: '1-1' })
   })
 

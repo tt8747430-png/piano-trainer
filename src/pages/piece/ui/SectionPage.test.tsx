@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { openBandPage } from '@/app/testing/player-band'
 import { renderApp } from '@/app/testing/render-app'
 import { untranslated } from '@/app/testing/untranslated'
 import { PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
@@ -147,10 +148,8 @@ describe('a section’s page (ADR 0111)', () => {
     await user.click(await screen.findByRole('link', { name: 'Em · C · D' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/play/bz5'))
     expect(router.state.location.search).toEqual({ loop: '17-18', click: true })
-    await user.click(await screen.findByRole('button', { name: /^Practice/ }))
-    const practice = await screen.findByRole('dialog', { name: 'Practice' })
-    const metronome = within(practice).getByRole('radiogroup', { name: 'Metronome' })
-    expect(within(metronome).getByRole('radio', { name: 'On' })).toBeChecked()
+    const options = await openBandPage(user, 'Playback options')
+    expect(within(options).getByRole('combobox', { name: 'Metronome' })).toHaveTextContent('On')
     await user.keyboard('{Escape}')
     expect(settingsStore.getState().practice.metronome).toBe(false)
     expect(viewsStore.getState().views['/play/bz5']).toEqual({})

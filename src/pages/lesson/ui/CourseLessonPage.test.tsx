@@ -60,7 +60,7 @@ describe('A course’s lesson', () => {
     await user.click(within(card).getByRole('link', { name: 'Open in the Player' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/play/ex3'))
     expect(router.state.location.search).toMatchObject({ pattern: 'M1' })
-    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() =>
       expect(router.state.location.pathname).toBe('/courses/called-to-play/five-ways'),
     )

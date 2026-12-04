@@ -42,7 +42,7 @@ describe('a new song in a collection’s folder (content as data, round 26: one 
     })
     expect(content.body('piece', 'abide-with-me')).toBeUndefined()
     expect(piecesStore.getState().songs).toEqual([])
-    await screen.findByRole('button', { name: 'Score settings' }, { timeout: 5000 })
+    await screen.findByRole('button', { name: 'Menu' }, { timeout: 5000 })
     const gear = await openMenu(user)
     expect(within(gear).getByRole('button', { name: 'Publish…' })).toBeInTheDocument()
   })

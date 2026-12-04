@@ -283,21 +283,21 @@ describe('the Player', () => {
     const { router } = await renderApp('/')
     await screen.findByRole('heading', { level: 1, name: 'Learn' })
     await act(() => router.navigate({ to: '/play/$pieceId', params: { pieceId: 'bz5' } }))
-    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
 
   it('goes back to its song when it was opened directly', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/play/bz5')
-    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/songs/bz5'))
   })
 
   it('opened directly, closes to its song, whose Back goes up to its folder', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/play/bz5')
-    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
     await user.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/songs\/folders\//))
   })
@@ -393,7 +393,7 @@ describe('shelves', () => {
   it('closes the Player of a song written in degrees, opened directly, to its page on Songs', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/play/romashki')
-    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/songs/romashki'))
   })
 })
