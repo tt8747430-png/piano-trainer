@@ -52,7 +52,12 @@ function partsOf(
     ...(number === undefined ? [] : [{ key: 'number', node: <span aria-hidden>{number}</span> }]),
     ...(section === undefined
       ? []
-      : [{ key: 'section', node: print({ kind: 'section', section, name }, name) }]),
+      : [
+          {
+            key: 'section',
+            node: <b>{print({ kind: 'section', section, name }, name)}</b>,
+          },
+        ]),
     ...(tempo === undefined
       ? []
       : [
@@ -109,7 +114,7 @@ export function LabelRow({
           <span
             key={index}
             data-slot="bar-label"
-            className="absolute top-0 truncate text-xs text-muted-foreground"
+            className="absolute top-0 truncate font-display text-xs text-foreground"
             style={{
               left: measure.x + LABEL_INSET_PX,
               maxWidth: Math.max(0, until - measure.x - 2 * LABEL_INSET_PX),
@@ -118,7 +123,7 @@ export function LabelRow({
           >
             {parts.map(({ key, node }, at) => (
               <Fragment key={key}>
-                {at > 0 ? <span aria-hidden> · </span> : null}
+                {at > 0 ? ' ' : null}
                 {node}
               </Fragment>
             ))}

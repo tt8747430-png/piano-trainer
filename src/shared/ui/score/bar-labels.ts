@@ -21,7 +21,7 @@ export function barLabels(
     const at = from + index
     const starts = at === 0 || bars[at - 1]?.section !== bar.section
     return {
-      ...(index === 0 ? { number: barNumber(at, pickup) } : {}),
+      ...(index === 0 && at > 0 ? { number: barNumber(at, pickup) } : {}),
       ...(starts ? { section: bar.section } : {}),
       ...(bar.tempo === undefined ? {} : { tempo: bar.tempo }),
     }
