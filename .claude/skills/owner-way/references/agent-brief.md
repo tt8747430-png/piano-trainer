@@ -40,7 +40,7 @@ Then append the common part, unchanged.
 ## Process
 
 - Write your plan and report skeleton to a file at once, and save after each item, so an interruption loses nothing.
-- Test first. Every string in English and Russian.
+- Test first, unless the brief says the work is a loop or a refactor. Every string in English and Russian.
 - One commit per task, its message saying what changed and why, ending with the attribution lines the session gives.
 - Never `npm run format`: `npx prettier --write <files you touched>`.
 - Never `checkout`, `restore`, `stash` or `reset` what you did not create. Do not push.

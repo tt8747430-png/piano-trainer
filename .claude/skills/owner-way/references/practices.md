@@ -5,8 +5,8 @@ The habits behind the best result at the least usage. Each is a condensed skill,
 ## Before building
 
 - **Look before you ask.** The code, the area's spec, `git log` and the reference answer most questions.
-- **Size the work in a line.** Small: do it. Medium: a short description. Large: a spec, then a plan (SKILL.md).
-- **Plans name** files, signatures, test names and the check that proves each step, never the code itself.
+- **Size the work in a line.** Small: do it. Medium: a short description. Large: a spec, then a plan (SKILL.md, Plan
+  before building), which names files, signatures, test names and the check that proves each step, never the code.
 - **Name approaches only when they differ in a way the owner would care about,** recommend one, and go.
 
 ## Building
@@ -22,17 +22,14 @@ The habits behind the best result at the least usage. Each is a condensed skill,
 
 ## Before saying done
 
-- **Trust no "done".** A task list, a summary or your own memory says what was meant, not what is there: check each
-  line of the request against the code and the running screen, every time, including tasks already marked done.
-- **A second pass, always.** After the first pass works, go over it again as the owner would and improve what you
-  find; better twice and checked than once and unverified.
+SKILL.md's "Trust nothing unchecked" and "Overdo" come first; then:
+
 - **Evidence before claims.** Name the command, run it fresh, read the output, say what it showed: "6,249 tests pass", never
   "should pass". Run what the claim needs, and name what you did not run.
 - **Check the request line by line,** the owner's words and screenshots, not only the tests.
 - **Two passes for any screen or mockup** ([testing](testing.md)).
 - **Verify what you write about.** A doc naming a component, a token or a size is checked against the code before it is
   committed.
-- **Leave nothing running** when the work ends; in a loop it never ends, so the dev server stays up (`SKILL.md`, How work runs).
 
 ## Reviews
 
@@ -59,7 +56,7 @@ context, so load the one the task needs, and ask: would it change what I do next
 | Docs and any prose the app shows            | `humanizer`                                                       |
 | A multi-task plan                           | a written plan beside the spec (Before building, above), run inline, one task one commit |
 | A request with real choices left open       | Before building, above; `grill-with-docs` only when asked         |
-| About to say done                           | Before saying done, below                                         |
+| About to say done                           | Before saying done, above                                         |
 | A large or risky change wanting fresh eyes  | `code-review`, never as a gate on every push                      |
 | Findings from a reviewer                    | Reviews, below                                                    |
 | A question needing primary sources          | `research`                                                        |
@@ -111,7 +108,10 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
 [craft-details](craft-details.md) ("Where the app's own rules differ"); the workflow ones are here.
 
 - **Which copy:** read every skill from `.claude/skills/<name>/`. The older `anthropic-skills:` copies of `impeccable` and
-  `owner-way` were removed by the owner (2026-11-13); if one reappears, ignore it. The superpowers plugin is off.
+  `owner-way` were removed by the owner (2026-11-13); if one reappears, ignore it. The superpowers plugin may load in
+  a session: its "invoke a skill on a 1% chance", "Using [skill]" announcement and brainstorming-before-building do
+  not apply here, and where a superpowers skill shares a name with one here (`tdd`, `systematic-debugging`,
+  `writing-skills`), the copy in `.claude/skills/` is the one read.
 - **Skills removed (2026-11-13, owner: "remove the duplicates and unneeded things"):** pull requests, worktrees and
   deploys; secrets; issue-tracker workflows; agent fan-out; files outside their home; duplicates (`review`,
   `test-driven-development`, `grilling`, `grill-me`). A skill that still names one of them is read without that step.
@@ -139,12 +139,11 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
 - **One craft skill, motion in it:** `ui-craft`; motion is its `motion.md` (its `motion/performance.md` for frame budgets).
 - **Skills load when they change what you do next,** not on a 1% chance; no "Using [skill]" announcement before the
   answer.
-- **Never stage with `git add .`** or deploy; hosting is the owner's. Never read `.env`.
 - **Nothing written outside its home:** no `docs/`, `design-plans/`, `.ua/`, `MISSION.md`, questionnaires
   or a new `DESIGN.md` (`impeccable`'s redesign); `DESIGN.md` is amended in place.
 
 ## Agents
 
-- Inline by default (SKILL.md, How work runs). When agents are worth it: one per independent problem, briefed from a file ([agent-brief](agent-brief.md)), dispatched in one message.
-- The model fits the task: extraction on a small one, design and judgment on the strongest.
-- Wait for the notification, never poll. Integrate yourself: read each diff and run the full suite once.
+When SKILL.md's test for an agent passes (How work runs, Inline by default): one per independent problem, briefed
+from a file ([agent-brief](agent-brief.md)), dispatched in one message, the model fitted to the task. Wait for the
+notification, never poll; integrate yourself, reading each diff and running the full suite once.

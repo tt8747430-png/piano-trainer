@@ -5,17 +5,10 @@ learner sees. Passing tests say nothing about a clipped title.
 
 ## The ladder
 
-| When                              | Run                                                                          |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| Each code change                  | a failing test first; then `npm run typecheck && npm run lint`               |
-| Each task                         | `npm run test:related -- <files>`, or `npm run test:changed`                 |
-| Each screen changed               | Pass 1 and Pass 2 below                                                      |
-| Startup, routing, PWA, config     | `npm run build`, then `npm run preview`                                      |
-| Before pushing to `main`          | the full `npm run test` once, then `npm run build`; `npm run e2e` for a flow |
-
-**In a loop, or when the owner says so** (`SKILL.md`, Loops and refactors): the first two rows and the last are not
-run; the screen passes run in full; the build runs once at the end of a big feature, fixing only what breaks it; `main`
-only when the owner asks.
+`CLAUDE.md`'s "Verify before claiming done" sets the steps and what a loop leaves out (SKILL.md, Loops and refactors).
+Beside them: a failing test before each code change; `npm run build` then `npm run preview` after touching startup,
+routing, the PWA or config; `npm run e2e` before `main` for a changed flow; Pass 1 and Pass 2 below for every screen,
+in a loop too.
 
 A command over 10 seconds runs in the background. Never run two suites at once. Never `pgrep -f` or `pkill -f` a pattern your own command holds. Give a long command a limit
 of about twice what it needs. A test that fails only under load is made robust, and you say so.
@@ -110,7 +103,9 @@ last pass found nothing. A quick request, a late hour or a green suite changes n
 
 ## The shots a pass must include
 
-The owner's phone found what a shot of a page at its top never shows ([owner-shots-compared](owner-shots-compared.md)):
+The owner's twelve phone shots (2026-11-05) found what a pass had missed: a sticky preview covering what scrolled
+under it, a backdrop stopping short of a sheet, pills over a score that had not yet drawn, Done over the save mark,
+keys left lit after a pedalled score. So a pass includes:
 
 - **Scrolled.** Every screen with more than one screenful, part way and at the end: sticky previews and bars cover what
   scrolls under them.
@@ -145,5 +140,5 @@ Use Playwright's `page` (real Chrome) for what a still image hides:
 ## Reporting a pass
 
 State it as evidence: "Pass 2: 24 shots each of `/songs` and `/practice/metronome`, 0 problems; tap-through after the key
-picker works; suite 6,249 passed; build clean." Say which part was not run, and why. When the work ends (on "stop"), list what is running and stop what
-is yours by PID; in a loop the report is one line and the next item follows in the same turn.
+picker works; suite 6,249 passed; build clean." Say which part was not run, and why; in a loop it is one line and the
+next item follows (SKILL.md, Reporting).
