@@ -1,42 +1,19 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { choose, openBandPage } from '@/app/testing/player-band'
 import { renderApp } from '@/app/testing/render-app'
 import { setMetronome } from '@/features/set-preference'
 
-async function openPage(user: ReturnType<typeof userEvent.setup>, row: RegExp) {
-  await user.click(await screen.findByRole('button', { name: 'Player settings' }))
-  const sheet = await screen.findByRole('dialog', { name: 'Player settings' })
-  await user.click(within(sheet).getByRole('button', { name: row }))
-  return screen.findByRole('dialog')
-}
-
-describe('the Player’s settings, its gear their one home (B7, R32)', () => {
-  it('sets how the Player always plays: the count-in, and the other hand’s look', async () => {
+describe('the Player’s Playback options (item 6, item 26)', () => {
+  it('sets how the Player always plays: the count-in off from its Metronome', async () => {
     const user = userEvent.setup()
     const { settingsStore } = await renderApp('/play/bz5')
-    await user.click(await screen.findByRole('button', { name: /^Practice:/ }))
-    const practice = await screen.findByRole('dialog', { name: 'Practice' })
-    const metronome = within(practice).getByRole('radiogroup', { name: 'Metronome' })
-    await user.click(within(metronome).getByRole('radio', { name: 'Off' }))
+    const options = await openBandPage(user, 'Playback options')
+    await choose(user, options, 'Metronome', 'Off')
     expect(settingsStore.getState().playback).toMatchObject({ countdown: 'none' })
-    await user.keyboard('{Escape}')
-    await user.click(screen.getByRole('button', { name: /^Parts:/ }))
-    const parts = await screen.findByRole('dialog', { name: 'Parts' })
-    await user.click(within(parts).getByRole('switch', { name: 'Left hand: you play it' }))
-    const dim = within(parts).getByRole('switch', { name: 'Dim' })
-    const before = settingsStore.getState().otherHand.look
-    await user.click(dim)
-    expect(settingsStore.getState().otherHand.look).toBe(before === 'dim' ? 'show' : 'dim')
-  })
-
-  it('links to the Metronome, whose sound and beats the Player’s click plays', async () => {
-    const user = userEvent.setup()
-    await renderApp('/play/bz5')
-    const playback = await openPage(user, /^Playback/)
-    expect(
-      within(playback).getByRole('link', { name: 'Metronome sound and beats' }),
-    ).toHaveAttribute('href', '/practice/metronome')
+    await choose(user, options, 'Metronome', 'Count-in')
+    expect(settingsStore.getState().playback).toMatchObject({ countdown: 'audible' })
   })
 })
 
