@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-04 · PHMODE44 · the phone ☰'s Practice | Edit tabs 44 high, as every segmented row (the kit's SEGC); 40 measured SMALL in the app · PlayerApp, Editor, EditorDraft · **pending**
 
 
 ## Changes

@@ -668,7 +668,7 @@ KEYSI24 = SZ(KEYSI, 24)
 PHKEYSBTN = (f'<button type="button" aria-label="Piano keys" data-tip="Piano keys" aria-haspopup="dialog" aria-expanded="{{{{hdKeysOn}}}}" onClick="{{{{hdKeys}}}}" style="{_PB}; color: {{{{hdKeysPh}}}}">'
              + KEYSI24 + '</button>')
 def PHMODE(mode, practice_href, edit_href):
-    seg = lambda lab, ic, href, sel: (f'<a href="{href}" role="tab" aria-selected="{"true" if sel else "false"}" style="flex: 1; height: 40px; border-radius: 10px; background: {SHEET if sel else "transparent"}; '
+    seg = lambda lab, ic, href, sel: (f'<a href="{href}" role="tab" aria-selected="{"true" if sel else "false"}" style="flex: 1; height: 44px; border-radius: 10px; background: {SHEET if sel else "transparent"}; '
                                       f'box-shadow: {"0 1px 2px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.08)" if sel else "none"}; color: {INK}; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 15px; font-weight: {600 if sel else 500}">{ic}{lab}</a>')
     return (f'<div role="tablist" aria-label="Mode" style="display: flex; gap: 2px; padding: 2px; border-radius: 12px; background: {FILL}">'
             + seg('Practice', MUSICI, practice_href, mode == 'play') + seg('Edit', PENI, edit_href, mode == 'edit') + '</div>')
