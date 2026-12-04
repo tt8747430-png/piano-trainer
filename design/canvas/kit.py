@@ -611,11 +611,12 @@ def SONGMENU_KEYS(S, SET, TOAST, DEF='mine', close_others=''):
             f"canSetDef: VCID !== VD, canDelVer: VS.length > 1, "
             f"actNewVer: () => {{ const id = 'v' + Date.now(); {SET}({{ ...shut, vers: [...VS, {{ ...VC, id, name: VC.name + ' 2' }}], verCur: id, {m0} }}); }}, "
             f"actNewAcc: () => {{ const id = 'a' + Date.now(); {SET}({{ ...shut, vers: [...VS, {{ id, name: VC.name + ' with accompaniment', piano: true }}], verCur: id, pat: 'p1', {mA} }}); }}, "
-            f"actRename: () => {SET}({{ ...shut, ren: true, renId: TG.id }}), "
+            f"actRename: () => {SET}({{ ...shut, ren: true, renId: TG.id, renName: TG.name }}), "
             f"actSetDef: () => {{ if (TG.id !== VD) {SET}({{ ...shut, verDef: TG.id, {m1} }}); }}, "
             f"actDelVer: () => {{ if (VS.length < 2) return; const rest = VS.filter((v) => v.id !== TG.id); const nd = VD === TG.id ? rest[0].id : VD; {SET}({{ ...shut, undoVer: {{ vers: VS, verCur: VCID, verDef: VD }}, vers: rest, verDef: nd, verCur: TG.id === VCID ? nd : VCID, {m2} }}); }}, "
-            f"renOn: !!{S}.ren, renVal: TG.name, renRef: (el) => {{ window.__rn = el; }}, renCancel: () => {SET}({{ ren: false, renId: null }}), "
-            f"renSave: () => {{ const n = ((window.__rn && window.__rn.value) || '').trim(); if (!n) return; {SET}({{ vers: VS.map((v) => (v.id === TG.id ? {{ ...v, name: n }} : v)), ren: false, renId: null, {m3} }}); }}, "
+            f"renOn: !!{S}.ren, renName: {S}.renName ?? TG.name, typeRen: (e) => {SET}({{ renName: e.target.value }}), renCancel: () => {SET}({{ ren: false, renId: null }}), "
+            f"renBg: ({S}.renName ?? TG.name).trim() ? '#EDC684' : 'rgba(237,198,132,.5)', renFg: ({S}.renName ?? TG.name).trim() ? '#332921' : 'rgba(51,41,33,.5)', renDis: !({S}.renName ?? TG.name).trim(), "
+            f"renSave: () => {{ const n = ({S}.renName ?? TG.name).trim(); if (!n) return; {SET}({{ vers: VS.map((v) => (v.id === TG.id ? {{ ...v, name: n }} : v)), ren: false, renId: null, {m3} }}); }}, "
             f"actShare: () => {SET}({{ ...shut, {m4} }}), actPrint: () => {SET}({{ ...shut }}), "
             f"expXml: () => {SET}({{ ...shut, {m7} }}), expMxl: () => {SET}({{ ...shut, {m8} }}), expMidi: () => {SET}({{ ...shut, {m9} }}) }}; }})(),")
 
@@ -750,12 +751,6 @@ def PHKEYS(S, SET, ids, TOAST):
 
 _DLGB = lambda l, h, bg: f'<button type="button" onClick="{{{{{h}}}}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: {bg}; color: {INK}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">{l}</button>'
 DLGFOOT = lambda cancel, save: f'<div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px">' + _DLGB('Cancel', cancel, 'transparent') + _DLGB('Save', save, ACCENT) + '</div>'
-def RENAMEDLG():
-    return ('<sc-if value="{{renOn}}" hint-placeholder-val="{{false}}">' + DIALOGBOX(
-        f'<h2 style="margin: 0; font-size: 17px; font-weight: 600">Rename version</h2>'
-        f'<input ref="{{{{renRef}}}}" aria-label="Version name" autocapitalize="sentences" enterkeyhint="done" value="{{{{renVal}}}}" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; background: #FEFDFB; box-shadow: inset 0 0 0 1px {LINE}; font: inherit; font-size: 16px; color: {INK}">'
-        + DLGFOOT('renCancel', 'renSave'),
-        close='renCancel', label='Rename version') + '</sc-if>')
 
 _MSEG = 'height: 40px; box-sizing: border-box; padding: 0 16px 0 12px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap'
 MUSICI = f'<svg viewBox="0 0 24 24" width="18" height="18" {I}><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>'

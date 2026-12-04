@@ -1,6 +1,7 @@
 import re, pathlib, sys; sys.path.insert(0, "/home/user/piano-trainer/design/canvas")
 exec(open('/home/user/piano-trainer/design/canvas/calm_kit.py').read())
 exec(open('/home/user/piano-trainer/design/canvas/kit.py').read())
+exec(open('/home/user/piano-trainer/design/canvas/lib.py').read())
 OUT = pathlib.Path('/home/user/piano-trainer/design/canvas/practice/project')
 BASE = pathlib.Path('/home/user/piano-trainer/design/canvas/player/base')
 OLDSW = re.compile(r'<div role="radiogroup" aria-label="Mode" style="display: flex; border-radius: 22px;.*?</div>', re.S)
@@ -321,15 +322,16 @@ for name, sfx in (('PlayerApp', '.dc.html'), ('PlayerDesk', 'Laptop.dc.html')):
               "verRows: VS.map((v) => ({ name: v.name, sub: v.sub, isDef: v.id === VD, cur: v.id === VCID, on: v.id === VCID ? 'true' : 'false', pick: () => { if (this._ver) this._ver.open = false; this.setState({ verCur: v.id }); } })), "
               "verRef: (el) => { this._ver = el; }, setDefFg: VCID === VD ? '#685E56' : '#332921', delVerFg: VS.length < 2 ? '#685E56' : '#B3261E', "
               "actNewVer: () => { if (this._ver) this._ver.open = false; const id = 'v' + VS.length + Date.now(); this.setState({ vers: [...VS, { ...VC, id, name: VC.name + ' 2' }], verCur: id, sTo: 'New version from ' + VC.name, sUndo: false }); }, "
-              "actRename: () => { if (this._ver) this._ver.open = false; this.setState({ ren: true }); }, "
+              "actRename: () => { if (this._ver) this._ver.open = false; this.setState({ ren: true, renName: VC.name }); }, "
               "actSetDef: () => { if (this._ver) this._ver.open = false; if (VCID !== VD) this.setState({ verDef: VCID, sTo: VC.name + ' opens first now', sUndo: false }); }, "
               "actDelVer: () => { if (VS.length < 2) return; if (this._ver) this._ver.open = false; const rest = VS.filter((v) => v.id !== VCID); const nd = VD === VCID ? rest[0].id : VD; this.setState({ undoVer: { vers: VS, verCur: VCID, verDef: VD }, vers: rest, verDef: nd, verCur: nd, sTo: VC.name + ' deleted', sUndo: true }); }, "
-              "renOn: !!s.ren, renVal: VC.name, renRef: (el) => { this._rn = el; }, renCancel: () => this.setState({ ren: false }), "
-              "renSave: () => { const n = ((this._rn && this._rn.value) || '').trim(); if (!n) return; this.setState({ vers: VS.map((v) => (v.id === VCID ? { ...v, name: n } : v)), ren: false, sTo: 'Renamed to ' + n, sUndo: false }); }, ")
+              "renOn: !!s.ren, renName: s.renName ?? VC.name, typeRen: (e) => this.setState({ renName: e.target.value }), renCancel: () => this.setState({ ren: false }), "
+              "renBg: (s.renName ?? VC.name).trim() ? '#EDC684' : 'rgba(237,198,132,.5)', renFg: (s.renName ?? VC.name).trim() ? '#332921' : 'rgba(51,41,33,.5)', renDis: !(s.renName ?? VC.name).trim(), "
+              "renSave: () => { const n = (s.renName ?? VC.name).trim(); if (!n) return; this.setState({ vers: VS.map((v) => (v.id === VCID ? { ...v, name: n } : v)), ren: false, sTo: 'Renamed to ' + n, sUndo: false }); }, ")
     if name == 'PlayerDesk':
         t = t.replace("isMore: open === 'settings',", "isMore: open === 'settings', " + SONGMENU_KEYS('s', 'this.setState', lambda m, u: f"sTo: {m}, sUndo: {'true' if u else 'false'}") + (' ' + SELKEYS('s', '((o) => this.setState(o))', [('selInv', [('Root', 'Root position'), ('1st', '1st inversion'), ('2nd', '2nd inversion'), ('3rd', '3rd inversion')], "acc('inv', 'Root')", "(id) => setAcc('inv', id, id === 'Root' ? 'root position' : id + ' inversion')"), ('selVoice', [('Voice-led', 'Voice-led'), ('Block', 'Block')], "acc('voice', 'Voice-led')", "(id) => setAcc('voice', id, id + ' voicing')")]) if name == 'PlayerDesk' else ''), 1)
 
-    t = t.replace('</main>', '</main>' + RENAMEDLG(), 1)
+    t = t.replace('</main>', '</main>' + RENAMEDLG(name == 'PlayerDesk'), 1)
     a = 'engine.setState({ start: false, bar: b, beat: bt, verse });'; assert t.count(a) == 1
     t = t.replace(a, a + ' ' + PHFOLLOW, 1)
     sts = (('playing', 'hdPlay'), ('looping', 'hdLoop'), ('recording from the keyboard', 'hdRec'), ('transposed up a semitone', 'hdTrUp'), ('Playback options open', 'hdOpts'))

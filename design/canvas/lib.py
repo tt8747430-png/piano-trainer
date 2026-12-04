@@ -72,9 +72,9 @@ SORTSHEET_BODY = (f'{LABELLED("Sort by", SEGC("sorts", 44, 14))}<sc-for list="{{
 
 NAMEFIELD = lambda ph, val='', inp='', kb='title': (f'<label style="display: flex; flex-direction: column; gap: 8px">{CAPS("Name")}'
                   f'<input {KB[kb]}' + (f' value="{{{{{val}}}}}" onInput="{{{{{inp}}}}}" onFocus="{{{{selAll}}}}"' if val else '') + f' placeholder="{ph}" style="height: 52px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; font: inherit; font-size: 17px; color: {INK}; outline: none"></label>')
-def NEWNAME(cond, title, ph, val, inp, go, bg, fg, label='Create', kb='title'):
+def NEWNAME(cond, title, ph, val, inp, go, bg, fg, label='Create', kb='title', close='closeSheet'):
     return BSHEET(cond, title, NAMEFIELD(ph, val, inp, kb) +
-                  f'<button type="button" aria-disabled="{{{{{fg[:-2]}Dis}}}}" onClick="{{{{{go}}}}}" style="height: 50px; border: 0; border-radius: 25px; background: {{{{{bg}}}}}; color: {{{{{fg}}}}}; font: inherit; font-size: 16px; font-weight: 700">{label}</button>', 'Cancel')
+                  f'<button type="button" aria-disabled="{{{{{fg[:-2]}Dis}}}}" onClick="{{{{{go}}}}}" style="height: 50px; border: 0; border-radius: 25px; background: {{{{{bg}}}}}; color: {{{{{fg}}}}}; font: inherit; font-size: 16px; font-weight: 700">{label}</button>', 'Cancel', close=close)
 def ADDROW(label, act, node=36, pad='0 16px', gap=12):
     return (f'<button type="button" onClick="{{{{{act}}}}}" style="width: 100%; min-height: 56px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 16px; font-weight: 600; text-align: left; display: flex; align-items: center; gap: {gap}px; padding: {pad}">'
             f'<span style="flex: none; width: {node}px; height: {node}px; border-radius: {node // 2}px; background: {FILL}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>{label}</button>')
@@ -84,6 +84,8 @@ FACES = lambda ls: ('<span aria-hidden="true" style="flex: none; width: 84px; di
 LAPSHEET = lambda s, w=440: s.replace('left: 0; right: 0; bottom: 0; z-index: 61; max-height: 86%', f'left: 50%; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: {w}px; z-index: 61; max-height: 86%').replace('border-radius: 22px 22px 0 0', 'border-radius: 22px; box-shadow: 0 0 0 1px #DAD1C8, 0 1px 3px rgba(51,41,33,.12), 0 6px 14px -4px rgba(51,41,33,.14), 0 14px 28px -8px rgba(51,41,33,.14)').replace('padding: 6px 16px 40px', 'padding: 20px')
 
 NEWNAME_L = lambda html: LAPSHEET(html)
+_RENAMEV = lambda: NEWNAME('renOn', 'Rename version', 'Name', 'renName', 'typeRen', 'renSave', 'renBg', 'renFg', 'Rename', close='renCancel')
+RENAMEDLG = lambda lap=True: LAPSHEET(_RENAMEV()) if lap else _RENAMEV()
 LFOLDERSHEET = NEWNAME('folderOn', 'New folder', 'Folder name', 'fname', 'named', 'closeSheet', 'createBg', 'createFg')
 LFOLDERSHEET_L = NEWNAME_L(LFOLDERSHEET)
 def library(stem, title, D, back='', back_l='', soft='', right_extra='', soft_href='', root='', section='Practice', shelf_phone='', shelf_laptop='', table_cols=(('Name', 't', 3), ('', 's', 4), ('', 'v', 1.4)), add_items=(), more_rows=(), arrange=False):

@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-04 · RENAMEDLG · Rename version is the kit's one name form (NEWNAME: Name field, Rename at 50% honey on an empty name, Cancel), a bottom sheet on the phone and LAPSHEET's centred 440 on the laptop, as the Chord player's Rename and the app's NewSheet; the editor kit's own dialog (title left, Cancel and Save at its foot) gone · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · **pending**
 
 ## Changes
 
