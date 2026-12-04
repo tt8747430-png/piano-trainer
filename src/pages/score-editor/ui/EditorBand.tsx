@@ -25,6 +25,7 @@ import type { MenuItem } from '@/shared/ui'
 import type { Piece } from '@/entities/piece'
 import type { DraftAct } from '@/features/edit-original'
 import { PhoneScoreBand, ScoreBand, type PhonePlace, type Popped } from '@/widgets/score-band'
+import { useBuiltInName } from '@/widgets/player-setup'
 import { HistoryPill, useSongHistory } from '@/widgets/sheet-music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import type { EditorDraft } from '../model/editor-draft'
@@ -58,6 +59,7 @@ export function EditorBand({
   const { account } = useAccount()
   const { actions, meta, takes, transport, view } = useScoreEditorContext()
   const history = useSongHistory(meta.id, meta.title)
+  const version = useBuiltInName(meta.id, 'original')
   const { record } = useRecordTake()
   const recording = takes.stage !== 'idle'
   const bandRecord = { on: recording, onToggle: recording ? takes.stop : record }
@@ -226,6 +228,7 @@ export function EditorBand({
   return (
     <ScoreBand
       title={meta.title}
+      version={played ? version : undefined}
       acts={acts}
       playback={playback}
       transpose={transpose}

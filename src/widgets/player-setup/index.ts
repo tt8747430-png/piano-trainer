@@ -21,4 +21,9 @@ export { SettingsSheet } from './ui/SettingsSheet'
 export { StavesSection, type RecordingSync } from './ui/StavesSection'
 export { AudioPanel } from './ui/AudioPanel'
 export { PartsFold } from './ui/PartsFold'
-export { SongVersions, useSongVersions, type OpenedVersion } from './ui/SongVersions'
+export {
+  SongVersions,
+  useBuiltInName,
+  useSongVersions,
+  type OpenedVersion,
+} from './ui/SongVersions'

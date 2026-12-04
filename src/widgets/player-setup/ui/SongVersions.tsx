@@ -27,6 +27,12 @@ export type OpenedVersion =
   | { readonly id: BuiltInVersion; readonly saved: null }
   | { readonly id: string; readonly saved: SavedVersion }
 
+export function useBuiltInName(pieceId: string, level: BuiltInVersion) {
+  const { t } = useTranslation('player')
+  const names = usePieces((state) => selectSongVersions(state, pieceId).names)
+  return names[level] ?? t(`version.level.${level}`)
+}
+
 export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[]) {
   const { t } = useTranslation('player')
   const versions = usePieces((state) => selectSongVersions(state, piece.id))
