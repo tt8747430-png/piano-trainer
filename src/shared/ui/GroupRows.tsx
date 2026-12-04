@@ -14,7 +14,15 @@ const ROW = `${ROW_ROOM} w-full text-base`
 
 const BAND_ROW = 'flex min-h-11 w-full items-center gap-3 ps-3 pe-1 text-[0.9375rem]'
 
-const Surface = createContext<'fill' | 'sheet' | 'band'>('fill')
+type RowSurface = 'fill' | 'sheet' | 'panel' | 'band'
+
+const Surface = createContext<RowSurface>('fill')
+
+const COMPACT: readonly RowSurface[] = ['panel', 'band']
+
+function useRow() {
+  return COMPACT.includes(use(Surface)) ? BAND_ROW : ROW
+}
 
 const ROW_PRESS =
   'text-left transition-colors hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
@@ -26,7 +34,7 @@ export function GroupRows({
   children,
 }: {
   label?: string
-  surface?: 'fill' | 'sheet' | 'band'
+  surface?: RowSurface
   className?: string
   children: ReactNode
 }) {
@@ -39,7 +47,7 @@ export function GroupRows({
         'flex flex-col rows-line overflow-hidden',
         surface === 'band'
           ? '-mx-3 overflow-visible'
-          : surface === 'sheet'
+          : surface === 'sheet' || surface === 'panel'
             ? 'card'
             : 'rounded-control bg-muted',
         className,
@@ -51,7 +59,7 @@ export function GroupRows({
 }
 
 export function GroupSwitch(props: Omit<ComponentProps<typeof SwitchRow>, 'className' | 'icon'>) {
-  return <SwitchRow {...props} className={use(Surface) === 'band' ? BAND_ROW : ROW} />
+  return <SwitchRow {...props} className={useRow()} />
 }
 
 export function GroupRow({
@@ -64,7 +72,7 @@ export function GroupRow({
   children: ReactNode
 }) {
   return (
-    <div data-setting={setting} className={use(Surface) === 'band' ? BAND_ROW : ROW}>
+    <div data-setting={setting} className={useRow()}>
       <span className="min-w-0 flex-1">{label}</span>
       {children}
     </div>
@@ -125,13 +133,14 @@ export function GroupLink({
   setting?: string
   render?: useRender.RenderProp
 } & Omit<ComponentProps<'button'>, 'value' | 'children'>) {
+  const row = useRow()
   return useRender({
     defaultTagName: 'button',
     render: render ?? <button type="button" aria-haspopup="dialog" data-setting={setting} />,
     props: mergeProps<'button'>(
       {
         ...button,
-        className: cn(ROW, ROW_PRESS, 'text-foreground no-underline', className),
+        className: cn(row, ROW_PRESS, 'text-foreground no-underline', className),
       },
       {
         children: (
@@ -202,13 +211,14 @@ export function GroupAction({
   tone?: keyof typeof ACTION_TONE
   disabled?: boolean
 }) {
+  const row = useRow()
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        ROW,
+        row,
         ROW_PRESS,
         'disabled:pointer-events-none disabled:opacity-50',
         ACTION_TONE[tone],

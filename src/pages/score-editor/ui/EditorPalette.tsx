@@ -66,36 +66,43 @@ function useCategory(): readonly [PaletteCategory, (category: PaletteCategory) =
 
 function Category({ category }: { category: PaletteCategory }) {
   const { t } = useTranslation('editor')
-  const settings = useSettingsStoreApi()
   const waits = useEditorState((state) => needsNote(category, chosenNotes(state).length > 0))
   const fold = `palette.${category}`
   const shut = useSettings(selectSectionFolded(fold))
   const title = t(`palette.category.${category}`)
   return (
     <PaletteSection category={category} title={title}>
-      <h3 className="-my-1.5">
-        <button
-          type="button"
-          aria-expanded={!shut}
-          onClick={() => setSectionFolded(settings, fold, !shut)}
-          className="flex min-h-11 w-full items-center justify-between font-sans text-subhead leading-tight font-semibold text-foreground"
-        >
-          {title}
-          <ChevronDown
-            aria-hidden
-            className={cn(
-              'size-5 text-muted-foreground transition-transform duration-150 ease-out motion-reduce:transition-none',
-              shut && '-rotate-90',
-            )}
-          />
-        </button>
-      </h3>
+      <FoldHead fold={fold} title={title} />
       {shut ? null : (
         <KeysWait value={waits ? t('reason.chooseNote') : null}>
           <Tools category={category} />
         </KeysWait>
       )}
     </PaletteSection>
+  )
+}
+
+export function FoldHead({ fold, title }: { fold: string; title: string }) {
+  const settings = useSettingsStoreApi()
+  const shut = useSettings(selectSectionFolded(fold))
+  return (
+    <h3 className="-my-1.5">
+      <button
+        type="button"
+        aria-expanded={!shut}
+        onClick={() => setSectionFolded(settings, fold, !shut)}
+        className="flex min-h-11 w-full items-center justify-between font-sans text-subhead leading-tight font-semibold text-foreground"
+      >
+        {title}
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            'size-5 text-muted-foreground transition-transform duration-150 ease-out motion-reduce:transition-none',
+            shut && '-rotate-90',
+          )}
+        />
+      </button>
+    </h3>
   )
 }
 
