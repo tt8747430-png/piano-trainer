@@ -85,13 +85,13 @@ async function renderPlayhead(props: PlayheadProps, staves?: readonly StaffId[])
 const leftOf = (line: HTMLElement) => Number.parseFloat(line.style.left)
 
 describe('Playhead (ADR 0096)', () => {
-  it('spans every staff in sight, its height the same wherever it stands', async () => {
+  it('spans every staff in sight, top line to bottom line, its height the same wherever it stands', async () => {
     const { line, layout, rerender } = await renderPlayhead({ tick: 0 })
     const span = playheadSpan(layout)
     expect(line.style.top).toBe(`${span.top}px`)
     expect(line.style.height).toBe(`${span.height}px`)
-    expect(span.top).toBeLessThan(layout.staves.treble?.top ?? 0)
-    expect(span.top + span.height).toBeGreaterThan(layout.staves.bass?.bottom ?? 0)
+    expect(span.top).toBe(layout.staves.treble?.top)
+    expect(span.top + span.height).toBeCloseTo(layout.staves.bass?.bottom ?? 0)
     rerender(<Sheet props={{ tick: 4 * B }} />)
     expect(line.style.height).toBe(`${span.height}px`)
   })
