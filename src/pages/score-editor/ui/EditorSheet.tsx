@@ -2,6 +2,7 @@ import { useCallback, useMemo } from 'react'
 import {
   barAt,
   movedChord,
+  movedSyllable,
   moveMark,
   stretchMark,
   notesAt,
@@ -135,6 +136,14 @@ export function EditorSheet({
     },
     [dispatch, draft],
   )
+  const onSyllableMove = useCallback(
+    (verse: number, from: Tick, to: Tick, joins: boolean) => {
+      if (!joins && !movedSyllable(draft, verse, from, to)) return false
+      dispatch({ type: 'moveSyllable', verse, from, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
   const marks = useMemo<SheetMarks>(
     () => ({
       chosen: mark,
@@ -183,6 +192,7 @@ export function EditorSheet({
       onLengthen={onLengthen}
       onSpace={onSpace}
       onChordMove={onChordMove}
+      onSyllableMove={onSyllableMove}
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}

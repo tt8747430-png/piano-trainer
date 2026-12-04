@@ -136,6 +136,13 @@ export type EditorAction =
   | { readonly type: 'chooseMark'; readonly mark: MarkRef }
   | { readonly type: 'moveMark'; readonly from: Tick; readonly to: Tick; readonly joins?: boolean }
   | {
+      readonly type: 'moveSyllable'
+      readonly verse: number
+      readonly from: Tick
+      readonly to: Tick
+      readonly joins?: boolean
+    }
+  | {
       readonly type: 'moveChord'
       readonly from: Tick
       readonly to: Tick

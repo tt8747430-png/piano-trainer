@@ -66,7 +66,15 @@ export {
   type MarkEnd,
   type MarkRef,
 } from './model/mark-edits'
-export { singsHere, sungAt, sungFrom, sungNear, syllableAt, verseCount } from './model/lyrics'
+export {
+  movedSyllable,
+  singsHere,
+  sungAt,
+  sungFrom,
+  sungNear,
+  syllableAt,
+  verseCount,
+} from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
 export { transpose, type TransposeApplies } from './model/settings'
 export { firstLine } from './model/first-line'

@@ -220,6 +220,10 @@ swing.
    any bar of the line, passing over other chords without touching them, and replaces only a chord it is dropped on. A
    bar's first chord always stands on beat 1 (the rule of the chord row), so a chord dropped in an empty bar goes to
    its start. One Undo step for the drag.
+10. **A sung syllable dragged to another note** (built; Sibelius's lyrics moved along, `DRAG_INTERACTIONS.md` §5 T8):
+    each printed syllable is a target named "Syllable, bar 2"; a tap opens the lyrics field on it as before; dragged past
+    8, it goes to the sung note under the pointer, its verse, hyphen and hold with it, replacing only a syllable it is
+    dropped on. One Undo step. Chords and syllables share one target (`AlongTargets`): tap to open, drag along.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

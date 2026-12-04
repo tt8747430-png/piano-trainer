@@ -6,7 +6,7 @@ import {
   chordFieldBox,
   chordRowTick,
   fingeringFieldBox,
-  lyricAt,
+  syllableBox,
   lyricsFieldBox,
 } from './field-place'
 
@@ -106,10 +106,12 @@ describe('the Lyrics field’s place (ADR 0096)', () => {
     expect(lyricsFieldBox(bare, 'staff0', 96, 1).top).toBeGreaterThan(box.top)
   })
 
-  it('finds the syllable a tap is on, by its note and verse', () => {
-    expect(lyricAt(sung, { x: 40, y: 90 })).toMatchObject({ tick: 0, verse: 1 })
-    expect(lyricAt(sung, { x: 110, y: 70 })).toMatchObject({ tick: 96, verse: 0 })
-    expect(lyricAt(sung, { x: 80, y: 70 })).toBeNull()
+  it('reaches a little past each printed syllable', () => {
+    for (const syllable of sung.syllables ?? []) {
+      const box = syllableBox(sung, syllable)
+      expect(box.left).toBeLessThan(syllable.left)
+      expect(box.top + box.height).toBeGreaterThan(syllable.bottom)
+    }
   })
 })
 

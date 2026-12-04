@@ -638,6 +638,7 @@ export const editor = {
     markStart: '{{mark}} start',
     markEnd: '{{mark}} end',
     mark: {
+      syllable: 'Syllable',
       dynamic: 'Dynamic',
       expression: 'Expression',
       swing: 'Swing',

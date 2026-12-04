@@ -82,3 +82,22 @@ export function setSyllable(draft: Draft, tick: Tick, verse: number, text: strin
     notesOf(draft, layer).map((n) => changed.get(n) ?? n),
   )
 }
+
+export function movedSyllable(draft: Draft, verse: number, from: Tick, to: Tick): Draft | null {
+  if (from === to) return null
+  const tune = tuneNotes(draft)
+  const source = tune.find((n) => n.startTick === from)
+  const target = tune.find((n) => n.startTick === to)
+  const sung = source?.lyrics?.[verse]
+  if (!source || !target || !sung) return null
+  const changed = new Map<DraftNote, DraftNote>([
+    [source, singing(source, withVerse(source.lyrics, verse, null))],
+    [target, singing(target, withVerse(target.lyrics, verse, sung))],
+  ])
+  const layer = lyricsLayer(draft)
+  return withNotes(
+    draft,
+    layer,
+    notesOf(draft, layer).map((n) => changed.get(n) ?? n),
+  )
+}

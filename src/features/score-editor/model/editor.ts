@@ -9,13 +9,13 @@ import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
 import { chordNoteStep } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi } from '@/shared/lib/music'
-import { isHandLayer, type Draft, type Layer } from './draft'
+import { isHandLayer, lyricsLayer, type Draft, type Layer } from './draft'
 import { barsCounted, barsEdited, chordSet, chosenBars } from './form-edits'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice } from './voices'
 import { lineOver, lineSpan } from './lines'
-import { setSyllable, singsHere } from './lyrics'
+import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
 import { moveMark, stretchMark, unmark } from './mark-edits'
 import {
@@ -493,6 +493,19 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : state
     case 'chord':
       return chordSet(state, action.chord)
+    case 'moveSyllable': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = movedSyllable(before, action.verse, action.from, action.to)
+      const at = moved ? action.to : action.from
+      if (!moved && !joins) return state
+      return commit(
+        state,
+        moved ?? before,
+        { caret: at, layer: lyricsLayer(draft), struck: null },
+        joins,
+      )
+    }
     case 'moveChord': {
       const joins = action.joins ?? false
       const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft

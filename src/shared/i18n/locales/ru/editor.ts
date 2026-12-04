@@ -644,6 +644,7 @@ export const editor: LocaleResources['editor'] = {
     markStart: '{{mark}}: начало',
     markEnd: '{{mark}}: конец',
     mark: {
+      syllable: 'Слог',
       dynamic: 'Динамика',
       expression: 'Выразительный знак',
       swing: 'Свинг',
