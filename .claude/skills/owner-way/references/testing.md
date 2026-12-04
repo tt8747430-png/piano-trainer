@@ -48,10 +48,12 @@ VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_PUBLISHABLE_KEY=local-che
 node .claude/skills/owner-way/scripts/shots.mjs http://localhost:5191 <scratchpad>/shots /practice/metronome /songs
 ```
 
-It shoots each step at all six sizes, both themes and in English (12 shots a step) as a returning learner. The phones run
+It shoots each step at all eight sizes, both themes and in English (16 shots a step) as a returning learner, four
+browser contexts at once (`JOBS`, capped at the machine's cores), and writes `report.json` beside the shots (each
+problem, a count by kind, the seconds it took). The phones run
 as the installed app: the status bar and the home indicator are emulated as safe-area insets (59 and 34 on a 393×852), and
 `navigator.standalone` is true. It waits for a score to be engraved before shooting. A step can act first:
-`"/play/hot-cross-buns >> click=Version >> scroll"` taps by accessible name and then shoots the top, the middle and the end; `type=<text>` types into the field focused (a New sheet's name); `click=<en>|<ru>` names the control in each language; `slide=<0 to 1>` drags the first slider from its middle to that part of its width (the Piano sheet's Range strip).
+`"/play/hot-cross-buns >> click=Version >> scroll"` taps by accessible name (a button, link, tab, radio, menu item, option, switch or checkbox), waits for the screen to settle, and then shoots the top, the middle and the end; `hover=<name>` points at it instead (a tooltip, a row's hover acts); `press=<key>` presses a key (`press=Escape`, `press=Shift+?`); `type=<text>` types into the field focused (a New sheet's name); `click=<en>|<ru>` names the control in each language; `slide=<0 to 1>` drags the first slider from its middle to that part of its width (the Piano sheet's Range strip); `wait=<ms>` waits. Running it with no arguments prints them all.
 `inspect.js` checks every shot and prints a `PROBLEM` line for:
 - text cut with no ellipsis (`CUT`);
 - two controls or texts drawn over each other (`OVERLAP`);
@@ -59,6 +61,8 @@ as the installed app: the status bar and the home indicator are emulated as safe
 - a band of the page left bare beside an open dialog (`UNCOVERED`), never beside a popover or a toast (a non-modal
   dialog), which keep no backdrop; a toast, passing, is not `COVERED`'s layer either;
 - a target under 44px on a touch screen (`SMALL`), measured to its reach (an ⓘ drawn 20px reaches 44px by its `::before`);
+- a layer a step opened (a menu, the + dial, a sheet) is the step's own, never `COVERED`'s: every floating layer on the
+  screen before the first act is marked, and only those are checked;
 - a page wider than its screen, or a page error.
 
 **A page is shot only once fully loaded** (the owner's rule): every capture, the app's and a reference site's, waits on
@@ -68,6 +72,10 @@ rule): `clearOnboarding` dismisses a sign-in or sign-up prompt, product tours an
 banners by their gentlest way out as each page loads, before any act (so a sheet a step opens is kept), and reports what it dismissed. It presses Escape only for a layer left open with no way out: on a bare screen Escape is the screen's own key, and the Player closes on it. `ONBOARDING=1` keeps them, only when
 the check is of them or the owner asks. The harness also seeds a returning learner from the served app's own settings
 version, so run it from the checkout that serves the app.
+
+`SIZES` takes names, the short names `lines.mjs` uses (`phone`, `mac`) or groups (`phones`, `tablets`, `laptops`,
+`quick` for the phone and the Mac); `REDUCED=1` shoots under reduced motion. The sizes, the launch and the seeded
+learner live once in `scripts/browser.mjs`, which every script here and `lines.mjs` share.
 
 `SEED=<file.json>` starts the learner with saved stores (`{ "pt-own-lessons": "…" }`, made once through the app's own screens and read from its storage), for a screen that lists what the learner made. `SIZES`, `THEMES` and `LANGUAGES` narrow it while iterating; a pass is the whole matrix. The Claude-in-Chrome tab is no substitute: it reports as hidden,
 so lazy staves stay blank and sheets never finish opening.

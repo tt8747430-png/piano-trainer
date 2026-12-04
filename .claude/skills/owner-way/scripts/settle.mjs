@@ -1,19 +1,25 @@
 const BUSY =
-  '[aria-busy="true"], [role="progressbar"]:not([aria-valuenow]), [data-slot="score-skeleton"], [class*="skeleton" i], [class*="spinner" i], [class*="loading" i]:not(html):not(body)'
+  '[aria-busy="true"], [role="progressbar"]:not([aria-valuenow]), [data-slot="score-skeleton"], [class*="skeleton" i], [class*="animate-pulse"], [class*="animate-spin"], [class*="spinner" i], [class*="loading" i]:not(html):not(body)'
 
 export async function settle(page, { timeout = 30000 } = {}) {
   const late = []
   const step = (name, wait) => wait.catch(() => late.push(name))
   await step('load', page.waitForLoadState('load', { timeout }))
-  await step('network', page.waitForLoadState('networkidle', { timeout }))
-  await step('fonts', page.evaluate(() => document.fonts.ready.then(() => true)))
-  await step(
-    'images',
-    page.waitForFunction(
-      () => [...document.images].every((image) => image.complete && (image.naturalWidth > 0 || !image.src)),
-      null,
-      { timeout },
+  await Promise.all([
+    step('network', page.waitForLoadState('networkidle', { timeout })),
+    step('fonts', page.evaluate(() => document.fonts.ready.then(() => true))),
+    step(
+      'images',
+      page.waitForFunction(
+        () => [...document.images].every((image) => image.complete && (image.naturalWidth > 0 || !image.src)),
+        null,
+        { timeout },
+      ),
     ),
+  ])
+  await step(
+    'content',
+    page.waitForFunction(() => document.body && document.body.innerText.trim().length > 0, null, { timeout }),
   )
   await step(
     'busy',
@@ -39,12 +45,12 @@ export async function settle(page, { timeout = 30000 } = {}) {
   await step(
     'layout',
     page.waitForFunction(
-      () =>
-        new Promise((resolve) => {
-          const size = () => `${document.documentElement.scrollWidth}x${document.documentElement.scrollHeight}`
-          const before = size()
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve(size() === before)))
-        }),
+      () => {
+        const now = `${document.documentElement.scrollWidth}x${document.documentElement.scrollHeight}x${document.getElementsByTagName('*').length}`
+        const still = window.__settleLast === now
+        window.__settleLast = now
+        return still
+      },
       null,
       { timeout, polling: 250 },
     ),

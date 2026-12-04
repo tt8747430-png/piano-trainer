@@ -1,45 +1,62 @@
-(at = 'top') => {
+(at = 'top', opened = false) => {
   const found = []
+  const styles = new Map()
+  const rects = new Map()
+  const styleOf = (el) => {
+    let style = styles.get(el)
+    if (!style) styles.set(el, (style = getComputedStyle(el)))
+    return style
+  }
+  const rectOf = (el) => {
+    let rect = rects.get(el)
+    if (!rect) rects.set(el, (rect = el.getBoundingClientRect()))
+    return rect
+  }
+  const floats = (el) => {
+    const cs = styleOf(el)
+    return cs.position === 'fixed' || cs.position === 'sticky' || (cs.position === 'absolute' && Number(cs.zIndex) >= 10)
+  }
   const layered = (el) => {
-    for (let e = el; e && e !== document.body; e = e.parentElement) {
-      const cs = getComputedStyle(e)
-      const p = cs.position
-      if (p === 'fixed' || p === 'sticky' || (p === 'absolute' && Number(cs.zIndex) >= 10)) return e
-    }
+    for (let e = el; e && e !== document.body; e = e.parentElement) if (floats(e)) return e
     return null
   }
+  const clips = new Map()
   const shown = (el) => {
-    let { left, top, right, bottom } = el.getBoundingClientRect()
+    let box = clips.get(el)
+    if (box) return box
+    let { left, top, right, bottom } = rectOf(el)
     for (let e = el.parentElement; e && e !== document.body; e = e.parentElement) {
-      const cs = getComputedStyle(e)
+      const cs = styleOf(e)
       if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue
-      const r = e.getBoundingClientRect()
+      const r = rectOf(e)
       left = Math.max(left, r.left)
       top = Math.max(top, r.top)
       right = Math.min(right, r.right)
       bottom = Math.min(bottom, r.bottom)
     }
-    return { left, top, right, bottom }
+    clips.set(el, (box = { left, top, right, bottom }))
+    return box
   }
   const name = (el) => {
     const label = el.getAttribute('aria-label') || el.textContent?.trim().slice(0, 40) || ''
     return `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${label ? ` “${label}”` : ''}`
   }
   const visible = (el) => {
-    const r = el.getBoundingClientRect()
+    const r = rectOf(el)
     if (r.width <= 1 || r.height <= 1) return false
     if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return false
-    const cs = getComputedStyle(el)
+    const cs = styleOf(el)
     return cs.visibility !== 'hidden' && cs.display !== 'none' && Number(cs.opacity) > 0.05
   }
   const hidden = (el) => el.closest('[aria-hidden="true"], [inert], .sr-only')
   const isKey = (el) => el.hasAttribute('data-midi') || /^[A-G]( sharp| flat)?\s?-?\d$|^Bar \d+|^Такт \d+/.test(el.getAttribute('aria-label') ?? '')
   const inScore = (el) => el.closest('[data-slot="score"]') !== null
-  const texts = [...document.querySelectorAll('body *')].filter(
+  const all = [...document.querySelectorAll('body *')]
+  const texts = all.filter(
     (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && visible(el) && !hidden(el),
   )
   for (const el of texts) {
-    const cs = getComputedStyle(el)
+    const cs = styleOf(el)
     if (el.scrollWidth > el.clientWidth + 1 && cs.textOverflow !== 'ellipsis' && cs.overflowX !== 'visible')
       found.push(`CUT ${name(el)}: ${el.scrollWidth - el.clientWidth}px of text hidden`)
   }
@@ -47,15 +64,16 @@
     ...texts,
     ...document.querySelectorAll('button, a, [role="button"], input, svg:not(svg svg)'),
   ].filter((el) => visible(el) && !hidden(el) && !inScore(el) && !isKey(el))
-  const boxes = leaves.map((el) => [el, shown(el)])
+  const boxes = leaves.map((el) => [el, shown(el), layered(el)])
   const cross = (a, b, m = 2) =>
     a.left + m < b.right && b.left + m < a.right && a.top + m < b.bottom && b.top + m < a.bottom
+  boxes.sort((a, b) => a[1].left - b[1].left)
   for (let i = 0; i < boxes.length; i++)
     for (let j = i + 1; j < boxes.length; j++) {
-      const [a, ra] = boxes[i]
-      const [b, rb] = boxes[j]
-      if (a.contains(b) || b.contains(a) || !cross(ra, rb)) continue
-      if (layered(a) !== layered(b)) continue
+      const [a, ra, la] = boxes[i]
+      const [b, rb, lb] = boxes[j]
+      if (rb.left >= ra.right - 2) break
+      if (la !== lb || a.contains(b) || b.contains(a) || !cross(ra, rb)) continue
       const x = (Math.max(ra.left, rb.left) + Math.min(ra.right, rb.right)) / 2
       const y = (Math.max(ra.top, rb.top) + Math.min(ra.bottom, rb.bottom)) / 2
       const top = document.elementFromPoint(x, y)
@@ -64,21 +82,13 @@
     }
   const OPENED =
     '[data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="tooltip-content"]'
-  const layers = [...document.querySelectorAll('body *')].filter((el) => {
-    const cs = getComputedStyle(el)
-    const p = cs.position
-    const floats = p === 'fixed' || p === 'sticky' || (p === 'absolute' && Number(cs.zIndex) >= 10)
-    const asked = el.closest(OPENED) || el.querySelector(OPENED)
-    const passing = el.closest('[aria-live]')
-    return floats && !asked && !passing && visible(el) && !hidden(el)
-  })
+  const askedFor = (el) => el.closest(OPENED) || el.querySelector(OPENED) || (opened && !el.closest('[data-shot-base]'))
+  const layers = all.filter((el) => floats(el) && !askedFor(el) && !el.closest('[aria-live]') && visible(el) && !hidden(el))
   for (const layer of layers) {
-    const r = layer.getBoundingClientRect()
+    const r = rectOf(layer)
     if (r.width >= innerWidth - 2 && r.height >= innerHeight - 2) continue
     const low = r.top > innerHeight / 2
-    const stacked = layers.some(
-      (other) => other !== layer && !layer.contains(other) && Math.abs(other.getBoundingClientRect().bottom - r.top) < 4,
-    )
+    const stacked = layers.some((other) => other !== layer && !layer.contains(other) && Math.abs(rectOf(other).bottom - r.top) < 4)
     const edged = r.top < 16 || r.bottom > innerHeight * 0.75 || stacked
     if (edged && at !== 'only' && ((low && at !== 'end') || (!low && at !== 'top'))) continue
     for (const el of texts) {
@@ -86,8 +96,7 @@
       const t = shown(el)
       if (t.right - t.left < 2 || t.bottom - t.top < 2 || !cross(r, t, 4)) continue
       const top = document.elementFromPoint((t.left + t.right) / 2, (t.top + t.bottom) / 2)
-      if (top && layer.contains(top))
-        found.push(`COVERED ${name(el)} under ${name(layer)}`)
+      if (top && layer.contains(top)) found.push(`COVERED ${name(el)} under ${name(layer)}`)
     }
   }
   const dialog = document.querySelector('[role="dialog"]:not([data-slot="popover-content"]):not([aria-modal="false"]), [role="alertdialog"]')
@@ -102,9 +111,9 @@
     }
   }
   const reach = (el) => {
-    const r = el.getBoundingClientRect()
+    const r = rectOf(el)
     let { left, top, right, bottom } = r
-    const placedIn = getComputedStyle(el).position === 'static' ? el.offsetParent : el
+    const placedIn = styleOf(el).position === 'static' ? el.offsetParent : el
     const c = (placedIn ?? el).getBoundingClientRect()
     for (const part of ['::before', '::after']) {
       const cs = getComputedStyle(el, part)

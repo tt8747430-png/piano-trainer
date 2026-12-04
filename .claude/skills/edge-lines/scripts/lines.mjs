@@ -1,22 +1,30 @@
-import { readFileSync } from 'node:fs'
-import { chromium } from 'playwright'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { jobs, launch, pool, sizeOf } from '../../owner-way/scripts/browser.mjs'
+import { settle } from '../../owner-way/scripts/settle.mjs'
 
-const DEVICES = { phone: [402, 874], 'phone-small': [393, 852], 'phone-safari': [393, 695], 'phone-side': [852, 393], ipad: [744, 1133], tablet: [1024, 768], mac: [1710, 904], 'mac-app': [1710, 984] }
 const argv = process.argv.slice(2)
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] })
+const browser = await launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'] })
+const boardsDir = new URL('../../../../design/canvas/practice/project/', import.meta.url).pathname
+const runtimeOf = () => {
+  if (!process.env.RT) throw new Error('RT must name the canvas runtime (dc-runtime.js) to open a board; see SKILL.md, Running it')
+  return readFileSync(process.env.RT, 'utf8')
+}
 
-const EARLY = []
-async function open(target, device, steps) {
+async function open(target, device, steps, log = console.log) {
+  const early = []
   const board = !target.startsWith('http')
   const lap = /Laptop$/.test(target) || target === 'Laptop' || device[0] >= 1000
   const [dw, dh] = device
   const page = await browser.newPage({ viewport: board ? (lap ? { width: 2000, height: 1160 } : { width: 450, height: 952 }) : { width: dw, height: dh }, deviceScaleFactor: 1 })
   const errs = []
   page.on('pageerror', (e) => errs.push(e.message))
-  if (!board) await page.goto(target, { waitUntil: 'networkidle' }).catch(() => {})
-  else {
-    const boards = new URL('../../../../design/canvas/practice/project/', import.meta.url).pathname
-    const runtime = readFileSync(process.env.RT, 'utf8')
+  if (!board) {
+    await page.goto(target, { waitUntil: 'domcontentloaded' }).catch(() => {})
+    await settle(page, { timeout: 15000 })
+  } else {
+    const boards = boardsDir
+    const runtime = runtimeOf()
     await page.route('http://canvas.local/**', (route) => {
       const path = new URL(route.request().url()).pathname
       if (path.endsWith('support.js')) return route.fulfill({ contentType: 'text/javascript', body: runtime })
@@ -24,15 +32,21 @@ async function open(target, device, steps) {
       return route.fulfill({ status: 404, body: '' })
     })
     await page.goto('http://canvas.local/project/' + target + '.dc.html')
-    await page.waitForTimeout(2000)
+    await page
+      .waitForFunction(
+        (want) => [...document.querySelectorAll('div')].some((e) => { const r = e.getBoundingClientRect(); return Math.round(r.width) === want[0] && Math.round(r.height) === want[1] }),
+        lap ? [1710, 904] : [402, 874],
+        { timeout: 15000 },
+      )
+      .catch(() => early.push('the board never drew its screen within 15 s'))
+    await page.evaluate(() => document.fonts.ready.then(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))))
   }
-  await page.waitForTimeout(800)
   for (const s of steps) {
-    if (s.click) await page.locator(s.click).first().click({ timeout: 3000 }).catch(() => page.locator(s.click).first().click({ force: true, timeout: 3000 })).catch((e) => console.log('ERR', e.message.slice(0, 120)))
-    if (s.hover) await page.locator(s.hover).first().hover({ timeout: 3000 }).catch(() => page.locator(s.hover).first().hover({ force: true, timeout: 3000 })).catch((e) => console.log('ERR', e.message.slice(0, 120)))
+    if (s.click) await page.locator(s.click).first().click({ timeout: 3000 }).catch(() => page.locator(s.click).first().click({ force: true, timeout: 3000 })).catch((e) => log('ERR', e.message.slice(0, 120)))
+    if (s.hover) await page.locator(s.hover).first().hover({ timeout: 3000 }).catch(() => page.locator(s.hover).first().hover({ force: true, timeout: 3000 })).catch((e) => log('ERR', e.message.slice(0, 120)))
     if (s.wait) await page.waitForTimeout(s.wait)
     if (s.shot) await page.screenshot({ path: s.shot })
-    if (s.eval) console.log('EVAL', JSON.stringify(await page.evaluate(s.eval).catch((e) => e.message.slice(0, 160))))
+    if (s.eval) log('EVAL', JSON.stringify(await page.evaluate(s.eval).catch((e) => e.message.slice(0, 160))))
     if (s.scroll) { const v = page.viewportSize(); await page.mouse.move(v.width * 0.6, v.height / 2); await page.mouse.wheel(0, s.scroll); await page.waitForTimeout(300) }
   }
   await page.waitForTimeout(300)
@@ -64,7 +78,7 @@ async function open(target, device, steps) {
     }, lap)
   }
   const banner = board ? await page.evaluate(() => [...document.querySelectorAll('body *:not(script):not(style)')].map((e) => e.childNodes.length === 1 && e.textContent).find((t) => t && /renderVals|is not defined|is not a function|Cannot read prop/.test(t)) || '') : ''
-  for (const e of new Set([...errs, banner].filter((x) => x && x.trim()))) EARLY.push(1), console.log('PROBLEM the screen throws: ' + e.replace(/\s+/g, ' ').trim().slice(0, 160))
+  for (const e of new Set([...errs, banner].filter((x) => x && x.trim()))) early.push('the screen throws: ' + e.replace(/\s+/g, ' ').trim().slice(0, 160))
   const scr = board
     ? await page.evaluate((lap) => {
         const want = lap ? [1710, 904] : [402, 874]
@@ -79,17 +93,21 @@ async function open(target, device, steps) {
       const el = [...document.querySelectorAll('div')].find((e) => { const r = e.getBoundingClientRect(); return Math.round(r.width) === want[0] && Math.round(r.height) === want[1] })
       return el && (el.scrollLeft || el.scrollTop) ? `${el.scrollLeft},${el.scrollTop}` : ''
     }, lap)
-    if (shifted) { EARLY.push(1); console.log('PROBLEM the screen is scrolled by ' + shifted + ': a layer stands off its edge (a focus without preventScroll?)') }
+    if (shifted) early.push('the screen is scrolled by ' + shifted + ': a layer stands off its edge (a focus without preventScroll?)')
   }
-  return { page, scr, phone: scr.w < 600 }
+  return { page, scr, phone: scr.w < 600, early }
 }
 
 const flow = argv[0] === 'flow'
-const deviceOf = (a, b) => (DEVICES[a] ? DEVICES[a] : [+a, +b])
+const each = argv[0] === 'each'
+const deviceOf = (a, b) => {
+  const size = sizeOf(a)
+  return size ? [size.width, size.height] : [+a, +b]
+}
 let url, w, h, out, stepsArg
-if (!flow) {
+if (!flow && !each) {
   url = argv[0]
-  if (DEVICES[argv[1]]) [w, h, out, stepsArg] = [...DEVICES[argv[1]], argv[2], argv[3]]
+  if (sizeOf(argv[1])) [w, h, out, stepsArg] = [...deviceOf(argv[1]), argv[2], argv[3]]
   else [w, h, out, stepsArg] = [+argv[1], +argv[2], argv[3], argv[4]]
 }
 async function analyse(page, scr, phone) {
@@ -521,17 +539,51 @@ async function parts(page, scr) {
   }, scr)
 }
 
-if (!flow) {
-  const { page, scr, phone } = await open(url, [w, h], JSON.parse(stepsArg || '[]'))
+async function lines(target, device, steps, shot) {
+  const said = []
+  const { page, scr, phone, early } = await open(target, device, steps, (...words) => said.push(words.join(' ')))
   const report = await analyse(page, scr, phone)
-  for (const p of report.problems) console.log('PROBLEM', p)
-  for (const n of report.notes) console.log('NOTE', n)
-  await page.screenshot({ path: out, clip: { x: scr.x, y: scr.y, width: scr.w, height: scr.h } })
-  console.log(`${report.problems.length + EARLY.length} problems, ${report.notes.length} notes; overlay in ${out} (${scr.w}×${scr.h})`)
+  const problems = [...early, ...report.problems]
+  await page.screenshot({ path: shot, clip: { x: scr.x, y: scr.y, width: scr.w, height: scr.h } })
+  await page.close()
+  return { said, problems, notes: report.notes, scr }
+}
+
+if (each) {
+  const [, dev, dir, ...targets] = argv
+  if (!dev || !dir || targets.length === 0) {
+    console.error('usage: lines.mjs each <device> <out-dir> <board or url> […]')
+    process.exit(2)
+  }
+  mkdirSync(dir, { recursive: true })
+  const device = deviceOf(dev)
+  let total = 0
+  const reports = await pool(targets, jobs(), async (target) => {
+    const shot = join(dir, `${target.replace(/^https?:\/\/[^/]+/, '').replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home'}.png`)
+    const report = await lines(target, device, [], shot).catch((error) => ({ said: [], problems: [`could not open: ${error.message.split('\n')[0]}`], notes: [], scr: null }))
+    return { target, shot, ...report }
+  })
+  for (const { target, shot, said, problems, notes } of reports) {
+    console.log(`== ${target}: ${problems.length} problems, ${notes.length} notes; overlay in ${shot}`)
+    for (const line of said) console.log(line)
+    for (const p of problems) console.log('PROBLEM', p)
+    for (const n of notes) console.log('NOTE', n)
+    total += problems.length
+  }
+  console.log(`${targets.length} screens, ${total} problems`)
+  process.exitCode = total > 0 ? 1 : 0
+} else if (!flow) {
+  const { said, problems, notes, scr } = await lines(url, [w, h], JSON.parse(stepsArg || '[]'), out)
+  for (const line of said) console.log(line)
+  for (const p of problems) console.log('PROBLEM', p)
+  for (const n of notes) console.log('NOTE', n)
+  console.log(`${problems.length} problems, ${notes.length} notes; overlay in ${out} (${scr.w}×${scr.h})`)
+  process.exitCode = problems.length > 0 ? 1 : 0
 } else {
   const [, ta, sa, tb, sb, dev, fout] = argv
   const device = deviceOf(dev)
-  const A = await open(ta, device, JSON.parse(sa || '[]')), B = await open(tb, device, JSON.parse(sb || '[]'))
+  const [A, B] = await Promise.all([open(ta, device, JSON.parse(sa || '[]')), open(tb, device, JSON.parse(sb || '[]'))])
+  for (const p of [...A.early, ...B.early]) console.log('PROBLEM', p)
   const pa = await parts(A.page, A.scr), pb = await parts(B.page, B.scr)
   const shotA = (await A.page.screenshot({ clip: { x: A.scr.x, y: A.scr.y, width: A.scr.w, height: A.scr.h } })).toString('base64')
   const shotB = (await B.page.screenshot({ clip: { x: B.scr.x, y: B.scr.y, width: B.scr.w, height: B.scr.h } })).toString('base64')
