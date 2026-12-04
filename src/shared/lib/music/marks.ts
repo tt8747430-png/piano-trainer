@@ -13,6 +13,14 @@ export const ARTICULATIONS = [
   'caesura',
 ] as const
 export type Articulation = (typeof ARTICULATIONS)[number]
+export const ON_THE_NOTE: readonly Articulation[] = [
+  'staccato',
+  'staccatissimo',
+  'accent',
+  'tenuto',
+  'portato',
+  'marcato',
+]
 
 export const ORNAMENTS = [
   'trill',
@@ -131,9 +139,12 @@ export type Arpeggio = true | 'up' | 'down'
 
 export type SlurStart = true | CurveSide
 export type CurveSide = 'above' | 'below'
+export type StemSide = 'up' | 'down'
 
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]
+  readonly articSide?: CurveSide
+  readonly tieSide?: CurveSide
   readonly ornament?: Ornament
   readonly arpeggio?: Arpeggio
   readonly slurStart?: SlurStart
@@ -150,6 +161,7 @@ export interface NoteMarks {
   readonly numeral?: string
   readonly text?: string
   readonly step?: string
+  readonly stem?: StemSide
 }
 
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {

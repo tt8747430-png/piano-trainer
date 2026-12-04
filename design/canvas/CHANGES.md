@@ -11,7 +11,10 @@ the next publish sends every pending board and the lines get the new version.
 
 
 
+
 ## Changes
+
+- 2026-12-04 · FLIPKEY · Articulations gain Flip (⇧X) after Slur, the up-and-down glyph, as Flat keeps flip in its slur and tie tools (`FLAT_SETTINGS_TOOLS_FLOWS.md` §3.4) and Sibelius's X: the touch way to turn a stem, slur, tie or articulation to the other side · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v987
 
 - 2026-12-04 · 99de535f · an instrument hidden in the editor's Instruments wears the eye struck through in soft ink, as the View's Parts (PARTSECTION); the near #BFB3A7 gone · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v986
 

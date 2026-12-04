@@ -1,5 +1,6 @@
 import {
   ARTICULATIONS,
+  ON_THE_NOTE,
   pedalLine,
   type CurveSide,
   type NoteMarks,
@@ -336,6 +337,38 @@ export function stretchMark(
     ),
     tick: from,
   }
+}
+
+export function flipTie(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
+  const notes = notesOf(draft, ref.layer)
+  const held = holding(notes, ref)
+  if (!held) return draft
+  return withNotes(
+    draft,
+    ref.layer,
+    notes.map((n) =>
+      n === held
+        ? remarked(n, (marks) => {
+            marks.tieSide = side
+          })
+        : n,
+    ),
+  )
+}
+
+export function flipArticulations(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
+  if (!ON_THE_NOTE.some((each) => each === ref.kind)) return draft
+  return withNotes(
+    draft,
+    ref.layer,
+    notesOf(draft, ref.layer).map((n) =>
+      n.startTick === ref.tick && n.marks?.articulations
+        ? remarked(n, (marks) => {
+            marks.articSide = side
+          })
+        : n,
+    ),
+  )
 }
 
 export function flipSlur(draft: Draft, ref: MarkRef, side: CurveSide): Draft {

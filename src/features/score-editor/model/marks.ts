@@ -73,7 +73,10 @@ export function withMark(
       const kept = (marks?.articulations ?? []).filter((a) => a !== mark.articulation)
       const articulations = on ? [...kept, mark.articulation] : kept
       if (articulations.length > 0) next.articulations = articulations
-      else delete next.articulations
+      else {
+        delete next.articulations
+        delete next.articSide
+      }
       break
     }
     case 'ornament':

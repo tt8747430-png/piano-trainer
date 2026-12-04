@@ -1,5 +1,5 @@
 import { HEADER_FIELDS, savedLayout, songTitle, withHeaderLine } from '@/entities/piece'
-import { markBars } from './bar-marks'
+import { markBars, stretchedEnding } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
@@ -19,7 +19,9 @@ import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
 import {
   copyMark,
+  flipArticulations,
   flipSlur,
+  flipTie,
   lineEndOf,
   markAnchor,
   marksLike,
@@ -68,6 +70,7 @@ import {
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
 import { nextMode, type EditorAction, type EditorState } from './state'
+import { flipStems } from './stems'
 import { swapped } from './swap'
 import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
@@ -170,10 +173,7 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
   )
     return reduce({ ...state, moreMarks: [] }, action)
   if (!mark)
-    return action.type === 'moveMark' ||
-      action.type === 'stretchMark' ||
-      action.type === 'markStep' ||
-      action.type === 'flip'
+    return action.type === 'moveMark' || action.type === 'stretchMark' || action.type === 'markStep'
       ? state
       : noted(state, action)
   switch (action.type) {
@@ -220,7 +220,12 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     }
     case 'flip': {
       const side = mark.curve === 'above' ? 'below' : 'above'
-      const flipped = flipSlur(state.draft, mark, side)
+      const flipped =
+        mark.kind === 'slur'
+          ? flipSlur(state.draft, mark, side)
+          : mark.kind.startsWith('tie')
+            ? flipTie(state.draft, mark, side)
+            : flipArticulations(state.draft, mark, side)
       return flipped === state.draft
         ? state
         : commit(state, flipped, { mark: { ...mark, curve: side }, struck: null })
@@ -526,6 +531,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             struck: null,
             selection: state.selection,
           })
+    case 'flip':
+      return layer === 'chords'
+        ? state
+        : commit(state, flipStems(draft, layer, spellSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
     case 'cross':
       return isHandLayer(layer)
         ? commit(state, crossNotes(draft, layer, spellSpan(state), action.to), {
@@ -589,6 +601,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : state
     case 'chord':
       return chordSet(state, action.chord)
+    case 'stretchEnding': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const stretched = stretchedEnding(before, action.bar, action.to)
+      if (!stretched && !joins) return state
+      return commit(state, stretched ?? before, { struck: null }, joins)
+    }
     case 'moveClef': {
       const joins = action.joins ?? false
       const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
@@ -706,7 +725,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'moveMark':
     case 'markStep':
     case 'stretchMark':
-    case 'flip':
       return state
   }
 }

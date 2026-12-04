@@ -1,5 +1,5 @@
 import { WandSparkles } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { chordSuggestions, chordWrittenAt } from '@/features/score-editor'
 import {
@@ -40,9 +40,15 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
     dispatch({ type: 'chord', chord })
     return true
   }
-  const go = (direction: -1 | 1) => {
+  const go = (direction: -1 | 1, by: 'step' | 'bar' = 'step') => {
     if (!write()) markWrong()
-    else dispatch({ type: 'move', by: 'step', direction })
+    else dispatch({ type: 'move', by, direction })
+  }
+  const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
+    if (key === ' ') go(shiftKey ? -1 : 1)
+    else if (key === 'Tab') go(shiftKey ? -1 : 1, 'bar')
+    else return false
+    return true
   }
   const choose = (chord: Chord) => {
     dispatch({ type: 'chord', chord })
@@ -60,6 +66,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
       at={at}
       error={wrong ? t('chord.invalid') : undefined}
       onGo={go}
+      onKey={onKey}
       onClose={() => {
         write()
         view.openField(null)

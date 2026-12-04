@@ -65,6 +65,7 @@ export const editor = {
     noTie: 'No note of the same pitch follows.',
     noTuplet: 'This value is too short for this tuplet.',
     noLine: 'Select the notes to draw it over.',
+    noFlip: 'Choose a note, slur, tie or articulation.',
     staff: 'Available on a staff only. Select a note on a staff.',
     hand: 'Available on the piano staves only. Select a note on the upper or lower staff.',
     chordsHidden: 'Chord symbols are hidden. Show them in View.',
@@ -454,6 +455,7 @@ export const editor = {
   octaveUp: 'Octave up',
   octaveDown: 'Octave down',
   crossUp: 'Cross to upper staff',
+  flip: 'Flip',
   crossDown: 'Cross to lower staff',
   stepUp: 'Diatonic step up',
   stepDown: 'Diatonic step down',
@@ -606,7 +608,7 @@ export const editor = {
     markStep: 'Move the chosen mark to the previous or next note',
     swap: 'Swap the note or chord with the previous or next one',
     copyTo: 'Copy the chosen notes or mark to where you click',
-    flip: 'Flip the chosen slur to the other side of the notes',
+    flip: 'Flip the chosen slur, tie, articulation or stem to the other side',
     selectMore:
       'Choose more: the whole chord, then the whole bar, or every mark like the chosen one',
     addMark: 'Add a mark to the chosen ones, or take it out',
@@ -654,6 +656,7 @@ export const editor = {
     markAt: '{{mark}}, bar {{bar}}',
     markStart: '{{mark}} start',
     markEnd: '{{mark}} end',
+    endingEnd: 'Drag to lengthen or shorten the ending',
     mark: {
       syllable: 'Syllable',
       dynamic: 'Dynamic',

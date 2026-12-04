@@ -53,6 +53,7 @@ import { LineLabels } from './LineLabels'
 import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
 import { StaffNames } from './StaffNames'
+import { useDragAlong } from './use-drag-along'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const LENGTH_STEP = 3
@@ -60,6 +61,7 @@ const GAP_GRIP = 12
 const SHADOW_REACH = 6
 const BAR_MARK_REACH = 6
 const BARLINE_REACH = 10
+const ENDING_GRIP = 20
 
 type PrintedBarline = 'repeatStart' | 'repeatEnd' | Exclude<Barline, 'repeat'>
 const SHADOW_WIDTH = 1.3
@@ -96,6 +98,7 @@ export function LineOverlay({
   onChordMove,
   onSyllableMove,
   onClefMove,
+  onEndingStretch,
   onSectionMove,
   onCopyTo,
   gap,
@@ -118,6 +121,7 @@ export function LineOverlay({
   onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
+  onEndingStretch?: ((bar: number, to: number, joins: boolean) => boolean) | undefined
   onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
   onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
   gap: number
@@ -293,6 +297,16 @@ export function LineOverlay({
     onDrag(steps - held.applied, held.applied !== 0)
     pulled.current = { ...held, applied: steps }
   }
+  const barEnds = line.bars.map((placed) => placed.index)
+  const barEndX = (bar: number) => {
+    const measure = layout.measures[barEnds.indexOf(bar)]
+    return measure ? measure.x + measure.width : 0
+  }
+  const stretchEnding = useDragAlong<{ from: number; x: number }>({
+    places: barEnds,
+    xOf: barEndX,
+    onMove: (item, to, joins) => onEndingStretch?.(item.from, to, joins) ?? false,
+  })
   const choice = useSheetChoice({
     at: (start, point, extend, held) =>
       chooseAt(
@@ -530,6 +544,23 @@ export function LineOverlay({
                 }}
               />,
             )}
+            {sign.kind === 'ending' && onEndingStretch ? (
+              <span
+                role="presentation"
+                title={t('printed.endingEnd')}
+                aria-label={t('printed.endingEnd')}
+                data-slot="ending-end"
+                onPointerDown={stretchEnding({ from: bar, x: sign.right })}
+                onClick={(event) => event.stopPropagation()}
+                className="absolute z-40 cursor-ew-resize touch-none"
+                style={{
+                  left: sign.right - ENDING_GRIP / 2,
+                  top: sign.top - BAR_MARK_REACH,
+                  width: ENDING_GRIP,
+                  height: sign.bottom - sign.top + 2 * BAR_MARK_REACH,
+                }}
+              />
+            ) : null}
           </Fragment>
         )
       })}

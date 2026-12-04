@@ -3,6 +3,7 @@ export { clefAt, movedClef } from './model/clefs'
 export { moveSection } from './model/sections'
 export {
   BARLINE_CHOICES,
+  stretchedEnding,
   JUMP_CHOICES,
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
@@ -85,6 +86,7 @@ export {
   verseCount,
 } from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
+export { flippable } from './model/stems'
 export { transpose, type TransposeApplies } from './model/settings'
 export { firstLine } from './model/first-line'
 export { draftChanges, recordMoment, type DraftChanges } from './model/moments'

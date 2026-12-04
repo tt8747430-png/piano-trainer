@@ -25,6 +25,7 @@ import {
 } from '../model/palette-categories'
 import { BarKeys } from './BarKeys'
 import { FieldKey } from './FieldKey'
+import { FlipKey } from './FlipKey'
 import { KeyPicker } from './KeyPicker'
 import { LineKeys } from './LineKeys'
 import {
@@ -119,6 +120,7 @@ function Tools({ category }: { category: PaletteCategory }) {
         <KeyGrid>
           <ArticulationKeys />
           <LineKeys lines={['slur']} />
+          <FlipKey />
           <FieldKey field="fingering" />
         </KeyGrid>
       )

@@ -156,6 +156,15 @@ interface Part {
   readonly printed: boolean
 }
 
+const stemsSet = (score: Score): boolean =>
+  score.measures.some((measure) =>
+    Object.values(measure.staves).some((voices) =>
+      voices?.some((voice) =>
+        voice.events.some((event) => event.kind === 'notes' && event.marks?.stem !== undefined),
+      ),
+    ),
+  )
+
 export function scoreToMusicXml(score: Score, options: MusicXmlOptions = {}): string {
   const single = score.staves.filter(isSingleStaff)
   const piano = score.staves.filter((staff) => !isSingleStaff(staff))
@@ -214,7 +223,7 @@ export function scoreToMusicXml(score: Score, options: MusicXmlOptions = {}): st
       options.software ? text('software', options.software) : '',
       tag('supports', { element: 'accidental', type: 'yes' }),
       tag('supports', { element: 'beam', type: 'yes' }),
-      tag('supports', { element: 'stem', type: 'no' }),
+      stemsSet(score) ? '' : tag('supports', { element: 'stem', type: 'no' }),
     ),
     options.source ? tag('source', {}, escapeText(options.source)) : '',
     options.appData === undefined
@@ -593,7 +602,12 @@ class PartWriter {
       const first = i === 0
       const notations = [
         ends ? tag('tied', { type: 'stop' }) : '',
-        written.tie ? tag('tied', { type: 'start' }) : '',
+        written.tie
+          ? tag('tied', {
+              type: 'start',
+              orientation: marks?.tieSide && (marks.tieSide === 'above' ? 'over' : 'under'),
+            })
+          : '',
         first ? this.slurs(marks, staff, number) : '',
         first && tuplet ? tag('tuplet', { type: tuplet, bracket: 'yes' }) : '',
         first ? this.glissando(marks, staff, number) : '',
@@ -623,6 +637,7 @@ class PartWriter {
           dots,
           written.accidental === null ? '' : accidentalXml(written.accidental),
           modification,
+          marks?.stem ? text('stem', marks.stem) : '',
           number === undefined ? '' : text('staff', number),
           first && beam ? tag('beam', { number: 1 }, beam) : '',
           notations ? tag('notations', {}, notations) : '',
@@ -838,7 +853,9 @@ const accidentalXml = (accidental: number) =>
 function articulationsXml(marks: NoteMarks | undefined): string {
   const written = (marks?.articulations ?? []).flatMap((articulation) => {
     const name = ARTICULATIONS[articulation]
-    return name ? [`<${name}/>`] : []
+    return name
+      ? [marks?.articSide ? `<${name} placement="${marks.articSide}"/>` : `<${name}/>`]
+      : []
   })
   return written.length > 0 ? tag('articulations', {}, ...written) : ''
 }

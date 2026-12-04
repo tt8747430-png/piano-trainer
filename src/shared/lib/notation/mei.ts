@@ -289,6 +289,7 @@ function tremoloPairs(
 
 class Writer {
   private readonly tied = new Map<string, Map<number, string>>()
+  private readonly tieSides = new Map<string, CurveSide>()
   private readonly open = new Map<StaffId, Open>()
   private readonly words = new Map<number, boolean>()
   private readonly octaves = new Map<number, string[]>()
@@ -448,10 +449,13 @@ class Writer {
         : `<rest xml:id="r-${staff}-${event.tick}" ${dur}/>`
     }
     const marks = event.marks
+    const stemmed = marks?.stem ? ` stem.dir="${marks.stem}"` : stem
     const artics = (marks?.articulations ?? [])
       .flatMap((artic) =>
         ARTIC[artic]
-          ? [`<artic xml:id="${markId(staff, event.tick, artic)}" artic="${ARTIC[artic]}"/>`]
+          ? [
+              `<artic xml:id="${markId(staff, event.tick, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}/>`,
+            ]
           : [],
       )
       .join('')
@@ -464,11 +468,15 @@ class Writer {
       const noteId = `n-${staff}-${event.tick}-${i}`
       const from = tied.get(written.midi)
       tied.delete(written.midi)
+      const side = marks?.tieSide ?? (from ? this.tieSides.get(from) : undefined)
       if (from)
         controls.push(
-          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"/>`,
+          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}/>`,
         )
-      if (written.tie) tied.set(written.midi, noteId)
+      if (written.tie) {
+        tied.set(written.midi, noteId)
+        if (side) this.tieSides.set(noteId, side)
+      }
       if (this.options.fingers && written.finger !== undefined)
         controls.push(
           `<fing xml:id="${markId(staff, event.tick, `finger${i}`)}" startid="#${noteId}" place="${below ? 'below' : 'above'}">${written.finger}</fing>`,
@@ -482,7 +490,7 @@ class Writer {
           : written.spelled.accidental !== 0
             ? `accid.ges="${ACCID[written.spelled.accidental]}"`
             : '',
-        single ? `${dur}${stem}${tremolo(marks?.ornament)}` : '',
+        single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
         written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',
         written.role ? `type="role-${written.role}" head.fill="solid"` : '',
       ].filter(Boolean)
@@ -508,7 +516,7 @@ class Writer {
       graces +
       (single
         ? (notes[0] ?? '')
-        : `<chord xml:id="${id}" ${dur}${stem}${tremolo(marks?.ornament)}>${notes.join('')}${inside}</chord>`)
+        : `<chord xml:id="${id}" ${dur}${stemmed}${tremolo(marks?.ornament)}>${notes.join('')}${inside}</chord>`)
     )
   }
 

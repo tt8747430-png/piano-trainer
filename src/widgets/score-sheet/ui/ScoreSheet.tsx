@@ -90,6 +90,7 @@ export function ScoreSheet({
   onChordMove,
   onSyllableMove,
   onClefMove,
+  onEndingStretch,
   onSectionMove,
   onCopyTo,
   field = null,
@@ -110,6 +111,7 @@ export function ScoreSheet({
   onChordMove?: (from: Tick, to: Tick, joins: boolean) => boolean
   onSyllableMove?: (verse: number, from: Tick, to: Tick, joins: boolean) => boolean
   onClefMove?: (staff: StaffId, from: number, to: number, joins: boolean) => boolean
+  onEndingStretch?: (bar: number, to: number, joins: boolean) => boolean
   onSectionMove?: (section: number, to: number, joins: boolean) => boolean
   onCopyTo?: (tick: Tick, layer: NoteLayer) => void
   draft: Draft
@@ -245,6 +247,7 @@ export function ScoreSheet({
         onChordMove={onChordMove}
         onSyllableMove={onSyllableMove}
         onClefMove={onClefMove}
+        onEndingStretch={onEndingStretch}
         onSectionMove={onSectionMove}
         onCopyTo={onCopyTo}
         gap={gap}
