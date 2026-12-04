@@ -224,6 +224,9 @@ swing.
     each printed syllable is a target named "Syllable, bar 2"; a tap opens the lyrics field on it as before; dragged past
     8, it goes to the sung note under the pointer, its verse, hyphen and hold with it, replacing only a syllable it is
     dropped on. One Undo step. Chords and syllables share one target (`AlongTargets`): tap to open, drag along.
+11. **A shadow note under the mouse** (built; Sibelius's grey shadow note in note input, Dorico's shadow notehead): with
+    a mouse, a soft notehead follows the pointer over a staff, on the place and the staff position a double-click
+    writes, up to six steps past the staff; it goes when the pointer leaves the bars or a button is held. Not on touch.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

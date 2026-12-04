@@ -2,6 +2,7 @@ import { useRef, type MouseEvent, type PointerEvent, type Ref, type RefObject } 
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
 import { staffLayer, type Layer } from '@/features/score-editor'
+import { hasFinePointer } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
   barNumber,
@@ -48,6 +49,8 @@ import { StaffNames } from './StaffNames'
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const LENGTH_STEP = 3
 const GAP_GRIP = 12
+const SHADOW_REACH = 6
+const SHADOW_WIDTH = 1.3
 function zoomOf(element: HTMLElement, box: DOMRect): number {
   const laid = element.offsetWidth
   return laid > 0 && box.width > 0 ? box.width / laid : 1
@@ -296,6 +299,35 @@ export function LineOverlay({
     const { midi } = noteAtStaffY(clef, point.y, lines, music.bars[index]?.key ?? music.key)
     onWrite(point.tick, point.target, midi)
   }
+  const shadow = useRef<HTMLSpanElement>(null)
+  const hide = () => {
+    if (shadow.current) shadow.current.style.display = 'none'
+  }
+  const hover = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
+    const ghost = shadow.current
+    if (!ghost || !onWrite || event.buttons !== 0 || !hasFinePointer()) return
+    const point = writeAt(index, pointOf(event, index))
+    const lines =
+      point && point.target !== 'chords' ? staffOfLayer(layout.staves, point.target) : null
+    if (!point || !lines) {
+      hide()
+      return
+    }
+    const step = (lines.bottom - lines.top) / 8
+    const steps = Math.round((point.y - lines.top) / step)
+    if (steps < -SHADOW_REACH || steps > 8 + SHADOW_REACH) {
+      hide()
+      return
+    }
+    const space = 2 * step
+    Object.assign(ghost.style, {
+      display: 'block',
+      left: `${xAtTick(layout, point.tick - line.start)}px`,
+      top: `${lines.top + steps * step - space / 2}px`,
+      width: `${space * SHADOW_WIDTH}px`,
+      height: `${space}px`,
+    })
+  }
   const drag = useRef<{ y: number; applied: number } | null>(null)
   const grip = {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
@@ -361,6 +393,12 @@ export function LineOverlay({
   return (
     <>
       {chosen ? <ScoreMark slot="notes-chosen" kind="band" box={chosen} /> : null}
+      <span
+        ref={shadow}
+        aria-hidden
+        data-slot="shadow-note"
+        className="pointer-events-none absolute z-10 hidden -rotate-20 rounded-pill bg-foreground/30"
+      />
       {caret === null || selection ? null : (
         <EditorCaret layout={layout} layer={layer} tick={caret} chords={chordRow(layout, row)} />
       )}
@@ -468,6 +506,8 @@ export function LineOverlay({
             tabIndex={-1}
             aria-label={barName(printedBar(placed?.index ?? 0, line.pickup), chords.join(' '))}
             onDoubleClick={write(index)}
+            onMouseMove={hover(index)}
+            onMouseLeave={hide}
             {...chosenBy}
             className="absolute bottom-0 z-20 cursor-text outline-none"
             style={{ left: measure.x, width: measure.width, top: -row }}
