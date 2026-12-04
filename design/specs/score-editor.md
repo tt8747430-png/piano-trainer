@@ -152,6 +152,46 @@ printed time and key signatures open their categories); the gear holds only what
 
 - The editor's draft of a built-in song (canvas 135, ADR 0116, from "no roles, no edit mode for the pages"): an editor opens it from the song's ··· Edit the original. Under the bar, a Publishing pill and the save state (Saved · not published, Saving…, Offline: not saved yet, Not saved). Publishing holds Publish… (asks, as it reaches every learner), Versions (each published one, Restore asks) and Discard changes (asks; cannot be undone). Opening, opening offline, can't open and not an editor are full-screen states.
 
+## Everything printed is edited where it prints (2026-12-04)
+
+### Source
+
+Owner, 2026-12-04: "you should build all the score interactions, dragging all the things possible and all other
+interactions, all things on the score should be possible to edit like the other editors do". The standing rulings:
+"Everything printed is editable where it prints" (ui-and-mockups, The score); "Drag a note up and down" (feedback log,
+Editing on the score). Research: Flat's gestures (`flat/FLAT_SETTINGS_TOOLS_FLOWS.md` §1.2: verticalDragPitch,
+horizontalDragRhythm, doubleTapUndo, tripleTapRedo, partNameDoubleTap), its loop bounds dragged
+(`FLAT_PLAYER_AND_PIANO.md` §1.5, `updateLoopRegionBound`), its tutorial "You can click on all existing elements to edit
+them" (§5.5 C); Dorico's pitch drag, ⌥-arrow moves by the grid and a dragged item moving rhythmically in Write mode,
+graphic offsets only in Engrave (`dorico/ui-flow/APP_FLOW.md` §3.4, §4.1).
+
+### Today (the audit of 2026-12-04)
+
+A notehead or grace takes the caret; empty space the nearest room; ⇧-click extends; a held finger drags the chosen bars;
+a double-click writes a note at the pitch; the caret's note drags up and down by its grip; the chord row opens the chord
+field, a syllable the lyrics field; clef, key and time open their palette section; the tempo mark its popover; a
+section's label its menu; a staff's name its menu; the title Credits. Nothing else printed is a target: dynamics,
+articulations, ornaments, slurs, hairpins, the pedal, octave lines, fingering, text, tempo changes, Roman numerals,
+swing.
+
+### Will build, one commit each
+
+1. **The mouse drags as the finger does** (built): a note grabbed and dragged up or down moves a diatonic step per half
+   space (Flat's verticalDragPitch, Dorico's pitch drag); a drag begun off a note chooses the bars it crosses.
+2. **Every mark a target** (built): each mark the editor writes (dynamic, hairpin, slur, glissando, octave line, expression,
+   articulation, fermata, breath, caesura, arpeggio, ornament, tempo change, swing, Roman numeral, text, pedal,
+   fingering) carries an id in the engraving naming its staff, beat and kind, and a target over its ink. A click or tap
+   chooses it: the mark turns the selection's colour, the caret goes to its note, and the palette shows its key on.
+   Delete or Backspace (the toolbar's Delete too) removes that mark alone, a slur or hairpin with its end, an octave
+   line along its run; Undo brings it back. Esc lets it go. The target is the mark's ink with 6 around it, named
+   "Dynamic, bar 1" in its tooltip (`MarkTargets`, read from the engraving's `k-` and `ped-` ids by `marksOf`).
+3. **A mark dragged along its staff moves to the note under the pointer** (built, the pedal too; past 8 of slip; Dorico's rhythmic drag in Write mode):
+   dynamics, expressions, text, tempo changes, swing, Roman numerals, ornaments and fermatas; one Undo step for the drag.
+4. **The words edited in place** (text and fingering built): a double-click on text, a tempo change or a Roman numeral opens its field at the mark;
+   a tap on fingering opens the fingering field.
+5. **A slur's, hairpin's or octave line's ends dragged** to another note of the staff.
+6. **Touch:** two fingers tapped undo, three redo (Flat's doubleTapUndo, tripleTapRedo); a held mark drags as the mouse.
+
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
 ### Source

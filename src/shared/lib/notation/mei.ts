@@ -36,6 +36,9 @@ import { barStartOf, beamPlan } from './beams'
 import { ticksOf } from './values'
 
 export const pedalId = (tick: number): string => `ped-${tick}`
+export const markId = (staff: StaffId, tick: number, kind: string): string =>
+  `k-${staff}-${tick}-${kind}`
+const tickOfId = (id: string): number => Number(id.split('-')[2])
 
 interface MeiOptions {
   readonly title?: string
@@ -231,9 +234,10 @@ interface Open {
 
 const octaveLine = (
   staff: number,
+  xmlId: string,
   { id, line, last }: Omit<NonNullable<Open['octave']>, 'measure'>,
 ) =>
-  `<octave staff="${staff}" startid="#${id}" endid="#${last}" dis="${line.startsWith('15') ? 15 : 8}" dis.place="${line === '8va' || line === '15ma' ? 'above' : 'below'}"/>`
+  `<octave xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}" dis="${line.startsWith('15') ? 15 : 8}" dis.place="${line === '8va' || line === '15ma' ? 'above' : 'below'}"/>`
 
 function restRun(measures: readonly Measure[], index: number): number {
   const drawn = measures[index]?.drawn
@@ -356,7 +360,13 @@ class Writer {
   private closeOctave(staff: StaffId, open: Open) {
     if (!open.octave) return
     const lines = this.octaves.get(open.octave.measure) ?? []
-    lines.push(octaveLine(this.number(staff), open.octave))
+    lines.push(
+      octaveLine(
+        this.number(staff),
+        markId(staff, tickOfId(open.octave.id), 'octave'),
+        open.octave,
+      ),
+    )
     this.octaves.set(open.octave.measure, lines)
     open.octave = undefined
   }
@@ -420,7 +430,11 @@ class Writer {
     }
     const marks = event.marks
     const artics = (marks?.articulations ?? [])
-      .flatMap((artic) => (ARTIC[artic] ? [`<artic artic="${ARTIC[artic]}"/>`] : []))
+      .flatMap((artic) =>
+        ARTIC[artic]
+          ? [`<artic xml:id="${markId(staff, event.tick, artic)}" artic="${ARTIC[artic]}"/>`]
+          : [],
+      )
       .join('')
     const single = event.notes.length === 1
     const id = single ? `n-${staff}-${event.tick}-0` : `c-${staff}-${event.tick}`
@@ -434,7 +448,7 @@ class Writer {
       const noteId = `n-${staff}-${event.tick}-${i}`
       if (this.options.fingers && written.finger !== undefined)
         controls.push(
-          `<fing startid="#${noteId}" place="${below ? 'below' : 'above'}">${written.finger}</fing>`,
+          `<fing xml:id="${markId(staff, event.tick, `finger${i}`)}" startid="#${noteId}" place="${below ? 'below' : 'above'}">${written.finger}</fing>`,
         )
       const attrs = [
         `xml:id="${noteId}"`,
@@ -501,10 +515,14 @@ class Writer {
     this.open.set(staff, open)
     const n = this.number(staff)
     const ref = `startid="#${id}"`
+    const tick = tickOfId(id)
+    const own = (kind: string) => `xml:id="${markId(staff, tick, kind)}"`
     const above = staff !== 'bass'
     if (open.octave && marks?.octave !== open.octave.line) this.closeOctave(staff, open)
     if (open.gliss) {
-      controls.push(`<gliss staff="${n}" startid="#${open.gliss}" endid="#${id}"/>`)
+      controls.push(
+        `<gliss xml:id="${markId(staff, tickOfId(open.gliss), 'glissando')}" staff="${n}" startid="#${open.gliss}" endid="#${id}"/>`,
+      )
       open.gliss = undefined
     }
     if (marks?.glissando) open.gliss = id
@@ -514,14 +532,16 @@ class Writer {
     }
     if (!marks) return
     if (marks.slurEnd && open.slur) {
-      controls.push(`<slur staff="${n}" startid="#${open.slur}" endid="#${id}"/>`)
+      controls.push(
+        `<slur xml:id="${markId(staff, tickOfId(open.slur), 'slur')}" staff="${n}" startid="#${open.slur}" endid="#${id}"/>`,
+      )
       open.slur = undefined
     }
     if (marks.slurStart) open.slur = id
     if (marks.hairpin) {
       if (open.hairpin)
         controls.push(
-          `<hairpin staff="${n}" form="${open.hairpin.form}" startid="#${open.hairpin.id}" endid="#${id}"/>`,
+          `<hairpin xml:id="${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" staff="${n}" form="${open.hairpin.form}" startid="#${open.hairpin.id}" endid="#${id}"/>`,
         )
       open.hairpin =
         marks.hairpin === 'end'
@@ -529,40 +549,48 @@ class Writer {
           : { id, form: marks.hairpin === 'cresc' ? 'cres' : 'dim' }
     }
     if (marks.dynamic)
-      controls.push(`<dynam staff="${n}" ${ref} place="below">${marks.dynamic}</dynam>`)
+      controls.push(
+        `<dynam ${own('dynamic')} staff="${n}" ${ref} place="below">${marks.dynamic}</dynam>`,
+      )
     if (marks.expression)
       controls.push(
-        `<dir staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="italic">${escape(
+        `<dir ${own('expression')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="italic">${escape(
           EXPRESSION_TEXT[marks.expression],
         )}</rend></dir>`,
       )
     if (marks.articulations?.includes('fermata'))
-      controls.push(`<fermata staff="${n}" ${ref} place="${above ? 'above' : 'below'}"/>`)
+      controls.push(
+        `<fermata ${own('fermata')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"/>`,
+      )
     if (marks.articulations?.includes('breath'))
-      controls.push(`<breath staff="${n}" tstamp="${after}"/>`)
+      controls.push(`<breath ${own('breath')} staff="${n}" tstamp="${after}"/>`)
     if (marks.articulations?.includes('caesura'))
-      controls.push(`<caesura staff="${n}" tstamp="${after}"/>`)
+      controls.push(`<caesura ${own('caesura')} staff="${n}" tstamp="${after}"/>`)
     if (marks.arpeggio)
       controls.push(
-        `<arpeg staff="${n}" plist="#${id}"${marks.arpeggio === true ? '' : ` order="${marks.arpeggio}"`}/>`,
+        `<arpeg ${own('arpeggio')} staff="${n}" plist="#${id}"${marks.arpeggio === true ? '' : ` order="${marks.arpeggio}"`}/>`,
       )
     if (marks.tempo !== undefined) {
       const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
       const mark = tempoMark(marks.tempo, unit, this.score.meter)
       const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
       controls.push(
-        `<tempo staff="${n}" ${ref} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${unitNote(unit)} = ${mark}</tempo>`,
+        `<tempo ${own('tempo')} staff="${n}" ${ref} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${unitNote(unit)} = ${mark}</tempo>`,
       )
     }
     if (marks.swing)
       controls.push(
-        `<dir staff="${n}" ${ref} place="above"><rend fontweight="bold">${escape(SWING_TEXT[marks.swing])}</rend></dir>`,
+        `<dir ${own('swing')} staff="${n}" ${ref} place="above"><rend fontweight="bold">${escape(SWING_TEXT[marks.swing])}</rend></dir>`,
       )
     if (marks.numeral)
-      controls.push(`<harm staff="${n}" ${ref} place="below">${escape(marks.numeral)}</harm>`)
+      controls.push(
+        `<harm ${own('numeral')} staff="${n}" ${ref} place="below">${escape(marks.numeral)}</harm>`,
+      )
     if (marks.text)
-      controls.push(`<dir staff="${n}" ${ref} place="above">${escape(marks.text)}</dir>`)
-    const ornament = ornamentOf(marks.ornament, n, ref)
+      controls.push(
+        `<dir ${own('text')} staff="${n}" ${ref} place="above">${escape(marks.text)}</dir>`,
+      )
+    const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}`)
     if (ornament) controls.push(ornament)
   }
 }

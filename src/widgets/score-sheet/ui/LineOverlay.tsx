@@ -32,6 +32,7 @@ import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
 import { LineLabels } from './LineLabels'
+import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
 import { StaffNames } from './StaffNames'
 
@@ -67,7 +68,9 @@ export function LineOverlay({
   field = null,
   fieldAnchor,
   onField,
+  marks,
 }: {
+  marks?: SheetMarks | undefined
   field?: SheetField | null | undefined
   fieldAnchor?: Ref<HTMLDivElement> | undefined
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
@@ -316,6 +319,7 @@ export function LineOverlay({
         edit={edit}
       />
       <StaffNames layout={layout} edit={edit} />
+      {marks ? <MarkTargets layout={layout} line={line} marks={marks} onField={onField} /> : null}
       {layout.measures.map((measure, index) => {
         const placed = line.bars[index]
         const chosenBy = placed ? choice(placed.start, { x: measure.x, y: -row }) : {}

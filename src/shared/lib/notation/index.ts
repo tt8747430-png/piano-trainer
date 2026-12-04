@@ -26,7 +26,14 @@ export {
 } from './types'
 export { NOTE_VALUES, ticksOf, TUPLET_COUNTS, tupletOf, valuesOf, type TupletCount } from './values'
 export { labelLead, lineLead, measureWidths } from './measure-widths'
-export { pedalId, scoreToMei, type NextLine, type PrintedName, type StaffLabels } from './mei'
+export {
+  markId,
+  pedalId,
+  scoreToMei,
+  type NextLine,
+  type PrintedName,
+  type StaffLabels,
+} from './mei'
 export { barStartOf, beamPlan } from './beams'
 export { barRange, beatGrid, snapRange, type BeatMark, type TickRange } from './beats'
 export { noteIds, notePlace } from './note-ids'

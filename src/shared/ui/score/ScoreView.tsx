@@ -51,6 +51,7 @@ export function ScoreView({
         readonly to: Tick
         readonly midi?: Midi | undefined
         readonly grace?: boolean | undefined
+        readonly mark?: string | undefined
       }
     | undefined
   children?: (layout: ScoreLayout) => ReactNode
@@ -102,10 +103,19 @@ export function ScoreView({
   const selectedTo = selected?.to
   const selectedKey = selected?.midi
   const selectedGrace = selected?.grace === true
+  const selectedMark = selected?.mark
+  useEffect(() => {
+    const element = host.current
+    if (!element || engraving.status !== 'ready' || selectedMark === undefined) return
+    const marked = element.querySelector(`[id="${selectedMark}"]`)
+    marked?.classList.add('note-chosen')
+    return () => marked?.classList.remove('note-chosen')
+  }, [engraving, selectedMark])
   useEffect(() => {
     const element = host.current
     if (
       !element ||
+      selectedMark !== undefined ||
       engraving.status !== 'ready' ||
       selectedFrom === undefined ||
       selectedTo === undefined
@@ -133,7 +143,7 @@ export function ScoreView({
     return () => {
       for (const each of marked) each.classList.remove('note-chosen')
     }
-  }, [engraving, selectedStaff, selectedFrom, selectedTo, selectedKey, selectedGrace])
+  }, [engraving, selectedStaff, selectedFrom, selectedTo, selectedKey, selectedGrace, selectedMark])
 
   const size =
     engraving.status === 'ready'

@@ -4,6 +4,7 @@ import type { Extent, ScoreLayout } from '../layout'
 import { headsOf } from './svg-heads'
 import { numbers } from './svg-glyphs'
 import { labelsOf } from './svg-labels'
+import { marksOf } from './svg-marks'
 import { signsOf } from './svg-signs'
 import { syllablesOf } from './svg-syllables'
 
@@ -92,6 +93,7 @@ export function layoutOf(
   const signs = signsOf(svg, space, inPx, staves, (index) => laid[index]?.notes ?? Infinity)
   const labels = labelsOf(svg, inPx, placed)
   const syllables = syllablesOf(svg, inPx)
+  const marks = marksOf(svg, space, inPx, staves.at(-1))
   return {
     width,
     height,
@@ -107,5 +109,6 @@ export function layoutOf(
     signs,
     labels,
     syllables,
+    marks,
   }
 }

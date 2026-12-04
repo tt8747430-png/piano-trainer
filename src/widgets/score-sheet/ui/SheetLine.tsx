@@ -1,5 +1,6 @@
 import { memo, useEffect, useEffectEvent, useRef, type Ref } from 'react'
 import { layerStaff, type Layer } from '@/features/score-editor'
+import { markId, pedalId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { beatGrid, type StaffId, type StaffLabels } from '@/shared/lib/notation'
 import { cn, useElementSize } from '@/shared/lib'
@@ -9,6 +10,7 @@ import { labelRow, labelScale, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
 import type { EditPrinted } from '../model/printed'
 import { LineOverlay } from './LineOverlay'
+import type { SheetMarks } from './MarkTargets'
 
 function topInSight(element: Element): boolean {
   const { top } = element.getBoundingClientRect()
@@ -60,7 +62,9 @@ export const SheetLine = memo(function SheetLine({
   fieldAnchor,
   onField,
   onEngraved,
+  marks,
 }: {
+  marks?: SheetMarks | undefined
   onEngraved?: ((height: number) => void) | undefined
   field?: SheetField | null
   fieldAnchor?: Ref<HTMLDivElement> | undefined
@@ -95,8 +99,23 @@ export const SheetLine = memo(function SheetLine({
   const holdsCaret = caret !== null
   const row = labelRow(chordNames, scale, print)
   const staff = layer === 'chords' ? null : layerStaff(layer)
+  const end = sheet.line.start + sheet.line.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
+  const mark = marks?.chosen
+  const markHere =
+    mark && mark.tick >= sheet.line.start && mark.tick < end
+      ? {
+          staff: layerStaff(mark.layer),
+          from: 0,
+          to: 0,
+          mark:
+            mark.kind === 'pedal'
+              ? pedalId(mark.tick - sheet.line.start)
+              : markId(layerStaff(mark.layer), mark.tick - sheet.line.start, mark.kind),
+        }
+      : undefined
   const selected =
-    staff === null
+    markHere ??
+    (staff === null
       ? undefined
       : selection
         ? {
@@ -106,7 +125,7 @@ export const SheetLine = memo(function SheetLine({
           }
         : caret === null
           ? undefined
-          : { staff, from: caret, to: caret + 1, midi: chordNote ?? undefined, grace }
+          : { staff, from: caret, to: caret + 1, midi: chordNote ?? undefined, grace })
   const held = useRef<boolean | null>(null)
   const reveal = useCanvasReveal()
   useEffect(() => {
@@ -173,6 +192,7 @@ export const SheetLine = memo(function SheetLine({
               field={field}
               fieldAnchor={fieldAnchor}
               onField={onField}
+              marks={marks}
             />
           </>
         )}

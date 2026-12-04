@@ -30,6 +30,7 @@ import { createLineSheets, untimed, type LineSheet } from '../model/line-sheets'
 import { lineMusic, oneLine } from '../model/line-music'
 import type { EditPrinted } from '../model/printed'
 import { LayerNames, useLayerName } from '../model/use-layer-name'
+import type { SheetMarks } from './MarkTargets'
 import { SheetLine } from './SheetLine'
 import { useHeadings } from './use-headings'
 
@@ -87,7 +88,9 @@ export function ScoreSheet({
   field = null,
   fieldAnchor,
   onField,
+  marks,
 }: {
+  marks?: SheetMarks | undefined
   field?: SheetField | null
   fieldAnchor?: Ref<HTMLDivElement> | undefined
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
@@ -221,6 +224,7 @@ export function ScoreSheet({
         justify={!across}
         onWrite={onWrite}
         onDrag={onDrag}
+        marks={marks}
         {...(scale === undefined ? {} : { scale })}
         print={print}
         onEngraved={onEngraved}
