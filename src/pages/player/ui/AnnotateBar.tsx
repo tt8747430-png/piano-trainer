@@ -53,9 +53,12 @@ export function AnnotateBar({
           />
         }
       >
-        {FACE[kind]}
+        {kind === 'dynamic' ? <i className="font-display">{FACE.dynamic}</i> : FACE[kind]}
       </PopoverTrigger>
-      <PopoverContent aria-label={t(`annotate.kind.${kind}`)} className="w-64 gap-2 p-2">
+      <PopoverContent
+        aria-label={t(`annotate.kind.${kind}`)}
+        className={kind === 'text' ? 'w-64 p-2' : 'w-max p-2'}
+      >
         {kind === 'text' ? (
           <form
             className="flex gap-2"
@@ -75,12 +78,17 @@ export function AnnotateBar({
             <Button type="submit">{t('annotate.add')}</Button>
           </form>
         ) : (
-          <div className="flex flex-wrap gap-1">
+          <div className="flex gap-1">
             {(kind === 'fingering'
               ? FINGERS.map((value): Choice => [value, { at, staff, kind, value }])
               : DYNAMICS.map((value): Choice => [value, { at, staff, kind: 'dynamic', value }])
             ).map(([value, made]) => (
-              <Button key={value} variant="outline" className="min-w-11" onClick={() => mark(made)}>
+              <Button
+                key={value}
+                variant="outline"
+                className="min-w-11 rounded-control"
+                onClick={() => mark(made)}
+              >
                 {value}
               </Button>
             ))}
@@ -95,15 +103,17 @@ export function AnnotateBar({
       className="card absolute inset-x-0 top-2 z-20 mx-auto flex w-fit max-w-full flex-wrap items-center justify-center gap-1 p-1 elevation-float"
     >
       {staves.length > 1 ? (
-        <Segmented
-          label={t('annotate.staff')}
-          value={staff}
-          options={staves.map((value, place) => ({
-            value,
-            label: t(place === 0 ? 'annotate.upper' : 'annotate.lower'),
-          }))}
-          onChange={setStaff}
-        />
+        <div className="w-max">
+          <Segmented
+            label={t('annotate.staff')}
+            value={staff}
+            options={staves.map((value, place) => ({
+              value,
+              label: t(place === 0 ? 'annotate.upper' : 'annotate.lower'),
+            }))}
+            onChange={setStaff}
+          />
+        </div>
       ) : null}
       {chooser('text')}
       {chooser('fingering')}
@@ -119,6 +129,7 @@ export function AnnotateBar({
           {FACE[kind]}
         </Button>
       ))}
+      <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
       <Button
         variant="tool"
         size="icon"
