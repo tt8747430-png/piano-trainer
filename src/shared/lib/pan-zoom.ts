@@ -10,7 +10,19 @@ export interface Size {
 }
 
 export const ZOOM = { least: 0.1, most: 4 } as const
-export const ZOOM_STEP = 1.25
+export const ZOOM_STOPS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const
+
+const STOP_SLACK = 0.005
+
+export function zoomStop(ratio: number, direction: 1 | -1): number {
+  const stops = direction > 0 ? ZOOM_STOPS : [...ZOOM_STOPS].reverse()
+  return stops.find((stop) => (stop - ratio) * direction > STOP_SLACK) ?? stops.at(-1) ?? 1
+}
+
+export const zoomEnds = (ratio: number) => ({
+  least: ratio <= ZOOM_STOPS[0] + STOP_SLACK,
+  most: ratio >= ZOOM_STOPS[5] - STOP_SLACK,
+})
 const FIT_MARGIN = 16
 const FIT_MOST = 1.5
 const KEPT_IN_SIGHT = 64

@@ -16,8 +16,8 @@ import {
   useElementSize,
   useLatestCallback,
   zoomAt,
-  ZOOM,
-  ZOOM_STEP,
+  zoomEnds,
+  zoomStop,
   type CanvasView,
 } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
@@ -55,6 +55,7 @@ export function PageCanvas({
   const bottom = covered?.bottom ?? 0
   const view = useRef<CanvasView>({ x: 0, y: 0, zoom: 1 })
   const [zoom, setZoom] = useState(1)
+  const [fitted, setFitted] = useState(1)
   const moved = useRef(false)
   const tools = use(SheetToolsContext)
   const host = use(CanvasZoomHost)
@@ -108,7 +109,9 @@ export function PageCanvas({
 
   const fit = useCallback(() => {
     if (screen.width <= 0 || sheet.width <= 0) return
-    show(fitWidth(sheet, column, screen, { right, line: tallestLine(content.current) }))
+    const whole = fitWidth(sheet, column, screen, { right, line: tallestLine(content.current) })
+    setFitted(whole.zoom)
+    show(whole)
     const line = revealed.current?.isConnected
       ? revealed.current
       : content.current?.querySelector('[data-slot="sheet-line"]')
@@ -129,33 +132,40 @@ export function PageCanvas({
     )
   }
 
-  const zoomStep = useLatestCallback(zoomBy)
-  const toActual = useLatestCallback(() => zoomBy(1 / view.current.zoom))
+  const ratio = zoom / fitted
+  const { least, most } = zoomEnds(ratio)
+  const zoomStep = useLatestCallback((direction: 1 | -1) =>
+    zoomBy((zoomStop(view.current.zoom / fitted, direction) * fitted) / view.current.zoom),
+  )
+  const toActual = useLatestCallback(() => {
+    moved.current = false
+    fit()
+  })
   useShortcuts(t('sheet.canvas.keys'), [
     {
       label: t('sheet.canvas.zoomIn'),
       combo: { code: 'Equal', mod: true },
       repeat: true,
-      run: () => (zoom >= ZOOM.most ? undefined : zoomStep(ZOOM_STEP)),
+      run: () => (most ? undefined : zoomStep(1)),
     },
     {
       label: t('sheet.canvas.zoomOut'),
       combo: { code: 'Minus', mod: true },
       repeat: true,
-      run: () => (zoom <= ZOOM.least ? undefined : zoomStep(1 / ZOOM_STEP)),
+      run: () => (least ? undefined : zoomStep(-1)),
     },
     { label: t('sheet.canvas.actual'), combo: { code: 'Digit0', mod: true }, run: toActual },
   ])
   useEffect(() => {
     host?.({
-      percent: Math.round(zoom * 100),
-      least: zoom <= ZOOM.least,
-      most: zoom >= ZOOM.most,
-      zoomIn: () => zoomStep(ZOOM_STEP),
-      zoomOut: () => zoomStep(1 / ZOOM_STEP),
+      percent: Math.round(ratio * 100),
+      least,
+      most,
+      zoomIn: () => zoomStep(1),
+      zoomOut: () => zoomStep(-1),
       actual: toActual,
     })
-  }, [host, zoom, zoomStep, toActual])
+  }, [host, ratio, least, most, zoomStep, toActual])
   useEffect(() => (host ? () => host(null) : undefined), [host])
   useEffect(() => {
     const element = viewport.current

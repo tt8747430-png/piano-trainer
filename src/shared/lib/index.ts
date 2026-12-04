@@ -150,7 +150,8 @@ export {
   reveal,
   zoomAt,
   ZOOM,
-  ZOOM_STEP,
+  zoomEnds,
+  zoomStop,
   type CanvasView,
   type Size,
 } from './pan-zoom'
