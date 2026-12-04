@@ -55,9 +55,8 @@ describe('the playhead (ADR 0096)', () => {
     expect(playheadX(layout, 72)).toBe((130 - lead + 200) / 2)
   })
 
-  it('spans the system, its highest staff’s top line to its lowest’s foot, wherever it stands', () => {
-    const reach = MARK.reach * space
-    expect(playheadSpan(layout)).toEqual({ top: 40 - reach, height: 120 + 2 * reach })
+  it('spans the system, its highest staff’s top line to its lowest’s bottom one, wherever it stands', () => {
+    expect(playheadSpan(layout)).toEqual({ top: 40, height: 120 })
   })
 })
 
