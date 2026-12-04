@@ -11,7 +11,7 @@ const blocks = ['First line', 'Second line', 'Third line'].map((text) => ({
 const gaps = () => [...document.querySelectorAll<HTMLElement>('[data-slot="page-gap"]')]
 
 describe('SheetPage', () => {
-  it('spreads its systems down a full page, each gap growing at most by the stretch (LilyPond’s ragged-bottom off)', () => {
+  it('spreads its systems down a full page, each gap growing at most by the stretch (LilyPond’s ragged-bottom off), the first page unnumbered', () => {
     render(<SheetPage number={1} filled gap={16} blocks={blocks} />)
     const page = screen.getByText('First line').closest('[data-slot="sheet-page"]')
     expect(page).toHaveStyle({ width: `${PAGE.width}px`, minHeight: `${PAGE.height}px` })
@@ -22,11 +22,12 @@ describe('SheetPage', () => {
         flexBasis: '16px',
         maxHeight: `${16 + PAGE_STRETCH}px`,
       })
-    expect(screen.getByText('1')).toBeInTheDocument()
+    expect(screen.queryByText('1')).not.toBeInTheDocument()
   })
 
-  it('leaves the last page ragged: its gaps as they are', () => {
+  it('leaves the last page ragged: its gaps as they are, its number at its head', () => {
     render(<SheetPage number={3} filled={false} gap={16} blocks={blocks} />)
     for (const gap of gaps()) expect(gap).toHaveStyle({ flexGrow: '0', flexBasis: '16px' })
+    expect(screen.getByText('3')).toBeInTheDocument()
   })
 })
