@@ -214,6 +214,43 @@ function carriedTo(draft: Draft, ref: MarkRef, to: Tick): Partial<Writable> | nu
   return Object.keys(carried).length === 0 ? null : carried
 }
 
+export const sameMark = (a: MarkRef, b: MarkRef): boolean =>
+  a.kind === b.kind && a.tick === b.tick && (a.kind === 'pedal' || a.layer === b.layer)
+
+function startsOf(notes: readonly DraftNote[], kind: string): Tick[] {
+  const articulation = articulationOf(kind)
+  const field = fieldOf(kind)
+  const onsets = [...new Set(notes.map((n) => n.startTick))].sort((a, b) => a - b)
+  const carries = (at: Tick, has: (marks: NoteMarks) => boolean) =>
+    notes.some((n) => n.startTick === at && n.marks !== undefined && has(n.marks))
+  if (kind === 'slur') return onsets.filter((at) => carries(at, (m) => Boolean(m.slurStart)))
+  if (kind === 'hairpin')
+    return onsets.filter((at) => carries(at, (m) => m.hairpin !== undefined && m.hairpin !== 'end'))
+  if (kind === 'octave')
+    return onsets.filter(
+      (at, i) =>
+        carries(at, (m) => m.octave !== undefined) &&
+        !octaveRun(notes, onsets[i - 1] ?? -1).has(at),
+    )
+  if (articulation)
+    return onsets.filter((at) =>
+      carries(at, (m) => m.articulations?.includes(articulation) === true),
+    )
+  if (field) return onsets.filter((at) => carries(at, (m) => m[field] !== undefined))
+  return []
+}
+
+export function marksLike(draft: Draft, ref: MarkRef): MarkRef[] {
+  if (ref.kind === 'pedal')
+    return draft.pedal
+      .filter((event) => event.kind === 'down')
+      .map((event) => ({ ...ref, tick: event.tick }))
+  const ticks = startsOf(notesOf(draft, ref.layer), ref.kind)
+  return ticks.length === 0
+    ? [ref]
+    : ticks.map((tick) => ({ layer: ref.layer, tick, kind: ref.kind }))
+}
+
 export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
   if (to === ref.tick || !movesAlong(ref.kind)) return draft
   if (ref.kind === 'pedal') return repedal(draft, ref.tick, to)

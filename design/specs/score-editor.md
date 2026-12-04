@@ -284,6 +284,11 @@ swing.
     rest, Ref p.833, `DRAG_INTERACTIONS.md` §1): the note or chord at the caret trades places with the one before or
     after it on its staff and voice, a rest counting as one (cut at the barline); each keeps its length, marks and
     words, the caret going with the chosen one, so pressing on walks it along. One Undo step. Listed in Shortcuts.
+25. **Several marks chosen at once** (built; Sibelius's multiple selection, `SELECTION.md` §1 and §3, and Select More on
+    a text or line, §4.2): ⌘-click (Ctrl on Windows) on a mark adds it to the chosen marks or takes it out, all in the
+    selection's colour; ⌘⇧A with a mark chosen chooses every mark of its kind on its staff (every pedal mark for the
+    pedal); Delete removes them all in one Undo step. Any other act goes back to the one mark first chosen, and the
+    ends' knobs show only while one line is chosen. Listed in Shortcuts.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

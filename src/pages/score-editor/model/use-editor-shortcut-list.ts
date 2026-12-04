@@ -63,6 +63,7 @@ export function useEditorShortcutList(): void {
     { label: t('shortcuts.swap'), shown: [mod, alt, '←', '→'] },
     { label: t('shortcuts.flip'), shown: keys('flip') },
     { label: t('shortcuts.copyTo'), shown: [alt, t('shortcuts.click')] },
+    { label: t('shortcuts.addMark'), shown: [mod, t('shortcuts.click')] },
     { label: t('shortcuts.delete'), shown: ['Backspace'] },
     { label: t('shortcuts.chord'), shown: keys('chord') },
     { label: t('shortcuts.lyrics'), shown: keys('lyrics') },

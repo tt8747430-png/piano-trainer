@@ -22,9 +22,11 @@ import {
   flipSlur,
   lineEndOf,
   markAnchor,
+  marksLike,
   markStep,
   moveMark,
   onsetNear,
+  sameMark,
   stretchMark,
   unmark,
   type MarkRef,
@@ -148,6 +150,7 @@ function graceEdited(state: EditorState, action: EditorAction): EditorState | nu
 
 export function reduce(state: EditorState, action: EditorAction): EditorState {
   if (action.type === 'chooseMark') {
+    if (action.more && state.mark) return withMore(state, action.mark)
     const placed = noted(
       { ...state, mark: null },
       {
@@ -156,9 +159,16 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
         layer: action.mark.layer,
       },
     )
-    return { ...placed, mark: action.mark }
+    return { ...placed, mark: action.mark, moreMarks: [] }
   }
   const mark = state.mark
+  if (
+    mark &&
+    state.moreMarks.length > 0 &&
+    action.type !== 'delete' &&
+    action.type !== 'selectMore'
+  )
+    return reduce({ ...state, moreMarks: [] }, action)
   if (!mark)
     return action.type === 'moveMark' ||
       action.type === 'stretchMark' ||
@@ -168,7 +178,16 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
       : noted(state, action)
   switch (action.type) {
     case 'delete':
-      return commit(state, unmark(state.draft, mark), { mark: null, struck: null })
+      return commit(state, [mark, ...state.moreMarks].reduce(unmark, state.draft), {
+        mark: null,
+        moreMarks: [],
+        struck: null,
+      })
+    case 'selectMore':
+      return {
+        ...state,
+        moreMarks: marksLike(state.draft, mark).filter((each) => !sameMark(each, mark)),
+      }
     case 'moveMark': {
       const joins = action.joins ?? false
       const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
@@ -232,6 +251,14 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     default:
       return noted({ ...state, mark: null }, action)
   }
+}
+
+function withMore(state: EditorState, added: MarkRef): EditorState {
+  const chosen = [...(state.mark ? [state.mark] : []), ...state.moreMarks]
+  const kept = chosen.filter((each) => !sameMark(each, added))
+  const all = kept.length < chosen.length ? kept : [...chosen, added]
+  const [first, ...rest] = all
+  return { ...state, mark: first ?? null, moreMarks: rest }
 }
 
 function markCopied(state: EditorState, mark: MarkRef, to: Tick): EditorState {
