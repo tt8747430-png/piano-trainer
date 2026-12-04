@@ -171,7 +171,7 @@ def phone_band(t):
     places = (('Song', 'Song', '{{verName}}', f'<div style="display: flex; flex-direction: column">{VERPANEL()}</div>', None),
               ('View', 'View', '{{viewName}}', VIEWPANEL(links=True, inset=False), None),
               ('Tr', 'Transpose', '{{hdKeyL}}', TRROWS(True), None),
-              ('Midi', 'MIDI keyboard', '', '', 'phMidiGo'))
+              ('Midi', 'MIDI keyboard', '{{selMidiV}}', '', 'phMidiGo'))
     modes = (f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">' + PHMODE('edit', '{{modePlayHref}}', '{{modeEditHref}}') + '</sc-if>'
              f'<sc-if value="{{{{notEditing}}}}" hint-placeholder-val="{{{{true}}}}">' + PHMODE('play', '{{modePlayHref}}', '{{modeEditHref}}') + '</sc-if>')
     t = t.replace('</main>', '</main>' + f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}"><div style="position: absolute; z-index: 30; left: 0; right: 0; top: 122px">{ACTS_P}</div></sc-if>'

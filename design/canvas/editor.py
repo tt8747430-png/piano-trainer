@@ -318,7 +318,7 @@ PH_PLACES = (('Song', 'Song', '{{verName}}', f'<div style="display: flex; flex-d
              ('View', 'View', '{{viewName}}', VIEWPANEL(links=True, inset=False), None),
              ('Tr', 'Transpose', '{{hdKeyL}}', '', 'openTr'), ('Inst', 'Instruments', '2', '', 'openInst'),
              ('Lay', 'Layout', 'A4', '', 'openLayout'), ('Cred', 'Credits', '', '', 'openCredits'),
-             ('Midi', 'MIDI keyboard', '', '', 'phMidiGo'))
+             ('Midi', 'MIDI keyboard', '{{selMidiV}}', '', 'phMidiGo'))
 PHLAYERS = lambda saved, rows=(), foot='', edit_href='Editor.dc.html', loss=(), pub=(): (PHMENU(PH_PLACES, 'Recordings.dc.html', PHMODE('edit', 'Player.dc.html', edit_href), head=saved, rows=(('Hist', 'Version history', '{{histAgoV}}', 'phHist'),) + tuple(rows), foot=foot, loss=loss, pub=pub, inst='openInst', song=(('Tr', 'Transpose', '{{hdKeyL}}', 'openTr'), ('Cred', 'Credits', '', 'openCredits'))) + PHHIST() + HDRPOPS(False, 0, 0, 0, phone=True) + THINGPAGE('creditsOn', 'phToMenu', 'Credits', ED_CREDITS, False)
                           + FSHEET('instOn', 'Instruments', INSTBODY(44), back='phToMenu') + FSHEET('pickInstOn', 'New instrument', ED_PICK, back='openInst')
                           + FSHEET('layoutOn', 'Layout', LAY_BODY, back='phToMenu') + FSHEET('trSheetOn', 'Transpose', TRROWS(True), back='phToMenu'))
