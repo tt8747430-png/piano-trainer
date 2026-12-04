@@ -29,7 +29,7 @@ TKS_SRC = r'''
 PLAYMINI = (f'<button type="button" aria-label="Play" onClick="{{{{r.play}}}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{{{r.pbg}}}}; color: {INK}; display: flex; align-items: center; justify-content: center">'
             + ICON(PLAY, 20) + '</button>')
 TKROW = (f'<div style="min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 4px 8px 12px; box-shadow: inset 0 -1px 0 {FILL}">{PLAYMINI}'
-         f'<a href="Take.dc.html" style="flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; color: {INK}; text-decoration: none"><span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{r.n}}}}</span><span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{r.d}}}}</span></a>'
+         f'<a href="Recording.dc.html" style="flex: 1; min-width: 0; min-height: 44px; display: flex; flex-direction: column; justify-content: center; color: {INK}; text-decoration: none"><span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{r.n}}}}</span><span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{r.d}}}}</span></a>'
          f'<button type="button" aria-label="Recording actions" onClick="{{{{r.more}}}}" style="flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center">{MORE}</button></div>')
 TKCHECK = (f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; margin: 0 10px; box-sizing: border-box; border-radius: 12px; border: 2px solid {{{{r.ckLine}}}}; background: {{{{r.ckBg}}}}; color: {SHEET}; display: flex; align-items: center; justify-content: center"><span style="display: flex; opacity: {{{{r.ckMark}}}}">{ICON(TICK, 14)}</span></span></sc-if>')
 TKHIT = f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" role="checkbox" aria-checked="{{{{r.on2}}}}" aria-label="{{{{r.n}}}}" onClick="{{{{r.tap}}}}" style="position: absolute; inset: 0; z-index: 1; border: 0; background: transparent"></button></sc-if>'
@@ -67,7 +67,7 @@ TKS_MORE = ROWMENU('moreOn', '{{moreT}}', [('action', 'Review', 'doReview'), ('a
 TKS_INTO = f'<div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden"><sc-for list="{{{{intoList}}}}" as="o" hint-placeholder-count="4"><button type="button" onClick="{{{{o.pick}}}}" style="width: 100%; min-height: 48px; border: 0; background: transparent; box-shadow: inset 0 -1px 0 {FILL}; color: {INK}; font: inherit; font-size: 16px; text-align: left; display: flex; align-items: center; padding: 0 16px"><span style="flex: 1">{{{{o.l}}}}</span><span style="color: {LINK}; font-weight: 700">{{{{o.mark}}}}</span></button></sc-for></div>'
 tksph = (IF('isList', TOP('Editor.dc.html', '{{pageT}}', TKSEL, 'Amazing Grace'), 'true') + IF('isReview', TOP('', 'Review your recording', '', 'Recordings', BACKB))
          + NARROW(IF('isList', TKLIST, 'true') + IF('isReview', REVIEW(340))) + TKSELBAR + TOASTS)
-TKROWL = (TKROW.replace('<a href="Take.dc.html" style="flex: 1;', '<button type="button" aria-current="{{r.cur}}" onClick="{{r.pick}}" style="flex: 1; border: 0; background: transparent; padding: 0; font: inherit; text-align: left;', 1)
+TKROWL = (TKROW.replace('<a href="Recording.dc.html" style="flex: 1;', '<button type="button" aria-current="{{r.cur}}" onClick="{{r.pick}}" style="flex: 1; border: 0; background: transparent; padding: 0; font: inherit; text-align: left;', 1)
           .replace('</span></a>', '</span></button>', 1).replace('padding: 8px 4px 8px 12px;', 'padding: 8px 4px 8px 12px; background: {{r.bg}};', 1).replace('background: {{r.pbg}}', 'background: {{r.pbgL}}', 1))
 assert TKROWL != TKROW and '</a>' not in TKROWL
 TKLISTL = (IF('some', f'<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 32px) / 3)), 1fr)); gap: 16px"><sc-for list="{{{{rows}}}}" as="r" hint-placeholder-count="3">{TKROWL.replace(f"box-shadow: inset 0 -1px 0 {FILL}", f"border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px {LINE}", 1)}</sc-for></div>', 'true'))
@@ -79,7 +79,7 @@ tkslm = (LTITLEBAR('{{pageT}}', TKSEL, 'EditorLaptop.dc.html') + SHOWSTATES()
          + IF('none', WIDE(EMPTY('none', MUSICN, 'No recordings yet', 'In the editor, press Record in MIDI keyboard, play, then Stop: each recording is kept here.'), 720))
          + TKSELBAR_L + TOASTL)
 TKS_MOREL = ROWMENU('moreOn', '{{moreT}}', [('action', 'Download', 'download'), ('action', 'Delete', 'del', RED)])
-phone('Takes', 'Recordings and Review your recording, phone', tksph, js(TKS_SRC), TKS_MORE + BSHEET('intoOn', 'Into', TKS_INTO))
-full_laptop('TakesLaptop', 'Recordings and Review your recording, laptop', tkslm, js(TKS_SRC),
+phone('Recordings', 'Recordings and Review your recording, phone', tksph, js(TKS_SRC), TKS_MORE + BSHEET('intoOn', 'Into', TKS_INTO))
+full_laptop('RecordingsLaptop', 'Recordings and Review your recording, laptop', tkslm, js(TKS_SRC),
             TKS_MOREL + POPOVER('intoOn', 'Into', TKS_INTO, 'right: 520px; bottom: 140px', 300))
 print('r59 takes ok')

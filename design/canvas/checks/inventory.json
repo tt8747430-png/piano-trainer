@@ -2165,13 +2165,13 @@
     "label": "Record"
    }
   ],
-  "Take": [
+  "Recording": [
    {
     "role": "alertdialog",
     "label": "{{keepT}}"
    }
   ],
-  "TakeLaptop": [
+  "RecordingLaptop": [
    {
     "role": "menu",
     "label": "Ana Popescu"
@@ -2181,7 +2181,7 @@
     "label": "{{keepT}}"
    }
   ],
-  "Takes": [
+  "Recordings": [
    {
     "role": "menu",
     "label": "{{moreT}}"
@@ -2191,7 +2191,7 @@
     "label": "Into"
    }
   ],
-  "TakesLaptop": [
+  "RecordingsLaptop": [
    {
     "role": "menu",
     "label": "{{moreT}}"

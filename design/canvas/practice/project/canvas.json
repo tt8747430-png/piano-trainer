@@ -101,7 +101,7 @@
       "is_interactive": true,
       "page": "songs"
     },
-    "Takes.dc.html": {
+    "Recordings.dc.html": {
       "x": 5830,
       "y": 300,
       "w": 450,
@@ -110,7 +110,7 @@
       "is_interactive": true,
       "page": "songs"
     },
-    "Take.dc.html": {
+    "Recording.dc.html": {
       "x": 6360,
       "y": 300,
       "w": 450,
@@ -218,7 +218,7 @@
       "is_interactive": true,
       "page": "songs"
     },
-    "TakesLaptop.dc.html": {
+    "RecordingsLaptop.dc.html": {
       "x": 24453,
       "y": 1720,
       "w": 2143,
@@ -227,7 +227,7 @@
       "is_interactive": true,
       "page": "songs"
     },
-    "TakeLaptop.dc.html": {
+    "RecordingLaptop.dc.html": {
       "x": 26676,
       "y": 1720,
       "w": 2143,
@@ -1362,8 +1362,8 @@
     "SongSettings.dc.html",
     "Editor.dc.html",
     "EditorDraft.dc.html",
-    "Takes.dc.html",
-    "Take.dc.html",
+    "Recordings.dc.html",
+    "Recording.dc.html",
     "SongsLaptop.dc.html",
     "AllSongsLaptop.dc.html",
     "ExploreLaptop.dc.html",
@@ -1375,8 +1375,8 @@
     "SongSettingsLaptop.dc.html",
     "EditorLaptop.dc.html",
     "EditorDraftLaptop.dc.html",
-    "TakesLaptop.dc.html",
-    "TakeLaptop.dc.html",
+    "RecordingsLaptop.dc.html",
+    "RecordingLaptop.dc.html",
     "Player.dc.html",
     "PlayerLoop.dc.html",
     "PlayerKeyboard.dc.html",

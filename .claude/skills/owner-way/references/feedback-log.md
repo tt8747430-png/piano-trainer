@@ -179,7 +179,7 @@ owner's, typos fixed.
 
 ### Recordings
 
-- **The recordings as drawn (the Takes board):** the list (Play in a quiet circle, the name to its page, length and
+- **The recordings as drawn (the Recordings board):** the list (Play in a quiet circle, the name to its page, length and
   tempo, ··· with Review, Download, Delete), its empty state, and Review your recording as its page with Back in the
   header: the take as notes, the roll with its split point, Quantize as one row of five (1/4 1/8 1/16 1/4t 1/8t, never 3
   + 2; a segmented control wraps five only past 20 characters, words, never values), Hide raw notes, Into ›, then
@@ -516,7 +516,7 @@ owner's, typos fixed.
   line ("LH: Octave, whole note · RH: Chord on every beat") takes two lines before an ellipsis, each hand's label bound
   to its first word; the favourite heart the library's red #B84A3E (rest #B4AAA0). Texture and Feel filters wait for the
   patterns to carry that data.
-- **A recording's playhead (2026-11-27):** the Take page's roll carries the one line, moving beat by beat from the bar
+- **A recording's playhead (2026-11-27):** the Recording page's roll carries the one line, moving beat by beat from the bar
   picked and followed sideways on a phone, with no words repeating it under it. Its bar strip is a real slider: the
   arrow keys, Home and End, saying its bar (WAI-ARIA APG, Slider). Never again: playback shown in words where the
   picture can show it.

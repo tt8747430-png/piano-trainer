@@ -218,7 +218,7 @@ DLI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="curre
 TKASK = ASK('keepOn', '{{keepT}}', 'All other bars will be permanently deleted.', 'Keep', 'doKeep')
 tkph = TOP('Editor.dc.html', 'Recording 3', IB('Download', DLI, 'download'), 'Amazing Grace') + NARROW(TKBODY) + TOASTS
 tklm = LTOP('EditorLaptop.dc.html', IB('Download', DLI, 'download'), 'Recording 3') + LCOL('<div style="padding-top: 24px; display: flex; flex-direction: column; gap: 16px">' + TKBODY_L.replace('Editor.dc.html', 'EditorLaptop.dc.html') + '</div>', 1180) + TOASTL
-detail('Take', 'A recording', js(TK_SRC), tkph, tklm, '', TKASK, TKASK, 'Songs')
+detail('Recording', 'A recording', js(TK_SRC), tkph, tklm, '', TKASK, TKASK, 'Songs')
 
 PV_SRC = r'''
     const S = (o) => set(o), V = __V__, open = st.open ?? true;

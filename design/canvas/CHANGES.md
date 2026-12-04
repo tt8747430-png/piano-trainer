@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-04 · RECBOARDS · the Takes and Take boards renamed Recordings and Recording (and their laptop boards), as the word on every screen; every link to them follows; takes.py is recordings.py · Recordings, RecordingsLaptop, Recording, RecordingLaptop, and the boards linking them · **pending**
 
 
 ## Changes

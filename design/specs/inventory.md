@@ -31,10 +31,10 @@ boards themselves; run it after a rebuild. A layer is named by its `aria-label` 
 | EditorLaptop | menu: Amazing Grace; menu: Export; menu: {{v.name}}; sheet or dialog: Rename version; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Export; sheet or dialog: Search for an act; sheet or dialog: Shortcuts; sheet or dialog: Credits; sheet or dialog: Go to bar |
 | EditorDraft | sheet or dialog: Versions; menu: {{v.name}}; sheet or dialog: View; sheet or dialog: Export; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Audio; sheet or dialog: Metronome; sheet or dialog: Playback speed; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: New instrument; sheet or dialog: Layout; sheet or dialog: Publishing history; question: Publish Amazing Grace?; question: Restore this version?; question: Discard changes? |
 | EditorDraftLaptop | menu: Amazing Grace; menu: Export; menu: {{v.name}}; sheet or dialog: Rename version; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Export; sheet or dialog: Search for an act; sheet or dialog: Shortcuts; sheet or dialog: Credits; sheet or dialog: Publishing history; question: Publish Amazing Grace?; question: Restore this version?; question: Discard changes? |
-| Takes | menu: {{moreT}}; sheet or dialog: Into |
-| TakesLaptop | menu: {{moreT}}; sheet or dialog: Into |
-| Take | question: {{keepT}} |
-| TakeLaptop | menu: Ana Popescu; question: {{keepT}} |
+| Recordings | menu: {{moreT}}; sheet or dialog: Into |
+| RecordingsLaptop | menu: {{moreT}}; sheet or dialog: Into |
+| Recording | question: {{keepT}} |
+| RecordingLaptop | menu: Ana Popescu; question: {{keepT}} |
 
 ### The Player
 
