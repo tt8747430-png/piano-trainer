@@ -29,7 +29,7 @@ export function PartToggle({
       aria-pressed={on}
       onClick={onPress}
       className={cn(
-        'grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill',
+        'grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill',
         on ? 'bg-foreground text-background' : 'text-foreground hover:bg-muted',
       )}
     >

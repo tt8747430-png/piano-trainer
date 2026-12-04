@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useFold } from '@/features/fold-section'
 import { trackOf, withTrack, type PlayerStaves, type TrackId } from '@/features/practice'
 import { cn } from '@/shared/lib'
-import { GroupSwitch, PanelFold, SoloIcon } from '@/shared/ui'
+import { PanelFold, SoloIcon, SwitchRow } from '@/shared/ui'
 import type { ScoreTrack } from '@/widgets/practice-player'
 import { PartGlyph, PartToggle } from './PartControls'
 
@@ -30,10 +30,11 @@ export function PartsFold({
   const first = parts[0]?.id
   return (
     <PanelFold icon={Piano} title={t('parts.title')} fold={fold}>
-      <GroupSwitch
+      <SwitchRow
         label={t('parts.all')}
         checked={inSight === parts.length}
         onCheckedChange={(on) => showOnly((id) => on || id === first)}
+        className="min-h-11 w-full text-base"
       />
       <div className="flex flex-col gap-2">
         {parts.map((part) => {
