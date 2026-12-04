@@ -120,6 +120,7 @@ export function PlayerLayout({
   share,
   status,
   display,
+  parts,
   playback,
   audio,
   moreActs = NO_ACTS_MORE,
@@ -163,6 +164,7 @@ export function PlayerLayout({
   share?: { readonly onSelect: () => void } | undefined
   status?: ReactNode
   display?: ReactNode
+  parts?: ReactNode
 }) {
   const { t } = useTranslation(['player', 'songs', 'settings', 'music', 'common'])
   const { practice } = player
@@ -436,6 +438,7 @@ export function PlayerLayout({
         onPick={(music) => setScoreView(settingsStore, { music })}
       />
       {display}
+      {parts}
     </>
   )
   const fold = () => onPanel('none')
