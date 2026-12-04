@@ -218,7 +218,7 @@ export {
   type TransportKeys,
 } from './Band'
 export { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './PhoneBand'
-export { PhonePage } from './PhonePage'
+export { PageSection, PhonePage } from './PhonePage'
 export { FormDialog } from './FormDialog'
 export { CheckedRows } from './CheckedRows'
 export { PHONE_MENU_RULE, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'

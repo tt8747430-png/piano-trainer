@@ -30,6 +30,7 @@ import {
   SheetContent,
   SheetTrigger,
   SwitchRow,
+  PageSection,
   PanelPopover,
 } from '@/shared/ui'
 
@@ -275,8 +276,7 @@ export function PianoKeysChoices({
   const { namedKeys } = useSettings(selectKeyboard)
   return (
     <div className="flex flex-col gap-6">
-      <section aria-label={t('pianoSheet.piano')} className="flex flex-col gap-2">
-        <h3 className="font-sans text-[0.9375rem] font-semibold">{t('pianoSheet.piano')}</h3>
+      <PageSection title={t('pianoSheet.piano')}>
         <CheckedRows<PianoKeysShown>
           label={t('pianoSheet.piano')}
           value={shown}
@@ -286,13 +286,8 @@ export function PianoKeysChoices({
           }))}
           onChange={onShown}
         />
-      </section>
-      <section
-        aria-label={t('pianoSheet.labels')}
-        data-setting="keyboard.namedKeys"
-        className="flex flex-col gap-2"
-      >
-        <h3 className="font-sans text-[0.9375rem] font-semibold">{t('pianoSheet.labels')}</h3>
+      </PageSection>
+      <PageSection title={t('pianoSheet.labels')} setting="keyboard.namedKeys">
         <CheckedRows
           label={t('pianoSheet.labels')}
           value={namedKeys}
@@ -302,7 +297,7 @@ export function PianoKeysChoices({
           }))}
           onChange={(each) => setKeyboard(store, { namedKeys: each })}
         />
-      </section>
+      </PageSection>
     </div>
   )
 }

@@ -7,8 +7,8 @@ import { useFold } from '@/features/fold-section'
 import { trackOf, withTrack, type PlayerStaves, type TrackId } from '@/features/practice'
 import { setSound, setStaffVolume } from '@/features/set-preference'
 import { ROOMS } from '@/shared/api/audio'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { PanelFold, Segmented, SoloIcon, VolumeSlider } from '@/shared/ui'
+import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { PageSection, PanelFold, Segmented, SoloIcon, VolumeSlider } from '@/shared/ui'
 import type { ScoreTrack } from '@/widgets/practice-player'
 import { PartGlyph, PartToggle } from './PartControls'
 
@@ -32,10 +32,7 @@ function AudioSection({
       {children}
     </PanelFold>
   ) : (
-    <section aria-label={title} className="flex flex-col gap-2">
-      <h3 className="font-sans text-[0.9375rem] font-semibold">{title}</h3>
-      {children}
-    </section>
+    <PageSection title={title}>{children}</PageSection>
   )
 }
 
@@ -69,6 +66,8 @@ export function AudioPanel({
         staves,
       ),
     )
+  const head = cn('flex items-center', laptop ? 'min-h-11' : 'min-h-12')
+  const name = cn('font-semibold', laptop ? 'text-[0.9375rem]' : 'text-base leading-5')
   return (
     <div className={laptop ? 'flex flex-col' : 'flex flex-col gap-6 pt-1'}>
       <AudioSection laptop={laptop} icon={AudioWaveform} title={t('audio.room')} fold={room}>
@@ -81,8 +80,8 @@ export function AudioPanel({
       </AudioSection>
       <AudioSection laptop={laptop} icon={Volume2} title={t('audio.volume')} fold={volume}>
         <div className={CARD}>
-          <div className="flex min-h-11 items-center">
-            <span className="flex-1 text-[0.9375rem] font-semibold">{t('audio.master')}</span>
+          <div className={head}>
+            <span className={cn('flex-1', name)}>{t('audio.master')}</span>
           </div>
           <VolumeSlider
             bare
@@ -94,11 +93,9 @@ export function AudioPanel({
         </div>
         {tracks.map((track) => (
           <div key={track.id} role="group" aria-label={track.label} className={CARD}>
-            <div className="flex min-h-11 items-center gap-1">
+            <div className={cn(head, 'gap-1')}>
               <PartGlyph id={track.id} />
-              <span className="min-w-0 flex-1 truncate text-[0.9375rem] font-semibold">
-                {track.label}
-              </span>
+              <span className={cn('min-w-0 flex-1 truncate', name)}>{track.label}</span>
               <PartToggle
                 label={t('audio.solo', { part: track.label })}
                 on={soloed(track.id)}

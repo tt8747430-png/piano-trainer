@@ -45,3 +45,20 @@ export function PhonePage({
     </Dialog>
   )
 }
+
+export function PageSection({
+  title,
+  setting,
+  children,
+}: {
+  title: string
+  setting?: string
+  children: ReactNode
+}) {
+  return (
+    <section aria-label={title} data-setting={setting} className="flex flex-col gap-2">
+      <h3 className="font-sans text-base leading-5 font-semibold">{title}</h3>
+      {children}
+    </section>
+  )
+}
