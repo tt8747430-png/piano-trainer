@@ -174,3 +174,59 @@ export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
     ),
   )
 }
+
+export type MarkEnd = 'start' | 'end'
+
+const STRETCHED = new Set<string>(['slur', 'hairpin', 'octave'])
+
+export const stretches = (kind: string): boolean => STRETCHED.has(kind)
+
+function lineEnd(notes: readonly DraftNote[], { kind, tick }: MarkRef): Tick | null {
+  if (kind === 'slur') return endAfter(notes, tick, (marks) => marks?.slurEnd === true)
+  if (kind === 'hairpin') return endAfter(notes, tick, (marks) => marks?.hairpin === 'end')
+  return [...octaveRun(notes, tick)].at(-1) ?? null
+}
+
+function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick) {
+  return (at: Tick, marks: Writable) => {
+    if (kind === 'slur') {
+      if (at === from) marks.slurStart = true
+      if (at === to) marks.slurEnd = true
+    }
+    if (kind === 'hairpin' && start?.hairpin && start.hairpin !== 'end') {
+      if (at === from) marks.hairpin = start.hairpin
+      if (at === to) marks.hairpin = 'end'
+    }
+    if (kind === 'octave' && start?.octave && at >= from && at <= to) marks.octave = start.octave
+  }
+}
+
+export function stretchMark(
+  draft: Draft,
+  ref: MarkRef,
+  end: MarkEnd,
+  to: Tick,
+): { readonly draft: Draft; readonly tick: Tick } {
+  const same = { draft, tick: ref.tick }
+  if (!stretches(ref.kind)) return same
+  const notes = notesOf(draft, ref.layer)
+  const last = lineEnd(notes, ref)
+  if (last === null || !notes.some((n) => n.startTick === to)) return same
+  const from = end === 'start' ? to : ref.tick
+  const until = end === 'end' ? to : last
+  if (from >= until || (from === ref.tick && until === last)) return same
+  const draw = drawn(notes.find((n) => n.startTick === ref.tick)?.marks, ref.kind, from, until)
+  const lifted = unmark(draft, ref)
+  const touched = (at: Tick) =>
+    ref.kind === 'octave' ? at >= from && at <= until : at === from || at === until
+  return {
+    draft: withNotes(
+      lifted,
+      ref.layer,
+      notesOf(lifted, ref.layer).map((n) =>
+        touched(n.startTick) ? remarked(n, (marks) => draw(n.startTick, marks)) : n,
+      ),
+    ),
+    tick: from,
+  }
+}

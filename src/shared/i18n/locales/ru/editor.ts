@@ -639,6 +639,8 @@ export const editor: LocaleResources['editor'] = {
     hidePiano: 'Скрыть фортепиано',
     showPiano: 'Показать фортепиано',
     markAt: '{{mark}}, такт {{bar}}',
+    markStart: '{{mark}}: начало',
+    markEnd: '{{mark}}: конец',
     mark: {
       dynamic: 'Динамика',
       expression: 'Выразительный знак',

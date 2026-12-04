@@ -58,7 +58,7 @@ export {
 export { NOTE_VALUES, takesDot, takesTuplet, valueOf, type ChosenValue } from './model/values'
 export { chosenNotes, fingeredAt, shownValue, spellNotes } from './model/chosen'
 export { hasMark, hasPedal, type MarkChoice } from './model/marks'
-export { movesAlong, type MarkRef } from './model/mark-edits'
+export { movesAlong, stretches, type MarkEnd, type MarkRef } from './model/mark-edits'
 export { singsHere, sungAt, sungFrom, sungNear, syllableAt, verseCount } from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
 export { transpose, type TransposeApplies } from './model/settings'

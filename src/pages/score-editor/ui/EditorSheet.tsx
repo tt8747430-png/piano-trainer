@@ -6,6 +6,7 @@ import {
   selectionSpan,
   tapsIn,
   type Layer,
+  type MarkEnd,
   type MarkRef,
 } from '@/features/score-editor'
 import type { Midi, Tick } from '@/shared/lib/music'
@@ -119,6 +120,8 @@ export function EditorSheet({
       chosen: mark,
       onChoose: (chosen: MarkRef) => dispatch({ type: 'chooseMark', mark: chosen }),
       onMove: (to: Tick, joins: boolean) => dispatch({ type: 'moveMark', to, joins }),
+      onStretch: (end: MarkEnd, to: Tick, joins: boolean) =>
+        dispatch({ type: 'stretchMark', end, to, joins }),
     }),
     [mark, dispatch],
   )

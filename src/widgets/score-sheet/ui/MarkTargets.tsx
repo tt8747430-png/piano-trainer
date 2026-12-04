@@ -1,6 +1,13 @@
 import { Fragment, useRef, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { movesAlong, staffLayer, type Layer, type MarkRef } from '@/features/score-editor'
+import {
+  movesAlong,
+  staffLayer,
+  stretches,
+  type Layer,
+  type MarkEnd,
+  type MarkRef,
+} from '@/features/score-editor'
 import { ARTICULATIONS, barNumber, type Tick } from '@/shared/lib/music'
 import type { Marked, ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
@@ -11,10 +18,22 @@ export interface SheetMarks {
   readonly chosen: MarkRef | null
   readonly onChoose: (mark: MarkRef) => void
   readonly onMove: (to: Tick, joins: boolean) => void
+  readonly onStretch: (end: MarkEnd, to: Tick, joins: boolean) => void
 }
 
 const REACH = 6
 const SLIP = 8
+const GRIP = 44
+const KNOB = 10
+
+type Stretch = {
+  readonly mark: Marked
+  readonly end: MarkEnd
+  readonly x: number
+  readonly zoom: number
+  readonly at: Tick | undefined
+  readonly joins: boolean
+}
 
 type Held = {
   readonly mark: Marked
@@ -45,6 +64,7 @@ export function MarkTargets({
 }) {
   const { t } = useTranslation('editor')
   const held = useRef<Held | null>(null)
+  const stretching = useRef<Stretch | null>(null)
   const nameOf = (kind: string) => {
     const articulation = articulationOf(kind)
     if (articulation) return t(`marks.${articulation}`)
@@ -118,6 +138,33 @@ export function MarkTargets({
   const up = () => {
     held.current = null
   }
+  const edgeOf = (mark: Marked, end: MarkEnd) => (end === 'start' ? mark.left : mark.right)
+  const grab = (mark: Marked, end: MarkEnd) => (event: PointerEvent<HTMLSpanElement>) => {
+    if (event.button !== 0) return
+    event.stopPropagation()
+    const box = event.currentTarget.getBoundingClientRect()
+    const laid = event.currentTarget.offsetWidth
+    event.currentTarget.setPointerCapture(event.pointerId)
+    stretching.current = {
+      mark,
+      end,
+      x: event.clientX,
+      zoom: laid > 0 && box.width > 0 ? box.width / laid : 1,
+      at: nearest(mark, edgeOf(mark, end)),
+      joins: false,
+    }
+  }
+  const stretch = (event: PointerEvent<HTMLSpanElement>) => {
+    const now = stretching.current
+    if (!now) return
+    const tick = nearest(now.mark, edgeOf(now.mark, now.end) + (event.clientX - now.x) / now.zoom)
+    if (tick === undefined || tick === now.at) return
+    marks.onStretch(now.end, line.start + tick, now.joins)
+    stretching.current = { ...now, at: tick, joins: true }
+  }
+  const release = () => {
+    stretching.current = null
+  }
   const openText = (mark: Marked) => () => {
     if (mark.kind === 'text')
       onField?.({ kind: 'text' }, line.start + mark.tick, staffLayer(mark.staff))
@@ -153,9 +200,45 @@ export function MarkTargets({
         }}
       />
     )
+    const grips =
+      chosen && stretches(mark.kind)
+        ? (['start', 'end'] as const).map((end) => {
+            const label = t(end === 'start' ? 'printed.markStart' : 'printed.markEnd', {
+              mark: nameOf(mark.kind),
+            })
+            return (
+              <span
+                key={end}
+                role="presentation"
+                title={label}
+                aria-label={label}
+                data-slot="mark-end"
+                onPointerDown={grab(mark, end)}
+                onPointerMove={stretch}
+                onPointerUp={release}
+                onPointerCancel={release}
+                onClick={(event) => event.stopPropagation()}
+                className="absolute z-40 grid cursor-ew-resize touch-none place-items-center"
+                style={{
+                  left: edgeOf(mark, end) - GRIP / 2,
+                  top: (mark.ends?.[end] ?? (mark.top + mark.bottom) / 2) - GRIP / 2,
+                  width: GRIP,
+                  height: GRIP,
+                }}
+              >
+                <span
+                  aria-hidden
+                  className="rounded-pill bg-ring ring-2 ring-background"
+                  style={{ width: KNOB, height: KNOB }}
+                />
+              </span>
+            )
+          })
+        : null
     return (
       <Fragment key={mark.id}>
         {mark.kind === 'tempo' ? edit({ kind: 'tempoChange' }, target) : target}
+        {grips}
       </Fragment>
     )
   })

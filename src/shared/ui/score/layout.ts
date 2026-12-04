@@ -69,6 +69,7 @@ export interface Marked extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
   readonly kind: string
+  readonly ends?: { readonly start: number; readonly end: number }
 }
 
 export interface StaffLabel extends Extent {

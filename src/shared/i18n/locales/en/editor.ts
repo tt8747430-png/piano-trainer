@@ -633,6 +633,8 @@ export const editor = {
     hidePiano: 'Hide piano',
     showPiano: 'Show piano',
     markAt: '{{mark}}, bar {{bar}}',
+    markStart: '{{mark}} start',
+    markEnd: '{{mark}} end',
     mark: {
       dynamic: 'Dynamic',
       expression: 'Expression',

@@ -191,7 +191,11 @@ swing.
    tempo change its Tempo change picker (a single click only chooses it, so it still drags); a tap on fingering opens
    the fingering field. A Roman numeral is read from the chord under it, so it has no field: it is chosen, moved and
    deleted as any mark. A chosen mark's words and lines take the selection's colour too.
-5. **A slur's, hairpin's or octave line's ends dragged** to another note of the staff.
+5. **A slur's, hairpin's or octave line's ends dragged** to another note of the staff (built; Dorico's slur and hairpin
+   handles in Engrave, done here on the notes): a chosen line wears a ring-coloured knob at each drawn end (read from
+   its ink, so a slur's knob sits on its tip), 44 to touch, named "Slur start" and "Slur end"; dragged, the end goes to
+   the nearest note of its staff, never past the other end; the line redrawn keeps its form (a crescendo stays one, an
+   8va stays 8va); one Undo step for the drag.
 6. **Touch:** two fingers tapped undo, three redo (Flat's doubleTapUndo, tripleTapRedo); a held mark drags as the mouse.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes

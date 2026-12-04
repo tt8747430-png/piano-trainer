@@ -24,6 +24,30 @@ function wordsOf(text: Element): Extent | null {
   return { ...box, left: box.left - shift, right: box.right - shift }
 }
 
+function pointsOf(group: Element): readonly (readonly [number, number])[] {
+  return [...group.querySelectorAll('path, polyline, polygon')].flatMap((path) => {
+    const values = numbers(path.getAttribute(path.tagName === 'path' ? 'd' : 'points'))
+    return values.flatMap((x, i): (readonly [number, number])[] => {
+      const y = values[i + 1]
+      return i % 2 === 0 && y !== undefined ? [[x, y]] : []
+    })
+  })
+}
+
+function heightAt(points: readonly (readonly [number, number])[], x: number): number | undefined {
+  const near = points.filter(([at]) => Math.abs(at - x) < 1)
+  return near.length === 0 ? undefined : near.reduce((sum, [, y]) => sum + y, 0) / near.length
+}
+
+function endsOf(group: Element): { readonly start: number; readonly end: number } | null {
+  const points = pointsOf(group)
+  if (points.length === 0) return null
+  const xs = points.map(([x]) => x)
+  const start = heightAt(points, Math.min(...xs))
+  const end = heightAt(points, Math.max(...xs))
+  return start === undefined || end === undefined ? null : { start, end }
+}
+
 function boxOf(group: Element, space: number): Extent | null {
   return union([
     ...[...group.querySelectorAll('use')].map((use) => glyphBox(use, space)),
@@ -46,6 +70,18 @@ export function marksOf(
     const kind = pedal ? 'pedal' : parts.slice(3).join('-')
     const box = boxOf(group, space)
     if (!isStaffId(staff) || Number.isNaN(tick) || !kind || !box) return []
-    return [{ id: group.id, staff, tick, kind, ...at(box) }]
+    const placed = at(box)
+    const ends = endsOf(group)
+    const heightOf = (y: number) => at({ left: box.left, right: box.left, top: y, bottom: y }).top
+    return [
+      {
+        id: group.id,
+        staff,
+        tick,
+        kind,
+        ...placed,
+        ...(ends ? { ends: { start: heightOf(ends.start), end: heightOf(ends.end) } } : {}),
+      },
+    ]
   })
 }

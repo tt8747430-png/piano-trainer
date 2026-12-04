@@ -17,7 +17,7 @@ import { editedInVoice } from './voices'
 import { lineOver, lineSpan } from './lines'
 import { setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
-import { moveMark, unmark } from './mark-edits'
+import { moveMark, stretchMark, unmark } from './mark-edits'
 import {
   backFrom,
   deleteNotes,
@@ -146,7 +146,10 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     return { ...placed, mark: action.mark }
   }
   const mark = state.mark
-  if (!mark) return action.type === 'moveMark' ? state : noted(state, action)
+  if (!mark)
+    return action.type === 'moveMark' || action.type === 'stretchMark'
+      ? state
+      : noted(state, action)
   switch (action.type) {
     case 'delete':
       return commit(state, unmark(state.draft, mark), { mark: null, struck: null })
@@ -157,6 +160,21 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
         state,
         draft,
         { mark: { ...mark, tick: action.to }, caret: action.to, layer: mark.layer, struck: null },
+        action.joins ?? false,
+      )
+    }
+    case 'stretchMark': {
+      const stretched = stretchMark(state.draft, mark, action.end, action.to)
+      if (stretched.draft === state.draft) return state
+      return commit(
+        state,
+        stretched.draft,
+        {
+          mark: { ...mark, tick: stretched.tick },
+          caret: action.to,
+          layer: mark.layer,
+          struck: null,
+        },
         action.joins ?? false,
       )
     }
@@ -532,6 +550,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return undone(state, action.type)
     case 'chooseMark':
     case 'moveMark':
+    case 'stretchMark':
       return state
   }
 }
