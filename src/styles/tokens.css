@@ -104,7 +104,7 @@
   --on-band-soft: rgb(254 253 251 / 0.72);
   --on-band-ring: rgb(254 253 251 / 0.55);
   --bar-on: var(--p-rust);
-  --rail-chosen: #eee2cf;
+  --rail-chosen: var(--p-yellow-wash);
   --toast-action: var(--p-honey);
   --played: var(--p-copper);
   --practised-day: var(--p-ember);

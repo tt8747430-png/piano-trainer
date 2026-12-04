@@ -217,7 +217,7 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
     const SEGT = (opts, cur, pick) => opts.map((l) => ({ l, on: l === cur, bg: l === cur ? '#FEFDFB' : 'transparent', sh: l === cur ? '0 1px 2px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.08)' : 'none', fw: l === cur ? 600 : 500, pick: () => pick(l) }));
     // the Genos's panel, its lamps: on (chosen), flashing (next), available, off (no data)
     const ar = st.ar || { acmp: true, sync: false, syncStop: false, autoFill: true, ots: false, main: null, next: null, intro: null, ending: null, fade: false };
-    const lamp = (on, next) => ({ on: !!on, bg: on ? '#EEE2CF' : '#FEFDFB', fg: '#332921', ring: on ? '0 0 0 1.5px #332921' : next ? '0 0 0 1.5px #B98A32' : '0 0 0 1px #DAD1C8' });
+    const lamp = (on, next) => ({ on: !!on, bg: on ? '#F6E7C8' : '#FEFDFB', fg: '#332921', ring: on ? '0 0 0 1.5px #332921' : next ? '0 0 0 1.5px #B98A32' : '0 0 0 1px #DAD1C8' });
     const arSet = (o) => set({ ar: { ...ar, ...o } });
     // the dock's Key rewrites the chart in the new key (each chord's root and bass moved by the same step)
     const KEYS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], k = st.key ?? 0, reps = st.reps ?? 3, PC = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -260,7 +260,7 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
     const setP = (k, o) => set({ lay: { ...LAY, [k]: { ...LAY[k], ...o } }, sheet: st.sheet });
     const gP = LAY.genos;
     const sheetsL = st.sheetName || 'My verse and chorus';
-    const RAIL77 = st.rail77 ?? 'Ch', rp = (k) => ({ ['rail' + k + 'On']: RAIL77 === k, ['rail' + k + 'Bg']: RAIL77 === k ? '#EEE2CF' : 'transparent', ['rail' + k + 'W']: RAIL77 === k ? 600 : 500, ['pick' + k]: () => set({ rail77: RAIL77 === k ? 'none' : k }) });
+    const RAIL77 = st.rail77 ?? 'Ch', rp = (k) => ({ ['rail' + k + 'On']: RAIL77 === k, ['rail' + k + 'Bg']: RAIL77 === k ? '#F6E7C8' : 'transparent', ['rail' + k + 'W']: RAIL77 === k ? 600 : 500, ['pick' + k]: () => set({ rail77: RAIL77 === k ? 'none' : k }) });
     const dev = st.alone ? STY[s] : 'Genos', MAINL = (st.ar || {}).main;
     const cpKeys = st.cpKeys ?? true;
     const READ = (v) => { const m = /^\s*([A-Ga-g])([#b♯♭]?)(m|maj7|maj9|m7|m9|m6|7|6|9|11|13|sus2|sus4|dim7|dim|°|aug|\+|add9|m7b5|m7♭5|ø)?(\/[A-Ga-g][#b♯♭]?)?\s*$/.exec(v); if (!m) return null; const acc = (a) => a === '#' ? '♯' : a === 'b' ? '♭' : a; return m[1].toUpperCase() + acc(m[2]) + (m[3] || '') + (m[4] ? '/' + m[4][1].toUpperCase() + acc(m[4].slice(2)) : ''); };
