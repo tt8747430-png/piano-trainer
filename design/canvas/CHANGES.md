@@ -8,11 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-04 · RAILWASH · the rail's chosen tile and the Genos lamp chosen are the honey wash #F6E7C8, as R74's "the rail's active entry honey-tinted" and the Player's and editor's rails (the Chord player had drifted to #EEE2CF, and the app's `--rail-chosen` with it) · ChordPlayer, ChordPlayerLaptop · **pending**
-
 
 
 ## Changes
+
+- 2026-12-04 · 9fa57a37 · the rail's chosen tile and the Genos lamp chosen are the honey wash #F6E7C8, as R74's "the rail's active entry honey-tinted" and the Player's and editor's rails (the Chord player had drifted to #EEE2CF, and the app's `--rail-chosen` with it) · ChordPlayer, ChordPlayerLaptop · v977
 
 - 2026-12-04 · b02aace5 · Connect a Bluetooth MIDI keyboard is a page of Settings (Back to MIDI keyboard, the six steps in one card), as its chevron says; the sheet and the popover that ran off the window gone · Settings, SettingsLaptop · v976
 
