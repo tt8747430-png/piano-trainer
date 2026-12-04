@@ -33,7 +33,7 @@ import {
   type SingleStaff,
   type StaffId,
 } from './types'
-import { barStartOf, beamPlan } from './beams'
+import { barStartOf, beamedStems, beamPlan } from './beams'
 import { ticksOf } from './values'
 
 export const pedalId = (tick: number): string => `ped-${tick}`
@@ -410,7 +410,7 @@ class Writer {
     const closes = (groups: readonly (readonly number[])[], index: number) =>
       groups.some((group) => group.at(-1) === index)
     const paired = tremoloPairs(events)
-    return events
+    return beamedStems(events, beams)
       .map((event, index) => {
         const pair = paired.get(index) ?? paired.get(index - 1)
         const as = pair ? { ...event, duration: pair.duration } : event

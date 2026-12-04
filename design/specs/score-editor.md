@@ -296,9 +296,10 @@ swing.
     step. A click on the ending still opens Barlines and repeats.
 27. **⇧X flips a note's stem** (Sibelius's X on a note, `DRAG_INTERACTIONS.md` §3 N7: "Use X to flip"): with notes chosen,
     or the note at the caret, ⇧X turns each chord's stem to the side opposite the one drawn (voice 2 down, voice 1 up
-    beside it, else by the clef's middle line); pressed again, the stem goes back to its own side. The side is kept with
-    the music, saved and written to MusicXML as `<stem>`; a chosen slur is flipped by the same key (item 22). One Undo
-    step.
+    beside it, else by the clef's middle line); pressed again, the stem goes back to its own side. A note under a beam
+    turns the whole beam, judged by all its notes, from any of them (Sibelius: "flip one note … the beam", Ref p.461),
+    and the engraving gives a beam the side set on its first note that has one. The side is kept with the music, saved
+    and written to MusicXML as `<stem>`; a chosen slur is flipped by the same key (item 22). One Undo step.
 28. **⇧X flips a chosen articulation** (Sibelius's X on articulations, Ref p.479): with a staccato, staccatissimo,
     accent, tenuto, portato or marcato chosen on the score, ⇧X moves the note's articulations to the other side of the
     note, read from where they are drawn; kept with the music (MEI `place`, MusicXML `placement`) and gone with the last

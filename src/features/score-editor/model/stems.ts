@@ -1,10 +1,20 @@
-import { LETTERS, ON_THE_NOTE, topLineStep, writtenShift, type StemSide } from '@/shared/lib/music'
+import {
+  barTicks,
+  LETTERS,
+  ON_THE_NOTE,
+  TICKS_PER_BEAT,
+  topLineStep,
+  writtenShift,
+  type StemSide,
+  type Tick,
+} from '@/shared/lib/music'
+import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes } from './chosen'
 import { clefAt } from './clefs'
 import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import type { EditorState } from './state'
-import { barAt } from './timeline'
+import { barAt, meterAt } from './timeline'
 
 const staffStep = (n: DraftNote): number => {
   const midi = n.midi + writtenShift(n.marks)
@@ -28,24 +38,57 @@ function drawnStem(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]):
   return Math.max(...steps) - middle >= middle - Math.min(...steps) ? 'down' : 'up'
 }
 
-const voiceOf = (n: DraftNote): string => `${n.startTick} ${n.voice ?? 1}`
+const voiceOf = (n: DraftNote): number => n.voice ?? 1
+
+function beamOf(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): DraftNote[] {
+  const first = group[0]
+  if (!first || first.durationTicks >= TICKS_PER_BEAT) return [...group]
+  const bar = barAt(draft, first.startTick)
+  const end = bar.start + bar.bar.ticks
+  const meter = meterAt(draft, first.startTick)
+  const from = end - barTicks(meter)
+  const voiced = notesOf(draft, layer).filter(
+    (n) => voiceOf(n) === voiceOf(first) && n.startTick >= bar.start && n.startTick < end,
+  )
+  const lengthAt = (tick: Tick) =>
+    Math.max(...voiced.filter((n) => n.startTick === tick).map((n) => n.durationTicks))
+  const starts = [...new Set(voiced.map((n) => n.startTick))].sort((a, b) => a - b)
+  const short = (tick: Tick) => lengthAt(tick) < TICKS_PER_BEAT
+  const at = starts.indexOf(first.startTick)
+  const group0 = beamGroupAt(meter, first.startTick - from)
+  const joins = (a: Tick, b: Tick) =>
+    a + lengthAt(a) === b && short(a) && short(b) && beamGroupAt(meter, b - from) === group0
+  let left = at
+  while (left > 0 && joins(starts[left - 1] ?? 0, starts[left] ?? 0)) left -= 1
+  let right = at
+  while (right < starts.length - 1 && joins(starts[right] ?? 0, starts[right + 1] ?? 0)) right += 1
+  const run = starts.slice(left, right + 1)
+  const beat = (tick: Tick) => Math.floor((tick - from) / TICKS_PER_BEAT)
+  const kept = run.some((tick) => lengthAt(tick) < TICKS_PER_BEAT / 2)
+    ? run.filter((tick) => beat(tick) === beat(first.startTick))
+    : run
+  return kept.length > 1 ? voiced.filter((n) => kept.includes(n.startTick)) : [...group]
+}
 
 export function flipStems(draft: Draft, layer: NoteLayer, where: Where): Draft {
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
-  const flipped = new Map<string, StemSide | null>()
-  for (const place of new Set(taken.map(voiceOf))) {
-    const group = taken.filter((n) => voiceOf(n) === place)
-    const set = group.find((n) => n.marks?.stem)?.marks?.stem
-    flipped.set(place, set ? null : drawnStem(draft, layer, group) === 'up' ? 'down' : 'up')
+  const flipped = new Map<DraftNote, StemSide | null>()
+  for (const place of new Set(taken.map((n) => `${n.startTick} ${voiceOf(n)}`))) {
+    const group = taken.filter((n) => `${n.startTick} ${voiceOf(n)}` === place)
+    if (group.some((n) => flipped.has(n))) continue
+    const beam = beamOf(draft, layer, group)
+    const set = beam.find((n) => n.marks?.stem)?.marks?.stem
+    const side = set ? null : drawnStem(draft, layer, beam) === 'up' ? 'down' : 'up'
+    for (const n of beam) flipped.set(n, side)
   }
   return withNotes(
     draft,
     layer,
     notes.map((n) => {
-      if (!taken.includes(n)) return n
-      const stem = flipped.get(voiceOf(n))
+      if (!flipped.has(n)) return n
+      const stem = flipped.get(n)
       const { stem: _was, ...rest } = n.marks ?? {}
       const marks = stem ? { ...rest, stem } : rest
       const { marks: _old, ...plain } = n

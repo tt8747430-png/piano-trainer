@@ -23,6 +23,7 @@ import {
 } from '@/shared/lib/music'
 import {
   barStartOf,
+  beamedStems,
   beamPlan,
   clefIn,
   isSingleStaff,
@@ -518,7 +519,7 @@ class PartWriter {
       }
     }
     let at = measure.startTick
-    events.forEach((event, index) => {
+    beamedStems(events, beams).forEach((event, index) => {
       const length = ticksOf(event.duration, this.score.meter)
       while (harmonies[0] && harmonies[0].tick < event.tick + length) {
         const chord = harmonies.shift()

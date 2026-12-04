@@ -1,10 +1,13 @@
 import {
+  beatsPerBar,
   groupTicks,
   isCompound,
   meterBeats,
   meterOf,
   TICKS_PER_BEAT,
+  timeSignature,
   type Meter,
+  type StemSide,
   type Tick,
   type TimeSignature,
 } from '@/shared/lib/music'
@@ -88,6 +91,27 @@ export function beamPlan(
     beams: [...beams, ...tupletBeams].filter((beam) => beam.length > 1).sort(order),
     tuplets,
   }
+}
+
+export const beamGroupAt = (meter: Meter, tick: Tick): number =>
+  groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter), meter), tick)
+
+export function beamedStems(
+  events: readonly ScoreEvent[],
+  beams: readonly (readonly number[])[],
+): readonly ScoreEvent[] {
+  const sides = new Map<number, StemSide>()
+  for (const beam of beams) {
+    const first = beam
+      .map((index) => events[index])
+      .find((event) => event?.kind === 'notes' && event.marks?.stem)
+    const side = first?.kind === 'notes' ? first.marks?.stem : undefined
+    if (side) for (const index of beam) sides.set(index, side)
+  }
+  return events.map((event, index) => {
+    const stem = sides.get(index)
+    return stem && event.kind === 'notes' ? { ...event, marks: { ...event.marks, stem } } : event
+  })
 }
 
 export const barStartOf = (
