@@ -90,6 +90,7 @@ export function ScoreSheet({
   onChordMove,
   onSyllableMove,
   onClefMove,
+  onSectionMove,
   field = null,
   fieldAnchor,
   onField,
@@ -108,6 +109,7 @@ export function ScoreSheet({
   onChordMove?: (from: Tick, to: Tick, joins: boolean) => boolean
   onSyllableMove?: (verse: number, from: Tick, to: Tick, joins: boolean) => boolean
   onClefMove?: (staff: StaffId, from: number, to: number, joins: boolean) => boolean
+  onSectionMove?: (section: number, to: number, joins: boolean) => boolean
   draft: Draft
   caret: Tick | null
   playhead?: { readonly tick: Tick; readonly clock: () => Tick | null } | null
@@ -241,6 +243,7 @@ export function ScoreSheet({
         onChordMove={onChordMove}
         onSyllableMove={onSyllableMove}
         onClefMove={onClefMove}
+        onSectionMove={onSectionMove}
         gap={gap}
         marks={marks}
         {...(scale === undefined ? {} : { scale })}

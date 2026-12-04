@@ -241,6 +241,11 @@ swing.
     on the score, ⌥← and ⌥→ move it to the previous or next note of its staff, as the drag does; ⌥⇧← and ⌥⇧→ draw a
     chosen slur, hairpin or octave line's end back or on by one note, never past its start. Each press is one Undo
     step. With no mark chosen ⌥⇧← ⌥⇧→ still shorten and lengthen the note. Listed in Shortcuts.
+15. **A section's start dragged to another bar** (built; Sibelius's rehearsal mark snapped to the barlines,
+    `DRAG_INTERACTIONS.md` §5 T5): a section's printed name ("Verse 2"), after the first, drags past 8 to the bar
+    under the pointer on its line, never onto the section before's start or the next's; the bars it leaves join the
+    section before, and the system break where it stood stays, as Join with the previous section keeps it. A tap
+    still opens the section's menu, and no menu opens after a drag. One Undo step.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

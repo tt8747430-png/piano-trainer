@@ -92,6 +92,7 @@ export function LineOverlay({
   onChordMove,
   onSyllableMove,
   onClefMove,
+  onSectionMove,
   gap,
   field = null,
   fieldAnchor,
@@ -112,6 +113,7 @@ export function LineOverlay({
   onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
+  onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
   gap: number
   layout: ScoreLayout
   music: TimedMusic
@@ -427,6 +429,8 @@ export function LineOverlay({
         layout={layout}
         music={music}
         labels={line.labels}
+        bars={line.bars.map((placed) => placed.index)}
+        onSectionMove={onSectionMove}
         headings={headings}
         chordNames={chordNames}
         row={row}

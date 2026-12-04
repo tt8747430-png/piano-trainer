@@ -41,7 +41,7 @@ import {
   writeRest,
 } from './notes'
 import { setTime } from './meters'
-import { joinSection, setSectionKey, setSectionKind } from './sections'
+import { joinSection, moveSection, setSectionKey, setSectionKind } from './sections'
 import {
   addStaff,
   moveStaff,
@@ -560,6 +560,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return commit(state, setSectionKind(draft, action.section, action.kind))
     case 'joinSection':
       return commit(state, joinSection(draft, action.section))
+    case 'moveSection': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = moveSection(before, action.section, action.to)
+      if (moved === before && !joins) return state
+      return commit(state, moved, { struck: null }, joins)
+    }
     case 'sectionKey': {
       const section = barsOf(draft)[action.bar]?.section ?? 0
       return commit(state, setSectionKey(draft, section, action.key))

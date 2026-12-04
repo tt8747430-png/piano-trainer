@@ -183,6 +183,12 @@ export type EditorAction =
     }
   | { readonly type: 'sectionKind'; readonly section: number; readonly kind: SectionKind }
   | { readonly type: 'joinSection'; readonly section: number }
+  | {
+      readonly type: 'moveSection'
+      readonly section: number
+      readonly to: number
+      readonly joins?: boolean
+    }
   | { readonly type: 'sectionKey'; readonly bar: number; readonly key: Key }
   | { readonly type: 'time'; readonly bar: number; readonly time: TimeChoice }
   | {

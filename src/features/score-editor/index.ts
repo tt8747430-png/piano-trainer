@@ -1,5 +1,6 @@
 export { shownRows } from './model/rows'
 export { clefAt, movedClef } from './model/clefs'
+export { moveSection } from './model/sections'
 export {
   BARLINE_CHOICES,
   JUMP_CHOICES,

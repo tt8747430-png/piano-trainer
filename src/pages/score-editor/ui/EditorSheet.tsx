@@ -6,6 +6,7 @@ import {
   movedClef,
   movedSyllable,
   moveMark,
+  moveSection,
   staffLayer,
   stretchMark,
   notesAt,
@@ -148,6 +149,14 @@ export function EditorSheet({
     },
     [dispatch, draft],
   )
+  const onSectionMove = useCallback(
+    (section: number, to: number, joins: boolean) => {
+      if (!joins && moveSection(draft, section, to) === draft) return false
+      dispatch({ type: 'moveSection', section, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
   const onClefMove = useCallback(
     (staff: StaffId, from: number, to: number, joins: boolean) => {
       const hand = staffLayer(staff)
@@ -208,6 +217,7 @@ export function EditorSheet({
       onChordMove={onChordMove}
       onSyllableMove={onSyllableMove}
       onClefMove={onClefMove}
+      onSectionMove={onSectionMove}
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}
