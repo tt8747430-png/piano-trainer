@@ -20,6 +20,8 @@ const BAR_TILE =
 
 const WIDE = 'min-w-24 px-3'
 
+export const SERIF_SIGN = 'font-display text-lg font-bold leading-none'
+
 export function PaletteSection({
   category,
   title,

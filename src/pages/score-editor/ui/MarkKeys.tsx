@@ -6,11 +6,11 @@ import { DYNAMICS, type Pedal } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useNotesChosen } from '../model/use-notes-chosen'
 import type { Tool } from '../model/shortcuts'
-import { PaletteKey } from './palette-keys'
+import { PaletteKey, SERIF_SIGN } from './palette-keys'
 import { LineKeys } from './LineKeys'
 
 const MUSIC = 'font-music text-3xl leading-none'
-const PRINTED = 'font-display text-lg font-bold italic leading-none'
+const PRINTED = `${SERIF_SIGN} italic`
 function OnHead({ mark }: { mark: string }) {
   return (
     <span aria-hidden className="flex flex-col items-center gap-0.5 leading-none">

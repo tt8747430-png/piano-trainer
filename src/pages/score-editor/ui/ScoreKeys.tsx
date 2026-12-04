@@ -14,7 +14,7 @@ import { useNotesChosen } from '../model/use-notes-chosen'
 import { FieldKey } from './FieldKey'
 import { CodaSign } from './palette-icons'
 import { TempoChangePopover, tempoAtCaret } from './TempoPopover'
-import { KeyGrid, PaletteKey, Printed, SignTile, TermKey } from './palette-keys'
+import { KeyGrid, PaletteKey, Printed, SERIF_SIGN, SignTile, TermKey } from './palette-keys'
 import { useClefAt } from '../model/use-clef-at'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
@@ -80,8 +80,8 @@ function NumeralKey() {
       tool="numeral"
       onClick={() => actions.dispatch({ type: 'numeral' })}
     >
-      <span aria-hidden className="font-display text-lg font-semibold leading-none">
-        IV<sup className="text-[0.6em]">6</sup>
+      <span aria-hidden className={SERIF_SIGN}>
+        IV
       </span>
     </PaletteKey>
   )
