@@ -334,7 +334,7 @@ function NoteInputRow({ recent, onRecent }: { recent: boolean; onRecent: () => v
           <PaletteTipSide value="top">
             <div
               role="group"
-              aria-label={t('values.label')}
+              aria-label={t('values.input')}
               className="flex shrink-0 items-center p-0.5"
             >
               <RestKey />

@@ -52,7 +52,7 @@ export function EditorToolbar({
         <PaletteTipSide value="bottom">
           <div
             role="group"
-            aria-label={t('values.label')}
+            aria-label={t('values.input')}
             className="flex shrink-0 items-center rounded-[0.875rem] bg-muted p-0.5"
           >
             <RestKey />
