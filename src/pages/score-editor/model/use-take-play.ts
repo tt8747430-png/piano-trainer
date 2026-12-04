@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { selectMidi, useSettingsStoreApi } from '@/entities/settings'
 import { takeBarStart, takeSoundsFrom, type Take } from '@/entities/take'
 import { PLAY_DELAY, type PlayHandle } from '@/shared/api/audio'
 import { useServices } from '@/shared/lib/services'
@@ -12,7 +11,6 @@ interface TakePlay {
 
 export function useTakePlay(take: Take): TakePlay {
   const { audio } = useServices()
-  const settings = useSettingsStoreApi()
   const [started, setStarted] = useState<{
     readonly handle: PlayHandle
     readonly at: number
@@ -40,8 +38,7 @@ export function useTakePlay(take: Take): TakePlay {
       audio.stop()
       const fromMs = takeBarStart(take, bar)
       const at = audio.now() + PLAY_DELAY
-      const { touch } = selectMidi(settings.getState())
-      const handle = audio.play(takeSoundsFrom(take, touch, fromMs), at)
+      const handle = audio.play(takeSoundsFrom(take, fromMs), at)
       latest.current = handle
       setStarted({ handle, at, fromMs })
     },

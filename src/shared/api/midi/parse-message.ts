@@ -17,7 +17,6 @@ const ALL_OFF_CONTROLLERS: ReadonlySet<number> = new Set([120, 123])
 export function parseMidiMessage(
   data: ArrayLike<number>,
   time: number,
-  reversedPedal = false,
   down: ReadonlySet<PedalKind> = new Set(),
 ): MidiMessage | null {
   if (data.length < 3) return null
@@ -28,8 +27,7 @@ export function parseMidiMessage(
     if (ALL_OFF_CONTROLLERS.has(first)) return { kind: 'all-off', time }
     const pedal = PEDAL_CONTROLLERS.get(first)
     if (!pedal) return null
-    const depth = reversedPedal ? 127 - second : second
-    return { kind: 'pedal', pedal, down: depth >= (down.has(pedal) ? PEDAL_UP : PEDAL_DOWN), time }
+    return { kind: 'pedal', pedal, down: second >= (down.has(pedal) ? PEDAL_UP : PEDAL_DOWN), time }
   }
   if ((command !== NOTE_ON && command !== NOTE_OFF) || first < 0 || first > 127) return null
   return {

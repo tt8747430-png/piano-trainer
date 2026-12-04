@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { selectMidi, useSettings } from '@/entities/settings'
 import type { Played } from '@/entities/take'
 import { useServices } from '@/shared/lib/services'
 import {
@@ -22,7 +21,7 @@ export interface RecorderProgressSource {
 interface Recorder {
   readonly stage: RecorderStage
   readonly progress: RecorderProgressSource
-  readonly start: (plan: Omit<RecorderPlan, 'late'>) => void
+  readonly start: (plan: RecorderPlan) => void
   readonly stop: () => void
   readonly along: (along: Along) => void
 }
@@ -49,7 +48,6 @@ export function useRecorder(
   onTake: (played: Played, plan: RecorderPlan, ending: TakeEnding) => void,
 ): Recorder {
   const { audio, midi } = useServices()
-  const latency = useSettings((state) => selectMidi(state).latency)
   const [stage, setStage] = useState<RecorderStage>('idle')
   const [progress] = useState(createProgressSource)
   const session = useRef<RecorderSession | null>(null)
@@ -71,9 +69,8 @@ export function useRecorder(
     }
   }, [])
 
-  const start = (asked: Omit<RecorderPlan, 'late'>) => {
+  const start = (plan: RecorderPlan) => {
     if (session.current || !midi) return
-    const plan: RecorderPlan = { ...asked, late: latency / 1000 }
     setStage('counting')
     progress.set({ stage: 'counting', beat: 1 })
     session.current = startRecorder(audio, midi, plan, {

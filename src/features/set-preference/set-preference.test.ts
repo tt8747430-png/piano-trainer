@@ -167,8 +167,8 @@ describe('set-preference', () => {
   it('setMidi saves one MIDI setting and keeps the rest', () => {
     const { storage, store } = setUp()
     setMidi(store, { device: 'Piano' })
-    setMidi(store, { touch: 'light' })
-    expect(saved(storage).midi).toMatchObject({ device: 'Piano', touch: 'light', sound: false })
+    setMidi(store, { sound: true })
+    expect(saved(storage).midi).toMatchObject({ device: 'Piano', sound: true, input: true })
   })
 
   it('setAutoNext saves whether a trainer moves on by itself', () => {

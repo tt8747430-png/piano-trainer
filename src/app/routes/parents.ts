@@ -102,8 +102,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/settings/how-to-use': settingsPage,
   '/shell/settings/about': settingsPage,
   '/shell/settings/connect-piano': settingsPage,
-  '/shell/settings/connect-piano/log': () => up({ to: '/settings/connect-piano' }),
-  '/shell/settings/connect-piano/timing': () => up({ to: '/settings/connect-piano' }),
   '/shell/admin': toSettings,
   '/shell/admin/$section': ({ wide }) => (wide ? null : up({ to: '/admin' })),
   '/shell/admin/groups/$group': () => up({ to: '/admin/$section', params: { section: 'groups' } }),

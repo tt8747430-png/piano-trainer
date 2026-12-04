@@ -1,11 +1,5 @@
 import type { Midi } from '@/shared/lib/music'
-import {
-  SOFT_GAIN,
-  touchVelocity,
-  velocityGain,
-  type NoteSound,
-  type Touch,
-} from '@/shared/lib/schedule'
+import { SOFT_GAIN, velocityGain, type NoteSound } from '@/shared/lib/schedule'
 import type { PedalPress, Take, TakeNote } from './types'
 
 function nextStrikes(notes: readonly TakeNote[]): Map<TakeNote, number> {
@@ -52,13 +46,13 @@ function soundsUntil(note: TakeNote, pedals: readonly PedalPress[]): number {
 const struckSoft = (note: TakeNote, pedals: readonly PedalPress[]): boolean =>
   pedals.some((press) => press.pedal === 'soft' && press.down <= note.at && note.at < press.up)
 
-export function takeSounds(take: Take, touch: Touch): NoteSound[] {
+export function takeSounds(take: Take): NoteSound[] {
   const notes = take.notes.toSorted((a, b) => a.at - b.at)
   const next = nextStrikes(notes)
   return notes.map((note) => {
     const sounding = soundsUntil(note, take.pedals)
     const end = Math.min(sounding, next.get(note) ?? sounding)
-    const gain = velocityGain(touchVelocity(note.velocity, touch))
+    const gain = velocityGain(note.velocity)
     return {
       kind: 'note',
       midi: note.midi,
@@ -69,9 +63,9 @@ export function takeSounds(take: Take, touch: Touch): NoteSound[] {
   })
 }
 
-export function takeSoundsFrom(take: Take, touch: Touch, fromMs: number): NoteSound[] {
+export function takeSoundsFrom(take: Take, fromMs: number): NoteSound[] {
   const from = fromMs / 1000
-  return takeSounds(take, touch)
+  return takeSounds(take)
     .filter((sound) => sound.at >= from)
     .map((sound) => ({ ...sound, at: sound.at - from }))
 }

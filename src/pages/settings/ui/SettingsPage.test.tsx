@@ -150,10 +150,10 @@ describe('Settings', () => {
     expect(await screen.findByText(/^Version \d/)).toBeInTheDocument()
   })
 
-  it('says on MIDI devices’ row when the browser cannot connect one', async () => {
+  it('says on MIDI keyboard’ row when the browser cannot connect one', async () => {
     await renderApp('/settings', { webMidi: false })
-    const row = await screen.findByRole('link', { name: /^MIDI devices/ })
-    expect(row).toHaveTextContent(/MIDI devices\s*Not available/)
+    const row = await screen.findByRole('link', { name: /^MIDI keyboard/ })
+    expect(row).toHaveTextContent(/MIDI keyboard\s*Not available/)
   })
 
   it('reads in Russian, with nothing left in English', async () => {

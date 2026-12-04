@@ -45,7 +45,6 @@ export {
   type SongRange,
   type Swipe,
 } from './keyboard-choices'
-export { OCTAVE_SHIFTS, PEDAL_WAYS, type OctaveShift, type PedalWay } from './midi-choices'
 export {
   BLACK_HEIGHT,
   keyAt,
@@ -55,15 +54,6 @@ export {
   type KeyGeometry,
   type KeySpan,
 } from './keyboard-layout'
-export {
-  calibratedLatency,
-  CALIBRATION_BPM,
-  CALIBRATION_CLICKS,
-  CALIBRATION_COUNT_IN,
-  CALIBRATION_FEWEST,
-  isLatency,
-  LATENCY_MAX_MS,
-} from './latency'
 export {
   keepCentre,
   onWhiteEdge,

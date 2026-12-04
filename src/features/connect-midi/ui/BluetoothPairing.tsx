@@ -1,22 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GroupLink, Sheet, SheetContent } from '@/shared/ui'
 
-const SYSTEMS = ['mac', 'windows', 'android', 'ios'] as const
-
-function Step({ number, children }: { number: number; children: ReactNode }) {
-  return (
-    <li className="flex items-start gap-3 py-3">
-      <span
-        aria-hidden
-        className="grid size-8 shrink-0 place-items-center rounded-pill bg-muted font-semibold tabular-nums"
-      >
-        {number}
-      </span>
-      <div className="min-w-0 flex-1 pt-1 text-pretty">{children}</div>
-    </li>
-  )
-}
+const STEPS = ['power', 'mac', 'windows', 'android', 'ios', 'back'] as const
 
 export function BluetoothPairing() {
   const { t } = useTranslation('common')
@@ -24,22 +10,23 @@ export function BluetoothPairing() {
   return (
     <>
       <GroupLink label={t('midiSettings.bluetooth.connect')} onClick={() => setOpen(true)} />
-      <Sheet at={{ width: 'w-105' }} open={open} onOpenChange={setOpen}>
-        <SheetContent
-          title={t('midiSettings.bluetooth.connect')}
-          description={t('midiSettings.bluetooth.steps')}
-        >
-          <ol className="flex flex-col rows-hairline">
-            <Step number={1}>{t('midiSettings.bluetooth.power')}</Step>
-            <Step number={2}>
-              {t('midiSettings.bluetooth.pair')}
-              <ul className="mt-2 flex list-disc flex-col gap-1.5 ps-5 marker:text-muted-foreground">
-                {SYSTEMS.map((system) => (
-                  <li key={system}>{t(`midiSettings.bluetooth.${system}`)}</li>
-                ))}
-              </ul>
-            </Step>
-            <Step number={3}>{t('midiSettings.bluetooth.back')}</Step>
+      <Sheet at={{ width: 'w-115' }} open={open} onOpenChange={setOpen}>
+        <SheetContent title={t('midiSettings.bluetooth.connect')}>
+          <ol className="flex flex-col gap-4">
+            {STEPS.map((step, index) => (
+              <li key={step} className="flex items-start gap-3">
+                <span
+                  aria-hidden
+                  className="grid size-7 shrink-0 place-items-center rounded-pill bg-muted text-sm font-bold tabular-nums"
+                >
+                  {index + 1}
+                </span>
+                <span className="min-w-0 flex-1 pt-0.75 text-[0.9375rem]/[1.45] text-pretty">
+                  <b>{t(`midiSettings.bluetooth.${step}.head`)}</b>{' '}
+                  {t(`midiSettings.bluetooth.${step}.text`)}
+                </span>
+              </li>
+            ))}
           </ol>
         </SheetContent>
       </Sheet>

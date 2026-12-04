@@ -15,8 +15,6 @@ const PAGES: Readonly<Record<string, (loaded: Screens) => ComponentType>> = {
   '/settings/appearance': (loaded) => loaded.AppearancePage,
   '/settings/storage': (loaded) => loaded.StoragePage,
   '/settings/connect-piano': (loaded) => loaded.MidiSettingsPage,
-  '/settings/connect-piano/log': (loaded) => loaded.MidiLogPage,
-  '/settings/connect-piano/timing': (loaded) => loaded.TimingCalibrationPage,
   '/settings/select-toolbar': (loaded) => loaded.SelectToolbarPage,
   '/settings/swipe-actions': (loaded) => loaded.SwipeActionsPage,
   '/settings/how-to-use': (loaded) => loaded.HowToUsePage,

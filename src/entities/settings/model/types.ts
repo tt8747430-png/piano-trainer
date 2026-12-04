@@ -7,16 +7,12 @@ import {
   CHORD_RANGES,
   isOneOf,
   NAMED_KEYS,
-  OCTAVE_SHIFTS,
-  PEDAL_WAYS,
   SONG_RANGES,
   type CameraAngle,
   type ChordLabels,
   type ChordRange,
   type SheetView,
   type NamedKeys,
-  type OctaveShift,
-  type PedalWay,
   type SongRange,
 } from '@/shared/lib'
 import type { Midi } from '@/shared/lib/music'
@@ -25,7 +21,6 @@ import type { Room } from '@/shared/api/audio'
 import {
   METRONOME_SOUNDS,
   SUBDIVISIONS,
-  TOUCHES,
   TRAINER_BARS,
   type BarTrainer,
   type BeatLevel,
@@ -33,7 +28,6 @@ import {
   type MetronomeSound,
   type SpeedTrainer,
   type Subdivision,
-  type Touch,
 } from '@/shared/lib/schedule'
 
 export const THEMES = ['system', 'light', 'dark'] as const
@@ -101,11 +95,6 @@ export interface MidiSettings {
   readonly input: boolean
   readonly device: string | null
   readonly sound: boolean
-  readonly throughPiano: boolean
-  readonly octaveShift: OctaveShift
-  readonly touch: Touch
-  readonly pedal: PedalWay
-  readonly latency: number
 }
 
 export interface ChordFinderSettings {
@@ -278,11 +267,6 @@ export const DEFAULT_MIDI: MidiSettings = {
   input: true,
   device: null,
   sound: false,
-  throughPiano: false,
-  octaveShift: 0,
-  touch: 'normal',
-  pedal: 'normal',
-  latency: 0,
 }
 
 export { DEVICE_NAME_MAX } from '@/shared/api/midi'
@@ -372,9 +356,6 @@ export const defaultKeyboard = (finePointer: boolean): KeyboardSettings => ({
 export const isTheme = isOneOf(THEMES)
 export const isNamedKeys = isOneOf(NAMED_KEYS)
 export const isSidebar = isOneOf(SIDEBARS)
-export const isOctaveShift = isOneOf(OCTAVE_SHIFTS)
-export const isTouch = isOneOf(TOUCHES)
-export const isPedalWay = isOneOf(PEDAL_WAYS)
 export const isMusicView = isOneOf(MUSIC_VIEWS)
 export const isTextSize = isOneOf(TEXT_SIZES)
 export const isGridBars = isOneOf(GRID_BARS)

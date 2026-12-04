@@ -14,8 +14,7 @@ export {
 } from '@/pages/settings'
 export { HowToUsePage } from '@/pages/how-to-use'
 export { AboutPage } from '@/pages/about'
-export { MidiLogPage } from '@/pages/midi-log'
-export { MidiSettingsPage, TimingCalibrationPage } from '@/pages/midi-settings'
+export { MidiSettingsPage } from '@/pages/midi-settings'
 export {
   AuthCallbackPage,
   ForgotPasswordPage,

@@ -358,18 +358,6 @@ const midiSettingsRoute = createRoute({
   ...opensAsDialog,
   component: lazyRouteComponent(settingsScreens, 'MidiSettingsPage'),
 })
-const midiLogRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/settings/connect-piano/log',
-  ...opensAsDialog,
-  component: lazyRouteComponent(settingsScreens, 'MidiLogPage'),
-})
-const timingRoute = createRoute({
-  getParentRoute: () => shellRoute,
-  path: '/settings/connect-piano/timing',
-  ...opensAsDialog,
-  component: lazyRouteComponent(settingsScreens, 'TimingCalibrationPage'),
-})
 const signInRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/account/sign-in',
@@ -923,8 +911,6 @@ const routeTree = rootRoute.addChildren([
     feedbackRoute,
     aboutRoute,
     midiSettingsRoute,
-    midiLogRoute,
-    timingRoute,
     signInRoute,
     signUpRoute,
     forgotPasswordRoute,

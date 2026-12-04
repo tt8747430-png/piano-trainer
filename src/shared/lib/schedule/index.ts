@@ -63,15 +63,7 @@ export {
 export { recorderClicks, type ClickPlan } from './recorder-clicks'
 export { performanceMidi, type PartNames, type PerformanceMidiOptions } from './performance-midi'
 export type { GridBar } from './grid'
-export {
-  gainVelocity,
-  HAND_VELOCITY,
-  TOUCHES,
-  touchVelocity,
-  velocityGain,
-  volumeGain,
-  type Touch,
-} from './velocity'
+export { gainVelocity, HAND_VELOCITY, velocityGain, volumeGain } from './velocity'
 export {
   damp,
   QUIET_DAMPER,

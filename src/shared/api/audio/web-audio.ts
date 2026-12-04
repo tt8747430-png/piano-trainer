@@ -13,7 +13,6 @@ import {
 import { createInstruments, type Instruments } from './instruments'
 import { createLiveVoice } from './live-voice'
 import { createLookahead } from './lookahead'
-import { createMidiSoundOutput, type MidiSoundOutput } from './midi-sound-output'
 import { createRecordingPlayer, type RecordingVoice } from './recording-player'
 import { createSampleLoader, type SampleLoader } from './sample-loader'
 import type { SamplerVoice } from './sampler'
@@ -523,7 +522,6 @@ export function createWebAudioOutput({
   const recorded = createRecordedSounds(loadSound)
   const strings = new Map<string, { readonly voice: Voice; readonly end: number }>()
   const held = new Map<Midi, Voice>()
-  let piano: MidiSoundOutput | null = null
 
   let stalled = false
   let ran = false
@@ -625,14 +623,7 @@ export function createWebAudioOutput({
 
   const render = (sound: Sound, at: number, gain: number) => {
     if (gain <= 0) return
-    if (sound.kind === 'pedal') {
-      piano?.render(sound, at)
-      return
-    }
-    if (sound.kind === 'note' && piano) {
-      piano.render({ ...sound, velocity: sound.velocity * gain }, at)
-      return
-    }
+    if (sound.kind === 'pedal') return
     if (!context) return
     const ended = () => voices.delete(voice)
     let voice: Voice
@@ -792,7 +783,6 @@ export function createWebAudioOutput({
       return keys.add(sounds, start)
     },
     stop() {
-      piano?.stop()
       recordings.stop()
       lookahead.clear()
       keys.clear()
@@ -811,18 +801,6 @@ export function createWebAudioOutput({
     release: voice.release,
     pedal: voice.pedal,
     pedals: voice.pedals,
-    notesTo(output) {
-      piano?.stop()
-      piano = output
-        ? createMidiSoundOutput(output, {
-            pageTimeOf: (audioTime) => {
-              const pair = heardPair()
-              return pair.page + (audioTime - pair.audio) * 1000
-            },
-            pageNow,
-          })
-        : null
-    },
     loadRecording: (src) => void fetchRecording(src),
     playRecording(src, play, volume) {
       const audio = openContext()

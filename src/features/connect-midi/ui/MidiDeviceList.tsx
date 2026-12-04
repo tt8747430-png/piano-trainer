@@ -1,106 +1,61 @@
-import { Unplug, Usb } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { selectMidi, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setMidi } from '@/features/set-preference'
+import { selectMidi, useSettings } from '@/entities/settings'
 import type { MidiDevice } from '@/shared/api/midi'
-import { cn } from '@/shared/lib'
-import { Listbox, KeysIcon } from '@/shared/ui'
+import { KeysIcon } from '@/shared/ui'
 import { useMidiDevices } from '../use-midi-devices'
 import { useMidiInput } from '../use-midi-input'
 
-function DeviceFace({
-  icon: Icon,
-  name,
-  detail,
-  away = false,
-}: {
-  icon: typeof KeysIcon
-  name: string
-  detail?: string | undefined
-  away?: boolean
-}) {
+function Heard({ device }: { device: MidiDevice }) {
+  const { t } = useTranslation('common')
+  const has = [
+    t('midiSettings.devices.keys'),
+    device.output ? t('midiSettings.devices.speaker') : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return (
-    <span className={cn('flex min-w-0 flex-1 items-center gap-3', away && 'text-muted-foreground')}>
+    <li className="flex min-h-15 items-center gap-3 px-4 py-2">
       <span
         aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-control bg-muted text-muted-foreground"
+        className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-paint-grass text-on-paint-grass"
       >
-        <Icon className="size-5" />
+        <KeysIcon className="size-5" />
       </span>
-      <span className="flex min-w-0 flex-col">
-        <span className="truncate font-semibold">{name}</span>
-        {detail ? <span className="truncate text-sm text-muted-foreground">{detail}</span> : null}
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="truncate font-semibold">{device.name}</span>
+        <span className="flex items-center gap-2 text-sm text-muted-foreground">
+          <span aria-hidden className="size-2 shrink-0 rounded-pill bg-on-paint-grass" />
+          {has}
+        </span>
       </span>
-    </span>
+    </li>
+  )
+}
+
+function Quiet({ name, state }: { name: string; state?: string }) {
+  return (
+    <li className="flex min-h-13 items-center gap-3 px-4 py-1.5 text-muted-foreground">
+      <span className="min-w-0 flex-1 truncate text-pretty">{name}</span>
+      {state ? <span className="shrink-0 text-[0.9375rem]">{state}</span> : null}
+    </li>
   )
 }
 
 export function MidiDeviceList() {
   const { t } = useTranslation('common')
-  const store = useSettingsStoreApi()
   const chosen = useSettings((state) => selectMidi(state).device)
-  const devices = useMidiDevices()
-  const { connection, on } = useMidiInput()
-  const keyboards = devices.filter((device) => device.input)
+  const { on } = useMidiInput()
+  const keyboards = useMidiDevices().filter((device) => device.input)
   const away = chosen !== null && !keyboards.some((device) => device.name === chosen)
-  if (keyboards.length === 0 && !away)
-    return (
-      <p className="flex min-h-14 items-center gap-3 px-3.5 text-muted-foreground">
-        <Unplug aria-hidden className="size-5 shrink-0" />
-        <span className="min-w-0 text-pretty">
-          {on || connection.kind === 'unsupported'
-            ? t('midiSettings.devices.none')
-            : t('midiSettings.devices.inputOff')}
-        </span>
-      </p>
-    )
-  const has = (device: MidiDevice) =>
-    [
-      device.manufacturer,
-      device.input ? t('midiSettings.devices.keys') : '',
-      device.output ? t('midiSettings.devices.speaker') : '',
-    ]
-      .filter(Boolean)
-      .join(' · ')
   return (
-    <Listbox
-      label={t('midiSettings.devices.label')}
-      optionClassName="min-h-16 rounded-control px-2 pr-3"
-      groups={[
-        {
-          options: [
-            {
-              key: '',
-              selected: chosen === null,
-              content: <DeviceFace icon={Usb} name={t('midiSettings.devices.any')} />,
-              onChoose: () => setMidi(store, { device: null }),
-            },
-            ...keyboards.map((device) => ({
-              key: device.name,
-              selected: device.name === chosen,
-              content: <DeviceFace icon={KeysIcon} name={device.name} detail={has(device)} />,
-              onChoose: () => setMidi(store, { device: device.name }),
-            })),
-            ...(away && chosen !== null
-              ? [
-                  {
-                    key: chosen,
-                    selected: true,
-                    content: (
-                      <DeviceFace
-                        icon={KeysIcon}
-                        name={chosen}
-                        detail={t('midiSettings.devices.away')}
-                        away
-                      />
-                    ),
-                    onChoose: () => {},
-                  },
-                ]
-              : []),
-          ],
-        },
-      ]}
-    />
+    <ul aria-label={t('midiSettings.devices.label')} className="flex flex-col rows-hairline">
+      {keyboards.map((device) => (
+        <Heard key={device.name} device={device} />
+      ))}
+      {away ? <Quiet name={chosen} state={t('midiSettings.devices.away')} /> : null}
+      {keyboards.length === 0 && !away ? (
+        <Quiet name={on ? t('midiSettings.devices.none') : t('midiSettings.devices.inputOff')} />
+      ) : null}
+    </ul>
   )
 }

@@ -1,6 +1,5 @@
 import { Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { selectMidi, useSettingsStoreApi } from '@/entities/settings'
 import { takeSounds, type Take, type TakeId } from '@/entities/take'
 import { usePlayback } from '@/shared/lib/services'
 import { Said } from '@/shared/ui'
@@ -21,7 +20,6 @@ export function TakeList({
 }) {
   const { t } = useTranslation('editor')
   const playback = usePlayback<TakeId>()
-  const settings = useSettingsStoreApi()
   if (list.length === 0)
     return <Said icon={Music} title={t('recorder.none')} description={t('recorder.noneLine')} />
   return (
@@ -38,9 +36,7 @@ export function TakeList({
           key={take.id}
           take={take}
           playing={playback.playing === take.id}
-          onPlay={() =>
-            playback.toggle(take.id, () => takeSounds(take, selectMidi(settings.getState()).touch))
-          }
+          onPlay={() => playback.toggle(take.id, () => takeSounds(take))}
           {...(picked ? { chosen: picked.has(take.id) } : {})}
           onChoose={() => onChoose(take.id)}
           {...(onPick && !picked

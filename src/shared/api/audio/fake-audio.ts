@@ -1,14 +1,7 @@
 import type { RecordingPlay, Sound } from '@/shared/lib/schedule'
 import { createLiveVoice } from './live-voice'
 import { createSoundingKeys } from './sounding'
-import {
-  PLAY_DELAY,
-  type AudioOutput,
-  type LiveEvent,
-  type NoteOutput,
-  type Room,
-  type SoundGain,
-} from './types'
+import { PLAY_DELAY, type AudioOutput, type LiveEvent, type Room, type SoundGain } from './types'
 
 export interface FakeAudio extends AudioOutput {
   readonly unlocks: number
@@ -20,7 +13,6 @@ export interface FakeAudio extends AudioOutput {
   }[]
   readonly stops: number
   readonly voice: readonly LiveEvent[]
-  readonly notesOut: NoteOutput | null
   readonly loadedRecordings: readonly string[]
   readonly heardIn: Room
   readonly recordings: readonly {
@@ -40,7 +32,6 @@ export function createFakeAudio(): FakeAudio {
   const loadedRecordings: string[] = []
   const recordings: { src: string; play: RecordingPlay; volume?: () => number }[] = []
   const voice: LiveEvent[] = []
-  let notesOut: NoteOutput | null = null
   let room: Room = 'off'
   const keys = createSoundingKeys({ now: () => clock })
   const live = createLiveVoice({ strike() {}, silence() {}, changed: keys.setLive })
@@ -73,9 +64,6 @@ export function createFakeAudio(): FakeAudio {
       live.pedal(pedal, down)
     },
     pedals: live.pedals,
-    notesTo(output) {
-      notesOut = output
-    },
     bounce: () => Promise.resolve(null),
     room(next) {
       room = next
@@ -111,9 +99,6 @@ export function createFakeAudio(): FakeAudio {
     },
     get voice() {
       return voice
-    },
-    get notesOut() {
-      return notesOut
     },
     get heardIn() {
       return room

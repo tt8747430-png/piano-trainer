@@ -6,7 +6,7 @@ home: `settings-index.md`.
 
 ## The rulings as they stand
 
-- **Only what is app-wide** (CLAUDE.md): App (General, Storage and backup), Piano (On-screen piano, MIDI devices),
+- **Only what is app-wide** (CLAUDE.md): App (General, Storage and backup), Piano (On-screen piano, MIDI keyboard),
   Library (Selection toolbar, Swipe actions), Support (User guide, Report a problem, About). Each row has its coloured
   square and its value in grey ("Match system", "Not connected", "Up to date").
 - **The account first:** the initial, the name, the email and "Synced 2 min ago" with a green dot.

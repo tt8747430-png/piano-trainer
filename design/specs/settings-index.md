@@ -35,7 +35,7 @@ C = a laptop card hung under the gear, F = a laptop popover at its control.
 | General (and Page layouts)                  | `/settings/general`, `/settings/general/layouts`    | P     | D      | page's own (fixed 2026-11-20; was `?settings=`) | —     |
 | Appearance                                  | `/settings/appearance`                              | P     | D      | page's own                                      | —     |
 | Storage and backup                          | `/settings/storage`                                 | P     | D      | page's own                                      | —     |
-| MIDI devices (Log, Timing)                  | `/settings/connect-piano`, `…/log`, `…/timing`      | P     | D      | page's own                                      | —     |
+| MIDI keyboard                               | `/settings/connect-piano`                           | P     | D      | page's own                                      | —     |
 | Selection toolbar                           | `/settings/select-toolbar`                          | P     | D      | page's own                                      | —     |
 | Swipe actions                               | `/settings/swipe-actions`                           | P     | D      | page's own                                      | —     |
 | User guide                                  | `/settings/how-to-use`                              | P     | D      | page's own                                      | —     |

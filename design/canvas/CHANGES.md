@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-04 · A32 · Bluetooth's last step says the keyboard appears under Keyboard (the page's section; Connected devices went with item 32) · Settings, SettingsLaptop · **pending**
 
 ## Changes
 

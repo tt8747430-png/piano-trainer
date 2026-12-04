@@ -1,8 +1,6 @@
-import type { NoteOutput } from '@/shared/api/audio'
-import { midi, PIANO, type Midi } from '@/shared/lib/music'
+import { PIANO, type Midi } from '@/shared/lib/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 import { createListeners } from './listeners'
-import { createMidiLog } from './log'
 import { parseMidiMessage } from './parse-message'
 import {
   ANY_KEYBOARD,
@@ -46,24 +44,6 @@ function devicesOf(access: MIDIAccess): MidiDevice[] {
   return [...devices.values()]
 }
 
-const NOTE_ON = 0x90
-const NOTE_OFF = 0x80
-const CONTROL_CHANGE = 0xb0
-const SUSTAIN_CONTROLLER = 64
-const RELEASE_VELOCITY = 64
-
-function speakerOf(output: MIDIOutput): NoteOutput {
-  return {
-    noteOn: (key, velocity, pageTime) => output.send([NOTE_ON, key, velocity], pageTime),
-    noteOff: (key, pageTime) => output.send([NOTE_OFF, key, RELEASE_VELOCITY], pageTime),
-    sustain: (down, pageTime) =>
-      output.send([CONTROL_CHANGE, SUSTAIN_CONTROLLER, down ? 127 : 0], pageTime),
-    clear: () => {
-      if ('clear' in output && typeof output.clear === 'function') output.clear()
-    },
-  }
-}
-
 export function createWebMidi(
   requestAccess: () => Promise<MIDIAccess> = () => navigator.requestMIDIAccess(),
   permission: () => Promise<PermissionState> = midiPermission,
@@ -77,24 +57,16 @@ export function createWebMidi(
     statuses.emit(status)
   }
   let choice = ANY_KEYBOARD
-  const log = createMidiLog()
   let devices: readonly MidiDevice[] = []
 
   const held = new Map<string, Holding>()
-
-  const logOnly = (input: MIDIInput) => {
-    input.onmidimessage = (event) => {
-      if (event.data) log.add(nameOf(input), event.data, event.timeStamp)
-    }
-  }
 
   const listenTo = (input: MIDIInput) => {
     const holding = held.get(input.id) ?? { keys: new Set<Midi>(), pedals: new Set<PedalKind>() }
     held.set(input.id, holding)
     input.onmidimessage = (event) => {
-      if (event.data) log.add(nameOf(input), event.data, event.timeStamp)
       const message = event.data
-        ? parseMidiMessage(event.data, event.timeStamp, choice.reversedPedal, holding.pedals)
+        ? parseMidiMessage(event.data, event.timeStamp, holding.pedals)
         : null
       if (!message) return
       if (message.kind === 'pedal') {
@@ -112,9 +84,8 @@ export function createWebMidi(
         return
       }
       const { kind: _kind, ...note } = message
-      const shifted = note.midi + 12 * choice.octaveShift
-      if (shifted < PIANO.from || shifted > PIANO.to) return
-      const key = midi(shifted)
+      if (note.midi < PIANO.from || note.midi > PIANO.to) return
+      const key = note.midi
       if (note.on) holding.keys.add(key)
       else if (!holding.keys.delete(key)) return
       notes.emit({ ...note, midi: key })
@@ -137,7 +108,7 @@ export function createWebMidi(
     )
     const heardIds = new Set(heard.map((input) => input.id))
     for (const id of [...held.keys()]) if (!heardIds.has(id)) letGo(id)
-    for (const input of inputs) if (!heardIds.has(input.id)) logOnly(input)
+    for (const input of inputs) if (!heardIds.has(input.id)) input.onmidimessage = null
     for (const input of heard) listenTo(input)
     devices = devicesOf(access)
     const names = [...new Set(inputs.map(nameOf))]
@@ -149,10 +120,6 @@ export function createWebMidi(
   let off = false
 
   let granted: MIDIAccess | null = null
-  const connectedOutputs = (): MIDIOutput[] =>
-    granted && !off
-      ? [...granted.outputs.values()].filter((output) => output.state === 'connected')
-      : []
 
   const input: MidiPort = {
     async reconnect() {
@@ -182,34 +149,13 @@ export function createWebMidi(
       report({ state: 'off' })
     },
     devices: () => devices,
-    log: log.entries,
-    onLog: log.subscribe,
-    clearLog: log.clear,
     configure(next) {
-      if (
-        next.device === choice.device &&
-        next.octaveShift === choice.octaveShift &&
-        next.reversedPedal === choice.reversedPedal
-      )
-        return
+      if (next.device === choice.device) return
       for (const id of [...held.keys()]) letGo(id)
       choice = next
       if (granted && !off) report(hook(granted))
     },
     current: () => current,
-    outputs: () => [...new Set(connectedOutputs().map(nameOf))],
-    noteOutput() {
-      const outputs = connectedOutputs()
-      const chosenHere =
-        granted !== null &&
-        [...granted.inputs.values()].some(
-          (each) => each.state === 'connected' && nameOf(each) === choice.device,
-        )
-      const output =
-        outputs.find((each) => choice.device === null || nameOf(each) === choice.device) ??
-        (chosenHere && outputs.length === 1 ? outputs[0] : undefined)
-      return output ? speakerOf(output) : null
-    },
     onNote: notes.add,
     onPedal: pedals.add,
     pedalsDown: () => new Set([...held.values()].flatMap((holding) => [...holding.pedals])),

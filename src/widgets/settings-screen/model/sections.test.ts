@@ -7,11 +7,7 @@ describe('the Settings page a path belongs to (R32)', () => {
       expect(settingsPlaceOf(page.to)).toEqual({ kind: 'page', to: page.to })
   })
 
-  it('marks the page a page sits under: the MIDI log, the legal pages', () => {
-    expect(settingsPlaceOf('/settings/connect-piano/log')).toEqual({
-      kind: 'page',
-      to: '/settings/connect-piano',
-    })
+  it('marks the page a page sits under: the legal pages', () => {
     expect(settingsPlaceOf('/legal/privacy')).toEqual({ kind: 'page', to: '/settings/about' })
     expect(settingsPlaceOf('/legal/terms')).toEqual({ kind: 'page', to: '/settings/about' })
   })

@@ -1,4 +1,3 @@
-import type { NoteOutput } from '@/shared/api/audio'
 import type { Midi } from '@/shared/lib/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 
@@ -16,24 +15,13 @@ export interface MidiDevice {
   readonly output: boolean
 }
 
-export interface MidiLogEntry {
-  readonly id: number
-  readonly device: string
-  readonly data: readonly number[]
-  readonly time: number
-}
-
-export const MIDI_LOG_SIZE = 200
-
 export interface MidiChoice {
   readonly device: string | null
-  readonly octaveShift: number
-  readonly reversedPedal: boolean
 }
 
 export const DEVICE_NAME_MAX = 100
 
-export const ANY_KEYBOARD: MidiChoice = { device: null, octaveShift: 0, reversedPedal: false }
+export const ANY_KEYBOARD: MidiChoice = { device: null }
 
 export interface NoteEvent {
   readonly midi: Midi
@@ -64,9 +52,4 @@ export interface MidiPort {
   current(): MidiStatus | null
   configure(choice: MidiChoice): void
   devices(): readonly MidiDevice[]
-  log(): readonly MidiLogEntry[]
-  onLog(listener: () => void): () => void
-  clearLog(): void
-  outputs(): readonly string[]
-  noteOutput(): NoteOutput | null
 }

@@ -16,13 +16,6 @@ export interface PlayHandle {
   readonly until: number
 }
 
-export interface NoteOutput {
-  noteOn(midi: Midi, velocity: number, pageTime: number): void
-  noteOff(midi: Midi, pageTime: number): void
-  sustain(down: boolean, pageTime: number): void
-  clear(): void
-}
-
 export interface AudioOutput {
   unlock(): Promise<void>
   prime(): void
@@ -32,7 +25,6 @@ export interface AudioOutput {
   release(key: Midi): void
   pedal(pedal: PedalKind, down: boolean): void
   pedals(): Readonly<Record<PedalKind, boolean>>
-  notesTo(output: NoteOutput | null): void
   bounce(sounds: readonly Sound[], seconds: number, gain?: SoundGain): Promise<AudioBuffer | null>
   room(room: Room): void
   loadRecording(src: string): void

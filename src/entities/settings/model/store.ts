@@ -6,7 +6,6 @@ import { ROOMS } from '@/shared/api/audio'
 import {
   createSavedStore,
   isCount,
-  isLatency,
   isOneOf,
   SHEET_VIEWS,
   readKeyList,
@@ -59,11 +58,8 @@ import {
   isTrainerBars,
   isMusicView,
   isNamedKeys,
-  isOctaveShift,
-  isPedalWay,
   isSidebar,
   isTheme,
-  isTouch,
   type ChordFinderSettings,
   type ProgressionsSettings,
   type IntervalSettings,
@@ -90,7 +86,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 63
+export const SETTINGS_VERSION = 64
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -233,12 +229,6 @@ function midiSettings(value: unknown): MidiSettings {
     input: typeof saved.input === 'boolean' ? saved.input : DEFAULT_MIDI.input,
     device: deviceName(saved.device),
     sound: typeof saved.sound === 'boolean' ? saved.sound : DEFAULT_MIDI.sound,
-    throughPiano:
-      typeof saved.throughPiano === 'boolean' ? saved.throughPiano : DEFAULT_MIDI.throughPiano,
-    octaveShift: isOctaveShift(saved.octaveShift) ? saved.octaveShift : DEFAULT_MIDI.octaveShift,
-    touch: isTouch(saved.touch) ? saved.touch : DEFAULT_MIDI.touch,
-    pedal: isPedalWay(saved.pedal) ? saved.pedal : DEFAULT_MIDI.pedal,
-    latency: isLatency(saved.latency) ? saved.latency : DEFAULT_MIDI.latency,
   }
 }
 

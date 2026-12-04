@@ -4,21 +4,20 @@ import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 import { untranslated } from '@/app/testing/untranslated'
 import { setMidi } from '@/features/set-preference'
-import { midi as key } from '@/shared/lib/music'
 
 const midiRow = () =>
   within(screen.getByRole('region', { name: 'Piano' })).getByRole('link', {
-    name: /^MIDI devices/,
+    name: /^MIDI keyboard/,
   })
 
-describe('Settings › MIDI devices', () => {
+describe('Settings › MIDI keyboard', () => {
   it('is a row of Settings’ Piano group that shows its state at its right and opens the MIDI screen', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/settings')
     await screen.findByRole('region', { name: 'Piano' })
-    expect(midiRow()).toHaveTextContent(/MIDI devices\s*Not connected/)
+    expect(midiRow()).toHaveTextContent(/MIDI keyboard\s*Not connected/)
     await user.click(midiRow())
-    expect(await screen.findByRole('heading', { level: 1, name: 'MIDI devices' })).toBeVisible()
+    expect(await screen.findByRole('heading', { level: 1, name: 'MIDI keyboard' })).toBeVisible()
     expect(router.state.location.pathname).toBe('/settings/connect-piano')
   })
 
@@ -26,7 +25,7 @@ describe('Settings › MIDI devices', () => {
     const { midi } = await renderApp('/settings')
     await screen.findByRole('region', { name: 'Piano' })
     await act(() => midi.connect())
-    expect(midiRow()).toHaveTextContent(/MIDI devices\s*Keyboard/)
+    expect(midiRow()).toHaveTextContent(/MIDI keyboard\s*Keyboard/)
   })
 
   it('turns MIDI input on, lists the keyboard, and sets it up', async () => {
@@ -93,7 +92,7 @@ describe('Settings › MIDI devices', () => {
     const { midi } = await renderApp('/settings/connect-piano')
     await screen.findByRole('switch', { name: 'MIDI input' })
     act(() => midi.setStatus({ state: 'no-device' }))
-    expect(await screen.findByText('No MIDI devices connected')).toBeInTheDocument()
+    expect(await screen.findByText('No MIDI keyboard connected')).toBeInTheDocument()
   })
 
   it('keeps a keyboard chosen while it is away, and hears any keyboard once chosen', async () => {
@@ -147,30 +146,6 @@ describe('Settings › MIDI devices', () => {
       await screen.findByRole('button', { name: 'Connect a Bluetooth MIDI keyboard' }),
     )
     expect(await screen.findByRole('dialog')).toHaveTextContent(/Audio MIDI Setup/)
-  })
-
-  it('logs what the keyboard sends, live, and pauses and clears the log', async () => {
-    const user = userEvent.setup()
-    const { router, midi } = await renderApp('/settings/connect-piano')
-    await act(() => midi.connect())
-    act(() => midi.press(key(60), { velocity: 90 }))
-    const row = await screen.findByRole('link', { name: /MIDI log/ })
-    expect(row).toHaveTextContent('1 message')
-    await user.click(row)
-    await waitFor(() => expect(router.state.location.pathname).toBe('/settings/connect-piano/log'))
-    const log = await screen.findByRole('list', { name: 'MIDI log' })
-    expect(within(log).getByRole('listitem')).toHaveTextContent(
-      /Note on C4\s*Velocity 90 · Channel 1 · Keyboard/,
-    )
-    act(() => midi.pedal(true))
-    expect(within(log).getAllByRole('listitem')[0]).toHaveTextContent(/Sustain pedal down/)
-    await user.click(screen.getByRole('button', { name: 'Pause' }))
-    act(() => midi.release(key(60)))
-    expect(within(log).getAllByRole('listitem')).toHaveLength(2)
-    await user.click(screen.getByRole('button', { name: 'Resume' }))
-    expect(within(log).getAllByRole('listitem')).toHaveLength(3)
-    await user.click(screen.getByRole('button', { name: 'Clear' }))
-    expect(await screen.findByText('Play a key or a pedal: each message shows here')).toBeVisible()
   })
 
   it('reads in Russian, with nothing left in English', async () => {

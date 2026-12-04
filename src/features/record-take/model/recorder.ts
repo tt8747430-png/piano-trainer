@@ -16,7 +16,6 @@ export interface RecorderPlan extends Omit<ClickPlan, 'longest' | 'click'> {
   readonly room: number
   readonly tune: readonly NoteSound[]
   readonly along: Along
-  readonly late: number
 }
 
 export interface RecorderSession {
@@ -88,7 +87,7 @@ export function startRecorder(
     on.ended(at > downbeat ? takeOf(heard, { ...timing(), stop: at }) : null)
   }
 
-  const played = (time: number) => audio.audioTimeAt(time) - plan.late
+  const played = (time: number) => audio.audioTimeAt(time)
   const stopNotes = midi.onNote((event) => {
     const at = played(event.time)
     if (start === Infinity) {

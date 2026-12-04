@@ -31,7 +31,7 @@ export const settings = {
     general: 'General',
     appearance: 'Appearance',
     storage: 'Storage and backup',
-    connectPiano: 'MIDI devices',
+    connectPiano: 'MIDI keyboard',
     adminGroups: 'Groups',
     computerKeys: 'Computer keyboard',
     selectionToolbar: 'Selection toolbar',
@@ -300,7 +300,7 @@ export const settings = {
       title: 'Play a MIDI keyboard',
       connect: 'Connect a keyboard by USB or Bluetooth, then choose it with the MIDI button.',
       settings:
-        'Settings › MIDI devices: MIDI input and output, local sound, the device the app listens to, octave shift and a MIDI log of incoming messages.',
+        'The MIDI button in the Player and editor, or Settings › MIDI keyboard: the keyboard the app listens to, and whether the app sounds as you play.',
       play: 'In Wait mode the Player listens for the notes you play; the Chord finder names the chord you hold.',
     },
     metronome: {
