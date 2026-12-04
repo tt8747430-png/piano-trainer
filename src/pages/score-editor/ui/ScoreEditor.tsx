@@ -202,7 +202,6 @@ function EditorScreen({
                 played={played}
                 own={own !== undefined}
                 draft={draft}
-                onExport={own ? () => setExporting(true) : undefined}
                 onPrint={() => setPrinting(true)}
               />
               {!laptop ? (
@@ -218,7 +217,7 @@ function EditorScreen({
               ) : (
                 <EditorToolbar
                   zoom={zoom}
-                  onExport={own ? () => setExporting(true) : undefined}
+                  onExport={played ? () => setExporting(true) : undefined}
                   onPrint={() => setPrinting(true)}
                 />
               )}
@@ -319,7 +318,7 @@ function EditorScreen({
       <TakesPage />
       <CreditsForm />
       {draft?.dialogs}
-      <SongExportSheet piece={exporting ? (own ?? null) : null} onOpenChange={setExporting} />
+      <SongExportSheet piece={exporting ? (played ?? null) : null} onOpenChange={setExporting} />
       {printing ? <EditorPrint onDone={() => setPrinting(false)} /> : null}
     </>
   )

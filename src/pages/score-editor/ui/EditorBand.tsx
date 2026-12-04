@@ -17,6 +17,8 @@ import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoldKeys } from '@/features/live-keyboard'
 import { barAt } from '@/features/score-editor'
 import { setScoreView } from '@/features/set-preference'
+import { songToShare, useShareSong } from '@/features/share-song'
+import { useExportItems, useSongFiles } from '@/features/song-files'
 import { useKeyName } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
@@ -45,13 +47,11 @@ export function EditorBand({
   played,
   own,
   draft,
-  onExport,
   onPrint,
 }: {
   played: Piece | undefined
   own: boolean
   draft?: EditorDraft | undefined
-  onExport?: (() => void) | undefined
   onPrint: () => void
 }) {
   const { t } = useTranslation(['player', 'songs', 'editor', 'common'])
@@ -76,6 +76,10 @@ export function EditorBand({
   )
   const pageSize = useEditorState((state) => fullLayout(state.draft.layout).pageSize)
   const [popped, setPopped] = useState<Popped | null>(null)
+  const shareSong = useShareSong()
+  const songFiles = useSongFiles()
+  const exportItemsOf = useExportItems()
+  const sharing = played ? songToShare(played, meta.title, undefined) : null
   const [by, setBy] = useState(0)
   const moveBy = (next: number) => {
     actions.dispatch({
@@ -107,8 +111,25 @@ export function EditorBand({
         value: String(count),
         onSelect: () => takes.show(TAKES_PAGE),
       },
-      ...(onExport
-        ? [{ key: 'export', group: 'file', label: t('songs:export.title'), onSelect: onExport }]
+      ...(sharing
+        ? [
+            {
+              key: 'share',
+              group: 'file',
+              label: t('songs:library.shareLink'),
+              onSelect: () => shareSong(sharing),
+            },
+          ]
+        : []),
+      ...(played
+        ? [
+            {
+              key: 'export',
+              group: 'file',
+              label: t('songs:export.title'),
+              items: exportItemsOf(songFiles(played)),
+            },
+          ]
         : []),
       { key: 'print', group: 'file', label: t('print'), onSelect: onPrint },
       ...(draft?.acts ?? []).map((act) => ({

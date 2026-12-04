@@ -8,6 +8,7 @@ export {
   SongExportSheet,
   type ExportFiles,
 } from './ui/ExportSheet'
+export { useExportItems } from './ui/export-items'
 export { useSongExport, useSongFiles, type SongFiles } from './ui/use-song-export'
 export { useSongImport } from './ui/use-song-import'
 export { useSongDrop } from './ui/use-song-drop'

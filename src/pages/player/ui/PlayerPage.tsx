@@ -31,7 +31,7 @@ import {
   writtenBarAt,
 } from '@/features/practice'
 import { singleStaff } from '@/shared/lib/notation'
-import { ShareSaid, useShareSong, type SongToShare } from '@/features/share-song'
+import { useShareSong, type SongToShare } from '@/features/share-song'
 import { useSongExport } from '@/features/song-files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
@@ -128,7 +128,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
   useEffect(() => {
     if (search.bar !== undefined) openAt(search.bar)
   }, [search.bar])
-  const shared = useShareSong()
+  const shareSong = useShareSong()
   const sharing: SongToShare | null = !isOwnSongId(piece.id)
     ? {
         kind: 'piece',
@@ -141,7 +141,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       : { kind: 'own', song: { title, music: musicOf(piece) } }
   const share = sharing
     ? {
-        onSelect: () => shared.share(sharing),
+        onSelect: () => shareSong(sharing),
       }
     : undefined
   const files = useSongExport(piece)
@@ -275,7 +275,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         ]}
         musicXml={files.musicXml}
         share={share}
-        status={shared.said ? <ShareSaid said={shared.said} /> : null}
         display={
           isSingleStaff(piece) ? (
             <ClefChoice value={choice.clef} onChange={(clef) => changeSetup({ clef })} />

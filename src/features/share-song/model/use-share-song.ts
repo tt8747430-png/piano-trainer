@@ -1,10 +1,9 @@
-import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { shareLink } from '@/shared/lib'
+import { say } from '@/shared/ui'
 import type { SharedSong } from '@/entities/piece'
 import { pieceLink, type PlayedAs } from './piece-link'
 import { SHARED_SONG_PATH, songLinkData } from './song-link'
-
-export type ShareSaid = 'copied' | 'linked' | 'failed' | 'tooLong' | null
 
 export type SongToShare =
   | { readonly kind: 'own'; readonly song: SharedSong }
@@ -21,23 +20,16 @@ async function linkOf(what: SongToShare): Promise<string | null> {
   return data === null ? null : `${SHARED_SONG_PATH}?${new URLSearchParams({ song: data })}`
 }
 
-export function useShareSong(): { share: (what: SongToShare) => void; said: ShareSaid } {
-  const [said, setSaid] = useState<ShareSaid>(null)
+export function useShareSong(): (what: SongToShare) => void {
+  const { t } = useTranslation('piece')
   const send = async (what: SongToShare) => {
-    setSaid(null)
     const link = await linkOf(what).catch(() => undefined)
-    if (link === undefined) {
-      setSaid('failed')
-      return
-    }
-    if (link === null) {
-      setSaid('tooLong')
-      return
-    }
+    if (link === undefined) return say(t('shareFailed'))
+    if (link === null) return say(t('shareTooLong'))
     const title = what.kind === 'own' ? what.song.title : what.title
     const shared = await shareLink({ title, path: link })
-    if (shared === 'copied') setSaid(what.kind === 'own' ? 'copied' : 'linked')
-    else if (shared === 'failed') setSaid('failed')
+    if (shared === 'copied') say(t('shareCopied'))
+    else if (shared === 'failed') say(t('shareFailed'))
   }
-  return { share: (what) => void send(what), said }
+  return (what) => void send(what)
 }

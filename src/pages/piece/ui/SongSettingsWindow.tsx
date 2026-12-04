@@ -23,7 +23,7 @@ import {
   useLibraryActs,
   useSongActions,
 } from '@/features/manage-library'
-import { ShareSaid, songToShare, useShareSong } from '@/features/share-song'
+import { songToShare, useShareSong } from '@/features/share-song'
 import { SongExportRows } from '@/features/song-files'
 import { useForgetScreens, type SettingsWindowPage, type SettingsWindowState } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
@@ -56,7 +56,7 @@ export function SongSettingsWindow({
   const own = isOwnSongId(piece.id) ? piece.id : null
   const hasVersion = usePieces((state) => selectHasVersion(state, piece.id))
   const { item, title, publishing } = useSongPublish(piece)
-  const shared = useShareSong()
+  const shareSong = useShareSong()
   const router = useRouter()
   const layout = useLibraryLayout()
   const folderName = useFolderName()
@@ -99,7 +99,7 @@ export function SongSettingsWindow({
       title,
       selectView(router.options.context.views.getState(), `/play/${piece.id}`),
     )
-    if (what) shared.share(what)
+    if (what) shareSong(what)
   }
   const byline = useSongByline(piece)
   const ownMusic = own
@@ -123,7 +123,6 @@ export function SongSettingsWindow({
           : () => onPage(shown === 'newFolder' ? 'folder' : 'settings')
       }
     >
-      <ShareSaid said={shared.said} />
       {shown === 'publish' ? (
         item ? (
           <SongPublish piece={piece} item={item} publishing={publishing} />

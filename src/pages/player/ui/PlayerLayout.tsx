@@ -75,8 +75,8 @@ import {
   type SettingsPageRow,
 } from '@/widgets/player-setup'
 import { useChordKeys } from '../model/use-chord-keys'
-import { PlayerExport, useExportItems, usePlayerFiles } from './PlayerExport'
-import type { MusicXmlFormat } from '@/features/song-files'
+import { PlayerExport, usePlayerFiles } from './PlayerExport'
+import { useExportItems, type MusicXmlFormat } from '@/features/song-files'
 import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
 import type { ScoreAnnotation } from '@/shared/lib/notation'
@@ -119,7 +119,6 @@ export function PlayerLayout({
   record,
   musicXml,
   share,
-  status,
   display,
   parts,
   playback,
@@ -164,7 +163,6 @@ export function PlayerLayout({
   onEdit?: (() => void) | undefined
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
   share?: { readonly onSelect: () => void } | undefined
-  status?: ReactNode
   display?: ReactNode
   parts?: ReactNode
 }) {
@@ -230,7 +228,7 @@ export function PlayerLayout({
     staves: names,
     musicXml,
   })
-  const exportItems = useExportItems(files)
+  const exportItems = useExportItems()(files)
   const bandActs: MenuItem[] = (
     [
       ...(recordings
@@ -625,16 +623,15 @@ export function PlayerLayout({
                 />
               )}
             </PlayerArea>
-            {view.mode !== 'listen' || status ? (
+            {view.mode !== 'listen' ? (
               <PlayerArea
                 area="status"
                 className={cn(
                   'text-center landscape-phone:max-w-[45vw] landscape-phone:self-center',
-                  (player.feedback !== null || Boolean(status)) && 'py-1 landscape-phone:py-0',
+                  player.feedback !== null && 'py-1 landscape-phone:py-0',
                 )}
               >
-                {view.mode !== 'listen' ? <WaitLine feedback={player.feedback} /> : null}
-                {status}
+                <WaitLine feedback={player.feedback} />
               </PlayerArea>
             ) : null}
             {keys}
