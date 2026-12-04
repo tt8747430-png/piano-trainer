@@ -126,3 +126,42 @@ def library(stem, title, D, back='', back_l='', soft='', right_extra='', soft_hr
         for r in g['rows']:
             if r.get('href', '#') != '#': r['href'] = r['href'].replace('.dc.html', 'Laptop.dc.html')
     laptop('Laptop' if stem == 'Main' else stem + 'Laptop', title + ', laptop', main, '', js('    const D = ' + json.dumps(Dl, ensure_ascii=False) + ';\n' + LIBJS + '\n    };'), pops, section)
+
+_ANNB = f'flex: none; min-width: 44px; height: 44px; box-sizing: border-box; padding: 0 10px; border: 0; border-radius: 12px; color: {INK}; font: inherit; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer'
+_ANNERASE = f'<svg viewBox="0 0 24 24" width="20" height="20" {I}><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path><path d="M22 21H7"></path><path d="m5 11 9 9"></path></svg>'
+def ANNBAR(top, left='0'):
+    tool = lambda lab, face, act, pop=None: (f'<button type="button" aria-label="{lab}" data-tip="{lab}" onClick="{{{{{act}}}}}"'
+                                             + (f' aria-haspopup="dialog" aria-expanded="{{{{annX_{pop}}}}}" style="{_ANNB}; background: {{{{annBg_{pop}}}}}"' if pop else f' style="{_ANNB}; background: transparent"') + f'>{face}</button>')
+    pick = lambda lst: (f'<div style="display: flex; gap: 4px"><sc-for list="{{{{{lst}}}}}" as="c" hint-placeholder-count="5"><button type="button" onClick="{{{{c.pick}}}}" style="flex: none; min-width: 44px; height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; color: {INK}; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{{{c.l}}}}</button></sc-for></div>')
+    pop = lambda key, lab, body, w='max-content': (f'<sc-if value="{{{{annOn_{key}}}}}" hint-placeholder-val="{{{{false}}}}"><div role="dialog" aria-label="{lab}" style="{_SMBOX}; left: 50%; transform: translateX(-50%); top: calc(100% + 8px); width: {w}; padding: 8px">{body}</div></sc-if>')
+    text = (f'<form onSubmit="{{{{annAdd}}}}" style="display: flex; gap: 8px"><input aria-label="Text" value="{{{{annText}}}}" onInput="{{{{annType}}}}" maxlength="40" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; font: inherit; font-size: 16px; color: {INK}; outline: none">'
+            f'<button type="submit" style="flex: none; height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: {{{{annAddBg}}}}; color: {INK}; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer">Add</button></form>')
+    staff = (f'<sc-if value="{{{{isPiano}}}}" hint-placeholder-val="{{{{true}}}}"><div role="radiogroup" aria-label="Staff" style="flex: none; display: flex; gap: 2px; padding: 2px; border-radius: 12px; background: {FILL}"><sc-for list="{{{{annStaves}}}}" as="o" hint-placeholder-count="2">'
+             f'<button type="button" role="radio" aria-checked="{{{{o.on}}}}" onClick="{{{{o.pick}}}}" style="flex: none; height: 40px; padding: 0 12px; border: 0; border-radius: 10px; background: {{{{o.bg}}}}; box-shadow: {{{{o.sh}}}}; color: {INK}; font: inherit; font-size: 14px; font-weight: {{{{o.fw}}}}; white-space: nowrap; cursor: pointer">{{{{o.l}}}}</button></sc-for></div></sc-if>')
+    sep = f'<span aria-hidden="true" style="flex: none; width: 1px; height: 24px; margin: 0 4px; background: {LINE}"></span>'
+    bar = (f'<div role="toolbar" aria-label="Annotations" style="position: relative; pointer-events: auto; max-width: calc(100% - 16px); box-sizing: border-box; padding: 4px; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}, {SHADOW}; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px">'
+           + staff
+           + tool("Text", "Aa", "annPopText", "text")
+           + tool("Fingering", "1–5", "annPopFing", "fing")
+           + tool("Dynamic", "<i style=\"font-family: Iowan Old Style, serif\">mf</i>", "annPopDyn", "dyn")
+           + tool('Breath mark', '’', 'annBreath') + tool('Pause', '𝄐', 'annPause') + tool('Circle', '◯', 'annCircle')
+           + sep + tool('Clear the marks here', _ANNERASE, 'annClear')
+           + f'<button type="button" onClick="{{{{annDone}}}}" style="{_ANNB}; padding: 0 14px 0 10px; background: transparent; font-size: 15px">{SZ(CHECK, 20)}Done</button>' + pop("text", "Text", text, "256px") + pop("fing", "Fingering", pick("annFingers")) + pop("dyn", "Dynamic", pick("annDyns")) + '</div>')
+    return f'<sc-if value="{{{{annOn}}}}" hint-placeholder-val="{{{{false}}}}"><div style="position: absolute; z-index: 30; left: {left}; right: 0; top: {top}; display: flex; justify-content: center; pointer-events: none">{bar}</div></sc-if>'
+def ANNKEYS(S, SET, shut):
+    toast = lambda m: f"sTo: {m}, sUndo: false"
+    staff = f"({S}.annStaff ?? 'up')"
+    where = f"({staff} === 'low' && ((({S}.vers ?? []).find((v) => v.id === {S}.verCur) ?? {{ piano: ({S}.verDef ?? 'mine') !== 'orig' }}).piano) ? ' · lower staff' : '')"
+    mark = lambda m: f"{SET}({{ annPop: null, {toast(m + ' + ' + where)} }})"
+    keys = {'text': 'annPopText', 'fing': 'annPopFing', 'dyn': 'annPopDyn'}
+    out = f"actAnnotate: () => {SET}({{ {shut}, ann: true, annPop: null }}), annOn: !!{S}.ann, annDone: () => {SET}({{ ann: false, annPop: null }}), "
+    for k, a in keys.items():
+        out += f"annOn_{k}: {S}.annPop === '{k}', annX_{k}: {S}.annPop === '{k}' ? 'true' : 'false', annBg_{k}: {S}.annPop === '{k}' ? '{FILL}' : 'transparent', {a}: () => {SET}({{ annPop: {S}.annPop === '{k}' ? null : '{k}' }}), "
+    out += (f"annStaves: [['up', 'Upper'], ['low', 'Lower']].map(([id, l]) => ({{ l, on: {staff} === id ? 'true' : 'false', bg: {staff} === id ? '{SHEET}' : 'transparent', sh: {staff} === id ? '0 1px 2px rgba(51,41,33,.16)' : 'none', fw: {staff} === id ? 600 : 500, pick: () => {SET}({{ annStaff: id }}) }})), "
+            f"annFingers: [1, 2, 3, 4, 5].map((n) => ({{ l: String(n), pick: () => {mark(chr(39) + 'Fingering ' + chr(39) + ' + n + ' + chr(39) + ' added' + chr(39))} }})), "
+            f"annDyns: ['pp', 'p', 'mp', 'mf', 'f', 'ff'].map((d) => ({{ l: d, pick: () => {mark('d + ' + chr(39) + ' added' + chr(39))} }})), "
+            f"annText: {S}.annText ?? '', annType: (e) => {SET}({{ annText: e.target.value }}), annAddBg: ({S}.annText ?? '').trim() ? '#EDC684' : 'rgba(237,198,132,.5)', "
+            f"annAdd: (e) => {{ e.preventDefault(); const v = ({S}.annText ?? '').trim(); if (!v) return; {SET}({{ annText: '', annPop: null, {toast(chr(39) + 'Text added' + chr(39) + ' + ' + where)} }}); }}, "
+            f"annBreath: () => {mark(chr(39) + 'Breath mark added' + chr(39))}, annPause: () => {mark(chr(39) + 'Pause added' + chr(39))}, annCircle: () => {mark(chr(39) + 'Circle added' + chr(39))}, "
+            f"annClear: () => {SET}({{ annPop: null, undoVer: {{}}, sTo: 'Marks cleared here', sUndo: true }}), ")
+    return out

@@ -677,6 +677,7 @@ FICONS = {
     'Song': _FI('<path d="m12 2 10 5-10 5L2 7l10-5Z"></path><path d="m2 12 10 5 10-5"></path><path d="m2 17 10 5 10-5"></path>'),
     'View': _FI('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle>'),
     'Tr': _FI('<path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16"></path>'),
+    'Ann': _FI('<path d="m9 11-6 6v3h9l3-3"></path><path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"></path>'),
     'Inst': _FI(INSTP),
     'Lay': _FI('<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path>'),
     'Aud': _FI('<path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path>'),
@@ -788,11 +789,11 @@ def HDRTRANSPORT(phone=False, play_off='', key_word='Transpose', loop_name='Loop
     return f'<div role="toolbar" aria-label="Transport" style="flex: none; display: flex; align-items: center; gap: 8px">{start}{play}{met}{loop}{tr}{midi}</div>'
 
 BANDNARROW = '<style>@container band (max-width: 1279px) { [data-band] [data-wide] { display: none } [data-band] [data-hist] { width: 40px; padding: 0; justify-content: center } }</style>'
-def BANDHDR(close_href, mode, practice_href, edit_href, right='', over=False):
+def BANDHDR(close_href, mode, practice_href, edit_href, right='', over=False, song=()):
     x = (f'<a href="{close_href}" aria-label="Close" data-tip="Close · Esc" style="flex: none; width: 40px; height: 40px; border-radius: 20px; color: {ONB}; display: flex; align-items: center; justify-content: center">'
          '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg></a>')
     return (f'<header data-band style="{"position: absolute; z-index: 48; left: 0; right: 0; top: 0" if over else "flex: none; position: relative; z-index: 20"}; container: band / inline-size; height: 64px; box-sizing: border-box; padding: 0 16px 0 12px; display: flex; align-items: center; gap: 12px; background: {BAND}; color: {ONB}">'
-            f'{BANDNARROW}{x}{SONGMENU("TakesLaptop.dc.html")}{HDRTRANSPORT()}{MODESW(mode, practice_href, edit_href)}<span style="flex: 1"></span>{right}</header>')
+            f'{BANDNARROW}{x}{SONGMENU("TakesLaptop.dc.html", extra=song)}{HDRTRANSPORT()}{MODESW(mode, practice_href, edit_href)}<span style="flex: 1"></span>{right}</header>')
 
 _HPOP = f'position: absolute; z-index: 61; box-sizing: border-box; border-radius: 16px; background: {PAGE}; padding: 12px 12px 8px; box-shadow: 0 0 0 1px {LINE}, {SHADOW}; display: flex; flex-direction: column; gap: 4px'
 _HCAP = lambda t: f'<h3 style="margin: 0; font-size: 15px; font-weight: 600">{t}</h3>'

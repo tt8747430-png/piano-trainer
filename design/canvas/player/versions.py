@@ -111,7 +111,7 @@ def header_transport(t):
     assert 'aria-label="Practice" style' not in t and 'aria-label="Parts"' not in t
     h0 = t.index('<header'); h1 = t.index('</header>', h0) + len('</header>')
     wait = re.search(r'<sc-if value="\{\{waitNoPiano\}\}".*?</sc-if>', t[h0:h1], re.S).group(0).replace('color: #685E56', 'color: ' + ONB_SOFT)
-    t = t[:h0] + BANDHDR('SongsLaptop.dc.html', 'play', 'PlayerLaptop.dc.html', 'EditorLaptop.dc.html', right=wait + HDRKEYSBTN, over=True) + t[h1:]
+    t = t[:h0] + BANDHDR('SongsLaptop.dc.html', 'play', 'PlayerLaptop.dc.html', 'EditorLaptop.dc.html', right=wait + HDRKEYSBTN, over=True, song=((('Annotate', 'actAnnotate'),),)) + t[h1:]
     assert t.count('sheetTop: 76') == 1; t = t.replace('sheetTop: 76', 'sheetTop: 64', 1)
     t = t.replace(wait + HDRKEYSBTN, wait + HISTBTN + HDRKEYSBTN, 1)
     t = t.replace('</main>', '</main>' + HISTVIEW(), 1)
@@ -175,7 +175,7 @@ def phone_band(t):
     modes = (f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">' + PHMODE('edit', '{{modePlayHref}}', '{{modeEditHref}}') + '</sc-if>'
              f'<sc-if value="{{{{notEditing}}}}" hint-placeholder-val="{{{{true}}}}">' + PHMODE('play', '{{modePlayHref}}', '{{modeEditHref}}') + '</sc-if>')
     t = t.replace('</main>', '</main>' + f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}"><div style="position: absolute; z-index: 30; left: 0; right: 0; top: 122px">{ACTS_P}</div></sc-if>'
-                  + HDRPOPS(True, 0, 0, 0, keys_right=0, phone=True) + PHMENU(places, 'Takes.dc.html', modes, song=(('Tr', 'Transpose', '{{hdKeyL}}', 'phTr'),)), 1)
+                  + HDRPOPS(True, 0, 0, 0, keys_right=0, phone=True) + PHMENU(places, 'Takes.dc.html', modes, song=(('Tr', 'Transpose', '{{hdKeyL}}', 'phTr'),), rows=(('Ann', 'Annotate', '', 'actAnnotate', INK, False),)), 1)
     assert t.count("const view = s.view ?? p.view ?? 'sheet';") == 1
     t = t.replace("const view = s.view ?? p.view ?? 'sheet';", "const view = s.view ?? p.view ?? 'sheet';\nconst editing = p.mode === 'edit';", 1)
     assert t.count('gridIndent: DEV.gutter + 6,') == 1; t = t.replace('gridIndent: DEV.gutter + 6,', 'gridIndent: DEV.gutter + 4,', 1)
@@ -199,7 +199,7 @@ def phone_band(t):
     keys = HDRKEYS('s', st_, lambda m: 'sTo: ' + m + ', sUndo: false', 'togglePlayNow', 'playing', loop, 'loop',
                    "loop ? 'Stop looping bars ' + loopA + '–' + loopB : 'Loop bars ' + (Math.floor((bar - 1) / 4) * 4 + 1) + '–' + Math.min(16, Math.floor((bar - 1) / 4) * 4 + 4)",
                    [('R', 'Right hand'), ('L', 'Left hand')])
-    keys += ' ' + SONGMENU_KEYS('s', 'this.setState', lambda m, u: f"sTo: {m}, sUndo: {'true' if u else 'false'}", close_others=', ph: null') + ' ' + PHKEYS('s', st_, ['Song', 'View', 'Tr'], lambda m, u: f"sTo: {m}, sUndo: {'true' if u else 'false'}") + ' ' + PARTKEYS('s', st_, [('M', 'Melody'), ('P', 'Piano')], 'pSolo')
+    keys += ' ' + SONGMENU_KEYS('s', 'this.setState', lambda m, u: f"sTo: {m}, sUndo: {'true' if u else 'false'}", close_others=', ph: null') + ' ' + ANNKEYS('s', '(' + st_ + ')', "sm: false, exp: false, ph: null") + PHKEYS('s', st_, ['Song', 'View', 'Tr'], lambda m, u: f"sTo: {m}, sUndo: {'true' if u else 'false'}") + ' ' + PARTKEYS('s', st_, [('M', 'Melody'), ('P', 'Piano')], 'pSolo')
     assert t.count("openKey: pick({ open: 'key' })") == 1; t = t.replace("openKey: pick({ open: 'key' })", "openKey: () => this.setState({ open: 'none', ph: 'Tr' })", 1)
     a = 'togglePlay: togglePlayNow,'; i = t.index(a)
     return t[:i] + a + ' ' + PLAYHEAD_KEYS + ' ' + LOOPGRIP_KEYS + ' ' + keys + t[i + len(a):]
@@ -318,20 +318,10 @@ for name, sfx in (('PlayerApp', '.dc.html'), ('PlayerDesk', 'Laptop.dc.html')):
         PEN = SZ(PENI, 20)
         items = (f'<a data-r74m role="menuitem" href="SongSettings{sfx}" style="{st}">{GEAR}<span>Settings</span></a>')
         t = t[:j] + items + t[j:].replace('border-top: 0"', 'border-top: 1px solid ' + LINE + '"', 1)
-    VERJS2 = ("verName: VC.name, isPiano: !!VC.piano, isLead: !VC.piano, "
-              "verRows: VS.map((v) => ({ name: v.name, sub: v.sub, isDef: v.id === VD, cur: v.id === VCID, on: v.id === VCID ? 'true' : 'false', pick: () => { if (this._ver) this._ver.open = false; this.setState({ verCur: v.id }); } })), "
-              "verRef: (el) => { this._ver = el; }, setDefFg: VCID === VD ? '#685E56' : '#332921', delVerFg: VS.length < 2 ? '#685E56' : '#B3261E', "
-              "actNewVer: () => { if (this._ver) this._ver.open = false; const id = 'v' + VS.length + Date.now(); this.setState({ vers: [...VS, { ...VC, id, name: VC.name + ' 2' }], verCur: id, sTo: 'New version from ' + VC.name, sUndo: false }); }, "
-              "actRename: () => { if (this._ver) this._ver.open = false; this.setState({ ren: true, renName: VC.name }); }, "
-              "actSetDef: () => { if (this._ver) this._ver.open = false; if (VCID !== VD) this.setState({ verDef: VCID, sTo: VC.name + ' opens first now', sUndo: false }); }, "
-              "actDelVer: () => { if (VS.length < 2) return; if (this._ver) this._ver.open = false; const rest = VS.filter((v) => v.id !== VCID); const nd = VD === VCID ? rest[0].id : VD; this.setState({ undoVer: { vers: VS, verCur: VCID, verDef: VD }, vers: rest, verDef: nd, verCur: nd, sTo: VC.name + ' deleted', sUndo: true }); }, "
-              "renOn: !!s.ren, renName: s.renName ?? VC.name, typeRen: (e) => this.setState({ renName: e.target.value }), renCancel: () => this.setState({ ren: false }), "
-              "renBg: (s.renName ?? VC.name).trim() ? '#EDC684' : 'rgba(237,198,132,.5)', renFg: (s.renName ?? VC.name).trim() ? '#332921' : 'rgba(51,41,33,.5)', renDis: !(s.renName ?? VC.name).trim(), "
-              "renSave: () => { const n = (s.renName ?? VC.name).trim(); if (!n) return; this.setState({ vers: VS.map((v) => (v.id === VCID ? { ...v, name: n } : v)), ren: false, sTo: 'Renamed to ' + n, sUndo: false }); }, ")
     if name == 'PlayerDesk':
-        t = t.replace("isMore: open === 'settings',", "isMore: open === 'settings', " + SONGMENU_KEYS('s', 'this.setState', lambda m, u: f"sTo: {m}, sUndo: {'true' if u else 'false'}") + (' ' + SELKEYS('s', '((o) => this.setState(o))', [('selInv', [('Root', 'Root position'), ('1st', '1st inversion'), ('2nd', '2nd inversion'), ('3rd', '3rd inversion')], "acc('inv', 'Root')", "(id) => setAcc('inv', id, id === 'Root' ? 'root position' : id + ' inversion')"), ('selVoice', [('Voice-led', 'Voice-led'), ('Block', 'Block')], "acc('voice', 'Voice-led')", "(id) => setAcc('voice', id, id + ' voicing')")]) if name == 'PlayerDesk' else ''), 1)
+        t = t.replace("isMore: open === 'settings',", "isMore: open === 'settings', " + SONGMENU_KEYS('s', 'this.setState', lambda m, u: f"sTo: {m}, sUndo: {'true' if u else 'false'}") + ' ' + ANNKEYS('s', 'this.setState', "sm: false, exp: false") + (' ' + SELKEYS('s', '((o) => this.setState(o))', [('selInv', [('Root', 'Root position'), ('1st', '1st inversion'), ('2nd', '2nd inversion'), ('3rd', '3rd inversion')], "acc('inv', 'Root')", "(id) => setAcc('inv', id, id === 'Root' ? 'root position' : id + ' inversion')"), ('selVoice', [('Voice-led', 'Voice-led'), ('Block', 'Block')], "acc('voice', 'Voice-led')", "(id) => setAcc('voice', id, id + ' voicing')")]) if name == 'PlayerDesk' else ''), 1)
 
-    t = t.replace('</main>', '</main>' + RENAMEDLG(name == 'PlayerDesk'), 1)
+    t = t.replace('</main>', '</main>' + RENAMEDLG(name == 'PlayerDesk') + (ANNBAR('calc({{areaTop}}px + 72px)', '{{panelPad}}px') if name == 'PlayerDesk' else ANNBAR('calc({{areaTop}}px + 130px)')), 1)
     a = 'engine.setState({ start: false, bar: b, beat: bt, verse });'; assert t.count(a) == 1
     t = t.replace(a, a + ' ' + PHFOLLOW, 1)
     sts = (('playing', 'hdPlay'), ('looping', 'hdLoop'), ('recording from the keyboard', 'hdRec'), ('transposed up a semitone', 'hdTrUp'), ('Playback options open', 'hdOpts'))

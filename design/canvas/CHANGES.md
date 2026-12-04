@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-04 · ANNBAR · Annotate drawn as the app's: the laptop song menu's Annotate after a hairline, the phone ☰'s Annotate row (highlighter); the Annotations bar floats 8 under the band over the score (Upper | Lower on a two-staff version, Aa, 1–5, mf, ’, 𝄐, ◯ │ Clear the marks here, ✓ Done), its Text, Fingering and Dynamic choices in a popover under the bar, a mark said in a toast, Clear with Undo; VERJS2, dead since the band, gone · PlayerDesk, PlayerApp · **pending**
 
 ## Changes
 
