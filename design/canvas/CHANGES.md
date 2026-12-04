@@ -8,11 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-04 · RECBOARDS · the Takes and Take boards renamed Recordings and Recording (and their laptop boards), as the word on every screen; every link to them follows; takes.py is recordings.py · Recordings, RecordingsLaptop, Recording, RecordingLaptop, and the boards linking them · **pending**
 
 
 ## Changes
 
+- 2026-12-04 · 457217dd · the Takes and Take boards renamed Recordings and Recording (and their laptop boards), as the word on every screen; every link to them follows; takes.py is recordings.py · Recordings, RecordingsLaptop, Recording, RecordingLaptop, and the boards linking them · v974
 - 2026-12-04 · 4435d35b · Annotate drawn as the app's: the laptop song menu's Annotate after a hairline, the phone ☰'s Annotate row (highlighter); the Annotations bar floats 8 under the band over the score (Upper | Lower on a two-staff version, Aa, 1–5, mf, ’, 𝄐, ◯ │ Clear the marks here, ✓ Done), its Text, Fingering and Dynamic choices in a popover under the bar, a mark said in a toast, Clear with Undo; VERJS2, dead since the band, gone · PlayerDesk, PlayerApp · v973
 - 2026-12-04 · RENAMEDLG · Rename version is the kit's one name form (NEWNAME: Name field, Rename at 50% honey on an empty name, Cancel), a bottom sheet on the phone and LAPSHEET's centred 440 on the laptop, as the Chord player's Rename and the app's NewSheet; the editor kit's own dialog (title left, Cancel and Save at its foot) gone · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v972
 - 2026-12-04 · A32 · Bluetooth's last step says the keyboard appears under Keyboard (the page's section; Connected devices went with item 32) · Settings, SettingsLaptop · v971
