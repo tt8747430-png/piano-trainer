@@ -1,5 +1,5 @@
 import { placed } from './caret-moves'
-import type { Layer } from './draft'
+import { isHandLayer, type Layer } from './draft'
 import { marksAt, sameMark } from './mark-edits'
 import { notesAt } from './notes'
 import { shownRows } from './rows'
@@ -50,6 +50,32 @@ export function staffStep(state: EditorState, direction: -1 | 1): EditorState {
     layer: row,
     caret: placed(draft, row, caret),
     chordNote: null,
+    mark: null,
+    moreMarks: [],
+    selection: null,
+    struck: null,
+  }
+}
+
+export function voiceStep(state: EditorState, direction: -1 | 1): EditorState {
+  const { draft, layer, caret, voice } = state
+  if (!isHandLayer(layer)) return state
+  const to = direction > 0 ? 1 : 2
+  if (to === voice) return state
+  const own = draft.hands[layer].filter((n) => (n.voice ?? 1) === to)
+  const sounding = own.filter((n) => n.startTick <= caret && caret < n.startTick + n.durationTicks)
+  const before = own.filter((n) => n.startTick <= caret).map((n) => n.startTick)
+  const at = sounding[0]?.startTick ?? (before.length > 0 ? Math.max(...before) : undefined)
+  if (at === undefined) return state
+  const keys = own
+    .filter((n) => n.startTick === at)
+    .map((n) => n.midi)
+    .sort((a, b) => a - b)
+  return {
+    ...state,
+    voice: to,
+    caret: at,
+    chordNote: keys.length > 1 ? ((direction > 0 ? keys[0] : keys.at(-1)) ?? null) : null,
     mark: null,
     moreMarks: [],
     selection: null,

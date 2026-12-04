@@ -596,6 +596,7 @@ export const editor = {
     lineBack: 'Start of the system, previous system',
     chordNote: 'Chord note above or below, then its marks',
     staff: 'Staff above or below',
+    voiceStep: 'The other voice on the staff, its top or bottom note',
     ends: 'Start or end of the score',
     extend: 'Extend or reduce the selection by one note',
     extendBar: 'Extend the selection to the end or start of the bar',

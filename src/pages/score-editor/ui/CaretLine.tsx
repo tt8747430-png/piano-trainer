@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { verseCount } from '@/features/score-editor'
+import { isHandLayer, verseCount } from '@/features/score-editor'
 import { useLayerName } from '@/widgets/score-sheet'
 import { caretSaid } from '../model/caret-said'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -15,6 +15,7 @@ export function CaretLine() {
   const chordNote = useEditorState((state) => state.chordNote)
   const mode = useEditorState((state) => state.mode)
   const grace = useEditorState((state) => state.grace)
+  const voice = useEditorState((state) => state.voice)
   const said = caretSaid({ draft, caret, layer, chordNote, mode, grace })
   const valueWord = useValueWord()
   const layerName = useLayerName(useStaffHeads())
@@ -36,7 +37,9 @@ export function CaretLine() {
         ? `${t('lyrics.label')} · ${t('lyrics.verse', { n: Math.min(field.verse, verseCount(draft)) + 1 })}`
         : field?.kind === 'fingering'
           ? `${t('fingering')} · ${layerName(layer)}`
-          : layerName(layer)
+          : voice === 2 && isHandLayer(layer)
+            ? `${layerName(layer)} · ${t('voice.two')}`
+            : layerName(layer)
   const placed = said.kind === 'end' ? where : `${part} · ${where}`
   const text = said.mode
     ? `${placed} · ${t('caret.mode', { mode: t(`mode.${said.mode}`) })}`

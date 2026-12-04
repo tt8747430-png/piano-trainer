@@ -53,6 +53,7 @@ export function useEditorShortcutList(): void {
     { label: t('shortcuts.deselect'), shown: ['Esc'] },
     { label: t('shortcuts.chordNote'), shown: [alt, '↑', '↓'] },
     { label: t('shortcuts.staff'), shown: [mod, alt, '↑', '↓'] },
+    { label: t('shortcuts.voiceStep'), shown: [alt, shift, '↑', '↓'] },
     { label: t('shortcuts.keyStep'), shown: ['↑', '↓'] },
     { label: t('shortcuts.semitone'), shown: [shift, '↑', '↓'] },
     { label: t('shortcuts.octave'), shown: [mod, '↑', '↓'] },

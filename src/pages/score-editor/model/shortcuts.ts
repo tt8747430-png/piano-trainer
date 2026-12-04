@@ -183,6 +183,7 @@ export function shortcutOf(press: KeyPress, layer: Layer): Shortcut | null {
     case 'ArrowUp':
     case 'ArrowDown': {
       const direction = press.key === 'ArrowUp' ? 1 : -1
+      if (press.altKey && press.shiftKey && !mod) return { type: 'voiceStep', direction }
       if (press.altKey) return { type: mod ? 'staff' : 'chordNote', direction }
       if (layer === 'chords') return null
       if (mod && press.shiftKey) return { type: 'cross', to: direction > 0 ? 'upper' : 'lower' }

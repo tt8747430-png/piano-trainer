@@ -357,6 +357,11 @@ swing.
     on each staff (`bm-<bar>-barRepeat-<staff>`, `bm-<bar>-multiRest-<staff>`) and a target over their ink with 6
     around it, named "Bar repeat, bar 18" and "Multi-bar rest, bar 18"; a click or tap takes the caret there and
     opens Bars, where the same key, on, takes it off, as the other bar marks (item 13).
+39. **⌥⇧↑ ⌥⇧↓ step to the other voice** (Sibelius: "Highest or lowest note in the next used voice on the same
+    staff", `SELECTION.md` §4.1, Ref p.205): on a hand's staff that has a second voice, ⌥⇧↓ takes the caret into
+    voice 2 and ⌥⇧↑ back to voice 1, at the note sounding at the caret or the nearest before it, choosing the note of
+    a chord nearest the other voice (voice 2's top, voice 1's bottom); what is written next goes into that voice, as
+    ⇧V sets it, and the spoken line names it ("Left hand · Voice 2 · Bar 1, beat 1 …"). Listed in Shortcuts.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
