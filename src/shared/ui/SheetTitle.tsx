@@ -7,7 +7,7 @@ const PLACES = {
   phone: 'text-center text-[1.5rem]/[1.1] font-normal',
   lines:
     'text-center text-[1.5rem]/[1.1] font-normal sm:text-[2.25rem]/[1.1] landscape-phone:text-xl',
-  across: 'text-xl',
+  across: 'sr-only',
 } as const
 export const LINES_HEAD = 'flex flex-col gap-1 pt-[0.9375rem] sm:pt-7'
 export type TitlePlace = keyof typeof PLACES

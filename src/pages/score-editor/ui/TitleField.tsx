@@ -10,8 +10,6 @@ import {
 } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-const PLACED = { across: '', centred: 'text-center' } as const
-
 const OPENS = 'rounded-control px-1 transition-colors duration-200 ease-out hover:bg-foreground/5'
 
 export function TitleField({ place }: { place: TitlePlace }) {
@@ -20,6 +18,7 @@ export function TitleField({ place }: { place: TitlePlace }) {
   const credits = useEditorState((state) => state.draft.header)
   const example = meta.kind === 'example'
   const open = () => view.setCredits('score')
+  if (place === 'across') return <SheetTitle title={meta.title} place={place} />
   const printed = (shown: NonNullable<typeof credits>) =>
     place === 'page' || place === 'phone' ? (
       <PageCredits credits={shown} phone={place === 'phone'} />
@@ -27,12 +26,7 @@ export function TitleField({ place }: { place: TitlePlace }) {
       <SheetCredits credits={shown} />
     )
   return (
-    <div
-      className={cn(
-        PLACED[place === 'across' ? 'across' : 'centred'],
-        place === 'lines' && LINES_HEAD,
-      )}
-    >
+    <div className={cn('text-center', place === 'lines' && LINES_HEAD)}>
       <SheetTitle title={meta.title} place={place}>
         {example ? (
           meta.title
@@ -50,7 +44,7 @@ export function TitleField({ place }: { place: TitlePlace }) {
           </button>
         )}
       </SheetTitle>
-      {place === 'across' || !hasCredits(credits) ? null : example ? (
+      {!hasCredits(credits) ? null : example ? (
         printed(credits)
       ) : (
         <button

@@ -37,7 +37,6 @@ const NO_STAVES: readonly StaffId[] = []
 const LINE_GAP = 16
 const FULL_WIDTH = 760
 const LEAST_SCALE = 0.62
-const ACROSS_GAP = 8
 const HEIGHT_CHANGE = 0.02
 
 type PageItem = { readonly kind: 'title' } | { readonly kind: 'line'; readonly sheet: LineSheet }
@@ -148,12 +147,10 @@ export function ScoreSheet({
       ),
     [],
   )
-  const titleBox = useRef<HTMLDivElement>(null)
-  const { height: titleHeight } = useElementSize(titleBox)
   const fit =
     across && room && room > 0
       ? lineFit({
-          room: room - titleHeight - ACROSS_GAP,
+          room,
           staves,
           chordNames,
           verses,
@@ -304,8 +301,8 @@ export function ScoreSheet({
 
   return (
     <LayerNames value={layerName}>
-      <section aria-label={t('sheet.label')} className="flex flex-col gap-2">
-        <div ref={titleBox}>{heading('across')}</div>
+      <section aria-label={t('sheet.label')} className="flex flex-col">
+        {heading('across')}
         {sheets.map((sheet) => line(sheet, fit, false, onAcross))}
       </section>
     </LayerNames>
