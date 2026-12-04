@@ -62,8 +62,8 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
     save()
     view.openField({ kind: 'lyrics', verse: Math.max(0, Math.min(next, count)) })
   }
-  const onKey = ({ key }: KeyboardEvent<HTMLInputElement>): boolean => {
-    if (key === ' ') go(1)
+  const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
+    if (key === ' ') go(shiftKey ? -1 : 1)
     else if (key === 'ArrowDown') toVerse(verse + 1)
     else if (key === 'ArrowUp') toVerse(verse - 1)
     else if (MARKS.has(key) && text.trim() !== '' && !text.endsWith('_')) go(1, text + key)

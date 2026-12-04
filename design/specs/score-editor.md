@@ -311,6 +311,11 @@ swing.
 30. **⇧X flips a chosen tie** (Sibelius's X on a tie, Ref p.491): with a tie chosen on the score (item 16), ⇧X turns
     its arc to the other side, read from its drawn arc; every tie of that held note follows, and the side is kept with
     the music (MEI `curvedir`, MusicXML `orientation`). One Undo step.
+31. **The chord and lyrics fields walk along with Space** (Sibelius: chord symbols Space to the next beat, Tab to the
+    next bar; lyrics Space and ⇧Space to the next and previous note, `DRAG_INTERACTIONS.md` §1 and §5 T8; Dorico's
+    chord popover the same): in the chord field Space writes the chord and goes to the next beat, ⇧Space the beat
+    before, Tab the next bar's first beat, ⇧Tab the bar before; in the lyrics field ⇧Space goes back a note as Space
+    goes on.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
