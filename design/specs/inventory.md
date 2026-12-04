@@ -144,8 +144,8 @@ boards themselves; run it after a rebuild. A layer is named by its `aria-label` 
 | ProfileLaptop | menu: Ana Popescu; question: Clear all notifications?; sheet or dialog: Notifications |
 | PracticeResult | — |
 | PracticeResultLaptop | menu: Ana Popescu |
-| Settings | sheet or dialog: About this; question: Sign out?; question: Reset progress?; question: Remove downloaded piano samples?; question: Restore this backup?; question: Delete your account?; sheet or dialog: Change photo; sheet or dialog: Connect a Bluetooth MIDI keyboard; sheet or dialog: {{swTitle}} |
-| SettingsLaptop | menu: Ana Popescu; sheet or dialog: About this; question: Sign out?; question: Reset progress?; question: Remove downloaded piano samples?; question: Restore this backup?; question: Delete your account?; sheet or dialog: Change photo; sheet or dialog: Connect a Bluetooth MIDI keyboard; sheet or dialog: {{swTitle}} |
+| Settings | sheet or dialog: About this; question: Sign out?; question: Reset progress?; question: Remove downloaded piano samples?; question: Restore this backup?; question: Delete your account?; sheet or dialog: Change photo; sheet or dialog: {{swTitle}} |
+| SettingsLaptop | menu: Ana Popescu; sheet or dialog: About this; question: Sign out?; question: Reset progress?; question: Remove downloaded piano samples?; question: Restore this backup?; question: Delete your account?; sheet or dialog: Change photo; sheet or dialog: {{swTitle}} |
 | Admin | question: {{dlg.t}}; sheet or dialog: New group; sheet or dialog: Add member; sheet or dialog: {{mMenuT}}; sheet or dialog: New flag |
 | AdminLaptop | menu: Ana Popescu; question: {{dlg.t}}; sheet or dialog: New group; sheet or dialog: Add member; sheet or dialog: {{mMenuT}}; sheet or dialog: New flag |
 | Lesson | sheet or dialog: {{pageT}}; question: Delete How major scales work?; sheet or dialog: Insert; sheet or dialog: Scale; sheet or dialog: About Notes; sheet or dialog: {{blkT}}; sheet or dialog: In this lesson; sheet or dialog: Versions of How major scales work; sheet or dialog: Style: Scale |

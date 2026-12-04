@@ -77,10 +77,10 @@ DEV = (f'<div style="min-height: 60px; display: flex; align-items: center; gap: 
 DEV2 = f'<div style="min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 6px 16px"><span style="flex: 1; font-size: 16px; color: {SOFT}">Yamaha P-125</span><span style="font-size: 15px; color: {SOFT}">Not connected</span></div>'
 BTSTEPS = ''.join(f'<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: {FILL}; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">{i + 1}</span><span style="font-size: 15px; line-height: 1.45; padding-top: 3px"><b>{h}</b> {t}</span></li>'
                   for i, (h, t) in enumerate([('Power.', 'Turn the keyboard on and put it in pairing mode (see its manual).'), ('Mac.', 'Audio MIDI Setup › Window › Show MIDI Studio › Bluetooth, then Connect.'), ('Windows.', 'Settings › Bluetooth and devices › Add device.'), ('Android.', 'Chrome finds it by itself: press a key once paired.'), ('iPhone and iPad.', 'Safari cannot reach Bluetooth MIDI; use a USB adapter.'), ('Back here.', 'Press a key: the keyboard appears under Keyboard.')]))
-BTBODY = f'<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px">{BTSTEPS}</ol>'
+BTBODY = SEC(GROUP(('raw', f'<ol style="margin: 0; padding: 16px; list-style: none; display: flex; flex-direction: column; gap: 16px">{BTSTEPS}</ol>'), bg=SHEET))
 P_MIDI = (SEC(S9CAPS('Keyboard', 'dev'), TIPCARD('dev', 'Any MIDI keyboard works: plug it in by USB, or pair it by Bluetooth, then press a key.'), BOXG(DEV, DEV2))
           + SEC(CAPS('Sound'), GROUP(('toggle', 'Sound from the app', 'mplayOn', 'mplayT'), bg=SHEET))
-          + SEC(CAPS('Bluetooth'), GROUP(('link', 'Connect a Bluetooth MIDI keyboard', '', 'openBt'), bg=SHEET)))
+          + SEC(CAPS('Bluetooth'), GROUP(('link', 'Connect a Bluetooth MIDI keyboard', '', 'go_Connect_a_Bluetooth_MIDI_keyboard'), bg=SHEET)))
 ACTIC = {'Edit': PENCIL, 'Favourite': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></svg>',
          'Move': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg>',
          'Export': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 15v5h14v-5"></path></svg>',
@@ -128,9 +128,9 @@ P_LAYOUTS = (SEC(CAPS('Changed by you'), GROUP(_LAYROW('Chord player', 'layCP', 
              + SEC(GROUP(('action', 'Reset every page', 'resetAllLay'), bg=SHEET)))
 LAYSEC = SEC(CAPS('Layout'), GROUP(('link', 'Page layouts', '{{layN}}', 'go_Page_layouts'), bg=SHEET))
 PAGES = [('Account', P_ACCOUNT), ('Edit profile', P_EDITPROFILE), ('Email', P_EMAIL), ('Change password', P_PASSWORD), ('Privacy', P_PRIVACY), ('General', P_GENERAL), ('Appearance', ''), ('Storage and backup', P_STORAGE), 
-         ('MIDI keyboard', P_MIDI), ('Selection toolbar', P_TOOLBAR), ('Page layouts', P_LAYOUTS), ('Keyboard shortcuts', SHORTBODY), ('Swipe actions', P_SWIPE), ('User guide', P_GUIDE), ('Report a problem', P_REPORT), ('About', P_ABOUT)]
+         ('MIDI keyboard', P_MIDI), ('Connect a Bluetooth MIDI keyboard', BTBODY), ('Selection toolbar', P_TOOLBAR), ('Page layouts', P_LAYOUTS), ('Keyboard shortcuts', SHORTBODY), ('Swipe actions', P_SWIPE), ('User guide', P_GUIDE), ('Report a problem', P_REPORT), ('About', P_ABOUT)]
 SLUG = lambda p: p.replace(' ', '_').replace('-', '_')
-PARENT = {'Page layouts': 'General', 'Keyboard shortcuts': 'General', 'Edit profile': 'Account', 'Email': 'Account', 'Change password': 'Account', 'Privacy': 'Account'}
+PARENT = {'Connect a Bluetooth MIDI keyboard': 'MIDI keyboard', 'Page layouts': 'General', 'Keyboard shortcuts': 'General', 'Edit profile': 'Account', 'Email': 'Account', 'Change password': 'Account', 'Privacy': 'Account'}
 _THUMB = (f'<sc-for list="{{{{themes}}}}" as="t" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{{{t.on}}}}" onClick="{{{{t.pick}}}}" style="border: 0; background: transparent; padding: 0; font: inherit; color: {INK}; display: flex; flex-direction: column; align-items: center; gap: 8px">'
           f'<span style="width: 80px; height: 56px; border-radius: 10px; box-shadow: {{{{t.ring}}}}; overflow: hidden; display: flex; flex-direction: column; background: linear-gradient(135deg, {{{{t.top}}}} 50%, {{{{t.bot}}}} 50%)"><span style="margin: 7px 7px 0; height: 5px; width: 50%; border-radius: 3px; background: #B4AAA0"></span><span style="margin: 5px 7px 0; flex: 1; border-radius: 5px; background: {{{{t.card}}}}; opacity: .9"></span><span style="margin: 5px 7px 7px; height: 7px; border-radius: 4px; background: {ACCENT}"></span></span>'
           f'<span style="font-size: 13px; font-weight: 600">{{{{t.t}}}}</span></button></sc-for>')
@@ -191,7 +191,7 @@ SETTINGS_JS = js('const GROUPS = ' + json.dumps(SETGROUPS, ensure_ascii=False) +
     Object.assign(v, { offT: dl ? 'Downloading… ' + Math.round(off / 88 * 100) + '%' : off >= 88 ? 'Available offline' : off ? '' : 'Not downloaded', offHasT: dl || off >= 88 || !off, offN: off + ' of 88 downloaded', offW: Math.round(off / 88 * 100) + '%', offCan: off < 88 && !dl,
       download: () => { S({ dl: true, off: 62 }); setTimeout(() => S({ off: 76 }), 600); setTimeout(() => S({ dl: false, off: 88 }), 1300); } });
     // MIDI
-    Object.assign(v, { openBt: () => S({ sheet: 'bt' }), btOn: st.sheet === 'bt' });
+    
     // selection toolbar
     const tb = st.tb ?? ['Favourite', 'Move', 'Archive', 'Delete'], full = tb.length >= 4;
     Object.assign(v, { tbOn: tb.map((l) => ({ l, ic: ACTIC[l], iop: 1, ink: l === 'Archive' || l === 'Delete' ? '#B3261E' : '#332921', rm: () => S({ tb: tb.filter((x) => x !== l) }) })), tbOff: ACTS.filter((a) => !tb.includes(a)).map((l) => ({ l, full, ic: ACTIC[l], iop: full ? 0.5 : 1, op: full ? 0.4 : 1, ink: full ? '#685E56' : '#332921', add: () => { if (!full) S({ tb: [...tb, l] }); } })),
@@ -235,8 +235,8 @@ S9ASKS = (ASK('signoutOn', 'Sign out?', 'Your songs and progress stay on this de
           + ASK('resetOn', 'Reset progress?', 'Learned steps, practised songs and quiz results on this device will be cleared.', 'Reset', 'doReset')
           + ASK('removeOn', 'Remove downloaded piano samples?', 'Offline, a lighter sampled piano plays until you download them again.', 'Remove', 'doRemove')
           + ASK('restoreOn', 'Restore this backup?', 'Everything on this device will be replaced with the backup from 8 November 2026. The app will then restart.', 'Restore', 'doRestore') + DELASK)
-S9SHEETS = BSHEET('photoOn', 'Change photo', PHOTOBODY) + BSHEET('btOn', 'Connect a Bluetooth MIDI keyboard', BTBODY) + BSHEET('swOn', '{{swTitle}}', SWPICK)
-S9POPS = (POPOVER('photoOn', 'Change photo', PHOTOBODY, 'left: 760px; top: 160px', 420) + POPOVER('btOn', 'Connect a Bluetooth MIDI keyboard', BTBODY, 'left: 760px; top: 300px', 460)
+S9SHEETS = BSHEET('photoOn', 'Change photo', PHOTOBODY) + BSHEET('swOn', '{{swTitle}}', SWPICK)
+S9POPS = (POPOVER('photoOn', 'Change photo', PHOTOBODY, 'left: 760px; top: 160px', 420)
           + POPOVER('swOn', '{{swTitle}}', SWPICK, 'left: 760px; top: 260px', 380))
 
 s9ph = (f'<sc-if value="{{{{isList}}}}" hint-placeholder-val="{{{{true}}}}">{TOP("Profile.dc.html", "Settings", "", "Profile")}'

@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-04 · BTPAGE · Connect a Bluetooth MIDI keyboard is a page of Settings (Back to MIDI keyboard, the six steps in one card), as its chevron says; the sheet and the popover that ran off the window gone · Settings, SettingsLaptop · **pending**
+
 
 
 ## Changes

@@ -358,6 +358,12 @@ const midiSettingsRoute = createRoute({
   ...opensAsDialog,
   component: lazyRouteComponent(settingsScreens, 'MidiSettingsPage'),
 })
+const bluetoothRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/settings/connect-piano/bluetooth',
+  ...opensAsDialog,
+  component: lazyRouteComponent(settingsScreens, 'BluetoothPage'),
+})
 const signInRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/account/sign-in',
@@ -911,6 +917,7 @@ const routeTree = rootRoute.addChildren([
     feedbackRoute,
     aboutRoute,
     midiSettingsRoute,
+    bluetoothRoute,
     signInRoute,
     signUpRoute,
     forgotPasswordRoute,

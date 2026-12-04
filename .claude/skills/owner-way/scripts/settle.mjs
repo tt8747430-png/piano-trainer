@@ -36,7 +36,11 @@ export async function settle(page, { timeout = 30000 } = {}) {
             }
           }
           const away = box.bottom <= clip.top || box.top >= clip.bottom || box.right <= clip.left || box.left >= clip.right
-          return away || box.width === 0 || box.height === 0 || getComputedStyle(element).visibility === 'hidden'
+          if (away || box.width === 0 || box.height === 0 || getComputedStyle(element).visibility === 'hidden') return true
+          const x = (Math.max(box.left, clip.left) + Math.min(box.right, clip.right)) / 2
+          const y = (Math.max(box.top, clip.top) + Math.min(box.bottom, clip.bottom)) / 2
+          const top = document.elementFromPoint(x, y)
+          return top !== null && !element.contains(top) && !top.contains(element)
         }),
       BUSY,
       { timeout },
@@ -89,7 +93,9 @@ export async function clearOnboarding(page, { rounds = 6 } = {}) {
           const box = element.getBoundingClientRect()
           return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden'
         }
-        const layers = [...document.querySelectorAll(selector)].filter(visible)
+        const own = (element) =>
+          /^(settings|настройки)$/i.test((element.getAttribute('aria-label') || element.querySelector('h1, h2')?.textContent || '').trim())
+        const layers = [...document.querySelectorAll(selector)].filter((layer) => visible(layer) && !own(layer))
         for (const regex of regexes)
           for (const layer of layers)
             for (const control of layer.querySelectorAll('button, [role="button"], a')) {
@@ -112,6 +118,7 @@ export async function clearOnboarding(page, { rounds = 6 } = {}) {
   const open = await page.evaluate(
     (selector) =>
       [...document.querySelectorAll(selector)].some((element) => {
+        if (/^(settings|настройки)$/i.test((element.getAttribute('aria-label') || element.querySelector('h1, h2')?.textContent || '').trim())) return false
         const box = element.getBoundingClientRect()
         return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden'
       }),

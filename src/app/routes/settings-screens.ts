@@ -14,7 +14,7 @@ export {
 } from '@/pages/settings'
 export { HowToUsePage } from '@/pages/how-to-use'
 export { AboutPage } from '@/pages/about'
-export { MidiSettingsPage } from '@/pages/midi-settings'
+export { BluetoothPage, MidiSettingsPage } from '@/pages/midi-settings'
 export {
   AuthCallbackPage,
   ForgotPasswordPage,

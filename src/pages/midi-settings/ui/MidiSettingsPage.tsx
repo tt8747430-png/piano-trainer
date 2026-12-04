@@ -1,8 +1,9 @@
+import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectMidi, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { BluetoothPairing, MidiAccessNotice, MidiDeviceList } from '@/features/connect-midi'
+import { MidiAccessNotice, MidiDeviceList } from '@/features/connect-midi'
 import { setMidi } from '@/features/set-preference'
-import { SettingsGroup, SwitchRow } from '@/shared/ui'
+import { RowLink, SettingsGroup, SwitchRow } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
 export function MidiSettingsPage() {
@@ -24,7 +25,10 @@ export function MidiSettingsPage() {
         />
       </SettingsGroup>
       <SettingsGroup title={t('midiSettings.bluetooth.label')} flush>
-        <BluetoothPairing />
+        <RowLink
+          title={t('midiSettings.bluetooth.connect')}
+          render={<Link to="/settings/connect-piano/bluetooth" />}
+        />
       </SettingsGroup>
     </SettingsScreen>
   )
