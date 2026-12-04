@@ -33,12 +33,12 @@ export default definePiece({
     {
       kind: 'chorus',
       pattern: 'r2',
-      lines: ['Em Am D G', 'C Am B7 Em', 'Em Am D G', 'C Am B7 Em'],
+      lines: ['Em Am D G', 'C Am B7 Em', 'Em Am D G', 'C Am B7 Em@2-Em/D#@2'],
     },
     {
       kind: 'chorus',
       pattern: 'r2',
-      lines: ['Em Am D G', 'C Am B7 Em', 'Em Am D G', 'C Am B7 Em'],
+      lines: ['Em Am D G', 'C Am B7 Em', 'Em Am D G', 'C Am B7 Em@2-Em/D#@2'],
     },
     {
       kind: 'interlude',
@@ -146,43 +146,46 @@ export default definePiece({
       'G3/.5 D4/1.5 F#3/.5 D4/1.5 | E3/.5 B3/1.5 D3/.5 A3/1 G3/.5 | C3/.5 G3/1.5 C3/.5 G3/1.5 |' +
       'C3/.5 G3/1.5 C3/.5 G3/.5 B2/1 | A2/.5 E3/1.5 A2/.5 G3/1.5 | G2/.5 E3/1.5 G2/.5 E3/1.5 |' +
       'D3/.5 G3/1.5 D3/.5 F#3/1.5 | D3/.5 A3/1.5 D3/.5 F#3/1.5 | D2+A2/4 |' +
-      'G2/.5 D3/.5 G3/1 F#2/.5 D3/.5 F#3/1 | E2/.5 D3/.5 G3/1 D2/.5 B2/.5 F#3/1 | C2/.5 G2/.5 G3/1.5 G3/.5 |' +
-      'G3/1 G3/1 E3/.5 C3/.5 B2/1 | A2/.5 E3/1.5 A2/.5 G3/1.5 | A2/.5 E3/1.5 A3/1 G2/1 |' +
-      'D2/.5 F#3/.5 G3/1.5 G3/1.5 | D2/2.5 F#3/.5 D3/1 | G2/.5 D3/.5 G3/1 F#2/.5 D3/.5 F#3/1 |' +
-      'E2/.5 B2/.5 E3/1 D2/.5 B2/.5 D3/1 | C2/.5 G2/.5 C3/.5 E3/.5 G3/1 C3/1 |' +
-      'C2/.5 G2/.5 C3/.5 E3/.5 C3/.5 G3/.5 B2/1 | A2/.5 E3/.5 A3/1.5 E3/1.5 | A2/.5 E3/1.5 A3/1 F#2/1 |' +
-      'B1+B2/.5 F#3/1.5 B2/.5 F#3/1.5 | B2/8 | r/4 | E1+E2/1.5 B2/.5 E2+E3/2 | A1+A2/1 E3+A3/1 A1+A2/2 |' +
+      'G2/.5 D3/.5 B3/1 F#2/.5 D3/.5 F#3/1 | E2/.5 B2/.5 G3/1 D2/.5 A2/.5 F#3/1 | C2/.5 G2/.5 E3/3 |' +
+      'C2/.5 G2/.5 E3/2 B1/.5 G2/.5 | A1/.5 E2/.5 C3/3 | A1/.5 E2/.5 C3/2 G2/.5 E3/.5 | D2/.5 A2/.5 F#3/3 |' +
+      'D2/.5 A2/.5 F#3/1 D2/.5 A2/.5 F#3/1 | G2/.5 D3/.5 B3/1 F#2/.5 D3/.5 F#3/1 |' +
+      'E2/.5 B2/.5 G3/1 F#2/.5 D3/.5 F#3/1 | C2/.5 G2/.5 E3/3 | C2/.5 G2/.5 E3/2 B1/.5 G2/.5 |' +
+      'A1/.5 E2/.5 C3/3 | A1/.5 E2/.5 C3/2 F#2/.5 C3/.5 | B1/.5 F#2/.5 D#3/3 |' +
+      'B1/.5 F#2/.5 D#3/1 B1/.5 F#2/.5 B1/.5 F#2/.5 | B1/.5 F#2/.5 D#3/3 | E1+E2/1.5 B2/.5 E2+E3/2 |' +
+      'A1+A2/1 E3+A3/1 A1+A2/2 | D1+D2/1.5 A2/.5 D2+D3/2 | G1+G2/1 D3+G3/1 G1+G2/2 |' +
+      'C1+C2/1.5 G2/.5 C2+C3/2 | A1+A2/1 C3+E3/1 A1+A2/2 | B0+B1/1.5 F#2/.5 B1+B2/2 |' +
+      'E1+E2/1 B2+E3/1 E1+E2/2 | E1+E2/1.5 B2/.5 E2+E3/2 | A1+A2/1 E3+A3/1 A1+A2/2 |' +
       'D1+D2/1.5 A2/.5 D2+D3/2 | G1+G2/1 D3+G3/1 G1+G2/2 | C1+C2/1.5 G2/.5 C2+C3/2 |' +
-      'A1+A2/1 C3+E3/1 A1+A2/2 | B0+B1/1.5 F#2/.5 B1+B2/2 | E1+E2/1 B2+E3/1 E1+E2/2 |' +
-      'E1+E2/1.5 B2/.5 E2+E3/2 | A1+A2/1 E3+A3/1 A1+A2/2 | D1+D2/1.5 A2/.5 D2+D3/2 |' +
+      'A1+A2/1 C3+E3/1 A1+A2/2 | B1+B2/2 B1+B2/2 | E1+E2/1 B2+E3/1 D#1+D#2/1 B2+D#3/1 |' +
+      'E1+E2/1 E3/.5 B2/.5 E2+E3/2 | A1+A2/1 E3+A3/1 A1+A2/2 | D1+D2/1.5 A2/.5 D2+D3/2 |' +
       'G1+G2/1 D3+G3/1 G1+G2/2 | C1+C2/1.5 G2/.5 C2+C3/2 | A1+A2/1 C3+E3/1 A1+A2/2 | B1+B2/2 B1+B2/2 |' +
       'E1+E2/1 B2+E3/1 E1+E2/2 | E1+E2/1 E3/.5 B2/.5 E2+E3/2 | A1+A2/1 E3+A3/1 A1+A2/2 |' +
-      'D1+D2/1.5 A2/.5 D2+D3/2 | G1+G2/1 D3+G3/1 G1+G2/2 | C1+C2/1.5 G2/.5 C2+C3/2 |' +
-      'A1+A2/1 C3+E3/1 A1+A2/2 | B1+B2/2 B1+B2/2 | E1+E2/1 B2+E3/1 E1+E2/2 | E1+E2/1 E3/.5 B2/.5 E2+E3/2 |' +
-      'A1+A2/1 E3+A3/1 A1+A2/2 | D1+D2/1 D3/.5 A2/.5 D2+D3/2 | G1+G2/1 D3+G3/1 G1+G2/2 |' +
-      'C1+C2/1 C3/.5 G2/.5 C2+C3/2 | A1+A2/1 E3/1 A1+A2/2 | B1+B2/2 B1+B2/2 |' +
-      'E1+E2/1 B2+E3/1 E1+E2/1 B2+E3/1 | E1+E2/1 B2+E3/1 E1+E2/1 B2+E3/1 | A1+A2/1 E3+A3/1 A1+A2/1 E3+A3/1 |' +
-      'D1+D2/1 A2+D3/1 D1+D2/1 A2+D3/1 | G1+G2/1 D3+G3/1 G1+G2/.5 A1+A2/.5 G1+G2/.5 A1+A2/.5 |' +
-      'C1+C2/1 G2+C3/1 C1+C2/1 G2+C3/1 | A1+A2/1 E3+A3/1 A1+A2/1 E3+A3/1 | B1+B2/1 D#3+F#3/1 B1+B2/1 D#3/1 |' +
-      'E1+E2/1 E2+B2/1 E1+E2/1 E2+B2/1 | E1+E2/2 D3/.5 A2/.5 D2/1 | G1+G2/2 D3+G3/2 | G1+G2/2 F#1+F#2/2 |' +
-      'C1+C2/2 G2+C3/1.5 C1+C2/1.5 | r/1 C1+C2/1 G2+C3/1 B1+B2/1 | A1+A2/2 A2+E3/2 |' +
-      'A1+A2/1 A1+A2/1 G1+G2/1 G2+E3/1 | D1+D2/2 D2+A2+D3/2 | D1+D2/1 D1+D2/1 D1+D2/.5 E1+E2/.5 F#1+F#2/1 |' +
-      'G1+G2/2 G2+D3+G3/2 | G1+G2/1 G1+G2/1 F#1+F#2/2 | C1+C2/2 C2+G2+C3/2 |' +
-      'C1+C2/1 C1+C2/1 C2+G2+C3/1 B1+B2/1 | A1+A2/2 A2+E3/2 | A1+A2/1 A1+A2/1 F#1+F#2/1 F#2+E3/1 |' +
-      'B1+B2/2 B1+B2/2 | B1+B2/1 B1+B2/1 B1+B2/1 B1+B2/1 | B1+B2/2 B1+B2/1 B1+B2/1 |' +
-      'E1+E2/1 B2+E3/.5 E2/1.5 B2+E3/1 | A1+A2/1 E3+A3/1 A1+A2/.5 B1+B2/.5 C2+C3/1 |' +
-      'D2/1 A2+D3/.5 D2/1.5 A2+D3/1 | G1+G2/1 D3+G3/.5 G1+G2/.5 D2/1 B1+B2/1 |' +
-      'C2+C3/1 G2+C3/.5 C2/1.5 C3/1@3 B1+B2/1 |' +
-      'A1+A2/1 E3+A3/.5 A1+A2/.5 A1+A2/.5 E1+E2/.5 A1+A2/.5 A#1+A#2/.5 | B1+B2/1 B2/.5 B1+B2/2.5 |' +
-      'E1+E2/1 B2+E3/.5 E1+E2/.5 A1+A2/.5 G1+G2/.5 G1+G2/.5 F#1+F#2/.5 | E1+E2/1 B2+E3/.5 E2/1.5 B2+E3/1 |' +
-      'A1+A2/1 E3+A3/.5 A1+A2/.5 A1+A2/.5 B1+B2/.5 C2+C3/1 | D2/1 A2+D3/.5 D2/1.5 A2+D3/1 |' +
-      'G1+G2/1 D3+G3/.5 G1+G2/.5 D2+D3/1 B1+B2/1 | C2+C3/1 G2+C3/.5 C2/1.5 C3/1@3 B1+B2/1 |' +
-      'A1+A2/1 E3+A3/.5 A1+A2/.5 A1+A2/.5 E1+E2/.5 A1+A2/.5 A#1+A#2/.5 | B1+B2/1 B2/.5 B1+B2/2.5 |' +
-      'E1+E2/1 B2+E3/.5 E1+E2/.5 B1+B2/.5 A1+A2/.5 G1+G2/.5 F#1+F#2/.5 | E1+E2/1 E3/.5 G3/2.5 |' +
+      'D1+D2/1 D3/.5 A2/.5 D2+D3/2 | G1+G2/1 D3+G3/1 G1+G2/2 | C1+C2/1 C3/.5 G2/.5 C2+C3/2 |' +
+      'A1+A2/1 E3/1 A1+A2/2 | B1+B2/2 B1+B2/2 | E1+E2/1 B2+E3/1 D#1+D#2/1 B2+D#3/1 |' +
+      'E1+E2/1 B2+E3/1 E1+E2/1 B2+E3/1 | A1+A2/1 E3+A3/1 A1+A2/1 E3+A3/1 | D1+D2/1 A2+D3/1 D1+D2/1 A2+D3/1 |' +
+      'G1+G2/1 D3+G3/1 G1+G2/.5 A1+A2/.5 G1+G2/.5 A1+A2/.5 | C1+C2/1 G2+C3/1 C1+C2/1 G2+C3/1 |' +
+      'A1+A2/1 E3+A3/1 A1+A2/1 E3+A3/1 | B1+B2/1 D#3+F#3/1 B1+B2/1 D#3/1 | E1+E2/1 E2+B2/1 E1+E2/1 E2+B2/1 |' +
+      'E1+E2/2 D3/.5 A2/.5 D2/1 | G2/.5 D3/.5 B3/.5 D3/.5 G2/.5 D3/.5 B3/.5 D3/.5 |' +
+      'G2/.5 D3/.5 B3/.5 D3/.5 F#2/.5 D3/.5 F#3/.5 D3/.5 | C2/.5 G2/.5 E3/.5 G2/.5 C2/.5 G2/.5 E3/.5 G2/.5 |' +
+      'C2/.5 G2/.5 E3/.5 G2/.5 C2/.5 G2/.5 B1/.5 G2/.5 | A1/.5 E2/.5 C3/.5 E2/.5 A1/.5 E2/.5 C3/.5 E2/.5 |' +
+      'A1/.5 E2/.5 C3/.5 E2/.5 G2/.5 E3/.5 C4/.5 E3/.5 | D2/.5 A2/.5 F#3/.5 A2/.5 D2/.5 A2/.5 F#3/.5 A2/.5 |' +
+      'D2/.5 A2/.5 F#3/.5 A2/.5 D2/.5 A2/.5 F#3/.5 A2/.5 | G2/.5 D3/.5 B3/.5 D3/.5 G2/.5 D3/.5 B3/.5 D3/.5 |' +
+      'G2/.5 D3/.5 B3/.5 D3/.5 F#2/.5 D3/.5 F#3/.5 D3/.5 | C2/.5 G2/.5 E3/.5 G2/.5 C2/.5 G2/.5 E3/.5 G2/.5 |' +
+      'C2/.5 G2/.5 E3/.5 G2/.5 C2/.5 G2/.5 B1/.5 G2/.5 | A1/.5 E2/.5 C3/.5 E2/.5 A1/.5 E2/.5 C3/.5 E2/.5 |' +
+      'A1/.5 E2/.5 C3/.5 E2/.5 F#2/.5 C3/.5 A3/.5 C3/.5 |' +
+      'B1/.5 F#2/.5 D#3/.5 F#2/.5 B1/.5 F#2/.5 D#3/.5 F#2/.5 |' +
+      'B1/.5 F#2/.5 D#3/.5 F#2/.5 B1/.5 F#2/.5 B1/.5 F#2/.5 |' +
+      'B1/.5 F#2/.5 D#3/.5 F#2/.5 B1/.5 F#2/.5 D#3/.5 F#2/.5 | E2+E3/1.5 B2/.5 E2+E3/1 B2+G3/1 |' +
+      'A1+A2/1.5 E2/.5 A1+A2/1 E2+C3/1 | D2+D3/1.5 A2/.5 D2+D3/1 A2+F#3/1 | G2+G3/1.5 D3/.5 G2+G3/1 D3+B3/1 |' +
+      'C2+C3/1.5 G2/.5 C2+C3/1 G2+E3/1 | A1+A2/1.5 E2/.5 A1+A2/1 E2+C3/1 |' +
+      'B1+B2/1.5 F#2/.5 B1+B2/1 F#2+D#3/1 | E2+E3/1.5 B2/.5 E2+E3/1 B2+G3/1 |' +
+      'E2+E3/1.5 B2/.5 E2+E3/1 B2+G3/1 | A1+A2/1.5 E2/.5 A1+A2/1 E2+C3/1 | D2+D3/1.5 A2/.5 D2+D3/1 A2+F#3/1 |' +
+      'G2+G3/1.5 D3/.5 G2+G3/1 D3+B3/1 | C2+C3/1.5 G2/.5 C2+C3/1 G2+E3/1 | A1+A2/1.5 E2/.5 A1+A2/1 E2+C3/1 |' +
+      'B1+B2/1.5 F#2/.5 B1+B2/1 F#2+D#3/1 | E1+E2/1 B2+E3/.5 E1+E2/.5 B1+B2/.5 A1+A2/.5 G1+G2/.5 F#1+F#2/.5 |' +
+      'E1+E2/1 E3/.5 G3/2.5 | A2/1 E3/.5 G3/2.5 | D3/1 F#3/.5 G3/2.5 | G2/1 D3/.5 G3/2.5 |' +
+      'C3/1 G3/.5 C3/2.5 | A2/1 E3/.5 G3/2.5 | B2/1 F#3/.5 A3/2.5 | E2/1 B2/.5 E3/2.5 | E2/1 E3/.5 G3/2.5 |' +
       'A2/1 E3/.5 G3/2.5 | D3/1 F#3/.5 G3/2.5 | G2/1 D3/.5 G3/2.5 | C3/1 G3/.5 C3/2.5 | A2/1 E3/.5 G3/2.5 |' +
-      'B2/1 F#3/.5 A3/2.5 | E2/1 B2/.5 E3/2.5 | E2/1 E3/.5 G3/2.5 | A2/1 E3/.5 G3/2.5 | D3/1 F#3/.5 G3/2.5 |' +
-      'G2/1 D3/.5 G3/2.5 | C3/1 G3/.5 C3/2.5 | A2/1 E3/.5 G3/2.5 | B2/1 F#3/.5 A3/2.5 | E2/1 B2/.5 E3/2.5 |' +
-      'C2+G2+C3/4 | E2+B2+E3/4',
+      'B2/1 F#3/.5 A3/2.5 | E2/1 B2/.5 E3/2.5 | C2+G2+C3/4 | E2+B2+E3/4',
   },
   lyrics: [
     '~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ Cum va fi în ce- rul Tău, Pă- rin- te_ ~ ~ ~ Cu sla- vă îm- bră- cat, pe tron în- co- ro- nat, ~ Cu străzi de‿a- ur și po- doa- be sfin- te?_ Mi-e dor de a- cea zi în ca- re‿o să re- vii! ~ ~ ~ ~ ~ ~ ~ Ce- rul și pă- mân- tul,_ tot va fi nou; Cu în- ge- rii noi vom cân- ta‿în e- cou. Vom stri- ga toți: „Sfânt, Sfânt, Sfânt es- te‿A- cel Ce S-a dat ca mân- tu- i- re să‿a- vem!” Iar a- poi, la ma- să,‿în cer toți vom sta, Căci I- sus ne va lu- a‿în sla- va Sa. Nu va fi a- pus de soa- re a- tunci, Căci pe veș- ni- ci- e,‿în rai vom fi duși. Ce- rul și pă- mân- tul, tot va fi nou; Cu în- ge- rii noi vom cân- ta‿în e- cou. Vom stri- ga toți: „Sfânt, Sfânt, Sfânt es- te‿A- cel Ce S-a dat ca mân- tu- i- re să‿a- vem!” Iar a- poi, la ma- să,‿în cer toți vom sta, Căci I- sus ne va lu- a‿în sla- va Sa. Nu va fi a- pus de soa- re a- tunci, Căci pe veș- ni- ci- e,‿în rai vom fi duși. ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ Câr- ma vie- ții noas- tre ești, I- su- se, Chiar când plo- uă cum- plit! Me- reu ne-ai în- so- țit: ~ Nor pe timp de zi și foc în noap- te; Me- reu ne-ai în- dru- mat spre lo- cul mi- nu- nat! ~ ~ ~ ~ ~ ~ ~ ~ Ce- rul și pă- mân- tul, tot va fi nou; Cu în- ge- rii noi vom cân- ta‿în e- cou. Vom stri- ga toți: „Sfânt, Sfânt, Sfânt es- te‿A- cel Ce S-a dat ca mân- tu- i- re să‿a- vem!” Iar a- poi, la ma- să,‿în cer toți vom sta, Căci I- sus ne va lu- a‿în sla- va Sa. Nu va fi a- pus de soa- re a- tunci, Căci pe veș- ni- ci- e,‿în rai vom fi duși. Ce- rul și pă- mân- tul, tot va fi nou; Cu în- ge- rii noi vom cân- ta‿în e- cou. Vom stri- ga toți: „Sfânt, Sfânt, Sfânt es- te‿A- cel Ce S-a dat ca mân- tu- i- re să‿a- vem!” Iar a- poi, la ma- să,‿în cer toți vom sta, Căci I- sus ne va lu- a‿în sla- va Sa. Nu va fi a- pus de soa- re a- tunci, Căci pe veș- ni- ci- e,‿în rai vom fi duși.',
