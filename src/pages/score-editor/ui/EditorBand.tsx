@@ -29,6 +29,7 @@ import { HistoryPill, useSongHistory } from '@/widgets/sheet-music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import type { EditorDraft } from '../model/editor-draft'
 import { TAKES_PAGE } from '../model/use-editor-takes'
+import { useRecordTake } from '../model/use-record-take'
 import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
 import { InstrumentsPanel } from './InstrumentsPanel'
 import { LayoutPanel } from './LayoutPanel'
@@ -57,6 +58,9 @@ export function EditorBand({
   const { account } = useAccount()
   const { actions, meta, takes, transport, view } = useScoreEditorContext()
   const history = useSongHistory(meta.id, meta.title)
+  const { record } = useRecordTake()
+  const recording = takes.stage !== 'idle'
+  const bandRecord = { on: recording, onToggle: recording ? takes.stop : record }
   const settings = useSettingsStoreApi()
   const { folded, fold } = useFoldKeys()
   const hands = useSettings(selectScoreView).hands
@@ -211,6 +215,7 @@ export function EditorBand({
             draftRows.filter((row) => row.destructive),
           ]}
           menu={{ open: view.menu, onOpenChange: view.setMenu }}
+          record={bandRecord}
         />
         {history?.layer}
       </>
@@ -229,6 +234,7 @@ export function EditorBand({
       keysShown={keysShown}
       onKeysShown={onKeysShown}
       end={history ? <HistoryPill history={history} /> : null}
+      record={bandRecord}
       popped={popped}
       onPopped={setPopped}
     />

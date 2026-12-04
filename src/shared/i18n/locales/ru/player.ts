@@ -377,6 +377,8 @@ export const player: LocaleResources['player'] = {
   },
   band: {
     mode: 'Режим',
+    record: 'Записать',
+    stopRecording: 'Остановить запись',
     listen: 'Слушать',
     wait: 'Ожидание',
     speed: 'Скорость',

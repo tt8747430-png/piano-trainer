@@ -39,6 +39,7 @@ import {
   type BandTranspose,
   type Metronome,
 } from './ScoreBand'
+import { RecordRow, type BandRecord } from './RecordRow'
 
 export interface PhonePlace {
   readonly key: string
@@ -74,6 +75,7 @@ export function PhoneScoreBand({
   fileActs,
   lastRows = [],
   menu,
+  record,
 }: {
   title: string
   saveState?: ReactNode
@@ -94,6 +96,7 @@ export function PhoneScoreBand({
   fileActs: readonly MenuItem[]
   lastRows?: readonly (readonly PhonePlace[])[]
   menu?: { readonly open: boolean; readonly onOpenChange: (open: boolean) => void } | undefined
+  record?: BandRecord | undefined
 }) {
   const { t } = useTranslation(['player', 'common', 'songs'])
   const midi = useMidiSummary()
@@ -185,7 +188,9 @@ export function PhoneScoreBand({
           </GroupRows>
         ) : null
       case 'midi':
-        return <MidiKeyboardRows sound />
+        return (
+          <MidiKeyboardRows sound withKeyboard={record ? <RecordRow record={record} /> : null} />
+        )
       case 'export':
         return exportItems && 'items' in exportItems ? (
           <GroupRows surface="sheet" label={titles.export}>

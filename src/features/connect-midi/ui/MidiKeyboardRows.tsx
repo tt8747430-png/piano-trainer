@@ -14,10 +14,12 @@ const deviceOf = (name: string): Heard => `device:${name}`
 export function MidiKeyboardRows({
   surface = 'sheet',
   sound = false,
+  withKeyboard,
   children,
 }: {
   surface?: 'sheet' | 'band'
   sound?: boolean
+  withKeyboard?: ReactNode
   children?: ReactNode
 }) {
   const { t } = useTranslation('common')
@@ -65,6 +67,7 @@ export function MidiKeyboardRows({
           onCheckedChange={(next) => setMidi(store, { sound: next })}
         />
       ) : null}
+      {on && keyboards.length > 0 ? withKeyboard : null}
       {keyboards.length > 0 ? null : (
         <p
           className={cn(

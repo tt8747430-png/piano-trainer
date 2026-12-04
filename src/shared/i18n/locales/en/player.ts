@@ -363,6 +363,8 @@ export const player = {
   },
   band: {
     mode: 'Mode',
+    record: 'Record',
+    stopRecording: 'Stop recording',
     listen: 'Listen',
     wait: 'Wait',
     speed: 'Playback speed',

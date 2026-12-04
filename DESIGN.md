@@ -26,6 +26,7 @@ colors:
   crimson: '#B3261E'
   heart: '#B84A3E'
   heart-rest: '#B4AAA0'
+  recording: '#D2483A'
   white: '#FFFFFF'
   paint-brick: '#E19E8C'
   paint-yellow: '#E8C67D'
@@ -336,6 +337,8 @@ Warm neutrals and seven quiet paints. Each role has a day value, a night value a
 - **Crimson** (`destructive`): wrong and destructive.
 - **Heart** (`heart`, #B84A3E; by night the crimson's light shade): a favourite's ♡, filled; a row's ♡ at rest is
   `heart-rest`, #B4AAA0.
+- **Recording** (`recording`, #D2483A in both themes): the record mark alone, a round dot on Record that squares on
+  Stop recording (the MIDI keyboard popover); never text, never a loss, which is crimson.
 
 ### Neutral
 

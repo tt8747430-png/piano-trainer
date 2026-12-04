@@ -21,6 +21,7 @@ import {
   PanelPopover,
   type MenuItem,
 } from '@/shared/ui'
+import { RecordRow, type BandRecord } from './RecordRow'
 
 const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] = { side: 'none' }
 
@@ -192,6 +193,7 @@ export function ScoreBand({
   keysShown,
   onKeysShown,
   end,
+  record,
   popped,
   onPopped,
 }: {
@@ -208,6 +210,7 @@ export function ScoreBand({
   keysShown: PianoKeysShown
   onKeysShown: (shown: PianoKeysShown) => void
   end?: ReactNode
+  record?: BandRecord | undefined
   popped: Popped | null
   onPopped: (popped: Popped | null) => void
 }) {
@@ -314,7 +317,11 @@ export function ScoreBand({
           align="start"
           className="w-80"
         >
-          <MidiKeyboardRows surface="band" sound />
+          <MidiKeyboardRows
+            surface="band"
+            sound
+            withKeyboard={record ? <RecordRow record={record} /> : null}
+          />
         </PanelPopover>
       </BandTransport>
       {onEdit ? (
