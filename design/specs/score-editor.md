@@ -331,6 +331,10 @@ swing.
     Roman numeral, text and pedal; ⌥↓ walks back, the first mark returning to the top note. A mark reached so is chosen
     as a click chooses it (Delete, ⌥← ⌥→, R). ⌘⌥↑ and ⌘⌥↓ take the caret to the staff above or below, as ⌥ alone did
     past the chord's end. Listed in Shortcuts as two rows.
+34. **A chord symbol respelled** (Sibelius's Respell Chord Text, "cycles spellings", `EDITING_BY_OBJECT.md` §4.3):
+    with the caret on a chord symbol, ⇧J or the Enharmonic spelling key in Pitch respells its root as a note's
+    spelling is turned (C♯7 to D♭7, C to B♯, back again), an altered bass with it (D♭/A♭ to C♯/G♯); the key is on
+    there as with a note chosen. One Undo step.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

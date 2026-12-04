@@ -10,7 +10,7 @@ import { chordNoteStep, staffStep } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
 import { isHandLayer, lyricsLayer, type Draft, type Layer } from './draft'
-import { barsCounted, barsEdited, chordSet, chosenBars } from './form-edits'
+import { barsCounted, barsEdited, chordRespelt, chordSet, chosenBars } from './form-edits'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice } from './voices'
@@ -531,7 +531,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     }
     case 'respell':
       return layer === 'chords'
-        ? state
+        ? chordRespelt(state)
         : commit(state, respellNotes(draft, layer, spellSpan(state)), {
             struck: null,
             selection: state.selection,

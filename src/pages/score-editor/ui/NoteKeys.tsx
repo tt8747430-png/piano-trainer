@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import {
   canTie,
   carriesAccidental,
+  chordToRespell,
   chosenNotes,
   spellNotes,
   EDIT_MODES,
@@ -276,7 +277,9 @@ function NoteBar() {
 function RespellKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const spelt = useEditorState((state) => spellNotes(state).length > 0)
+  const spelt = useEditorState(
+    (state) => spellNotes(state).length > 0 || chordToRespell(state) !== undefined,
+  )
   return (
     <PaletteKey
       label={t('respell')}

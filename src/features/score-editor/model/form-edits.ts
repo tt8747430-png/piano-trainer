@@ -1,4 +1,4 @@
-import type { Chord } from '@/shared/lib/music'
+import { otherSpelling, type Chord } from '@/shared/lib/music'
 import { deleteBars, insertBar, insertBarBefore, toggleLine, type BarRange } from './bars'
 import { snapToChord } from './caret'
 import { selectionSpan, startOf } from './caret-moves'
@@ -7,7 +7,7 @@ import { setChord } from './chords'
 import { commit } from './history'
 import { newSection } from './sections'
 import type { BarEdit, EditorState, Selection } from './state'
-import { barAt, barsOf } from './timeline'
+import { barAt, barsOf, chordWrittenAt } from './timeline'
 
 function selectedBars(draft: Draft, selection: Selection): BarRange {
   const { from, to } = selectionSpan(selection)
@@ -33,6 +33,22 @@ export function chordSet(state: EditorState, chord: Chord): EditorState {
   return commit(state, setChord(state.draft, bar.index, caret - bar.start, chord), {
     caret,
     struck: null,
+  })
+}
+
+export const chordToRespell = (state: Pick<EditorState, 'draft' | 'layer' | 'caret'>) =>
+  state.layer === 'chords'
+    ? chordWrittenAt(state.draft, snapToChord(state.draft, state.caret))
+    : undefined
+
+export function chordRespelt(state: EditorState): EditorState {
+  const chord = chordToRespell(state)
+  if (!chord) return state
+  const { bass } = chord
+  return chordSet(state, {
+    ...chord,
+    root: otherSpelling(chord.root),
+    ...(bass ? { bass: bass.accidental === 0 ? bass : otherSpelling(bass) } : {}),
   })
 }
 
