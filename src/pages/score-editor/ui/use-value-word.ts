@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { TUPLET_COUNTS, type Duration, type TupletCount } from '@/shared/lib/notation'
 import { isOneOf } from '@/shared/lib'
-import { TUPLET_WORDS, VALUE_WORDS } from '../model/value-words'
+import { TUPLET_WORDS } from '@/features/score-editor'
+import { VALUE_WORDS } from '../model/value-words'
 
 const isTupletCount = isOneOf<TupletCount>(TUPLET_COUNTS)
 

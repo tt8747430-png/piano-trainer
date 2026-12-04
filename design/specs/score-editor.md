@@ -253,6 +253,11 @@ swing.
     its arc named "Tie, bar 2"; a click or tap chooses it, the caret going to the note it holds, and Delete or
     Backspace unties it: the held note becomes two notes of that pitch, the second without the first's marks, words
     or finger. One Undo step; the Tie key ties them again.
+17. **A tuplet chosen by its number** (built; Sibelius's tuplet selected by its number or bracket and deleted with its
+    notes, `EDITING_BY_OBJECT.md` §1.5): each printed tuplet carries an id naming its staff, voice, first beat and count
+    (`tu-<staff>-<voice>-<tick>-<num>`), and its number and bracket a target with 6 around them, named "Triplet, bar 1";
+    a click or tap chooses the tuplet's notes from its first to its last, so the palette's keys act on them, Delete
+    clears them to rests, and the Triplet key takes the tuplet off.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

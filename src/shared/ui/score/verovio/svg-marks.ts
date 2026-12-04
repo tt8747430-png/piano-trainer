@@ -1,6 +1,13 @@
 import { isOneOf } from '@/shared/lib'
-import { BAR_MARK_KINDS, isStaffId, type BarMarkKind, type StaffId } from '@/shared/lib/notation'
-import type { BarMarked, Extent, Marked } from '../layout'
+import {
+  BAR_MARK_KINDS,
+  isStaffId,
+  TUPLET_COUNTS,
+  type BarMarkKind,
+  type StaffId,
+  type TupletCount,
+} from '@/shared/lib/notation'
+import type { BarMarked, Extent, Marked, Tupleted } from '../layout'
 import { glyphBox, numbers, textBox, union } from './svg-glyphs'
 
 function inkOf(path: Element): Extent | null {
@@ -100,5 +107,32 @@ export function barMarksOf(
     const index = Number(measure)
     if (!isBarMarkKind(kind) || Number.isNaN(index) || !box) return []
     return [{ measure: index, kind, ...at(box) }]
+  })
+}
+
+const isTupletCount = isOneOf<TupletCount>(TUPLET_COUNTS)
+
+const EVENT_ID = /^[ncrh]-[a-z0-9]+-(\d+)/
+
+export function tupletsOf(
+  svg: SVGSVGElement,
+  space: number,
+  at: (box: Extent) => Extent,
+): Tupleted[] {
+  return [...svg.querySelectorAll('g[id^="tu-"]')].flatMap((group): Tupleted[] => {
+    const [, staff, , tick, num] = group.id.split('-')
+    const box = union(
+      [...group.querySelectorAll(':scope > g.tupletNum, :scope > g.tupletBracket')].map((part) =>
+        boxOf(part, space),
+      ),
+    )
+    const ticks = [...group.querySelectorAll('[id]')].flatMap((part) => {
+      const found = EVENT_ID.exec(part.id)?.[1]
+      return found === undefined ? [] : [Number(found)]
+    })
+    const from = Number(tick)
+    const count = Number(num)
+    if (!isStaffId(staff) || !isTupletCount(count) || Number.isNaN(from) || !box) return []
+    return [{ staff, from, last: Math.max(from, ...ticks), num: count, ...at(box) }]
   })
 }

@@ -14,6 +14,7 @@ import {
   shownValue,
   takesDot,
   takesTuplet,
+  TUPLET_WORDS,
   type ChosenValue,
   type EditMode,
   type GraceKind,
@@ -22,7 +23,7 @@ import { isCompound, type Accidental } from '@/shared/lib/music'
 import { TUPLET_COUNTS, type TupletCount } from '@/shared/lib/notation'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { TUPLET_WORDS, VALUE_GLYPHS, VALUE_WORDS } from '../model/value-words'
+import { VALUE_GLYPHS, VALUE_WORDS } from '../model/value-words'
 import type { Tool } from '../model/shortcuts'
 import { PaletteFormContext, ToolbarHere } from './palette-form'
 import { KeyGrid, PaletteKey } from './palette-keys'

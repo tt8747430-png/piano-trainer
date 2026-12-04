@@ -56,7 +56,14 @@ export {
   totalTicks,
   type PlacedBar,
 } from './model/timeline'
-export { NOTE_VALUES, takesDot, takesTuplet, valueOf, type ChosenValue } from './model/values'
+export {
+  NOTE_VALUES,
+  takesDot,
+  takesTuplet,
+  TUPLET_WORDS,
+  valueOf,
+  type ChosenValue,
+} from './model/values'
 export { chosenNotes, fingeredAt, shownValue, spellNotes } from './model/chosen'
 export { hasMark, hasPedal, type MarkChoice } from './model/marks'
 export {

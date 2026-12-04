@@ -64,3 +64,14 @@ export function valueOf(ticks: number, meter: Meter): ChosenValue | null {
   }
   return null
 }
+
+export const TUPLET_WORDS = {
+  2: 'duplet',
+  3: 'triplet',
+  4: 'quadruplet',
+  5: 'quintuplet',
+  6: 'sextuplet',
+  7: 'septuplet',
+  8: 'octuplet',
+  9: 'nonuplet',
+} as const satisfies Readonly<Record<TupletCount, string>>

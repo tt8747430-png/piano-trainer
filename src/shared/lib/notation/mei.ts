@@ -416,7 +416,7 @@ class Writer {
         const tuplet = event.duration.tuplet
         return [
           opens(tuplets, index) && tuplet
-            ? `<tuplet num="${tuplet.num}" numbase="${tuplet.numbase}">`
+            ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}">`
             : '',
           opens(beams, index) ? '<beam>' : '',
           paired.has(index) ? `<fTrem unitdur="${paired.get(index)?.unit}">` : '',

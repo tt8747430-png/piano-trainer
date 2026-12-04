@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
-import { staffLayer, type Layer } from '@/features/score-editor'
+import { staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
 import { hasFinePointer } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
@@ -509,6 +509,36 @@ export function LineOverlay({
               />,
             )}
           </Fragment>
+        )
+      })}
+      {(layout.tuplets ?? []).map((group) => {
+        const name = t('printed.markAt', {
+          mark: t(`tuplets.${TUPLET_WORDS[group.num]}`),
+          bar: barAtTick(line.start + group.from),
+        })
+        const layer = staffLayer(group.staff)
+        return (
+          <button
+            key={`${group.staff} ${group.from}`}
+            type="button"
+            tabIndex={-1}
+            aria-label={name}
+            title={name}
+            data-slot="tuplet-target"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation()
+              onPlace(line.start + group.from, layer, false)
+              onPlace(line.start + group.last, layer, true)
+            }}
+            className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
+            style={{
+              left: group.left - BAR_MARK_REACH,
+              top: group.top - BAR_MARK_REACH,
+              width: group.right - group.left + 2 * BAR_MARK_REACH,
+              height: group.bottom - group.top + 2 * BAR_MARK_REACH,
+            }}
+          />
         )
       })}
       {onChordMove && chordNames ? (

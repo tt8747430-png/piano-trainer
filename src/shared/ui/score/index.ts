@@ -9,6 +9,7 @@ export {
   type Sign,
   type SignKind,
   type StaffLabel,
+  type Tupleted,
 } from './layout'
 export { leftAt, xAtTick } from './layout'
 export { barLabels, type BarLabel, type LabelledBar } from './bar-labels'

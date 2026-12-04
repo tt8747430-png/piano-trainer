@@ -4,7 +4,7 @@ import type { Extent, ScoreLayout } from '../layout'
 import { headsOf } from './svg-heads'
 import { numbers } from './svg-glyphs'
 import { labelsOf } from './svg-labels'
-import { barMarksOf, marksOf } from './svg-marks'
+import { barMarksOf, marksOf, tupletsOf } from './svg-marks'
 import { signsOf } from './svg-signs'
 import { syllablesOf } from './svg-syllables'
 
@@ -95,6 +95,7 @@ export function layoutOf(
   const syllables = syllablesOf(svg, inPx)
   const marks = marksOf(svg, space, inPx, staves.at(-1))
   const barMarks = barMarksOf(svg, space, inPx)
+  const tuplets = tupletsOf(svg, space, inPx)
   return {
     width,
     height,
@@ -112,5 +113,6 @@ export function layoutOf(
     syllables,
     marks,
     barMarks,
+    tuplets,
   }
 }
