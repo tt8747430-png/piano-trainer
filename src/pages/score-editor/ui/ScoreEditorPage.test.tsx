@@ -2052,12 +2052,12 @@ describe('the score editor’s takes', () => {
     await startTake(user, keyboard)
     act(() => audio.setNow(DOWNBEAT + 0.2))
     act(() => keyboard.press(midi(64)))
-    await user.click(screen.getByRole('button', { name: 'Close' }))
+    await user.click(screen.getByRole('button', { name: 'Back' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/songs/my-1'))
     expect(takesStore.getState().takes.map((take) => take.pieceId)).toEqual(['my-1'])
   })
 
-  it('holds the takes’ sheet in the URL, gives way while a take records, and opens it from Takes beside Record', async () => {
+  it('holds the takes’ sheet in the URL, not while a take records, and opens it from ☰’s Takes', async () => {
     const user = userEvent.setup()
     const {
       audio,
@@ -2068,16 +2068,10 @@ describe('the score editor’s takes', () => {
     })
     const gear = await openMenu(user)
     expect(within(gear).queryByRole('button', { name: /^Takes/ })).not.toBeInTheDocument()
-    await user.click(within(gear).getByRole('button', { name: 'Done' }))
-    await user.click(screen.getByRole('button', { name: 'Play from here' }))
-    expect(screen.getByRole('button', { name: 'Record a take' })).toBeDisabled()
-    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    await user.keyboard('{Escape}')
     connect(keyboard)
     await recordTake(user)
-
-    expect(screen.getByRole('button', { name: 'Play from here' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Score settings' })).toBeDisabled()
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Count-in'))
     expect(router.state.location.search).toEqual({})
     playArpeggio(audio, keyboard)
     await user.click(screen.getByRole('button', { name: 'Stop' }))
