@@ -27,6 +27,9 @@ export {
 export { NOTE_VALUES, ticksOf, TUPLET_COUNTS, tupletOf, valuesOf, type TupletCount } from './values'
 export { labelLead, lineLead, measureWidths } from './measure-widths'
 export {
+  BAR_MARK_KINDS,
+  barMarkId,
+  type BarMarkKind,
   markId,
   pedalId,
   scoreToMei,

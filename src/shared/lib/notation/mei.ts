@@ -36,6 +36,17 @@ import { barStartOf, beamPlan } from './beams'
 import { ticksOf } from './values'
 
 export const pedalId = (tick: number): string => `ped-${tick}`
+export const BAR_MARK_KINDS = [
+  'segno',
+  'coda',
+  'times',
+  'fine',
+  'toCoda',
+  'jump',
+  'ending',
+] as const
+export type BarMarkKind = (typeof BAR_MARK_KINDS)[number]
+export const barMarkId = (measure: number, kind: BarMarkKind): string => `bm-${measure}-${kind}`
 export const markId = (staff: StaffId, tick: number, kind: string): string =>
   `k-${staff}-${tick}-${kind}`
 const tickOfId = (id: string): number => Number(id.split('-')[2])
@@ -102,7 +113,8 @@ export function scoreToMei(score: Score, options: MeiOptions = {}): string {
     if (!measure) continue
     if (measure.ending !== ending) {
       if (ending !== undefined) body.push('</ending>')
-      if (measure.ending !== undefined) body.push(`<ending n="${measure.ending}">`)
+      if (measure.ending !== undefined)
+        body.push(`<ending xml:id="${barMarkId(index, 'ending')}" n="${measure.ending}">`)
       ending = measure.ending
     }
     const before = score.measures[index - 1]
@@ -343,14 +355,20 @@ class Writer {
         `<tempo staff="${top}" tstamp="1" mm="${mark}" mm.unit="${value}"${dots} place="above">${words(this.score.tempoText)}${unitNote(unit)} = ${mark}</tempo>`,
       )
     }
-    if (measure.segno) controls.push(`<dir staff="${top}" tstamp="1" place="above">𝄋</dir>`)
-    if (measure.coda) controls.push(`<dir staff="${top}" tstamp="1" place="above">𝄌</dir>`)
-    const ending = (text: string) =>
-      `<dir staff="${top}" tstamp="${end - 0.01}" place="above"><rend halign="right" fontstyle="italic">${text}</rend></dir>`
-    if (last.barline === 'repeat' && last.times) controls.push(ending(`${last.times}×`))
-    if (last.fine) controls.push(ending('Fine'))
-    if (last.toCoda) controls.push(ending('To Coda 𝄌'))
-    if (last.jump) controls.push(ending(JUMP_TEXT[last.jump]))
+    if (measure.segno)
+      controls.push(
+        `<dir xml:id="${barMarkId(index, 'segno')}" staff="${top}" tstamp="1" place="above">𝄋</dir>`,
+      )
+    if (measure.coda)
+      controls.push(
+        `<dir xml:id="${barMarkId(index, 'coda')}" staff="${top}" tstamp="1" place="above">𝄌</dir>`,
+      )
+    const ending = (kind: BarMarkKind, text: string) =>
+      `<dir xml:id="${barMarkId(index, kind)}" staff="${top}" tstamp="${end - 0.01}" place="above"><rend halign="right" fontstyle="italic">${text}</rend></dir>`
+    if (last.barline === 'repeat' && last.times) controls.push(ending('times', `${last.times}×`))
+    if (last.fine) controls.push(ending('fine', 'Fine'))
+    if (last.toCoda) controls.push(ending('toCoda', 'To Coda 𝄌'))
+    if (last.jump) controls.push(ending('jump', JUMP_TEXT[last.jump]))
     if (index === this.score.measures.length - 1)
       for (const [staff, open] of this.open) if (open.octave) this.closeOctave(staff, open)
     return () =>

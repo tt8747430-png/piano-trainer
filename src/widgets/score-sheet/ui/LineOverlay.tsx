@@ -1,4 +1,11 @@
-import { useRef, type MouseEvent, type PointerEvent, type Ref, type RefObject } from 'react'
+import {
+  Fragment,
+  useRef,
+  type MouseEvent,
+  type PointerEvent,
+  type Ref,
+  type RefObject,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
 import { staffLayer, type Layer } from '@/features/score-editor'
@@ -50,6 +57,7 @@ const GRIP = { before: 14, after: 22, over: 16 } as const
 const LENGTH_STEP = 3
 const GAP_GRIP = 12
 const SHADOW_REACH = 6
+const BAR_MARK_REACH = 6
 const SHADOW_WIDTH = 1.3
 function zoomOf(element: HTMLElement, box: DOMRect): number {
   const laid = element.offsetWidth
@@ -473,6 +481,34 @@ export function LineOverlay({
         onClefMove={onClefMove}
       />
       <StaffNames layout={layout} edit={edit} />
+      {(layout.barMarks ?? []).map((sign) => {
+        const bar = line.bars[sign.measure]?.index ?? 0
+        const name = t('printed.markAt', {
+          mark: t(`printed.barMark.${sign.kind}`),
+          bar: barNumber(bar, line.pickup),
+        })
+        return (
+          <Fragment key={`${sign.measure} ${sign.kind}`}>
+            {edit(
+              { kind: 'repeats', bar },
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label={name}
+                title={name}
+                data-slot="bar-mark-target"
+                className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
+                style={{
+                  left: sign.left - BAR_MARK_REACH,
+                  top: sign.top - BAR_MARK_REACH,
+                  width: sign.right - sign.left + 2 * BAR_MARK_REACH,
+                  height: sign.bottom - sign.top + 2 * BAR_MARK_REACH,
+                }}
+              />,
+            )}
+          </Fragment>
+        )
+      })}
       {onChordMove && chordNames ? (
         <AlongTargets
           slot="chord-target"

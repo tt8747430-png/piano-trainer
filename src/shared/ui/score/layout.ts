@@ -1,5 +1,5 @@
 import type { Midi, Tick } from '@/shared/lib/music'
-import type { SingleStaff, StaffId } from '@/shared/lib/notation'
+import type { BarMarkKind, SingleStaff, StaffId } from '@/shared/lib/notation'
 
 export interface ScoreLayout {
   readonly width: number
@@ -23,6 +23,7 @@ export interface ScoreLayout {
   readonly labels?: readonly StaffLabel[]
   readonly syllables?: readonly Lyric[]
   readonly marks?: readonly Marked[]
+  readonly barMarks?: readonly BarMarked[]
 }
 
 export interface Extent {
@@ -70,6 +71,11 @@ export interface Marked extends Extent {
   readonly tick: Tick
   readonly kind: string
   readonly ends?: { readonly start: number; readonly end: number }
+}
+
+export interface BarMarked extends Extent {
+  readonly measure: number
+  readonly kind: BarMarkKind
 }
 
 export interface StaffLabel extends Extent {

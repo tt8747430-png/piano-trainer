@@ -1,5 +1,6 @@
-import { isStaffId, type StaffId } from '@/shared/lib/notation'
-import type { Extent, Marked } from '../layout'
+import { isOneOf } from '@/shared/lib'
+import { BAR_MARK_KINDS, isStaffId, type BarMarkKind, type StaffId } from '@/shared/lib/notation'
+import type { BarMarked, Extent, Marked } from '../layout'
 import { glyphBox, numbers, textBox, union } from './svg-glyphs'
 
 function inkOf(path: Element): Extent | null {
@@ -83,5 +84,21 @@ export function marksOf(
         ...(ends ? { ends: { start: heightOf(ends.start), end: heightOf(ends.end) } } : {}),
       },
     ]
+  })
+}
+
+const isBarMarkKind = isOneOf<BarMarkKind>(BAR_MARK_KINDS)
+
+export function barMarksOf(
+  svg: SVGSVGElement,
+  space: number,
+  at: (box: Extent) => Extent,
+): BarMarked[] {
+  return [...svg.querySelectorAll('g[id^="bm-"]')].flatMap((group): BarMarked[] => {
+    const [, measure, kind] = group.id.split('-')
+    const box = boxOf(group, space)
+    const index = Number(measure)
+    if (!isBarMarkKind(kind) || Number.isNaN(index) || !box) return []
+    return [{ measure: index, kind, ...at(box) }]
   })
 }
