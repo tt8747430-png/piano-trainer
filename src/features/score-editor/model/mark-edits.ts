@@ -1,4 +1,10 @@
-import { ARTICULATIONS, pedalLine, type NoteMarks, type Tick } from '@/shared/lib/music'
+import {
+  ARTICULATIONS,
+  pedalLine,
+  type CurveSide,
+  type NoteMarks,
+  type Tick,
+} from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import { notesOf, withNotes } from './notes'
 
@@ -6,6 +12,7 @@ export interface MarkRef {
   readonly layer: NoteLayer
   readonly tick: Tick
   readonly kind: string
+  readonly curve?: CurveSide
 }
 
 type Writable = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
@@ -232,7 +239,7 @@ export const lineEndOf = (draft: Draft, ref: MarkRef): Tick | null =>
 function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick) {
   return (at: Tick, marks: Writable) => {
     if (kind === 'slur') {
-      if (at === from) marks.slurStart = true
+      if (at === from) marks.slurStart = start?.slurStart ?? true
       if (at === to) marks.slurEnd = true
     }
     if (kind === 'hairpin' && start?.hairpin && start.hairpin !== 'end') {
@@ -271,4 +278,19 @@ export function stretchMark(
     ),
     tick: from,
   }
+}
+
+export function flipSlur(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
+  if (ref.kind !== 'slur') return draft
+  return withNotes(
+    draft,
+    ref.layer,
+    notesOf(draft, ref.layer).map((n) =>
+      n.startTick === ref.tick && n.marks?.slurStart
+        ? remarked(n, (marks) => {
+            marks.slurStart = side
+          })
+        : n,
+    ),
+  )
 }

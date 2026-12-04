@@ -17,7 +17,15 @@ import { editedInVoice } from './voices'
 import { lineOver, lineSpan } from './lines'
 import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
-import { lineEndOf, markAnchor, markStep, moveMark, stretchMark, unmark } from './mark-edits'
+import {
+  flipSlur,
+  lineEndOf,
+  markAnchor,
+  markStep,
+  moveMark,
+  stretchMark,
+  unmark,
+} from './mark-edits'
 import {
   backFrom,
   deleteNotes,
@@ -148,7 +156,10 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
   }
   const mark = state.mark
   if (!mark)
-    return action.type === 'moveMark' || action.type === 'stretchMark' || action.type === 'markStep'
+    return action.type === 'moveMark' ||
+      action.type === 'stretchMark' ||
+      action.type === 'markStep' ||
+      action.type === 'flip'
       ? state
       : noted(state, action)
   switch (action.type) {
@@ -183,6 +194,13 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
         },
         joins,
       )
+    }
+    case 'flip': {
+      const side = mark.curve === 'above' ? 'below' : 'above'
+      const flipped = flipSlur(state.draft, mark, side)
+      return flipped === state.draft
+        ? state
+        : commit(state, flipped, { mark: { ...mark, curve: side }, struck: null })
     }
     case 'markStep': {
       const to = markStep(state.draft, mark, action.direction)
@@ -631,6 +649,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'moveMark':
     case 'markStep':
     case 'stretchMark':
+    case 'flip':
       return state
   }
 }

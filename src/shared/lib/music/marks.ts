@@ -129,11 +129,14 @@ export interface GraceNote {
 
 export type Arpeggio = true | 'up' | 'down'
 
+export type SlurStart = true | CurveSide
+export type CurveSide = 'above' | 'below'
+
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]
   readonly ornament?: Ornament
   readonly arpeggio?: Arpeggio
-  readonly slurStart?: true
+  readonly slurStart?: SlurStart
   readonly slurEnd?: true
   readonly octave?: OctaveLine
   readonly glissando?: true

@@ -1,4 +1,5 @@
 import { isOneOf } from '@/shared/lib'
+import type { CurveSide } from '@/shared/lib/music'
 import {
   BAR_MARK_KINDS,
   isStaffId,
@@ -56,6 +57,20 @@ function endsOf(group: Element): { readonly start: number; readonly end: number 
   return start === undefined || end === undefined ? null : { start, end }
 }
 
+function sideOf(
+  group: Element,
+  ends: { readonly start: number; readonly end: number },
+): CurveSide | null {
+  const points = pointsOf(group)
+  const xs = points.map(([x]) => x)
+  const left = Math.min(...xs) + 1
+  const right = Math.max(...xs) - 1
+  const inner = points.filter(([x]) => x > left && x < right)
+  if (inner.length === 0) return null
+  const arc = inner.reduce((sum, [, y]) => sum + y, 0) / inner.length
+  return arc < (ends.start + ends.end) / 2 ? 'above' : 'below'
+}
+
 function boxOf(group: Element, space: number): Extent | null {
   return union([
     ...[...group.querySelectorAll('use')].map((use) => glyphBox(use, space)),
@@ -81,6 +96,7 @@ export function marksOf(
     const placed = at(box)
     const ends = endsOf(group)
     const heightOf = (y: number) => at({ left: box.left, right: box.left, top: y, bottom: y }).top
+    const curve = kind === 'slur' && ends ? sideOf(group, ends) : null
     return [
       {
         id: group.id,
@@ -89,6 +105,7 @@ export function marksOf(
         kind,
         ...placed,
         ...(ends ? { ends: { start: heightOf(ends.start), end: heightOf(ends.end) } } : {}),
+        ...(curve ? { curve } : {}),
       },
     ]
   })

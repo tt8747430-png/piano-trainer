@@ -79,6 +79,7 @@ export function MarkTargets({
     layer: staffLayer(mark.staff),
     tick: line.start + tick,
     kind: mark.kind,
+    ...(mark.curve ? { curve: mark.curve } : {}),
   })
   const nearest = (mark: Marked, x: number): Tick | undefined =>
     (layout.columns ?? [])

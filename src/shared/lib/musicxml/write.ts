@@ -742,7 +742,8 @@ class PartWriter {
       open.slur = false
     }
     if (marks.slurStart) {
-      out.push(tag('slur', { type: 'start', number: n }))
+      const placement = marks.slurStart === true ? {} : { placement: marks.slurStart }
+      out.push(tag('slur', { type: 'start', number: n, ...placement }))
       open.slur = true
     }
     return out.join('')

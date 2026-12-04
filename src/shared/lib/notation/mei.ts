@@ -8,6 +8,7 @@ import {
   type Articulation,
   type Barline,
   type Clef,
+  type CurveSide,
   type Jump,
   type NoteLyrics,
   type NoteMarks,
@@ -233,7 +234,7 @@ function courtesy(score: Score, last: Measure, next: NextLine, staves: readonly 
 const octaveOf = (midi: number, accidental: Accidental) => Math.floor((midi - accidental) / 12) - 1
 
 interface Open {
-  slur?: string
+  slur?: { readonly id: string; readonly side: CurveSide | null }
   hairpin?: { readonly id: string; readonly form: 'cres' | 'dim' }
   octave?: {
     readonly id: string
@@ -553,12 +554,13 @@ class Writer {
     }
     if (!marks) return
     if (marks.slurEnd && open.slur) {
+      const side = open.slur.side ? ` curvedir="${open.slur.side}"` : ''
       controls.push(
-        `<slur xml:id="${markId(staff, tickOfId(open.slur), 'slur')}" staff="${n}" startid="#${open.slur}" endid="#${id}"/>`,
+        `<slur xml:id="${markId(staff, tickOfId(open.slur.id), 'slur')}" staff="${n}" startid="#${open.slur.id}" endid="#${id}"${side}/>`,
       )
       open.slur = undefined
     }
-    if (marks.slurStart) open.slur = id
+    if (marks.slurStart) open.slur = { id, side: marks.slurStart === true ? null : marks.slurStart }
     if (marks.hairpin) {
       if (open.hairpin)
         controls.push(

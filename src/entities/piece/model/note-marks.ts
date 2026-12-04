@@ -179,6 +179,8 @@ export function readMarks(text: string): NoteMarks | null {
       const text = readText(word.slice(TEXT.length))
       read = text !== null && once('text', text)
     } else if (word === '(') read = once('slurStart', true)
+    else if (word === '(^') read = once('slurStart', 'above')
+    else if (word === '(v') read = once('slurStart', 'below')
     else if (word === ')') read = once('slurEnd', true)
     else if (word.startsWith(GRACE)) {
       const grace = readGrace(word.slice(GRACE.length))
@@ -205,7 +207,8 @@ export function writeMarks(marks: NoteMarks): string {
     marks.ornament && ORNAMENT_WORDS[marks.ornament],
     marks.arpeggio &&
       (marks.arpeggio === 'up' ? 'arp^' : marks.arpeggio === 'down' ? 'arpv' : 'arp'),
-    marks.slurStart && '(',
+    marks.slurStart &&
+      (marks.slurStart === 'above' ? '(^' : marks.slurStart === 'below' ? '(v' : '('),
     marks.slurEnd && ')',
     marks.octave,
     marks.glissando && GLISS,

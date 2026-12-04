@@ -272,6 +272,10 @@ swing.
     §4.9): a start repeat, an end repeat, a double or a final barline is a target 20 wide over the system's staves,
     named "Final barline, bar 8", and a click or tap opens Barlines and repeats at that bar, where Single barline puts
     it back, as the bar marks do (item 13).
+22. **A chosen slur flipped with ⇧X** (built; Sibelius's X on a slur, `EDITING_BY_OBJECT.md` §1.9): with a slur chosen
+    on the score, ⇧X (X alone is the piano's) turns it to the other side of the notes, above or below, read from its
+    drawn arc; the side is kept with the music (MusicXML's `placement`), kept when an end is dragged, and a new slur
+    takes Verovio's own side. One Undo step. Listed in Shortcuts.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
