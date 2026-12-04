@@ -8,7 +8,7 @@ import { clipEdited, copiedTo, repeated } from './clip-edits'
 import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
 import { chordNoteStep } from './chord-note'
 import { deleteChord, movedChord } from './chords'
-import { midi, PIANO, type Midi } from '@/shared/lib/music'
+import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
 import { isHandLayer, lyricsLayer, type Draft, type Layer } from './draft'
 import { barsCounted, barsEdited, chordSet, chosenBars } from './form-edits'
 import { commit, undone } from './history'
@@ -17,7 +17,20 @@ import { editedInVoice } from './voices'
 import { lineOver, lineSpan } from './lines'
 import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
-import { lineEndOf, markAnchor, markStep, moveMark, stretchMark, unmark } from './mark-edits'
+import {
+  copyMark,
+  flipSlur,
+  lineEndOf,
+  markAnchor,
+  marksLike,
+  markStep,
+  moveMark,
+  onsetNear,
+  sameMark,
+  stretchMark,
+  unmark,
+  type MarkRef,
+} from './mark-edits'
 import {
   backFrom,
   deleteNotes,
@@ -55,6 +68,7 @@ import {
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
 import { nextMode, type EditorAction, type EditorState } from './state'
+import { swapped } from './swap'
 import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
 import { NOTE_VALUES, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
@@ -136,6 +150,7 @@ function graceEdited(state: EditorState, action: EditorAction): EditorState | nu
 
 export function reduce(state: EditorState, action: EditorAction): EditorState {
   if (action.type === 'chooseMark') {
+    if (action.more && state.mark) return withMore(state, action.mark)
     const placed = noted(
       { ...state, mark: null },
       {
@@ -144,16 +159,35 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
         layer: action.mark.layer,
       },
     )
-    return { ...placed, mark: action.mark }
+    return { ...placed, mark: action.mark, moreMarks: [] }
   }
   const mark = state.mark
+  if (
+    mark &&
+    state.moreMarks.length > 0 &&
+    action.type !== 'delete' &&
+    action.type !== 'selectMore'
+  )
+    return reduce({ ...state, moreMarks: [] }, action)
   if (!mark)
-    return action.type === 'moveMark' || action.type === 'stretchMark' || action.type === 'markStep'
+    return action.type === 'moveMark' ||
+      action.type === 'stretchMark' ||
+      action.type === 'markStep' ||
+      action.type === 'flip'
       ? state
       : noted(state, action)
   switch (action.type) {
     case 'delete':
-      return commit(state, unmark(state.draft, mark), { mark: null, struck: null })
+      return commit(state, [mark, ...state.moreMarks].reduce(unmark, state.draft), {
+        mark: null,
+        moreMarks: [],
+        struck: null,
+      })
+    case 'selectMore':
+      return {
+        ...state,
+        moreMarks: marksLike(state.draft, mark).filter((each) => !sameMark(each, mark)),
+      }
     case 'moveMark': {
       const joins = action.joins ?? false
       const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
@@ -184,6 +218,22 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
         joins,
       )
     }
+    case 'flip': {
+      const side = mark.curve === 'above' ? 'below' : 'above'
+      const flipped = flipSlur(state.draft, mark, side)
+      return flipped === state.draft
+        ? state
+        : commit(state, flipped, { mark: { ...mark, curve: side }, struck: null })
+    }
+    case 'repeat': {
+      const to = markStep(state.draft, mark, 1)
+      return to === null ? state : markCopied(state, mark, to)
+    }
+    case 'copyTo': {
+      if (action.layer !== mark.layer) return noted({ ...state, mark: null }, action)
+      const to = onsetNear(state.draft, mark.layer, action.tick)
+      return to === null ? state : markCopied(state, mark, to)
+    }
     case 'markStep': {
       const to = markStep(state.draft, mark, action.direction)
       return to === null ? state : reduce(state, { type: 'moveMark', from: mark.tick, to })
@@ -201,6 +251,26 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     default:
       return noted({ ...state, mark: null }, action)
   }
+}
+
+function withMore(state: EditorState, added: MarkRef): EditorState {
+  const chosen = [...(state.mark ? [state.mark] : []), ...state.moreMarks]
+  const kept = chosen.filter((each) => !sameMark(each, added))
+  const all = kept.length < chosen.length ? kept : [...chosen, added]
+  const [first, ...rest] = all
+  return { ...state, mark: first ?? null, moreMarks: rest }
+}
+
+function markCopied(state: EditorState, mark: MarkRef, to: Tick): EditorState {
+  const copied = copyMark(state.draft, mark, to)
+  return copied === state.draft
+    ? state
+    : commit(state, copied, {
+        mark: { ...mark, tick: to },
+        caret: to,
+        layer: mark.layer,
+        struck: null,
+      })
 }
 
 function noted(state: EditorState, action: EditorAction): EditorState {
@@ -274,6 +344,20 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           (n) => (n.marks?.grace?.length ?? 0) > 0,
         )
       return graced ? { ...placed, grace: true } : placed
+    }
+    case 'selectMore': {
+      if (state.chordNote !== null) return { ...state, chordNote: null }
+      const span = state.selection ? selectionSpan(state.selection) : { from: caret, to: caret + 1 }
+      const first = barAt(draft, span.from)
+      const last = barAt(draft, Math.max(span.from, span.to - 1))
+      const bars = { from: first.start, to: last.start + last.bar.ticks }
+      if (bars.from === span.from && bars.to === span.to) return state
+      return {
+        ...state,
+        selection: { anchor: bars, head: bars },
+        caret: bars.from,
+        chordNote: null,
+      }
     }
     case 'selectAll': {
       const whole = { from: 0, to: totalTicks(draft) }
@@ -547,6 +631,11 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return clipEdited(state, action.edit)
     case 'repeat':
       return repeated(state)
+    case 'swap': {
+      if (layer === 'chords') return state
+      const swap = swapped(draft, layer, caret, action.direction)
+      return swap ? commit(state, swap.draft, { caret: swap.tick, selection: null }) : state
+    }
     case 'copyTo':
       return copiedTo(state, action.tick, action.layer)
     case 'barMarks':
@@ -617,6 +706,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'moveMark':
     case 'markStep':
     case 'stretchMark':
+    case 'flip':
       return state
   }
 }

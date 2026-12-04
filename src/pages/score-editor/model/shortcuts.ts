@@ -65,6 +65,7 @@ export const TOOL_SHORTCUTS = {
   tuplet7: tuplet(7),
   tuplet8: tuplet(8),
   slur: { code: 'KeyS', cap: 'S', shift: true, does: { type: 'line', line: 'slur' } },
+  flip: { code: 'KeyX', cap: 'X', shift: true, does: { type: 'flip' } },
   cresc: { code: 'Comma', cap: '<', shift: true, does: { type: 'line', line: 'cresc' } },
   dim: { code: 'Period', cap: '>', shift: true, does: { type: 'line', line: 'dim' } },
   '8va': { code: 'Digit8', cap: '8', shift: true, mod: true, does: { type: 'line', line: '8va' } },
@@ -146,7 +147,8 @@ export function shortcutOf(press: KeyPress, layer: Layer): Shortcut | null {
     if (press.code === 'KeyZ') return { type: press.shiftKey ? 'redo' : 'undo' }
     if (press.code === 'KeyY' && press.ctrlKey) return { type: 'redo' }
     if (isClipKey(press.code)) return { type: 'clip', edit: CLIP_EDITS[press.code] }
-    if (press.code === 'KeyA' && !press.shiftKey && !press.altKey) return { type: 'selectAll' }
+    if (press.code === 'KeyA' && !press.altKey)
+      return { type: press.shiftKey ? 'selectMore' : 'selectAll' }
     if (press.code === 'KeyG' && !press.shiftKey && !press.altKey) return { type: 'goTo' }
   }
   const tool = toolOf(press)
@@ -165,7 +167,8 @@ export function shortcutOf(press: KeyPress, layer: Layer): Shortcut | null {
     case 'ArrowRight': {
       const direction = press.key === 'ArrowLeft' ? -1 : 1
       if (press.altKey) {
-        if (mod || layer === 'chords') return null
+        if (layer === 'chords') return null
+        if (mod) return press.shiftKey ? null : { type: 'swap', direction }
         return press.shiftKey
           ? { type: 'lengthen', steps: direction }
           : { type: 'markStep', direction }

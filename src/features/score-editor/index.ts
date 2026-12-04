@@ -69,6 +69,7 @@ export { hasMark, hasPedal, type MarkChoice } from './model/marks'
 export {
   moveMark,
   movesAlong,
+  sameMark,
   stretches,
   stretchMark,
   type MarkEnd,

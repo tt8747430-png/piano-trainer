@@ -116,19 +116,14 @@ export const SheetLine = memo(function SheetLine({
   const row = labelRow(chordNames, scale, print)
   const staff = layer === 'chords' ? null : layerStaff(layer)
   const end = sheet.line.start + sheet.line.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
-  const mark = marks?.chosen
-  const markHere =
-    mark && mark.tick >= sheet.line.start && mark.tick < end
-      ? {
-          staff: layerStaff(mark.layer),
-          from: 0,
-          to: 0,
-          mark:
-            mark.kind === 'pedal'
-              ? pedalId(mark.tick - sheet.line.start)
-              : markId(layerStaff(mark.layer), mark.tick - sheet.line.start, mark.kind),
-        }
-      : undefined
+  const marksHere = (marks?.chosen ?? [])
+    .filter((mark) => mark.tick >= sheet.line.start && mark.tick < end)
+    .map((mark) =>
+      mark.kind === 'pedal'
+        ? pedalId(mark.tick - sheet.line.start)
+        : markId(layerStaff(mark.layer), mark.tick - sheet.line.start, mark.kind),
+    )
+  const markHere = marksHere.length > 0 ? { from: 0, to: 0, marks: marksHere } : undefined
   const selected =
     markHere ??
     (staff === null

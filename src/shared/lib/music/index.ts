@@ -343,9 +343,11 @@ export {
   type Hairpin,
   type NoteMarks,
   type Arpeggio,
+  type CurveSide,
   type OctaveLine,
   type Ornament,
   type Pedal,
+  type SlurStart,
   type SwingMark,
   type TremoloStrokes,
 } from './marks'

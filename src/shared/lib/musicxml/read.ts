@@ -40,6 +40,7 @@ import {
   type Ornament,
   type Pedal,
   type PedalEvent,
+  type SlurStart,
   type SpelledNote,
   type Syllable,
   type TempoUnit,
@@ -162,6 +163,9 @@ const ORNAMENTS: Readonly<Record<string, Ornament>> = {
   turn: 'turn',
   'inverted-turn': 'inverted-turn',
 }
+
+const slurSide = (attrs: Readonly<Record<string, string>>): SlurStart =>
+  attrs.placement === 'above' || attrs.placement === 'below' ? attrs.placement : true
 
 const tremoloOf = (strokes: number): Ornament =>
   strokes <= 1 ? 'tremolo-1' : strokes === 2 ? 'tremolo-2' : 'tremolo-3'
@@ -895,7 +899,7 @@ function readNote(
           if (child.attrs.type === 'stop') tieStop = true
           break
         case 'slur':
-          if (child.attrs.type === 'start') marks.slurStart = true
+          if (child.attrs.type === 'start') marks.slurStart = slurSide(child.attrs)
           if (child.attrs.type === 'stop') marks.slurEnd = true
           break
         case 'articulations':

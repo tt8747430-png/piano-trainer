@@ -1,4 +1,10 @@
-import { ARTICULATIONS, pedalLine, type NoteMarks, type Tick } from '@/shared/lib/music'
+import {
+  ARTICULATIONS,
+  pedalLine,
+  type CurveSide,
+  type NoteMarks,
+  type Tick,
+} from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import { notesOf, withNotes } from './notes'
 
@@ -6,6 +12,7 @@ export interface MarkRef {
   readonly layer: NoteLayer
   readonly tick: Tick
   readonly kind: string
+  readonly curve?: CurveSide
 }
 
 type Writable = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
@@ -179,21 +186,14 @@ function repedal(draft: Draft, from: Tick, to: Tick): Draft {
   }
 }
 
-export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
-  if (to === ref.tick || !movesAlong(ref.kind)) return draft
-  if (ref.kind === 'pedal') return repedal(draft, ref.tick, to)
-  const notes = notesOf(draft, ref.layer)
-  if (!notes.some((n) => n.startTick === to)) return draft
-  const carried = markOf(notes, ref.tick, ref.kind)
-  if (Object.keys(carried).length === 0) return draft
-  const lifted = unmark(draft, ref)
+function laid(draft: Draft, layer: NoteLayer, to: Tick, carried: Partial<Writable>): Draft {
+  const { articulations, ...rest } = carried
   return withNotes(
-    lifted,
-    ref.layer,
-    notesOf(lifted, ref.layer).map((n) =>
+    draft,
+    layer,
+    notesOf(draft, layer).map((n) =>
       n.startTick === to
         ? remarked(n, (marks) => {
-            const { articulations, ...rest } = carried
             Object.assign(marks, rest)
             if (articulations)
               marks.articulations = [
@@ -203,6 +203,71 @@ export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
           })
         : n,
     ),
+  )
+}
+
+function carriedTo(draft: Draft, ref: MarkRef, to: Tick): Partial<Writable> | null {
+  if (to === ref.tick) return null
+  const notes = notesOf(draft, ref.layer)
+  if (!notes.some((n) => n.startTick === to)) return null
+  const carried = markOf(notes, ref.tick, ref.kind)
+  return Object.keys(carried).length === 0 ? null : carried
+}
+
+export const sameMark = (a: MarkRef, b: MarkRef): boolean =>
+  a.kind === b.kind && a.tick === b.tick && (a.kind === 'pedal' || a.layer === b.layer)
+
+function startsOf(notes: readonly DraftNote[], kind: string): Tick[] {
+  const articulation = articulationOf(kind)
+  const field = fieldOf(kind)
+  const onsets = [...new Set(notes.map((n) => n.startTick))].sort((a, b) => a - b)
+  const carries = (at: Tick, has: (marks: NoteMarks) => boolean) =>
+    notes.some((n) => n.startTick === at && n.marks !== undefined && has(n.marks))
+  if (kind === 'slur') return onsets.filter((at) => carries(at, (m) => Boolean(m.slurStart)))
+  if (kind === 'hairpin')
+    return onsets.filter((at) => carries(at, (m) => m.hairpin !== undefined && m.hairpin !== 'end'))
+  if (kind === 'octave')
+    return onsets.filter(
+      (at, i) =>
+        carries(at, (m) => m.octave !== undefined) &&
+        !octaveRun(notes, onsets[i - 1] ?? -1).has(at),
+    )
+  if (articulation)
+    return onsets.filter((at) =>
+      carries(at, (m) => m.articulations?.includes(articulation) === true),
+    )
+  if (field) return onsets.filter((at) => carries(at, (m) => m[field] !== undefined))
+  return []
+}
+
+export function marksLike(draft: Draft, ref: MarkRef): MarkRef[] {
+  if (ref.kind === 'pedal')
+    return draft.pedal
+      .filter((event) => event.kind === 'down')
+      .map((event) => ({ ...ref, tick: event.tick }))
+  const ticks = startsOf(notesOf(draft, ref.layer), ref.kind)
+  return ticks.length === 0
+    ? [ref]
+    : ticks.map((tick) => ({ layer: ref.layer, tick, kind: ref.kind }))
+}
+
+export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
+  if (to === ref.tick || !movesAlong(ref.kind)) return draft
+  if (ref.kind === 'pedal') return repedal(draft, ref.tick, to)
+  const carried = carriedTo(draft, ref, to)
+  return carried ? laid(unmark(draft, ref), ref.layer, to, carried) : draft
+}
+
+export function copyMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
+  const carried = carriedTo(draft, ref, to)
+  return carried ? laid(draft, ref.layer, to, carried) : draft
+}
+
+export function onsetNear(draft: Draft, layer: NoteLayer, tick: Tick): Tick | null {
+  const onsets = notesOf(draft, layer).map((n) => n.startTick)
+  return onsets.reduce<Tick | null>(
+    (best, at) => (best === null || Math.abs(at - tick) < Math.abs(best - tick) ? at : best),
+    null,
   )
 }
 
@@ -232,7 +297,7 @@ export const lineEndOf = (draft: Draft, ref: MarkRef): Tick | null =>
 function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick) {
   return (at: Tick, marks: Writable) => {
     if (kind === 'slur') {
-      if (at === from) marks.slurStart = true
+      if (at === from) marks.slurStart = start?.slurStart ?? true
       if (at === to) marks.slurEnd = true
     }
     if (kind === 'hairpin' && start?.hairpin && start.hairpin !== 'end') {
@@ -271,4 +336,19 @@ export function stretchMark(
     ),
     tick: from,
   }
+}
+
+export function flipSlur(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
+  if (ref.kind !== 'slur') return draft
+  return withNotes(
+    draft,
+    ref.layer,
+    notesOf(draft, ref.layer).map((n) =>
+      n.startTick === ref.tick && n.marks?.slurStart
+        ? remarked(n, (marks) => {
+            marks.slurStart = side
+          })
+        : n,
+    ),
+  )
 }

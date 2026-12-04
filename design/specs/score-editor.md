@@ -265,6 +265,30 @@ swing.
 19. **A double-click on a note chooses its chord** (built; Sibelius: "Double-click a notehead … selects all notes in
     the chord", `SELECTION.md` §3, Ref p.834): a double-click writes a note only on an empty place of a staff or a rest;
     on a printed notehead it chooses the whole chord there, never rewriting the note in the value now chosen.
+20. **⌘⇧A chooses more** (built; Sibelius's Select More, `SELECTION.md` §4.2, Ref p.206): one note of a chord chosen
+    widens to the whole chord; a note, a chord or a part of a bar widens to the whole bars it touches, on its staff.
+    Listed in Shortcuts.
+21. **A special barline opens its section** (built; Sibelius's barline chosen on the score, `EDITING_BY_OBJECT.md`
+    §4.9): a start repeat, an end repeat, a double or a final barline is a target 20 wide over the system's staves,
+    named "Final barline, bar 8", and a click or tap opens Barlines and repeats at that bar, where Single barline puts
+    it back, as the bar marks do (item 13).
+22. **A chosen slur flipped with ⇧X** (built; Sibelius's X on a slur, `EDITING_BY_OBJECT.md` §1.9): with a slur chosen
+    on the score, ⇧X (X alone is the piano's) turns it to the other side of the notes, above or below, read from its
+    drawn arc; the side is kept with the music (MusicXML's `placement`), kept when an end is dragged, and a new slur
+    takes Verovio's own side. One Undo step. Listed in Shortcuts.
+23. **A chosen mark copied with R and ⌥-click** (built; Sibelius's Repeat and ⌥-click copy on any object,
+    `EDITING_BY_OBJECT.md` §0 U-R and U-COPY): with a dynamic, articulation, ornament, text or other mark of one note
+    chosen, ⇧R copies it to the next note of its staff and ⌥-click to the note nearest the click on that staff; the
+    copy is chosen, so R again carries it on, and the note's own marks are kept. One Undo step each.
+24. **⌘⌥← ⌘⌥→ swap a note or chord with its neighbour** (built; Sibelius's swap with the previous or next note or
+    rest, Ref p.833, `DRAG_INTERACTIONS.md` §1): the note or chord at the caret trades places with the one before or
+    after it on its staff and voice, a rest counting as one (cut at the barline); each keeps its length, marks and
+    words, the caret going with the chosen one, so pressing on walks it along. One Undo step. Listed in Shortcuts.
+25. **Several marks chosen at once** (built; Sibelius's multiple selection, `SELECTION.md` §1 and §3, and Select More on
+    a text or line, §4.2): ⌘-click (Ctrl on Windows) on a mark adds it to the chosen marks or takes it out, all in the
+    selection's colour; ⌘⇧A with a mark chosen chooses every mark of its kind on its staff (every pedal mark for the
+    pedal); Delete removes them all in one Undo step. Any other act goes back to the one mark first chosen, and the
+    ends' knobs show only while one line is chosen. Listed in Shortcuts.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

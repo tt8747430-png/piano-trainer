@@ -2,6 +2,7 @@ import { Fragment, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   movesAlong,
+  sameMark,
   staffLayer,
   stretches,
   type Layer,
@@ -16,8 +17,8 @@ import type { EditPrinted } from '../model/printed'
 import type { SheetLineBars } from '../model/line-music'
 
 export interface SheetMarks {
-  readonly chosen: MarkRef | null
-  readonly onChoose: (mark: MarkRef) => void
+  readonly chosen: readonly MarkRef[]
+  readonly onChoose: (mark: MarkRef, more: boolean) => void
   readonly onMove: (from: Tick, to: Tick, joins: boolean) => boolean
   readonly onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => boolean
 }
@@ -79,6 +80,7 @@ export function MarkTargets({
     layer: staffLayer(mark.staff),
     tick: line.start + tick,
     kind: mark.kind,
+    ...(mark.curve ? { curve: mark.curve } : {}),
   })
   const nearest = (mark: Marked, x: number): Tick | undefined =>
     (layout.columns ?? [])
@@ -99,8 +101,9 @@ export function MarkTargets({
       onField?.({ kind: 'fingering' }, line.start + mark.tick, staffLayer(mark.staff))
       return
     }
-    marks.onChoose(refOf(mark, mark.tick))
-    if (!movesAlong(mark.kind)) return
+    const more = event.metaKey || event.ctrlKey
+    marks.onChoose(refOf(mark, mark.tick), more)
+    if (more || !movesAlong(mark.kind)) return
     const from = line.start + mark.tick
     const x = event.clientX
     const zoom = zoomOf(event.currentTarget)
@@ -145,11 +148,7 @@ export function MarkTargets({
   }
   return (layout.marks ?? []).map((mark) => {
     const ref = refOf(mark, mark.tick)
-    const chosen =
-      marks.chosen !== null &&
-      marks.chosen.kind === ref.kind &&
-      marks.chosen.tick === ref.tick &&
-      (ref.kind === 'pedal' || marks.chosen.layer === ref.layer)
+    const chosen = marks.chosen.some((each) => sameMark(each, ref))
     const name = t('printed.markAt', { mark: nameOf(mark.kind), bar: barOf(mark.tick) })
     const target = (
       <button
@@ -172,7 +171,7 @@ export function MarkTargets({
       />
     )
     const grips =
-      chosen && stretches(mark.kind)
+      chosen && marks.chosen.length === 1 && stretches(mark.kind)
         ? (['start', 'end'] as const).map((end) => {
             const label = t(end === 'start' ? 'printed.markStart' : 'printed.markEnd', {
               mark: nameOf(mark.kind),

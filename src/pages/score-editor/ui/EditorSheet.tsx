@@ -63,6 +63,7 @@ export function EditorSheet({
   const chordNote = useEditorState((state) => state.chordNote)
   const grace = useEditorState((state) => state.grace)
   const mark = useEditorState((state) => state.mark)
+  const moreMarks = useEditorState((state) => state.moreMarks)
   const chosen = useMemo(() => (selection ? selectionSpan(selection) : null), [selection])
   const onPlace = useCallback(
     (tick: Tick, to: Layer, extend: boolean, key?: Midi, onGrace?: boolean) =>
@@ -174,8 +175,9 @@ export function EditorSheet({
   )
   const marks = useMemo<SheetMarks>(
     () => ({
-      chosen: mark,
-      onChoose: (chosen: MarkRef) => dispatch({ type: 'chooseMark', mark: chosen }),
+      chosen: mark ? [mark, ...moreMarks] : [],
+      onChoose: (chosen: MarkRef, more: boolean) =>
+        dispatch({ type: 'chooseMark', mark: chosen, more }),
       onMove: (from: Tick, to: Tick, joins: boolean) => {
         if (!mark) return false
         if (!joins && moveMark(draft, { ...mark, tick: from }, to) === draft) return false
@@ -190,7 +192,7 @@ export function EditorSheet({
         return true
       },
     }),
-    [mark, dispatch, draft],
+    [mark, moreMarks, dispatch, draft],
   )
   return (
     <ScoreSheet

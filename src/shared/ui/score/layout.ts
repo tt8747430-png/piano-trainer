@@ -1,4 +1,4 @@
-import type { Midi, Tick } from '@/shared/lib/music'
+import type { CurveSide, Midi, Tick } from '@/shared/lib/music'
 import type { BarMarkKind, SingleStaff, StaffId, TupletCount } from '@/shared/lib/notation'
 
 export interface ScoreLayout {
@@ -79,6 +79,7 @@ export interface Marked extends Extent {
   readonly tick: Tick
   readonly kind: string
   readonly ends?: { readonly start: number; readonly end: number }
+  readonly curve?: CurveSide
 }
 
 export interface BarMarked extends Extent {

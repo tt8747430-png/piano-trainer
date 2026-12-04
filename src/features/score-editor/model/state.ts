@@ -66,6 +66,7 @@ export interface EditorState extends Snapshot {
   readonly struck: Struck | null
   readonly clip: Clip | null
   readonly mark: MarkRef | null
+  readonly moreMarks: readonly MarkRef[]
   readonly past: readonly Snapshot[]
   readonly future: readonly Snapshot[]
 }
@@ -105,7 +106,9 @@ export type EditorAction =
     }
   | { readonly type: 'deselect' }
   | { readonly type: 'selectAll' }
+  | { readonly type: 'selectMore' }
   | { readonly type: 'repeat' }
+  | { readonly type: 'swap'; readonly direction: -1 | 1 }
   | { readonly type: 'copyTo'; readonly tick: Tick; readonly layer: NoteLayer }
   | { readonly type: 'chordNote'; readonly direction: -1 | 1 }
   | { readonly type: 'key'; readonly key: Midi; readonly time: number }
@@ -135,9 +138,10 @@ export type EditorAction =
   | { readonly type: 'accidental'; readonly accidental: Accidental }
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
-  | { readonly type: 'chooseMark'; readonly mark: MarkRef }
+  | { readonly type: 'chooseMark'; readonly mark: MarkRef; readonly more?: boolean }
   | { readonly type: 'moveMark'; readonly from: Tick; readonly to: Tick; readonly joins?: boolean }
   | { readonly type: 'markStep'; readonly direction: -1 | 1 }
+  | { readonly type: 'flip' }
   | {
       readonly type: 'moveClef'
       readonly hand: Hand
@@ -238,6 +242,7 @@ export const initialEditor = (draft: Draft, mode: EditMode = 'replace'): EditorS
   struck: null,
   clip: null,
   mark: null,
+  moreMarks: [],
   past: [],
   future: [],
 })
