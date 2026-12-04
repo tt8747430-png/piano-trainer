@@ -17,6 +17,7 @@ import { editedInVoice } from './voices'
 import { lineOver, lineSpan } from './lines'
 import { setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
+import { moveMark, stretchMark, unmark } from './mark-edits'
 import {
   backFrom,
   deleteNotes,
@@ -133,6 +134,58 @@ function graceEdited(state: EditorState, action: EditorAction): EditorState | nu
 }
 
 export function reduce(state: EditorState, action: EditorAction): EditorState {
+  if (action.type === 'chooseMark') {
+    const placed = noted(
+      { ...state, mark: null },
+      {
+        type: 'place',
+        tick: action.mark.tick,
+        layer: action.mark.layer,
+      },
+    )
+    return { ...placed, mark: action.mark }
+  }
+  const mark = state.mark
+  if (!mark)
+    return action.type === 'moveMark' || action.type === 'stretchMark'
+      ? state
+      : noted(state, action)
+  switch (action.type) {
+    case 'delete':
+      return commit(state, unmark(state.draft, mark), { mark: null, struck: null })
+    case 'moveMark': {
+      const draft = moveMark(state.draft, mark, action.to)
+      if (draft === state.draft) return state
+      return commit(
+        state,
+        draft,
+        { mark: { ...mark, tick: action.to }, caret: action.to, layer: mark.layer, struck: null },
+        action.joins ?? false,
+      )
+    }
+    case 'stretchMark': {
+      const stretched = stretchMark(state.draft, mark, action.end, action.to)
+      if (stretched.draft === state.draft) return state
+      return commit(
+        state,
+        stretched.draft,
+        {
+          mark: { ...mark, tick: stretched.tick },
+          caret: action.to,
+          layer: mark.layer,
+          struck: null,
+        },
+        action.joins ?? false,
+      )
+    }
+    case 'deselect':
+      return { ...state, mark: null }
+    default:
+      return noted({ ...state, mark: null }, action)
+  }
+}
+
+function noted(state: EditorState, action: EditorAction): EditorState {
   if (!state.grace) return voiced(state, action)
   if (action.type === 'deselect') return { ...state, grace: false }
   const onGrace = graceEdited(state, action)
@@ -495,5 +548,9 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'undo':
     case 'redo':
       return undone(state, action.type)
+    case 'chooseMark':
+    case 'moveMark':
+    case 'stretchMark':
+      return state
   }
 }

@@ -3,6 +3,7 @@ export {
   type Extent,
   type Head,
   type Lyric,
+  type Marked,
   type Rest,
   type ScoreLayout,
   type Sign,

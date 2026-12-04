@@ -6,10 +6,17 @@ import {
   selectionSpan,
   tapsIn,
   type Layer,
+  type MarkEnd,
+  type MarkRef,
 } from '@/features/score-editor'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { usePlay } from '@/shared/lib/services'
-import { ScoreSheet, type EditPrinted, type SheetField } from '@/widgets/score-sheet'
+import {
+  ScoreSheet,
+  type EditPrinted,
+  type SheetField,
+  type SheetMarks,
+} from '@/widgets/score-sheet'
 import type { TitlePlace } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
@@ -45,6 +52,7 @@ export function EditorSheet({
   const selection = useEditorState((state) => state.selection)
   const chordNote = useEditorState((state) => state.chordNote)
   const grace = useEditorState((state) => state.grace)
+  const mark = useEditorState((state) => state.mark)
   const chosen = useMemo(() => (selection ? selectionSpan(selection) : null), [selection])
   const onPlace = useCallback(
     (tick: Tick, to: Layer, extend: boolean, key?: Midi, onGrace?: boolean) =>
@@ -107,6 +115,16 @@ export function EditorSheet({
     },
     [dispatch, store, play],
   )
+  const marks = useMemo<SheetMarks>(
+    () => ({
+      chosen: mark,
+      onChoose: (chosen: MarkRef) => dispatch({ type: 'chooseMark', mark: chosen }),
+      onMove: (to: Tick, joins: boolean) => dispatch({ type: 'moveMark', to, joins }),
+      onStretch: (end: MarkEnd, to: Tick, joins: boolean) =>
+        dispatch({ type: 'stretchMark', end, to, joins }),
+    }),
+    [mark, dispatch],
+  )
   return (
     <ScoreSheet
       draft={draft}
@@ -135,6 +153,7 @@ export function EditorSheet({
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}
+      marks={marks}
     />
   )
 }

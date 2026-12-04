@@ -133,10 +133,16 @@ export function TempoPopover({ trigger }: { trigger: ReactElement }) {
   )
 }
 
-export function TempoChangePopover({ trigger }: { trigger: ReactElement }) {
+export function TempoChangePopover({
+  trigger,
+  opens = 'click',
+}: {
+  trigger: ReactElement
+  opens?: 'click' | 'double'
+}) {
   const { t } = useTranslation('editor')
   return (
-    <SignPicker title={t('tempo.change')} trigger={trigger}>
+    <SignPicker title={t('tempo.change')} trigger={trigger} opens={opens}>
       {(close) => <TempoChangePicker onDone={close} />}
     </SignPicker>
   )

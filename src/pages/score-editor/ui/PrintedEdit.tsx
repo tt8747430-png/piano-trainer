@@ -5,7 +5,7 @@ import type { Printed, PrintedSign } from '@/widgets/score-sheet'
 import { useOpenCategory } from '../model/use-open-category'
 import { SectionMenu } from './SectionMenu'
 import { StaffMenu } from './StaffMenu'
-import { TempoPopover } from './TempoPopover'
+import { TempoChangePopover, TempoPopover } from './TempoPopover'
 
 type Trigger = ReactElement<ComponentProps<'button'>>
 
@@ -40,6 +40,8 @@ export function PrintedEdit({ printed, trigger }: { printed: Printed; trigger: T
   switch (printed.kind) {
     case 'tempo':
       return <TempoPopover trigger={trigger} />
+    case 'tempoChange':
+      return <TempoChangePopover trigger={trigger} opens="double" />
     case 'section':
       return <SectionMenu section={printed.section} trigger={trigger} />
     case 'key':

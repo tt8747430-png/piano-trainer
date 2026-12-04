@@ -37,6 +37,12 @@
 [data-slot='score'] g.staff .note-sounding.note-chosen {
   color: var(--ring);
 }
+[data-slot='score'] g.note-chosen :is(text, tspan) {
+  fill: currentColor;
+}
+[data-slot='score'] g.note-chosen :is(path, polyline)[stroke] {
+  stroke: currentColor;
+}
 [data-slot='score'] g.note-name circle {
   fill: currentColor;
   stroke: currentColor;

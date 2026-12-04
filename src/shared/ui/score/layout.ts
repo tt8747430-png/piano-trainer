@@ -22,6 +22,7 @@ export interface ScoreLayout {
   readonly signs?: readonly Sign[]
   readonly labels?: readonly StaffLabel[]
   readonly syllables?: readonly Lyric[]
+  readonly marks?: readonly Marked[]
 }
 
 export interface Extent {
@@ -61,6 +62,14 @@ export interface Lyric extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
   readonly verse: number
+}
+
+export interface Marked extends Extent {
+  readonly id: string
+  readonly staff: StaffId
+  readonly tick: Tick
+  readonly kind: string
+  readonly ends?: { readonly start: number; readonly end: number }
 }
 
 export interface StaffLabel extends Extent {

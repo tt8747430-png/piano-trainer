@@ -11,6 +11,8 @@ export interface SheetPoint {
 export interface SheetChoice {
   readonly at: (bar: number, point: SheetPoint | null, extend: boolean, held: boolean) => void
   readonly reach: (bar: number) => void
+  readonly grab?: ((bar: number, point: SheetPoint) => boolean) | undefined
+  readonly pull?: ((dy: number) => void) | undefined
 }
 
 function barAt(x: number, y: number): number | null {
@@ -19,11 +21,26 @@ function barAt(x: number, y: number): number | null {
   return at === undefined ? null : Number(at)
 }
 
-function pointIn(element: HTMLElement, origin: SheetPoint, x: number, y: number): SheetPoint {
+function zoomOf(element: HTMLElement): number {
   const box = element.getBoundingClientRect()
   const laid = element.offsetWidth
-  const zoom = laid > 0 && box.width > 0 ? box.width / laid : 1
+  return laid > 0 && box.width > 0 ? box.width / laid : 1
+}
+
+function pointIn(element: HTMLElement, origin: SheetPoint, x: number, y: number): SheetPoint {
+  const box = element.getBoundingClientRect()
+  const zoom = zoomOf(element)
   return { x: origin.x + (x - box.left) / zoom, y: origin.y + (y - box.top) / zoom }
+}
+
+interface MousePress {
+  readonly id: number
+  readonly x: number
+  readonly y: number
+  readonly bar: number
+  readonly point: SheetPoint
+  readonly zoom: number
+  readonly mode: 'pending' | 'pitch' | 'range'
 }
 
 const hold = (event: TouchEvent) => event.preventDefault()
@@ -32,6 +49,7 @@ export function useSheetChoice(choice: SheetChoice) {
   const press = useRef<{ id: number; x: number; y: number; timer: number } | null>(null)
   const choosing = useRef<number | null>(null)
   const reached = useRef<number | null>(null)
+  const mouse = useRef<MousePress | null>(null)
   const latest = useRef(choice)
   useEffect(() => {
     latest.current = choice
@@ -74,7 +92,21 @@ export function useSheetChoice(choice: SheetChoice) {
       latest.current.at(bar, point, event.shiftKey, false)
     },
     onPointerDown(event: PointerEvent<HTMLElement>) {
-      if (event.pointerType === 'mouse') return
+      if (event.pointerType === 'mouse') {
+        mouse.current =
+          event.button === 0 && !event.shiftKey && event.detail < 2
+            ? {
+                id: event.pointerId,
+                x: event.clientX,
+                y: event.clientY,
+                bar,
+                point: pointIn(event.currentTarget, origin, event.clientX, event.clientY),
+                zoom: zoomOf(event.currentTarget),
+                mode: 'pending',
+              }
+            : null
+        return
+      }
       end()
       const { pointerId: id, clientX: x, clientY: y } = event
       const element = event.currentTarget
@@ -89,6 +121,32 @@ export function useSheetChoice(choice: SheetChoice) {
       press.current = { id, x, y, timer }
     },
     onPointerMove(event: PointerEvent<HTMLElement>) {
+      const pressed = mouse.current
+      if (pressed?.id === event.pointerId) {
+        if (pressed.mode === 'pending') {
+          if (Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) <= STILL_PX) return
+          const grabbed = latest.current.grab?.(pressed.bar, pressed.point) ?? false
+          choosing.current = event.pointerId
+          if (grabbed) {
+            event.currentTarget.setPointerCapture(event.pointerId)
+            mouse.current = { ...pressed, mode: 'pitch' }
+          } else {
+            mouse.current = { ...pressed, mode: 'range' }
+            reached.current = pressed.bar
+            latest.current.at(pressed.bar, pressed.point, false, true)
+          }
+        }
+        event.preventDefault()
+        if (mouse.current?.mode === 'pitch') {
+          latest.current.pull?.((event.clientY - pressed.y) / pressed.zoom)
+          return
+        }
+        const under = barAt(event.clientX, event.clientY)
+        if (under === null || under === reached.current) return
+        reached.current = under
+        latest.current.reach(under)
+        return
+      }
       const held = press.current
       if (held?.id === event.pointerId) {
         if (Math.hypot(event.clientX - held.x, event.clientY - held.y) > STILL_PX) end()
@@ -101,7 +159,13 @@ export function useSheetChoice(choice: SheetChoice) {
       reached.current = under
       latest.current.reach(under)
     },
-    onPointerUp: end,
-    onPointerCancel: end,
+    onPointerUp() {
+      mouse.current = null
+      end()
+    },
+    onPointerCancel() {
+      mouse.current = null
+      end()
+    },
   })
 }

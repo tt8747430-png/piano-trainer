@@ -19,6 +19,7 @@ import { topStaff } from './rows'
 import type { TakePart } from './take-edits'
 import type { Line } from './lines'
 import type { MarkChoice } from './marks'
+import type { MarkEnd, MarkRef } from './mark-edits'
 import type { TransposeApplies } from './settings'
 import type { TupletCount } from '@/shared/lib/notation'
 import type { ChosenValue, Dots } from './values'
@@ -63,6 +64,7 @@ export interface EditorState extends Snapshot {
   readonly voice: Voice
   readonly struck: Struck | null
   readonly clip: Clip | null
+  readonly mark: MarkRef | null
   readonly past: readonly Snapshot[]
   readonly future: readonly Snapshot[]
 }
@@ -131,6 +133,14 @@ export type EditorAction =
   | { readonly type: 'accidental'; readonly accidental: Accidental }
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
+  | { readonly type: 'chooseMark'; readonly mark: MarkRef }
+  | { readonly type: 'moveMark'; readonly to: Tick; readonly joins?: boolean }
+  | {
+      readonly type: 'stretchMark'
+      readonly end: MarkEnd
+      readonly to: Tick
+      readonly joins?: boolean
+    }
   | { readonly type: 'line'; readonly line: Line }
   | { readonly type: 'syllable'; readonly verse: number; readonly text: string }
   | { readonly type: 'tie' }
@@ -196,6 +206,7 @@ export const initialEditor = (draft: Draft, mode: EditMode = 'replace'): EditorS
   grace: false,
   struck: null,
   clip: null,
+  mark: null,
   past: [],
   future: [],
 })

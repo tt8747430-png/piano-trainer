@@ -1,0 +1,232 @@
+import { ARTICULATIONS, pedalLine, type NoteMarks, type Tick } from '@/shared/lib/music'
+import type { Draft, DraftNote, NoteLayer } from './draft'
+import { notesOf, withNotes } from './notes'
+
+export interface MarkRef {
+  readonly layer: NoteLayer
+  readonly tick: Tick
+  readonly kind: string
+}
+
+type Writable = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
+
+const FIELDS = [
+  'dynamic',
+  'expression',
+  'swing',
+  'tempo',
+  'numeral',
+  'text',
+  'ornament',
+  'arpeggio',
+  'glissando',
+  'octave',
+] as const satisfies readonly (keyof NoteMarks)[]
+type Field = (typeof FIELDS)[number]
+
+const fieldOf = (kind: string): Field | undefined => FIELDS.find((field) => field === kind)
+const articulationOf = (kind: string) => ARTICULATIONS.find((each) => each === kind)
+
+const MOVABLE = new Set<string>([
+  'dynamic',
+  'expression',
+  'swing',
+  'tempo',
+  'numeral',
+  'text',
+  'ornament',
+  'fermata',
+  'pedal',
+])
+
+export const movesAlong = (kind: string): boolean => MOVABLE.has(kind)
+
+function remarked(n: DraftNote, change: (marks: Writable) => void): DraftNote {
+  const marks: Writable = { ...n.marks }
+  change(marks)
+  const { marks: _old, ...note } = n
+  return Object.keys(marks).length > 0 ? { ...note, marks } : note
+}
+
+function without(marks: Writable, kind: string) {
+  const articulation = articulationOf(kind)
+  if (articulation) {
+    const kept = (marks.articulations ?? []).filter((each) => each !== articulation)
+    if (kept.length > 0) marks.articulations = kept
+    else delete marks.articulations
+    return
+  }
+  const field = fieldOf(kind)
+  if (field) delete marks[field]
+}
+
+function endAfter(
+  notes: readonly DraftNote[],
+  tick: Tick,
+  ends: (marks: NoteMarks | undefined) => boolean,
+): Tick | null {
+  const later = notes
+    .filter((n) => n.startTick > tick && ends(n.marks))
+    .map((n) => n.startTick)
+    .sort((a, b) => a - b)
+  return later[0] ?? null
+}
+
+function octaveRun(notes: readonly DraftNote[], tick: Tick): ReadonlySet<Tick> {
+  const line = notes.find((n) => n.startTick === tick)?.marks?.octave
+  const ticks = [...new Set(notes.map((n) => n.startTick))]
+    .filter((at) => at >= tick)
+    .sort((a, b) => a - b)
+  const run = new Set<Tick>()
+  for (const at of ticks) {
+    if (!notes.some((n) => n.startTick === at && n.marks?.octave === line)) break
+    run.add(at)
+  }
+  return run
+}
+
+function unpedal(draft: Draft, tick: Tick): Draft {
+  const at = draft.pedal.findIndex((event) => event.tick === tick)
+  const event = draft.pedal[at]
+  if (!event) return draft
+  const next = draft.pedal[at + 1]
+  const gone = event.kind === 'down' && next?.kind === 'up' ? [event, next] : [event]
+  return { ...draft, pedal: pedalLine(draft.pedal.filter((each) => !gone.includes(each))) }
+}
+
+export function unmark(draft: Draft, { layer, tick, kind }: MarkRef): Draft {
+  if (kind === 'pedal') return unpedal(draft, tick)
+  const notes = notesOf(draft, layer)
+  if (kind === 'slur' || kind === 'hairpin') {
+    const end =
+      kind === 'slur'
+        ? endAfter(notes, tick, (marks) => marks?.slurEnd === true)
+        : endAfter(notes, tick, (marks) => marks?.hairpin === 'end')
+    return withNotes(
+      draft,
+      layer,
+      notes.map((n) => {
+        if (n.startTick === tick)
+          return remarked(n, (marks) => {
+            if (kind === 'slur') delete marks.slurStart
+            else delete marks.hairpin
+          })
+        if (n.startTick === end)
+          return remarked(n, (marks) => {
+            if (kind === 'slur') delete marks.slurEnd
+            else delete marks.hairpin
+          })
+        return n
+      }),
+    )
+  }
+  const run = kind === 'octave' ? octaveRun(notes, tick) : new Set([tick])
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (run.has(n.startTick) ? remarked(n, (marks) => without(marks, kind)) : n)),
+  )
+}
+
+function markOf(notes: readonly DraftNote[], tick: Tick, kind: string): Partial<Writable> {
+  const marks = notes.find((n) => n.startTick === tick && n.marks)?.marks
+  const articulation = articulationOf(kind)
+  if (articulation)
+    return marks?.articulations?.includes(articulation) ? { articulations: [articulation] } : {}
+  const field = fieldOf(kind)
+  return field && marks?.[field] !== undefined ? { [field]: marks[field] } : {}
+}
+
+function repedal(draft: Draft, from: Tick, to: Tick): Draft {
+  const moved = draft.pedal.find((event) => event.tick === from)
+  if (!moved || draft.pedal.some((event) => event.tick === to)) return draft
+  return {
+    ...draft,
+    pedal: pedalLine(
+      draft.pedal.map((event) => (event === moved ? { ...event, tick: to } : event)),
+    ),
+  }
+}
+
+export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
+  if (to === ref.tick || !movesAlong(ref.kind)) return draft
+  if (ref.kind === 'pedal') return repedal(draft, ref.tick, to)
+  const notes = notesOf(draft, ref.layer)
+  if (!notes.some((n) => n.startTick === to)) return draft
+  const carried = markOf(notes, ref.tick, ref.kind)
+  if (Object.keys(carried).length === 0) return draft
+  const lifted = unmark(draft, ref)
+  return withNotes(
+    lifted,
+    ref.layer,
+    notesOf(lifted, ref.layer).map((n) =>
+      n.startTick === to
+        ? remarked(n, (marks) => {
+            const { articulations, ...rest } = carried
+            Object.assign(marks, rest)
+            if (articulations)
+              marks.articulations = [
+                ...(marks.articulations ?? []).filter((each) => !articulations.includes(each)),
+                ...articulations,
+              ]
+          })
+        : n,
+    ),
+  )
+}
+
+export type MarkEnd = 'start' | 'end'
+
+const STRETCHED = new Set<string>(['slur', 'hairpin', 'octave'])
+
+export const stretches = (kind: string): boolean => STRETCHED.has(kind)
+
+function lineEnd(notes: readonly DraftNote[], { kind, tick }: MarkRef): Tick | null {
+  if (kind === 'slur') return endAfter(notes, tick, (marks) => marks?.slurEnd === true)
+  if (kind === 'hairpin') return endAfter(notes, tick, (marks) => marks?.hairpin === 'end')
+  return [...octaveRun(notes, tick)].at(-1) ?? null
+}
+
+function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick) {
+  return (at: Tick, marks: Writable) => {
+    if (kind === 'slur') {
+      if (at === from) marks.slurStart = true
+      if (at === to) marks.slurEnd = true
+    }
+    if (kind === 'hairpin' && start?.hairpin && start.hairpin !== 'end') {
+      if (at === from) marks.hairpin = start.hairpin
+      if (at === to) marks.hairpin = 'end'
+    }
+    if (kind === 'octave' && start?.octave && at >= from && at <= to) marks.octave = start.octave
+  }
+}
+
+export function stretchMark(
+  draft: Draft,
+  ref: MarkRef,
+  end: MarkEnd,
+  to: Tick,
+): { readonly draft: Draft; readonly tick: Tick } {
+  const same = { draft, tick: ref.tick }
+  if (!stretches(ref.kind)) return same
+  const notes = notesOf(draft, ref.layer)
+  const last = lineEnd(notes, ref)
+  if (last === null || !notes.some((n) => n.startTick === to)) return same
+  const from = end === 'start' ? to : ref.tick
+  const until = end === 'end' ? to : last
+  if (from >= until || (from === ref.tick && until === last)) return same
+  const draw = drawn(notes.find((n) => n.startTick === ref.tick)?.marks, ref.kind, from, until)
+  const lifted = unmark(draft, ref)
+  const touched = (at: Tick) =>
+    ref.kind === 'octave' ? at >= from && at <= until : at === from || at === until
+  return {
+    draft: withNotes(
+      lifted,
+      ref.layer,
+      notesOf(lifted, ref.layer).map((n) =>
+        touched(n.startTick) ? remarked(n, (marks) => draw(n.startTick, marks)) : n,
+      ),
+    ),
+    tick: from,
+  }
+}

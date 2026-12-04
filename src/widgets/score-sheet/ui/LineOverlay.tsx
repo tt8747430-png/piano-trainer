@@ -32,6 +32,7 @@ import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
 import { LineLabels } from './LineLabels'
+import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
 import { StaffNames } from './StaffNames'
 
@@ -67,7 +68,9 @@ export function LineOverlay({
   field = null,
   fieldAnchor,
   onField,
+  marks,
 }: {
+  marks?: SheetMarks | undefined
   field?: SheetField | null | undefined
   fieldAnchor?: Ref<HTMLDivElement> | undefined
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
@@ -184,6 +187,35 @@ export function LineOverlay({
     if (room !== undefined) onPlace(room, target, extend)
     else if (!extend) onDeselect()
   }
+  const pulled = useRef<{
+    lines: { readonly top: number; readonly bottom: number }
+    applied: number
+  } | null>(null)
+  const grab = (point: SheetPoint) => {
+    pulled.current = null
+    if (!onDrag) return false
+    const picked = pickAt(layout, point.x, point.y)
+    if (!picked || picked.grace) return false
+    const target = staffLayer(picked.staff)
+    const lines = staffOfLayer(layout.staves, target)
+    if (!lines) return false
+    onPlace(
+      line.start + picked.tick,
+      target,
+      false,
+      picked.index === undefined ? undefined : picked.midi,
+    )
+    pulled.current = { lines, applied: 0 }
+    return true
+  }
+  const pull = (dy: number) => {
+    const held = pulled.current
+    if (!held || !onDrag) return
+    const steps = stepsDragged(dy, held.lines)
+    if (steps === held.applied) return
+    onDrag(steps - held.applied, held.applied !== 0)
+    pulled.current = { ...held, applied: steps }
+  }
   const choice = useSheetChoice({
     at: (start, point, extend, held) =>
       chooseAt(
@@ -193,6 +225,8 @@ export function LineOverlay({
         held,
       ),
     reach: onReach,
+    grab: (_start, point) => grab(point),
+    pull,
   })
   const write = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
     const point = writeAt(index, pointOf(event, index))
@@ -285,6 +319,9 @@ export function LineOverlay({
         edit={edit}
       />
       <StaffNames layout={layout} edit={edit} />
+      {marks ? (
+        <MarkTargets layout={layout} line={line} marks={marks} edit={edit} onField={onField} />
+      ) : null}
       {layout.measures.map((measure, index) => {
         const placed = line.bars[index]
         const chosenBy = placed ? choice(placed.start, { x: measure.x, y: -row }) : {}

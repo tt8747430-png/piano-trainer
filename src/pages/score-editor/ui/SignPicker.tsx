@@ -48,9 +48,11 @@ export function SignPicker({
   description,
   info,
   wide = false,
+  opens = 'click',
   trigger,
   children,
 }: {
+  opens?: 'click' | 'double'
   title: string
   description?: string | undefined
   info?: ReactNode
@@ -61,10 +63,14 @@ export function SignPicker({
   const laptop = useMediaQuery(LAPTOP)
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+  const change = (next: boolean, event: Event) => {
+    if (next && opens === 'double' && event instanceof MouseEvent && event.detail < 2) return
+    setOpen(next)
+  }
   const body = typeof children === 'function' ? children(close) : children
   if (laptop)
     return (
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={(next, details) => change(next, details.event)}>
         <PopoverTrigger render={trigger} />
         <PopoverContent
           aria-label={title}
@@ -80,7 +86,7 @@ export function SignPicker({
       </Popover>
     )
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={change}>
       <SheetTrigger render={trigger} />
       <SheetContent title={title} {...(description ? { description } : {})} info={info}>
         <div className="flex flex-col gap-4">{body}</div>
