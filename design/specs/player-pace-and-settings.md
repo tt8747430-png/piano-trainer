@@ -187,7 +187,8 @@ Metronome Count-in · On · Off; each choice opens a page with a Back arrow). On
 switch, +5 % a pass).
 
 **The pedal: no pedal setting anywhere in the Player** (2026-11-07: "what is the purpose of this pedalling thing";
-then "remove it"). Playback pedals as the score marks it, or by `autoPedal` where it has no marks. The learner's own
+then "remove it"; 2026-12-04: "the score should be so how we imported or wrote it"). Playback pedals only where the
+score marks it; a score with no marks plays and prints with none, nothing added. The learner's own
 pedal (MIDI or the bar's Sustain) always sounds. The score shows its Ped. marks as engraved. (Canvas v129 put a Pedal
 row back by mistake; v130 removed it.)
 
@@ -354,14 +355,14 @@ Ranked by impact. Behaviour and algorithms first.
      - `slips[bar]` goes up only for a key not already in `wrongHere`.
      - The line still says "Not {{note}}" each time.
 
-6. **Practice time in Wait mode stops while nobody plays.** (built, 428f787eb)
+4. **Practice time in Wait mode stops while nobody plays.** (built, 428f787eb)
    - **Research:** Metronaut PRACTICE §5 step 4: the user counts as playing at activity ≥ 0.6 and as idle below 0.4, "after 5 s" [exact]; on a freeze it shows "Are you there?" [exact].
    - **Change:**
      - In Wait mode, pass `playing && mode === 'listen'` to the clock and call `touch()` on every key.
      - Time then counts up to 30 s past the last key, the same rule as the trainers.
      - `useSongPlayRecord`'s seconds take the same rule.
 
-7. **In Wait mode, the first right key starts the music.** (built, c88f3661d)
+5. **In Wait mode, the first right key starts the music.** (built, c88f3661d)
    - **Research:**
      - Metronaut PRACTICE §10: "I am listening…" + "Start playing when you are ready." [exact]. The bridge has `startNoteByNoteFromBeatPosition:waitForUser:` [exact].
      - Flat PLAYER §2.5: "Play to start recording — The take starts on your first note" [exact].
@@ -371,18 +372,18 @@ Ranked by impact. Behaviour and algorithms first.
      - A wrong key while stopped is ignored and counts no slip.
      - The first tip stays "Tap a note to start from there, then press Play" (ruled). Pressing Play still works.
 
-10. **Tap tempo forgets a stray tap.** (built, c88f3661d)
-    - **Research:** Chordio ACCOMPANIMENT_SOUND_MIDI, Metronome: "If the newest interval differs from the running average by a ratio > 1.5, all but the last two taps are discarded (restart)" [exact].
-    - **Change:**
-      - Let `mean` be the average of the earlier gaps.
-      - When `gap / mean > 1.5` or `< 1/1.5`, keep only `[previous, time]`.
-      - `TAPS_KEPT = 5` and `TAP_PAUSE = 2000` stay. Add a unit test beside it.
+6. **Tap tempo forgets a stray tap.** (built, c88f3661d)
+   - **Research:** Chordio ACCOMPANIMENT_SOUND_MIDI, Metronome: "If the newest interval differs from the running average by a ratio > 1.5, all but the last two taps are discarded (restart)" [exact].
+   - **Change:**
+     - Let `mean` be the average of the earlier gaps.
+     - When `gap / mean > 1.5` or `< 1/1.5`, keep only `[previous, time]`.
+     - `TAPS_KEPT = 5` and `TAP_PAUSE = 2000` stay. Add a unit test beside it.
 
-13. **A wrong key in the other hand's notes is not a slip.** [inferred; no reference does this exactly] (built, c88f3661d)
-    - **Research:** Chordio §3 step 3: only notes of the active hand are expected; any other key is "wrong" (flash only) [exact]. Metronaut §4.3: "Play the right hand → Metronaut will play the left hand" [exact].
-    - **Change:**
-      - A key that the not-practised hand plays at this beat group (`accompanyingHands`) is ignored: no slip, no "Not" line.
-      - It still sounds from the learner's piano.
+7. **A wrong key in the other hand's notes is not a slip.** [inferred; no reference does this exactly] (built, c88f3661d)
+   - **Research:** Chordio §3 step 3: only notes of the active hand are expected; any other key is "wrong" (flash only) [exact]. Metronaut §4.3: "Play the right hand → Metronaut will play the left hand" [exact].
+   - **Change:**
+     - A key that the not-practised hand plays at this beat group (`accompanyingHands`) is ignored: no slip, no "Not" line.
+     - It still sounds from the learner's piano.
 
 ## Source
 
@@ -412,12 +413,13 @@ Ranked by impact. Behaviour and algorithms first.
 
 ## The pedal (owner, 2026-11-07: "what is the purpose of this pedalling thing it is very weird")
 
-- Today: Settings › Pedalling As marked · Off · Auto chose how _playback_ uses the sustain pedal (`withPedal`):
-  the score's Ped. marks, none, or `autoPedal`'s. A learner can't tell the three apart.
+- Before: Settings › Pedalling As marked · Off · Auto chose how _playback_ used the sustain pedal: the score's Ped.
+  marks, none, or a pedal made per chord. A learner couldn't tell the three apart.
 - Research: Synthesia, flowkey, Skoove, Simply Piano expose no pedal setting in their players; a connected MIDI
   keyboard's pedal simply sustains (Synthesia 0.7.1). Soundslice shows Ped. marks but its synth ignores them.
-- Will build (owner, "remove it"): no pedal setting at all. Playback always pedals as the score marks it, and where
-  the score has no marks, as `autoPedal` adds (`withPedal` loses its choice). The learner's own pedal (MIDI CC64, or the bar's
+- Built (owner, "remove it"; 2026-12-04: "why on every score there is automatically a pedal … the score should be so
+  how we imported or wrote it"): no pedal setting, and no pedal made for the learner. Playback pedals only where the
+  score marks it, as Flat and Dorico play a score; a score with no marks has no pedal. The learner's own pedal (MIDI CC64, or the bar's
   Sustain held or latched) always sounds and is never graded. Ped. marks show on the score as engraved.
 
 ## The song's versions (owner, 2026-11-07: "make the song versions more understandable … why is it so important")
@@ -553,7 +555,7 @@ Export…) and Version · Transpose as foot tools.
 | 4   | Metronome sound › page (Wood block · Claves · Beep, Volume)                                                                                   | a link to the Metronome tool, click volume                                                      | its own page in Practice, the tool's sounds                                                    |
 | 5   | Speed training                                                                                                                                | Speed training switch + step in Playback                                                        | stays as Loop's Speed up each pass                                                             |
 | 6   | Loop group: Repeats · Between repeats · Speed up each pass                                                                                    | grips only                                                                                      | build the group, shown while a loop is set                                                     |
-| 7   | No pedal setting                                                                                                                              | Playback › Pedal                                                                                | remove; score marks or `autoPedal`                                                             |
+| 7   | No pedal setting                                                                                                                              | Playback › Pedal                                                                                | remove; the score's own marks only                                                             |
 | 8   | Song gear: Arrangement (Level Beginner · Intermediate · Advanced) or Accompaniment (Pattern ›) as radio cards                                 | Version foot tool (Original · Simple · Easy) and an Accompaniment page                          | one radio group in the gear; Version tool goes                                                 |
 | 9   | Pattern page: search, place chips, Sort and filter (Sort by, Level, Texture, Feel), folders, rows with roll, hands line, level, Listen, heart | a flat Listbox of patterns with its idea, From the chart, Own pattern › All patterns ›          | rebuild on `widgets/practice-library`'s parts; Texture and Feel added to Practice's filter too |
 | 10  | No Voicing, no Swing, no hand-figure pages                                                                                                    | Chord size, Swing, RH and LH figure pages                                                       | remove from the Player (figures stay in Practice's pattern editor)                             |

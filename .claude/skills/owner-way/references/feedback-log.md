@@ -506,6 +506,11 @@ owner's, typos fixed.
   (`--key-down`), the score's selection colour, never honey. The editor's credits line reaches 44 under the title.
 - **Bar numbers at the floor (2026-11-27):** the printed bar numbers are 12, the type floor (the laptop's A4 page, drawn
   at 1.5, carries them at 18).
+- **The score as written, nothing added (owner, 2026-12-04: "why on every score there is automatically a pedal. fix
+  this, the score should be so how we imported or wrote it and not some automatic change of the score"):** the Player
+  plays and prints a song's pedal only where the song marks it (imported, or written in the editor); a song with no
+  Ped. marks has none, as Flat and Dorico play a score. The learner's own pedal (MIDI or Sustain) still sounds. Never
+  again: a pedal, or any mark, the app adds to a score on its own.
 - **The score's systems keep Verovio's spacing (2026-11-18):** the gap between systems is the engraving's own
   (`spacingSystem`, the learner's Space between systems on a page), set by ink and not by the 4/8 scale; an engraver's
   spacing outranks a screen's grid (LilyPond, Verovio).

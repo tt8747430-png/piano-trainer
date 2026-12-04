@@ -34,7 +34,6 @@ import {
   audibleHands,
   pedalSpanAt,
   volumeGain,
-  withPedal,
   type Hands,
   type RecordingAlong,
   type SwingFeel,
@@ -97,7 +96,7 @@ export interface PracticePlayer {
 }
 
 export function usePracticePlayer(
-  written: Performance,
+  performance: Performance,
   view: PracticeView,
   setView: (patch: Partial<PracticeView>) => void,
   ownTempo: number,
@@ -114,8 +113,6 @@ export function usePracticePlayer(
   const otherHand = useSettings(selectOtherHand)
   const playback = useSettings(selectPlayback)
   const voicing = useSettings(useShallow(({ metronome }) => clickVoice(metronome, metronome.meter)))
-  const played = useMemo(() => withPedal(written), [written])
-  const performance = played
   const mix = useMemo<Mix>(
     () => ({
       master: volumeGain(sound.master),

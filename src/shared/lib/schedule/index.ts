@@ -11,7 +11,6 @@ export {
   type SpeedUp,
 } from './loop'
 export { passTickAt } from './playhead'
-export { autoPedal, withPedal } from './auto-pedal'
 export {
   audibleHands,
   isAudible,
