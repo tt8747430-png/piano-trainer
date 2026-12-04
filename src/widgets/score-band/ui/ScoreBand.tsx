@@ -1,4 +1,4 @@
-import { Cable, ChevronDown, Minus, Plus } from 'lucide-react'
+import { Cable, ChevronDown, Minus, Plus, type LucideIcon } from 'lucide-react'
 import { type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
@@ -6,6 +6,7 @@ import { MidiKeyboardRows } from '@/features/connect-midi'
 import { PianoKeysPopover, type PianoKeysShown } from '@/features/live-keyboard'
 import { setPlayback } from '@/features/set-preference'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
+import { cn } from '@/shared/lib'
 import {
   ActionMenu,
   Band,
@@ -15,12 +16,14 @@ import {
   BandOptions,
   BandPill,
   BandTransport,
+  Dropdown,
   GroupRow,
   GroupRows,
   KeysIcon,
   PanelPopover,
   type MenuItem,
   type TransportKeys,
+  useRowSurface,
 } from '@/shared/ui'
 import { RecordRow, type BandRecord } from './RecordRow'
 
@@ -49,6 +52,40 @@ export interface BandPlayback {
   readonly keys?: TransportKeys
 }
 
+export interface BandOption {
+  readonly value: string
+  readonly label: string
+  readonly chosen: boolean
+  pick(): void
+}
+
+export interface BandChoice {
+  readonly key: string
+  readonly icon: LucideIcon
+  readonly label: string
+  readonly options: readonly BandOption[]
+}
+
+export const chosenOf = (choice: BandChoice) => choice.options.find((option) => option.chosen)
+
+export const pickOf = (choice: BandChoice) => (value: string) =>
+  choice.options.find((option) => option.value === value)?.pick()
+
+function ChoiceRow({ choice }: { choice: BandChoice }) {
+  return (
+    <GroupRow label={choice.label}>
+      <Dropdown
+        quiet
+        align="end"
+        label={choice.label}
+        value={chosenOf(choice)?.value ?? ''}
+        options={choice.options}
+        onChange={pickOf(choice)}
+      />
+    </GroupRow>
+  )
+}
+
 export interface BandTranspose {
   readonly by: number
   readonly key: string
@@ -67,6 +104,7 @@ function Step({
   onClick(): void
   children: ReactNode
 }) {
+  const phone = useRowSurface() === 'sheet'
   return (
     <button
       type="button"
@@ -74,7 +112,10 @@ function Step({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-150 ease-out hover:bg-muted disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
+      className={cn(
+        'grid shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-150 ease-out hover:bg-muted disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
+        phone ? 'size-11' : 'size-10',
+      )}
     >
       {children}
     </button>
@@ -85,7 +126,7 @@ function Stepped({ value, less, more }: { value: string; less: ReactNode; more: 
   return (
     <span className="flex shrink-0 items-center gap-1">
       {less}
-      <span className="min-w-11 text-center text-[0.9375rem] tabular-nums">{value}</span>
+      <span className="min-w-11 text-center tabular-nums">{value}</span>
       {more}
     </span>
   )
@@ -106,13 +147,14 @@ export function useMetronome(playback: BandPlayback) {
   }
 }
 
-export function SpeedRow({ playback }: { playback: BandPlayback }) {
+export function SpeedRow({ playback, label }: { playback: BandPlayback; label?: string }) {
   const { t } = useTranslation('player')
+  const phone = useRowSurface() === 'sheet'
   const speed = Math.round(playback.speed * 10) / 10
   const toSpeed = (next: number) =>
     playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
   return (
-    <GroupRow label={t('band.speed')}>
+    <GroupRow label={label ?? t('band.speed')} className={phone ? 'py-0 pe-1.5' : undefined}>
       <Stepped
         value={`${speed.toFixed(1)}×`}
         less={
@@ -186,7 +228,7 @@ export function ScoreBand({
   version,
   acts,
   playback,
-  practiceRows,
+  practice = [],
   transpose,
   mode,
   onPractice,
@@ -203,7 +245,7 @@ export function ScoreBand({
   version?: string | undefined
   acts: readonly MenuItem[]
   playback: BandPlayback
-  practiceRows?: ReactNode
+  practice?: readonly BandChoice[]
   transpose?: BandTranspose | undefined
   mode: 'practice' | 'edit'
   onPractice(): void
@@ -274,7 +316,9 @@ export function ScoreBand({
           >
             <GroupRows surface="band" label={t('common:playbackOptions')}>
               <SpeedRow playback={playback} />
-              {practiceRows}
+              {practice.map((choice) => (
+                <ChoiceRow key={choice.key} choice={choice} />
+              ))}
             </GroupRows>
           </PanelPopover>
         }

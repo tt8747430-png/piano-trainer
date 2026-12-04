@@ -20,6 +20,10 @@ const Surface = createContext<RowSurface>('fill')
 
 const COMPACT: readonly RowSurface[] = ['panel', 'band']
 
+export function useRowSurface(): RowSurface {
+  return use(Surface)
+}
+
 function useRow() {
   return COMPACT.includes(use(Surface)) ? BAND_ROW : ROW
 }
@@ -65,14 +69,16 @@ export function GroupSwitch(props: Omit<ComponentProps<typeof SwitchRow>, 'class
 export function GroupRow({
   label,
   setting,
+  className,
   children,
 }: {
   label: ReactNode
   setting?: string
+  className?: string
   children: ReactNode
 }) {
   return (
-    <div data-setting={setting} className={useRow()}>
+    <div data-setting={setting} className={cn(useRow(), className)}>
       <span className="min-w-0 flex-1">{label}</span>
       {children}
     </div>

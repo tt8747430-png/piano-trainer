@@ -9,6 +9,7 @@ export function PhoneMenuRow({
   value,
   opens = true,
   destructive = false,
+  inCard = false,
   onClick,
 }: {
   icon: LucideIcon
@@ -16,6 +17,7 @@ export function PhoneMenuRow({
   value?: string | undefined
   opens?: boolean
   destructive?: boolean
+  inCard?: boolean
   onClick(): void
 }) {
   return (
@@ -23,19 +25,35 @@ export function PhoneMenuRow({
       type="button"
       onClick={onClick}
       className={cn(
-        'flex min-h-12 w-full shrink-0 cursor-pointer items-center gap-4 rounded-thumb px-3 text-left text-[1.0625rem] hover:bg-muted/60',
+        'flex min-h-12 w-full shrink-0 cursor-pointer items-center gap-4 text-left',
+        inCard
+          ? 'px-4 text-base transition-colors duration-150 ease-out hover:bg-foreground/[0.04]'
+          : 'rounded-thumb px-3 text-[1.0625rem] hover:bg-muted/60',
         destructive ? 'text-destructive' : 'text-foreground',
       )}
     >
       <Icon aria-hidden className="size-6 shrink-0" strokeWidth={2} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {value ? (
-        <span className="shrink-0 text-[0.9375rem] text-muted-foreground tabular-nums">
+        <span
+          className={cn(
+            'shrink-0 text-muted-foreground tabular-nums',
+            inCard ? 'text-base' : 'text-[0.9375rem]',
+          )}
+        >
           {value}
         </span>
       ) : null}
       {opens ? <ArrowRight aria-hidden className="size-5.5 shrink-0" strokeWidth={2} /> : null}
     </button>
+  )
+}
+
+export function PhonePageLinks({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <nav aria-label={label} className="card flex flex-col overflow-hidden rows-line">
+      {children}
+    </nav>
   )
 }
 

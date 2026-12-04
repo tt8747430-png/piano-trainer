@@ -370,6 +370,7 @@ export const player = {
     listen: 'Listen',
     wait: 'Wait',
     speed: 'Playback speed',
+    speedShort: 'Speed',
     slower: 'Slower',
     faster: 'Faster',
     metronomeRow: 'Metronome',

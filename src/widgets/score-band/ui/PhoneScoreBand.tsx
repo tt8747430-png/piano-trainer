@@ -2,25 +2,27 @@ import {
   ArrowDownToLine,
   ArrowUpDown,
   Cable,
+  Gauge,
   LayoutPanelTop,
   Link,
   Music,
   Pencil,
   Printer,
+  Volume2,
   type LucideIcon,
 } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { selectSound, useSettings } from '@/entities/settings'
 import { MidiKeyboardRows, useMidiSummary } from '@/features/connect-midi'
 import { PianoKeysChoices, type PianoKeysShown } from '@/features/live-keyboard'
 import { cn } from '@/shared/lib'
 import {
-  Dropdown,
+  CheckedRows,
   GroupAction,
-  GroupLink,
-  GroupRow,
   GroupRows,
   KeysIcon,
+  MetronomeIcon,
   PHONE_MENU_RULE,
   PhoneBand,
   PhoneBandButton,
@@ -28,13 +30,17 @@ import {
   PhoneMenuPanel,
   PhoneMenuRow,
   PhonePage,
+  PhonePageLinks,
   PhoneTransport,
   type MenuItem,
 } from '@/shared/ui'
 import {
+  chosenOf,
+  pickOf,
   SpeedRow,
   TransposeRows,
   useMetronome,
+  type BandChoice,
   type BandPlayback,
   type BandTranspose,
   type Metronome,
@@ -52,15 +58,20 @@ export interface PhonePlace {
   readonly destructive?: boolean
 }
 
-type OwnPage = 'view' | 'options' | 'audio' | 'keys' | 'transpose' | 'midi' | 'export'
-type Page = OwnPage | `place:${string}`
-const isOwn = (page: Page): page is OwnPage => !page.startsWith('place:')
+type OwnPage =
+  'view' | 'options' | 'audio' | 'metronome' | 'speed' | 'keys' | 'transpose' | 'midi' | 'export'
+type Page = OwnPage | `place:${string}` | `choice:${string}`
+const isOwn = (page: Page): page is OwnPage =>
+  !page.startsWith('place:') && !page.startsWith('choice:')
+
+const METRONOMES: readonly Metronome[] = ['countIn', 'on', 'off']
+const SPEEDS = ['0.5', '0.75', '1'] as const
 
 export function PhoneScoreBand({
   title,
   saveState,
   playback,
-  practiceRows,
+  practice = [],
   audio,
   transpose,
   mode,
@@ -81,7 +92,7 @@ export function PhoneScoreBand({
   title: string
   saveState?: ReactNode
   playback: BandPlayback
-  practiceRows?: ReactNode
+  practice?: readonly BandChoice[]
   audio?: ReactNode
   transpose?: BandTranspose | undefined
   mode: 'practice' | 'edit'
@@ -107,6 +118,8 @@ export function PhoneScoreBand({
   const [page, setPage] = useState<Page | null>(null)
   const [from, setFrom] = useState<'menu' | 'options' | null>(null)
   const { metronome, setMetronome } = useMetronome(playback)
+  const { master } = useSettings(selectSound)
+  const speed = Math.round(playback.speed * 10) / 10
   const open = (next: Page, came: 'menu' | 'options' | null) => {
     setMenuOpen(false)
     setFrom(came)
@@ -140,11 +153,16 @@ export function PhoneScoreBand({
   const placeOpen = page?.startsWith('place:')
     ? all.find((place) => `place:${place.key}` === page)
     : undefined
+  const choiceOpen = page?.startsWith('choice:')
+    ? practice.find((choice) => `choice:${choice.key}` === page)
+    : undefined
   const exportItems = fileActs.find((act) => 'items' in act)
   const titles: Readonly<Record<OwnPage, string>> = {
     view: t('rail.view'),
     options: t('common:playbackOptions'),
     audio: t('rail.audio'),
+    metronome: t('band.metronomeRow'),
+    speed: t('band.speed'),
     keys: t('common:pianoKeys'),
     transpose: t('band.transpose'),
     midi: t('common:midi.label'),
@@ -152,6 +170,15 @@ export function PhoneScoreBand({
   }
   const body = (): ReactNode => {
     if (placeOpen) return placeOpen.page
+    if (choiceOpen)
+      return (
+        <CheckedRows
+          label={choiceOpen.label}
+          value={chosenOf(choiceOpen)?.value ?? ''}
+          options={choiceOpen.options}
+          onChange={pickOf(choiceOpen)}
+        />
+      )
     switch (page) {
       case 'view':
         return view
@@ -159,26 +186,70 @@ export function PhoneScoreBand({
         return audio
       case 'options':
         return (
-          <GroupRows surface="sheet" label={titles.options}>
+          <PhonePageLinks label={titles.options}>
             {audio ? (
-              <GroupLink label={t('rail.audio')} onClick={() => open('audio', 'options')} />
-            ) : null}
-            <GroupRow label={t('band.metronomeRow')}>
-              <Dropdown<Metronome>
-                quiet
-                align="end"
-                label={t('band.metronomeRow')}
-                value={metronome}
-                options={(['countIn', 'on', 'off'] as const).map((each) => ({
-                  value: each,
-                  label: t(`band.metronomeIs.${each}`),
-                }))}
-                onChange={setMetronome}
+              <PhoneMenuRow
+                inCard
+                icon={Volume2}
+                label={t('rail.audio')}
+                value={`${master}%`}
+                onClick={() => open('audio', 'options')}
               />
-            </GroupRow>
-            <SpeedRow playback={playback} />
-            {practiceRows}
-          </GroupRows>
+            ) : null}
+            <PhoneMenuRow
+              inCard
+              icon={MetronomeIcon}
+              label={titles.metronome}
+              value={t(`band.metronomeIs.${metronome}`)}
+              onClick={() => open('metronome', 'options')}
+            />
+            <PhoneMenuRow
+              inCard
+              icon={Gauge}
+              label={titles.speed}
+              value={`${speed.toFixed(1)}×`}
+              onClick={() => open('speed', 'options')}
+            />
+            {practice.map((choice) => (
+              <PhoneMenuRow
+                key={choice.key}
+                inCard
+                icon={choice.icon}
+                label={choice.label}
+                value={chosenOf(choice)?.label}
+                onClick={() => open(`choice:${choice.key}`, 'options')}
+              />
+            ))}
+          </PhonePageLinks>
+        )
+      case 'metronome':
+        return (
+          <CheckedRows<Metronome>
+            label={titles.metronome}
+            value={metronome}
+            options={METRONOMES.map((each) => ({
+              value: each,
+              label: t(`band.metronomeIs.${each}`),
+            }))}
+            onChange={setMetronome}
+          />
+        )
+      case 'speed':
+        return (
+          <>
+            <GroupRows surface="sheet" label={titles.speed}>
+              <SpeedRow playback={playback} label={t('band.speedShort')} />
+            </GroupRows>
+            <CheckedRows
+              label={titles.speed}
+              value={SPEEDS.find((each) => Math.abs(Number(each) - playback.speed) < 0.01) ?? ''}
+              options={SPEEDS.map((each) => ({
+                value: each,
+                label: `${Number(each) === 1 ? '1.0' : each}×`,
+              }))}
+              onChange={(each) => playback.onSpeed(Number(each))}
+            />
+          </>
         )
       case 'keys':
         return <PianoKeysChoices shown={keysShown} onShown={onKeysShown} />
@@ -227,7 +298,13 @@ export function PhoneScoreBand({
         return null
     }
   }
-  const pageTitle = placeOpen ? placeOpen.label : page && isOwn(page) ? titles[page] : ''
+  const pageTitle = placeOpen
+    ? placeOpen.label
+    : choiceOpen
+      ? choiceOpen.label
+      : page && isOwn(page)
+        ? titles[page]
+        : ''
   return (
     <>
       <PhoneBand label={title}>
@@ -248,7 +325,7 @@ export function PhoneScoreBand({
           loop={playback.loop}
           loopLabel={playback.loopLabel}
           onLoop={playback.onLoop}
-          optionsOpen={page === 'options' || page === 'audio'}
+          optionsOpen={page === 'options' || from === 'options'}
           onOptions={() => open('options', null)}
         />
         <PhoneBandButton

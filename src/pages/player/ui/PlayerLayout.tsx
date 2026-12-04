@@ -33,8 +33,6 @@ import { opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
   ActSearch,
   CountInBeat,
-  Dropdown,
-  GroupRow,
   Rail,
   RailButton,
   RailPanel,
@@ -45,13 +43,13 @@ import { useOpenShortcuts } from '@/features/shortcuts-help'
 import {
   PhoneScoreBand,
   ScoreBand,
+  type BandChoice,
   type BandPlayback,
   type BandRecord,
   type BandTranspose,
   type PhonePlace,
   type Popped,
 } from '@/widgets/score-band'
-import type { Hands } from '@/shared/lib/schedule'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
 import {
@@ -478,40 +476,42 @@ export function PlayerLayout({
     onLoop: player.toggleLoop,
     keys: { start: PLAYER_KEYS.start, play: PLAYER_KEYS.play, loop: PLAYER_KEYS.loop },
   }
-  const practiceRows = (
-    <>
-      <GroupRow label={t('band.mode')}>
-        <Dropdown
-          quiet
-          align="end"
-          label={t('band.mode')}
-          value={view.mode === 'listen' ? 'listen' : 'wait'}
-          options={[
-            { value: 'listen', label: t('band.listen') },
-            { value: 'wait', label: t('band.wait') },
-          ]}
-          onChange={(next) =>
-            next === 'wait' ? player.setMode('wait') : player.listenAt(player.tempo)
-          }
-        />
-      </GroupRow>
-      {twoHands ? (
-        <GroupRow label={t('hands')}>
-          <Dropdown<Hands>
-            quiet
-            align="end"
-            label={t('hands')}
-            value={view.hands}
-            options={(['both', 'rh', 'lh'] as const).map((hands) => ({
+  const paceChoices: readonly BandChoice[] = [
+    {
+      key: 'mode',
+      icon: Hourglass,
+      label: t('band.mode'),
+      options: [
+        {
+          value: 'listen',
+          label: t('band.listen'),
+          chosen: view.mode === 'listen',
+          pick: () => player.listenAt(player.tempo),
+        },
+        {
+          value: 'wait',
+          label: t('band.wait'),
+          chosen: view.mode !== 'listen',
+          pick: () => player.setMode('wait'),
+        },
+      ],
+    },
+    ...(twoHands
+      ? [
+          {
+            key: 'hands',
+            icon: Hand,
+            label: t('hands'),
+            options: (['both', 'rh', 'lh'] as const).map((hands) => ({
               value: hands,
               label: t(`common:hands.${hands}`),
-            }))}
-            onChange={player.setHands}
-          />
-        </GroupRow>
-      ) : null}
-    </>
-  )
+              chosen: view.hands === hands,
+              pick: () => player.setHands(hands),
+            })),
+          },
+        ]
+      : []),
+  ]
   const keysShown = player.keys ? (scoreView.hands ? 'hands' : 'keys') : 'off'
   const onKeysShown = (next: 'hands' | 'keys' | 'off') => {
     player.setKeys(next !== 'off')
@@ -526,7 +526,7 @@ export function PlayerLayout({
             version={version}
             acts={bandActs}
             playback={bandPlayback}
-            practiceRows={practiceRows}
+            practice={paceChoices}
             transpose={transpose}
             mode="practice"
             onPractice={() => undefined}
@@ -543,7 +543,7 @@ export function PlayerLayout({
         <PhoneScoreBand
           title={title}
           playback={bandPlayback}
-          practiceRows={practiceRows}
+          practice={paceChoices}
           audio={audio ?? <PlayerPlayback>{playback}</PlayerPlayback>}
           transpose={transpose}
           mode="practice"
