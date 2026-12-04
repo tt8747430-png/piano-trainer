@@ -95,30 +95,38 @@ function Natural() {
   )
 }
 
-const ACCIDENTAL_KEYS = [0, 1, -1] as const satisfies readonly Accidental[]
+const WRITTEN_ACCIDENTALS = [0, 1, -1] as const satisfies readonly Accidental[]
+const DOUBLE_ACCIDENTALS = [-2, 2] as const satisfies readonly Accidental[]
 
-export function AccidentalKeys() {
+export function AccidentalKeys({
+  accidentals = WRITTEN_ACCIDENTALS,
+}: {
+  accidentals?: readonly Accidental[]
+}) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const spelt = useEditorState((state) => spellNotes(state).length > 0)
   const carried = useEditorState(
     useShallow((state) => {
       const notes = spellNotes(state)
-      return ACCIDENTAL_KEYS.map((accidental) => carriesAccidental(notes, accidental))
+      return accidentals.map((accidental) => carriesAccidental(notes, accidental))
     }),
   )
   const keys = {
+    2: { label: t('accidentals.doubleSharp'), picture: <DoubleSharp />, tool: undefined },
     1: { label: t('accidentals.sharp'), picture: <Sharp />, tool: 'sharp' },
-    [-1]: { label: t('accidentals.flat'), picture: <Flat />, tool: 'flat' },
     0: { label: t('accidentals.natural'), picture: <Natural />, tool: 'natural' },
+    [-1]: { label: t('accidentals.flat'), picture: <Flat />, tool: 'flat' },
+    [-2]: { label: t('accidentals.doubleFlat'), picture: <DoubleFlat />, tool: undefined },
   } as const
-  return ACCIDENTAL_KEYS.map((accidental, i) => {
+  return accidentals.map((accidental, i) => {
     const { label, picture, tool } = keys[accidental]
     return (
       <PaletteKey
         key={label}
         label={label}
         tool={tool}
+        id={`accidental${accidental}`}
         pressed={carried[i] ?? false}
         disabled={!spelt}
         reason={t('reason.chooseNote')}
@@ -430,6 +438,25 @@ function Sharp() {
   )
 }
 
+function DoubleSharp() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
+      <path d="M6 6h3.6l2.4 2.4L14.4 6H18v3.6L15.6 12l2.4 2.4V18h-3.6L12 15.6 9.6 18H6v-3.6L8.4 12 6 9.6z" />
+    </svg>
+  )
+}
+
+function DoubleFlat() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
+      <rect x="3" y="2" width="1.5" height="20" />
+      <path d="M4.5 21.5c3.6-2.6 7.2-5.4 6.6-8.6-.5-2.4-3.2-2.5-6.6.6v1.9c2.4-2.2 4.2-2.4 4.5-.9.3 1.8-1.8 4-4.5 6z" />
+      <rect x="12" y="2" width="1.5" height="20" />
+      <path d="M13.5 21.5c3.6-2.6 7.2-5.4 6.6-8.6-.5-2.4-3.2-2.5-6.6.6v1.9c2.4-2.2 4.2-2.4 4.5-.9.3 1.8-1.8 4-4.5 6z" />
+    </svg>
+  )
+}
+
 function Flat() {
   return (
     <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -564,6 +591,7 @@ export function PitchKeys() {
   ] as const
   return (
     <KeyGrid>
+      <AccidentalKeys accidentals={DOUBLE_ACCIDENTALS} />
       {pairs.flatMap(({ by, up, down, move, size }) => [
         <PaletteKey key={up} label={up} onClick={() => move(size)}>
           <Move up by={by} />

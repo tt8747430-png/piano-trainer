@@ -2,7 +2,16 @@ import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
 import type { CrossTo } from './notes'
 import type { HeaderField, PieceLayout, SectionKind, StaffName } from '@/entities/piece'
-import type { Chord, Clef, Finger, Key, Midi, TempoUnit, Tick } from '@/shared/lib/music'
+import type {
+  Accidental,
+  Chord,
+  Clef,
+  Finger,
+  Key,
+  Midi,
+  TempoUnit,
+  Tick,
+} from '@/shared/lib/music'
 import type { AccompanimentChoice, PatternBook } from '@/entities/pattern'
 import type { Clip } from './clip'
 import type { Draft, Layer, NoteLayer } from './draft'
@@ -119,7 +128,7 @@ export type EditorAction =
   | { readonly type: 'shift'; readonly semitones: number }
   | { readonly type: 'respell' }
   | { readonly type: 'grace'; readonly kind: GraceKind }
-  | { readonly type: 'accidental'; readonly accidental: -1 | 0 | 1 }
+  | { readonly type: 'accidental'; readonly accidental: Accidental }
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'line'; readonly line: Line }

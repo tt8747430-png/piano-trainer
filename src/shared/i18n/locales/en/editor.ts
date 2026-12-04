@@ -291,7 +291,13 @@ export const editor = {
     md: 'With the right hand',
     ms: 'With the left hand',
   },
-  accidentals: { sharp: 'Sharp', flat: 'Flat', natural: 'Natural' },
+  accidentals: {
+    sharp: 'Sharp',
+    flat: 'Flat',
+    natural: 'Natural',
+    doubleSharp: 'Double sharp',
+    doubleFlat: 'Double flat',
+  },
   layers: {
     chords: 'Chord symbols',
     rh: 'Right hand',

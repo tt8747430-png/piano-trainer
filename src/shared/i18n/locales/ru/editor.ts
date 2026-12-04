@@ -293,7 +293,13 @@ export const editor: LocaleResources['editor'] = {
     md: 'Правой рукой',
     ms: 'Левой рукой',
   },
-  accidentals: { sharp: 'Диез', flat: 'Бемоль', natural: 'Бекар' },
+  accidentals: {
+    sharp: 'Диез',
+    flat: 'Бемоль',
+    natural: 'Бекар',
+    doubleSharp: 'Дубль-диез',
+    doubleFlat: 'Дубль-бемоль',
+  },
   layers: {
     chords: 'Аккордовые символы',
     rh: 'Правая рука',
