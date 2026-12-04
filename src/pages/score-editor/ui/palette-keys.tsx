@@ -16,7 +16,7 @@ const TOOLBAR_TILE =
   'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 text-foreground shadow-none hover:bg-card/60 active:scale-100 aria-pressed:bg-card aria-pressed:shadow-[0_1px_2px_rgba(51,41,33,.18),0_0_0_0.5px_rgba(51,41,33,.08)] aria-pressed:hover:bg-card'
 
 const BAR_TILE =
-  'h-11 min-w-11 shrink-0 rounded-control border-0 bg-transparent px-1.5 text-foreground shadow-none hover:bg-accent active:scale-100 aria-pressed:text-bar-on'
+  'h-11 min-w-11 shrink-0 rounded-control border-0 bg-transparent px-1.5 text-foreground shadow-none hover:bg-accent active:scale-100 aria-pressed:bg-transparent aria-pressed:text-bar-on'
 
 const WIDE = 'min-w-24 px-3'
 
