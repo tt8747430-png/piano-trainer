@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { usePrintedNames } from '@/entities/piece'
 import type { Performance } from '@/shared/lib/arrangement'
 import {
   annotate,
@@ -38,10 +39,7 @@ export function useSheetScore(
     const kept = score.staves.filter((staff) => !hidden.includes(staff))
     return kept.length > 0 ? kept : score.staves
   }, [score, hidden])
-  const named = useStaffLabels(
-    staves,
-    staffNames.map((text) => (text === undefined ? undefined : { text })),
-  )
+  const named = useStaffLabels(staves, usePrintedNames(staffNames))
   const labels = score.plain ? NO_LABELS : named
   return { score, tempos, staves, labels }
 }

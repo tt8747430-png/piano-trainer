@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { staffScale, useStaffNames, useStaffTitle } from '@/entities/piece'
+import { staffScale, usePrintedNames, useStaffNames } from '@/entities/piece'
 import { barAt, barsOf, type Draft, type Layer } from '@/features/score-editor'
 import {
   PAGE,
@@ -136,15 +136,8 @@ export function ScoreSheet({
   }, [written, hiding])
   const staves = drawn.length > 0 ? drawn.length : 2
   const verses = whole ? versesOf(whole, drawn) : 0
-  const own = useStaffNames(draft.staves)
-  const title = useStaffTitle()
-  const labels = useStaffLabels(
-    drawn,
-    own.map((name, place) =>
-      name === undefined ? { text: title(undefined, place), placeholder: true } : { text: name },
-    ),
-    true,
-  )
+  const printed = usePrintedNames(useStaffNames(draft.staves))
+  const labels = useStaffLabels(drawn, printed, true)
   const layerName = useLayerName(draft.staves)
   const headings = useHeadings(draft)
   const [acrossHeight, setAcrossHeight] = useState<number>()

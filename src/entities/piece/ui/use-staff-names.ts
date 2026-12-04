@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
+import type { PrintedName } from '@/shared/lib/notation'
 import type { StaffName } from '../model/types'
 
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []
@@ -32,5 +33,16 @@ export function useStaffTitle(): (name: string | undefined, place: number) => st
   return useCallback(
     (name, place) => name ?? (place === 0 ? t('sheet.melody') : t('sheet.staff', { n: place + 1 })),
     [t],
+  )
+}
+
+export function usePrintedNames(names: readonly (string | undefined)[]): readonly PrintedName[] {
+  const title = useStaffTitle()
+  return useMemo(
+    () =>
+      names.map((name, place) =>
+        name === undefined ? { text: title(undefined, place), placeholder: true } : { text: name },
+      ),
+    [names, title],
   )
 }
