@@ -46,6 +46,7 @@ import {
   PhoneScoreBand,
   ScoreBand,
   type BandPlayback,
+  type BandRecord,
   type BandTranspose,
   type PhonePlace,
   type Popped,
@@ -116,6 +117,7 @@ export function PlayerLayout({
   piano = true,
   staves = NO_STAVES,
   recordings,
+  record,
   musicXml,
   share,
   status,
@@ -147,6 +149,7 @@ export function PlayerLayout({
   piano?: boolean
   staves?: readonly { readonly name?: StaffName }[]
   recordings?: { readonly count: number; readonly onSelect: () => void } | undefined
+  record: BandRecord
   title: string
   about?: readonly string[] | undefined
   credits?: ScoreHeader | undefined
@@ -530,6 +533,7 @@ export function PlayerLayout({
             end={history ? <HistoryPill history={history} /> : null}
             popped={popped}
             onPopped={setPopped}
+            record={record}
           />
         </div>
       ) : (
@@ -560,6 +564,7 @@ export function PlayerLayout({
           ]}
           moreRows={phoneMore}
           fileActs={bandActs.filter((act) => act.group === 'file')}
+          record={record}
         />
       )}
       {laptop ? null : history?.layer}

@@ -49,6 +49,7 @@ import {
 import type { PlayerSearch } from '../model/player-search'
 import { AS_WRITTEN, versionParams, versionSearch } from '../model/song-version-search'
 import { usePlayer } from '../model/use-player'
+import { usePlayerRecording } from '../model/use-player-recording'
 import { PieceSetup } from './PieceSetup'
 import { PlayerLayout } from './PlayerLayout'
 import { ClefChoice } from './ClefChoice'
@@ -168,6 +169,13 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
   })
   useEffect(() => openDefault(), [])
   const history = useSongHistory(piece.id, title)
+  const record = usePlayerRecording(
+    piece.id,
+    performance,
+    player.tempo,
+    performance.beatGroups[player.practice.state.beatGroup]?.bar ?? 0,
+    player.practice.stop,
+  )
   const versionsPanel = (
     <SongVersions
       piece={piece}
@@ -202,6 +210,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         headings={headings}
         piano={!isLeadSheet(piece)}
         staves={isDegreePiece(piece) ? undefined : piece.staves}
+        record={record}
         recordings={{
           count: takes.length,
           onSelect: () =>
