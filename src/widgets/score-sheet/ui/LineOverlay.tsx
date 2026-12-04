@@ -313,7 +313,13 @@ export function LineOverlay({
     stretch: onLengthen ? stretch : undefined,
   })
   const write = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
-    const point = writeAt(index, pointOf(event, index))
+    const at = pointOf(event, index)
+    const head = pickAt(layout, at.x, at.y)
+    if (head && head.index !== undefined && !head.grace) {
+      onPlace(line.start + head.tick, staffLayer(head.staff), false)
+      return
+    }
+    const point = writeAt(index, at)
     if (!point || !onWrite || point.target === 'chords') return
     const lines = staffOfLayer(layout.staves, point.target)
     if (!lines) return

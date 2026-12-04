@@ -262,6 +262,9 @@ swing.
     Ref p.208): with notes chosen (or the caret's note), a click with ⌥ held on a staff copies them to the place under
     the pointer, on that staff, as Paste would (Insert mode pushing the music on), without touching what Copy holds;
     the copy is chosen, so a second ⌥-click copies it on. One Undo step. Listed in Shortcuts ("⌥ Click").
+19. **A double-click on a note chooses its chord** (built; Sibelius: "Double-click a notehead … selects all notes in
+    the chord", `SELECTION.md` §3, Ref p.834): a double-click writes a note only on an empty place of a staff or a rest;
+    on a printed notehead it chooses the whole chord there, never rewriting the note in the value now chosen.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
