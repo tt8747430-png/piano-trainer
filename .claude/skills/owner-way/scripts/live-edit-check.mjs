@@ -1,7 +1,11 @@
-import { chromium } from 'playwright'
+import { launch } from './browser.mjs'
 import { settle, clearOnboarding } from './settle.mjs'
 const [base, link, out] = process.argv.slice(2)
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } })
+if (!base || !link || !out) {
+  console.error('usage: %s <base-url> <live link> <out-dir>', process.argv[1])
+  process.exit(2)
+}
+const browser = await launch()
 const page = await (await browser.newContext({ viewport: { width: 402, height: 874 } })).newPage()
 await page.goto(`${base}/practice/chord-player?link=${link}`)
 await settle(page); await clearOnboarding(page)

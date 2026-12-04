@@ -26,7 +26,12 @@ RT=… node .claude/skills/edge-lines/scripts/lines.mjs PublicSongLaptop mac $SP
 node .claude/skills/edge-lines/scripts/lines.mjs http://localhost:5191/songs phone $SP/lines/songs.png '[{"scroll":600}]'
 # a flow: how a page changes into its sibling (All songs to Explore), at one device
 RT=… node .claude/skills/edge-lines/scripts/lines.mjs flow SongsLaptop '[]' ExploreLaptop '[]' mac $SP/lines/flow.png
+# many boards or screens in one run, several at once (JOBS), each overlay named after it; exits 1 on any PROBLEM
+RT=… node .claude/skills/edge-lines/scripts/lines.mjs each phone $SP/lines Songs Explore PublicSong
 ```
+
+A board is shot as soon as its screen has drawn and its fonts are in, an app screen once it has settled (the same wait
+as `shots.mjs`), never after a fixed pause. Without `RT` a board stops with a line saying so.
 
 **`WIRE=1`** draws the board as its wireframe (the mebis course's phases: sketch, wireframe, mockup, prototype; `ui-and-mockups`, Building a screen, 4): no colour, no words, no pictures, each surface a grey outline, each line of text a grey bar, so the structure (focus, groups, edges, frame) is judged before the look. A screen that throws prints `PROBLEM the screen throws` before anything else.
 

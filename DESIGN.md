@@ -511,7 +511,7 @@ content: a card, a cover, a list row or a sheet's own rows.
 
 - **Float** (`elevation-float`, inside `glass`): what floats on the page, a tight lift of two layers (0 1px 2px and 0
   2px 6px -2px, ink at 10%) with no shade pooled under it. It does not deepen under a pointer; a press shows by colour.
-- **Thumb** (`elevation-thumb`): a control's moving part over its track: a segmented control's thumb, a switch's knob,
+- **Thumb** (`elevation-thumb`, 0 1px 2px ink at 18% and a 0.5px ring at 8%, the kit's segment): a control's moving part over its track: a segmented control's thumb, a switch's knob,
   a slider's handle, a loop grip, the chosen root.
 - **Elevation 1** (`elevation-1`): a row lifted while it is dragged, a resting second action inside content.
 - **Elevation 2** (`elevation-2`): what stands above the page: sheets, dialogs and popovers. With a 1px soft-line ring

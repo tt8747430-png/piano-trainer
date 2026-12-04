@@ -101,10 +101,11 @@ If something appears during tests but you don't know which test:
 Use the bisection script `find-polluter.sh` in this directory:
 
 ```bash
-bash ./find-polluter.sh '.git' 'src/**/*.test.ts'
+bash ./find-polluter.sh .tmp-audio 'src/**/*.test.ts' --clean
 ```
 
-Runs tests one-by-one, stops at first polluter. See script for usage.
+Halves the matching files each round with vitest (about log2(n) runs), `--clean` removing the path between
+rounds; it names the one file, or the files left when no half alone leaves the path. Run with no arguments for usage.
 
 ## Real Example: Empty projectDir
 

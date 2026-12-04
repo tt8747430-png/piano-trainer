@@ -87,6 +87,14 @@ class FakeContext {
     return filter
   }
 
+  readonly convolvers: { buffer: unknown }[] = []
+
+  createConvolver() {
+    const convolver = this.node({ buffer: null as unknown })
+    this.convolvers.push(convolver)
+    return convolver
+  }
+
   createBuffer(_channels: number, length: number) {
     const samples = new Float32Array(length)
     return { getChannelData: () => samples }
@@ -172,6 +180,19 @@ function setUp({
 }
 
 describe('createWebAudioOutput', () => {
+  it('rings in the room chosen, before the context opens or after', () => {
+    const chosenFirst = setUp()
+    chosenFirst.audio.room('hall')
+    chosenFirst.audio.play([A4], 0)
+    expect(chosenFirst.context.convolvers[0]?.buffer).not.toBeNull()
+
+    const { context, audio } = setUp()
+    audio.play([A4], 0)
+    expect(context.convolvers[0]?.buffer).toBeNull()
+    audio.room('cathedral')
+    expect(context.convolvers[0]?.buffer).not.toBeNull()
+  })
+
   it('creates no audio context before it is needed', () => {
     const { createContext, audio } = setUp()
     expect(createContext).not.toHaveBeenCalled()
@@ -210,7 +231,8 @@ describe('createWebAudioOutput', () => {
     const { context, audio } = setUp()
     audio.play([{ kind: 'pedal', at: 0, down: true }], 0)
     expect(context.oscillators).toHaveLength(0)
-    expect(context.gains).toHaveLength(0)
+    expect(context.sources).toHaveLength(0)
+    expect(context.gains.filter((gain) => gain.ramps.length + gain.targets.length > 0)).toEqual([])
   })
 
   it('keeps one voice a key: a key struck again damps the voice still ringing on it', () => {

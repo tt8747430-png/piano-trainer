@@ -146,7 +146,7 @@ export function PatternPage({
                 ...Object.fromEntries(folds.map((fold) => [key(fold.id), !anyOpen])),
               })
             }
-            className="min-h-11 rounded-control text-footnote font-semibold text-eyebrow transition-colors duration-200 ease-out hover:text-foreground"
+            className="min-h-11 rounded-control text-footnote font-semibold text-muted-foreground transition-colors duration-200 ease-out hover:text-foreground"
           >
             {t(anyOpen ? 'player:patternSheet.closeAll' : 'player:patternSheet.openAll')}
           </button>

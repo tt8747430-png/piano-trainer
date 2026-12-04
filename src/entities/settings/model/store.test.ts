@@ -134,7 +134,7 @@ describe('createSettingsStore', () => {
         speedStep: 10,
       },
       otherHand: { look: 'show' },
-      sound: { staves: { bass: 35, staff0: 0 }, recording: 60, click: 5 },
+      sound: { staves: { bass: 35, staff0: 0 }, recording: 60, click: 5, master: 80, room: 'hall' },
       trainer: { autoNext: true },
       keyboard: {
         namedKeys: 'none',
@@ -171,14 +171,16 @@ describe('createSettingsStore', () => {
       tuner: { a4: 442 },
       scaleStaff: { tonic: true, tetrachords: false },
       scoreView: {
-        layout: 'vertical',
+        layout: 'panorama',
         music: 'grid',
-        diagrams: 'summary',
+        diagramsStrip: false,
         gridBars: null,
         chordNames: false,
         lyrics: false,
         pinned: false,
-        textSize: 130,
+        lyricsStrip: false,
+        textSize: 'large',
+        annotations: false,
         keys: false,
         hands: false,
         angle: 'seat',
@@ -324,7 +326,7 @@ describe('createSettingsStore', () => {
   })
 
   it('starts afresh over a save of the version before the hands at the keys (R36)', () => {
-    expect(SETTINGS_VERSION).toBe(59)
+    expect(SETTINGS_VERSION).toBe(63)
     expect(restored({ theme: 'dark', editing: { hearNotes: false } }, 36)).toEqual(
       createSettingsStore({ storage: createMemoryStorage(), languages: ['en'] }).getState(),
     )
@@ -373,7 +375,13 @@ describe('createSettingsStore', () => {
   })
 
   it('plays every part at full volume until the learner turns one down (ADR 0105)', () => {
-    expect(DEFAULT_SOUND).toEqual({ staves: {}, recording: 100, click: 100 })
+    expect(DEFAULT_SOUND).toEqual({
+      staves: {},
+      recording: 100,
+      click: 100,
+      master: 100,
+      room: 'off',
+    })
   })
 
   it('keeps each volume saved as a whole percent from 0 to 100, at full otherwise', () => {
@@ -386,7 +394,7 @@ describe('createSettingsStore', () => {
           extra: 3,
         },
       }).sound,
-    ).toEqual({ staves: { treble: 0, staff2: 40 }, recording: 100, click: 100 })
+    ).toEqual({ ...DEFAULT_SOUND, staves: { treble: 0, staff2: 40 } })
     expect(restored({ sound: { rh: 40, staves: 'loud' } }).sound).toEqual(DEFAULT_SOUND)
     expect(restored({ sound: 'loud' }).sound).toEqual(DEFAULT_SOUND)
   })
