@@ -186,21 +186,14 @@ function repedal(draft: Draft, from: Tick, to: Tick): Draft {
   }
 }
 
-export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
-  if (to === ref.tick || !movesAlong(ref.kind)) return draft
-  if (ref.kind === 'pedal') return repedal(draft, ref.tick, to)
-  const notes = notesOf(draft, ref.layer)
-  if (!notes.some((n) => n.startTick === to)) return draft
-  const carried = markOf(notes, ref.tick, ref.kind)
-  if (Object.keys(carried).length === 0) return draft
-  const lifted = unmark(draft, ref)
+function laid(draft: Draft, layer: NoteLayer, to: Tick, carried: Partial<Writable>): Draft {
+  const { articulations, ...rest } = carried
   return withNotes(
-    lifted,
-    ref.layer,
-    notesOf(lifted, ref.layer).map((n) =>
+    draft,
+    layer,
+    notesOf(draft, layer).map((n) =>
       n.startTick === to
         ? remarked(n, (marks) => {
-            const { articulations, ...rest } = carried
             Object.assign(marks, rest)
             if (articulations)
               marks.articulations = [
@@ -210,6 +203,34 @@ export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
           })
         : n,
     ),
+  )
+}
+
+function carriedTo(draft: Draft, ref: MarkRef, to: Tick): Partial<Writable> | null {
+  if (to === ref.tick) return null
+  const notes = notesOf(draft, ref.layer)
+  if (!notes.some((n) => n.startTick === to)) return null
+  const carried = markOf(notes, ref.tick, ref.kind)
+  return Object.keys(carried).length === 0 ? null : carried
+}
+
+export function moveMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
+  if (to === ref.tick || !movesAlong(ref.kind)) return draft
+  if (ref.kind === 'pedal') return repedal(draft, ref.tick, to)
+  const carried = carriedTo(draft, ref, to)
+  return carried ? laid(unmark(draft, ref), ref.layer, to, carried) : draft
+}
+
+export function copyMark(draft: Draft, ref: MarkRef, to: Tick): Draft {
+  const carried = carriedTo(draft, ref, to)
+  return carried ? laid(draft, ref.layer, to, carried) : draft
+}
+
+export function onsetNear(draft: Draft, layer: NoteLayer, tick: Tick): Tick | null {
+  const onsets = notesOf(draft, layer).map((n) => n.startTick)
+  return onsets.reduce<Tick | null>(
+    (best, at) => (best === null || Math.abs(at - tick) < Math.abs(best - tick) ? at : best),
+    null,
   )
 }
 

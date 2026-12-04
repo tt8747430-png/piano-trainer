@@ -276,6 +276,10 @@ swing.
     on the score, ⇧X (X alone is the piano's) turns it to the other side of the notes, above or below, read from its
     drawn arc; the side is kept with the music (MusicXML's `placement`), kept when an end is dragged, and a new slur
     takes Verovio's own side. One Undo step. Listed in Shortcuts.
+23. **A chosen mark copied with R and ⌥-click** (built; Sibelius's Repeat and ⌥-click copy on any object,
+    `EDITING_BY_OBJECT.md` §0 U-R and U-COPY): with a dynamic, articulation, ornament, text or other mark of one note
+    chosen, ⇧R copies it to the next note of its staff and ⌥-click to the note nearest the click on that staff; the
+    copy is chosen, so R again carries it on, and the note's own marks are kept. One Undo step each.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

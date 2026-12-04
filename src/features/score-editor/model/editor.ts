@@ -8,7 +8,7 @@ import { clipEdited, copiedTo, repeated } from './clip-edits'
 import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
 import { chordNoteStep } from './chord-note'
 import { deleteChord, movedChord } from './chords'
-import { midi, PIANO, type Midi } from '@/shared/lib/music'
+import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
 import { isHandLayer, lyricsLayer, type Draft, type Layer } from './draft'
 import { barsCounted, barsEdited, chordSet, chosenBars } from './form-edits'
 import { commit, undone } from './history'
@@ -18,13 +18,16 @@ import { lineOver, lineSpan } from './lines'
 import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
 import {
+  copyMark,
   flipSlur,
   lineEndOf,
   markAnchor,
   markStep,
   moveMark,
+  onsetNear,
   stretchMark,
   unmark,
+  type MarkRef,
 } from './mark-edits'
 import {
   backFrom,
@@ -202,6 +205,15 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
         ? state
         : commit(state, flipped, { mark: { ...mark, curve: side }, struck: null })
     }
+    case 'repeat': {
+      const to = markStep(state.draft, mark, 1)
+      return to === null ? state : markCopied(state, mark, to)
+    }
+    case 'copyTo': {
+      if (action.layer !== mark.layer) return noted({ ...state, mark: null }, action)
+      const to = onsetNear(state.draft, mark.layer, action.tick)
+      return to === null ? state : markCopied(state, mark, to)
+    }
     case 'markStep': {
       const to = markStep(state.draft, mark, action.direction)
       return to === null ? state : reduce(state, { type: 'moveMark', from: mark.tick, to })
@@ -219,6 +231,18 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     default:
       return noted({ ...state, mark: null }, action)
   }
+}
+
+function markCopied(state: EditorState, mark: MarkRef, to: Tick): EditorState {
+  const copied = copyMark(state.draft, mark, to)
+  return copied === state.draft
+    ? state
+    : commit(state, copied, {
+        mark: { ...mark, tick: to },
+        caret: to,
+        layer: mark.layer,
+        struck: null,
+      })
 }
 
 function noted(state: EditorState, action: EditorAction): EditorState {
