@@ -339,6 +339,13 @@ swing.
     `SELECTION.md` §9): the caret's spoken line ends with the chord its notes make, read by the Chord finder's naming,
     "Right hand · Bar 2, beat 2 · G3 B3 D4 F4 quarter · G7"; one note of the chord chosen, or fewer than three tones,
     names none.
+36. **A slur, hairpin or octave line grows as notes are written** (Sibelius: "S starts a slur. It auto-extends with
+    each new note until you enter a rest or press ⇧S", `NOTE_INPUT.md` §16, Ref p.304; H and L the same; Dorico's
+    Start Slur and Stop Slur, `SHORTCUTS_BY_MODE.md`): with the caret after the note just written and nothing after it
+    in its bar, ⇧S (or the crescendo, diminuendo or octave line's key) starts the line on that note and its key stays
+    on; each note written after it on that staff carries the line on to it, in the note's own Undo step; the same key
+    again, a rest, Esc, a click elsewhere or another staff ends it. Where notes follow the caret the key draws the line
+    over them as before.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

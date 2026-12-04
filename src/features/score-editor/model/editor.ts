@@ -14,7 +14,7 @@ import { barsCounted, barsEdited, chordRespelt, chordSet, chosenBars } from './f
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice } from './voices'
-import { lineOver, lineSpan } from './lines'
+import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
 import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
 import {
@@ -152,7 +152,39 @@ function graceEdited(state: EditorState, action: EditorAction): EditorState | nu
   }
 }
 
+const ENDS_GROWING: ReadonlySet<EditorAction['type']> = new Set([
+  'rest',
+  'deselect',
+  'place',
+  'layer',
+  'voice',
+  'undo',
+  'redo',
+  'delete',
+])
+
+function grown(before: EditorState, after: EditorState): EditorState {
+  const { growing } = before
+  const at = after.struck?.at
+  if (!growing || growing.layer !== after.layer || after.draft === before.draft || at === undefined)
+    return after
+  if (at <= growing.from) return after
+  const drawn = lineOver(
+    after.draft,
+    growing.layer,
+    { from: growing.from, to: at + 1 },
+    growing.line,
+    true,
+  )
+  return commit(after, drawn, {}, true)
+}
+
 export function reduce(state: EditorState, action: EditorAction): EditorState {
+  const next = reduceChosen(state, action)
+  return next.growing && ENDS_GROWING.has(action.type) ? { ...next, growing: null } : next
+}
+
+function reduceChosen(state: EditorState, action: EditorAction): EditorState {
   if (action.type === 'chooseMark') {
     if (action.more && state.mark) return withMore(state, action.mark)
     const placed = noted(
@@ -172,7 +204,7 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     action.type !== 'delete' &&
     action.type !== 'selectMore'
   )
-    return reduce({ ...state, moreMarks: [] }, action)
+    return reduceChosen({ ...state, moreMarks: [] }, action)
   if (!mark)
     return action.type === 'moveMark' || action.type === 'stretchMark' || action.type === 'markStep'
       ? state
@@ -382,7 +414,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'staff':
       return staffStep(state, action.direction)
     case 'key':
-      return keyPlayed(state, action.key, action.time)
+      return grown(state, keyPlayed(state, action.key, action.time))
     case 'rest': {
       if (layer === 'chords') return state
       if (state.selection) {
@@ -583,12 +615,19 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             : setText(draft, layer, span, action.text)
       return commit(state, next, { struck: null, selection: state.selection })
     }
-    case 'line':
+    case 'line': {
       if (layer === 'chords') return state
+      const { growing } = state
+      if (growing && growing.layer === layer && growing.line === action.line)
+        return { ...state, growing: null, struck: null }
+      const from = GROWING_LINES.includes(action.line) ? growFrom(state) : null
+      if (from !== null)
+        return { ...state, growing: { layer, from, line: action.line }, struck: null }
       return commit(state, lineOver(draft, layer, lineSpan(state), action.line), {
         struck: null,
         selection: state.selection,
       })
+    }
     case 'interval':
       return layer === 'chords'
         ? state

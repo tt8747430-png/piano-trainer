@@ -579,7 +579,7 @@ export const editor = {
     respell: 'Enharmonic spelling',
     courtesy: 'Courtesy accidental, in brackets',
     tie: 'Tie',
-    slur: 'Slur',
+    slur: 'Slur, or start and stop one as you write',
     hairpins: 'Crescendo, diminuendo',
     octaveLines: '8va, 8vb',
     trill: 'Trill',

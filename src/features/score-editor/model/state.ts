@@ -59,6 +59,12 @@ export const EDIT_MODES = ['replace', 'insert', 'chord'] as const satisfies read
 export const nextMode = (mode: EditMode): EditMode =>
   EDIT_MODES[(EDIT_MODES.indexOf(mode) + 1) % EDIT_MODES.length] ?? 'replace'
 
+export interface GrowingLine {
+  readonly layer: NoteLayer
+  readonly from: Tick
+  readonly line: Line
+}
+
 export interface EditorState extends Snapshot {
   readonly value: ChosenValue
   readonly mode: EditMode
@@ -67,6 +73,7 @@ export interface EditorState extends Snapshot {
   readonly clip: Clip | null
   readonly mark: MarkRef | null
   readonly moreMarks: readonly MarkRef[]
+  readonly growing: GrowingLine | null
   readonly past: readonly Snapshot[]
   readonly future: readonly Snapshot[]
 }
@@ -251,6 +258,7 @@ export const initialEditor = (draft: Draft, mode: EditMode = 'replace'): EditorS
   clip: null,
   mark: null,
   moreMarks: [],
+  growing: null,
   past: [],
   future: [],
 })

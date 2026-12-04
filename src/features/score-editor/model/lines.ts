@@ -1,7 +1,7 @@
 import type { NoteMarks, Tick } from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import { selectionSpan } from './caret-moves'
-import { notesOf, withNotes } from './notes'
+import { backFrom, notesOf, withNotes } from './notes'
 import type { EditorState, TickSpan } from './state'
 import { barAt } from './timeline'
 
@@ -77,12 +77,20 @@ function lineMarks(
   return Object.keys(next).length > 0 ? next : undefined
 }
 
-export function lineOver(draft: Draft, layer: NoteLayer, span: TickSpan, line: Line): Draft {
+export function lineOver(
+  draft: Draft,
+  layer: NoteLayer,
+  span: TickSpan,
+  line: Line,
+  set?: boolean,
+): Draft {
   const notes = notesOf(draft, layer)
   const ends = reach(notes, span)
   if (!ends) return draft
   const { first, last } = ends
-  const on = !drawn(notes, first, last, line)
+  const already = drawn(notes, first, last, line)
+  if (set === already) return draft
+  const on = !already
   return withNotes(
     draft,
     layer,
@@ -98,11 +106,22 @@ export function lineOver(draft: Draft, layer: NoteLayer, span: TickSpan, line: L
   )
 }
 
+export const GROWING_LINES: readonly Line[] = ['slur', 'cresc', 'dim', '8va', '8vb', '15ma', '15mb']
+
+export function growFrom(state: EditorState): Tick | null {
+  if (state.layer === 'chords' || state.selection) return null
+  const notes = notesOf(state.draft, state.layer)
+  if (reach(notes, lineSpan(state))) return null
+  return backFrom(state.draft, state.layer, state.caret)
+}
+
 export function lineDrawn(state: EditorState, line: Line): boolean | null {
   if (state.layer === 'chords') return null
+  const { growing } = state
+  if (growing && growing.layer === state.layer && growing.line === line) return true
   const notes = notesOf(state.draft, state.layer)
   const ends = reach(notes, lineSpan(state))
-  if (!ends) return null
+  if (!ends) return GROWING_LINES.includes(line) && growFrom(state) !== null ? false : null
   if (ends.first === ends.last && !isOctave(line)) return null
   return drawn(notes, ends.first, ends.last, line)
 }
