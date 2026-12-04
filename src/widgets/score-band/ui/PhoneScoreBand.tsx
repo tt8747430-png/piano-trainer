@@ -189,7 +189,22 @@ export function PhoneScoreBand({
         ) : null
       case 'midi':
         return (
-          <MidiKeyboardRows sound withKeyboard={record ? <RecordRow record={record} /> : null} />
+          <MidiKeyboardRows
+            sound
+            withKeyboard={
+              record ? (
+                <RecordRow
+                  record={{
+                    on: record.on,
+                    onToggle: () => {
+                      shut()
+                      record.onToggle()
+                    },
+                  }}
+                />
+              ) : null
+            }
+          />
         )
       case 'export':
         return exportItems && 'items' in exportItems ? (

@@ -320,7 +320,19 @@ export function ScoreBand({
           <MidiKeyboardRows
             surface="band"
             sound
-            withKeyboard={record ? <RecordRow record={record} /> : null}
+            withKeyboard={
+              record ? (
+                <RecordRow
+                  record={{
+                    on: record.on,
+                    onToggle: () => {
+                      onPopped(null)
+                      record.onToggle()
+                    },
+                  }}
+                />
+              ) : null
+            }
           />
         </PanelPopover>
       </BandTransport>

@@ -1130,15 +1130,21 @@ describe('the score editor', () => {
     },
   )
 
-  it('keeps Record a take in the note band, and the takes in the gear once there is one (R31-E)', async () => {
+  it('offers Record in the MIDI keyboard page only while a keyboard is heard, the how-to with none (R74)', async () => {
     const user = userEvent.setup()
-    await renderApp('/edit/my-1', { storage: withSong() })
+    const { midi: keyboard } = await renderApp('/edit/my-1', { storage: withSong() })
     const gear = await openMenu(user)
     expect(within(gear).queryByRole('button', { name: /^Takes/ })).not.toBeInTheDocument()
-    expect(within(gear).queryByRole('button', { name: 'Record a take' })).not.toBeInTheDocument()
-    await user.keyboard('{Escape}')
-    await recordTake(user)
-    expect(await screen.findByText('Recording requires a MIDI keyboard.')).toBeInTheDocument()
+    await user.click(within(gear).getByRole('button', { name: /^MIDI keyboard/ }))
+    const page = await screen.findByRole('dialog')
+    expect(
+      within(page).getByText(
+        'Plug in a keyboard by USB or pair it by Bluetooth, then press a key.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(page).queryByRole('button', { name: 'Record' })).not.toBeInTheDocument()
+    act(() => keyboard.setStatus({ state: 'connected', devices: ['Keyboard'] }))
+    expect(await within(page).findByRole('button', { name: 'Record' })).toBeInTheDocument()
   })
 
   it('transposes the song from the band’s Transpose a semitone at a step, the key and chords with it, back to its key and Undo taking a step back (ADR 0115, R74)', async () => {
@@ -1924,26 +1930,22 @@ describe('the score editor’s takes', () => {
     expect(songOf(piecesStore.getState())).toEqual({ ...SONG, hands: SILENT_HANDS })
   })
 
-  it('says on Record a take’s page that a MIDI keyboard is needed, and records once one is connected there', async () => {
+  it('records once a keyboard is connected, from the MIDI keyboard page’s Record', async () => {
     const user = userEvent.setup()
-    const { audio } = await renderApp('/edit/my-1', { storage: withSong() })
-    await recordTake(user)
-    const record = await screen.findByRole('dialog', { name: 'Record a take' })
-    expect(record).toHaveTextContent('Recording requires a MIDI keyboard.')
+    const { audio, midi: keyboard } = await renderApp('/edit/my-1', { storage: withSong() })
     expect(audio.played).toEqual([])
-    await user.click(within(record).getByRole('button', { name: 'Connect a MIDI keyboard' }))
-    await user.click(await within(record).findByRole('button', { name: 'Record' }))
+    connect(keyboard)
+    await recordTake(user)
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Count-in'))
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   })
 
-  it('cannot record in a browser without MIDI, and says so on Record a take’s page', async () => {
+  it('cannot record in a browser without MIDI, and says so on the MIDI keyboard page', async () => {
     const user = userEvent.setup()
     await renderApp('/edit/my-1', { storage: withSong(), webMidi: false })
-    await recordTake(user)
-    const record = await screen.findByRole('dialog', { name: 'Record a take' })
-    expect(within(record).getByText('This browser can’t connect a MIDI keyboard.')).toBeVisible()
-    expect(namesIn(record)).toEqual(['Back', 'Done'])
+    const page = await openMenu(user, /^MIDI keyboard/)
+    expect(within(page).getByText('This browser can’t connect a MIDI keyboard.')).toBeVisible()
+    expect(within(page).queryByRole('button', { name: 'Record' })).not.toBeInTheDocument()
   })
 
   it('follows the metronome and the tune changed in Settings while it records', async () => {
