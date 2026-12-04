@@ -82,7 +82,13 @@
     }
   const OPENED =
     '[data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="tooltip-content"]'
-  const askedFor = (el) => el.closest(OPENED) || el.querySelector(OPENED) || (opened && !el.closest('[data-shot-base]'))
+  const grew = (el) => {
+    const base = el.closest('[data-shot-base]')
+    if (!base) return true
+    const r = rectOf(base)
+    return base.getAttribute('data-shot-base') !== `${Math.round(r.width)}x${Math.round(r.height)}x${base.getElementsByTagName('*').length}`
+  }
+  const askedFor = (el) => el.closest(OPENED) || el.querySelector(OPENED) || (opened && grew(el))
   const layers = all.filter((el) => floats(el) && !askedFor(el) && !el.closest('[aria-live]') && visible(el) && !hidden(el))
   for (const layer of layers) {
     const r = rectOf(layer)

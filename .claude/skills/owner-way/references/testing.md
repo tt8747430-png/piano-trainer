@@ -62,7 +62,8 @@ as the installed app: the status bar and the home indicator are emulated as safe
   dialog), which keep no backdrop; a toast, passing, is not `COVERED`'s layer either;
 - a target under 44px on a touch screen (`SMALL`), measured to its reach (an ⓘ drawn 20px reaches 44px by its `::before`);
 - a layer a step opened (a menu, the + dial, a sheet) is the step's own, never `COVERED`'s: every floating layer on the
-  screen before the first act is marked, and only those are checked;
+  screen before the first act is marked with its size and parts, and only those still unchanged are checked (the +
+  dial opens inside the tab bar's fixed layer, which keeps its size but gains the menu);
 - a page wider than its screen, or a page error.
 
 **A page is shot only once fully loaded** (the owner's rule): every capture, the app's and a reference site's, waits on

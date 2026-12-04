@@ -62,10 +62,14 @@ const scoreDrawn = () =>
   (!document.querySelector('[data-slot="score"]') || document.querySelector('[data-slot="score"] svg g.note'))
 
 const markBaseLayers = () => {
+  const layerSignature = (el) => {
+    const r = el.getBoundingClientRect()
+    return `${Math.round(r.width)}x${Math.round(r.height)}x${el.getElementsByTagName('*').length}`
+  }
   for (const el of document.querySelectorAll('body *')) {
     const style = getComputedStyle(el)
     if (style.position === 'fixed' || style.position === 'sticky' || (style.position === 'absolute' && Number(style.zIndex) >= 10))
-      el.setAttribute('data-shot-base', '')
+      el.setAttribute('data-shot-base', layerSignature(el))
   }
 }
 
