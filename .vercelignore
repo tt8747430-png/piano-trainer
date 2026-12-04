@@ -17,12 +17,10 @@
 /CLAUDE.md
 
 # Docs, scripts, the backend and the tools around the code
-/docs
 /scripts
 /supabase
 /.github
 /README.md
-/renovate.json
 /components.json
 /eslint.config.js
 /.prettierrc.json
