@@ -83,7 +83,7 @@ export function LessonLayout({
           <div className="flex flex-col gap-2">
             <nav
               aria-label={t('placeLabel')}
-              className="text-sm/[normal] font-semibold text-eyebrow print:hidden"
+              className="text-sm/[normal] font-semibold text-muted-foreground print:hidden"
             >
               {place}
             </nav>

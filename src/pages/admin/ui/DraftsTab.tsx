@@ -85,7 +85,7 @@ export function DraftsTab() {
                           {draft.published ? null : (
                             <>
                               {' · '}
-                              <span className="text-eyebrow">{t('drafts.unpublished')}</span>
+                              {t('drafts.unpublished')}
                             </>
                           )}
                         </span>
