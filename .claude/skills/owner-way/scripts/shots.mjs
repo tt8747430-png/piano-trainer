@@ -1,29 +1,13 @@
-// One pass over the size matrix (references/testing.md): every route at every size, in both themes
-// and both languages, saved as PNGs; at the top, part way down and at the end of the page; with the
-// phone's status bar and home indicator taken as the installed app has them; and checked by
-// inspect.js for text cut off, things on top of each other, a layer over text, a band a dialog's
-// backdrop leaves bare, and small targets.
-//
-//   node .claude/skills/owner-way/scripts/shots.mjs <base-url> <out-dir> <step> [step…]
-//
-// A step is a route, then any acts after " >> ": `click=<name>` (or `click=<en>|<ru>`) taps the button, link, tab or
-// option of that name; `type=<text>` types into the field focused (a sheet's name); `scroll` shoots
-// the page part way and at its end; `wait=<ms>`.
-//   "/play/hot-cross-buns >> click=Original"   "/songs/folders/f1/settings >> click=Card style >> scroll"
-// SIZES=iphone-app,macbook-safari THEMES=light narrow the matrix while iterating;
-// the whole matrix is the pass.
 import { mkdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { chromium } from '@playwright/test'
 import { clearOnboarding, settle } from './settle.mjs'
 
 const ALL_SIZES = [
-  // The installed app on an iPhone: the status bar (59) and the home indicator (34) are the page's.
   { name: 'iphone-app', width: 393, height: 852, touch: true, insets: { top: 59, bottom: 34 }, standalone: true },
   { name: 'iphone-safari', width: 393, height: 695, touch: true },
   { name: 'iphone-side', width: 852, height: 393, touch: true, insets: { left: 59, right: 59, bottom: 21 }, standalone: true },
   { name: 'iphone-17-pro', width: 402, height: 874, touch: true, insets: { top: 62, bottom: 34 }, standalone: true },
-  // Pass 2's tablet widths (testing.md): an iPad mini upright, and a tablet or an opened foldable on its side.
   { name: 'ipad-mini', width: 744, height: 1133, touch: true, standalone: true },
   { name: 'tablet-side', width: 1024, height: 768, touch: true, standalone: true },
   { name: 'macbook-safari', width: 1710, height: 904, touch: false },
@@ -37,7 +21,6 @@ const LANGUAGES = pick(
     { name: 'en', locale: 'en-GB' },
     { name: 'ru', locale: 'ru-RU' },
   ],
-  // English only by default (owner, 2026-11-16: "stop testing in russian ... only in english"); LANGUAGES=ru still shoots it.
   process.env.LANGUAGES ?? 'en',
 )
 
@@ -49,21 +32,17 @@ if (!base || !out || steps.length === 0) {
 mkdirSync(out, { recursive: true })
 const inspect = readFileSync(new URL('./inspect.js', import.meta.url), 'utf8')
 
-// The app as a returning learner opens it, or the Welcome covers every shot.
 const settingsVersion = Number(
   /SETTINGS_VERSION = (\d+)/.exec(readFileSync('src/entities/settings/model/store.ts', 'utf8'))?.[1],
 )
 
-// SEED=<file.json>: saved stores ({ "pt-own-lessons": "<its saved text>" }) a returning learner starts with.
 const seed = process.env.SEED ? JSON.parse((await import('node:fs')).readFileSync(process.env.SEED, 'utf8')) : {}
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM ?? '/opt/pw-browsers/chromium'
-// Through the session's proxy where there is one, so a page that reads the project's database can reach it.
 const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined
 const browser = await chromium.launch({ executablePath, ...(proxy ? { proxy } : {}) })
 const problems = []
 let shots = 0
 
-/** The element that scrolls the page: the document, or the tallest scroller in it. */
 const scroller = () => {
   const all = [document.scrollingElement, ...document.querySelectorAll('*')].filter(
     (el) => el && el.scrollHeight > el.clientHeight + 40 && /(auto|scroll)/.test(getComputedStyle(el).overflowY + (el === document.scrollingElement ? 'auto' : '')),
@@ -102,14 +81,10 @@ for (const size of SIZES) {
       for (const step of steps) {
         const [route, ...acts] = step.split(' >> ')
         await page.goto(new URL(route, base).href, { waitUntil: 'networkidle' })
-        // A score is engraved after the page loads: wait for its notes, as the learner does.
         await page
           .waitForFunction(() => ![...document.querySelectorAll('[data-slot="score-skeleton"]')].some((each) => { const box = each.getBoundingClientRect(); let top = 0, bottom = innerHeight; for (let up = each.parentElement; up; up = up.parentElement) { const style = getComputedStyle(up); if (/(auto|scroll|hidden)/.test(style.overflowY)) { const edge = up.getBoundingClientRect(); top = Math.max(top, edge.top); bottom = Math.min(bottom, edge.bottom) } } return box.bottom > top && box.top < bottom }) && (!document.querySelector('[data-slot="score"]') || document.querySelector('[data-slot="score"] svg g.note')), null, { timeout: 15000 })
           .catch(() => problems.push(`${route}: the score was not drawn within 15 s`))
-        // Never a shot before the page has fully loaded (the owner's rule).
         for (const part of await settle(page)) problems.push(`${route}: never settled (${part})`)
-        // No welcome, sign-in prompt or tour in a shot unless one is asked for (ONBOARDING=1): cleared once, as the
-        // page loads and before any act, so a sheet a step opens on purpose is never closed.
         const greeted = await clearOnboarding(page)
         if (greeted.length) problems.push(`${route}: dismissed before shooting: ${greeted.join(', ')}`)
         const slug =
@@ -125,7 +100,6 @@ for (const size of SIZES) {
         for (const act of acts) {
           const [kind, value] = act.split('=')
           if (kind === 'click') {
-            // `click=Add a chord|Добавить аккорд`: the name in each language, by the shot's language.
             const names = value.split('|')
             const name = (language.name === 'ru' ? names[1] : names[0]) ?? names[0]
             const target = page
@@ -143,7 +117,6 @@ for (const size of SIZES) {
             await page.keyboard.type(act.slice('type='.length))
             await page.waitForTimeout(300)
           } else if (kind === 'slide') {
-            // Drags the open sheet's first slider from its middle to `value` of its width (0 to 1).
             const box = await page.getByRole('slider').first().boundingBox()
             if (!box) problems.push(`${label}: no slider to drag`)
             else {
@@ -175,7 +148,6 @@ for (const size of SIZES) {
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         )
         if (over > 0) problems.push(`${label}: ${over}px wider than the screen`)
-        // A build error shows Vite's overlay over the screen, which no other check sees.
         if (await page.evaluate(() => document.querySelector('vite-error-overlay') !== null))
           problems.push(`${label}: the dev server shows a build error`)
       }

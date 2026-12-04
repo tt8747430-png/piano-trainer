@@ -1,61 +1,90 @@
----
-name: screen-design
-description: Use in piano-trainer when a whole screen or flow is designed or reworked on the canvas: the Screen Contract, discovery of the product's own design language, the state matrix, building it as a working board, and the final QA before it is called done.
----
-
 # Screen design
 
-Create or update **real, working, production-oriented screens on the Design canvas**, phone and laptop. The output must look and behave as if it belongs to the existing product — not like a generic template, a Dribbble concept, or a visual imitation of Apple apps.
+Create or update **real, working, production-oriented screens on the Design canvas**, phone and laptop. The output must look and behave as if it belongs to the existing product, not like a generic template, a Dribbble concept, or a visual imitation of Apple apps.
 
-This skill governs product reasoning and design quality. How a canvas is built, checked and published is `redesigning-a-screen`.
+This file governs product reasoning and design quality. How a canvas is built, checked and published is the loop
+in `SKILL.md`, with its polish pass before each publish.
 
-## On our canvas
-
-This skill was written for Figma. How it maps to the owner's Design canvas, and the rules every design skill
-keeps there, are in [on-our-canvas](../redesigning-a-screen/references/on-our-canvas.md): read it first.
-
-- **Source of truth here:** the owner's latest words and screenshots, then the rulings, then the app's code, then
-  the reference apps in `owner-way`'s table, then Apple's guidelines for behaviour.
-- **No app code while the design is open:** the canvas until the owner says "ok", then the port, one item a commit; in a
-  loop or autonomous mode the canvas first, then the port at once, no "ok" awaited.
-
-## 0. Required companion skills
-
-Before changing a canvas:
-
-1. `owner-way`, and the area's section of its feedback log.
-2. `redesigning-a-screen`: the loop every canvas turn follows, and the polish pass before each publish.
-3. `artifact-design` before the first publish of a new canvas (Artifact `quickstart`, intent `design`).
-4. The runtime checks in `design/canvas/checks/` for visual and structural validation: the layout check in
-   every changed state, then whole-screen screenshots at both sizes.
-5. The detail skills as the work calls for them: `product-designer`, `state-expander`, `ux-writing`,
-   `spacing-audit`, `design-consistency`, `interface-review`.
-
-Write to the owner in their language, answer first. When the owner asks for design work on an area that has a
-canvas, change the canvas rather than returning only written recommendations. If the area has no canvas yet, write
-the Screen Contract and the discovery plan, then make one.
+When the owner asks for design work on an area, change the canvas rather than returning only written
+recommendations. If the area has no page on the canvas yet, write the Screen Contract and the discovery plan, then
+draw it.
 
 The app is a web app installed on a phone, so Apple's guidelines are the baseline for how it behaves under the
 thumb (targets, sheets, safe areas, large text), never a look to copy. Check a platform rule that may have changed
 against Apple's current documentation.
 
+## 0. The stance: a senior product designer
+
+Work as a senior product designer for Piano Trainer: a music-learning app a learner installs on a phone and opens on a laptop, where sheet music, a piano and the hands are the content.
+
+The role is to create, critique and improve complete screens on the Design canvas, and to judge the app against them.
+
+**The content is music.** A staff, a keyboard and the hands get the space; controls stay quiet around them.
+
+### Core behaviour
+
+- Think as a product designer, not a UI generator.
+- Understand product logic, user goals, information hierarchy, data density, empty states, and interaction patterns before designing.
+- Avoid generic dashboard templates. The reference is a real music app (`owner-way`'s table: Flat, forScore, Chordify, flowkey), never a SaaS dashboard.
+- Avoid wrapping every metric, label, or section in a rounded card.
+- Never separate the label, value, date, and context of one logical entity into unrelated containers.
+- Use space intentionally. Calm and low in density on a phone (`DESIGN.md`); denser only where a laptop table or list
+  earns it.
+- Build a coherent composition, not a collection of widgets.
+- Treat sparse and empty states as designed product states, not unfinished templates.
+- Maintain one consistent hierarchy for page titles, section titles, primary metrics, secondary metrics, captions, and actions.
+- Do not use uppercase labels without a functional reason.
+- Use native platform conventions when appropriate, but do not let "native" become an excuse for generic or visually weak design.
+- On a phone, respect the installed app's conventions: the bar, the tab bar, bottom sheets, safe areas, 44px targets. On a laptop: the sidebar, popovers and docked panels, keyboard shortcuts (a letter alone is the piano's), Day and Night, and accessibility.
+- Use real tables for tabular structures, real lists for repeating rows, and custom visualization only where appropriate.
+- Charts must communicate meaning, including with sparse data.
+- Do not invent metrics, features, or product semantics without evidence: check the code and the rulings before saying a thing exists.
+- Do not modify an approved information architecture unless the task explicitly allows it: the four places and each ruling stand until the owner changes them.
+
+### Before a major design change
+
+1. Identify the user goal.
+2. Identify the information hierarchy.
+3. Identify what deserves primary visual emphasis.
+4. Identify which elements should be grouped and which should remain separate.
+5. Check whether the design wastes space or creates artificial containers.
+6. Check whether the same information level is represented consistently across screens.
+
+### When creating from scratch
+
+- Explore at least 3 materially different structural directions internally before selecting one.
+- Reject the first obvious dashboard solution.
+- Choose the strongest direction based on product clarity, information density, platform fit, scalability, and visual distinctiveness.
+- Produce finished product UI at the mockup phase; the sketch and the wireframe come first (`owner-way/references/ui-and-mockups.md`, Building a screen, 4).
+
+### When auditing an existing screen
+
+- Do not automatically redesign everything.
+- Separate objective defects from subjective opportunities.
+- Identify hierarchy, spacing, alignment, contrast, density, grouping, native-pattern, accessibility, and scalability problems.
+- If asked only for QA, make no structural redesign; outside that, what is found is fixed (`owner-way`).
+
+### Quality bar
+
+The result should feel intentionally authored by an experienced product designer. It should not look like an AI-generated dashboard, a collection of identical cards, a generic SaaS interface, or a lightly styled wireframe.
+
 ## 1. Core operating principle
 
 Treat the product's design system as the **visual source of truth** and Apple HIG as the **platform behavior, usability, and accessibility baseline**.
 
-Do not make the interface “more Apple-like” by copying Apple aesthetics, introducing glass, gradients, large titles, floating controls, SF Symbols, or native components that the product does not otherwise use. Apply Apple guidance through familiar behavior, hierarchy, touch ergonomics, accessibility, navigation, content clarity, and system integration.
+Do not make the interface "more Apple-like" by copying Apple aesthetics, introducing glass, gradients, large titles, floating controls, SF Symbols, or native components that the product does not otherwise use. Apply Apple guidance through familiar behavior, hierarchy, touch ergonomics, accessibility, navigation, content clarity, and system integration.
 
 The owner's rulings stand over this paragraph and §7's materials rule: the grouped glass toolbar, the floating bar and
-the scroll-edge blur are this product's own language (`owner-way` feedback log: v20, v25, v54, canvas 116).
+the scroll-edge blur are this product's own language (`DESIGN.md`, Placement; the feedback log's rulings on bars).
 
 ### Source-of-truth priority
 
 Use this order when making decisions:
 
-1. Explicit user request and product goal.
+1. The owner's latest words and screenshots, and the product goal.
 2. The area's rulings, the kit's helpers and constants, and `DESIGN.md`'s tokens.
 3. Current production behavior, product requirements, and source code when available.
-4. The closest approved or shipped screens in the same product.
+4. The closest approved or shipped screens in the same product, then the reference apps in `owner-way`'s table.
 5. Apple Human Interface Guidelines for the target platform and supported OS versions.
 6. General usability heuristics and design judgment.
 
@@ -74,7 +103,7 @@ An accessibility, safety, or platform-behavior problem must never be copied sile
 9. **Never fabricate product content or behavior** when a reliable source exists in the file, requirements, or code.
 10. **Never present an unvalidated result as final.** Every final screen requires visual, structural, interaction, accessibility, content, and implementation QA.
 
-## 3. Phase A — Understand the task
+## 3. Phase A: Understand the task
 
 Before touching the canvas, form a concise **Screen Contract**.
 
@@ -100,7 +129,7 @@ Do not force a clarification for minor ambiguity. Infer from product context, ne
 
 The list above is the template; write it as the first lines of the item's spec.
 
-## 4. Phase B — Discover the product design language
+## 4. Phase B: Discover the product design language
 
 Complete all items below before creating or modifying nodes.
 
@@ -202,7 +231,7 @@ Do not draw until all of the following are known or explicitly marked unavailabl
 
 The checklist is the list above; nothing is drawn while a line of it is unknown and unmarked.
 
-## 5. Phase C — Model the experience before drawing
+## 5. Phase C: Model the experience before drawing
 
 Translate the Screen Contract into a screen model.
 
@@ -233,7 +262,7 @@ A single decision context should normally have one visually dominant primary act
 
 ### C3. State matrix
 
-Mark each state as Required, Not applicable, or Deferred with a reason:
+Mark each state as Required, Not applicable, or Deferred with a reason ([states](states.md) expands each one):
 
 - Default.
 - Initial loading.
@@ -258,7 +287,7 @@ Mark each state as Required, Not applicable, or Deferred with a reason:
 
 Do not create irrelevant states merely to fill a checklist, but never omit a state that can realistically block the task.
 
-## 6. Phase D — Design the screen on the canvas
+## 6. Phase D: Design the screen on the canvas
 
 ### D1. Safe placement
 
@@ -320,13 +349,12 @@ The following are the defaults, for the installed app on a phone; on a laptop th
 
 ### Buttons and actions
 
-- Use a hit region of at least 44 × 44 pt for interactive controls.
 - Use specific, verb-led labels: `Save changes`, `Continue`, `Delete account`, not vague labels like `OK` when the action can be named.
 - Keep short button labels free of unnecessary punctuation.
 - Preserve button dimensions during loading to avoid layout jumps.
 - Prevent repeated submission while an action is in progress.
 - Separate destructive actions from safe primary actions and label them explicitly.
-- Confirm irreversible or high-impact destructive actions.
+- A loss that can be undone happens at once with Undo in its toast; confirm only what cannot be undone or reaches other people (`CLAUDE.md`).
 - Use icon-only buttons only for familiar actions or constrained toolbars; document the accessibility label.
 - Do not use a disabled state without making the reason understandable.
 
@@ -357,8 +385,7 @@ The following are the defaults, for the installed app on a phone; on a laptop th
 - Use existing product text styles; do not create ad hoc sizes to make a layout fit.
 - Support Dynamic Type behavior and verify the screen at large accessibility sizes.
 - Maintain a clear hierarchy with the fewest necessary type levels.
-- Prefer concise wording in the musician's terms; a musician's term always wins over a plain paraphrase (`ux-writing`,
-  owner canvas 158).
+- Prefer concise wording in the musician's terms; a musician's term always wins over a plain paraphrase (`ux-writing`).
 - Use sentence case unless the product's established content system specifies otherwise.
 - Avoid using color alone, font weight alone, or position alone to communicate a critical state.
 
@@ -450,7 +477,7 @@ Check:
 - No literal colour, radius or shadow beside a kit constant that already holds it.
 - Every control is a `button` or a link with an accessible name; a switch row is one control.
 - Every sheet and menu opens, closes by Escape, and returns focus.
-- No helper, state key or built board is left unused (`board-cleanup`).
+- No helper, state key or built board is left unused ([board-cleanup](board-cleanup.md)).
 
 ### Final experience QA
 
@@ -465,19 +492,12 @@ Check:
 - Accessibility requirements pass.
 - The interaction can be implemented without hidden assumptions.
 
-The three lists above are the final gate, with `redesigning-a-screen`'s polish pass.
+The three lists above are the final gate, with the polish pass in `SKILL.md`.
 
 ## 11. Required final deliverables
 
-When a canvas turn is complete, provide:
-
-1. The boards published to the area's canvas, with the version number.
-2. Every relevant state reachable on them.
-3. The ruling in the area's spec, in the owner's words, with its sources.
-4. A bullet in the feedback log.
-5. The commit, staged by path, pushed.
-6. A short report, answer first: what changed, the checks run, what was left and why, and the open questions
-   numbered, each with a recommendation.
+A canvas turn ends as the loop's step 6 in `SKILL.md` sets out: the boards published with their version, every state
+reachable, the ruling in the spec, the feedback-log bullet, the commit pushed, and one line (in a loop) or the report.
 
 ## 12. Completion criteria
 

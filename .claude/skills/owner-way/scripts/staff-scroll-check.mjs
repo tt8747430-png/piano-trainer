@@ -1,4 +1,3 @@
-// Whether the Scales run's staff scrolls sideways (cut by design) or is cut with no way to see the rest.
 import { chromium } from 'playwright'
 import { settle, clearOnboarding } from './settle.mjs'
 const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })

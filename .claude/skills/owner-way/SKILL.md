@@ -14,7 +14,7 @@ owner judges the work and how they want it run.
 
 | Moment | Read, in full, from the files |
 | ------ | ----------------------------- |
-| Session start, resume, after a compaction | `CLAUDE.md`, this file, [practices](references/practices.md), [ui-and-mockups](references/ui-and-mockups.md), [craft-details](references/craft-details.md), [testing](references/testing.md), [ux-principles](references/ux-principles.md), `ux-writing`, `seven-questions`, `scan-first`; then the area's rulings and research (the next rows). Never a summary, recap or note in their place; say which were read. The SessionStart hook reminds you |
+| Session start, resume, after a compaction | `CLAUDE.md`, this file, [practices](references/practices.md), [ui-and-mockups](references/ui-and-mockups.md), [craft-details](references/craft-details.md), [testing](references/testing.md), [ux-principles](references/ux-principles.md), `ux-writing`, `seven-questions`; then the area's rulings and research (the next rows). Never a summary, recap or note in their place; say which were read. The SessionStart hook reminds you |
 | Before touching an area | its section of [feedback-log](references/feedback-log.md) and its spec's "The rulings as they stand" (`design/specs/<area>.md`) |
 | Before touching an area, and after every compaction | the research (owner, 2026-12-03: "always read also the research folder of the apps that we researched and the code that is there and the ui flows"): `piano-data/research/README.md`, then each app folder that bears on the area, its README, UI-flow and behaviour docs and its code. Player and editor: `flat/` (FLAT_UI_SHELL_AND_MOTION, FLAT_PLAYER_AND_PIANO, FLAT_SETTINGS_TOOLS_FLOWS), `dorico/` (ui-flow, options, palettes, piano-trainer-comparison); practice: `metronaut/`, `chordio/` Wait Mode, `tiny-instrument/`; chords and theory: `chordlab/`, `garageband/`, `piano-companion/`, `suggester-2/`; settings, menus, shortcuts: `claude-ai/`, `flat/`. A flow, control or value is taken from there, cited by file and heading, before it is invented; `_shared/app-ready-data/` before typing data by hand |
 | Any screen, or a question to draw | [ui-and-mockups](references/ui-and-mockups.md), `impeccable` |
@@ -130,7 +130,7 @@ none is a reason to end a turn:
 - a message's asks finished, or "fix X and continue in loop": the asks go to the front of the queue, each done item is
   one line, then the next item in the same turn;
 - a finished round, area, commit, publish or passing build;
-- a skill step that says "report" (`redesigning-a-screen`, `seven-questions`, `scan-first`, `spacing-audit`): in a
+- a skill step that says "report" (`redesigning-a-screen`, `seven-questions`, `design-consistency`): in a
   loop it is one line;
 - the harness's "the user hasn't heard from you" nudge: one line, then the next tool call;
 - something waiting (a background command, shots, a build, a wakeup): start the next item while it runs. `ScheduleWakeup`

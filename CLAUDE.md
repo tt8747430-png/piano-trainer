@@ -14,26 +14,20 @@ Vercel.
 | Read                                                         | For                                                     |
 | ------------------------------------------------------------ | ------------------------------------------------------- |
 | [`owner-way`](.claude/skills/owner-way/SKILL.md)             | how the owner wants work run; at every session start    |
-| [`seven-questions`](.claude/skills/seven-questions/SKILL.md) | every screen, before each publish and port              |
-| [`scan-first`](.claude/skills/scan-first/SKILL.md)           | every screen, with the seven: edges, states, emphasis   |
+| [`seven-questions`](.claude/skills/seven-questions/SKILL.md) | every screen, before each publish and port; its Scan first too |
 | [`edge-lines`](.claude/skills/edge-lines/SKILL.md)           | every screen: lines drawn, cards, focus, by the laws    |
 | [PRODUCT.md](PRODUCT.md)                                     | who it is for, what it claims, what stays true          |
 | [DESIGN.md](DESIGN.md)                                       | the look, before any screen                             |
 | `design/specs/<area>.md`                                     | an area's rulings as they stand, and why                |
 
-Design work on the canvas loads these, each when its moment comes ([`redesigning-a-screen`](.claude/skills/redesigning-a-screen/SKILL.md) runs the loop):
+Design work on the canvas loads these, each when its moment comes:
 
-| Skill                                                              | When                                               |
-| ------------------------------------------------------------------ | -------------------------------------------------- |
-| [`product-designer`](.claude/skills/product-designer/SKILL.md)     | a screen designed or judged as a whole             |
-| [`screen-design`](.claude/skills/screen-design/SKILL.md)           | a whole screen or flow, from contract to final QA  |
-| [`state-expander`](.claude/skills/state-expander/SKILL.md)         | every state a screen really has; before a port     |
-| [`phone-from-laptop`](.claude/skills/phone-from-laptop/SKILL.md)   | one size exists and the other is missing or drifts |
-| [`ux-writing`](.claude/skills/ux-writing/SKILL.md)                 | the words on a screen                              |
-| [`interface-review`](.claude/skills/interface-review/SKILL.md)     | a review, an audit, "something looks off"          |
-| [`spacing-audit`](.claude/skills/spacing-audit/SKILL.md)           | paddings and gaps against the 4/8 scale            |
-| [`design-consistency`](.claude/skills/design-consistency/SKILL.md) | a screen against its own system; before a port     |
-| [`board-cleanup`](.claude/skills/board-cleanup/SKILL.md)           | a canvas generator grown hard to read              |
+| Skill                                                                  | When                                                                 |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [`redesigning-a-screen`](.claude/skills/redesigning-a-screen/SKILL.md) | a screen designed, redesigned, given its other size, or its generator tidied; its references say which part when |
+| [`ux-writing`](.claude/skills/ux-writing/SKILL.md)                     | the words on a screen                                                |
+| [`interface-review`](.claude/skills/interface-review/SKILL.md)         | a review, an audit, "something looks off"                            |
+| [`design-consistency`](.claude/skills/design-consistency/SKILL.md)     | a screen against its own system, spacing on the 4/8 scale; before a port |
 
 This file is a map. A component's detail belongs in its area's spec; nothing goes in a `docs/` folder.
 

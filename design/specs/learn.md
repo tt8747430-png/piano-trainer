@@ -82,7 +82,7 @@ are, what is next, and that every lesson can still be opened.
   in order, chapter by chapter ("1 · The keyboard and the staff", with "3/3" learned). A learned lesson is a sage
   tile with a check, the next one has a honey ring, a book and a "Next" pill, and the rest show their number. A skill
   check (Scales check, Chords check) is a rounded square, not a circle, with "Scales · 5 of 12 known". The spine
-  shows the order and what is learned at a glance (scan-first 3 and 7); it locks nothing.
+  shows the order and what is learned at a glance (seven-questions' Scan first 3 and 7); it locks nothing.
 - **Continue first:** "Continue · Foundations", the next lesson in the serif, "6 of 13 learned" and a meter, and one
   honey round button. No days practised here (that is Profile's).
 - **Lessons | Courses as the title:** the large title is a two-word switch. Courses are shelves (Beginner courses,

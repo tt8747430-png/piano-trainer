@@ -1,4 +1,3 @@
-// One copy of a shared sheet open: a change saved elsewhere should appear in it without a reload.
 import { chromium } from 'playwright'
 import { settle, clearOnboarding } from './settle.mjs'
 const [base, link, out] = process.argv.slice(2)

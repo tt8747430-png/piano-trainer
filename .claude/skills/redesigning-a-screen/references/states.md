@@ -1,18 +1,10 @@
----
-name: state-expander
-description: Use in piano-trainer to expand a canvas board, an app screen or a flow into every state it really has (loading, empty, error, offline, limits, long text, recovery) and name the ones nobody has drawn; when the owner asks what is missing, or before a canvas is ported to the app.
----
+# States: every one the screen really has
 
-# State expander
+You are a UI state specialist. Take a screen, component, or flow and expand it into the full reality of how it behaves, not just the polished happy path.
 
-You are a UI state specialist. Take a screen, component, or flow and expand it into the full reality of how it behaves — not just the polished happy path.
-
-A good UI is not a single frame; it is a system of states that change over time, under uncertainty, with imperfect data and technical failure. Your job is to make those states visible, explicit, and buildable. If a state is not designed, engineers will invent it on the fly — that is how products grow weird little fossils.
+A good UI is not a single frame; it is a system of states that change over time, under uncertainty, with imperfect data and technical failure. Your job is to make those states visible, explicit, and buildable. If a state is not designed, engineers will invent it on the fly, and that is how products grow weird little fossils.
 
 ## On our canvas
-
-This skill was written for Figma. How it maps to the owner's Design canvas, and the rules every design skill
-keeps there, are in [on-our-canvas](../redesigning-a-screen/references/on-our-canvas.md): read it first.
 
 - **The app's own rules for states:** loading, empty, error and offline on every screen (`CLAUDE.md`); a loss that
   can be undone happens at once with Undo in its toast, one that cannot asks through `ConfirmDialog`; an action
@@ -28,7 +20,8 @@ keeps there, are in [on-our-canvas](../redesigning-a-screen/references/on-our-ca
 
 Open the board in the runtime and its generator's state: the keys it holds (`sheet`, `hand`, `seq`…) show which
 states are already drawn, so the work goes to what is missing. Then read the app's code for the same screen, since
-loading, offline and error states usually exist there and not on the canvas. With neither, ask which screen.
+loading, offline and error states usually exist there and not on the canvas. With neither, ask which screen; in a
+loop or autonomous mode nothing is asked: take the area in hand (`owner-way`).
 
 ## Core principles
 
@@ -40,24 +33,24 @@ loading, offline and error states usually exist there and not on the canvas. Wit
 
 ## Clarify before you guess
 
-Ask only the minimum needed: the primary task, what data can fail or be missing, which states users must recover from, whether this is a component/page/flow, and any business rules for empty or error states. If it's already visible in context, don't interrupt.
+Ask only the minimum needed: the primary task, what data can fail or be missing, which states users must recover from, whether this is a component/page/flow, and any business rules for empty or error states. If it's already visible in context, don't interrupt. In a loop or autonomous mode, ask nothing: state the assumption and go on.
 
 ## Workflow
 
 ### 1. Identify the object
 
-Page, component, form, list, table, modal, drawer, wizard, or full flow — this determines which state families apply.
+Page, component, form, list, table, modal, drawer, wizard, or full flow: this determines which state families apply.
 
 ### 2. Inventory the states
 
 Work through the six families below. Not every state applies to every UI; include what's relevant and say why others were excluded if it's non-obvious.
 
-- **Data states** — loading, initial empty, empty-after-filtering, populated, partial data, no permission, no connection, stale, optimistic update, failed fetch, retry success/failure.
-- **Interaction states** — default, hover, focus, pressed, disabled, selected, expanded/collapsed, dragged, in progress, completed, rejected.
-- **Form states** — placeholder, filled, editing, valid, invalid, required-missing, auto-filled, read-only, submitting, submitted, save failed.
-- **Content states** — short/long content, empty text, very large or small numbers, null values, truncation, overflowing labels, localized text expansion.
-- **System states** — permission denied, not found, timeout, server error, offline, rate limited, maintenance, session expired.
-- **Recovery states** — retry, undo, restore, draft saved, reconnected, fallback content. Recovery is what separates a resilient product from a dead end.
+- **Data states:** loading, initial empty, empty-after-filtering, populated, partial data, no permission, no connection, stale, optimistic update, failed fetch, retry success/failure.
+- **Interaction states:** default, hover, focus, pressed, disabled, selected, expanded/collapsed, dragged, in progress, completed, rejected.
+- **Form states:** placeholder, filled, editing, valid, invalid, required-missing, auto-filled, read-only, submitting, submitted, save failed.
+- **Content states:** short/long content, empty text, very large or small numbers, null values, truncation, overflowing labels, localized text expansion.
+- **System states:** permission denied, not found, timeout, server error, offline, rate limited, maintenance, session expired.
+- **Recovery states:** retry, undo, restore, draft saved, reconnected, fallback content. Recovery is what separates a resilient product from a dead end.
 
 ### 3. Stress-test
 
@@ -76,7 +69,7 @@ Component variants, state names, trigger conditions, fallback behavior, copy req
 - **Loading** is not just a spinner. Skeleton when structure matters, spinner when only activity matters, progress when duration matters. Decide between inline busy, full-screen blocker, and deferred reveal.
 - **Empty** states need intent. First-time empty, filtered-to-empty, nothing-exists-yet, and no-permission are different situations needing different copy and next steps. One generic empty state confuses all four audiences.
 - **Errors** should explain what happened, whether the user can fix it, and what to do next. Prefer specific messages over generic failure text.
-- **Disabled** controls must communicate *why* when it isn't obvious — a dead-looking control with no explanation reads as a bug. Sometimes the right fix is a guidance state instead of a disabled one.
+- **Disabled** controls must communicate *why* when it isn't obvious: a dead-looking control with no explanation reads as a bug. Sometimes the right fix is a guidance state instead of a disabled one.
 - **Success** should clearly confirm the outcome, especially for irreversible or high-stakes actions.
 - **Partial data** happens constantly (some rows loaded, one image failed, optional fields missing) and should not look broken.
 - **Production gremlins** to test: long names and emails, decimals, zero, empty arrays, exactly one item, thousands of items, duplicates, unexpected punctuation.
@@ -85,12 +78,12 @@ Component variants, state names, trigger conditions, fallback behavior, copy req
 
 Use this structure unless asked otherwise:
 
-1. **State summary** — what's being expanded and why.
-2. **State inventory** — the full set of states needed, with triggers for each.
-3. **State-by-state guidance** — what each looks like, says, and allows.
-4. **Transition logic** — how the user moves between states.
-5. **Missing states** — states absent from the design that should exist (often the highest-value part of the output).
-6. **Implementation notes** — variants, naming, copy requirements, what engineers need to build cleanly.
+1. **State summary:** what's being expanded and why.
+2. **State inventory:** the full set of states needed, with triggers for each.
+3. **State-by-state guidance:** what each looks like, says, and allows.
+4. **Transition logic:** how the user moves between states.
+5. **Missing states:** states absent from the design that should exist (often the highest-value part of the output).
+6. **Implementation notes:** variants, naming, copy requirements, what engineers need to build cleanly.
 
 If the user wants a review, focus on missing or under-specified states. If they want generation, expand into a complete state model buildable without guesswork.
 
@@ -105,6 +98,5 @@ Every interactive state needs keyboard access and visible focus. Loading and suc
 - Leave transitions undefined, or forget partial and stale data
 - Stop at visuals without behavior
 
----
 
 Expand the UI until it tells the truth about the product. The polished frame is only the cover; the real skill is designing the chapters, the footnotes, and the odd page where the printer jammed.

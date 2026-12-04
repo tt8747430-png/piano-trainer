@@ -1,16 +1,8 @@
----
-name: spacing-audit
-description: Use in piano-trainer to check a canvas board's or a screen's padding, gaps and margins against the 4/8 scale, list every off-grid value with its nearest step, and snap them, the list in the report; when spacing looks uneven or the owner mentions weird paddings.
----
+# Spacing audit
 
-# Spacing Audit
-
-Check a layout against a 4/8pt spacing scale, report every value that is off the grid, and snap it to the nearest correct step. The goal is consistent, predictable rhythm that is easy to hand off and maintain.
+Check a layout against a 4/8pt spacing scale, report every value that is off the grid, and snap it to the nearest correct step. The goal is consistent, predictable rhythm that is easy to hand off and maintain. How far apart groups stand (the ratios between gaps) is `edge-lines/references/laws.md`, Spacing; this file holds the scale and the snapping.
 
 ## On our canvas
-
-This skill was written for Figma. How it maps to the owner's Design canvas, and the rules every design skill
-keeps there, are in [on-our-canvas](../redesigning-a-screen/references/on-our-canvas.md): read it first.
 
 - **Not ours to snap:** the browser's default button padding (1px 6px), the phone frame's status bar, and the 2px
   inside a segmented row (the hairline between segments, concentric with their corners).

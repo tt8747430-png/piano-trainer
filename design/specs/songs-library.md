@@ -119,7 +119,7 @@ the table's last row.
 
 ## Canvas 124 (2026-11-11): every row shows its music; one library shape, 44 targets
 
-Owner: "all the pages … all components … fully functional designs"; scan-first: "a picture where a thing is
+Owner: "all the pages … all components … fully functional designs"; seven-questions' Scan first: "a picture where a thing is
 referenced". The one library shape (Songs, Progressions, Accompaniment, Exercises) changed for all four.
 
 - **A song's row shows its first notes** on a white page (its incipit), in place of a coloured key letter; the key is

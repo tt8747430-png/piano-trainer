@@ -2,8 +2,7 @@
 
 The owner pasted these transcripts on 2026-11-07. They are read as data, and only what fits a calm music-learning app is
 kept here. Sponsor reads (Mobbin, Relume, Lovable, UX Peak Plus) and sales pitches are left out. `DESIGN.md`,
-`CLAUDE.md` and the owner's rulings win; where a video argues against one of them, the conflict is listed at the end
-for the owner.
+`CLAUDE.md` and the owner's rulings win; the rulings the videos led to are at the end.
 
 ## Tim Gabe: why people trust products that look made with care
 
@@ -75,7 +74,7 @@ Three videos: "made with care", "the commodity ceiling", and the Undertone case 
 - **Smart defaults:** 70–90% of people never change a default, so a default reads as a recommendation. Pre-select the
   usual choice, and let the button say what will happen ("12 results").
 - **Never start at zero:** count what the learner has already done (goal gradient).
-- **Give before asking:** show real value before an account (reciprocity). Our accounts are already optional (ADR 0116).
+- **Give before asking:** show real value before an account (reciprocity). Our accounts are already optional (`CLAUDE.md`, Backend).
 - **What they build is theirs:** letting the learner make something before asking anything (the IKEA effect) fits our
   learners' own lessons and songs.
 - **Hierarchy:** the value outranks its label (591, not "Sales"). Use size, weight, colour and an icon, not "label:
@@ -223,7 +222,7 @@ Four videos (the channel's sponsor code reads "sided").
 ## AI Labs: Benji Taylor's stageshow
 
 - **Taste is mostly small decisions, written down,** so the agent can follow them. `stageshow` is Benji Taylor's
-  process for landing-page demos, now installed.
+  process for landing-page demos.
 - **A screenshot on a landing page is too much to read; a generated demo is generic.** A demo is a stripped-down
   working copy of one screen:
   - three to seven real words, bars for the rest;
@@ -236,7 +235,7 @@ Four videos (the channel's sponsor code reads "sided").
   and anything that jumps. Fix the worst first and film again. A check finds mistakes but not a boring idea, so watch
   it yourself.
 - **Feedback goes back into the skill,** so the next demo doesn't repeat the mistake.
-- For us: `stageshow` was removed (2026-12-03); it draws marketing pictures, not app screens. A picture of the app
+- For us: `stageshow` is not installed; it draws marketing pictures, not app screens. A picture of the app
   in Learn, Explore or the store is a shot of the real app.
 
 ## UX Peak: junior, mid, senior and staff (a list, then its filters)
@@ -321,9 +320,7 @@ make marketing video, not app screens, and some run large local models. The less
 - A skill that should run only when asked for gets `disable-model-invocation: true`.
 - Rules go stale and contradict each other; when a better model arrives, try removing instructions first.
 - Audit regularly: skills unused or overlapping, `CLAUDE.md` pointing to places that moved, rules that contradict.
-- Applied here: on 2026-11-07 ten installed skills were set to run only when called; on 2026-11-13 and 2026-12-03
-  the unused ones were removed and the overlapping ones merged (`animate`, `ui-craft`), the list in
-  `.claude/skills/SOURCES.md`.
+- Applied here: what is installed, merged and removed is in `.claude/skills/SOURCES.md`.
 
 (A data-structures video, sponsored by InsForge, has nothing for design and is not used.)
 
@@ -340,8 +337,7 @@ A tool for research, not a design lesson. Kept for how this repo's sessions fetc
 - **The owner's rule stands over the tool:** a site's bot check is never got around. Pass `proxy: "basic"` on
   every scrape (the default escalates to a stealth proxy on its own), never `stealth` or `enhanced`, and do not
   use it to reach a site that refused this session. A 403 through it is a refusal: stop, name the page as unread.
-- **Not used:** Interact (logins, clicking through flows) has no place in reading public help pages; installing
-  the CLI skill or adding an API key is the owner's decision.
+- **Not used:** Interact (logins, clicking through flows) has no place in reading public help pages.
 
 ## Kevin (AI and tech explainers): Matt Pocock's agent skills, v1.3 (transcript)
 
@@ -362,8 +358,6 @@ How the work is run, not how a screen looks. The repo already carries most of th
   and against the standards.
 - **Retro before the chat is cleared:** what the agent struggled with becomes a check where a machine can spot it,
   an instruction where it is a judgment; the owner picks which to keep (the feedback log is this).
-- **Installed 2026-11-09** at the owner's word: the v1.3 set (`.claude/skills/SOURCES.md`); the ticket skills (`implement-spec`,
-  `to-tickets`) were removed with the issue tracker they need.
 
 ## A UI-design channel: the seven things every good UI has (transcript, 2026-11-10)
 
@@ -383,8 +377,6 @@ The same components look paid-for or AI-made by seven things. Ask each of every 
 - **Motion from where the user acted:** a menu grows from its button, opens a little slower than it closes, a toast
   slides from the edge and stacks, a sheet follows the finger and settles. Short, eased out.
 
-Applied: the Chords page, canvas 96 (a chord symbol in capitals was wrong content; there was no motion).
-
 ## The same UI-design channel: "weirdly perfect" and "every UI concept" (transcripts, 2026-11-10)
 
 - **Edges:** a receipt is hard left and hard right, and only what nobody reads is centred. Every element on a
@@ -398,9 +390,8 @@ Applied: the Chords page, canvas 96 (a chord symbol in capitals was wrong conten
   font; headings at -2 to -3% tracking, 110-120% line height; one primary colour with its ramp, semantic colours
   for meaning; by night lighter cards, softer lines, dimmer chips; soft shadows, stronger for what floats; icons as
   tall as the line; buttons and fields with every state; feedback for every action; gradients under text on images.
-- The Figma files sent with them are binary; only their thumbnails could be seen here. `Swipe_Anims.fig` arrived cut
-  off and does not open.
-- Kept as the `scan-first` skill (and four lines in `seven-questions`). Applied: Chords, canvas 97.
+- The Figma files sent with them are binary; only their thumbnails could be seen here.
+- Kept as `seven-questions`, Scan first.
 
 ## The same UI-design channel: three tells you've never built a dashboard (transcript, 2026-11-10)
 
@@ -411,7 +402,7 @@ Applied: the Chords page, canvas 96 (a chord symbol in capitals was wrong conten
   at a time, never a modal of six bullets.
 - **The UI you cannot see:** tooltips, hover actions, copy chips, comment marks, announcements. Beginner dashboards
   miss tooltips above all.
-- Kept as `scan-first` questions 7 and 8. Applied: Chords canvas 99, tooltips on the icon-only controls.
+- Kept as `seven-questions`, Scan first 7 and 8.
 
 ## Tim Gabe: why people pay more for what looks human-made (transcript, 2026-11-10)
 
@@ -419,9 +410,9 @@ Applied: the Chords page, canvas 96 (a chord symbol in capitals was wrong conten
   "AI-made" cuts the effort people see. In health, finance and law, looking the part is trust.
 - Fine is the floor: nine in ten AI-built homepages fell into six looks; AI screens score on ease, not originality.
 - Decide what premium means to the buyer before any prompt; feed real references and designers' rule files
-  (Emil Kowalski, Jakub Krehel, ibelick, all installed here); add one thing only you could have. The website is the
+  (Emil Kowalski, Jakub Krehel, ibelick, all in `ui-craft`); add one thing only you could have. The website is the
   product's first preview, built from the product's own parts (Undertone, GameBlazers).
-- Kept as the opening of `seven-questions`. The earlier Tim Gabe lessons above already hold "premium, one decision".
+- Kept in `redesigning-a-screen`, Premium, with the earlier Tim Gabe lessons above ("premium, one decision").
 
 The seven-things video came again with these; it is the `seven-questions` skill.
 
@@ -442,7 +433,7 @@ Read as data. Punit Chawla, "New UX/UI trends" (Muzli, 2026-07-30); Nurkhon, "Wh
   402 and 1710, but a screen must hold at every width between them (the 48rem panes and the sidebar's fold decide it).
 - **Design engineering is our port:** the prototype is built in code and handed over as a finished component with every
   state; a design in a drawing shows only the states someone drew, code must hold them all (Nurkhon; Koch's "polish,
-  the final 10%"). Kept: the canvas is code, and `state-expander` draws every state before a port.
+  the final 10%"). Kept: the canvas is code, and every state is drawn before a port ([states](states.md)).
 - **No new "morphisms":** disco, metal, squircle and the rest are textures of skeuomorphism, not styles; a texture
   fits only where it means something for the product (Malewicz). Ours stays paper and ink; nothing is added for trend.
 - **DESIGN.md:** tokens named by role (`primary`, `surface`, `text-muted`), never by look; each with its intent, its
@@ -456,6 +447,3 @@ Read as data. Punit Chawla, "New UX/UI trends" (Muzli, 2026-07-30); Nurkhon, "Wh
   first". Only what can't be undone, or reaches other people, still asks. The port is `design/specs/undo-and-loss.md`.
 - **A loss is shown as a loss** (owner: "i don't like your rejection"): UX Peak's loss framing is adopted, kept true:
   the learner's own things named, the way out naming its cost, never an invented countdown or scarcity.
-- **Shadows for depth: yes** (owner, 2026-11-07, "yes to shadows"). A card is a lighter surface on a darker sand
-  panel with a small layered shadow (a 1px ring at 5%, a 1–2px shadow, a soft 10px one); progress and slider tracks are
-  inset. Drawn on the Player canvas (v148); `DESIGN.md` changes when it is built.

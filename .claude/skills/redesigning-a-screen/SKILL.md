@@ -1,6 +1,6 @@
 ---
 name: redesigning-a-screen
-description: Use in piano-trainer when the owner asks to refactor, redesign, simplify or "make ideal" a screen, its toolbar or its settings (the Player, Songs, a song's page, the editor, Practice, Learn, Profile, Settings), says a screen is cluttered, asks what still has to be ported from a design to the app, or sends a design video or outside skill to learn from.
+description: Use in piano-trainer when a screen, its toolbar or its settings is designed, redesigned, simplified or made "ideal" on the canvas; when the owner says a screen is cluttered, asks what is missing or still to be ported, or sends a design video or outside skill; when a board lacks its phone or laptop size, or its generator has grown hard to read.
 ---
 
 # Redesigning a screen
@@ -13,6 +13,19 @@ with every reaction; a spec records each ruling in the owner's words, so nothing
 audited against the canvas and ported one item per commit. Read `owner-way` first; this skill is its loop for a
 whole screen. `CLAUDE.md` still binds every change.
 
+Its parts, each read when its moment comes:
+
+| Moment | Read |
+| ------ | ---- |
+| A screen or flow designed or judged as a whole | [screen-design](references/screen-design.md): the stance, the Screen Contract, discovery, the state matrix, the working board, the final QA |
+| Every state a screen really has; before a port | [states](references/states.md) |
+| One size drawn, the other missing or drifting | [phone-from-laptop](references/phone-from-laptop.md) |
+| A generator grown hard to read, or "tidy the canvas" | [board-cleanup](references/board-cleanup.md) |
+| A skill written for Figma, on this canvas | [on-our-canvas](references/on-our-canvas.md) |
+| Before step 5 of the loop, and a new video or outside skill | [lessons-from-videos](references/lessons-from-videos.md) |
+| The words | `ux-writing` |
+| Before a publish or a port | `seven-questions`, `edge-lines`, `interface-review`, `design-consistency` |
+
 ## Premium, one decision, a change every time
 
 From Tim Gabe's "Why People Trust Products That Look Made With Care": people trust what looks made with care, and
@@ -20,13 +33,18 @@ care shows in a hundred small things done the same way.
 
 - **Decide what premium means for the area,** once, in the spec's first lines: the reference app it should stand
   beside (`owner-way`'s table) and the three qualities that make that app feel finished, seen in its screenshots.
+  Fine is the floor, so it says nothing about care (Tim Gabe, "why people pay more for what looks human-made",
+  transcript, 2026-11-10): say what premium and trustworthy mean to this learner (here: calm, warm, a real
+  musician's instrument), feed real references, not adjectives, and name the one decision on the screen that only
+  Piano Trainer would have made (the hands at the keys, the chord tones in their paints, a staff written as an
+  engraver would).
 - **Look at the screen first,** both sizes and both themes, before deciding anything.
 - **Name one decision per turn and make it bold:** the change that most improves how the screen works or looks
   (a toolbar gone, settings regrouped, a library rebuilt), never a padding tweak dressed up as a round. Say it in one
   line at the top of the report.
 - **Ship a change every turn:** a reaction always ends with a published canvas, never only a plan or a question.
   The one exception: after two rejections of the same part, numbered questions with a recommendation each come first
-  (owner, v80), and only the look that talk cannot settle is drawn, side by side.
+  (in a loop, decided instead), and only the look that talk cannot settle is drawn, side by side.
 
 ## The loop
 
@@ -54,9 +72,7 @@ care shows in a hundred small things done the same way.
    new file only for an area that has none, never a second spec for one area and never a folder per round. Top: **The rulings as they stand**, one bullet each, the owner's words
    quoted, the decision, its references. No history below it: when a later ruling replaces a line, the old line is deleted in the
    same edit (git keeps it).
-5. **Canvas, in the four phases** (sketch in the spec, wireframe, mockup, prototype; `owner-way/references/ui-and-mockups.md`, Building a screen, 4)**:** one canvas holds every place (owner, v15): the area is a page of The ideal Piano Trainer, built by
-   `design/canvas/index.py`, its rows the phone boards, their Night boards, the laptop boards and theirs (canvas
-   100–101). A place drawn elsewhere is merged in. Phone and laptop, drawn from
+5. **Canvas, in the four phases** (sketch in the spec, wireframe, mockup, prototype; `owner-way/references/ui-and-mockups.md`, Building a screen, 4)**:** on the one canvas, the area a page of it (`owner-way/references/ui-and-mockups.md`, What a mockup is). A place drawn elsewhere is merged in. Phone and laptop, drawn from
    the screenshots of step 2 with the real songs and the exact labels, every panel and page reachable and working
    (taps, sounds, filters). It may leave the app's design system where the owner asks for the ideal design. Publish
    to the canvas's one URL each time. A vague complaint ("cluttered", "the filters are weird") is answered by the audit and
@@ -75,20 +91,18 @@ care shows in a hundred small things done the same way.
 
 ## The owner's taste, held across screens
 
+The rules every screen keeps (musician's names, no explanation line under a control, the whole screen drawn, one way
+to each action) are in `owner-way/references/ui-and-mockups.md`; one home per setting, Undo for what can be undone and
+a loss named truly are in `CLAUDE.md`, Rules that span areas. These hold across screens as well:
+
 | Rule | Example ruling |
 | ---- | -------------- |
-| Professional musician's names, no invented phrases | Arrangement · Accompaniment, not "As written · From the chords"; Practice, not Pace |
-| No explanation line under a control | an ⓘ at most |
 | Fewer settings; one that shows or sounds no difference goes | no cursor, scroll, pedal, skin tone, recording or voicing settings |
-| One home per setting, a link row elsewhere | Keyboard: Connect a piano ›, All piano settings › |
 | No setting disables or hides another | each works in every mode |
 | A choice with its own list opens a page with Back (Flat) | Metronome sound ›, Pattern ›, Sort and filter |
 | Two exclusive choices are radio cards, each holding its own control | Arrangement (Level) or Accompaniment (Pattern) |
 | A collection is a library in the app's library shape | search; place chips on top; a Sort and filter page with its count on the button, removable chips and Show n; folders that fold with counts; Recently used and Favourites first; a heart, not a star |
-| A drawing is the whole screen, never a control alone | `owner-way/references/ui-and-mockups.md` |
-| Finger numbers on the keys only when the learner picks Fingers in Labels, never by default | canvas 151 |
-| Undo, not a question, for what can be undone | delete a pattern: gone at once, "Pattern deleted · Undo"; Empty Trash still asks |
-| A loss named as one, always true | "Your 12 songs live only on this phone" · Keep on this phone only |
+| Finger numbers on the keys only when the learner picks Fingers in Labels, never by default | the Labels setting |
 
 The small details (numbers, corners, icons, hit areas, motion) are `owner-way/references/craft-details.md`; check the
 canvas against it before each publish.
@@ -100,8 +114,8 @@ Before every publish, and again before a port is called done:
 0. **Check, then look.** Run the board's layout check (`design/canvas/checks/layout_check.js`, in the runtime test) in
    every state that changed, at phone and laptop: controls inside the screen's margin, a floating bar's gaps equal
    and its middle centred. Then open the whole-screen screenshots, never only a crop of the part changed, and look
-   at the edges, the floating bar and each open menu. A publish without both is the mistake that sent a button off
-   the screen's edge (R42 v81).
+   at the edges, the floating bar and each open menu. A publish without both is the mistake that once sent a button
+   off the screen's edge.
 
 1. **Walk every state** of what changed: rest, hover, focus, pressed, open, loading, empty, error, offline, a long
    title, phone and laptop, Day and Night, in English only (owner, 2026-11-16). Replay any motion at 10% speed (the browser's Animations panel).
@@ -109,7 +123,8 @@ Before every publish, and again before a port is called done:
    no smaller than on the laptop. There is no card in a card. A choice made in context is a bottom sheet; something
    new opens a page. Both empty states are drawn: the first run points at the main action, and no results says so,
    suggests and gives a way out.
-3. **Answer the seven questions and scan first** (`seven-questions`, `scan-first`), one line each in the report.
+3. **Answer the seven questions and scan first** (`seven-questions`), one line each in the report, and run the lines
+   (`edge-lines`).
 4. **Check it against `owner-way/references/craft-details.md`:** still numbers, wrapping, plurals, concentric
    corners, optical centring, one icon set, 44px targets, one curve, nothing from scale 0.
 5. **Look as the most exacting designer you know would,** the one who screenshots the one wrong thing and sends it
@@ -118,8 +133,7 @@ Before every publish, and again before a port is called done:
    boxed (a screen shrunk into a card), flat (everything the same weight, nowhere for the eye to land), bland (the
    brief's look missing). Real songs and the app's labels where the eye goes; no empty corner, no void under a list.
 
-Findings, when asked for a review, are a table: severity (high: unusable or misleading; medium: noticeable; low:
-polish), place, before, after, why. Add one to three "considered but rejected" with the reason.
+Findings, when asked for a review, are `interface-review`'s table.
 
 ## Learning from videos and outside skills
 
@@ -149,48 +163,34 @@ source; installing one is the owner's decision.
 | An AI-coding channel: AI-built sites that look designed (transcript) | a design system not adjectives, proven components, named motion, named responsive layouts |
 | UX Peak: psychology, a product page's 15 mistakes, advanced tips (transcripts) | smart defaults, never start at zero, value over label, input by frequency, search that starts with help |
 | John (Meta engineer): shipping a vibe-coded app (transcript) | QA by breaking it, the non-functional list |
-| A UI-design channel: "weirdly perfect" and "every UI concept" (transcripts, Figma files seen as thumbnails only) | edges, differentiated content, pictures over words, states on every control, emphasis as a difference, no cards in cards; one font, tight headings, dark depth by lighter cards |
+| A UI-design channel: "weirdly perfect" and "every UI concept" (transcripts) | edges, differentiated content, pictures over words, states on every control, emphasis as a difference, no cards in cards; one font, tight headings, dark depth by lighter cards |
 | A UI-design channel: the seven things every good UI has (transcript) | the seven questions: focal point, spacing scale, weight and colour, one accent, real content, matching details, motion from where the user acted |
 | ibelick/ui-skills `baseline-ui` (MIT), now in `ui-craft` | empty states with one action, errors by the action, `dvh`, motion limits |
 | jakubkrehel/make-interfaces-feel-better (MIT), now in `ui-craft` | corners, optical alignment, icons, hit areas, 10% review, findings table |
 | emilkowalski/skills `emil-design-eng`, `ui-cheatsheet` (MIT), now in `ui-craft` (motion in its `motion.md`) | whether to animate by frequency, durations, origin-aware popovers |
-| benjitaylor/skills `stageshow` (MIT) | the five ways a canvas fails, the exacting designer's look; the skill removed 2026-12-03, its lessons kept here |
-| benjitaylor/agentation (PolyForm Shield) | removed 2026-11-13; the owner's screenshots do its job |
+| benjitaylor/skills `stageshow` (MIT), not installed | the five ways a canvas fails, the exacting designer's look |
 | Articles: Chawla (trends), Nurkhon (design engineer), Malewicz (UI direction), Babich (DESIGN.md) | glass bars low-key, never hidden; every width between phone and laptop holds; components handed over with every state; tokens by role with when-not; no trend textures |
-| Nine design skills the owner pasted, written for Figma (source and licence not stated) | rewritten for the canvas and installed: `product-designer`, `screen-design`, `state-expander`, `phone-from-laptop`, `ux-writing`, `interface-review`, `spacing-audit`, `design-consistency`, `board-cleanup` |
-| A Firecrawl video and its scrape skill (transcript) | search then scrape for research when the connector is attached; `proxy: "basic"`, never past a bot check; Interact not used |
+| Nine design skills the owner pasted, written for Figma (source and licence not stated) | rewritten for the canvas: `ux-writing`, `interface-review`, `design-consistency` (with its spacing audit), and this skill's screen-design, states, phone-from-laptop and board-cleanup (`.claude/skills/SOURCES.md`) |
+| A Firecrawl video and its scrape skill (transcript) | search then scrape for research; `proxy: "basic"`, never past a bot check; Interact not used |
 | Kevin: Matt Pocock's agent skills v1.3 (transcript) | grill the owner on the open decisions after two rejections of a part, recommendation with each; variants side by side for what talk cannot settle; retro into checks |
-
-## The detail skills
-
-Each is one job inside the loop, rewritten from a Figma skill for this canvas; `CLAUDE.md` lists when each loads.
-The measurements they cite are in `design/canvas/checks/` (its `README.md` says how to run one).
-
-- Before drawing: `product-designer` (the stance), `screen-design` (the Screen Contract, discovery, the state
-  matrix), `state-expander` (what nobody has drawn).
-- While drawing: `phone-from-laptop` (the pair of boards), `ux-writing` (the words).
-- Before a publish or a port: `interface-review` (one ranked table), `spacing-audit`, `design-consistency`.
-- When the generator has grown: `board-cleanup`.
-
-A pasted skill with no words from the owner is run as a read-only review of the board in hand; "fix" or "implement
-all" builds every finding in one turn.
 
 ## Reporting
 
-In a loop there is no report and no end of turn (`owner-way`, Reporting): one line per item, then the next item.
-Outside a loop: answer first, in the owner's words for things. Then what changed (bullets), the checks run, the canvas link and
-version, the push state, and the open questions numbered, each with your recommendation, already drawn; in a loop or
-autonomous mode no questions, only what was decided. A question
-the owner answers with a question gets the facts from the code, the choices, and one recommendation.
+In a loop there is no report and no end of turn (`owner-way`, Reporting): one line per item, then the next item; what
+any reference here calls a report is that one line. Outside a loop: answer first, in the owner's words for things.
+Then what changed (bullets), the checks run, the canvas link and version, the push state, and the open questions
+numbered, each with your recommendation, already drawn. A question the owner answers with a question gets the facts
+from the code, the choices, and one recommendation.
 
 ## The canvas tools
 
 The one canvas's generator is `design/canvas/`: `index.py` lists every page and board, one Python file per
-area writes its phone and laptop boards from the same parts and state, and the r39 kit (`kit.py`: `GROUP`,
-`BSHEET`, `POPOVER`, `SEGC`, `TOGGLE`, `CARD`; `calm_kit.py`: `PAGE`, `SHEET`, `INK`, `SOFT`, `FILL`, `LINE`,
-`ACCENT`, `SHADOW`) holds the shared helpers and colours. `checks/` measures a board in the real runtime and
-`checks/run.mjs` taps through it and shoots it (`checks/README.md`). A new area is a new file and a new page in
-`index.py`, drawn from that area's screenshots with the kit; never a new canvas.
+area writes its phone and laptop boards from the same parts and state, and the kit (`kit.py`: `GROUP`,
+`BSHEET`, `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`; `calm_kit.py`: `PAGE`, `SHEET`, `INK`, `SOFT`,
+`FILL`, `LINE`, `LINK`, `ACCENT`, `SHADOW`) holds the shared helpers and colours. `checks/` measures a board in the
+real runtime, `checks/run.mjs` taps through it and shoots it, and `checks/regress.py` runs after every rebuild
+(`checks/README.md`). A new area is a new file and a new page in `index.py`, drawn from that area's screenshots with
+the kit; never a new canvas.
 
 ## Common mistakes
 

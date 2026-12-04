@@ -1,9 +1,14 @@
 ---
 name: design-consistency
-description: Use in piano-trainer to find where a canvas board or an app screen breaks its own system (colours, type, spacing, radii, shadows, hand-copied kit parts), with the value measured and the value expected for each finding; before a port, or when the owner says parts of a screen do not match.
+description: Use in piano-trainer before a port, when the owner says parts of a screen do not match, when spacing looks uneven or the owner mentions weird paddings, or a board or screen may break its own system.
 ---
 
+**In a loop** (`owner-way`, Loops and refactors): what this skill calls a report is one line inside the turn, and the next item starts with the next tool call; it never ends the turn and never becomes a closing report.
+
 # Design consistency
+
+Spacing is measured and snapped by [the spacing audit](references/spacing-audit.md): the 4/8 scale, every off-grid
+value with its nearest step, fixed in the same turn.
 
 ## On our canvas
 
@@ -92,7 +97,7 @@ Check:
 - Vertical rhythm
 - Horizontal rhythm
 
-Compare observed values against the existing spacing scale.
+Compare observed values against the existing spacing scale, as [the spacing audit](references/spacing-audit.md) does.
 
 Flag:
 
@@ -179,7 +184,7 @@ Flag:
 
 ## Analysis process
 
-### Step 1 — Understand the system
+### Step 1: Understand the system
 
 There are two, and the report says which one each finding is against:
 
@@ -190,14 +195,14 @@ There are two, and the report says which one each finding is against:
 A canvas may leave the app's system on purpose (the owner asked for the ideal design). Then canvas against app is
 "cannot verify" until the port maps each value to a token; never a violation.
 
-### Step 2 — Inspect the target
+### Step 2: Inspect the target
 
 Run `design/canvas/checks/system_measure.js` on the board at rest and with each sheet open. It returns the
 distinct text colours, backgrounds, radii (each with the height of the element that carries it), shadows and
-weights, with counts. Add `spacing_measure.js` for spacing and `review_measure.js` for font sizes. Read the
+weights, with counts. Add the spacing audit's `spacing_measure.js` for spacing and `review_measure.js` for font sizes. Read the
 generator only to find where a measured value comes from.
 
-### Step 3 — Compare against the system
+### Step 3: Compare against the system
 
 For every relevant property, classify it as:
 
@@ -206,7 +211,7 @@ For every relevant property, classify it as:
 - Major violation
 - Unknown / cannot verify
 
-### Step 4 — Collect evidence
+### Step 4: Collect evidence
 
 Every important finding should include:
 
@@ -220,26 +225,26 @@ Every important finding should include:
 
 Never invent expected values.
 
-### Step 5 — Prioritize violations
+### Step 5: Prioritize violations
 
 Use:
 
-**P0 — Critical**
+**P0, Critical**
 - Product-wide system violation
 - Major accessibility or brand issue
 - Incorrect component behavior affecting important flows
 
-**P1 — High**
+**P1, High**
 - Frequently repeated inconsistency
 - Incorrect component or token usage
 - Significant visual-system deviation
 
-**P2 — Medium**
+**P2, Medium**
 - Local inconsistency
 - One-off hardcoded value
 - Moderate visual mismatch
 
-**P3 — Low**
+**P3, Low**
 - Minor polish issue
 - Small naming or visual deviation
 - Low-impact cleanup
@@ -275,7 +280,7 @@ Use actual findings instead of example numbers.
 For each violation:
 
 ```text
-### P1 — Wrong button color
+### P1: Wrong button color
 
 Element:
 Primary CTA / Checkout
@@ -309,7 +314,7 @@ Provide a summary table:
 | Drifted copies | 8 | 1 | P1 | Review |
 | Hardcoded values | 42 | 6 | P2 | Review |
 | Radius | 12 | 1 | P3 | Minor |
-| Shadows | 9 | 0 | — | Consistent |
+| Shadows | 9 | 0 | none | Consistent |
 
 ## Design-system health score
 

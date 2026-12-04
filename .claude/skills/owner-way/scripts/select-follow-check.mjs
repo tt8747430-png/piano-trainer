@@ -1,5 +1,3 @@
-// FOLLOW=1: with Follow a MIDI arranger on and no instrument there, Play still plays the sheet.
-// The chord Play started from lets go of its ring; the selection follows the sounding chord and stays on the last on Stop.
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
 import { settle, clearOnboarding } from './settle.mjs'

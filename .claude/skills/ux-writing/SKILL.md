@@ -1,6 +1,6 @@
 ---
 name: ux-writing
-description: Use in piano-trainer when reviewing, rewriting, generating or harmonising the words on a canvas board or an app screen (labels, buttons, errors, empty states, toasts, settings), or when the owner says a label is unclear, asks what a button should say, or asks for a copy review.
+description: Use in piano-trainer when the words on a canvas board or an app screen are reviewed, rewritten, generated or harmonised, or the owner says a label is unclear, asks what a button should say, or asks for a copy review.
 ---
 
 # UX writing
@@ -138,8 +138,8 @@ Resolve the interaction or information problem before polishing the sentence. Do
 - Keep a stable voice while adapting tone to the stakes: encouraging for low-risk onboarding, neutral for routine actions, calm for errors, and explicit for sensitive decisions.
 - Prefer concrete words over idioms, humor, or fashionable abstractions. A musician's term is never jargon here: it
   always wins over a plain-language paraphrase, and an option is never explained in a line under it (`CLAUDE.md`,
-  owner, canvas 158: "Chromatically", never "in every key, up by half steps"). "Diatonic | Chromatic",
-  not "In the key | Chromatic" (owner, canvas 109). Choices side by side are the same kind of word.
+  owner: "Chromatically", never "in every key, up by half steps"). "Diatonic | Chromatic",
+  not "In the key | Chromatic" (owner). Choices side by side are the same kind of word.
 - Use active constructions, one instruction at a time, and parallel structures for comparable choices.
 - Follow locale conventions for capitalization, punctuation, dates, numbers, and units.
 - Translate meaning and intent, not word order.
@@ -147,7 +147,7 @@ Resolve the interaction or information problem before polishing the sentence. Do
 ### Actions, Forms, and Links
 
 - Start action labels with a precise verb and name the real outcome.
-- Repeat the consequence in destructive confirmations: use “Delete project”, not “Yes”.
+- Repeat the consequence in destructive confirmations: use "Delete project", not "Yes".
 - Keep recurring actions consistent unless behavior differs.
 - Make link text identify its destination or purpose.
 - Keep a visible label for every field; use placeholders only for examples or formats.
@@ -158,7 +158,7 @@ Resolve the interaction or information problem before polishing the sentence. Do
 
 - For errors, say what happened, what is affected, and what the reader can do next.
 - Distinguish correctable validation from system failures requiring retry, reconnection, waiting, or support.
-- Avoid blame, jokes, “Oops”, and generic “Something went wrong” messages.
+- Avoid blame, jokes, "Oops", and generic "Something went wrong" messages.
 - Distinguish first use, no data, no results, filtered results, unavailable content, and loading failure.
 - Explain what belongs in an empty state and provide the most useful next action.
 - Distinguish saved, sent, uploaded, submitted, queued, processed, and published states.

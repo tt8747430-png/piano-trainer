@@ -2464,7 +2464,7 @@ owner's, typos fixed.
   pointer; rare actions sit low on the spectrum of explicitness, never on their own page; a first run is sequenced.
   Each report names the one decision only Piano Trainer would have made (Tim Gabe).
 - **Scan first (R42, two transcripts on edges and emphasis):** a value row shows its value grey at the default and in
-  ink once changed; every control has hover, pressed and focus. Kept as the `scan-first` skill, read with
+  ink once changed; every control has hover, pressed and focus. Kept as the `seven-questions` skill's Scan first, read with
   `seven-questions` on every screen.
 - **Every screen answers the seven questions (owner, R42: "check this"):** a video's seven things: one focal point, a
   spacing scale, hierarchy by weight and colour, one accent, real content, matching details, motion from where the
@@ -2860,7 +2860,7 @@ owner's, typos fixed.
   Chord player's sections stand 16 apart; on Intervals the interval's name sits 8 over the card it names and 24 under
   the keys (a heading nearer what it heads than what is above, edge-lines). Scales keeps 16 under its name, which is
   two picker pills, not a heading.
-- **Every gap on the scale (2026-11-17; `spacing-audit`):** a generator's 6, 10, 14 and 18 gaps go to 8, 12, 16 and 16
+- **Every gap on the scale (2026-11-17; `design-consistency`'s spacing audit):** a generator's 6, 10, 14 and 18 gaps go to 8, 12, 16 and 16
   (a chip's icon and word, Explore's saves, a public song's facts, the playlists' cards, the theme thumbnails, the Add
   row at 12, the song page's facts column, the Learn courses grid, the practice pages' left column). The 6 left in the
   boards is the drawn iPhone's status bar.
@@ -3187,7 +3187,7 @@ are reference only, but progressions are facts.
   content ends (alignment, HIG).
 - **A bar's word is 16 a side (2026-11-20):** the boards' bar pills are `padding: 0 16px`; the `bar` variant's default
   size is 16 a side (All songs' Select 77 wide).
-- **One laptop sub-page bar (2026-11-16; bars.md: "a title sits after Back"; scan-first 1):** a take, Edit progression,
+- **One laptop sub-page bar (2026-11-16; bars.md: "a title sits after Back"; seven-questions' Scan first 1):** a take, Edit progression,
   a pattern's New and Edit, Publish a pattern and A shared song have All songs' bar, Back then the title, and the
   column starts on the title's edge (`LCOL`). Archive, Trash and Groups too: Restore all, Empty Trash, Join with a link
   and New group stand in the bar beside the title, and Archive's and Trash's tables run to the bar's edge.
@@ -3361,7 +3361,7 @@ are reference only, but progressions are facts.
 - **One ⓘ on every board (2026-11-15):** an explanation is the 20 ⓘ glyph in a 44 target (`INFOB`), and tapped it opens
   one small card anchored under it: paper, 16 corners, a ring and the float's shadow, 300 wide, 15 text, closed by a
   tap outside (`INFOTIP`), as Material 3's rich tooltip and HIG's popover.
-- **Every icon-only control names itself on a pointer (2026-11-16; scan-first 8; HIG help tags, Material 3 plain
+- **Every icon-only control names itself on a pointer (2026-11-16; seven-questions' Scan first 8; HIG help tags, Material 3 plain
   tooltips):** each button or link that holds an icon and no words has its label as a tooltip, in the one style the
   Chords page set (ink pill, 12px, after 500ms, none while a layer is open), on every board (`tips.py`). Piano keys and
   beat cells hold no icon and get none.
@@ -3477,7 +3477,7 @@ are reference only, but progressions are facts.
   motion.
 - **Favourites speaks as every folder (2026-11-17; one word per state):** an empty Favourites reads "Empty", its line
   from the folders' own ("Empty", "2 songs").
-- **No See all over nothing (2026-11-17; scan-first 8):** an empty Practice history offers no See all; it shows once a
+- **No See all over nothing (2026-11-17; seven-questions' Scan first 8):** an empty Practice history offers no See all; it shows once a
   run is kept. Achievements keeps its See all, its page listing what can be earned.
 - **A footnote says a consequence, never a note to the designer (2026-11-16):** a shared folder's Stop sharing ends on
   "Members can open these songs and save a copy of each", what sharing gives others; who sees a button, or a rule for
@@ -3652,7 +3652,7 @@ are reference only, but progressions are facts.
   "Вернуться к уровню"), as a course's last lesson says "Back to the course".
 - **A lesson's ways on lead somewhere (2026-11-16):** Previous lesson, Next lesson, "After: 6 · Half steps…" and Read
   first each open a lesson. The editing properties (Written in, Read first, Level, Chapter) reach 44, as every chip.
-- **A lesson says its pattern once in words (2026-11-16; scan-first 3, a picture does the reading):** the paragraph says
+- **A lesson says its pattern once in words (2026-11-16; seven-questions' Scan first 3, a picture does the reading):** the paragraph says
   "the same pattern of whole and half steps" and leaves the steps to the keys and the summary.
 - **A lesson's keys name only their key, and follow its chips (2026-11-16):** the label is the key alone and the keys
   light the chosen scale, G to G with F♯, F to F with B♭.
@@ -3696,9 +3696,9 @@ are reference only, but progressions are facts.
 - **Deleting the learner's own is one command, its Undo in order (2026-11-20; ADR 0053):** `deleteOwn`
   (`widgets/curriculum/model/delete-own.ts`) deletes lessons and courses, forgets the lessons' progress and returns one
   Undo that restores in reverse order.
-- **Your lessons' rows keep one edge in Select (2026-11-20; `scan-first` 1):** the fold's margin in Select is 12 on a
+- **Your lessons' rows keep one edge in Select (2026-11-20; `seven-questions`, Scan first 1):** the fold's margin in Select is 12 on a
   phone and 4 on a laptop, so every picture and name stands on one edge.
-- **A table's head stands over its column (2026-11-20; `scan-first` 1, edges; LearnYoursLaptop):** a head's indent is on
+- **A table's head stands over its column (2026-11-20; `seven-questions`, Scan first 1, edges; LearnYoursLaptop):** a head's indent is on
   the word (`headPad` on an inner span), never on the column, so each head stands over its values.
 - **One Add row (2026-11-16):** the kit's `ADDROW`, the last row of what it adds to, a plus in a soft circle in the rows'
   picture column, the words in the link colour (on the timeline the circle is a node of it); `ADDCARD` holds it alone
@@ -3888,7 +3888,7 @@ are reference only, but progressions are facts.
 - **A progression's page, held against piano-chords-and-scales-app (2026-11-16, `024`):** a passing chord is the same
   playable row as the walks above it (the honey play at its start, its name, one line; it plays in place, so no
   chevron); Open in the Chord player is a row of its own, not under “Songs with this progression”.
-- **A progression's row wears its chords as a picture (2026-11-16, scan-first 3):** the row's tile draws each chord as a
+- **A progression's row wears its chords as a picture (2026-11-16, seven-questions' Scan first 3):** the row's tile draws each chord as a
   column in its role's paint (Tonic peach, Predominant sky, Dominant sage), the progression page's tiles in small, phone
   and laptop; Search's result for a progression wears the same picture; the Progressions page keeps its numerals.
 - **Edit progression on a laptop is one column, in the phone's order (2026-11-16):** one 704 column at the title's edge:
@@ -4045,7 +4045,7 @@ are reference only, but progressions are facts.
   as near the group above as its own (Sort and filter's Sort by and each filter's name, Join with a link's Invite link,
   the Chord player's settings groups, a section's Main, each time through, a chord's Suggested chords, New course's
   Cover, Rename's Name). Titled menus (Play as, Play over, What it plays) keep their caption's own margin.
-- **Every icon-only control names itself on hover (2026-11-17; `scan-first` 8):** every icon-only button has one tooltip
+- **Every icon-only control names itself on hover (2026-11-17; `seven-questions`, Scan first 8):** every icon-only button has one tooltip
   (the library's floating + says New), never two.
 - **Every sheet, dialog and the search palette is `aria-modal` (2026-11-18, WCAG 4.1.2):** a modal layer says so, so a
   screen reader stays inside it and the lines tool measures only the open layer.
@@ -4156,7 +4156,7 @@ are reference only, but progressions are facts.
   - **A song's chords:** one row, a six-column grid across the column.
 - **Running text at most 65ch on a laptop (loop round 43; craft-details, Text):** a lesson's paragraphs, a level's
   description and a pattern's or progression's note stop at 65ch; the figures beside them keep the column's full width.
-- **A table's headers stand over their columns (loop round 43; scan-first 1):** the header row shares the rows' edges;
+- **A table's headers stand over their columns (loop round 43; seven-questions' Scan first 1):** the header row shares the rows' edges;
   each header starts on its column's first letter.
 - **The laptop Player's views wear the Play · Edit switch's shape (2026-11-17; similarity):** Sheet, Diagrams, Grid,
   Lyrics take `MODESW`'s values: 44 high, hugging the word, 15 on 600 in ink, off 500 in soft ink.
@@ -4206,7 +4206,7 @@ are reference only, but progressions are facts.
 
 ### Pages
 
-- **Continue shows the level's progress on a phone too (2026-11-18; scan-first 3; goal-gradient):** both sizes draw one
+- **Continue shows the level's progress on a phone too (2026-11-18; seven-questions' Scan first 3; goal-gradient):** both sizes draw one
   `CONTBAR` (6 high, METER's track, the one FILL).
 - **Continue opens its lesson (2026-11-18):** the Continue card's round button opens the lesson.
 - **Archive and Trash hold only their own empty state (2026-11-18):** no "Empty folder" state.
@@ -4218,7 +4218,7 @@ are reference only, but progressions are facts.
   (Beginner, Intermediate); the Courses page keeps the shelf headings.
 - **A course's songs stand on its lessons' grid (loop round 67; NN/g):** on a laptop the guided songs stand bare on the
   lessons' four columns, their pictures 44 as the lessons' marks; the phone keeps its grouped list.
-- **A lesson's steps stand on its column (loop round 67; scan-first 1):** the numbers sit on the column's edge in a 24
+- **A lesson's steps stand on its column (loop round 67; seven-questions' Scan first 1):** the numbers sit on the column's edge in a 24
   column of their own, a wrapped step hanging under its words (phone, laptop and the editor's Steps block).
 - **A section's own name stands on the paper (loop round 67; NN/g):** "2× Verse · bars 1–16" stands on the paper on the
   column's edge, 8 under the bar and 24 above Chords, never in a lone card (phone, laptop and the song settings' section
@@ -4287,7 +4287,7 @@ are reference only, but progressions are facts.
   the palette; the page drawn under it is Learn, its chapter rows carrying the lesson's marks (a tick on sage done, 7 on
   honey "7 of 18" in progress, 8 and 9 on sand next). The page drawn under the app's layers stacks Learn's Continue card
   over the level's lessons.
-- **Search's rows wear their pictures (loop rounds 41, 42 and 62; scan-first 3):** every row, suggestion or result, is
+- **Search's rows wear their pictures (loop rounds 41, 42 and 62; seven-questions' Scan first 3):** every row, suggestion or result, is
   60 tall with its 36px picture at its head (a song's incipit, a lesson's white circle, a folder's stack, a course's or
   a Practice page's tile, a chord or scale the tile of the page it opens on), its title semibold, its line under it
   saying where it lives ("Continue · Lesson 1 of 11", "Practice · Theory") and a chevron. The lesson count is one helper
@@ -4322,7 +4322,7 @@ are reference only, but progressions are facts.
 - **The Profile's tiles even (loop round 60, 2026-11-16):** each icon sits at the right of its figure and the label is
   one line under it, phone and laptop.
 - **The three tiles all answer (loop round 46, 2026-11-16; 2026-11-18, against Noji's Activity):** Day streak opens its
-  page, Practice time Practice history, Songs learned All songs; alike things act alike (scan-first 4).
+  page, Practice time Practice history, Songs learned All songs; alike things act alike (seven-questions' Scan first 4).
 - **The figures add up (loop round 48, 2026-11-16):** the Practice time tile is never less than the week's minutes (over
   38 days, 12 h 40 min in the records; the tile, which must fit a 393 phone, says 12 h). Best accuracy reads 94%, as
   every other percentage.
@@ -4515,7 +4515,7 @@ are reference only, but progressions are facts.
 
 - **No welcome on arrival; a first visit points at Start; Sign in says why (owner, 2026-11-22: "make proper sign in
   screen and make this popup welcome not no annoying, and make proper and intentional highlighting of the right action …
-  or do we need really such thing"; Apple HIG, Onboarding; scan-first 8):** no welcome dialog. The language follows the
+  or do we need really such thing"; Apple HIG, Onboarding; seven-questions' Scan first 8):** no welcome dialog. The language follows the
   device and is Settings' Language; Sign in is Profile's and the sidebar account row's; starting is Learn's first card.
   While nothing is learned, Continue reads Start · Foundations and its act is the honey pill Start with its book, the
   screen's one honey act, and the floating + steps back to the paper (a white 56 with its hairline); once a lesson is

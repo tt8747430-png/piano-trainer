@@ -80,7 +80,7 @@ fixed:
 
 Left as they are, and why:
 
-- The 2px inside a segmented track: the hairline the spacing-audit skill exempts.
+- The 2px inside a segmented track: the hairline design-consistency's spacing audit exempts.
 - The browser's default button padding (Share, More).
 - The score's own engraving margins.
 - Content targets, still open: the beat strip's cells (36), the lyrics' chord names (25 by 21) and Played through's

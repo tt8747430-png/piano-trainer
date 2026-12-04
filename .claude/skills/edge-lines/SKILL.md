@@ -1,13 +1,13 @@
 ---
 name: edge-lines
-description: Use in piano-trainer on every screen or canvas board before a publish or port, and whenever the owner draws lines or boxes over a screenshot, says a card "feels wrong", spacing "feels too big" or "empty", things are "wrong aligned", or a page has "two focus points". Draws the screen's edges and gaps as the owner marks them, and judges grouping, cards, focus and floating actions by the laws of perception.
+description: Use in piano-trainer on every screen or canvas board before a publish or port, and whenever the owner draws lines or boxes over a screenshot, says a card "feels wrong", spacing "feels too big" or "empty", things are "wrong aligned", or a page has "two focus points".
 ---
 
 # Edge lines
 
 The owner checks a screen by drawing on it: lines down the left edges, across the tops, between blocks, boxes round
 what feels wrong. This skill does the same, measured, then names the law each mark breaks and fixes it the same turn
-(`owner-way`: fix what you notice). It runs with `seven-questions` and `scan-first`, never instead of them.
+(`owner-way`: fix what you notice). It runs with `seven-questions` (the seven and Scan first), never instead of them.
 
 The laws, their sources and what they ask here: [references/laws.md](references/laws.md). Read it once a session.
 

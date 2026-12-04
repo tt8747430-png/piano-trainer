@@ -78,7 +78,7 @@ ChordsLaptop. Generator: `design/canvas/chords.py` (run by `build.py`, last).
   - **Not drawn:** Russian (not needed now, owner); keys played on a connected keyboard lighting the piano.
 
 - **Canvas Version 94: the states nobody had drawn.** Owner: "continue with missing states". Found with
-  `state-expander`, each said in the app's own words where it has them (`common.midi`, `player.handsAtKeys`,
+  `redesigning-a-screen`'s states reference, each said in the app's own words where it has them (`common.midi`, `player.handsAtKeys`,
   `settings.piano`).
   - **The hands, in the piano's place:** "Getting the hands ready…" while they load; "The hands didn't load." with
     Try again and Show the keys; "This device can't draw the hands." with Show the keys (which turns on 2D keys).

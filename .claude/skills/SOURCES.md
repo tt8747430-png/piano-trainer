@@ -7,7 +7,7 @@ skills are user-level, installed by the cloud environment's setup script, not in
 
 ## The owner's own
 
-`owner-way`, `seven-questions`, `scan-first`, `edge-lines`, `redesigning-a-screen` (with
+`owner-way`, `seven-questions` (with Scan first), `edge-lines`, `redesigning-a-screen` (with
 [on-our-canvas](redesigning-a-screen/references/on-our-canvas.md), the canvas mapping the design skills below share).
 
 ## Pasted by the owner, rewritten for the canvas (2026-11-10)
@@ -16,17 +16,17 @@ Nine design skills the owner pasted into the session, written for Figma. Their s
 what was pasted; ask the owner before sharing them outside this repository. Each was rewritten for the Design canvas
 (the Figma mechanics replaced by the generator, the kit and the runtime checks) and keeps its own rules.
 
-| Skill                | Pasted as                                           |
-| -------------------- | --------------------------------------------------- |
-| `ux-writing`         | Balise UX Writing                                   |
-| `interface-review`   | Review the interface as one system                  |
-| `phone-from-laptop`  | Mobile From Desktop                                 |
-| `board-cleanup`      | Layer Cleanup                                       |
-| `product-designer`   | a senior UI/UX product designer role (macOS)        |
-| `spacing-audit`      | Spacing Audit                                       |
-| `state-expander`     | UI State Expander                                   |
-| `screen-design`      | iOS app design                                      |
-| `design-consistency` | Design System Consistency, AI Design System Checker |
+| Pasted as                                           | Now                                                                  |
+| --------------------------------------------------- | -------------------------------------------------------------------- |
+| Balise UX Writing                                   | `ux-writing`                                                         |
+| Review the interface as one system                  | `interface-review`                                                   |
+| Design System Consistency, AI Design System Checker | `design-consistency`                                                 |
+| Spacing Audit                                       | `design-consistency/references/spacing-audit.md`                     |
+| iOS app design                                      | `redesigning-a-screen/references/screen-design.md`                   |
+| a senior UI/UX product designer role (macOS)        | `redesigning-a-screen/references/screen-design.md`, The stance       |
+| UI State Expander                                   | `redesigning-a-screen/references/states.md`                          |
+| Mobile From Desktop                                 | `redesigning-a-screen/references/phone-from-laptop.md`               |
+| Layer Cleanup                                       | `redesigning-a-screen/references/board-cleanup.md`                   |
 
 ## From outside
 

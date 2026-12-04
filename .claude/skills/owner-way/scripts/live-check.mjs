@@ -1,4 +1,3 @@
-// Two copies of one shared chord sheet: one plays, the other should light the same chord; one saves, the other takes it.
 import { chromium } from 'playwright'
 import { settle, clearOnboarding } from './settle.mjs'
 const [base, link, out] = process.argv.slice(2)

@@ -67,7 +67,7 @@ Enforces an opinionated UI baseline to prevent AI-generated interface slop.
 - SHOULD use `truncate` or `line-clamp` for dense UI
 - NEVER modify `letter-spacing` (`tracking-*`) unless explicitly requested
 
-> **In this repo:** the boards tighten large titles -0.01em and a tempo's figures -0.03em; `seven-questions` (large headings tighten 2 to 3%) stands over this ban (`craft-details.md`).
+> **In this repo:** the boards tighten large titles -0.01em and a tempo's figures -0.03em; `edge-lines/references/laws.md` Type anatomy 10 stands over this ban (`craft-details.md`).
 
 ## Layout
 

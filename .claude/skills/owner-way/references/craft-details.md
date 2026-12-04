@@ -8,12 +8,8 @@ With Care": ibelick/ui-skills `baseline-ui` (MIT), jakubkrehel/make-interfaces-f
 `DESIGN.md` and the owner's rulings win where they differ; the differences are listed at the end. Read before any screen,
 beside `ui-and-mockups.md` and `impeccable`.
 
-## The video's three things, for us
-
-- **Decide what premium means:** a shipped sheet-music app (Flat, forScore, Chordify), calm paper and ink, one honey
-  control per screen.
-- **Name one decision** per round, and make it bold: a whole screen redesigned on a canvas, not a padding tweak.
-- **Look at the app first,** at 402 and 1710 (and the 393 check), both themes, before deciding anything (`testing.md`).
+What premium means here, one bold decision per round and looking at the app first are `redesigning-a-screen`'s
+(Premium).
 
 ## Details that compound
 
@@ -107,7 +103,7 @@ follow, not a trend to note; `DESIGN.md` and the rulings still win.
 - **Depth:** cards separate by their lighter paper and a 1px ring, never a shadow, as the boards draw them;
   shadows belong to what floats (`DESIGN.md`).
 - **Letter-spacing:** `ui-craft`'s baseline forbids changing it; the boards tighten large titles (-0.01em, a tempo's figures
-  -0.03em), and `seven-questions` (large headings tighten 2 to 3%) stands over the ban.
+  -0.03em), and `edge-lines/references/laws.md` Type anatomy 10 stands over the ban.
 - **Motion values:** `ui-craft`'s `motion/standards.md` and its craft files share one table (curves, durations, press
   0.97, reduced motion "gentler, not zero"). The app overrides four rows: its one curve is `--ease-out`
   `cubic-bezier(0.22, 1, 0.36, 1)` (`src/styles/theme.css`); sheets take about 450ms; buttons do not scale on press;
