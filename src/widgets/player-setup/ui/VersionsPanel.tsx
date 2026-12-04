@@ -59,9 +59,10 @@ export function VersionsPanel({
           return (
             <div
               key={row.id}
-              className={
-                place > 0 ? 'flex items-center border-t border-border' : 'flex items-center'
-              }
+              className={cn(
+                'flex items-center border-t',
+                place > 0 ? 'border-border' : 'border-transparent',
+              )}
             >
               <button
                 type="button"
