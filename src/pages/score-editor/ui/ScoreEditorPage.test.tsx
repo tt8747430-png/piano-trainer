@@ -3,7 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { pickMenu } from '@/shared/test/pickers'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { openGear, recordTake } from '@/app/testing/editor-gear'
+import { openMenu, recordTake } from '@/app/testing/editor-gear'
 import { renderApp } from '@/app/testing/render-app'
 import { VIEWS_STORAGE_KEY, VIEWS_VERSION } from '@/entities/views'
 import {
@@ -946,7 +946,7 @@ describe('the score editor', () => {
     const { midi: keyboard, piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
     await screen.findByRole('status')
     const before = songOf(piecesStore.getState())
-    await openGear(user, /^Score view/)
+    await openMenu(user, /^Score view/)
     act(() => keyboard.press(midi(60)))
     expect(songOf(piecesStore.getState())).toEqual(before)
   })
@@ -1029,7 +1029,7 @@ describe('the score editor', () => {
     const user = userEvent.setup()
     sizedAs(LANDSCAPE_PHONE)
     const { settingsStore } = await renderApp('/edit/my-1', { storage: withSong() })
-    const view = await openGear(user, /^Score view/)
+    const view = await openMenu(user, /^Score view/)
     expect(within(view).queryByRole('radio', { name: 'Left' })).not.toBeInTheDocument()
     expect(within(view).queryByRole('switch', { name: 'Every tool' })).not.toBeInTheDocument()
     expect(within(view).getAllByRole('switch').length).toBeGreaterThan(0)
@@ -1096,7 +1096,7 @@ describe('the score editor', () => {
   it('keeps Record a take in the note band, and the takes in the gear once there is one (R31-E)', async () => {
     const user = userEvent.setup()
     await renderApp('/edit/my-1', { storage: withSong() })
-    const gear = await openGear(user)
+    const gear = await openMenu(user)
     expect(within(gear).queryByRole('button', { name: /^Takes/ })).not.toBeInTheDocument()
     expect(within(gear).queryByRole('button', { name: 'Record a take' })).not.toBeInTheDocument()
     await user.keyboard('{Escape}')
@@ -1115,7 +1115,7 @@ describe('the score editor', () => {
       }),
     )
     await renderApp('/edit/my-1', { storage })
-    const sheet = await openGear(user, /^Transpose/)
+    const sheet = await openMenu(user, /^Transpose/)
     expect(sheet).toHaveTextContent('In the Player: +2 (A major)')
     expect(within(sheet).getByRole('button', { name: 'Transpose' })).toBeDisabled()
     await user.click(within(sheet).getByRole('button', { name: 'Use this' }))
@@ -1126,7 +1126,7 @@ describe('the score editor', () => {
   it('transposes the song from the Player’s one Transpose, the key and chords as asked, Undo taking it back (ADR 0115)', async () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
-    const sheet = await openGear(user, /^Transpose/)
+    const sheet = await openMenu(user, /^Transpose/)
     expect(within(sheet).getByRole('button', { name: 'Transpose' })).toBeDisabled()
     await user.click(within(sheet).getByRole('button', { name: 'Up a semitone' }))
     await user.click(within(sheet).getByRole('button', { name: 'Up a semitone' }))
@@ -1157,7 +1157,7 @@ describe('the score editor', () => {
   it('transposes the notes alone, the chord symbols kept, without Apply to chords (ADR 0115)', async () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
-    const sheet = await openGear(user, /^Transpose/)
+    const sheet = await openMenu(user, /^Transpose/)
     await user.click(within(sheet).getByRole('button', { name: 'Down a semitone' }))
     await user.click(within(sheet).getByRole('switch', { name: 'Transpose chord symbols' }))
     await user.click(within(sheet).getByRole('button', { name: 'Transpose' }))
@@ -1734,7 +1734,7 @@ describe('the score editor', () => {
     const { settingsStore } = await renderApp('/edit/my-1', {
       storage: withSong({ staves: [{ name: 'Voice', notes: EMPTY_TUNE }] }),
     })
-    const view = await openGear(user, /^Score view/)
+    const view = await openMenu(user, /^Score view/)
     expect(within(view).queryByRole('radiogroup', { name: 'Show the music as' })).toBeNull()
     expect(within(view).getByRole('radiogroup', { name: 'Layout' })).toBeInTheDocument()
     expect(document.querySelector('[data-slot="sheet-pill"]')).toBeNull()
@@ -1778,7 +1778,7 @@ describe('the score editor', () => {
     })
     expect(chordNames()).toContain(true)
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Melody · Bar 1/))
-    const view = await openGear(user, /^Score view/)
+    const view = await openMenu(user, /^Score view/)
     expect(within(view).queryByRole('switch', { name: 'Melody' })).toBeNull()
     await user.click(within(view).getByRole('switch', { name: 'Chord symbols' }))
     expect(settingsStore.getState().scoreView.chordNames).toBe(false)
@@ -2036,7 +2036,7 @@ describe('the score editor’s takes', () => {
     } = await renderApp('/edit/my-1', {
       storage: withSong(),
     })
-    const gear = await openGear(user)
+    const gear = await openMenu(user)
     expect(within(gear).queryByRole('button', { name: /^Takes/ })).not.toBeInTheDocument()
     await user.click(within(gear).getByRole('button', { name: 'Done' }))
     await user.click(screen.getByRole('button', { name: 'Play from here' }))
@@ -2058,7 +2058,7 @@ describe('the score editor’s takes', () => {
     await waitFor(() => expect(form).not.toBeInTheDocument())
     expect(router.state.location.search).toEqual({})
 
-    await user.click(within(await openGear(user)).getByRole('button', { name: /^Takes/ }))
+    await user.click(within(await openMenu(user)).getByRole('button', { name: /^Takes/ }))
     expect(await screen.findByRole('region', { name: 'Takes' })).toBeInTheDocument()
     expect(router.state.location.search).toEqual({ takes: true })
   })

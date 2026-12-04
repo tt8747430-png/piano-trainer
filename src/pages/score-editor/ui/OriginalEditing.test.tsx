@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { confirmAsked } from '@/shared/test/confirm'
 import { tickAndPublish } from '@/shared/test/publish'
-import { openGear } from '@/app/testing/editor-gear'
+import { openMenu } from '@/app/testing/editor-gear'
 import { renderApp } from '@/app/testing/render-app'
 import { isDegreePiece, isPiece, PIECES, pieceRecordBody, type ChartPiece } from '@/entities/piece'
 import { createFakeAuth, type AccountRole } from '@/shared/api/auth'
@@ -54,7 +54,7 @@ describe('an editor’s draft of a built-in song’s original (ADR 0116)', () =>
   it('is an editor’s alone: a learner edits their own version, with no draft', async () => {
     const user = userEvent.setup()
     await renderApp(`/edit/${SONG.id}`, { auth: await signedInAs('learner') })
-    const gear = await openGear(user)
+    const gear = await openMenu(user)
     expect(within(gear).queryByRole('button', { name: /^Publish/ })).not.toBeInTheDocument()
   })
 
@@ -65,13 +65,13 @@ describe('an editor’s draft of a built-in song’s original (ADR 0116)', () =>
       auth: await signedInAs('editor'),
       contentEditing: content,
     })
-    const gear = await openGear(user)
+    const gear = await openMenu(user)
     expect(within(gear).getByRole('button', { name: 'Publish…' })).toBeInTheDocument()
     expect(within(gear).queryByText(/not published/i)).not.toBeInTheDocument()
     await user.click(within(gear).getByRole('button', { name: 'Done' }))
 
     await writeChord(user, 'Dm7')
-    const again = await openGear(user)
+    const again = await openMenu(user)
     await within(again).findByText('Saved · not published', {}, { timeout: 3000 })
     const draft = await content.draft('piece', SONG.id)
     expect(JSON.stringify(draft.ok && draft.value?.body)).toContain('Dm7')
@@ -97,7 +97,7 @@ describe('an editor’s draft of a built-in song’s original (ADR 0116)', () =>
       auth: await signedInAs('editor'),
       contentEditing: content,
     })
-    const gear = await openGear(user)
+    const gear = await openMenu(user)
     expect(await within(gear).findByText('Not published')).toBeInTheDocument()
     await user.click(within(gear).getByRole('button', { name: 'Discard changes' }))
     const asked = await screen.findByRole('alertdialog')

@@ -1,8 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
 
-export async function openGear(user: UserEvent, ...rows: readonly RegExp[]): Promise<HTMLElement> {
-  await user.click(await screen.findByRole('button', { name: 'Score settings' }))
+export async function openMenu(user: UserEvent, ...rows: readonly RegExp[]): Promise<HTMLElement> {
+  await user.click(await screen.findByRole('button', { name: 'Menu' }))
   for (const row of rows)
     await user.click(
       await within(await screen.findByRole('dialog')).findByRole('button', { name: row }),
@@ -11,7 +11,6 @@ export async function openGear(user: UserEvent, ...rows: readonly RegExp[]): Pro
 }
 
 export async function recordTake(user: UserEvent): Promise<void> {
-  const [band] = await screen.findAllByRole('group', { name: 'What the caret is on' })
-  if (!band) throw new Error('the note band')
-  await user.click(within(band).getByRole('button', { name: 'Record a take' }))
+  const midi = await openMenu(user, /^MIDI keyboard/)
+  await user.click(within(midi).getByRole('button', { name: 'Record' }))
 }

@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { openGear } from '@/app/testing/editor-gear'
+import { openMenu } from '@/app/testing/editor-gear'
 import { renderApp } from '@/app/testing/render-app'
 import { PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
 import { createMemoryStorage } from '@/shared/lib'
@@ -85,7 +85,7 @@ describe('the editor’s Instruments (A40)', () => {
   it('solo, the eye, New instrument and Delete, the staves in the URL as the Player’s', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/edit/my-1', { storage: withSong() })
-    await openGear(user, /^Instruments/)
+    await openMenu(user, /^Instruments/)
     const list = await screen.findByRole('list', { name: 'Instruments' })
     expect(
       within(list)
