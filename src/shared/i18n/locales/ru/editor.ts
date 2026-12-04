@@ -61,6 +61,8 @@ export const editor: LocaleResources['editor'] = {
   reason: {
     nothingToUndo: 'нечего отменить',
     nothingToRedo: 'нечего повторить',
+    whileRecording: 'не во время записи',
+    nothingToPaste: 'ещё ничего не скопировано',
     leastZoom: 'уже самый мелкий масштаб',
     mostZoom: 'уже самый крупный масштаб',
     chooseNote: 'Сначала выделите одну или несколько нот.',
@@ -575,6 +577,7 @@ export const editor: LocaleResources['editor'] = {
   },
   shortcuts: {
     group: 'Редактор нот',
+    view: 'Вид',
     space: 'Пробел',
     play: 'Играть отсюда или остановить',
     value: 'Длительность (от целой до 1/64)',

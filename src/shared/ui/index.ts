@@ -213,6 +213,7 @@ export {
   BandTransport,
   GoToStartGlyph,
   PlayGlyph,
+  type TransportKeys,
 } from './Band'
 export { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './PhoneBand'
 export { PhonePage } from './PhonePage'

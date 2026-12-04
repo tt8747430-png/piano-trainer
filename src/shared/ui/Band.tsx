@@ -2,6 +2,7 @@ import { ChevronDown, History, Music, Pencil, Repeat, X } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@/shared/lib'
+import { keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
 import { MetronomeIcon } from './icons/MetronomeIcon'
 
 const REACH =
@@ -103,7 +104,14 @@ export function PlayGlyph({ playing, className }: { playing: boolean; className?
   )
 }
 
+export interface TransportKeys {
+  readonly start?: Combo
+  readonly play?: Combo
+  readonly loop?: Combo
+}
+
 export function BandTransport({
+  keys = {},
   playing,
   playLabel,
   canPlay = true,
@@ -131,14 +139,18 @@ export function BandTransport({
   loopLabel: string
   onLoop(): void
   children?: ReactNode
+  keys?: TransportKeys | undefined
 }) {
   const { t } = useTranslation('common')
+  const mac = useShortcutsPlatform()
+  const tip = (label: string, combo: Combo | undefined) =>
+    combo ? keyHint(label, combo, mac) : label
   return (
     <div role="toolbar" aria-label={t('transport')} className="flex shrink-0 items-center gap-2">
       <button
         type="button"
         aria-label={t('goToStart')}
-        title={t('goToStart')}
+        title={tip(t('goToStart'), keys.start)}
         disabled={!canPlay}
         onClick={onStart}
         className={cn(ROUND, 'bg-on-band text-band')}
@@ -149,7 +161,7 @@ export function BandTransport({
         <button
           type="button"
           aria-label={playLabel}
-          title={playLabel}
+          title={tip(playLabel, keys.play)}
           disabled={!canPlay}
           onClick={onPlay}
           className={cn(ROUND, 'bg-primary text-band')}
@@ -177,7 +189,7 @@ export function BandTransport({
       <button
         type="button"
         aria-label={loopLabel}
-        title={loopLabel}
+        title={tip(loopLabel, keys.loop)}
         aria-pressed={loop}
         disabled={!canPlay}
         onClick={onLoop}
@@ -225,13 +237,7 @@ export function BandModes({
   waiting?: string | undefined
 }) {
   const { t } = useTranslation('common')
-  const tab = (
-    which: 'practice' | 'edit',
-    Icon: typeof Music,
-    label: string,
-    key: string,
-    act: () => void,
-  ) => {
+  const tab = (which: 'practice' | 'edit', Icon: typeof Music, label: string, act: () => void) => {
     const chosen = mode === which
     const reason = which === 'practice' && !chosen ? waiting : undefined
     return (
@@ -239,12 +245,12 @@ export function BandModes({
         type="button"
         role="tab"
         aria-selected={chosen}
-        title={reason ?? `${label} · ${key}`}
-        disabled={reason !== undefined}
-        onClick={chosen ? undefined : act}
+        title={reason}
+        aria-disabled={reason !== undefined || undefined}
+        onClick={chosen || reason !== undefined ? undefined : act}
         className={cn(
-          'flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 ease-out disabled:cursor-default disabled:opacity-50',
-          chosen ? 'bg-on-band text-band' : 'text-on-band hover:bg-on-band/10',
+          'flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+          chosen ? 'bg-on-band text-band' : 'text-on-band not-aria-disabled:hover:bg-on-band/10',
         )}
       >
         <Icon aria-hidden className="size-4.5" strokeWidth={2} />
@@ -258,8 +264,8 @@ export function BandModes({
       aria-label={t('editMode.label')}
       className="flex h-10 shrink-0 items-center gap-0.5 rounded-pill ring-[1.5px] ring-on-band/55 ring-inset"
     >
-      {tab('practice', Music, t('editMode.practice'), 'P', onPractice)}
-      {tab('edit', Pencil, t('editMode.editing'), 'E', onEdit)}
+      {tab('practice', Music, t('editMode.practice'), onPractice)}
+      {tab('edit', Pencil, t('editMode.editing'), onEdit)}
     </div>
   )
 }

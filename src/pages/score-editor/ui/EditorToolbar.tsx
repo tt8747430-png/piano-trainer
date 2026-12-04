@@ -3,7 +3,12 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFoldKeys } from '@/features/live-keyboard'
 import { cn } from '@/shared/lib'
-import { modifierCaps, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import {
+  modifierCaps,
+  tipWithKeys,
+  useShortcuts,
+  useShortcutsPlatform,
+} from '@/shared/lib/shortcuts'
 import { KeysIcon, ToolKey, type CanvasZoom } from '@/shared/ui'
 import { AccidentalKeys, DotKey, RestKey, TieKey, TupletKey, ValueKeys } from './NoteKeys'
 import { PaletteFormContext, PaletteTipSide } from './palette-form'
@@ -22,17 +27,40 @@ export function EditorToolbar({
   const { folded, fold } = useFoldKeys()
   const mac = useShortcutsPlatform()
   const { mod } = modifierCaps(mac)
-  const keys = (...caps: string[]) => caps.join(mac ? '' : '+')
+  useShortcuts(t('shortcuts.view'), [
+    ...(zoom
+      ? [
+          {
+            label: t('music:sheet.canvas.zoomIn'),
+            combo: { code: 'Equal', mod: true },
+            repeat: true,
+            run: () => (zoom.most ? undefined : zoom.zoomIn()),
+          },
+          {
+            label: t('music:sheet.canvas.zoomOut'),
+            combo: { code: 'Minus', mod: true },
+            repeat: true,
+            run: () => (zoom.least ? undefined : zoom.zoomOut()),
+          },
+          {
+            label: t('music:sheet.canvas.actual'),
+            combo: { code: 'Digit0', mod: true },
+            run: zoom.actual,
+          },
+        ]
+      : []),
+    { label: t('player:print'), combo: { code: 'KeyP', mod: true }, run: onPrint },
+  ])
   const act = (
     label: string,
     icon: ReactNode,
     onClick: () => void,
-    key?: string,
+    key?: readonly string[],
     disabled?: { when: boolean; reason: string },
   ) => (
     <ToolKey
       label={label}
-      tip={key ? `${label} · ${key}` : label}
+      tip={key ? tipWithKeys(label, key, mac) : label}
       tipSide="bottom"
       disabled={disabled?.when}
       reason={disabled?.reason}
@@ -70,26 +98,20 @@ export function EditorToolbar({
       {zoom ? (
         <>
           <Sep />
-          {act(
-            t('music:sheet.canvas.zoomOut'),
-            <Minus aria-hidden />,
-            zoom.zoomOut,
-            keys(mod, '−'),
-            {
-              when: zoom.least,
-              reason: t('reason.leastZoom'),
-            },
-          )}
+          {act(t('music:sheet.canvas.zoomOut'), <Minus aria-hidden />, zoom.zoomOut, [mod, '−'], {
+            when: zoom.least,
+            reason: t('reason.leastZoom'),
+          })}
           <button
             type="button"
             aria-label={t('music:sheet.canvas.actual')}
-            title={`${t('music:sheet.canvas.actual')} · ${keys(mod, '0')}`}
+            title={tipWithKeys(t('music:sheet.canvas.actual'), [mod, '0'], mac)}
             onClick={zoom.actual}
             className="h-11 min-w-14 shrink-0 cursor-pointer rounded-control px-1 text-sm font-semibold tabular-nums hover:bg-muted"
           >
             {t('music:sheet.canvas.zoom', { percent: zoom.percent })}
           </button>
-          {act(t('music:sheet.canvas.zoomIn'), <Plus aria-hidden />, zoom.zoomIn, keys(mod, '+'), {
+          {act(t('music:sheet.canvas.zoomIn'), <Plus aria-hidden />, zoom.zoomIn, [mod, '+'], {
             when: zoom.most,
             reason: t('reason.mostZoom'),
           })}
@@ -98,7 +120,7 @@ export function EditorToolbar({
       <Sep />
       <ToolKey
         label={t('common:pianoKeys')}
-        tip={`${t('common:pianoKeys')} · K`}
+        tip={t('common:pianoKeys')}
         tipSide="bottom"
         pressed={!folded}
         onClick={() => fold(!folded)}
@@ -108,7 +130,7 @@ export function EditorToolbar({
       </ToolKey>
       <Sep />
       {onExport ? act(t('songs:export.title'), <Download aria-hidden />, onExport) : null}
-      {act(t('player:print'), <Printer aria-hidden />, onPrint, keys(mod, 'P'))}
+      {act(t('player:print'), <Printer aria-hidden />, onPrint, [mod, 'P'])}
     </div>
   )
 }

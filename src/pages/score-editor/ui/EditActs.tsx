@@ -2,7 +2,7 @@ import { ClipboardPaste, Copy, Delete, Redo2, Scissors, Undo2 } from 'lucide-rea
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
-import { modifierCaps, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { ToolKey } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
@@ -19,21 +19,21 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
   const recording = takes.stage !== 'idle'
   const canUndo = useEditorState((state) => state.past.length > 0)
   const canRedo = useEditorState((state) => state.future.length > 0)
+  const copied = useEditorState((state) => state.clip !== null)
   const mac = useShortcutsPlatform()
   const { mod, shift } = modifierCaps(mac)
-  const keys = (...caps: string[]) => caps.join(mac ? '' : '+')
   const clip = (edit: 'copy' | 'cut' | 'paste') => actions.dispatch({ type: 'clip', edit })
   const act = (
     label: string,
     icon: ReactNode,
     onClick: () => void,
-    key: string,
+    key: readonly string[],
     disabled?: { when: boolean; reason: string },
   ) => (
     <ToolKey
       key={label}
       label={label}
-      tip={phone ? label : `${label} · ${key}`}
+      tip={phone ? label : tipWithKeys(label, key, mac)}
       tipSide="bottom"
       disabled={disabled?.when}
       reason={disabled?.reason}
@@ -45,36 +45,33 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
   )
   const groups = [
     [
-      act(
-        t('deleteNotes'),
-        <Delete aria-hidden />,
-        () => actions.dispatch({ type: 'delete' }),
+      act(t('deleteNotes'), <Delete aria-hidden />, () => actions.dispatch({ type: 'delete' }), [
         '⌫',
-      ),
+      ]),
     ],
     [
-      act(
-        t('undo'),
-        <Undo2 aria-hidden />,
-        () => actions.dispatch({ type: 'undo' }),
-        keys(mod, 'Z'),
-        {
-          when: !canUndo || recording,
-          reason: t('reason.nothingToUndo'),
-        },
-      ),
+      act(t('undo'), <Undo2 aria-hidden />, () => actions.dispatch({ type: 'undo' }), [mod, 'Z'], {
+        when: !canUndo || recording,
+        reason: t(recording ? 'reason.whileRecording' : 'reason.nothingToUndo'),
+      }),
       act(
         t('redo'),
         <Redo2 aria-hidden />,
         () => actions.dispatch({ type: 'redo' }),
-        keys(shift, mod, 'Z'),
-        { when: !canRedo || recording, reason: t('reason.nothingToRedo') },
+        [shift, mod, 'Z'],
+        {
+          when: !canRedo || recording,
+          reason: t(recording ? 'reason.whileRecording' : 'reason.nothingToRedo'),
+        },
       ),
     ],
     [
-      act(t('copy'), <Copy aria-hidden />, () => clip('copy'), keys(mod, 'C')),
-      act(t('cut'), <Scissors aria-hidden />, () => clip('cut'), keys(mod, 'X')),
-      act(t('paste'), <ClipboardPaste aria-hidden />, () => clip('paste'), keys(mod, 'V')),
+      act(t('copy'), <Copy aria-hidden />, () => clip('copy'), [mod, 'C']),
+      act(t('cut'), <Scissors aria-hidden />, () => clip('cut'), [mod, 'X']),
+      act(t('paste'), <ClipboardPaste aria-hidden />, () => clip('paste'), [mod, 'V'], {
+        when: !copied,
+        reason: t('reason.nothingToPaste'),
+      }),
     ],
   ]
   if (phone)

@@ -1029,6 +1029,7 @@ export function ChordPlayer({
             actions={[...sheetActs, saveAsAct, ...fileActs, ...draftActs]}
           />
           <BandTransport
+            keys={{ play: { key: ' ' } }}
             playing={playing}
             playLabel={playLabel}
             canPlay={hasChords}

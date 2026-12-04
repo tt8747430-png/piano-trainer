@@ -125,6 +125,7 @@ export function EditorBand({
     loop: transport.looping,
     loopLabel: t(transport.looping ? 'band.stopLoop' : 'band.loop'),
     onLoop: transport.toggleLoop,
+    keys: { start: { key: 'Home' }, play: { key: ' ' } },
   }
   const transpose = {
     by,

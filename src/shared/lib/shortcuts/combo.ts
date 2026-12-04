@@ -48,5 +48,10 @@ export function comboKeys(combo: Combo, mac: boolean): readonly string[] {
   ]
 }
 
+export const keysSaid = (keys: readonly string[], mac: boolean): string => keys.join(mac ? '' : '+')
+
+export const tipWithKeys = (label: string, keys: readonly string[], mac: boolean): string =>
+  `${label} · ${keysSaid(keys, mac)}`
+
 export const keyHint = (label: string, combo: Combo, mac = false): string =>
-  `${label} (${comboKeys(combo, mac).join(' ')})`
+  tipWithKeys(label, comboKeys(combo, mac), mac)

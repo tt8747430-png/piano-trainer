@@ -328,12 +328,7 @@ export function PhoneScoreBand({
             ))}
         </PhoneMenuPanel>
       </PhoneBand>
-      <PhonePage
-        open={page !== null}
-        title={pageTitle}
-        onBack={back}
-        onOpenChange={(next) => (next ? undefined : shut())}
-      >
+      <PhonePage open={page !== null} title={pageTitle} onBack={back}>
         {body()}
       </PhonePage>
     </>

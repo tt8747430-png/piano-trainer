@@ -142,7 +142,7 @@ export function SignTile({
       {...props}
       onClick={wait === null ? props.onClick : undefined}
       className={cn(
-        'flex min-w-0 items-center justify-center px-1 text-foreground/80 transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:z-10 focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-ring disabled:text-muted-foreground/40 disabled:hover:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent motion-reduce:transition-none',
+        'flex min-w-0 items-center justify-center px-1 text-foreground/80 transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:z-10 focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 disabled:hover:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent motion-reduce:transition-none',
         TILE,
         WIDE,
         PRESSED,

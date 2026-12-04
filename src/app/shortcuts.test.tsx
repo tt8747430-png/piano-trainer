@@ -25,7 +25,7 @@ describe('the shell’s shortcuts', () => {
     const bar = await screen.findByRole('navigation', { name: 'Main navigation' })
     expect(within(bar).getByRole('button', { name: 'Collapse the sidebar' })).toHaveAttribute(
       'title',
-      'Collapse the sidebar (Ctrl B)',
+      'Collapse the sidebar · Ctrl+B',
     )
     await user.keyboard('{Control>}b{/Control}')
     expect(settingsStore.getState().sidebar).toBe('collapsed')

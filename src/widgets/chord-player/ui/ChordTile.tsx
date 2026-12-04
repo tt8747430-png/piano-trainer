@@ -252,7 +252,7 @@ export const ChordTile = memo(function ChordTile({
         onKeyDown={onKeyDown}
         style={{ '--line': letters.line, '--raised': letters.raised }}
         className={cn(
-          '@container relative flex h-[60px] min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-tile pt-1 select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing lg:h-[76px] lg:scroll-mb-[min(184px,25dvh)]',
+          '@container relative flex h-[60px] min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-tile pt-1 select-none active:cursor-grabbing lg:h-[76px] lg:scroll-mb-[min(184px,25dvh)]',
           shown === 1 ? 'px-1' : 'px-2',
           lit ? 'bg-primary/35' : 'bg-card',
           'hover:brightness-95',

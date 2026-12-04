@@ -60,6 +60,8 @@ export const editor = {
     chooseNote: 'Select one or more notes first.',
     nothingToUndo: 'nothing to undo',
     nothingToRedo: 'nothing to redo',
+    whileRecording: 'not while recording',
+    nothingToPaste: 'nothing copied yet',
     leastZoom: 'at the smallest size',
     mostZoom: 'at the largest size',
     noDot: 'This value can’t take a dot here.',
@@ -571,6 +573,7 @@ export const editor = {
   },
   shortcuts: {
     group: 'Score editor',
+    view: 'View',
     space: 'Space',
     play: 'Play from here, or stop',
     value: 'Note value (whole to 64th)',

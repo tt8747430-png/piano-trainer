@@ -78,7 +78,7 @@ export function LibrarySheet({
             <button
               type="button"
               onClick={onSaveAs}
-              className="-ms-2 min-h-11 self-start rounded-control px-2 font-semibold text-link hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring"
+              className="-ms-2 min-h-11 self-start rounded-control px-2 font-semibold text-link hover:bg-muted"
             >
               {t('chordPlayer.saveAs')}
             </button>
@@ -94,7 +94,7 @@ export function LibrarySheet({
                     aria-current={sheet.id === current ? 'true' : undefined}
                     onClick={() => onOpenSaved(sheet)}
                     className={cn(
-                      '-ms-2 flex min-h-12 min-w-0 flex-1 items-center rounded-control px-2 text-left font-semibold text-pretty hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring',
+                      '-ms-2 flex min-h-12 min-w-0 flex-1 items-center rounded-control px-2 text-left font-semibold text-pretty hover:bg-muted',
                       sheet.id === current && 'text-link',
                     )}
                   >
@@ -153,7 +153,7 @@ export function LibrarySheet({
               <button
                 type="button"
                 onClick={() => onOpenSong(song)}
-                className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] min-w-0 flex-col justify-center rounded-control px-2 py-1 text-left hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring"
+                className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] min-w-0 flex-col justify-center rounded-control px-2 py-1 text-left hover:bg-muted"
               >
                 <span className="font-semibold text-pretty">{song.name}</span>
                 {song.by ? <span className="text-muted-foreground">{song.by}</span> : null}
@@ -180,7 +180,7 @@ export function LibrarySheet({
                 <button
                   type="button"
                   onClick={() => onOpenProgression(progression)}
-                  className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] min-w-0 flex-col justify-center rounded-control px-2 py-1 text-left hover:bg-muted focus-visible:outline-3 focus-visible:outline-ring"
+                  className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] min-w-0 flex-col justify-center rounded-control px-2 py-1 text-left hover:bg-muted"
                 >
                   <span className="font-semibold text-pretty">
                     {localText(progression.name, locale)}
@@ -203,12 +203,7 @@ export function LibrarySheet({
           </SheetContent>
         </Sheet>
       ) : (
-        <PhonePage
-          open={open}
-          title={t('chordPlayer.library')}
-          onBack={() => onOpenChange(false)}
-          onOpenChange={onOpenChange}
-        >
+        <PhonePage open={open} title={t('chordPlayer.library')} onBack={() => onOpenChange(false)}>
           {body}
         </PhonePage>
       )}

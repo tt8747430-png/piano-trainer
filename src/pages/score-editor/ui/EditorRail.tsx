@@ -20,7 +20,13 @@ import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/set-preference'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import {
+  keysSaid,
+  modifierCaps,
+  tipWithKeys,
+  useShortcuts,
+  useShortcutsPlatform,
+} from '@/shared/lib/shortcuts'
 import {
   ActSearch,
   Rail,
@@ -76,7 +82,7 @@ export function EditorRail({
   const [searching, setSearching] = useState(false)
   const caps = modifierCaps(useShortcutsPlatform())
   const mac = useShortcutsPlatform()
-  const keys = (...each: string[]) => each.join(mac ? '' : '+')
+  const keys = (...each: string[]) => keysSaid(each, mac)
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const toggle = (place: Exclude<EditorPanel, 'none'>) => onPanel(panel === place ? 'none' : place)
   useShortcuts(t('shortcuts.panels'), [
@@ -130,7 +136,7 @@ export function EditorRail({
               label={t('rail.search')}
               icon={Search}
               tab={false}
-              tip={`${t('rail.search')} · ${keys(caps.mod, 'K')}`}
+              tip={tipWithKeys(t('rail.search'), [caps.mod, 'K'], mac)}
               onClick={() => setSearching(true)}
             />
             <RailButton

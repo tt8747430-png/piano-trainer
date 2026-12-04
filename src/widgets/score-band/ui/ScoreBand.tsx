@@ -20,6 +20,7 @@ import {
   KeysIcon,
   PanelPopover,
   type MenuItem,
+  type TransportKeys,
 } from '@/shared/ui'
 import { RecordRow, type BandRecord } from './RecordRow'
 
@@ -45,6 +46,7 @@ export interface BandPlayback {
   readonly loop: boolean
   readonly loopLabel: string
   onLoop(): void
+  readonly keys?: TransportKeys
 }
 
 export interface BandTranspose {
@@ -257,6 +259,7 @@ export function ScoreBand({
         actions={acts}
       />
       <BandTransport
+        keys={playback.keys}
         playing={playing}
         playLabel={t(playing ? 'band.pause' : 'band.play')}
         onStart={playback.onStart}

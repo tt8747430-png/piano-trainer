@@ -80,12 +80,7 @@ function CreditsLayer() {
       </FormDialog>
     )
   return (
-    <PhonePage
-      open
-      title={t('credits.title')}
-      onBack={back}
-      onOpenChange={(next) => (next ? undefined : back())}
-    >
+    <PhonePage open title={t('credits.title')} onBack={back}>
       {fields}
       <div className="flex justify-end">
         <Button className="h-11 rounded-pill px-5 font-bold" onClick={save}>

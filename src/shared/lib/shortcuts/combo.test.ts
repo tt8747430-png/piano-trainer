@@ -72,7 +72,7 @@ describe('comboKeys', () => {
 
 describe('keyHint', () => {
   it('puts a control’s key after its name', () => {
-    expect(keyHint('Play', { key: ' ' })).toBe('Play (Space)')
-    expect(keyHint('Sidebar', { code: 'KeyB', mod: true }, true)).toBe('Sidebar (⌘ B)')
+    expect(keyHint('Play', { key: ' ' })).toBe('Play · Space')
+    expect(keyHint('Sidebar', { code: 'KeyB', mod: true }, true)).toBe('Sidebar · ⌘B')
   })
 })

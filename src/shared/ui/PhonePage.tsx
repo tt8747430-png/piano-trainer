@@ -8,19 +8,17 @@ export function PhonePage({
   open,
   title,
   onBack,
-  onOpenChange,
   children,
 }: {
   open: boolean
   title: string
   onBack(): void
-  onOpenChange(open: boolean): void
   children: ReactNode
 }) {
   const { t } = useTranslation('common')
   useClearsToast(open)
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => (next ? undefined : onBack())}>
       <DialogContent
         showCloseButton={false}
         className="inset-0 top-0 left-0 flex h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-background p-0 pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-base text-foreground shadow-none sm:max-w-none"

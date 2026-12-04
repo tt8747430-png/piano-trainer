@@ -7,6 +7,7 @@ export {
 } from './model/controls'
 export type { PracticeView } from './model/practice-view'
 export { useScoreTracks, type ScoreTrack } from './model/score-tracks'
+export { PLAYER_KEYS } from './model/player-keys'
 export { usePlayerShortcuts } from './model/use-player-shortcuts'
 export { usePracticePlayer, type PracticePlayer } from './model/use-practice-player'
 export { passReport } from './model/wait-feedback'

@@ -57,6 +57,7 @@ import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
 import {
   PlayerArea,
   PlayerScreen,
+  PLAYER_KEYS,
   usePlayerShortcuts,
   WaitLine,
   PlayedThrough,
@@ -474,6 +475,7 @@ export function PlayerLayout({
     loop: player.loop !== null,
     loopLabel: t(player.loop ? 'band.stopLoop' : 'band.loop'),
     onLoop: player.toggleLoop,
+    keys: { start: PLAYER_KEYS.start, play: PLAYER_KEYS.play, loop: PLAYER_KEYS.loop },
   }
   const practiceRows = (
     <>
