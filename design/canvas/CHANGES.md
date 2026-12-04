@@ -13,7 +13,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
-- 2026-12-04 · INSTCOMMIT · an instrument hidden in the editor's Instruments wears the eye struck through in soft ink, as the View's Parts (PARTSECTION); the near #BFB3A7 gone · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v986
+- 2026-12-04 · 99de535f · an instrument hidden in the editor's Instruments wears the eye struck through in soft ink, as the View's Parts (PARTSECTION); the near #BFB3A7 gone · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v986
 
 
 - 2026-12-04 · 065f7014 · the Player's and editor's rows (Versions, Transpose, Playback options, MIDI keyboard, Notation's Accompaniment, the view's switch rows) part on an inset hairline, as GROUP and FRADIO, never a top border that adds a pixel to each row: one hairline shape in the kit · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v985
