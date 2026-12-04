@@ -186,7 +186,6 @@ print('r54 progression edit, pattern ok')
 TK_SRC = r'''
     const S = (o) => set(o);''' + TOAST_JS + r'''
     const first = st.first ?? 3, last = st.last ?? 10, bars = 14, kept = !!st.kept, deleted = !!st.deleted;
-    // the recording sounds from a bar, beat by beat (four a bar at 92 BPM), its playhead the Player's one line
     const BEATS = bars * 4, pos = st.tkPos ?? 0, from = st.from ?? 1;
     const startAt = (n) => { clearInterval(window.__tkT); let p = n === undefined ? pos : (n - 1) * 4; S({ playing: true, from: Math.floor(p / 4) + 1, tkPos: p });
       window.__tkT = setInterval(() => { p += 1; if (p >= BEATS) { clearInterval(window.__tkT); S({ playing: false, tkPos: 0 }); return; } S({ tkPos: p }); ''' + PHFOLLOW + r''' }, 652); };

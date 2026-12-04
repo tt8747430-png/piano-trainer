@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-04 · item 30 · the empty Recordings say where Record now is (In the editor, press Record in MIDI keyboard…); the Take board's script carries no comment; Legal reads the app's renamed recordings · Takes, TakesLaptop, Take, TakeLaptop, Legal, LegalLaptop · **pending**
 
 ## Changes
 

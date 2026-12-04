@@ -49,29 +49,17 @@ export function RecordReview({ take }: { take: Take }) {
     [notes, key, take.meter, split],
   )
   const piano = into === 'both'
-  const intoGroups = [
+  const intoOptions = [
     ...(leadSheet
       ? []
-      : [
-          {
-            label: t('recorder.into.piano'),
-            options: (['both', 'rh', 'lh'] as const).map((value) => ({
-              value,
-              label: t(`recorder.into.${value}`),
-            })),
-          },
-        ]),
-    ...(staves.length > 0
-      ? [
-          {
-            label: t('recorder.into.staves'),
-            options: staves.map((_, place) => ({
-              value: singleStaff(place),
-              label: layerName(singleStaff(place)),
-            })),
-          },
-        ]
-      : []),
+      : (['both', 'rh', 'lh'] as const).map((value) => ({
+          value,
+          label: t(`recorder.into.${value}`),
+        }))),
+    ...staves.map((_, place) => ({
+      value: singleStaff(place),
+      label: layerName(singleStaff(place)),
+    })),
   ]
   return (
     <div className="flex flex-col gap-4 pt-2">
@@ -113,14 +101,14 @@ export function RecordReview({ take }: { take: Take }) {
           checked={!raw}
           onCheckedChange={(on) => setRaw(!on)}
         />
-        {intoGroups.reduce((count, group) => count + group.options.length, 0) > 1 ? (
+        {intoOptions.length > 1 ? (
           <div className="flex min-h-14 items-center gap-3 py-1.5 ps-4 pe-2">
             <span className="flex-1">{t('recorder.into.label')}</span>
             <Dropdown
               bare
               label={t('recorder.into.label')}
               value={into}
-              groups={intoGroups}
+              options={intoOptions}
               onChange={setInto}
             />
           </div>

@@ -15,7 +15,7 @@ export const legal = {
       },
       sync: {
         heading: 'What syncs',
-        text: 'While you’re signed in, your settings, progress, songs and versions, patterns, takes (the notes you played, not audio), library and the views you left are copied to your account so they reach your other devices. Only you can read them.',
+        text: 'While you’re signed in, your settings, progress, songs and versions, patterns, recordings (the notes you played, not audio), library and the views you left are copied to your account so they reach your other devices. Only you can read them.',
       },
       public: {
         heading: 'What you publish',

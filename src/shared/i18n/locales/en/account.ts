@@ -85,7 +85,7 @@ export const account = {
       },
       ways: {
         'first-lesson': 'Finish any lesson in Learn.',
-        'first-recording': 'Record a take in the score editor.',
+        'first-recording': 'Make a recording in the score editor.',
         'first-published': 'Publish a song of your own to Explore.',
         'first-midi': 'Play a MIDI keyboard for a minute.',
         'perfect-take': 'Play a song in Wait mode, or a practice run, with no wrong notes.',

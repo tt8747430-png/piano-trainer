@@ -42,7 +42,7 @@ _TKSELIN = SELACT('{{selDlL}}', 'selDl', ACTIC['Export']) + SELACT('{{selDelL}}'
 TKSELBAR = f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">{DOCK(_TKSELIN, 34)}</sc-if>'
 TKSELBAR_L = f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">' + DOCK(_TKSELIN, 28, w=440) + '</sc-if>'
 TKLIST = (IF('some', f'<div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden"><sc-for list="{{{{rows}}}}" as="r" hint-placeholder-count="3">{TKROW}</sc-for></div>', 'true')
-          + SHOWSTATES() + EMPTY('none', MUSICN, 'No recordings yet', 'Press Record beside Play in the editor, play, then Stop: each recording is kept here.'))
+          + SHOWSTATES() + EMPTY('none', MUSICN, 'No recordings yet', 'In the editor, press Record in MIDI keyboard, play, then Stop: each recording is kept here.'))
 
 def _HEADS(w):
     ys = [38, 26, 34, 30, 34, 38, 30, 26]
@@ -76,7 +76,7 @@ tkslm = (LTITLEBAR('{{pageT}}', TKSEL, 'EditorLaptop.dc.html') + SHOWSTATES()
               f'<div class="nos" style="display: flex; flex-direction: column; gap: 16px">{TKLISTL}</div>'
               f'<section aria-label="Review your recording" style="display: flex; flex-direction: column; gap: 16px">'
               f'{REVIEW(900, False)}</section></main>', 'true')
-         + IF('none', WIDE(EMPTY('none', MUSICN, 'No recordings yet', 'Press Record beside Play in the editor, play, then Stop: each recording is kept here.'), 720))
+         + IF('none', WIDE(EMPTY('none', MUSICN, 'No recordings yet', 'In the editor, press Record in MIDI keyboard, play, then Stop: each recording is kept here.'), 720))
          + TKSELBAR_L + TOASTL)
 TKS_MOREL = ROWMENU('moreOn', '{{moreT}}', [('action', 'Download', 'download'), ('action', 'Delete', 'del', RED)])
 phone('Takes', 'Recordings and Review your recording, phone', tksph, js(TKS_SRC), TKS_MORE + BSHEET('intoOn', 'Into', TKS_INTO))

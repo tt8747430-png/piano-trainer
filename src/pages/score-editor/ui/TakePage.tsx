@@ -23,6 +23,7 @@ import { wholeTake, type KeptBars } from '../model/kept-bars'
 import { useTakeDownload } from '../model/use-take-download'
 import { useSongTitle } from '../model/use-song-title'
 import { useTakePlay } from '../model/use-take-play'
+import { useTakeTitle } from '../model/use-take-title'
 import { KeepBars } from './KeepBars'
 import { TakeNameField } from './TakeNameField'
 import { monthDaySaid } from '@/shared/lib'
@@ -34,6 +35,7 @@ function TakeView({ take }: { take: Take }) {
   const played = useRepertoire().piece(take.pieceId)
   const pickup = played ? factsOf(played).pickup : false
   const play = useTakePlay(take)
+  const title = useTakeTitle(take)
   const download = useTakeDownload(take)
   const store = useTakesStoreApi()
   const navigate = useNavigate()
@@ -53,7 +55,7 @@ function TakeView({ take }: { take: Take }) {
     <div className="flex flex-col gap-2 pb-8 lg:gap-6">
       <ScreenHeader
         column="until-laptop"
-        title={t('take.title')}
+        title={title}
         back={<BackButton />}
         tools={<RoundButton label={t('recorder.download')} icon={Download} onClick={download} />}
       />

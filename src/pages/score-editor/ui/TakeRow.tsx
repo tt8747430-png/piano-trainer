@@ -109,12 +109,16 @@ export function TakeRow({
         }
         trigger={<Ellipsis aria-hidden />}
         actions={[
-          {
-            key: 'write',
-            label: t('review.open'),
-            icon: NotebookPen,
-            onSelect: () => takes.show({ kind: 'write', id: take.id }),
-          },
+          ...(onPick
+            ? []
+            : [
+                {
+                  key: 'write',
+                  label: t('review.open'),
+                  icon: NotebookPen,
+                  onSelect: () => takes.show({ kind: 'write', id: take.id }),
+                },
+              ]),
           {
             key: 'download',
             label: t('recorder.download'),

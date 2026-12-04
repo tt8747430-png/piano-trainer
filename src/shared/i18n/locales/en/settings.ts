@@ -55,7 +55,7 @@ export const settings = {
     info: 'Your songs, progress and the app’s offline copy are stored by this browser. When a device runs low on space, a browser may clear an app’s data unless the app has asked it to keep the data.',
     reading: 'Calculating storage…',
     used: '{{size}} used on this device',
-    songs: 'Songs and takes {{size}}',
+    songs: 'Songs and recordings {{size}}',
     piano: 'Piano {{size}}',
     keepSafe: 'Protect from clearing',
     safe: 'Protected: the browser will not clear this data to free up space',
@@ -152,7 +152,7 @@ export const settings = {
     waiting_one: '{{count}} change pending',
     waiting_other: '{{count}} changes pending',
     last: 'Last synced {{when}}',
-    what: 'Your songs, playlists, takes, progress and settings sync while you are signed in.',
+    what: 'Your songs, playlists, recordings, progress and settings sync while you are signed in.',
     line: {
       synced: 'Synced {{when}}',
       waiting_one: '{{count}} change pending',

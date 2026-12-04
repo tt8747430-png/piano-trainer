@@ -52,7 +52,7 @@ export const common = {
     toAccompaniment: 'Go to Accompaniment',
     toExercises: 'Go to Exercises',
     toProgressions: 'Go to Progressions',
-    toTakes: 'Go to the takes',
+    toTakes: 'Go to the recordings',
   },
   library: {
     favourites: 'Favourites',
@@ -79,7 +79,7 @@ export const common = {
   },
   storageFull: {
     message: 'This device is out of room: your last change was not saved.',
-    help: 'Download a backup in Settings, then delete takes you no longer need.',
+    help: 'Download a backup in Settings, then delete recordings you no longer need.',
     settings: 'Settings',
   },
   close: 'Close',
@@ -188,10 +188,11 @@ export const common = {
     metronome: 'Metronome',
     countIn: 'Start countdown',
     countIns: { '0': 'Off', '1': '1 bar', '2': '2 bars' },
-    countInInfo: 'Bars counted in before a take. Off: the take starts on your first note.',
+    countInInfo:
+      'Bars counted in before a recording. Off: the recording starts on your first note.',
     tune: 'Hear the other staves',
     tuneInfo:
-      'The song’s staves over the piano play under your take while you record. Shown where the song has them.',
+      'The song’s staves over the piano play under your recording while you record. Shown where the song has them.',
   },
   midiSettings: {
     input: 'MIDI input',
@@ -247,14 +248,14 @@ export const common = {
     },
     timing: {
       label: 'Calibrate timing',
-      info: 'Measures how late your piano is heard, so a recorded take is judged as you played it',
+      info: 'Measures how late your piano is heard, so a recording is judged as you played it',
       how: 'Tap any key on your piano with each click. Four clicks count in; then tap with the next sixteen.',
       start: 'Start',
       stop: 'Stop',
       again: 'Measure again',
       counting: 'Count-in: {{beat}}',
       tapping: 'Click {{click}} of {{count}}',
-      measured: 'Your piano is heard {{latency}}\u00a0ms late. Your takes now allow for it.',
+      measured: 'Your piano is heard {{latency}}\u00a0ms late. Your recordings now allow for it.',
       unclear: 'Too few taps came with a click. Try again, a key with each one.',
       kept: 'Kept: {{latency}}\u00a0ms',
       value: '{{latency}}\u00a0ms',

@@ -114,7 +114,7 @@ export const account: LocaleResources['account'] = {
       },
       ways: {
         'first-lesson': 'Пройдите любой урок в «Обучении».',
-        'first-recording': 'Запишите дубль в нотном редакторе.',
+        'first-recording': 'Сделайте запись в нотном редакторе.',
         'first-published': 'Опубликуйте свою песню в «Обзоре».',
         'first-midi': 'Поиграйте минуту на MIDI-клавиатуре.',
         'perfect-take': 'Сыграйте песню в режиме ожидания или упражнение без единой ошибки.',
