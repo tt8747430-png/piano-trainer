@@ -655,6 +655,8 @@ export const editor = {
       toCoda: 'To Coda',
       jump: 'Jump',
       ending: 'Ending',
+      barRepeat: 'Bar repeat',
+      multiRest: 'Multi-bar rest',
     },
     markAt: '{{mark}}, bar {{bar}}',
     markStart: '{{mark}} start',

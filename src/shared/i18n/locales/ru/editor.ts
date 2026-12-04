@@ -660,6 +660,8 @@ export const editor: LocaleResources['editor'] = {
       toCoda: 'К коде',
       jump: 'Переход',
       ending: 'Вольта',
+      barRepeat: 'Повтор такта',
+      multiRest: 'Многотактовая пауза',
     },
     markAt: '{{mark}}, такт {{bar}}',
     markStart: '{{mark}}: начало',

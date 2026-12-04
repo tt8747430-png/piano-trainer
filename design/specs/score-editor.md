@@ -352,6 +352,11 @@ swing.
     own goes to that staff's note nearest the pointer, a melody's dynamic onto the right hand, say; the caret and the
     chosen mark go with it. ⌥-click with a mark chosen copies it to the clicked staff's nearest note the same way. The
     pedal keeps to the piano. One Undo step for the drag.
+38. **A bar repeat or multi-bar rest opens its section** (Sibelius's repeat bar and multirest chosen on the score,
+    `EDITING_BY_OBJECT.md` §1.19 and §4.14): a printed one- or two-bar repeat sign and a multi-bar rest carry an id
+    on each staff (`bm-<bar>-barRepeat-<staff>`, `bm-<bar>-multiRest-<staff>`) and a target over their ink with 6
+    around it, named "Bar repeat, bar 18" and "Multi-bar rest, bar 18"; a click or tap takes the caret there and
+    opens Bars, where the same key, on, takes it off, as the other bar marks (item 13).
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

@@ -45,6 +45,8 @@ export const BAR_MARK_KINDS = [
   'toCoda',
   'jump',
   'ending',
+  'barRepeat',
+  'multiRest',
 ] as const
 export type BarMarkKind = (typeof BAR_MARK_KINDS)[number]
 export const barMarkId = (measure: number, kind: BarMarkKind): string => `bm-${measure}-${kind}`
@@ -262,13 +264,20 @@ function restRun(measures: readonly Measure[], index: number): number {
   return end - index > 1 ? end - index : 0
 }
 
-function repeatSign(measures: readonly Measure[], index: number): string | null {
+interface BarSign {
+  readonly kind: 'barRepeat' | 'multiRest'
+  readonly element: string
+}
+
+function repeatSign(measures: readonly Measure[], index: number): BarSign | null {
   const measure = measures[index]
-  if (measure?.drawn === 'repeat') return '<mRpt num.visible="false"/>'
+  if (measure?.drawn === 'repeat') return { kind: 'barRepeat', element: 'mRpt num.visible="false"' }
   if (measure?.drawn !== 'repeat2') return null
   const pair = measure.barRepeat === 2 ? measures[index + 1] : measures[index - 1]
   const first = measure.barRepeat === 2 ? measure : pair
-  return pair?.drawn === 'repeat2' && first?.barRepeat === 2 ? '<mRpt2/>' : null
+  return pair?.drawn === 'repeat2' && first?.barRepeat === 2
+    ? { kind: 'barRepeat', element: 'mRpt2' }
+    : null
 }
 
 function tremoloPairs(
@@ -310,8 +319,10 @@ class Writer {
     this.index = index
     const before = this.score.measures[index - 1]
     const last = (resting > 1 && this.score.measures[index + resting - 1]) || measure
-    const sign =
-      resting > 1 ? `<multiRest num="${resting}"/>` : repeatSign(this.score.measures, index)
+    const sign: BarSign | null =
+      resting > 1
+        ? { kind: 'multiRest', element: `multiRest num="${resting}"` }
+        : repeatSign(this.score.measures, index)
     const attrs = [
       `xml:id="m-${index}"`,
       `n="${barNumber(index, this.score.pickup === true)}"`,
@@ -327,8 +338,11 @@ class Writer {
         before && clefIn(before, staff) !== clefIn(measure, staff)
           ? `<clef ${clefAttrs(clefIn(measure, staff), '')}/>`
           : ''
-      if (sign)
-        return `<staff n="${this.number(staff)}"><layer n="1">${clef}${sign}</layer></staff>`
+      if (sign) {
+        const n = this.number(staff)
+        const drawn = `<${sign.element} xml:id="${barMarkId(index, sign.kind)}-${n}"/>`
+        return `<staff n="${n}"><layer n="1">${clef}${drawn}</layer></staff>`
+      }
       const layers = (measure.staves[staff] ?? []).map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
         const events = this.layer(voice.events, measure, staff, `${staff} ${v}`, stem, controls)
