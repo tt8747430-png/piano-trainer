@@ -177,7 +177,9 @@ swing.
 ### Will build, one commit each
 
 1. **The mouse drags as the finger does** (built): a note grabbed and dragged up or down moves a diatonic step per half
-   space (Flat's verticalDragPitch, Dorico's pitch drag); a drag begun off a note chooses the bars it crosses.
+   space (Flat's verticalDragPitch, Dorico's pitch drag); a drag begun off a note chooses the bars it crosses. A note
+   inside the selection grabbed drags the whole selection, which stays chosen (Sibelius: "you drag the selection",
+   `DRAG_INTERACTIONS.md` D0.1).
 2. **Every mark a target** (built): each mark the editor writes (dynamic, hairpin, slur, glissando, octave line, expression,
    articulation, fermata, breath, caesura, arpeggio, ornament, tempo change, swing, Roman numeral, text, pedal,
    fingering) carries an id in the engraving naming its staff, beat and kind, and a target over its ink. A click or tap

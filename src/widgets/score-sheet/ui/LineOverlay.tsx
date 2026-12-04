@@ -264,12 +264,10 @@ export function LineOverlay({
     const target = staffLayer(picked.staff)
     const lines = staffOfLayer(layout.staves, target)
     if (!lines) return false
-    onPlace(
-      line.start + picked.tick,
-      target,
-      false,
-      picked.index === undefined ? undefined : picked.midi,
-    )
+    const at = line.start + picked.tick
+    const inChoice =
+      selection !== null && target === layer && at >= selection.from && at < selection.to
+    if (!inChoice) onPlace(at, target, false, picked.index === undefined ? undefined : picked.midi)
     pulled.current = { lines, applied: 0, lengthened: 0 }
     return true
   }
