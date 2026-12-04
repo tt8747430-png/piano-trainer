@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
+import { PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
 import {
   beatUnit,
   symbolParts,
@@ -11,6 +12,9 @@ import type { BarLabel } from './bar-labels'
 import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
+
+const PHONE_LABEL_REM = 0.75
+const LABEL_REM = 0.875
 
 export type PrintedPart =
   | { readonly kind: 'section'; readonly section: number; readonly name: string }
@@ -96,6 +100,7 @@ export function LabelRow({
   size?: number
   printed?: PrintLabel
 }) {
+  const labelRem = useMediaQuery(PHONE_UPRIGHT) ? PHONE_LABEL_REM : LABEL_REM
   const last = layout.measures.at(-1)
   const end = last ? last.x + last.width : layout.width
   const shown = rowChords(layout, chords, size)
@@ -118,7 +123,7 @@ export function LabelRow({
             style={{
               left: measure.x + LABEL_INSET_PX,
               maxWidth: Math.max(0, until - measure.x - 2 * LABEL_INSET_PX),
-              fontSize: `${Math.max(0.75, 0.875 * size)}rem`,
+              fontSize: `${Math.max(PHONE_LABEL_REM, labelRem * size)}rem`,
             }}
           >
             {parts.map(({ key, node }, at) => (
