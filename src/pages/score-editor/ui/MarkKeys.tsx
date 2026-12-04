@@ -266,7 +266,7 @@ export function DynamicKeys() {
     <>
       {DYNAMICS.map((dynamic) => (
         <MarkKey key={dynamic} mark={{ kind: 'dynamic', dynamic }} label={t(`marks.${dynamic}`)}>
-          <span aria-hidden className="font-display text-xl font-bold italic leading-none">
+          <span aria-hidden className={PRINTED}>
             {dynamic}
           </span>
         </MarkKey>
