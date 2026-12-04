@@ -66,6 +66,7 @@ import {
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
 import { nextMode, type EditorAction, type EditorState } from './state'
+import { swapped } from './swap'
 import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
 import { NOTE_VALUES, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
@@ -603,6 +604,11 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return clipEdited(state, action.edit)
     case 'repeat':
       return repeated(state)
+    case 'swap': {
+      if (layer === 'chords') return state
+      const swap = swapped(draft, layer, caret, action.direction)
+      return swap ? commit(state, swap.draft, { caret: swap.tick, selection: null }) : state
+    }
     case 'copyTo':
       return copiedTo(state, action.tick, action.layer)
     case 'barMarks':

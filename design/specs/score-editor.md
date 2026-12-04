@@ -280,6 +280,10 @@ swing.
     `EDITING_BY_OBJECT.md` §0 U-R and U-COPY): with a dynamic, articulation, ornament, text or other mark of one note
     chosen, ⇧R copies it to the next note of its staff and ⌥-click to the note nearest the click on that staff; the
     copy is chosen, so R again carries it on, and the note's own marks are kept. One Undo step each.
+24. **⌘⌥← ⌘⌥→ swap a note or chord with its neighbour** (built; Sibelius's swap with the previous or next note or
+    rest, Ref p.833, `DRAG_INTERACTIONS.md` §1): the note or chord at the caret trades places with the one before or
+    after it on its staff and voice, a rest counting as one (cut at the barline); each keeps its length, marks and
+    words, the caret going with the chosen one, so pressing on walks it along. One Undo step. Listed in Shortcuts.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 
