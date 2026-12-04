@@ -6,7 +6,7 @@ import { renderWithSettings } from '@/app/testing/render-with-settings'
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
 import type { ChartPiece } from '@/entities/piece'
 import type { TextSize } from '@/entities/settings'
-import { arrangePiece, initialPractice, ownChoice } from '@/features/practice'
+import { arrangePiece, ownChoice } from '@/features/practice'
 import { createFakeAudio } from '@/shared/api/audio'
 import { createFakeMidi, createFakeArranger } from '@/shared/api/midi'
 import type { Performance } from '@/shared/lib/arrangement'
@@ -44,12 +44,7 @@ function renderRow(bar: number) {
     onchange: null,
     dispatchEvent: () => false,
   }))
-  const practice = {
-    state: { ...initialPractice(performance, 'listen', 'both'), beatGroup: barGroup(bar) },
-    clock: null,
-    jumpToBeatGroup: vi.fn(),
-    restart: vi.fn(),
-  }
+  const practice = { state: { beatGroup: barGroup(bar) }, jumpToBeatGroup: vi.fn() }
   const { unmount } = renderWithSettings(
     <ServicesProvider
       services={{
@@ -65,7 +60,10 @@ function renderRow(bar: number) {
         lyricsStrip
         performance={performance}
         headings={[]}
-        practice={practice}
+        beatGroup={practice.state.beatGroup}
+        clock={null}
+        playing={false}
+        onJump={practice.jumpToBeatGroup}
         loop={null}
         onLoopChange={vi.fn()}
         words={false}
@@ -178,12 +176,7 @@ function renderView(
   const group = sungPerformance.beatGroups.findIndex(
     (each) => each.bar === bar && each.tick === bar * 4 * B,
   )
-  const practice = {
-    state: { ...initialPractice(sungPerformance, 'listen', 'both'), beatGroup: group },
-    clock: null,
-    jumpToBeatGroup: vi.fn(),
-    restart: vi.fn(),
-  }
+  const practice = { state: { beatGroup: group }, jumpToBeatGroup: vi.fn() }
   return renderWithSettings(
     <ServicesProvider
       services={{
@@ -199,7 +192,10 @@ function renderView(
         lyricsStrip={strip}
         performance={sungPerformance}
         headings={[]}
-        practice={practice}
+        beatGroup={practice.state.beatGroup}
+        clock={null}
+        playing={false}
+        onJump={practice.jumpToBeatGroup}
         loop={null}
         onLoopChange={vi.fn()}
         words={words}
@@ -300,11 +296,10 @@ describe('the loop’s grips (R37)', () => {
           lyricsStrip
           performance={performance}
           headings={[]}
-          practice={{
-            state: { ...initialPractice(performance, 'listen', 'both'), beatGroup: barGroup(1) },
-            clock: null,
-            jumpToBeatGroup: vi.fn(),
-          }}
+          beatGroup={barGroup(1)}
+          clock={null}
+          playing={false}
+          onJump={vi.fn()}
           loop={{ first: 1, last: 2 }}
           onLoopChange={onLoopChange}
           words={false}

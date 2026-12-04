@@ -603,7 +603,10 @@ export function PlayerLayout({
                   credits={credits}
                   performance={performance}
                   headings={headings}
-                  practice={practice}
+                  beatGroup={practice.state.beatGroup}
+                  clock={practice.clock}
+                  playing={practice.state.playing}
+                  onJump={practice.jumpToBeatGroup}
                   loop={player.loop}
                   onLoopChange={player.setLoop}
                   words={scoreView.lyrics}

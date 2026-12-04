@@ -18,7 +18,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
-import { verseCount } from '@/features/score-editor'
 import { setScoreView } from '@/features/set-preference'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
@@ -35,6 +34,7 @@ import { AudioPanel, SongVersions } from '@/widgets/player-setup'
 import { controlsFor, useScoreTracks } from '@/widgets/practice-player'
 import { OwnLayoutContext, ViewPanel } from '@/widgets/score-view-menu'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { useEditorMusicView } from '../model/use-editor-music-view'
 import type { EditorPanel } from '../model/edit-search'
 import { useEditorStaves } from '../model/use-editor-staves'
 import { NotationPanel } from './NotationPanel'
@@ -216,21 +216,19 @@ export function EditorVersions({ piece }: { piece: Piece }) {
 }
 
 export function EditorView() {
-  const { meta, view } = useScoreEditorContext()
-  const navigate = useNavigate()
+  const { t } = useTranslation('player')
+  const { view } = useScoreEditorContext()
   const settings = useSettingsStoreApi()
-  const words = useEditorState((state) => verseCount(state.draft) > 0)
+  const { shown, needs } = useEditorMusicView()
   return (
     <OwnLayoutContext value={view.own}>
       <ViewPanel
-        view="sheet"
-        words={words}
-        reasons={{}}
-        onPick={(music) => {
-          setScoreView(settings, { music })
-          if (music !== 'sheet')
-            void navigate({ to: '/play/$pieceId', params: { pieceId: meta.id } })
-        }}
+        view={shown}
+        words={needs.lyrics !== 'words'}
+        reasons={Object.fromEntries(
+          Object.entries(needs).map(([each, need]) => [each, t(`needs.${need}`)]),
+        )}
+        onPick={(music) => setScoreView(settings, { music })}
       />
     </OwnLayoutContext>
   )

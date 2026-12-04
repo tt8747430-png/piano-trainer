@@ -1,13 +1,7 @@
 import type { ScoreHeader } from '@/entities/piece'
 import { useMemo } from 'react'
 import type { MusicView, TextSize } from '@/entities/settings'
-import {
-  beatGroupFrom,
-  playedBeatCells,
-  useBeat,
-  type BarRange,
-  type Practice,
-} from '@/features/practice'
+import { beatGroupFrom, playedBeatCells, useBeat, type BarRange } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import { beatSpan } from '../model/beat-span'
@@ -22,7 +16,10 @@ export function ChordView({
   credits,
   performance,
   headings,
-  practice,
+  beatGroup,
+  clock,
+  playing,
+  onJump,
   loop,
   onLoopChange,
   words,
@@ -36,7 +33,10 @@ export function ChordView({
   credits?: ScoreHeader | undefined
   performance: Performance
   headings: readonly string[]
-  practice: Pick<Practice, 'state' | 'clock' | 'jumpToBeatGroup'>
+  beatGroup: number
+  clock: (() => Tick | null) | null
+  playing: boolean
+  onJump: (beatGroup: number) => void
   loop: BarRange | null
   onLoopChange: (loop: BarRange) => void
   words: boolean
@@ -45,12 +45,12 @@ export function ChordView({
   pinned: boolean
   textSize: TextSize
 }) {
-  const beat = useBeat(performance, practice)
+  const beat = useBeat(performance, beatGroup, clock)
   const bars = useMemo(() => playedBeatCells(performance), [performance])
   const span = beatSpan(performance, bars, beat)
   const go = (at: Tick) => {
     const group = beatGroupFrom(performance, at)
-    if (group !== null) practice.jumpToBeatGroup(group)
+    if (group !== null) onJump(group)
   }
   const goToChord = (symbol: string) => {
     const chord = chordNear(performance, symbol, span.played.from)
@@ -65,7 +65,7 @@ export function ChordView({
       headings={headings}
       beat={beat}
       loop={loop}
-      playing={practice.state.playing}
+      playing={playing}
       onBeat={go}
       onLoop={onLoopChange}
     />
@@ -82,7 +82,7 @@ export function ChordView({
       strip={lyricsStrip}
       pinned={pinned}
       textSize={textSize}
-      playing={practice.state.playing}
+      playing={playing}
       onGo={go}
       onLoop={onLoopChange}
       onSymbol={goToChord}

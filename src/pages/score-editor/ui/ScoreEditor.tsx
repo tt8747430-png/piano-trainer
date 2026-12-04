@@ -25,6 +25,7 @@ import {
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
 import { SheetLayoutTools } from '@/widgets/score-view-menu'
 import { ScoreEditorContext, useScoreEditorContext } from '../model/editor-context'
+import { useEditorMusicView } from '../model/use-editor-music-view'
 import type { EditorTarget } from '../model/editor-target'
 import { useEditorShortcutList } from '../model/use-editor-shortcut-list'
 import { usePalettePanel } from '../model/use-palette-panel'
@@ -40,6 +41,7 @@ import { EditorPrint } from './EditorPrint'
 import { EditorToolbar } from './EditorToolbar'
 import type { EditorDraft } from '../model/editor-draft'
 import { EditActs } from './EditActs'
+import { EditorChordView } from './EditorChordView'
 import { GoToBar } from './GoToBar'
 import { SelectionActions } from './SelectionActions'
 import { EditorActions, EditorLead } from './EditorHeader'
@@ -147,8 +149,14 @@ function EditorScreen({
   }, [below])
   const floating = useHiddenWhileReading()
   const footShown = floating.shown || !idle
+  const viewed = useEditorMusicView()
+  const chords = viewed.shown !== 'sheet'
   const music =
-    editor.view.layout === 'page' ? (
+    viewed.shown !== 'sheet' ? (
+      <div data-area="sheet" className="h-full min-h-0 overflow-y-auto overscroll-contain">
+        <EditorChordView view={viewed.shown} performance={viewed.performance} />
+      </div>
+    ) : editor.view.layout === 'page' ? (
       <div
         ref={sheet}
         data-area="sheet"
@@ -199,7 +207,15 @@ function EditorScreen({
               />
               {!laptop ? (
                 <EditActs phone />
-              ) : preview ? null : (
+              ) : preview ? null : chords ? (
+                <div
+                  role="toolbar"
+                  aria-label={t('editor:editActs')}
+                  className="flex h-14 shrink-0 items-center justify-end gap-2 bg-muted px-6 shadow-[inset_0_-1px_0_var(--color-border)]"
+                >
+                  <EditActs />
+                </div>
+              ) : (
                 <EditorToolbar
                   zoom={zoom}
                   onExport={own ? () => setExporting(true) : undefined}
@@ -214,7 +230,7 @@ function EditorScreen({
             className={
               rail
                 ? 'flex min-h-0 -mx-gutter'
-                : panel
+                : panel && !chords
                   ? 'grid min-h-0 grid-cols-[20rem_minmax(0,1fr)] gap-x-3 landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]'
                   : 'flex min-h-0 flex-col'
             }
@@ -227,7 +243,7 @@ function EditorScreen({
                 width={panelWidth}
                 onWidth={setPanelWidth}
               />
-            ) : panel ? (
+            ) : panel && !chords ? (
               <aside
                 className={cn('flex min-h-0 flex-col border-r border-hairline bg-card', PANEL_EDGE)}
               >
@@ -291,7 +307,7 @@ function EditorScreen({
                 <EditorKeyboard edge="right" />
               ) : null}
             </div>
-            {panel || typing ? null : <PaletteSheet folded={folded} onFold={fold} />}
+            {panel || typing || chords ? null : <PaletteSheet folded={folded} onFold={fold} />}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
           </div>
           {panel ? null : <EditorKeyboard stepAside={!typing && !folded} />}

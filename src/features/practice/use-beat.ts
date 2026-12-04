@@ -1,14 +1,14 @@
 import { useCallback, useMemo, useSyncExternalStore } from 'react'
 import type { Performance } from '@/shared/lib/arrangement'
 import { beatAt, type PlayedBeat } from './beats'
-import type { Practice } from './use-practice'
+import type { Tick } from '@/shared/lib/music'
 
 export function useBeat(
   performance: Performance,
-  practice: Pick<Practice, 'state' | 'clock'>,
+  beatGroup: number,
+  clock: (() => Tick | null) | null,
 ): PlayedBeat {
-  const { clock } = practice
-  const cursor = performance.beatGroups[practice.state.beatGroup]?.tick ?? 0
+  const cursor = performance.beatGroups[beatGroup]?.tick ?? 0
   const everyFrame = useCallback(
     (look: () => void) => {
       if (!clock) return () => {}
