@@ -265,6 +265,9 @@ swing.
 19. **A double-click on a note chooses its chord** (built; Sibelius: "Double-click a notehead … selects all notes in
     the chord", `SELECTION.md` §3, Ref p.834): a double-click writes a note only on an empty place of a staff or a rest;
     on a printed notehead it chooses the whole chord there, never rewriting the note in the value now chosen.
+20. **⌘⇧A chooses more** (built; Sibelius's Select More, `SELECTION.md` §4.2, Ref p.206): one note of a chord chosen
+    widens to the whole chord; a note, a chord or a part of a bar widens to the whole bars it touches, on its staff.
+    Listed in Shortcuts.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

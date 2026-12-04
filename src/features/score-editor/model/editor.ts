@@ -275,6 +275,20 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         )
       return graced ? { ...placed, grace: true } : placed
     }
+    case 'selectMore': {
+      if (state.chordNote !== null) return { ...state, chordNote: null }
+      const span = state.selection ? selectionSpan(state.selection) : { from: caret, to: caret + 1 }
+      const first = barAt(draft, span.from)
+      const last = barAt(draft, Math.max(span.from, span.to - 1))
+      const bars = { from: first.start, to: last.start + last.bar.ticks }
+      if (bars.from === span.from && bars.to === span.to) return state
+      return {
+        ...state,
+        selection: { anchor: bars, head: bars },
+        caret: bars.from,
+        chordNote: null,
+      }
+    }
     case 'selectAll': {
       const whole = { from: 0, to: totalTicks(draft) }
       return whole.to === 0

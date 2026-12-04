@@ -105,6 +105,7 @@ export type EditorAction =
     }
   | { readonly type: 'deselect' }
   | { readonly type: 'selectAll' }
+  | { readonly type: 'selectMore' }
   | { readonly type: 'repeat' }
   | { readonly type: 'copyTo'; readonly tick: Tick; readonly layer: NoteLayer }
   | { readonly type: 'chordNote'; readonly direction: -1 | 1 }
