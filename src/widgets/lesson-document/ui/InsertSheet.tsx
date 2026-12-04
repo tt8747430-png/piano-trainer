@@ -8,13 +8,6 @@ import { KindTile, Said, SearchField, Sheet, SheetContent, type MenuAction } fro
 import { Button } from '@/shared/ui/primitives/button'
 import { insertActions } from './menus'
 
-/**
- * Insert (the board's INSLIST, Notion's / menu and Craft's +): the toolbar's accent opens a sheet
- * titled Insert, on a laptop a popover 420 wide over the Insert button of the floating toolbar. At
- * its head a search that keeps the kinds whose name holds what is typed; then each group, its name
- * small over a card of rows, each kind's glyph on its tile and its name. A tap adds the block and
- * closes the sheet; a search that keeps nothing says so.
- */
 export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale }) {
   const { t } = useTranslation('learn')
   const laptop = useMediaQuery(LAPTOP)
@@ -33,7 +26,6 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
     <>
       <Button
         className="shrink-0 bg-foreground px-4 text-subhead text-background hover:brightness-110"
-        // The caret stays in the document: the block goes in where it stood.
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => setOpen(true)}
       >
@@ -51,7 +43,6 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
         <SheetContent
           title={t('edit.doc.insert')}
           wide
-          // On a laptop the cursor starts in the search; a phone's keyboard waits for a tap.
           {...(laptop
             ? { initialFocus: () => search.current?.querySelector('input') ?? true }
             : {})}

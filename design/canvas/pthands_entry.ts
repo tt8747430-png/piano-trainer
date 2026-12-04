@@ -1,8 +1,6 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { createStage } from '/home/user/piano-trainer/src/widgets/piano-hands/ui/scene/stage'
 
-// A board may not fetch: the hand models are inlined as data URLs, so they are decoded here and parsed, never loaded
-// over the network (a page's connect-src can refuse even `data:`).
 const load = GLTFLoader.prototype.load
 GLTFLoader.prototype.load = function (url, onLoad, onProgress, onError) {
   if (typeof url === 'string' && url.startsWith('data:')) {

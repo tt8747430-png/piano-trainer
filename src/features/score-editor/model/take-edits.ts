@@ -5,16 +5,13 @@ import { notesOf, oneLine, reaching, spelledIn, withNotes } from './notes'
 import type { TickSpan } from './state'
 import { barAt } from './timeline'
 
-/** Where a take is written: both hands, split at a key, or one staff. */
 export type TakeInto = 'both' | NoteLayer
 
-/** A take's notes for one layer, in ticks from the take's first downbeat. */
 export interface TakePart {
   readonly layer: NoteLayer
   readonly notes: readonly QuantisedNote[]
 }
 
-/** A take's notes in the layers it is written in: split between the hands at `split` (it and up the right). */
 export function takeParts(
   notes: readonly QuantisedNote[],
   into: TakeInto,
@@ -27,10 +24,6 @@ export function takeParts(
   ]
 }
 
-/**
- * A layer's notes with those starting in the take's span (from the bar it is written from to the end
- * of the bar it ends in) taken, and one sounding into it cut at its start.
- */
 const clearedIn = (notes: readonly DraftNote[], { from, to }: TickSpan): DraftNote[] =>
   notes.flatMap((n) => {
     if (n.startTick >= from && n.startTick < to) return []
@@ -39,7 +32,6 @@ const clearedIn = (notes: readonly DraftNote[], { from, to }: TickSpan): DraftNo
       : [n]
   })
 
-/** One layer's part written over the span: what started there replaced by the take's notes; a single staff one line. */
 function writePart(draft: Draft, { layer, notes }: TakePart, span: TickSpan): Draft {
   const played = isHandLayer(layer) ? notes : oneLine(notes)
   const added = played.map((n) => ({
@@ -50,11 +42,6 @@ function writePart(draft: Draft, { layer, notes }: TakePart, span: TickSpan): Dr
   return withNotes(draft, layer, [...clearedIn(notesOf(draft, layer), span), ...added])
 }
 
-/**
- * A take written into the draft from the bar starting at `from`: over whole bars
- * to the bar it ends in, bars added past the piece's end; in each part's layer the notes starting
- * there are replaced. The draft as it was for a take with no notes.
- */
 export function writeTake(draft: Draft, from: Tick, parts: readonly TakePart[]): Draft {
   const notes = parts.flatMap((part) => part.notes)
   if (notes.length === 0) return draft

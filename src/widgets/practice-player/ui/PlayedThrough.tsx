@@ -6,32 +6,18 @@ import { barNumber, tempoWord } from '@/shared/lib/music'
 import { Sheet, SheetContent } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** Bars shown together, each group one button that loops its four (canvas 122). */
 const GROUP = 4
 
-/** A bar's slips as a cell's paint: none, one, two, three or more (the board's four steps). */
 const SLIP_PAINT = ['bg-slip-0', 'bg-slip-1', 'bg-slip-2', 'bg-slip-3'] as const
 
-/** What a Wait pass played through to its end says (the board's PlayerDone). */
 interface PassDone {
-  /** The pass's score, a whole percent of steps played right first time. */
   readonly score: number
-  /** The weakest bar or two, where they are under the takes' weak share; none, all were strong. */
   readonly hardest: BarRange | null
-  /** Each bar's slips, by its index. */
   readonly slips: Readonly<Partial<Record<number, number>>>
-  /** Each bar's pauses, steps that took over two beats, by its index. */
   readonly pauses: Readonly<Partial<Record<number, number>>>
-  /** The bars of the music. */
   readonly bars: number
 }
 
-/**
- * Played through (the board's PlayerDone; research items 2 and 4): the pass's score beside the best
- * before it, its tempo beside the score's, its bars four at a time with their slips and pauses (a tap loops the
- * four), then Practise bars n–m (the weakest, at 70 %, the one rule for the hardest bars), Play
- * again and Try it in Play, and the days in a row. Only at the end of the song, never a loop's lap.
- */
 export function PlayedThrough({
   open,
   onOpenChange,
@@ -49,16 +35,12 @@ export function PlayedThrough({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** Whether the song opens on a pickup: its bars numbered from the first full one, its fours from there. */
   pickup: boolean
   pass: PassDone
-  /** The hands practised, as named. */
   hands: string
-  /** The song's best pass with these hands before this one, if any. */
   bestBefore: number | null
   tempo: number
   ownTempo: number
-  /** The days practised in a row, today's included. */
   streak: number
   onPractise: (bars: BarRange) => void
   onLoopBars: (bars: BarRange) => void
@@ -67,7 +49,6 @@ export function PlayedThrough({
 }) {
   const { t } = useTranslation('player')
   const { t: tMusic } = useTranslation('music')
-  // Fours as the bars are numbered: a pickup goes with the first.
   const lead = pickup ? 1 : 0
   const groups = Array.from({ length: Math.ceil((pass.bars - lead) / GROUP) }, (_, i) => {
     const first = i === 0 ? 0 : i * GROUP + lead

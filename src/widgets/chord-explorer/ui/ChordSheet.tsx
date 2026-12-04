@@ -8,28 +8,17 @@ import { useMediaQuery } from '@/shared/lib/use-media-query'
 import { LazyScoreView } from '@/shared/ui'
 import { LAPTOP } from '@/shared/lib'
 
-/**
- * The canvas's staff (`chords.py`, `sv`), in its units: the lines 14 in from each side, the
- * clef's room from the lines' start, each chord's bar, the empty place after the last (the + 28
- * into it), and the room left at the staff's end. A unit is the canvas's scale, 1.5 on a phone and
- * 1.75 on a laptop, a staff space 10 units.
- */
 const INSET = 14
 const CLEF = 54
 const SLOT = 86
 const ADD_AT = 28
-/** A chord's name is a button over its whole bar, 3 units in from each end (the canvas's `cname`). */
 const NAME_INSET = 3
 const ADD_ROOM = 56
 const END_ROOM = 20
-/** Verovio's page runs 6 units further under the staff than the canvas's picture. */
 const VEROVIO_FOOT = 6
-/** ...and 12 units further over it: the canvas's picture starts 18 units over the top line. */
 const VEROVIO_HEAD = 12
-/** The chords' names stand in a row 40 pixels tall over the canvas's picture, at every size. */
 const NAMES_ROW = 40
 
-/** The empty bar drawn after the last chord: where it starts, each staff's lines, their paint. */
 interface EmptyBar {
   readonly left: number
   readonly staves: readonly (readonly number[])[]
@@ -37,14 +26,12 @@ interface EmptyBar {
   readonly thickness: number
 }
 
-/** A chord on the staff: its keys, its fingers and its symbol. */
 export interface SheetChord {
   readonly placed: PlacedChord
   readonly fingers: ChordFingers
   readonly symbol: string
 }
 
-/** A head's finger, set right of the chord. */
 interface HeadMark {
   readonly key: string
   readonly text: string
@@ -53,20 +40,12 @@ interface HeadMark {
   readonly size: number
 }
 
-/** Where a bar stands across the staff, in the staff's pixels: its edges and its chord's middle. */
 interface BarPlace {
   readonly left: number
   readonly right: number
   readonly middle: number
 }
 
-/**
- * The chords written as the keys place them, as the canvas's staff card writes them: a bar each, the
- * staff across the card at the canvas's size (scrolling sideways when the chords need more room),
- * each chord's name over its bar (the chosen one in sky), the chosen chord's heads ringed, every
- * head solid in its tone's paint and each finger right of its note, as a chord chart prints them
- * (Vita Piano); with one chord, each note's name left of it. A tap on a bar chooses it.
- */
 export function ChordSheet({
   chords,
   at,
@@ -76,11 +55,8 @@ export function ChordSheet({
 }: {
   chords: readonly SheetChord[]
   at: number
-  /** A bar tapped: its chord chosen (and played). */
   onPick: (at: number) => void
-  /** A chord's name tapped: the chord to change. */
   onName: (at: number) => void
-  /** The empty bar's +, where the staff takes another chord. */
   onAdd: (() => void) | undefined
 }) {
   const { t } = useTranslation(['music', 'practice'])
@@ -130,7 +106,6 @@ export function ChordSheet({
       resize.disconnect()
     }
   }, [chords, at, unit])
-  // The chosen bar kept in view as chords are added or chosen.
   const chosen = bars[at]
   useLayoutEffect(() => {
     const staff = scroller.current
@@ -154,7 +129,6 @@ export function ChordSheet({
             paddingTop: NAMES_ROW - VEROVIO_HEAD * unit,
           }}
         >
-          {/* The engraving's own room under the staff, past the canvas's, given back. */}
           {room > 0 ? (
             <div style={{ marginBottom: -VEROVIO_FOOT * unit }}>
               <LazyScoreView score={score} scale={unit} fill={engraved} />
@@ -260,12 +234,6 @@ export function ChordSheet({
   )
 }
 
-/**
- * A chord moved to its bar's middle, as the canvas writes it (Verovio sets a bar's one chord at its
- * start): its layer and its ledger lines shifted together, to the middle of its slot, from the
- * clef's room (the first bar's, `clef` pixels from the lines' start) or the bar's start to its
- * barline.
- */
 function centred(measure: SVGGElement, clef: number): void {
   const moved = [...measure.querySelectorAll<SVGGElement>('g.layer, g.ledgerLines')]
   moved.forEach((part) => (part.style.transform = ''))
@@ -286,7 +254,6 @@ function centred(measure: SVGGElement, clef: number): void {
   moved.forEach((part) => (part.style.transform = `translateX(${shift}px)`))
 }
 
-/** The empty bar after the last one: its staves' lines carried on, in the staff's pixels. */
 function emptyBar(staff: HTMLElement, last: SVGGElement | undefined): EmptyBar | null {
   if (!last) return null
   const box = staff.getBoundingClientRect()
@@ -309,13 +276,11 @@ function emptyBar(staff: HTMLElement, last: SVGGElement | undefined): EmptyBar |
   }
 }
 
-/** The middle of the staves' lines, top to bottom: where the + stands. */
 function middleOf(staves: readonly (readonly number[])[]): number {
   const all = staves.flat()
   return all.length ? (Math.min(...all) + Math.max(...all)) / 2 : 0
 }
 
-/** A bar's edges (its staff lines') and the middle of its chord's heads, in the staff's pixels. */
 function barPlace(staff: HTMLElement, measure: SVGGElement): BarPlace {
   const origin = staff.getBoundingClientRect().left - staff.scrollLeft
   const lines =
@@ -332,12 +297,6 @@ function barPlace(staff: HTMLElement, measure: SVGGElement): BarPlace {
   return { left: lines.left - origin, right: lines.right - origin, middle: middle - origin }
 }
 
-/**
- * Each head's finger in one bar, staff by staff top down (the right hand's, then the left's), the
- * heads read from the bottom as the hand's notes are placed: a space past its rightmost head at 1.1,
- * each a space at least over the one below, as the canvas's 11 on its 10. The staff carries no note
- * names: the keys above already say them (loop round 58, "the Chords staff says each thing once").
- */
 function headMarks(
   staff: HTMLElement,
   measure: SVGGElement,

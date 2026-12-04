@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play, level 2, lesson 5, «Виды игры для правой руки (6/8), продолжение»: ways 5 and 6. */
 const chordsAndInversionsInSixEight: Lesson = {
   id: 'chords-and-inversions-in-six-eight',
   title: { en: 'Chords and inversions in 6/8', ru: 'Аккорды и обращения в 6/8' },

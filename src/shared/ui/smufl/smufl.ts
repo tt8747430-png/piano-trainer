@@ -1,10 +1,3 @@
-/**
- * Bravura's outlines for the signs the app draws outside the score (SMuFL's names; Bravura by Steinberg
- * Media Technologies, SIL Open Font License 1.1): the clefs, a time signature's figures, the accidentals,
- * a tuplet's figures, the octave lines' marks, the metronome's notes, the grace notes, the tremolos, the
- * arpeggios, the segno and the coda. Each in the font's units (1000 to an em, 250 to a staff space), y up
- * from its baseline; `box` is its left, foot, right and top. Written by a script from the font's SVG.
- */
 export const SMUFL = {
   gClef: {
     advance: 671,
@@ -304,7 +297,6 @@ export const SMUFL = {
   },
 } as const satisfies Readonly<Record<string, SmuflOutline>>
 
-/** A glyph's outline and its box. */
 export interface SmuflOutline {
   readonly advance: number
   readonly box: readonly [number, number, number, number]

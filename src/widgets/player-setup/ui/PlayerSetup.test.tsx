@@ -24,7 +24,6 @@ import { PatternCard } from './PatternCard'
 import { PlayerSetup } from './PlayerSetup'
 import { StavesSection } from './StavesSection'
 
-/** A tune over the piano, and a recording. */
 const TRACKS: readonly ScoreTrack[] = [
   { id: 'staff0', label: 'Voice', clef: 'treble', drawn: true },
   { id: 'treble', label: 'Upper staff', clef: 'treble', drawn: true },
@@ -32,7 +31,6 @@ const TRACKS: readonly ScoreTrack[] = [
   { id: 'recording', label: 'Recording', drawn: false },
 ]
 
-/** A song in 4/4 with no tune and no methods of its own. */
 const SONG: PatternFit = { methodCodes: false, tune: false, key: true, simpleTime: true }
 
 async function renderSetup(
@@ -75,17 +73,14 @@ async function renderSetup(
   return { user, onFigures, onStaves, ...view }
 }
 
-/** The Pattern page, opened from the Pattern row. */
 const openPatterns = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('button', { name: /^Pattern/ }))
 
-/** A pattern's row on the Pattern page, by its name; its book's fold must be open. */
 const patternRow = (id: PatternRef) =>
   screen.getByRole('button', {
     name: (name) => name.startsWith(BUILT_IN_PATTERNS.require(id).name.en),
   })
 
-/** A pattern's row, found by searching its name: the search opens every fold it narrows to. */
 async function findPattern(user: ReturnType<typeof userEvent.setup>, id: PatternRef) {
   const search = screen.getByRole('searchbox', { name: 'Search patterns' })
   await user.clear(search)

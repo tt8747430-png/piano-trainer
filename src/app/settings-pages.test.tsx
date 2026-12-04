@@ -6,11 +6,6 @@ import { openGear } from './testing/editor-gear'
 import { openPlayerGear } from './testing/player-gear'
 import { renderApp } from './testing/render-app'
 
-/**
- * Settings' own pages, by the page each is the home of (R18, R20): a route, or the rows that turn a
- * screen's gear to it (the score editor's, R32-B; the Player's, R32), or a Practice page's gear
- * opening its settings in place.
- */
 const PAGES: readonly (readonly [SettingsPageId, string, ...RegExp[]])[] = [
   ['general', '/settings/general'],
   ['connect-piano', '/settings/connect-piano'],
@@ -30,7 +25,6 @@ const PAGES: readonly (readonly [SettingsPageId, string, ...RegExp[]])[] = [
   ['swipe-actions', '/settings/swipe-actions'],
 ]
 
-/** A Practice page's settings, opened in place from the gear its bar names by them. */
 async function openPageGear(user: ReturnType<typeof userEvent.setup>, name: RegExp | undefined) {
   await user.click(await screen.findByRole('button', { name }))
   return screen.findByRole('dialog', { name })
@@ -38,11 +32,6 @@ async function openPageGear(user: ReturnType<typeof userEvent.setup>, name: RegE
 
 const isKey = (key: string): key is SettingKey => key in SETTING_HOMES
 
-/**
- * The Chord player's settings have no gear (R77): each stands where it acts, on a phone in Playback
- * options (Voicing) and ☰'s Chart (Written as) and MIDI (Follow a MIDI arranger). Each is opened in
- * turn and its rows copied into one place to read.
- */
 async function openChordPlayerPlaces(user: ReturnType<typeof userEvent.setup>) {
   const place = document.createElement('div')
   const copy = async () => {
@@ -62,7 +51,6 @@ async function openChordPlayerPlaces(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('each setting drawn on its one home (R18, A10)', () => {
-  // Sixteen pages opened in turn: a suite's load slows each, so the walk has room (R32).
   it('draws on each Settings page only the settings whose home it is, none on two', async () => {
     const seen = new Map<string, SettingsPageId>()
     const user = userEvent.setup()
@@ -77,7 +65,6 @@ describe('each setting drawn on its one home (R18, A10)', () => {
             ? await openPageGear(user, rows[0])
             : await openGear(user, ...rows)
       else await screen.findByRole('heading', { level: 1 })
-      // A key drawn more than once on its own page (a volume a staff) counts once.
       const keys = [
         ...new Set(
           [

@@ -1,16 +1,9 @@
-# R47: the editors' Edit mode, in place (owner: "maybe the page enters the edit mode and not a new page … look the same
-# like it looks in preview"; ADR 0116 r21, Obsidian's Live Preview). A lesson read by a learner, and the same page edited
-# by an editor: the bar's Edit turns it into the document; English | Русский; the draft's status under the title;
-# Publish with its menu; a formatting bar; Insert (and /) by group; an example's Edit sheet; the Publish page.
-# Learn's level gets the same Edit mode: rows dragged, chapters renamed and added, Remove with Undo. Preview as learner
-# hides all of it. Exact labels from src/shared/i18n/locales/en/learn.ts and editor.ts. Exec'd by build.py.
-_B = dict(globals()); exec(open('/home/user/piano-trainer/design/canvas/blocks.py').read(), _B)  # its own namespace: its names never shadow the kit's
+_B = dict(globals()); exec(open('/home/user/piano-trainer/design/canvas/blocks.py').read(), _B)
 PKEYS, ADDED, INSLIST, INS_JS = _B['PKEYS'], _B['ADDED'], _B['INSLIST'], _B['INS_JS']
 LESSON = {
   'place': 'Lesson 7 of 11', 'title': 'How major scales work', 'titleRu': 'Как устроена мажорная гамма',
   'summary': 'Build a major scale on any note from one pattern of steps, number its degrees and finger C major.',
   'summaryRu': 'Строить мажорную гамму от любой ноты по одной схеме, нумеровать её ступени и играть до мажор с аппликатурой.',
-  # the board reads the app's lesson (major-scales.ts) block for block: a board untrue to the real data is fixed
   'secs': [
     {'h': 'One pattern of steps', 'hRu': 'Одна схема шагов', 'blocks': [
       ('text', 'A major scale', 'climbs from its tonic, the first note, by whole, whole, half, whole, whole, whole, half. From C: the white keys.',
@@ -89,20 +82,16 @@ UNDO47 = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="cu
 REDO47 = UNDO47.replace('<path d="M9 14 4 9l5-5"></path><path d="M4 9h11a5 5 0 0 1 0 10h-3"></path>', '<path d="m15 14 5-5-5-5"></path><path d="M20 9H9a5 5 0 0 0 0 10h3"></path>')
 def KEYSOF(lst, h):
     return PKEYS(lst, h)
-# Lucide's layers and list-checks, the tiles of a link to an exercise and to a quiz (link-tile.ts)
 LAYERSI47 = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg>'
 CHECKSI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 2 2 4-4"></path><path d="m3 7 2 2 4-4"></path><path d="M13 6h8"></path><path d="M13 12h8"></path><path d="M13 18h8"></path></svg>'
 _STEP = {'C': 0, 'D': 1, 'E': 2, 'F': 3, 'G': 4, 'A': 5, 'B': 6}
 def NOTESVG(treble, bass=''):
-    """A line of notes on its staff, a grand staff where the bass is written: quarters in Bravura's heads (HEADG),
-    stems up below the middle line and down from it, ledger lines where a note leaves the staff."""
     def staff(notes, top, clef):
-        ref = 30 if clef == 'treble' else 18          # the bottom line: E4, G2, as diatonic steps from C0
+        ref = 30 if clef == 'treble' else 18
         bottom, mid = top + 32, top + 16
         g = ''.join(f'<line x1="0" x2="366" y1="{top + 8 * k}" y2="{top + 8 * k}" stroke="#332921" stroke-width="1"></line>' for k in range(5))
         g += (f'<text x="2" y="{top + 26}" font-size="34" fill="#332921" style="font-family: Noto Music, serif">𝄞</text>' if clef == 'treble'
               else f'<text x="4" y="{top + 16}" font-size="30" fill="#332921" style="font-family: Noto Music, serif">𝄢</text>')
-        # its time, 4/4, after the clef, as the app engraves it (Verovio)
         g += ''.join(f'<text x="44" y="{top + o}" font-size="21" font-weight="700" text-anchor="middle" fill="#332921" style="font-family: Literata, serif">4</text>' for o in (15, 31))
         for n, name in enumerate(notes.split()):
             step = _STEP[name[0]] + 7 * int(name[-1]) - ref
@@ -115,7 +104,6 @@ def NOTESVG(treble, bass=''):
         return g
     h = 168 if bass else 96
     low = 136 if bass else 56
-    # the barlines through both staves, the bar numbers over the top one, as the app engraves a line of two bars
     bars = (f'<line x1="200" x2="200" y1="24" y2="{low}" stroke="#332921" stroke-width="1"></line><line x1="366" x2="366" y1="24" y2="{low}" stroke="#332921" stroke-width="1"></line>'
             + ''.join(f'<text x="{x}" y="14" font-size="11" font-weight="700" fill="#685E56" style="font-family: Onest, sans-serif">{t}</text>' for x, t in ((2, 1), (202, 2))))
     body = staff(treble, 24, 'treble') + (staff(bass, 104, 'bass') + '<line x1="0.5" x2="0.5" y1="24" y2="136" stroke="#332921" stroke-width="1"></line>' if bass else '') + bars
@@ -134,14 +122,7 @@ def DOC(lap=False):
           f'<div style="display: flex; align-items: center; gap: 8px; margin-bottom: -8px"><span data-q style="flex: 1; display: flex; align-items: center; font-size: 17px; font-weight: 700">Play the D major scale</span><sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{openEx}}}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: {INK}; color: {SHEET}; font: inherit; font-size: 15px; font-weight: 700">Edit</button></sc-if></div>'
           f'<span style="font-size: 14px; color: {SOFT}">Choose on the keys</span>{KEYSOF(qn, kh)}<div style="display: flex; align-items: center; gap: 8px"><span style="flex: 1; font-size: 14px; font-weight: 600; color: {{{{qInk}}}}">{{{{qLine}}}}</span>'
           f'<button type="button" onClick="{{{{resetQ}}}}" style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 15px; font-weight: 600">Again</button><sc-if value="{{{{notRight}}}}" hint-placeholder-val="{{{{true}}}}"><button type="button" onClick="{{{{showAns}}}}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: {FILL}; color: {INK}; font: inherit; font-size: 15px; font-weight: 700">Show the answer</button></sc-if></div></figure></sc-if>')
-    # on a laptop a section's keyboard runs the page's width under its words, three octaves at a real key's proportion, as the Player's (owner, 2026-11-17: "these keyboards dont make
-    # any sense, make other layout for the keyboards"); on a phone they stack
-    # In short follows its example on the column's edge, sized to its words, in the phone's order (owner, 2026-11-17:
-    # "i dont like this alignment of these yellow explanations on the right side")
-    # the steps are a numbered list as a writing app sets one (owner, 2026-11-18: "the text of the lessons should be correctly
-    # structured and formatted", over Obsidian's note): the numbers muted and hung in their own column, the words indented after them
     secst = 'display: flex; flex-direction: column; gap: 12px'
-    # the example and the question as drawn above, each block of the lesson in its own shape (blocks.py' BLOCKS)
     sc0 = ex.index('<sc-if value="{{s.isScale}}"'); q0 = ex.index('<sc-if value="{{s.isQ}}"')
     SCALEX, QX = ex[sc0:q0], ex[q0:]
     STEPSCSS = (f'<style data-steps>.steps {{ list-style: none; counter-reset: st }} .steps li {{ counter-increment: st; display: grid; grid-template-columns: 28px minmax(0, 1fr); max-width: 65ch; text-wrap: pretty }} .steps li::before {{ content: counter(st) "."; padding-right: 8px; text-align: right; color: {SOFT}; font-variant-numeric: tabular-nums }}</style>')
@@ -174,7 +155,6 @@ def DOC(lap=False):
                 links += (f'<a href="{("Exercise" if b[3] == "exercise" else "Check") + ("Laptop" if lap else "")}.dc.html" style="min-height: 60px; display: flex; align-items: center; gap: 12px; color: {INK}; text-decoration: none">'
                          f'<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 11px; background: {bg}; color: {INK}; display: flex; align-items: center; justify-content: center">{ic}</span>'
                          f'<span style="flex: 1; min-width: 0; font-size: 16px">{{{{{S}.t{j}}}}}</span><span style="color: {SOFT}; display: flex">{CHEV_R}</span></a>')
-        # a section's links (Try it's practice) are their own list; on a laptop two across, so a row's chevron stands by its words
         if links:
             body += (f'<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px">{links}</div>' if lap else links)
         out += f'<section onClick="{{{{{S}.pick}}}}" style="position: relative; {secst}; border-radius: 8px; outline: 2px solid {{{{{S}.ring}}}}; outline-offset: 6px">{body}</section>'
@@ -215,45 +195,24 @@ lph = (f'<sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}">{TOP
 lsh = (BSHEET('insOn', 'Insert', INSBODY) + BSHEET('exOn', 'Scale', EXBODY) + BSHEET('menuOn', '{{blkT}}', BLOCKBODY))
 CONTENTS = (f'<nav aria-label="In this lesson" style="position: sticky; top: 0; display: flex; flex-direction: column; gap: 4px">{CAPS("In this lesson")}'
             f'<sc-for list="{{{{secs}}}}" as="s" hint-placeholder-count="2"><a href="#" onClick="{{{{s.go}}}}" style="min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 8px; border-radius: 10px; background: {{{{s.navBg}}}}; color: {INK}; text-decoration: none; font-size: 15px; font-weight: {{{{s.navFw}}}}"><span style="width: 24px; height: 24px; border-radius: 12px; background: {{{{s.navDot}}}}; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{{{s.n}}}}</span>{{{{s.h}}}}</a></sc-for></nav>')
-# a lesson reads in one centred column, 760 at most, as Obsidian's readable line (owner, 2026-11-18: "the lessons should
-# also be more centered like this", over Obsidian's note): the words, the example and the foot's bar share one centre
 llm = (f'<sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}">{LTOP("LearnLevelLaptop.dc.html", EDITBTN + IB("Settings", GEARI, "openSettings"))}</sc-if>'
        f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">{LTOP("LearnLevelLaptop.dc.html", IB("Settings", GEARI, "openSettings") + EDITR())}</sc-if>'
        f'{PREVBAR_L}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 24px 40px 140px; display: flex; flex-direction: column; align-items: center"><div class="lcol" style="width: min(760px, 100%); display: flex; flex-direction: column; gap: 32px">{DOC(True)}</div></main><sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">{DOCK(FMT, 32, w="auto")}</sc-if>{TOAST(116, 'undoRemove', laptop=True)}')
 lpops = (POPOVER('insOn', 'Insert', INSBODY, 'right: 300px; top: 72px', 420) + POPOVER('exOn', 'Scale', EXBODY, 'right: 260px; top: 260px', 460) + POPOVER('menuOn', '{{blkT}}', BLOCKBODY, 'left: 600px; top: 180px', 320))
-# canvas 164: Learned says itself (scan-first 3: an icon alone left the learner guessing): a pill, grass once learned
 LEARNEDB = LEARNEDT
-# owner, 2026-11-18: "i dotn like that the settigs and hte tools are united … what is the meaning and value for teh
-# metronome or tuner or otehr tools in the lessons? where the user just learn. remove them": no Tools in a lesson;
-# Share link is in Settings › Share, as on a course and a song (owner, 2026-11-18: not in the header)
 RBAR = IB('Settings', GEARI, 'openSettings') + EDITBTN
 PMBTN = IB('Publishing', MORE, 'openPm')
 PUBGO = TB('{{pubL}}', 'publishNow')
 lph = lph.replace(EDITBTN + IB("Settings", GEARI, "openSettings"), RBAR).replace('{LANGSEG}{PUBBTN}', '').replace(LANGSEG + PUBBTN, PUBGO)
 llm = llm.replace(EDITBTN + IB("Settings", GEARI, "openSettings"), RBAR).replace(DSTATUS + LANGSEG + PUBBTN, PUBGO)
-# owner, 2026-11-17: "i dont like this learned chip … in the header and i dont like that i need to scroll to the end to
-# go to the next lesson": the foot's glass bar holds where the learner is (it opens the contents) and Next lesson, in
-# reach from the first screen; going on marks the lesson learned, with Undo in its toast. No Learned in the bar, no
-# Previous and Next at the lesson's end (the head's After: link is the way back).
 SECBAR = DOCK(f'<button type="button" onClick="{{{{openToc}}}}" style="flex: 1; min-width: 0; height: 50px; border: 0; border-radius: 25px; background: transparent; font: inherit; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 0 12px; color: {INK}"><span style="font-size: 13px; color: {SOFT}">Section {{{{secAt}}}} of {len(LESSON["secs"])}</span><span style="max-width: 100%; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{secName}}}}</span></button>'
               f'<button type="button" onClick="{{{{nextLesson}}}}" style="flex: none; height: 50px; padding: 0 16px 0 20px; border: 0; border-radius: 25px; background: {ACCENT}; color: {INK}; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 4px">Next lesson{CHEV_R}</button>')
 TOCBODY = GROUP(('raw', CONTENTS.split('</div>', 0)[0].split(CAPS("In this lesson"), 1)[1].replace('</nav>', '').replace('padding: 0 8px; border-radius: 10px', 'min-height: 52px; padding: 0 12px; border-radius: 0')), bg=SHEET)
 lsh = lsh + BSHEET('tocOn', 'In this lesson', TOCBODY)
-# on a laptop too the contents and Next lesson are the foot's glass bar, centred on the lesson; the contents open over it
-# (owner, 2026-11-17: "these empty spaces on the left under the sections should not be"): no side column that runs out
 SECBAR_L = SECBAR.replace('left: 16px; right: 16px; bottom: 34px', 'left: 50%; width: 520px; transform: translateX(-50%); bottom: 32px')
 llm = llm.replace('</main>', '</main><sc-if value="{{reading}}" hint-placeholder-val="{{true}}">' + SECBAR_L + '</sc-if>', 1)
 lpops = lpops + POPOVER('tocOn', 'In this lesson', TOCBODY, 'left: calc(50% - 260px); bottom: 112px', 520)
 lph = lph.replace(f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">{DOCK(FMT)}</sc-if>', f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">{DOCK(FMT)}</sc-if><sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}">{SECBAR}</sc-if>')
-# the pages: Settings and Publish, over the lesson, Back to it
-# owner, 2026-11-18: "i dont like the structure of these settings": the lesson, then Publishing (its state a value,
-# Versions; Publish changes and Discard changes only while there are changes), then the learner's progress, the loss of
-# the whole lesson last and apart; Share link went to the bar
-# owner, 2026-11-18: "refactor the courses settings like the lessons settings with better structure and also place the
-# delete button apropriately … i dont want the share button to be in the header": a lesson's and a course's Settings are
-# one shape, the learner's own settings' shape too: the thing at the head (its picture, its name, where it stands), its
-# facts, Share (Share link, out of the bar), Publishing (the state a value, Versions; Publish and Discard only while
-# there are changes), the learner's progress, and the loss of the whole thing alone at the foot, 24 below the rest
 THINGSEC = lambda *parts: f'<section style="display: flex; flex-direction: column; gap: 8px">{"".join(parts)}</section>'
 def THINGHEAD(pic, name, sub):
     return (f'<div style="display: flex; gap: 16px; align-items: center; padding: 4px 0">{pic}<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">'
@@ -277,8 +236,7 @@ def SPLIT2(page, first, second):
     a, b, c = page.index(first), page.index(second), len(page)
     col = '<div style="min-width: 0; display: flex; flex-direction: column; gap: 16px">'
     return page[:a] + '<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start">' + col + page[a:b] + '</div>' + col + page[b:] + '</div></div>'
-SETPAGE_L = SETPAGE  # one column on a laptop too, as the learner's own settings: the loss last, never top right
-# its Settings a window over the lesson (THINGWIN), never a page of its own (owner, 2026-11-20)
+SETPAGE_L = SETPAGE
 PAGEOVER = lambda lap: THINGWIN(lap, 'onPage', 'closePage', '{{pageT}}', '<sc-if value="{{isSet}}" hint-placeholder-val="{{true}}">' + (SETPAGE_L if lap else SETPAGE) + '</sc-if>', shown='false')
 lph = SHOWSTATES() + lph.replace('<main class="nos"', '<main class="nos" onScroll="{{secScroll}}"') + PAGEOVER(False) + ASKS
 llm = SHOWSTATES() + llm.replace('<main class="nos"', '<main class="nos" onScroll="{{secScroll}}"') + PAGEOVER(True) + ASKS
@@ -288,5 +246,4 @@ BLOCKBODY2 = GROUP(('link', 'Add below', '', 'openIns'), ('seg', 'Turn into', 't
 lsh = lsh.replace(BLOCKBODY, BLOCKBODY2); lpops = lpops.replace(BLOCKBODY, BLOCKBODY2)
 detail('Lesson', 'How major scales work', LESSON_JS, lph, llm, '', lsh, lpops, 'Learn')
 
-# ── Learn's level in Edit mode: the same page, rows dragged, chapters renamed, lessons and chapters added ──
 print('r47 lesson ok')

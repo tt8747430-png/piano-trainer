@@ -1,10 +1,6 @@
 import { netResult, statusError } from '../network'
 import { HANDLE, type LearnerProfile, type ProfilePort } from './types'
 
-/**
- * The profile in memory for tests, as the server keeps it: `who()` is who is signed in (null for no
- * one), `taken` the handles others hold, `online` the device's connection.
- */
 export function createFakeProfile({
   who = () => 'ana',
   online = () => true,

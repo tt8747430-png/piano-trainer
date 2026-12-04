@@ -3,7 +3,6 @@ import type { Take } from '@/entities/take'
 import { midi } from '@/shared/lib/music'
 import { rollOf } from './roll'
 
-/** At 120 in 3/4 a bar is 1500 ms, a beat 500. */
 const TAKE: Take = {
   id: 'take-1',
   pieceId: 'bz1',

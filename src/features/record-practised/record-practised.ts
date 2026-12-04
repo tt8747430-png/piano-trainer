@@ -1,7 +1,6 @@
 import type { PieceId } from '@/entities/piece'
 import { localDay, withDay, type ProgressStore } from '@/entities/progress'
 
-/** Records that a piece was played in the Player now, and so that the learner practised today. */
 export function recordPractised(store: ProgressStore, pieceId: PieceId, now: Date): void {
   store.setState((state) =>
     withDay(
@@ -11,7 +10,6 @@ export function recordPractised(store: ProgressStore, pieceId: PieceId, now: Dat
   )
 }
 
-/** Records that an exercise was played through today (A41): its row is ticked, and the day practised. */
 export function recordExercised(store: ProgressStore, exerciseId: string, now: Date): void {
   const day = localDay(now)
   store.setState((state) =>

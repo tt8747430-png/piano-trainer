@@ -4,7 +4,6 @@ import { pieceById } from '@/entities/piece'
 import { STEP_PAINT } from '@/entities/step'
 import { PAGE_TILES, type Paint } from '@/shared/ui'
 
-/** The tile of the page a lesson's link opens: the page's own, as its row shows it. */
 export function linkTile(target: LessonLink): { icon: LucideIcon; paint: Paint } {
   switch (target.opens) {
     case 'chords':

@@ -10,7 +10,6 @@ import { BarIcon, type BarKeyEdit } from './palette-icons'
 import type { Tool } from '../model/shortcuts'
 import { GroupName, KeyGrid, PaletteKey } from './palette-keys'
 
-/** What the Bar section does to the bars chosen, else the caret's, in order. */
 const BAR_KEYS: readonly BarKeyEdit[] = [
   'insertBefore',
   'insert',
@@ -19,20 +18,12 @@ const BAR_KEYS: readonly BarKeyEdit[] = [
   'newSection',
 ]
 
-/** The bar edits' shortcuts, Flat's. */
 const BAR_TOOLS: Readonly<Partial<Record<BarKeyEdit, Tool>>> = {
   insert: 'barAfter',
   delete: 'barDelete',
   newLine: 'newLine',
 }
 
-/**
- * Measures (R31-E, Flat's): what acts on the bars chosen, else the caret's: a bar added before or
- * after, the bars deleted, a system break (pressed where a line starts there; pressed again it
- * joins the line to the one before, research F14), a section (its rehearsal mark) or a page begun
- * there; then the multi-bar rests and the bar repeats. A bar's length is its time signature's: no
- * key changes it here.
- */
 export function BarKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -53,7 +44,6 @@ export function BarKeys() {
             </span>
           </PaletteKey>
         ))}
-        {/* Flat's page break: the line from the bar chosen starts a new page (ADR 0097). */}
         <PaletteKey
           label={t('barline.pageBreak')}
           onClick={() => actions.dispatch({ type: 'barMarks', choice: 'pageBreak' })}
@@ -89,7 +79,6 @@ export function BarKeys() {
   )
 }
 
-/** The signs a score draws: a bar repeat's slash between dots (one, or two for two bars), a multi-bar rest's bar. */
 function RepeatBarSign({ choice }: { choice: BarMarkChoice }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="size-6">

@@ -7,18 +7,10 @@ import { Dropdown, GroupRow, GroupRows, GroupSwitch } from '@/shared/ui'
 import { useMidiDevices } from '../use-midi-devices'
 import { useMidiInput } from '../use-midi-input'
 
-/** The Keyboard's values: every keyboard heard, one by its name, or none (MIDI input off). */
 type Heard = 'any' | 'none' | `device:${string}`
 
 const deviceOf = (name: string): Heard => `device:${name}`
 
-/**
- * The MIDI keyboard popover's rows, as the board's (PlayerDesk's MIDI keyboard; Flat's MIDI Settings
- * in its band, FLAT_PLAYER_AND_PIANO §2.5): Keyboard, the one heard as a pop-up of the keyboards
- * connected and None; with a keyboard, Sound from the app (`sound`: a digital piano sounds itself);
- * with none, how to connect one. `children` after them (the Chord player's Follow). One
- * implementation for the Player and the Chord player; `surface` is where the rows stand.
- */
 export function MidiKeyboardRows({
   surface = 'sheet',
   sound = false,

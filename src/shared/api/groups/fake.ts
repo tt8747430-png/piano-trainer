@@ -22,10 +22,6 @@ interface StoredShare extends Omit<FolderShare, 'songs'> {
   updatedAt: string
 }
 
-/**
- * The groups in memory for tests, keeping the server's rules (the migration's policies): `who()` is
- * who is signed in, `names` how each is named, `online` the connection.
- */
 export function createFakeGroups({
   who = () => 'ana',
   names = { ana: 'Ana', mihai: 'Mihai', ira: 'Ira' },

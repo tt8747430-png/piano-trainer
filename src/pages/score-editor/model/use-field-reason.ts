@@ -5,10 +5,6 @@ import { useEditorState, useScoreEditorContext } from './editor-context'
 import { fieldClosedBy } from './fields'
 import { useStaffHeads } from './use-staff-heads'
 
-/**
- * Why a field cannot open where the caret is, said (ADR 0096): the staff the words go on by its name
- * (ADR 0097); none where it opens.
- */
 export function useFieldReason(kind: SheetField['kind']): string | undefined {
   const { t } = useTranslation('editor')
   const { view } = useScoreEditorContext()

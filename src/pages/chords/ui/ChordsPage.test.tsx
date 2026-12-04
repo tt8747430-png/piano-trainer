@@ -11,21 +11,16 @@ import { stubResizeObserver } from '@/shared/test/resize'
 
 type User = ReturnType<typeof userEvent.setup>
 
-/** The chord named, as its pickers spell it. */
 const named = (symbol: string) => screen.findByRole('heading', { level: 2, name: symbol })
-/** The floating bar's Play, named by what it plays (Play chord, Arpeggiate) or Stop. */
 const play = () => within(screen.getByRole('toolbar', { name: 'Transport' })).getAllByRole('button')
-/** The keys drawn flat rather than the hands at them (the Piano sheet's The piano as). */
 const flatKeys = (settingsStore: SettingsStore) =>
   act(() => setScoreView(settingsStore, { hands: false }))
 
-/** The staff's card laid out at a phone's width, as jsdom lays out nothing. */
 const layOutStaff = () => {
   stubResizeObserver({ width: 343, height: 160 })
   vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(343)
 }
 
-/** Chooses a chord type by its symbol on the root, from the name's Chord type picker. */
 async function chooseType(user: User, symbol: string) {
   await user.click(screen.getByRole('button', { name: /, Chord type$/ }))
   const list = await screen.findByRole('listbox', { name: 'Chord type' })
@@ -119,7 +114,6 @@ describe('Practice → Chords', () => {
     await user.click(await screen.findByRole('menuitemcheckbox', { name: 'Arpeggio' }))
     await user.click(await screen.findByRole('button', { name: 'Arpeggiate' }))
     const sounds = audio.played.at(-1)?.sounds ?? []
-    // One note after another: each starts on its own.
     const starts = new Set(sounds.flatMap((sound) => (sound.kind === 'note' ? [sound.at] : [])))
     expect(starts.size).toBe(4)
   })
@@ -173,7 +167,6 @@ describe('Practice → Chords', () => {
   it('shares a chord of five notes between the hands, with no hand or bass to choose', async () => {
     await renderApp('/practice/chords?size=9&seventh=minor')
     expect(await named('C9')).toBeInTheDocument()
-    // One hand cannot hold the stack: both hands play it, and the choice is not offered.
     expect(screen.getByRole('button', { name: 'Hands: Both hands' })).toBeDisabled()
     expect(screen.queryByRole('button', { name: /, In the bass$/ })).toBeNull()
   })
@@ -240,7 +233,6 @@ describe('Practice → Chords', () => {
     const { router } = await renderApp('/practice/chords')
     await named('Cmaj7')
     await user.click(screen.getByRole('button', { name: /^Voicing: / }))
-    // So What is a minor or suspended chord's: a major 7th is not offered it.
     const voicings = (await screen.findAllByRole('menuitemcheckbox')).map(
       (each) => each.textContent,
     )

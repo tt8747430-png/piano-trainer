@@ -3,11 +3,6 @@ import { OptionItems } from './OptionItems'
 import { DropdownTrigger } from './DropdownTrigger'
 import { Select, SelectContent } from './primitives/select'
 
-/**
- * Several choices of many behind a pop-up button: the button shows its label and the chosen (each by
- * its short name where it has one), the list checks each, a tap on an item turning it on or off. `none` names an empty choice; a pop-up
- * that never empties has none.
- */
 export function MultiDropdown<V extends OptionValue>({
   label,
   none,
@@ -21,7 +16,6 @@ export function MultiDropdown<V extends OptionValue>({
   none?: string
   value: readonly V[]
   onChange: (value: V[]) => void
-  /** Under a name already printed: the button shows its value alone. */
   bare?: boolean
   className?: string
 } & Choices<V>) {

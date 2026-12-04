@@ -11,21 +11,11 @@ import { useStaffPlayhead } from '../model/use-staff-playhead'
 import { FittedRow } from './FittedRow'
 import { TappableStaff } from './TappableStaff'
 
-/** The tempo a lesson's line of notes plays at: slow enough to read along. */
 const LINE_TEMPO = 72
-/** The hand a staff's line is played with: the bass's the left, every treble's the right. */
 const handOf = (staff: StaffId): 'rh' | 'lh' => (staff === 'bass' ? 'lh' : 'rh')
 
-/** The room a note struck takes on a row, in CSS px: how many a row of the column's width holds. */
 const NOTE_ROOM = 34
 
-/**
- * A line of notes to read (the Lesson boards' notes block): its notes by name 17 bold on a 44 row
- * with Play at its end, and under it the line on the staff it is read on (with a left hand's line
- * under it, both hands on one grand staff, played together), laid in rows as a sheet lays them, as
- * many bars a row as the column holds. Play marks each note on the staff as it sounds; a note tapped
- * sounds and goes to `onShow`.
- */
 export function NotesExample({
   notes,
   bass,
@@ -35,7 +25,6 @@ export function NotesExample({
   onShow,
 }: {
   notes: string
-  /** The left hand's line, under the right's on the grand staff. */
   bass?: string
   clef: StaffId
   meter: NoteLineMeter

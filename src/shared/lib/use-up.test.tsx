@@ -22,10 +22,8 @@ function Back() {
   )
 }
 
-/** Each screen's parent: a song's is Songs, Songs is a place. */
 const PARENTS: Record<string, Up | null> = { '/songs/grace': { to: '/songs' }, '/songs': null }
 
-/** A song's page opened over `entries`, under a provider that knows each screen's parent. */
 async function open(entries: string[]) {
   const root = createRootRoute({
     component: () => (
@@ -89,7 +87,6 @@ describe('useUp', () => {
     const router = await open(['/songs/grace'])
     await user.click(screen.getByRole('button', { name: 'Back' }))
     await screen.findByText('Songs')
-    // In the song's place: Back from Songs never comes down again to the song.
     expect(at(router)).toEqual({ path: '/songs', index: 0 })
   })
 

@@ -4,10 +4,6 @@ import type { Exercise } from '../model/types'
 
 const FEW_OCTAVES = [1, 2] as const
 
-/**
- * Practice's exercises, by group in the page's order: each written for the
- * app from its method's idea; Hanon's Nos. 1 to 20 are public domain.
- */
 export const EXERCISES: readonly Exercise[] = [
   {
     id: 'scale',
@@ -127,7 +123,6 @@ export const EXERCISES: readonly Exercise[] = [
     options: { bothHands: true },
     fields: { root: 'scale', kind: ['major', 'natural', 'harmonic', 'melodic'] },
     own: { kind: 'major' },
-    // The routine's ladder starts at its first rung.
     tempo: 60,
     swing: 'straight',
   },
@@ -400,7 +395,6 @@ export const EXERCISES: readonly Exercise[] = [
     options: {},
     fields: { root: 'key', hanon: true, rhythm: true },
     own: { hanon: 1 },
-    // The book's Part I runs from ♩ = 60 to 108: start at the bottom and climb.
     tempo: 60,
     swing: 'straight',
   },

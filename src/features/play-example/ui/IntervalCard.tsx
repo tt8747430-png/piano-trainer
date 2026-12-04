@@ -15,23 +15,15 @@ import { ArrowDown, ArrowUp, Layers, type LucideIcon } from 'lucide-react'
 import { intervalExample, tonesText } from '../model/interval-example'
 import { TappableStaff } from './TappableStaff'
 
-/** A card's staff, a little smaller than an explorer's own. */
 const CARD_STAFF = 0.8
-/** Each way to hear an interval as its picture: the high note after the low, before it, or with it. */
 const WAY_ICON: Readonly<Record<IntervalWay, LucideIcon>> = {
   up: ArrowUp,
   down: ArrowDown,
   together: Layers,
 }
 
-/** A note tapped on the card's staff sounds at this tempo's half note. */
 const NOTE_TEMPO = 72
 
-/**
- * One interval over a root, as Clefs' reference writes it: its name and short name, its size and how
- * it sounds in a line, the two notes on a staff and beside them Up, Down and Together as pictures,
- * each shown on the page's keys.
- */
 export function IntervalCard({
   root,
   name,
@@ -75,7 +67,6 @@ export function IntervalCard({
             : []),
         ].join(' · ')}
       </p>
-      {/* The two notes, and the three ways to hear them beside them, each its picture. */}
       <div className="mt-auto flex items-end gap-2">
         <div className="min-w-0 flex-1">
           <TappableStaff

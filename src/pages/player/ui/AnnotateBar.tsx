@@ -8,13 +8,10 @@ import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 
-/** The dynamics a learner marks, softest first. */
 const DYNAMICS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const
 const FINGERS = [1, 2, 3, 4, 5] as const
-/** A mark's key in the chooser: what it shows, and the mark it makes. */
 type Choice = readonly [string | number, Annotation]
 
-/** Each mark's face on its button: what it prints. */
 const FACE: Readonly<Record<AnnotationKind, string>> = {
   text: 'Aa',
   fingering: '1–5',
@@ -24,12 +21,6 @@ const FACE: Readonly<Record<AnnotationKind, string>> = {
   circle: '◯',
 }
 
-/**
- * Annotate (R29 B8, D7: typed, not drawn): a bar floating over the score's head while it is on. The
- * cursor's place (a note or a beat tapped moves it) on the staff chosen takes the mark picked: Text,
- * Fingering 1–5, a dynamic (pp to ff), a breath mark, a pause (fermata) or a circle; Clear takes the
- * place's marks away; Done ends it.
- */
 export function AnnotateBar({
   at,
   staves,
@@ -37,9 +28,7 @@ export function AnnotateBar({
   onClear,
   onDone,
 }: {
-  /** The cursor's tick: where a mark goes. */
   at: number
-  /** The staves a mark may go on, top down. */
   staves: readonly StaffId[]
   onMark: (mark: Annotation) => void
   onClear: (at: number, staff: StaffId) => void

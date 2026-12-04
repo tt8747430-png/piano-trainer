@@ -29,15 +29,12 @@ import {
 } from '@/entities/lesson'
 import { stepIdOf } from '@/entities/step'
 
-/** Every lesson a learner reads: the journeys', then each course's own. */
-/** Every lesson the app ships: the Lessons, the courses', and those of the courses New course starts from. */
 const WORKSHEETS: readonly Lesson[] = [
   ...LESSONS,
   ...COURSES.flatMap((course) => course.lessons),
   ...OWN_COURSE_TEMPLATES.flatMap((template) => template.lessons),
 ]
 
-/** Every text a learner reads in a lesson. */
 const texts = (lesson: Lesson) => [
   lesson.title,
   lesson.summary,
@@ -69,7 +66,6 @@ const texts = (lesson: Lesson) => [
   ]),
 ]
 
-/** A piece that is not there, or a pattern the piece cannot play (a tune it lacks, inside the beat of 6/8). */
 function pieceProblems(pieceId: string, pattern: PatternId | undefined): string[] {
   const piece = pieceById(pieceId)
   if (!piece) return [pieceId]
@@ -78,7 +74,6 @@ function pieceProblems(pieceId: string, pattern: PatternId | undefined): string[
     : []
 }
 
-/** What in a block the kernel cannot read, or a link that leads nowhere. */
 function problemsOf(block: LessonBlock): string[] {
   const unread = (read: () => unknown, what: string) => {
     try {
@@ -103,7 +98,6 @@ function problemsOf(block: LessonBlock): string[] {
     case 'voicings':
       return block.voicings.flatMap((voicing) => [
         ...unread(() => voicingsMusic([voicing], block.key), voicing.hands),
-        // Four voices a chord, where the lesson names them S A T B.
         ...(block.satb && voicingKeys(voicing.hands).length !== 4
           ? [`${voicing.hands}: not four voices`]
           : []),
@@ -330,7 +324,6 @@ describe('the lessons, a journey’s and a course’s', () => {
     )
     expect(links.length).toBeGreaterThan(0)
     for (const { at, row, target } of links) {
-      // As the link opens Progressions and the page builds its row from the URL's numerals.
       const search = typedSearch(`${target.from} ${target.to}`, target.key)
       expect(search, at).not.toBeNull()
       const view = readProgressionsSearch({ ...search })
@@ -349,7 +342,6 @@ describe('the lessons, a journey’s and a course’s', () => {
   })
 })
 
-/** Every piece of a lesson's prose, in both languages: text, steps, notes and questions' asks. */
 function proseOf(lesson: Lesson): string[] {
   const texts = (local: { readonly en: string; readonly ru: string }) => [local.en, local.ru]
   return lesson.sections.flatMap((section) => [
@@ -372,9 +364,7 @@ function proseOf(lesson: Lesson): string[] {
   ])
 }
 
-/** The blocks a learner reads rather than plays: a section's example is any other. */
 const READ = new Set<LessonBlock['kind']>(['text', 'note', 'steps', 'link'])
-/** The most a section says in English: two short lines and a definition, the example doing the rest. */
 const SECTION_WORDS = 35
 
 function wordsOf(block: LessonBlock): string[] {
@@ -395,7 +385,6 @@ describe('the lessons’ prose', () => {
     for (const lesson of WORKSHEETS) {
       for (const prose of proseOf(lesson)) {
         expect(prose, lesson.id).not.toContain(';')
-        // A sentence ends at . ? or : before a capital; quoted titles and examples count too.
         for (const sentence of prose.split(/[.?!]\s+/)) {
           expect(sentence.split(/\s+/).length, `${lesson.id}: ${sentence}`).toBeLessThanOrEqual(30)
         }
@@ -424,7 +413,6 @@ describe('the lessons’ prose', () => {
   })
 })
 
-/** The pieces a lesson plays or opens. */
 const piecesOf = (lesson: Lesson): string[] =>
   lesson.sections.flatMap((section) =>
     section.blocks.flatMap((block) =>
@@ -436,7 +424,6 @@ const piecesOf = (lesson: Lesson): string[] =>
     ),
   )
 
-/** The built-in patterns a lesson shows or opens a piece with. */
 const patternsOf = (lesson: Lesson): PatternId[] =>
   lesson.sections.flatMap((section) =>
     section.blocks.flatMap((block) =>
@@ -448,7 +435,6 @@ const patternsOf = (lesson: Lesson): PatternId[] =>
     ),
   )
 
-/** The lessons a lesson links to. */
 const lessonLinksOf = (lesson: Lesson): string[] =>
   lesson.sections.flatMap((section) =>
     section.blocks.flatMap((block) =>
@@ -456,7 +442,6 @@ const lessonLinksOf = (lesson: Lesson): string[] =>
     ),
   )
 
-/** The method books by their names in either language, as a lesson would mention one. */
 const BOOK_NAMES = [
   'Called to Play',
   'Призван играть',
@@ -562,7 +547,6 @@ describe('the courses', () => {
       course.lessons.flatMap((lesson) => {
         const where = `${course.id}/${lesson.id}`
         const book = isMethodBookId(course.id) ? course.id : null
-        // Level 2 of Called to Play plays level 1's patterns in its new meters.
         const books: readonly (string | null)[] =
           book === 'called-to-play-2' ? [book, 'called-to-play'] : [book]
         return [

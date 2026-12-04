@@ -3,7 +3,6 @@ import { act, renderHook } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useLayerPadding } from './safe-area'
 
-/** A screen with these insets: the browser's `env(safe-area-inset-*)`, which jsdom cannot resolve. */
 function screenWithInsets(padding: string) {
   const sized = document.createElement('div')
   sized.style.padding = padding
@@ -18,7 +17,6 @@ function screenWithInsets(padding: string) {
   }
 }
 
-/** A resize, so the insets read by an earlier test are read again. */
 const resize = () => window.dispatchEvent(new Event('resize'))
 
 afterEach(() => {

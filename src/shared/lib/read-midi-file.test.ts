@@ -77,7 +77,6 @@ describe('readMidiFile', () => {
     const bytes = standardMidiFile([
       { events: [...noteEvents([{ key: 36, on: 0, off: 10, velocity: 90 }], 9)], end: 10 },
     ])
-    // A key signature of three flats, minor (C minor), put in by hand after the track's start.
     const withKey = new Uint8Array([
       ...bytes.subarray(0, 18),
       ...[0, 0, 0, bytes[21]! + 7],

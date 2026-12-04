@@ -11,18 +11,10 @@ import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/practi
 import { KeepProgressionSheet } from '@/widgets/progression-explorer'
 import { useProgressionLibrary } from '../model/use-progression-library'
 
-/** A new progression starts from the library's first line, in C. */
 const NEW_LINE = { name: '', line: 'I-V-vi-IV', key: keyParam(C_MAJOR) }
 
-/** What is open over the library: nothing, New progression, or an editor's new one in the library. */
 type Open = 'none' | 'mine' | 'library'
 
-/**
- * Progressions (R30-4): the library is the page, the Songs library's shape, each style a place, Mine
- * what the learner keeps; a row opens the progression's own page. New makes a progression of the
- * learner's, kept in Mine, or a folder; an editor's New adds one to the library too: the honey + on
- * a phone, New ▾ in the bar on a laptop (canvas 169).
- */
 export function ProgressionsPage() {
   const { t } = useTranslation(['practice', 'music'])
   const view = useSearch({ from: '/shell/practice/progressions' })

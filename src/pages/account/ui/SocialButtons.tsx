@@ -25,14 +25,8 @@ const GOOGLE = (
   </svg>
 )
 
-/** The board's account buttons: 50 tall, round ends, the soft hairline round them, 16 semibold, 10 between the mark and the name. */
 const PILL = 'h-12.5 gap-2.5 rounded-full border-border font-semibold'
 
-/**
- * Signing in with another account (ADR 0116): Google, which leaves for its page and comes back to
- * the callback. A way in that does not work yet is not shown (2026-11-22). Then the line that sets it
- * apart from the form.
- */
 export function SocialButtons({
   online,
   onProblem,

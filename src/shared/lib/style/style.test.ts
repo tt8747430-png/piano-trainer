@@ -19,7 +19,6 @@ describe('the block style (R29 B9)', () => {
       DEFAULT_STYLE.surface,
     )
     expect(sanitiseStyle('not a style')).toEqual(DEFAULT_STYLE)
-    // Three steps of border and shadow (R32-C): a fourth reads as the default.
     expect(sanitiseStyle({ border: 3, shadow: 3 })).toEqual(DEFAULT_STYLE)
   })
 

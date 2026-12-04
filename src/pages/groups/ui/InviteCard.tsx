@@ -5,10 +5,6 @@ import { shareLink } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
 import { RowButton, SettingsGroup, SwitchRow } from '@/shared/ui'
 
-/**
- * A group's invite link (R32-C): Share invite link (the phone's share sheet, else copied), saying
- * whether anyone with it can join; its owner turns it on or off, which stops new joins only.
- */
 export function InviteCard({
   group,
   onSaid,

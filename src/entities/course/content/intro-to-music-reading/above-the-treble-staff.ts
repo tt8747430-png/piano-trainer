@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Above the treble staff: G5 in the space on top, then ledger lines up to C6. */
 const aboveTheTrebleStaff: Lesson = {
   id: 'above-the-treble-staff',
   title: { en: 'Notes above the treble staff', ru: 'Ноты над скрипичным станом' },

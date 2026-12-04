@@ -3,7 +3,6 @@ import { sheetToText, textToSheet } from './chord-sheet-text'
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
-/** One part of three: this copy's where it changed it since `base`, else the other copy's. */
 const pick = <T>(base: T, mine: T, theirs: T): T => (same(base, mine) ? theirs : mine)
 
 function mergeSection(base: SheetSection, mine: SheetSection, theirs: SheetSection): SheetSection {
@@ -20,12 +19,6 @@ function mergeSection(base: SheetSection, mine: SheetSection, theirs: SheetSecti
   }
 }
 
-/**
- * Two copies of a shared sheet, each changed since `base`, made one bar by bar (R39-10): a bar changed in
- * this copy keeps this copy's chords, every other bar takes the other copy's; where both changed the same
- * bar, this copy's edit, the last made, wins. A section added, removed or moved here takes this copy's
- * sections whole.
- */
 export function mergeSheets(base: ChordSheet, mine: ChordSheet, theirs: ChordSheet): ChordSheet {
   const aligned =
     base.sections.length === mine.sections.length && mine.sections.length === theirs.sections.length
@@ -40,7 +33,6 @@ export function mergeSheets(base: ChordSheet, mine: ChordSheet, theirs: ChordShe
   }
 }
 
-/** `mergeSheets` over the sheets' texts; the other copy's text where this copy's does not read. */
 export function mergeSheetTexts(base: string, mine: string, theirs: string): string {
   const [b, m, t] = [textToSheet(base), textToSheet(mine), textToSheet(theirs)]
   if (!m || !t) return theirs

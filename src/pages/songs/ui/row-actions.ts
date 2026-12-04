@@ -15,11 +15,6 @@ import { isPiece, type Entry } from '@/entities/piece'
 import type { RowAction } from '@/shared/ui'
 import type { LibraryPage } from '../model/use-library-page'
 
-/**
- * A song's ··· in the library (R72's ROWSHEET, Flat's): Practise, Edit score where it has music, Add to
- * a folder (where it may leave the folder, R29 B4), Favourite, Settings where it has music, Archive.
- * Its files and Delete are its page's Settings (ADR 0107, R34).
- */
 export function songActions(
   entry: Entry,
   page: LibraryPage,
@@ -75,10 +70,6 @@ export function songActions(
   return actions.filter((action): action is RowAction => action !== false)
 }
 
-/**
- * A folder's actions (ADR 0106): Edit, Move to… (with all it holds), Archive (with all it holds), and
- * Delete, asked first; a built-in folder, Move to… alone (R29 B4: it is the catalog's).
- */
 export function folderActions(
   folder: ShelvedFolder,
   name: string,

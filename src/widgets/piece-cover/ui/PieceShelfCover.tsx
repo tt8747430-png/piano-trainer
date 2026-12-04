@@ -5,24 +5,13 @@ import { useLocale } from '@/shared/i18n'
 import { incipitSteps } from '../model/incipit'
 import { PieceCover } from './PieceCover'
 
-/** The page's box, as the Songs board's shelf draws it (`cover`): 150 wide, 96 tall. */
 const WIDTH = 150
 const HEIGHT = 96
-/** The staff's lines, top down, and the bottom line its notes are counted from. */
 const LINES = [46, 51, 56, 61, 66]
 const MIDDLE = 56
-/** A step of the staff, a line to the next space. */
 const STEP = 2.5
-/** The title's room across the page, in font sizes times letters: a long title draws smaller. */
 const TITLE_ROOM = 250
 
-/**
- * A song's cover on Songs' Continue shelf (canvas 133): its first page in small, a printed page in
- * both themes, its title centred in serif over who wrote it (a folk tune's word said in the
- * learner's language), then a staff with the clef and the
- * tune's first notes. The picture the learner chose instead, where they chose one. Hidden from a
- * screen reader: the card names the song.
- */
 export function PieceShelfCover({ entry }: { entry: Entry }) {
   const locale = useLocale()
   const look = useLibrary((state) => state.songLooks[entry.id])

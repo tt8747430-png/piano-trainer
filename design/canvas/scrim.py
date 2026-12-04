@@ -1,7 +1,3 @@
-# One scrim (loop round 42; Material 3's scrim, 32%): every modal layer, a sheet or a dialog, dims what is under it
-# by the same amount (each generator draws it at .32), and on a laptop it dims the whole window, the sidebar too (a scrim drawn inside the main column
-# reaches back over the 248px sidebar; where its box is already the window, the frame's own clip cuts the reach).
-# Runs after every generator.
 import os, re
 _d = '/home/user/piano-trainer/design/canvas/practice/project/'
 _scr = re.compile(r'position: absolute; inset: 0; z-index: (\d+); background: rgba\(51,41,33,\.32\)')

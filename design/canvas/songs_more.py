@@ -1,14 +1,4 @@
-# R53: Songs' remaining routes, strings from the en strings:
-#   Explore     — Explore with its shelves, a public song (rating, Add to my library, Report), a shared song link
-#   Groups      — Groups, Join with a link, New group, a group (invite link, shared folders, members), a shared folder
-#   Folder      — a folder (Archived row), Folder settings, Card style, the folder's Archived
-#   Archive     — Archive: Select; each row's ··· Restore, Move to Trash
-#   Trash       — Trash, its own place: Select; each row's ··· Restore, Delete permanently
-#   SongSettings — a song's Settings and Publish (Why publish, rights, published state, Unpublish)
-# Exec'd by build.py after global_parts.py.
-
 def COV(t, c, w=56, folder=False):
-    """A song's cover is its first notes on a staff, a folder's a stack of pages in its paint: as the library draws them."""
     pic = (STACK(c) if folder else INCIPIT(INC.get(t, (2, 4)))).replace('url("', "url('").replace('")', "')")
     return f'<span aria-hidden="true" style="flex: none; width: {w}px; height: {w}px; border-radius: {w // 6}px; background: {pic} center / cover; box-shadow: inset 0 0 0 1px rgba(51,41,33,.1)"></span>'
 def STRIP(lst='demo'):
@@ -20,14 +10,13 @@ TOAST_JS = r'''
     const toast = (t, undo) => S({ toast: t, toastUndo: !!undo });
     if (st.toast && this._tt !== st.toast) { this._tt = st.toast; const t = st.toast; setTimeout(() => { if ((this.state || {}).toast === t) S({ toast: null }); this._tt = null; }, 2800); }
     const demoOf = (L, cur, key) => L.map((l) => ({ l, bg: cur === l ? '#332921' : '#EEE9E2', fg: cur === l ? '#FEFDFB' : '#332921', pick: () => S({ [key]: cur === l ? null : l }) }));'''
-PAGEHEAD_L = lambda back_act, back_t, right='': LPAD(TOP('', '', right, left=IB('Back' if back_t == 'Back' else f'Back to {back_t}', CHEV_L, back_act)))  # the page names itself under it
+PAGEHEAD_L = lambda back_act, back_t, right='': LPAD(TOP('', '', right, left=IB('Back' if back_t == 'Back' else f'Back to {back_t}', CHEV_L, back_act)))
 WIDE = lambda inner, w=760: f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 56px 48px; display: flex; justify-content: center"><div style="width: {w}px; display: flex; flex-direction: column; gap: 16px">{inner}</div></main>'
 FULLW = lambda inner: f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 56px 48px; display: flex; flex-direction: column; gap: 16px">{inner}</main>'
 NARROW = lambda inner: f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px 48px; display: flex; flex-direction: column; gap: 16px">{inner}</main>'
 H1 = lambda t: f'<h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">{t}</h1>'
 IF = lambda c, inner, h='false': f'<sc-if value="{{{{{c}}}}}" hint-placeholder-val="{{{{{h}}}}}">{inner}</sc-if>'
 
-# ════ Explore ════
 PUB = [('Amazing Grace', 'John Newton', 'Hymns', HONEY, '4.8', '312'), ('Canon in D', 'Pachelbel', 'Classical', SKY, '4.7', '280'), ('Scarborough Fair', 'Traditional', 'Folk', SAGE, '4.5', '154'), ('Let It Be', 'The Beatles', 'Pop', PEACH, '4.6', '201'),
        ('Study in C, Op. 599 No. 1', 'Czerny', 'Studies', LILAC, '4.4', '98'), ('Stride left hand in C', 'Ana Popescu', 'Patterns', FILL, '4.2', '61'), ('Be Thou My Vision', 'Irish hymn', 'Hymns', HONEY, '4.9', '140'), ('Gymnopédie No. 1', 'Satie', 'Classical', SKY, '4.8', '233')]
 EX_JS = js('const PUB = ' + json.dumps(PUB, ensure_ascii=False) + '; const INC = ' + json.dumps([INCIPIT(INC.get(p[0], (2, 4, 3, 5))) for p in PUB]) + ';\n' + r'''
@@ -59,8 +48,6 @@ EX_JS = js('const PUB = ' + json.dumps(PUB, ensure_ascii=False) + '; const INC =
       esorts: ['Newest', 'Most saved', 'Top rated'].map((l) => ({ l, on: l === (st.esort ?? 'Newest'), mark: l === (st.esort ?? 'Newest') ? 1 : 0, pick: () => S({ esort: l, sheet: null }) })),
       closeSheet: () => S({ sheet: null }), toastOn: !!st.toast, toastT: st.toast || '', toastUndo: !!st.toastUndo, undo: () => S({ toast: null, inLib: false }) };''')
 _STAFF = INCIPIT((0, 2, 4, 3, 5, 4)).replace('url("', "url('").replace('")', "')")
-# a picture of the song's first page: its title and composer repeat the card's own words below, so it is hidden from
-# readers and its small print is part of the picture, not text to read (laws, type floor)
 _PAGE = lambda w, h: (f'<span aria-hidden="true" style="width: {w}px; height: {h}px; box-sizing: border-box; border-radius: 6px; background: #FFFFFF; box-shadow: 0 0 0 1px rgba(51,41,33,.12), 0 6px 14px -8px rgba(51,41,33,.35); padding: 12px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px">'
                       f'<span style="max-width: 100%; font-family: {SERIF}; font-size: 10px; line-height: 1.2; text-align: center; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical">{{{{x.t}}}}</span><span style="font-size: 7px; color: {SOFT}">{{{{x.by}}}}</span>'
                       f'<span style="width: 100%; flex: 1; background: {_STAFF} center / contain no-repeat"></span></span>')
@@ -71,30 +58,16 @@ PCARD = (f'<button type="button" onClick="{{{{x.open}}}}" style="flex: none; wid
 SHELF = lambda t, lst, act: (H2(t, f'<button type="button" onClick="{{{{{act}}}}}" style="height: 44px; margin: -12px 0; border: 0; background: transparent; padding: 0; font: inherit; font-size: 15px; font-weight: 600; color: {LINK}">See all</button>')
                              + f'<div class="nos" style="flex: none; display: flex; gap: 16px; overflow-x: auto; margin: -4px -16px 4px; padding: 0 16px"><sc-for list="{{{{{lst}}}}}" as="x" hint-placeholder-count="4">{PCARD}</sc-for></div>')
 GRID = lambda lst, cols: f'<div style="display: grid; grid-template-columns: repeat({cols}, 150px); justify-content: space-between; row-gap: 20px"><sc-for list="{{{{{lst}}}}}" as="x" hint-placeholder-count="6">{PCARD}</sc-for></div>'
-# R72: Explore as Flat's (owner, 2026-11-16, flat-score-editor 080–082, 098): search, Songs | People, the kinds as
-# chips, then a card per song: who shared it, its first notes with Play, title and level, then its saves, rating and
-# whether it is an Original or an Arrangement. No comments: the app has none.
 _HEARTS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></svg>'
 _STARS = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4l-5.6 2.9 1.1-6.2L3 9.7l6.2-.9z"></path></svg>'
 _STAT = lambda icon, val, label: f'<span aria-label="{label}" style="height: 36px; padding: 0 12px; border-radius: 12px; background: {FILL}; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: {INK}; font-variant-numeric: tabular-nums"><span style="display: flex; color: {SOFT}">{icon}</span>{val}</span>'
 PERSON = (f'<a href="#" onClick="{{{{p.go}}}}" style="min-height: 72px; box-sizing: border-box; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; display: flex; align-items: center; gap: 16px; padding: 12px 12px 12px 14px; color: {INK}; text-decoration: none">'
           f'<span aria-hidden="true" style="flex: none; width: 48px; height: 48px; border-radius: 24px; background: {{{{p.c}}}}; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700">{{{{p.ini}}}}</span>'
           f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">{{{{p.n}}}}</span><span style="font-size: 14px; color: {SOFT}">{{{{p.s}}}}</span></span><span style="color: {SOFT}; display: flex">{CHEV_R}</span></a>')
-# Explore, its own page (owner, 2026-11-17: "this looks awful … the filter on the right is not good there or is not
-# visible at all. improve the layout"): Back to Songs and its name; one toolbar, the search with Songs | People
-# beside it on a laptop, under it on a phone; the kinds as chips and, on their row's right, the count and the order,
-# always in sight; then the songs as picture cards (Flat's community, Apple Music's grid): the first page of the score
-# large, Play on it, ··· to report; title, who wrote it · Original or Arrangement, who shared it and its saves.
 TICK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>'
 SORTI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-4 4 4M7 4v16M21 16l-4 4-4-4M17 20V4"></path></svg>'
 MENUITEM = lambda lst: (f'<sc-for list="{{{{{lst}}}}}" as="m" hint-placeholder-count="2"><button type="button" role="menuitemradio" aria-checked="{{{{m.on}}}}" onClick="{{{{m.pick}}}}" style="width: 100%; height: 44px; border: 0; border-radius: 10px; background: transparent; padding: 0 12px 0 8px; display: flex; align-items: center; gap: 8px; color: {INK}; font: inherit; font-size: 16px; text-align: left">'
                         f'<span style="width: 20px; display: flex; opacity: {{{{m.mark}}}}">{TICK}</span>{{{{m.l}}}}</button></sc-for>')
-# Explore's songs as rows (owner, 2026-11-17, flat.io's search and community lists): the song's opening
-# chord on its paint, its title and who wrote it; on a laptop, across the row, Original or Arrangement as a badge,
-# who shared it with their face, its saves, and ··· to report. A phone keeps the tile, title, composer · type, and
-# who shared it with the saves under them.
-# On a phone a shared song is a row of Explore's one list, as a song is in All songs (edge-lines' laws: "rows of
-# Explore: a list, not a card each"): the 56 tile, the title on the 84 edge, a hairline from it (SONGHAIR, SONGLIST)
 _FEEDBOX = lambda wide: (f'border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}' if wide else f'background: linear-gradient({LINE}, {LINE}) no-repeat 84px 0 / calc(100% - 84px) 1px')
 FEEDROW = lambda wide: (f'<article style="position: relative; min-width: 0; {_FEEDBOX(wide)}; display: flex; align-items: center; gap: 16px; padding: 12px 4px 12px 12px">'
     + f'<button type="button" onClick="{{{{x.open}}}}" style="flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; font: inherit; color: {INK}; text-align: left; display: flex; align-items: center; gap: 16px">'
@@ -108,9 +81,6 @@ FEEDROW = lambda wide: (f'<article style="position: relative; min-width: 0; {_FE
        f'<span style="font-size: 14px; color: {SOFT}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{x.by}}}} · {{{{x.type}}}}</span>'
        f'<span style="display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 13px; color: {SOFT}"><span aria-hidden="true" style="flex: none; width: 20px; height: 20px; border-radius: 10px; background: {{{{x.av}}}}; color: {INK}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{{{x.ini}}}}</span><span style="min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{x.au}}}}</span><span>·</span>{_HEARTS.replace("width=\"18\" height=\"18\"", "width=\"14\" height=\"14\"")}<span style="font-variant-numeric: tabular-nums">{{{{x.s}}}}</span></span></span></button>')
     + f'<button type="button" aria-label="Report {{{{x.t}}}}" data-tip="Report" onClick="{{{{openReport}}}}" style="flex: none; width: 44px; height: 44px; border: 0; background: transparent; color: {SOFT}; display: flex; align-items: center; justify-content: center">{MORE}</button></article>')
-# On a laptop Explore is All songs' table (owner, 2026-11-17: "the pages change to much from the all songs to explore";
-# edge-lines' laws: "rows of Explore … a list, not a card each"): the same grid, a 60 row on a hairline, the 40 tile,
-# a heading row; Composer its own column, then Type, who shared it, its saves, and ··· to report.
 _XCOLS = 'display: grid; grid-template-columns: minmax(200px, 2.2fr) minmax(0, 1.4fr) 128px minmax(0, 1.2fr) 72px 44px; align-items: center; gap: 16px'
 _XTH = lambda l: f'<span style="font-size: 13px; font-weight: 600; color: {SOFT}">{l}</span>'
 XHEAD = f'<div style="{_XCOLS}; padding: 0 8px 0 12px; height: 40px; white-space: nowrap; border-bottom: 1px solid {LINE}">' + ''.join(_XTH(l) for l in ('Title', 'Composer', 'Type', 'Shared by', 'Saves')) + '<span></span></div>'
@@ -123,7 +93,6 @@ XROW = (f'<div style="{_XCOLS}; position: relative; padding: 0 8px 0 12px; min-h
         f'<span style="min-width: 0; display: flex; align-items: center; gap: 8px; font-size: 15px; color: {SOFT}"><span aria-hidden="true" style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: {{{{x.av}}}}; color: {INK}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700">{{{{x.ini}}}}</span><span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{x.au}}}}</span></span>'
         f'<span aria-label="{{{{x.s}}}} saves" style="display: flex; align-items: center; gap: 8px; font-size: 15px; color: {SOFT}; font-variant-numeric: tabular-nums">{_HEARTS.replace("width=\"18\" height=\"18\"", "width=\"16\" height=\"16\"")}{{{{x.s}}}}</span>'
         f'<button type="button" aria-label="Report {{{{x.t}}}}" data-tip="Report" onClick="{{{{openReport}}}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {SOFT}; display: flex; align-items: center; justify-content: center">{MORE}</button></div>')
-# A laptop's pane (flat.io's Filters): Songs and People as two stacked choices, then the kinds with their counts.
 EXPANE = (f'<aside style="position: sticky; top: 0; align-self: start; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; padding: 16px 12px; display: flex; flex-direction: column; gap: 8px">'
           f'<sc-for list="{{{{sideK}}}}" as="k" hint-placeholder-count="2"><button type="button" aria-pressed="{{{{k.on}}}}" onClick="{{{{k.pick}}}}" style="height: 44px; border: 0; border-radius: 22px; background: {{{{k.bg}}}}; color: {{{{k.fg}}}}; box-shadow: inset 0 0 0 1px {{{{k.line}}}}; font: inherit; font-size: 15px; font-weight: 600">{{{{k.l}}}}</button></sc-for>'
           + IF('isSongs', f'<div style="height: 1px; margin: 8px 4px; background: {LINE}"></div><h2 style="margin: 0 8px 4px; font-size: 13px; font-weight: 600; color: {SOFT}">Kinds</h2>'
@@ -138,9 +107,6 @@ _EXFIELD = (SEARCHBOX(True) + f'<input {KB["search"]} value="{{{{q}}}}" onInput=
 EXTOOLS_PH = (_EXFIELD.replace('flex: 1; min-width: 0; height: 44px', 'flex: none; height: 44px') + SEGC('kinds', 44, 14)
               + IF('isSongs', KCHIPS('cats') + IF('sortOn', f'<div style="display: flex; justify-content: flex-end; margin: -4px 0 -8px">{EXSORTB}</div>'), 'true'))
 EXTOOLS_L = (f'<div style="display: flex; align-items: center; gap: 24px"><div style="flex: 1; min-width: 0; display: flex">{_EXFIELD}</div>' + IF('isSongs', IF('sortOn', EXSORTB, 'true'), 'true') + '</div>')
-# Loading is the loaded list's shape (AppLayers: the page's shape in sand rows, fading): on a phone the one card of
-# rows (the 56 tile, the title and its line, the hairline from the title's edge), on a laptop the table's head and its
-# 60 rows (the 40 tile, the title and the composer); never blocks of an older layout.
 _SKB = lambda w, h: f'<span style="width: {w}; height: {h}px; border-radius: 999px; background: {FILL}"></span>'
 EXLOAD = lambda wide: (f'<div role="status" aria-label="Loading songs" style="animation: lib-pulse 1.4s ease-in-out infinite alternate">'
     + (f'<div style="border-top: 1px solid {LINE}">{XHEAD}' + ''.join(f'<div style="{_XCOLS}; padding: 0 8px 0 12px; height: 60px; border-bottom: 1px solid {LINE}"><span style="display: flex; align-items: center; gap: 16px"><span style="flex: none; width: 40px; height: 40px; border-radius: 9px; background: {FILL}"></span>{_SKB("55%", 14)}</span>{_SKB("60%", 14)}{_SKB("88px", 28).replace("999px", "8px")}{_SKB("70%", 14)}{_SKB("36px", 14)}<span></span></div>' for _ in range(8)) + '</div>'
@@ -161,9 +127,6 @@ PUBSONG = (f'<div style="display: flex; gap: 16px; align-items: center"><span st
            + SEC(CAPS('About this song'), CARD(f'<p style="margin: 0; font-size: 16px; line-height: 1.5; text-wrap: pretty">{{{{sAbout}}}}</p>'))
            + SEC(H2('Your rating', f'<span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{sR}}}} · 23 ratings</span>'),
                  f'<div role="radiogroup" aria-label="Your rating" style="display: flex; gap: 2px"><sc-for list="{{{{stars}}}}" as="s" hint-placeholder-count="5"><button type="button" role="radio" aria-label="{{{{s.l}}}}" onClick="{{{{s.pick}}}}" style="width: 44px; height: 44px; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="28" height="28" fill="{{{{s.fill}}}}" stroke="#C26A2E" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"></path></svg></button></sc-for></div>'))
-# The public song as Flat's score page (owner, 2026-11-17, flat.io's public score: an info pane at the left, a slim
-# toolbar over the music): the pane holds who shared it, the rating, what is said of it, its facts and tags, Add to
-# my library and Report; the music has Play from the start and its tempo over the chart.
 _PBARS = [('Verse', ['G', 'G7', 'C', 'G', 'G', 'Em', 'A7', 'D']), ('Chorus', ['G', 'G7', 'C', 'G', 'Em', 'D7', 'G', 'G'])]
 PUBCHART = ''.join(f'<section style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-family: {SERIF}; font-size: 20px; font-weight: 700">{{{{sec{i}}}}} <span style="font-family: {FONT}; font-size: 14px; font-weight: 400; color: {SOFT}">bars {1 + i * 8}–{8 + i * 8}</span></h2>'
                    f'<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden">'
@@ -179,15 +142,9 @@ _PFACTS = (f'<dl style="margin: 0; display: grid; grid-template-columns: auto 1f
 _PABOUT = f'<p style="margin: 0; font-size: 15px; line-height: 1.5; text-wrap: pretty">{{{{sAbout}}}}</p>'
 _PREPORT = f'<button type="button" onClick="{{{{openReport}}}}" style="height: 44px; border: 0; background: transparent; padding: 0 4px; display: flex; align-items: center; gap: 12px; font: inherit; font-size: 15px; font-weight: 600; color: {SOFT}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"></path></svg>Report this song</button>'
 _PLINE = f'<div style="height: 1px; background: {LINE}"></div>'
-# One focus, the music; the facts a plain column beside it, no card (owner, 2026-11-17, with lines over the board: "the
-# white card on this background … the other space feels empty"): its first line on the chart's first line, groups
-# parted by space and a hairline. Add to my library floats, honey, alone; Play heads the music (owner: "use proper
-# floating actions … not two different focus points"); the title stands in the bar.
 _PLIBL = f'<span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: {SOFT}">{DOT(GREEN)}{{{{libT}}}}</span>'
 PUBINFO = (f'<aside style="display: flex; flex-direction: column; gap: 20px">' + _PBY + _PLIBL + _PLINE + _PSTARS + _PABOUT
            + f'<div style="display: flex; flex-direction: column; gap: 16px">{_PFACTS}</div>' + _PLINE + _PREPORT + '</aside>')
-# Play sits on the music it plays (NN/g, closeness of actions and objects); the one floating action is Add to my
-# library (Material 3: one FAB per screen), so the page has one focus and one act.
 PUBHEAD = (f'<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px">'
            f'<span style="font-size: 15px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{sKey}}}}</span>'
            f'<button type="button" aria-label="{{{{playL}}}} the song" onClick="{{{{togglePlay}}}}" style="height: 44px; border: 0; border-radius: 22px; background: {FILL}; padding: 0 18px 0 14px; display: flex; align-items: center; gap: 8px; font: inherit; font-size: 15px; font-weight: 700; color: {INK}"><span aria-hidden="true" style="font-size: 12px">{{{{playG}}}}</span>{{{{playL}}}}</button></div>')
@@ -203,9 +160,6 @@ SHARED = (IF('sharedOk', CARD(f'<div style="display: flex; gap: 16px; align-item
              + f'<div style="display: flex">{BTN("Add to the library", "sharedAdd", "", "primary", 50)}</div>', 'true')
           + EMPTY('sharedBad', '!', 'This link holds no song', 'It may be cut short. Ask for the link again.', f'{BTN("To Songs", "", "Songs.dc.html", "primary", 48, False)}')
           + f'<div style="display: flex; justify-content: center"><button type="button" onClick="{{{{toggleBad}}}}" style="height: 40px; border: 1.5px dashed {LINE}; border-radius: 20px; background: transparent; padding: 0 16px; font: inherit; font-size: 13px; font-weight: 600; color: {SOFT}">CANVAS · a broken link</button></div>')
-# A person's page (2026-11-18: a person's row in Explore led nowhere): who they are, then their published songs in
-# Explore's own rows (Flat's profile page: the person, then their scores); the name is the bar's alone; a song opened
-# here comes Back to them
 PHEAD = (f'<div style="display: flex; align-items: center; gap: 16px; padding: 8px 0 4px"><span aria-hidden="true" style="flex: none; width: 72px; height: 72px; border-radius: 36px; background: {{{{whoC}}}}; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: {INK}">{{{{whoIni}}}}</span>'
          f'<span style="min-width: 0; font-size: 16px; color: {SOFT}">{{{{whoS}}}}</span></div>')
 def PERSONPAGE(wide):
@@ -218,8 +172,6 @@ exph = (IF('isMain', IF('isList', TOP('Songs.dc.html', 'Explore', '', 'Songs')
         + IF('isPerson', TOP('', '{{whoN}}', '', 'Explore', IB('Explore', CHEV_L, 'back')) + NARROW(PERSONPAGE(False)))
         + IF('isSong', TOP('', '{{sT}}', '', '{{backT}}', IB('{{backT}}', CHEV_L, 'back')) + NARROW(PUB_PH) + PUBFLOAT(16, 40))
         + IF('isShared', TOP('', 'A shared song', '', 'Explore', IB('Explore', CHEV_L, 'back')) + NARROW(SHARED)) + TOASTS)
-# Explore stands on the places' one frame (LPLACEBAR): its name and count, the search at the trailing edge; its pane
-# became one row under the bar, Songs | People, the kinds as chips, the order at the right (owner, 2026-11-17)
 EXROW_L = (f'<div style="flex: none; display: flex; align-items: center; gap: 16px"><div style="width: 220px; flex: none">{SEGC("kinds", 44, 14)}</div>'
            + IF('isSongs', f'<div style="flex: 1; min-width: 0">' + CHIPS('cats', bleed=False) + '</div>' + IF('sortOn', EXSORTB.replace(f'<span style="font-size: 15px; font-weight: 600; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{countT}}}}</span>', ''), 'true'), 'true') + '</div>')
 exlm = (IF('isMain', IF('isList', LPLACEBAR('Explore', '{{countT}}', '', PSEARCH('Search songs and people', 'q', 'setQ'))
@@ -232,7 +184,6 @@ exlm = (IF('isMain', IF('isList', LPLACEBAR('Explore', '{{countT}}', '', PSEARCH
 detail('Explore', 'Explore', EX_JS, exph, exlm, '', BSHEET('reportOn', 'Report this song?', REPBODY, 'Close'),
        f'<sc-if value="{{{{reportOn}}}}" hint-placeholder-val="{{{{false}}}}">' + DIALOGBOX('<span style="font-size: 18px; font-weight: 700">Report this song?</span>' + REPBODY, 440, label='Report this song?') + '</sc-if>', 'Songs')
 
-# ════ Groups ════
 GR_JS = js(r'''
     const S = (o) => set(o), page = st.page ?? null, demo = st.demo ?? null;''' + TOAST_JS + r'''
     const members = [['You', 'Owner'], ['Maria Ionescu', ''], ['Elena Rusu', ''], ['Dan Moraru', '']].filter(([n]) => !(st.gone ?? []).includes(n));
@@ -284,8 +235,6 @@ grph = (IF('isList', TOP('Songs.dc.html', 'Groups', IF('joinOk', IB('Join with a
         + IF('isGroup', TOP('', '', '', 'Groups', IB('Groups', CHEV_L, 'back')) + NARROW(GPAGE))
         + IF('isFolder', TOP('', '', '', 'Shared with me', IB('Shared with me', CHEV_L, 'back')) + NARROW(FPAGE))
         + IF('isJoin', TOP('', '', '', 'Groups', IB('Groups', CHEV_L, 'back')) + NARROW(JPAGE)) + TOASTS)
-# Loop round 63: the groups and the folders shared with you are lists on a laptop too, the phone's rows (NN/g: a
-# homogeneous collection is a list; the cards stood 156 tall round a name, with an empty band in each)
 GLIST_L = GLIST
 _GSPLIT = GPAGE.rindex('<section', 0, GPAGE.index(CAPS('Members')))
 GPAGE_L = (f'<div style="display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 40px; align-items: start">'
@@ -298,7 +247,6 @@ grlm = (IF('isList', LTITLEBAR('Groups', IF('joinOk', f'<button type="button" on
 detail('Groups', 'Groups', GR_JS, grph, grlm, '', GR_SHEETS, LAPSHEET(GR_SHEETS), 'Songs')
 print('r53 explore, groups ok')
 
-# ════ Folder and Archive: a folder, its settings, card style, archived; Archive; Trash ════
 SP_SRC = (r'''
     const S = (o) => set(o), ROOT = __ROOT__, page = st.page === undefined ? ROOT : st.page;''' + TOAST_JS + r'''
     const arch = st.arch ?? [['Silent Night', 'Gruber · Christmas', '__PIC_Silent_Night__', '12 Nov'], ['Greensleeves', 'Traditional · Folk', '__PIC_Greensleeves__', '3 Nov'], ['Christmas', 'Playlist · 6 songs', '__PIC_Christmas__', '28 Oct']];
@@ -358,9 +306,6 @@ PREVCARD = (f'<div style="border-radius: 14px; background: {FILL}; padding: 16px
 CSTYLE = (PREVCARD + SEC(CAPS('Presets'), f'<div style="display: grid">{SEGC("presets", 44, 14)}</div>') + SEC(CAPS('Layout'), f'<div style="display: grid">{SEGC("layouts", 44, 14)}</div>')
           + SEC(CAPS('Card contents'), GROUP(('toggle', 'Key', 'ckOn', 'ckT'), ('toggle', 'Chords', 'ccOn', 'ccT'), ('toggle', 'Level and progress', 'clOn', 'clT'), bg=SHEET))
           + SEC(GROUP(('link', 'Apply to…', 'This folder only', 'openApply'), ('action', 'Reset to default', 'resetStyle'), bg=SHEET)))
-# A row of Archive or Trash (owner, 2026-11-17, with boxes round each row's Restore and the bar's Restore all): one
-# act per row, its ··· (Restore; Move to Trash or Delete permanently) as a menu at the button; many at once by
-# Select. The checkbox leads the row in Select, as the library's.
 _ACK = (f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; border: 2px solid {{{{x.ckLine}}}}; background: {{{{x.ckBg}}}}; color: {SHEET}; display: flex; align-items: center; justify-content: center"><span style="display: flex; opacity: {{{{x.ckMark}}}}">{CHECK}</span></span></sc-if>')
 _AHIT = f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" role="checkbox" aria-checked="{{{{x.on}}}}" aria-label="{{{{x.t}}}}" onClick="{{{{x.tap}}}}" style="position: absolute; inset: 0; z-index: 1; border: 0; background: transparent"></button></sc-if>'
 _AMORE = f'<sc-if value="{{{{selOff}}}}" hint-placeholder-val="{{{{true}}}}"><button type="button" aria-label="More for {{{{x.t}}}}" aria-haspopup="menu" data-tip="More" onClick="{{{{x.more}}}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {SOFT}; display: flex; align-items: center; justify-content: center">{MORE}</button></sc-if>'
@@ -371,10 +316,7 @@ FARCH = (f'<span style="font-size: 15px; color: {SOFT}">Archived from Hymns</spa
 ARCHIVEP = (IF('archAny', ARCHROW('arch'), 'true')
             + EMPTY('archNone', ARCHIVE, 'Nothing archived', 'Songs and playlists you archive wait here, to be restored whenever you like.'))
 _TRASHROW = (f'<button type="button" onClick="{{{{goTrash}}}}" style="width: 100%; min-height: 52px; border: 0; border-radius: 14px; background: transparent; color: {SOFT}; font: inherit; font-size: 15px; text-align: left; display: flex; align-items: center; gap: 12px; padding: 0 16px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg><span style="flex: 1">Trash · {{{{trashN}}}}</span>{CHEV_R}</button>')
-# On a laptop Archive and Trash are the library's table: Title · Kind · when it went, and ··· on each row; Select in
-# the bar, the bulk acts in the selection bar (ui-and-mockups: every list of the learner's things has Select).
 _ACOLSG = 'display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.6fr) 120px 44px; align-items: center; gap: 16px'
-# the library's table, as All songs draws it (r72 _LTHEAD and LROW): a 40 head on a rule, Title over the cover, 60 rows
 _ACOLS = lambda when: f'<div style="{_ACOLSG}; padding: 0 8px 0 12px; height: 40px; border-bottom: 1px solid {LINE}">' + ''.join(f'<span style="font-size: 13px; font-weight: 600; color: {SOFT}">{h}</span>' for h in ('Title', 'Composer and kind', when)) + '<span></span></div>'
 ATABLE = lambda lst, when: (f'<div style="display: flex; flex-direction: column">{_ACOLS(when)}<sc-for list="{{{{{lst}}}}}" as="x" hint-placeholder-count="3"><div style="{_ACOLSG}; position: relative; box-sizing: border-box; min-height: 60px; padding: 0 8px 0 12px; border-bottom: 1px solid {LINE}">'
                             f'{_AHIT}<span style="min-width: 0; display: flex; align-items: center; gap: 16px">{_ACK}<span style="flex: none; width: 40px; height: 40px; border-radius: 9px; background: {{{{x.c}}}}; box-shadow: inset 0 0 0 1px rgba(51,41,33,.1)"></span>'
@@ -386,13 +328,11 @@ TRASHP_L = (IF('trashAny', ATABLE('trash', 'Deleted'), 'true')
             + EMPTY('trashNone', '⌫', 'The Trash is empty', 'Songs you delete wait here until you empty the Trash. Restore one to put it back where it was.'))
 TRASHP = (IF('trashAny', ARCHROW('trash'), 'true')
           + EMPTY('trashNone', '🗑'.replace('🗑', '⌫'), 'The Trash is empty', 'Songs you delete wait here until you empty the Trash. Restore one to put it back where it was.'))
-# the bar holds Select (Cancel while selecting), a glass text capsule, on a phone as on a laptop
 SPACT_P = (f'<sc-if value="{{{{canSel}}}}" hint-placeholder-val="{{{{true}}}}">{TB("Select", "toggleSel")}</sc-if><sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">{TB("Cancel", "toggleSel")}</sc-if>')
-# The selection bar, the library's floating glass bar (SELBAR): Restore, and the loss in crimson, on what is picked
 _ASELIN = (SELACT('{{restoreSelL}}', 'restoreSel', RESTOREI) + SELACT('{{binSelL}}', 'binSel', ACTIC['Delete'], RED))
 ASELBAR = f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">{DOCK(_ASELIN, 34)}</sc-if>'
 ASELBAR_L = f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">' + DOCK(_ASELIN, 28, w=440) + '</sc-if>'
-SPACT = SPACT_P  # the laptop's bar the same glass capsule
+SPACT = SPACT_P
 _AMENUS = (ROWMENU('amoreOn', '{{whoT}}', [('action', 'Restore', 'restoreOne'), ('action', 'Move to Trash', 'binOne', RED)])
            + ROWMENU('tmoreOn', '{{whoT}}', [('action', 'Restore', 'restoreOne'), ('action', 'Delete permanently', 'askPerm', RED)], w=260))
 SP_SHEETS = (BSHEET('applyOn', 'Apply style to', GROUP(('action', 'This folder only', 'applyThis'), ('action', 'Library home only', 'applyThis'), ('action', 'This folder and its 2 subfolders', 'applyThis'), ('action', 'All folders (9)', 'askAll'), bg=SHEET))
@@ -409,14 +349,9 @@ splm = (IF('isRootPage', IF('notArch', LTITLEBAR('{{pageT}}', SPACT, back='Songs
 SP_LAP = LAPSHEET(SP_SHEETS, 440)
 for _t, _pic in (('Silent Night', INCIPIT((4, 5, 4, 2))), ('Greensleeves', INCIPIT((2, 4, 5, 6, 5, 4))), ('Christmas', STACK('#F6E7C8')), ('Waltz sketch', INCIPIT((5, 4, 2, 4, 5, 4))), ('Jingle Bells (my version)', INCIPIT(INC['Jingle Bells']))):
     SP_SRC = SP_SRC.replace("'__PIC_%s__'" % _t.replace(' ', '_'), json.dumps(_pic + ' center / cover'))
-# Trash is its own place beside Archive (owner, 2026-11-17: "why the archive still has this trash inside it"), never
-# a row at Archive's foot
-# a playlist's board (Folder) is r72's LISTPAGE, built later; this generator draws Archive and Trash
 for stem, root, ttl in (('Archive', "'archive'", 'Archive'), ('Trash', "'trash'", 'Trash')):
     detail(stem, ttl, js(SP_SRC.replace('__ROOT__', root)), spph, splm, '', SP_SHEETS + _AMENUS, SP_LAP + _AMENUS, 'Songs')
-# spph, splm, '', SP_SHEETS, LAPSHEET(SP_SHEETS, 440), 'Songs')
 
-# ════ SongSettings: a song’s Settings and Publish ════
 SM_SRC = (r'''
     const S = (o) => set(o), ROOT = __ROOT__, page = st.page ?? ROOT;''' + TOAST_JS + r'''
     const fav = st.fav ?? true, pub = st.pub ?? false, rights = !!st.rights, desc = st.desc ?? '', cat = st.cat ?? 'Other';
@@ -437,17 +372,12 @@ SM_SRC = (r'''
       esortL: st.esort ?? 'Newest', esortOn: st.sheet === 'esort', openEsort: (e) => S({ sheet: 'esort', menuPos: ANCHOR(e, 160) }), menuPos: st.menuPos ?? 'right: 56px; top: 140px',
       esorts: ['Newest', 'Most saved', 'Top rated'].map((l) => ({ l, on: l === (st.esort ?? 'Newest'), mark: l === (st.esort ?? 'Newest') ? 1 : 0, pick: () => S({ esort: l, sheet: null }) })),
       closeSheet: () => S({ sheet: null }), toastOn: !!st.toast, toastT: st.toast || '', toastUndo: !!st.toastUndo, undo: () => S({ toast: null }) };''')
-# a song's head is every thing's head (THINGHEAD, edit.py): its cover, its name, its line (owner, 2026-11-18, "refactor all the settings")
 HEADCARD = THINGHEAD(COV("Amazing Grace", HONEY, 64), '{{songT}}', '{{songLine}}')
-# the app's song (SongSettingsPage): Duplicate and Archive, Share link and Export; its own copy adds the Folder it
-# lives in, Publish and, apart, Delete song (an app song is neither moved, published nor deleted)
 _SLIB = SEC(CAPS('Library'), IF('own', GROUP(('link', 'Playlist', '{{foldV}}', 'goFolder'), ('action', 'Duplicate', 'askDup'), ('action', 'Archive', 'archive'), bg=SHEET)) + IF('notOwn', GROUP(('action', 'Duplicate', 'askDup'), ('action', 'Archive', 'archive'), bg=SHEET), 'true'))
 _SSHARE = SEC(CAPS('Share'), IF('own', GROUP(('link', 'Publish…', '{{pubV}}', 'goPublish'), ('action', 'Share link', 'share'), ('link', 'Export…', 'MusicXML, MIDI', 'openExport'), bg=SHEET)) + IF('notOwn', GROUP(('action', 'Share link', 'share'), ('link', 'Export…', 'MusicXML, MIDI', 'openExport'), bg=SHEET), 'true'))
 _SDEL = SEC(GROUP(('action', 'Delete song', 'del', RED), bg=SHEET))
-# one column at the 24 every thing's Settings keeps, the loss of the whole song apart at the foot (THINGSET's shape)
 SSET = '<div style="display: flex; flex-direction: column; gap: 24px">' + HEADCARD + _SLIB + _SSHARE + IF('own', '<div style="margin-top: 16px">' + _SDEL + '</div>') + '</div>'
-# on a laptop the song's groups stand in two columns, as every object's Settings: the library left, sharing and Delete right
-SSET_L = '<div style="align-self: center; width: min(1180px, 100%); padding-top: 24px; display: flex; flex-direction: column; gap: 24px">' + HEADCARD + f'<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start"><div style="display: flex; flex-direction: column; gap: 16px">{_SLIB}</div><div style="display: flex; flex-direction: column; gap: 16px">{_SSHARE}</div></div>' + IF('own', f'<div style="margin-top: 16px">{_SDEL}</div>') + '</div>'  # the loss of the whole song its own card at the page's foot, across both columns
+SSET_L = '<div style="align-self: center; width: min(1180px, 100%); padding-top: 24px; display: flex; flex-direction: column; gap: 24px">' + HEADCARD + f'<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start"><div style="display: flex; flex-direction: column; gap: 16px">{_SLIB}</div><div style="display: flex; flex-direction: column; gap: 16px">{_SSHARE}</div></div>' + IF('own', f'<div style="margin-top: 16px">{_SDEL}</div>') + '</div>'
 _DISC = CARD(f'<div style="display: flex; flex-direction: column; gap: 12px"><div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 16px; font-weight: 600">How easily it is found</span><span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{discN}}}}</span></div><span style="display: block; height: 6px; border-radius: 3px; background: {FILL}; overflow: hidden"><span style="display: block; height: 100%; width: {{{{discW}}}}; border-radius: 3px; background: {ACCENT}"></span></span></div>')
 _TAGCHIP = lambda lst, x: f'<sc-for list="{{{{{lst}}}}}" as="t" hint-placeholder-count="2"><button type="button" onClick="{{{{t.x}}}}" style="flex: none; height: 44px; padding: 0 12px; border: solid transparent; border-width: 4px 0; background-clip: padding-box; border-radius: 22px; background-color: {"#332921" if x else FILL}; color: {SHEET if x else INK}; font: inherit; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px">{{{{t.l}}}}{"<span aria-hidden=\"true\" style=\"opacity: .7\">×</span>" if x else ""}</button></sc-for>'
 _TAGS = (f'<div style="display: flex; flex-direction: column; gap: 8px"><span style="margin: 0 16px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: {SOFT}">Tags</span>'
@@ -465,9 +395,8 @@ _SPR = (SEC(CAPS('As others will see it'), f'<div style="display: flex; gap: 16p
                        + f'<div style="display: flex"><button type="button" onClick="{{{{doPub}}}}" aria-disabled="{{{{pubNot}}}}" style="flex: 1; height: 50px; border: 0; border-radius: 25px; background: {{{{pubBg}}}}; color: {{{{pubInk}}}}; font: inherit; font-size: 16px; font-weight: 700">Publish</button></div>')
 _SPDONE = (CARD(f'<div style="display: flex; align-items: center; gap: 12px">{DOT(GREEN)}<span style="flex: 1; font-size: 16px; font-weight: 600">In the Public library</span><span style="font-size: 14px; color: {SOFT}">Not saved yet</span></div>')
                      + GROUP(('action', 'Copy link', 'copyLink'), ('link', 'View in library', '', 'Explore.dc.html'), ('action', 'Publish new version', 'newVersion'), bg=SHEET) + GROUP(('action', 'Unpublish', 'askUnpub', RED), bg=SHEET))
-_SPOUT = CARD(f'<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px"><span style="font-size: 16px; line-height: 1.5; color: {SOFT}">Sign in to publish your songs.</span>{BTN("Sign in", "", "SignIn.dc.html", "primary", 44, False)}</div>')  # signed out, the app's one card and its way in
+_SPOUT = CARD(f'<div style="display: flex; flex-direction: column; align-items: flex-start; gap: 12px"><span style="font-size: 16px; line-height: 1.5; color: {SOFT}">Sign in to publish your songs.</span>{BTN("Sign in", "", "SignIn.dc.html", "primary", 44, False)}</div>')
 SPUB = HEADCARD + IF('signedOut', _SPOUT) + IF('notPub', _SPL + _SPR, 'true') + IF('isPub', _SPDONE)
-# on a laptop what the learner writes stands left; how others will see it, the rights and Publish stand right, in sight
 SPUB_L = HEADCARD + IF('signedOut', _SPOUT) + IF('notPub', f'<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; align-items: start"><div style="display: flex; flex-direction: column; gap: 16px">{_SPL}</div><div style="position: sticky; top: 0; display: flex; flex-direction: column; gap: 16px">{_SPR}</div></div>', 'true') + IF('isPub', _SPDONE)
 SMBODY = SHOWSTATES() + IF('isSettings', SSET, 'true') + IF('isPublish', SPUB)
 SMBODY_L = SHOWSTATES() + IF('isSettings', SSET_L, 'true') + IF('isPublish', SPUB_L)
@@ -479,14 +408,8 @@ LSM = {'Player.dc.html': 'PlayerLaptop.dc.html', 'Legal.dc.html': 'LegalLaptop.d
 def LAPIFY(s):
     for a, b in LSM.items(): s = s.replace(a, b)
     return s
-# a song's Settings in the one Settings shape (the 56 bar, the centred 1180 column 24 under it: YourLessonSettings); a section keeps its 88 head
 smlm = (IF('isSettings', LTOP('PlayerLaptop.dc.html', '', 'Settings'), 'true') + IF('isPublish', LTITLEBAR('{{pageT}}', backact='back')) + FULLW(LAPIFY(SMBODY_L)) + TOASTL)
 SM_LAP = LAPSHEET(SMSHEETS, 400)
-# A thing's Settings opens over its page, never a page of its own (owner, 2026-11-20: "why dont we do such things like
-# the app settings in such popup window … the claude.ai doesn't make that"): on a laptop the app Settings' window
-# (SETDLG's shell: centred, 22 round, the page dimmed, a 56 bar with its title and ×) one pane wide, its Publish a page
-# inside it with Back; on a phone a tall sheet (BSHEET's: 86%, the grabber, Done) with Publish pushed inside it.
-# The song's own script runs beside the Settings' (each in its own scope), so the page behind is the song as it is.
 def _SGBODY(src):
     return src.split(R41PRE + '\n', 1)[1].rsplit('\n  }\n}\n', 1)[0]
 SETWIN_JS = js('    const __sg = (() => {\n' + _SGBODY(SONG_SG) + '\n    })();\n' + SM_SRC.replace('__ROOT__', "'settings'").replace('return { ...common(st, set),', "const winOn = st.win ?? true;\n    return { ...__sg, ...common(st, set), winOn, closeWin: () => S({ win: false, page: 'settings' }), openWin: () => S({ win: true, page: 'settings' }),", 1))
@@ -494,23 +417,17 @@ _WBACK = IF('inner', IB('{{backW}}', CHEV_L, 'back'))
 SETWIN_P = lambda body: THINGWIN(False, 'winOn', 'closeWin', '{{pageT}}', body, _WBACK)
 SETWIN_L = lambda body: THINGWIN(True, 'winOn', 'closeWin', '{{pageT}}', body, _WBACK, '{{winPad}}')
 SETWIN_JS = SETWIN_JS.replace('winOn, closeWin', "winPad: ['publish', 'export', 'folder'].includes(page) ? 12 : 32, winOn, closeWin", 1)
-# the pane holds one column: Settings' groups, or Publish's form over its preview (the window is 720, never two columns)
-# Export and Move to are pages inside the window, as Publish is: a sheet never holds a second sheet (DESIGN.md)
 SEXPORT = GROUP(('action', 'MusicXML', 'exported', INK), ('action', 'Compressed MusicXML (.mxl)', 'exported', INK), ('action', 'MIDI', 'exported', INK), bg=SHEET)
 SFOLDER = GROUP(('action', '{{lLib}}', 'pickLib', INK), ('action', '{{lHym}}', 'pickHym', INK), ('action', '{{lXmas}}', 'pickXmas', INK), ('action', 'New playlist', 'newPl'), bg=SHEET)
-# New playlist from Move to: a page of the window too, a name and Create, Back to Move to (a sheet never holds a
-# sheet); Create files the song in it at once, back at Settings with Undo in the toast.
 SNEWPL = (f'<div style="display: flex; flex-direction: column; gap: 24px">' + NAMEFIELD('Playlist name', 'plName', 'typePl') +
           f'<button type="button" aria-disabled="{{{{plDis}}}}" onClick="{{{{makePl}}}}" style="height: 50px; border: 0; border-radius: 25px; background: {{{{plBg}}}}; color: {{{{plFg}}}}; font: inherit; font-size: 16px; font-weight: 700">Create</button></div>')
 _SWBODY = SHOWSTATES() + IF('isSettings', SSET, 'true') + IF('isPublish', SPUB) + IF('isExport', SEXPORT) + IF('isFolderP', SFOLDER) + IF('isNewPl', SNEWPL)
-# a song's Settings opens over the Player, the song's one page (owner, 2026-11-26: "remove the song overview page"):
-# the Player as it stands under the window, a picture of its own board, the window and its scrim over it
 import base64 as _b64
 def _BACKDROP(f, lap):
     d = _b64.b64encode(open('/home/user/piano-trainer/design/canvas/' + f, 'rb').read()).decode()
     at = 'top: 0; left: -248px; width: 1710px; height: 904px' if lap else 'inset: 0; width: 100%; height: 100%'
     return f'<img src="data:image/jpeg;base64,{d}" alt="" aria-hidden="true" style="position: absolute; {at}; z-index: 50; object-fit: cover; pointer-events: none">'
-swph = _BACKDROP('player_bg_phone.jpg', False) + SETWIN_P(_SWBODY) + TOAST(40, z=70)  # the toast over the window it answers
+swph = _BACKDROP('player_bg_phone.jpg', False) + SETWIN_P(_SWBODY) + TOAST(40, z=70)
 swlm = _BACKDROP('player_bg_laptop.jpg', True) + LAPIFY(SETWIN_L(_SWBODY)) + TOAST(28, z=70, laptop=True)
 detail('SongSettings', 'A song’s Settings, over the Player', SETWIN_JS, swph, swlm, '', SMSHEETS, SM_LAP, 'Songs')
 print('r53 songs places, song pages ok')

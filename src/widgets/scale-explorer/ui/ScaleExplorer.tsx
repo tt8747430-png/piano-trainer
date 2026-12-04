@@ -8,14 +8,8 @@ import { ScaleSettingsProvider, type ScaleSettingsSheet } from '../model/setting
 import { RunView } from './RunView'
 import { ScaleChoice } from './ScaleChoice'
 
-/** How fast a scale chosen sounds as it is chosen: a quick run up its octave. */
 const CHOSEN_TEMPO = 360
 
-/**
- * Any scale on any root, on one page (the Scales board, R60: "do we need the tabs"): its two pickers,
- * then its run engraved with its fingers, its chords, its key's place on the circle of fifths and its
- * exercises in the Player. A scale chosen (its root or its kind) plays up its octave as it is chosen.
- */
 export function ScaleExplorer({
   scale,
   onChange,
@@ -23,7 +17,6 @@ export function ScaleExplorer({
 }: {
   scale: ScaleView
   onChange: (change: Partial<ScaleView>) => void
-  /** Scale settings, the sheet the page's gear opens. */
   settings: ScaleSettingsSheet
 }) {
   const scaleName = useScaleName()
@@ -49,7 +42,6 @@ export function ScaleExplorer({
         choice={
           <ScaleChoice
             scale={scale}
-            // The key on the tonic as it is chosen: E♭ minor, never the circle's D♯ minor.
             name={
               musicKey
                 ? keyName({ tonic: root, minor: musicKey.minor })

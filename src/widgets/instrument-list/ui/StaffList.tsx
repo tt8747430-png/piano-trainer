@@ -11,26 +11,20 @@ import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Switch } from '@/shared/ui/primitives/switch'
 
-/** One instrument of the score (A40, Flat's Instruments): its staves heard, shown, and its ⋯. */
 export interface StaffRow {
   readonly key: string
   readonly name: string
-  /** Dragged by its handle to another place among the others that move; the piano stays put. */
   readonly movable: boolean
-  /** It alone is heard (Flat's S). */
   readonly solo: boolean
   readonly shown: boolean
   readonly onSolo: () => void
   readonly onShow: (shown: boolean) => void
-  /** Renamed in place, from its ⋯; none where it has no name of its own to give (the piano). */
   readonly onRename?: ((name: string) => void) | undefined
-  /** The rest of its ⋯: Change instrument's choices, Delete. */
   readonly actions: readonly MenuAction[]
 }
 
 const ROW = 'flex min-h-14 items-center gap-1 border-b border-hairline py-1 pr-1 last:border-b-0'
 
-/** A row's name, or the field it is renamed in: Enter or leaving it keeps the name, Escape drops it. */
 function RowName({
   name,
   renaming,
@@ -65,7 +59,6 @@ function RowName({
   )
 }
 
-/** A row's S, eye and ⋯, after its name. */
 function RowTools({ row, onRename }: { row: StaffRow; onRename: () => void }) {
   const { t } = useTranslation('editor')
   const more = t('instruments.more', { staff: row.name })
@@ -122,7 +115,6 @@ function RowTools({ row, onRename }: { row: StaffRow; onRename: () => void }) {
   )
 }
 
-/** A staff's row dragged by its handle (held a moment on a phone, Space and the arrows on a keyboard). */
 function SortableRow({ row, children }: { row: StaffRow; children: ReactNode }) {
   const { t } = useTranslation('editor')
   const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
@@ -144,12 +136,6 @@ function SortableRow({ row, children }: { row: StaffRow; children: ReactNode }) 
   )
 }
 
-/**
- * A score's instruments as Flat lists them (A40): All over them (every staff heard, or none) beside
- * the sort; each instrument a row with its drag handle, name, S (solo), eye (shown) and ⋯ (Rename,
- * Change instrument, Delete); New instrument under them. The single staves move by their handles,
- * the piano's grand staff stays under them.
- */
 export function StaffList({
   label,
   rows,
@@ -159,15 +145,12 @@ export function StaffList({
   sort,
   onNew,
 }: {
-  /** The list's name, for a screen reader. */
   label: string
   rows: readonly StaffRow[]
   all: boolean
   onAll: (all: boolean) => void
-  /** The movable rows' keys in their new order. */
   onMove: (order: string[]) => void
   sort: ReactNode
-  /** New instrument's menu of what can be added. */
   onNew: readonly MenuAction[]
 }) {
   const { t } = useTranslation('editor')

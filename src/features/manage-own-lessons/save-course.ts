@@ -6,11 +6,6 @@ import {
   type OwnLessonsStore,
 } from '@/entities/own-lessons'
 
-/**
- * Keeps the course as edited, in its place: its title (where it is kept), its line, its cover, and
- * its lessons in order, each once, an own lesson only while it is there. False where it was deleted
- * meanwhile.
- */
 export function saveOwnCourse(store: OwnLessonsStore, course: OwnCourse): boolean {
   const { courses, lessons } = store.getState()
   const was = courses.find((each) => each.id === course.id)

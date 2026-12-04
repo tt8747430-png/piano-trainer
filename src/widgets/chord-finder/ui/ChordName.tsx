@@ -6,10 +6,8 @@ import { GroupChips } from '@/shared/ui'
 import { readingAt, toneOfKey, type Finding } from '../model/finding'
 import { chordLabel, useChordAbout } from './use-chord-about'
 
-/** Where the chord shown comes from: keys held on the keyboard, the chord last played, keys tapped. */
 export type ChordSource = 'held' | 'last' | 'tapped'
 
-/** The page's name and the line under it, as the canvas's Chord finder sets them: the book serif, 44 bold on both sizes, at the left. */
 function Named({ name, line, quiet = false }: { name: ReactNode; line?: string; quiet?: boolean }) {
   return (
     <div className="flex flex-col gap-1">
@@ -30,11 +28,6 @@ function Named({ name, line, quiet = false }: { name: ReactNode; line?: string; 
   )
 }
 
-/**
- * What the keys make (ADR 0052; canvas 181), large at the page's left: the chord's symbol in the
- * reading chosen and what it is in words; else the note, the interval (a 5th as its power chord), or
- * no chord; empty, what to do. A name is printed as the sheets print a chord (`C♯m7`, `F♯`).
- */
 export function ChordName({
   finding,
   keys,
@@ -44,11 +37,8 @@ export function ChordName({
 }: {
   finding: Finding
   keys: readonly Midi[]
-  /** The reading chosen, by its place among the chord's readings. */
   reading: number
-  /** An inversion named over its bass; else by its root, its inversion said. */
   slash: boolean
-  /** The page's keys are folded away: a chord comes from a MIDI keyboard, or the keys come back. */
   keysFolded: boolean
 }) {
   const { t } = useTranslation(['practice', 'music'])
@@ -86,13 +76,8 @@ export function ChordName({
   }
 }
 
-/** The chord tones a tile names in words; an altered 5th or tension keeps its sign (♭5, ♯11). */
 const TONE_WORDS = ['2', '3', '4', '5', '6', '7', '9', '11', '13'] as const
 
-/**
- * The chord's notes as tiles, lowest first, as the canvas draws them: each its note large and, under
- * it, its part of the chord as a pianist names it (root, 3rd, 5th, 7th), the bass said so.
- */
 export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly Midi[] }) {
   const { t } = useTranslation('practice')
   const seen = new Set<string>()
@@ -103,7 +88,6 @@ export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly 
       if (!tone || seen.has(tone.degree)) return []
       seen.add(tone.degree)
       const number = tone.degree.replace(/^[^0-9]+/, '')
-      // A 3rd or 7th takes its kind from the chord's name; any other sign is part of what it is.
       const plain = number === tone.degree || number === '3' || number === '7'
       const word = plain ? TONE_WORDS.find((each) => each === number) : undefined
       const part =
@@ -135,7 +119,6 @@ export function ChordNotes({ found, keys }: { found: FoundChord; keys: readonly 
   )
 }
 
-/** The chord's other readings (Also read as), each a chip that makes it the one shown (canvas 181). */
 export function ChordReadings({
   readings,
   reading,
@@ -149,7 +132,6 @@ export function ChordReadings({
 }) {
   const { t } = useTranslation('practice')
   const shown = chordLabel(readingAt(readings, reading), slash)
-  // Each reading once by how it is written: by its root alone, two inversions may read alike.
   const listed = readings.flatMap((each, at) =>
     readings.findIndex((other) => chordLabel(other, slash) === chordLabel(each, slash)) === at
       ? [{ at, label: chordLabel(each, slash) }]

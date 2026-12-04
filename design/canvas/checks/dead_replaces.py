@@ -1,8 +1,3 @@
-"""Find .replace() and re.sub() patches that never match: a patch on a helper's output whose search text has gone away silently
-drops a ruled value (the laptop take's roll stood at 340x120 for rounds). Builds a copy of the canvas in a scratch
-folder with every .replace(a, b) call wrapped, runs build.py and index.py there, and prints each call whose a was never
-found. It names suspects only: remove one, rebuild, and `diff -rq practice/project <copy made before>` is the proof.
-Usage: python3 checks/dead_replaces.py <scratch dir>"""
 import ast, glob, os, shutil, subprocess, sys
 C = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = os.path.join(sys.argv[1], 'rc'); shutil.rmtree(R, ignore_errors=True); os.makedirs(R)

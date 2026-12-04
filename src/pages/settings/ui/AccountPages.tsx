@@ -6,13 +6,8 @@ import { FormField, Problem, say, SettingsGroup as Group, SwitchRow } from '@/sh
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
-/** The shortest password an account takes (as Create an account asks). */
 const PASSWORD_MIN = 8
 
-/**
- * Change password (B1): the current one (checked by signing in with it), the new one twice, Update
- * password. Offline, it waits.
- */
 export function ChangePasswordPage() {
   const { t } = useTranslation('account')
   const { account, auth } = useAccount()
@@ -96,10 +91,6 @@ export function ChangePasswordPage() {
   )
 }
 
-/**
- * Privacy (B1, D12): one switch, Show my profile, the server's `public`: on, the learner's name and
- * picture on what they publish and their profile in Explore; off, "Piano Trainer learner".
- */
 export function ProfilePrivacyPage() {
   const { t } = useTranslation('account')
   const { state, save } = useLearnerProfile()

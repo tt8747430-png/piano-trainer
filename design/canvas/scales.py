@@ -1,9 +1,3 @@
-# R60: Scales and keys in the Chords page's shape (loop, 2026-11-14). Run from build.py after r58 (it replaces the
-# Scales boards practice_pages.py writes). One piano, one bar, one sheet shape across Practice: the keys edge to edge
-# under a bar of glass buttons (Back · title · Settings · Piano), the scale's name as its two pickers (tonic ⌄,
-# scale ⌄) as the chord's are, Scale · Chords · Key as one segmented control, the run engraved with its fingers,
-# Practise in the Player as rows, and one floating bar: Tempo · Play scale ⌄ (Up, Up and down, Down; Octaves) · Hands.
-# The scale's spelling, signature, staff and triads are practice_pages.py's SC logic, unchanged.
 SC60 = SC.replace("      chords: tri, ss: { sig, notes: notesS, led } };", r'''      chords: tri, ss: { sig, notes: notesS, led },
       kbE: calmKeys(lo - 5, lo + 19, marks, 402, 150), kbLE: calmKeys(lo - 12, lo + 36, marks, 1462, 180),
       fingSeg: seg(['As the scale', 'From the thumb'], st.fing ?? 'As the scale', (l) => set({ fing: l })),
@@ -47,10 +41,6 @@ SC60 = SC.replace("      chords: tri, ss: { sig, notes: notesS, led } };", r''' 
         return { c: t.c, r: t.c, x: '', d: t.d, kb, ring: on ? '0 0 0 2px #EDC684' : '0 0 0 1px #DAD1C8', hear: () => set({ hear: i }) }; }), chordsT: 'Chords in ' + tonic + ' ' + KINDS[kind].toLowerCase(),
       practiseT: 'Practise ' + tonic + ' ' + KINDS[kind].toLowerCase() + ' in the Player' };''')
 assert SC60 != SC, 'SC return not found'
-# The run as the app engraves it (ScaleSheet, the scale's 8ths in 4/4): the meter after the key, each half bar's four
-# notes beamed, a group's stems up under its staff's middle line (44, the bass's 106) and down over it, its beam sloped at most a space, its shortest
-# stem 3.4 spaces (23.8), or 2.9 (20) where the note nearest the beam is past the middle line, as Verovio's; the fingers just over the beam,
-# or over the top line when the beam is inside the staff (under it for the bass), as Verovio sets them.
 BEAMJS = r"""const BEAM = (sts, off) => { const mid = off ? 114 : 44, beams = [], out = sts.notes.map((z) => ({ ...z, hx: +(z.x - 4.13).toFixed(2) }));
   for (let g = 0; g < out.length; g += 4) { const grp = out.slice(g, g + 4); if (grp.length < 2) continue;
     const up = grp.reduce((a, z) => a + z.y, 0) / grp.length > mid, xs = grp.map((z) => z.x + (up ? 4.6 : -4.6));
@@ -67,26 +57,21 @@ SC60 = (SC60.replace('// switches by key:', BEAMJS + '// switches by key:', 1)
         .replace("        return { sig: sig.map((z) => ({ ...z, ay: z.ay + 69 })), notes, led: ledB }; })(),", "        return BEAM({ sig: sig.map((z) => ({ ...z, ay: z.ay + 69 })), notes, led: ledB }, 69); })(),", 1))
 assert 'BEAM({ sig, notes' in SC60 and '}, 69); })(),' in SC60 and '244 - nS * 8' in SC60 and 'const BEAM' in SC60
 
-# The name as its pop-up buttons, the kit's one title part (Chords' PART and CHEV_UD): 44 serif, 54 tall, 12/8 in, 8 apart.
 PILL60 = lambda label, val, act: (f'<button type="button" aria-haspopup="dialog" aria-label="{label}: {{{{{val}}}}}" onClick="{{{{{act}}}}}" style="{PART}; flex: none">{{{{{val}}}}}{CHEV_UD}</button>')
 TITLE60F = lambda fs: (SHOWSTATES() + f'<div style="flex: none; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; font-family: {SERIF}; font-size: {fs}px; font-weight: 700; line-height: 1.1">{PILL60("Tonic", "tonicL", "openRoot")}{PILL60("Scale", "kindLow", "openKind")}</div></div>')
 TITLE60 = TITLE60F(44)
 def GRANDSTAFF(label, maxw=None):
-    """The scale on a grand staff, each hand on its staff with its fingers, as the books print a scale (and the example's 006)."""
     tre = SCALESTAFF(label)
     inner = tre[tre.index('>') + 1:tre.rindex('</svg>')]
     inner = inner.replace('H356"', 'H345.2"').replace('<text x="6" y="58" font-size="28"', '<text x="11" y="58" font-size="28"')
     bass = inner.replace('{{ss.', '{{ssB.')
     for i in range(5): bass = bass.replace(f'<path d="M4 {30 + i * 7}H345.2"', f'<path d="M4 {100 + i * 7}H345.2"', 1)
     bass = bass.replace('<text x="11" y="58" font-size="28" font-family="Noto Music, serif" fill="' + INK + '">𝄞</text>', '<text x="11" y="128" font-size="31" font-family="Noto Music, serif" fill="' + INK + '">𝄢</text>')
-    # the piano's brace before the system's line, as the app's engraving
     brace = (f'<path d="M4 30V128" stroke="{INK}" stroke-width="1.4"></path><path d="M345.2 30V128" stroke="{INK}" stroke-width="1"></path>'
              f'<path d="M1 30C-7 38 1 70 -6 79C1 88 -7 120 1 128" fill="none" stroke="{INK}" stroke-width="1.6" stroke-linecap="round"></path>')
-    # the meter in Bravura's time digits, as the engine engraves it: each digit two spaces tall, centred on its half
     meter = lambda key, y0: ''.join(f'<path transform="translate({{{{{key}.mx}}}} {y0 - 7 + d}) scale(.028 -.028)" d="{BRAVURA["t4"][0]}" fill="{INK}"></path>' for d in (0, 14))
     beams = lambda key: f'<sc-for list="{{{{{key}.beams}}}}" as="b" hint-placeholder-count="2"><path d="{{{{b.d}}}}" fill="{INK}"></path></sc-for>'
     return f'<svg viewBox="-17 -5.9 362.6 166.5" width="100%" role="img" aria-label="{label}" style="display: block; overflow: visible{f'; max-width: {maxw}px; margin: 0 auto' if maxw else ''}">{inner}{bass}{brace}{meter("ss", 44)}{meter("ssB", 114)}{beams("ss")}{beams("ssB")}</svg>'
-# the two hands' figures stand on their staves; only the honest note for a scale with no standard fingering stays under them
 FING60 = (f'<sc-if value="{{{{noFing}}}}" hint-placeholder-val="{{{{false}}}}"><p style="margin: 0; text-align: center; font-size: 15px; color: {SOFT}">No standard fingering for this scale</p></sc-if>')
 SCCARDS = lambda cols: (CHORDS_ROW.replace('{{chords}}', '{{chordCards}}').replace('hint-placeholder-count="6"', 'hint-placeholder-count="7"')
     .replace('</sup></span></button>', '</sup></span><span style="margin-top: -4px; font-size: 13px; color: ' + SOFT + '">{{c.d}}</span></button>')
@@ -98,9 +83,6 @@ KEYG60 = (f'<sc-if value="{{{{hasKey}}}}" hint-placeholder-val="{{{{true}}}}"><s
           f'<button type="button" aria-label="{{{{f.maj}}}} major" aria-pressed="{{{{f.majOn}}}}" onClick="{{{{f.goMaj}}}}" style="position: relative; height: 60px; border: 0; background: {{{{f.majBg}}}}; color: {INK}; font-family: {SERIF}; font-size: 22px; font-weight: 700; box-shadow: inset 0 -1px 0 {LINE}">{{{{f.maj}}}}<span style="position: absolute; top: 6px; right: 8px; font-family: Instrument Sans, system-ui, sans-serif; font-size: 12px; font-weight: 500; color: {SOFT}">{{{{f.sig}}}}</span></button>'
           f'<button type="button" aria-label="{{{{f.minA}}}}" aria-pressed="{{{{f.minOn}}}}" onClick="{{{{f.goMin}}}}" style="height: 48px; border: 0; background: {{{{f.minBg}}}}; color: {INK}; font-family: {SERIF}; font-size: 17px; font-weight: 600">{{{{f.min}}}}</button>'
           f'</div></sc-for></div></section></sc-if>')
-# One page, no tabs (owner, 2026-11-16: "are the tabs correct? do we need them … should we somehow merge them"): the
-# Key tab repeated the Scale tab's staff for two rows, and the three tabs hid less than a screen between them; the
-# run, the scale's chords and its key now read down one page, each once.
 VIEW60 = lambda cols, maxw=None: (CARD(GRANDSTAFF("The scale up one octave, each hand on its staff with its fingers", maxw) + FING60, "16px 12px")
     + f'<sc-if value="{{{{hasChords}}}}" hint-placeholder-val="{{{{true}}}}"><section style="flex: none; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 14px; font-weight: 600; color: {INK}">{{{{chordsT}}}}</h3>' + SCCARDS(cols) + '</section></sc-if>'
     + (KEYG60 if cols < 7 else ''))
@@ -109,7 +91,6 @@ PLAYM = ICON(PLAY, 14)
 PRACT60 = (f'<section style="flex: none; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 14px; font-weight: 600; color: {INK}">{{{{practiseT}}}}</h3>'
            f'<div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden"><sc-for list="{{{{practise}}}}" as="p" hint-placeholder-count="6"><a href="Exercise.dc.html" style="min-height: 76px; box-sizing: border-box; padding: 8px 16px; display: flex; align-items: center; gap: 12px; color: {INK}; text-decoration: none; box-shadow: inset 0 -1px 0 {LINE}">'
            f'<span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: {FILL}; color: {INK}; display: flex; align-items: center; justify-content: center">{PLAYM}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{{{p.t}}}}</span><span style="font-size: 14px; color: {SOFT}">{{{{p.s}}}}</span></span>{CHEV_RS}</a></sc-for></div></section>')
-# the floating bar, as the Chords page's: the left is what the scale plays at, the centre Play, the right the hands
 TEMPOBTN = f'<button type="button" aria-label="Tempo: {{{{tempo}}}} BPM" aria-haspopup="dialog" onClick="{{{{openTempo}}}}" style="pointer-events: auto; justify-self: end; flex: none; min-width: 56px; padding: 0 12px; border: 0; {GLASSGRP}; color: {INK}; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05"><span style="font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums">{{{{tempo}}}}</span><span style="font-size: 12px; font-weight: 600; color: {SOFT}">BPM</span></button>'
 PLAYSC = (f'<div role="group" aria-label="Play" style="pointer-events: auto; flex: none; min-width: 176px; {TINTGRP}; display: flex; align-items: center">'
           f'<button type="button" onClick="{{{{toggle}}}}" style="flex: 1; min-width: 0; height: 100%; padding: 0 0 0 16px; border: 0; background: transparent; color: #332921; font: inherit; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap">'
@@ -124,20 +105,17 @@ TEMPOPOP = lambda pos: (f'<sc-if value="{{{{tempoMenu}}}}" hint-placeholder-val=
     f'<button type="button" aria-label="Slower" onClick="{{{{tDn}}}}" style="flex: none; width: 48px; height: 48px; border: 0; border-radius: 24px; background: {FILL}; color: {INK}; font: inherit; font-size: 24px">−</button><div style="flex: 1; text-align: center; line-height: 1.1"><div style="font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums">{{{{tempo}}}}</div><div style="font-size: 13px; color: {SOFT}">BPM</div></div>'
     f'<button type="button" aria-label="Faster" onClick="{{{{tUp}}}}" style="flex: none; width: 48px; height: 48px; border: 0; border-radius: 24px; background: {FILL}; color: {INK}; font: inherit; font-size: 24px">+</button></div></sc-if>')
 BAR60 = lambda pos: f'<div role="toolbar" aria-label="Tempo, play and hands" style="position: absolute; {pos}; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; pointer-events: none">{TEMPOBTN}{PLAYSC}{HANDSSC}</div>'
-ROUND60 = lambda label, svg, act: IB(label, svg, act)  # the kit's one bar button
+ROUND60 = lambda label, svg, act: IB(label, svg, act)
 TOP60 = TOP('Main.dc.html', 'Scales and keys', ROUND60("Settings", COG, "openSet") + ROUND60("Piano", KEYSI, "openKeys"), 'Back to Practice')
 KB60 = lambda k, h: KEYS(h, k, edge=True)
 import sys; sys.path.insert(0, '/home/user/piano-trainer/design/canvas'); import piano_sheet as PS
-SC_KEYS60 = PS.PIANO_SHEET_2D()  # the one Piano sheet, its 2D part
+SC_KEYS60 = PS.PIANO_SHEET_2D()
 SHEETS60 = SC_SHEETS + BSHEET('keysOn', 'Piano', SC_KEYS60)
 POPS60 = SC_POPS + POPOVER('keysOn', 'Piano', SC_KEYS60, 'right: 40px; top: 64px')
 
 ph60 = (TOP60 + KBPAGE_OPEN + f'<div style="flex: none; margin: 8px 0 0">{KB60("kbE", 150)}</div><main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 16px">'
         + TITLE60 + VIEW60(4) + PRACT60 + '</main></div>' + KBPAGE_CSS
         + BAR60('left: 12px; right: 12px; bottom: 34px') + MENU60('playMenu', 'Play', 'dirs', 'left: 50%; translate: -50% 0; bottom: 104px', OCTROW) + MENU60('handsMenu', 'Hands', 'handItems', 'right: 16px; bottom: 104px') + TEMPOPOP('left: 16px; bottom: 104px'))
-# One focus (owner, 2026-11-16: "the floating controls … should be centerd by the main focus content … the practices on
-# the right robs the focus"): on a laptop the scale leads one centred column, the key's rows and Practise follow it in
-# that column, and the floating bar is centred on it.
 lm60 = (f'<div style="flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column">' + LPAD(TOP60)
         + f'<div style="flex: none; margin-top: 8px">{KB60("kbLE", 180)}</div>'
         + f'<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 28px 0 120px"><div style="width: min(880px, calc(100% - 80px)); margin: 0 auto; display: flex; flex-direction: column; gap: 24px">{TITLE60F(56)}' + VIEW60(7, 640)

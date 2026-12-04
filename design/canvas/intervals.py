@@ -1,11 +1,3 @@
-# R61: Intervals in the Chords page's shape (loop, 2026-11-14). Run from build.py after r60 (it replaces the Intervals
-# boards practice_pages.py writes). One piano, one bar, one shape across Practice: the keys edge to edge under a bar of glass
-# buttons (Back · title · Settings · Piano), the interval's name with its ⓘ, its two notes on the staff with what it
-# sounds like and Hear it, Simple · Compound over the tiles (the chosen one filled in ink), and one floating bar as
-# Scales': From (the root) · Play P5 ⌄ (Ascending, Descending, Harmonic) · Play all.
-# One grid, no Simple · Compound tabs (owner, 2026-11-16: "are the tabs correct? do we need them … should we somehow
-# merge them"): the tab hid thirteen tiles behind a switch; the compound intervals follow the simple ones in the same
-# grid, the ninth to the double octave, four rows of seven.
 IV = (IV.replace("const comp = st.size === 'Compound', CAB", "const CAB")
         .replace("const TL = comp ? TIL.map((x, i) => [CAB[i], x[1] + 12, x[2] + 7]) : TIL;", "const TL = TIL.concat(TIL.slice(1).map((x, i) => [CAB[i + 1], x[1] + 12, x[2] + 7])), comp = (st.tile ?? 8) >= 14;")
         .replace("comp ? CWORDS[tile] : WORDS[tile]", "comp ? CWORDS[tile - 13] : WORDS[tile]"))
@@ -47,18 +39,13 @@ TITLE61 = (SHOWSTATES() + f'<div style="position: relative; flex: none; display:
            f'{ABOUT61}</div>')
 HEAR61 = (f'<div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 14px; color: {SOFT}">Sounds like</span><span style="font-size: 16px; font-weight: 600">{{{{song}}}}</span></span>'
           f'<button type="button" aria-label="Hear it" data-tip="Hear it" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: {FILL}; color: {INK}; display: flex; align-items: center; justify-content: center">{PLAYM}</button></div>')
-# the interval is what the page is for: its staff at reading size (10px a space on a phone), on the paper with what it
-# sounds like under it, no card around the page's own subject (laws, "The page's subject is its largest thing")
 MUSIC61 = f'<figure style="flex: none; margin: 0; display: flex; flex-direction: column; gap: 12px">{STAFF61}{HEAR61}</figure>'
-# simple intervals, then compound ones beyond the octave (Hick: 27 at once read as one wall; the musician's two groups)
 _IVTILE = (f'<button type="button" role="radio" aria-checked="{{{{i.on}}}}" onClick="{{{{i.pick}}}}" style="height: 52px; border: 0; border-radius: 12px; background: {{{{i.bg}}}}; box-shadow: 0 0 0 1px {LINE}; color: {{{{i.fg}}}}; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px">'
           f'<span style="font-size: 16px; font-weight: 700">{{{{i.a}}}}</span><span style="font-size: 12px; color: {{{{i.sub}}}}; opacity: {{{{i.op}}}}; font-variant-numeric: tabular-nums">{{{{i.s}}}}</span></button>')
 _IVGRID = lambda lst, n: f'<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px"><sc-for list="{{{{{lst}}}}}" as="i" hint-placeholder-count="{n}">' + _IVTILE + '</sc-for></div>'
 GRID61 = (f'<div role="radiogroup" aria-label="Interval" style="flex: none; display: flex; flex-direction: column; gap: 16px">'
           + ''.join(f'<div style="display: flex; flex-direction: column; gap: 8px">{CAPS(t, 0)}{_IVGRID(l, n)}</div>' for t, l, n in (('Simple', 'ivsS', 14), ('Compound', 'ivsC', 13))) + '</div>')
-# the floating bar, as Scales': the left is where the interval is played from, the centre Play with how, the right all of them
 FROMBTN = f'<button type="button" aria-label="From: {{{{fromL}}}}" aria-haspopup="dialog" onClick="{{{{openRoot}}}}" style="pointer-events: auto; justify-self: end; flex: none; min-width: 56px; padding: 0 12px; border: 0; {GLASSGRP}; color: {INK}; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05"><span style="font-size: 18px; font-weight: 700">{{{{fromL}}}}</span><span style="font-size: 12px; font-weight: 600; color: {SOFT}">From</span></button>'
-# Lucide's list-video, the one icon set
 LISTI = f'<svg viewBox="0 0 24 24" width="20" height="20" {I}><path d="M21 5H3"></path><path d="M10 12H3"></path><path d="M10 19H3"></path><path d="M15 12.003a1 1 0 0 1 1.517-.859l4.997 2.997a1 1 0 0 1 0 1.718l-4.997 2.997a1 1 0 0 1-1.517-.86z"></path></svg>'
 ALLBTN = f'<button type="button" aria-label="Play all" aria-pressed="{{{{allPlaying}}}}" onClick="{{{{toggleAll}}}}" style="pointer-events: auto; justify-self: start; flex: none; min-width: 56px; padding: 0 12px; border: 0; {GLASSGRP}; color: {INK}; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.05"><sc-if value="{{{{notAllPlaying}}}}" hint-placeholder-val="{{{{true}}}}">{LISTI}<span style="font-size: 12px; font-weight: 600; color: {SOFT}">Play all</span></sc-if><sc-if value="{{{{allPlaying}}}}" hint-placeholder-val="{{{{false}}}}"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 3px; background: {INK}; margin: 3px 0"></span><span style="font-size: 12px; font-weight: 700; color: {INK}">Stop</span></sc-if></button>'
 PLAYIV = PLAYSC.replace('<span>Play scale</span>', '<span>{{playL}}</span>').replace('aria-label="Play: up, down, octaves"', 'aria-label="Play as: {{wayL}}"')
@@ -70,7 +57,7 @@ SHEETS61 = BSHEET('rootOn', 'From', ROOTGRID()) + BSHEET('setOn', 'Interval sett
 POPS61 = POPOVER('rootOn', 'From', ROOTGRID(), 'left: calc(50% - 400px); bottom: 100px; top: auto') + POPOVER('setOn', 'Interval settings', IV_SET) + POPOVER('keysOn', 'Piano', IV_KEYS61, 'right: 40px; top: 64px')
 
 ph61 = (TOP61 + KBPAGE_OPEN + f'<div style="flex: none; margin: 8px 0 0">{KB60("kbE", 150)}</div><main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 16px">'
-        + f'<div style="display: flex; flex-direction: column; gap: 8px">{TITLE61}{MUSIC61}</div>' + GRID61 + '</main></div>' + KBPAGE_CSS  # round 63: the name with what it names
+        + f'<div style="display: flex; flex-direction: column; gap: 8px">{TITLE61}{MUSIC61}</div>' + GRID61 + '</main></div>' + KBPAGE_CSS
         + BAR61('left: 12px; right: 12px; bottom: 34px') + WAYMENU('left: 50%; translate: -50% 0; bottom: 104px'))
 lm61 = (f'<div style="flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column">' + LPAD(TOP61)
         + f'<div style="flex: none; margin-top: 8px">{KB60("kbLE", 180)}</div>'

@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Reading drill: leaps, quicker values and both clefs, each hand moving between positions. */
 const practiceTwo: Lesson = {
   id: 'practice-two',
   title: { en: 'Practice and repetition 2', ru: 'Практика и повторение 2' },

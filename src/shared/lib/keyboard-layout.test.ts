@@ -41,7 +41,6 @@ describe('spanOf', () => {
 })
 
 describe('PIANO_LAYOUT and keyAt', () => {
-  /** The middle of the whole piano's white key `index`, as a fraction of its width: C4 is white key 23. */
   const whiteMiddle = (index: number) => (index + 0.5) / 52
 
   it('lays the whole piano out once', () => {

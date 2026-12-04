@@ -24,10 +24,8 @@ const kept = (state: object) => {
   return storage
 }
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-/** A run of rows, named by its place and its count. */
 const run = (name: string) =>
   screen.getByRole('region', { name: new RegExp(`^${escaped(name)}\\d+$`) })
-/** The runs' names, without their counts. */
 const runs = () =>
   screen.getAllByRole('heading', { level: 2 }).map((each) =>
     [...(each.querySelector('button')?.childNodes ?? [])]
@@ -122,7 +120,6 @@ describe('Practice → Progressions, the library (R30-4)', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Последовательности' }),
     ).toBeInTheDocument()
-    // A song's title is its own in both languages: Yesterday is Yesterday.
     expect(untranslated(document.body).filter((text) => text !== 'Yesterday')).toEqual([])
   })
 
@@ -179,7 +176,6 @@ describe('A progression’s own page (R30-4)', () => {
     await user.clear(field)
     await user.type(field, 'I IV')
     await waitFor(() => expect(practiceLibraryStore.getState().progressions[0]?.line).toBe('I-IV'))
-    // Its More's one action stands in the bar itself.
     await user.click(screen.getByRole('button', { name: 'Delete' }))
     await waitFor(() =>
       expect(router.state.location.href).toBe('/practice/progressions?place=mine'),

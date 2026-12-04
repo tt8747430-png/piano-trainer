@@ -6,10 +6,6 @@ import type { PieceId } from '@/entities/piece'
 import { RoundButton } from '@/shared/ui'
 import { toggleFavourite } from '../toggle-favourite'
 
-/**
- * The ♡ on a song's cover (Apple Music's): pressed while the song is a favourite, its heart filled
- * red, as a pattern's star is; named by what a tap does.
- */
 export function FavouriteButton({ piece, className }: { piece: PieceId; className?: string }) {
   const { t } = useTranslation(['songs', 'common'])
   const store = useLibraryStoreApi()

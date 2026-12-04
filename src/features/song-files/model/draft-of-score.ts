@@ -21,30 +21,14 @@ import {
 } from '@/shared/lib/music'
 import { readSongFileData } from './app-data'
 
-/** What a file holds that a song cannot, each kind counted: the reader's, and the song's own. */
-export const LEFT_KINDS = [
-  ...LEFT_OUT,
-  /** A single staff's second voice, or its chords: a single staff is one line (ADR 0097). */
-  'voices',
-  /** A single staff's change of clef. */
-  'clefs',
-  /** Words on a staff other than the one they are kept on. */
-  'lyrics',
-  /** A piano part's third staff and more. */
-  'staves',
-  /** A tempo past what a song is written at (20–300). */
-  'tempo',
-] as const
+export const LEFT_KINDS = [...LEFT_OUT, 'voices', 'clefs', 'lyrics', 'staves', 'tempo'] as const
 export type LeftKind = (typeof LEFT_KINDS)[number]
 export type LeftCounts = Readonly<Partial<Record<LeftKind, number>>>
 
-/** The pattern an imported song plays where its file names none: a new song's (ADR 0114). */
 const NEW_SONG_PATTERN: PatternId = 'r1'
-/** A new song's tempo, where its file gives none. */
 const NEW_SONG_TEMPO = 90
 const BARS_PER_LINE = 4
 
-/** A rehearsal mark's words as a section's heading, where they name one of a song's parts. */
 const HEADING_WORDS: readonly [RegExp, DraftHeading['kind']][] = [
   [/^(intro|introduction|вступление)\b/i, 'intro'],
   [/^(verse|куплет)\b/i, 'verse'],
@@ -56,18 +40,15 @@ const LABEL_MAX = 12
 
 const sameKey = (a: Key, b: Key) => keySignature(a) === keySignature(b) && a.minor === b.minor
 
-/** Where the sections start and the lines in them, by bar index. */
 interface Form {
   readonly sections: readonly { readonly start: number; readonly lines: readonly number[] }[]
   readonly headings: readonly DraftHeading[]
 }
 
-/** The file's form, from the app's data where it is the app's file and fits its bars. */
 function formOf(score: ReadScore): {
   form: Form
   pattern: PatternId
   methods: Map<string, string>
-  /** The app's own form: its headings say their keys and meters. */
   own: boolean
 } {
   const data = readSongFileData(score.appData)
@@ -89,10 +70,6 @@ function formOf(score: ReadScore): {
   return { form: foundForm(score), pattern: NEW_SONG_PATTERN, methods: new Map(), own: false }
 }
 
-/**
- * Another app's form: a section from each key change, each lasting change of time and each
- * rehearsal mark; its lines as its systems, else four bars a line.
- */
 function foundForm(score: ReadScore): Form {
   const starts: { start: number; rehearsal?: string }[] = [{ start: 0 }]
   let key = score.key
@@ -105,7 +82,6 @@ function foundForm(score: ReadScore): Form {
     }
     const keyChange = bar.key !== undefined && !sameKey(bar.key, key)
     if (bar.key) key = bar.key
-    // A change of time for one bar is a bar of its own length: a section only where it lasts.
     const next = bars[index + 1]
     const lasting =
       bar.meter !== undefined &&
@@ -145,7 +121,6 @@ function foundForm(score: ReadScore): Form {
   return { sections, headings }
 }
 
-/** Each bar's chords, the first at its start: one that sounds on into a bar begins it again. */
 function barChords(
   score: ReadScore,
   bar: ReadBar,
@@ -156,7 +131,6 @@ function barChords(
   const inBar = score.chords.filter(
     (chord) => chord.startTick >= bar.startTick && chord.startTick < bar.startTick + bar.ticks,
   )
-  // N.C. stops the chord sounding on: a bar it starts with no chord after it is a bar of no chord.
   if (inBar.some(({ chord }) => chord === null)) sounding.chord = undefined
   const placed = inBar.flatMap(({ startTick, chord }) =>
     chord ? [{ at: startTick - bar.startTick, chord }] : [],
@@ -184,10 +158,6 @@ const draftNote = (n: ReadNote, end: Tick, lyrics: boolean): DraftNote => ({
   ...(lyrics && n.lyrics ? { lyrics: n.lyrics } : {}),
 })
 
-/**
- * A piano staff's notes in its two voices (ADR 0114): the file's lowest-numbered voice on the staff
- * is the first, every other one the second, stems down.
- */
 function inVoices(notes: readonly DraftNote[], read: readonly ReadNote[]): DraftNote[] {
   const first = read.map((n) => Number(n.voice)).reduce((a, b) => Math.min(a, b), Infinity)
   return notes.map((n, i): DraftNote => {
@@ -196,10 +166,6 @@ function inVoices(notes: readonly DraftNote[], read: readonly ReadNote[]): Draft
   })
 }
 
-/**
- * A single staff's notes as one line (ADR 0097): its first voice, a chord's top note, each note cut
- * where the next starts; how many it leaves out.
- */
 function oneLine(notes: readonly ReadNote[]): { line: ReadNote[]; left: number } {
   const number = (n: ReadNote) => Number(n.voice.split(':').at(-1)) || 0
   const voice = notes.toSorted((a, b) => number(a) - number(b))[0]?.voice
@@ -219,14 +185,6 @@ function oneLine(notes: readonly ReadNote[]): { line: ReadNote[]; left: number }
   }
 }
 
-/**
- * A file's music as the editor holds a song (ADR 0107): the first part of two staves the piano's
- * grand staff, its upper staff the right hand's and its lower the left's; every other staff a single
- * staff over it, one line; with no piano part, a lead sheet over a silent piano. Its form (sections,
- * lines, headings, the pattern) the app's where the file keeps them, else found from its key and
- * time changes, rehearsal marks and systems. The words on the staff singing most of them. Counts
- * what it leaves out.
- */
 export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCounts } {
   const leftOut: Partial<Record<LeftKind, number>> = { ...score.leftOut }
   const leave = (kind: LeftKind, count = 1) => {
@@ -240,7 +198,6 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const single = score.parts.filter((part) => part !== pianoPart).flatMap((part) => part.staves)
   const end = score.bars.reduce((sum, bar) => sum + bar.ticks, 0)
 
-  // The staff that sings most: its words are kept.
   const sung = new Map<number, number>()
   for (const n of score.notes)
     if (n.lyrics && n.lyrics.some(Boolean)) sung.set(n.staff, (sung.get(n.staff) ?? 0) + 1)
@@ -268,7 +225,6 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     }
   })
 
-  // The hands' clefs where they are not the grand staff's own.
   const handClef = (staff: number | undefined, bar: ReadBar, index: number): Clef | undefined =>
     staff === undefined
       ? undefined
@@ -305,7 +261,6 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         }
       }),
     )
-    // The app's own file says its sections' keys and meters; another's are found where they change.
     return { heading: own ? heading : { ...named, ...ownKey, ...ownMeter }, lines }
   })
 

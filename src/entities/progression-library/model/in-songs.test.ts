@@ -10,7 +10,6 @@ const piece = (id: string): Piece => {
   return found
 }
 const numerals = (line: string) => parseNumerals(line) ?? []
-/** Each place as its bars as printed (from the first full bar) and its key: `1-4 G`. */
 const places = (of: Piece, line: string, minor = false) =>
   progressionPlaces(of, numerals(line), minor).map(
     ({ bars, key, pickup }) =>
@@ -69,7 +68,6 @@ describe('progressionPlaces', () => {
   it('loops the bars as the Player plays them, its repeats taken', () => {
     const song = testSong(['|: C G :| Am F C'])
     const [place] = progressionPlaces(song, numerals('I V vi IV'), false)
-    // Written: C G Am F; played: C G C G Am F, so the place is played from its second pass.
     expect(place?.bars).toEqual({ first: 0, last: 3 })
     expect(place?.played).toEqual({ first: 2, last: 5 })
   })
@@ -77,7 +75,6 @@ describe('progressionPlaces', () => {
 
 describe('progressionsOf', () => {
   it('names Amazing Grace’s progressions, each not wholly inside a longer one there', () => {
-    // I–IV–I–V in bars 1–7 holds the I–IV–I of bars 1–4, but not that of bars 9–12.
     expect(ids(piece('amazing'))).toEqual(['gospel-hymn', 'authentic', 'plagal'])
   })
 
@@ -87,7 +84,6 @@ describe('progressionsOf', () => {
   })
 
   it('hears a modal vamp only where it comes back round, never in a major song passing through', () => {
-    // I–II7–V7–I is a secondary dominant on its way to V, not the Lydian vamp.
     expect(ids(testSong(['C D7 G7 C']))).not.toContain('lydian-vamp')
     expect(ids(testSong(['C D C D']))).toContain('lydian-vamp')
   })

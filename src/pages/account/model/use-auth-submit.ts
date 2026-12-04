@@ -2,10 +2,6 @@ import { useState, type FormEvent } from 'react'
 import type { NetResult } from '@/shared/api/network'
 import { authProblem, type AuthProblem } from '@/shared/lib/account'
 
-/**
- * A form that asks the server: its fields checked first (`check` says whether they will do), then
- * `send` once at a time; what the server's answer came to as a problem to say, or `done` with it.
- */
 export function useAuthSubmit<T>({
   check,
   send,

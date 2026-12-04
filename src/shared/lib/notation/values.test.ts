@@ -5,7 +5,6 @@ import { ticksOf, tupletOf, valuesOf } from './values'
 
 const B = TICKS_PER_BEAT
 
-/** Each value the meter writes, in beats. */
 const beats = (meter: Meter, tuplet?: Tuplet) =>
   valuesOf(meter, tuplet).map((duration) => ticksOf(duration, meter) / B)
 

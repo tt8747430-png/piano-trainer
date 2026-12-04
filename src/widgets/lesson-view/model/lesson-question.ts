@@ -17,18 +17,14 @@ import { chordSounds, type NoteSound } from '@/shared/lib/schedule'
 import type { KeyMark, ShownKeys } from '@/shared/ui'
 import { placeExample } from './chord-example'
 
-/** A question's answer on the keys, and whether its notes are played as they lie, rising or falling. */
 export interface QuestionAnswer extends ShownKeys {
   readonly inOrder: boolean
-  /** A slash chord's bass, which its lowest key must be. */
   readonly bass?: PitchClass
 }
 
-/** Where notes in no order stay: from the C below middle C to the C two octaves above it. */
 const LOWEST_NEAR = MIDDLE_C - 12
 const HIGHEST_NEAR = MIDDLE_C + 24
 
-/** The next note's key: the first of its name above or below the last, or the nearer of the two. */
 function nextKey(last: number, pc: number, order: 'rising' | 'falling' | null): number {
   const up = last + ((((pc - last) % 12) + 12) % 12 || 12)
   const down = up - 12
@@ -38,11 +34,6 @@ function nextKey(last: number, pc: number, order: 'rising' | 'falling' | null): 
   return near >= LOWEST_NEAR && near <= HIGHEST_NEAR ? near : far
 }
 
-/**
- * A question's answer on the keys: a chord as the Chords explorer places it; notes in their order
- * from the octave of middle C, each the first key of its name above the last when rising (E up to C
- * is a 6th), below it when falling, else the nearer, kept near middle C.
- */
 export function questionAnswer(answer: LessonAnswer): QuestionAnswer {
   if ('chord' in answer) {
     const { bass } = parseChordSymbol(answer.chord)
@@ -63,11 +54,9 @@ export function questionAnswer(answer: LessonAnswer): QuestionAnswer {
   return { keys: [...marks.keys()], marks, inOrder: order !== null }
 }
 
-/** The keys of an answer heard: a chord's together, notes as a line from the lowest. */
 export const answerSounds = (answer: LessonAnswer, keys: readonly Midi[]): NoteSound[] =>
   chordSounds(keys, { arpeggio: 'notes' in answer })
 
-/** Each question of a lesson by its place, `section.block`, with its answer on the keys. */
 export const questionAnswers = (lesson: Lesson): ReadonlyMap<string, QuestionAnswer> =>
   new Map(
     lesson.sections.flatMap((section, s) =>
@@ -81,7 +70,6 @@ const pitchClasses = (keys: readonly Midi[]) => new Set(keys.map((key) => pitchC
 
 const lowFirst = (keys: readonly Midi[]) => keys.toSorted((a, b) => a - b)
 
-/** The lowest key chosen, when it is not the bass a slash chord's answer stands on. */
 function wrongBass(chosen: readonly Midi[], answer: QuestionAnswer): Midi | undefined {
   const [lowest] = lowFirst(chosen)
   return answer.bass !== undefined && lowest !== undefined && pitchClass(lowest) !== answer.bass
@@ -89,11 +77,6 @@ function wrongBass(chosen: readonly Midi[], answer: QuestionAnswer): Midi | unde
     : undefined
 }
 
-/**
- * Right: every note of the answer chosen in some octave, and nothing else, over a slash chord's bass;
- * an answer in order's notes
- * as its keys lie, from its lowest note in any octave (D and the 5th above is A above D, not below).
- */
 export function isRight(chosen: readonly Midi[], answer: QuestionAnswer): boolean {
   if (answer.inOrder) {
     const played = lowFirst(chosen)
@@ -117,10 +100,6 @@ export function isRight(chosen: readonly Midi[], answer: QuestionAnswer): boolea
   )
 }
 
-/**
- * How many notes are chosen, and how many the answer has: a chord's or a set's notes each once in
- * any octave, an answer in order's every key.
- */
 export function chosenOf(
   chosen: readonly Midi[],
   answer: QuestionAnswer,
@@ -130,13 +109,11 @@ export function chosenOf(
     : { chosen: pitchClasses(chosen).size, total: pitchClasses(answer.keys).size }
 }
 
-/** A question's keys chosen, and where it stands. */
 export interface QuestionState {
   readonly chosen: readonly Midi[]
   readonly stage: 'choosing' | 'right' | 'wrong' | 'answer'
 }
 
-/** A question as it opens: nothing chosen. */
 export const FRESH_QUESTION: QuestionState = { chosen: [], stage: 'choosing' }
 
 type QuestionEvent =
@@ -144,10 +121,6 @@ type QuestionEvent =
   | { readonly type: 'reveal' }
   | { readonly type: 'retry' }
 
-/**
- * Each question on its own keys. A key chosen or let go chooses again, and the keys are judged as
- * soon as they are as many notes as the answer's: no Check to press.
- */
 export function questionReducer(state: QuestionState, event: QuestionEvent): QuestionState {
   switch (event.type) {
     case 'toggle': {
@@ -164,7 +137,6 @@ export function questionReducer(state: QuestionState, event: QuestionEvent): Que
   }
 }
 
-/** What a question's keys show. */
 interface QuestionKeys {
   readonly keys: readonly Midi[]
   readonly marks: ReadonlyMap<Midi, KeyMark>
@@ -172,10 +144,6 @@ interface QuestionKeys {
   readonly wrong?: ReadonlySet<Midi>
 }
 
-/**
- * An answer in order's keys judged by place: the chosen keys set on the answer's from its lowest note,
- * moved by the octaves between them, so a key the answer has elsewhere is wrong where it is.
- */
 function placedKeys(
   chosen: readonly Midi[],
   answer: QuestionAnswer,
@@ -194,12 +162,6 @@ function placedKeys(
   return { marks, wrong }
 }
 
-/**
- * Choosing: the chosen keys. Judged: the verdict on them, a wrong key marked and the missing ones
- * left for the learner to find; an answer in order's keys each judged by its place, and a slash
- * chord's lowest key wrong unless it is the bass. The answer
- * shown: the answer.
- */
 export function questionKeys(state: QuestionState, answer: QuestionAnswer): QuestionKeys {
   switch (state.stage) {
     case 'choosing':

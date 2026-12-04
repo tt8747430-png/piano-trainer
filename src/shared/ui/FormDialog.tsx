@@ -4,12 +4,6 @@ import { Button } from './primitives/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
 import { useClearsToast } from './use-clears-toast'
 
-/**
- * A form a laptop centres over the screen it changes (the kit's DIALOGBOX and DLGFOOT; Flat's Edit
- * Score Credits dialog, FLAT_SETTINGS_TOOLS_FLOWS §1.3): the page's paper, 22 round, 20 in, its title
- * at the start in 17 semibold, the fields 12 under it, Cancel and the honey Save at its foot's end;
- * the scrim, Esc and Cancel leave it unsaved. `width` is the board's (640 for Credits).
- */
 export function FormDialog({
   open,
   onOpenChange,

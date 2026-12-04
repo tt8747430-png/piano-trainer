@@ -4,22 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { cn, matchesQuery } from '@/shared/lib'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './primitives/dialog'
 
-/** One act the screen offers to its search: its glyph, its name, its key, what it does. */
 export type SearchedAct = {
   readonly id: string
   readonly label: string
   readonly icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
-  /** The key that does it, as the Shortcuts card prints it ("Space"); none, no key. */
   readonly keys?: string | undefined
   readonly run: () => void
 }
 
-/**
- * Search for an act, the rail's Search (the boards' SEARCHCARD_F; Flat's rail action, FLAT_UI_SHELL_AND_MOTION
- * §1.2): 584 wide and 200 from the top over the one scrim, 22 round; a 60 field over a hairline; Suggested, the
- * screen's acts as 48 rows (the glyph 24 in soft ink, the name 15, the key 13 at the end), the typed words
- * narrowing them; at its foot the keys to choose, do and close. ↑ ↓ choose, Enter does the act and closes.
- */
 export function ActSearch({
   open,
   onOpenChange,

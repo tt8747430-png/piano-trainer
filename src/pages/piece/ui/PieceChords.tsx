@@ -6,12 +6,6 @@ import type { Performance } from '@/shared/lib/arrangement'
 import { HEADED_SECTION, SectionHead } from '@/shared/ui'
 import { ChordSummary } from '@/widgets/chord-diagrams'
 
-/**
- * The song's chords: its chord summary under its heading, each chord's keys in the
- * inversion chosen for it (ADR 0108) opening its sheet, where it is seen and heard (learned on a
- * section's page), and what is said of them under it (`children`: the progressions they make, ADR
- * 0112). None for music of no chord symbol.
- */
 export function PieceChords({
   performance,
   children,

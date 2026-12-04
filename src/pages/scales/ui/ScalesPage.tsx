@@ -7,10 +7,6 @@ import { ScaleExplorer, type ScaleView } from '@/widgets/scale-explorer'
 import { GearButton, PianoButton } from '@/widgets/practice-pages'
 import { StepPanel } from '@/widgets/step-panel'
 
-/**
- * Scales and keys (the Scales board, R60, in the Chords page's shape): any scale on any root on one
- * page, with its path step's panel when opened from one.
- */
 export function ScalesPage() {
   const { t } = useTranslation('practice')
   const { step, ...scale } = useSearch({ from: '/shell/practice/scales' })

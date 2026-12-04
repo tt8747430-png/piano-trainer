@@ -1,19 +1,3 @@
-"""
-Writes the app's text accidentals, `src/styles/fonts/text-accidentals.woff2`: Noto Music's ♭ ♮ ♯ 𝄪
-𝄫, each scaled and raised to stand in a line of text by the capitals, as a book sets a chord's sign
-(`C♯m7`, `B♭`), and its thin stems thickened to weigh as the letters beside it. Neither of the app's
-faces has them, and the music font draws them for a staff: a sharp centred on its note's line, low,
-small and light beside a letter. Both faces take them from this one (`--font-sans`, `--font-display`
-in `src/styles/theme.css`).
-
-Run from the repository, with fontTools and brotli installed (`pip install fonttools brotli`):
-
-    python3 scripts/text-accidentals.py
-
-Noto Music is under the SIL Open Font License 1.1 (https://openfontlicense.org), which this font
-keeps, with Noto Music's copyright, in its names.
-"""
-
 from pathlib import Path
 
 from fontTools.pens.transformPen import TransformPen
@@ -27,24 +11,16 @@ SOURCE = ROOT / 'node_modules/@fontsource/noto-music/files/noto-music-music-400-
 OUT = ROOT / 'src/styles/fonts/text-accidentals.woff2'
 FAMILY = 'Text Accidentals'
 
-# Each sign's scale and how far it is raised, a share of the em. The faces' capitals stand 0.70 high:
-# the sharp and the natural centred a little under their middle, the flats' bowls on the baseline and
-# their stems by the capitals' tops, the double sharp by the small letters.
 SIGNS = {
-    0x266D: (1.15, 0.04),  # ♭
-    0x266E: (1.2, 0.17),  # ♮
-    0x266F: (1.14, 0.2),  # ♯
-    0x1D12A: (1.15, 0.12),  # 𝄪
-    0x1D12B: (1.15, 0.04),  # 𝄫
+    0x266D: (1.15, 0.04),
+    0x266E: (1.2, 0.17),
+    0x266F: (1.14, 0.2),
+    0x1D12A: (1.15, 0.12),
+    0x1D12B: (1.15, 0.04),
 }
 
-# How much each sign's stems are thickened, a share of the em: the sign is drawn again this far to its
-# right, so its upright strokes (a sharp's are a hairline in the music font) weigh as the semibold
-# letters a chord symbol is set in, and not too much beside a regular word.
 WEIGHT = 0.024
 
-# The line the signs take, a share of the em: room for each, and no more than the faces' own, so a
-# line holding one is no taller than one without.
 ASCENT = 0.9
 DESCENT = 0.25
 
@@ -73,7 +49,6 @@ def set_for_text(font: TTFont) -> None:
         for shift in (0, weight):
             glyphs[name].draw(TransformPen(pen, (scale, 0, 0, scale, shift, round(lift * em))))
         glyph = pen.glyph()
-        # Its two drawings overlap: every renderer fills them as one, and the flag tells macOS's.
         glyph.flags[0] |= flagOverlapSimple
         glyph.recalcBounds(glyf)
         advance, _ = hmtx[name]
@@ -107,7 +82,6 @@ def name(font: TTFont) -> None:
 
 
 def main() -> None:
-    # Its date Noto Music's: the same font written again is the same file.
     font = TTFont(SOURCE, recalcTimestamp=False)
     subset(font)
     set_for_text(font)

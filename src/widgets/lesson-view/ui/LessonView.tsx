@@ -26,19 +26,14 @@ import {
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** Where a lesson's section is, for a link to it: `section-1` for the first. */
 const sectionId = (index: number) => `section-${index + 1}`
 
-/** Where a lesson leads up to, a router `Link`: what it is part of, by name. */
 export interface UpLink {
   readonly link: ReactElement
-  /** Where it goes: The course, Back to the journey. */
   readonly label: string
-  /** What it is part of, by name. */
   readonly title: string
 }
 
-/** A lesson's sections, each a link to its heading, the one being read in bold. */
 function SectionLinks({
   lesson,
   reading,
@@ -46,7 +41,6 @@ function SectionLinks({
 }: {
   lesson: Lesson
   reading: string | null
-  /** A link followed: the sheet it is in closes. */
   onGo?: () => void
 }) {
   const locale = useLocale()
@@ -58,7 +52,6 @@ function SectionLinks({
             to="."
             hash={sectionId(s)}
             replace
-            // Every link is to this page: only the one its hash names is where it is.
             activeOptions={{ includeHash: true }}
             data-reading={reading === sectionId(s) || undefined}
             onClick={onGo}
@@ -78,7 +71,6 @@ function SectionLinks({
   )
 }
 
-/** What the lesson is part of, as the contents' last row: its picture, where it goes, by name. */
 function UpRow({ up, onGo }: { up: UpLink; onGo: () => void }) {
   return (
     <ButtonLink
@@ -96,21 +88,12 @@ function UpRow({ up, onGo }: { up: UpLink; onGo: () => void }) {
   )
 }
 
-/** The way on, in the lesson's foot: the next lesson, or what it is part of; going on learns it. */
 export interface Onward {
   readonly link: ReactElement
-  /** What it says: Next lesson, or Back to the course past the last. */
   readonly label: string
   readonly onGo: () => void
 }
 
-/**
- * The lesson's foot (the canvas's SECBAR), its glass bar in the thumb's reach on a phone and centred
- * on the lesson's column on a laptop: where the learner is, "Section n of N" over the section's name,
- * opening the contents and what the lesson is part of; then the honey Next lesson, which goes on and
- * marks the lesson learned (`onward`). No Previous and Next at the lesson's end: the head's After:
- * link is the way back.
- */
 function LessonBar({
   lesson,
   at,
@@ -118,7 +101,6 @@ function LessonBar({
   onward,
 }: {
   lesson: Lesson
-  /** The section being read, by its place. */
   at: number
   up: UpLink
   onward: Onward
@@ -165,12 +147,6 @@ function LessonBar({
   )
 }
 
-/**
- * A lesson, each example and question on its own keys (the Lesson boards). It reads in one column, 760 at most and centred on a laptop
- * (Obsidian's readable line), its head 32 above its sections and the sections 32 apart; its foot's
- * bar shares the column's centre (`LessonBar`). The section being read takes the MIDI keyboard's
- * keys for its question.
- */
 export function LessonView({
   lesson,
   up,
@@ -179,11 +155,9 @@ export function LessonView({
   head,
 }: {
   lesson: Lesson
-  /** What leads the lesson's column: where it is and its title. */
   head?: ReactNode
   up: UpLink
   onward: Onward
-  /** A section read, by its place: its page shown, or scrolled to the reading line. */
   onRead?: (section: number) => void
 }) {
   const scrolled = useReadingSection(lesson.sections.map((_, s) => sectionId(s)))
@@ -202,8 +176,6 @@ export function LessonView({
         <section
           key={section.heading.en}
           id={sectionId(s)}
-          // The board's section: its words 17 on 1.55, a line of reading (65ch) at most; its
-          // examples the column's width; its parts 12 apart.
           className="flex flex-col gap-3 text-lg/[1.55] *:[p]:max-w-[65ch] *:[p]:text-pretty"
         >
           <SectionHeading text={section.heading} style={section.style} />
@@ -237,8 +209,6 @@ export function LessonView({
       <FloatingActions className="lg:hidden">
         <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
       </FloatingActions>
-      {/* On a laptop the bar floats over the keys centred on the lesson's column, not in the
-          floating actions' side column, so the page keeps the whole width and the column its centre. */}
       <div className="pointer-events-none fixed inset-x-0 bottom-docked z-40 mb-8 hidden justify-center pr-floating pl-sidebar group-data-[sidebar=collapsed]/main:pl-sidebar-collapsed group-data-[sidebar=focus]/main:pl-focus lg:flex print:hidden">
         <div className="pointer-events-auto flex w-130">
           <LessonBar lesson={lesson} at={at} up={up} onward={onward} />

@@ -8,22 +8,11 @@ import { AppNav, PlaceActions } from '@/widgets/app-nav'
 import { usePracticeVisits } from '@/widgets/practice-pages'
 import { SearchPaletteProvider } from '@/widgets/search-palette'
 
-/**
- * A screen with the main navigation beside it: a bar docked at the bottom on phones, a sidebar from
- * 1024px, open or collapsed to its icons. The screen takes all the width the navigation leaves, its
- * gutter growing with it. Its own bar, the screen's header, hides while the page is read downwards
- * and comes back on the way up. The navigation comes first in the page, as the sidebar is drawn
- * first, after a link past it to the screen. The screen's floating actions stand in one column at its
- * foot, where the learner chose, or at its side over keys docked on a wide screen; the screen pads
- * clear of the tab bar, the docked keys and the actions wherever they stand.
- */
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation('common')
   const sidebar = useSettings(selectSidebar)
-  // Focus hides the sidebar for the session; the learner's own choice comes back when it ends.
   const shown = useFocusMode() ? 'focus' : sidebar
   const screen = useShownLocation().pathname
-  // A screen that cannot open keeps the place's Search and the tab bar (the AppLayers board).
   const [stateShown, setStateShown] = useState(false)
   const routeShell = useMemo(() => ({ tools: <PlaceActions />, showing: setStateShown }), [])
   usePracticeVisits()
@@ -33,7 +22,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TooltipProvider>
           <a
             href="#content"
-            // Focus moves to the content without a history entry of its own: Back still goes back.
             onClick={(event) => {
               event.preventDefault()
               document.getElementById('content')?.focus()

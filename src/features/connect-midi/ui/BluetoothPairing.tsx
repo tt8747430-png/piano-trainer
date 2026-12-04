@@ -2,10 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { GroupLink, Sheet, SheetContent } from '@/shared/ui'
 
-/** The pairing on each system: an iPhone's or iPad's browser cannot. */
 const SYSTEMS = ['mac', 'windows', 'android', 'ios'] as const
 
-/** A step, its number in a round mark before it. */
 function Step({ number, children }: { number: number; children: ReactNode }) {
   return (
     <li className="flex items-start gap-3 py-3">
@@ -20,11 +18,6 @@ function Step({ number, children }: { number: number; children: ReactNode }) {
   )
 }
 
-/**
- * Connect a Bluetooth MIDI keyboard: a web page cannot pair one, so its row opens the steps that pair
- * it with the device (the keyboard's Bluetooth, then the system's own pairing on a Mac, Windows or
- * Android, never an iPhone's browser); paired, it shows under Connected devices.
- */
 export function BluetoothPairing() {
   const { t } = useTranslation('common')
   const [open, setOpen] = useState(false)

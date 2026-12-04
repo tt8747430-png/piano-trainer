@@ -2,7 +2,6 @@ import type { Performance } from '@/shared/lib/arrangement'
 import { TICKS_PER_BEAT, type Midi } from '@/shared/lib/music'
 import { schedule, type Audible, type NoteSound, type Sound } from './schedule'
 
-/** One bar on its own at a tempo: what a tap on a bar plays. */
 export function barSounds(
   performance: Performance,
   bar: number,
@@ -11,7 +10,6 @@ export function barSounds(
   const placed = performance.bars[bar]
   if (!placed) return []
   const toTick = placed.startTick + placed.beats * TICKS_PER_BEAT
-  // The pass's own end: a bar the tempo marks hold back lasts longer than its beats.
   const { sounds, end } = schedule(performance, { ...options, fromTick: placed.startTick, toTick })
   return sounds.filter((sound) => sound.at < end - 1e-9)
 }
@@ -19,7 +17,6 @@ export function barSounds(
 const BLOCK = { duration: 1.6, velocity: 0.18 } as const
 const ARPEGGIO = { gap: 0.22, duration: 1.4, velocity: 0.2 } as const
 
-/** A chord struck at once or rolled upwards: the explorers' Play and Arpeggio. */
 export function chordSounds(
   keys: readonly Midi[],
   options: { readonly arpeggio: boolean },
@@ -35,10 +32,8 @@ export function chordSounds(
     }))
 }
 
-/** The room after a chord before the next, in seconds: a struck chord's 1.1, a roll's last note's 0.7 (the canvas's). */
 const NEXT_AFTER = { block: 1.1, roll: 0.7 } as const
 
-/** When each chord starts, in seconds, played one after another as `chordsInTurn` plays them. */
 export function turnStarts(
   chords: readonly (readonly Midi[])[],
   options: { readonly arpeggio: boolean },
@@ -51,7 +46,6 @@ export function turnStarts(
   })
 }
 
-/** Chords one after another, each struck or rolled as `chordSounds` plays it: the Chords staff's Play all. */
 export function chordsInTurn(
   chords: readonly (readonly Midi[])[],
   options: { readonly arpeggio: boolean },
@@ -62,13 +56,11 @@ export function chordsInTurn(
   )
 }
 
-/** The three ways an interval is heard: the lower note first, the upper first, or both at once. */
 export const INTERVAL_WAYS = ['up', 'down', 'together'] as const
 export type IntervalWay = (typeof INTERVAL_WAYS)[number]
 
 const MELODIC = { gap: 0.6, duration: 1.2, velocity: 0.2 } as const
 
-/** An interval's two keys, up, down or together: a unison's one key struck twice. */
 export function intervalSounds(low: Midi, high: Midi, way: IntervalWay): NoteSound[] {
   const order = way === 'down' ? [high, low] : [low, high]
   return order.map((key, i) => ({
@@ -89,7 +81,6 @@ export const PRACTICE_RHYTHM_IDS = [
 ] as const
 export type PracticeRhythm = (typeof PRACTICE_RHYTHM_IDS)[number]
 
-/** The five practice rhythms: note lengths in eighth notes, repeating through the run. */
 export const PRACTICE_RHYTHMS: Readonly<Record<PracticeRhythm, readonly number[]>> = {
   even: [1],
   'long-short': [1.5, 0.5],
@@ -98,13 +89,8 @@ export const PRACTICE_RHYTHMS: Readonly<Record<PracticeRhythm, readonly number[]
   'short-short-short-long': [2 / 3, 2 / 3, 2 / 3, 2],
 }
 
-/** A walk's chords: a struck one softer than a rolled one, each note released a little before the next chord. */
 const WALKED = { struck: 0.16, rolled: 0.2, legato: 0.95 } as const
 
-/**
- * Chords one after another, Walk the chords: struck together for two beats each, or rolled upwards
- * an 8th a note, each chord lasting two beats or as many as its notes need.
- */
 export function walkSounds(
   chords: readonly (readonly Midi[])[],
   options: { readonly arpeggio: boolean; readonly tempo: number },

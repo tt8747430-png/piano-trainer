@@ -11,11 +11,6 @@ import { LibraryRow } from './LibraryRow'
 import { FoldHeadRow, ItemRow } from './LibraryTable'
 import { spanOf } from './span-of'
 
-/**
- * A place in Edit, as it reads (the board's): its fold head with its count, its More and its
- * handle at the head's end, its rows in their card under it; its box moves aside while another is
- * dragged, and in hand its slot stays empty.
- */
 export function SortablePlace({
   id,
   label,
@@ -27,12 +22,10 @@ export function SortablePlace({
   children,
 }: {
   id: string
-  /** Its fold's place in Settings, shared with the library as it reads. */
   foldId: string
   label: string
   name: string
   count: number
-  /** After its count: Hidden, for a place hidden from the library. */
   mark: string | undefined
   menu: ReactNode
   children: ReactNode
@@ -64,7 +57,6 @@ export function SortablePlace({
             <>
               {menu}
               <DragHandle label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
-              {/* over the rows' handles, the More's room kept */}
               <span aria-hidden className="w-12" />
             </>
           }
@@ -93,7 +85,6 @@ export function SortablePlace({
   )
 }
 
-/** A row in Edit: its face as it reads, its handle where its heart stood, so nothing moves. */
 export function SortableRow({ id, item }: { id: string; item: LibraryItem }) {
   const { t } = useTranslation('practice')
   const {
@@ -126,7 +117,6 @@ export function SortableRow({ id, item }: { id: string; item: LibraryItem }) {
         levels={table.levels}
         columns={table.columns}
         arrange={arrange}
-        // where the heart stood, the More's room kept
         trailing={
           <>
             {handle}

@@ -7,34 +7,19 @@ import type { PaletteCategory } from '../model/palette-categories'
 import type { Tool } from '../model/shortcuts'
 import { PaletteTipSide, RecentTools, useKeyTip, usePaletteForm } from './palette-form'
 
-/** What is chosen on the music (the Editor board, Flat's palette): the glyph in ink on a sand wash. */
 const PRESSED = 'aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed:hover:bg-muted'
 
-/**
- * A tool (the Editor board, Flat's palette): a bare glyph 48px square in soft ink, no tile; in the
- * row a rounded wash when chosen, in a section a cell of its ruled table.
- */
 const TILE =
   'h-12 min-w-12 shrink-0 rounded-control border-0 bg-transparent px-2 text-muted-foreground shadow-none hover:bg-accent hover:text-foreground focus-visible:-outline-offset-3 active:scale-100 landscape-phone:h-11 landscape-phone:min-w-11'
 
-/** A tool in the laptop's toolbar (EditorLaptop's TOOLB 44): ink, 12 round; chosen, white and lifted. */
 const TOOLBAR_TILE =
   'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 text-foreground shadow-none hover:bg-card/60 active:scale-100 aria-pressed:bg-card aria-pressed:shadow-[0_1px_2px_rgba(51,41,33,.18),0_0_0_0.5px_rgba(51,41,33,.08)] aria-pressed:hover:bg-card'
 
-/**
- * A tool in the phone palette's note-input row (the Editor board's ESS('phone'), TOOLB 44): a bare
- * glyph in ink, 12 round, 6 in at its sides; chosen, honey-deep, with no wash.
- */
 const BAR_TILE =
   'h-11 min-w-11 shrink-0 rounded-control border-0 bg-transparent px-1.5 text-foreground shadow-none hover:bg-accent active:scale-100 aria-pressed:text-bar-on'
 
-/** A tile two wide: a term's words, a barline's drawing. */
 const WIDE = 'min-w-24 px-3'
 
-/**
- * A category's tools (ADR 0114, R31-E), the one chosen in the palette: a region named for it, its
- * sections each a titled grid (`GroupName` over a `KeyGrid`).
- */
 export function PaletteSection({
   category,
   title,
@@ -55,10 +40,6 @@ export function PaletteSection({
   )
 }
 
-/**
- * A section's title over its grid (Flat's Notation, Pitch and representation), with what its tools
- * do in the ⓘ beside it (ADR 0096); nothing in Recent.
- */
 export function GroupName({ name, info }: { name: string; info?: ReactNode }) {
   const recent = use(RecentTools) !== null
   if (recent) return null
@@ -70,14 +51,8 @@ export function GroupName({ name, info }: { name: string; info?: ReactNode }) {
   )
 }
 
-/**
- * A group of keys (the Editor board, Flat's palettes): one ruled table of 44px-wide cells in a
- * hairline box, a wide key two cells; in Recent, in line with the others.
- */
 export function KeyGrid({ label, children }: { label?: string | undefined; children: ReactNode }) {
   const group = { role: label ? 'group' : undefined, 'aria-label': label }
-  // Inside Recent's grid, a category's own grids give their keys to it; every key, however deep,
-  // narrows to its 44 cell.
   const inRecent = use(RecentTools) !== null
   return (
     <div
@@ -94,13 +69,6 @@ export function KeyGrid({ label, children }: { label?: string | undefined; child
   )
 }
 
-/**
- * A palette's key (`ToolKey`): a tile, in a section and in the row alike. Its tooltip names it, then its shortcut (`tool`, Flat's). A key that cannot act on what is
- * chosen stays in its place, greyed, its tooltip saying why (`KeysWait`, loop round 31, Flat's).
- * Used, it goes first in Recent by its `id` (else its shortcut's name); in Recent it stands only
- * when among the tools used last, in their order, and using it there leaves the order as it is, so
- * nothing moves under the finger.
- */
 export function PaletteKey({
   label,
   tool,
@@ -145,10 +113,6 @@ export function PaletteKey({
   )
 }
 
-/**
- * A sign's key (ADR 0115, 0114): the sign drawn on a short staff (`children`), named in its tooltip
- * and to a screen reader. A wide tile. Pressed where it is so already.
- */
 export function SignTile({
   label,
   tool,
@@ -156,9 +120,7 @@ export function SignTile({
   children,
   ...props
 }: {
-  /** Its name for a screen reader and its tooltip. */
   label: string
-  /** Its shortcut, named in its tooltip. */
   tool?: Tool | undefined
   pressed?: boolean
   children: ReactNode
@@ -168,7 +130,6 @@ export function SignTile({
 >) {
   const tip = useKeyTip(label, tool)
   const wait = use(KeysWait)
-  // A sign set once (a clef, a key) is never among Recent's tools.
   if (use(RecentTools) !== null) return null
   return (
     <button
@@ -194,10 +155,6 @@ export function SignTile({
   )
 }
 
-/**
- * A term's key (ADR 0096): the term alone as a score prints it, two cells wide, its name for a screen
- * reader, what it means (`meaning`: dolce, sweetly) its tooltip and a screen reader's description.
- */
 export function TermKey({
   label,
   term,
@@ -225,7 +182,6 @@ export function TermKey({
   )
 }
 
-/** Words as a score prints them, as a key's picture: a serif's bold italic, or a music glyph. */
 export function Printed({ text, music = false }: { text: string; music?: boolean }) {
   return (
     <span

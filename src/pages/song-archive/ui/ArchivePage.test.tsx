@@ -25,7 +25,6 @@ const MORNING = {
   sections: [{ kind: 'verse', lines: ['G C D G'] }],
 }
 
-/** A device whose archive holds a song of the app's, the learner's own and a folder. */
 function archived() {
   const storage = createMemoryStorage()
   storage.setItem(
@@ -65,7 +64,6 @@ describe('The archive (ADR 0106)', () => {
       expect.stringMatching(/^Morning/),
       expect.stringMatching(/^Gorshkov’s songs Playlist · 4 songs/),
     ])
-    // An archived song still opens.
     expect(
       within(rows[0] as HTMLElement).getByRole('link', { name: /Silent Night/ }),
     ).toHaveAttribute('href', '/songs/silent')
@@ -74,7 +72,6 @@ describe('The archive (ADR 0106)', () => {
   it('restores a song where it stood, and a folder at Home, last, with its songs', async () => {
     const user = userEvent.setup()
     const { libraryStore } = await renderApp('/songs/archive', { storage: archived() })
-    // The app's song and the playlist have one act, Restore, a button of its own.
     const rows = within(await screen.findByRole('list', { name: 'Archive' })).getAllByRole(
       'listitem',
     )

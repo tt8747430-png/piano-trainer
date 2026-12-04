@@ -22,7 +22,6 @@ import {
 } from '@/shared/lib'
 import { PAINT, type Paint } from './paint'
 
-/** One action a swipe reveals: its picture on its paint, named by its label. */
 export interface SwipeAction {
   readonly id: string
   readonly icon: LucideIcon
@@ -31,22 +30,13 @@ export interface SwipeAction {
   readonly onAction: () => void
 }
 
-/** Each action's width in its tray. */
 const ACTION_WIDTH = 60
-/** How far past its tray a drag goes to fire the edge action. */
 const COMMIT_GAP = 64
 
 const SETTLE_SPRING = { type: 'spring', stiffness: 540, damping: 40 } as const
 
 type Side = 'leading' | 'trailing'
 
-/**
- * A row a finger swipes sideways (Mindscape's `SwipeRow`, ADR 0106): to the right it shows its
- * `leading` actions, to the left its `trailing` ones, each under the row as a round button on its
- * paint; a swipe far past them fires the one at the edge, with a knock. One row is open at a time,
- * and a tap elsewhere puts it back. The actions are the row's own More's too: a swipe is a shortcut,
- * never the only way (the trays are hidden from a screen reader and the keyboard).
- */
 export function SwipeRow({
   children,
   leading = [],
@@ -58,16 +48,10 @@ export function SwipeRow({
   trailing?: readonly SwipeAction[]
   className?: string
 }) {
-  // Read per row, as the app's other motion is (`useSortableList`): the OS's setting as it is now.
   const reduce = useMediaQuery(REDUCED_MOTION)
   const x = useMotionValue(0)
   const [open, setOpen] = useState<Side | null>(null)
   const [armed, setArmed] = useState<Side | null>(null)
-  /**
-   * The trays exist from the first swipe on, not from mount. A list mounts a row per card and most
-   * are never swiped; two trays of animated buttons under each was most of what a row cost to draw.
-   * Once drawn they stay, so a row sliding shut never uncovers a tray that has already gone.
-   */
   const [revealed, setRevealed] = useState(false)
   const wasArmed = useRef<Side | null>(null)
   const dragRef = useRef<HTMLDivElement>(null)
@@ -248,12 +232,6 @@ export function SwipeRow({
   )
 }
 
-/**
- * One side's buttons, under the row. Both trays are full-width, so at rest each lies over the whole
- * row — and a transparent element still takes the press. Whichever side the row is not open on
- * gives its pointers back, or the one on top (trailing, later in the DOM) swallows every tap meant
- * for the other's buttons.
- */
 function Tray({ side, x, children }: { side: Side; x: MotionValue<number>; children: ReactNode }) {
   const showing = (v: number) => (side === 'leading' ? v > 0 : v < 0)
   const opacity = useTransform(x, (v) => (showing(v) ? 1 : 0))
@@ -296,8 +274,6 @@ function TrayButton({
           'grid size-11 place-items-center rounded-pill elevation-1 [&_svg]:size-5',
           PAINT[action.paint].fill,
           PAINT[action.paint].ink,
-          // The pop that says "let go and this fires": an overshooting ease, a CSS transition per
-          // button rather than an animation node per button, and none under reduced motion.
           'transition-[scale,filter] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:brightness-95',
           'motion-reduce:transition-none',
           armed ? 'scale-[1.14]' : 'scale-100',

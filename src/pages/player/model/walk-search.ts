@@ -11,17 +11,14 @@ import type { FigureChange, SetupChange, SetupParams } from '@/widgets/player-se
 import type { PracticeView } from '@/widgets/practice-player'
 import { ownLeftOut } from './own-left-out'
 
-/** The walk's URL: its scale, how the Player goes, and the walk's own choices (absent is its own). */
 export type WalkSearch = PracticeView & {
   readonly root: NoteParam
   readonly kind: ScaleKind
 } & Omit<SetupParams, 'transpose' | 'tkey' | 'tchords' | 'clef' | 'walk'>
 
-/** What the walk's Setup changes: its root, the pattern and figures, and the chord size. */
 export type WalkChange = FigureChange &
   Pick<SetupChange, 'chordSize'> & { readonly root?: NoteParam }
 
-/** The walk's URL read: what it leaves out is the walk's own, and so is a pattern or figure it cannot play (From the chart, a tune). */
 export function walkChoice(
   search: Pick<
     WalkSearch,
@@ -41,5 +38,4 @@ export function walkChoice(
   }
 }
 
-/** A Setup change as the walk's URL writes it: its own pattern or chord size left out. */
 export const walkPatch = (change: WalkChange): Partial<WalkSearch> => ownLeftOut(change, WALK)

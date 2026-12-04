@@ -1,11 +1,6 @@
-/** The words for music every screen shares: families, chords, scales, their steps. */
 export const music = {
-  // The major triad's label where a chord's suffix names it: its own suffix is empty.
   major: 'M',
-  // A tempo as every screen says it: a song's facts, the Player's and the editor's tempo, a take's.
   bpm: '{{tempo}} BPM',
-  // An inversion as a chooser's short option, and said in full where it stands as a name: a quiz's
-  // prompt, a found chord's words.
   inversion: { label: 'Inversion', root: 'Root', first: '1st', second: '2nd', third: '3rd' },
   inversionName: {
     root: 'Root position',
@@ -13,7 +8,6 @@ export const music = {
     second: '2nd inversion',
     third: '3rd inversion',
   },
-  // Where a row's hand stands: the first chord's inversion, then each nearest the last or all in it.
   position: {
     from: {
       '3rd': 'From the 3rd',
@@ -23,10 +17,8 @@ export const music = {
       '11th': 'From the 11th',
       '13th': 'From the 13th',
     },
-    // The position a row's chords start in, and how they move from it (ADR 0115).
     first: 'First chord’s inversion',
     startAbout: 'Which note of the first chord sits lowest. Here is C major in each inversion:',
-    // As a progression's Voicing (Voice-led · Block), one word for one choice across the app.
     voicing: {
       label: 'Voicing',
       led: 'Voice-led',
@@ -34,7 +26,6 @@ export const music = {
       info: 'Voice-led, each chord after the first takes the inversion nearest the one before, so the voices move the least. Block, every chord keeps the first chord’s inversion.',
     },
   },
-  // How big a chord is: its stack of notes, triads to 13ths.
   chordSize: {
     label: 'Chord size',
     triads: 'Triads',
@@ -43,7 +34,6 @@ export const music = {
     elevenths: '11ths',
     thirteenths: '13ths',
   },
-  // A chord size as five segments show it, each named in full for a screen reader.
   chordSizeShort: {
     triads: 'Triads',
     sevenths: '7ths',
@@ -159,8 +149,6 @@ export const music = {
     bebopMajor: 'bebop major',
     bebopDominant: 'bebop dominant',
   },
-  // A scale's structure in whole and half steps.
-  // A key, as a pop-up names it.
   tempoField: {
     beat: 'Beat',
     bpm: 'BPM',
@@ -175,7 +163,6 @@ export const music = {
     label: 'Time signature',
     common: 'Common time, C',
     cut: 'Cut time, ¢',
-    // The time signature's wheels (R31-E): the meter in force, and the pickup before the first bar.
     current: 'Current',
     beats: 'Beats',
     beatUnit: 'Beat unit',
@@ -183,7 +170,6 @@ export const music = {
     pickup: 'Pickup',
     pickupBeats: 'Pickup beats',
     symbol: 'Write as common or cut time',
-    // Flat's Customize (R32-C): any meter and the pickup, on wheels.
     customize: 'Customize',
     customizeTitle: 'Customize time signature',
   },
@@ -191,17 +177,14 @@ export const music = {
     label: 'Key',
     major: '{{tonic}} major',
     minor: '{{tonic}} minor',
-    // A row that opens something in a key.
     in: 'In {{key}}',
     mode: 'Major or minor',
     majorMode: 'Major',
     minorMode: 'Minor',
-    // The palette's Key signature (R32-C, Flat's): its two rows, and its way back to no signature.
     sharps: 'Sharps',
     flats: 'Flats',
     noSignature: 'No key signature',
   },
-  // The Intervals reference's cards: each interval's name and short name.
   interval: {
     r: { name: 'Unison', short: 'P1' },
     m2: { name: 'Minor second', short: 'm2' },
@@ -236,28 +219,21 @@ export const music = {
     imperfect: 'Imperfect consonance',
     dissonance: 'Dissonance',
   },
-  // The sheet music: the Player's staff.
   sheet: {
     label: 'Sheet music',
     firstPage: 'The first page',
-    // A page of the score, as a screen reader names it.
     page: 'Page {{n}} of {{of}}',
-    // A chord's bar on the Chords staff, where several share it.
     play: 'Play {{chord}}',
     pick: 'Show and play {{chord}}',
-    // How a score is laid out (ADR 0096, 0108, 0115), the same words in the Player and the editor,
-    // Dorico's and Flat's: A4 pages, one line across (R74).
     layout: {
       label: 'Layout',
       page: 'Page',
       panorama: 'Panorama',
-      // The layout chosen, said in one line under the tiles (R32).
       describe: {
         page: 'Printed A4 pages, as the score will print.',
         panorama: 'One continuous system that scrolls sideways.',
       },
     },
-    // A staff's own options, inline on its card (ADR 0061).
     fingers: 'Fingers',
     noteNames: 'Note names',
     chordNames: 'Chord symbols',
@@ -270,13 +246,9 @@ export const music = {
     pickupChords: 'Pickup: {{chords}}',
     loopStart: 'Loop start',
     loopEnd: 'Loop end',
-    // The piano's name at a score's first line's head (ADR 0114), as a printed score names it; a
-    // single staff's is its own (ADR 0097), else, in the editor and the View, its place's.
     staves: { piano: 'Piano' },
-    // A single staff of no name of its own: the top one the tune's (R34), the rest by place.
     melody: 'Melody',
     staff: 'Staff {{n}}',
-    // Pages floating on a canvas (ADR 0096): dragged to move, pinched or Ctrl-wheeled to zoom.
     canvas: {
       label: 'Pages: drag to move, pinch or Ctrl and scroll to zoom',
       zoomIn: 'Zoom in',
@@ -286,8 +258,6 @@ export const music = {
       zoom: '{{percent}} %',
     },
   },
-  // The View (ADR 0114): how a score is shown, one menu in the Player and the editor; its staves
-  // named as a score names them (Upper staff, Lower staff), never a hand.
   view: {
     label: 'View',
     staves: 'Staves',
@@ -295,7 +265,6 @@ export const music = {
     lower: 'Lower staff',
     show: 'Show',
     keys: 'Keys',
-    // What the sheet music shows, each a chip (ADR 0115), what each shows the ⓘ beside Show.
     parts: {
       chordNames: 'Chord symbols',
       positions: 'Chord positions',
@@ -306,25 +275,18 @@ export const music = {
     },
     lastStaff: 'The last staff in sight stays',
   },
-  // A list of patterns, Accompaniment's and the Setup's: the learner's shelves round the groups.
   patternShelf: { favourites: 'Favourites', own: 'Your patterns', hidden: 'Hidden' },
-  // Accompaniment's parts after its method books', which their books name.
   patternPart: { styles: 'Rhythm styles', yours: 'Mine' },
-  // What plays on a page's keys, a lesson's and an explorer's alike: its Play, a line's and a bar's.
   play: 'Play',
   playNotes: 'Play {{notes}}',
   playBar: 'Play bar {{n}}',
   playBarChord: 'Play bar {{n}}, {{symbol}}',
   playBarChordCaption: 'Play bar {{n}}, {{symbol}} {{caption}}',
-  // A progression's chips (DESIGN.md, Harmony): each chord's numeral over what it does in its key,
-  // or how its root moved there; the legend of the moves; Play for the whole chain.
   harmony: {
-    // A progression's row with why it works drawn on it (A23): each chord's role, each move's arrow.
     roles: 'What each chord does',
     role: { home: 'Tonic', away: 'Predominant', tension: 'Dominant' },
     colour: { sad: 'sad', soft: 'soft', bright: 'bright' },
     chip: '{{numeral}}, {{what}}',
-    // Under each chord, how its root moves to the next (the last back to the first).
     move: {
       fifth: { down: '5th down →', up: '5th up →' },
       third: { down: '3rd down →', up: '3rd up →' },
@@ -333,18 +295,12 @@ export const music = {
     },
     playChain: 'Play the chain',
   },
-  // A row of chords that play, named for a screen reader.
   rowChords: 'Chords',
-  // A chord drawn as keys (ADR 0108), named for a screen reader by its notes; a piece's chords as
-  // diagrams, in the order they first sound.
   chordDiagram: '{{symbol}}: {{notes}}',
   chordSummary: 'Chords',
-  // A chord's sheet: its diagram large, and Play; where it is learned, played on the keys under it.
-  // A piece's chord is drawn in the inversion chosen there (ADR 0108), or says why it has none.
   chordSheet: {
     title: '{{symbol}} chord',
     learn: 'Hold it on the keys',
-    // A chord lesson is learned by holding the chord this many times (ADR 0111).
     learnInfo_one: 'Hold the chord once to learn it.',
     learnInfo_other:
       'Hold the chord {{count}} times to learn it, letting go of every key between. Holding it longer counts once.',
@@ -358,7 +314,6 @@ export const music = {
       large: 'A chord of five notes or more is not inverted',
     },
   },
-  // An interval's card: how far it is, the chords it is heard in, and the ways it is played.
   intervalCard: {
     semitones: 'Semitones: {{n}}',
     semitone: 'Size: a semitone',
@@ -369,7 +324,6 @@ export const music = {
     down: 'Down',
     together: 'Together',
   },
-  // The Italian tempo words, each with what it asks and its beats a minute (ADR 0114).
   tempoWord: {
     larghissimo: { name: 'Larghissimo', meaning: 'As slowly as possible' },
     grave: { name: 'Grave', meaning: 'Very slow and solemn' },
@@ -387,7 +341,6 @@ export const music = {
     presto: { name: 'Presto', meaning: 'Very fast' },
     prestissimo: { name: 'Prestissimo', meaning: 'As fast as possible' },
   },
-  // A key's degrees by name, on the Key view's table.
   degree: {
     label: 'Scale degrees',
     tonic: 'Tonic',

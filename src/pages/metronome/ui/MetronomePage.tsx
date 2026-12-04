@@ -10,14 +10,6 @@ import { ToolPage } from '@/widgets/tool-page'
 import { MetronomeSettings } from './MetronomeSettings'
 import { TempoSteps } from '@/shared/ui'
 
-/**
- * The Metronome (canvas 179), a tool on Practice, on the tools' one layout, every setting in place as
- * Chordify's: the tempo's word and BPM over its number between its steps, the slider, the bar's beats as tall
- * tiles to tap (accent · beat · silent); then, under them on a phone and beside them on a laptop, one
- * group of rows (time signature, sound, subdivision, the speed trainer, silent bars); Tap and Start
- * floating. No gear: nothing of it is anywhere else. Space starts and stops it, ↑ ↓ change the tempo
- * by 1, with Shift by 10.
- */
 export function MetronomePage() {
   const { t } = useTranslation(['practice', 'music'])
   const metronome = useMetronome()
@@ -77,7 +69,6 @@ export function MetronomePage() {
         mark={t(`music:tempoWord.${tempoWord(metronome.tempoNow)}.name`)}
         onStep={metronome.nudge}
       />
-      {/* The slider between its ends, 20 and 300, in 12 soft ink, 20 from the tempo and the beats, as the board's TEMPO. */}
       <div
         className="my-1 flex h-7 w-full items-center gap-3 text-xs text-muted-foreground tabular-nums"
         data-setting="metronome.bpm"
@@ -95,8 +86,6 @@ export function MetronomePage() {
         <span aria-hidden>{BPM_RANGE.max}</span>
       </div>
       {metronome.flash && metronome.playing && metronome.beat !== null ? (
-        // Flash on the beat: a honey wash over the screen as each beat sounds, keyed to the beat
-        // so it flashes anew each time; it never takes a tap.
         <span
           key={`${metronome.bar ?? 0}.${metronome.beat}`}
           aria-hidden

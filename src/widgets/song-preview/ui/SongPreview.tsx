@@ -13,12 +13,6 @@ import { arrangePiece, ownChoice } from '@/features/practice'
 import { useKeyName } from '@/shared/i18n'
 import { ChordChart, useChartPlayback, WHOLE_SONG } from '@/widgets/chord-chart'
 
-/**
- * A song from outside the library (a shared link's, the Public library's) as its page reads it:
- * a head line (its key, time and tempo, then Play, which plays it from the start, on the music it
- * plays), then its chart, its bars under their sections' headings, each to tap and hear, so the
- * learner hears the song before adding it. No keyboard and no toolbar box (owner, 2026-11-17).
- */
 export function SongPreview({ song }: { song: SharedSong }) {
   const { t } = useTranslation('songs')
   const piece = useMemo<ChartPiece>(

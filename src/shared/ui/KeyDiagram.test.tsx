@@ -3,18 +3,14 @@ import { describe, expect, it } from 'vitest'
 import { midi } from '@/shared/lib/music'
 import { KeyDiagram } from './KeyDiagram'
 
-/** C♯m7 folded as Chordify draws it: G♯3 B3 C♯4 E4. */
 const KEYS = [56, 59, 61, 64].map(midi)
-/** F3 to B4: eleven white keys. */
 const RANGE = { from: midi(53), to: midi(71) }
 
-/** The keys a diagram draws that match `selector`, lowest first. */
 const keysIn = (diagram: Element, selector: string) =>
   [...diagram.querySelectorAll(selector)]
     .map((key) => Number(key.getAttribute('data-midi')))
     .sort((a, b) => a - b)
 
-/** The black keys from `from` to `to`, as midi numbers. */
 const blacks = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, i) => from + i).filter((key) =>
     [1, 3, 6, 8, 10].includes(key % 12),

@@ -48,7 +48,6 @@ describe('scaleRun', () => {
       { midi: 48, hand: 'lh', finger: 5 },
       { midi: 60, hand: 'rh', finger: 1 },
     ])
-    // Coming down, a note keeps the finger it went up with.
     expect(both.notes.filter((n) => n.hand === 'rh').at(-2)).toMatchObject({ midi: 62, finger: 2 })
   })
 })

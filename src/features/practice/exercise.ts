@@ -20,11 +20,9 @@ import {
   twoFiveOneScale,
 } from '@/shared/lib/exercise'
 
-/** Broken 3rds and 6ths: a figure of two notes, a 3rd or a 6th apart. */
 const THIRDS = [0, 2] as const
 const SIXTHS = [0, 5] as const
 
-/** An exercise as the Player plays it: its rule over the learner's choice. */
 export function arrangeExercise(id: ExerciseId, choice: ExerciseChoice): Performance {
   const { root } = choice
   const minor = choice.tonality === 'minor'

@@ -4,7 +4,6 @@ import { cn } from '@/shared/lib'
 import type { BlockStyle } from '@/shared/lib/style'
 import { StyledBlock } from './LessonBlock'
 
-/** A section's heading, on a card of its own style where it has one (R29 B9). */
 export function SectionHeading({ text, style }: { text: LocalText; style?: BlockStyle }) {
   const locale = useLocale()
   const heading = (
@@ -15,11 +14,6 @@ export function SectionHeading({ text, style }: { text: LocalText; style?: Block
   return style ? <StyledBlock style={style}>{heading}</StyledBlock> : heading
 }
 
-/**
- * A section's In short (the canvas's _SHORT), under its example on the column's edge: its one
- * sentence 16 semibold on the honey wash, 12 by 16 inside, 12 corners, sized to its words (65ch at
- * most), its label in the small honey caps; on a card of its own style where it has one (R29 B9).
- */
 export function Takeaway({ text, style }: { text: LocalText; style?: BlockStyle }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()

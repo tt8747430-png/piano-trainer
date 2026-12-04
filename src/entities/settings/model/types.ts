@@ -39,19 +39,9 @@ import {
 export const THEMES = ['system', 'light', 'dark'] as const
 export type Theme = (typeof THEMES)[number]
 
-/**
- * The Player's saved switches: the View menu's chord positions, finger numbers and named notes, and
- * the click (`metronome`, the transport's quick toggle, ADR 0105).
- */
 export type PracticeToggle = 'fingerNumbers' | 'namedNotes' | 'positions' | 'metronome'
 export type PracticeToggles = Readonly<Record<PracticeToggle, boolean>>
 
-/**
- * How the Player's music sounds (ADR 0105, A35, Flat's Audio panel): how loud, in whole percent, 100
- * its own loudness and 0 none: the whole (Master volume), each staff by its place (the piano's upper
- * and lower, a single staff's, the same for every song; one never set at full), a piece's recording,
- * and the click (the count-in's and the metronome's); and the room everything is heard in.
- */
 export interface SoundSettings {
   readonly master: number
   readonly staves: Readonly<Partial<Record<StaffId, number>>>
@@ -60,146 +50,81 @@ export interface SoundSettings {
   readonly room: Room
 }
 
-/**
- * With one hand chosen (loop round 24, the Parts sheet's Dim): how the other hand's staff looks, as it
- * is or dimmed. How loud it is heard is its staff's volume.
- */
 export const OTHER_HAND_LOOKS = ['show', 'dim'] as const
 export type OtherHandLook = (typeof OTHER_HAND_LOOKS)[number]
 export interface OtherHandSettings {
   readonly look: OtherHandLook
 }
-/** The other hand dimmed, as the Player always did. */
 export const DEFAULT_OTHER_HAND: OtherHandSettings = { look: 'dim' }
 
-/**
- * How the Player's count-in goes (Flat's metronome: Off · Count-in): none, or a bar of clicks counted
- * down on the screen. New learners start without, as Flat's.
- */
 export const COUNTDOWNS = ['none', 'audible'] as const
 export type Countdown = (typeof COUNTDOWNS)[number]
-/** How much faster each pass of speed training plays, a share of the piece's tempo in percent. */
 export const SPEED_STEPS = [2, 5, 10] as const
 export type SpeedStep = (typeof SPEED_STEPS)[number]
 
-/**
- * How the Player always plays (B7, its settings page): its count-in and speed training's step. No
- * pedal, cursor or scrolling settings (R37): the pedal plays as marked, else automatically; the cursor
- * moves note by note; the views follow the music, a scroll by hand pausing them until Back to the music.
- */
 export interface PlaybackSettings {
   readonly countdown: Countdown
   readonly speedStep: SpeedStep
 }
-/** A bar counted in, as the Practice sheet's board starts; 5% a pass. */
 export const DEFAULT_PLAYBACK: PlaybackSettings = {
   countdown: 'audible',
   speedStep: 5,
 }
 
-/** How every trainer goes, whatever it asks. */
 export interface TrainerSettings {
-  /** A right answer moves on to the next round by itself. */
   readonly autoNext: boolean
 }
 
-/** How every lesson shows its examples. */
-/** The keyboard settings: the same on every screen, set in Settings › On-screen piano. */
 export interface KeyboardSettings {
-  /**
-   * What the keys carry (the Piano sheet's Labels, the boards' PIANO_SHEET_2D): the Cs named, or
-   * nothing. Every other choice about the keys went with the On-screen piano page (owner,
-   * 2026-11-15): the keys fit their screen, a swipe scrolls them, the sustain pedal alone.
-   */
   readonly namedKeys: NamedKeys
-  /** The computer keyboard plays the keys (General's Computer keyboard). */
   readonly typing: boolean
-  /** A page's keys hidden from its bar's Keyboard (R34): the screen as the learner left it. */
   readonly folded: boolean
-  /**
-   * On a phone on its side, a reading page's keys (a lesson's, an explorer's, a song's) folded away,
-   * apart from `folded`: the screen is too short for the page and the keys both (ADR 0062).
-   */
   readonly foldedLandscape: boolean
 }
 
 const SIDEBARS = ['open', 'collapsed'] as const
-/** A laptop's sidebar: its places named, or their icons alone. */
 export type Sidebar = (typeof SIDEBARS)[number]
 
-/** How the score editor's Recorder records a take (ADR 0028). */
-/** The bars counted in before a take (A40, Flat's Start countdown): none starts it on the first note. */
 export const RECORDER_COUNT_INS = [0, 1, 2] as const
 export type RecorderCountIn = (typeof RECORDER_COUNT_INS)[number]
 
 export interface RecorderSettings {
-  /** The click goes on after the count-in, while the take records. */
   readonly click: boolean
-  /** The song's tune plays under the take. */
   readonly tune: boolean
-  /** The bars counted in before a take. */
   readonly countIn: RecorderCountIn
 }
 
-/**
- * The modes the editor opens in, as it was left (R31-E): Chord is chosen for a moment, never a way
- * to start.
- */
 export const EDITOR_START_MODES = ['replace', 'insert'] as const
 export type EditorStartMode = (typeof EDITOR_START_MODES)[number]
 
-/** The MIDI keyboard's settings. */
 export interface MidiSettings {
-  /** MIDI input on: a keyboard the learner allowed is heard again as the app opens. */
   readonly input: boolean
-  /** The keyboard heard, by its name; null: any. */
   readonly device: string | null
-  /** The app sounds the keys played on it: for a keyboard with no speaker. */
   readonly sound: boolean
-  /** The app's music sounds on its speaker. */
   readonly throughPiano: boolean
   readonly octaveShift: OctaveShift
-  /** How loud the app hears its velocities. */
   readonly touch: Touch
   readonly pedal: PedalWay
-  /** How late the piano is heard, in milliseconds, measured by Calibrate timing; taken off every take. */
   readonly latency: number
 }
 
-/** The Chord finder's own settings (ADR 0052), and the chords it remembers. */
 export interface ChordFinderSettings {
-  /** The staff keeps the chords played in turn, and so does the device; else it writes only the chord down now. */
   readonly remember: boolean
-  /** The keys the chord is in, each with its numeral, shown under it. */
   readonly inKeys: boolean
-  /** An inversion named over its bass (`C/E`); else by its root alone (`C`), its inversion said. */
   readonly slash: boolean
-  /** The key's scale painted on the keys under the chord. */
   readonly scale: boolean
-  /** The chords remembered, oldest first, each its keys lowest first. */
   readonly chords: readonly (readonly Midi[])[]
 }
 
-/** The most sections kept folded, and the longest id one has. */
 export const FOLDED_MAX = 100
 export const SECTION_ID_MAX = 64
 
-/** The most chords the Chord finder remembers: the newest are kept. */
 export const REMEMBERED_CHORDS = 24
-/** The most keys a chord remembered holds: two hands'. */
 export const CHORD_KEYS_MAX = 10
 
-/**
- * The Player's four views of the music (ADR 0108, Chordify's): the sheet music; the chords as chips
- * over the words; the chord sounding as a diagram beside the next; the chart in beat cells.
- */
 export const MUSIC_VIEWS = ['sheet', 'lyrics', 'diagrams', 'grid'] as const
 export type MusicView = (typeof MUSIC_VIEWS)[number]
 
-/**
- * How many bars a row of the Grid holds (the View panel's Bars per row): on a phone held upright two
- * or three, from 640px four or eight, the first of each its default (`GRID_CHOICES`).
- */
 export const GRID_BARS = [2, 3, 4, 8] as const
 export type GridBars = (typeof GRID_BARS)[number]
 export const GRID_CHOICES = {
@@ -207,10 +132,6 @@ export const GRID_CHOICES = {
   wide: [4, 8],
 } as const satisfies Record<'narrow' | 'wide', readonly GridBars[]>
 
-/**
- * Chords over lyrics' text sizes (ADR 0108, the board's View panel: Small · Medium · Large), smallest
- * first, each its words and chords as a percent of their own size (`TEXT_PERCENT`).
- */
 export const TEXT_SIZES = ['small', 'medium', 'large'] as const
 export type TextSize = (typeof TEXT_SIZES)[number]
 export const TEXT_PERCENT: Readonly<Record<TextSize, number>> = {
@@ -219,50 +140,24 @@ export const TEXT_PERCENT: Readonly<Record<TextSize, number>> = {
   large: 125,
 }
 
-/**
- * How the Player and the score editor show a score (ADR 0096, Soundslice's view settings): laid out
- * as one line across, lines down the screen or A4 pages; the Player's view of it (ADR 0108: the
- * editor always shows the score), Diagrams' and Chords over lyrics' beat strips, and whether a song opens asking for it (ADR 0108);
- * the chord names; the words under the staff they are written on (ADR 0097); and the keys, or the
- * score alone. Which staves are in sight is the Player's Staves, in its URL (A35).
- */
 export interface ScoreViewSettings {
   readonly layout: SheetView
   readonly music: MusicView
-  /** Diagrams' beat strip under its chords (the board's View panel). */
   readonly diagramsStrip: boolean
-  /** The Grid's bars a row; none chosen, the screen's: two on a phone, four from 640px (its boards). */
   readonly gridBars: GridBars | null
   readonly chordNames: boolean
-  /** The verses under the staff they are written on, where the song has words. */
   readonly lyrics: boolean
-  /** Chords over lyrics' chord diagrams pinned under its strip (ADR 0108). */
   readonly pinned: boolean
-  /** Chords over lyrics' beat strip over its words (the board's View panel). */
   readonly lyricsStrip: boolean
-  /** Chords over lyrics' words and chords, Small, Medium or Large (ADR 0108). */
   readonly textSize: TextSize
-  /** The learner's own marks on the sheet music (R29 B8), shown or hidden: On the page's Your annotations. */
   readonly annotations: boolean
-  /** The keys under the score: off, the score has the screen. */
   readonly keys: boolean
-  /**
-   * In the keys' place, the hands at the keys (R36): a piano seen from the seat, two hands playing
-   * the music on it; off, the keys, which a tap plays.
-   */
   readonly hands: boolean
-  /** Where the 3D piano is seen from (its Piano sheet's Angle): from the seat, or from above. */
   readonly angle: CameraAngle
-  /** The 3D piano with the hands at the keys, or the keys alone (Hands on the keys). */
   readonly handsOnKeys: boolean
-  /** How many keys stand in the keys' place (its Piano sheet's Range): the song's, or 61, 76 or 88. */
   readonly range: SongRange
 }
 
-/**
- * On A4 pages as it prints (R74, the boards' Page view first); Diagrams moving with the music; a song opening in the view last chosen; the chord
- * names, the words.
- */
 export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   layout: 'page',
   music: 'sheet',
@@ -281,38 +176,28 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   range: 'song',
 }
 
-/** The bar trainer as left: on or off, its counts kept either way. */
 interface BarTrainerSettings extends BarTrainer {
   readonly on: boolean
 }
 
-/** The Metronome as the learner left it (ADR 0052): its tempo, meter, sound and bar trainer. */
-/** The speed trainer (A39): from one tempo toward another by a step every so many bars. */
 interface SpeedTrainerSettings extends SpeedTrainer {
   readonly on: boolean
 }
 
 export interface MetronomeSettings {
-  /** Beats a minute, whole, within `BPM_RANGE`: the beat players count (dotted in 6/8). */
   readonly bpm: number
-  /** Any time signature the Metronome counts ("7/8"). */
   readonly meter: MetronomeMeter
   readonly sound: MetronomeSound
-  /** Each beat's level as its square was set; null for the meter's own. */
   readonly levels: readonly BeatLevel[] | null
   readonly subdivision: Subdivision
   readonly trainer: BarTrainerSettings
   readonly speed: SpeedTrainerSettings
-  /** How loud it clicks, in `METRONOME_VOLUMES`' steps of ten, a percent of its full sound. */
   readonly volume: number
-  /** The screen flashes on each beat, to follow it by eye. */
   readonly flash: boolean
 }
 
-/** The Metronome's volumes, ten to a hundred percent. */
 export const METRONOME_VOLUMES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const
 
-/** 120 a minute in 4/4, a click on each beat; the bar trainer off, at two bars and two. */
 export const DEFAULT_METRONOME: MetronomeSettings = {
   bpm: 120,
   meter: '4/4',
@@ -333,57 +218,28 @@ export interface SettingsState {
   trainer: TrainerSettings
   keyboard: KeyboardSettings
   recorder: RecorderSettings
-  /** How the score editor writes (round 28). */
   sidebar: Sidebar
-  /**
-   * Whether the score editor's palette floating on a phone is folded to its category's row and the
-   * categories (R31-E), as the learner left it; folded as it first opens.
-   */
   paletteFolded: boolean
-  /** The palette's category chosen, by name, as the learner left it (R31-E); null until chosen. */
   paletteCategory: string | null
-  /** The mode the score editor writes in, as it was left (R31-E). */
   editorMode: EditorStartMode
   midi: MidiSettings
   chordFinder: ChordFinderSettings
   scoreView: ScoreViewSettings
-  /** With one hand practised, how the other looks and whether it is heard (A35). */
   otherHand: OtherHandSettings
-  /** How the Player always plays: count-in, cursor, pedal, speed training's step (B7). */
   playback: PlaybackSettings
   metronome: MetronomeSettings
-  /** The sections folded away, by their ids (`chords.tensions`): the same on every visit. */
   foldedSections: readonly string[]
-  /** Practice's pages opened from its list, the latest first (R30-4): its Continue's two. */
   practiceRecent: readonly string[]
-  /**
-   * The score editor's palette tools used last, the latest first (loop round 57, Flat's recent
-   * notation): its Recent group, eight at most, each still in its own category.
-   */
   paletteRecent: readonly string[]
-  /** How Progressions writes and voices every progression (A24). */
   progressions: ProgressionsSettings
-  /** How Intervals plays them all, and how fast (canvas 176). */
   intervals: IntervalSettings
-  /** How the Chord player writes its chords and voices its piano (R29 CP6). */
   chordPlayer: ChordPlayerSettings
   chords: ChordsSettings
-  /** The bars the learner arranged (R29 B10): a surface left out holds its default. */
   bars: Bars
-  /** The Tuner's reference pitch (R29 B11). */
   tuner: TunerSettings
-  /** What the Scales page writes on its staff (A43). */
   scaleStaff: ScaleStaffSettings
 }
 
-/**
- * The theory written on the Scales page's staff (A43): each note's degree under it, the whole and
- * half steps between the notes, the tonic and leading note named, and the two tetrachords bracketed.
- */
-/**
- * The theory the Scales page writes on its staff besides its one layer of labels (R34: fingers,
- * degrees or steps, the page's own, in its URL): the tonic and leading note, the tetrachords.
- */
 export interface ScaleStaffSettings {
   readonly tonic: boolean
   readonly tetrachords: boolean
@@ -393,9 +249,7 @@ export const DEFAULT_SCALE_STAFF: ScaleStaffSettings = {
   tetrachords: false,
 }
 
-/** The concert A the Tuner reads against, Baroque to modern orchestral, in whole hertz. */
 export const A4_RANGE = { min: 415, max: 466 } as const
-/** The Tuner's reference (R29 B11): what A above middle C is tuned to, 440 Hz by default. */
 export interface TunerSettings {
   readonly a4: number
 }
@@ -408,7 +262,6 @@ export const DEFAULT_PRACTICE: PracticeToggles = {
   metronome: false,
 }
 
-/** Every part as loud as it is. */
 export const DEFAULT_SOUND: SoundSettings = {
   master: 100,
   staves: {},
@@ -419,12 +272,8 @@ export const DEFAULT_SOUND: SoundSettings = {
 
 export const DEFAULT_TRAINER: TrainerSettings = { autoNext: false }
 
-/** In the thumbs' middle, icons alone: a name is the button's tooltip and its screen reader's. */
 export const DEFAULT_RECORDER: RecorderSettings = { click: true, tune: false, countIn: 1 }
 
-/** A note heard as it is edited, as notation software does by default. */
-
-/** The owner's piano sounds itself: the app sounds no MIDI key until asked. */
 export const DEFAULT_MIDI: MidiSettings = {
   input: true,
   device: null,
@@ -436,12 +285,10 @@ export const DEFAULT_MIDI: MidiSettings = {
   latency: 0,
 }
 
-/** The longest keyboard name kept: the longest the MIDI port names one. */
 export { DEVICE_NAME_MAX } from '@/shared/api/midi'
 
 export const DEFAULT_SIDEBAR: Sidebar = 'open'
 
-/** The staff writes only the chord down now; the keys it is in are shown. */
 export const DEFAULT_CHORD_FINDER: ChordFinderSettings = {
   remember: false,
   inKeys: true,
@@ -450,37 +297,28 @@ export const DEFAULT_CHORD_FINDER: ChordFinderSettings = {
   chords: [],
 }
 
-/** How Progressions writes its chords: Roman numerals, Nashville numbers, or chord symbols. */
 export const PROGRESSION_NAMES = ['chords', 'numerals', 'nashville'] as const
 export type ProgressionNames = (typeof PROGRESSION_NAMES)[number]
 export const isProgressionNames = isOneOf(PROGRESSION_NAMES)
 
-/** How a progression's chords are voiced: led to the nearest notes, or each a root-position block. */
 export const PROGRESSION_VOICINGS = ['led', 'block'] as const
 export type ProgressionVoicing = (typeof PROGRESSION_VOICINGS)[number]
 export const isProgressionVoicing = isOneOf(PROGRESSION_VOICINGS)
 
-/**
- * How every progression is written and voiced (A24): its chords' names, voice-led or as blocks, and
- * the first chord's inversion a voice-led row starts from.
- */
 export interface ProgressionsSettings {
   readonly names: ProgressionNames
   readonly voicing: ProgressionVoicing
   readonly inversion: Inversion
 }
 
-/** How Play all goes through the intervals: in the page's order, or shuffled each time. */
 export const INTERVAL_ORDERS = ['in-order', 'shuffled'] as const
 export type IntervalOrder = (typeof INTERVAL_ORDERS)[number]
 export const isIntervalOrder = isOneOf(INTERVAL_ORDERS)
 
-/** How fast an interval's two notes follow each other, and Play all goes from one to the next. */
 export const INTERVAL_SPEEDS = ['slow', 'medium', 'fast'] as const
 export type IntervalSpeed = (typeof INTERVAL_SPEEDS)[number]
 export const isIntervalSpeed = isOneOf(INTERVAL_SPEEDS)
 
-/** Intervals' own settings (canvas 176): Play all's order and the speed every interval plays at. */
 export interface IntervalSettings {
   readonly order: IntervalOrder
   readonly speed: IntervalSpeed
@@ -494,14 +332,9 @@ export const DEFAULT_PROGRESSIONS: ProgressionsSettings = {
   inversion: 0,
 }
 
-/**
- * How the Chord player writes every chord sheet's boxes (R29 CP6), large on each box: as chord
- * symbols, Roman numerals or Nashville numbers; and how its piano voices them, led or as blocks.
- */
 export interface ChordPlayerSettings {
   readonly names: ProgressionNames
   readonly voicing: ProgressionVoicing
-  /** Follow a MIDI arranger (a Genos): its Start, Stop and clock lead the sheet, which sends it its sections. */
   readonly follow: boolean
 }
 export const DEFAULT_CHORD_PLAYER: ChordPlayerSettings = {
@@ -510,17 +343,11 @@ export const DEFAULT_CHORD_PLAYER: ChordPlayerSettings = {
   follow: false,
 }
 
-/** The Chords page's own settings, in its Piano sheet. */
 export interface ChordsSettings {
-  /** What its keys and its staff's heads carry. */
   readonly labels: ChordLabels
-  /** How many keys its piano shows. */
   readonly range: ChordRange
-  /** The white key the strip was dragged to, where two or four octaves start; null: the C under the chord. */
   readonly rangeFrom: Midi | null
-  /** Where its 3D piano is seen from. */
   readonly angle: CameraAngle
-  /** Its 3D piano with the hands at the keys, or the keys alone. */
   readonly handsOnKeys: boolean
 }
 export const DEFAULT_CHORDS: ChordsSettings = {
@@ -535,7 +362,6 @@ export const isChordLabels = isOneOf(CHORD_LABELS)
 export const isChordRange = isOneOf(CHORD_RANGES)
 export const isSongRange = isOneOf(SONG_RANGES)
 
-/** A new keyboard's settings: the computer keyboard plays where the pointer is fine (a mouse, a trackpad). */
 export const defaultKeyboard = (finePointer: boolean): KeyboardSettings => ({
   namedKeys: 'c',
   typing: finePointer,
@@ -561,7 +387,6 @@ const BEAT_LEVELS = ['downbeat', 'accent', 'normal', 'silent'] as const
 export const isBeatLevel = isOneOf(BEAT_LEVELS)
 export const isTrainerBars = isOneOf(TRAINER_BARS)
 
-/** The first of the browser's preferred languages the app speaks decides; English otherwise. */
 export function detectLocale(languages: readonly string[] | undefined): Locale {
   for (const tag of languages ?? []) {
     const base = tag.toLowerCase().split('-')[0]

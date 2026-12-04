@@ -5,13 +5,8 @@ import { describe, expect, it } from 'vitest'
 import { KIT_PIECES } from '@/shared/lib/schedule'
 import { parseManifest, type SampleManifest } from './sample-manifest'
 
-/**
- * The recorded instruments' files (R29 SND, A27): each folder under `public/samples` holds its
- * manifest, its SOURCES.md and the files the manifest lists, nothing else, under its budget.
- */
 const SAMPLES = fileURLToPath(new URL('../../../../public/samples', import.meta.url))
 
-/** Each set's folder and the most it may weigh, in bytes. */
 const BUDGETS: Readonly<Record<string, number>> = {
   piano: 15_000_000,
   'piano-light': 1_500_000,
@@ -19,10 +14,8 @@ const BUDGETS: Readonly<Record<string, number>> = {
   'bass-upright': 1_000_000,
   drums: 1_000_000,
 }
-/** What every set but the grand weighs together: the service worker precaches them (SND). */
 const PRECACHED_BUDGET = 3_500_000
 
-/** The licences a set may have (SND): CC0, public domain or CC BY; never SA, NC or none. */
 const LICENCES = ['CC0-1.0', 'public-domain', 'CC-BY-3.0', 'CC-BY-4.0']
 
 const folders = readdirSync(SAMPLES).filter((name) => statSync(join(SAMPLES, name)).isDirectory())
@@ -39,13 +32,10 @@ const filesUnder = (folder: string): string[] =>
     .map((name) => join(folder, name))
     .filter((path) => statSync(path).isFile())
 
-/** An AAC file's channels and sample rate, read from its `mp4a` sample entry. */
 function audioOf(path: string): { channels: number; rate: number } {
   const bytes = readFileSync(path)
   const at = bytes.indexOf('mp4a')
   if (at < 0) throw new Error(`${path} holds no AAC track`)
-  // After the box's type: 6 reserved bytes, the data reference (2), 8 reserved, then the channels
-  // (2), the sample size (2), 4 more, and the rate as 16.16 fixed point.
   const entry = at + 4
   return { channels: bytes.readUInt16BE(entry + 16), rate: bytes.readUInt16BE(entry + 24) }
 }

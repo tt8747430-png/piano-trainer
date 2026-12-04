@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play's lesson 1: why play by chords, a chord chart beside sheet music, and the C major triad. */
 const playingByChords: Lesson = {
   id: 'playing-by-chords',
   title: { en: 'Introduction to chord playing', ru: 'Введение в игру аккордами' },

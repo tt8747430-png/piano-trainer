@@ -9,13 +9,11 @@ import type { ChartPiece, Hands } from './types'
 export const HAND_IDS = ['rh', 'lh'] as const satisfies readonly (keyof Hands)[]
 export type HandId = (typeof HAND_IDS)[number]
 
-/** A bar of the chart as the hands are read against it: its length and where it is written. */
 export interface HandBar {
   readonly ticks: Tick
   readonly position: ContentPosition
 }
 
-/** Each bar's written notes, null where the pattern plays; a hand written in no bar is left out. */
 export type ReadHands = Partial<Record<HandId, readonly (readonly HandNote[] | null)[]>>
 
 const HAND_NAMES: Readonly<Record<HandId, string>> = {
@@ -29,23 +27,18 @@ const FINGERS: ReadonlyMap<string, Finger> = new Map([
   ['4', 4],
   ['5', 5],
 ])
-/** `pitches/beats`, an optional `@beat` and optional `[marks]`. */
 const TOKEN = /^([^/@[\]]+)\/([^/@[\]]+)(?:@([^[\]]+))?(?:\[([^\]]*)\])?$/
 
 type Fail = (problem: string) => never
 
-/** A chord of the staff's second voice (ADR 0114): `v2:C3/2@1`, always placed by its beat. */
 export const VOICE_TWO = 'v2:'
 const SECOND_VOICE: Pick<HandNote, 'voice'> = { voice: 2 }
 
-/** A note drawn on the piano's other staff (ADR 0114): `C4*`, before its finger. */
 export const CROSS_MARK = '*'
 const CROSSED: Pick<HandNote, 'cross'> = { cross: true }
 
-/** A clef change written first in a hand's bar: `clef:bass C4/4 …`, or `clef:treble -` (ADR 0097). */
 export const CLEF_TOKEN = 'clef:'
 
-/** A bar's entry as its clef change and the rest: the clef's name (null where none), its notes or `-`. */
 function splitClef(entry: string): { readonly clef: string | null; readonly rest: string } {
   const [first = '', ...rest] = entry.split(/\s+/).filter(Boolean)
   return first.startsWith(CLEF_TOKEN)
@@ -53,7 +46,6 @@ function splitClef(entry: string): { readonly clef: string | null; readonly rest
     : { clef: null, rest: entry }
 }
 
-/** `C4^1+E4^3`: notes struck together, each with an optional finger; null when one cannot be read or lies off the piano. */
 function readPitches(text: string): Omit<HandNote, 'startTick' | 'durationTicks'>[] | null {
   const pitches = text.split('+').map((written) => {
     const [marked = '', finger, ...extra] = written.split('^')
@@ -68,7 +60,6 @@ function readPitches(text: string): Omit<HandNote, 'startTick' | 'durationTicks'
   return pitches.every((pitch) => pitch !== null) ? pitches : null
 }
 
-/** One bar's tokens: one after another, or from `@beat` (counted from 1). */
 function readBar(entry: string, bar: HandBar, hand: HandId, fail: Fail): HandNote[] {
   const tokens = entry.split(/\s+/).filter(Boolean)
   if (tokens.length === 0) fail(`${HAND_NAMES[hand]} has an empty bar: write - for the pattern`)
@@ -105,7 +96,6 @@ function readBar(entry: string, bar: HandBar, hand: HandId, fail: Fail): HandNot
   return notes
 }
 
-/** A note may last past its bar only into the bars after it that the hand writes too. */
 function checkHeld(
   bars: readonly HandBar[],
   read: readonly (readonly HandNote[] | null)[],
@@ -127,7 +117,6 @@ function checkHeld(
   })
 }
 
-/** The clef each bar changes a hand's staff to, where one does; a clef no staff has is a mistake. */
 export function parseHandClefs(
   piece: ChartPiece,
   bars: readonly HandBar[],
@@ -151,7 +140,6 @@ export function parseHandClefs(
   return clefs.map((bar) => (Object.keys(bar).length > 0 ? bar : undefined))
 }
 
-/** Reads a piece's written hands against its chart's bars, naming the bar of any mistake. */
 export function parseHands(piece: ChartPiece, bars: readonly HandBar[]): ReadHands {
   const failAt =
     (position: ContentPosition): Fail =>

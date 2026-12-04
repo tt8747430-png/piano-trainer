@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { shownRows, staffLeftFor, topStaff } from './rows'
 
-/** A score of `staves` single staves over the piano, hidden (a lead sheet) or not. */
 const score = (staves: number, leadSheet = false) => ({
   staves: Array.from({ length: staves }, () => ({})),
   leadSheet,

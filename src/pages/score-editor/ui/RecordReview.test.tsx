@@ -9,7 +9,6 @@ import { createMemoryStorage } from '@/shared/lib'
 import { midi } from '@/shared/lib/music'
 
 const SILENT = 'r/4 | r/4'
-/** At 120 a beat is 500 ms: G2 held a bar under G4 struck a little late, then B4 on beat 2 and a half. */
 const NOTES = [
   [43, 10, 1900, 80],
   [67, 30, 230, 90],
@@ -76,7 +75,6 @@ describe('Review your recording (A40)', () => {
     await user.click(within(row).getByRole('button', { name: 'Take actions' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Review' }))
     const review = await screen.findByRole('region', { name: 'Review your recording' })
-    // Snapped to 1/8 as it opens: three notes in the accent over the three as played.
     const quantize = within(review).getByRole('radiogroup', { name: 'Quantize' })
     expect(
       within(quantize)
@@ -85,11 +83,9 @@ describe('Review your recording (A40)', () => {
     ).toEqual(['1/4', '1/8', '1/16', '1/4t', '1/8t'])
     expect(within(quantize).getByRole('radio', { name: '1/8' })).toBeChecked()
     expect(review.querySelectorAll('[data-quantised]')).toHaveLength(3)
-    // Hide raw notes leaves the snapped ones alone.
     expect(review.querySelectorAll('[data-raw]')).toHaveLength(3)
     await user.click(within(review).getByRole('switch', { name: 'Hide raw notes' }))
     expect(review.querySelectorAll('[data-raw]')).toHaveLength(0)
-    // The split point moved up to C5: G4 and B4 go to the lower staff.
     const split = within(review).getByRole('slider', { name: 'Split point' })
     expect(split).toHaveAttribute('aria-valuetext', 'C4')
     act(() => split.focus())
@@ -134,7 +130,6 @@ describe('Review your recording (A40)', () => {
     act(() => keyboard.setStatus({ state: 'connected', devices: ['Keyboard'] }))
     await recordTake(user)
     const bar = await screen.findByRole('region', { name: 'Recording' })
-    // Its countdown chosen Off while the take counts in: from the next take.
     expect(within(bar).getByRole('switch', { name: 'Metronome' })).toBeChecked()
     expect(within(bar).getByText('♩ = 120')).toBeInTheDocument()
     await user.click(within(bar).getByRole('button', { name: 'Stop' }))
@@ -147,7 +142,6 @@ describe('Review your recording (A40)', () => {
         'Start playing to begin recording. The take begins with your first note.',
       ),
     )
-    // Nothing sounds until the first note: the take starts on it.
     const before = audio.played.length
     act(() => audio.setNow(5))
     act(() => keyboard.press(midi(67)))
@@ -159,8 +153,6 @@ describe('Review your recording (A40)', () => {
     expect(
       await screen.findByRole('region', { name: 'Review your recording' }, { timeout: 5000 }),
     ).toBeInTheDocument()
-    // Held for half a second, to the few milliseconds the page's clock moves between a key and its
-    // reading under load.
     expect(takesStore.getState().takes.at(-1)?.notes).toEqual([
       expect.objectContaining({ midi: 67, at: 0, held: expect.closeTo(500, -1) }),
     ])

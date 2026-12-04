@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play's lesson 8: the techniques 5.1, 5.2 and 5.3, a voice moving inside the chord. */
 const rightHandFive: Lesson = {
   id: 'right-hand-five',
   title: {

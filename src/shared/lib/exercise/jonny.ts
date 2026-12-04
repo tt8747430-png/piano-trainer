@@ -27,8 +27,6 @@ import {
 import { exercisePerformance, type Harmony, type LineNote } from './performance'
 import { BAR, HALF } from './time'
 
-// Piano With Jonny's five major-scale exercises: the scale as music uses it.
-
 const MAJOR = 'major'
 const tonicAt = (root: SpelledNote, octave: number): Midi =>
   midi(MIDDLE_C + 12 * (octave - 4) + pitchClassOf(root))
@@ -37,10 +35,6 @@ const sevenths = (root: SpelledNote, degrees: readonly number[]) =>
 const barEach = (chords: readonly Harmony['chord'][]): Harmony[] =>
   chords.map((chord, i) => ({ chord, startTick: i * BAR }))
 
-/**
- * The major scale up over the ii's shell and down over the V's, home on the I's (2-5-1 scale):
- * swung 8ths in the right hand, the left hand's root and 7th a bar a chord.
- */
 export function twoFiveOneScale(choice: { readonly root: SpelledNote }): Performance {
   const { root } = choice
   const place = scaleDegrees(root, MAJOR, tonicAt(root, 4))
@@ -58,11 +52,6 @@ export function twoFiveOneScale(choice: { readonly root: SpelledNote }): Perform
   })
 }
 
-/**
- * The key's 7th chords up the scale, a bar each: the left hand's root; the right hand's 3rd on top
- * with the 5th finger, held, and its 7th under it with the 2nd, stepping down to the 6th with the
- * thumb halfway through the bar (the inner voice).
- */
 export function innerVoice(choice: { readonly root: SpelledNote }): Performance {
   const { root } = choice
   const right = scaleDegrees(root, MAJOR, tonicAt(root, 4))
@@ -84,16 +73,10 @@ export function innerVoice(choice: { readonly root: SpelledNote }): Performance 
   })
 }
 
-/**
- * The major scale from each of its degrees, Ionian to Locrian, up an octave and back, two bars a
- * mode, the left hand two octaves below, both fingered as the parent scale (the thumbs where C major
- * puts them).
- */
 export function modes(choice: { readonly root: SpelledNote }): Performance {
   const { root } = choice
   const runs = [0, 1, 2, 3, 4, 5, 6].map((start) => {
     const hand = (side: Hand): Played[] => {
-      // Locrian reaches the tonic's second octave: the left hand two octaves below, on its own staff.
       const place = scaleDegrees(root, MAJOR, tonicAt(root, side === 'rh' ? 4 : 2))
       const keys = Array.from({ length: 8 }, (_, i) => place(start + i))
       const fingers = runFingering(
@@ -118,13 +101,11 @@ export function modes(choice: { readonly root: SpelledNote }): Performance {
   })
 }
 
-/** A key's major scale as keys: its pitch classes and how it spells each. */
 function scaleOf(tonic: SpelledNote) {
   const spelled = new Map(spellScale(tonic, MAJOR).map((tone) => [tone.pitchClass, tone.note]))
   return (key: number): SpelledNote | undefined => spelled.get(pitchClass(key))
 }
 
-/** The scale's next key from `from`, up or down. */
 function step(spell: (key: number) => SpelledNote | undefined, from: number, by: 1 | -1): Played {
   let key = from + by
   while (!spell(key)) key += by
@@ -133,11 +114,6 @@ function step(spell: (key: number) => SpelledNote | undefined, from: number, by:
   return { midi: midi(key), spelled }
 }
 
-/**
- * One unbroken line of 8ths round the circle of fifths (a 5th lower each time): up a bar in one key,
- * down the next bar in the next, each bar leaving from where the last ended, home on the first key's
- * tonic. Written in C, so each bar's accidentals are its key's.
- */
 export function rapidSwitch(choice: { readonly root: SpelledNote }): Performance {
   const { root } = choice
   const keys = walkKeys({ tonic: root, minor: false }, 'fifths').slice(0, 12)
@@ -169,7 +145,6 @@ export function rapidSwitch(choice: { readonly root: SpelledNote }): Performance
   })
 }
 
-/** The tonic's key nearest `to`, the lower on a tie. */
 function nearestTonic(to: number, tonic: SpelledNote): Midi {
   const below = to - pitchClass(to - pitchClassOf(tonic))
   return midi(to - below <= below + 12 - to ? below : below + 12)

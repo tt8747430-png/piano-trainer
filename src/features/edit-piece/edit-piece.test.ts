@@ -72,7 +72,6 @@ describe('saveMusic', () => {
     expect(store.getState().songs).toEqual([
       { id, added: expect.any(String), ...CHANGED, title: 'Evening' },
     ])
-    // A version whose title alone changed is a version; Reset takes it away with the music.
     const target = { kind: 'version', id: 'amazing', original: ORIGINAL } as const
     saveMusic(store, target, { ...ORIGINAL, title: 'Grace' })
     expect(store.getState().versions).toEqual({ amazing: { ...ORIGINAL, title: 'Grace' } })
@@ -85,7 +84,6 @@ describe('the learner’s songs', () => {
   it('starts a score of the staves chosen: the piano, its voices over it, or one voice alone: a lead sheet (ADR 0114, 0097)', () => {
     const key = { tonic: note('C'), minor: false }
     expect(chartStart(key, '4/4')).not.toHaveProperty('staves')
-    // Voices named for themselves in their clefs, stacked as a choir is, whatever order chosen in.
     const choir = chartStart(key, '4/4', {
       staves: { piano: true, voices: ['bass', 'tenor', 'alto', 'soprano'] },
     })
@@ -108,7 +106,6 @@ describe('the learner’s songs', () => {
     expect(isScoreStaves({ piano: true, voices: Array(SINGLE_STAVES_MAX + 1).fill('voice') })).toBe(
       false,
     )
-    // Without the piano, one voice alone: a lead sheet (ADR 0114); never none.
     expect(isScoreStaves({ piano: false, voices: ['bass'] })).toBe(true)
     expect(isScoreStaves({ piano: false, voices: [] })).toBe(false)
     expect(isScoreStaves({ piano: false, voices: ['soprano', 'alto'] })).toBe(false)
@@ -120,7 +117,6 @@ describe('the learner’s songs', () => {
     expect(start).toMatchObject({ tempo: 120, tempoUnit: '2' })
     expect(start.sections[0]?.lines[0]?.split(' ')).toHaveLength(8)
     expect(start.hands?.rh?.split(' | ')).toHaveLength(8)
-    // A quarter note's beat is no unit written.
     expect(chartStart(key, '4/4', { tempoUnit: '4' })).not.toHaveProperty('tempoUnit')
   })
 
@@ -181,7 +177,6 @@ describe('the learner’s songs', () => {
     const key = { tonic: note('C'), minor: false }
     const silent = Array(8).fill('r/4').join(' | ')
     expect(chartStart(key, '4/4')).toMatchObject({ hands: { rh: silent, lh: silent } })
-    // In any meter, each bar's rest the bar's length, as an empty single staff is written.
     const waltz = chartStart(key, '3/4', { staves: { piano: true, voices: ['voice'] } })
     expect(waltz.hands?.rh).toBe(Array(8).fill(waltz.staves?.[0]?.notes).join(' | '))
     const { chart } = readMusic(waltz)

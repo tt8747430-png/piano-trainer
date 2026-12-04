@@ -20,7 +20,6 @@ describe('the palette’s categories', () => {
   })
 
   it('shows what works where the caret writes: every tool on a staff, a single one too (ADR 0097)', () => {
-    // What acts on bars; the chord symbols are typed where a tap on the chord row opens them (ADR 0114).
     expect(openCategories('chords')).toEqual([
       'recent',
       'notes',

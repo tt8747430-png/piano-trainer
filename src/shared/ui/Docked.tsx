@@ -1,27 +1,17 @@
 import { useState, type ReactNode } from 'react'
 import { cn, useRootSize } from '@/shared/lib'
 
-/** Its gutters and foot: its content's own where it bleeds edge to edge (a page's keys, R34). */
 const PADDING =
   'px-gutter pt-1 pb-2 landscape-phone:pr-gutter-safe landscape-phone:pb-safe-2 lg:pb-safe-4'
 
-/** Its height, which the page pads its foot clear of. */
 const DOCKED = { block: '--docked' }
 
-/**
- * Keeps its content at the foot of the screen, over the phone's tab bar, the screen's width beside a
- * rail or a sidebar, while the page scrolls above it. Its height is the page's `--docked`: the page
- * pads its foot clear of it (`pb-docked-*`), and what floats at the foot stands over it
- * (`bottom-docked`). One thing is docked at a time. Below it, down to the screen's edge (the home
- * indicator's strip, or under the tab bar), its own ground: nothing of the page shows there (R31-S).
- */
 export function Docked({
   children,
   bleed = false,
   className,
 }: {
   children: ReactNode
-  /** Edge to edge, no border: its content draws its own edge (the keys' divider). */
   bleed?: boolean
   className?: string
 }) {

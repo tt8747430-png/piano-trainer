@@ -6,10 +6,6 @@ import { GROUPED_LIST, HEADED_SECTION, OpensMark, ROW_CLASS, SectionHead } from 
 import type { SectionLessons } from '../model/section-lessons'
 import { SectionLink } from './SectionLink'
 
-/**
- * A song's sections in order, in one card as the Song board's SECTS: each a row to its page, its
- * name, then how often its chords go round and its bars ("2× · bars 1–16"), and its chevron.
- */
 export function SectionRows({
   piece,
   headings,
@@ -19,7 +15,6 @@ export function SectionRows({
   piece: Pick<Piece, 'id' | 'kind'>
   headings: readonly string[]
   sections: readonly (SectionLessons | null)[]
-  /** Whether the song opens on a pickup: its bars numbered from the first full one. */
   pickup: boolean
 }) {
   const { t } = useTranslation('piece')

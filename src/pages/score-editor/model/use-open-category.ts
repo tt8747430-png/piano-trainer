@@ -6,11 +6,6 @@ import type { PrintedSign } from '@/widgets/score-sheet'
 import { useScoreEditorContext } from './editor-context'
 import { usePalettePanel } from './use-palette-panel'
 
-/**
- * What a sign printed on the score does when tapped (R32-B, Flat's): its bar is chosen (a clef's on
- * its staff) and the palette opens at the sign's category, the one place it is set: the panel beside
- * the sheet on a laptop, the palette unfolded on a phone, the keys folding away for it.
- */
 export function useOpenCategory(): (sign: PrintedSign) => void {
   const { store, actions } = useScoreEditorContext()
   const settings = useSettingsStoreApi()

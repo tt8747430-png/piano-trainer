@@ -6,10 +6,6 @@ import { say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Checkbox } from '@/shared/ui/primitives/checkbox'
 
-/**
- * The rights, ticked each time an item is published (R29 D3): Publish waits for the tick. One box
- * for every Publish page, Explore's and the app's.
- */
 export function RightsCheck({
   checked,
   onChange,
@@ -35,7 +31,6 @@ export function RightsCheck({
   )
 }
 
-/** An item's address, in a field with Copy (Noji's). */
 export function CopyLinkField({ url }: { url: string }) {
   const { t } = useTranslation('songs')
   return (
@@ -59,7 +54,6 @@ export function CopyLinkField({ url }: { url: string }) {
   )
 }
 
-/** Where an item stands: not published, published, or changed since it was (a dot and its words). */
 export type PublishStanding = 'unpublished' | 'published' | 'changed'
 
 export function StandingLine({ standing }: { standing: PublishStanding }) {

@@ -1,10 +1,8 @@
 import type { IndexEntry, IndexGroup, IndexKind } from './index-entries'
 
-/** The palette's groups, in the order it lists them (rule 27). */
 const PALETTE_GROUPS = ['practice', 'songs', 'folders', 'lessons'] as const
 type PaletteGroupId = (typeof PALETTE_GROUPS)[number]
 
-/** Where each kind the index holds is listed: Practice holds every tool and thing it shows. */
 const GROUP_OF: Readonly<Record<IndexKind, PaletteGroupId>> = {
   pages: 'practice',
   chords: 'practice',
@@ -18,7 +16,6 @@ const GROUP_OF: Readonly<Record<IndexKind, PaletteGroupId>> = {
   courses: 'lessons',
 }
 
-/** The rows a group shows: the nearest, the palette's list short enough to read at a glance. */
 const MOST_PER_GROUP = 6
 
 interface PaletteGroup {
@@ -26,10 +23,6 @@ interface PaletteGroup {
   readonly entries: readonly IndexEntry[]
 }
 
-/**
- * The palette's groups from what the index found: each kind in its group, the nearest kinds first
- * within it as the index ranked them, at most `most` rows a group; groups with nothing left out.
- */
 export function paletteGroups(
   found: readonly IndexGroup[],
   most: number = MOST_PER_GROUP,

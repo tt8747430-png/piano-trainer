@@ -1,17 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useServices } from '@/shared/lib/services'
 
-/**
- * The line where the take is heard now, moved every frame from the audio clock into a transform (no
- * render a frame), as a share of the roll's width; gone past the take's end.
- */
 export function RollPlayhead({
   playing,
   length,
 }: {
-  /** When on the audio clock the take started, and from where in it (ms). */
   playing: { readonly at: number; readonly fromMs: number }
-  /** The roll's length (ms). */
   length: number
 }) {
   const { audio } = useServices()

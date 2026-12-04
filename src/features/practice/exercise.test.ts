@@ -12,7 +12,6 @@ import { arrangeExercise } from './exercise'
 const RULES = EXERCISES
 const ROOTS = Array.from({ length: 12 }, (_, pc) => noteParam(plainSpelling(pitchClass(pc), false)))
 
-/** Every voice of every measure fills its bar. */
 function expectWritten(performance: Parameters<typeof notate>[0]) {
   const score = notate(performance)
   for (const measure of score.measures)

@@ -24,7 +24,6 @@ describe('ToolKey', () => {
     expect(screen.getByRole('button', { name: 'Rest' })).not.toHaveAttribute('aria-pressed')
     await user.click(quarter)
     expect(onClick).toHaveBeenCalledOnce()
-    // Greyed, it keeps its focus and its tooltip; a press does nothing.
     const dotted = screen.getByRole('button', { name: 'Dotted' })
     expect(dotted).toHaveAttribute('aria-disabled', 'true')
     await user.click(dotted)

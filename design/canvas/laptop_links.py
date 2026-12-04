@@ -1,7 +1,3 @@
-# ════ The last pass: a laptop board links only to laptop boards ════
-# A board's phone link (Settings.dc.html) inside a *Laptop board opens the phone frame on a laptop; every link to a
-# phone board that has a laptop board is pointed at it, so the two sizes never cross. A laptop's dialog is centred
-# and has no drag handle: a phone sheet's grabber copied into one is removed.
 import os, re
 _P = '/home/user/piano-trainer/design/canvas/practice/project'
 _have = {f[:-8] for f in os.listdir(_P) if f.endswith('.dc.html')}

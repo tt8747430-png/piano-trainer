@@ -7,7 +7,6 @@ import { notate } from '@/shared/lib/notation'
 import { scoreLines } from '../model/score-lines'
 import { ELSEWHERE, SheetLine } from './SheetLine'
 
-/** The performance, counting how often what lies over a line reads where the music is. */
 function counted(performance: Performance) {
   const reads = { count: 0 }
   const watched = new Proxy(performance, {
@@ -55,10 +54,8 @@ describe('SheetLine', () => {
     await screen.findByRole('button', { name: 'Bar 2: G' })
     const drawn = reads.count
     expect(drawn).toBeGreaterThan(0)
-    // The music moves on elsewhere: the parent renders, this line does not.
     rerender(<SheetLine {...props} />)
     expect(reads.count).toBe(drawn)
-    // The music reaches it: it renders, its bar marked.
     rerender(
       <SheetLine {...props} current={TWO_BARS.beatGroups.findIndex((group) => group.bar === 1)} />,
     )

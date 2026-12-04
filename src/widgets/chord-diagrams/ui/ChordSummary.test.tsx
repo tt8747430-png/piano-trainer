@@ -9,7 +9,6 @@ import { midi, note, pitchClass } from '@/shared/lib/music'
 import { ServicesProvider } from '@/shared/lib/services'
 import { ChordSummary } from './ChordSummary'
 
-/** Two chords as their diagrams fold them: C♯m7 and EMaj7, from G♯3 up. */
 const CHORDS: readonly DiagramChord[] = [
   {
     chord: 0,
@@ -50,7 +49,6 @@ describe('ChordSummary', () => {
     const list = screen.getByRole('list', { name: 'Chords' })
     const chords = within(list).getAllByRole('button')
     expect(chords.map((chord) => chord.textContent)).toEqual(['C♯m7', 'EMaj7'])
-    // Each named by its symbol and its keys’ notes, the keys drawn inside it.
     expect(chords[0]).toHaveAccessibleName('C♯m7: G# B C# E')
     expect(chords[1]).toHaveAccessibleName('EMaj7: G# B D# E')
   })

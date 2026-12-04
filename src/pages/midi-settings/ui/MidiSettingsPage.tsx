@@ -12,11 +12,6 @@ import { selectMidi, useSettings } from '@/entities/settings'
 import { GroupLink, SettingsGroup } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
-/**
- * Settings › Connect a piano (ADR 0034, R22): MIDI input, output and input plays sound; the devices
- * connected, the one heard chosen; how the keyboard plays (octave shift, touch, pedal) and its timing calibrated; how a
- * Bluetooth keyboard pairs; and, for troubleshooting, the MIDI log. One column (R20).
- */
 export function MidiSettingsPage() {
   const { t } = useTranslation(['common', 'settings'])
   const { entries } = useMidiLog()

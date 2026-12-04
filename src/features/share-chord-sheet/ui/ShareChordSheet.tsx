@@ -13,11 +13,6 @@ import { onlineSheetPath } from '../model/online-sheet-path'
 
 type Access = 'view' | 'edit'
 
-/**
- * Share (the board's CP_SHARE): People with the link, View only or Can edit (set at once where it is
- * shared already), its head over it, then Copy link 24 under it, which shares it. Signed out, it
- * says sharing needs an account; a sheet opened from someone's link copies that link.
- */
 export function ShareChordSheet({
   open,
   onOpenChange,
@@ -47,7 +42,6 @@ function ShareForm({ sheet, onDone }: { sheet: SavedChordSheet; onDone: () => vo
   const share = async (chosen: Access) => {
     setBusy(true)
     setProblem(null)
-    // Shared already: only its access changes; its chords online are everyone's, never overwritten here.
     const shared = sheet.online
       ? await setSheetAccess(port, store, sheet.id, chosen === 'edit')
       : await shareSheet(port, store, sheet.id, chosen === 'edit')
@@ -100,7 +94,6 @@ function ShareForm({ sheet, onDone }: { sheet: SavedChordSheet; onDone: () => vo
                 ]}
                 onChange={(next) => {
                   setAccess(next)
-                  // Shared already: the new access holds at once.
                   if (sheet.online) void share(next)
                 }}
               />

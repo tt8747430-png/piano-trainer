@@ -11,10 +11,6 @@ import { LiveKeyboard } from '../ui/LiveKeyboard'
 
 const ONE_OCTAVE = { from: midi(60), to: midi(71) }
 
-/**
- * A live keyboard over C4–B4 (what a key plays as asked), with fake audio and MIDI, a fresh settings
- * store, and a text field beside it.
- */
 export function renderLiveKeyboard({
   onKeyPress,
   keyPlays,

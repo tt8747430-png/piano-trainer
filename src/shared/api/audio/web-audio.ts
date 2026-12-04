@@ -28,7 +28,6 @@ import {
   type RecordedSound,
 } from './recorded-sounds'
 
-/** The piano voice: a triangle with two sine partials, through a closing low-pass filter. */
 const PARTIALS = [
   { multiple: 1, type: 'triangle', level: 1 },
   { multiple: 2, type: 'sine', level: 0.35 },
@@ -38,18 +37,8 @@ const SILENT = 0.0001
 
 const frequencyOf = (key: Midi) => 440 * 2 ** ((key - 69) / 12)
 
-/**
- * The limiter every sound goes out through: a band's piano, bass and drums together, or a full chord
- * under the pedal, could go past full scale and distort; held just under it instead, its attack quick
- * enough to catch a strike.
- */
 const LIMITER = { threshold: -3, knee: 0, ratio: 20, attack: 0.002, release: 0.2 } as const
 
-/**
- * Each room's reverberation (Flat's Audio › Room; its own engine's convolver): how long its tail rings,
- * in seconds, and how much of it is heard beside the dry sound. A studio is a short, close room, a hall
- * a concert hall's two seconds, a cathedral's tail longest and loudest.
- */
 const ROOM_SOUND: Readonly<
   Record<Exclude<Room, 'off'>, { readonly tail: number; readonly wet: number }>
 > = {
@@ -58,10 +47,6 @@ const ROOM_SOUND: Readonly<
   cathedral: { tail: 4.5, wet: 0.34 },
 }
 
-/**
- * A room's impulse: stereo noise dying away over its tail, as Flat's engine makes its own (each
- * sample `(random × 2 − 1) × (1 − t / length) ^ decay`), so no recorded hall need be fetched.
- */
 function roomImpulse(context: BaseAudioContext, tail: number): AudioBuffer {
   const length = Math.max(1, Math.round(tail * context.sampleRate))
   const impulse = context.createBuffer(2, length, context.sampleRate)
@@ -72,7 +57,6 @@ function roomImpulse(context: BaseAudioContext, tail: number): AudioBuffer {
   return impulse
 }
 
-/** A context's way out: the room's reverberation beside the dry sound, then the limiter. */
 interface Bus {
   readonly input: GainNode
   readonly reverb: ConvolverNode
@@ -80,7 +64,6 @@ interface Bus {
   room: Room
 }
 
-/** Each context's way out, made once: through its room and the limiter to the speakers. */
 const buses = new WeakMap<BaseAudioContext, Bus>()
 function busOf(context: BaseAudioContext): Bus {
   const made = buses.get(context)
@@ -104,7 +87,6 @@ function busOf(context: BaseAudioContext): Bus {
 }
 const outputOf = (context: BaseAudioContext): AudioNode => busOf(context).input
 
-/** Hears a context in `room` from now on: its tail made afresh, its level set; off, none of it. */
 function setRoom(context: BaseAudioContext, room: Room): void {
   const bus = busOf(context)
   if (bus.room === room) return
@@ -118,17 +100,12 @@ function setRoom(context: BaseAudioContext, room: Room): void {
   bus.wet.gain.value = sound.wet
 }
 
-/**
- * A sound's nodes: the sources that make it and the gain it leaves by; a recorded voice's own damper
- * (`release`), where it has one.
- */
 interface Voice {
   readonly sources: readonly AudioScheduledSourceNode[]
   readonly output: GainNode
   readonly release?: (at: number) => void
 }
 
-/** A recorded instrument's voice as the adapter keeps it: `ended` runs when it is over. */
 function recordedVoice(sampled: SamplerVoice, ended: () => void): Voice {
   sampled.source.onended = ended
   return {
@@ -138,7 +115,6 @@ function recordedVoice(sampled: SamplerVoice, ended: () => void): Voice {
   }
 }
 
-/** Builds a sound's voice at `gain` of its loudness (ADR 0105); `ended` runs when it is over. */
 type Render<S> = (
   context: AudioContext,
   sound: S,
@@ -147,7 +123,6 @@ type Render<S> = (
   ended: () => void,
 ) => Voice
 
-/** The piano's partials at `frequency` into `filter`, from `at`: each oscillator with its level. */
 function partials(context: AudioContext, frequency: number, filter: AudioNode, at: number) {
   return PARTIALS.map(({ multiple, type, level }) => {
     const oscillator = context.createOscillator()
@@ -161,23 +136,13 @@ function partials(context: AudioContext, frequency: number, filter: AudioNode, a
   })
 }
 
-/** How fast a damper silences a string: the level's time constant, in seconds. */
 const DAMPING = 0.04
-/** How long Stop takes to fade what sounds, in seconds. */
 const STOP_FADE = 0.015
 
-/** How much of a bounce is struck at once, in seconds: the voices of the stretch ahead. */
 const BOUNCE_STRETCH = 10
-/** How long after its damper falls a voice's oscillators stop. */
 const DAMPED = 0.25
-/** The soft pedal's low-pass: this many times the key's pitch, kept between these (Hz), gently. */
 const SOFT_TONE = { over: 6, lowest: 900, highest: 4000, q: 0.5 } as const
 
-/**
- * A scheduled note (ADR 0034): it rises in 8 ms, then dies away as a string does (`stringDecay`, a
- * lower key longer) for as long as it sounds, held by a hand or by the pedal, and its damper falls
- * at its end (the pedal's lift, where the pedal holds it).
- */
 const playNote: Render<NoteSound> = (context, note, at, gain, ended) => {
   const frequency = frequencyOf(note.midi)
   const decay = stringDecay(note.midi)
@@ -199,18 +164,12 @@ const playNote: Render<NoteSound> = (context, note, at, gain, ended) => {
   return { sources, output: envelope }
 }
 
-/** A scheduled voice's damper falls at `at`, where its key is struck again (one voice a key). */
 function dampedAt({ sources, output }: Voice, at: number) {
   output.gain.cancelScheduledValues(at)
   output.gain.setTargetAtTime(SILENT, at, DAMPING)
   for (const source of sources) source.stop(at + DAMPED)
 }
 
-/**
- * The soft pedal's tone for a key struck under it (una corda): fewer strings struck, by a softer
- * part of the hammer, so the upper partials fall away. A low-pass about two and a half octaves over
- * the key, into the way out; what the voice sounds goes through it.
- */
 function softTone(context: AudioContext, key: Midi): BiquadFilterNode {
   const filter = context.createBiquadFilter()
   filter.type = 'lowpass'
@@ -223,10 +182,6 @@ function softTone(context: AudioContext, key: Midi): BiquadFilterNode {
   return filter
 }
 
-/**
- * A key a hand holds, struck at `gain` now into `destination`: it rises in 8 ms, then dies away as a
- * string does (a lower key longer) and never stops by itself: its damper stops it (`damped`).
- */
 function holdNote(context: AudioContext, key: Midi, gain: number, destination: AudioNode): Voice {
   const at = context.currentTime
   const frequency = frequencyOf(key)
@@ -244,7 +199,6 @@ function holdNote(context: AudioContext, key: Midi, gain: number, destination: A
   return { sources, output: envelope }
 }
 
-/** A held key's damper falls now: its sound dies in a moment, and its oscillators stop. */
 function damped(context: AudioContext, { sources, output }: Voice) {
   const at = context.currentTime
   const level = output.gain.value
@@ -254,10 +208,8 @@ function damped(context: AudioContext, { sources, output }: Voice) {
   for (const source of sources) source.stop(at + DAMPED)
 }
 
-/** A click's loudness: the bar's first beat's louder. */
 const CLICK_PEAK = { accent: 0.32, beat: 0.22 } as const
 
-/** A short tone at `hz`: up in 2 ms, `peak` loud, gone by `length` seconds. */
 function tone(
   context: AudioContext,
   {
@@ -274,7 +226,6 @@ function tone(
   const envelope = context.createGain()
   oscillator.type = type
   oscillator.frequency.setValueAtTime(hz, at)
-  // A drum's body falls in pitch as it dies.
   if (drop) oscillator.frequency.exponentialRampToValueAtTime(drop, at + length * 0.6)
   envelope.gain.setValueAtTime(SILENT, at)
   envelope.gain.exponentialRampToValueAtTime(Math.max(SILENT, peak), at + 0.002)
@@ -286,7 +237,6 @@ function tone(
   return { sources: [oscillator], output: envelope }
 }
 
-/** A second of white noise, made once for each context: the drums' rattle and the hat's. */
 const noises = new WeakMap<AudioContext, AudioBuffer>()
 function noiseOf(context: AudioContext): AudioBuffer {
   const made = noises.get(context)
@@ -298,7 +248,6 @@ function noiseOf(context: AudioContext): AudioBuffer {
   return buffer
 }
 
-/** Noise through a filter at `hz` (a high-pass, or a band), `peak` loud and gone by `length` seconds. */
 function noise(
   context: AudioContext,
   {
@@ -321,13 +270,11 @@ function noise(
   envelope.gain.exponentialRampToValueAtTime(Math.max(SILENT, peak), at + 0.001)
   envelope.gain.exponentialRampToValueAtTime(SILENT, at + length)
   source.connect(filter).connect(envelope).connect(outputOf(context))
-  // Each strike from its own place in the noise, so no two hats are the same.
   source.start(at, Math.random() * 0.5)
   source.stop(at + length + 0.01)
   return { sources: [source], output: envelope }
 }
 
-/** Voices struck together as one sound, heard as `first`'s: it ends when `first` does. */
 function together(ended: () => void, first: Voice, ...rest: readonly Voice[]): Voice {
   const [source] = first.sources
   if (source) source.onended = ended
@@ -339,10 +286,6 @@ function together(ended: () => void, first: Voice, ...rest: readonly Voice[]): V
 
 const none = () => undefined
 
-/**
- * The Metronome's click (ADR 0052): a woodblock's knock, a bright tone over a tick of noise; the
- * bar's first an octave higher, as a metronome's bell is.
- */
 const playClick: Render<ClickSound> = (context, click, at, gain, ended) => {
   const peak = (click.accent ? CLICK_PEAK.accent : CLICK_PEAK.beat) * gain
   const hz = click.accent ? 2000 : 1000
@@ -353,7 +296,6 @@ const playClick: Render<ClickSound> = (context, click, at, gain, ended) => {
   )
 }
 
-/** The Metronome's beep: a round tone, the bar's first an octave higher. */
 const playBeep: Render<ClickSound> = (context, beep, at, gain, ended) =>
   tone(
     context,
@@ -362,7 +304,6 @@ const playBeep: Render<ClickSound> = (context, beep, at, gain, ended) =>
     ended,
   )
 
-/** The kick: a sine thumping down from 120 Hz to 40 Hz, a click of its beater on top. */
 const playKick: Render<ClickSound> = (context, kick, at, gain, ended) => {
   const peak = (kick.accent ? 1 : 0.85) * gain
   return together(
@@ -372,7 +313,6 @@ const playKick: Render<ClickSound> = (context, kick, at, gain, ended) => {
   )
 }
 
-/** The snare: its wires' rattle, a band of noise, over the drum's short falling body. */
 const playSnare: Render<ClickSound> = (context, snare, at, gain, ended) => {
   const peak = (snare.accent ? 0.6 : 0.5) * gain
   return together(
@@ -387,25 +327,21 @@ const playSnare: Render<ClickSound> = (context, snare, at, gain, ended) => {
   )
 }
 
-/** The closed hat: a tick of the brightest noise. */
 const playHat: Render<ClickSound> = (context, hat, at, gain, ended) =>
   together(
     ended,
     noise(context, { hz: 8000, peak: (hat.accent ? 0.22 : 0.16) * gain, length: 0.05 }, at),
   )
 
-/** How loud each recorded sound plays, on a beat and accented, and how far an accent is raised. */
 const RECORDED_PEAK: Readonly<
   Record<RecordedSound, { readonly beat: number; readonly accent: number; readonly rate: number }>
 > = {
-  // The woodblock's accent is the same block a fifth higher, as a metronome's bell is higher.
   click: { beat: 0.5, accent: 0.6, rate: 1.5 },
   kick: { beat: 0.9, accent: 1, rate: 1 },
   snare: { beat: 0.7, accent: 0.8, rate: 1 },
   hat: { beat: 0.3, accent: 0.38, rate: 1 },
 }
 
-/** A recorded sound struck at `at`, as loud as its level and `gain` say. */
 function playRecorded(
   context: AudioContext,
   buffer: AudioBuffer,
@@ -427,14 +363,6 @@ function playRecorded(
   return { sources: [source], output }
 }
 
-/**
- * How each beat's sound is made where its recording cannot be had (offline before the cache):
- * synthesised, nothing fetched. The Beeps are always these.
- */
-/**
- * A kit's piece as the synthesised beat voices stand in for it, until its recorded kit is loaded
- * (R29 SND): the kick and the toms a kick, the snare and the rim a snare, the cymbals a hat.
- */
 const DRUM_STAND_IN: Readonly<Record<KitPiece, ClickVoice>> = {
   kick: 'kick',
   snare: 'snare',
@@ -470,17 +398,11 @@ const browserContext = (): AudioContext | null =>
 
 const animationFrame = (look: () => void) => void requestAnimationFrame(look)
 
-/** Whether the page has had a gesture, which lets it start audio; where the browser cannot say, yes. */
 const browserActivated = () => navigator.userActivation?.hasBeenActive ?? true
 
-/**
- * The page as the audio needs to know it: whether it is in sight, and a call each time it comes back
- * into sight (another app or tab left, the phone woken). Where there is no page, never in sight.
- */
 export interface AudioPage {
   visible(): boolean
   onShown(shown: () => void): void
-  /** Calls `rerouted` when the outputs change: headphones in or out, a Bluetooth speaker joined. */
   onRerouted(rerouted: () => void): void
 }
 
@@ -499,34 +421,18 @@ const browserPage: AudioPage = {
   },
 }
 
-/**
- * The audio session as the app first sounds: playback, as a music app's, which plays through the
- * phone's silent switch and is given back after a call (Safari's default for Web Audio is muted by
- * the switch). Left alone while a microphone records, and before anything sounds, so the learner's
- * other music plays on until they play something here.
- */
 const playbackSession = () => {
   if (navigator.audioSession?.type === 'auto') navigator.audioSession.type = 'playback'
 }
 
-/** How often, in milliseconds, the clock is watched while something sounds. */
 const WATCH_MS = 1000
-/**
- * A clock that moved less than this many seconds in a watch, its context saying it runs, has stopped:
- * the output was taken (another app's audio, a call) and given back dead, as iOS does.
- */
 const STILL = 0.05
-/** After this many still watches the context is woken by suspending and resuming it. */
 const STILL_WATCHES = 2
-/** After this many it is replaced, once nothing counts on its clock. */
 const RENEW_WATCHES = 4
-/** A watch counts once this share of its time has gone by on the page. */
 const WATCH_FULL = 0.75
 
-/** How long a first sound waits for the recordings, in milliseconds, before it plays without them. */
 const SOUNDS_WAIT = 1500
 
-/** `promise`, or `ms` gone by: whichever comes first, the timer cleared either way. */
 function within(promise: Promise<void>, ms: number): Promise<void> {
   let timer: ReturnType<typeof setTimeout> | undefined
   return Promise.race([
@@ -535,14 +441,9 @@ function within(promise: Promise<void>, ms: number): Promise<void> {
   ]).finally(() => clearTimeout(timer))
 }
 
-/** Audio a browser holds back: started suspended before a gesture, or interrupted (iOS: a call, another app's audio). */
 const heldBack = (context: AudioContext) =>
   context.state === 'suspended' || context.state === 'interrupted'
 
-/**
- * A recording's file, fetched once: its bytes, or null where it cannot be had (silent this time,
- * asked again next time: offline now, online later).
- */
 const recordingFiles = new Map<string, Promise<ArrayBuffer | null>>()
 const fetchRecording = (src: string): Promise<ArrayBuffer | null> => {
   const known = recordingFiles.get(src)
@@ -558,15 +459,8 @@ const fetchRecording = (src: string): Promise<ArrayBuffer | null> => {
   return fetched
 }
 
-/** Whether this is a phone: the stretch runs its cheaper preset there. */
 const onPhone = () => !hasFinePointer()
 
-/**
- * A recording's voice through signalsmith-stretch (R34, ADR 0034): the file decoded whole and handed
- * to one Stretch node, loaded only once a song with a recording plays, which keeps it on the audio
- * clock, slows it without smearing and shifts its pitch with Transpose; a gain after it for its
- * volume. Null where the file or the node cannot be had.
- */
 export async function stretchVoice(
   context: AudioContext,
   src: string,
@@ -600,11 +494,6 @@ export async function stretchVoice(
   }
 }
 
-/**
- * The WebAudio adapter. No AudioContext exists before the first unlock or play, and none at all
- * where the browser has none: then every call does nothing. The keys sounding are followed on the
- * audio clock every animation frame while a note sounds.
- */
 export function createWebAudioOutput({
   createContext = browserContext,
   frame = animationFrame,
@@ -618,55 +507,30 @@ export function createWebAudioOutput({
 }: {
   createContext?: () => AudioContext | null
   frame?: (look: () => void) => void
-  /** A recording's voice in a context. */
   makeVoice?: (context: AudioContext, src: string) => Promise<RecordingVoice | null>
-  /** The page's clock, in milliseconds. */
   pageNow?: () => number
-  /** Whether a gesture has let the page start audio. */
   activated?: () => boolean
-  /** How a recorded sound is fetched and decoded. */
   loadSound?: LoadSound
-  /** The recorded instruments' loader for a context (R29 SND). */
   loadSamples?: (context: AudioContext) => SampleLoader
-  /** Whether the page is in sight, and when it comes back. */
   page?: AudioPage
-  /** The clock the output is watched by while something sounds: every second. */
   watcher?: Ticker
 } = {}): AudioOutput {
   let context: AudioContext | null | undefined
-  /** The room the learner hears in: kept so a context made later, or a bounce, takes it. */
   let room: Room = 'off'
-  /** The recorded instruments: the grand, the light piano, the basses and the kit. */
   let instruments: Instruments | null = null
-  /** The context's sample loader: its decoded sets serve an offline render too. */
   let samples: SampleLoader | null = null
   const voices = new Set<Voice>()
   const recorded = createRecordedSounds(loadSound)
-  /**
-   * Each instrument's key's scheduled voice, and where it ends: a key struck again damps it (ADR 0034).
-   */
   const strings = new Map<string, { readonly voice: Voice; readonly end: number }>()
-  /** The keys the live voice holds sounding: apart from `voices`, so stop() never reaches them. */
   const held = new Map<Midi, Voice>()
-  /** The keyboard's speaker the notes go to, while they go through the piano. */
   let piano: MidiSoundOutput | null = null
 
-  /**
-   * The context's clock stopped while it said it ran, and waking it did not start it: it is replaced
-   * at the next start (an unlock, a key), never under a transport already counting on its clock.
-   */
   let stalled = false
-  /**
-   * Whether the context has run. Before, any gesture resumes it, so the first sound is not late;
-   * after, only a sound does: a tap on a menu never takes the output back from another app.
-   */
   let ran = false
-  /** The clock at the last watch, and how many watches in a row it stood still. */
   let watched: { readonly audio: number; readonly page: number } | null = null
   let stillWatches = 0
   let unwatch: (() => void) | null = null
 
-  /** The AudioContext, created on first use, and again after a closed one; null where the browser has none. */
   const openContext = (): AudioContext | null => {
     if (context?.state === 'closed') renew()
     if (context === undefined) {
@@ -682,16 +546,11 @@ export function createWebAudioOutput({
     return context
   }
 
-  /**
-   * A context fit to start on: a stalled one replaced first, once nothing counts on its clock (a
-   * transport stopped; its sounds never end on a dead clock, so Stop is what lets it go).
-   */
   const startContext = (): AudioContext | null => {
     if (stalled && !busy()) renew()
     return openContext()
   }
 
-  /** Lets the context go, closed with all it was sounding: the next use makes a new one. */
   const renew = () => {
     const old = context
     if (!old) return
@@ -713,16 +572,8 @@ export function createWebAudioOutput({
     stillWatches = 0
   }
 
-  /** Whether anything is sounding, or due to: then a stopped clock is silence the learner hears. */
   const busy = () => voices.size > 0 || held.size > 0 || lookahead.pending > 0 || recordings.playing
 
-  /**
-   * Audio taken by another app or a call is taken back while something should sound and the page is
-   * in sight: as it comes back into sight, as the context's state changes, and at every watch. A held
-   * context resumes (where a gesture has let the page start audio); a clock that stands still while
-   * its context says it runs is woken by suspending and resuming it, and replaced when that fails.
-   * Nothing sounding, nothing is taken back: the learner's other music plays on.
-   */
   const look = () => {
     const audio = context
     if (!audio || !busy()) {
@@ -737,7 +588,6 @@ export function createWebAudioOutput({
       return
     }
     if (heldBack(audio)) {
-      // The count of still watches is kept: a clock woken and still dead goes on to be replaced.
       watched = null
       if (activated()) void audio.resume().catch(none)
       return
@@ -746,7 +596,6 @@ export function createWebAudioOutput({
     const moment = { audio: audio.currentTime, page: pageNow() }
     const before = watched
     watched = moment
-    // A first watch, or one that came early (a state change), says nothing.
     if (!before || moment.page - before.page < WATCH_MS * WATCH_FULL) return
     stillWatches = moment.audio - before.audio < STILL ? stillWatches + 1 : 0
     if (stillWatches === STILL_WATCHES)
@@ -756,19 +605,15 @@ export function createWebAudioOutput({
         .catch(none)
     else if (stillWatches >= RENEW_WATCHES) stalled = true
   }
-  /** Watches the clock from now while something sounds; `look` stops it once nothing does. */
   function watch() {
     if (!unwatch && context && busy()) unwatch = watcher(look)
   }
-  /** Looks now, and goes on watching while something sounds. */
   function wake() {
     if (context?.state === 'running') ran = true
     look()
     watch()
   }
   page.onShown(wake)
-  // A new output can leave the context running into nothing (iOS): while something sounds, it is
-  // suspended and resumed onto the new route.
   page.onRerouted(() => {
     const audio = context
     if (!audio || audio.state !== 'running' || !busy()) return
@@ -779,12 +624,8 @@ export function createWebAudioOutput({
   })
 
   const render = (sound: Sound, at: number, gain: number) => {
-    // A sound turned right down is not played at all.
     if (gain <= 0) return
-    // A note goes to the keyboard's speaker where one is chosen, struck as hard as its gain leaves it;
-    // the pedal goes there as the pedal.
     if (sound.kind === 'pedal') {
-      // In the browser the pedal is in the notes' lengths: each it holds sounds to its lift.
       piano?.render(sound, at)
       return
     }
@@ -800,8 +641,6 @@ export function createWebAudioOutput({
       const string = `${instrument}:${sound.midi}`
       const ringing = strings.get(string)
       if (ringing && ringing.end > at && voices.has(ringing.voice)) dampedAt(ringing.voice, at)
-      // A bass note from its set; while that loads, and every piano note, the grand's or the light
-      // piano's; the synthesised voice only where neither is in (R29 SND).
       const sampled =
         (instrument === 'piano'
           ? null
@@ -832,17 +671,7 @@ export function createWebAudioOutput({
   }
 
   const now = () => context?.currentTime ?? 0
-  /**
-   * What is heard now, on the notes' clock: a note leaves the output its latency after the clock
-   * reaches it (none known where a browser does not say). An element's own time is what it plays out.
-   */
   const heard = () => (context ? context.currentTime - (context.outputLatency || 0) : 0)
-  /**
-   * A moment heard on both clocks, the audio's and the page's: the output's own timestamp where the
-   * browser gives one, which pairs the two exactly; else what is heard now with the page's now. The
-   * audio clock alone moves a buffer at a time, 10 to 40 ms on some systems: a key's place against
-   * the click would jitter by as much.
-   */
   const heardPair = (): { readonly audio: number; readonly page: number } => {
     const stamp = context?.getOutputTimestamp?.()
     if (stamp?.contextTime !== undefined && stamp.performanceTime)
@@ -866,7 +695,6 @@ export function createWebAudioOutput({
       if (!audio) return
       playbackSession()
       if (heldBack(audio)) void audio.resume().catch(none)
-      // Under the soft pedal two thirds as loud and darker; every key as loud as the piano's Volume.
       const level = soft ? SOFT_GAIN : 1
       const out = soft ? softTone(audio, key) : outputOf(audio)
       const sampled = instruments?.piano(key, gain, audio.currentTime, level, out)
@@ -903,8 +731,6 @@ export function createWebAudioOutput({
       setRoom(offline, room)
       const band = createInstruments(offline, loader, outputOf(offline))
       await band.need(sounds)
-      // A voice whose sample could not be had (offline, its file never cached) would leave a hole
-      // in the file: the bounce then fails rather than hand over a band with parts missing.
       let missed = 0
       const strike = (sound: Sound) => {
         const level = gain(sound)
@@ -923,8 +749,6 @@ export function createWebAudioOutput({
         )
           missed++
       }
-      // Every voice in the graph costs each block rendered, sounding or not, so a long band struck
-      // all at once renders for minutes: the voices go in a stretch at a time, as the render reaches it.
       const byTime = [...sounds].sort((a, b) => a.at - b.at)
       let next = 0
       const strikeUntil = (end: number) => {
@@ -943,15 +767,11 @@ export function createWebAudioOutput({
     },
     async unlock() {
       const audio = startContext()
-      // With no gesture behind it (a sound as a screen opens), resuming could only fail; a refusal
-      // (iOS while a call holds the output) leaves it held, taken back at the next gesture or watch.
       if (audio && heldBack(audio) && activated()) {
         playbackSession()
         await audio.resume().catch(none)
       }
-      // The light piano and the grand's middle are loaded as the audio opens, in the background.
       void instruments?.warm()
-      // The recorded clicks and drums are in before the first beat, or given up on soon.
       if (audio) await within(recorded.ready(audio), SOUNDS_WAIT)
     },
     prime() {
@@ -962,15 +782,11 @@ export function createWebAudioOutput({
       const audio = openContext()
       if (!audio) return NOTHING_PLAYED
       if (heldBack(audio)) {
-        // Audio held back with no gesture to start it (a round sounded as its trainer opens) is let
-        // go, not queued to burst out at the first tap; where the browser lets it run, it plays.
         if (!activated()) return NOTHING_PLAYED
       }
-      // The session first: changed under a running context, iOS would interrupt it.
       playbackSession()
       if (heldBack(audio)) void audio.resume().catch(none)
       const start = at ?? audio.currentTime + PLAY_DELAY
-      // What the sounds strike is fetched as they are scheduled: in by the time they sound.
       void instruments?.need(sounds)
       lookahead.add(sounds, start, gain)
       return keys.add(sounds, start)
@@ -981,7 +797,6 @@ export function createWebAudioOutput({
       lookahead.clear()
       keys.clear()
       if (!context) return
-      // Faded out in a moment, not cut: a sound cut mid-wave clicks.
       const at = context.currentTime
       for (const { sources, output } of voices) {
         output.gain.cancelScheduledValues(at)
@@ -1000,7 +815,6 @@ export function createWebAudioOutput({
       piano?.stop()
       piano = output
         ? createMidiSoundOutput(output, {
-            // A moment of the audio clock on the page's: the piano's note heard with the click.
             pageTimeOf: (audioTime) => {
               const pair = heardPair()
               return pair.page + (audioTime - pair.audio) * 1000
@@ -1018,7 +832,6 @@ export function createWebAudioOutput({
       watch()
     },
     now,
-    // What is heard now, moved by how long before or after now the page's moment was.
     audioTimeAt: (pageTime) => {
       if (!context) return pageTime / 1000
       const pair = heardPair()

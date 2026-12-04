@@ -1,7 +1,6 @@
 import { isRecord } from '@/shared/lib'
 import { isContentKind, type ContentKind } from './port'
 
-/** A content item as the database publishes it, kept on the device (ADR 0116). */
 export interface ContentItem {
   readonly kind: ContentKind
   readonly id: string
@@ -9,18 +8,12 @@ export interface ContentItem {
   readonly body: unknown
 }
 
-/**
- * The content brought onto the device: what the database published that differs from the app's
- * own, kept until the next start applies it. Every call settles: a device without IndexedDB, or
- * whose store is blocked, keeps nothing.
- */
 export interface ContentCache {
   all(): Promise<readonly ContentItem[]>
   put(items: readonly ContentItem[]): Promise<void>
   remove(keys: readonly (readonly [ContentKind, string])[]): Promise<void>
 }
 
-/** Whether a kept value is a content item: what the device kept is read, never trusted. */
 const isContentItem = (value: unknown): value is ContentItem =>
   isRecord(value) &&
   typeof value.kind === 'string' &&
@@ -31,7 +24,6 @@ const isContentItem = (value: unknown): value is ContentItem =>
 const DATABASE = 'pt-content'
 const STORE = 'items'
 
-/** The cache kept in memory: a test's, or a device that cannot keep one. */
 export function createMemoryContentCache(items: readonly ContentItem[] = []): ContentCache {
   const held = new Map(items.map((item) => [`${item.kind} ${item.id}`, item]))
   return {
@@ -66,7 +58,6 @@ function open(factory: IDBFactory): Promise<IDBDatabase> {
   return answered(request)
 }
 
-/** The cache in the browser's IndexedDB (`pt-content`), or in memory where there is none. */
 export function createBrowserContentCache(
   factory: IDBFactory | undefined = globalThis.indexedDB,
 ): ContentCache {

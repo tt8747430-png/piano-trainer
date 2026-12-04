@@ -9,13 +9,6 @@ import { SettingsScreen } from '@/widgets/settings-screen'
 import { usePianoSound } from '../model/use-piano-sound'
 import { PianoSoundGroup, RemovePianoRow } from './PianoSoundGroup'
 
-/**
- * Settings › Storage and backup (A15, the board's P_STORAGE; owner, 2026-11-18, "refactor all the
- * settings"): what this device keeps (and keeping it safe), then the backup, the way to keep it
- * safe, then the piano's sound kept for offline; the two losses together at the foot and apart,
- * Remove downloaded piano and Reset progress, each asked first. Nothing of the account: its Sync is
- * on the Account.
- */
 export function StoragePage() {
   const { t } = useTranslation('settings')
   const progress = useProgressStoreApi()

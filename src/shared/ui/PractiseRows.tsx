@@ -4,10 +4,6 @@ import { Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { OpensMark } from './NavMarks'
 
-/**
- * A page's ways into the Player, the canvas's PRACTISE value for value: a 14px heading, then one card
- * (14 round, the sheet, a hairline ring) of rows, each opening the Player on what it says.
- */
 export function PractiseRows({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
@@ -17,10 +13,6 @@ export function PractiseRows({ title, children }: { title: string; children: Rea
   )
 }
 
-/**
- * One way into the Player: a sand circle with Play (the floating Play stays the one honey act), the drill's name over the music it plays, and a
- * chevron; 76 high at least (the board's 60 inside its 8 16 padding), a hairline under it. `render` is its link.
- */
 export function PractiseRow(props: {
   title: string
   detail: string
@@ -33,10 +25,6 @@ export function PractiseRow(props: {
   )
 }
 
-/**
- * The same row, its card's item without the list item: a link into the Player, or with `here` a button
- * that plays on this page (Passing chords, the board's BETWEEN62), with no chevron and its line wrapping.
- */
 export function PlayRow({
   title,
   detail,

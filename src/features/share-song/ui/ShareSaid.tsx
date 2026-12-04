@@ -8,7 +8,6 @@ const WORDS = {
   tooLong: 'shareTooLong',
 } as const
 
-/** What sharing said (copied, linked, failed, too long), in a quiet line that a screen reader hears. */
 export function ShareSaid({ said }: { said: Said }) {
   const { t } = useTranslation('piece')
   return (

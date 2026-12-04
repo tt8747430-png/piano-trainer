@@ -44,7 +44,6 @@ describe('the Profile', () => {
       'href',
       '/account/sign-in',
     )
-    // The device's figures still show, under it.
     expect(screen.getByRole('list', { name: 'Your practice' })).toHaveTextContent(
       /0\s*Day streak.*0\s*Songs learned.*0 min\s*Practice time/,
     )
@@ -60,7 +59,6 @@ describe('the Profile', () => {
     await user.click(await screen.findByRole('link', { name: /2\s*Day streak/ }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/profile/streak'))
     expect(await screen.findByText('2 day streak')).toBeVisible()
-    // Today counted, the days to the streak badge's next tier said.
     expect(screen.getByText('Today counts. 1 more day to the Bronze badge.')).toBeVisible()
   })
 
@@ -68,7 +66,6 @@ describe('the Profile', () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/profile')
     const badges = await screen.findByRole('region', { name: 'Badges' })
-    // The first three, then See all.
     expect(within(badges).getAllByRole('link')).toHaveLength(4)
     await user.click(within(badges).getByRole('link', { name: 'See all' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/profile/badges'))

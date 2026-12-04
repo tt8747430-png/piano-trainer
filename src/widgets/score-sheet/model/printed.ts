@@ -2,24 +2,13 @@ import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Extent, ScoreLayout, Sign, StaffLabel } from '@/shared/ui/score'
 
-/**
- * What is printed on the sheet and edited where it is (ADR 0114), as Flat's and Dorico's: the tempo
- * mark; a section's name at its first bar (ADR 0097); a key or time signature, from the piece's bar it
- * stands at; a staff's clef there; a staff's name at the first line's head, a single staff's or the
- * piano's (ADR 0097).
- */
 export type Printed =
   | { readonly kind: 'tempo' }
   | { readonly kind: 'section'; readonly section: number }
   | { readonly kind: 'key'; readonly bar: number }
   | { readonly kind: 'time'; readonly bar: number }
   | { readonly kind: 'clef'; readonly bar: number; readonly staff: StaffId }
-  /** A staff's name at the first line's head: a single staff's (ADR 0097), or the piano's. */
   | { readonly kind: 'staff'; readonly staves: StaffLabel['staves'] }
-  /**
-   * A line's head on a touch screen (R34, D1): its staff's clef, key and time signature, each too
-   * narrow to tap, as one target whose menu names each.
-   */
   | {
       readonly kind: 'signs'
       readonly bar: number
@@ -27,37 +16,24 @@ export type Printed =
       readonly signs: readonly PrintedSign[]
     }
 
-/** A sign printed: a key or time signature, or a clef. */
 export type PrintedSign = Extract<Printed, { kind: 'key' | 'time' | 'clef' }>
 
-/**
- * What edits a thing printed: the page wraps the sheet's button over it (`trigger`) in what opens
- * there, a popover anchored to it.
- */
 export type EditPrinted = (
   printed: Printed,
   trigger: ReactElement<ComponentProps<'button'>>,
 ) => ReactNode
 
-/** A thing printed, the staff it is printed on, and the box a click on it takes, in the line's px. */
 export interface PrintedTarget {
   readonly printed: Printed
   readonly staff: StaffId
   readonly box: Extent
 }
 
-/** How far a target reaches past its glyphs where nothing printed is beside it, in CSS px. */
 const REACH = 6
 
-/** The thing a sign printed at the piece's bar `bar` is. */
 const printedOf = (sign: Sign, bar: number): Printed =>
   sign.kind === 'clef' ? { kind: 'clef', bar, staff: sign.staff } : { kind: sign.kind, bar }
 
-/**
- * A line's signs and, where its key prints no sharps or flats (`keyless`: C major, A minor), the
- * key's place after each clef at its head: from the clef to what follows it, where a signature
- * would stand.
- */
 function withKeyPlaces(layout: ScoreLayout, keyless: boolean): readonly Sign[] {
   const signs = layout.signs ?? []
   if (!keyless) return signs
@@ -81,13 +57,6 @@ function withKeyPlaces(layout: ScoreLayout, keyless: boolean): readonly Sign[] {
   })
 }
 
-/**
- * The targets over a line's clefs, key and time signatures (ADR 0114), `bars` the piece's bar of each
- * of its measures: each sign's box grown to meet its neighbours on its staff halfway, from the line's
- * start to short of its measure's first note, and over its staff's lines at least; a key printing
- * no sharps or flats (`keyless`) its place after the head's clefs; a single staff's clef too, which
- * writes the staff in another clef (ADR 0097).
- */
 export function signTargets(
   layout: ScoreLayout,
   bars: readonly number[],
@@ -124,23 +93,16 @@ export function signTargets(
   })
 }
 
-/** The least a touch target spans either way, in CSS px (WCAG's 2.5.5, Apple's 44 pt). */
 export const TOUCH_TARGET = 44
 
 const isSign = (printed: Printed): printed is PrintedSign =>
   printed.kind === 'key' || printed.kind === 'time' || printed.kind === 'clef'
 
-/** A box grown about its middle to `least` along one way where it is short of it. */
 function atLeast(from: number, to: number, least: number): [number, number] {
   const short = least - (to - from)
   return short > 0 ? [from - short / 2, to + short / 2] : [from, to]
 }
 
-/**
- * A line's head made tappable (R34, D1): where a staff's signs at the line's first bar (`bar`) are
- * more than one and any is narrower than a touch target, they become one target over them all, at
- * least a touch target each way, whose menu names each; the rest stand as they are.
- */
 export function headTargets(targets: readonly PrintedTarget[], bar: number): PrintedTarget[] {
   const atHead = (target: PrintedTarget) => isSign(target.printed) && target.printed.bar === bar
   const staves = [...new Set(targets.filter(atHead).map((target) => target.staff))]

@@ -39,12 +39,6 @@ import { NextChordSheet } from './NextChordSheet'
 import { staffKey } from '../model/next-chords'
 import { VoicingPicture } from './VoicingPicture'
 
-/**
- * Any chord on any root, as the canvas's Chords board draws it, top to bottom: the hands at the keys
- * (or the keys); its name as three pickers (root, type, the note in the bass); the chord on a staff
- * with its fingers beside the notes; its ways into the Player; and floating at the foot, the voicing,
- * Play with how it plays, and the hands.
- */
 export function ChordExplorer({
   chord,
   onChange,
@@ -55,13 +49,10 @@ export function ChordExplorer({
   const { t } = useTranslation(['music', 'practice', 'common'])
   const play = usePlay()
   const playback = usePlayback<string>()
-  // Placed once per view: a Play or Stop re-renders here, and a new placement would engrave the staff again.
   const { chord: built, placed, fingers } = useMemo(() => viewChord(chord), [chord])
   const at = Object.values(chord).join(' ')
-  // The keys by role, no finger numbers on them unless Labels says Fingers (canvas 151).
   const [shown] = useShownKeys(at, chordShown([...placed.lh, ...placed.rh]))
   const symbol = writtenSymbol(built)
-  // Every chord on the staff, the chosen one as placed above.
   const chosenAt = chord.at ?? 0
   const sheet = useMemo(
     () =>
@@ -72,7 +63,6 @@ export function ChordExplorer({
       }),
     [chord, chosenAt, placed, fingers, symbol],
   )
-  // The staff's chords, practised as written: each in the staff's key.
   const staffChords = useMemo(
     () =>
       chordViews(chord).flatMap((view) => {
@@ -81,7 +71,6 @@ export function ChordExplorer({
       }),
     [chord],
   )
-  // The Next chord sheet: open from the + to add, or from a chord's name to change that chord.
   const [next, setNext] = useState<{ readonly editing: number | null } | null>(null)
   const sounded = (view: ChordView) => {
     play(chordSounds(chordKeys(view), { arpeggio: false }))
@@ -110,8 +99,6 @@ export function ChordExplorer({
     practised(view)
   }
   const { quality } = built
-  // A choice sounds by itself: it has no button, so no Stop, and it cuts off what played.
-  // A key's chords played in it count the key practised (B1's Keys practised, as the walk Player's).
   const progress = useProgressStoreApi()
   const practised = (view: ChordView) => {
     if (view.key) recordKeyPractised(progress, view.key, new Date())
@@ -125,12 +112,9 @@ export function ChordExplorer({
     play(chordSounds(chordKeys(view), { arpeggio: false }))
     practised(view)
   }
-  // With several chords, Play plays them all in turn unless its menu says only the chosen one.
   const [only, setOnly] = useState(false)
   const several = chordSteps(chord).length > 1
   const all = several && !only
-  // While Play all plays, the chord sounding is shown chosen and the staff follows it.
-  // What sounds is shown only while Play plays, so a stopped Play shows the chosen chord again.
   const [turnAt, setSounding] = useState<number | null>(null)
   const sounding = playback.playing === null ? null : turnAt
   const turns = useRef<ReturnType<typeof setTimeout>[]>([])
@@ -158,17 +142,14 @@ export function ChordExplorer({
         setTimeout(() => setSounding(i), start * 1000),
       )
   }
-  // How Play sounds the chord, chosen in its menu (R42): together, or one note after another.
   const [playAs, setPlayAs] = useState<'chord' | 'arpeggio'>('chord')
   usePlayKey(() => sound(playAs))
-  // The hands are a choice for a close chord one hand holds; any other is played as it says.
   const handsChoice = chord.voicing === 'close' && !takesTwoHands(built.tones.length)
   const handsShown = handsChoice ? chord.hands : 'both'
 
   return (
     <div className="flex flex-col gap-4 lg:gap-6">
       <ChordStage chord={chord} shown={shown} />
-      {/* The body under the stage, 880 wide at most on a laptop, its parts 24 apart, as the board's column. */}
       <div className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-[55rem] lg:gap-6">
         <h2 className="sr-only">{printedSymbol(symbol)}</h2>
         <ChordName chord={chord} tones={built.tones} quality={quality} onChange={change} />
@@ -201,7 +182,6 @@ export function ChordExplorer({
         onRemove={removed}
       />
       <FloatingActions>
-        {/* The canvas's three pieces of glass: the voicing, Play with how it plays, the hands. */}
         <FloatingPieces label={t('practice:transport')}>
           <ActionMenu
             label={t('practice:chords.voicing.label')}

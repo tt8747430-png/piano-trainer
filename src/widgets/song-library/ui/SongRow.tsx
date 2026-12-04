@@ -17,20 +17,11 @@ import { PieceMark } from '@/widgets/piece-cover'
 import { useEntryFace } from '@/widgets/piece-list'
 import { useSongStatus } from './use-song-status'
 
-/**
- * A song card's face as R72's SONGROW lays it: 16 between its parts, its tile 56 with 12 corners, its
- * title on a 20 line and its two lines at their normal height, 2 apart.
- */
 export const SONG_FACE =
   'gap-4 py-3 pl-3 [&_[data-slot=row-tile]]:size-14 [&_[data-slot=row-tile]]:rounded-control **:data-[slot=row-title]:leading-5 **:data-[slot=row-detail]:mt-0.5 **:data-[slot=row-detail]:leading-[normal] **:data-[slot=row-status]:mt-0.5 **:data-[slot=row-status]:leading-[normal]'
 
-/** A song's row shows its key under its title; where it stands is its own line. */
 const SONG_SHOWS = { key: true, chords: false, progress: false } as const
 
-/**
- * What a song's card shows, read or chosen in Select (R72's SONGROW): its first notes, its title over
- * its composer and key, and where it stands with when it was last played.
- */
 export function SongCardFace({ entry }: { entry: Entry }) {
   const { face } = useEntryFace(entry, SONG_SHOWS)
   const status = useSongStatus(entry)
@@ -50,12 +41,6 @@ export function SongCardFace({ entry }: { entry: Entry }) {
   )
 }
 
-/**
- * A song of the library as a row (the R72 board's SONGROW, Flat's library): its own card 88 tall, its
- * small cover 56 (its first notes), its title over its composer and key and where it stands with when
- * it was last played ("Bar 9 of 16 · Today"), a link to its page; ··· at its end holds its acts,
- * Favourite among them; a swipe and a long press (Select with it chosen) under a finger too.
- */
 export function SongRow({
   entry,
   actions,
@@ -63,11 +48,9 @@ export function SongRow({
 }: {
   entry: Entry
   actions: readonly RowAction[]
-  /** Starts Select with this song chosen: a long press on it. */
   onSelect: () => void
 }) {
   const { t } = useTranslation('common')
-  // What each swipe offers: the learner's (R29 B10, Settings › Swipe actions).
   const leading = useSettings((state) => barOf(state.bars, 'swipe.songs.leading'))
   const trailing = useSettings((state) => barOf(state.bars, 'swipe.songs.trailing'))
   const { face } = useEntryFace(entry, SONG_SHOWS)

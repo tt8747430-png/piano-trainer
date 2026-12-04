@@ -1,6 +1,4 @@
-/** Signalsmith Stretch for Web Audio (signalsmith-stretch 1.3, MIT), which ships no types of its own. */
 declare module 'signalsmith-stretch' {
-  /** A change scheduled at `output` on the audio clock, as its README sets out. */
   export interface StretchChange {
     readonly output?: number
     readonly active?: boolean
@@ -9,7 +7,6 @@ declare module 'signalsmith-stretch' {
     readonly semitones?: number
   }
 
-  /** The node: an AudioNode with its own scheduling, fed whole buffers, one array a channel. */
   export interface StretchNode extends AudioNode {
     schedule(change: StretchChange): Promise<void>
     addBuffers(channels: readonly Float32Array[]): Promise<number>

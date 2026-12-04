@@ -1,6 +1,5 @@
 import type { Question } from '@/features/trainer'
 
-/** A round that shows a staff: a note to read, a signature to name, a chord or an interval. */
 export type StaffQuestion = Extract<
   Question,
   {

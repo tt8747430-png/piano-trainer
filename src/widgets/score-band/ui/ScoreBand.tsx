@@ -22,54 +22,37 @@ import {
   type MenuItem,
 } from '@/shared/ui'
 
-/** A band's popover never leaves the band's foot: on a short screen it scrolls in the room below. */
 const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] = { side: 'none' }
 
-/** Playback speed as Flat's (FLAT_PLAYER_AND_PIANO §1.4): 0.2× to 2.0×, by 0.1. */
 const SPEED = { min: 0.2, max: 2, step: 0.1 } as const
 
-/** The metronome's three modes, cycled by its button as Flat's (§1.2): Count-in, On, Off. */
 export type Metronome = 'countIn' | 'on' | 'off'
 const NEXT: Readonly<Record<Metronome, Metronome>> = { countIn: 'on', on: 'off', off: 'countIn' }
 
 export type Popped = 'options' | 'transpose' | 'midi' | 'keys'
 
-/**
- * Where each popover hangs from its button's edge, as PlayerDesk's POPX places them: Playback options
- * from Play (294, its ▾ at 332), Transpose 470 and MIDI keyboard 576 (their buttons at 460 and 568),
- * Piano keys 24 from the screen's right (its button 16).
- */
 const HUNG: Readonly<Record<Popped, number>> = { options: -38, transpose: 10, midi: 8, keys: 8 }
 
-/** What the band's transport plays: the Player's practice, or the editor's draft. */
 export interface BandPlayback {
   readonly playing: boolean
   onStart(): void
   onPlay(): void
-  /** The speed, 1 the score's own tempo (Flat's 1.0×). */
   readonly speed: number
   onSpeed(speed: number): void
-  /** The click on every beat: the metronome On. */
   readonly click: boolean
   onClick(on: boolean): void
-  /** Whether bars are looped: the Player's chosen bars, the editor's selection. */
   readonly loop: boolean
   readonly loopLabel: string
   onLoop(): void
 }
 
-/** What Transpose moves (the song's own semitones, from the written key) and where it lands. */
 export interface BandTranspose {
-  /** Semitones from the written key, within `TRANSPOSITION_RANGE`. */
   readonly by: number
-  /** The key it lands in ("A♭ major"). */
   readonly key: string
-  /** The written key ("G major"), for Back to it. */
   readonly home: string
   onBy(by: number): void
 }
 
-/** A row's − and + (the board's `qb`): 40 round, bare, dimmed at its end (44 on a phone page). */
 function Step({
   label,
   disabled,
@@ -95,7 +78,6 @@ function Step({
   )
 }
 
-/** A value between its − and + at the row's end (the board's 44-wide tabular value at 15). */
 function Stepped({ value, less, more }: { value: string; less: ReactNode; more: ReactNode }) {
   return (
     <span className="flex shrink-0 items-center gap-1">
@@ -106,7 +88,6 @@ function Stepped({ value, less, more }: { value: string; less: ReactNode; more: 
   )
 }
 
-/** The metronome's mode (Count-in, On, Off) from the click and the count-in, and how to set it. */
 export function useMetronome(playback: BandPlayback) {
   const settings = useSettingsStoreApi()
   const { countdown } = useSettings(selectPlayback)
@@ -118,10 +99,8 @@ export function useMetronome(playback: BandPlayback) {
   return { metronome, setMetronome, cycleMetronome: () => setMetronome(NEXT[metronome]) }
 }
 
-/** Playback speed, a row with − and + (Flat's 0.2× to 2.0×, by 0.1). */
 export function SpeedRow({ playback }: { playback: BandPlayback }) {
   const { t } = useTranslation('player')
-  // The speed as a share of the score's tempo, one decimal, as Flat's 1.0×.
   const speed = Math.round(playback.speed * 10) / 10
   const toSpeed = (next: number) =>
     playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
@@ -152,7 +131,6 @@ export function SpeedRow({ playback }: { playback: BandPlayback }) {
   )
 }
 
-/** Transpose's rows (the board's TRROWS): Semitones − +, the key it lands in, Back to the written key. */
 export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
   const { t } = useTranslation('player')
   return (
@@ -196,13 +174,6 @@ export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
   )
 }
 
-/**
- * The band of the Player and the editor on a laptop, one in Practice and Edit (R74, PlayerDesk's and
- * EditorLaptop's `BANDHDR`; Flat's new band, FLAT_PLAYER_AND_PIANO §1.1): ✕; the song's name over its
- * version, its menu; Go to start, Play with Playback options under ▾ (speed, and in Practice Mode and
- * Hands), the metronome cycling Count-in · On · Off, Loop; the key pill (Transpose); the MIDI cable (its
- * keyboard); Practice | Edit; then at its end Version history and Piano keys (Piano 3D · 2D · Off, Labels).
- */
 export function ScoreBand({
   title,
   version,
@@ -221,26 +192,18 @@ export function ScoreBand({
   onPopped,
 }: {
   title: string
-  /** The version open, under the name ("Simplified"). */
   version?: string | undefined
-  /** The name's menu: the song's acts. */
   acts: readonly MenuItem[]
   playback: BandPlayback
-  /** Practice's own rows in Playback options (Mode, Hands), under Playback speed. */
   practiceRows?: ReactNode
   transpose?: BandTranspose | undefined
   mode: 'practice' | 'edit'
   onPractice(): void
-  /** Edit, where the score can be edited: none, no Practice | Edit (a lesson's run). */
   onEdit?: (() => void) | undefined
-  /** Why Practice waits (a take recording). */
   waiting?: string | undefined
-  /** What stands in the keys' place, chosen in Piano keys' popover. */
   keysShown: PianoKeysShown
   onKeysShown: (shown: PianoKeysShown) => void
-  /** What stands at the band's end, before Piano keys. */
   end?: ReactNode
-  /** The band's popover open: Search for an act opens Transpose and Playback options. */
   popped: Popped | null
   onPopped: (popped: Popped | null) => void
 }) {
@@ -250,7 +213,6 @@ export function ScoreBand({
     open: popped === which,
     onOpenChange: (open: boolean) => onPopped(open ? which : null),
     band: true,
-    // 1 under the 64 band, the board's top 65 (the buttons end 12 above the band's foot)
     sideOffset: 13,
     alignOffset: HUNG[which],
     collisionAvoidance: UNDER_THE_BAND,

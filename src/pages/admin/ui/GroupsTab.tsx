@@ -26,7 +26,6 @@ import { nameOf } from '../model/name-of'
 import { useLoaded } from '@/shared/lib'
 import { FailureLine, LoadedState } from './LoadedState'
 
-/** What Groups reads: the groups, the accounts their members are, the flags they turn on. */
 function useGroupsData() {
   const admin = useAdmin()
   const load = useCallback(async () => {
@@ -46,14 +45,8 @@ function useGroupsData() {
   return useLoaded(load)
 }
 
-/** A group's page shows its first members, then Show all under the card (the Admin board). */
 const FOLDED = 5
 
-/**
- * Administration › Groups (the Admin board): the groups as rows, each its first members' faces, its
- * name and how many are in it, opening its page; New group floats at the foot on a phone, and stands in
- * the pane's row on a laptop, opening a New sheet: its name, then Create.
- */
 export function GroupsTab() {
   const { t } = useTranslation('admin')
   const admin = useAdmin()
@@ -132,15 +125,9 @@ export function GroupsTab() {
   )
 }
 
-/** The flags a group turns on: those set to its groups with it among them. */
 const flagsOf = (group: Group, switches: readonly FeatureSwitch[]) =>
   switches.filter((each) => each.state === 'groups' && each.groups.includes(group.id))
 
-/**
- * A group's page (the Admin board's): its members, each with More › Remove, and Add member, the list's
- * last row, finding an account by its name or email; the flags it turns on; Delete group, asked
- * first, alone at the foot.
- */
 export function AdminGroupPage({ id }: { id: string }) {
   const { t } = useTranslation('admin')
   const admin = useAdmin()

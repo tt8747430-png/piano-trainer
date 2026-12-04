@@ -38,7 +38,6 @@ describe('Edit profile', () => {
         value: { name: 'Ana P.', handle: 'ana_plays', bio: 'Waltzes, mostly.' },
       }),
     )
-    // The account's name follows.
     expect(await auth.current()).toMatchObject({ name: 'Ana P.' })
   })
 
@@ -49,7 +48,6 @@ describe('Edit profile', () => {
       profile: createFakeProfile({ taken: ['bob'] }),
     })
     await user.type(await screen.findByLabelText('Username'), 'bob')
-    // Taken, once checked.
     expect(await screen.findByText('Taken')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Save changes' })).toBeDisabled()
     await user.clear(screen.getByLabelText('Username'))

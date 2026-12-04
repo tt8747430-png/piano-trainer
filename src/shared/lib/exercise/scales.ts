@@ -35,7 +35,6 @@ interface ScaleRun {
   readonly octaves: number
 }
 
-/** A scale's music: in its key, over its tonic chord. */
 export function overTonic(run: ScaleRun, notes: readonly LineNote[]): Performance {
   return exercisePerformance({
     key: scaleKey(run.root, run.kind),
@@ -44,26 +43,20 @@ export function overTonic(run: ScaleRun, notes: readonly LineNote[]): Performanc
   })
 }
 
-/** The octaves a hand may start a scale run in, by scientific pitch: C1 to C7. */
 export const HAND_OCTAVES = [1, 2, 3, 4, 5, 6, 7] as const
 
-/** Where each hand starts its run: the octave its tonic is in (4 for middle C's). */
 export interface HandOctaves {
   readonly rh: number
   readonly lh: number
 }
 
-/** A run from degree `start`. */
 type StartedRun = ScaleRun & { readonly start: number }
 
-/** The key a hand's tonic stands on, in an octave. */
 const tonicIn = (root: SpelledNote, octave: number): Midi =>
   midi(12 * (octave + 1) + pitchClassOf(root))
 
-/** The octave a key's tonic is in. */
 const octaveOfKey = (key: Midi): number => Math.floor(key / 12) - 1
 
-/** Each hand's own start: the right hand where the run fits from middle C's octave, the left below. */
 function ownTonics(run: StartedRun): HandOctaves {
   const tonic = tonicKey(
     run.root,
@@ -73,13 +66,11 @@ function ownTonics(run: StartedRun): HandOctaves {
   return { rh: tonic, lh: tonic - leftHandBelow(run.octaves) }
 }
 
-/** Each hand's own start octave, as the run plays where nothing is asked. */
 export function ownHandOctaves(run: StartedRun): HandOctaves {
   const own = ownTonics(run)
   return { rh: octaveOfKey(midi(own.rh)), lh: octaveOfKey(midi(own.lh)) }
 }
 
-/** The lowest and highest keys a run from a tonic plays, up and back as its kind comes down. */
 function runSpan(run: StartedRun, tonic: Midi): { low: number; high: number } {
   const count = spellScale(run.root, run.kind).length
   const degrees = range(run.start, run.start + count * run.octaves)
@@ -89,16 +80,11 @@ function runSpan(run: StartedRun, tonic: Midi): { low: number; high: number } {
   return { low: Math.min(...keys), high: Math.max(...keys) }
 }
 
-/** Where a run from an octave would leave the keyboard; none where it fits. */
 function outOfKeys(run: StartedRun, octave: number): 'above' | 'below' | undefined {
   const { low, high } = runSpan(run, tonicIn(run.root, octave))
   return high > PIANO.to ? 'above' : low < PIANO.from ? 'below' : undefined
 }
 
-/**
- * The octaves a hand may start a run in, each with where its run would leave the keyboard where it
- * would (`out`): shown greyed with that reason, never left out.
- */
 export function handOctaves(
   run: StartedRun,
 ): readonly { readonly octave: number; readonly out?: 'above' | 'below' }[] {
@@ -108,23 +94,15 @@ export function handOctaves(
   })
 }
 
-/**
- * The scale up `octaves` octaves from degree `start` and back in 8ths, the left hand below the right:
- * fingered as the scale or from the thumb (a fingering the scale cannot take is its own), and coming
- * down as the scale comes down (melodic minor as natural minor).
- */
 export function scaleExercise(run: FingeredRun): Performance {
   return overTonic(run, inEighths(scaleRunHands(run)))
 }
 
-/** A run as a scale exercise takes it: from where, fingered how, each hand starting where. */
 type FingeredRun = StartedRun & {
   readonly fingering: Fingering
-  /** The octave each hand starts in, where asked and its run fits on the keys; else its own. */
   readonly startOctaves?: Partial<HandOctaves>
 }
 
-/** Each hand's keys of a scale exercise's run, up and back, fingered (`scaleExercise`). */
 export function scaleRunHands(run: FingeredRun): Readonly<Record<Hand, readonly Played[]>> {
   const { root, kind, octaves, start } = run
   const count = spellScale(root, kind).length
@@ -157,11 +135,6 @@ export function scaleRunHands(run: FingeredRun): Readonly<Record<Hand, readonly 
   return { rh: both('rh'), lh: both('lh') }
 }
 
-/**
- * A figure (degrees above its first note) restarted on each degree up the scale, then mirrored down
- * from the top, home on the tonic: broken 3rds are [0, 2], groups of four [0, 1, 2, 3]. The left hand
- * below the right; no fingers, as no method gives one rule for them.
- */
 export function sequenceExercise(
   run: ScaleRun & { readonly figure: readonly number[] },
 ): Performance {
@@ -176,10 +149,6 @@ export function sequenceExercise(
   return overTonic(run, inEighths({ rh: keys, lh: handBelow(keys, leftHandBelow(octaves)) }))
 }
 
-/**
- * Both hands from the same tonic at middle C, the right going up while the left comes down, and back,
- * each fingered as its scale: one or two octaves, which the keyboard holds either way.
- */
 export function contraryExercise(run: ScaleRun): Performance {
   const { root, kind, octaves } = run
   const count = spellScale(root, kind).length
@@ -198,7 +167,6 @@ export function contraryExercise(run: ScaleRun): Performance {
       way,
     )
     const bottomUp = fingered(keys, fingers)
-    // The right hand reads its run up; the left plays its own from the top down.
     const out = side === 'rh' ? bottomUp : [...bottomUp].reverse()
     return upAndBack(out)
   }

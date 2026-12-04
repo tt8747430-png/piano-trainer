@@ -10,28 +10,18 @@ import {
   type SoundGain,
 } from './types'
 
-/**
- * An AudioOutput for tests: records what it is asked, and keeps a clock the test moves. The keys
- * sounding follow that clock: a test sees them change when it moves it. The page's now is heard as its
- * clock's now, with nothing lagging: a MIDI key struck after `setNow(2.5)` falls at 2.5 s.
- */
 export interface FakeAudio extends AudioOutput {
   readonly unlocks: number
-  /** Each gesture that readied audio that has never run (`prime`). */
   readonly primes: number
-  /** Each play: its sounds, when, and how loud each, where it was told (ADR 0105). */
   readonly played: readonly {
     readonly sounds: readonly Sound[]
     readonly at: number
     readonly gain?: SoundGain
   }[]
   readonly stops: number
-  /** What the hands did to the live voice, in order. */
   readonly voice: readonly LiveEvent[]
-  /** The keyboard's speaker the notes are sent to; null: the browser. */
   readonly notesOut: NoteOutput | null
   readonly loadedRecordings: readonly string[]
-  /** The room everything sounds in now. */
   readonly heardIn: Room
   readonly recordings: readonly {
     readonly src: string
@@ -86,7 +76,6 @@ export function createFakeAudio(): FakeAudio {
     notesTo(output) {
       notesOut = output
     },
-    // The fake renders nothing: an export says it could not make the audio.
     bounce: () => Promise.resolve(null),
     room(next) {
       room = next

@@ -17,7 +17,6 @@ const pedal = (down: boolean, at: number, kind: PedalKind = 'sustain'): Heard =>
   at,
 })
 
-/** At 120 a beat is half a second: the downbeat at 10 s on the audio clock. */
 const AT_120 = { downbeat: 10, tempo: 120, barLines: [0, 2, 4, 6, 8] }
 
 describe('takeOf', () => {

@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Reading drill: fingers 4 and 5 on G2 and F2 complete the left hand's position from F2 to C3. */
 const lhGF: Lesson = {
   id: 'lh-g-f',
   title: { en: 'G and F in the left hand', ru: 'Соль и фа в левой руке' },

@@ -41,12 +41,10 @@ import { NotationPanel } from './NotationPanel'
 import { InstrumentsPanel } from './InstrumentsPanel'
 import { LayoutPanel } from './LayoutPanel'
 
-/** The panel's width, its edge dragged (EditorLaptop's 280–520, 352 at first). */
 export const PANEL_LEAST = 280
 export const PANEL_MOST = 520
 export const PANEL_WIDTH = 352
 
-/** The rail's places in the editor (R74, EditorLaptop's `RAIL`), each opening its panel. */
 const PLACES: readonly {
   readonly panel: Exclude<EditorPanel, 'none'>
   readonly icon: LucideIcon
@@ -59,15 +57,6 @@ const PLACES: readonly {
   { panel: 'audio', icon: Volume2 },
 ]
 
-/**
- * The laptop editor's rail and its panel (R74, EditorLaptop's `RAIL` and `_PANEL`; Flat's panel
- * system, FLAT_UI_SHELL_AND_MOTION §1.2): Versions, View, Notation, Instruments, Layout and Audio, the
- * place open again folding its panel (⌘\ too), Notation open at first; at its foot Search for an act
- * (⌘K: Undo, Redo, Copy, Paste, Layout, the board's) and Shortcuts. Each panel is the editor's one
- * body for its place: Notation the palette's sections without the toolbar's note input, Instruments and
- * Layout the score's own, View and Audio the Player's. A song with no versions of its own (a lesson's
- * example, a draft not on this device) has no Versions place.
- */
 export function EditorRail({
   piece,
   panel,
@@ -75,11 +64,9 @@ export function EditorRail({
   width,
   onWidth,
 }: {
-  /** The song edited, where it is one the Player opens: its versions. */
   piece: Piece | undefined
   panel: EditorPanel
   onPanel: (panel: EditorPanel) => void
-  /** The panel's width, dragged by its edge between 280 and 520 (R74, EditorLaptop's VGRIP). */
   width: number
   onWidth: (width: number) => void
 }) {
@@ -92,7 +79,6 @@ export function EditorRail({
   const keys = (...each: string[]) => each.join(mac ? '' : '+')
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const toggle = (place: Exclude<EditorPanel, 'none'>) => onPanel(panel === place ? 'none' : place)
-  // The rail's foot from the keys (EditorLaptop's Shortcuts, View): Search ⌘K, Fold the panel ⌘\.
   useShortcuts(t('shortcuts.panels'), [
     { label: t('rail.search'), combo: { code: 'KeyK', mod: true }, run: () => setSearching(true) },
     {
@@ -207,10 +193,6 @@ export function EditorRail({
   )
 }
 
-/**
- * The song's versions in Edit (R74, the editor's Versions panel, the Player's VERPANEL): a version is
- * a set of the Player's choices, so one picked or made opens in Practice; Edit writes the song itself.
- */
 export function EditorVersions({ piece }: { piece: Piece }) {
   const navigate = useNavigate()
   const levels = controlsFor(hasWrittenStaves(piece) ? 'score' : 'chart').has('simplify')
@@ -233,10 +215,6 @@ export function EditorVersions({ piece }: { piece: Piece }) {
   )
 }
 
-/**
- * The View in Edit (the board's `PANEL_VIEW`, the laptop's panel and the phone's page): the Sheet's
- * cards and its options. Diagrams, the Grid and Lyrics are read in Practice (item 29 brings Edit to them).
- */
 export function EditorView() {
   const { meta, view } = useScoreEditorContext()
   const navigate = useNavigate()
@@ -258,7 +236,6 @@ export function EditorView() {
   )
 }
 
-/** The Audio panel in Edit (the board's `PANEL_AUD`): the room, the master and each part's level. */
 export function EditorAudio() {
   const draftStaves = useEditorState((state) => state.draft.staves)
   const piano = useEditorState((state) => !state.draft.leadSheet)

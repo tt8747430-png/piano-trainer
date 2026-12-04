@@ -2,7 +2,6 @@ import { groupTile } from './group-tile'
 import { cn } from '@/shared/lib'
 import { PAINT } from '@/shared/ui'
 
-/** A group's or a shared folder's picture on its paint, at the head of its page. */
 export function GroupMark({
   look,
   className,

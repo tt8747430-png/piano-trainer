@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
 
-/** The board's Loading: the page's shape in sand, fading down, while a screen's chunk loads (after 300ms). */
 const BLOCKS = [
   { height: 36, opacity: 0.9 },
   { height: 96, opacity: 0.8 },

@@ -69,7 +69,6 @@ describe('createOwnLessonsStore', () => {
       nextLesson: 'x',
     })
     expect(state.lessons).toEqual([INTROS])
-    // An own lesson no longer there leaves the course; the app's stays by reference.
     expect(state.courses).toEqual([{ ...SUNDAY, lessons: ['own-lesson-1', 'bass-clef'] }])
     expect(state.nextLesson).toBe(2)
     expect(state.nextCourse).toBe(2)

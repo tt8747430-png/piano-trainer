@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 
-/** The transport's clock ticks in a Worker, which jsdom has not: one the test ticks by hand. */
 let workers: { onmessage: (() => void) | null }[] = []
 const tick = () => act(() => workers.forEach((worker) => worker.onmessage?.()))
 beforeEach(() => {
@@ -28,7 +27,6 @@ const boxes = () =>
     .queryAllByRole('button', { name: /, \d+ beats$/ })
     .map((each) => each.getAttribute('aria-label'))
 const toast = (text: RegExp) => screen.findByText(text)
-/** The toast's Undo, beside the bar's own. */
 const toastUndo = () =>
   within(screen.getByRole('region', { name: 'Notifications' })).getByRole('button', {
     name: 'Undo',
@@ -39,7 +37,6 @@ describe('the Chord player', () => {
     await open()
     await waitFor(() => expect(boxes()).toEqual(['C, 4 beats', 'G, 4 beats']))
     expect(screen.getByRole('region', { name: 'Verse' })).toBeInTheDocument()
-    // The sheet's name is the page's heading, at first its chords.
     expect(screen.getByRole('heading', { level: 1, name: 'I – V' })).toBeInTheDocument()
   })
   it('a letter typed on a tile opens its sheet with the symbol begun', async () => {
@@ -48,7 +45,6 @@ describe('the Chord player', () => {
     const c = await screen.findByRole('button', { name: /^C, 4 beats$/ })
     c.focus()
     await user.keyboard('F')
-    // The letter is a chord already (F is F major), taken at once.
     const sheet = await screen.findByRole('dialog', { name: 'F' })
     const symbol = within(sheet).getByRole('textbox', { name: 'Chord symbol' })
     expect(symbol).toHaveValue('F')
@@ -86,7 +82,6 @@ describe('the Chord player', () => {
     ;(await screen.findByRole('button', { name: /^C, 4 beats$/ })).focus()
     await user.keyboard('{Shift>}{ArrowLeft}{/Shift}')
     await waitFor(() => expect(boxes()).toEqual(['C, 3 beats', 'G, 4 beats']))
-    // The bar of three beats in 4/4 carries the !.
     expect(screen.getByRole('button', { name: /^Bar 1 holds 3 beats, not 4/ })).toBeInTheDocument()
   })
   it('draws each section’s chords as equal tiles with an add tile, and no how-to sentence (R32)', async () => {
@@ -114,7 +109,6 @@ describe('the Chord player', () => {
     await user.click(screen.getByRole('button', { name: 'Menu' }))
     await user.click(await screen.findByRole('button', { name: 'Randomize chords' }))
     await toast(/New chords in C major/)
-    // Four bars: home, a chord on its way, the dominant, home.
     const random = boxes()
     expect(random).toHaveLength(4)
     expect([random[0], random[2], random[3]]).toEqual(['C, 4 beats', 'G, 4 beats', 'C, 4 beats'])
@@ -138,7 +132,6 @@ describe('the Chord player', () => {
     await screen.findByRole('button', { name: /^C, 4 beats$/ })
     ;(document.activeElement as HTMLElement | null)?.blur()
     await user.keyboard(' ')
-    // A new sheet counts a bar in on the click first.
     expect(audio.played.some((play) => play.sounds.some((sound) => sound.kind === 'click'))).toBe(
       true,
     )
@@ -151,7 +144,6 @@ describe('the Chord player', () => {
     const { audio } = await open()
     await screen.findByRole('button', { name: /^C, 4 beats$/ })
     await user.click(screen.getByRole('button', { name: 'Play' }))
-    // A bar is 2.4 s at Pop 1's 100, after Play's 0.1 s: a bar counts in, then C, then G.
     act(() => audio.setNow(2.6))
     tick()
     expect(box(/^C, 4 beats$/)).toHaveAttribute('aria-current', 'true')
@@ -166,7 +158,6 @@ describe('the Chord player', () => {
     await screen.findByRole('button', { name: /^C, 4 beats$/ })
     await user.click(screen.getByRole('button', { name: /open another chord sheet/ }))
     await user.click(await screen.findByRole('menuitem', { name: 'Save as my chord sheet…' }))
-    // Named at first by its chords.
     const name = await screen.findByRole('textbox', { name: 'Name' })
     expect(name).toHaveValue('I – V')
     await user.clear(name)
@@ -176,7 +167,6 @@ describe('the Chord player', () => {
     await user.click(
       await screen.findByRole('button', { name: /^Sunday.*open another chord sheet/ }),
     )
-    // The sheets menu lists it first, over the one it was made from.
     const sheets = await screen.findByRole('menu', { name: 'Chord sheets' })
     expect(sheets).toHaveTextContent(/^Sunday\s*I – V/)
     await user.keyboard('{Escape}')
@@ -184,7 +174,6 @@ describe('the Chord player', () => {
     ;(await screen.findByRole('button', { name: /^G, 4 beats$/ })).focus()
     await user.keyboard('{Backspace}')
     await waitFor(() => expect(boxes()).toEqual(['C, 4 beats']))
-    // The edit is kept as its draft until Save makes it the sheet's chords.
     await waitFor(() =>
       expect(chordSheetsStore.getState().mine[0]).toMatchObject({
         text: 'C 4/4; verse: C | G',

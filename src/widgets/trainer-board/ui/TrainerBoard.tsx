@@ -28,28 +28,19 @@ import { showsStaff } from './staff-question'
 import { useRoundShortcuts } from './use-round-shortcuts'
 import { useRoundWords } from './use-round-words'
 
-/** A pill of the round's foot, as the Check board's: 50 tall, sharing the row, 15 bold. */
-/** The foot's pills as the Check board's BTN: 50 tall at 16 bold, 20 a side, shared from a zero basis. */
 const FOOT =
   'h-12.5 min-w-0 flex-1 basis-0 rounded-pill px-5 text-base leading-tight font-bold whitespace-nowrap'
-/** The foot's quiet pills, on the sand. */
 const QUIET =
   'bg-muted text-foreground hover:bg-foreground/10 disabled:text-foreground/45 disabled:opacity-100'
-/** Check, 1.4 of a quiet pill's share, 6 a side, on the sand with faded ink until a key is chosen, as Clear. */
 const WAITING =
   'flex-[1.4] px-1.5 disabled:bg-muted disabled:text-foreground/45 disabled:opacity-100'
 
-/**
- * The keys as the Check board draws them, widened to a round's keys: C3 to C5 on a phone (15 white keys
- * across 402, the keys' least width) and C2 to C7 at 170 on a laptop.
- */
 const KEYS: Readonly<Record<'phone' | 'laptop', KeyRange>> = {
   phone: { from: midi(48), to: midi(72) },
   laptop: { from: midi(36), to: midi(96) },
 }
 const LAPTOP_KEYS_PX = 170
 
-/** Whether a round asked by ear, or a card, hides this side until it is answered or turned over. */
 function hides(question: Question, side: 'name' | 'keys' | 'staff'): boolean {
   if (isCard(question)) return question.show !== side
   if (
@@ -61,10 +52,6 @@ function hides(question: Question, side: 'name' | 'keys' | 'staff'): boolean {
   return false
 }
 
-/**
- * A chord to build's Hint (the Check board's): a 44-tall link under the prompt that turns into its
- * notes when tapped ("Its notes: C E G"), and back, a round at a time.
- */
 function ChordHint({ tones }: { tones: readonly Tone[] }) {
   const { t } = useTranslation('quiz')
   const [shown, setShown] = useState(false)
@@ -82,17 +69,7 @@ function ChordHint({ tones }: { tones: readonly Tone[] }) {
   )
 }
 
-/**
- * One round at a time, in one screen: what it asks (its words, a staff, a sound to hear again), the
- * keyboard, the answer, and its one primary action floating in the capsule: Reveal on a card, Check
- * on a build, and Next, waiting for the answer, once answered or turned over (Results after the
- * last). Once answered it says Right or Not quite, lights the answer and says why (`whyAnswer`). A
- * round played on the keys hides their names, which would be its answer. A keyboard user keeps their
- * place: an answer moves them to the button, and Next to the new round's prompt; the computer's keys
- * answer too (`useRoundShortcuts`).
- */
 export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Asks }) {
-  // The screen stays on while a round is on the screen: a phone on the stand does not lock mid-song.
   useWakeLock()
   const laptop = useMediaQuery(LAPTOP)
   const { t } = useTranslation(['quiz', 'common', 'music'])
@@ -104,11 +81,8 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
   const checkHint = useId()
   const card = isCard(question)
 
-  // Building a chord or scale: keys are chosen until checked. Reading a note, an interval's upper
-  // note or a key's degrees: each key pressed is answered at once.
   const choosing = choosesKeys(question) && !result
   const pressing = pressesKeys(question) && !result
-  // A key played on the MIDI keyboard answers like a tap.
   useMidiKeyDown((key) => {
     if (choosing) trainer.toggleKey(key)
     else if (pressing) trainer.pressKey(key)
@@ -119,7 +93,6 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
       question.mode === 'name-interval' ||
       question.mode === 'name-cadence') &&
     question.heard
-  // Play again: a round asked by sound; a chord or interval read or turned over, once answered.
   const seenFirst =
     card ||
     question.mode === 'name-chord' ||
@@ -130,14 +103,11 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     heard ||
     (seenFirst && result !== null) ||
     (isChoice(question) && !seenFirst && question.mode !== 'key-signature')
-  // A new round, by Next or by auto-next: a keyboard user's focus, on the board or lost with the
-  // button that held it, moves to its prompt; an answer, to the one button.
   const board = useRef<HTMLElement>(null)
   const shown = useRef(question)
   const answered = useRef(result)
   useLayoutEffect(() => {
     const focused = document.activeElement
-    // The board's own, or its primary floating in the capsule.
     const ours =
       focused === null ||
       focused === document.body ||
@@ -172,8 +142,6 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         : [],
     hear: hears ? trainer.hear : null,
   })
-  // On the keys: a build's or a press's keys against the answer once answered; the answer itself,
-  // each key named, once shown or turned over; the round's keys while they are what it shows.
   const revealed = result?.kind === 'revealed' || result?.kind === 'shown'
   const checked =
     result && !revealed && (choosesKeys(question) || pressesKeys(question))
@@ -189,8 +157,6 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
     (result ? isChoice(question) : !hides(question, 'keys') && (card || isChoice(question)))
       ? new Set(targetKeys(question))
       : undefined
-  // A build is answered on the keys, which then show it painted: its verdict names its notes, as the
-  // Check board says it ("The answer: G B D"), with no line of reasons under it.
   const builds = choosesKeys(question)
   const answerSaid = builds ? words.notes(question) : words.answer(question)
   const verdict = !result
@@ -207,9 +173,7 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                 bass: printedNote(question.tones[question.inversion ?? 0]?.note ?? question.root),
               })
             : t('quiz:itWas', { answer: answerSaid })
-  // A card's name, once turned over, is its prompt.
   const heading = card && result ? words.answer(question) : words.prompt(question)
-  // A chord to build is named large, its notes a Hint away.
   const building = question.mode === 'build-chord' && !question.cadence ? question : null
   const primaryLabel = result
     ? trainer.run.over
@@ -223,10 +187,6 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
 
   return (
     <section ref={board} className="flex min-h-0 flex-1 flex-col gap-3 landscape-phone:gap-2">
-      {/* As the Check board: the question stands centred in the room over the keys, its Hint under
-          it while it waits and its verdict there once answered, in its colour (grass right, crimson
-          wrong, ink for an answer shown), so nothing at the foot moves and the keys stay put. On a
-          laptop it is one 760 column, as the board's. */}
       <div className="mx-auto flex w-full max-w-190 flex-1 flex-col">
         <div className="my-auto flex flex-col gap-3 py-2 landscape-phone:py-0">
           <div className="flex items-start gap-3">
@@ -300,7 +260,6 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
                     key={value}
                     variant="outline"
                     size="lg"
-                    // A long answer (Imperfect authentic) wraps rather than run past the button.
                     className="h-auto min-h-12 py-2 text-balance whitespace-normal"
                     onClick={() => trainer.choose(value)}
                   >
@@ -319,17 +278,10 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
         </span>
       ) : null}
 
-      {/* At the foot, as the Check board: on a phone the keys, then the round's acts in one row of
-          50-tall pills, Show answer, Clear and the one primary (Check, Reveal, Next), each a word;
-          on a laptop the acts in the 760 column over the keys. Next takes the acts' slot at their
-          height, so the keys never move. A round answered by its buttons has no primary until it is
-          answered, its buttons being its act. */}
       <div className="mt-auto flex flex-col gap-3 lg:flex-col-reverse lg:gap-4 lg:pt-2">
-        {/* The keys run edge to edge, across the screen's gutter. */}
         <div className="-mx-gutter">
           <LiveKeyboard
             range={round}
-            // Answered, the keys turn to the answer, all of it in sight (a scale reaching F♯5 on a phone).
             inView={result ? rangeOf(targetKeys(question)) : undefined}
             height={laptop ? LAPTOP_KEYS_PX : undefined}
             selected={
@@ -342,8 +294,6 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
             outlined={checked?.outlined}
             wrong={checked?.wrong}
             onKeyPress={choosing ? trainer.toggleKey : pressing ? trainer.pressKey : undefined}
-            // A round asks for a chord or its name: the keys do not go down while a round asked by ear
-            // sounds, and a round played on the keys hides their names.
             namesKeys={!choosesKeys(question) && !pressesKeys(question)}
             showsSound={!heard || result !== null}
           />
@@ -367,7 +317,6 @@ export function TrainerBoard({ trainer, asks }: { trainer: TrainerRun; asks: Ask
           {act === null && isChoice(question) ? null : (
             <Button
               ref={primary}
-              // Check is the widest of the three, honey once a key is chosen and sand until then.
               className={cn(FOOT, choosing && WAITING)}
               disabled={act === null}
               aria-describedby={choosing && selected.length === 0 ? checkHint : undefined}

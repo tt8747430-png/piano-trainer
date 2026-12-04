@@ -33,14 +33,12 @@ const withSong = () => {
   return storage
 }
 
-/** The treble clef as the first page draws it: its glyph's outline, the music font's own. */
 const clefOutline = () =>
   screen
     .getByRole('figure', { name: 'The first page' })
     .querySelector('defs [id^="E050"] path')
     ?.getAttribute('d')
 
-/** The first page's drawing, once drawn: its width over its height. */
 async function pageShape(): Promise<number> {
   const page = await screen.findByRole('figure', { name: 'The first page' })
   await waitFor(() => expect(page).toHaveAttribute('data-state', 'ready'), { timeout: 20_000 })
@@ -55,7 +53,6 @@ describe('the editor’s Layout (A40)', () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
     await openGear(user, /^Layout/)
-    // Pages: an upright A4, turned on its side.
     expect(await pageShape()).toBeLessThan(1)
     await user.click(screen.getByRole('radio', { name: 'Landscape' }))
     await waitFor(async () => expect(await pageShape()).toBeGreaterThan(1), { timeout: 20_000 })
@@ -65,7 +62,6 @@ describe('the editor’s Layout (A40)', () => {
     await user.type(top, '2{Enter}')
     const bravura = clefOutline()
     expect(bravura).toBeTruthy()
-    // Bars: two a system; Bar numbers: every bar; Music font: Leland.
     await user.click(screen.getByRole('button', { name: 'Bars' }))
     await user.click(screen.getByRole('button', { name: 'More bars per system' }))
     await user.click(screen.getByRole('button', { name: 'More bars per system' }))
@@ -86,7 +82,6 @@ describe('the editor’s Layout (A40)', () => {
         hideEmpty: 'always',
       }),
     )
-    // The preview is drawn in the font chosen.
     await waitFor(() => expect(clefOutline()).not.toBe(bravura), { timeout: 20_000 })
   }, 90_000)
 

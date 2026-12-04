@@ -1,6 +1,3 @@
-// A chord symbol as MusicXML's <harmony>: its root, its kind and the degrees added to it, altered or
-// taken from it, and its bass.
-
 import {
   CHORD_PARTS,
   CHORD_QUALITIES,
@@ -18,13 +15,11 @@ import {
 } from '@/shared/lib/music'
 import { childOf, childrenOf, numberAt, tag, text, textAt, textOf, type XmlElement } from './xml'
 
-/** A chord tone: its degree (1 the root, 9 the ninth) and its semitones above the root. */
 interface Degree {
   readonly degree: number
   readonly semitones: number
 }
 
-/** The tones each of MusicXML's kinds holds (its `kind` values a chord symbol may name). */
 const KINDS: Readonly<Record<string, readonly (readonly [number, number])[]>> = {
   major: [
     [1, 0],
@@ -188,7 +183,6 @@ const KINDS: Readonly<Record<string, readonly (readonly [number, number])[]>> = 
   ],
 }
 
-/** A degree added is counted from a dominant chord's: major and perfect, the 7th minor. */
 const ADDED_FROM: Readonly<Record<number, number>> = {
   1: 0,
   2: 2,
@@ -211,7 +205,6 @@ const qualityTones = (quality: ChordKind): Degree[] =>
     semitones: interval.semitones,
   }))
 
-/** Every chord a harmony's degrees may make: the table's, then the builder's the table lacks. */
 const KNOWN_CHORDS: readonly ChordKind[] = [
   ...CHORD_QUALITIES,
   ...CHORD_PARTS.map(kindOfParts).filter((kind) => !isTableQuality(kind)),
@@ -224,10 +217,8 @@ const sameSemitones = (a: readonly Degree[], b: readonly Degree[]) => {
   return x.length === y.length && x.every((semitones, i) => semitones === y[i])
 }
 
-/** What a degree element says. */
 type DegreeChange = { readonly type: 'add' | 'alter' | 'subtract' } & Degree
 
-/** The kind closest to a quality, and the degrees that make it the quality. */
 function kindOf(quality: ChordKind): { kind: string; changes: DegreeChange[] } {
   const tones = qualityTones(quality)
   let best: { kind: string; changes: DegreeChange[] } | undefined
@@ -270,15 +261,6 @@ const stepAndAlter = (prefix: 'root' | 'bass', note: SpelledNote) =>
   text(`${prefix}-step`, note.letter) +
   (note.accidental === 0 ? '' : text(`${prefix}-alter`, note.accidental))
 
-/**
- * A chord as `<harmony>`: its root, the kind nearest its quality with the degrees that make it the
- * quality, its suffix as the kind's text (what is printed), and its bass; `offset` in divisions from
- * where it stands in the measure's notes.
- */
-/**
- * No chord from here on (N.C.), as MusicXML writes it: a harmony of the kind `none`, its root a
- * placeholder the kind says not to read.
- */
 export const NO_CHORD_XML = tag(
   'harmony',
   {},
@@ -315,11 +297,6 @@ function spelledAt(element: XmlElement, prefix: 'root' | 'bass'): SpelledNote | 
   return accidental === undefined ? undefined : { letter, accidental }
 }
 
-/**
- * The chord a `<harmony>` names: its kind with its degrees, matched to the quality holding the same
- * tones; else the kind's printed text read as a suffix. None where neither names a chord we know
- * (or it is none: `kind` none, a function, a Roman numeral).
- */
 export function readHarmony(harmony: XmlElement): Chord | undefined {
   const rootElement = childOf(harmony, 'root')
   const root = rootElement && spelledAt(rootElement, 'root')

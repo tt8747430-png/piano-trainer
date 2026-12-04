@@ -2,10 +2,6 @@ import { cn } from '@/shared/lib'
 
 const NOTES = [0, 1, 2, 3, 4, 5, 6] as const
 
-/**
- * A course's cover over its page, the canvas's COVER: a band 132 tall in its level's paint, a staff
- * across it and seven notes climbing and falling on it, drawn in the paint's ink.
- */
 export function CourseBanner({ fill, ink }: { fill: string; ink: string }) {
   return (
     <div aria-hidden className={cn('h-33 overflow-hidden rounded-card picture-edge', fill, ink)}>

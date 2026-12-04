@@ -5,7 +5,6 @@ import { arrangePiece, ownChoice } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
 import { shownView, viewNeeds } from './view-needs'
 
-/** A song of two 4/4 bars in C: its line of chords (`_` a bar of none), a tune and its words. */
 function song(line: string, { lyrics }: { lyrics?: readonly string[] } = {}): Performance {
   const piece: ChartPiece = {
     id: 'my-1',

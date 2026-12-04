@@ -20,7 +20,6 @@ import { LessonSettingsWindow } from './LessonSettingsWindow'
 
 const ROUTE = '/shell/lessons/$lessonId'
 
-/** A lesson's Edit: its lesson editor, in place of its page. */
 function useEdit(lessonId: string): EditAction {
   const navigate = useNavigate()
   return {
@@ -31,7 +30,6 @@ function useEdit(lessonId: string): EditAction {
   }
 }
 
-/** A lesson's page around it, wherever it is read: its place, its way on, its Edit where it has one. */
 function LessonScreen({
   lesson,
   place,
@@ -43,12 +41,9 @@ function LessonScreen({
   place: ReactNode
   track: LessonTrack
   edit: EditAction | undefined
-  /** The learner's course it is read in, which its links carry on. */
   course?: string
 }) {
   const locale = useLocale()
-  // Keyed by its lesson: the next one is a new screen, its heading taking the focus from the way on,
-  // so Enter again does not go on (and learn) past a lesson unread.
   return (
     <LessonLayout
       key={lesson.id}
@@ -64,7 +59,6 @@ function LessonScreen({
           ? [
               {
                 title: localText(before.title, locale),
-                // Its number along the level, where it shares the level with this lesson (the board's "6 · …").
                 n: at && at.journey.id === lessonPlace(lesson.id)?.journey.id ? at.n : undefined,
                 link: {
                   to: '/lessons/$lessonId',
@@ -81,19 +75,12 @@ function LessonScreen({
   )
 }
 
-/**
- * A lesson's page (ADR 0053), `/lessons/$lessonId`: a level's lesson, with its number along the level
- * and the level over it; or one of the learner's own (R30-5), read the same, under Your
- * lessons. Either, read in a course of the learner's (`?course=`), has that course over it and its
- * lessons either side. Its progress is the lesson's own wherever it is read.
- */
 export function LessonPage() {
   const { lessonId } = useParams({ from: ROUTE })
   const { course: courseId } = useSearch({ from: ROUTE })
   const own = useOwnLessons(selectOwnLesson(lessonId))
   const course = useOwnLessons(selectOwnCourse(courseId ?? ''))
   const lesson = own ?? lessonById(lessonId)
-  // The route finds no lesson that is not there.
   if (!lesson) return null
   if (course?.lessons.includes(lessonId))
     return <InOwnCourse key={`${course.id}/${lessonId}`} lesson={lesson} course={course} />
@@ -101,14 +88,12 @@ export function LessonPage() {
   return <LevelLesson key={lessonId} lesson={lesson} />
 }
 
-/** A level's lesson: the lesson before it, and on to the level's next, or after its last back to it. */
 function LevelLesson({ lesson }: { lesson: Lesson }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const { account } = useAccount()
   const edit = useEdit(lesson.id)
   const place = lessonPlace(lesson.id)
-  // The route finds no lesson that no level has.
   if (!place) return null
   const journey = { to: '/levels/$levelId', params: { levelId: place.journey.id } } as const
   const lessonAt = (id: string | undefined) => (id === undefined ? undefined : lessonById(id))
@@ -138,7 +123,6 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
   )
 }
 
-/** One of the learner's own lessons, under Your lessons, the way on back to them. */
 function OwnLesson({ lesson }: { lesson: Lesson }) {
   const { t } = useTranslation('learn')
   const edit = useEdit(lesson.id)
@@ -155,11 +139,6 @@ function OwnLesson({ lesson }: { lesson: Lesson }) {
   )
 }
 
-/**
- * A lesson read in a course of the learner's: the course over it and its number there, the lesson
- * before it, and on to the course's next, or after its last back to the course. The learner's own
- * lesson has its Edit; one of the app's, an editor's.
- */
 function InOwnCourse({ lesson, course }: { lesson: Lesson; course: OwnCourse }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()

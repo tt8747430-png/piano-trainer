@@ -117,7 +117,6 @@ describe('MultiDropdown', () => {
     const button = screen.getByRole('combobox', { name: 'Chord types' })
     expect(button).toHaveTextContent('Chord typesm9')
     await user.click(button)
-    // The list is hidden until it is placed: wait for its options to be there for a reader.
     expect(await screen.findByRole('option', { name: 'm9 · Minor 9th' })).toHaveAttribute(
       'aria-selected',
       'true',

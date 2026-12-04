@@ -14,8 +14,6 @@ import { waitFeedback } from './wait-feedback'
 const bz5 = pieceById('bz5')
 if (!bz5) throw new Error('bz5')
 const performance = arrangePiece(bz5, ownChoice(bz5), BUILT_IN_PATTERNS)
-// Wait mode moves on past a beat group its hand has nothing to play in, so the fixture waits where
-// the right hand first plays.
 const firstRightHand = performance.beatGroups.findIndex((group) =>
   group.notes.some((index) => performance.notes[index]?.hand === 'rh'),
 )
@@ -46,7 +44,6 @@ describe('waitFeedback', () => {
   it('names the notes to play from the chord now', () => {
     const feedback = waitFeedback(performance, waiting)
     expect(feedback?.kind).toBe('play')
-    // The first bar is G: the right hand plays some of G B D.
     if (feedback?.kind === 'play')
       expect(feedback.notes.every((n) => ['G', 'B', 'D'].includes(n))).toBe(true)
   })
@@ -56,7 +53,6 @@ describe('waitFeedback', () => {
     if (!bz1) throw new Error('bz1')
     const bm = arrangePiece(bz1, ownChoice(bz1), BUILT_IN_PATTERNS)
     const playing = practiceReducer(initialPractice(bm, 'wait', 'both'), { type: 'play' })
-    // Thank you, God opens on Bm: B in octaves in the bass, then B, D and F♯ above it.
     expect(waitFeedback(bm, playing)).toEqual({ kind: 'play', notes: ['B', 'B', 'B', 'D', 'F#'] })
   })
 

@@ -10,10 +10,6 @@ import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountHead, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 import { SocialButtons } from './SocialButtons'
 
-/**
- * Sign in (ADR 0116): with Google, or an email and a password; Forgot password and Create an
- * account lead on in its place. Signed in, it goes back where it was opened from.
- */
 export function SignInPage() {
   const { t } = useTranslation('account')
   const { auth } = useAccount()

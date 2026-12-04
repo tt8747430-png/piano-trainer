@@ -9,7 +9,6 @@ import { LoopBand } from './LoopBand'
 import { SheetLabels } from './SheetLabels'
 import { VerdictShapes } from './VerdictShapes'
 
-/** What lies over the engraving, placed by its layout: labels, the loop, the playhead, the bars. */
 export function SheetOverlay({
   layout,
   scroller,
@@ -31,38 +30,27 @@ export function SheetOverlay({
   labelSize = 1,
   verdicts,
 }: {
-  /** Bars washed in honey, the piece's from 0: what a saved moment changed (the boards' HISTVIEW). */
   washed?: readonly number[] | undefined
-  /** A take's verdicts, each judged head's by its engraved id: a shape beside each (R34). */
   verdicts?: ReadonlyMap<string, VerdictMark> | undefined
-  /** The size its labels are drawn at: the line's, smaller with a staff drawn smaller. */
   labelSize?: number
   chordNames?: boolean
-  /** Each bar of the piece's tempo mark, said in the labels' row. */
   tempos?: readonly (number | undefined)[]
-  /** The piece's bar the layout's first measure is: a line of a score laid out in lines. */
   firstBar?: number
   layout: ScoreLayout
-  /** The line's sideways scroller, which keeps the playhead in sight: none for lines that fit. */
   scroller?: RefObject<HTMLElement | null> | undefined
   performance: Performance
   headings: readonly string[]
   positions: boolean
   current: number
-  /** Where Listen's music is while it plays: the playhead moves with it (ADR 0096). */
   clock?: (() => Tick | null) | null | undefined
   loop: BarRange | null
-  /** Whether the playhead is in sight: not while the loop stands chosen and nothing moves (ADR 0096). */
   playheadShown?: boolean
   onJump: (beatGroup: number) => void
-  /** A note or a chord clicked: the cursor goes to it. */
   onPick: (picked: Picked) => void
   onLoopChange: (loop: BarRange) => void
-  /** Bars chosen by Shift or a held finger: the piece's bar, extending what is chosen. */
   onChoose: (bar: number, extend: boolean) => void
 }) {
   const group = performance.beatGroups[current]
-  // On a line, the playhead only where the beat group is.
   const here =
     group !== undefined && group.bar >= firstBar && group.bar < firstBar + layout.measures.length
   return (
@@ -78,7 +66,6 @@ export function SheetOverlay({
         size={labelSize}
       />
       {verdicts ? <VerdictShapes layout={layout} heads={verdicts} /> : null}
-      {/* This line's bars, for a loop's grip dragged here from another line. */}
       <div
         aria-hidden
         data-loop-line

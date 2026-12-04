@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Improvising with Chords, lesson 3: the 6th, the added 9th and the 6/9 as colours of a major chord. */
 const sixthAndAddNine: Lesson = {
   id: 'sixth-and-add-nine',
   title: { en: 'Sixth and added ninth chords', ru: 'Аккорды с секстой и добавленной ноной' },

@@ -35,14 +35,12 @@ const SAVED: OwnLessonsState = {
   nextCourse: 2,
 }
 
-/** A device with the learner's own lessons and course on it. */
 function withOwn(state: OwnLessonsState = SAVED) {
   const storage = createMemoryStorage()
   storage.setItem(OWN_LESSONS_STORAGE_KEY, JSON.stringify({ state, version: 1 }))
   return storage
 }
 
-/** The screen bar's Settings (the gear), not the sidebar's: its window over the page. */
 async function openSettings(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByRole('heading', { level: 1 })
   const bar = document.querySelector<HTMLElement>('[data-slot="screen-bar"]')!
@@ -50,7 +48,6 @@ async function openSettings(user: ReturnType<typeof userEvent.setup>) {
   return screen.findByRole('dialog', { name: 'Settings' })
 }
 
-/** New's floating +, opened, and one of the things it makes chosen. */
 async function makeNew(user: ReturnType<typeof userEvent.setup>, what: string) {
   await user.click(await screen.findByRole('button', { name: 'New' }))
   await user.click(await screen.findByRole('button', { name: what }))
@@ -62,7 +59,6 @@ describe('Your lessons (R30-5)', () => {
   it('is made from Learn’s New, written in place, and read under Made by you', async () => {
     const user = userEvent.setup()
     const { router, ownLessonsStore } = await renderApp('/')
-    // Nothing of the learner's own yet: no Made by you on Learn.
     await screen.findByRole('region', { name: 'Levels' })
     expect(screen.queryByRole('region', { name: 'Made by you' })).not.toBeInTheDocument()
     await makeNew(user, 'New lesson')
@@ -73,7 +69,6 @@ describe('Your lessons (R30-5)', () => {
     expect(ownLessonsStore.getState().lessons.map((lesson) => lesson.title)).toEqual([
       { en: 'Hymn intros', ru: 'Hymn intros' },
     ])
-    // The same document as the app's lessons, with no draft and no Publish: Done reads it.
     const doc = await screen.findByRole('textbox', { name: 'The lesson' })
     expect(doc.querySelector('p[data-lesson-title]')).toHaveTextContent('Hymn intros')
     expect(screen.queryByRole('button', { name: /Publish/ })).toBeNull()
@@ -105,7 +100,6 @@ describe('Your lessons (R30-5)', () => {
     )
     expect(course).toHaveTextContent('Course · 2 lessons · 1 learned')
     unmount()
-    // Their page: a course's lessons under its fold.
     const user = userEvent.setup()
     await renderApp('/your-lessons', { storage: withOwn() })
     await user.click(await screen.findByRole('button', { name: 'Show its lessons' }))
@@ -135,7 +129,6 @@ describe('Your lessons (R30-5)', () => {
     await user.click(screen.getByRole('button', { name: 'Done' }))
     const [kept] = ownLessonsStore.getState().lessons
     const text = JSON.stringify(kept?.sections)
-    // Written once, read alike in both languages.
     expect(text.match(/Then the verse\./g)).toHaveLength(2)
   })
 
@@ -148,7 +141,6 @@ describe('Your lessons (R30-5)', () => {
       progressStore.setState({ learned: { 'lesson:own-lesson-1': '2026-11-05T10:00:00.000Z' } }),
     )
     const window = await openSettings(user)
-    // It lives on the learner's devices: no Share link.
     expect(within(window).queryByRole('button', { name: 'Share link' })).toBeNull()
     await user.click(within(window).getByRole('button', { name: /^Name/ }))
     const sheet = await screen.findByRole('dialog', { name: 'Rename lesson' })
@@ -177,7 +169,6 @@ describe('Your lessons (R30-5)', () => {
         state: OPEN_SETTINGS,
       }),
     )
-    // Deleted at once, with Undo in its toast (R38).
     await user.click(await screen.findByRole('button', { name: 'Delete lesson' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/your-lessons'))
     expect(ownLessonsStore.getState().lessons.map((lesson) => lesson.id)).toEqual(['own-lesson-2'])
@@ -270,7 +261,6 @@ describe('Your courses (R30-5)', () => {
     expect(await screen.findByRole('button', { name: /^Cover: Church · Sky/ })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add lesson' }))
     const sheet = await screen.findByRole('dialog', { name: 'New lesson' })
-    // The app's lessons are found by name.
     expect(within(sheet).queryByRole('region', { name: 'The app’s lessons' })).toBeNull()
     await user.type(within(sheet).getByRole('textbox', { name: 'Name' }), 'Inversions')
     await user.click(await within(sheet).findByRole('button', { name: /^Inversions/ }))
@@ -312,7 +302,6 @@ describe('Your courses (R30-5)', () => {
         state: OPEN_SETTINGS,
       }),
     )
-    // Deleted at once, with Undo in its toast (R38).
     await user.click(await screen.findByRole('button', { name: 'Delete course' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/your-lessons'))
     expect(ownLessonsStore.getState().courses.map((course) => course.id)).toEqual(['own-course-2'])

@@ -7,8 +7,6 @@ import { midi } from '@/shared/lib/music'
 import { stubBox, stubScrolling } from '@/shared/test/layout'
 import { PianoKeyboard } from './PianoKeyboard'
 
-// The keys' group is 520 × 100: each of the 52 white keys is 10px wide, and C4 (white key 23)
-// spans 230–240.
 const C4 = midi(60)
 const ONE_OCTAVE = { from: C4, to: midi(71) }
 const x = (whiteIndex: number) => whiteIndex * 10 + 5
@@ -36,7 +34,6 @@ function setUp(props: Partial<ComponentProps<typeof PianoKeyboard>> = {}) {
   return { onKeyPress, onKeyRelease, keys, key }
 }
 
-/** Past the shortest press: a key let go is up again. */
 const pastTheShortestPress = () => act(() => vi.advanceTimersByTime(SHORTEST_PRESS_MS))
 
 afterEach(() => vi.useRealTimers())
@@ -107,7 +104,6 @@ describe('touching the keys', () => {
     const { onKeyPress, key } = setUp()
     fireEvent.pointerDown(key('C4'), touch(1, x(23)))
     fireEvent.pointerUp(key('C4'), touch(1, x(23)))
-    // The pointer's own click went elsewhere; a screen reader activates C4.
     fireEvent.click(key('C4'), { detail: 0 })
     expect(onKeyPress.mock.calls).toEqual([[60], [60]])
   })
@@ -151,7 +147,6 @@ describe('touching the keys', () => {
     fireEvent.pointerDown(key('E4'), touch(2, x(25)))
     fireEvent.pointerDown(key('C4'), touch(1, x(23)))
     fireEvent.pointerMove(keys, touch(1, x(23) + 4))
-    // A finger that has barely moved is still pressing.
     expect(onKeyRelease).not.toHaveBeenCalled()
     fireEvent.pointerMove(keys, touch(1, x(23) + 30))
     expect(onKeyRelease).toHaveBeenCalledExactlyOnceWith(60)
@@ -178,8 +173,6 @@ describe('touching the keys', () => {
     pastTheShortestPress()
     expect(key('C4')).not.toHaveAttribute('data-down')
     expect(key('D4')).toHaveAttribute('data-down')
-    // The browser keeps :active on the key a pointer went down on for the whole swipe: a key's
-    // pressed look is its own down state, never the browser's.
     expect([...key('C4').classList].filter((name) => name.startsWith('active:'))).toEqual([])
   })
 

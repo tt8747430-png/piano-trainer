@@ -14,8 +14,6 @@ import {
   type Published,
 } from './types'
 
-// A song's first line of its chart rides along for its card (`body->sections->0->lines->0`): the
-// body itself stays on the server until the item is opened.
 const ENTRY =
   'id, kind, title, author_id, saves, published_at, meta, opening:body->sections->0->lines->0'
 const LIMIT = 100
@@ -31,13 +29,11 @@ interface EntryRow {
   readonly opening: Json
 }
 
-/** What an entry is read with besides its row: its author as public, and its rating. */
 interface Around {
   readonly authors: ReadonlyMap<string, { name: string | null; avatar: string | null }>
   readonly ratings: ReadonlyMap<string, PublicRating>
 }
 
-/** An uploaded avatar is a storage path (`${userId}/…`); a built-in one, an id without a slash. */
 const builtInAvatar = (avatar: string | null) => (avatar && !avatar.includes('/') ? avatar : null)
 
 const text = (value: Json | undefined) => (typeof value === 'string' ? value : undefined)
@@ -88,11 +84,9 @@ function entryOf(row: EntryRow, { authors, ratings }: Around): PublicEntry {
   }
 }
 
-/** A word as an `ilike` pattern inside an `or` filter: its wildcards escaped, quoted for its commas. */
 const likeOf = (word: string) =>
   `"%${word.replace(/[\\%_]/g, (char) => `\\${char}`).replaceAll('"', '\\"')}%"`
 
-/** The Public library on Supabase (ADR 0116): its tables' row-level security and two functions. */
 export function createSupabasePublicLibrary(
   backend: Backend,
   { online }: NetOptions = {},
@@ -106,7 +100,6 @@ export function createSupabasePublicLibrary(
     if (!user) throw Object.assign(new Error('Not signed in'), { status: 401 })
     return user.id
   }
-  /** The authors (as public) and the ratings of the rows read, in two reads of their views. */
   const around = async (client: PianoClient, rows: readonly EntryRow[]): Promise<Around> => {
     if (rows.length === 0) return { authors: new Map(), ratings: new Map() }
     const [authors, ratings] = await Promise.all([
@@ -139,7 +132,6 @@ export function createSupabasePublicLibrary(
       ),
     }
   }
-  /** An uploaded avatar's address, readable while its profile is public; a built-in one's id. */
   const avatarOf = async (client: PianoClient, avatar: string | null) => {
     if (!avatar || !avatar.includes('/')) return avatar
     const { data } = await client.storage.from('avatars').createSignedUrl(avatar, 60 * 60)
@@ -151,7 +143,6 @@ export function createSupabasePublicLibrary(
         const filtered = () => {
           let request = client.from('public_items').select(ENTRY).eq('kind', kind)
           if (tag) request = request.contains('meta', { tags: [tag] })
-          // Word by word, as the library's search: each word in the title or the composer's name.
           for (const word of query.split(WORD_BREAK).filter(Boolean))
             request = request.or(
               `title.ilike.${likeOf(word)},meta->>composer.ilike.${likeOf(word)}`,
@@ -166,7 +157,6 @@ export function createSupabasePublicLibrary(
           const known = await around(client, data)
           return data.map((row) => entryOf(row, known))
         }
-        // Top rated: the best averages over enough ratings first, then the rest by the newest.
         const best = await client
           .from('public_item_ratings')
           .select('item_id')
@@ -226,7 +216,6 @@ export function createSupabasePublicLibrary(
           .eq('source_id', sourceId)
           .maybeSingle()
         if (readError) throw statusError(readError.message, readStatus)
-        // An update names only what an author may change: never who wrote it, or whether it is hidden.
         const { data, error, status } = held
           ? await client.from('public_items').update(fields).eq('id', held.id).select('id').single()
           : await client

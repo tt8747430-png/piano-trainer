@@ -1,10 +1,5 @@
 import { Check } from 'lucide-react'
 
-/**
- * A page's choices as rows, the current one checked (the kit's FRADIO; Flat's pages, iOS Settings):
- * one card, each row 48 tall at 16, 16 in, a hairline above each but the first, the 22 check at the
- * end of the chosen; a pick stays on the page.
- */
 export function CheckedRows<V extends string>({
   label,
   value,

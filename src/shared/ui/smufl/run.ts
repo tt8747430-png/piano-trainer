@@ -1,9 +1,7 @@
 import { SMUFL, type SmuflName } from './smufl'
 
-/** The font's units to a staff space: an em is four. */
 export const UNITS_PER_SPACE = 250
 
-/** Each family's digit glyphs, 0 to 9. */
 const DIGITS = {
   timeSig: [
     'timeSig0',
@@ -31,17 +29,12 @@ const DIGITS = {
   ],
 } as const satisfies Record<string, readonly SmuflName[]>
 
-/** The figures of a number in a family of digit glyphs: 12 → timeSig1, timeSig2. */
 export function figures(value: number, family: keyof typeof DIGITS): readonly SmuflName[] {
   return [...String(Math.trunc(Math.abs(value)))].flatMap(
     (digit) => DIGITS[family][Number(digit)] ?? [],
   )
 }
 
-/**
- * How far a run's ink reaches from its origin, in the font's units: its first glyph's left, its
- * last's right.
- */
 export function runInk(names: readonly SmuflName[]): readonly [number, number] {
   const first = names[0]
   const last = names.at(-1)
@@ -50,6 +43,5 @@ export function runInk(names: readonly SmuflName[]): readonly [number, number] {
   return [SMUFL[first].box[0], before + SMUFL[last].box[2]]
 }
 
-/** Where each glyph of a run starts, in the font's units from the run's origin. */
 export const runOrigins = (names: readonly SmuflName[]): readonly number[] =>
   names.map((_, at) => names.slice(0, at).reduce((sum, name) => sum + SMUFL[name].advance, 0))

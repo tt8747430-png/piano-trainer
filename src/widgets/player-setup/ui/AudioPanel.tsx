@@ -11,13 +11,11 @@ import { isSingleStaff } from '@/shared/lib/notation'
 import { KeysIcon, PanelFold, Segmented, SoloIcon, VolumeSlider } from '@/shared/ui'
 import type { ScoreTrack } from '@/widgets/practice-player'
 
-/** A part's glyph, as the board's Audio panel: the voice's microphone, the piano's keys, the recording's. */
 function PartGlyph({ id }: { id: TrackId }) {
   const Glyph = id === 'recording' ? MicVocal : isSingleStaff(id) ? Mic : KeysIcon
   return <Glyph aria-hidden className="me-2 size-5 shrink-0 text-muted-foreground" />
 }
 
-/** A part's Solo or Mute: a 40 circle, filled in ink while on (the board's `ib`). */
 function PartToggle({
   label,
   on,
@@ -46,16 +44,8 @@ function PartToggle({
   )
 }
 
-/** A card of the Audio panel (the board's `_ACARD`): 14 round on the card's paper, its ring, 16 in at the start. */
 const CARD = 'flex flex-col card py-1 ps-4 pe-2'
 
-/**
- * The laptop's Audio panel, as the board's (`AUDPANEL`; Flat's Audio panel in the owner's 26.11
- * screenshots): Room, the space everything is heard in (Off, Studio, Hall, Cathedral), then Volume,
- * the Master volume and a card per part with Solo, Mute and its level. Mute is the part's Play (the
- * URL's staves, A35); Solo hears it alone, every other part muted, pressed again all heard. Each a
- * fold of the panel, folded as the learner left it.
- */
 export function AudioPanel({
   tracks,
   staves,

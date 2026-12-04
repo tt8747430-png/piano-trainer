@@ -1,9 +1,5 @@
 import re
 from bravura_glyphs import BRAVURA
-# R42: the Chords page. Run after build.py (it replaces the Chords boards r41 writes).
-# The keys run edge to edge at the top under Back and the Keyboard button (show or hide, Keys, Note names, Connect a
-# piano), the chord is the title beneath with ‹ › stepping the inversion, the staff with its fingering under it, Practise
-# in the Player, and one floating bar at the foot: the chord, Arpeggio, Play.
 
 COG = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>'
 LAYERS = f'<svg viewBox="0 0 24 24" width="20" height="20" {I}><path d="m12 2 10 5-10 5L2 7z"></path><path d="m2 17 10 5 10-5"></path><path d="m2 12 10 5 10-5"></path></svg>'
@@ -737,7 +733,6 @@ def STAGE3D(h):
             f'<sc-if value="{{{{is2dKb}}}}" hint-placeholder-val="{{{{false}}}}">{KEYBAND(168)}</sc-if>')
 
 
-
 def MINIKEYS(w):
     return f'<div style="position: relative; width: {w}px; max-width: 100%; height: 64px; border-radius: 4px; overflow: hidden; background: {LINE}; box-shadow: 0 0 0 1px {LINE}"><sc-for list="{{{{c.kb.whites}}}}" as="k" hint-placeholder-count="14"><span style="position: absolute; left: {{{{k.left}}}}; top: 0; width: {{{{k.w}}}}; height: 64px; box-sizing: border-box; border-right: 1px solid rgba(51,41,33,.14); background: {{{{k.bg}}}}"></span></sc-for><sc-for list="{{{{c.kb.blacks}}}}" as="k" hint-placeholder-count="10"><span style="position: absolute; left: {{{{k.left}}}}; top: 0; width: {{{{k.w}}}}; height: {{{{k.h}}}}px; border-radius: 0 0 3px 3px; background: {{{{k.bg}}}}"></span></sc-for></div>'
 
@@ -745,7 +740,6 @@ GLASSBTN = lambda label, svg, act='', href='': (f'<a href="{href}" aria-label="{
 
 
 def PRACTISE(player, cols=1):
-    # Practise in the Player, on the page: three ways to drill this chord, each opening the Player
     PLAYMINI = ICON(PLAY, 14)
     r = f'<sc-for list="{{{{practise}}}}" as="p" hint-placeholder-count="7"><a href="{player}" style="min-height: 76px; box-sizing: border-box; padding: 8px 16px; display: flex; align-items: center; gap: 12px; color: {INK}; text-decoration: none; box-shadow: inset 0 -1px 0 {LINE}{", inset -1px 0 0 "+LINE if cols>1 else ""}"><span style="flex: none; width: 36px; height: 36px; border-radius: 18px; background: {FILL}; color: {INK}; display: flex; align-items: center; justify-content: center">{PLAYMINI}</span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{{{p.a}}}}</span><span style="font-size: 14px; color: {SOFT}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{p.b}}}}</span></span>{CHEV_R if cols == 1 else ""}</a></sc-for>'
     return f'<section style="flex: none; display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 14px; font-weight: 600; color: {INK}">{{{{practiseT}}}}</h3><div style="border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px {LINE}; overflow: hidden{"; display: grid; grid-template-columns: repeat(%d, minmax(0,1fr))" % cols if cols>1 else ""}">{r}</div></section>'
@@ -768,22 +762,16 @@ def STAFFSVG(w):
 
 
 HANDL = HANDI.replace('<svg ', '<svg style="transform: scaleX(-1)" ', 1)
-HART = json.load(open('/home/user/piano-trainer/design/canvas/hands_art.json'))  # the app's hand models (src/widgets/piano-hands/assets, MIT), rendered from above
+HART = json.load(open('/home/user/piano-trainer/design/canvas/hands_art.json'))
 HANDS2 = '<span style="display: flex; gap: 0; margin: 0 -3px">' + ICON(HANDL, 17) + ICON(HANDI, 17) + '</span>'
 HANDSI = '<sc-if value="{{hB}}" hint-placeholder-val="{{true}}">' + HANDS2 + '</sc-if><sc-if value="{{hR}}" hint-placeholder-val="{{false}}">' + HANDI + '</sc-if><sc-if value="{{hL}}" hint-placeholder-val="{{false}}">' + HANDL + '</sc-if>'
 
 PLUSI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>'
-# the staff names nothing the keys or its own fingers already say (owner, 2026-11-16: "duplicate content"): no letters
-# beside the noteheads, no "Right hand 1 2 3 5" under it
-STAFFHEAD = ''  # R42 v103: Transpose is the key over the clef, Add a chord the empty place on the staff
+STAFFHEAD = ''
 STOPI = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"></rect></svg>'
 PLAYI = ICON(PLAY, 18)
-# Apple's toolbars (iOS 26): items sit on glass in groups; only the one primary action is prominent, tinted glass,
-# in its own group on the trailing side. So three shapes, no capsule around them: the keyboard (what the page
-# shows) · the chord (what is chosen) · Play (what you hear), the last one tinted honey.
 GLASSGRP = f'height: 56px; box-sizing: border-box; border-radius: 28px; {GLASSFX}'
 TINTGRP = f'height: 56px; box-sizing: border-box; border-radius: 28px; background: rgba(237,198,132,.82); backdrop-filter: blur(24px) saturate(1.8); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 0 1px rgba(176,122,42,.28), {FLOAT}'
-# A floating bar's pieces (Apple, iOS 26 toolbars): glass pieces, an icon over its caption, and the one honey Play capsule
 PIECE = lambda label, cap, icon, extra='': (f'<button type="button" aria-label="{label}" {extra} style="pointer-events: auto; flex: none; min-width: 72px; padding: 0 12px; border: 0; {GLASSGRP}; color: {INK}; font: inherit; '
                                               f'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.05">{icon}<span style="font-size: 12px; font-weight: 600">{cap}</span></button>')
 PLAYCAP = lambda label='Play', w=176, act='togglePlay': (f'<button type="button" aria-pressed="{{{{playing}}}}" onClick="{{{{{act}}}}}" style="pointer-events: auto; flex: none; width: {w}px; border: 0; {TINTGRP}; color: #332921; font: inherit; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">'
@@ -799,7 +787,6 @@ def HANDSMENU(pos):
       f'<div role="menu" aria-label="Hands" style="position: absolute; {pos}; z-index: 61; width: 216px; box-sizing: border-box; display: flex; flex-direction: column; padding: 6px; border-radius: 16px; {GLASSFX}">'
       f'<sc-for list="{{{{handsList}}}}" as="o" hint-placeholder-count="3"><button type="button" role="menuitemradio" aria-checked="{{{{o.on}}}}" onClick="{{{{o.pick}}}}" style="min-height: 48px; border: 0; border-radius: 12px; background: transparent; padding: 6px 12px; display: flex; align-items: center; gap: 12px; color: {INK}; font: inherit; text-align: left"><span style="flex: none; width: 36px; display: flex; justify-content: center">' + ic + f'</span><span style="flex: 1; font-size: 16px; font-weight: 600; white-space: nowrap">{{{{o.l}}}}</span><span style="flex: none; width: 18px; font-size: 16px; font-weight: 700; color: #7A5418">{{{{o.mark}}}}</span></button></sc-for></div></sc-if>')
 
-# ── the sheets' bodies, the same on both sizes ──
 def BACKHEAD(title, act):
     return f'<div style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 40px"><button type="button" aria-label="Back" onClick="{{{{{act}}}}}" style="position: absolute; left: -8px; width: 44px; height: 44px; border: 0; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center">{CHEV_L}</button><span style="font-size: 17px; font-weight: 600">{title}</span></div>'
 
@@ -811,7 +798,6 @@ B_NEXT = (SEGGRID('nextModeSeg') + '<div style="display: flex; flex-direction: c
           + '<sc-if value="{{isNextChrom}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; gap: 12px">' + '<p style="margin: 0 0 0 4px; font-size: 14px; font-weight: 600; color: ' + SOFT + '">{{chromCap}}</p>' + '<sc-if value="{{chromNone}}" hint-placeholder-val="{{false}}"><div style="height: 232px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center"><p style="margin: 0; font-size: 15px; color: ' + SOFT + '"><span>Each of these is on the staff already</span></p><button type="button" onClick="{{toKey}}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: ' + FILL + '; color: ' + INK + '; font: inherit; font-size: 15px; font-weight: 600">Diatonic chords</button></div></sc-if>' + '<sc-if value="{{chromHas}}" hint-placeholder-val="{{true}}"><div role="group" aria-label="Next chord" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 72px; align-content: start; gap: 8px; min-height: 232px"><sc-for list="{{chromList}}" as="o" hint-placeholder-count="6"><button type="button" aria-label="{{o.aria}}" onClick="{{o.pick}}" style="height: 72px; border: 0; border-radius: 14px; background: {{o.bg}}; box-shadow: {{o.ring}}; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: ' + INK + '; font: inherit"><span style="font-family: ' + SERIF + '; font-size: 20px; font-weight: 700; white-space: nowrap">{{o.s}}</span><span style="font-size: 14px; color: ' + SOFT + '">{{o.r}}</span></button></sc-for></div></sc-if>' + '</div></sc-if>'
           + '</div>' + GROUP(('link', 'All chords', '', 'addChord'), bg="#FEFDFB") + '<sc-if value="{{canRmEdit}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{rmEdit}}" style="height: 48px; border: 0; border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px ' + LINE + '; padding: 0 16px; display: flex; align-items: center; gap: 12px; color: #B3261E; font: inherit; font-size: 16px; font-weight: 600"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg>{{rmEditLab}}</button></sc-if>')
 def KEYPICK_HTML(v, label, beside=''):
-    # one picker for a root and a key (R42 v111): the letters, then ♭ ♮ ♯
     return (f'<div style="display: flex; flex-direction: column; gap: 12px"><div role="radiogroup" aria-label="{label}" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px"><sc-for list="{{{{{v}.lets}}}}" as="o" hint-placeholder-count="7">'
             f'<button type="button" role="radio" aria-checked="{{{{o.on}}}}" aria-disabled="{{{{o.dis}}}}" aria-label="{{{{o.aria}}}}" onClick="{{{{o.pick}}}}" style="height: 56px; min-width: 0; padding: 0; border: 0; border-radius: 12px; background: {{{{o.bg}}}}; box-shadow: {{{{o.ring}}}}; opacity: {{{{o.op}}}}; color: {INK}; font-family: {SERIF}; font-size: 22px; font-weight: {{{{o.fw}}}}">{{{{o.s}}}}</button></sc-for></div>'
             + (f'<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">' if beside else '') + f'<div role="radiogroup" aria-label="Accidental" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; padding: 2px; border-radius: 12px; background: {FILL}"><sc-for list="{{{{{v}.accs}}}}" as="o" hint-placeholder-count="3">'
@@ -824,8 +810,6 @@ CTOAST = TOAST(100, 'undoRemove', hint='true')
 CTOAST_L = TOAST(100, 'undoRemove', laptop=True, hint='true')
 
 
-# The app's own 3D hands (src/widgets/piano-hands, createStage), bundled by pthands_vite.config.mjs, run live in the
-# board: the same rig, poses and keyboard the Player draws (R42 v78)
 PT_BUNDLE = open('/home/user/piano-trainer/design/canvas/pthands.bundle.js').read()
 assert '</script' not in PT_BUNDLE
 import sys; sys.path.insert(0, '/home/user/piano-trainer/design/canvas'); import piano_sheet as PS
@@ -853,12 +837,9 @@ def ch_js(D, W, KH, minOct, mini_w):
     out = 'const PT_BUNDLE = ' + json.dumps(PT_BUNDLE) + ';\n' + CH_JS + '\n' + js('const D = ' + json.dumps(D) + ';\nconst HART = ' + json.dumps({k: {'ar': v['ar'], 'f': v['f']} for k, v in HART.items()}) + ';\n' + CH_BODY(D, W, KH, minOct, mini_w))
     return out.replace('class Component extends DCLogic {\n', 'class Component extends DCLogic {' + PT_LIFE, 1)
 
-# ══ The redesign, two concepts side by side (R42 v80; research: design/specs/practice-chords.md, its research section) ══
-# each part is a pop-up button and looks like one: a filled pill with the up-down chevrons (Apple HIG, pop-up buttons)
 PART = f'border: 0; background: {FILL}; margin: 0; min-height: 54px; box-sizing: border-box; padding: 2px 8px 4px 12px; border-radius: 14px; color: {INK}; font: inherit; white-space: nowrap; display: inline-flex; align-items: baseline; gap: 8px'
-# A: the name is the control: three pop-up buttons read as one chord symbol (chord-trainer's row; Apple's pop-up button)
 def NAME_A(fs):
-    return (f'<div style="flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px">'  # on the column's left edge, as Scales' name (round 58)
+    return (f'<div style="flex: none; display: flex; flex-direction: column; align-items: flex-start; gap: 8px">'
       f'<div role="group" aria-label="Chord: {{{{symFull}}}}" style="display: flex; flex-wrap: wrap; align-items: stretch; justify-content: flex-start; gap: 8px; font-family: {SERIF}; font-size: {fs}px; font-weight: 700; line-height: 1.1">'
       f'<button type="button" aria-haspopup="dialog" aria-label="Root: {{{{rootName}}}}" onClick="{{{{openMRoot}}}}" style="{PART}">{{{{rootName}}}}{CHEV_UD}</button>'
       f'<button type="button" aria-haspopup="dialog" aria-label="Chord type: {{{{qName}}}}, {{{{fullName}}}}" data-tip="{{{{fullName}}}}" onClick="{{{{openMType}}}}" style="{PART}"><span style="font-size: {{{{nmTypeFs}}}}; color: {{{{nmTypeC}}}}; align-self: center">{{{{nmType}}}}</span>{CHEV_UD}</button>'
@@ -866,8 +847,6 @@ def NAME_A(fs):
       f'</div>')
 FACTS = (f'<dl style="flex: none; margin: 0; border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px {LINE}; overflow: hidden"><sc-for list="{{{{facts}}}}" as="f" hint-placeholder-count="3">'
          f'<div style="min-height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: inset 0 -1px 0 {LINE}"><dt style="font-size: 15px; color: {SOFT}">{{{{f.k}}}}</dt><dd style="margin: 0; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: pre">{{{{f.v}}}}</dd></div></sc-for></dl>')
-# The chord's three edit options open real drawers (R42, canvas 86): a bottom sheet on a phone with its grabber, title
-# and Done, a titled popover on a laptop; a pick applies at once and the drawer stays until Done.
 D_ROOT = KEYPICK_HTML('rootPick', 'Root')
 D_TYPE = (f'<div class="nos" role="group" aria-label="Show" style="flex: none; position: sticky; top: -6px; z-index: 2; background: {PAGE}; display: flex; flex-wrap: wrap; gap: 0 8px; margin: 0 -16px; padding: 4px 16px"><sc-for list="{{{{qChips}}}}" as="c" hint-placeholder-count="6">'
   f'<button type="button" aria-pressed="{{{{c.on}}}}" onClick="{{{{c.pick}}}}" style="flex: none; height: 44px; padding: 0 16px; border: solid transparent; border-width: 4px 0; background-clip: padding-box; border-radius: 22px; background-color: {{{{c.bg}}}}; color: {{{{c.fg}}}}; box-shadow: {{{{c.ring}}}}; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap">{{{{c.l}}}}</button></sc-for></div>') + B_LIST[len(BACKHEAD('Chord', 'backChord')):]
@@ -878,17 +857,13 @@ def DRAWERS(phone_like):
         return BSHEET('isMRoot', 'Root', D_ROOT) + BSHEET('isMType', 'Chord type', D_TYPE, tall=True) + BSHEET('isMBass', 'In the bass', D_BASS)
     return (POPOVER('isMRoot', 'Root', D_ROOT, 'left: calc(50% - 210px); top: 500px', 420) + POPOVER('isMBass', 'In the bass', D_BASS, 'left: calc(50% - 210px); top: 500px', 420)
             + POPOVER('isMType', 'Chord type', D_TYPE, 'left: calc(50% - 210px); top: 150px', 420, h='620px'))
-# a switch row is one control: the row is the switch and carries its name
 def SWROW(html, on, act):
     a = '<button type="button" onClick="{{' + act + '}}"'; b = '<span role="switch" aria-checked="{{' + on + '}}"'
-    if html.count('role="switch" aria-checked="{{' + on + '}}" onClick="{{' + act + '}}"') == 1: return html  # the kit's GROUP row already is the switch
+    if html.count('role="switch" aria-checked="{{' + on + '}}" onClick="{{' + act + '}}"') == 1: return html
     assert html.count(a) == 1 and html.count(b) == 1, (on, html.count(a), html.count(b))
     return html.replace(a, '<button type="button" role="switch" aria-checked="{{' + on + '}}" onClick="{{' + act + '}}"').replace(b, '<span aria-hidden="true"')
 B_PIANO = PS.PIANO_SHEET(True, 3, 5)
 PIANOBTN = lambda: GLASSBTN('Piano', KEYSI, 'openKeys')
-# content never shows through the bar: the page fades out under it (the tab bar's rule, v24)
-# The floating bar (owner R42 v52-v72: Play centred and honey, its choice of how in one split; Hands a menu button by
-# Play; the voicing a piece of its own): Scales' BAR60 shape, glass pieces either side of the honey split, no band behind
 VDOTSI = '<svg viewBox="0 0 24 22" width="24" height="22" aria-hidden="true"><path d="M2 3.5H22M2 7.5H22M2 11.5H22M2 15.5H22M2 19.5H22" stroke="currentColor" stroke-opacity=".28" stroke-width="1"></path><sc-for list="{{vDots}}" as="d" hint-placeholder-count="4"><ellipse cx="{{d.cx}}" cy="{{d.cy}}" rx="2.9" ry="2.05" transform="rotate(-18 {{d.cx}} {{d.cy}})" fill="currentColor"></ellipse></sc-for></svg>'
 VOICEP = PIECE('Voicing: {{voicingName}}', '{{voicingName}}', VDOTSI, 'aria-haspopup="dialog" onClick="{{openVMenu}}"')
 HANDSP = PIECE('Hands: {{handsLabel}}', 'Hands', HANDSI, 'aria-haspopup="menu" onClick="{{openHandsMenu}}"')
@@ -913,7 +888,6 @@ def LAYERS(phone_like, concept):
             out += POPOVER(cond, title, body, pos, 400)
         out += DRAWERS(False)
     return out
-# B: the chord shelf: one docked panel is the chord's home (piano-chords-and-scales-app's root strip; pianochord.org's types and C/E pictures)
 STRIP = 'display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px'
 
 def write_laptop(stem, title, inner, D, concept):
@@ -928,19 +902,16 @@ def write_laptop(stem, title, inner, D, concept):
 </body>
 </html>
 """)
-def PH_HEAD(title, piano=True): return TOP('Main.dc.html', title, PIANOBTN() if piano else '', backlabel='Back to Practice')  # the kit's bar, as every page's
+def PH_HEAD(title, piano=True): return TOP('Main.dc.html', title, PIANOBTN() if piano else '', backlabel='Back to Practice')
 def LP_HEAD(title, piano=True): return LPAD(TOP('Laptop.dc.html', title, PIANOBTN() if piano else '', backlabel='Back to Practice'))
 STAFFCARD = lambda w: f'<div style="position: relative; flex: none; border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px {LINE}; padding: 16px 12px 8px; display: flex; flex-direction: column; gap: 12px">{STAFFHEAD}{STAFFSVG(w)}</div>'
-# ── A, phone and laptop ──
 phone('Chords', 'Chords', PH_HEAD('Chords') + KBPAGE_OPEN + STAGE3D(220) + f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 120px; display: flex; flex-direction: column; gap: 16px">{NAME_A(44)}{STAFFCARD(330)}{PRACTISE("PlayChord.dc.html")}</main></div>' + KBPAGE_CSS + DOCK_A_PHONE,
       ch_js({'root': 0, 'q': 14}, 402, 168, 2, 150), LAYERS(True, 'A'))
-# one centred column, the chord then what to practise under it (owner, 2026-11-16: "the practices on the right robs the focus from the main content")
 write_laptop('ChordsLaptop', 'Chords, laptop', LP_HEAD('Chords') + STAGE3D(286) + f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 22px 40px 130px; display: flex; flex-direction: column; align-items: center; gap: 20px"><div style="width: 560px; max-width: 100%; display: flex; flex-direction: column; gap: 24px">{NAME_A(56)}{STAFFCARD(536)}{PRACTISE("PlayChordLaptop.dc.html", 2)}</div></main>' + DOCK_A_LAPTOP, {'root': 0, 'q': 14}, 'A')
-for f in ('RandomChords', 'RandomChordsLaptop', 'ChordTrainer', 'ChordTrainerLaptop'):  # the Chord trainer removed (canvas 160)
+for f in ('RandomChords', 'RandomChordsLaptop', 'ChordTrainer', 'ChordTrainerLaptop'):
     if os.path.exists(OUT + f + '.dc.html'): os.remove(OUT + f + '.dc.html')
-for f in ('ChordsApp', 'ChordsDesk', 'ChordsB', 'ChordsBLaptop'):  # B, the chord shelf, was drawn in v80 and not chosen
+for f in ('ChordsApp', 'ChordsDesk', 'ChordsB', 'ChordsBLaptop'):
     if os.path.exists(OUT + f + '.dc.html'): os.remove(OUT + f + '.dc.html')
-# the kit's type scale, as every board's: sheet titles and Done 17, as Scales' and Intervals'
 for f in ('Chords', 'ChordsLaptop'):
     h = open(OUT + f + '.dc.html').read()
     exec(open('/home/user/piano-trainer/design/canvas/states_tool.py').read().split('def _script')[0])
@@ -949,21 +920,13 @@ for f in ('Chords', 'ChordsLaptop'):
     assert a in h, f
     i = h.index(a); j = h.index('>', i) + 1 if not f.endswith('Laptop') else i
     h = h[:j] + TOOL + h[j:]
-    # one system on this page (consistency audit, canvas 91): spacing on 4/8 steps (2 stays, as the hairline inside
-    # segmented rows); cards 16 round everywhere; the switch knob on the page's surface and ink shadow; no 800 weight
     STEP = {5: 4, 6: 8, 7: 8, 9: 8, 10: 12, 14: 16, 18: 16, 22: 24}
     def _snap(m):
         return m.group(1) + re.sub(r'(?<![\d.])(-?)(\d+)px', lambda n: n.group(1) + str(STEP.get(int(n.group(2)), int(n.group(2)))) + 'px', m.group(2))
-    # a menu keeps the kit's shell (MENUSHELL: 6 in, its 10-round rows concentric in the 16), as on every board
     _menus = re.findall(r'<div role="menu"[^>]*>', h)
     for _k, _m in enumerate(_menus): h = h.replace(_m, f'\x00MENU{_k}\x00', 1)
     h = re.sub(r'((?:padding|gap|margin)(?:-[a-z]+)?: )([^;"\'{}]+)', _snap, h)
     for _k, _m in enumerate(_menus): h = h.replace(f'\x00MENU{_k}\x00', _m, 1)
-    # motion (seven questions, canvas 95): each layer comes from where it was asked for, short and eased out; it
-    # leaves at once. Menus grow from the bar, the phone's sheets rise from the edge, the laptop's popovers from their
-    # side, the toast slides up; nothing moves under reduced motion
-    # ♭ ♮ ♯ as text from the app's own Text Accidentals (src/styles/fonts), before every face: neither serif nor
-    # sans has them, and a browser's fallback set "D ♭maj7" apart (owner, v110)
     h = h.replace("font-family: 'Iowan Old Style'", "font-family: 'Text Accidentals', 'Iowan Old Style'").replace("font-family: 'Instrument Sans'", "font-family: 'Text Accidentals', 'Instrument Sans'")
     MOTION = ('<style data-motion>'
       "@font-face { font-family: 'Text Accidentals'; font-display: block; src: url(data:font/woff2;base64,d09GMgABAAAAAAQkAAsAAAAACUgAAAPWAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAbBEICocEhWwBNgIkAxgLDgAEIAWGbgcgG98HUVQwLih+HsbgHq1EVk6iV8vE6VvJj9qFI2LecD2vMqguq+5BktmA9N3T9kva/Z/L9ID0PR93OGL8TYHSTwPlyJmpEYG3+1U0mGaUhtMoiycSxbGEFe/w3x+q5lt0nY+JQyAgCzxgY768TMvdy9JcKDRpLk2M9tRwJ1ALWCtXq1WbaF5IbdnS9CaYPgC2OJK54IA+NB0gynx5chpNIKCVoyzHUsoCAOXPAQBAWO+7P9NULJ5uMQ/Mjd+AAEBXegGAvhqABTAAYwAWEKyIAIwVCYBgJfoALBYB0yEWI7/5fxEAIA0AzAEAgDLWVHMAQJDPkqwAFECQ3QAEj/PKgGwAcgEAAGtsTxHFNxmuJMu0U+bmWoKQ/615lR4VTV1H/zH383WU0zbW+l1KBjYIk/vUM4ncKlYgyYsIKfWwO0flKsEJC6QVgjDr0GhlDUgzvTQpFL1E1gFZRDS1sUltiyAQEfrXax0kRATh2WT9rAc9Ie1lfu1YQkSvZsMWzLQsX2NpEUfvTimZHHR0Z4Mt86b8pRv/F3D/YHxsvavJMjuTzbFxQQFGV42in47sOr1T3uChgqJHqfDF6CezsUEJRkcNfwNkjYdN/m+26jX/OfZ+/qTB/NNu7n8V2Z+V2Y25T43uRCk8Mb7d3dC3srul547x5Silp0Z3c1pWWa2KUly5nrwMTtu46jkV1XvKrkVF/vJ2yor+EmFWzUf+tqoCK+e3wktuUF45TsmrKIoWFhb56QsVhXvxe8Xi1p/PpajhsQgrkzWb58vZxg6Hz/RmGT55JgYXFbHpxLHX3D59Lzsli+K9STOjgab6RQ0+EQDQDQIg0Oj02SxPzvubpBzzDoAnnhc+AsCzfWHH4SFeTn4y0u4AeBTguLshejBc02PEA/j2aY+pN5Mi85k0oj3wKA4rOABeroqufHpM0KuIzFIA5gGOnND3Jadk7ZMzPP03s6Sckx7IebZJlwsWkVG5jHnU8DvJci0HEITlPikhX8BAo4aNGoXOBQg6xAyGjiksQgQDrbCMAFM01BYwjJw2a8gQX4hj1qtBAksNybTPeVjG0IakLC0kdJwjH/2AeKZDLuLvf5HQThGflXihjBg0/AzMhVeDdgMxXaLxYziaFtSVzj54MMIYGiVhDDyNEGcDyvjNGOo3lsq9UYuW27ik0edgBrKUyuaTFkgw98jFaz2aIALQQMaU5dw9VDsbHDwJGI7Iv7ljhM72j4z3fhg5OEzGTySTMhdt/34SU4AUxTv2oSN5QIm+dV/D+pX2yfZW/rT5Wen3UGZEODi7H/IVAQDEizh6AAAAAA==) format('woff2'); unicode-range: U+266D-266F, U+1D12A-1D12B }"
@@ -983,7 +946,6 @@ for f in ('Chords', 'ChordsLaptop'):
       'button:active:not([aria-disabled=true]):not([role=group] > button), a[href]:active { scale: .96 }'
       '[role=group] > button:active { filter: brightness(.9) }'
       ':focus-visible { outline: 2px solid #356890; outline-offset: 2px }'
-      # tooltips (dashboard video, canvas 99): an icon-only control names itself on a pointer, after a short wait
       '@media (hover: hover) { [data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); z-index: 90;'
       ' translate: -50% 4px; padding: 4px 8px; border-radius: 8px; background: #332921; color: #FEFDFB; font: 500 12px/16px "Instrument Sans", -apple-system, "Helvetica Neue", sans-serif;'
       ' white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 120ms ease-out, translate 120ms ease-out }'
@@ -993,15 +955,12 @@ for f in ('Chords', 'ChordsLaptop'):
       '[data-tip]:not([style*="position: absolute"]) { position: relative } body:not(:has([role=dialog])) [data-tip]:hover { z-index: 95 }'
       '@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }</style>')
     h = h.replace('</style>', '</style>' + MOTION, 1)
-    # larger text (canvas 95): the reading and the layers scale with the learner's text size, as rem does in the app
     h = h.replace('<main class="nos" style="', '<main class="nos" style="zoom: {{textZoom}}; ')
     h = h.replace('aria-label="Back to Practice"', 'aria-label="Back to Practice" data-tip-start')
     for lab, tip, up in (('Back to Practice', 'Back to Practice', False),):
-        # a control that already carries its tip (the kit's Back) keeps the one
         h = re.sub(r'aria-label="%s"(?![^>]*data-tip=)' % re.escape(lab), lambda m: 'aria-label="%s" data-tip="%s"%s' % (lab, tip, ' data-tip-up' if up else ''), h)
     h = re.sub(r'(<(?:section|div) role="dialog"[^>]*?style=")', r'\1zoom: {{textZoom}}; ', h)
     open(OUT + f + '.dc.html', 'w').write(h)
-# the app's sidebar goes in last, after this page's own type and spacing passes, so it is every board's drawing
 _h = open(OUT + 'ChordsLaptop.dc.html').read()
 assert '<!--sidebar-->' in _h
 open(OUT + 'ChordsLaptop.dc.html', 'w').write(_h.replace('<!--sidebar-->', SIDEBAR('Practice'), 1))

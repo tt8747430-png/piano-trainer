@@ -8,11 +8,6 @@ import {
 } from '@/entities/chord-sheet'
 import type { MenuAction } from '@/shared/ui'
 
-/**
- * The recent sheets as the name's menu lists them (R76): those opened last, the latest first, the one
- * open checked, the sheet in hand by the name it came with, else as the bar names it (New chord sheet). The Chord player
- * opens on the sheet last open, so the first is where it was left.
- */
 export function useRecentSheets(
   sheetId: string | undefined,
   onOpen: (id: string | undefined) => void,
@@ -22,9 +17,7 @@ export function useRecentSheets(
   const mine = useChordSheets(selectMine)
   const scratchName = useChordSheets(selectScratchName)
   const open = sheetId ?? IN_HAND
-  // The open sheet leads until it is marked opened; a recent sheet since deleted is left out.
   return [open, ...recent.filter((each) => each !== open)].flatMap((each): MenuAction[] => {
-    // The sheet in hand wears the bar's name: one sheet, one name.
     const named =
       each === IN_HAND
         ? (scratchName ?? t('chordPlayer.untitled'))

@@ -8,12 +8,6 @@ import { RowFace } from './RowFace'
 import type { PagePicture } from './PagePictures'
 import { TileMark } from './TileMark'
 
-/**
- * A row of a grouped list that leads to a place (canvas 133 and Practice's): its 44px tile, its name
- * over one line on what it is, a chevron; 80 tall as Practice's pages, or 64 as a folder among the
- * folders (`folder`, Songs' Shared with me, as the Songs board draws it). `render` is the link (a router
- * `Link`).
- */
 export function PlaceRow({
   icon,
   picture,
@@ -28,7 +22,6 @@ export function PlaceRow({
   paint: Paint
   title: string
   detail?: string | undefined
-  /** Stands among a library's folders, 64 tall as they are, rather than a place's 80. */
   folder?: boolean
   render: useRender.RenderProp
 }) {
@@ -36,7 +29,6 @@ export function PlaceRow({
     defaultTagName: 'a',
     render,
     props: {
-      // The canvas's PROW measures 80 tall, 64 inside, 8 above and below, its tile 12 in; a folder's row 64.
       className: cn(
         ROW_BODY,
         ROW_LIBRARY_FACE,

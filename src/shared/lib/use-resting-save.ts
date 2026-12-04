@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 
-/** How long an edit rests before it is kept: a draft's, or a learner's own lesson's. */
 export const REST_MS = 800
 
-/**
- * What an editor writes, kept once the editor rests (`REST_MS`): `flush` keeps what waits at once
- * (Done), and what waits is kept on the way out too.
- */
 export function useRestingSave<T>(write: (value: T) => void) {
   const pending = useRef<{ value: T; timer: number } | null>(null)
   const writer = useRef(write)

@@ -6,17 +6,14 @@ import { midi } from './pitch'
 
 const LETTER: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
-/** A key by name ("F#4"), middle C 60. */
 const key = (name: string) => {
   const [, letter = 'C', sharp, octave = '4'] = /^([A-G])(#?)(\d)$/.exec(name) ?? []
   return midi(12 * (Number(octave) + 1) + (LETTER[letter] ?? 0) + (sharp ? 1 : 0))
 }
 
-/** A line of notes a beat each, one after another. */
 const line = (...names: string[]): PartNote[] =>
   names.map((name, i) => ({ key: key(name), start: i, end: i + 1 }))
 
-/** Notes struck together at `start`, held for `length`. */
 const together = (start: number, length: number, ...names: string[]): PartNote[] =>
   names.map((name) => ({ key: key(name), start, end: start + length }))
 
@@ -71,7 +68,6 @@ describe('fingerPart (R36, the hands at the keys; A30, Suggest fingering)', () =
   })
 
   it('never takes a key with a finger still holding another', () => {
-    // The 5th holds the C under a line in the same hand.
     const notes = [
       ...together(0, 4, 'C4'),
       { key: key('G4'), start: 0, end: 1 },

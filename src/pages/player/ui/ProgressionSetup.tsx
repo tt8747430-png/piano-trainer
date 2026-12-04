@@ -8,13 +8,8 @@ import { PlayingSection } from '@/widgets/practice-player'
 import type { ProgressionChange } from '../model/progression-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
 
-/** In the key alone: no walk. */
 const ONE_KEY = 'one'
 
-/**
- * A progression's Setup, over the run as it opens (the run boards' `PVSET`): its chord size, and the
- * keys it is played in, one or walked through them and home, as wrapping chips; its key is its page's.
- */
 export function ProgressionSetup({
   choice,
   onChange,
@@ -46,7 +41,6 @@ export function ProgressionSetup({
   )
 }
 
-/** A progression's gear: its pattern and figures, and how it plays. */
 export function ProgressionSettings({
   choice,
   fit,
@@ -55,7 +49,6 @@ export function ProgressionSettings({
   onSwing,
 }: {
   choice: ProgressionChoice
-  /** What the progression, as it is played, has for its patterns. */
   fit: PatternFit
   swing: SwingFeel
   onChange: (change: ProgressionChange) => void

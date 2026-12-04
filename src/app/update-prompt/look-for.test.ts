@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { lookFor, type Registration } from './look-for'
 
-/** A worker whose state the test moves on. */
 function worker(state: ServiceWorkerState) {
   const listeners = new Set<() => void>()
   return {

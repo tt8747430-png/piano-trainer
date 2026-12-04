@@ -10,7 +10,6 @@ const block = (fields: Partial<NotesBlock> & { notes: string }): NotesBlock => (
   clef: 'treble',
   ...fields,
 })
-/** The block the editor writes back of the music it opened on, unchanged. */
 const roundTrip = (given: NotesBlock) => exampleBlock(exampleMusic(given), given)
 
 describe('an example’s music in the score editor', () => {

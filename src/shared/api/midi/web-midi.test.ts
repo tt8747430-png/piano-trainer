@@ -11,13 +11,11 @@ class FakeInput {
     readonly id: string,
     readonly name: string | null,
   ) {}
-  /** A message as the browser hands it on: its bytes, and when it came on the page's clock. */
   send(data: number[], timeStamp = 0) {
     this.onmidimessage?.({ data: Uint8Array.from(data), timeStamp })
   }
 }
 
-/** A keyboard's speaker: what it is sent, with when. */
 class FakeOutput {
   manufacturer: string | null = null
   state: 'connected' | 'disconnected' = 'connected'
@@ -49,7 +47,6 @@ class FakeAccess {
     this.inputs.delete(input.id)
     this.onstatechange?.()
   }
-  /** Unplugged, as Chrome may report it: still in the map, its state disconnected. */
   disconnect(input: FakeInput) {
     input.state = 'disconnected'
     this.onstatechange?.()
@@ -288,7 +285,6 @@ describe('createWebMidi', () => {
   })
 
   it('asks for access once, so a retry never hears a key twice', async () => {
-    // Each access the browser grants has its own port objects for the same keyboard.
     const ports: FakeInput[] = []
     const midi = createWebMidi(async () => {
       const port = new FakeInput('a', 'Piano')

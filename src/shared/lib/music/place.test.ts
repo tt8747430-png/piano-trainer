@@ -74,13 +74,11 @@ describe('placeChord, two hands from five notes', () => {
     Math.max(...keys(placed)) - Math.min(...keys(placed))
 
   it('leaves a 9th chord’s root to the left hand, its 3rd, 5th, 7th and 9th to the right', () => {
-    // C9: C3 · E4 G4 B♭4 D5; C7♭9: C3 · E4 G4 B♭4 D♭5.
     expect(hands(built({ size: 9 }))).toEqual([[48], [64, 67, 70, 74]])
     expect(hands(built({ size: 9, alterations: ['b9'] }))).toEqual([[48], [64, 67, 70, 73]])
   })
 
   it('gives the left hand the 5th too from six notes, the right hand the rest inside an octave', () => {
-    // Cm11: C3 G3 · E♭4 F4 B♭4 D5; C13 (no 11th over its major 3rd): C3 G3 · E4 A4 B♭4 D5.
     expect(hands(built({ triad: 'min', size: 11 }))).toEqual([
       [48, 55],
       [63, 65, 70, 74],
@@ -92,7 +90,6 @@ describe('placeChord, two hands from five notes', () => {
   })
 
   it('turns the right hand to start from the 7th, an octave down, in the 3rd inversion', () => {
-    // C9: C3 · B♭3 D4 E4 G4; C13: C3 G3 · B♭3 D4 E4 A4; a 6/9 turns from its 6th: C3 · A3 D4 E4 G4.
     expect(hands(built({ size: 9 }), 3)).toEqual([[48], [58, 62, 64, 67]])
     expect(hands(built({ size: 13 }), 3)).toEqual([
       [48, 55],
@@ -128,7 +125,6 @@ describe('placeChord, two hands from five notes', () => {
           chord.tones.map((tone) => tone.degree).sort(),
         )
         expect(placed.rh.length, name).toBeLessThanOrEqual(5)
-        // Inside an octave: a major 7th at most; the left hand under the right.
         expect(span(placed.rh), name).toBeLessThanOrEqual(11)
         expect(span(placed.lh), name).toBeLessThanOrEqual(11)
         expect(Math.max(...keys(placed.lh)), name).toBeLessThan(Math.min(...keys(placed.rh)))

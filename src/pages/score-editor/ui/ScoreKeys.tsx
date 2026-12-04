@@ -20,25 +20,14 @@ import { useClefAt } from '../model/use-clef-at'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
 
-/** Text's expression groups: every one but the tempo words, which are Measure's (Flat's). */
 const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter((group) => group !== 'tempo')
 
-/**
- * Clef in the palette (ADR 0097, 0114), the one place a clef is chosen (R32-B, R32-C Flat's): the
- * caret's staff from the first bar chosen (a clef tapped on the score chooses its bar and staff), the
- * clef in force pressed. The chord row has no clef: there the category is not shown.
- */
 export function ClefKeys() {
   const at = useClefAt()
   if (!at.staff) return null
   return <ClefPicker staff={at.staff} bar={at.bar} to={at.to} current={at.current} />
 }
 
-/**
- * Barlines & repeats (Flat's): the barlines and endings as tiles (ADR 0115), each drawn on its staff,
- * then the signs and jumps, on the bars chosen, else the caret's: a sign as printed; a jump's words
- * alone, what they ask its tooltip (ADR 0096). Start and end repeat by Flat's [ and ].
- */
 export function RepeatKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -88,11 +77,6 @@ export function RepeatKeys() {
   )
 }
 
-/**
- * The Roman numeral key (ADR 0097, Flat's ⌘⇧K): the numeral of the chord sounding at the notes
- * chosen, in the key there (the numerals kernel's), under them; again, taken off. Drawn while notes
- * are chosen (R32-B).
- */
 function NumeralKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -109,7 +93,6 @@ function NumeralKey() {
   )
 }
 
-/** An expression's key: its words alone as printed, what it asks its tooltip (ADR 0096). */
 function ExpressionKeys({ group }: { group: ExpressionGroup }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -124,11 +107,6 @@ function ExpressionKeys({ group }: { group: ExpressionGroup }) {
   ))
 }
 
-/**
- * Flat's Tempo tools in Measure (R32-C): Tempo, a tempo mark at the notes chosen set on its dial,
- * then the tempo words (accel., rit., a tempo…), each on the notes chosen; greyed in place while
- * none is, as Flat's.
- */
 export function TempoKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()
@@ -151,11 +129,6 @@ export function TempoKeys() {
   )
 }
 
-/**
- * Text (Flat's): the Lyrics and the chord symbols' keys, each opening its field where it prints
- * (ADR 0096), the Roman numeral and free text; then the character and technique words, as printed,
- * what each asks its tooltip, greyed in place until notes are chosen (Flat's). The tempo words are Measure's (Flat's).
- */
 export function TextKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()

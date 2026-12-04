@@ -5,11 +5,6 @@ import { SongPrint } from '@/widgets/song-print'
 import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-/**
- * Print from the editor's menu (the boards' Print row; ADR 0107's one print): the draft as the Player
- * plays it as written, printed as the editor shows it (its chord names, words, fingering and the
- * staves in sight) on A4 pages, then its chords as diagrams; the browser's print makes the PDF.
- */
 export function EditorPrint({ onDone }: { onDone: () => void }) {
   const { meta, view } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)

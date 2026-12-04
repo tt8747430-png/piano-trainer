@@ -16,11 +16,6 @@ type Engraving =
   | { readonly status: 'ready'; readonly layout: ScoreLayout }
   | { readonly status: 'error' }
 
-/**
- * A score engraved by Verovio (ADR 0087) on one line of its staves (the grand staff, the
- * tune's over it), or on some or one of them. What lies over it (labels, the playhead, the loop) is
- * its children, given the engraving's layout. The staff of `muted` is soft ink.
- */
 export function ScoreView({
   score,
   scale,
@@ -37,41 +32,24 @@ export function ScoreView({
   bars,
   children,
 }: {
-  /** Where its line stands in the score, said over its skeleton while it is drawn (A34). */
   bars?: SkeletonBars | undefined
   score: Score
   scale: number
   fingers: boolean
-  /** Each notehead carries its note's name (the Player's Named notes). */
   names?: boolean
   muted?: StaffId | undefined
-  /** Only this staff of the grand staff: a line in one hand, an interval, a note to read. */
   staff?: StaffId | undefined
-  /** The staves drawn, of those the score writes (the others hidden): all of them by default. */
   staves?: readonly StaffId[] | undefined
-  /** The time signature before this line of music: printed again only where it changes. */
   timeBefore?: TimeSignature | undefined
-  /**
-   * What the next line starts in: a key, time or clef it changes to printed after this line's last
-   * barline, as a courtesy (a justified line's).
-   */
   next?: NextLine | undefined
-  /** The staves' names, printed at the line's head: a score's first line (ADR 0114). */
   labels?: StaffLabels | undefined
-  /** The sheet's width in CSS pixels: the line is spread to it, and drawn smaller where wider. */
   fill?: number | undefined
-  /**
-   * The notes chosen, those starting in [from, to) on a staff (on every staff without one), one key
-   * alone where `midi` says, drawn in the selection colour as a notation app draws a selection (ADR
-   * 0096): their heads, stems, flags, accidentals, dots and ledger lines, and the rests chosen.
-   */
   selected?:
     | {
         readonly staff?: StaffId
         readonly from: Tick
         readonly to: Tick
         readonly midi?: Midi | undefined
-        /** Their grace notes chosen in their place (ADR 0114). */
         readonly grace?: boolean | undefined
       }
     | undefined
@@ -80,18 +58,14 @@ export function ScoreView({
   const { t } = useTranslation('music')
   const host = useRef<HTMLDivElement>(null)
   const [engraving, setEngraving] = useState<Engraving>({ status: 'loading' })
-  // As numbers, so a new object of the same time engraves nothing again.
   const beforeCount = timeBefore?.count
   const beforeUnit = timeBefore?.unit
-  // The same object while the signature is, so a new object of the same one engraves nothing again.
   const nextLine = useSameWhileEqual<NextLine | undefined>(
     next ? { key: next.key, time: next.time, clefs: next.clefs } : undefined,
   )
-  // The same names, and the same list of the same staves, engrave nothing again.
   const shownLabels = useSameWhileEqual(labels)
   const drawn = useSameWhileEqual(drawnStaves(score, staff, staves))
 
-  // Verovio draws off the page's thread; what was drawn stays until the new drawing is whole.
   useEffect(() => {
     const element = host.current
     if (!element) return
@@ -123,7 +97,6 @@ export function ScoreView({
     return () => stopped.abort()
   }, [score, scale, fingers, names, drawn, beforeCount, beforeUnit, nextLine, shownLabels, fill])
 
-  // The chosen notes are marked on the engraving as it is, so moving the caret engraves nothing again.
   const selectedStaff = selected?.staff
   const selectedFrom = selected?.from
   const selectedTo = selected?.to
@@ -138,7 +111,6 @@ export function ScoreView({
       selectedTo === undefined
     )
       return
-    // One key of a chord: its heads' ids, as the layout read them with their keys.
     const keys =
       selectedKey === undefined
         ? null
@@ -168,7 +140,6 @@ export function ScoreView({
       ? { width: engraving.layout.width, height: engraving.layout.height }
       : { height: scoreHeight(score, drawn) * scale, width: fill }
   return (
-    // Its layers are its own: what lies over the engraving stays under what the page pins.
     <div className="relative isolate" style={size}>
       <div
         ref={host}
@@ -178,7 +149,6 @@ export function ScoreView({
         className="pointer-events-none relative z-10"
       />
       {engraving.status === 'loading' ? (
-        // Its skeleton, until the first engraving is in: the music on its way, not a gap.
         <div className="absolute inset-x-0 top-0">
           <ScoreSkeleton
             systems={1}

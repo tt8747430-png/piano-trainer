@@ -19,7 +19,6 @@ const isLevelOf = {
   cadences: isOneOf(LADDERS.cadences),
 }
 
-/** Every ladder's levels by name: a ladder added without its names fails to compile. */
 const NAMES: Readonly<Record<Ladder, (level: string, t: TFunction<'quiz'>) => string | null>> = {
   chords: (level, t) => (isLevelOf.chords(level) ? t(`levels.chords.${level}`) : null),
   scales: (level, t) => (isLevelOf.scales(level) ? t(`levels.scales.${level}`) : null),
@@ -35,7 +34,6 @@ const NAMES: Readonly<Record<Ladder, (level: string, t: TFunction<'quiz'>) => st
   cadences: (level, t) => (isLevelOf.cadences(level) ? t(`levels.cadences.${level}`) : null),
 }
 
-/** A trainer's level as its name reads: its ladder's, or Custom. */
 export function useLevelName(): (id: TrainerId, level: string) => string {
   const { t } = useTranslation('quiz')
   return (id, level) => {
@@ -45,10 +43,6 @@ export function useLevelName(): (id: TrainerId, level: string) => string {
   }
 }
 
-/**
- * A run's place as the history names it (canvas 160): the trainer's name, then its level's,
- * read from where its record is kept (`chords:quiz:c-main`); none for a key no trainer has now.
- */
 export function useRunName(): (key: string) => string | null {
   const { t } = useTranslation('quiz')
   const levelName = useLevelName()

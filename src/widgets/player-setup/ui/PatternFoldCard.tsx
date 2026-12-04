@@ -3,7 +3,6 @@ import { useId, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import type { FoldIcon, PatternFold } from '../model/pattern-folds'
 
-/** A fold's picture by what it holds (the board's `iRecent`, `iFav`, `iBook`, `iNone`). */
 const ICONS: Readonly<Record<FoldIcon, LucideIcon>> = {
   recent: History,
   favourites: Heart,
@@ -11,11 +10,6 @@ const ICONS: Readonly<Record<FoldIcon, LucideIcon>> = {
   list: AlignLeft,
 }
 
-/**
- * A fold of the Pattern sheet (the PlayerApp board's): a card whose heading is the button that folds
- * it, a chevron turning as it opens, its picture, name and count; open, its rows under it, a method
- * book's groups under their names in small capitals.
- */
 export function PatternFoldCard({
   fold,
   open,

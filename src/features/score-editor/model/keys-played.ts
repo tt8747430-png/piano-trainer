@@ -6,14 +6,8 @@ import { addToChord, insertNotes, writeNotes } from './notes'
 import type { EditorState, Struck } from './state'
 import { barAt } from './timeline'
 
-/**
- * Keys going down within this many milliseconds of the first are struck together: Dorico's default
- * chord window (research F24), wide enough that a slower hand's chord is written as one, with no
- * setting for it.
- */
 const STRUCK_TOGETHER_MS = 100
 
-/** The chord the keys make, as a chart writes it; none for fewer than three notes or no chord. */
 function chordOfKeys(keys: readonly Midi[]): Chord | undefined {
   for (const found of nameChords([...keys].sort((a, b) => a - b))) {
     const chord = readChordSymbol(found.symbol)
@@ -22,11 +16,6 @@ function chordOfKeys(keys: readonly Midi[]): Chord | undefined {
   return undefined
 }
 
-/**
- * A key played: written at the caret as a note (or joining the notes struck with it, or those at the
- * caret in Chord mode; in Insert mode pushing the staff's later notes right, ADR 0114), or, in the
- * chords, named with the keys struck with it as the chord there.
- */
 export function keyPlayed(state: EditorState, key: Midi, time: number): EditorState {
   const { draft, layer, caret, struck } = state
   const joining =

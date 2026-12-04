@@ -9,28 +9,20 @@ import { WEAK, weakestBars } from '@/entities/take'
 import type { Performance } from '@/shared/lib/arrangement'
 import { noteName, pitchClass } from '@/shared/lib/music'
 
-/** What Wait mode's line says. */
 export type WaitFeedback =
   | { readonly kind: 'play'; readonly notes: readonly string[] }
   | { readonly kind: 'right' }
   | { readonly kind: 'not'; readonly note: string }
-  /** A key of the right name in the wrong octave: which way the written one lies. */
   | { readonly kind: 'octave'; readonly way: 'lower' | 'higher' }
   | {
       readonly kind: 'finished'
-      /** The pass's score, its share of steps played with no slip, a whole percent. */
       readonly score: number
-      /** The weakest bar or two, where they are under `WEAK` (the takes' rule). */
       readonly hardest: BarRange | null
-      /** Each bar's slips in the pass, by its index. */
       readonly slips: PracticeState['slips']
-      /** Each bar's pauses in the pass, by its index. */
       readonly pauses: PracticeState['pauses']
-      /** The bars of the music. */
       readonly bars: number
     }
 
-/** Wait mode's line now: the notes to play as written, a wrong key, right, or finished; nothing while stopped. */
 export function waitFeedback(performance: Performance, state: PracticeState): WaitFeedback | null {
   if (!waitsForNotes(state.mode)) return null
   if (state.outcome === 'finished')
@@ -47,15 +39,12 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
   if (!group) return null
   if (state.outcome === 'wrong' && state.wrong !== null) {
     const wrong = state.wrong
-    // The right name an octave or more off: the nearest written key of that name says which way.
     const named = state.expected
       .filter((key) => pitchClass(key) === pitchClass(wrong))
       .toSorted((a, b) => Math.abs(a - wrong) - Math.abs(b - wrong))[0]
     if (named !== undefined) return { kind: 'octave', way: named < wrong ? 'lower' : 'higher' }
     return { kind: 'not', note: spellPitchClass(performance, group.chord, pitchClass(wrong)) }
   }
-  // The keys of the beat as written, lowest first, each named as it is spelled (B D F♯ for a B minor
-  // chord over its bass), as the hands read it.
   const practised = practisedHands(state.hands)
   const played = group.notes
     .flatMap((index) => performance.notes[index] ?? [])
@@ -69,16 +58,8 @@ export function waitFeedback(performance: Performance, state: PracticeState): Wa
   return notes.length > 0 ? { kind: 'play', notes } : null
 }
 
-/** A score this close to full is full (Metronaut's `computeScore`: over 96 % counts as 100). */
 const FULL_FROM = 96
 
-/**
- * A pass's score and its hardest bars (the research's items 2 and 4): each step is a beat group the
- * practised hands play in; a step with a slip is not clean. The score is the share of clean steps,
- * full from 96 %; the hardest bars are the takes' rule (`weakestBars`) over each bar's share, a tie
- * going to the bars with more pauses. A
- * loop's lap counts its own beat groups.
- */
 export function passReport(
   performance: Performance,
   hands: PracticeState['hands'],

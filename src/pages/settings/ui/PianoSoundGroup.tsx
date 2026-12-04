@@ -6,7 +6,6 @@ import { useOnline } from '@/shared/lib'
 import { ActionRow, ConfirmDialog, DangerRow, SettingsGroup } from '@/shared/ui'
 import type { PianoSoundControl } from '../model/use-piano-sound'
 
-/** Bytes as a learner reads them: megabytes to one decimal. */
 const megabytes = (bytes: number, locale: string) =>
   new Intl.NumberFormat(locale, {
     style: 'unit',
@@ -14,13 +13,6 @@ const megabytes = (bytes: number, locale: string) =>
     maximumFractionDigits: 1,
   }).format(bytes / 1_000_000)
 
-/**
- * Storage and backup's Piano sound (the board's P_STORAGE; "the sound settings go to the storage and
- * backup"): the grand, how much of it this device keeps and Download for offline use with its
- * progress until all of it is kept (offline it waits, saying it needs the internet); removing it is
- * the page's foot's (`RemovePianoRow`), both reading the page's one `piano`, so a removal shows here at
- * once. Where the browser keeps no caches, nothing.
- */
 export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
   const { t } = useTranslation(['settings', 'common', 'player'])
   const locale = useLocale()
@@ -30,8 +22,6 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
   return (
     <SettingsGroup flush title={t('piano.sound')} info={t('pianoSound.info')}>
       {sound.state === 'reading' ? (
-        // While the cache is read (a moment), the card's own shape with its values not yet in, so
-        // the page neither flashes a line of text nor moves when they come.
         <div aria-busy className="flex flex-col gap-2 p-4">
           <p className="flex items-baseline justify-between gap-3">
             <span className="font-semibold">{t('player:pianoSheet.grand')}</span>
@@ -41,11 +31,9 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
         </div>
       ) : null}
       {sound.state === 'reading' ? (
-        // Most learners have not kept the piano yet: its Download row holds its room, greyed.
         <ActionRow title={t('pianoSound.download')} disabled onClick={() => undefined} />
       ) : sound.state === 'known' ? (
         <>
-          {/* The board's offline card: the grand and how much is kept, its bar, then where it stands. */}
           <div className="flex flex-col gap-2 p-4">
             <p className="flex items-baseline justify-between gap-3 tabular-nums">
               <span className="font-semibold">{t('player:pianoSheet.grand')}</span>
@@ -88,7 +76,6 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
                       ? undefined
                       : t('pianoSound.needsInternet')
                 }
-                // Offline it can only fail: it says what it needs and waits for the network.
                 disabled={sound.downloading !== null || !online}
                 onClick={() => void piano.download()}
               />
@@ -105,10 +92,6 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
   )
 }
 
-/**
- * Remove downloaded piano, the page's first loss (the board's P_STORAGE): a red row among the losses
- * at its foot, never inside the download's group, asking first; shown once some of the grand is kept.
- */
 export function RemovePianoRow({ piano }: { piano: PianoSoundControl }) {
   const { t } = useTranslation('settings')
   const [removing, setRemoving] = useState(false)

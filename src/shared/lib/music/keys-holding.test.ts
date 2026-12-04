@@ -4,7 +4,6 @@ import { note, noteName } from './note'
 import { numeralText } from './numerals'
 import type { ChordQuality } from './chord-quality'
 
-/** Each key that holds a chord, written as `C major: I`. */
 const holding = (root: Parameters<typeof note>, quality: ChordQuality) =>
   keysHolding(note(...root), quality).map(
     ({ key, numeral }) =>
@@ -19,7 +18,6 @@ describe('keysHolding', () => {
       'F major: V',
       'A minor: III',
       'E minor: VI',
-      // A minor key with its raised 7th has its V major, and with its raised 6th its IV.
       'F minor: V',
       'G minor: IV',
       'D minor: VII',

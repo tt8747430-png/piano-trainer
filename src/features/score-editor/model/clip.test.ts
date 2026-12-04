@@ -31,7 +31,6 @@ describe('the notes clipboard (ADR 0114)', () => {
   })
 
   it('pastes a hand’s notes onto a single staff as one line: each cut where the next starts', () => {
-    // A whole note with a quarter struck under it on beat 3: the tune cannot hold both.
     const held = draftOf({ hands: { rh: 'C5/4 E4/1@3 | r/4' } })
     const clip = copyNotes(held, 'rh', { from: 0, to: 4 * B })
     const pasted = pasteNotes(
@@ -46,7 +45,6 @@ describe('the notes clipboard (ADR 0114)', () => {
   })
 
   it('pastes onto a single staff no further than the clip’s end, its later notes kept', () => {
-    // The half note's span chosen: the note from beat 2 starts inside it and is held past it.
     const voices = draftOf({ hands: { rh: 'C5/2 E4/3@2 | r/4' } })
     const clip = copyNotes(voices, 'rh', { from: 0, to: 2 * B })
     expect(shape(clip.notes)).toEqual(['C5@0/2', 'E4@1/3'])
@@ -69,7 +67,6 @@ describe('the notes clipboard (ADR 0114)', () => {
       ticks: B,
       notes: [{ midi: midi(70), spelled: note('B', -1), startTick: 0, durationTicks: B }],
     }
-    // G major writes A♯ for key 70.
     const pasted = pasteNotes(oneStaff(), 'staff0', 0, inF, false)
     expect(shape(staffNotes(pasted.draft))).toEqual(['A#4@0/1'])
   })

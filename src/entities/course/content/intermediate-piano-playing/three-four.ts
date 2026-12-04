@@ -3,7 +3,6 @@ import type { Lesson } from '@/entities/lesson'
 
 const G_MAJOR = { tonic: note('G'), minor: false }
 
-/** Intermediate Piano Playing, lesson 5: three beats to a bar, the waltz and the minuet. */
 const threeFour: Lesson = {
   id: 'three-four',
   title: { en: '3/4 time', ru: 'Размер 3/4' },

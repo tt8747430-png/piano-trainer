@@ -22,17 +22,14 @@ import { FloatingPieceLink, ScaleIcon } from '@/shared/ui'
 import { ToolPage } from '@/widgets/tool-page'
 import { KeyWheel } from './KeyWheel'
 
-/** What the Circle of fifths shows: the key tapped, C major until one is. */
 export interface CircleView {
   readonly key?: KeyParam
 }
 
 const C_MAJOR: Key = { tonic: note('C'), minor: false }
-/** The key's chords walked through at a calm pace, two beats each. */
 const WALK_TEMPO = 96
 const WALK = 'walk'
 
-/** A key's seven triads, each to play: its symbol, its numeral, and its keys from the root up near middle C. */
 function keyChords(key: Key) {
   return scaleChords(key.tonic, keyScale(key), 3).map((chord) => {
     const root = 48 + pitchClassOf(chord.root)
@@ -44,14 +41,6 @@ function keyChords(key: Key) {
   })
 }
 
-/**
- * The Circle of fifths (canvas 182, its board r67), a tool of its own and never a key picker: the
- * wheel large and the page's one focus, majors outside and their relative minors inside, a tap
- * choosing the key, its name and signature in the wheel's centre. The wheel lights the relative minor
- * and the key's chords, so no line or tiles say them again; Play the chords walks them, and Scales
- * opens the key in Scales and keys, which holds the chords with their keys drawn. The key chosen is
- * the page's link (`?key=`).
- */
 export function CircleOfFifthsPage() {
   const { t } = useTranslation(['practice', 'music'])
   const name = useKeyName()

@@ -6,25 +6,20 @@ import { PATTERNS_STORAGE_KEY } from '@/entities/pattern'
 import { createMemoryStorage } from '@/shared/lib'
 import type { Sound } from '@/shared/lib/schedule'
 
-/** The lowest key the right hand plays these chords from: the left hand's bass is under it. */
 const RIGHT_HAND = 48
 
-/** The run's Setup, open over it as it opens. */
 const setupSheet = () => screen.findByRole('dialog', { name: 'Setup' })
 
-/** Start in the Setup: the run plays, the Setup closed. */
 async function start(user: UserEvent) {
   await user.click(within(await setupSheet()).getByRole('button', { name: 'Start' }))
 }
 
-/** The run's gear, its Setup closed first: how the run is played. */
 async function openGear(user: UserEvent) {
   await user.click(within(await setupSheet()).getByRole('button', { name: 'Close' }))
   await user.click(screen.getByRole('button', { name: 'Player settings' }))
   return screen.findByRole('dialog', { name: 'Player settings' })
 }
 
-/** The right hand's keys at the music's first moment, low to high. */
 function firstChord(sounds: readonly Sound[]): number[] {
   const notes = sounds.flatMap((sound) =>
     sound.kind === 'note' && sound.midi >= RIGHT_HAND ? [sound] : [],
@@ -69,7 +64,6 @@ describe('A progression, a run of its own (the run boards)', () => {
     const transport = screen.getByRole('toolbar', { name: 'Setup, play and tempo' })
     await user.click(within(transport).getByRole('button', { name: 'Play' }))
     await waitFor(() => expect(audio.played).not.toHaveLength(0))
-    // Dm7 from its 3rd: F3 A3 C4 D4, over the left hand's bass (Listen plays both, R29 B8).
     expect(firstChord(audio.played[0]?.sounds ?? [])).toEqual([53, 57, 60, 62])
   })
 
@@ -87,7 +81,6 @@ describe('A progression, a run of its own (the run boards)', () => {
     const transport = screen.getByRole('toolbar', { name: 'Setup, play and tempo' })
     await user.click(within(transport).getByRole('button', { name: 'Play' }))
     await waitFor(() => expect(audio.played).not.toHaveLength(0))
-    // The right hand's, over the left hand's bass (Listen plays both, R29 B8).
     const sounds = (audio.played[0]?.sounds ?? []).filter(
       (s) => s.kind !== 'note' || s.midi >= RIGHT_HAND,
     )
@@ -98,7 +91,7 @@ describe('A progression, a run of its own (the run boards)', () => {
       Math.min(...sounds.flatMap((s) => (s.kind === 'note' && s.at === at ? [s.midi] : []))),
     )
     const changes = lowest.map((m) => m % 12).filter((pc, i, all) => pc !== all[i - 1])
-    expect(changes.slice(0, 3)).toEqual([5, 11, 4]) // F, B, E: each from its 3rd
+    expect(changes.slice(0, 3)).toEqual([5, 11, 4])
   })
 
   it('fades the inversion under a pattern that plays its own shapes, saying why in its ⓘ', async () => {
@@ -125,7 +118,6 @@ describe('A progression, a run of its own (the run boards)', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'ii – V – I in C major' }),
     ).toBeInTheDocument()
-    // Up the twelve keys and home to C.
     expect(screen.getByRole('meter', { name: 'Key 1 of 13' })).toBeInTheDocument()
   })
 

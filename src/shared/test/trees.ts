@@ -1,16 +1,5 @@
-/**
- * What was on the page as a test began: a page its file built as its tests were collected, shared by
- * them, is left as it is.
- */
 const kept = new WeakSet<Node>()
 
-/**
- * Watches what a test puts on the page and takes off it; the function it returns takes apart, node
- * from node, every one of those trees no longer on the page. jsdom's selector engine keeps each
- * selector's last context and results for as long as the document lives, every file of a worker
- * (`isolate: false`): a node still joined to its tree would keep the whole page a test drew (a
- * score's thousands of nodes, and through them the app); taken apart, it keeps only itself.
- */
 export function watchTrees(): () => void {
   const walker = document.createTreeWalker(document)
   for (let node: Node | null = document; node; node = walker.nextNode()) kept.add(node)
@@ -31,7 +20,6 @@ export function watchTrees(): () => void {
   }
 }
 
-/** A tree's nodes each on their own, the deepest first, but for what was kept. */
 function takeApart(tree: Node) {
   const nodes: Node[] = []
   const walker = document.createTreeWalker(tree)

@@ -3,15 +3,8 @@ import { inPopUp, isTyping, takesKey } from './guards'
 import { createShortcutRegistry } from './registry'
 import { ShortcutsContext } from './shortcuts-context'
 
-/** A Mac's keyboard: Cmd where others have Ctrl, and the caps a Mac prints. */
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform)
 
-/**
- * The computer's shortcuts: one listener over what the screens bind (`useShortcuts`). A key is left
- * alone while a field is typed in or a pop-up has it, when something already handled it, on
- * auto-repeat unless its shortcut repeats, and (Space, Enter) on a control the keyboard moved the
- * focus to: a control a pointer pressed keeps the focus but not the key.
- */
 export function ShortcutsProvider({
   mac = isMac(),
   children,
@@ -22,7 +15,6 @@ export function ShortcutsProvider({
   const [registry] = useState(createShortcutRegistry)
 
   useEffect(() => {
-    // How the focus last moved: by the keyboard (Tab), or by a pointer.
     let focusByKeyboard = false
     const onPointerDown = () => {
       focusByKeyboard = false

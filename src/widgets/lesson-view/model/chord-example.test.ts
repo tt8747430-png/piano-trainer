@@ -16,7 +16,6 @@ describe('placeExample', () => {
   })
 
   it('plays a slash chord over a chord tone as that inversion, from the bass nearest middle C', () => {
-    // As the lessons teach it: C/E is E G C; from C E G the nearest F is C F A and the nearest G is B D G.
     expect(placeExample('C/E').keys).toEqual([64, 67, 72])
     expect(placeExample('F/C').keys).toEqual([60, 65, 69])
     expect(placeExample('G/B').keys).toEqual([59, 62, 67])

@@ -60,10 +60,6 @@ const staffJunk = () =>
   ).join(rand() < 0.7 ? ' ' : ' | ')
 let accepted = 0
 
-/**
- * Text from outside the app (a shared link, a URL, a field) read and played without throwing: a seeded
- * stream of hostile input, the same each run.
- */
 describe('hostile input', () => {
   it('reads hostile text without throwing', () => {
     const failures: string[] = []
@@ -123,7 +119,6 @@ describe('hostile input', () => {
         failures.push(`readMusic(${JSON.stringify(song.music)}): ${String(e)}`)
       }
     }
-    // Enough read as songs for the Player's part to be tried.
     expect(accepted).toBeGreaterThan(100)
     expect(failures.slice(0, 10)).toEqual([])
   })

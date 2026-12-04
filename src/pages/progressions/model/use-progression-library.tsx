@@ -19,12 +19,6 @@ import { numeralsLine, parseNumerals } from '@/shared/lib/music'
 import type { RowAction } from '@/shared/ui'
 import { MINE, type KeyMode, type LibraryGroup, type LibraryItem } from '@/widgets/practice-library'
 
-/**
- * The Progressions library's styles and rows (canvas, Progressions): each style of the library a
- * place, each progression its chords as columns in their roles' paints, its name over its numerals (in its major
- * line where it has one, its minor one while the Key filter keeps Minor key), how it sounds found by the search;
- * Mine the progressions the learner keeps. It filters by key (Major key, Minor key), never by level.
- */
 export function useProgressionLibrary(mode: KeyMode | 'any'): {
   groups: readonly LibraryGroup[]
   items: readonly LibraryItem[]
@@ -85,7 +79,6 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
       modes: [progression.minor ? 'minor' : 'major'],
       words: [numeralsLine(parsed)],
       group: MINE,
-      // Its own mode paints its roles, as the library's do.
       picture: { chords: parsed, minor: progression.minor },
       link: link(progression.id),
       favourite,

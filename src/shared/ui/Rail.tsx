@@ -10,11 +10,6 @@ import {
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 
-/**
- * A full screen's rail on a laptop (canvas R77, `RAIL77`; the Player's and the editor's, Flat's):
- * 76 wide, 12 above and below, a hairline at its end; its places a tab list at the top (`children`),
- * its tools at its foot (`foot`).
- */
 export function Rail({
   label,
   children,
@@ -26,13 +21,11 @@ export function Rail({
 }) {
   const list = useRef<HTMLDivElement>(null)
   const tabs = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])]
-  // One stop in the Tab order, the chosen place (else the first), as a tab list is (WAI-ARIA, Tabs).
   useLayoutEffect(() => {
     const all = tabs()
     const stop = all.find((each) => each.getAttribute('aria-selected') === 'true') ?? all[0]
     for (const each of all) each.tabIndex = each === stop ? 0 : -1
   })
-  // ↑ ↓ move between the places, Home and End to the first and last; Enter or Space opens one.
   const move = (event: KeyboardEvent) => {
     const all = tabs()
     const at = all.findIndex((each) => each === document.activeElement)
@@ -67,11 +60,6 @@ export function Rail({
   )
 }
 
-/**
- * A place on the rail (the kit's `_RAILBTN`): its glyph in a 40 by 32 chip over its word at 12; the
- * chosen one's chip in the rail's warm wash and its word at 600. A tool at the rail's foot is the
- * same face with no tab role (`tab` false).
- */
 export function RailButton({
   label,
   icon: Icon,
@@ -84,7 +72,6 @@ export function RailButton({
   icon: LucideIcon
   selected?: boolean
   tab?: boolean
-  /** Said when pointed at, only where it says more than the word (a shortcut). */
   tip?: string
   onClick(): void
 }) {
@@ -111,12 +98,6 @@ export function RailButton({
   )
 }
 
-/**
- * The panel a rail's place opens beside it (the board's `_PANEL`): 352 wide, a hairline at its end;
- * its head 64 (its title at 17/600, « Fold the panel; a page pushed in it, its Back first), its body
- * scrolling 16 in, 24 at its foot, its parts 16 apart.
- */
-/** A panel's width where its edge was dragged (R74, the editor's 280–520); none, the board's 352. */
 export const RailPanelWidth = createContext<number | null>(null)
 
 export function RailPanel({
@@ -126,7 +107,6 @@ export function RailPanel({
   children,
 }: {
   title: ReactNode
-  /** A page pushed in the panel: its Back, before the title (Flat's PanelStack). */
   back?: ReactNode
   onFold(): void
   children: ReactNode

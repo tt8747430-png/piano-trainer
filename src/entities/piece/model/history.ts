@@ -6,29 +6,19 @@ import { musicOfSaved } from './store'
 export const HISTORY_STORAGE_KEY = 'pt-history'
 export const HISTORY_VERSION = 1
 
-/** The most moments a song keeps: the oldest goes as a new one comes. */
 const MOMENTS_KEPT = 40
-/** Saves this close to the newest moment join it, as Flat's Document History groups a sitting. */
 export const MOMENT_SPAN_MS = 10 * 60 * 1000
 
-/**
- * A moment of a song's music as saved (Flat's Document History, the boards' HISTVIEW): when, the
- * music as it was, and what changed since the moment before it: notes written and taken out, the
- * bars they are in (from 0), or what it was made from.
- */
 export interface Moment {
   readonly at: number
   readonly music: PieceMusic
   readonly added: number
   readonly removed: number
   readonly bars: readonly number[]
-  /** The song's first moment: what it was made from. */
   readonly created?: true
-  /** A moment brought back: the time of the moment it restored. */
   readonly restored?: number
 }
 
-/** Each song's moments, newest first, by the music's own key (an own song's id, a version's piece id). */
 export interface HistoryState {
   readonly moments: Readonly<Record<string, readonly Moment[]>>
 }
@@ -76,11 +66,6 @@ function sanitize(persisted: unknown): HistoryState {
   return { moments }
 }
 
-/**
- * A song's moments with `moment` written in: it joins the newest where that one was saved within
- * `MOMENT_SPAN_MS` and is neither its first nor a restore, else it comes first; the oldest past
- * `MOMENTS_KEPT` go.
- */
 export function withMoment(moments: readonly Moment[], moment: Moment): readonly Moment[] {
   const [newest, ...older] = moments
   const joins =
@@ -94,7 +79,6 @@ export function withMoment(moments: readonly Moment[], moment: Moment): readonly
 
 const NO_MOMENTS: readonly Moment[] = []
 
-/** A song's moments, newest first; none where nothing was saved. */
 export const selectMoments =
   (key: string) =>
   (state: HistoryState): readonly Moment[] =>

@@ -26,7 +26,6 @@ export const editor: LocaleResources['editor'] = {
   goToBar: { title: 'Перейти к такту', bar: 'Такт', of: 'из {{count}}' },
   dock: 'Воспроизведение и запись',
   tools: 'Инструменты нот',
-  // The floating capsule of what is done to the notes chosen: Delete, Copy, Cut, Paste.
   selection: 'Выделенное',
   transpose: {
     preview: 'Предпросмотр',
@@ -250,7 +249,6 @@ export const editor: LocaleResources['editor'] = {
     '15mb': 'Две октавы вниз (15mb)',
     gliss: 'Глиссандо',
   },
-  // Слова при ноте (ADR 0097): текст, темп, свинг, римская цифра.
   words: {
     swing: 'Свинг',
     text: 'Текст',
@@ -670,7 +668,6 @@ export const editor: LocaleResources['editor'] = {
         'Пример пишется в 2/4, 3/4, 4/4, 6/8 или 12/8, в одном размере и тональности: это изменение не сохранено.',
     },
   },
-  // An item made in the app, given up on its Settings page (round 28).
   remove: {
     delete: 'Удалить',
     deleteTitle: 'Удалить «{{title}}»?',

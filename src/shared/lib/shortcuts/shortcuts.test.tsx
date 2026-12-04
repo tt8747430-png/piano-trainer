@@ -45,7 +45,6 @@ describe('the computer’s shortcuts', () => {
     setUp(<Screen shortcuts={[play(run)]} />)
     const pressed = fireEvent.keyDown(document.body, { key: ' ', code: 'Space' })
     expect(run).toHaveBeenCalledOnce()
-    // fireEvent says false when the event's default was prevented.
     expect(pressed).toBe(false)
   })
 

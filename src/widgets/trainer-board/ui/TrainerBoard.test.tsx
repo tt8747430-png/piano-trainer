@@ -50,7 +50,6 @@ const skills = (skill: 'chord:maj' | 'chord:min' | 'chord:d7'): Asks => ({
   skills: [skill],
   roots: C,
 })
-/** A drill of one chord on C. */
 const onC = (quality: 'maj' | 'd7', drill: Drill, extra: Partial<Asks> = {}): Asks =>
   ({
     kind: 'chords',
@@ -367,7 +366,6 @@ describe('TrainerBoard', () => {
       notes: [{ key: midi(64), spelled: note('E'), clef: 'treble' }],
     })
     const keyboard = screen.getByRole('group', { name: 'Keyboard' })
-    // Every C is named by default; a round read from the staff names none.
     expect(within(keyboard).getByRole('button', { name: 'C4' }).textContent).toBe('')
   })
 

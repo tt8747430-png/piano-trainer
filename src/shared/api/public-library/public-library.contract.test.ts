@@ -25,7 +25,6 @@ const publication = (
   version,
 })
 
-// What every PublicLibrary keeps (ADR 0116); the Supabase adapter was checked against the project.
 describe('a public library', () => {
   it('publishes a learner’s song for anyone to find, and the newer version in its place', async () => {
     const { library: shelf, as } = library()

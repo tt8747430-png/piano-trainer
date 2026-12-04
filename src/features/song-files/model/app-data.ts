@@ -4,25 +4,17 @@ import type { Draft, DraftHeading } from '@/features/score-editor'
 import { isOneOf, isRecord } from '@/shared/lib'
 import { isMeter } from '@/shared/lib/music'
 
-/** The version of the data a file keeps for the app: another version's is not read. */
 const VERSION = 1
 
-/**
- * What a song's MusicXML keeps for the app alone (ADR 0107), which the music cannot say: the
- * pattern it plays, each section's heading and its lines' bars, and each chord's method code.
- */
 interface SongFileData {
   readonly pattern: PatternId
   readonly sections: readonly {
     readonly heading: DraftHeading
-    /** Each line's bars. */
     readonly lines: readonly number[]
   }[]
-  /** A chord's method code, by its bar's index and its place in the bar. */
   readonly methods: readonly (readonly [number, number, string])[]
 }
 
-/** A draft's own data, as its file keeps it. */
 export function songFileData(draft: Draft): SongFileData {
   let index = 0
   const methods: [number, number, string][] = []
@@ -64,7 +56,6 @@ function headingOf(saved: unknown): DraftHeading | null {
   }
 }
 
-/** A file's data for the app, where it is this version's and reads; else none. */
 export function readSongFileData(text: string | undefined): SongFileData | undefined {
   if (text === undefined) return undefined
   let saved: unknown

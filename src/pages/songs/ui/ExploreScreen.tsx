@@ -14,13 +14,6 @@ import { ExploreResults, ExploreSort } from './ExploreResults'
 import { useExploreFeed } from './use-explore-feed'
 import { FRESH } from './songs-fresh'
 
-/**
- * Explore (B3, D1; the Explore boards, flat.io's search and community lists): what learners published,
- * a place of Songs. On a laptop the frame every Songs place shares (`PlaceBar`: its name and count,
- * the search at the bar's trailing edge), then one row: Songs | People, the kinds as chips, the order
- * at the right; then All songs' table. On a phone, with Back, the search, Songs | People under it, the
- * kinds as chips and the count with the order, then the songs as one list, or the people who publish.
- */
 export function ExploreScreen({ home }: { home: SongsHome }) {
   const { t } = useTranslation('songs')
   const show = useSetSearch<SongsHome>()
@@ -65,8 +58,6 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
       scroll={!laptop}
     />
   )
-  // On a laptop the place's frame (LPLACEBAR): the name and its count, the search at the bar's
-  // trailing edge; one row under it, Songs | People, the kinds as chips, the order at the right.
   if (laptop)
     return (
       <div className={cn('flex flex-col gap-4 pb-4', PLACE_COLUMN)}>
@@ -104,8 +95,6 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
         title={t('explore.views.explore')}
         back={<BackButton label={t('title')} onClick={() => show({ ...FRESH, view: 'mine' })} />}
       />
-      {/* The Explore board's column: the search 8 under the bar, Songs | People 16 under it, the
-          kinds 12 under that. */}
       <div className="-mt-2 flex min-w-0 flex-col gap-4">
         {search}
         {kinds}

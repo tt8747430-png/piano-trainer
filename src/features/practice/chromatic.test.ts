@@ -12,7 +12,6 @@ const symbols = (chart: Chart) =>
 
 const [firstQuality, ...otherQualities] = CHORD_QUALITIES
 if (!firstQuality) throw new Error('the table is empty')
-/** Every quality of the table, as a walk's chords. */
 const EVERY_CHORD = [firstQuality, ...otherQualities] as const
 
 describe('chromaticChart', () => {

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { chordLabels, chordLabelWidth } from './chord-label'
 
-/** Where each name ends, at the width `chordLabels` reckons. */
 const ends = (placed: { x: number; size: number }[], symbols: string[]) =>
   placed.map((label, index) => label.x + (symbols[index]?.length ?? 0) * 0.65 * label.size)
 
@@ -37,7 +36,6 @@ describe('chordLabels', () => {
 
   it('moves a name on, never under the least that is read, where it would run into the one before', () => {
     const symbols = ['G', 'D7']
-    // A narrow bar of 3/4 on a phone: D7 on beat 3 a thumb's width after G.
     const placed = chordLabels(
       symbols.map((symbol, index) => ({ symbol, x: index * 9 })),
       200,

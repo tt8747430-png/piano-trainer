@@ -9,11 +9,6 @@ import { commit } from './history'
 import { deleteNotes, notesAt } from './notes'
 import type { ClipEdit, EditorState } from './state'
 
-/**
- * What Copy takes on a staff, timed from where it stands: the notes chosen, the chord's one note
- * chosen, or the chord at the caret alone (never a note starting under it, another voice of the
- * hand, as Delete takes it); null where there is nothing to take.
- */
 function copied(state: EditorState, layer: NoteLayer): NotesClip | null {
   const { draft, caret } = state
   if (state.selection) {
@@ -32,7 +27,6 @@ function copied(state: EditorState, layer: NoteLayer): NotesClip | null {
   }
 }
 
-/** What Copy would take (ADR 0114): the bars chosen (numbered as printed, `barNumber`), the notes chosen, or nothing. */
 export function copyTarget(
   state: EditorState,
 ):
@@ -48,17 +42,12 @@ export function copyTarget(
   return taken && { kind: 'notes', count: taken.notes.length }
 }
 
-/**
- * Why Paste is greyed: nothing copied yet, or the clip goes elsewhere (its notes on a staff, its
- * bars in the chord row); null where it pastes here.
- */
 export function whyNoPaste(state: EditorState): 'empty' | 'toStaff' | 'toChords' | null {
   if (!state.clip) return 'empty'
   if (clipFits(state.clip, state.layer)) return null
   return state.clip.kind === 'notes' ? 'toStaff' : 'toChords'
 }
 
-/** The clipboard's edits in the chord row: the bars chosen, else the caret's. */
 function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
   const { draft } = state
   const range = chosenBars(state)
@@ -85,13 +74,6 @@ function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
   }
 }
 
-/**
- * Copy, Cut and Paste act on what is chosen (ADR 0114, as Flat's and Dorico's): in the chord row the
- * bars chosen; on a staff the notes chosen, the chord's one note, or the chord at the caret. Cut
- * leaves their time as a rest, in Insert mode closing the gap; Paste writes the clip's notes from the
- * caret on its staff (over what is there, in Insert mode pushing it right), the caret after them and
- * the pasted notes chosen. A clip pastes only where it goes (`clipFits`).
- */
 export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   const { draft, layer, caret } = state
   if (layer === 'chords') return barsClipped(state, edit)
@@ -110,7 +92,6 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   if (!clip) return state
   if (edit === 'copy') return { ...state, clip }
   const from = state.selection ? selectionSpan(state.selection).from : caret
-  // What Delete takes; the chord's one note taken leaves the chord, so no gap closes.
   const where = chosenSpan(state)
   const next =
     typeof where !== 'number' && 'key' in where
@@ -119,11 +100,6 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   return commit(state, next, { clip, caret: from, selection: null, chordNote: null, struck: null })
 }
 
-/**
- * Repeat (Flat's R, Dorico's R; research F13): the notes chosen, else the note or chord just
- * written, written again right after them, over what is there (in Insert mode pushing it right),
- * the copy chosen and the caret after it. The clipboard is untouched.
- */
 export function repeated(state: EditorState): EditorState {
   const { draft, layer } = state
   if (layer === 'chords') return state

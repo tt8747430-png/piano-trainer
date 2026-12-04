@@ -3,7 +3,6 @@ import type { PianoClient } from '../supabase'
 import { createSupabaseContentRemote } from './supabase-remote'
 import { backendOf } from '../supabase'
 
-/** A client whose `content_items` answers `rows`, recording the filters asked. */
 function clientAnswering(rows: unknown[], status = 200, error: { message: string } | null = null) {
   const asked: unknown[][] = []
   const query = {

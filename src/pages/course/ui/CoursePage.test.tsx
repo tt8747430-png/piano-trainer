@@ -27,9 +27,7 @@ describe('A course', () => {
     expect(
       screen.getByRole('link', { name: `Start: ${gorshkov.lessons[0]!.title.en}` }),
     ).toHaveAttribute('href', hrefs[0])
-    // Its lessons counted; its guided songs are on its page, not in the count.
     expect(screen.getByText(`0 of ${gorshkov.lessons.length} learned`)).toBeInTheDocument()
-    // Its facts in one soft line.
     expect(
       screen.getByText(`Advanced · ${gorshkov.songs.length} songs · ${gorshkov.weeks} weeks`),
     ).toBeInTheDocument()
@@ -103,7 +101,6 @@ describe('A course', () => {
     )
     const rows = within(screen.getByRole('region', { name: 'Lessons' })).getAllByRole('link')
     expect(rows[2]).toHaveAccessibleName(new RegExp(`, ${Math.round(100 / sections)}% read`))
-    // The first is where Continue leads: its honey ring says so.
     expect(rows[0]).toHaveAttribute('aria-current', 'step')
   })
 

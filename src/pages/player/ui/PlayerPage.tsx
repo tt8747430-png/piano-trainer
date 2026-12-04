@@ -56,7 +56,6 @@ import { type VersionChoice } from './PlayCards'
 import { AnnotateBar } from './AnnotateBar'
 import { useSongHistory } from '@/widgets/sheet-music'
 
-/** A song with no typed marks. */
 const NO_MARKS: readonly Annotation[] = []
 
 function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
@@ -80,10 +79,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     syncRecording,
     bestBefore,
   } = usePlayer(piece, search, setSearch)
-  // The Version sheet (R29 B8): the learner's version or the app's, the voice's staves heard and
-  // shown or not, at a level.
   const keyName = useKeyName()
-  // Annotate (R29 B8): the learner's typed marks, shown as Display says; the bar while marking.
   const pieces = usePiecesStoreApi()
   const marks = usePieces((state) => state.annotations[piece.id]) ?? NO_MARKS
   const [annotating, setAnnotating] = useState(false)
@@ -107,7 +103,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       staves: group === 'own' ? search.staves : stavesParam(next),
     })
   }
-  // The tracks the Setup lists: each staff by its name and clef, the piano's, the recording (A35).
   const tracks = useScoreTracks({
     staves: (performance.staves ?? []).map(({ clef }, place) => ({
       clef,
@@ -117,7 +112,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     recording: piece.recording !== undefined,
   })
   const title = entryTitles(piece, locale).primary
-  // The bar as written the cursor is in, and the cursor taken to one (ADR 0115).
   const navigate = useNavigate()
   const bar = writtenBarAt(performance, player.practice.state.beatGroup)
   const { jumpToBeatGroup } = player.practice
@@ -125,8 +119,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     const group = beatGroupInBar(performance, written)
     if (group !== null) jumpToBeatGroup(group)
   }
-  // Opened at a bar (Practise from the editor's caret, ADR 0115): the cursor goes there, once, and
-  // the URL forgets it, so the view remembered never holds it.
   const openAt = useEffectEvent((at: number) => {
     goToBar(at - 1)
     setSearch({ bar: undefined })
@@ -134,9 +126,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
   useEffect(() => {
     if (search.bar !== undefined) openAt(search.bar)
   }, [search.bar])
-  // Share link shares as the song's page does, saying so where the status line is.
   const shared = useShareSong()
-  // An own song carries its music, one of the app's is a link to itself as it is played.
   const sharing: SongToShare | null = !isOwnSongId(piece.id)
     ? {
         kind: 'piece',
@@ -147,7 +137,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     : isDegreePiece(piece)
       ? null
       : { kind: 'own', song: { title, music: musicOf(piece) } }
-  // Its link, a way out in Export… as on its page (ADR 0107).
   const share = sharing
     ? {
         onSelect: () => shared.share(sharing),
@@ -155,8 +144,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     : undefined
   const files = useSongExport(piece)
   const takes = useTakes(useShallow((state) => selectTakesOf(state, piece.id)))
-  // The song's versions (R74, VERPANEL): Original, its Simplified and Easy where it has them, then the
-  // learner's own, each a set of the Player's choices; the one open is the URL's.
   const levels = controls.has('simplify')
     ? (['original', 'simple', 'easy'] as const)
     : (['original'] as const)
@@ -171,7 +158,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         ? { ...AS_WRITTEN, ...versionSearch(opened.saved.params), ver: opened.id }
         : { ...AS_WRITTEN, version: opened.id, ver: undefined },
     )
-  // Opened with no version chosen, the song opens on its default (Set as default), once.
   const openDefault = useEffectEvent(() => {
     if (search.ver !== undefined || Object.keys(versionParams(search)).length > 0) return
     const saved = versions.list.find((each) => each.id === versions.opens)
@@ -191,7 +177,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     />
   )
   return (
-    // Its chords drawn in the inversions chosen for them in this piece (ADR 0108).
     <PieceInversions pieceId={piece.id}>
       <PlayerLayout
         bestBefore={bestBefore}
@@ -201,8 +186,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         version={versions.nameOf(openVersion)}
         panel={search.panel ?? 'versions'}
         onPanel={(panel) => setSearch({ panel: panel === 'versions' ? undefined : panel })}
-        // The band's key pill (R74): semitones from the written key, played at once, as Flat's
-        // Transpose acts on the whole song.
         transpose={{
           by: transposition(pieceKey(piece).tonic, choice.tonic),
           key: keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }),
@@ -216,9 +199,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         player={player}
         performance={performance}
         headings={headings}
-        // A song that hides its piano is a lead sheet (ADR 0114).
         piano={!isLeadSheet(piece)}
-        // A piece written in degrees has the piano's staves alone.
         staves={isDegreePiece(piece) ? undefined : piece.staves}
         recordings={{
           count: takes.length,
@@ -229,7 +210,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
               search: { takes: true },
             }),
         }}
-        // Every piece is edited: one written in degrees as its chart in its key (ADR 0115).
         onEdit={() =>
           void navigate({
             to: '/edit/$pieceId',
@@ -266,8 +246,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             }
           />
         }
-        // The music's own pages of the Settings (its canvas's Song settings): the key it is played
-        // in, and the version, each its row with what it is set to.
         pages={[
           {
             id: 'transpose',
@@ -317,7 +295,6 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             />
           ) : null
         }
-        // The music's own act in the foot's More (R31-P): Annotate.
         moreActs={[
           {
             key: 'annotations',
@@ -331,18 +308,15 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
   )
 }
 
-/** A piece in the Player: the route's piece, its choices from the URL. */
 export function PlayerPage() {
   const { pieceId } = useParams({ from: '/full-screen/play/$pieceId' })
   const { t } = useTranslation('common')
   const { app } = useSearch({ from: '/full-screen/play/$pieceId' })
   const repertoire = useRepertoire()
   const own = usePieces((state) => selectHasVersion(state, pieceId))
-  // The app's own song where the Version sheet chose it over the learner's version (R29 B8).
   const original = own && app ? repertoire.original(pieceId) : undefined
   const piece = original && isPiece(original) ? original : repertoire.piece(pieceId)
   if (!piece) {
-    // An own song deleted in another tab.
     return (
       <NotFound>
         <ButtonLink render={<Link to="/songs" />}>{t('notFound.toSongs')}</ButtonLink>

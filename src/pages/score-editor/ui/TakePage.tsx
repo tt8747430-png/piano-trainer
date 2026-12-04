@@ -27,13 +27,6 @@ import { KeepBars } from './KeepBars'
 import { TakeNameField } from './TakeNameField'
 import { monthDaySaid } from '@/shared/lib'
 
-/** One formatter a language: the day a take was recorded, as its page says it ("9 November"). */
-/**
- * A take on its own page (ADR 0061), as the Take board draws it: "Take" in the bar with Download, the
- * page's own act; its name; Play, the page's honey circle, beside its length and tempo over its song
- * and the day it was recorded; the take as a piano roll across the page, its bars under it, each
- * playing from its bar; Keep bars under the music it trims; and Delete apart at the foot.
- */
 function TakeView({ take }: { take: Take }) {
   const { t } = useTranslation(['editor', 'music', 'common'])
   const locale = useLocale()
@@ -51,7 +44,6 @@ function TakeView({ take }: { take: Take }) {
     params: { pieceId: take.pieceId },
     search: { takes: true },
   }
-  // Back to the takes first: deleted while shown, the page would say it is not found.
   const remove = () =>
     void navigate({ ...takes, replace: true }).then(() => {
       const undo = deleteTake(store, take.id)
@@ -114,7 +106,6 @@ function TakeView({ take }: { take: Take }) {
   )
 }
 
-/** A take's page: the route's take, gone once deleted in another tab. */
 export function TakePage() {
   const { t } = useTranslation('common')
   const { pieceId, takeId } = useParams({ from: '/shell/edit/$pieceId/takes/$takeId' })

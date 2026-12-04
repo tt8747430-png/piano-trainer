@@ -25,7 +25,6 @@ function PopoverContent({
     PopoverPrimitive.Positioner.Props,
     'align' | 'alignOffset' | 'side' | 'sideOffset' | 'anchor' | 'collisionAvoidance'
   >) {
-  // Clear of the notch, the status bar and the home indicator (R36).
   const padding = useLayerPadding()
   return (
     <PopoverPrimitive.Portal>

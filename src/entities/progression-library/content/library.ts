@@ -6,12 +6,10 @@ import type {
 } from '../model/types'
 import { CHARACTERS } from './characters'
 
-/** An entry as written, its character added from `CHARACTERS`. */
 type Written = ModeLines & Omit<ProgressionDetails, 'character'>
 
 type Extras = Pick<LibraryProgression, 'pattern' | 'size' | 'mode'>
 
-/** A progression of the library: one idea, with its line in each mode it has. */
 const entry = <const Id extends string>(
   style: ProgressionStyle,
   id: Id,
@@ -27,16 +25,6 @@ const entry = <const Id extends string>(
   ...extras,
 })
 
-/**
- * The Ultimate Piano's progressions by style with the app's own practice
- * progressions among them, one entry for each idea (ADR 0112): its line in a major key, in a minor
- * key, or both. A pop loop's minor line is the same loop heard from its relative minor; a cadence's
- * is its minor-key version, the dominant major. No line is another as a loop, in the same key or the
- * relative one: not from another chord, nor with a chord held. The blues write their 7ths (a blues I is
- * a dominant 7th); the gospel walk-up climbs to I from the flat side; the ♭9 resolution writes the
- * dominant's ♭9. The minor ii–V–i writes plain triads, so it grows with the chord size: the
- * half-diminished ii and the dominant at 7ths, the dominant's ♭9 at 9ths.
- */
 const LIBRARY = [
   entry(
     'pop',
@@ -346,10 +334,8 @@ const LIBRARY = [
   ),
 ] as const
 
-/** A progression's id, as the library writes it. */
 export type ProgressionId = (typeof LIBRARY)[number]['id']
 
-/** The library, style by style in the order written. */
 export const PROGRESSION_LIBRARY: readonly LibraryProgression[] = LIBRARY.map((each) => ({
   ...each,
   character: CHARACTERS[each.id],

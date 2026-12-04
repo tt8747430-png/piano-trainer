@@ -53,7 +53,6 @@ describe('the collections', () => {
     const hymns = METHOD_BOOK_PIECES['seven-types']
     expect([studies.id, hymns.id]).toEqual(['studies', 'hymns'])
     for (const study of studies.entries) expect(study.source?.book, study.id).toBe('called-to-play')
-    // A hymn opens with one of Боброва's seven types.
     for (const hymn of hymns.entries) {
       expect(isPiece(hymn) && BUILT_IN_PATTERNS.require(hymn.pattern).group, hymn.id).toBe(
         'seven-types',
@@ -62,8 +61,6 @@ describe('the collections', () => {
   })
 })
 const LISTINGS = ENTRIES.filter((entry) => !isPiece(entry))
-/** What would make a performance wrong to play: notes off the piano or outside the piece, a root
- *  spelled with two accidentals, a bar where nothing starts. Plain loops: 24,000 of these run. */
 const LETTERS = 'CDEFGAB'
 const ROLE_STEPS: Readonly<Record<ChordRole, number>> = {
   root: 0,
@@ -83,8 +80,6 @@ function problemsIn(performance: Performance): string[] {
       problems.push(`a note at ${n.startTick} lasting ${n.durationTicks} is outside the piece`)
     }
   }
-  // A chord's root may take a double sharp or flat where the key writes one (F𝄪° in C♯ minor), as
-  // the written notes do; every tone of it must still be written on the letter its role reaches.
   for (const chord of performance.chords) {
     for (const tone of chord.tones) {
       const steps = ROLE_STEPS[tone.role]
@@ -119,7 +114,6 @@ describe('the catalog', () => {
     expect(COLLECTIONS.map((collection) => collection.id)).toEqual([...COLLECTION_IDS])
     expect(COLLECTIONS).toHaveLength(8)
     expect(PIECES).toHaveLength(95)
-    // One song is written in degrees, as its course teaches it; it is a song all the same.
     expect(PIECES.filter(isDegreePiece).map((piece) => [piece.id, piece.kind])).toEqual([
       ['romashki', 'song'],
     ])

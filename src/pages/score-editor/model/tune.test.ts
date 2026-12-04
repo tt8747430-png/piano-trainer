@@ -3,7 +3,6 @@ import { readDraft } from '@/features/score-editor'
 import { arrangeDraft } from './arrange-draft'
 import { hasTune, tuneOf } from './tune'
 
-/** At 120 a beat is half a second. */
 const draft = readDraft({
   key: 'C',
   meter: '4/4',
@@ -12,7 +11,6 @@ const draft = readDraft({
   sections: [{ kind: 'verse', lines: ['C G'] }],
   staves: [{ notes: 'E4/2 F4/2 | D4/1 E4/1 C4/2' }, { notes: 'C4/4 | G3/4' }],
 })
-/** The single staves' keys as the Player plays them. */
 const tune = arrangeDraft(draft)
   .notes.filter((note) => note.hand === 'staff')
   .map((note) => note.midi)

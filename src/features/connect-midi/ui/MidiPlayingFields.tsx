@@ -6,17 +6,11 @@ import { TOUCHES } from '@/shared/lib/schedule'
 import { GroupRow, GroupSegmented, Stepper } from '@/shared/ui'
 import { useMidiConnection } from '../use-midi-connection'
 
-/** An octave shift as written: a sign before it, the minus a true one. */
 const shiftLabel = (shift: number) => (shift > 0 ? `+${shift}` : shift < 0 ? `−${-shift}` : '0')
 
 const LOWEST = Math.min(...OCTAVE_SHIFTS)
 const HIGHEST = Math.max(...OCTAVE_SHIFTS)
 
-/**
- * How the MIDI keyboard plays (the board's Playing): Octave shift a − n + stepper at its row's end,
- * then Touch and Pedal as segmented rows. Rows of a flush settings group, greyed where the browser
- * cannot connect a keyboard, as the switches over them are.
- */
 export function MidiPlayingFields() {
   const { t } = useTranslation('common')
   const store = useSettingsStoreApi()

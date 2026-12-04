@@ -3,10 +3,6 @@ import type { Lesson } from '../model/types'
 
 const G_MAJOR = { tonic: note('G'), minor: false }
 
-/**
- * Slash chords: a chord over a bass, read as an inversion where the bass is a chord tone and as an
- * added bass where it is not; split between the hands; a stepwise bass and a pedal made of them.
- */
 const slashChords: Lesson = {
   id: 'slash-chords',
   after: ['inversions'],

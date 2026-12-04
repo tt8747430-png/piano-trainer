@@ -1,14 +1,9 @@
 import type { ParseKeys } from 'i18next'
 
-/** A step of the guide: its words. */
 interface GuideStep {
   readonly key: ParseKeys<'settings'>
 }
 
-/**
- * How to use (ADR 0052): its parts in the order a learner meets them, each a few plain steps, its
- * words under `settings:howToUse.<part>`.
- */
 export const GUIDE = [
   {
     id: 'songs',

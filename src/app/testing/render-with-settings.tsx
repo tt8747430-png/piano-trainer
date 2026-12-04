@@ -6,7 +6,6 @@ import type { Locale } from '@/shared/i18n'
 import { createMemoryStorage } from '@/shared/lib'
 import { untilTestEnds } from '@/shared/test/listeners'
 
-/** `ui` under a fresh in-memory settings store, in the given language and theme. */
 export function renderWithSettings(
   ui: ReactElement,
   { locale = 'en', theme = 'system' }: { locale?: Locale; theme?: Theme } = {},

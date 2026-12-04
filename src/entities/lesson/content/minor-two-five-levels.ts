@@ -3,7 +3,6 @@ import type { Lesson } from '../model/types'
 
 const C_MINOR = { tonic: note('C'), minor: true }
 
-/** The "Minor 2-5-1 progression: beginner to pro" sheet: one cadence voiced four ways, each richer. */
 const minorTwoFiveLevels: Lesson = {
   id: 'minor-two-five-levels',
   title: { en: 'Minor ii–V–i: beginner to pro', ru: 'Минорный ii–V–i: от новичка до профи' },

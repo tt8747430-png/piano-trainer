@@ -1,13 +1,8 @@
 import { fullLayout, NOTE_SPACING, pageMm, type PieceLayout } from '@/entities/piece'
 import type { PageSetup } from '@/shared/ui/score'
 
-/** Millimetres in a centimetre: the Layout's margins are typed in centimetres (Flat's). */
 const MM_PER_CM = 10
 
-/**
- * The printed page a score's Layout sets (A40), as the engraver takes it: the page turned as it is,
- * its margins in millimetres, the notes' spacing from Compact (0) to Wide (1), the bars a system.
- */
 export function pageSetup(layout: PieceLayout | undefined): PageSetup {
   const full = fullLayout(layout)
   const { width, height } = pageMm(layout)

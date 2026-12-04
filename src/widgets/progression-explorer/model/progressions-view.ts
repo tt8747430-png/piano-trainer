@@ -24,26 +24,14 @@ import {
   type RowPosition,
 } from '@/shared/lib/music'
 
-/**
- * What a progression's page shows (A23, R30-4): numerals (`I-V-vi-IV`) in a key, at a chord size,
- * read in a church mode where one is chosen; what leads into each chord, where something does; and
- * the two chords Passing chords looks at. How it is written and voiced is Progressions' Settings
- * (A24), not the URL's. A line typed holds it all in its URL; a library's or the learner's own
- * progression holds its line itself (`ProgressionSearch`).
- */
 export interface ProgressionsView {
   readonly key: KeyParam
   readonly p: string
-  /** The church mode the line is read in; the key's major or minor where left out. */
   readonly mode?: ChurchMode
   readonly size: ChordSize
   readonly lead?: LeadIn
 }
 
-/**
- * The chords a view plays: its numerals, read in its mode where it has one, each led into by its V or
- * ii–V where the view says (ADR 0112).
- */
 export function playedNumerals(view: ProgressionsView): Numeral[] {
   const key = keyFromParam(view.key)
   const written = parseNumerals(view.p) ?? []
@@ -51,10 +39,6 @@ export function playedNumerals(view: ProgressionsView): Numeral[] {
   return view.lead ? withLeadIns(numerals, view.lead, key) : numerals
 }
 
-/**
- * Where the row's hand stands, as Progressions' Settings say: voice-led from the first chord's
- * inversion, each after it to the nearest position; or every chord a root-position block.
- */
 export const rowPosition = ({
   voicing,
   inversion,
@@ -62,16 +46,9 @@ export const rowPosition = ({
   readonly inversion: Inversion
 } => (voicing === 'block' ? { inversion: 0, nearest: false } : { inversion, nearest: true })
 
-/** The library's progression a view shows; none for a line a learner typed. */
 export const viewProgression = (view: ProgressionsView): LibraryProgression | undefined =>
   libraryProgression(view.p, keyFromParam(view.key).minor)
 
-/**
- * A view changed. A key turned minor or major shows the library's progression in that mode's line,
- * where it has one (the jazz cadence's ii°–V–i, and back), at the chord size shown; any other line
- * stays as it is written (ADR 0112). A church mode chosen stands on the major or minor key of the
- * tonic its 3rd says (Dorian on minor); the key turned to the other leaves the mode.
- */
 export function changedView(
   view: ProgressionsView,
   change: Partial<ProgressionsView>,
@@ -93,11 +70,6 @@ export function changedView(
     : next
 }
 
-/**
- * A view with a library progression chosen: its line in the key's mode where it has one, else in the
- * key of the same tonic and the mode it has (respelled only where no signature writes that key), at
- * its chord size where it has one, in its church mode where it is heard in one.
- */
 export function chosenView(
   view: ProgressionsView,
   progression: LibraryProgression,
@@ -113,17 +85,11 @@ export function chosenView(
   }
 }
 
-/** A view read in its key's own major or minor. */
 function withoutMode(view: ProgressionsView): ProgressionsView {
   const { mode: _mode, ...rest } = view
   return rest
 }
 
-/**
- * What the Player opens on: the progression, its key, the hand's position (always named, so the
- * Player plays what the row showed, not a position kept from before), and its chord size and pattern
- * where they are not the Player's own.
- */
 export interface InPlayer {
   readonly p: string
   readonly key: KeyParam
@@ -133,10 +99,6 @@ export interface InPlayer {
   readonly nearest?: boolean
 }
 
-/**
- * The Player's search for the view shown: the chords it plays, read in its mode and lead-ins written
- * out, with the pattern the library's progression is practised in, its hand where the row's stands.
- */
 export function playerSearch(view: ProgressionsView, settings: ProgressionsSettings): InPlayer {
   const pattern = viewProgression(view)?.pattern
   return {
@@ -148,28 +110,18 @@ export function playerSearch(view: ProgressionsView, settings: ProgressionsSetti
   }
 }
 
-/**
- * A library's or the learner's own progression's URL (R30-4): the key it is shown in, its chord size
- * (its own where left out) and what leads into each chord.
- */
 export interface ProgressionSearch {
   readonly key: KeyParam
   readonly size?: ChordSize
   readonly lead?: LeadIn
 }
 
-/** A progression's URL as a view, its line yet to be written in. */
 const baseView = ({ size: _size, ...search }: ProgressionSearch): ProgressionsView => ({
   ...search,
   p: '',
   size: 'triads',
 })
 
-/**
- * What a library progression's page shows for its URL: its line in the key's mode where it has one,
- * else in the key of the same tonic and the mode it has; at the chord size the URL names, else its
- * own; in its church mode where it is heard in one (`chosenView`).
- */
 export function libraryView(
   search: ProgressionSearch,
   progression: LibraryProgression,
@@ -178,17 +130,12 @@ export function libraryView(
   return search.size ? { ...view, size: search.size } : view
 }
 
-/** A progression the learner keeps, as its page reads it: its line, the mode it is read in. */
 export interface KeptLine {
   readonly line: string
   readonly minor: boolean
   readonly mode?: ChurchMode
 }
 
-/**
- * What the learner's own progression's page shows for its URL: its line in a key of the mode it was
- * typed in, on the URL's tonic, read in its church mode where it has one.
- */
 export function keptView(search: ProgressionSearch, kept: KeptLine): ProgressionsView {
   const { tonic, minor } = keyFromParam(search.key)
   return {
@@ -200,7 +147,6 @@ export function keptView(search: ProgressionSearch, kept: KeptLine): Progression
   }
 }
 
-/** The URL of a progression's page for the view it changed to: all but its line and mode. */
 export const progressionSearch = ({ key, size, lead }: ProgressionsView): ProgressionSearch => ({
   key,
   size,

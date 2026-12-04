@@ -3,7 +3,6 @@ import type { Lesson } from '@/entities/lesson'
 
 const G_MINOR = { tonic: note('G'), minor: true }
 
-/** Gorshkov's lesson 5, «Мелодическая фигурация»: a line of the accompaniment's own, on «Опять метель». */
 const melodicFiguration: Lesson = {
   id: 'melodic-figuration',
   after: ['thinking-in-degrees', 'chord-pulse'],

@@ -21,7 +21,6 @@ type Listed =
   | { readonly state: 'failed'; readonly offline: boolean }
   | { readonly state: 'ready'; readonly versions: readonly KeptVersion[] }
 
-/** The versions of a song's original kept, the newest first, each but the newest to restore. */
 export function VersionsDialog({
   open,
   onOpenChange,

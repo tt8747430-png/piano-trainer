@@ -20,7 +20,6 @@ import rhythmBasics from './rhythm-basics'
 import sevenTypes from './seven-types'
 import theSustainPedal from './the-sustain-pedal'
 
-/** Every course, shelf by shelf in the order Courses lists them (ADR 0053). */
 export const COURSES: readonly Course[] = [
   introductionToThePiano,
   playingWithBothHands,

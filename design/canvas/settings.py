@@ -1,14 +1,7 @@
-# R49: Settings with every page drawn and working : the Account with Editorial access,
-# Sync, Sign out and Delete account; Edit profile, Change password, Privacy; General; Storage and backup; On-screen
-# piano; MIDI keyboard with its log and timing; Selection toolbar; Swipe actions; User guide; Report a problem; About.
-# Exact labels from src/shared/i18n/locales/en. Rebuilds the Settings boards drawn by places.py.
-# Exec'd by build.py after course.py.
-
 EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>'
 GREEN = '#44684A'
 
 def S9CAPS(t, tip=''):
-    """A group's heading; with tip, an ⓘ that opens the explanation in place (no line under a control)."""
     if not tip:
         return CAPS(t)
     return f'<div style="position: relative; display: flex; align-items: center; justify-content: space-between; min-height: 28px; padding-right: 12px">{CAPS(t)}' + INFOB(f'About {t}', f'tip_{tip}', f'tipOn_{tip}') + '</div>'
@@ -28,11 +21,6 @@ DOT = lambda c: f'<span style="flex: none; width: 8px; height: 8px; border-radiu
 BOXG = lambda *rows: '<div style="border-radius: 14px; background: ' + SHEET + '; box-shadow: 0 0 0 1px ' + LINE + '; overflow: hidden">' + ''.join(f'<div style="box-shadow: inset 0 {"-1px" if i < len(rows) - 1 else "0"} 0 {FILL}">{r}</div>' for i, r in enumerate(rows)) + '</div>'
 REDBTN = lambda label, act: GROUP(('action', label, act, RED), bg=SHEET)
 
-# ── Account ──
-# owner, 2026-11-18: "refactor the account settings and also refactor all the settings": the Account in the shape every
-# settings page now has (THINGHEAD, edit.py): who it is at the head, then groups each under its heading, by how often they
-# are wanted: the profile, sign-in and security, Sync, then editorial access (editors only, rare), Sign out, and the loss
-# of the whole account alone at the foot. No row is a link with a second link inside it ("Edit profile" was both).
 ACC_IN = (THINGHEAD(AVA(64, 28), '{{name}}', 'ana@example.com')
           + SEC(CAPS('Profile'), GROUP(('link', 'Edit profile', '', 'go_Edit_profile'), ('link', 'Privacy', '{{privV}}', 'go_Privacy'), bg=SHEET))
           + SEC(CAPS('Sign-in and security'), GROUP(('link', 'Email', 'ana@example.com', 'go_Email'), ('link', 'Change password', '', 'go_Change_password'), bg=SHEET))
@@ -61,9 +49,6 @@ P_EDITPROFILE = (f'<div style="display: flex; flex-direction: column; align-item
                  + FIELD('Name', 'Ana Popescu', kb='name') + FIELD('Username', 'ana', kb='username', note='Available', noteC=GREEN)
                  + f'<label style="display: flex; flex-direction: column; gap: 8px"><span style="margin: 0 16px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: {SOFT}">Bio</span><textarea aria-label="Bio" rows="3" style="border: 0; border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; padding: 12px 16px; font: inherit; font-size: 16px; line-height: 1.45; color: {INK}; resize: none; outline: none">Church pianist, learning jazz voicings.</textarea><span style="align-self: flex-end; margin: 0 16px; font-size: 13px; color: {SOFT}; font-variant-numeric: tabular-nums">38 of 160</span></label>'
                  + f'<div style="display: flex; margin-top: 8px">{BTN("{{saveT}}", "saveProfile", "", "primary", 50)}</div>')
-# Email's one home (owner, 2026-11-18, "refactor all the settings"): it was shown on Account and changed inside Edit
-# profile; it is how the learner signs in, so it sits under Sign-in and security and opens its own page, as Apple's
-# Sign-In & Security › Email.
 P_EMAIL = (GROUP(('val', 'Current email', 'ana@example.com'), bg=SHEET) + FIELD('New email', '', kb='email')
            + f'<div style="display: flex; margin-top: 8px">{BTN("Send confirmation link", "sendLink", "", "primary", 50)}</div>'
            + f'<sc-if value="{{{{linkSent}}}}" hint-placeholder-val="{{{{false}}}}">{FOOT("Check your inbox: the new address takes effect once you confirm it.")}</sc-if>')
@@ -77,11 +62,7 @@ UPDSEC = SEC(CAPS('Software update'), GROUP(('raw', f'<div style="min-height: 48
                                             ('action', '{{updBtn}}', 'updGo'), bg=SHEET))
 P_GENERAL = THEMES + SEC(S9CAPS('Computer keyboard', 'ckb'), TIPCARD('ckb', 'The letter keys play the on-screen piano. Z and X shift the octave · Space holds the sustain pedal.'), GROUP(('toggle', 'Play with computer keyboard', 'ckbOn', 'ckbT'), ('link', 'Keyboard shortcuts', '', 'go_Keyboard_shortcuts'), bg=SHEET))
 
-# ── Storage and backup ──
 BAR = lambda w, c=GREEN: f'<span style="display: block; height: 8px; border-radius: 4px; background: {FILL}; overflow: hidden"><span style="display: block; width: {w}; height: 8px; border-radius: 4px; background: {c}"></span></span>'
-# Storage in the shape every settings page has (owner, 2026-11-18, "refactor all the settings"): what is kept here,
-# then the backup (the way to keep it safe), then the piano's sound; the two losses together at the foot, apart, never
-# a red row inside the download's group. One card per group: the toggle was a card inside the usage card.
 P_STORAGE = (SEC(S9CAPS('Device storage', 'store'), TIPCARD('store', 'This browser manages storage itself. Install the app or save a backup to keep your data safe.'),
                  GROUP(('raw', f'<div style="display: flex; flex-direction: column; gap: 8px; padding: 16px"><span style="font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums">48 MB used on this device</span>{BAR("38%", "#5B8DB8")}<span style="display: flex; gap: 16px; font-size: 13px; color: {SOFT}"><span style="display: flex; align-items: center; gap: 8px">{DOT("#5B8DB8")}Songs and recordings 18 MB</span><span style="display: flex; align-items: center; gap: 8px">{DOT(GREEN)}Piano 30 MB</span></span></div>'), ('toggle', 'Protect from clearing', 'protOn', 'protT'), bg=SHEET))
              + SEC(CAPS('Backup'), GROUP(('action', 'Save a backup', 'saveBackup'), ('action', 'Restore from a file', 'askRestore'), bg=SHEET))
@@ -91,27 +72,19 @@ P_STORAGE = (SEC(S9CAPS('Device storage', 'store'), TIPCARD('store', 'This brows
 SHORTBODY = BOXG(*[f'<div style="min-height: 48px; display: flex; align-items: center; gap: 12px; padding: 6px 16px"><span style="flex: 1; font-size: 16px">{a}</span><span style="display: flex; gap: 4px">' + ''.join(f'<kbd style="min-width: 28px; height: 28px; padding: 0 8px; box-sizing: border-box; border-radius: 4px; background: {FILL}; box-shadow: inset 0 -1px 0 {LINE}; font: inherit; font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center">{k}</kbd>' for k in ks) + '</span></div>'
                    for a, ks in [('Play the white keys', ['A', 'S', 'D', 'F', '…']), ('Play the black keys', ['W', 'E', 'T', 'Y', 'U']), ('Octave down', ['Z']), ('Octave up', ['X']), ('Hold the sustain pedal', ['Space'])]])
 
-# ── MIDI keyboard, its log and timing ──
 DEV = (f'<div style="min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 8px 16px"><span style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: {SAGE}; color: #44684A; display: flex; align-items: center; justify-content: center">{ICON(KEYSI, 20)}</span>'
        f'<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Roland FP-30X</span><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: {SOFT}">{DOT(GREEN)}Keys · Speaker</span></span></div>')
 DEV2 = f'<div style="min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 6px 16px"><span style="flex: 1; font-size: 16px; color: {SOFT}">Yamaha P-125</span><span style="font-size: 15px; color: {SOFT}">Not connected</span></div>'
 BTSTEPS = ''.join(f'<li style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: none; width: 28px; height: 28px; border-radius: 14px; background: {FILL}; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">{i + 1}</span><span style="font-size: 15px; line-height: 1.45; padding-top: 3px"><b>{h}</b> {t}</span></li>'
                   for i, (h, t) in enumerate([('Power.', 'Turn the keyboard on and put it in pairing mode (see its manual).'), ('Mac.', 'Audio MIDI Setup › Window › Show MIDI Studio › Bluetooth, then Connect.'), ('Windows.', 'Settings › Bluetooth and devices › Add device.'), ('Android.', 'Chrome finds it by itself: press a key once paired.'), ('iPhone and iPad.', 'Safari cannot reach Bluetooth MIDI; use a USB adapter.'), ('Back here.', 'Press a key: the device appears under Connected devices.')]))
 BTBODY = f'<ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 16px">{BTSTEPS}</ol>'
-# MIDI keyboard, the settings a learner at a piano needs and no more (owner, 2026-11-26: "remove all the unneeded midi
-# settings"): the keyboard listened to, Sound from the app (off: a digital piano sounds itself), and how to pair one by
-# Bluetooth; the same two the Player's and editor's MIDI popover holds. MIDI output, octave shift, touch, pedal,
-# Calibrate timing and the MIDI log are gone (Flat's MIDI Settings: the input's device and None, nothing else)
 P_MIDI = (SEC(S9CAPS('Keyboard', 'dev'), TIPCARD('dev', 'Any MIDI keyboard works: plug it in by USB, or pair it by Bluetooth, then press a key.'), BOXG(DEV, DEV2))
           + SEC(CAPS('Sound'), GROUP(('toggle', 'Sound from the app', 'mplayOn', 'mplayT'), bg=SHEET))
           + SEC(CAPS('Bluetooth'), GROUP(('link', 'Connect a Bluetooth MIDI keyboard', '', 'openBt'), bg=SHEET)))
-# ── Selection toolbar and Swipe actions ──
 ACTIC = {'Edit': PENCIL, 'Favourite': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></svg>',
          'Move': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg>',
          'Export': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 15v5h14v-5"></path></svg>',
          'Archive': ICON(ARCHIVE, 18), 'Delete': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>'}
-# One selection act (owner, 2026-11-17: "make the toolbar icons not just text. the selection toolbar"): its glyph over
-# its word, on every selection bar and on Settings' preview of it, so an icon never stands without its name
 RESTOREI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>'
 SELACT = lambda label, act, ic, color=INK: (f'<button type="button" onClick="{{{{{act}}}}}" style="flex: 1; min-width: 0; height: 52px; border: 0; border-radius: 26px; background: transparent; color: {color}; font: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">'
     + ic.replace('width="18" height="18"', 'width="20" height="20"') + f'<span style="font-size: 12px; font-weight: 600; white-space: nowrap">{label}</span></button>')
@@ -132,7 +105,6 @@ P_SWIPE = (f'<div style="display: grid">{SEGC("swKind", 44, 14)}</div>' + SWPREV
            + SEC(S9CAPS('Trailing swipe (left)', 'swp'), TIPCARD('swp', 'Archive and Delete happen at once, with Undo in the toast.'), f'<div data-group style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden"><button type="button" onClick="{{{{pickL1}}}}" style="width: 100%; min-height: 52px; border: 0; background: transparent; box-shadow: inset 0 -1px 0 {FILL}; color: {INK}; font: inherit; text-align: left; display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 16px"><span style="flex: 1; font-size: 16px">First</span><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; background-color: {SOFT}; -webkit-mask: {{{{swL1I}}}} center / 18px 18px no-repeat; mask: {{{{swL1I}}}} center / 18px 18px no-repeat"></span><span style="font-size: 16px; color: {SOFT}">{{{{swL1}}}}</span><span style="color: {SOFT}; display: flex">{CHEV_R}</span></button><button type="button" onClick="{{{{pickL2}}}}" style="width: 100%; min-height: 52px; border: 0; background: transparent; box-shadow: inset 0 -1px 0 {FILL}; color: {INK}; font: inherit; text-align: left; display: flex; align-items: center; gap: 12px; padding: 6px 12px 6px 16px"><span style="flex: 1; font-size: 16px">Second</span><span aria-hidden="true" style="flex: none; width: 18px; height: 18px; background-color: {SOFT}; -webkit-mask: {{{{swL2I}}}} center / 18px 18px no-repeat; mask: {{{{swL2I}}}} center / 18px 18px no-repeat"></span><span style="font-size: 16px; color: {SOFT}">{{{{swL2}}}}</span><span style="color: {SOFT}; display: flex">{CHEV_R}</span></button></div>'))
 SWPICK = f'<div role="radiogroup" style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden"><sc-for list="{{{{swOpts}}}}" as="o" hint-placeholder-count="5"><button type="button" role="radio" aria-checked="{{{{o.on}}}}" onClick="{{{{o.pick}}}}" style="width: 100%; min-height: 52px; border: 0; background: transparent; box-shadow: inset 0 -1px 0 {FILL}; color: {INK}; font: inherit; font-size: 16px; text-align: left; display: flex; align-items: center; gap: 12px; padding: 6px 16px"><span aria-hidden="true" style="flex: none; width: 20px; height: 20px; background-color: {INK}; -webkit-mask: {{{{o.ic}}}} center / 20px 20px no-repeat; mask: {{{{o.ic}}}} center / 20px 20px no-repeat"></span><span style="flex: 1">{{{{o.l}}}}</span><sc-if value="{{{{o.on}}}}" hint-placeholder-val="{{{{false}}}}">{CHECK}</sc-if></button></sc-for></div>'
 
-# ── User guide, Report a problem, About ──
 GUIDE = [('Organise your library', ['Songs holds your library: folders first, then songs. Search finds a song by title; Filters narrow the list by key, level or favourites.', 'New folder groups songs. Folders can contain folders of their own.', 'Select, or a long press on a row, chooses several songs at once.', 'Move to… places the selected songs in a folder. Undo in the message reverses it.', 'Archive puts songs away without deleting them. The Archive button at the top of Songs restores them.', 'The heart marks a song as a favourite.']),
          ('Play a song', ['View sets how the music is shown: sheet music, chords over lyrics, chord diagrams or a chord grid.', 'Transpose shifts the song up or down by semitones. Reset restores the original key.', 'Simplify plays each chord as a plain major or minor triad.', 'Sound holds the count-in, the metronome and each part’s volume.', 'Loop repeats a passage. Select it with Shift and a click, or hold a note and drag.', 'In the tempo menu, Wait mode pauses until you play each note.']),
          ('Learn a song', ['A song’s page shows its key, time signature, tempo, chords and sections.', 'A section’s page holds its lessons: its chords, its chord changes and its patterns.', 'A lesson opens the Player looping its bars. Play them through in Wait mode to complete it.', 'Learned marks a song once you know it.']),
@@ -151,9 +123,6 @@ P_ABOUT = (f'<div style="display: flex; align-items: center; gap: 16px; padding:
            + SEC(CAPS('Legal'), GROUP(('link', 'Privacy Policy', '', 'Legal.dc.html'), ('link', 'Terms of Service', '', 'Legal.dc.html'), bg=SHEET))
            + SEC(CAPS('Acknowledgements'), GROUP(*[('val', a, b) for a, b in [('Music engraving', 'Verovio'), ('The 3D piano', 'three.js'), ('The hands at the keys', 'WebXR generic hand'), ('Piano samples', 'Salamander Grand Piano'), ('Offline piano samples', 'Splendid Grand Piano'), ('Drum samples', 'Virtuosity Drums'), ('Electric bass samples', 'Growlybass'), ('Double bass samples', 'Meatbass'), ('Text and music fonts', 'Noto'), ('The method the lessons follow', '«Боже, спасибо»'), ('The Studies', 'Public domain')]], bg=SHEET)))
 
-# Page layouts (owner, 2026-11-18: "the layout should also be saved and resetable in the app setitngs for teh individual
-# page or for the whole app"): each page whose panels the learner moved is listed with Reset; Reset every page puts all
-# back, with Undo in its toast (a loss that can be undone happens at once). A page saves its layout as it changes.
 _LAYROW = lambda name, cond, t, act: ('raw', f'<div style="min-height: 56px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 16px"><span style="flex: 1; font-size: 16px">{name}</span><span style="font-size: 15px; color: {SOFT}">{{{{{t}}}}}</span><sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{true}}}}"><button type="button" onClick="{{{{{act}}}}}" style="height: 44px; padding: 0 12px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 16px; font-weight: 600">Reset</button></sc-if></div>')
 P_LAYOUTS = (SEC(CAPS('Changed by you'), GROUP(_LAYROW('Chord player', 'layCP', 'layCPT', 'resetCPLay'), bg=SHEET))
              + SEC(GROUP(('action', 'Reset every page', 'resetAllLay'), bg=SHEET)))
@@ -162,8 +131,6 @@ PAGES = [('Account', P_ACCOUNT), ('Edit profile', P_EDITPROFILE), ('Email', P_EM
          ('MIDI keyboard', P_MIDI), ('Selection toolbar', P_TOOLBAR), ('Page layouts', P_LAYOUTS), ('Keyboard shortcuts', SHORTBODY), ('Swipe actions', P_SWIPE), ('User guide', P_GUIDE), ('Report a problem', P_REPORT), ('About', P_ABOUT)]
 SLUG = lambda p: p.replace(' ', '_').replace('-', '_')
 PARENT = {'Page layouts': 'General', 'Keyboard shortcuts': 'General', 'Edit profile': 'Account', 'Email': 'Account', 'Change password': 'Account', 'Privacy': 'Account'}
-# On a laptop Appearance is claude.ai's: a section of rows, Theme with its three small screens and Language with two
-# choices, each at the row's end (owner, 2026-11-17, claude.ai's Settings › General › Appearance).
 _THUMB = (f'<sc-for list="{{{{themes}}}}" as="t" hint-placeholder-count="3"><button type="button" role="radio" aria-checked="{{{{t.on}}}}" onClick="{{{{t.pick}}}}" style="border: 0; background: transparent; padding: 0; font: inherit; color: {INK}; display: flex; flex-direction: column; align-items: center; gap: 8px">'
           f'<span style="width: 80px; height: 56px; border-radius: 10px; box-shadow: {{{{t.ring}}}}; overflow: hidden; display: flex; flex-direction: column; background: linear-gradient(135deg, {{{{t.top}}}} 50%, {{{{t.bot}}}} 50%)"><span style="margin: 7px 7px 0; height: 5px; width: 50%; border-radius: 3px; background: #B4AAA0"></span><span style="margin: 5px 7px 0; flex: 1; border-radius: 5px; background: {{{{t.card}}}}; opacity: .9"></span><span style="margin: 5px 7px 7px; height: 7px; border-radius: 4px; background: {ACCENT}"></span></span>'
           f'<span style="font-size: 13px; font-weight: 600">{{{{t.t}}}}</span></button></sc-for>')
@@ -171,17 +138,13 @@ LTHEME = (f'<section style="display: flex; flex-direction: column; gap: 8px"><di
           f'<div style="min-height: 56px; display: flex; align-items: center; gap: 16px; padding: 12px 0"><span style="flex: 1; font-size: 16px">Theme</span><div role="radiogroup" aria-label="Theme" style="display: flex; gap: 12px">{_THUMB}</div></div></div></section>')
 LLANG = (f'<section style="display: flex; flex-direction: column; gap: 8px">{CAPS("Language")}<div data-group>'
          f'<div style="min-height: 56px; display: flex; align-items: center; gap: 16px; padding: 8px 0"><span style="flex: 1; font-size: 16px">App language</span><div style="flex: none; width: 240px">{SEGC("langSeg", 44, 14)}</div></div></div></section>')
-ACTIC_ALL = {**ACTIC, 'No action': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m5.7 5.7 12.6 12.6"></path></svg>'}  # No action wears the ban glyph
+ACTIC_ALL = {**ACTIC, 'No action': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m5.7 5.7 12.6 12.6"></path></svg>'}
 def PAGEBODIES(pre, lap=False):
     out = []
     for p, body in PAGES:
         b = body.replace('aspect-ratio: 0.72', 'aspect-ratio: 1.4').replace('SignIn.dc.html', 'SignInLaptop.dc.html').replace('Legal.dc.html', 'LegalLaptop.dc.html') if lap else body
-        # Apple's places: General holds Software update, Language and the keyboard; Appearance the theme alone; About only the app's facts
         _th, _lg = THEMES[:THEMES.index('<section', 1)], THEMES[THEMES.index('<section', 1):]
-        # owner, 2026-11-18, "refactor all the settings": by how often each is wanted, Language first and Software update,
-        # the rarest, last; on a phone Language is one segmented row as Touch and Pedal, not two 56-tall boxes
         if p == 'General': b = (LLANG + body[len(THEMES):] if lap else SEC(GROUP(('seg', 'Language', 'langSeg'), bg=SHEET))) + LAYSEC + UPDSEC
-        # its bar already names it Appearance: the column heads with the three screens, no caps head saying it again
         if p == 'Appearance': b = LTHEME if lap else _th.replace(CAPS('Appearance'), '', 1)
         if lap: b = b.replace('<div style="border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px #DAD1C8', '<div data-group style="border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px #DAD1C8').replace('<div role="radiogroup" style="border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px #DAD1C8', '<div data-group role="radiogroup" style="border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px #DAD1C8')
         out.append(f'<sc-if value="{{{{{pre}{SLUG(p)}}}}}" hint-placeholder-val="{{{{{"true" if (lap and p == "General") else "false"}}}}}">{b}</sc-if>')
@@ -256,7 +219,6 @@ SETTINGS_JS = js('const GROUPS = ' + json.dumps(SETGROUPS, ensure_ascii=False) +
     return { ...common(st, set), ...v, groups: rows(false), groupsL: rows(true), isList: !page, isPage: !!page, pageT: page || '', lapT: cur, lapBack: !!PARENT[cur], lapBackT: PARENT[cur] || '',
       back: () => S({ page: PARENT[page] || null, tip: null }), themes, langSeg: seg(['English', 'Русский'], lang, (l) => S({ lang: l })), closeSheet: () => S({ sheet: null }), exitPrev: () => S({ prev: false }) };''')
 
-# the account card at the top of the list: signed in, or a guest's Sign in
 ACCT2 = (f'<sc-if value="{{{{signedIn}}}}" hint-placeholder-val="{{{{true}}}}"><button type="button" onClick="{{{{go_Account}}}}" style="width: 100%; border: 0; display: flex; align-items: center; gap: 16px; padding: 12px 12px 12px 16px; border-radius: 14px; background: {{{{acctBg}}}}; box-shadow: 0 0 0 1px {LINE}; color: {INK}; font: inherit; text-align: left">{AVA(52, 24)}'
          f'<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">{{{{name}}}}</span><span style="font-size: 14px; color: {SOFT}">ana@example.com</span><span style="font-size: 13px; color: {GREEN}; display: flex; align-items: center; gap: 4px">{DOT("{{syncDot}}")}{{{{syncLine}}}}</span></span><span style="color: {SOFT}; display: flex">{CHEV_R}</span></button></sc-if>'
          f'<sc-if value="{{{{signedOut}}}}" hint-placeholder-val="{{{{false}}}}"><a href="SignIn.dc.html" style="display: flex; align-items: center; gap: 16px; padding: 12px 12px 12px 16px; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; color: {INK}; text-decoration: none"><span style="flex: none; width: 52px; height: 52px; border-radius: 26px; background: {FILL}; display: flex; align-items: center; justify-content: center; color: {SOFT}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span>'
@@ -282,9 +244,6 @@ s9ph = (f'<sc-if value="{{{{isList}}}}" hint-placeholder-val="{{{{true}}}}">{TOP
         f'<sc-if value="{{{{isPage}}}}" hint-placeholder-val="{{{{false}}}}">{TOP("", "{{pageT}}", "", "Back", IB("Back", CHEV_L, "back"))}'
         f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 48px; display: flex; flex-direction: column; gap: 16px">{PAGEBODIES("p_")}</main></sc-if>'
         + PREVPILL('left: 50%; transform: translateX(-50%); bottom: 36px; white-space: nowrap') + S9TOAST + S9ASKS)
-# The laptop's Settings as Claude's (owner, 2026-11-17: "the settings are still not"): the nav a plain list, no cards and
-# no coloured tiles: each place a 40 row with its glyph in Soft Ink, the open one on the sand wash; the account a plain
-# row; the pane beside it, left-aligned on the nav's top line, its title level with Settings.
 LNAVROW = (f'<button type="button" onClick="{{{{r.open}}}}" style="width: 100%; height: 40px; border: 0; border-radius: 10px; background: {{{{r.bg}}}}; color: {INK}; font: inherit; text-align: left; display: flex; align-items: center; gap: 12px; padding: 0 12px">'
            f'<span aria-hidden="true" style="flex: none; width: 18px; height: 18px; background-color: {SOFT}; -webkit-mask: {{{{r.ic}}}} center / 18px 18px no-repeat; mask: {{{{r.ic}}}} center / 18px 18px no-repeat"></span><span style="flex: 1; font-size: 15px; font-weight: {{{{r.fw}}}}">{{{{r.l}}}}</span></button>')
 LNAV = (f'<sc-for list="{{{{groupsL}}}}" as="g" hint-placeholder-count="4"><section style="display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; padding: 0 12px 4px; font-size: 13px; font-weight: 600; color: {SOFT}">{{{{g.h}}}}</h3>'
@@ -297,11 +256,6 @@ assert LACCT.count('box-shadow: 0 0 0 1px') == 0, LACCT.count('box-shadow: 0 0 0
 LADMIN = (f'<sc-if value="{{{{admin}}}}" hint-placeholder-val="{{{{true}}}}"><a href="AdminLaptop.dc.html" style="height: 40px; border-radius: 10px; color: {INK}; text-decoration: none; display: flex; align-items: center; gap: 12px; padding: 0 12px">'
           f'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="{SOFT}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1.2 1.2 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"></path></svg>'
           f'<span style="flex: 1; font-size: 15px">Administration</span><span style="font-size: 13px; color: {SOFT}">2 reports</span></a></sc-if>')
-# The laptop's Settings as claude.ai's (owner, 2026-11-17: "make all the settings like the claude.ai does with all the
-# settings in the popup like this"): a dialog over the page it was opened from, the page dimmed behind; its bar the word
-# Settings and a close ×; on the left a search field and the places in groups, the open one on the sand wash; on the
-# right the place's sections, each a heading and plain rows (the name, its value or control at the row's end) parted by
-# hairlines, no cards and no capitals.
 LSEARCH = (SEARCHBOX()
            + f'<input {KB["search"]} aria-label="Search settings" placeholder="Search" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; color: {INK}; outline: none"></label>')
 s9lm = (SETDLG(f'{LSEARCH}{LACCT}{LNAV}{LADMIN}',

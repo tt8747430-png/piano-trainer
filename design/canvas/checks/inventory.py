@@ -1,12 +1,7 @@
-# The canvas's inventory (owner, 2026-11-17: "first make an index of all the pages, all the popups and all the
-# components and check all of them"): every board by area, every layer each board opens (sheets, popovers, menus,
-# dialogs), and every kit component with the generators that call it. Run from canvas/: python3 checks/inventory.py
-# Writes design/specs/inventory.md and checks/inventory.json (the list the checks walk).
 import re, os, json, glob
 C = '/home/user/piano-trainer/design/canvas/'
 P = C + 'practice/project/'
 idx = open(C + 'index.py').read()
-# areas: every canvas page of index.py with its title, then the boards named on it
 areas = []
 for m in re.finditer(r"\('(\w+)', '([^']+)', \[", idx):
     areas.append((m.group(1), m.group(2), m.start()))
@@ -33,7 +28,6 @@ kind = {'dialog': 'sheet or dialog', 'alertdialog': 'question', 'menu': 'menu'}
 inv = {'boards': {}, 'components': {}}
 for b in boards:
     inv['boards'][b] = [{'role': r, 'label': l} for r, l in layers(b)]
-# components: the kit's helpers and constants a board is built from
 kits = ['calm_kit.py', 'kit.py', 'lib.py', 'keyface.py', 'calm_parts.py', 'folds.py', 'states_tool.py']
 gens = [g for g in sorted(glob.glob(C + '*.py')) if os.path.basename(g) not in kits + ['index.py']]
 for k in kits:
@@ -53,7 +47,6 @@ L.append('## Pages, by area')
 for i, (key, title, pos) in enumerate(areas):
     end = areas[i + 1][2] if i + 1 < len(areas) else len(idx)
     seg = idx[pos:end]
-    # an area names its boards directly or through a list defined above (SONGS, PLAYER, …)
     names = re.findall(r"'([A-Z]\w+)'", seg)
     for lst in re.findall(r'\b([A-Z_]{4,})\b', seg):
         m = re.search(r'^' + lst + r' = \[(.*?)\]\n', idx, re.S | re.M)

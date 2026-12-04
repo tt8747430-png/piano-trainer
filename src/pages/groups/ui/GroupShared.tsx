@@ -12,11 +12,6 @@ import { groupTile, ShareFolderSheet, useFolderShare } from '@/features/share-fo
 import type { LearnerGroup, SharedFolder } from '@/shared/api/groups'
 import { RowButton, RowLink, SettingsGroup, Sheet, SheetContent } from '@/shared/ui'
 
-/**
- * What is shared with a group (R32-C): each folder a row to its page (its picture on its paint, its
- * name, View only or Can edit, its songs, and who shared it); then Share a folder…, which lists the
- * learner's folders and opens Share with a group for the one chosen.
- */
 export function GroupShared({
   group,
   shared,
@@ -80,7 +75,6 @@ export function GroupShared({
   )
 }
 
-/** The learner's folders, one to share: each its picture on its paint and its name. */
 function ChooseFolderSheet({
   open,
   onOpenChange,

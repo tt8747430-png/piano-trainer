@@ -1,8 +1,3 @@
-# R65: the Tuner in the Practice pages' language (loop, 2026-11-14). Run from build.py after r64 (it replaces the
-# Tuner boards practice_pages.py writes). The bar of glass buttons (Back · Tuner) as the Metronome's, no gear (its one
-# setting is on the page); the note large, how far it is in words and its frequency; the needle on an arc ±50 cents
-# with the in-tune band; under it on both sizes, one group: A4 stepped in place. No floating bar:
-# the Tuner listens while the page is open. Without the microphone, the app's words and Try again.
 TOP65 = (TOP64.replace('Metronome</span>', 'Tuner</span>').replace(ROUND60("Metronome settings", COG, "openSet"), ''))
 TU65 = (TU.replace("    return { ...common(st, set), setOn:", """    const quiet = !!st.quiet && mic, pick = (o) => set(Object.assign({ cents: null, quiet: false, mic: true }, o));
     const states = [['In tune', ok && mic && !quiet, { cents: 0 }], ['18 cents sharp', cents === 18 && mic && !quiet, { cents: 18 }], ['Nothing heard', quiet, { quiet: true }], ['No microphone', !mic, { mic: false }]]
@@ -14,7 +9,6 @@ GAUGE65 = lambda w: f'<svg viewBox="0 0 320 188" width="{w}" aria-hidden="true" 
 NOTE65 = lambda s: f'<div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="font-size: {s}px; line-height: 1; font-weight: 700; color: {{{{noteC}}}}">{{{{noteT}}}}<sub style="font-size: {s // 3}px; font-weight: 600; visibility: {{{{subV}}}}">4</sub></span><span style="font-size: 18px; font-weight: 600; color: {{{{sc}}}}">{{{{state}}}}</span><span style="font-size: 15px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{hz}}}}</span></div>'
 ROWS65 = GROUP(('step', 'Reference pitch', 'a4L', 'aDn', 'aUp', 80, True), bg=SHEET)
 MICOFF65 = (f'<sc-if value="{{{{micOff}}}}" hint-placeholder-val="{{{{false}}}}"><div role="alert" style="flex: 1; padding: 40px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center">'
-            # the one empty state's shape (EMPTY, Flat's): a 72 mark in a honey rounded square, an 18 bold title, a 15 line, its way on a 48 pill
             f'<div style="display: flex; flex-direction: column; align-items: center; gap: 8px"><span style="width: 72px; height: 72px; border-radius: 18px; background: {HONEY}; color: {INK}; display: flex; align-items: center; justify-content: center">'
             '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2l20 20"></path><path d="M18.89 13.23A7 7 0 0 0 19 12v-2"></path><path d="M5 10v2a7 7 0 0 0 12 5"></path><path d="M15 9.34V5a3 3 0 0 0-5.68-1.33"></path><path d="M9 9v3a3 3 0 0 0 5.12 2.12"></path><path d="M12 19v3"></path></svg></span>'
             f'<span style="font-size: 18px; font-weight: 700; color: {INK}">No microphone</span><span style="max-width: 340px; font-size: 15px; line-height: 1.45; color: {SOFT}; text-wrap: pretty">Allow the microphone in the browser to use the tuner.</span></div>{BTN("Try again", "allow", kind="primary", grow=False, h=48)}</div></sc-if>')

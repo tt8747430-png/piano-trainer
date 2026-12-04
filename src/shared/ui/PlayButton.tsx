@@ -3,11 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { Button } from './primitives/button'
 
-/**
- * An example's Play as a round icon (or the picture of what it plays), named by what it plays, and
- * Stop behind its square while that sounds: beside a staff or a row, it says no more than its picture.
- * A filled circle on the paper, no ring (the boards' example Play on `FILL`).
- */
 export function PlayButton({
   label,
   icon: Icon = Play,
@@ -16,7 +11,6 @@ export function PlayButton({
   className,
 }: {
   label: string
-  /** What it plays, drawn: Play by default, an interval's way. */
   icon?: LucideIcon
   playing: boolean
   onClick: () => void

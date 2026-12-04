@@ -36,7 +36,6 @@ import { spanOf } from './span-of'
 
 const DROP_ANIMATION = { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
 
-/** Only what the thing in hand may land among, the one under the pointer first (memory-palaces'). */
 const scoped: CollisionDetection = (args) => {
   const active = readArrangeId(args.active.id)
   const within = {
@@ -50,12 +49,6 @@ const scoped: CollisionDetection = (args) => {
   return under.length > 0 ? under : closestCenter(within)
 }
 
-/**
- * A library in Edit (R32, Songs' Select and Apple's lists): each place (a book, a style, the
- * learner's folder, a hidden one marked) with its handle and its More (Rename…, Hide or Show, and for
- * a folder of the learner's Delete folder…, asking first), its rows under it each with its handle;
- * New folder at the foot. One drag context: a place lands among places, a row within its place.
- */
 export function ArrangeList({
   kind,
   places,
@@ -67,7 +60,6 @@ export function ArrangeList({
   places: readonly ArrangedPlace[]
   items: readonly LibraryItem[]
   onSheet: (sheet: ArrangeSheet) => void
-  /** On a laptop: the table's columns, so Edit arranges the table as it reads. */
   table?: { levels: boolean; columns: TableColumns } | undefined
 }) {
   const { t } = useTranslation('practice')
@@ -177,7 +169,6 @@ export function ArrangeList({
   )
 }
 
-/** A row in hand, drawn as itself, lifted. */
 function EditRowFace({ item }: { item: LibraryItem }) {
   const { picture } = item
   return (

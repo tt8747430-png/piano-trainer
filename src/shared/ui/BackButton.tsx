@@ -3,11 +3,6 @@ import { useTranslation } from 'react-i18next'
 import { useUp } from '@/shared/lib'
 import { RoundButton } from './RoundButton'
 
-/**
- * A screen's Back (R23's ‹): up to the screen's parent (`useUp`, rule 26), never back through the
- * history; or, where the screen says, its own way up (`onClick`: a folder to the folder it is in),
- * named for where it goes (`label`).
- */
 export function BackButton({
   label,
   onClick,
@@ -15,7 +10,6 @@ export function BackButton({
 }: {
   label?: string
   onClick?: () => void
-  /** An X named Close, for a page that is a step aside rather than a level down (Sign in). */
   close?: boolean
 }) {
   const { t } = useTranslation('common')

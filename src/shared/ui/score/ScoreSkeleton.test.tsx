@@ -7,7 +7,6 @@ describe('ScoreSkeleton (A34)', () => {
     const { container } = render(
       <ScoreSkeleton systems={3} staves={2} scale={1.5} bars={{ at: 12, of: 48 }} />,
     )
-    // Three systems of two staves, five lines each.
     expect(container.querySelectorAll('line')).toHaveLength(3 * 2 * 5)
     expect(screen.getByText('Bar 12 of 48')).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('Loading the music')

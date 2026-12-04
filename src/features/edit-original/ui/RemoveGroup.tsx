@@ -5,11 +5,6 @@ import type { NetResult } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { ConfirmDialog, DangerGroup, DangerRow, say } from '@/shared/ui'
 
-/**
- * An item made in the app, deleted for good (round 28, R29 B6): its Settings page's last group, asked
- * first (typed where learners have it). Unpublish is its Publish page's. One of the app's own lessons
- * or courses has none: it ships with the app, and leaves its level or shelf in Learn's Edit mode.
- */
 export function RemoveGroup({
   kind,
   id,
@@ -18,9 +13,7 @@ export function RemoveGroup({
 }: {
   kind: ContentKind
   id: string
-  /** The item's name, in its dialogs. */
   title: string
-  /** Where the editor goes once it is deleted. */
   onDeleted: () => void
 }) {
   const { t } = useTranslation('editor')
@@ -56,7 +49,6 @@ export function RemoveGroup({
         body={t('remove.deleteBody')}
         action={t('remove.delete')}
         cancel={t('original.cancel')}
-        // Deleting what learners have is typed first (R17).
         typed={published ? title : undefined}
         onConfirm={() => void run(() => editing.remove(kind, id), t('remove.deleted'), onDeleted)}
       />

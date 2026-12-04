@@ -50,7 +50,6 @@ describe('the sheet’s lines as written', () => {
 
   it('keeps a line whose music is the same but stands later in the piece apart from it', () => {
     const sheetsOf = createLineSheets()
-    // The first line's tempo sets it apart: the second and third are the same music.
     const [, second, third] = sheetsOf(
       readDraft({
         ...music,
@@ -108,7 +107,6 @@ describe('the sheet’s lines as written', () => {
     expect(short?.score.measures.map((measure) => [measure.time, measure.ticks])).toEqual([
       [{ count: 2, unit: 4 }, 2 * B],
     ])
-    // Its 2/4 printed at the end of the line before, and the 4/4 after it again.
     expect(first?.next?.time).toEqual({ count: 2, unit: 4 })
     expect(last?.timeBefore).toEqual({ count: 2, unit: 4 })
     expect(last?.score.measures[0]?.time).toEqual({ count: 4, unit: 4 })

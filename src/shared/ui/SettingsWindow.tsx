@@ -7,12 +7,6 @@ import { Sheet, SheetContent } from './Sheet'
 import { WindowHeader } from './WindowHeader'
 import { useClearsToast } from './use-clears-toast'
 
-/**
- * A thing's Settings over its page, never a page of its own (the SongSettings boards' SETWIN): on a
- * laptop the app Settings' window, 720 wide and one height, centred on the window, 22 round, the page dimmed
- * behind, its bar the title (Back before it on a page inside) and a close ×, its one column scrolling
- * under the bar; on a phone a tall sheet with Back and Done. The address stays the page's own.
- */
 export function SettingsWindow({
   open,
   onOpenChange,
@@ -24,9 +18,7 @@ export function SettingsWindow({
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
-  /** A page inside the window (Publish, Export): Back to Settings, before the title. */
   onBack?: (() => void) | undefined
-  /** Where Back goes when not to Settings (New playlist, back to Move to). */
   backTo?: string | undefined
   children: ReactNode
 }) {

@@ -1,10 +1,6 @@
 import { Slider as SliderPrimitive } from '@base-ui/react/slider'
 import { cn } from '@/shared/lib'
 
-/**
- * One number draws one thumb; an array draws a thumb per value. Children (a `SliderLabel`, the
- * value) come before the track, and the label names every thumb.
- */
 function Slider<Value extends number | readonly number[]>({
   className,
   children,

@@ -3,10 +3,6 @@ import type { ContentKind } from '@/shared/api/content'
 import { RowButton } from '@/shared/ui'
 import { useStanding } from '../model/use-standing'
 
-/**
- * An item's Publish in its Settings window (R29 B6), first of its publishing rows: it opens the
- * window's Publish page, where it stands as its value.
- */
 export function PublishRow({
   kind,
   id,
@@ -16,7 +12,6 @@ export function PublishRow({
   kind: ContentKind
   id: string
   draft: { readonly drafted: boolean; readonly opened: number }
-  /** Opens the window's Publish page. */
   onOpen: () => void
 }) {
   const { t } = useTranslation('editor')

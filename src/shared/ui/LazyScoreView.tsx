@@ -6,15 +6,8 @@ import { ScoreSkeleton } from './score/ScoreSkeleton'
 
 const ScoreView = lazy(() => loadScoreView().then((module) => ({ default: module.ScoreView })))
 
-/** How near the screen a staff starts loading: a scroll arrives at an engraved staff. */
 const NEAR = '200px'
 
-/**
- * A score engraved as the Player's is, its engraver (Verovio) loaded only when a staff is first on
- * screen, so a page that shows one keeps it out of its own chunk, and a lesson engraves only the
- * staves it reaches: until then, the staff's space. A staff outside the Player is at its own size
- * with no fingering unless it says so.
- */
 export function LazyScoreView({
   scale = 1,
   fingers = false,
@@ -39,7 +32,6 @@ export function LazyScoreView({
   }, [shown])
   const drawn = drawnStaves(props.score, props.staff, props.staves)
   const count = drawn.length
-  // Its room before it is drawn: its staves and the verses under its tune, so nothing moves as it comes.
   const space = (
     <ScoreSkeleton
       place={place}

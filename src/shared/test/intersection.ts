@@ -1,10 +1,5 @@
 import { vi } from 'vitest'
 
-/**
- * A controllable `IntersectionObserver` for jsdom, which has none and lays nothing out. With
- * `visible`, every element observed is on screen at once (or those `where` picks, as a page scrolled
- * to them); otherwise none is until `show` brings all the observed ones into view, as a scroll would.
- */
 export function stubIntersectionObserver({
   visible,
   where = () => true,
@@ -53,7 +48,6 @@ export function stubIntersectionObserver({
 
   vi.stubGlobal('IntersectionObserver', FakeObserver)
   return {
-    /** Every element observed comes into view. */
     show() {
       for (const observer of [...observers]) observer.report([...observer.elements])
     },

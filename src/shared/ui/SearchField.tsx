@@ -10,24 +10,12 @@ import {
   InputGroupInput,
 } from './primitives/input-group'
 
-/**
- * Where the box stands: on a page, in the muted fill; on a sheet of the paper's colour (the Player's
- * Pattern sheet), the card's, 40 tall; at the head of a sidebar's list (the Settings window's), 40
- * tall in the sidebar row's corner and size.
- */
 const SURFACES = {
   page: 'h-11 bg-muted dark:bg-muted',
   sheet: 'h-10 bg-card dark:bg-card',
   sidebar: 'h-10 rounded-thumb bg-muted dark:bg-muted [&_input]:text-subhead [&_svg]:size-4.5',
 } as const
 
-/**
- * A screen's search box, with a clear button while it holds text and, joined to its end, what sorts
- * what it finds (`end`); `/` puts the cursor in it (a
- * sheet's box, of no `screen`, leaves `/` to the screen's own). It holds what is typed itself: the URL it writes to catches up later, in a transition, and a box
- * that showed the URL would drop a key typed meanwhile and move the caret to the end. A value the
- * URL gets from elsewhere (Back, Show all) is shown.
- */
 export function SearchField({
   value,
   onChange,
@@ -40,23 +28,16 @@ export function SearchField({
 }: {
   value: string
   onChange: (value: string) => void
-  /** What it searches, its name and its placeholder: "Search songs". */
   label: string
-  /** The screen it is on, which the shortcuts' sheet lists its key under; none in a sheet. */
   screen?: string | undefined
-  /** A shorter placeholder where the box is narrow (the label stays its name): "Search". */
   hint?: string
-  /** What is joined to its end, after the clear button: the sort of what it searches. */
   end?: ReactNode
-  /** The cursor starts in it, on a screen that is for searching. */
   autoFocus?: boolean
   surface?: keyof typeof SURFACES
 }) {
   const { t } = useTranslation('common')
   const input = useRef<HTMLInputElement>(null)
   const [text, setText] = useState(value)
-  // The value last seen from the URL, and what was typed and not yet seen back from it, oldest first:
-  // a value coming back from typing leaves the box as it is; any other value replaces its text.
   const [synced, setSynced] = useState<{ value: string; pending: readonly string[] }>({
     value,
     pending: [],

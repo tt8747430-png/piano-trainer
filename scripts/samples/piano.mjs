@@ -1,8 +1,3 @@
-// The sampled grand (A27, R29 SND): Salamander Grand Piano V3 (Alexander Holm, Yamaha C5, CC BY 3.0),
-// 30 roots every minor third from A0 to C8 in four of its sixteen velocity layers (v4 p, v8 mp, v12 mf,
-// v16 f), cut by register (A0–B2 10 s, C3–B4 6 s, C5–C8 3 s), each root's tuning from the set's
-// retuned map (Markus Fiedler's) as cents in the manifest.
-// Run: node scripts/samples/piano.mjs <SalamanderGrandPianoV3_44.1khz16bit folder>
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { keyName, makeSet, sourceArgument } from './lib.mjs'
@@ -11,13 +6,11 @@ const source = sourceArgument(
   'node scripts/samples/piano.mjs <SalamanderGrandPianoV3_44.1khz16bit>',
 )
 
-/** Salamander's name for a root: A0, C1, D#1, F#1 … */
 const SALAMANDER = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 const salamanderName = (midi) => `${SALAMANDER[midi % 12]}${Math.floor(midi / 12) - 1}`
 
 export const ROOTS = Array.from({ length: 30 }, (_, index) => 21 + index * 3)
 
-/** Each root's tuning in cents, from the retuned map. */
 export function tunings(folder) {
   const map = readFileSync(join(folder, 'SalamanderGrandPianoV3Retuned.sfz'), 'utf8')
   const tunes = new Map()
@@ -28,7 +21,6 @@ export function tunings(folder) {
   return tunes
 }
 
-/** How long a root's file runs: the bass longest, as its strings ring longest. */
 const secondsOf = (midi) => (midi < 48 ? 10 : midi < 72 ? 6 : 3)
 
 const LAYERS = [

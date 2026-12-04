@@ -9,13 +9,8 @@ import { LazyScoreView } from '@/shared/ui'
 
 const WHOLE_BAR = 4 * TICKS_PER_BEAT
 
-/**
- * What a round shows on a staff: a note on its clef, a key's signature over a bar's rest, a chord
- * held for a bar as the keys place it, or an interval's two notes together.
- */
 function staffOf(question: StaffQuestion): { clef: StaffId | undefined; music: TimedMusic } {
   switch (question.mode) {
-    // A cadence's two chords, a bar each, on the grand staff in their key: no symbol over them.
     case 'name-cadence':
     case 'cadence-card':
       return {
@@ -93,11 +88,6 @@ function staffOf(question: StaffQuestion): { clef: StaffId | undefined; music: T
   }
 }
 
-/**
- * A round's staff: the note to play, the signature to name, the chord or interval asked. Hidden (a
- * card's other side, a round by ear before its answer), it keeps its place under a "?", so nothing
- * on the board moves when it is turned over.
- */
 export function RoundStaff({
   question,
   hidden = false,
@@ -108,7 +98,6 @@ export function RoundStaff({
   const { t } = useTranslation('music')
   const { clef, score } = useMemo(() => {
     const staff = staffOf(question)
-    // A question is one chord or note, no bar to count: the clef and the notes alone (A41).
     return { clef: staff.clef, score: notate({ ...staff.music, timeHidden: true }) }
   }, [question])
   return (

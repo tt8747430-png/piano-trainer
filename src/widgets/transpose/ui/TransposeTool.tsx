@@ -6,33 +6,21 @@ import { TRANSPOSITION_RANGE, type Key } from '@/shared/lib/music'
 import { MenuSection, SwitchRow } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** How far the music moves, signed as Chordify writes it: `+2`, `−1` with a minus sign. */
 const signed = (semitones: number): string =>
   `${semitones > 0 ? '+' : semitones < 0 ? '−' : ''}${Math.abs(semitones)}`
 
-/** What the one Transpose control is given: the key, how far it moves, and the two switches. */
 interface TransposeProps {
-  /** The key the control lands in. */
   landing: Key
-  /** How far that is, in semitones. */
   by: number
-  /** What the control says where `by` is 0: the song's key, the study's. */
   home: string
   info?: ReactNode
   onBy: (semitones: number) => void
-  /** Transpose key signature (R29 T, Dorico's and MuseScore's words): off, the signature stays. */
   signature: boolean
-  /** Transpose chord symbols: off, the symbols print as written over the moved chords. */
   chordSymbols: boolean
   onSignature: (on: boolean) => void
   onChordSymbols: (on: boolean) => void
 }
 
-/**
- * The one Transpose control (ADR 0105, 0115, R29 T), the Player's popover's and the score editor's
- * gear page's: − the key it lands in +, how far that is (or `home`, where it is not moved), Reset,
- * and the two switches both modes share; `info`, the ⓘ beside its heading.
- */
 export function TransposeFields({
   landing,
   by,

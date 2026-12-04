@@ -7,10 +7,6 @@ import { Button } from '@/shared/ui/primitives/button'
 import { logClock, logKeyName, pedalDown } from '../model/log-words'
 import { useMidiLog } from '../use-midi-devices'
 
-/**
- * What the MIDI log says of a message: a key on or off by its name, a pedal down or up, another
- * controller, a program, a pitch bend, or its bytes; then its velocity or value and its channel.
- */
 function wordsOf(message: MidiLogMessage, t: TFunction<'common'>): [string, string[]] {
   const channel =
     'channel' in message ? [t('midiSettings.log.channel', { channel: message.channel })] : []
@@ -48,7 +44,6 @@ function wordsOf(message: MidiLogMessage, t: TFunction<'common'>): [string, stri
   }
 }
 
-/** A message's row: what it is, then its velocity or value, channel and keyboard; its time at its end. */
 function LogRow({ entry }: { entry: MidiLogEntry }) {
   const { t } = useTranslation('common')
   const [main, details] = wordsOf(describeMidiData(entry.data), t)
@@ -57,7 +52,6 @@ function LogRow({ entry }: { entry: MidiLogEntry }) {
     <li className="flex items-start gap-3 py-2.5">
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">{main}</span>
-        {/* Each part whole on its line: a long line breaks between them, after their dot. */}
         <span className="block text-sm text-muted-foreground">
           {said.map((part, index) => (
             <Fragment key={index}>
@@ -76,11 +70,6 @@ function LogRow({ entry }: { entry: MidiLogEntry }) {
   )
 }
 
-/**
- * The MIDI log: the last 200 messages the MIDI devices sent, newest first, live as they come, each
- * its words, its keyboard and its time. Pause holds the list still (the messages are still kept);
- * Clear empties it. With none yet, an empty state says to play.
- */
 export function MidiLog() {
   const { t } = useTranslation('common')
   const { entries, clear } = useMidiLog()

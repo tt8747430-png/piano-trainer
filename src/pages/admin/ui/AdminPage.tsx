@@ -13,10 +13,6 @@ import {
 import { useOverview } from '../model/use-overview'
 import { waitingIn } from '../model/waiting'
 
-/**
- * The sections, one group of Settings' rows; Content reports, Error log and Drafts carry what waits
- * in them (the open reports, the week's errors, the unpublished drafts), as the Admin board.
- */
 function Sections() {
   const { t } = useTranslation('admin')
   const { loaded } = useOverview()
@@ -37,11 +33,6 @@ function Sections() {
   )
 }
 
-/**
- * Administration (ADR 0116, R32), an administrator's alone: on a phone the list of its sections, one group of Settings' 52 rows as the Admin board, each
- * pushing its page; on a laptop the sidebar lists them, so this opens the first. Anyone else is told
- * it is an administrator's; the server refuses them all the same.
- */
 export function AdminPage() {
   const { t } = useTranslation('admin')
   const { account } = useAccount()

@@ -1,5 +1,3 @@
-// A written Score as MusicXML 4.0 (partwise): what another notation app opens as the score.
-
 import {
   CLEF_FORMS,
   EXPRESSION_TEXT,
@@ -37,36 +35,21 @@ import {
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import { tag, text } from './xml'
 
-/** What a score is written with besides its music. */
 export interface MusicXmlOptions {
   readonly title?: string
-  /** Who wrote the music, and the words. */
   readonly composer?: string
   readonly lyricist?: string
   readonly arranger?: string
   readonly translator?: string
-  /** Its copyright line, written as `<rights>`. */
   readonly rights?: string
-  /** Where it comes from, written as `<source>`. */
   readonly source?: string
-  /** Each single staff's own name, top down; none prints none. */
   readonly staffNames?: readonly (string | undefined)[]
-  /** The piano's part's name, printed over its brace as the app's score prints it. */
   readonly pianoName?: string
-  /** The piano's staves kept and not printed: a lead sheet's (ADR 0114). */
   readonly pianoHidden?: boolean
-  /** Rehearsal marks over the measures they stand at: each section's heading. */
   readonly headings?: readonly { readonly measure: number; readonly text: string }[]
-  /** The measures a new line (system) starts at, past the first. */
   readonly lineStarts?: readonly number[]
-  /** The app's own data, which the music cannot say, kept for the app to read the file back by. */
   readonly appData?: string
-  /** The software named as the file's maker. */
   readonly software?: string
-  /**
-   * The printed page, as the score's Layout sets it (A40): its size and margins and the staff's
-   * height, in millimetres; written as the file's defaults.
-   */
   readonly page?: {
     readonly width: number
     readonly height: number
@@ -80,10 +63,8 @@ export interface MusicXmlOptions {
   }
 }
 
-/** MusicXML's tenths in a staff's height (its scaling's). */
 const STAFF_TENTHS = 40
 
-/** The page and the staff's size as MusicXML's defaults (A40): the scaling, the page's layout. */
 function defaultsOf(page: NonNullable<MusicXmlOptions['page']>): string {
   const tenths = (mm: number) => String(Math.round((mm * STAFF_TENTHS) / page.staffMm))
   const margin = (side: 'top' | 'bottom' | 'left' | 'right') =>
@@ -110,7 +91,6 @@ function defaultsOf(page: NonNullable<MusicXmlOptions['page']>): string {
   )
 }
 
-/** The name the app's data is kept under in the file's identification. */
 export const APP_FIELD = 'piano-trainer'
 
 const TYPES: Readonly<Record<number, string>> = {
@@ -145,7 +125,6 @@ const ORNAMENTS: Readonly<Record<string, string>> = {
   'tremolo-3': '<tremolo type="single">3</tremolo>',
 }
 
-/** Each jump as printed, and how a player's sound takes it. */
 export const JUMP_WORDS: Readonly<Record<Jump, { text: string; sound: Record<string, string> }>> = {
   dc: { text: 'D.C.', sound: { dacapo: 'yes' } },
   'dc-fine': { text: 'D.C. al Fine', sound: { dacapo: 'yes' } },
@@ -155,7 +134,6 @@ export const JUMP_WORDS: Readonly<Record<Jump, { text: string; sound: Record<str
   'ds-coda': { text: 'D.S. al Coda', sound: { dalsegno: 'segno' } },
 }
 
-/** A tempo unit as a metronome mark's beat unit, a dot after it where dotted. */
 const beatUnitXml = (unit: TempoUnit) =>
   text('beat-unit', TYPES[Number.parseInt(unit, 10)] ?? 'quarter') +
   (unit.endsWith('.') ? '<beat-unit-dot/>' : '')
@@ -171,7 +149,6 @@ function clefXml(clef: Clef, number?: number): string {
   )
 }
 
-/** A part: one single staff, or the piano's two. */
 interface Part {
   readonly id: string
   readonly staves: readonly StaffId[]
@@ -179,15 +156,6 @@ interface Part {
   readonly printed: boolean
 }
 
-/**
- * A Score as MusicXML 4.0, partwise (ADR 0107): each single staff a part, the piano's grand staff
- * one part of two staves; a measure's attributes where they change (key, time, the clefs); each
- * voice's notes and rests with their values, dots, triplets, ties, beams, accidentals, fingers,
- * articulations, ornaments, arpeggios, grace notes and slurs, its words as lyrics; dynamics,
- * hairpins, octave lines, the pedal, expressions and the tempo as directions; chord symbols as
- * harmony; repeats, endings, double and final barlines, the signs and jumps; section headings as
- * rehearsal marks and each line a system.
- */
 export function scoreToMusicXml(score: Score, options: MusicXmlOptions = {}): string {
   const single = score.staves.filter(isSingleStaff)
   const piano = score.staves.filter((staff) => !isSingleStaff(staff))
@@ -278,37 +246,26 @@ export function scoreToMusicXml(score: Score, options: MusicXmlOptions = {}): st
 const escapeText = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-/** What runs on past a note in a staff: a slur, a hairpin, an octave line. */
 interface Open {
   slur: boolean
   hairpin: boolean
-  /** The octave line running: its size, 8 or 15. */
   octave: false | 8 | 15
-  /** A glissando started on the note before. */
   gliss?: boolean
-  /** A two-note tremolo's strokes, started on the note before. */
   tremolo?: number
 }
 
-/** One part's measures, what runs across their barlines (ties, slurs, lines, held words) held between them. */
 class PartWriter {
-  /** Keys tied on from the event before, by voice. */
   private readonly tied = new Map<string, Set<number>>()
   private readonly open = new Map<StaffId, Open>()
-  /** By verse, how many more notes the last syllable is held over. */
   private readonly held = new Map<number, number>()
-  /** By verse, whether the last syllable's word goes on. */
   private readonly words = new Map<number, boolean>()
-  /** The voice the words are sung in: the first whose notes carry them. */
   private sung: string | undefined
-  /** Divisions a quarter: the score's ticks of one. */
   private readonly divisions: number
 
   constructor(
     private readonly score: Score,
     private readonly part: Part,
     private readonly top: boolean,
-    /** Whether it holds the score's lowest staff: the pedal's (ADR 0097). */
     private readonly bottom: boolean,
     private readonly options: MusicXmlOptions,
   ) {
@@ -339,7 +296,6 @@ class PartWriter {
 
   private measure(measure: Measure, index: number, number: number): string {
     const out: string[] = []
-    // A page break starts a page, its line with it (Flat's).
     if (measure.pageBreak && index > 0) out.push(tag('print', { 'new-page': 'yes' }))
     else if (this.options.lineStarts?.includes(index) && index > 0)
       out.push(tag('print', { 'new-system': 'yes' }))
@@ -393,10 +349,6 @@ class PartWriter {
     return tag('measure', { number, ...(number === 0 ? { implicit: 'yes' } : {}) }, ...out)
   }
 
-  /**
-   * A bar repeat's style from its first bar to the first after it, MusicXML's measure-repeat (the
-   * bars it repeats); a multi-bar rest's count at its first bar.
-   */
   private measureStyle(measure: Measure, index: number): string {
     const measures = this.score.measures
     const repeatOf = (at: number) => measures[at]?.barRepeat
@@ -462,7 +414,6 @@ class PartWriter {
     )
   }
 
-  /** What stands over a measure's start: its heading, the tempo, a sign. */
   private headDirections(measure: Measure, index: number): string[] {
     const out: string[] = []
     const heading = this.options.headings?.find((each) => each.measure === index)
@@ -484,7 +435,6 @@ class PartWriter {
     return out
   }
 
-  /** What stands at a measure's end: Fine, To Coda, a jump. */
   private endDirections(measure: Measure): string[] {
     const words = (value: string, sound: Record<string, string>) =>
       direction(
@@ -499,7 +449,6 @@ class PartWriter {
     ].filter(Boolean)
   }
 
-  /** Every line still running at the music's end, stopped. */
   private closeAll(): string[] {
     const out: string[] = []
     for (const [staff, open] of this.open) {
@@ -526,7 +475,6 @@ class PartWriter {
     staff: StaffId,
     voice: number,
     chords: boolean,
-    /** Whether the pedal's events are written here: the lowest staff's first voice's. */
     pedal = false,
   ): string[] {
     const { beams, tuplets } = beamPlan(
@@ -547,7 +495,6 @@ class PartWriter {
     }
     const out: string[] = []
     const harmonies = chords ? [...measure.chords] : []
-    // A bar of no chord after a bar of chords (ADR 0114) stops the chord sounding on: N.C.
     const index = this.score.measures.indexOf(measure)
     const before = this.score.measures[index - 1]
     if (chords && measure.chords.length === 0 && before && before.chords.length > 0)
@@ -555,7 +502,6 @@ class PartWriter {
     const whole = events.length === 1 && events[0]?.kind === 'rest'
     const pedals = pedal ? [...(measure.pedal ?? [])] : []
     const number = this.staffNumber(staff)
-    // Each pedal event before the note it falls in, by its offset where it is not on the note.
     const pedalsTo = (end: Tick, from: Tick) => {
       while (pedals[0] && pedals[0].tick < end) {
         const each = pedals.shift()
@@ -574,7 +520,6 @@ class PartWriter {
       out.push(...this.event(event, staff, voice, length, beamOf(index), tupletOf(index), whole))
       at = event.tick + length
     })
-    // A lift after the last note: where the voice ends.
     pedalsTo(Infinity, at)
     return out
   }
@@ -635,7 +580,6 @@ class PartWriter {
           number === undefined ? '' : text('staff', number),
         ),
       )
-    // A note tied on from the one before sings nothing and holds no syllable on.
     const continued = event.notes.every((written) => tied.has(written.midi))
     if (event.lyrics) this.sung ??= key
     const lyrics = event.lyrics
@@ -689,7 +633,6 @@ class PartWriter {
     return out
   }
 
-  /** A note's marks that stand under or over it as directions, before it. */
   private directions(marks: NoteMarks | undefined, staff: StaffId): string[] {
     const number = this.staffNumber(staff)
     const open = this.open.get(staff) ?? { slur: false, hairpin: false, octave: false }
@@ -708,7 +651,6 @@ class PartWriter {
       open.octave = false
     }
     if (marks?.octave && !open.octave) {
-      // 8va writes the notes an octave below where they sound: MusicXML's shift down; 15ma two.
       const up = marks.octave === '8va' || marks.octave === '15ma'
       out.push(
         direction(
@@ -734,7 +676,6 @@ class PartWriter {
         )
       open.hairpin = marks.hairpin !== 'end'
     }
-    // A tempo mark mid-song (ADR 0097): its unit and beats, and the tempo a player takes.
     if (marks.tempo !== undefined) {
       const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
       const mark = tempoMark(marks.tempo, unit, this.score.meter)
@@ -766,10 +707,6 @@ class PartWriter {
     return out
   }
 
-  /**
-   * A note's ornaments: its own, and a two-note tremolo's start on its note and its stop on the
-   * staff's next (ADR 0097).
-   */
   private ornaments(marks: NoteMarks | undefined, staff: StaffId): string {
     const open = this.open.get(staff)
     const stop = open?.tremolo ? tag('tremolo', { type: 'stop' }, String(open.tremolo)) : ''
@@ -783,7 +720,6 @@ class PartWriter {
     return inside ? tag('ornaments', {}, inside) : ''
   }
 
-  /** A glissando's start on its note, its stop on the staff's next (ADR 0097). */
   private glissando(marks: NoteMarks | undefined, staff: StaffId, number: number | undefined) {
     const open = this.open.get(staff)
     if (!open) return ''
@@ -812,10 +748,6 @@ class PartWriter {
     return out.join('')
   }
 
-  /**
-   * A note's syllables as lyrics, by verse: each with its place in its word, an extender from one
-   * held over the notes after it.
-   */
   private lyrics(lyrics: NoteLyrics): string {
     const verses = Math.max(lyrics.length, ...[...this.held.keys()].map((verse) => verse + 1))
     return Array.from({ length: verses }, (_, verse) => {
@@ -841,7 +773,6 @@ class PartWriter {
     }).join('')
   }
 
-  /** The extenders a note under held syllables carries, where it sings none. */
   private heldOn(): string {
     return [...this.held.keys()].map((verse) => this.extended(verse)).join('')
   }
@@ -870,10 +801,6 @@ function direction(
   return tag('direction', { placement }, tag('direction-type', {}, type), ...rest)
 }
 
-/**
- * A pedal event as a direction (ADR 0097, 0107): pressed, let up, or changed, by its offset from
- * where it is written where it is not there.
- */
 function pedalXml(kind: Pedal, offset: Tick, staff: number | undefined): string {
   return direction(
     'below',

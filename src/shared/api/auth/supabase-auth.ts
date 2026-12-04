@@ -15,7 +15,6 @@ const accountOf = (user: User): Account => ({
   role: roleOf(user),
 })
 
-/** Throws the server's error, so `netResult` reads it: a 4xx refused, a fetch that failed failed. */
 function answer<R extends { data: unknown; error: Error | null }>(
   response: R,
 ): Extract<R, { error: null }>['data'] {
@@ -23,7 +22,6 @@ function answer<R extends { data: unknown; error: Error | null }>(
   return response.data
 }
 
-/** An Edge Function's error, with the status its response had: a 4xx is a refusal. */
 function functionError(error: unknown): Error {
   const message = error instanceof Error ? error.message : 'The function failed'
   const context = error instanceof Object && 'context' in error ? error.context : undefined
@@ -32,7 +30,6 @@ function functionError(error: unknown): Error {
   })
 }
 
-/** Accounts on Supabase Auth (ADR 0116), memory-palaces' gateway with its results as values. */
 export function createSupabaseAuth(
   backend: Backend,
   {
@@ -95,7 +92,6 @@ export function createSupabaseAuth(
           { method: 'POST' },
         )
         if (error || !data) throw functionError(error)
-        // The function signed every device out; this one lets its session go too.
         await client.auth.signOut({ scope: 'local' })
         return { purgeAfter: data.purgeAfter }
       }),
@@ -118,14 +114,11 @@ export function createSupabaseAuth(
           .eq('user_id', data.session.user.id)
         if (error) throw Object.assign(new Error(error.message), { status })
       }),
-    // Local, always: the session goes from the device, and only a refused revocation is said.
     signOut: async () => {
       const client = await backend()
       const { error } = await client.auth.signOut({ scope: 'local' })
-      // A revocation that never reached the server is no refusal (supabase-js's retryable fetch error).
       if (error && error.name !== 'AuthRetryableFetchError') throw error
     },
-    // Heard once the client has loaded; stopped before then, it is never heard.
     onChange: (listener) => {
       let stop: (() => void) | null = null
       let stopped = false

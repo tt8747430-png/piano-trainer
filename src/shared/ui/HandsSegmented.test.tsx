@@ -28,7 +28,6 @@ describe('HandsSegmented', () => {
     )
     expect(container.querySelectorAll('.bg-hand-rh, .bg-hand-lh-wash')).toHaveLength(0)
     rerender(<HandsSegmented label="Hands" value="lh" onChange={vi.fn()} painted />)
-    // Left one, Both two, Right one.
     expect(container.querySelectorAll('.bg-hand-rh')).toHaveLength(2)
     expect(container.querySelectorAll('.bg-hand-lh-wash')).toHaveLength(2)
   })

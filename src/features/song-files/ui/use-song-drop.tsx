@@ -4,14 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 const holdsFiles = (event: DragEvent) => event.dataTransfer.types.includes('Files')
 
-/**
- * Where a file dragged from the computer is dropped to import it (ADR 0107, a laptop's): the drag's
- * handlers go on the page's own root, so nothing wraps it (its screen bar stays the root's child),
- * and while a file is over it, `panel` says so over the page; the first file dropped is handed on.
- */
 export function useSongDrop(onFile: (file: File) => void) {
   const { t } = useTranslation('songs')
-  // Entering a child leaves its parent: the panel stays while any part of the page is under it.
   const depth = useRef(0)
   const [over, setOver] = useState(false)
   const dropProps = {

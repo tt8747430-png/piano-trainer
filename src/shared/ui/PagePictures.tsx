@@ -1,7 +1,6 @@
 import type { ReactElement, ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
-/** A page's small picture, drawn in a 44-unit box: what the page holds, shown rather than named. */
 export type PagePicture = (props: { className?: string }) => ReactElement
 
 const INK = 'fill-foreground'
@@ -16,7 +15,6 @@ function Frame({ className, children }: { className?: string; children: ReactNod
   )
 }
 
-/** Chords: seven keys, the chord's three lit in the paint. */
 export const KeysPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -36,7 +34,6 @@ export const KeysPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** Scales and keys: a staff, six notes climbing. */
 export const StaffPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 1, 2, 3, 4].map((i) => (
@@ -48,7 +45,6 @@ export const StaffPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** Intervals: two notes and the leap between them. */
 export const ArcPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     <ellipse cx={13} cy={30} rx={3} ry={2.3} className={INK} />
@@ -57,7 +53,6 @@ export const ArcPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** Progressions: the numerals of the commonest, each on its own place. */
 export const RomanPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     {(
@@ -82,7 +77,6 @@ export const RomanPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** Accompaniment: a bass under a rocking pattern. */
 export const RollPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 1, 2, 3].map((i) => (
@@ -100,7 +94,6 @@ export const RollPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** Finger technique: five fingers up and back, a Hanon bar. */
 export const DrillPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 2, 3, 4, 5, 4, 3, 2].map((step, i) => (
@@ -110,7 +103,6 @@ export const DrillPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** Jazz vocabulary: Barry Harris's 6th-diminished, its sign alone (the canvas's `sixdim`). */
 export const SixDimPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     <text
@@ -126,7 +118,6 @@ export const SixDimPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** A jazz book: swung eighths under a triplet's 3. */
 export const SwingPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     {(
@@ -163,7 +154,6 @@ export const SwingPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** The Chord player: a chord sheet's boxes. */
 export const ChartPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -180,7 +170,6 @@ export const ChartPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** The Metronome: its case and its pendulum. */
 export const MetroPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     <path
@@ -194,7 +183,6 @@ export const MetroPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** The Tuner: a gauge and its needle, in copper. */
 export const NeedlePicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     <path d="M9 30A14 14 0 0 1 35 30" fill="none" strokeWidth={1.4} className={LINE} />
@@ -203,7 +191,6 @@ export const NeedlePicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** The Chord finder: keys under a lens. */
 export const LensPicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -214,7 +201,6 @@ export const LensPicture: PagePicture = ({ className }) => (
   </Frame>
 )
 
-/** The Circle of fifths: the wheel, C's wedge lit in honey. */
 export const CirclePicture: PagePicture = ({ className }) => (
   <Frame className={className}>
     <circle cx={22} cy={22} r={14} strokeWidth={1.2} className={cn(WHITE, LINE)} />

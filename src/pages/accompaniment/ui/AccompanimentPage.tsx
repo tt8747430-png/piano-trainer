@@ -11,19 +11,11 @@ import {
   useLibraryNew,
 } from '@/widgets/practice-library'
 
-/**
- * Accompaniment (R30-4, R32): the accompaniment patterns as a library, the Songs library's shape,
- * patterns only: each method book (Called to Play, Called to Play 2, Боброва, Gorshkov) and the rhythm
- * styles a place of its patterns, a book's course in Learn and its songs in Songs linked over them;
- * Mine what the learner made, Hidden what they hid. The pencil in its bar arranges it; New makes a
- * pattern or a folder, the honey + on a phone and New ▾ in the bar on a laptop (canvas 169).
- */
 export function AccompanimentPage() {
   const { t } = useTranslation('practice')
   const view = useSearch({ from: '/shell/practice/accompaniment' })
   const { groups, items: rows, patterns, mine } = useAccompanimentLibrary()
   const book = usePatternBook()
-  // Each pattern's row shows how it plays, its roll in small (the board's picture).
   const items = rows.map((item) => {
     const pattern = patterns.get(item.id)
     return pattern

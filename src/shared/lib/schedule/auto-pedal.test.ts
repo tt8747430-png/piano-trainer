@@ -11,7 +11,6 @@ const BLOCK = {
   lh: { kind: 'events', events: parseFigure('0/16 L1') },
 } as const
 
-/** Bars of chords, each `symbol@beats` (`_` a bar of no chord). */
 const perform = (...bars: string[][]): Performance => {
   const chart: Chart = {
     key: C_MAJOR,
@@ -35,7 +34,6 @@ const perform = (...bars: string[][]): Performance => {
   return arrange(chart, { tonic: note('C'), pattern: BLOCK })
 }
 
-/** The music with a written note of the right hand at the head of each bar given, from 0. */
 const withNotesIn = (performance: Performance, ...bars: number[]): Performance => ({
   ...performance,
   notes: bars.map((bar) => ({

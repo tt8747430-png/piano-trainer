@@ -14,7 +14,6 @@ function editing({ editor = true, online = true } = {}) {
   return { port, set: (next: Partial<typeof state>) => (state = { ...state, ...next }) }
 }
 
-// What every ContentEditingPort keeps (ADR 0116); the Supabase adapter was checked against the project.
 describe('editing the built-in content', () => {
   it('keeps a draft until it is published, then the item reads as the draft', async () => {
     const { port } = editing()
@@ -112,7 +111,6 @@ describe('editing the built-in content', () => {
     await port.create('lesson', 'arpeggios', { body, meta: { title: 'A' } })
     await port.publish('lesson', 'arpeggios')
     expect(await port.unpublish('lesson', 'arpeggios')).toEqual({ ok: true, value: undefined })
-    // Learners read it no more; the editor finds it where they left it, as a draft.
     expect(port.body('lesson', 'arpeggios')).toBeUndefined()
     expect(await port.draft('lesson', 'arpeggios')).toMatchObject({ ok: true, value: { body } })
     expect(await port.remove('lesson', 'arpeggios')).toEqual({ ok: true, value: undefined })

@@ -4,10 +4,8 @@ import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
 
-/** The run's Setup, open over it as it opens. */
 const setupSheet = () => screen.findByRole('dialog', { name: 'Setup' })
 
-/** Start in the Setup: the run plays, the Setup closed. */
 async function start(user: UserEvent) {
   await user.click(within(await setupSheet()).getByRole('button', { name: 'Start' }))
 }
@@ -30,7 +28,6 @@ describe('The chromatic walk, a run of its own (the run boards)', () => {
       await screen.findByRole('heading', { level: 1, name: 'Chromatically: Gm9 · Gmaj9' }),
     ).toBeInTheDocument()
     expect(audio.played).toHaveLength(1)
-    // From G up the twelve keys to G again, each root's two chords.
     expect(screen.getByRole('meter', { name: 'Key 1 of 13' })).toBeInTheDocument()
   })
 

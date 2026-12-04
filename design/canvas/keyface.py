@@ -1,11 +1,4 @@
-"""The one piano (canvas 167, owner 2026-11-13: "this piano doesn't look like the piano be design from the piano
-player or chords play"): every 2D keyboard on every board wears the app's keys (src/styles/theme.css key-face-*,
-key-felt; src/shared/ui/piano-keyboard/Key.tsx): the felt along the far end, ivory keys lit from the player's side
-with a lip, ebony keys bevelled with a sheen and a sloped front, both with rounded feet, on the key bed. A board's
-keyboard only names its keys (sc-for over *.whites / *.blacks, kbw / kbb); this pass gives them their faces, once,
-for every board."""
 import re
-# the feet as DESIGN.md (rounded.white-key 9, rounded.black-key 6) and the app's --radius-key-white/-black
 KEYCSS = ('<style data-keys>'
   '.pk { background: #CBC2B9 !important; isolation: isolate }'
   '.pk::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 5; pointer-events: none;'
@@ -24,14 +17,12 @@ KEYCSS = ('<style data-keys>'
   ' background: linear-gradient(to bottom, rgba(255,255,255,.12), rgba(51,41,33,.3)) }'
   '.pk-w > *, .pk-b > * { position: relative; z-index: 1 }'
   '</style>')
-LIST = r'\{\{[\w.]*?(?:\.|\b)(whites|blacks|kbw|kbb)L?\}\}'  # kbwL, kbbL: a laptop's wider keys
+LIST = r'\{\{[\w.]*?(?:\.|\b)(whites|blacks|kbw|kbb)L?\}\}'
 FELT = re.compile(r'<div style="position: absolute; left: 0; right: 0; top: 0; height: [34]px; background: #(?:7C302C|5A2422)"></div>')
 def keyface(h):
     if 'data-keys' in h or not re.search(LIST, h): return h
-    # each key's face: the first element inside the sc-for over the white or black keys
     h = re.sub(r'(<sc-for list="' + LIST + r'" as="k"[^>]*>)<(span|button)',
                lambda m: m.group(1) + '<' + m.group(3) + ' class="' + ('pk-w' if m.group(2) in ('whites', 'kbw') else 'pk-b') + '"', h)
-    # the keyboard: the element that holds the white keys' sc-for
     h = re.sub(r'<div( role="img"[^>]*?| role="group" aria-label="Keyboard"| aria-hidden="true")? style="(position: relative;[^"]*)">(?=<sc-for list="' + LIST + ')',
                lambda m: '<div class="pk"' + (m.group(1) or '') + ' style="' + m.group(2) + '">', h)
     h = FELT.sub('', h)

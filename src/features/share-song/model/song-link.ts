@@ -1,10 +1,8 @@
 import { readSharedSong, type SharedSong } from '@/entities/piece'
 import { isRecord } from '@/shared/lib'
 
-/** The link's format: a later one is a later app's, read as no song. */
 const FORMAT = 1
 
-/** Where a shared song opens. */
 export const SHARED_SONG_PATH = '/songs/shared'
 
 const streamOf = (bytes: Uint8Array<ArrayBuffer>) =>
@@ -15,11 +13,9 @@ const streamOf = (bytes: Uint8Array<ArrayBuffer>) =>
     },
   })
 
-/** The most a link's text may hold, and the most its song may inflate to: far more than any song. */
 const LINK_LIMIT = 64 * 1024
 const SONG_LIMIT = 1024 * 1024
 
-/** Bytes as base64url, a chunk at a time: spread whole, a long song's bytes overflow the stack. */
 function toBase64Url(bytes: Uint8Array): string {
   let binary = ''
   for (let at = 0; at < bytes.length; at += 0x8000)
@@ -32,10 +28,6 @@ const fromBase64Url = (text: string) =>
     char.charCodeAt(0),
   )
 
-/**
- * A song as a link's text: its title and music in JSON, deflated, in base64url; null for a song too
- * long for a link, which `readSongLink` would read as none.
- */
 export async function songLinkData(song: SharedSong): Promise<string | null> {
   const json = JSON.stringify({ v: FORMAT, t: song.title, m: song.music })
   const deflated = streamOf(new TextEncoder().encode(json)).pipeThrough(
@@ -45,7 +37,6 @@ export async function songLinkData(song: SharedSong): Promise<string | null> {
   return data.length > LINK_LIMIT ? null : data
 }
 
-/** A stream's text, or null once it passes `limit` bytes: a crafted link cannot inflate without end. */
 async function textUpTo(stream: ReadableStream<Uint8Array>, limit: number): Promise<string | null> {
   const reader = stream.getReader()
   const chunks: Uint8Array[] = []
@@ -69,10 +60,6 @@ async function textUpTo(stream: ReadableStream<Uint8Array>, limit: number): Prom
   return new TextDecoder().decode(whole)
 }
 
-/**
- * A link's text read back as a song, or null where it holds none: cut short, changed, or of another
- * format. What it holds is read as the pieces store reads a save (`readSharedSong`).
- */
 export async function readSongLink(data: string): Promise<SharedSong | null> {
   if (data.length > LINK_LIMIT) return null
   try {

@@ -20,14 +20,11 @@ import {
 } from '@/shared/lib/music'
 import { noteLine, type NoteLineMeter } from '@/shared/lib/schedule'
 
-/** A lesson's example of notes (ADR 0053): one line, or a tune over a bass line. */
 export type NotesBlock = Extract<LessonBlock, { kind: 'notes' }>
 
-/** The meters a lesson's line of notes is written in (`noteLine`'s). */
 const LINE_METERS: readonly string[] = ['2/4', '3/4', '4/4', '6/8', '12/8']
 const isLineMeter = (meter: string): meter is NoteLineMeter => LINE_METERS.includes(meter)
 
-/** A note of a line, on the line's timeline. */
 interface LineNote {
   readonly midi: Midi
   readonly spelled: SpelledNote
@@ -35,16 +32,9 @@ interface LineNote {
   readonly durationTicks: Tick
 }
 
-/** The bars a line of `count` bars spans, end to end. */
 const spans = (count: number, ticks: Tick) =>
   Array.from({ length: count }, (_, bar) => ({ startTick: bar * ticks, ticks }))
 
-/**
- * An example's notes as the score editor opens them (round 27): a line alone a single staff in its
- * clef, the piano hidden (a lead sheet); a tune over a bass line the grand staff, each hand its own.
- * Its bars as many as its longer line fills, none with a chord symbol (ADR 0114), in its key and
- * time.
- */
 export function exampleMusic(block: NotesBlock): PieceMusic {
   const key = block.key ?? C_MAJOR
   const meter = block.meter ?? '4/4'
@@ -56,7 +46,6 @@ export function exampleMusic(block: NotesBlock): PieceMusic {
   const bars = spans(count, ticks)
   const barTicks = bars.map(() => ticks)
   const bar = writeBar({ chords: [], beats }, meter)
-  /** A line's notes bar by bar, each from its bar's start, as a hand is written. */
   const byBar = (notes: readonly LineNote[]) =>
     bars.map(({ startTick }) =>
       notes
@@ -93,10 +82,8 @@ export function exampleMusic(block: NotesBlock): PieceMusic {
   }
 }
 
-/** What an example cannot hold of what the score editor wrote. */
 export type ExampleRefusal = 'marks' | 'chords' | 'staves' | 'rhythm' | 'meter'
 
-/** A value a lesson writes, by its length in quarter notes, longest first: `2.` a dotted half. */
 const VALUES: readonly (readonly [number, string])[] = [
   [4, '1'],
   [3, '2.'],
@@ -109,7 +96,6 @@ const VALUES: readonly (readonly [number, string])[] = [
   [0.25, '16'],
 ]
 
-/** A length cut into the values that write it, longest first; null where none does. */
 function valuesOf(ticks: Tick, perQuarter: number): string[] | null {
   const out: string[] = []
   let left = ticks
@@ -123,11 +109,9 @@ function valuesOf(ticks: Tick, perQuarter: number): string[] | null {
   return Math.abs(left) < 0.5 ? out : null
 }
 
-/** A token as a lesson writes it: a quarter note its name alone, a rest always with its value. */
 const token = (name: string, value: string) =>
   value === '4' && name !== 'r' ? name : `${name}/${value}`
 
-/** A line of notes as a lesson writes it (`noteLine`'s text), or why it cannot be. */
 function lineText(
   notes: readonly (LineNote & { readonly marked: boolean })[],
   meter: NoteLineMeter,
@@ -155,11 +139,6 @@ function lineText(
   return tokens.join(' ')
 }
 
-/**
- * The example the score editor's music writes back (round 27), in the key and time it gave it, or
- * why it cannot: a mark on a note, notes struck together, staves past its one or two, a rhythm no
- * value writes (a tuplet), a time a lesson's line is not written in.
- */
 export function exampleBlock(
   music: PieceMusic,
   block: NotesBlock,
@@ -214,13 +193,11 @@ export function exampleBlock(
   }
 }
 
-/** A lesson's examples of notes in the order it reads them: how its editor and the score's name one. */
 export const notesBlocks = (lesson: Lesson): NotesBlock[] =>
   lesson.sections.flatMap((section) =>
     section.blocks.filter((each): each is NotesBlock => each.kind === 'notes'),
   )
 
-/** The lesson with its example of notes at `at` (among them) replaced; the lesson as it is without one. */
 export function withNotesBlock(lesson: Lesson, at: number, block: NotesBlock): Lesson {
   let seen = -1
   let found = false

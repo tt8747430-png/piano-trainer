@@ -18,17 +18,10 @@ import {
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
-/** How long typing rests before a handle is checked. */
 const SETTLE_MS = 400
 
 type HandleCheck = 'same' | 'invalid' | 'checking' | 'available' | 'taken'
 
-/**
- * Edit profile (B1, memory-palaces'): the picture large with Change photo (Upload photo, the
- * built-in pictures, Remove photo); Name, Username (checked as it is typed), Bio (the email is
- * Sign-in and security's own page); Save changes in the bar once something changed. Offline, every
- * field reads only.
- */
 export function EditProfilePage() {
   const { t } = useTranslation('account')
   const { state } = useLearnerProfile()
@@ -76,7 +69,6 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
       bio: bio.trim(),
       ...(handle !== (profile.handle ?? '') ? { handle: handle || null } : {}),
     })
-    // The account's name follows the profile's: one name, shown alike everywhere.
     if (result.ok && name.trim() !== profile.name) await auth.updateName(name.trim())
     setSaving(false)
     say(result.ok ? t('editProfile.saved') : t('editProfile.failed'))
@@ -166,7 +158,6 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
   )
 }
 
-/** Where the handle typed stands: the one held, not one, being checked, free or taken. */
 function useHandleCheck(
   handle: string,
   held: string | null,
@@ -194,7 +185,6 @@ function useHandleCheck(
   return answer.free ? 'available' : 'taken'
 }
 
-/** Change photo: Upload photo, the twelve built-in pictures, Remove photo. */
 function PhotoSheet({
   open,
   onOpenChange,

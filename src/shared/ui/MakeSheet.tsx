@@ -6,13 +6,6 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from './primitives/di
 import { Sheet, SheetContent, SHEET_DISMISS, SHEET_HEAD } from './Sheet'
 import { useClearsToast } from './use-clears-toast'
 
-/**
- * What makes something new (the canvas's NEWNAME and its New song, Record and Import sheets): on a
- * phone the app's bottom sheet, its title centred and Cancel at its right; on a laptop the same
- * header and body as a dialog centred on the screen (the kit's LAPSHEET: 22 corners, 20 at its sides and
- * foot, Cancel 16 under its top), 440 wide for a name alone as for a form of several parts, as every board's. A toast left from before goes
- * as it opens, on a laptop as on a phone.
- */
 export function MakeSheet({
   open,
   onOpenChange,
@@ -25,11 +18,8 @@ export function MakeSheet({
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
-  /** Its header's way out: Cancel, or Close once it reports what was made (Import). */
   dismiss?: 'cancel' | 'close'
-  /** What stands under the body, parted by a hairline: its one Create. */
   footer?: ReactNode
-  /** What takes the focus as it opens: its name field, so the phone's keyboard comes up under it. */
   initialFocus?: () => HTMLElement | true
   children: ReactNode
 }) {

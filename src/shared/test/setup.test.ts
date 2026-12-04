@@ -1,11 +1,8 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest'
 
-// Made beside the tests, so they live across them, as a worker keeps every mock and the page
-// (`isolate: false`): the tests below run in order, each looking at what the one before left.
 const heard = vi.fn()
 const left: { section?: HTMLElement; bold?: Element | null } = {}
-// The project this machine's environment names, if any, as the tests found it.
 const project = import.meta.env.VITE_SUPABASE_URL
 
 describe('test setup', () => {

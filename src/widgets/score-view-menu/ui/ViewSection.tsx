@@ -17,10 +17,6 @@ import { LyricsFields } from './LyricsFields'
 import { SheetViewFields } from './SheetViewFields'
 import { ViewCards } from './ViewCards'
 
-/**
- * The sheet music's layout, saved for every score (or the screen's own, `OwnLayoutContext`): one
- * segment each, as the board's View panel.
- */
 function LayoutField() {
   const { t } = useTranslation('music')
   const store = useSettingsStoreApi()
@@ -42,20 +38,7 @@ function LayoutField() {
   )
 }
 
-/**
- * The view shown's own options (ADR 0108), nothing of another view's, as the board's View panel draws
- * them: the sheet music's Layout, then what it shows On the page (`SheetViewFields`); Diagrams' beat
- * strip and lyrics line; Chords over lyrics' text size, chord diagrams and beat strip; the Grid's bars
- * a row. Diagrams' lyrics line is greyed where the music has no words (`words`), saying why.
- */
-export function ViewOptions({
-  view,
-  words,
-}: {
-  view: MusicView
-  /** Whether the music has words, sung on some note. */
-  words: boolean
-}) {
+export function ViewOptions({ view, words }: { view: MusicView; words: boolean }) {
   const { t } = useTranslation('player')
   const noWords = words ? undefined : t('views.noWords')
   switch (view) {
@@ -75,7 +58,6 @@ export function ViewOptions({
   }
 }
 
-/** The view shown's options under its name, a section of a phone's Display page. */
 export function ViewSection({ view, words }: { view: MusicView; words: boolean }) {
   const { t } = useTranslation('player')
   return (
@@ -85,10 +67,6 @@ export function ViewSection({ view, words }: { view: MusicView; words: boolean }
   )
 }
 
-/**
- * The laptop's View panel, as the board's (`VIEWPANEL`): Views, the ways to read the music as picture
- * cards, then the view shown's options; each a fold of the panel, folded as the learner left it.
- */
 export function ViewPanel({
   view,
   words,
@@ -97,7 +75,6 @@ export function ViewPanel({
 }: {
   view: MusicView
   words: boolean
-  /** The views the music cannot show, with what each needs. */
   reasons: Partial<Record<MusicView, string>>
   onPick: (view: MusicView) => void
 }) {

@@ -1,7 +1,3 @@
-# R51: the account pages — Sign in, Create an account, Check your email, Forgotten password and
-# its sent state, New password, the sign-in link (/auth/callback) working and failed — and Legal (Privacy Policy,
-# Terms of Service), every string from src/shared/i18n/locales/en/account.ts and legal.ts. Exec'd by build.py last.
-
 GOOGLE = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"></path><path fill="#34A853" d="M12 22c2.7 0 5-.9 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.8-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"></path><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9z"></path><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.9-2.9A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.8 9.4 6 12 6z"></path></svg>'
 SI_JS = js(r'''
     const S = (o) => set(o), v = st.view ?? 'in', email = st.email ?? 'ana@example.com', pw = st.pw ?? '', name = st.name ?? '';
@@ -43,9 +39,6 @@ ERRBOX = f'<sc-if value="{{{{hasErr}}}}" hint-placeholder-val="{{{{false}}}}"><d
 OFFBANNER = f'<sc-if value="{{{{offline}}}}" hint-placeholder-val="{{{{false}}}}"><div role="status" style="border-radius: 12px; background: {HONEY}; padding: 12px 16px; font-size: 15px">You’re offline. Signing in needs a connection.</div></sc-if>'
 SSO = (f'<button type="button" style="height: 50px; border: 0; border-radius: 25px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; color: {INK}; font: inherit; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12px">{GOOGLE}Continue with Google</button>'
        f'<div style="display: flex; align-items: center; gap: 12px; color: {SOFT}; font-size: 14px"><span style="flex: 1; height: 1px; background: {LINE}"></span>or<span style="flex: 1; height: 1px; background: {LINE}"></span></div>')
-# The account forms' head (owner, 2026-11-22: "make proper sign in screen"; Apple HIG, Onboarding: "explain the
-# benefits of creating an account"): the app's mark over one line saying what an account keeps, on both sizes; the
-# bar names the step. The ways in follow, Google first, then the form with its one honey act.
 SIHEAD = (f'<div style="display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 8px 0 8px; text-align: center"><span aria-hidden="true" style="width: 64px; height: 64px; border-radius: 16px; background: {INK}; color: {ACCENT}; display: flex; align-items: center; justify-content: center; font-family: {SERIF}; font-size: 36px">𝄞</span>'
           f'<span style="max-width: 320px; font-size: 16px; line-height: 1.45; color: {SOFT}; text-wrap: balance">Keep your songs and progress on all your devices.</span></div>')
 LINKB = lambda t, act: f'<button type="button" onClick="{{{{{act}}}}}" style="height: 44px; border: 0; background: transparent; padding: 0 4px; color: {LINK}; font: inherit; font-size: 15px; font-weight: 600">{t}</button>'
@@ -69,15 +62,12 @@ V_WORK = DONEPAGE('isWorking', SPIN, FILL, 'Signing you in…', 'This takes a mo
 V_FAIL = DONEPAGE('isFailed', '<span style="font-size: 34px; font-weight: 700">!</span>', '#F6DEDA', 'This link didn’t work', 'It may have expired or been used already. Sign in again, or ask for a new link.', f'<div style="display: flex">{BTN("Sign in again", "goIn", "", "primary", 50)}</div>')
 V_DONE = DONEPAGE('isDone', ICON(CHECKI, 36), SAGE, 'You’re signed in', 'Your library syncs across your devices from now on.', f'<div style="display: flex">{BTN("Continue", "", "Settings.dc.html", "primary", 50)}</div>')
 SIBODY = V_IN + V_CREATE + V_SENT + V_FORGOT + V_FSENT + V_NEW + V_SAVED + V_WORK + V_FAIL + V_DONE
-# the demo's own switches, outside the drawn screen's flow: offline, and a failed sign-in link
-# the bar holds the page's name beside Close, phone and laptop, as every page's (one bar shape; lines.mjs, an empty bar)
 siph = (f'{TOP("", "{{title}}", "", "Close", CLOSEB("Settings.dc.html"))}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px 48px; display: flex; flex-direction: column; gap: 16px">'
         f'{OFFBANNER}{SIBODY}</main>')
 silm = (f'{LPAD(TOP("", "{{title}}", "", "Close", CLOSEB("SettingsLaptop.dc.html")))}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; justify-content: center; padding: 32px 0 48px"><div style="width: 440px; display: flex; flex-direction: column; gap: 16px">'
         f'{OFFBANNER}{SIBODY.replace("Settings.dc.html", "SettingsLaptop.dc.html").replace("Legal.dc.html", "LegalLaptop.dc.html")}</div></main>')
 detail('SignIn', 'Sign in', SI_JS, SHOWSTATES() + siph, SHOWSTATES() + silm, '', '', '', 'Profile')
 
-# ── Legal ──
 _L = open('/home/user/piano-trainer/src/shared/i18n/locales/en/legal.ts').read()
 import re as _re
 def _secs(block):
@@ -93,9 +83,6 @@ SECS = (f'<sc-for list="{{{{secs}}}}" as="s" hint-placeholder-count="8"><section
 LHEAD = f'<span style="font-size: 14px; color: {SOFT}">Last changed 4 November 2026</span>'
 lgph = (f'{TOP("Settings.dc.html", "{{docT}}", "", "Settings")}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 20px 48px; display: flex; flex-direction: column; gap: 20px">'
         f'{LHEAD}{SECS}{GROUP(("link", "{{otherT}}", "", "toOther"), bg=SHEET)}</main>')
-# laptop (owner, 2026-11-17: "these empty spaces on the left under the sections should not be"): the bar's edge is the
-# page's edge; the contents are a band of links at the top, and the text runs in two columns of a readable measure,
-# as a printed policy, so no side column runs out and no band of the width is left bare
 lglm = (f'{LTITLEBAR("{{docT}}", back="SettingsLaptop.dc.html")}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 56px 56px; display: flex; flex-direction: column; gap: 24px">'
         f'{LHEAD}'
         f'<nav aria-label="On this page" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px"><span style="padding-right: 4px; font-size: 13px; font-weight: 600; color: {SOFT}">On this page</span>'

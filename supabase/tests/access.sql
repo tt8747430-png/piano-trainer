@@ -1,6 +1,3 @@
--- The access rules, checked on the project (ADR 0116). Run it in the SQL editor or with
--- `execute_sql`: it makes two learners inside a transaction that is undone, and reports through its
--- closing error. Expected: own_sees=1 other_sees=0 other_changed=0 anon=-1 stale_refused=1 based_refused=0.
 do $$
 declare a uuid := '00000000-0000-0000-0000-0000000000a1';
         b uuid := '00000000-0000-0000-0000-0000000000b2';

@@ -189,7 +189,6 @@ describe('borrowedChords', () => {
       'B',
     ])
     expect(written(borrowedChords(key, 3))).toEqual(['♭III', 'iv', '♭VI', '♭VII'])
-    // Its tones follow its name: E major is E G♯ B.
     expect(borrowedChords(key, 3)[0]?.tones.map((tone) => noteName(tone.note))).toEqual([
       'E',
       'G#',

@@ -31,7 +31,6 @@ export const common: LocaleResources['common'] = {
     open: 'Развернуть боковую панель',
     recents: 'Недавние',
     notSignedIn: 'Вход не выполнен',
-    // Focus (the canvas's laptop window): the sidebar and side panels hidden, Esc or Exit focus to leave.
     focus: 'Фокус',
     focusTip: 'Скрыть боковую панель и панели',
     exitFocus: 'Выйти из фокуса',
@@ -85,7 +84,6 @@ export const common: LocaleResources['common'] = {
     later: 'Позже',
     restarting: 'Перезапуск…',
   },
-  // A picker's panel: the circle's Select, and the Keys sheet's (Chord Trainer's).
   picker: {
     select: 'Выбрать: {{key}}',
     selectAll: 'Выбрать все',
@@ -95,7 +93,6 @@ export const common: LocaleResources['common'] = {
     chosen: '{{count}} из {{total}}',
   },
   close: 'Закрыть',
-  // Полоса полноэкранного экрана и шапка телефона (R77, как во Flat).
   transport: 'Транспорт',
   goToStart: 'В начало',
   playbackOptions: 'Параметры воспроизведения',

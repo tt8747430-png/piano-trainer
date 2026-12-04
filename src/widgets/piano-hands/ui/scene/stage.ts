@@ -36,35 +36,21 @@ import { addNails, placeHand, poseFinger, setUpHand, tint, type HandRig } from '
 import { withPaint } from './paint'
 import { REDUCED_MOTION } from '@/shared/lib'
 
-/** What the stage shows: the music, where it is, and what the learner holds. */
 export interface StageInput {
   readonly notes: readonly PerformanceNote[]
-  /** The music's ticks a second at the tempo it plays. */
   readonly perSecond: number
-  /** Where the music is now, in ticks: the audio clock while it plays, else the notes awaited. */
   readonly now: () => number
   readonly playing: boolean
-  /** Keys the learner holds down: a finger standing on one presses it. */
   readonly held: ReadonlySet<Midi>
-  /** The notes awaited, each in its hand's wash; a wrong key in the wrong colour. */
   readonly marks: ReadonlyMap<Midi, KeyMark>
   readonly wrong: ReadonlySet<Midi> | undefined
-  /** The hand not practised, faded to a third. */
   readonly faded: Side | null
-  /** The music's lowest and highest keys, for the camera. */
   readonly range: { readonly low: Midi; readonly high: Midi } | null
-  /**
-   * What a pressed key is painted by: the hand pressing it (the Player's), or its chord tone, as its
-   * mark says (Chords' stage, its canvas).
-   */
   readonly pressedPaint?: 'hand' | 'tone'
-  /** Where the camera looks from: the seat, or above (the Piano sheet's Angle). */
   readonly angle?: CameraAngle
-  /** The hands drawn at the keys; without them the keys alone, pressed where they are held. */
   readonly handsShown?: boolean
 }
 
-/** Where a key's far end stands on the canvas, from 0 to 1 across and down: what a tag is put over. */
 export type KeyPlace = (key: Midi, black: boolean) => readonly [number, number]
 
 export interface Stage {
@@ -73,16 +59,12 @@ export interface Stage {
   dispose(): void
 }
 
-/** The hands' one tone (R37: no skin tone, one neutral hand): a warm clay, read on either theme. */
 const SKIN = '#c7b8a8'
 
-/** A nail: the skin's tone toward a pale pink. */
 const NAIL = '#f2d8d2'
 
-/** How fast the drawn hands catch up with the music: at once while it plays, softly as it steps. */
 const EASE = { playing: 0.012, stepping: 0.06, place: 0.08, camera: 0.4, fade: 0.15 } as const
 
-/** A hand's paints, at rest and down, as the flat keys paint them (`Key`). */
 const REST: Readonly<Record<KeyFill, string>> = {
   white: 'var(--key-white)',
   black: 'var(--key-black)',
@@ -134,7 +116,6 @@ const readPaints = (host: HTMLElement): Paints =>
     },
   }))
 
-/** A hand as drawn: eased toward its pose, faded in once loaded. */
 interface DrawnHand {
   readonly rig: HandRig
   readonly skin: MeshPhysicalMaterial
@@ -147,13 +128,11 @@ interface DrawnHand {
 const approach = (from: number, to: number, k: number) =>
   Math.abs(to - from) < 1e-5 ? to : from + (to - from) * k
 
-/** The hands' paints: the skin, and its nails toward a pale pink. */
 function dressing(): { readonly skin: Color; readonly nail: Color } {
   const skin = new Color().setStyle(SKIN, SRGBColorSpace)
   return { skin, nail: skin.clone().lerp(new Color().setStyle(NAIL, SRGBColorSpace), 0.6) }
 }
 
-/** Loads a hand's model and sets it up, its skin still to be dressed. */
 async function loadHand(side: Side): Promise<DrawnHand> {
   const file =
     side === 'rh'
@@ -192,18 +171,12 @@ async function loadHand(side: Side): Promise<DrawnHand> {
   }
 }
 
-/**
- * The hands at the keys (R36): a piano seen from above the seat, two hands playing the music on it,
- * each note pressed by its finger, the keys the hands press in their colour. Draws only while
- * something moves. Throws where the device cannot draw 3D (no WebGL).
- */
 export function createStage(
   canvas: HTMLCanvasElement,
   input: StageInput,
   events: {
     readonly onLoaded: () => void
     readonly onFailed: () => void
-    /** After each frame: where the keys stand now, for what is drawn over them. */
     readonly onDrawn?: (place: KeyPlace) => void
   },
 ): Stage {
@@ -224,7 +197,6 @@ export function createStage(
   scene.environment = environment
   scene.environmentIntensity = 0.45
   scene.add(new HemisphereLight(0xffffff, 0x2a2622, 0.85))
-  // The light from over the player's shoulder, the hands' shadows falling on the keys ahead of them.
   const sun = new DirectionalLight(0xffffff, 1.7)
   sun.castShadow = true
   sun.shadow.mapSize.set(2048, 2048)
@@ -259,7 +231,6 @@ export function createStage(
     hand.nail.color.copy(nail)
   }
 
-  /** The light and its shadow over what the camera sees. */
   const aim = () => {
     const across = (2 * Math.tan(VIEW.fov / 2) * framing.y * size.width) / size.height
     sun.target.position.set(cameraX, 0, -0.05)
@@ -272,12 +243,9 @@ export function createStage(
     sun.shadow.camera.updateProjectionMatrix()
   }
 
-  // With less motion asked for, a step, the hands' fading and the camera land at once; the hands
-  // playing still play, as a film of them would.
   const still = window.matchMedia(REDUCED_MOTION)
   const eased = (dt: number, tau: number) => (still.matches ? 1 : 1 - Math.exp(-dt / tau))
 
-  /** One frame: the hands and keys eased toward where the music has them; whether they settled. */
   const step = (dt: number): boolean => {
     let moving = false
     const tick = now.now()
@@ -347,7 +315,6 @@ export function createStage(
       }
       if (now.faded !== side) centres.push(pose.x)
     }
-    // The keys: each eased to how far down its finger or the learner has it, painted as it goes.
     const keys = new Set<Midi>([
       ...painted.keys(),
       ...now.marks.keys(),
@@ -380,7 +347,6 @@ export function createStage(
       }
     }
     keyboard.commit()
-    // The camera: over the music's range, or following the hands it shows whole.
     const handsX =
       centres.length === 0 ? framing.x : centres.reduce((sum, x) => sum + x, 0) / centres.length
     const toX = followed(framing, handsX)
@@ -409,7 +375,6 @@ export function createStage(
     if (frameId === 0 && !disposed) frameId = requestAnimationFrame(loop)
   }
 
-  // The theme's paints, read again when it changes; the keys it marked are painted again next frame.
   const repaint = () => {
     paints = readPaints(canvas.parentElement ?? document.body)
     keyboard.paint(paints.piano)

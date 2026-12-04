@@ -20,14 +20,6 @@ import { SettingsScreen } from '@/widgets/settings-screen'
 import { DELETE_CLOSED, deleteAccountMachine } from '../model/delete-account-machine'
 import { SyncGroup } from './SyncGroup'
 
-/**
- * Settings › Account (ADR 0116, A15), in the shape every Settings page has (owner, 2026-11-18,
- * "refactor the account settings and also refactor all the settings"; the board's ACC_IN): who it is
- * at the head (the 64 picture, the name, the email), then Profile (Edit profile, Privacy), Sign-in and
- * security (Email ›, Change password ›), Sync, Editorial access for an editor (R32), Sign out (asked
- * first) and Delete account… alone 16 further down, the email typed to confirm. A guest is told they
- * are not signed in and why it matters, then Sign in and Create account.
- */
 export function AccountSettingsPage() {
   const { t } = useTranslation(['settings', 'account'])
   const { account } = useAccount()
@@ -72,7 +64,6 @@ export function AccountSettingsPage() {
   )
 }
 
-/** Privacy's value at its row's end: whether the profile shows, read from the server's `public`. */
 function usePrivacyValue(): string | undefined {
   const { t } = useTranslation('account')
   const { state } = useLearnerProfile()
@@ -80,7 +71,6 @@ function usePrivacyValue(): string | undefined {
   return t(state.profile.public ? 'privacy.shown' : 'privacy.hidden')
 }
 
-/** Who the account is, the page's head (the board's THINGHEAD): the 64 picture, the name, the email. */
 function AccountHead() {
   const { account } = useAccount()
   const { state } = useLearnerProfile()
@@ -95,11 +85,6 @@ function AccountHead() {
   )
 }
 
-/**
- * Editorial access (R32): the role an editor or an administrator holds, and Preview as learner, the
- * app as a learner sees it for this session (R29 B5) — its one home, beside the role it depends on.
- * A learner sees neither. Its role is the account's real one, the preview hiding it from the rest.
- */
 function EditorialAccess() {
   const { t } = useTranslation('settings')
   const learner = useLearnerView()
@@ -119,10 +104,6 @@ function EditorialAccess() {
   )
 }
 
-/**
- * Signed out (the board's ACC_OUT): the figure of a person, "You are not signed in." and why it
- * matters (or when the account is to be deleted), then Sign in and Create account as rows.
- */
 function Guest({ scheduled }: { scheduled: string | null }) {
   const { t } = useTranslation('settings')
   const locale = useLocale()
@@ -147,10 +128,6 @@ function Guest({ scheduled }: { scheduled: string | null }) {
   )
 }
 
-/**
- * Sign out, on this device (R25): a red row in a group of its own, asking first, its dialog saying
- * what stays; the page then shows the guest.
- */
 function SignOut() {
   const { t } = useTranslation('settings')
   const { auth } = useAccount()
@@ -171,10 +148,6 @@ function SignOut() {
   )
 }
 
-/**
- * Delete account… (R25): the page's last group, alone 16 below Sign out, a red row; its dialog says
- * the 30 days' grace, the learner types the word to confirm (R17), and the deletion is scheduled.
- */
 function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => void }) {
   const { t } = useTranslation(['settings', 'account'])
   const { auth } = useAccount()

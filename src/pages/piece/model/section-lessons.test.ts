@@ -6,7 +6,6 @@ import { arrange, parseFigure, type Chart, type ChartBar } from '@/shared/lib/ar
 import { note, parseChordSymbol } from '@/shared/lib/music'
 import { lessonKeys, sectionBarsPlayed, sectionLessons } from './section-lessons'
 
-/** The piece as the Player plays it, its repeats taken, as the song's page reads it. */
 function played(id: string) {
   const piece = pieceById(id)
   if (!piece) throw new Error(`no piece ${id}`)
@@ -24,7 +23,6 @@ const BEATS = {
   lh: { kind: 'events', events: parseFigure('0/16 L1') },
 } as const
 
-/** A 4/4 bar written as a chart writes it: `G`, `C-G`, `C@1-G@3`, `C:t1`. */
 function bar(written: string, marks: Partial<ChartBar> = {}): ChartBar {
   const chords = written.split('-').map((token) => {
     const [symbolAndBeats = '', method] = token.split(':')
@@ -76,7 +74,6 @@ describe('sectionLessons', () => {
         key: 'bz5:bars:1-4',
       },
     ])
-    // The last chord back to the first where one round meets the next.
     expect(verse?.changes.map((change) => [change.from, change.to, change.key])).toEqual([
       ['G', 'C', 'bz5:bars:1-2'],
       ['C', 'Em', 'bz5:bars:2-3'],
@@ -102,7 +99,6 @@ describe('sectionLessons', () => {
     const performance = played('bz5')
     const chorus = sectionLessons(performance, 'bz5', 1)
     expect(chorus).toMatchObject({ bars: { first: 8, last: 17 }, rounds: 1 })
-    // Each chord where it first sounds in the chorus: its sheet shows it voiced there.
     for (const lesson of chorus?.chords ?? []) {
       const first = performance.chords.findIndex(
         (chord) => chord.symbol === lesson.symbol && chord.bar >= 8,
@@ -114,7 +110,6 @@ describe('sectionLessons', () => {
       'bz5:bars:13-16',
       'bz5:bars:17-18',
     ])
-    // Each change once, where it first comes.
     expect(
       chorus?.changes.filter((change) => change.from === 'Em' && change.to === 'D/F#'),
     ).toEqual([expect.objectContaining({ bars: { first: 8, last: 8 } })])
@@ -153,7 +148,6 @@ describe('sectionLessons', () => {
     expect(held?.rounds).toBe(2)
     expect(held?.chords.map((chord) => chord.symbol)).toEqual(['G', 'C', 'D'])
     expect(held?.sequences.map((sequence) => sequence.bars)).toEqual([{ first: 0, last: 3 }])
-    // G held over from one round into the next is no change.
     expect(held?.changes.map((change) => `${change.from}→${change.to}`)).toEqual([
       'G→C',
       'C→D',
@@ -213,7 +207,6 @@ describe('sectionLessons', () => {
       ['block', 'C', 'my-1:bars:4-4'],
       ['beats', 'F', 'my-1:bars:2-2'],
     ])
-    // No bar of one chord: its first bar, as it plays there.
     const shared = sectionLessons(arranged(chart(section('C-G F-C'))), 'my-1', 0)
     expect(shared?.patterns.map((pattern) => [pattern.symbol, pattern.key])).toEqual([
       ['C', 'my-1:bars:1-1'],
@@ -237,7 +230,6 @@ describe('sectionLessons', () => {
 describe('lessonKeys', () => {
   it('keys each lesson once, a sequence looping a change’s bars or a pattern’s bar counted once', () => {
     const ending = sectionLessons(played('bz5'), 'bz5', 2)
-    // Its one chord, its sequence and its pattern's bar: the same one bar.
     expect(ending && lessonKeys(ending)).toEqual(['bz5:chord:G', 'bz5:bars:19-19'])
   })
 })

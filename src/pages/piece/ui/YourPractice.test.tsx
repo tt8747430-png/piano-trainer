@@ -4,13 +4,11 @@ import { renderApp } from '@/app/testing/render-app'
 import { TAKES_STORAGE_KEY, TAKES_VERSION } from '@/entities/take'
 import { createMemoryStorage } from '@/shared/lib'
 
-/** A take of bz5's first bar at its tempo: one key struck at its downbeat, nothing after. */
 function withTake(): Storage {
   const storage = createMemoryStorage()
   storage.setItem(
     TAKES_STORAGE_KEY,
     JSON.stringify({
-      // A take's notes are saved as [key, at, held, velocity].
       state: {
         takes: [
           {

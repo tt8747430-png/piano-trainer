@@ -14,29 +14,19 @@ import {
   type RootMove,
 } from '@/shared/lib/music'
 
-/** A chord of a row, with what is written under its symbol (a progression's numeral). */
 export interface RowChord {
   readonly chord: Chord
   readonly caption?: string
-  /** The symbol as a lesson writes it (C2 and Cadd9 are one chord to the kernel); else its own. */
   readonly symbol?: string
-  /** What is said under it where the row says no position: a chord out of the key. */
   readonly detail?: string
-  /** What it does in its key and the colour it brings, where the row is a progression read in one. */
   readonly role?: RoleOf
 }
 
-/** A lesson's row of chord symbols, each written as the lesson writes it. */
 export const symbolsRow = (symbols: readonly string[]): RowChord[] =>
   symbols.map((symbol) => ({ chord: parseChordSymbol(symbol), symbol }))
 
-/** How a progression's row names its chords: numerals, Nashville numbers, or the chords alone. */
 type RowNames = 'numerals' | 'nashville' | 'chords'
 
-/**
- * A progression's chords in a key and size, grown as its church mode grows them where it has one, each
- * captioned by its numeral (or its Nashville number, or nothing but its symbol), with what it does there.
- */
 export const progressionRow = (
   numerals: readonly Numeral[],
   key: Key,
@@ -58,7 +48,6 @@ export const progressionRow = (
     }
   })
 
-/** How each chord's root moved from the one before it; none for the first, or where the letter stays. */
 export const rowMoves = (chords: readonly RowChord[]): (RootMove | null)[] =>
   chords.map(({ chord }, place) => {
     const before = chords[place - 1]

@@ -20,14 +20,6 @@ import {
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { NotationSections } from './EditorPalette'
 
-/**
- * The laptop's Notation panel (R74, EditorLaptop's `PANEL_NOT`): Accompaniment first, where the song
- * has chords, then the palette's sections. The accompaniment is the Player's own control (ruling 213:
- * "they should be like the players ones"): where it is written (the caret's bar, its phrase, the
- * whole song), then the pattern, each hand's figure and the first chord's inversion and voicing; a
- * pick writes it into those bars at once, with Undo in its toast. Its Pattern and figure lists open
- * in the panel's place with Back, as the Player's.
- */
 export function NotationPanel({ title, onFold }: { title: string; onFold: () => void }) {
   const { t } = useTranslation(['editor', 'player'])
   const { actions } = useScoreEditorContext()

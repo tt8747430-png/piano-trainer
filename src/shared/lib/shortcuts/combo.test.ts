@@ -25,7 +25,6 @@ describe('matches', () => {
   })
 
   it('takes a character however the layout reaches it', () => {
-    // A question mark is Shift and / on one layout, Shift and 7 on another.
     expect(matches(press({ code: 'Slash', key: '?', shiftKey: true }), { key: '?' }, false)).toBe(
       true,
     )

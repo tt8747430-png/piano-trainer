@@ -26,14 +26,6 @@ import {
 } from '../model/library-view'
 import type { GroupWord, LibraryKind } from '../model/library-words'
 
-/**
- * A practice library's search and filters (canvas, Songs' own): one search box and beside it Sort and
- * filter, its count on it, opening the sort first on every size,
- * then Level (the levels the place holds, each with its count), Key for a library of progressions
- * (Major key, Minor key, each with its count) and, for a library of styles, Style; under them on a phone
- * the place chips (All · Favourites · Mine), then each filter on and a book's place as a chip that
- * takes it off.
- */
 export function LibrarySearch({
   kind,
   view,
@@ -47,10 +39,6 @@ export function LibrarySearch({
   mine,
   at,
 }: {
-  /**
-   * Where it stands: a phone's own row, the box with its chips under it; a laptop's bar, the box
-   * alone, 288 wide before New (the ProgressionsLaptop board); under a laptop's bar, the chips alone.
-   */
   at: 'row' | 'bar' | 'under'
   kind: LibraryKind
   view: PracticeLibraryView
@@ -58,11 +46,9 @@ export function LibrarySearch({
   groups: readonly LibraryGroup[]
   groupWord: GroupWord
   levels: boolean
-  /** Whether its rows have keys (Progressions): the sheet's Key filter. */
   modes: boolean
   screen: string
   names: Readonly<Record<string, string>>
-  /** Whether the learner makes rows of their own here: Mine is a place chip. */
   mine: boolean
 }) {
   const { t } = useTranslation(['practice', 'common', 'music'])
@@ -78,8 +64,6 @@ export function LibrarySearch({
     view.place === HIDDEN
       ? names[view.place]
       : groups.find((group) => group.id === view.place)?.name
-  // A phone's place chips (canvas): All, Favourites, Recently used once anything was opened, and
-  // Mine where the learner makes their own.
   const placeChips = [
     ALL,
     FAVOURITES,

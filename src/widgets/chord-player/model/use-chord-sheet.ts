@@ -20,7 +20,6 @@ import {
 import type { Chord } from '@/shared/lib/music'
 import { shareSections } from './shared-sheet'
 
-/** Each sheet's edits to undo and redo, by its id (`''` the sheet in hand): kept while the app runs. */
 interface History {
   undo: string[]
   redo: string[]
@@ -35,25 +34,16 @@ const historyOf = (id: string): History => {
   histories.set(id, made)
   return made
 }
-/** Edits kept to undo, at most. */
 const DEPTH = 100
 
-/** The sheet in hand (R29 CP2, CP5): read from its saved text, edited with Undo, shown transposed. */
 export interface ChordSheetInHand {
-  /** As written: in its own key. */
   readonly sheet: ChordSheet
-  /** As shown and heard: moved by Settings' Transpose. */
   readonly shown: ChordSheet
   readonly entry: ChordSheetEntry
-  /** Whether it is one of My chord sheets (`?sheet=`), not the sheet in hand. */
   readonly saved: boolean
-  /** Whether a saved sheet has edits not saved yet: it shows and plays them, marked Draft. */
   readonly draft: boolean
-  /** Changes the sheet as written, kept to undo. */
   edit(change: (sheet: ChordSheet) => ChordSheet): void
-  /** Changes it as shown (transposed), kept to undo: each chord moved back into its own key. */
   editShown(change: (sheet: ChordSheet) => ChordSheet): void
-  /** A chord as shown, written in the sheet's own key. */
   written(chord: Chord): Chord
   setEntry(change: Partial<Omit<ChordSheetEntry, 'text'>>): void
   setSettings(change: Partial<ChordSheetSettings>): void
@@ -63,7 +53,6 @@ export interface ChordSheetInHand {
   readonly canRedo: boolean
 }
 
-/** One of My chord sheets (its id) or the sheet in hand (none); null for an id there is none of. */
 export function useChordSheet(id: string | undefined): ChordSheetInHand | null {
   const store = useChordSheetsStoreApi()
   const entry = useChordSheets(selectEntry(id))
@@ -75,12 +64,10 @@ export function useChordSheet(id: string | undefined): ChordSheetInHand | null {
     },
     () => `${historyOf(key).undo.length}/${historyOf(key).redo.length}`,
   )
-  // A saved sheet opens on its draft, where it has one.
   const text = entry?.draft ?? entry?.text ?? NEW_ENTRY.text
   const sheet = useMemo(() => textToSheet(text) ?? emptySheet(), [text])
   const transpose = entry?.settings.transpose ?? 0
   const shown = useMemo(() => shareSections(transposeSheet(sheet, transpose)), [sheet, transpose])
-  // The latest sheet, for edits made one after another before a render.
   const latest = useRef(sheet)
   useLayoutEffect(() => {
     latest.current = sheet
@@ -131,7 +118,6 @@ export function useChordSheet(id: string | undefined): ChordSheetInHand | null {
     editShown: (change) => {
       const own = latest.current
       const moved = change(transposeSheet(own, transpose))
-      // Each chord back in the sheet's own key, its key spelled as it was.
       write({
         ...moved,
         key: own.key,

@@ -13,10 +13,6 @@ type Reading =
   | { readonly kind: 'none' }
   | { readonly kind: 'song'; readonly song: SharedSong }
 
-/**
- * A song someone shared: read from its link, shown as its chart, and
- * played on its keys, and made one of the learner's own songs only when they say so (Add floats).
- */
 export function SharedSongPage() {
   const { t } = useTranslation('songs')
   const { song: data } = useSearch({ from: '/shell/songs/shared' })
@@ -32,7 +28,6 @@ export function SharedSongPage() {
       current = false
     }
   }, [data])
-  // Added once: a second press before the song's page opens adds nothing.
   const added = useRef(false)
   const [adding, setAdding] = useState(false)
   const add = (song: SharedSong) => {
@@ -62,7 +57,6 @@ export function SharedSongPage() {
         <>
           <SongPreview song={reading.song} />
           <FloatingActions>
-            {/* The page's one action, named in words: a lone + would not say what it adds to. */}
             <Fab
               label={t('shared.add')}
               icon={Plus}

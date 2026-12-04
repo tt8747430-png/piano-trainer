@@ -1,8 +1,3 @@
-/**
- * Pop and rock styles (R29 CP3), written by us for this app. Each variation: the piano's two hands
- * (`entities/pattern` figures), the bass's line (`R` root, `5`, `8` octave, `3`, `A` approach; `.`
- * rings on, `_` stops) and the drums' groove, a 4/4 bar of 16 steps; then its fill.
- */
 import type { WrittenStyle } from '../../model/style-types'
 import { ROCK_FILL, SNARE_RUN, TOM_FILL } from './fills'
 
@@ -16,7 +11,6 @@ export const POP_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Pop 1', ru: 'Поп 1' },
     tempo: 100,
     variations: [
-      // 1: closed hi-hat in 8ths, the backbeat, the kick on 1, the "and" of 2 and 3.
       {
         rh: 'b1',
         lh: 'o',
@@ -24,7 +18,6 @@ export const POP_STYLES: readonly WrittenStyle[] = [
         drums: { kick: 'X.....x.X.......', snare: BACKBEAT, hatClosed: EIGHTHS },
         fill: { drums: SNARE_RUN },
       },
-      // 2: a chorus: the ride for the hi-hat, a crash at the top, the bass walking up to the 5th.
       {
         rh: 'r3',
         lh: 'o',
@@ -33,7 +26,6 @@ export const POP_STYLES: readonly WrittenStyle[] = [
         fill: { drums: TOM_FILL },
         crash: true,
       },
-      // 3: busier: the hi-hat in 16ths, more kicks.
       {
         rh: 'sync',
         lh: 'o',
@@ -45,7 +37,6 @@ export const POP_STYLES: readonly WrittenStyle[] = [
         },
         fill: { drums: SNARE_RUN },
       },
-      // 4: half time, for an intro or a breakdown: the hi-hat on 2 and 4, a chord a bar.
       {
         rh: 'x1',
         lh: 'o',
@@ -67,7 +58,6 @@ export const POP_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Pop 2', ru: 'Поп 2' },
     tempo: 104,
     variations: [
-      // Syncopated piano over a kick on 1 and the "and" of 3.
       {
         rh: 'sync',
         lh: 'o',
@@ -96,7 +86,6 @@ export const POP_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Pop 3', ru: 'Поп 3' },
     tempo: 92,
     variations: [
-      // Pulsing 8ths on the piano, the bass in 8ths on the root.
       {
         rh: 'r3',
         lh: 'h',
@@ -120,7 +109,6 @@ export const POP_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Pop 4', ru: 'Поп 4' },
     tempo: 84,
     variations: [
-      // An arpeggio over a light groove.
       {
         rh: 'bal',
         lh: 'o',
@@ -146,7 +134,6 @@ export const POP_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Pop 5', ru: 'Поп 5' },
     tempo: 112,
     variations: [
-      // Chords on the off-beats, a dance pop groove.
       {
         rh: 'r2',
         lh: 'o',
@@ -182,7 +169,6 @@ export const POP_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Rock 1', ru: 'Рок 1' },
     tempo: 120,
     variations: [
-      // Piano and bass in driving 8ths, the open hi-hat.
       {
         rh: 'rock',
         lh: 'o',
@@ -213,7 +199,6 @@ export const POP_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Rock 2', ru: 'Рок 2' },
     tempo: 132,
     variations: [
-      // Four on the floor under a 16th-note snare push.
       {
         rh: 'r3',
         lh: 'o',

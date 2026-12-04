@@ -83,7 +83,6 @@ describe('addStaff (ADR 0097)', () => {
       ['Voice', 'treble', ['D5@0/4', 'B4@4/4']],
       [undefined, 'bass', ['G3@0/4', 'D3@4/4']],
     ])
-    // Over the piano: under the last single staff.
     expect(addStaff(draft, 2).staves.map((staff) => staff.notes.length)).toEqual([2, 2, 0])
     expect(addStaff(draftOf(), 0).staves).toHaveLength(1)
   })

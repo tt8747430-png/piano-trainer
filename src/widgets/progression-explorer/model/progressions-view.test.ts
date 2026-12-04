@@ -23,7 +23,6 @@ const view = (key: ProgressionsView['key'], p: string, size: ChordSize): Progres
   p,
   size,
 })
-/** Progressions' Settings as they start: numerals, voice-led from root position. */
 const LED = { names: 'numerals', voicing: 'led', inversion: 0 } as const
 const library = (id: string): LibraryProgression => {
   const progression = progressionById(id)

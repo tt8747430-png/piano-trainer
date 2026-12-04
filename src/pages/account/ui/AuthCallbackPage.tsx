@@ -5,17 +5,12 @@ import { useAccount } from '@/shared/lib/account'
 import { buttonVariants } from '@/shared/ui/primitives/button'
 import { AccountScreen } from './AccountScreen'
 
-/**
- * Where the server's links come back (ADR 0116): Google's sign-in, an email confirmed, a password
- * reset. The code is exchanged once for a session; then the Profile, or New password after a reset.
- */
 export function AuthCallbackPage() {
   const search = useSearch({ from: '/shell/auth/callback' })
   const { t } = useTranslation('account')
   const { auth } = useAccount()
   const navigate = useNavigate()
   const [failed, setFailed] = useState(search.error !== undefined || search.code === undefined)
-  // A code is good once: the exchange must not run again when the effect does.
   const exchanged = useRef(false)
   useEffect(() => {
     const { code, next } = search

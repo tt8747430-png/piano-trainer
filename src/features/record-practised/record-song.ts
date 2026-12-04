@@ -2,20 +2,12 @@ import { useCallback, useEffect, useRef } from 'react'
 import type { PieceId } from '@/entities/piece'
 import { useProgressStoreApi, withSongStretch } from '@/entities/progress'
 
-/** A stretch of a song being played, until it stops. */
 interface Stretch {
   readonly since: number
   readonly played: Set<number>
   bar: number
 }
 
-/**
- * Keeps a song's place as the Player plays it (canvas 125): each start counted, each bar the
- * transport moves on from played through, and where it stops the bar Continue opens on; a stop on
- * its last bar plays that through too and opens it from the start next time. Written when it stops
- * and when the screen closes. `bar` is the bar sounding, as written, from 0; `pickup` whether the
- * song opens on one.
- */
 export function useSongPlayRecord(
   pieceId: PieceId,
   playing: boolean,

@@ -1,10 +1,6 @@
 import { figures, runInk, runOrigins, UNITS_PER_SPACE } from './run'
 import { SMUFL, type SmuflName } from './smufl'
 
-/**
- * One SMuFL glyph inside a picture's SVG, as the score draws it: its origin (the baseline's left) at
- * `x`, `y`, `space` of the picture's units to a staff space, every glyph at that one scale.
- */
 export function SmuflPath({
   name,
   x,
@@ -29,10 +25,6 @@ export function SmuflPath({
   )
 }
 
-/**
- * A run of glyphs set one after another on one baseline (a time signature's 12, a tuplet's 3:2, 8va),
- * centred on `x`.
- */
 export function SmuflRun({
   names,
   x,
@@ -63,7 +55,6 @@ export function SmuflRun({
   )
 }
 
-/** A time signature's figures, count over unit, or common or cut time's sign, centred on `x` and the middle line `y`. */
 export function TimeSignatureSign({
   count,
   unit,
@@ -91,10 +82,6 @@ export function TimeSignatureSign({
   )
 }
 
-/**
- * A run of glyphs as a picture of its own (a palette key's face): at `em` pixels to the em, every one
- * at that one size, the run centred in a `cell`-pixel square on its own box.
- */
 export function SmuflGlyph({
   names,
   em = 22,
@@ -108,7 +95,6 @@ export function SmuflGlyph({
   const scale = space / UNITS_PER_SPACE
   const foot = Math.min(...names.map((name) => SMUFL[name].box[1]))
   const top = Math.max(...names.map((name) => SMUFL[name].box[3]))
-  // The baseline set so the run's box stands in the cell's middle.
   const baseline = cell / 2 + ((top + foot) / 2) * scale
   return (
     <svg

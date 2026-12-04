@@ -7,7 +7,6 @@ import { SheetLabels } from './SheetLabels'
 
 const B = TICKS_PER_BEAT
 
-/** Two narrow bars, 60px each. */
 const layout: ScoreLayout = {
   width: 120,
   height: 210,
@@ -42,7 +41,6 @@ describe('SheetLabels', () => {
   })
 
   it('numbers a line’s first bar only, as LilyPond numbers a system’s start (each bar still tapped)', () => {
-    // The piece's bars 5 and 6, a line of a score laid out in lines.
     const sixBars = { ...TWO_BARS, bars: [0, 1, 2].flatMap(() => TWO_BARS.bars) }
     const { container } = render(
       <SheetLabels
@@ -57,7 +55,6 @@ describe('SheetLabels', () => {
     )
     expect(screen.getByText('5')).toBeInTheDocument()
     expect(screen.queryByText('6')).not.toBeInTheDocument()
-    // A tempo on a later bar of the line is still said there, without the bar's number.
     expect(container).toHaveTextContent(/^5\u{1D15F} = 72$/u)
   })
 
@@ -81,7 +78,6 @@ describe('SheetLabels', () => {
 
   it('says how the right hand plays each chord after its name, with Chord positions', () => {
     render(<SheetLabels layout={layout} performance={TWO_BARS} headings={[]} positions />)
-    // Each chord's inversion as the right hand voices it, after its name, smaller.
     const named = screen.getAllByText(/^(Root|1st|2nd)$/)
     expect(named).toHaveLength(2)
     expect(named[0]).toHaveClass('text-muted-foreground')

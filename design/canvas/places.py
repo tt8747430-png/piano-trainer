@@ -1,6 +1,3 @@
-# R45: the other places — Learn (a level is a path of lessons, the next one marked), Profile (the learner, the week
-# drawn, the next badge, badges and achievements), Settings (app-wide only; Appearance chosen by its picture). Real
-# content: the journeys from src/entities/lesson/content/journeys.ts, the app's en strings. Exec'd by build.py.
 _J = json.load(open('/home/user/piano-trainer/design/canvas/journeys.json'))
 _SCALE = {'major': 'Major', 'natural': 'Natural minor', 'harmonic': 'Harmonic minor', 'melodic': 'Melodic minor', 'pent': 'Major pentatonic', 'mpent': 'Minor pentatonic', 'majorBlues': 'Major blues', 'blues': 'Blues', 'dorian': 'Dorian', 'phrygian': 'Phrygian', 'lydian': 'Lydian', 'mixolydian': 'Mixolydian', 'locrian': 'Locrian'}
 _FAMILY = {'tri': ('Triads', 7), 'six': ('6th & add', 7), 'sev': ('7th chords', 9), 'nin': ('9ths & more', 14), 'alt': ('Altered 7ths', 9)}
@@ -11,10 +8,8 @@ for li, j in enumerate(_J):
         rows = []
         for k, v in items:
             n += 1
-            if k == 'l': rows.append({'t': v, 'd': '', 'check': False})  # owner, 2026-11-26 ("remove all the thigns that i didnt asked for"): the spine numbers the lessons; no "Lesson n" under each
+            if k == 'l': rows.append({'t': v, 'd': '', 'check': False})
             else:
-                # a check is one scale, or one chord family, by its musician's name (the app's music strings), with
-                # what of it is known: a scale is known or not yet; a family counts its qualities
                 kind, arg = v.split(':', 1)
                 for a in [x.strip().strip("'") for x in arg.split(',')]:
                     n += 1
@@ -33,8 +28,7 @@ PLACES_PRE = 'const LEVELS = ' + json.dumps(LEVELS, ensure_ascii=False) + ';\nco
 CHECKI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19 7"></path></svg>'
 LOCKI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>'
 BOOKI = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path></svg>'
-# a course: the library glyph (named apart from the kit’s FOLDI, the panel’s «, which it shadowed)
-COURSEI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg>'  # Lucide library: a course
+COURSEI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 6 4 14"></path><path d="M12 6v14"></path><path d="M8 8v12"></path><path d="M4 4v16"></path></svg>'
 NEWJS = r'''newOn: st.sheet === 'new', pickOn: st.sheet === 'pick', openNew: () => set({ sheet: 'pick' }), dialOn: st.sheet === 'dial', noDial: st.sheet !== 'dial', openDial: () => set({ sheet: st.sheet === 'dial' ? null : 'dial' }), newLesson: () => set({ sheet: 'new', nk: 'Lesson' }), newCourse: () => set({ sheet: 'new', nk: 'Course' }), newT: st.nk === 'Course' ? 'New course' : 'New lesson', isNL: (st.nk ?? 'Lesson') === 'Lesson', isNC: st.nk === 'Course', namePh: st.nk === 'Course' ? 'Sunday service set' : 'The ii–V–I in my hymns',
       intos: chipsOf(['No course', 'Sunday service set', 'Jazz on the side'], st.into ?? 'No course', (x) => set({ into: x })),
       covers: ['Sage', 'Sky', 'Honey', 'Lilac', 'Peach'].map((c, i) => ({ c, bg: ['#DCE9D6', '#D3E5F2', '#F6E7C8', '#E4DCF1', '#F3D2C8'][i], ring: c === (st.cover ?? 'Sage') ? '0 0 0 2.5px #332921' : 'inset 0 0 0 1px rgba(51,41,33,.08)', pick: () => set({ cover: c }) })),
@@ -72,8 +66,6 @@ LEARN_JS = js(PLACES_PRE + r'''
       courses: CRS.map(([h, cs], si) => ({ h, cs: cs.filter(([t]) => !gone[t]).map(([t, s, k]) => ({ t, s, remove: (e) => { e && e.preventDefault && e.preventDefault(); set({ gone: { ...gone, [t]: true }, toast: t + ' removed' }); }, done: k === 'done', notDone: k !== 'done', now: k === 'now', nowR: k === 'now' && !editing, tileBg: ['#DCE9D6', '#D3E5F2', '#F3D2C8', '#F6E7C8', '#E4DCF1'][si], ring: k === 'now' ? '0 0 0 2.5px #EDC684' : 'none' })) })) };''')
 def PATHROW(laptop=False):
     href = 'LessonLaptop.dc.html' if laptop else 'Lesson.dc.html'
-    # on a laptop a chapter's lessons stand in a row of four, each ending where its words end, Next beside its title:
-    # no spine, no far chevron, the row is the link (owner, 2026-11-17, the course's rows marked: a row cut in two)
     out = (f'<sc-for list="{{{{c.rows}}}}" as="r" hint-placeholder-count="3"><a href="{href}" style="position: relative; min-height: 68px; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 0; color: {INK}; text-decoration: none">'
             f'<span aria-hidden="true" style="position: absolute; left: 21px; top: 0; height: 50%; width: 2px; background: {{{{r.spineTop}}}}"></span><span aria-hidden="true" style="position: absolute; left: 21px; top: 50%; height: 50%; width: 2px; background: {{{{r.spineBot}}}}"></span>'
             f'<span style="position: relative; flex: none; width: 44px; height: 44px; border-radius: {{{{r.rad}}}}; background: {{{{r.tileBg}}}}; box-shadow: {{{{r.tileRing}}}}; color: {{{{r.tileFg}}}}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">'
@@ -89,7 +81,6 @@ def PATHROW(laptop=False):
 
 def PATHF(lap):
     addl = '<sc-if value="{{editing}}" hint-placeholder-val="{{false}}">' + ADDROW('Add lesson', 'c.add', node=44, pad='0 0 0 4px') + '</sc-if>'
-    # a chapter's count stands beside its name on a laptop, not across the page from it
     hdr = (f'<div style="display: flex; justify-content: {"flex-start; gap: 12px" if lap else "space-between"}; align-items: center; min-height: 28px; margin: 0 0 2px"><h3 contenteditable="{{{{editing}}}}" style="margin: 0; font-size: 14px; font-weight: 600; color: {SOFT}; outline: none">{{{{c.t}}}}</h3>'
            f'<sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}"><span style="font-size: 13px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{c.count}}}}</span></sc-if>'
            f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" aria-label="Chapter: {{{{c.t}}}}" onClick="{{{{c.menu}}}}" style="width: 44px; height: 44px; margin: -8px -10px -8px 0; border: 0; background: transparent; color: {SOFT}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg></button></sc-if></div>')
@@ -97,16 +88,11 @@ def PATHF(lap):
             f'<div style="margin-top: -6px; padding: 0{"; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(304px, calc((100% - 64px) / 3)), 1fr)); column-gap: 32px" if lap else ""}">{PATHROW(lap)}</div>{addl}</section></sc-for>'
             f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">{ADDCARD('Add chapter', 'addChapter')}</sc-if>')
 METER = f'<span style="display: block; height: 6px; border-radius: 3px; background: {FILL}"><span style="display: block; width: {{{{meter}}}}; height: 6px; border-radius: 3px; background: #44684A"></span></span>'
-CONTBAR = f'<div role="progressbar" aria-label="Level progress" style="margin-top: 0; height: 6px; border-radius: 3px; background: {FILL}; overflow: hidden"><div style="width: {{{{contBar}}}}; height: 100%; border-radius: 3px; background: #44684A"></div></div>'  # the phone and the laptop draw the level's progress alike
+CONTBAR = f'<div role="progressbar" aria-label="Level progress" style="margin-top: 0; height: 6px; border-radius: 3px; background: {FILL}; overflow: hidden"><div style="width: {{{{contBar}}}}; height: 100%; border-radius: 3px; background: #44684A"></div></div>'
 CONTBAR6 = CONTBAR.replace('margin-top: 0', 'margin-top: 6px')
 CONT = CARD(f'<div style="display: flex; align-items: center; gap: 16px"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 13px; font-weight: 600; color: #A8551F">{{{{contT}}}}</span><span style="font-family: {SERIF}; font-size: 22px">{{{{nextT}}}}</span><span style="font-size: 13px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{contSub}}}}</span>{CONTBAR6}</div>'
             f'<sc-if value="{{{{fresh}}}}" hint-placeholder-val="{{{{false}}}}"><a href="Lesson.dc.html" style="flex: none; height: 50px; padding: 0 20px 0 16px; box-sizing: border-box; border-radius: 25px; background: {ACCENT}; color: {INK}; text-decoration: none; font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 8px">{BOOKI}Start</a></sc-if>'
             f'<sc-if value="{{{{begun}}}}" hint-placeholder-val="{{{{true}}}}"><a href="Lesson.dc.html" aria-label="Open the lesson" style="flex: none; width: 56px; height: 56px; border-radius: 28px; background: {INK}; color: {SHEET}; display: flex; align-items: center; justify-content: center">{BOOKI}</a></sc-if></div>')
-# First visit (owner, 2026-11-22: "intentional highlighting of the right action"; scan-first 8, a first run points at
-# its one most important act): Start is the honey pill, its word beside the book, and the floating + steps back to
-# the paper; once a lesson is begun, Continue is the ink round button and the + the screen's honey act again
-# The laptop's Continue: the level's progress track fills the space between the words and the button, so the card
-# reads as one row (proximity; lines.mjs, a row cut in two) and the goal shows how near it is (goal-gradient)
 CONTL = CONT.replace('<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">', '<div style="flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px">', 1).replace(f'<span style="font-size: 13px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{contSub}}}}</span>' + CONTBAR6, '', 1).replace(
     '<sc-if value="{{fresh}}"',
     f'<div style="flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 8px; padding: 0 16px 0 32px"><span style="align-self: flex-end; font-size: 13px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{contSub}}}}</span>'
@@ -118,7 +104,6 @@ COURSEROWS = (f'<div style="display: flex; flex-direction: column; gap: 4px; pad
               f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{{{k.t}}}}</span><span style="font-size: 14px; color: {SOFT}">{{{{k.s}}}}</span></span><sc-if value="{{{{k.nowR}}}}" hint-placeholder-val="{{{{false}}}}"><span style="flex: none; height: 26px; padding: 0 12px; border-radius: 13px; background: transparent; box-shadow: inset 0 0 0 1.5px {ACCENT}; color: #7A5418; font-size: 13px; font-weight: 700; display: flex; align-items: center">Next</span></sc-if><sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}"><span style="color: {SOFT}; display: flex">{CHEV_R}</span></sc-if><sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" aria-label="Remove {{{{k.t}}}}" data-tip="Remove" onClick="{{{{k.remove}}}}" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#B3261E"></circle><path d="M7 12h10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg></button><span role="button" aria-label="Move: {{{{k.t}}}}" style="flex: none; width: 44px; height: 44px; color: {SOFT}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.6"></circle><circle cx="15" cy="6" r="1.6"></circle><circle cx="9" cy="12" r="1.6"></circle><circle cx="15" cy="12" r="1.6"></circle><circle cx="9" cy="18" r="1.6"></circle><circle cx="15" cy="18" r="1.6"></circle></svg></span></sc-if></a></sc-for></div></section></sc-for>'
               f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">{ADDCARD('New course', 'openNewCourse')}</sc-if>')
 LTOAST = TOAST(112, hint='true')
-# One New sheet for both: what it is, its name, then the one thing it needs (Flat's New score; ruling "Creating anything is a New sheet")
 NEWBODY = (f'{NAMEFIELD("{{namePh}}")}'
            f'<sc-if value="{{{{isNL}}}}" hint-placeholder-val="{{{{true}}}}">{LABELLED("In a course", WCHIPS("intos"))}</sc-if>'
            f'<sc-if value="{{{{isNC}}}}" hint-placeholder-val="{{{{false}}}}"><div style="display: flex; flex-direction: column; gap: 8px">{CAPS("Cover")}<div role="radiogroup" aria-label="Cover" style="display: flex; gap: 12px"><sc-for list="{{{{covers}}}}" as="v" hint-placeholder-count="5">'
@@ -131,10 +116,7 @@ NEWPICK = NEWMENU([('New lesson', 'newLesson'), ('New course', 'newCourse')])
 LSHEETS = BSHEET('pickOn', 'New', NEWPICK) + BSHEET('newOn', '{{newT}}', NEWBODY, 'Cancel') + BSHEET('ncOn', 'New course', NCBODY, 'Cancel')
 LPOPS = POPOVER('pickOn', 'New', NEWPICK, 'right: 60px; top: 300px', 300) + LAPSHEET(BSHEET('newOn', '{{newT}}', NEWBODY, 'Cancel'), 440) + LAPSHEET(BSHEET('ncOn', 'New course', NCBODY, 'Cancel'))
 
-# ═════ Learn, refactored (canvas 163; owner: "make proper refactor of the lessons and cources and the header and the
-# structure and organization"): one overview in Practice's shape (Continue, Levels, Courses, your own), a page per
-# level, a page for all courses; the title in the bar (TITLEBAR), never a bar of two buttons over an empty row. ═════
-SEARCHB = IB('Search', ICON(SEARCH, 22), href='AppLayers.dc.html')  # the one search palette, drawn on AppLayers
+SEARCHB = IB('Search', ICON(SEARCH, 22), href='AppLayers.dc.html')
 LVRING = (f'<span aria-hidden="true" style="flex: none; width: 44px; height: 44px; border-radius: 22px; background: {{{{p.ring}}}}; display: flex; align-items: center; justify-content: center">'
         f'<span style="width: 36px; height: 36px; border-radius: 18px; background: {SHEET}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{{{p.i}}}}</span></span>')
 def LEVELLIST(lap=False):
@@ -149,7 +131,6 @@ def LEVELLIST(lap=False):
             f'<span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums; white-space: nowrap">{{{{p.got}}}}</span><span style="display: flex; color: {SOFT}">{CHEV_R}</span></a></sc-for></div>')
 NEXTPILL = f'<span style="flex: none; height: 24px; padding: 0 12px; border-radius: 12px; background: transparent; box-shadow: inset 0 0 0 1.5px {ACCENT}; color: #7A5418; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center">Next</span>'
 def COURSECARD(w, href):
-    # a course's cover is its name printed on its shelf's paint, the shelf above it, as a book's cover; under it its line
     return (f'<a href="{href}" style="flex: none; width: {w}; min-width: 0; display: flex; flex-direction: column; gap: 8px; color: {INK}; text-decoration: none">'
             f'<span style="position: relative; height: 128px; box-sizing: border-box; padding: 12px 16px; border-radius: 14px; background: {{{{k.paint}}}}; box-shadow: inset 0 0 0 1px rgba(51,41,33,.06); display: flex; flex-direction: column; justify-content: space-between">'
             f'<span style="display: flex; min-height: 24px; align-items: center; gap: 8px"><sc-if value="{{{{k.now}}}}" hint-placeholder-val="{{{{false}}}}">{NEXTPILL}</sc-if><span style="font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: {SOFT}">{{{{k.shelf}}}}</span></span>'
@@ -176,49 +157,33 @@ def OWNGROUP(lap=False):
     return (f'{head}<div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden">{OWNROW("Sunday service set", "Course · 4 lessons · 1 learned", ch, "course")}'
             f'{OWNROW("Pedalling in slow hymns", "Lesson · 2 sections", lh)}{OWNROW("Notes from my teacher", "Lesson · 1 section", lh)}</div>')
 COURSELIST = COURSEROWS[COURSEROWS.index('<sc-for list="{{courses}}"'):]
-# canvas 167 (owner: "popups with meaningful information … show more things with less ui"): About the courses says
-# what a course is in one line, then the shelves themselves with their counts, each a tap to its shelf
 INFOBODY = (f'<p style="margin: 0; font-size: 16px; line-height: 1.5">A course teaches one skill in a few weeks, with songs to read at its end. The levels keep going beside it.</p>')
 CHAPBODY = (f'{CAPS("Name")}<input {KB["title"]} aria-label="Name" value="{{{{chapT}}}}" style="height: 48px; box-sizing: border-box; border: 0; border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; padding: 0 12px; font: inherit; font-size: 16px; color: {INK}">'
             + GROUP(('action', 'Remove chapter', 'dropChap', RED), bg=SHEET))
 MOREC = GROUP(('action', 'Edit', 'editOn'), ('action', 'New course', 'openNewCourse'), bg=SHEET)
 
-# Learn: the overview
 lph = (SHOWSTATES() + f'{TITLEBAR("Learn", SEARCHB)}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 176px; display: flex; flex-direction: column; gap: 16px">'
        f'{CONT}{H2("Levels")}{LEVELLIST()}{H2("Courses", SEEALLH("LearnCourses.dc.html"))}{COURSESTRIP}{OWNGROUP()}</main>{TABBAR("Learn")}{NEWDIAL([('New course', 'newCourse'), ('New lesson', 'newLesson')], 112, bg='{{dialBg}}', ring='{{dialRing}}')}{LTOAST}')
 llm = (SHOWSTATES() + f'{LPLACEBAR("Learn")}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 56px 40px; display: flex; flex-direction: column; gap: 16px">'
        f'{CONTL}{H2("Levels")}{LEVELLIST(True)}{H2("Courses", SEEALLH("LearnCoursesLaptop.dc.html"))}{COURSEGRID}{OWNGROUP(True)}</main>{NEWDIAL([('New course', 'newCourse'), ('New lesson', 'newLesson')], 32, bg='{{dialBg}}', ring='{{dialRing}}')}{TOAST(28, laptop=True, hint='true')}')
 detail('Learn', 'Learn', LEARN_JS, lph, llm, '', LSHEETS, LPOPS, 'Learn')
 
-# A level: its line of lessons
-# loop round 59: a level reads as its sibling the course: what it teaches, its count over the meter, then the one honey act
 LVHEAD = (f'<div style="display: flex; flex-direction: column; gap: 8px"><p contenteditable="{{{{editing}}}}" style="margin: 0 0 4px; max-width: 65ch; outline: none; font-size: 16px; line-height: 1.5; color: {SOFT}; text-wrap: pretty">{{{{goal}}}}</p>'
           f'<span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{levelSub}}}}</span>{METER}'
           f'<sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}"><div style="display: flex; margin-top: 4px">{BTN("{{levelGo}}", "", "Lesson.dc.html", "primary", 52)}</div></sc-if></div>')
 vph = (SHOWSTATES('edStates') + f'<sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}">{TOP("Learn.dc.html", "", TB("Edit", "editOn"), "Learn")}</sc-if><sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">{TOP("Learn.dc.html", "", EDITR(), "Learn")}</sc-if>'
        f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 48px; display: flex; flex-direction: column; gap: 16px"><h1 contenteditable="{{{{editing}}}}" style="margin: 0; outline: none; font-family: {SERIF}; font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance">{{{{jt}}}}</h1>{LVHEAD}{PATHF(False)}</main>{TOAST(40, hint='true')}')
-# a level's and the Courses' laptop bar is the kit's one sub-page bar (LTITLEBAR: 56, Back 40 in, the title 12 after it,
-# the content 24 under), as Your lessons', a course's and a lesson's; it was an 88 head with Back 44 in
 LBACK = lambda back, label, title, right: LTITLEBAR(title, right, back)
 vlm = (SHOWSTATES('edStates') + f'<sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}">{LBACK("LearnLaptop.dc.html", "Back to Learn", "{{jt}}", TB("Edit", "editOn"))}</sc-if><sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">{LBACK("LearnLaptop.dc.html", "Back to Learn", "{{jt}}", EDITR())}</sc-if>'
-       # one centred column, as the phone (owner, 2026-11-16: "the page has one focus"): the side column's Continue repeated the
-       # lesson marked Next in the path, and its Levels repeated Learn's, one Back away
        f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 56px 40px 96px">'
-       # the page starts on its title's edge, the head as wide as a line of reading, the chapters' rows across the page
        f'<div style="display: flex; flex-direction: column; gap: 24px"><div style="width: min(640px, 100%)">{LVHEAD}</div>{PATHF(True)}</div></main>'
        f'{TOAST(28, laptop=True, hint='true')}')
 detail('LearnLevel', 'Foundations', LEARN_JS, vph, vlm, '', BSHEET('chapOn', 'Chapter', CHAPBODY), POPOVER('chapOn', 'Chapter', CHAPBODY, 'left: 600px; top: 240px', 380), 'Learn')
 
-# Courses: every shelf
 cph2 = (SHOWSTATES('crStates') + f'<sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}">{TITLEBAR("Courses", IB("About the courses", INFOI, "openInfo") + TB("Edit", "editOn"), "Learn.dc.html", "Learn")}</sc-if><sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">{TITLEBAR("Courses", EDITR(), "Learn.dc.html", "Learn")}</sc-if>'
         f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 48px; display: flex; flex-direction: column; gap: 16px">{COURSELIST}</main>{TOAST(40, hint='true')}')
 cl2 = COURSELIST.replace('href="Course.dc.html"', 'href="CourseLaptop.dc.html"')
-# on a laptop the shelves stand side by side, Beginner to Chords and improvisation, every course in sight (owner,
-# 2026-11-15: "the empty space should be properly used")
 _k = cl2.index('</section></sc-for>') + len('</section></sc-for>')
-# the shelves stand one under another, full width, each shelf's courses a grid of three: every course its own card,
-# so rows of all columns share their tops and bottoms (owner, 2026-11-17: "the method books box crosses this lines that
-# define where a box finishes"; the masonry columns crossed). A course is a thing you open, among its siblings (NN/g cards).
 _LIST = '<div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden">'.replace('{SHEET}', SHEET).replace('{LINE}', LINE)
 assert _LIST in cl2
 cl2 = cl2.replace(_LIST, '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 32px) / 3)), 1fr)); gap: 16px">')
@@ -226,7 +191,6 @@ _ROW = f'style="min-height: 80px; box-sizing: border-box; display: flex; align-i
 assert _ROW in cl2
 cl2 = cl2.replace(_ROW, f'style="min-height: 84px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE};')
 cl2 = cl2.replace('<h3 style="margin: 0 0 0 16px;', '<h3 style="margin: 0;')
-# a card is tapped whole and ends where its words end, as the Learn page's level and own-lesson cards: no chevron
 assert CHEV_R in cl2
 cl2 = cl2.replace(CHEV_R, '')
 cl2 = cl2.replace('<section style="display: flex; flex-direction: column; gap: 8px">', '<section style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px">')
@@ -237,12 +201,9 @@ detail('LearnCourses', 'Courses', LEARN_JS, cph2, clm2, '', BSHEET('moreOn', 'Co
        POPOVER('moreOn', 'Courses', MOREC, 'right: 28px; top: 56px', 300) + POPOVER('infoOn', 'About the courses', INFOBODY, 'right: 98px; top: 56px', 380) + LAPSHEET(BSHEET('ncOn', 'New course', NCBODY, 'Cancel')), 'Learn')
 
 
-# ── Profile ──
 BELL = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg>'
 FLAME = '<svg viewBox="0 0 24 24" width="20" height="20" fill="#C26A2E" aria-hidden="true"><path d="M12 2s5 4.5 5 10a5 5 0 0 1-10 0c0-2.4 1.3-4 2.5-5 0 2 1 3 2 3 0-4 .5-6 .5-8Z"></path></svg>'
 def TILE(icon, v, l, act='', href=''):
-    # the figure leads, its icon on the same row at the right, the label one line under it (loop round 60);
-    # the tile is a button when it acts, a link when it opens a page, a figure alone otherwise
     ic = icon.replace('width="20" height="20"', 'width="18" height="18" style="flex: none"')
     tag, att, st = ('button', f' type="button" onClick="{{{{{act}}}}}"', 'border: 0; font: inherit; text-align: left; ') if act else ('a', f' href="{href}"', '') if href else ('div', '', '')
     return (f'<{tag}{att} style="{st}flex: 1; min-width: 0; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; padding: 12px; display: flex; flex-direction: column; gap: 4px; color: {INK}; text-decoration: none">'
@@ -268,12 +229,10 @@ def AROW(name, sub, got, act):
     ic = f'<span style="flex: none; width: 44px; height: 44px; border-radius: 12px; background: {"#DCE9D6" if got else FILL}; color: {"#44684A" if got else SOFT}; display: flex; align-items: center; justify-content: center">{CHECKI if got else LOCKI}</span>'
     return f'<button type="button" onClick="{{{{{act}}}}}" style="width: 100%; border: 0; background: transparent; font: inherit; text-align: left; color: {INK}; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; box-shadow: inset 0 -1px 0 {FILL}">{ic}<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600; color: {INK if got else SOFT}">{name}</span><span style="font-size: 14px; color: {SOFT}">{sub}</span></span><span style="color: {SOFT}; display: flex">{CHEV_R}</span></button>'
 CAM = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>'
-# the learner's picture stands on the page's column, as every block under it (loop round 67, the lines: a 4px near-miss)
 HERO_P = (f'<div style="display: flex; align-items: center; gap: 16px"><div style="position: relative; flex: none; width: 76px; height: 76px; border-radius: 38px; background: #F3D2C8; display: flex; align-items: center; justify-content: center; font-family: {SERIF}; font-size: 34px">A'
           f'<button type="button" aria-label="Edit profile photo" style="position: absolute; right: -8px; bottom: -8px; width: 44px; height: 44px; border: 0; background: transparent; padding: 0; display: flex; align-items: center; justify-content: center"><span style="width: 30px; height: 30px; border-radius: 15px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; color: {INK}; display: flex; align-items: center; justify-content: center">{CAM}</span></button></div>'
           f'<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Ana Popescu</span><span style="font-size: 15px; color: {SOFT}">@ana · Joined 2025</span></div></div>')
 
-# ── Settings ──
 import urllib.parse
 def SQURI(path):
     return 'url("data:image/svg+xml,' + urllib.parse.quote('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>') + '")'
@@ -310,7 +269,6 @@ THEMES = (f'{CAPS("Appearance")}<div role="radiogroup" aria-label="Appearance" s
           f'<span style="width: 100%; aspect-ratio: 0.72; border-radius: 14px; box-shadow: {{{{t.ring}}}}; overflow: hidden; display: flex; flex-direction: column; background: linear-gradient(135deg, {{{{t.top}}}} 50%, {{{{t.bot}}}} 50%)"><span style="margin: 12px 10px 0; height: 8px; width: 50%; border-radius: 4px; background: #B4AAA0"></span><span style="margin: 8px 10px 0; flex: 1; border-radius: 8px; background: {{{{t.card}}}}; opacity: .9"></span><span style="margin: 8px 10px 10px; height: 14px; border-radius: 7px; background: {ACCENT}"></span></span>'
           f'<span style="font-size: 15px; font-weight: 600">{{{{t.t}}}}</span></button></sc-for></div>'
           f'{CAPS("Language")}<div role="radiogroup" aria-label="Language" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px"><sc-for list="{{{{langs}}}}" as="l" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{{{l.on}}}}" onClick="{{{{l.pick}}}}" style="height: 56px; border: 0; border-radius: 14px; background: {SHEET}; box-shadow: {{{{l.ring}}}}; color: {INK}; font: inherit; font-size: 17px; font-weight: {{{{l.fw}}}}">{{{{l.l}}}}</button></sc-for></div>')
-# each setting's label sits closer to its own control than to the next group (proximity): a section per group, 8 inside, 32 between
 _ti = THEMES.index(CAPS('Language'))
 THEMES = ''.join(f'<section style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px">{_p}</section>' for _p in (THEMES[:_ti], THEMES[_ti:]))
 PANE = lambda lst: (f'<sc-for list="{{{{{lst}}}}}" as="g" hint-placeholder-count="2"><section style="display: flex; flex-direction: column; gap: 8px"><sc-if value="{{{{g.hasH}}}}" hint-placeholder-val="{{{{true}}}}">{CAPS("{{g.h}}")}</sc-if><div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden">'

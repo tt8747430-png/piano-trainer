@@ -64,7 +64,6 @@ describe('useRecorder', () => {
   })
 
   it('counts in, records, and hands on the take at Stop with what it was recorded to', () => {
-    // The stage is the screen's; where the take is, beat by beat, only the part that shows it reads.
     const { audio, keyboard, onTake, result } = renderRecorder()
     expect(result.current.stage).toBe('idle')
     act(() => result.current.start(PLAN))
@@ -108,7 +107,6 @@ describe('useRecorder', () => {
     })
     unmount()
     expect(onTake).toHaveBeenCalledOnce()
-    // The screen is gone: the take is only kept.
     expect(onTake.mock.calls[0]?.[2]).toBe('left')
   })
 
@@ -134,7 +132,6 @@ describe('useRecorder', () => {
     act(() => result.current.start(PLAN))
     act(() => audio.setNow(1.2))
     act(() => result.current.along({ click: false, tune: false }))
-    // The count-in's last beat, at 1.6 s, and nothing after it.
     expect(audio.played.at(-1)?.sounds.map((click) => click.at)).toEqual([1.5])
   })
 

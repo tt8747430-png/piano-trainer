@@ -26,7 +26,6 @@ const REASONS = [
 ] as const satisfies readonly ReportReason[]
 const NOTE_MAX = 1000
 
-/** Reporting a Public library song to the editors: why, and a note; signed out, Sign in. */
 export function ReportDialog({
   itemId,
   open,

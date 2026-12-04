@@ -6,26 +6,13 @@ import { BAR, barWords } from '../model/bar-look'
 import { BarCells } from './BarCells'
 import { beatColumns } from './CellChords'
 
-/**
- * What a tap on a chart's bar does: plays it, a toggle pressed while it sounds (a song's chart); or
- * takes the Player there, to the beat tapped, its bar current while the cursor is in it (ADR 0108).
- */
 export type BarTap = 'play' | 'go'
 
-/** The beat of a bar a tap landed on: its cell's, else its first (a key pressed on the bar). */
 const beatTapped = (target: EventTarget): number => {
   const cell = target instanceof Element ? target.closest('[data-beat]') : null
   return Number(cell?.getAttribute('data-beat') ?? 0)
 }
 
-/**
- * One bar of a chart's line in its beats (ADR 0108): a cell a beat, the chords starting in each, its
- * number small in its first cell's corner, a barline before it, and under its cells its method labels
- * or short length; a bar of no chord its number alone (ADR 0114). `marked` while it plays: the bar
- * sounding, with a square to stop it, or the bar the Player is in, a pointer's target only, as the
- * sheet's bars are (the arrows move the cursor), its beat sounding filled (`sounding`). The loop's
- * bars (`looped`) lie on its band.
- */
 export function BarButton({
   tap,
   bar,
@@ -40,21 +27,14 @@ export function BarButton({
   style,
 }: {
   tap: BarTap
-  /** Its bar as written, from 0. */
   bar: number
-  /** Its number as printed (`printedBar`): none for a pickup. */
   number: number | null
-  /** Its chords, for its name. */
   symbols: readonly string[]
-  /** Each beat's chords, those starting in it. */
   cells: readonly (readonly string[])[]
-  /** Method labels and a short bar's length, under the chords. */
   notes: readonly string[]
   marked: boolean
-  /** The beat sounding, filled: the Player's, in the bar it is in. */
   sounding: number | null
   looped: boolean
-  /** A tap, on the beat it landed on. */
   onTap: (beat: number) => void
   style?: CSSProperties
 }) {
@@ -63,7 +43,6 @@ export function BarButton({
   return (
     <button
       type="button"
-      // Named by all it prints, as it prints it: its number, its chords and the notes under them.
       aria-label={barName(number, barWords(symbols, notes))}
       {...(tap === 'play'
         ? { 'aria-pressed': marked }

@@ -12,13 +12,11 @@ import { parseChordSymbol, readChordSymbol } from './chord-symbol'
 import { note } from './note'
 import { pitchClass } from './pitch'
 
-/** A chord's tones as pitch classes over its root, lowest first: `0 4 7 10`. */
 const pitchClasses = (semitones: readonly number[]): string =>
   [...new Set(semitones.map((each) => pitchClass(each)))].sort((a, b) => a - b).join(' ')
 const tonesOf = (kind: ChordKind): string =>
   pitchClasses(qualityIntervals(kind).map((interval) => interval.semitones))
 
-/** The suffixes the table reads as their octave's chord: an added 2nd is its add9, an added 4th its add11. */
 const OCTAVE_TWINS: Readonly<Record<string, string>> = {
   add2: 'add9',
   add4: 'add11',
@@ -102,7 +100,6 @@ describe("reading a chord by the builder's grammar", () => {
 })
 
 describe('the spellings of other apps', () => {
-  // Suggester 2's reader's aliases (THEORY_ENGINE.md §10).
   it.each([
     ['Cmin', 'Cm'],
     ['Cm7b5', 'Cm7♭5'],
@@ -121,7 +118,6 @@ describe('the spellings of other apps', () => {
     expect(chordSymbol(parseChordSymbol(symbol))).toBe(written)
   })
 
-  /** Chordio's spellings and the tones it gives each (`chord_dictionary_tables.json`, `quality_to_components`). */
   const CHORDIO: readonly (readonly [string, readonly number[]])[] = [
     ['2', [0, 4, 7, 14]],
     ['3', [0, 4]],
@@ -260,12 +256,7 @@ describe('the spellings of other apps', () => {
     ['madd11', [0, 3, 7, 10, 14, 17]],
   ]
 
-  /**
-   * Where Chordio's own table is wrong or reads what no chart writes, what is read instead: the chord
-   * the spelling writes, or none.
-   */
   const READ_OTHERWISE: ReadonlyMap<string, string | null> = new Map([
-    // Chordio's tones are not the chord its spelling names.
     ['11', 'C11'],
     ['sus', 'Csus4'],
     ['(M7)', 'Cmaj7'],
@@ -278,15 +269,12 @@ describe('the spellings of other apps', () => {
     ['m11', 'Cm11'],
     ['7add13', 'C7(add13)'],
     ['madd11', 'Cm(add11)'],
-    // Chordio leaves a tone of the stack out: the 9th of a maj11 and a 13#11, the 11th of an m13.
     ['maj11', 'Cmaj11'],
     ['13+11', 'C13#11'],
     ['13#11', 'C13#11'],
     ['m13', 'Cm13'],
-    // A flat after the root is the root's (C♭5); a minus before a number its flat (Chordio: a 5th alone).
     ['b5', 'C♭5'],
     ['-5', 'C(♭5)'],
-    // An interval, Chordio's underscores, a root letter in the suffix, or a chord no chart writes.
     ['3', null],
     ['7_5', null],
     ['6_9', null],

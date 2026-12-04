@@ -18,7 +18,6 @@ async function signedInAs(role: AccountRole) {
   return auth
 }
 
-/** A lesson's page with its Settings' window open over it, as its gear opens it. */
 async function settingsOf(path: string, options: Parameters<typeof renderApp>[1] = {}) {
   const rendered = await renderApp(path, options)
   await act(() => rendered.router.navigate({ href: path, state: OPEN_SETTINGS }))
@@ -33,7 +32,6 @@ describe('a lesson’s Settings (round 28)', () => {
     const bar = document.querySelector<HTMLElement>('[data-slot="screen-bar"]')!
     await user.click(within(bar).getByRole('button', { name: 'Settings' }))
     const window = await screen.findByRole('dialog', { name: 'Settings' })
-    // A window over the lesson, never a page of its own.
     expect(router.state.location.pathname).toBe(`/lessons/${LESSON.id}`)
     const place = lessonPlace(LESSON.id)!
     expect(within(window).getByText(LESSON.title.en)).toBeInTheDocument()
@@ -42,7 +40,6 @@ describe('a lesson’s Settings (round 28)', () => {
     ).toBeInTheDocument()
     expect(within(window).getByRole('button', { name: 'Share link' })).toBeInTheDocument()
     expect(within(window).getByRole('button', { name: /^Reset progress/ })).toBeInTheDocument()
-    // An editor's Publishing is an editor's alone.
     expect(within(window).queryByRole('region', { name: 'Publishing' })).not.toBeInTheDocument()
   })
 
@@ -66,7 +63,6 @@ describe('a lesson’s Settings (round 28)', () => {
         read: { [`lesson:${LESSON.id}`]: [0, 1] },
       }),
     )
-    // Reset progress loses no music: its own group, Your progress, never a red row (R31-S).
     const window = await screen.findByRole('dialog', { name: 'Settings' })
     const progress = within(window).getByRole('region', { name: 'Your progress' })
     await user.click(within(progress).getByRole('button', { name: /^Reset progress/ }))

@@ -4,10 +4,6 @@ import { PLAYED_CLEFS, type PlayedClef } from '@/widgets/player-setup'
 
 type ClefValue = 'written' | PlayedClef
 
-/**
- * Display's Clef (R29 B7): a single-staff song read in the treble or the bass clef, or as written;
- * kept for the song alone, with its other choices in the Player's URL.
- */
 export function ClefChoice({
   value,
   onChange,

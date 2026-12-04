@@ -11,10 +11,8 @@ import { RunHero } from './RunHero'
 import { RunStaff } from './RunStaff'
 import { StatTile } from './StatTile'
 
-/** A perfect run's Retry goes this much faster (the board's "Retry at 80 BPM" after 72). */
 const FASTER = 8
 
-/** A bar's mark under it (`RS_CAP`): ✓ in sage, Wrong notes in crimson, Paused in the deep yellow. */
 function Mark({ step }: { step: RunStep }) {
   const { t } = useTranslation('account')
   if (step === 'clean')
@@ -35,13 +33,6 @@ function Mark({ step }: { step: RunStep }) {
   )
 }
 
-/**
- * A run's results (`results.py`'s `RS_RESULTS`), as the run ends in them and as Practice history
- * opens them: the verdict (✓ on sage, ★ on honey for a perfect run), the run's name, Accuracy · Pauses
- * · Tempo, the run on the staff with each bar's mark, then what to do next (Practise mistakes over
- * Retry and Done, or Retry a little faster after a perfect run), at the foot on a phone; the personal
- * best under them, and from the run a link to all practice in Profile.
- */
 export function RunResults({
   run,
   best,
@@ -52,16 +43,11 @@ export function RunResults({
   profile,
 }: {
   run: PlayedRun
-  /** The best accuracy of the run's other attempts; none for its first. */
   best: number | null
-  /** Which attempt this was. */
   attempt: number
   onMistakes: (bars: { first: number; last: number }) => void
-  /** Plays it again, at `tempo`. */
   onRetry: (tempo: number) => void
-  /** Done: back to where the run was opened from; none from Profile. */
   done?: () => void
-  /** The link to all practice in Profile, from the run. */
   profile?: ReactNode
 }) {
   const { t } = useTranslation(['account', 'music'])
@@ -193,7 +179,6 @@ export function RunResults({
   )
 }
 
-/** "All practice in Profile ›", under a run's results as the run ends in them. */
 export function AllPractice() {
   const { t } = useTranslation('account')
   return (

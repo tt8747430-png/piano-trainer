@@ -27,29 +27,16 @@ import { isEmptyDetails, sanitiseSongDetails, type SongDetails } from './song-de
 export const LIBRARY_STORAGE_KEY = 'pt-library'
 export const LIBRARY_VERSION = 9
 
-/**
- * The learner's library (ADR 0106), only what they changed: read over the catalog
- * (`arrangeLibrary`), what it does not hold stands where the catalog puts it.
- */
 export interface LibraryState {
-  /** The folders in the library, each saying the folder it stands in, those of one place in order. */
   readonly folders: readonly SavedFolder[]
-  /** The songs at Home, after the folders, in order. */
   readonly home: readonly PieceId[]
-  /** The newest first. */
   readonly favourites: readonly PieceId[]
-  /** What was archived, the newest first, each saying where it stood. */
   readonly archive: readonly ArchiveEntry[]
-  /** The learner's own songs deleted, the newest first, each saying where it stood (R34). */
   readonly trash: readonly TrashedSong[]
   readonly sort: LibrarySort
-  /** Which way the sort runs. */
   readonly direction: SortDirection
-  /** The next own folder's number: a deleted folder's id is never given again. */
   readonly nextFolder: number
-  /** A song's own colour and picture (B9, Appearance), where the learner gave it one. */
   readonly songLooks: Partial<Record<PieceId, FolderLook>>
-  /** A song's details in the library (R30 S5: level, genre, language, tags), where the learner gave some. */
   readonly songDetails: Partial<Record<PieceId, SongDetails>>
 }
 
@@ -79,7 +66,6 @@ export const createLibraryStore = (saving: SavingOptions = {}): LibraryStore =>
     saving,
   )
 
-/** Whether a value names a folder: the learner's own or a collection's. */
 export const isFolderId = (value: unknown): value is FolderId =>
   isOwnFolderId(value) || isSongCollectionId(value)
 const isPicture = isOneOf(FOLDER_PICTURES)
@@ -87,25 +73,18 @@ const isPaint = isOneOf(FOLDER_PAINTS)
 const isSort = isOneOf(LIBRARY_SORTS)
 const isDirection = isOneOf(SORT_DIRECTIONS)
 
-/** An own folder's look where its save has none that reads. */
 const OWN_LOOK: FolderLook = { picture: 'music', paint: 'sand' }
 
-/** A saved list of songs: each id that can name one and no list before has, in order, as many as a list keeps. */
 const songsOf = (saved: unknown, taken: Set<PieceId>): PieceId[] =>
   (Array.isArray(saved) ? saved : [])
     .filter((id): id is PieceId => isPieceIdText(id) && !taken.has(id) && Boolean(taken.add(id)))
     .slice(0, MOST_PIECES)
 
-/**
- * A saved folder that reads: its id, the folder it stands in (Home where none reads, or it names
- * itself), its look (its default where it does not read), its name, its songs.
- */
 function folderOf(saved: unknown, taken: Set<PieceId>): SavedFolder | null {
   if (!isRecord(saved) || !isFolderId(saved.id)) return null
   const parent = isFolderId(saved.parent) && saved.parent !== saved.id ? saved.parent : null
   const look = isSongCollectionId(saved.id) ? COLLECTION_LOOKS[saved.id] : OWN_LOOK
   const name = typeof saved.name === 'string' ? folderName(saved.name) : null
-  // An own folder needs its name; a built-in one without one says its collection's.
   if (!name && isOwnFolderId(saved.id)) return null
   return {
     id: saved.id,
@@ -125,8 +104,6 @@ function placeOf(saved: unknown): SongPlace {
   return { folder: isFolderId(place.folder) ? place.folder : null, index: indexOf(place.index) }
 }
 
-/** Each song's look that reads: a picture and a paint of the lists, else none. */
-/** The songs' details kept: each song's that says something, by a song's id. */
 function songDetailsOf(saved: unknown): Partial<Record<PieceId, SongDetails>> {
   if (!isRecord(saved)) return {}
   const kept: Partial<Record<PieceId, SongDetails>> = {}
@@ -146,16 +123,13 @@ function songLooksOf(saved: unknown): Partial<Record<PieceId, FolderLook>> {
   return looks
 }
 
-/** When something went to the archive or the Trash: a time read, or none known (0). */
 const timeOf = (value: unknown): number =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : 0
 
-/** Stored JSON is untrusted: what reads is kept, each folder and each song once, as many as are kept. */
 function sanitize(persisted: unknown): LibraryState {
   const saved = savedObject<LibraryState>(persisted)
   const songs = new Set<PieceId>()
   const folderIds = new Set<FolderId>()
-  // Each folder once, in the library or in the archive (under another archived), as many as are kept.
   const once = (folder: SavedFolder | null): folder is SavedFolder =>
     folder !== null && !folderIds.has(folder.id) && folderIds.size < MOST_FOLDERS
       ? Boolean(folderIds.add(folder.id))
@@ -186,7 +160,6 @@ function sanitize(persisted: unknown): LibraryState {
     const [id] = songsOf([value.id], songs)
     return id ? [{ id, from: placeOf(value.from), at: timeOf(value.at) }] : []
   })
-  // Past every own folder read: none is given again.
   const past =
     Math.max(0, ...[...folderIds].filter(isOwnFolderId).map((id) => ownFolderNumber(id))) + 1
   const next =

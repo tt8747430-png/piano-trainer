@@ -8,7 +8,6 @@ import { Listbox, KeysIcon } from '@/shared/ui'
 import { useMidiDevices } from '../use-midi-devices'
 import { useMidiInput } from '../use-midi-input'
 
-/** A device's line in the list: its name, then its maker and what it does, or that it is away. */
 function DeviceFace({
   icon: Icon,
   name,
@@ -17,7 +16,6 @@ function DeviceFace({
 }: {
   icon: typeof KeysIcon
   name: string
-  /** What the device is, where the list knows: its maker and what it has. */
   detail?: string | undefined
   away?: boolean
 }) {
@@ -37,12 +35,6 @@ function DeviceFace({
   )
 }
 
-/**
- * The MIDI devices connected, as the MIDI screen lists them: Any keyboard, then
- * each device by its name with its maker and what it has (keys, a speaker), the one heard checked;
- * choosing one hears it alone. A device chosen that is unplugged stays in the list, away. With none,
- * an empty state: an unplugged cable and one line.
- */
 export function MidiDeviceList() {
   const { t } = useTranslation('common')
   const store = useSettingsStoreApi()

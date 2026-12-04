@@ -24,7 +24,6 @@ const STEPS = [0, 1, 2] as const
 const BORDER_NAMES = ['none', 'thin', 'thick'] as const
 const SHADOW_NAMES = ['none', 'low', 'high'] as const
 
-/** A corner drawn at a radius: the Corner radius choice's picture, its name its label. */
 const Corner = ({ radius }: { radius: number }) => {
   const r = [0, 3, 6, 10, 16][radius] ?? 0
   return (
@@ -41,7 +40,6 @@ const Corner = ({ radius }: { radius: number }) => {
   )
 }
 
-/** Each paint as a fill: its wash, the card's own for Default. */
 const FILL_SWATCH: Readonly<Record<StylePaint, string>> = {
   plain: 'bg-card',
   sand: 'bg-paint-sand',
@@ -51,7 +49,6 @@ const FILL_SWATCH: Readonly<Record<StylePaint, string>> = {
   lilac: 'bg-paint-lilac',
 }
 
-/** Each paint as text: the ink that reads on its wash, never the pale wash itself (R31-S). */
 const INK_SWATCH: Readonly<Record<StylePaint, string>> = {
   plain: 'bg-foreground text-background',
   sand: 'bg-on-paint-sand text-background',
@@ -61,7 +58,6 @@ const INK_SWATCH: Readonly<Record<StylePaint, string>> = {
   lilac: 'bg-on-paint-lilac text-background',
 }
 
-/** A style's own look on a small card: what a preset's tile and a preview draw. */
 export function StyledCard({
   style,
   className,
@@ -78,14 +74,6 @@ export function StyledCard({
   )
 }
 
-/**
- * The style editor (R32-C, memory-palaces' card style; shared by a place's Card style and a lesson
- * block's Style). The preview is pinned: a pane of its own, of fixed height, under the bar on a phone
- * (at a sheet's top in a sheet), the left column on a laptop; it never moves and never covers a
- * control, the controls scrolling beneath it. The controls: Presets first, one strip of tiles that
- * scrolls sideways, each the preset drawn; then Layout, Spacing; Card (Corner radius, Border,
- * Shadow); Colours (Background, Text colour); then what the page adds (`children`). The page saves.
- */
 export function StyleEditor({
   value,
   onChange,
@@ -96,13 +84,9 @@ export function StyleEditor({
 }: {
   value: BlockStyle
   onChange: (style: BlockStyle) => void
-  /** What the style is shown on, live: the pane's whole content. */
   preview: ReactNode
-  /** Whether Layout is offered: a place's rows have one, a block has none. */
   layouts?: boolean
-  /** In a sheet (a lesson block's style): the preview pinned to the sheet's top, one column. */
   inSheet?: boolean
-  /** The page's own controls, after the style's. */
   children?: ReactNode
 }) {
   const { t } = useTranslation('common')
@@ -214,11 +198,6 @@ export function StyleEditor({
   )
 }
 
-/**
- * The presets (memory-palaces' PresetStrip): one strip of equal tiles that scrolls sideways, each the
- * preset drawn as a small card, the chosen one ringed; Custom stands last while the style is none of
- * them.
- */
 function PresetStrip({
   value,
   onChange,
@@ -262,10 +241,8 @@ function PresetStrip({
   )
 }
 
-/** Whether a colour is written as the colour field writes one, `#rrggbb`. */
 const isHex = (colour: string): colour is `#${string}` => /^#[0-9a-f]{6}$/i.test(colour)
 
-/** A colour: the paints as round swatches, then a custom colour (`#rrggbb`). */
 function ColourRow({
   label,
   value,
@@ -274,7 +251,6 @@ function ColourRow({
 }: {
   label: string
   value: BlockStyle['surface']
-  /** How each paint is drawn: as a fill, or as the ink that reads on it. */
   swatches: Readonly<Record<StylePaint, string>>
   onChange: (value: BlockStyle['surface']) => void
 }) {
@@ -334,7 +310,6 @@ function ColourRow({
   )
 }
 
-/** A layout in miniature: rows down the width, cards side by side, or a grid of tiles. */
 function RowsPicture({ layout }: { layout: (typeof STYLE_LAYOUTS)[number] }) {
   const cells = layout === 'list' ? 3 : layout === 'card' ? 2 : 4
   return (
@@ -353,7 +328,6 @@ function RowsPicture({ layout }: { layout: (typeof STYLE_LAYOUTS)[number] }) {
   )
 }
 
-/** A part of the style under its heading, its choices stacked. */
 function StyleGroup({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
   return (
@@ -366,7 +340,6 @@ function StyleGroup({ title, children }: { title: string; children: ReactNode })
   )
 }
 
-/** One choice of the style: its name over its control. */
 function StyleChoice({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">

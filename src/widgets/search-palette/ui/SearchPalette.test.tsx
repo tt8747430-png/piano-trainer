@@ -10,11 +10,9 @@ import { createMemoryStorage } from '@/shared/lib'
 const field = () => screen.findByRole('combobox', { name: 'Search everything' })
 const palette = () => screen.findByRole('dialog', { name: 'Search' })
 
-/** The rows of a group, by its heading. */
 const rowsOf = async (heading: string) =>
   within(await screen.findByRole('group', { name: heading })).getAllByRole('option')
 
-/** Where the router is: its path, and its entry in the history. */
 const at = (router: Awaited<ReturnType<typeof renderApp>>['router']) => ({
   path: router.state.location.pathname,
   entry: router.history.location.state.__TSR_index,
@@ -28,7 +26,6 @@ describe('the Search palette', () => {
     await user.keyboard('{Control>}k{/Control}')
     const input = await field()
     await waitFor(() => expect(input).toHaveFocus())
-    // Over the screen, which stays as it was under it.
     expect(
       screen.getByRole('heading', { level: 1, name: 'Songs', hidden: true }),
     ).toBeInTheDocument()
@@ -47,7 +44,6 @@ describe('the Search palette', () => {
   })
 
   it('opens from the sidebar’s Search on a laptop', async () => {
-    // Every media query matches: the sidebar's among them.
     stubMatchMedia({ dark: true })
     const user = userEvent.setup()
     await renderApp('/practice')
@@ -90,7 +86,6 @@ describe('the Search palette', () => {
     await user.type(await field(), 'still my soul')
     const [song] = await rowsOf('Songs')
     expect(song).toHaveTextContent(/Still, my soul/)
-    // The first row is chosen as the list is shown; the arrows move from it.
     await waitFor(async () =>
       expect(await field()).toHaveAttribute('aria-activedescendant', song!.id),
     )
@@ -110,7 +105,6 @@ describe('the Search palette', () => {
     await user.click((await rowsOf('Practice'))[0]!)
     expect(viewsStore.getState().searchRecent).toEqual(['dorian'])
     await user.keyboard('{Control>}k{/Control}')
-    // Over the suggestions, a chip each.
     expect(await screen.findByText('Recent searches')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'dorian' }))
     expect(await field()).toHaveValue('dorian')

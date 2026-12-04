@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** The treble clef: its G, the notes on the staff from E4 to F5, and three landmarks to read from. */
 const theTrebleClef: Lesson = {
   id: 'the-treble-clef',
   title: { en: 'The treble clef', ru: 'Скрипичный ключ' },

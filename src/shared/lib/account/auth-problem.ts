@@ -1,6 +1,5 @@
 import type { NetFailed } from '@/shared/api/network'
 
-/** What went wrong with a sign-in, a sign-up or a password, in words a screen can say. */
 export type AuthProblem =
   | 'wrongCredentials'
   | 'emailTaken'
@@ -19,7 +18,6 @@ const REFUSALS: readonly (readonly [RegExp, AuthProblem])[] = [
   [/not confirmed/i, 'unconfirmed'],
 ]
 
-/** A failed call's problem: a refusal read from the server's message, else offline or failed. */
 export function authProblem(failed: NetFailed): AuthProblem {
   if (failed.reason !== 'refused') return failed.reason
   const detail = failed.detail ?? ''

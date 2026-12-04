@@ -5,7 +5,6 @@ import { describe, expect, it, vi } from 'vitest'
 import { stubMatchMedia } from '@/shared/test/match-media'
 import { useSortableList } from './use-sortable-list'
 
-/** What dnd-kit hands its handlers, of which the engine reads the ids alone. */
 const started = (id: string) => ({ active: { id } }) as unknown as DragStartEvent
 const dropped = (id: string, over: string | null) =>
   ({ active: { id }, over: over === null ? null : { id: over } }) as unknown as DragEndEvent

@@ -3,11 +3,6 @@ import type { Account, AccountRole, AuthGateway, KnownAccount } from './types'
 
 const GRACE_MS = 30 * 24 * 60 * 60 * 1000
 
-/**
- * Accounts kept in memory for tests, behaving as the server does (the contract test holds it to
- * that): `accounts` exist already, `online` is the device's connection, `now` the clock a
- * deletion's grace is counted from.
- */
 export function createFakeAuth({
   accounts = [],
   online = () => true,
@@ -61,7 +56,6 @@ export function createFakeAuth({
         if (!current) throw statusError('No sign-in to complete', 400)
         return current
       }),
-    // As the server: it never says whether an email has an account.
     requestPasswordReset: () => ask(async () => undefined),
     updatePassword: (password) =>
       ask(async () => {
@@ -72,7 +66,6 @@ export function createFakeAuth({
     updateEmail: (email) =>
       ask(async () => {
         if (!current) throw statusError('Not signed in', 400)
-        // The server sends a link to the new address; the email changes once it is followed.
         if (!/^[^@\s]+@[^@\s]+$/.test(email)) throw statusError('Not an email', 400)
       }),
     updateName: (name) =>

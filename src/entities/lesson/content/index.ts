@@ -52,7 +52,6 @@ import triads from './triads'
 import twoFiveOne from './two-five-one'
 import wholeAndHalfSteps from './whole-and-half-steps'
 
-/** Every lesson of the journeys, in the order they are read (`journeys.ts`). */
 export const LESSONS: readonly Lesson[] = [
   findingHome,
   readingNotes,

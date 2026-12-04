@@ -1,11 +1,6 @@
 import { midi, type Midi } from '@/shared/lib/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 
-/**
- * A MIDI message as the MIDI log shows it, whatever the app makes of it: a key (a note-on with
- * velocity 0 is a note-off), a pedal with the value it sent, another controller, a program change,
- * a pitch bend (centred on 0), or its bytes. Channels count from 1.
- */
 export type MidiLogMessage =
   | {
       readonly kind: 'note-on' | 'note-off'
@@ -38,7 +33,6 @@ const PEDALS: ReadonlyMap<number, PedalKind> = new Map([
 const hex = (data: ArrayLike<number>) =>
   Array.from(data, (byte) => byte.toString(16).toUpperCase().padStart(2, '0')).join(' ')
 
-/** What a message's bytes say, for the MIDI log. */
 export function describeMidiData(data: ArrayLike<number>): MidiLogMessage {
   const status = data[0] ?? 0
   const command = status & 0xf0

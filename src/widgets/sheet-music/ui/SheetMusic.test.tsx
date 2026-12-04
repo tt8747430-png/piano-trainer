@@ -70,7 +70,6 @@ describe('SheetMusic', () => {
       renderSheet({
         shown: { layout, chordNames: true, lyrics: true, hidden: [] },
       })
-      // Engraved first, then read: no name at its head.
       await waitFor(() => expect(document.querySelector('[data-slot="score"] svg')).not.toBeNull())
       await waitFor(() =>
         expect(
@@ -101,7 +100,6 @@ describe('SheetMusic', () => {
       staffNames: ['Voice'],
       shown: shown(['staff0']),
     })
-    // The piano left alone is one instrument: named no more.
     await waitFor(() => expect(labels()).toEqual([]))
   })
 
@@ -121,7 +119,6 @@ describe('SheetMusic', () => {
     expect(onJump).toHaveBeenLastCalledWith(4)
     vi.spyOn(second, 'offsetWidth', 'get').mockReturnValue(400)
     stubBox(second, { left: 0, width: 400, height: 200 })
-    // Far over the staff, past every head: nothing is chosen, the loop stays.
     fireEvent.click(second, { detail: 1, clientX: 399, clientY: 1 })
     expect(onJump).toHaveBeenCalledTimes(1)
     expect(onLoopChange).not.toHaveBeenCalled()
@@ -145,7 +142,6 @@ describe('SheetMusic', () => {
       chords: [{ ...parseChordSymbol(symbol), beats: 4 }],
       beats: 4,
     })
-    // C on the first line, G and F on the second.
     const twoLines = arrange(
       {
         key: { tonic: note('C'), minor: false },
@@ -191,7 +187,6 @@ describe('SheetMusic', () => {
       const touch = { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 10 }
       fireEvent.pointerDown(first, touch)
       act(() => vi.advanceTimersByTime(HOLD_MS))
-      // Held on empty staff: nothing chosen yet; dragged on, the bars from the cursor's.
       expect(onLoopChange).not.toHaveBeenCalled()
       document.elementFromPoint = () => second
       fireEvent.pointerMove(first, { ...touch, clientX: 300 })
@@ -217,7 +212,6 @@ describe('SheetMusic', () => {
         unmount()
         return height
       }
-      // From the treble's top line to the bass's foot: over both staves, more than twice one's.
       const one = await tall(['bass'])
       expect(await tall([])).toBeGreaterThan(2 * one)
     },
@@ -235,12 +229,10 @@ describe('SheetMusic', () => {
       const bands = document.querySelectorAll<HTMLElement>('[data-mark="loop"]')
       expect(bands).toHaveLength(1)
       expect(bands[0]).toHaveAttribute('data-slot', 'loop')
-      // As tall as the playhead is over the same staves: every staff, never a box round notes.
       const playhead = document.querySelector<HTMLElement>('[data-slot="playhead"]')
       expect(Number.parseFloat(bands[0]?.style.height ?? '')).toBe(
         Number.parseFloat(playhead?.style.height ?? ''),
       )
-      // Its grips at its ends, down its edges.
       expect(screen.getByRole('slider', { name: 'Loop start' })).toHaveStyle({
         top: bands[0]?.style.top,
       })

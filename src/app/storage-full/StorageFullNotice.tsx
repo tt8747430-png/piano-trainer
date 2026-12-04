@@ -4,10 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { onFailedWrite } from '@/shared/lib'
 import { ButtonLink, Notice } from '@/shared/ui'
 
-/**
- * Says so when a save could not be written, the device out of room: a take or a song saved then would
- * be gone after a reload. It leads to Settings, where a backup is downloaded, until closed.
- */
 export function StorageFullNotice() {
   const { t } = useTranslation('common')
   const [full, setFull] = useState(false)

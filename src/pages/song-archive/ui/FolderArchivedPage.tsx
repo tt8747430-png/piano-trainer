@@ -7,12 +7,6 @@ import { BackButton, ButtonLink, NotFound } from '@/shared/ui'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
-/**
- * A folder's Archived (D10, R29 B4): the songs archived from it (a learner's Archive of one of the
- * app's songs hides it for them), in the Archive's shape (`ShelfList`): each with its ··· Restore,
- * which puts it back where it stood, and Select to restore what is picked or all. Reached by the
- * folder's last row, Archived (n); its Back goes up to the folder.
- */
 export function FolderArchivedPage() {
   const { t } = useTranslation('songs')
   const { folderId } = useParams({ from: '/shell/songs/folders/$folderId/archived' })

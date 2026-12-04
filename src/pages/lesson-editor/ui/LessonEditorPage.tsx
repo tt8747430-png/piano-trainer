@@ -4,11 +4,6 @@ import { selectOwnLesson, useOwnLessons } from '@/entities/own-lessons'
 import { BackButton } from '@/shared/ui'
 import { LessonEditor } from './LessonEditor'
 
-/**
- * A lesson in the lesson editor (`/lessons/$lessonId/edit`): the learner's own (R30-5), kept on their
- * device; or a level's lesson, an editor's (ADR 0116), where a lesson the device does not have is a
- * new one, not published, its draft the server's.
- */
 export function LessonEditorPage() {
   const navigate = useNavigate()
   const { lessonId } = useParams({ from: '/shell/lessons/$lessonId/edit' })

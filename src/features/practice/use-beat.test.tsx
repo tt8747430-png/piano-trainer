@@ -10,7 +10,6 @@ import type { Practice } from './use-practice'
 
 const B = TICKS_PER_BEAT
 
-/** The cursor on a beat group of the two bars, C and G, a beat group to each beat. */
 const standingOn = (beatGroup: number) => ({
   ...initialPractice(TWO_BARS, 'listen', 'both'),
   beatGroup,

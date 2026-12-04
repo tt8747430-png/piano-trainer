@@ -6,10 +6,6 @@ import { emptyTrash } from '@/features/manage-library'
 import { useLocale } from '@/shared/i18n'
 import { ConfirmDialog } from '@/shared/ui'
 
-/**
- * Songs in the Trash deleted for good, asked first (R34): their takes go with them; the whole Trash
- * emptied where `songs` is `'all'`; one named by its title.
- */
 export function DeleteSongAsk({
   songs,
   count,
@@ -17,7 +13,6 @@ export function DeleteSongAsk({
   onDeleted,
 }: {
   songs: readonly PieceId[] | 'all' | null
-  /** The songs the Trash holds, said when it is emptied. */
   count: number
   onOpenChange: (open: boolean) => void
   onDeleted?: () => void

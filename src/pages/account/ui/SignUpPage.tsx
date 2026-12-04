@@ -12,10 +12,6 @@ import { SocialButtons } from './SocialButtons'
 
 type Field = 'name' | 'email' | 'password'
 
-/**
- * Create an account (ADR 0116): a name, an email and a password, or Google. Where the server asks
- * the learner to confirm their email first, it says to check their email; else it goes back signed in.
- */
 export function SignUpPage() {
   const { t } = useTranslation('account')
   const { auth } = useAccount()

@@ -18,7 +18,6 @@ import { createMemoryStorage } from '@/shared/lib'
 import { noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
 import { stubBox } from '@/shared/test/layout'
 
-/** A file chosen in Import's picker. */
 function choose(file: File) {
   const picker = document.querySelector<HTMLInputElement>('input[type="file"]')
   if (!picker) throw new Error('a file picker')
@@ -36,7 +35,6 @@ const SONG = {
   sections: [{ kind: 'verse', lines: ['G C D G'] }],
 }
 
-/** A device holding the learner's songs (`pieces`) and library (`library`). */
 function saved({ pieces, library }: { pieces?: object; library?: object }) {
   const storage = createMemoryStorage()
   if (pieces)
@@ -49,7 +47,6 @@ function saved({ pieces, library }: { pieces?: object; library?: object }) {
   return storage
 }
 
-/** The learner's own folder, Sunday, holding two of the app's hymns (a learner's own place, D8). */
 const SUNDAY = {
   folders: [
     {
@@ -63,20 +60,17 @@ const SUNDAY = {
   nextFolder: 2,
 }
 
-/** Where a song stands in the library the store holds, over the catalog and these own songs. */
 const placeOf = (state: LibraryState, id: string, ownSongs: readonly string[] = []) =>
   placeIn(
     arrangeLibrary(state, libraryCatalog({ ownSongs: ownSongs.map((each) => ({ id: each })) })),
     id,
   )
 
-/** The links of a place by their words: its playlists, or its songs. */
 const linkNames = (place: HTMLElement) =>
   within(place)
     .getAllByRole('link')
     .map((link) => (link.textContent ?? '').trim())
 
-/** A row in Select by its check's name: the row, and its face after the check, which carries it. */
 function rowOf(check: string) {
   const box = screen.getByRole('checkbox', { name: check })
   const row = box.closest('li')
@@ -85,7 +79,6 @@ function rowOf(check: string) {
   return { row, face }
 }
 
-/** Opens a row's More (⋯) by what it is the More of, and chooses an action. */
 async function rowAction(user: ReturnType<typeof userEvent.setup>, name: string, action: string) {
   await user.click(await screen.findByRole('button', { name: `More for ${name}` }))
   await user.click(await screen.findByRole('menuitem', { name: action }))
@@ -109,7 +102,6 @@ describe('Songs: the library’s Home and its playlists (ADR 0106)', () => {
     ])
     await user.click(within(playlists).getByRole('link', { name: /^Hymns/ }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/songs/folders/hymns'))
-    // The bar's title says where the learner is; Back goes up a level.
     expect(await screen.findByRole('heading', { level: 1, name: 'Hymns' })).toBeInTheDocument()
     expect(await screen.findByRole('link', { name: /Silent Night/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Back to Songs' })).toBeInTheDocument()
@@ -143,7 +135,6 @@ describe('Songs: the library’s Home and its playlists (ADR 0106)', () => {
     await user.click(screen.getByRole('button', { name: 'Back to Hymns' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/songs/folders/hymns'))
     await user.click(await screen.findByRole('button', { name: 'Back to Songs' }))
-    // Hymns counts the playlist in it beside its songs; Advent stands inside it alone.
     const home = await screen.findByRole('region', { name: 'Playlists' })
     expect(linkNames(home)).toContain('Hymns1 playlist · 4 songs')
     expect(within(home).queryByRole('link', { name: /^Advent/ })).toBeNull()
@@ -162,7 +153,6 @@ describe('Songs: the library’s Home and its playlists (ADR 0106)', () => {
     const found = await screen.findByRole('link', { name: /Still, my soul, be still/ })
     expect(found).toHaveAttribute('href', '/songs/bz5')
     expect(screen.getByRole('heading', { level: 2, name: /^Bozhe, spasibo/ })).toBeInTheDocument()
-    // The search hides songs: it says how many it shows, and clears it.
     expect(screen.getByRole('status')).toHaveTextContent(/^Shown: \d+ of 93$/)
   })
 
@@ -180,7 +170,6 @@ describe('Songs: the library’s Home and its playlists (ADR 0106)', () => {
     const user = userEvent.setup()
     await renderApp('/songs/folders/hymns?q=zzzz')
     expect(await screen.findByText('No songs match “zzzz”.')).toBeInTheDocument()
-    // Or looks for it through the whole library.
     expect(screen.getByRole('button', { name: 'Search everywhere' })).toBeInTheDocument()
     await user.click(screen.getAllByRole('button', { name: 'Clear search' })[0] as HTMLElement)
     expect(await screen.findByRole('link', { name: /Silent Night/ })).toBeInTheDocument()
@@ -242,11 +231,9 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
     })
     await rowAction(user, 'Silent Night', 'Add to a playlist')
     const sheet = await screen.findByRole('dialog', { name: 'Move to' })
-    // What moves, whole under the title; where it stands, marked Here.
     expect(sheet).toHaveAccessibleDescription('Silent Night')
     const here = within(sheet).getByRole('button', { name: 'Sunday Here' })
     expect(here).toHaveAttribute('aria-disabled', 'true')
-    // A tap on a place moves there at once, and the sheet closes.
     await user.click(within(sheet).getByRole('button', { name: 'Home' }))
     expect(placeOf(libraryStore.getState(), 'silent')).toMatchObject({ folder: null })
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Move to' })).toBeNull())
@@ -258,7 +245,6 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
   it('archives a song from its More, and Undo brings it back where it stood', async () => {
     const user = userEvent.setup()
     const { libraryStore } = await renderApp('/songs/folders/hymns')
-    // At once, Undo in its toast: hidden from the playlist (D10), to come back from its Archived.
     await rowAction(user, 'Silent Night', 'Archive')
     expect(placeOf(libraryStore.getState(), 'silent')).toBe('archived')
     await waitFor(() =>
@@ -270,10 +256,8 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
 
   it('archives a song by a swipe to the left, Favourite by a swipe to the right', async () => {
     const { libraryStore } = await renderApp('/songs/folders/hymns')
-    /** A swipe across a song's row, from one point to another. */
     const swipe = async (song: RegExp, from: number, to: number) => {
       const link = await screen.findByRole('link', { name: song })
-      // The row's sled: the card the finger drags.
       const sled = link.parentElement?.parentElement
       if (!sled) throw new Error('a row slides')
       stubBox(sled, { width: 360, height: 72 })
@@ -301,7 +285,6 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
       'Archive playlist',
     ])
     await user.click(screen.getByRole('menuitem', { name: 'Rename' }))
-    // Its name and colour under the bar, in its URL.
     const form = await screen.findByRole('form', { name: 'Edit playlist' })
     expect(router.state.location.search).toMatchObject({ edit: true })
     const name = within(form).getByRole('textbox', { name: 'Name' })
@@ -375,7 +358,6 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
       { events: noteEvents([{ key: 60, on: 0, off: 1920, velocity: 80 }], 0), end: 1920 },
     ])
     choose(new File([midi], 'Tune.mid', { type: 'audio/midi' }))
-    // Import says what came in, and opens it on Open song.
     const sheet = await screen.findByRole('dialog', { name: 'Import' })
     expect(await within(sheet).findByText('Everything in the file came in.')).toBeInTheDocument()
     expect(piecesStore.getState().songs).toMatchObject([{ id: 'my-1', title: 'Tune' }])
@@ -390,7 +372,6 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
     const midi = standardMidiFile([
       { events: noteEvents([{ key: 60, on: 0, off: 1920, velocity: 80 }], 0), end: 1920 },
     ])
-    // A large file still being read.
     let read: (bytes: ArrayBuffer) => void = () => undefined
     const file = new File([midi], 'Tune.mid')
     file.arrayBuffer = () => new Promise((done) => (read = done))
@@ -411,7 +392,6 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
       <direction><direction-type><dynamics><pppp/></dynamics></direction-type></direction>
       <note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration></note></measure></part></score-partwise>`
     const file = new File([text], 'Air.musicxml')
-    // Dropped on All songs, a laptop's way in.
     fireEvent.drop(await screen.findByRole('region', { name: 'Songs' }), {
       dataTransfer: { types: ['Files'], files: [file] },
     })
@@ -440,7 +420,6 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
     })
     await user.click(await screen.findByRole('button', { name: 'More for Sunday' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Archive playlist' }))
-    // At once, back to where it stood, Undo in its toast.
     await waitFor(() => expect(router.state.location.pathname).toBe('/songs'))
     expect(libraryStore.getState().archive[0]).toMatchObject({ kind: 'folder', index: 0 })
     expect(await screen.findByText('“Sunday” archived with its songs')).toBeInTheDocument()
@@ -507,7 +486,6 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
       'true',
     )
     expect(within(sheet).getByRole('button', { name: 'Church Here' })).toBeInTheDocument()
-    // The app's playlists take nothing of a learner's (D8).
     expect(within(sheet).getByRole('button', { name: 'Hymns' })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -524,7 +502,6 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
     await renderApp('/songs/folders/hymns')
     await screen.findByRole('heading', { level: 1, name: 'Hymns' })
     expect(screen.queryByRole('button', { name: 'More for Hymns' })).toBeNull()
-    // Its one act, Share with a group, its own button.
     expect(screen.getByRole('button', { name: 'Share with a group' })).toBeInTheDocument()
   })
 })
@@ -541,7 +518,6 @@ describe('Songs: Select (ADR 0106)', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Select Amazing Grace' }))
     expect(screen.getByRole('heading', { level: 1, name: '2 selected' })).toBeInTheDocument()
     const bar = screen.getByRole('toolbar', { name: 'Selection actions' })
-    // At once, Undo in its toast.
     await user.click(within(bar).getByRole('button', { name: 'Archive' }))
     expect(placeOf(libraryStore.getState(), 'silent')).toBe('archived')
     expect(placeOf(libraryStore.getState(), 'amazing')).toBe('archived')
@@ -636,7 +612,6 @@ describe('Songs: Select (ADR 0106)', () => {
     await renderApp('/songs/folders/hymns')
     await user.click(await screen.findByRole('button', { name: 'Select' }))
     const bar = screen.getByRole('toolbar', { name: 'Selection actions' })
-    // Export is under More on the bar as it comes (R29 B10). Nothing chosen, nothing to export.
     await user.click(within(bar).getByRole('button', { name: 'More' }))
     expect(await screen.findByRole('button', { name: 'Export' })).toBeDisabled()
     await user.keyboard('{Escape}')
@@ -661,7 +636,6 @@ describe('Songs: Select (ADR 0106)', () => {
     await user.click(await screen.findByRole('button', { name: 'Select' }))
     await user.click(screen.getByRole('checkbox', { name: 'Select Silent Night' }))
     await user.click(screen.getByRole('checkbox', { name: 'Select Amazing Grace' }))
-    // The search, kept in the URL, narrows the rows while Select is on.
     await act(() =>
       router.navigate({
         to: '/songs/folders/$folderId',
@@ -716,7 +690,6 @@ describe('Songs: Select (ADR 0106)', () => {
     fireEvent.mouseDown(song.face, { ...mouse, clientX: 20, clientY: 630 })
     fireEvent.mouseMove(document, { ...mouse, clientX: 20, clientY: 400 })
     fireEvent.mouseMove(document, { ...mouse, clientX: 30, clientY: 130 })
-    // Carried, the bar is where it drops; the folder under the pointer is lit.
     expect(await screen.findByRole('group', { name: 'Drop here' })).toBeInTheDocument()
     await waitFor(() => expect(folder.row.querySelector('[data-drop]')).not.toBeNull())
     fireEvent.mouseUp(document, { button: 0, clientX: 30, clientY: 130 })
@@ -726,8 +699,6 @@ describe('Songs: Select (ADR 0106)', () => {
       }),
     )
     expect(await screen.findByText('“Morning” moved to Sunday')).toBeInTheDocument()
-    // The drag library stops every click for 50ms after a drop (the click a real release sends);
-    // the learner's tap on Undo comes after it.
     await act(() => new Promise((done) => setTimeout(done, 60)))
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     await waitFor(() =>
@@ -737,9 +708,6 @@ describe('Songs: Select (ADR 0106)', () => {
     )
   })
 
-  // A drag across the library, measured by the drag library a frame at a time: slow under a full
-  // suite's load, so its own limit, and two more tries (it passes alone every time; under load the
-  // drop is now and then measured before the zones are, and nothing is carried).
   it(
     'carries every row chosen onto Archive on the bar',
     { timeout: 15_000, retry: 2 },
@@ -752,7 +720,6 @@ describe('Songs: Select (ADR 0106)', () => {
       await user.click(screen.getByRole('checkbox', { name: 'Select Silent Night' }))
       await user.click(screen.getByRole('checkbox', { name: 'Select Amazing Grace' }))
       const song = rowOf('Select Silent Night')
-      // The bar's places stand at the foot, as they are drawn once the rows are carried.
       const box = HTMLElement.prototype.getBoundingClientRect
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
         this: HTMLElement,
@@ -773,7 +740,6 @@ describe('Songs: Select (ADR 0106)', () => {
       expect(within(zones).getByText('Move to Home')).toBeInTheDocument()
       fireEvent.mouseMove(document, { ...mouse, clientX: 240, clientY: 770 })
       fireEvent.mouseMove(document, { ...mouse, clientX: 241, clientY: 780 })
-      // Let go only once the drag stands over Archive: under load it is measured a frame late.
       const archive = within(zones).getByText('Archive').closest('[data-slot="drop-zone"]')
       await waitFor(() => {
         fireEvent.mouseMove(document, { ...mouse, clientX: 241, clientY: 780 })
@@ -813,7 +779,6 @@ describe('Songs: Select (ADR 0106)', () => {
     })
     await user.click(await screen.findByRole('button', { name: 'Select' }))
     await user.click(screen.getByRole('checkbox', { name: 'Select Morning' }))
-    // Delete under the bar's More, as the bar comes (R29 B10).
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(
       within(await screen.findByRole('dialog', { name: 'More' })).getByRole('button', {
@@ -872,7 +837,6 @@ describe('Songs: your own', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/edit/my-1'))
     const song = piecesStore.getState().songs[0]
     expect(song).toMatchObject({ id: 'my-1', title: 'Evening', key: 'G', meter: '3/4', tempo: 84 })
-    // The seven bars asked.
     expect(song?.sections[0]?.lines[0]?.split(' ')).toHaveLength(7)
     expect(placeOf(libraryStore.getState(), 'my-1', ['my-1'])).toMatchObject({ folder: null })
   })
@@ -973,7 +937,6 @@ describe('Songs: the archive’s and the Trash’s way in (ADR 0106)', () => {
     })
     expect(await screen.findByRole('link', { name: 'Archive 1' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Trash 0' })).toHaveAttribute('href', '/songs/trash')
-    // A playlist's page holds neither: only its own songs archived, under Archived (n).
     await user.click(screen.getByRole('link', { name: /^Hymns/ }))
     expect(await screen.findByRole('heading', { level: 1, name: 'Hymns' })).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /^Trash/ })).toBeNull()

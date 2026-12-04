@@ -9,10 +9,6 @@ import {
 import { setIntervals } from '@/features/set-preference'
 import { GroupRows, GroupSegmented } from '@/shared/ui'
 
-/**
- * Interval settings, as IntervalsLaptop draws them (`IV_SET`): how Play all goes through the
- * intervals (in the page's order, or shuffled each time) and how fast every interval plays.
- */
 export function IntervalSettings() {
   const { t } = useTranslation('practice')
   const store = useSettingsStoreApi()

@@ -1,6 +1,5 @@
 import type { Tick } from '@/shared/lib/music'
 
-/** The place drawn nearest a point across the staff: where a click puts the caret. */
 export function nearestPlace(
   places: readonly Tick[],
   x: number,
@@ -18,12 +17,6 @@ export function nearestPlace(
   return best
 }
 
-/**
- * The empty place a click at `x` on a bar lands on (ADR 0096): a rest, the room after its last note;
- * each stretching from just before its own x (the bar's `start`,
- * the first) to the next place's (a note's, whose head is chosen by itself) or the bar's `end`. None
- * between two notes.
- */
 export function roomAt(
   places: readonly { readonly tick: Tick; readonly empty: boolean }[],
   x: number,

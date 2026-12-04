@@ -20,23 +20,13 @@ import type { SheetLayout } from '../model/sheet-columns'
 import { chordDragId, endDragId, sectionDragId } from '../model/sheet-dnd'
 import { ARROWS, ChordTile, revealChord, tileToward, type TileActs } from './ChordTile'
 
-/** Holds every chord's drop in place: chords of different lengths never slide under the finger. */
 const STILL = () => null
 
-/** A style's variations, Musicca's 1 to 4. */
 const VARIATIONS = [1, 2, 3, 4] as const
 
-/** One of the head's values (canvas 173): its fill 36 tall in a 44 target. */
 const PILL =
   'relative flex h-9 min-w-0 shrink-0 items-center rounded-tile bg-muted px-3 text-subhead whitespace-nowrap tabular-nums transition-colors duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""] hover:brightness-95 focus-visible:outline-3 focus-visible:outline-ring'
 
-/**
- * A section of the chord sheet as Musicca's (canvas 173): its head (its name, opening its sheet;
- * × n and Variation n, each a tap to the next; Delete, at once with Undo; the grip at its end), its
- * Genos marks under it while an arranger is followed, then its chords as boxes as wide as their
- * beats, two bars a row on a phone and four from 600 wide (a tablet, a phone on its side, a laptop), a + box after the last that adds a chord
- * and takes one dropped at the end.
- */
 export const SheetSection = memo(function SheetSection({
   section,
   index,
@@ -60,35 +50,22 @@ export const SheetSection = memo(function SheetSection({
   musicKey: Key
   meter: SheetMeter
   names: ProgressionNames
-  /** Its chord sounding, by its index, while it plays one. */
   lit: number | null
-  /** The beat of the lit chord's bar sounding now. */
   beat: number | null
-  /** Its chord selected, by its index: Play starts from it. */
   selected: number | null
-  /** How many variations its style has: none shown but one. */
   variations: number
-  /** The chart's columns, one set for every section, so its bar lines stand on one line. */
   layout: SheetLayout
-  /**
-   * The acts and handlers below are held for good by the sheet, each told the section's index: a
-   * section renders again only for what it shows, so a beat redraws the lit chord's alone.
-   */
   acts: TileActs & { add(section: number, typed?: string): void }
-  /** Its sheet opened: name, times, variation, loop, duplicate, delete. */
   onOpen(index: number): void
   onChange(index: number, change: Partial<Pick<Section, 'repeats' | 'variation'>>): void
   onDelete(index: number): void
-  /** What it has a followed arranger play, in a line (empty: nothing set), or null when none is followed. */
   tag: string | null
-  /** Its arranger sheet opened. */
   onTag(index: number): void
 }) {
   const { t } = useTranslation('practice')
   const name = t(`chordPlayer.sections.${section.kind}`)
   const bars = useMemo(() => sectionBars(section, meter), [section, meter])
   const perBar = beatsPerBar(meter)
-  // Four bars a row from 600 wide, two on a phone; the chart's columns are one set for every section (`sheetLayout`).
   const wide = useMediaQuery(WIDER_THAN_PHONE)
   const chords = useMemo(() => sectionChords(section), [section])
   const list = useRef<HTMLOListElement>(null)
@@ -103,13 +80,10 @@ export const SheetSection = memo(function SheetSection({
     isDragging,
   } = useSortable({ id: sectionDragId(index) })
   const { setNodeRef: endDrop, isOver: overEnd } = useDroppable({ id: endDragId(index) })
-  // One list while the chords stay: a new one would redraw every chord of the section.
   const ids = useMemo(
     () => Array.from({ length: chords.length }, (_, at) => chordDragId(index, at)),
     [chords.length, index],
   )
-  /** Adds a chord after the last, picks it, then opens its sheet at it, the chord brought up as a tap brings it
-   * (a laptop's popover on the side its place leaves room on); a letter typed starts its symbol. */
   const addAndOpen = (typed?: string) => {
     const at = chords.length
     acts.add(index, typed)
@@ -178,7 +152,6 @@ export const SheetSection = memo(function SheetSection({
         >
           <Trash2 aria-hidden className="size-[18px]" />
         </button>
-        {/* A spacer, then the grip on the row's edge, as the board's head: the name shrinks before the grip moves. */}
         <span aria-hidden className="flex-1" />
         <DragHandle
           label={t('chordPlayer.drag', { name })}
@@ -260,7 +233,6 @@ export const SheetSection = memo(function SheetSection({
               data-add
               onKeyDown={(event) => {
                 if (event.metaKey || event.ctrlKey || event.altKey) return
-                // The arrows move on through the chart's grid, the + one of its cells.
                 if (ARROWS.has(event.key)) {
                   const next = tileToward(event.currentTarget, event.key)
                   if (next) {
@@ -269,8 +241,6 @@ export const SheetSection = memo(function SheetSection({
                   }
                   return
                 }
-                // Type a new chord: a letter on the + adds one and opens its sheet with the symbol
-                // started, as a letter on a chord does.
                 if (!/^[a-g]$/i.test(event.key)) return
                 event.preventDefault()
                 addAndOpen(event.key.toUpperCase())

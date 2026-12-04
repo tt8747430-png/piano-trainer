@@ -2,11 +2,6 @@ import { GripVertical } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import { cn } from '@/shared/lib'
 
-/**
- * The one thing a drag starts from, by mouse, held finger or keyboard: a 44 button at the row's edge
- * with the grip in Soft Ink, 18 with its dots light (the kit's `GRIP`), named for what it moves ("Move Verse"). The sortable's attributes,
- * listeners and activator ref are spread onto it.
- */
 export function DragHandle({
   label,
   className,

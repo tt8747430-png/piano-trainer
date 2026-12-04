@@ -1,11 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { TIERS, type Badge } from '@/entities/progress'
 
-/**
- * A badge's standing in words, as the board's line under it: its tier and how near the next is in
- * the badge's own unit ("Silver · 2 more days to Gold"), every tier earned, or, not started, how
- * near its first tier is ("3 more days to Bronze").
- */
 export function useBadgeStanding(): (badge: Badge) => string {
   const { t } = useTranslation('account')
   return ({ id, tier, earned, have, next }) => {

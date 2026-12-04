@@ -4,7 +4,6 @@ import type { Lesson } from '@/entities/lesson'
 const F_MAJOR = { tonic: note('F'), minor: false }
 const B_FLAT_MAJOR = { tonic: note('B', -1), minor: false }
 
-/** Intermediate Piano Playing, lesson 3: the flat, F major's B♭ and playing in F. */
 const flats: Lesson = {
   id: 'flats',
   title: { en: 'Flats', ru: 'Бемоли' },

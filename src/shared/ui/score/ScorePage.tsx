@@ -6,11 +6,6 @@ import { drawPage } from './verovio/draw'
 import type { PageSetup } from './verovio/toolkit'
 import './score.css'
 
-/**
- * A score's first page as its Layout prints it (A40, Flat's live preview): the page's own shape, its
- * music drawn by Verovio to the page's size, margins, staff, spacing and font, scaled to the room it
- * has. Faint while a new drawing is on its way; the last one stays until it is whole.
- */
 export function ScorePage({
   score,
   staves,
@@ -27,7 +22,6 @@ export function ScorePage({
   const { t } = useTranslation('music')
   const host = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading')
-  // The same objects while they are equal, so a new object of the same page draws nothing again.
   const shownPage = useSameWhileEqual(page)
   const shownStaves = useSameWhileEqual(staves)
   const shownLabels = useSameWhileEqual(labels)

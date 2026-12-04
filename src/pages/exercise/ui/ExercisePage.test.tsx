@@ -14,7 +14,6 @@ describe('An exercise’s page', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Five-finger position' }),
     ).toBeInTheDocument()
-    // Its source and its shelf under its name.
     expect(screen.getByText('Five-finger position · Finger technique')).toBeInTheDocument()
     const how = screen.getByRole('heading', { level: 3, name: 'How to play' }).closest('section')
     expect(how).toHaveTextContent('One finger on each of the key’s first five notes')

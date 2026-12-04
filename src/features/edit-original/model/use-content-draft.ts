@@ -5,38 +5,24 @@ import type { NetFailed, NetResult } from '@/shared/api/network'
 import { REST_MS } from '@/shared/lib'
 import { useContentEditing } from '@/shared/lib/content-editing'
 
-/** Where an item's draft stands as its editor opens: read, or not to be read. */
 export type DraftLoad<T> =
   | { readonly state: 'loading' }
   | { readonly state: 'failed'; readonly reason: NetFailed['reason'] }
   | { readonly state: 'ready'; readonly value: T }
 
-/** The last save of the draft: none yet, on its way, kept, or not kept (and why). */
 type DraftSaved = 'idle' | 'saving' | 'saved' | 'offline' | 'failed'
 
-/** A publish refused before it is sent: the draft does not read as the item. */
 export type Unreadable = { readonly ok: false; readonly reason: 'unreadable' }
 
-/** How an item of one kind is drafted: read from a body, written as one, and as the device has it. */
 export interface DraftSpec<T> {
   readonly kind: ContentKind
-  /** The item's id in the database. */
   readonly id: string
-  /** A body read as the item, words missing or not, or nothing where it does not read. */
   read(body: unknown): T | undefined
-  /** Whether the item, as written, may be published (every text written); any that reads where not given. */
   publishable?(value: T): boolean
-  /** The item as the database holds it: its body and what lists show of it. */
   write(value: T): { readonly body: unknown; readonly meta: Readonly<Record<string, unknown>> }
-  /** The item as this device has it: where the server has none that reads. */
   readonly fallback: T
 }
 
-/**
- * An editor's draft of a built-in item (ADR 0116, round 6): opened on the draft, else on the item as
- * published now, else as this device has it; each edit saved to the draft once the editor rests;
- * published (once it reads as the item), discarded, or a kept version restored.
- */
 export function useContentDraft<T>(spec: DraftSpec<T>) {
   const { kind, id, read, write, fallback, publishable } = spec
   const editing = useContentEditing()
@@ -81,7 +67,6 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
     [editing, kind, id, write],
   )
 
-  /** Saves what is waiting now, rather than once the editor rests. */
   const flush = useCallback(async (): Promise<NetResult<void> | null> => {
     const waiting = pending.current
     if (!waiting) return null
@@ -102,7 +87,6 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
     [flush],
   )
 
-  // What waits when the editor closes is saved on the way out.
   const leave = useEffectEvent(() => void flush())
   useEffect(() => () => leave(), [])
 
@@ -147,9 +131,7 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
     discard,
     versions,
     restore,
-    /** How many times it has opened: the editor opens afresh on each. */
     opened: attempt,
-    /** Opens the draft again: after a failure, or once the item's published copy changed. */
     reopen: () => {
       setLoad({ state: 'loading' })
       setSaved('idle')
@@ -160,5 +142,4 @@ export function useContentDraft<T>(spec: DraftSpec<T>) {
   }
 }
 
-/** An item's draft as its editor drives it, whatever its kind. */
 export type ContentDraft<T = unknown> = ReturnType<typeof useContentDraft<T>>

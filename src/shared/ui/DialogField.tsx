@@ -3,12 +3,6 @@ import { useId } from 'react'
 const BOX =
   'box-border w-full rounded-[10px] border-0 bg-card px-3 text-base text-foreground shadow-[0_0_0_1px_var(--color-border)] outline-none placeholder:text-muted-foreground/60'
 
-/**
- * A field of a form (the kit's credits fields, `_IN` and `_TXT`): its name over it in 13 semibold soft
- * ink, 4 in and 6 above; the field 44 tall, 10 round, on the card's paper ringed in the hairline, its
- * words 12 in at 16. `rows` makes it a text of several lines, capitalised by sentence, that grows as
- * it is dragged; a line capitalises its words and steps Next (Flat's credits).
- */
 export function DialogField({
   label,
   value,

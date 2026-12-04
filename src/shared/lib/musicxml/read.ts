@@ -1,6 +1,3 @@
-// A MusicXML file read as music on a timeline: its parts' staves and notes in ticks, its bars and
-// their marks, its chord symbols, and what it holds that our music cannot, counted.
-
 import { inferMinor } from './infer-mode'
 import {
   CLEF_FORMS,
@@ -61,32 +58,20 @@ import {
   type XmlElement,
 } from './xml'
 
-/** What a file holds that the music it is read as cannot, each kind counted. */
 export const LEFT_OUT = [
-  /** Durations that fall between our ticks (a quintuplet), rounded to the nearest. */
   'rhythms',
-  /** Notes off the piano's keys, unpitched or percussion notes, cue notes. */
   'notes',
-  /** A meter we do not write, or a change of time from simple to compound. */
   'meters',
-  /** A key signature of more than seven, or a key of its own. */
   'keys',
-  /** A tempo change outside the beats a minute a tempo mark says (20 to 400). */
   'tempos',
-  /** Dynamics we do not write (pppp, ffff, niente…). */
   'dynamics',
-  /** Chord symbols we cannot read. */
   'chords',
-  /** Endings past the fourth, or one ending for several times through. */
   'endings',
-  /** Ornaments, articulations and technique we do not write. */
   'marks',
 ] as const
 export type LeftOut = (typeof LEFT_OUT)[number]
 
-/** A note read: on a staff and in a voice, from the music's start. */
 export interface ReadNote {
-  /** Its staff: an index into `ReadScore.staves`. */
   readonly staff: number
   readonly voice: string
   readonly midi: Midi
@@ -98,34 +83,24 @@ export interface ReadNote {
   readonly lyrics?: NoteLyrics
 }
 
-/** A staff of a part: the part's staff number in it, the clef it starts in. */
 export interface ReadStaff {
   readonly part: number
   readonly clef: Clef
-  /** Kept and not printed (`staff-details print-object="no"`): a lead sheet's piano. */
   readonly hidden: boolean
 }
 
 export interface ReadPart {
-  /** Its name where it is printed. */
   readonly name?: string
-  /** Its staves, top down: indexes into `ReadScore.staves`. */
   readonly staves: readonly number[]
 }
 
-/** A measure read: where it stands and how long it is, its marks and what changes there. */
 export interface ReadBar extends BarMarks {
   readonly startTick: Tick
   readonly ticks: Tick
-  /** The key it changes to. */
   readonly key?: Key
-  /** The meter it changes to. */
   readonly meter?: Meter
-  /** The clef each staff changes to here, by the staff's index. */
   readonly clefs?: Readonly<Record<number, Clef>>
-  /** A new line (system) starts here. */
   readonly lineStart?: true
-  /** A rehearsal mark over it. */
   readonly rehearsal?: string
 }
 
@@ -135,34 +110,23 @@ export interface ReadScore {
   readonly lyricist?: string
   readonly arranger?: string
   readonly translator?: string
-  /** Its copyright line (`<rights>`). */
   readonly rights?: string
-  /** Where it comes from (`<source>`): a book, a collection. */
   readonly source?: string
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
-  /** Beats of the meter's kind a minute (a dotted quarter's in compound time). */
   readonly tempo?: number
-  /** The note the tempo mark counts, where not the meter's beat. */
   readonly tempoUnit?: TempoUnit
   readonly parts: readonly ReadPart[]
   readonly staves: readonly ReadStaff[]
   readonly bars: readonly ReadBar[]
   readonly notes: readonly ReadNote[]
-  /**
-   * The sustain pedal's line (ADR 0097): each pedal mark at its own place (its measure's position and
-   * its `<offset>`), a stop and a start at one place a change, a stop after the last note kept.
-   */
   readonly pedal: readonly PedalEvent[]
-  /** Each chord symbol from where it stands; null where none sounds from there on (N.C.). */
   readonly chords: readonly { readonly startTick: Tick; readonly chord: Chord | null }[]
-  /** The app's own data, where the file is one the app wrote. */
   readonly appData?: string
   readonly leftOut: Readonly<Partial<Record<LeftOut, number>>>
 }
 
-/** A file that is XML and no score. */
 export class NotAScoreError extends Error {
   override readonly name = 'NotAScoreError'
 }
@@ -199,11 +163,9 @@ const ORNAMENTS: Readonly<Record<string, Ornament>> = {
   'inverted-turn': 'inverted-turn',
 }
 
-/** A tremolo's strokes as MusicXML counts them, one to three (four read as three). */
 const tremoloOf = (strokes: number): Ornament =>
   strokes <= 1 ? 'tremolo-1' : strokes === 2 ? 'tremolo-2' : 'tremolo-3'
 
-/** An expression's words as other apps write them. */
 const EXPRESSION_WORDS = new Map<string, Expression>([
   ...EXPRESSIONS.map(
     (expression) => [normalWords(EXPRESSION_TEXT[expression]), expression] as const,
@@ -222,10 +184,8 @@ const EXPRESSION_WORDS = new Map<string, Expression>([
   ['mano sinistra', 'ms'],
 ])
 
-/** A swing mark by the words it prints. */
 const SWING_BY_TEXT = new Map(SWING_MARKS.map((swing) => [SWING_TEXT[swing], swing] as const))
 
-/** What a tempo change may say, as a song's text holds it (ADR 0097). */
 const TEMPO_CHANGE = { from: 20, to: 400 } as const
 
 function normalWords(text: string): string {
@@ -239,7 +199,6 @@ const JUMP_BY_WORDS = new Map<string, Jump>(
   JUMPS.map((jump) => [normalWords(JUMP_WORDS[jump].text), jump]),
 )
 
-/** A score-timewise file's measures as partwise parts: each part's measures in order. */
 function partsOf(root: XmlElement): { id: string; measures: XmlElement[] }[] {
   if (root.name === 'score-partwise')
     return childrenOf(root, 'part').map((part) => ({
@@ -255,7 +214,6 @@ function partsOf(root: XmlElement): { id: string; measures: XmlElement[] }[] {
   return [...parts].map(([id, measures]) => ({ id, measures }))
 }
 
-/** A clef's element as one of our clefs, where it is one. */
 function clefOf(element: XmlElement): Clef | undefined {
   const sign = textAt(element, 'sign')
   const line = numberAt(element, 'line')
@@ -268,7 +226,6 @@ function clefOf(element: XmlElement): Clef | undefined {
   })
 }
 
-/** The tempo unit a metronome mark's beat unit is, where it is one of ours. */
 function tempoUnitOf(metronome: XmlElement): TempoUnit | undefined {
   const value = TYPE_VALUES[textAt(metronome, 'beat-unit') ?? '']
   if (!value) return undefined
@@ -276,7 +233,6 @@ function tempoUnitOf(metronome: XmlElement): TempoUnit | undefined {
   return isTempoUnit(unit) ? unit : undefined
 }
 
-/** A tempo unit's length in quarters. */
 const unitQuarters = (unit: TempoUnit) =>
   (4 / Number.parseInt(unit, 10)) * (unit.endsWith('.') ? 1.5 : 1)
 
@@ -289,11 +245,9 @@ interface Pending {
 interface Lyric {
   readonly verse: number
   readonly syllable?: Syllable
-  /** Its extender: from a syllable, going on over a note, or stopping on one. */
   readonly extend?: 'start' | 'continue' | 'stop'
 }
 
-/** A note as it is read, before ties are joined and words are held. */
 interface Building {
   staff: number
   voice: string
@@ -308,12 +262,6 @@ interface Building {
   tieStop: boolean
 }
 
-/**
- * Reads a MusicXML file's text (partwise or timewise): its title and makers, its first key, meter and
- * tempo, every part's staves, measures and notes, in ticks of the meter's kind (a quarter a beat in
- * simple time, two thirds of one in compound, ADR 0097). Throws an XmlError for text that is no XML and a
- * NotAScoreError for XML that is no score.
- */
 export function readMusicXml(source: string): ReadScore {
   const root = parseXml(source)
   if (root.name !== 'score-partwise' && root.name !== 'score-timewise')
@@ -326,7 +274,6 @@ export function readMusicXml(source: string): ReadScore {
   if (rawParts.length === 0 || rawParts.every((part) => part.measures.length === 0))
     throw new NotAScoreError('No measures')
 
-  // The meter's kind, from the first time signature: the ticks a quarter has.
   const firstTime = rawParts
     .flatMap((part) => part.measures)
     .flatMap((measure) => childrenOf(measure, 'attributes'))
@@ -347,7 +294,6 @@ export function readMusicXml(source: string): ReadScore {
     ]),
   )
 
-  // Each measure's length: the longest any part makes it.
   const lengths: Tick[] = []
   const staves: { part: number; clef: Clef; hidden: boolean }[] = []
   const parts: ReadPart[] = []
@@ -357,17 +303,13 @@ export function readMusicXml(source: string): ReadScore {
   const chords = new Map<Tick, Chord | null>()
   const bars: { -readonly [K in keyof ReadBar]?: ReadBar[K] }[] = []
   let key: Key | undefined
-  /** The first key's signature where it names no mode (A28): its mode inferred once read. */
   let modeless: number | undefined
   let tempo: { tempo: number; unit?: TempoUnit } | undefined
-  /** The tempo in force: the first, or the last change read. */
   let current: { tempo: number; unit?: TempoUnit } | undefined
   const firstKeyed = { done: false }
   const barAt = (index: number) => (bars[index] ??= {})
   let rounded = 0
 
-  // Measures' starts come from the first pass over their lengths; read every part's measures twice:
-  // once for lengths, once for notes.
   const measureTicks = (measure: XmlElement, divisions: { value: number }): Tick => {
     let at = 0
     let longest = 0
@@ -386,7 +328,6 @@ export function readMusicXml(source: string): ReadScore {
     }
     return Math.round(longest)
   }
-  /** A duration in ticks, unrounded: positions are rounded once, so a bar's notes still fill it. */
   function exact(duration: number, divisions: number): number {
     return (duration * quarter) / divisions
   }
@@ -397,7 +338,6 @@ export function readMusicXml(source: string): ReadScore {
       lengths[index] = Math.max(lengths[index] ?? 0, measureTicks(measure, divisions))
     })
   }
-  // An empty measure lasts its meter's bar.
   const starts: Tick[] = []
   {
     let tick = 0
@@ -431,9 +371,7 @@ export function readMusicXml(source: string): ReadScore {
     let transpose = 0
     const octave = new Map<number, OctaveLine>()
     const graces = new Map<string, GraceNote[]>()
-    /** The words' verses by their numbers, in the order the part first sings them. */
     const verses = new Map<string, number>()
-    /** The last note started in each voice: a chord's notes join it. */
     const last = new Map<string, Building>()
     raw.measures.forEach((measure, index) => {
       const start = starts[index] ?? 0
@@ -454,7 +392,6 @@ export function readMusicXml(source: string): ReadScore {
               else if (!firstKeyed.done) {
                 key = read
                 firstKeyed.done = true
-                // No mode written: the music (and the title) say major or minor, at the end.
                 if (!textAt(keyElement, 'mode')) modeless = numberAt(keyElement, 'fifths')
               } else if (p === 0 && index > 0) bar.key = read
               else if (p === 0 && index === 0) key = read
@@ -533,14 +470,12 @@ export function readMusicXml(source: string): ReadScore {
               tempo: (read) => {
                 const quarters = (each: { tempo: number; unit?: TempoUnit }) =>
                   each.tempo * unitQuarters(each.unit ?? '4')
-                // One tempo said twice (words with a sound, and a metronome mark) is one: the mark's.
                 if (!tempo || !current) {
                   tempo = read
                   current = read
                 } else if (quarters(current) === quarters(read)) {
                   if (current === tempo && read.unit) tempo = current = read
                 } else {
-                  // A tempo change from here (ADR 0097), in the song's beats.
                   current = read
                   const beats = Math.round(tempoOf(read, meter).tempo ?? 0)
                   if (beats >= TEMPO_CHANGE.from && beats <= TEMPO_CHANGE.to)
@@ -583,7 +518,6 @@ export function readMusicXml(source: string): ReadScore {
               break
             }
             const before = last.get(voice)
-            // A note that starts or ends between ticks (a quintuplet's) is rounded to them.
             if (!read.chord && (between(at) || between(at + read.ticks))) rounded += 1
             const onset = read.chord && before ? before.startTick : start + Math.round(at)
             const ends =
@@ -617,8 +551,6 @@ export function readMusicXml(source: string): ReadScore {
               tieStop: read.tieStop,
             }
             if (read.chord && before) {
-              // A chord's marks are its first note's, its grace notes too: one grace before the chord,
-              // as a piece writes it on the chord's token.
               building.marks = { ...before.marks, ...building.marks }
             }
             if (!read.chord) last.set(voice, building)
@@ -715,7 +647,6 @@ export function readMusicXml(source: string): ReadScore {
   }
 }
 
-/** The tempo in the meter's beats, and its unit where it is not the beat. */
 function tempoOf(
   tempo: { tempo: number; unit?: TempoUnit } | undefined,
   meter: Meter,
@@ -730,7 +661,6 @@ function tempoOf(
   }
 }
 
-/** A bar's length in quarters. */
 function barQuarters(meter: Meter): number {
   const [count = 4, unit = 4] = meter.split('/').map(Number)
   return (count * 4) / unit
@@ -777,7 +707,6 @@ function readBarline(
 
 interface DirectionReader {
   readonly mark: (marks: NoteMarks) => void
-  /** A pedal mark: an event where its direction stands, never a note's mark. */
   readonly pedal: (kind: Pedal) => void
   readonly octave: (line: OctaveLine | undefined) => void
   readonly bar: (marks: BarMarks) => void
@@ -789,7 +718,6 @@ interface DirectionReader {
 function readDirection(direction: XmlElement, read: DirectionReader) {
   const sound = childOf(direction, 'sound')
   let tempoRead = false
-  // Words given with a tempo name it (Allegro): the tempo is what is kept.
   const namesTempo =
     sound?.attrs.tempo !== undefined ||
     childrenOf(direction, 'direction-type').some((type) => childOf(type, 'metronome'))
@@ -844,7 +772,6 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           else if (namesTempo) break
           else if (swing) read.mark({ swing })
           else if (numeral) read.mark({ numeral: numeralText(numeral) })
-          // Any other words over the music are its free text (ADR 0097).
           else read.mark({ text: written })
           break
         }
@@ -885,7 +812,6 @@ type NoteRead =
       voice: string
       chord: boolean
       grace: boolean
-      /** A grace note written unslashed. */
       appoggiatura: boolean
       midi: number
       spelled: SpelledNote
@@ -897,7 +823,6 @@ type NoteRead =
       leftOut: number
     }
 
-/** Each note type's length in quarters. */
 const TYPE_QUARTERS: Readonly<Record<string, number>> = {
   maxima: 32,
   long: 16,
@@ -915,11 +840,6 @@ const TYPE_QUARTERS: Readonly<Record<string, number>> = {
   '1024th': 1 / 256,
 }
 
-/**
- * A note's length in ticks. A file's `<duration>` counts whole divisions, so a tuplet its divisions
- * can't split (a septuplet in 480 a quarter) is written rounded, 68 or 69; its type, dots and
- * time modification say it exactly, and win wherever they agree with the duration to a division.
- */
 function noteTicks(
   note: XmlElement,
   toTicks: (duration: number) => number,
@@ -936,7 +856,6 @@ function noteTicks(
   return Math.abs(written - given) <= toTicks(1) ? written : given
 }
 
-/** Reads one `<note>`, its duration in ticks (unrounded) by `toTicks`, `quarter` ticks a quarter. */
 function readNote(
   note: XmlElement,
   toTicks: (duration: number) => number,
@@ -994,7 +913,6 @@ function readNote(
         case 'ornaments':
           for (const each of child.children) {
             if (typeof each === 'string' || each.name === 'accidental-mark') continue
-            // A two-note tremolo starts on its first note; its stop on its partner says no more.
             if (each.name === 'tremolo' && each.attrs.type === 'stop') continue
             if (each.name === 'tremolo' && each.attrs.type === 'start') {
               const strokes = Math.min(3, Math.max(1, Number(textOf(each) || 3)))
@@ -1077,7 +995,6 @@ function readNote(
   }
 }
 
-/** Notes tied on joined into the note they go on from: one note held their length. */
 function joinTies(notes: readonly Building[]): Building[] {
   const open = new Map<string, Building>()
   const kept: Building[] = []
@@ -1097,7 +1014,6 @@ function joinTies(notes: readonly Building[]): Building[] {
   return kept
 }
 
-/** Each direction's marks on the first note on its staff from where it stands; the chord's notes alike. */
 function applyDirections(notes: readonly Building[], pending: readonly Pending[]) {
   const byStaff = new Map<number, Building[]>()
   for (const n of notes) byStaff.set(n.staff, [...(byStaff.get(n.staff) ?? []), n])
@@ -1110,10 +1026,6 @@ function applyDirections(notes: readonly Building[], pending: readonly Pending[]
   }
 }
 
-/**
- * The syllables onto the notes that sing them, by verse: a syllable's extender held over the notes
- * that carry its extender on, or, in a file that writes none, over the notes after it that sing nothing.
- */
 function withLyrics(notes: readonly Building[], read: ReadNote[]) {
   const sings = notes.map((n, i) => ({ n, i })).filter(({ n }) => n.lyrics.length > 0)
   if (sings.length === 0) return
@@ -1152,7 +1064,6 @@ function withLyrics(notes: readonly Building[], read: ReadNote[]) {
               break
             } else if (explicit || on.startTick > end) break
             else {
-              // An extender of no end: over the notes of its slur, up to a rest.
               held += 1
               if (on.marks.slurEnd) break
             }

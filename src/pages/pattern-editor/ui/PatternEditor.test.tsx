@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 import type { PatternRef } from '@/entities/pattern'
 
-/** Save, the phone's under the hands (a laptop's stands under the name; jsdom renders both). */
 const save = () => screen.getAllByRole('button', { name: 'Save' }).at(-1) ?? document.body
 
 describe('The pattern editor', () => {
@@ -26,12 +25,10 @@ describe('The pattern editor', () => {
     expect(patternsStore.getState().own).toEqual([
       { id: 'my-1', name: 'Sunday', rh: 'jaz', lh: 'o' },
     ])
-    // The editor gave way to the page: Back returns to the pattern it was made from.
     router.history.back()
     await waitFor(() =>
       expect(router.state.location.pathname).toBe('/practice/accompaniment/patterns/M1'),
     )
-    // A long walk through the editor, its sample's staff of buttons queried at each step.
   }, 15_000)
 
   it('makes one the Player’s picker offers, which plays its own figures', async () => {
@@ -44,7 +41,6 @@ describe('The pattern editor', () => {
     )
     const playWith = async (pattern: PatternRef) => {
       await router.navigate({ to: '/play/progression', search: { p: 'ii-V-I', pattern } })
-      // The Player opens on its Setup, Play under it; the same Player again keeps it shut.
       const setup = () => screen.queryByRole('dialog', { name: 'Setup' })
       await waitFor(() =>
         expect(setup() ?? screen.queryByRole('button', { name: 'Play' })).not.toBeNull(),
@@ -57,7 +53,6 @@ describe('The pattern editor', () => {
     const builtIn = await playWith('M1')
     await user.click(screen.getByRole('button', { name: 'Player settings' }))
     await user.click(await screen.findByRole('button', { name: /^Pattern/ }))
-    // Its Pattern page lists the learner's own beside the books'.
     await user.type(await screen.findByRole('searchbox', { name: 'Search patterns' }), '(mine)')
     await user.click(await screen.findByRole('button', { name: /^1 · Bass \+ chords \(mine\)/ }))
     await waitFor(() => expect(router.state.location.search).toMatchObject({ pattern: 'my-1' }))
@@ -78,7 +73,6 @@ describe('The pattern editor', () => {
   it('starts from a long-named pattern with a name that fits, so it saves', async () => {
     await renderApp('/practice/accompaniment/patterns/new?from=M3')
     const name = await screen.findByRole('textbox', { name: 'Name' })
-    // 40 characters at most: the name the source has, cut at a word.
     expect(name).toHaveValue('3 · Arpeggio (3rd, then 5th +… (mine)')
     expect(save()).toBeEnabled()
   })
@@ -147,7 +141,6 @@ describe('The pattern editor', () => {
     await user.click(await screen.findByRole('button', { name: 'New pattern' }))
     const form = (await screen.findByRole('textbox', { name: 'Name' })).closest('form')
     if (!form) throw new Error('the editor is a form')
-    // The phone's Cancel, under the hands (a laptop's stands under the name).
     await user.click(within(form).getAllByRole('button', { name: 'Cancel' }).at(-1) ?? form)
     await waitFor(() => expect(router.state.location.pathname).toBe('/practice/accompaniment'))
   })

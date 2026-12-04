@@ -64,13 +64,11 @@ describe('the sheet’s lines', () => {
   })
 
   it('say what each bar’s label prints: a line’s first number, a section’s name, the tempo (ADR 0097)', () => {
-    // The song opens on a pickup: the bars are numbered from the first full one (`barNumber`).
     expect(linesOf(draft).map((line) => line.labels)).toEqual([
       [{ number: 1, section: 0, tempo: 90 }],
       [{ number: 1 }, {}],
       [{ number: 3, section: 1 }],
     ])
-    // All of it as one line, across: each section named where it starts.
     expect(oneLine(draft)[0]?.labels).toEqual([
       { number: 1, section: 0, tempo: 90 },
       {},
@@ -108,7 +106,6 @@ describe('the sheet’s lines', () => {
       [0, [0, 1, 2, 3], 0],
       [1, [4, 5, 6], 16 * B],
     ])
-    // A dense first bar stands alone, the light ones after it share a line.
     expect(parts(3, [250, 60, 60, 60, 100, 100, 100])).toEqual([
       [0, [0], 0],
       [0, [1, 2, 3], 4 * B],
@@ -211,7 +208,6 @@ describe('the sheet’s lines', () => {
     if (!pickup || !verse || !chorus) throw new Error('three lines')
     expect(lineMusic(changing, verse).bars[0]).toMatchObject({ beats: 3, meter: '3/4' })
     expect(lineMusic(changing, chorus).bars[0]?.meter).toBeUndefined()
-    // The verse's pickup is short of its own 3/4, and its bars are 3/4's.
     expect(timeBeforeLine(changing, verse)).toEqual({ count: 3, unit: 4 })
     expect(timeBeforeLine(changing, chorus)).toEqual({ count: 3, unit: 4 })
   })
@@ -260,7 +256,6 @@ describe('the words on a line (ADR 0097)', () => {
   })
 
   it('carries the syllables of the staff the lyrics are on alone: the upper staff’s under a tune', () => {
-    // The same syllables on both staves: the upper staff's sing, the tune's are not its lyrics.
     const tune = worded.staves[0]?.notes ?? []
     const rh = tune.map((n) => ({ ...n, midi: midi(n.midi + 12) }))
     const upper = { ...worded, lyricsOn: 'rh' as const, hands: { ...worded.hands, rh } }

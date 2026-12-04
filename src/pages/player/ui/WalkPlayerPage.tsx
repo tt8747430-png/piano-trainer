@@ -7,7 +7,6 @@ import type { WalkSearch } from '../model/walk-search'
 import { RunLayout } from './RunLayout'
 import { WalkSettings, WalkSetup } from './WalkSetup'
 
-/** Walk the chords in the run view: a scale's chords up to the tonic's octave and back, in one key. */
 export function WalkPlayerPage() {
   const { t } = useTranslation('player')
   const scaleName = useScaleName()

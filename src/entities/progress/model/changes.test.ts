@@ -14,7 +14,6 @@ import { EMPTY_PROGRESS, type ProgressState } from './types'
 const MONDAY = '2026-09-21T10:00:00.000Z'
 const FRIDAY = '2026-09-25T10:00:00.000Z'
 
-/** Answers on a skill from a string, 1 right and 0 wrong, all on `at`. */
 const answer = (state: ProgressState, skill: SkillId, pattern: string, at = MONDAY) =>
   [...pattern].reduce((next, c) => withAnswer(next, { skill, correct: c === '1' }, at), state)
 

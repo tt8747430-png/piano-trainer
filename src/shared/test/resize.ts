@@ -1,9 +1,5 @@
 import { vi } from 'vitest'
 
-/**
- * A `ResizeObserver` for jsdom, which has none and lays nothing out: every element observed reports
- * `height` (and `width`) once, at once, as a browser does when it first lays the element out.
- */
 export function stubResizeObserver({
   height = 64,
   width = 0,

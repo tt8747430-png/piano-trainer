@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createFakeProfile } from './fake'
 
-// What every ProfilePort keeps (B1); the Supabase adapter answers the same over learner_profiles.
 describe('a profile', () => {
   it('reads and saves the learner’s own, private until they say', async () => {
     const profile = createFakeProfile()

@@ -6,7 +6,6 @@ import { Button } from '@/shared/ui/primitives/button'
 import { RowsLoading, Said } from '@/shared/ui'
 import type { Loaded } from '@/shared/lib'
 
-/** Why a call came back without its answer, in words: offline, turned down, or failed. */
 export function FailureLine({ reason }: { reason: NetFailure }) {
   const { t } = useTranslation('admin')
   return (
@@ -16,14 +15,12 @@ export function FailureLine({ reason }: { reason: NetFailure }) {
   )
 }
 
-/** Why a tab came back empty, by the call's failure: its mark, its title and its line. */
 const FAILED = {
   offline: { icon: CloudOff, title: 'offlineTitle', line: 'offlineLine' },
   refused: { icon: ShieldX, title: 'refusedTitle', line: 'refusedLine' },
   failed: { icon: TriangleAlert, title: 'failedTitle', line: 'failedLine' },
 } as const satisfies Record<NetFailure, unknown>
 
-/** A tab's answer: loading, why it failed with Try again, or what it holds. */
 export function LoadedState<T>({
   loaded,
   reload,

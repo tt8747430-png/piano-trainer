@@ -22,17 +22,13 @@ import { ticksOf } from '@/shared/lib/notation'
 import type { LeftKind } from './draft-of-score'
 import { MOST_NOTES, SongFileError, titleOf, type ReadSong } from './song-of-music-xml'
 
-/** A track's name that says it is the piano's. */
 const PIANO_NAME = /piano|pno|klav|keyboard|right hand|left hand|фортеп|рояль|пианино|правая|левая/i
-/** Where a piano part played on one track is split between the hands: middle C and up the right's. */
 const SPLIT: Midi = midi(60)
 const LOWEST = 21
 const HIGHEST = 108
-/** MIDI's own tempo where a file says none: 120 quarters a minute. */
 const MIDI_TEMPO = 120
 const BARS_PER_LINE = 4
 
-/** A part's notes as a take, timed at the file's first tempo, so the takes' quantise snaps them. */
 function takeOf(parts: readonly MidiPart[], msPerTick: number, tempo: number, meter: Meter): Take {
   const notes = parts
     .flatMap((part) => part.notes)
@@ -57,7 +53,6 @@ function takeOf(parts: readonly MidiPart[], msPerTick: number, tempo: number, me
   }
 }
 
-/** How far a take's onsets fall from a grid's steps, in ticks. */
 function gridError(take: Take, step: Tick): number {
   return take.notes.reduce((sum, n) => {
     const tick = (n.at / 1000) * (take.tempo / 60) * TICKS_PER_BEAT
@@ -65,7 +60,6 @@ function gridError(take: Take, step: Tick): number {
   }, 0)
 }
 
-/** A take snapped to the finest grid it needs: a 16th, or an eighth triplet in x/4 where it fits better. */
 function snapped(take: Take): QuantisedNote[] {
   const grids = takeGrids(take.meter)
   const sixteenth = grids.find((grid) => grid.value === 16 && !grid.tuplet)
@@ -76,7 +70,6 @@ function snapped(take: Take): QuantisedNote[] {
   return quantise(take, three < plain / 2 ? (triplet ?? sixteenth) : sixteenth)
 }
 
-/** A single staff's notes as one line: each onset's top note, cut where the next starts. */
 function oneLine(notes: readonly QuantisedNote[]): QuantisedNote[] {
   const top = new Map<Tick, QuantisedNote>()
   for (const n of notes) {
@@ -90,7 +83,6 @@ function oneLine(notes: readonly QuantisedNote[]): QuantisedNote[] {
   })
 }
 
-/** Which parts are the piano's hands, and which single staves. */
 function placeParts(parts: readonly MidiPart[]): {
   rh: MidiPart[]
   lh: MidiPart[]
@@ -107,19 +99,11 @@ function placeParts(parts: readonly MidiPart[]): {
   return {
     rh: high ? [high] : [],
     lh: low ? [low] : [],
-    // A third piano track and on are played on the grand staff, split between the hands.
     split: piano.toSorted((a, b) => mean(b) - mean(a)).slice(2),
     staves: others,
   }
 }
 
-/**
- * A Standard MIDI File as a song (ADR 0107): its first meter, tempo and key signature (else the key
- * its notes are most likely in); its notes snapped to the meter's grid by the takes' quantise; the
- * piano's tracks its two hands (two of them by pitch, one split at middle C), each other track a
- * single staff, a lead sheet where none is the piano's; the sustain pedal as its pedal line. Counts
- * what it leaves out: drums, notes off the piano, later tempos and meters.
- */
 export function songOfMidi(bytes: Uint8Array, fileName: string): ReadSong {
   const file = readMidiFile(bytes)
   const leftOut: Partial<Record<LeftKind, number>> = {}
@@ -143,10 +127,8 @@ export function songOfMidi(bytes: Uint8Array, fileName: string): ReadSong {
   if (time && !meterOf(time.count, time.unit)) leave('meters')
   const [first, ...tempos] = file.tempos
   const quarters = first?.quarters ?? MIDI_TEMPO
-  // The song's beat is a quarter, or a dotted quarter in compound time.
   const perBeat = isCompound(meter) ? 1.5 : 1
   const beats = quarters / perBeat
-  /** A file tick as the song's: tempo plays no part, a quarter is a quarter. */
   const tickOf = (fileTick: number): Tick =>
     Math.round(((fileTick / file.division) * TICKS_PER_BEAT) / perBeat)
   const msPerTick = 60_000 / quarters / file.division
@@ -187,7 +169,6 @@ export function songOfMidi(bytes: Uint8Array, fileName: string): ReadSong {
   const { sections, unread } = meterSections(times, tickOf, meter, end)
   leave('meters', unread)
   const count = sections.reduce((sum, section) => sum + section.bars, 0)
-  // Each tempo change a tempo mark on the first note it reaches (the upper staff's, else the lower's).
   const marked = new Map<DraftNote, number>()
   let heard = quarters
   for (const change of tempos) {
@@ -223,7 +204,6 @@ export function songOfMidi(bytes: Uint8Array, fileName: string): ReadSong {
       return {
         heading: {
           kind: 'verse',
-          // A section's meter holds from it on: each change written where it comes.
           ...(section.meter !== (sections[i - 1]?.meter ?? meter) ? { meter: section.meter } : {}),
         },
         lines: Array.from({ length: Math.ceil(section.bars / BARS_PER_LINE) }, (_, i) =>
@@ -254,14 +234,8 @@ export function songOfMidi(bytes: Uint8Array, fileName: string): ReadSong {
   return { song, leftOut }
 }
 
-/** What a tempo mark may say, as the song's marks read it. */
 const MARK_TEMPO = { min: 20, max: 400 } as const
 
-/**
- * The file's music in sections, a new one where the time signature changes (ADR 0097: a section's
- * meter from it on), each its bars. A change that falls inside a bar, or to a meter of the other
- * kind (simple to compound), which the song's one beat cannot count, is left out and counted.
- */
 function meterSections(
   times: readonly { readonly tick: number; readonly count: number; readonly unit: number }[],
   tickOf: (fileTick: number) => Tick,
@@ -289,10 +263,6 @@ function meterSections(
   return { sections, unread }
 }
 
-/**
- * The piano's sustain pedal (control 64) as the song's pedal line (ADR 0097): each press and lift on
- * the meter's 16ths, a lift and a press there together a change, none past the music's end.
- */
 function pedalOf(
   parts: readonly MidiPart[],
   msPerTick: number,

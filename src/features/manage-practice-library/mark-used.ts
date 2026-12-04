@@ -4,7 +4,6 @@ import {
   type PracticeLibraryStore,
 } from '@/entities/practice-library'
 
-/** Puts a library's row first in its Recently used, as its page opens; the oldest past eight goes. */
 export function markPracticeUsed(
   store: PracticeLibraryStore,
   library: ArrangedLibrary,

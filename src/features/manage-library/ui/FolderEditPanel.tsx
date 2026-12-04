@@ -3,16 +3,11 @@ import { FOLDER_NAME_MAX, type FolderLook } from '@/entities/library'
 import { NameField } from '@/shared/ui'
 import { LookFields } from './LookFields'
 
-/** A folder's name and look while it is edited in place: what the panel holds until Done. */
 export interface FolderEdit {
   readonly name: string
   readonly look: FolderLook
 }
 
-/**
- * A folder in Edit (its ✎ beside its name, Mindscape's and Apple Notes' rename in place): its name, its
- * picture and its paint, under the bar where the folder reads. Done saves it (`editFolder`).
- */
 export function FolderEditPanel({
   value,
   placeholder,
@@ -20,7 +15,6 @@ export function FolderEditPanel({
   onDone,
 }: {
   value: FolderEdit
-  /** What an empty name keeps: the folder's own. */
   placeholder: string
   onChange: (value: FolderEdit) => void
   onDone: () => void

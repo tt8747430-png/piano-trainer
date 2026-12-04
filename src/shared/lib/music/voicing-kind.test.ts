@@ -17,9 +17,7 @@ describe('voicingKind', () => {
   })
 
   it('finds drop 2 and drop 3: a close voicing with its second or third voice from the top an octave down', () => {
-    // CMaj7 close G B C E: drop the C (second from the top) to C3 → C3 G3 B3 E4.
     expect(kindOf(48, 55, 59, 64)).toBe('drop2')
-    // Drop the B (third from the top) instead → B2 G3 C4 E4.
     expect(kindOf(47, 55, 60, 64)).toBe('drop3')
   })
 

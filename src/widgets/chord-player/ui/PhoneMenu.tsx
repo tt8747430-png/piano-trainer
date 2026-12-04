@@ -26,13 +26,10 @@ import {
   type MenuItem,
 } from '@/shared/ui'
 
-/** ☰'s list and its pages, each in the one drawer, ‹ back to the list; Playback options opens from the transport. */
 export type PhonePage = 'menu' | 'style' | 'key' | 'tempo' | 'repeats' | 'chart' | 'midi' | 'export'
 
-/** The progressions' two acts, after their own hairline as the board's third group. */
 const PROGRESSION_ACTS = new Set(['to-progressions', 'progressions'])
 
-/** The glyph each file act wears in ☰ (the board's: a link for Share…, a line under Export's arrow, over Import's). */
 const FILE_ICONS: Readonly<Record<string, LucideIcon>> = {
   share: Link,
   export: ArrowDownToLine,
@@ -43,13 +40,6 @@ const FILE_ICONS: Readonly<Record<string, LucideIcon>> = {
   progressions: ListMusic,
 }
 
-/**
- * ☰ on a phone: a drawer from the foot (a choice made over the chart keeps the chart in sight), the
- * sheet's name its title; the sheet's places as rows (Style, Key, Tempo, Chart, MIDI), each opening in
- * the same drawer with ‹ back to the list; then the file's acts (Share…, Export ›, Print, Import chart…,
- * Randomize chords) and the progressions' two. Playback options, sound included, opens from the
- * transport's speaker alone; the chart's + and a chord's Suggested chords add chords, so no palette.
- */
 export function PhoneMenu({
   page,
   onPage,
@@ -67,7 +57,6 @@ export function PhoneMenu({
     readonly tempo: string
     readonly chart: string
   }
-  /** The file's acts doable here (Export opens its page). */
   fileActs: readonly MenuItem[]
   bodies: Readonly<Record<Exclude<PhonePage, 'menu'>, ReactNode>>
 }) {
@@ -84,15 +73,12 @@ export function PhoneMenu({
   }
   const go = (next: Exclude<PhonePage, 'menu'>) => () => onPage(next)
   const inPage = page !== null && page !== 'menu' ? page : null
-  // Playback options opens from the transport, not ☰: it has no way back to the list.
   const back =
     inPage && inPage !== 'repeats' ? <BackButton onClick={() => onPage('menu')} /> : undefined
   return (
     <>
-      {/* Open while its own list or a page of it is up; Playback options is the transport's, which shows it open. */}
       <PhoneMenuButton open={page !== null && page !== 'repeats'} onClick={() => onPage('menu')} />
       <Sheet open={page !== null} onOpenChange={(open) => (open ? null : onPage(null))}>
-        {/* On its side, beside what opened it: ☰ at the right, Playback options by the transport's speaker. */}
         <SheetContent
           title={inPage ? titles[inPage] : name}
           back={back}
@@ -147,7 +133,6 @@ export function PhoneMenu({
                           key={act.key}
                           icon={FILE_ICONS[act.key] ?? FileText}
                           label={act.label}
-                          // Export opens its page; Open in Progressions goes to another place: both carry →.
                           opens={'items' in act || act.key === 'progressions'}
                           onClick={() => {
                             if ('items' in act) return onPage('export')

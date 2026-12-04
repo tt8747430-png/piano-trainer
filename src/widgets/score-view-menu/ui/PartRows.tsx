@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react'
 import { GroupRows, SwitchRow } from '@/shared/ui'
 
-/**
- * One part the music shows, on or off: a switch row in its group's card, as the Player's view sheets
- * draw Show (R43: an on or off is a switch row, never a chip). Greyed where it cannot change, its
- * `reason` its tooltip and a screen reader's description.
- */
 export function PartRow({
   label,
   info,
@@ -14,7 +9,6 @@ export function PartRow({
   onChange,
 }: {
   label: string
-  /** What it does, where its name alone does not say: the ⓘ after its name. */
   info?: ReactNode
   on: boolean
   reason?: string | undefined
@@ -33,7 +27,6 @@ export function PartRow({
   )
 }
 
-/** A view's group of rows, one card as the board's View panel draws it (`_CARD`, its rows 44 at 15). */
 export function PartRows({ children }: { children: ReactNode }) {
   return <GroupRows surface="sheet">{children}</GroupRows>
 }

@@ -50,22 +50,12 @@ import {
 export const PIECES_STORAGE_KEY = 'pt-pieces'
 export const PIECES_VERSION = 14
 
-/** The learner's pieces. */
 export interface PiecesState {
-  /** The learner's version of a catalog song, study or listing, by its id. */
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
-  /** In the order made. */
   readonly songs: readonly OwnSong[]
-  /** The next own song's number: a deleted id is never given again. */
   readonly nextSong: number
-  /** The learner's typed marks on each song, by its id (R29 B8): its copy of the song carries them. */
   readonly annotations: Readonly<Record<string, readonly Annotation[]>>
-  /**
-   * How far the learner moved each song's recording against its music, in milliseconds, by its id
-   * (R34): later where positive, −500 to +500 in steps of 10; a song in time is left out.
-   */
   readonly recordingSync: Readonly<Record<string, number>>
-  /** The versions the learner made of each song and the one it opens on, by its id (R74). */
   readonly songVersions: Readonly<Record<string, SongVersions>>
 }
 
@@ -86,10 +76,8 @@ export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
     saving,
   )
 
-/** How far a recording may be moved against its music, in milliseconds, and by how much a step. */
 export const RECORDING_SYNC = { min: -500, max: 500, step: 10 } as const
 
-/** A sync as kept: on a step, within its range; 0 where it is no number. */
 export const syncOf = (ms: number): number =>
   Number.isFinite(ms)
     ? Math.min(
@@ -99,7 +87,6 @@ export const syncOf = (ms: number): number =>
     : 0
 
 const KEY_TEXT = /^[A-G][#b]?m?$/
-/** A key as a song's text names it, one a signature writes (no A# major, with its ten sharps). */
 export const isKeyText = (value: unknown): value is KeyText => {
   if (typeof value !== 'string' || !KEY_TEXT.test(value)) return false
   const key = parseKey(value)
@@ -108,17 +95,14 @@ export const isKeyText = (value: unknown): value is KeyText => {
 const isSectionKind = isOneOf(SECTION_KINDS)
 const isClef = isOneOf(CLEFS)
 const isText = (value: unknown): value is string => typeof value === 'string'
-/** A staff the lyrics are on, of `staves` single staves: one of them by its place, or the upper staff. */
 const isLyricsStaff = (value: unknown, staves: number): value is LyricsStaff =>
   value === 'rh' || (isCount(value) && value < staves)
-/** A tempo in the song's beats a minute: a mark in another unit's may be a part of one, a whole tick's. */
 const isTempo = (value: unknown): value is number =>
   typeof value === 'number' &&
   Math.abs(value * TICKS_PER_BEAT - Math.round(value * TICKS_PER_BEAT)) < 1e-6 &&
   value >= PIECE_TEMPO.min &&
   value <= PIECE_TEMPO.max
 
-/** A saved section whose fields read; its chart is read with the piece's, in its own meter. */
 function sectionOf(saved: unknown): Section | null {
   if (!isRecord(saved)) return null
   const { kind, n, label, last, detail, key, meter, pattern, lines } = saved
@@ -139,10 +123,6 @@ function sectionOf(saved: unknown): Section | null {
   }
 }
 
-/**
- * A saved single staff whose fields read (ADR 0097): its notes, its clef, its name as typed (as the
- * editor keeps one: trimmed, at most its letters) or in both languages.
- */
 function staffOf(saved: unknown): PieceStaff | null {
   if (!isRecord(saved) || !isText(saved.notes)) return null
   const { name, clef } = saved
@@ -169,11 +149,9 @@ function savedHands(saved: unknown): Hands | undefined {
   return hands.rh === undefined && hands.lh === undefined ? undefined : hands
 }
 
-/** The ticks a piece's chart lasts. */
 const chartTicks = (piece: ChartPiece): Tick =>
   barTicksOf(piece).reduce((sum, ticks) => sum + ticks, 0)
 
-/** Whether a piece's words read on the staff they are on (ADR 0097): a verse longer than its tune does not. */
 function singsLyrics(piece: ChartPiece): boolean {
   try {
     stavesOf(piece)
@@ -185,19 +163,12 @@ function singsLyrics(piece: ChartPiece): boolean {
   }
 }
 
-/** A field only where it has a value. */
 const optional = <K extends string, V>(key: K, value: V | undefined): Partial<Record<K, V>> => {
   const field: Partial<Record<K, V>> = {}
   if (value !== undefined) field[key] = value
   return field
 }
 
-/**
- * Saved music that reads as a piece's: its fields, its chart, single staves and hands; null
- * otherwise. Its words are kept where they read on the staff they are on (ADR 0097), its own title
- * where it is one (ADR 0114), a lead sheet only where it has a single staff: a score never hides
- * every staff (ADR 0114, 0097).
- */
 export function musicOfSaved(saved: unknown): PieceMusic | null {
   if (!isRecord(saved)) return null
   const { key, meter, tempo, pattern, sections, staves, leadSheet, hands, lyrics, lyricsOn } = saved
@@ -246,7 +217,6 @@ export function musicOfSaved(saved: unknown): PieceMusic | null {
   }
 }
 
-/** A pedal line that reads (ADR 0097), written in order; none for one that does not, or is empty. */
 function savedPedal(saved: unknown): string | undefined {
   if (typeof saved !== 'string') return undefined
   try {
@@ -258,13 +228,11 @@ function savedPedal(saved: unknown): string | undefined {
   }
 }
 
-/** A song as it travels without an id (a shared link): its title and its music. */
 export interface SharedSong {
   readonly title: string
   readonly music: PieceMusic
 }
 
-/** A song from outside the app, read as a save is: a title and music that read, else null. */
 export function readSharedSong(saved: unknown): SharedSong | null {
   if (!isRecord(saved) || !isText(saved.title)) return null
   const title = songTitle(saved.title)
@@ -278,13 +246,9 @@ function songOf(saved: unknown): OwnSong | null {
   if (!isRecord(saved) || !isOwnSongId(saved.id)) return null
   const song = readSharedSong(saved)
   if (!song) return null
-  // Who published it, where it came from the Public library: as long as a title, at most.
   const author = isText(saved.author) ? saved.author.trim().slice(0, TITLE_MAX) : ''
-  // What is said of it, written on its page (round 28).
   const note = readNote(saved.note)
-  // The Explore item it was added from (B3): an id, as long as a title at most.
   const publicId = isText(saved.publicId) ? saved.publicId.trim().slice(0, TITLE_MAX) : ''
-  // When it came in: what All songs' Added sort reads.
   if (!isText(saved.added) || Number.isNaN(Date.parse(saved.added))) return null
   return {
     id: saved.id,
@@ -297,15 +261,9 @@ function songOf(saved: unknown): OwnSong | null {
   }
 }
 
-/** The value already held where it has the same content: a screen's memos over it hold. */
 const same = <T>(read: T, held: T | undefined): T =>
   held !== undefined && JSON.stringify(held) === JSON.stringify(read) ? held : read
 
-/**
- * Stored JSON is untrusted: music is kept only where it reads as a piece's. Music as it was held
- * stays the object held, so another tab's save of one song leaves every other piece as it was (an
- * open Player of another goes on playing).
- */
 function sanitize(persisted: unknown, current: PiecesState): PiecesState {
   const saved = savedObject<PiecesState>(persisted)
   const versions: Record<PieceId, PieceMusic> = {}

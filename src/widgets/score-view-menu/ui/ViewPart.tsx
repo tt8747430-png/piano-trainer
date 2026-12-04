@@ -9,7 +9,6 @@ import { setPracticeToggle, setScoreView } from '@/features/set-preference'
 import type { SheetPart } from '../model/score-parts'
 import { PartRow } from './PartRows'
 
-/** Whether a part is shown, and how it is turned on or off: each saved for every piece. */
 function usePart(part: SheetPart): readonly [boolean, (on: boolean) => void] {
   const store = useSettingsStoreApi()
   const view = useSettings(selectScoreView)
@@ -30,12 +29,6 @@ function usePart(part: SheetPart): readonly [boolean, (on: boolean) => void] {
   }
 }
 
-/**
- * What the music shows, turned on or off in the View (ADR 0114, 0108, 0115): one of the sheet
- * music's parts as a switch row, saved for every piece; Diagrams shows the words too, named by its own
- * `label` (its Lyrics line). Greyed where the music has nothing for it to show, the `reason` its
- * tooltip (ADR 0108).
- */
 export function ViewPart({
   part,
   label,

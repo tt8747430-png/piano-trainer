@@ -15,15 +15,10 @@ import { RowLink, TileMark } from '@/shared/ui'
 import { linkTile } from '../model/link-tile'
 import { typedSearch } from '@/widgets/progression-explorer'
 
-/** The tile of what a link opens, 44 on its paint's wash, as the Lesson boards' link rows. */
 function LinkTile({ target }: { target: LessonLink }) {
   return <TileMark large {...linkTile(target)} />
 }
 
-/**
- * A row leading to what a lesson names, on the page or in the Player that shows it, with that page's
- * own tile.
- */
 export function LessonLinkRow({ title, target }: { title: string; target: LessonLink }) {
   switch (target.opens) {
     case 'chords': {
@@ -127,7 +122,6 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
       )
     }
     case 'between': {
-      // The two chords as a typed line in their key: Between opens on the row's first change.
       const search = typedSearch(`${target.from} ${target.to}`, target.key)
       if (!search)
         throw new RangeError(`A lesson's chords "${target.from} ${target.to}" do not read`)
@@ -164,7 +158,6 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
                 key: keyParam(key),
                 ...(size === 'triads' ? {} : { chordSize: size }),
                 ...(target.walk ? { walk: target.walk } : {}),
-                // A lesson's inversion is every chord's: Nearest off.
                 ...(target.inversion === undefined
                   ? {}
                   : { inversion: target.inversion, nearest: false }),

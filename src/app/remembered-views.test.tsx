@@ -5,7 +5,6 @@ import { VIEWS_STORAGE_KEY, VIEWS_VERSION } from '@/entities/views'
 import { createMemoryStorage } from '@/shared/lib'
 import { renderApp } from './testing/render-app'
 
-/** Leaves a screen the way a learner leaves the app: the next session starts on the same storage. */
 async function useScreen(path: string, storage: Storage) {
   const { unmount, viewsStore } = await renderApp(path, { storage })
   await waitFor(() => expect(Object.keys(viewsStore.getState().views)).not.toHaveLength(0))
@@ -34,7 +33,6 @@ describe('Remembered views', () => {
     const user = userEvent.setup()
     const storage = createMemoryStorage()
     const first = await renderApp('/play/lightly-row', { storage })
-    // Transpose and the version's level, each in the Player's Settings.
     await user.click(await screen.findByRole('button', { name: 'Player settings' }))
     await user.click(await screen.findByRole('button', { name: /^Transpose/ }))
     await user.click(await screen.findByRole('button', { name: 'Down a semitone' }))
@@ -49,7 +47,6 @@ describe('Remembered views', () => {
       }),
     )
     first.unmount()
-    // Opened plainly, from its page: as it was left.
     const plain = await renderApp('/songs/lightly-row', { storage })
     await user.click(await screen.findByRole('link', { name: 'Practise' }))
     await waitFor(() =>
@@ -59,7 +56,6 @@ describe('Remembered views', () => {
     const kept = await screen.findByRole('radiogroup', { name: 'Level' })
     expect(within(kept).getByRole('radio', { name: 'Simplified' })).toBeChecked()
     plain.unmount()
-    // Opened by a link that names its bars: those, transposed and simplified as kept.
     const looped = await renderApp('/play/lightly-row?loop=2-3', { storage })
     await waitFor(() =>
       expect(looped.router.state.location.search).toEqual({
@@ -69,7 +65,6 @@ describe('Remembered views', () => {
       }),
     )
     looped.unmount()
-    // Another piece plays as written.
     const other = await renderApp('/play/bz5?loop=1-1', { storage })
     await screen.findByRole('button', { name: 'Player settings' })
     expect(other.router.state.location.search).toEqual({ loop: '1-1' })
@@ -114,7 +109,6 @@ describe('Remembered views', () => {
     )
     expect(named.router.state.location.search).toMatchObject({ hands: 'both' })
     named.unmount()
-    // A link naming C major leaves the URL bare: still C major, never the remembered D minor.
     const bare = await renderApp('/practice/chords', { storage })
     expect(await screen.findByRole('heading', { level: 1, name: 'Chords' })).toBeInTheDocument()
     expect(bare.router.state.location.search).not.toHaveProperty('root')

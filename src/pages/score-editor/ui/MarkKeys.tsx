@@ -9,11 +9,8 @@ import type { Tool } from '../model/shortcuts'
 import { PaletteKey } from './palette-keys'
 import { LineKeys } from './LineKeys'
 
-/** A glyph of the music font (Noto Music), at a key's size. */
 const MUSIC = 'font-music text-3xl leading-none'
-/** Words as a score prints them: a serif's bold italic. */
 const PRINTED = 'font-display text-lg font-bold italic leading-none'
-/** A black notehead with its mark above it, as a score draws an articulation. */
 function OnHead({ mark }: { mark: string }) {
   return (
     <span aria-hidden className="flex flex-col items-center gap-0.5 leading-none">
@@ -25,7 +22,6 @@ function OnHead({ mark }: { mark: string }) {
   )
 }
 
-/** A small drawing, where the font has no glyph of its own. */
 function Drawn({ children }: { children: ReactNode }) {
   return (
     <svg
@@ -45,16 +41,13 @@ function Drawn({ children }: { children: ReactNode }) {
 
 const MORDENT = 'M3 15 L7 9 L10 14 L14 8 L17 13 L21 7'
 
-/** Whether every note chosen wears the mark: its key then stands pressed. */
 const useMarkOn = (mark: MarkChoice): boolean =>
   useEditorState((state) => {
     const notes = chosenNotes(state)
-    // The pedal is the piece's own line (ADR 0097): its event where the notes chosen start.
     if (mark.kind === 'pedal') return hasPedal(state.draft, notes, mark.pedal)
     return notes.length > 0 && notes.every((n) => hasMark(n.marks, mark))
   })
 
-/** One mark's key: on and off on the notes chosen; greyed in place while none is, as Flat's. */
 function MarkKey({
   mark,
   label,
@@ -74,7 +67,6 @@ function MarkKey({
     <PaletteKey
       label={label}
       tool={tool}
-      // Recent's name for it: its kind and which (`articulation:staccato`, `dynamic:mf`).
       id={Object.values(mark).join(':')}
       pressed={on}
       disabled={!chosen}
@@ -86,7 +78,6 @@ function MarkKey({
   )
 }
 
-/** The Articulations' marks (Flat's order): how a note is struck, and held under a fermata. */
 export function ArticulationKeys() {
   const { t } = useTranslation('editor')
   return (
@@ -134,10 +125,6 @@ export function ArticulationKeys() {
   )
 }
 
-/**
- * Flat's tremolo between two notes, of one to three strokes, on the first of its pair (ADR 0097):
- * drawn as two half notes with the strokes between their stems.
- */
 export function TwoNoteTremoloKeys() {
   const { t } = useTranslation('editor')
   return ([1, 2, 3] as const).map((strokes) => (
@@ -158,10 +145,6 @@ export function TwoNoteTremoloKeys() {
   ))
 }
 
-/**
- * The Ornaments (Flat's order): the trill, the tremolo of one to three strokes, the rolled chord,
- * the glissando, the mordents, the turn and the inverted turn.
- */
 export function OrnamentKeys() {
   const { t } = useTranslation('editor')
   return (
@@ -177,7 +160,6 @@ export function OrnamentKeys() {
           mark={{ kind: 'ornament', ornament: `tremolo-${strokes}` }}
           label={t(`marks.tremolo${strokes}`)}
         >
-          {/* Flat's: a note, its strokes across its stem. */}
           <Drawn>
             <ellipse
               cx="9"
@@ -195,7 +177,6 @@ export function OrnamentKeys() {
           </Drawn>
         </MarkKey>
       ))}
-      {/* The rolled chord, Flat's three: plain, up and down, their arrows Bravura's (A34). */}
       <MarkKey mark={{ kind: 'arpeggio', arpeggio: true }} label={t('marks.arpeggio')}>
         <Drawn>
           <path d="M12 2 C9 4 15 6 12 8 C9 10 15 12 12 14 C9 16 15 18 12 20 C9 21 12 22 12 22" />
@@ -240,17 +221,12 @@ export function OrnamentKeys() {
   )
 }
 
-/** The swing marks, as printed: 8ths swung, 16ths swung, straight again. */
 const SWINGS = [
   { swing: 'eighths', glyph: '𝅘𝅥𝅮𝅘𝅥𝅮', label: 'words.swingEighths' },
   { swing: 'sixteenths', glyph: '𝅘𝅥𝅯𝅘𝅥𝅯', label: 'words.swingSixteenths' },
   { swing: 'straight', glyph: '𝅘𝅥𝅮=𝅘𝅥𝅮', label: 'words.straight' },
 ] as const
 
-/**
- * Flat's swing marks (ADR 0097): the 8ths or the 16ths swung from the note chosen on, or straight
- * again; each printed over the staff and played so.
- */
 export function SwingKeys() {
   const { t } = useTranslation('editor')
   return SWINGS.map(({ swing, glyph, label }) => (
@@ -262,17 +238,12 @@ export function SwingKeys() {
   ))
 }
 
-/** The pedal's marks, drawn as printed: pressed, changed, let up. */
 const PEDALS = [
   { pedal: 'down', glyph: '𝆮', label: 'marks.pedalDown' },
   { pedal: 'change', glyph: '𝆯𝆮', label: 'marks.pedalChange' },
   { pedal: 'up', glyph: '𝆯', label: 'marks.pedalUp' },
 ] as const satisfies readonly { pedal: Pedal; glyph: string; label: string }[]
 
-/**
- * The pedal (Flat's, in Dynamics), placed on the piece's pedal line (ADR 0097): pressed where the
- * notes chosen start, let up where a span chosen ends; changed; let up.
- */
 export function PedalKeys() {
   const { t } = useTranslation('editor')
   return PEDALS.map(({ pedal, glyph, label }) => (
@@ -289,10 +260,6 @@ export function PedalKeys() {
   ))
 }
 
-/**
- * The Dynamics, Flat's eighteen: ppp to fff, each set from the note it stands under, then the accents
- * (sforzando, forte-piano …), each on its note alone (ADR 0097).
- */
 export function DynamicKeys() {
   const { t } = useTranslation('editor')
   return (

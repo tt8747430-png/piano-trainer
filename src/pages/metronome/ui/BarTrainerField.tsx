@@ -8,10 +8,6 @@ type Trainer = MetronomeSettings['trainer']
 const FEWEST = TRAINER_BARS[0]
 const MOST = TRAINER_BARS[TRAINER_BARS.length - 1] ?? 8
 
-/**
- * Silent bars' sheet (ADR 0052's bar trainer; canvas 179's Silent bars ›): one group, its switch with
- * what it is for behind its ⓘ, then Audible and Muted, each a stepper of bars.
- */
 export function BarTrainerField({
   trainer,
   onChange,

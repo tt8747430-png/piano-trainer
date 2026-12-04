@@ -10,11 +10,8 @@ import { stubResizeObserver } from '@/shared/test/resize'
 const timed = (sounds: readonly Sound[] = []) =>
   sounds.flatMap((sound) => (sound.kind === 'note' ? [[sound.midi, sound.at]] : []))
 
-/** The tiles, one choice across both groups. */
 const tiles = (label = 'Interval') => screen.getByRole('group', { name: label })
-/** A tile by its interval's name. */
 const tile = (name: string, label?: string) => within(tiles(label)).getByRole('button', { name })
-/** The floating bar: From, Play with Play as, Play all. */
 const transport = () => screen.getByRole('toolbar', { name: 'Transport' })
 
 describe('Practice → Intervals', () => {
@@ -42,7 +39,6 @@ describe('Practice → Intervals', () => {
       'Major seventh',
       'Octave',
     ])
-    // Each tile its short name over its semitones.
     expect(tile('Minor third')).toHaveTextContent('m33')
     const compound = within(tiles()).getByRole('region', { name: 'Compound' })
     expect(within(compound).getAllByRole('button')).toHaveLength(13)
@@ -59,7 +55,6 @@ describe('Practice → Intervals', () => {
     expect(router.state.location.search).toEqual({ iv: 'm3' })
     expect(tile('Minor third')).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByRole('heading', { level: 2, name: 'Minor third' })).toBeInTheDocument()
-    // Ascending at first: the lower note, then the upper.
     const [low, high] = timed(audio.played.at(-1)?.sounds)
     expect(low).toEqual([60, 0])
     expect(high?.[0]).toBe(63)
@@ -100,7 +95,6 @@ describe('Practice → Intervals', () => {
     const about = await screen.findByRole('dialog', { name: 'Major sixth' })
     expect(about).toHaveTextContent('Nobody Knows the Trouble I’ve Seen')
     expect(about).toHaveTextContent('Inverts toMinor third')
-    // The ⓘ opens its facts and plays nothing.
     expect(audio.played).toEqual([])
   })
 
@@ -112,7 +106,6 @@ describe('Practice → Intervals', () => {
     await user.click(all)
     expect(all).toHaveAttribute('aria-pressed', 'true')
     const played = timed(audio.played.at(-1)?.sounds)
-    // The unison first, its key twice, then the minor 2nd.
     expect(played.slice(0, 4).map(([key]) => key)).toEqual([60, 60, 60, 61])
     const stops = audio.stops
     await user.click(all)
@@ -142,7 +135,6 @@ describe('Practice → Intervals', () => {
   })
 
   it('writes the interval chosen on a staff, the way it plays (A22)', async () => {
-    // The staff is drawn at the width its column gives it.
     stubResizeObserver({ width: 343, height: 147 })
     await renderApp('/practice/intervals')
     const sheet = await screen.findByRole('region', { name: 'The interval written' })

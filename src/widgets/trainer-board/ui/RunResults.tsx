@@ -9,13 +9,6 @@ import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
 import { useRoundWords } from './use-round-words'
 
-/**
- * A run summed up (Clefs' result, without points or pressure): right answers, the average answer
- * time and the best run; What to review, each missed round opening its thing on its page (a chord in
- * Chords, an interval in Intervals, a key in Scales, a cadence in Progressions); then Done, Again,
- * and Review the missed ones, a run of those alone, the capsule's primary. A run of cards: how many
- * and how long each took.
- */
 export function RunResults({
   summary,
   onAgain,
@@ -24,7 +17,6 @@ export function RunResults({
 }: {
   summary: RunSummary
   onAgain: () => void
-  /** A new run of the rounds missed, alone. */
   onReview: () => void
   onDone: () => void
 }) {
@@ -32,13 +24,11 @@ export function RunResults({
   const words = useRoundWords()
   const locale = useLocale()
   const title = useRef<HTMLHeadingElement>(null)
-  // The run ended under the learner's finger: the results take the focus.
   useEffect(() => title.current?.focus(), [])
   const time = {
     term: t('summary.averageTime'),
     value: t('summary.seconds', { seconds: formatDecimal(locale, summary.averageMs / 1000) }),
   }
-  // A run of cards has no score: how many were turned over, and how long each took.
   const facts = summary.cards
     ? [{ term: t('summary.cards'), value: String(summary.answered) }, time]
     : [
@@ -47,7 +37,6 @@ export function RunResults({
         { term: t('summary.bestStreak'), value: String(summary.bestStreak) },
       ]
   const missed = summary.cards ? [] : summary.missed
-  // Each thing missed once in the list, however often it was missed.
   const toReview = missed.filter(
     (question, i) =>
       missed.findIndex((other) => words.answer(other) === words.answer(question)) === i,

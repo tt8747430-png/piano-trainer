@@ -9,7 +9,6 @@ import { isDegreePiece, isPiece, PIECES, pieceRecordBody, type ChartPiece } from
 import { createFakeAuth, type AccountRole } from '@/shared/api/auth'
 import { createFakeContentEditing } from '@/shared/api/content-editing'
 
-/** A built-in song written as a chart: an original an editor changes. */
 const SONG = PIECES.find(
   (piece): piece is ChartPiece =>
     isPiece(piece) && !isDegreePiece(piece) && piece.kind === 'song' && !piece.recording,
@@ -27,7 +26,6 @@ const editing = () =>
     items: [{ kind: 'piece', id: SONG.id, body: pieceRecordBody(SONG), meta: {} }],
   })
 
-/** A song's Settings, opened from its page's More: a window over the page. */
 async function openSongSettings(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'More' }))
   await user.click(await screen.findByRole('menuitem', { name: 'Settings' }))
@@ -67,22 +65,18 @@ describe('an editor’s draft of a built-in song’s original (ADR 0116)', () =>
       auth: await signedInAs('editor'),
       contentEditing: content,
     })
-    // The gear's last group (R31-E): Publish…, the way to the song's Publish page; nothing said of
-    // the draft while the song is as published (round 28).
     const gear = await openGear(user)
     expect(within(gear).getByRole('button', { name: 'Publish…' })).toBeInTheDocument()
     expect(within(gear).queryByText(/not published/i)).not.toBeInTheDocument()
     await user.click(within(gear).getByRole('button', { name: 'Done' }))
 
     await writeChord(user, 'Dm7')
-    // Where the draft stands, beside the gear's title.
     const again = await openGear(user)
     await within(again).findByText('Saved · not published', {}, { timeout: 3000 })
     const draft = await content.draft('piece', SONG.id)
     expect(JSON.stringify(draft.ok && draft.value?.body)).toContain('Dm7')
     expect(piecesStore.getState().versions).toEqual({})
 
-    // Its Publish page (R29 B6): the rights ticked, then Publish new version.
     await user.click(within(again).getByRole('button', { name: 'Publish…' }))
     await tickAndPublish(user)
     expect(
@@ -121,7 +115,6 @@ describe('an editor’s draft of a built-in song’s original (ADR 0116)', () =>
       meta: {},
     })
     await content.publish('piece', SONG.id)
-    // Versions are the Publish page's (R29 B6), a page of the song's Settings; a restore asks first.
     await renderApp(`/songs/${SONG.id}`, {
       auth: await signedInAs('editor'),
       contentEditing: content,

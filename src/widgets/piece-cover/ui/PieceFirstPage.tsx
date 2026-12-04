@@ -7,24 +7,14 @@ import { LazyScoreView } from '@/shared/ui'
 import { LabelRow, labelRow, labelScale } from '@/shared/ui/score'
 import { openingScore } from '../model/incipit'
 
-/** The bars on each line of the first page, as the Song board's cover sets them: three, then three, then two. */
 const BARS_A_LINE = 3
 
-/** The lines the first page shows: the opening, enough to know and start the song by. */
 const LINES = 3
 
-/** The bars the first page holds: the opening eight (a pickup counts as one), as the board's cover. */
 const OPENING = 8
 
-/** The engraving's staff, as the Song board's cover draws it at both sizes (`COVER_BIG`): a staff space of 8 px. */
 const SCALE = 0.8
 
-/**
- * A song's page's cover (canvas 125, R39-2): its first page as printed, on white paper: the title
- * centred in serif, its credits on their own line under it at the right as the editor prints
- * them ("Words: John Newton · Music: New Britain"), then its opening lines engraved with their
- * chords and words, so the music is the picture.
- */
 export function PieceFirstPage({ piece }: { piece: Piece }) {
   const { t } = useTranslation('piece')
   const locale = useLocale()
@@ -38,7 +28,6 @@ export function PieceFirstPage({ piece }: { piece: Piece }) {
   const time = score.measures[0]?.time
   const credits = shownCredits(piece)
   const scale = SCALE
-  // The chord symbols' row over each line, as the Player prints it (canvas 125: G over its bar).
   const row = labelRow(true, scale)
   return (
     <figure

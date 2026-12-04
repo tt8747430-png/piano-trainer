@@ -11,10 +11,6 @@ import { NoHistory, RunRow } from './HistoryPreview'
 
 const DAYS = 30
 
-/**
- * The last 30 days as a chart (canvas 160): the time practised and how it compares with the 30
- * days before, then one bar a day against a scale of minutes, today in the strong sand.
- */
 function MonthChart() {
   const { t } = useTranslation('account')
   const locale = useLocale()
@@ -33,7 +29,6 @@ function MonthChart() {
   )
   const change = total - before
   const most = Math.max(...month.map((day) => day.seconds))
-  // The scale's top: the next whole half hour above the most practised day, at least 30 minutes.
   const top = Math.max(30, Math.ceil(most / 60 / 30) * 30)
   return (
     <div className="flex flex-col gap-3 card px-4 py-4">
@@ -93,10 +88,6 @@ function MonthChart() {
   )
 }
 
-/**
- * Practice history (canvas 160): the last 30 days as a chart, then every run kept, by day, newest
- * first; each row opens its results. Where it is kept, said truly at its foot.
- */
 export function HistoryPage() {
   const { t } = useTranslation('account')
   const { account } = useAccount()

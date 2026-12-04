@@ -1,8 +1,6 @@
 import type { MethodCode, MethodEntry } from '../model/types'
 
-/** One of the five ways by its number ("Way 1"), so it never reads as a bar's number over it. */
 const way = (code: MethodCode) => ({ en: `Way ${code}`, ru: `Способ ${code}` })
-/** A right-hand technique's code as the book prints it (5.1); otherwise the source book's short label. */
 const numbered = (code: MethodCode) => ({ en: code, ru: code })
 
 export const METHODS: Readonly<Record<MethodCode, MethodEntry>> = {

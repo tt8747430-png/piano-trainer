@@ -1,7 +1,6 @@
 import { C_MAJOR, note } from '@/shared/lib/music'
 import type { Lesson } from '@/entities/lesson'
 
-/** Mastering Chords, lesson 3: a major chord's three positions, and the nearest one. */
 const majorInversions: Lesson = {
   id: 'major-inversions',
   title: { en: 'Major chord inversions', ru: 'Обращения мажорного аккорда' },

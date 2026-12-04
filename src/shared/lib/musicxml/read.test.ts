@@ -9,7 +9,6 @@ const B = TICKS_PER_BEAT
 const pitch = (step: string, octave: number, alter = 0) =>
   `<pitch><step>${step}</step>${alter ? `<alter>${alter}</alter>` : ''}<octave>${octave}</octave></pitch>`
 
-/** A piano piece as another app (MuseScore's shape) writes it: 480 divisions a quarter. */
 const PIANO = `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
 <score-partwise version="4.0">
@@ -118,11 +117,9 @@ describe('readMusicXml', () => {
       marks: { dynamic: 'p', slurStart: true },
       lyrics: [{ text: 'Hal', hyphen: true, held: 0 }],
     })
-    // A chord's note takes its first note's marks.
     expect(at(0)[1]?.marks).toEqual({ dynamic: 'p', slurStart: true })
     expect(at(2 * B)[0]).toMatchObject({ durationTicks: B / 3, lyrics: [{ text: 'lo', held: 2 }] })
     expect(at((8 * B) / 3)[0]).toMatchObject({ midi: 70, marks: { slurEnd: true } })
-    // Tied across the barline: one note.
     expect(at(3 * B)[0]).toMatchObject({
       midi: 72,
       durationTicks: 2 * B,
@@ -131,7 +128,6 @@ describe('readMusicXml', () => {
     expect(at(5 * B)[0]?.marks?.grace).toEqual([{ midi: 76, spelled: note('E') }])
     expect(at(0, 1)[0]).toMatchObject({ midi: 41 })
     expect(at(0, 1)[0]).not.toHaveProperty('marks')
-    // Written an octave under where it sounds: the pitch read is the one heard.
     expect(at(8 * B)[0]).toMatchObject({ midi: 86, marks: { octave: '8va' } })
     expect(at(8 * B, 1)[0]).toMatchObject({ midi: 66, spelled: note('F', 1) })
   })
@@ -143,13 +139,10 @@ describe('readMusicXml', () => {
   })
 
   it('counts what it leaves out', () => {
-    // Nothing: Allegro names the tempo, the quintuplet, the sfz and the detached legato are read
-    // (ADR 0097).
     expect(readMusicXml(PIANO).leftOut).toEqual({})
   })
 
   it('reads a tuplet its divisions cannot split by its type, nothing rounded', () => {
-    // Seven 16ths in a quarter at 480 divisions: the file writes 68s and 69s that sum to 480.
     const lengths = [68, 69, 68, 69, 68, 69, 69]
     const septuplet = lengths
       .map(
@@ -222,7 +215,6 @@ describe('readMusicXml', () => {
   })
 })
 
-/** A fixture's pedal line, each event at its beat. */
 const pedalOf = (name: string) =>
   readMusicXml(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')).pedal.map(
     ({ tick, kind }) => `${kind}@${tick / B}`,

@@ -9,14 +9,8 @@ import {
 import type { ClickSound } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 
-/** How often the calibration looks at the audio clock. */
 const FOLLOW_INTERVAL_MS = 25
 
-/**
- * Where Calibrate timing is: ready, counting in (the beat, from 1), on a click to tap with (from 0)
- * with the taps heard so far, measured (the piano's lateness, in milliseconds), or unclear where too
- * few taps came with a click.
- */
 export type Calibration =
   | { readonly stage: 'ready' }
   | { readonly stage: 'counting'; readonly beat: number }
@@ -31,11 +25,6 @@ function sameCalibration(a: Calibration, b: Calibration): boolean {
   return false
 }
 
-/**
- * Calibrate timing (R34): a count-in, then clicks at a slow tempo, each tapped with any key on the
- * MIDI keyboard; the piano's lateness is the median of how late the taps came, handed to `measured`.
- * Start runs it, Stop leaves it; nothing without a MIDI keyboard.
- */
 export function useTimingCalibration(measured: (latency: number) => void) {
   const { audio, midi } = useServices()
   const [calibration, setCalibration] = useState<Calibration>({ stage: 'ready' })

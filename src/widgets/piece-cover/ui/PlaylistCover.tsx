@@ -6,12 +6,6 @@ import { Avatar } from '@/shared/ui'
 import { IncipitStaff } from './IncipitStaff'
 import { playlistPaint } from './playlist-paint'
 
-/**
- * A playlist's cover (the Songs board's PLCOVER; Flat's playlists, Apple Music's mosaic): a square of
- * its paint holding its first four songs' openings two by two, so it shows the music inside;
- * Favourites a rose square with its heart; one shared with the learner wears the sharer's face at its
- * corner. Sized by its container's class: 64 in a row, 48 in a laptop's pane.
- */
 export function PlaylistCover({
   paint,
   songs = [],
@@ -22,7 +16,6 @@ export function PlaylistCover({
   paint: FolderPaint | 'rose'
   songs?: readonly Entry[]
   heart?: boolean
-  /** Who shared it, by name: their face at the corner. */
   face?: string
   className?: string
 }) {

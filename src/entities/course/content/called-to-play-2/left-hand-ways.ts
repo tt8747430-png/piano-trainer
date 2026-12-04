@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play, level 2, lesson 9, «Виды игры для левой руки»: ten ways under a tune the right hand plays. */
 const leftHandWays: Lesson = {
   id: 'left-hand-ways',
   title: { en: 'Left-hand ways', ru: 'Виды игры для левой руки' },

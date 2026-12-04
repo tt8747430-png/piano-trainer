@@ -38,7 +38,6 @@ describe('the Player’s shortcuts', () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/play/bz5')
     await screen.findByRole('button', { name: 'Play' })
-    // The song goes at 72: 90% is 65, 95% is 68.
     await user.keyboard('{ArrowDown}{ArrowDown}')
     expect(router.state.location.search).toMatchObject({ tempo: 65 })
     await user.click(screen.getByRole('button', { name: /^Practice:/ }))
@@ -67,7 +66,6 @@ describe('the Player’s shortcuts', () => {
     expect(router.state.location.search).toMatchObject({ loop: '1-1' })
     await user.keyboard('{Shift>}{End}{/Shift}')
     expect(String(router.state.location.search.loop)).toMatch(/^1-\d+$/)
-    // Escape lets go of the loop first; the Player stays.
     await user.keyboard('{Escape}')
     expect(router.state.location.search).not.toHaveProperty('loop')
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument()

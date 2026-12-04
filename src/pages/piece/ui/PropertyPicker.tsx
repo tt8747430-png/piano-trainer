@@ -2,20 +2,13 @@ import { useState, type ComponentProps, type ReactElement, type ReactNode } from
 import { useMediaQuery, LAPTOP } from '@/shared/lib'
 import { PanelPopover, RowButton, Sheet, SheetContent } from '@/shared/ui'
 
-/** What an editor is given: how to close its picker, and the ref of the field it focuses as it opens. */
 export interface PickerTools {
   readonly close: () => void
   readonly field: (node: HTMLInputElement | HTMLTextAreaElement | null) => void
 }
 
-/** The button that opens a picker, given the props that make it do so. */
 type Trigger = (props: ComponentProps<'button'>) => ReactElement
 
-/**
- * One property's editor over the page (R32-C, Notion's property values): a popover beside what opened
- * it on a laptop, a sheet on a phone, titled with the property's name. `trigger` draws the button
- * that opens it; `children` the editor, given how to close and which field takes the focus.
- */
 export function Picker({
   title,
   trigger,
@@ -27,7 +20,6 @@ export function Picker({
 }) {
   const laptop = useMediaQuery(LAPTOP)
   const [open, setOpen] = useState(false)
-  // The field to focus, once the editor has drawn it: the sheet or popover then opens on it.
   const [field, setField] = useState<HTMLInputElement | HTMLTextAreaElement | null>(null)
   const tools: PickerTools = { close: () => setOpen(false), field: setField }
   const focus = () => field ?? true
@@ -57,7 +49,6 @@ export function Picker({
   )
 }
 
-/** A property as a row of its list: its name, its value (or `empty`) and a chevron; a tap edits it. */
 export function PropertyRow({
   title,
   value,
@@ -66,7 +57,6 @@ export function PropertyRow({
 }: {
   title: string
   value: string
-  /** What an unset value reads. */
   empty: string
   children: (tools: PickerTools) => ReactNode
 }) {

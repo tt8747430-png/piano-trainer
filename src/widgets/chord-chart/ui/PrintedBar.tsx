@@ -4,7 +4,6 @@ import { BAR, barWords } from '../model/bar-look'
 import { BarCells } from './BarCells'
 import { beatColumns } from './CellChords'
 
-/** A bar of a chart as it prints (ADR 0107): its beats and chords as the screen's, nothing to tap. */
 export function PrintedBar({
   number,
   symbols,
@@ -12,7 +11,6 @@ export function PrintedBar({
   notes,
   style,
 }: {
-  /** Its number as printed (`printedBar`): none for a pickup. */
   number: number | null
   symbols: readonly string[]
   cells: readonly (readonly string[])[]

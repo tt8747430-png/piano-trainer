@@ -13,7 +13,6 @@ const sheetOf = (text: string): ChordSheet => {
   return sheet
 }
 
-/** An engine over the fake audio, its clock moved by the test and its ticker ticked by hand. */
 function setUp(text: string, settings: Partial<ChordSheetSettings> = {}, tempo = 120) {
   const audio = createFakeAudio()
   let tick = () => {}
@@ -21,7 +20,6 @@ function setUp(text: string, settings: Partial<ChordSheetSettings> = {}, tempo =
     sheet: sheetOf(text),
     style: POP_1,
     tempo,
-    // Count-in Off unless a test asks for one: a new sheet counts in a bar (DEFAULT_SHEET_SETTINGS).
     settings: { ...DEFAULT_SHEET_SETTINGS, countIn: 0, ...settings },
   }
   const engine = createChordEngine({
@@ -63,7 +61,6 @@ describe('the chord player’s transport', () => {
     const { audio, engine, at } = setUp('C 4/4; verse: C G')
     engine.play()
     expect(engine.state().playing).toBe(true)
-    // At 120 a bar is 2 s: the first chord is queued at once, the second only near its time.
     expect(audio.played).toHaveLength(1)
     const start = audio.played[0]?.at ?? 0
     expect(engine.state().lit).toEqual({ section: 0, index: 0 })
@@ -115,7 +112,6 @@ describe('the chord player’s transport', () => {
   it('Stop fades the sound out over 2 beats, then silences it', () => {
     const { audio, engine, at } = setUp('C 4/4; verse: C G Am F')
     engine.play()
-    // Play cut off what sounded before it.
     const stops = audio.stops
     const start = audio.played[0]?.at ?? 0
     at(start + 0.5)
@@ -130,7 +126,6 @@ describe('the chord player’s transport', () => {
       velocity: 1,
       instrument: 'piano',
     })
-    // Asked at 0.5 s into a 1 s fade, a sound is half as loud as it was.
     audio.setNow(start + 1)
     const half = gain?.(note(0)) ?? 0
     audio.setNow(start + 0.5)

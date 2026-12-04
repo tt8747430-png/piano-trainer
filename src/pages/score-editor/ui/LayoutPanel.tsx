@@ -30,10 +30,8 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { pageSetup } from '../model/page-setup'
 import { useStaffHeads } from '../model/use-staff-heads'
 
-/** The Layout's groups (A40, Flat's); Pages opens first. */
 type Group = 'pages' | 'staves' | 'hideEmpty' | 'measures' | 'measureNumbers' | 'font'
 
-/** A number in the learner's language, at most one decimal. */
 const useNumber = () => {
   const locale = useLocale()
   return (value: number) =>
@@ -42,7 +40,6 @@ const useNumber = () => {
     )
 }
 
-/** A slider with its name and value over it: dragged, it is one change as it is let go. */
 function LayoutSlider({
   label,
   value,
@@ -82,7 +79,6 @@ function LayoutSlider({
   )
 }
 
-/** A margin typed in centimetres: kept as it is left or Enter is pressed, in its range. */
 function MarginField({
   label,
   value,
@@ -118,7 +114,6 @@ function MarginField({
   )
 }
 
-/** A group folded open or shut by its heading. */
 function Group({
   group,
   open,
@@ -144,11 +139,6 @@ function Group({
   )
 }
 
-/**
- * The editor's Layout (A40, Flat's): the score's first page as it prints, live, over its groups
- * (Pages, Staves, Hide empty staves, Measures, Measure numbers, Music font), each folded open or shut;
- * every change saved with the score as one Undo step; Reset, asked first, back to the standard.
- */
 export function LayoutPanel() {
   const { t } = useTranslation(['editor', 'music'])
   const number = useNumber()
@@ -188,7 +178,6 @@ export function LayoutPanel() {
   const spaces = (value: number) => t('layout.spaces', { value: number(value) })
   return (
     <div className="flex flex-col gap-3">
-      {/* The first page, live, over the groups: small enough to leave them room on a phone. */}
       <div className="pb-1">
         <div className="mx-auto w-full max-w-36">
           {score ? (

@@ -3,12 +3,6 @@ import { cn } from '@/shared/lib'
 import { useAppUpdate } from '@/shared/lib/app-update'
 import { ActionRow } from '@/shared/ui'
 
-/**
- * General's Software update (the board's UPDSEC): where the next version stands, a dot beside it (grass when
- * current, honey when one waits, ochre while it works), then the one act there is: Check for
- * updates, or Install and restart when one waits, the banner's same install, so the banner put off
- * with Later is never the only way to it.
- */
 export function UpdateRows() {
   const { t } = useTranslation('settings')
   const { status, check, install } = useAppUpdate()

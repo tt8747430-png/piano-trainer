@@ -1,10 +1,3 @@
-# R44: the score editor as the Player in Edit mode (owner, 2026-11-11: "improve all the settings, all the pages … the
-# most time on the editor and songs and practice pages"). CLAUDE.md: "the Player's score in Edit mode, sharing its bar
-# and transport. A docked panel from 48rem, a bottom sheet on a phone." So the editor wears the Player's light glass
-# bar with a Play · Edit switch, full screen on a laptop (no app sidebar, as the Player); under the score a selection
-# strip says what is chosen and acts on it (Delete, the piano, Play from here); the palette is Flat's: named
-# categories, folded to one row on a phone, every section in one scroll when opened or docked; each tool a real
-# notation sign with its name and shortcut in the tooltip. Exec'd by build.py after songs.py (its kit is in scope).
 import sys; sys.path.insert(0, '/home/user/piano-trainer/design/canvas'); import piano_sheet as PS
 
 EXPI = f'<svg viewBox="0 0 24 24" width="20" height="20" {I}><path d="m18 15-6-6-6 6"></path></svg>'
@@ -92,14 +85,9 @@ ED4 = js(r'''
       kb: calmKeys(36, 84, edLit, 728, 112), kbL: calmKeys(36, 96, edLit, 1330, kh) };''')
 
 def EBAR(close_href, play_href):
-    # Edit is a mode of the Player's screen (owner, 2026-11-26: "i want it to be a mode like read only or edit mode"):
-    # the band is the kit's one header with the Player's (BANDHDR): the same ✕, song menu and Practice · Edit switch;
-    # at its end the Version history clock (Flat's "Last save … ago", which opens Document History)
     return BANDHDR(close_href, 'edit', play_href, 'EditorLaptop.dc.html', right=HISTBTN)
 
-# the selection strip: what is chosen, and what acts on it
 def STRIP(play=True):
-    # the editor's Record (the record-take feature): a take of what the learner plays, kept in Takes; beside Play
     pb = (f'<button type="button" aria-label="Play from here" data-tip="Play from here · Space" style="flex: none; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: {ACCENT}; color: {INK}; display: flex; align-items: center; justify-content: center; position: relative">{PLAY}</button>') if play else ''
     return (f'<div role="toolbar" aria-label="The chosen note" style="flex: none; min-height: 60px; box-sizing: border-box; padding: 8px 8px 8px 16px; display: flex; align-items: center; gap: 4px">'
             f'<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap">{{{{noteL}}}}</span>'
@@ -108,23 +96,13 @@ def STRIP(play=True):
             f'{pb}</div>'
             f'<sc-if value="{{{{doneOn}}}}" hint-placeholder-val="{{{{false}}}}"><div role="status" style="flex: none; margin: 0 16px 8px; min-height: 44px; box-sizing: border-box; padding: 4px 4px 4px 12px; border-radius: 12px; background: #FBF1DD; display: flex; align-items: center; gap: 8px; font-size: 14px"><span style="flex: 1; min-width: 0">{{{{doneL}}}}</span><button type="button" onClick="{{{{clearDone}}}}" style="height: 36px; padding: 0 8px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 15px; font-weight: 600">Cancel</button></div></sc-if>')
 
-# a palette tool, one helper: mw, h, pad and r size it; paint is its fill and ink (the palette's 48 square, the
-# toolbar's 44, the grid's cells)
 def TOOLB(mw='48px', h=48, pad=8, r=12, paint='background: {{t.bg}}; color: {{t.fg}}'):
     return (f'<button type="button" aria-hidden="{{{{t.hid}}}}" tabindex="{{{{t.ti}}}}" aria-label="{{{{t.name}}}}" aria-pressed="{{{{t.on}}}}" data-tip="{{{{t.tip}}}}" onClick="{{{{t.pick}}}}" style="flex: none; position: relative; min-width: {mw}; height: {h}px; box-sizing: border-box; padding: 0 {pad}px; border: 0; border-radius: {r}px; '
         f'{paint}; font-family: {{{{t.ff}}}}; font-size: {{{{t.fs}}}}px; font-style: {{{{t.fst}}}}; font-weight: {{{{t.fw}}}}; line-height: 1; white-space: nowrap; display: flex; align-items: center; justify-content: center"><sc-if value="{{{{t.isSvg}}}}" hint-placeholder-val="{{{{false}}}}"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="{{{{t.hd}}}}" fill="{{{{t.hf}}}}" stroke="currentColor" stroke-width="1.6"></path><path d="{{{{t.sd}}}}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"></path></svg></sc-if><sc-if value="{{{{t.isTxt}}}}" hint-placeholder-val="{{{{true}}}}"><span>{{{{t.g}}}}</span></sc-if></button>')
-# a section head sits nearer its own tools than the section above (laws, spacing: 1.5–3× above what is below): the
-# 44 head reaches 10 into the gap under it
 def ED_SECTIONS(gap=16):
     cell = TOOLB(mw='0; grid-column: span {{t.span}}', r=0, paint='background: {{t.gbg}}; box-shadow: 1px 0 0 ' + LINE + ', 0 1px 0 ' + LINE + '; color: {{t.fg}}')
     return (f'<sc-for list="{{{{sections}}}}" as="a" hint-placeholder-count="7"><section data-pal="{{{{a.c}}}}" style="display: flex; flex-direction: column; gap: 8px; scroll-margin-top: 4px"><h3 style="margin: 0"><button type="button" aria-expanded="{{{{a.isOpen}}}}" onClick="{{{{a.fold}}}}" style="width: 100%; min-height: 44px; margin: -6px 0 -10px; padding: 0; border: 0; background: transparent; color: {INK}; font: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: space-between">{{{{a.t}}}}<span style="color: {SOFT}; display: flex; transform: rotate({{{{a.rot}}}}); transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1)">{CHEV_D}</span></button></h3>'
             f'<sc-if value="{{{{a.isOpen}}}}" hint-placeholder-val="{{{{true}}}}"><div style="display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); background: {SHEET}; border: 1px solid {LINE}; border-radius: 12px; overflow: hidden"><sc-for list="{{{{a.tools}}}}" as="t" hint-placeholder-count="8">{cell}</sc-for></div></sc-if></section></sc-for>')
-# the tooltip itself is the app's one (tips.py: a 500ms wait, a fade, 8 under its control); the editor adds only where
-# its palette and strip name themselves above, a disabled tool's reason, and no tooltip for an empty name
-# the phone's keys as Flat's on-screen piano (FLAT_PLAYER_AND_PIANO §2.2: a sideways scroller over the octaves,
-# centred on the selected note): four octaves, C2 to C6, each white key 25 wide as before, the strip swiped sideways
-# and opened on the chosen G4 (its centre at the screen's), so a bass note in the second octave is in reach; the keys
-# cut at both edges say there are more; the kit's PE_KEYSCROLL opens it there
 PHKEYS = (f'<div class="nos" data-keyscroll="263" aria-label="Piano keys, C2 to C6" style="overflow-x: auto; overscroll-behavior-x: contain">'
           f'<div style="width: 728px">{KEYS(112, edge=True)}</div></div>')
 TIP_CSS = ('<style data-r44>[aria-disabled="true"] { cursor: not-allowed } [aria-disabled="true"] svg { opacity: .5 } '
@@ -135,17 +113,13 @@ CATBAR = (f'<div style="flex: none; display: flex; align-items: center; gap: 8px
           f'<sc-for list="{{{{catsI}}}}" as="c" hint-placeholder-count="12"><button type="button" role="tab" aria-label="{{{{c.t}}}}" aria-selected="{{{{c.on}}}}" data-tip="{{{{c.t}}}}" onClick="{{{{c.pick}}}}" style="flex: none; position: relative; min-width: 44px; height: 40px; padding: 0 6px; box-sizing: border-box; border: 0; border-radius: 10px; background: {{{{c.bg}}}}; box-shadow: {{{{c.sh}}}}; color: {{{{c.fg}}}}; font-family: {{{{c.ff}}}}; font-size: {{{{c.fs}}}}px; font-style: {{{{c.fst}}}}; font-weight: {{{{c.fw}}}}; line-height: 1; white-space: nowrap; display: flex; align-items: center; justify-content: center">{{{{c.g}}}}</button></sc-for></div>'
           f'<button type="button" aria-label="{{{{openLabel}}}}" data-tip="{{{{openLabel}}}}" onClick="{{{{toggleOpen}}}}" style="flex: none; position: relative; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: {FILL}; color: {INK}; display: flex; align-items: center; justify-content: center"><span style="display: flex; rotate: {{{{openRot}}}}">{EXPI}</span></button></div>')
 
-# The accompaniment's Pattern page and its Sort and filter, the Player's own (base PlayerDesk), one implementation now
-# that the accompaniment lives in Notation alone: the library's shape (search, Sort and filter with its count, the
-# books as folds, Recently used and Favourites first, each pattern's hands drawn, Listen and the heart); here it takes
-# the panel's place with Back (the laptop) or the open palette's (the phone), as the Player's docked page did
 import re as _re
 _PD = open('/home/user/piano-trainer/design/canvas/player/base/PlayerDesk.dc.html').read()
 def _pd_sect(label):
     d = _PD.index(f'role="dialog" aria-label="{label}"'); a = _PD.rindex('<section', 0, d); depth = 0
     for m in _re.finditer(r'<(/?)section\b', _PD[a:]):
         depth += -1 if m.group(1) else 1
-        if depth == 0: return _PD[a:_PD.index('>', a + m.end()) + 1]  # through the closing tag's '>'
+        if depth == 0: return _PD[a:_PD.index('>', a + m.end()) + 1]
 def _pd_page(label):
     h = _pd_sect(label)
     h = _re.sub(r'style="[^"]*"', 'style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px 24px; display: flex; flex-direction: column; gap: 12px; background: #FEFDFB"', h, count=1).replace('role="dialog"', 'role="region"', 1)
@@ -166,7 +140,6 @@ for _a, _b in (("const cur = s.patId ?? 'M1';", "const cur = ACCV('pat', 'M1');"
     assert _a in PATIIFE, _a[:50]; PATIIFE = PATIIFE.replace(_a, _b)
 PATIIFE = _re.sub(r'(?<![\w.])s\.(pat\w+)', r'st.\1', PATIIFE)
 assert 'this.' not in PATIIFE and not _re.search(r'(?<![\w.])s\.', PATIIFE)
-# the scope (the bar chosen on the score, its phrase, the whole song), each scope's own settings, and the card's keys
 ACCJS = r"""
     const ASC = st.accSc ?? 'bar'; const AOV = st.accOv ?? {}; const ACHAIN = ASC === 'bar' ? ['bar', 'phrase', 'song'] : ASC === 'phrase' ? ['phrase', 'song'] : ['song'];
     const ACCV = (f, d) => { for (const c of ACHAIN) if (AOV[c] && AOV[c][f] !== undefined) return AOV[c][f]; return d; };
@@ -184,7 +157,6 @@ ACCKEYS = (" accScopes: [['bar', 'Bar 3'], ['phrase', 'Phrase 1'], ['song', 'Who
 ACCBODY = ('<sc-if value="{{notDock}}" hint-placeholder-val="{{true}}">{0}</sc-if>'
            '<sc-if value="{{dockPat}}" hint-placeholder-val="{{false}}">' + PATPAGE + '</sc-if>'
            '<sc-if value="{{dockFilt}}" hint-placeholder-val="{{false}}">' + FILTPAGE + '</sc-if>')
-# the phone: the bar over the score, then the sheet: grabber, strip, categories, the tools, the keys
 SHEETP = (f'<section aria-label="Palette" data-strip style="flex: none; position: relative; z-index: 10; border-radius: 22px 22px 0 0; background: {SHEET}; box-shadow: 0 -1px 0 {LINE}, 0 -12px 28px -20px rgba(51,41,33,.5); display: flex; flex-direction: column">'
           f'<button type="button" class="edgrab" aria-label="{{{{openLabel}}}}" onClick="{{{{toggleOpen}}}}" style="align-self: center; width: 88px; height: 44px; margin: -12px 0; border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center"><span style="width: 36px; height: 5px; border-radius: 3px; background: {LINE}"></span></button>'
           + STRIP()[STRIP().index('<sc-if value="{{doneOn}}"'):] +
@@ -195,33 +167,19 @@ SHEETP = (f'<section aria-label="Palette" data-strip style="flex: none; position
           + CATBAR +
           f'<sc-if value="{{{{keysShown}}}}" hint-placeholder-val="{{{{true}}}}"><div style="padding: 0 0 26px">{PHKEYS}</div></sc-if>'
           f'<sc-if value="{{{{notKeys}}}}" hint-placeholder-val="{{{{false}}}}"><div style="height: 26px"></div></sc-if></section>')
-# the phone's bar has no room for the save status the laptop shows beside Close: it heads the ··· sheet (a status goes in the bar or its menu)
 ED_SAVED = f'<p role="status" style="margin: -6px 0 0; text-align: center; font-size: 13px; color: {SOFT}">Saved on this device</p>'
 ED4 = ED4.replace("keysOn: keys,", "keysOn: keys, keysShown: keys && !open, notKeys: !keys || open,", 1)
-# From 48rem (an iPad, a phone on its side) the palette docks at the right of the score, as the laptop's, never a sheet
-# over it (CLAUDE.md, the score editor; round 66: at 852×393 the sheet and keys left no score at all).
 EDLAY_CSS = ('<style data-edlay>[data-menuroot] { container-type: size } @container (min-width: 768px) { .edlay { display: grid !important; grid-template-columns: minmax(0, 1fr) 380px } '
              '.edlay > section[data-strip] { min-height: 0; overflow-y: auto; border-radius: 0 !important; box-shadow: -1px 0 0 ' + LINE + ' !important } .edlay .edgrab { display: none !important } .edlay > section[data-strip] > * { flex-shrink: 0 } }</style>')
-# ── R74 (owner, 2026-11-26: "we need real toolbar like on the laptop, real resizable interactions … remove the
-# vertical scroll and leave only the page and panorama view and make proper layout for the sheet"). Flat's editor
-# (piano-data/research/flat/FLAT_UI_SHELL_AND_MOTION.md §1.4): a 56 toolbar under the bar, the note-entry essentials
-# in a pill at its start (durations, dot, tie, triplet, rest; ♮ ♯ ♭), the acts flat at its end (delete; copy, cut,
-# paste; zoom; the display mode); the palette a 352 panel at the left that collapses and here also resizes; the
-# keys' height dragged. Two views only, as Flat's Page and Horizontal and Dorico's Page and Galley: Page lays the song
-# on A4 as an engraver does (17.2 mm margins, Flat's default; a 7 mm staff, rastral 3; title centred, Words left and
-# Music right over the first system; Public domain at the foot; no number on page 1), Panorama runs one system on.
 ZOUTI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M5 12h14"></path></svg>'
 ZINI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M5 12h14M12 5v14"></path></svg>'
 PANELI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18"></path></svg>'
 PAGEI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"></path><path d="M8 11h8M8 14h8M8 17h8"></path></svg>'
 PANOI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M2 8h20M2 11h20M2 14h20M2 17h20"></path></svg>'
-# the note-input group in its two looks, one helper: the laptop's toolbar pill (FILL), its chosen tool white and lifted
-# as a segmented control's chosen segment (SEGC, Practice | Edit); the phone's folded palette row, bare glyphs on the
-# sheet as Flat's (017, 018), its chosen glyph honey-deep with no tile, as Flat's turns blue
 def ESS(look):
     paint = ('background: {{t.lbg}}; box-shadow: {{t.lsh}}; color: {{t.fg}}' if look == 'laptop'
              else 'background: transparent; color: {{t.pfg}}')
-    tool = TOOLB('44px', 44, 6, paint=paint)  # a toolbar tool, 44 square, in the essentials pill
+    tool = TOOLB('44px', 44, 6, paint=paint)
     return (f'<div role="group" aria-label="Note input" style="flex: none; display: flex; align-items: center; padding: 2px; border-radius: 14px; background: {FILL if look == "laptop" else "transparent"}">'
             f'<sc-for list="{{{{tbDur}}}}" as="t" hint-placeholder-count="9">{tool}</sc-for>{TSEP}<sc-for list="{{{{tbAcc}}}}" as="t" hint-placeholder-count="3">{tool}</sc-for></div>')
 ESSENTIALS = ESS('laptop')
@@ -232,52 +190,32 @@ ZOOMG = (TBTN('Zoom out', ZOUTI, 'zoomOut', 'Zoom out · ⌘−', 'zoutDis') + f
 TOOLBAR_L = (f'<div role="toolbar" aria-label="Notation" style="flex: none; height: 56px; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 8px; box-shadow: inset 0 -1px 0 {LINE}">'
 
              + ESSENTIALS + '<span style="flex: 1"></span>' + CLIP + TSEP + ZOOMG + TSEP
-             # Page · Panorama left the toolbar for the View panel (owner, 2026-11-26: "move the page panorama switch to the sidebar")
              + KEYSBTN + TSEP
-             # Flat's toolbar ends with its files: download and print (the owner's Flat 26.11 screenshots)
              + TBTN('Export', f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>', 'openExport', 'Export')
              + TBTN('Print', f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>', 'actPrint', 'Print · ⌘P') + '</div>')
-# the phone's toolbar, as Flat's second row (flat-score-editor 017): the essentials scroll sideways; the keys and the view stay at its end
 TOOLBAR_P = (f'<div role="toolbar" aria-label="Notation" style="flex: none; height: 52px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 0">'
              f'<div class="nos" style="flex: 1; min-width: 0; overflow-x: auto; display: flex; align-items: center; gap: 4px; padding: 0 0 0 16px">{ESSENTIALS}{CLIP}</div>'
              + TSEP + KEYSBTN + f'<button type="button" aria-label="{{{{viewL}}}}" data-tip="{{{{viewL}}}}" onClick="{{{{toggleView}}}}" style="flex: none; position: relative; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 12px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center"><sc-if value="{{{{pageOn}}}}" hint-placeholder-val="{{{{false}}}}">{PANOI}</sc-if><sc-if value="{{{{panoOn}}}}" hint-placeholder-val="{{{{true}}}}">{PAGEI}</sc-if></button></div>')
 
-# the desk the page lies on, as Flat's and Dorico's: a grey ground; the page scaled by the zoom (fit to the width on a phone)
 DESK = lambda pad: (f'<sc-if value="{{{{pageOn}}}}" hint-placeholder-val="{{{{true}}}}"><div class="nos" aria-label="Page view" style="position: absolute; inset: 0; overflow: auto; background: {FILL}"><div style="min-width: min-content; box-sizing: border-box; padding: {pad}; display: flex; justify-content: center">'
                     f'<div style="zoom: {{{{zf}}}}; display: flex; flex-direction: column; gap: 24px">{A4PAGE(head=True)}</div></div></div></sc-if>')
-# Panorama (Dorico's galley, Flat's horizontal): one system as long as the song, its natural spacing, never justified; hung from
-# the top under the toolbar as theirs, never centred in the space (that left a bare band under the bar)
 PANO = lambda sc, pad: (f'<sc-if value="{{{{panoOn}}}}" hint-placeholder-val="{{{{false}}}}"><div class="nos" aria-label="Panorama" style="position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; background: {PAGE}; display: flex; align-items: flex-start">'
                         f'<div style="flex: none; padding: {pad}; zoom: {{{{zf}}}}">' + PANOSC(sc) + '</div></div></sc-if>')
-# Panorama's one system with the playhead over it (the kit's PLAYHEAD, the Player's line)
 def PANOSC(sc, piano=True):
     s = score_grand(0, [list(range(13))], sel=(3, 0), size=1.0, natural=sc, piano=piano).replace(ACCENT, '#85B8DC')
     return '<div style="position: relative">' + s + PLAYHEAD(GEO['last']) + '</div>'
 SCOREAREA = lambda inner: f'<div data-score style="flex: 1; min-height: 0; position: relative">{inner}</div>'
-# the grips: a hairline with a pill, the whole band draggable and focusable (Arrow keys), as Flat's and Dorico's panes
 VGRIP = (f'<div role="separator" aria-orientation="vertical" aria-label="Palette width" aria-valuenow="{{{{pw}}}}" aria-valuemin="280" aria-valuemax="520" tabindex="0" data-tip="Drag to resize" onPointerDown="{{{{dragPanel}}}}" onPointerMove="{{{{dragPanel}}}}" onKeyDown="{{{{keyPanel}}}}" '
          f'style="flex: none; position: relative; z-index: 5; width: 9px; margin: 0 -4px; cursor: col-resize; touch-action: none; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: {LINE}"></span><span aria-hidden="true" style="position: relative; width: 5px; height: 36px; border-radius: 3px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}"></span></div>')
 HGRIP = (f'<div role="separator" aria-orientation="horizontal" aria-label="Keyboard height" aria-valuenow="{{{{kh}}}}" aria-valuemin="96" aria-valuemax="260" tabindex="0" data-tip="Drag to resize" onPointerDown="{{{{dragKeys}}}}" onPointerMove="{{{{dragKeys}}}}" onKeyDown="{{{{keyKeys}}}}" '
          f'style="flex: none; position: relative; z-index: 5; height: 13px; margin: -6px 0; cursor: row-resize; touch-action: none; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 6px; height: 1px; background: {LINE}"></span><span aria-hidden="true" style="position: relative; width: 36px; height: 5px; border-radius: 3px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}"></span></div>')
 
 _PANELOLD = '<!--panel-->'
-# R74 on a phone (owner, 2026-11-26: "refactor the mobile version the same way and to be like the flat editor the
-# same"): the laptop's band in Flat's phone shape (flat-score-editor 017, 018; help.flat.io, Copy, cut and paste: "the
-# three buttons sit … after Undo and Redo", "the toolbar under the transport"): the dark band's two rows (PHBAND), then
-# the acts row as Flat's second row: Delete | Undo, Redo | Copy, Cut, Paste, the keys at its end. The note input moved
-# to the palette's folded row (Flat's palette sheet opens on the durations, 018); the view toggle went to ☰ › View.
-# Flat's second row, its acts as bare glyphs spread across the width, no separators (help.flat.io, copy, cut and paste:
-# "the three buttons sit … after Undo and Redo", "in the toolbar under the transport"); Flat's voice, measure and comment
-# buttons have nothing to act on here (one voice a staff, no comments), so they are not drawn
-# its glyphs soft ink as Flat's second row is quieter than its header, a soft shadow under it over the page (018)
-# the keys' switch in the header, as Flat's piano glyph: bare, a sand wash while the keys show
-# the phone band's piano button: the band's 44 round glyph (as the Player's), here a toggle of the keys as the laptop toolbar's
 PHKEYSED = f'<button type="button" aria-label="Piano keys" data-tip="Piano keys" aria-pressed="{{{{keysPressed}}}}" onClick="{{{{toggleKeys}}}}" style="{_PB}; color: {{{{keysPh}}}}">{KEYSI24}</button>'
 eph4 = (TIP_CSS + PHBAND('Songs.dc.html', PHKEYSED) + ACTS_P
         + '<div class="edlay" style="flex: 1; min-height: 0; display: flex; flex-direction: column">'
         + SCOREAREA(DESK('12px') + PANO(0.95, '16px 16px 16px 12px')) + SHEETP + '</div>' + EDLAY_CSS)
 
-# the laptop: the bar, the toolbar, then the palette at the left (resizable, collapsible), the score, the keys under it
 elm4 = (TIP_CSS + EBAR('SongsLaptop.dc.html', 'PlayerLaptop.dc.html') + TOOLBAR_L
         + f'<div data-edgrid style="flex: 1; min-height: 0; display: flex">' + _PANELOLD
         + f'<div style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column">'
@@ -285,17 +223,12 @@ elm4 = (TIP_CSS + EBAR('SongsLaptop.dc.html', 'PlayerLaptop.dc.html') + TOOLBAR_
         + f'<sc-if value="{{{{keysOn}}}}" hint-placeholder-val="{{{{true}}}}">{HGRIP}<div style="flex: none">{KEYS("{{kh}}", "kbL", edge=True, ring=False)}</div></sc-if></div></div>')
 
 
-# ··· the score's menu, as Flat's ≡ (owner, 2026-11-16: "new completely new design"; flat-score-editor 083–090): what
-# the score does not print, one row each, then Publish as its own card. Credits and Instruments open their sheets.
 EYEI22 = SZ(EYEI, 22)
 SOLOI = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle><text x="12" y="16.4" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">S</text></svg>'
 EXPORTMENU = GROUP(('action', 'Printable PDF (.pdf)', 'closeSheet', INK), ('action', 'MusicXML (.mxl)', 'closeSheet', INK), ('action', 'MusicXML (.musicxml)', 'closeSheet', INK), ('action', 'MIDI (.mid)', 'closeSheet', INK), bg=SHEET)
 FIELD = lambda label, val: (f'<label style="display: flex; flex-direction: column; gap: 8px"><span style="margin: 0 16px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: {SOFT}">{label}</span>'
                             f'<input {KB["title"]} value="{val}" placeholder="{label}" style="height: 48px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; font: inherit; font-size: 16px; color: {INK}; outline: none"></label>')
 ED_PICK = GROUP(('action', 'Violin', 'addViolin', INK), ('action', 'Viola', 'addViola', INK), ('action', 'Cello', 'addCello', INK), ('action', 'Flute', 'addFlute', INK), ('action', 'Clarinet', 'addClarinet', INK), ('action', 'Guitar', 'addGuitar', INK), ('action', 'Organ', 'addOrgan', INK), bg=SHEET)
-# Credits, as Flat's Credits (flat-score-editor 087, 088; the owner's Document settings screenshot): Title, Subtitle,
-# Lyricist and Composer, Arranger, Licence text, Save at the foot's end. Creation type, tags, description and the
-# licence are the Publish page's (one home: r53's _SPL), as Flat keeps them for publishing
 _LAB = lambda t: f'<span style="margin: 0 4px; font-size: 13px; font-weight: 600; color: {SOFT}">{t}</span>'
 _IN = lambda label, val, ph, cap='words', ek='next': (f'<label style="min-width: 0; display: flex; flex-direction: column; gap: 6px">{_LAB(label)}'
                               f'<input value="{val}" placeholder="{ph}" autocapitalize="{cap}" enterkeyhint="{ek}" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; border-radius: 10px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; font: inherit; font-size: 16px; color: {INK}"></label>')
@@ -306,39 +239,27 @@ def _CRED(two):
             + f'<div style="display: grid; grid-template-columns: repeat({2 if two else 1}, minmax(0, 1fr)); gap: 16px 24px">' + _IN('Lyricist', 'John Newton', 'Lyricist') + _IN('Composer', 'New Britain (American folk tune)', 'Composer') + '</div>'
             + _IN('Arranger', 'Ana Popescu', 'Arranger') + _TXT('Licence text', 'Public domain')
             + ('' if two else f'<div style="display: flex; justify-content: flex-end">{BTN("Save", "closeSheet", h=44, grow=False)}</div>'))
-# On a laptop Credits is a form over the score, as Flat's "Edit Score Credits" dialog (FLAT_SETTINGS_TOOLS_FLOWS §1.3,
-# ContentDialog): a laptop centres only a form (ui-and-mockups), the page and its title stay in sight; Cancel and Save
-# at its foot as Rename version's (DLGFOOT)
 CREDDLG = lambda: ('<sc-if value="{{creditsOn}}" hint-placeholder-val="{{false}}">' + DIALOGBOX(
     '<h2 style="margin: 0; font-size: 17px; font-weight: 600">Credits</h2>' + f'<div style="display: flex; flex-direction: column; gap: 16px">{_CRED(True)}</div>'
     + DLGFOOT('closeSheet', 'closeSheet'), 640, 'closeSheet', 'Credits') + '</sc-if>')
 ED_CREDITS = _CRED(False)
-# Layout, as Flat's Layout and styles (the owner's screenshot): one folding section a kind, its name, what it holds,
-# its value; each opens in place (a details element), never a popover
 _LROW = lambda k, v: f'<div style="min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: inset 0 1px 0 {FILL}"><span style="font-size: 15px">{k}</span><span style="font-size: 15px; color: {SOFT}; font-variant-numeric: tabular-nums">{v}</span></div>'
-# The laptop editor as Flat's new editor (owner, 2026-11-26: "this now are the new settings … we dont need legacy settings";
-# FLAT_UI_SHELL_AND_MOTION §1.1–1.2: a 64 rail beside one 352 panel; Notation, Instruments, Layout, Audio, and Search and
-# Shortcuts at its foot as acts; the active entry clicked again folds the panel; Layout hides the toolbar and shows the
-# page whole, "Preview of your score"). Flat's Document settings dialog is its legacy and is not drawn.
 PANEL_SONG = _PHEAD('Versions') + f'<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 24px; display: flex; flex-direction: column">{VERPANEL()}</div>'
 RAIL = (f'<nav aria-label="Panels" style="flex: none; width: 76px; padding: 0 0 12px; box-shadow: inset -1px 0 0 {LINE}; display: flex; flex-direction: column; gap: 4px">'
         f'<div role="tablist" aria-orientation="vertical" aria-label="Panels" onKeyDown="{{{{railKeys}}}}" style="display: flex; flex-direction: column; gap: 4px">'
         + _RAILBTN('Versions', LAYERSI, 'Song', 'Versions') + _RAILBTN('View', VIEWI, 'View', 'View') + _RAILBTN('Notation', NOTATIONI, 'Not', 'Notation') + _RAILBTN('Instruments', INSTI, 'Inst', 'Instruments') + _RAILBTN('Layout', LAYOUTI, 'Lay', 'Layout') + _RAILBTN('Audio', AUDIOI, 'Aud', 'Audio') + '</div>'
         + '<span style="flex: 1"></span>' + _RAILBTN('Search', SEARCHI, 'Srch', 'Search for an act · ⌘K', 'openSearch') + _RAILBTN('Shortcuts', KBDI, 'Keys', 'Shortcuts · ?', 'openKeys') + '</nav>')
 _PBODY = lambda inner, gap=16: f'<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: {gap}px">{inner}</div>'
-# Instruments, as Flat's panel: All, then each instrument's row (its handle, name, Solo, Show, ···), New instrument
 _IROW = lambda name, k, b=40, glyph=KEYSI: (f'<div style="display: flex; align-items: center; gap: 4px"><span aria-hidden="true" style="flex: none; width: 20px; color: {SOFT}; display: flex; justify-content: center; cursor: grab">{GRIPI}</span>'
                          f'<div style="flex: 1; min-width: 0; min-height: 48px; padding: 0 4px 0 12px; border-radius: 12px; background: {FILL}; display: flex; align-items: center; gap: 8px"><span aria-hidden="true" style="flex: none; display: flex">{glyph}</span><span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">{name}</span>'
                          f'<button type="button" aria-label="Solo {name}" data-tip="Solo" aria-pressed="{{{{solo{k}On}}}}" onClick="{{{{toggleSolo{k}}}}}" style="width: {b}px; height: {b}px; border: 0; border-radius: {b // 2}px; background: {{{{solo{k}Bg}}}}; color: {{{{solo{k}Fg}}}}; display: flex; align-items: center; justify-content: center">{SOLOI}</button>'
                          f'<button type="button" aria-label="Show {name}" data-tip="Show" aria-pressed="{{{{show{k}On}}}}" onClick="{{{{toggleShow{k}}}}}" style="width: {b}px; height: {b}px; border: 0; border-radius: {b // 2}px; background: transparent; color: {{{{show{k}Fg}}}}; display: flex; align-items: center; justify-content: center">{EYEI22}</button></div>'
                          f'<button type="button" aria-label="{name}: more" data-tip="More" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center">{MORE}</button></div>')
-# the Instruments page's rows: Solo and Show 40 in the laptop's dense panel, 44 on a phone (craft-details, Hit area)
 INSTBODY = lambda b=40: (
                   f'<div style="display: flex; flex-direction: column; gap: 8px">' + _IROW('Voice', 'V', b, SZ(MICI, 22)) + _IROW('Piano', 'P', b) + _PIF('addedOn', _IROW('{{addedN}}', 'A', b, SZ(MUSICI, 22))) + '</div>'
                   + f'<button type="button" onClick="{{{{addInst}}}}" style="align-self: flex-start; height: 44px; margin-left: 24px; padding: 0 14px; border: 0; border-radius: 22px; background: transparent; color: {INK}; font: inherit; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; cursor: pointer">{STEP_PLUS}New instrument</button>')
 PANEL_INST = (_PIF('notPick', _PHEAD('Instruments') + _PBODY(INSTBODY()), 'true')
               + _PIF('pickInstOn', f'<header style="flex: none; height: 64px; box-sizing: border-box; padding: 0 16px 0 8px; display: flex; align-items: center; gap: 4px; box-shadow: inset 0 -1px 0 {LINE}"><button type="button" onClick="{{{{backInst}}}}" aria-label="Back to Instruments" data-tip="Back" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center">{CHEV_L}</button><h2 style="margin: 0; font-size: 17px; font-weight: 600">New instrument</h2></header>' + _PBODY(ED_PICK)))
-# Layout, as Flat's Layout panel: the sections fold in the panel, each its icon, name and value; the page is the preview
 _LSEC = lambda name, val, body: (f'<details style="box-shadow: inset 0 -1px 0 {LINE}"><summary style="list-style: none; min-height: 48px; display: flex; align-items: center; gap: 12px; cursor: pointer">'
                                  f'<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">{name}</span><span style="font-size: 14px; color: {SOFT}; white-space: nowrap">{val}</span><span style="color: {SOFT}; display: flex">{CHEV_D}</span></summary>'
                                  f'<div style="padding: 0 0 12px; display: flex; flex-direction: column">{body}</div></details>')
@@ -352,31 +273,24 @@ LAY_BODY = (
     + _LSEC('Text styles', 'Iowan Old Style', _LROW('Title', 'Iowan Old Style, 30') + _LROW('Credits', 'Iowan Old Style, 13') + _LROW('Words', 'Iowan Old Style, 13')))
 PANEL_LAY = _PHEAD('Layout') + _PBODY(LAY_BODY, 0)
 PANEL_AUD = _PHEAD('Audio') + f'<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 24px; display: flex; flex-direction: column">{AUDPANEL()}</div>'
-# View, the Player's panel: the views as cards (the Sheet chosen; the others open in Practice), the Sheet's options: Layout is
-# Page · Panorama here alone (it left the toolbar), On the page the same switches as the Player's
 PANEL_VIEW = _PHEAD('View') + VIEWPANEL(links=True)
 PANEL_NOT = ACCBODY.replace('{0}', _PHEAD('Notation') + f'<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 20px">{ACCPANEL()}{ED_SECTIONS()}</div>')
-# Search, as Flat's: a field over the score, the suggested acts under it, the keys to move and close at its foot
 SEARCHCARD = SEARCHCARD_F(((UNDO, 'Undo', '⌘Z'), (REDO, 'Redo', '⇧⌘Z'), (COPYI, 'Copy', '⌘C'), (PASTEI, 'Paste', '⌘V'), (LAYOUTI, 'Layout', '')))
 KEYSCARD = KEYSCARD_F(((('Playback', (('Play or stop', 'Space'), ('Go to start', '⌃Space'), ('Loop', 'L'))), ('Notes', (('Note input', 'N'), ('Whole to sixteenth', '7 6 5 4 3'), ('Rest', '0'), ('Dot', '.'), ('Tie', ','), ('Sharp, flat, natural', '+ − =')))),
                        (('Editing', (('Undo', '⌘Z'), ('Redo', '⇧⌘Z'), ('Copy, cut, paste', '⌘C ⌘X ⌘V'), ('Delete', '⌫'), ('Next or previous bar', '⌘→ ⌘←'), ('Go to bar', '⌘G'), ('Add a bar', '⌥Enter'))),),
                        (('View', (('Practice or Edit', 'P E'), ('Piano keys', 'K'), ('Transpose', 'T'), ('Zoom in or out', '⌘+ ⌘−'), ('Actual size', '⌘0'), ('Fold the panel', '⌘\\'), ('Search', '⌘K'), ('Print', '⌘P'), ('Shortcuts', '?'))),)), 960)
-# the keys while Play sounds, as the Player's: each beat's notes in the hands' paints (the right hand's coral, the left's
-# lavender), the Player's own NOTES table; at rest the chosen note in sky
 import re as _re
 _NOTES = _re.search(r'const NOTES = (\[.*?\]);', open('/home/user/piano-trainer/design/canvas/player/base/PlayerApp.dc.html').read()).group(1)
 ED4 = ED4.replace('    return { ...common(st, set),', "    const EDNOTES = " + _NOTES + "; const edN = st.edPos ?? 0, edOn = st.edPlaying || edN > 0;"
                   " const edLit = edOn ? Object.fromEntries((EDNOTES[(2 + Math.floor(edN / 3)) * 3 + edN % 3] || []).map(([m, h]) => [m, [h === 'r' ? '#D9785F' : '#9C86D0', '']])) : { 67: ['#85B8DC', ''] };\n"
                   "    return { ...common(st, set),", 1)
 ED4 = ED4.replace('    return { ...common(st, set),', "    return { ...common(st, set), " + EDPLAYHEAD_KEYS + ' ' + HDRKEYS('st', 'set', lambda m: 'toast: ' + m, "() => { clearInterval(window.__edT); if (st.edPlaying) { set({ edPlaying: false, hdPop: null, toast: 'Stopped' }); return; } let n = st.edPos ?? 0; set({ edPlaying: true, hdPop: null, toast: n ? 'Playing from bar ' + (3 + Math.floor(n / 3)) : 'Playing from bar 3' }); window.__edT = setInterval(() => { n += 1; if (window.__edLoop && n >= 3) n = 0; if (n >= 30) { clearInterval(window.__edT); set({ edPlaying: false, edPos: 0 }); return; } set({ edPos: n }); " + PHFOLLOW + " }, 750); }", 'st.edPlaying', "() => { window.__edLoop = !st.edLoop; set({ edLoop: !st.edLoop, hdPop: null, toast: st.edLoop ? 'Loop off' : 'Looping bar 3' }); }", 'st.edLoop', "st.edLoop ? 'Stop looping' : 'Loop the selection'", [('V', 'Voice'), ('P', 'Piano')]) + " " + HISTKEYS('st', 'set', lambda m: 'toast: ' + m, HIST="(st.hist ?? [{ id: 'h5', t: 'Today at 13:42', what: ['+4 notes'], bars: [5, 6] }, { id: 'h4', t: '7 Nov 2026, 15:11', what: ['Pattern in bars 9–12'], bars: [9, 10, 11, 12] }, { id: 'h3', t: '4 Nov 2026, 17:16', what: ['+49 notes', '−37 notes'], bars: [1, 2, 3, 4, 9, 10, 11, 12] }, { id: 'h2', t: '3 Nov 2026, 17:45', what: ['Created'], bars: [] }])", restore="(h) => ({})") + "", 1)
-# the Song panel's folds, the Player's (Versions, Accompaniment)
 ED4 = ED4.replace('    return { ...common(st, set),', '    return { ...common(st, set), ' + FOLDKEYS('st', 'set', ['Ver', 'Acc', 'View', 'Opts', 'Room', 'Vol', 'Parts']) + ' ' + "viewCards: [['sheet', 'Sheet'], ['diagrams', 'Diagrams'], ['grid', 'Grid'], ['lyrics', 'Lyrics']].map(([id, label]) => { const here = id === 'sheet'; return { label, on: here ? 'true' : 'false', ring: here ? 'inset 0 0 0 2px #332921' : 'inset 0 0 0 1px #DAD1C8', fw: here ? 600 : 500, isSheet: id === 'sheet', isDia: id === 'diagrams', isGrid: id === 'grid', isLyr: id === 'lyrics', isHere: here, isAway: !here, href: 'EditorLaptop' + label + '.dc.html', pick: () => {} }; }), viewName: 'Sheet', isSheet: true, isDiagrams: false, isGrid: false, isLyrics: false, showChips: [['chords', 'Chord symbols', true], ['positions', 'Chord positions', false], ['lyrics', 'Lyrics', true], ['fingers', 'Finger numbers', false], ['names', 'Note names', false], ['annotations', 'Your annotations', true]].map(([id, name, d]) => { const on = (st.show ?? {})[id] ?? d; return { name, on: on ? 'true' : 'false', track: on ? '#44684A' : '#DAD1C8', knob: on ? 22 : 2, sep: id === 'chords' ? '0' : '1px solid #DAD1C8', pick: () => set({ show: { ...(st.show ?? {}), [id]: !on } }) }; }), " + SELFROM('st', 'set', 'selLayout', "[['page', 'Page'], ['pano', 'Panorama']].map(([id, name]) => ({ name, on: (st.view ?? VIEW0) === id ? 'true' : 'false', pick: () => set({ view: id }) }))") + ' ', 1)
 ED4 = ED4.replace('    return { ...common(st, set),', PATCONSTS + ACCJS + '    return { ...common(st, set), ' + ACCKEYS + ' ' + PATIIFE + ',', 1)
 ED4 = ED4.replace('    return { ...common(st, set),', '    return { ...common(st, set), ' + SONGMENU_KEYS('st', 'set', lambda m, u: 'toast: ' + m + (" + ' · Undo'" if u else ''), close_others=', sheet: null'), 1)
 ED4 = ED4.replace("moreOn: ['more', 'export'].includes(st.sheet),", "moreOn: ['more', 'export'].includes(st.sheet), creditsOn: st.sheet === 'credits', layoutOn: st.sheet === 'layout', trSheetOn: st.sheet === 'tr', openTr: () => set({ sheet: 'tr' }), openLayout: () => set({ sheet: 'layout' }), instOn: st.sheet === 'inst', openCredits: () => set({ sheet: 'credits' }), openInst: () => set({ sheet: 'inst' }), "
                   + "".join(f"solo{k}On: st.solo === '{n}', toggleSolo{k}: () => set({{ solo: st.solo === '{n}' ? null : '{n}' }}), solo{k}Bg: st.solo === '{n}' ? '#332921' : 'transparent', solo{k}Fg: st.solo === '{n}' ? '#FEFDFB' : '#332921', show{k}On: !(st.hide || []).includes('{n}'), toggleShow{k}: () => set({{ hide: (st.hide || []).includes('{n}') ? (st.hide || []).filter((x) => x !== '{n}') : [...(st.hide || []), '{n}'] }}), show{k}Fg: (st.hide || []).includes('{n}') ? '#BFB3A7' : '#332921', " for k, n in (('P', 'Piano'), ('V', 'Voice'), ('A', 'Added'))) + "addedOn: !!st.added, addedN: st.added || '', addedS: { Cello: 'Bass staff', Organ: 'Treble, bass and pedal staves', Viola: 'Alto staff' }[st.added] || 'Treble staff', addInst: () => set({ sheet: 'pickInst' }), pickInstOn: st.sheet === 'pickInst', " + "".join(f"add{n}: () => set({{ added: '{n}', sheet: 'inst' }}), " for n in ['Violin', 'Viola', 'Cello', 'Flute', 'Clarinet', 'Guitar', 'Organ']), 1)
 
-# the printed title and credits open Credits, where they print (Flat's and Dorico's: everything printed is edited there)
 _CREDRE = re.compile(r'(<h2 style="margin: 0; text-align: center; font-family: [^"]*; font-size: 30px[^>]*>Amazing Grace</h2><div style="margin: \d+px 0 0;.*?</span></div>)', re.S)
 def CREDBTN(h):
     out, n = _CREDRE.subn(lambda m: '<button type="button" onClick="{{openCredits}}" aria-label="Title and credits" data-tip="Edit the title and credits" style="display: block; width: calc(100% + 16px); margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: 12px; background: transparent; font: inherit; color: inherit; text-align: inherit; cursor: text">' + m.group(1) + '</button>', h)
@@ -399,12 +313,7 @@ def full_laptop(fname, title, main, js_, pops=''):
 """
     open(OUT + fname + '.dc.html', 'w').write(html)
 
-# The phone's layers: the laptop title menu's rows and the rail's places in one sheet, each place a sheet over the
-# score with the laptop panel's own body (one implementation), its controls at 44 for a finger
 _MH = 'calc(100% - 124px)'
-# ☰ as Flat's phone menu (help.flat.io's mobile menu: Credits, Manage instruments, Version history, Layout, Export):
-# the laptop rail's places, each a sheet with the laptop panel's own body; the song's acts are its name's menu, as on
-# the laptop; the band's popovers rise as sheets
 PH_PLACES = (('Song', 'Song', '{{verName}}', f'<div style="display: flex; flex-direction: column">{VERPANEL()}</div>', None),
              ('View', 'View', '{{viewName}}', VIEWPANEL(links=True, inset=False), None),
              ('Tr', 'Transpose', '{{hdKeyL}}', '', 'openTr'), ('Inst', 'Instruments', '2', '', 'openInst'),
@@ -413,16 +322,13 @@ PH_PLACES = (('Song', 'Song', '{{verName}}', f'<div style="display: flex; flex-d
 PHLAYERS = lambda saved, rows=(), foot='', edit_href='Editor.dc.html', loss=(), pub=(): (PHMENU(PH_PLACES, 'Takes.dc.html', PHMODE('edit', 'Player.dc.html', edit_href), head=saved, rows=(('Hist', 'Version history', '{{histAgoV}}', 'phHist'),) + tuple(rows), foot=foot, loss=loss, pub=pub, inst='openInst', song=(('Tr', 'Transpose', '{{hdKeyL}}', 'openTr'), ('Cred', 'Credits', '', 'openCredits'))) + PHHIST() + HDRPOPS(False, 0, 0, 0, phone=True) + THINGPAGE('creditsOn', 'phToMenu', 'Credits', ED_CREDITS, False)
                           + FSHEET('instOn', 'Instruments', INSTBODY(44), back='phToMenu') + FSHEET('pickInstOn', 'New instrument', ED_PICK, back='openInst')
                           + FSHEET('layoutOn', 'Layout', LAY_BODY, back='phToMenu') + FSHEET('trSheetOn', 'Transpose', TRROWS(True), back='phToMenu'))
-# the ☰'s keys on the editor's own sheet state: the menu is the 'more' sheet, Song and View two more
 PHEDKEYS = ("phMenu: () => set({ sheet: st.sheet === 'more' ? null : 'more', hdPop: null, sm: false, exp: false }), phMenuOn: st.sheet === 'more', phMenuX: st.sheet === 'more' ? 'true' : 'false', "
             "phMenuFg: st.sheet === 'more' ? '#A8551F' : '#332921', phClose: () => set({ sheet: null }), phSongOn: st.sheet === 'song', phSong: () => set({ sheet: 'song' }), phViewOn: st.sheet === 'view', phView: () => set({ sheet: st.sheet === 'view' ? null : 'view', hdPop: null }), phExpOn: st.sheet === 'phexp', phExp: () => set({ sheet: 'phexp' }), phHist: () => set({ sheet: null, hist_on: true, histSel: null, hdPop: null }), phViewX: st.sheet === 'view' ? 'true' : 'false', phViewFg: st.sheet === 'view' ? '#A8551F' : '#332921', phHistBack: () => set({ hist_on: false, sheet: 'more' }), "
             + PARTKEYS('st', 'set', [('V', 'Voice'), ('P', 'Piano')]) + " "
             + PHACTS('set', 'sheet: null', lambda m, u: 'toast: ' + m + (" + ' · Undo'" if u else ''), "sheet: 'more'"))
 PHJS = lambda j: (j.replace("const M = 'music'", "const VIEW0 = 'pano', FIT = 378 / 794; const M = 'music'", 1).replace("moreOn: ['more', 'export'].includes(st.sheet),", "moreOn: st.sheet === 'more', " + PHEDKEYS, 1)
                    .replace("href: 'EditorLaptop' + label + '.dc.html', pick", "href: 'Editor' + label + '.dc.html', pick", 1))
-# the page prints the open version: with its piano accompaniment, or the melody alone (Original), in Edit as in Practice
 def VERPAGE(h, ph=False):
-    # ph: on a phone the Parts sheet can hide the Piano, and the page then prints the melody alone
     n = 0
     pia = (lambda a, b: '<sc-if value="{{pianoShown}}" hint-placeholder-val="{{true}}">' + a + '</sc-if><sc-if value="{{pianoHidden}}" hint-placeholder-val="{{false}}">' + b + '</sc-if>') if ph else (lambda a, b: a)
     for a, b in ((A4PAGE(head=True), A4PAGE(piano=False, head=True)), (A4PAGE(sel=None), A4PAGE(sel=None, piano=False))) + tuple(
@@ -433,12 +339,10 @@ def VERPAGE(h, ph=False):
     return h
 eph4, elm4 = VERPAGE(eph4, ph=True), VERPAGE(elm4)
 phone('Editor', 'Score editor, phone', SHOWSTATES() + eph4, PHJS(ED4), PHLAYERS(ED_SAVED), bar=SHEET)
-# Go to bar (research F11, Flat's and Dorico's ⌘G): a small card over the sheet's head, the bar's number and its count
 GOTO_FIELD = '<div style="display: flex; align-items: center; gap: 12px"><input value="9" aria-label="Bar" type="text" inputmode="numeric" enterkeyhint="go" style="width: 96px; height: 48px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 12px; background: #FEFDFB; box-shadow: 0 0 0 2px #332921; font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; color: #332921; outline: none"><span style="font-size: 15px; color: #685E56; font-variant-numeric: tabular-nums">of 16</span></div>'
 ED4L = ED4.replace("['The menu open', st.sheet === 'more', { sheet: 'more' }, { sheet: null }]]", "['The menu open', st.sheet === 'more', { sheet: 'more' }, { sheet: null }], ['Go to bar (⌘G)', st.sheet === 'goto', { sheet: 'goto' }, { sheet: null }]]").replace("moreOn: ['more', 'export'].includes(st.sheet),", "moreOn: ['more', 'export'].includes(st.sheet), gotoOn: st.sheet === 'goto',", 1)
 _PANEL = (RAIL + f'<sc-if value="{{{{palOn}}}}" hint-placeholder-val="{{{{true}}}}"><aside aria-label="{{{{panelL}}}}" role="tabpanel" data-strip style="flex: none; width: {{{{pw}}}}px; min-height: 0; display: flex; flex-direction: column; background: {SHEET}">'
           + _PIF('railSongOn', PANEL_SONG) + _PIF('railViewOn', PANEL_VIEW) + _PIF('railNotOn', PANEL_NOT, 'true') + _PIF('railInstOn', PANEL_INST) + _PIF('railLayOn', PANEL_LAY) + _PIF('railAudOn', PANEL_AUD) + f'</aside>{VGRIP}</sc-if>')
-# Layout's view, as Flat's: the toolbar and keys give way, "Preview of your score" over the page, zoom at its corner
 PREVIEW = (f'<div class="nos" style="flex: 1; min-height: 0; overflow: auto; position: relative; background: {FILL}; display: flex; flex-direction: column; align-items: center; padding: 16px 32px 48px">'
            f'<p style="margin: 0 0 24px; font-size: 14px; font-weight: 600; color: {SOFT}">Preview of your score</p>'
            f'<div style="position: absolute; top: 12px; right: 24px; display: flex; border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}">' + TBTN('Zoom in', ZINI, 'zoomIn', 'Zoom in · ⌘+') + TBTN('Zoom out', ZOUTI, 'zoomOut', 'Zoom out · ⌘−') + '</div>'

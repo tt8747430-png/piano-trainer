@@ -37,7 +37,6 @@ const REPORT = {
   reportedAt: '2026-10-29T10:00:00Z',
 }
 
-/** A laptop's screen, as `matchMedia` answers it. */
 const onLaptop = () =>
   vi.stubGlobal('matchMedia', (media: string) => ({
     media,
@@ -168,11 +167,9 @@ describe('Administration (R32)', () => {
     const user = userEvent.setup()
     const admin = createFakeAdmin({ accounts: [ANA] })
     await renderApp('/admin/groups', { auth: await signedInAs('admin'), admin })
-    // New group, a sheet: its name, then Create.
     await user.click((await screen.findAllByRole('button', { name: 'New group' }))[0]!)
     await user.type(await screen.findByRole('textbox', { name: 'Group name' }), 'Testers')
     await user.click(screen.getByRole('button', { name: 'Create' }))
-    // Its page: Add member finds an account.
     await user.click(await screen.findByRole('link', { name: /Testers/ }))
     await user.click(await screen.findByRole('button', { name: 'Add member' }))
     const sheet = await screen.findByRole('dialog', { name: 'Add member' })
@@ -190,7 +187,6 @@ describe('Administration (R32)', () => {
     const user = userEvent.setup()
     const admin = createFakeAdmin()
     await renderApp('/admin/flags', { auth: await signedInAs('admin'), admin })
-    // New flag, a sheet: what it turns on, and its key, made from those words until it is typed.
     await user.click((await screen.findAllByRole('button', { name: 'New flag' }))[0]!)
     await user.type(
       await screen.findByRole('textbox', { name: 'What it turns on' }),
@@ -292,7 +288,6 @@ describe('Administration (R32)', () => {
       ],
     })
     await renderApp('/admin/feedback', { auth: await signedInAs('admin'), admin })
-    // The text in full under the day it came, anonymous: no screen or build.
     const said = await screen.findByText('The keys are too small')
     expect(said).toBeVisible()
     const main = screen.getByRole('main')
@@ -331,9 +326,7 @@ describe('Administration (R32)', () => {
         reports: [REPORT],
       })
       await renderApp('/admin/overview', { auth: await signedInAs('admin'), admin })
-      // Four calls answer first: under a full run's load they take a while.
       const figures = await screen.findByRole('region', { name: 'This week' }, { timeout: 8000 })
-      // Each figure over its name.
       expect(figures).toHaveTextContent(/This week\s*1\s*Accounts.*1\s*New this week/)
       const attention = screen.getByRole('region', { name: 'Needs attention' })
       expect(attention).toHaveTextContent(/1 open · the oldest/)

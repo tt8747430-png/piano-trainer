@@ -1,61 +1,42 @@
-// A Standard MIDI File (MIDI 1.0's file format) read: each track's name, its notes and its pedal,
-// and the file's tempos, time signatures and key signatures, all in the file's ticks.
-
 import { plainText } from './plain-text'
 import type { MidiNote } from './standard-midi-file'
 
-/** A file that is no Standard MIDI File, or is broken. */
 export class MidiFileError extends Error {
   override readonly name = 'MidiFileError'
 }
 
-/** The channel General MIDI keeps for drums: its notes are no pitches. */
 const DRUMS = 9
 const SUSTAIN = 64
 const PRESSED = 64
 
-/** A track's notes on one channel: a part. */
 export interface MidiPart {
-  /** The name of the track it is on. */
   readonly name?: string
   readonly channel: number
   readonly notes: readonly MidiNote[]
-  /** The sustain pedal held down, from `down` to `up`. */
   readonly pedals: readonly { readonly down: number; readonly up: number }[]
 }
 
 interface MidiFile {
-  /** Ticks a quarter note. */
   readonly division: number
-  /** The first track's name: the music's title, by custom. */
   readonly title?: string
   readonly parts: readonly MidiPart[]
-  /** Quarter notes a minute from each tick on. */
   readonly tempos: readonly { readonly tick: number; readonly quarters: number }[]
   readonly times: readonly {
     readonly tick: number
     readonly count: number
     readonly unit: number
   }[]
-  /** Sharps (> 0) or flats (< 0), and whether minor. */
   readonly keys: readonly {
     readonly tick: number
     readonly fifths: number
     readonly minor: boolean
   }[]
-  /** Drum notes left out. */
   readonly drums: number
 }
 
-/** Whether bytes begin as a Standard MIDI File does. */
 export const isMidiFile = (bytes: Uint8Array): boolean =>
   bytes.length >= 4 && String.fromCharCode(...bytes.subarray(0, 4)) === 'MThd'
 
-/**
- * Reads a Standard MIDI File (format 0 or 1, ticks a quarter): each track's notes, a part a channel,
- * a key struck again before it was let go ending the first; notes on the drum channel are left out
- * and counted. Throws a MidiFileError where the bytes are no such file.
- */
 export function readMidiFile(bytes: Uint8Array): MidiFile {
   if (!isMidiFile(bytes)) throw new MidiFileError('No MThd')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)

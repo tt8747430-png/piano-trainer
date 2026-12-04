@@ -1,11 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/primitives/button'
 
-/**
- * A new version waits: Later or Update, as the AppLayers board draws it, an ink band with the honey
- * Update. Once Update is tapped the band says the app is restarting until it does, so the tap is
- * never met with nothing.
- */
 export function UpdateBanner({
   installing,
   onUpdate,

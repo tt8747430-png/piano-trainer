@@ -1,9 +1,5 @@
 import type { ReactNode } from 'react'
 
-/**
- * A place's icon in the phone's tab bar, filled as the canvas's tab bar draws it (Apple's HIG, "Tab
- * bars": prefer filled symbols): 25px, a 1.6 stroke, `currentColor`; a cut drawn in the bar's ground.
- */
 function TabIcon({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <svg

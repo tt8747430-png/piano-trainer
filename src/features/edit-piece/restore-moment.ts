@@ -7,11 +7,6 @@ import {
 } from '@/entities/piece'
 import { saveMusic } from './save-music'
 
-/**
- * A saved moment brought back (the boards' HISTVIEW Restore this version): its music becomes the
- * song's (an own song's, else the learner's version of a catalog piece), and the moment comes first
- * in its history, named for the time it restored. What stood before is returned, for Undo.
- */
 export function restoreMoment(
   pieces: PiecesStore,
   history: HistoryStore,

@@ -25,7 +25,6 @@ const TAKE: Take = {
   pedals: [{ pedal: 'sustain', down: 10, up: 1300 }],
   fromBar: 1,
 }
-/** The take as it is saved: each note and press a short list of whole numbers. */
 const SAVED_TAKE = {
   id: 'take-1',
   pieceId: 'my-1',

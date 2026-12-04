@@ -27,7 +27,6 @@ describe('PianoHands (R36, the hands at the keys)', () => {
   it('says where the device cannot draw the hands, and offers the keys', async () => {
     const user = userEvent.setup()
     const onShowKeys = vi.fn()
-    // A device without WebGL: three says so as it gives up, which the test keeps quiet.
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
     vi.spyOn(console, 'error').mockImplementation(() => {})
     render(<PianoHands {...props} height={undefined} onShowKeys={onShowKeys} />)

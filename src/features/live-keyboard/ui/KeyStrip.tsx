@@ -7,20 +7,13 @@ const WIDTH = 340
 const HEIGHT = 26
 const WHITE = WIDTH / WHITE_KEYS.length
 
-/** Where a key stands across the strip, in its units: by white keys, a black key between two. */
 const across = (key: Midi): number => WHITE_KEYS.filter((white) => white < key).length * WHITE
 
-/** Moving the stretch along the 88: how many white keys it spans, and where it goes. */
 interface KeyStripMove {
   readonly whites: number
   readonly onMove: (from: Midi) => void
 }
 
-/**
- * The 88 keys in a strip, the stretch a piano shows washed in honey and ringed, as the canvas's
- * Piano sheet draws its Range (STRIP): 40 high, the black keys in ink. Given `move`, it is a slider:
- * dragged by finger or mouse, the stretch centred under the pointer; the arrows step it a white key.
- */
 export function KeyStrip({
   low,
   high,

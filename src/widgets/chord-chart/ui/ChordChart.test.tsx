@@ -16,7 +16,6 @@ function piece(id: string) {
 const bz5 = piece('bz5')
 const performance = arrangePiece(bz5, ownChoice(bz5), BUILT_IN_PATTERNS)
 
-/** A bar's beat cells as they read: its number in the first, each chord in the beat it starts in. */
 const beatsOf = (bar: HTMLElement) =>
   [...bar.querySelectorAll('[data-beat]')].map(
     (cell, beat) =>
@@ -38,14 +37,12 @@ describe('ChordChart', () => {
   it('counts each bar in its beats, each chord in the beat it starts in (ADR 0108)', () => {
     render(<ChordChart performance={performance} headings={[]} onBar={() => {}} playing={null} />)
     expect(beatsOf(screen.getByRole('button', { name: 'Bar 1: G' }))).toEqual(['1G', '', '', ''])
-    // Named by its chords as it prints them.
     expect(beatsOf(screen.getByRole('button', { name: 'Bar 4: C C/E Dsus4 D/F♯' }))).toEqual([
       '4C',
       'C/E',
       'Dsus4',
       'D/F♯',
     ])
-    // No beat sounds on a song's chart.
     expect(document.querySelector('[data-sounding]')).not.toBeInTheDocument()
   })
 
@@ -58,14 +55,12 @@ describe('ChordChart', () => {
     expect(first).toHaveAttribute('aria-current', 'step')
     expect(first).not.toHaveAttribute('aria-pressed')
     expect(first.querySelector('[data-sounding]')).toHaveAttribute('data-beat', '2')
-    // A pointer's target only, as the sheet's bars are: the arrows move the Player's cursor.
     expect(first).toHaveAttribute('tabindex', '-1')
     expect(screen.getByRole('button', { name: /^Bar 2:/ })).not.toHaveAttribute('aria-current')
     const third = screen.getByRole('button', { name: /^Bar 3:/ })
     const fourthBeat = third.querySelector('[data-beat="3"]')
     if (!fourthBeat) throw new Error('a fourth beat')
     await user.click(fourthBeat)
-    // Bar 3's fourth beat: two bars and three beats in.
     expect(onBar).toHaveBeenLastCalledWith(2, 11 * TICKS_PER_BEAT)
     await user.click(third)
     expect(onBar).toHaveBeenLastCalledWith(2, 8 * TICKS_PER_BEAT)
@@ -137,17 +132,13 @@ describe('ChordChart', () => {
     const otche = piece('otche')
     const hymn = arrangePiece(otche, ownChoice(otche), BUILT_IN_PATTERNS)
     render(<ChordChart performance={hymn} headings={[]} onBar={() => {}} playing={null} />)
-    // The pickup is named Pickup, the bars numbered from the first full one (`barNumber`).
     const pickup = screen.getByRole('button', { name: /^Pickup/ })
     const row = pickup.parentElement as HTMLElement
-    // Two 4/4 bars a row on a phone: the pickup's beat after three blank ones, then bar 1.
     expect(row.style.gridTemplateColumns).toBe('repeat(8, minmax(0, 1fr))')
     expect((row.querySelector('[data-blank]') as HTMLElement).style.gridColumn).toBe('1 / span 3')
     expect(pickup.style.gridColumn).toBe('4 / span 1')
     expect(screen.getByRole('button', { name: /^Bar 1:/ }).style.gridColumn).toBe('5 / span 4')
-    // Its length is its beats: no signature under it.
     expect(pickup).not.toHaveTextContent('1/4')
-    // Bars 2 and 3 share the next row.
     const second = screen.getByRole('button', { name: /^Bar 2:/ })
     expect(second.parentElement).toBe(screen.getByRole('button', { name: /^Bar 3:/ }).parentElement)
     expect(second.style.gridColumn).toBe('1 / span 4')

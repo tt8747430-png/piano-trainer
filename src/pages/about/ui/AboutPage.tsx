@@ -5,7 +5,6 @@ import { APP_BUILD, APP_VERSION } from '@/shared/config'
 import { GroupLink, GroupRow, SettingsGroup } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
-/** What the app is made with, each under its own licence (R29 B9): who made it and where it is from. */
 const CREDITS = [
   { name: 'Verovio', what: 'scores', licence: 'LGPL-3.0' },
   { name: 'three.js', what: 'threeD', by: 'three.js authors', licence: 'MIT' },
@@ -30,17 +29,10 @@ const CREDITS = [
   { name: 'Called to Play for Him', what: 'studies', by: 'A. Savchenko' },
 ] as const
 
-/**
- * Settings › Support › About (R29 B9, R32; iOS's About, memory-palaces'): a Settings page like the
- * rest (the sidebar beside it on a laptop, Back on a phone). The app's tile, its version and build beside it;
- * the licence (Software update is General's, as Apple's About keeps only the device's facts); Legal, the Privacy Policy and
- * the Terms of Service as full rows; then the acknowledgements for everything it is made with.
- */
 export function AboutPage() {
   const { t } = useTranslation('settings')
   return (
     <SettingsScreen title={t('aboutPage.title')}>
-      {/* The board's: the app's tile, its name and version beside it, on the page's left edge. */}
       <div className="flex items-center gap-4">
         <img
           src="/pwa-192x192.png"

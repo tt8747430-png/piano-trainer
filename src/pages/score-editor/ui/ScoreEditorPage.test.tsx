@@ -31,9 +31,7 @@ const SONG = {
   pattern: 'r1',
   sections: [{ kind: 'verse', lines: ['G G G G'] }],
 }
-/** The song's tune's staff with nothing on it yet: a rest in each bar. */
 const EMPTY_TUNE = 'r/4 | r/4 | r/4 | r/4'
-/** Both hands written, silent: the song's bars are not the pattern's (ADR 0114). */
 const SILENT_HANDS = { rh: EMPTY_TUNE, lh: EMPTY_TUNE }
 const withSong = (music: object = {}) => {
   const storage = createMemoryStorage()
@@ -46,22 +44,16 @@ const withSong = (music: object = {}) => {
   )
   return storage
 }
-/**
- * Opens the chord-symbol field over bar `bar` (1 the first) as a tap over its staff does (ADR 0096):
- * jsdom lays nothing out, so a tap lands at the bar's top, in the chord row, at its first beat.
- */
 async function chordFieldAt(user: ReturnType<typeof userEvent.setup>, bar: number) {
   await user.click(await screen.findByRole('button', { name: new RegExp(`^Bar ${bar}(:|$)`) }))
   return screen.findByRole('textbox', { name: 'Chord symbol' })
 }
 
-/** Puts the caret in bar 1's chord row: a tap there, its field closed with Escape. */
 async function toChordRow(user: ReturnType<typeof userEvent.setup>) {
   await chordFieldAt(user, 1)
   await user.keyboard('{Escape}')
 }
 
-/** Writes a chord symbol over bar `bar` in the field a tap there opens, then closes it. */
 async function writeChord(user: ReturnType<typeof userEvent.setup>, bar: number, symbol: string) {
   const field = await chordFieldAt(user, bar)
   await user.clear(field)
@@ -69,17 +61,11 @@ async function writeChord(user: ReturnType<typeof userEvent.setup>, bar: number,
   await user.keyboard('{Escape}')
 }
 
-/**
- * Opens a category of the palette (R32-C, Flat's): on a phone from its strip of categories, the
- * floating sheet unfolded to every section; in a laptop's panel its section, unfolded where its title
- * folded it. Its region, named for it.
- */
 async function openCategory(user: ReturnType<typeof userEvent.setup>, category: string) {
   await screen.findByRole('region', { name: 'Editor panel' })
   const strip = screen.queryByRole('toolbar', { name: 'Palette categories' })
   if (strip) {
     await user.click(within(strip).getByRole('button', { name: category }))
-    // The palette's grabber and its foot both unfold it: the first will do.
     const [more] = screen.queryAllByRole('button', { name: 'Expand palette' })
     if (more) await user.click(more)
   }
@@ -89,10 +75,6 @@ async function openCategory(user: ReturnType<typeof userEvent.setup>, category: 
   return region
 }
 
-/**
- * Taps a sign printed on the score (R32-B, Flat's): its bar chosen, the palette opens at its
- * category, the one place it is set; that category's region.
- */
 async function tapPrinted(
   user: ReturnType<typeof userEvent.setup>,
   name: string,
@@ -104,7 +86,6 @@ async function tapPrinted(
   return screen.findByRole('region', { name: category })
 }
 
-/** Opens a category of the palette and taps one of its keys. */
 async function tapIn(user: ReturnType<typeof userEvent.setup>, category: string, key: string) {
   const section = await openCategory(user, category)
   await user.click(within(section).getByRole('button', { name: key }))
@@ -114,7 +95,6 @@ async function tapIn(user: ReturnType<typeof userEvent.setup>, category: string,
 const songOf = <Song extends { id: string }>(state: { songs: readonly Song[] }) =>
   state.songs.find((song) => song.id === 'my-1')
 
-/** A screen of a size, as `matchMedia` answers it: a phone on its side; else a phone held upright. */
 const sizedAs = (query: string) =>
   vi.stubGlobal('matchMedia', (media: string) => ({
     media,
@@ -127,21 +107,18 @@ const sizedAs = (query: string) =>
     dispatchEvent: () => false,
   }))
 
-/** What a control shows in words, a screen reader's alone left out: nothing, for an icon. */
 const shownText = (control: Element) => {
   const seen = control.cloneNode(true) as Element
   seen.querySelectorAll('.sr-only').forEach((hidden) => hidden.remove())
   return seen.textContent?.trim() ?? ''
 }
 
-/** The buttons of a toolbar, by their names. */
 const namesIn = (toolbar: HTMLElement) =>
   within(toolbar)
     .getAllByRole('button')
     .map((button) => button.getAttribute('aria-label') ?? button.textContent)
 
 describe('the score editor', () => {
-  // A computer: the letters can play (a phone's case is the keyboard's own test).
   beforeEach(() => void stubMatchMedia({ dark: false, pointer: 'fine' }))
   it('opens on the upper staff of a song with no tune, Alt with the arrows choosing the row it writes', async () => {
     const user = userEvent.setup()
@@ -155,9 +132,7 @@ describe('the score editor', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/^Lower staff · Bar 1/)
     await user.keyboard('{Alt>}{ArrowUp}{ArrowUp}{/Alt}')
     expect(screen.getByRole('status')).toHaveTextContent(/^Chord symbols · /)
-    // The quick row is the values wherever the caret is: a chord symbol is typed over the staff.
     expect(within(palette).getByRole('group', { name: 'Note value' })).toBeInTheDocument()
-    // The file's first editor loads its modules and Verovio: slower under a loaded machine.
   }, 30_000)
 
   it('prints the title at the sheet’s head, a click opening Title and credits (R32-B, Flat’s)', async () => {
@@ -189,38 +164,31 @@ describe('the score editor', () => {
       await user.click(await screen.findByRole('menuitem', { name: action }))
     }
     const staves = () => songOf(piecesStore.getState())?.staves
-    // With a single staff, the piano may be hidden: a lead sheet, its music kept.
     await menu('Piano staves', 'Hide piano')
     await waitFor(() => expect(songOf(piecesStore.getState())).toMatchObject({ leadSheet: true }))
     expect(songOf(piecesStore.getState())).toMatchObject({ hands: SILENT_HANDS })
-    // The only staff in sight stays: its menu offers no Remove.
     await open('Melody')
     await user.click(await screen.findByRole('menuitem', { name: 'Show piano' }))
     await open('Melody')
     expect(await screen.findByRole('menuitem', { name: 'Remove' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
     await waitFor(() => expect(songOf(piecesStore.getState())).not.toHaveProperty('leadSheet'))
-    // Renamed where its name is printed.
     await menu('Melody', 'Rename')
     const name = await screen.findByRole('textbox', { name: 'Staff name' })
     await user.type(name, 'Voice{Enter}')
     await waitFor(() => expect(staves()).toEqual([{ name: 'Voice', notes: 'B4/4' }]))
-    // Another added under it, named by its place until it is named; taken away again.
     await menu('Voice', 'Add staff below')
     await waitFor(() => expect(staves()).toHaveLength(2))
     await menu('Staff 2', 'Remove')
     await waitFor(() => expect(staves()).toHaveLength(1))
-    // Taken away with its notes; Undo brings them back.
     await menu('Voice', 'Remove')
     await waitFor(() => expect(songOf(piecesStore.getState())).not.toHaveProperty('staves'))
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     await waitFor(() => expect(staves()).toEqual([{ name: 'Voice', notes: 'B4/4' }]))
     await user.click(screen.getByRole('button', { name: 'Redo' }))
     await waitFor(() => expect(songOf(piecesStore.getState())).not.toHaveProperty('staves'))
-    // With none, the piano's menu adds one over it.
     await menu('Piano staves', 'Add staff above the piano')
     await waitFor(() => expect(staves()).toEqual([{ notes: 'r/4' }]))
-    // Eight engravings of the song, each staff's menu opened in turn: longer than one edit's test.
   }, 30_000)
 
   it('opens a new song on empty bars, nothing written in either staff, as a new score (ADR 0114)', async () => {
@@ -240,8 +208,6 @@ describe('the score editor', () => {
     const user = userEvent.setup()
     const { settingsStore } = await renderApp('/edit/my-1', { storage: withSong() })
     const palette = await screen.findByRole('region', { name: 'Editor panel' })
-    // Every category a cell of the strip, in Flat's order after Recent, the tools last used, chosen
-    // as it opens; Note's tools in the row once it is tapped.
     const kinds = within(palette).getByRole('toolbar', { name: 'Palette categories' })
     expect(within(kinds).getByRole('button', { name: 'Recent' })).toHaveAttribute(
       'aria-current',
@@ -275,19 +241,16 @@ describe('the score editor', () => {
       'Text',
     ])
     expect(within(kinds).queryByRole('button', { name: 'Expand palette' })).not.toBeInTheDocument()
-    // A category tapped shows its tools in the row.
     await user.click(within(kinds).getByRole('button', { name: 'Pitch and representation' }))
     expect(
       within(palette).getByRole('button', { name: 'Pitch and representation' }),
     ).toHaveAttribute('aria-current', 'true')
     expect(within(palette).getByRole('button', { name: 'Octave up' })).toBeInTheDocument()
     expect(within(palette).queryByRole('button', { name: 'Quarter note' })).not.toBeInTheDocument()
-    // Unfolded, its grids under their titles, the keys folding away for them.
     await user.click(
       within(palette).getAllByRole('button', { name: 'Expand palette' })[0] ?? palette,
     )
     expect(settingsStore.getState().paletteFolded).toBe(false)
-    // The keys step aside under it, their own setting kept.
     expect(screen.queryByRole('group', { name: 'Keyboard' })).not.toBeInTheDocument()
     expect(settingsStore.getState().keyboard.folded).toBe(false)
     expect(
@@ -307,10 +270,8 @@ describe('the score editor', () => {
     })
     act(() => setKeyboard(settingsStore, { typing: true }))
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Melody · Bar 1/))
-    // Written in the right hand, the empty tune's staff stays, a rest.
     await user.keyboard('{Alt>}{ArrowDown}{/Alt}')
     await user.keyboard('a')
-    // The tune's staff, empty, is written as one rest.
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({ staves: [{ notes: 'r/4' }] }),
     )
@@ -319,10 +280,7 @@ describe('the score editor', () => {
   it('writes the note on the line double-clicked, and moves it by the key’s notes as it is dragged', async () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
-    // The first engraving of a run loads Verovio: about a second on its own.
     const bar = await screen.findByRole('button', { name: /^Bar 1:/ }, { timeout: 4000 })
-    // jsdom lays nothing out: the bar's top is the chord row's, 44px over the line's engraving, whose
-    // treble top line (F♯5 in G) Verovio draws 30px down.
     fireEvent.click(bar, { clientY: 74, detail: 1 })
     fireEvent.doubleClick(bar, { clientY: 74, detail: 2 })
     await waitFor(() =>
@@ -375,19 +333,15 @@ describe('the score editor', () => {
     sizedAs('(min-width: 48rem)')
     await renderApp('/edit/my-1', { storage: withSong() })
     const palette = await screen.findByRole('region', { name: 'Editor panel' })
-    // At the right as it opens (EditorLaptop's), the side Note input's Palette position sets.
     expect(palette.closest('aside')).toHaveAttribute('data-side', 'right')
-    // Notes, its Input mode and Notation; no Show every tool, no row over the sheet.
     const notes = within(palette).getByRole('region', { name: 'Note' })
     expect(within(notes).getByRole('group', { name: 'Input mode' })).toBeInTheDocument()
     expect(within(notes).getByRole('button', { name: 'Quarter note' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Expand palette' })).not.toBeInTheDocument()
     expect(screen.queryByRole('toolbar', { name: 'Note input' })).not.toBeInTheDocument()
-    // No strip of categories: every section in one scroll, as Flat's web panel.
     expect(screen.queryByRole('toolbar', { name: 'Palette categories' })).not.toBeInTheDocument()
     for (const name of ['Bars', 'Key signature', 'Time signature', 'Text'])
       expect(within(palette).getByRole('region', { name })).toBeInTheDocument()
-    // A section folds by its title, and comes back.
     const title = within(notes).getByRole('button', { name: 'Note', expanded: true })
     await user.click(title)
     expect(within(notes).queryByRole('button', { name: 'Quarter note' })).not.toBeInTheDocument()
@@ -430,7 +384,6 @@ describe('the score editor', () => {
     const bpm = within(tempo).getByRole('textbox', { name: 'BPM' })
     expect(bpm).toHaveValue('90')
     expect(within(tempo).getByRole('button', { name: 'Save' })).toBeDisabled()
-    // ↑ a beat, ⇧↑ ten, typed, − a beat.
     await user.click(bpm)
     await user.keyboard('{ArrowUp}')
     expect(bpm).toHaveValue('91')
@@ -441,9 +394,7 @@ describe('the score editor', () => {
     expect(bpm).toHaveValue('83')
     await user.click(within(tempo).getByRole('button', { name: 'One beat a minute slower' }))
     expect(bpm).toHaveValue('82')
-    // Nothing changes until Save.
     expect(songOf(piecesStore.getState())).toMatchObject({ tempo: 90 })
-    // The note the mark counts, another keeping the number; then the words printed with it.
     await pickMenu(user, 'Beat', 'Eighth note')
     expect(bpm).toHaveValue('82')
     await pickMenu(user, 'Tempo text', 'Andante')
@@ -466,7 +417,6 @@ describe('the score editor', () => {
     const text = await openCategory(user, 'Bars')
     await user.click(within(text).getByRole('button', { name: 'Tempo change' }))
     const change = await screen.findByRole('dialog', { name: 'Tempo change' })
-    // Mid-song, the song's beat: no Beat, no words, and nothing to delete yet.
     expect(within(change).queryByRole('button', { name: /^Beat/ })).not.toBeInTheDocument()
     expect(within(change).queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument()
     const bpm = within(change).getByRole('textbox', { name: 'BPM' })
@@ -498,7 +448,6 @@ describe('the score editor', () => {
         ],
       }),
     })
-    // The verse's: the song's own key, the music moved with it; the sign opens the palette's Key.
     const song = await tapPrinted(user, 'Key signature, bar 1', 'Key signature')
     await user.click(within(song).getByRole('button', { name: /^A major/ }))
     await waitFor(() =>
@@ -507,7 +456,6 @@ describe('the score editor', () => {
         sections: [{ lines: ['A A A A'] }, { lines: ['D D D D'] }],
       }),
     )
-    // The chorus's: a key change from it on, its notes where they are.
     const change = await tapPrinted(user, 'Key signature, bar 5', 'Key signature')
     await user.click(within(change).getByRole('button', { name: /^D major/ }))
     await waitFor(() =>
@@ -524,13 +472,11 @@ describe('the score editor', () => {
     await screen.findByRole('status')
     const key = await openCategory(user, 'Key signature')
     const here = within(key).getByRole('group', { name: 'Key' })
-    // Flat's table: one to seven sharps over one to seven flats, bare, named in their tooltips.
     expect(within(here).getAllByRole('button')).toHaveLength(14)
     expect(within(here).getByRole('button', { name: 'G major / E minor' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
-    // No mode and no switch: Flat's Key signature asks nothing.
     expect(within(key).queryByRole('switch')).not.toBeInTheDocument()
     expect(within(key).queryByRole('radiogroup')).not.toBeInTheDocument()
     await user.click(within(here).getByRole('button', { name: 'D major / B minor' }))
@@ -553,17 +499,13 @@ describe('the score editor', () => {
         hands: { rh: `${EMPTY_TUNE} | ${EMPTY_TUNE}`, lh: `${EMPTY_TUNE} | ${EMPTY_TUNE}` },
       }),
     })
-    // The caret in the chorus's first bar: the Time signature from there on.
     await user.click(await screen.findByRole('button', { name: 'Bar 5: C' }))
-    // The tap opened the chord's field in the sheet's place: left, the sheet is back.
     await user.keyboard('{Escape}')
     const time = await openCategory(user, 'Time signature')
-    // Flat's tiles, the meter in force pressed; a tap writes it at once (R32-C).
     expect(within(time).getByRole('button', { name: '4/4' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
-    // A meter counted in dotted quarters cannot follow the verse's quarters: no 6/8 (R32-B).
     expect(within(time).queryByRole('button', { name: '6/8' })).not.toBeInTheDocument()
     await user.click(within(time).getByRole('button', { name: '3/4' }))
     await waitFor(() =>
@@ -573,8 +515,6 @@ describe('the score editor', () => {
         hands: { lh: 'r/4 | r/4 | r/4 | r/4 | r/3 | r/3 | r/3 | r/3' },
       }),
     )
-    // Its 3/4 printed where the chorus starts opens the same section: Customize, a later section
-    // with no pickup, its wheels back to the song's 4/4 there, written by ✓.
     const change = await tapPrinted(user, 'Time signature, bar 5', 'Time signature')
     await user.click(within(change).getByRole('button', { name: 'Customize' }))
     const custom = await screen.findByRole('dialog', { name: 'Customize time signature' })
@@ -588,7 +528,6 @@ describe('the score editor', () => {
       }),
     )
     expect(piecesStore.getState().songs[0]?.sections[1]).not.toHaveProperty('meter')
-    // Customize and three engravings of the whole song: longer than one edit's test.
   }, 30_000)
 
   it('puts a repeat round the caret’s bar from Barlines & repeats, saved in the chart', async () => {
@@ -622,7 +561,6 @@ describe('the score editor', () => {
     const { piecesStore } = await renderApp('/edit/my-1', {
       storage: withSong({ hands: SILENT_HANDS }),
     })
-    // A click low in a bar lands on its bass staff: the left hand.
     fireEvent.click(await screen.findByRole('button', { name: /^Bar 1:/ }), {
       clientY: 400,
       detail: 1,
@@ -642,8 +580,6 @@ describe('the score editor', () => {
       'aria-pressed',
       'true',
     )
-    // A range chosen takes the clef alone, the clef before it back after it (R32-C, Flat's): no
-    // question asked.
     expect(within(clef).queryByRole('radiogroup')).not.toBeInTheDocument()
     await user.keyboard('{Shift>}{ArrowRight}{/Shift}')
     await user.click(within(clef).getByRole('button', { name: 'Tenor clef' }))
@@ -664,7 +600,6 @@ describe('the score editor', () => {
     )
     const { piecesStore } = await renderApp('/edit/my-1', { storage })
     expect(await screen.findByRole('status')).toHaveTextContent(/^Melody · /)
-    // Bars 1 and 2 chosen from the caret's: Shift with Ctrl, a bar at a time.
     await user.keyboard('{Shift>}{Control>}{ArrowRight}{ArrowRight}{/Control}{/Shift}')
     const dynamics = await tapIn(user, 'Dynamics', 'Crescendo')
     await waitFor(() =>
@@ -676,7 +611,6 @@ describe('the score editor', () => {
     if (!saved) throw new Error('the song')
     const mei = scoreToMei(notate(arrangeDraft(readDraft(saved))))
     expect(mei).toMatch(/<hairpin [^>]*form="cres"/)
-    // Drawn there already, its key shows it pressed: tapped again, it is taken away.
     expect(within(dynamics).getByRole('button', { name: 'Crescendo' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -711,15 +645,12 @@ describe('the score editor', () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
     const time = await tapPrinted(user, 'Time signature, bar 1', 'Time signature')
-    // Flat's tiles: common and cut time are tiles of their own, a tap writing at once; nothing else
-    // inline, no wheels and no switch.
     expect(within(time).queryByRole('spinbutton')).not.toBeInTheDocument()
     expect(within(time).queryByRole('switch')).not.toBeInTheDocument()
     await user.click(within(time).getByRole('button', { name: 'Common time, C' }))
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({ meter: '4/4', timeSymbol: true }),
     )
-    // Customize: at the song's head, the meter's wheels and the pickup's; nothing written until ✓.
     await user.click(within(time).getByRole('button', { name: 'Customize' }))
     const custom = await screen.findByRole('dialog', { name: 'Customize time signature' })
     const pickup = within(custom).getByRole('spinbutton', { name: 'Pickup beats' })
@@ -733,14 +664,12 @@ describe('the score editor', () => {
         sections: [{ lines: ['G@1 G G G'] }],
       }),
     )
-    // One step: Undo takes the pickup back.
     await user.click(screen.getByRole('button', { name: /^Undo/ }))
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({
         sections: [{ lines: ['G G G G'] }],
       }),
     )
-    // ✗ leaves it as it was.
     await user.click(within(time).getByRole('button', { name: 'Customize' }))
     const again = await screen.findByRole('dialog', { name: 'Customize time signature' })
     within(again).getByRole('spinbutton', { name: 'Beats' }).focus()
@@ -759,7 +688,6 @@ describe('the score editor', () => {
       'aria-pressed',
       'true',
     )
-    // Every clef the notation writes, by its sign's family (ADR 0114).
     const families = ['G clefs', 'C clefs', 'F clefs'].map(
       (name) => within(within(clef).getByRole('group', { name })).getAllByRole('button').length,
     )
@@ -802,7 +730,6 @@ describe('the score editor', () => {
         .getAllByRole('menuitemcheckbox')
         .map((item) => item.textContent),
     ).toEqual(['Intro', 'Verse', 'Chorus', 'Bridge', 'Ending'])
-    // Its own part ticked, as every choice menu ticks its own.
     expect(within(menu).getByRole('menuitemcheckbox', { name: 'Verse' })).toHaveAttribute(
       'aria-checked',
       'true',
@@ -820,7 +747,6 @@ describe('the score editor', () => {
       }),
     })
     const chorus = await screen.findByRole('button', { name: 'Chorus' })
-    // No heading over its lines: its name at its first bar, beside the line's number.
     expect(chorus.closest('[data-slot="bar-label"]')).toHaveTextContent(/^5 · Chorus$/)
     expect(screen.queryByRole('heading', { name: /Chorus/ })).not.toBeInTheDocument()
     await user.click(chorus)
@@ -858,7 +784,6 @@ describe('the score editor', () => {
     await user.keyboard('{Control>}k{/Control}')
     const field = await screen.findByRole('textbox', { name: 'Chord symbol' })
     await waitFor(() => expect(field).toHaveFocus())
-    // It holds the chord written there, chosen, so what is typed writes over it.
     expect(field).toHaveValue('G')
     expect(status()).toHaveTextContent('Chord symbol · Bar 1, beat 1 · G')
     await user.keyboard('Am7{Enter}')
@@ -867,27 +792,21 @@ describe('the score editor', () => {
         sections: [{ lines: ['Am7 G G G'] }],
       }),
     )
-    // On a beat: no chord starts there, so the field is empty.
     expect(status()).toHaveTextContent('Chord symbol · Bar 1, beat 2 · Am7')
     expect(field).toHaveValue('')
-    // A chord typed on a beat splits the bar; → at the text's end goes on too.
     await user.keyboard('D{ArrowRight}')
     expect(await screen.findByRole('button', { name: 'Bar 1: Am7 D' })).toBeInTheDocument()
     expect(status()).toHaveTextContent('Bar 1, beat 3')
-    // ← at its start goes back a beat, to the chord there.
     await user.keyboard('{ArrowLeft}')
     expect(status()).toHaveTextContent('Bar 1, beat 2')
     expect(field).toHaveValue('D')
-    // A symbol that cannot be read marks the field, writes nothing, and stays.
     await user.keyboard('Hm{Enter}')
     expect(field).toHaveAttribute('aria-invalid', 'true')
     expect(status()).toHaveTextContent('Bar 1, beat 2')
-    // Emptied, Enter takes the chord there off.
     await user.clear(field)
     expect(field).toHaveAttribute('aria-invalid', 'false')
     await user.keyboard('{Enter}')
     expect(await screen.findByRole('button', { name: 'Bar 1: Am7' })).toBeInTheDocument()
-    // Escape closes it, the caret back on the staff it came from.
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('textbox', { name: 'Chord symbol' })).not.toBeInTheDocument()
     expect(status()).toHaveTextContent(/^Upper staff · Bar 1, beat 3/)
@@ -903,14 +822,12 @@ describe('the score editor', () => {
       within(suggested)
         .getAllByRole('button')
         .map((each) => each.textContent)
-    // The key's chords, I to vii, then their sevenths.
     expect(offered()).toEqual([
       ...['G', 'Am', 'Bm', 'C', 'D', 'Em', 'F♯°'],
       ...['Gmaj7', 'Am7', 'Bm7', 'Cmaj7', 'D7', 'Em7', 'F♯m7♭5'],
     ])
     await user.keyboard('b')
     expect(offered()).toEqual(['Bm', 'Bm7'])
-    // A tap writes one, and the field goes on a beat, open.
     await user.click(within(suggested).getByRole('button', { name: 'Bm7' }))
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({
@@ -931,7 +848,6 @@ describe('the score editor', () => {
     expect(field).toHaveValue('')
     await user.type(field, 'Em{Enter}')
     expect(await screen.findByRole('button', { name: 'Bar 1: Em' })).toBeInTheDocument()
-    // A new song's eight bars, the first now Em.
     expect(songOf(piecesStore.getState())).toMatchObject({
       sections: [{ lines: ['Em _ _ _ _ _ _ _'] }],
     })
@@ -1007,23 +923,19 @@ describe('the score editor', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/^Melody · Bar 1/))
     const notes = await openCategory(user, 'Note')
     const tie = () => user.click(within(notes).getByRole('button', { name: 'Tie' }))
-    // Six whole notes tied: twenty-four beats, the longest a note is written (a bar of 12/2).
     for (const _ of [1, 2, 3, 4, 5]) await tie()
     await waitFor(() =>
       expect(piecesStore.getState().songs[0]?.staves?.[0]?.notes).not.toMatch(/^C4\/4 /),
     )
     const saved = songOf(piecesStore.getState())
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    // A seventh: twenty-eight beats, more than a song is written with.
     await tie()
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'This change couldn’t be saved. The score has been restored to its last saved version.',
     )
     expect(songOf(piecesStore.getState())).toEqual(saved)
-    // Undone, the music saves again and the notice goes.
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
-    // Closed, it stays away until a change cannot be saved again.
     await tie()
     await user.click(await screen.findByRole('button', { name: 'Close the notice' }))
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
@@ -1083,7 +995,6 @@ describe('the score editor', () => {
       'aria-pressed',
       'true',
     )
-    // What each mode does is in the ⓘ beside Input mode, never a line under the modes (ADR 0096).
     expect(notes).not.toHaveTextContent('pushes the notes after it')
     await user.click(within(notes).getByRole('button', { name: 'About Input mode' }))
     const modes = await screen.findByRole('dialog', { name: 'Input mode' })
@@ -1093,12 +1004,10 @@ describe('the score editor', () => {
     expect(modes).toHaveTextContent('Each new note overwrites the music at the caret.')
     await user.keyboard('{Escape}')
     await waitFor(() => expect(modes).not.toBeInTheDocument())
-    // The G taken back, Delete closes the gap it leaves.
     await user.keyboard('{ArrowLeft}{Backspace}')
     await waitFor(() => expect(songOf(piecesStore.getState())).toMatchObject(three))
     await user.click(within(modeKeys).getByRole('button', { name: 'Chord' }))
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/· Chord mode$/))
-    // Back on the sheet, I cycles on.
     act(() => (document.activeElement as HTMLElement | null)?.blur())
     await user.keyboard('i')
     expect(screen.getByRole('status')).not.toHaveTextContent('mode')
@@ -1123,7 +1032,6 @@ describe('the score editor', () => {
     const view = await openGear(user, /^Score view/)
     expect(within(view).queryByRole('radio', { name: 'Left' })).not.toBeInTheDocument()
     expect(within(view).queryByRole('switch', { name: 'Every tool' })).not.toBeInTheDocument()
-    // What is shown: the score's parts, each a switch row; the piano keys are the note band's.
     expect(within(view).getAllByRole('switch').length).toBeGreaterThan(0)
     expect(within(view).queryByRole('switch', { name: /keys/i })).not.toBeInTheDocument()
     expect(settingsStore.getState()).not.toHaveProperty('paletteSide')
@@ -1138,15 +1046,12 @@ describe('the score editor', () => {
       sizedAs(query)
       await renderApp('/edit/my-1', { storage: withSong() })
       await screen.findByRole('status')
-      // View and Transpose are the gear's, Play the bar's: nothing floats over the music's head or foot.
       expect(screen.queryByRole('toolbar', { name: 'Score tools' })).not.toBeInTheDocument()
       expect(
         screen.queryByRole('toolbar', { name: 'Playback and recording' }),
       ).not.toBeInTheDocument()
       expect(screen.queryByRole('toolbar', { name: 'Selection' })).not.toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /^Next note goes in/ })).not.toBeInTheDocument()
-      // The sheet prints the title, the page's one heading; it shows the caret, which the bar says
-      // for a screen reader.
       const sheet = screen.getByRole('region', { name: 'Score' })
       expect(within(sheet).getByRole('heading', { level: 1, name: 'Morning' })).not.toHaveClass(
         'sr-only',
@@ -1174,8 +1079,6 @@ describe('the score editor', () => {
           '[data-area="lead"] :is(button, a), [data-area="actions"] :is(button, a)',
         ),
       ]
-      // Close; Play · Edit in the middle; Undo, Redo and the gear at the end (EditorLaptop's);
-      // MIDI only with a keyboard connected.
       expect(bar.map((control) => control.getAttribute('aria-label'))).toEqual([
         'Close',
         'Undo',
@@ -1194,11 +1097,9 @@ describe('the score editor', () => {
     const user = userEvent.setup()
     await renderApp('/edit/my-1', { storage: withSong() })
     const gear = await openGear(user)
-    // No take yet: no Takes row.
     expect(within(gear).queryByRole('button', { name: /^Takes/ })).not.toBeInTheDocument()
     expect(within(gear).queryByRole('button', { name: 'Record a take' })).not.toBeInTheDocument()
     await user.keyboard('{Escape}')
-    // No MIDI keyboard yet: Record a take says what it needs (ADR 0096).
     await recordTake(user)
     expect(await screen.findByText('Recording requires a MIDI keyboard.')).toBeInTheDocument()
   })
@@ -1226,11 +1127,9 @@ describe('the score editor', () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
     const sheet = await openGear(user, /^Transpose/)
-    // Nothing to write until it moves.
     expect(within(sheet).getByRole('button', { name: 'Transpose' })).toBeDisabled()
     await user.click(within(sheet).getByRole('button', { name: 'Up a semitone' }))
     await user.click(within(sheet).getByRole('button', { name: 'Up a semitone' }))
-    // The Player's one control (ADR 0115): the key it lands in, how far, Reset.
     expect(sheet).toHaveTextContent('A major')
     expect(sheet).toHaveTextContent('+2 semitones')
     expect(within(sheet).getByRole('button', { name: 'Reset' })).toBeEnabled()
@@ -1238,7 +1137,6 @@ describe('the score editor', () => {
     expect(within(sheet).getByRole('switch', { name: 'Transpose chord symbols' })).toBeChecked()
     expect(within(sheet).getByRole('region', { name: 'Preview' })).toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Transpose' }))
-    // Written, the gear turns back to its first page.
     expect(await within(sheet).findByRole('heading', { name: 'Morning' })).toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Done' }))
     await waitFor(() =>
@@ -1286,9 +1184,7 @@ describe('the score editor', () => {
     const { piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
     await writeChord(user, 1, 'Em')
     await toChordRow(user)
-    // In the chord row the caret's bar is always there to copy: the selection's capsule floats.
     const row = await screen.findByRole('toolbar', { name: 'Selection' })
-    // Nothing copied yet: Paste is greyed (its tooltip saying so).
     expect(within(row).getByRole('button', { name: 'Paste' })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -1298,10 +1194,8 @@ describe('the score editor', () => {
     expect(songOf(piecesStore.getState())).toMatchObject({
       sections: [{ lines: ['Em Em G G G'] }],
     })
-    // No Add bar in the row: the palette's Bar adds one after the caret's (or before).
     expect(within(row).queryByRole('button', { name: /bar/i })).not.toBeInTheDocument()
     await tapIn(user, 'Bars', 'Add bar after')
-    // A bar added has no chord, as a notation app adds one (ADR 0114).
     expect(songOf(piecesStore.getState())).toMatchObject({
       sections: [{ lines: ['Em Em _ G G G'] }],
     })
@@ -1325,13 +1219,11 @@ describe('the score editor', () => {
         staves: [{ notes: 'B4/1 A4/1 G4/1 F#4/1 | B4/1 A4/1' }],
       }),
     )
-    // In the chord row the clip's notes have no place: Paste says so.
     await toChordRow(user)
     expect(within(row).getByRole('button', { name: 'Paste' })).toHaveAttribute(
       'aria-disabled',
       'true',
     )
-    // Cut takes the notes chosen and leaves their time as a rest.
     await user.keyboard('{Alt>}{ArrowDown}{/Alt}{Home}')
     await user.click(within(row).getByRole('button', { name: 'Cut' }))
     await waitFor(() =>
@@ -1390,14 +1282,11 @@ describe('the score editor', () => {
       'aria-pressed',
       'true',
     )
-    // At the end, only a place for the next note: nothing to mark. Every tool stays in place,
-    // greyed, its tooltip saying why (Flat's).
     await user.keyboard('{Meta>}{ArrowRight}{/Meta}')
     await user.keyboard('{End}')
     const waiting = await screen.findByRole('region', { name: 'Articulations' })
     const staccato = within(waiting).getByRole('button', { name: 'Staccato' })
     await waitFor(() => expect(staccato).toHaveAttribute('aria-disabled', 'true'))
-    // The pointer still rests on it from the click: it leaves, then comes back.
     await user.unhover(staccato)
     await user.hover(staccato)
     expect(await screen.findByText('Staccato: Select one or more notes first.')).toBeInTheDocument()
@@ -1414,24 +1303,19 @@ describe('the score editor', () => {
       expect(within(notes).getByRole('button', { name })).toBeInTheDocument()
     for (const name of ['Add note', 'Double dotted', 'Tuplets', 'Rest'])
       expect(within(notes).getByRole('button', { name })).toBeInTheDocument()
-    // At a rest nothing is chosen to tie, respell or give an accidental: those keys stay in place,
-    // greyed, as Flat's.
     for (const name of ['Tie', 'Sharp', 'Flat', 'Natural', 'Enharmonic spelling'])
       expect(within(notes).getByRole('button', { name })).toHaveAttribute('aria-disabled', 'true')
-    // The input modes, Flat's, a cell each, one always chosen (ADR 0114, R31-E).
     const mode = within(notes).getByRole('group', { name: 'Input mode' })
     expect(namesIn(mode)).toEqual(['Replace', 'Insert', 'Chord', 'Voice 2'])
     expect(within(mode).getByRole('button', { name: 'Replace' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
-    // Tuplets opens every tuplet, duplet to nonuplet (Flat's 3 ⌄), those the value takes none of greyed.
     await user.click(within(notes).getByRole('button', { name: 'Tuplets' }))
     const tuplets = await screen.findByRole('dialog', { name: 'Tuplets' })
     expect(within(tuplets).getAllByRole('button')).toHaveLength(8)
     expect(within(tuplets).getByRole('button', { name: 'Triplet' })).toBeEnabled()
     await user.keyboard('{Escape}')
-    // Pitch acts on the notes chosen alone: with none, its keys greyed, saying why.
     const pitch = await openCategory(user, 'Pitch and representation')
     const up = within(pitch).getByRole('button', { name: 'Semitone up' })
     expect(up).toHaveAttribute('aria-disabled', 'true')
@@ -1439,16 +1323,13 @@ describe('the score editor', () => {
     expect(
       await screen.findByText('Semitone up: Select one or more notes first.'),
     ).toBeInTheDocument()
-    // Delete is the note band's alone, never among the palette's keys.
     const band = within(palette).getByRole('group', { name: 'What the caret is on' })
     expect(within(palette).getAllByRole('button', { name: 'Delete' })).toEqual([
       within(band).getByRole('button', { name: 'Delete' }),
     ])
-    // A single staff takes a clef as the piano's staves do.
     const kinds = screen.getByRole('toolbar', { name: 'Palette categories' })
     expect(within(kinds).getByRole('button', { name: 'Clef' })).toBeInTheDocument()
     act(() => setPracticeToggle(settingsStore, 'fingerNumbers', true))
-    // A bar added has no chord, as a notation app adds one (ADR 0114).
     const bar = await tapIn(user, 'Bars', 'Add bar after')
     expect(songOf(piecesStore.getState())).toMatchObject({ sections: [{ lines: ['G _ G G G'] }] })
     await user.click(within(bar).getByRole('button', { name: 'Add bar before' }))
@@ -1457,7 +1338,6 @@ describe('the score editor', () => {
     })
     await user.keyboard('{Alt>}{ArrowDown}{ArrowDown}{/Alt}')
     expect(within(kinds).getByRole('button', { name: 'Clef' })).toBeInTheDocument()
-    // The chord row: Recent, the note values and what acts on bars are in the strip (R32-B).
     await user.keyboard('{Alt>}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{/Alt}')
     await waitFor(() =>
       expect(namesIn(kinds)).toEqual([
@@ -1473,7 +1353,6 @@ describe('the score editor', () => {
 
   it('types fingers over the note from Shift+F, a chord’s bottom up, Enter going on (ADR 0096)', async () => {
     const user = userEvent.setup()
-    // Where the palette is a panel (a laptop), the field stands where the fingers print.
     sizedAs('(min-width: 48rem)')
     const { piecesStore, settingsStore } = await renderApp('/edit/my-1', {
       storage: withSong({
@@ -1483,24 +1362,19 @@ describe('the score editor', () => {
     const status = () => screen.getByRole('status')
     const hands = () => songOf(piecesStore.getState())
     await waitFor(() => expect(status()).toHaveTextContent(/^Upper staff · Bar 1/))
-    // Typed where they print: nowhere while the View hides the finger numbers.
     await user.keyboard('{Shift>}F{/Shift}')
     expect(screen.queryByRole('textbox', { name: 'Fingering' })).not.toBeInTheDocument()
     act(() => setPracticeToggle(settingsStore, 'fingerNumbers', true))
     await user.keyboard('{Shift>}F{/Shift}')
     const field = await screen.findByRole('textbox', { name: 'Fingering' })
     await waitFor(() => expect(field).toHaveFocus())
-    // Over the upper staff's notes, where their fingers print.
     expect(field.closest('[data-side]')).toHaveAttribute('data-side', 'top')
-    // A phone's digits keyboard; the caret line says what it writes.
     expect(field).toHaveAttribute('inputmode', 'numeric')
     expect(status()).toHaveTextContent(/^Fingering · Upper staff · Bar 1/)
-    // Digits 1 to 5 and spaces alone: what else is typed is left out.
     await user.keyboard('1 3x 5{Enter}')
     await waitFor(() =>
       expect(hands()).toMatchObject({ hands: { rh: 'C4^1+E4^3+G4^5/4 | G4/4 | r/4 | r/4' } }),
     )
-    // Printed over the chord's notes.
     await waitFor(() =>
       expect(
         [...document.querySelectorAll('[data-slot="score"] g.fing')].map((g) =>
@@ -1508,19 +1382,16 @@ describe('the score editor', () => {
         ),
       ).toEqual(['1', '3', '5']),
     )
-    // On to the staff's next note.
     expect(status()).toHaveTextContent(/^Fingering · Upper staff · Bar 2/)
     await user.keyboard('4{Enter}')
     await waitFor(() =>
       expect(hands()).toMatchObject({ hands: { rh: 'C4^1+E4^3+G4^5/4 | G4^4/4 | r/4 | r/4' } }),
     )
-    // More fingers than notes mark it and write nothing.
     await user.keyboard('{Home}{ArrowLeft}')
     expect(field).toHaveValue('1 3 5')
     await user.keyboard('1 2 3 4{Enter}')
     expect(field).toHaveAttribute('aria-invalid', 'true')
     expect(status()).toHaveTextContent(/Bar 1/)
-    // Emptied, Enter takes the fingers off; Escape closes it.
     await user.clear(field)
     await user.keyboard('{Enter}{Escape}')
     await waitFor(() =>
@@ -1528,7 +1399,6 @@ describe('the score editor', () => {
     )
     expect(screen.queryByRole('textbox', { name: 'Fingering' })).not.toBeInTheDocument()
     expect(status()).toHaveTextContent(/^Upper staff · Bar 2/)
-    // Under the lower staff's notes, where theirs print.
     await user.keyboard('{Alt>}{ArrowDown}{/Alt}{Shift>}F{/Shift}')
     const under = await screen.findByRole('textbox', { name: 'Fingering' })
     expect(status()).toHaveTextContent(/^Fingering · Lower staff · Bar 2/)
@@ -1555,15 +1425,12 @@ describe('the score editor', () => {
     await waitFor(() =>
       expect(screen.getByRole('status')).toHaveTextContent(/^Upper staff · Bar 1/),
     )
-    // Alt ↑ chooses the chord's top note, G.
     await user.keyboard('{Alt>}{ArrowUp}{/Alt}')
     const fingering = await openCategory(user, 'Articulations')
-    // Not drawn while the View hides the finger numbers (R32-B).
     expect(within(fingering).queryByRole('button', { name: 'Fingering' })).not.toBeInTheDocument()
     act(() => setPracticeToggle(settingsStore, 'fingerNumbers', true))
     await user.click(within(fingering).getByRole('button', { name: 'Fingering' }))
     expect(await screen.findByRole('textbox', { name: 'Fingering' })).toHaveValue('')
-    // Leaving it keeps what it holds.
     await user.keyboard('5{Escape}')
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({
@@ -1585,7 +1452,6 @@ describe('the score editor', () => {
     const natural = within(notes).getByRole('button', { name: 'Natural' })
     expect(flat).toHaveAttribute('aria-pressed', 'true')
     expect(natural).toHaveAttribute('aria-pressed', 'false')
-    // ♭ again: off, the note as the key spells E.
     await user.click(flat)
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({
@@ -1640,13 +1506,11 @@ describe('the score editor', () => {
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({ staves: [{ notes: 'C4/1[app:D4]' }] }),
     )
-    // Chosen as it is put there: ↑ moves it, its note stays.
     await user.keyboard('{ArrowUp}')
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({ staves: [{ notes: 'C4/1[app:E4]' }] }),
     )
     expect(screen.getByRole('status')).toHaveTextContent(/grace note E4/)
-    // The acciaccatura's key makes it slashed, its pitch kept; Escape goes back to its note.
     await tapIn(user, 'Pitch and representation', 'Acciaccatura')
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({ staves: [{ notes: 'C4/1[gr:E4]' }] }),
@@ -1672,7 +1536,6 @@ describe('the score editor', () => {
     expect(within(character).getByRole('button', { name: 'Con brio' })).toHaveAccessibleDescription(
       'With spirit',
     )
-    // The tempo words are Measure's, as Flat's (R32-C).
     expect(within(text).queryByRole('group', { name: 'Tempo changes' })).not.toBeInTheDocument()
     const measure = await openCategory(user, 'Bars')
     const tempo = within(measure).getByRole('group', { name: 'Tempo changes' })
@@ -1717,14 +1580,12 @@ describe('the score editor', () => {
   it('plays the song from the caret’s bar, and Stop stops it', async () => {
     const user = userEvent.setup()
     const { audio } = await renderApp('/edit/my-1', { storage: withSong() })
-    // The caret in bar 3: a tap there, its chord-symbol field closed.
     await user.click(await screen.findByRole('button', { name: 'Bar 3: G' }))
     await user.keyboard('{Escape}')
     await user.click(screen.getByRole('button', { name: 'Play from here' }))
     const ends = (audio.played.at(-1)?.sounds ?? []).map((sound) =>
       sound.kind === 'note' ? sound.at + sound.duration : sound.at,
     )
-    // Bars 3 and 4 at 90 a minute: eight beats of 2/3 of a second.
     expect(Math.max(...ends)).toBeCloseTo(16 / 3, 0)
     await user.click(screen.getByRole('button', { name: 'Stop' }))
     expect(screen.getByRole('button', { name: 'Play from here' })).toBeInTheDocument()
@@ -1736,7 +1597,6 @@ describe('the score editor', () => {
       const user = userEvent.setup()
       const { audio, settingsStore } = await renderApp('/edit/my-1', { storage: withSong() })
       act(() => setScoreView(settingsStore, { layout }))
-      // The caret in bar 3's chord row: a tap there, its chord-symbol field closed.
       await chordFieldAt(user, 3)
       await user.keyboard('{Escape}')
       const said = screen.getByRole('status').textContent
@@ -1748,11 +1608,9 @@ describe('the score editor', () => {
         return line
       })
       const standing = Number.parseFloat(playhead.style.left)
-      // Half a beat in, the music has moved on: so has the playhead, every frame.
       const started = audio.played.at(-1)?.at ?? 0
       act(() => audio.setNow(started + 1 / 3))
       await waitFor(() => expect(Number.parseFloat(playhead.style.left)).toBeGreaterThan(standing))
-      // The caret where it was, its line saying so, a line on its staff; the playhead gone with Stop.
       expect(screen.getByRole('status').textContent).toBe(said)
       expect(document.querySelector('[data-slot="caret"]')).toHaveAttribute('data-mark', 'line')
       await user.click(screen.getByRole('button', { name: 'Stop' }))
@@ -1763,7 +1621,6 @@ describe('the score editor', () => {
   it('plays a written left hand in the Player, in any key', async () => {
     const user = userEvent.setup()
     const storage = createMemoryStorage()
-    // C3 over G: a note the pattern never plays there.
     const song = { ...SONG, hands: { lh: 'C3/4 | - | - | -' } }
     storage.setItem(
       PIECES_STORAGE_KEY,
@@ -1815,10 +1672,8 @@ describe('the score editor', () => {
     const { piecesStore } = await renderApp('/edit/amazing', { storage })
     await writeChord(user, 1, 'Em')
     await waitFor(() =>
-      // Its pickup written out, then the bars as the learner wrote them.
       expect(piecesStore.getState().versions.amazing?.sections[0]?.lines[0]).toBe('_@1 Em G7 C G'),
     )
-    // The sheet prints only what the learner wrote: the song's page says it is their version (ADR 0096).
     expect(screen.queryByText('Your version')).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     await waitFor(() => expect(piecesStore.getState().versions).toEqual({}))
@@ -1834,7 +1689,6 @@ describe('the score editor', () => {
     await user.click(within(sheet).getByRole('button', { name: 'О, благодать' }))
     const credits = await screen.findByRole('dialog')
     const field = within(credits).getByRole('textbox', { name: 'Название' })
-    // The same title again is no title of the learner's own: no version.
     await user.click(field)
     await user.keyboard('{Enter}')
     expect(piecesStore.getState().versions).toEqual({})
@@ -1845,9 +1699,7 @@ describe('the score editor', () => {
     )
     await user.click(within(credits).getByRole('button', { name: 'Готово' }))
     expect(within(sheet).getByRole('heading', { level: 1, name: 'Благодать' })).toBeInTheDocument()
-    // Only the title the learner wrote: no "Your version" printed under it (ADR 0096).
     expect(screen.queryByText('Ваша версия')).toBeNull()
-    // Undone, the catalog's title, and no version.
     await user.click(screen.getByRole('button', { name: 'Отменить' }))
     await waitFor(() => expect(piecesStore.getState().versions).toEqual({}))
     expect(
@@ -1883,9 +1735,7 @@ describe('the score editor', () => {
       storage: withSong({ staves: [{ name: 'Voice', notes: EMPTY_TUNE }] }),
     })
     const view = await openGear(user, /^Score view/)
-    // The score alone: no tiles of the Player's views, no view's heading, no Every view.
     expect(within(view).queryByRole('radiogroup', { name: 'Show the music as' })).toBeNull()
-    // On a phone held upright the layout is chosen here, the sheet's foot left to the music (R34).
     expect(within(view).getByRole('radiogroup', { name: 'Layout' })).toBeInTheDocument()
     expect(document.querySelector('[data-slot="sheet-pill"]')).toBeNull()
     expect(
@@ -1893,10 +1743,6 @@ describe('the score editor', () => {
         .getAllByRole('group')
         .map((group) => group.getAttribute('aria-label')),
     ).toEqual(['Show'])
-    // Nothing in it twice: the palette folds by its own handle, and stands at the sheet's right.
-    // What the sheet prints, the fingers too: the fingering field types them there (ADR 0096).
-    // A switch row for what it prints: the editor writes every staff, none hidden (A35); the piano
-    // keys are the note band's (R32-B), never a row here.
     const shown = within(view).getByRole('group', { name: 'Show' })
     const names = ['Chord symbols', 'Lyrics', 'Finger numbers']
     const rows = within(shown).getAllByRole('switch')
@@ -1938,7 +1784,6 @@ describe('the score editor', () => {
     expect(settingsStore.getState().scoreView.chordNames).toBe(false)
     await waitFor(() => expect(chordNames()).not.toContain(true))
     await user.keyboard('{Escape}')
-    // Up from the top staff in sight there is no row to write: the caret stays.
     await user.keyboard('{Alt>}{ArrowUp}{/Alt}')
     expect(screen.getByRole('status')).toHaveTextContent(/^Melody · Bar 1/)
   })
@@ -1953,40 +1798,33 @@ describe('the score editor', () => {
 })
 
 describe('the score editor’s takes', () => {
-  // At 90 a beat lasts two thirds of a second; the take starts a 4/4 count-in after just now (0.1 s).
   const BEAT = 60 / 90
   const DOWNBEAT = 0.1 + 4 * BEAT
 
   type App = Awaited<ReturnType<typeof renderApp>>
 
-  /** A MIDI keyboard connected, as one the learner allowed before is found as the app opens. */
   const connect = (keyboard: App['midi']) =>
     act(() => keyboard.setStatus({ state: 'connected', devices: ['Keyboard'] }))
 
-  /** Records from the gear's Record a take, which counts in at once with a MIDI keyboard (ADR 0096). */
   async function startTake(user: ReturnType<typeof userEvent.setup>, keyboard: App['midi']) {
     connect(keyboard)
     await recordTake(user)
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Count-in'))
   }
 
-  /** One of a take's actions, from its row's menu. */
   async function takeAction(
     user: ReturnType<typeof userEvent.setup>,
     row: HTMLElement,
     name: string,
   ) {
     await user.click(within(row).getByRole('button', { name: 'Take actions' }))
-    // The menu named by the take it acts on.
     const menu = await screen.findByRole('menu')
     await user.click(within(menu).getByRole('menuitem', { name }))
   }
 
-  /** Plays a G major arpeggio over a held G2, a beat a note, from the downbeat. */
   function playArpeggio(audio: App['audio'], keyboard: App['midi']) {
     const at = (beats: number) => act(() => audio.setNow(DOWNBEAT + beats * BEAT))
     at(0.03)
-    // The bass first: two presses in one step may fall a moment apart on the clock.
     act(() => {
       keyboard.press(midi(43), { velocity: 70 })
       keyboard.press(midi(67), { velocity: 90 })
@@ -2020,7 +1858,6 @@ describe('the score editor’s takes', () => {
       storage: withSong({ hands: SILENT_HANDS }),
     })
     await startTake(user, keyboard)
-    // No sheet first: the count-in sounds, the recording strip in the dock's place.
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(
       audio.played
@@ -2031,11 +1868,9 @@ describe('the score editor’s takes', () => {
     playArpeggio(audio, keyboard)
     expect(await screen.findByText('Bar 1 · 0:02')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Stop' }))
-    // The keys played wrote nothing at the caret while the take recorded.
     expect(songOf(piecesStore.getState())).toEqual({ ...SONG, hands: SILENT_HANDS })
     expect(takesStore.getState().takes).toMatchObject([{ fromBar: 1 }])
 
-    // The take just kept opens to be reviewed (A40); Back, the takes.
     const review = await screen.findByRole('region', { name: 'Review your recording' })
     await user.click(within(review).getByRole('button', { name: 'Back' }))
     const sheet = await screen.findByRole('region', { name: 'Takes' })
@@ -2080,7 +1915,6 @@ describe('the score editor’s takes', () => {
     await recordTake(user)
     const record = await screen.findByRole('dialog', { name: 'Record a take' })
     expect(within(record).getByText('This browser can’t connect a MIDI keyboard.')).toBeVisible()
-    // Its Back and Done alone.
     expect(namesIn(record)).toEqual(['Back', 'Done'])
   })
 
@@ -2098,10 +1932,8 @@ describe('the score editor’s takes', () => {
     act(() =>
       settingsStore.setState((state) => ({ recorder: { ...state.recorder, click: false } })),
     )
-    // The rest of the count-in still counts; nothing clicks after it.
     expect(audio.played.at(-1)?.sounds.map((sound) => sound.at)).toEqual([BEAT, 2 * BEAT, 3 * BEAT])
     act(() => settingsStore.setState((state) => ({ recorder: { ...state.recorder, tune: true } })))
-    // The tune comes in under the take from its downbeat.
     expect(audio.played.at(-1)?.at).toBeCloseTo(DOWNBEAT)
   })
 
@@ -2121,7 +1953,6 @@ describe('the score editor’s takes', () => {
 
     await startTake(user, keyboard)
     act(() => audio.setNow(audio.now() + 0.1 + 4 * BEAT + 0.5))
-    // Space stops a take, as Escape does.
     await user.keyboard(' ')
     const sheet = await screen.findByRole('region', { name: 'Takes' })
     expect(within(sheet).getByText('No notes were played.')).toBeInTheDocument()
@@ -2169,7 +2000,6 @@ describe('the score editor’s takes', () => {
     expect(saved[0]).toMatch(/^Morning \d{4}-\d\d-\d\d \d\d\.\d\d\.mid$/)
     expect(files[0]?.type).toBe('audio/midi')
 
-    // Delete is at once, Undo in its toast (a loss that can be undone).
     await takeAction(user, row, 'Delete')
     expect(await within(sheet).findByText('No takes yet')).toBeInTheDocument()
     expect(takesStore.getState().takes).toEqual([])
@@ -2206,18 +2036,15 @@ describe('the score editor’s takes', () => {
     } = await renderApp('/edit/my-1', {
       storage: withSong(),
     })
-    // No takes yet: no Takes row in the gear.
     const gear = await openGear(user)
     expect(within(gear).queryByRole('button', { name: /^Takes/ })).not.toBeInTheDocument()
     await user.click(within(gear).getByRole('button', { name: 'Done' }))
-    // While the song plays, Record a take waits for Stop.
     await user.click(screen.getByRole('button', { name: 'Play from here' }))
     expect(screen.getByRole('button', { name: 'Record a take' })).toBeDisabled()
     await user.click(screen.getByRole('button', { name: 'Stop' }))
     connect(keyboard)
     await recordTake(user)
 
-    // While the take records, the tools that change the song wait for Stop.
     expect(screen.getByRole('button', { name: 'Play from here' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Score settings' })).toBeDisabled()
@@ -2231,7 +2058,6 @@ describe('the score editor’s takes', () => {
     await waitFor(() => expect(form).not.toBeInTheDocument())
     expect(router.state.location.search).toEqual({})
 
-    // The song has a take now: its takes open from the gear's Takes.
     await user.click(within(await openGear(user)).getByRole('button', { name: /^Takes/ }))
     expect(await screen.findByRole('region', { name: 'Takes' })).toBeInTheDocument()
     expect(router.state.location.search).toEqual({ takes: true })
@@ -2242,13 +2068,11 @@ describe('the score editor’s takes', () => {
     const { router, midi: keyboard } = await renderApp('/songs')
     connect(keyboard)
     await user.click(await screen.findByRole('button', { name: 'New' }))
-    // Record, the + menu's own way in: the same sheet, made to be played in.
     await user.click(await screen.findByRole('button', { name: 'Record' }))
     const sheet = await screen.findByRole('dialog', { name: 'Record' })
     await user.click(within(sheet).getByRole('button', { name: 'Start recording' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/edit/my-1'))
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Count-in'))
-    // Record is pressed once: the URL says nothing of it any more.
     expect(router.state.location.search).toEqual({})
   })
 
@@ -2256,7 +2080,6 @@ describe('the score editor’s takes', () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/songs')
     await user.click(await screen.findByRole('button', { name: 'New' }))
-    // Record, the + menu's own way in: the same sheet, made to be played in.
     await user.click(await screen.findByRole('button', { name: 'Record' }))
     const sheet = await screen.findByRole('dialog', { name: 'Record' })
     await user.click(within(sheet).getByRole('button', { name: 'Start recording' }))
@@ -2282,18 +2105,15 @@ describe('the words under the tune (ADR 0097)', () => {
     const field = await screen.findByRole('textbox', { name: 'Syllable' })
     await waitFor(() => expect(field).toHaveFocus())
     expect(screen.getByRole('status')).toHaveTextContent(/^Lyrics · Verse 1 · Bar 1/)
-    // Its place is the sheet's: under the note on the tune's staff.
     const place = document.querySelector('[data-slot="field-anchor"]')
     expect(place?.closest('[data-slot="sheet-line"]')).not.toBeNull()
     await user.keyboard('A-')
-    // The dash saves the syllable and moves on to the next note of the tune.
     await waitFor(() => expect(piecesStore.getState().songs[0]?.lyrics).toEqual(['A-']))
     expect(screen.getByRole('status')).toHaveTextContent(/Bar 2/)
     const next = screen.getByRole('textbox', { name: 'Syllable' })
     await user.type(next, 'men ')
     await waitFor(() => expect(piecesStore.getState().songs[0]?.lyrics).toEqual(['A- men']))
     expect(screen.getByRole('status')).toHaveTextContent(/Bar 3/)
-    // ↓ starts the second verse; ↑ comes back to the first, whose syllable the field shows.
     await user.keyboard('{ArrowDown}')
     expect(screen.getByRole('status')).toHaveTextContent(/^Lyrics · Verse 2/)
     await user.type(screen.getByRole('textbox', { name: 'Syllable' }), 'la{ArrowUp}')
@@ -2306,7 +2126,6 @@ describe('the words under the tune (ADR 0097)', () => {
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('textbox', { name: 'Syllable' })).not.toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent(/^Melody · Bar 2/)
-    // The verse is engraved under the tune.
     await waitFor(() => expect(document.querySelectorAll('.syl').length).toBeGreaterThan(0))
   })
 
@@ -2337,7 +2156,6 @@ describe('the words under the tune (ADR 0097)', () => {
     await renderApp('/edit/my-1', { storage: withSong({ hands: SILENT_HANDS }) })
     await toChordRow(user)
     expect(screen.getByRole('status')).toHaveTextContent(/^Chord symbols · Bar 1/)
-    // The chord row writes no words: Text is not in its strip.
     const kinds = await screen.findByRole('toolbar', { name: 'Palette categories' })
     expect(within(kinds).queryByRole('button', { name: 'Text' })).not.toBeInTheDocument()
     await user.keyboard('{Alt>}{ArrowDown}{ArrowDown}{/Alt}')
@@ -2366,7 +2184,6 @@ describe('the words under the tune (ADR 0097)', () => {
       lyrics: ['A- men'],
       lyricsOn: 'rh',
     })
-    // On the staff added the Lyrics key is left out: the words stay on the upper staff (R32-B).
     expect(screen.getByRole('status')).toHaveTextContent(/^Melody/)
     const section = await screen.findByRole('region', { name: 'Text' })
     expect(within(section).queryByRole('button', { name: 'Lyrics' })).not.toBeInTheDocument()

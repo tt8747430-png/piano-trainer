@@ -10,7 +10,6 @@ import { ServicesProvider } from '@/shared/lib/services'
 import { TakeRoll } from './TakeRoll'
 import { createFakeArranger } from '@/shared/api/midi'
 
-/** At 120 in 4/4: four bars of 2000 ms, recorded from bar 5. */
 const TAKE: Take = {
   id: 'take-1',
   pieceId: 'bz1',

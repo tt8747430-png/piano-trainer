@@ -9,7 +9,6 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 
-/** The twelve roots as the boards spell them (`ROOTS`): C, C♯, D, E♭, E, F, F♯, G, A♭, A, B♭, B. */
 const ROOTS: readonly SpelledNote[] = [
   note('C'),
   note('C', 1),
@@ -25,13 +24,6 @@ const ROOTS: readonly SpelledNote[] = [
   note('B'),
 ]
 
-/**
- * A run's Root in its Setup (the kit's `ROOTGRID`): all twelve roots in sight, two even tracks of six
- * 8 apart, each the segmented fill 3 in and 2 apart, 14 round, a root 44 tall in 18px, the chosen on
- * the sheet in bold. The root chosen reads on its cell by its sound, whichever way it is spelled.
- * Picking a key (`keyOf`), each cell is named as that key is (D♭ major, C♯ minor), as the key reads
- * wherever it is shown.
- */
 export function RootGrid({
   label,
   value,
@@ -41,7 +33,6 @@ export function RootGrid({
   label: string
   value: SpelledNote
   onChange: (root: SpelledNote) => void
-  /** The grid picks a key in this mode: its cells take the key's own names. */
   keyOf?: 'major' | 'minor'
 }) {
   const roots =

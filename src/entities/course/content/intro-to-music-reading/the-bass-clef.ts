@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** The bass clef: its F, the notes on the staff from G2 to A3, and middle C between the staves. */
 const theBassClef: Lesson = {
   id: 'the-bass-clef',
   title: { en: 'The bass clef', ru: 'Басовый ключ' },

@@ -11,7 +11,6 @@ import {
 } from './mastery'
 import { EMPTY_PROGRESS, type Answer, type ProgressState } from './types'
 
-/** Answers from a string: 1 right, 0 wrong, oldest first. */
 const answers = (pattern: string): Answer[] =>
   [...pattern].map((c, i) => ({
     correct: c === '1',

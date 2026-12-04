@@ -1,7 +1,6 @@
 import type { Lesson } from '@/entities/lesson'
 import { note } from '@/shared/lib/music'
 
-/** Reading drill: every note of the course's positions mixed, the treble staff and the bass in turn. */
 const practiceOne: Lesson = {
   id: 'practice-one',
   title: { en: 'Practice and repetition 1', ru: 'Практика и повторение 1' },

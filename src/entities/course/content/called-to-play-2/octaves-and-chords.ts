@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play, level 2, lesson 2, «Октавы и аккорды»: octaves up the scale and by the chord, and chords that step. */
 const octavesAndChords: Lesson = {
   id: 'octaves-and-chords',
   title: { en: 'Octaves and chords', ru: 'Октавы и аккорды' },

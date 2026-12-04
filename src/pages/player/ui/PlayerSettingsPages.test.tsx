@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 import { setMetronome } from '@/features/set-preference'
 
-/** Opens the Player's gear at one of its pages, by its row's name (R32: the gear is their home). */
 async function openPage(user: ReturnType<typeof userEvent.setup>, row: RegExp) {
   await user.click(await screen.findByRole('button', { name: 'Player settings' }))
   const sheet = await screen.findByRole('dialog', { name: 'Player settings' })
@@ -16,14 +15,12 @@ describe('the Player’s settings, its gear their one home (B7, R32)', () => {
   it('sets how the Player always plays: the count-in, and the other hand’s look', async () => {
     const user = userEvent.setup()
     const { settingsStore } = await renderApp('/play/bz5')
-    // The foot's Practice: its Metronome is the count-in's home (Off · Count-in · On).
     await user.click(await screen.findByRole('button', { name: /^Practice:/ }))
     const practice = await screen.findByRole('dialog', { name: 'Practice' })
     const metronome = within(practice).getByRole('radiogroup', { name: 'Metronome' })
     await user.click(within(metronome).getByRole('radio', { name: 'Off' }))
     expect(settingsStore.getState().playback).toMatchObject({ countdown: 'none' })
     await user.keyboard('{Escape}')
-    // The foot's Parts (R36): how the hand not practised shows.
     await user.click(screen.getByRole('button', { name: /^Parts:/ }))
     const parts = await screen.findByRole('dialog', { name: 'Parts' })
     await user.click(within(parts).getByRole('switch', { name: 'Left hand: you play it' }))
@@ -72,7 +69,6 @@ describe('the Player as its settings say (B7, A27)', () => {
         '#ped-0',
       ),
     )
-    // The score's pedal is down at the cursor, yet nothing plays: no pedal hangs.
     expect(audio.played).toEqual([])
   })
 })

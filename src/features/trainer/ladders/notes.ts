@@ -10,9 +10,6 @@ import {
 } from '@/shared/lib/music'
 import type { ReadNote } from '../draw'
 
-// The notes ladder: fifteen levels from three anchors to every key. A note at or above
-// middle C is read on the treble staff, one below it on the bass, unless the level says otherwise.
-
 const read = (text: string, clef?: ReadNote['clef']): ReadNote => {
   const parsed = parseNoteInOctave(text)
   if (!parsed) throw new RangeError(`${text} is not a note`)
@@ -27,10 +24,6 @@ const notes = (texts: string, clef?: ReadNote['clef']) =>
 
 const WHITE = new Set([0, 2, 4, 5, 7, 9, 11])
 
-/**
- * Every key from `from` to `to`: the white keys, and with accidentals each black key both ways
- * (C♯ and D♭), on the staff its range reads it on.
- */
 export function rangeNotes(from: Midi, to: Midi, accidentals: boolean): ReadNote[] {
   const all: ReadNote[] = []
   for (let key = from; key <= to; key++) {
@@ -69,7 +62,6 @@ type NoteLevel = (typeof NOTE_LEVELS)[number]
 
 const key = (text: string): Midi => read(text).key
 
-/** Each level's notes. */
 export function noteLevel(level: NoteLevel): ReadNote[] {
   switch (level) {
     case 'anchors':
@@ -110,5 +102,4 @@ export function noteLevel(level: NoteLevel): ReadNote[] {
   }
 }
 
-/** Custom's range: middle C's octave unless the learner moves it. */
 export const NOTE_RANGE = { from: midi(MIDDLE_C), to: midi(MIDDLE_C + 12) } as const

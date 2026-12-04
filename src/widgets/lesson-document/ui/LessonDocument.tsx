@@ -25,10 +25,6 @@ import './document.css'
 
 type Words = ReturnType<typeof i18n.getFixedT<'learn'>>
 
-/**
- * What an empty line says, in the language written: what its words are for; an empty line of text
- * only where the caret is (Notion's), how to put something there.
- */
 function placeholderOf(type: string, parent: string, current: boolean, words: Words): string {
   if (parent === DOC.step) return words('edit.doc.placeholder.step')
   switch (type) {
@@ -49,20 +45,12 @@ function placeholderOf(type: string, parent: string, current: boolean, words: Wo
   }
 }
 
-/**
- * The lesson as one document, written in one language where it reads (round 21, Obsidian's Live
- * Preview): its title and summary, each section's heading, its words, steps and notes typed in place,
- * its examples drawn as the lesson shows them, each with its fields; a toolbar, a `/` menu, blocks
- * dragged by their handle or moved with Alt+↑/↓; TipTap's undo. Each change goes to `onChange` as
- * the lesson it writes, the other language as it was.
- */
 export function LessonDocument({
   initial,
   locale,
   onChange,
 }: {
   initial: Lesson
-  /** The language written: the document opens anew on another. */
   locale: Locale
   onChange: (lesson: Lesson) => void
 }) {
@@ -82,11 +70,6 @@ export function LessonDocument({
   )
 }
 
-/**
- * A page's About as the lesson's document (R29 B9): its sections' headings, blocks and takeaways,
- * with no title or summary, written in place with the lesson editor's toolbar, `/` menu and handles;
- * each block's ⋯ › Style its look. Each change goes to `onChange` as the About it writes.
- */
 export function AboutDocument({
   initial,
   locale,
@@ -94,9 +77,7 @@ export function AboutDocument({
   onChange,
 }: {
   initial: About
-  /** The language written: the document opens anew on another. */
   locale: Locale
-  /** The document's name: "About this course". */
   label: string
   onChange: (about: About) => void
 }) {
@@ -111,7 +92,6 @@ export function AboutDocument({
   )
 }
 
-/** The document itself: TipTap over `content`, its toolbar, gutter, bubble, `/` menu and Style sheet. */
 function BlocksDocument({
   content,
   locale,
@@ -128,7 +108,6 @@ function BlocksDocument({
   const words = i18n.getFixedT(locale, 'learn')
   const slashKeys = useRef<SlashKeys | null>(null)
   const frame = useRef<HTMLDivElement>(null)
-  // The block whose look the Style sheet edits, by its index in the document.
   const [styling, setStyling] = useState<number | null>(null)
   const editor = useEditor({
     extensions: docExtensions({
@@ -141,11 +120,9 @@ function BlocksDocument({
           placeholder: ({ editor: each, node, pos, hasAnchor }) =>
             placeholderOf(
               node.type.name,
-              // Drawn for the state to come, the editor's may be shorter.
               pos <= each.state.doc.content.size
                 ? each.state.doc.resolve(pos).parent.type.name
                 : 'doc',
-              // An empty About's one line says what to do, caret or not.
               hasAnchor || each.state.doc.childCount === 1,
               words,
             ),
@@ -180,13 +157,6 @@ function BlocksDocument({
   )
 }
 
-/**
- * Where the formatting toolbar stands (round 26, as Flat's and Notion's): a raised capsule floating at
- * the foot, over the tab bar; with the phone's keyboard up, a bar flush on the keyboard's top edge,
- * followed as iOS pans the page under it (never where the layout viewport's foot was, mid-page). A
- * field of the document's own (an example's notes, a link) typed in has the keyboard alone: the
- * toolbar formats the document's text, so it steps aside.
- */
 function ToolbarDock({
   editorDom,
   children,
@@ -222,7 +192,6 @@ function ToolbarDock({
       </div>
     )
   return (
-    // The capsule floats as the score editor's palette does (round 24), over the tab bar.
     <div
       className={cn(
         'pointer-events-none fixed inset-x-0 bottom-[calc(var(--nav-bar)+0.5rem)] z-30 flex justify-center px-2',

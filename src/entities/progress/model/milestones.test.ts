@@ -19,7 +19,6 @@ describe('milestones', () => {
       'first-recording': '2026-11-03',
       'first-published': '2026-11-03',
     })
-    // Reached again on a later day: the first day stands, and nothing is written.
     expect(withEarned(first, figures, '2026-11-04')).toBe(first)
   })
 

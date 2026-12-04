@@ -3,15 +3,9 @@ import { isPiece, type Entry } from '@/entities/piece'
 import { cn } from '@/shared/lib'
 import { incipitSteps } from '../model/incipit'
 
-/** The little staff's lines, top down, in the 44-unit square: 4.5 apart round its middle at 22. */
 const LINES = [13, 17.5, 22, 26.5, 31]
-/** A step of the staff, a line to the next space. */
 const STEP = 2.25
 
-/**
- * A song's first notes' heads on a printed staff, a page in both themes (the boards' INCIPIT): the
- * picture of a song's row and of the songs in a playlist's cover. Hidden from a screen reader.
- */
 export function IncipitStaff({
   entry,
   className,
@@ -19,7 +13,6 @@ export function IncipitStaff({
 }: {
   entry: Entry
   className?: string
-  /** The row's tile slot, which a row sizes (`SongRow`). */
   slot?: string
 }) {
   const steps = useMemo(() => (isPiece(entry) ? incipitSteps(entry) : []), [entry])

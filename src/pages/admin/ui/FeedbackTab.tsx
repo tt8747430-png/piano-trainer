@@ -8,11 +8,6 @@ import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
 import { SettingsGroup } from '@/shared/ui'
 
-/**
- * Administration › Feedback (R32): what learners wrote in Settings › Report a problem, apart from the
- * Error log, the newest first, one card as the Admin board's: the day it came, then the text in full.
- * Anonymous, as sent.
- */
 export function FeedbackTab() {
   const { t } = useTranslation('admin')
   const locale = useLocale()

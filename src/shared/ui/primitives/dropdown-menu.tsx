@@ -25,7 +25,6 @@ function DropdownMenuContent({
   ...props
 }: MenuPrimitive.Popup.Props &
   Pick<MenuPrimitive.Positioner.Props, 'align' | 'alignOffset' | 'side' | 'sideOffset'>) {
-  // Clear of the notch, the status bar and the home indicator (R36).
   const padding = useLayerPadding()
   return (
     <MenuPrimitive.Portal>

@@ -13,16 +13,8 @@ import {
 } from '@/shared/lib/music'
 import { toneMark, type ShownKeys } from '@/shared/ui'
 
-/** A pitch class's key nearest middle C: from the F♯ below to the F above. */
 const nearMiddleC = (pc: PitchClass): Midi => midi(MIDDLE_C + (pc > 5 ? pc - 12 : pc))
 
-/**
- * A chord symbol from a lesson on the keys, each chord tone marked by role and degree. A chord is
- * placed as the Chords explorer places it (root position from middle C); over a bass that is one of
- * its tones, in that inversion, stacked from the bass nearest middle C, as the lessons teach it (C/E
- * is E G C; from C E G the nearest F/C is C F A); over any other bass, in root position with the
- * bass in the octave below.
- */
 export function placeExample(symbol: string): ShownKeys {
   const chord = parseChordSymbol(symbol)
   const tones = spellChord(chord.root, chord.quality)
@@ -34,7 +26,6 @@ export function placeExample(symbol: string): ShownKeys {
   const rh = placed.map((key) => ({ tone: key.tone, midi: midi(key.midi + shift) }))
   const { keys, marks } = chordShown(rh)
   if (!bass || inversion >= 0) return { keys, marks }
-  // A bass no tone of the chord: named by itself, as a key of no role in it.
   const below = midi(MIDDLE_C - 12 + pitchClassOf(bass))
   return {
     keys: [below, ...keys],
@@ -42,15 +33,9 @@ export function placeExample(symbol: string): ShownKeys {
   }
 }
 
-/**
- * Whether a lesson's row of chords is played as a progression, voice-led: two or more chords on two
- * or more roots, unless the lesson sets them apart; a chord alone, or one root's chords (C Cm C° C+),
- * shows each shape in root position.
- */
 export const isProgressionRow = (symbols: readonly string[], apart = false): boolean =>
   !apart && new Set(symbols.map((symbol) => pitchClassOf(parseChordSymbol(symbol).root))).size > 1
 
-/** A chord symbol voiced close under a melody note it holds, the note on top by its degree. */
 export function placeUnder(symbol: string, melody: SpelledNote): ShownKeys {
   const chord = parseChordSymbol(symbol)
   const tones = spellChord(chord.root, chord.quality)

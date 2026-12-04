@@ -16,14 +16,6 @@ import { BadgesPreview } from './BadgesPreview'
 import { HistoryPreview } from './HistoryPreview'
 import { WeekCard } from './WeekCard'
 
-/**
- * The Profile (the Profile boards, r50): the learner's name in its bar with the bell and the gear in
- * one glass; their picture, name and handle, and three tiles; then the week, Practice history, Badges
- * and Achievements, each under its own heading. A phone reads them in one column; a laptop in rows
- * that meet: the learner beside the tiles, the week beside the badges, the history beside the
- * achievements, each pair's boxes stretched to one bottom edge. A guest sees the device's figures and
- * Sign in; while the server's profile is read, its lines are grey.
- */
 export function ProfilePage() {
   const { t } = useTranslation(['account', 'common', 'settings'])
   const { account } = useAccount()
@@ -39,14 +31,12 @@ export function ProfilePage() {
     ? `${t('common:nav.settings')}, ${t('settings:about.update.ready')}`
     : t('common:nav.settings')
   return (
-    // The learner 8 under the head on a phone and 16 on a laptop, as the boards start a place's content.
     <div className="flex flex-col gap-2 lg:gap-4">
       <ScreenHeader
         column="until-laptop"
         title={account ? name || account.email : t('profile.title')}
         large
         tools={
-          // The bell and Settings, each its own 44 glass circle 8 apart, as every board's bar (IB).
           <div className="flex items-center gap-2">
             <span className="relative rounded-pill glass">
               <ButtonLink
@@ -87,8 +77,6 @@ export function ProfilePage() {
           </div>
         }
       />
-      {/* A phone: the learner, the tiles, the week, the history, the badges, the achievements, 16
-          apart and each section 32 under the one before. A laptop: the pairs in rows 32 apart. */}
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-8">
         <div className="flex flex-col justify-center gap-4 lg:max-xl:col-span-2">
           <Hero />
@@ -113,11 +101,6 @@ export function ProfilePage() {
   )
 }
 
-/**
- * A section's place on the page (the board's `pcell`): on a phone 32 under the one before; on a
- * laptop its box stretches to its neighbour's bottom, what it holds centred in it: the box is the last
- * child of the fold's body (the section's last child), so the fold's own grid is never centred.
- */
 function Cell({ className, children }: { className?: string; children: ReactNode }) {
   return (
     <div
@@ -131,11 +114,6 @@ function Cell({ className, children }: { className?: string; children: ReactNode
   )
 }
 
-/**
- * The learner (HERO_P): their picture, 76, Edit photo on its lower right, then their name at 28 and
- * "@handle · Joined 2025"; a guest's plain figure, Exploring as a guest, what their practice stands to
- * lose and Sign in, in the same place.
- */
 function Hero() {
   const { t } = useTranslation('account')
   const { account } = useAccount()
@@ -148,7 +126,6 @@ function Hero() {
       <div className="relative shrink-0">
         <Avatar name={account ? name : null} size="hero" picture={profile?.avatar ?? null} />
         {account ? (
-          // Edit photo (the board's CAM): a 30 round on the card's paper, reaching 44.
           <Link
             to="/settings/account/profile"
             aria-label={t('profile.editPhoto')}
@@ -187,11 +164,9 @@ function Hero() {
       ) : (
         <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
           <p className="text-2xl leading-tight font-bold text-balance">{t('profile.guest')}</p>
-          {/* What a guest stands to lose, said truly (R38, canvas 136): kept here, not everywhere. */}
           <p className="text-sm/[1.4] text-pretty text-muted-foreground">
             {t('profile.guestKept')}
           </p>
-          {/* GUEST_P's Sign in: a 44 honey pill, bold. */}
           <ButtonLink className="px-5" render={<Link to="/account/sign-in" />}>
             {t('profile.signIn')}
           </ButtonLink>
@@ -201,10 +176,6 @@ function Hero() {
   )
 }
 
-/**
- * The day streak (to Streak), the songs learned (to Songs) and the time practised (to Practice
- * history), side by side, 12 apart: each figure in Soft Ink's mark but the flame, a streak alive.
- */
 function Tiles() {
   const { t } = useTranslation('account')
   const days = useProgress(selectDays)
@@ -248,11 +219,9 @@ function Tiles() {
   )
 }
 
-/** The board's TILE: a card 12 in, its figure and its name 4 apart. */
 const TILE = 'card flex h-full flex-col gap-1 p-3'
 const TILE_LINK = 'transition-colors duration-200 hover:bg-muted focus-visible:-outline-offset-3'
 
-/** A tile's face (TILE): the figure at 24 bold with its 18 mark at the right, its name 13 under it. */
 function TileFace({
   label,
   value,

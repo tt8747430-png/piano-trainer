@@ -9,10 +9,6 @@ import { emailProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 
-/**
- * Forgotten password (ADR 0116): sends a link to choose a new one, and says so whatever the
- * address, as the server never says whether an email has an account.
- */
 export function ForgotPasswordPage() {
   const { t } = useTranslation('account')
   const { auth } = useAccount()

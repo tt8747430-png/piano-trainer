@@ -1,10 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
 
-/**
- * The end-to-end checks (`npm run e2e`): the production build, served by `vite preview`, driven in a real
- * browser at a phone's and a laptop's size. `PLAYWRIGHT_CHROMIUM` names a Chromium already installed
- * (a container's); otherwise Playwright's own (`npx playwright install chromium`).
- */
 const executablePath = process.env.PLAYWRIGHT_CHROMIUM
 
 export default defineConfig({

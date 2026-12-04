@@ -1,22 +1,16 @@
 import { X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-/** A filter that is on, as its chip names it, and how to take it off. */
 export interface FilterChipOn {
   readonly id: string
   readonly name: string
   readonly off: () => void
 }
 
-/**
- * A library's filters that are on (Songs', Practice's), each a chip that takes it off, in a row that
- * scrolls sideways under the search; nothing while none is.
- */
 export function FilterChips({ chips }: { chips: readonly FilterChipOn[] }) {
   const { t } = useTranslation('common')
   if (chips.length === 0) return null
   return (
-    // Room round the chips inside the scroller, so a chip's focus ring is not cut.
     <ul
       aria-label={t('library.filters.chips')}
       className="-mx-gutter -my-1 flex gap-2 overflow-x-auto px-gutter py-1 scrollbar-none"

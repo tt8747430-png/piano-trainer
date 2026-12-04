@@ -35,9 +35,7 @@ describe('noticesOf', () => {
       'streak:3',
       'accuracy:96',
     ])
-    // Nothing crossed: nothing said.
     expect(noticesOf(after, after, AT)).toEqual([])
-    // The same crossing heard twice is kept once.
     const kept = withNotices(noticesOf(NONE, after, AT), noticesOf(NONE, after, AT))
     expect(kept).toHaveLength(6)
   })
@@ -50,7 +48,6 @@ describe('noticesOf', () => {
     const many = Array.from({ length: 120 }, (_, i) => noticeOf('accuracy', String(i), AT))
     const kept = withNotices([], many)
     expect(kept).toHaveLength(NOTICES_KEPT)
-    // The newest first: the last heard leads.
     expect(kept[0]?.id).toBe('accuracy:119')
   })
 })

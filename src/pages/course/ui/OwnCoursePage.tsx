@@ -25,12 +25,10 @@ import {
 } from '@/widgets/curriculum'
 import { CourseSettingsWindow } from './CourseSettingsWindow'
 
-/** A lesson read in the course: its page, carrying the course on. */
 const inCourse = (course: OwnCourse, lessonId: string) => (
   <Link to="/lessons/$lessonId" params={{ lessonId }} search={{ course: course.id }} />
 )
 
-/** The course's lessons, numbered in its order, each as a lesson's row: the learner's, or a level's. */
 function Lessons({
   course,
   lessons,
@@ -84,11 +82,6 @@ function Lessons({
   )
 }
 
-/**
- * A course of the learner's own (R30-5), `/courses/own-course-n`, as a course's page reads (its
- * board's): its cover in its paint, its line, its count, how much is learned and what is next, its
- * one way in in honey (Start course, Continue, Review); then its lessons. Its gear opens its Settings, its pencil the course editor.
- */
 export function OwnCoursePage({ course }: { course: OwnCourse }) {
   const settingsWindow = useSettingsWindow()
   const { t } = useTranslation('learn')
@@ -126,7 +119,6 @@ export function OwnCoursePage({ course }: { course: OwnCourse }) {
           onDone: () => undefined,
         }}
       />
-      {/* As the app's course: the head a band across the top on a laptop, the lessons under it. */}
       <div className="-mt-6 flex min-w-0 flex-col gap-8 lg:-mt-4">
         <CourseOverview
           cover={<CourseBanner fill={paint.fill} ink={paint.ink} />}

@@ -201,16 +201,13 @@ describe('createPiecesStore', () => {
       { name: 'Voice', notes: 'B4/4' },
       { name: { en: 'Cello', ru: 'Виолончель' }, clef: 'bass', notes: 'B2/4' },
       { notes: 'r/4' },
-      // A name as the editor keeps one: trimmed, at most its letters.
       { name: 'Flute'.repeat(8), notes: 'r/4' },
     ])
   })
 
   it('keeps a lead sheet only where the score has a single staff (ADR 0114, 0097)', () => {
     const read = (music: object) => restored({ versions: { bz1: music } }).versions.bz1
-    // A lead sheet: the single staves and the chord symbols, the piano out of sight.
     expect(read({ ...MUSIC, leadSheet: true })).toEqual({ ...MUSIC, leadSheet: true })
-    // Never every staff: with no other, the piano is shown.
     const { staves: _, ...pianoOnly } = MUSIC
     expect(read({ ...pianoOnly, leadSheet: true })).toEqual(pianoOnly)
     expect(read({ ...MUSIC, staves: [], leadSheet: true })).toEqual(pianoOnly)
@@ -227,7 +224,6 @@ describe('createPiecesStore', () => {
       ...MUSIC,
       staves,
     })
-    // On the second staff, by its place.
     const second = {
       ...MUSIC,
       staves: [...MUSIC.staves!, ...staves],
@@ -235,7 +231,6 @@ describe('createPiecesStore', () => {
       lyricsOn: 1,
     }
     expect(restored({ versions: { bz1: second } }).versions.bz1).toEqual(second)
-    // On a staff the music has not: the words are read on the top one.
     const lost = { ...sung, lyrics: ['one'], lyricsOn: 3 }
     expect(restored({ versions: { bz1: lost } }).versions.bz1).toEqual({
       ...MUSIC,
@@ -248,10 +243,8 @@ describe('createPiecesStore', () => {
     const hands = { rh: 'B4/2 A4/2 | - | - | -', lh: 'B2/4 | - | - | -' }
     const upper = { ...MUSIC, hands, lyrics: ['one two'], lyricsOn: 'rh' }
     expect(restored({ versions: { bz1: upper } }).versions.bz1).toEqual(upper)
-    // Too long for the upper staff's notes: the words go, as a verse longer than its tune does.
     const long = { ...upper, lyrics: ['one two three'] }
     expect(restored({ versions: { bz1: long } }).versions.bz1).toEqual({ ...MUSIC, hands })
-    // On the top single staff, where a piece with one has them, is not written.
     const tuned = { ...MUSIC, lyrics: ['one'], lyricsOn: 0 }
     expect(restored({ versions: { bz1: tuned } }).versions.bz1).toEqual({
       ...MUSIC,

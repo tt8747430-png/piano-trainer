@@ -18,7 +18,6 @@ describe('beatGrid', () => {
   it('counts 4/4 in four quarters, 2/4 in two, 6/8 in two dotted quarters', () => {
     expect(beatGrid(bars(4, 4, 1)).map((beat) => beat.tick)).toEqual([0, Q, 2 * Q, 3 * Q])
     expect(beatGrid(bars(2, 4, 1))).toHaveLength(2)
-    // A compound bar's beat, a dotted quarter, is one beat's ticks (the music's own count).
     expect(beatGrid(bars(6, 8, 1)).map((beat) => beat.end - beat.tick)).toEqual([Q, Q])
   })
 })

@@ -1,6 +1,3 @@
-# R41: the one library shape (Songs, Progressions, Accompaniment, Exercises), from the rulings: search; place chips on
-# top; Sort and filter with its count on the button, removable chips and Show n; sections that fold with counts,
-# Recently used and Favourites first; a heart, never a star; + Add. The laptop is the library tree and a table.
 import json
 
 LIBJS = r'''
@@ -57,8 +54,6 @@ def SEARCHROW():
 CHOSEN = f'<sc-if value="{{{{hasChosen}}}}" hint-placeholder-val="{{{{false}}}}"><div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{{{chosen}}}}" as="c" hint-placeholder-count="1"><button type="button" onClick="{{{{c.drop}}}}" aria-label="Remove {{{{c.l}}}}" style="height: 30px; padding: 0 12px; border: 0; border-radius: 15px; background: {INK}; color: {SHEET}; font: inherit; font-size: 13px; font-weight: 600">{{{{c.l}}}} ✕</button></sc-for></div></sc-if>'
 MUSIC_I = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle></svg>'
 LIBSTRIP = (f'<div aria-label="Canvas: show a state" style="display: none"><sc-for list="{{{{states}}}}" as="p" hint-placeholder-count="3"><button type="button" onClick="{{{{p.pick}}}}" style="background: {{{{p.bg}}}}; color: {{{{p.fg}}}}">{{{{p.l}}}}</button></sc-for></div>')
-# the one empty state (the boards' EMPTY): a 64 mark on sand, an 18 bold title, a 15 line, its way on a 48 pill
-# loading is the page's shape (AppLayers): sand rows fading, never a lone spinner
 SKELROW = lambda h, r=12: f'<div style="height: {h}px; border-radius: {r}px; background: {FILL}"></div>'
 LIBLOAD = (f'<sc-if value="{{{{loading}}}}" hint-placeholder-val="{{{{false}}}}"><div role="status" aria-label="Loading" style="display: flex; flex-direction: column; gap: 12px; animation: lib-pulse 1.4s ease-in-out infinite alternate">'
            f'{SKELROW(24, 8).replace("height: 24px", "width: 96px; height: 24px")}{SKELROW(64)}{SKELROW(64)}{SKELROW(64)}{SKELROW(24, 8).replace("height: 24px", "width: 80px; height: 24px; margin-top: 8px")}{SKELROW(64)}{SKELROW(64)}</div>'
@@ -68,34 +63,24 @@ BARE = lambda: EMPTY('bare', MUSIC_I, '{{emptyLib.t}}', '{{emptyLib.b}}', BTN('{
 def SECTIONS(shelf_html=''):
     return (f'<sc-if value="{{{{shelfOn}}}}" hint-placeholder-val="{{{{true}}}}">{shelf_html}</sc-if>'
             f'<sc-for list="{{{{sections}}}}" as="g" hint-placeholder-count="3"><section style="position: relative; display: flex; flex-direction: column; gap: 8px"><button type="button" aria-expanded="{{{{g.isOpen}}}}" onClick="{{{{g.fold}}}}" style="align-self: flex-start; height: 44px; margin: -4px -4px -6px; border: 0; background: transparent; padding: 0 4px; display: flex; align-items: center; gap: 8px; color: {INK}; font: inherit"><span style="font-size: 20px; font-weight: 700">{{{{g.g}}}}</span><span style="font-size: 15px; color: {SOFT}">{{{{g.n}}}}</span><sc-if value="{{{{g.hid}}}}" hint-placeholder-val="{{{{false}}}}"><span style="font-size: 15px; color: {SOFT}">· Hidden</span></sc-if><span style="display: flex; color: {SOFT}; transform: {{{{g.chev}}}}">{CHEV_D}</span></button>'
-            # in Edit a shelf keeps its head; its ··· (Rename, Hide) and its grip stand at the head's end, so nothing moves (the course's Edit)
             f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}"><div style="position: absolute; right: 4px; top: -4px; display: flex; align-items: center"><button type="button" aria-label="More for {{{{g.g}}}}" data-tip="More" onClick="{{{{g.menu}}}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {SOFT}; display: flex; align-items: center; justify-content: center">{MORE}</button>{LGRIP("{{g.g}}")}</div></sc-if>'
             f'<sc-if value="{{{{g.isOpen}}}}" hint-placeholder-val="{{{{true}}}}"><div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden"><sc-for list="{{{{g.vis}}}}" as="r" hint-placeholder-count="3">{LIB_ROW()}</sc-for></div>'
-            # a folded shelf's way to the rest: the quiet link under its card, as every list's (the app's ShowAll)
             f'<sc-if value="{{{{g.more}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{g.showAll}}}}" style="align-self: flex-start; min-height: 44px; margin-left: 4px; padding: 0 4px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: 4px">{{{{g.moreT}}}}{CHEV_R}</button></sc-if></sc-if></section></sc-for>'
             f'{LIBLOAD}{NONE()}{BARE()}')
 SORTSHEET_BODY = (f'{LABELLED("Sort by", SEGC("sorts", 44, 14))}<sc-for list="{{{{filters}}}}" as="f" hint-placeholder-count="2"><div style="display: flex; flex-direction: column; gap: 8px">{CAPS("{{f.name}}")}<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{{{f.opts}}}}" as="o" hint-placeholder-count="4"><button type="button" aria-pressed="{{{{o.on}}}}" onClick="{{{{o.pick}}}}" style="height: 36px; padding: 0 12px; border: 0; border-radius: 18px; background: {{{{o.bg}}}}; color: {{{{o.fg}}}}; box-shadow: 0 0 0 1px {LINE}; font: inherit; font-size: 14px; font-weight: 600">{{{{o.l}}}} <span style="opacity: .6; font-weight: 500">{{{{o.n}}}}</span></button></sc-for></div></div></sc-for>'
                   f'<div style="display: flex; gap: 12px; margin-top: 6px">{BTN("Reset", "reset", kind="quiet", grow=False)}{BTN("{{showN}}", "closeSheet")}</div>')
 
-# The one New folder sheet: a name and Create (Songs, every Practice library)
-# The one sheet that names something new (New folder, New group, New flag): a name and Create at its foot
-# The name field every New sheet opens with: its small label, then the field
 NAMEFIELD = lambda ph, val='', inp='', kb='title': (f'<label style="display: flex; flex-direction: column; gap: 8px">{CAPS("Name")}'
                   f'<input {KB[kb]}' + (f' value="{{{{{val}}}}}" onInput="{{{{{inp}}}}}" onFocus="{{{{selAll}}}}"' if val else '') + f' placeholder="{ph}" style="height: 52px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; font: inherit; font-size: 17px; color: {INK}; outline: none"></label>')
 def NEWNAME(cond, title, ph, val, inp, go, bg, fg, label='Create', kb='title'):
     return BSHEET(cond, title, NAMEFIELD(ph, val, inp, kb) +
                   f'<button type="button" aria-disabled="{{{{{fg[:-2]}Dis}}}}" onClick="{{{{{go}}}}}" style="height: 50px; border: 0; border-radius: 25px; background: {{{{{bg}}}}}; color: {{{{{fg}}}}}; font: inherit; font-size: 16px; font-weight: 700">{label}</button>', 'Cancel')
-# The one Add row (owner 2026-11-16, Noji's Participants): the last row of the list it adds to, a plus in a soft
-# circle in the rows' picture column, the words in the link colour. ADDCARD stands alone where it adds a whole group.
 def ADDROW(label, act, node=36, pad='0 16px', gap=12):
     return (f'<button type="button" onClick="{{{{{act}}}}}" style="width: 100%; min-height: 56px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 16px; font-weight: 600; text-align: left; display: flex; align-items: center; gap: {gap}px; padding: {pad}">'
             f'<span style="flex: none; width: {node}px; height: {node}px; border-radius: {node // 2}px; background: {FILL}; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>{label}</button>')
 ADDCARD = lambda label, act: f'<div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden">{ADDROW(label, act)}</div>'
-# The one picture of a group (owner 2026-11-16: "the groups dont look like groups"): up to three of its members'
-# avatars overlapping, each the app's one avatar (the person's initial on sand), ringed in the card's paper
-AVBG = '#F3D2C8'  # a person's face: the kit's PEACH, the app's paint-sand
+AVBG = '#F3D2C8'
 FACES = lambda ls: ('<span aria-hidden="true" style="flex: none; width: 84px; display: flex">' + ''.join(f'<span style="flex: none; width: 32px; height: 32px; margin-right: -6px; border-radius: 16px; background: {AVBG}; box-shadow: 0 0 0 2px {SHEET}; color: {INK}; font-size: 14px; display: flex; align-items: center; justify-content: center">{x}</span>' for x in ls[:3]) + '</span>')
-# A phone sheet as the laptop's centred dialog: the sheet's 22 all round, the kit's ring and shadow, no home-indicator foot.
 LAPSHEET = lambda s, w=440: s.replace('left: 0; right: 0; bottom: 0; z-index: 61; max-height: 86%', f'left: 50%; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: {w}px; z-index: 61; max-height: 86%').replace('border-radius: 22px 22px 0 0', 'border-radius: 22px; box-shadow: 0 0 0 1px #DAD1C8, 0 1px 3px rgba(51,41,33,.12), 0 6px 14px -4px rgba(51,41,33,.14), 0 14px 28px -8px rgba(51,41,33,.14)').replace('padding: 6px 16px 40px', 'padding: 20px')
 
 NEWNAME_L = lambda html: LAPSHEET(html)
@@ -105,18 +90,13 @@ def library(stem, title, D, back='', back_l='', soft='', right_extra='', soft_hr
     noun = {'My songs': 'songs', 'Accompaniment': 'patterns', 'Progressions': 'progressions'}.get(title, 'exercises')
     D = dict(D, noun=noun, miss='Chopin' if noun == 'songs' else 'Ragtime', hint='Check the spelling, or try a song’s title or its composer.' if noun == 'songs' else 'Check the spelling, or try another word.')
     script = js('    const D = ' + json.dumps(D, ensure_ascii=False) + ';\n' + LIBJS + '\n    };')
-    # New is the floating honey + at the bottom right on a phone and a laptop alike, its menu opening over it (owner,
-    # 2026-11-17: what creates floats; canvas 169's laptop New ▾ in the bar is gone)
     add = ''
-    # one thing to make is the + alone, acting at once, as the app's NewDial (never a menu of one item)
     dial = (NEWFAB(add_items[0][0], add_items[0][1], 112 if root else 40) if len(add_items) == 1 else
             NEWDIAL(list(add_items)[::-1], 112 if root else 40, 'addOn', 'noAdd', 'openAdd', 'closeSheet') if add_items else '')
     more = GROUP(*more_rows) if more_rows else ''
-    # Edit arranges in place: the bar's Edit turns Done; a shelf's ··· holds Rename and Hide (the app's ArrangeList)
     if arrange: right_extra = TB('{{editT}}', 'toggleEdit') + right_extra
     secmenu = ROWMENU('secOn', '{{secT}}', [('action', 'Rename', 'renameSec'), ('action', '{{hideWord}}', 'hideSec')], w=220) if arrange else ''
     rowmenu = ROWMENU('rowOn', '{{rowT}}', [('action', '{{favWord}}', 'favRow'), ('action', 'Rename', 'openRename'), ('action', 'Delete', 'delRow', RED)], w=260)
-    # a built-in row's ··· (the app's LibraryRow More): Favourite, then its place in the arrangement; Hide with Undo
     rowmenu += ROWMENU('rowBOn', '{{rowT}}', [('action', '{{favWord}}', 'favRow'), ('action', 'Rename…', 'openRename'), ('action', 'Move to…', 'openMove'), ('action', 'Hide', 'hideRow')], w=260)
     movesheet = LAPSHEET(BSHEET('moveOn', '{{moveT}}', '<div style="display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px #DAD1C8">'
                                 f'<sc-for list="{{{{moveList}}}}" as="m" hint-placeholder-count="3"><button type="button" onClick="{{{{m.pick}}}}" style="min-height: 52px; border: 0; padding: 0 16px; background: {SHEET}; text-align: start; font: inherit; font-size: 16px; color: {INK}; box-shadow: inset 0 -1px 0 {FILL}">{{{{m.n}}}}</button></sc-for></div>', 'Cancel'), 400)
@@ -127,7 +107,6 @@ def library(stem, title, D, back='', back_l='', soft='', right_extra='', soft_hr
 {LIBSTRIP}<sc-if value="{{{{notBare}}}}" hint-placeholder-val="{{{{true}}}}"><div style="display: flex; flex-direction: column; gap: 12px; opacity: {{{{findDim}}}}; pointer-events: {{{{findPe}}}}">{SEARCHROW()}{CHIPS('places')}</div></sc-if>{CHOSEN}{SECTIONS(shelf_phone)}
 </main>{dial}{TABBAR(root) if root else ''}'''
     phone(stem, title + ', phone', body, script, sheets)
-    # laptop: the tree and a table; a folder's chevron stands on its rows' hairlines' edge, the names on the header's
     cols = ''.join(f'<span style="flex: {w}; min-width: 0; font-size: 13px; font-weight: 600; color: {SOFT}">{h}</span>' for h, _, w in table_cols)
     cells = ''.join(f'<span style="flex: {w}; min-width: 0; font-size: {15 if k == "t" else 14}px; font-weight: {600 if k == "t" else 400}; color: {INK if k == "t" else SOFT}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{r.{k}}}}}</span>' for _, k, w in table_cols)
     table = (f'<div style="display: flex; gap: 16px; padding: 0 0 8px 68px; box-shadow: inset 0 -1px 0 {LINE}">{cols}<span style="flex: none; width: 92px"></span></div>'

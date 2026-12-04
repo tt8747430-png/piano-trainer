@@ -7,7 +7,6 @@ import { PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
 import { readSongLink } from '@/features/share-song'
 import { createMemoryStorage } from '@/shared/lib'
 
-/** The learner's own song, Morning, as they made it. */
 const MORNING = {
   title: 'Morning',
   added: '2026-11-01T09:00:00.000Z',
@@ -18,7 +17,6 @@ const MORNING = {
   sections: [{ kind: 'verse', lines: ['G C D G'] }],
 } as const
 
-/** A device holding Morning as the learner's first song. */
 function withSong() {
   const storage = createMemoryStorage()
   storage.setItem(
@@ -31,7 +29,6 @@ function withSong() {
   return storage
 }
 
-/** A menu's items in order: its commands and its checked ones. */
 const itemsOf = (menu: HTMLElement) =>
   [
     ...within(menu).queryAllByRole('menuitem'),
@@ -40,26 +37,22 @@ const itemsOf = (menu: HTMLElement) =>
 
 type User = ReturnType<typeof userEvent.setup>
 
-/** Opens the Player's gear, the home of its settings and its acts on the music. */
 async function openGear(user: User, gear = 'Player settings') {
   await user.click(await screen.findByRole('button', { name: gear }))
   return screen.findByRole('dialog', { name: gear })
 }
 
-/** Opens the gear's More and gives its menu. */
 async function openMore(user: User, gear = 'Player settings', more = 'More') {
   const sheet = await openGear(user, gear)
   await user.click(within(sheet).getByRole('button', { name: more }))
   return screen.findByRole('menu')
 }
 
-/** Opens the gear's More and reads the acts on its music, in order, each by its name. */
 async function moreActions(user: User) {
   const menu = await openMore(user)
   return itemsOf(menu).map((act) => (act.textContent ?? '').replace(act.title, ''))
 }
 
-/** Opens More's Export… and chooses one of its rows, by its title. */
 async function exportAs(user: User, row: string) {
   await chooseMore(user, 'Export…')
   const sheet = await screen.findByRole('dialog', { name: 'Export' })
@@ -67,11 +60,9 @@ async function exportAs(user: User, row: string) {
   const button = title.closest('button')
   if (!button) throw new Error(`${row} is a row of Export`)
   await user.click(button)
-  // Saved, the sheets close, back to the Player.
   while (screen.queryByRole('dialog')) await user.keyboard('{Escape}')
 }
 
-/** Opens the gear's More and chooses one of its acts. */
 async function chooseMore(user: User, action: string, gear = 'Player settings', more = 'More') {
   const menu = await openMore(user, gear, more)
   const found = itemsOf(menu).find((item) => item.textContent?.startsWith(action))
@@ -79,13 +70,11 @@ async function chooseMore(user: User, action: string, gear = 'Player settings', 
   await user.click(found)
 }
 
-/** Share link, at the head of the gear beside More. */
 async function shareLink(user: User) {
   const sheet = await openGear(user)
   await user.click(within(sheet).getByRole('button', { name: 'Share link' }))
 }
 
-/** The files the browser is handed to save, as a download hands them: each one's name and bytes. */
 function catchDownloads() {
   const files: Blob[] = []
   const names: string[] = []
@@ -107,17 +96,12 @@ function catchDownloads() {
   return { files, names }
 }
 
-/** A MIDI file's first tempo, in quarter notes a minute: its first Set Tempo event (FF 51 03). */
 function firstTempo(bytes: Uint8Array): number {
   const at = bytes.findIndex((byte, i) => byte === 0xff && bytes[i + 1] === 0x51)
   const [a = 0, b = 0, c = 0] = bytes.slice(at + 3, at + 6)
   return Math.round(60_000_000 / ((a << 16) | (b << 8) | c))
 }
 
-/**
- * Where a MIDI file's first note is struck, in its ticks: the first Note On of its first part's
- * track, counted from its start.
- */
 function firstNoteOn(bytes: Uint8Array): number {
   const tracks: Uint8Array[] = []
   for (let at = 14; at < bytes.length;) {
@@ -156,7 +140,6 @@ function firstNoteOn(bytes: Uint8Array): number {
 describe('the acts on the music in the gear’s More (R31-P)', () => {
   it.each([
     ['a song', '/play/bz5', ['Sections', 'Annotate', 'Print', 'Export…']],
-    // A study is in no library (ADR 0106); of one section, it has no Sections.
     ['a study', '/play/ex3', ['Annotate', 'Print', 'Export…']],
   ])('lists what %s has, Share link beside More', async (_music, path, actions) => {
     const user = userEvent.setup()
@@ -194,9 +177,7 @@ describe('the acts on the music in the gear’s More (R31-P)', () => {
   })
 
   it.each([
-    // Its files alone: its link is Share link, an act of its own (R31-S).
     ['a song', '/play/bz5', ['MusicXML', 'Compressed MusicXML (.mxl)', 'MIDI']],
-    // With a recording, its MIDI fixed tempo or time aligned to the recording (ADR 0107).
     [
       'a song with a recording',
       '/play/romashki',
@@ -211,7 +192,6 @@ describe('the acts on the music in the gear’s More (R31-P)', () => {
       within(within(sheet).getByRole('list', { name: 'Export' }))
         .getAllByRole('button')
         .map((row) => row.textContent),
-      // Each row named for its file, no line under it.
     ).toEqual(rows)
   })
 
@@ -267,7 +247,6 @@ describe('the acts on the music in the gear’s More (R31-P)', () => {
       title: 'Still, my soul, be still',
       url: `${window.location.origin}/play/bz5?transpose=0&version=original`,
     })
-    // The share sheet says what it did: the screen says nothing.
     expect(screen.queryByText(/^Link copied/)).not.toBeInTheDocument()
   })
 
@@ -297,7 +276,6 @@ describe('the acts on the music in the gear’s More (R31-P)', () => {
     const text = await file.text()
     expect(text).toContain('<score-partwise version="4.0">')
     expect(text).toContain('<work-title>Still, my soul, be still</work-title>')
-    // In its own key, G, whatever key it is played in.
     expect(text).toContain('<fifths>1</fifths>')
   })
 
@@ -307,7 +285,6 @@ describe('the acts on the music in the gear’s More (R31-P)', () => {
     const saved = catchDownloads()
     await exportAs(user, 'MIDI')
     await exportAs(user, 'MIDI, time aligned')
-    // Time aligned: at the recording's tempo, its notes from where its bar 1 is, 3.26 s in.
     expect(saved.names).toEqual(['Daisy fields (60 BPM).mid', 'Daisy fields (73 BPM).mid'])
     const [fixed, aligned] = await Promise.all(
       saved.files.map(async (file) => new Uint8Array(await file.arrayBuffer())),
@@ -316,7 +293,6 @@ describe('the acts on the music in the gear’s More (R31-P)', () => {
     expect(firstTempo(fixed)).toBe(60)
     expect(firstTempo(aligned)).toBe(73)
     expect(firstNoteOn(fixed)).toBe(0)
-    // 3.26 s at 73 a minute, in 480 ticks a quarter.
     expect(firstNoteOn(aligned)).toBe(Math.round((3.26 * 73 * 480) / 60))
   })
 
@@ -332,7 +308,6 @@ describe('the acts on the music in the gear’s More (R31-P)', () => {
     const [file] = saved.files
     if (!file) throw new Error('a file is saved')
     const text = new TextDecoder().decode(await file.arrayBuffer())
-    // Silent Night's staff of no name of its own, by its place; then the hands.
     for (const name of ['Мелодия', 'Правая рука', 'Левая рука']) expect(text).toContain(name)
     expect(text).not.toContain('Right hand')
   })

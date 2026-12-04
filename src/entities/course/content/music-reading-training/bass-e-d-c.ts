@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Reading drill: the left hand moves up to C3, finger 5 on C, 4 on D and 3 on E, mid-staff. */
 const bassEDC: Lesson = {
   id: 'bass-e-d-c',
   title: { en: 'E, D and C on the bass staff', ru: 'Ми, ре и до на басовом стане' },

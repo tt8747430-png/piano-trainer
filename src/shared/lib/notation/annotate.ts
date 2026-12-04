@@ -8,7 +8,6 @@ import {
   type StaffId,
 } from './types'
 
-/** A mark typed onto a score (R29 B8): the learner's, written as the engraving's own marks. */
 export type ScoreAnnotation = {
   readonly at: number
   readonly staff: StaffId
@@ -19,7 +18,6 @@ export type ScoreAnnotation = {
   | { readonly kind: 'breath' | 'pause' | 'circle' }
 )
 
-/** The marks a typed mark adds to its notes: a circle is drawn round them apart (`circledNotes`). */
 function marked(event: NotesEvent, mark: ScoreAnnotation): NotesEvent {
   const marks: NoteMarks = event.marks ?? {}
   switch (mark.kind) {
@@ -29,13 +27,11 @@ function marked(event: NotesEvent, mark: ScoreAnnotation): NotesEvent {
       return { ...event, marks: { ...marks, dynamic: mark.value } }
     case 'breath':
     case 'pause': {
-      // A breath mark after the note, a pause's fermata over it: the engraving's own articulations.
       const artic = mark.kind === 'breath' ? 'breath' : 'fermata'
       const kept = (marks.articulations ?? []).filter((each) => each !== artic)
       return { ...event, marks: { ...marks, articulations: [...kept, artic] } }
     }
     case 'fingering': {
-      // On the chord's top note, its notes kept in their order (the engraving's ids follow it).
       const top = Math.max(...event.notes.map((each) => each.midi))
       const finger = mark.value
       return {
@@ -48,11 +44,6 @@ function marked(event: NotesEvent, mark: ScoreAnnotation): NotesEvent {
   }
 }
 
-/**
- * A score with the learner's typed marks written in (R29 B8, D7): each on the notes that start at its
- * tick on its staff, as the engraving's own text, finger, dynamic, breath mark or fermata. A mark
- * where no note starts is left out.
- */
 export function annotate(score: Score, marks: readonly ScoreAnnotation[]): Score {
   if (marks.length === 0) return score
   const measures = score.measures.map((measure): Measure => {

@@ -9,17 +9,11 @@ import { isOwnSongId, useRepertoire } from '@/entities/piece'
 import { ConfirmDialog } from '@/shared/ui'
 import { deleteFolder } from '../delete-folder'
 
-/**
- * Delete folder, asked first (ADR 0106): it names the folder, counts its songs and says what happens
- * to them: the learner's own to the Trash (R34), the app's to the archive, a built-in
- * folder whole with them. `onDeleted` hears it went (its page leaves first).
- */
 export function DeleteFolderAsk({
   folder,
   onOpenChange,
   onDeleted,
 }: {
-  /** The folder asked about; none while it is shut. */
   folder: ShelvedFolder | null
   onOpenChange: (open: boolean) => void
   onDeleted?: () => void

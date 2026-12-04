@@ -42,17 +42,12 @@ import {
 import { RightsCheck } from './PublishParts'
 import { PublishSaid } from './PublishSaid'
 
-/** What is published, as the Publish page heads it and previews it. */
 export type PublishPreview = Pick<PublicEntry, 'kind' | 'title' | 'meta'> & {
-  /** What its tile's paint is drawn from, as its row's will be: its own id among the learner's. */
   readonly id: string
-  /** Its own tile where it has one, as the library wears it (a song's cover); else its kind's. */
   readonly mark?: ReactNode
-  /** The line under its name, as its Settings head it (a song's who wrote it · Your song). */
   readonly line?: string
 }
 
-/** The tags offered beside the learner's own, one tap each (R72's suggested tags). */
 const SUGGESTED = [
   'Easy',
   'Classical',
@@ -64,10 +59,8 @@ const SUGGESTED = [
   'Christmas',
 ] as const
 
-/** A kind's tile: a song's note, a pattern's wave. */
 const KIND_ICON = { song: Music, pattern: AudioWaveform } as const
 
-/** An item's tile in its own paint, as its row in the library will wear it. */
 function Tile({ id, kind, size }: { id: string; kind: PublicKind; size: 'head' | 'card' }) {
   const Icon = KIND_ICON[kind]
   const paint = PAINT[itemPaint(id)]
@@ -86,7 +79,6 @@ function Tile({ id, kind, size }: { id: string; kind: PublicKind; size: 'head' |
   )
 }
 
-/** A field's label over it in the small capitals every form's labels wear (canvas v550), its control under it. */
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
@@ -96,16 +88,6 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/**
- * Publish (R72, Flat's discoverability form), for a learner's song (inside its Settings' window) or pattern (a window over it):
- * the item's head; then, before it is published, what others find it by (a meter of how easily it is
- * found, n of 5: its title, who wrote it, what it is, its tags, a description of 20 characters),
- * Title and Composer, Type (Original · Arrangement · Other), Tags as chips with × and suggestions with
- * +, Description with its count, Licence (a sheet of four); then As others will see it, the rights,
- * and Publish. On a laptop what the learner writes stands left and the preview, rights and Publish
- * right. Once published: In the Public library with its saves, Copy link, View in library, Publish new
- * version, and Unpublish apart. A pattern has no Composer or Type. Signed out: Sign in.
- */
 export function PublishScreen({
   item,
   publishing,
@@ -119,7 +101,6 @@ export function PublishScreen({
     <div className="flex flex-col gap-2 lg:gap-6">
       <PublishSaid said={publishing.said} />
       <div className="flex w-full flex-1 flex-col gap-4 lg:gap-6">
-        {/* The thing's head as its Settings', the boards' THINGHEAD (canvas v550). */}
         <ThingHead
           mark={item.mark ?? <Tile id={item.id} kind={item.kind} size="head" />}
           name={publishing.face.title || item.title}
@@ -135,19 +116,13 @@ export function PublishScreen({
         ) : live && publishing.publicId ? (
           <Published publishing={publishing} publicId={publishing.publicId} />
         ) : (
-          <PublishForm
-            // Each face the library holds starts the form afresh.
-            key={JSON.stringify(publishing.face)}
-            item={item}
-            publishing={publishing}
-          />
+          <PublishForm key={JSON.stringify(publishing.face)} item={item} publishing={publishing} />
         )}
       </div>
     </div>
   )
 }
 
-/** Once in the Public library: where it stands, its link, its newer version, and Unpublish apart. */
 function Published({
   publishing,
   publicId,
@@ -225,7 +200,6 @@ function PublishForm({
   const [face, setFace] = useState<PublishFace>(publishing.face)
   const [tag, setTag] = useState('')
   const [licences, setLicences] = useState(false)
-  // Unticked each time the page opens and after each publish (D3): the learner confirms every time.
   const [rights, setRights] = useState(false)
   const song = item.kind === 'song'
   const found = findability(face, item.kind)

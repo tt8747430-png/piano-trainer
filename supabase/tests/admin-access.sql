@@ -1,6 +1,3 @@
--- The admin rules, checked on the project (ADR 0116, round 5), in a transaction that is undone, reporting through
--- its closing error. Expected: boot_role=admin learner_groups=0 learner_log=0 admin_groups=1 anon_features=1
--- member_features=2 other_features=1.
 do $$
 declare a uuid := '00000000-0000-0000-0000-0000000000a1';
         b uuid := '00000000-0000-0000-0000-0000000000b2';

@@ -12,16 +12,13 @@ import { entryAuthor, entryWords, type Entry, type PieceId } from '@/entities/pi
 import { matchesQuery } from '@/shared/lib'
 import type { SongsFilter } from './songs-filter'
 
-/** Songs listed together: a folder's, or Home's; while the filters look through folders, named. */
 interface SongGroup {
   readonly key: string
-  /** The folder's path from the place open (`A › B`), while the filters look through its folders. */
   readonly heading: string | null
   readonly folder: FolderId | null
   readonly entries: readonly Entry[]
 }
 
-/** A folder as a row shows it: the folders and songs in it counted, and how many of its songs are learned. */
 interface FolderView {
   readonly folder: ShelvedFolder
   readonly folders: number
@@ -29,48 +26,32 @@ interface FolderView {
   readonly learned: number
 }
 
-/** What a place of the library shows: its folders, its songs, how many the filters hide. */
 interface LibraryView {
   readonly folders: readonly FolderView[]
-  /** The place itself, a folder counted as its row shows it: its head (canvas 133); none at Home. */
   readonly here: FolderView | null
   readonly groups: readonly SongGroup[]
-  /** Every song the place holds, in it and in its folders, the filters aside: what Level and Key offer. */
   readonly scope: readonly Entry[]
   readonly shown: number
   readonly hidden: number
   readonly filtering: boolean
 }
 
-/** What the view reads beside the layout: each song's entry and title, each folder's name, the learner's marks. */
 export interface ViewLookups {
   readonly entryOf: (id: PieceId) => Entry | undefined
   readonly titleOf: (entry: Entry) => string
   readonly folderName: (folder: ShelvedFolder) => string
   readonly favourites: ReadonlySet<PieceId>
-  /** The songs the learner has learned. */
   readonly learned: ReadonlySet<PieceId>
-  /** The songs played, the latest first. */
   readonly opened: readonly PieceId[]
   readonly compare: (a: string, b: string) => number
-  /** Home's name, over its songs while the filters look through the library. */
   readonly home: string
-  /** Every song's heading at Home, under the folders: Songs, as the laptop's table and the boards name it. */
   readonly allSongs: string
-  /** When an own song came into the library, ISO; null for the app's songs. */
   readonly addedOf: (id: PieceId) => string | null
-  /** What a search also finds a song by in the learner's library: its tags and its genre's name. */
   readonly detailWords: (id: PieceId) => readonly string[]
 }
 
-/** Whether the search narrows anything: the library's one filter (R72). */
 const isFiltering = (filter: SongsFilter): boolean => filter.q.trim() !== ''
 
-/**
- * The songs in the order the sort says, the way it runs (R72, Flat's library): by when each was played
- * last, by title, by who wrote it, or by when it came in. What has no date or composer stands after the
- * rest either way, as the library holds it.
- */
 export function sortSongs(
   entries: readonly Entry[],
   sort: LibrarySort,
@@ -92,7 +73,6 @@ export function sortSongs(
         Number(by(a) === '') - Number(by(b) === '') || way * compare(by(a), by(b)) || byTitle(a, b),
     )
   }
-  // Played: `opened` is the latest first, so its place is newest first. Added: own songs' dates.
   const played = new Map(opened.map((id, index) => [id, -index]))
   const when = (entry: Entry): number | null =>
     sort === 'played'
@@ -106,16 +86,6 @@ export function sortSongs(
   })
 }
 
-/**
- * A place of the library as the learner reads it (ADR 0106): Home or a folder, its folders first,
- * then its own songs, each in the sort's order. While the filters narrow, they look through all the
- * place holds, its folders' folders too: the songs that match under their folders' paths from it
- * (its own last, under its name), and the folders whose names match the search.
- *
- * Beside the library's tree (`tree`, a laptop's two panes) the place's folders head its table as on a
- * phone (the SongsLaptop board's Folders), then Home lists every song in one list (Home's own first,
- * then the folders'), a folder its own songs, each narrowed by the filters in one list.
- */
 export function libraryView(
   layout: LibraryLayout,
   place: FolderId | null,
@@ -129,9 +99,7 @@ export function libraryView(
     favouritesOnly = false,
   }: {
     tree?: boolean
-    /** At Home, every song under the folders as one list, Songs (a phone's Home). */
     everySong?: boolean
-    /** Only the learner's favourites: My songs' Favourites card (R72). */
     favouritesOnly?: boolean
   } = {},
 ): LibraryView {
@@ -149,7 +117,6 @@ export function libraryView(
       : folders
   const here = place === null ? null : layout.folders.find((folder) => folder.id === place)
   const own = place === null ? layout.home : (here?.songs ?? [])
-  // Every folder under the place, in the tree's order: the place's first, each followed by its own.
   const under =
     place === null
       ? layout.folders.flatMap((folder) =>

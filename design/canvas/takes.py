@@ -1,10 +1,3 @@
-# R59: the takes (loop, 2026-11-15): the app's Takes sheet and its Review your recording page, never drawn.
-#   Takes   — over the editor: the song's takes, each Play, its name (to its page), length and tempo, and ··· (Review,
-#             Download, Delete at once with Undo, R38); none yet: the empty state
-#   Review  — a page of the sheet, Back in its header: the take written as notes, the piano roll with the split point,
-#             Quantize in one row of five, Hide raw notes, Into, then Discard (at once, Undo) and Save to score
-# Exec'd by build.py after chordplayer.py (uses r53's IF, NARROW, WIDE, H1, TOASTS, TOASTL, TOAST_JS, EMPTY; r54's PROLL).
-
 TKS_SRC = r'''
     const S = (o) => set(o);''' + TOAST_JS + r'''
     const ALL = [{ id: 3, n: 'Recording 3', d: '9 Nov 2026, 18:41 · 0:41 · 92 BPM' }, { id: 2, n: '9 Nov 2026, 18:20', d: '0:52 · 92 BPM' }, { id: 1, n: '9 Nov 2026, 18:02', d: '0:38 · 88 BPM' }];
@@ -52,13 +45,11 @@ TKLIST = (IF('some', f'<div style="border-radius: 14px; background: {SHEET}; box
           + SHOWSTATES() + EMPTY('none', MUSICN, 'No recordings yet', 'Press Record beside Play in the editor, play, then Stop: each recording is kept here.'))
 
 def _HEADS(w):
-    # bar 1 (and bar 2 when the staff is wide), each note spread across its bar as an engraver spaces them
     ys = [38, 26, 34, 30, 34, 38, 30, 26]
     n = 8 if w > 500 else 4
     x0, x1 = 70, w - 30
     return [(round(x0 + i * (x1 - x0) / n), ys[i]) for i in range(n)]
 def RESULT(w):
-    # the take written as notes, the grand staff the review writes into (Amazing Grace's first bar)
     ys = [10 + i * 8 for i in range(5)]; yb = [78 + i * 8 for i in range(5)]
     lines = ''.join(f'<path d="M8 {y}H{w - 8}" stroke="#685E56" stroke-width="1"></path>' for y in ys + yb)
     heads = ''.join(HEADG('black', x, y, 8) + f'<path d="M{x + 5} {y}V{y - 26}" stroke="{INK}" stroke-width="1.3"></path>' for x, y in _HEADS(w))
@@ -66,7 +57,6 @@ def RESULT(w):
             f'<path d="M8 10V110M{w - 8} 10V110" stroke="#685E56" stroke-width="1.2"></path><text x="16" y="42" font-family="Noto Music, serif" font-size="32" fill="{INK}">𝄞</text><text x="16" y="110" font-family="Noto Music, serif" font-size="36" fill="{INK}">𝄢</text>{heads}'
             f'<rect x="110" y="94" width="14" height="4" fill="{INK}"></rect>' + (f'<path d="M{(70 + w - 30) // 2 - 8} 10V110" stroke="#685E56" stroke-width="1"></path><rect x="{(70 + w - 30) // 2 + 40}" y="94" width="14" height="4" fill="{INK}"></rect>' if w > 500 else '') + '</svg>')
 SPLIT = lambda w: f'<div style="position: relative">{PROLL(w, 90)}<div style="position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: #B3261E"></div><span style="position: absolute; left: 8px; top: calc(50% - 12px); height: 24px; padding: 0 8px; border-radius: 12px; background: #B3261E; color: #FFFFFF; font-size: 13px; font-weight: 600; display: flex; align-items: center">Split point: C4</span></div>'
-# on a laptop the chosen take is the lit card in the row above, so the review names it only on a phone (clean, owner 2026-11-26)
 REVIEW = lambda w, head=True: ((f'<div style="display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 700">{{{{atN}}}}</span><span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{atD}}}}</span></div>' if head else '')
                     + CARD(RESULT(w), '8px 12px') + CARD(SPLIT(w), '8px 12px')
                     + f'<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; color: {SOFT}">Quantize</span><div style="display: grid">{SEGC("grids", 44, 14)}</div></div>'
@@ -80,20 +70,16 @@ tksph = (IF('isList', TOP('Editor.dc.html', '{{pageT}}', TKSEL, 'Amazing Grace')
 TKROWL = (TKROW.replace('<a href="Take.dc.html" style="flex: 1;', '<button type="button" aria-current="{{r.cur}}" onClick="{{r.pick}}" style="flex: 1; border: 0; background: transparent; padding: 0; font: inherit; text-align: left;', 1)
           .replace('</span></a>', '</span></button>', 1).replace('padding: 8px 4px 8px 12px;', 'padding: 8px 4px 8px 12px; background: {{r.bg}};', 1).replace('background: {{r.pbg}}', 'background: {{r.pbgL}}', 1))
 assert TKROWL != TKROW and '</a>' not in TKROWL
-# on a laptop the takes are a row of cards across the top, the chosen one filled, the review the page's width under
-# them (the lines: a list column ending 355 above its neighbour left a bare band)
 TKLISTL = (IF('some', f'<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(max(220px, calc((100% - 32px) / 3)), 1fr)); gap: 16px"><sc-for list="{{{{rows}}}}" as="r" hint-placeholder-count="3">{TKROWL.replace(f"box-shadow: inset 0 -1px 0 {FILL}", f"border-radius: 14px; overflow: hidden; box-shadow: 0 0 0 1px {LINE}", 1)}</sc-for></div>', 'true'))
-tkslm = (LTITLEBAR('{{pageT}}', TKSEL, 'EditorLaptop.dc.html') + SHOWSTATES()  # Back and the title in one bar, as every laptop sub-page (loop round 60)
+tkslm = (LTITLEBAR('{{pageT}}', TKSEL, 'EditorLaptop.dc.html') + SHOWSTATES()
          + IF('some', f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 40px 32px 96px; display: flex; flex-direction: column; gap: 24px">'
               f'<div class="nos" style="display: flex; flex-direction: column; gap: 16px">{TKLISTL}</div>'
-              # the review stands on the paper beside the list, never a card holding cards (scan-first 6; edge-lines 3)
               f'<section aria-label="Review your recording" style="display: flex; flex-direction: column; gap: 16px">'
               f'{REVIEW(900, False)}</section></main>', 'true')
          + IF('none', WIDE(EMPTY('none', MUSICN, 'No recordings yet', 'Press Record beside Play in the editor, play, then Stop: each recording is kept here.'), 720))
          + TKSELBAR_L + TOASTL)
 TKS_MOREL = ROWMENU('moreOn', '{{moreT}}', [('action', 'Download', 'download'), ('action', 'Delete', 'del', RED)])
 phone('Takes', 'Recordings and Review your recording, phone', tksph, js(TKS_SRC), TKS_MORE + BSHEET('intoOn', 'Into', TKS_INTO))
-# on a laptop the takes are a page over the full-screen editor, as the app's: the editor's frame, no sidebar
 full_laptop('TakesLaptop', 'Recordings and Review your recording, laptop', tkslm, js(TKS_SRC),
             TKS_MOREL + POPOVER('intoOn', 'Into', TKS_INTO, 'right: 520px; bottom: 140px', 300))
 print('r59 takes ok')

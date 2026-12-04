@@ -2,7 +2,6 @@ import { isCompound, TICKS_PER_BEAT, type Meter, type Midi, type Tick } from '@/
 import { ticksOf, type Duration } from '@/shared/lib/notation'
 import type { Take } from './types'
 
-/** Note values, the first the beat: never none. */
 type Grids = readonly [Duration, ...Duration[]]
 
 const SIMPLE_GRIDS: Grids = [
@@ -17,34 +16,22 @@ const COMPOUND_GRIDS: Grids = [
   { value: 16, dots: 0 },
 ]
 
-/**
- * The shortest notes a take in `meter` is snapped to: the beat, an eighth, a
- * sixteenth, and in x/4 an eighth triplet.
- */
 export const takeGrids = (meter: Meter): Grids =>
   isCompound(meter) ? COMPOUND_GRIDS : SIMPLE_GRIDS
 
-/** A take's note on the piece's timeline: ticks from the take's first downbeat. */
 export interface QuantisedNote {
   readonly midi: Midi
   readonly startTick: Tick
   readonly durationTicks: Tick
 }
 
-/** Milliseconds into a take as ticks at its tempo (a compound meter's beat is its dotted quarter). */
 const ticksAt = (ms: number, tempo: number): number => (ms / 1000) * (tempo / 60) * TICKS_PER_BEAT
 
-/** A key's strike snapped: where it starts and where its release fell. */
 interface Strike {
   readonly startTick: Tick
   readonly end: Tick
 }
 
-/**
- * A take snapped to `grid`, a note value in the take's own meter: each onset and
- * release to the nearest step at the take's tempo, a note a step long at least; a key cut where it
- * starts again, and two strikes of a key snapped to one step kept as the first.
- */
 export function quantise(take: Take, grid: Duration): QuantisedNote[] {
   const step = ticksOf(grid, take.meter)
   const snap = (ms: number) => Math.round(ticksAt(ms, take.tempo) / step) * step

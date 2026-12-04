@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { barUnder } from './bar-under'
 
 describe('barUnder', () => {
-  // jsdom lays nothing out, so it has no elementsFromPoint of its own.
   Object.defineProperty(document, 'elementsFromPoint', { value: () => [], configurable: true })
   afterEach(() => vi.restoreAllMocks())
 

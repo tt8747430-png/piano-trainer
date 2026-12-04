@@ -16,7 +16,6 @@ describe('useHeldOrder', () => {
     const { result, rerender } = held(['a', 'b', 'c'])
     act(() => result.current.hold(['c', 'a', 'b']))
     expect(result.current.order).toEqual(['c', 'a', 'b'])
-    // A list half caught up must not snap the rows back under the finger.
     rerender({ ids: ['a', 'c', 'b'] })
     expect(result.current.order).toEqual(['c', 'a', 'b'])
   })
@@ -25,7 +24,6 @@ describe('useHeldOrder', () => {
     const { result, rerender } = held(['a', 'b', 'c'])
     act(() => result.current.hold(['c', 'a', 'b']))
     rerender({ ids: ['c', 'a', 'b'] })
-    // Another tab orders them again: nothing is held, so it is drawn at once.
     rerender({ ids: ['b', 'a', 'c'] })
     expect(result.current.order).toEqual(['b', 'a', 'c'])
   })

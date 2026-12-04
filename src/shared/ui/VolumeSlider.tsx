@@ -2,17 +2,9 @@ import { Volume1, Volume2 } from 'lucide-react'
 import { formatPercent, useLocale } from '@/shared/i18n'
 import { Slider, SliderLabel } from './primitives/slider'
 
-/** A volume as a screen reader says it: its percent, as the language writes one. */
 const PERCENT = { style: 'unit', unit: 'percent' } as const
-/** A volume's steps on its slider, and with the arrow keys. */
 const VOLUME_STEP = 5
 
-/**
- * One volume, 0 to 100 %: its name and percent over its slider, changed as it moves; `speakers`, the
- * Parts sheet's row (loop round 24, the board's): a soft and a loud speaker either side of the slider,
- * the percent after, the name for a screen reader alone. `setting` is the preference it sets, for
- * Settings' search to find it.
- */
 export function VolumeSlider({
   label,
   setting,
@@ -23,7 +15,6 @@ export function VolumeSlider({
 }: {
   label: string
   speakers?: boolean
-  /** The level alone on its row, its percent at the end and its name for a screen reader (the Audio panel's level). */
   bare?: boolean
   setting: string
   value: number

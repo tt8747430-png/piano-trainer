@@ -2,12 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { midi, pitchClass } from '@/shared/lib/music'
 import { holdsChord } from './holds-chord'
 
-/** C♯m7 as its diagram folds it: G♯3 B3 C♯4 E4. */
 const C_SHARP_M7 = {
   keys: [56, 59, 61, 64].map(midi),
   pitchClasses: [1, 4, 8, 11].map(pitchClass),
 }
-/** C/B♭: C E G over its bass B♭3. */
 const C_OVER_B_FLAT = {
   keys: [58, 60, 64, 67].map(midi),
   pitchClasses: [0, 4, 7, 10].map(pitchClass),

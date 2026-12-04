@@ -1,15 +1,8 @@
 import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { cn } from '@/shared/lib'
 
-/** How far an arrow key moves a grip, in CSS px (the boards' 16). */
 const STEP = 16
 
-/**
- * A pane's resize grip (R74, EditorLaptop's VGRIP and HGRIP; Flat's panels): a hairline the pane's
- * edge, a 5 × 36 handle of the paper on it, 9 (or 13) to grab; dragged, the pane's size follows the
- * pointer within its bounds; ← → (or ↑ ↓) move it by 16. `vertical` sizes a width by its right edge,
- * `horizontal` a height by its top edge.
- */
 export function ResizeGrip({
   orientation,
   label,

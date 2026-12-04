@@ -1,6 +1,3 @@
-# Badges show how near the next tier is as a bar under their line (loop round 62; Tiny Instrument's
-# locked-badge progress, scan-first 3: a picture where one exists): Profile's three and the Badges page,
-# both sizes, in the learned paint, no count beside it (the line says it). Run after profile.py.
 import re
 
 OUT74 = '/home/user/piano-trainer/design/canvas/practice/project/'

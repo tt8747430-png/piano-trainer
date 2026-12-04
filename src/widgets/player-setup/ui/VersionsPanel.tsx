@@ -3,21 +3,16 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu, NewSheet } from '@/shared/ui'
 
-/** One of a song's versions as the panel lists it. */
 export interface VersionRow {
   readonly id: string
   readonly name: string
-  /** What it is, under its name: as written, its level, with accompaniment. */
   readonly sub: string
-  /** One every song offers: renamed, never deleted. */
   readonly builtIn: boolean
 }
 
-/** A row of the card (the board's `_VPROW`): 52 at least, 12 in, its slot and words 16 apart, 15. */
 const ROW =
   'flex min-h-13 w-full cursor-pointer items-center gap-4 py-1 ps-3 pe-1 text-start text-[0.9375rem] text-foreground'
 
-/** The 24 slot a row's mark stands in (the board's `_VSLOT`), on a settings row's column. */
 function Slot({ children }: { children?: ReactNode }) {
   return (
     <span aria-hidden className="flex w-6 flex-none justify-center text-foreground">
@@ -26,13 +21,6 @@ function Slot({ children }: { children?: ReactNode }) {
   )
 }
 
-/**
- * The song's versions, as the board's Versions panel (R74, VERPANEL; Flat's version list): one card
- * of radio rows, the open one checked at a 24 slot and named in semibold over its line, Default at
- * the end of the one the song opens on, its ··· at the right holding Rename…, Set as default and,
- * for a version the learner made, Delete version last in red; then + New version, a copy of the open
- * one. Rename is the app's one form, its name and Save.
- */
 export function VersionsPanel({
   rows,
   current,

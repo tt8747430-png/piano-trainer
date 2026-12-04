@@ -2,12 +2,6 @@ import { useId } from 'react'
 import { cn, keyboardLayout } from '@/shared/lib'
 import type { KeyRange, Midi } from '@/shared/lib/music'
 
-/**
- * The tile's measures in the drawing's units, the Player's Diagrams board's (loop round 61): a white
- * key 15 wide, the tile 72 tall in a 2px frame with a 6px corner, a black key 60% of the white's
- * width and of the tile's height, a dot half a white key across near a white key's foot (0.42 of it
- * on a black key).
- */
 const WHITE = 15
 const HEIGHT = 72
 const FRAME = 2
@@ -15,20 +9,10 @@ const CORNER = 6
 const BLACK = { width: WHITE * 0.6, height: HEIGHT * 0.6 } as const
 const DOT = { white: WHITE * 0.25, black: WHITE * 0.21 } as const
 const LIFT = { white: HEIGHT * 0.09, black: HEIGHT * 0.07 } as const
-/** A ring's line, drawn inside the dot's edge. */
 const RING = 1.5
 
-/** What a key held wears: a dot, or a ring (a bass the chord has not). */
 type Mark = 'dot' | 'ring'
 
-/**
- * A chord drawn as a keyboard (ADR 0108), a picture beside its symbol, as the Player's Diagrams
- * board draws it: a white tile in an ink frame, the keys its caller gives (every chord diagram's F3
- * to B4) parted by ink lines, the black keys ink, each key held marked by a dot near its foot, ink
- * on a white key and white on a black one; the key `ring` names wears a ring instead (a bass the
- * chord has not). `muted` greys it whole (the next chord). It takes its container's width, and is
- * named for a screen reader by `label`: its chord and its notes.
- */
 export function KeyDiagram({
   keys,
   range,
@@ -37,13 +21,9 @@ export function KeyDiagram({
   muted = false,
   className,
 }: {
-  /** The keys held. */
   keys: readonly Midi[]
-  /** The keys drawn. */
   range: KeyRange
-  /** Its chord as printed and its notes: "C♯m7: G# B C# E". */
   label: string
-  /** The key held drawn as a ring rather than a dot. */
   ring?: Midi | undefined
   muted?: boolean
   className?: string

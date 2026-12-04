@@ -9,7 +9,6 @@ import {
   type TreeFolder,
 } from './tree'
 
-// Home holds a and d; a holds b, which holds c.
 const TREE: readonly TreeFolder[] = [
   { id: 'a', parent: null },
   { id: 'b', parent: 'a' },
@@ -70,7 +69,6 @@ describe('the library’s tree of folders (Mindscape’s deck-tree)', () => {
       { id: 'y', parent: null },
       { id: 's', parent: null },
     ])
-    // What stands somewhere is handed back as it is.
     expect(reachableFolders(TREE)).toEqual(TREE)
   })
 })

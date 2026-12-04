@@ -16,10 +16,8 @@ describe('tempoWarp', () => {
 
   it('slows from a rit. over two beats to three quarters of the tempo, until a tempo', () => {
     const warp = tempoWarp([at(0, 'rit'), at(8 * beat, 'a-tempo')])
-    // Slowing: the two beats take longer than two, then each beat a third longer.
     expect(warp(2 * beat)).toBeGreaterThan(2 * beat)
     expect(warp(6 * beat) - warp(4 * beat)).toBeCloseTo((2 * beat) / 0.75)
-    // Back in tempo: a beat is a beat again.
     expect(warp(10 * beat) - warp(9 * beat)).toBeCloseTo(beat)
   })
 
@@ -32,9 +30,7 @@ describe('tempoWarp', () => {
     ]
     const warp = tempoWarp(marked, 60)
     expect(warp(4 * beat)).toBe(4 * beat)
-    // Twice the written tempo: a beat takes half as long.
     expect(warp(6 * beat) - warp(4 * beat)).toBeCloseTo(beat)
-    // Back at a tempo: the mark's tempo, not the written one.
     expect(warp(14 * beat) - warp(13 * beat)).toBeCloseTo(beat / 2)
     expect(tempoWarp(marked)(6 * beat)).toBeGreaterThan(5 * beat)
   })
@@ -59,7 +55,6 @@ describe('tempoSteps', () => {
     const steps = tempoSteps([at(4 * beat, 'rit'), at(8 * beat, 'a-tempo')])
     expect(steps[0]).toEqual({ tick: 0, factor: 1 })
     const slowing = steps.filter((step) => step.tick >= 4 * beat && step.tick < 6 * beat)
-    // A step for each 32nd of the two beats, each slower than the last.
     expect(slowing).toHaveLength(16)
     expect(slowing.every((step, i) => step.factor < (slowing[i - 1]?.factor ?? 1))).toBe(true)
     expect(steps.slice(-2)).toEqual([
@@ -97,7 +92,6 @@ describe('tempoSteps', () => {
     const marked = [at(beat, 'accel'), at(5 * beat, 'rit'), at(9 * beat, 'a-tempo')]
     const steps = tempoSteps(marked)
     const warp = tempoWarp(marked)
-    // Each step lasts its ticks over its factor: summed, where the warp puts its end.
     const timed = (tick: number) =>
       steps.reduce((time, step, i) => {
         const end = Math.min(tick, steps[i + 1]?.tick ?? Infinity)

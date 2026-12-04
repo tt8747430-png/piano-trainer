@@ -4,8 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@/shared/lib'
 import { MetronomeIcon } from './icons/MetronomeIcon'
 
-/** A band's round button (the canvas's `_HB`): 40, its glyph centred. */
-/** On a touch screen a band's 40 reaches a finger's 44, 2 out on every side (the next stands 8 off). */
 const REACH =
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-0.5 pointer-coarse:before:content-['']"
 const ROUND = cn(
@@ -13,11 +11,6 @@ const ROUND = cn(
   REACH,
 )
 
-/**
- * A full screen's band on a laptop (canvas R77, `BAND77`; Flat's dark band): 64 high, ink, 12 in at its
- * start and 16 at its end, its parts 12 apart: ✕, the thing's name and its menu, the transport, the
- * thing's own pills, then its end (Undo, the keys). Under 1280 the name gives way first (`@container`).
- */
 export function Band({ label, children }: { label: string; children: ReactNode }) {
   return (
     <header
@@ -30,7 +23,6 @@ export function Band({ label, children }: { label: string; children: ReactNode }
   )
 }
 
-/** The band's ✕: up to where the learner came from (`useUp`), Esc's place. */
 export function BandClose() {
   const { t } = useTranslation('common')
   const up = useUp()
@@ -41,10 +33,6 @@ export function BandClose() {
   )
 }
 
-/**
- * A round button on the band, its glyph paper-white: open (its layer showing) on a 14% wash, as the
- * board's `hdKeysBg`, `hdMidiBg`.
- */
 export function BandButton({
   label,
   open,
@@ -68,11 +56,6 @@ export function BandButton({
   )
 }
 
-/**
- * A value of the thing in the band (the board's `BPILL`: Key, Tempo, Style): a paper-white pill, 40
- * high, its value in ink at 14/600 in tabular figures (a tempo changes in place), a chevron after it;
- * it opens its popover under it.
- */
 export function BandPill({
   label,
   value,
@@ -97,7 +80,6 @@ export function BandPill({
   )
 }
 
-/** Go to start's glyph, filled (the board's): a bar and a triangle back to it. */
 export function GoToStartGlyph({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
@@ -107,10 +89,6 @@ export function GoToStartGlyph({ className }: { className?: string }) {
   )
 }
 
-/**
- * Play and Stop's glyphs, filled (the board's `hdPlayD`): Stop a square, for Play then starts again
- * from the place chosen, never from mid-beat.
- */
 export function PlayGlyph({ playing, className }: { playing: boolean; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className}>
@@ -125,13 +103,6 @@ export function PlayGlyph({ playing, className }: { playing: boolean; className?
   )
 }
 
-/**
- * The band's transport (the kit's `HDRTRANSPORT`, Flat's band): round buttons 8 apart, each one act:
- * Go to start, Play (the one honey circle) with its options under ▾ (`options`, a popover's trigger
- * drawn here), the metronome (a click every beat, on or off, crossed while off; the count-in is Playback options'), Loop (its glyph rust
- * while it loops); then the thing's own pills and buttons (`children`). With nothing to play
- * (`canPlay` false: a new sheet's empty Verse) Go to start, Play and Loop rest; the rest stays.
- */
 export function BandTransport({
   playing,
   playLabel,
@@ -152,9 +123,7 @@ export function BandTransport({
   canPlay?: boolean
   onStart(): void
   onPlay(): void
-  /** Playback options' ▾, drawn by `BandOptions` inside its popover's trigger. */
   options: ReactNode
-  /** A click every beat. */
   metronome: boolean
   metronomeLabel: string
   onMetronome(): void
@@ -221,7 +190,6 @@ export function BandTransport({
   )
 }
 
-/** Playback options' ▾ beside Play: 24 by 40, 12 round, a wash while its popover shows. */
 export function BandOptions({
   open,
   ...props
@@ -235,7 +203,6 @@ export function BandOptions({
       aria-haspopup="dialog"
       {...props}
       className={cn(
-        // On a touch screen its glyph, on the band's own ground, stands in a finger's 44.
         'relative grid h-10 w-6 shrink-0 cursor-pointer place-items-center rounded-control text-on-band pointer-coarse:w-11',
         "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:content-['']",
         open ? 'bg-on-band/14' : 'hover:bg-on-band/10',
@@ -246,11 +213,6 @@ export function BandOptions({
   )
 }
 
-/**
- * Practice | Edit on the band (the board's `MODESW`; Flat's Read-only | Edit pair): two tabs side by side
- * in one ring (1.5 at 55 % paper), 40 high; the mode shown filled paper with ink, the other bare; each its
- * glyph (18) and word at 15/600, P and E their keys. Choosing the other calls its own act.
- */
 export function BandModes({
   mode,
   onPractice,
@@ -260,7 +222,6 @@ export function BandModes({
   mode: 'practice' | 'edit'
   onPractice(): void
   onEdit(): void
-  /** Why Practice waits (a take recording): said in its tooltip, the tab resting. */
   waiting?: string | undefined
 }) {
   const { t } = useTranslation('common')
@@ -303,16 +264,11 @@ export function BandModes({
   )
 }
 
-/**
- * Version history on the band (the board's `data-hist` pill): a clock and when the song was last saved,
- * 40 high in the band's ring, 14/500; under 1280 the clock alone (`@container/band`), its words in its name.
- */
 export function BandHistory({
   saved,
   open,
   onClick,
 }: {
-  /** When the song was last saved, said after "Saved" ("today at 13:42"). */
   saved: string
   open?: boolean
   onClick(): void

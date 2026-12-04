@@ -9,11 +9,6 @@ import {
 } from '@/entities/progress'
 import { useProfileFigures } from './use-profile-figures'
 
-/**
- * Keeps the learner's achievements (B1), once for the whole app: the day each badge tier and
- * milestone is first reached written into the progress, and a notification for each crossing seen
- * while the app is open (what was reached before it opened is earned without a notice).
- */
 export function useTrackAchievements(): void {
   const figures = useProfileFigures()
   const progress = useProgressStoreApi()

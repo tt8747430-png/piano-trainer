@@ -15,7 +15,6 @@ import {
 import type { Paint } from './paint'
 import { KeysIcon } from './icons/KeysIcon'
 
-/** The built-in profile pictures (B1): note and instrument motifs, each on a paint of the palette. */
 export const BUILT_IN_AVATARS = {
   note: { icon: Music, paint: 'yellow' },
   quavers: { icon: Music2, paint: 'sky' },

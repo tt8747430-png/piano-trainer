@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createFakeAuth } from './fake-auth'
 
-// What every AuthGateway keeps (ADR 0116). The fake is held to it here; the Supabase adapter's own
-// test checks it maps the server's answers onto the same results.
 describe('an auth gateway', () => {
   const learner = { email: 'ana@example.com', name: 'Ana', password: 'correct horse' }
 

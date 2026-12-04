@@ -1,10 +1,5 @@
 import { expect, test, violations } from './fixtures'
 
-/**
- * Each place a learner reaches from the tab bar or a link, and what says it opened: its page's heading,
- * or for Search, the palette over Learn (ADR 0052). Explore is Songs' second view; Settings opens on
- * its first page, General, beside the list on a laptop.
- */
 const PLACES = [
   { path: '/', heading: 'Learn' },
   { path: '/songs', heading: 'Songs' },

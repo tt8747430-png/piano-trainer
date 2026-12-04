@@ -1,25 +1,15 @@
 import { isRecord } from '../saved'
 
-/**
- * A learner's document as the sync carries it (ADR 0116): its data, the device's clock of its last
- * change, and whether it was deleted. The server keeps the same in its mirror tables.
- */
 export interface SyncDocument {
   readonly id: string
   readonly data: Readonly<Record<string, unknown>>
-  /** When it last changed, an ISO time from the device that changed it. */
   readonly updatedAt: string
   readonly deleted: boolean
 }
 
-/** How a field both sides changed is settled, given each side's value and the base's. */
 export type MergeRule = (mine: unknown, theirs: unknown, base: unknown) => unknown
 
 export interface MergeRules {
-  /**
-   * A field both sides changed: how to settle it. Where none is given, a record merges key by key, a
-   * list of items with ids item by item, anything else goes to the newer side.
-   */
   readonly both?: Readonly<Record<string, MergeRule>>
 }
 
@@ -33,13 +23,6 @@ function sameValue(a: unknown, b: unknown): boolean {
   return entries.every(([key, value]) => Object.hasOwn(b, key) && sameValue(value, theirs.get(key)))
 }
 
-/**
- * Two devices' copies of one document merged a field at a time against the copy both started from
- * (memory-palaces' ADR 0005): a field only one side changed takes that side; one both changed goes
- * to its rule, else to the newer clock. Neither whole copy wins over the other's work. A deletion
- * stands where the other side changed nothing; where it meets a change, the changed copy is kept
- * and the two `clash`, for the learner to settle. The merged clock is the later one.
- */
 export function mergeDocuments(
   mine: SyncDocument,
   theirs: SyncDocument,
@@ -76,10 +59,6 @@ export function mergeDocuments(
 const recordOf = (value: unknown): Readonly<Record<string, unknown>> =>
   isRecord(value) ? value : {}
 
-/**
- * A rule for a field that is a record of items by key (versions by song, records by trainer): each
- * key merged on its own against the base, an item one side removed gone unless the other changed it.
- */
 export function byKey(mine: unknown, theirs: unknown, base: unknown): Record<string, unknown> {
   const [m, t, b] = [recordOf(mine), recordOf(theirs), recordOf(base)]
   const merged: Record<string, unknown> = {}
@@ -93,11 +72,6 @@ export function byKey(mine: unknown, theirs: unknown, base: unknown): Record<str
   return merged
 }
 
-/**
- * A rule for a field that is a list of items with an `id` (own songs, takes, patterns, folders): the
- * list read as a record by id, merged by `byKey`, in the order the items come on this device, the
- * other device's new ones after.
- */
 export function byId(mine: unknown, theirs: unknown, base: unknown): unknown[] {
   const keyed = (list: unknown) =>
     Object.fromEntries(
@@ -116,10 +90,6 @@ const hasIds = (value: unknown): boolean =>
   value.length > 0 &&
   value.every((item) => isRecord(item) && typeof item.id === 'string')
 
-/**
- * The rule a field both sides changed takes where none is given: a record merges key by key, a list
- * of items with ids item by item, anything else goes to the newer side.
- */
 function itemRule(mine: unknown, theirs: unknown): MergeRule | undefined {
   if (isRecord(mine) && isRecord(theirs)) return byKey
   const lists = Array.isArray(mine) && Array.isArray(theirs)

@@ -5,10 +5,8 @@ import { localText, useLocale } from '@/shared/i18n'
 import { nameFrom } from '@/shared/lib'
 import { PatternEditor } from './PatternEditor'
 
-/** What a new pattern starts as with nothing to start from: whole notes, a chord over its root. */
 const PLAIN = { rh: 'x1', lh: 'r' } as const
 
-/** A new pattern of the learner's own: from a pattern (Make your own from it), or from plain whole notes. */
 export function NewPatternPage() {
   const { t } = useTranslation('practice')
   const locale = useLocale()

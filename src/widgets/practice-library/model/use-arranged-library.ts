@@ -16,37 +16,23 @@ import { sayUndo } from '@/shared/ui'
 import { HIDDEN, MINE, type LibraryGroup, type LibraryItem } from './library-view'
 import type { LibraryKind } from './library-words'
 
-/** What is open over a library while it is arranged: one sheet at a time. */
 export type ArrangeSheet =
   | { readonly kind: 'renameItem'; readonly id: string; readonly name: string }
   | { readonly kind: 'renamePlace'; readonly id: string; readonly name: string }
   | { readonly kind: 'move'; readonly id: string; readonly name: string; readonly home: string }
   | { readonly kind: 'newFolder' }
 
-/** A library as the learner arranged it. */
 interface ArrangedLibraryView {
-  /** Every place, in the learner's order, hidden ones too: Edit and Move to list them. */
   readonly places: readonly ArrangedPlace[]
-  /** The places shown: the tree's and the phone's runs. */
   readonly groups: readonly LibraryGroup[]
-  /** The rows, each where it stands, under its name, Hidden's while hidden; More with Rename, Move to, Hide. */
   readonly items: readonly LibraryItem[]
 }
 
-/** A library's row as the learner placed it: where it stands, Hidden's while hidden. */
 export type PlacedItem = LibraryItem & {
-  /** Its own place, before any move. */
   readonly home: string
   readonly renamed: boolean
 }
 
-/**
- * A Practice library's places and rows as the learner arranged them (R32), with no acts: the books
- * (or styles) and their own folders in their order, renamed and hidden as set; each row in the
- * place it was moved to, under its name, Hidden's while hidden with its place or alone. A row whose
- * page keeps its own hiding (a pattern, which the Player's picker leaves out) hides through it
- * (`item.hide`). The library's page and the Player's Pattern sheet read it alike.
- */
 export function useLibraryArrangement({
   kind,
   items,
@@ -78,10 +64,6 @@ export function useLibraryArrangement({
   }
 }
 
-/**
- * A Practice library as the learner arranged it (`useLibraryArrangement`), each row's More adding
- * Rename…, Move to…, Hide (Show under Hidden) and, renamed, Restore original name.
- */
 export function useArrangedLibrary({
   kind,
   items,
@@ -165,7 +147,6 @@ export function useArrangedLibrary({
   return { places: arranged.places, groups: arranged.groups, items: rows }
 }
 
-/** A row moved to another place, or home, with Undo in the toast. */
 export function useMoveItem(kind: LibraryKind) {
   const { t } = useTranslation('practice')
   const store = usePracticeLibraryStoreApi()

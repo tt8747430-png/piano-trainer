@@ -3,11 +3,6 @@ import type { Lesson } from '../model/types'
 
 const G_MAJOR = { tonic: note('G'), minor: false }
 
-/**
- * Modulation: moving to a new key and staying there, by a pivot chord both keys share, directly at a
- * phrase's start, or by step (the "truck driver's" lift); how a new key shows itself; the keys
- * closest to a home key.
- */
 const modulation: Lesson = {
   id: 'modulation',
   after: ['progressions-in-order', 'passing-chords'],

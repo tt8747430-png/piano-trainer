@@ -1,7 +1,6 @@
 import { note } from '@/shared/lib/music'
 import type { Lesson } from '@/entities/lesson'
 
-/** Intermediate Piano Playing, lesson 1: moving the hand beyond five keys without a jump. */
 const fingeringTechniques: Lesson = {
   id: 'fingering-techniques',
   title: { en: 'Fingering techniques', ru: 'Приёмы аппликатуры' },

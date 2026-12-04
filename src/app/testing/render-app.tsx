@@ -25,17 +25,6 @@ import { App } from '../App'
 import { createStores, createSync } from '../composition-root'
 import { createAppRouter } from '../router'
 
-/**
- * The whole app at `path`, its saved stores on in-memory storage unless told otherwise, in the given
- * language, with fake audio and MIDI it hands back for the test to drive; `webMidi: false` is a
- * browser without it; `content` is where songs' music and lessons come from (all on the device unless
- * a test says otherwise); `auth` and `cloud` are fakes, signed out unless the test signs in;
- * `publicLibrary`, `profile`, `admin`, `features`, `contentEditing` and `errors` fakes, empty unless given.
- * Every screen's code is loaded first, and the score's engraver, so a test waits on the app and
- * never on the runner importing a lazy chunk.
- * What the app hears on the window and the document (its stores another tab's saves, its router the
- * page's scroll) it stops hearing once the test is over, so nothing there holds it after.
- */
 export async function renderApp(
   path: string,
   {

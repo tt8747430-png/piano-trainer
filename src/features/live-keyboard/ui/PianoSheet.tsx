@@ -33,21 +33,10 @@ import {
   PanelPopover,
 } from '@/shared/ui'
 
-/** The canvas's BLOCK: a card, 12 round, 12 16 16 inside, its name over its choice, 8 apart. */
 const BLOCK = 'flex flex-col gap-2 rounded-control bg-card px-4 pt-3 pb-4 ring-1 ring-hairline'
 
-/** What stands in the keys' place, shown: the hands at the keys (3D) or the keys (2D). */
 export type PianoShown = 'hands' | 'keys'
 
-/**
- * The canvas's Piano sheet, one for every screen with keys (the Player's transport, Chords' bar),
- * opened by the screen's own button (`trigger`): Show the piano, then the 3D piano (the hands at the
- * keys) or the 2D keys as two cards, choosing one shows it; then Labels (a chord's own where the
- * screen offers them, else Note names | None, every on-screen piano's); then the Sound and the MIDI
- * keyboard, each a row to its home with its value now. On a laptop it is the boards' card: over its
- * button where that is the transport's (`anchored`, PlayerDesk's, 380 wide), else hung at the bar's
- * right (Chords' and the Practice pages').
- */
 export function PianoSheet<R extends string>({
   keys,
   hands,
@@ -62,37 +51,25 @@ export function PianoSheet<R extends string>({
 }: {
   keys: boolean
   onKeys: (shown: boolean) => void
-  /**
-   * The hands at the keys (3D) or the keys (2D), as two cards, where the screen offers the hands (the
-   * Player, Chords); without it the sheet shows the keys alone (the Chord finder's, played on).
-   */
   hands?: boolean
   onHands?: (shown: boolean) => void
-  /** The screen's button that opens it (and, over a laptop's transport, closes it). */
   trigger: ReactElement
-  /** Opened from the transport: on a laptop a popover over its button, as PlayerDesk's Piano. */
   anchored?: boolean
-  /** What the keys carry, where the screen offers a choice (Chords): the canvas's Labels. */
   labels?: { readonly value: ChordLabels; readonly onChange: (labels: ChordLabels) => void }
-  /** How many keys it shows and which, where the screen offers a choice (Chords): the canvas's Range. */
   range?: {
     readonly value: R
-    /** Its choices, each named (Chords' Fit the chord · 2 octaves · 4 octaves; the Player's keys). */
     readonly options: readonly { readonly value: R; readonly label: string }[]
     readonly low: Midi
     readonly high: Midi
     readonly onChange: (range: R) => void
-    /** Where the strip is a slider (Chords'): the white keys it moves, and where it was dragged to. */
     readonly move?: { readonly whites: number; readonly onMove: (from: Midi) => void }
   }
-  /** The 3D piano's own rows, under its card while it is chosen (Chords): Angle, Hands on the keys. */
   stage?: {
     readonly angle: CameraAngle
     readonly onAngle: (angle: CameraAngle) => void
     readonly handsOnKeys: boolean
     readonly onHandsOnKeys: (shown: boolean) => void
   }
-  /** The MIDI keyboard heard, in a word or its name (`useMidiSummary`). */
   midi: string
 }) {
   const { t } = useTranslation(['player', 'common'])
@@ -238,15 +215,8 @@ export function PianoSheet<R extends string>({
   )
 }
 
-/** What stands in the keys' place: the 3D piano (the hands at the keys), the 2D keys, or nothing. */
 export type PianoKeysShown = PianoShown | 'off'
 
-/**
- * The band's Piano keys on a laptop (R74, PlayerDesk's `Piano keys` popover; the phone's Piano keys
- * page, the loop of 2026-11-27): Piano (3D, 2D, Off) and Labels (None, C only, All notes), each the
- * row's value with its pop-up of choices, under the band's button. The piano's Labels live here, in
- * the Piano sheet's file, their one home.
- */
 export function PianoKeysPopover({
   shown,
   onShown,
@@ -293,10 +263,6 @@ export function PianoKeysPopover({
   )
 }
 
-/**
- * Piano keys on a phone (R74, the phone's Piano keys page): Piano and Labels as two headed lists of
- * checked rows, both in sight at once as the laptop's popover shows them, a pick staying on the page.
- */
 export function PianoKeysChoices({
   shown,
   onShown,

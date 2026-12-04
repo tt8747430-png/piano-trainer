@@ -7,11 +7,6 @@ import { InfoTip } from '@/shared/ui'
 import { pieceKey, type Piece } from '../model/types'
 import { useTempoText } from './use-tempo-text'
 
-/**
- * A piece's facts in one quiet line under its title (ADR 0111, amended): its key, time and tempo, as
- * a songbook's heading prints them. The key is the one it is played in (`played`), else its own.
- * A recording tuned away from A 440 adds its Tuning, an ⓘ saying what it means (ADR 0107).
- */
 export function PieceFactLine({
   piece,
   played,
@@ -19,10 +14,6 @@ export function PieceFactLine({
 }: {
   piece: Piece
   played?: Key
-  /**
-   * The key as a link (its key on Scales, A28): the value given, wrapped by the page in a link
-   * stretched over the chip (`before:absolute before:inset-0`).
-   */
   keyLink?: (value: ReactNode) => ReactNode
 }) {
   const { t } = useTranslation(['piece', 'music'])

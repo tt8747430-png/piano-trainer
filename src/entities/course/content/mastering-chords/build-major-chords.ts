@@ -1,7 +1,6 @@
 import { note } from '@/shared/lib/music'
 import type { Lesson } from '@/entities/lesson'
 
-/** Mastering Chords, lesson 1: a major chord on any root, by counting semitones. */
 const buildMajorChords: Lesson = {
   id: 'build-major-chords',
   title: { en: 'Build any major chord', ru: 'Мажорное трезвучие от любой ноты' },

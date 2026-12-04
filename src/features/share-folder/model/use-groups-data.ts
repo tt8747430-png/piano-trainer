@@ -4,7 +4,6 @@ import type { NetFailure } from '@/shared/api/network'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
 
-/** Where the learner's groups stand: signed out, being read, read, or unread (and why). */
 export type GroupsData =
   | { readonly kind: 'guest' }
   | { readonly kind: 'loading' }
@@ -15,11 +14,6 @@ export type GroupsData =
       readonly shared: readonly SharedFolder[]
     }
 
-/**
- * The learner's groups and the folders shared with them, read once signed in (R30 S6), and again
- * on `reload` after a change. Signed out, none: groups need an account; while the session is being
- * restored, loading.
- */
 export function useGroupsData(): { data: GroupsData; reload: () => void } {
   const port = useGroups()
   const { account, ready } = useAccount()
@@ -39,6 +33,5 @@ export function useGroupsData(): { data: GroupsData; reload: () => void } {
     }
   }, [port, account, round])
   const reload = useCallback(() => setRound((was) => was + 1), [])
-  // Until the session is restored nobody is known: loading, never a Sign in flashed at a member.
   return { data: !ready ? { kind: 'loading' } : account ? held : { kind: 'guest' }, reload }
 }

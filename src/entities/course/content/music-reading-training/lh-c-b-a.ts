@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Reading drill: the left thumb on C3, fingers 2 and 3 on B2 and A2, on the bass staff. */
 const lhCBA: Lesson = {
   id: 'lh-c-b-a',
   title: { en: 'C, B and A in the left hand', ru: 'До, си и ля в левой руке' },

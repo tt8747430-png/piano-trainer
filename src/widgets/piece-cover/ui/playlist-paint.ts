@@ -8,6 +8,5 @@ const PAINT: Readonly<Record<FolderPaint, string>> = {
   lilac: 'bg-paint-lilac',
 }
 
-/** A playlist's paint as a fill: its cover's, and its swatch in the sidebar; Favourites rose. */
 export const playlistPaint = (paint: FolderPaint | 'rose') =>
   paint === 'rose' ? 'bg-destructive/15' : PAINT[paint]

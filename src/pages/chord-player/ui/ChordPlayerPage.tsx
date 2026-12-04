@@ -5,11 +5,6 @@ import { NewSheet } from '@/shared/ui'
 import { ChordPlayer } from '@/widgets/chord-player'
 import { useChordPlayerPage } from '../model/use-chord-player-page'
 
-/**
- * The Chord player (`/practice/chord-player`, canvas R77): a screen of its own, the widget's band, rail
- * and chart, given the page's acts on the sheet's file (Save as my chord sheet… for the sheet in hand,
- * Share…, New sheet) and its view in the URL (the rail's panel, the keys).
- */
 export function ChordPlayerPage() {
   const { t } = useTranslation('practice')
   const page = useChordPlayerPage()

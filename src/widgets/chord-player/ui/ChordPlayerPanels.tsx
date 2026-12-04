@@ -41,14 +41,12 @@ import type { ChordSheetInHand } from '../model/use-chord-sheet'
 const PERCENT = { style: 'unit', unit: 'percent' } as const
 const STEP = 5
 
-/** A section of a panel or page (the board's `_SECT77`): its head at 15/600 in the rail's panel, 16 on a phone's page (PHROWS), over its control, 8 apart. */
 function PanelSection({
   title,
   setting,
   children,
 }: {
   title: string
-  /** The preference it sets (`data-setting`): the one page drawing it is its home (R18). */
   setting?: string
   children: ReactNode
 }) {
@@ -62,7 +60,6 @@ function PanelSection({
   )
 }
 
-/** A level from 0 to 100 %, its name over it. */
 function Level({
   label,
   value,
@@ -92,11 +89,6 @@ function Level({
   )
 }
 
-/**
- * Audio (the board's `SOUND77`, the Player's Audio page shape): the card of Piano, Bass and Drums,
- * each a switch (at least one on; a part the style has none of not drawn); then Volume, Master and
- * each part that is on, its name and % over a slider, 16 apart; then Voicing, the sections 24 apart.
- */
 export function AudioBody({ hand, style }: { hand: ChordSheetInHand; style: Style }) {
   const { t } = useTranslation('practice')
   const prefs = useSettings(selectChordPlayer)
@@ -157,10 +149,6 @@ export function AudioBody({ hand, style }: { hand: ChordSheetInHand; style: Styl
   )
 }
 
-/**
- * Chart (the board's `CHART77`): Time signature in the card (its choice laid out again, with Undo),
- * then Written as over its segmented control.
- */
 export function ChartBody({ hand }: { hand: ChordSheetInHand }) {
   const { t } = useTranslation('practice')
   const prefs = useSettings(selectChordPlayer)
@@ -194,11 +182,6 @@ export function ChartBody({ hand }: { hand: ChordSheetInHand }) {
   )
 }
 
-/**
- * MIDI (the board's `MIDI77`, the Player's MIDI keyboard popover): the keyboard in use and, with none,
- * how to connect one; then, on a phone's page (`follow`), Follow a MIDI arranger: a laptop's has its
- * home in the Genos place, one way to it.
- */
 export function MidiBody({ follow = false }: { follow?: boolean }) {
   const { t } = useTranslation('practice')
   const prefs = useSettings(selectChordPlayer)
@@ -217,7 +200,6 @@ export function MidiBody({ follow = false }: { follow?: boolean }) {
   )
 }
 
-/** Follow a MIDI arranger alone, its card over the Genos panel (the board's `FOLLOW77`). */
 export function FollowRow() {
   const { t } = useTranslation('practice')
   const prefs = useSettings(selectChordPlayer)
@@ -234,13 +216,6 @@ export function FollowRow() {
   )
 }
 
-/**
- * The styles (the board's `STYLEROWS`), by family: each family's name, a sentence-case head over its
- * card of rows 48 high, the chosen checked and its name at 600; a style's feel quiet at the row's end
- * only where it departs from straight 4/4 (swing, 3/4). Piano patterns, last, stand by Accompaniment's
- * shelves, each a quiet 13/600 head over its own card, 16 apart (48 rows tagged by shelf were a wall). The
- * rail's panel sets them at 15 and 12 in; a phone's page at 16 and 16 in (the board's PHROWS).
- */
 export function StyleRows({
   book,
   value,
@@ -257,7 +232,6 @@ export function StyleRows({
     [style.meter === '4/4' ? '' : style.meter, style.swing ? t('chordPlayer.swing') : '']
       .filter(Boolean)
       .join(' ')
-  // A family's styles in runs of one shelf: the built-in families are one run with no shelf.
   const byShelf = (styles: readonly Style[]) =>
     styles.reduce<{ shelf: Style['shelf']; styles: Style[] }[]>((runs, style) => {
       const last = runs.at(-1)
@@ -325,23 +299,18 @@ export function StyleRows({
   )
 }
 
-/** Playback options (the board's `_OPTS`): Repeats and Count-in. */
 export function PlaybackBody({
   hand,
   metronome = false,
 }: {
   hand: ChordSheetInHand
-  /** The metronome's row (a phone's, Flat's Playback options): a laptop has it in the band. */
   metronome?: boolean
 }) {
   const { t } = useTranslation(['practice', 'common'])
   const { settings } = hand.entry
-  // One card of rows, the board's `_OPTS`: Repeats with its stepper at the row's end, Count-in under its
-  // name, the metronome's switch on a phone.
   return (
     <GroupRows surface="sheet" label={t('common:playbackOptions')}>
       <GroupRow label={t('chordPlayer.playback.plays')}>
-        {/* Its value 15 in the band's popover, 16 on a phone's page (the board's PHROWS). */}
         <span className="contents [&_output]:text-base lg:[&_output]:text-subhead">
           <Stepper
             label={t('chordPlayer.playback.plays')}
@@ -377,10 +346,6 @@ export function PlaybackBody({
   )
 }
 
-/**
- * The key the sheet is heard in (the board's Key, a wheel of keys): the twelve in sight (the kit's
- * `RootGrid`), in the sheet's own mode; a key taken moves the sheet there the short way (−5 to +6).
- */
 export function KeyBody({ hand }: { hand: ChordSheetInHand }) {
   const { t } = useTranslation('practice')
   return (
@@ -396,10 +361,6 @@ export function KeyBody({ hand }: { hand: ChordSheetInHand }) {
   )
 }
 
-/**
- * The tempo as the Metronome's face (the board's `TEMPO77`): its word and BPM over the figures, −10
- * −1 before and +1 +10 after, then the slider between the sheet's ends, 40 and 240.
- */
 export function TempoBody({ hand }: { hand: ChordSheetInHand }) {
   const { t } = useTranslation(['practice', 'music'])
   const tempo = hand.entry.tempo

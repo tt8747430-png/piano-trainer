@@ -2,11 +2,9 @@ import { signatureKey, type Key } from './key'
 import { pitchClassOf } from './note'
 import { pitchClass } from './pitch'
 
-/** Krumhansl and Kessler's key profiles: how strongly each degree of a major and a minor key is heard. */
 const MAJOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88]
 const MINOR = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17]
 
-/** Every key a signature writes, one a tonic and mode: D♭ to F♯ major, B♭ to D♯ minor. */
 const KEYS: readonly Key[] = [false, true].flatMap((minor) =>
   Array.from({ length: 12 }, (_, at) => signatureKey(at - 5, minor)),
 )
@@ -27,7 +25,6 @@ const correlation = (a: readonly number[], b: readonly number[]) => {
   return da === 0 || db === 0 ? 0 : top / Math.sqrt(da * db)
 }
 
-/** The key notes are most likely in (Krumhansl–Schmuckler): their time on each pitch class against each key's profile. */
 export function keyOfNotes(
   notes: readonly { readonly key: number; readonly length: number }[],
 ): Key {

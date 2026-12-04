@@ -1,7 +1,3 @@
-// The upright bass (R29 SND): Karoryfer's Meatbass (a 1958 Otto Rubner double bass, pizzicato,
-// CC0 1.0), first round robin, two of its four layers (vl2 soft, vl4 hard), roots every minor third
-// from C1 to A3, 2.5 s each. Meatbass names its files by the pitch they sound (`a1` is MIDI 33).
-// Run: node scripts/samples/bass-upright.mjs <Meatbass folder>
 import { join } from 'node:path'
 import { keyName, makeSet, sourceArgument } from './lib.mjs'
 

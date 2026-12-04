@@ -8,15 +8,8 @@ import { barNumber, barsCounted } from '@/shared/lib/music'
 import { SectionHead, SeeAll } from '@/shared/ui'
 import { PieceShelfCover } from '@/widgets/piece-cover'
 
-/** How many songs the shelf holds: a shelf's worth, the rest behind See all. */
 const SHOWN = 8
 
-/**
- * My songs' All songs (the Songs board's RECENT; owner, 2026-11-17: "the recently played is not the
- * same as the flat editor: it has all scores"): every song, the latest played first, each its first
- * page, its title on up to two lines, a copper meter where it stopped part way, and where it stands
- * ("Bar 9 of 16", Learned, Not started). See all opens All songs.
- */
 export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
   const { t } = useTranslation('songs')
   const locale = useLocale()

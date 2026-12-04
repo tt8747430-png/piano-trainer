@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** 3/4 and the dotted half that fills its bar, then the pickup: a tune that starts before beat 1. */
 const pickupAndDottedHalf: Lesson = {
   id: 'pickup-and-dotted-half',
   title: { en: 'The pickup and the dotted half note', ru: 'Затакт и половинная с точкой' },

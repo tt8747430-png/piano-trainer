@@ -3,11 +3,6 @@ import { ArrowRight, type LucideIcon } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from './primitives/popover'
 
-/**
- * A row of a phone's ☰ (the kit's `FROW` in a menu: 48 high at 17, 12 in, its parts 16 apart): its glyph,
- * its word, its value at 15 in soft ink, and the ink → of a row that opens a page (none on a row that
- * acts where it stands, as Apple's menu items carry a chevron only into a submenu).
- */
 export function PhoneMenuRow({
   icon: Icon,
   label,
@@ -20,7 +15,6 @@ export function PhoneMenuRow({
   label: string
   value?: string | undefined
   opens?: boolean
-  /** The loss (Discard changes): its glyph and name in the warning colour, as the kit's RED. */
   destructive?: boolean
   onClick(): void
 }) {
@@ -45,18 +39,10 @@ export function PhoneMenuRow({
   )
 }
 
-/** The hairline between ☰'s groups, 12 in, never squeezed by the scrolling column. */
 export const PHONE_MENU_RULE = (
   <div role="separator" className="mx-3 my-1 h-px shrink-0 bg-border" />
 )
 
-/**
- * ☰ on a phone in the Player and the editor (the kit's `PHMENU`; Flat's ≡ menu, flat-score-editor
- * 083): a panel dropping from ☰ (`trigger`) under the header, never a bottom sheet: its right edge on
- * ☰'s, 24 from the screen's left, 22 round on the page's paper with its lifted shadow, 12 8 in, the
- * song's name centred at its head (17 semibold), then `children` (the save state, Practice | Edit, the
- * rows), its groups 8 apart; it scrolls in the room left under it. A tap outside or Esc closes it.
- */
 export function PhoneMenuPanel({
   open,
   onOpenChange,

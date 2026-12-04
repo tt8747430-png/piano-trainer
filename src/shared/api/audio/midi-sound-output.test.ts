@@ -4,7 +4,6 @@ import { velocityGain, type NoteSound } from '@/shared/lib/schedule'
 import { createMidiSoundOutput } from './midi-sound-output'
 import type { NoteOutput } from './types'
 
-/** A keyboard's speaker that writes down what it is sent. */
 function speaker() {
   const sent: string[] = []
   const output: NoteOutput = {
@@ -24,7 +23,6 @@ const note = (key: number, duration: number): NoteSound => ({
   velocity: velocityGain(90),
 })
 
-/** The audio clock's second 0 is the page's 1000 ms. */
 const pageTimeOf = (audioTime: number) => 1000 + audioTime * 1000
 
 describe('createMidiSoundOutput', () => {

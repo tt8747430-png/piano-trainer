@@ -2,19 +2,12 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { FilterIcon } from '@/shared/ui'
 
-/**
- * Sort and filter beside the Pattern sheet's search (the PlayerApp board's): a 40 card square that
- * opens the sheet's page of them, washed in honey in its ring while a filter or a sort is on, the
- * filters' count on it in honey.
- */
 export function FilterButton({
   count,
   sorted,
   onOpen,
 }: {
-  /** How many filters are on. */
   count: number
-  /** Whether the list is sorted another way than its books'. */
   sorted: boolean
   onOpen: () => void
 }) {

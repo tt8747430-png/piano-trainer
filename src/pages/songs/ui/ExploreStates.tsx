@@ -8,12 +8,10 @@ import { Said } from '@/shared/ui'
 import { EXPLORE_COLUMNS } from '@/widgets/song-preview'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** Why Explore shows nothing: offline (it works online alone; My songs are all here) or failed (Try again). */
 export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry: () => void }) {
   const { t } = useTranslation('songs')
   const show = useSetSearch<SongsHome>()
   const offline = reason === 'offline'
-  // Offline, trying again cannot help: the learner's own songs are all here (R30 S7).
   return (
     <Said
       icon={offline ? CloudOff : TriangleAlert}
@@ -33,7 +31,6 @@ export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry
   )
 }
 
-/** Nothing published yet: said, and how to publish the first (an empty state that teaches). */
 export function ExploreEmpty() {
   const { t } = useTranslation('songs')
   return (
@@ -46,11 +43,6 @@ export function ExploreEmpty() {
   )
 }
 
-/**
- * Explore's list while it is asked, in the loaded list's shape (the Explore boards' Loading): on a phone the one
- * card of rows (the 56 tile, the title and its line, the hairline from the title's edge), on a laptop the table's
- * head and its 60 rows; said once, to a screen reader.
- */
 export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number }) {
   const { t } = useTranslation('songs')
   const bar = 'rounded-pill bg-muted'

@@ -9,7 +9,6 @@ describe('downloadFile', () => {
     vi.useFakeTimers()
     const files: Blob[] = []
     const revoked: string[] = []
-    // jsdom has no object URLs.
     vi.stubGlobal(
       'URL',
       class extends URL {

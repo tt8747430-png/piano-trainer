@@ -5,7 +5,6 @@ import { LearnedButton } from '@/features/mark-learned'
 import { ButtonLink } from '@/shared/ui'
 import { useStepTitle } from '@/widgets/curriculum'
 
-/** The step an explorer was opened from, a journey's chapter's check: its Check and its learned toggle. */
 export function StepPanel({ step }: { step: StepId }) {
   const { t } = useTranslation('practice')
   const stepTitle = useStepTitle()

@@ -15,7 +15,6 @@ interface Held extends Omit<PublicEntry, 'rating' | 'opening'> {
   readonly body: unknown
 }
 
-/** A song body's first line of its chart, as the server reads it (`body->sections->0->lines->0`). */
 function openingOf(body: unknown): string | undefined {
   if (typeof body !== 'object' || body === null || !('sections' in body)) return undefined
   const { sections } = body
@@ -27,14 +26,9 @@ function openingOf(body: unknown): string | undefined {
   return typeof line === 'string' ? line : undefined
 }
 
-/** An average to one decimal, as the server's view rounds it. */
 const averageOf = (stars: readonly number[]) =>
   Math.round((stars.reduce((sum, each) => sum + each, 0) / stars.length) * 10) / 10
 
-/**
- * The Public library in memory for tests, behaving as the server does: `author()` is who is signed
- * in (null for no one), `online` the device's connection; `items` are already published by others.
- */
 export function createFakePublicLibrary({
   author = () => null,
   online = () => true,
@@ -48,7 +42,6 @@ export function createFakePublicLibrary({
   > & {
     kind?: PublicEntry['kind']
     authorAvatar?: string | null
-    /** Ratings already given, each a learner's stars. */
     stars?: readonly number[]
     body: unknown
   })[]
@@ -70,7 +63,6 @@ export function createFakePublicLibrary({
       },
     ]),
   )
-  // Each item's ratings, by who gave them.
   const ratings = new Map<string, Map<string, number>>(
     items.map((item) => [
       item.id,
@@ -105,7 +97,6 @@ export function createFakePublicLibrary({
       meta: item.meta,
     }
   }
-  /** Top rated: an average over enough ratings, highest first; the rest after. */
   const ratedScore = (entry: PublicEntry) =>
     entry.rating && entry.rating.count >= RATED_MIN ? entry.rating.average : -1
   return {

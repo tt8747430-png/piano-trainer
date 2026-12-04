@@ -1,10 +1,5 @@
 import { Color, SRGBColorSpace } from 'three'
 
-/**
- * Reads the app's colours for the 3D piano (R36): within `draw`, a token (`var(--hand-rh-wash)`) as
- * the theme resolves it under `host`. A browser reports a mixed colour in its own notation
- * (`oklab(…)`), so the colour is painted on a pixel and read back as plain red, green and blue.
- */
 export function withPaint<T>(host: HTMLElement, draw: (read: (css: string) => Color) => T): T {
   const probe = document.createElement('span')
   probe.hidden = true

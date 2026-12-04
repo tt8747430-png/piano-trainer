@@ -16,12 +16,6 @@ const orNone = <V extends string>(value: V | null): Pick<V> => value ?? 'none'
 const fromNone = <V extends string>(value: Pick<V>): V | null => (value === 'none' ? null : value)
 const numbered = (value: ArrangerNumber | null) => (value === null ? 'none' : String(value))
 
-/**
- * A section on the arranger (the board's `CP_TAG`, the tag on its head): its Intro where it opens the
- * sheet, its Main for each time through (Main, 1st time), what leads into the next section (Fill in,
- * Break), its Ending where it closes the sheet; each a head over its segmented control, 24 apart.
- * None sends nothing, so the arranger plays as its panel says.
- */
 export function ArrangerSheet({
   open,
   onOpenChange,
@@ -34,10 +28,8 @@ export function ArrangerSheet({
 }: {
   open: boolean
   onOpenChange(open: boolean): void
-  /** The section's name. */
   name: string
   marks: SectionMarks
-  /** How many times it plays: a Main for each. */
   repeats: number
   first: boolean
   last: boolean
@@ -58,7 +50,6 @@ export function ArrangerSheet({
   }
   return (
     <Sheet at={{ width: 'w-115', tall: 460 }} open={open} onOpenChange={onOpenChange}>
-      {/* On a phone on its side, the half away from the section's head, which starts each row. */}
       <SheetContent aside="end" title={t('chordPlayer.arranger.title', { name })}>
         <div className="flex flex-col gap-6">
           {first ? (

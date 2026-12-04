@@ -4,30 +4,19 @@ import { useTranslation } from 'react-i18next'
 import { matchesQuery } from '@/shared/lib'
 import { NewSheet, SheetPart } from '@/shared/ui'
 
-/** An item that may be added by its name: a lesson the course had, or one to add by reference. */
 export interface Addable {
   readonly key: string
   readonly title: string
-  /** A line under its name: where it is from. */
   readonly detail?: string | undefined
 }
 
-/** Items that may be added, under their heading, each wearing the group's picture. */
 export interface AddGroup {
   readonly title: string
   readonly icon: LucideIcon
   readonly items: readonly Addable[]
-  /** Listed only once something is typed: a long list found by name (the app's lessons). */
   readonly typed?: boolean
 }
 
-/**
- * A list's last row (round 25; the board kit's `ADDROW`: 56 tall, a 36 sand circle with its +, the words in the
- * link colour): "+ Add lesson", which opens the app's New sheet: its name, then
- * Create. Where items may be added (lessons taken out of a course; for the learner's own course, their
- * lessons and the app's, R30-5), the sheet lists them too in their groups, narrowed by the name typed,
- * each added by a tap. Why one was not made is said in the sheet.
- */
 export function AddRow({
   label,
   title,
@@ -38,20 +27,13 @@ export function AddRow({
   onPick,
   onCreate,
 }: {
-  /** The row's name: "Add lesson". */
   label: string
-  /** The sheet's title: "New lesson". */
   title: string
-  /** Its field's label, "Name" unless it finds by more (an account's "Name or email"). */
   nameLabel?: string
-  /** Its button: "Create lesson". */
   createLabel: string
-  /** Said where a new one was not made. */
   failed: string
-  /** What may be added by its name, in groups. */
   found?: readonly AddGroup[]
   onPick?: (key: string) => void
-  /** Makes a new one; false where it was not made. */
   onCreate: (name: string) => Promise<boolean>
 }) {
   const { t } = useTranslation('learn')

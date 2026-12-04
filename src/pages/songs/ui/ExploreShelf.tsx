@@ -8,7 +8,6 @@ import type { SongsHome } from '../model/explore-view'
 import { useExploreBrowse } from '../model/use-explore-browse'
 import { FRESH } from './songs-fresh'
 
-/** How many of the newest Explore shows on Songs: a shelf's worth, the rest behind See all. */
 const SHOWN = 6
 
 function ShelfCard({ entry }: { entry: PublicEntry }) {
@@ -29,11 +28,6 @@ function ShelfCard({ entry }: { entry: PublicEntry }) {
   )
 }
 
-/**
- * Explore on Songs (the Songs board's EXSHELF): what learners shared, the newest first, as Explore
- * draws them, a shelf that scrolls sideways on a phone and six across on a laptop; See all opens
- * Explore. While it is asked, offline or empty, the shelf stays out and See all still leads there.
- */
 export function ExploreShelf() {
   const { t } = useTranslation('songs')
   const show = useSetSearch<SongsHome>()

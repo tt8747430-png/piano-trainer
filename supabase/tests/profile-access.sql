@@ -1,7 +1,3 @@
--- Learner profiles' rules (round 29, B1, D12), in a transaction that is undone, reporting through its
--- closing error. No delete statement: the Supabase tool asks an unseen confirmation for one.
--- Expected: started=2 other_changed=0 private_seen_by_b=0 public_seen_by_anon=1 private_seen_by_anon=0
--- handle_taken=f handle_own=t duplicate_refused=1 upper_refused=1.
 do $$
 declare a uuid := '00000000-0000-0000-0000-0000000000a1';
         b uuid := '00000000-0000-0000-0000-0000000000b2';

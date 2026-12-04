@@ -6,10 +6,6 @@ import { Kbd } from '@/shared/ui/primitives/kbd'
 import { useSearchPalette } from '@/widgets/search-palette'
 import { Tipped } from './Tipped'
 
-/**
- * Search at the sidebar's top (R32, Claude's): a field-like row with its shortcut at its end, opening
- * the palette over the screen; collapsed, its icon alone.
- */
 export function SidebarSearch({ collapsed, combo }: { collapsed: boolean; combo: Combo }) {
   const { t } = useTranslation('common')
   const palette = useSearchPalette()

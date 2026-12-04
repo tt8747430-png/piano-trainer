@@ -10,12 +10,10 @@ import {
 } from './primitives/dropdown-menu'
 
 interface SortProps<Sort extends string, Way extends string> {
-  /** The menu's name: "Sort by". */
   readonly label: string
   readonly sort: Sort
   readonly sorts: readonly { readonly value: Sort; readonly label: string }[]
   readonly onSort: (sort: Sort) => void
-  /** Which way it runs (Ascending · Descending), under the sorts. */
   readonly ways?: {
     readonly way: Way
     readonly options: readonly { readonly value: Way; readonly label: string }[]
@@ -23,13 +21,6 @@ interface SortProps<Sort extends string, Way extends string> {
   }
 }
 
-/**
- * A list's sort (the R72 board's COUNTROW and its table's head): the sort it is in, in the link's
- * colour with ⇅, opening a menu of the sorts, the one in use ticked, and under a line which way it
- * runs where the list offers both. A choice made closes the menu. In a table's head (`head`) it takes
- * the head's small type; joined to a search's end (`field`, the LearnYours boards' SORTB) it is the
- * sort's word in ink by a chevron, 14 semibold on the field's sand.
- */
 export function SortMenu<Sort extends string, Way extends string = never>({
   label,
   sort,
@@ -97,15 +88,10 @@ export function SortMenu<Sort extends string, Way extends string = never>({
   )
 }
 
-/**
- * A list's count and its sort (the R72 board's COUNTROW, Flat's library): how many it shows, quiet at
- * the start, on the cards' own edge, and its `SortMenu` at the end.
- */
 export function CountSort<Sort extends string, Way extends string = never>({
   count,
   ...sort
 }: SortProps<Sort, Way> & {
-  /** "8 songs". */
   readonly count: string
 }) {
   return (

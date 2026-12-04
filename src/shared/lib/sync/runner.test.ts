@@ -8,7 +8,6 @@ const SAVES = [
   { table: 'pieces', key: 'pt-pieces' },
 ] as const
 
-/** A device: its storage, as its stores write to it, and what it told its stores another tab saved. */
 function device(cloud: CloudSync, start = 0) {
   let minute = start
   const storage = createMemoryStorage()
@@ -78,7 +77,6 @@ describe('a sync', () => {
     const laptop = device(cloud, 50)
     laptop.save('pt-settings', { theme: 'dark', records: { a: 1 } })
     await laptop.runner.syncNow()
-    // A new phone, its clock later than the laptop's, its settings its defaults and one record.
     const phone = device(cloud, 58)
     phone.save('pt-settings', { theme: 'system', records: { b: 2 } })
     await phone.runner.syncNow()

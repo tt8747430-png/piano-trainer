@@ -6,18 +6,13 @@ import { withMusic, type PieceMusic } from './music'
 import { isOwnSongId, type OwnSong } from './own'
 import type { PiecesState } from './store'
 
-/** The pieces a learner can play: the catalog's in their versions, and their own songs. */
 export interface Repertoire {
-  /** A catalog entry in the learner's version, or an own song. */
   entry(id: string): Entry | undefined
-  /** The same, where it opens in the Player. */
   piece(id: string): Piece | undefined
-  /** The catalog's own entry: what Reset to the original brings back. */
   original(id: string): Entry | undefined
   readonly ownSongs: readonly ChartPiece[]
 }
 
-/** Whether the music keeps the original's timeline: its key, meter and every bar's length. */
 function sameTimeline(original: ChartPiece, version: ChartPiece): boolean {
   const [a, b] = [pieceKey(original), pieceKey(version)]
   if (pitchClassOf(a.tonic) !== pitchClassOf(b.tonic) || a.minor !== b.minor) return false
@@ -26,11 +21,6 @@ function sameTimeline(original: ChartPiece, version: ChartPiece): boolean {
   return before.length === after.length && before.every((ticks, i) => ticks === after[i])
 }
 
-/**
- * A catalog song, study or listing played in the learner's music: its titles (or the learner's own,
- * ADR 0114), credits, source and note kept; a listing becomes a song; a recording kept only on the
- * original's timeline.
- */
 export function versionOf(original: ChartPiece | Listing, music: PieceMusic): ChartPiece {
   if (original.kind === 'listing') return withMusic({ ...original, ...music, kind: 'song' }, music)
   const { recording, ...piece } = withMusic(original, music)
@@ -39,7 +29,6 @@ export function versionOf(original: ChartPiece | Listing, music: PieceMusic): Ch
     : piece
 }
 
-/** Each own song's and version's piece, worked out once per object, so a screen's memos over it hold. */
 const ownPieces = new WeakMap<OwnSong, ChartPiece>()
 const versions = new WeakMap<PieceMusic, ChartPiece>()
 

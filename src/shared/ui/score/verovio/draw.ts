@@ -14,32 +14,19 @@ import { layoutOf } from './svg-layout'
 export interface DrawOptions {
   readonly scale: number
   readonly fingers: boolean
-  /** Each notehead carries its note's name. */
   readonly names: boolean
-  /** The staves drawn, top down. */
   readonly staves: readonly StaffId[]
   readonly timeBefore?: TimeSignature | undefined
-  /** What the next line starts in: a change printed after the line's end (a justified line's). */
   readonly next?: NextLine | undefined
-  /** The width the line is justified to, in CSS px; it is drawn smaller where its music is wider. */
   readonly fill?: number | undefined
-  /** The staves' names, printed at the line's head (ADR 0114). */
   readonly labels?: StaffLabels | undefined
 }
 
-/** How much smaller a line still broken in two is drawn again, and how many times it is drawn at most. */
 const SHRINK = 0.97
 const SHRINK_TRIES = 5
 
-/** The names a note's head may carry: its letter and its sign. */
 const SIGN = { [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪' } as const
 
-/**
- * A score engraved by Verovio (ADR 0087) into a sheet of its own, which `host` shows once it is
- * whole: one line of its staves, justified to `fill` (drawn again smaller where its music is wider,
- * never broken in two), each staff's group named by `data-staff`, each head named where asked. Its layout says
- * where everything stands. Stopped by `signal`, it leaves what was there and says null.
- */
 export async function drawScore(
   score: Score,
   host: HTMLElement,
@@ -54,10 +41,8 @@ export async function drawScore(
       next,
       labels: options.labels,
     })
-  // The courtesy signature follows a line broken where it is written: a line left at its own width has no break.
   const justified = meiOf(options.next)
   const natural = options.next ? meiOf(undefined) : justified
-  // Its width said every time: `undefined` is the music's own width, never the line's.
   const drawn = async (scale: number, width: number | undefined) => {
     const mei = width === undefined ? natural : justified
     const [svg = ''] = await engrave(mei, { width, scale, braced: options.staves.length > 1 })
@@ -77,9 +62,6 @@ export async function drawScore(
   const fits = ({ systems, layout }: typeof page, width: number) =>
     systems === 1 && endOf(layout) <= width + 1
   if (fill !== undefined && !fits(page, fill)) {
-    // Wider than the line: drawn once at its own width, then again as much smaller as it is wider,
-    // and smaller again while Verovio still breaks it, its justified line needing a little more
-    // room than its own width.
     const own =
       page.systems > 1 ? endOf((await drawn(options.scale, undefined)).layout) : endOf(page.layout)
     let scale = (options.scale * fill) / own
@@ -102,11 +84,6 @@ export async function drawScore(
   return withKeys(layout, score)
 }
 
-/**
- * A score's first page as its Layout prints it (A40): Verovio's own page, its size, margins, staff,
- * spacing, systems, bars' numbers and font as `page` sets them, its title at its head; drawn into
- * `host` once whole. Stopped by `signal`, it leaves what was there and says false.
- */
 export async function drawPage(
   score: Score,
   host: HTMLElement,
@@ -130,7 +107,6 @@ export async function drawPage(
   sheet.innerHTML = svg
   const element = sheet.querySelector('svg')
   if (!element) throw new Error('Verovio drew no page')
-  // None asked: the bars' numbers Verovio prints at each system are taken out.
   if (options.page.measureNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
   element.removeAttribute('width')
@@ -139,10 +115,6 @@ export async function drawPage(
   return true
 }
 
-/**
- * Each head with its note's key, from the score (ADR 0096): what a head clicked chooses. Two voices'
- * chords at one tick share their ids; they come in the voices' order, as the engraving draws them.
- */
 function withKeys(layout: ScoreLayout, score: Score): ScoreLayout {
   const keys = new Map<string, Midi[]>()
   for (const measure of score.measures)
@@ -164,20 +136,12 @@ function withKeys(layout: ScoreLayout, score: Score): ScoreLayout {
   return heads ? { ...layout, heads } : layout
 }
 
-/** A staff space in Verovio's units, and a notehead's half width (Bravura's black head, 1.18 spaces). */
 const SPACE = 180
 const HALF_HEAD = 106
-/** A named head's radius: a little larger than a head, a third's heads still apart. */
 const NAMED_RADIUS = 96
-/** SMuFL's open heads: the whole note's and the half note's (and the breve's). */
 const OPEN_HEADS = /#E0A[023]-/
 const SVG = 'http://www.w3.org/2000/svg'
 
-/**
- * Each notehead drawn as a round head with its note's name in it, as notation programs' note-name
- * noteheads: a black note's in ink with the letter in the page's colour, a half or whole note's
- * open with the letter in ink. The Player's Named notes.
- */
 function nameHeads(svg: SVGSVGElement, score: Score) {
   const names = new Map<string, string>()
   for (const measure of score.measures)

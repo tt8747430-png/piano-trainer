@@ -6,15 +6,6 @@ import { cn } from '@/shared/lib'
 import { LessonIcon, OpensMark, PAINT, ProgressRing } from '@/shared/ui'
 import { NextMark } from './NextMark'
 
-/**
- * A lesson as a timeline's row (the canvas's PATHROW), wherever Learn lists one in order (a level's
- * chapter, a course, a piece's lessons): a 44 tile on the column's edge, plain with a soft dot until
- * learned, the lesson's book ringed in honey where Continue leads, grass with a check once learned, a
- * grass arc round it as it is read; a check (a chord family, a scale) wears a square tile with its
- * picture. Its title 16 (700 where Continue leads) 16 after the tile, one detail line, Next ringed in
- * honey, a chevron on a phone. The whole row is the link it is given (`render`); on a laptop it ends
- * where its words end (no chevron: the row is the link).
- */
 export function LessonRow({
   render,
   mark,
@@ -27,21 +18,15 @@ export function LessonRow({
   detail,
   opens = true,
 }: {
-  /** A router `Link` to what the row opens. */
   render: ReactElement
-  /** A check's picture on its square tile; a lesson's tile draws its own state. */
   mark?: ReactNode
-  /** A check (a chord family, a scale) wears a square tile; a lesson a round one. */
   square?: boolean
   done: boolean
-  /** How much of it is read, 0 to 1. */
   share: number
   current?: boolean
   title: string
-  /** Said before the title to a screen reader alone: its number in a course. */
   said?: string | undefined
   detail?: string | undefined
-  /** Its chevron; none where a More stands beside it (one affordance a row). */
   opens?: boolean
 }) {
   const { t } = useTranslation('learn')
@@ -75,7 +60,6 @@ export function LessonRow({
         <span className={cn('text-base/snug text-pretty', current ? 'font-bold' : 'font-semibold')}>
           {said ? <span className="sr-only">{said}: </span> : null}
           {title}
-          {/* The check and the arc say it to the eye alone. */}
           {done ? <span className="sr-only">, {t('learned')}</span> : null}
           {!done && share > 0 ? (
             <span className="sr-only">, {t('read', { percent: Math.round(share * 100) })}</span>
@@ -102,12 +86,6 @@ export function LessonRow({
   })
 }
 
-/**
- * Lessons in their order (canvas 128): one spine runs through their tiles on a phone, with no card
- * round them; on a laptop they stand in rows of `across` (a level's three 32 apart, a course's four 24 apart), in
- * reading order, with no spine. A level's chapters and a course's lessons are drawn this way; it shows
- * the order, it locks nothing.
- */
 export function LessonLine({ across, children }: { across: 3 | 4; children: ReactNode }) {
   return (
     <ol
@@ -123,11 +101,6 @@ export function LessonLine({ across, children }: { across: 3 | 4; children: Reac
   )
 }
 
-/**
- * One lesson on a `LessonLine`: the spine passes behind its tile, grass up to where the learner has
- * come (`reached`: learned or next) and on below a learned one (`passed`), the line's soft colour
- * after; none above the first or below the last.
- */
 export function LessonStop({
   reached,
   passed,

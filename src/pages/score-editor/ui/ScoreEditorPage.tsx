@@ -32,12 +32,9 @@ import { EditorGate } from './EditorGate'
 
 function Editing({ id }: { id: string }) {
   const { t } = useTranslation('common')
-  // The bar the caret opens on, as printed: the Player's cursor's, where Edit came from it (ADR 0115).
   const { bar, credits } = useSearch({ from: '/full-screen/edit/$pieceId' })
-  // The visit opens on what the store holds now; the editor saves into it from there.
   const pieces = usePiecesStoreApi()
   const [target] = useState(() => editorTarget(pieces.getState(), id))
-  // An own song deleted in another tab: nothing is left to write into.
   const gone = usePieces(
     (state) => target?.kind === 'song' && selectOwnSong(state, target.id) === undefined,
   )
@@ -50,7 +47,6 @@ function Editing({ id }: { id: string }) {
   return <ScoreEditor target={target} bar={bar} credits={credits} />
 }
 
-/** A built-in song's original, an editor's to change (ADR 0116): its draft opened, then edited. */
 function EditingOriginal({ piece }: { piece: ChartPiece }) {
   const { t } = useTranslation('editor')
   const locale = useLocale()
@@ -58,8 +54,6 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
   const draft = useOriginalDraft(piece)
   const navigate = useNavigate()
   const { load, save } = draft
-  // Its Publish (R29 B6), a page in its Settings' window, the rights ticked there each time: its page
-  // (a song's in Songs, a study's in Practice) opens with the window turned to it.
   const publishRoute = {
     to:
       shelfOf(piece.kind) === 'practice'
@@ -79,7 +73,6 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
     onReset: draft.reopen,
     toPublish,
   })
-  // The score writes the draft's music; the rest of the song (what its page says) stays the draft's.
   const target = useMemo(() => {
     if (load.state !== 'ready') return null
     const opened = load.value
@@ -112,14 +105,11 @@ function EditingOriginal({ piece }: { piece: ChartPiece }) {
       target={target}
       bar={bar}
       credits={credits}
-      // Where the draft stands, under the song's name in ☰ and beside it on a laptop, and its acts,
-      // the name menu's and ☰'s last groups (R74, the EditorDraft boards).
       draft={{ status: <DraftSaid draft={draft} />, acts, dialogs }}
     />
   )
 }
 
-/** A song an editor made and has not published: its draft read from the server, then edited. */
 function MadeOriginal({ id }: { id: string }) {
   const { t } = useTranslation('editor')
   const load = useMadeSong(id)
@@ -149,12 +139,6 @@ function MadeOriginal({ id }: { id: string }) {
   return <EditingOriginal piece={load.song} />
 }
 
-/**
- * The score editor over the route's piece. An editor edits the song everyone sees (ADR 0116): a
- * built-in song or study written as a chart, or a song an editor made and has not published yet,
- * its draft the server's. Anyone else edits their own song, or their version of a catalog song,
- * study or listing.
- */
 export function ScoreEditorPage() {
   const { pieceId } = useParams({ from: '/full-screen/edit/$pieceId' })
   const { account } = useAccount()

@@ -8,12 +8,6 @@ import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
 import { SettingsGroup } from '@/shared/ui'
 
-/**
- * Administration › Error log: what went wrong on learners' devices (their own reports are
- * Feedback's), one card as the Admin board's, one row a message, the most recently seen first: how
- * many times and on how many screens in crimson, then the latest's day, where and build, its stack
- * folded under Stack trace.
- */
 export function ErrorsTab() {
   const { t } = useTranslation('admin')
   const locale = useLocale()

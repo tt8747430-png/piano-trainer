@@ -1,14 +1,7 @@
 import type { ChordSheetSong } from '../model/types'
 
-/**
- * The songs the Chord player's library holds as chord sheets, written as the sheet's text
- * (`sheetToText`): each opens in place of the sheet in hand, to be played, changed and saved.
- */
 export const CHORD_SHEET_SONGS: readonly ChordSheetSong[] = [
   {
-    // From Chordify's chart (2026-11-21), bar for bar; its sharps spelled as the key writes them
-    // (A♯ as B♭, D♯ as E♭). Its opening bar, three beats of F, is a whole bar here: a sheet has
-    // no pickup. It turns to G at bar 71, and its last three bars of rest are left out.
     id: 'isus-s-a-nascut',
     name: 'Isus s-a născut',
     by: 'David Preuteasa Band',

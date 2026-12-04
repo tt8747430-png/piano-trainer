@@ -2,10 +2,6 @@ import { Fragment } from 'react'
 import { optionName, type ChoiceGroup, type OptionValue } from './option'
 import { SelectGroup, SelectItem, SelectLabel, SelectSeparator } from './primitives/select'
 
-/**
- * A pop-up list's items group by group: a group's label over its items, a line between groups, an
- * item's second word in soft ink after its label.
- */
 export function OptionItems<V extends OptionValue>({
   groups,
 }: {

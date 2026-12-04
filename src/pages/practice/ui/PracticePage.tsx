@@ -15,7 +15,6 @@ import {
 } from '@/widgets/practice-pages'
 import { PageCard } from './PageCard'
 
-/** One place Practice lists: a page, or a book of exercises opening the library at its place. */
 interface Place {
   key: string
   title: string
@@ -24,7 +23,6 @@ interface Place {
   link: ReactElement
 }
 
-/** A group of Practice's places under its heading, folded or open as the learner left it (the board's folds). */
 function PracticeGroup({
   id,
   title,
@@ -44,7 +42,6 @@ function PracticeGroup({
   )
 }
 
-/** Practice's groups, each its places in order: Theory, Exercises by shelf, the Tools last. */
 function useGroups(): readonly {
   id: 'theory' | 'exercises' | 'tools'
   places: readonly Place[]
@@ -87,19 +84,12 @@ function useGroups(): readonly {
   ]
 }
 
-/**
- * Practice (the canvas's Practice board): Theory, the pages that explain a thing and practise it
- * there; Exercises, by shelf; the Tools last, their one home here (the bar has no Tools menu). Each
- * group is a heading over one card of rows on a phone (a 44px tile, the name over one line) and
- * cards five across on a laptop.
- */
 export function PracticePage() {
   const { t } = useTranslation('practice')
   const groups = useGroups()
   return (
     <div className="flex flex-col">
       <ScreenHeader title={t('title')} large tools={<PlaceActions />} />
-      {/* The first heading where the boards set it: 20 under the title on a phone, 33 on a laptop. */}
       <div className="mt-5 flex flex-col gap-8 lg:mt-[33px]">
         {groups.map(({ id, places }) => (
           <PracticeGroup

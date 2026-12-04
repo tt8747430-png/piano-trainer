@@ -5,13 +5,8 @@ import { entryTitles, PieceLink, useRepertoire } from '@/entities/piece'
 import { byLastOpened, selectPractised, useProgress } from '@/entities/progress'
 import { useLocale } from '@/shared/i18n'
 
-/** How many songs the sidebar's Recents lists (Claude's: the latest few, one line each). */
 const RECENTS = 5
 
-/**
- * Recents (R32, Claude's sidebar): the songs the learner opened last, a line each, ellipsised, each
- * opening where it was left; nothing while none has been opened.
- */
 export function SidebarRecents() {
   const { t } = useTranslation('common')
   const locale = useLocale()

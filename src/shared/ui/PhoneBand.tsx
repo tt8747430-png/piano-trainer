@@ -4,17 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@/shared/lib'
 import { GoToStartGlyph, PlayGlyph } from './Band'
 
-/** A phone header's button (the kit's `_PB`): 44 round, its glyph ink, rust while its act is on. */
 const ROUND =
   'relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-150 ease-out disabled:cursor-default disabled:opacity-50 data-on:text-bar-on'
 
-/**
- * A full screen's header on a phone (canvas R77, `PHHDR77`; Flat's phone header): one row 64 high on
- * the card's paper, 8 in, a hairline under it 8 short of each edge: ← up, the transport (`children`
- * first: `PhoneTransport`), then the screen's own buttons, ☰ last. The status bar over it takes the
- * card's paper too (the board's `bar=SHEET`, as Flat's header), while it shows: its colour, and the
- * card reaching up through the status bar's inset the screen leaves.
- */
 export function PhoneBand({ label, children }: { label: string; children: ReactNode }) {
   const { t } = useTranslation('common')
   const up = useUp()
@@ -31,8 +23,6 @@ export function PhoneBand({ label, children }: { label: string; children: ReactN
       aria-label={label}
       className="relative z-20 -mt-[env(safe-area-inset-top)] shrink-0 bg-card pt-[env(safe-area-inset-top)] bg-[linear-gradient(var(--color-border),var(--color-border))] bg-[length:calc(100%-16px)_1px] bg-[position:8px_100%] bg-no-repeat px-2 text-foreground"
     >
-      {/* Spread on a phone, as the board at 402; wider (a phone on its side, a tablet upright) the
-          header's own acts keep together at its end and the rest follows Back 24 apart. */}
       <div className="flex h-16 items-center justify-between gap-1 min-[440px]:justify-start min-[440px]:gap-6">
         <button
           type="button"
@@ -49,7 +39,6 @@ export function PhoneBand({ label, children }: { label: string; children: ReactN
   )
 }
 
-/** A phone header's own button: on (its layer open, its thing shown) in rust. */
 export function PhoneBandButton({
   label,
   on,
@@ -74,7 +63,6 @@ export function PhoneBandButton({
   )
 }
 
-/** ☰, the phone header's last button: the screen's places and acts. */
 export function PhoneMenuButton({
   open,
   ...props
@@ -93,12 +81,6 @@ export function PhoneMenuButton({
   )
 }
 
-/**
- * The phone's transport (the kit's `PHTRANSPORT`, Flat's phone header): a capsule 46 high with a
- * hairline ring, its acts alone: Go to start, Play, Loop, Playback options (the speaker; its page
- * holds what the laptop's ▾ and metronome do). With nothing to play (`canPlay` false) Go to start, Play and Loop
- * rest; Playback options stays.
- */
 export function PhoneTransport({
   playing,
   playLabel,

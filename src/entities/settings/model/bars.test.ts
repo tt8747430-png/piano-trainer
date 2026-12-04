@@ -19,7 +19,6 @@ describe('the bars’ catalog (R29 B10, memory-palaces’ select toolbar)', () =
   it('keeps at least one on Select', () => {
     expect(barCanShrink('select.songs', ['move', 'delete'])).toBe(true)
     expect(barCanShrink('select.songs', ['delete'])).toBe(false)
-    // A swipe's side may hold none.
     expect(barCanShrink('swipe.folders.trailing', ['move'])).toBe(true)
   })
 
@@ -35,7 +34,6 @@ describe('the bars’ catalog (R29 B10, memory-palaces’ select toolbar)', () =
     ])
     expect(normaliseBar('swipe.folders.leading', ['favourite', 'move'])).toEqual(['move'])
     expect(normaliseBar('swipe.songs.leading', ['edit'])).toEqual([])
-    // Past its limits, or not a list: its default.
     expect(normaliseBar('select.songs', [])).toEqual(DEFAULT_BARS['select.songs'])
     expect(normaliseBar('select.songs', 'move')).toEqual(DEFAULT_BARS['select.songs'])
   })

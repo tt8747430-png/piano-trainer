@@ -1,20 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-/** How often the time left is drawn again. */
 const TICK_MS = 250
-/** The ring's radius in its 40-unit box, and its length round. */
 const RADIUS = 17
 const ROUND = 2 * Math.PI * RADIUS
 
-/**
- * A round's time limit running down: a ring emptying round the seconds left, beside the run's tally,
- * stopped where it stood once the round is answered. A new round (a new `key`) starts it full.
- */
 export function TimeLeft({ seconds, running }: { seconds: number; running: boolean }) {
   const { t } = useTranslation('quiz')
   const [left, setLeft] = useState(seconds * 1000)
-  // The run down goes on from where it stands; only answering stops it.
   const standing = useRef(left)
   useEffect(() => {
     if (!running) return

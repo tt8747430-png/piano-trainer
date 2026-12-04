@@ -1,12 +1,3 @@
-// Every popup of every board, opened and measured (owner, 2026-11-17: "make an index of all the pages, all the popups
-// and all the components and check all of them"). For each board it taps every control in the screen that is not a
-// link to another board, and when a sheet, popover, menu or dialog appears it measures it, then reloads the board.
-// Usage (from the repo root): RT=… node design/canvas/checks/layers.mjs [Board …]   (no names: every board)
-// Prints one line per layer: board · opener → layer, then PROBLEM lines:
-//   OUTSIDE  the layer runs past the screen;  CUT  a word runs past the layer's edge;  OVERLAP  two controls cross;
-//   SHEET ON A LAPTOP  a phone's bottom sheet drawn on a laptop (a laptop opens a popover, menu or centred dialog);
-//   HEADING  a caption as near the group above as its own;  UNBALANCED  a dialog's top and bottom insets differ;
-//   SMALL  a control under 32 tall or wide with no larger reach;  EMPTY  a layer with no words;  THROWS  a page error.
 import { readFileSync, readdirSync } from 'node:fs'
 import { chromium } from 'playwright'
 const P = new URL('../practice/project/', import.meta.url).pathname
@@ -35,7 +26,6 @@ const MEASURE = ([want, lap, before]) => {
         const a = ctl[i].getBoundingClientRect(), c = ctl[j].getBoundingClientRect()
         if (Math.min(a.right, c.right) - Math.max(a.left, c.left) > 2 && Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top) > 2) { p.push('OVERLAP “' + (ctl[i].textContent || ctl[i].getAttribute('aria-label') || '').trim().slice(0, 20) + '” × “' + (ctl[j].textContent || ctl[j].getAttribute('aria-label') || '').trim().slice(0, 20) + '”'); break outer }
       }
-      // a caption heads what follows it: nearer its own control than the group above (proximity)
       const vis = (e) => e && e.getBoundingClientRect().height > 0 && getComputedStyle(e).position !== 'absolute'
       for (const h of L.querySelectorAll('h3, h4')) {
         if (!vis(h)) continue
@@ -46,7 +36,6 @@ const MEASURE = ([want, lap, before]) => {
         const hb = h.getBoundingClientRect(), up = hb.top - prev.getBoundingClientRect().bottom, down = next.getBoundingClientRect().top - hb.bottom
         if (up >= 0 && down >= 0 && up <= down) { p.push('HEADING “' + h.textContent.trim().slice(0, 24) + '” ' + Math.round(up) + ' above, ' + Math.round(down) + ' below'); break }
       }
-      // a centred dialog or popover (not a menu, whose caption carries its own margin) holds its content in the middle: top and bottom insets alike
       if (L.getAttribute('role') !== 'menu' && !(Math.abs(R.left - S.left) < 2 && Math.abs(R.right - S.right) < 2)) {
         const kids = [...L.children].filter(vis)
         if (kids.length) { const t = kids[0].getBoundingClientRect().top - R.top, b = R.bottom - kids[kids.length - 1].getBoundingClientRect().bottom; if (L.scrollHeight <= L.clientHeight + 1 && Math.abs(t - b) > 4) p.push('UNBALANCED top ' + Math.round(t) + ', bottom ' + Math.round(b)) }
@@ -68,7 +57,6 @@ async function doBoard(name) {
   })
   const load = async () => { await page.goto('http://canvas.local/project/' + name + '.dc.html'); await page.waitForTimeout(1100) }
   await load()
-  // the openers: controls inside the screen, outside any layer and the States box, that do not leave the board
   const openers = await page.evaluate((want) => {
     const scr = [...document.querySelectorAll('div')].find((e) => { const r = e.getBoundingClientRect(); return Math.round(r.width) === want[0] && Math.round(r.height) === want[1] })
     if (!scr) return []
@@ -100,7 +88,6 @@ async function doBoard(name) {
         if (res.p.length) bad++
         out.push(`${name} · ${o.label} → ${res.role} “${res.label}”${res.p.length ? '\n  PROBLEM ' + res.p.join('\n  PROBLEM ') : ''}`)
       }
-      // a layer's own controls that open a further layer (New → New lesson), each from a fresh board
       const inner = await page.evaluate(() => { const ls = [...document.querySelectorAll('[role=dialog], [role=menu], [role=alertdialog]')].filter((d) => d.getBoundingClientRect().width > 0 && d.getAttribute('aria-label') !== 'States'); const L = ls[ls.length - 1]; let k = 0; const out = []; for (const e of L.querySelectorAll('button, [role=button], [role=menuitem], a:not([href]), a[href="#"]')) { k++; e.setAttribute('data-inner', String(k)); out.push({ id: String(k), label: (e.getAttribute('aria-label') || e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) }) } return out.slice(0, 8) })
       for (const q of inner) {
         await load()
@@ -131,7 +118,6 @@ async function doBoard(name) {
   await page.close()
   return out
 }
-// boards in parallel, printed in order as each finishes
 const queue = [...names]
 const W = Number(process.env.WORKERS || 6)
 await Promise.all(Array.from({ length: W }, async () => { while (queue.length) { const n = queue.shift(); try { const o = await doBoard(n); if (o.length) console.log(o.join('\n')) } catch (e) { console.log(`${n}\n  PROBLEM THROWS ${String(e).slice(0, 140)}`) } } }))

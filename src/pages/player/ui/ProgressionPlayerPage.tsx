@@ -8,7 +8,6 @@ import { useProgressionPlayer } from '../model/use-progression-player'
 import { ProgressionSettings, ProgressionSetup } from './ProgressionSetup'
 import { RunLayout } from './RunLayout'
 
-/** A progression in the run view: numerals in any key, a chord a bar, with a song's patterns. */
 export function ProgressionPlayerPage() {
   const { t } = useTranslation('player')
   const search = useSearch({ from: '/shell/play/progression' })

@@ -11,12 +11,6 @@ import { FigureRoll } from './FigureRoll'
 import { InversionField } from './InversionField'
 import { useSetup, type SetupPage } from './setup-context'
 
-/**
- * A hand of the pattern, a row of its own: the hand, the part it plays by name with a picture of its
- * bar (`figure`; none where the chart plays its own), and a chevron opening that hand's list; changed
- * from the pattern's own, it says so, and a way back to the pattern's own part stands beside it. The
- * left hand's icon is the right hand's mirrored.
- */
 function HandFigure({
   page,
   label,
@@ -51,7 +45,6 @@ function HandFigure({
   )
 }
 
-/** A hand's row: what opens its list. */
 function HandButton({
   page,
   label,
@@ -96,26 +89,15 @@ function HandButton({
   )
 }
 
-/** Which of the pattern's hands the learner changed, if any. */
 const changedHands = ({ lh, rh }: { lh: unknown; rh: unknown }) =>
   lh !== null && rh !== null ? 'both' : lh !== null ? 'lh' : rh !== null ? 'rh' : null
 
-/**
- * The pattern as what it is (ADR 0115): what the two hands play together, a name over its two hands,
- * what that means its ⓘ. The pattern's row opens the list of patterns; under it each hand, a row of
- * its own, names the part it plays and draws its bar, and opens that hand's list: choosing one
- * changes that hand alone, at once in the music, and makes the pattern the learner's own mix, which
- * the pattern's row says; Back to the pattern brings its own parts back. Then the position the right
- * hand's chords start in. All of it under Accompaniment, as How it plays follows it.
- */
 export function PatternCard({
   headed = true,
   inversion = true,
   children,
 }: {
-  /** False on a page of its own (a song's Accompaniment), whose title already names it. */
   headed?: boolean
-  /** False where the inversion's rows stand on the Accompaniment card (a song's). */
   inversion?: boolean
   children?: ReactNode
 }) {
@@ -154,7 +136,6 @@ export function PatternCard({
                 <span className="block truncate text-lg font-semibold">
                   {changed ? t('yourMix', { pattern: name }) : name}
                 </span>
-                {/* Only a mix says so under its name; what a pattern is stays in Pattern's ⓘ. */}
                 {changed ? (
                   <span className="block text-sm font-semibold text-pretty">
                     {t(`changed.${changed}`)}

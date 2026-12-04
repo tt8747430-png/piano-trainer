@@ -23,7 +23,6 @@ import {
   TEXT_SIZES,
 } from './types'
 
-/** Puts settings in storage as an earlier session would have saved them. */
 const writeSaved = (storage: Storage, state: unknown, version = SETTINGS_VERSION) =>
   storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ state, version }))
 
@@ -33,7 +32,6 @@ const restored = (state: unknown, version = SETTINGS_VERSION) => {
   return createSettingsStore({ storage, languages: ['en'] }).getState()
 }
 
-// The test setup's matchMedia answers false: no fine pointer, so no typing by default.
 const DEFAULTS = {
   practice: DEFAULT_PRACTICE,
   sound: DEFAULT_SOUND,
@@ -52,7 +50,6 @@ const DEFAULTS = {
   metronome: DEFAULT_METRONOME,
   foldedSections: [],
   practiceRecent: [],
-  // The palette's Recent before anything is used: the values, marks and lines written most.
   paletteRecent: [
     'quarter',
     'eighth',
@@ -343,7 +340,6 @@ describe('createSettingsStore', () => {
     const speed = { on: false, from: 80, to: 120, step: 5, every: 4 }
     const plain = { levels: null, subdivision: 'none', trainer, speed, volume: 100, flash: false }
     expect(DEFAULT_METRONOME).toEqual({ bpm: 120, meter: '4/4', sound: 'click', ...plain })
-    // Any time signature it can count is kept; 4/3 is none.
     expect(restored({ metronome: { bpm: 400, meter: '7/8', sound: 'beep' } }).metronome).toEqual({
       bpm: 120,
       meter: '7/8',
@@ -359,14 +355,12 @@ describe('createSettingsStore', () => {
     expect(
       restored({ metronome: { trainer: { on: true, play: 3, mute: 9 } } }).metronome.trainer,
     ).toEqual({ on: true, play: 3, mute: 2 })
-    // The squares as set are kept for a meter of as many beats, else the meter's own.
     const levels = ['downbeat', 'silent', 'accent']
     expect(restored({ metronome: { meter: '3/4', levels } }).metronome.levels).toEqual(levels)
     expect(restored({ metronome: { meter: '4/4', levels } }).metronome.levels).toBeNull()
     expect(
       restored({ metronome: { subdivision: 'triplets', speed: { on: true, step: 0 } } }).metronome,
     ).toMatchObject({ subdivision: 'triplets', speed: { on: true, step: 5 } })
-    // Its volume one of its steps of ten, the flash a switch.
     expect(restored({ metronome: { volume: 40, flash: true } }).metronome).toMatchObject({
       volume: 40,
       flash: true,

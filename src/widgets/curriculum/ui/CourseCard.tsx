@@ -9,13 +9,6 @@ import { OpensMark, PAINT } from '@/shared/ui'
 import { courseProgress, isComplete } from '../model/progress'
 import { NextMark } from './NextMark'
 
-/**
- * A course on its shelf (the canvas's COURSEROWS): the course's one glyph, Lucide's library, on a 44
- * tile in its shelf's paint (a check in the learned ink once complete, the tile ringed in honey where
- * Continue leads), its name over the line of what it teaches, Next beside it where Continue leads. On a
- * phone a row of the shelf's card with its chevron; on a laptop a card of its own, tapped whole, no
- * chevron.
- */
 export function CourseCard({ course, current }: { course: Course; current: boolean }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()

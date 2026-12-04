@@ -9,10 +9,6 @@ import { usePlayback } from '@/shared/lib/services'
 import { ButtonLink, PlayButton, type ShownKeys } from '@/shared/ui'
 import { patternOpening } from '../model/pattern-example'
 
-/**
- * An accompaniment pattern over the piece its source teaches it on: its name and what it does, Play
- * for the piece's first line with it, and the piece in the Player with it.
- */
 export function PatternExample({
   pattern,
   piece,
@@ -41,8 +37,6 @@ export function PatternExample({
           label={t('music:play')}
           playing={playback.playing === 'opening'}
           onClick={() =>
-            // Arranged when Play starts, never on the page or for a Stop: a lesson shows many
-            // patterns and plays few.
             playback.toggle('opening', () => {
               const opening = patternOpening(piece, pattern)
               onShow(opening.shown)

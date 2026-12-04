@@ -1,9 +1,3 @@
-"""Receive playlist exports from a signed-in YouTube tab and save them as JSON.
-
-Run `python3 receive-export.py <folder>`, then post each playlist's rows from the page's console to
-http://127.0.0.1:8765/<name>.json (README.md has the snippet). It answers only https://www.youtube.com.
-"""
-
 import http.server
 import os
 import sys

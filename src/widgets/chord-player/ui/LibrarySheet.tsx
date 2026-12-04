@@ -33,11 +33,6 @@ import {
 import { Button } from '@/shared/ui/primitives/button'
 import { songShelves } from '../model/app-songs'
 
-/**
- * The Library (R29 CP4, P13), opened from the sheet's name: My chord sheets first (each row's menu
- * Rename, Duplicate, Delete), then the app's songs with chords by collection, then its progressions by style; a tap opens one in place of the
- * sheet in hand. A popover at the name on a laptop, a page with ← on a phone.
- */
 export function LibrarySheet({
   open,
   onOpenChange,
@@ -50,17 +45,13 @@ export function LibrarySheet({
   laptop,
 }: {
   open: boolean
-  /** A popover at the name from a laptop's width; a page with Back on a phone (the board's FSHEET). */
   laptop: boolean
   onOpenChange(open: boolean): void
-  /** The saved sheet open, where one is. */
   current: string | undefined
-  /** The key's mode a progression opens in. */
   minor: boolean
   onOpenSaved(sheet: SavedChordSheet): void
   onOpenSong(song: ChordSheetSong): void
   onOpenProgression(progression: LibraryProgression): void
-  /** Save as my chord sheet…, the empty state's one act (the board's `libNone`). */
   onSaveAs(): void
 }) {
   const { t } = useTranslation('practice')
@@ -78,7 +69,6 @@ export function LibrarySheet({
     const undo = deleteSheet(store, sheet.id)
     if (undo) sayUndo(t('chordPlayer.row.deleted', { name: sheet.name }), undo)
   }
-  // Heads, chips and each row's words stand on one edge; a row's wash reaches 8 past it.
   const body = (
     <div className="flex flex-col gap-6">
       <MenuSection title={t('chordPlayer.mine')} className="gap-1">
@@ -124,7 +114,6 @@ export function LibrarySheet({
                       {
                         key: 'duplicate',
                         label: t('chordPlayer.row.duplicate'),
-                        // The copy stands under its sheet; a full list says so, as Save does.
                         onSelect: () => {
                           const copy = duplicateSheet(
                             store,

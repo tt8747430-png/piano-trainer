@@ -1,19 +1,9 @@
-/**
- * The Profile's badges (B1, as Quizlet's and memory-palaces'): six, each in four tiers, earned from
- * the learner's figures; one table of thresholds, so a badge's page, its row and the next milestone
- * read the same numbers.
- */
-
-/** What the badges are earned by: the learner's record and library, gathered by the Profile. */
 export interface BadgeFigures {
-  /** The most days practised in a row. */
   readonly bestStreak: number
   readonly songsLearned: number
   readonly lessonsDone: number
-  /** The keys practised, of 24: a scale or a key's chords played in it. */
   readonly keysPractised: number
   readonly daysPractised: number
-  /** The learner's own songs and folders. */
   readonly libraryBuilt: number
 }
 
@@ -23,13 +13,11 @@ export type Tier = (typeof TIERS)[number]
 interface BadgeDef {
   readonly id: 'streak' | 'repertoire' | 'lessons' | 'scales' | 'devotion' | 'library'
   readonly figure: keyof BadgeFigures
-  /** Each tier's goal, bronze to platinum. */
   readonly tiers: readonly [number, number, number, number]
 }
 
 export type BadgeId = BadgeDef['id']
 
-/** The thresholds, one table. */
 export const BADGES: readonly BadgeDef[] = [
   { id: 'streak', figure: 'bestStreak', tiers: [3, 7, 30, 100] },
   { id: 'repertoire', figure: 'songsLearned', tiers: [1, 5, 15, 40] },
@@ -39,14 +27,12 @@ export const BADGES: readonly BadgeDef[] = [
   { id: 'library', figure: 'libraryBuilt', tiers: [1, 5, 15, 40] },
 ]
 
-/** A badge as the learner stands: tiers earned, the highest one's name, the figure and the next goal. */
 export interface Badge {
   readonly id: BadgeId
   readonly figure: keyof BadgeFigures
   readonly earned: number
   readonly tier: Tier | null
   readonly have: number
-  /** The next tier's goal; null with all four earned. */
   readonly next: number | null
   readonly tiers: BadgeDef['tiers']
 }

@@ -1,10 +1,5 @@
-// The database's types, as Supabase generates them from the project's schema
-// (`supabase gen types typescript`), with the nine identical mirror tables written once as
-// `DocumentTable`. After a migration, generate them again and bring this file level with them.
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
-/** One learner's document in a mirror table (supabase/migrations). */
 interface DocumentTable {
   Row: { data: Json; deleted: boolean; id: string; updated_at: string; user_id: string }
   Insert: { data: Json; deleted?: boolean; id: string; updated_at?: string; user_id?: string }
@@ -538,7 +533,6 @@ export type Database = {
   }
 }
 
-/** The tables that hold a learner's documents: what a sync pulls and pushes. */
 export type DocumentTableName = {
   [
     Name in keyof Database['public']['Tables']

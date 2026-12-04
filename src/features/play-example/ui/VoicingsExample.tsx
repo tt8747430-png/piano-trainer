@@ -14,18 +14,9 @@ import { ChordButton, PlayButton, type ShownKeys, unmarked } from '@/shared/ui'
 import { satbShown, VOICES } from '../model/satb'
 import { TappableStaff } from './TappableStaff'
 
-/** How fast the voicings walk, a chord each two beats, as a row of chords does. */
 const ROW_TEMPO = 84
-/** A voicing tapped on the staff sounds for its bar at this tempo. */
 const STAFF_TEMPO = 120
 
-/**
- * Voicings played exactly as a sheet writes them, each hand's keys given: each chord its symbol over
- * its numeral and the degrees its keys are, playing alone; the row on the grand staff; and Play for
- * the whole row, each shown on the page's keys. Written in four voices (`satb`), the staff names
- * them beside the first chord and the keys carry each voice's letter, the key a voice left faint as
- * the row plays on (`onFollow`, `onShow` unless given).
- */
 export function VoicingsExample({
   voicings,
   musicKey,
@@ -44,7 +35,6 @@ export function VoicingsExample({
   const keys = useMemo(() => voicings.map(({ hands }) => voicingKeys(hands)), [voicings])
   const music = useMemo(() => voicingsMusic(voicings, musicKey), [voicings, musicKey])
   const score = useMemo(() => notate(music), [music])
-  /** A chord on the keys: by its voices where the row is four, after the chord before where one is. */
   const shownAt = (place: number, before?: readonly Midi[]): ShownKeys => {
     const own = keys[place] ?? []
     const symbol = voicings[place]?.symbol
@@ -55,7 +45,6 @@ export function VoicingsExample({
   const follow = useEffectEvent((place: number) =>
     onFollow(shownAt(place, place > 0 ? keys[place - 1] : undefined)),
   )
-  // The row playing on: the keys follow its voices, chord by chord.
   useEffect(() => {
     if (satb && walking !== null) follow(walking)
   }, [satb, walking])

@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import type { TrainerRecord } from '@/entities/progress'
 import { formatPercent, useLocale } from '@/shared/i18n'
 
-/** A level's record, in a line: its runs, the best and the last; nothing before its first run. */
 export function TrainerRecordLine({ record }: { record: TrainerRecord | undefined }) {
   const { t } = useTranslation('quiz')
   const locale = useLocale()

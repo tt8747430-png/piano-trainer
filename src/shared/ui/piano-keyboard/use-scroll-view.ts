@@ -19,15 +19,8 @@ interface ScrollStore {
   readonly read: () => ScrollMetrics
 }
 
-/** One store a scroller, however many follow it: it is measured once for all of them. */
 const stores = new WeakMap<HTMLElement, ScrollStore>()
 
-/**
- * A scroller as a store. While anything follows it, a scroll moves only where it is scrolled to, so
- * that is all it reads; the widths are measured again only as it or its keys change size. Its metrics
- * are kept, and read without making the browser lay the page out again after what it just wrote (a
- * key going down, each beat). A snapshot stays the same object until they change.
- */
 function storeOf(element: HTMLElement): ScrollStore {
   const known = stores.get(element)
   if (known) return known
@@ -62,7 +55,6 @@ function storeOf(element: HTMLElement): ScrollStore {
         observer.disconnect()
       }
     },
-    // Unfollowed, it is measured as it is read.
     read: () => {
       if (!followed) {
         const next = metricsOf(element)
@@ -75,7 +67,6 @@ function storeOf(element: HTMLElement): ScrollStore {
   return store
 }
 
-/** The scroller's store, through its ref: before the scroller exists, it is not laid out. */
 export function scrollStore(scroller: RefObject<HTMLElement | null>): ScrollStore {
   return {
     subscribe: (onChange) => {

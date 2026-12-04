@@ -1,10 +1,4 @@
 import re
-# R57 (canvas 165, owner 2026-11-13: "refactor further the settings and what about the new lessons or new courses
-# actions and such things and organizing my lessons and courses. and refactor the courses settings and lessons settings
-# and their overviews pages properly"). The learner's own lessons and courses get a library of their own in the app's
-# library shape (search, kind chips, sort, a course folding open to its lessons, a row's ⋯, the floating +), one New
-# sheet for a lesson or a course, and Settings pages built as every Settings page: the name and what it is in rows that
-# open in place, Progress, Delete apart. Exec'd by build.py after r48.
 YOURS = {
     'courses': [
         {'t': 'Sunday service set', 'paint': SAGE, 'pic': 'cross', 'line': 'What I play on Sunday mornings',
@@ -60,7 +54,6 @@ YOURS_JS = js('const Y = ' + json.dumps(YOURS, ensure_ascii=False) + ';\n' + r''
 
 BOOKT = ICON(BOOKI, 20)
 DUPSEL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>'
-# Select's parts, as Takes' (r59): the checkbox leading a row, a hit over the whole row, the row's ··· gone meanwhile
 YCHECK = lambda v: (f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; margin: 0 10px; box-sizing: border-box; border-radius: 12px; border: 2px solid {{{{{v}.ckLine}}}}; background: {{{{{v}.ckBg}}}}; color: {SHEET}; display: flex; align-items: center; justify-content: center"><span style="display: flex; opacity: {{{{{v}.ckMark}}}}">{ICON(TICK, 14)}</span></span></sc-if>')
 YHIT = lambda v: f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" role="checkbox" aria-checked="{{{{{v}.on2}}}}" aria-label="{{{{{v}.t}}}}" onClick="{{{{{v}.tap}}}}" style="position: absolute; inset: 0; z-index: 1; border: 0; background: transparent"></button></sc-if>'
 OFFSEL = lambda x: f'<sc-if value="{{{{selOff}}}}" hint-placeholder-val="{{{{true}}}}">{x}</sc-if>'
@@ -70,7 +63,6 @@ LTILE = (f'<span aria-hidden="true" style="flex: none; width: 44px; height: 44px
          f'background: {{{{l.tileBg}}}}; box-shadow: {{{{l.tileRing}}}}; color: {{{{l.tileFg}}}}">'
          f'<sc-if value="{{{{l.learned}}}}" hint-placeholder-val="{{{{false}}}}">{CHECKI}</sc-if><sc-if value="{{{{l.todo}}}}" hint-placeholder-val="{{{{true}}}}">{BOOKT}</sc-if></span>')
 def LROW(href, indent):
-    # one column of checkboxes down the list (Mail, Files): a course's lesson keeps its indent after the box
     sp = f'<span aria-hidden="true" style="flex: none; width: {indent - 16}px"></span>' if indent > 4 else ''
     return (f'<div style="position: relative; min-height: 72px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 4px; box-shadow: inset 0 -1px 0 {FILL}">{YHIT("l")}{YCHECK("l")}{sp}'
             f'<a href="{href}" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; color: {INK}; text-decoration: none">{LTILE}'
@@ -87,8 +79,6 @@ def LIST(lap):
             f'<sc-for list="{{{{loose}}}}" as="l" hint-placeholder-count="2">{LROW(lh, 44)}</sc-for></div></sc-if>'
             + EMPTY('noneOn', '⌕', '{{noneT}}', 'Check the spelling, or search for a word from a lesson’s name.', BTN('Clear search', 'clearQ', kind='quiet', h=48, grow=False))
             + EMPTY('bareOn', ICON(BOOKI, 26), 'No lessons or courses yet', 'Write a lesson in your own words with +, then gather lessons into a course.', f'<a href="LearnCourses.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; color: {LINK}; font-size: 16px; font-weight: 600; text-decoration: none">Browse the courses</a>'))
-# The laptop draws the list as the libraries' table (Songs, Accompaniment; owner, 2026-11-15: "the empty space should be
-# properly used"): a heading row, then rows on the page, the description line split into Length and Progress (the kind is the tile and the chips)
 _COLS = lambda v: (f'<span style="flex: 1; min-width: 0; font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{{v}.len}}}}</span>'
                    f'<span style="flex: 1.2; min-width: 0; font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{{v}.prog}}}}</span>')
 def TROW_L(href, indent):
@@ -115,16 +105,12 @@ SORTB = (f'<button type="button" onClick="{{{{openSort}}}}" style="flex: none; h
          f'{{{{sortL}}}}{CHEV_D}</button>')
 SEARCHF = (f'<label style="flex: none; height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 0 0 12px; border-radius: 12px; background: {FILL}; color: {SOFT}">{SEARCH}'
            f'<input {KB["search"]} aria-label="Search your lessons and courses" placeholder="Search lessons and courses" value="{{{{q}}}}" onInput="{{{{typed}}}}" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; color: {INK}; outline: none">{SORTB}</label>')
-# canvas 167: the + is New's dial, as Songs' (the app's SpeedDial): it turns to a close, the page dims, and New lesson
-# and New course come up over it named in words, the nearest the thumb first; one chosen opens its own short sheet
-# canvas 169: the + is the kit's one New dial (NEWDIAL), as Songs' and the Practice libraries'
 FAB = lambda bottom: OFFSEL(NEWDIAL([('New course', 'newCourse'), ('New lesson', 'newLesson')], bottom))
 YSEL = f'<sc-if value="{{{{canSel}}}}" hint-placeholder-val="{{{{true}}}}">{TB("Select", "toggleSel")}</sc-if><sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">{TB("Cancel", "toggleSel")}</sc-if>'
 _YSELIN = SELACT('{{selDupL}}', 'selDup', DUPSEL) + SELACT('{{selDelL}}', 'selDel', ACTIC['Delete'], RED)
 YSELBAR = f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">{DOCK(_YSELIN, 34)}</sc-if>'
-YSELBAR_L = f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">' + DOCK(_YSELIN, 28, w=440) + '</sc-if>'  # centred on the table, which keeps 56 at each side of the pane
+YSELBAR_L = f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">' + DOCK(_YSELIN, 28, w=440) + '</sc-if>'
 SORTBODY = f'{SEGC("sorts", 44, 14)}'
-# a row's ··· is a menu at its button (owner, 2026-11-17), never a sheet with Done
 ROWBODY = (ROWMENU('rowOn', '{{rowT}}', [('link', 'Open', '', '{{rowOpen}}'), ('action', 'Duplicate', 'closeSheet'), ('link', 'Settings', '', '{{rowSet}}'), ('action', 'Delete', 'removeRow', RED)]))
 YTOAST = TOAST(112, always=True)
 TOOLROW = f'<div style="display: flex; align-items: center; gap: 8px">{CHIPS("kinds")}</div>'
@@ -135,7 +121,6 @@ detail('LearnYours', 'Made by you', YOURS_JS, yph, ylm, '',
        BSHEET('newOn', '{{newT}}', NEWBODY, 'Cancel') + BSHEET('sortOn', 'Sort', SORTBODY) + ROWBODY,
        POPOVER('pickOn', 'New', NEWMENU([('New lesson', 'newLesson'), ('New course', 'newCourse')]), 'right: 28px; top: 76px', 300) + LAPSHEET(BSHEET('newOn', '{{newT}}', NEWBODY, 'Cancel'), 440) + POPOVER('sortOn', 'Sort', SORTBODY, 'right: 149px; top: 76px', 360) + ROWBODY.replace('{{rowOpen}}', '{{rowOpenL}}').replace('{{rowSet}}', '{{rowSetL}}'), 'Learn')
 
-# ── Settings of the learner's own lesson and course: rows that say their value and open in place ──
 OSET_JS = js(r'''
     const sheet = st.sheet ?? null, mode = st.mode ?? 'One page', ins = st.ins ?? { 'Sunday service set': true };
     const cs = ['Sunday service set', 'Jazz on the side'];
@@ -152,14 +137,11 @@ NAMEBODY = lambda v, label: (f'<div style="display: flex; flex-direction: column
 INSBODY = GROUP(('raw', f'<sc-for list="{{{{inCourses}}}}" as="k" hint-placeholder-count="2"><button type="button" role="checkbox" aria-checked="{{{{k.on}}}}" onClick="{{{{k.pick}}}}" style="width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 4px 16px; border: 0; background: transparent; color: {INK}; font: inherit; font-size: 16px; text-align: left; box-shadow: inset 0 -1px 0 {LINE}"><span style="flex: 1">{{{{k.c}}}}</span><span style="font-weight: 700; color: #44684A">{{{{k.mark}}}}</span></button></sc-for>'), bg=SHEET)
 def SETTINGS(lesson, lap, win=False):
     name = 'Warm-up before church' if lesson else 'Sunday service set'
-    # one shape for every Settings page of a lesson or course (a level's lesson, a course: CPAGE), on both sizes
     head = LTOP(("LessonLaptop" if lesson else "CourseLaptop") + ".dc.html", '', 'Settings') if lap else TOP(("Lesson" if lesson else "Course") + ".dc.html", 'Settings')
     if lesson:
         rows = (SEC(CAPS('The lesson'), GROUP(('link', 'Name', name, 'openName'), ('link', 'In courses', '{{insL}}', 'openIns'), ('action', 'Duplicate', 'dup'), bg=SHEET)))
     else:
         rows = SEC(CAPS('The course'), GROUP(('link', 'Name', name, 'openName'), ('action', 'Duplicate', 'dup'), bg=SHEET))
-    # the head names what these settings are for, as a song's Settings does (HEADCARD): its picture, its name, its kind;
-    # a lesson wears Learn's lesson picture, a course its cover (picked below, as on the New course sheet)
     pic = (f'<span aria-hidden="true" style="flex: none; width: 64px; height: 64px; border-radius: 32px; background: {SHEET}; box-shadow: inset 0 0 0 1px {LINE}; color: {INK}; display: flex; align-items: center; justify-content: center">{BOOKI}</span>' if lesson else
            f'<span aria-hidden="true" style="flex: none; width: 64px; height: 64px; border-radius: 14px; background: {{{{coverBg}}}}; box-shadow: inset 0 0 0 1px rgba(51,41,33,.08); color: {INK}; display: flex; align-items: center; justify-content: center">{ICON(COURSEI, 26)}</span>')
     sub = (f'<div style="display: flex; gap: 16px; align-items: center; padding: 4px 0">{pic}<div style="display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 20px; font-weight: 700">{name}</span>'
@@ -168,8 +150,6 @@ def SETTINGS(lesson, lap, win=False):
         rows += SEC(f'<div style="display: flex; flex-direction: column; gap: 8px">{CAPS("Cover")}<div role="radiogroup" aria-label="Cover" style="display: flex; gap: 12px"><sc-for list="{{{{covers}}}}" as="v" hint-placeholder-count="5">'
                  f'<button type="button" role="radio" aria-label="{{{{v.c}}}}" aria-checked="{{{{v.on}}}}" onClick="{{{{v.pick}}}}" style="width: 52px; height: 52px; border: 0; border-radius: 13px; background: {{{{v.bg}}}}; box-shadow: {{{{v.ring}}}}; color: {INK}; display: flex; align-items: center; justify-content: center">{COURSEI}</button></sc-for></div></div>')
     rest = SEC(CAPS("Your progress"), GROUP(("action", "Reset progress", "reset"), bg=SHEET)) + '<div style="margin-top: 16px">' + GROUP(("action", "Delete lesson" if lesson else "Delete course", "del", "#B3261E"), bg=SHEET) + '</div>'
-    # one column on both sizes, in the phone's order: what it is, then its progress, the loss last and apart (loop round 63:
-    # in two columns Delete stood at the laptop's top right, the first thing seen)
     body = sub + rows + rest
     if win: return f'<div style="display: flex; flex-direction: column; gap: 24px">{body}</div>'
     pad = 'padding: 24px 56px 60px; align-items: center' if lap else 'padding: 8px 16px 40px'
@@ -179,15 +159,11 @@ for lesson in (True, False):
     stem, nm = ('YourLessonSettings', 'Warm-up before church') if lesson else ('YourCourseSettings', 'Sunday service set')
     sh = BSHEET('nameOn', 'Rename', NAMEBODY(nm, 'Rename')) + (BSHEET('insOn', 'In courses', INSBODY) if lesson else '')
     pp = sh.replace('<div style="align-self: center; width: 36px; height: 5px; border-radius: 3px; background: {LINE}"></div>'.replace('{LINE}', LINE), '').replace('position: absolute; left: 0; right: 0; bottom: 0; z-index: 61; max-height: 86%; overflow-y: auto; border-radius: 22px 22px 0 0', 'position: absolute; left: 50%; top: 50%; transform: translate(calc(-50% - 124px), -50%); width: 440px; z-index: 61; max-height: 86%; overflow-y: auto; border-radius: 22px; box-shadow: 0 0 0 1px #DAD1C8, 0 1px 3px rgba(51,41,33,.12), 0 6px 14px -4px rgba(51,41,33,.14), 0 14px 28px -8px rgba(51,41,33,.14)').replace('padding: 6px 16px 40px', 'padding: 20px')
-    # its Settings a window over its page (THINGWIN; owner, 2026-11-20: "why dont we do such things like the app
-    # settings in such popup window"): the lesson's or the course's page behind as it is, its own script beside the
-    # Settings' in a scope of its own, as a song's Settings over the song (r53, SETWIN)
     pgjs, pph, plm = (LESSON_JS, lph, llm) if lesson else (COURSE_JS, cph, clm)
     osjs = OSET_JS.replace('const cs =', 'const isLesson = %s, cs =' % ('true' if lesson else 'false'), 1)
     wjs = js('    const __pg = (() => {\n' + _SGBODY(pgjs) + '\n    })();\n' + _SGBODY(osjs).replace('return { ...common(st, set),', "const winOn = st.win ?? true;\n    return { ...__pg, ...common(st, set), winOn, closeWin: () => set({ win: false, sheet: null }), openSettings: () => set({ win: true }), onPage: false,", 1))
     wph = SHOWSTATES() + pph + THINGWIN(False, 'winOn', 'closeWin', 'Settings', SETTINGS(lesson, False, True)) + TOAST(40, always=True)
     wlm = SHOWSTATES() + plm + THINGWIN(True, 'winOn', 'closeWin', 'Settings', SETTINGS(lesson, True, True)) + TOAST(28, laptop=True, always=True)
-    # its sheets (Rename, In courses) stand over the window, dimming it as a sheet dims the page
     up = lambda x: x.replace('z-index: 60;', 'z-index: 70;').replace('z-index: 61;', 'z-index: 71;')
     detail(stem, 'Settings · ' + nm, wjs, wph, wlm, '', up(sh), up(pp), 'Learn')
 print('r57 yours ok')

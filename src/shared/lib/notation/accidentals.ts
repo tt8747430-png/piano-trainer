@@ -7,18 +7,12 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 
-/** Each letter's accidental in a key's signature: its major or natural minor scale. */
 export function keyAccidentals(key: Key): ReadonlyMap<Letter, Accidental> {
   return new Map(
     spellScale(key.tonic, keyScale(key)).map((tone) => [tone.note.letter, tone.note.accidental]),
   )
 }
 
-/**
- * The accidental each note of a staff's bar prints, its notes in time order: one
- * that differs from the signature or an earlier note of its letter and octave in the bar, a natural
- * as 0; none on a tied continuation, which changes nothing.
- */
 export function printedAccidentals(
   notes: readonly { spelled: SpelledNote; octave: number; continued: boolean }[],
   key: Key,

@@ -17,11 +17,6 @@ import { togglePracticeFavourite } from '@/features/manage-practice-library'
 import { localText, useLocale } from '@/shared/i18n'
 import type { LibraryGroup, LibraryItem } from '@/widgets/practice-library'
 
-/**
- * A shelf's library (the canvas's FingerTechnique, JazzVocabulary): its sources folded, each row its
- * mark on its source's paint, its line what it trains, its level its own, ticked the day it was played
- * through (A41); Favourite in its More.
- */
 export function useExerciseLibrary(shelf: ExerciseShelf): {
   groups: readonly LibraryGroup[]
   items: readonly LibraryItem[]

@@ -1,7 +1,3 @@
-/**
- * A name as an id fit for a URL: lower case, letters and digits of any script, words joined by
- * hyphens, the marks over Latin letters dropped; `fallback` for a name with none; numbered from 2 where `taken` has it.
- */
 export function slug(name: string, taken: Iterable<string> = [], fallback = 'untitled'): string {
   const base =
     name

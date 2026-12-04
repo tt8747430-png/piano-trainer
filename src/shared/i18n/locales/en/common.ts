@@ -4,7 +4,6 @@ export const common = {
   progressGroup: 'Your progress',
   back: 'Back',
   undo: 'Undo',
-  // Edit mode (Noji's, iOS's): a pencil in the bar enters it, a check leaves it.
   versionHistory: {
     title: 'Version history',
     saved: 'Saved {{when}}',
@@ -30,7 +29,6 @@ export const common = {
     open: 'Open the sidebar',
     recents: 'Recents',
     notSignedIn: 'Not signed in',
-    // Focus (the canvas's laptop window): the sidebar and side panels hidden, Esc or Exit focus to leave.
     focus: 'Focus',
     focusTip: 'Hide the sidebar and panels',
     exitFocus: 'Exit focus',
@@ -56,8 +54,6 @@ export const common = {
     toProgressions: 'Go to Progressions',
     toTakes: 'Go to the takes',
   },
-  // The one confirm dialog (R17): Cancel is the default; a typed confirmation names what to type.
-  // A library's chrome (Songs', Practice's; ADR 0106): favourites, the search's sort, the filters.
   library: {
     favourites: 'Favourites',
     favourite: 'Add to Favourites',
@@ -65,13 +61,11 @@ export const common = {
     moreOf: 'More for {{name}}',
     sort: 'Sort',
     clearFilters: 'Clear filters',
-    // What the filters hide (Mindscape's FilteredNotice).
     filtered: 'Shown: {{shown}} of {{total}}',
     filters: {
       title: 'Filters',
       sortTitle: 'Sort and filter',
       on: 'Filters: {{count}} on',
-      // What is on, as a removable chip under the search.
       chips: 'Filters on',
       remove: 'Remove {{name}}',
     },
@@ -83,14 +77,12 @@ export const common = {
     later: 'Later',
     restarting: 'Restarting…',
   },
-  // A save the device had no room for.
   storageFull: {
     message: 'This device is out of room: your last change was not saved.',
     help: 'Download a backup in Settings, then delete takes you no longer need.',
     settings: 'Settings',
   },
   close: 'Close',
-  // A full screen's band and phone header (R77, Flat's).
   transport: 'Transport',
   goToStart: 'Go to start',
   playbackOptions: 'Playback options',
@@ -99,9 +91,7 @@ export const common = {
   pianoKeys: 'Piano keys',
   panels: 'Panels',
   foldPanel: 'Fold the panel',
-  // A sheet's way out (R42): what it set is already applied.
   done: 'Done',
-  // A picker's panel: the circle's Select, and the Keys sheet's (Chord Trainer's).
   picker: {
     select: 'Select: {{key}}',
     selectAll: 'Select all',
@@ -110,18 +100,12 @@ export const common = {
     keyPair: '{{major}} / {{minor}}',
     chosen: '{{count}} of {{total}}',
   },
-  // Where the toasts stand, as a screen reader names the place.
   notifications: 'Notifications',
-  // A notice's Close, named apart from the screen's own Close.
   notice: { close: 'Close the notice' },
-  // A search box's button that empties it.
   clearSearch: 'Clear search',
   password: { show: 'Show password', hide: 'Hide password' },
-  // The ⓘ beside a control's name, opening its explanation (ADR 0096).
   infoTip: 'About {{name}}',
   loading: 'Loading',
-  // The four levels, a journey's and a course's (ADR 0053).
-  // A row's level, short, as Learn numbers its levels (the libraries' rows on a phone).
   levelNumber: 'Level {{number}}',
   stage: {
     beginner: 'Beginner',
@@ -131,14 +115,10 @@ export const common = {
   },
   rating: { known: 'Known', gap: 'Gap', unknown: 'Not checked yet' },
   hands: { both: 'Both hands', rh: 'Right hand', lh: 'Left hand' },
-  // The hands as a choice under a Hands label shows them.
   handsShort: { both: 'Both', rh: 'Right', lh: 'Left' },
-  // A piano key's name: its note and octave.
   note: { natural: '{{letter}}{{octave}}', sharp: '{{letter}} sharp {{octave}}' },
   keyboard: 'Keyboard',
-  // What a key is, said after its note: a quiz's wrong or missing key, Name chord's chord.
   keyState: { wrong: 'Wrong', missing: 'Missing', lit: 'Played' },
-  // A chord tone's role, said for a key that shows it.
   role: {
     root: 'Root',
     '3rd': '3rd',
@@ -148,28 +128,21 @@ export const common = {
     '11th': '11th',
     '13th': '13th',
   },
-  // A screen's other actions, folded into one floating button.
   more: 'More',
   moreActions: 'More actions',
-  // What a Play button says while its sound plays.
   stop: 'Stop',
-  // The pedals worked from the bar (R34): each one's name, and what it does.
   pedals: {
     sustain: { name: 'Sustain', label: 'Sustain pedal — hold, or tap to latch' },
   },
-  // The on-screen keyboard's controls in the screen's bar (R34).
   keyboardTools: {
-    // The transport's Keyboard caption: what stands in the keys' place.
     short: { keys: '2D', hands: '3D', off: 'Off' },
     keyboard: 'Keyboard',
   },
-  // The computer keyboard's switch: Settings › General.
   keyboardSettings: {
     typing: 'Play with computer keyboard',
     typingNote: 'The letter keys play the on-screen piano.',
     typingHint: 'Z and X shift the octave · Space holds the sustain pedal',
   },
-  // Search for an act, the rail's Search on the Player and the editor (the boards' SEARCHCARD_F).
   actSearch: {
     title: 'Search for an act',
     placeholder: 'Search for an act or a tool',
@@ -180,7 +153,6 @@ export const common = {
     do: 'Enter to do',
     close: 'Esc to close',
   },
-  // The computer's shortcuts: the sheet, and the groups every screen shares.
   shortcuts: {
     title: 'Shortcuts',
     show: 'Show the shortcuts',
@@ -210,7 +182,6 @@ export const common = {
     none: 'None',
     soundFromApp: 'Sound from the app',
   },
-  // How a take is recorded (ADR 0028): in Settings › Recording and the recording strip's settings.
   recorderSettings: {
     click: 'Click while recording',
     clickInfo: 'A click on every beat, so what you play lands in the right bars.',
@@ -222,7 +193,6 @@ export const common = {
     tuneInfo:
       'The song’s staves over the piano play under your take while you record. Shown where the song has them.',
   },
-  // The MIDI keyboard's screen (Settings › MIDI keyboard, ADR 0034) and its MIDI log.
   midiSettings: {
     input: 'MIDI input',
     output: 'MIDI output',
@@ -314,7 +284,6 @@ export const common = {
       pitchBend: 'Pitch bend {{value}}',
       other: 'Message {{bytes}}',
     },
-    // A Settings row's value: the MIDI keyboard's state in a word or a name.
     summary: {
       unavailable: 'Not available',
       off: 'Not connected',
@@ -326,7 +295,6 @@ export const common = {
       devices_other: '{{count}} devices',
     },
   },
-  // A block's or a place's style (R29 B9): the style editor's words.
   style: {
     presets: 'Presets',
     preset: {

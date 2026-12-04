@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 
 const SRC = resolve(import.meta.dirname, '..')
 
-/** The shape scale (R14, DESIGN.md Shapes): the only corners a class may name. */
 const SCALE = [
   'control',
   'card',
@@ -21,25 +20,10 @@ const SCALE = [
   '[inherit]',
 ]
 
-/**
- * Where a one-off may stand: the shadcn primitives keep their own classes, which `theme.css` maps
- * onto the scale; a test names the class it checks (a round button's is the primitive's).
- */
 const ALLOWED_PATHS = ['shared/ui/primitives/']
 
-/**
- * Files another change owns for now. The sign-in page is being redrawn alongside this change; its
- * buttons' `rounded-full` already resolves to the pill. Take an entry out once its file is on the
- * scale.
- */
 const PENDING: readonly string[] = ['pages/account/ui/SocialButtons.tsx']
 
-/**
- * Drawings whose corners scale with what they draw rather than stand on the scale: the small keys'
- * feet (DESIGN.md: the keys are drawings, not controls), a chord chip's corner in its own em so it
- * grows with the chord's name, the week's bars' 2px tops, and the slash drawn across the band's
- * metronome while it is off.
- */
 const DRAWINGS: Readonly<Record<string, readonly string[]>> = {
   'shared/ui/MiniKeys.tsx': ['rounded-b-[5px]', 'rounded-b-[3px]'],
   'widgets/chord-views/ui/ChordChip.tsx': ['rounded-[0.3125em]'],
@@ -47,16 +31,11 @@ const DRAWINGS: Readonly<Record<string, readonly string[]>> = {
   'shared/ui/Band.tsx': ['rounded-[1px]'],
 }
 
-/** A Tailwind corner class, with any side and variant prefix: `first:rounded-t-card`. */
 const CORNER =
   /(?<![\w-])rounded(?:-(?:tl|tr|bl|br|ss|se|es|ee|t|b|l|r|s|e))?(?:-([\w[\]().%-]+))?(?![\w-])/g
 
-/** A corner written in CSS: any value but a scale token, zero, or inherit is a one-off. */
 const CSS_RADIUS = /border(?:-[a-z]+)*-radius:\s*([^;]+);/g
 
-/** Corners written in CSS that are motion, not shape: the keys folding into their round button. */
-// A styled place's corner (R29 B9) is the learner's choice among `--block-radius-0…4`, each a
-// step of the scale's `--radius`, read through `--block-radius`.
 const CSS_ALLOWED = new Set(['styles/theme.css:1.75rem', 'styles/theme.css:var(--block-radius)'])
 
 function filesUnder(dir: string): string[] {
@@ -80,7 +59,6 @@ describe('the shape scale', () => {
       .filter(({ path }) => !PENDING.includes(path))
       .flatMap(({ path, text }) =>
         [...text.matchAll(CORNER)]
-          // Prose ("a rounded foot") is not a class: a class names a size or stands alone in quotes.
           .filter((match) => match[1] !== undefined && !SCALE.includes(match[1]))
           .filter((match) => !DRAWINGS[path]?.includes(match[0]))
           .map((match) => `${path}: ${match[0]}`),

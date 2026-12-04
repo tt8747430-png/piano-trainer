@@ -7,10 +7,8 @@ import {
 } from '@vite-pwa/assets-generator/config'
 import { THEME_COLORS } from './src/shared/config/theme-colors'
 
-/** The edge of the icon's charcoal ground, as in public/favicon.svg. */
 const GROUND = '#1E1815'
 
-/** Every iPhone screen size once: iOS shows its launch image (and else a white screen) only on a match. */
 const IPHONES = AllAppleDeviceNames.filter((name) => name.startsWith('iPhone')).filter(
   (name, i, names) => {
     const { width, height } = appleSplashScreenSizes[name]
@@ -23,13 +21,6 @@ const IPHONES = AllAppleDeviceNames.filter((name) => name.startsWith('iPhone')).
   },
 )
 
-/**
- * `npm run icons`: every PWA icon from public/favicon.svg. The tab's and a desktop install's icons
- * keep its rounded tile, since nothing else shapes them. The home screens cut their own shape, so
- * their icons fill the tile's corners with the ground and come square (Apple's guidance): Apple's
- * edge to edge, Android's maskable inset so the keys stay inside its safe circle. The iPhone's launch
- * images: the icon on the app's own background, light and dark (`THEME_COLORS`), every iPhone size.
- */
 export default defineConfig({
   headLinkOptions: { preset: '2023' },
   preset: {

@@ -17,7 +17,6 @@ import {
   type IndexSources,
 } from './index-entries'
 
-/** Names as a test reads them: each thing by its id, so an entry's title says where it came from. */
 const names: IndexNames = {
   page: (page) => ({ title: `page ${page}`, about: `about ${page}` }),
   pageNames: (page) => [`page ${page}`],
@@ -233,7 +232,6 @@ describe('searchIndex', () => {
       'The arch',
       'Some lines',
     ])
-    // The group with the closer match leads: a word of a title beats a part of a word.
     expect([first?.kind, second?.kind]).toEqual(['lessons', 'songs'])
     expect(searchIndex([entry('songs', 'Marc'), entry('lessons', 'Arc')], 'arc')[0]?.kind).toBe(
       'lessons',
@@ -274,7 +272,6 @@ describe('searchIndex', () => {
     expect(typedEntry('blues', names)).toBeUndefined()
     expect(typedEntry('Amazing Grace', names)).toBeUndefined()
     expect(typedEntry('', names)).toBeUndefined()
-    // C7 is the dominant 7th the index shows on C: one row, not two.
     expect(typedEntry('C7', names)).toBeUndefined()
   })
 })

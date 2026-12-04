@@ -41,14 +41,12 @@ describe('useRovingFocus', () => {
     expect(screen.getByRole('button', { name: 'Eighth' })).toHaveFocus()
     await user.keyboard('{Home}')
     expect(screen.getByRole('button', { name: 'Whole' })).toHaveFocus()
-    // Past a greyed key.
     await user.keyboard('{ArrowRight}')
     expect(screen.getByRole('button', { name: 'Quarter' })).toHaveFocus()
     await user.keyboard('{End}{ArrowLeft}')
     expect(screen.getByRole('button', { name: 'Quarter' })).toHaveFocus()
     await user.tab()
     expect(screen.getByRole('button', { name: 'After' })).toHaveFocus()
-    // Back in, where it was left.
     await user.tab({ shift: true })
     expect(screen.getByRole('button', { name: 'Quarter' })).toHaveFocus()
   })

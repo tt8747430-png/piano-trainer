@@ -33,7 +33,6 @@ describe('useArrangerFollow', () => {
     const start = sent.indexOf('250')
     expect(sent.slice(0, start)).toContain(sectionControl(SECTION.main.B).join(' '))
     act(() => vi.advanceTimersByTime(500))
-    // At 120 a beat is 500 ms: a beat's clocks, and the look-ahead's few more.
     expect(sent.length).toBeLessThan(arranger.sent.length)
     const clocks = arranger.sent.filter((bytes) => bytes[0] === 0xf8)
     expect(clocks.length).toBeGreaterThanOrEqual(24)
@@ -56,7 +55,6 @@ describe('useArrangerFollow', () => {
     act(() => view.result.current.stop())
     const kinds = new Set(arranger.sent.map((bytes) => bytes[0]))
     for (const kind of kinds) expect([0xf0, 0xf8, 0xfa, 0xfc]).toContain(kind)
-    // Section Control alone among the system exclusives: never Chord Control (F0 43 7E 02 …).
     for (const bytes of arranger.sent.filter((each) => each[0] === 0xf0)) expect(bytes[3]).toBe(0)
   })
 

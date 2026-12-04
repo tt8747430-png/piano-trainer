@@ -16,7 +16,6 @@ import { midi, note, pitchClass, printedSymbol } from '@/shared/lib/music'
 import { ServicesProvider } from '@/shared/lib/services'
 import { ChordSheet } from './ChordSheet'
 
-/** C♯m7 as its diagram folds it: G♯3 B3 C♯4 E4, its 2nd inversion; from E4 it runs past B4. */
 const C_SHARP_M7: DiagramChord = {
   chord: 0,
   symbol: 'C#m7',
@@ -27,7 +26,6 @@ const C_SHARP_M7: DiagramChord = {
   inversions: { kind: 'free', notes: 4, drawn: 2, folded: 2, fitting: [0, 2, 3] },
 }
 
-/** C/B♭: its bass B♭3 a ring under C4 E4 G4, drawn one way. */
 const C_OVER_B_FLAT: DiagramChord = {
   chord: 1,
   symbol: 'C/Bb',
@@ -38,10 +36,6 @@ const C_OVER_B_FLAT: DiagramChord = {
   inversions: { kind: 'slash', notes: 3 },
 }
 
-/**
- * The chord's sheet open, its keys sounding through fake audio and MIDI; with `piece`, its diagrams
- * `bz5`'s, their inversions kept in a store of the test's own.
- */
 async function openSheet(
   props: Partial<ComponentProps<typeof ChordSheet>> = {},
   { piece = false }: { piece?: boolean } = {},
@@ -66,7 +60,6 @@ async function openSheet(
   return { sheet, audio, keyboard, onOpenChange, inversions }
 }
 
-/** Keys held down on the MIDI keyboard, one after another. */
 const hold = (keyboard: ReturnType<typeof createFakeMidi>, ...keys: number[]) =>
   act(() => {
     for (const key of keys) keyboard.press(midi(key))
@@ -95,7 +88,6 @@ describe('ChordSheet', () => {
   it('closes from its Close at its foot', async () => {
     const user = userEvent.setup()
     const { sheet, onOpenChange } = await openSheet()
-    // The head's way out is Done; the foot's is Close, beside Play.
     expect(within(sheet).getByRole('button', { name: 'Done' })).toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Close' }))
     expect(onOpenChange).toHaveBeenCalledWith(false)
@@ -117,7 +109,6 @@ describe('ChordSheet, its inversion (ADR 0108)', () => {
       'aria-checked',
       'true',
     )
-    // From E4, C♯m7 runs past B4: greyed, saying so.
     expect(within(choice).getByRole('radio', { name: '1st' })).toHaveAttribute(
       'title',
       'Doesn’t fit the keys shown',
@@ -174,7 +165,6 @@ describe('ChordSheet, its inversion (ADR 0108)', () => {
   })
 })
 
-/** Keys let go on the MIDI keyboard, once each press has been down its shortest. */
 async function letGo(keyboard: ReturnType<typeof createFakeMidi>, ...keys: number[]) {
   await act(() => new Promise((done) => setTimeout(done, SHORTEST_PRESS_MS + 10)))
   act(() => {
@@ -182,7 +172,6 @@ async function letGo(keyboard: ReturnType<typeof createFakeMidi>, ...keys: numbe
   })
 }
 
-/** A chord's learning, held `held` times so far of three (ADR 0111). */
 const learning = (held: number, onHeld = vi.fn()) => ({ learn: { held, needed: 3, onHeld } })
 
 describe('ChordSheet, learning the chord', () => {
@@ -191,14 +180,11 @@ describe('ChordSheet, learning the chord', () => {
     const { sheet, keyboard, audio } = await openSheet(learning(0, onHeld))
     expect(within(sheet).getByText('Hold it on the keys')).toBeInTheDocument()
     expect(within(sheet).getByText('0 of 3')).toBeInTheDocument()
-    // E3 G♯3 B2: its notes in other octaves, in another order; not yet the chord, its root missing.
     hold(keyboard, 52, 56, 47)
     expect(onHeld).not.toHaveBeenCalled()
     hold(keyboard, 61)
     expect(onHeld).toHaveBeenCalledTimes(1)
-    // Each hold heard: a click, the first beat's.
     expect(audio.played.at(-1)?.sounds).toEqual([{ kind: 'click', at: 0, accent: true }])
-    // Held longer, or another octave of it added, it is the same hold.
     hold(keyboard, 73)
     expect(onHeld).toHaveBeenCalledTimes(1)
   })
@@ -208,7 +194,6 @@ describe('ChordSheet, learning the chord', () => {
     const { keyboard } = await openSheet(learning(1, onHeld))
     hold(keyboard, 56, 59, 61, 64)
     expect(onHeld).toHaveBeenCalledTimes(1)
-    // A finger lifted and put back is the same hold.
     await letGo(keyboard, 64)
     hold(keyboard, 64)
     expect(onHeld).toHaveBeenCalledTimes(1)

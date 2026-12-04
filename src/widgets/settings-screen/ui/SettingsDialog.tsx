@@ -6,29 +6,19 @@ import { SettingsDialogContext, type AdminCounts } from '../model/dialog-context
 import { settingsPlaceOf } from '../model/sections'
 import { SettingsNav } from './SettingsNav'
 
-/**
- * Settings on a laptop (claude.ai's, the board's SETDLG): a dialog over the page it was opened from,
- * the page dimmed behind; 960 by 720 at most, centred on the window as claude.ai's, 22 round. Its bar is
- * the word Settings and a close ×; on its left the nav (264, its own scroll), on its right the place
- * open, left-aligned at most 720 wide, scrolling on its own. Administration opens in the same shell.
- */
 export function SettingsDialog({
   path,
   onClose,
   children,
 }: {
-  /** The Settings path shown (`/settings/general`, `/admin/accounts`). */
   path: string
   onClose: () => void
-  /** The place's pane: its page, as it reads on its own. */
   children: ReactNode
 }) {
   const { t } = useTranslation('settings')
   const place = settingsPlaceOf(path === '/settings' ? '/settings/general' : path)
-  // What waits in Administration's sections, handed up by its panes for the nav to carry.
   const [counts, setCounts] = useState<AdminCounts>({})
   const dialog = useMemo(() => ({ path, showCounts: setCounts }), [path])
-  // A centred layer over the screen: the toast left from before goes as it opens.
   useClearsToast(true)
   return (
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>

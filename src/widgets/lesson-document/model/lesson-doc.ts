@@ -3,15 +3,10 @@ import { isLocalText, type Locale, type LocalText } from '@/shared/i18n'
 import type { BlockStyle } from '@/shared/lib/style'
 import { carriedBlockOf, carriedStyleOf, inStyle } from './carried'
 
-/** A mark on a run of text: bold, a text block's lead. */
 interface DocMark {
   readonly type: string
 }
 
-/**
- * A node of the lesson's document, as the editor's JSON writes it (TipTap's `JSONContent`): its type,
- * what it carries of the lesson (its words in the other language, an example's fields), its children.
- */
 export interface DocNode {
   readonly type: string
   readonly attrs?: Readonly<Record<string, unknown>>
@@ -20,7 +15,6 @@ export interface DocNode {
   readonly marks?: readonly DocMark[]
 }
 
-/** The document's node types: the lesson's title and summary, a section's heading and takeaway, a block's. */
 export const DOC = {
   title: 'lessonTitle',
   summary: 'lessonSummary',
@@ -37,11 +31,9 @@ export const DOC = {
 
 const BLANK: LocalText = { en: '', ru: '' }
 
-/** A run of text, or none where it is empty: a document has no empty runs. */
 const run = (text: string, bold = false): DocNode[] =>
   text === '' ? [] : [{ type: 'text', text, ...(bold ? { marks: [{ type: 'bold' }] } : {}) }]
 
-/** A block of the lesson as the document's node, in `locale`, carrying the whole block. */
 export function blockNode(block: LessonBlock, locale: Locale): DocNode {
   const node = blockNodeOf(block, locale)
   return block.style ? { ...node, attrs: { ...node.attrs, style: block.style } } : node
@@ -82,12 +74,6 @@ function blockNodeOf(block: LessonBlock, locale: Locale): DocNode {
   }
 }
 
-/**
- * The lesson as one document in `locale` (round 21): its title and summary, then each section's
- * heading, its blocks (prose a paragraph, steps a numbered list, a note a callout, an example an atom
- * carrying its fields) and its takeaway. Each node carries the lesson's text it shows, so the other
- * language comes back untouched.
- */
 export function lessonToDoc(lesson: Lesson, locale: Locale): DocNode {
   return {
     type: 'doc',
@@ -99,17 +85,14 @@ export function lessonToDoc(lesson: Lesson, locale: Locale): DocNode {
   }
 }
 
-/** A page's About as its document in `locale` (R29 B9): the lesson's, with no title or summary. */
 export const aboutToDoc = (about: About, locale: Locale): DocNode => ({
   type: 'doc',
   content: sectionNodes(about, locale, true),
 })
 
-/** Sections as the document's nodes: each heading, its blocks and its takeaway, each with its style. */
 function sectionNodes(
   sections: readonly LessonSection[],
   locale: Locale,
-  /** An About's first section may have no heading: its blocks then open the document. */
   headless = false,
 ): DocNode[] {
   return sections.flatMap((section, at) => [
@@ -142,27 +125,22 @@ const headingNode = (section: LessonSection, locale: Locale): DocNode => ({
   content: run(section.heading[locale]),
 })
 
-/** A node's words, its runs one after the other. */
 export const textOf = (node: DocNode | undefined): string =>
   node?.text ?? (node?.content ?? []).map(textOf).join('')
 
-/** `text` written in `locale` over what the node carried (blank where it carried none). */
 const written = (carried: unknown, locale: Locale, text: string): LocalText => ({
   ...(isLocalText(carried) ? carried : BLANK),
   [locale]: text,
 })
 
-/** The style a node carries; none where it carries none. */
 const styleOf = (node: DocNode): BlockStyle | undefined =>
   carriedStyleOf(node.attrs?.['style']) ?? undefined
 
-/** The block in the style its node carries (set in the document, over the one it was written with). */
 const withStyle = (block: LessonBlock, node: DocNode): LessonBlock =>
   inStyle(block, carriedStyleOf(node.attrs?.['style']))
 
 const carriedBlock = (node: DocNode): LessonBlock | null => carriedBlockOf(node.attrs?.['block'])
 
-/** A paragraph's words: its bold runs at the start its lead, the rest its text. */
 function paragraphBlock(node: DocNode, locale: Locale): LessonBlock | null {
   const carried = carriedBlock(node)
   const runs = node.content ?? []
@@ -171,7 +149,6 @@ function paragraphBlock(node: DocNode, locale: Locale): LessonBlock | null {
   const lead = runs.slice(0, split).map(textOf).join('')
   const rest = runs.slice(split).map(textOf).join('')
   const text = lead ? rest.replace(/^ /, '') : rest
-  // A line typed and left empty is no block: a block carried keeps its other language.
   if (!carried && lead === '' && text === '') return null
   const was = carried?.kind === 'text' ? carried : undefined
   const leadText = written(was?.lead, locale, lead)
@@ -216,11 +193,6 @@ function unstyledBlockOf(node: DocNode, locale: Locale): LessonBlock | null {
   }
 }
 
-/**
- * The lesson the document writes, in `locale` (round 21): its words in that language over the
- * lesson's, the other language as each node carried it (blank for one written new). What stands
- * before the first heading opens a section with no heading yet.
- */
 export function docToLesson(doc: DocNode, lesson: Lesson, locale: Locale): Lesson {
   const nodes = doc.content ?? []
   const title = nodes.find((node) => node.type === DOC.title)
@@ -233,11 +205,9 @@ export function docToLesson(doc: DocNode, lesson: Lesson, locale: Locale): Lesso
   }
 }
 
-/** The About the document writes, in `locale` (R29 B9): its sections, the other language as carried. */
 export const docToAbout = (doc: DocNode, locale: Locale): About =>
   nodeSections(doc.content ?? [], locale)
 
-/** The sections the document's nodes write: what stands before the first heading opens one with none. */
 function nodeSections(nodes: readonly DocNode[], locale: Locale): LessonSection[] {
   type Writing = {
     heading: LocalText
@@ -284,9 +254,5 @@ function nodeSections(nodes: readonly DocNode[], locale: Locale): LessonSection[
   }))
 }
 
-/**
- * A lesson written in one language that reads the same in the other (R30-5, a learner's own): every
- * text the document holds in `locale` written into the other language too.
- */
 export const inBothLanguages = (lesson: Lesson, locale: Locale): Lesson =>
   docToLesson(lessonToDoc(lesson, locale), lesson, locale === 'en' ? 'ru' : 'en')

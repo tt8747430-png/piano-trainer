@@ -7,16 +7,10 @@ import { Button } from '@/shared/ui/primitives/button'
 import { isMidiConnected, useMidiConnection } from '../use-midi-connection'
 import { useTimingCalibration, type Calibration } from '../use-timing-calibration'
 
-/** The clicks to tap with, each a dot: struck once passed, ringed while it sounds; in bars of four. */
 const DOTS = Array.from({ length: CALIBRATION_CLICKS }, (_, click) => click)
 const BEATS = 4
 const BARS = Array.from({ length: CALIBRATION_CLICKS / BEATS }, (_, bar) => bar)
 
-/**
- * Calibrate timing (R34, ADR 0028): what it does, the clicks as dots, what the calibration says as it
- * runs (read out as it changes), the one Start (Stop while it runs), and the lateness kept. Greyed
- * until a MIDI keyboard is connected, as the line under it says.
- */
 export function TimingCalibration() {
   const { t } = useTranslation('common')
   const store = useSettingsStoreApi()

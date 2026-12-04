@@ -5,7 +5,6 @@ import { isOneOf } from '@/shared/lib'
 import { CHORD_SIZES, isInversion } from '@/shared/lib/music'
 import type { PlayerSearch } from './player-search'
 
-/** What a version of a song is (R74, VERPANEL): its level and the accompaniment it plays. */
 const VERSION_KEYS = [
   'version',
   'pattern',
@@ -17,7 +16,6 @@ const VERSION_KEYS = [
 ] as const
 type VersionSearch = Pick<PlayerSearch, (typeof VERSION_KEYS)[number]>
 
-/** The song as written: every choice a version makes left to the song's own. */
 export const AS_WRITTEN: VersionSearch = {
   version: 'original',
   pattern: undefined,
@@ -28,7 +26,6 @@ export const AS_WRITTEN: VersionSearch = {
   chordSize: undefined,
 }
 
-/** The choices a version keeps, as the Player plays them now: only those that differ from the song's own. */
 export function versionParams(search: PlayerSearch): VersionParams {
   const kept: Record<string, string | number | boolean> = {}
   for (const key of VERSION_KEYS) {
@@ -41,7 +38,6 @@ export function versionParams(search: PlayerSearch): VersionParams {
 const isVersion = isOneOf(SONG_VERSIONS)
 const isChordSize = isOneOf(CHORD_SIZES)
 
-/** A saved version's choices read back for the Player's URL: what does not read is the song's own. */
 export function versionSearch(params: VersionParams): VersionSearch {
   const { version, pattern, rh, lh, inversion, nearest, chordSize } = params
   return {

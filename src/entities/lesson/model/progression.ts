@@ -1,14 +1,12 @@
 import { parseNumerals, type Key, type Numeral, type ChordSize } from '@/shared/lib/music'
 import type { LessonProgression } from './types'
 
-/** A lesson's progression as the Progressions tool's row plays it: its numerals read, its size chosen. */
 interface ProgressionInKey {
   readonly numerals: readonly Numeral[]
   readonly key: Key
   readonly size: ChordSize
 }
 
-/** Reads a lesson's progression; numerals it cannot read are a content error, which the catalog test catches. */
 export function readProgression({
   numerals,
   key,

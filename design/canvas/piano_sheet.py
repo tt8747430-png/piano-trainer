@@ -1,22 +1,3 @@
-"""The one Piano sheet (R43 canvas 121; owner: "why the player doesnt have the hands on the keys setting and also the
-range selections and the chord player doesnt have the view from above or seat. merge them and make proper one piano
-settings"). Imported by the Chords page (chords.py); the Player boards carry the sheet it built (player/base), so the two can never
-drift again. Each page supplies the same bindings:
-
-  pianoSw, kbHandsSw          switches: { on, track, knob, flip }
-  kb3c, kb2c                  view cards: { on, bg, ring, dot, dotRing, mk, fw, pick }
-  kb3d                        the 3D card is chosen (its Angle and Hands rows show)
-  kbAngleSeg, kbRangeSeg, kbLabelSeg   segments: [{ l, on, bg, sh, fw, pick }]
-  kbStrip                     the 88-key strip: { x, w, bl, cap }
-  kbDimOp, kbPE               the sheet below Show the piano dims when the piano is hidden
-  soundSub*, midiSub*         the two link rows (value, its colour, and a second line when there is news)
-
-Only the choices differ by page: a chord fits the chord or shows two or four octaves (the strip is dragged to move
-them); a song fits the song or matches the learner's own piano, 61, 76 or 88 keys (the strip shows where they sit).
-
-Every measure is on the 4 scale: groups 12 round with rows of 48 and 8 by 16 padding; a view card 16 round, inset 8,
-its picture 8 round (concentric); segments 44 high in an 11-round track; blocks 12 16 16 with 8 between."""
-
 INK, SOFT, FILL, LINE, SHEET = '#332921', '#685E56', '#EEE9E2', '#DAD1C8', '#FEFDFB'
 CARD = f'border-radius: 14px; background: {SHEET}; overflow: hidden; box-shadow: 0 0 0 1px {LINE}'
 ROW = f'min-height: 48px; box-sizing: border-box; padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 16px; color: {INK}'
@@ -27,7 +8,7 @@ PIC3D = '<g><path d="M9 6h30l7 18H2z"></path><path d="M14.5 6 11 24M20 6l-2 18M2
 PIC2D = '<g><rect x="2" y="4" width="44" height="20" rx="2"></rect><path d="M8.3 4v20M14.6 4v20M20.9 4v20M27.1 4v20M33.4 4v20M39.7 4v20"></path><path d="M6.5 4h3.6v11H6.5zM12.8 4h3.6v11h-3.6zM25.3 4h3.6v11h-3.6zM31.6 4h3.6v11h-3.6zM37.9 4h3.6v11h-3.6z" fill="currentColor"></path></g>'
 
 
-def SWITCH(v):  # the Chords page's switch: 51 by 31, green when on
+def SWITCH(v):
     return (f'<span aria-hidden="true" style="position: relative; flex: none; width: 51px; height: 31px; border-radius: 16px; background: {{{{{v}.track}}}}">'
             f'<span style="position: absolute; top: 2px; left: {{{{{v}.knob}}}}px; width: 27px; height: 27px; border-radius: 14px; background: {SHEET}; box-shadow: 0 2px 4px rgba(51,41,33,.2)"></span></span>')
 
@@ -38,7 +19,6 @@ def SWROW(label, v, sep=''):
 
 
 def SEG(lst, n):
-    # five choices (Labels with Fingers, canvas 151) are two rows, three over two, so none is cut on a phone
     grid = ('grid-template-columns: repeat(6, minmax(0, 1fr))' if n == 5 else 'grid-auto-flow: column; grid-auto-columns: minmax(max-content, 1fr)')
     return ((f'<style>.seg5 > * {{ grid-column: span 2 }} .seg5 > :nth-last-child(-n+2) {{ grid-column: span 3 }}</style>' if n == 5 else '')
             + f'<div role="radiogroup"{' class="seg5"' if n == 5 else ""} style="display: grid; {grid}; gap: 2px; padding: 2px; border-radius: 12px; background: {FILL}">'
@@ -75,7 +55,6 @@ def BLOCK(head, body):
 
 
 def PIANO_SHEET(slider, ranges=4, labels=4):
-    """The sheet's body, under its title. `slider`: the strip can be dragged (the Chords page)."""
     inner = (f'<sc-if value="{{{{kb3d}}}}" hint-placeholder-val="{{{{true}}}}"><div style="{ROW}; {HONEY_SEP}"><span>Angle</span><div style="flex: none; width: 168px">{SEG("kbAngleSeg", 2)}</div></div>'
              + SWROW('Hands on the keys', 'kbHandsSw', HONEY_SEP) + '</sc-if>')
     return (f'<div style="{CARD}">' + SWROW('Show the piano', 'pianoSw') + '</div>'
@@ -87,7 +66,6 @@ def PIANO_SHEET(slider, ranges=4, labels=4):
             + f'<div style="{CARD}">' + LINK('Sound', 'soundSub') + LINK('MIDI keyboard', 'midiSub', SEP) + '</div>')
 
 
-# the values both pages compute the same way (JS, inside the logic's value object)
 def CARD_JS(on, pick):
     return (f"((on) => ({{ on, bg: on ? '#DAD1C8' : '#FEFDFB', ring: on ? 'none' : '0 0 0 1px rgba(51,41,33,.07)', dot: on ? '#4B4038' : 'transparent', "
             f"dotRing: on ? 'none' : 'inset 0 0 0 2px #DAD1C8', mk: on ? 1 : 0, fw: on ? 600 : 500, pick: {pick} }}))({on})")
@@ -98,20 +76,14 @@ SEG_JS = ("(list, cur, pick) => list.map(([id, l]) => ({ l, on: id === cur, bg: 
 
 
 def PIANO_SHEET_2D(labels=2):
-    """The same sheet where the page draws 2D keys alone (Scales, Intervals, an exercise, a pattern, a progression,
-    the Chord finder): no view cards, since the hands are not offered there; Labels, then Sound and MIDI keyboard."""
     return ('<!--piano2d-->' + BLOCK(f'<span style="font-size: 16px; color: {INK}">Labels</span>', SEG('kbLabelSeg', labels))
             + f'<div style="{CARD}">' + LINK('Sound', 'soundSub') + LINK('MIDI keyboard', 'midiSub', SEP) + '</div>')
-# its bindings, wrapped round the page's own values (index.py adds them to every page that draws PIANO_SHEET_2D)
 PIANO2D_JS = ("\n{ const R = Component.prototype.renderVals; Component.prototype.renderVals = function () {\n"
               "  const v = R.call(this), st = this.state || {}, kbLabel = st.kbLabel ?? 'names', SEGP = " + SEG_JS + ";\n"
               "  if (kbLabel === 'none') for (const k of Object.keys(v)) { const kb = v[k]; if (kb && Array.isArray(kb.whites)) v[k] = { ...kb, whites: kb.whites.map((w) => ({ ...w, label: '' })), blacks: (kb.blacks || []).map((b) => ({ ...b, label: '' })) }; }\n  return Object.assign({}, v, { kbLabelSeg: SEGP([['names', 'Note names'], ['none', 'None']], kbLabel, (x) => this.setState({ kbLabel: x })),\n"
               "    kbDimOp: 1, kbPE: 'auto', soundSub: '', soundSubOn: false, soundSubVal: 'Grand piano', soundSubValC: '#685E56', midiSub: '', midiSubOn: false, midiSubVal: 'None', midiSubValC: '#685E56' });\n"
               "}; }\n")
 
-# The live 3D stage, shared by every page with a 3D piano (the Chords page, the Chord player): the app's own hands
-# (src/widgets/piano-hands, createStage) from pthands.bundle.js. A page sets this._cv (the canvas), this._lb (the labels'
-# box), this._handsIn (the stage's input) and this._labels3d, and calls this._hands3d() after each render.
 STAGE_VARS = ("--key-white: #fefdfb; --key-black: #332c28; --key-bed: #cbc2b9; --key-felt: #7c302c; --key-down: #85b8dc; --primary: #edc684; --destructive: #c0392b; "
              "--hand-rh: #E19E8C; --hand-lh: #B8A8D8; --hand-rh-wash: #E19E8C; --hand-lh-wash: #B8A8D8; "
               + ''.join(f"--role-{n}: {c}; --role-{n}-wash: color-mix(in oklab, {c} 62%, #fefdfb); " for n, c in (('root', '#E19E8C'), ('3rd', '#85B8DC'), ('5th', '#9BC093'), ('7th', '#E8C67D'), ('9th', '#B8A8D8'), ('11th', '#D3AC8A'), ('13th', '#82C2C1'))))

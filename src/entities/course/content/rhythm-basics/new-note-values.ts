@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Eighth notes counted 1-and, beamed by the beat, and the dot that makes a half note three beats. */
 const newNoteValues: Lesson = {
   id: 'new-note-values',
   title: { en: 'New note values', ru: 'Новые длительности' },

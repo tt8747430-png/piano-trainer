@@ -1,9 +1,3 @@
-# R68: an exercise's page in the Chords page's shape (loop, 2026-11-15). Run from build.py after r67 (it replaces the
-# Exercise boards practice_pages.py writes). One piano, one bar, one shape across Practice: the keys edge to edge under a bar
-# of glass buttons (Back · Exercise · Piano; no gear: count-in and waiting are the Player's settings), the first position lit on them; the exercise's name in the
-# serif with its ♡, its book; one card of its first bars on the staff and what it trains; The exercise (Number, Hands,
-# Rhythm, Next key, Tempo, Target tempo); How to play, in words, no hand drawing (no finger numbers on keys); and one
-# floating bar: Key (the root, a value over its caption, opening the root grid) · Start (the Player) · Listen.
 EX68 = EX.replace("    return { ...common(st, set),", r'''    const marks = { 60: [ROLE[1], 'C'], 64: ['#F3D9A8', 'E'], 65: ['#F3D9A8', 'F'], 67: ['#F3D9A8', 'G'], 69: ['#F3D9A8', 'A'] };
     const order = st.order ?? 'Circle of fifths';
     return { ...common(st, set), kbE: calmKeys(55, 79, marks, 402, 150), kbLE: calmKeys(48, 96, marks, 1462, 180),
@@ -17,15 +11,7 @@ TITLE68 = (f'<div style="flex: none; display: flex; flex-direction: column; gap:
            f'<div style="display: flex; align-items: center; gap: 2px"><h2 style="margin: 0; font-family: {SERIF}; font-size: 36px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance">Hanon No. 1</h2>'
            f'<button type="button" aria-label="Favourite" aria-pressed="{{{{fav}}}}" onClick="{{{{toggleFav}}}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {SOFT}; display: flex; align-items: center; justify-content: center">{HEARTI}</button></div>'
            f'<p style="margin: 0 0 0 2px; font-size: 15px; color: {SOFT}">The Virtuoso Pianist · Finger technique</p></div>')
-# the score is what the page is for, so it leads at its full width on the paper, never a thumbnail in a box (owner,
-# 2026-11-18: "the score in the exercises is very important but it gets so little space and is so small that the user
-# doesnt understand that this is the main things on the page"; NN/g, scale: "making them biggest"; HIG, Layout: the most
-# important near the top): two systems, bars 1-4, drawn at 1.4x (the viewBox narrower than the column), no card
 from bravura_glyphs import BRAVURA
-# Hanon No. 1's first four bars as the app engraves them (ExercisePage: two bars a system in 2/4, the column's width at
-# 12.25 a space on a phone's 370, 13 at a laptop's 880), measured from the engine: each head where Verovio justifies it,
-# Bravura's black heads, the 16ths beamed four to a beat with the beam sloped a space at most, bar 4's high group stems
-# down; the system 10 over its staff's 123 (130) and 4 under, as the app's.
 _EX68 = {370: dict(H=123, top=37, sp=12.25, x0=56.2, x8=218.7, dx=18.73, bar=206.7, end=369.2, upx=13.9,
                    ends=([47.4, 43.3, 39.3, 35.2, 26, 30.1, 34.2, 38.2, 38.2, 34.2, 30.1, 26, 19.9, 24, 28.1, 32.1],
                          [32.1, 28, 24, 19.9, 13.8, 17.9, 22, 26, 26, 21.9, 17.8, 13.8, 97.0, 101.1, 105.2, 109.3])),
@@ -77,7 +63,7 @@ lm68 = (f'<div style="flex: 1; min-height: 0; position: relative; display: flex;
         + f'<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; padding: 28px 40px 120px 40px">'
         + f'<div style="width: min(880px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 24px">'
         + f'<div style="min-width: 0; display: flex; flex-direction: column; gap: 20px">{TITLE68}{MUSIC68(880)}</div>'
-        + f'<div style="min-width: 0; display: flex; flex-direction: column; gap: 24px">{ROWS68L}{HOW68}</div></div></div>'  # the phone's order: the exercise's choices, then How to play (round 58)
+        + f'<div style="min-width: 0; display: flex; flex-direction: column; gap: 24px">{ROWS68L}{HOW68}</div></div></div>'
         + BAR68('left: 50%; translate: -50% 0; bottom: 24px; width: 520px') + '</div>')
 phone('Exercise', 'An exercise, phone', ph68, EX68, SHEETS68)
 laptop('ExerciseLaptop', 'An exercise, laptop', lm68, '', EX68, POPS68, 'Practice')

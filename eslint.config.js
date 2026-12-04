@@ -6,12 +6,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import boundaries from 'eslint-plugin-boundaries'
 import globals from 'globals'
 
-// Feature-Sliced Design: a layer imports from its own layer or the layers below it.
 const FSD_LAYERS = ['app', 'pages', 'widgets', 'features', 'entities', 'shared']
 const SLICED_LAYERS = ['pages', 'widgets', 'features', 'entities']
-// The theory kernel, the notation kernel, the accompaniment engine and the exercises sit inside shared,
-// fenced tighter: every layer may use them, music imports only itself, notation only music and itself,
-// arrangement only music and itself, and exercise music, arrangement (a Performance) and itself.
 const KERNEL = ['music', 'notation', 'arrangement', 'exercise']
 const fsdDependencyRules = [
   ...FSD_LAYERS.map((from) => ({
@@ -34,16 +30,12 @@ const fsdDependencyRules = [
       { to: { type: 'exercise' } },
     ],
   },
-  // A page is one route's screen and imports no other page: what two pages share sits below them,
-  // in a widget (boundaries does not check a slice's imports of its own files).
   {
     from: { type: 'pages' },
     disallow: { to: { type: 'pages' } },
     message:
       'A page imports no other page: move what they share into a widget. See CLAUDE.md → Architecture.',
   },
-  // Another slice only through its index.ts, whatever the import path (boundaries does not check a
-  // slice's imports of its own files). Rules are last-match-wins, so this narrows the ones above.
   {
     disallow: { to: { type: SLICED_LAYERS, internalPath: '!index.ts' } },
     message:
@@ -90,7 +82,6 @@ export default defineConfig(
         { type: 'widgets', pattern: 'src/widgets/*' },
         { type: 'features', pattern: 'src/features/*' },
         { type: 'entities', pattern: 'src/entities/*' },
-        // Before shared: the first matching element wins.
         { type: 'music', pattern: 'src/shared/lib/music' },
         { type: 'notation', pattern: 'src/shared/lib/notation' },
         { type: 'arrangement', pattern: 'src/shared/lib/arrangement' },
@@ -110,7 +101,6 @@ export default defineConfig(
     },
   },
   {
-    // boundaries does not check packages: the kernels import none at all, only their own files.
     files: ['src/shared/lib/{music,notation,arrangement,exercise}/**/*.ts'],
     ignores: ['**/*.test.ts'],
     rules: {

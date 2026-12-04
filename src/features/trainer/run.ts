@@ -1,17 +1,14 @@
 import { isCard, type Question } from './round-machine'
 
-/** A round answered: what it asked, whether it was right, and how long the answer took. */
 interface AnsweredRound {
   readonly question: Question
   readonly correct: boolean
   readonly ms: number
 }
 
-/** A trainer's run: its rounds (0 runs until stopped), the rounds answered, the streak and the clock. */
 export interface RunState {
   readonly rounds: number
   readonly answered: readonly AnsweredRound[]
-  /** When the round being asked was shown, in milliseconds. */
   readonly shownAt: number
   readonly streak: number
   readonly bestStreak: number
@@ -27,10 +24,8 @@ export const startRun = (rounds: number, now: number): RunState => ({
   over: false,
 })
 
-/** The next round is shown: its answer is timed from now. */
 export const runShown = (run: RunState, now: number): RunState => ({ ...run, shownAt: now })
 
-/** A round answered at `now`; the run is over once its last round is. */
 export function runAnswered(
   run: RunState,
   question: Question,
@@ -48,17 +43,14 @@ export function runAnswered(
   }
 }
 
-/** The learner stops: what was answered is the run. */
 export const stopRun = (run: RunState): RunState => ({ ...run, over: true })
 
-/** How a run went: rounds answered, right answers out of 100, the average answer time, the misses. */
 export interface RunSummary {
   readonly answered: number
   readonly accuracy: number
   readonly averageMs: number
   readonly bestStreak: number
   readonly missed: readonly Question[]
-  /** A run of flashcards: turned over, never right or wrong, so it has no score. */
   readonly cards: boolean
 }
 

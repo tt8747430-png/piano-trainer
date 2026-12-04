@@ -4,7 +4,6 @@ import { STATE_ID, type CloudSync } from '@/shared/api/sync'
 import { isRecord } from '../saved'
 import { mergeDocuments, type SyncDocument } from './merge'
 
-/** A saved store that syncs: its table in the cloud and its key on the device. */
 export interface SyncedSave {
   readonly table: DocumentTableName
   readonly key: string
@@ -12,7 +11,6 @@ export interface SyncedSave {
 
 export type SyncOutcome = 'synced' | NetFailure
 
-/** Where the sync stands: idle, running, or its last run stopped; how many stores wait; when it last got through. */
 export interface SyncStatus {
   readonly state: 'idle' | 'syncing' | 'offline' | 'failed'
   readonly waiting: number
@@ -20,18 +18,13 @@ export interface SyncStatus {
 }
 
 export interface SyncRunner {
-  /** The storage the stores save to: it notes which of them changed since their last sync. */
   readonly storage: Storage
-  /** One sync of every store; a request while one runs joins it. */
   syncNow(): Promise<SyncOutcome>
   status(): SyncStatus
-  /** Hears every change of `status`; returns how to stop. */
   subscribe(listener: () => void): () => void
-  /** Hears every save a store writes; returns how to stop. */
   onChange(listener: () => void): () => void
 }
 
-/** What the device keeps of each store's sync: the cloud copy it last saw, and when it changed since. */
 interface Entry {
   readonly base: SyncDocument | null
   readonly changedAt: string | null
@@ -66,14 +59,6 @@ const versionOf = (document: SyncDocument): number => {
 
 const sameDocument = (a: SyncDocument, b: SyncDocument) => JSON.stringify(a) === JSON.stringify(b)
 
-/**
- * The sync of the learner's stores (ADR 0116), each store one document in its table. The device
- * notes a store changed when its save is written; a sync reads the cloud's copy, merges it with the
- * device's against the copy both started from where both changed (`mergeDocuments`), writes the
- * result into the store as another tab would (`announce`), and pushes it naming the copy it was
- * based on, merging again where the server refuses. A save of another app version is not read: the
- * newer version's stands. Offline, nothing changes and the changes wait.
- */
 export function createSyncRunner({
   cloud,
   saves,
@@ -84,7 +69,6 @@ export function createSyncRunner({
   cloud: CloudSync
   saves: readonly SyncedSave[]
   storage: Storage
-  /** Tells the store saved under `key` to read its save again, as after another tab's save. */
   announce: (key: string) => void
   now?: () => string
 }): SyncRunner {
@@ -102,7 +86,6 @@ export function createSyncRunner({
     status = { state, waiting, lastSynced }
     for (const listener of statusListeners) listener()
   }
-  /** What the sync itself last wrote under each key: a store writing the same back is no change. */
   const applied = new Map<string, string>()
 
   const journal = (): Partial<Record<DocumentTableName, Entry>> => {
@@ -152,11 +135,6 @@ export function createSyncRunner({
     announce(key)
   }
 
-  /**
-   * The cloud's save of an older app version, about to be written over by this device's newer one,
-   * kept as it was under `<key>.v<version>` (the first of each version), as `createSavedStore` keeps a
-   * local one: what the learner made under the older app is never lost to an update.
-   */
   const keepAside = (key: string, document: SyncDocument) => {
     const { [VERSION_FIELD]: version, ...state } = document.data
     const aside = `${key}.v${versionOf(document)}`
@@ -186,7 +164,6 @@ export function createSyncRunner({
       return 'synced'
     }
     if (theirs && local && versionOf(theirs) > local.version) {
-      // The cloud holds a newer app's save: this device leaves it be until it is updated too.
       record(table, { base: theirs, changedAt: entry.changedAt })
       return 'synced'
     }
@@ -195,9 +172,6 @@ export function createSyncRunner({
       versionOf(other) === versionOf(target)
         ? mergeDocuments(target, other, base ?? EMPTY).document
         : target
-    // A store's first sync knows no copy both started from, so every field reads as changed on both
-    // sides: the account's plain values stand (a fresh device's defaults never overwrite them), and
-    // records and lists still merge item by item, keeping both sides' items.
     const first = entry.base === null
     let target =
       theirs && changedThere
@@ -239,7 +213,6 @@ export function createSyncRunner({
     return outcome
   }
 
-  // Changes saved before this page opened still wait.
   refresh()
 
   return {

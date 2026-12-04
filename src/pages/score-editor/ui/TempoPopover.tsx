@@ -8,7 +8,6 @@ import { TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { SignPicker } from './SignPicker'
 
-/** The marks a piece's tempo may be written at in a unit: 40 to 160 of the song's beats a minute. */
 function markRange(unit: TempoUnit, meter: Meter) {
   return {
     low: Math.ceil(tempoMark(PIECE_TEMPO.min, unit, meter)),
@@ -16,10 +15,8 @@ function markRange(unit: TempoUnit, meter: Meter) {
   }
 }
 
-/** What a tempo change mid-song may say: whole beats a minute, 20 to 400. */
 const CHANGE = { low: 20, high: 400 } as const
 
-/** Save, and Delete where there is a mark to take off. */
 function Actions({
   onSave,
   onDelete,
@@ -44,10 +41,6 @@ function Actions({
   )
 }
 
-/**
- * The song's tempo mark (A34, Flat's tempo popover): Beat, BPM, Tempo text and Hear the tempo, then
- * Save, one step Undo takes back.
- */
 function TempoPicker({ onDone }: { onDone: () => void }) {
   const { actions } = useScoreEditorContext()
   const meter = useEditorState((state) => state.draft.meter)
@@ -88,10 +81,6 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
   )
 }
 
-/**
- * A tempo change mid-song at the caret (A34, Flat's Tempo change in Text): its BPM in the song's beat
- * and Hear the tempo, then Save, or Delete where the notes there carry one.
- */
 function TempoChangePicker({ onDone }: { onDone: () => void }) {
   const { actions } = useScoreEditorContext()
   const unit = useEditorState((state) => beatUnit(state.draft.meter))
@@ -131,7 +120,6 @@ function TempoChangePicker({ onDone }: { onDone: () => void }) {
   )
 }
 
-/** The song's tempo mark's popover where the mark is printed (A34). */
 export function TempoPopover({ trigger }: { trigger: ReactElement }) {
   const { t } = useTranslation('editor')
   return (
@@ -141,7 +129,6 @@ export function TempoPopover({ trigger }: { trigger: ReactElement }) {
   )
 }
 
-/** The Text group's Tempo change, opening its popover over the key (A34). */
 export function TempoChangePopover({ trigger }: { trigger: ReactElement }) {
   const { t } = useTranslation('editor')
   return (

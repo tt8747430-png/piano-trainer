@@ -14,10 +14,6 @@ import {
 import { COLLECTIONS, PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
 import { createMemoryStorage } from '@/shared/lib'
 
-/**
- * A song's own music given up (Delete song, Reset to the original): red, in a group of its own, the
- * last of the window's, with no footnote (canvas v550, 6902302c).
- */
 function expectLastApart(row: HTMLElement) {
   expect(row).toHaveAttribute('data-danger')
   const group = row.closest('[data-group="danger"]')
@@ -28,7 +24,6 @@ function expectLastApart(row: HTMLElement) {
   expect(sections.at(-1)).toBe(group)
 }
 
-/** Opens the song's Settings from its bar's More: a window over its page, everything else it does. */
 async function openSettings(user: ReturnType<typeof userEvent.setup>) {
   await screen.findByRole('heading', { level: 1 })
   await user.click(within(screen.getByRole('banner')).getByRole('button', { name: 'More' }))
@@ -52,7 +47,6 @@ describe('Piece', () => {
     expect(screen.getByText('72 BPM')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Scale: G major' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Bar 1/ })).not.toBeInTheDocument()
-    // A page that plays nothing shows no keys, folded or not.
     expect(screen.queryByRole('group', { name: 'Keyboard' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Keys' })).not.toBeInTheDocument()
     expect(audio.played).toEqual([])
@@ -116,7 +110,6 @@ describe('Piece', () => {
     const chords = screen.getByRole('region', { name: 'Chords' })
     const [first] = within(chords).getAllByRole('button')
     expect(first).toHaveTextContent('C♯m')
-    // Its keys are named by the symbol as printed, then the notes they mark.
     expect(first).toHaveAccessibleName(/^C♯m: /)
     await user.click(first as HTMLElement)
     expect(await screen.findByRole('dialog', { name: 'C♯m chord' })).toBeInTheDocument()
@@ -127,7 +120,6 @@ describe('Piece', () => {
     const { router } = await renderApp('/songs/bz5')
     const sections = await screen.findByRole('region', { name: 'Sections' })
     const rows = within(sections).getAllByRole('link')
-    // Its name, how often its chords go round and its bars.
     expect(rows.map((row) => [row.textContent, row.getAttribute('href')])).toEqual([
       ['Verse2× · bars 1–8', '/songs/bz5/sections/1'],
       ['Chorusbars 9–18', '/songs/bz5/sections/2'],
@@ -142,7 +134,6 @@ describe('Piece', () => {
   it('shows a study of one section its one section, its chords once, as diagrams (ADR 0111)', async () => {
     await renderApp('/practice/accompaniment/studies/ex3')
     await screen.findByRole('heading', { level: 1 })
-    // A song of one section too: its section's page is the way in.
     const [section] = within(screen.getByRole('region', { name: 'Sections' })).getAllByRole('link')
     expect(section).toHaveAttribute('href', '/practice/accompaniment/studies/ex3/sections/1')
     expect(screen.queryByRole('heading', { name: 'Changes' })).not.toBeInTheDocument()
@@ -159,7 +150,6 @@ describe('Piece', () => {
     const user = userEvent.setup()
     await renderApp('/songs/bz5')
     await user.click(within(await openSettings(user)).getByRole('button', { name: /^Export…/ }))
-    // A page of the Settings window, Back to Settings.
     const sheet = await screen.findByRole('dialog', { name: 'Export' })
     expect(within(sheet).getByRole('button', { name: 'Settings' })).toBeInTheDocument()
     expect(
@@ -177,16 +167,12 @@ describe('Piece', () => {
         .getAllByRole('heading', { level: 2 })
         .map((heading) => heading.textContent),
     ).toEqual(['Settings', 'Library', 'Share'])
-    // Favourite is the bar's ♡ alone (owner, 2026-11-12): no switch here.
     expect(screen.queryByRole('switch', { name: 'Favourite' })).toBeNull()
-    // One of the app's songs stays in its playlist (D8): Archive, no Playlist.
     expect(screen.queryByRole('button', { name: /^Playlist/ })).toBeNull()
     expect(screen.getByRole('button', { name: 'Archive' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /^Export…/ })).toBeInTheDocument()
-    // The page edits what it says of itself; its score is ✎'s on the page (R32-C).
     expect(screen.queryByRole('link', { name: /^Edit song page/ })).toBeNull()
     expect(screen.queryByRole('link', { name: 'Edit score' })).toBeNull()
-    // Nothing of the learner's own to give up, and no original for a learner.
     expect(screen.queryByRole('button', { name: /^(Delete|Reset to the original)$/ })).toBeNull()
     expect(screen.queryByRole('link', { name: /Edit the original/ })).toBeNull()
   })
@@ -214,14 +200,12 @@ describe('Piece', () => {
     const bar = screen.getByRole('banner')
     expect(within(bar).getByRole('button', { name: 'Add to Favourites' })).toBeInTheDocument()
     expect(within(bar).getByRole('button', { name: 'Learned' })).toBeInTheDocument()
-    // More holds Edit score and Settings.
     await user.click(within(bar).getByRole('button', { name: 'More' }))
     expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual([
       'Edit score',
       'Settings',
     ])
     await user.keyboard('{Escape}')
-    // ✎ beside the title opens the editor on its Title and credits.
     const edit = screen.getByRole('link', { name: 'Edit title and credits' })
     expect(edit).toHaveAttribute('href', '/edit/bz5?credits=true')
     await user.click(edit)
@@ -310,7 +294,6 @@ describe('Piece', () => {
 
   it('says a folk tune’s credit in Russian, and keeps names as printed', async () => {
     await renderApp('/songs/hot-cross-buns', { locale: 'ru' })
-    // Under the title, the role in Russian and the tune said.
     expect((await screen.findAllByText(/: народная$/)).length).toBeGreaterThan(0)
     expect(screen.queryByText('Traditional')).toBeNull()
   })
@@ -326,7 +309,6 @@ describe('Piece', () => {
     const listing = COLLECTIONS.flatMap((c) => c.entries).find((e) => e.kind === 'listing')
     if (!listing) throw new Error('the catalog has no listing')
     await renderApp(`/songs/${listing.id}`)
-    // It says what is missing, and what writing it gives.
     expect(await screen.findByText('Chart not available')).toBeInTheDocument()
     expect(
       (await screen.findByRole('link', { name: 'Write the chart' })).closest(
@@ -454,7 +436,6 @@ describe('Piece: the learner’s own music', () => {
     await renderApp('/songs/my-1', { storage: saved({ songs: [song], nextSong: 2 }) })
     await openSettings(user)
     await user.click(await screen.findByRole('button', { name: /^Share link/ }))
-    // The status line is always there, empty until the song is deflated and copied.
     await waitFor(() =>
       expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Link copied.'),
     )
@@ -473,7 +454,6 @@ describe('Piece: the learner’s own music', () => {
       storage: saved({ songs: [song], nextSong: 2 }),
     })
     expect(await screen.findByRole('heading', { level: 1, name: 'Morning' })).toBeInTheDocument()
-    // Learned on an own song too (R29 A28), beside Favourite.
     expect(screen.getByRole('button', { name: 'Learned' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Add to Favourites' }))
     expect(libraryStore.getState().favourites).toEqual(['my-1'])
@@ -497,13 +477,11 @@ describe('Piece: the learner’s own music', () => {
 })
 
 describe('Piece: the learner’s library (ADR 0106)', () => {
-  /** A device whose library holds `state`. */
   const kept = (state: object) => {
     const storage = createMemoryStorage()
     storage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify({ state, version: LIBRARY_VERSION }))
     return storage
   }
-  /** The learner's own folder, holding one of the app's songs (theirs to move, D8). */
   const SUNDAY = {
     folders: [{ id: 'folder-1', name: 'Sunday', picture: 'church', paint: 'sky', songs: ['bz5'] }],
     nextFolder: 2,
@@ -525,7 +503,6 @@ describe('Piece: the learner’s library (ADR 0106)', () => {
     const { libraryStore } = await renderApp('/songs/bz5', { storage: kept(SUNDAY) })
     await user.click(within(await openSettings(user)).getByRole('button', { name: /^Playlist/ }))
     const sheet = await screen.findByRole('dialog', { name: 'Move to' })
-    // Where it stands now is marked Here, no place to move it to; a tap elsewhere moves at once.
     expect(within(sheet).getByRole('button', { name: 'Sunday Here' })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -548,11 +525,9 @@ describe('Piece: the learner’s library (ADR 0106)', () => {
     const user = userEvent.setup()
     const { libraryStore } = await renderApp('/songs/bz5')
     const settings = await openSettings(user)
-    // A loss that can be undone: at once, Undo in its toast.
     await user.click(within(settings).getByRole('button', { name: 'Archive' }))
     expect(placeOf(libraryStore.getState(), 'bz5')).toBe('archived')
     expect(await screen.findByText('“Still, my soul, be still” archived')).toBeInTheDocument()
-    // An archived song still opens; Restore stands in place of its Archive.
     await user.click(within(settings).getByRole('button', { name: 'Restore' }))
     expect(placeOf(libraryStore.getState(), 'bz5')).toMatchObject({ folder: 'bozhe-spasibo' })
   })

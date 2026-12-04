@@ -49,7 +49,6 @@ const mei = scoreToMei(
       n(65, note('F'), 'rh', 0, B),
       n(68, note('A', -1), 'rh', B, 0.5 * B),
       n(70, note('B', -1), 'rh', 1.5 * B, 0.5 * B),
-      // Over the barline: written as two notes tied.
       n(73, note('D', -1), 'rh', 2 * B, 4 * B),
       n(37, note('D', -1), 'lh', 0, 8 * B),
     ]),
@@ -79,7 +78,6 @@ describe('scoreToMei', () => {
         scoreToMei(notate(music(notes, { bars: bars([{}, {}, { barRepeat: 2 }, {}]) }))),
       )
       expect(two.slice(2).every((m) => m.includes('<mRpt2/>') && !m.includes('<note'))).toBe(true)
-      // A pair broken by the line's end is drawn in its notes.
       const cut = notate(music(notes, { bars: bars([{}, {}, { barRepeat: 2 }, {}]) }))
       const head = measures(scoreToMei({ ...cut, measures: cut.measures.slice(0, 3) }))
       expect(head[2]).toContain('<note')
@@ -171,7 +169,6 @@ describe('scoreToMei, a note’s marks and the options', () => {
       /<fTrem unitdur="16"><note xml:id="n-treble-0-0" pname="c" oct="5" dur="2"[^>]*\/><note xml:id="n-treble-5040-0" pname="e" oct="5"[^>]* dur="2"[^>]*\/><\/fTrem>/,
     )
     expect(pair(2 * B, 3)).toMatch(/<fTrem unitdur="32"><note [^>]* dur="1"/)
-    // A pair of other lengths is written as its two notes, each with no tremolo.
     expect(pair(1.5 * B, 1)).not.toContain('fTrem')
   })
 
@@ -209,7 +206,6 @@ describe('scoreToMei, a note’s marks and the options', () => {
     )
     expect(measures[1]).toContain(`<pedal xml:id="ped-${6 * B}" staff="2" tstamp="3" dir="up"/>`)
     expect(measures[1]).toContain(`<pedal xml:id="ped-${8 * B}" staff="2" tstamp="5" dir="down"/>`)
-    // Under a single staff over the piano, still the piano's lower staff; on a lead sheet, the lowest shown.
     const lead = pedalled({
       staves: [{ clef: 'treble' }],
       piano: false,
@@ -293,7 +289,6 @@ describe('scoreToMei, a note’s marks and the options', () => {
     const written = scoreToMei(
       plain([c(0, { grace: [grace] }), c(B, { grace: [{ ...grace, appoggiatura: true }] })]),
     )
-    // Each its own id, read back from the engraving as its note's grace note (ADR 0114).
     expect(written).toContain(
       '<note xml:id="g-treble-0-0" grace="unacc" dur="8" stem.mod="1slash" pname="d"',
     )
@@ -333,14 +328,12 @@ describe('scoreToMei, a note’s marks and the options', () => {
     expect(named).toMatch(
       /<staffDef n="1"[^>]*clef\.shape="G"[^>]*>\s*<label><rend fontsize="small">Voice<\/rend><\/label>\s*<\/staffDef>/,
     )
-    // A placeholder for a staff with no name of its own, in italics; the staff's clef its own.
     expect(named).toMatch(
       /<staffDef n="2"[^>]*clef\.shape="F"[^>]*>\s*<label><rend fontsize="small" fontstyle="italic">Staff 2<\/rend><\/label>/,
     )
     expect(named).toMatch(
       /<staffGrp symbol="brace" bar\.thru="true">\s*<label><rend fontsize="small">Piano<\/rend><\/label>\s*<staffDef n="3"/,
     )
-    // A staff not drawn has no name; the piano's one staff drawn takes the piano's.
     const bass = scoreToMei(score, { labels, staves: ['bass'] })
     expect(bass).not.toContain('Voice')
     expect(bass).toMatch(/<staffDef n="1"[^>]*>\s*<label><rend fontsize="small">Piano</)
@@ -396,7 +389,6 @@ describe('scoreToMei, a note’s marks and the options', () => {
       }),
     )
     expect(scoreToMei(waltz)).not.toContain('meter.sym')
-    // A change back to 4/4 prints its C too.
     const changed = notate(
       music([c(0)], {
         chords: [],
@@ -427,7 +419,6 @@ describe('scoreToMei, a note’s marks and the options', () => {
     expect(inClef('subbass')).toMatch(/clef\.shape="F" clef\.line="5"/)
     const low = inClef('treble-8vb')
     expect(low).toMatch(/clef\.shape="G" clef\.line="2" clef\.dis="8" clef\.dis\.place="below"/)
-    // Its pitch as it sounds: Verovio draws a treble 8vb's middle C an octave up, where C5 stands.
     expect(low).toMatch(/<note xml:id="n-staff0-0-0" pname="c" oct="4"/)
     const high = inClef('bass-15ma')
     expect(high).toMatch(/clef\.dis="15" clef\.dis\.place="above"/)
@@ -494,7 +485,6 @@ describe('scoreToMei, a note’s marks and the options', () => {
   describe('a courtesy signature at the line’s end, as LilyPond prints one before a change', () => {
     const score = plain([c(0)])
     const last = score.measures.at(-1)!
-    // What follows the line's last measure: a page break, the next line's signature, a measure of it.
     const courtesy = (written: string) =>
       written.match(/<\/measure><pb\/>(<scoreDef[^]*?)<measure xml:id="m-next"/)?.[1]
 
@@ -503,7 +493,6 @@ describe('scoreToMei, a note’s marks and the options', () => {
         next: { time: { count: 3, unit: 4 }, key: { tonic: note('D'), minor: false } },
       })
       expect(courtesy(written)).toBe('<scoreDef meter.count="3" meter.unit="4" key.sig="2s"/>')
-      // Drawn on a page of its own, the next line's measure holds no note to be read back.
       expect(written).toMatch(
         /<measure xml:id="m-next"[^>]*>(<staff n="\d"><layer n="1"><mSpace\/><\/layer><\/staff>)+<\/measure><\/section>/,
       )

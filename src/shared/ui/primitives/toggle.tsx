@@ -6,11 +6,9 @@ const toggleVariants = cva(
   "group/toggle inline-flex shrink-0 items-center justify-center border border-input bg-card text-base font-semibold whitespace-nowrap text-foreground select-none choice disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
-      // Every size is at least a 44px touch target.
       size: {
         default: 'h-11 min-w-11 gap-2 rounded-2xl px-4',
         icon: 'size-11 rounded-full',
-        // A tile: its icon over its name, as wide as its grid's column.
         tile: 'min-h-18 w-full flex-col gap-1.5 rounded-2xl px-2 py-2.5 text-sm leading-tight font-medium whitespace-normal text-muted-foreground aria-pressed:text-foreground',
       },
     },

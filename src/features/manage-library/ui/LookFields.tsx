@@ -16,11 +16,6 @@ import { PAINT } from '@/shared/ui'
 const CHOICE =
   'grid size-12 cursor-default place-items-center rounded-control border-2 border-transparent transition-[border-color] duration-200 ease-out data-checked:border-foreground [&_svg]:size-5'
 
-/**
- * A folder's look, chosen (Mindscape's appearance fields): its picture among the pictures of music,
- * each drawn on the paint chosen, then its paint among the theme's; each a radio group, the arrows
- * moving through it.
- */
 export function LookFields({
   look,
   onChange,
@@ -30,11 +25,8 @@ export function LookFields({
 }: {
   look: FolderLook
   onChange: (look: FolderLook) => void
-  /** Whether its picture is chosen: a folder's is its pages, the board's, so it chooses its paint alone. */
   pictures?: boolean
-  /** Whether the paints carry their own label: not where a heading over them already names them (a course's Cover). */
   paintLabel?: boolean
-  /** The paints as covers, the course boards' Cover: 52 squares 12 apart, each wearing the folder. */
   covers?: boolean
 }) {
   const { t } = useTranslation('songs')
@@ -50,7 +42,6 @@ export function LookFields({
             aria-label={t('folder.picture')}
             value={look.picture}
             onValueChange={(picture: FolderPicture) => onChange({ ...look, picture })}
-            // Six to a row where they fit, two even rows, never one left over.
             className="flex max-w-82 flex-wrap gap-2"
           >
             {FOLDER_PICTURES.map((picture) => {

@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import type { BeatLevel } from '@/shared/lib/schedule'
 import { cn } from '@/shared/lib'
 
-/** How full a square stands for its level: a downbeat and an accent full, a beat half, silence empty. */
 const FILL: Readonly<Record<BeatLevel, string>> = {
   downbeat: 'scale-y-100',
   accent: 'scale-y-100',
@@ -11,7 +10,6 @@ const FILL: Readonly<Record<BeatLevel, string>> = {
   silent: 'scale-y-0',
 }
 
-/** How high a tall tile fills for its level: a downbeat and an accent full, a beat 58%, silence empty. */
 const TALL: Readonly<Record<BeatLevel, string>> = {
   downbeat: 'scale-y-100',
   accent: 'scale-y-100',
@@ -19,12 +17,6 @@ const TALL: Readonly<Record<BeatLevel, string>> = {
   silent: 'scale-y-0',
 }
 
-/**
- * The beats of the bar (A39, as Soundbrenner's): a square for each, the first larger, filled as
- * high as its level (an accent full, a beat half, a silent beat empty); a tap moves it on to the
- * next level. The one sounding is ringed in honey, in a bar the bar trainer mutes "Muted" over the
- * row. The squares share the row's width, so twelve fit a 320px phone.
- */
 export function BeatSquares({
   levels,
   sounding,
@@ -37,9 +29,7 @@ export function BeatSquares({
   sounding: number | null
   muted: boolean
   onTap: (beat: number) => void
-  /** The quick Metronome's in the Tools sheet (B11): the same squares, a row the sheet's width. */
   small?: boolean
-  /** The Metronome page's (canvas 179): equal tiles 110 high (220 on a laptop), filled from the foot to their level. */
   tall?: boolean
 }) {
   const { t } = useTranslation('practice')
@@ -87,7 +77,6 @@ export function BeatSquares({
             </li>
           ))}
         </ol>
-        {/* Over the beats while a bar is silent, taking no room (the board draws none). */}
         <p
           aria-hidden={!muted}
           className={cn(
@@ -102,7 +91,6 @@ export function BeatSquares({
     )
   return (
     <div className={cn('flex w-full flex-col items-center', small ? 'gap-1' : 'gap-2')}>
-      {/* Kept in its place while heard, so the squares never move. */}
       <p
         aria-hidden={!muted}
         className={cn(

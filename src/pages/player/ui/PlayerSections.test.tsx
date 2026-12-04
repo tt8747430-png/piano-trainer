@@ -8,7 +8,6 @@ import { createMemoryStorage } from '@/shared/lib'
 
 type User = ReturnType<typeof userEvent.setup>
 
-/** Opens the gear's More and gives its menu. */
 async function openMore(user: User, gear = 'Player settings', more = 'More') {
   await user.click(await screen.findByRole('button', { name: gear }))
   const sheet = await screen.findByRole('dialog', { name: gear })
@@ -16,7 +15,6 @@ async function openMore(user: User, gear = 'Player settings', more = 'More') {
   return screen.findByRole('menu')
 }
 
-/** Opens the gear's More and finds its Sections. */
 async function sectionsAction(
   user: User,
   gear = 'Player settings',
@@ -26,7 +24,6 @@ async function sectionsAction(
   return within(await openMore(user, gear, more)).getByRole('menuitem', { name })
 }
 
-/** The sheet's sections, each its name and where it starts. */
 const sectionsIn = (sheet: HTMLElement) =>
   within(sheet)
     .getAllByRole('button')
@@ -44,7 +41,6 @@ describe('the Player’s Sections (ADR 0107)', () => {
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Sections' })).not.toBeInTheDocument(),
     )
-    // The cursor at the chorus's first bar: the editor opens there from it (ADR 0115).
     while (screen.queryByRole('dialog')) await user.keyboard('{Escape}')
     await user.click(screen.getByRole('radio', { name: 'Edit' }))
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/Bar 9, beat 1/))

@@ -1,9 +1,3 @@
-/**
- * The bar under a point on the screen, whichever line of the score holds it: each line marks its
- * sheet (`data-loop-line`) with its first bar and its measures' right edges in layout px, so a loop's
- * grip dragged off its own line (a phone lays one bar to a line) keeps finding bars. Above every line
- * is the first bar, below every line the last; between two lines, the nearer.
- */
 export function barUnderPoint(x: number, y: number): number | null {
   const lines = [...document.querySelectorAll<HTMLElement>('[data-loop-line]')]
   if (lines.length === 0) return null

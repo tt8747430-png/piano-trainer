@@ -7,11 +7,6 @@ import { cn } from '@/shared/lib'
 import { ButtonLink } from './ButtonLink'
 import { Button } from './primitives/button'
 
-/**
- * How the bar stands: along the screen; upright (`column`); upright only where the floating actions
- * stand beside the page (`aside`, a lesson's bar among them); or upright only on a phone on its side
- * (`landscape-phone`, a full-screen layout's, which has no floating host).
- */
 const ORIENTATION = {
   along: 'mx-auto flex-row w-full max-w-[35rem] h-17 px-2',
   column: 'flex-col py-2 px-2',
@@ -23,13 +18,6 @@ const ORIENTATION = {
 
 type Orientation = keyof typeof ORIENTATION
 
-/**
- * The screen's floating bar, the canvas's DOCK value for value: a glass capsule 68 tall across the
- * screen's foot (560 wide at most), 8 inside, its controls 8 apart in a row: 50px pills (a grey one
- * for a named act, taking the room left unless the honey one is named and takes it) and the 52px
- * honey circle last, at its right end; a toolbar named by its label. It renders where it is put: inside `FloatingActions`, or in a
- * layout's own grid area where a full-screen screen has no floating host.
- */
 export function FloatingBar({
   label,
   orientation = 'along',
@@ -39,7 +27,6 @@ export function FloatingBar({
 }: {
   label: string
   orientation?: Orientation
-  /** Docked in its screen's own row (the Player's transport, R31-P): flat, its row's width. */
   docked?: boolean
   className?: string
   children?: ReactNode
@@ -62,32 +49,17 @@ export function FloatingBar({
   )
 }
 
-/** A bar's control gives under the finger as a floating button does. */
 const BAR_BUTTON =
   'size-12 shrink-0 rounded-pill transition-[scale,background-color] duration-150 ease-out active:scale-96'
-/**
- * A control that says its name (Listen, Practise this scale, Tap tempo): the canvas's quiet BTN, a
- * grey pill 50 tall, 20 inside, its name bold beside an 18px icon, taking the room left.
- */
 const WITH_NAME =
   'h-[3.125rem] w-auto min-w-0 flex-1 gap-2 bg-muted px-5 text-base font-bold whitespace-nowrap hover:brightness-95 [&_svg:not([class*=size-])]:size-[1.125rem]'
-/** A control with a short caption under its picture (the Player's transport, its canvas). */
 const WITH_CAPTION =
   'w-auto min-w-12 flex-col gap-0.5 px-2 max-sm:px-1 small-phone:min-w-11 text-xs/[normal] font-semibold [&_svg]:size-5'
-/**
- * The bar's honey primary, the canvas's PLAYBTN: a 52px circle at its right end; named (Start), its
- * primary BTN, a pill 50 tall taking the room left.
- */
 const BAR_PLAY =
   'order-last size-13 shrink-0 rounded-pill hover:brightness-95 [&_svg:not([class*=size-])]:size-5.5 [&_svg]:fill-current transition-[scale,filter] duration-150 ease-out active:scale-96'
 const PLAY_NAMED =
   'h-[3.125rem] w-auto min-w-0 flex-1 gap-2 px-5 text-base font-bold whitespace-nowrap [&_svg:not([class*=size-])]:size-[1.125rem]'
 
-/**
- * One of a bar's controls: a round icon button named by its label (its `title` too, unless a hint
- * of its own says more), or a link looking the same where `render` makes it one. Its children are
- * its icons, which may change with the bar's orientation.
- */
 export function FloatingBarButton({
   label,
   title,
@@ -101,13 +73,9 @@ export function FloatingBarButton({
 }: {
   label: string
   title?: string
-  /** Its name shown beside its icon, where an icon alone was not understood. */
   named?: boolean
-  /** A word under its picture: what it is set to (Wait, Both) or what it is (Loop). */
   caption?: string | undefined
-  /** The caption in full where a laptop has the room (Both hands for Both), as its laptop board. */
   captionWide?: string | undefined
-  /** A link in place of a button. */
   render?: useRender.RenderProp
   children: ReactNode
 } & Omit<
@@ -155,10 +123,6 @@ export function FloatingBarButton({
   )
 }
 
-/**
- * The bar's Play, its largest control: the main floating button's honey look, named by what it plays,
- * Stop while it sounds.
- */
 export function FloatingBarPlay({
   label,
   title,
@@ -174,17 +138,11 @@ export function FloatingBarPlay({
   label: string
   title?: string
   playing: boolean
-  /** A link in place of a button: the primary that opens the Player (an exercise's Start). */
   render?: useRender.RenderProp
-  /** Its picture while stopped: Play's triangle, or the Recorder's circle. */
   icon?: LucideIcon
-  /** What it says while running; Stop by default. */
   stopLabel?: string | undefined
-  /** Its name ("Play", "Stop") shown beside its icon. */
   named?: boolean
-  /** Its size where a screen needs it smaller: the transport's 48px under 360px. */
   className?: string
-  /** Waiting on something else first (the editor's Play while a take records). */
   disabled?: boolean
   onClick?: () => void
 }) {
@@ -222,10 +180,6 @@ export function FloatingBarPlay({
   )
 }
 
-/**
- * A setting the bar shows and opens, the canvas's PBTN: its name small over its value bold, taking
- * an equal share of the room (the Chord player's Style · Key · Tempo · Repeats).
- */
 export function FloatingBarValue({
   label,
   value,
@@ -234,7 +188,6 @@ export function FloatingBarValue({
 }: {
   label: string
   value: string
-  /** Its value as heard, where the shown one is a sign (∞, × 3). */
   spoken?: string
   onClick(): void
 }) {

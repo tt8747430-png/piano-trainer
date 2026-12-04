@@ -3,7 +3,6 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
-/** A tile: its picture over its name; greyed where it cannot be chosen, `reason` its tooltip. */
 interface PictureTile<V extends string> {
   readonly value: V
   readonly label: string
@@ -11,19 +10,12 @@ interface PictureTile<V extends string> {
   readonly reason?: string | undefined
 }
 
-/** A row's tiles: four in a row where a phone is not narrow, two by two where it is. */
 const COLUMNS = {
   2: 'grid-cols-2',
   3: 'grid-cols-3',
   4: 'grid-cols-4 narrow-phone:grid-cols-2',
 } as const
 
-/**
- * One choice of a few, each a tile of its picture over its name (ADR 0108, 0115): the View's views
- * and its layouts. A radio group named by its label; the arrows move to a choice and choose it. The
- * one chosen is outlined on the muted fill; one that cannot be chosen is greyed, its reason its
- * tooltip. `columns`, how many stand in a row.
- */
 export function PictureTiles<V extends string>({
   label,
   value,

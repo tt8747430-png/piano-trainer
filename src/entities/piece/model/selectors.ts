@@ -36,10 +36,6 @@ let built: {
   made: readonly MadeSong[]
 } = { revision: -1, index: BUNDLED_BY_ID, made: [] }
 
-/**
- * A newer copy with the app's own recording file: the database holds a recording's timing, never
- * its file, which is the app's asset (ADR 0116); a recording the app has no file for is left out.
- */
 function withOwnRecording(entry: Entry, update: Piece): Piece {
   const file = 'recording' in entry ? entry.recording?.src : undefined
   if (!('recording' in update) || !update.recording) return update
@@ -47,11 +43,6 @@ function withOwnRecording(entry: Entry, update: Piece): Piece {
   return file ? { ...update, recording: { ...recording, src: file } } : rest
 }
 
-/**
- * The catalog by id: the app's own entries, each piece the database has a newer copy of (kept on
- * the device, ADR 0116) in that copy where it reads as the piece, then the songs editors made (a kept
- * piece the app has not got that reads as one). Built again when the kept content changes.
- */
 function catalog(): typeof built {
   const kept = keptContent()
   if (kept.revision === built.revision) return built
@@ -72,13 +63,11 @@ function catalog(): typeof built {
 
 const entryIndex = (): ReadonlyMap<string, Entry> => catalog().index
 
-/** Every collection, in `COLLECTION_IDS` order, the songs editors made at their collections' ends. */
 export const allCollections = (): readonly Collection[] => [
   ...songCollections(),
   ...COLLECTIONS.filter((collection) => !isSongCollectionId(collection.id)),
 ]
 
-/** The collections Songs lists, in order, each with the songs editors made in it at its end. */
 export const songCollections = (): readonly Collection[] => {
   const { made } = catalog()
   if (made.length === 0) return SONG_COLLECTIONS
@@ -92,69 +81,49 @@ export const songCollections = (): readonly Collection[] => {
 
 export const entryById = (id: string): Entry | undefined => entryIndex().get(id)
 
-/** The piece with this id; undefined for a listing, which never opens in the Player. */
 export function pieceById(id: string): Piece | undefined {
   const entry = entryById(id)
   return entry && isPiece(entry) ? entry : undefined
 }
 
-/**
- * Whether a piece has an original an editor may change (ADR 0116): a built-in song or study written
- * in notes, not an own song nor one written in degrees.
- */
 export function hasEditableOriginal(id: string): boolean {
   const piece = pieceById(id)
   return piece !== undefined && !isDegreePiece(piece)
 }
 
-/**
- * The catalog entry a learner may have a version of: every song, study and listing, a song written in
- * degrees as its chart in its key (ADR 0115).
- */
 export function versionableEntry(id: string): ChartPiece | Listing | undefined {
   const entry = entryById(id)
   return entry && isDegreePiece(entry) ? asChartPiece(entry) : entry
 }
 
-/** The learner's version's music of a catalog song, study or listing, where there is one. */
 export const selectVersion = (
   state: Pick<PiecesState, 'versions'>,
   id: string,
 ): PieceMusic | undefined =>
   Object.hasOwn(state.versions, id) && versionableEntry(id) ? state.versions[id] : undefined
 
-/** Whether the learner has a version of a catalog song, study or listing. */
 export const selectHasVersion = (state: Pick<PiecesState, 'versions'>, id: string): boolean =>
   selectVersion(state, id) !== undefined
 
-/** The versions the learner made of a song and the one it opens on (R74). */
 export const selectSongVersions = (
   state: Pick<PiecesState, 'songVersions'>,
   id: string,
 ): SongVersions => state.songVersions[id] ?? NO_VERSIONS
 
-/** How far the learner moved this song's recording against its music, in milliseconds (R34). */
 export const selectRecordingSync = (
   state: Pick<PiecesState, 'recordingSync'>,
   id: string,
 ): number => state.recordingSync[id] ?? 0
 
-/** The learner's own song with this id. */
 export const selectOwnSong = (state: Pick<PiecesState, 'songs'>, id: string): OwnSong | undefined =>
   state.songs.find((song) => song.id === id)
 
-/** The own chord size of a piece written in degrees, where the learner may change it (the Player's Setup); else null. */
 export const choosableChordSize = (piece: Piece): ChordSize | null =>
   isDegreePiece(piece) && piece.chordSize.choosable ? piece.chordSize.default : null
 
-/**
- * How far the music moves from the piece's own key to `tonic`, in semitones, the short way its notes
- * move (−5 to +6): what its recording is shifted by to play along (R34).
- */
 export const keyShift = (piece: Piece, tonic: SpelledNote): number =>
   transposition(pieceKey(piece).tonic, tonic)
 
-/** The songs, listings and studies in a key, in catalog order. */
 export function entriesInKey(key: Key): Entry[] {
   const tonic = pitchClassOf(key.tonic)
   return [...entryIndex().values()].filter((entry) => {
@@ -165,7 +134,6 @@ export function entriesInKey(key: Key): Entry[] {
 
 const PLAYING = new Map<PatternId, readonly Piece[]>()
 
-/** The songs, studies and progressions that play a built-in pattern, in catalog order. */
 export function piecesPlaying(pattern: PatternId): readonly Piece[] {
   const index = entryIndex()
   const known = PLAYING.get(pattern)

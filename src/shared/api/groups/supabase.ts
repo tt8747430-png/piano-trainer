@@ -2,7 +2,6 @@ import { type NetOptions, netResult, statusError } from '../network'
 import type { Backend, PianoClient } from '../supabase'
 import type { GroupMember, GroupsPort, LearnerGroup, SharedFolder } from './types'
 
-/** A query's answer, its error thrown with its status so the network result can say what failed. */
 const answered = <T>({
   data,
   error,
@@ -20,16 +19,9 @@ const done = ({ error, status }: { error: { message: string } | null; status: nu
   if (error) throw statusError(error.message, status)
 }
 
-// Its members' ids, counted here: an embedded `count` is an aggregate, which PostgREST refuses unless
-// the project turns aggregates on.
 const GROUP =
   'id, name, picture, paint, owner, invite_code, invite_open, learner_group_members(user_id)'
 
-/**
- * The learner's groups on Supabase (R30 S6): `learner_groups`, `learner_group_members` and
- * `shared_folders` under their policies, and the invite functions `learner_group_invite` and
- * `join_learner_group`.
- */
 export function createSupabaseGroups(backend: Backend, { online }: NetOptions = {}): GroupsPort {
   const ask = <T>(run: (client: PianoClient, me: string) => Promise<T>) =>
     netResult(
@@ -146,7 +138,6 @@ export function createSupabaseGroups(backend: Backend, { online }: NetOptions = 
             )
             .order('updated_at', { ascending: false }),
         )
-        // Who shared each, as their groups name them.
         const owners = [...new Set(rows.map((row) => row.owner))]
         const named =
           owners.length === 0

@@ -10,7 +10,6 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 
-/** The black keys of an octave, each by its two spellings: sharp first, as the circle writes them. */
 const BLACK: ReadonlyMap<number, readonly [SpelledNote, SpelledNote]> = new Map([
   [1, [note('C', 1), note('D', -1)]],
   [3, [note('D', 1), note('E', -1)]],
@@ -19,13 +18,8 @@ const BLACK: ReadonlyMap<number, readonly [SpelledNote, SpelledNote]> = new Map(
   [10, [note('A', 1), note('B', -1)]],
 ])
 
-/** The grid's columns: an octave in three rows of four, C to D♯ | E♭, E to G, G♯ | A♭ to B. */
 const COLUMNS = 4
 
-/**
- * Where an arrow takes the focus among the grid's choices: ← → to the one before or after, ↑ ↓ a row
- * up or down (to the same half of a split key where it has one), Home and End to the ends.
- */
 function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   const choices = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')]
   const at = choices.findIndex((choice) => choice === document.activeElement)
@@ -51,12 +45,6 @@ function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   next?.focus()
 }
 
-/**
- * An octave of twelve cells drawn as the piano's keys, white ones light and black ones dark, in three
- * rows of four. `split`, a black key's cell is cut in two, "C♯ | D♭", a tap on a half choosing that
- * spelling; else each cell is named by its usual name. A radio group: the arrows move, Enter or Space
- * chooses, the chosen one takes the focus as the grid opens.
- */
 export function OctaveGrid({
   label,
   split,
@@ -66,10 +54,8 @@ export function OctaveGrid({
 }: {
   label: string
   split: boolean
-  /** The note chosen: by its spelling where the grid is split, else by its pitch. */
   value: SpelledNote
   onChoose: (spelled: SpelledNote) => void
-  /** Spread on the value chosen: where the focus lands as the panel opens. */
   start?: { readonly 'data-picker-start': string }
 }) {
   const cells = PITCH_CLASSES.map((pc) => {
@@ -77,7 +63,6 @@ export function OctaveGrid({
     return { pc, black: black !== undefined, spellings: split && black ? black : [usualName(pc)] }
   })
   const all = cells.flatMap((cell) => cell.spellings)
-  // A spelling the grid does not offer (E♯, or a pitch alone) is shown by its key's first cell.
   const shown =
     all.find((each) => split && sameNote(each, value)) ??
     all.find((each) => pitchClassOf(each) === pitchClassOf(value))

@@ -6,7 +6,6 @@ import { slug } from '@/shared/lib'
 import type { Key, Meter } from '@/shared/lib/music'
 import { chartStart, type SongStart } from './make-song'
 
-/** What New built-in song asks: its title, key, meter and score, and the collection it ends. */
 export interface BuiltInSongDraft extends SongStart {
   readonly title: string
   readonly key: Key
@@ -14,11 +13,6 @@ export interface BuiltInSongDraft extends SongStart {
   readonly collection: SongCollectionId
 }
 
-/**
- * An editor's new built-in song (content as data, ADR 0116): its id the title's slug (numbered past
- * the catalog's), its chart started as a learner's new song's, created on the server unpublished in
- * its collection, the song itself its first draft. Resolves to the new id.
- */
 export function useCreateBuiltInSong() {
   const editing = useContentEditing()
   return useCallback(
@@ -30,7 +24,6 @@ export function useCreateBuiltInSong() {
       ...start
     }: BuiltInSongDraft): Promise<NetResult<string>> => {
       const name = title.trim()
-      // Never an own song's id (`my-1`) nor one the catalog has.
       const base = slug(name, [], 'song').replace(/^my-(?=\d+$)/, 'song-my-')
       let id = base
       for (let n = 2; entryById(id); n += 1) id = `${base}-${n}`

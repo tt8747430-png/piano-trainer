@@ -9,24 +9,17 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 
-/** One key of a run's chord on the piano: its role's paint and its note as the chord spells it. */
 export interface RunKey {
   readonly midi: Midi
   readonly role: ChordRole
   readonly note: SpelledNote
 }
 
-/** A run's chord as the run view shows it: a whole note on the treble staff, its keys lit. */
 export interface RunChord {
   readonly notes: readonly StaffNote[]
   readonly keys: readonly RunKey[]
 }
 
-/**
- * The run's chords as the run boards draw them (`results.py`'s `PV_LINE`): each the right hand's
- * chord as it is voiced, spelled as its chord spells it, lowest first. A chord whose right hand plays
- * no voiced chord (a figure of its own) reads its right hand's notes.
- */
 export function runChords(performance: Performance): RunChord[] {
   return performance.chords.map((chord, index) => {
     const voiced =
@@ -48,13 +41,8 @@ export function runChords(performance: Performance): RunChord[] {
   })
 }
 
-/**
- * Where a run stands (the boards' "Chord 1 of 8", "Key 1 of 12"): a run through the keys counts its
- * keys, one in a key its chords.
- */
 export interface RunPlace {
   readonly unit: 'chord' | 'key'
-  /** From 1. */
   readonly at: number
   readonly of: number
 }
@@ -65,10 +53,6 @@ export function runPlace(chord: number, chords: number, keys: number): RunPlace 
   return { unit: 'key', at: Math.min(keys, Math.floor(chord / perKey) + 1), of: keys }
 }
 
-/**
- * The keys an engraved run (an exercise's line) sounds at a beat group, lowest first, and those of
- * them that are a tone of its chord, to be painted as that tone; the others light plain.
- */
 export function soundingKeys(
   performance: Performance,
   at: number,
@@ -85,7 +69,6 @@ export function soundingKeys(
   return { keys, marked }
 }
 
-/** A short, steady name for a text: FNV-1a, in base 36. */
 function hashOf(text: string): string {
   let hash = 0x811c9dc5
   for (const char of text) {
@@ -95,10 +78,6 @@ function hashOf(text: string): string {
   return hash.toString(36)
 }
 
-/**
- * Where a played run's attempts are counted: the run (its path, `/play/exercise/hanon-1`) and its
- * choices (its search), so the same run with the same root and tempo ladder is the same key.
- */
 export function playedKey(pathname: string, search: string): HistoryKey {
   const run = pathname
     .split('/')
@@ -109,7 +88,6 @@ export function playedKey(pathname: string, search: string): HistoryKey {
   return `play:${run || 'run'}:${hashOf(search)}`
 }
 
-/** Each bar of a Wait pass as it went: a slip, else a pause of over two beats, else played at once. */
 export function playedSteps(
   bars: number,
   slips: Readonly<Partial<Record<number, number>>>,

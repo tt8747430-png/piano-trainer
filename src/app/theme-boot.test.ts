@@ -6,15 +6,11 @@ import { setTheme } from '@/features/set-preference'
 import { THEME_COLORS } from '@/shared/config'
 import { stubMatchMedia } from '@/shared/test/match-media'
 
-// The storage is chosen once a page, and a file before this one in its worker may have chosen it
-// (another page's localStorage, or memory): this file loads the app's modules afresh, as a page would,
-// so the store saves where the script reads.
 vi.hoisted(() => vi.resetModules())
 
 const html = readFileSync('index.html', 'utf8')
 const boot = html.match(/<script id="theme-boot">([\s\S]*?)<\/script>/)?.[1]
 
-/** Runs index.html's boot script as the browser would, before any module loads. */
 function runBoot() {
   if (!boot) throw new Error('index.html has no <script id="theme-boot">')
   new Function(boot)()
@@ -29,7 +25,6 @@ describe('the #theme-boot script in index.html', () => {
   })
 
   it('colours the browser toolbar for the theme it paints', () => {
-    // The build writes one theme-color per OS scheme ahead of the script.
     const metas = (['light', 'dark'] as const).map((scheme) => {
       const meta = document.createElement('meta')
       meta.setAttribute('name', 'theme-color')

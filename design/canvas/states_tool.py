@@ -1,9 +1,3 @@
-# The States box (owner, 2026-11-15: "all the states should be properly made like the chords page does in this
-# box outside of the phone frame"): one canvas tool for every board. A board's states never sit inside its
-# screen: each in-screen "Canvas: show a state" strip, and each "CANVAS · …" button, is lifted out of the
-# screen, and its choices become the rows of the dashed States button beside the frame, as the Chords board
-# draws it. Run after every generator, before index.py's link check. Chords keeps its own (its list is
-# written in its script); every other board's list is read from what its strips held.
 import os, re
 
 OUT = '/home/user/piano-trainer/design/canvas/practice/project/'
@@ -11,7 +5,6 @@ INK = '#332921'
 
 
 def _close(h, i, tag):
-    """The index just past the element opened at h[i] (a <tag …>), counting nested tags of its kind."""
     depth, k = 0, i
     pat = re.compile(r'<(/?)%s\b' % tag)
     while True:
@@ -25,7 +18,6 @@ def _close(h, i, tag):
 
 
 def _lift(h):
-    """Takes every canvas-only control out of the screen; returns the page and what they offered."""
     lists, buttons = [], []
     while True:
         m = re.search(r'<div aria-label="Canvas: show a [a-z]+"', h)
@@ -40,7 +32,6 @@ def _lift(h):
             break
         buttons.append((m.group(2)[0].upper() + m.group(2)[1:], m.group(1)))
         s, e = m.start(), m.end()
-        # a wrapper that held the button alone goes with it
         w = h.rfind('<div', 0, s)
         if w >= 0 and re.fullmatch(r'<div style="display: flex; justify-content: center">', h[w:s]) and h[e:e + 6] == '</div>':
             s, e = w, e + 6
@@ -62,7 +53,6 @@ def _tool(laptop):
 
 
 def _script(lists, buttons, playing=False):
-    """Wraps the board's renderVals: the strips' choices, then the canvas buttons, under As designed."""
     return ('\n{ const R = Component.prototype.renderVals; Component.prototype.renderVals = function () {\n'
             '  const v = R.call(this), st = this.state || {}, set = (o) => this.setState(o);\n'
             '  const close = (f) => () => { f && f(); set({ statesOpen: false }); };\n'
@@ -89,7 +79,6 @@ def run():
         if 'data-canvas-tool' in h:
             continue
         h, lists, buttons = _lift(h)
-        # a page that plays (its floating bar's Play) shows Playing in its States box too
         playing = next((a for a in ('togglePlay', 'toggle') if 'onClick="{{%s}}"' % a in h and '{{notPlaying}}' in h), None)
         if not lists and not buttons and not playing:
             continue

@@ -1,7 +1,3 @@
-/**
- * Ballads, worship, gospel and hymns (R29 CP3), written by us for this app. A hymn's first style is
- * the piano alone in four parts; its second adds the bass; neither has drums.
- */
 import type { WrittenStyle } from '../../model/style-types'
 import { SOFT_FILL, TOM_FILL } from './fills'
 
@@ -15,7 +11,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Ballad 1', ru: 'Баллада 1' },
     tempo: 72,
     variations: [
-      // An arpeggio over a cross-stick on 2 and 4.
       {
         rh: 'bal',
         lh: 'o',
@@ -39,7 +34,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Ballad 2', ru: 'Баллада 2' },
     tempo: 66,
     variations: [
-      // Held chords, the hi-hat in quarters.
       {
         rh: 'r1',
         lh: 'h',
@@ -63,7 +57,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Ballad 3', ru: 'Баллада 3' },
     tempo: 76,
     variations: [
-      // An arpeggio 1–5–8–5 in the left hand, chords held over it.
       {
         rh: 'x1',
         lh: 'q',
@@ -86,7 +79,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Ballad 4', ru: 'Баллада 4' },
     tempo: 60,
     variations: [
-      // A wide arpeggio under a whole-note chord: a slow 6/8 feel in four.
       {
         rh: 'x1',
         lh: 'wide',
@@ -110,7 +102,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Worship ballad 1', ru: 'Баллада прославления 1' },
     tempo: 70,
     variations: [
-      // Held chords over an open 5th, the band coming in softly.
       {
         rh: 'r1',
         lh: 'o',
@@ -126,7 +117,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
         fill: { drums: TOM_FILL },
         crash: true,
       },
-      // 3: a quiet bridge: the chords held, a swell on the cymbal.
       {
         rh: 'x1',
         lh: 'fifth',
@@ -142,7 +132,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Worship ballad 2', ru: 'Баллада прославления 2' },
     tempo: 76,
     variations: [
-      // Syncopated chords and a kick that pushes into beat 3.
       {
         rh: 'sync',
         lh: 'fifth',
@@ -166,7 +155,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Gospel 1', ru: 'Госпел 1' },
     tempo: 84,
     variations: [
-      // Chords on every beat over gospel octaves, the bass walking to the next chord.
       {
         rh: 'b1',
         lh: 'gos',
@@ -191,7 +179,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
     tempo: 96,
     swing: true,
     variations: [
-      // A swung gospel shuffle.
       {
         rh: 'b1',
         lh: 'gos',
@@ -215,7 +202,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Hymn 1', ru: 'Гимн 1' },
     tempo: 80,
     variations: [
-      // Four parts in block chords, the piano alone.
       { rh: 'r1', lh: 'h' },
       { rh: 'b1', lh: 'o' },
     ],
@@ -227,7 +213,6 @@ export const BALLAD_STYLES: readonly WrittenStyle[] = [
     tempo: 84,
     bass: 'bassUpright',
     variations: [
-      // Block chords with the bass on 1 and 3.
       { rh: 'r1', lh: 'o', bass: 'R.......5.......' },
       { rh: 'b1', lh: 'o', bass: 'R...r...5...A...' },
     ],

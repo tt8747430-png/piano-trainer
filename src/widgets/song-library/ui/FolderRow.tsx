@@ -17,14 +17,6 @@ import {
 } from '@/shared/ui'
 import { FolderFace, type FolderHolds } from './FolderFace'
 
-/** A folder's swipe (ADR 0106): to the right Edit; to the left Move, then Archive at the edge. */
-
-/**
- * A folder of the library as a row (canvas 133, Mindscape's `FolderRow`): its tile, name and what it
- * holds, a link to its page on a tap anywhere, a chevron at its end under a finger, which has the
- * swipe (Edit, Move, Archive) and the long press (Select with it chosen); its More (Edit, Move to…,
- * Archive, Delete) in the chevron's place under a mouse.
- */
 export function FolderRow({
   folder,
   holds,
@@ -37,7 +29,6 @@ export function FolderRow({
   onSelect: () => void
 }) {
   const { t } = useTranslation('common')
-  // What each swipe offers: the learner's (R29 B10, Settings › Swipe actions).
   const leading = useSettings((state) => barOf(state.bars, 'swipe.folders.leading'))
   const trailing = useSettings((state) => barOf(state.bars, 'swipe.folders.trailing'))
   const nameOf = useFolderName()

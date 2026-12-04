@@ -28,9 +28,7 @@ const chords = [
 ]
 
 describe('the chord-symbol field’s place (ADR 0096)', () => {
-  // The symbols as the labels' row prints them, at full size.
   const printed = rowChords(layout, chords, 1)
-  // Every beat of the line, where a chord may start.
   const places = [0, 24, 48, 72, 96, 120, 144, 168]
   const xOf = (tick: number) => xAtTick(layout, tick)
 
@@ -48,7 +46,6 @@ describe('the chord-symbol field’s place (ADR 0096)', () => {
   })
 
   it('takes a click on a symbol printed for its chord, anywhere along it', () => {
-    // Its end is nearer beat 2's place than its own onset.
     const end = 110 + chordLabelWidth('B♭7', 16) - 1
     expect(chordRowTick(printed, places, end, xOf)).toBe(96)
   })
@@ -97,9 +94,7 @@ describe('the Lyrics field’s place (ADR 0096)', () => {
   })
 
   it('stands under the note on its verse’s line where it sings nothing yet', () => {
-    // Verse 2's line, where its first syllable stands; under the note's head.
     expect(lyricsFieldBox(sung, 'staff0', 96, 1)).toMatchObject({ left: 110, top: 86, height: 22 })
-    // A verse not begun on the line: a verse's height under the last one.
     expect(lyricsFieldBox(sung, 'staff0', 96, 2)).toMatchObject({ top: 86 + 22 })
   })
 

@@ -18,7 +18,6 @@ function typingKeyboard(onKeyPress = vi.fn()) {
 afterEach(() => vi.useRealTimers())
 
 describe('typing on the computer keyboard', () => {
-  // A computer: letters play only where there are letters to type.
   beforeEach(() => void stubMatchMedia({ dark: false, pointer: 'fine' }))
   it('plays the key a letter stands for, as a tap does, and letters the keys it plays', async () => {
     const user = userEvent.setup()
@@ -114,7 +113,6 @@ describe('typing on the computer keyboard', () => {
     typingKeyboard()
     const opened = scrolls.length
     await user.keyboard('x')
-    // C5–F6 was out of sight: the keyboard scrolls to it.
     expect(scrolls.length).toBeGreaterThan(opened)
   })
 

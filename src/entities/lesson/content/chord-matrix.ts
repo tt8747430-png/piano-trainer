@@ -3,7 +3,6 @@ import type { Lesson } from '../model/types'
 
 const SECONDARY_DOMINANTS = 'I V/ii ii V/iii iii V/IV IV V/V V V/vi vi V I'
 
-/** The Chord Matrix sheet (Jazz Lab): a key's chords as a family, and the chords that lead to them. */
 const chordMatrix: Lesson = {
   id: 'chord-matrix',
   title: { en: 'The chord matrix', ru: 'Матрица аккордов' },

@@ -9,13 +9,6 @@ import { EVERY_STAFF, rowsInSight } from '../model/rows-in-sight'
 import { useStaffHeads } from '../model/use-staff-heads'
 import { StaffNameField } from './StaffNameField'
 
-/**
- * A staff's menu, opened from its name at the first line's head (ADR 0114, 0097, Flat's instruments):
- * a single staff's Rename (its name typed where it is printed), Add a staff over or under it (single
- * staves stand over the piano), Show the piano where the score hides it, and Remove (its notes go
- * with it; Undo brings them back); the piano's Add a staff over the piano and Hide the piano (a lead
- * sheet, its music kept and played, ADR 0114). The last staff in sight is never removed or hidden.
- */
 export function StaffMenu({
   staves,
   trigger,
@@ -28,7 +21,6 @@ export function StaffMenu({
   const heads = useStaffHeads()
   const layerName = useLayerName(heads)
   const leadSheet = useEditorState((state) => state.draft.leadSheet)
-  // The staves the View shows of the score's: the last of them stays.
   const inSight = rowsInSight(
     { staves: heads, leadSheet },
     { chordNames: false, hidden: EVERY_STAFF },

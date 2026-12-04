@@ -4,13 +4,11 @@ import { recorderClicks } from './recorder-clicks'
 
 const B = TICKS_PER_BEAT
 
-/** Each click as its time and whether it is accented: `2!` a bar's first beat at 2 s. */
 const heard = (sounds: readonly { at: number; accent: boolean }[]) =>
   sounds.map(({ at, accent }) => `${at}${accent ? '!' : ''}`)
 
 describe('recorderClicks', () => {
   it('counts in a bar, then clicks on the piece’s bars, the meter’s past its end', () => {
-    // At 120 a beat is half a second: a bar of 4/4, then a bar of two beats, then the meter's.
     const clicks = recorderClicks({
       bars: [
         { startTick: 0, beats: 4 },
@@ -28,7 +26,6 @@ describe('recorderClicks', () => {
       ...['2!', '2.5', '3', '3.5'],
       ...['4!', '4.5'],
       ...['5!', '5.5', '6', '6.5'],
-      // The take stops itself 6 s after the downbeat: no click past it.
       ...['7!', '7.5'],
     ])
     expect(clicks.barStarts).toEqual([0, 2, 3, 5])
@@ -52,7 +49,6 @@ describe('recorderClicks', () => {
   })
 
   it('clicks a bar in its own meter, and the bars past the end in the last one’s (ADR 0097)', () => {
-    // At 60 a beat is a second: a bar of 4/4, then one of 3/4 where the last section changes time.
     const clicks = recorderClicks({
       bars: [
         { startTick: 0, beats: 4 },
@@ -101,7 +97,6 @@ describe('recorderClicks', () => {
   })
 
   it('counts a pickup in on the meter’s beats, as the Player does: the pickup comes on its beat', () => {
-    // At 60 a beat is a second: a pickup of one beat in 4/4, then a full bar.
     const clicks = recorderClicks({
       bars: [
         { startTick: 0, beats: 1 },
@@ -115,7 +110,6 @@ describe('recorderClicks', () => {
     })
     expect(clicks.downbeat).toBe(4)
     expect(heard(clicks.sounds)).toEqual([
-      // Beat 4, then 1 2 3 of the count, then the pickup on beat 4.
       ...['0', '1!', '2', '3'],
       '4',
       ...['5!', '6', '7', '8'],

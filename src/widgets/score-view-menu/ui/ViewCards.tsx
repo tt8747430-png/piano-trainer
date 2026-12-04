@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next'
 import type { MusicView } from '@/entities/settings'
 import { cn } from '@/shared/lib'
 
-/** Each view's picture, drawn in soft ink as the board's `_THUMBS` (120 × 52). */
 const THUMBS: Record<MusicView, ReactNode> = {
   sheet: (
     <>
@@ -99,14 +98,8 @@ const THUMBS: Record<MusicView, ReactNode> = {
   ),
 }
 
-/** The views in the order the board's View panel draws them. */
 const ORDER = ['sheet', 'diagrams', 'grid', 'lyrics'] as const satisfies readonly MusicView[]
 
-/**
- * The ways to read the music as picture cards, two a row (the board's View panel: Chordify's "Pick
- * your view", Flat's layout templates): the one shown ringed in ink, never filled, so Play keeps the
- * one accent; a view the music cannot show greyed, its `reasons` entry saying what it needs.
- */
 export function ViewCards({
   value,
   reasons = {},

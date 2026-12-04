@@ -4,7 +4,6 @@ import { midi } from '@/shared/lib/music'
 import { followed, frame, PITCH, VIEW, type Framing, type ViewSize } from './camera'
 import { KEY, keyX } from './keys'
 
-/** The camera the scene builds from a framing, and where a point lands in its view (−1 to 1 each way). */
 function shot(framing: Framing, size: ViewSize) {
   const camera = new PerspectiveCamera((VIEW.fov * 180) / Math.PI, size.width / size.height)
   camera.position.set(framing.x, framing.y, framing.z)
@@ -22,7 +21,6 @@ describe('frame (R36, the camera over the keys)', () => {
     const at = shot(framing, LAPTOP)
     expect(at(0, VIEW.top.y, VIEW.top.z).y).toBeCloseTo(1, 6)
     expect(at(0, VIEW.bottom.y, VIEW.bottom.z).y).toBeCloseTo(-1, 6)
-    // The keys' front edge, where the fingers play, a little below the middle.
     expect(at(0, 0, 0).y).toBeLessThan(0)
     expect(at(0, 0, 0).y).toBeGreaterThan(-0.6)
   })
@@ -43,7 +41,6 @@ describe('frame (R36, the camera over the keys)', () => {
     const at = shot(framing, LAPTOP)
     expect(at(keyX(range.low) - KEY.width / 2, 0, 0).x).toBeGreaterThanOrEqual(-1 - 1e-6)
     expect(at(keyX(range.high) + KEY.width / 2, 0, 0).x).toBeLessThanOrEqual(1 + 1e-6)
-    // Still held at the bottom: only the top edge goes further back.
     expect(at(framing.x, VIEW.bottom.y, VIEW.bottom.z).y).toBeCloseTo(-1, 6)
   })
 
@@ -54,9 +51,7 @@ describe('frame (R36, the camera over the keys)', () => {
     const at = shot(framing, PHONE)
     const key = (at(KEY.width, 0, 0).x - at(0, 0, 0).x) * (PHONE.width / 2)
     expect(key).toBeGreaterThanOrEqual(VIEW.minKey - 0.01)
-    // Over the hands, never past the range's ends.
     expect(followed(framing, keyX(midi(60)))).toBeCloseTo(keyX(midi(60)), 9)
-    // At the lowest key the camera stops with the range's end on its left edge.
     const lowest = followed(framing, keyX(midi(21)))
     const end = keyX(midi(21)) - KEY.width / 2 - VIEW.margin
     expect(at(end - lowest + framing.x, 0, 0).x).toBeCloseTo(-1, 6)
@@ -73,8 +68,6 @@ describe('frame (R36, the camera over the keys)', () => {
     const high = at(keyX(range.high) + KEY.width / 2, 0, 0).x
     expect(low).toBeGreaterThanOrEqual(-1 - 1e-6)
     expect(high).toBeLessThanOrEqual(1 + 1e-6)
-    // A0's outer edge past the view's widest part, at the keys' back end, or the music's lowest key
-    // on the view's left edge, as far as the camera may go.
     const end = at(keyX(midi(21)) - KEY.width / 2, VIEW.top.y, VIEW.top.z).x
     expect(end <= -1 + 1e-6 || Math.abs(low + 1) < 1e-6).toBe(true)
   })
@@ -99,12 +92,10 @@ describe('frame (R36, the camera over the keys)', () => {
       return (at(KEY.width, 0, 0).x - at(0, 0, 0).x) * (PHONE.width / 2)
     }
     expect(key(frame(PHONE, range, 0))).toBeCloseTo(VIEW.minKey, 6)
-    // Hands two octaves apart: their room fills the width.
     const apart = 14 * KEY.width
     const wide = frame(PHONE, range, apart)
     expect(key(wide)).toBeCloseTo((PHONE.width * KEY.width) / (apart + 2 * VIEW.hand), 6)
     expect(key(wide)).toBeLessThan(VIEW.minKey)
-    // Never smaller than the least, however far apart.
     expect(key(frame(PHONE, range, 1))).toBeCloseTo(VIEW.leastKey, 6)
   })
 

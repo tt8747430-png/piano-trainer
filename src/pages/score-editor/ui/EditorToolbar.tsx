@@ -9,18 +9,11 @@ import { AccidentalKeys, DotKey, RestKey, TieKey, TupletKey, ValueKeys } from '.
 import { PaletteFormContext, PaletteTipSide } from './palette-form'
 import { ACT, EditActs, Sep } from './EditActs'
 
-/**
- * The laptop editor's toolbar under the band (R74, EditorLaptop's TOOLBAR_L; Flat's essentials and acts,
- * FLAT_UI_SHELL_AND_MOTION §1.4): 56 high on a hairline, 24 in at its sides. Note input in one filled pill:
- * rest, whole to 16th, dot, tie, triplet │ ♮ ♯ ♭, the chosen tool white and lifted; at its end Delete │ Undo
- * Redo │ Copy Cut Paste │ − 100 % + │ Piano keys │ Export, Print. The page canvas under it hands it its zoom.
- */
 export function EditorToolbar({
   zoom,
   onExport,
   onPrint,
 }: {
-  /** The page canvas's zoom, handed up through `CanvasZoomHost`; none in Panorama. */
   zoom: CanvasZoom | null
   onExport?: (() => void) | undefined
   onPrint: () => void

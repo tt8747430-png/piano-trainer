@@ -9,21 +9,13 @@ import type { SheetViewChoice } from './SheetMusic'
 import { SheetPages } from './SheetPages'
 import { useSheetScore } from './use-sheet-score'
 
-/** The width a page's line is spread to, inside its margins. */
 const PAGE_LINE = PAGE.width - 2 * PAGE.margin
 
-/** Says that its line, by its first bar, is engraved. */
 function Engraved({ first, onEngraved }: { first: number; onEngraved: (first: number) => void }) {
   useEffect(() => onEngraved(first), [first, onEngraved])
   return null
 }
 
-/**
- * The sheet music as it prints (ADR 0107): the pages the Pages layout shows (ADR 0096, 0087), at their
- * print size, as the View shows the score (its staves, chord symbols and words), each line with its
- * labels' row and nothing a screen adds (the playhead, the loop, bars to tap). Says when every line
- * is engraved (`onReady`), so the browser prints it whole.
- */
 export function PrintedScore({
   performance,
   view,
@@ -52,7 +44,6 @@ export function PrintedScore({
     { lyrics: view.lyrics, piano, hidden: view.hidden },
     staffNames,
   )
-  // An exercise's line prints no chord symbol (A41): its harmony is the chord views'.
   const chordNames = view.chordNames && score.plain !== true
   const row = labelRow(chordNames)
   const lines = useMemo(() => {
@@ -62,7 +53,6 @@ export function PrintedScore({
       widths,
     })
   }, [score, performance, chordNames, labels])
-  // The lines engraved so far, by their first bar: the print waits for every one.
   const engraved = useRef(new Set<number>())
   const told = useRef(false)
   const onEngraved = useCallback(

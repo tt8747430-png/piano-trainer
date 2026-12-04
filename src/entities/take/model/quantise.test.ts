@@ -6,7 +6,6 @@ import type { Take } from './types'
 
 const B = TICKS_PER_BEAT
 
-/** At 60 a beat is a second; an eighth is half a second. */
 const TAKE: Take = {
   id: 'take-1',
   pieceId: 'bz1',
@@ -52,7 +51,6 @@ describe('quantise', () => {
   })
 
   it('snaps to a triplet’s step at the take’s tempo', () => {
-    // At 120 a beat is half a second; an eighth triplet is a sixth of a second.
     const notes = [note(60, 170, 150)]
     expect(
       quantise({ ...TAKE, tempo: 120, notes }, { ...EIGHTH, tuplet: { num: 3, numbase: 2 } }),
@@ -60,7 +58,6 @@ describe('quantise', () => {
   })
 
   it('snaps to a value in the take’s own meter, whatever the piece’s is now', () => {
-    // In 6/8 at 60 a dotted quarter is a second: an eighth is a third of it.
     const notes = [note(60, 0, 300), note(64, 333, 300), note(67, 667, 300)]
     expect(quantise({ ...TAKE, meter: '6/8', notes }, EIGHTH)).toEqual([
       { midi: 60, startTick: 0, durationTicks: B / 3 },

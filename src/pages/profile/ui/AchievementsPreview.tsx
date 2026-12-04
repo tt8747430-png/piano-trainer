@@ -8,7 +8,6 @@ import { useDayName } from '../model/format'
 import { useMilestones } from '../model/use-milestones'
 import { MilestoneMark } from './marks'
 
-/** A milestone as a row: its picture, its name, its day or Not earned yet; a link to its page. */
 export function MilestoneRow({ id, day }: { id: MilestoneId; day: string | null }) {
   const { t } = useTranslation('account')
   const dayName = useDayName()
@@ -32,10 +31,6 @@ export function MilestoneRow({ id, day }: { id: MilestoneId; day: string | null 
   )
 }
 
-/**
- * The Profile's achievements (ACH9): three, the earned first, newest first, then those still to
- * earn, each with its lock; then See all.
- */
 export function AchievementsPreview() {
   const { t } = useTranslation('account')
   const milestones = useMilestones()

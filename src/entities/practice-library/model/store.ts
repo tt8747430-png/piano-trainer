@@ -23,26 +23,15 @@ import {
 export const PRACTICE_LIBRARY_STORAGE_KEY = 'pt-practice-library'
 export const PRACTICE_LIBRARY_VERSION = 3
 
-/**
- * What the learner keeps in Practice's libraries (R30-4, R32): favourites of each kind, their own
- * progressions, and how they arranged each library (its places and items, the books included).
- */
 export interface PracticeLibraryState {
-  /** Each kind's favourites by id, in the order starred. */
   readonly favourites: Readonly<Record<PracticeKind, readonly string[]>>
-  /** The progressions the learner typed and kept, in the order made: Mine. */
   readonly progressions: readonly OwnProgression[]
-  /** The next own id's number: a deleted id is never reused. */
   readonly nextOwn: number
-  /** Each library as the learner arranged it. */
   readonly arrangements: Readonly<Record<ArrangedLibrary, Arrangement>>
-  /** The next folder's number, across the libraries: a deleted folder's is never reused. */
   readonly nextFolder: number
-  /** Each library's rows the learner opened last, newest first: its Recently used. */
   readonly recent: Readonly<Record<ArrangedLibrary, readonly string[]>>
 }
 
-/** How many rows a library's Recently used keeps. */
 export const RECENT_MAX = 8
 
 export type PracticeLibraryStore = StoreApi<PracticeLibraryState>
@@ -71,11 +60,9 @@ export const createPracticeLibraryStore = (saving: SavingOptions = {}): Practice
     saving,
   )
 
-/** An id as a favourite or an arranged item is kept: a word of letters, digits, dashes and colons. */
 const isItemId = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z0-9][a-z0-9:-]{0,95}$/i.test(value)
 
-/** A saved own progression that reads: its id, a name of 1 to 40 characters, a line that reads. */
 function ownProgression(saved: unknown): OwnProgression | null {
   if (!isRecord(saved)) return null
   const { id, name, line, minor, mode } = saved
@@ -85,7 +72,6 @@ function ownProgression(saved: unknown): OwnProgression | null {
   return { id, name: kept, line, minor, ...(isChurchMode(mode) ? { mode } : {}) }
 }
 
-/** Stored JSON is untrusted: what reads is kept, each favourite once, an own one only while it is there. */
 function sanitize(persisted: unknown): PracticeLibraryState {
   const saved = savedObject<PracticeLibraryState>(persisted)
   const seen = new Set<OwnProgressionId>()
@@ -142,7 +128,6 @@ function sanitize(persisted: unknown): PracticeLibraryState {
 const ids = (value: unknown): string[] =>
   Array.isArray(value) ? [...new Set(value.filter(isItemId))] : []
 
-/** A record of names by id, each name one that keeps. */
 function names(value: unknown): Record<string, string> {
   if (!isRecord(value)) return {}
   return Object.fromEntries(
@@ -153,7 +138,6 @@ function names(value: unknown): Record<string, string> {
   )
 }
 
-/** A saved arrangement as far as it reads: each part kept that is well formed, the rest empty. */
 function arrangement(saved: unknown): Arrangement {
   if (!isRecord(saved)) return EMPTY_ARRANGEMENT
   const folders = (Array.isArray(saved.folders) ? saved.folders : []).flatMap(

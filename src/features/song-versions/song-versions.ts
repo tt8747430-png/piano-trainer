@@ -12,10 +12,6 @@ const write = (store: PiecesStore, song: string, versions: SongVersions): void =
 
 const named = (name: string): string => name.trim().slice(0, VERSION_NAME_MAX)
 
-/**
- * A new version of a song (R74, VERPANEL's New version): the choices it plays, named, last in the
- * list; its id, or null for a name of nothing.
- */
 export function addSongVersion(
   store: PiecesStore,
   song: string,
@@ -34,7 +30,6 @@ export function addSongVersion(
   return id
 }
 
-/** A version's new name (Rename…), a built-in one's too; false where the name is nothing or the version is gone. */
 export function renameSongVersion(
   store: PiecesStore,
   song: string,
@@ -56,15 +51,10 @@ export function renameSongVersion(
   return true
 }
 
-/** The version the song opens on (Set as default): a built-in one's name or a saved one's id. */
 export function setDefaultSongVersion(store: PiecesStore, song: string, id: string): void {
   write(store, song, { ...selectSongVersions(store.getState(), song), opens: id })
 }
 
-/**
- * A version the learner made, gone at once (R38): the song opens as written if it opened on it; the
- * returned undo puts it back in its place and as the default it was, or null where it is not there.
- */
 export function deleteSongVersion(
   store: PiecesStore,
   song: string,

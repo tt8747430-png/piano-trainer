@@ -60,7 +60,6 @@ describe('writeLyrics', () => {
   })
 
   it('ends a verse where its words do: no empty place written after its last syllable', () => {
-    // One word begun in a verse of a long tune: the word, not an empty place for every note after it.
     expect(
       writeLyrics([syl('Ho', true), syl('ly'), ...Array.from({ length: 70 }, () => null)]),
     ).toBe('Ho- ly')
@@ -128,13 +127,11 @@ describe('the tune a piece sings on', () => {
       [65, 'c'],
       [60, 'd'],
     ])
-    // Each bar's notes are timed from its own start: the tune is gathered bar by bar.
     const tune = bars.flatMap((bar) => singingNotes(bar.hands?.rh ?? []))
     expect(gatherLyrics(tune).map(writeLyrics)).toEqual(['a- b_ c d'])
   })
 
   it('gives the verse to the right hand’s singing notes in time, however the bar writes them', () => {
-    // The lower voice written first, then the upper from beat 1 (`@`): the upper sings first.
     const voiced = testSong(['C'], { hands: { rh: 'C4/2 D4/2 E5/1@1 F5/1@2' } })
     const chart = withHandLyrics(parseChart(voiced), [readLyrics('one two three')])
     const rh = chart.sections

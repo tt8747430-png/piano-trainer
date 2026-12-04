@@ -6,12 +6,6 @@ import { ActionMenu, type MenuAction } from './ActionMenu'
 import { ROW_CONTROL } from './library-row-class'
 import { Button } from './primitives/button'
 
-/**
- * More (⋯), the one for every place: a screen bar's round ⋯ on the bar's soft fill (DESIGN.md,
- * Placement), or a row's quiet ⋯ at its end, named for what it is the More of. It opens the other
- * actions, the destructive one last, red and alone. Nothing while it holds no action doable here; one
- * act alone is its own button, never a menu of one item (ui-and-mockups, Actions).
- */
 export function MoreMenu({
   actions,
   label,
@@ -20,11 +14,8 @@ export function MoreMenu({
   ref,
 }: {
   actions: readonly MenuAction[]
-  /** Its name, where "More" alone would not say whose it is; a row's always says. */
   label?: string
-  /** Where it sits: a screen's bar, or the end of a row. */
   on?: 'bar' | 'row'
-  /** Where it shows: a library row's only under a mouse (`POINTER_ONLY`). */
   className?: string
   ref?: Ref<HTMLButtonElement>
 }) {

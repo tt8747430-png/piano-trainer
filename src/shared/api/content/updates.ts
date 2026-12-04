@@ -2,7 +2,6 @@ import type { NetResult } from '../network'
 import type { ContentCache, ContentItem } from './cache'
 import type { ContentKind } from './port'
 
-/** What the database publishes: each item's version, and the bodies asked for. */
 export interface ContentRemote {
   versions(): Promise<NetResult<readonly Omit<ContentItem, 'body'>[]>>
   bodies(kind: ContentKind, ids: readonly string[]): Promise<NetResult<readonly ContentItem[]>>
@@ -11,12 +10,6 @@ export interface ContentRemote {
 const BATCH = 50
 const keyOf = (kind: ContentKind, id: string) => `${kind} ${id}`
 
-/**
- * Brings onto the device what the database publishes that differs from the app's own (`bundled`
- * says the version the app carries, if it carries the item) and from what the device keeps; lets go
- * of what the app now carries itself or the database no longer publishes. Returns how many items it
- * brought, or why it could not ask.
- */
 export async function fetchContentUpdates({
   remote,
   cache,

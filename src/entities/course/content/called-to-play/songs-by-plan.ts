@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play's lesson 4, its practical lesson: three songs played by their plan. */
 const songsByPlan: Lesson = {
   id: 'songs-by-plan',
   title: { en: 'Songs by their plan', ru: 'Песни по плану' },

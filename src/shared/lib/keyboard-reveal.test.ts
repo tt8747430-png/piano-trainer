@@ -48,7 +48,6 @@ describe('what is typed in', () => {
   })
 })
 
-/** A phone of 390×844 whose keyboard, 340 tall, was measured on an earlier visit. */
 function phone() {
   localStorage.setItem(KEYBOARD_STORAGE_KEY, JSON.stringify({ state: { height: 340 }, version: 1 }))
   const root = document.documentElement
@@ -77,7 +76,6 @@ describe('a field focused over the phone’s keyboard', () => {
     stop = phone()
     document.body.innerHTML = '<label><span>Name</span><input /><span>Error</span></label>'
     const label = document.querySelector('label')!
-    // Its label at 700–780: under the keyboard's top (844 − 340 = 504).
     stubBox(label, { top: 700, width: 358, height: 80 })
     document.querySelector('input')!.focus()
     expect(keyboardOpen()).toBe(true)
@@ -89,10 +87,8 @@ describe('a field focused over the phone’s keyboard', () => {
     document.body.innerHTML =
       '<header data-slot="screen-bar"></header><label><span>Name</span><input /></label>'
     stubBox(document.querySelector('header')!, { top: 0, width: 390, height: 100 })
-    // A label of 380 (a long error under it), whose foot the keyboard covers.
     stubBox(document.querySelector('label')!, { top: 150, width: 358, height: 380 })
     document.querySelector('input')!.focus()
-    // Lifting it by the 50 its foot asks would put its top under the bar: its top goes under it.
     expect(document.documentElement.scrollTop).toBe(150 - 24 - 100)
   })
 
@@ -102,7 +98,6 @@ describe('a field focused over the phone’s keyboard', () => {
       '<div contenteditable="true"><p>First</p><p>Second</p><p id="tapped">Tapped</p></div>'
     const text = document.querySelector<HTMLElement>('[contenteditable]')!
     Object.defineProperty(text, 'isContentEditable', { value: true })
-    // A lesson read far down: its top well above the screen, the tapped line under the keyboard.
     stubBox(text, { top: -1500, width: 358, height: 3000 })
     const line = document.querySelector('#tapped')!
     stubBox(line, { top: 600, width: 358, height: 30 })

@@ -44,7 +44,6 @@ describe('deleteAccountMachine', () => {
     expect(run({ type: 'open' }, { type: 'confirm', online: true }, { type: 'cancel' })).toEqual({
       kind: 'deleting',
     })
-    // An answer for no request changes nothing.
     expect(run({ type: 'deleted', purgeAfter: 'x' })).toEqual(DELETE_CLOSED)
   })
 })

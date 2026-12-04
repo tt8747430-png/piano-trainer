@@ -7,14 +7,8 @@ import { Button } from '@/shared/ui/primitives/button'
 import { Textarea } from '@/shared/ui/primitives/textarea'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
-/** The longest report a learner may write. */
 const REPORT_MAX = 2000
 
-/**
- * Settings › Support › Report a problem (R29 B2, R32): a page of its own, its field in sight, what to
- * include in the footnote, one Send report; sent with the app's error reports (Administration ›
- * Feedback reads them), never saying who sent it. Offline, Send report is greyed and says why.
- */
 export function FeedbackPage() {
   const { t } = useTranslation('settings')
   const report = useReportError()
@@ -55,7 +49,6 @@ export function FeedbackPage() {
         <Button
           type="submit"
           size="lg"
-          // The board's: a 50-tall pill, sand with soft ink until there is something to send.
           className="mt-2.5 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100"
           disabled={!online || text.trim() === ''}
         >

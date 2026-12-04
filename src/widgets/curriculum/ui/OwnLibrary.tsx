@@ -40,10 +40,8 @@ import { useOwnRowActions } from './use-own-row-actions'
 import { deleteOwn } from '../model/delete-own'
 import type { OwnLibraryView, OwnShown, OwnSort } from '../model/learn-view'
 
-/** What Select holds: a lesson's or a course's id, kept apart by kind. */
 type Pick = `${'lesson' | 'course'}:${string}`
 
-/** A row's shape, phone and laptop (the canvas's LROW and TROW_L): the laptop's columns follow its name. */
 function Row({
   picking,
   picked,
@@ -59,13 +57,10 @@ function Row({
   picked: boolean
   onPick: () => void
   name: string
-  /** What stands between Select's mark and the link: a course's fold, a lesson's indent. */
   indent: ReactNode
   link: ReactNode
-  /** Length and Progress, the laptop's table columns. */
   columns: readonly [string, string]
   more: ReactNode
-  /** A course's row: its fold at the row's edge, its tile right after it (the canvas's course row). */
   fold?: boolean
 }) {
   return (
@@ -101,7 +96,6 @@ function Row({
       <span className="hidden min-w-0 flex-[1.2] text-sm text-muted-foreground tabular-nums lg:block">
         {columns[1]}
       </span>
-      {/* Select hides the row's More; the laptop keeps its column so the table's columns hold. */}
       <span className={cn('w-11 shrink-0 justify-end', picking ? 'hidden lg:flex' : 'flex')}>
         {picking ? null : more}
       </span>
@@ -109,7 +103,6 @@ function Row({
   )
 }
 
-/** A lesson's tile, the canvas's LTILE: a 44 circle, the book on the card ringed, a check on sage once learned. */
 function LessonTile({ done }: { done: boolean }) {
   return (
     <span
@@ -124,7 +117,6 @@ function LessonTile({ done }: { done: boolean }) {
   )
 }
 
-/** A lesson of the learner's: its tile, name and length, its More (Open, Duplicate, Settings, Delete). */
 function OwnLessonItem({
   lesson,
   nested,
@@ -152,7 +144,6 @@ function OwnLessonItem({
       picked={picked}
       onPick={onPick}
       name={title}
-      // A course's lesson stands under its course's tile; a loose one on the course tiles' edge.
       indent={
         <span aria-hidden className={cn('shrink-0', nested ? 'w-11 lg:w-14' : 'w-7 lg:w-10')} />
       }
@@ -177,7 +168,6 @@ function OwnLessonItem({
   )
 }
 
-/** A course of the learner's: a fold for its lessons, its tile, name and facts, its More. */
 function OwnCourseItem({
   course,
   lessons,
@@ -227,7 +217,6 @@ function OwnCourseItem({
           disabled={own.length === 0}
           className={cn(
             'grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-200 ease-out hover:bg-muted hover:text-foreground disabled:invisible',
-            // in Select its row moves as a lesson's does, 56 on both sizes, so their names stay aligned
             picking && 'ms-3 lg:ms-1',
           )}
         >
@@ -261,21 +250,11 @@ function OwnCourseItem({
   )
 }
 
-/**
- * Made by you (the canvas's LearnYours), the learner's own as a library: Select in the bar ("n
- * selected" its title while on), then search with its sort, All · Lessons · Courses, each course a
- * row folding open to its lessons, the lessons in no course on the course tiles' edge; every row's
- * More (Open, Duplicate, Settings, Delete with Undo); the floating + for New lesson and New course.
- * On a laptop the search stands in the bar and the list is the libraries' table (Name · Length ·
- * Progress). Select's floating bar duplicates or deletes what is picked, or all when nothing is.
- */
 export function OwnLibrary({
   view,
   onView,
 }: {
-  /** What is shown, from the URL. */
   view: OwnLibraryView
-  /** Writes a change of it into the URL, in place. */
   onView: (change: Partial<OwnLibraryView>) => void
 }) {
   const { t } = useTranslation(['learn', 'common'])
@@ -332,7 +311,6 @@ export function OwnLibrary({
     setPicking(false)
     setPicks(new Set())
   }
-  // Every row in sight, for Duplicate all and Delete all.
   const everyRow: readonly Pick[] = [
     ...shownCourses.flatMap((course): Pick[] => [
       `course:${course.id}`,
@@ -341,7 +319,6 @@ export function OwnLibrary({
     ...shownLessons.map((lesson): Pick => `lesson:${lesson.id}`),
   ]
   const chosen = picks.size > 0 ? [...picks] : everyRow
-  // The lessons and courses picked, as themselves (their ids keep their kind).
   const split = (keys: readonly Pick[]) => ({
     lessonIds: lessons.filter((lesson) => keys.includes(`lesson:${lesson.id}`)).map((l) => l.id),
     courseIds: courses.filter((course) => keys.includes(`course:${course.id}`)).map((c) => c.id),
@@ -435,7 +412,6 @@ export function OwnLibrary({
           </>
         }
       />
-      {/* The column starts 8 under the bar, 24 under the laptop's, as the boards' (LTITLEBAR). */}
       <div className="mt-2 flex flex-col gap-3 lg:mt-6 lg:gap-4">
         {none ? null : (
           <>
@@ -476,7 +452,6 @@ export function OwnLibrary({
           />
         ) : (
           <div className="flex flex-col">
-            {/* The laptop's table head: Name over the names, wherever Select's mark and the fold put them. */}
             <div className="hidden gap-4 pb-2 text-footnote/[normal] font-semibold text-muted-foreground shadow-[inset_0_-1px_0_var(--color-border)] lg:flex">
               <span className="min-w-0 flex-[2.4]">
                 <span className={selecting ? 'ps-41' : 'ps-27'}>{t('own.columnName')}</span>

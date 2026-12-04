@@ -13,21 +13,13 @@ import {
 } from '@/widgets/song-library'
 import { folderKey, isChosen, songKey, type LibraryPage } from '../model/use-library-page'
 
-/**
- * The library while Select is on (Mindscape's `LibrarySelectList`): the rows on screen, each chosen
- * by a tap; in the Manual order with nothing hidden, each moved by its handle, folders among folders
- * and songs among songs, by a finger, a mouse or the keyboard; and in any order, each carried by its
- * face (with every row chosen, where it is chosen) into a folder, or onto Select's bar's places.
- */
 export function LibrarySelect({
   page,
   folder,
   children,
 }: {
   page: LibraryPage
-  /** The folder open, whose place a row carried out goes to; Home, none. */
   folder: ShelvedFolder | null
-  /** Select's bar, in the same drag: its places take what is carried. */
   children: ReactNode
 }) {
   const { t } = useTranslation('songs')
@@ -56,13 +48,11 @@ export function LibrarySelect({
     const entry = entries.get(key.slice('song:'.length))
     return entry ? <SongCardFace entry={entry} /> : null
   }
-  // Any folder by name, one out of sight too: the place a folder open stands in.
   const anyFolderName = (id: string) => {
     const found = page.layout.folders.find((each) => each.id === id)
     return found ? nameOf(found) : ''
   }
   const placeName = folder?.parent ? anyFolderName(folder.parent) : t('library.home')
-  // The place's look, as its rows wear it out of Select: nothing moves on entering it.
   return (
     <>
       <LibraryDnd
@@ -144,7 +134,6 @@ export function LibrarySelect({
                         name={songName(id)}
                         checked={select.chosen.has(songKey(id))}
                         onToggle={() => select.toggle(songKey(id))}
-                        // The songs follow the sort (R72); only the folders keep the learner's order.
                         sortable={false}
                         carry={songKey(id)}
                         face={SONG_FACE}

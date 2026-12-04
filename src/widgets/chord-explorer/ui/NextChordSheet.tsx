@@ -9,17 +9,9 @@ import { chordSteps, stepOf, type ChordStep, type ChordView } from '../model/cho
 import { nextChords, staffKey, type NextChord, type NextWay } from '../model/next-chords'
 import { useChordTypes } from './use-chord-types'
 
-/** A step's symbol as it prints: `Dm7`, `B♭maj7`. */
 const symbolOf = (step: ChordStep): string =>
   printedSymbol(writtenSymbol(buildChord(noteFromParam(step.root), partsFromParams(step))))
 
-/**
- * The canvas's Next chord sheet (B_NEXT), opened by the staff's + to add a chord, or by a chord's name
- * to change it ("Change Am7", with Remove): Diatonic · Chromatic; the key's chords or the chosen one's
- * type a step away, as 72-high tiles two across, the symbol over what it is; those on the staff left
- * out, and when none are left, a way to the other list; then All chords, a page of every type on the
- * chosen root. A pick adds (or changes) the chord and keeps the sheet open; Done closes it.
- */
 export function NextChordSheet({
   open,
   onOpenChange,
@@ -31,7 +23,6 @@ export function NextChordSheet({
   open: boolean
   onOpenChange: (open: boolean) => void
   view: ChordView
-  /** The chord being changed, by its place on the staff; null to add one after the last. */
   editing: number | null
   onPick: (step: ChordStep) => void
   onRemove: () => void

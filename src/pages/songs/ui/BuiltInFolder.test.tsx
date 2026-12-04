@@ -15,11 +15,9 @@ async function signedInAs(role: AccountRole) {
 
 type User = ReturnType<typeof userEvent.setup>
 
-/** Where a song stands in the library the store holds. */
 const placeOf = (state: LibraryState, id: string) =>
   placeIn(arrangeLibrary(state, libraryCatalog({ ownSongs: [] })), id)
 
-/** The app at a built-in folder as a learner: signed out, signed in as one, or an editor in Learner view. */
 async function asLearner(how: 'signed-out' | 'learner' | 'learner-view', user: User) {
   if (how === 'signed-out') return renderApp('/songs/folders/hymns')
   if (how === 'learner')
@@ -32,7 +30,6 @@ async function asLearner(how: 'signed-out' | 'learner' | 'learner-view', user: U
   return app
 }
 
-/** A row's More (⋯), its items by name. */
 async function moreOf(user: User, name: string) {
   await user.click(await screen.findByRole('button', { name: `More for ${name}` }))
   const items = (await screen.findAllByRole('menuitem')).map((item) => item.textContent)
@@ -72,7 +69,6 @@ describe.each(['signed-out', 'learner', 'learner-view'] as const)(
           .getAllByRole('button')
           .map((button) => button.textContent),
       ).toEqual(['Favourite', 'Archive', 'More'])
-      // Nor under More: the place never allows them (B4), whatever the learner's bar (B10).
       await user.click(within(bar).getByRole('button', { name: 'More' }))
       const more = await screen.findByRole('dialog', { name: 'More' })
       expect(
@@ -95,7 +91,6 @@ describe.each(['signed-out', 'learner', 'learner-view'] as const)(
       const { libraryStore, router } = await asLearner(how, user)
       await user.click(await screen.findByRole('button', { name: 'More for Silent Night' }))
       await user.click(await screen.findByRole('menuitem', { name: 'Archive' }))
-      // A loss that can be undone: at once, Undo in its toast.
       expect(await screen.findByText('“Silent Night” archived')).toBeInTheDocument()
       expect(placeOf(libraryStore.getState(), 'silent')).toBe('archived')
       await user.click(await screen.findByRole('link', { name: 'Archived (1)' }))
@@ -134,7 +129,6 @@ describe('a learner at Home (R29 B4)', () => {
       expect(each).toHaveAttribute('aria-disabled', 'true')
       expect(each).toHaveAttribute('title', 'Only editors can add songs to built-in playlists')
     }
-    // Tapped, it says why, a phone having no hover for its title.
     await user.click(called[0] as HTMLElement)
     const toasts = screen.getByRole('region', { name: 'Notifications' })
     expect(

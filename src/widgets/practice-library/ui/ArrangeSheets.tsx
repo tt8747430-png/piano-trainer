@@ -13,7 +13,6 @@ import { NewSheet, say, Sheet, SheetContent } from '@/shared/ui'
 import { useMoveItem, type ArrangeSheet } from '../model/use-arranged-library'
 import type { LibraryKind } from '../model/library-words'
 
-/** A name asked for in a sheet: the item's or place's new name, or a new folder's. */
 export function NameSheet({
   sheet,
   onClose,
@@ -50,7 +49,6 @@ export function NameSheet({
   )
 }
 
-/** Move to…: every place of the library, the row's present one checked, a tap moving it there. */
 function MoveSheet({
   sheet,
   places,
@@ -100,7 +98,6 @@ function MoveSheet({
   )
 }
 
-/** What is open over a library while it is arranged (R32): a name to give, or a place to move to. */
 export function ArrangeSheets({
   sheet,
   onClose,
@@ -112,7 +109,6 @@ export function ArrangeSheets({
   onClose: () => void
   kind: LibraryKind
   places: readonly ArrangedPlace[]
-  /** Where a row stands now. */
   placeOf: (id: string) => string
 }) {
   if (!sheet) return null

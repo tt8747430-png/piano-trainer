@@ -1,10 +1,6 @@
 import { createContext, type ReactNode, use } from 'react'
 import { type StoreApi, useStore } from 'zustand'
 
-/**
- * A React context for one zustand store, so screens read a store they were handed (tests hand in
- * their own) instead of a module singleton. Reads go through a selector; writes through the store.
- */
 export function createStoreContext<State>(name: string) {
   const Context = createContext<StoreApi<State> | null>(null)
   Context.displayName = `${name}StoreContext`

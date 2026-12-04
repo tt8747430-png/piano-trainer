@@ -12,18 +12,12 @@ import {
 } from '@/shared/ui/score'
 import { nearestPlace } from './nearest'
 
-/**
- * A field the editor types in where it is printed (ADR 0096): a chord symbol over the staff, a
- * verse's syllable under its note, a note's fingers over it.
- */
 export type SheetField =
   | { readonly kind: 'chord' }
   | { readonly kind: 'lyrics'; readonly verse: number }
   | { readonly kind: 'fingering' }
-  /** Free text over the note (ADR 0097). */
   | { readonly kind: 'text' }
 
-/** Where a field stands on a line, in its layout's px from the engraving's top left. */
 export interface FieldBox {
   readonly left: number
   readonly top: number
@@ -31,13 +25,8 @@ export interface FieldBox {
   readonly height: number
 }
 
-/** The least a field over the chord row is wide where no symbol is printed: a short symbol's room. */
 const EMPTY_PLACE = 24
 
-/**
- * The chord-symbol field's place on a line (ADR 0096), the chord row `row` high over the staff: on
- * the symbol the row prints at `tick` (`rowChords`), as wide as it; else at the beat.
- */
 export function chordFieldBox(
   layout: Pick<ScoreLayout, 'measures' | 'onsets'>,
   printed: readonly PrintedChord[],
@@ -53,10 +42,6 @@ export function chordFieldBox(
   }
 }
 
-/**
- * Where a click at `x` in the chord row lands (ADR 0096): on a symbol printed there, its chord's
- * tick; else the nearest of `places`, where a chord may start.
- */
 export function chordRowTick(
   printed: readonly PrintedChord[],
   places: readonly Tick[],
@@ -67,19 +52,10 @@ export function chordRowTick(
   return on ? on.startTick : nearestPlace(places, x, xOf)
 }
 
-/**
- * Where a verse's first line stands under a staff that prints no word on the line, in staff spaces:
- * its letters' top under the staff's bottom line, as Verovio sets them clear of what hangs below.
- */
 const FIRST_VERSE = 1.1
 
 type Sung = Pick<ScoreLayout, 'measures' | 'onsets' | 'staves' | 'heads' | 'rests' | 'syllables'>
 
-/**
- * The Lyrics field's place on a line (ADR 0096): on the syllable printed under the note at `tick` on
- * `staff` in `verse`; where it sings nothing yet, under the note on that verse's line (where another
- * of the staff's syllables stands, a verse a line under the one before; else under the staff).
- */
 export function lyricsFieldBox(layout: Sung, staff: StaffId, tick: Tick, verse: number): FieldBox {
   const sung = (layout.syllables ?? []).filter((each) => each.staff === staff)
   const there = sung.find((each) => each.tick === tick && each.verse === verse)
@@ -92,7 +68,6 @@ export function lyricsFieldBox(layout: Sung, staff: StaffId, tick: Tick, verse: 
     }
   const space = spaceOf(layout)
   const step = (VERSE * space) / 10
-  // The verse's line from a syllable of the nearest verse on the line, else from the staff's foot.
   const near = sung.toSorted((a, b) => Math.abs(a.verse - verse) - Math.abs(b.verse - verse))[0]
   const top = near
     ? near.top + (verse - near.verse) * step
@@ -105,11 +80,6 @@ export function lyricsFieldBox(layout: Sung, staff: StaffId, tick: Tick, verse: 
   }
 }
 
-/**
- * The fingering field's place on a line (ADR 0096): over the notes at `tick` on `staff`, their
- * chord's column (its heads and stem), or the one head of `midi` chosen alone; at the caret's line
- * on the staff where none is drawn.
- */
 export function fingeringFieldBox(
   layout: Pick<ScoreLayout, 'measures' | 'onsets' | 'staves' | 'heads' | 'rests' | 'columns'>,
   staff: StaffId,
@@ -139,10 +109,8 @@ export function fingeringFieldBox(
   }
 }
 
-/** How far round a syllable a tap still lands on it, in staff spaces. */
 const SYLLABLE_GRAB = 0.3
 
-/** The syllable printed where a tap lands on a line (ADR 0096); none off them. */
 export function lyricAt(layout: Sung, { x, y }: SheetPoint): Lyric | null {
   const grab = SYLLABLE_GRAB * spaceOf(layout)
   return (

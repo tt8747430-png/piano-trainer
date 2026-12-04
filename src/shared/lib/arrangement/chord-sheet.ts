@@ -13,13 +13,6 @@ import {
 import { transposeChord } from './arrange'
 import type { Chart, ChartBar, ChartSection } from './types'
 
-/**
- * A chord sheet (R29 CP2): a lead sheet's sections, each played its repeats, made of bars, each
- * holding its chords, each lasting whole beats. A bar is as long as its chords: an edit to one chord
- * never retimes another, and a bar whose beats are not the meter's is kept and marked (owner,
- * 2026-11-13: "accept the edit with this exclamation sign … and not change all the other chords
- * timing"). What the Chord player shows, edits and plays in a style.
- */
 export const SECTION_KINDS = [
   'intro',
   'verse',
@@ -33,18 +26,15 @@ export type SectionKind = (typeof SECTION_KINDS)[number]
 export const isSectionKind = (value: unknown): value is SectionKind =>
   SECTION_KINDS.some((kind) => kind === value)
 
-/** A style's variations: a section plays one of them. */
 export const VARIATIONS = [1, 2, 3, 4] as const
 export type Variation = (typeof VARIATIONS)[number]
 export const isVariation = (value: unknown): value is Variation =>
   VARIATIONS.some((variation) => variation === value)
 
-/** A chord lasts 1 to 8 beats; a section repeats 1 to 8 times; a sheet holds 1 to 12 sections. */
 export const CHORD_BEATS = { min: 1, max: 8 } as const
 export const SECTION_REPEATS = { min: 1, max: 8 } as const
 export const MOST_SECTIONS = 12
 
-/** The time signatures a chord sheet is counted in: each a whole number of beats a bar. */
 export const SHEET_METERS = ['2/4', '3/4', '4/4', '6/8', '12/8'] as const satisfies readonly Meter[]
 export type SheetMeter = (typeof SHEET_METERS)[number]
 export const isSheetMeter = (value: unknown): value is SheetMeter =>
@@ -54,27 +44,17 @@ export interface SheetChord {
   readonly chord: Chord
   readonly beats: number
 }
-/** A bar as written: its chords in order. */
 export interface WrittenBar {
   readonly chords: readonly SheetChord[]
 }
-/** An arranger's numbered Intros and Endings (a Genos has three of each). */
 export const ARRANGER_NUMBERS = [1, 2, 3] as const
 export type ArrangerNumber = (typeof ARRANGER_NUMBERS)[number]
-/** An arranger's Main sections. */
 export const MAINS = ['A', 'B', 'C', 'D'] as const
 export type Main = (typeof MAINS)[number]
-/** What leads into the next section on the arranger: a Fill-in or a one-bar Break. */
 export const INTOS = ['fill', 'break'] as const
 export type Into = (typeof INTOS)[number]
-/**
- * What a section has a followed arranger play (the Genos's panel sections): an Intro before the
- * sheet, the Main for each time through, a Fill-in or Break into the next section, an Ending after
- * the sheet. Unset (null) sends nothing, so the arranger plays as its panel says.
- */
 export interface SectionMarks {
   readonly intro: ArrangerNumber | null
-  /** The Main for each time through, by its pass; a pass past the list is unset. */
   readonly mains: readonly (Main | null)[]
   readonly into: Into | null
   readonly ending: ArrangerNumber | null
@@ -93,11 +73,9 @@ export interface SheetSection {
   readonly bars: readonly WrittenBar[]
 }
 
-/** A section's chords in order, across its bars: the index a screen names a chord by. */
 export const sectionChords = (section: SheetSection): SheetChord[] =>
   section.bars.flatMap((bar) => bar.chords)
 
-/** A bar's length in beats: its chords', whatever the meter says. */
 export const writtenBeats = (bar: WrittenBar): number =>
   bar.chords.reduce((sum, { beats }) => sum + beats, 0)
 export interface ChordSheet {
@@ -118,14 +96,12 @@ export const emptySection = (kind: SectionKind = 'verse'): SheetSection => ({
   bars: [],
 })
 
-/** A new sheet: one empty Verse in C major, in 4/4. */
 export const emptySheet = (): ChordSheet => ({
   key: C_MAJOR,
   meter: '4/4',
   sections: [emptySection()],
 })
 
-/** A line of chords as a sheet: one Verse, a chord a bar. */
 export function lineSheet(chords: readonly Chord[], key: Key, meter: SheetMeter): ChordSheet {
   const beats = beatsPerBar(meter)
   return {
@@ -137,7 +113,6 @@ export function lineSheet(chords: readonly Chord[], key: Key, meter: SheetMeter)
   }
 }
 
-/** Where a section's chord `index` is: its bar, and its place in that bar. */
 function placeOf(section: SheetSection, index: number): { bar: number; at: number } | null {
   let left = index
   for (let bar = 0; bar < section.bars.length; bar++) {
@@ -147,7 +122,6 @@ function placeOf(section: SheetSection, index: number): { bar: number; at: numbe
   }
   return null
 }
-/** A section with its bars changed, any bar left empty dropped. */
 const withBars = (section: SheetSection, bars: readonly WrittenBar[]): SheetSection => ({
   ...section,
   bars: bars.filter((bar) => bar.chords.length > 0),
@@ -162,7 +136,6 @@ const changedBar = (
     section.bars.map((each, i) => (i === bar ? { chords: change([...each.chords]) } : each)),
   )
 
-/** A piece of a chord in a bar: which chord, from which beat of the bar, for how many. */
 export interface BarPiece {
   readonly chord: number
   readonly from: number
@@ -170,13 +143,10 @@ export interface BarPiece {
 }
 export interface SheetBar {
   readonly pieces: readonly BarPiece[]
-  /** Its length in beats, its chords': the meter's, unless an edit left it longer or shorter. */
   readonly beats: number
-  /** Whether its beats are not the meter's: the bar is kept as written and marked (the !). */
   readonly wrong: boolean
 }
 
-/** A section's bars as shown: each chord by its index in the section, from its beat in the bar. */
 export function sectionBars(section: SheetSection, meter: Meter): SheetBar[] {
   const perBar = beatsPerBar(meter)
   let index = 0
@@ -191,10 +161,8 @@ export function sectionBars(section: SheetSection, meter: Meter): SheetBar[] {
   })
 }
 
-/** A section's bar count. */
 export const barCount = (section: SheetSection): number => section.bars.length
 
-/** A chord's length changed, 1 to 8 beats; nothing else moves, so its bar may no longer add up. */
 export function resizeChord(section: SheetSection, index: number, beats: number): SheetSection {
   const place = placeOf(section, index)
   if (!place) return section
@@ -203,7 +171,6 @@ export function resizeChord(section: SheetSection, index: number, beats: number)
   )
 }
 
-/** A chord put in place of another, keeping its length. */
 export function setChord(section: SheetSection, index: number, chord: Chord): SheetSection {
   const place = placeOf(section, index)
   if (!place) return section
@@ -212,12 +179,6 @@ export function setChord(section: SheetSection, index: number, chord: Chord): Sh
   )
 }
 
-/**
- * A chord added after chord `at - 1` (`at` past the last: at the section's end). At the end it fills
- * what the last bar lacks, else it starts a bar of its own; between chords it joins the bar of the
- * chord before it, `beats` long (a bar of the meter where not given), and that bar is marked if it no
- * longer adds up. Nothing else moves.
- */
 export function insertChord(
   section: SheetSection,
   at: number,
@@ -253,10 +214,6 @@ export function insertChord(
   })
 }
 
-/**
- * A chord's copy after it: a chord alone in its bar is copied as a bar of its own after it; one
- * sharing its bar is copied into that bar, which is then marked. Nothing else moves.
- */
 export function duplicateChord(section: SheetSection, index: number): SheetSection {
   const place = placeOf(section, index)
   const bar = place ? section.bars[place.bar] : undefined
@@ -273,14 +230,12 @@ export function duplicateChord(section: SheetSection, index: number): SheetSecti
   })
 }
 
-/** A chord deleted: its bar goes with it when it was alone there; nothing else moves. */
 export function removeChord(section: SheetSection, index: number): SheetSection {
   const place = placeOf(section, index)
   if (!place) return section
   return changedBar(section, place.bar, (chords) => chords.filter((_, i) => i !== place.at))
 }
 
-/** A chord taken out of a section, and the section without it. */
 function takeChord(
   section: SheetSection,
   index: number,
@@ -292,11 +247,6 @@ function takeChord(
   return { chord, alone: bar.chords.length === 1, rest: removeChord(section, index) }
 }
 
-/**
- * A chord put down before chord `to` (past the last: at the end), keeping its own length: a chord
- * that was alone in its bar lands as a bar of its own, before the bar of chord `to`; one that shared
- * a bar lands in that bar, which is marked if it no longer adds up.
- */
 function putChord(
   section: SheetSection,
   to: number,
@@ -320,15 +270,12 @@ function putChord(
   })
 }
 
-/** A chord moved to another place in its section, with its own length; nothing else is retimed. */
 export function moveChord(section: SheetSection, from: number, to: number): SheetSection {
   const taken = takeChord(section, from)
   if (!taken || from === to) return section
-  // The chord lands at index `to` of the result: before what then stands there.
   return putChord(taken.rest, to, taken)
 }
 
-/** The sheet with section `index` in place of its own. */
 export const withSection = (
   sheet: ChordSheet,
   index: number,
@@ -338,10 +285,6 @@ export const withSection = (
   sections: sheet.sections.map((section, i) => (i === index ? change(section) : section)),
 })
 
-/**
- * Every section given a new progression in the sheet's key, as long as it was (4 bars where it was
- * empty), one triad a bar: the Chord player's Random.
- */
 export const randomSheet = (sheet: ChordSheet, random: () => number): ChordSheet => ({
   ...sheet,
   sections: sheet.sections.map((section) => ({
@@ -354,13 +297,11 @@ export const randomSheet = (sheet: ChordSheet, random: () => number): ChordSheet
   })),
 })
 
-/** A Verse after the last section; none past 12. */
 export const addSection = (sheet: ChordSheet, kind: SectionKind = 'verse'): ChordSheet =>
   sheet.sections.length >= MOST_SECTIONS
     ? sheet
     : { ...sheet, sections: [...sheet.sections, emptySection(kind)] }
 
-/** A section's copy after it; none past 12. */
 export function duplicateSection(sheet: ChordSheet, index: number): ChordSheet {
   const section = sheet.sections[index]
   if (!section || sheet.sections.length >= MOST_SECTIONS) return sheet
@@ -369,13 +310,11 @@ export function duplicateSection(sheet: ChordSheet, index: number): ChordSheet {
   return { ...sheet, sections }
 }
 
-/** A section deleted; the last one left is emptied instead, a sheet always having one. */
 export function removeSection(sheet: ChordSheet, index: number): ChordSheet {
   if (sheet.sections.length === 1) return { ...sheet, sections: [emptySection()] }
   return { ...sheet, sections: sheet.sections.filter((_, i) => i !== index) }
 }
 
-/** A section moved to another place among them. */
 export function moveSection(sheet: ChordSheet, from: number, to: number): ChordSheet {
   const sections = [...sheet.sections]
   const [moved] = sections.splice(from, 1)
@@ -384,13 +323,11 @@ export function moveSection(sheet: ChordSheet, from: number, to: number): ChordS
   return { ...sheet, sections }
 }
 
-/** A box's place: its section and its index there. */
 export interface ChordPlace {
   readonly section: number
   readonly index: number
 }
 
-/** A chord dragged into another section, an empty one too, before chord `to.index` or at its end: it keeps its own length, and neither section is retimed. */
 export function moveChordAcross(sheet: ChordSheet, from: ChordPlace, to: ChordPlace): ChordSheet {
   if (from.section === to.section)
     return withSection(sheet, from.section, (s) => moveChord(s, from.index, to.index))
@@ -401,7 +338,6 @@ export function moveChordAcross(sheet: ChordSheet, from: ChordPlace, to: ChordPl
   return withSection(out, to.section, (s) => putChord(s, to.index, taken))
 }
 
-/** Every chord of a section changed alike, the bars kept. */
 export const eachChord = (
   section: SheetSection,
   change: (chord: SheetChord) => SheetChord,
@@ -410,7 +346,6 @@ export const eachChord = (
   bars: section.bars.map((bar) => ({ chords: bar.chords.map(change) })),
 })
 
-/** The time signature changed: a chord of whole bars stays as many whole bars; another keeps its beats. */
 export function relayMeter(sheet: ChordSheet, meter: SheetMeter): ChordSheet {
   const from = beatsPerBar(sheet.meter)
   const to = beatsPerBar(meter)
@@ -426,7 +361,6 @@ export function relayMeter(sheet: ChordSheet, meter: SheetMeter): ChordSheet {
   }
 }
 
-/** The sheet moved by `semitones`: its key and every chord, spelled in the key it lands in. */
 export function transposeSheet(sheet: ChordSheet, semitones: number): ChordSheet {
   if (semitones === 0) return sheet
   const key = transposedKey(sheet.key, semitones)
@@ -442,29 +376,23 @@ export function transposeSheet(sheet: ChordSheet, semitones: number): ChordSheet
   }
 }
 
-/** A chord as a bar plays it: from which beat of the bar, for how many, and which chord it is. */
 export interface PlayedChord {
   readonly chord: Chord
   readonly index: number
   readonly from: number
   readonly beats: number
 }
-/** A bar as played: its section, the repeat and its bar there, where it starts, its chords. */
 export interface PlayedBar {
   readonly section: number
   readonly repeat: number
   readonly bar: number
   readonly startTick: Tick
-  /** As long as its chords: a bar left longer or shorter by an edit plays as written. */
   readonly beats: number
   readonly chords: readonly PlayedChord[]
-  /** The first bar of a section, the first time round: where a style may strike a crash. */
   readonly sectionStart: boolean
-  /** The last bar of a section, the last time round: where a style plays its fill. */
   readonly fill: boolean
 }
 
-/** The sheet's bars in the order they play: each section its repeats, each bar as long as its chords. */
 export function playOrder(sheet: ChordSheet): PlayedBar[] {
   const played: PlayedBar[] = []
   let tick = 0
@@ -494,19 +422,13 @@ export function playOrder(sheet: ChordSheet): PlayedBar[] {
   return played
 }
 
-/** The sheet's bars as written: each section once, as a chart prints it. */
 export const writtenOrder = (sheet: ChordSheet): PlayedBar[] =>
   playOrder({ ...sheet, sections: sheet.sections.map((section) => ({ ...section, repeats: 1 })) })
 
-/**
- * A chart of the bars as played (`arrange`'s input), the sheet's play order unless given: each
- * section's each time round a section of it, four bars a line.
- */
 export function sheetToChart(
   sheet: ChordSheet,
   bars: readonly PlayedBar[] = playOrder(sheet),
 ): Chart {
-  // Each section's each time round, its bars in order.
   const rounds = new Map<string, ChartBar[]>()
   for (const bar of bars) {
     const round = `${bar.section}.${bar.repeat}`
@@ -523,10 +445,6 @@ export function sheetToChart(
   return { key: sheet.key, meter: sheet.meter, sections }
 }
 
-/**
- * Short bars side by side that fill the meter's bar exactly, joined into it: a part written in 2/4
- * under a 4/4 song is two of its bars to one of the sheet's, as a chart in one meter writes it.
- */
 function joinShort(bars: readonly WrittenBar[], perBar: number): WrittenBar[] {
   const joined: WrittenBar[] = []
   let run: SheetChord[] = []
@@ -547,21 +465,9 @@ function joinShort(bars: readonly WrittenBar[], perBar: number): WrittenBar[] {
   return joined
 }
 
-/** A first bar shorter than the meter's, before others: the pickup a song opens on. */
 const pickup = (bars: readonly { readonly beats: number }[], perBar: number): boolean =>
   bars.length > 1 && (bars[0]?.beats ?? perBar) < perBar
 
-/**
- * A written chart as a chord sheet, to be played and changed in the Chord player: each of its sections
- * one of the sheet's, of the kind given (`kinds`, by section, a Verse where none is), its bars as
- * written. A sheet counts whole beats, so each chord starts on the beat nearest where it is written
- * and lasts to the next one's: a push or a passing chord shorter than a beat (Voi cânta's `F@.5`) falls
- * to its neighbour, as a chord chart reads; a bar with no chord holds the chord before it. A song that
- * opens on a pickup starts at its first full bar and its short last bar is held whole, as a chart for
- * playing along writes it (iReal Pro's), so neither reads as a bar of the wrong length; short bars that
- * fill a bar together are joined (`joinShort`). Null for a
- * meter a sheet has not, or a chart with no chord.
- */
 export function chartToSheet(chart: Chart, kinds: readonly SectionKind[]): ChordSheet | null {
   const meter = SHEET_METERS.find((each) => each === chart.meter)
   if (!meter) return null

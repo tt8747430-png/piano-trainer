@@ -26,21 +26,13 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 
-// The technique courses' key lessons, one a key, each built from the kernel: its notes, signature,
-// fingerings and chords are the kernel's own, so every key's lesson is right by construction.
-
-/** A key's tonic as the app names keys (F♯ major, D♭ major, E♭ minor, G♯ minor), round the circle from C or A. */
 const circleTonics = (minor: boolean): SpelledNote[] =>
   CIRCLE_OF_FIFTHS.map((place) =>
     tonicSpelling(pitchClassOf(minor ? place.minor.tonic : place.major.tonic), minor),
   )
 
-/** The twelve major tonics, clockwise round the circle of fifths: C G D A E B F♯ D♭ A♭ E♭ B♭ F. */
 export const MAJOR_TONICS: readonly SpelledNote[] = circleTonics(false)
-/** The twelve minor tonics, clockwise round the circle: A E B F♯ C♯ G♯ E♭ B♭ F C G D. */
 export const MINOR_TONICS: readonly SpelledNote[] = circleTonics(true)
-
-// ── Names ────────────────────────────────────────────────────────────────────────────────────────
 
 const EN_SIGNS = { [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪' } as const
 const RU_LETTERS = { C: 'до', D: 'ре', E: 'ми', F: 'фа', G: 'соль', A: 'ля', B: 'си' } as const
@@ -53,16 +45,13 @@ const RU_SIGNS = {
 } as const
 const ID_SIGNS = { [-2]: '-double-flat', [-1]: '-flat', 0: '', 1: '-sharp', 2: '-double-sharp' }
 
-/** A note as English prose writes it: F♯, B♭. */
 export const enNote = (spelled: SpelledNote): string =>
   spelled.letter + EN_SIGNS[spelled.accidental]
-/** A note as Russian prose writes it: фа-диез, си-бемоль. */
 export const ruNote = (spelled: SpelledNote): string =>
   RU_LETTERS[spelled.letter] + RU_SIGNS[spelled.accidental]
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
 
-/** A key's name: English, and Russian in the three cases a lesson needs (соль мажор, соль мажора, в соль мажоре). */
 export function keyNames(key: Key) {
   const ru = ruNote(key.tonic)
   const mode = key.minor ? 'минор' : 'мажор'
@@ -74,7 +63,6 @@ export function keyNames(key: Key) {
   }
 }
 
-/** A lesson's id: `c-major`, `f-sharp-major`, `b-flat-minor`. */
 export const keyLessonId = (key: Key): string =>
   `${key.tonic.letter.toLowerCase()}${ID_SIGNS[key.tonic.accidental]}-${key.minor ? 'minor' : 'major'}`
 
@@ -86,7 +74,6 @@ const ruList = (items: readonly string[]): string =>
 const EN_NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven']
 const RU_NUMBERS = ['ноль', 'один', 'два', 'три', 'четыре', 'пять', 'шесть', 'семь']
 
-/** "two sharps", «два диеза»: a signature's count of its sign. */
 function countOfSigns(count: number, sharp: boolean): LocalText {
   const en = `${EN_NUMBERS[count]} ${sharp ? 'sharp' : 'flat'}${count === 1 ? '' : 's'}`
   const forms = sharp ? ['диез', 'диеза', 'диезов'] : ['бемоль', 'бемоля', 'бемолей']
@@ -96,12 +83,8 @@ function countOfSigns(count: number, sharp: boolean): LocalText {
 
 const RU_FINGERS = ['', 'первый', 'второй', 'третий', 'четвёртый', 'пятый']
 
-/** Fingers as a lesson writes them: 1-2-3-1-2-3-4-5. */
 export const fingerText = (fingers: readonly Finger[]): string => fingers.join('-')
 
-// ── The kernel's facts ───────────────────────────────────────────────────────────────────────────
-
-/** A scale's run from its tonic, one octave and the tonic above, with its keys from `octave`. */
 function run(tonic: SpelledNote, kind: ScaleKind, octave: number) {
   const shift = 12 * (octave - 4)
   return placeScale(tonic, kind).map((placed) => ({
@@ -110,7 +93,6 @@ function run(tonic: SpelledNote, kind: ScaleKind, octave: number) {
   }))
 }
 
-/** A scale's fingers from its tonic up, `octaves` octaves, as the kernel fingers it. */
 export function scaleFingers(
   tonic: SpelledNote,
   kind: ScaleKind,
@@ -124,10 +106,8 @@ export function scaleFingers(
   return runFingering(tonic, kind, 0, keys, hand, 'scale')
 }
 
-/** The tonic triad of a key: its three notes, spelled. */
 const triad = (key: Key) => spellChord(key.tonic, key.minor ? 'min' : 'maj')
 
-/** The triad's keys from its root in `octave`, up `octaves` octaves to the root on top. */
 function arpeggioKeys(key: Key, octave: number, octaves: number) {
   const tones = triad(key)
   const root = midiOf(key.tonic, octave)
@@ -138,7 +118,6 @@ function arpeggioKeys(key: Key, octave: number, octaves: number) {
   })
 }
 
-/** An arpeggio's fingers from its root up, `octaves` octaves, as the kernel fingers it. */
 export function arpeggioFingers(key: Key, hand: Hand, octaves = 2): Finger[] {
   return arpeggioFingering(
     arpeggioKeys(key, 3, octaves).map((placed) => placed.midi),
@@ -146,23 +125,18 @@ export function arpeggioFingers(key: Key, hand: Hand, octaves = 2): Finger[] {
   )
 }
 
-/** The notes a scale's or arpeggio's run gives a finger, by `which`, as note names. */
 const notesAt = (
   notes: readonly SpelledNote[],
   fingers: readonly Finger[],
   which: (finger: Finger, i: number) => boolean,
 ): SpelledNote[] => notes.filter((_, i) => which(fingers[i] ?? 1, i))
 
-/** A key's chord on numerals, as the kernel reads them: `V` in A minor is E. */
 export function chordsOn(numerals: string, key: Key): string[] {
   return (parseNumerals(numerals) ?? []).map((numeral) =>
     chordSymbol(numeralChord(numeral, key, 'triads')),
   )
 }
 
-// ── Blocks ───────────────────────────────────────────────────────────────────────────────────────
-
-/** A run up and back down in quarters, the last note a half: four bars of 4/4. */
 function runLine(notes: readonly { note: SpelledNote; midi: Midi }[]): string {
   const up = notes.map((placed) => writtenName(placed.midi, placed.note))
   const down = [...up].reverse().slice(1)
@@ -170,17 +144,14 @@ function runLine(notes: readonly { note: SpelledNote; midi: Midi }[]): string {
   return [...up, ...down, `${last}/2`].join(' ')
 }
 
-/** A run coming down from its top note in quarters: two bars of 4/4. */
 const downLine = (notes: readonly { note: SpelledNote; midi: Midi }[]): string =>
   [...notes]
     .reverse()
     .map((placed) => writtenName(placed.midi, placed.note))
     .join(' ')
 
-/** A chord symbol as prose writes it, as the sheet prints it: F♯m, not F#m. */
 const shown = (symbol: string | undefined): string => printedSymbol(symbol ?? '')
 
-/** An arpeggio up two octaves and back in 8ths, the last note a half: two bars of 4/4. */
 function arpeggioLine(notes: readonly { note: SpelledNote; midi: Midi }[]): string {
   const up = notes.map((placed) => `${writtenName(placed.midi, placed.note)}/8`)
   const down = [...up].reverse().slice(1)
@@ -188,14 +159,12 @@ function arpeggioLine(notes: readonly { note: SpelledNote; midi: Midi }[]): stri
   return [...up, ...down, last].join(' ')
 }
 
-/** Where a hand plays a key's run: the right hand from octave 4, the left an octave or two lower. */
 const rhOctave = 4
 const lhOctave = (tonic: SpelledNote) => (pitchClassOf(tonic) <= 4 ? 3 : 2)
 
 const TRY_IT: LocalText = { en: 'Try it', ru: 'Попробуйте' }
 const PRIMARY: LocalText = { en: 'The primary chords', ru: 'Главные трезвучия' }
 
-/** The signature's section text: its count, its notes, and for a minor key its relative major. */
 function signatureText(key: Key): LocalText {
   const names = keyNames(key)
   const signs = signatureNotes(key)
@@ -227,7 +196,6 @@ function signatureText(key: Key): LocalText {
   }
 }
 
-/** The right hand's run in words: its fingers up, and where the thumb passes under. */
 function rightHandText(notes: readonly SpelledNote[], fingers: readonly Finger[]): LocalText {
   const under = notesAt(notes, fingers, (finger, i) => finger === 1 && i > 0)
   return {
@@ -236,7 +204,6 @@ function rightHandText(notes: readonly SpelledNote[], fingers: readonly Finger[]
   }
 }
 
-/** The left hand's run in words: its fingers up, and each finger that crosses over the thumb. */
 function leftHandText(notes: readonly SpelledNote[], fingers: readonly Finger[]): LocalText {
   const over = notes.flatMap((spelled, i) => {
     const finger = fingers[i]
@@ -262,7 +229,6 @@ function leftHandText(notes: readonly SpelledNote[], fingers: readonly Finger[])
   }
 }
 
-/** The notes both thumbs play at once in a two-octave run, an octave apart. */
 function thumbsTogether(tonic: SpelledNote, kind: ScaleKind): SpelledNote[] {
   const rh = scaleFingers(tonic, kind, 'rh', 2)
   const lh = scaleFingers(tonic, kind, 'lh', 2)
@@ -292,9 +258,6 @@ function togetherSteps(tonic: SpelledNote, kind: ScaleKind): LocalText[] {
 
 const say = (text: LocalText): LessonBlock => ({ kind: 'text', text })
 
-// ── Major and minor scales ───────────────────────────────────────────────────────────────────────
-
-/** A major key's lesson: its scale, signature, each hand's fingers, hands together, its chords, Try it. */
 export function majorScaleLesson(tonic: SpelledNote): Lesson {
   const key: Key = { tonic, minor: false }
   const names = keyNames(key)
@@ -434,7 +397,6 @@ const FORM_NAMES: Readonly<Record<MinorForm, LocalText>> = {
   melodic: { en: 'melodic', ru: 'мелодический' },
 }
 
-/** The forms whose fingers differ from natural minor's in a hand, with their fingers. */
 function otherFingerings(tonic: SpelledNote, hand: Hand): LocalText {
   const natural = fingerText(scaleFingers(tonic, 'natural', hand))
   const own = MINOR_FORMS.slice(1).filter(
@@ -462,7 +424,6 @@ function otherFingerings(tonic: SpelledNote, hand: Hand): LocalText {
   }
 }
 
-/** The raised notes of harmonic or melodic minor, as the kernel spells them. */
 function raised(tonic: SpelledNote, form: MinorForm): SpelledNote[] {
   const natural = run(tonic, 'natural', 4)
   return run(tonic, form, 4)
@@ -470,7 +431,6 @@ function raised(tonic: SpelledNote, form: MinorForm): SpelledNote[] {
     .map((placed) => placed.note)
 }
 
-/** A minor key's lesson: its three forms, signature, each hand's fingers, its chords, Try it. */
 export function minorScaleLesson(tonic: SpelledNote): Lesson {
   const key: Key = { tonic, minor: true }
   const names = keyNames(key)
@@ -647,15 +607,11 @@ export function minorScaleLesson(tonic: SpelledNote): Lesson {
 
 const joined = (a: LocalText, b: LocalText): LocalText => ({ en: a.en + b.en, ru: a.ru + b.ru })
 
-// ── Arpeggios ────────────────────────────────────────────────────────────────────────────────────
-
-/** An arpeggio's hand in words: its fingers up two octaves, the note the thumb plays, the crossing. */
 function arpeggioHandText(key: Key, hand: Hand): LocalText {
   const fingers = arpeggioFingers(key, hand)
   const notes = arpeggioKeys(key, 3, 2).map((placed) => placed.note)
   const thumb = notes[fingers.indexOf(1)] ?? key.tonic
   const after = fingers[fingers.indexOf(1) + 1] ?? 2
-  // The outer note on the thumb's tone takes 5: the top one in the right hand, the bottom in the left.
   const outer = hand === 'rh' ? fingers.at(-1) : fingers[0]
   const fifth = outer === 5
   if (hand === 'rh') {
@@ -675,7 +631,6 @@ function arpeggioHandText(key: Key, hand: Hand): LocalText {
   }
 }
 
-/** A key's arpeggio lesson: its triad, the two-octave run in each hand, its inversions, Try it. */
 export function arpeggioLesson(key: Key): Lesson {
   const names = keyNames(key)
   const tones = triad(key)

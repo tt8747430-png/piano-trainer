@@ -17,13 +17,11 @@ import {
 import { Dropdown, Labelled, NotePicker, Segmented } from '@/shared/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
-/** The arpeggio types by feel's families: triads, then 7ths. */
 const ARPEGGIO_GROUPS = [
   { family: 'tri', qualities: ARPEGGIO_QUALITIES.filter((q) => chordFamily(q) === 'tri') },
   { family: 'sev', qualities: ARPEGGIO_QUALITIES.filter((q) => chordFamily(q) !== 'tri') },
 ] as const
 
-/** What an exercise plays on, where its rule takes it: its root or key, scale, chord, Start on, major or minor. */
 export function ExerciseMusicFields({
   exercise,
   choice,

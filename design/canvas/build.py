@@ -1,6 +1,4 @@
-# R41: every Songs and Practice page refactored to its own reference, in the calm language. Run: python3 -I build.py
 import json, re, subprocess, sys
-# the Player pair first, from its one base (player/base), so every later pass patches the R74 Player
 subprocess.run([sys.executable, '/home/user/piano-trainer/design/canvas/player/versions.py'], check=True)
 exec(open('/home/user/piano-trainer/design/canvas/kit.py').read())
 exec(open('/home/user/piano-trainer/design/canvas/lib.py').read())
@@ -41,6 +39,5 @@ exec(open('/home/user/piano-trainer/design/canvas/laptop_links.py').read())
 exec(open("/home/user/piano-trainer/design/canvas/tips.py").read())
 exec(open('/home/user/piano-trainer/design/canvas/scrim.py').read())
 exec(open('/home/user/piano-trainer/design/canvas/motion.py').read())
-# a later generator never takes a kit name (checks/README.md, shadow.py)
 import subprocess as _sp; _sh = _sp.run(['python3', '/home/user/piano-trainer/design/canvas/checks/shadow.py'], capture_output=True, text=True)
 print(_sh.stdout.strip() or 'no kit name shadowed')

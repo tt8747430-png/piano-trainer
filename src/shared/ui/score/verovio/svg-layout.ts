@@ -7,15 +7,6 @@ import { labelsOf } from './svg-labels'
 import { signsOf } from './svg-signs'
 import { syllablesOf } from './svg-syllables'
 
-/**
- * Where everything stands on a line Verovio engraved (ADR 0087), in CSS px, read from the SVG's own
- * coordinates, not the page's layout, so it reads the same anywhere (a test's DOM too): each measure
- * (`m-<index>`, its first staff's lines), each staff drawn (`staves`, top down) from its lines in the
- * first measure, each onset from its notes' and rests' heads (`n-`, `r-` and the hidden `h-<staff>-<tick>`),
- * each head's box with its chord's column (`headsOf`, ADR 0096), each clef, key and time signature
- * printed (`signsOf`, ADR 0114), the staves' names at a first line's head (`labelsOf`) and each
- * syllable printed under its note (`syllablesOf`, ADR 0096).
- */
 export function layoutOf(
   svg: SVGSVGElement,
   measures: readonly { readonly startTick: Tick; readonly ticks: Tick }[],
@@ -32,7 +23,6 @@ export function layoutOf(
   const x = (units: number) => (mx + units) * k
   const y = (units: number) => (my + units) * k
 
-  /** A staff group's five lines: their x from and to, and the top and bottom lines' y. */
   const linesOf = (staff: Element | undefined) => {
     const paths = [...(staff?.children ?? [])].filter((child) => child.tagName === 'path')
     const first = numbers(paths[0]?.getAttribute('d') ?? null)
@@ -56,7 +46,6 @@ export function layoutOf(
     onsets.set(tick, Math.min(onsets.get(tick) ?? Infinity, x(at)))
   }
 
-  // A measure drawn stands for itself and the bars after it not drawn: a multi-bar rest's (ADR 0087).
   const drawnAt = measures.map((_, index) => svg.querySelector(`#m-${index}`))
   const shareOf = (index: number) => {
     let first = index

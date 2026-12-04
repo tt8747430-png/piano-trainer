@@ -9,7 +9,6 @@ import { LOCALES, useKeyName, useLocale } from '@/shared/i18n'
 import { usePageWords } from '@/widgets/practice-pages'
 import { indexEntries, type IndexEntry, type IndexNames } from './index-entries'
 
-/** The names the interface gives what content does not name itself, in the learner's language. */
 export function useIndexNames(): IndexNames {
   const { t, i18n } = useTranslation(['music', 'songs'])
   const page = usePageWords()
@@ -27,11 +26,6 @@ export function useIndexNames(): IndexNames {
   )
 }
 
-/**
- * The index as this learner has it: every song in their version and their own (those archived said
- * so), the library's folders, every pattern of their book, their own lessons and courses, in their
- * language.
- */
 export function useIndex(names: IndexNames): IndexEntry[] {
   const locale = useLocale()
   const repertoire = useRepertoire()

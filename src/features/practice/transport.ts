@@ -17,44 +17,25 @@ import {
 } from '@/shared/lib/schedule'
 import { mixGain, partGain, type Mix } from './mix'
 
-/** How often the transport looks at the audio clock. */
 const FOLLOW_INTERVAL_MS = 25
 
-/** Listen's transport as it runs. */
 export interface Transport {
   stop(): void
-  /**
-   * The tick its music sounds at `time` on the audio clock, between the beat groups: what the
-   * playhead follows (ADR 0096). Null before the music starts.
-   */
   tickAt(time: number): Tick | null
 }
 
-/** What the transport tells as it runs. */
 interface TransportEvents {
-  /** The beat group sounding, each time it changes. */
   readonly reach: (beatGroup: number) => void
-  /** Each pass's tempo as it starts. */
   readonly tempo: (tempo: number) => void
-  /** The count-in's beats left as each sounds, its bar counted down; null once the music starts. */
   readonly count: (left: number | null) => void
-  /** Its passes all played, where it plays so many. */
   readonly end: () => void
 }
 
-/** What plays along with the music, and how loud. */
 interface Along {
-  /** The piece's recording, played with every pass in the key played; null for none. */
   readonly recording: RecordingAlong | null
-  /** How loud each part plays (ADR 0105), read as each sounds: a change is heard from then on. */
   readonly mix: () => Mix
 }
 
-/**
- * Listen's transport: plays the loop's passes on the audio clock, and the piece's recording with
- * every pass when it plays one, each part as loud as the mix says as it sounds, and reports each beat
- * group as it sounds, each pass's tempo as it starts, and its count-in's beats as they are counted.
- */
 export function startTransport(
   audio: AudioOutput,
   performance: Performance,

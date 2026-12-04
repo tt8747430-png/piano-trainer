@@ -8,7 +8,6 @@ import { chordNear } from './chords-from'
 
 const B = TICKS_PER_BEAT
 
-/** A song of 4/4 bars in C, played as the Player plays it, the repeats taken. */
 function song(...lines: string[]): Performance {
   const piece: ChartPiece = {
     id: 'my-1',

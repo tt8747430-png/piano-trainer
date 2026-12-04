@@ -4,28 +4,17 @@ import { cn } from '@/shared/lib'
 import { CheckMark, OpensMark, Sheet, SheetContent, SheetTrigger } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** One choice of a list sheet: its value, its name, and what it is on C where it shows (Cm7, m3). */
 interface ListOption {
   readonly value: string
   readonly label: string
-  /** An example in the musician's notation, printed at the row's end. */
   readonly example?: string
 }
 
-/** A list sheet's group: its heading (none for a list of one group) and its choices. */
 interface ListGroup {
   readonly label?: string
   readonly options: readonly ListOption[]
 }
 
-/**
- * A list a drill asks from, as a row of its setup: its name and how many of all are included,
- * opening a sheet that says what is included and why (R32): a summary first ("8 of 27 included ·
- * Recommended set", or "· Custom selection" once changed), with Select all, Clear and Restore
- * recommended; then each group with its count and All or None; each row a check box at its start, its
- * name, and an example at its end (Cm7, m3 · 3 semitones). The last one included stays included: a
- * run always asks something.
- */
 export function ListSheetRow({
   label,
   groups,
@@ -36,7 +25,6 @@ export function ListSheetRow({
   label: string
   groups: readonly ListGroup[]
   value: readonly string[]
-  /** What the drill asks before the learner changes it. */
   recommended: readonly string[]
   onChange: (value: string[]) => void
 }) {
@@ -45,7 +33,6 @@ export function ListSheetRow({
   const all = groups.flatMap((group) => group.options.map((option) => option.value))
   const chosen = new Set(value)
   const write = (next: ReadonlySet<string>) => {
-    // At least one stays: Clear leaves the first of the list.
     const kept = all.filter((option) => next.has(option))
     onChange(kept.length > 0 ? kept : all.slice(0, 1))
   }
@@ -65,7 +52,6 @@ export function ListSheetRow({
   const isRecommended =
     recommended.length === chosen.size && recommended.every((option) => chosen.has(option))
   return (
-    // Its own box in a list of rows: the list's hairline is drawn under it, the button's hover inside.
     <div>
       <Sheet at={{}}>
         <SheetTrigger

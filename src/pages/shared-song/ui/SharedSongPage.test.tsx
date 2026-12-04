@@ -6,7 +6,6 @@ import { untranslated } from '@/app/testing/untranslated'
 import type { SharedSong } from '@/entities/piece'
 import { songLinkData } from '@/features/share-song'
 
-/** A song's link text, which a song this short always has. */
 async function linkOf(song: Parameters<typeof songLinkData>[0]): Promise<string> {
   const data = await songLinkData(song)
   if (data === null) throw new Error('no link')
@@ -30,7 +29,6 @@ describe('A shared song', () => {
     const data = await linkOf(SONG)
     const { router, piecesStore } = await renderApp(`/songs/shared?song=${data}`)
     expect(await screen.findByRole('heading', { level: 1, name: 'Morning' })).toBeInTheDocument()
-    // Its facts in one line over its chart: its key, time and tempo.
     expect(screen.getByText(/· 3\/4 ·/)).toHaveTextContent('G major · 3/4 · 84 BPM')
     expect(screen.getByRole('button', { name: /^Bar 1: G$/ })).toBeInTheDocument()
     expect(piecesStore.getState().songs).toEqual([])

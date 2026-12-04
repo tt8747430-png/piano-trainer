@@ -40,34 +40,20 @@ import {
   type Metronome,
 } from './ScoreBand'
 
-/** A row of ☰ that is the screen's own: its page (Versions, Instruments, Layout), or an act. */
 export interface PhonePlace {
   readonly key: string
   readonly icon: LucideIcon
   readonly label: string
   readonly value?: string | undefined
-  /** Its page's body; none where the row acts (`onSelect`). */
   readonly page?: ReactNode
   readonly onSelect?: () => void
-  /** The loss (Discard changes), in the warning colour. */
   readonly destructive?: boolean
 }
 
-/** The band's own pages, and the screen's by their key. */
 type OwnPage = 'view' | 'options' | 'audio' | 'keys' | 'transpose' | 'midi' | 'export'
 type Page = OwnPage | `place:${string}`
 const isOwn = (page: Page): page is OwnPage => !page.startsWith('place:')
 
-/**
- * The Player's and the editor's header on a phone, one in Practice and Edit (R74, PlayerApp's and
- * Editor's `PHBAND`; Flat's phone header): ←, View (its page: the views, the view's options, Parts),
- * the transport (Go to start, Play, Loop, Playback options), Piano keys, ☰. ☰ drops its panel (the
- * kit's PHMENU): the song's name and its save state, Practice | Edit, then the screen's places
- * (Versions; in Edit Instruments and Layout), Transpose, the screen's song rows (Credits), MIDI
- * keyboard, its more rows (Recordings, Version history), and after a hairline Share link, Export,
- * Print. Each opens its page over the screen (THINGPAGE), Back to ☰ where ☰ opened it; Playback
- * options opens from the transport's speaker: Audio, Metronome, Playback speed, then Practice's rows.
- */
 export function PhoneScoreBand({
   title,
   saveState,
@@ -90,12 +76,9 @@ export function PhoneScoreBand({
   menu,
 }: {
   title: string
-  /** Where the song is kept ("Saved on this device"), or where a draft stands, under its name in ☰. */
   saveState?: ReactNode
   playback: BandPlayback
-  /** Practice's own rows in Playback options (Mode, Hands), under Playback speed. */
   practiceRows?: ReactNode
-  /** Audio's page (Room, Volume), the first row of Playback options. */
   audio?: ReactNode
   transpose?: BandTranspose | undefined
   mode: 'practice' | 'edit'
@@ -104,19 +87,12 @@ export function PhoneScoreBand({
   waiting?: string | undefined
   keysShown: PianoKeysShown
   onKeysShown: (shown: PianoKeysShown) => void
-  /** The View page's body: the views, the view's options, Parts. */
   view: ReactNode
-  /** ☰'s first rows, the screen's places. */
   places?: readonly PhonePlace[]
-  /** ☰'s rows after Transpose (Credits). */
   songRows?: readonly PhonePlace[]
-  /** ☰'s rows after MIDI keyboard (Recordings, Version history). */
   moreRows?: readonly PhonePlace[]
-  /** The file's acts after a hairline: Share link, Export (its files), Print. */
   fileActs: readonly MenuItem[]
-  /** ☰'s last groups, each after a hairline: a draft's Publish… and Publishing history, then its loss. */
   lastRows?: readonly (readonly PhonePlace[])[]
-  /** ☰ held by the screen, so a layer it opened (Credits) can open it again on Back. */
   menu?: { readonly open: boolean; readonly onOpenChange: (open: boolean) => void } | undefined
 }) {
   const { t } = useTranslation(['player', 'common', 'songs'])
@@ -125,7 +101,6 @@ export function PhoneScoreBand({
   const menuOpen = menu ? menu.open : ownMenu
   const setMenuOpen = menu ? menu.onOpenChange : setOwnMenu
   const [page, setPage] = useState<Page | null>(null)
-  // Where Back goes from the page open: ☰ where ☰ opened it, Playback options from Audio.
   const [from, setFrom] = useState<'menu' | 'options' | null>(null)
   const { metronome, setMetronome } = useMetronome(playback)
   const open = (next: Page, came: 'menu' | 'options' | null) => {
@@ -345,17 +320,12 @@ export function PhoneScoreBand({
   )
 }
 
-/** The glyph each file act wears in ☰: a link for Share link, a line under Export's arrow, the printer. */
 const FILE_ICONS: Readonly<Record<string, LucideIcon>> = {
   share: Link,
   export: ArrowDownToLine,
   print: Printer,
 }
 
-/**
- * Practice | Edit at the top of ☰ (the kit's PHMODE; the owner: "not in the header but in the setting or
- * in the menu"): one segmented control the panel's width, each its glyph and word, the current white.
- */
 function PhoneModes({
   mode,
   waiting,

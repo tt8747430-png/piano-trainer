@@ -1,5 +1,4 @@
 export const quiz = {
-  // Practice's trainers, each named as a thing practised, never an order.
   trainers: {
     chords: 'Chords',
     intervals: 'Intervals',
@@ -13,7 +12,6 @@ export const quiz = {
     'key-degrees': 'Key degrees',
     'chord-role': 'Chord roles',
   },
-  /** How each trainer asks, in a sentence: the ⓘ in its setup's bar. */
   how: {
     chords: {
       flashcards: 'A chord is shown by its name, keys or staff. Reveal it to see the rest.',
@@ -43,7 +41,6 @@ export const quiz = {
     'key-degrees': 'A key is named. Play its degrees from I to VII.',
     'chord-role': 'A key’s tonic and then a chord are played. Choose the chord’s numeral.',
   },
-  // A drill: the four ways Chords and Intervals ask the same things.
   drill: {
     label: 'Drill',
     flashcards: 'Flashcards',
@@ -51,9 +48,7 @@ export const quiz = {
     entry: 'Play it',
     ear: 'By ear',
   },
-  // What a flashcard shows; the rest is revealed.
   show: { label: 'Shown', name: 'Name', keys: 'Keys', staff: 'Staff' },
-  // A trainer's setup.
   setup: { options: 'Options', timing: 'Timing', start: 'Start' },
   timing: {
     limit: 'Time limit',
@@ -63,7 +58,6 @@ export const quiz = {
     autoNextInfo:
       'After a correct answer or a revealed card, the next question follows without a tap.',
   },
-  /** What each trainer asks, a line under its name. */
   about: {
     chords: 'Cards, a quiz, on the keys or by ear',
     intervals: 'Cards, a quiz, on the keys or by ear',
@@ -99,7 +93,6 @@ export const quiz = {
     playCadenceBefore: '{{cadence}} cadence in {{key}}: play the chord before the last',
     playCadenceLast: '{{cadence}} cadence in {{key}}: play the last chord',
   },
-  // The cadences, as answers and in prompts.
   cadence: {
     authentic: 'Authentic',
     perfect: 'Perfect authentic',
@@ -109,10 +102,8 @@ export const quiz = {
     deceptive: 'Deceptive',
     phrygian: 'Phrygian half',
   },
-  // A key signature's count, as an answer.
   signature: { none: 'None', sharps: '{{count}} ♯', flats: '{{count}} ♭' },
   degrees: 'Degrees',
-  // A round's shortcuts, as the sheet lists them.
   shortcuts: {
     group: 'Quiz',
     act: 'Check, then the next round',
@@ -123,7 +114,6 @@ export const quiz = {
   playAgain: 'Play again',
   answers: 'Answers',
   check: 'Check',
-  // Under Check while no key is chosen: what it waits for.
   checkHint: 'Choose the keys on the on-screen piano, then Check.',
   clear: 'Clear',
   showAnswer: 'Show answer',
@@ -133,15 +123,11 @@ export const quiz = {
   done: 'Done',
   right: 'Right',
   itWas: 'Not quite: it’s {{answer}}',
-  // An answer shown unanswered: its time ran out, or the learner asked.
   itIs: 'The answer: {{answer}}',
-  // An interval as an answer names its notes.
   intervalAnswer: '{{interval}}, {{low}} up to {{high}}',
-  // A choice round's answers once one is chosen, for a screen reader.
   theAnswer: 'The answer',
   yourAnswer: 'Your answer',
   wrongBass: 'Not quite: it’s {{answer}}, with {{bass}} lowest',
-  // A trainer's screen: its level, rounds and settings.
   level: 'Level',
   custom: 'Custom',
   rounds: { label: 'Rounds', untilStopped: 'Until stopped' },
@@ -162,7 +148,6 @@ export const quiz = {
     cards: 'Cards',
     review: 'What to review',
     reviewMissed: 'Review the missed ones',
-    // Where a missed item opens: its row's second line.
     opens: {
       chords: 'Open in Chords',
       intervals: 'Open in Intervals',
@@ -170,7 +155,6 @@ export const quiz = {
       progressions: 'Open in Progressions',
     },
   },
-  // Custom's choices.
   choice: {
     chords: 'Chord qualities',
     keys: 'Keys',
@@ -186,7 +170,6 @@ export const quiz = {
     from: 'Lowest note',
     to: 'Highest note',
     accidentals: 'Accidentals',
-    // A selection sheet's summary (R32): how many are asked, and where the selection comes from.
     included: '{{count}} of {{total}} included',
     recommended: 'Recommended set',
     custom: 'Custom selection',
@@ -204,7 +187,6 @@ export const quiz = {
   },
   ways: { up: 'Up', down: 'Down', together: 'Together' },
   intervalGroups: { simple: 'Within the octave', compound: 'Past the octave' },
-  // Each ladder's levels.
   levels: {
     chords: {
       'c-main': 'The main chords of C',
@@ -297,7 +279,6 @@ export const quiz = {
       all: 'All, major and minor',
     },
   },
-  // The Check.
   checkTitle: 'Check: {{title}}',
   progress: 'Round {{n}} of {{total}}',
   score: '{{correct}} of {{total}}',
@@ -309,12 +290,9 @@ export const quiz = {
   again: 'Again',
   openChords: 'Open in Chords',
   openScales: 'Open in Scales',
-  // A chord to build: its notes, shown once asked.
   hint: 'Hint',
   hintNotes: 'Its notes: {{notes}}',
-  // How a run stands, beside its round.
   tally: { right: '{{count}} right', wrong: '{{count}} wrong', run: 'Run {{count}}' },
-  // Why a round's answer is its answer, said once it is answered.
   why: {
     chord: '{{notes}} is the {{quality}} on {{root}}: {{formula}}',
     inversion: '{{notes}} is the {{quality}} on {{root}}; in {{position}}, {{bass}} is lowest',
@@ -323,7 +301,6 @@ export const quiz = {
     interval_other:
       '{{interval}}: {{low}} up to {{high}} spans {{number}} letter names and {{count}} semitones',
     scale: '{{scale}}: {{notes}}, in steps {{steps}}',
-    // A scale's steps: a half step, a whole step, a step and a half, two whole steps.
     step: { '1': 'H', '2': 'W', '3': 'W+H', '4': '2W' },
     note: 'In the {{clef}} clef, {{note}} is written {{place}}',
     clef: { treble: 'treble', bass: 'bass' },

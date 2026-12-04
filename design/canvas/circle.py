@@ -1,18 +1,10 @@
-# R67: the Circle of fifths in the Practice pages' language (loop, 2026-11-14). Run from build.py after r66 (it
-# replaces the CircleOfFifths boards practice_pages.py writes). The bar of glass buttons (Back · Circle of fifths), no
-# gear and no ⓘ; the wheel large, majors outside and their relative minors inside, the key chosen and its neighbours
-# lit, the key's name and signature in its centre; one floating bar: Play the chords (honey) · Scales (the key in Scales and keys).
 _src67 = open('/home/user/piano-trainer/design/canvas/practice_pages.py').read()
 exec(_src67[_src67.index('CIRCLE = lambda w:'):_src67.index('CO_SET = ')].replace('CIRCLE = ', 'CIRCLE67 = ', 1).replace('DIA = ', 'DIA67 = ', 1))
 CO67 = CO.replace("modeSeg: seg(", "playing: !!st.playing, notPlaying: !st.playing, togglePlay: () => set({ playing: !st.playing }), relL: 'E minor', modeSeg: seg(")
 assert CO67 != CO, 'Circle return not found'
-# the wheel already lights the key's relative minor and its chords: the line names only the signature
 CO67 = CO67.replace("sub: SIGN[sel] + ' · relative ' + MIN[sel].replace('m', '') + ' minor'", 'sub: SIGN[sel]')
 assert 'relative' not in CO67.split('sub:')[1][:40], 'Circle sub not found'
 TOP67 = TOP60.replace('Scales and keys</span>', 'Circle of fifths</span>').replace(ROUND60("Piano", KEYSI, "openKeys"), '').replace(ROUND60("Settings", COG, "openSet"), '')
-# One focus (owner, 2026-11-16: "the same thing explained in two places"; "the page has one focus"): the key's name and
-# signature stand in the wheel's empty centre; the line "relative E minor" and the seven chord tiles went, since the
-# wheel lights the relative minor and the key's chords, and Scales and keys holds the chords with their keys drawn.
 WHEEL67 = lambda w, big: (f'<div style="position: relative; flex: none">{CIRCLE67(w)}<div aria-live="polite" style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; pointer-events: none; text-align: center">'
     f'<span style="font-family: {SERIF}; font-size: {big}px; font-weight: 700; line-height: 1.05; letter-spacing: -0.01em; color: {INK}; max-width: {round(w * 0.27)}px">{{{{name}}}}</span>'
     f'<span style="font-size: {13 if big < 30 else 15}px; color: {SOFT}">{{{{sub}}}}</span></div></div>')

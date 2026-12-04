@@ -1,6 +1,5 @@
 import { Check } from 'lucide-react'
 
-/** Learned, on a row: a small disc in the learned paint with a check, named for a screen reader. */
 export function LearnedBadge({ label }: { label: string }) {
   return (
     <span

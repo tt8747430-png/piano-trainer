@@ -17,7 +17,6 @@ const meter = (text: string): Meter => {
   return read
 }
 
-/** The bar's clicks as `offset in beats:level`, for reading. */
 const shape = (text: string, subdivision: Parameters<typeof barClicks>[0]['subdivision']) =>
   barClicks({ meter: meter(text), levels: null, subdivision, secondsPerBeat: 1 }).map(
     (click) => `${Number(click.at.toFixed(3))}:${click.level}`,

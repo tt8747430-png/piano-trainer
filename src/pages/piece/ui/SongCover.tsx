@@ -7,11 +7,6 @@ import { Button } from '@/shared/ui/primitives/button'
 import { PieceCover, PieceMark } from '@/widgets/piece-cover'
 import { Picker } from './PropertyPicker'
 
-/**
- * A song's cover at the head of its Settings (R32-C), the library's tile at 64: a tap on it changes its picture and paint (a popover on a laptop, a
- * sheet on a phone), each kept as it is chosen, Remove cover putting its opening bars back (R34). Its
- * Favourite is the page's bar's, never over the cover (R34, D5). A study is in no library: no picker.
- */
 export function SongCoverPicker({ piece, className }: { piece: Piece; className?: string }) {
   const { t } = useTranslation('piece')
   const store = useLibraryStoreApi()
@@ -29,7 +24,6 @@ export function SongCoverPicker({ piece, className }: { piece: Piece; className?
             title={t('changeCover')}
             className="block rounded-thumb transition-transform duration-200 ease-out active:scale-[0.98] focus-visible:outline-offset-2 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-thumb"
           >
-            {/* The library's own tile, as every row wears it (THINGHEAD's COV, 64 with 10 corners). */}
             <PieceMark entry={piece} />
           </button>
         )}

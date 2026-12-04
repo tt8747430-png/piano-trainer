@@ -11,26 +11,21 @@ type User = ReturnType<typeof userEvent.setup>
 
 const notes = (sounds: readonly Sound[] = []) =>
   sounds.flatMap((sound) => (sound.kind === 'note' ? [sound.midi] : []))
-/** The scale named, its Tonic and Scale pickers its heading. */
 const named = (name: string) => screen.findByRole('heading', { level: 2, name })
-/** A section of the page by its heading. */
 const section = (name: string | RegExp) =>
   screen.getByRole('heading', { level: 3, name }).closest('section') ?? document.body
 
-/** Opens the page's settings off its gear. */
 async function openSettings(user: User) {
   await user.click(screen.getByRole('button', { name: 'Scale settings' }))
   return screen.findByRole('dialog', { name: 'Scale settings' })
 }
 
-/** Opens a row of Scale settings and chooses one of its options. */
 async function pickRow(user: User, label: string, option: string) {
   await user.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }))
   const list = await screen.findByRole('listbox', { name: label })
   await user.click(within(list).getByRole('option', { name: option }))
 }
 
-/** A settings row's options, read, then closed. */
 async function rowOptions(user: User, label: string) {
   await user.click(screen.getByRole('button', { name: new RegExp(`^${label}`) }))
   const list = await screen.findByRole('listbox', { name: label })
@@ -44,7 +39,6 @@ async function rowOptions(user: User, label: string) {
 describe('Practice → Scales and keys', () => {
   it('reads its heading as the scale’s name, two pickers Tonic and Scale, and nothing called Root (R29-P8)', async () => {
     await renderApp('/practice/scales?root=B&kind=natural')
-    // A major or minor scale is named as its key.
     const heading = await named('B minor')
     expect(within(heading).getByRole('button', { name: 'B, Tonic' })).toBeInTheDocument()
     expect(within(heading).getByRole('button', { name: /, Scale$/ })).toBeInTheDocument()
@@ -135,7 +129,6 @@ describe('Practice → Scales and keys', () => {
     act(() => audio.setNow(start + 0.05))
     expect(c4).toHaveAttribute('data-down')
     expect(d4).not.toHaveAttribute('data-down')
-    // An eighth at 72 BPM later, the run has moved on to D.
     act(() => audio.setNow(start + 0.45))
     expect(d4).toHaveAttribute('data-down')
     expect(c4).not.toHaveAttribute('data-down')
@@ -160,13 +153,11 @@ describe('Practice → Scales and keys', () => {
     ).toEqual(['Up and down', 'Up', 'Down', '1 octave', '2 octaves', '3 octaves', '4 octaves'])
     await user.click(screen.getByRole('menuitemcheckbox', { name: '2 octaves' }))
     expect(router.state.location.search).toMatchObject({ octaves: 2 })
-    // A tick keeps the menu open, for the direction to be ticked too.
     await user.click(screen.getByRole('menuitemcheckbox', { name: 'Up' }))
     await user.keyboard('{Escape}')
     expect(router.state.location.search).toMatchObject({ octaves: 2, direction: 'up' })
     await user.click(screen.getByRole('button', { name: 'Play scale' }))
     const run = notes(audio.played.at(-1)?.sounds)
-    // The right hand, two octaves up and no way back: C4 to C6, each note higher than the last.
     expect(run[0]).toBe(60)
     expect(run.at(-1)).toBe(84)
     expect(run).toEqual([...run].sort((a, b) => a - b))

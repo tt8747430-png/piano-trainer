@@ -1,6 +1,3 @@
--- The drafts' rules, checked on the project (ADR 0116, round 6), in a transaction that is undone, reporting through
--- its closing error. Expected: learner_drafted=0 learner_published=0 editor_draft=1 published=Two versions=2
--- restored=One.
 do $$
 declare a uuid := '00000000-0000-0000-0000-0000000000a1';
         learner_drafted int := 0; learner_published int := 0; editor_draft int; published_title text;

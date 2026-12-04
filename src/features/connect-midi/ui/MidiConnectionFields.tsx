@@ -5,12 +5,6 @@ import { setMidi } from '@/features/set-preference'
 import { InfoTip, SettingsGroup, SwitchRow } from '@/shared/ui'
 import { useMidiInput } from '../use-midi-input'
 
-/**
- * The MIDI keyboard's group (the board's: plain switch rows), as the MIDI screen opens with it: MIDI input (the app hears the
- * keyboards), MIDI output (the app's music on the keyboard's speaker) and MIDI input plays sound.
- * Output and sound need input, and say so while greyed. Where the browser has no Web MIDI, or MIDI
- * was blocked, a line over them says so, its ⓘ how to put it right.
- */
 export function MidiConnectionFields() {
   const { t } = useTranslation('common')
   const store = useSettingsStoreApi()

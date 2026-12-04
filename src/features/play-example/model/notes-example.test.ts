@@ -31,7 +31,6 @@ describe('rows of a line', () => {
   })
 
   it('puts as many bars on a row as their notes fit, one bar at least', () => {
-    // Eight eighths, then two halves, then two halves: 8 · 2 · 2 notes.
     expect(rowsOf(line, 9)).toEqual([
       { from: 0, to: 1 },
       { from: 1, to: 3 },

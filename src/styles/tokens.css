@@ -1,14 +1,5 @@
-/*
- * Two layers (docs/CODE_STYLE.md §5): primitives (--p-*) hold raw values; semantic roles name what a
- * colour is for. Components use roles through Tailwind utilities, never primitives. The world
- * (DESIGN.md, ADR 0011) is a labelled picture book printed quietly: warm paper, a soft line
- * round every card and control, and seven paints faded to one even lightness, so any two sit
- * together; each has a pale wash (a key at rest, a place's tint) and a deep shade (its text and
- * icons). Colour fills one control per screen, the action; what is chosen is neutral.
- */
 :root {
   --p-white: #ffffff;
-  /* Grouped surfaces: the page a shade darker than the cards on it, so a card needs no heavy line. */
   --p-paper: #f7f3ee;
   --p-paper-card: #fefdfb;
   --p-sand-100: #eee9e2;
@@ -19,7 +10,6 @@
   --p-umber: #4b4038;
   --p-bed: #cbc2b9;
   --p-black-key: #332c28;
-  /* The paints, faded to one lightness: full, the wash of each, and the deep shade of some. */
   --p-brick: #e19e8c;
   --p-brick-deep: #9a4b3a;
   --p-yellow: #e8c67d;
@@ -34,7 +24,6 @@
   --p-sky-mist: #e0effa;
   --p-sky-mist-ink: #2a597f;
   --p-lilac: #b8a8d8;
-  /* Each paint solid under a white glyph, 3:1 against it (a row's tile, canvas 128). */
   --p-sand-tile: #b08a5b;
   --p-yellow-tile: #a8842f;
   --p-grass-tile: #5f8f62;
@@ -46,31 +35,25 @@
   --p-sand-wash: #f3d2c8;
   --p-sand-deep: #7d5b40;
   --p-teal: #82c2c1;
-  /* The one action: honey, the book's yellow a shade quieter. */
   --p-honey: #edc684;
   --p-honey-night: #d4b176;
   --p-honey-deep: #b07a2a;
   --p-honey-ink: #7a5418;
   --p-ochre: #a8742a;
-  /* The canvas's eyebrow: a small line naming where something is (Continue, Lesson 7 of 13). */
   --p-rust: #a8551f;
   --p-roll-amber: #f2b33d;
   --p-roll-blue: #8fb3d9;
   --p-rust-night: #e39a66;
-  /* A song's bars played through (canvas 125's bar map). */
   --p-copper: #c26a2e;
   --p-copper-night: #d98a52;
-  /* A day practised on the streak's calendar (the board's CAL). */
   --p-ember: #e8b48f;
   --p-ember-night: #7a4e33;
-  /* A badge's medal, the metal of its tier (the board's MEDC): the same by day and by night. */
   --p-medal-bronze: #c98b5a;
   --p-medal-silver: #a9a39b;
   --p-medal-gold: #d9a93e;
   --p-medal-platinum: #8fb3b8;
   --p-medal-none: #dad1c8;
   --p-crimson: #b3261e;
-  /* The shade cast by night: near black, warm. */
   --p-night-shade: #0a0705;
 
   --p-dusk-950: #191512;
@@ -107,31 +90,21 @@
   --card-foreground: var(--p-ink);
   --popover: var(--p-paper-card);
   --popover-foreground: var(--p-ink);
-  /* The one action: the only control whose fill is a colour, with the ink on it. */
   --primary: var(--p-honey);
   --primary-foreground: var(--p-ink);
-  /* A honey wash's edge: the Range strip's ring round the keys shown. */
   --honey-ring: var(--p-honey-deep);
-  /* A lesson's takeaway: a quiet honey fill under its words. The chosen among equals is `chosen-honey`. */
   --honey-wash: #fbf1dd;
-  /* A bar's slips, none to three or more (Played through, canvas 122): sand, then warming to honey. */
   --slip-0: #e4ddd3;
   --slip-1: #f8d9c2;
   --slip-2: #f0a877;
   --slip-3: var(--p-honey-deep);
-  /* Honey as ink: a mark that adds (the staff's +), the canvas's #7A5418. */
   --honey-ink: var(--p-honey-ink);
-  /* A full screen's band (R77, Flat's dark band): ink, its controls paper-white on it, their quiet
-     words at 72%, a ring at 55%. Only the Chord player's laptop band; never under a page's content. */
   --band: var(--p-ink);
   --on-band: var(--p-paper-card);
   --on-band-soft: rgb(254 253 251 / 0.72);
   --on-band-ring: rgb(254 253 251 / 0.55);
-  /* A bar's glyph while its act is on (Loop, the keys, ☰ open): the deep rust, the band's and the
-     phone header's one sign of on beside Play's honey. The rail's chosen place: a warm wash. */
   --bar-on: var(--p-rust);
   --rail-chosen: #eee2cf;
-  /* A toast's action (Undo): honey on the ink toast; by night the toast is light, so the deep honey. */
   --toast-action: var(--p-honey);
   --eyebrow: var(--p-rust);
   --played: var(--p-copper);
@@ -141,52 +114,26 @@
   --medal-gold: var(--p-medal-gold);
   --medal-platinum: var(--p-medal-platinum);
   --medal-none: var(--p-medal-none);
-  /* What dims the page under a sheet or a dialog (the board's BSHEET): warm ink, no blur. */
   --scrim: rgb(51 41 33 / 0.28);
-  /* The Circle of fifths' washes (canvas 182): the chosen key's neighbours outside, its relative and
-     its neighbours inside, honey lighter each step out. Drawn from the action and the card, so they
-     follow the theme; by Day within 2 of the board's #F6E7C8, #F3D9A8 and #FAF0DC. */
   --wheel-near: color-mix(in oklab, var(--primary) 43%, var(--card));
   --wheel-relative: color-mix(in oklab, var(--primary) 70%, var(--card));
   --wheel-near-inner: color-mix(in oklab, var(--primary) 26%, var(--card));
-  /* What is chosen: an item checked in umber, neutral, so colour keeps meaning something. */
   --selected: var(--p-ink);
   --selected-foreground: var(--p-paper-card);
   --secondary: var(--p-sky-mist);
   --secondary-foreground: var(--p-sky-mist-ink);
   --muted: var(--p-sand-100);
   --muted-foreground: var(--p-ink-soft);
-  /* The laptop sidebar's places (calm_kit's side rail): a place in a deeper soft ink, the current one in the
-     deepest ink, so the rail reads quieter than the page's own ink yet never as faint as a caption. */
   --nav-foreground: #4a433c;
   --nav-current-foreground: #1a1612;
-  /* The current place's wash in the sidebar (calm_kit's side rail, #EAE2D7): a step under the page's
-     chosen fill, so the rail's one current row reads without weighing on the page. */
   --nav-current: #eae2d7;
-  /*
-   * The one selected fill (R15): a segment, a chip, a tab, a place, a tool, a picker's cell. A step
-   * darker than the hover's muted sand, so hover never looks chosen; neutral, as the chosen is.
-   */
   --chosen: var(--p-line);
-  /*
-   * What the music plays now among choices that each show what they are (the Player's Pattern
-   * sheet, the board's #FBF1DD): a honey wash, its edge the honey ring. Drawn from the action and the
-   * card, so it follows the theme.
-   */
   --chosen-honey: color-mix(in oklab, var(--primary) 25%, var(--card));
-  /*
-   * A switch, the canvas's TOGGLE: the grass-deep track when on (every board's #44684A), the knob in
-   * the cards' paper over it; by Night the lighter sage, grass-deep being too dark on dark paper.
-   */
   --switch-on: var(--p-grass-deep);
   --switch-knob: var(--p-paper-card);
   --accent: var(--p-sand-100);
   --accent-foreground: var(--p-ink);
   --link: var(--p-sky-deep);
-  /*
-   * The book's paints in the chrome, naming places and kinds of step (never a chord tone, and never
-   * brick): each is its pale wash, with its deep shade on it for the icon (the on-colour).
-   */
   --paint-sand: var(--p-sand-wash);
   --paint-yellow: var(--p-yellow-wash);
   --paint-grass: var(--p-grass-wash);
@@ -197,57 +144,37 @@
   --on-paint-grass: var(--p-grass-deep);
   --on-paint-sky: var(--p-sky-deep);
   --on-paint-lilac: var(--p-lilac-deep);
-  /*
-   * A paint at full strength, ink on it: a progression's chip while its chord sounds (DESIGN.md,
-   * Harmony), as a mark's key is while it sounds. The same by night.
-   */
   --paint-full-sand: var(--p-sand);
   --paint-full-yellow: var(--p-yellow);
   --paint-full-grass: var(--p-grass);
   --paint-full-sky: var(--p-sky);
   --paint-full-lilac: var(--p-lilac);
-  /* A row's tile (canvas 128): the paint solid under a white glyph, 3:1 against it, both themes. */
   --paint-tile-sand: var(--p-sand-tile);
   --paint-tile-yellow: var(--p-yellow-tile);
   --paint-tile-grass: var(--p-grass-tile);
   --paint-tile-sky: var(--p-sky-tile);
   --paint-tile-lilac: var(--p-lilac-tile);
-  /* Learned, known, on, connected: the book's grass. */
   --learned: var(--p-grass-deep);
   --learned-foreground: var(--p-white);
   --attention: var(--p-ochre);
   --destructive: var(--p-crimson);
-  /* A favourite: the boards' red heart, filled; at rest a row's heart is faint. */
   --heart: #b84a3e;
   --heart-rest: #b4aaa0;
   --destructive-foreground: var(--p-white);
-  /* A notice that something was lost or not saved (AppLayers' Storage full): a crimson wash, its ink deep. */
   --alert: #f6deda;
   --alert-foreground: #5c1410;
-  /* The book's line: soft round a card, firm enough round a control to find it (3:1). */
   --border: var(--p-line);
   --input: var(--p-control);
   --hairline: var(--p-sand-100);
   --ring: var(--p-sky-deep);
-  /* A slider's thumb: white by day, near-white by night, on the muted track in both. */
   --thumb: var(--p-white);
-  /*
-   * What floats over the page (the floating buttons, the transport, a dial's chips): a surface a step
-   * off the page's (`--raised`) and a soft shade in layers, a contact shade under a wide, faint
-   * one. Three heights: resting second actions (1), the main action and the transport (2), a pointer
-   * over either (3). Ink by day; by night a deeper, stronger shade, since dark paper casts little.
-   */
   --raised: var(--p-paper-card);
-  /* The floating bars' glass: the card's paper at 86%, blurred over the page (the canvas's GLASS). */
   --glass: rgb(254 253 251 / 0.86);
-  /* The one primary that floats, tinted honey glass (the canvas's TINTGRP), its top edge lit. */
   --glass-honey: rgb(237 198 132 / 0.82);
   --glass-honey-lit: rgb(255 255 255 / 0.55);
   --shade: var(--p-ink);
   --shade-near: 12%;
   --shade-far: 14%;
-  /* What floats over the page (bars, the tab bar, the floating actions): a tight lift with no shade pooled
-     under it (the canvas's FLOAT; owner, 2026-11-19: "i dont like this dim under the floating actions"). */
   --elevation-float:
     0 1px 2px color-mix(in oklab, var(--shade) 10%, transparent),
     0 2px 6px -2px color-mix(in oklab, var(--shade) 10%, transparent);
@@ -258,36 +185,23 @@
     0 1px 3px color-mix(in oklab, var(--shade) var(--shade-near), transparent),
     0 6px 14px -4px color-mix(in oklab, var(--shade) var(--shade-far), transparent),
     0 14px 28px -8px color-mix(in oklab, var(--shade) var(--shade-far), transparent);
-  /* A control's moving part lifted off its track (a segmented control's thumb, a switch's knob, a
-     slider's handle, a loop grip, the chosen root): a near shade and a hairline, no pool under it. */
   --elevation-thumb:
     0 1px 3px color-mix(in oklab, var(--shade) 20%, transparent),
     0 0 0 0.5px color-mix(in oklab, var(--shade) 10%, transparent);
-  /* A phone's ☰ card over the page (the Chord player's menu, the board's FMENU): a faint ring and a long
-     shade dropped under it, so the card reads lifted off the page it covers. Not for a bar or a popover. */
   --elevation-menu:
     0 0 0 1px color-mix(in oklab, var(--shade) 6%, transparent),
     0 18px 48px -12px color-mix(in oklab, var(--shade) 38%, transparent);
-  /* A score's page lying on the desk on a phone (the PlayerApp board's article): a faint ring, a near
-     shade and a long soft one under it, so the paper reads as a sheet laid on the grey. Not for a card. */
   --elevation-page:
     0 0 0 1px color-mix(in oklab, var(--shade) 6%, transparent),
     0 2px 4px color-mix(in oklab, var(--shade) 6%, transparent),
     0 12px 32px -16px color-mix(in oklab, var(--shade) 28%, transparent);
-  /* A window over the page (the app Settings, a thing's Settings): a deep, soft shade, the board's
-     SETDLG and THINGWIN. */
   --elevation-window: 0 24px 64px color-mix(in oklab, var(--shade) 28%, transparent);
-  /* The room a window may take: the screen less 48 above and below. */
   --window-room: calc(100dvh - 6rem);
-  /* Every laptop window's one height, centred on the window as claude.ai's Settings: 720, less on a
-     short screen. A page inside scrolls; the window never grows or shrinks as its pages turn. */
   --window-height: min(45rem, var(--window-room));
   --elevation-3:
     0 2px 4px color-mix(in oklab, var(--shade) var(--shade-near), transparent),
     0 10px 20px -6px color-mix(in oklab, var(--shade) var(--shade-far), transparent),
     0 22px 40px -12px color-mix(in oklab, var(--shade) var(--shade-far), transparent);
-
-  /* Chord-tone roles: only on chord tones — keys, the legend, a chord chip. */
   --role-root: var(--p-brick);
   --role-3rd: var(--p-sky);
   --role-5th: var(--p-grass);
@@ -295,16 +209,8 @@
   --role-9th: var(--p-lilac);
   --role-11th: var(--p-sand);
   --role-13th: var(--p-teal);
-  /*
-   * A mark at rest: its paint mixed into the key's own paper, so by day and by night it is a tint of
-   * the key, never brighter than it. One strength for every mark, stepped up by night and under
-   * increased contrast.
-   */
   --mark-wash: 35%;
   --on-role: var(--p-ink);
-
-  /* The Player's hands; never in the explorers. */
-  /* A printed page (a song's cover, its first lines): paper and ink, the same by Night, as print is. */
   --print-paper: var(--p-paper-card);
   --print-ink: var(--p-ink);
   --print-soft: var(--p-umber);
@@ -314,31 +220,16 @@
   --hand-rh-wash: color-mix(in oklab, var(--p-brick) var(--mark-wash), var(--key-white));
   --hand-lh-wash: color-mix(in oklab, var(--p-lilac) var(--mark-wash), var(--key-white));
   --hand-staff-wash: color-mix(in oklab, var(--p-grass) var(--mark-wash), var(--key-white));
-  /* A sounding head on the staff (R35): its hand's colour, deep enough for a notehead on the page. */
   --hand-rh-ink: var(--p-brick-deep);
   --hand-lh-ink: var(--p-lilac-deep);
   --hand-staff-ink: var(--p-grass-deep);
-  /*
-   * A take's piano roll (the Takes and Take boards' PROLL): the notes above the split in amber, those
-   * under it in blue, so the two staves a take is written into read apart at a glance; only on a roll.
-   */
   --roll-upper: var(--p-roll-amber);
   --roll-lower: var(--p-roll-blue);
-
-  /*
-   * The keys: paper keys parted by a soft line, a warm black, on their bed. By
-   * night their paper softens, so the keys never glare in a dim hall.
-   */
   --key-white: var(--p-paper-card);
   --key-black: var(--p-black-key);
   --key-bed: var(--p-bed);
   --key-shade: color-mix(in oklab, var(--p-ink) 7%, transparent);
   --key-sheen: color-mix(in oklab, var(--p-white) 12%, transparent);
-  /*
-   * A real piano's keys (R33): the felt strip along their far end; light falling from the player's
-   * side, deepening under the felt; an ivory key's edges, one catching the light and one in shade; the
-   * shadow a key casts.
-   */
   --key-felt: #7c302c;
   --key-far: color-mix(in oklab, var(--p-ink) 16%, transparent);
   --key-near: color-mix(in oklab, var(--p-ink) 6%, transparent);
@@ -347,23 +238,16 @@
   --key-cast: color-mix(in oklab, var(--p-ink) 22%, transparent);
   --on-key-white: var(--p-ink);
   --on-key-black: var(--p-white);
-  /* A chord tone and a key's tonic wear their full paint, at rest and sounding (the board's keys, canvas 197); a
-     key down sinks under the felt, and a plain key down turns sky. A key's tonic is rose and its other notes the
-     boards' honey sand, #F3D9A8 by Day (Scales, an exercise's first position), the honey 70% into the ivory. */
   --key-down: var(--p-sky);
   --on-key-down: var(--p-ink);
   --key-scale: color-mix(in oklab, var(--primary) 70%, var(--key-white));
   --on-key-scale: var(--p-ink);
   --key-tonic: var(--p-brick);
-  /* A chord's keys on a small picture of the keys (the boards' MINIKEYS, #E9C4B8): brick washed into the ivory. */
   --key-chord: color-mix(in oklab, var(--p-brick) 60%, var(--key-white));
   --on-key-tonic: var(--p-ink);
-  /* The focused key's ring, in two tones so it shows on any key's colour: dark outside, light inside. */
   --key-focus: var(--p-ink);
   --key-focus-halo: var(--p-white);
 }
-
-/* Dark on a screen only: paper is printed in the light theme's ink, its backgrounds left off. */
 @media screen {
   [data-theme='dark'] {
     --background: var(--p-dusk-950);
@@ -375,7 +259,6 @@
     --card-foreground: var(--p-dusk-ink);
     --popover: var(--p-dusk-900);
     --popover-foreground: var(--p-dusk-ink);
-    /* By night the action is a step lower, so it never glares in a dim hall. */
     --primary: var(--p-honey-night);
     --primary-foreground: var(--p-dusk-950);
     --honey-ring: var(--p-honey-night);
@@ -405,7 +288,6 @@
     --secondary-foreground: var(--p-sky-night-ink);
     --muted: var(--p-dusk-850);
     --muted-foreground: var(--p-dusk-muted);
-    /* By night the chosen takes the lighter line, a step over the hover's dusk. */
     --chosen: var(--p-dusk-line);
     --switch-on: #7fb685;
     --switch-knob: #ede9e1;
@@ -436,7 +318,6 @@
     --hairline: var(--p-dusk-800);
     --ring: var(--p-sky-light);
     --thumb: var(--p-dusk-ink);
-    /* By night what floats is a step lighter than the cards, and its shade deeper. */
     --raised: var(--p-dusk-800);
     --glass: rgb(36 32 28 / 0.86);
     --glass-honey: rgb(212 177 118 / 0.92);
@@ -444,8 +325,6 @@
     --shade: var(--p-night-shade);
     --shade-near: 45%;
     --shade-far: 50%;
-
-    /* By night the keys keep their paper, a shade softer; the marks do not change. */
     --key-white: var(--p-dusk-key);
     --key-black: var(--p-dusk-black-key);
     --key-bed: var(--p-dusk-bed);
@@ -455,11 +334,6 @@
     --mark-wash: 50%;
   }
 }
-
-/*
- * Increased contrast (the OS setting): the quiet lines, secondary text and washes step up, so the
- * calm default never costs anyone the page.
- */
 @media (prefers-contrast: more) {
   :root {
     --muted-foreground: var(--p-umber);
@@ -468,7 +342,6 @@
     --hairline: var(--p-line);
     --key-bed: var(--p-control);
     --mark-wash: 55%;
-    /* By night the wheel's washes are fainter, so the chosen key's honey leads. */
     --wheel-near: color-mix(in oklab, var(--primary) 22%, var(--card));
     --wheel-relative: color-mix(in oklab, var(--primary) 34%, var(--background));
     --wheel-near-inner: color-mix(in oklab, var(--primary) 13%, var(--background));

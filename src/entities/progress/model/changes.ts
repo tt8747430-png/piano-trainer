@@ -13,19 +13,12 @@ import {
 } from './types'
 import type { StepId } from '@/entities/step'
 
-/** The progress with an exercise's last tempo kept: the same progress where it is kept already. */
 export const withTempo = (state: ProgressState, key: string, tempo: number): ProgressState =>
   state.tempos[key] === tempo ? state : { ...state, tempos: { ...state.tempos, [key]: tempo } }
 
-/** The progress with a step or lesson learned on `at` (an ISO date), keeping the day it was first marked. */
 export const withLearned = (state: ProgressState, id: StepId, at: string): ProgressState =>
   selectIsLearned(id)(state) ? state : { ...state, learned: { ...state.learned, [id]: at } }
 
-/**
- * The progress after a quiz answer on `at`: evidence on its skill. The
- * answer that makes every skill of a chord or scale step Known marks that step learned, once: a step
- * the learner unmarked stays unmarked until one of its skills slips and comes back.
- */
 export function withAnswer(state: ProgressState, answer: QuizAnswer, at: string): ProgressState {
   const evidence = [...selectAnswers(answer.skill)(state), { correct: answer.correct, at }]
   const answered: ProgressState = {
@@ -36,7 +29,6 @@ export function withAnswer(state: ProgressState, answer: QuizAnswer, at: string)
   return completed ? withLearned(answered, completed, at) : answered
 }
 
-/** The progress after a trainer's run at a level: one run more, its accuracy the last, the bests kept. */
 export function withRun(
   state: ProgressState,
   key: RunKey,
@@ -70,10 +62,6 @@ export function withRun(
   }
 }
 
-/**
- * A run played to its end (the run view's Wait pass): kept in the history, and counted with its key's
- * runs, its last and its best, as a quiz's level is.
- */
 export function withPlayedRun(
   state: ProgressState,
   key: RunKey,
@@ -98,7 +86,6 @@ export function withPlayedRun(
   }
 }
 
-/** The progress with a lesson's section read, by its place: each kept once, in order. */
 export function withSectionRead(state: ProgressState, id: StepId, section: number): ProgressState {
   const before = state.read[id] ?? []
   if (before.includes(section)) return state
@@ -108,16 +95,11 @@ export function withSectionRead(state: ProgressState, id: StepId, section: numbe
   }
 }
 
-/** The progress with a song lesson done on `at` (an ISO date), keeping the day it was first done. */
 export const withLesson = (state: ProgressState, key: LessonKey, at: string): ProgressState =>
   state.lessons[key] !== undefined
     ? state
     : { ...state, lessons: keptLessons({ ...state.lessons, [key]: at }) }
 
-/**
- * The progress after a chord lesson's chord was held on `at` (ADR 0111): one hold more, the chord
- * learned on its CHORD_HOLDS-th, its count then dropped. A chord learned already changes nothing.
- */
 export function withHold(state: ProgressState, key: ChordLessonKey, at: string): ProgressState {
   if (state.lessons[key] !== undefined) return state
   const { [key]: before = 0, ...others } = state.holds
@@ -127,10 +109,6 @@ export function withHold(state: ProgressState, key: ChordLessonKey, at: string):
     : { ...state, holds: keptHolds({ ...others, [key]: held }) }
 }
 
-/**
- * The progress with these steps forgotten (round 28, a lesson's or a course's Reset progress): not
- * learned, none of their sections read; the days practised and the rest kept.
- */
 export function withoutSteps(state: ProgressState, ids: readonly StepId[]): ProgressState {
   if (!ids.some((id) => state.learned[id] !== undefined || state.read[id] !== undefined))
     return state

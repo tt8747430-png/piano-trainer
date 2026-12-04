@@ -1,7 +1,6 @@
 import { note } from '@/shared/lib/music'
 import type { Lesson } from '@/entities/lesson'
 
-/** Intermediate Piano Playing, lesson 6: moving the hand to a new position, and leaps of an octave. */
 const keyJumps: Lesson = {
   id: 'key-jumps',
   title: { en: 'Mastering key jumps', ru: 'Скачки по клавиатуре' },

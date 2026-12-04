@@ -2,11 +2,6 @@ import { useEffect } from 'react'
 import { useServices } from '@/shared/lib/services'
 import { inPopUp, takesKey } from '@/shared/lib/shortcuts'
 
-/**
- * Space holds the sustain while it is held, where Space has no other job: not
- * in a field or on a focused control, with no modifier. Its auto-repeat scrolls nothing; letting go,
- * the window losing the focus, the hook switched off or the screen gone lift the pedal it put down.
- */
 export function useSpacePedal({ enabled }: { enabled: boolean }): void {
   const { audio } = useServices()
   useEffect(() => {

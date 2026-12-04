@@ -1,14 +1,3 @@
-# The adaptable laptop window (owner, 2026-11-15: "make the ui very adaptable like the main focus of the page and the
-# other things can be easily hide or show … for every screen"). Every laptop board with the app's sidebar gets:
-# the sidebar's toggle at its leading top (Apple HIG, Sidebars: "let people hide the sidebar"; macOS's toggle sits at
-# the window's top leading edge), folding it to a 76px rail of the same places (Material 3, Navigation rail);
-# and Focus, which hides the sidebar and every side panel so the page's one thing fills the window (macOS full-screen
-# and Notes' focus, Ulysses' distraction-free mode), left by Esc or by Exit focus, the bar's first button while Focus
-# is on, before Back or the title, where the sidebar's own toggle stood (owner, 2026-11-17: "the focus mode … improve
-# them"; a capsule at the foot lay over the keys and the floating transports).
-# Focus hides the side panels of content (a song list's library pane, the Chord player's chords and styles), never
-# a page's own list of sections (Settings', Admin's, Takes'), which carries its Back and title.
-# No letter shortcut: a letter alone is the piano's (CLAUDE.md, Keys).
 import re
 
 _PANEL = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></svg>'
@@ -21,7 +10,6 @@ _LAPHEAD = ('<div data-sidehead style="height: 44px; display: flex; align-items:
          '<div data-sidebtns style="flex: none; display: flex; border-radius: 22px; background: rgba(254,253,251,.86); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0 0 1px #DAD1C8, 0 1px 2px rgba(51,41,33,.10), 0 2px 6px -2px rgba(51,41,33,.10)">'
          '<button type="button" data-lapbtn aria-label="{{lapSideL}}" data-tip="{{lapSideL}}" aria-expanded="{{lapSideOn}}" onClick="{{lapSideT}}" style="' + _LAPBTN + '">' + _PANEL + '</button>'
          '<button type="button" data-lapbtn aria-label="Focus" data-tip="Focus: hide the sidebar and panels" onClick="{{lapFocusT}}" style="' + _LAPBTN + '">' + _FOCUS + '</button></div></div>')
-# the runtime writes each style back as the browser serialises it (minmax(0px, …))
 _LAPCOLS = ['minmax(0px, 1fr) 420px', 'minmax(0px, 1fr) 400px', 'minmax(0px, 1fr) 380px', 'minmax(0px, 1fr) 440px', 'minmax(0px, 3fr) minmax(0px, 2fr)']
 _LAPFIRST = ['240px minmax(0px, 1fr)', '280px minmax(0px, 1fr)']
 _LAPCSS = ('<style data-lapcss>'
@@ -47,7 +35,6 @@ _LAPCSS = ('<style data-lapcss>'
                   ' [data-focus="on"] [style*="grid-template-columns: %s"] > :last-child { display: none !important }' % (c, c) for c in _LAPCOLS)
         + ''.join(' [data-focus="on"] [style*="grid-template-columns: %s"] { grid-template-columns: minmax(0, 1fr) !important }'
                   ' [data-focus="on"] [style*="grid-template-columns: %s"] > :first-child { display: none !important }' % (c, c) for c in _LAPFIRST)
-        # a reading page's contents column (Legal's On this page, a lesson's In this lesson) folds and leaves its reading column
         + ''.join(' [data-focus="on"] [style*="grid-template-columns: %s %s"] { grid-template-columns: %s !important }'
                   ' [data-focus="on"] [style*="grid-template-columns: %s %s"] > :first-child { display: none !important }' % (a, b, b, a, b) for a, b in (('240px', '680px'), ('260px', '704px')))
         + '</style>')
@@ -62,14 +49,9 @@ _LAPJS = ('\n{ const R = Component.prototype.renderVals; Component.prototype.ren
        '    lapAcctOn: !!st.lapAcct, lapAcctAria: st.lapAcct ? "true" : "false", lapAcctBg: st.lapAcct ? "#EAE2D7" : "transparent", lapAcctT: () => set({ lapAcct: !st.lapAcct }) });\n'
        '}; }\n')
 
-# The account row as Claude's (owner, 2026-11-05 and 2026-11-17: "the side bar is not done like the for example claude
-# sidebar"): the sidebar's foot is one row, the learner's picture, name and ⌃⌄, that opens a menu above it: who is
-# signed in, Profile, Settings, Language, Help, then Sign out apart. Nothing else sits at the foot (no gear).
 _ACCT_OLD = re.compile(r'<a href="ProfileLaptop\.dc\.html"( aria-current="page")? style="min-height: 52px; border-radius: 10px[^"]*">(<span aria-hidden="true" style="width: 32px[^>]*>[^<]*</span>)<span style="display: flex; flex-direction: column"><span style="font-size: 15px; font-weight: 600">([^<]*)</span><span[^>]*>[^<]*</span></span></a>')
 _UPDOWN = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg>'
 _MI = 'min-height: 40px; box-sizing: border-box; padding: 0 12px; border-radius: 8px; display: flex; align-items: center; gap: 12px; color: #332921; text-decoration: none; font-size: 15px'
-# Each item leads with its Lucide picture (16, ink), 12 before its word, as Claude's account menu (the owner's saved
-# claude.ai, 2026-11-20): the eye finds Settings or Sign out by its shape; a value (English) stands at the end.
 def _mic(d):
     return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none">' + d + '</svg>'
 _I_USER = _mic('<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>')
@@ -106,26 +88,20 @@ def lapwin(h):
              'margin-right: 8px; padding: 0; border: 0; border-radius: 22px; %s; backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8); '
              'align-items: center; justify-content: center; font: inherit">%s</button>' % (glass, _EXIT))
     h = h[:m.start()] + '<div ' + m.group(1) + ' data-lapwin data-side="{{lapSide}}" data-focus="{{lapFocus}}">' + h[m.end():]
-    # Exit focus stands first in the page's bar: before Back, or before the title on a page with none.
     nav = h.find('</nav>', m.start())
     back, title = h.find('aria-label="Back"', nav), h.find('<h1', nav)
     at = h.rfind('<', nav, back) if back > 0 and (title < 0 or back < title) else title
     if at > 0:
         h = h[:at] + exitb + h[at:]
     h = h.replace(_LAPHEAD_OLD, _LAPHEAD, 1).replace('</head>', _LAPCSS + '</head>', 1)
-    # the sidebar's Search opens the one search palette, drawn on AppLayersLaptop (it was a label that did nothing)
     _si = h.find('<label style="margin: 10px 0; height: 44px')
     if _si >= 0:
         _sj = h.index('</label>', _si)
         h = h[:_si] + '<a href="AppLayersLaptop.dc.html" data-sidesearch aria-label="Search everything" style="text-decoration: none; ' + h[_si + len('<label style="'):_sj] + '</a>' + h[_sj + 8:]
     h = _ACCT_OLD.sub(_acct, h, count=1)
-    # Profile is the account row's place: on its pages the row wears the current wash, as Learn, Songs and Practice do
-    # on theirs (HIG Sidebars: the selected item shows where you are; a sidebar with nothing current loses the learner)
     if re.search(r'<title>(Profile|[^<]*from Profile|Settings,|Administration|Legal|Sign in)', h):
         h = h.replace('<button type="button" data-acct aria-haspopup="menu"', '<button type="button" data-acct aria-current="page" aria-haspopup="menu"', 1)
         h = h.replace('background: {{lapAcctBg}}; display: flex; align-items: center; gap: 12px; padding: 0 12px; color: #1A1612', 'background: #EAE2D7; display: flex; align-items: center; gap: 12px; padding: 0 12px; color: #1A1612', 1)
-    # Signed out, the row is no one's: a person's outline and Sign in, and its menu offers Sign in, never another's
-    # name and Sign out (a loss named truly, R38; the account row says who is signed in, or that no one is)
     if '<title>Sign in' in h:
         h = re.sub(r'(<button type="button" data-acct[^>]*>)<span aria-hidden="true" style="([^"]*)">A</span><span data-sidetext style="([^"]*)">Ana Popescu</span>',
                    lambda m: m.group(1) + '<span aria-hidden="true" style="' + m.group(2) + '; background: #EEE9E2; color: #685E56"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span data-sidetext style="' + m.group(3) + '">Sign in</span>', h, count=1)

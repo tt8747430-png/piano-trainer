@@ -3,10 +3,6 @@ import type { Lesson } from '../model/types'
 
 const B_FLAT = { tonic: note('B', -1), minor: false }
 
-/**
- * The jazz voicings sheet: major, minor and dominant chords beyond the basic 9ths, the dominant's
- * alterations, the slash chords that write them as two simple shapes, and spread add9 chords.
- */
 const jazzVoicings: Lesson = {
   id: 'jazz-voicings',
   title: { en: 'Jazz voicings', ru: 'Джазовые расположения' },

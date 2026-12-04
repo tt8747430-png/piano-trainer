@@ -1,23 +1,15 @@
-# Loop 63 (owner, 2026-11-17: "refactor the lessons and courses … not correctly aligned … all the features from the
-# insert … the keyboard so that it follows the player new floating keyboard style"; "the drag handle reserves space"):
-# the lesson's column starts on the 16 gutter in both modes; a block's Move and ··· are the floating toolbar's, for
-# the selected block (Craft and Notion on iOS), so nothing waits in a margin; the keys are the Player's (the dark
-# frame, the felt line, keys rounded at their foot); every kind in Insert is drawn as the block it adds.
-
 FRAME = 'background: #2A1F18; border-radius: 20px; box-shadow: 0 0 0 1px rgba(51,41,33,.10), 0 2px 6px rgba(51,41,33,.14)'
 FELT = '<div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 5px; background: #8E2A22"></div>'
 WK = 'position: absolute; top: 5px; box-sizing: border-box; border: 1px solid #CFC6BA; border-top: 0; border-radius: 0 0 5px 5px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 12px'
 BK = 'position: absolute; top: 5px; box-sizing: border-box; border-radius: 0 0 4px 4px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px; font-size: 12px; font-weight: 700'
 
 def PKEYS(lst, h):
-    """The Player's keys, driven by the board's calmKeys list."""
     return (f'<div role="img" aria-label="The keys" style="position: relative; flex: none; width: 100%; height: {h + 5}px; overflow: hidden; {FRAME}">{FELT}'
             f'<sc-for list="{{{{{lst}.whites}}}}" as="k" hint-placeholder-count="14"><span style="{WK}; left: {{{{k.left}}}}; width: {{{{k.w}}}}; height: {{{{k.h}}}}px; background: {{{{k.bg}}}}; color: {{{{k.ink}}}}; font-weight: {{{{k.fw}}}}">{{{{k.label}}}}</span></sc-for>'
             f'<sc-for list="{{{{{lst}.blacks}}}}" as="k" hint-placeholder-count="10"><span style="{BK}; left: {{{{k.left}}}}; width: {{{{k.w}}}}; height: {{{{k.h}}}}px; background: {{{{k.bg}}}}; color: {INK}">{{{{k.label}}}}</span></sc-for></div>')
 
 NAT = [0, 2, 4, 5, 7, 9, 11]
 def SKEYS(lit, lo=60, hi=76, h=96, label='The keys'):
-    """The same keys drawn still (a block's picture), in percentages, so one drawing fits phone and laptop."""
     ws = [m for m in range(lo, hi + 1) if m % 12 in NAT]
     w = 100 / len(ws)
     out = [f'<div role="img" aria-label="{label}" style="position: relative; flex: none; width: 100%; height: {h + 5}px; overflow: hidden; {FRAME}">{FELT}']
@@ -41,7 +33,6 @@ TILE = lambda top, name, sub='': (f'<span style="flex: 1; min-width: 0; min-heig
                                   + (f'<span style="font-size: 13px; color: {SOFT}">{top}</span>' if top else '') + f'<span style="font-size: 17px; font-weight: 700">{name}</span>'
                                   + (f'<span style="font-size: 13px; color: {SOFT}">{sub}</span>' if sub else '') + '</span>')
 ROOTS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B']
-# a staff: four quarter notes C D E F in the treble
 def STAFF():
     ys = [40 + 8 * i for i in range(5)]
     lines = ''.join(f'<line x1="0" x2="100%" y1="{y}" y2="{y}" stroke="#332921" stroke-width="1"></line>' for y in ys)
@@ -104,7 +95,6 @@ ICONS = {
 }
 BLOCKS['Picture'] = BLOCKS['Picture'].replace('gap: 8px; color: ' + SOFT + '">', 'gap: 8px; color: ' + SOFT + '">' + ICONS['Picture'].replace('width="20" height="20"', 'width="28" height="28"'), 1)
 KINDS = list(BLOCKS)
-# Insert as a list (Notion's / menu, Craft's +): each kind its glyph and its name, in groups; a tap adds the block
 INSROW = (f'<button type="button" onClick="{{{{k.add}}}}" style="width: 100%; min-height: 52px; border: 0; background: transparent; color: {INK}; font: inherit; display: flex; align-items: center; gap: 12px; padding: 4px 16px; text-align: left; box-shadow: {{{{k.sep}}}}">'
           f'<span style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: {FILL}; display: flex; align-items: center; justify-content: center">'
           + ''.join(f'<sc-if value="{{{{k.i{n}}}}}" hint-placeholder-val="{{{{{"true" if n == 0 else "false"}}}}}">{ICONS[k]}</sc-if>' for n, k in enumerate(KINDS))

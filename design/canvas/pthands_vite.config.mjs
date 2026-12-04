@@ -1,12 +1,9 @@
 import { defineConfig } from 'vite'
 const SRC = '/home/user/piano-trainer/src'
-// The Chords canvas colours a pressed key by its chord tone (R42, settled with the owner), where the Player colours
-// it by hand: the stage is built from the app's file with that one expression swapped.
 const roleKeys = { name: 'role-keys', enforce: 'pre', transform(code, id) {
   if (!id.endsWith('ui/scene/stage.ts')) return null
   const from = 'paints.hand[by.side]'
   if (!code.includes(from)) throw new Error('stage.ts changed: role-keys patch does not apply')
-  // and, for labels over the 3D keys: after each frame the canvas is told where a key's far end is on screen
   const draw = 'renderer.render(scene, camera)'
   if (!code.includes(draw)) throw new Error('stage.ts changed: label patch does not apply')
   return "import { keyX as __kx, KEY as __KEY } from '../../model/keys'\n" + code

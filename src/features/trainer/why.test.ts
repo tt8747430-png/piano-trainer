@@ -124,7 +124,6 @@ describe('whyAnswer', () => {
     expect(at(43, note('G'), 'bass')).toBe('line1')
     expect(at(57, note('A'), 'bass')).toBe('line5')
     expect(at(60, note('C'), 'bass')).toBe('ledgerAbove:1')
-    // B♯3 sounds as C4 but is written a step lower: just over the bass staff.
     expect(at(60, note('B', 1), 'bass')).toBe('over')
     expect(
       whyAnswer({ mode: 'read-note', key: midi(57), spelled: note('A'), clef: 'bass' }),
@@ -167,7 +166,6 @@ describe('whyAnswer', () => {
       root: 'C',
       notes: 'C E G',
     })
-    // A minor key's V is major: its leading note raised.
     expect(whyAnswer(role('Am', 'V')).values).toMatchObject({ degree: 5, notes: 'E G♯ B' })
     expect(whyAnswer(role('C', 'vii°')).values).toMatchObject({ degree: 7, notes: 'B D F' })
   })

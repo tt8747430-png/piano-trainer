@@ -6,13 +6,11 @@ import { stubMatchMedia } from '@/shared/test/match-media'
 
 type User = ReturnType<typeof userEvent.setup>
 
-/** Opens the Player's gear: its settings and, under More, its acts on the music. */
 async function openGear(user: User) {
   await user.click(await screen.findByRole('button', { name: 'Player settings' }))
   return screen.findByRole('dialog', { name: 'Player settings' })
 }
 
-/** The Player's Settings pages in the order they stand, by each row's name (R32). */
 const pageTitles = (sheet: HTMLElement) =>
   [...sheet.querySelectorAll('button, a')]
     .map((row) =>
@@ -69,7 +67,6 @@ describe('the Player’s bar, foot and gear (R31-P)', () => {
   })
 
   it('annotates the place the cursor is in, typed, saved with the song (R29 B8, D7)', async () => {
-    // A laptop: the gear a card hung under its button, the score beside it in reach.
     stubMatchMedia({ dark: true })
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/play/bz5')

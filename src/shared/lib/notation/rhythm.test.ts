@@ -5,10 +5,6 @@ import { ticksOf } from './values'
 
 const B = TICKS_PER_BEAT
 
-/**
- * A span spelled among its voice's other spans, all in beats: each piece's start, its length and
- * its tuplet's count (0 for none).
- */
 function spell(start: number, end: number, meter: Meter = '4/4', others: Span[] = [], bar = 4) {
   const ticks = (span: Span) => ({
     start: Math.round(span.start * B),
@@ -20,7 +16,6 @@ function spell(start: number, end: number, meter: Meter = '4/4', others: Span[] 
   )
 }
 
-/** Spans end to end from 0, of these lengths in beats. */
 function line(...lengths: number[]): Span[] {
   let at = 0
   return lengths.map((length) => {

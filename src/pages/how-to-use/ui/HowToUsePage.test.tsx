@@ -23,7 +23,6 @@ describe('Settings › Support › User guide', () => {
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
     ).toEqual(PARTS)
-    // One part open at a time, the first to begin with; another opened closes it.
     const first = screen.getByRole('button', { name: 'Organise your library' })
     expect(first).toHaveAttribute('aria-expanded', 'true')
     const keepTime = screen.getByRole('button', { name: 'Keep time' })

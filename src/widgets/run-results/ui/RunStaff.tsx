@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import type { StaffNote } from '@/entities/progress'
 
-/** The board's staff (`RS_CELL`): five lines 8 apart, the bottom one E4 at 48, in a view 82 tall from −6. */
 const lineY = (step: number) => 48 - (step - 2) * 4
 const ACCIDENTAL_SIGNS: Readonly<Record<StaffNote['accidental'], string>> = {
   [-2]: '𝄫',
@@ -28,7 +27,6 @@ function StaffLines({ width, end }: { width: number; end: boolean }) {
   )
 }
 
-/** A bar of one whole-note chord, as an engraver sets it: a second's upper note to the right, a ledger under C4. */
 function ChordCell({
   chord,
   width,
@@ -40,8 +38,6 @@ function ChordCell({
 }) {
   const cx = width / 2 - 3
   const steps = [...chord].sort((a, b) => a.step - b.step)
-  // Accidentals stand in columns left of the chord, the highest nearest it, each moving a column
-  // out when one stands less than a sixth above it in the column (Gould, Behind Bars: chords).
   const columns: number[][] = []
   const column = new Map<number, number>()
   for (const note of [...steps].reverse()) {
@@ -51,7 +47,6 @@ function ChordCell({
     columns[at]?.push(note.step)
     column.set(note.step, at)
   }
-  // A second's upper note stands to the right, the next note back on the stem's side.
   const shifts: boolean[] = []
   for (const [index, note] of steps.entries()) {
     const previous = steps[index - 1]
@@ -108,11 +103,6 @@ function ChordCell({
   )
 }
 
-/**
- * One line of a run's music on the paper (the run boards' `PV_LINE`): the treble clef's cell 40 wide,
- * then each chord a whole note in its own bar, `cell` wide, the line's last bar closed when it ends
- * the music shown; with `marks`, each bar's mark under it in a row 32 tall (the results' `RS_RUNSTAFF`).
- */
 export function RunStaff({
   chords,
   cell,
@@ -124,7 +114,6 @@ export function RunStaff({
   cell: number
   end: boolean
   marks?: readonly ReactNode[]
-  /** The clef's cell: 40 in the run, 34 in its results (`RS_CELL`'s clef). */
   clefWidth?: number
 }) {
   const clef = (

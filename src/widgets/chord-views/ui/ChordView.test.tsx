@@ -16,7 +16,6 @@ import { ChordView } from './ChordView'
 
 const B = TICKS_PER_BEAT
 
-/** C, C, G and Am, a bar each of 4/4, as the Player plays them. */
 const piece: ChartPiece = {
   id: 'my-1',
   kind: 'song',
@@ -31,11 +30,9 @@ const performance: Performance = arrangePiece(piece, ownChoice(piece), BUILT_IN_
   unfold: true,
 })
 
-/** The beat group starting a bar, as the cursor stands on it. */
 const barGroup = (bar: number) =>
   performance.beatGroups.findIndex((group) => group.bar === bar && group.tick === bar * 4 * B)
 
-/** Diagrams' row, the cursor at a bar's first beat, under reduced motion so it moves at once. */
 function renderRow(bar: number) {
   vi.stubGlobal('matchMedia', (media: string) => ({
     matches: media.includes('prefers-reduced-motion'),
@@ -78,7 +75,6 @@ function renderRow(bar: number) {
     </ServicesProvider>,
   )
   const row = screen.getByRole('group', { name: 'Chords, one at a time' })
-  /** The row's slots, the one sounding marked `*`. */
   const slots = () =>
     within(row)
       .getAllByRole('button')
@@ -88,7 +84,6 @@ function renderRow(bar: number) {
 
 describe('Diagrams, its row of chords (ADR 0108, the Diagrams board)', () => {
   it('holds every change of chord in played order, the one sounding marked', () => {
-    // C held over two bars is one change.
     expect(renderRow(0).slots()).toEqual(['C*', 'G', 'Am'])
   })
 
@@ -108,7 +103,6 @@ describe('Diagrams, its row of chords (ADR 0108, the Diagrams board)', () => {
     onTestFinished(() => void vi.useRealTimers())
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(150)
     const { practice, row } = renderRow(0)
-    // The row laid out (its size measured) and done sliding to the chord sounding, as a hand finds it.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(700)
     })
@@ -155,7 +149,6 @@ describe('Diagrams, its row of chords (ADR 0108, the Diagrams board)', () => {
       await vi.advanceTimersByTimeAsync(700)
     })
     fireEvent.pointerDown(row)
-    // The row's size arrives again while the hand is on it, as a slow device reports it late.
     act(() => measured.forEach((report) => report()))
     row.scrollLeft = 300
     fireEvent.scroll(row)
@@ -164,7 +157,6 @@ describe('Diagrams, its row of chords (ADR 0108, the Diagrams board)', () => {
   })
 })
 
-/** A sung line of C and G, then the same two bars twice with no words, then F. */
 const sung: ChartPiece = {
   ...piece,
   sections: [{ kind: 'verse', lines: ['C G', 'C G', 'C G', 'F'] }],
@@ -173,7 +165,6 @@ const sung: ChartPiece = {
 }
 const sungPerformance = arrangePiece(sung, ownChoice(sung), BUILT_IN_PATTERNS, { unfold: true })
 
-/** Chords over lyrics or the Grid of the sung song, the cursor at a bar's first beat. */
 function renderView(
   view: 'lyrics' | 'grid',
   {

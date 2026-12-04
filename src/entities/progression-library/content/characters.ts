@@ -3,10 +3,6 @@ import type { ProgressionId } from './library'
 
 const line = (en: string, ru: string): LocalText => ({ en, ru })
 
-/**
- * How each progression sounds, in one line (the reference app's tagline under a progression's name):
- * what it feels like to hear, which its numerals alone do not say.
- */
 export const CHARACTERS: Readonly<Record<ProgressionId, LocalText>> = {
   axis: line(
     'Bright and singable, the sound of a thousand hits',

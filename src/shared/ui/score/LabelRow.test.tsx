@@ -6,7 +6,6 @@ import { LabelRow } from './LabelRow'
 
 const B = TICKS_PER_BEAT
 
-/** Three narrow bars of 4/4, 60px each. */
 const layout: ScoreLayout = {
   width: 180,
   height: 210,
@@ -27,7 +26,6 @@ const layout: ScoreLayout = {
 
 const HEADINGS = ['Verse 1', 'Chorus']
 
-/** Each bar's label element, by its bar's place on the line. */
 const labelsOf = (container: HTMLElement) => [
   ...container.querySelectorAll<HTMLElement>('[data-slot="bar-label"]'),
 ]
@@ -63,7 +61,6 @@ describe('LabelRow', () => {
     )
     const [first, last] = labelsOf(container)
     expect(first).toHaveClass('truncate')
-    // Over the second bar, which says nothing, to just before the third's label.
     expect(first).toHaveStyle({ left: '4px', maxWidth: '112px' })
     expect(last).toHaveStyle({ left: '124px', maxWidth: '52px' })
   })
@@ -120,7 +117,6 @@ describe('LabelRow', () => {
     expect(screen.getByRole('button', { name: 'Verse 1' })).toHaveTextContent('Verse 1')
     expect(screen.getByRole('button', { name: 'Chorus' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Tempo' })).toHaveTextContent('\u{1D15F} = 84')
-    // The number is a bar's, which the bar's own button says.
     expect(screen.getAllByRole('button')).toHaveLength(3)
   })
 
@@ -137,7 +133,6 @@ describe('LabelRow', () => {
       />,
     )
     expect(container.querySelector('[data-slot="line-labels"]')).toHaveStyle({ height: '31px' })
-    // Never under 12px, however small the line.
     expect(labelsOf(container)[0]).toHaveStyle({ fontSize: '0.75rem' })
   })
 })

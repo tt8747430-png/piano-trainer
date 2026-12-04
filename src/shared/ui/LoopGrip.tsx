@@ -10,14 +10,6 @@ const STEPS: Readonly<Record<string, number>> = {
   ArrowUp: 1,
 }
 
-/**
- * One end of the loop (ADR 0096, R37; the boards' PLAYHEAD grips), the same on every view: a rust bar
- * 4 wide down the loop's edge, its 44 reach running into the loop (never past the page's margin). A
- * slider between `min` and `max`, dragged (the view says which bar is under the pointer,
- * `barAt`) or moved by the arrow keys, Home and End, saying bars as the piece numbers them. On a view
- * that is a picture (`pointerOnly`), it is out of the tab order and hidden from a screen reader: the
- * views with bars are the way through.
- */
 export function LoopGrip({
   end,
   bar,
@@ -31,16 +23,12 @@ export function LoopGrip({
   className,
 }: {
   end: 'start' | 'end'
-  /** The loop's bar at this end, from 0. */
   bar: number
-  /** Whether the piece opens on a pickup: the bar said as a musician numbers it (`barNumber`). */
   pickup: boolean
   min: number
   max: number
-  /** The bar under a point on the screen, or none; `grip` is this grip, placed in the view. */
   barAt: (x: number, y: number, grip: HTMLElement) => number | null
   onMove: (bar: number) => void
-  /** Where it stands: `left` the loop's edge. */
   style: CSSProperties
   pointerOnly?: boolean
   className?: string
@@ -50,8 +38,6 @@ export function LoopGrip({
     const next = Math.min(max, Math.max(min, to))
     if (next !== bar) onMove(next)
   }
-  // The latest move, for a drag the window follows: the grip may move to another line of the score
-  // (and this element leave) while the finger is still down.
   const moveRef = useRef(move)
   useEffect(() => {
     moveRef.current = move
@@ -95,7 +81,6 @@ export function LoopGrip({
         }
         const stop = (ended: PointerEvent) => {
           if (ended.pointerId !== id) return
-          // The click a drag ends with lands on whatever is under the finger: it is the drag's, not a tap.
           window.addEventListener('click', (click) => click.stopPropagation(), {
             capture: true,
             once: true,
@@ -111,7 +96,6 @@ export function LoopGrip({
       onClick={(event) => event.stopPropagation()}
       className={cn(
         'absolute z-30 w-11 cursor-ew-resize touch-none rounded-control outline-none',
-        // Its reach into the loop: 8 outside the edge and 36 in, the bar centred on the edge.
         end === 'start' ? '-translate-x-2' : '-translate-x-9',
         className,
       )}

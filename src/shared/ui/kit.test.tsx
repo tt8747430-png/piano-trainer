@@ -108,7 +108,6 @@ describe('ScreenHeader', () => {
     )
     const bar = screen.getByRole('heading', { level: 1, name: 'Chords' }).closest('header')
     const pinned = screen.getByText('The keys')
-    // jsdom lays nothing out: the pinned keys' `top` is the bar's height through `--screen-bar`.
     const under = () =>
       pinned
         .closest<HTMLElement>('[data-slot="screen-bar-root"]')
@@ -326,7 +325,6 @@ describe('SwitchRow', () => {
     expect(await screen.findByRole('dialog', { name: 'Metronome' })).toHaveTextContent(
       'The beat goes on after the count-in',
     )
-    // The ⓘ opens the explanation and turns nothing.
     expect(onCheckedChange).not.toHaveBeenCalled()
   })
 
@@ -466,7 +464,6 @@ describe('Dropdown', () => {
     render(<Dropdown label="Root" value="C" options={ROOTS} onChange={onChange} />)
     await user.tab()
     expect(screen.getByRole('combobox', { name: 'Root' })).toHaveFocus()
-    // The list is in the page, hidden, a moment after the button takes the focus.
     await screen.findByRole('option', { name: 'D', hidden: true })
     await user.keyboard('d')
     expect(onChange).toHaveBeenCalledExactlyOnceWith('D')

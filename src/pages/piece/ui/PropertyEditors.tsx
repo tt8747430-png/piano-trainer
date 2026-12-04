@@ -7,10 +7,6 @@ import { Textarea } from '@/shared/ui/primitives/textarea'
 import { Listbox, NameField } from '@/shared/ui'
 import type { PickerTools } from './PropertyPicker'
 
-/**
- * A text property's editor (R32-C): one field, focused, and Done; Enter keeps it too. What is kept is
- * the text as typed, `onSave` deciding what an empty one means.
- */
 export function TextEditor({
   label,
   initial,
@@ -73,17 +69,12 @@ export function TextEditor({
   )
 }
 
-/** One choice of a list property: its value, its name and what is drawn before it (a level's mark). */
 interface PropertyChoice<V extends string> {
   readonly value: V
   readonly label: string
   readonly mark?: ReactNode
 }
 
-/**
- * A list property's editor (R32-C, Notion's Select): the kit's list of choices, as every picker's,
- * the chosen one checked; a tap or Enter keeps it and closes.
- */
 export function ChoiceEditor<V extends string>({
   label,
   value,
@@ -124,11 +115,6 @@ export function ChoiceEditor<V extends string>({
   )
 }
 
-/**
- * The Tags editor (R32-C, Notion's Multi-select): the song's tags, each removed by its ×; a field
- * where typing offers the library's other tags that match and Create for a new one; Enter adds what
- * is typed. Every change is kept at once.
- */
 export function TagsEditor({
   tags,
   suggestions,
@@ -136,7 +122,6 @@ export function TagsEditor({
   onChange,
 }: {
   tags: readonly string[]
-  /** The library's other tags, given what is typed. */
   suggestions: (typed: string) => readonly string[]
   tools: PickerTools
   onChange: (tags: readonly string[]) => void

@@ -1,10 +1,5 @@
 import type { NetFailure } from '@/shared/api/network'
 
-/**
- * Deleting the account (B1, memory-palaces' `delete-account-machine`): closed; asked to confirm (the
- * word typed); deleting; then done (its day of purging), failed, or offline, each of which can try
- * again or close.
- */
 export type DeleteState =
   | { readonly kind: 'closed' }
   | { readonly kind: 'confirm' }
@@ -22,7 +17,6 @@ export type DeleteEvent =
 
 export const DELETE_CLOSED: DeleteState = { kind: 'closed' }
 
-/** The next state; an event that does not fit the state changes nothing. */
 export function deleteAccountMachine(state: DeleteState, event: DeleteEvent): DeleteState {
   switch (event.type) {
     case 'open':

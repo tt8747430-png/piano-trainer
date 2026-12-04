@@ -6,10 +6,6 @@ import { useRunLines, type RunLine } from '../model/runs'
 import { ProfileList } from './ProfileList'
 import { ProfileSection } from './ProfileSection'
 
-/**
- * A run as a row (RUNROW9): its score leading in a 52 tile, the row's picture as every list row leads
- * with one, then its name and its time and count; it opens its results.
- */
 export function RunRow({ id, name, detail, accuracy }: RunLine) {
   return (
     <RowLink
@@ -25,7 +21,6 @@ export function RunRow({ id, name, detail, accuracy }: RunLine) {
   )
 }
 
-/** No run kept yet (the board's first run): what the history holds, and Open Practice, its one next step. */
 export function NoHistory() {
   const { t } = useTranslation('account')
   return (
@@ -43,7 +38,6 @@ export function NoHistory() {
   )
 }
 
-/** The Profile's Practice history (canvas 160): the last three runs, then See all; none yet, said so with Open Practice, its one next step. */
 export function HistoryPreview() {
   const { t } = useTranslation('account')
   const lines = useRunLines()(useProgress(selectHistory).slice(0, 3))

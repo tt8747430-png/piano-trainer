@@ -1,16 +1,8 @@
-/** The YIN threshold: a dip of the difference function this low is taken as the period. */
 const THRESHOLD = 0.12
-/** The lowest and highest pitches the tuner listens for: A0 to C8. */
 const LOWEST = 27.5
 const HIGHEST = 4186
-/** Below this loudness (root mean square) the input is taken as silence. */
 const SILENCE = 0.01
 
-/**
- * The pitch of a stretch of sound, in Hz, by YIN (de Cheveigné and Kawahara, 2002): the cumulative
- * mean normalised difference function's first dip under the threshold, refined by a parabola through
- * its neighbours; null in silence or where no period is clear.
- */
 export function detectPitch(samples: Float32Array, sampleRate: number): number | null {
   let power = 0
   for (const sample of samples) power += sample * sample
@@ -27,7 +19,6 @@ export function detectPitch(samples: Float32Array, sampleRate: number): number |
     }
     difference[lag] = sum
   }
-  // Cumulative mean normalised difference.
   const normalised = new Float32Array(maxLag + 1)
   normalised[0] = 1
   let running = 0
@@ -44,7 +35,6 @@ export function detectPitch(samples: Float32Array, sampleRate: number): number |
     }
   }
   if (period < 0) return null
-  // A parabola through the dip and its neighbours finds the period between samples.
   const before = normalised[period - 1] ?? 1
   const at = normalised[period] ?? 1
   const after = normalised[period + 1] ?? 1
@@ -53,10 +43,8 @@ export function detectPitch(samples: Float32Array, sampleRate: number): number |
   return sampleRate / (period + shift)
 }
 
-/** The key (MIDI number) nearest a frequency, A4 (69) at `a4` Hz. */
 export const nearestNote = (frequency: number, a4 = 440): number =>
   Math.round(69 + 12 * Math.log2(frequency / a4))
 
-/** How far a frequency is from a key, in cents: sharp above 0, flat below. */
 export const centsOff = (frequency: number, key: number, a4 = 440): number =>
   1200 * Math.log2(frequency / (a4 * 2 ** ((key - 69) / 12)))

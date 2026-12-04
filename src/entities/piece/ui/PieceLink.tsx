@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
 import type { Entry } from '../model/types'
 
-/** The way to an entry's page, on its shelf: a song or listing on Songs, a study on Practice. */
 export function PieceLink({
   entry,
   ...props

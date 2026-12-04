@@ -6,17 +6,11 @@ import {
   type RightFigureId,
 } from '../model/types'
 
-// Figure notation: see docs/CONTENT.md. The tune figures fall back to r4 (and `ends` plays r4b
-// between a line's ends), so those two are written first.
 const R4 = eventFigure('6/2 v1,8/2 v3,10/2 v2,12/2 v4,14/2 v3', {
   inThree: '6/2 v1,8/2 v3,10/2 v2',
 })
 const R4B = eventFigure('0/2 v1,2/2 v3,4/2 v2,6/2 v3,8/2 v1,10/2 v3,12/2 v2,14/2 v3')
 
-/**
- * A 6/8 bar's events, written once, as the compound version plays them: in each half of a 12/8 bar,
- * the second twelve 16ths on (Called to Play's level 2 writes its ways for one bar of 6/8).
- */
 const eachHalf = (sixEight: string): string =>
   [0, 12]
     .flatMap((from) =>
@@ -395,7 +389,6 @@ export const LEFT_FIGURES: Readonly<Record<LeftFigureId, FigureEntry<EventFigure
   },
 }
 
-/** The left hand's figures as the Setup lists them, by what they do; every figure in one group. */
 export const LEFT_FIGURE_GROUPS = [
   { id: 'held', figures: ['r', 'o', 'fifth', 'tenth', 'shell'] },
   { id: 'octaves', figures: ['h', 'dot', 'rock', 'gos'] },
@@ -404,7 +397,6 @@ export const LEFT_FIGURE_GROUPS = [
   { id: 'styles', figures: ['sync', 'shuf', 'rnb', 'sal', 'fun', 'chs', 'str'] },
 ] as const satisfies readonly { id: string; figures: readonly LeftFigureId[] }[]
 
-/** The right hand's figures as the Setup lists them, by what they do; every figure in one group. */
 export const RIGHT_FIGURE_GROUPS = [
   { id: 'chords', figures: ['x1', 'r1', 'b1', 'r3', 'r2', 'g1', 'g2', 'sync'] },
   {

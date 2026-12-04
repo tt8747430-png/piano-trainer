@@ -14,7 +14,6 @@ async function signedInAs(role: AccountRole) {
   return auth
 }
 
-/** The +, then its New song: the one way to a new song, in any folder. */
 async function newSong(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'New' }))
   await user.click(await screen.findByRole('button', { name: /^New song/ }))
@@ -30,10 +29,8 @@ describe('a new song in a collection’s folder (content as data, round 26: one 
       contentEditing: content,
     })
     const sheet = await newSong(user)
-    // No hint under the name: Flat's new score says nothing there.
     expect(within(sheet).queryByText(/unpublished until/)).toBeNull()
     await user.type(within(sheet).getByRole('textbox', { name: 'Name' }), 'Abide with me')
-    // One sheet, R72's: the name and how it starts, then Create.
     await user.click(within(sheet).getByRole('button', { name: 'Create' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/edit/abide-with-me'))
     const draft = await content.draft('piece', 'abide-with-me')
@@ -45,7 +42,6 @@ describe('a new song in a collection’s folder (content as data, round 26: one 
     })
     expect(content.body('piece', 'abide-with-me')).toBeUndefined()
     expect(piecesStore.getState().songs).toEqual([])
-    // The original's draft: Publish… is the gear's (R31-E).
     await screen.findByRole('button', { name: 'Score settings' }, { timeout: 5000 })
     const gear = await openGear(user)
     expect(within(gear).getByRole('button', { name: 'Publish…' })).toBeInTheDocument()

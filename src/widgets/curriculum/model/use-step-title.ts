@@ -12,7 +12,6 @@ export interface StepTitle {
   readonly kind: StepKind
 }
 
-/** A step's name in the learner's locale, where it is read, and what kind of step it is. */
 export function useStepTitle(): (step: Step) => StepTitle {
   const { t } = useTranslation(['music', 'learn'])
   const locale = useLocale()
@@ -26,7 +25,6 @@ export function useStepTitle(): (step: Step) => StepTitle {
           if (!lesson) return { primary: step.lessonId, kind: 'lesson' }
           return {
             primary: localText(lesson.title, locale),
-            // Where it is read: its journey and its chapter.
             ...(place
               ? {
                   secondary: `${localText(place.journey.title, locale)} · ${localText(

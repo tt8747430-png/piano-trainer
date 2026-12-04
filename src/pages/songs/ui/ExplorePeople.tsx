@@ -6,14 +6,12 @@ import { matchesQuery } from '@/shared/lib'
 import { Avatar, OpensMark, Said } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** One person who publishes: their name, picture and how many songs Explore holds of theirs. */
 interface Person {
   readonly name: string
   readonly picture: string | null
   readonly songs: number
 }
 
-/** The people behind the songs, the most published first: those whose profile names them. */
 function peopleOf(entries: readonly PublicEntry[]): readonly Person[] {
   const people = new Map<string, Person>()
   for (const entry of entries) {
@@ -28,11 +26,6 @@ function peopleOf(entries: readonly PublicEntry[]): readonly Person[] {
   return [...people.values()].sort((a, b) => b.songs - a.songs || a.name.localeCompare(b.name))
 }
 
-/**
- * Explore's People (R72's PERSON, Flat's): who publishes, each a card of their picture, name and how
- * many songs, opening their songs; searched by name. None matching says so, with Clear; nobody yet
- * publishing under a name (all as "Piano Trainer learner") says that, never "No one matches “”".
- */
 export function ExplorePeople({
   entries,
   query,

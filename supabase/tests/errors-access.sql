@@ -1,5 +1,3 @@
--- The error reports' rules, checked on the project (ADR 0116, round 7), in a transaction that is undone,
--- reporting through its closing error. Expected: anon_wrote=1 learner_wrote=1 forged=0 learner_read=0 admin_read=2.
 do $$
 declare b uuid := '00000000-0000-0000-0000-0000000000b2';
         anon_wrote int; learner_wrote int; forged int := 0; learner_read int; admin_read int;

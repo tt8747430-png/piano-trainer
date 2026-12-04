@@ -5,7 +5,6 @@ const G_MAJOR = { tonic: note('G'), minor: false }
 const F_MAJOR = { tonic: note('F'), minor: false }
 const D_MINOR = { tonic: note('D'), minor: true }
 
-/** Intermediate Piano Playing, lesson 8: the natural, cancelling a sharp or flat for the rest of a bar. */
 const naturalSign: Lesson = {
   id: 'natural-sign',
   title: { en: 'The natural sign', ru: 'Знак бекара' },

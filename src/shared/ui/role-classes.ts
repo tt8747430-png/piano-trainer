@@ -1,6 +1,5 @@
 import type { ChordRole } from '@/shared/lib/music'
 
-/** Complete class strings per chord role, so Tailwind sees every one (CODE_STYLE §4). */
 export const ROLE_BG: Readonly<Record<ChordRole, string>> = {
   root: 'bg-role-root',
   '3rd': 'bg-role-3rd',

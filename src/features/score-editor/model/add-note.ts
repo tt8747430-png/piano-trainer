@@ -4,12 +4,6 @@ import type { Draft, NoteLayer } from './draft'
 import { notesOf } from './notes'
 import { barAt } from './timeline'
 
-/**
- * The key Add note writes at `at` (R31-E, Flat's Add note): the pitch of the last note starting
- * there or before it, the highest of a chord, so a line goes on where it was; on a staff with none
- * before it, the note on the staff's middle line in its clef (B4 in the treble, D3 in the bass).
- * Its pitch is then moved with ↑ ↓ as any note's.
- */
 export function addNoteKey(draft: Draft, layer: NoteLayer, at: Tick): Midi {
   const before = notesOf(draft, layer).filter((n) => n.startTick <= at)
   const last = before.reduce<(typeof before)[number] | undefined>(

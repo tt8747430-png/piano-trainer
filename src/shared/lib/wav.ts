@@ -1,7 +1,3 @@
-/**
- * A WAVE file of 16-bit PCM from channels of samples (-1 to 1, as Web Audio renders them), the
- * channels interleaved: the format every player and editor opens.
- */
 export function wavFile(
   channels: readonly Float32Array[],
   sampleRate: number,
@@ -20,7 +16,6 @@ export function wavFile(
   text(8, 'WAVE')
   text(12, 'fmt ')
   view.setUint32(16, 16, true)
-  // PCM
   view.setUint16(20, 1, true)
   view.setUint16(22, count, true)
   view.setUint32(24, sampleRate, true)

@@ -1,18 +1,9 @@
-/** The taps averaged: the last five, four gaps between them. */
 const TAPS_KEPT = 5
 
-/** A pause this long (milliseconds) starts the taps again. */
 const TAP_PAUSE = 2000
 
-/** A gap this far off the average of the gaps before it (either way) starts the taps again from it. */
 const STRAY = 1.5
 
-/**
- * Tap tempo (ADR 0052): a tap at `time` (milliseconds) after the taps before it. The tempo is the
- * average gap between the last few taps, in beats a minute; a tap after a pause starts again, a gap
- * half again longer or shorter than the average before it keeps only its own two taps (Chordio's
- * stray-tap rule), and one tap alone reads none.
- */
 export function tapTempo(
   taps: readonly number[],
   time: number,

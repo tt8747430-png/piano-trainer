@@ -4,11 +4,6 @@ import type { NetResult } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { slug } from '@/shared/lib'
 
-/**
- * An editor's new progression (content as data, ADR 0116): its id the name's slug, numbered past the
- * library's, created on the server unpublished, a pop line to write over its first draft. Resolves to
- * the new id.
- */
 export function useCreateProgression() {
   const editing = useContentEditing()
   return useCallback(

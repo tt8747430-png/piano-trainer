@@ -21,10 +21,6 @@ import { ExerciseWayFields } from './ExerciseWayFields'
 import { RunLayout } from './RunLayout'
 import { ScalePracticeFields } from './ScalePracticeFields'
 
-/**
- * What an exercise is played on, as its title says it: its scale, its chord (printed as the sheets
- * print it) or its key.
- */
 function useExerciseOf(exercise: Exercise, choice: ExerciseChoice): string {
   const scaleName = useScaleName()
   const keyName = useKeyName()
@@ -38,21 +34,17 @@ function useExerciseOf(exercise: Exercise, choice: ExerciseChoice): string {
   }
 }
 
-/** An exercise's line on the paper: its music in lines, as the run boards' (`PV_RUN`). */
 const RUN_SHEET: SheetViewChoice = {
   layout: 'lines',
   chordNames: false,
   lyrics: false,
   hidden: [],
 }
-/** An exercise's line has no sections. */
 const NO_HEADINGS: readonly string[] = []
 
-/** A key's place, from 1, in the round Next key walks from C: by fifths (C G D …) or by half steps. */
 const keyPlace = (root: SpelledNote, order?: 'chromatic') =>
   ((pitchClassOf(root) * (order === 'chromatic' ? 1 : 7)) % 12) + 1
 
-/** An exercise in the run view: its rule's line engraved in the learner's key and choices, its keys round the circle. */
 export function ExercisePlayerPage() {
   const { exerciseId } = useParams({ from: '/shell/play/exercise/$exerciseId' })
   return isExerciseId(exerciseId) ? (
@@ -74,8 +66,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
     setSearch,
   )
   const of = useExerciseOf(exercise, choice)
-  // After each pass (its music played to its end or stopped), Next key moves round the circle of
-  // fifths or up a half step as the exercise's page chose, at the tempo that key last reached (A41).
   const { playing } = player.practice.state
   const [passed, setPassed] = useState(false)
   const [wasPlaying, setWasPlaying] = useState(playing)
@@ -83,7 +73,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
     setWasPlaying(playing)
     if (!playing) setPassed(true)
   }
-  // A pass played ticks the exercise's row for the day (A41).
   const progress = useProgressStoreApi()
   useEffect(() => {
     if (passed) recordExercised(progress, exercise.id, new Date())
@@ -99,7 +88,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
           })
         }
       : null
-  // Where it stands: the key's place in the round Next key walks from C (Key 1 of 12); one key, none.
   const place = exercise.options.oneKey
     ? null
     : { unit: 'key' as const, at: keyPlace(choice.root, search.order), of: 12 }
@@ -119,7 +107,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       place={place}
       tempoInfo={{ name: t('tempoLadder.label'), text: t('tempoLadder.info') }}
       music={
-        // Two lines in sight, the playhead bringing its line, as the run boards' two lines of bars.
         <div className="h-80 w-full [--float-room:0px] lg:h-68">
           <SheetMusic
             view={RUN_SHEET}

@@ -37,7 +37,6 @@ describe('the score’s instruments (round 28)', () => {
       fewer: null,
       more: { type: 'piano', hidden: false },
     })
-    // A lead sheet's only staff stays.
     expect(instrumentCount(lead, 'voice').fewer).toBeNull()
   })
 

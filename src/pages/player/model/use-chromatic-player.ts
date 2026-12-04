@@ -10,7 +10,6 @@ import {
 } from './chromatic-search'
 import type { PlayerOf } from './player-of'
 
-/** The chromatic walk as the Player plays it: the URL's chords arranged, practised from the widget's hook. */
 export function useChromaticPlayer(
   search: ChromaticSearch,
   setSearch: (patch: Partial<ChromaticSearch>) => void,

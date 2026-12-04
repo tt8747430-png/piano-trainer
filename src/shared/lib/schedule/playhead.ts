@@ -1,11 +1,6 @@
 import type { Tick } from '@/shared/lib/music'
 import type { Scheduled } from './schedule'
 
-/**
- * The tick a pass sounds `elapsed` seconds after its start, where a playhead stands (ADR 0096):
- * between the beat group reached and the next (the pass's end after its last), in proportion to
- * the time between them; null before its first beat group sounds (through a count-in).
- */
 export function passTickAt(
   pass: Pick<Scheduled, 'cues' | 'end' | 'toTick'>,
   elapsed: number,

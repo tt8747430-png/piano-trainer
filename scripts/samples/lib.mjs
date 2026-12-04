@@ -1,6 +1,3 @@
-// What every sample script shares (R29 SND): ffmpeg to AAC-LC in .m4a, mono, 44.1 kHz, each file cut to
-// its length with a 60 ms fade, one gain for the whole set so its loudest file peaks at -1 dBFS and its
-// layers keep their dynamics; then the manifest. The source WAV/FLAC files are never committed.
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -8,7 +5,6 @@ import { fileURLToPath } from 'node:url'
 
 export const SAMPLES = fileURLToPath(new URL('../../public/samples/', import.meta.url))
 
-/** The source folder named on the command line, or the usage and out. */
 export function sourceArgument(usage) {
   const source = process.argv[2]
   if (!source) {
@@ -20,7 +16,6 @@ export function sourceArgument(usage) {
 
 const FADE = 0.06
 
-/** A file's length in seconds. */
 export function duration(path) {
   return Number(
     execFileSync('ffprobe', [
@@ -37,10 +32,6 @@ export function duration(path) {
   )
 }
 
-/**
- * The filter that mixes `inputs` (each `{ path, weight }`) into one mono signal, tuned by `rate` (a
- * playback rate; 1 is as recorded), cut to `seconds` with a fade, raised by `gainDb`.
- */
 function graph(inputs, { seconds, rate = 1, gainDb = 0 }) {
   const length = Math.min(seconds, Math.min(...inputs.map((input) => duration(input.path))) / rate)
   const mix =
@@ -55,7 +46,6 @@ function graph(inputs, { seconds, rate = 1, gainDb = 0 }) {
 
 const inputArgs = (inputs) => inputs.flatMap((input) => ['-i', input.path])
 
-/** The peak of `inputs` mixed, in dBFS (ffmpeg's volumedetect). */
 export function peakOf(inputs, options) {
   const report = execFileSync(
     'sh',
@@ -77,7 +67,6 @@ export function peakOf(inputs, options) {
   return Number(found[1])
 }
 
-/** Encodes `inputs` mixed into `output`: AAC-LC, mono, 44.1 kHz at `bitrate`. */
 export function encode(inputs, output, { bitrate, ...options }) {
   mkdirSync(dirname(output), { recursive: true })
   execFileSync(
@@ -109,11 +98,6 @@ export function encode(inputs, output, { bitrate, ...options }) {
   return statSync(output).size
 }
 
-/**
- * Makes a set: clears `public/samples/<folder>/`, measures every entry's peak, encodes each at one
- * gain (the loudest at -1 dBFS) and writes the manifest. Each entry is `{ file, inputs, seconds,
- * rate?, midi? | voice?, layer, tune? }`.
- */
 export function makeSet(folder, { instrument, set, licence, layers, bitrate, entries }) {
   const dir = join(SAMPLES, folder)
   rmSync(dir, { recursive: true, force: true })
@@ -142,16 +126,11 @@ export function makeSet(folder, { instrument, set, licence, layers, bitrate, ent
   return dir
 }
 
-/** A key's name in a file name: C4, Fs3 (a sharp as `s`). */
 export function keyName(midi) {
   const names = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B']
   return `${names[midi % 12]}${Math.floor(midi / 12) - 1}`
 }
 
-/**
- * An SFZ map's regions, each with its opcodes and those of the `<global>`, `<master>` and `<group>`
- * over it; `sample` paths with `/` and led by the map's `default_path`.
- */
 export function sfzRegions(text) {
   const regions = []
   const scopes = { global: {}, master: {}, group: {} }
@@ -173,7 +152,6 @@ export function sfzRegions(text) {
       continue
     }
     if (!current) continue
-    // A sample's path may hold spaces: it runs to the next opcode.
     for (const found of token.matchAll(/(\w+)=(.*?)(?=\s+\w+=|\s*$)/gs))
       current[found[1]] = found[2].trim()
   }

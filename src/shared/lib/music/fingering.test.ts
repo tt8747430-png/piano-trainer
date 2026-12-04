@@ -28,8 +28,6 @@ describe('scaleFingering', () => {
     expect(digits(scaleFingering(note('C'), 'blues', 'lh', 0))).toBe('4214321')
   })
 
-  // The printed standard (ABRSM's scale books, Vita Piano's tables): where a right hand starts on a
-  // black key, it starts on the finger a longer run gives it, not a finger lower.
   it.each([
     ['A♭ major', note('A', -1), 'major', '34123123', '32143213'],
     ['B♭ major', note('B', -1), 'major', '41231234', '32143213'],
@@ -104,7 +102,6 @@ describe('scaleFingering', () => {
   it('keeps each note’s finger in a longer run from any other note (PWJ’s modes)', () => {
     expect(digits(scaleFingering(note('C'), 'major', 'rh', 2))).toBe('31234123')
     expect(digits(scaleFingering(note('C'), 'major', 'lh', 2))).toBe('32132143')
-    // B♭ major's thumbs are on C and F, so between octaves B♭ is the 4th finger.
     expect(digits(scaleFingering(note('B', -1), 'major', 'rh', 6))).toBe('34123123')
   })
 
@@ -116,7 +113,6 @@ describe('scaleFingering', () => {
   it('fingers several octaves with the taught first and last fingers and each octave’s turn between', () => {
     expect(digits(scaleFingering(note('C'), 'major', 'rh', 0, 2))).toBe('123123412312345')
     expect(digits(scaleFingering(note('C'), 'major', 'lh', 0, 2))).toBe('543213214321321')
-    // B♭ major's middle B♭ is 4 in the right hand, 3 in the left.
     expect(digits(scaleFingering(note('B', -1), 'major', 'rh', 0, 2))).toBe('412312341231234')
     expect(digits(scaleFingering(note('B', -1), 'major', 'lh', 0, 2))).toBe('321432132143213')
     expect(digits(scaleFingering(note('C'), 'major', 'rh', 2, 2))).toBe('312341231234123')
@@ -170,10 +166,8 @@ describe('fingerCrossings', () => {
   const up = [60, 62, 64, 65, 67, 69, 71, 72]
 
   it('marks where the thumb passes under and where a finger crosses over it', () => {
-    // C major: the right hand's thumb on F going up; the left hand's 3 over to A.
     expect(crossed(up, '12312345', 'rh')).toEqual([3])
     expect(crossed(up, '54321321', 'lh')).toEqual([5])
-    // Coming down, the right hand's 3 over to E, the left hand's thumb under to G.
     expect(crossed([...up].reverse(), '54321321', 'rh')).toEqual([5])
     expect(crossed([...up].reverse(), '12312345', 'lh')).toEqual([3])
   })
@@ -263,7 +257,6 @@ describe('runFingering', () => {
 })
 
 describe('arpeggioFingering', () => {
-  /** A chord's tones from `bottom`, stacked by `steps` semitones, over `octaves` octaves and its top note. */
   const arpeggio = (bottom: number, steps: readonly number[], octaves: number): Midi[] => {
     const keys = [bottom]
     for (let octave = 0; octave < octaves; octave++)
@@ -272,12 +265,10 @@ describe('arpeggioFingering', () => {
   }
 
   it('fingers a white-key triad in every position as it is taught', () => {
-    // C, C/E, C/G over two octaves.
     expect(digits(arpeggioFingering(arpeggio(60, [4, 3, 5], 2), 'rh'))).toBe('1231235')
     expect(digits(arpeggioFingering(arpeggio(48, [4, 3, 5], 2), 'lh'))).toBe('5421421')
     expect(digits(arpeggioFingering(arpeggio(64, [3, 5, 4], 2), 'rh'))).toBe('1241245')
     expect(digits(arpeggioFingering(arpeggio(52, [3, 5, 4], 2), 'lh'))).toBe('5421421')
-    // The 2nd inversion's 3rd note is a 6th from the thumb: the 4th finger reaches it (1 2 4 5).
     expect(digits(arpeggioFingering(arpeggio(67, [5, 4, 3], 2), 'rh'))).toBe('1241245')
     expect(digits(arpeggioFingering(arpeggio(55, [5, 4, 3], 2), 'lh'))).toBe('5321321')
   })
@@ -287,8 +278,6 @@ describe('arpeggioFingering', () => {
     expect(digits(arpeggioFingering(arpeggio(48, [4, 3, 3, 2], 2), 'lh'))).toBe('543214321')
   })
 
-  // Vita Piano's arpeggio lessons, each checked against ABRSM's: the thumb on the first white key
-  // up from a black bottom note, the notes before it on the fingers their tones take an octave up.
   it.each([
     ['A♭ major', 68, [4, 3, 5], 'rh', '4124'],
     ['A♭ major', 56, [4, 3, 5], 'lh', '2142'],

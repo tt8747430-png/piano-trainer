@@ -162,16 +162,9 @@ import { SheetSection } from './SheetSection'
 import { PhoneMenu, type PhonePage } from './PhoneMenu'
 import { useRecentSheets } from './use-recent-sheets'
 
-/** The keys that lift and drop a chord or a section: Space, as a list's, and Enter to drop. */
 const SHEET_KEYS = { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] }
-/** How a dropped tile settles into its place: the app's one ease-out (DESIGN.md, Motion). */
 const DROP_ANIMATION = { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
 
-/**
- * What a drop may land on (memory-palaces' `useSortableBlock`): only what the thing in hand may land
- * among (a section among the sections, a chord among its own section's), the one under the pointer
- * first, else the nearest.
- */
 const scopedCollision: CollisionDetection = (args) => {
   const active = readDragId(args.active.id)
   const scoped = {
@@ -185,19 +178,13 @@ const scopedCollision: CollisionDetection = (args) => {
   return under.length > 0 ? under : closestCenter(scoped)
 }
 
-/** Where the Chord player's links go: a saved sheet opened, the sheet in hand, a progression put in hand. */
 export interface ChordPlayerRoutes {
-  /** One of My chord sheets opened (its id), or the sheet in hand (none). */
   openSheet(id: string | undefined): void
-  /** A progression from the library put in hand as one Verse: its numerals, in a major or minor key. */
   openLine(numerals: readonly Numeral[], minor: boolean, name: string): void
-  /** A song from the library put in hand, its sheet and tempo. */
   openSong(song: ChordSheetSong): void
-  /** A chart read from a file put in hand, under its title (else the file's name), at its tempo. */
   openChart(chart: ReadChart, name: string): void
 }
 
-/** Every chord of the sheet as a numeral in its key, or null where one is not (the Player's line). */
 function sheetNumerals(sheet: ChordSheet): Numeral[] | null {
   const numerals = sheet.sections.flatMap((section) =>
     sectionChords(section).map(({ chord }) => numeralOf(chord, sheet.key)),
@@ -206,13 +193,10 @@ function sheetNumerals(sheet: ChordSheet): Numeral[] | null {
   return numerals.length > 0 && known.length === numerals.length ? known : null
 }
 
-/** A band popover open on a laptop. */
 type Popped = 'options' | 'key' | 'tempo' | 'style' | 'midi'
 
-/** A band's popover never leaves the band's foot: on a short screen it scrolls in the room below. */
 const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] = { side: 'none' }
 
-/** The rail's places, in its order, with their glyphs. */
 const RAIL: readonly {
   readonly panel: Exclude<ChordPanel, 'none'>
   readonly icon: typeof Music
@@ -223,30 +207,9 @@ const RAIL: readonly {
   { panel: 'chart', icon: FileText },
 ]
 
-/**
- * The Chord player (canvas R77, `chordplayer.py`): a screen of its own, in the Player's model.
- * On a laptop the dark band (✕; the sheet's name with Live, Draft or Saved under it, its menu of the
- * recent sheets and the file's acts; the transport: Go to start, Play with Playback options under ▾,
- * the metronome, Loop for the section; the sheet's Key, Tempo and Style as pills, each a popover; MIDI;
- * Undo and the keys at its end), under it the rail of Chords, Styles, Genos, Audio and Chart with the
- * panel open beside it (« folds it), and the chart taking the rest, the keys docked under it. While a
- * Genos is followed and another panel is open, its compact row docks over the keys. On a phone Flat's
- * header (←, the transport, the keys, ☰), the chart under it with its name, the Genos over the keys;
- * ☰ lists the sheet's places, each a page with ←, then its file acts. One drag context holds the
- * sections, their chords and the key's chords (memory-palaces' fix): a mouse moves a thing after 8px, a
- * finger after a quarter-second hold, the keys after Space.
- */
-
-/**
- * The chord the keys show while stopped when none is picked: the first, as a wash, waiting (the board's
- * keys: "a wash while it waits and full while it sounds").
- */
 const FIRST_CHORD: BoxPlace = { section: 0, index: 0 }
-/** The foot's height, which the toasts stand clear of. */
 const FOOT = { block: '--docked' }
-/** The Genos in full floating over a phone's chart on its side: its height, which the chart's end and a toast clear. */
 const OVER = { block: '--over-docked' }
-/** How long a chord changed in its sheet sounds: a beat at 80. */
 const HEARD_MS = 750
 
 export function ChordPlayer({
@@ -263,22 +226,15 @@ export function ChordPlayer({
   onShare,
 }: {
   hand: ChordSheetInHand
-  /** One of My chord sheets (`?sheet=`), or none: the sheet in hand. */
   sheetId: string | undefined
-  /** Its name: a saved sheet's, or "New chord sheet". */
   name: string
   routes: ChordPlayerRoutes
-  /** The rail's panel open on a laptop (`?panel=`). */
   panel: ChordPanel
   onPanel(panel: ChordPanel): void
-  /** The keys docked under the chart (`?keys=off` hides them). */
   keysShown: boolean
   onKeys(shown: boolean): void
-  /** New sheet, from the sheet's name. */
   onNew(): void
-  /** Save as my chord sheet…: the sheet in hand named and kept. */
   onSaveAs(): void
-  /** Share…: live sharing with its options. */
   onShare(): void
 }) {
   const navigate = useNavigate()
@@ -299,7 +255,6 @@ export function ChordPlayer({
   const { shown, entry } = hand
   const style = book.get(entry.style)
   const variations = styleVariations(style)
-  // Play leads: alone, or a Genos followed (it plays the style), or the app's band standing in for one.
   const band = useArrangerPlay({
     sheet: shown,
     style,
@@ -310,44 +265,34 @@ export function ChordPlayer({
     styleName: localText(style.name, locale),
   })
   const { playing, lit: ownLit, beat: ownBeat } = band
-  // Shared live: what this copy plays goes out; while it is stopped, the chord another copy plays lights.
   const online = useOnlineSheet(sheetId, playing ? ownLit : null, playing ? ownBeat : null)
   const theirs = playing ? null : online.remote
   const lit = theirs ? { section: theirs.section, index: theirs.index } : ownLit
   const beat = theirs ? theirs.beat : ownBeat
   const link = useChordSheets(selectSaved(sheetId))?.online ?? null
   const chordShare = useChordShare()
-  /** The screen's foot (the Genos row and the keys): its height is `--docked`, so a toast stands over it. */
   const [foot, setFoot] = useState<HTMLDivElement | null>(null)
   useRootSize(foot, FOOT)
   const [over, setOver] = useState<HTMLDivElement | null>(null)
   useRootSize(over, OVER)
-  /** The section whose arranger sheet is open. */
   const [tagged, setTagged] = useState<number | null>(null)
   const [dialog, setDialog] = useState<{
     place: BoxPlace
     aside: 'start' | 'end'
     typed?: string
   } | null>(null)
-  // On a phone the chord's sheet stands on the keys, so its chord stays in sight as it changes.
   const standsOnKeys = keysShown && !laptop && dialog !== null
-  /** The chord selected by a tap: Play starts from it (Musicca's). */
   const [picked, setPicked] = useState<BoxPlace | null>(null)
-  // The selection follows the chord this copy plays (Musicca's): the chord Play started from lets go
-  // of it, and on Stop it stays on the last chord played, where Play goes on from.
   if (playing && ownLit && (ownLit.section !== picked?.section || ownLit.index !== picked.index))
     setPicked(ownLit)
   const [inHand, setInHand] = useState<string | null>(null)
   const reduced = useMediaQuery(REDUCED_MOTION)
   const [library, setLibrary] = useState(false)
-  /** The section whose sheet is open. */
   const [opened, setOpened] = useState<number | null>(null)
   const [popped, setPopped] = useState<Popped | null>(null)
   const [page, setPage] = useState<PhonePage | null>(null)
-  /** The phone's Genos row: Compact, Full or Minimized, as its own buttons set it. */
   const [phoneGenos, setPhoneGenos] = useState<GenosSize>('compact')
   const meter = shown.meter
-  // One set of columns for the whole chart, measured on its scroller: every section's bar lines on one line.
   const chartBox = useRef<HTMLDivElement>(null)
   const { width: chartWidth } = useElementSize(chartBox)
   const layout = useMemo(
@@ -373,13 +318,9 @@ export function ChordPlayer({
     const section = shown.sections[place.section]
     return section ? sectionChords(section)[place.index] : undefined
   }
-  /** The keys' chord: the one sounding, else the one picked, else the first, waiting. */
   const shownKeys = litKeys(chordAt(lit ?? picked ?? FIRST_CHORD)?.chord)
-  /** The chord sounding (here or in another copy) is in full; through a count-in and stopped it waits. */
   const sounds = lit !== null
   const shownSounding = useMemo(() => new Set(sounds ? shownKeys.keys : []), [sounds, shownKeys])
-  // A chord changed in its sheet sounds once, as its keys show it (Chordify's chord sheet plays the
-  // chord), while the band is stopped: playing, the band sounds it in its time.
   const voice = useLiveVoice()
   const hear = (chord: Chord) => {
     if (playing) return
@@ -389,22 +330,18 @@ export function ChordPlayer({
     voice.down(first, keys)
     window.setTimeout(() => voice.up(first), HEARD_MS)
   }
-  /** A change made at once, said in its toast with Undo (a loss that can be undone, CLAUDE.md). */
   const undoable = (message: string) => sayUndo(message, hand.undo)
   const openAt = useLatestCallback((place: BoxPlace, typed?: string) => {
     setPicked(place)
-    // On a phone on its side the sheet takes the half away from the chord, which stays in sight.
     const box = document
       .querySelector(`[data-place="${place.section}-${place.index}"]`)
       ?.getBoundingClientRect()
     const aside = box && box.left + box.width / 2 < window.innerWidth / 2 ? 'end' : 'start'
     setDialog(typed === undefined ? { place, aside } : { place, aside, typed })
-    // The letter typed is a readable symbol already (G is G major): taken at once, as each later one is.
     const read = typed === undefined ? null : readChordSymbol(rootsInCapitals(typed))
     const held = shown.sections[place.section]
     const now = held ? sectionChords(held)[place.index]?.chord : undefined
     if (read) {
-      // A chord the + just added from the letter is that chord already: nothing more for Undo.
       if (!now || printedChord(now) !== printedChord(read))
         inSection(place.section, (each) => setChord(each, place.index, read))
       hear(read)
@@ -424,7 +361,6 @@ export function ChordPlayer({
   const addTo = useLatestCallback((section: number, typed?: string) => {
     const held = shown.sections[section]
     const chords = held ? sectionChords(held) : []
-    // A letter typed on the + adds its chord, one step for Undo; else the last chord again, or the key's.
     const read = typed === undefined ? null : readChordSymbol(rootsInCapitals(typed))
     const last = read ??
       chords.at(-1)?.chord ?? {
@@ -434,13 +370,11 @@ export function ChordPlayer({
     inSection(section, (each) => insertChord(each, sectionChords(each).length, last, meter))
     setPicked({ section, index: chords.length })
   })
-  /** Space on a chord: playing, it stops; stopped, it plays from that chord (Space plays, one key one act). */
   const playAt = useLatestCallback((place: BoxPlace) => {
     if (playing) return band.toggle()
     setPicked(place)
     band.toggle(place)
   })
-  /** Alt with ← or →: the chord a place before or after, across a section's edge into the next. */
   const moveBy = useLatestCallback((place: BoxPlace, step: -1 | 1) => {
     const count = (section: number) => {
       const held = shown.sections[section]
@@ -458,12 +392,10 @@ export function ChordPlayer({
     if (!to) return
     hand.editShown((sheet) => moveChordAcross(sheet, place, to))
     setPicked(to)
-    // The focus goes with the chord, as a grid's moved cell keeps it.
     requestAnimationFrame(() =>
       document.querySelector<HTMLElement>(`[data-place="${to.section}-${to.index}"]`)?.focus(),
     )
   })
-  // Held for good, so the sheet's sections and chords render again only for what they show.
   const acts = useMemo<TileActs & { add(section: number, typed?: string): void }>(
     () => ({
       open: openAt,
@@ -485,26 +417,21 @@ export function ChordPlayer({
   const hasChords = shown.sections.some((section) => section.bars.length > 0)
   const toggle = () => band.toggle(picked && chordAt(picked) ? picked : undefined)
   const first: BoxPlace = { section: 0, index: 0 }
-  /** Go to start: the first chord chosen; playing, it plays on from there. */
   const toStart = () => {
     setPicked(first)
     if (playing) band.playFrom(first)
   }
-  /** Loop: the section of the chord chosen (else the one sounding, else the first) again and again. */
   const loopSection = picked?.section ?? lit?.section ?? 0
   const toggleLoop = () => band.setLoop(band.looped === null ? loopSection : null)
   const loopName = (index: number) =>
     t(`chordPlayer.sections.${shown.sections[index]?.kind ?? 'verse'}`)
-  /** Loop's words name the section it loops, or will. */
   const loopLabel =
     band.looped !== null
       ? t('chordPlayer.looping', { name: loopName(band.looped) })
       : t('chordPlayer.loop', { name: loopName(loopSection) })
   const metronome = entry.settings.click
-  /** A click every beat, on or off (the count-in is Playback options' alone: one home each); the button's crossed state says which. */
   const toggleMetronome = () => hand.setSettings({ click: !metronome })
 
-  // The modifiers as the platform's keyboard prints them (⌥ and ⇧ on a Mac), as the bound combos show.
   const caps = modifierCaps(useShortcutsPlatform())
   useShortcuts(t('chordPlayer.shortcuts.group'), [
     { label: t('chordPlayer.shortcuts.playStop'), combo: { key: ' ' }, run: toggle },
@@ -514,7 +441,6 @@ export function ChordPlayer({
       combo: { code: 'KeyZ', mod: true, shift: true },
       run: hand.redo,
     },
-    // A chord's own keys, bound on its tile (`ChordTile`), listed here.
     { label: t('chordPlayer.shortcuts.chords'), shown: ['← → ↑ ↓'] },
     { label: t('chordPlayer.shortcuts.edit'), shown: ['Enter'] },
     { label: t('chordPlayer.shortcuts.type'), shown: ['A – G'] },
@@ -529,7 +455,6 @@ export function ChordPlayer({
     [shown.sections.length],
   )
   const tiles = keyChords(shown.key)
-  /** A style chosen: its tempo with it, the sheet laid out again in its time where that differs. */
   const chooseStyle = (chosen: Style) => {
     hand.setEntry({ style: chosen.id, tempo: chosen.tempo })
     if (chosen.meter !== hand.sheet.meter) {
@@ -551,7 +476,6 @@ export function ChordPlayer({
         )
     }
   }
-  /** A key's chord tapped: in the chosen chord's place, keeping its length; with none, after the last. */
   const addKeyChord = (chord: (typeof tiles)[number]) => {
     if (picked && chordAt(picked)) {
       inSection(picked.section, (each) => setChord(each, picked.index, chord))
@@ -566,7 +490,6 @@ export function ChordPlayer({
     held?.kind === 'chord' ? chordAt({ section: held.section, index: held.index }) : undefined
   const heldSection = held?.kind === 'section' ? shown.sections[held.section] : undefined
   const heldKey = held?.kind === 'key' ? tiles[held.index] : undefined
-  /** A section deleted at once, Undo in its toast (a loss that can be undone, CLAUDE.md). */
   const deleteSection = useLatestCallback((index: number) => {
     const section = shown.sections[index]
     if (!section) return
@@ -576,7 +499,6 @@ export function ChordPlayer({
   })
   const openedSection = opened === null ? undefined : shown.sections[opened]
   const dialogChord = dialog ? chordAt(dialog.place) : undefined
-  /** The dialog chord's bar where it holds other than the time's beats, said in its sheet. */
   const dialogBar = useMemo(() => {
     const section = dialog ? shown.sections[dialog.place.section] : undefined
     if (!dialog || !section) return null
@@ -590,13 +512,11 @@ export function ChordPlayer({
       : null
   }, [dialog, shown.sections, meter, t])
 
-  /** Import chart's file picker, the system's. */
   const chartPicker = useRef<HTMLInputElement>(null)
   const practiceLibrary = usePracticeLibraryStoreApi()
   const styleName = localText(style.name, locale)
   const playLabel = playing ? t('chordPlayer.stop') : t('chordPlayer.play')
   const keyHead = t('chordPlayer.keyChords', { key: keyName(shown.key) })
-  /** What the sheet is, under its name: a draft, shared live, saved, or not saved yet. */
   const state = hand.draft
     ? t('chordPlayer.draft.label')
     : online.live
@@ -605,7 +525,6 @@ export function ChordPlayer({
         ? t('chordPlayer.unsaved')
         : t('chordPlayer.saved')
 
-  /** The sheet as the band plays it, for a file. */
   const playPlan = () => ({
     sheet: shown,
     style,
@@ -623,9 +542,7 @@ export function ChordPlayer({
       midiFileName(name, entry.tempo),
       'audio/midi',
     )
-  // Musicca's Download as audio: the band once through, rendered offline on the instruments it plays.
   const exportAudio = useLatestCallback(async function makeAudio(): Promise<void> {
-    // A second press while the first renders makes nothing more: the first file is coming.
     if (making.current) return
     making.current = true
     sayWhile(t('chordPlayer.exportMenu.making'))
@@ -657,8 +574,6 @@ export function ChordPlayer({
       `${fileTitle(name)}.txt`,
       'text/plain;charset=utf-8',
     )
-  // Print (the Player's, Chordify's Export to PDF): the chart as written, each section once under its
-  // name and times through, as the Player's Grid prints, then its chords as diagrams.
   const [printing, setPrinting] = useState(false)
   const printed = useMemo(
     () =>
@@ -670,7 +585,6 @@ export function ChordPlayer({
         : null,
     [printing, shown, patterns],
   )
-  // Printed as the chart is written: Numerals or Nashville where Written as says so.
   const printedName = useMemo(
     () =>
       prefs.names === 'chords'
@@ -697,7 +611,6 @@ export function ChordPlayer({
     undoable(t('chordPlayer.randomized', { key: keyName(shown.key) }))
   }
 
-  /** The recent sheets, the open one checked, then New sheet and All chord sheets (R76). */
   const recent = useRecentSheets(sheetId, routes.openSheet)
   const sheetActs: MenuAction[] = [
     ...recent,
@@ -717,7 +630,6 @@ export function ChordPlayer({
     },
   ]
   const pickChart = useLatestCallback(() => chartPicker.current?.click())
-  /** The file's acts (the board's `_fileacts`): on a laptop in the name's menu, on a phone in ☰. */
   const fileActs: MenuItem[] = [
     {
       key: 'share',
@@ -731,7 +643,6 @@ export function ChordPlayer({
       group: 'file',
       unnamed: true,
       label: t('chordPlayer.exportMenu.label'),
-      // A sheet with no chord exports nothing, as it prints nothing.
       hidden: !hasChords,
       items: [
         { key: 'export-midi', label: t('chordPlayer.exportMenu.midi'), onSelect: exportMidi },
@@ -782,7 +693,6 @@ export function ChordPlayer({
       onSelect: inProgressions,
     },
   ]
-  /** Save as my chord sheet…, the sheet in hand named, right after the sheets (the board's `_saveasact`). */
   const saveAsAct: MenuAction = {
     key: 'save-as',
     group: 'save-as',
@@ -791,14 +701,12 @@ export function ChordPlayer({
     hidden: sheetId !== undefined,
     onSelect: onSaveAs,
   }
-  /** Save (the draft kept) and Discard draft, last. */
   const draftActs: MenuAction[] = [
     {
       key: 'save-draft',
       label: t('chordPlayer.draft.save'),
       group: 'draft',
       unnamed: true,
-      // A view-only link's draft stays here: Save as my chord sheet keeps it.
       hidden:
         !hand.draft || sheetId === undefined || (link !== null && !link.mine && !link.canEdit),
       onSelect: () => {
@@ -828,7 +736,6 @@ export function ChordPlayer({
       },
     },
   ]
-  /** A chart file chosen: read, put in hand, or said to have no chords. */
   const importChart = async (file: File) => {
     const chart = readChart(
       await file.text(),
@@ -842,13 +749,8 @@ export function ChordPlayer({
   }
 
   const genosOn = prefs.follow
-  // On a phone on its side the compact row and the pill stand in the header's free middle, so the chart
-  // keeps its rows between the header and the keys; Full floats over the chart's foot, its groups in one
-  // row, the keys kept in their place.
   const genosInHeader = genosOn && !laptop && side && phoneGenos !== 'full'
   const genosFloats = genosOn && !laptop && side && phoneGenos === 'full'
-  // The arranger's Start/Stop is Play: from the chord picked, as Play starts (owner, 2026-11-28: "doesnt
-  // start from where i select but always start from the last two chords", the Intro played in first).
   const arranger = { ...band.panel, toggle }
   const genosStrip = (size: GenosSize, where: 'panel' | 'dock' | 'phone' | 'header') => (
     <ArrangerStrip
@@ -860,7 +762,6 @@ export function ChordPlayer({
       noStart={where === 'header'}
       onSize={(next) => {
         if (where === 'phone' || where === 'header') return setPhoneGenos(next)
-        // The dock's ⌃ opens the Genos panel in full.
         if (next === 'full') onPanel('genos')
       }}
     />
@@ -874,7 +775,6 @@ export function ChordPlayer({
       onDragEnd={onDrop}
       onDragCancel={() => setInHand(null)}
     >
-      {/* A toast centres on the chart (`toast-over`): beside the rail alone, or the rail and its panel. */}
       <div
         data-toast-over={laptop ? (panel === 'none' ? 'rail' : 'panel') : undefined}
         className="flex min-h-0 flex-1 flex-col lg:flex-row"
@@ -922,7 +822,6 @@ export function ChordPlayer({
                 ) : panel === 'styles' ? (
                   <StyleRows book={book} value={style.id} onChoose={chooseStyle} />
                 ) : panel === 'genos' ? (
-                  // Follow first: switched on, the panel appears under it and the switch stays put.
                   <>
                     <FollowRow />
                     {genosOn ? genosStrip('full', 'panel') : null}
@@ -935,22 +834,16 @@ export function ChordPlayer({
           </>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-          {/* The chart: the full-screen layout's own main holds it, so it is no second main. */}
           <div
             data-chart
             ref={chartBox}
             className={cn(
-              // Its parts keep their height and the chart scrolls: a long chart squeezed Add section's card to nothing.
               'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto *:shrink-0',
-              // The chart's first head on the panel head's line (its row 74 to 118, the titles level), 40 in, as the board's.
               laptop ? 'px-10 pt-2.5 pb-6' : 'px-4 pt-4 pb-6',
-              // The Genos in full floats over its foot: its end clears it, 8 under it and the chart's own 24.
               genosFloats && 'pb-[calc(var(--over-docked)+32px)]',
             )}
           >
             {laptop ? null : (
-              // The name and its ⌄ one run of text, two lines at most, the ⌄ after its last word; the state beside a
-              // name of one line, under a longer one (the row wraps), as the board's.
               <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-2">
                 <ActionMenu
                   label={t('chordPlayer.sheets.menu')}
@@ -969,7 +862,6 @@ export function ChordPlayer({
                   }
                   actions={[...sheetActs, saveAsAct, ...draftActs]}
                 />
-                {/* The board's state beside the name: a draft in honey ink, Live after a grass dot. */}
                 <span
                   className={cn(
                     'flex shrink-0 items-center gap-2 text-footnote font-semibold',
@@ -996,7 +888,6 @@ export function ChordPlayer({
                   beat={lit?.section === index ? beat : null}
                   tag={prefs.follow ? marksLine(section.marks, t) : null}
                   onTag={setTagged}
-                  // While a chord sounds, its ring is the only one.
                   selected={!lit && picked?.section === index ? picked.index : null}
                   variations={variations.length}
                   layout={layout}
@@ -1007,8 +898,6 @@ export function ChordPlayer({
                 />
               ))}
             </SortableContext>
-            {/* Add section alone in its card, the kit's ADDCARD: a 56 row, a 36 sand circle with
-                its +, the words in the link colour. */}
             {shown.sections.length < MOST_SECTIONS ? (
               <div className="card overflow-hidden">
                 <button
@@ -1026,20 +915,14 @@ export function ChordPlayer({
                 </button>
               </div>
             ) : null}
-            {/* Room under the chart while a chord's sheet rises over it, so the last rows' chords
-                come up above the sheet too (`revealChord`); hidden under the sheet, gone with it. */}
             {dialog !== null && !laptop ? <div aria-hidden className="h-[70dvh]" /> : null}
           </div>
-          {/* The Genos docked over the keys while another panel is open (the board's GDOCK77); on a
-              phone its row stands over the keys always. */}
           <div ref={setFoot} className="shrink-0">
             {genosOn && laptop && panel !== 'genos' ? (
               <div className="flex shrink-0 justify-center px-4 pb-3">
                 <div className="w-full max-w-140">{genosStrip('compact', 'dock')}</div>
               </div>
             ) : null}
-            {/* Full steps aside while a sheet over the chart is open (a chord's, a section's, its Genos
-                marks): under the scrim it cannot be pressed, and it would lie over what the sheet edits. */}
             {genosFloats && dialog === null && opened === null && tagged === null ? (
               <div className="relative z-30 h-0 shrink-0">
                 <div ref={setOver} className="absolute inset-x-4 bottom-2">
@@ -1048,7 +931,6 @@ export function ChordPlayer({
               </div>
             ) : null}
             {genosOn && !laptop && !side ? (
-              // Wider than a phone (an iPad upright) the row keeps the dock's 560, centred, nothing stranded.
               <div
                 className={cn(
                   'mx-4 my-2 shrink-0 sm:mx-auto sm:w-full sm:max-w-140',
@@ -1062,20 +944,17 @@ export function ChordPlayer({
               <div
                 className={cn(
                   'shrink-0 overflow-hidden shadow-[0_-1px_0_var(--color-border)]',
-                  // A phone's chord sheet stands on the keys: they stay over its scrim, lit with the chord.
                   standsOnKeys && 'relative z-60',
                 )}
               >
                 <LiveKeyboard
                   range={widerThanPhone ? CHORD_PLAYER_LAPTOP_KEYS : CHORD_PLAYER_KEYS}
                   marks={shownKeys.marks}
-                  // The chord shown is kept in sight: on a narrower laptop the range is wider than the keys.
                   inView={rangeOf(shownKeys.keys)}
                   sound={shownSounding}
                   spotlight
                   fitInView
                   height={KEYS_PX[laptop ? 'laptop' : side ? 'side' : 'phone']}
-                  // Space is Play here, as the Player's: the pedal is a MIDI keyboard's.
                   spacePedal={false}
                 />
               </div>
@@ -1100,7 +979,6 @@ export function ChordPlayer({
     </DndContext>
   )
 
-  // A band's popover stands 8 under the band (the board's POPOVER at 72), its 40 trigger 12 above the band's foot.
   const pop = (which: Popped) => ({
     open: popped === which,
     onOpenChange: (open: boolean) => setPopped(open ? which : null),
@@ -1119,7 +997,6 @@ export function ChordPlayer({
         tabIndex={-1}
         onChange={(event) => {
           const [file] = event.target.files ?? []
-          // Cleared, so the same file chosen again is read again.
           event.target.value = ''
           if (file) void importChart(file)
         }}
@@ -1140,8 +1017,6 @@ export function ChordPlayer({
             trigger={
               <>
                 <span className="flex min-w-0 flex-col">
-                  {/* Two lines before an ellipsis, as the phone's name (a narrow band, 1024, cut it to one); the ⌄
-                      after the last word, so a wrapped name keeps it beside its words. */}
                   <h1 className="line-clamp-2 font-sans text-[1.0625rem]/5 font-semibold">
                     <NameRun name={name} chevron="ml-1 align-[-2px] text-on-band-soft" />
                   </h1>{' '}
@@ -1167,7 +1042,6 @@ export function ChordPlayer({
                 align="start"
                 className="w-80"
               >
-                {/* What plays and how it sounds, in one place: the sound is no rail place of its own. */}
                 <div className="flex flex-col gap-6">
                   <PlaybackBody hand={hand} />
                   <AudioBody hand={hand} style={style} />
@@ -1329,7 +1203,6 @@ export function ChordPlayer({
               midi: <MidiBody follow />,
               export: (
                 <SettingsGroup flush>
-                  {/* A format chosen, the file is made and ☰ closes, as the laptop's menu does. */}
                   <RowButton
                     title={t('chordPlayer.exportMenu.midi')}
                     onClick={() => {
@@ -1411,7 +1284,6 @@ export function ChordPlayer({
           onDuplicate={() => {
             hand.edit((sheet) => duplicateSection(sheet, opened))
             setOpened(null)
-            // The copy lands after the section, often out of sight on a phone: said, as the board's.
             say(t('chordPlayer.sectionDuplicated'))
           }}
         />
@@ -1456,14 +1328,11 @@ export function ChordPlayer({
           )
         }}
       />
-      {/* The count-in's beats left, large over the screen, as the Player's Listen counts in. */}
       <CountInBeat count={band.counting} />
     </div>
   )
 }
 
-/** A menu's chevron after a name. */
-/** A sheet's name with its menu's ⌄ held to the last word, so a wrapped name never leaves the ⌄ alone on a line. */
 function NameRun({ name, chevron }: { name: string; chevron: string }) {
   const cut = name.lastIndexOf(' ') + 1
   return (

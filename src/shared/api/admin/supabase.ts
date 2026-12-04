@@ -3,7 +3,6 @@ import { type NetOptions, netResult, statusError } from '../network'
 import type { Json, Backend, PianoClient } from '../supabase'
 import type { AdminAccount, AdminPort, FeaturesPort, Report } from './types'
 
-/** An Edge Function's error, with the status its response had: a 4xx is a refusal. */
 async function functionError(error: unknown): Promise<Error> {
   const context = error instanceof Object && 'context' in error ? error.context : undefined
   if (context instanceof Response) {
@@ -17,7 +16,6 @@ async function functionError(error: unknown): Promise<Error> {
   return error instanceof Error ? error : new Error('The admin function failed')
 }
 
-/** The admin's tools on Supabase (ADR 0116): the `admin` function for accounts, the tables for the rest. */
 export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {}): AdminPort {
   const ask = <T>(run: (client: PianoClient) => Promise<T>) =>
     netResult(async () => run(await backend()), online ? { online } : {})
@@ -27,7 +25,6 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
     if (error || data === null) throw await functionError(error)
     return data
   }
-  /** Writes what the admin did to the log; a change that went through stands if its line does not. */
   const note = async (action: string, target: string, detail: Json = {}) => {
     const client = await backend()
     const { data } = await client.auth.getSession()
@@ -193,7 +190,6 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
   }
 }
 
-/** The feature switches on for the caller, by `my_features()`. */
 export function createSupabaseFeatures(
   backend: Backend,
   { online }: NetOptions = {},

@@ -1,4 +1,3 @@
-/** A set of listeners to call with each new value; subscribing returns the unsubscribe. */
 export function createListeners<T>() {
   const listeners = new Set<(value: T) => void>()
   return {

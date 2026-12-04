@@ -3,19 +3,12 @@ import { cn } from '@/shared/lib'
 import { InfoTip } from './InfoTip'
 import { RadioGroup, RadioGroupItem } from './primitives/radio-group'
 
-/** One choice of a `ChoiceCard`: its name, and the one plain line that shows what it means. */
 export interface CardOption<V extends string> {
   readonly value: V
   readonly label: string
   readonly example?: string
 }
 
-/**
- * A setting chosen among three or more, every choice in sight (Flat's settings, R29 Decided 23): the
- * setting's name over its choices, each a radio with its example under it, a row 44 high. What it
- * does sits in the ⓘ (`info`, or `description` as plain words), never a line under the name.
- * On/off stays a `SwitchRow`.
- */
 export function ChoiceCard<V extends string>({
   title,
   description,
@@ -26,9 +19,7 @@ export function ChoiceCard<V extends string>({
   onChange,
 }: {
   title: string
-  /** What it does in plain words: its ⓘ where `info` is not given. */
   description?: string | undefined
-  /** The preference it sets (`data-setting`): the one page drawing it is its home (R18). */
   setting?: string
   info?: ReactNode
   options: readonly CardOption<V>[]
@@ -36,7 +27,6 @@ export function ChoiceCard<V extends string>({
   onChange: (value: V) => void
 }) {
   const id = useId()
-  // Both given: the plain words, then the longer help, in the one ⓘ.
   const tip =
     info && description ? (
       <>
@@ -77,7 +67,6 @@ export function ChoiceCard<V extends string>({
               htmlFor={optionId}
               className="flex min-h-11 cursor-pointer items-center gap-3 py-1"
             >
-              {/* The radio reaches the row's 44 (its ::before), as the row's label does. */}
               <RadioGroupItem
                 id={optionId}
                 value={option.value}

@@ -26,21 +26,10 @@ import { localText, useLocale } from '@/shared/i18n'
 import type { RowAction } from '@/shared/ui'
 import { MINE, type LibraryGroup, type LibraryItem } from './library-view'
 
-/** The books Accompaniment lists, in its order: the method books, then the rhythm styles. */
 const BOOKS: readonly AccompanimentPart[] = [...METHOD_BOOK_IDS, 'styles']
 
-/** The id of a pattern's row in the Accompaniment library, its Recently used and its favourites. */
 export const patternItemId = (ref: PatternRef): string => `pattern:${ref}`
 
-/**
- * The Accompaniment library's books and rows (R30-4, R32): patterns only, each method book (Called to
- * Play, Called to Play 2, Боброва, Gorshkov) and the rhythm styles a place of its patterns, and the
- * patterns the learner made Mine; the books' courses and songs are Learn's and Songs'. A built-in
- * pattern hides as its page hides it (the Player's Pattern sheet leaves it out too), so Hidden and
- * the sheet agree. A pattern's level is its book's course's; the styles' and the learner's have none.
- * Accompaniment and the Player's Pattern sheet read the same rows; `patterns` gives each row's
- * pattern by its id.
- */
 export function useAccompanimentLibrary(): {
   groups: readonly LibraryGroup[]
   items: readonly LibraryItem[]
@@ -123,7 +112,6 @@ export function useAccompanimentLibrary(): {
     patterns.set(patternItemId(pattern.ref), pattern)
     return patternItem(pattern, MINE, shelfName({ shelf: 'own' }), undefined)
   })
-  // Each book's patterns in the books' order, then the learner's own.
   const byBook = BOOKS.flatMap((part) => builtInItems.filter((item) => item.group === part))
   return { groups, items: [...byBook, ...own], patterns, mine: true }
 }

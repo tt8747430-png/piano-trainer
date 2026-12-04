@@ -19,7 +19,6 @@ const PLAYING: Readonly<Record<Hands, readonly Hand[]>> = {
   both: ['lh', 'rh'],
 }
 
-/** A run's notes one way, from the bottom note up, and each hand's finger on each. */
 export interface RunWay {
   readonly notes: readonly PlacedTone[]
   readonly fingers?: Readonly<Record<Hand, readonly Finger[]>>
@@ -28,23 +27,14 @@ export interface RunWay {
 interface RunOptions {
   readonly rhythm: PracticeRhythm
   readonly hands: Hands
-  /** The key it is written in. */
   readonly key: Key
-  /** The way down where it is not the way up (melodic minor's natural minor), with its own fingers. */
   readonly down?: RunWay
-  /** Which way it goes (R29-P9): up and back down (the default), up alone, or down alone from the top. */
   readonly direction?: RunDirection
 }
 
-/** Which way a scale is practised: up and down as the books play it, or one way. */
 export const RUN_DIRECTIONS = ['both', 'up', 'down'] as const
 export type RunDirection = (typeof RUN_DIRECTIONS)[number]
 
-/**
- * A scale's notes up and back down in 8ths of a practice rhythm, for one hand or both (the left an
- * octave down), as timed music in 4/4: what the Scales explorer plays and writes. Coming down, each
- * note keeps its finger.
- */
 export function scaleRun(up: RunWay, options: RunOptions): TimedMusic {
   const lengths = PRACTICE_RHYTHMS[options.rhythm]
   const down = options.down ?? up
@@ -86,7 +76,6 @@ export function scaleRun(up: RunWay, options: RunOptions): TimedMusic {
   }
 }
 
-/** A run as it sounds at a tempo: each note a little longer than written, softer with both hands. */
 export function runSounds(run: TimedMusic, tempo: number): NoteSound[] {
   const secondsPerTick = 60 / (tempo * TICKS_PER_BEAT)
   const together = new Set(run.notes.map((n) => n.hand)).size > 1

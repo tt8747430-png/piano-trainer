@@ -17,18 +17,11 @@ import { MakeSheet, NameField } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { makeFolder } from '../make-folder'
 
-/** What the folder sheet is open on: a new folder, in a folder or at Home. */
 export interface FolderSheetTarget {
   readonly kind: 'new'
   readonly parent: FolderId | null
 }
 
-/**
- * New folder (R72's, the canvas's NEWNAME): its name alone (suggested, "New folder", "New folder 2")
- * and Create, Cancel in its header; made where the learner is, last there (`onMade` hears its id),
- * its paint the next of the five; a centred dialog on a laptop (`MakeSheet`). A folder is edited in
- * place on its page (`FolderEditPanel`).
- */
 export function FolderSheet({
   target,
   onOpenChange,
@@ -63,10 +56,6 @@ export function FolderSheet({
   )
 }
 
-/**
- * New playlist as a page inside a song's Settings window (the SongSettings boards' New playlist): its
- * name and Create under it, a sheet never holding a sheet; made at Home, `onMade` hears its id.
- */
 export function NewFolderPage({ onMade }: { onMade: (id: OwnFolderId) => void }) {
   const { t } = useTranslation('songs')
   return (
@@ -84,7 +73,6 @@ export function NewFolderPage({ onMade }: { onMade: (id: OwnFolderId) => void })
   )
 }
 
-/** The form's id, which Create at the sheet's foot submits. */
 const FOLDER_FORM = 'new-folder'
 
 function FolderForm({
@@ -99,15 +87,11 @@ function FolderForm({
   const repertoire = useRepertoire()
   const layout = useLibraryLayout()
   const nameOf = useFolderName()
-  // The field starts empty, what it would answer its placeholder (Mindscape's `PromptSheet`): text
-  // put in a field has to be selected to be replaced, and a selection in a sheet is what iOS reveals
-  // by lifting the whole app over the keyboard.
   const suggestion = nextName(
     t('folder.baseName'),
     layout.folders.map((folder) => nameOf(folder)),
   )
   const [name, setName] = useState('')
-  // Its paint the next of the five, so folders made one after another differ; ··· › Colour changes it.
   const look: FolderLook = {
     picture: 'music',
     paint: FOLDER_PAINTS[layout.folders.length % FOLDER_PAINTS.length] ?? 'sand',

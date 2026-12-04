@@ -15,7 +15,6 @@ const written = (key: number, beat: number): PerformanceNote => ({
   velocity: 80,
 })
 
-/** Two bars of 4/4, a quarter each beat; at 60 a minute each beat is a second. */
 const MUSIC: Pick<Performance, 'notes' | 'bars'> = {
   notes: [0, 1, 2, 3, 4, 5, 6, 7].map((beat) => written(60 + beat, beat)),
   bars: [

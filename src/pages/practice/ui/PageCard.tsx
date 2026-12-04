@@ -3,7 +3,6 @@ import type { ReactElement } from 'react'
 import { cn } from '@/shared/lib'
 import { PAINT, type Tile } from '@/shared/ui'
 
-/** A place of Practice as a card on a laptop: its picture, its name and its line (canvas 160). */
 export function PageCard({
   title,
   detail,
@@ -13,7 +12,6 @@ export function PageCard({
   title: string
   detail: string
   tile: Tile
-  /** The router `Link` it opens. */
   link: ReactElement
 }) {
   const Icon = tile.icon

@@ -7,7 +7,6 @@ describe('mergeVisibleOrder', () => {
   })
 
   it('keeps a row a search hid in its place, the rows on screen taking theirs in the order dropped', () => {
-    // b and d were hidden: a, c and e swapped among the slots they held.
     expect(mergeVisibleOrder(['a', 'b', 'c', 'd', 'e'], ['e', 'a', 'c'])).toEqual([
       'e',
       'b',

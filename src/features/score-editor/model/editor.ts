@@ -59,11 +59,6 @@ import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
 import { toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
 
-/**
- * Where the caret goes once the single staff at `place` is taken away (ADR 0097): from it, to the
- * staff that was under it (the piano's upper staff under the last), else the one over it; from a
- * staff under it, up with that staff; elsewhere, where it was.
- */
 function rowAfterRemoving(next: Draft, layer: Layer, place: number): Layer {
   if (layer === 'chords' || isHandLayer(layer)) return layer
   const at = staffPlace(layer)
@@ -73,16 +68,11 @@ function rowAfterRemoving(next: Draft, layer: Layer, place: number): Layer {
   return staves[place] ?? staves.at(-1) ?? staffLeftFor(next)
 }
 
-/** The chord's one note chosen, moved by `move` (null where it went past the piano's ends). */
 function movedNote(state: EditorState, move: (key: Midi) => Midi | null): Partial<EditorState> {
   if (state.chordNote === null) return {}
   return { chordNote: move(state.chordNote) }
 }
 
-/**
- * A value chosen in the palette: the notes chosen made that long, else the next
- * note's; either way the value the next note is written as.
- */
 function valueChosen(state: EditorState, value: ChosenValue): EditorState {
   if (state.layer === 'chords' || chosenNotes(state).length === 0)
     return { ...state, value, struck: null }
@@ -94,7 +84,6 @@ function valueChosen(state: EditorState, value: ChosenValue): EditorState {
   })
 }
 
-/** The chord's one note chosen, where a sign moved it: the note of its letter at the caret in `next`. */
 function accidentalMoved(state: EditorState, next: Draft): Partial<EditorState> {
   if (state.chordNote === null || state.layer === 'chords') return {}
   const chosen = notesAt(state.draft, state.layer, state.caret).find(
@@ -106,7 +95,6 @@ function accidentalMoved(state: EditorState, next: Draft): Partial<EditorState> 
   return moved ? { chordNote: moved.midi } : {}
 }
 
-/** The actions that edit the grace notes chosen in place of their notes (`grace`). */
 const ON_GRACE: ReadonlySet<EditorAction['type']> = new Set([
   'step',
   'shift',
@@ -117,10 +105,6 @@ const ON_GRACE: ReadonlySet<EditorAction['type']> = new Set([
   'grace',
 ])
 
-/**
- * A pitch edit on the grace notes chosen (`grace`), as it would be on their notes; null for an
- * action that is no grace note's.
- */
 function graceEdited(state: EditorState, action: EditorAction): EditorState | null {
   const { draft, layer } = state
   if (layer === 'chords') return null
@@ -149,23 +133,17 @@ function graceEdited(state: EditorState, action: EditorAction): EditorState | nu
   }
 }
 
-/**
- * The editor's state after an action. While the grace notes are chosen (`grace`), the pitch edits
- * act on them; Escape, or any other action, goes back to their notes.
- */
 export function reduce(state: EditorState, action: EditorAction): EditorState {
   if (!state.grace) return voiced(state, action)
   if (action.type === 'deselect') return { ...state, grace: false }
   const onGrace = graceEdited(state, action)
   if (onGrace) return onGrace
   const next = voiced(state, action)
-  // Undo and redo bring back whether the grace notes were chosen with their step.
   if (action.type === 'undo' || action.type === 'redo') return next
   const kept = ON_GRACE.has(action.type) || (action.type === 'place' && action.grace === true)
   return next.grace && !kept ? { ...next, grace: false } : next
 }
 
-/** An action made in the voice chosen, on a piano staff (ADR 0114). */
 const voiced = (state: EditorState, action: EditorAction): EditorState =>
   editedInVoice(state, action, reduced)
 
@@ -211,7 +189,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         action.extend ?? false,
         action.key,
       )
-      // A grace note's head tapped: its notes' grace notes chosen, where they have some.
       const graced =
         action.grace === true &&
         placed.layer !== 'chords' &&
@@ -221,7 +198,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return graced ? { ...placed, grace: true } : placed
     }
     case 'selectAll': {
-      // The whole staff, as Flat's and Dorico's ⌘A; the caret at its start.
       const whole = { from: 0, to: totalTicks(draft) }
       return whole.to === 0
         ? state
@@ -236,7 +212,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'key':
       return keyPlayed(state, action.key, action.time)
     case 'addNote':
-      // Never struck with a key played a moment before: a note of its own.
       return layer === 'chords'
         ? state
         : keyPlayed(
@@ -246,7 +221,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           )
     case 'rest': {
       if (layer === 'chords') return state
-      // The notes chosen made rests, still chosen.
       if (state.selection) {
         const span = selectionSpan(state.selection)
         return commit(state, deleteNotes(draft, layer, span), {
@@ -255,16 +229,12 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           struck: null,
         })
       }
-      // In Insert mode a rest, like a note, is written in room made for it, the later notes pushed
-      // right (ADR 0114); with none to push, as Replace writes it, stopping at the song's end.
       const room = state.mode === 'insert' ? makeRoom(draft, layer, caret, stepOf(state)) : draft
       const result = writeRest(room, layer, caret, stepOf(state))
       return commit(state, result.draft, { caret: result.end, struck: null })
     }
     case 'delete': {
       if (layer !== 'chords') {
-        // The notes chosen in this row taken, the caret at their start; a chord's one note chosen,
-        // that note alone (ADR 0096).
         const span = chosenSpan(state)
         if (typeof span !== 'number' && 'from' in span)
           return commit(state, takenAway(state, layer, span), {
@@ -272,7 +242,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             selection: null,
             struck: null,
           })
-        // The chord stays, so there is no gap to close.
         if (typeof span !== 'number')
           return commit(state, deleteNotes(draft, layer, span), {
             chordNote: null,
@@ -313,7 +282,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         ...(action.name === undefined ? {} : { name: action.name }),
         ...(action.clef === undefined ? {} : { clef: action.clef }),
       })
-      // The caret on the staff added, where it was in time.
       const added = singleStaff(Math.max(0, Math.min(action.place, draft.staves.length)))
       return commit(state, next, {
         layer: added,
@@ -338,7 +306,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'moveStaff': {
       const next = moveStaff(draft, action.from, action.to)
       if (next === draft) return state
-      // The caret stays on the staff it was on, wherever that staff now stands.
       const kept =
         layer === 'chords' || isHandLayer(layer)
           ? layer
@@ -363,11 +330,9 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         }),
       )
     case 'piano': {
-      // Never every staff out of sight: a lead sheet keeps its single staves (ADR 0114).
       if (draft.leadSheet === action.hidden || (action.hidden && draft.staves.length === 0))
         return state
       const next = { ...draft, leadSheet: action.hidden }
-      // The caret leaves a hand put out of sight for the top staff's.
       const leaves = action.hidden && isHandLayer(layer)
       return commit(state, next, leaves ? { layer: staffLeftFor(next), struck: null } : {})
     }
@@ -459,14 +424,11 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         return commit(state, tieNotes(draft, layer, selectionSpan(state.selection)), {
           struck: null,
         })
-      // A note after the caret's of the same key: joined, as before. Else, in note input, the note
-      // just written held on at the value chosen, the caret after it (research F5).
       const joined = tieNotes(draft, layer, caret)
       if (joined !== draft) return commit(state, joined, { struck: null })
       const held = tieOn(draft, layer, caret, stepOf(state))
       return commit(state, held.draft, { caret: held.end, struck: null })
     }
-    // The words go under the staff they are written on alone (ADR 0097).
     case 'syllable':
       return singsHere(draft, layer)
         ? commit(state, setSyllable(draft, caret, action.verse, action.text), { struck: null })
@@ -534,7 +496,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return commit(state, Object.keys(header).length > 0 ? { ...named, header } : named)
     }
     case 'layout': {
-      // Kept as the score keeps it: each field read, the standard ones left out (A40).
       const layout = savedLayout(action.layout)
       if (JSON.stringify(layout ?? {}) === JSON.stringify(draft.layout ?? {})) return state
       const { layout: _was, ...rest } = draft

@@ -19,29 +19,17 @@ import type { Moving } from '../move-to'
 import { FolderSheet } from './FolderSheet'
 import { useLibraryActs } from './use-library-acts'
 
-/** A place things can go: a folder, or Home. */
 type Place = FolderId | null
 
 const ROW =
   'flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-1.5 text-left text-lg leading-snug font-semibold transition-colors duration-200 ease-out hover:bg-muted focus-visible:-outline-offset-3'
 
-/**
- * Move to… (Mindscape's `DestinationSheet` and `DestinationTree`): what moves on its own line under
- * the title, whole; Home on its own tile, then every folder on its tile as the library nests them, a
- * folder with folders in it opening to them. A tap on a place moves there at once and closes, the
- * toast saying where with Undo. The place everything stands in now is marked Here; a folder that
- * moves cannot go into itself or a folder under it, nor anything into one of the app's folders but an
- * editor's (R29 B4), greyed with why. New folder at its foot makes
- * one at Home and moves them into it.
- */
 export function MoveSheet({
   moving,
   what,
   onOpenChange,
 }: {
-  /** What moves; none while the sheet is shut. */
   moving: Moving | null
-  /** What moves, under the sheet's title: a song's or folder's name, or how many. */
   what: string
   onOpenChange: (open: boolean) => void
 }) {
@@ -72,10 +60,6 @@ export function MoveSheet({
   )
 }
 
-/**
- * Move to…'s places as a page inside a song's Settings' window: a tap on a place moves there, then
- * `onDone`; New playlist opens the window's page for it (`onNew`).
- */
 export function MovePlaces({
   moving,
   onDone,
@@ -98,7 +82,6 @@ export function MovePlaces({
   )
 }
 
-/** New playlist for what moves: made at Home, what moves moved into it. */
 function NewFolderFor({ making, onDone }: { making: Moving | null; onDone: () => void }) {
   const acts = useLibraryActs()
   return (
@@ -116,7 +99,6 @@ function NewFolderFor({ making, onDone }: { making: Moving | null; onDone: () =>
   )
 }
 
-/** Where everything moved stands now, if it all stands in one place: none to move it to. */
 function hereOf(layout: LibraryLayout, { songs, folders }: Moving): Place | undefined {
   const places = new Set<Place | undefined>([
     ...songs.map((id) => {
@@ -143,16 +125,13 @@ function MovePicker({
   const nameOf = useFolderName()
   const permits = usePermissions()
   const here = hereOf(layout, moving)
-  // No folder goes into itself or a folder under it.
   const barred = new Set(moving.folders.flatMap((id) => subtreeIds(layout.folders, id)))
-  /** Why nothing moved goes into a folder, if it does not. */
   const barredWhy = (folder: ShelvedFolder) =>
     barred.has(folder.id)
       ? t('move.intoItself')
       : here !== folder.id && !permits('moveIn', { builtIn: folder.builtIn })
         ? t('move.appsFolder')
         : null
-  // Every folder that holds folders starts open, as Mindscape's tree does.
   const [shut, setShut] = useState<ReadonlySet<FolderId>>(new Set())
   const toggle = (id: FolderId) =>
     setShut((was) => {
@@ -221,10 +200,6 @@ function MovePicker({
   )
 }
 
-/**
- * One place in Move to…: its tile and name, Here where everything stands now, and at its end the
- * toggle that opens a folder to the folders in it; a tap on the place moves there.
- */
 function PlaceRow({
   depth,
   tile,
@@ -238,7 +213,6 @@ function PlaceRow({
   tile: ReactNode
   name: string
   here: boolean
-  /** Why it cannot be chosen: a folder moving into itself. */
   barred: string | null
   onPick: () => void
   toggle?: { open: boolean; onToggle: () => void; folder: ShelvedFolder }
@@ -246,12 +220,9 @@ function PlaceRow({
   const { t } = useTranslation('songs')
   const nameOf = useFolderName()
   return (
-    // Each level stands in by a step, no further than four: a phone keeps room for the name.
     <div className="flex items-center" style={{ paddingLeft: `${Math.min(depth, 4) * 1.25}rem` }}>
       <button
         type="button"
-        // Here is no move, and a folder into itself none: both stay in sight, neither moves; a barred
-        // one says why when tapped, a phone having no hover for its title.
         aria-disabled={here || barred !== null || undefined}
         title={barred ?? undefined}
         onClick={here ? undefined : barred ? () => say(barred) : onPick}

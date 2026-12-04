@@ -12,7 +12,6 @@ import { PractiseRow, PractiseRows } from '@/shared/ui'
 import type { InPlayer } from '../model/progressions-view'
 import { walkPreview } from '../model/walk-preview'
 
-/** The walks the page offers, as its board (`progression.py`): the Player's setup has them all. */
 const PAGE_WALKS: readonly KeyWalk[] = [
   'semitones-up',
   'semitones-down',
@@ -21,12 +20,6 @@ const PAGE_WALKS: readonly KeyWalk[] = [
   'minor-thirds',
 ]
 
-/**
- * A progression practised in the Player (canvas 177; "a progression is practised one way", loop round
- * 58), as the Scales page's Practise rows: first in the key shown, round and round, then a row for each
- * of the board's five sequences through the keys, saying the chords it plays first. A progression of one
- * chord has no sequence to practise, so none is offered.
- */
 export function ProgressionPractice({ musicKey, inPlayer }: { musicKey: Key; inPlayer: InPlayer }) {
   const { t } = useTranslation(['practice', 'player'])
   const numerals = parseNumerals(inPlayer.p) ?? []

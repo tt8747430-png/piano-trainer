@@ -4,11 +4,6 @@ import { setScoreView } from '@/features/set-preference'
 import { PanelField, Segmented } from '@/shared/ui'
 import { PartRow, PartRows } from './PartRows'
 
-/**
- * Chords over lyrics' own options (ADR 0108, Chordify's view settings), as the board's View panel
- * draws them: Text size, Small · Medium · Large, under its name; then one card of the song's chord
- * diagrams pinned under the strip and the beat strip over the words.
- */
 export function LyricsFields() {
   const { t } = useTranslation('player')
   const store = useSettingsStoreApi()

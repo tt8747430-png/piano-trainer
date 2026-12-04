@@ -15,11 +15,6 @@ import {
 import { fingered, inEighths, leftHandBelow, upAndBack, type Played } from './line'
 import { exercisePerformance } from './performance'
 
-/**
- * A chord's tones up `octaves` octaves from the tone its inversion puts at the bottom and back, in
- * 8ths, the left hand below the right, fingered by the arpeggio rule; written in its root's major or
- * minor key, under its symbol over its bass.
- */
 export function arpeggioExercise(choice: {
   readonly root: SpelledNote
   readonly quality: ChordQuality
@@ -30,7 +25,6 @@ export function arpeggioExercise(choice: {
   const tones = spellChord(root, quality)
   const count = tones.length
   const inversion = fitInversion(choice.inversion, count)
-  // The bottom tone from the root's key, octaves lower while the top would leave the keyboard.
   const bottom = tones[inversion]?.semitones ?? 0
   let rootKey = MIDDLE_C + pitchClassOf(root)
   while (rootKey + bottom + 12 * octaves > PIANO.to) rootKey -= 12

@@ -7,10 +7,8 @@ import { drawScore } from '@/shared/ui/score/verovio/draw'
 import { COURSES } from '@/entities/course'
 import { LESSONS } from '@/entities/lesson'
 
-/** Every lesson a learner reads: the journeys', then each course's own. */
 const WORKSHEETS = [...LESSONS, ...COURSES.flatMap((course) => course.lessons)]
 
-/** A score engraved by Verovio on the staves asked, its measures all drawn. */
 async function expectEngraved(score: Score, staves: Score['staves'], what: string) {
   const host = document.createElement('div')
   const options = { scale: 1, fingers: false, names: false, staves }
@@ -19,7 +17,6 @@ async function expectEngraved(score: Score, staves: Score['staves'], what: strin
   expect(layout?.measures.length, what).toBe(score.measures.length)
 }
 
-/** Every voice of every measure fills its bar, its events end to end. */
 function expectWritten(score: Score) {
   for (const measure of score.measures) {
     for (const voice of [...measure.staves.treble, ...measure.staves.bass]) {
@@ -33,7 +30,6 @@ function expectWritten(score: Score) {
   }
 }
 
-// Every lesson engraved: seconds alone, longer beside other workers.
 describe('every lesson’s staves, a journey’s or a course’s', { timeout: 60_000 }, () => {
   it('write each line of notes whole, on its one staff', async () => {
     for (const lesson of WORKSHEETS) {
@@ -79,7 +75,6 @@ describe('every lesson’s staves, a journey’s or a course’s', { timeout: 60
   it('write each row of voicings whole, on the grand staff', async () => {
     for (const lesson of WORKSHEETS) {
       for (const section of lesson.sections) {
-        // A variants block's voicings too: each version is drawn in its turn.
         const blocks = section.blocks.flatMap((block) =>
           block.kind === 'variants' ? block.variants.map((variant) => variant.example) : [block],
         )

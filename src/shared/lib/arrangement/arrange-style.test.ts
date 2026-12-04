@@ -24,7 +24,6 @@ const sheetOf = (...sections: SheetSection[]): ChordSheet => ({
   sections,
 })
 
-/** The band over a sheet in its play order, each section in its parts, `how` changing a bar's way of playing. */
 const bandOf = (
   sheet: ChordSheet,
   parts: readonly StyleParts[],
@@ -85,7 +84,6 @@ describe('a style over a chord sheet', () => {
     expect(toms.map((hit) => hit.tick / B)).toEqual([12 + 3, 12 + 3.5])
     const crashes = band.drums.filter((hit) => hit.voice === 'crash')
     expect(crashes.map((hit) => hit.tick)).toEqual([0])
-    // The crash is heard alone on its beat: no hi-hat under it.
     expect(band.drums.some((hit) => hit.voice === 'hatClosed' && hit.tick === 0)).toBe(false)
     expect(band.drums.some((hit) => hit.voice === 'hatClosed' && hit.tick === 4 * B)).toBe(true)
   })

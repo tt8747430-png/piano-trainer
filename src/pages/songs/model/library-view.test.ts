@@ -6,7 +6,6 @@ import type { SongsFilter } from './songs-filter'
 
 const CATALOG = libraryCatalog({ ownSongs: [] })
 const layout = arrangeLibrary(INITIAL_LIBRARY, CATALOG)
-// Hymns stands in Called to Play; a folder of the learner's in Hymns.
 const nestedLayout = arrangeLibrary(
   {
     ...INITIAL_LIBRARY,

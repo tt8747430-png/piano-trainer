@@ -17,16 +17,11 @@ import { useTrainerScreen } from '../model/use-trainer-screen'
 import { TrainerRecordLine } from './TrainerRecordLine'
 import { TrainerRunView } from './TrainerRunView'
 
-/** A trainer, named by the path: the one Quiz opened. */
 export function TrainerPage() {
   const { trainerId } = useParams({ from: '/shell/practice/trainer/$trainerId' })
   return isTrainerId(trainerId) ? <TrainerScreenView key={trainerId} id={trainerId} /> : null
 }
 
-/**
- * A trainer under its name: its setup (the one template every trainer shares), then, once started,
- * a run of it in the setup's place, closed back to the setup by its X or its results' Done.
- */
 function TrainerScreenView({ id }: { id: TrainerId }) {
   const { t } = useTranslation(['quiz', 'common'])
   const view = useSearch({ from: '/shell/practice/trainer/$trainerId' })
@@ -53,7 +48,6 @@ function TrainerScreenView({ id }: { id: TrainerId }) {
         }
         tools={
           <>
-            {/* How the drill asks, out of the way on the setup: gone once a run starts. */}
             {!running ? (
               <InfoTip name={title} bar>
                 {how}

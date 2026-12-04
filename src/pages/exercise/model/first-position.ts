@@ -2,10 +2,6 @@ import type { Performance } from '@/shared/lib/arrangement'
 import { printedNote, type Hand, type Midi } from '@/shared/lib/music'
 import type { KeyMark, ShownKeys } from '@/shared/ui'
 
-/**
- * The first hand position the hand plays: each key until a finger comes back on another key (the
- * hand has moved on). Where the music writes no fingers, the keys of its first bar for that hand.
- */
 function positionKeys(performance: Performance, hand: Hand): Midi[] {
   const placed: { key: Midi; finger: number }[] = []
   for (const note of performance.notes) {
@@ -29,10 +25,6 @@ function positionKeys(performance: Performance, hand: Hand): Midi[] {
   ]
 }
 
-/**
- * The keys an exercise's page lights over its title (canvas 185): its first position, each key named
- * as written, in the Scales page's tones: its tonic and the scale's other notes. No fingers on the keys.
- */
 export function firstPosition(performance: Performance, hand: Hand, tonic: number): ShownKeys {
   const keys = positionKeys(performance, hand).sort((a, b) => a - b)
   const marks = new Map<Midi, KeyMark>()

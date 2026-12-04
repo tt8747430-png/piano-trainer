@@ -17,7 +17,6 @@ const SONG = {
   pattern: 'r1',
   sections: [{ kind: 'verse', lines: ['G G G G'] }],
 }
-/** At 120 in 4/4: four bars of 2000 ms, a key struck in each. */
 const TAKE = {
   id: 'take-1',
   pieceId: 'my-1',
@@ -100,7 +99,6 @@ describe('A take’s page', () => {
     await user.click(screen.getByRole('button', { name: 'First bar +' }))
     while (!screen.queryByRole('button', { name: 'Keep bars 2–3' }))
       await user.click(screen.getByRole('button', { name: 'Last bar −' }))
-    // The bars kept marked on the roll, the rest not.
     expect(screen.getByRole('button', { name: 'Play from bar 1' })).not.toHaveAttribute('data-kept')
     expect(screen.getByRole('button', { name: 'Play from bar 2' })).toHaveAttribute('data-kept')
     await user.click(screen.getByRole('button', { name: 'Keep bars 2–3' }))

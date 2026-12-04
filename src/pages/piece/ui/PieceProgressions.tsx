@@ -7,11 +7,6 @@ import { localText, useLocale } from '@/shared/i18n'
 import { keyParam } from '@/shared/lib/music'
 import { GROUPED_LIST, OpensMark, ROW_CLASS } from '@/shared/ui'
 
-/**
- * The library's progressions a song uses (ADR 0112), under its chords in one card (canvas 125): each a
- * row of its name, its numerals and its chevron, opening it on Progressions in the key the song uses it in. None where it
- * uses none.
- */
 export function PieceProgressions({ piece }: { piece: Piece }) {
   const { t } = useTranslation('piece')
   const locale = useLocale()

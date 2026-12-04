@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 import { untranslated } from '@/app/testing/untranslated'
 
-/** A group's rows, as its list on a phone holds them: where each leads. */
 const rowsOf = (group: HTMLElement) => {
   const [list] = within(group).getAllByRole('list')
   if (!list) throw new Error('a list of rows')
@@ -13,14 +12,12 @@ const rowsOf = (group: HTMLElement) => {
     .map((row) => row.getAttribute('href'))
 }
 
-/** A group's section, by the heading that folds it. */
 const group = (name: string) => {
   const section = screen.getByRole('button', { name }).closest('section')
   if (!section) throw new Error(`the ${name} section`)
   return section
 }
 
-/** The groups' headings in the order the page reads. */
 const groupOrder = () =>
   screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
 

@@ -4,10 +4,6 @@ import { beamPlan } from './beams'
 import type { NoteValue, ScoreEvent } from './types'
 import { ticksOf } from './values'
 
-/**
- * A voice's events from `value[.][t]` and `r<value>`, laid end to end from `start`; `t` a triplet,
- * each beat of them a tuplet of its own.
- */
 function voice(text: string, meter: Meter, start = 0): ScoreEvent[] {
   let tick = start
   return text.split(' ').map((token) => {
@@ -83,7 +79,6 @@ describe('beamPlan', () => {
   })
 
   it('counts a pickup from where its bar would start', () => {
-    // A 4/4 pickup of two beats: its eighths are the bar's second half, one beam.
     const events = voice('8 8 8 8', '4/4', 2 * TICKS_PER_BEAT)
     expect(beamPlan(events, '4/4', time(4, 4), 0).beams).toEqual([[0, 1, 2, 3]])
   })

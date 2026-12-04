@@ -1,7 +1,6 @@
 import re
-# The one canvas's index: a canvas page per area, a row per screen, laptops left and phones right (R42 canvas 100). Replaces link.py (the pages now carry their own links). Run: python3 -I index.py
 import json, re, os
-exec(open('/home/user/piano-trainer/design/canvas/states_tool.py').read())  # every board's States box, before the links are checked
+exec(open('/home/user/piano-trainer/design/canvas/states_tool.py').read())
 P = '/home/user/piano-trainer/design/canvas/practice/project/'
 SONGS = [('Songs', 'SongsLaptop', 'My songs'), ('AllSongs', 'AllSongsLaptop', 'All songs, Select, Sort'), ('Explore', 'ExploreLaptop', 'Explore, a public song, a shared link'), ('Folder', 'FolderLaptop', 'A playlist, its settings, Card style, Archived'), ('SharedFolder', 'SharedFolderLaptop', 'A playlist shared with you'), ('Archive', 'ArchiveLaptop', 'Archive: Select, Restore, Move to Trash'), ('Trash', 'TrashLaptop', 'Trash: Select, Restore, Delete permanently'), ('Groups', 'GroupsLaptop', 'Groups, a group, a shared folder, Join'), ('SongSettings', 'SongSettingsLaptop', 'A song’s Settings and Publish'), ('Editor', 'EditorLaptop', 'Score editor'), ('EditorDraft', 'EditorDraftLaptop', 'A built-in song’s draft (editors)'), ('Takes', 'TakesLaptop', 'Recordings, Review your recording'), ('Take', 'TakeLaptop', 'A recording')]
 PLAYER = [('Player', 'PlayerLaptop', 'The Player'), ('PlayerLoop', 'PlayerLaptopLoop', 'The Player, practising with a loop'),
@@ -15,9 +14,6 @@ PRACTICE = [('Main', 'Laptop', 'Practice'), ('Chords', 'ChordsLaptop', 'Chords')
             ('FingerTechnique', 'FingerTechniqueLaptop', 'Finger technique'), ('JazzVocabulary', 'JazzVocabularyLaptop', 'Jazz vocabulary'), ('Exercise', 'ExerciseLaptop', 'An exercise'), ('Check', 'CheckLaptop', 'Check a song'),
             ('Metronome', 'MetronomeLaptop', 'Metronome'), ('Tuner', 'TunerLaptop', 'Tuner'),
             ('ChordFinder', 'ChordFinderLaptop', 'Chord finder'), ('CircleOfFifths', 'CircleOfFifthsLaptop', 'Circle of fifths')]
-# R42 canvas 100 (owner: "group the screens by page and by device and not so scattered"): one canvas page per area;
-# on it one row per screen, every laptop board in the left column and every phone board in the right, in step down the
-# page; a row's variants (a state) sit beside its main board
 LW, PW, GAP, DEVGAP, TITLE, ROWGAP = 2143, 450, 80, 240, 300, 200
 def L(stem, name): return (stem, name)
 PAGES = [
@@ -30,8 +26,6 @@ PAGES = [
   ('places', 'Learn, Profile and Settings', [(n, [L(lp, n + ', laptop')], [L(ph, n + ', phone')]) for ph, lp, n in [('Learn', 'LearnLaptop', 'Learn'), ('LearnLevel', 'LearnLevelLaptop', 'A level'), ('LearnCourses', 'LearnCoursesLaptop', 'Courses'), ('LearnYours', 'LearnYoursLaptop', 'Made by you'), ('Profile', 'ProfileLaptop', 'Profile'), ('PracticeResult', 'PracticeResultLaptop', 'A practice run’s results, from Profile'), ('Settings', 'SettingsLaptop', 'Settings'), ('Admin', 'AdminLaptop', 'Administration'), ('Lesson', 'LessonLaptop', 'A lesson, read and edited'), ('Course', 'CourseLaptop', 'A course, read and edited'), ('YourLessonSettings', 'YourLessonSettingsLaptop', 'Your own lesson’s Settings'), ('YourCourseSettings', 'YourCourseSettingsLaptop', 'Your own course’s Settings'), ('SignIn', 'SignInLaptop', 'Sign in and the account pages'), ('Legal', 'LegalLaptop', 'Privacy Policy and Terms'), ('AppLayers', 'AppLayersLaptop', 'Across the app: search, MIDI, shortcuts, notices, route states')]])]
 d = json.load(open(P + 'canvas.json'))
 boards, order, notes = {}, [], {}
-# canvas 101: on each page, the flow's phone screens in one row in the flow's order, then the laptop screens (Day only:
-# owner, 2026-11-16, "remove all the night versions")
 for pid, pname, rows in PAGES:
     phones = [b for r in rows for b in r[2]]; laps = [b for r in rows for b in r[1]]
     bands = [('Phone', phones, PW, 920), ('Laptop', laps, LW, 1299)]
@@ -43,7 +37,6 @@ for pid, pname, rows in PAGES:
             boards[stem + '.dc.html'] = {'x': i * (w + GAP), 'y': y + TITLE, 'w': w, 'h': h, 'title': t, 'is_interactive': True, 'page': pid}
             order.append(stem + '.dc.html')
         y += TITLE + h + ROWGAP
-# what the page itself saved is kept (the owner's note sizes, its note order, the boards only the published copy has)
 for k, n in d.get('notes', {}).items():
     if k in notes:
         notes[k].update({f: n[f] for f in ('w', 'maxW') if f in n})
@@ -53,7 +46,6 @@ for k in ('PlayerApp.dc.html', 'PlayerDesk.dc.html'):
 d.update(title='The ideal Piano Trainer', boards=boards, order=order, notes=notes,
          pages=[{'id': pid, 'name': pname} for pid, pname, _ in PAGES], launch={'view': 'canvas', 'page': 'practice'})
 json.dump(d, open(P + 'canvas.json', 'w'), ensure_ascii=False, indent=2)
-# canvas 167: the one piano, every board's 2D keys in the app's faces (keyface.py)
 exec(open('/home/user/piano-trainer/design/canvas/keyface.py').read())
 exec(open('/home/user/piano-trainer/design/canvas/lapwin.py').read())
 exec(open('/home/user/piano-trainer/design/canvas/folds.py').read())
@@ -77,8 +69,6 @@ def _glassgroups(h):
 for b in boards:
     if os.path.exists(P + b):
         h0 = open(P + b).read(); h1 = folds(lapwin(keyface(h0)), b[:-8])
-        # the bar floats (owner, 2026-11-15: "the headers … dont make sense to have background when we have floating buttons"):
-        # its glass buttons stand over the page, which starts under them and scrolls beneath; nothing is painted behind them
         FL = ('<style data-floatcss>header[data-float] { z-index: 30; pointer-events: none }'
                             ' header[data-float]:has(+ [style*=\"flex-direction: column\"], + :not([style*=\"display: flex\"]):not([style*=\"display: grid\"]):not(sc-if):not(style)) { margin-bottom: -56px }'
                             ' header[data-float] > * { pointer-events: auto }'
@@ -86,25 +76,19 @@ for b in boards:
                             ' :has(> header[data-float]) { timeline-scope: --page } header[data-float] + * { scroll-timeline: --page y }'
                             ' header[data-float]:has(+ [style*=\"flex-direction: column\"], + :not([style*=\"display: flex\"]):not([style*=\"display: grid\"]):not(sc-if):not(style)) [data-bar-title] { animation: bar-title linear both; animation-timeline: --page; animation-range: 0 40px }'
                             ' @keyframes bar-title { to { opacity: 0; transform: translateY(-6px) } }</style>')
-        if 'header data-float' in h1:  # rewritten where it stands, so a rebuild is byte-stable
+        if 'header data-float' in h1:
             h1 = re.sub(r'<style data-floatcss>.*?</style>', lambda m: FL, h1, count=1, flags=re.S) if 'data-floatcss' in h1 else h1.replace('</head>', FL + '</head>', 1)
         else:
             h1 = re.sub(r'<style data-floatcss>.*?</style>', '', h1, flags=re.S)
-        # a sheet or popover keeps its own scroll: reaching its end never scrolls the page under it (Apple HIG, Sheets;
-        # Web Interface Guidelines, overscroll-behavior: contain); a tap never waits on double-tap zoom (touch-action)
         if 'data-sheetcss' not in h1:
             h1 = h1.replace('</head>', '<style data-sheetcss>[role=dialog], [role=dialog] .nos { overscroll-behavior: contain }'
                             ' button, a, [role=switch], [role=radio], [role=slider] { touch-action: manipulation }</style></head>', 1)
-        # a level is the app's Slider (the kit's `Slider`): a 4 track in the line's sand, filled in ink to the value (--p),
-        # a white 28 thumb on its soft shade; a native range, so it still drags and keys (only ranges marked data-level)
         if 'data-level' in h1:
             RG = ('<style data-rangecss>input[data-level] { -webkit-appearance: none; appearance: none; background: transparent }'
                   ' input[data-level]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(#332921, #332921) 0 / var(--p) 100% no-repeat, #DAD1C8 }'
                   ' input[data-level]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 14px; background: #FFFFFF;'
                   ' box-shadow: 0 1px 3px rgb(51 41 33 / .2), 0 0 0 .5px rgb(51 41 33 / .1) }</style>')
             h1 = re.sub(r'<style data-rangecss>.*?</style>', lambda m: RG, h1, count=1, flags=re.S) if 'data-rangecss' in h1 else h1.replace('</head>', RG + '</head>', 1)
-        # icons side by side in a bar share one glass (Apple HIG, Toolbars: "Group toolbar items logically by function";
-        # a text button keeps its own capsule): a run of 44 glass circles becomes one capsule, each keeping its 44 target
         h1 = _glassgroups(h1)
         if '<!--piano2d-->' in h1 and 'PIANO2D' not in h1:
             import sys; sys.path.insert(0, '/home/user/piano-trainer/design/canvas'); import piano_sheet as _PS

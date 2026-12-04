@@ -22,7 +22,6 @@ describe('noteIds', () => {
         { startTick: 0, beats: 4 },
         { startTick: 4 * B, beats: 4 },
       ],
-      // A whole note over the barline, tied into the second bar; a chord under it.
       notes: [played(72, 'rh', 2, 4), played(48, 'lh', 0, 4), played(52, 'lh', 0, 4)],
       chords: [],
     })

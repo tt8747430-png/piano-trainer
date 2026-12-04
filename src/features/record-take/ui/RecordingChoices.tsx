@@ -9,10 +9,6 @@ import { setRecorderClick, setRecorderCountIn } from '@/features/set-preference'
 import { Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 
-/**
- * The recording bar's own choices (A40, Flat's): the Metronome with the song's tempo, and Start
- * countdown (Off, 1 bar, 2 bars), the saved recorder settings Settings › Recording also holds.
- */
 export function RecordingChoices({ tempo, countdown }: { tempo: string; countdown: boolean }) {
   const { t } = useTranslation('common')
   const settings = useSettingsStoreApi()

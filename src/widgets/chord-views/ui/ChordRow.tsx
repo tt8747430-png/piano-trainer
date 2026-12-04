@@ -9,26 +9,15 @@ import { KeyDiagram, LeadSymbol } from '@/shared/ui'
 import { ChordDiagram } from '@/widgets/chord-diagrams'
 import { chordEvents, eventAt } from '../model/chord-events'
 
-/** How long a hand's scroll rests before the row takes the chord it stopped on. */
 const SETTLE = 140
-/** How long the row's own scroll to the chord sounding lasts, its scroll events not the hand's. */
 const FOLLOW = 700
 
-/**
- * The Diagrams view's row (loop round 61, the Player's Diagrams board): every change of chord in
- * played order (`chordEvents`), each a slot half the room wide, its diagram over its name; the one
- * sounding at the row's start, the rest at 38%, so the next shows beside it. The row follows the
- * music, sliding to each change; swiped, it snaps a chord at a time and the music goes to the chord
- * it rests on; a chord tapped takes the music there (`onGo`). Under reduced motion it moves without
- * sliding. Where the music has no chord, an empty diagram named N.C.
- */
 export function ChordRow({
   performance,
   at,
   onGo,
 }: {
   performance: Performance
-  /** The tick sounding, as played. */
   at: Tick
   onGo: (at: Tick) => void
 }) {
@@ -47,12 +36,9 @@ export function ChordRow({
   const row = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(row)
   const following = useRef(false)
-  // A hand on the row holds it: the music's slide waits until the hand lets go and its scroll settles,
-  // even when the row is measured again meanwhile; let go, the row follows the music again.
   const [held, setHeld] = useState(false)
   const placed = useRef(false)
   const settle = useRef(0)
-  // The chord sounding, for a scroll that settles after the render that moved it.
   const sounding = useRef(current)
   useEffect(() => {
     sounding.current = current
@@ -73,8 +59,6 @@ export function ChordRow({
 
   useEffect(() => () => window.clearTimeout(settle.current), [])
 
-  // The hand's scroll settles (or a touch that never scrolled ends): the music goes to the chord the
-  // row rests on, and the row is the music's again.
   const settleIn = () => {
     window.clearTimeout(settle.current)
     settle.current = window.setTimeout(() => {
@@ -90,7 +74,6 @@ export function ChordRow({
   const onScroll = () => {
     if (!following.current) settleIn()
   }
-  // A hand on the row takes it from the music's slide.
   const takeOver = () => {
     following.current = false
     setHeld(true)

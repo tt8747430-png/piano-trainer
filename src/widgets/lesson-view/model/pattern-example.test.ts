@@ -16,7 +16,6 @@ const noteSounds = (sounds: readonly Sound[]): NoteSound[] =>
 describe('patternOpening', () => {
   it('plays the piece’s first line with the pattern, both hands, and no further', () => {
     const notes = noteSounds(patternOpening(piece('ex3'), 'M1').sounds)
-    // C Dm G C: four bars of 4/4 at the study's 76 beats a minute.
     const lineEnd = (4 * 4 * 60) / 76
     expect(notes.every((sound) => sound.at < lineEnd)).toBe(true)
     expect(notes.some((sound) => sound.at >= (lineEnd * 3) / 4)).toBe(true)
@@ -26,7 +25,6 @@ describe('patternOpening', () => {
 
   it('ends a piece in 3/4 where its first line of 3/4 bars ends', () => {
     const notes = noteSounds(patternOpening(piece('amazing'), 'r3').sounds)
-    // G G7 C G: four bars of 3/4 at the hymn's 80 beats a minute.
     const lineEnd = (4 * 3 * 60) / 80
     expect(notes.every((sound) => sound.at < lineEnd)).toBe(true)
     expect(notes.some((sound) => sound.at >= (lineEnd * 3) / 4)).toBe(true)
@@ -43,7 +41,6 @@ describe('patternOpening', () => {
 
   it('plays the tune under a pattern that doubles it', () => {
     const notes = noteSounds(patternOpening(piece('otche'), 'r5').sounds)
-    // The hymn's upbeat: C4 before the first bar.
     expect(notes.some((sound) => sound.midi === 60 && sound.at === 0)).toBe(true)
   })
 

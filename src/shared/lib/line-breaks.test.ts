@@ -7,7 +7,6 @@ describe('breakLine', () => {
   })
 
   it('cuts a line into as few lines as hold it, as even as they come', () => {
-    // Greedy would give 3 + 1; balanced gives 2 + 2.
     expect(breakLine([100, 100, 100, 100], 300)).toEqual([2, 2])
     expect(breakLine([100, 100, 100, 100, 100], 300)).toEqual([3, 2])
   })

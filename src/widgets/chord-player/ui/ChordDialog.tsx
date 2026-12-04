@@ -33,9 +33,7 @@ import {
 import { likeliestChords } from '../model/key-chords'
 import { POP, SheetAct, SheetCard, SheetRow, SheetSection } from './sheet-parts'
 
-/** The bass a chord's choices offer: its root, or one of its other tones under it. */
 const BASS_ROLES = ['root', '3rd', '5th', '7th'] as const
-/** The chords Musicca's sheet offers by name, as the board draws them (maj m 7 maj7 m7 sus4 sus2 dim add9 6). */
 const QUALITIES: readonly ChordQuality[] = [
   'maj',
   'min',
@@ -48,18 +46,11 @@ const QUALITIES: readonly ChordQuality[] = [
   'add9',
   'six',
 ]
-/** The key's chords suggested, its own seven triads and V7, the chord in hand left out. */
 const SUGGESTED = 8
 
 const sameChord = (a: Chord, b: Chord) =>
   sameNote(a.root, b.root) && a.quality === b.quality && a.bass === undefined
 
-/**
- * A chord's sheet as Musicca's dialog (canvas 173), opened by a tap on it chosen, its bar's !, or a
- * letter typed on it (the symbol then typed): titled by its name; Chord (its root ⌄ and quality ⌄),
- * Bass note ⌄, Duration − n beats +, and under them, in crimson, a bar that holds the wrong count; Suggested chords four across (the key's, a tap takes one); then
- * Delete, Duplicate and Play from here at its foot.
- */
 export function ChordDialog({
   open,
   onOpenChange,
@@ -80,24 +71,19 @@ export function ChordDialog({
   onOpenChange(open: boolean): void
   chord: Chord
   beats: number
-  /** Where the chord's bar holds other than its time's beats, that said (its bar's !). */
   wrong: string | null
   musicKey: Key
-  /** A letter typed on the chord: the symbol starts from it. */
   typed?: string | undefined
   onChord(chord: Chord): void
   onBeats(beats: number): void
   onPlayFrom(): void
   onDuplicate(): void
   onRemove(): void
-  /** On a phone, the height of the keys it stands on, over the safe area at the screen's foot. */
   floor?: number
-  /** On a phone on its side, the half it stands on, away from the chord (`SheetContent`'s). */
   aside?: 'start' | 'end'
 }) {
   const { t } = useTranslation('practice')
   const [typed, setTyped] = useState<string | null>(started ?? null)
-  // Opened by a letter typed, the symbol field takes the focus, a phone's sheet too, so the rest is typed on.
   const field = useRef<HTMLInputElement>(null)
   const read = typed === null ? chord : readChordSymbol(rootsInCapitals(typed))
   const tones = spellChord(chord.root, chord.quality)
@@ -112,23 +98,19 @@ export function ChordDialog({
   const suggested = likeliestChords(musicKey)
     .filter((each) => !sameChord(each, chord))
     .slice(0, SUGGESTED)
-  /** The chord changed: its bass kept where the new chord holds it. */
   const take = (next: Chord) => {
     setTyped(null)
     onChord(next)
   }
   return (
-    // The sheet, and a picker's sheet or list opened in it, keep above the keys it stands on.
     <LayerFloor value={floor ?? 0}>
       <Sheet at={{ width: 'w-115', tall: 420 }} open={open} onOpenChange={onOpenChange}>
         <SheetContent
           title={printedChord(chord)}
-          // The chord as the chart sets it, its extension raised (Chordify's chord sheet: C♯m⁷).
           heading={<LeadSymbol text={printedChord(chord)} />}
           {...(aside === undefined ? {} : { aside })}
           {...(started === undefined ? {} : { initialFocus: () => field.current ?? true })}
         >
-          {/* 16 apart in a phone's sheet, 12 in a laptop's popover, as the board's BSHEET and POPOVER. */}
           <div className="flex flex-col gap-4 lg:gap-3">
             {typed !== null ? (
               <TypedField
@@ -141,8 +123,6 @@ export function ChordDialog({
                   const chosen = readChordSymbol(rootsInCapitals(text))
                   if (chosen) onChord(chosen)
                 }}
-                // Enter keeps what was typed, as a form's: the sheet closes, the focus back where the letter
-                // was typed, so the next chord is typed straight after.
                 onKeyDown={(event) => {
                   if (event.key !== 'Enter' || !read) return
                   event.preventDefault()
@@ -150,7 +130,6 @@ export function ChordDialog({
                 }}
               />
             ) : null}
-            {/* Musicca's rows (R77, `CP_CHORD59`): one white card, Chord root ⌄ quality ⌄, Bass note ⌄, Duration − n beats +. */}
             <div className="flex flex-col gap-2">
               <SheetCard>
                 <SheetRow label={t('chordPlayer.chord.name')}>

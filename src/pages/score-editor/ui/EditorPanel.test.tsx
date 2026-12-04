@@ -38,7 +38,6 @@ describe('the editor’s palette (R31-E)', () => {
     const user = userEvent.setup()
     const storage = withSong()
     const first = await renderApp('/edit/my-1', { storage })
-    // Recent first, the tools last used; then Note's in the folded row.
     const [kinds] = await screen.findAllByRole('toolbar', { name: 'Palette categories' })
     if (!kinds) throw new Error('the palette’s categories')
     expect(within(kinds).getByRole('button', { name: 'Recent' })).toHaveAttribute(
@@ -54,7 +53,6 @@ describe('the editor’s palette (R31-E)', () => {
     await user.click(within(kinds).getByRole('button', { name: 'Dynamics' }))
     expect(await screen.findByRole('region', { name: 'Dynamics' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Note' })).not.toBeInTheDocument()
-    // No tabs of Instruments or Layout: they are the gear's Settings.
     expect(screen.queryByRole('radiogroup', { name: 'Editor panel' })).not.toBeInTheDocument()
     expect(first.settingsStore.getState().paletteCategory).toBe('dynamics')
     first.unmount()
@@ -78,7 +76,6 @@ describe('the editor’s palette (R31-E)', () => {
     const [collapse] = screen.getAllByRole('button', { name: 'Collapse palette' })
     if (!collapse) throw new Error('Collapse palette')
     await user.click(collapse)
-    // Folded, the grids' titles go: one row of the category's tools.
     await waitFor(() => expect(screen.queryAllByRole('heading', { name: 'Notation' })).toEqual([]))
     expect(settingsStore.getState().paletteFolded).toBe(true)
   })
@@ -102,11 +99,9 @@ describe('the editor’s Instruments (A40)', () => {
     expect(screen.getByRole('switch', { name: 'Play all' })).not.toBeChecked()
     await user.click(screen.getByRole('switch', { name: 'Play all' }))
     await waitFor(() => expect(router.state.location.search).toMatchObject({ staves: 't01s0' }))
-    // New instrument: a tenor's staff under the voice.
     await user.click(screen.getByRole('button', { name: 'New instrument' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Tenor' }))
     expect(await within(list).findByText('Tenor')).toBeInTheDocument()
-    // Delete at once, Undo in its toast; the eye's choice goes with its staff.
     await user.click(screen.getByRole('button', { name: 'More for Voice' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
     await waitFor(() => expect(within(list).queryByText('Voice')).toBeNull())

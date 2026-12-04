@@ -7,10 +7,6 @@ import { pitchClass, type PitchClass } from './pitch'
 import { keyScale, spellScale, tonesInKey } from './scale'
 import { scaleChordAt } from './scale-chord'
 
-/**
- * The categories of passing chords, in the order they are shown: The Ultimate Piano's,
- * its Diatonic the chords of the key itself.
- */
 export const PASSING_CATEGORIES = [
   'dominant',
   'functional',
@@ -21,7 +17,6 @@ export const PASSING_CATEGORIES = [
 ] as const
 type PassingCategory = (typeof PASSING_CATEGORIES)[number]
 
-/** The ways to get from one chord to another, each a rule from the target's root. */
 const PASSING_KINDS = [
   'secondaryDominant',
   'tritoneSub',
@@ -61,14 +56,12 @@ const CATEGORY_OF: Readonly<Record<PassingKind, PassingCategory>> = {
   gospelWalkUp: 'cadence',
 }
 
-/** A way between two chords: the chords that go between them. */
 export interface PassingChords {
   readonly kind: PassingKind
   readonly category: PassingCategory
   readonly chords: readonly Chord[]
 }
 
-/** A chromatic walk moves its bass two to four semitones: one to three chords between. */
 const WALK = { least: 2, most: 4 } as const
 
 const isMinor = (chord: Chord): boolean =>
@@ -83,18 +76,12 @@ const notesOf = (chord: Chord): string =>
     .sort((a, b) => a - b)
     .join(' ')
 
-/** Whether two chords are the same notes: F♯°7 is C°7 from another of its four notes. */
 const sameNotes = (a: Chord, b: Chord): boolean => notesOf(a) === notesOf(b)
 
 const on = (root: SpelledNote, quality: ChordQuality): Chord => ({ root: plainRoot(root), quality })
 
-/** A walk through the key puts one or two of its chords between: its ends a third or a fourth apart. */
 const STEPS_BETWEEN = { least: 1, most: 2 } as const
 
-/**
- * The key's own triads on the scale steps between two chords whose roots are the key's, by the shorter
- * way round: C, Dm, Em, F going up, C, B°, Am, G coming down.
- */
 function diatonicWalk(from: Chord, to: Chord, key: Key): Chord[] | null {
   const kind = keyScale(key)
   const scale = spellScale(key.tonic, kind)
@@ -117,19 +104,6 @@ function diatonicWalk(from: Chord, to: Chord, key: Key): Chord[] | null {
   )
 }
 
-/**
- * The chords that can pass between two in a key, by The Ultimate Piano's rules, each an interval from
- * To's root spelled by letters and then named plainly: the V7 of To and its tritone substitute; To's
- * ii–V (a half-diminished ii before a minor To); a dominant a half step below; the bass walking up or
- * down by half steps when From is two to four semitones away, each dominant's root spelled as the app
- * spells a chord's root; To approached from both half steps; the diminished 7th a half step below
- * To's bass (the bass a slash chord writes: F♯°7 before C/G), the one a half step above a minor To's,
- * and the one on a major To's own root (the common-tone diminished); the key's own chords on the
- * steps between (`diatonicWalk`); the plagal IV (a minor To's own iv); and
- * what a major To borrows from its minor, the backdoor ♭VII7, alone and after its ivm7 (the backdoor
- * ii–V), the minor plagal iv, and the gospel walk-up ♭VI–♭VII. A way whose chords repeat From or To,
- * or are an earlier way's notes, is left out.
- */
 export function passingChords(from: Chord, to: Chord, key: Key): PassingChords[] {
   const up = (name: IntervalName) => spellAbove(to.root, INTERVALS[name])
   const down = (name: IntervalName) => spellBelow(to.root, INTERVALS[name])
@@ -184,6 +158,5 @@ export function passingChords(from: Chord, to: Chord, key: Key): PassingChords[]
   return kept
 }
 
-/** Whether every tone of a chord is one of the key's notes, spelled as the key spells it. */
 export const chordInKey = (chord: Chord, key: Key): boolean =>
   tonesInKey(spellChord(chord.root, chord.quality), key)

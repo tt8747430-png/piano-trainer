@@ -5,7 +5,6 @@ import { Button } from '@/shared/ui/primitives/button'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { SongFileProblem } from '../model/read-song-file'
 
-/** Where an import stands: choosing a file, reading it, done with what it left out, or failed and why. */
 export type ImportState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'choosing' }
@@ -13,12 +12,6 @@ export type ImportState =
   | { readonly kind: 'done'; readonly title: string; readonly leftOut: LeftCounts }
   | { readonly kind: 'failed'; readonly name: string; readonly problem: SongFileProblem }
 
-/**
- * Import, one sheet that reports (R72's IMPFORM, ADR 0107; a centred dialog on a laptop): Choose a
- * file, its kinds under it; the file being read; the song made, with what the file held that the
- * song leaves out, each with how many, on the honey of a note (or that everything came in), and
- * Open song; or why the file did not open, said plainly, and Choose another file.
- */
 export function ImportSheet({
   state,
   onChoose,

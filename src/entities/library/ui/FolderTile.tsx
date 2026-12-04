@@ -2,7 +2,6 @@ import { cn } from '@/shared/lib'
 import { PAINT } from '@/shared/ui'
 import type { FolderLook } from '../model/types'
 
-/** One page of the stack: a sheet of paper, tilted, with five lines of music on it. */
 function Page({ x, y, turn }: { x: number; y: number; turn: number }) {
   return (
     <g transform={`rotate(${turn} ${x + 12} ${y + 15})`}>
@@ -28,10 +27,6 @@ function Page({ x, y, turn }: { x: number; y: number; turn: number }) {
   )
 }
 
-/**
- * A folder's tile, as the Songs board draws it (`STACK`): two pages of music, one tilted over the
- * other, on the folder's paint; `large` at a library row's head and a folder's page.
- */
 export function FolderTile({
   look,
   large = false,

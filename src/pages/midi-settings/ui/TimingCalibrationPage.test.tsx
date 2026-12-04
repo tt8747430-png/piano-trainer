@@ -22,7 +22,6 @@ describe('Settings › Connect a piano › Calibrate timing (R34)', () => {
     await waitFor(() => expect(start).toBeEnabled())
     await user.click(start)
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Count-in: 1'))
-    // Each of the sixteen clicks after the count-in tapped 40 ms late.
     for (let click = 0; click < 16; click++) {
       act(() => {
         audio.setNow(PLAY_DELAY + (4 + click) * BEAT + 0.04)

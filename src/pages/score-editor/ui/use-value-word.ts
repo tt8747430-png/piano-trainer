@@ -5,10 +5,6 @@ import { TUPLET_WORDS, VALUE_WORDS } from '../model/value-words'
 
 const isTupletCount = isOneOf<TupletCount>(TUPLET_COUNTS)
 
-/**
- * A note value in words, as the caret's line says it: "eighth", "dotted quarter", "double-dotted
- * half", "eighth triplet", "sixteenth quintuplet".
- */
 export function useValueWord(): (duration: Duration) => string {
   const { t } = useTranslation('editor')
   return ({ value, dots, tuplet }) => {

@@ -5,7 +5,6 @@ import { arrangePiece, ownChoice, playedBeatCells } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
 import { stripNames } from './strip-names'
 
-/** A song of 4/4 bars in C, played as the Player plays it, the repeats taken. */
 function song(...lines: string[]): Performance {
   const piece: ChartPiece = {
     id: 'my-1',
@@ -20,7 +19,6 @@ function song(...lines: string[]): Performance {
   return arrangePiece(piece, ownChoice(piece), BUILT_IN_PATTERNS, { unfold: true })
 }
 
-/** Each bar's beats as the strip names them: a chord's symbols, `𝄽` a rest, `·` nothing. */
 const named = (performance: Performance) =>
   stripNames(performance, playedBeatCells(performance)).map((cells) =>
     cells.map(({ symbols, rest }) => (rest ? '𝄽' : symbols.join(' ') || '·')).join(' '),
@@ -32,7 +30,6 @@ describe('stripNames', () => {
   })
 
   it('names a chord again after a repeat goes round to it, where another sounded before', () => {
-    // Played C G C G.
     expect(named(song('|: C G :|'))).toEqual(['C · · ·', 'G · · ·', 'C · · ·', 'G · · ·'])
   })
 

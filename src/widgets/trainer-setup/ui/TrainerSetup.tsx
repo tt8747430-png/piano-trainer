@@ -51,7 +51,6 @@ import { ListSheetRow } from './ListSheetRow'
 
 type ListField = keyof typeof CUSTOM_CHOICES
 
-/** Each drill as its picture: a card, a choice, the keys, an ear. */
 const DRILL_ICON: Readonly<Record<Drill, LucideIcon>> = {
   flashcards: Layers,
   quiz: ListChecks,
@@ -59,7 +58,6 @@ const DRILL_ICON: Readonly<Record<Drill, LucideIcon>> = {
   ear: Ear,
 }
 
-/** The piano's white keys, an octave a group: Reading notes' range. */
 const WHITE_KEYS = Array.from({ length: 9 }, (_, octave) => ({
   octave,
   keys: LETTERS.map((letter) => ({
@@ -68,11 +66,9 @@ const WHITE_KEYS = Array.from({ length: 9 }, (_, octave) => ({
   })).filter(({ key }) => key >= PIANO.from && key <= PIANO.to),
 })).filter((group) => group.keys.length > 0)
 
-/** A white key as its choice reads (`C4`): the range's own ends, shown while the URL names none. */
 const whiteKeyText = (key: Midi): string =>
   WHITE_KEYS.flatMap((group) => group.keys).find((white) => white.key === key)?.text ?? ''
 
-/** A titled group of a setup's rows on a card, its name small over it as Settings' groups. */
 function SetupGroup({ title, children }: { title: string; children: ReactNode }) {
   const id = useId()
   return (
@@ -87,13 +83,6 @@ function SetupGroup({ title, children }: { title: string; children: ReactNode })
   )
 }
 
-/**
- * Every trainer's setup, one template (ADR 0025): the drill (Flashcards, Quiz, Play, By ear) where it
- * has them and what a card shows; its Options (the level, Custom's lists each in a sheet, its
- * switches, the rounds); its Timing (a time limit, going on by itself); and one Start. Each choice is
- * written to the URL, its own left out; what each does is in an ⓘ beside its name, and how the
- * drill asks (`useTrainerHow`) in the ⓘ of the screen's bar.
- */
 export function TrainerSetup({
   trainer,
   view,
@@ -109,7 +98,6 @@ export function TrainerSetup({
   levels: readonly { value: string; label: string }[]
   onChange: (patch: Partial<TrainerView>) => void
   onStart: () => void
-  /** What follows the setup's cards: the level's record. */
   footer?: ReactNode
 }) {
   const { t } = useTranslation(['quiz', 'music'])
@@ -120,7 +108,6 @@ export function TrainerSetup({
   const write = (field: ListField, chosen: readonly string[]) => {
     const choices: readonly string[] = CUSTOM_CHOICES[field]
     const kept = choices.filter((value) => chosen.includes(value))
-    // Its own in any order is its own: the URL leaves it out.
     const own: readonly string[] = CUSTOM_OWN[field]
     const isOwn = kept.length === own.length && own.every((value) => kept.includes(value))
     onChange({ [field]: isOwn ? undefined : listParam(kept) })
@@ -355,7 +342,6 @@ export function TrainerSetup({
             onChange={(limit) => onChange({ limit: limit === 0 ? undefined : limit })}
           />
         </SettingField>
-        {/* How every drill goes on (R32): its one home is here, beside the drill it changes. */}
         <SwitchRow
           setting="trainer.autoNext"
           label={t('quiz:autoNext')}
@@ -367,9 +353,7 @@ export function TrainerSetup({
 
       {footer}
 
-      {/* The one thing to do, always in reach: the floating action. */}
       <FloatingActions>
-        {/* Start in words (A41): the one thing to do, a labelled primary button, not a lone ▶. */}
         <Button
           size="lg"
           className="min-h-14 px-7 elevation-float [&_svg]:fill-current"

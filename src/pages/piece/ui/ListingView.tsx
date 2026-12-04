@@ -7,10 +7,6 @@ import { PieceAbout, PieceCredits } from './PieceAbout'
 import { PieceFacts } from './PieceFacts'
 import { PieceHeader } from './PieceHeader'
 
-/**
- * A songbook entry with no chart yet: its facts, what is missing and what writing it gives, and its
- * one action floating, writing the chart.
- */
 export function ListingView({ listing }: { listing: Listing }) {
   const { t } = useTranslation('piece')
   return (

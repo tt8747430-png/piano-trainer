@@ -4,8 +4,6 @@ import { type NetOptions, netResult, statusError } from '../network'
 import { toJson, type Backend, type PianoClient } from '../supabase'
 import type { ContentEditingPort } from './types'
 
-// `publish_content`'s own refusals come back as 4xx: editors only a 403, nothing to publish a 404.
-/** Editing the built-in content on Supabase (ADR 0116, round 6): the drafts table and `publish_content`. */
 export function createSupabaseContentEditing(
   backend: Backend,
   { online }: NetOptions = {},
@@ -29,7 +27,6 @@ export function createSupabaseContentEditing(
       }),
     create: (kind, id, { body, meta }) =>
       ask(async (client) => {
-        // Unpublished, so learners read nothing of it; the version is a placeholder until it is.
         check(
           await client.from('content_items').insert({
             kind,
@@ -98,8 +95,6 @@ export function createSupabaseContentEditing(
             updated_at: new Date().toISOString(),
           })
         const kept = await keep()
-        // 23503: the database has not got the item yet (a built-in one never seeded). It is made,
-        // unpublished (learners keep the copy the app has), and the draft kept on it.
         if (kept.error?.code !== '23503') return check(kept)
         check(
           await client.from('content_items').upsert(
@@ -130,7 +125,6 @@ export function createSupabaseContentEditing(
           .maybeSingle()
         if (error) throw statusError(error.message, status)
         if (!data) throw Object.assign(new Error('nothing to publish'), { status: 404 })
-        // The version is the body's hash as the database gives it back, as every learner will read it.
         const version = contentHash(JSON.stringify(data.body))
         const published = await client.rpc('publish_content', {
           p_kind: kind,
@@ -138,7 +132,6 @@ export function createSupabaseContentEditing(
           p_version: version,
         })
         check(published)
-        // Published stands if letting the draft go fails: the next save writes over it.
         await client.from('content_drafts').delete().eq('kind', kind).eq('id', id)
         return version
       }),
@@ -177,7 +170,6 @@ export function createSupabaseContentEditing(
           .eq('id', id)
           .single()
         if (error) throw statusError(error.message, status)
-        // Its body kept as its draft where it has none: the editor goes on from what learners had.
         check(
           await client
             .from('content_drafts')
@@ -194,7 +186,6 @@ export function createSupabaseContentEditing(
             .eq('id', id),
         )
       }),
-    // Its draft and kept versions go with it (their foreign keys cascade).
     remove: (kind, id) =>
       ask(async (client) => {
         check(await client.from('content_items').delete().eq('kind', kind).eq('id', id))

@@ -38,7 +38,6 @@ describe('leftAt (ADR 0096)', () => {
   const drawn: ScoreLayout = {
     ...layout,
     heads: [
-      // The treble's head at the bar's start with a sharp before it, the bass's under it.
       {
         id: 'n-treble-0-0',
         staff: 'treble',

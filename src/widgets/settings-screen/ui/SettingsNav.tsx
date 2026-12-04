@@ -15,26 +15,17 @@ import {
 } from '../model/sections'
 import { AccountCard } from './AccountCard'
 
-/** A place's row in the dialog's nav (LNAVROW): 40 tall, its glyph in Soft Ink, the open one washed. */
 const ROW =
   'flex h-10 w-full items-center gap-3 rounded-thumb px-3 text-subhead choice focus-visible:-outline-offset-3 data-active:font-semibold'
 
-/** A group's small heading over its rows (LNAV's h3): 13 semibold in Soft Ink. */
 const HEAD =
   'px-3 pb-1 font-sans text-footnote leading-[normal] font-semibold text-muted-foreground'
 
-/**
- * The laptop Settings dialog's nav (the board's LSEARCH, LACCT, LNAV, LADMIN; claude.ai's): a search
- * over the places, the account as a plain row, then each group's heading and its places, the open one
- * on the chosen wash; Administration last for an administrator. Inside Administration the same nav is
- * "‹ Settings" over its sections, one shell for both.
- */
 export function SettingsNav({
   place,
   counts,
 }: {
   place: SettingsPlace | null
-  /** What waits in Administration's sections, carried at their rows' ends. */
   counts: AdminCounts
 }) {
   const { t } = useTranslation(['settings', 'admin'])

@@ -3,7 +3,6 @@ import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/set
 import { setKeyboard } from '@/features/set-preference'
 import { SwitchRow } from '@/shared/ui'
 
-/** Whether the computer's letters play the on-screen piano: General's Computer keyboard group. */
 export function TypingSwitch() {
   const { t } = useTranslation('common')
   const store = useSettingsStoreApi()

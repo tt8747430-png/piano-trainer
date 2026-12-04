@@ -29,16 +29,13 @@ const editing = () =>
     ],
   })
 
-/** The lesson's document, and the editor behind it; `name` is its name in the app's language. */
 async function lessonDoc(name = 'The lesson') {
   const doc = await screen.findByRole('textbox', { name })
   return { doc, editor: (doc as HTMLElement & { editor: Editor }).editor }
 }
 
-/** The document's line of this type and these words. */
 const line = (doc: HTMLElement, selector: string) => doc.querySelector<HTMLElement>(selector)!
 
-/** Puts the caret at the end of `element`'s words. */
 async function caretAtEnd(editor: Editor, element: HTMLElement) {
   const at = editor.view.posAtDOM(element, element.childNodes.length)
   editor.commands.setTextSelection(at)
@@ -46,13 +43,11 @@ async function caretAtEnd(editor: Editor, element: HTMLElement) {
   await waitFor(() => expect(editor.view.dom).toHaveFocus())
 }
 
-/** Chooses the first example of `kind`, as a tap does: its toolbar, named by it, shows. */
 async function chooseExample(kind: string, name: string) {
   act(() => document.querySelector<HTMLElement>(`[data-example="${kind}"]`)!.focus())
   return within(await screen.findByRole('toolbar', { name }))
 }
 
-/** Publish, the one way: the bar's Publish, one tap, once there are changes. */
 const publish = publishInOneTap
 
 const saved = async (content: ReturnType<typeof editing>, id = LESSON.id) => {
@@ -71,7 +66,6 @@ describe('the lesson editor (ADR 0116, round 21)', () => {
     })
     await user.click(await screen.findByRole('button', { name: 'Edit' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(`/lessons/${LESSON.id}/edit`))
-    // The lesson's own title over it, as it reads.
     expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent(LESSON.title.en)
     await user.click(await screen.findByRole('button', { name: 'Done' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(`/lessons/${LESSON.id}`))
@@ -91,7 +85,6 @@ describe('the lesson editor (ADR 0116, round 21)', () => {
     const { doc } = await lessonDoc()
     expect(line(doc, 'p[data-lesson-title]')).toHaveTextContent(LESSON.title.en)
     expect(doc.querySelectorAll('h2')).toHaveLength(LESSON.sections.length)
-    // Publish, one tap, reads Published and waits while the lesson is as published.
     expect(screen.getByRole('button', { name: 'Published' })).toBeDisabled()
     expect(screen.queryByRole('radio', { name: 'Preview' })).not.toBeInTheDocument()
   })
@@ -182,7 +175,6 @@ describe('the lesson editor (ADR 0116, round 21)', () => {
     })
     const { doc } = await lessonDoc()
     expect(line(doc, 'p[data-lesson-summary]')).toHaveTextContent('')
-    // Its changes are there to publish.
     expect(screen.getByRole('button', { name: 'Publish' })).toBeEnabled()
   })
 
@@ -218,7 +210,6 @@ describe('the lesson editor (ADR 0116, round 21)', () => {
       auth: await signedInAs('editor'),
       contentEditing: content,
     })
-    // As it reads until it is worked on: a tap shows its toolbar, its Edit its fields in place.
     await screen.findByRole('textbox', { name: 'The lesson' })
     expect(screen.queryByRole('textbox', { name: 'Chords' })).not.toBeInTheDocument()
     await user.click(
@@ -479,7 +470,6 @@ describe('an example of notes on its own score (round 27)', () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe(`/lessons/${lesson.id}/example`),
     )
-    // The first example of notes: its place the URL's default, left out.
     expect(router.state.location.search).not.toHaveProperty('n')
   }, 30_000)
 })

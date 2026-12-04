@@ -8,7 +8,6 @@ import { createMemoryStorage } from '@/shared/lib'
 import { usePieceInversions } from '../model/use-piece-inversions'
 import { PieceInversions } from './PieceInversions'
 
-/** What a diagram below reads: the piece's inversions, and a way to choose D minor's. */
 function Reader() {
   const inversions = usePieceInversions()
   if (!inversions) return <p>No piece</p>

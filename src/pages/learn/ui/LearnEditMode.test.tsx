@@ -26,11 +26,9 @@ const editing = () =>
     items: [{ kind: 'journey', id: JOURNEY.id, body: JOURNEY, meta: {} }],
   })
 
-/** The level's page, its Edit mode on where `editing`. */
 const LEVEL = `/levels/${JOURNEY.id}`
 const EDITING = `${LEVEL}?edit=1`
 
-/** Publish in Edit's bar, and what its toast says, in each language. */
 const PUBLISH = {
   en: {
     word: 'Publish',
@@ -42,7 +40,6 @@ const PUBLISH = {
   },
 }
 
-/** Publish in Edit's bar: one tap, once the draft holds a change. */
 async function publish(user: ReturnType<typeof userEvent.setup>, locale: 'en' | 'ru' = 'en') {
   const { word, said } = PUBLISH[locale]
   const button = await screen.findByRole('button', { name: word })
@@ -60,7 +57,6 @@ describe('a level’s Edit mode, in place on its page (R29 B4)', () => {
       auth: await signedInAs('editor'),
       contentEditing: editing(),
     })
-    // Outside Edit mode, the page a learner sees.
     expect(screen.queryByRole('button', { name: /^Move: / })).toBeNull()
     await user.click(await screen.findByRole('button', { name: 'Edit' }))
     await waitFor(() => expect(router.state.location.search).toMatchObject({ edit: true }))
@@ -165,7 +161,6 @@ describe('the Courses’ shelves in Edit mode, in place (R29 B4)', () => {
       auth: await signedInAs('editor'),
       contentEditing: createFakeContentEditing(),
     })
-    // No shelf's New course outside Edit mode: an editor sees the page a learner sees.
     await screen.findByRole('heading', { level: 1, name: 'Courses' })
     expect(
       within(screen.getByRole('region', { name: 'Beginner' })).queryByRole('button', {

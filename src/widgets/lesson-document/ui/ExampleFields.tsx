@@ -13,11 +13,6 @@ type Voicings = Extract<LessonBlock, { kind: 'voicings' }>
 type PatternBlock = Extract<LessonBlock, { kind: 'pattern' }>
 type LinkBlock = Extract<LessonBlock, { kind: 'link' }>
 
-/**
- * Voicings as a sheet writes them: the key their signature writes, S A T B named or not, then each
- * voicing a row of its chord symbol and its keys (`D3 A♭3 | C4 F4`), removed by its ✕; Add a voicing
- * at their end. Keys that do not read leave the example undrawn until they do.
- */
 export function VoicingsFields({
   block,
   onChange,
@@ -98,10 +93,6 @@ export function VoicingsFields({
   )
 }
 
-/**
- * A pattern heard over a piece: the pattern chosen from the built-in ones, then the piece it is heard
- * over from those that play it (the first of them once the pattern changes).
- */
 export function PatternFields({
   block,
   onChange,
@@ -141,7 +132,6 @@ export function PatternFields({
   )
 }
 
-/** What a link of each kind opens on its own, before anything is chosen for it. */
 const FRESH_KINDS = ['lesson', 'chords', 'scales', 'key', 'intervals', 'progressions'] as const
 type Fresh = (typeof FRESH_KINDS)[number]
 const FRESH: Readonly<Record<Fresh, LessonLink>> = {
@@ -153,11 +143,6 @@ const FRESH: Readonly<Record<Fresh, LessonLink>> = {
   progressions: { opens: 'progressions', numerals: 'I IV V I', key: C_MAJOR },
 }
 
-/**
- * Where a link goes: what it opens (a lesson, a chord, a scale, a key, intervals, a progression),
- * then that one's own choice. A link of another kind (a song, the Player, a quiz …) keeps its target
- * as written, offered as such.
- */
 export function LinkFields({
   block,
   onChange,

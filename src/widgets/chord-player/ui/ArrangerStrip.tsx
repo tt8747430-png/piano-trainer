@@ -8,14 +8,11 @@ import type { ArrangerPanel } from '../model/use-arranger-play'
 
 const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const
 
-/** The Genos panel's three sizes (R76): every control, Start/Stop and Main A–D in a row, or a pill. */
 export type GenosSize = 'full' | 'compact' | 'minimized'
 
-/** The card the panel is drawn on, 14 round: floating over the page, or flat in a laptop's column. */
 const CARD = 'rounded-card bg-card layer-shadow'
 const FLAT_CARD = 'card'
 
-/** A panel button and its lamp, as the Genos lights it: on (chosen), or off. */
 function Lamp({
   on,
   label,
@@ -28,7 +25,6 @@ function Lamp({
   label: ReactNode
   spoken?: string
   className?: string
-  /** Start/Stop on a sheet with no chords. */
   disabled?: boolean
   onClick(): void
 }) {
@@ -53,7 +49,6 @@ function Lamp({
   )
 }
 
-/** A group of the panel's buttons, its name over them as the Genos prints it, the buttons sharing its width. */
 function Group({
   label,
   columns,
@@ -85,17 +80,6 @@ function Group({
   )
 }
 
-/**
- * The arranger's style controls (canvas R77), a panel of the page while the Chord player follows
- * an arranger, in one of three sizes changed from its own head at any time, edit or not: **Full**,
- * every control in view (the style playing and Start/Stop on its head, the connection under it as
- * the MIDI keyboard's popover says it, with Try again; Main A–D, pressed again while playing its
- * Fill-in, and Break; Intro I–III and Ending/rit. I–III; two rows on a phone, one row of groups on a
- * laptop's wide strip, `wide`); **Compact**, Start/Stop and Main A–D in one 64 row; **Minimized**, a
- * glass pill ("Genos · Main A") that opens it in full. Each lamp lit as the panel's. `device` names
- * who plays: the Genos, or the style the app's band plays in its place. `flat` draws it without its
- * shadow, in a laptop's side column.
- */
 export function ArrangerStrip({
   panel,
   device,
@@ -110,7 +94,6 @@ export function ArrangerStrip({
   size: GenosSize
   wide?: boolean
   flat?: boolean
-  /** Compact in a phone's header on its side, beside the transport's Play, which is the arranger's Start: no second one. */
   noStart?: boolean
   onSize(size: GenosSize): void
 }) {
@@ -123,7 +106,6 @@ export function ArrangerStrip({
       ? t('chordPlayer.arranger.playingMain', { device, main })
       : t('chordPlayer.arranger.playing', { device })
     : t('chordPlayer.arranger.stopped', { device })
-  // The connection in a line, as the MIDI keyboard's popover says it; with none the app's band plays.
   const line =
     status === null
       ? t('common:midi.connecting')
@@ -134,7 +116,6 @@ export function ArrangerStrip({
           )
   const retry =
     status?.state === 'no-device' || status?.state === 'denied' ? (
-      // The board's quiet pill (ARLINE77): 36 high on the fill, 14/600; its reach 44.
       <button
         type="button"
         onClick={panel.reconnect}
@@ -178,7 +159,6 @@ export function ArrangerStrip({
     />
   ))
   if (size === 'minimized') {
-    // With no section chosen yet the pill names the arranger alone.
     const named = main
       ? t('chordPlayer.arranger.pill', { device, main: t('chordPlayer.arranger.main', { main }) })
       : device
@@ -206,10 +186,6 @@ export function ArrangerStrip({
           flat ? FLAT_CARD : CARD,
         )}
       >
-        {/* The board's compact strip: the connection's dot, then Start/Stop. Docked over a laptop's keys
-            (`wide`, GDOCK77) it is the Genos's own word at 88, Main A–D sharing the rest and ⌃ alone to the
-            panel; on a phone it is the glyph, filled as the transport's Play,
-            with — to minimize. Its lamp says it runs. */}
         {dot}
         {noStart ? null : wide ? (
           startStop
@@ -232,8 +208,6 @@ export function ArrangerStrip({
         <div
           role="group"
           aria-label={t('chordPlayer.arranger.mainLabel')}
-          // Each lamp fills its quarter, 4 apart, on the smaller phone too (41 at 393), reaching 2 past its
-          // edge into the gap so a finger still finds 44 and no two reaches cross.
           className="grid min-w-0 flex-1 grid-cols-4 gap-1 [&>button]:relative [&>button]:min-w-0 [&>button]:before:absolute [&>button]:before:inset-y-0 [&>button]:before:-inset-x-0.5 [&>button]:before:content-['']"
         >
           {mainLamps}
@@ -291,7 +265,6 @@ export function ArrangerStrip({
         {dot}
         <span className="min-w-0 flex-1 truncate text-sm font-semibold">{title}</span>
         {startStop}
-        {/* In the rail's Genos panel the strip is in its place: no size to change there. */}
         {flat ? null : (
           <>
             <HeadButton label={t('chordPlayer.arranger.compact')} onClick={() => onSize('compact')}>
@@ -329,7 +302,6 @@ export function ArrangerStrip({
   )
 }
 
-/** One of the panel's head buttons: an icon, 44 square, named. */
 function HeadButton({
   label,
   onClick,

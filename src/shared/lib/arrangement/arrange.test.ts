@@ -49,10 +49,6 @@ const pattern = (id: string, rh: string, lh: string): EventPattern => ({
 const BLOCK = pattern('block', '0/16 C', '0/16 L1')
 const BEATS = pattern('beats', '0/4 C,4/4 C,8/4 C,12/4 C', '0/16 L1+L8')
 
-/**
- * A bar written `C`, `F@2-G@2` or `C:t1`; chords without @beats share what is left equally. `_` is a
- * bar of no chord (ADR 0114).
- */
 function bar(text: string, barBeats: number): ChartBar {
   if (text === '_') return { chords: [], beats: barBeats }
   const parts = text.split('-').map((part) => {
@@ -192,7 +188,6 @@ describe('arrange', () => {
     const kept = arrange(changing, { tonic: note('D'), pattern: BLOCK, keepSignature: true })
     expect(noteName(kept.key.tonic)).toBe('C')
     expect(kept.bars.map((b) => b.key && noteName(b.key.tonic))).toEqual([undefined, 'D♭'])
-    // The notes still move: C up a tone sounds D.
     expect(kept.notes.some((n) => n.midi === 62)).toBe(true)
   })
 
@@ -289,7 +284,6 @@ describe('arrange', () => {
       [4 * B, 3, '3/4'],
       [7 * B, 3, '3/4'],
     ])
-    // The 4/4 bar's figure, then each 3/4 bar's own: beats 2 and 3 of each.
     expect(onsets(performance, 'rh')).toEqual([B, 3 * B, 5 * B, 6 * B, 8 * B, 9 * B])
     expect(performance.totalTicks).toBe(10 * B)
   })
@@ -301,7 +295,6 @@ describe('arrange', () => {
       sections: [{ meter: '3/4', lines: [[bar('C', 3), bar('G', 3)]] }],
     }
     const performance = arrange(three, { tonic: C, pattern: BLOCK })
-    // Each bar's chord on its downbeat: as a pickup, the first bar would leave its downbeat out.
     expect(onsets(performance, 'rh')).toEqual([0, 3 * B])
   })
 
@@ -421,9 +414,9 @@ describe('arrange', () => {
       ).toSorted((a, b) => a - b)
 
     it('stacks a chord from its note, the lowest from E3 to E4', () => {
-      expect(rhAt(['C'], 0)).toEqual([60, 64, 67]) // C4 E4 G4
-      expect(rhAt(['C'], 1)).toEqual([64, 67, 72]) // E4 G4 C5
-      expect(rhAt(['C'], 2)).toEqual([55, 60, 64]) // G3 C4 E4
+      expect(rhAt(['C'], 0)).toEqual([60, 64, 67])
+      expect(rhAt(['C'], 1)).toEqual([64, 67, 72])
+      expect(rhAt(['C'], 2)).toEqual([55, 60, 64])
     })
 
     it('gives a triad asked for its 3rd inversion its 2nd', () => {
@@ -431,15 +424,15 @@ describe('arrange', () => {
     })
 
     it('plays a bigger chord rootless, its 9th where the root was', () => {
-      expect(rhAt(['Dm9'], 0)).toEqual([64, 65, 69, 72]) // E F A C
-      expect(rhAt(['Dm9'], 1)).toEqual([53, 57, 60, 64]) // F A C E: 3-5-7-9
-      expect(rhAt(['Dm9'], 3)).toEqual([60, 64, 65, 69]) // C E F A: 7-9-3-5
-      expect(rhAt(['G13'], 0)).toEqual([57, 59, 64, 65]) // A B E F: root and 5th out
+      expect(rhAt(['Dm9'], 0)).toEqual([64, 65, 69, 72])
+      expect(rhAt(['Dm9'], 1)).toEqual([53, 57, 60, 64])
+      expect(rhAt(['Dm9'], 3)).toEqual([60, 64, 65, 69])
+      expect(rhAt(['G13'], 0)).toEqual([57, 59, 64, 65])
     })
 
     it('takes the octave nearer the last chord when there are two', () => {
-      expect(rhAt(['G', 'Em'], 0, 4 * B)).toEqual([52, 55, 59]) // after G3 B3 D4: E3, not E4
-      expect(rhAt(['C', 'Em'], 1, 4 * B)).toEqual([55, 59, 64]) // after E4 G4 C5: G3 (no G4 under E4)
+      expect(rhAt(['G', 'Em'], 0, 4 * B)).toEqual([52, 55, 59])
+      expect(rhAt(['C', 'Em'], 1, 4 * B)).toEqual([55, 59, 64])
     })
   })
 
@@ -452,17 +445,17 @@ describe('arrange', () => {
     const lowest = [0, 4 * B, 8 * B].map(
       (tick) => Math.min(...midisAt(performance, 'rh', tick)) % 12,
     )
-    expect(lowest).toEqual([5, 11, 4]) // F, B, E
-    expect(midisAt(performance, 'rh', 0)).toHaveLength(4) // the root kept: D F A C from F
+    expect(lowest).toEqual([5, 11, 4])
+    expect(midisAt(performance, 'rh', 0)).toHaveLength(4)
   })
 
   it('plays a shell: the 7th over the bass, or the 5th where the chord has none', () => {
     const SHELL = pattern('shell', '0/16 C', '0/16 L1+Sh')
     const lh = (symbol: string) =>
       notesOf(arrange(chart([[symbol]]), { tonic: C, pattern: SHELL }), 'lh').map((n) => n.midi)
-    expect(lh('Dm7')).toEqual([38, 48]) // D2 C3
-    expect(lh('CMaj7')).toEqual([36, 47]) // C2 B2
-    expect(lh('F')).toEqual([41, 48]) // F2 C3
+    expect(lh('Dm7')).toEqual([38, 48])
+    expect(lh('CMaj7')).toEqual([36, 47])
+    expect(lh('F')).toEqual([41, 48])
   })
 
   describe('a walking bass', () => {
@@ -472,9 +465,9 @@ describe('arrange', () => {
 
     it('steps a semitone under the next chord’s bass on the last beat', () => {
       const lh = lhOf([['C'], ['F'], ['G']])
-      expect(lh.slice(0, 4)).toEqual([36, 40, 43, 40]) // C2 E2 G2, E2 into F
-      expect(lh.slice(4, 8)).toEqual([41, 45, 48, 42]) // F2 A2 C3, F♯2 into G
-      expect(lh.slice(8)).toEqual([31, 35, 38, 30]) // G1 B1 D2, F♯1 back to G
+      expect(lh.slice(0, 4)).toEqual([36, 40, 43, 40])
+      expect(lh.slice(4, 8)).toEqual([41, 45, 48, 42])
+      expect(lh.slice(8)).toEqual([31, 35, 38, 30])
     })
 
     it('leads a chord over two bars back to its own bass first, then to the next', () => {
@@ -489,15 +482,15 @@ describe('arrange', () => {
       midisAt(performance(inversion), 'rh', tick).toSorted((a, b) => a - b)
 
     it('starts on the inversion asked for', () => {
-      expect(rh(0, 0)).toEqual([60, 64, 67]) // C4 E4 G4
-      expect(rh(1, 0)).toEqual([64, 67, 72]) // E4 G4 C5
-      expect(rh(2, 0)).toEqual([55, 60, 64]) // G3 C4 E4
+      expect(rh(0, 0)).toEqual([60, 64, 67])
+      expect(rh(1, 0)).toEqual([64, 67, 72])
+      expect(rh(2, 0)).toEqual([55, 60, 64])
     })
 
     it('moves each chord after it to the nearest voicing, common tones held', () => {
-      expect(rh(0, 4 * B)).toEqual([60, 65, 69]) // C F A: C held
-      expect(rh(0, 8 * B)).toEqual([59, 62, 67]) // B D G
-      expect(rh(2, 4 * B)).toEqual([57, 60, 65]) // A C F, from G C E
+      expect(rh(0, 4 * B)).toEqual([60, 65, 69])
+      expect(rh(0, 8 * B)).toEqual([59, 62, 67])
+      expect(rh(2, 4 * B)).toEqual([57, 60, 65])
     })
 
     it('keeps a 7th chord whole, as the inversions do', () => {
@@ -508,7 +501,7 @@ describe('arrange', () => {
         nearest: true,
       })
       for (const tick of [0, 4 * B, 8 * B]) expect(midisAt(sevenths, 'rh', tick)).toHaveLength(4)
-      expect(Math.min(...midisAt(sevenths, 'rh', 0)) % 12).toBe(5) // F: the 1st inversion
+      expect(Math.min(...midisAt(sevenths, 'rh', 0)) % 12).toBe(5)
     })
   })
 
@@ -572,7 +565,7 @@ describe('arrange', () => {
       tonic: C,
       pattern: pattern('upper', '0/16 U', '0/16 L1'),
     })
-    expect(midisAt(led, 'rh', 4 * B)).toEqual([62, 67]) // G led to B3 D4 G4: all but its lowest
+    expect(midisAt(led, 'rh', 4 * B)).toEqual([62, 67])
     const seventh = arrange(chart([['G7']]), {
       tonic: C,
       pattern: pattern('seventh', '0/16 7', '0/16 L7'),
@@ -834,7 +827,6 @@ describe('arrange', () => {
       startTick,
       durationTicks,
     }))
-  /** A single staff of these notes in the treble clef. */
   const tune = (...notes: [number, number, number][]): StaffMusic[] => [
     { clef: 'treble', notes: line(...notes) },
   ]
@@ -1091,7 +1083,6 @@ describe('a hand written into a bar', () => {
   it('plays a written note moved past the end of the piano an octave back onto it', () => {
     const bar = 4 * TICKS_PER_BEAT
     const lowC = arrange(twoBars({ lh: hand([24, 0, bar]) }), { tonic: note('G'), pattern: BEATS })
-    // C1 a fourth down is G0, under the piano's A0: it plays G1.
     expect(notesOf(lowC, 'lh')[0]?.midi).toBe(31)
   })
 
@@ -1135,7 +1126,6 @@ describe('a hand written into a bar', () => {
       [72, 0],
       [74, 4 * B],
     ])
-    // The tune's staff heard where the written hand plays in its place, silent where the pattern plays it.
     expect(notesOf(performance, 'staff').map((n) => [n.midi, n.silent])).toEqual([
       [76, undefined],
       [74, true],
@@ -1148,7 +1138,6 @@ describe('a hand written into a bar', () => {
       pattern: BEATS,
     })
     expect(written.chords.map((chord) => chord.pattern)).toEqual([undefined, 'beats'])
-    // A hand left to it is still the pattern's.
     const left = arrange(twoBars({ rh: hand([72, 0, 4 * B]) }), { tonic: C, pattern: BEATS })
     expect(left.chords.map((chord) => chord.pattern)).toEqual(['beats', 'beats'])
   })

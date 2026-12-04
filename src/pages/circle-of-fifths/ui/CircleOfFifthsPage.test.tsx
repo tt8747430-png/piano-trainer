@@ -8,7 +8,6 @@ describe('Practice → Circle of fifths (R29 B11)', () => {
     const user = userEvent.setup()
     const { audio, router } = await renderApp('/practice/circle-of-fifths')
     await screen.findByRole('heading', { level: 1, name: 'Circle of fifths' })
-    // C major until a key is tapped.
     expect(screen.getByRole('heading', { level: 2, name: 'C major' })).toBeInTheDocument()
     expect(screen.getByText('No sharps or flats')).toBeInTheDocument()
     const wheel = screen.getByRole('group', { name: /^Circle of fifths/ })
@@ -24,7 +23,6 @@ describe('Practice → Circle of fifths (R29 B11)', () => {
     const keys = (audio.played.at(-1)?.sounds ?? []).flatMap((sound) =>
       sound.kind === 'note' ? [sound.midi] : [],
     )
-    // D major's seven triads, D, Em, F♯m, G, A, Bm, C♯°, from D3 up.
     expect(keys.slice(0, 3)).toEqual([50, 54, 57])
     expect(keys).toHaveLength(21)
   })

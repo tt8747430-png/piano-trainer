@@ -2,10 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { useLearnerView } from '@/shared/lib/account'
 import { Button } from '@/shared/ui/primitives/button'
 
-/**
- * While an editor or admin views the app as a learner (R29 B5): a pill that stays over every screen,
- * saying so, with Exit. Learner view is for the session alone; Exit, a reload or signing out ends it.
- */
 export function LearnerViewNotice() {
   const { t } = useTranslation('settings')
   const learner = useLearnerView()

@@ -20,14 +20,12 @@ describe('useHeardPlayhead (ADR 0096)', () => {
         {children}
       </ServicesProvider>
     )
-    // From bar 2 at 60 a minute: a beat group a second, from its first beat.
     const pass = schedule(TWO_BARS, { tempo: 60, hands: audibleHands('both'), fromTick: 4 * B })
     const playing: { heard: Heard | null } = { heard: { handle: audio.play(pass.sounds, 1), pass } }
     const { result, rerender } = renderHook(({ heard }) => useHeardPlayhead(heard), {
       wrapper,
       initialProps: playing,
     })
-    // Before its first note, where Play starts.
     expect(result.current?.tick).toBe(4 * B)
     act(() => audio.setNow(1 + 1.5))
     expect(result.current?.tick).toBe(5 * B)

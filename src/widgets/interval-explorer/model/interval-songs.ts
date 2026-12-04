@@ -2,27 +2,18 @@ import type { Locale } from '@/shared/i18n'
 import type { INTERVAL_GROUPS } from '@/shared/lib/music'
 import type { RowInterval } from './interval-rows'
 
-/** Songs by title, in each language its own list: a Russian learner knows other songs. */
 type SongTitles = Readonly<Record<Locale, readonly string[]>>
 
-/** The songs that open with an interval, rising and falling; the unison has one list. */
 interface IntervalSongs {
   readonly up: SongTitles
   readonly down?: SongTitles
 }
 
-/** The intervals a song is known by: those within the octave, the tritone once. */
 type SongInterval =
   Exclude<RowInterval, 'A4' | 'd5' | (typeof INTERVAL_GROUPS.compound)[number]> | 'tritone'
 
 const titles = (en: readonly string[], ru: readonly string[]): SongTitles => ({ en, ru })
 
-/**
- * A song for each interval, up and down, as ear training names them: the first notes of a tune
- * the learner already knows (each checked against its melody), so the interval is heard before it
- * is played. A Russian learner's list keeps the songs known in both languages, under their Russian
- * titles, and adds the songs every Russian learner knows.
- */
 const SONGS: Readonly<Record<SongInterval, IntervalSongs>> = {
   r: {
     up: titles(['Jingle Bells', 'Happy Birthday'], ['Jingle Bells', 'С днём рождения тебя']),
@@ -116,10 +107,8 @@ const SONGS: Readonly<Record<SongInterval, IntervalSongs>> = {
   },
 }
 
-/** Whether an interval has songs of its own. */
 const isSongInterval = (name: string): name is SongInterval => Object.hasOwn(SONGS, name)
 
-/** The songs that open with a row's interval; none for an interval past the octave. */
 export function intervalSongs(name: RowInterval): IntervalSongs | undefined {
   if (name === 'A4' || name === 'd5') return SONGS.tritone
   return isSongInterval(name) ? SONGS[name] : undefined

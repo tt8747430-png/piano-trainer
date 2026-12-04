@@ -8,11 +8,6 @@ import {
 } from '@/entities/course'
 import { useContentDraft, type DraftSpec } from './use-content-draft'
 
-/**
- * An editor's draft of a built-in course's own texts (ADR 0116, round 12), the database's by the
- * course's id: its title, summary and lessons in order, published once the title and summary have
- * words in both languages.
- */
 export function useCourseDraft(course: Course) {
   const spec = useMemo<DraftSpec<CourseRecord>>(
     () => ({

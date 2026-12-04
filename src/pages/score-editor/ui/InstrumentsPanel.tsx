@@ -24,18 +24,10 @@ import { instrumentCount, NEW_INSTRUMENTS, scoreOrder, voiceOf } from '../model/
 import { useEditorStaves } from '../model/use-editor-staves'
 import { useStaffHeads } from '../model/use-staff-heads'
 
-/** The piano's two staves, heard and shown together as one instrument. */
 const PIANO: readonly TrackId[] = ['treble', 'bass']
 
-/** What Delete asks about: the staff at a place, or the piano. */
 type Deleting = { readonly place: number; readonly name: string } | { readonly piano: string }
 
-/**
- * The editor's Instruments (A40, Flat's): the score's staves heard (All, S) and in sight (the eye),
- * the Player's `staves` in the URL (A35); each single staff dragged into its place, renamed, changed
- * to another instrument or deleted (asked first); New instrument adds one; Sort › Score order stacks
- * the voices as a choir is.
- */
 export function InstrumentsPanel() {
   const { t } = useTranslation(['editor', 'songs'])
   const locale = useLocale()
@@ -141,8 +133,6 @@ export function InstrumentsPanel() {
       },
     ]
   })
-  // A delete the editor's Undo can take back happens at once, with Undo in its toast (R38): the
-  // score steps back and the staves' view returns as it was.
   const remove = (target: Deleting) => {
     const before = staves
     if ('piano' in target) {

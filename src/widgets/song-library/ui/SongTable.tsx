@@ -6,15 +6,10 @@ import { PieceMark } from '@/widgets/piece-cover'
 import { useEntryFace } from '@/widgets/piece-list'
 import { useSongStanding } from './use-song-status'
 
-/**
- * The table's columns (the SongsLaptop board's _LCOLS): Title, Composer and key, Progress, When, ···.
- * Under 1536 wide the composer column goes (`COMPOSER`), so a title is never cut to a word.
- */
 const COLUMNS =
   'grid grid-cols-[minmax(0,1fr)_8.75rem_7.5rem_2.75rem] items-center gap-4 pr-2 pl-3 2xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_8.75rem_7.5rem_2.75rem]'
 const COMPOSER = 'hidden 2xl:block'
 
-/** The table in Select: which rows are chosen, and a tap that chooses one or lets it go. */
 export interface TableSelect {
   readonly chosen: (id: Entry['id']) => boolean
   readonly toggle: (id: Entry['id']) => void
@@ -39,7 +34,6 @@ function SongTableRow({
     >
       <span role="cell" className="min-w-0">
         {select ? (
-          // In Select a tap chooses the row: its check leads it, the title moving right with it.
           <button
             type="button"
             role="checkbox"
@@ -69,10 +63,7 @@ function SongTableRow({
         {status}
       </span>
       <span role="cell" className="truncate text-subhead text-muted-foreground">
-        {when ?? (
-          // A cell with no date says so quietly, as a table does: a dash, read out in words.
-          <span aria-label={t('songs:row.notPlayed')}>—</span>
-        )}
+        {when ?? <span aria-label={t('songs:row.notPlayed')}>—</span>}
       </span>
       <span role="cell" className="flex justify-end">
         {select ? null : (
@@ -87,12 +78,6 @@ function SongTableRow({
   )
 }
 
-/**
- * Every song as a table (the SongsLaptop board's LTABLE, Flat's library on a laptop): on the paper, no
- * card round it, a hairline above; its head names the columns, Title, Composer and key, Progress, and
- * over the fourth the sort it is in (`sort`); one song a row 60 tall, its first notes and its title a
- * link to its page, ··· its acts.
- */
 export function SongTable({
   label,
   entries,
@@ -100,13 +85,10 @@ export function SongTable({
   sort,
   select,
 }: {
-  /** What the table is: "All songs". */
   label: string
   entries: readonly Entry[]
   actionsOf: (entry: Entry) => readonly RowAction[]
-  /** The list's `SortMenu`, heading the fourth column. */
   sort: ReactNode
-  /** Select on: each row chosen by a tap, its ··· hidden. */
   select?: TableSelect | undefined
 }) {
   const { t } = useTranslation('songs')

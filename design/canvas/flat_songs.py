@@ -1,11 +1,4 @@
-# R72: Songs, new from Flat's library (owner, 2026-11-16: "look at the example apps and improve the design with no
-# backwards compatibility … I want new completely new design"; piano-data/reference-apps/flat-score-editor 091–097).
-#   Songs     — My songs as Flat's overview: Recently played (a shelf, See all), Folders as cards, Archive and Trash
-#   AllSongs  — every song: Back · All songs · Select; search; the count and a sort menu; rows as cards with ···;
-#               Select with checkboxes and a selection bar; the floating New
-# Exec'd by build.py last, so it replaces the library() drawing of Songs.
-
-SONGS_ALL = [  # title, composer · key, progress, last played, added order
+SONGS_ALL = [
     ('Amazing Grace', 'John Newton · G major', 'Bar 9 of 16', 'Today', 6),
     ('Für Elise', 'Beethoven · A minor', 'Bar 3 of 24', 'Yesterday', 4),
     ('Ode to Joy', 'Beethoven · D major', 'Bar 5 of 12', '2 days ago', 5),
@@ -67,7 +60,6 @@ SEEALL = lambda href, n='': f'<a href="{href}" style="min-height: 44px; margin: 
 SECH = lambda t, right='': f'<div style="display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 20px; font-weight: 700">{t}</h2>{right}</div>'
 CARDROW = f'border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}'
 
-# ── My songs: the overview ──
 def RECENT(w, n):
     out = ''
     for t, s, v, when, _ in SONGS_ALL[:n]:
@@ -80,9 +72,6 @@ def RECENT(w, n):
                 f'<span style="font-size: 15px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{t}</span>{bar}'
                 f'<span style="font-size: 13px; color: {SOFT}; margin-top: -2px">{v}</span></a>')
     return out
-# A folder is drawn as one (owner, 2026-11-17: "this still doesent look like folders … look at the example apps like flat
-# and other best practices apps"; Apple Files' and Google Drive's grid): its paint as a folder with a tab, the pages
-# of its songs showing over its back, the name under it and what it holds; Favourites the same folder with a heart.
 def FOLDERSVG(c, heart=False):
     mark = ('<path d="M80 92s-13-8-13-18a7.5 7.5 0 0 1 13-5 7.5 7.5 0 0 1 13 5c0 10-13 18-13 18Z" fill="#B84A3E"/>' if heart else '')
     return (f'<svg viewBox="0 0 160 116" width="100%" aria-hidden="true" style="display: block">'
@@ -95,8 +84,6 @@ def FOLDERSVG(c, heart=False):
 def FOLDERCARDS(href):
     return ''.join(f'<a href="{href}" style="min-width: 0; display: flex; flex-direction: column; gap: 8px; color: {INK}; text-decoration: none">{FOLDERSVG(c, k == "heart")}'
                    f'<span style="display: flex; flex-direction: column; gap: 2px; padding: 0 2px"><span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{t}</span><span style="font-size: 14px; color: {SOFT}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{s}</span></span></a>' for t, s, c, k in FOLDERS_ALL)
-# Shared with me, apart from the learner's own and louder (Google Drive's own place; Flat's Collaborations): each
-# folder a group shared, as a card with who shared it and the group's faces, so it is never taken for one's own.
 SHAREDF = [('Choir hymns', 'St Mary’s choir', 'Shared by Maria Ionescu · 4 songs', [('M', '#F3D2C8'), ('D', '#D3E5F2'), ('E', '#DCE9D6')], '+9'),
            ('Grade 3 pieces', 'Ms Rusu’s class', 'Shared by Daniel Rusu · 8 songs', [('D', '#D3E5F2'), ('A', '#F3D2C8')], '+14')]
 def SHAREDCARDS(href):
@@ -107,11 +94,6 @@ def SHAREDCARDS(href):
                    f'<span style="display: flex; align-items: center; gap: 8px; margin-top: 6px"><span style="display: flex">{"".join(face(i, c, n) for n, (i, c) in enumerate(fs))}</span><span style="font-size: 13px; color: {SOFT}">{more}</span></span></span>'
                    f'<span style="flex: none; color: {SOFT}; display: flex">{CHEV_R}</span></a>' for t, g, w, fs, more in SHAREDF)
 
-# Playlists (owner, 2026-11-17: "i dont like htis folders what about copiing the flat layout and its playlists, or come up
-# with somethings better"; Flat's Playlists 091/095, Apple Music's and Spotify's covers): a playlist is a square of its
-# paint holding its first four songs' openings as a 2×2 mosaic, so it shows the music inside, never a drawn folder;
-# Favourites the rose square with its heart; one shared with the learner wears the sharer's face at its corner and says
-# who, and opens itself, never Groups; New playlist is the last, dashed square.
 PLAYLISTS = [('Favourites', '2 songs', PEACH, 'heart', [], ''), ('Songs to learn', '23 songs · 4 learned', HONEY, '', ['Clair de lune', 'Für Elise', 'Let It Be', 'Jingle Bells'], ''),
              ('Hymns', '6 songs · 2 learned', SKY, '', ['Amazing Grace', 'Holy, Holy, Holy', 'Abide with Me', 'Be Thou My Vision'], ''),
              ('Called to Play', '15 songs', LILAC, '', ['Twinkle, Twinkle, Little Star', 'Ode to Joy', 'Jingle Bells', 'My first song'], ''),
@@ -135,29 +117,17 @@ def PLAYLISTROWS(href, shared_href, w=64, card=True):
     box = 'border-radius: 0; ' if listed else f'{CARDROW}; ' if card else 'border-radius: 12px; '
     out = ''
     for i, (t, sub, c, k, songs, face) in enumerate(PLAYLISTS):
-        if listed:  # a hairline from the name's edge to the right, as an inset grouped list draws it
+        if listed:
             box = f'border-radius: 0; background: linear-gradient({LINE}, {LINE}) no-repeat {w + 16}px 0 / calc(100% - {w + 16}px) {1 if i else 0}px; '
         out += (f'<a href="{shared_href if face else href}" style="{box}min-height: {w + 16}px; box-sizing: border-box; padding: {"8px 12px 8px 0" if listed else f"8px {12 if card else 8}px"}; display: flex; align-items: center; gap: {16 if card else 12}px; color: {INK}; text-decoration: none">{PLCOVER(c, k == "heart", songs, face, w)}'
                 f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: {16 if card else 15}px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{t}</span><span style="font-size: {14 if card else 13}px; color: {SOFT}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{sub}</span></span>'
                 + (f'<span style="flex: none; color: {SOFT}; display: flex">{CHEV_R}</span>' if card else '') + '</a>')
     return out
-# One New everywhere in Songs (owner, 2026-11-17: "the floating actions should also be consistent how they open"):
-# the same four rows from the phone's dial and the laptop's New ▾, on the overview, All songs and a playlist.
 _NEW = (('New song', 'openSong'), ('Record', 'openRec'), ('Import', 'openImp'), ('New playlist', 'openFolder'))
-FOLDERSHEET = LFOLDERSHEET  # the library kit's one New folder sheet (lib.py)
+FOLDERSHEET = LFOLDERSHEET
 
-# ── Songs: one page (owner, 2026-11-17: "i dont like that the search leads to a whole new page … i dont like this tab
-# layout of the my songs and explore. and i dont like the new where it sits. is is not very visible and the archive and
-# trash shouldnt be like that"): the title Songs; the search in place, its results on this page (Apple Music's Library,
-# Files: the field filters where you stand); the four ways to make a song as a strip at the top (Flat's and Google
-# Drive's "New" row, always in sight); Recently played, Folders, then Explore as a shelf with See all, its own page;
-# Archive and Trash in the bar's ··· with All songs, out of the page.
 CHECKBOX = (f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}"><span aria-hidden="true" style="flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 12px; border: 2px solid {{{{r.ckLine}}}}; background: {{{{r.ckBg}}}}; color: {SHEET}; display: flex; align-items: center; justify-content: center"><span style="display: flex; opacity: {{{{r.ckMark}}}}">{ICON(TICK, 14)}</span></span></sc-if>')
-# A song is a row of one list, not a card of its own (edge-lines' laws, NN/g and M3: homogeneous items are a list; on a
-# phone "consider swapping cards for lists"): the list is one card, each row's hairline from the title's edge (12 + the
-# 56 tile + 16), the first row's clipped by the list's -1 (SONGLIST), as the playlists' inset list draws it.
 SONGHAIR = f'background: linear-gradient({LINE}, {LINE}) no-repeat 84px 0 / calc(100% - 84px) 1px'
-# in Select the title moves right by the checkbox (24 + 16), and its hairline with it
 SONGLIST = lambda inner, grid='display: flex; flex-direction: column': (f'<style>[data-songlist]:has([role=checkbox]) [data-songrow] {{ background-position: 124px 0 !important; background-size: calc(100% - 124px) 1px !important }}</style>'
                                                                          f'<div data-songlist style="{CARDROW}; overflow: hidden"><div style="{grid}; gap: 0; margin-top: -1px">{inner}</div></div>')
 def SONGROW(song):
@@ -170,8 +140,7 @@ def SONGROW(song):
 SEARCHFIELD = (SEARCHBOX()
                + f'<input {KB["search"]} value="{{{{q}}}}" onInput="{{{{typed}}}}" placeholder="Search your songs" aria-label="Search your songs" style="flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 16px; color: {INK}; outline: none"></label>')
 LIST = lambda song, grid: f'<sc-if value="{{{{some}}}}" hint-placeholder-val="{{{{true}}}}">' + SONGLIST(f'<sc-for list="{{{{rows}}}}" as="r" hint-placeholder-count="8"><div style="position: relative">{SONGROW(song)}</div></sc-for>') + '</sc-if>'
-OVSEARCH = SEARCHFIELD  # the one search box (the kit's SEARCHBOX), on the overview as on every list
-# What a search found, on the page: the songs as cards, the folders, then the same words in Explore
+OVSEARCH = SEARCHFIELD
 FOLDHIT = (f'<sc-for list="{{{{fold}}}}" as="f" hint-placeholder-count="1"><a href="{{FOLDER}}" style="{CARDROW}; min-height: 72px; box-sizing: border-box; padding: 8px 12px; display: flex; align-items: center; gap: 16px; color: {INK}; text-decoration: none">'
            f'<span aria-hidden="true" style="flex: none; width: 56px; height: 56px; border-radius: 12px; background: {{{{f.c}}}}"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{{{f.t}}}}</span><span style="font-size: 14px; color: {SOFT}">{{{{f.n}}}}</span></span><span style="color: {SOFT}; display: flex">{CHEV_R}</span></a></sc-for>')
 EXHIT = lambda href: (f'<a href="{href}" style="{CARDROW}; min-height: 56px; box-sizing: border-box; padding: 0 12px 0 16px; display: flex; align-items: center; gap: 12px; color: {INK}; text-decoration: none">'
@@ -183,15 +152,14 @@ def RESULTS(song, folder, explore, grid):
             f'<sc-if value="{{{{someQ}}}}" hint-placeholder-val="{{{{true}}}}"><section style="display: flex; flex-direction: column; gap: 12px">{SECH("Songs")}{LIST(song, grid)}</section></sc-if>'
             f'<sc-if value="{{{{anyFold}}}}" hint-placeholder-val="{{{{false}}}}"><section style="display: flex; flex-direction: column; gap: 12px">{SECH("Folders")}<div style="{grid}">{FOLDHIT.replace("{FOLDER}", folder)}</div></section></sc-if>'
             f'<section style="display: flex; flex-direction: column; gap: 12px">{SECH("In Explore")}{EXHIT(explore)}</section></div></sc-if>')
-# Explore on Songs: what others share, newest first, as Explore's own covers; See all opens Explore
 EXPUB = [('Gymnopédie No. 1', 'Satie', 'Elena Popa'), ('Canon in D', 'Pachelbel', 'Daniel Rusu'), ('Be Thou My Vision', 'Irish hymn', 'Maria Ionescu'), ('Scarborough Fair', 'Traditional', 'Elena Popa'), ('Let It Be', 'The Beatles', 'Ana Popescu'), ('Study in C, Op. 599 No. 1', 'Czerny', 'Daniel Rusu')]
 def EXSHELF(w, n, href):
     return ''.join(f'<a href="{href}" style="flex: none; width: {w}px; min-width: 0; display: flex; flex-direction: column; gap: 8px; color: {INK}; text-decoration: none">'
                    f'<span style="width: {w}px">{cover(t, by, notes=INC.get(t, (2, 4, 3, 5, 4, 2, 0)))}</span>'
                    f'<span style="font-size: 15px; font-weight: 600; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{t}</span>'
                    f'<span style="font-size: 13px; color: {SOFT}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{who}</span></a>' for t, by, who in EXPUB[:n])
-BAREP = EMPTY('bare', '♪', 'Your songs live here', 'Write one, record one at the piano, or import MusicXML or MIDI.', f'<a href="Explore.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; color: {LINK}; font-size: 16px; font-weight: 600; text-decoration: none">Find a song in Explore</a>')  # the kit's one empty state, its next act a link
-BAREP_PH = EMPTY('bare', '♪', 'Your songs live here', 'Write one with +, record one at the piano, or import MusicXML or MIDI.')  # the phone's Explore shelf follows: no second way there
+BAREP = EMPTY('bare', '♪', 'Your songs live here', 'Write one, record one at the piano, or import MusicXML or MIDI.', f'<a href="Explore.dc.html" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; color: {LINK}; font-size: 16px; font-weight: 600; text-decoration: none">Find a song in Explore</a>')
+BAREP_PH = EMPTY('bare', '♪', 'Your songs live here', 'Write one with +, record one at the piano, or import MusicXML or MIDI.')
 def SONGSEC(song, allh, grid):
     rows = ''.join(f'<div style="position: relative">' + SONGROW(song).replace('{{r.t}}', t).replace('{{r.s}}', sub).replace('{{r.v}}', v).replace('{{r.when}}', w).replace('{{r.pic}}', INCIPIT(INC.get(t, (2, 4))).replace('"', "'")) + '</div>' for t, sub, v, w, _ in SONGS_ALL[:5])
     return (f'<section style="display: flex; flex-direction: column; gap: 12px">{SECH("Songs")}<div style="{grid}">{rows}</div>'
@@ -202,11 +170,6 @@ COUNTROW = (f'<div style="flex: none; display: flex; align-items: center; justif
 SORTMENU = lambda pos: (f'<sc-if value="{{{{sortOn}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{closeSheet}}}}" style="position: absolute; inset: 0; z-index: 60"></div><div role="menu" aria-label="Sort" style="position: absolute; {pos}; z-index: 61; width: 230px; box-sizing: border-box; padding: 6px; border-radius: 16px; {GLASSFX}; transform-origin: top right">'
                         f'{MENUITEM("sorts")}<div style="height: 1px; margin: 6px 12px; background: {LINE}"></div>{MENUITEM("dirs")}</div></sc-if>')
 ROWITEMS = lambda sfx: [('link', 'Practise', '', 'Player' + sfx), ('link', 'Edit score', '', 'Editor' + sfx), ('action', 'Add to a playlist', 'closeSheet', INK), ('action', 'Favourite', 'closeSheet', INK), ('link', 'Settings', '', 'SongSettings' + sfx), ('action', 'Archive', 'closeSheet', RED)]
-# ── Songs as Flat's My scores (owner, 2026-11-17: "the mobile layout of the playlists is not the same as the flats
-# editor … the archive and trash doenst make sense to be there … the recently played is not the same as teh flat editor:
-# it has all scores"; Flat 091): the title; the floating + at the bottom right opening the ways to add (one New: _NEW);
-# the search; All songs, every song by when it was last played, with See all; Playlists; Archive and Trash as one card
-# under them, as Flat's Trash; Explore's newest last.
 ADDBTN = IB('New', PLUS, 'openAdd')
 _ARCHCARD = lambda sfx: GROUP(('link', 'Archive', '3', 'Archive' + sfx), ('link', 'Trash', '2', 'Trash' + sfx), bg=SHEET)
 ovph = f'''{TITLEBAR('Songs')}
@@ -221,14 +184,6 @@ ovph = f'''{TITLEBAR('Songs')}
 </main>{NEWDIAL(list(_NEW)[::-1], 112, 'addOn', 'noAdd', 'openAdd', 'closeSheet')}{TABBAR('Songs')}'''
 _LSEARCH = OVSEARCH.replace('flex: none; height: 44px', 'flex: none; width: 360px; height: 44px')
 _PANEROW = lambda label, n, href: f'<a href="{href}" style="min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 8px; border-radius: 10px; color: {INK}; text-decoration: none; font-size: 15px; font-weight: 600">{label}<span style="font-weight: 400; color: {SOFT}; font-variant-numeric: tabular-nums">{n}</span></a>'
-# The laptop is Flat's library (owner's screenshots of flat.io/library, 2026-11-17): a pane at the left, Playlists
-# (each its mosaic, name and count; New playlist last) and, apart at its foot, Archive and Trash with counts; the
-# songs at the right under their count and sort, two across; Explore's newest under them.
-# The laptop is Flat's library (owner, 2026-11-17: "look how the layout bad is with the playlists and songs so bad
-# aligned … the layout of the songs in this grid layout i dont like"; flat.io/library): one grid from the top, a pane
-# at the left (All songs, Favourites, Explore; Playlists with + beside the heading; Archive and Trash at its foot) and
-# the list at the right under one header row (the title and its count, the search, Import · Record · New song), one
-# song a row of a table whose columns head it; every edge shared.
 _TH72 = lambda l, w='', right=False: f'<span style="{w}font-size: 13px; font-weight: 600; color: {SOFT}{"; text-align: right" if right else ""}">{l}</span>'
 _LCOLS = 'display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.6fr) 140px 120px 44px; align-items: center; gap: 16px'
 _LTHEAD = (f'<div style="{_LCOLS}; padding: 0 8px 0 12px; height: 40px; border-bottom: 1px solid {LINE}">' + _TH72('Title') + _TH72('Composer and key') + _TH72('Progress') +
@@ -242,9 +197,7 @@ LTABLE = f'<sc-if value="{{{{some}}}}" hint-placeholder-val="{{{{true}}}}"><div 
 SELBAR = lambda bottom: (f'<sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">' + DOCK(
     SELACT('Add to folder', 'closeSheet', ACTIC['Move']) + SELACT('Favourite', 'closeSheet', ACTIC['Favourite']) + SELACT('Archive', 'toggleSel', ACTIC['Archive'], RED), bottom) + '</sc-if>')
 SELTB = f'<sc-if value="{{{{canSel}}}}" hint-placeholder-val="{{{{true}}}}">{TB("Select", "toggleSel")}</sc-if><sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">{TB("Cancel", "toggleSel")}</sc-if>'
-# Songs' places on a laptop share one frame (LPLACEBAR) and the sidebar holds the places (SONGS_SUB): no pane card
-# Select stands next to the search on every place, so it never moves between them; what a place adds goes before it
-_PACTS = lambda more='': more + SELTB  # New floats at the bottom right (NEWPOP), as on a phone
+_PACTS = lambda more='': more + SELTB
 _PTITLE = lambda t: f'<sc-if value="{{{{selOff}}}}" hint-placeholder-val="{{{{true}}}}">{t}</sc-if><sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">{{{{selT}}}}</sc-if>'
 _SELBAR_L = SELBAR(28).replace('left: 16px; right: 16px; bottom: 28px', 'left: 50%; transform: translateX(-50%); width: 520px; bottom: 28px')
 ovlm = LPLACEBAR(_PTITLE('All songs'), '{{count}}', _PACTS(), PSEARCH('Search your songs', 'q', 'typed')) + f'''<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 56px 120px; display: flex; flex-direction: column; gap: 24px">{SHOWSTATES()}
@@ -274,20 +227,19 @@ RECFORM = (f'<div style="display: flex; flex-direction: column; gap: 16px">'
 RECSHEET = BSHEET('recOn', 'Record', RECFORM, 'Cancel')
 IMPSHEET = BSHEET('impOn', 'Import', IMPFORM, 'Close')
 SONGSHEET = BSHEET('songOn', 'New song', SONGFORM, 'Cancel')
-_LAPSHEET = lambda h: LAPSHEET(h).replace('Editor.dc.html', 'EditorLaptop.dc.html')   # the library's one laptop sheet, links to the laptop editor
+_LAPSHEET = lambda h: LAPSHEET(h).replace('Editor.dc.html', 'EditorLaptop.dc.html')
 NEWPOP = f'<sc-if value="{{{{selOff}}}}" hint-placeholder-val="{{{{true}}}}">' + NEWDIAL(list(_NEW)[::-1], 32, 'addOn', 'noAdd', 'openAdd', 'closeSheet') + '</sc-if>'
 PLAYSHEET_L = LFOLDERSHEET_L.replace('New folder', 'New playlist')
 detail('Songs', 'Songs', FLJS(_ROWS), ovph, ovlm, '', FOLDERSHEET.replace('New folder', 'New playlist') + SONGSHEET + IMPSHEET + RECSHEET, SORTMENU('{{menuPos}}') + NEWPOP + ROWMENU('rowOn', '{{rowT}}', ROWITEMS('Laptop.dc.html')) + PLAYSHEET_L + _LAPSHEET(SONGSHEET) + _LAPSHEET(IMPSHEET).replace('Player.dc.html', 'PlayerLaptop.dc.html') + _LAPSHEET(RECSHEET).replace('Settings.dc.html', 'SettingsLaptop.dc.html'), 'Songs')
 
-# ── All songs ──
 NOMATCH = EMPTY('none', '⌕', '{{noneT}}', 'Check the spelling, or try a composer’s name.', BTN('Clear search', 'clear', kind='quiet', h=48, grow=False))
-FEMPTY = EMPTY('bare', '♪', 'Nothing in this playlist yet', 'The songs you put in this playlist show here.', f'<a href="{{ALL}}" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; color: {LINK}; font-size: 16px; font-weight: 600; text-decoration: none">Add songs from your library</a>')  # the kit's one empty state (r53's EMPTY): no box, 18 over 15
+FEMPTY = EMPTY('bare', '♪', 'Nothing in this playlist yet', 'The songs you put in this playlist show here.', f'<a href="{{ALL}}" style="min-height: 44px; display: inline-flex; align-items: center; padding: 0 8px; color: {LINK}; font-size: 16px; font-weight: 600; text-decoration: none">Add songs from your library</a>')
 FOLDERITEMS = lambda sfx: [('action', 'Rename', 'closeSheet', INK), ('action', 'Colour', 'closeSheet', INK), ('link', 'Share', '', 'Groups' + sfx), ('action', 'Archive playlist', 'closeSheet', RED)]
 def LISTPAGE(stem, title, rows, back, backlabel, folder=False):
     head = f'<sc-if value="{{{{selOff}}}}" hint-placeholder-val="{{{{true}}}}">{title}</sc-if><sc-if value="{{{{selOn}}}}" hint-placeholder-val="{{{{false}}}}">{{{{selT}}}}</sc-if>'
     more = IB('More', MORE, 'openMore') if folder else ''
     fe = lambda sfx: FEMPTY.replace('{ALL}', 'AllSongs' + sfx) if folder else ''
-    ph = (TOP(back + '.dc.html', head, more + SELTB, backlabel, n=2 + folder)  # Select keeps the trailing place on every list, as the laptop's place bar (Jakob; edge-lines flows)
+    ph = (TOP(back + '.dc.html', head, more + SELTB, backlabel, n=2 + folder)
           + f'''<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 124px; display: flex; flex-direction: column; gap: 12px">{SHOWSTATES()}{SEARCHFIELD.replace('Search your songs', 'Search this playlist') if folder else SEARCHFIELD}{COUNTROW}{NOMATCH}{fe('.dc.html')}{LIST('Player.dc.html', 'display: flex; flex-direction: column; gap: 12px')}</main>
 <sc-if value="{{{{selOff}}}}" hint-placeholder-val="{{{{true}}}}">{NEWDIAL([(l, g) for l, g in _NEW][::-1], 40, 'addOn', 'noAdd', 'openAdd', 'closeSheet')}</sc-if>{SELBAR(34)}{SORTMENU('{{menuPos}}')}''')
     lm = (LPLACEBAR(_PTITLE(title), '{{count}}', _PACTS(more), PSEARCH('Search ' + ('this playlist' if folder else 'your songs'), 'q', 'typed'))
@@ -302,23 +254,16 @@ HYMNS = [('Amazing Grace', 'John Newton · G major', 'Bar 9 of 16', 'Today', 6),
          ('Be Thou My Vision', 'Irish melody · E♭ major', 'Not started', 'Added 30 Oct', 3), ('It Is Well', 'Philip P. Bliss · C major', 'Learned', '21 Oct', 2), ('Great Is Thy Faithfulness', 'William M. Runyan · D major', 'Not started', 'Added 12 Oct', 1)]
 LISTPAGE('Folder', 'Hymns', [{'t': a, 's': b, 'v': c, 'when': d, 'add': e, 'pic': INCIPIT(INC.get(a, (2, 4)))} for a, b, c, d, e in HYMNS], 'Songs', 'My songs', folder=True)
 
-# A playlist shared with the learner opens itself (owner, 2026-11-17: "i dont want misleading links that lead to
-# misleading pages"): its cover with the sharer's face, its name, who shared it in which group, View only, its songs.
-# Nothing of the sharer's own acts (Stop sharing is theirs, on their playlist), so no ··· here.
 CHOIR = [('It Is Well', 'Philip P. Bliss · C major', 'Not started', 'Added 2 Nov'), ('Great Is Thy Faithfulness', 'William M. Runyan · D major', 'Not started', 'Added 2 Nov'),
          ('Silent Night', 'Franz Gruber · B♭ major', 'Not started', 'Added 2 Nov'), ('Amazing Grace', 'John Newton · G major', 'Bar 9 of 16', 'Today')]
 LOCK = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>'
-# In a playlist shared View only, a song's menu holds what a viewer can do: practise it, keep it in a playlist of
-# their own, favourite it; never Edit score, Settings or Archive, which are the sharer's (no misleading acts)
 VIEWITEMS = lambda sfx: [('link', 'Practise', '', 'Player' + sfx), ('action', 'Add to a playlist', 'closeSheet', INK), ('action', 'Favourite', 'closeSheet', INK)]
 _SHHEAD = lambda w: (f'<div style="display: flex; align-items: center; gap: 16px"><span style="flex: none">{PLCOVER(SAGE, False, [t for t, *_ in CHOIR], "M", w)}</span>'
                      f'<span style="min-width: 0; display: flex; flex-direction: column; gap: 4px">'
                      f'<span style="font-size: 15px; color: {SOFT}">Shared by Maria Ionescu in Choir accompanists</span><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: {SOFT}">{LOCK}View only · 4 songs</span></span></div>')
-# The playlist's name stands in the bar, as every playlist's does (edge-lines 8: an empty bar is a hole); the head
-# under it is the cover and who shared it.
-_SHOUT = EMPTY('guestOn', '◎', 'Sign in to see this playlist', 'A playlist shared with you in a group opens once you sign in.', f'{BTN("Sign in", "", "SignIn.dc.html", "primary", 48, False)}')  # signed out: the kit's one empty state, the app's words
+_SHOUT = EMPTY('guestOn', '◎', 'Sign in to see this playlist', 'A playlist shared with you in a group opens once you sign in.', f'{BTN("Sign in", "", "SignIn.dc.html", "primary", 48, False)}')
 shph = (IF('guestOn', TOP('Songs.dc.html', 'Shared with me', '', 'Songs') + NARROW(_SHOUT)) + IF('notGuest', f'{TOP("Songs.dc.html", "Choir hymns", "", "Songs")}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 120px; display: flex; flex-direction: column; gap: 20px">'
-        f'{_SHHEAD(112)}{SONGLIST(f'<sc-for list="{{{{rows}}}}" as="r" hint-placeholder-count="4"><div style="position: relative">{SONGROW("Player.dc.html")}</div></sc-for>')}</main>', 'true') + SHOWSTATES())  # a playlist is opened from Songs: no tab bar, as every page off the four places
+        f'{_SHHEAD(112)}{SONGLIST(f'<sc-for list="{{{{rows}}}}" as="r" hint-placeholder-count="4"><div style="position: relative">{SONGROW("Player.dc.html")}</div></sc-for>')}</main>', 'true') + SHOWSTATES())
 shlm = (IF('guestOn', LTITLEBAR('Shared with me', '', 'SongsLaptop.dc.html') + LCOL(_SHOUT.replace('SignIn.dc.html', 'SignInLaptop.dc.html'), 880)) + IF('notGuest', f'{LPLACEBAR("Choir hymns", "4 songs")}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 56px 48px; display: flex; flex-direction: column; gap: 32px">'
         f'{_SHHEAD(160)}{LTABLE.replace('aria-label="All songs"', 'aria-label="Choir hymns"', 1)}</main>', 'true') + SHOWSTATES())
 detail('SharedFolder', 'Choir hymns', FLJS([{'t': a, 's': b, 'v': c, 'when': d, 'add': 0, 'pic': INCIPIT(INC.get(a, (2, 4)))} for a, b, c, d in CHOIR], guest=True), shph, shlm, '', ROWMENU('rowOn', '{{rowT}}', VIEWITEMS('.dc.html')), ROWMENU('rowOn', '{{rowT}}', VIEWITEMS('Laptop.dc.html')), 'Songs')

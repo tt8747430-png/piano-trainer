@@ -8,10 +8,6 @@ import { folderOf } from './routes/songs-screens'
 import { pickIn, pickMenu } from '@/shared/test/pickers'
 import { renderApp } from './testing/render-app'
 
-// Back (rule 26): to the screen the learner came from in the app, else up to the parent. Each place
-// walked down a path and Back pressed to its foot; a phone's: the test's matchMedia answers no to the
-// laptop's width.
-
 const OWNER = { id: 'ed', email: 'ed@example.com', password: 'secret-pass', name: 'Ed' }
 
 async function signedInAs(role: AccountRole) {
@@ -20,7 +16,6 @@ async function signedInAs(role: AccountRole) {
   return auth
 }
 
-/** Where the router is: its path, and its entry in the history. */
 const at = (router: Awaited<ReturnType<typeof renderApp>>['router']) => ({
   path: router.state.location.pathname,
   entry: router.history.location.state.__TSR_index,

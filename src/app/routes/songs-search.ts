@@ -8,21 +8,16 @@ import type {
 import { readText } from '@/shared/lib'
 import { routeSearch, type Raw } from './read-search'
 
-// The library's search, at Home and in a folder alike (ADR 0106, R72): in the URL, never remembered.
 export const SONGS_DEFAULTS: SongsFilter = { q: '' }
 function readSongsSearch(raw: Raw): SongsFilter {
   return { q: readText(raw.q, SONGS_DEFAULTS.q) }
 }
-// A folder's: the search, and its Edit (the folder's name and look in place), entered from its ✎ or
-// a folder row's Edit.
 export const FOLDER_DEFAULTS: FolderSearch = { ...SONGS_DEFAULTS, edit: false }
 const readFolderSearch = (raw: Raw): FolderSearch => ({
   ...readSongsSearch(raw),
   edit: raw.edit === true,
 })
 export const folderSearch = routeSearch(readFolderSearch, FOLDER_DEFAULTS)
-// All songs (R72, Flat's library): every song in one list, searched and sorted; My songs' Favourites
-// card opens it on the favourites alone.
 const ALL_SONGS_DEFAULTS: AllSongsSearch = { ...SONGS_DEFAULTS, favourites: false }
 const readAllSongsSearch = (raw: Raw): AllSongsSearch => ({
   ...readSongsSearch(raw),
@@ -30,10 +25,6 @@ const readAllSongsSearch = (raw: Raw): AllSongsSearch => ({
 })
 export const allSongsSearch = routeSearch(readAllSongsSearch, ALL_SONGS_DEFAULTS)
 
-// A song's page (R30 S4): in Edit or not, entered from its ✎.
-
-// Songs' Home (D1): Songs, or Explore opened from it as a page with Back (never remembered: Songs opens
-// on Songs); Explore's Songs or People, its kind chip and its order in the URL beside the library's search.
 export const SONGS_HOME_DEFAULTS: SongsHome = {
   ...SONGS_DEFAULTS,
   view: 'mine',
@@ -67,12 +58,10 @@ export function readSongsHomeSearch(raw: Raw): SongsHome {
 }
 export const songsHomeSearch = routeSearch(readSongsHomeSearch, SONGS_HOME_DEFAULTS)
 
-// A shared song: its link's text, only read as text here, so the router carries no decoder.
 export const validateSharedSongSearch = (raw: Raw): { song: string } => ({
   song: readText(raw.song, ''),
 })
 
-// An invite link to a group (R30 S6): its code, only read as text.
 export const validateJoinGroupSearch = (raw: Raw): { code: string } => ({
   code: readText(raw.code, ''),
 })

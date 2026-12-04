@@ -30,15 +30,10 @@ import { LineKeys } from './LineKeys'
 import { PaletteGlyph, TupletGlyph } from './palette-glyph'
 import type { SmuflName } from '@/shared/ui/smufl'
 
-/** A key drawn as notation: a glyph of the music font, at a note value's size. */
 const GLYPH = 'font-sans text-3xl leading-none'
-/** A quarter rest, as the staff draws it. */
 const REST = '𝄽'
-/** Repeat: the one-bar repeat sign, the music written again. */
 const REPEAT = '𝄎'
 
-/** What the palette shows as chosen: the chosen note's value, else the next note's. */
-/** The value shown, kept while it reads the same: its tuplet is a fresh object each time it is read. */
 function useShown(): ChosenValue | null {
   const value = useEditorState((state) => shownValue(state)?.value)
   const dots = useEditorState((state) => shownValue(state)?.dots ?? 0)
@@ -51,7 +46,6 @@ function useShown(): ChosenValue | null {
   }, [value, dots, num, numbase])
 }
 
-/** Each value's key, Flat's 1 to 7. */
 const VALUE_TOOLS: Readonly<Partial<Record<number, Tool>>> = {
   1: 'whole',
   2: 'half',
@@ -62,13 +56,8 @@ const VALUE_TOOLS: Readonly<Partial<Record<number, Tool>>> = {
   64: 'sixtyFourth',
 }
 
-/** The values the laptop's toolbar leaves to the panel: those past its 16th. */
 const PAST_TOOLBAR = [32, 64] as const
 
-/**
- * The values whole to 64th (ADR 0114): with a note chosen it is made that value; else the next note
- * is written so. The chosen note's own value stands pressed.
- */
 export function ValueKeys({
   values = NOTE_VALUES,
 }: {
@@ -96,7 +85,6 @@ export function ValueKeys({
   )
 }
 
-/** A natural, drawn as the staff draws it. */
 function Natural() {
   return (
     <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -107,18 +95,11 @@ function Natural() {
   )
 }
 
-/** The accidentals' keys, ♮ ♯ ♭, in Flat's order. */
 const ACCIDENTAL_KEYS = [0, 1, -1] as const satisfies readonly Accidental[]
 
-/**
- * The accidentals, Flat's (ADR 0114): each a toggle on the notes chosen, pressed while every one
- * carries its sign, a tap writing the sign or taking it off (the note back as the key spells it);
- * greyed in place with no note chosen (Flat's).
- */
 export function AccidentalKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  // What they act on: the notes chosen, else the note or chord just written (research F6).
   const spelt = useEditorState((state) => spellNotes(state).length > 0)
   const carried = useEditorState(
     useShallow((state) => {
@@ -149,7 +130,6 @@ export function AccidentalKeys() {
   })
 }
 
-/** A notehead, as the mode pictures draw it. */
 const Head = ({ cx, cy, soft = false }: { cx: number; cy: number; soft?: boolean }) => (
   <ellipse
     cx={cx}
@@ -161,10 +141,6 @@ const Head = ({ cx, cy, soft = false }: { cx: number; cy: number; soft?: boolean
   />
 )
 
-/**
- * A mode's picture (ADR 0114): Replace, the caret before a note it writes over; Insert, a note with
- * the arrow the later notes move by; Chord, noteheads stacked on one stem.
- */
 function ModeIcon({ mode }: { mode: EditMode }) {
   if (mode === 'chord') return <StackedNotes />
   return (
@@ -193,11 +169,6 @@ function ModeIcon({ mode }: { mode: EditMode }) {
   )
 }
 
-/**
- * The input modes (ADR 0114, R31-E, Flat's Melody · Insert · Chord): a cell each, the one the editor
- * writes in pressed; what a key played does in each is the ⓘ beside the section's title (ADR 0096);
- * I cycles them.
- */
 function ModeKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -221,10 +192,6 @@ function ModeKeys() {
   )
 }
 
-/**
- * Voice 2 (ADR 0114, Flat's and Dorico's ⇧V): on, the notes are written under the first voice's,
- * stems down, and a key played or Delete reaches that voice alone. On the piano's staves only.
- */
 function VoiceTwoKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -248,7 +215,6 @@ function VoiceTwoKey() {
   )
 }
 
-/** What a key played does in each input mode (ADR 0114), where their names alone do not say. */
 function ModesAbout() {
   const { t } = useTranslation('editor')
   return (
@@ -263,7 +229,6 @@ function ModesAbout() {
   )
 }
 
-/** Add note's picture (Flat's): a quarter note with a plus. */
 function AddNoteIcon() {
   return (
     <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -274,12 +239,6 @@ function AddNoteIcon() {
   )
 }
 
-/**
- * The everyday tools, Flat's Notation in its order (R31-E): Add note, the values whole to 64th,
- * Dotted and Double dotted (out of reach where the meter takes none), Tie, Tuplets (the meter's
- * first, a triplet or a duplet in compound time, its ⌄ opening the others), Rest, Repeat, then the
- * accidentals ♮ ♯ ♭ and Respell: the Notes' grid, less what the note-input row over it holds.
- */
 function NoteBar() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -290,7 +249,6 @@ function NoteBar() {
   )
   const onStaff = useEditorState((state) => state.layer !== 'chords')
   const spelt = useEditorState((state) => spellNotes(state).length > 0)
-  // The note-input row stands over the sections (R74, the laptop's toolbar and the phone's row): its tools leave them.
   const toolbar = use(ToolbarHere)
   return (
     <>
@@ -349,7 +307,6 @@ function NoteBar() {
   )
 }
 
-/** The dot: the value chosen dotted, greyed where the meter cannot take it. */
 export function DotKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -373,7 +330,6 @@ export function DotKey() {
   )
 }
 
-/** The tie: it acts only where a note there has the same key's note after it; else it greys (Flat's). */
 export function TieKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -409,7 +365,6 @@ export function TieKey() {
   )
 }
 
-/** A rest at the caret, the value chosen. */
 export function RestKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -422,10 +377,6 @@ export function RestKey() {
   )
 }
 
-/**
- * The Notes category (R31-E): the input modes, then Notation's tools. In the row the modes are left
- * out: they are a choice made once, not a tool used at every note.
- */
 export function NoteKeys() {
   const { t } = useTranslation('editor')
   return (
@@ -440,7 +391,6 @@ export function NoteKeys() {
   )
 }
 
-/** One tuplet's key: on the value chosen, the same again off; greyed where the meter or value takes none. */
 export function TupletKey({ num }: { num: TupletCount }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -462,12 +412,6 @@ export function TupletKey({ num }: { num: TupletCount }) {
   )
 }
 
-/**
- * Tuplets (R31-E, Flat's 3 ⌄): the meter's first on its face, a triplet or a duplet in compound
- * time, opening the tuplets two to nine (ADR 0097, Flat's ⇧2–⇧8, nine by its key alone), each on the
- * value chosen; greyed where the meter writes such notes plainly or the value is too short for it.
- * The one on the value chosen is pressed.
- */
 function TupletsKey() {
   const { t } = useTranslation('editor')
   const compound = useEditorState((state) => isCompound(state.draft.meter))
@@ -498,7 +442,6 @@ function TupletsKey() {
   )
 }
 
-/** Chord's picture: noteheads stacked on one stem, as the next notes stack onto the one at the caret. */
 function StackedNotes() {
   return (
     <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -510,7 +453,6 @@ function StackedNotes() {
   )
 }
 
-/** A sharp, drawn as the staff draws it. */
 function Sharp() {
   return (
     <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -521,7 +463,6 @@ function Sharp() {
   )
 }
 
-/** A flat, drawn as the staff draws it. */
 function Flat() {
   return (
     <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -531,7 +472,6 @@ function Flat() {
   )
 }
 
-/** A move in pitch, drawn: its arrow beside a sharp or a flat, two notes a step apart, or 8va. */
 function Move({ up, by }: { up: boolean; by: 'half' | 'step' | 'octave' }) {
   const Arrow = up ? ArrowUp : ArrowDown
   return (
@@ -567,22 +507,16 @@ function Move({ up, by }: { up: boolean; by: 'half' | 'step' | 'octave' }) {
   )
 }
 
-/** A grace note's key as the score prints it: Bravura's small note, the acciaccatura's stem slashed. */
 const GRACE_GLYPHS = {
   appoggiatura: 'graceNoteAppoggiaturaStemUp',
   acciaccatura: 'graceNoteAcciaccaturaStemUp',
 } as const satisfies Readonly<Record<GraceKind, SmuflName>>
 
-/** Flat's two grace-note keys, with their shortcuts: the appoggiatura (9), the acciaccatura (⇧9). */
 const GRACE_KEYS = [
   { kind: 'appoggiatura', label: 'grace', tool: 'grace' },
   { kind: 'acciaccatura', label: 'acciaccatura', tool: 'acciaccatura' },
 ] as const satisfies readonly { kind: GraceKind; label: string; tool: Tool }[]
 
-/**
- * The grace-note keys (Flat's): one puts a grace note of its kind before the notes chosen and chooses
- * it, so ↑ ↓, the accidentals, a key played and Delete edit it; pressed where they carry its kind.
- */
 function GraceKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -617,10 +551,6 @@ function GraceKeys() {
   ))
 }
 
-/**
- * Cross to upper or lower staff (ADR 0114, Dorico's ⌘⇧↑ ⌘⇧↓): the notes chosen drawn on the
- * piano's other staff, still their hand's. On the piano's staves only.
- */
 function CrossKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -637,7 +567,6 @@ function CrossKeys() {
   ))
 }
 
-/** A note crossing to the staff a line marks, above or below it, with its arrow. */
 function CrossIcon({ up }: { up: boolean }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -656,18 +585,12 @@ function CrossIcon({ up }: { up: boolean }) {
   )
 }
 
-/**
- * The Pitch section (Flat's Pitch and representation): each pair up then down, a step of the key, a
- * half step (sharps up, flats down), an octave; then the grace note (Flat's 9) and the octave lines.
- * Each key its picture alone, named in its tooltip.
- */
 export function PitchKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const shift = (semitones: number) => actions.dispatch({ type: 'shift', semitones })
   const step = (steps: number) => actions.dispatch({ type: 'step', steps })
   const pairs = [
-    // In the keys' order: ↑ ↓ a step in the key, with Shift a semitone, with Cmd an octave.
     { by: 'step', up: t('stepUp'), down: t('stepDown'), move: step, size: 1 },
     { by: 'half', up: t('up'), down: t('down'), move: shift, size: 1 },
     { by: 'octave', up: t('octaveUp'), down: t('octaveDown'), move: shift, size: 12 },

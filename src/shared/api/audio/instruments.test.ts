@@ -57,7 +57,6 @@ describe('createInstruments', () => {
     await loader.manifest('piano')
     expect(instruments.piano(midi(60), 0.7, 1, 1)).not.toBeNull()
     expect(sampleNameOf(context.sources[0]?.buffer)).toBe('/samples/piano-light/mf/60.m4a')
-    // The grand's file was asked for as the note was: the next strike is the grand's.
     await vi.waitFor(() => expect(loader.buffer('/samples/piano/mf/60.m4a')).not.toBeNull())
     instruments.piano(midi(60), 0.7, 2, 1)
     expect(sampleNameOf(context.sources[1]?.buffer)).toBe('/samples/piano/mf/60.m4a')

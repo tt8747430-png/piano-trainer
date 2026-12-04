@@ -27,7 +27,6 @@ describe('RemoveGroup (round 28)', () => {
     const user = userEvent.setup()
     const editing = await made({ publish: true })
     render(editing)
-    // Unpublish is the Publish page's (R29 B6): Delete alone here.
     await user.click(await screen.findByRole('button', { name: /Delete/ }))
     expect(screen.queryByRole('button', { name: /Unpublish/ })).not.toBeInTheDocument()
     const asked = await screen.findByRole('alertdialog')

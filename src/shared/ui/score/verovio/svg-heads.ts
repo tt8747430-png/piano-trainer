@@ -2,7 +2,6 @@ import { isStaffId } from '@/shared/lib/notation'
 import type { Column, Extent, Head, Rest } from '../layout'
 import { glyphBox, numbers, union } from './svg-glyphs'
 
-/** The dots' right edge: a note's own, or its chord's. */
 function dotsRight(note: Element): number | null {
   const group =
     note.querySelector(':scope > g.dots') ?? note.parentElement?.querySelector(':scope > g.dots')
@@ -12,7 +11,6 @@ function dotsRight(note: Element): number | null {
   return ends.length > 0 ? Math.max(...ends) : null
 }
 
-/** A stem's line, in Verovio's units: its x and its two ends. */
 function stemBox(group: Element | null): Extent | null {
   const path = group?.querySelector(':scope > g.stem > path')
   const [x1, y1, x2, y2] = numbers(path?.getAttribute('d') ?? null)
@@ -25,18 +23,12 @@ function stemBox(group: Element | null): Extent | null {
   }
 }
 
-/**
- * Each notehead of a line Verovio engraved (ADR 0096), with its accidental and its dots, and each
- * chord's column with its stem, in the line's px (`at` turns Verovio's units into them): read from
- * the glyphs' places and their boxes in the font, so it reads the same anywhere, a test's DOM too.
- */
 export function headsOf(
   svg: SVGSVGElement,
   space: number,
   at: (box: Extent) => Extent,
 ): { heads: Head[]; columns: Column[]; rests: Rest[]; graces: Head[] } {
   const heads: Head[] = []
-  /** Each head's chord (or the note itself, alone): where its stem is drawn. */
   const groups = new Map<string, Element>()
   for (const note of svg.querySelectorAll('g.note[id^="n-"]')) {
     const [, staff, tick, index] = note.id.split('-')
@@ -76,7 +68,6 @@ export function headsOf(
     const box = glyphBox(rest.querySelector('use'), space)
     if (isStaffId(staff) && box) rests.push({ staff, tick: Number(tick), ...at(box) })
   }
-  // Each grace note's head, small, before its note's (ADR 0114).
   const graces: Head[] = []
   for (const note of svg.querySelectorAll('g.note[id^="g-"]')) {
     const [, staff, tick, index] = note.id.split('-')

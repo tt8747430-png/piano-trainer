@@ -38,7 +38,6 @@ describe('Alt ↑ ↓ through a chord (ADR 0096)', () => {
     const under = chordNoteStep(foot, -1)
     expect(under.layer).toBe('lh')
     expect(under.chordNote).toBeNull()
-    // A single note: straight on to the next staff, the chords' row over the piano.
     expect(chordNoteStep(under, 1).layer).toBe('rh')
     expect(chordNoteStep(chordNoteStep(chord, 1), 1).layer).toBe('chords')
   })

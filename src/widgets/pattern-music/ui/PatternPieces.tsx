@@ -12,11 +12,6 @@ import {
 } from '@/shared/ui'
 import type { PatternSample } from '../model/pattern-sample'
 
-/**
- * A pattern's page's floating bar (canvas 178), as a progression's: Loop (ink while it loops, the
- * sample starting again as it ends), Play with what it plays over in its menu, the honey one Enter
- * plays too; it is practised by the page's rows.
- */
 export function PatternPieces({
   sample,
   onShow,
@@ -31,7 +26,6 @@ export function PatternPieces({
   const { t } = useTranslation(['music', 'player', 'practice'])
   const playback = usePlayback<'sample'>()
   const [looping, setLooping] = useState(false)
-  // Looped, the sample starts again as it ends by itself; never after Stop.
   const ended = useRef({ played: false, stopped: false })
   const { playing, start } = playback
   useEffect(() => {
@@ -69,8 +63,6 @@ export function PatternPieces({
           menuLabel={menuLabel}
           menu={menu}
         />
-        {/* Practised by the page's rows, never a third piece: its place kept empty (the board's
-            BAR63: Loop · Play · an empty span). */}
         <span aria-hidden />
       </FloatingPieces>
     </FloatingActions>

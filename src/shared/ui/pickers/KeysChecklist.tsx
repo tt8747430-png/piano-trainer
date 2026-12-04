@@ -7,15 +7,8 @@ import { Button } from '../primitives/button'
 import { RowCheck } from '../RowCheck'
 import { Sheet, SheetContent, SheetTrigger } from '../Sheet'
 
-/** The 15 signatures in Chord Trainer's order: none, one to seven sharps, one to seven flats. */
 const SIGNATURES: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7]
 
-/**
- * Several keys (a drill's Custom keys, Chord Trainer's Keys sheet): a row naming how many are chosen,
- * opening a sheet of the 15 key signatures, each a row "C major / A minor" with its check, Select
- * all · Clear all over them and Apply at the foot. The keys are each signature's major; Apply waits
- * for one at least, so a run always asks something.
- */
 export function KeysChecklist({
   label,
   value,

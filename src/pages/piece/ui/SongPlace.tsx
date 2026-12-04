@@ -7,13 +7,6 @@ import { cn, OPEN_PLAINLY } from '@/shared/lib'
 import { barNumber, barsCounted } from '@/shared/lib/music'
 import { ButtonLink } from '@/shared/ui'
 
-/**
- * Where the learner is in a song (canvas 125), once the Player has played it: Continue from the bar
- * it stopped at in honey and From the start beside it, or From the start alone once it was played to
- * its end; then its bars, one cell each, played through in copper, the next ringed, the rest sand,
- * with how often and how long under them. Before its first play, Play alone in the same place (the
- * SongLaptop board's row), so the action never moves between the song's states.
- */
 export function SongPlace({
   piece,
   bars,
@@ -21,7 +14,6 @@ export function SongPlace({
 }: {
   piece: Piece
   bars: number
-  /** Whether the song opens on a pickup: its bars numbered from the first full one. */
   pickup: boolean
 }) {
   const { t } = useTranslation('piece')
@@ -40,7 +32,6 @@ export function SongPlace({
         </ButtonLink>
       </div>
     )
-  // A pickup is counted with the bar it leads into, as its number is (`barNumber`).
   const played = new Set(
     play.played.filter((bar) => bar < bars).map((bar) => (pickup ? Math.max(bar, 1) : bar)),
   )

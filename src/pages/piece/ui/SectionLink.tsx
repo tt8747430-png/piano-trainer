@@ -2,7 +2,6 @@ import { Link } from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
 import type { Piece } from '@/entities/piece'
 
-/** The way to a section's page (its number from 1) on its piece's shelf: a song's, or a study's. */
 export function SectionLink({
   piece,
   section,

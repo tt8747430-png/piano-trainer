@@ -19,10 +19,8 @@ const saved = (state: object) => {
   return storage
 }
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-/** A run of rows, named by its place and its count. */
 const named = (name: string) => new RegExp(`^${escaped(name)}\\d+$`)
 const shelf = (name: string) => screen.getByRole('region', { name: named(name) })
-/** The runs' names, without their counts. */
 const shelves = () =>
   screen.getAllByRole('heading', { level: 2 }).map((each) =>
     [...(each.querySelector('button')?.childNodes ?? [])]
@@ -40,7 +38,6 @@ describe('Practice → Accompaniment, the library on a phone (R30-4)', () => {
   it('opens from Practice on every book’s patterns, patterns only (R32)', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/practice')
-    // The phone's list and the laptop's cards both stand in jsdom: the first is the list's.
     const [row] = await screen.findAllByRole('link', { name: /^Accompaniment/ })
     await user.click(row ?? document.body)
     await opened()
@@ -57,18 +54,15 @@ describe('Practice → Accompaniment, the library on a phone (R30-4)', () => {
     expect(m1).toHaveTextContent(
       'The right hand plays the chord on every beat over an octave held in the left.',
     )
-    // Each run folds after five: Show all says how many it holds.
     const patterns = () => rows('Called to Play').filter((href) => href?.includes('/patterns/'))
     expect(patterns()).toHaveLength(5)
     await user.click(within(shelf('Called to Play')).getByRole('button', { name: /^Show all/ }))
     expect(patterns().length).toBeGreaterThan(5)
-    // No song or study among them.
     expect(screen.queryByRole('link', { name: /^Amazing Grace/ })).toBeNull()
   })
 
   it('marks a book’s patterns at its course’s level, and none on the rhythm styles', async () => {
     await renderApp('/practice/accompaniment?place=gorshkov')
-    // Its first pattern, after the book's links to its course and songs.
     const [m1] = within(
       await screen.findByRole('region', { name: named('Gorshkov') }),
     ).getAllByRole('link')
@@ -94,7 +88,6 @@ describe('Practice → Accompaniment, the library on a phone (R30-4)', () => {
     await user.click(screen.getByRole('button', { name: /^More for Opening ballad/ }))
     await user.click(await screen.findByRole('menuitem', { name: 'Restore original name' }))
     expect(practiceLibraryStore.getState().arrangements.accompaniment.itemNames).toEqual({})
-    // Hidden as its own page hides it, so the Player's picker leaves it out too.
     await user.click(screen.getByRole('button', { name: /^More for Ballad arpeggio/ }))
     await user.click(await screen.findByRole('menuitem', { name: 'Hide' }))
     expect(patternsStore.getState().hidden).toContain('ballad')
@@ -116,7 +109,6 @@ describe('Practice → Accompaniment, the library on a phone (R30-4)', () => {
     await user.click(within(rename).getByRole('button', { name: 'Save' }))
     await user.click(screen.getByRole('button', { name: 'Done' }))
     expect(shelves()).toContain('Горшков')
-    // New folder from the floating New, beside New pattern.
     await user.click(screen.getByRole('button', { name: 'New' }))
     await user.click(await screen.findByRole('button', { name: 'New folder' }))
     const folder = await screen.findByRole('dialog', { name: 'New folder' })
@@ -228,7 +220,6 @@ describe('Practice → Accompaniment on a laptop (R30-4)', () => {
     await renderApp('/practice/accompaniment?place=called-to-play')
     const places = await screen.findByRole('radiogroup', { name: 'Show' })
     expect(within(places).getByRole('radio', { name: 'Mine' })).toBeInTheDocument()
-    // A book's place is said as a chip that takes it off.
     expect(screen.getByRole('button', { name: 'Remove Called to Play' })).toBeInTheDocument()
     const table = screen.getByRole('table', { name: 'The library' })
     const [head] = within(table).getAllByRole('rowgroup')

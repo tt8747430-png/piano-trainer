@@ -13,19 +13,10 @@ import type { LineNote } from './performance'
 import { exercisePerformance } from './performance'
 import { HALF } from './time'
 
-/** The top of the climb: C6. */
 const HIGHEST = 84
 
-/** At most a 7th chord's four tones: a bigger chord climbs as its 7th chord. */
 const MOST_TONES = 4
 
-/**
- * A chord climbing through its inversions in both hands, close, a chord each half note: root
- * position, each inversion, root position an octave up, and back down; the left hand an octave under
- * the right. Each hand fingers each chord as a block (`handFingers`: the right hand's 1-3-5, 1-2-5,
- * 1-3-5 and the left's 5-3-1, 5-3-1, 5-2-1 for a triad). Written in its root's major or minor key,
- * under its symbol.
- */
 export function inversionsExercise(choice: {
   readonly root: SpelledNote
   readonly quality: ChordQuality
@@ -34,7 +25,6 @@ export function inversionsExercise(choice: {
   const tones = spellChord(root, quality).slice(0, MOST_TONES)
   const count = tones.length
   const pc = pitchClassOf(root)
-  // From middle C, or an octave below where the top chord (root position an octave up) would pass C6.
   const top = 12 + Math.max(...tones.map((tone) => tone.semitones))
   const rootKey = MIDDLE_C + pc + top > HIGHEST ? MIDDLE_C + pc - 12 : MIDDLE_C + pc
   const steps = [

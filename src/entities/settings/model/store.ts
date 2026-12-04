@@ -89,7 +89,6 @@ import {
   type TunerSettings,
 } from './types'
 
-/** Read before first paint by index.html's #theme-boot script: keep the key and shape in step. */
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
 export const SETTINGS_VERSION = 63
 
@@ -142,7 +141,6 @@ export function createSettingsStore({
   )
 }
 
-/** A toggle keeps what was saved; one never saved (a newer toggle) takes its default. */
 function practiceToggles(value: unknown): PracticeToggles {
   const saved = savedObject<PracticeToggles>(value)
   const kept = (toggle: PracticeToggle): boolean => {
@@ -157,13 +155,10 @@ function practiceToggles(value: unknown): PracticeToggles {
   }
 }
 
-/** A room as saved: one the audio knows. */
 const isRoom = isOneOf(ROOMS)
 
-/** A volume as saved: a whole percent from 0 to 100. */
 const isVolume = (value: unknown): value is number => isCount(value) && value <= 100
 
-/** Each part's volume as saved where it is one, at full otherwise; a staff's kept by a staff's id. */
 function soundSettings(value: unknown): SoundSettings {
   const saved = savedObject<SoundSettings>(value)
   const staves = savedObject<Record<string, unknown>>(saved.staves)
@@ -180,7 +175,6 @@ function soundSettings(value: unknown): SoundSettings {
   }
 }
 
-/** How the Player plays as saved, each where still valid. */
 function playbackSettings(value: unknown): PlaybackSettings {
   const saved = savedObject<PlaybackSettings>(value)
   const initial = DEFAULT_PLAYBACK
@@ -190,7 +184,6 @@ function playbackSettings(value: unknown): PlaybackSettings {
   }
 }
 
-/** How the other hand looks as saved, where still valid. */
 function otherHandSettings(value: unknown): OtherHandSettings {
   const saved = savedObject<OtherHandSettings>(value)
   return {
@@ -198,13 +191,7 @@ function otherHandSettings(value: unknown): OtherHandSettings {
   }
 }
 
-/** Each place's fold as saved where it is a boolean; a place never chosen stays unset. */
-/** How many tools the palette's Recent group keeps. */
 export const PALETTE_RECENT_MAX = 8
-/**
- * Recent before anything is used (the Editor board, Flat's recent notation): the values, marks and
- * lines a song is written with most, by the ids the palette's keys record.
- */
 const PALETTE_RECENT_START: readonly string[] = [
   'quarter',
   'eighth',
@@ -216,11 +203,9 @@ const PALETTE_RECENT_START: readonly string[] = [
   'chord',
 ]
 
-/** The palette's category: a name, or none chosen. */
 const paletteCategory = (value: unknown): string | null =>
   typeof value === 'string' && value !== '' ? value : null
 
-/** A trainer setting keeps what was saved; one never saved, or not valid, takes its default. */
 function trainerSettings(value: unknown): TrainerSettings {
   const saved = savedObject<TrainerSettings>(value)
   return {
@@ -228,7 +213,6 @@ function trainerSettings(value: unknown): TrainerSettings {
   }
 }
 
-/** The recorder's click and tune keep what was saved; one never saved, or not valid, takes its default. */
 function recorderSettings(value: unknown): RecorderSettings {
   const saved = savedObject<RecorderSettings>(value)
   return {
@@ -240,11 +224,9 @@ function recorderSettings(value: unknown): RecorderSettings {
 
 const isStartMode = isOneOf(EDITOR_START_MODES)
 
-/** A keyboard's name: one a keyboard could have, else any keyboard. */
 const deviceName = (value: unknown): string | null =>
   typeof value === 'string' && value.length > 0 && value.length <= DEVICE_NAME_MAX ? value : null
 
-/** Each MIDI setting still one of its values stands; anything else takes its default. */
 function midiSettings(value: unknown): MidiSettings {
   const saved = savedObject<MidiSettings>(value)
   return {
@@ -260,13 +242,11 @@ function midiSettings(value: unknown): MidiSettings {
   }
 }
 
-/** A chord remembered: its keys on the piano, each once, lowest first; none past two hands' worth. */
 function rememberedChord(value: unknown): Midi[] {
   if (!Array.isArray(value) || value.length > CHORD_KEYS_MAX) return []
   return value.every((key) => typeof key === 'number') ? readKeyList(value.join('-')) : []
 }
 
-/** The Chord finder's switches keep what was saved; its chords keep each one still a chord's keys. */
 function chordFinderSettings(value: unknown): ChordFinderSettings {
   const saved = savedObject<ChordFinderSettings>(value)
   const chords: unknown = saved.chords
@@ -284,7 +264,6 @@ function chordFinderSettings(value: unknown): ChordFinderSettings {
   }
 }
 
-/** Intervals' choices as saved where each is still one of its values, the default otherwise. */
 function intervalSettings(value: unknown): IntervalSettings {
   const saved = savedObject<IntervalSettings>(value)
   return {
@@ -293,7 +272,6 @@ function intervalSettings(value: unknown): IntervalSettings {
   }
 }
 
-/** Progressions' choices as saved where each is still one of its values, the default otherwise. */
 function progressionsSettings(value: unknown): ProgressionsSettings {
   const saved = savedObject<ProgressionsSettings>(value)
   return {
@@ -303,7 +281,6 @@ function progressionsSettings(value: unknown): ProgressionsSettings {
   }
 }
 
-/** The Chord player's choices as saved where each is still one of its values, the default otherwise. */
 function chordPlayerSettings(value: unknown): ChordPlayerSettings {
   const saved = savedObject<ChordPlayerSettings>(value)
   return {
@@ -333,10 +310,6 @@ function chordsSettings(value: unknown): ChordsSettings {
 
 const isSheetView = isOneOf(SHEET_VIEWS)
 
-/**
- * The Player's view: the music's view and Chords over lyrics' text size, each switch
- * and the layout as saved where still valid.
- */
 function scoreViewSettings(value: unknown): ScoreViewSettings {
   const saved = savedObject<ScoreViewSettings>(value)
   const switched = (
@@ -370,14 +343,12 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
   }
 }
 
-/** A tempo the Metronome keeps: whole beats a minute within its range. */
 const isBpm = (value: unknown): value is number =>
   typeof value === 'number' &&
   Number.isInteger(value) &&
   value >= BPM_RANGE.min &&
   value <= BPM_RANGE.max
 
-/** The Metronome's tempo, meter, sound, beats, subdivision and trainers, each as saved where valid (A39). */
 function metronomeSettings(value: unknown): MetronomeSettings {
   const saved = savedObject<MetronomeSettings>(value)
   const trainer = savedObject<MetronomeSettings['trainer']>(saved.trainer)
@@ -395,7 +366,6 @@ function metronomeSettings(value: unknown): MetronomeSettings {
     bpm: tempo(saved.bpm, initial.bpm),
     meter,
     sound: isMetronomeSound(saved.sound) ? saved.sound : initial.sound,
-    // The squares as set, kept only for a meter of as many beats.
     levels: levels && levels.length === beatsOf(meter) ? levels : null,
     subdivision: isSubdivision(saved.subdivision) ? saved.subdivision : initial.subdivision,
     trainer: {
@@ -415,7 +385,6 @@ function metronomeSettings(value: unknown): MetronomeSettings {
   }
 }
 
-/** The sections folded: each an id a section could have, once; the newest kept. */
 function foldedSections(value: unknown): string[] {
   if (!Array.isArray(value)) return []
   const ids = value.filter(
@@ -424,7 +393,6 @@ function foldedSections(value: unknown): string[] {
   return [...new Set(ids)].slice(-FOLDED_MAX)
 }
 
-/** Each saved choice that is still one of its values stands; anything else takes the current one. */
 function keyboardSettings(value: unknown, current: KeyboardSettings): KeyboardSettings {
   const saved = savedObject<KeyboardSettings>(value)
   return {
@@ -436,12 +404,6 @@ function keyboardSettings(value: unknown, current: KeyboardSettings): KeyboardSe
   }
 }
 
-/**
- * Stored JSON is untrusted: the theme, language and keyboard keep each value still valid and take the
- * current one otherwise; a practice toggle or trainer setting not saved, or not valid, takes its
- * default.
- */
-/** Each surface's bar as saved, where it reads within its limits (`normaliseBar`); else its default. */
 function barsSettings(value: unknown): Bars {
   const saved = savedObject<Record<string, unknown>>(value)
   return Object.fromEntries(
@@ -491,19 +453,16 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
   }
 }
 
-/** A whole number from `min` to `max`; null otherwise. */
 const wholeWithin = (value: unknown, { min, max }: { min: number; max: number }): number | null =>
   typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max
     ? value
     : null
 
-/** The Tuner's A as saved, where it is a whole hertz within its range; 440 otherwise. */
 function tunerSettings(value: unknown): TunerSettings {
   const saved = savedObject<TunerSettings>(value)
   return { a4: wholeWithin(saved.a4, A4_RANGE) ?? DEFAULT_TUNER.a4 }
 }
 
-/** The Scales staff's layers, each as saved where it is a switch's value. */
 function scaleStaffSettings(value: unknown): ScaleStaffSettings {
   const saved = savedObject<ScaleStaffSettings>(value)
   const on = (key: keyof ScaleStaffSettings) =>

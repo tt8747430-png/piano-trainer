@@ -4,11 +4,6 @@ import { cn } from '@/shared/lib'
 import { Button } from './primitives/button'
 import { DialogClose, DialogTitle } from './primitives/dialog'
 
-/**
- * A laptop window's bar, as the boards' Settings and THINGWIN draw it: 56 tall, its title (17,
- * semibold) after Back where a page inside has one, a 44 close × at its end, the line under it. The
- * app's Settings sit 24 in (`inset="app"`), a thing's window 32 (12 with Back), as their boards.
- */
 export function WindowHeader({
   title,
   back,

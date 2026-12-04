@@ -45,7 +45,6 @@ describe('the progression editor (content as data)', () => {
     const major = await screen.findByRole('textbox', { name: 'In a major key' })
     await user.clear(major)
     await user.type(major, 'I vi ii V')
-    // The bar's Publish opens Publish in its Settings window, its draft kept first.
     await screen.findByText('Saved · not published', {}, { timeout: 3000 })
     await user.click(screen.getByRole('button', { name: 'Publish' }))
     await screen.findByRole('dialog', { name: 'Publish' })

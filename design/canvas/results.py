@@ -1,29 +1,14 @@
-# R56 (canvas 160): a chord practice run's results, and Practice history in Profile.
-#   PlayChord      — the Player in a Chords practice run (Inversions: Cmaj7), ending in its results, full screen
-#   PracticeResult — the same results opened from Profile › Practice history
-#   Profile        — gains Practice history: a 30-day chart, the runs by day, "Stored on this device"
-# The results follow memory-palaces' ResultScreen (an icon circle, the title, one line, a row of stat tiles, the actions
-# pinned at the foot) and what Piano Marvel, Melodics and Yousician show after a run: every chord marked right, a slip or
-# a pause (Wait mode waits, so it has no early or late); your best beside this score. Exec'd by build.py after editor_draft.py; uses
-# songs_more.py's IF and profile.py's pieces. Helpers carry the RS_ prefix.
-
 RS_SAGE, RS_SAGE_INK, RS_RED, RS_OCHRE = '#DCE9D6', '#44684A', '#A1352B', '#8A5D16'
 RS_LET = 'CDEFGAB'
 from bravura_glyphs import BRAVURA
-# a notehead as the engine engraves it: Bravura's whole or black head at the staff's space, centred on its note
 RS_HEAD = lambda kind, x, y, sp, c=INK: f'<path transform="translate({x - BRAVURA[kind][1] * sp / 500:.2f} {y}) scale({sp / 250:.4f} {-sp / 250:.4f})" d="{BRAVURA[kind][0]}" fill="{c}"></path>'
-# the run: Cmaj7 through its inversions, three times (root position, 1st, 2nd, 3rd)
 RS_INV = [[('C', 4), ('E', 4), ('G', 4), ('B', 4)], [('E', 4), ('G', 4), ('B', 4), ('C', 5)],
           [('G', 4), ('B', 4), ('C', 5), ('E', 5)], [('B', 3), ('C', 4), ('E', 4), ('G', 4)]]
 RS_RUN = [RS_INV[i % 4] for i in range(12)]
-# what happened at each chord in Wait mode, which waits for it: None is right at once; ('paused',) took over two beats
-# (the practice machine's pauses, shown, never scored); ('wrong', played notes, the wrong one), a slip
 RS_MARKS = {2: ('paused',), 6: ('wrong',), 10: ('paused',)}
 RS_NAMES = ['Root position', '1st inversion', '2nd inversion', '3rd inversion']
 
 
-# The runs' foot is the Practice pages' bar of pieces (Chords, Scales, the Chord finder): glass pieces, an icon over its
-# caption, and the honey Play capsule at the centre (owner, 2026-11-18: "the floating actions guidelines are broken")
 SLIDERSI56 = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M6 21v-7M6 10V3M12 21v-9M12 8V3M18 21v-5M18 12V3M3 14h6M9 8h6M15 16h6"></path></svg>'
 TEMPOI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path></svg>'
 RUNBAR = lambda pos, inner, label: (f'<div role="toolbar" aria-label="{label}" style="position: absolute; {pos}; z-index: 40; display: flex; justify-content: center; align-items: center; gap: 12px; pointer-events: none">{inner}</div>')
@@ -32,19 +17,15 @@ def RS_STEP(l, o):
 
 
 def RS_CELL(notes, w, red=None, last=False, clef=False):
-    """One chord, a whole note on a treble staff, as an engraver sets it: a second's upper note to the right."""
     y = lambda s: 48 - (s - 2) * 4
     lines = ''.join(f'<path d="M0 {16 + i * 8}H{w}" stroke="{INK}" stroke-width=".8" opacity=".5"></path>' for i in range(5))
     if last:
         lines += f'<path d="M{w - .6} 16V48" stroke="{INK}" stroke-width="1.2"></path>'
     if clef:
         return f'<svg viewBox="0 -6 {w} 82" width="{w}" height="82" aria-hidden="true" style="display: block; flex: none">{lines}<text x="2" y="48" font-family="Noto Music, serif" font-size="32" fill="{INK}">𝄞</text></svg>'
-    # round 41: a note may carry its accidental, (letter, octave, '♯' or '♭'), set left of the chord as an engraver does
     accs = {RS_STEP(n[0], n[1]): n[2] for n in notes if len(n) > 2}
     steps = sorted(RS_STEP(n[0], n[1]) for n in notes)
     cx, out, prev, shifted = w / 2 - 3, '', None, False
-    # accidentals in columns left of the chord, the highest nearest, one moving out when another stands
-    # less than a sixth above it in its column (Gould, Behind Bars), as the app's RunStaff
     cols, col = [], {}
     for s in sorted(accs, reverse=True):
         at = next((i for i, c in enumerate(cols) if all(t - s >= 6 for t in c)), None)
@@ -78,7 +59,6 @@ def RS_RUNSTAFF(per_row, cw, perfect):
     for r in range(0, 12, per_row):
         cells = [f'<div style="flex: none; display: flex; flex-direction: column; align-items: center">{RS_CELL([], 34, clef=True)}<span style="height: 32px"></span></div>']
         for i in range(r, r + per_row):
-            # every bar draws the chord as written: Wait mode keeps a slip, not which keys were pressed
             cells.append(f'<div role="listitem" aria-label="{RS_NAMES[i % 4]}" style="flex: none; display: flex; flex-direction: column; align-items: center">{RS_CELL(RS_RUN[i], cw, None, last=(i == r + per_row - 1))}'
                          f'<span style="height: 32px; font-size: 12px; line-height: 16px; white-space: nowrap; text-align: center">{RS_CAP(i, perfect)}</span></div>')
         rows.append(f'<div role="list" style="display: flex; justify-content: center">{"".join(cells)}</div>')
@@ -90,8 +70,6 @@ RS_LEGEND = (f'<div style="display: flex; flex-wrap: wrap; justify-content: cent
 
 
 def RS_TILE(fig, unit, sub, label):
-    """A stat tile, the same three rows in every tile (round 63): the figure (its unit quieter), one line of context,
-    the label; 16 inset, rows closer than the inset, so the three read as one group and the tiles as siblings."""
     u = f'<span style="font-size: 15px; font-weight: 600; letter-spacing: 0; color: {SOFT}"> {unit}</span>' if unit else ''
     return (f'<div class="rs-rise" style="min-width: 0; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; padding: 16px; display: flex; flex-direction: column; gap: 2px">'
             f'<span style="font-size: 24px; font-weight: 700; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; white-space: nowrap">{fig}{u}</span>'
@@ -119,7 +97,6 @@ def RS_BODY(per_row, cw, perfect, from_profile, lap=False, parts=False):
              + RS_TILE('72', 'BPM', 'In Wait mode', 'Tempo') + '</div>')
     run = (f'<section class="rs-rise rs-d3" aria-label="The run" style="display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 14px; font-weight: 600">The run</h2>'
            + f'<div style="display: flex; flex-direction: column; gap: 8px">{RS_RUNSTAFF(per_row, cw, perfect)}{"" if perfect else RS_LEGEND}</div>' + '</section>')
-    # round 63: the run stands on the paper as in the run itself, never a lone card; the heading on the column's edge
     best = ('New personal best · Attempt 5' if perfect else 'Personal best 96% · Attempt 5')
     prof = '' if from_profile else (f'<a href="{"ProfileLaptop" if lap else "Profile"}.dc.html" style="height: 44px; display: inline-flex; align-items: center; gap: 4px; color: {LINK}; '
                                     f'font-size: 15px; font-weight: 600; text-decoration: none">All practice in Profile{CHEV_R}</a>')
@@ -128,7 +105,6 @@ def RS_BODY(per_row, cw, perfect, from_profile, lap=False, parts=False):
     return (head, tiles, run, foot) if parts else head + tiles + run + foot
 
 
-# a phone on its side: the acts stand in one row, so the results keep their room (round 66)
 def RS_ACTIONS(perfect, from_profile, lap=False):
     run = 'PlayChordLaptop.dc.html' if lap else 'PlayChord.dc.html'
     done = 'ChordsLaptop.dc.html' if lap else 'Chords.dc.html'
@@ -152,7 +128,6 @@ def RS_RESULTS(per_row, cw, from_profile, lap=False):
     body = both(lambda p: RS_BODY(per_row, cw, p, from_profile, lap))
     acts = both(lambda p: RS_ACTIONS(p, from_profile, lap))
     if lap:
-        # on a laptop one centred column, as the phone reads: the verdict, its figures, the run, what to do next
         def side(p):
             h, t, r, f = RS_BODY(per_row, cw, p, from_profile, lap, parts=True)
             return (f'<div style="width: min(760px, 100%); margin: 0 auto; display: flex; flex-direction: column; gap: 24px">'
@@ -173,17 +148,13 @@ RS_JS = lambda mode: js(r'''
       kb: calmKeys(53, 79, CM7, 402, 112), kbL: calmKeys(36, 96, CM7, 1462, 170), chordT: 'Key 1 of 12', prog: st.playing ? '100%' : '8%',
       again: () => S({ view: 'run', playing: false }), closeSheet: () => S({ sheet: null }) };''')
 
-# the run, in the Player: the bar (Close, the exercise, Wait mode), the staff with the run, the keys, the transport
-RS_KEYS = lambda h, k='kb': KEYS(h, k, edge=True, ring=False)  # the one instrument, edge to edge
+RS_KEYS = lambda h, k='kb': KEYS(h, k, edge=True, ring=False)
 
 
-# The chord run as the app plays it (`inversionsExercise`): Cmaj7 climbing through its inversions, a chord each half
-# note in both hands, the left an octave under the right, written on the grand staff in 4/4 as the app's engraver sets
-# it (PlayExercise's Hanon, round 69): root position, 1st, 2nd, 3rd, the octave, then back down.
 INV = [[0, 2, 4, 6], [2, 4, 6, 7], [4, 6, 7, 9], [6, 7, 9, 11], [7, 9, 11, 13], [6, 7, 9, 11], [4, 6, 7, 9], [2, 4, 6, 7]]
 def PV_INV(w, bars, first):
-    tre = lambda s: 48 - (s - 2) * 4           # diatonic steps from C4; E4 the treble's bottom line at 48
-    bas = lambda s: 136 - (s + 10) * 4         # G2 (ten steps under C4) the bass's bottom line at 136
+    tre = lambda s: 48 - (s - 2) * 4
+    bas = lambda s: 136 - (s + 10) * 4
     lines = ''.join(f'<path d="M14 {16 + i * 8}H{w}" stroke="{INK}" stroke-width=".8" opacity=".5"></path><path d="M14 {104 + i * 8}H{w}" stroke="{INK}" stroke-width=".8" opacity=".5"></path>' for i in range(5))
     out = lines + f'<path d="M14.5 16V136" stroke="{INK}" stroke-width="1.2"></path><path d="M{w - .6} 16V48M{w - .6} 104V136" stroke="{INK}" stroke-width="1.2"></path>'
     out += f'<path d="M11 16C4 24 12 62 5 76C12 90 4 128 11 136C1 124 9 90 2 76C9 62 1 28 11 16Z" fill="{INK}"></path>'
@@ -196,7 +167,7 @@ def PV_INV(w, bars, first):
         out += f'<text x="14" y="4" font-size="12" fill="{SOFT}">{first + 1}</text>'
     bw = (w - x0) / bars
     def chord(x, steps, y, mid, ledgers):
-        up = sum(steps) / len(steps) < mid           # under the middle line the stem goes up, as an engraver sets it
+        up = sum(steps) / len(steps) < mid
         ys = [y(st) for st in steps]
         g = ''
         for i, (st, yy) in enumerate(zip(steps, ys)):
@@ -222,28 +193,17 @@ def PV_INV(w, bars, first):
 def RS_RUNVIEW(lap):
     close = 'ChordsLaptop.dc.html' if lap else 'Chords.dc.html'
     wait = f'<span style="height: 32px; padding: 0 12px; border-radius: 16px; background: {FILL}; font-size: 13px; font-weight: 600; display: flex; align-items: center; white-space: nowrap">Wait mode</span>'
-    # the run view's bar, as every run's: Close, the exercise as the app titles it, Wait mode beside the gear
     bar = TOP('', 'Inversions: Cmaj7', wait + IB('Player settings', GEARI, '', 'PlayerSettings.dc.html'), 'Close', CLOSEB(close))
     bar = LPAD(bar) if lap else bar
-    # round 63: the run's music is the page's subject, so it stands on the paper, never in a lone card (edge-lines law
-    # 3); on a laptop it is set larger (zoom 1.35) and centred in the band over the transport, never a 760px card
-    # with 300px of bare paper under it
-    # the exercise's music engraved as the app sets it, as PlayExercise's: two lines of two bars on a phone, one of
-    # four on a laptop (round 69); its results keep the run's chords as whole notes (RS_RUNSTAFF)
     inv = lambda n, cw, at: f'<div style="display: flex; justify-content: safe center; overflow: hidden">{PV_INV(cw, n, at)}</div>'
     staff = f'<div style="zoom: 1.35">{inv(4, 872, 0)}</div>' if lap else inv(2, 370, 0) + inv(2, 370, 2)
     prog = (f'<div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1; height: 8px; border-radius: 4px; background: {FILL}"><div style="width: {{{{prog}}}}; height: 8px; border-radius: 4px; background: #44684A"></div></div>'
             f'<span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{chordT}}}}</span></div>')
-    # Setup · Play · Tempo, as every run's (the run boards' RUNBAR)
     transport = PIECE('Setup', 'Setup', SLIDERSI56) + PLAYCAP() + PIECE('Tempo', '60 BPM', TEMPOI)
-    # the music scrolls in what is left, the keys and Play stay at the foot (a phone on its side, round 66)
     inner = f'<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 80px; display: flex; flex-direction: column; gap: 16px">{staff}{prog}</div><div style="flex: none; margin: 0 -16px">{RS_KEYS(112)}</div>'
     if lap:
         return (bar + f'<main style="flex: 1; min-height: 0; padding: 8px 56px 16px; display: flex; flex-direction: column; align-items: center; gap: 16px"><div style="flex: 1"></div><div style="width: 1177px; max-width: 100%; display: flex; flex-direction: column; gap: 8px">{staff}{prog}</div>'
                 f'<div style="flex: 1"></div></main><div style="flex: none; box-shadow: 0 -1px 0 {LINE}">{RS_KEYS(170, "kbL")}</div>{RUNBAR("left: 50%; translate: -50% 0; bottom: 186px", transport, "Setup, play and tempo")}')
-    # the transport floats, as the Player's: the kit's glass dock 12 above the keys, reserving no space; the music's
-    # scroll ends clear of it (owner, 2026-11-18: "the floating actions guidelines are broken by that implementation").
-    # A phone on its side has a 20 home band, so keys and dock both sit 14 lower (round 66)
     short = ('<style data-rsrun>[data-menuroot] { container-type: size } @container (max-height: 520px) { .rsrun { padding-bottom: 20px !important } '
              '.rsrun ~ [role=toolbar] { bottom: 144px !important } }</style>')
     return bar + f'<main class="rsrun" style="flex: 1; min-height: 0; padding: 4px 16px 34px; display: flex; flex-direction: column; gap: 16px">{inner}</main>{RUNBAR("left: 12px; right: 12px; bottom: 158px", transport, "Tempo, play and hands")}' + short
@@ -252,17 +212,11 @@ def RS_RUNVIEW(lap):
 rs_ph = RS_MOTION + IF('isRun', RS_RUNVIEW(False), 'true') + IF('isResults', RS_RESULTS(4, 76, False))
 rs_lm = RS_MOTION + IF('isRun', RS_RUNVIEW(True), 'true') + IF('isResults', RS_RESULTS(6, 116, False, True))
 detail('PlayChord', 'The Player: a chord practice run and its results', RS_JS("'run'"), rs_ph, rs_lm, '', '', '', 'Practice')
-# opened from Profile › Practice history: the bar's Back, no Done and no link back to Profile
 rs_pph = RS_MOTION + TOP('Profile.dc.html', 'Today, 14:20', '', 'Profile') + RS_RESULTS(4, 76, True)
 rs_plm = RS_MOTION + LTOP('ProfileLaptop.dc.html', '', 'Today, 14:20') + RS_RESULTS(6, 116, True, True)
 detail('PracticeResult', 'A practice run’s results, from Profile', RS_JS("'result'"), rs_pph, rs_plm, '', '', '', 'Profile')
 print('r56 results ok')
 
-# Round 41: the Player's runs (walk the chords, a chromatic walk, a progression in 12 keys, an exercise) in the run
-# view's parts, where a wireframe stood (a staff with no clef and grey dots, keys with no black keys in a card): the
-# chords engraved on the treble staff, the one piano edge to edge at the foot with the first chord's tones in their
-# paints, the transport centred under the staff; Setup opens the run's choices, as before. Round 68: the music stands
-# on the paper as the chord run's does (round 63), never in a lone card, at its 1.35 on a laptop.
 PV_WALK = [[('C', 4), ('E', 4), ('G', 4)], [('D', 4), ('F', 4), ('A', 4)], [('E', 4), ('G', 4), ('B', 4)], [('F', 4), ('A', 4), ('C', 5)], [('G', 4), ('B', 4), ('D', 5)], [('A', 4), ('C', 5), ('E', 5)], [('B', 4), ('D', 5), ('F', 5)], [('C', 5), ('E', 5), ('G', 5)]]
 _F, _S = '♭', '♯'
 PV_MUSIC = {'walk': PV_WALK,
@@ -271,14 +225,11 @@ PV_MUSIC = {'walk': PV_WALK,
     'progression': [[('C', 4), ('E', 4), ('G', 4)], [('B', 3), ('D', 4), ('G', 4)], [('C', 4), ('E', 4), ('A', 4)], [('C', 4), ('F', 4), ('A', 4)]] * 2,
     'exercise': [[(l, o)] for l, o in (('C', 4), ('E', 4), ('F', 4), ('G', 4), ('A', 4), ('G', 4), ('F', 4), ('E', 4))]}
 
-# Round 69: an exercise's line engraved as the app's engraver sets it (Verovio, the grand staff in lines): Hanon No. 1
-# in C, its sixteenths beamed four to a beat in 2/4, the right hand from C4 and the left an octave under, each bar's
-# figure a step up (C E F G A G F E, D F G A B A G F, …); the bar number over each line but the first.
 HANON = [[0, 2, 3, 4, 5, 4, 3, 2]]
 HANON = [[d + k for d in HANON[0]] for k in range(4)]
 def PV_HANON(w, bars, first):
-    tre = lambda s: 48 - (s - 2) * 4          # diatonic steps from C4; E4 the treble's bottom line at 48
-    bas = lambda s: 136 - (s - 7 + 3) * 4     # the left hand two octaves under, from C2: steps from C3 less 7, G2 at 136
+    tre = lambda s: 48 - (s - 2) * 4
+    bas = lambda s: 136 - (s - 7 + 3) * 4
     lines = ''.join(f'<path d="M14 {16 + i * 8}H{w}" stroke="{INK}" stroke-width=".8" opacity=".5"></path><path d="M14 {104 + i * 8}H{w}" stroke="{INK}" stroke-width=".8" opacity=".5"></path>' for i in range(5))
     out = lines + f'<path d="M14.5 16V136" stroke="{INK}" stroke-width="1.2"></path><path d="M{w - .6} 16V48M{w - .6} 104V136" stroke="{INK}" stroke-width="1.2"></path>'
     out += f'<path d="M11 16C4 24 12 62 5 76C12 90 4 128 11 136C1 124 9 90 2 76C9 62 1 28 11 16Z" fill="{INK}"></path>'
@@ -329,10 +280,8 @@ def PV_LINE(n, cw, v='walk', start=0, last=True):
     cells = RS_CELL([], 40, clef=True) + ''.join(RS_CELL(PV_MUSIC[v][i], cw, last=(last and i == start + n - 1)) for i in range(start, start + n))
     return f'<div style="display: flex; justify-content: safe center; overflow: hidden">{cells}</div>'
 def PV_RUN(lap, v):
-    # where the run stands, as the chord run's row (one sibling shape; Duolingo's bar, reference-apps/duolingo-music 005)
     prog = (f'<div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1; height: 8px; border-radius: 4px; background: {FILL}"><div style="width: {{{{pvProg}}}}; height: 8px; border-radius: 4px; background: #44684A"></div></div>'
             f'<span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{pvT}}}}</span></div>')
-    # floating 12 above the keys, reserving no space; Play at the centre, as the Player's and Flowkey's (flowkey 009)
     transport = PIECE('Setup', 'Setup', SLIDERSI56, 'onClick="{{openSetup}}"') + PLAYCAP() + PIECE('Tempo', '{{tempoC}}', TEMPOI, 'onClick="{{openSetup}}"')
     if lap:
         return (LPAD(PVBAR.replace('Practice.dc.html', 'Laptop.dc.html').replace('PlayerSettings.dc.html', 'PlayerLaptop.dc.html'))

@@ -1,6 +1,5 @@
 import { createFakePublicLibrary, type PublicLibrary } from '@/shared/api/public-library'
 
-/** A sample's song, as Publish writes it: one verse of its chords, so its page opens and plays. */
 const chart = (title: string, key: string, line: string) => ({
   title,
   key,
@@ -10,11 +9,6 @@ const chart = (title: string, key: string, line: string) => ({
   sections: [{ kind: 'verse', lines: [line] }],
 })
 
-/**
- * Explore's sample songs for a development build (`VITE_EXPLORE_SAMPLES`): published by four named
- * people and one with no public name, in each of the kinds' tags, rated and not, so Explore's feed,
- * its chips, People and a song's page can be looked at without a server.
- */
 export const createSamplePublicLibrary = (): PublicLibrary =>
   createFakePublicLibrary({
     items: [

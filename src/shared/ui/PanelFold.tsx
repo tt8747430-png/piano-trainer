@@ -3,11 +3,6 @@ import { useId, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import type { Fold } from './FoldSection'
 
-/**
- * A section of a rail panel, as Flat's panels fold theirs (the board's `FOLD`; the owner's Flat 26.11
- * Layout and Audio panels): a 56 head of the section's glyph, its name and a chevron at the right,
- * the body under it, a hairline between sections; open unless the learner folded it (`fold`, saved).
- */
 export function PanelFold({
   icon: Icon,
   title,
@@ -32,7 +27,6 @@ export function PanelFold({
         >
           <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" strokeWidth={2} />
           <span className="min-w-0 flex-1 truncate">{title}</span>
-          {/* Down while open, right while shut (Apple HIG, Disclosure controls), in a 32 slot. */}
           <span aria-hidden className="grid w-8 shrink-0 place-items-center text-muted-foreground">
             <ChevronDown
               className={cn(
@@ -51,7 +45,6 @@ export function PanelFold({
   )
 }
 
-/** A choice's name over its control inside a panel's section (the board's `segh`): 13 in soft ink, 8 over it. */
 export function PanelField({ label, children }: { label: string; children: ReactNode }) {
   const id = useId()
   return (

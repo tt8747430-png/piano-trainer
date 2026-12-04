@@ -5,12 +5,6 @@ import type { Figure } from '@/shared/lib/arrangement'
 import { FigureRoll } from './FigureRoll'
 import { ListPage } from './ListPage'
 
-/**
- * A hand's page of the sheet: the pattern's own part, or any part for that hand, under the headings
- * of its `sections` where it has them, each with a picture of what it plays in a bar (ADR 0115); one
- * the music cannot play (a tune it lacks, its key's triads, inside the beat of 6/8) closed, with what
- * it needs. Choosing one changes this hand alone, at once.
- */
 export function FigurePage<Id extends string>({
   hand,
   label,
@@ -24,13 +18,10 @@ export function FigurePage<Id extends string>({
   hand: 'rh' | 'lh'
   label: string
   ids: readonly Id[]
-  /** The figures under headings, every one of `ids` once. */
   sections?: readonly { readonly label: string; readonly ids: readonly Id[] }[]
   figures: Readonly<Record<Id, FigureEntry<Figure>>>
-  /** The chosen figure; null is the pattern's own. */
   value: Id | null
   fit: PatternFit
-  /** A figure, or undefined for the pattern's own. */
   onChoose: (id: Id | undefined) => void
 }) {
   const { t } = useTranslation('player')

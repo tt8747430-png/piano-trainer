@@ -14,7 +14,6 @@ const C_MAJOR = new Map<Midi, KeyMark>(
 )
 
 afterEach(() => vi.useRealTimers())
-// A computer: the letters can play (a phone's case is its own test).
 beforeEach(() => void stubMatchMedia({ dark: false, pointer: 'fine' }))
 
 describe('LiveKeyboard', () => {

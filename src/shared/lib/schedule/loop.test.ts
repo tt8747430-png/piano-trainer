@@ -6,7 +6,6 @@ import { audibleHands } from './schedule'
 
 const B = TICKS_PER_BEAT
 
-/** One bar of C, a chord on each beat: four beat groups, four seconds at 60 bpm. */
 const chart: Chart = {
   key: { tonic: note('C'), minor: false },
   meter: '4/4',

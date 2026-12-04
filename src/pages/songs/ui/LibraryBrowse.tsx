@@ -7,14 +7,8 @@ import { folderKey, songKey, type LibraryPage } from '../model/use-library-page'
 import { folderActions, songActions } from './row-actions'
 import { FilteredNotice, FoldSection, type Fold, ShowAll } from '@/shared/ui'
 
-/** How many of Home's every song show before Show all. */
 const FOLDED = 10
 
-/**
- * The library as it is read (Mindscape's browse): the place's folders, each a row to its page, then
- * its songs, each a row to its own; while the filters look through it, the songs under their
- * folders' paths, and how many they hide.
- */
 export function LibraryBrowse({
   page,
   moreFolders,
@@ -23,21 +17,16 @@ export function LibraryBrowse({
   onClear,
 }: {
   page: LibraryPage
-  /** Rows at the foot of the folders: a phone's Home's Shared with me (canvas 133). */
   moreFolders?: ReactNode
-  /** All songs: its songs alone, the folders left to My songs. */
   noFolders?: boolean
-  /** Its folders alone: a laptop's table lists the songs (`LibraryTable`). */
   foldersOnly?: boolean
   onClear: () => void
 }) {
   const { t } = useTranslation(['songs', 'common'])
   const nameOf = useFolderName()
   const { view } = page
-  // Home's every song folds after its first (a calm page, never thousands of pixels): Show all n.
   const [unfolded, setUnfolded] = useState(false)
   const headed = view.groups.some((group) => group.key === 'all')
-  // Which of Home's sections are folded, while the page is open.
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set())
   const fold = (key: string): Fold => ({
     open: !folded.has(key),
@@ -63,7 +52,6 @@ export function LibraryBrowse({
         <FilteredNotice shown={view.shown} hidden={view.hidden} onClear={onClear} />
         {noFolders ? null : view.folders.length > 0 || moreFolders ? (
           headed ? (
-            // Headed beside Continue and the songs, a phone's Home's sections (canvas 133), folding.
             <FoldSection
               title={t('folder.list')}
               count={view.folders.length}

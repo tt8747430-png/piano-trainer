@@ -1,7 +1,5 @@
 import { CIRCLE_OF_FIFTHS, keySignature, type Key } from '@/shared/lib/music'
 
-// The key trainers' ladders: keys by how many sharps or flats they carry, majors before minors.
-
 const MAJORS = CIRCLE_OF_FIFTHS.map((place) => place.major)
 const MINORS = CIRCLE_OF_FIFTHS.map((place) => place.minor)
 const upTo = (keys: readonly Key[], count: number) =>
@@ -32,7 +30,6 @@ export const DEGREE_LEVEL: Readonly<Record<DegreeLevel, readonly Key[]>> = {
 export const ROLE_LEVELS = ['primary', 'with-vi', 'with-ii-iii', 'all-major', 'minor'] as const
 type RoleLevel = (typeof ROLE_LEVELS)[number]
 
-/** The keys a chord's role is heard in: up to three sharps or flats. */
 const ROLE_MAJORS = upTo(MAJORS, 3)
 const ROLE_MINORS = upTo(MINORS, 3)
 
@@ -46,11 +43,6 @@ export const ROLE_LEVEL: Readonly<
   minor: { keys: ROLE_MINORS, numerals: ['i', 'ii°', 'III', 'iv', 'V', 'VI', 'VII'] },
 }
 
-/**
- * Progressions by ear: four lines a level, each heard after its key's tonic, in a key of up to three
- * sharps or flats. A line is told by its chords and their order; the first two levels' lines share
- * their chords, so there by its order alone.
- */
 export const PROGRESSION_LEVELS = ['primary', 'pop', 'jazz', 'minor'] as const
 type ProgressionLevel = (typeof PROGRESSION_LEVELS)[number]
 

@@ -103,7 +103,6 @@ describe('Notifications', () => {
     const todays = await screen.findByRole('region', { name: 'Today' })
     expect(todays).toHaveTextContent('Level 4 reached')
     expect(todays).toHaveTextContent('Silver Repertoire')
-    // Opening the page marks nothing.
     expect(notificationsStore.getState().notices.every((notice) => !notice.read)).toBe(true)
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Mark all read' }))

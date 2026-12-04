@@ -16,10 +16,8 @@ import { cn } from '@/shared/lib'
 import { useFold } from '@/features/fold-section'
 import { FoldSection, LessonIcon, OpensMark, PAINT, SeeAll } from '@/shared/ui'
 
-/** How many of the learner's own Learn shows; the rest are on their page. */
 const SHOWN = 3
 
-/** The canvas's OWNROW tile: a course on sage, 11 round, its books; a lesson a 40 ringed circle; a learned one sage with a check. */
 function OwnTile({ kind }: { kind: 'course' | 'lesson' | 'learned' }) {
   return (
     <span aria-hidden className="grid size-11 shrink-0 place-items-center">
@@ -45,7 +43,6 @@ function OwnTile({ kind }: { kind: 'course' | 'lesson' | 'learned' }) {
   )
 }
 
-/** One of the learner's own as Learn lists it: a 64 row on a phone, a card on a laptop, the whole of it the link. */
 function OwnLink({ link, children }: { link: ReactElement; children: ReactNode }) {
   return useRender({
     render: link,
@@ -57,13 +54,6 @@ function OwnLink({ link, children }: { link: ReactElement; children: ReactNode }
   })
 }
 
-/**
- * Made by you (the canvas's OWNGROUP), Learn's last group: the newest of the learner's own, courses
- * first, each its tile, its name and what it holds ("Course · 4 lessons · 1 learned", "Lesson · 2
- * sections"); See all opens their page. On a phone one card of 64 rows with chevrons; on a laptop as
- * many cards across as fit at 240, each ending where its words end. New is the page's floating +
- * (one way to each act). Nothing shows while the learner has made nothing.
- */
 export function OwnItems() {
   const { t } = useTranslation('learn')
   const locale = useLocale()

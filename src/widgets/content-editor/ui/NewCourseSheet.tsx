@@ -6,11 +6,6 @@ import { STAGES, type Stage } from '@/entities/step'
 import { useCreateCourse } from '@/features/edit-original'
 import { ChoiceChips, NewSheet, SheetPart, Stepper } from '@/shared/ui'
 
-/**
- * An editor's New course (ADR 0116, round 25), the app's New sheet: its name; its shelf and its
- * level as chips; its length a step at a time; Create course makes it on the server unpublished and
- * opens the course editor on it.
- */
 export function NewCourseSheet({
   open,
   onOpenChange,
@@ -18,7 +13,6 @@ export function NewCourseSheet({
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** The shelf it starts on: the one whose New course opened it. */
   shelf?: Shelf | undefined
 }) {
   const { t } = useTranslation(['learn', 'common'])

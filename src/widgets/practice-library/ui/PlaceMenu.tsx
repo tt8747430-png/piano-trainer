@@ -11,10 +11,6 @@ import { ActionMenu, confirm } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import type { ArrangeSheet } from '../model/use-arranged-library'
 
-/**
- * A place's More in Edit: Rename…, Hide or Show, and for a folder of the learner's Delete folder…,
- * asking first.
- */
 export function PlaceMenu({
   place,
   change,

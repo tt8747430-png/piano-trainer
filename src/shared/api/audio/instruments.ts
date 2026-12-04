@@ -3,7 +3,6 @@ import type { KitPiece, PitchedInstrument, Sound } from '@/shared/lib/schedule'
 import type { SampleLoader } from './sample-loader'
 import { createSampler, pianoRelease, type Sampler, type SamplerVoice } from './sampler'
 
-/** Each recorded set's folder under `public/samples/` (R29 SND). */
 export const SAMPLE_SETS = {
   piano: 'piano',
   pianoLight: 'piano-light',
@@ -12,26 +11,14 @@ export const SAMPLE_SETS = {
   drums: 'drums',
 } as const
 
-/** How loud each set plays against the grand: each set's files are levelled to its own loudest. */
 const LEVEL = { piano: 1, pianoLight: 0.5, bass: 0.8, drums: 0.7 } as const
 
-/** The bass's damper: a hand muting the string. */
 const BASS_RELEASE = 0.12
 
-/** The grand's roots decoded as the app's audio opens: its mp layer, C2 to C7, middle C first. */
 const WARM_RANGE = { low: 36, high: 96 } as const
 const MIDDLE_C = 60
 
-/**
- * The recorded instruments of one audio context (R29 SND, A27), over one loader: the grand, the light
- * piano that plays while the grand's notes load (and offline before its download), the two basses and
- * the kit. Each `play` is null where its set has nothing loaded for it: the caller plays its stand-in.
- */
 export interface Instruments {
-  /**
-   * A piano key from the grand, else from the light piano; `through` a node of its own on its way out
-   * (the soft pedal's darker tone), else straight out.
-   */
   piano(
     key: Midi,
     velocity: number,
@@ -39,7 +26,6 @@ export interface Instruments {
     gain: number,
     through?: AudioNode,
   ): SamplerVoice | null
-  /** A bass note from its set. */
   bass(
     instrument: Exclude<PitchedInstrument, 'piano'>,
     key: Midi,
@@ -47,15 +33,8 @@ export interface Instruments {
     at: number,
     gain: number,
   ): SamplerVoice | null
-  /** A stroke on the kit. */
   drum(piece: KitPiece, velocity: number, at: number, gain: number): SamplerVoice | null
-  /** Starts loading what `sounds` will strike, so it is in by the time they sound; resolves once it is. */
   need(sounds: readonly Sound[]): Promise<void>
-  /**
-   * Loads what the first notes need: the light piano whole, then the grand's mp layer from middle C
-   * outwards; then fetches the grand's other files into the cache, one at a time, decoding none.
-   * Once: asked again, the same.
-   */
   warm(): Promise<void>
 }
 
@@ -72,7 +51,6 @@ export function createInstruments(
   }
   let kit: Sampler | undefined
   let warmed: Promise<void> | undefined
-  // A band's sets are read only when a band first plays.
   const bassOf = (instrument: Exclude<PitchedInstrument, 'piano'>) =>
     (basses[instrument] ??= createSampler(context, loader, SAMPLE_SETS[instrument], {
       release: () => BASS_RELEASE,

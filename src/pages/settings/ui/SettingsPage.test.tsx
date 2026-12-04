@@ -8,7 +8,6 @@ import { LAPTOP } from '@/shared/lib'
 import { stubServiceWorker } from '@/shared/test/pwa-register'
 import { expectLastAndAlone } from '@/shared/test/danger'
 
-/** A laptop's screen, as `matchMedia` answers it. */
 const onLaptop = () =>
   vi.stubGlobal('matchMedia', (media: string) => ({
     media,
@@ -67,7 +66,6 @@ describe('Settings', () => {
       '/settings/feedback',
       '/settings/about',
     ])
-    // View as a learner and the legal pages are elsewhere (R32): the Account, About.
     expect(screen.queryByRole('switch')).toBeNull()
   })
 
@@ -93,7 +91,6 @@ describe('Settings', () => {
     })
     expect(within(language).getByRole('radio', { name: 'English' })).toBeChecked()
     await act(() => router.navigate({ to: '/settings/appearance' }))
-    // The appearance three small screens (R29), the device's chosen.
     const theme = await screen.findByRole('radiogroup', { name: 'Appearance' })
     expect(within(theme).getByRole('radio', { name: 'Match system' })).toBeChecked()
     await user.click(within(theme).getByRole('radio', { name: 'Dark' }))
@@ -107,7 +104,6 @@ describe('Settings', () => {
     await renderApp('/settings/storage')
     await screen.findByRole('region', { name: 'Backup' })
     expect(screen.queryByRole('button', { name: 'Sync now' })).toBeNull()
-    // The piano's sound is a group only where the browser keeps caches (StoragePage.test).
     await waitFor(() =>
       expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
         'Device storage',

@@ -8,7 +8,6 @@ import { lineWords, lyricLines, shownLines, soundingChip, type LyricLine } from 
 
 const B = TICKS_PER_BEAT
 
-/** A song of 4/4 bars in C, its sections' lines, a staff over the piano, and its verses. */
 function song(
   lines: readonly (readonly string[])[],
   { notes, lyrics }: { notes?: string; lyrics?: readonly string[] } = {},
@@ -28,7 +27,6 @@ function song(
   return arrangePiece(piece, ownChoice(piece), BUILT_IN_PATTERNS, { unfold: true })
 }
 
-/** Each line as its chips over their words, verse by verse: `[symbol, verse 1, verse 2…]`. */
 const shown = (performance: Performance, lines: readonly LyricLine[]) =>
   lines.map(({ segments }) =>
     segments.map(({ chord, verses }) => [
@@ -54,7 +52,6 @@ describe('lyricLines', () => {
   })
 
   it('starts a chord between syllables at its place there, a word it splits going on', () => {
-    // F comes on beat 3 while "Ah" holds; G under a rest, before "men".
     const performance = song([['C@2-F@2 G']], {
       notes: 'E4/3 r/1 | F4/4',
       lyrics: ['Ah- men'],
@@ -121,7 +118,6 @@ describe('lyricLines', () => {
   })
 
   it('writes each bar once, as first played, where the repeats are played', () => {
-    // C F repeated, then G: played C F C F G.
     const performance = song([['|: C F :|', 'G']])
     const lines = lyricLines(performance)
     expect(shown(performance, lines)).toEqual([[['C'], ['F']], [['G']]])
@@ -134,7 +130,6 @@ describe('lyricLines', () => {
 
 describe('shownLines', () => {
   it('leaves out a line of neither words nor chords, a section starting at its first line shown', () => {
-    // A verse whose first line is bars of no chord and nothing sung, then a chorus.
     const performance = song([['_ _', 'C G'], ['F']])
     expect(
       shownLines(lyricLines(performance)).map(({ index, starts }) => ({ index, starts })),
@@ -169,7 +164,6 @@ describe('lineWords', () => {
       { text: 'night,', at: 2 * B },
       { text: 'holy', at: 4 * B },
     ])
-    // "Hal-le-lu" over two lines: its first line ends on a hyphen.
     const [ends, goesOn] = lyricLines(
       song([['C', 'F']], { notes: 'E4/2 F4/2 | G4/4', lyrics: ['Hal- le- lu'] }),
     )

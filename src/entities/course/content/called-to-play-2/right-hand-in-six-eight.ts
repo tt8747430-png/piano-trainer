@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play, level 2, lesson 4, «Виды игры для правой руки (6/8)»: ways 1 to 4. */
 const rightHandInSixEight: Lesson = {
   id: 'right-hand-in-six-eight',
   title: { en: 'Right-hand ways in 6/8', ru: 'Виды игры правой рукой в 6/8' },

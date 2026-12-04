@@ -2,7 +2,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryStorage } from './safe-storage'
 
-// The storage is chosen once a page: each test loads the module afresh, as a page would.
 const load = () => import('./safe-storage')
 beforeEach(() => {
   vi.resetModules()

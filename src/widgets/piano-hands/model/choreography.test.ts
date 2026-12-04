@@ -13,7 +13,6 @@ import {
 import { handIn, KEY, keyX } from './keys'
 
 const BEAT = TICKS_PER_BEAT
-/** The music's ticks a second at 60 beats a minute: a beat a second. */
 const PER_SECOND = BEAT
 
 const note = (
@@ -32,7 +31,6 @@ const note = (
   ...more,
 })
 
-/** C D E F G, a beat each, from `from`. */
 const fiveUp = (from: number, hand: PerformanceNote['hand']) =>
   [0, 2, 4, 5, 7].map((step, i) => note(from + step, i, 1, hand))
 
@@ -76,7 +74,6 @@ describe('handsApart', () => {
   it('measures the hands at their widest apart, each where its last onset stood it', () => {
     const together = [...fiveUp(48, 'lh'), ...fiveUp(72, 'rh')]
     expect(handsApart(choreograph(together))).toBeCloseTo(keyX(midi(76)) - keyX(midi(52)), 6)
-    // The right hand moves up an octave for its last notes while the left hand holds its place.
     const later = [...together, ...[0, 2, 4].map((step, i) => note(84 + step, 5 + i, 1, 'rh'))]
     expect(handsApart(choreograph(later))).toBeGreaterThan(handsApart(choreograph(together)))
   })
@@ -97,7 +94,6 @@ describe('handPlace', () => {
   })
 
   it('keeps the thumb within its short reach outward, giving the stretch to the 5th', () => {
-    // C and A a sixth apart, 1 and 5: five white keys across, one more than the hand rests over.
     const x = handPlace('rh', [
       { key: midi(60), finger: 1 },
       { key: midi(69), finger: 5 },
@@ -107,7 +103,6 @@ describe('handPlace', () => {
   })
 
   it('splits what no place can reach evenly between the fingers at the ends', () => {
-    // An octave, 1 and 5: past both the thumb's and the 5th's reach.
     const x = handPlace('rh', [
       { key: midi(60), finger: 1 },
       { key: midi(72), finger: 5 },
@@ -133,7 +128,6 @@ describe('handPose', () => {
     expect(mid.fingers[1]?.press).toBe(1)
     expect(mid.keys.get(midi(62))).toBe(1)
     expect(mid.fingers[0]?.press).toBe(0)
-    // At its very start the finger is on its key, not yet down: Wait mode's notes awaited.
     const start = handPose(rh, 1 * BEAT, PER_SECOND)
     expect(start.fingers[1]?.press).toBe(0)
     expect(start.fingers[1]?.dx).toBeCloseTo(0, 6)
@@ -142,7 +136,6 @@ describe('handPose', () => {
   })
 
   it('lets a finger with nothing to play hang between its neighbours, not at a fixed place beside them', () => {
-    // F♯maj7 with 1 2 3 5: the 3rd on C♯ and the 5th on F are both out to the right, so the 4th goes with them.
     const chord = partOf(
       choreograph(
         [
@@ -158,11 +151,9 @@ describe('handPose', () => {
     const at = (i: number, dx = 0) => pose.x + (i - 2) * KEY.width + dx
     expect(ring?.key).toBeNull()
     expect(ring?.press).toBe(0)
-    // Half-way between the fingers either side of it, a key's width from each or near it.
     expect(ring?.dx).toBeCloseTo(((middle?.dx ?? 0) + (pinky?.dx ?? 0)) / 2, 6)
     expect(at(3, ring?.dx) - at(2, middle?.dx)).toBeGreaterThan(0.9 * KEY.width)
     expect(at(4, pinky?.dx) - at(3, ring?.dx)).toBeGreaterThan(0.9 * KEY.width)
-    // Over the black keys' zone it hovers part-way to a black key's height, between a black key and a white one.
     expect(ring?.black).toBeCloseTo(0.5, 6)
   })
 
@@ -183,7 +174,6 @@ describe('handPose', () => {
   })
 
   it('turns a finger to its key before it plays it, and back to rest after', () => {
-    // The thumb passes under to F after E: the hand moves on, the thumb goes ahead to F.
     const scale = partOf(
       choreograph([0, 2, 4, 5, 7, 9, 11, 12].map((step, i) => note(60 + step, i, 1, 'rh'))).rh,
     )
@@ -191,7 +181,6 @@ describe('handPose', () => {
     const before = handPose(scale, 3 * BEAT - 0.1 * PER_SECOND, PER_SECOND)
     const thumb = before.fingers[0]
     expect(thumb?.press).toBe(0)
-    // On its way: past rest toward F, the key it plays next.
     const toF = keyX(midi(65)) - (before.x - 2 * KEY.width)
     expect(thumb?.dx ?? 0).toBeGreaterThan(0)
     expect(thumb?.dx ?? 0).toBeLessThanOrEqual(toF + 1e-9)
@@ -209,7 +198,6 @@ describe('handPose', () => {
     expect(gliding.x).toBeLessThan(second?.x ?? -Infinity)
     expect(gliding.lift).toBeGreaterThan(0)
     expect(handPose(jump, 1 * BEAT, PER_SECOND).x).toBeCloseTo(second?.x ?? NaN, 6)
-    // Holding the first note into the glide, the hand stays down.
     const held = partOf(
       choreograph([note(60, 0, 1, 'rh', { finger: 1 }), note(72, 1, 1, 'rh', { finger: 1 })]).rh,
     )
@@ -219,13 +207,11 @@ describe('handPose', () => {
   it('stands on the notes awaited and presses those the learner holds', () => {
     const awaiting = handPose(rh, 1 * BEAT, PER_SECOND)
     expect(awaiting.fingers[1]?.key).toBe(midi(62))
-    // The thumb just off C is still over it, held legato; the 5th, far from its G, over none.
     expect(awaiting.fingers[0]?.key).toBe(midi(60))
     expect(awaiting.fingers[4]?.key).toBeNull()
     const played = pressHeld(awaiting, new Set([midi(62), midi(70)]))
     expect(played.fingers[1]?.press).toBe(1)
     expect(played.keys.get(midi(62))).toBe(1)
-    // A key no finger stands on is the learner's own: no finger goes to it.
     expect(played.keys.has(midi(70))).toBe(false)
     expect(pressHeld(awaiting, new Set())).toBe(awaiting)
   })

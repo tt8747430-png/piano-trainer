@@ -11,18 +11,12 @@ import {
 } from '@/features/manage-own-lessons'
 import { resetSteps, restoreSteps } from '@/features/reset-progress'
 
-/** What a delete took, and the Undo that puts every piece back where it stood. */
 export interface DeletedOwn {
   readonly lessons: readonly DeletedLesson[]
   readonly courses: readonly DeletedCourse[]
   readonly undo: () => void
 }
 
-/**
- * Deletes the learner's lessons and courses at once (ADR 0053: a lesson goes with its progress; a
- * course's lessons stay). Each was taken from a list that shrank as the others went, so Undo puts
- * them back in the reverse order, each into the place it left.
- */
 export function deleteOwn(
   store: OwnLessonsStore,
   progress: ProgressStore,

@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play, level 2, lesson 3, «Размер 6/8 и 12/8»: what a meter says, the two compound meters, and the five ways in 6/8. */
 const sixEightAndTwelveEight: Lesson = {
   id: 'six-eight-and-twelve-eight',
   title: { en: '6/8 and 12/8', ru: 'Размеры 6/8 и 12/8' },

@@ -8,14 +8,8 @@ import {
 } from '@/shared/lib/music'
 import type { KeyMark, ShownKeys } from '@/shared/ui'
 
-/** The four voices of a chorale, from the bass up: bass, tenor, alto, soprano. */
 export const VOICES = ['B', 'T', 'A', 'S'] as const
 
-/**
- * A four-voice chord on the keys: each key its voice's letter, in its chord tone's colour, the bass
- * first. Where the chord before is given, each key a voice left keeps its letter, faint, so the
- * voices' moves show. A chord not of four keys names no voices.
- */
 export function satbShown(
   chord: Chord,
   keys: readonly Midi[],

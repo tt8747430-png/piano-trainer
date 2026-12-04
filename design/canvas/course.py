@@ -1,7 +1,4 @@
 import re
-# R48: a course (pages/course, the course editor): its page for a learner, the same page in an editor's Edit mode
-# (title and summary in place, Properties: Shelf, Level, Length; Lessons dragged, removed, "Or add one back", Add
-# lesson), its Settings page and Publish. Labels from learn.ts (course, own, edit.course, settings). Exec'd by build.py.
 CRS = {'t': 'Intro to Music Reading', 's': 'Learn to read notes, starting at the keyboard. You meet pitch and the octave, then the staff, the treble and bass clefs, ledger lines, and sharps, flats and naturals.',
        'lessons': [['Pitch and the piano', 'learned'], ['The staff', 'learned'], ['The treble clef', 'learned'], ['Notes above the treble staff', 'next'], ['The bass clef', ''], ['Notes below the bass staff', ''], ['Accidentals', 'unpub']],
        'songs': [['Yankee Doodle', 'Traditional · C major'], ['Oh! Susanna', 'Stephen Foster · C major']]}
@@ -30,10 +27,8 @@ COURSE_JS = js('const CR = ' + json.dumps(CRS, ensure_ascii=False) + ', CRPICS =
 COVER = (f'<div aria-hidden="true" style="flex: none; height: 132px; margin-bottom: 8px; border-radius: 14px; background: {SAGE}; position: relative; overflow: hidden">'
          f'<svg viewBox="0 0 400 132" preserveAspectRatio="xMidYMid slice" width="100%" height="100%"><g stroke="#9DBA92" stroke-width="1.6">' + ''.join(f'<line x1="0" x2="400" y1="{44 + i * 11}" y2="{44 + i * 11}"></line>' for i in range(5)) + '</g>'
          + ''.join(f'<ellipse cx="{70 + i * 46}" cy="{88 - (i % 4) * 5.5}" rx="7.5" ry="5.6" fill="#3F6B45" transform="rotate(-20 {70 + i * 46} {88 - (i % 4) * 5.5})"></ellipse><line x1="{77 + i * 46}" x2="{77 + i * 46}" y1="{86 - (i % 4) * 5.5}" y2="{52 - (i % 4) * 5.5}" stroke="#3F6B45" stroke-width="1.6"></line>' for i in range(7)) + '</svg></div>')
-# the course's facts are a line, not chips: a chip is a value you change in place (scan-first 4; loop round 63)
 FACTS = f'<p style="margin: 0; font-size: 14px; color: {SOFT}">Beginner · 2 songs · 7 weeks</p>'
 GRIPS = '<span role="button" aria-label="Move: {{l.t}}" style="flex: none; width: 44px; height: 44px; color: #685E56; display: flex; align-items: center; justify-content: center; cursor: grab">' + GRIP + '</span>'
-# canvas 164: a course's lessons are the line a level's are (one spine through the tiles, no card round them)
 LROWS = (f'<div style="position: relative; margin-top: -12px"><span aria-hidden="true" style="position: absolute; left: 21px; top: 32px; bottom: 32px; width: 2px; background: #B9CDB3"></span><sc-for list="{{{{lessons}}}}" as="l" hint-placeholder-count="8"><a href="Lesson.dc.html" style="position: relative; min-height: 68px; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 0; border-radius: 12px; color: {INK}; text-decoration: none">'
          f'<span style="flex: none; width: 44px; height: 44px; border-radius: 22px; background: {{{{l.tileBg}}}}; box-shadow: {{{{l.ring}}}}; color: #44684A; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center"><sc-if value="{{{{l.learned}}}}" hint-placeholder-val="{{{{false}}}}">{CHECKI}</sc-if><sc-if value="{{{{l.todo}}}}" hint-placeholder-val="{{{{true}}}}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 4px; background: {LINE}"></span></sc-if><sc-if value="{{{{l.next}}}}" hint-placeholder-val="{{{{false}}}}"><span style="color: {INK}; display: flex">{ICON(BOOKI, 20)}</span></sc-if></span>'
          f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{{{l.t}}}}</span><span style="font-size: 14px; color: {SOFT}">{{{{l.n}}}}<sc-if value="{{{{l.unpub}}}}" hint-placeholder-val="{{{{false}}}}"><sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}"><span style="color: #A8551F; font-weight: 600">Not published yet</span></sc-if></sc-if></span></span>'
@@ -46,28 +41,17 @@ SONGROWS = (f'<div style="border-radius: 14px; background: {SHEET}; box-shadow: 
             f'<span aria-hidden="true" style="flex: none; width: 40px; height: 40px; border-radius: 8px; background: {{{{g.pic}}}} center / cover; box-shadow: inset 0 0 0 1px rgba(51,41,33,.1)"></span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{{{g.t}}}}</span><span style="font-size: 14px; color: {SOFT}">{{{{g.d}}}}</span></span><span style="color: {SOFT}; display: flex">{CHEV_R}</span></a></sc-for></div>')
 def CBODY(lap):
     h1 = f'<h1 contenteditable="{{{{editing}}}}" style="margin: 0; font-family: {SERIF}; font-size: {36 if lap else 30}px; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; outline: none; text-wrap: balance">{{{{t}}}}</h1>'
-    # the course's name is the page's heading, under its cover, on a phone and a laptop alike, in both modes (a lesson's
-    # shape): Edit moves nothing
     head = (f'<div style="display: flex; flex-direction: column; gap: 8px">' + h1 +
             f'<p contenteditable="{{{{editing}}}}" style="margin: 0; font-size: 16px; line-height: 1.5; color: {SOFT}; outline: none">{{{{s}}}}</p>'
             f'{FACTS}</div>')
     go = (f'<sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}"><div style="display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; font-size: 14px; color: {SOFT}"><span>3 of 7 learned</span></div>{METER.replace("{{meter}}", "43%")}'
           f'<div style="display: flex; margin-top: 4px">{BTN("Continue: Notes above the treble staff", "", "Lesson.dc.html", "primary", 52)}</div></div></sc-if>')
-    # loop round 59: no About: what the course teaches is said once, in the summary under its name, as a level's goal
-    if lap:  # owner, 2026-11-17: "these empty spaces on the left under the sections should not be … the same for the
-        # courses and lessons": the course's head is a band across the top (cover, then its name, goal, progress and
-        # Continue), its lessons flow in two balanced columns under it and its songs in a row of three; no side
-        # column that runs out (lines.mjs: a bare band under a column)
+    if lap:
         lrows = (LROWS.replace('<span aria-hidden="true" style="position: absolute; left: 21px; top: 32px; bottom: 32px; width: 2px; background: #B9CDB3"></span>', '', 1)
                  .replace('<div style="position: relative; margin-top: -12px">', '<div style="margin-top: -12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(max(304px, calc((100% - 72px) / 4)), 1fr)); column-gap: 24px">', 1)
                  .replace('<a href="Lesson.dc.html" style="position: relative;', '<a href="Lesson.dc.html" style="break-inside: avoid; position: relative;', 1)
-                 # a row ends where its words end (owner, 2026-11-17, the rows marked: "why don't you flag such
-                 # things"): the title takes its own width, Next stands beside it, and the far chevron goes; the whole
-                 # row is the link, its hover the sign
                  .replace('<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{l.t}}</span>', '<span style="flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">{{l.t}}</span>', 1)
                  .replace(f'<sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}"><span style="color: {SOFT}; display: flex; padding-right: 4px">{CHEV_R}</span></sc-if>', '', 1))
-        # loop round 67: the songs stand bare on the lessons' grid, as the lessons do (one kind of list, one shape;
-        # a box round a homogeneous list is common region overused, NN/g)
         songs = (SONGROWS.replace(f'<div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden">', '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(max(304px, calc((100% - 72px) / 4)), 1fr)); column-gap: 24px">', 1)
                  .replace(f'padding: 8px 12px; box-shadow: inset 0 -1px 0 {FILL};', 'padding: 8px 0;', 1)
                  .replace('width: 40px; height: 40px; border-radius: 8px;', 'width: 44px; height: 44px; border-radius: 8px;', 1))
@@ -76,13 +60,12 @@ def CBODY(lap):
                 f'{H2("Lessons")}{lrows}{H2("Guided songs")}{songs}')
     return COVER + head + go + H2('Lessons') + LROWS + H2('Guided songs') + SONGROWS
 CBAR_R = IB('Settings', GEARI, 'openSettings') + TB('Edit', 'edit')
-CEDIT_R = IB('Settings', GEARI, 'openSettings') + EDITR()  # Edit becomes Done in its place
+CEDIT_R = IB('Settings', GEARI, 'openSettings') + EDITR()
 COURSEPIC = f'<span aria-hidden="true" style="flex: none; width: 64px; height: 64px; border-radius: 14px; background: {SAGE}; box-shadow: inset 0 0 0 1px rgba(51,41,33,.08); color: {INK}; display: flex; align-items: center; justify-content: center">{ICON(COURSEI, 26)}</span>'
 CSET = THINGSET(THINGHEAD(COURSEPIC, 'Intro to Music Reading', 'Course · 7 lessons · Beginner'),
                 THINGSEC(CAPS('The course'), GROUP(('link', 'Shelf', 'Beginner', 'LearnCoursesLaptop.dc.html'), bg=SHEET)), 'course')
 CNEW = (f'{NAMEFIELD('Lesson name')}'
         f'<div style="display: flex">{BTN("Create", "create", "", "primary", 50)}</div>')
-# its Settings a window over the course (THINGWIN), never a page of its own (owner, 2026-11-20)
 CPAGE = lambda lap: THINGWIN(lap, 'onPage', 'closePage', '{{pageT}}', '<sc-if value="{{isSet}}" hint-placeholder-val="{{true}}">' + (CSET) + '</sc-if>', shown='false')
 CASKS = (ASK('delOn', 'Delete Intro to Music Reading?', 'Learners lose it the next time the app starts, with its unpublished changes and every saved version.', 'Delete course', 'closeSheet'))
 cph = (f'<sc-if value="{{{{reading}}}}" hint-placeholder-val="{{{{true}}}}">{TOP("LearnCourses.dc.html", "", CBAR_R, "Back to Courses")}</sc-if><sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">{TOP("LearnCourses.dc.html", "", CEDIT_R, "Back to Courses")}</sc-if>'

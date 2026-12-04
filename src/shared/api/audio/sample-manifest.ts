@@ -1,25 +1,16 @@
 import { isRecord } from '@/shared/lib'
 
-/**
- * A recorded instrument's manifest (R29 SND, A27): `public/samples/<instrument>/manifest.json`, made by
- * its script under `scripts/samples/`. It names the set and its licence, the velocity layers from the
- * softest, and every file: a pitched instrument's by the key it was recorded on (`midi`, with the
- * cents its tuning is off by, `tune`), a kit's by the piece it is (`voice`).
- */
 export interface SampleLayer {
   readonly name: string
-  /** The velocity (0 to 1) this layer plays below; the loudest layer's is 1. */
   readonly upTo: number
 }
 
 export interface SampleFile {
-  /** The file's path inside the instrument's folder. */
   readonly file: string
   readonly midi?: number
   readonly voice?: string
   readonly layer: string
   readonly bytes: number
-  /** Cents to tune it by, where the recorded string was off (Salamander's retuned map). */
   readonly tune: number
 }
 
@@ -53,7 +44,6 @@ function fileOf(value: unknown, layers: ReadonlySet<string>): SampleFile | null 
   }
 }
 
-/** A manifest read from its JSON; null where it is not one, or one of its files is wrong. */
 export function parseManifest(value: unknown): SampleManifest | null {
   if (!isRecord(value)) return null
   const { instrument, set, licence, layers, samples } = value
@@ -68,7 +58,6 @@ export function parseManifest(value: unknown): SampleManifest | null {
   return { instrument, set, licence, layers: named, samples: files }
 }
 
-/** The layer a velocity (0 to 1) strikes: the first whose bound is above it, else the loudest. */
 export function layerFor(layers: readonly SampleLayer[], velocity: number): SampleLayer {
   const found = layers.find((layer) => velocity < layer.upTo) ?? layers.at(-1)
   if (!found) throw new Error('A manifest has at least one layer')

@@ -1,7 +1,6 @@
 import type { Lesson } from '@/entities/lesson'
 import { note } from '@/shared/lib/music'
 
-/** Where reading starts: high and low on the keys, the seven letters, and the octave. */
 const pitchAndThePiano: Lesson = {
   id: 'pitch-and-the-piano',
   title: { en: 'Pitch and the piano', ru: 'Высота звука и фортепиано' },

@@ -2,7 +2,6 @@ import type { LocaleResources } from '../../types'
 
 export const player: LocaleResources['player'] = {
   setup: 'Параметры',
-  // Свой вид прохода (доски проходов): где он сейчас, его плавающие действия и «Начать» в настройке.
   run: {
     chord: 'Аккорд {{at}} из {{of}}',
     key: 'Тональность {{at}} из {{of}}',
@@ -15,7 +14,6 @@ export const player: LocaleResources['player'] = {
   },
   more: 'Ещё',
   print: 'Печать',
-  // The menu beside the song's head in the Player's settings, named as the View menu is.
   songMenu: 'Песня',
   views: {
     title: 'Виды',
@@ -288,7 +286,6 @@ export const player: LocaleResources['player'] = {
     'minor-thirds': 'По малым терциям',
     'major-thirds': 'По большим терциям',
   },
-  /** Why a pattern or figure, or a view of the music (ADR 0108), is closed to the music. */
   needs: {
     tune: 'Нужен нотоносец мелодии',
     key: 'Нужна тональность',
@@ -346,10 +343,8 @@ export const player: LocaleResources['player'] = {
     range: 'Диапазон',
     rangeShown: 'Показаны клавиши: от {{from}} до {{to}}',
     ranges: { chord: 'По аккорду', two: '2 октавы', four: '4 октавы' },
-    // The Player's Range (its Piano sheet, the canvas's): the song's keys, or a keyboard's span.
     songRanges: { song: 'По песне', '61': '61 клавиша', '76': '76 клавиш', '88': '88 клавиш' },
     piano: 'Фортепиано',
-    // The band's Labels on a laptop (PlayerDesk's Piano keys popover): `keyboard.namedKeys`.
     named: { c: 'Только C', all: 'Все ноты', none: 'Нет' },
     labels: 'Подписи',
     label: {
@@ -495,7 +490,6 @@ export const player: LocaleResources['player'] = {
   finishedScore: 'Сыграно до конца · {{score}}%',
   newBest: 'Новый рекорд',
   bestScore: 'Рекорд {{score}}%',
-  // Сыграно: проход в режиме ожидания до конца песни (доска PlayerDone).
   done: {
     title: 'Сыграно',
     of: '{{hands}} · Ждать',

@@ -4,13 +4,11 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 import { LAPTOP } from '@/shared/lib'
 
-/** The acts on the bar, in order, as their rows name them. */
 const tiles = () =>
   within(screen.getByRole('list', { name: 'Selection toolbar' }))
     .getAllByRole('listitem')
     .map((row) => row.textContent)
 
-/** A laptop's screen, as `matchMedia` answers it. */
 const onLaptop = () =>
   vi.stubGlobal('matchMedia', (media: string) => ({
     media,
@@ -34,7 +32,6 @@ describe('Settings › Library › Selection toolbar (R29 B10, R32)', () => {
       await screen.findByRole('heading', { level: 1, name: 'Selection toolbar' }),
     ).toBeVisible()
     expect(tiles()).toEqual(['Move', 'Favourite', 'Archive'])
-    // The owner's bug: the page had no Back. A phone's goes up to Settings.
     await user.click(screen.getByRole('button', { name: 'Back' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/settings'))
   })

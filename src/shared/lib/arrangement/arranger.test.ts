@@ -29,7 +29,6 @@ describe('the band standing in for an arranger', () => {
       ['A', false, SECTION.main.A],
       ['A', true, SECTION.fill.B],
       ['B', false, SECTION.main.B],
-      // A section with no way set fills its last bar as the band always does.
       ['B', true, SECTION.main.B],
     ])
   })

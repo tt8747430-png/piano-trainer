@@ -4,10 +4,6 @@ import { setScoreView } from '@/features/set-preference'
 import { PartRow, PartRows } from './PartRows'
 import { ViewPart } from './ViewPart'
 
-/**
- * Diagrams' own options (ADR 0108), one card as the board's View panel draws it: the beat strip under
- * the chords, then the line sung under it, greyed where the music has no words (`noWords`, why).
- */
 export function DiagramsFields({ noWords }: { noWords?: string | undefined }) {
   const { t } = useTranslation('player')
   const store = useSettingsStoreApi()

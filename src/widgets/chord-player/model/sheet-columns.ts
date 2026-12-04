@@ -1,31 +1,21 @@
 import { symbolLetters } from '@/shared/ui'
 
-/** The least a chord's name is set in its tile, px: `chord-fit`'s floor, its raised part too. */
 const LEAST = 12
-/** The size a chart sets a name at where its tile has the room (`chord-fit`'s 21), px. */
 const AIM = 21
-/** A letter's width at a size of 1, the reckoning kept on the safe side. */
 const LETTER = 0.9
-/** The tiles' gap, px (`gap-2`). */
 const GAP = 8
 
-/** A tile as the sheet lays it: how many beats it spans, its name, and its inset either side. */
 export interface TileRoom {
   readonly beats: number
   readonly name: string
   readonly inset: number
 }
 
-/** The chart's rows: how many beats a row holds, and its columns' template. */
 export interface SheetLayout {
   readonly columns: number
   readonly template: string
 }
 
-/**
- * A name's width at `size`, as `chord-fit` sets it: the raised part at 0.6 of the line, never under
- * the 12 floor.
- */
 function nameWidth(name: string, size: number): number {
   const { line, raised } = symbolLetters(name)
   return Math.max(
@@ -34,10 +24,6 @@ function nameWidth(name: string, size: number): number {
   )
 }
 
-/**
- * Where each tile stands in rows of `columns` beats, as the grid places them: its first column and span,
- * each section starting a row of its own.
- */
 function placed(sections: readonly (readonly TileRoom[])[], columns: number) {
   return sections.flatMap((tiles) => {
     let at = 0
@@ -51,10 +37,6 @@ function placed(sections: readonly (readonly TileRoom[])[], columns: number) {
   })
 }
 
-/**
- * The columns' widths as the grid gives them across `width`: each column its least, the rest of the
- * row shared evenly by the columns its share is not below the least of (`minmax(least, 1fr)`).
- */
 function resolved(least: readonly number[], width: number): number[] {
   const free = width - (least.length - 1) * GAP
   const fixed = new Set<number>()
@@ -67,10 +49,8 @@ function resolved(least: readonly number[], width: number): number[] {
   }
 }
 
-/** How much wider one bar of a row may stand than another before the row is uneven: a half. */
 const EVEN = 1.5
 
-/** Whether a row's bars, `perBar` columns each, stand about as wide as each other: a bar's width is its time. */
 function barsEven(widths: readonly number[], perBar: number): boolean {
   const bars: number[] = []
   for (let from = 0; from < widths.length; from += perBar)
@@ -78,11 +58,6 @@ function barsEven(widths: readonly number[], perBar: number): boolean {
   return Math.max(...bars) <= Math.min(...bars) * EVEN
 }
 
-/**
- * Each beat column's least width, px, in rows of `columns` beats across `width`, or null where the row
- * cannot hold every name whole at `size`: a tile whose name does not fit the width the grid gives it
- * asks its columns for the room, again until every tile fits.
- */
 function leastWidths(
   sections: readonly (readonly TileRoom[])[],
   columns: number,
@@ -108,20 +83,6 @@ function leastWidths(
   return least
 }
 
-/**
- * The chart's rows (owner, 2026-11-28: "the chords are cropped … because not enough space"), one set of
- * columns for every section, so a bar line stands on one line down the whole chart, as iReal Pro's (at
- * 1710 Voi cânta's Verse and Chorus ended their first bars 12 apart, each section laid out alone):
- * - as many bars a row as `bars` allows, fewer where the row's `width` cannot hold every name whole;
- * - rows whose bars stand within a half of each other's width first, a bar being as wide as its beats
- *   (Musicca's box: at 852 four bars of Voi cânta stood 128 to 290 wide, two stand equal; at 1710 four
- *   stand 228 to 328): a short beat's name at the chart's size (`AIM`), in fewer bars a row where that
- *   needs it (down to two), else set smaller, to the floor (`LEAST`), as Chordify sets D♯maj⁷ (at 393 a
- *   2-beat C♯m⁷♭⁵/G♯ at the chart's size stood 166 beside a 4-beat C at 123, every section's bars uneven);
- * - only then rows that widen a bar further;
- * - each beat its share of the row, a column never narrower than the names over it need, so a long
- *   name on one beat (Cmaj⁷/E) is set whole and the beats beside it give it the room.
- */
 export function sheetLayout(
   sections: readonly (readonly TileRoom[])[],
   perBar: number,
@@ -131,9 +92,6 @@ export function sheetLayout(
   const counts: number[] = []
   for (let rowBars = Math.max(1, bars); rowBars >= 1; rowBars = Math.floor(rowBars / 2))
     counts.push(rowBars)
-  // Even bars first, as Musicca's and Chordify's grids keep them (a bar's width is its time): every name
-  // at the chart's size in rows of two bars or more, else a long name set smaller, down to the floor; only
-  // where even bars cannot hold every name whole does a long name widen its beats, then a bar a row.
   const atAim = counts.filter((rowBars) => rowBars >= 2 || counts.length === 1)
   const tries: (readonly [rowBars: number, size: number, even: boolean])[] = [
     ...atAim.map((rowBars) => [rowBars, AIM, true] as const),

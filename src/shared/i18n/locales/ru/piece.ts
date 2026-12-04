@@ -50,7 +50,6 @@ export const piece: LocaleResources['piece'] = {
       'Запись настроена на ля {{hz}} Гц, а не на стандартные 440 Гц. Настройте инструмент так же, чтобы играть с ней в лад.',
   },
   progression: 'Последовательность',
-  // Последовательности из библиотеки, которые использует песня, под её аккордами (ADR 0112).
   progressions: 'Последовательности',
   more: 'Ещё',
   practise: 'Играть',
@@ -111,7 +110,6 @@ export const piece: LocaleResources['piece'] = {
     part: 'Часть',
     partLabelled: 'Часть {{label}}',
   },
-  // A song's page in Edit (round 28): what it says of the song, written in place.
   song: 'Песня',
   removeCover: 'Удалить обложку',
   changeCover: 'Изменить обложку',

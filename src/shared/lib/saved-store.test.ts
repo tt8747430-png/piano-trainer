@@ -12,7 +12,6 @@ const KEY = 'pt-count'
 const read = (saved: unknown, current: Count): Count =>
   isRecord(saved) && typeof saved.count === 'number' ? { count: saved.count } : current
 
-/** Puts a save in storage, as an earlier session or another tab would have; returns its JSON. */
 function save(storage: Storage, state: unknown, version: number) {
   const json = JSON.stringify({ state, version })
   storage.setItem(KEY, json)
@@ -25,7 +24,6 @@ function counter(storage = createMemoryStorage(), signal?: AbortSignal) {
     { key: KEY, version: 2, initial: { count: 0 }, read },
     { storage, otherTabs, signal },
   )
-  /** Another tab saves `state` in `version`, and this tab hears of it. */
   const savedElsewhere = (state: unknown, version: number) =>
     otherTabs.dispatchEvent(
       new StorageEvent('storage', { key: KEY, newValue: save(storage, state, version) }),

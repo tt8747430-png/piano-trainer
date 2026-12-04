@@ -8,10 +8,6 @@ import {
 import { NameHeart } from '@/shared/ui'
 import { togglePracticeFavourite } from '../toggle-favourite'
 
-/**
- * The ♡ beside an exercise's, a progression's or a pattern's name (R30-4): pressed while it is a
- * favourite, its heart filled red; named by what a tap does.
- */
 export function PracticeFavouriteButton({ kind, id }: { kind: PracticeKind; id: string }) {
   const { t } = useTranslation('common')
   const store = usePracticeLibraryStoreApi()

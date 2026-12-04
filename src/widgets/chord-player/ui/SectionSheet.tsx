@@ -4,11 +4,6 @@ import { SECTION_KINDS, type SheetSection as Section } from '@/shared/lib/arrang
 import { MenuPicker, Sheet, SheetContent } from '@/shared/ui'
 import { POP, SheetAct, SheetCard, SheetRow } from './sheet-parts'
 
-/**
- * A section's sheet, opened from its name (canvas R77, `CP_SEC`): what its head cannot hold. One white
- * card, Section ⇕ (its name); Duplicate section under it. How often it plays, its variation and Delete
- * stand on the head alone, Loop on the bar's transport (one way to each act), the Genos marks on their chip.
- */
 export function SectionSheet({
   open,
   onOpenChange,
@@ -28,7 +23,6 @@ export function SectionSheet({
   const name = t(`chordPlayer.sections.${section.kind}`)
   return (
     <Sheet at={{ width: 'w-95', tall: 176 }} open={open} onOpenChange={onOpenChange}>
-      {/* On a phone on its side, the half away from the section's head, which starts each row. */}
       <SheetContent aside="end" title={name}>
         <div className="flex flex-col gap-4 lg:gap-3">
           <SheetCard>

@@ -1,9 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/**
- * Called to Play's lesson 10, with the pages the book prints round it: the song introductions and the
- * table of embellishments, and the songs to learn by their plan.
- */
 const artOfAccompaniment: Lesson = {
   id: 'art-of-accompaniment',
   title: { en: 'The art of accompaniment', ru: 'Искусство аккомпанемента' },

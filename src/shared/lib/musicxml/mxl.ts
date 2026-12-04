@@ -1,9 +1,5 @@
-// A compressed MusicXML file (.mxl): a ZIP archive whose META-INF/container.xml names the score in
-// it. Read with the platform's own inflater (DecompressionStream), no package.
-
 import { childAt, childrenOf, parseXml, XmlError } from './xml'
 
-/** A ZIP archive that is no compressed MusicXML, or is broken. */
 export class MxlError extends Error {
   override readonly name = 'MxlError'
 }
@@ -14,7 +10,6 @@ const END_OF_DIRECTORY = 0x06054b50
 const STORED = 0
 const DEFLATED = 8
 
-/** Whether bytes begin as a ZIP archive does. */
 export const isZip = (bytes: Uint8Array): boolean =>
   bytes.length >= 4 &&
   new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true) === LOCAL_FILE
@@ -26,7 +21,6 @@ interface Entry {
   readonly local: number
 }
 
-/** The archive's files, from its central directory. */
 function entriesOf(bytes: Uint8Array): Entry[] {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   let end = -1
@@ -58,13 +52,11 @@ function entriesOf(bytes: Uint8Array): Entry[] {
   return entries
 }
 
-/** A file's bytes, inflated where they are compressed: an MxlError where they are cut short or garbled. */
 async function contentOf(bytes: Uint8Array, entry: Entry): Promise<Uint8Array> {
   try {
     return await inflatedOf(bytes, entry)
   } catch (error) {
     if (error instanceof MxlError) throw error
-    // A header past the archive's end (RangeError), or data that does not inflate (TypeError).
     throw new MxlError('Broken ZIP data', { cause: error })
   }
 }
@@ -84,10 +76,6 @@ async function inflatedOf(bytes: Uint8Array, entry: Entry): Promise<Uint8Array> 
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
-/**
- * The MusicXML a compressed file holds: the score its container names (its first rootfile), else the
- * one .musicxml or .xml file outside META-INF.
- */
 export async function unzipMusicXml(bytes: Uint8Array): Promise<string> {
   const entries = entriesOf(bytes)
   const decoder = new TextDecoder()
@@ -112,7 +100,6 @@ export async function unzipMusicXml(bytes: Uint8Array): Promise<string> {
   return decoder.decode(await contentOf(bytes, score))
 }
 
-/** CRC-32 (IEEE), the checksum a ZIP entry carries. */
 const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
   let c = n
   for (let k = 0; k < 8; k += 1) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1
@@ -129,11 +116,6 @@ const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
 <container><rootfiles><rootfile full-path="${SCORE_PATH}" media-type="application/vnd.recordare.musicxml+xml"/></rootfiles></container>
 `
 
-/**
- * A compressed MusicXML file (.mxl) of a score's text (R29 A29): a ZIP of `mimetype`,
- * `META-INF/container.xml` naming the score, and the score, each stored as it is (a song's text is
- * small; every reader takes stored entries).
- */
 export function writeMxl(xml: string): Uint8Array<ArrayBuffer> {
   const encoder = new TextEncoder()
   const files = [

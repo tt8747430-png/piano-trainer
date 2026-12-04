@@ -2,12 +2,6 @@ import { cn } from '@/shared/lib'
 import { useDisabledReason } from './disabled-reason'
 import { ROW_CLASS } from './row-class'
 
-/**
- * A row that does something (R24), as iOS's "Sign Out" and Settings' "Sync now" read: its label in
- * the link's accent (`danger`: the destructive red), no tile and no chevron, its status at its right
- * edge where it has one ("Synced 2 min ago"). Greyed (`disabled`), it says why (`reason`): the
- * browser's tooltip, and to a screen reader. A destructive one (`DangerRow`) stands last and alone.
- */
 export function ActionRow({
   title,
   status,
@@ -17,7 +11,6 @@ export function ActionRow({
   danger = false,
 }: {
   title: string
-  /** Where the act stands, at the row's end. */
   status?: string | undefined
   onClick: () => void
   disabled?: boolean

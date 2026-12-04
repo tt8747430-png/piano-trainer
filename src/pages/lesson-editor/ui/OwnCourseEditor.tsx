@@ -27,7 +27,6 @@ import {
 } from '@/widgets/content-editor'
 import { CourseParts } from './CourseParts'
 
-/** Every lesson of the levels, in their order, with the level each is in. */
 const levelLessons = (locale: Locale) =>
   allJourneys().flatMap((journey) =>
     journey.chapters.flatMap((chapter) =>
@@ -46,7 +45,6 @@ const levelLessons = (locale: Locale) =>
     ),
   )
 
-/** Its cover, chosen in place: its picture on its paint, opening the folders' choice of both. */
 function CoverChoice({
   course,
   onChange,
@@ -84,13 +82,6 @@ function CoverChoice({
   )
 }
 
-/**
- * The learner's own course in the course editor (R30-5): the same document as an editor's course,
- * with its own parts: its title and line written in place, its Cover, and its lessons dragged into
- * order. Add lesson finds one of the learner's or one of the levels' (added by reference: it stays
- * the app's, its progress its own wherever it is read), or makes a new lesson of the learner's and
- * opens it. Each change is kept on the device once the editor rests; Done keeps what waits.
- */
 export function OwnCourseEditor({
   course,
   back,
@@ -159,7 +150,6 @@ export function OwnCourseEditor({
       items: level.filter((each) => !value.lessons.includes(each.key)),
     },
   ]
-  // A new lesson of the learner's, listed last and kept now, then opened in the lesson editor.
   const create = async (name: string) => {
     const id = createOwnLesson(store, name)
     if (!id) return false

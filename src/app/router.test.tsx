@@ -10,11 +10,8 @@ import { testContext, testRouter } from '@/app/testing/test-context'
 import { heardUntil, untilTestEnds } from '@/shared/test/listeners'
 import { renderApp } from './testing/render-app'
 
-// The storage is chosen once a page, and a file before this one in its worker may have chosen it:
-// this file loads the app's modules afresh, as a page would.
 vi.hoisted(() => vi.resetModules())
 
-// Fresh modules give this file its own service-worker stub, which the setup's reset never reaches.
 beforeEach(() => void stubServiceWorker({ waiting: false }))
 
 const ROUTES = [
@@ -88,8 +85,6 @@ describe('routes', () => {
     '/practice/quiz/nothing',
     '/practice/progressions/flow',
     '/practice/tensions',
-    // Where a page or a tool's page was before ADR 0052: no redirect, the address
-    // is not there.
     '/practice/free-play',
     '/practice/passing-chords',
     '/practice/reharmonise',
@@ -97,7 +92,6 @@ describe('routes', () => {
     '/practice/chords/find',
     '/practice/progressions/passing',
     '/learn/fundamentals',
-    // Where a course and a lesson were before ADR 0053.
     '/learn/gorshkov',
     '/learn/lessons/triads',
     '/practice/trainers/build-chord',
@@ -109,8 +103,6 @@ describe('routes', () => {
   })
 
   it('keeps every screen a lazy route component, so it loads on demand', async () => {
-    // The route tree is module state and a loaded lazy component drops `preload`: only a fresh
-    // module shows screens nothing has loaded yet.
     vi.resetModules()
     const fresh = await import('./router')
     const router = heardUntil(untilTestEnds(), () =>
@@ -176,13 +168,11 @@ describe('the app shell', () => {
     await renderApp('/songs')
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
     const links = within(nav).getAllByRole('link')
-    // A phone's bar: the four places; Search and Settings are the sidebar's, on a laptop.
     expect(links.map((link) => link.textContent)).toEqual(['Learn', 'Songs', 'Practice', 'Profile'])
     expect(within(nav).getByRole('link', { name: 'Songs' })).toHaveAttribute('aria-current', 'page')
   })
 
   it.each([
-    // Learn's own tabs live in its search: switching them keeps Learn current (A7).
     ['/?view=courses', 'Learn'],
     ['/?view=lessons', 'Learn'],
     ['/practice/scales', 'Practice'],
@@ -422,7 +412,6 @@ describe('the learner’s pieces', () => {
     tempo: 90,
     pattern: 'r1',
     sections: [{ kind: 'verse', lines: ['G C D G'] }],
-    // When it came into the library: an own song is kept only with it.
     added: '2026-11-01T10:00:00Z',
   }
 

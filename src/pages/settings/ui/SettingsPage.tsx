@@ -4,10 +4,6 @@ import { useMediaQuery, WIDE } from '@/shared/lib'
 import { BackButton, ScreenHeader } from '@/shared/ui'
 import { SettingsList } from '@/widgets/settings-screen'
 
-/**
- * Settings (R20): on a phone its list alone, one column, Back to the Profile; on a laptop the list
- * beside its first page, General, opened in its place.
- */
 export function SettingsPage() {
   const { t } = useTranslation('settings')
   const wide = useMediaQuery(WIDE)

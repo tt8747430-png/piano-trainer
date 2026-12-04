@@ -13,7 +13,6 @@ import { createFakeErrorReporter } from '@/shared/api/errors'
 import { ErrorReportsProvider } from '@/shared/lib/error-reports'
 import { RouteError } from './RouteError'
 
-/** Path, and a full-screen screen that throws as it renders, under the app's error screen. */
 function renderThrowing(initialEntries: string[], reload = vi.fn()) {
   const errors = createFakeErrorReporter()
   const rootRoute = createRootRoute()
@@ -34,7 +33,6 @@ function renderThrowing(initialEntries: string[], reload = vi.fn()) {
     history: createMemoryHistory({ initialEntries }),
     defaultErrorComponent: ({ error }) => <RouteError error={error} reload={reload} />,
   })
-  // React reports the error it caught; the test throws it on purpose.
   vi.spyOn(console, 'error').mockImplementation(() => undefined)
   render(
     <ErrorReportsProvider reporter={errors}>

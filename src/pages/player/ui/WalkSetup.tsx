@@ -7,7 +7,6 @@ import { PlayingSection } from '@/widgets/practice-player'
 import type { WalkChange } from '../model/walk-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
 
-/** The walk's Setup, over the run as it opens (the run boards' `PVSET`): its root and its chord size. */
 export function WalkSetup({
   choice,
   onChange,
@@ -35,7 +34,6 @@ export function WalkSetup({
   )
 }
 
-/** The walk's gear: its pattern and figures, and how it plays. */
 export function WalkSettings({
   choice,
   swing,

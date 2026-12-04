@@ -1,11 +1,6 @@
 import * as P from './PagePictures'
 import type { PagePicture } from './PagePictures'
 
-/**
- * The pictures Practice's rows and cards wear (the canvas's `pic`): each page shows what it holds,
- * the keys of a chord, a scale on a staff, a leap, the numerals, a bass pattern, a drill, swung
- * eighths, a chord sheet, the tools' faces.
- */
 export const PAGE_PICTURES = {
   keys: P.KeysPicture,
   staff: P.StaffPicture,

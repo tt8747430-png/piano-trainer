@@ -31,7 +31,6 @@ describe('recordingPlay', () => {
   })
 
   it('plays from the pass’s first tick at the pass’s tempo', () => {
-    // Four beats in at 72 is 3⅓ seconds into the recording; at 36 it plays at half speed.
     const play = recordingPlay(
       { recording: VOCAL, semitones: 0 },
       pass({ fromTick: 4 * B, tempo: 36, end: 80 }),
@@ -43,7 +42,6 @@ describe('recordingPlay', () => {
   })
 
   it('plays what leads into the pass during its count-in: the voice’s pickup', () => {
-    // A bar's count-in at 72 is 3⅓ seconds: the recording starts that much earlier in the file.
     const play = recordingPlay(
       { recording: { ...VOCAL, start: 3.53 }, semitones: 0 },
       pass({ musicStart: 10 / 3 }),

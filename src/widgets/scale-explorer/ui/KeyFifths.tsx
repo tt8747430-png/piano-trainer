@@ -16,18 +16,11 @@ import {
   type ScaleKind,
 } from '@/shared/lib/music'
 
-/** A signature as the circle prints it at its key: 2♯, 3♭, nothing for none. */
 const signatureMark = (key: Key) => {
   const count = keySignature(key)
   return count === 0 ? '' : `${Math.abs(count)}${count > 0 ? '♯' : '♭'}`
 }
 
-/**
- * The key's place on the circle of fifths (the Scales board's KEYG60), as the circle draws it: its
- * slice, IV · I · V, each major over its relative minor, the scale's own lit in honey's wash; a tap
- * shows that key's scale in place (a minor in the minor the page is on). Its heading opens the Circle
- * of fifths on the key.
- */
 export function KeyFifths({ value, kind }: { value: Key; kind: ScaleKind }) {
   const { t } = useTranslation('practice')
   const keyName = useKeyName()
@@ -66,7 +59,6 @@ export function KeyFifths({ value, kind }: { value: Key; kind: ScaleKind }) {
   }
   return (
     <section className="flex flex-col gap-2">
-      {/* Its 44 reaches up, ending on the card's edge 8 under the words, so no tap lands on two things. */}
       <Link
         to="/practice/circle-of-fifths"
         search={{ key: keyParam(value) }}

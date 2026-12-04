@@ -72,7 +72,6 @@ export const practice: LocaleResources['practice'] = {
       remove: 'Убрать {{chord}}',
       removed: '{{chord}} убран',
     },
-    // Play's menu on the Chords page (R42): the chord's notes together, or one after another.
     playAs: {
       label: 'Как играть',
       block: 'Аккордом',
@@ -197,12 +196,10 @@ export const practice: LocaleResources['practice'] = {
     settings: 'Настройки интервалов',
     from: 'От ноты',
     soundsLike: 'Звучит как',
-    // Составной интервал звучит как простой, октавой шире.
     octaveWider: 'Как {{name}}, только октавой шире',
     twoOctaves: 'Тот же звук через две октавы',
     inverts: 'Обращается в',
     chosen: 'Интервал',
-    // Две группы интервалов над плитками (intervals.py, GRID61).
     group: { simple: 'Простые', compound: 'Составные' },
     written: 'Интервал на нотном стане',
     playAs: 'Играть',
@@ -251,7 +248,6 @@ export const practice: LocaleResources['practice'] = {
   },
   progressions: {
     settings: 'Настройки прогрессий',
-    // A progression's page (canvas 177): its bar's title and Play's menu.
     title: 'Последовательность',
     plays: 'Что играть',
     chords: 'Аккорды',
@@ -283,7 +279,6 @@ export const practice: LocaleResources['practice'] = {
     minorLine: 'Эти ступени — минорной тональности.',
     playIn: 'Сыграть в тональности {{key}}',
     practiseRows: 'Отработать в плеере',
-    // The first Practise row: the progression in the key shown, round and round (the board's walks).
     inKeyRow: 'В тональности {{key}}',
     roundAndRound: '{{chords}}, по кругу',
     inChordPlayer: 'Открыть в плеере аккордов',
@@ -328,7 +323,6 @@ export const practice: LocaleResources['practice'] = {
       v: 'Побочные доминанты',
       'ii-v': 'ii–V',
     },
-    // Песни, в которых звучит последовательность, каждая открывает плеер на своих тактах (ADR 0112).
     songs: {
       title: 'Песни с этой последовательностью',
       all_one: 'Показать все {{count}} песню',
@@ -382,7 +376,6 @@ export const practice: LocaleResources['practice'] = {
     },
   },
   scaleStaff: {
-    // Scale settings' On the staff row while nothing is written besides the labels.
     none: 'Выкл.',
     characteristic: 'Характерная',
     group: 'На нотоносце',
@@ -409,7 +402,6 @@ export const practice: LocaleResources['practice'] = {
       minor7: 'Ля минорный септаккорд',
       dominant7: 'Ре доминантсептаккорд',
     },
-    // The line under the name (canvas 181): "C major 7th, 1st inversion · Imaj7 in C major".
     named: '{{quality}} от {{root}}',
     numeralPicker: '{{numeral}} в',
     spelledIn: 'Запись в тональности',
@@ -430,7 +422,6 @@ export const practice: LocaleResources['practice'] = {
     clearShort: 'Сбросить',
     openShort: 'Аккорды',
     notes: 'Ноты аккорда',
-    // A note's tile names its part of the chord as a pianist does (canvas 181): root, 3rd, 5th, 7th.
     tone: {
       root: 'прима',
       '2': 'секунда',
@@ -554,13 +545,11 @@ export const practice: LocaleResources['practice'] = {
     },
   },
   exercisePage: {
-    // Under its card's staff: the bars written of the whole.
     bars: 'Такты 1–{{last}} из {{count}}',
     title: 'Упражнение',
     number: 'Номер',
     previous: 'Предыдущее',
     next: 'Следующее',
-    // The floating bar's other way in (its board): the exercise played to you, in Listen mode.
     listen: 'Слушать',
     target: 'Целевой темп',
     noTarget: 'Нет',
@@ -596,7 +585,6 @@ export const practice: LocaleResources['practice'] = {
     count_other: '{{count}} упражнения',
   },
   library: {
-    // New, on a phone's dial and a laptop's bar (canvas 169).
     new: 'Создать',
     edit: {
       rename: 'Переименовать…',
@@ -843,7 +831,6 @@ export const practice: LocaleResources['practice'] = {
     },
     style: 'Стиль',
     laidOut: 'Переписано в размере {{meter}}',
-    // A style's feel after its name where it swings (Gospel 2, Swing 1).
     swing: 'свинг',
     families: {
       pop: 'Поп',
@@ -907,7 +894,6 @@ export const practice: LocaleResources['practice'] = {
       discarded: 'Черновик удалён',
     },
     playback: { key: 'Тональность', plays: 'Повторы', untilStop: 'До остановки' },
-    // R77: полоса, панель и ☰ телефона (как во Flat и в плеере).
     rail: {
       chords: 'Аккорды',
       styles: 'Стили',
@@ -956,7 +942,6 @@ export const practice: LocaleResources['practice'] = {
       intoLabel: 'Переход к следующему разделу',
       strip: '{{device}}: управление стилем',
       stopped: '{{device}} · стоит',
-      // Без подключённого аранжировщика его заменяет оркестр приложения.
       alone: {
         noDevice: 'Genos не найден. Разделы стиля играет оркестр приложения.',
         denied: 'Доступ к MIDI запрещён. Разделы стиля играет оркестр приложения.',
@@ -1052,7 +1037,6 @@ export const practice: LocaleResources['practice'] = {
       voicing: 'Голосоведение',
       voicings: { led: 'Плавное', block: 'Блоками' },
       relaid: 'Переписано в размере {{meter}}',
-      // MIDI's page and popover: how to connect a keyboard while none is (the board's MIDI77).
       follow: 'Следовать за MIDI-аранжировщиком',
     },
   },

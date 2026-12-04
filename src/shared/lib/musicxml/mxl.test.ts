@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { isZip, MxlError, unzipMusicXml, writeMxl } from './mxl'
 
-/** A ZIP archive of files, each deflated or stored (no CRC: the reader does not check one). */
 async function zip(
   files: { name: string; text: string; deflate?: boolean }[],
 ): Promise<Uint8Array> {
@@ -55,11 +54,9 @@ describe('unzipMusicXml', () => {
 
   it('refuses an archive whose score is cut short or garbled, as a broken one', async () => {
     const bytes = await zip([{ name: 'song.xml', text: '<score-partwise/>', deflate: true }])
-    // The deflated data's first byte, after the 30-byte local header and the name: a block of no type.
     bytes[30 + 'song.xml'.length] = 0xff
     await expect(unzipMusicXml(bytes)).rejects.toThrow(MxlError)
     const cut = await zip([{ name: 'song.xml', text: '<score-partwise/>' }])
-    // The directory points its file past the archive's end.
     const directory = cut.length - 22 - 46 - 'song.xml'.length
     cut[directory + 42] = 0xf0
     await expect(unzipMusicXml(cut)).rejects.toThrow(MxlError)

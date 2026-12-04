@@ -88,7 +88,6 @@ describe('chartSections', () => {
       ],
     }
     const played = arrange(repeated, { tonic: note('C'), pattern: BLOCK, unfold: true })
-    // Played C F C F G.
     expect(played.bars).toHaveLength(5)
     expect(chartSections(played)).toEqual([[[0, 1], [2]]])
     expect(chartBar(played, 2)).toEqual({

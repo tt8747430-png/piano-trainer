@@ -14,7 +14,6 @@ import {
 import { Kbd, KbdGroup } from '@/shared/ui/primitives/kbd'
 import { OpenShortcutsContext } from './open-shortcuts'
 
-/** The shortcuts on screen, group by group: a name, then its keycaps. */
 function ShortcutsList() {
   const groups = useListedShortcuts()
   return (
@@ -30,7 +29,6 @@ function ShortcutsList() {
               <span>{row.label}</span>
               <KbdGroup className="shrink-0">
                 {row.keys.map((key, index) => (
-                  // A row's caps never reorder, and two may be the same.
                   <Kbd key={`${index}:${key}`} className="h-7 min-w-7 px-2 text-sm">
                     {key}
                   </Kbd>
@@ -44,25 +42,14 @@ function ShortcutsList() {
   )
 }
 
-/** More rows than two columns hold at a glance take three (the Player's board, 840 wide). */
 const THREE_COLUMNS = 8
 
-/**
- * Three columns where the groups fill them (the Player's and the editor's boards); a group holding more
- * than half the rows keeps a column to itself and the rest share the second, so two (the Chord player's
- * board, 640): a third column would stand bare.
- */
 function takesThree(groups: readonly { readonly rows: readonly unknown[] }[]): boolean {
   const rows = groups.reduce((sum, group) => sum + group.rows.length, 0)
   const most = Math.max(0, ...groups.map((group) => group.rows.length))
   return rows > THREE_COLUMNS && groups.length >= 3 && most * 2 <= rows
 }
 
-/**
- * On a laptop, the boards' Shortcuts card (KEYSCARD_F, Flat's shortcut sheet): centred 120 from the
- * top over the one scrim, its title and Close in a 64 head over a hairline, the groups in two columns
- * (640) or three (840), each row 40 tall with its keys in soft ink at its end.
- */
 function ShortcutsCard({
   open,
   onOpenChange,
@@ -125,10 +112,6 @@ function ShortcutsCard({
   )
 }
 
-/**
- * The shortcuts' sheet over the app: `?` opens it anywhere, and `ShortcutsButton` for a hand on the
- * pointer. It lists what the screen binds first, then the piano's keys, then the app's.
- */
 export function ShortcutsHelp({ children }: { children: ReactNode }) {
   const { t } = useTranslation('common')
   const [open, setOpen] = useState(false)

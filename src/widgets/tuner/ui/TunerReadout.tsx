@@ -7,12 +7,9 @@ import { cn } from '@/shared/lib'
 import { centsOff, detectPitch, nearestNote } from '@/shared/lib/music'
 import { Said } from '@/shared/ui'
 
-/** Each key's name, sharps for the black keys, as a tuner reads them. */
 const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'] as const
 
-/** How often the tuner listens, in ms. */
 const EVERY_MS = 100
-/** A pitch within this many cents reads as in tune. */
 const IN_TUNE = 5
 
 type Heard =
@@ -25,7 +22,6 @@ type Heard =
       readonly cents: number
     }
 
-/** The gauge's ticks, every 5 cents from −50 to +50 over 120°, the 25s longer. */
 const TICKS = Array.from({ length: 21 }, (_, place) => {
   const cents = -50 + place * 5
   const angle = (cents / 50) * 60 * (Math.PI / 180)
@@ -35,24 +31,14 @@ const TICKS = Array.from({ length: 21 }, (_, place) => {
   return `M${at(from)}L${at(134)}`
 })
 
-/**
- * The Tuner's face (canvas 180), its page's readout, listening while it is open, as the board's
- * `NOTE` and `GAUGE`: the note heard large with its octave lowered, how far it is in words (In tune in
- * grass, else so many cents flat or sharp) and its frequency; under it the needle on an arc ±50 cents
- * with the in-tune band, read against the A4 the Tuner keeps. While nothing is heard the note is a
- * faint dash, the word Listening and the needle at rest, "Play or sing a note" under the arc; where the
- * microphone is refused or missing, the kit's empty state, No microphone with Try again, in its place.
- */
 export function TunerReadout({
   microphone = openBrowserMicrophone,
 }: {
-  /** Where its sound comes from: the browser's microphone, or a test's. */
   microphone?: OpenMicrophone
 }) {
   const { t } = useTranslation('player')
   const { a4 } = useSettings(selectTuner)
   const [heard, setHeard] = useState<Heard>({ kind: 'listening' })
-  // Each Try again asks for the microphone afresh.
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     let closed = false
@@ -86,12 +72,10 @@ export function TunerReadout({
   const cents = pitch ? Math.max(-50, Math.min(50, pitch.cents)) : 0
   const off = pitch ? Math.round(pitch.cents) : 0
   const tuned = pitch !== null && Math.abs(pitch.cents) <= IN_TUNE
-  // At rest, a faint dash with no octave, as the board's quiet state.
   const name = pitch ? NAMES[((pitch.key % 12) + 12) % 12] : '–'
   const octave = pitch ? Math.floor(pitch.key / 12) - 1 : 4
   if (heard.kind === 'denied')
     return (
-      // 40 around it on a laptop, as the board's (the kit's empty state stands 56).
       <div role="alert" data-fill className="flex w-full flex-1 flex-col justify-center lg:-my-4">
         <Said
           icon={MicOff}
@@ -119,7 +103,6 @@ export function TunerReadout({
           )}
         >
           {name}
-          {/* The browser's own subscript, lowered as the board's, not the reset's. */}
           <sub
             className={cn(
               'static align-sub text-[0.333em] leading-none font-semibold',
@@ -143,7 +126,6 @@ export function TunerReadout({
                 ? t('tuner.flat', { count: -off })
                 : t('tuner.sharp', { count: off })}
         </p>
-        {/* Kept while nothing is heard, so the gauge never jumps when a note comes. */}
         <p
           className={cn(
             'text-subhead/[normal] text-muted-foreground tabular-nums',
@@ -198,7 +180,6 @@ export function TunerReadout({
           +50
         </text>
       </svg>
-      {/* Kept while a note is heard, so nothing below the arc moves. */}
       <p className={cn('text-subhead/[normal] text-muted-foreground', pitch && 'invisible')}>
         {t('tuner.listening')}
       </p>

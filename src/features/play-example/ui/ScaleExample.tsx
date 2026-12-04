@@ -8,14 +8,8 @@ import { usePlayback } from '@/shared/lib/services'
 import { PlayButton } from '@/shared/ui'
 import { scaleExample } from '../model/scale-example'
 
-/** The tempo a lesson's scale runs at, in quarter notes. */
 const RUN_TEMPO = 96
 
-/**
- * A scale in a lesson (the Lesson boards' example): its name 17 bold on a 44 row with Play at its
- * end, and its own keys under it, each note named and the tonic in its own colour, as the Scales
- * page draws a scale. Play runs it up and back.
- */
 export function ScaleExample({ root, kind }: { root: NoteParam; kind: ScaleKind }) {
   const { t } = useTranslation('music')
   const scaleName = useScaleName()

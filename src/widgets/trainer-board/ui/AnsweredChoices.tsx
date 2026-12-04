@@ -4,17 +4,12 @@ import { cn } from '@/shared/lib'
 
 type Mark = 'answer' | 'chosen' | 'other'
 
-/** Each option's line and ink once answered: the answer in the learned green, a wrong pick in red. */
 const MARK: Record<Mark, string> = {
   answer: 'border-learned text-foreground',
   chosen: 'border-destructive text-destructive',
   other: 'border-input text-muted-foreground',
 }
 
-/**
- * A choice round's answers once one is chosen, where the buttons stood: the answer ticked and a wrong
- * pick crossed, so the learner sees both beside the rest; for a screen reader each says which it is.
- */
 export function AnsweredChoices({
   choices,
   answer,
@@ -22,7 +17,6 @@ export function AnsweredChoices({
 }: {
   choices: readonly { value: string; label: string }[]
   answer: string
-  /** The option chosen; none where the answer was shown unanswered (its time ran out). */
   chosen: string | null
 }) {
   const { t } = useTranslation('quiz')

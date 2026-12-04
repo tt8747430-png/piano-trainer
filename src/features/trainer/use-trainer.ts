@@ -25,43 +25,31 @@ import {
   type RunSummary,
 } from './run'
 
-/** How long a right answer stays before auto-next moves on. */
 export const AUTO_NEXT_MS = 900
 
-/** A trainer's run as a screen drives it: the round, the run, and what the learner can do. */
 export interface TrainerRun {
   readonly round: RoundState
   readonly run: RunState
-  /** The round being asked, from 1. */
   readonly number: number
-  /** How the run went, once its last round is behind it or the learner stopped; else null. */
   readonly summary: RunSummary | null
   toggleKey(key: Midi): void
   pressKey(key: Midi): void
   clear(): void
   check(): void
   choose(option: string): void
-  /** Turns a card over; on any other round, shows the answer unanswered (counted wrong). */
   reveal(): void
-  /** The next round; after the last, the summary. */
   next(): void
-  /** Ends the run here, its rounds answered so far its summary. */
   stop(): void
-  /** A new run of the same rounds. */
   again(): void
-  /** A new run of the rounds this one missed, alone, in their order (Review the missed ones). */
   review(): void
-  /** An ear round's "Play again": sounds it, or stops it while it sounds. */
   hear(): void
   readonly hearing: boolean
 }
 
 export interface TrainerOptions {
   readonly rounds: number
-  /** Where the run's record is kept; none (the Check) keeps none. */
   readonly runKey?: RunKey
   readonly autoNext?: boolean
-  /** Each round's time in seconds, after which its answer is shown; none, no limit. */
   readonly limit?: number
   readonly random?: () => number
   readonly now?: () => number
@@ -69,13 +57,6 @@ export interface TrainerOptions {
 
 const clock = () => performance.now()
 
-/**
- * Drives a run of rounds drawn from `asks`: records each answer on a rated skill once as evidence,
- * sounds an ear round as it is shown and every answer once given, moves on by itself after a right
- * answer with auto-next (a card once turned), shows the answer once a round's time limit runs out,
- * and keeps the run's record once it is summed up; a run of cards keeps none, as a card is never
- * right or wrong. A new `asks` needs a new `key` on the caller.
- */
 export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
   const random = options.random ?? Math.random
   const now = options.now ?? clock
@@ -88,17 +69,14 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
   const [run, setRun] = useState<RunState>(() => startRun(options.rounds, now()))
   const [summed, setSummed] = useState(false)
   const current = useRef({ round, run })
-  // A review's rounds, asked in turn in place of drawing them; none while a run draws its own.
   const reviewing = useRef<readonly Question[] | null>(null)
   const { question, result } = round
 
-  // An ear round is asked by ear: it sounds when it is shown, its button Stop while it does.
   const { start } = playback
   useEffect(() => {
     if (heardFirst(question)) start('round', roundSounds(question))
   }, [question, start])
 
-  // Leaving the run silences it.
   useEffect(() => () => audio.stop(), [audio])
 
   const commit = (next: { round: RoundState; run: RunState }) => {
@@ -122,7 +100,6 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     if (!answered) return
     const answeredAt = new Date()
     recordDay(store, answeredAt)
-    // The time practised (B1): each answer, and the thinking up to it.
     practiceClock.touch()
     const answer = answerOf(after)
     if (answer) recordAnswer(store, answer, answeredAt)
@@ -156,7 +133,6 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     commit({ round: startRound(question), run: runShown(going, now()) })
   }
 
-  // Auto-next: a right answer moves on after a moment; a wrong one waits to be read.
   const moveOn = useEffectEvent(next)
   const autoNext = options.autoNext === true && result?.correct === true && !summed
   useEffect(() => {
@@ -165,7 +141,6 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     return () => clearTimeout(timer)
   }, [autoNext, round])
 
-  // A time limit: a round still unanswered when it runs out shows its answer.
   const timeUp = useEffectEvent(() => send({ type: 'reveal' }))
   const limitMs = (options.limit ?? 0) * 1000
   const waiting = limitMs > 0 && result === null && !summed

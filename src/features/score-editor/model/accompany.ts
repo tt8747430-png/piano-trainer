@@ -5,11 +5,9 @@ import type { Tick } from '@/shared/lib/music'
 import { playedNote, writeDraft, type Draft, type DraftNote } from './draft'
 import { barsOf } from './timeline'
 
-/** Where the accompaniment is written (R74, Notation's Accompaniment): a bar, its phrase, the whole song. */
 export const ACCOMPANY_SCOPES = ['bar', 'phrase', 'song'] as const
 export type AccompanyScope = (typeof ACCOMPANY_SCOPES)[number]
 
-/** The bars a scope holds around the bar at `index`: its own, its section's, every one; as ticks. */
 export function scopeSpan(
   draft: Draft,
   index: number,
@@ -31,13 +29,6 @@ export function scopeSpan(
   }
 }
 
-/**
- * The accompaniment written into the bars from `from` to `to` (R74, ruling 213: "a pick writing it
- * into those bars"): the draft's chords arranged with the pattern, the hands' figures, the first
- * chord's inversion and the voicing chosen, as the Player arranges them, and both hands' notes in
- * those bars replaced by what it plays, each cut at the span's end. The piano's staves show, a lead
- * sheet becoming a song with its accompaniment written. Bars outside keep their notes.
- */
 export function accompany(
   draft: Draft,
   from: Tick,

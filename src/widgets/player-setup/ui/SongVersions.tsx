@@ -20,20 +20,13 @@ import {
 import { say, sayUndo } from '@/shared/ui'
 import { VersionsPanel, type VersionRow } from './VersionsPanel'
 
-/** The level a saved version plays at: the song as written where it keeps none. */
 const levelOf = (saved: SavedVersion): BuiltInVersion =>
   isBuiltInVersion(saved.params.version) ? saved.params.version : 'original'
 
-/** A version opened: a built-in level by its id, or a saved one with the choices it keeps. */
 export type OpenedVersion =
   | { readonly id: BuiltInVersion; readonly saved: null }
   | { readonly id: string; readonly saved: SavedVersion }
 
-/**
- * A song's versions as the Versions panel lists them (R74, VERPANEL): Original, its Simplified and
- * Easy where the song offers them (`levels`), then the learner's own in the order made, each with the
- * line that says what it is; the one the song opens on, and each one's name by its id.
- */
 export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[]) {
   const { t } = useTranslation('player')
   const versions = usePieces((state) => selectSongVersions(state, piece.id))
@@ -67,12 +60,6 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
   }
 }
 
-/**
- * The song's Versions panel (R74, VERPANEL), one for the Player and the editor: its rows, the open one
- * checked; a pick opens it (`onOpen`, the Player's choices it keeps); + New version copies the open
- * one's choices (`kept`) as "… 2" and opens it; ··· renames it, sets it as the one the song opens on,
- * or deletes one the learner made, with Undo, the song going back to its Original if it was open.
- */
 export function SongVersions({
   piece,
   levels,
@@ -82,9 +69,7 @@ export function SongVersions({
 }: {
   piece: Piece
   levels: readonly BuiltInVersion[]
-  /** The version open now. */
   current: string
-  /** The Player's choices the open version keeps, copied by New version. */
   kept: VersionParams
   onOpen: (version: OpenedVersion) => void
 }) {

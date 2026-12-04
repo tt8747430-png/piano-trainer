@@ -1,20 +1,11 @@
-# The calm kit: tokens, pieces and the phone and laptop frames, for build.py.
-# R40: every Songs and Practice page in the calm language of the Chords page (the other session's "Calm Chords page"):
-# a bare bar, the subject large, one big picture, a quiet switcher, two or three rows, one floating bar with the main
-# action and Play; changes in a wheel; nothing to scroll. Built only through build.py.
 import json, re, shutil
-# the frames and the page head, read from the Main and Laptop boards
 OUT = '/home/user/piano-trainer/design/canvas/practice/project/'
 src = open(OUT + 'Main.dc.html').read()
 lap = open(OUT + 'Laptop.dc.html').read()
-# the status bar as the owner's iPhone 17 Pro has it: 62 tall (testing.md, the device's safe area; the app's
-# inset), the board's bar under it as the app's
 STATUS = re.sub(r'height: \d+px;', 'height: 62px;', re.search(r'(<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 402px; height: \d+px;.*?</span></div>)', src, re.S).group(1), count=1)
 SIDE = re.search(r'(<nav aria-label="Main" style="background: #FBF8F3.*?</nav>)', lap, re.S).group(1)
-# the sidebar as drawn, before index.py's lapwin.py gives it the rail and Focus buttons
 SIDE = re.sub(r'<div data-sidehead.*?</button></div></div>', '<div style="height: 44px; display: flex; align-items: center; padding: 0 12px; font-family: \'Instrument Serif\', Georgia, serif; font-size: 27px">Piano Trainer</div>', SIDE, count=1, flags=re.S)
 LAPFRAME_TOP = lap.split('<div style="position: absolute; left: 217.7px; top: 124.6px;')[0].split('</helmet>', 1)[1].lstrip('\n')
-# the frame alone: the Practice overview's States box (states_tool.py puts it after the root) is that board's, never every laptop board's
 if '<div data-canvas-tool' in LAPFRAME_TOP:
     _i = LAPFRAME_TOP.index('<div data-canvas-tool'); _j = LAPFRAME_TOP.index('</sc-if></div>', _i) + len('</sc-if></div>')
     LAPFRAME_TOP = LAPFRAME_TOP[:_i] + LAPFRAME_TOP[_j:]
@@ -43,21 +34,16 @@ main>*{flex:none}
 '''
 
 
-
-# ── tokens (the calm Chords page's, light) ──
 PAGE, SHEET, INK, SOFT, FILL, LINE, LINK, ACCENT = '#F7F3EE', '#FEFDFB', '#332921', '#685E56', '#EEE9E2', '#DAD1C8', '#356890', '#EDC684'
 GLASS = 'rgba(254,253,251,.86)'
-# What floats over the page (bars, the tab bar, the floating actions): a tight lift, no pooled dim under it (owner, 2026-11-19).
 FLOAT = '0 1px 2px rgba(51,41,33,.10), 0 2px 6px -2px rgba(51,41,33,.10)'
 SHADOW = '0 1px 3px rgba(51,41,33,.12), 0 6px 14px -4px rgba(51,41,33,.14), 0 14px 28px -8px rgba(51,41,33,.14)'
 FONT = "'Instrument Sans', -apple-system, 'Helvetica Neue', sans-serif"
 I = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'
-# an icon at another size: its width and height only, never a number inside its path
 ICON = lambda svg, px: re.sub(r'width="\d+" height="\d+"', f'width="{px}" height="{px}"', svg, count=1)
 CHEV_L = f'<svg viewBox="0 0 24 24" width="24" height="24" {I}><path d="m15 18-6-6 6-6"></path></svg>'
 CHEV_R = f'<svg viewBox="0 0 24 24" width="18" height="18" {I}><path d="m9 18 6-6-6-6"></path></svg>'
 MORE = '<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="19" cy="12" r="1.8"></circle></svg>'
-# Play is Lucide's play, filled, as the app draws it (one glyph for every Play on every board)
 PLAY = '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path></svg>'
 STOP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2.5"></rect></svg>'
 SEARCH = f'<svg viewBox="0 0 24 24" width="18" height="18" {I}><circle cx="11" cy="11" r="6.5"></circle><path d="m20 20-4-4"></path></svg>'
@@ -103,13 +89,10 @@ const common = (st, set) => ({ sheetOn: !!st.sheet, closeSheet: () => set({ shee
   playing: !!st.playing, notPlaying: !st.playing, togglePlay: () => set({ playing: !st.playing }), playLabel: st.playing ? 'Stop' : 'Play' });
 '''
 
-# ── pieces ──
 def BAR(back, right='', backlabel='Back'):
     b = f'<a href="{back}" aria-label="{backlabel}" style="width: 44px; height: 44px; margin-left: -6px; display: flex; align-items: center; justify-content: center; color: {INK}; text-decoration: none">{CHEV_L}</a>' if back else '<span style="width: 44px"></span>'
     return f'<header style="flex: none; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px">{b}<div style="display: flex; align-items: center; gap: 4px">{right}<button type="button" aria-label="More" onClick="{{{{openMore}}}}" style="width: 44px; height: 44px; margin-right: -6px; border: 0; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center">{MORE}</button></div></header>'
 def KEYS(h, kb='kb', edge=False, ring=True):
-    """kb: the state key holding the keys (kbL for a laptop's wider keyboard); edge: the one instrument, square to the
-    screen's edges; ring: its 1px line (off where a hairline above it draws the edge)."""
     return (f'<div style="position: relative; flex: none; width: 100%; height: {h}px; border-radius: {"0" if edge else "14px"}; overflow: hidden; background: {LINE}; box-shadow: {"0 0 0 1px " + LINE if ring else "none"}"><sc-for list="{{{{{kb}.whites}}}}" as="k" hint-placeholder-count="14"><span style="position: absolute; left: {{{{k.left}}}}; top: 0; width: {{{{k.w}}}}; height: {{{{k.h}}}}px; box-sizing: border-box; padding-bottom: 10px; border-right: 1px solid rgba(51,41,33,.16); background: {{{{k.bg}}}}; color: {{{{k.ink}}}}; font-size: 12px; font-weight: {{{{k.fw}}}}; display: flex; align-items: flex-end; justify-content: center">{{{{k.label}}}}</span></sc-for><sc-for list="{{{{{kb}.blacks}}}}" as="k" hint-placeholder-count="10"><span style="position: absolute; left: {{{{k.left}}}}; top: 0; width: {{{{k.w}}}}; height: {{{{k.h}}}}px; box-sizing: border-box; padding-bottom: 6px; border-radius: 0 0 5px 5px; background: {{{{k.bg}}}}; color: {INK}; font-size: 12px; font-weight: 700; display: flex; align-items: flex-end; justify-content: center">{{{{k.label}}}}</span></sc-for><div style="position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #7C302C"></div></div>')
 def ROWS(*rows):
     out = []
@@ -134,7 +117,6 @@ def WHEEL(cols):
     return f'<div style="position: relative; display: flex; gap: 4px"><div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 132px; height: 44px; border-radius: 10px; background: {FILL}"></div><div style="position: relative; flex: 1; display: flex; gap: 4px">{colsh}</div></div>'
 
 def phone(fname, title, body, js, sheets='', bg=PAGE, bar=None):
-    # bar: the status bar's ground when the screen's own bar continues it (the editor's light header, as Flat's)
     html = HEAD % title + f"""<div style="width: 450px; height: 920px; position: relative; font-family: {FONT}">
 <div data-menuroot style="position: absolute; left: 24px; top: 23px; width: 402px; height: 874px; overflow: hidden; border-radius: 62px; background: {bg}; color: {INK}; display: flex; flex-direction: column">
 <div style="flex: none; height: 62px; position: relative">{STATUS.replace('background: #F7F3EE;', f'background: {bar};', 1) if bar else STATUS}</div>
@@ -155,7 +137,6 @@ def phone(fname, title, body, js, sheets='', bg=PAGE, bar=None):
     open(OUT + fname + '.dc.html', 'w').write(html)
 
 def SIDEBAR(section):
-    """The app's laptop sidebar with its place current: one drawing for every laptop board."""
     side = SIDE
     for word, href in (('Learn', 'LearnLaptop.dc.html'), ('Songs', 'SongsLaptop.dc.html'), ('Practice', 'Laptop.dc.html')):
         on = word == section
@@ -164,10 +145,6 @@ def SIDEBAR(section):
                       lambda m: f'<a href="{href}"' + (' aria-current="page"' if on else '') + f' style="{m.group(2)}{st}">{m.group(3)}{word}</a>', side, count=1, flags=re.S)
     return side
 
-# Songs' places are sub-items of Songs in the sidebar while Songs is current (owner, 2026-11-17: "what about
-# subdivisions in the sidebar"; Apple Music's sidebar, HIG Sidebars): All songs, Explore, the playlists under their
-# heading with +, then Archive and Trash apart under a hairline. Text on the Songs label's edge (44); the place shown
-# on the current wash, Songs itself then only bold. One drawing for every Songs laptop board.
 _SUBCUR = {'SongsLaptop': 'All songs', 'AllSongsLaptop': 'All songs', 'ExploreLaptop': 'Explore', 'FolderLaptop': 'Hymns', 'SharedFolderLaptop': 'Choir hymns', 'ArchiveLaptop': 'Archive', 'TrashLaptop': 'Trash'}
 _SUBPL = (('Favourites', '#F3D2C8', 'FolderLaptop.dc.html'), ('Songs to learn', '#F6E7C8', 'FolderLaptop.dc.html'), ('Hymns', '#D3E5F2', 'FolderLaptop.dc.html'), ('Called to Play', '#E4DCF1', 'FolderLaptop.dc.html'), ('Choir hymns', '#DCE9D6', 'SharedFolderLaptop.dc.html'), ('Grade 3 pieces', '#EEE3D3', 'SharedFolderLaptop.dc.html'))
 def SONGS_SUB(fname):
@@ -215,8 +192,5 @@ def laptop(fname, title, main, aside, js, pops='', section='Practice'):
 </html>
 """
     open(OUT + fname + '.dc.html', 'w').write(html)
-
-
-# A page in the calm shape: phone and laptop from one description
 
 

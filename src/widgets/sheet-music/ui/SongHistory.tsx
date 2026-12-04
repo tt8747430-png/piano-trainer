@@ -6,20 +6,12 @@ import { restoreMoment } from '@/features/edit-piece'
 import { say } from '@/shared/ui'
 import { useMomentSaid, VersionHistory } from './VersionHistory'
 
-/** A song's Version history: when it was last saved, how to open it, and its view, mounted once. */
 export interface SongHistory {
-  /** When it was last saved ("Today at 13:42"). */
   readonly when: string
   open(): void
-  /** The history's view over the screen, to mount where the screen keeps its layers. */
   readonly layer: ReactNode
 }
 
-/**
- * A song's Version history (the boards' HISTVIEW; Flat's Version history): its moments, opened from the
- * laptop band's clock or the phone's ☰; none for a song never saved. Restore brings a moment back at
- * once, Undo in its toast (CLAUDE.md, a loss that can be undone).
- */
 export function useSongHistory(pieceId: string, title: string): SongHistory | null {
   const { t } = useTranslation(['player', 'common'])
   const moments = useHistory(selectMoments(pieceId))
@@ -51,10 +43,6 @@ export function useSongHistory(pieceId: string, title: string): SongHistory | nu
   }
 }
 
-/**
- * The band's clock (the boards' HISTBTN; Flat's "Last save" in its band): when the song was last
- * saved, opening its Version history; on a band under 1280 the clock alone.
- */
 export function HistoryPill({ history }: { history: SongHistory }) {
   const { t } = useTranslation('player')
   return (

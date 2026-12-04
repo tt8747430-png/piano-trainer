@@ -17,7 +17,6 @@ const song = (id: string, title: string) => ({
   added: '2026-11-01T09:00:00.000Z',
 })
 
-/** A device whose Trash holds two of the learner's songs, one deleted from Home. */
 function trashed() {
   const storage = createMemoryStorage()
   storage.setItem(
@@ -83,7 +82,6 @@ describe('The Trash (R34)', () => {
     const ask = await screen.findByRole('alertdialog', { name: 'Delete “Morning” permanently?' })
     await userEvent.click(within(ask).getByRole('button', { name: 'Delete permanently' }))
     await waitFor(() => expect(savedSongs(storage)).toEqual(['my-2']))
-    // Select with nothing picked acts on all: Delete all empties the Trash.
     await userEvent.click(screen.getByRole('button', { name: 'Select' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Delete all' }))
     const emptying = await screen.findByRole('alertdialog', { name: 'Empty the Trash?' })

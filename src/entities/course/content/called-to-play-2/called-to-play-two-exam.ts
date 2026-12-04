@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play, level 2, final exam: two songs with plans of the learner’s own, sung by a soloist and recorded. */
 const calledToPlayTwoExam: Lesson = {
   id: 'called-to-play-two-exam',
   title: { en: 'Level 2 final exam', ru: 'Экзамен второго курса' },

@@ -78,13 +78,11 @@ describe('stavesOf (ADR 0097)', () => {
 
 describe('the staff a piece’s lyrics are on (ADR 0097)', () => {
   const hands = { rh: 'C4/2 D4/2 | E4/4' }
-  /** What the upper staff's notes sing, in order. */
   const upper = (piece: Parameters<typeof chartOf>[0]) =>
     chartOf(piece)
       .sections.flatMap((section) => section.lines.flat())
       .flatMap((bar) => bar.hands?.rh ?? [])
       .flatMap((n) => n.lyrics?.[0]?.text ?? [])
-  /** What each single staff's notes sing, in order. */
   const sung = (piece: Parameters<typeof chartOf>[0]) =>
     stavesOf(piece).map(({ notes }) => notes.flatMap((n) => n.lyrics?.[0]?.text ?? []))
   const STAVES = [{ notes: 'G4/4 | A4/4' }, { notes: 'E4/4 | F4/4' }]
@@ -119,7 +117,6 @@ describe('the staff a piece’s lyrics are on (ADR 0097)', () => {
   })
 })
 
-/** A song of two sections, the second playing a pattern of its own. */
 const withSectionPattern = () => {
   const song = testSong(['C F'])
   const [verse] = song.sections

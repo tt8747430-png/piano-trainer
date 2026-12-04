@@ -5,10 +5,6 @@ import { printedChord, type Chord } from '@/shared/lib/music'
 import { LeadSymbol } from '@/shared/ui'
 import { keyDragId } from '../model/sheet-dnd'
 
-/**
- * One of the key's chords, a button (canvas 2026-11-18, no gesture alone): a tap, Enter or Space puts it
- * in the chosen chord's place (after the last where none is chosen); dragging it into a bar is the shortcut.
- */
 function KeyTile({ chord, at, onAdd }: { chord: Chord; at: number; onAdd(): void }) {
   const { t } = useTranslation('practice')
   const name = printedChord(chord)
@@ -27,7 +23,6 @@ function KeyTile({ chord, at, onAdd }: { chord: Chord; at: number; onAdd(): void
         )}
         {...attributes}
         {...listeners}
-        // Space presses it as any button (or plays, from a pointer's focus); never a pick-up.
         onKeyDown={(event) => {
           if (event.key !== ' ') listeners?.onKeyDown?.(event)
         }}
@@ -38,10 +33,6 @@ function KeyTile({ chord, at, onAdd }: { chord: Chord; at: number; onAdd(): void
   )
 }
 
-/**
- * The key's chords (canvas R77, the Chords panel's `_DRAGB`): four across, each tapped into the chosen
- * chord's place or dragged into a bar; the panel's or the page's head names the key.
- */
 export function KeyChords({
   chords,
   onAdd,

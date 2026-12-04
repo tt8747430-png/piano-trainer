@@ -33,7 +33,6 @@ const withSong = () => {
   return storage
 }
 
-/** A built-in song written as a chart: an editor writes what its page says. */
 const SONG = PIECES.find(
   (piece): piece is ChartPiece =>
     isPiece(piece) && !isDegreePiece(piece) && piece.kind === 'song' && !piece.recording,
@@ -46,13 +45,11 @@ async function signedInAs(role: AccountRole) {
   return auth
 }
 
-/** Opens a property's editor from the song's Details, a sheet on a phone. */
 async function openProperty(user: ReturnType<typeof userEvent.setup>, name: string) {
   await user.click(await screen.findByRole('button', { name: new RegExp(`^${name}`) }))
   return screen.findByRole('dialog', { name })
 }
 
-/** The property's own Done at the sheet's foot, which saves it (the sheet's head has a Done too). */
 function saveIn(sheet: HTMLElement) {
   const done = within(sheet).getAllByRole('button', { name: 'Done' }).at(-1)
   if (!done) throw new Error('the sheet has Done')
@@ -139,7 +136,6 @@ describe('a song’s Details, edited where they stand (R32-C)', () => {
       },
       { timeout: 4000 },
     )
-    // Its Settings window, from More: Publish… says it changed since it was published (R29 B6).
     await user.click(screen.getByRole('button', { name: 'More' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Settings' }))
     const settings = await screen.findByRole('dialog', { name: 'Settings' })

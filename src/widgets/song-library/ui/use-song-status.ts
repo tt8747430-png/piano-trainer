@@ -6,11 +6,6 @@ import { useLocale } from '@/shared/i18n'
 import { daySaid, useNow } from '@/shared/lib'
 import { barNumber, barsCounted } from '@/shared/lib/music'
 
-/**
- * Where a song stands, in two parts (the R72 board's "Bar 9 of 16" and "Today"): Learned, the bar it
- * stopped at, Learning, or Not started; then when it was last played, or, for a song of the learner's
- * never played, when it was added ("Added 4 Nov"); none for the app's songs never played.
- */
 export function useSongStanding(entry: Entry): { status: string; when: string | null } {
   const { t } = useTranslation(['songs', 'common'])
   const locale = useLocale()
@@ -38,7 +33,6 @@ export function useSongStanding(entry: Entry): { status: string; when: string | 
   return { status, when }
 }
 
-/** A song's row's third line (the R72 board's "Bar 9 of 16 · Today"): where it stands, then when. */
 export function useSongStatus(entry: Entry): string {
   const { status, when } = useSongStanding(entry)
   return when === null ? status : `${status} · ${when}`

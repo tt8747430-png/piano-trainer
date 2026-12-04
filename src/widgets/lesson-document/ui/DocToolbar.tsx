@@ -34,7 +34,6 @@ function ToolButton({
       title={label}
       aria-pressed={pressed}
       disabled={disabled}
-      // The caret stays in the document: a tap on the toolbar never takes focus from it.
       onMouseDown={(event) => event.preventDefault()}
       onClick={onClick}
     >
@@ -43,12 +42,6 @@ function ToolButton({
   )
 }
 
-/**
- * The document's toolbar, the board's dock (loop 63): Bold (the lead, the one mark a lesson's text has,
- * where the words can carry it), Undo and Redo; the caret's block's Move and ···; then Insert, every
- * kind of block, grouped. One way to each: nothing beside the text, no bubble over it. One floating
- * capsule at the foot, over the phone's keyboard while it is up.
- */
 export function DocToolbar({
   editor,
   locale,
@@ -57,7 +50,6 @@ export function DocToolbar({
 }: {
   editor: Editor
   locale: Locale
-  /** The document's frame, where a block's drop is shown. */
   frame: RefObject<HTMLDivElement | null>
   className?: string
 }) {

@@ -10,8 +10,6 @@ import {
   type Backup,
 } from './backup'
 
-// The storage is chosen once a page, and a file before this one in its worker may have chosen it:
-// this file loads the app's modules afresh, as a page would.
 vi.hoisted(() => vi.resetModules())
 
 const NOW = new Date('2026-10-11T09:30:00Z')
@@ -27,13 +25,11 @@ function saved() {
   return storage
 }
 
-/** A save whose text is `length` characters long. */
 function saveOf(length: number) {
   const bare = JSON.stringify({ state: '', version: 1 }).length
   return { state: 'x'.repeat(length - bare), version: 1 }
 }
 
-/** Storage with room for `room` characters of saves, throwing as a full browser does past it. */
 function roomFor(room: number): Storage {
   const storage = createMemoryStorage()
   const used = (key: string) =>

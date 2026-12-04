@@ -1,8 +1,3 @@
--- The Public library's rules, checked on the project (ADR 0116, round 4b), in a transaction that is undone,
--- reporting through its closing error. No delete statement: the Supabase tool asks an unseen confirmation for one.
--- Expected: other_changed=0 saves=1/1 reports_seen=0 editor_reports=1 author_unhid=0 blocked_published=0
--- anon_sees_hidden=0 own_ratings=1 rated=4 other_rating_changed=0 rating=3.0/2 anon_reads_raters=0
--- private_author=<NULL> public_author=Ana.
 do $$
 declare a uuid := '00000000-0000-0000-0000-0000000000a1';
         b uuid := '00000000-0000-0000-0000-0000000000b2';
@@ -24,7 +19,6 @@ begin
   saves2 := public.save_public_item(item);
   insert into public.public_reports (item_id, reason) values (item, 'spam');
   select count(*) into reports_seen from public.public_reports;
-  -- Explore's ratings (B3): a learner rates once, a second rating replaces their first.
   perform public.rate_public_item(item, 5);
   perform public.rate_public_item(item, 4);
   select count(*), max(stars) into own_ratings, rated from public.public_ratings;
@@ -32,7 +26,6 @@ begin
   perform public.rate_public_item(item, 2);
   update public.public_ratings set stars = 1 where user_id = b;
   get diagnostics other_rating_changed = row_count;
-  -- Anyone reads the average and count, never who rated; an author is named only when public (B1).
   execute 'set local role anon';
   perform set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
   select average, count into avg_seen, count_seen from public.public_item_ratings where item_id = item;

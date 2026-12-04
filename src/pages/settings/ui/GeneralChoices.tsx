@@ -2,18 +2,15 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { cn } from '@/shared/lib'
 
-/** A screen's ring, read from its radio: the chosen one in ink, the others a hairline (canvas 128). */
 const SCREEN_RING =
   'ring-1 ring-border transition-shadow duration-200 ease-out group-data-checked/screen:ring-[2.5px] group-data-checked/screen:ring-foreground'
 
-/** The paper of each little screen, in its own theme whatever the app's. */
 const SCREEN = {
   system: 'bg-linear-135 from-(--p-paper) from-50% to-(--p-dusk-950) to-50%',
   light: 'bg-(--p-paper)',
   dark: 'bg-(--p-dusk-950)',
 } as const
 
-/** A card on each little screen: light on Light, dark on Dark, light over the split. */
 const CARD = {
   system: 'bg-(--p-paper-card)',
   light: 'bg-(--p-paper-card)',
@@ -22,13 +19,6 @@ const CARD = {
 
 type Theme = keyof typeof SCREEN
 
-/**
- * Appearance's theme (canvas 128, "these are very heavy to read"): three small screens, Match system
- * split light and dark, Light and Dark, each a bar, a card and the honey button on its own paper,
- * the chosen one ringed in ink, its name under it. On a phone they share the column, tall as a
- * phone (the board's THEMES); `row` sets them 80 × 56 at a Theme row's end, as the laptop's dialog
- * (the board's LTHEME, claude.ai's Appearance). A radio group: the arrows move to a choice and choose it.
- */
 export function AppearanceChoice({
   label,
   value,

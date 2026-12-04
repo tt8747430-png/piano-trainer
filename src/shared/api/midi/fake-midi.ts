@@ -5,49 +5,35 @@ import { createListeners } from './listeners'
 import { createMidiLog } from './log'
 import type { MidiChoice, MidiDevice, MidiPort, MidiStatus, NoteEvent, PedalEvent } from './types'
 
-/** Each pedal's controller, as a keyboard sends it. */
 const PEDAL_CONTROLLER = { sustain: 64, sostenuto: 66, soft: 67 } as const satisfies Record<
   PedalKind,
   number
 >
 
-/** When a fake message came, on the page's clock: now unless the test says. */
 interface At {
   readonly time?: number
 }
 
-/**
- * A MidiPort for tests: the test presses the keys and the pedals (the sustain unless it names
- * another), and changes the status; the choices it is told are kept, never applied. What it is
- * played goes to its MIDI log as the first keyboard connected sent it, on channel 1.
- */
 export interface FakeMidi extends MidiPort {
   press(midi: Midi, at?: At & { readonly velocity?: number }): void
   release(midi: Midi, at?: At): void
   pedal(down: boolean, at?: At & { readonly pedal?: PedalKind }): void
   setStatus(status: MidiStatus): void
   readonly choices: readonly MidiChoice[]
-  /** What its speaker was sent, where the test gave it one. */
   readonly sent: readonly SentNote[]
 }
 
-/** A note message the fake's speaker was sent. */
 type SentNote =
   | { readonly kind: 'on'; readonly midi: Midi; readonly velocity: number; readonly at: number }
   | { readonly kind: 'off'; readonly midi: Midi; readonly at: number }
   | { readonly kind: 'pedal'; readonly down: boolean; readonly at: number }
   | { readonly kind: 'clear' }
 
-/** The devices a status names, each one sending keys, with a speaker where the fake has one. */
 const devicesIn = (status: MidiStatus | null, output: boolean): readonly MidiDevice[] =>
   status && 'devices' in status
     ? status.devices.map((name) => ({ name, manufacturer: '', input: true, output }))
     : []
 
-/**
- * `allowed`: the learner allowed the keyboard before, so the app reconnects to it as it opens.
- * `output`: the keyboard has a speaker, there while it is connected.
- */
 export function createFakeMidi(
   status: MidiStatus = { state: 'connected', devices: ['Keyboard'] },
   { allowed = false, output = false }: { allowed?: boolean; output?: boolean } = {},

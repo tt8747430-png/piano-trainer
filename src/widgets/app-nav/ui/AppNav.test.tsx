@@ -21,7 +21,6 @@ describe('AppNav', () => {
   })
 
   it("is Claude's sidebar on a laptop: Search, the places, Recents and the learner at its foot (R32)", async () => {
-    // Every media query matches: the sidebar's among them.
     stubMatchMedia({ dark: true })
     const { progressStore } = await renderApp('/')
     const bar = within(await nav())
@@ -31,9 +30,7 @@ describe('AppNav', () => {
       'Practice',
     ])
     expect(bar.getByRole('button', { name: 'Search' })).toBeInTheDocument()
-    // The learner's row opens the Profile and Settings; a guest's says Sign in.
     expect(bar.getByRole('button', { name: 'Sign in' })).toBeInTheDocument()
-    // Recents: the songs opened last, none until one is.
     expect(bar.queryByRole('region', { name: 'Recents' })).toBeNull()
     act(() =>
       progressStore.setState((state) => ({
@@ -46,7 +43,6 @@ describe('AppNav', () => {
   })
 
   it('marks the learner’s row alone current on the Profile, on a laptop', async () => {
-    // Every media query matches: the sidebar's among them.
     stubMatchMedia({ dark: true })
     await renderApp('/profile')
     const bar = within(await nav())

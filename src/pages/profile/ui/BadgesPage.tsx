@@ -11,7 +11,6 @@ import { ProfileList } from './ProfileList'
 import { BadgeRow } from './BadgesPreview'
 import { BadgeMark } from './marks'
 
-/** Every badge (B1), each a row: its picture by tier, its name, "Silver · 2 more days to Gold", a bar to the next. */
 export function BadgesPage() {
   const { t } = useTranslation('account')
   const figures = useProfileFigures()
@@ -30,10 +29,6 @@ export function BadgesPage() {
   )
 }
 
-/**
- * One badge (B1): its picture large, its name and tier, How to earn it, then its four tiers, each
- * its goal and the day it was reached, how many are still to go, or Locked; and the learner's figure.
- */
 export function BadgePage() {
   const { t } = useTranslation('account')
   const { badgeId } = useParams({ from: '/shell/profile/badges/$badgeId' })

@@ -2,28 +2,16 @@ import { SAMPLE_SETS } from './instruments'
 import { SAMPLES_BASE, type FetchJson } from './sample-loader'
 import { parseManifest } from './sample-manifest'
 
-/**
- * The cache the service worker keeps the grand piano's files in as they are first played (A27,
- * `vite.config.ts`): Storage and backup fills it all at once, and empties it.
- */
 export const PIANO_CACHE = 'samples-piano'
 
-/** How much of the grand this device keeps, in bytes, of all of it. */
 export interface PianoKept {
   readonly kept: number
   readonly total: number
 }
 
-/** The grand piano's files on this device (Settings › Storage and backup, A27). */
 export interface PianoDownload {
-  /** How much is kept; null where the browser keeps no caches or the manifest cannot be had. */
   measure(): Promise<PianoKept | null>
-  /**
-   * Fetches every file not kept into the cache, one at a time, `progress` told the share kept (0 to
-   * 1) at the start and after each; false where any could not be had (what came is kept).
-   */
   download(progress: (kept: number) => void): Promise<boolean>
-  /** Removes every file of the grand from the device. */
   remove(): Promise<void>
 }
 
@@ -52,7 +40,6 @@ export function createPianoDownload({
 } = {}): PianoDownload {
   const folder = `${SAMPLES_BASE}${SAMPLE_SETS.piano}/`
 
-  /** The grand's files by URL path with their sizes, and the paths the cache holds. */
   const read = async () => {
     if (!caches) return null
     const manifest = parseManifest(await fetchJson(`${folder}manifest.json`))

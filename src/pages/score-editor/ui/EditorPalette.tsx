@@ -51,18 +51,10 @@ import { GroupName, KeyGrid, PaletteSection } from './palette-keys'
 import { ClefKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { TimePicker } from './TimePicker'
 
-/** The app's one ease-out (DESIGN.md's Motion). */
 const EASE = [0.22, 1, 0.36, 1] as const
-/** The fold's cross-fade, in seconds. */
 const FADE = 0.15
-/** How long the category's mark takes to slide, in seconds. */
 const SLIDE = 0.22
 
-/**
- * The palette's category (R31-E, R32-C): the tab lit in the strip and the section the palette keeps
- * in sight, as the learner left it, else Notes, the Editor board's first; where it does not act (the
- * chord row's notes), the first that does. Recent opens from the note-input row's Recently used.
- */
 function useCategory(): readonly [PaletteCategory, (category: PaletteCategory) => void] {
   const settings = useSettingsStoreApi()
   const saved = useSettings(selectPaletteCategory)
@@ -72,11 +64,6 @@ function useCategory(): readonly [PaletteCategory, (category: PaletteCategory) =
   return [category, (next) => setPaletteCategory(settings, next)] as const
 }
 
-/**
- * A category's section (its canvas, Flat's): its title, a fold, then its tools as tiles. A category whose every tool changes notes stands greyed while none is chosen, its
- * tools in place and the reason their tooltip, as Flat's palette does (owner, 2026-11-15: "make the
- * design exactly like the flat editor").
- */
 function Category({ category }: { category: PaletteCategory }) {
   const { t } = useTranslation('editor')
   const settings = useSettingsStoreApi()
@@ -86,7 +73,6 @@ function Category({ category }: { category: PaletteCategory }) {
   const title = t(`palette.category.${category}`)
   return (
     <PaletteSection category={category} title={title}>
-      {/* Each group folds by its heading (loop round 57, Dorico's panels). */}
       <h3 className="-my-1.5">
         <button
           type="button"
@@ -113,7 +99,6 @@ function Category({ category }: { category: PaletteCategory }) {
   )
 }
 
-/** A category's tools in Flat's order, laid out as the form says. */
 function Tools({ category }: { category: PaletteCategory }) {
   const { t } = useTranslation('editor')
   switch (category) {
@@ -128,7 +113,6 @@ function Tools({ category }: { category: PaletteCategory }) {
         <KeyGrid>
           <ArticulationKeys />
           <LineKeys lines={['slur']} />
-          {/* The notes' fingers, typed over them (ADR 0096): no tap on the sheet opens them. */}
           <FieldKey field="fingering" />
         </KeyGrid>
       )
@@ -161,7 +145,6 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <>
           <BarKeys />
-          {/* Flat's Measure: Tempo and the tempo words, then swing from the note (ADR 0097). */}
           <TempoKeys />
           <GroupName name={t('words.swing')} />
           <KeyGrid label={t('words.swing')}>
@@ -182,11 +165,6 @@ function Tools({ category }: { category: PaletteCategory }) {
   }
 }
 
-/**
- * Recent (loop round 57, the Editor board, Flat's recent notation): the tools used last, the latest
- * first, eight at most, in one grid; each is its own category's key, still in its place there, and
- * greys as it does there while it cannot act.
- */
 function RecentKeys() {
   const { t } = useTranslation('editor')
   const recent = useSettings(selectPaletteRecent)
@@ -202,7 +180,6 @@ function RecentKeys() {
   )
 }
 
-/** One category's keys among Recent's, waiting as they do in their own. */
 function RecentFrom({ category }: { category: PaletteCategory }) {
   const { t } = useTranslation('editor')
   const waits = useEditorState((state) => needsNote(category, chosenNotes(state).length > 0))
@@ -213,7 +190,6 @@ function RecentFrom({ category }: { category: PaletteCategory }) {
   )
 }
 
-/** The palette's sections laid out as Flat's tables, their pickers' signs bare in them. */
 function Laid({ children }: { children: ReactNode }) {
   return (
     <PaletteFormContext value="grid">
@@ -222,26 +198,16 @@ function Laid({ children }: { children: ReactNode }) {
   )
 }
 
-/**
- * Every category that acts where the caret writes, one section after another (R32-C, Flat's): the
- * phone's palette unfolded and the laptop's panel scroll through them all.
- */
 function Sections() {
   const categories = openCategories(useEditorState((state) => state.layer))
   return categories.map((category) => <Category key={category} category={category} />)
 }
 
-/** A section's place in its scroller: its top, measured from the scroller's own. */
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
   const section = box.querySelector<HTMLElement>(`[data-category="${category}"]`)
   return section ? section.offsetTop - box.offsetTop : null
 }
 
-/**
- * Keeps the category chosen in sight in a scroller of every section (R32-C, Flat's): a tab tapped or
- * a sign tapped on the score scrolls to its section; scrolled by hand, the section at the top becomes
- * the category (the strip's lit tab), without scrolling again.
- */
 function useSectionInSight(
   box: RefObject<HTMLElement | null>,
   category: PaletteCategory,
@@ -271,11 +237,6 @@ function useSectionInSight(
   return onScroll
 }
 
-/**
- * Each category's picture in the tab bar (the Editor board's CATI, Flat's): a sign of the notation
- * it writes, in the face a score prints it in; its name is its label and tooltip. Recent has none: it
- * is the note-input row's Recently used.
- */
 const CATEGORY_SIGN: Record<
   Exclude<PaletteCategory, 'recent'>,
   { sign: ReactNode; face: 'music' | 'term' | 'serif' | 'sans' }
@@ -300,13 +261,6 @@ const FACE = {
   sans: 'font-sans text-subhead font-semibold',
 } as const
 
-/**
- * The tab bar of categories (the Editor board's CATBAR, Flat's tab bar at the palette's foot): each
- * by its sign in a sand pill (2 in, 12 round), 44 wide and 40 tall, 10 round, in soft ink; the one in
- * sight in ink on a card-paper thumb that slides to the one tapped; only those that act where the
- * caret writes (R32-B), Recent left to the note-input row. It scrolls sideways in its own box, the lit
- * one kept in view.
- */
 function CategoryStrip({
   current,
   onChoose,
@@ -321,7 +275,6 @@ function CategoryStrip({
   const strip = useRef<HTMLDivElement>(null)
   const roving = useRovingFocus(strip)
   const motionOf = useScrollMotion()
-  // The category lit kept in sight in its strip, in the middle.
   useEffect(() => {
     const box = strip.current
     const button = box?.querySelector<HTMLElement>(`[data-for="${current}"]`)
@@ -371,12 +324,6 @@ function CategoryStrip({
   )
 }
 
-/**
- * The note-input row at the palette's head (the Editor board's SHEETP row, ESS('phone')): rest, whole
- * to 16th, dot, tie, triplet │ ♮ ♯ ♭ as bare glyphs, the chosen one honey-deep, scrolling sideways
- * under a 24px fade at its end; after a 1 × 28 hairline, Recently used (44 × 48, Flat's recent
- * notation), opening the palette at Recent and honey-deep while Recent is open; again, it folds it.
- */
 function NoteInputRow({ recent, onRecent }: { recent: boolean; onRecent: () => void }) {
   const { t } = useTranslation('editor')
   const label = t('palette.recentlyUsed')
@@ -416,14 +363,6 @@ function NoteInputRow({ recent, onRecent }: { recent: boolean; onRecent: () => v
   )
 }
 
-/**
- * The palette (the Editor board's SHEETP, Flat's phone editor): the note-input row with Recently used
- * at its end; open, every section in one scroll (the row's tools left out of them, as the laptop's
- * toolbar leaves them out of Notation), up to half the screen, keeping the category chosen in sight;
- * at its foot the categories' tab bar and a 44 round button that opens and folds it. On a phone it is
- * a sheet docked under the sheet music over the keys, with its grip; from 48rem below a laptop it
- * docks at the score's side (`docked`), always open, with no grip and no fold button.
- */
 export function PaletteSheet({
   folded,
   onFold,
@@ -461,7 +400,6 @@ export function PaletteSheet({
               onFold(false)
             }}
           />
-          {/* The sections cross-fade in as it opens (research F19), never a jump. */}
           {open ? (
             <motion.div
               key="sections"
@@ -512,11 +450,6 @@ export function PaletteSheet({
   )
 }
 
-/**
- * The palette's sections in the laptop's Notation panel (R74, EditorLaptop's `ED_SECTIONS`): each a
- * fold by its head, the toolbar's note input left out of them, as the board's sections leave out
- * the toolbar's tools; the panel scrolls them.
- */
 export function NotationSections() {
   const { takes } = useScoreEditorContext()
   return (
@@ -532,10 +465,6 @@ export function NotationSections() {
   )
 }
 
-/**
- * The sheet's grab handle (its canvas, Flat's): a 44px target; dragged up it unfolds, down it folds;
- * a tap toggles.
- */
 function Grip({
   folded,
   label,

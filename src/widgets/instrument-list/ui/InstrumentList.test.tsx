@@ -45,23 +45,19 @@ describe('the score’s instruments (A40, StaffList)', () => {
       expect.stringContaining('Alto'),
       expect.stringContaining('Piano'),
     ])
-    // All, S and the eye.
     await user.click(screen.getByRole('switch', { name: 'Play all' }))
     expect(onAll).toHaveBeenCalledWith(false)
     await user.click(screen.getByRole('button', { name: 'Solo Alto' }))
     expect(rows[1]?.onSolo).toHaveBeenCalled()
     await user.click(screen.getByRole('button', { name: 'Hide Piano' }))
     expect(rows[2]?.onShow).toHaveBeenCalledWith(false)
-    // The piano stays put: no handle.
     expect(screen.queryByRole('button', { name: 'Move Piano' })).toBeNull()
-    // Rename from the ⋯, typed in place.
     await user.click(screen.getByRole('button', { name: 'More for Alto' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Rename' }))
     const name = await screen.findByRole('textbox', { name: 'Name' })
     await user.clear(name)
     await user.type(name, 'Mezzo{Enter}')
     expect(rows[1]?.onRename).toHaveBeenCalledWith('Mezzo')
-    // Reorder by the handle: picked up by Space, moved down, dropped.
     const handles = ['Soprano', 'Alto'].map((staff) =>
       screen.getByRole('button', { name: `Move ${staff}` }),
     )
@@ -76,7 +72,6 @@ describe('the score’s instruments (A40, StaffList)', () => {
     await new Promise((done) => setTimeout(done, 50))
     await user.keyboard(' ')
     await waitFor(() => expect(onMove).toHaveBeenCalledWith(['staff1', 'staff0']))
-    // New instrument.
     await user.click(screen.getByRole('button', { name: 'New instrument' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Tenor' }))
     expect(added).toHaveBeenCalled()

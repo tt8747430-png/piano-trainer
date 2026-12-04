@@ -1,9 +1,3 @@
-# R63: a pattern's page in the Chords page's shape (loop, 2026-11-14). Run from build.py after r62 (it replaces the
-# Pattern boards r54 writes; PatternNew stays). The keys edge to edge under a bar of glass buttons (Back · Pattern ·
-# Piano · More); the pattern's name in the serif with its ♡, its book and level; one card of its bar on the staff and
-# what it is; the two hands; where it is used; and one floating bar as a progression's: Loop · Play ⌄ (Over: a bar of
-# C major, Amazing Grace) · Practise (the Player). The editor stays r54's; Publish is a window over
-# the pattern (THINGWIN), with no address of its own, as a song's and a progression's.
 PA63 = PA_SRC.replace("return { ...common(st, set), isPattern:", r'''const loop = !!st.loop, over = st.over63 ?? 'A bar of C major';
     const marks = { 36: [ROLE[1], 'C'], 48: [ROLE[1], 'C'], 60: [ROLE[1], 'C'], 64: [ROLE[3], 'E'], 67: [ROLE[5], 'G'] };
     return { ...common(st, set), kbE: calmKeys(43, 67, marks, 402, 150), kbLE: calmKeys(29, 84, marks, 1462, 180),
@@ -24,18 +18,13 @@ TITLE63 = (SHOWSTATES() + f'<div style="flex: none; display: flex; flex-directio
 from bravura_glyphs import BRAVURA
 
 def _staff63():
-    """The bar as the app engraves it (PatternStaff: a 254-unit view at 7 units a space, measured at 370): the brace,
-    both clefs at four spaces, Bravura's 4/4, the staves six spaces apart, the 8ths where Verovio spaces them, the
-    chord's name on the bar's band over it in the app's display face at its own 14px."""
-    y = lambda d: 49 - d * 3.5          # treble: d=0 is E4 on the bottom line
-    yb = lambda d: 119 - d * 3.5        # bass: d=0 is G2 on the bottom line
+    y = lambda d: 49 - d * 3.5
+    yb = lambda d: 119 - d * 3.5
     s = ''.join(f'<path d="M43.5 {21 + i * 7}H273.5" stroke="{INK}" stroke-width=".9"></path><path d="M43.5 {91 + i * 7}H273.5" stroke="{INK}" stroke-width=".9"></path>' for i in range(5))
     s += f'<path d="M43.5 21V119" stroke="{INK}" stroke-width="1.4"></path><path d="M273.5 21V119" stroke="{INK}" stroke-width="1"></path>'
     s += f'<path d="M40.5 21C32.5 29 40.5 61 33.5 70C40.5 79 32.5 111 40.5 119" fill="none" stroke="{INK}" stroke-width="1.6" stroke-linecap="round"></path>'
     s += f'<text x="48" y="49" font-size="28" font-family="Noto Music, serif" fill="{INK}">𝄞</text><text x="48" y="119" font-size="31" font-family="Noto Music, serif" fill="{INK}">𝄢</text>'
     s += ''.join(f'<path transform="translate(74.5 {v}) scale(.028 -.028)" d="{BRAVURA["t4"][0]}" fill="{INK}"></path>' for v in (28, 42, 98, 112))
-    # the right hand rocks in eighths, as the app plays M2: the upper notes together (E4 G4), then the lowest
-    # alone (C4, on a ledger line below the staff), four times; stems up to a flat beam over the staff
     steps = [(0, 2), (-2,)] * 4
     xs = [round(103.0 + i * 21.83, 2) for i in range(8)]
     for x, ds in zip(xs, steps):
@@ -46,7 +35,6 @@ def _staff63():
         if min(ds) <= -2: s += f'<path d="M{x - 7.7} 56H{x + 7.7}" stroke="{INK}" stroke-width="1"></path>'
     for a, b in ((0, 3), (4, 7)):
         s += f'<path d="M{xs[a] + 3.35} 19.6H{xs[b] + 4.25}V23.1H{xs[a] + 3.35}Z" fill="{INK}"></path>'
-    # the left hand: an octave, C2 and C3, a whole note
     for d in (-4, 3):
         cy = yb(d)
         s += f'<path transform="translate(99 {cy:.1f}) scale(.028 -.028)" d="{BRAVURA["whole"][0]}" fill="{INK}"></path>'
@@ -54,12 +42,9 @@ def _staff63():
     svg = f'<svg viewBox="20 0 254 141" width="100%" role="img" aria-label="Broken chords over a bar of C major" style="display: block; overflow: visible">{s}</svg>'
     return (f'<div style="position: relative; width: 100%; max-width: 560px; margin: 0 auto">{svg}'
             f'<span style="position: absolute; left: calc(9.24% + 4px); top: 0; height: 24px; font-family: {SERIF}; font-size: 14px; font-weight: 600; color: {INK}">C</span></div>')
-# the pattern at reading size (10 a space on a phone), framed to its bar, on the paper: no card round the page's own
-# music (laws, "The page's subject is its largest thing")
 MUSIC63 = (f'<figure style="flex: none; margin: 0; display: flex; flex-direction: column; gap: 12px">' + _staff63() + f'<figcaption style="margin: 0 4px; max-width: 65ch; font-size: 15px; line-height: 1.4; color: {SOFT}; text-wrap: pretty">Over a held octave, the right hand rocks between the chord’s upper notes and its lowest note.</figcaption></figure>')
 H3_63 = lambda t: f'<h3 style="margin: 0; font-size: 14px; font-weight: 600; color: {INK}">{t}</h3>'
 DESC63 = 'The left hand holds the octave. The right hand keeps its chord under the fingers and rocks in 8ths: the upper notes together, then the lowest note alone. For a G chord after C, that is D and G together, then B.'
-# The hands' ⓘ (loop, 2026-11-15): the pattern's longer description, out of the way until asked for, as InfoTip draws it.
 INFO63 = INFOB('About the hands', 'openDesc', 'descOn') + INFOTIP('descOn', 'closeSheet', 'The hands', DESC63, 'left: 0; top: 36px')
 HANDS63 = f'<section style="flex: none; position: relative; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center; gap: 8px">{H3_63("The hands")}{INFO63}</div>' + GROUP(('val', 'Right hand', '{{rhT}}'), ('val', 'Left hand', '{{lhT}}'), bg=SHEET) + '</section>'
 PRACT63 = (f'<section style="flex: none; display: flex; flex-direction: column; gap: 8px">{H3_63("Practise in the Player")}'

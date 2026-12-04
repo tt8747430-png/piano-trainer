@@ -21,7 +21,6 @@ import type { StaffId } from '@/shared/lib/notation'
 import { cadenceNumerals } from './ladders/cadences'
 import type { Question } from './round-machine'
 
-/** What a Why line says, one sentence a kind (`quiz.why.<key>`). */
 export type WhyKey =
   | 'chord'
   | 'inversion'
@@ -35,13 +34,6 @@ export type WhyKey =
   | 'progression'
   | 'cadence'
 
-/**
- * Why a round's answer is its answer, as words to fill: its key, and the values its sentence takes.
- * Notes are printed (`F♯`); a few values are ids the words translate: `quality` a chord quality,
- * `interval` an interval, `kind` a scale kind, `cadence` a cadence, `key` a key (`F#m`), `clef` a
- * piano staff, `place` where a note sits on it, `position` an inversion (1 to 3), `steps` a scale's
- * steps in semitones (`2 2 1 2 2 2 1`).
- */
 export interface LocalizedWhy {
   readonly key: WhyKey
   readonly values: Readonly<Record<string, string | number>>
@@ -50,7 +42,6 @@ export interface LocalizedWhy {
 const names = (notes: readonly SpelledNote[]) => notes.map(printedNote).join(' ')
 const tones = (notes: readonly Tone[]) => names(notes.map((tone) => tone.note))
 
-/** A chord's tones from its root, and its formula: `F A C`, `1 3 5`. */
 function chordWhy(question: Extract<Question, { root: SpelledNote; quality: unknown }>) {
   const { root, quality, tones: chord, inversion } = question
   const values = {
@@ -68,14 +59,9 @@ function chordWhy(question: Extract<Question, { root: SpelledNote; quality: unkn
     : { key: 'chord' as const, values }
 }
 
-/**
- * An interval's number counts its letter names from the lower note to the upper, both counted (C up
- * to G: C D E F G, a 5th); its size, the semitones between them.
- */
 function intervalWhy(question: Extract<Question, { interval: unknown; low: Midi }>): LocalizedWhy {
   const { steps } = INTERVALS[question.interval]
   const semitones = question.high - question.low
-  // Past the octave the letters go round again: a 9th is an octave and a 2nd.
   const number = steps + 1 + (semitones >= 12 ? 7 : 0)
   return {
     key: 'interval',
@@ -89,7 +75,6 @@ function intervalWhy(question: Extract<Question, { interval: unknown; low: Midi 
   }
 }
 
-/** A scale's notes and its steps between them, the octave's included. */
 function scaleWhy(root: SpelledNote, kind: Parameters<typeof spellScale>[1]): LocalizedWhy {
   const semitones = scaleIntervals(kind).map((interval) => interval.semitones)
   const steps = semitones.map((at, i) => (semitones[i + 1] ?? 12) - at)
@@ -104,16 +89,11 @@ function scaleWhy(root: SpelledNote, kind: Parameters<typeof spellScale>[1]): Lo
   }
 }
 
-/** The bottom line of each of the piano's staves, as letter steps from C0. */
 const BOTTOM_LINE: Readonly<Record<'treble' | 'bass', number>> = {
-  treble: 4 * 7 + 2, // E4
-  bass: 2 * 7 + 4, // G2
+  treble: 4 * 7 + 2,
+  bass: 2 * 7 + 4,
 }
 
-/**
- * Where a note sits on its staff, counted from the bottom as players count: a line or a space 1 to 5
- * (4 for a space), or past the staff, just under or over it or on or by a ledger line.
- */
 export function notePlace(key: Midi, spelled: SpelledNote, clef: StaffId): string {
   const bottom = BOTTOM_LINE[clef === 'bass' ? 'bass' : 'treble']
   const at = writtenOctave(key, spelled) * 7 + LETTERS.indexOf(spelled.letter) - bottom
@@ -127,7 +107,6 @@ export function notePlace(key: Midi, spelled: SpelledNote, clef: StaffId): strin
     : `${below ? 'byLedgerBelow' : 'byLedgerAbove'}:${(past - 1) / 2}`
 }
 
-/** A numeral's triad in a key, as the trainers sound it: the chord and its notes. */
 function numeralTriad(numeral: string, key: Key) {
   const [read] = parseNumerals(numeral) ?? []
   if (!read) throw new RangeError(`${numeral} is not a numeral`)
@@ -135,11 +114,6 @@ function numeralTriad(numeral: string, key: Key) {
   return { chord, notes: spellChord(chord.root, chord.quality) }
 }
 
-/**
- * Why a round's answer is what it is, from the kernel's own theory: a chord's notes and formula, an
- * interval's letters and semitones, a scale's steps, where a note sits, a key's sharps or flats, a
- * numeral's chord in its key, a cadence's chords.
- */
 export function whyAnswer(question: Question): LocalizedWhy {
   switch (question.mode) {
     case 'build-chord':
@@ -193,7 +167,6 @@ export function whyAnswer(question: Question): LocalizedWhy {
     case 'chord-role': {
       const { chord, notes } = numeralTriad(question.numeral, question.key)
       const { root } = chord
-      // The degree counted up from the tonic by letter: the root's place in the key's scale.
       const degree =
         ((LETTERS.indexOf(root.letter) - LETTERS.indexOf(question.key.tonic.letter) + 7) % 7) + 1
       return {

@@ -81,17 +81,11 @@ import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
 import type { ScoreAnnotation } from '@/shared/lib/notation'
 
-/** A walk or a progression: one section, named nowhere. */
 const NO_HEADINGS: readonly string[] = []
-/** A walk or a progression: the piano's staves alone. */
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []
-/** A walk or a progression: no acts of its own. */
-/** A walk or a progression: no tools of its own. */
 const NO_ACTS_MORE: readonly MenuAction[] = []
-/** A walk or a progression: no pages of its own in the Settings. */
 const NO_PAGES: readonly SettingsPageRow[] = []
 
-/** The rail's places on a laptop (R74, PlayerDesk's rail), each opening its panel. */
 const RAIL: readonly { readonly panel: Exclude<PlayerPanel, 'none'>; readonly icon: LucideIcon }[] =
   [
     { panel: 'versions', icon: Layers },
@@ -99,29 +93,12 @@ const RAIL: readonly { readonly panel: Exclude<PlayerPanel, 'none'>; readonly ic
     { panel: 'audio', icon: Volume2 },
   ]
 
-/**
- * The keys' height docked at the foot (R74, the loop of 2026-11-27): PlayerApp's 198 less the home
- * indicator's 34 under them, PlayerDesk's 217, and a phone on its side the editor's least, 96.
- */
 const KEYS_PX: Readonly<Record<'phone' | 'side' | 'laptop', number>> = {
   phone: 164,
   side: 96,
   laptop: 217,
 }
 
-/**
- * The Player's screen over any Performance (Flowkey's shape, ADR 0061): its bar (`ScoreBar`, ADR
- * 0115, R29: Close, the title and Edit; Piano keys, MIDI and the one gear, the Player's Settings with the
- * music's acts, Flat's one menu; its tools, ADR 0108: the View,
- * named by the view shown, then the music's own tools, a piece's Transpose and Simplify, ADR 0105);
- * the music under its title (ADR 0114) as the View
- * shows it (ADR 0108: the sheet music, Chords over lyrics, Diagrams or the Grid), Wait mode's line,
- * the transport under it (the loop, Restart, ‹ ▶ ›, Pace and the metronome, R36), the
- * count-in's beat large over it all while Listen counts in (ADR 0105), and the keys a window over the
- * music's foot, moved and sized by the learner (loop round 24); the computer's keys
- * drive it (`usePlayerShortcuts`). Settings' Print puts the music as the View shows it in print
- * (`SongPrint`, ADR 0107).
- */
 export function PlayerLayout({
   title,
   about,
@@ -155,64 +132,36 @@ export function PlayerLayout({
   panel,
   onPanel,
 }: {
-  /** The rail's panel open on a laptop (R74): Versions at first, View, Audio, or none. */
   panel: PlayerPanel
   onPanel(panel: PlayerPanel): void
-  /** The version open, under the band's name ("Simplified"): a piece's. */
   version?: string | undefined
-  /** The band's Transpose: a piece's semitones and the key they land in. */
   transpose?: BandTranspose | undefined
-  /** The song's Version history: the laptop band's clock, the phone's ☰ row. */
   history?: SongHistory | null
-  /** A song's best Wait pass before the one just finished, said beside its score; none elsewhere. */
   bestBefore?: number | null
-  /** The learner's typed marks, written on the score (R29 B8); none for a walk. */
   annotations?: readonly ScoreAnnotation[] | undefined
-  /** The Annotate bar over the score while it is on (R29 B8). */
   annotating?: ReactNode
-  /** The music's own acts in the foot's More (R31-P): a piece's Annotate. */
   moreActs?: readonly MenuAction[]
-  /** The music's own on the Settings' Playback page (R31-P): a score's Swing. */
   playback?: ReactNode
-  /** The laptop's Audio panel (the board's AUDPANEL): the room and each part's level; a run has none. */
   audio?: ReactNode
-  /**
-   * Whether the sheet writes the piano's staves: not for a song that hides them, a lead sheet (ADR
-   * 0114). The keys and what plays are the same.
-   */
   piano?: boolean
-  /** The piece's single staves, top down, each printed and switched in the View by its name (ADR 0097). */
   staves?: readonly { readonly name?: StaffName }[]
-  /** The song's recordings in the name's menu (SONGMENU): how many, and the way to them; a piece's. */
   recordings?: { readonly count: number; readonly onSelect: () => void } | undefined
   title: string
-  /** What the Settings' head says of the music before its tempo: its key and its time ("G major", "3/4"). */
   about?: readonly string[] | undefined
-  /** Printed under the title on the sheet (ADR 0114): a piece's subtitle, composer, lyricist, arranger. */
   credits?: ScoreHeader | undefined
-  /** The score's staff size and the most bars a line holds (ADR 0114): a piece's. */
   layout?: PieceLayout | undefined
   onClose: () => void
   view: PracticeView
   player: PracticePlayer
   performance: Performance
-  /** Each section's name, by section: shown at its first bar; none for music with one section. */
   headings?: readonly string[]
-  /** The Settings: its gear, in the bar, and the sheet it opens (`SettingsSheet`). */
   setup: ReactNode
-  /** The laptop's Versions panel, where the song's versions are listed (R74, VERPANEL); else the Setup. */
   versions?: ReactNode
-  /** The music's own pages of the Settings: a piece's Transpose and Version; none for a walk. */
   pages?: readonly SettingsPageRow[]
-  /** The bar's Play · Edit (loop round 61): a piece's own, none for a walk. */
   onEdit?: (() => void) | undefined
-  /** Export…'s MusicXML: a piece's music as written (ADR 0107). */
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
-  /** Share link: a piece's, as its page shares it; its own act, never Export's row (R31-S). */
   share?: { readonly onSelect: () => void } | undefined
-  /** What the screen says beside Wait mode's line, only while it says something: what a piece's Share said. */
   status?: ReactNode
-  /** Display's own choices after the View's: a single-staff song's Clef (R29 B7). */
   display?: ReactNode
 }) {
   const { t } = useTranslation(['player', 'songs', 'settings', 'music', 'common'])
@@ -222,23 +171,19 @@ export function PlayerLayout({
   const { hidden } = player
   const sheetView = useMemo(() => ({ ...scoreView, hidden }), [scoreView, hidden])
   const names = useStaffNames(staves)
-  // The view saved, where the music can show it, else the one it falls back to (ADR 0108).
   const needs = useMemo(() => viewNeeds(performance), [performance])
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const shown = shownView(scoreView.music, needs)
-  // The hands button where the music has both hands: none for a one-hand line (R29).
   const twoHands = useMemo(() => {
     const hands = new Set(performance.notes.map((note) => note.hand))
     return hands.has('rh') && hands.has('lh')
   }, [performance])
-  // With no hands button, a hand chosen before (a song edited down to one) is forgotten: both play.
   const { hands: chosenHands } = view
   const { setHands } = player
   useEffect(() => {
     if (!twoHands && chosenHands !== 'both') setHands('both')
   }, [twoHands, chosenHands, setHands])
   usePlayerShortcuts(player, view, onClose)
-  // Played through (the board's PlayerDone): opened as a Wait pass reaches the song's end.
   const finished = player.feedback?.kind === 'finished' ? player.feedback : null
   const isFinished = finished !== null
   const [doneOpen, setDoneOpen] = useState(false)
@@ -250,7 +195,6 @@ export function PlayerLayout({
   const days = useProgress(selectDays)
   const today = useToday()
   const daysInARow = useMemo(() => streak(days, today), [days, today])
-  // Print (ADR 0107): the music printed as the View shows it, while its render stands.
   const [printing, setPrinting] = useState(false)
   const [exporting, setExporting] = useState(false)
   const settingsStore = useSettingsStoreApi()
@@ -258,8 +202,6 @@ export function PlayerLayout({
   const laptop = useMediaQuery(LAPTOP)
   const side = useMediaQuery(LANDSCAPE_PHONE)
   const keysPx = KEYS_PX[laptop ? 'laptop' : side ? 'side' : 'phone']
-  // The Settings' head's ··· (its canvas): the music's acts only, in parts: the song's, practice's,
-  // the tools, sharing. Every setting is the gear's; Share link is the head's own button.
   const moreMenu: MenuAction[] = (
     [
       ...moreActs.map((act) => ({ ...act, group: 'practice' })),
@@ -285,8 +227,6 @@ export function PlayerLayout({
     musicXml,
   })
   const exportItems = useExportItems(files)
-  // The name's menu on a laptop, as the board's SONGMENU: Recordings with their count, then the file's
-  // acts after a hairline (Share link, Export › its files, Print), then the music's own (Annotate).
   const bandActs: MenuItem[] = (
     [
       ...(recordings
@@ -320,8 +260,6 @@ export function PlayerLayout({
       ...moreActs.map(({ key, label, onSelect }) => ({ key, label, onSelect, group: 'practice' })),
     ] satisfies MenuItem[]
   ).map((act): MenuItem => ({ ...act, unnamed: true }))
-  // The Player's one Settings (R29, Flat's one menu): how the Player works, then the acts on this
-  // music: its own (a piece's Sections and Song information), Export… and Print.
   const extras: SettingsExtras = {
     head: (
       <SongHead
@@ -352,24 +290,17 @@ export function PlayerLayout({
         ),
       },
     ],
-    // Its acts are More's (R31-P): the sheet holds how the Player works, never what it does.
     acts: [],
   }
-  // A chord view's keys in Listen: the chord sounding as its diagram draws it (ADR 0108); a pattern
-  // lesson's, each note as it sounds, whatever the view (ADR 0111).
   const chordKeys = useChordKeys(
     performance,
     practice.state,
     shown !== 'sheet' && view.keys !== true,
   )
-  // Where the music stands: the notes awaited, or where Listen stopped.
   const cursorTick = performance.beatGroups[practice.state.beatGroup]?.tick ?? 0
-  // Docked at the foot on both sizes (R74, PlayerDesk's and PlayerApp's): the whole width beside the
-  // panel, a hairline above, the music ending over them; hidden, nothing stands in their place.
   const keys = !player.keys ? null : (
     <PlayerArea area="keys" className="-mx-gutter shadow-[0_-1px_0_var(--color-border)] lg:-mx-6">
       {scoreView.hands ? (
-        // The hands at the keys in the keys' place (R36, flowkey's): watched, never tapped.
         <PianoHands
           height={keysPx}
           notes={performance.notes}
@@ -390,15 +321,11 @@ export function PlayerLayout({
           height={keysPx}
           range={player.range}
           inView={chordKeys ? chordKeys.inView : player.inView}
-          // Wait mode's chord across both hands is all in sight, the keys narrowing to hold it.
           fitInView
           marks={chordKeys?.marks ?? player.marks}
           wrong={player.wrong}
-          // Keys the pedal alone holds, ringed apart from a hand's (A27): the score's pedal and the keys
-          // it holds while the music sounds; stopped, nothing hangs (R31-P).
           outlined={chordKeys || !playing ? undefined : player.pedalKeys}
           onKeyPress={player.tapKey}
-          // Space is Play here: the pedal is the bar's Sustain, or a MIDI keyboard's.
           spacePedal={false}
         />
       )}
@@ -407,11 +334,9 @@ export function PlayerLayout({
   const openShortcuts = useOpenShortcuts()
   const [searching, setSearching] = useState(false)
   const [popped, setPopped] = useState<Popped | null>(null)
-  // The rail's foot from the keys (PlayerDesk's Shortcuts, Panels): Search ⌘K; Shortcuts' ? is the app's.
   useShortcuts(t('shortcuts.panels'), [
     { label: t('rail.search'), combo: { code: 'KeyK', mod: true }, run: () => setSearching(true) },
   ])
-  // Search for an act's Suggested, PlayerDesk's: Play, Loop, Transpose, Mode, Hands (the last two in Playback options).
   const acts = [
     {
       id: 'play',
@@ -436,7 +361,6 @@ export function PlayerLayout({
       ? [{ id: 'hands', label: t('hands'), icon: Hand, run: () => setPopped('options') }]
       : []),
   ]
-  // The rail's places (R74, PlayerDesk): Versions, View, Audio; the place open again folds its panel.
   const rail = (
     <Rail
       label={t('common:panels')}
@@ -470,7 +394,6 @@ export function PlayerLayout({
       ))}
     </Rail>
   )
-  // ☰'s rows after MIDI keyboard on a phone (PlayerApp's): Recordings, Version history, the music's own acts.
   const phoneMore: PhonePlace[] = [
     ...(recordings
       ? [
@@ -522,7 +445,6 @@ export function PlayerLayout({
         {versions}
       </RailPanel>
     ) : panel === 'versions' ? (
-      // The music's own choices: its versions, its staves, a chart's accompaniment (the gear's first page).
       <SettingsPanelContext value={{ title: t('rail.versions'), onFold: fold }}>
         <SettingsExtrasContext value={extras}>{setup}</SettingsExtrasContext>
       </SettingsPanelContext>
@@ -535,7 +457,6 @@ export function PlayerLayout({
         {audio ?? <PlayerPlayback>{playback}</PlayerPlayback>}
       </RailPanel>
     ) : null
-  // The band's transport and Practice's rows in Playback options, one on both sizes.
   const bandPlayback: BandPlayback = {
     playing,
     onStart: () => practice.jumpToBeatGroup(0),
@@ -648,7 +569,6 @@ export function PlayerLayout({
           </>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:px-6">
-          {/* While Diagrams plays, the bar and the tools row step aside (ADR 0108). */}
           <PlayerScreen aside={shown === 'diagrams' && practice.state.playing} docked>
             <PlayerArea area="sheet" className={cn('relative', laptop && '[--float-room:1rem]')}>
               {annotating}
@@ -660,7 +580,6 @@ export function PlayerLayout({
                   title={title}
                   credits={credits}
                   layout={layout}
-                  // The pedal as it plays (A27): its Ped. marks the ones heard, lit as they pass.
                   performance={player.performance}
                   headings={headings}
                   current={practice.state.beatGroup}
@@ -692,9 +611,6 @@ export function PlayerLayout({
                 />
               )}
             </PlayerArea>
-            {/* Wait mode's line and what the screen says: room only while there is something to say,
-          so nothing reserves a band between the music and the keys (R32). Before Play, Wait mode's
-          line is kept for a screen reader, taking no room until it speaks. */}
             {view.mode !== 'listen' || status ? (
               <PlayerArea
                 area="status"
@@ -720,7 +636,6 @@ export function PlayerLayout({
                 ownTempo={player.ownTempo}
                 streak={daysInARow}
                 onPractise={(bars) => {
-                  // The weakest bars looped at 70 % of the score's tempo, as the song page's next step.
                   player.setLoop(bars)
                   player.setTempo(speedTempo(player.ownTempo, 0.7))
                 }}

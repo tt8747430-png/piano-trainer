@@ -1,12 +1,10 @@
 import type { SyncStatus } from './runner'
 
-/** How long ago, for `Intl.RelativeTimeFormat`: a whole number (0 or less) of its largest unit. */
 export interface Ago {
   readonly value: number
   readonly unit: 'minute' | 'hour' | 'day'
 }
 
-/** The account card's one line (A15): what the learner needs to know of the sync, one thing. */
 export type SyncLine =
   | { readonly kind: 'offline' }
   | { readonly kind: 'failed' }
@@ -19,10 +17,6 @@ const MINUTE = 60_000
 const HOUR = 60 * MINUTE
 const DAY = 24 * HOUR
 
-/**
- * The sync in one line, the most pressing first: Offline, Last sync failed, Syncing…, the changes
- * waiting, then when it last synced (as Apple's account card says "Synced 2 min ago").
- */
 export function syncLine(status: SyncStatus, now: number): SyncLine {
   if (status.state === 'offline') return { kind: 'offline' }
   if (status.state === 'failed') return { kind: 'failed' }

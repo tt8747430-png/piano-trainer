@@ -1,15 +1,8 @@
 import { letterIndex, type PlacedChord, type PlacedTone } from '@/shared/lib/music'
 
-/** A note's step on the staff, counted in letters from C-1. */
 const step = ({ midi, tone }: PlacedTone) =>
   (Math.floor((midi - tone.note.accidental) / 12) - 1) * 7 + letterIndex(tone.note.letter)
 
-/**
- * The voicing drawn, as the canvas's Voicing button draws it: five faint staff lines and the chord's
- * notes as noteheads, lowest at the foot, their steps scaled to fit; a note a step above the one under
- * it stands aside, as a second is written.
- */
-/** Each note's place, a second's upper note set aside unless the one under it already stands aside. */
 function headsOf(notes: readonly number[]): { at: number; aside: boolean }[] {
   const heads: { at: number; aside: boolean }[] = []
   for (const at of notes) {

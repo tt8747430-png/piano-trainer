@@ -17,7 +17,6 @@ import { createMemoryStorage, LANDSCAPE_PHONE } from '@/shared/lib'
 import { midi } from '@/shared/lib/music'
 import * as engine from '@/shared/ui/score/verovio/engine'
 
-/** A screen of a size, as `matchMedia` answers it: a phone on its side, a laptop; else a phone upright. */
 const sizedAs = (query: string) =>
   vi.stubGlobal('matchMedia', (media: string) => ({
     media,
@@ -30,14 +29,12 @@ const sizedAs = (query: string) =>
     dispatchEvent: () => false,
   }))
 
-/** What a control shows in words, a screen reader's alone left out: nothing, for an icon. */
 const shownText = (control: Element) => {
   const seen = control.cloneNode(true) as Element
   seen.querySelectorAll('.sr-only').forEach((hidden) => hidden.remove())
   return seen.textContent?.trim() ?? ''
 }
 
-/** Opens the Player's Settings › Score view. */
 async function openDisplay(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'Player settings' }))
   const sheet = await screen.findByRole('dialog', { name: 'Player settings' })
@@ -45,13 +42,11 @@ async function openDisplay(user: ReturnType<typeof userEvent.setup>) {
   return screen.findByRole('dialog', { name: 'Score view' })
 }
 
-/** Opens the Player's Settings, its first page. */
 async function openSettings(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'Player settings' }))
   return screen.findByRole('dialog', { name: 'Player settings' })
 }
 
-/** Opens a page of the music's own choices (R31-P): the Staves row, or the Accompaniment card. */
 async function openMusicPage(user: ReturnType<typeof userEvent.setup>, row: string) {
   const sheet = await openSettings(user)
   await user.click(
@@ -62,10 +57,6 @@ async function openMusicPage(user: ReturnType<typeof userEvent.setup>, row: stri
   return sheet
 }
 
-/**
- * The Player as these tests play it: no count-in (the transport's Practice, its Metronome Off), so
- * the music starts as Play is pressed, and the 2D keys in the keys' place, each key named.
- */
 async function openPlayer(path: string, options?: Parameters<typeof renderApp>[1]) {
   const opened = await renderApp(path, options)
   act(() => {
@@ -76,7 +67,6 @@ async function openPlayer(path: string, options?: Parameters<typeof renderApp>[1
 }
 
 describe('Player', () => {
-  /** The Player's Settings pages in the order they stand, by each row's name (R32). */
   const pageTitles = (sheet: HTMLElement) =>
     [...sheet.querySelectorAll('button, a')]
       .map((row) =>
@@ -95,8 +85,6 @@ describe('Player', () => {
       sizedAs(query)
       await openPlayer('/play/bz5')
       await screen.findByRole('button', { name: 'Player settings' })
-      // Close, then the views and the one gear (R31-P, loop round 61); Play · Edit is the bar's
-      // middle; MIDI only with a keyboard connected (R32).
       const controls = [
         ...document.querySelectorAll(
           ':is([data-area="lead"], [data-area="actions"]) :is(button, a)',
@@ -107,7 +95,6 @@ describe('Player', () => {
         'View: Sheet',
         'Player settings',
       ])
-      // Every control is its icon alone, its tooltip saying what it is.
       const titles: Record<string, RegExp> = {
         Close: /^Close/,
         'View: Sheet': /^Show the music as$/,
@@ -195,7 +182,6 @@ describe('Player', () => {
     expect(within(clef).getByRole('radio', { name: /^Original/ })).toBeChecked()
     await user.click(within(clef).getByRole('radio', { name: /^Bass/ }))
     await waitFor(() => expect(router.state.location.search).toMatchObject({ clef: 'bass' }))
-    // Verovio draws the staff’s clef as SMuFL’s F clef.
     await waitFor(
       () =>
         expect(
@@ -305,7 +291,6 @@ describe('Player', () => {
     await openPlayer('/play/bz5', { locale: 'ru' })
     await user.click(await screen.findByRole('button', { name: 'Настройки плеера' }))
     const sheet = await screen.findByRole('dialog', { name: 'Настройки плеера' })
-    // Its rows by the words they show: the icon buttons say nothing.
     const rows = [...sheet.querySelectorAll('button, a')]
       .map((row) => row.textContent)
       .filter((text) => text !== '')
@@ -374,31 +359,25 @@ describe('Player', () => {
     const { audio, settingsStore } = await openPlayer('/play/romashki?tempo=36')
     const sheet = await openSettings(user)
     expect(pageTitles(sheet)).toEqual(['Transpose', 'Score view', 'Playback', 'Staves'])
-    // Each row says what it is set to (R32).
     expect(within(sheet).getByRole('button', { name: /^Score view/ })).toHaveTextContent(
       'Vertical scroll',
     )
-    // What you play is the first page's cards, the Accompaniment among them (R31-P).
     const staves = within(sheet).getByRole('button', { name: /^Staves/ })
     expect(staves).toHaveTextContent('All playing')
     expect(within(sheet).getByRole('radiogroup', { name: 'What you play' })).toBeInTheDocument()
     expect(within(sheet).queryByRole('group', { name: 'Staves' })).not.toBeInTheDocument()
-    // The music's acts are the head's More, never rows among the settings (R31-P).
     for (const group of ['This song', 'Share'])
       expect(within(sheet).queryByRole('region', { name: group })).not.toBeInTheDocument()
     const sliderLabels = () =>
       [...document.querySelectorAll('[data-slot="slider-label"]')].map((label) => label.textContent)
-    // The click's volume is Playback's, with the Metronome's page.
     await user.click(within(sheet).getByRole('button', { name: /^Playback/ }))
     expect(await screen.findByRole('dialog', { name: 'Playback' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Metronome' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Metronome/ })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Back' }))
-    // Each playing track's volume is on the Staves page, where the Play switches are.
     await user.click(await screen.findByRole('button', { name: /^Staves/ }))
     expect(await screen.findByRole('dialog', { name: 'Staves' })).toBeInTheDocument()
     expect(sliderLabels()).toEqual(['Upper staff volume', 'Lower staff volume', 'Recording volume'])
-    // One slider a playing track, in the labels' order.
     const [upper, , recording] = screen.getAllByRole('slider', { hidden: true })
     if (!upper || !recording) throw new Error('the tracks’ volumes')
     expect(upper).toHaveAttribute('aria-valuenow', '100')
@@ -414,7 +393,6 @@ describe('Player', () => {
       staves: { treble: 100, bass: 100 },
     })
     expect(sliderLabels()).toEqual(['Upper staff volume', 'Lower staff volume', 'Recording volume'])
-    // Back to the first page, then away, the song as it was played.
     await user.click(screen.getByRole('button', { name: 'Back' }))
     expect(await screen.findByRole('dialog', { name: 'Player settings' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
@@ -429,15 +407,12 @@ describe('Player', () => {
     const { audio, settingsStore } = await openPlayer('/play/bz5')
     act(() => setPlayback(settingsStore, { countdown: 'audible' }))
     await user.click(await screen.findByRole('button', { name: 'Play' }))
-    // Each click of the bar counted in sounds an accented first, the rest plain.
     const clicks = (audio.played[0]?.sounds ?? []).filter((sound) => sound.kind === 'click')
     expect(clicks.length).toBeGreaterThan(1)
     expect(clicks[0]).toMatchObject({ accent: true })
     expect(clicks[1]).toMatchObject({ accent: false })
     act(() => audio.setNow(0.15))
-    // The count-in's own status, beside the one Share speaks in.
     expect(await screen.findByText(/^Count-in: 4/)).toBeInTheDocument()
-    // A beat at bz5's 72.
     const beat = 60 / 72
     act(() => audio.setNow(0.15 + beat))
     expect(await screen.findByText(/^Count-in: 3/)).toBeInTheDocument()
@@ -452,7 +427,6 @@ describe('Player', () => {
     expect(audio.loadedRecordings).toHaveLength(1)
     await user.click(play)
     const [first] = audio.recordings
-    // Sung at 73 over a chart at 72.
     expect(first?.play.rate).toBe(72 / 73)
     expect(first?.play.offset).toBe(pieceById('romashki')?.recording?.start)
   })
@@ -469,7 +443,6 @@ describe('Player', () => {
     expect(piecesStore.getState().recordingSync).toEqual({ romashki: 20 })
     await user.keyboard('{Escape}')
     await user.click(await screen.findByRole('button', { name: 'Play' }))
-    // Heard 20 ms later: the file's bar 1 is reached 20 ms after the music's.
     expect(audio.recordings[0]?.play.offset).toBeCloseTo(
       (pieceById('romashki')?.recording?.start ?? 0) - 0.02,
     )
@@ -516,7 +489,6 @@ describe('Player', () => {
   it('opens a song with its title, tempo, hands and sheet music, and records it as practised once it plays', async () => {
     const user = userEvent.setup()
     const { progressStore } = await openPlayer('/play/bz5')
-    // The title printed at the sheet's head, the bar holding Close and the screen's buttons (ADR 0114).
     const sheet = await screen.findByRole('region', { name: 'Sheet music' })
     expect(
       within(sheet).getByRole('heading', { level: 1, name: 'Still, my soul, be still' }),
@@ -525,7 +497,6 @@ describe('Player', () => {
     expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Practice: Play' })).toBeInTheDocument()
     expect(await screen.findByRole('button', { name: 'Bar 1: G' })).toBeInTheDocument()
-    // Practised once the music really starts, never the opening alone (research item 12).
     expect(progressStore.getState().practised.bz5).toBeUndefined()
     await user.click(screen.getByRole('button', { name: 'Play' }))
     await waitFor(() => expect(progressStore.getState().practised.bz5).toBeDefined())
@@ -563,7 +534,6 @@ describe('Player', () => {
       const standing = await waitFor(playhead)
       await user.click(screen.getByRole('button', { name: 'Play' }))
       const started = audio.played.at(-1)?.at ?? 0
-      // Past the second note's onset: the playhead stands on it (R37: it steps by note).
       act(() => audio.setNow(started + 1))
       await waitFor(() => expect(playhead()).toBeGreaterThan(standing))
       await user.click(screen.getByRole('button', { name: 'Stop' }))
@@ -610,18 +580,15 @@ describe('Player', () => {
 
   it('waits for the notes in Wait mode once playing, says a wrong key, and takes the right ones from MIDI', async () => {
     const user = userEvent.setup()
-    // The song's pattern opens with the left hand alone, so the left hand has notes to play at once.
     const { midi: midiKeyboard } = await openPlayer('/play/bz5?mode=wait&hands=lh')
     await user.click(await screen.findByRole('button', { name: 'Play' }))
     expect(await screen.findByText(/^Play /)).toBeInTheDocument()
     const keyboard = screen.getByRole('group', { name: 'Keyboard' })
-    // The keys awaited, marked in the hand's colour: the very keys written (an octave off is a slip).
     const awaited = within(keyboard)
       .getAllByRole('button')
       .filter((key) => /\bbg-hand-/.test(key.className))
       .map((key) => Number(key.dataset.midi))
     expect(awaited.length).toBeGreaterThan(0)
-    // C sharp is outside G major's first chord (G B D).
     await user.click(within(keyboard).getByRole('button', { name: 'C sharp 4' }))
     expect(await screen.findByText(/^Not C/)).toBeInTheDocument()
     act(() => {
@@ -692,7 +659,6 @@ describe('Player', () => {
     const sheet = await openMusicPage(user, 'Staves')
     expect(await screen.findByRole('group', { name: 'Staves' })).toBeInTheDocument()
     await user.click(within(sheet).getByRole('button', { name: 'Back' }))
-    // A score has no Accompaniment page; its Swing is Playback's, at its head.
     expect(screen.queryByRole('button', { name: /^Accompaniment/ })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Accompaniment from the chords' })).toBeNull()
     await user.click(await screen.findByRole('button', { name: /^Playback/ }))
@@ -721,13 +687,11 @@ describe('Player', () => {
     const { settingsStore } = await openPlayer('/play/bz5')
     const keys = await screen.findByRole('group', { name: 'Keyboard' })
     act(() => setPracticeToggle(settingsStore, 'fingerNumbers', true))
-    // The keys are the keyboard's last part: nothing hangs under them.
     expect(keys.closest('[data-area="keys"]')?.lastElementChild).toContainElement(keys)
     expect(keys.nextElementSibling).toBeNull()
   })
 
   it('names the notes on the staff with Named notes, and saves the toggle', async () => {
-    // SMuFL's note name noteheads, U+E150–U+E1AF.
     const namedHeads = () => document.querySelectorAll('[data-slot="score"] svg g.note-name').length
     const user = userEvent.setup()
     const { settingsStore } = await openPlayer('/play/bz5')
@@ -812,7 +776,6 @@ describe('Player', () => {
     const user = userEvent.setup()
     const { router } = await openPlayer('/play/bz5?bar=3')
     const edit = await screen.findByRole('radio', { name: 'Edit' })
-    // The bar it opened on is read once: the URL forgets it, the cursor stands there.
     await waitFor(() => expect(router.state.location.search).not.toHaveProperty('bar'))
     await user.click(edit)
     await waitFor(() => expect(router.state.location.pathname).toBe('/edit/bz5'))
@@ -833,7 +796,6 @@ describe('Player', () => {
     const { settingsStore } = await openPlayer('/play/silent')
     const view = await openDisplay(user)
     const sheet = within(view).getByRole('region', { name: 'Sheet music' })
-    // Switch rows (R43): what the sheet shows; which staves is the Setup's (A35).
     const shows = within(sheet).getByRole('group', { name: 'Show' })
     const names = ['Chord symbols', 'Chord positions', 'Lyrics', 'Finger numbers', 'Note names']
     const all = within(shows).getAllByRole('switch')
@@ -846,7 +808,6 @@ describe('Player', () => {
     await user.click(within(view).getByRole('button', { name: 'Back' }))
     const setup = await screen.findByRole('dialog', { name: 'Player settings' })
     expect(within(setup).queryByRole('switch', { name: 'Chord positions' })).not.toBeInTheDocument()
-    // The count-in and the click are the transport's Practice, never the accompaniment's (ADR 0105).
     await user.click(within(setup).getByRole('radio', { name: 'Accompaniment' }))
     const playing = await screen.findByRole('dialog', { name: 'Accompaniment' })
     expect(within(playing).queryByRole('radiogroup', { name: 'Metronome' })).toBeNull()
@@ -870,7 +831,6 @@ describe('the words under the tune (ADR 0097)', () => {
 })
 
 describe('a pass played in Wait mode, a lesson done (ADR 0111)', () => {
-  // Both hands written: C4 over C3, then D4 over G2, a beat group a bar.
   const SONG = {
     id: 'my-1',
     title: 'Morning',
@@ -898,7 +858,6 @@ describe('a pass played in Wait mode, a lesson done (ADR 0111)', () => {
     })
     await user.click(await screen.findByRole('button', { name: 'Play' }))
     expect(await screen.findByText('Play G D')).toBeInTheDocument()
-    // D4 over G2, the keys as written.
     act(() => {
       keyboard.press(midi(62))
       keyboard.press(midi(43))
@@ -914,7 +873,6 @@ describe('a pass played in Wait mode, a lesson done (ADR 0111)', () => {
       storage: saved(),
     })
     await user.click(await screen.findByRole('button', { name: 'Play' }))
-    // C4 over C3, then D4 over G2: the keys as written.
     act(() => {
       keyboard.press(midi(60))
       keyboard.press(midi(48))

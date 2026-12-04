@@ -11,7 +11,6 @@ import { FloatingHost } from '@/shared/ui'
 import { useFoldKeys } from '../model/use-fold-keys'
 import { PinnedKeyboard } from './PinnedKeyboard'
 
-/** A screen as tall or as short as asked: a phone on its side matches the `landscape-phone` query alone. */
 function stubScreen(onSide: boolean) {
   vi.stubGlobal('matchMedia', (media: string) => ({
     media,
@@ -25,7 +24,6 @@ function stubScreen(onSide: boolean) {
   }))
 }
 
-/** The Piano sheet's Show the piano, as a page's bar reaches it: the keys shown or folded. */
 function KeysSwitch({ screen: kind }: { screen?: 'reading' | 'playing' }) {
   const { folded, fold } = useFoldKeys(kind)
   return (
@@ -35,7 +33,6 @@ function KeysSwitch({ screen: kind }: { screen?: 'reading' | 'playing' }) {
   )
 }
 
-/** A page's keys with the switch that shows or folds them. */
 function renderPinned({
   onSide,
   screen: kind,

@@ -2,33 +2,18 @@ import type { Midi } from '@/shared/lib/music'
 import type { SampleLoader } from './sample-loader'
 import { layerFor, type SampleFile, type SampleLayer, type SampleManifest } from './sample-manifest'
 
-/** A key of a pitched instrument, or a kit's piece by its name. */
 type SamplerKey = Midi | string
 
-/** A sound a sampler started: its source and the gain it leaves by. */
 export interface SamplerVoice {
   readonly source: AudioBufferSourceNode
   readonly output: GainNode
-  /** Its damper falls at `at`: it dies away over `seconds` (the instrument's own release if none). */
   release(at: number, seconds?: number): void
 }
 
-/**
- * A recorded instrument played from its set (R29 SND, A27; our own, ADR 0034): a pitched key from its
- * nearest root (at most a semitone off where roots are a minor third apart), a kit's piece by its
- * name, the velocity picking the layer and scaling the gain inside it.
- */
 export interface Sampler {
-  /** Resolves when the set's manifest is read: false where it cannot be had. */
   loaded(): Promise<boolean>
-  /** Whether the layer a key and velocity strike is decoded. */
   ready(key: SamplerKey, velocity: number): boolean
-  /** Loads the layer a key and velocity strike. */
   need(key: SamplerKey, velocity: number): Promise<void>
-  /**
-   * Starts a key at `at` into `destination`, `gain` loud: from the layer its velocity strikes, or a
-   * loaded layer of the same root while that one loads; null while none is (it starts loading).
-   */
   start(
     key: SamplerKey,
     velocity: number,
@@ -38,10 +23,6 @@ export interface Sampler {
   ): SamplerVoice | null
 }
 
-/**
- * How long a piano's damper takes to silence a string (A27): 0.6 s at C3 and below, 0.25 s at C5
- * and above, in a line between.
- */
 export function pianoRelease(key: Midi): number {
   const low = 48
   const high = 72
@@ -50,12 +31,9 @@ export function pianoRelease(key: Midi): number {
   return 0.6 - ((key - low) / (high - low)) * 0.35
 }
 
-/** How fast a choked or re-struck voice dies away. */
 const CUT = 0.05
-/** A voice's level at the bottom of its layer, against 1 at the top. */
 const LAYER_FLOOR = 0.55
 
-/** The level inside a layer: its softest velocity at `LAYER_FLOOR`, its loudest at 1. */
 function levelIn(layers: readonly SampleLayer[], layer: SampleLayer, velocity: number): number {
   const below = layers[layers.indexOf(layer) - 1]?.upTo ?? 0
   const span = layer.upTo - below
@@ -63,7 +41,6 @@ function levelIn(layers: readonly SampleLayer[], layer: SampleLayer, velocity: n
   return LAYER_FLOOR + (1 - LAYER_FLOOR) * place
 }
 
-/** The file of `layer` that plays `key`: a kit's piece by name, else the nearest root. */
 function fileFor(
   samples: readonly SampleFile[],
   layer: string,
@@ -79,7 +56,6 @@ function fileFor(
   return best
 }
 
-/** The layers to try for a velocity: its own, then the others by how near they are to it. */
 function layersFrom(layers: readonly SampleLayer[], own: SampleLayer): readonly SampleLayer[] {
   const at = layers.indexOf(own)
   return layers.toSorted(
@@ -96,11 +72,8 @@ export function createSampler(
     chokes = {},
     oneVoiceAKey = true,
   }: {
-    /** How long a key's damper takes once released, in seconds. */
     release?: (key: Midi) => number
-    /** The pieces each piece's stroke silences (a closed hat the open one). */
     chokes?: Readonly<Record<string, readonly string[]>>
-    /** Whether a key struck again releases the voice still ringing on it (a string); a kit's do not. */
     oneVoiceAKey?: boolean
   } = {},
 ): Sampler {
@@ -109,14 +82,12 @@ export function createSampler(
     manifest = found
     return found !== null
   })
-  /** The voice last started on each key, and when it stops (Infinity until it is released). */
   const ringing = new Map<SamplerKey, { voice: SamplerVoice; stops: number }>()
 
   const urlOf = (sample: SampleFile) => loader.urlOf(instrument, sample.file)
   const wanted = (key: SamplerKey, velocity: number) =>
     manifest ? fileFor(manifest.samples, layerFor(manifest.layers, velocity).name, key) : undefined
 
-  /** Releases the voice ringing on `key` at `at`, if it still rings then. */
   const cut = (key: SamplerKey, at: number) => {
     const held = ringing.get(key)
     if (held && held.stops > at) held.voice.release(at, CUT)
@@ -169,7 +140,6 @@ export function createSampler(
             if (when >= held.stops) return
             held.stops = when + seconds
             output.gain.cancelScheduledValues(when)
-            // Five time constants: under 1 % of its level by the end.
             output.gain.setTargetAtTime(0, when, seconds / 5)
             source.stop(when + seconds)
           },

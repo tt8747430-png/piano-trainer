@@ -19,7 +19,6 @@ import {
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** A kind of component, its examples on one card. */
 function Kind({ title, children }: { title: string; children: ReactNode }) {
   return (
     <SettingsGroup title={title}>
@@ -28,10 +27,6 @@ function Kind({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-/**
- * The Admin area's Components (the kit's gallery, as memory-palaces' kitchen sink): every piece the
- * screens are built from, by kind, in its states, so a change to one is seen once for all.
- */
 export function ComponentsTab() {
   const { t } = useTranslation('admin')
   const [choice, setChoice] = useState<'one' | 'two' | 'three'>('one')

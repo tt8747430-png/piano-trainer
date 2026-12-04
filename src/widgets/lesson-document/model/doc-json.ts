@@ -1,7 +1,6 @@
 import type { JSONContent } from '@tiptap/core'
 import type { DocNode } from './lesson-doc'
 
-/** A document's node as TipTap takes it: the same node, its lists its own to change. */
 export function toEditorJson(node: DocNode): JSONContent {
   const { content, marks, ...rest } = node
   return {
@@ -11,7 +10,6 @@ export function toEditorJson(node: DocNode): JSONContent {
   }
 }
 
-/** The editor's JSON as a document's node: what TipTap writes, read as it is. */
 export function fromEditorJson(json: JSONContent): DocNode {
   const { type = '', attrs, content, marks, text } = json
   return {

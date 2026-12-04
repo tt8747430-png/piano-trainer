@@ -1,6 +1,5 @@
 const initial = (name: string) => (Array.from(name)[0] ?? '?').toLocaleUpperCase()
 
-/** A person's initial on the sand, as the Admin board's faces: 32 in a group's stack, 36 in a row. */
 export function Face({ name, size }: { name: string; size: 'stack' | 'row' }) {
   return (
     <span

@@ -34,33 +34,22 @@ import { useSongDetails } from '../model/use-song-details'
 import { ChoiceEditor, TagsEditor, TextEditor } from './PropertyEditors'
 import { PropertyRow } from './PropertyPicker'
 
-/** The longest a title is written. */
 const TITLE_MAX = 80
-/** The longest an about is written. */
 const ABOUT_MAX = 2000
 
-/** How the song's own words are written: its facts and credits, where the learner may write them. */
 interface SongWrites {
   readonly song: ChartPiece
   readonly facts: (patch: Partial<SongFacts>) => void
   readonly credit: (field: SongCredit, text: string) => void
 }
 
-/**
- * A song's Details (R32-C, MuseScore's score info, Notion's properties): every property of the song
- * as a row of its name and value, a tap on one editing it in place. Its title, about and credits are
- * the learner's on an own song and an editor's on the app's original, else read as printed; its
- * level (a course's song's is its course's), genre, language and tags are every learner's.
- */
 export function SongDetails({
   piece,
   own,
   original,
 }: {
   piece: Piece
-  /** The learner's own song, which they write. */
   own: { readonly piece: ChartPiece; readonly id: OwnSongId } | null
-  /** The app's song an editor writes, into its draft. */
   original: ChartPiece | null
 }) {
   if (own) return <OwnSongDetails piece={own.piece} id={own.id} />
@@ -84,7 +73,6 @@ function OwnSongDetails({ piece, id }: { piece: ChartPiece; id: OwnSongId }) {
   )
 }
 
-/** An editor's built-in song: its words written into its draft, published from its Settings. */
 function OriginalSongDetails({ piece }: { piece: ChartPiece }) {
   const locale = useLocale()
   const draft = useOriginalDraft(piece)
@@ -111,7 +99,6 @@ function OriginalSongDetails({ piece }: { piece: ChartPiece }) {
   )
 }
 
-/** The credit rows' names and keys, in the order a score prints them. */
 const CREDIT_NAME = {
   composer: 'piece:details.composer',
   lyricist: 'piece:details.lyricist',
@@ -164,7 +151,6 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
       {SONG_CREDITS.map((field) => {
         const name = t(CREDIT_NAME[field])
         const value = songCredit(shown, field)
-        // A song the learner cannot change has its credits once, in its byline under the cover.
         if (!writes) return null
         return (
           <PropertyRow key={field} title={name} value={said(value)} empty={empty}>
@@ -266,10 +252,6 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
   )
 }
 
-/**
- * A property the learner reads and does not change here: as printed, or a course's. Its value stands
- * where an editable row's does, the chevron's room kept.
- */
 function ReadRow({ title, value, info }: { title: string; value: string; info?: string }) {
   return (
     <div className="flex min-h-12 min-w-0 items-center gap-3 py-1.5 pr-3 pl-4">

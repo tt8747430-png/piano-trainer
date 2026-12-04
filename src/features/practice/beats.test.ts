@@ -17,13 +17,11 @@ const BEATS: EventPattern = {
   lh: { kind: 'events', events: parseFigure('0/16 L1+L8') },
 }
 
-/** A bar of `beats` beats holding its chords end to end, each `[symbol, beats]`; none, no chord. */
 const bar = (beats: number, ...chords: [string, number][]): ChartBar => ({
   chords: chords.map(([symbol, length]) => ({ ...parseChordSymbol(symbol), beats: length })),
   beats,
 })
 
-/** Sections of lines of bars, in C, played as written or with the repeats taken. */
 const played = (meter: Meter, sections: ChartBar[][][], unfold = false): Performance =>
   arrange(
     {
@@ -34,7 +32,6 @@ const played = (meter: Meter, sections: ChartBar[][][], unfold = false): Perform
     { tonic: note('C'), pattern: BEATS, unfold },
   )
 
-/** Each written bar's cells as `from–to`, in beats, with the symbols of the chords starting in them. */
 const cellsOf = (performance: Performance) =>
   beatCells(performance).map(({ cells }) =>
     cells.map(
@@ -66,7 +63,6 @@ describe('beatCells', () => {
   })
 
   it('gives a short bar the beats it lasts, a part beat rounded up: a pickup’s on its bar’s beats', () => {
-    // A pickup of a beat and a half is the end of its bar: half of beat 3, then beat 4.
     const pickup = played('4/4', [[[bar(1.5, ['G', 1.5]), bar(4, ['C', 4]), bar(2, ['F', 2])]]])
     expect(cellsOf(pickup)).toEqual([
       ['0–0.5 G', '0.5–1.5'],
@@ -80,7 +76,6 @@ describe('beatCells', () => {
   })
 
   it('takes each bar as written once, from its first pass, with its section and line', () => {
-    // C F repeated, then a section of G: played C F C F G.
     const repeated = played(
       '4/4',
       [
@@ -157,7 +152,6 @@ describe('beatAt', () => {
 
 describe('playedBeatCells', () => {
   it('counts every bar as played, a repeat each time, each with its own chords', () => {
-    // C F-Dm repeated, then G: played C F-Dm C F-Dm G.
     const repeated = played(
       '4/4',
       [
@@ -205,12 +199,10 @@ describe('playedBeatCells', () => {
       },
       { written: 2, played: 4, line: 1, cells: [[0, 'G'], [B], [2 * B], [3 * B]] },
     ])
-    // The second pass's chords are its own.
     expect(cells[2]?.cells[0]?.chords).toEqual([3])
   })
 
   it('counts a pickup played again on its bar’s beats, as its first pass and the cursor do', () => {
-    // A pickup of a beat and a half, G then D on its last beat, repeated with the bars after it.
     const repeated = played(
       '4/4',
       [
@@ -241,14 +233,12 @@ describe('playedBeatCells', () => {
         [0.5 * B, 'D'],
       ],
     ])
-    // The cursor on D the second time stands in the cell the strip names it in.
     const second = repeated.bars[3]
     expect(second && beatAt(repeated, second.startTick + 0.5 * B).beat).toBe(1)
   })
 })
 
 describe('beatGroupFrom', () => {
-  // Beat groups on every beat of two bars, C and G: on beats 0 to 7.
   const four = played('4/4', [[[bar(4, ['C', 4]), bar(4, ['G', 4])]]])
 
   it('is the beat group at a tick, else the next after it: where a beat tapped takes the cursor', () => {

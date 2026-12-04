@@ -21,10 +21,6 @@ import { say, sayUndo, SettingsGroup, SettingsWindow, ThingHead } from '@/shared
 import { deleteOwn, OwnDeleteGroup, OwnItemRows } from '@/widgets/curriculum'
 import { CourseMark } from './CourseMark'
 
-/**
- * A course of the learner's own's Settings (R30-5), as a course's: The course, Rename and Duplicate
- * (the copy opened); its lessons' progress reset; and Delete last, at once with Undo, its lessons kept.
- */
 export function OwnCourseSettings({
   course,
   open,
@@ -58,7 +54,6 @@ export function OwnCourseSettings({
             void navigate({ to: '/courses/$courseId', params: { courseId: copy } })
           }}
         />
-        {/* Its cover, chosen here as on the New course sheet: the picture and its paint. */}
         <SettingsGroup title={t('own.cover')} bare>
           <LookFields
             pictures={false}

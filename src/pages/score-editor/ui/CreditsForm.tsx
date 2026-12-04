@@ -6,22 +6,12 @@ import { DialogField, FormDialog, PhonePage } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-/** The credits typed here, in the board's order (`_CRED`): what prints under the title, then the licence. */
 const FIELDS = ['subtitle', 'lyricist', 'composer', 'arranger', 'copyright'] as const
 type Typed = Readonly<Record<'title' | (typeof FIELDS)[number], string>>
 
-/**
- * Credits (item 23; R74 "Credits a page"; Flat's Edit Score Credits, FLAT_SETTINGS_TOOLS_FLOWS §1.3):
- * Title, Subtitle, Lyricist and Composer (side by side on a laptop), Arranger and the Licence text,
- * the board's `_CRED`. On a phone a page of its own over the score (THINGPAGE: Back, the fields and
- * Save at the foot's end in one 560 column); on a laptop a form centred over the score, 640 wide,
- * Cancel and Save at its foot (CREDDLG). Saved together as one Undo step; Back, Cancel or Esc leave
- * it unsaved. Back returns to the menu it was opened from.
- */
 export function CreditsForm() {
   const { view } = useScoreEditorContext()
   const open = view.credits !== null
-  // A fresh form each time it opens, filled from the score as it stands.
   return open ? <CreditsLayer key="open" /> : null
 }
 

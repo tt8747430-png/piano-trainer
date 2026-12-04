@@ -25,7 +25,6 @@ import {
 import { ChoiceTiles, GroupRow, GroupRows, MakeSheet, Problem, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** The staves a song starts with, as Flat's new score offers them (R72's SONGFORM). */
 const STAVES = [
   { id: 'piano', staves: PIANO_ONLY },
   { id: 'melody', staves: { piano: false, voices: ['voice'] } },
@@ -33,14 +32,11 @@ const STAVES = [
 ] as const satisfies readonly { id: string; staves: ScoreStaves }[]
 type StavesId = (typeof STAVES)[number]['id']
 
-/** The keys by their signature: one to seven sharps over one to seven flats. */
 const SHARPS = [1, 2, 3, 4, 5, 6, 7] as const
 const FLATS = [-1, -2, -3, -4, -5, -6, -7] as const
 
-/** The time signatures a song most often starts in. */
 const METERS = ['2/4', '3/4', '4/4', '6/8', '3/8', '12/8'] as const satisfies readonly Meter[]
 
-/** A part's name over its control, its value at its right where it has one (the board's `_SLAB`). */
 function Part({ label, value, children }: { label: string; value?: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
@@ -53,17 +49,6 @@ function Part({ label, value, children }: { label: string; value?: string; child
   )
 }
 
-/**
- * New song as Flat's new score, one sheet (R72's SONGFORM; a centred dialog on a laptop): its name;
- * its staves (Piano, Melody, Voice and piano); its tempo and bars, stepped; its key, a major key by
- * its signature, sharps over flats, a tile tapped again going back to C major; its time, from the
- * six most common; Create, which opens it in the score editor. Record is its own sheet (`RecordSheet`).
- * What more a score needs (a pickup, a choir, a tempo's words) is set in the editor.
- *
- * It is made where the learner is (ADR 0106): in the folder open (`folder`), else at Home, last. An
- * editor's New built-in song (`builtIn`, content as data) is made on the server in that collection,
- * unpublished, and opens in the original's editor.
- */
 export function NewSongSheet({
   open,
   onOpenChange,
@@ -73,7 +58,6 @@ export function NewSongSheet({
   open: boolean
   onOpenChange: (open: boolean) => void
   folder: FolderId | null
-  /** An editor's new built-in song in this collection, in place of the learner's own. */
   builtIn?: SongCollectionId | undefined
 }) {
   const { t } = useTranslation('songs')
@@ -102,7 +86,6 @@ export function NewSongSheet({
     timeSymbol: false,
     pickup: 0,
   }
-  /** Makes the built-in song on the server, unpublished, and opens its original in the score editor. */
   const makeBuiltIn = async (collection: SongCollectionId) => {
     setMaking(true)
     setFailed(false)
@@ -111,7 +94,6 @@ export function NewSongSheet({
     if (!made.ok) return setFailed(true)
     await navigate({ to: '/edit/$pieceId', params: { pieceId: made.value } })
   }
-  /** Makes the song and opens it in the score editor. */
   const make = () => {
     const id = makeSong(store, { title, key, meter, ...start })
     if (!id) return

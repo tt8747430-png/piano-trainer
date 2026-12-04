@@ -3,11 +3,6 @@ import { cn } from '@/shared/lib'
 import { Glyph } from './Glyph'
 import { PAINT, ROLE_PAINT } from './paint'
 
-/**
- * A progression's chords as small tiles, each tinted by its role in the key (A23, DESIGN.md, Harmony:
- * home grass, away sand, tension lilac), the picture of a progression's row in place of a list icon.
- * Read out once, as its numerals.
- */
 export function ProgressionTiles({
   numerals,
   minor,

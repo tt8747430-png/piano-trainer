@@ -1,12 +1,8 @@
-// Writes every built-in piece and lesson as the database's records (ADR 0116, round 4):
-// `content-export/items.json`, and `content-export/seed-NN.sql` in chunks small enough for the SQL editor.
-// Run: node scripts/export-content.mjs
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
-// Vite loads the app's modules as the app does: its aliases, its plugins, its file kinds.
 const vite = await createServer({
   root,
   server: { middlewareMode: true, hmr: false },

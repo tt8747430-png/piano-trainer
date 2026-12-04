@@ -6,11 +6,6 @@ import { readMarks } from './note-marks'
 import { readPitch } from './note-text'
 import type { ChartPiece } from './types'
 
-/**
- * A single staff's notes (ADR 0097), the one at `place` top down: `E4/1 D4/.5[stacc] r/1 | C#5/1.5`,
- * note and octave on the piano (or `r` for a rest), a slash, then beats, and a note's marks in
- * brackets as a hand's (ADR 0097); `|` may mark bars and is ignored. None for a staff it has not.
- */
 export function parseStaff(piece: ChartPiece, place: number): StaffNote[] {
   const text = piece.staves?.[place]?.notes
   if (text === undefined) return []
@@ -24,7 +19,6 @@ export function parseStaff(piece: ChartPiece, place: number): StaffNote[] {
     const beats = readBeats(beatsText)
     const durationTicks = beats === null ? null : ticksIn(beats)
     const read = pitch === 'r' ? null : readPitch(pitch)
-    // As a hand's: a note off the piano is not read.
     const written = read && read.midi >= PIANO.from && read.midi <= PIANO.to ? read : null
     const unread = marks === null || (marks !== undefined && pitch === 'r')
     if (

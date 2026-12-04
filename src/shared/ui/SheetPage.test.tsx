@@ -15,7 +15,6 @@ describe('SheetPage', () => {
     render(<SheetPage number={1} filled gap={16} blocks={blocks} />)
     const page = screen.getByText('First line').closest('[data-slot="sheet-page"]')
     expect(page).toHaveStyle({ width: `${PAGE.width}px`, minHeight: `${PAGE.height}px` })
-    // Between the blocks, never before the first or after the last: the last line meets the margin.
     expect(gaps()).toHaveLength(2)
     for (const gap of gaps())
       expect(gap).toHaveStyle({

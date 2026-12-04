@@ -1,5 +1,3 @@
-// The app's Privacy and Terms (ADR 0116): what is kept, where, for how long, and the rules of the Public library.
-// Plain words, a section a heading and its paragraph; the date is when either last changed.
 export const legal = {
   updated: 'Last changed {{date}}',
   contents: 'On this page',

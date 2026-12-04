@@ -2,11 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { toolCaps, type Tool } from './shortcuts'
 
-/**
- * The score editor's keys, listed in the shortcuts' sheet: `shortcutOf` reads them, layer by layer,
- * so here they are only named, with the caps this keyboard prints; the tools' from the table their
- * tooltips print too (`TOOL_SHORTCUTS`).
- */
 export function useEditorShortcutList(): void {
   const { t } = useTranslation('editor')
   const caps = modifierCaps(useShortcutsPlatform())
@@ -14,7 +9,6 @@ export function useEditorShortcutList(): void {
   const keys = (...tools: Tool[]) =>
     tools.flatMap((tool, i) => {
       const each = toolCaps(tool, caps)
-      // The modifiers once, before the first: ⇧ < >.
       return i === 0 ? each : each.slice(-1)
     })
   useShortcuts(t('shortcuts.group'), [

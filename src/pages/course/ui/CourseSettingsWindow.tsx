@@ -12,14 +12,6 @@ import { useStanding } from '@/widgets/content-editor'
 import { CourseMark } from './CourseMark'
 import { OwnCourseSettings } from './OwnCourseSettings'
 
-/**
- * A course's Settings, a window over the course (THINGWIN), one shape with a lesson's (owner, 2026-11-18:
- * "refactor the courses settings like the lesons settings with better structure"; the board's
- * THINGSET): the course at the head (its picture, its name, its lessons), The course (the shelf it
- * stands on, a way to the shelves' Edit), Share, for an editor its Publishing, the learner's progress
- * in it, and Delete last and apart. One column, phone and laptop. A course of the learner's own
- * (R30-5): `OwnCourseSettings`.
- */
 export function CourseSettingsWindow({
   courseId,
   open,
@@ -33,7 +25,6 @@ export function CourseSettingsWindow({
   const course = courseById(courseId)
   if (own)
     return <OwnCourseSettings key={courseId} course={own} open={open} onOpenChange={onOpenChange} />
-  // Its page finds no course that is not there.
   if (!course) return null
   const title = localText(course.title, locale)
   const share = async () => {
@@ -71,8 +62,6 @@ export function CourseSettingsWindow({
           }}
         />
         {editsContent(account) && !COURSES.some((each) => each.id === course.id) ? (
-          // One made in the app, not one the app ships with: Delete (round 28), last of all and
-          // apart (R25).
           <RemoveGroup
             kind="course"
             id={course.id}
@@ -85,7 +74,6 @@ export function CourseSettingsWindow({
   )
 }
 
-/** A course's Publishing (ADR 0116), its draft's: where it stands, Versions, its changes. */
 function CoursePublishing({ course, title }: { course: Course; title: string }) {
   const { t } = useTranslation(['editor', 'learn'])
   const draft = useCourseDraft(course)

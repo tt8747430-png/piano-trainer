@@ -33,22 +33,12 @@ import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
 import { InstrumentsPanel } from './InstrumentsPanel'
 import { LayoutPanel } from './LayoutPanel'
 
-/** The glyph each of a draft's acts wears in ☰ (the board's Pub, Hist, Disc). */
 const DRAFT_ICONS: Readonly<Record<DraftAct['key'], LucideIcon>> = {
   publish: Globe,
   history: History,
   discard: Trash,
 }
 
-/**
- * The editor's band (R74): on a laptop EditorLaptop's `BANDHDR`, the Player's band in Edit at the same
- * places; on a phone the Editor board's `PHBAND` and ☰, the Player's phone header in Edit. Its
- * transport plays the draft from the caret (Loop repeats the notes chosen, or the caret's bar); the key
- * pill transposes the draft itself, a semitone an edit Undo takes back; Practice opens the Player at
- * the caret's bar. The laptop's name menu holds Credits and Recordings, the file's acts and a draft's;
- * the phone's ☰ the places (Versions, Instruments, Layout), Transpose, Credits, MIDI keyboard,
- * Recordings and Version history, then the same acts.
- */
 export function EditorBand({
   played,
   own,
@@ -56,12 +46,9 @@ export function EditorBand({
   onExport,
   onPrint,
 }: {
-  /** The song the Player opens: its versions. */
   played: Piece | undefined
-  /** The learner's own song or version: where it is saved, said under its name in ☰. */
   own: boolean
   draft?: EditorDraft | undefined
-  /** Export, where the learner's own song can be written to a file. */
   onExport?: (() => void) | undefined
   onPrint: () => void
 }) {
@@ -79,7 +66,6 @@ export function EditorBand({
   const bar = useEditorState((state) => barAt(state.draft, state.caret).index + 1)
   const count = useTakes((state) => selectTakesOf(state, takes.pieceId).length)
   const [popped, setPopped] = useState<Popped | null>(null)
-  // Semitones the band has moved the draft since the editor opened: Back to the key it opened in.
   const [by, setBy] = useState(0)
   const moveBy = (next: number) => {
     actions.dispatch({

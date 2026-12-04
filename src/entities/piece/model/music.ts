@@ -19,10 +19,6 @@ import {
   type StaffName,
 } from './types'
 
-/**
- * A song's or study's music as the content writes it: what a learner's version holds (ADR 0097),
- * under the learner's own title where they gave one (ADR 0114).
- */
 export type PieceMusic = Pick<
   ChartPiece,
   | 'key'
@@ -42,15 +38,9 @@ export type PieceMusic = Pick<
   | 'header'
   | 'layout'
 > & {
-  /** The learner's own title: a version's, shown in every language in place of the catalog's. */
   readonly title?: string
 }
 
-/**
- * A piece's music, without what it leaves out: its single staves where it has any, a lead sheet only
- * with one (ADR 0114, 0097), its lyrics' staff only where they are and it is not the top single
- * staff (ADR 0097).
- */
 export function musicOf(piece: ChartPiece): PieceMusic {
   const staves = piece.staves?.length ? { staves: piece.staves } : {}
   const sung = piece.lyrics?.length ? piece.lyrics : undefined
@@ -76,29 +66,17 @@ export function musicOf(piece: ChartPiece): PieceMusic {
   }
 }
 
-/**
- * Music read as the engine reads a piece: its chart (with the written hands) and its single staves,
- * its words on the notes of the staff they are on (ADR 0097); a mistake throws a ContentError.
- */
 export function readMusic(music: PieceMusic): { chart: Chart; staves: StaffMusic[] } {
   const piece: ChartPiece = { id: 'music', kind: 'song', title: '', ...music }
   return { chart: chartOf(piece), staves: stavesOf(piece) }
 }
 
-/**
- * An entry under the learner's own title (ADR 0114), the same in every language: the printed title's
- * translations go with it.
- */
 function retitled(entry: ChartPiece, title: string | undefined): ChartPiece {
   if (title === undefined) return entry
   const { titleEn: _en, titleRu: _ru, ...untranslated } = entry
   return { ...untranslated, title }
 }
 
-/**
- * A piece playing this music in place of its own: its single staves, hands and words only where the
- * music has them, under the music's own title where it has one.
- */
 export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): ChartPiece =>
   retitled(
     {
@@ -119,7 +97,6 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
 const sameText = (a: { en: string; ru: string } | undefined, b: typeof a) =>
   a?.en === b?.en && a?.ru === b?.ru
 
-/** Whether two staves' names are one: the same text, or the same in both languages. */
 const sameName = (a: StaffName | undefined, b: StaffName | undefined) =>
   typeof a === 'object' && typeof b === 'object' ? sameText(a, b) : a === b
 
@@ -138,7 +115,6 @@ const sameSection = (a: Section, b: Section) =>
   a.lines.length === b.lines.length &&
   a.lines.every((line, i) => line === b.lines[i])
 
-/** Whether two pieces' music is written the same. */
 export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.title === b.title &&
   HEADER_FIELDS.every((field) => a.header?.[field] === b.header?.[field]) &&
@@ -169,7 +145,6 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
 
 const KEY_ACCIDENTALS = { [-1]: 'b', 0: '', 1: '#' } as const
 
-/** A key as content writes it: `G`, `F#m`, `Ebm`; a tonic with two accidentals names no key. */
 export function keyText(key: Key): KeyText {
   const { letter, accidental } = key.tonic
   if (accidental !== -1 && accidental !== 0 && accidental !== 1) {
@@ -186,6 +161,5 @@ const ASCII_ACCIDENTALS: Readonly<Record<Accidental, string>> = {
   2: '##',
 }
 
-/** A note as a single staff and the hands write it: its name in ASCII and its written octave (`C#5`, `B#3`). */
 export const pitchText = (n: { readonly midi: Midi; readonly spelled: SpelledNote }): string =>
   `${n.spelled.letter}${ASCII_ACCIDENTALS[n.spelled.accidental]}${writtenOctave(n.midi, n.spelled)}`

@@ -8,10 +8,8 @@ import { clockSaid, cn, LAPTOP, momentSaid, useMediaQuery } from '@/shared/lib'
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/primitives/dialog'
 import { SheetMusic } from './SheetMusic'
 
-/** The page a moment shows: as printed, its chords and words. */
 const PAGE_VIEW = { layout: 'page', chordNames: true, lyrics: true, hidden: [] } as const
 
-/** When a moment was saved, as the boards' HISTVIEW says it: today's by its time, else the date. */
 export function useMomentSaid(): (at: number, inline?: boolean) => string {
   const { t, i18n } = useTranslation('player')
   return (at, inline = false) => {
@@ -23,7 +21,6 @@ export function useMomentSaid(): (at: number, inline?: boolean) => string {
   }
 }
 
-/** A moment's changes as chips: its notes in and out, or what made it. */
 function useChanges(): (moment: Moment) => string[] {
   const { t } = useTranslation('player')
   const said = useMomentSaid()
@@ -39,13 +36,6 @@ function useChanges(): (moment: Moment) => string[] {
   }
 }
 
-/**
- * Version history (Flat's Document History; the boards' HISTVIEW): the whole screen over the song,
- * its band (Close version history, the moment's time, Restore this version while an older one is
- * chosen), the moment's page as it printed at 1.5 with the bars it changed in honey, and at its right
- * the saved moments, newest first, the newest Current. On a phone the moments alone, Restore at the
- * foot. Restore brings the moment back at once, with Undo in its toast (`onRestore`).
- */
 export function VersionHistory({
   open,
   onOpenChange,
@@ -175,7 +165,6 @@ export function VersionHistory({
   )
 }
 
-/** A moment's music on its A4 page at 1.5, the bars it changed in honey. */
 function MomentPage({ title, moment }: { title: string; moment: Moment }) {
   const named = useSectionHeading()
   const staffNames = useStaffNames(moment.music.staves ?? [])

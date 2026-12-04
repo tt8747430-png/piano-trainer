@@ -5,7 +5,6 @@ import { createLiveVoice } from './live-voice'
 
 const C = midi(60)
 
-/** A live voice over a render that writes down what it is asked. */
 function setUp() {
   const heard: string[] = []
   const changes: Damper[] = []

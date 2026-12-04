@@ -19,7 +19,6 @@ describe('one Metronome engine (R29 B11)', () => {
       levels: ['downbeat', 'silent', 'accent'],
       subdivision: '8ths',
     })
-    // The squares kept only where the beats match.
     expect(clickVoice(SET, '4/4')).toMatchObject({ meter: '4/4', levels: null, sound: 'beep' })
   })
 })

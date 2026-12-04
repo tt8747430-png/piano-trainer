@@ -4,12 +4,10 @@ import { isOneOf, isRecord } from '@/shared/lib'
 import { CLEFS } from '@/shared/lib/music'
 import { useEditorState } from './editor-context'
 
-/** A single staff without its notes: what its name prints and its switch in the View show. */
 type StaffHead = Pick<DraftStaff, 'name' | 'clef'>
 
 const isClef = isOneOf(CLEFS)
 
-/** The heads read back from their key: each its clef, and its name where it has one. */
 function headsOf(key: string): StaffHead[] {
   const heads: unknown = JSON.parse(key)
   if (!Array.isArray(heads)) return []
@@ -23,10 +21,6 @@ function headsOf(key: string): StaffHead[] {
   })
 }
 
-/**
- * The draft's single staves top down, each its name and clef (ADR 0097): the same array while they
- * are, so what names the staves is not drawn again for every note written.
- */
 export function useStaffHeads(): readonly StaffHead[] {
   const key = useEditorState((state) =>
     JSON.stringify(state.draft.staves.map(({ name, clef }) => ({ name, clef }))),

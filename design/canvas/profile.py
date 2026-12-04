@@ -1,7 +1,3 @@
-# R50: Profile with every page: Streak with its month, Badges and a badge's tiers, Achievements
-# and an achievement, Notifications with Mark all read, Clear all and the empty state. Labels from the en strings
-# (pages/profile). Rebuilds the Profile boards drawn by places.py; exec'd by build.py after settings.py.
-
 BADGES9 = [('Streak Keeper', 'Silver', 2, 'Practise on days in a row. Your longest run counts.', [('Bronze', '3 days', 'Reached 14 October'), ('Silver', '7 days', 'Reached 6 November'), ('Gold', '30 days', '14 to go'), ('Platinum', '100 days', 'Locked')], '16 days'),
            ('Repertoire', 'Bronze', 1, 'Mark a song Learned on its page in Songs.', [('Bronze', '1 song', 'Reached 3 November'), ('Silver', '5 songs', '1 to go'), ('Gold', '15 songs', 'Locked'), ('Platinum', '40 songs', 'Locked')], '4 songs'),
            ('Lesson Finisher', 'Bronze', 1, 'Finish lessons in Learn.', [('Bronze', '1 lesson', 'Reached 28 October'), ('Silver', '10 lessons', '4 to go'), ('Gold', '30 lessons', 'Locked'), ('Platinum', '75 lessons', 'Locked')], '6 lessons'),
@@ -13,7 +9,6 @@ MILES = [('First lesson done', 'Earned 28 October 2026', 'Finish any lesson in L
          ('First published song', '', 'Publish a song of your own to Explore.'), ('First MIDI session', 'Earned 12 October 2026', 'Play a MIDI keyboard for a minute.'), ('A perfect run', '', 'Play a song in Wait mode, or a practice run, with no wrong notes.')]
 NOTES9 = [('Today', [('Level 7 reached', '2 h ago', 'lvl', True), ('Best accuracy: 94%', '5 h ago', 'acc', True)]), ('Yesterday', [('Silver Streak Keeper', 'Yesterday, 19:40', 'badge', False)]),
           ('Earlier', [('Bronze Repertoire', '3 November', 'badge', False), ('Gold Library Builder', '1 October', 'badge', False), ('New longest streak: 16 days', '22 September', 'streak', False)])]
-# Practice history (canvas 160): every practice run, by day; opens its results
 RUNS9 = [('Today', [('Cmaj7', 'Inversions', '92%', '72 BPM', '14:20'), ('C Am F G', 'Chord changes', '88%', '66 BPM', '13:55')]),
          ('Yesterday', [('G7', 'Circle of fifths', '100%', '80 BPM', '19:05'), ('Dm7', 'Arpeggio', '83%', '60 BPM', '18:40')]),
          ('9 November', [('Cmaj7', 'Inversions', '85%', '68 BPM', '20:10'), ('D major', 'Scales and keys', '94%', '76 BPM', '19:30')]),
@@ -61,27 +56,22 @@ TILES9 = f'<div style="display: flex; gap: 12px">{TILE(FLAME, "12", "Day streak"
 SEEALL9 = lambda act: f'<button type="button" onClick="{{{{{act}}}}}" style="height: 44px; margin: -12px 0; border: 0; background: transparent; padding: 0; font: inherit; font-size: 15px; font-weight: 600; color: {LINK}">See all</button>'
 def _BSUB(n):
     b = next(x for x in BADGES9 if x[0] == n); nx = next((t for t in b[4] if not t[2].startswith('Reached')), None)
-    # how near the next tier is, in its own unit: "Silver · 2 more days to Gold" (the Almost there card said this again)
     if not nx: return (b[1] or 'Not started') + ' · every tier reached'
     k = int(nx[2].split()[0]); u = nx[1].split(' ', 1)[1]; u = u[:-1] if k == 1 and u.endswith('s') else u
     return (f'{b[1]} · ' if b[1] else '') + f'{k} more {u} to {nx[0]}'
 BADGES9H = H2('Badges', SEEALL9('goBadges')) + BOX(''.join(BROW(n, next(x for x in BADGES9 if x[0] == n)[1], _BSUB(n), a) for n, a in (('Streak Keeper', 'goB0'), ('Repertoire', 'goB1'), ('Lesson Finisher', 'goB2'))))
 ACH9 = H2('Achievements', SEEALL9('goAch')) + BOX(AROW('First recording', 'Earned 30 October 2026', True, 'goM0') + AROW('First lesson done', 'Earned 28 October 2026', True, 'goM1') + AROW('First MIDI session', 'Earned 12 October 2026', True, 'goM3'))
 
-# ── Practice history (canvas 160): Profile is where every practice run is kept; each row opens its results ──
 RUNROW9 = (f'<a href="PracticeResult.dc.html" aria-label="{{{{r.aria}}}}" style="box-sizing: border-box; min-height: 60px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; color: {INK}; text-decoration: none; box-shadow: inset 0 -1px 0 {FILL}">'
            f'<span style="flex: none; width: 52px; height: 44px; border-radius: 12px; background: {FILL}; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums">{{{{r.a}}}}</span>'
            f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{r.e}}}}: {{{{r.c}}}}</span>'
            f'<span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{r.sub}}}}</span></span>'
            f'<span style="flex: none; display: flex; color: {SOFT}">{CHEV_R}</span></a>')
 HIST9H = H2('Practice history', SEEALL9('goHistory')) + BOX(f'<sc-for list="{{{{runLatest}}}}" as="r" hint-placeholder-count="3">{RUNROW9}</sc-for>')
-# the first run (a guest who has played nothing): the figures at 0, Badges not started over empty bars, no
-# achievement yet, and Practice history's empty card with its one next step (craft-details: every empty state has one)
 _NOBAR = '<span aria-hidden="true" style="display: block; height: 6px; margin-top: 4px; border-radius: 9999px; background: #EEE9E2"></span>'
 def _FIRST(n):
     b = next(x for x in BADGES9 if x[0] == n); k, u = b[4][0][1].split(' ', 1)
     return f'{k} more {u[:-1] if k == "1" and u.endswith("s") else u} to Bronze'
-# an unlit streak is drawn unlit: the flame outlined in soft ink at 0, filled once a day is practised (the app's tone)
 TILES9N = f'<div style="display: flex; gap: 12px">{TILE(FLAME.replace('fill="#C26A2E"', f'fill="none" stroke="{SOFT}" stroke-width="2.2" stroke-linejoin="round"'), "0", "Day streak", act="goStreak")}{TILE(NOTE, "0", "Songs learned", href="AllSongs.dc.html")}{TILE(CLOCK, "0 min", "Practice time", act="goHistory")}</div>'
 BADGES9N = H2('Badges', SEEALL9('goBadges')) + BOX(''.join(BROW(n, '', _FIRST(n), a, _NOBAR) for n, a in (('Streak Keeper', 'goB0'), ('Repertoire', 'goB1'), ('Lesson Finisher', 'goB2'))))
 ACH9N = H2('Achievements', SEEALL9('goAch')) + BOX(AROW('First lesson done', 'Not earned yet', False, 'goM1') + AROW('First recording', 'Not earned yet', False, 'goM0') + AROW('First published song', 'Not earned yet', False, 'goM2'))
@@ -100,8 +90,6 @@ P9_HIST = (CHART30 + f'<sc-for list="{{{{runDays}}}}" as="g" hint-placeholder-co
            f'<div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden"><sc-for list="{{{{g.rs}}}}" as="r" hint-placeholder-count="2">{RUNROW9}</sc-for></div></section></sc-for>'
            f'<p style="margin: 4px 0 0; text-align: center; font-size: 13px; color: {SOFT}"><sc-if value="{{{{isGuest}}}}" hint-placeholder-val="{{{{false}}}}">Stored on this device. Sign in to keep it on every device.</sc-if><sc-if value="{{{{isSigned}}}}" hint-placeholder-val="{{{{true}}}}">Stored on this device, and kept on every device you sign in on.</sc-if></p>')
 
-# ── the pages ──
-# Rest days (ruled 2026-11-07, research: Scale Runner's weekly freeze, Tiny Instrument's habit day): one per seven days in a row, two at most
 RESTINFO = '<span role="img" aria-label="About rest days" data-tip="Each seven days in a row earn a rest day, two at most. A day you miss uses one, and the streak holds." tabindex="0" style="display: inline-flex; vertical-align: -3px; margin-left: 6px; color: #685E56"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg></span>'
 CAL = CARD(f'<div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px"><button type="button" aria-label="Previous month" onClick="{{{{prevMon}}}}" style="width: 44px; height: 44px; border: 0; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center">{CHEV_L}</button>'
            f'<span style="font-size: 17px; font-weight: 700">{{{{monT}}}}</span><button type="button" aria-label="Next month" onClick="{{{{nextMon}}}}" style="width: 44px; height: 44px; border: 0; background: transparent; color: {INK}; opacity: {{{{nextOp}}}}; display: flex; align-items: center; justify-content: center">{CHEV_R}</button></div>'
@@ -135,7 +123,6 @@ P9_NOTES = (f'<sc-if value="{{{{anyNotes}}}}" hint-placeholder-val="{{{{true}}}}
             f'<span style="font-size: 18px; font-weight: 700">No notifications yet</span><span style="font-size: 15px; line-height: 1.45; color: {SOFT}; max-width: 320px">Reach a new level, earn a badge or beat your best, and you’ll hear about it here.</span><div style="display: flex; margin-top: 4px">{BTN("Practise now", "", "Main.dc.html", "primary", 48, False)}</div></div></sc-if>')
 MOREBODY9 = GROUP(('action', 'Mark all read', 'markRead'), ('action', 'Clear all', 'askClear', '#B3261E'), bg=SHEET)
 P9_ASK = ASK('clearOn', 'Clear all notifications?', 'They go from every device. Your badges and records stay.', 'Clear', 'doClear')
-# the laptop's subpages use the window (loop round 41): two columns or a grid where the phone has one column
 _2C = lambda a, b, l='minmax(0, 1fr)', r='minmax(0, 1fr)': f'<div style="display: grid; grid-template-columns: {l} {r}; gap: 32px; align-items: start"><div style="min-width: 0; display: flex; flex-direction: column; gap: 16px">{a}</div><div style="min-width: 0; display: flex; flex-direction: column; gap: 16px">{b}</div></div>'
 _SH = P9_STREAK.index(CAL)
 P9_STREAK_L = P9_STREAK[:_SH] + _2C(CAL, GROUP(('val', 'Longest streak', '16 days'), ('val', 'Days this month', '{{monN}}'), ('val', 'Rest days' + RESTINFO, '1 of 2'), bg=SHEET), 'minmax(0, 1fr)', '380px')
@@ -159,12 +146,9 @@ IF9 = lambda c, inner, h='false': f'<sc-if value="{{{{{c}}}}}" hint-placeholder-
 WHO9 = (f'<div aria-label="Canvas: show a state" style="flex: none; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px; border-radius: 14px; border: 1.5px dashed {LINE}"><span style="font-size: 12px; font-weight: 700; color: {SOFT}; padding: 0 4px">CANVAS · SHOW</span>'
         f'<sc-for list="{{{{whoDemo}}}}" as="p" hint-placeholder-count="3"><button type="button" onClick="{{{{p.pick}}}}" style="height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: {{{{p.bg}}}}; color: {{{{p.fg}}}}; font: inherit; font-size: 13px; font-weight: 600">{{{{p.l}}}}</button></sc-for></div>')
 HEROX = IF9('isSigned', HERO_P, 'true') + IF9('isGuest', GUEST_P)
-# the week under its own heading on the phone too, as every section of the page and as the laptop (loop 63)
 _WK = WEEK[WEEK.index('<div role="img"'):]
 _WKHEAD = WEEK[:WEEK.index('<div role="img"')]
 WEEKL = H2('Last 7 days', f'<span style="font-size: 15px; color: {SOFT}; font-variant-numeric: tabular-nums">152 min · 6 of 7 days</span>') + WEEK.replace(_WKHEAD[_WKHEAD.index('<div style="display: flex; justify-content: space-between'):], '').replace('margin-top: 12px">', '">', 1)
-# on a laptop the week's box stands as tall as the Badges beside it, so its chart fills it: the same scale, 3.6px a minute
-# instead of 1.6, never a 72px chart floating in a 248px box (loop round 67, edge-lines: a box's content off its centre)
 WEEKLAP = (WEEKL.replace('height: 72px; position: relative', 'height: 150px; position: relative').replace('position: relative; height: 72px', 'position: relative; height: 150px')
            .replace('bottom: 58px">40', 'bottom: 138px">40').replace('bottom: 26px">20', 'bottom: 66px">20').replace('bottom: 32px; height: 1px', 'bottom: 72px; height: 1px')
            .replace('bottom: 64px; height: 1px', 'bottom: 144px; height: 1px').replace('{{w.h}}', '{{w.hl}}'))
@@ -176,13 +160,9 @@ p9ph = (f'<sc-if value="{{{{isMain}}}}" hint-placeholder-val="{{{{true}}}}">{TIT
         f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 130px; display: flex; flex-direction: column; gap: 16px">{WHO9}{IF9("isLoading", LOAD_P)}{IF9("notLoading", HEROX + FRESH9(TILES9, TILES9N) + WEEKL + FRESH9(HIST9H, HIST9N) + FRESH9(BADGES9H, BADGES9N) + FRESH9(ACH9, ACH9N), "true")}</main>{TABBAR("Profile")}</sc-if>'
         f'<sc-if value="{{{{isSub}}}}" hint-placeholder-val="{{{{false}}}}">{TOP("", "{{barT}}", MOREB9, "Back", IB("{{backT}}", CHEV_L, "goBack"))}'
         f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 8px 16px 48px; display: flex; flex-direction: column; gap: 16px">{SUBS9}</main></sc-if>' + P9_ASK)
-# On a laptop the Profile is rows, each holding a pair whose tops meet (owner, 2026-11-17, edge-lines: two free columns
-# crossed each other's edges): the week beside the badges, the practice history beside the achievements, every box
-# under its own heading. Its rows carry no chevron, each the link, so none ends 400 from its words (the lines' row cut in two).
-_CELL = lambda x: f'<div class="pcell" style="display: flex; flex-direction: column; gap: 12px">{x}</div>'  # a row's two boxes share their bottom edge
-# the rows take their own height, 32 apart; free height stays at the foot, never inside the head row
+_CELL = lambda x: f'<div class="pcell" style="display: flex; flex-direction: column; gap: 12px">{x}</div>'
 p9lm = (f'<sc-if value="{{{{isMain}}}}" hint-placeholder-val="{{{{true}}}}">{LTITLEBAR("Profile", BELL9 + IB("Settings", GEARI, href="SettingsLaptop.dc.html"))}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 56px 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 32px; align-items: stretch; align-content: start"><style>.pcell > :last-child{{flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center}} .pcell > :last-child > :last-child, .pcell > :last-child > :last-child > :last-child {{box-shadow: none !important}}</style>'
-        f'<div style="display: flex; flex-direction: column; justify-content: center; gap: 16px">{WHO9}{IF9("isLoading", LOAD_P)}{IF9("notLoading", HEROX, "true")}</div>'f'<div style="display: flex; flex-direction: column; justify-content: center">{IF9("notLoading", FRESH9(TILES9, TILES9N), "true")}</div>'  # the stats beside the name, on the right column's edges (alignment; no bare band right of the name)
+        f'<div style="display: flex; flex-direction: column; justify-content: center; gap: 16px">{WHO9}{IF9("isLoading", LOAD_P)}{IF9("notLoading", HEROX, "true")}</div>'f'<div style="display: flex; flex-direction: column; justify-content: center">{IF9("notLoading", FRESH9(TILES9, TILES9N), "true")}</div>'
         f'{IF9("notLoading", (_CELL(WEEKLAP) + _CELL(FRESH9(BADGES9H, BADGES9N)) + _CELL(FRESH9(HIST9H, HIST9N)) + _CELL(FRESH9(ACH9, ACH9N))).replace(CHEV_R, ""), "true")}</main></sc-if>'
         f'<sc-if value="{{{{isSub}}}}" hint-placeholder-val="{{{{false}}}}">' + LTITLEBAR('{{barT}}', MOREB9, backact='goBack') + LCOL(SUBS9L, '{{subW}}') + '</sc-if>' + P9_ASK)
 detail('Profile', 'Profile', P9_JS, p9ph, p9lm.replace('SignIn.dc.html', 'SignInLaptop.dc.html').replace('<a href="Main.dc.html" style="height: 44px', '<a href="Laptop.dc.html" style="height: 44px').replace('PracticeResult.dc.html', 'PracticeResultLaptop.dc.html'), '', BSHEET('moreOn', 'Notifications', MOREBODY9), POPOVER('moreOn', 'Notifications', MOREBODY9, 'right: 120px; top: 64px', 300), 'Profile')

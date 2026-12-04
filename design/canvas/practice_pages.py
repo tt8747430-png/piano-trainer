@@ -1,8 +1,5 @@
 import json
 from bravura_glyphs import BRAVURA
-# R41 Practice: each page to its own reference, in the calm language, holding R39's rulings (every control labelled,
-# a gear for the page's settings, a key or root from the root grid, fingering never on the keys, libraries in the one
-# library shape).
 
 def PROW(p, t, s, v='', href='#'):
     return (f'<a href="{href}" style="min-height: 80px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 8px 12px; color: {INK}; text-decoration: none; box-shadow: inset 0 -1px 0 {LINE}">{pic(p)}'
@@ -11,7 +8,7 @@ def PROW(p, t, s, v='', href='#'):
 PLIST = lambda rows: f'<div style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; overflow: hidden">' + ''.join(PROW(*r) for r in rows) + '</div>'
 def PCARD(p, t, s, v, href):
     return f'<a href="{href}" style="border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; padding: 16px; display: flex; flex-direction: column; gap: 12px; color: {INK}; text-decoration: none">{pic(p, 96)}<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">{t}</span>' + (f'<span style="font-size: 14px; color: {SOFT}">{s}</span>' if s else '') + '</span>' + (f'<span style="font-size: 13px; color: {SOFT}">{v}</span>' if v else '') + '</a>'
-def L(href, lap):  # a phone board's laptop twin
+def L(href, lap):
     return href.replace('.dc.html', 'Laptop.dc.html') if lap and href != '#' else href
 def body(top, inner, dock='', pad_bottom=118):
     return f'{top}<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px {pad_bottom}px; display: flex; flex-direction: column; gap: 16px">{inner}</main>{DOCK(dock) if dock else ""}'
@@ -19,16 +16,9 @@ def lapbody(top, left, right, dock=''):
     return f'{top}<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) min(420px, 40%); gap: 40px; padding: 0 40px 28px 56px"><div style="min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 16px">{left}{DOCK_L(dock) if dock else ""}</div><div class="nos" style="min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding-top: 4px">{right}</div></div>'
 SPACER = '<span style="flex: 1"></span>'
 
-# ═════ Practice overview (R39-4: relevance first, pictures that show the content) ═════
-# canvas 160 (owner, grilled: Q1 "a" — the Chords page studies a chord, then practises it; "remove the quiz page
-# completely"; the Chord trainer goes; Q10 "why the accompaniment is not under theory and the chord player is not the same
-# as exercises"; Q10c "I dont like that exercises are under technique"): Theory, the pages that explain and are practised
-# where they are explained; Exercises, named for what they train; Tools, the instruments, the Chord player first.
 THEORY = [('keys', 'Chords', '', '', 'Chords.dc.html'), ('staff', 'Scales and keys', '', '', 'Scales.dc.html'),
           ('arc', 'Intervals', '', '', 'Intervals.dc.html'), ('roman', 'Progressions', '', '', 'Progressions.dc.html'),
           ('roll', 'Accompaniment', '', '', 'Accompaniment.dc.html')]
-# one row per page it opens (loop round 58: Barry Harris and Piano With Jonny were two rows onto the one Jazz vocabulary
-# page that holds both books)
 EXERCISES = [('drill', 'Finger technique', '2 exercises', '', 'FingerTechnique.dc.html'), ('sixdim', 'Jazz vocabulary', '10 exercises', '', 'JazzVocabulary.dc.html')]
 TOOLS = [('chart', 'Chord player', '', '', 'ChordPlayer.dc.html'), ('metro', 'Metronome', '', '', 'Metronome.dc.html'), ('needle', 'Tuner', '', '', 'Tuner.dc.html'),
          ('lens', 'Chord finder', '', '', 'ChordFinder.dc.html'), ('circle', 'Circle of fifths', '', '', 'CircleOfFifths.dc.html')]
@@ -41,11 +31,8 @@ ph = f'''{TITLEBAR('Practice', IB('Search', ICON(SEARCH, 22), href='AppLayers.dc
 grid = lambda rows: '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(max(140px, calc((100% - 64px) / 5)), 1fr)); gap: 16px">' + ''.join(PCARD(p, t, s, v, L(h, True)) for p, t, s, v, h in rows) + '</div>'
 lm = f'''<header style="flex: none; height: 88px; display: flex; align-items: center; gap: 8px; padding: 0 28px 0 56px"><h1 style="margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.01em">Practice</h1><span style="flex: 1"></span></header><main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 56px 40px; display: flex; flex-direction: column; gap: 16px">
 {SHOWSTATES()}{H2('Theory')}{grid(THEORY)}{H2('Exercises')}{grid(EXERCISES)}{H2('Tools')}{grid(TOOLS)}</main>'''
-# Practice's own Tools section is the tools' home on this page; the bar's Tools menu, which listed the same five a
-# scroll away, is kept for the pages that have no such section (a lesson) (owner, 2026-11-16: "the same act reachable two ways")
 detail('Main', 'Practice', MAIN, ph, lm, '', '', '')
 
-# ═════ Scales and keys (Piano Companion: the staff, then the chords that fit; R39 rulings) ═════
 def scale_staff(w, fingers):
     sp = 7; top = 30; base = top + 4 * sp
     o = ''.join(f'<path d="M4 {top + i * sp}H{w - 4}" stroke="{INK}" stroke-width=".9"></path>' for i in range(5))
@@ -57,10 +44,8 @@ def scale_staff(w, fingers):
         o += f'<text x="{x:.1f}" y="{min(top - 10, y - 30)}" text-anchor="middle" font-size="12" font-weight="700" fill="{INK}">{fingers[i]}</text>'
     return f'<svg viewBox="0 0 {w} 96" width="100%" role="img" aria-label="G major, up one octave, right-hand fingering over the notes" style="display: block">{o}</svg>'
 def SCALESTAFF(label):
-    # the chosen scale up one octave on a treble staff with its own key signature (R42 v68); glyphs as literal text
     o = ''.join(f'<path d="M4 {30 + i * 7}H356" stroke="{INK}" stroke-width=".9"></path>' for i in range(5))
     o += f'<text x="6" y="58" font-size="28" font-family="Noto Music, serif" fill="{INK}">𝄞</text>'
-    # accidentals in Bravura, the glyphs the engine engraves, a space 7 (each from its line: ay less the text's old drop)
     gl = lambda key, name, dx, dy: f'<sc-if value="{{{{{key}}}}}" hint-placeholder-val="{{{{false}}}}"><path transform="translate({{{{z.ax}}}} {{{{z.ay}}}}) translate({dx} {dy}) scale(.028 -.028)" d="{BRAVURA[name][0]}" fill="{INK}"></path></sc-if>'
     o += '<sc-for list="{{ss.sig}}" as="z" hint-placeholder-count="1">' + gl('z.s', 'sharp', 0, -6) + gl('z.f', 'flat', 0, -4) + '</sc-for>'
     o += f'<sc-for list="{{{{ss.led}}}}" as="l" hint-placeholder-count="0"><path d="{{{{l.d}}}}" stroke="{INK}" stroke-width="1"></path></sc-for>'
@@ -129,7 +114,6 @@ lm = lapbody(LTOP('Laptop.dc.html', GEAR()), SUBJECT('{{name}}', '{{sub}}', 44) 
 SC_POPS = POPOVER('rootOn', 'Tonic', NOTEPICK, 'right: 40px; top: 70px') + POPOVER('kindOn', 'Scale', KINDLIST, 'right: 40px; top: 120px') + POPOVER('setOn', 'Scale settings', SC_SET)
 detail('Scales', 'Scales and keys', SC, ph, lm, '', SC_SHEETS, SC_POPS)
 
-# ═════ Intervals (Tenuto's named answers, Perfect Ear's staff and keys; R39 rulings) ═════
 IV = js(r'''
     // fourteen tiles: the tritone by each of its spellings, A4 and d5, as they are written differently (loop, canvas 197)
     const TIL = [['P1', 0, 0], ['m2', 1, 1], ['M2', 2, 1], ['m3', 3, 2], ['M3', 4, 2], ['P4', 5, 3], ['A4', 6, 3], ['d5', 6, 4], ['P5', 7, 4], ['m6', 8, 5], ['M6', 9, 5], ['m7', 10, 6], ['M7', 11, 6], ['P8', 12, 7]];
@@ -166,11 +150,8 @@ ph = body(TOP('Main.dc.html', 'Intervals', GEAR()), IV_ABOUT(34) + IV_PIC('kb', 
 lm = lapbody(LTOP('Laptop.dc.html', GEAR()), IV_ABOUT(44) + IV_PIC('kbL', 190) + IVGRID, IV_ROWS, PLAYBTN())
 detail('Intervals', 'Intervals', IV, ph, lm, '', BSHEET('rootOn', 'From', ROOTGRID()) + BSHEET('setOn', 'Interval settings', IV_SET), POPOVER('rootOn', 'From', ROOTGRID()) + POPOVER('setOn', 'Interval settings', IV_SET))
 
-# ═════ The libraries: Progressions, Accompaniment, Exercises (one shape) ═════
-# loop round 44: an accompaniment pattern's tile is its own piano roll (left hand low in lilac ink, right hand high in
-# ink), timed as its line says, instead of a font's note glyph drawn 10px wide
 _CH = (5, 6, 7)
-ROLLS = {  # beats in the bar, then (start, length, height 0 low to 7 high) per note
+ROLLS = {
   'Bass + chords': (4, [(0, 4, 0), (0, 4, 2)] + [(b, .8, h) for b in range(4) for h in _CH]),
   'Broken chords': (4, [(0, 4, 0)] + [(i * .5, .4, 5 if i % 2 == 0 else 7) for i in range(8)]),
   'Waltz': (3, [(0, .9, 0)] + [(b, .8, h) for b in (1, 2) for h in _CH]),
@@ -188,8 +169,6 @@ def _rollurl(t):
     bars = ''.join(f'<rect x="{6 + 32 * a / beats:.1f}" y="{33 - h * 3.5:.1f}" width="{max(1.6, 32 * d / beats - .6):.1f}" height="2.6" rx="1.3" fill="{"%23332921" if h >= 4 else "%237A6BB0"}"/>' for a, d, h in notes)
     svg = f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="{LILAC.replace("#", "%23")}"/><path d="M6 21.5h32" stroke="%23332921" stroke-opacity=".12"/>{bars}</svg>'
     return 'url("data:image/svg+xml,' + svg.replace('"', "'").replace('<', '%3C').replace('>', '%3E').replace(' ', '%20') + '")'
-# A progression's picture (loop round 58): its chords as columns in their roles' paints, the page's tiles in small
-# (Tonic peach, Predominant sky, Dominant sage), where the tile repeated the numerals the row's line already prints.
 def _role(n):
     b = n.replace('♭', '').replace('♯', '').replace('maj7', '').replace('7', '')
     return '#DCE9D6' if b.upper() in ('V', 'VII') and not n.startswith('♭') else '#D3E5F2' if b.upper() in ('II', 'IV') else '#F3D2C8'
@@ -204,9 +183,6 @@ def Rw(t, s, v, i, c, href, places=(), tags=(), ic=INK):
     if t in ROLLS: r.update(i='', pic=_rollurl(t))
     if href == 'Progression.dc.html': r.update(i='', pic=_progurl(s))
     return r
-# The app's own library (src/entities/progression-library/content/library.ts), read at build so the board holds
-# what the app holds: its nine styles in their order, each progression's first line spaced as the rows print it
-# (the board drew an invented four styles of two or three, Royal Road under Pop, a ii–V–I the library does not have).
 import re as _re
 _PLIB = open('/home/user/piano-trainer/src/entities/progression-library/content/library.ts', encoding='utf8').read()
 _PLIB = _PLIB[_PLIB.index('const LIBRARY = ['):]
@@ -227,13 +203,9 @@ for _k, (_name, _c) in _STYLES.items():
 _PSECS.append({'g': 'Mine', 'rows': [Rw('Verse of my song', 'I – iii – IV – V', 'Major', 'I', FILL, 'Progression.dc.html', ('Mine',), ('Major key',))]})
 library('Progressions', 'Progressions', {'places': ['All', 'Favourites', 'Recently used', 'Mine'], 'sorts': ['As arranged', 'Name'], 'favs': ['Axis of Awesome'], 'open': {},
   'filters': [{'name': 'Key', 'opts': [['Major key', sum(1 for p in _PROGS if p[4])], ['Minor key', sum(1 for p in _PROGS if p[5])]]}],
-  # at All the last opened lead the page, as in every Practice library (loop, 2026-11-15; round 58)
   'sections': _PSECS},
   back='Main.dc.html', back_l='Laptop.dc.html', table_cols=(('Name', 't', 2), ('Numerals', 's', 3), ('Key', 'v', .6)),
   add_items=(('New progression', 'ProgressionEdit.dc.html'), ('New folder', 'openFolder')), arrange=True)
-# The app's own patterns (data/accompaniment.json, written by app_data.mjs from the app's source), so the board holds
-# what the app holds: its five books in their order, each pattern's name, idea, hands and level, and its picture the
-# notes PatternTile draws (the board drew twelve invented patterns under four invented books).
 _ACC = json.load(open('/home/user/piano-trainer/design/canvas/data/accompaniment.json', encoding='utf8'))
 def _tileurl(notes):
     end = max([a + d for a, d, _, _ in notes] or [0])
@@ -256,13 +228,11 @@ library('Accompaniment', 'Accompaniment', {'places': ['All', 'Favourites', 'Rece
   'sections': _ASECS},
   back='Main.dc.html', back_l='Laptop.dc.html', table_cols=(('Pattern', 't', 2), ('Hands', 'x', 3.4), ('Level', 'v', .8)),
   add_items=(('New pattern', 'PatternNew.dc.html'), ('New folder', 'openFolder')), arrange=True)
-# The app's exercise shelves (data/exercises.json, app_data.mjs), each source's exercises as useExerciseLibrary lists
-# them: its mark on its source's paint, its line what it trains, its level its own (Jazz vocabulary drew four invented)
 _EX = json.load(open('/home/user/piano-trainer/design/canvas/data/exercises.json', encoding='utf8'))
 _EXPAINT = {'grass': SAGE, 'lilac': LILAC, 'sky': SKY, 'sand': FILL}
 def _exlib(stem, title, shelf, recent=()):
     rows = lambda g, rec: [Rw(r['name'], r['line'], r['stage'], r['mark'], _EXPAINT[g['paint']], 'Exercise.dc.html', ('Recently used',) if r['name'] in recent else (), (r['stage'],)) for r in g['rows'] if not rec or r['name'] in recent]
-    secs = [{'g': g['name'], 'rows': rows(g, False)} for g in _EX[shelf]]  # Recently used a place, as the board drew it
+    secs = [{'g': g['name'], 'rows': rows(g, False)} for g in _EX[shelf]]
     every = [r for g in _EX[shelf] for r in g['rows']]
     library(stem, title, {'places': ['All', 'Favourites', 'Recently used'], 'sorts': ['As arranged', 'Name', 'Level'], 'favs': list(recent[:1]), 'open': {},
       'filters': [{'name': 'Level', 'opts': [[st, n] for st in ('Beginner', 'Intermediate', 'Advanced', 'Professional') if (n := sum(1 for r in every if r['stage'] == st))]}],
@@ -271,7 +241,6 @@ def _exlib(stem, title, shelf, recent=()):
 _exlib('FingerTechnique', 'Finger technique', 'technique', ('Hanon',))
 _exlib('JazzVocabulary', 'Jazz vocabulary', 'jazz')
 
-# ═════ A progression (Hooktheory: the chords coloured by function, the moves drawn) ═════
 PR = js(r'''
 // switches by key: k → kOn, kOnBg, kOnX, kT; segs by key: [key, options, default] → keySeg
 const SW = (st, set, keys) => Object.fromEntries(keys.flatMap(([k, d]) => { const on = st[k] ?? d; return [[k + 'On', on], [k + 'OnBg', on ? '#44684A' : '#DAD1C8'], [k + 'OnX', on ? 22 : 2], [k + 'T', () => set({ [k]: !on })]]; }));
@@ -299,7 +268,6 @@ lm = lapbody(LTOP('ProgressionsLaptop.dc.html', GEAR() + DOTS()), SUBJECT('Axis 
 detail('Progression', 'A progression', PR, ph, lm, '', BSHEET('rootOn', 'Key', ROOTGRID()) + BSHEET('moreOn', 'Axis of Awesome', PR_MORE) + BSHEET('setOn', 'Progression settings', PR_SET),
        POPOVER('rootOn', 'Key', ROOTGRID()) + POPOVER('moreOn', 'Axis of Awesome', PR_MORE.replace('ProgressionEdit.dc.html', 'ProgressionEditLaptop.dc.html').replace('ChordPlayer.dc.html', 'ChordPlayerLaptop.dc.html').replace('Songs.dc.html', 'SongsLaptop.dc.html')) + POPOVER('setOn', 'Progression settings', PR_SET))
 
-# ═════ Chord player: its logic, which chordplayer.py builds R77's boards on (the boards are r58's alone) ═════
 CP = js(r'''
 // switches by key: k → kOn, kOnBg, kOnX, kT; segs by key: [key, options, default] → keySeg
 const SW = (st, set, keys) => Object.fromEntries(keys.flatMap(([k, d]) => { const on = st[k] ?? d; return [[k + 'On', on], [k + 'OnBg', on ? '#44684A' : '#DAD1C8'], [k + 'OnX', on ? 22 : 2], [k + 'T', () => set({ [k]: !on })]]; }));
@@ -317,10 +285,6 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
       keyOn: st.sheet === 'key',
       openTempo: () => set({ sheet: 'tempo' }), tempoOn: st.sheet === 'tempo',
     };''')
-# ── The Chord player's piano (R43 canvas 122; owner: "1. yes", the Chord player gets a piano): the chord sounding
-# now, on the keys in its tones' paints, under the chart. 2D keys by default; the one Piano sheet (piano_sheet.py)
-# behind Settings › Piano, the same as on the Chords page and in the Player, its range a chart's: Fit the chords ·
-# 4 octaves · 88 keys.
 import sys; sys.path.insert(0, '/home/user/piano-trainer/design/canvas'); import piano_sheet as PS
 CP_PIANO_JS = r'''
     const kbOnS = st.kbOn ?? true, kbView = st.kbView || '2d', kbAngle = st.kbAngle || 'seat', kbHands = st.kbHands ?? true, kbRange = st.kbRange || 'fit', kbLabel = st.kbLabel || 'names';
@@ -377,7 +341,6 @@ CP_PIANO_JS = r'''
       kbStrip: strip, kbDimOp: kbOnS ? 1 : 0.4, kbPE: kbOnS ? 'auto' : 'none',
       soundSub: '', soundSubOn: false, soundSubVal: 'Grand piano', soundSubValC: '#685E56', midiSub: '', midiSubOn: false, midiSubVal: 'None', midiSubValC: '#685E56' };
 '''
-# the chart's cursor walks the chart while it plays, half a bar a step (96 BPM in 4/4: 1.25 s)
 CP_LIFE = r'''
   componentDidMount() { this._hands3d(); this._tick(); }
   componentDidUpdate() { this._hands3d(); this._tick(); }
@@ -386,8 +349,6 @@ CP_LIFE = r'''
 ''' + PS.HANDS3D
 PT_BUNDLE_CP = open('/home/user/piano-trainer/design/canvas/pthands.bundle.js').read()
 def CP_KEYS(h, whites='kbw', blacks='kbb', inset=''):
-    """The chord's keys: 2D, or the live 3D stage with the hands; `whites` and `blacks` name the keys' lists, `inset`
-    the 2D keys' own margin (a phone's run wider than its screen, centred)."""
     k2 = (f'<sc-if value="{{{{cpKb2}}}}" hint-placeholder-val="{{{{true}}}}"><div role="group" aria-label="Keyboard" style="position: relative; {inset}height: {h}px; background: #CBC2B9">'
           f'<sc-for list="{{{{{whites}}}}}" as="k" hint-placeholder-count="19"><button type="button" aria-label="{{{{k.n}}}}" tabindex="{{{{k.ti}}}}" style="position: absolute; top: 0; bottom: 0; left: {{{{k.left}}}}; width: {{{{k.w}}}}; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-right: 1px solid rgba(51,41,33,.16); font-family: inherit; border-radius: 0 0 9px 9px; background: {{{{k.bg}}}}; outline: {{{{k.ol}}}}; outline-offset: {{{{k.olo}}}}; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 12px; font-weight: {{{{k.fw}}}}; color: {{{{k.ink}}}}">{{{{k.l}}}}</button></sc-for>'
           f'<sc-for list="{{{{{blacks}}}}}" as="k" hint-placeholder-count="13"><button type="button" aria-label="{{{{k.n}}}}" tabindex="-1" style="position: absolute; top: 0; height: 62%; margin: 0; padding: 0; border: 0; font-family: inherit; left: {{{{k.left}}}}; width: {{{{k.w}}}}; border-radius: 0 0 6px 6px; background: {{{{k.bg}}}}; outline: {{{{k.ol}}}}; outline-offset: {{{{k.olo}}}}; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; box-sizing: border-box; font-size: 12px; font-weight: 700; color: {INK}">{{{{k.l}}}}</button></sc-for></div></sc-if>')
@@ -400,7 +361,6 @@ CP = 'const PT_BUNDLE = ' + json.dumps(PT_BUNDLE_CP) + ';\n' + CP.replace('class
 CP = CP.replace("keyTiles:", "namesSeg: seg(['Chords', 'Numerals', 'Nashville'], st.names ?? 'Chords', (l) => set({ names: l })), ...SW(st, set, [['cpRep', true]]), ...SG(st, set, [['cpV', ['Voice-led', 'Block'], 'Voice-led']]), keyTiles:")
 DRAG = f'{H2("{{keyHead}}")}<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px"><sc-for list="{{{{keyTiles}}}}" as="k" hint-placeholder-count="8"><button type="button" draggable="true" onClick="{{{{k.put}}}}" aria-label="{{{{k.c}}}}: tap or drag into a bar" data-tip="Tap or drag into a bar" style="height: 56px; padding: 0; border: 0; border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; color: {INK}; font: inherit; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600; cursor: grab"><span style="line-height: 1.25">{{{{k.r}}}}<sup style="font-size: max(12px, .6em); vertical-align: .6em; margin-left: 1px">{{{{k.x}}}}</sup></span></button></sc-for></div>'
 
-# ═════ An exercise (Hanon Pro: the page, Listen, a metronome and a target tempo) ═════
 EX = js(r'''
     const no = st.no ?? 1, key = st.key ?? 0, bpm = st.bpm ?? 60, target = 108;
     return { ...common(st, set), setOn: st.sheet === 'set', openSet: () => set({ sheet: 'set' }), rootOn: st.sheet === 'root', openRoot: () => set({ sheet: 'root' }),
@@ -416,7 +376,6 @@ ph = body(TOP('FingerTechnique.dc.html', 'Hanon', HEARTB + GEAR()), SUBJECT('Han
 lm = lapbody(LTOP('FingerTechniqueLaptop.dc.html', HEARTB + GEAR()), SUBJECT('Hanon No. 1', 'The Virtuoso Pianist · finger technique', 44) + EX_PIC(880), EX_ROWS, BTN(SPEAKER + ' Listen', kind='quiet', grow=False) + BTN(ICON(PLAY, 18) + ' Start', href='PlayExerciseLaptop.dc.html'))
 detail('Exercise', 'An exercise', EX, ph, lm, '', BSHEET('rootOn', 'Key', ROOTGRID()) + BSHEET('setOn', 'Exercise settings', EX_SET), POPOVER('rootOn', 'Key', ROOTGRID()) + POPOVER('setOn', 'Exercise settings', EX_SET))
 
-# ═════ Metronome (Soundbrenner's accents, the ruling's −10 −1 +1 +10, one Start) ═════
 ME = js(r'''
     const MARK = [[60, 'Largo'], [76, 'Adagio'], [108, 'Andante'], [120, 'Moderato'], [168, 'Allegro'], [999, 'Presto']];
     const bpm = st.bpm ?? 120, meter = st.meter ?? 4, lv = st.lv || ['accent', 'beat', 'beat', 'beat'], cyc = { accent: 'beat', beat: 'silent', silent: 'accent' }, H = { accent: 100, beat: 58, silent: 0 };
@@ -426,7 +385,6 @@ ME = js(r'''
       beats: Array.from({ length: meter }, (_, i) => { const l = lv[i] || 'beat'; return { n: i + 1, h: H[l] + '%', bg: l === 'accent' ? '#332921' : '#A49A90', fg: l === 'accent' ? '#FEFDFB' : '#685E56', ring: st.playing && i === 0 ? '0 0 0 3px #EDC684' : '0 0 0 1px #DAD1C8', pick: () => set({ lv: Array.from({ length: meter }, (_, j) => j === i ? cyc[l] : (lv[j] || 'beat')) }) }; }),
       meterL: meter + '/4', mDn: () => set({ meter: Math.max(1, meter - 1) }), mUp: () => set({ meter: Math.min(12, meter + 1) }), subL: st.sub ?? 'None',
       subs: ['None', 'Eighths', 'Triplets', 'Sixteenths', 'Swung eighths'].map((s) => ({ k: s, mark: (st.sub ?? 'None') === s ? '✓' : '', pick: () => set({ sub: s, sheet: null }) })), startL: st.playing ? 'Stop' : 'Start' };''')
-# a tempo step named by its act, as the app's TempoSteps (Slower by 10, Faster by 1)
 _NUDGEN = {'−10': 'Slower by 10', '−1': 'Slower by 1', '+1': 'Faster by 1', '+10': 'Faster by 10'}
 NUDGE = lambda l, a: f'<button type="button" aria-label="{_NUDGEN.get(l, l)}" onClick="{{{{{a}}}}}" style="width: 52px; height: 44px; border: 0; border-radius: 22px; background: {FILL}; color: {INK}; font: inherit; font-size: 15px; font-weight: 600">{l}</button>'
 TEMPO = lambda big, k='', lo=20, hi=300: (f'<div style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 15px; color: {SOFT}">{{{{{k}mark}}}} · BPM</span><div style="align-self: stretch; display: flex; align-items: center; justify-content: space-between; gap: 8px">{NUDGE("−10", k + "d10")}{NUDGE("−1", k + "d1")}<span style="min-width: {big * 1.75:.0f}px; text-align: center; font-size: {big}px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums">{{{{{k}bpm}}}}</span>{NUDGE("+1", k + "u1")}{NUDGE("+10", k + "u10")}</div></div>'
@@ -440,7 +398,6 @@ ph = body(TOP('Main.dc.html', 'Metronome', GEAR()), TEMPO(72) + BEATS(110) + ME_
 lm = lapbody(LTOP('Laptop.dc.html', GEAR(), 'Metronome'), '<div style="flex: 1"></div>' + TEMPO(120) + BEATS(220) + '<div style="flex: 1"></div>', ME_ROWS, BTN('Tap tempo', kind='quiet', grow=False) + STARTB)
 detail('Metronome', 'Metronome', ME, ph, lm, '', BSHEET('subOn', 'Subdivision', SUBLIST) + BSHEET('setOn', 'Metronome settings', ME_SET), POPOVER('subOn', 'Subdivision', SUBLIST, 'right: 40px; top: 160px') + POPOVER('setOn', 'Metronome settings', ME_SET))
 
-# ═════ Tuner (Cleartune and Pano: the note, the needle, cents and Hz) ═════
 TU = js(r'''
     const cents = st.cents ?? -6, a4 = st.a4 ?? 440, mic = st.mic ?? true, ok = Math.abs(cents) <= 3;
     const ticks = Array.from({ length: 21 }, (_, i) => { const c = -50 + i * 5, a = (c / 50) * 60 * Math.PI / 180, l = c % 25 === 0; return { d: 'M' + (160 + Math.sin(a) * (l ? 110 : 120)).toFixed(1) + ' ' + (170 - Math.cos(a) * (l ? 110 : 120)).toFixed(1) + 'L' + (160 + Math.sin(a) * 134).toFixed(1) + ' ' + (170 - Math.cos(a) * 134).toFixed(1) }; });
@@ -457,7 +414,6 @@ ph = body(TOP('Main.dc.html', 'Tuner', GEAR()), f'<sc-if value="{{{{micOn}}}}" h
 lm = lapbody(LTOP('Laptop.dc.html', GEAR(), 'Tuner'), f'<sc-if value="{{{{micOn}}}}" hint-placeholder-val="{{{{true}}}}"><div style="flex: 1"></div>{NOTE(140)}{GAUGE(620)}<div style="flex: 1"></div></sc-if>{MICOFF}', TU_ROWS, LISTEN + BTN(SPEAKER + ' Play A4', kind='quiet', grow=False, h=44))
 detail('Tuner', 'Tuner', TU, ph, lm, '', BSHEET('setOn', 'Tuner settings', TU_SET), POPOVER('setOn', 'Tuner settings', TU_SET))
 
-# ═════ Chord finder (you play, it names: the keys are the input) ═════
 CF = js(r'''
 // switches by key: k → kOn, kOnBg, kOnX, kT; segs by key: [key, options, default] → keySeg
 const SW = (st, set, keys) => Object.fromEntries(keys.flatMap(([k, d]) => { const on = st[k] ?? d; return [[k + 'On', on], [k + 'OnBg', on ? '#44684A' : '#DAD1C8'], [k + 'OnX', on ? 22 : 2], [k + 'T', () => set({ [k]: !on })]]; }));
@@ -476,10 +432,8 @@ ph = body(TOP('Main.dc.html', 'Chord finder', GEAR()), SUBJECT('{{name}}', '{{su
 lm = lapbody(LTOP('Laptop.dc.html', GEAR(), 'Chord finder'), SUBJECT('{{name}}', '{{sub}}', 64) + CF_NOTES + '<div style="flex: 1"></div>' + KEYS(200, 'kbL'), CF_ROWS, BTN('Clear the keys', 'clear', kind='quiet', grow=False) + BTN('Open in Chords', href='ChordsLaptop.dc.html'))
 detail('ChordFinder', 'Chord finder', CF, ph, lm, '', BSHEET('setOn', 'Chord finder settings', CF_SET), POPOVER('setOn', 'Chord finder settings', CF_SET))
 
-# ═════ Circle of fifths (muted.io: the circle, then the key's signature and chords) ═════
 CO = js(CO_LOGIC.replace("return { ...common(st, set),", "const DIA = [[0, ''], [2, 'm'], [4, 'm'], [5, ''], [7, ''], [9, 'm'], [11, '°']], FIFTH = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5], root = FIFTH[sel];\n    return { ...common(st, set), setOn: st.sheet === 'set', openSet: () => set({ sheet: 'set' }), dia: DIA.map(([iv, q], i) => ({ c: NN[(root + iv) % 12] + q, d: ['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°'][i] })), modeSeg: seg(['Major', 'Minor'], st.mode ?? 'Major', (l) => set({ mode: l })),"))
 CIRCLE = lambda w: (f'<div style="position: relative; width: {w}px; max-width: 100%; aspect-ratio: 1; margin: 0 auto"><svg viewBox="0 0 400 400" role="radiogroup" aria-label="Keys" style="display: block; width: 100%; height: 100%"><sc-for list="{{{{segs}}}}" as="g" hint-placeholder-count="12"><g onClick="{{{{g.pick}}}}" style="cursor: pointer"><path d="{{{{g.o}}}}" fill="{{{{g.fo}}}}" stroke="{LINE}" stroke-width="1.2"></path><path d="{{{{g.n}}}}" fill="{{{{g.fi}}}}" stroke="{LINE}" stroke-width="1.2"></path></g></sc-for><circle cx="200" cy="200" r="74" fill="{PAGE}" stroke="{LINE}" stroke-width="1.2"></circle></svg>'
-    # the key names as HTML over the wheel: a hole inside SVG <text> does not draw in the canvas
     f'<sc-for list="{{{{segs}}}}" as="g" hint-placeholder-count="12"><span aria-hidden="true" style="position: absolute; left: {{{{g.mxp}}}}%; top: {{{{g.myp}}}}%; transform: translate(-50%, -50%); pointer-events: none; font-size: {round(24 * w / 400)}px; font-weight: 700; color: {INK}; white-space: nowrap">{{{{g.m}}}}</span><span aria-hidden="true" style="position: absolute; left: {{{{g.nxp}}}}%; top: {{{{g.nyp}}}}%; transform: translate(-50%, -50%); pointer-events: none; font-size: {round(15 * w / 400)}px; color: {SOFT}; white-space: nowrap">{{{{g.mn}}}}</span></sc-for></div>')
 DIA = f'<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px"><sc-for list="{{{{dia}}}}" as="d" hint-placeholder-count="7"><span style="height: 54px; border-radius: 10px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px"><span style="font-size: 15px; font-weight: 700">{{{{d.c}}}}</span><span style="font-size: 12px; color: {SOFT}">{{{{d.d}}}}</span></span></sc-for></div>'
 CO_SET = GROUP(('link', 'Key signatures on the circle', 'On', ''), ('link', 'Minor keys inside', 'On', ''))

@@ -1,8 +1,6 @@
 export const practice = {
   title: 'Practice',
-  // Practice's groups of pages (ADR 0052), each under its heading.
   groups: { theory: 'Theory', exercises: 'Exercises', tools: 'Tools' },
-  // Its pages, each by its name.
   pages: {
     chords: 'Chords',
     scales: 'Scales and keys',
@@ -16,7 +14,6 @@ export const practice = {
     tuner: 'Tuner',
     exercises: 'Exercises',
   },
-  // What a page says of itself in one short line, on Practice and in Search.
   about: {
     chords: 'Chord types, voicings, inversions',
     scales: 'Scales, fingerings, key signatures',
@@ -30,26 +27,20 @@ export const practice = {
     circleOfFifths: 'Every key and its signature',
     tuner: 'Pitch measured against A4',
   },
-  // A tool's tile on Practice (R32): what it is set to now.
   toolValue: {
     metronome: '{{bpm}} BPM · {{meter}}',
     tuner: 'A4 = {{hz}} Hz',
   },
-  // Each Practice page's Settings (A24): its gear, and what its page holds.
   settings: {
     open: '{{page}} settings',
   },
-  // Words the explorers share.
   root: 'Root',
   hands: 'Hands',
   arpeggio: 'Arpeggio',
-  /** The explorers' floating transport: one capsule of what plays the thing shown (R29). */
   transport: 'Transport',
   inPlayer: 'Practise in the Player',
   checkYourself: 'Check yourself',
-  // Chords: the chord built, its tensions, and its ways on.
   chords: {
-    // The staff's + and a chord's name open the next chord (R42, the canvas's B_NEXT).
     next: {
       add: 'Add a chord',
       title: 'Next chord',
@@ -75,7 +66,6 @@ export const practice = {
       remove: 'Remove {{chord}}',
       removed: '{{chord}} removed',
     },
-    // Play's menu on the Chords page (R42): the chord's notes together, or one after another.
     playAs: {
       label: 'Play as',
       block: 'Block chord',
@@ -87,20 +77,15 @@ export const practice = {
       inOrder_other: 'All {{count}} chords, in order',
       only: 'Only {{chord}}',
     },
-    // Chords builds a chord part by part.
     builder: {
-      // The chord's name as its pickers: its root, its type by symbol, the note in its bass.
       chord: 'Chord type',
-      // A major triad's part in the chord's name, where its symbol has none.
       major: 'major',
     },
-    // The name's third picker: the note in the bass, as the inversion puts it there.
     inTheBass: {
       label: 'In the bass',
       root: 'root position',
       inversion: '{{inversion}} · {{note}} in the bass',
     },
-    // How the chord is laid on the keys: the jazz pianist's voicings, each explained in its ⓘ.
     voicing: {
       label: 'Voicing',
       names: {
@@ -113,7 +98,6 @@ export const practice = {
         locked: 'Locked hands',
         soWhat: 'So What',
       },
-      // The voicing as the dock's piece says it under its picture, in two short lines at most.
       captions: {
         close: 'Close position',
         drop2: 'Drop 2',
@@ -142,7 +126,6 @@ export const practice = {
         soWhat:
           'Three 4ths with a major 3rd on top, built up from the chord’s 9th, as the piano plays it in Miles Davis’s “So What”. It has no 3rd, so it suits a minor or suspended chord. Dm7: E A | D G B.',
       },
-      // The voicing's keys on the chord shown, the left hand's before the bar.
       here: 'On this chord: {{notes}}',
       bar: {
         fourNotes:
@@ -155,12 +138,9 @@ export const practice = {
     },
     fingering: {
       title: 'Fingering',
-      // A row of the table: the inversion, or the keys as the voicing lays them.
       voiced: 'As voiced',
-      // The hand drawn over the chord's keys, to a screen reader: each note and the finger on it.
       drawn: '{{hand}} over the keys: {{notes}}',
     },
-    // The heading over the chord's ways into the Player.
     practiseIn: 'Practise {{chord}} in the Player',
     practiseThese: 'Practise these chords in the Player',
     changes: 'Chord changes',
@@ -169,9 +149,7 @@ export const practice = {
     overRoot: 'Over the root',
     diatonically: 'Diatonically, in {{key}}',
     shuffle: 'Shuffle',
-    // Chords' row to the Chord finder, which opens on the chord's own keys.
   },
-  // Scales and keys: the run, the chords, the key.
   scales: {
     chordsInScale: 'Chords in {{scale}}',
     onCircleOfFifths: 'On the circle of fifths',
@@ -202,27 +180,21 @@ export const practice = {
     playHow: 'How it plays',
     noFingering: 'No standard fingering for this scale',
     walk: { title: 'Walk the chords', played: 'Played as', block: 'Block' },
-    // A scale's page: its key's common progressions, each opening Progressions in this key.
     keyProgressions: 'Progressions in this key',
   },
   intervals: {
     settings: 'Interval settings',
     from: 'From',
-    // The chosen interval: what it sounds like, and its facts behind its ⓘ (canvas 170).
     soundsLike: 'Sounds like',
-    // A compound interval's Sounds like: its simple interval an octave wider.
     octaveWider: 'A {{name}}, an octave wider',
     twoOctaves: 'The same note, two octaves apart',
     inverts: 'Inverts to',
     chosen: 'Interval',
-    // The musician's two groups over the tiles (intervals.py, GRID61).
     group: { simple: 'Simple', compound: 'Compound' },
     written: 'The interval written',
-    // How every row plays its interval, as ear-training apps and exam syllabi name it (R29-P12).
     playAs: 'Play as',
     way: { together: 'Harmonic', up: 'Ascending', down: 'Descending' },
     play: 'Play {{name}}',
-    // What each interval sounds like and where it is met, its row's second line (R29-P12).
     meaning: {
       r: 'The same note twice.',
       m2: 'A half step: the tightest clash, the leading note to the tonic.',
@@ -255,14 +227,10 @@ export const practice = {
     },
 
     playAll: 'Play all',
-    // Play all's caption under its picture in the floating bar.
     all: 'Play all',
-    // Interval settings (canvas 176): how Play all goes through them, and how fast every interval plays.
     order: { label: 'Play all', 'in-order': 'In order', shuffled: 'Shuffled' },
     speed: { label: 'Speed', slow: 'Slow', medium: 'Medium', fast: 'Fast' },
-    // The song an interval opens falling, behind its ⓘ.
     songsDown: 'Down',
-    // The tritone by each of its spellings, a row each.
     tritone: {
       A4: { name: 'Augmented fourth', short: 'A4' },
       d5: { name: 'Diminished fifth', short: 'd5' },
@@ -270,7 +238,6 @@ export const practice = {
   },
   progressions: {
     settings: 'Progression settings',
-    // A progression's page (canvas 177): its bar's title and Play's menu.
     title: 'Progression',
     plays: 'What it plays',
     chords: 'Chords',
@@ -302,12 +269,10 @@ export const practice = {
     minorLine: 'These numerals are a minor key’s.',
     playIn: 'Play them in {{key}}',
     practiseRows: 'Practise in the Player',
-    // The first Practise row: the progression in the key shown, round and round (the board's walks).
     inKeyRow: 'In {{key}}',
     roundAndRound: '{{chords}}, round and round',
     inChordPlayer: 'Open in the Chord player',
     inChordPlayerLine: 'With a band, in any style',
-    // The learner's own progressions, Mine (R30-4): kept from a line typed, renamed, deleted.
     mine: {
       new: 'New progression',
       keep: 'Keep in Mine',
@@ -320,7 +285,6 @@ export const practice = {
       delete: 'Delete',
       deleted: '“{{name}}” deleted',
     },
-    // How the row is read and played (ADR 0112): its mode, how its chords are named, voice-led or blocks.
     mode: {
       label: 'Mode',
       info: 'Read the numerals in a church mode on the key’s tonic: each degree becomes that mode’s own chord. I IV V in Dorian is i IV v, and Mixolydian’s VII is ♭VII. Major or minor reads them in the key itself.',
@@ -343,14 +307,12 @@ export const practice = {
       label: 'First chord’s inversion',
       info: 'The position a voice-led row starts in; each chord after it moves to the nearest one. A triad has no 3rd inversion, so it starts from its 2nd.',
     },
-    /** What leads into each chord of the progression (ADR 0112). */
     lead: {
       label: 'Approach chords',
       none: 'None',
       v: 'Secondary dominants',
       'ii-v': 'ii–V',
     },
-    // The songs a progression is heard in, each opening the Player at its bars (ADR 0112).
     songs: {
       title: 'Songs with this progression',
       all_one: 'Show all {{count}} song',
@@ -372,10 +334,7 @@ export const practice = {
       theory: 'Theory',
     },
   },
-  // The line of a part of Accompaniment with no pattern to show.
-  // Patterns: each explained and heard, the learner's favourites, hidden and own.
   patterns: {
-    // A pattern's page (canvas 178): its bar's title, its hands, Play's menu, Practise's piece.
     title: 'Pattern',
     yours: 'Your pattern',
     playOver: 'Play over',
@@ -405,9 +364,7 @@ export const practice = {
       howItPlays: 'How it plays',
     },
   },
-  // The Chord finder (ADR 0052): a chord played or tapped, named, spelled and written.
   scaleStaff: {
-    // Scale settings' On the staff row while nothing is written besides the labels.
     none: 'Off',
     characteristic: 'Characteristic',
     group: 'On the staff',
@@ -428,10 +385,8 @@ export const practice = {
     promptTitle: 'Play a chord',
     prompt: 'Hold three or more keys, here or on your piano',
     promptFolded: 'Play it on a connected piano, or show the keyboard to tap one.',
-    // The chords an empty Chord finder offers to try, each put on the keys at a tap (R32).
     tryLabel: 'Try a chord',
     try: { major: 'C major', minor7: 'A minor 7th', dominant7: 'D dominant 7th' },
-    // The line under the name (canvas 181): "C major 7th, 1st inversion · Imaj7 in C major".
     named: '{{root}} {{quality, lowercase}}',
     numeralPicker: '{{numeral}} in',
     spelledIn: 'Spelled in',
@@ -447,13 +402,11 @@ export const practice = {
     no9th: 'No 9th',
     no11th: 'No 11th',
     open: 'Open in Chords',
-    // The keys that hold the chord found, its numeral in each.
     inKeys: 'In these keys',
     clear: 'Clear the keys',
     clearShort: 'Clear',
     openShort: 'Chords',
     notes: 'The chord’s notes',
-    // A note's tile names its part of the chord as a pianist does (canvas 181): root, 3rd, 5th, 7th.
     tone: {
       root: 'root',
       '2': '2nd',
@@ -478,10 +431,7 @@ export const practice = {
     scaleShownDetail:
       'Marks the key’s scale on every octave of the keyboard, each key with its note.',
     slash: 'Slash chords for inversions',
-    // Its Settings' groups (R32).
-    // The bass where the name leaves it out and it is no inversion: a bass beyond the 7th.
     bass: '{{note}} in the bass',
-    // How the keys are laid out, as jazz pianists name it.
     voicing: {
       quartal: 'Stacked 4ths',
       soWhat: 'So What voicing',
@@ -585,15 +535,12 @@ export const practice = {
       dominant: 'Dominant 7ths',
     },
   },
-  // An exercise's page (A41), before the Player.
   exercisePage: {
-    // Under its card's staff: the bars written of the whole.
     bars: 'Bars 1–{{last}} of {{count}}',
     title: 'Exercise',
     number: 'Number',
     previous: 'Previous',
     next: 'Next',
-    // The floating bar's other way in (its board): the exercise played to you, in Listen mode.
     listen: 'Listen',
     target: 'Target tempo',
     noTarget: 'None',
@@ -614,7 +561,6 @@ export const practice = {
     start: 'Start',
   },
   exercises: {
-    // The Exercises page's groups.
     groups: {
       scales: 'Scales',
       arpeggios: 'Arpeggios',
@@ -623,16 +569,11 @@ export const practice = {
       virtuoso: 'The Virtuoso Pianist',
       fiveFinger: 'Five-finger position',
     },
-    // The shelves Practice lists under Exercises, each a page of its sources.
     shelves: { technique: 'Finger technique', jazz: 'Jazz vocabulary' },
-    // A book's line on Practice: how many exercises it holds.
     count_one: '{{count}} exercise',
     count_other: '{{count}} exercises',
   },
-  // One library for Exercises, Accompaniment and Progressions (R30-4), the Songs library's shape.
   library: {
-    // Arranging a library (R32): Edit, each row's More, and the sheets they open.
-    // New, on a phone's dial and a laptop's bar (canvas 169).
     new: 'New',
     edit: {
       rename: 'Rename…',
@@ -663,7 +604,6 @@ export const practice = {
         action: 'Delete folder',
       },
     },
-    // Where the rest of a method book's material is (R32): kept apart from its patterns.
     sortManual: 'Manual',
     sortBy: 'Sort by',
     placesLabel: 'Show',
@@ -677,7 +617,6 @@ export const practice = {
     noRecentHint: 'What you open here comes first, newest at the top.',
     hidden: 'Hidden',
     searchHint: 'Search',
-    // An accompaniment's hands, each its figure.
     handsLine: 'LH: {{left}} · RH: {{right}}',
     showAll: 'Show all {{count}}',
     anyLevel: 'Any',
@@ -730,8 +669,7 @@ export const practice = {
         show_other: 'Show {{count}} progressions',
       },
     },
-  }, // The Metronome (ADR 0052): its tempo, sound, time signature and beats.
-  // The tools (R29 B11): each on its own page, and the quick ones over any screen.
+  },
   tools: {
     circle: {
       label: 'Circle of fifths',
@@ -768,7 +706,6 @@ export const practice = {
     sounds: { click: 'Woodblock', beep: 'Beep', drum: 'Drum kit' },
     meter: 'Time signature',
     group: 'Rhythm',
-    // Each beat's square, tapped round: accent, beat, silent (as Soundbrenner's).
     levels: {
       downbeat: 'Downbeat',
       accent: 'Accent',
@@ -784,7 +721,6 @@ export const practice = {
       '16ths': 'Sixteenth notes',
       swing: 'Swung eighths',
     },
-    // The speed trainer: from one tempo toward another, step by step.
     trainers: 'Practice aids',
     speed: {
       label: 'Speed trainer',
@@ -801,7 +737,6 @@ export const practice = {
     beat: 'Beat {{beat}}',
     start: 'Start',
     stop: 'Stop',
-    // The bar trainer: bars played, then bars muted, to keep time with no click.
     trainer: 'Silent bars',
     trainerInfo:
       'Tests your internal pulse: the Metronome plays a number of bars, then mutes for a number of bars while you keep time, and re-enters on the downbeat.',
@@ -811,7 +746,6 @@ export const practice = {
     bars_other: '{{count}} bars',
     muted: 'Keep counting',
   },
-  // The Chord player (R29 CP1–CP6): a chord sheet of sections played by a band in a style.
   chordPlayer: {
     untitled: 'New chord sheet',
     library: 'Chord sheets',
@@ -870,7 +804,6 @@ export const practice = {
     },
     style: 'Style',
     laidOut: 'Laid out in {{meter}}',
-    // A style's feel after its name where it swings (Gospel 2, Swing 1).
     swing: 'swing',
     families: {
       pop: 'Pop',
@@ -927,7 +860,6 @@ export const practice = {
       discarded: 'Draft discarded',
     },
     playback: { key: 'Key', plays: 'Repeats', untilStop: 'Until Stop' },
-    // R77: the band, the rail and the phone's ☰ (Flat's, the Player's).
     rail: {
       chords: 'Chords',
       styles: 'Styles',
@@ -976,7 +908,6 @@ export const practice = {
       intoLabel: 'Into the next section',
       strip: '{{device}}: style controls',
       stopped: '{{device}} · stopped',
-      // With no arranger connected the app's band stands in for it.
       alone: {
         noDevice: 'No Genos found. The app’s band plays the style’s sections.',
         denied: 'MIDI access was blocked. The app’s band plays the style’s sections.',
@@ -1066,7 +997,6 @@ export const practice = {
       voicing: 'Voicing',
       voicings: { led: 'Voice-led', block: 'Block' },
       relaid: 'Laid out in {{meter}}',
-      // MIDI's page and popover: how to connect a keyboard while none is (the board's MIDI77).
       follow: 'Follow a MIDI arranger',
     },
   },

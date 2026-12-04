@@ -1,6 +1,5 @@
 import type { DrawnAs, Measure, ScoreEvent } from './types'
 
-/** A measure's music timed from its start: what a bar repeat compares. */
 function musicOf(measure: Measure): string {
   const from = (event: ScoreEvent) => ({
     ...event,
@@ -14,17 +13,14 @@ function musicOf(measure: Measure): string {
   return JSON.stringify([measure.ticks, measure.time, measure.key, measure.clefs, staves])
 }
 
-/** Whether two measures play the same music, each in its own time. */
 const same = (a: Measure | undefined, b: Measure | undefined) =>
   a !== undefined && b !== undefined && musicOf(a) === musicOf(b)
 
-/** A measure with nothing in it to play: each staff's voices rests alone. */
 const isEmpty = (measure: Measure) =>
   Object.values(measure.staves).every((voices) =>
     (voices ?? []).every((voice) => voice.events.every((event) => event.kind === 'rest')),
   )
 
-/** What a bar inside a multi-bar rest may not have: a mark or a change printed at its start. */
 const startsAnew = (measure: Measure, before: Measure) =>
   measure.repeatStart !== undefined ||
   measure.ending !== undefined ||
@@ -39,18 +35,12 @@ const startsAnew = (measure: Measure, before: Measure) =>
   measure.time.count !== before.time.count ||
   measure.time.unit !== before.time.unit
 
-/** What a bar may not have and a multi-bar rest go on past it: a mark printed at its end. */
 const endsRun = (measure: Measure) =>
   measure.barline !== undefined ||
   measure.jump !== undefined ||
   measure.fine !== undefined ||
   measure.toCoda !== undefined
 
-/**
- * How each measure is drawn (ADR 0087): a bar repeat's sign where its bar (or its pair) plays the
- * bar (or the two) before it again, its notes where they do not; a multi-bar rest over the bars it
- * counts while they stay empty, with no mark or change between them, where that is two bars or more.
- */
 export function drawnAs(measures: readonly Measure[]): Measure[] {
   const drawn: (DrawnAs | undefined)[] = measures.map(() => undefined)
   measures.forEach((measure, i) => {

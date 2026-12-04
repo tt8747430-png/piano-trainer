@@ -6,22 +6,13 @@ import { modifierCaps, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { ToolKey } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-/** A tool of the acts (the board's TBTN): 44 square, 12 round, its glyph 22; dimmed with its reason. */
 export const ACT =
   'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 shadow-none hover:bg-muted active:scale-100 aria-pressed:text-primary-deep [&_svg]:size-5.5'
 
-/** A hairline between the toolbar's groups (TSEP: 1 × 24, 4 either side). */
 export function Sep() {
   return <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
 }
 
-/**
- * The acts on what is chosen (R74, the kit's CLIP and ACTS_P; Flat's second row, flat-score-editor
- * 018): Delete, Undo, Redo, Copy, Cut, Paste. On a laptop the toolbar's ink tools in three groups
- * (Delete | Undo Redo | Copy Cut Paste), each tooltip naming its key; on a phone their soft-ink glyphs
- * spread across the row, no hairlines and no keys. Undo and Redo dim with their reason while there is
- * nothing to take back or bring back, or while a take records.
- */
 export function EditActs({ phone = false }: { phone?: boolean }) {
   const { t } = useTranslation('editor')
   const { actions, takes } = useScoreEditorContext()
@@ -87,7 +78,6 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
   ]
   if (phone)
     return (
-      // Under the header, over the page (ACTS_P): 56 tall, 12 in, the card's paper and its soft shadow.
       <div
         role="toolbar"
         aria-label={t('editActs')}

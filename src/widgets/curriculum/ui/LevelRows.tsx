@@ -8,7 +8,6 @@ import { useFold } from '@/features/fold-section'
 import { FoldSection, OpensMark } from '@/shared/ui'
 import { journeyProgress } from '../model/progress'
 
-/** A level's number in a ring of how much of it is learned (the canvas's LVRING): 44, its 36 face inside. */
 function LevelRing({ n, share }: { n: number; share: number }) {
   return (
     <span
@@ -25,12 +24,6 @@ function LevelRing({ n, share }: { n: number; share: number }) {
   )
 }
 
-/**
- * Learn's Levels (the canvas's LEVELLIST), under their heading that folds them away (the boards' folds): on a phone one card of 64 rows,
- * each its number in its ring, its stage ("Beginner"), its book, how many of its steps are learned and
- * a chevron; on a laptop four cards in a row (as many as fit at 220 each), each ending where its words
- * end, the count after the book ("Foundations · 6 of 13") and no chevron: the card is the link.
- */
 export function LevelRows() {
   const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()

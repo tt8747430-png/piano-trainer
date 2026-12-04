@@ -1,7 +1,3 @@
-# Every generator runs in one namespace (build.py execs them in order), so a later file that assigns a name the kit
-# already holds replaces it for every kit helper called after it: the panel's « drew a course's library glyph on the
-# Chord player for that reason (2026-11-27). This lists each kit name a later generator assigns again; the build is
-# clean only when it prints nothing.
 import re, sys
 D = '/home/user/piano-trainer/design/canvas/'
 order = [m.group(1) for m in re.finditer(r"exec\(open\('[^']*canvas/([^']+\.py)'", open(D + 'build.py').read())]

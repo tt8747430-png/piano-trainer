@@ -1,12 +1,8 @@
-// Puts the export (`node scripts/export-content.mjs`) into the project's content_items, published to everyone
-// (ADR 0116, round 4): signed in as an editor, a batch at a time; an item whose version is unchanged is left.
-// Run: SEED_EMAIL=… SEED_PASSWORD=… node scripts/seed-content.mjs
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createClient } from '@supabase/supabase-js'
 import { loadEnv } from 'vite'
 
-// The project as the app's build reads it: the environment, else .env.local (never committed).
 const env = loadEnv('production', fileURLToPath(new URL('..', import.meta.url)), 'VITE_')
 if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_PUBLISHABLE_KEY)
   throw new Error('Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (.env.example)')

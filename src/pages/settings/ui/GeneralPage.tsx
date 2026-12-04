@@ -8,13 +8,6 @@ import { hasFinePointer } from '@/shared/lib'
 import { GroupRow, GroupSegmented, Segmented, SettingsGroup } from '@/shared/ui'
 import { SettingsScreen, UpdateRows, useSettingsDialog } from '@/widgets/settings-screen'
 
-/**
- * Settings › General, placed as Apple places it and ordered by use (owner, 2026-11-18, "refactor all
- * the settings"; the board's P_GENERAL): Language first, one segmented English | Русский, the shape
- * Touch and Pedal wear (under its name on a phone, at the App language row's end in the laptop's
- * dialog); on a computer, Computer keyboard, its switch and Shortcuts, what the letters do behind its
- * ⓘ (none on a phone, which has no letters to play); Software update, the rarest, last. The theme is Appearance's own place.
- */
 export function GeneralPage() {
   const { t } = useTranslation(['settings', 'common'])
   const settings = useSettingsStoreApi()

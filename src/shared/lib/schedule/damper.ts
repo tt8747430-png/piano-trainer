@@ -1,12 +1,9 @@
 import type { Midi } from '@/shared/lib/music'
 
-/** A piano's three pedals: the sustain lifts every damper, the sostenuto those of the keys down. */
 export type PedalKind = 'sustain' | 'soft' | 'sostenuto'
 
-/** A key struck under the soft pedal sounds at two thirds of its gain. */
 export const SOFT_GAIN = 2 / 3
 
-/** Which keys a hand holds, which sound, the pedals, and the keys the sostenuto caught. */
 export interface Damper {
   readonly held: ReadonlySet<Midi>
   readonly sounding: ReadonlySet<Midi>
@@ -30,7 +27,6 @@ export const QUIET_DAMPER: Damper = {
 const withKey = (keys: ReadonlySet<Midi>, key: Midi): ReadonlySet<Midi> =>
   keys.has(key) ? keys : new Set(keys).add(key)
 
-/** The keys left sounding once `stopped` stop, and those that do. */
 function stopping(damper: Damper, stops: (key: Midi) => boolean) {
   const stopped = [...damper.sounding].filter(stops)
   if (stopped.length === 0) return { sounding: damper.sounding, stopped }
@@ -58,8 +54,6 @@ function pedalled(damper: Damper, pedal: PedalKind, down: boolean): Damped {
   if (damper.pedals[pedal] === down) return { damper, stopped: [] }
   const changed = { ...damper, pedals: { ...damper.pedals, [pedal]: down } }
   if (pedal === 'soft' || (pedal === 'sustain' && down)) return { damper: changed, stopped: [] }
-  // The sostenuto catches every damper raised as it goes down: the keys held, and with the sustain
-  // down every key sounding (the sustain raised them all).
   if (pedal === 'sostenuto' && down)
     return {
       damper: { ...changed, caught: damper.pedals.sustain ? damper.sounding : damper.held },
@@ -78,13 +72,6 @@ function pedalled(damper: Damper, pedal: PedalKind, down: boolean): Damped {
   }
 }
 
-/**
- * The damper after `event`, and the keys whose dampers fell: they stop
- * sounding now. A key let go stops unless the sustain is down or the sostenuto caught it; the
- * sustain's up stops every key no hand holds and the sostenuto did not catch; the sostenuto catches
- * the keys whose dampers are raised as it goes down (those held, or with the sustain down every key
- * sounding) and lets them go as it comes up. The soft pedal stops nothing.
- */
 export function damp(damper: Damper, event: DamperEvent): Damped {
   if (event.kind === 'pedal') return pedalled(damper, event.pedal, event.down)
   return event.kind === 'press' ? pressed(damper, event.midi) : released(damper, event.midi)

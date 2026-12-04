@@ -23,17 +23,10 @@ import {
 } from '../model/backup'
 import { announceRestore } from '../model/restore-channel'
 
-/** No backup the app writes comes near this: a larger file is not one, and is not read. */
 const LARGEST_BACKUP = 50 * 1024 * 1024
 
-/** Asks the browser to keep the app's storage when it runs short of room; it may say no. */
 const keepStorage = () => void navigator.storage?.persist?.().catch(() => {})
 
-/**
- * Settings' backup: everything the learner made and practised saved as one file, and a file put back
- * in place of what is on the device, once they say so; the app opens again over it (`onRestored`).
- * What a backup holds is the ⓘ beside the group's heading (ADR 0096).
- */
 export function BackupFields({
   storage = safeLocalStorage(),
   onRestored = () => window.location.reload(),
@@ -69,7 +62,6 @@ export function BackupFields({
   }
   const restore = () => {
     if (!found) return
-    // Restored into memory, it would be gone as the app opens again over it.
     if (!keepsSaves(storage)) {
       setFailed('notKept')
       setFound(null)

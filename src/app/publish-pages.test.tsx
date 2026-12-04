@@ -37,10 +37,6 @@ const SONG = PIECES.find(
     isPiece(piece) && !isDegreePiece(piece) && piece.kind === 'song' && !piece.recording,
 ) as ChartPiece
 
-/**
- * A thing's page with its Settings' window open over it on `page`, as its ··· or the editor's
- * Publish opens it: the window is the history entry's, never the address's.
- */
 async function windowOf(
   path: string,
   page: typeof OPEN_SETTINGS | typeof OPEN_PUBLISH,
@@ -51,7 +47,6 @@ async function windowOf(
   return screen.findByRole('dialog')
 }
 
-/** An item of the app's an editor publishes to everyone, with a change drafted. */
 interface Drafted {
   name: string
   kind: ContentKind
@@ -61,7 +56,6 @@ interface Drafted {
   path: string
 }
 
-/** The kinds with a Publish page in their Settings' window, and where its View goes. */
 const PAGES: readonly (Drafted & { view: string })[] = [
   {
     name: 'song',
@@ -83,7 +77,6 @@ const PAGES: readonly (Drafted & { view: string })[] = [
   },
 ]
 
-/** The kinds published from their Settings' Publishing in one tap. */
 const ROWS: readonly Drafted[] = [
   {
     name: 'lesson',
@@ -125,14 +118,12 @@ describe('publishing every item from its Settings (R29 B6)', () => {
       await user.click(publish)
       await screen.findByText(PUBLISHED)
       expect(content.body(kind, id)).toEqual(changed)
-      // Ticked each time: unticked again once published.
       expect(within(window).getByRole('checkbox', { name: /I confirm/ })).not.toBeChecked()
       expect(within(window).getByRole('button', { name: 'Copy link' })).toBeInTheDocument()
       expect(within(window).getByRole('link', { name: 'View' }).getAttribute('href')).toMatch(
         new RegExp(`^${view}`),
       )
       expect(within(window).getByRole('button', { name: 'Versions' })).toBeInTheDocument()
-      // One the app ships with stays: no Unpublish.
       expect(within(window).queryByRole('button', { name: 'Unpublish' })).toBeNull()
     },
   )
@@ -173,7 +164,6 @@ describe('publishing every item from its Settings (R29 B6)', () => {
     expect(await within(window).findByText('Not published')).toBeInTheDocument()
   })
 
-  // A learner's own pattern goes the same way: PatternPage.test publishes and unpublishes one.
   it('publishes a learner’s own song to Explore only once the rights are ticked', async () => {
     const user = userEvent.setup()
     const storage = createMemoryStorage()

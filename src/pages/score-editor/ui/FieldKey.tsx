@@ -11,7 +11,6 @@ import { PaletteKey } from './palette-keys'
 
 type Kind = SheetField['kind']
 
-/** Each field's key: its name, its picture and its shortcut (Flat's ⌘L, ⌘K). */
 const KEYS = {
   lyrics: { label: 'lyrics.label', picture: <MicVocal />, tool: 'lyrics' },
   chord: { label: 'chord.symbol', picture: <FieldIcon field="chord" />, tool: 'chord' },
@@ -21,10 +20,6 @@ const KEYS = {
   Record<Kind, { label: string; picture: ReactNode; tool: Tool | undefined }>
 >
 
-/**
- * The palette's one key for a field typed where it is printed (ADR 0096): it opens the field at the
- * caret; left out where the field cannot open there (R32-B).
- */
 export function FieldKey({ field }: { field: Kind }) {
   const { t } = useTranslation('editor')
   const { view } = useScoreEditorContext()

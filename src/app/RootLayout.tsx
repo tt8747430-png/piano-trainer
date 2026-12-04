@@ -12,14 +12,8 @@ import { Parents } from './providers/Parents'
 import { StorageFullNotice } from './storage-full/StorageFullNotice'
 import { UpdatePrompt } from './update-prompt/UpdatePrompt'
 
-/** The notices' height with the 8 a toast keeps over them, none while no notice shows. */
 const NOTICES = { block: '--notices', write: (px: number) => (px > 0 ? `${px + 8}px` : '0px') }
 
-/**
- * The app's notices at the screen's foot, where a toast stands (`toast-foot`): the toast's width on a
- * phone, 460 on a laptop, stacked 8 apart, each rising from below as a toast does; their height
- * (`--notices`) lifts a toast said meanwhile.
- */
 function Notices({ children }: { children: ReactNode }) {
   const [notices, setNotices] = useState<HTMLDivElement | null>(null)
   useRootSize(notices, NOTICES)
@@ -35,18 +29,12 @@ function Notices({ children }: { children: ReactNode }) {
 }
 
 export function RootLayout() {
-  // The app's one update state: the banner, Settings' Version row and the Profile's dot read it.
   const [update] = useState(() => createAppUpdate())
-  // Badges' tiers and milestones kept as they are reached, and their notifications (B1).
   useTrackAchievements()
-  // The First MIDI session (B1): a minute played on a connected piano, wherever it is played.
   useFirstMidiSession()
-  // An update waits while the Player or the Check has the screen: it would cut a practice off.
   const fullScreen = useRouterState({
     select: (state) => state.matches.some((match) => match.staticData.fullScreen === true),
   })
-  // The phone's keyboard, measured once for the whole app: what floats at the foot steps aside, and
-  // a field focused is lifted clear of it.
   useLayoutEffect(() => {
     const stopMeasuring = startKeyboardViewport()
     const stopRevealing = startKeyboardReveal()
@@ -61,10 +49,6 @@ export function RootLayout() {
         <Parents>
           <Outlet />
         </Parents>
-        {/* The app's notices, stacked, never over each other, where the AppLayers board puts them: at the
-            foot where a toast stands, on a phone as on a laptop (owner, 2026-11-28: "why do the
-            notifications appear from the top and not from the bottom"); a toast said meanwhile stands
-            8 over them (`--notices`). */}
         <Notices>
           <LearnerViewNotice />
           <StorageFullNotice />

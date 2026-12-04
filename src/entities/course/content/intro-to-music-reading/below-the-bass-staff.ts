@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Below the bass staff: F2 in the space underneath, then ledger lines down to C2. */
 const belowTheBassStaff: Lesson = {
   id: 'below-the-bass-staff',
   title: { en: 'Notes below the bass staff', ru: 'Ноты под басовым станом' },

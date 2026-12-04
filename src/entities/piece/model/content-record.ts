@@ -12,7 +12,6 @@ import {
   type SongCollectionId,
 } from './types'
 
-/** Whether a body from the database reads as a newer copy of this catalog piece: its id, kind and key. */
 export function updatesPiece(entry: Entry, body: unknown): body is Piece {
   if (!isRecord(body)) return false
   const update = body
@@ -27,13 +26,8 @@ export function updatesPiece(entry: Entry, body: unknown): body is Piece {
   )
 }
 
-/** A song an editor made in the app (content as data, ADR 0116): a chart, and the collection it ends. */
 export type MadeSong = ChartPiece & { readonly collection: SongCollectionId }
 
-/**
- * Whether a body from the database reads as the song `id` an editor made: a song written as a chart,
- * titled, in a key and a meter, and in a collection Songs lists.
- */
 export function readsAsMadeSong(id: string, body: unknown): body is MadeSong {
   if (!isRecord(body)) return false
   const song = body
@@ -52,17 +46,12 @@ export function readsAsMadeSong(id: string, body: unknown): body is MadeSong {
   )
 }
 
-/**
- * A piece as the database holds it (ADR 0116): its recording without the file's URL, which is the
- * app's own asset and differs from one build to the next.
- */
 export function pieceRecordBody(piece: Piece): unknown {
   if (!('recording' in piece) || !piece.recording) return piece
   const { src: _src, ...recording } = piece.recording
   return { ...piece, recording }
 }
 
-/** What the database's lists show of a piece. */
 export const pieceRecordMeta = (piece: Piece): Readonly<Record<string, unknown>> => ({
   title: piece.title,
   titleEn: piece.titleEn,
@@ -72,10 +61,6 @@ export const pieceRecordMeta = (piece: Piece): Readonly<Record<string, unknown>>
   facts: factsOf(piece),
 })
 
-/**
- * The catalog piece with this music in place of its own: every field of its music the music's, the
- * rest (its titles, its recording) its own. A learner's title is a version's, never the catalog's.
- */
 export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
   const {
     key: _key,
@@ -100,7 +85,6 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
   return { ...own, ...written }
 }
 
-/** An editor's draft of the piece read back as its music: none where it is not a copy whose music reads. */
 export function originalMusic(piece: ChartPiece, body: unknown): PieceMusic | undefined {
   if (!updatesPiece(piece, body) || !('sections' in body)) return undefined
   const music = musicOf(body)
@@ -112,10 +96,6 @@ export function originalMusic(piece: ChartPiece, body: unknown): PieceMusic | un
   }
 }
 
-/**
- * An editor's draft of the piece read back whole (round 28): its music as `originalMusic` reads it,
- * and what its page says of it (its titles and note) as written there; who wrote it is its music's.
- */
 export function originalPiece(piece: ChartPiece, body: unknown): ChartPiece | undefined {
   const music = originalMusic(piece, body)
   if (!music || !isRecord(body)) return undefined

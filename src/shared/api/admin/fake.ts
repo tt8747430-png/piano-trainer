@@ -11,10 +11,6 @@ import type {
   Report,
 } from './types'
 
-/**
- * The admin's tools in memory for tests, behaving as the server does: `accounts`, `reports` to
- * start with; `online` the device's connection; what it was told is kept, and logged.
- */
 export function createFakeAdmin({
   accounts = [],
   reports = [],
@@ -26,7 +22,6 @@ export function createFakeAdmin({
   reports?: readonly Report[]
   errors?: readonly ErrorEntry[]
   online?: () => boolean
-  /** The admin's own account id: they cannot take their own role away. */
   self?: string
 } = {}): AdminPort & { readonly log: readonly LogEntry[]; readonly blocked: ReadonlySet<string> } {
   const people = new Map(accounts.map((account) => [account.id, account]))
@@ -114,7 +109,6 @@ export function createFakeAdmin({
   }
 }
 
-/** Feature switches for tests: these keys are on. */
 export const createFakeFeatures = (on: readonly string[] = []): FeaturesPort => ({
   mine: async () => ({ ok: true, value: on }),
 })

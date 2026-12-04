@@ -2,23 +2,19 @@ import { Check } from 'lucide-react'
 import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
-/** One choice of a list: what it shows, whether it is the one chosen, and what choosing it does. */
 interface ListboxOption {
   readonly key: string
   readonly selected: boolean
-  /** Closed to what is shown: it stays in the list, reachable, and choosing it does nothing. */
   readonly disabled?: boolean
   readonly content: ReactNode
   onChoose(): void
 }
 
-/** Options under a name, or none. */
 export interface ListboxGroup {
   readonly label?: string
   readonly options: readonly ListboxOption[]
 }
 
-/** Where the arrows, Home and End take the focus among `count` options from `index`. */
 const MOVES: Readonly<Partial<Record<string, (index: number, count: number) => number>>> = {
   ArrowDown: (index, count) => Math.min(count - 1, index + 1),
   ArrowUp: (index) => Math.max(0, index - 1),
@@ -26,11 +22,6 @@ const MOVES: Readonly<Partial<Record<string, (index: number, count: number) => n
   End: (_, count) => count - 1,
 }
 
-/**
- * One choice of several, in a list (a Setup page's patterns, the tempo and hands popovers): the chosen
- * option selected and checked in umber, one tab stop, the arrows, Home and End moving among the
- * options, Enter, Space or a tap choosing one. A closed option is reached and heard, never chosen.
- */
 export function Listbox({
   label,
   groups,

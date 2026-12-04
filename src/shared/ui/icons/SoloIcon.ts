@@ -1,9 +1,5 @@
 import { createLucideIcon } from 'lucide-react'
 
-/**
- * Solo (the canvas's `SOLOS`; Flat's instruments sheet): an S in a ring, the one glyph for hearing a
- * part alone wherever a part's level is set.
- */
 export const SoloIcon = createLucideIcon('solo', [
   ['circle', { cx: '12', cy: '12', r: '9.5', key: 'ring' }],
   [

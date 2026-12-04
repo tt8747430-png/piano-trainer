@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { barLabels } from './bar-labels'
 
-/** A verse of three bars under its tempo, then a chorus of two. */
 const BARS = [
   { section: 0, tempo: 84 },
   { section: 0 },
