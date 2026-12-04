@@ -134,7 +134,7 @@ export type EditorAction =
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'chooseMark'; readonly mark: MarkRef }
-  | { readonly type: 'moveMark'; readonly to: Tick; readonly joins?: boolean }
+  | { readonly type: 'moveMark'; readonly from: Tick; readonly to: Tick; readonly joins?: boolean }
   | {
       readonly type: 'moveChord'
       readonly from: Tick
@@ -143,6 +143,7 @@ export type EditorAction =
     }
   | {
       readonly type: 'stretchMark'
+      readonly from: Tick
       readonly end: MarkEnd
       readonly to: Tick
       readonly joins?: boolean

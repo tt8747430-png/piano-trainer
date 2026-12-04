@@ -155,18 +155,23 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
     case 'delete':
       return commit(state, unmark(state.draft, mark), { mark: null, struck: null })
     case 'moveMark': {
-      const draft = moveMark(state.draft, mark, action.to)
-      if (draft === state.draft) return state
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+      const moved = moveMark(before, { ...mark, tick: action.from }, action.to)
+      if (moved === before && !joins) return state
+      const at = moved === before ? action.from : action.to
       return commit(
         state,
-        draft,
-        { mark: { ...mark, tick: action.to }, caret: action.to, layer: mark.layer, struck: null },
-        action.joins ?? false,
+        moved,
+        { mark: { ...mark, tick: at }, caret: at, layer: mark.layer, struck: null },
+        joins,
       )
     }
     case 'stretchMark': {
-      const stretched = stretchMark(state.draft, mark, action.end, action.to)
-      if (stretched.draft === state.draft) return state
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+      const stretched = stretchMark(before, { ...mark, tick: action.from }, action.end, action.to)
+      if (stretched.draft === before && !joins) return state
       return commit(
         state,
         stretched.draft,
@@ -176,7 +181,7 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
           layer: mark.layer,
           struck: null,
         },
-        action.joins ?? false,
+        joins,
       )
     }
     case 'deselect':
