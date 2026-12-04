@@ -1,9 +1,10 @@
-import { useRef, type PointerEvent } from 'react'
+import { Fragment, useRef, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { movesAlong, staffLayer, type Layer, type MarkRef } from '@/features/score-editor'
 import { ARTICULATIONS, barNumber, type Tick } from '@/shared/lib/music'
 import type { Marked, ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
+import type { EditPrinted } from '../model/printed'
 import type { SheetLineBars } from '../model/line-music'
 
 export interface SheetMarks {
@@ -33,8 +34,10 @@ export function MarkTargets({
   layout,
   line,
   marks,
+  edit,
   onField,
 }: {
+  edit: EditPrinted
   layout: ScoreLayout
   line: SheetLineBars
   marks: SheetMarks
@@ -127,9 +130,8 @@ export function MarkTargets({
       marks.chosen.tick === ref.tick &&
       (ref.kind === 'pedal' || marks.chosen.layer === ref.layer)
     const name = t('printed.markAt', { mark: nameOf(mark.kind), bar: barOf(mark.tick) })
-    return (
+    const target = (
       <button
-        key={mark.id}
         type="button"
         tabIndex={-1}
         aria-label={name}
@@ -150,6 +152,11 @@ export function MarkTargets({
           height: mark.bottom - mark.top + 2 * REACH,
         }}
       />
+    )
+    return (
+      <Fragment key={mark.id}>
+        {mark.kind === 'tempo' ? edit({ kind: 'tempoChange' }, target) : target}
+      </Fragment>
     )
   })
 }

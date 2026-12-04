@@ -188,7 +188,7 @@ export function Sheet({
 }: {
   children?: ReactNode
   open?: boolean
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: (open: boolean, event: Event) => void
   hung?: Hung
   at?: SheetAt
 }) {
@@ -202,7 +202,7 @@ export function Sheet({
     return (
       <Popover
         {...(open === undefined ? {} : { open })}
-        onOpenChange={(next) => onOpenChange?.(next)}
+        onOpenChange={(next, details) => onOpenChange?.(next, details.event)}
       >
         <PoppedContext
           value={{
@@ -223,7 +223,7 @@ export function Sheet({
       swipeDirection={card ? 'right' : 'down'}
       modal={!card}
       {...(open === undefined ? {} : { open })}
-      onOpenChange={(next) => onOpenChange?.(next)}
+      onOpenChange={(next, details) => onOpenChange?.(next, details.event)}
     >
       <HungContext value={hung ?? 'header'}>
         <DrawerPrimitive.VirtualKeyboardProvider>

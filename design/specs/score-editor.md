@@ -187,8 +187,10 @@ swing.
    "Dynamic, bar 1" in its tooltip (`MarkTargets`, read from the engraving's `k-` and `ped-` ids by `marksOf`).
 3. **A mark dragged along its staff moves to the note under the pointer** (built, the pedal too; past 8 of slip; Dorico's rhythmic drag in Write mode):
    dynamics, expressions, text, tempo changes, swing, Roman numerals, ornaments and fermatas; one Undo step for the drag.
-4. **The words edited in place** (text and fingering built): a double-click on text, a tempo change or a Roman numeral opens its field at the mark;
-   a tap on fingering opens the fingering field.
+4. **The words edited in place** (built): a double-click on text opens the text field at its note, a double-click on a
+   tempo change its Tempo change picker (a single click only chooses it, so it still drags); a tap on fingering opens
+   the fingering field. A Roman numeral is read from the chord under it, so it has no field: it is chosen, moved and
+   deleted as any mark. A chosen mark's words and lines take the selection's colour too.
 5. **A slur's, hairpin's or octave line's ends dragged** to another note of the staff.
 6. **Touch:** two fingers tapped undo, three redo (Flat's doubleTapUndo, tripleTapRedo); a held mark drags as the mouse.
 

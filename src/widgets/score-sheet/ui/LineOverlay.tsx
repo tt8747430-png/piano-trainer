@@ -319,7 +319,9 @@ export function LineOverlay({
         edit={edit}
       />
       <StaffNames layout={layout} edit={edit} />
-      {marks ? <MarkTargets layout={layout} line={line} marks={marks} onField={onField} /> : null}
+      {marks ? (
+        <MarkTargets layout={layout} line={line} marks={marks} edit={edit} onField={onField} />
+      ) : null}
       {layout.measures.map((measure, index) => {
         const placed = line.bars[index]
         const chosenBy = placed ? choice(placed.start, { x: measure.x, y: -row }) : {}
