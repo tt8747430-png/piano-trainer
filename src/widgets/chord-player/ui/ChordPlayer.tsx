@@ -106,6 +106,8 @@ import {
   BandPill,
   BandTransport,
   CountInBeat,
+  GroupAction,
+  GroupRows,
   KeysIcon,
   PanelPopover,
   PhoneBand,
@@ -114,11 +116,9 @@ import {
   Rail,
   RailButton,
   RailPanel,
-  RowButton,
   say,
   sayUndo,
   sayWhile,
-  SettingsGroup,
   type MenuAction,
   type MenuItem,
 } from '@/shared/ui'
@@ -1203,29 +1203,25 @@ export function ChordPlayer({
               chart: <ChartBody hand={hand} />,
               midi: <MidiBody follow />,
               export: (
-                <SettingsGroup flush>
-                  <RowButton
-                    title={t('chordPlayer.exportMenu.midi')}
-                    onClick={() => {
-                      setPage(null)
-                      exportMidi()
-                    }}
-                  />
-                  <RowButton
-                    title={t('chordPlayer.exportMenu.chart')}
-                    onClick={() => {
-                      setPage(null)
-                      exportChart()
-                    }}
-                  />
-                  <RowButton
-                    title={t('chordPlayer.exportMenu.audio')}
-                    onClick={() => {
-                      setPage(null)
-                      void exportAudio()
-                    }}
-                  />
-                </SettingsGroup>
+                <GroupRows surface="sheet" label={t('chordPlayer.exportMenu.label')}>
+                  {(
+                    [
+                      ['midi', exportMidi],
+                      ['chart', exportChart],
+                      ['audio', () => void exportAudio()],
+                    ] as const
+                  ).map(([key, run]) => (
+                    <GroupAction
+                      key={key}
+                      tone="ink"
+                      label={t(`chordPlayer.exportMenu.${key}`)}
+                      onClick={() => {
+                        setPage(null)
+                        run()
+                      }}
+                    />
+                  ))}
+                </GroupRows>
               ),
             }}
           />
