@@ -20,13 +20,6 @@ export const learn: LocaleResources['learn'] = {
     chords: 'Аккорды и импровизация',
     'method-books': 'Методики',
   },
-  shelfShort: {
-    beginner: 'Для начинающих',
-    intermediate: 'Средний уровень',
-    technique: 'Техника и упражнения',
-    chords: 'Аккорды и импровизация',
-    'method-books': 'Методики',
-  },
   progress: 'Изучено {{learned}} из {{total}}',
   after: 'После {{lessons}}',
   read: 'прочитано {{percent}}%',
@@ -48,8 +41,6 @@ export const learn: LocaleResources['learn'] = {
   knownOne: 'Знаю',
   notKnownYet: 'Пока не знаю',
   days: {
-    keep: 'Позанимайтесь сегодня, чтобы не прервать серию.',
-    done: 'Сегодня вы уже занимались.',
     practised: '{{day}}: занимались',
     missed: '{{day}}: не занимались',
     rested: '{{day}}: день отдыха',
@@ -203,7 +194,6 @@ export const learn: LocaleResources['learn'] = {
     inProgressions: 'Открыть в последовательностях',
   },
   track: {
-    previous: 'Предыдущий урок',
     next: 'Следующий урок',
     toCourseLessons: 'Курс',
     toJourney: 'Вернуться к уровню',

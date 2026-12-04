@@ -18,13 +18,6 @@ export const learn = {
     chords: 'Chords and improvisation',
     'method-books': 'Method books',
   },
-  shelfShort: {
-    beginner: 'Beginner',
-    intermediate: 'Intermediate',
-    technique: 'Technique and exercises',
-    chords: 'Chords and improvisation',
-    'method-books': 'Method books',
-  },
   progress: '{{learned}} of {{total}} learned',
   lessonOf: 'Lesson {{n}} of {{count}}',
   continueProgress: 'Progress',
@@ -44,8 +37,6 @@ export const learn = {
   knownOne: 'Known',
   notKnownYet: 'Not known yet',
   days: {
-    keep: 'Practise today to keep it going.',
-    done: 'Practised today.',
     practised: '{{day}}: practised',
     missed: '{{day}}: not practised',
     rested: '{{day}}: rest day',
@@ -179,7 +170,6 @@ export const learn = {
     inProgressions: 'Open in Progressions',
   },
   track: {
-    previous: 'Previous lesson',
     next: 'Next lesson',
     toCourseLessons: 'The course',
     toJourney: 'Back to the level',
