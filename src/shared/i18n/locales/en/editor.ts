@@ -609,7 +609,7 @@ export const editor = {
     markStep: 'Move the chosen mark to the previous or next note',
     swap: 'Swap the note or chord with the previous or next one',
     copyTo: 'Copy the chosen notes or mark to where you click',
-    flip: 'Flip the chosen slur to the other side of the notes',
+    flip: 'Flip the chosen slur or stem to the other side',
     selectMore:
       'Choose more: the whole chord, then the whole bar, or every mark like the chosen one',
     addMark: 'Add a mark to the chosen ones, or take it out',

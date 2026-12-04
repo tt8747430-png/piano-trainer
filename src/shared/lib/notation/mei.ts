@@ -448,6 +448,7 @@ class Writer {
         : `<rest xml:id="r-${staff}-${event.tick}" ${dur}/>`
     }
     const marks = event.marks
+    const stemmed = marks?.stem ? ` stem.dir="${marks.stem}"` : stem
     const artics = (marks?.articulations ?? [])
       .flatMap((artic) =>
         ARTIC[artic]
@@ -482,7 +483,7 @@ class Writer {
           : written.spelled.accidental !== 0
             ? `accid.ges="${ACCID[written.spelled.accidental]}"`
             : '',
-        single ? `${dur}${stem}${tremolo(marks?.ornament)}` : '',
+        single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
         written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',
         written.role ? `type="role-${written.role}" head.fill="solid"` : '',
       ].filter(Boolean)
@@ -508,7 +509,7 @@ class Writer {
       graces +
       (single
         ? (notes[0] ?? '')
-        : `<chord xml:id="${id}" ${dur}${stem}${tremolo(marks?.ornament)}>${notes.join('')}${inside}</chord>`)
+        : `<chord xml:id="${id}" ${dur}${stemmed}${tremolo(marks?.ornament)}>${notes.join('')}${inside}</chord>`)
     )
   }
 

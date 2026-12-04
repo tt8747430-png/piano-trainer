@@ -299,6 +299,11 @@ swing.
     sf to pf, `<` or cresc for a crescendo, `>` or dim for a diminuendo; an empty field takes the note's dynamic off; a
     word it does not know says "Type a dynamic: pp, mf, sfz, < or >" beside the field, which stays open. Also the
     palette's Dynamic key (mf…) in Dynamics, and a double-click on a printed dynamic. Listed in Shortcuts.
+28. **⇧X flips a note's stem** (Sibelius's X on a note, `DRAG_INTERACTIONS.md` §3 N7: "Use X to flip"): with notes chosen,
+    or the note at the caret, ⇧X turns each chord's stem to the side opposite the one drawn (voice 2 down, voice 1 up
+    beside it, else by the clef's middle line); pressed again, the stem goes back to its own side. The side is kept with
+    the music, saved and written to MusicXML as `<stem>`; a chosen slur is flipped by the same key (item 22). One Undo
+    step.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

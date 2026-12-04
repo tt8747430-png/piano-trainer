@@ -156,6 +156,15 @@ interface Part {
   readonly printed: boolean
 }
 
+const stemsSet = (score: Score): boolean =>
+  score.measures.some((measure) =>
+    Object.values(measure.staves).some((voices) =>
+      voices?.some((voice) =>
+        voice.events.some((event) => event.kind === 'notes' && event.marks?.stem !== undefined),
+      ),
+    ),
+  )
+
 export function scoreToMusicXml(score: Score, options: MusicXmlOptions = {}): string {
   const single = score.staves.filter(isSingleStaff)
   const piano = score.staves.filter((staff) => !isSingleStaff(staff))
@@ -214,7 +223,7 @@ export function scoreToMusicXml(score: Score, options: MusicXmlOptions = {}): st
       options.software ? text('software', options.software) : '',
       tag('supports', { element: 'accidental', type: 'yes' }),
       tag('supports', { element: 'beam', type: 'yes' }),
-      tag('supports', { element: 'stem', type: 'no' }),
+      stemsSet(score) ? '' : tag('supports', { element: 'stem', type: 'no' }),
     ),
     options.source ? tag('source', {}, escapeText(options.source)) : '',
     options.appData === undefined
@@ -623,6 +632,7 @@ class PartWriter {
           dots,
           written.accidental === null ? '' : accidentalXml(written.accidental),
           modification,
+          marks?.stem ? text('stem', marks.stem) : '',
           number === undefined ? '' : text('staff', number),
           first && beam ? tag('beam', { number: 1 }, beam) : '',
           notations ? tag('notations', {}, notations) : '',

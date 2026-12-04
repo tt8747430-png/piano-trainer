@@ -68,6 +68,7 @@ import {
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
 import { nextMode, type EditorAction, type EditorState } from './state'
+import { flipStems } from './stems'
 import { swapped } from './swap'
 import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
@@ -170,10 +171,7 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
   )
     return reduce({ ...state, moreMarks: [] }, action)
   if (!mark)
-    return action.type === 'moveMark' ||
-      action.type === 'stretchMark' ||
-      action.type === 'markStep' ||
-      action.type === 'flip'
+    return action.type === 'moveMark' || action.type === 'stretchMark' || action.type === 'markStep'
       ? state
       : noted(state, action)
   switch (action.type) {
@@ -526,6 +524,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             struck: null,
             selection: state.selection,
           })
+    case 'flip':
+      return layer === 'chords'
+        ? state
+        : commit(state, flipStems(draft, layer, spellSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
     case 'cross':
       return isHandLayer(layer)
         ? commit(state, crossNotes(draft, layer, spellSpan(state), action.to), {
@@ -713,7 +718,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'moveMark':
     case 'markStep':
     case 'stretchMark':
-    case 'flip':
       return state
   }
 }

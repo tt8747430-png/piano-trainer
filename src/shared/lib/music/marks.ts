@@ -131,6 +131,7 @@ export type Arpeggio = true | 'up' | 'down'
 
 export type SlurStart = true | CurveSide
 export type CurveSide = 'above' | 'below'
+export type StemSide = 'up' | 'down'
 
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]
@@ -150,6 +151,7 @@ export interface NoteMarks {
   readonly numeral?: string
   readonly text?: string
   readonly step?: string
+  readonly stem?: StemSide
 }
 
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {
