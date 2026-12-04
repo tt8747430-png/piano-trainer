@@ -95,6 +95,7 @@ export const piece: LocaleResources['piece'] = {
     verseNumbered: '{{n}}-й куплет',
     chorus: 'Припев',
     bridge: 'Бридж',
+    interlude: 'Проигрыш',
     lastChorus: 'Последний припев',
     ending: 'Окончание',
     lastEnding: 'Последнее окончание',

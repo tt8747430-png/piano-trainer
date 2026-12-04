@@ -88,6 +88,7 @@ export const piece = {
     verseNumbered: 'Verse {{n}}',
     chorus: 'Chorus',
     bridge: 'Bridge',
+    interlude: 'Interlude',
     lastChorus: 'Last chorus',
     ending: 'Ending',
     lastEnding: 'Last ending',

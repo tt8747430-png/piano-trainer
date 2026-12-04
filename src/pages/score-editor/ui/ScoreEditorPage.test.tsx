@@ -748,7 +748,7 @@ describe('the score editor', () => {
       within(menu)
         .getAllByRole('menuitemcheckbox')
         .map((item) => item.textContent),
-    ).toEqual(['Intro', 'Verse', 'Chorus', 'Bridge', 'Ending'])
+    ).toEqual(['Intro', 'Verse', 'Chorus', 'Bridge', 'Interlude', 'Ending'])
     expect(within(menu).getByRole('menuitemcheckbox', { name: 'Verse' })).toHaveAttribute(
       'aria-checked',
       'true',

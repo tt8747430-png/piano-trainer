@@ -21,6 +21,7 @@ const SHEET_KIND: Partial<Record<PieceSectionKind, SectionKind>> = {
   verse: 'verse',
   chorus: 'chorus',
   bridge: 'bridge',
+  interlude: 'solo',
   ending: 'outro',
 }
 

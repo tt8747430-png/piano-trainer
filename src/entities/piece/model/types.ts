@@ -24,6 +24,7 @@ export const SECTION_KINDS = [
   'verse',
   'chorus',
   'bridge',
+  'interlude',
   'ending',
   'practice',
   'hymn',
@@ -35,6 +36,7 @@ export const SONG_SECTION_KINDS = [
   'verse',
   'chorus',
   'bridge',
+  'interlude',
   'ending',
 ] as const satisfies readonly SectionKind[]
 

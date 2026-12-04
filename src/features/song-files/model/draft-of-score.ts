@@ -34,6 +34,7 @@ const HEADING_WORDS: readonly [RegExp, DraftHeading['kind']][] = [
   [/^(verse|куплет)\b/i, 'verse'],
   [/^(chorus|refrain|припев)\b/i, 'chorus'],
   [/^(bridge|бридж)\b/i, 'bridge'],
+  [/^(interlude|instrumental|проигрыш)\b/i, 'interlude'],
   [/^(ending|outro|coda|окончание|кода)\b/i, 'ending'],
 ]
 const LABEL_MAX = 12
