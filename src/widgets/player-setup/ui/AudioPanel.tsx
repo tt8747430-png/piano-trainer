@@ -1,15 +1,43 @@
 import { AudioWaveform, Volume2, VolumeX } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useFold } from '@/features/fold-section'
 import { trackOf, withTrack, type PlayerStaves, type TrackId } from '@/features/practice'
 import { setSound, setStaffVolume } from '@/features/set-preference'
 import { ROOMS } from '@/shared/api/audio'
+import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { PanelFold, Segmented, SoloIcon, VolumeSlider } from '@/shared/ui'
 import type { ScoreTrack } from '@/widgets/practice-player'
 import { PartGlyph, PartToggle } from './PartControls'
 
 const CARD = 'flex flex-col card py-1 ps-4 pe-2'
+
+function AudioSection({
+  laptop,
+  icon,
+  title,
+  fold,
+  children,
+}: {
+  laptop: boolean
+  icon: LucideIcon
+  title: string
+  fold: ReturnType<typeof useFold>
+  children: ReactNode
+}) {
+  return laptop ? (
+    <PanelFold icon={icon} title={title} fold={fold}>
+      {children}
+    </PanelFold>
+  ) : (
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h3 className="font-sans text-[0.9375rem] font-semibold">{title}</h3>
+      {children}
+    </section>
+  )
+}
 
 export function AudioPanel({
   tracks,
@@ -25,6 +53,7 @@ export function AudioPanel({
   const sound = useSettings(selectSound)
   const room = useFold('player.audio.room')
   const volume = useFold('player.audio.volume')
+  const laptop = useMediaQuery(LAPTOP)
   const level = (id: TrackId) => (id === 'recording' ? sound.recording : (sound.staves[id] ?? 100))
   const setLevel = (id: TrackId, percent: number) =>
     id === 'recording'
@@ -41,16 +70,16 @@ export function AudioPanel({
       ),
     )
   return (
-    <div className="flex flex-col">
-      <PanelFold icon={AudioWaveform} title={t('audio.room')} fold={room}>
+    <div className={laptop ? 'flex flex-col' : 'flex flex-col gap-6 pt-1'}>
+      <AudioSection laptop={laptop} icon={AudioWaveform} title={t('audio.room')} fold={room}>
         <Segmented
           label={t('audio.room')}
           value={sound.room}
           options={ROOMS.map((each) => ({ value: each, label: t(`audio.rooms.${each}`) }))}
           onChange={(chosen) => setSound(settings, { room: chosen })}
         />
-      </PanelFold>
-      <PanelFold icon={Volume2} title={t('audio.volume')} fold={volume}>
+      </AudioSection>
+      <AudioSection laptop={laptop} icon={Volume2} title={t('audio.volume')} fold={volume}>
         <div className={CARD}>
           <div className="flex min-h-11 items-center">
             <span className="flex-1 text-[0.9375rem] font-semibold">{t('audio.master')}</span>
@@ -94,7 +123,7 @@ export function AudioPanel({
             />
           </div>
         ))}
-      </PanelFold>
+      </AudioSection>
     </div>
   )
 }
