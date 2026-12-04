@@ -1,6 +1,7 @@
 import { Check, MoreHorizontal, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { ActionMenu, NewSheet } from '@/shared/ui'
 
 export interface VersionRow {
@@ -11,7 +12,7 @@ export interface VersionRow {
 }
 
 const ROW =
-  'flex min-h-13 w-full cursor-pointer items-center gap-4 py-1 ps-3 pe-1 text-start text-[0.9375rem] text-foreground'
+  'flex min-h-13 w-full cursor-pointer items-center gap-4 py-1 ps-3 pe-1 text-start text-foreground'
 
 function Slot({ children }: { children?: ReactNode }) {
   return (
@@ -44,6 +45,8 @@ export function VersionsPanel({
 }) {
   const { t } = useTranslation('player')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
+  const laptop = useMediaQuery(LAPTOP)
+  const rowLook = cn(ROW, laptop ? 'text-[0.9375rem]' : 'text-base')
   return (
     <>
       <div
@@ -65,7 +68,7 @@ export function VersionsPanel({
                 role="radio"
                 aria-checked={on}
                 onClick={() => onPick(row.id)}
-                className={`${ROW} min-w-0 flex-1 pe-0`}
+                className={cn(rowLook, 'min-w-0 flex-1 pe-0')}
               >
                 <Slot>{on ? <Check className="size-4" /> : null}</Slot>
                 <span className="flex min-w-0 flex-1 flex-col">
@@ -113,7 +116,11 @@ export function VersionsPanel({
             </div>
           )
         })}
-        <button type="button" onClick={onNew} className={`${ROW} min-h-11 border-t border-border`}>
+        <button
+          type="button"
+          onClick={onNew}
+          className={cn(rowLook, laptop ? 'min-h-11' : 'min-h-12', 'border-t border-border')}
+        >
           <Slot>
             <Plus className="size-4" />
           </Slot>

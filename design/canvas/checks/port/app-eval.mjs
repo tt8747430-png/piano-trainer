@@ -8,4 +8,5 @@ if (process.env.SEED) await ctx.addInitScript((s) => { for (const [k, v] of Obje
 const p = await ctx.newPage()
 if (+w < 900) { const c = await ctx.newCDPSession(p); await c.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 62, bottom: 34, left: 0, right: 0 } }) }
 await p.goto('http://localhost:5191' + route, { waitUntil: 'networkidle' }); await p.waitForTimeout(1500)
+for (const name of JSON.parse(process.env.TAPS || '[]')) { await p.getByRole('button', { name: new RegExp('^' + name) }).first().click(); await p.waitForTimeout(700) }
 console.log(await p.evaluate(readFileSync(js, 'utf8'))); await b.close()
