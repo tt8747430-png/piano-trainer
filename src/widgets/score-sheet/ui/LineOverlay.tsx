@@ -184,6 +184,35 @@ export function LineOverlay({
     if (room !== undefined) onPlace(room, target, extend)
     else if (!extend) onDeselect()
   }
+  const pulled = useRef<{
+    lines: { readonly top: number; readonly bottom: number }
+    applied: number
+  } | null>(null)
+  const grab = (point: SheetPoint) => {
+    pulled.current = null
+    if (!onDrag) return false
+    const picked = pickAt(layout, point.x, point.y)
+    if (!picked || picked.grace) return false
+    const target = staffLayer(picked.staff)
+    const lines = staffOfLayer(layout.staves, target)
+    if (!lines) return false
+    onPlace(
+      line.start + picked.tick,
+      target,
+      false,
+      picked.index === undefined ? undefined : picked.midi,
+    )
+    pulled.current = { lines, applied: 0 }
+    return true
+  }
+  const pull = (dy: number) => {
+    const held = pulled.current
+    if (!held || !onDrag) return
+    const steps = stepsDragged(dy, held.lines)
+    if (steps === held.applied) return
+    onDrag(steps - held.applied, held.applied !== 0)
+    pulled.current = { ...held, applied: steps }
+  }
   const choice = useSheetChoice({
     at: (start, point, extend, held) =>
       chooseAt(
@@ -193,6 +222,8 @@ export function LineOverlay({
         held,
       ),
     reach: onReach,
+    grab: (_start, point) => grab(point),
+    pull,
   })
   const write = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
     const point = writeAt(index, pointOf(event, index))
