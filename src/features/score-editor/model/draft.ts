@@ -71,6 +71,7 @@ export interface DraftNote {
   readonly lyrics?: NoteLyrics
   readonly voice?: 2
   readonly cross?: true
+  readonly courtesy?: true
 }
 
 export interface DraftChord {
@@ -127,6 +128,7 @@ export const playedNote = (n: Performance['notes'][number], end: Tick): DraftNot
   ...(n.lyrics ? { lyrics: n.lyrics } : {}),
   ...(n.voice ? { voice: n.voice } : {}),
   ...(n.cross ? { cross: n.cross } : {}),
+  ...(n.courtesy ? { courtesy: n.courtesy } : {}),
 })
 
 function performed(music: PieceMusic): Performance {

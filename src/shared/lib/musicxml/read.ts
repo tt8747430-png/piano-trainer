@@ -80,6 +80,7 @@ export interface ReadNote {
   readonly startTick: Tick
   readonly durationTicks: Tick
   readonly finger?: Finger
+  readonly courtesy?: true
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
 }
@@ -260,6 +261,7 @@ interface Building {
   startTick: Tick
   durationTicks: Tick
   finger?: Finger
+  courtesy?: true
   marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
   lyrics: Lyric[]
   tieStart: boolean
@@ -545,6 +547,7 @@ export function readMusicXml(source: string): ReadScore {
               startTick: onset,
               durationTicks: ends - onset,
               ...(read.finger ? { finger: read.finger } : {}),
+              ...(read.courtesy ? { courtesy: true } : {}),
               marks,
               lyrics: read.lyrics.map(({ number, ...lyric }) => {
                 const verse = verses.get(number) ?? verses.size
@@ -820,6 +823,7 @@ type NoteRead =
       midi: number
       spelled: SpelledNote
       finger?: Finger
+      courtesy?: true
       marks: NoteMarks
       lyrics: { number: string; syllable?: Syllable; extend?: Lyric['extend'] }[]
       tieStart: boolean
@@ -991,6 +995,7 @@ function readNote(
     midi,
     spelled: { letter, accidental },
     ...(finger ? { finger } : {}),
+    ...(childOf(note, 'accidental')?.attrs.parentheses === 'yes' ? { courtesy: true } : {}),
     marks,
     lyrics,
     tieStart,

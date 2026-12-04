@@ -14,6 +14,7 @@ export interface BarNote {
   readonly spelled: SpelledNote
   readonly finger?: Finger
   readonly cross?: true
+  readonly courtesy?: true
   readonly role?: ChordRole
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics

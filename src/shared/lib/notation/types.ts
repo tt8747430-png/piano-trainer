@@ -44,6 +44,7 @@ export interface TimedNote {
   readonly lyrics?: NoteLyrics
   readonly voice?: 2
   readonly cross?: true
+  readonly courtesy?: true
 }
 
 export interface TimedMusic {
@@ -79,6 +80,7 @@ export interface WrittenNote {
   readonly tie: boolean
   readonly finger?: Finger
   readonly cross?: true
+  readonly courtesy?: true
   readonly role?: ChordRole
 }
 

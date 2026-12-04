@@ -1,12 +1,12 @@
 import type { HandNote } from '@/shared/lib/arrangement'
 import { TICKS_PER_BEAT, type Clef, type Tick } from '@/shared/lib/music'
-import { CLEF_TOKEN, CROSS_MARK, VOICE_TWO } from './parse-hands'
+import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, VOICE_TWO } from './parse-hands'
 import { pitchText } from './music'
 import { writeMarks } from './note-marks'
 import { beatsText } from './write-chart'
 
 const noteText = (n: HandNote) =>
-  `${pitchText(n)}${n.cross ? CROSS_MARK : ''}${n.finger === undefined ? '' : `^${n.finger}`}`
+  `${pitchText(n)}${n.courtesy ? COURTESY_MARK : ''}${n.cross ? CROSS_MARK : ''}${n.finger === undefined ? '' : `^${n.finger}`}`
 
 const marksText = (n: HandNote): string => {
   const written = n.marks ? writeMarks(n.marks) : ''

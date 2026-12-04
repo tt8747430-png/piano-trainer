@@ -155,6 +155,7 @@ const draftNote = (n: ReadNote, end: Tick, lyrics: boolean): DraftNote => ({
   startTick: n.startTick,
   durationTicks: Math.min(n.durationTicks, end - n.startTick),
   ...(n.finger === undefined ? {} : { finger: n.finger }),
+  ...(n.courtesy ? { courtesy: n.courtesy } : {}),
   ...(n.marks ? { marks: n.marks } : {}),
   ...(lyrics && n.lyrics ? { lyrics: n.lyrics } : {}),
 })

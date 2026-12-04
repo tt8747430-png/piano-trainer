@@ -413,6 +413,17 @@ export const GRACE_EDITS = {
 export const respellNotes = (draft: Draft, layer: NoteLayer, where: Where): Draft =>
   changeAt(draft, layer, where, (n) => ({ ...n, spelled: otherSpelling(n.spelled) }))
 
+export function courtesyNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+  const bracket = !notesOf(draft, layer)
+    .filter(isAt(where))
+    .every((n) => n.courtesy)
+  return changeAt(draft, layer, where, (n) => {
+    if (bracket) return n.courtesy ? n : { ...n, courtesy: true }
+    const { courtesy: _bracketed, ...plain } = n
+    return plain
+  })
+}
+
 export type CrossTo = 'upper' | 'lower'
 
 export const crossNotes = (draft: Draft, hand: HandId, where: Where, to: CrossTo): Draft =>

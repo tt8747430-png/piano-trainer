@@ -485,7 +485,7 @@ class Writer {
         `xml:id="${noteId}"`,
         `pname="${written.spelled.letter.toLowerCase()}"`,
         `oct="${written.octave}"`,
-        written.accidental !== null
+        written.accidental !== null && !written.courtesy
           ? `accid="${ACCID[written.accidental]}"`
           : written.spelled.accidental !== 0
             ? `accid.ges="${ACCID[written.spelled.accidental]}"`
@@ -494,7 +494,12 @@ class Writer {
         written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',
         written.role ? `type="role-${written.role}" head.fill="solid"` : '',
       ].filter(Boolean)
-      return `<note ${attrs.join(' ')}${single && inside ? `>${inside}</note>` : '/>'}`
+      const bracketed =
+        written.courtesy && written.accidental !== null
+          ? `<accid accid="${ACCID[written.accidental]}" enclose="paren"/>`
+          : ''
+      const within = bracketed + (single ? inside : '')
+      return `<note ${attrs.join(' ')}${within ? `>${within}</note>` : '/>'}`
     })
     const length = ticksOf(event.duration, this.score.meter)
     const after = this.stamp(event.tick + length)

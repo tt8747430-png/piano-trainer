@@ -54,6 +54,7 @@ export const TOOL_SHORTCUTS = {
   sharp: { code: 'Equal', cap: '=', does: { type: 'accidental', accidental: 1 } },
   flat: { code: 'Minus', cap: '−', does: { type: 'accidental', accidental: -1 } },
   respell: { code: 'KeyJ', cap: 'J', shift: true, does: { type: 'respell' } },
+  courtesy: { code: 'Equal', cap: '=', alt: true, does: { type: 'courtesy' } },
   dot: { code: 'Period', cap: '.', does: { type: 'dot' } },
   doubleDot: { code: 'Period', cap: '.', alt: true, does: { type: 'dot', dots: 2 } },
   tie: { code: 'Comma', cap: ',', does: { type: 'tie' } },

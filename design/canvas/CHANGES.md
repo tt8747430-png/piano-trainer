@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-04 · COURTESY · Pitch gains Enharmonic spelling (⇧J, as the app has it) and Courtesy accidental (⌥=, (♯)) after the double sharp, as Flat's courtesy toggle and Sibelius's bracketed accidental · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 

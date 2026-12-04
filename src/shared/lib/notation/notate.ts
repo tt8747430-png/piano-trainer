@@ -78,6 +78,7 @@ function barChords(
       tiedTo: noteEnd > end,
       ...(n.finger ? { finger: n.finger } : {}),
       ...(n.cross ? { cross: true } : {}),
+      ...(n.courtesy ? { courtesy: true } : {}),
       ...(n.role ? { role: n.role } : {}),
       ...(n.marks ? { marks: n.marks } : {}),
       ...(n.lyrics && staff === sung ? { lyrics: n.lyrics } : {}),
@@ -168,6 +169,7 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
           continued: i > 0 || n.tiedFrom,
           ...(n.finger && i === 0 && !n.tiedFrom ? { finger: n.finger } : {}),
           ...(n.cross ? { cross: true } : {}),
+          ...(n.courtesy && i === 0 && !n.tiedFrom ? { courtesy: true } : {}),
           ...(n.role ? { role: n.role } : {}),
         })),
       })
@@ -202,16 +204,20 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
         ? event
         : {
             ...event,
-            notes: event.notes.map((draft, i): WrittenNote => ({
-              midi: draft.midi,
-              spelled: draft.spelled,
-              octave: draft.octave,
-              accidental: accidentalOf.get(`${v} ${e} ${i}`) ?? null,
-              tie: draft.tie,
-              ...(draft.finger ? { finger: draft.finger } : {}),
-              ...(draft.cross ? { cross: true } : {}),
-              ...(draft.role ? { role: draft.role } : {}),
-            })),
+            notes: event.notes.map((draft, i): WrittenNote => {
+              const accidental = accidentalOf.get(`${v} ${e} ${i}`) ?? null
+              return {
+                midi: draft.midi,
+                spelled: draft.spelled,
+                octave: draft.octave,
+                accidental,
+                tie: draft.tie,
+                ...(draft.finger ? { finger: draft.finger } : {}),
+                ...(draft.cross ? { cross: true } : {}),
+                ...(draft.courtesy && accidental !== null ? { courtesy: true } : {}),
+                ...(draft.role ? { role: draft.role } : {}),
+              }
+            }),
           },
     ),
   }))

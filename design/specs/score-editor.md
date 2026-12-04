@@ -316,6 +316,13 @@ swing.
     with ⇧X in its tooltip; it does what ⇧X does (items 22 and 27–29), so the phone, with no keyboard, turns a stem,
     slur, tie or articulation too. Greyed, "Choose a note, slur, tie or articulation.", when nothing chosen can flip.
     Drawn on the Editor boards (canvas v987).
+32. **A courtesy accidental** (Flat's ⌥= "toggle courtesy", `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.3–3.4; Sibelius's
+    parentheses on one accidental, `NOTE_ANATOMY_EDITING.md` §7): with notes chosen, or the note just written, ⌥= or
+    the Courtesy accidental key in Pitch (after Enharmonic spelling, which moves there beside the double sharp and flat,
+    as the board draws them) prints each note's accidental in brackets even where the key or the bar already gives it,
+    (♮) on a B in G major; pressed again, the brackets go. Kept with the note (`?` after its pitch in the saved
+    music), written to MusicXML as `<accidental parentheses="yes">` and read back from it. One Undo step. Listed in
+    Shortcuts.
 
 ## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
 

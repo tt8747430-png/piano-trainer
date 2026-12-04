@@ -31,6 +31,7 @@ export interface HandNote {
   readonly lyrics?: NoteLyrics
   readonly voice?: 2
   readonly cross?: true
+  readonly courtesy?: true
 }
 export interface WrittenHands {
   readonly rh?: readonly HandNote[]
@@ -164,6 +165,7 @@ export interface PerformanceNote {
   readonly lyrics?: NoteLyrics
   readonly voice?: 2
   readonly cross?: true
+  readonly courtesy?: true
 }
 export interface BeatGroup {
   readonly tick: Tick

@@ -43,6 +43,7 @@ import {
   makeRoom,
   notesAt,
   respellNotes,
+  courtesyNotes,
   crossNotes,
   setDuration,
   setFingers,
@@ -528,6 +529,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, respellNotes(draft, layer, spellSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'courtesy':
+      return layer === 'chords'
+        ? state
+        : commit(state, courtesyNotes(draft, layer, spellSpan(state)), {
             struck: null,
             selection: state.selection,
           })

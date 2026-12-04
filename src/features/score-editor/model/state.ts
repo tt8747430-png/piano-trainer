@@ -134,6 +134,7 @@ export type EditorAction =
   | { readonly type: 'piano'; readonly hidden: boolean }
   | { readonly type: 'shift'; readonly semitones: number }
   | { readonly type: 'respell' }
+  | { readonly type: 'courtesy' }
   | { readonly type: 'grace'; readonly kind: GraceKind }
   | { readonly type: 'accidental'; readonly accidental: Accidental }
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }

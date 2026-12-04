@@ -269,22 +269,54 @@ function NoteBar() {
         </PaletteKey>
       ) : null}
       {toolbar ? null : <AccidentalKeys />}
-      {onStaff ? (
-        <PaletteKey
-          label={t('respell')}
-          tool="respell"
-          disabled={!spelt}
-          reason={t('reason.chooseNote')}
-          onClick={() => dispatch({ type: 'respell' })}
-        >
-          <span aria-hidden className="flex items-center [&_svg]:size-4.5">
-            <Flat />
-            <ArrowLeftRight className="size-3.5!" strokeWidth={2.5} />
-            <Sharp />
-          </span>
-        </PaletteKey>
-      ) : null}
     </>
+  )
+}
+
+function RespellKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const spelt = useEditorState((state) => spellNotes(state).length > 0)
+  return (
+    <PaletteKey
+      label={t('respell')}
+      tool="respell"
+      disabled={!spelt}
+      reason={t('reason.chooseNote')}
+      onClick={() => actions.dispatch({ type: 'respell' })}
+    >
+      <span aria-hidden className="flex items-center [&_svg]:size-3.5">
+        <Flat />
+        <ArrowLeftRight className="size-3!" strokeWidth={2.5} />
+        <Sharp />
+      </span>
+    </PaletteKey>
+  )
+}
+
+function CourtesyKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const bracketed = useEditorState((state) => {
+    const notes = spellNotes(state)
+    return notes.length === 0 ? null : notes.every((n) => n.courtesy)
+  })
+  return (
+    <PaletteKey
+      label={t('courtesy')}
+      tool="courtesy"
+      pressed={bracketed === true}
+      disabled={bracketed === null}
+      reason={t('reason.chooseNote')}
+      onClick={() => actions.dispatch({ type: 'courtesy' })}
+    >
+      <span
+        aria-hidden
+        className="flex items-center font-serif text-lg leading-none [&_svg]:size-4"
+      >
+        (<Sharp />)
+      </span>
+    </PaletteKey>
   )
 }
 
@@ -593,6 +625,8 @@ export function PitchKeys() {
   return (
     <KeyGrid>
       <AccidentalKeys accidentals={DOUBLE_ACCIDENTALS} />
+      <RespellKey />
+      <CourtesyKey />
       {pairs.flatMap(({ by, up, down, move, size }) => [
         <PaletteKey key={up} label={up} onClick={() => move(size)}>
           <Move up by={by} />

@@ -13,6 +13,7 @@ const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'step',
   'shift',
   'respell',
+  'courtesy',
   'cross',
   'accidental',
   'grace',

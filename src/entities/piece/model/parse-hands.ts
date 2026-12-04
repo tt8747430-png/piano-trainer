@@ -37,6 +37,9 @@ const SECOND_VOICE: Pick<HandNote, 'voice'> = { voice: 2 }
 export const CROSS_MARK = '*'
 const CROSSED: Pick<HandNote, 'cross'> = { cross: true }
 
+export const COURTESY_MARK = '?'
+const BRACKETED: Pick<HandNote, 'courtesy'> = { courtesy: true }
+
 export const CLEF_TOKEN = 'clef:'
 
 function splitClef(entry: string): { readonly clef: string | null; readonly rest: string } {
@@ -50,12 +53,18 @@ function readPitches(text: string): Omit<HandNote, 'startTick' | 'durationTicks'
   const pitches = text.split('+').map((written) => {
     const [marked = '', finger, ...extra] = written.split('^')
     const crossed = marked.endsWith(CROSS_MARK)
-    const read = readPitch(crossed ? marked.slice(0, -CROSS_MARK.length) : marked)
+    const placed = crossed ? marked.slice(0, -CROSS_MARK.length) : marked
+    const bracketed = placed.endsWith(COURTESY_MARK)
+    const read = readPitch(bracketed ? placed.slice(0, -COURTESY_MARK.length) : placed)
     const pitch = read && read.midi >= PIANO.from && read.midi <= PIANO.to ? read : null
     const fingered = finger === undefined ? undefined : FINGERS.get(finger)
     if (!pitch || extra.length > 0 || (finger !== undefined && fingered === undefined)) return null
-    const placed = crossed ? { ...pitch, ...CROSSED } : pitch
-    return fingered === undefined ? placed : { ...placed, finger: fingered }
+    const note = {
+      ...pitch,
+      ...(crossed ? CROSSED : {}),
+      ...(bracketed ? BRACKETED : {}),
+    }
+    return fingered === undefined ? note : { ...note, finger: fingered }
   })
   return pitches.every((pitch) => pitch !== null) ? pitches : null
 }

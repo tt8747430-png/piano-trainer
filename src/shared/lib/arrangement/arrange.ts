@@ -451,6 +451,7 @@ function playWritten(
       ...(n.lyrics ? { lyrics: n.lyrics } : {}),
       ...(n.voice ? { voice: n.voice } : {}),
       ...(n.cross ? { cross: n.cross } : {}),
+      ...(n.courtesy ? { courtesy: n.courtesy } : {}),
       startTick,
       durationTicks: n.durationTicks,
       velocity: hand === 'lh' ? VELOCITY.left : VELOCITY.right,

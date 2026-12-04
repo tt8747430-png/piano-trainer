@@ -635,7 +635,7 @@ class PartWriter {
           text('voice', voice),
           text('type', type),
           dots,
-          written.accidental === null ? '' : accidentalXml(written.accidental),
+          written.accidental === null ? '' : accidentalXml(written.accidental, written.courtesy),
           modification,
           marks?.stem ? text('stem', marks.stem) : '',
           number === undefined ? '' : text('staff', number),
@@ -847,8 +847,10 @@ const ACCIDENTALS: Readonly<Record<number, string>> = {
   2: 'double-sharp',
 }
 
-const accidentalXml = (accidental: number) =>
-  text('accidental', ACCIDENTALS[accidental] ?? 'natural')
+const accidentalXml = (accidental: number, courtesy?: true) =>
+  courtesy
+    ? tag('accidental', { parentheses: 'yes' }, ACCIDENTALS[accidental] ?? 'natural')
+    : text('accidental', ACCIDENTALS[accidental] ?? 'natural')
 
 function articulationsXml(marks: NoteMarks | undefined): string {
   const written = (marks?.articulations ?? []).flatMap((articulation) => {

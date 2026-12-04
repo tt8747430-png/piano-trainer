@@ -22,6 +22,7 @@ export function useEditorShortcutList(): void {
     { label: t('shortcuts.acciaccatura'), shown: keys('acciaccatura') },
     { label: t('shortcuts.accidentals'), shown: keys('natural', 'sharp', 'flat') },
     { label: t('shortcuts.respell'), shown: keys('respell') },
+    { label: t('shortcuts.courtesy'), shown: keys('courtesy') },
     { label: t('shortcuts.tie'), shown: keys('tie') },
     { label: t('shortcuts.tuplet'), shown: [shift, '2', '–', '8'] },
     { label: t('shortcuts.annotation'), shown: keys('annotation') },
