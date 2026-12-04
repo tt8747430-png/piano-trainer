@@ -33,8 +33,8 @@ care shows in a hundred small things done the same way.
 1. **Read before touching anything:** the area's section of `owner-way/references/feedback-log.md` (find it by the
    area's words; Songs is "Library, adding, publishing") and every earlier spec for
    the area (`grep -ril <area> design/specs`), above all a **"The rulings as they stand"** section. A thing a
-   ruling removed is never redrawn. The ADRs are not read: a redesign uses best practice and the UI skills freely
-   (`owner-way`, Loops and refactors), and the ADR is rewritten to what was built at the feature's end.
+   ruling removed is never redrawn. A redesign uses best practice and the UI skills freely
+   (`owner-way`, Loops and refactors), and the spec is rewritten to what was built at the feature's end.
 2. **Audit today, in the code:** list every control on the screen and in its settings, with its file, exact label,
    values and default (`grep` the area's `ui/` and its `en` strings). Shoot the screen at phone 402 and laptop 1710
    wide, with the 393 check, as `owner-way/references/testing.md` does. Never say where something lives, or that it exists, without the

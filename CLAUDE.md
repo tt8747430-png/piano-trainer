@@ -19,10 +19,6 @@ Vercel.
 | [`edge-lines`](.claude/skills/edge-lines/SKILL.md)           | every screen: lines drawn, cards, focus, by the laws    |
 | [PRODUCT.md](PRODUCT.md)                                     | who it is for, what it claims, what stays true         |
 | [DESIGN.md](DESIGN.md)                                       | the look, before any screen                            |
-| [docs/CODE_STYLE.md](docs/CODE_STYLE.md)                     | how code is written, before any code                   |
-| [docs/CONTENT.md](docs/CONTENT.md)                           | a piece, pattern, lesson or course                     |
-| [docs/INDEX.md](docs/INDEX.md)                               | every kit part, slice, token, utility, and who uses it |
-| [docs/adr/](docs/adr/README.md)                              | why an area is the way it is                           |
 
 Design work on the canvas loads these, each when its moment comes ([`redesigning-a-screen`](.claude/skills/redesigning-a-screen/SKILL.md) runs the loop):
 
@@ -38,7 +34,7 @@ Design work on the canvas loads these, each when its moment comes ([`redesigning
 | [`design-consistency`](.claude/skills/design-consistency/SKILL.md)     | a screen against its own system; before a port          |
 | [`board-cleanup`](.claude/skills/board-cleanup/SKILL.md)               | a canvas generator grown hard to read                   |
 
-Contradicting an ADR: say so, then amend it. A refactor does not read the ADRs (`owner-way`, Loops and refactors). This file is a map; a component's detail belongs in its area's ADR.
+This file is a map; a component's detail belongs in its area's spec (`design/specs/<area>.md`).
 
 ## Change rules
 
@@ -52,7 +48,7 @@ Contradicting an ADR: say so, then amend it. A refactor does not read the ADRs (
   `shared/lib` or `entities/*/model` with a colocated test.
 - **Saved stores read one version and lose none.** Every store is a `createSavedStore`. A shape change bumps the
   version; the save of the other version is kept as it was under `<key>.v<version>`, locally and from the cloud, never
-  written over (ADR 0038).
+  written over.
 - **Staged work is deliberate.** Never `checkout`, `restore`, `stash` or `reset` the owner's work unprompted. Stage by
   path, never `git add .`.
 - **Secrets and config never enter git.** Config is Vercel's environment variables, `.env.local` on a machine, names in
@@ -164,7 +160,7 @@ This is the app as built. The canvas runs ahead: a ruling drawn but not yet port
 - **Backend:** `supabase/` holds migrations (no `drop` statements), Edge Functions and access tests. A schema change is a
   new migration, applied, the access tests run, then `shared/api/supabase/database.types.ts` brought level. Built-in
   content is published by `scripts/export-content.mjs` then `scripts/seed-content.mjs`. Accounts are optional, and an
-  action waits on the network only when the server must answer for it to be right (ADR 0116).
+  action waits on the network only when the server must answer for it to be right.
 
 ## Words in code
 

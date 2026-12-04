@@ -209,7 +209,7 @@ components:
 
 The look of the app: what each colour, face, line and surface means, and how the shared components wear them. Values
 live in `src/styles/tokens.css` (colours) and `src/styles/theme.css` (type, corners, utilities); the front matter
-mirrors them for design tools. Code rules are in [CODE_STYLE](docs/CODE_STYLE.md), reasons in ADRs 0011 and 0061. Every
+mirrors them for design tools. Every
 piece is shown in the Admin area's Components.
 
 ## Overview
@@ -513,7 +513,7 @@ square at the top.
 - **Picture choice** (`PictureTiles`): a setting that changes how something looks is drawn, a line drawing over a short
   name. A choice with no honest picture stays text.
 - **Only what applies is offered.** A row that nothing applies to stays in place, greyed, its tooltip saying why, so
-  nothing under it moves. The score editor's palette is the exception: a key that cannot act is not drawn (ADR 0114).
+  nothing under it moves. The score editor's palette is the exception: a key that cannot act is not drawn.
 
 ### Rows, cards and sheets
 

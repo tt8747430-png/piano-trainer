@@ -1,11 +1,10 @@
 # UI and mockups
 
-How a screen gets built, and how a question gets drawn. The look is in `DESIGN.md`, code rules in `docs/CODE_STYLE.md`.
+How a screen gets built, and how a question gets drawn. The look is in `DESIGN.md`.
 
 ## Building a screen
 
-1. **Read:** the area's section of `feedback-log.md`, its ADR (a refactor skips the ADR: `SKILL.md`, Loops and
-   refactors), and the reference app's screens in `piano-data/reference-apps`.
+1. **Read:** the area's section of `feedback-log.md`, its spec's rulings, and the reference app's screens in `piano-data/reference-apps`.
    **Look at the examples before refactoring any control, component or page** (owner, 2026-11-16: "when you need to
    refactor a control and component a page … look at the piano-data examples and search by file name … and also
    search for example images in internet"): find the thing by its file name in `piano-data/reference-apps`

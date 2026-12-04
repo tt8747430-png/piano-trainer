@@ -4,7 +4,7 @@ The habits behind the best result at the least usage. Each is a condensed skill,
 
 ## Before building
 
-- **Look before you ask.** The code, the ADR, `git log` and the reference answer most questions.
+- **Look before you ask.** The code, the area's spec, `git log` and the reference answer most questions.
 - **Size the work in a line.** Small: do it. Medium: a short description. Large: a spec, then a plan (SKILL.md).
 - **Plans name** files, signatures, test names and the check that proves each step, never the code itself.
 - **Name approaches only when they differ in a way the owner would care about,** recommend one, and go.
@@ -132,7 +132,7 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
   and go; nothing is asked and nothing waits.
 - **`tdd` is the one TDD skill;** where another skill says `test-driven-development`, read `tdd`.
 - **`grill-with-docs` is the one grilling skill,** its rules in its own file. Its glossary is `CLAUDE.md`'s "Words in
-  code", and its ADRs are amended per area, never superseded by a new numbered one (`domain-modeling`'s format yields).
+  code", and a settled decision goes in the area's spec, not an ADR: the repo keeps none (owner, 2026-12-04).
 - **Screens are shot through [testing](testing.md)'s harness;** a reference site is read with Firecrawl or shot
   with Playwright, waiting on `settle.mjs` as the harness does.
 - **Outside skills are read for their rules;** a scripted opening (`ui-craft`'s Emil reference: "I'm ready to help") is skipped.
@@ -140,7 +140,7 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
 - **Skills load when they change what you do next,** not on a 1% chance; no "Using [skill]" announcement before the
   answer.
 - **Never stage with `git add .`** or deploy; hosting is the owner's. Never read `.env`.
-- **Nothing written outside its home:** no `docs/superpowers/`, `design-plans/`, `.ua/`, `MISSION.md`, questionnaires
+- **Nothing written outside its home:** no `docs/`, `design-plans/`, `.ua/`, `MISSION.md`, questionnaires
   or a new `DESIGN.md` (`impeccable`'s redesign); `DESIGN.md` is amended in place.
 
 ## Agents

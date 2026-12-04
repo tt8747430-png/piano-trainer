@@ -60,7 +60,7 @@ Each of these sent a round back. Screen-level rules are in [ui-and-mockups](refe
   verified.
 - **No half measures.** No legacy, workarounds, duplication or unfinished work. Everything must be built and nothing left.
   If something is missing, build it.
-- **Everything built is documented in the docs,** small fixes included.
+- **Everything built is in its area's spec** (`design/specs/<area>.md`, The rulings as they stand), small fixes included.
 - **Fix what you notice.** A flaw you saw is fixed to the obvious right behaviour before you report. Reporting it instead
   is not an option, unless fixing it is the owner's decision (below).
 - **One implementation, changed everywhere.** A changed pattern changes in every place it occurs, the score editor too.
@@ -118,12 +118,12 @@ wins there.
   old canvases and their generators are deleted, not kept beside the new ones; after every rebuild
   `python3 checks/regress.py` runs before the publish, and a board it prints is published only once its writer is
   found and fixed (`design/canvas/checks/README.md`).
-- **A refactor** is a screen's design and its code. It does not read the ADRs: it uses best practice and the UI skills
+- **A refactor** is a screen's design and its code. It uses best practice and the UI skills
   freely. The area's rulings (feedback log, the spec's "The rulings as they stand") are read where they bear on the
   change; a ruling changes only when the owner changes it.
 - **Consistency:** a pattern the refactor changes (a sheet, a bar, a row, an icon, a word) changes on every screen that
   uses it in the same feature: phone and laptop, `en` and `ru`, and the canvas.
-- **Docs:** where relevant, the area's ADR is rewritten in place to what was built, once, at the feature's end; nothing
+- **Docs:** where relevant, the area's spec is rewritten in place to what was built, once, at the feature's end; nothing
   stale or old is kept.
 - **No tests, no lint, no typecheck:** none written, none run (owner, 2026-11-14: "dont run the tests, no test").
 - **The visual pass stays in full:** two passes on every screen changed, the second a fresh look after the fixes, at 402
@@ -260,7 +260,7 @@ does not read first: write the spec, build it, and log it.
   The owner's standing rule is to commit each task without being asked.
 - **Merge** (in a loop, [Loops and refactors](#loops-and-refactors) instead): code reaches `main` only after the full suite and build pass: `git push -u origin <branch> && git push origin
   HEAD:main`. Docs, skills and settings that touch no code may go at once; say that you did. Ignore Vercel's status and CI.
-- **Docs each round:** rewrite the area's ADR to the decision as it stands (no History lines; what it replaced is deleted, git keeps it), `DESIGN.md` where the look
+- **Docs each round:** rewrite the area's spec to the decision as it stands (no History lines; what it replaced is deleted, git keeps it), `DESIGN.md` where the look
   changed, `CLAUDE.md`'s map when something is renamed or deleted.
 - **Context:** stay under about 450k tokens: read the part of a file you need, filter output to its summary.
 - **Usage limit:** wait for the reset, then resume each stopped agent with SendMessage from where it stopped, never from

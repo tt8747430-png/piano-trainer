@@ -16,7 +16,7 @@ keeps there, are in [on-our-canvas](../redesigning-a-screen/references/on-our-ca
 
 - **The app's own rules for states:** loading, empty, error and offline on every screen (`CLAUDE.md`); a loss that
   can be undone happens at once with Undo in its toast, one that cannot asks through `ConfirmDialog`; an action
-  waits on the network only when the server must answer for it to be right (ADR 0116). The app is offline-first, so
+  waits on the network only when the server must answer for it to be right. The app is offline-first, so
   "no connection" is a normal state, not an error.
 - **States that are this product's own:** sound still loading or failed to load; a MIDI keyboard not connected,
   connected, lost; the 3D piano failing and falling to 2D keys; a limit reached (eight chords on the staff) said in

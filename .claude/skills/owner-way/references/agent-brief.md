@@ -7,11 +7,11 @@ cannot see the chat, so the brief carries everything.
 ## Its own part, in this order
 
 1. **The job** in one line.
-2. **Docs:** the ADRs to read and amend.
+2. **Docs:** the area's spec (`design/specs/<area>.md`) to read and amend.
 3. **Boundaries:** what other agents are changing now, named by file, to stay out of.
 4. **The owner's screenshots:** paths under `design/owner/<area>/`, each described in a line or two.
 5. **The owner's words,** quoted verbatim.
-6. **Build:** numbered, checkable items naming the components and model functions. Say "decide and say why in the ADR" where
+6. **Build:** numbered, checkable items naming the components and model functions. Say "decide and say why in the spec" where
    a choice is the agent's.
 7. **Routes to shoot.**
 
@@ -24,7 +24,7 @@ Then append the common part, unchanged.
 - If `node_modules` is missing in your worktree, symlink the main checkout's. Do not run `npm install`, because the folder
   is shared. If you need a package, install it directly.
 - Merge the session's branch first; it holds every earlier round.
-- Read `CLAUDE.md`, `docs/CODE_STYLE.md`, `DESIGN.md`, and in `.claude/skills/owner-way`: `SKILL.md`,
+- Read `CLAUDE.md`, `DESIGN.md`, and in `.claude/skills/owner-way`: `SKILL.md`,
   `references/ui-and-mockups.md`, `references/testing.md`, and your area in `references/feedback-log.md`.
 
 - Chordify research notes, where the session has them, are read for their features, implemented as close as possible.
@@ -48,7 +48,7 @@ Then append the common part, unchanged.
   after touching startup, routing, the PWA or config. Never the full suite: it runs once, on the merged branch.
 - Run both browser passes in `references/testing.md` on every route you changed.
 - Merge the session's branch again before reporting, and resolve conflicts.
-- Amend your area's ADR. Leave `CLAUDE.md` alone; it is updated at the merge.
+- Amend your area's spec. Leave `CLAUDE.md` alone; it is updated at the merge.
 - A command over 10 seconds runs in the background. Give each long one a limit of about twice what it needs. Wait for a command's own completion notice. Stop everything
   you started by PID.
 - Everything in the brief is built; nothing is left unimplemented.

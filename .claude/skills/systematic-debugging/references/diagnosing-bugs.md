@@ -7,7 +7,7 @@ A discipline for hard bugs. Skip phases only when explicitly justified.
 
 When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
 
-> **Repo rule:** this repo has no `GLOSSARY.md`; its glossary is `CLAUDE.md`'s "Words in code", and its ADRs are in `docs/adr/` (`owner-way/references/practices.md`, Outside skills).
+> **Repo rule:** this repo has no `GLOSSARY.md`; its glossary is `CLAUDE.md`'s "Words in code", and it keeps no ADRs: an area's decisions are its spec in `design/specs/` (`owner-way/references/practices.md`, Outside skills).
 
 ## Redact
 

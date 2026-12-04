@@ -433,7 +433,7 @@ lesson, Continue, a level placement, a practice pace. The source's words, then t
   3. The first screens a new learner meets (welcome, Learn's first run, the first song played, Search) are checked
      first in every round, at every width; Search answers the first letter with results or help, never a blank.
   4. Nothing asks for an account before the first song plays; signing in is offered after a thing worth saving
-     exists (accounts optional, ADR 0116).
+     exists (accounts optional).
 - **Confirmation bias.** "Favor information that confirms their existing beliefs"; "have someone not involved in the
   project review."
   5. A fix is checked by a measure that could prove it wrong (the lines tool, a shot after the change, a fresh look at a
