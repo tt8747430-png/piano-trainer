@@ -182,7 +182,7 @@ function EditorScreen({
   return (
     <>
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
-        <div className={cn(SCORE_SCREEN, SCORE_FOOT, 'pt-0')}>
+        <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           {done ? (
             <div className="z-20">
               <ScoreBar
