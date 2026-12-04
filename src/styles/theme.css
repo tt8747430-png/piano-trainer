@@ -578,6 +578,13 @@
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
+@utility keys-foot {
+  --keys-under: env(safe-area-inset-bottom);
+  padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - --spacing(2)));
+  &:has(> figure) {
+    padding-bottom: 0;
+  }
+}
 @utility pb-safe-4 {
   padding-bottom: max(--spacing(4), env(safe-area-inset-bottom));
 }

@@ -12,6 +12,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-04 · PANOLABEL · Panorama prints its line's label (Verse ♩ = 80, the serif 12 bold on a phone, 14 on a laptop) at the system's start, 4 over the chords, as the app and every line's label (the ruling "a line's label … never under 12 (14 on a laptop)"; Dorico's galley prints its tempo); one LINELABEL for the A4 page and Panorama · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-04 · 27f34fe9 · the editor's phone ☰ reads Versions, Instruments, Layout, Transpose, MIDI keyboard, Credits, Recordings, Version history: Transpose before MIDI keyboard as the band and the Player's ☰ read them · Editor, EditorDraft · v981
 
 - 2026-12-04 · 7a46c291 · the Player's and editor's phone ☰ MIDI keyboard row names the keyboard (Roland FP-30X, or None), its value as every row of ☰ and the Chord player's MIDI row (the app's summary already said it) · PlayerApp, Editor, EditorDraft · v980

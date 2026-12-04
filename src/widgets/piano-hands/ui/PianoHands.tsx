@@ -125,7 +125,9 @@ export function PianoHands({ height, onShowKeys, tags = [], ...input }: PianoHan
       aria-describedby={describedBy}
       aria-busy={status === 'loading'}
       className="relative m-0 overflow-hidden bg-key-bed"
-      style={{ height: height === undefined ? OWN_HEIGHT : `${height}px` }}
+      style={{
+        height: `calc(${height === undefined ? OWN_HEIGHT : `${height}px`} + var(--keys-under, 0px))`,
+      }}
     >
       <span id={describedBy} className="sr-only">
         {status === 'loading' ? t('handsAtKeys.loading') : t('handsAtKeys.description')}
