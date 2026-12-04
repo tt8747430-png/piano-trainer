@@ -6,7 +6,6 @@ export type Voice = 1 | 2
 
 const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'key',
-  'addNote',
   'rest',
   'delete',
   'repeat',

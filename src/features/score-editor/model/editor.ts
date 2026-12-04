@@ -1,5 +1,4 @@
 import { HEADER_FIELDS, savedLayout, songTitle, withHeaderLine } from '@/entities/piece'
-import { addNoteKey } from './add-note'
 import { markBars } from './bar-marks'
 import { setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
@@ -211,14 +210,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return chordNoteStep(state, action.direction)
     case 'key':
       return keyPlayed(state, action.key, action.time)
-    case 'addNote':
-      return layer === 'chords'
-        ? state
-        : keyPlayed(
-            { ...state, struck: null },
-            addNoteKey(draft, layer, state.caret),
-            Number.NEGATIVE_INFINITY,
-          )
     case 'rest': {
       if (layer === 'chords') return state
       if (state.selection) {

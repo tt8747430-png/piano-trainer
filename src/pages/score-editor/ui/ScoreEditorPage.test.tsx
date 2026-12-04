@@ -353,17 +353,16 @@ describe('the score editor', () => {
       screen.getByRole('region', { name: 'Score' }),
     )
     const notes = within(palette).getByRole('region', { name: 'Note' })
-    expect(within(notes).getByRole('group', { name: 'Input mode' })).toBeInTheDocument()
-    expect(within(notes).getByRole('button', { name: 'Add note' })).toBeInTheDocument()
+    expect(within(notes).getByRole('button', { name: 'Replace' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Open the palette' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Fold the palette' })).not.toBeInTheDocument()
     for (const name of ['Bars', 'Key signature', 'Time signature', 'Text'])
       expect(within(palette).getByRole('region', { name })).toBeInTheDocument()
     const title = within(notes).getByRole('button', { name: 'Note', expanded: true })
     await user.click(title)
-    expect(within(notes).queryByRole('button', { name: 'Add note' })).not.toBeInTheDocument()
+    expect(within(notes).queryByRole('button', { name: 'Replace' })).not.toBeInTheDocument()
     await user.click(within(notes).getByRole('button', { name: 'Note', expanded: false }))
-    expect(within(notes).getByRole('button', { name: 'Add note' })).toBeInTheDocument()
+    expect(within(notes).getByRole('button', { name: 'Replace' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Piano keys' })).toBeInTheDocument()
   })
 
@@ -1010,23 +1009,13 @@ describe('the score editor', () => {
       }),
     )
     const notes = await openCategory(user, 'Note')
-    const modeKeys = within(notes).getByRole('group', { name: 'Input mode' })
-    expect(within(modeKeys).getByRole('button', { name: 'Insert' })).toHaveAttribute(
+    expect(within(notes).getByRole('button', { name: 'Insert' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
-    expect(notes).not.toHaveTextContent('pushes the notes after it')
-    await user.click(within(notes).getByRole('button', { name: 'About Input mode' }))
-    const modes = await screen.findByRole('dialog', { name: 'Input mode' })
-    expect(modes).toHaveTextContent(
-      'Each new note is inserted at the caret, shifting the following music to the right. Delete closes the gap.',
-    )
-    expect(modes).toHaveTextContent('Each new note overwrites the music at the caret.')
-    await user.keyboard('{Escape}')
-    await waitFor(() => expect(modes).not.toBeInTheDocument())
     await user.keyboard('{ArrowLeft}{Backspace}')
     await waitFor(() => expect(songOf(piecesStore.getState())).toMatchObject(three))
-    await user.click(within(modeKeys).getByRole('button', { name: 'Chord' }))
+    await user.click(within(notes).getByRole('button', { name: 'Chord' }))
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/· Chord mode$/))
     act(() => (document.activeElement as HTMLElement | null)?.blur())
     await user.keyboard('i')
@@ -1312,15 +1301,14 @@ describe('the score editor', () => {
     for (const name of ['Tie', 'Sharp', 'Flat', 'Natural'])
       expect(within(row).getByRole('button', { name })).toHaveAttribute('aria-disabled', 'true')
     const notes = await openCategory(user, 'Note')
-    for (const name of ['32nd note', 'Add note', 'Double dotted', 'Tuplets'])
+    for (const name of ['32nd note', 'Double dotted', 'Tuplets', 'Grace note'])
       expect(within(notes).getByRole('button', { name })).toBeInTheDocument()
     expect(within(notes).getByRole('button', { name: 'Enharmonic spelling' })).toHaveAttribute(
       'aria-disabled',
       'true',
     )
-    const mode = within(notes).getByRole('group', { name: 'Input mode' })
-    expect(namesIn(mode)).toEqual(['Replace', 'Insert', 'Chord', 'Voice 2'])
-    expect(within(mode).getByRole('button', { name: 'Replace' })).toHaveAttribute(
+    expect(namesIn(notes).slice(1, 5)).toEqual(['Replace', 'Insert', 'Chord', 'Voice 2'])
+    expect(within(notes).getByRole('button', { name: 'Replace' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
@@ -1516,7 +1504,7 @@ describe('the score editor', () => {
     act(() => setKeyboard(settingsStore, { typing: true }))
     await user.keyboard('a')
     await user.keyboard('{ArrowLeft}')
-    await tapIn(user, 'Pitch and representation', 'Grace note')
+    await tapIn(user, 'Note', 'Grace note')
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({ staves: [{ notes: 'C4/1[app:D4]' }] }),
     )
@@ -1525,7 +1513,7 @@ describe('the score editor', () => {
       expect(songOf(piecesStore.getState())).toMatchObject({ staves: [{ notes: 'C4/1[app:E4]' }] }),
     )
     expect(screen.getByRole('status')).toHaveTextContent(/grace note E4/)
-    await tapIn(user, 'Pitch and representation', 'Acciaccatura')
+    await tapIn(user, 'Note', 'Acciaccatura')
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({ staves: [{ notes: 'C4/1[gr:E4]' }] }),
     )

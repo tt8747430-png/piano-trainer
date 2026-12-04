@@ -25,7 +25,7 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { TUPLET_WORDS, VALUE_GLYPHS, VALUE_WORDS } from '../model/value-words'
 import type { Tool } from '../model/shortcuts'
 import { PaletteFormContext, ToolbarHere } from './palette-form'
-import { GroupName, KeyGrid, PaletteKey } from './palette-keys'
+import { KeyGrid, PaletteKey } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import { PaletteGlyph, TupletGlyph } from './palette-glyph'
 import type { SmuflName } from '@/shared/ui/smufl'
@@ -174,7 +174,7 @@ function ModeKeys() {
   const { actions } = useScoreEditorContext()
   const mode = useEditorState((state) => state.mode)
   return (
-    <KeyGrid label={t('mode.label')}>
+    <>
       {EDIT_MODES.map((each) => (
         <PaletteKey
           key={each}
@@ -188,7 +188,7 @@ function ModeKeys() {
         </PaletteKey>
       ))}
       <VoiceTwoKey />
-    </KeyGrid>
+    </>
   )
 }
 
@@ -215,30 +215,6 @@ function VoiceTwoKey() {
   )
 }
 
-function ModesAbout() {
-  const { t } = useTranslation('editor')
-  return (
-    <dl className="flex flex-col gap-2">
-      {EDIT_MODES.map((mode) => (
-        <div key={mode}>
-          <dt className="font-semibold">{t(`mode.${mode}`)}</dt>
-          <dd className="text-muted-foreground">{t(`mode.${mode}Detail`)}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-function AddNoteIcon() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
-      <ellipse cx="13" cy="17.5" rx="4.2" ry="3" transform="rotate(-20 13 17.5)" />
-      <rect x="16.1" y="3" width="1.6" height="14.5" />
-      <path d="M3 7.25h6v1.5H3zM5.25 5h1.5v6h-1.5z" />
-    </svg>
-  )
-}
-
 function NoteBar() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -252,11 +228,6 @@ function NoteBar() {
   const toolbar = use(ToolbarHere)
   return (
     <>
-      {onStaff ? (
-        <PaletteKey label={t('addNote')} onClick={() => dispatch({ type: 'addNote' })}>
-          <AddNoteIcon />
-        </PaletteKey>
-      ) : null}
       <ValueKeys values={toolbar ? PAST_TOOLBAR : NOTE_VALUES} />
       {toolbar ? null : <DotKey />}
       <PaletteKey
@@ -273,6 +244,7 @@ function NoteBar() {
       </PaletteKey>
       {onStaff && !toolbar ? <TieKey /> : null}
       <TupletsKey />
+      {onStaff ? <GraceKeys /> : null}
       {toolbar ? null : <RestKey />}
       {onStaff ? (
         <PaletteKey
@@ -378,16 +350,11 @@ export function RestKey() {
 }
 
 export function NoteKeys() {
-  const { t } = useTranslation('editor')
   return (
-    <>
-      <GroupName name={t('mode.label')} info={<ModesAbout />} />
+    <KeyGrid>
       <ModeKeys />
-      <GroupName name={t('palette.groups.notation')} />
-      <KeyGrid label={t('palette.groups.notation')}>
-        <NoteBar />
-      </KeyGrid>
-    </>
+      <NoteBar />
+    </KeyGrid>
   )
 }
 
@@ -606,7 +573,6 @@ export function PitchKeys() {
         </PaletteKey>,
       ])}
       <CrossKeys />
-      <GraceKeys />
       <LineKeys lines={['8va', '8vb', '15ma', '15mb']} />
     </KeyGrid>
   )

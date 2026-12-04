@@ -444,17 +444,11 @@ export const editor = {
     nonuplet: 'Nonuplet',
   },
   rest: 'Rest',
-  addNote: 'Add note',
   voice: { two: 'Voice 2', second: 'voice 2' },
   mode: {
-    label: 'Input mode',
     replace: 'Replace',
     insert: 'Insert',
     chord: 'Chord',
-    replaceDetail: 'Each new note overwrites the music at the caret.',
-    insertDetail:
-      'Each new note is inserted at the caret, shifting the following music to the right. Delete closes the gap.',
-    chordDetail: 'Each new note is added to the chord at the caret; the caret does not advance.',
   },
   deleteNotes: 'Delete',
   respell: 'Enharmonic spelling',

@@ -1017,21 +1017,6 @@ describe('the editor', () => {
     expect(run(state, { type: 'bars', edit: 'newSection' }).draft.sections).toHaveLength(2)
   })
 
-  it('adds a note at the caret as Flat’s Add note: the staff’s middle line, then the last pitch (R31-E)', () => {
-    const start = run(initialEditor(oneStaff()), { type: 'layer', layer: 'staff0' })
-    const first = run(start, { type: 'addNote' })
-    expect(shape(staffNotes(first.draft))[0]).toBe('B4@0/1')
-    const moved = run(
-      first,
-      { type: 'move', by: 'step', direction: -1 },
-      { type: 'step', steps: 1 },
-    )
-    const second = run(moved, { type: 'move', by: 'step', direction: 1 }, { type: 'addNote' })
-    expect(shape(staffNotes(second.draft)).slice(0, 2)).toEqual(['C5@0/1', 'C5@1/1'])
-    const chords = run(initialEditor(draftOf()), { type: 'layer', layer: 'chords' })
-    expect(run(chords, { type: 'addNote' })).toBe(chords)
-  })
-
   it('changes the song’s settings', () => {
     const state = run(initialEditor(draftOf()), { type: 'settings', tempo: 120 })
     expect(state.draft).toMatchObject({ tempo: 120 })

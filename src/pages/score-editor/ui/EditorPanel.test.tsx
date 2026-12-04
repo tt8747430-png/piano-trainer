@@ -47,7 +47,7 @@ describe('the editor’s palette (R31-E)', () => {
     )
     expect(
       within(await screen.findByRole('region', { name: 'Note' })).getByRole('button', {
-        name: 'Add note',
+        name: 'Replace',
       }),
     ).toBeInTheDocument()
     await user.click(within(kinds).getByRole('tab', { name: 'Dynamics' }))
@@ -77,8 +77,8 @@ describe('the editor’s palette (R31-E)', () => {
     expect(screen.queryByRole('region', { name: 'Note' })).not.toBeInTheDocument()
     await user.click(within(kinds).getByRole('tab', { name: 'Note' }))
     const notes = await screen.findByRole('region', { name: 'Note' })
-    expect(within(notes).getByRole('group', { name: 'Input mode' })).toBeInTheDocument()
-    expect(within(notes).getByRole('group', { name: 'Notation' })).toBeInTheDocument()
+    expect(within(notes).getByRole('button', { name: 'Replace' })).toBeInTheDocument()
+    expect(within(notes).getByRole('button', { name: 'Double dotted' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Dynamics' })).toBeInTheDocument()
     expect(settingsStore.getState().paletteFolded).toBe(false)
     const [fold] = screen.getAllByRole('button', { name: 'Fold the palette' })
