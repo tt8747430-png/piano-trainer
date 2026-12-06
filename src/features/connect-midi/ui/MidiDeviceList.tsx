@@ -17,7 +17,7 @@ function Heard({ device }: { device: MidiDevice }) {
     <li className="flex min-h-15 items-center gap-3 px-4 py-2">
       <span
         aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-paint-grass text-on-paint-grass"
+        className="grid size-9 shrink-0 place-items-center rounded-thumb bg-paint-grass text-on-paint-grass"
       >
         <KeysIcon className="size-5" />
       </span>

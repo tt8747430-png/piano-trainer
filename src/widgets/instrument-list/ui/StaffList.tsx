@@ -176,7 +176,7 @@ function SortableRow({ row, children }: { row: StaffRow; children: ReactNode }) 
     >
       <DragHandle
         label={t('instruments.move', { staff: row.name })}
-        className="h-12 w-5 rounded-sm hover:bg-transparent"
+        className="h-12 w-5 rounded-control hover:bg-transparent"
         {...attributes}
         {...listeners}
       />

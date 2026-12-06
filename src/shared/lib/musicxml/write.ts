@@ -265,7 +265,8 @@ interface Open {
 }
 
 class PartWriter {
-  private readonly tied = new Map<string, Set<number>>()
+  private readonly tied = new Map<StaffId, Map<number, Set<number>>>()
+  private readonly carried = new Map<StaffId, Set<number>>()
   private readonly open = new Map<StaffId, Open>()
   private readonly held = new Map<number, number>()
   private readonly words = new Map<number, boolean>()
@@ -356,7 +357,15 @@ class PartWriter {
         : '',
     ].join('')
     if (right) out.push(tag('barline', { location: 'right' }, right))
+    this.carryTies()
     return tag('measure', { number, ...(number === 0 ? { implicit: 'yes' } : {}) }, ...out)
+  }
+
+  private carryTies() {
+    for (const [staff, voices] of this.tied) {
+      this.carried.set(staff, new Set([...voices.values()].flatMap((open) => [...open])))
+      voices.clear()
+    }
   }
 
   private measureStyle(measure: Measure, index: number): string {
@@ -545,8 +554,11 @@ class PartWriter {
   ): string[] {
     const number = this.staffNumber(staff)
     const key = `${staff} ${voice}`
-    const tied = this.tied.get(key) ?? new Set<number>()
-    this.tied.set(key, tied)
+    const voices = this.tied.get(staff) ?? new Map<number, Set<number>>()
+    this.tied.set(staff, voices)
+    const tied = voices.get(voice) ?? new Set<number>()
+    voices.set(voice, tied)
+    const carried = this.carried.get(staff) ?? new Set<number>()
     const type = TYPES[event.duration.value] ?? 'quarter'
     const dots = '<dot/>'.repeat(event.duration.dots)
     const tupletIn = event.duration.tuplet
@@ -590,7 +602,9 @@ class PartWriter {
           number === undefined ? '' : text('staff', number),
         ),
       )
-    const continued = event.notes.every((written) => tied.has(written.midi))
+    const continued = event.notes.every(
+      (written) => tied.has(written.midi) || carried.has(written.midi),
+    )
     if (event.lyrics) this.sung ??= key
     const lyrics = event.lyrics
       ? this.lyrics(event.lyrics)
@@ -598,7 +612,7 @@ class PartWriter {
         ? this.heldOn()
         : ''
     event.notes.forEach((written, i) => {
-      const ends = tied.delete(written.midi)
+      const ends = tied.delete(written.midi) || carried.delete(written.midi)
       if (written.tie) tied.add(written.midi)
       const first = i === 0
       const notations = [
