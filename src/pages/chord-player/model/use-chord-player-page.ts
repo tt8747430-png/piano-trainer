@@ -26,6 +26,7 @@ import { say, sayUndo } from '@/shared/ui'
 import {
   useChordSheet,
   type ChordPanel,
+  type ChordShow,
   type ChordPlayerRoutes,
   type ChordPlayerView,
 } from '@/widgets/chord-player'
@@ -137,6 +138,8 @@ export function useChordPlayerPage() {
     setPanel: (panel: ChordPanel) => setSearch({ panel: panel === 'chords' ? undefined : panel }),
     keysShown: view.keys !== 'off',
     setKeysShown: (shown: boolean) => setSearch({ keys: shown ? undefined : 'off' }),
+    show: view.show ?? ('chords' as const),
+    setShow: (show: ChordShow) => setSearch({ show: show === 'chords' ? undefined : show }),
     saving,
     setSaving,
     startSaving: () => setSaving(name),

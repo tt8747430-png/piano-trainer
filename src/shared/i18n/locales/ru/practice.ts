@@ -1013,6 +1013,12 @@ export const practice: LocaleResources['practice'] = {
       volume: 'Громкость',
       master: 'Общая',
       midi: 'MIDI',
+      showAs: 'Показать как',
+      shows: { chords: 'Аккорды', sheet: 'Ноты' },
+      scorePart: 'Фортепиано · {{style}}',
+      noPiano: 'В стиле {{style}} нет партии фортепиано.',
+      scoreEmpty: 'Пока нет аккордов, чтобы показать их нотами.',
+      scoreWrite: 'Записать аккорды',
       time: 'Размер',
       writtenAs: 'Запись',
       names: {

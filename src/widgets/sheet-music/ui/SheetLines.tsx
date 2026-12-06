@@ -201,10 +201,12 @@ export function SheetLines({
         className="-mx-3 flex h-full scroll-pb-(--float-room) flex-col overflow-y-auto overscroll-contain px-3"
         style={{ gap: LINE_GAP }}
       >
-        <div className={LINES_HEAD}>
-          <SheetTitle title={title} place="lines" />
-          {hasCredits(credits) ? <SheetCredits credits={credits} /> : null}
-        </div>
+        {title || hasCredits(credits) ? (
+          <div className={LINES_HEAD}>
+            <SheetTitle title={title} place="lines" />
+            {hasCredits(credits) ? <SheetCredits credits={credits} /> : null}
+          </div>
+        ) : null}
         {lines.map(line)}
         <div aria-hidden className="h-(--float-room) shrink-0" style={{ marginTop: -LINE_GAP }} />
       </section>

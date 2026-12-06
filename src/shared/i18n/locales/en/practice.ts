@@ -973,6 +973,12 @@ export const practice = {
       volume: 'Volume',
       master: 'Master',
       midi: 'MIDI',
+      showAs: 'Show as',
+      shows: { chords: 'Chords', sheet: 'Sheet music' },
+      scorePart: 'Piano · {{style}}',
+      noPiano: '{{style}} has no piano part.',
+      scoreEmpty: 'No chords yet to show as sheet music.',
+      scoreWrite: 'Write the chords',
       time: 'Time signature',
       writtenAs: 'Written as',
       names: {

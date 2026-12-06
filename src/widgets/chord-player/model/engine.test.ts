@@ -4,7 +4,7 @@ import { BUILT_IN_STYLES, type Style } from '@/entities/pattern'
 import { createFakeAudio } from '@/shared/api/audio'
 import { textToSheet, type ChordSheet } from '@/shared/lib/arrangement'
 import type { NoteSound, Sound } from '@/shared/lib/schedule'
-import { createChordEngine, type PlayPlan } from './engine'
+import { createChordEngine, writtenPiano, type PlayPlan } from './engine'
 
 const POP_1 = BUILT_IN_STYLES[0] as Style
 const sheetOf = (text: string): ChordSheet => {
@@ -169,5 +169,28 @@ describe('the chord player’s transport', () => {
     at(start + 1.95)
     const second = bassAt(heard(audio), start + 2)
     expect(second?.midi && second.midi % 12).toBe(5)
+  })
+})
+
+describe('the sheet as written, for its sheet music', () => {
+  it('arranges each section once, its chords over the piano part the style plays', () => {
+    const piano = writtenPiano(sheetOf('C 4/4; verse x2: C | G; chorus: F'), POP_1, false)
+    expect(piano?.bars).toHaveLength(3)
+    expect(piano?.chords.map((chord) => chord.symbol)).toEqual(['C', 'G', 'F'])
+    expect(piano?.notes.filter((note) => note.hand === 'rh' && note.startTick === 0).length).toBe(3)
+  })
+
+  it('voices the chords in root position when the voicing is Block', () => {
+    const piano = writtenPiano(sheetOf('C 4/4; verse: F'), POP_1, true)
+    const struck = (piano?.notes ?? [])
+      .filter((note) => note.hand === 'rh' && note.startTick === 0)
+      .map((note) => note.midi % 12)
+      .sort((a, b) => a - b)
+    expect(struck).toEqual([0, 5, 9])
+    expect(
+      (piano?.notes ?? [])
+        .filter((note) => note.hand === 'rh' && note.startTick === 0)
+        .reduce((low, note) => Math.min(low, note.midi), 127) % 12,
+    ).toBe(5)
   })
 })

@@ -631,8 +631,8 @@ const chordPlayerRoute = createRoute({
   getParentRoute: () => fullScreenRoute,
   path: '/practice/chord-player',
   ...chordPlayerSearch,
-  ...remembered(readChordPlayerSearch, [], ['sheet', 'panel', 'keys']),
-  staticData: { remembered: ['sheet', 'panel', 'keys'], edgeToEdge: true },
+  ...remembered(readChordPlayerSearch, [], ['sheet', 'panel', 'keys', 'show']),
+  staticData: { remembered: ['sheet', 'panel', 'keys', 'show'], edgeToEdge: true },
   component: lazyRouteComponent(chordPlayerScreens, 'ChordPlayerPage'),
 })
 

@@ -22,6 +22,7 @@ import { formatPercent, localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@/shared/lib/arrangement'
 import { pitchClassOf, tempoWord } from '@/shared/lib/music'
+import { CHORD_SHOWS, type ChordShow } from '../model/view'
 import {
   GroupRow,
   GroupRows,
@@ -149,12 +150,31 @@ export function AudioBody({ hand, style }: { hand: ChordSheetInHand; style: Styl
   )
 }
 
-export function ChartBody({ hand }: { hand: ChordSheetInHand }) {
+export function ChartBody({
+  hand,
+  show,
+  onShow,
+}: {
+  hand: ChordSheetInHand
+  show: ChordShow
+  onShow(show: ChordShow): void
+}) {
   const { t } = useTranslation('practice')
   const prefs = useSettings(selectChordPlayer)
   const settingsStore = useSettingsStoreApi()
   return (
     <div className="flex flex-col gap-6">
+      <PanelSection title={t('chordPlayer.settings.showAs')}>
+        <Segmented
+          label={t('chordPlayer.settings.showAs')}
+          value={show}
+          options={CHORD_SHOWS.map((value) => ({
+            value,
+            label: t(`chordPlayer.settings.shows.${value}`),
+          }))}
+          onChange={onShow}
+        />
+      </PanelSection>
       <PanelSection title={t('chordPlayer.settings.time')}>
         <Segmented
           label={t('chordPlayer.settings.time')}

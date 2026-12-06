@@ -22,6 +22,7 @@ export function readChordPlayerSearch(raw: Raw): ChordPlayerView {
     link: typeof raw.link === 'string' && LINK_ID.test(raw.link) ? raw.link : undefined,
     panel: panelOf(raw.panel),
     keys: raw.keys === 'off' ? 'off' : undefined,
+    show: raw.show === 'sheet' ? 'sheet' : undefined,
   }
 }
 export const chordPlayerSearch = routeSearch(readChordPlayerSearch, {})

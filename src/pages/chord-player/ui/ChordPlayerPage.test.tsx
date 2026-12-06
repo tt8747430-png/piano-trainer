@@ -117,6 +117,32 @@ describe('the Chord player', () => {
       expect(boxes()).toEqual(['Dm, 4 beats', 'G, 4 beats', 'C, 4 beats', 'Am, 4 beats']),
     )
   })
+  it('shows the band as sheet music from Chart, the piano part of the style, and the chart again', async () => {
+    const user = userEvent.setup()
+    await open()
+    await screen.findByRole('button', { name: /^C, 4 beats$/ })
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    await user.click(await screen.findByRole('button', { name: /^Chart/ }))
+    await user.click(await screen.findByRole('radio', { name: 'Sheet music' }))
+    expect(await screen.findByText('Piano · Pop 1')).toBeInTheDocument()
+    expect(boxes()).toEqual([])
+    expect(screen.queryByRole('button', { name: 'Add section' })).toBeNull()
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: 'Show as' })).getByRole('radio', {
+        name: 'Chords',
+      }),
+    )
+    await user.keyboard('{Escape}{Escape}')
+    await waitFor(() => expect(boxes()).toEqual(['C, 4 beats', 'G, 4 beats']))
+    expect(screen.queryByText('Piano · Pop 1')).toBeNull()
+  })
+  it('says an empty sheet has no chords to show as sheet music, and goes back to write them', async () => {
+    const user = userEvent.setup()
+    await open('/practice/chord-player?show=sheet')
+    expect(await screen.findByText('No chords yet to show as sheet music.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Write the chords' }))
+    expect(await screen.findByRole('button', { name: /^Add a chord to Verse/ })).toBeInTheDocument()
+  })
   it('hides Add section at 12 sections', async () => {
     const user = userEvent.setup()
     await open()

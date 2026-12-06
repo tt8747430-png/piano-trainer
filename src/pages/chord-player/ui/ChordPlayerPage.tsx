@@ -21,6 +21,8 @@ export function ChordPlayerPage() {
           onPanel={page.setPanel}
           keysShown={page.keysShown}
           onKeys={page.setKeysShown}
+          show={page.show}
+          onShow={page.setShow}
           onNew={page.startNew}
           onSaveAs={page.startSaving}
           onShare={page.share}

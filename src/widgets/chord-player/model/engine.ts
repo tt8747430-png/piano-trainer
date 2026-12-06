@@ -22,8 +22,10 @@ import {
   type ChordSheet,
   type DrumVoice,
   type ImitatedBar,
+  type Performance,
   type PlayedBar,
   VARIATIONS,
+  writtenOrder,
 } from '@/shared/lib/arrangement'
 import {
   barTicks,
@@ -195,6 +197,25 @@ interface Arranged {
   readonly intro: number
 }
 
+function bandBar(sheet: ChordSheet, style: Style, bar: PlayedBar, marks?: ImitatedBar): BandBar {
+  const variation =
+    (marks?.main ? VARIATIONS[MAINS.indexOf(marks.main)] : undefined) ??
+    sheet.sections[bar.section]?.variation ??
+    1
+  return {
+    parts: variationParts(style, variation),
+    fill: marks ? marks.fill : bar.fill,
+    break: marks?.break === true,
+    ending: marks?.ending === true,
+  }
+}
+
+export function writtenPiano(sheet: ChordSheet, style: Style, block: boolean): Performance | null {
+  const bars = writtenOrder(sheet)
+  const plays = bars.map((bar) => bandBar(sheet, style, bar))
+  return arrangeStyle(sheet, bars, plays, { swing: style.swing, block }).piano
+}
+
 function arranged(plan: PlayPlan, last: Arranged | null): Arranged {
   const block = plan.block === true
   const take = plan.arranger
@@ -209,18 +230,7 @@ function arranged(plan: PlayPlan, last: Arranged | null): Arranged {
   const { sheet, style } = plan
   const order = take ? imitatedOrder(sheet, imitatedPlay(sheet, take.start, take.presses)) : null
   const bars = order?.bars ?? playOrder(sheet)
-  const plays = bars.map((bar, at): BandBar => {
-    const marks = order?.marks[at]
-    const section = sheet.sections[bar.section]
-    const variation =
-      (marks?.main ? VARIATIONS[MAINS.indexOf(marks.main)] : undefined) ?? section?.variation ?? 1
-    return {
-      parts: variationParts(style, variation),
-      fill: marks ? marks.fill : bar.fill,
-      break: marks?.break === true,
-      ending: marks?.ending === true,
-    }
-  })
+  const plays = bars.map((bar, at) => bandBar(sheet, style, bar, order?.marks[at]))
   const band = arrangeStyle(sheet, bars, plays, { swing: style.swing, block })
   return {
     sheet,

@@ -139,7 +139,7 @@ import { dropMove, landsOn, readDragId, sectionDragId } from '../model/sheet-dnd
 import { useArrangerPlay } from '../model/use-arranger-play'
 import type { ChordSheetInHand } from '../model/use-chord-sheet'
 import { useOnlineSheet } from '../model/use-online-sheet'
-import type { ChordPanel } from '../model/view'
+import type { ChordPanel, ChordShow } from '../model/view'
 import { ArrangerSheet } from './ArrangerSheet'
 import { ArrangerStrip, type GenosSize } from './ArrangerStrip'
 import { ChordDialog } from './ChordDialog'
@@ -158,6 +158,7 @@ import { KeyChords } from './KeyChords'
 import { LibrarySheet } from './LibrarySheet'
 import { marksLine } from './marks-line'
 import { SectionSheet } from './SectionSheet'
+import { ChordSheetScore } from './ChordSheetScore'
 import { SheetSection } from './SheetSection'
 import { PhoneMenu, type PhonePage } from './PhoneMenu'
 import { useRecentSheets } from './use-recent-sheets'
@@ -221,6 +222,8 @@ export function ChordPlayer({
   onPanel,
   keysShown,
   onKeys,
+  show,
+  onShow,
   onNew,
   onSaveAs,
   onShare,
@@ -233,6 +236,8 @@ export function ChordPlayer({
   onPanel(panel: ChordPanel): void
   keysShown: boolean
   onKeys(shown: boolean): void
+  show: ChordShow
+  onShow(show: ChordShow): void
   onNew(): void
   onSaveAs(): void
   onShare(): void
@@ -574,6 +579,15 @@ export function ChordPlayer({
       `${fileTitle(name)}.txt`,
       'text/plain;charset=utf-8',
     )
+  const sectionHeadings = useMemo(
+    () =>
+      shown.sections.map(
+        (section) =>
+          t(`chordPlayer.sections.${section.kind}`) +
+          (section.repeats === 1 ? '' : ` ×${section.repeats}`),
+      ),
+    [shown.sections, t],
+  )
   const [printing, setPrinting] = useState(false)
   const printed = useMemo(
     () =>
@@ -827,7 +841,7 @@ export function ChordPlayer({
                     {genosOn ? genosStrip('full', 'panel') : null}
                   </>
                 ) : (
-                  <ChartBody hand={hand} />
+                  <ChartBody hand={hand} show={show} onShow={onShow} />
                 )}
               </RailPanel>
             )}
@@ -875,30 +889,46 @@ export function ChordPlayer({
                 </span>
               </div>
             )}
-            <SortableContext items={sectionIds} strategy={verticalListSortingStrategy}>
-              {shown.sections.map((section, index) => (
-                <SheetSection
-                  key={sectionIds[index]}
-                  section={section}
-                  index={index}
-                  musicKey={shown.key}
-                  meter={meter}
-                  names={prefs.names}
-                  lit={lit?.section === index ? lit.index : null}
-                  beat={lit?.section === index ? beat : null}
-                  tag={prefs.follow ? marksLine(section.marks, t) : null}
-                  onTag={setTagged}
-                  selected={!lit && picked?.section === index ? picked.index : null}
-                  variations={variations.length}
-                  layout={layout}
-                  acts={acts}
-                  onOpen={setOpened}
-                  onChange={changeSection}
-                  onDelete={deleteSection}
-                />
-              ))}
-            </SortableContext>
-            {shown.sections.length < MOST_SECTIONS ? (
+            {show === 'sheet' ? (
+              <ChordSheetScore
+                sheet={shown}
+                style={style}
+                styleName={styleName}
+                block={prefs.voicing === 'block'}
+                headings={sectionHeadings}
+                playing={playing}
+                lit={lit}
+                beat={beat}
+                onPlayFrom={band.playFrom}
+                onChords={() => onShow('chords')}
+              />
+            ) : null}
+            {show === 'sheet' ? null : (
+              <SortableContext items={sectionIds} strategy={verticalListSortingStrategy}>
+                {shown.sections.map((section, index) => (
+                  <SheetSection
+                    key={sectionIds[index]}
+                    section={section}
+                    index={index}
+                    musicKey={shown.key}
+                    meter={meter}
+                    names={prefs.names}
+                    lit={lit?.section === index ? lit.index : null}
+                    beat={lit?.section === index ? beat : null}
+                    tag={prefs.follow ? marksLine(section.marks, t) : null}
+                    onTag={setTagged}
+                    selected={!lit && picked?.section === index ? picked.index : null}
+                    variations={variations.length}
+                    layout={layout}
+                    acts={acts}
+                    onOpen={setOpened}
+                    onChange={changeSection}
+                    onDelete={deleteSection}
+                  />
+                ))}
+              </SortableContext>
+            )}
+            {show === 'chords' && shown.sections.length < MOST_SECTIONS ? (
               <div className="card overflow-hidden">
                 <button
                   type="button"
@@ -1178,7 +1208,10 @@ export function ChordPlayer({
               styleName,
               keyName: keyName(shown.key),
               tempo: t('chordPlayer.bpm', { count: entry.tempo }),
-              chart: t(`chordPlayer.settings.names.${prefs.names}`),
+              chart:
+                show === 'sheet'
+                  ? t('chordPlayer.settings.shows.sheet')
+                  : t(`chordPlayer.settings.names.${prefs.names}`),
             }}
             fileActs={fileActs.filter((act) => !act.hidden)}
             bodies={{
@@ -1200,7 +1233,7 @@ export function ChordPlayer({
                   <AudioBody hand={hand} style={style} />
                 </div>
               ),
-              chart: <ChartBody hand={hand} />,
+              chart: <ChartBody hand={hand} show={show} onShow={onShow} />,
               midi: <MidiBody follow />,
               export: (
                 <GroupRows surface="sheet" label={t('chordPlayer.exportMenu.label')}>
@@ -1235,11 +1268,7 @@ export function ChordPlayer({
           performance={printed}
           tempo={entry.tempo}
           {...(printedName ? { chartName: printedName } : {})}
-          headings={shown.sections.map(
-            (section) =>
-              t(`chordPlayer.sections.${section.kind}`) +
-              (section.repeats === 1 ? '' : ` ×${section.repeats}`),
-          )}
+          headings={sectionHeadings}
           onDone={() => setPrinting(false)}
         />
       ) : null}
