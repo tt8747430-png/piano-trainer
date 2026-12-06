@@ -461,7 +461,7 @@ export function ChordPlayer({
   )
   const tiles = keyChords(shown.key)
   const chooseStyle = (chosen: Style) => {
-    hand.setEntry({ style: chosen.id, tempo: chosen.tempo })
+    hand.setEntry({ style: chosen.id })
     if (chosen.meter !== hand.sheet.meter) {
       hand.edit((sheet) => relayMeter(sheet, chosen.meter))
       undoable(t('chordPlayer.laidOut', { meter: chosen.meter }))

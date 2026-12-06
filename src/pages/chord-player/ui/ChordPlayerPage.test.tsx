@@ -136,6 +136,19 @@ describe('the Chord player', () => {
     await waitFor(() => expect(boxes()).toEqual(['C, 4 beats', 'G, 4 beats']))
     expect(screen.queryByText('Piano · Pop 1')).toBeNull()
   })
+  it('keeps the sheet’s tempo when another style is chosen', async () => {
+    const user = userEvent.setup()
+    await open()
+    await screen.findByRole('button', { name: /^C, 4 beats$/ })
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    const tempo = (await screen.findByRole('button', { name: /^Tempo/ })).textContent
+    await user.click(screen.getByRole('button', { name: /^Style/ }))
+    await user.click(await screen.findByText('Swing 1'))
+    await user.keyboard('{Escape}{Escape}')
+    await user.click(screen.getByRole('button', { name: 'Menu' }))
+    expect(await screen.findByRole('button', { name: /^Style/ })).toHaveTextContent('Swing 1')
+    expect(screen.getByRole('button', { name: /^Tempo/ }).textContent).toBe(tempo)
+  })
   it('says an empty sheet has no chords to show as sheet music, and goes back to write them', async () => {
     const user = userEvent.setup()
     await open('/practice/chord-player?show=sheet')
