@@ -27,7 +27,7 @@ const labelsOf = (container: HTMLElement) =>
   [...container.querySelectorAll('[data-slot="bar-label"]')].map((label) => label.textContent)
 
 describe('SheetLabels', () => {
-  it('prints a section’s name at its first bar beside the line’s number, a tempo after them (ADR 0097)', () => {
+  it('prints a section’s name at the song’s first bar, unnumbered, a tempo after it (ADR 0097)', () => {
     const { container } = render(
       <SheetLabels
         layout={layout}
@@ -37,7 +37,7 @@ describe('SheetLabels', () => {
         tempos={[84]}
       />,
     )
-    expect(labelsOf(container)).toEqual(['1 · Verse 1 · \u{1D15F} = 84'])
+    expect(labelsOf(container)).toEqual(['Verse 1 \u{1D15F} = 84'])
   })
 
   it('numbers a line’s first bar only, as LilyPond numbers a system’s start (each bar still tapped)', () => {

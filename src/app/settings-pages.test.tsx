@@ -29,10 +29,14 @@ async function openPageGear(user: ReturnType<typeof userEvent.setup>, name: RegE
 
 const isKey = (key: string): key is SettingKey => key in SETTING_HOMES
 
-async function copyLayer(place: HTMLElement, user: ReturnType<typeof userEvent.setup>) {
+async function copyLayer(
+  place: HTMLElement,
+  user: ReturnType<typeof userEvent.setup>,
+  pagesDeep = 0,
+) {
   const layer = await screen.findByRole('dialog')
   layer.querySelectorAll('[data-setting]').forEach((row) => place.append(row.cloneNode(true)))
-  await user.keyboard('{Escape}')
+  await user.keyboard('{Escape}'.repeat(pagesDeep + 1))
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
 }
 
@@ -46,7 +50,7 @@ async function openPlayerPlaces(user: ReturnType<typeof userEvent.setup>) {
   await user.click(
     within(await screen.findByRole('dialog')).getByRole('button', { name: /^Audio/ }),
   )
-  await copyLayer(place, user)
+  await copyLayer(place, user, 1)
   return place
 }
 

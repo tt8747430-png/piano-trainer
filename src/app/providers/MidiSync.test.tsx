@@ -25,7 +25,7 @@ describe('MidiSync', () => {
       </SettingsStoreProvider>,
     )
     expect(container).toBeEmptyDOMElement()
-    expect(midi.choices).toEqual([{ device: null, octaveShift: 0, reversedPedal: false }])
+    expect(midi.choices).toEqual([{ device: null }])
   })
 
   it('does nothing without Web MIDI', () => {

@@ -16,11 +16,11 @@ const props = {
 } as const
 
 describe('PianoHands (R36, the hands at the keys)', () => {
-  it('stands in the keys’ place as a figure, busy while the hands load', () => {
+  it('stands in the keys’ place as a figure, under the home indicator too, busy while the hands load', () => {
     render(<PianoHands {...props} height={180} onShowKeys={() => {}} />)
     const figure = screen.getByRole('figure', { name: 'Hands at the keys' })
     expect(figure).toHaveAttribute('aria-busy', 'true')
-    expect(figure).toHaveStyle({ height: '180px' })
+    expect(figure).toHaveStyle({ height: 'calc(180px + var(--keys-under, 0px))' })
     expect(figure).toHaveAccessibleDescription('Getting the hands ready…')
   })
 

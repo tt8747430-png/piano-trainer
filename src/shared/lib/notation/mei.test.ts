@@ -68,16 +68,20 @@ describe('scoreToMei', () => {
       const notes = [whole(60, 'C', 0), whole(60, 'C', 1), whole(60, 'C', 2), whole(60, 'C', 3)]
       const one = measures(scoreToMei(notate(music(notes, { bars: bars([{}, { barRepeat: 1 }]) }))))
       expect(one[1]).toMatch(
-        /<staff n="1"><layer n="1"><mRpt num.visible="false"\/><\/layer><\/staff>/,
+        /<staff n="1"><layer n="1"><mRpt num.visible="false" xml:id="bm-1-barRepeat-1"\/><\/layer><\/staff>/,
       )
       expect(one[1]).toMatch(
-        /<staff n="2"><layer n="1"><mRpt num.visible="false"\/><\/layer><\/staff>/,
+        /<staff n="2"><layer n="1"><mRpt num.visible="false" xml:id="bm-1-barRepeat-2"\/><\/layer><\/staff>/,
       )
       expect(one[1]).not.toContain('<note')
       const two = measures(
         scoreToMei(notate(music(notes, { bars: bars([{}, {}, { barRepeat: 2 }, {}]) }))),
       )
-      expect(two.slice(2).every((m) => m.includes('<mRpt2/>') && !m.includes('<note'))).toBe(true)
+      expect(
+        two
+          .slice(2)
+          .every((m) => /<mRpt2 xml:id="bm-\d+-barRepeat-1"\/>/.test(m) && !m.includes('<note')),
+      ).toBe(true)
       const cut = notate(music(notes, { bars: bars([{}, {}, { barRepeat: 2 }, {}]) }))
       const head = measures(scoreToMei({ ...cut, measures: cut.measures.slice(0, 3) }))
       expect(head[2]).toContain('<note')
@@ -89,7 +93,9 @@ describe('scoreToMei', () => {
       const written = measures(scoreToMei(notate(music(notes, { bars: marks }))))
       expect(written).toHaveLength(3)
       expect(written[1]).toMatch(/^<measure xml:id="m-1" n="2" right="dbl">/)
-      expect(written[1]).toContain('<layer n="1"><multiRest num="3"/></layer>')
+      expect(written[1]).toContain(
+        '<layer n="1"><multiRest num="3" xml:id="bm-1-multiRest-1"/></layer>',
+      )
       expect(written[2]).toMatch(/^<measure xml:id="m-4"/)
     })
   })
@@ -119,8 +125,9 @@ describe('scoreToMei', () => {
     expect(mei).toMatch(
       /<beam>\s*<note[^>]*pname="a"[^>]*dur="8"[^>]*\/>\s*<note[^>]*pname="b"[^>]*dur="8"/,
     )
-    expect(mei).toMatch(/<note xml:id="n-treble-10080-0"[^>]*tie="i"/)
-    expect(mei).toMatch(/<note xml:id="n-treble-20160-0"[^>]*tie="t"/)
+    expect(mei).toMatch(
+      /<tie xml:id="k-treble-20160-tie73" staff="1" startid="#n-treble-10080-0" endid="#n-treble-20160-0"\/>/,
+    )
   })
 
   it('numbers each measure by its index, and writes its chord symbol, tempo and final barline', () => {
@@ -179,8 +186,12 @@ describe('scoreToMei, a note’s marks and the options', () => {
         c(B, { slurEnd: true }),
       ]),
     )
-    expect(written).toContain('<slur staff="1" startid="#n-treble-0-0" endid="#n-treble-5040-0"/>')
-    expect(written).toMatch(/<dynam staff="1" startid="#n-treble-0-0"[^>]*>mf<\/dynam>/)
+    expect(written).toContain(
+      '<slur xml:id="k-treble-0-slur" staff="1" startid="#n-treble-0-0" endid="#n-treble-5040-0"/>',
+    )
+    expect(written).toMatch(
+      /<dynam xml:id="k-treble-0-dynamic" staff="1" startid="#n-treble-0-0"[^>]*>mf<\/dynam>/,
+    )
     expect(written).toMatch(/<rend fontstyle="italic">dolce<\/rend>/)
   })
 
@@ -222,12 +233,14 @@ describe('scoreToMei, a note’s marks and the options', () => {
         c(2 * B, { hairpin: 'end' }),
       ]),
     )
-    expect(written).toMatch(/<note xml:id="n-treble-0-0"[^>]*><artic artic="stacc"\/><\/note>/)
+    expect(written).toMatch(
+      /<note xml:id="n-treble-0-0"[^>]*><artic xml:id="k-treble-0-staccato" artic="stacc"\/><\/note>/,
+    )
     expect(written).toContain(
-      '<hairpin staff="1" form="cres" startid="#n-treble-0-0" endid="#n-treble-10080-0"/>',
+      '<hairpin xml:id="k-treble-0-hairpin" staff="1" form="cres" startid="#n-treble-0-0" endid="#n-treble-10080-0"/>',
     )
     expect(written).toMatch(
-      /<octave staff="1" startid="#n-treble-0-0" endid="#n-treble-5040-0" dis="8" dis.place="above"\/>/,
+      /<octave xml:id="k-treble-0-octave" staff="1" startid="#n-treble-0-0" endid="#n-treble-5040-0" dis="8" dis.place="above"\/>/,
     )
   })
 
@@ -237,7 +250,7 @@ describe('scoreToMei, a note’s marks and the options', () => {
     )
     const measures = written.match(/<measure [^>]*>.*?<\/measure>/g) ?? []
     expect(measures[0]).toContain(
-      '<octave staff="1" startid="#n-treble-15120-0" endid="#n-treble-20160-0"',
+      '<octave xml:id="k-treble-15120-octave" staff="1" startid="#n-treble-15120-0" endid="#n-treble-20160-0"',
     )
     expect(measures[1]).not.toContain('<octave')
   })
@@ -251,11 +264,15 @@ describe('scoreToMei, a note’s marks and the options', () => {
       ]),
     )
     expect(written).toMatch(/dis="15" dis.place="above"/)
-    expect(written).toContain('<gliss staff="1" startid="#n-treble-0-0" endid="#n-treble-5040-0"/>')
-    expect(written).toContain('<artic artic="ten-stacc"/>')
-    expect(written).toContain('<breath staff="1" tstamp="2"/>')
-    expect(written).toContain('<caesura staff="1" tstamp="4"/>')
-    expect(written).toContain('<turn staff="1" startid="#n-treble-5040-0" form="lower"/>')
+    expect(written).toContain(
+      '<gliss xml:id="k-treble-0-glissando" staff="1" startid="#n-treble-0-0" endid="#n-treble-5040-0"/>',
+    )
+    expect(written).toContain('<artic xml:id="k-treble-0-portato" artic="ten-stacc"/>')
+    expect(written).toContain('<breath xml:id="k-treble-0-breath" staff="1" tstamp="2"/>')
+    expect(written).toContain('<caesura xml:id="k-treble-10080-caesura" staff="1" tstamp="4"/>')
+    expect(written).toContain(
+      '<turn staff="1" xml:id="k-treble-5040-ornament" startid="#n-treble-5040-0" form="lower"/>',
+    )
     expect(written).toMatch(/<note xml:id="n-treble-10080-0"[^>]*stem\.mod="2slash"/)
     expect(written).toMatch(/<dynam[^>]*>sfz<\/dynam>/)
   })
@@ -268,12 +285,14 @@ describe('scoreToMei, a note’s marks and the options', () => {
       ]),
     )
     expect(written).toMatch(
-      /<tempo staff="1" startid="#n-treble-5040-0" mm="120" mm\.unit="4" place="above">\u{1D15F} = 120<\/tempo>/u,
+      /<tempo xml:id="k-treble-5040-tempo" staff="1" startid="#n-treble-5040-0" mm="120" mm\.unit="4" place="above">\u{1D15F} = 120<\/tempo>/u,
     )
     expect(written).toContain('Swing \u{1D160}\u{1D160}')
-    expect(written).toContain('<harm staff="1" startid="#n-treble-0-0" place="below">V7/ii</harm>')
     expect(written).toContain(
-      '<dir staff="1" startid="#n-treble-0-0" place="above">con &lt;brio&gt;</dir>',
+      '<harm xml:id="k-treble-0-numeral" staff="1" startid="#n-treble-0-0" place="below">V7/ii</harm>',
+    )
+    expect(written).toContain(
+      '<dir xml:id="k-treble-0-text" staff="1" startid="#n-treble-0-0" place="above">con &lt;brio&gt;</dir>',
     )
   })
 
@@ -299,7 +318,7 @@ describe('scoreToMei, a note’s marks and the options', () => {
     const score = plain([c(0, undefined, 3), { ...n(48, note('C'), 'lh', 0, B) }])
     expect(scoreToMei(score)).not.toContain('<fing')
     expect(scoreToMei(score, { fingers: true })).toContain(
-      '<fing startid="#n-treble-0-0" place="above">3</fing>',
+      '<fing xml:id="k-treble-0-finger0" startid="#n-treble-0-0" place="above">3</fing>',
     )
     const bass = scoreToMei(score, { staves: ['bass'] })
     expect(bass).toMatch(/<staffDef n="1"[^>]*clef\.shape="F"/)
@@ -362,7 +381,9 @@ describe('scoreToMei, a note’s marks and the options', () => {
     }))
     const written = scoreToMei(plain(triplets))
     expect(
-      written.match(/<tuplet num="3" numbase="2"><beam>(<note[^>]*\/>){3}<\/beam><\/tuplet>/g),
+      written.match(
+        /<tuplet xml:id="tu-treble-0-\d+-3" num="3" numbase="2"><beam>(<note[^>]*\/>){3}<\/beam><\/tuplet>/g,
+      ),
     ).toHaveLength(2)
   })
 

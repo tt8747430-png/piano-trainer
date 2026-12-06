@@ -10,8 +10,8 @@ const BARS = [
 ]
 
 describe('barLabels', () => {
-  it('numbers a line’s first bar, names a section at its first bar and says a tempo where it is marked', () => {
-    expect(barLabels(BARS, 0, 3, false)).toEqual([{ number: 1, section: 0, tempo: 84 }, {}, {}])
+  it('leaves the song’s first bar unnumbered, names a section at its first bar and says a tempo where it is marked', () => {
+    expect(barLabels(BARS, 0, 3, false)).toEqual([{ section: 0, tempo: 84 }, {}, {}])
   })
 
   it('names a section where it starts inside a line, a later line’s first bar numbered alone (ADR 0087, 0097)', () => {
@@ -21,10 +21,6 @@ describe('barLabels', () => {
 
   it('names a section again where the repeats play it again', () => {
     const played = [{ section: 0 }, { section: 1 }, { section: 0 }]
-    expect(barLabels(played, 0, 3, false)).toEqual([
-      { number: 1, section: 0 },
-      { section: 1 },
-      { section: 0 },
-    ])
+    expect(barLabels(played, 0, 3, false)).toEqual([{ section: 0 }, { section: 1 }, { section: 0 }])
   })
 })

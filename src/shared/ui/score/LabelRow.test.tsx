@@ -31,7 +31,7 @@ const labelsOf = (container: HTMLElement) => [
 ]
 
 describe('LabelRow', () => {
-  it('prints a bar’s number, its section’s name and its tempo in that order at its start (ADR 0097)', () => {
+  it('prints a bar’s number, its section’s name and its tempo in that order at its start, spaced without dots (ADR 0097)', () => {
     const { container } = render(
       <LabelRow
         layout={layout}
@@ -43,12 +43,12 @@ describe('LabelRow', () => {
       />,
     )
     expect(labelsOf(container).map((label) => label.textContent)).toEqual([
-      '1 · Verse 1 · \u{1D15F} = 84',
+      '1 Verse 1 \u{1D15F} = 84',
       'Chorus',
     ])
   })
 
-  it('runs a label on to the next bar’s label, or the line’s end, and cuts it short there', () => {
+  it('runs a label on to the next bar’s label, or the line’s end, and cuts it short there, a line’s first from the line’s edge', () => {
     const { container } = render(
       <LabelRow
         layout={layout}
@@ -61,7 +61,10 @@ describe('LabelRow', () => {
     )
     const [first, last] = labelsOf(container)
     expect(first).toHaveClass('truncate')
-    expect(first).toHaveStyle({ left: '4px', maxWidth: '112px' })
+    expect(first).toHaveStyle({
+      left: 'var(--line-edge, 0px)',
+      maxWidth: 'calc(116px - var(--line-edge, 0px))',
+    })
     expect(last).toHaveStyle({ left: '124px', maxWidth: '52px' })
   })
 

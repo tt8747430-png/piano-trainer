@@ -101,11 +101,6 @@ describe('createSettingsStore', () => {
       input: true,
       device: null,
       sound: false,
-      throughPiano: false,
-      octaveShift: 0,
-      touch: 'normal',
-      pedal: 'normal',
-      latency: 0,
     })
   })
 
@@ -151,11 +146,6 @@ describe('createSettingsStore', () => {
         input: false,
         device: 'Piano',
         sound: true,
-        throughPiano: false,
-        octaveShift: 1,
-        touch: 'light',
-        pedal: 'normal',
-        latency: 45,
       },
       chordFinder: {
         remember: true,
@@ -326,7 +316,7 @@ describe('createSettingsStore', () => {
   })
 
   it('starts afresh over a save of the version before the hands at the keys (R36)', () => {
-    expect(SETTINGS_VERSION).toBe(63)
+    expect(SETTINGS_VERSION).toBe(64)
     expect(restored({ theme: 'dark', editing: { hearNotes: false } }, 36)).toEqual(
       createSettingsStore({ storage: createMemoryStorage(), languages: ['en'] }).getState(),
     )
@@ -469,38 +459,11 @@ describe('createSettingsStore', () => {
   })
 
   it('restores the MIDI keyboard’s settings, an unknown value taking its default alone', () => {
-    const midi = {
-      input: false,
-      device: 'Piano',
-      sound: true,
-      throughPiano: true,
-      octaveShift: -2,
-      touch: 'heavy',
-      pedal: 'reversed',
-      latency: 120,
-    }
+    const midi = { input: false, device: 'Piano', sound: true }
     expect(restored({ midi }).midi).toEqual(midi)
-    expect(
-      restored({
-        midi: {
-          ...midi,
-          input: 1,
-          octaveShift: 3,
-          touch: 'soft',
-          device: '',
-          sound: 'yes',
-          latency: 42,
-        },
-      }).midi,
-    ).toEqual({
-      ...midi,
-      input: true,
-      octaveShift: 0,
-      touch: 'normal',
-      device: null,
-      sound: false,
-      latency: 0,
-    })
+    expect(restored({ midi: { ...midi, input: 1 } }).midi).toEqual({ ...midi, input: true })
+    expect(restored({ midi: { ...midi, device: '' } }).midi).toEqual({ ...midi, device: null })
+    expect(restored({ midi: { ...midi, sound: 'yes' } }).midi).toEqual({ ...midi, sound: false })
     expect(restored({ midi: { device: 'x'.repeat(101) } }).midi.device).toBeNull()
   })
 
