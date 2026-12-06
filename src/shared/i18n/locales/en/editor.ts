@@ -536,8 +536,8 @@ export const editor = {
     into: {
       label: 'Into',
       both: 'Both staves',
-      rh: 'Upper staff',
-      lh: 'Lower staff',
+      rh: 'Right hand',
+      lh: 'Left hand',
     },
     writeFrom: 'Write from bar {{n}}',
     counting: 'Count-in',

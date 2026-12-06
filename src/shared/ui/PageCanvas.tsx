@@ -141,21 +141,25 @@ export function PageCanvas({
     moved.current = false
     fit()
   })
-  useShortcuts(t('sheet.canvas.keys'), [
-    {
-      label: t('sheet.canvas.zoomIn'),
-      combo: { code: 'Equal', mod: true },
-      repeat: true,
-      run: () => (most ? undefined : zoomStep(1)),
-    },
-    {
-      label: t('sheet.canvas.zoomOut'),
-      combo: { code: 'Minus', mod: true },
-      repeat: true,
-      run: () => (least ? undefined : zoomStep(-1)),
-    },
-    { label: t('sheet.canvas.actual'), combo: { code: 'Digit0', mod: true }, run: toActual },
-  ])
+  useShortcuts(
+    t('sheet.canvas.keys'),
+    [
+      {
+        label: t('sheet.canvas.zoomIn'),
+        combo: { code: 'Equal', mod: true },
+        repeat: true,
+        run: () => (most ? undefined : zoomStep(1)),
+      },
+      {
+        label: t('sheet.canvas.zoomOut'),
+        combo: { code: 'Minus', mod: true },
+        repeat: true,
+        run: () => (least ? undefined : zoomStep(-1)),
+      },
+      { label: t('sheet.canvas.actual'), combo: { code: 'Digit0', mod: true }, run: toActual },
+    ],
+    { scope: 'view' },
+  )
   useEffect(() => {
     host?.({
       percent: Math.round(ratio * 100),

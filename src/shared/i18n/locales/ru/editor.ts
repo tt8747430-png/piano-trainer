@@ -540,8 +540,8 @@ export const editor: LocaleResources['editor'] = {
     into: {
       label: 'Куда',
       both: 'Оба нотоносца',
-      rh: 'Верхний нотоносец',
-      lh: 'Нижний нотоносец',
+      rh: 'Правая рука',
+      lh: 'Левая рука',
     },
     writeFrom: 'Вписать с такта {{n}}',
     counting: 'Отсчёт',

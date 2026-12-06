@@ -190,6 +190,7 @@ export function useScoreEditor(
   const { countdown } = useSettings(selectPlayback)
   const sounds = () => {
     const { draft, caret, selection } = store.getState()
+    if (musicToSave(draft) === null) return []
     const bar = barAt(draft, caret)
     const span = selection
       ? {

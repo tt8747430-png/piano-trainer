@@ -34,6 +34,7 @@ export function PhoneMenuRow({
     >
       <Icon aria-hidden className="size-6 shrink-0" strokeWidth={2} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
+      {value ? <span className="sr-only">, </span> : null}
       {value ? (
         <span
           className={cn(

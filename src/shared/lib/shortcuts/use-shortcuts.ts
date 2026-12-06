@@ -35,7 +35,7 @@ interface ListedShortcuts {
   readonly rows: readonly { readonly label: string; readonly keys: readonly string[] }[]
 }
 
-const SCOPES: readonly ShortcutScope[] = ['screen', 'piano', 'app']
+const SCOPES: readonly ShortcutScope[] = ['screen', 'view', 'piano', 'app']
 
 export function useListedShortcuts(): readonly ListedShortcuts[] {
   const shortcuts = use(ShortcutsContext)

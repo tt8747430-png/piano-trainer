@@ -298,6 +298,7 @@ function tremoloPairs(
 
 class Writer {
   private readonly tied = new Map<string, Map<number, string>>()
+  private readonly carried = new Map<StaffId, Map<number, string>>()
   private readonly tieSides = new Map<string, CurveSide>()
   private readonly open = new Map<StaffId, Open>()
   private readonly words = new Map<number, boolean>()
@@ -350,6 +351,7 @@ class Writer {
       })
       return `<staff n="${this.number(staff)}">${layers.join('') || '<layer n="1"/>'}</staff>`
     })
+    this.carryTies()
     const top = this.number(this.staves[0] ?? 'treble')
     const end = 1 + measure.ticks / unitTicks
     if (this.options.chordSymbols)
@@ -445,6 +447,18 @@ class Writer {
       .join('')
   }
 
+  private carryTies() {
+    for (const staff of this.staves) {
+      const open = new Map<number, string>()
+      for (const [layer, tied] of this.tied) {
+        if (!layer.startsWith(`${staff} `)) continue
+        for (const [midi, id] of tied) open.set(midi, id)
+        tied.clear()
+      }
+      this.carried.set(staff, open)
+    }
+  }
+
   private event(
     event: ScoreEvent,
     staff: StaffId,
@@ -454,6 +468,7 @@ class Writer {
   ): string {
     const tied = this.tied.get(layer) ?? new Map<number, string>()
     this.tied.set(layer, tied)
+    const carried = this.carried.get(staff) ?? new Map<number, string>()
     const dots = event.duration.dots > 0 ? ` dots="${event.duration.dots}"` : ''
     const dur = `dur="${event.duration.value}"${dots}`
     if (event.kind === 'rest') {
@@ -480,8 +495,9 @@ class Writer {
     const inside = artics + verses
     const notes = event.notes.map((written, i) => {
       const noteId = `n-${staff}-${event.tick}-${i}`
-      const from = tied.get(written.midi)
+      const from = tied.get(written.midi) ?? carried.get(written.midi)
       tied.delete(written.midi)
+      carried.delete(written.midi)
       const side = marks?.tieSide ?? (from ? this.tieSides.get(from) : undefined)
       if (from)
         controls.push(

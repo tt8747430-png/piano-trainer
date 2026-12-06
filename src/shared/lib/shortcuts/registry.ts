@@ -13,7 +13,7 @@ export type Shortcut =
 export const isBound = (shortcut: Shortcut): shortcut is Extract<Shortcut, { combo: Combo }> =>
   'combo' in shortcut
 
-export type ShortcutScope = 'screen' | 'piano' | 'app'
+export type ShortcutScope = 'screen' | 'view' | 'piano' | 'app'
 
 export interface ShortcutGroup {
   readonly name: string
