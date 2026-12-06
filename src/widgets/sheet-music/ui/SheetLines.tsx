@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
@@ -126,18 +126,12 @@ export function SheetLines({
         : across
   const margin = pages ? PAGE.margin : 0
   const inner = phonePage ? seen : pages ? PAGE.width - 2 * margin : width
-  const widths = useMemo(
-    () => measureWidths(score, scale, chordNames, staffNames),
-    [score, scale, chordNames, staffNames],
-  )
+  const widths = measureWidths(score, scale, chordNames, staffNames)
   const room = inner > 0 ? inner / scale - lineLead(score) : Infinity
   const most = phonePage
     ? Math.min(PHONE_PAGE_MOST, layout?.barsPerLine ?? PHONE_PAGE_MOST)
     : layout?.barsPerLine
-  const lines = useMemo(
-    () => scoreLines(score, performance, { room, widths, most }),
-    [score, performance, room, widths, most],
-  )
+  const lines = scoreLines(score, performance, { room, widths, most })
 
   const playingBar = performance.beatGroups[current]?.bar
   const onLine = (each: ScoreLine) =>
