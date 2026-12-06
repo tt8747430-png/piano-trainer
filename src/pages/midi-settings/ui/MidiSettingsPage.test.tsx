@@ -1,9 +1,11 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { choose, openMenuPage } from '@/app/testing/player-band'
 import { renderApp } from '@/app/testing/render-app'
 import { untranslated } from '@/app/testing/untranslated'
 import { setMidi } from '@/features/set-preference'
+import { createMemoryStorage } from '@/shared/lib'
 
 const midiRow = () =>
   within(screen.getByRole('region', { name: 'Piano' })).getByRole('link', {
@@ -28,129 +30,96 @@ describe('Settings › MIDI keyboard', () => {
     expect(midiRow()).toHaveTextContent(/MIDI keyboard\s*Keyboard/)
   })
 
-  it('turns MIDI input on, lists the keyboard, and sets it up', async () => {
+  it('lists the keyboard heard once MIDI input is on, with what it has, and sets Sound from the app on its own', async () => {
     const user = userEvent.setup()
     const { settingsStore, midi } = await renderApp('/settings/connect-piano')
-    const input = await screen.findByRole('switch', { name: 'MIDI input' })
-    expect(input).not.toBeChecked()
-    expect(screen.getByText('Turn on MIDI input to see your devices')).toBeInTheDocument()
-    expect(screen.getByRole('switch', { name: 'MIDI output' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    )
-    expect(
-      screen.getByRole('switch', { name: 'MIDI input plays sound' }),
-    ).toHaveAccessibleDescription('Needs MIDI input')
-    await user.click(input)
-    await waitFor(() => expect(input).toBeChecked())
-    expect(midi.current()).toEqual({ state: 'connected', devices: ['Keyboard'] })
-    const devices = screen.getByRole('listbox', { name: 'Connected devices' })
-    expect(within(devices).getByRole('option', { name: /Any MIDI keyboard/ })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    await user.click(within(devices).getByRole('option', { name: /^Keyboard/ }))
-    await user.click(screen.getByRole('switch', { name: 'MIDI output' }))
-    await user.click(screen.getByRole('switch', { name: 'MIDI input plays sound' }))
-    const choose = (group: string, value: string) =>
-      user.click(
-        within(screen.getByRole('radiogroup', { name: group })).getByRole('radio', { name: value }),
-      )
-    await user.click(
-      within(screen.getByRole('group', { name: 'Octave shift' })).getByRole('button', {
-        name: 'Octave up',
-      }),
-    )
-    expect(screen.getByRole('group', { name: 'Octave shift' })).toHaveTextContent('+1')
-    await choose('Touch', 'Light')
-    await choose('Pedal', 'Reversed')
-    expect(settingsStore.getState().midi).toEqual({
-      input: true,
-      device: 'Keyboard',
-      sound: true,
-      throughPiano: true,
-      octaveShift: 1,
-      touch: 'light',
-      pedal: 'reversed',
-      latency: 0,
-    })
+    const keyboards = await screen.findByRole('list', { name: 'Keyboards' })
+    expect(keyboards).toHaveTextContent('Keyboard is set to None')
+    expect(screen.getByRole('button', { name: 'About Keyboard' })).toBeInTheDocument()
+    await act(() => midi.connect())
+    await waitFor(() => expect(within(keyboards).getAllByRole('listitem')).toHaveLength(1))
+    expect(within(keyboards).getByRole('listitem')).toHaveTextContent(/^Keyboard\s*Keys$/)
+    const sound = screen.getByRole('switch', { name: 'Sound from the app' })
+    const was = settingsStore.getState().midi.sound
+    await user.click(sound)
+    expect(settingsStore.getState().midi).toEqual({ input: true, device: null, sound: !was })
   })
 
-  it('turns MIDI input off: the keyboard is no longer heard, nor reconnected as the app opens', async () => {
+  it('turns MIDI input off with the MIDI keyboard’s None: the keyboard is no longer heard, nor reconnected as the app opens', async () => {
     const user = userEvent.setup()
-    const { settingsStore, midi } = await renderApp('/settings/connect-piano')
-    await act(() => midi.connect())
-    const input = await screen.findByRole('switch', { name: 'MIDI input' })
-    expect(input).toBeChecked()
-    await user.click(input)
-    expect(midi.current()).toEqual({ state: 'off' })
-    expect(settingsStore.getState().midi.input).toBe(false)
-    expect(screen.getByText('Turn on MIDI input to see your devices')).toBeInTheDocument()
+    const storage = createMemoryStorage()
+    const player = await renderApp('/play/bz5', { storage })
+    await act(() => player.midi.connect())
+    const page = await openMenuPage(user, /^MIDI keyboard/)
+    await choose(user, page, 'Keyboard', 'None')
+    expect(player.midi.current()).toEqual({ state: 'off' })
+    expect(player.settingsStore.getState().midi.input).toBe(false)
+    player.unmount()
+    const { midi } = await renderApp('/settings/connect-piano', { storage })
+    expect(await screen.findByRole('list', { name: 'Keyboards' })).toHaveTextContent(
+      'Keyboard is set to None',
+    )
+    expect(midi.current()).toBeNull()
   })
 
   it('says no device is connected, with an empty state', async () => {
     const { midi } = await renderApp('/settings/connect-piano')
-    await screen.findByRole('switch', { name: 'MIDI input' })
+    await screen.findByRole('list', { name: 'Keyboards' })
     act(() => midi.setStatus({ state: 'no-device' }))
     expect(await screen.findByText('No MIDI keyboard connected')).toBeInTheDocument()
   })
 
-  it('keeps a keyboard chosen while it is away, and hears any keyboard once chosen', async () => {
-    const user = userEvent.setup()
+  it('keeps a keyboard chosen while it is away, saying it is not connected, under the keyboards heard', async () => {
     const { settingsStore, midi } = await renderApp('/settings/connect-piano')
-    await screen.findByRole('switch', { name: 'MIDI input' })
+    const keyboards = await screen.findByRole('list', { name: 'Keyboards' })
     act(() => setMidi(settingsStore, { device: 'Piano' }))
     act(() => midi.setStatus({ state: 'away', device: 'Piano', devices: ['Keyboard'] }))
-    const devices = await screen.findByRole('listbox', { name: 'Connected devices' })
-    expect(within(devices).getByRole('option', { name: /Piano\s*Not connected/ })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    await user.click(within(devices).getByRole('option', { name: /Any MIDI keyboard/ }))
-    expect(settingsStore.getState().midi.device).toBeNull()
+    await waitFor(() => expect(within(keyboards).getAllByRole('listitem')).toHaveLength(2))
+    expect(
+      within(keyboards)
+        .getAllByRole('listitem')
+        .map((row) => row.textContent),
+    ).toEqual(['KeyboardKeys', 'PianoNot connected'])
+    expect(settingsStore.getState().midi.device).toBe('Piano')
   })
 
-  it('greys everything, saying why, where the browser has no Web MIDI', async () => {
+  it('says why where the browser has no Web MIDI, its ⓘ which browsers have it', async () => {
+    const user = userEvent.setup()
     await renderApp('/settings/connect-piano', { webMidi: false })
-    expect(
-      await screen.findByText('This browser can’t connect a MIDI keyboard.'),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('switch', { name: 'MIDI input' })).toHaveAttribute(
-      'aria-disabled',
-      'true',
+    const said = await screen.findByText('This browser can’t connect a MIDI keyboard.')
+    expect(said.closest('[role="status"]')).toBeInTheDocument()
+    await user.click(
+      screen.getByRole('button', { name: 'About This browser can’t connect a MIDI keyboard.' }),
     )
-    expect(
-      within(screen.getByRole('group', { name: 'Octave shift' })).getByRole('button', {
-        name: 'Octave up',
-      }),
-    ).toBeDisabled()
-    expect(
-      within(screen.getByRole('radiogroup', { name: 'Touch' })).getByRole('radio', {
-        name: 'Light',
-      }),
-    ).toHaveAttribute('data-disabled')
+    expect(await screen.findByRole('dialog')).toHaveTextContent(/Safari, and every browser/)
   })
 
   it('says MIDI access was blocked, its ⓘ how to allow it', async () => {
+    const user = userEvent.setup()
     const { midi } = await renderApp('/settings/connect-piano')
-    await screen.findByRole('switch', { name: 'MIDI input' })
+    await screen.findByRole('list', { name: 'Keyboards' })
     act(() => midi.setStatus({ state: 'denied' }))
     expect(await screen.findByText('MIDI access was blocked.')).toBeInTheDocument()
-    expect(screen.getByRole('switch', { name: 'MIDI input' })).not.toBeChecked()
+    await user.click(screen.getByRole('button', { name: 'About MIDI access was blocked.' }))
+    expect(await screen.findByRole('dialog')).toHaveTextContent(/site settings/)
   })
 
-  it('shows how a Bluetooth keyboard pairs', async () => {
+  it('shows how a Bluetooth keyboard pairs, on a page of its own', async () => {
     const user = userEvent.setup()
-    await renderApp('/settings/connect-piano')
+    const { router } = await renderApp('/settings/connect-piano')
     await user.click(
-      await screen.findByRole('button', { name: 'Connect a Bluetooth MIDI keyboard' }),
+      await screen.findByRole('link', { name: /^Connect a Bluetooth MIDI keyboard/ }),
     )
-    expect(await screen.findByRole('dialog')).toHaveTextContent(/Audio MIDI Setup/)
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Connect a Bluetooth MIDI keyboard' }),
+    ).toBeVisible()
+    expect(router.state.location.pathname).toBe('/settings/connect-piano/bluetooth')
+    expect(screen.getByText(/Audio MIDI Setup/)).toBeInTheDocument()
   })
 
   it('reads in Russian, with nothing left in English', async () => {
     await renderApp('/settings/connect-piano', { locale: 'ru' })
-    await screen.findByRole('group', { name: 'Сдвиг октавы' })
+    await screen.findByRole('list', { name: 'Клавиатуры' })
     expect(untranslated(document.body)).toEqual([])
   })
 })

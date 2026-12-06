@@ -149,7 +149,7 @@ describe('a section’s page (ADR 0111)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/play/bz5'))
     expect(router.state.location.search).toEqual({ loop: '17-18', click: true })
     const options = await openBandPage(user, 'Playback options')
-    expect(within(options).getByRole('combobox', { name: 'Metronome' })).toHaveTextContent('On')
+    expect(within(options).getByRole('button', { name: /^Metronome/ })).toHaveTextContent(/On$/)
     await user.keyboard('{Escape}')
     expect(settingsStore.getState().practice.metronome).toBe(false)
     expect(viewsStore.getState().views['/play/bz5']).toEqual({})

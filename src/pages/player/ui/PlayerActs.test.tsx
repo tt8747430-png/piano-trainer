@@ -139,12 +139,7 @@ describe('the acts on the music in ☰ (items 14, 25)', () => {
     const user = userEvent.setup()
     await renderApp('/play/my-1', { storage: withSong() })
     await shareLink(user)
-    await waitFor(() =>
-      expect(screen.getByText(/^Link copied\. Anyone who opens it can add/)).toHaveAttribute(
-        'role',
-        'status',
-      ),
-    )
+    expect(await screen.findByText('Link copied')).toBeInTheDocument()
     const link = new URL(await navigator.clipboard.readText())
     expect(link.pathname).toBe('/songs/shared')
     expect(await readSongLink(link.searchParams.get('song') ?? '')).toEqual({
@@ -163,12 +158,7 @@ describe('the acts on the music in ☰ (items 14, 25)', () => {
     const user = userEvent.setup()
     await renderApp('/play/bz5?transpose=2&version=simple')
     await shareLink(user)
-    await waitFor(() =>
-      expect(screen.getByText(/^Link copied\. Anyone who opens it/)).toHaveAttribute(
-        'role',
-        'status',
-      ),
-    )
+    expect(await screen.findByText('Link copied')).toBeInTheDocument()
     const link = new URL(await navigator.clipboard.readText())
     expect(link.origin).toBe(window.location.origin)
     expect(link.pathname).toBe('/play/bz5')

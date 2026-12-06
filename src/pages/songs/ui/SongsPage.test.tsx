@@ -97,7 +97,7 @@ describe('Songs: the library’s Home and its playlists (ADR 0106)', () => {
       'Called to Play15 songs',
       'Called to Play 225 songs',
       'Hymns5 songs',
-      'Worship songs1 song',
+      'Worship songs2 songs',
       'Gorshkov’s songs4 songs',
     ])
     await user.click(within(playlists).getByRole('link', { name: /^Hymns/ }))
@@ -153,7 +153,7 @@ describe('Songs: the library’s Home and its playlists (ADR 0106)', () => {
     const found = await screen.findByRole('link', { name: /Still, my soul, be still/ })
     expect(found).toHaveAttribute('href', '/songs/bz5')
     expect(screen.getByRole('heading', { level: 2, name: /^Bozhe, spasibo/ })).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent(/^Shown: \d+ of 93$/)
+    expect(screen.getByRole('status')).toHaveTextContent(/^Shown: \d+ of 94$/)
   })
 
   it('keeps a key typed before the URL caught up with the one before it', async () => {

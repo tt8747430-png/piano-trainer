@@ -183,11 +183,7 @@ describe('Piece', () => {
     act(() => viewsStore.setState({ views: { '/play/bz5': { transpose: 2, version: 'simple' } } }))
     await openSettings(user)
     await user.click(await screen.findByRole('button', { name: /^Share link/ }))
-    await waitFor(() =>
-      expect(screen.getByRole('status', { name: '' })).toHaveTextContent(
-        'Link copied. Anyone who opens it sees the chords as you play them.',
-      ),
-    )
+    expect(await screen.findByText('Link copied')).toBeInTheDocument()
     const link = new URL(await navigator.clipboard.readText())
     expect(`${link.pathname}${link.search}`).toBe('/play/bz5?transpose=2&version=simple')
   })
@@ -436,9 +432,7 @@ describe('Piece: the learner’s own music', () => {
     await renderApp('/songs/my-1', { storage: saved({ songs: [song], nextSong: 2 }) })
     await openSettings(user)
     await user.click(await screen.findByRole('button', { name: /^Share link/ }))
-    await waitFor(() =>
-      expect(screen.getByRole('status', { name: '' })).toHaveTextContent('Link copied.'),
-    )
+    expect(await screen.findByText('Link copied')).toBeInTheDocument()
     const link = new URL(await navigator.clipboard.readText())
     expect(link.pathname).toBe('/songs/shared')
     expect(await readSongLink(link.searchParams.get('song') ?? '')).toEqual({

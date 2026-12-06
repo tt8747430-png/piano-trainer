@@ -36,7 +36,7 @@ describe('Remembered views', () => {
     const first = await renderApp('/play/lightly-row', { storage })
     const transpose = await openMenuPage(user, /^Transpose/)
     await user.click(within(transpose).getByRole('button', { name: 'Down a semitone' }))
-    await user.keyboard('{Escape}')
+    await user.keyboard('{Escape}{Escape}')
     const versions = await openMenuPage(user, /^Versions/)
     await user.click(within(versions).getByRole('radio', { name: /^Simplified/ }))
     await waitFor(() =>
