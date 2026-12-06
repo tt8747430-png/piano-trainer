@@ -573,6 +573,7 @@ owner's, typos fixed.
 
 ### The Chord player
 
+- **The band as sheet music (owner, 2026-12-06: "view the chords or styles that are being played as score sheet and not only as chords"):** Chart › Show as Chords · Sheet music; the style's piano part engraved by the Player's sheet music, the chord symbols over it, the Player's playhead following the band, a bar tapped plays from there. In the URL as `show=sheet`, remembered with the screen.
 - **The Chord player's sheets in the Player's heads (2026-11-27):** the section sheet (Verse on the Genos), Share and
   the chord's sheet hold each choice under a sentence-case head over its control, 24 apart, in the Player's white card;
   the passes named as a musician says them (Main, 1st time); no explanation line. Never again: a grey group or a caption

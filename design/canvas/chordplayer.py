@@ -306,7 +306,73 @@ _LEV77 = lambda lab, v: (f'<div style="display: flex; flex-direction: column; ga
 VOL77 = '<div style="display: flex; flex-direction: column; gap: 16px">' + _LEV77('Master', 80) + '<sc-if value="{{cpPiOn}}" hint-placeholder-val="{{true}}">' + _LEV77('Piano', 80) + '</sc-if>' + '<sc-if value="{{cpBaOn}}" hint-placeholder-val="{{true}}">' + _LEV77('Bass', 70) + '</sc-if>' + '<sc-if value="{{cpDrOn}}" hint-placeholder-val="{{true}}">' + _LEV77('Drums', 70) + '</sc-if>' + '</div>'
 SOUND77 = _COL77(GROUP(('toggle', 'Piano', 'cpPiOn', 'cpPiT', 'cpPi'), ('toggle', 'Bass', 'cpBaOn', 'cpBaT', 'cpBa'), ('toggle', 'Drums', 'cpDrOn', 'cpDrT', 'cpDr'), bg=SHEET),
                  _SECT77('Volume', VOL77), _SECT77('Voicing', SEGC('cpVSeg', 36, 14, True)))
-CHART77 = _COL77(_SECT77('Time signature', SEGC('cpMeterSeg', 36, 14, True)), _SECT77('Written as', SEGC('namesSeg', 36, 14, True)))
+_CPV = {'C': ([-2, 0, 2], 'C'), 'G': ([-3, -1, 2], 'G'), 'Am': ([-2, 0, 3], 'A'), 'F': ([-2, 1, 3], 'F'),
+        'C/E': ([-2, 0, 2], 'E'), 'G7': ([-1, 1, 4], 'G'), 'Dm7': ([-1, 1, 3, 5], 'D'), 'Em7': ([0, 2, 4, 6], 'E'), 'A7': ([0, 2, 5], 'A')}
+_CPSHARP = {'A7': 5}
+_CPLH = {'C': (-4, 3), 'D': (-3, 4), 'E': (-2, 5), 'F': (-1, 6), 'G': (0, 7), 'A': (1, 8)}
+_CPSECS = [('Verse', '×2', [['C'], ['G'], ['Am'], ['F'], ['C'], ['G'], ['F', 'G'], ['C']]),
+           ('Chorus', '', [['F'], ['G'], ['C', 'C/E'], ['F', 'G7'], ['Am'], ['F'], ['G7'], ['C']]),
+           ('Bridge', '', [['Dm7'], ['G7'], ['Em7', 'A7'], ['Dm7', 'G7']])]
+_CPSUP = lambda c: (c[:-1], c[-1]) if c[-1] == '7' else (c, '')
+
+def _cp_line(bars, first, w, lap, label):
+    top, ty, by = 30, lambda d: 30 + 28 - d * 3.5, lambda d: 100 + 28 - d * 3.5
+    head = 92 if first else 62
+    bw = (w - head - 1) / len(bars)
+    s = ''.join(f'<path d="M14 {top + i * 7}H{w}" stroke="{INK}" stroke-width=".9"></path><path d="M14 {100 + i * 7}H{w}" stroke="{INK}" stroke-width=".9"></path>' for i in range(5))
+    s += f'<path d="M14 {top}V128" stroke="{INK}" stroke-width="1.4"></path>'
+    s += f'<path d="M11 30C3 38 11 70 4 79C11 88 3 120 11 128" fill="none" stroke="{INK}" stroke-width="1.6" stroke-linecap="round"></path>'
+    s += f'<text x="19" y="58" font-size="28" font-family="Noto Music, serif" fill="{INK}">𝄞</text><text x="19" y="128" font-size="31" font-family="Noto Music, serif" fill="{INK}">𝄢</text>'
+    if first:
+        s += ''.join(f'<path transform="translate(50 {v}) scale(.028 -.028)" d="{BRAVURA["t4"][0]}" fill="{INK}"></path>' for v in (37, 51, 107, 121))
+    names = ''
+    for bi, chords in enumerate(bars):
+        x0 = head + bi * bw
+        s += f'<path d="M{x0 + bw:.1f} {top}V128" stroke="{INK}" stroke-width="1"></path>'
+        beats = 4 // len(chords)
+        for ci, c in enumerate(chords):
+            ds, root = _CPV[c]
+            for k in range(beats):
+                x = x0 + 12 + (ci * beats + k) * (bw - 18) / 4
+                for d in ds:
+                    if d <= -2:
+                        s += f'<path d="M{x - 3.6:.1f} 65H{x + 11.6:.1f}" stroke="{INK}" stroke-width="1"></path>'
+                    if c in _CPSHARP and d == _CPSHARP[c]:
+                        s += f'<path transform="translate({x - 6:.1f} {ty(d):.1f}) scale(.028 -.028)" d="{BRAVURA["sharp"][0]}" fill="{INK}"></path>'
+                    s += f'<path transform="translate({x:.1f} {ty(d):.1f}) scale(.028 -.028)" d="{BRAVURA["black"][0]}" fill="{INK}"></path>'
+                s += f'<path d="M{x + 7.8:.1f} {ty(min(ds)):.1f}V{ty(max(ds)) - 24:.1f}" stroke="{INK}" stroke-width=".9"></path>'
+            lo, hi = _CPLH[root]
+            xl = x0 + 12 + ci * beats * (bw - 18) / 4
+            glyph = 'whole' if beats == 4 else 'half'
+            for d in (lo, hi):
+                if d <= -2:
+                    s += ''.join(f'<path d="M{xl - 4:.1f} {y}H{xl + 14:.1f}" stroke="{INK}" stroke-width="1"></path>' for y in ((135,) if d > -4 else (135, 142)))
+                s += f'<path transform="translate({xl:.1f} {by(d):.1f}) scale(.028 -.028)" d="{BRAVURA[glyph][0]}" fill="{INK}"></path>'
+            if glyph == 'half':
+                s += f'<path d="M{xl + 7.8:.1f} {by(lo):.1f}V{by(hi) - 24:.1f}" stroke="{INK}" stroke-width=".9"></path>'
+            r, sup = _CPSUP(c)
+            names += (f'<span style="position: absolute; left: {(xl / w) * 100:.2f}%; top: 0; font-family: {SERIF}; font-size: {16 if lap else 15}px; font-weight: 600; line-height: 20px; color: {INK}; white-space: nowrap">{r}'
+                      + (f'<sup style="font-size: max(12px, .6em); vertical-align: .6em; margin-left: 1px">{sup}</sup>' if sup else '') + '</span>')
+    s += f'<path d="M{w - 0.5} {top}V128" stroke="{INK}" stroke-width="1"></path>'
+    svg = f'<svg viewBox="0 -4 {w} 152" width="100%" aria-hidden="true" style="display: block; overflow: visible">{s}</svg>'
+    return head, bw, svg, names
+
+def CPSCORE(lap):
+    per, w = (4, 760) if lap else (2, 370)
+    lines = ''
+    for si, (name, rep, bars) in enumerate(_CPSECS):
+        for li in range(0, len(bars), per):
+            chunk = bars[li:li + per]
+            head, bw, svg, names = _cp_line(chunk, li == 0 and si == 0, w, lap, name)
+            his = ''.join(f'<sc-if value="{{{{cpScHi.s{si}b{li + bi}}}}}" hint-placeholder-val="{{{{false}}}}"><span aria-hidden="true" data-ph style="position: absolute; left: calc({(head + bi * bw + 7) / w * 100:.2f}% - 1px); top: {34 / 152 * 100:.2f}%; height: {(128 - 30) / 152 * 100:.2f}%; width: 2px; border-radius: 1px; background: #85B8DC; pointer-events: none"></span></sc-if>' for bi in range(len(chunk)))
+            bar_n = sum(len(b) for _, _, b in _CPSECS[:si]) + li + 1
+            label = (f'<p style="margin: 0 0 2px; font-family: {SERIF}; font-size: {14 if lap else 12}px; font-weight: 700; line-height: 18px; color: {INK}">{name}{" " + rep if rep else ""}</p>' if li == 0
+                     else f'<p style="margin: 0 0 2px; font-family: {SERIF}; font-size: {14 if lap else 12}px; line-height: 18px; color: {INK}">{bar_n}</p>')
+            lines += (f'<div style="display: flex; flex-direction: column">{label}<div role="img" aria-label="{name}, bars {li + 1} to {li + len(chunk)}" style="position: relative; width: {len(chunk) / per * 100:.2f}%; padding-top: 22px">'
+                      f'<div style="position: absolute; left: 0; right: 0; top: 0; height: 22px">{names}</div><div style="position: relative">{his}{svg}</div></div></div>')
+    return (f'<section aria-label="Sheet music" style="display: flex; flex-direction: column; gap: {28 if lap else 20}px; padding: {"8px 0 24px" if lap else "4px 0 16px"}; max-width: {960 if lap else 402}px">'
+            f'<p style="margin: 0; font-size: 14px; color: {SOFT}">Piano · {{{{styleL}}}}</p>{lines}</section>')
+CHART77 = _COL77(_SECT77('Show as', SEGC('showSeg', 36, 14, True)), _SECT77('Time signature', SEGC('cpMeterSeg', 36, 14, True)), _SECT77('Written as', SEGC('namesSeg', 36, 14, True)))
 FOLLOW77 = GROUP(('toggle', 'Follow a MIDI arranger', 'followSw', 'toggleFollow'), bg=SHEET)
 _MIDIROWS = (('val', 'Keyboard', 'Not connected'), ('raw', f'<span style="display: block; padding: 0 16px; margin: 2px 0 10px; font-size: 15px; line-height: 1.4; color: {SOFT}">Plug in a keyboard by USB or pair it by Bluetooth, then press a key.</span>'))
 MIDI77 = GROUP(*_MIDIROWS, ('toggle', 'Follow a MIDI arranger', 'followSw', 'toggleFollow'), bg=SHEET)
@@ -328,7 +394,7 @@ GDOCK77 = (f'<sc-if value="{{{{cpGDock}}}}" hint-placeholder-val="{{{{false}}}}"
 lm77 = (f'<div data-menuroot style="position: absolute; inset: 0; display: flex; flex-direction: column">' + BAND77
         + '<div style="flex: 1; min-height: 0; display: flex">' + RAIL77 + PANELS77
         + '<div style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column">'
-        + '<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 10px 40px 24px">' + SHOWSTATES() + CHARTL77 + '</div>'
+        + '<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 10px 40px 24px">' + SHOWSTATES() + '<sc-if value="{{cpChartOn}}" hint-placeholder-val="{{true}}">' + CHARTL77 + '</sc-if><sc-if value="{{cpScoreOn}}" hint-placeholder-val="{{false}}">' + CPSCORE(True) + '</sc-if></div>'
         + GDOCK77 + f'<sc-if value="{{{{cpKeysOn}}}}" hint-placeholder-val="{{{{true}}}}">{KEYS77(170, True)}</sc-if>'
         + '</div></div></div>')
 
@@ -337,13 +403,13 @@ PHHDR77 = (f'<header data-band style="flex: none; position: relative; z-index: 2
            + PHTRANSPORT('playOff', loop_name='{{hdLoopTip}}') + PHKEYSBTN
            + f'<button type="button" aria-label="Menu" data-tip="Menu" aria-haspopup="dialog" aria-expanded="{{{{phMenuX}}}}" onClick="{{{{phMenu}}}}" style="{_PB}; color: {{{{phMenuFg}}}}">{MENUI}</button></div></header>')
 ph77 = (PHHDR77
-        + f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 16px">{SHOWSTATES()}{CHART59(8, 8, 60, 21, 2, TITLE76)}<sc-if value="{{{{cpChordRoomOn}}}}" hint-placeholder-val="{{{{false}}}}"><div aria-hidden="true" style="flex: none; height: 70dvh"></div></sc-if></main>'
+        + f'<main class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 24px; display: flex; flex-direction: column; gap: 16px">{SHOWSTATES()}<sc-if value="{{{{cpChartOn}}}}" hint-placeholder-val="{{{{true}}}}">{CHART59(8, 8, 60, 21, 2, TITLE76)}</sc-if><sc-if value="{{{{cpScoreOn}}}}" hint-placeholder-val="{{{{false}}}}"><div style="display: flex; flex-direction: column; gap: 12px">{TITLE76}{CPSCORE(False)}</div></sc-if><sc-if value="{{{{cpChordRoomOn}}}}" hint-placeholder-val="{{{{false}}}}"><div aria-hidden="true" style="flex: none; height: 70dvh"></div></sc-if></main>'
         + f'<sc-if value="{{{{arOn}}}}" hint-placeholder-val="{{{{true}}}}">{GENOS77("position: relative; flex: none; margin: 8px 16px", False)}</sc-if>'
         + f'<sc-if value="{{{{cpKeysOn}}}}" hint-placeholder-val="{{{{true}}}}">{KEYS77(112)}</sc-if>')
 SHUFFLEP = '<path d="m18 14 4 4-4 4"></path><path d="m18 2 4 4-4 4"></path><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"></path><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"></path><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"></path>'
 _sep = f'<div role="separator" style="flex: none; height: 1px; margin: 4px 12px; background: {LINE}"></div>'
 PHNAV77 = BSHEET('phMenuOn', '{{sheetsL}}', '<div style="display: flex; flex-direction: column; gap: 8px; margin: 0 -8px">' + FROWS([(_FI(DRUMP), 'Style', '{{styleL}}', 'cpPhStyle'), ('Tr', 'Key', '{{keyL}} major', 'cpPhKey'), ('Speed', 'Tempo', '{{bpmL}} BPM', 'cpPhTempo'),
-                    (_FI(CHARTP), 'Chart', '{{namesL}}', 'cpPhChart'), ('Midi', 'MIDI', '{{cpMidiL}}', 'cpPhMidi')], lines=False, h=48)
+                    (_FI(CHARTP), 'Chart', '{{cpChartRowL}}', 'cpPhChart'), ('Midi', 'MIDI', '{{cpMidiL}}', 'cpPhMidi')], lines=False, h=48)
            + _sep + ('<div style="display: flex; flex-direction: column">' + FROW('Share', 'Share…', '', 'openShare', INK, False, line=False, h=48, fs=17) + '<sc-if value="{{cpHasProg}}" hint-placeholder-val="{{true}}">' + FROW('Exp', 'Export', '', 'cpPhExp', line=False, h=48, fs=17) + FROW('Print', 'Print', '', 'printSheet', INK, False, line=False, h=48, fs=17) + '</sc-if>' + FROW(FICONS['Imp'], 'Import chart…', '', 'importChart', INK, False, line=False, h=48, fs=17) + FROW(_FI(SHUFFLEP), 'Randomize chords', '', 'randomize', INK, False, line=False, h=48, fs=17) + '</div>')
            + f'<sc-if value="{{{{cpHasProg}}}}" hint-placeholder-val="{{{{true}}}}">' + _sep + FROWS([(_FI(LISTPLUSP), 'Save to my progressions', '', 'saveProg', INK, False), (_FI(LISTMUSP), 'Open in Progressions', '', 'Progressions.dc.html')], lines=False, h=48) + '</sc-if></div>', minh='{{cpPhHold}}')
 BACK77 = f'<button type="button" aria-label="Back" data-tip="Back" onClick="{{{{phToMenu}}}}" style="{GLASSST}">{CHEV_L}</button>'
@@ -382,7 +448,7 @@ _j77 = r"""    const RAIL77 = st.rail77 ?? 'Ch', rp = (k) => ({ ['rail' + k + 'O
     const HOLD = () => { const d = [...document.querySelectorAll('section[role=dialog]')].pop(); return Math.max(st.phHold || 0, d ? d.offsetHeight : 0); };
     // a band popover opens at its control: the control's left, the band's foot plus 8 (the ruling), measured at the tap
     const BANDAT = (e) => { const t = e && e.currentTarget, p = t && t.closest && t.closest('[data-menuroot]'); if (!p) return null; const b = t.getBoundingClientRect(), r = p.getBoundingClientRect(), k = (r.width / p.offsetWidth) || 1; return 'left: ' + Math.round((b.left - r.left) / k) + 'px; top: 72px'; };
-    const CP77K = { bandStyle: (e) => set({ sheet: st.sheet === 'style' ? null : 'style', bandPos: BANDAT(e) }), bandTempo: (e) => set({ sheet: st.sheet === 'tempo' ? null : 'tempo', bandPos: BANDAT(e) }), optsPos: st.bandPos || 'left: 373px; top: 72px', midiPos: st.bandPos || 'left: 807px; top: 72px', stylePos: st.bandPos || 'left: 717px; top: 72px', keyPos: st.bandPos || 'left: 501px; top: 72px', tempoPos: st.bandPos || 'left: 608px; top: 72px', cpHasProg: SECS.some((x) => x[3].some((b) => b.some((c) => !!c))), shareErrT: st.shareErr === 'failed' ? 'Couldn’t share the sheet. Try again.' : 'You’re offline. Connect to share.', cpTypedOn: st.sheet === 'chord' && typeof st.typed === 'string', cpTyped: st.typed || '', cpTypedBad: typeof st.typed === 'string' && st.typed.trim() !== '' && !READ(st.typed), cpTypedRing: typeof st.typed === 'string' && st.typed.trim() !== '' && !READ(st.typed) ? '#B3261E' : '#DAD1C8', cpTypedWhy: '“' + (st.typed || '').trim() + '” isn’t a chord', cpTypeIn: (e) => { const v = e.target.value, c = READ(v); if (c) editSecs((x) => { x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0][selCi] = c; }, { typed: v }); else set({ typed: v }); }, closeSheet: () => set({ sheet: null, typed: null, phHold: null, bandPos: null }), cpPhHold: (st.phHold || 0) + 'px', ...['Ch', 'St', 'Ge', 'Ca'].reduce((o, k) => ({ ...o, ...rp(k) }), {}), cpRailNone: () => set({ rail77: 'none' }), railSrchW: 500, railKeysW: 500, railSrchBg: 'transparent', railKeysBg: 'transparent', cpMeterSeg: seg(['2/4', '3/4', '4/4', '6/8', '12/8'], st.meter ?? '4/4', (l) => set({ meter: l, meterWas: st.meter ?? '4/4', toastT: 'Laid out in ' + l })), cpSearch: () => set({ sheet: 'search' }), searchOn: st.sheet === 'search', cpKeysHelp: () => set({ sheet: 'keys' }), keysOn2: st.sheet === 'keys',
+    const CP77K = { showSeg: seg(['Chords', 'Sheet music'], st.show ?? 'Chords', (l) => set({ show: l })), cpScoreOn: st.show === 'Sheet music', cpChartOn: st.show !== 'Sheet music', cpChartRowL: st.show === 'Sheet music' ? 'Sheet music' : (st.names ?? 'Chords'), cpScHi: st.playing ? { ['s' + (st.at ?? [0, 2])[0] + 'b' + (st.at ?? [0, 2])[1]]: true } : {}, bandStyle: (e) => set({ sheet: st.sheet === 'style' ? null : 'style', bandPos: BANDAT(e) }), bandTempo: (e) => set({ sheet: st.sheet === 'tempo' ? null : 'tempo', bandPos: BANDAT(e) }), optsPos: st.bandPos || 'left: 373px; top: 72px', midiPos: st.bandPos || 'left: 807px; top: 72px', stylePos: st.bandPos || 'left: 717px; top: 72px', keyPos: st.bandPos || 'left: 501px; top: 72px', tempoPos: st.bandPos || 'left: 608px; top: 72px', cpHasProg: SECS.some((x) => x[3].some((b) => b.some((c) => !!c))), shareErrT: st.shareErr === 'failed' ? 'Couldn’t share the sheet. Try again.' : 'You’re offline. Connect to share.', cpTypedOn: st.sheet === 'chord' && typeof st.typed === 'string', cpTyped: st.typed || '', cpTypedBad: typeof st.typed === 'string' && st.typed.trim() !== '' && !READ(st.typed), cpTypedRing: typeof st.typed === 'string' && st.typed.trim() !== '' && !READ(st.typed) ? '#B3261E' : '#DAD1C8', cpTypedWhy: '“' + (st.typed || '').trim() + '” isn’t a chord', cpTypeIn: (e) => { const v = e.target.value, c = READ(v); if (c) editSecs((x) => { x[st.sel ? st.sel[0] : 0][3][st.sel ? st.sel[1] : 0][selCi] = c; }, { typed: v }); else set({ typed: v }); }, closeSheet: () => set({ sheet: null, typed: null, phHold: null, bandPos: null }), cpPhHold: (st.phHold || 0) + 'px', ...['Ch', 'St', 'Ge', 'Ca'].reduce((o, k) => ({ ...o, ...rp(k) }), {}), cpRailNone: () => set({ rail77: 'none' }), railSrchW: 500, railKeysW: 500, railSrchBg: 'transparent', railKeysBg: 'transparent', cpMeterSeg: seg(['2/4', '3/4', '4/4', '6/8', '12/8'], st.meter ?? '4/4', (l) => set({ meter: l, meterWas: st.meter ?? '4/4', toastT: 'Laid out in ' + l })), cpSearch: () => set({ sheet: 'search' }), searchOn: st.sheet === 'search', cpKeysHelp: () => set({ sheet: 'keys' }), keysOn2: st.sheet === 'keys',
       cpFams: (() => { const CAT = [["Pop", [["", [["Pop 1", ""], ["Pop 2", ""], ["Pop 3", ""], ["Pop 4", ""], ["Pop 5", ""]]]]], ["Rock", [["", [["Rock 1", ""], ["Rock 2", ""]]]]], ["Ballad", [["", [["Ballad 1", ""], ["Ballad 2", ""], ["Ballad 3", ""], ["Ballad 4", ""]]]]], ["Worship and gospel", [["", [["Worship ballad 1", ""], ["Worship ballad 2", ""], ["Gospel 1", ""], ["Gospel 2", "swing"]]]]], ["Hymn", [["", [["Hymn 1", ""], ["Hymn 2", ""]]]]], ["Hip hop", [["", [["Hip hop 1", ""], ["Hip hop 2", "swing"]]]]], ["Disco", [["", [["Disco 1", ""], ["Disco 2", ""]]]]], ["Funk", [["", [["Funk 1", ""], ["Funk 2", ""]]]]], ["Reggae", [["", [["Reggae 1", ""], ["Reggae 2", "swing"]]]]], ["Latin", [["", [["Bossa nova", ""], ["Samba", ""]]]]], ["Jazz", [["", [["Swing 1", "swing"], ["Swing 2", "swing"], ["Jazz ballad", "swing"], ["Jazz waltz", "3/4 swing"]]]]], ["Blues", [["", [["Shuffle", "swing"], ["Slow blues", "swing"]]]]], ["Classical", [["", [["Alberti", ""], ["Arpeggio", ""], ["Waltz", "3/4"]]]]], ["Piano patterns", [["The five ways (lesson 3)", [["1 · Bass + chords", ""], ["2 · Broken chords", ""], ["3 · Arpeggio (3rd, then 5th + octave)", ""], ["4 · Arpeggio 1–5–8 · 3–5–8–5–3", ""], ["5 · Bass + chords (dotted bass)", ""]]], ["Right-hand techniques", [["♪♩ Chord, then octave jumps", ""], ["♪♪♪♪ Arpeggio up two octaves", ""], ["♬ Runs down to the root", ""], ["♫ Run up 1–2–3–5", ""], ["♩.♪♩ Dotted chords", ""], ["3 chords", ""], ["Inversions: root, 1st, 2nd", ""], ["5.1 · The ♭7 under the root", ""], ["5.2 · Falling line 1–7–♭7–6", ""], ["5.3 · The 3rd moves 3–2–4–3", ""], ["Rising sixths", ""], ["Falling sixths", ""]]], ["Octaves and chords (level 2)", [["Octaves", ""], ["Octaves (scale)", ""], ["Chords", ""]]], ["The seven types of accompaniment", [["1 · Harmonic basis", ""], ["2 · Bass–chord alternation", ""], ["3 · Chord pulse", ""], ["4 · Harmonic figuration", ""], ["4b · Broken arpeggios", ""], ["5 · Melody doubling", ""], ["6 · Elements of the melody", ""], ["7 · Harmony in the melody", ""]]], ["Arranging the accompaniment", [["1 · Chord pulse", ""], ["2 · Pulse with the 2nd", ""], ["3 · Broken in 8ths", ""], ["4 · Harmonic figuration", ""], ["5 · Pulse, then a run", ""], ["6 · A line on beats 3 and 4", ""]]], ["Rhythm styles", [["Whole notes", ""], ["Chord flow (I–IV–I–V–I shapes)", ""], ["Pop 8ths", ""], ["Pop syncopated", ""], ["Ballad arpeggio", ""], ["Rock", ""], ["Blues shuffle", ""], ["R&B", ""], ["Jazz Charleston", ""], ["Hip-hop", ""], ["Salsa montuno", ""], ["Funk", ""], ["Gospel", ""], ["Country", ""]]]]]]; let at = 0; return CAT.map(([n, shs]) => ({ n, shelves: shs.map(([sh, ss]) => ({ sh, shOn: !!sh, styles: ss.map(([y, feel], j) => { const i = at++; return { n: y, feel, on: i === s ? 'true' : 'false', fw: i === s ? 600 : 400, line: j ? '#E5DED6' : 'transparent', sel: i === s, pick: () => set({ style: i, ...(st.sheet === 'style' ? { sheet: null } : {}) }) }; }) })) })); })(),
       cpStartD: st.playing ? 'M7 5h10v14H7z' : 'M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z', cpArTitle: st.playing ? dev + (MAINL ? ' · playing Main ' + MAINL : ' · playing') : dev + ' · stopped', cpAlone: st.alone === true || st.alone === 'denied', cpArLine: st.alone === 'denied' ? 'MIDI access was blocked. The app’s band plays the style’s sections.' : st.alone === 'unsupported' ? 'This browser can’t connect a Genos: Chrome or Edge can. The app’s band plays the style’s sections.' : st.alone ? 'No Genos found. The app’s band plays the style’s sections.' : 'Connected: Genos', cpRetry: () => set({ alone: false }),
       cpMidiL: (st.follow ?? false) ? (st.alone === 'denied' ? 'Blocked' : st.alone === 'unsupported' ? 'Not available' : st.alone ? 'No device' : 'Genos') : 'Not connected', cpGDock: !!(st.follow ?? false) && RAIL77 !== 'Ge',

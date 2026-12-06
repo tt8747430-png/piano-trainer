@@ -13,7 +13,13 @@ the next publish sends every pending board and the lines get the new version.
 
 
 
+
+
 ## Changes
+
+- 2026-12-06 · SHEETPLAYHEAD · the Chord player's sheet music takes the Player's playhead (2px #85B8DC before the chord sounding, the kit's PLAYHEAD) in place of the honey bar, and numbers each line's first bar after the first, as the app's SheetMusic engraves them · ChordPlayer, ChordPlayerLaptop · v992
+
+- 2026-12-06 · SHEETVIEW · the Chord player shows its band as sheet music: Chart › Show as Chords · Sheet music (first in the Chart panel and ☰'s Chart page, the row's value Sheet music when chosen), the piano part of the style played (Pop 1: a chord on every beat, the left hand's octave held) on a grand staff, the chord symbols over it, each section's name (Verse ×2) over its first line, 2 bars a line on a phone and 4 on a laptop, the bar sounding washed in honey · ChordPlayer, ChordPlayerLaptop · v991
 
 - 2026-12-04 · REINPUT · Notes gains Re-input pitches (I cycles it after Chord; a notehead with an up-and-down arrow), as Sibelius's Re-input Pitches and Dorico's Lock durations: the keys played give the notes at the caret new pitches, keeping their rhythm; Settings' Edit a score help says so · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, Settings, SettingsLaptop · v990
 
