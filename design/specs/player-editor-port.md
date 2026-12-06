@@ -186,3 +186,21 @@ Order: 1, 2, 9, 10, 6, 7, 8, 4, 5, 3, 14, 11, 12, 13, 15, 16 (the laptop Player)
 - 2026-12-04 · items 3, 26 · every version row carries VERPANEL's 1px top border, the first one transparent, so the list starts 1 under the card's edge on both sizes, as the board (131 on the 402 phone, measured).
 - 2026-12-04 · items 3, 7, 26 · one hairline shape: the kit's Player rows (VERPANEL, TRROWS, HDRPOPS, the switch rows, ACCPANEL) part on an inset line as GROUP and FRADIO, never a top border adding a pixel per row; the app's Versions rows and New version wear the same inset line. Measured at 402: Versions 130 · 182 · 234, Transpose's Key centred at 202, board and app alike.
 - 2026-12-04 · item 19 · the editor's Instruments as INSTBODY on both sizes: each part a filled card (48, 12 round, the fill; 12 and 4 in on a laptop, 16 and 6 on a phone) with its glyph (the voice's microphone, the piano's keys, a staff a note), its name semibold, Solo as the ruled S (ink-filled while on) and the eye (EyeOff in soft ink while hidden, as PARTSECTION; the board's #BFB3A7 was a near value and is gone), the grip 20 wide outside at its left and ··· 44 outside at its right, the cards 8 apart; New instrument a plain 44 button 24 in, 16 under the list, opening its page (Back to Instruments, the instruments the song can take as ink rows in a card), in the panel's place on a laptop. The All switch, Sort and Score order went (the board draws none; View's Parts holds All). Measured at 402: cards 40 to 338 at 130 and 186, Solo 236, eye 288, ··· 342, as the Editor board.
+
+### Chord versions, a song's reharmonisations (2026-12-06)
+
+- **Source:** the owner, 2026-12-06: "on the chorus there are chords that play 4 bars or one whole measure and it is
+  like boring, what other chords can we use like we use 251 in the voi canta bunatatea ta"; then "give me all these
+  variations in as song version so that i can chose them separately".
+- **Today:** a version is the Player's choices (level, pattern, figures); a song's chords are its one written chart.
+- **Built:** a song may carry chord versions (`harmonies` in its content: an id, its name in `en` and `ru`, and the new
+  lines of the sections it changes, bar for bar the written ones). Versions lists them after Original, Simplified and
+  Easy, each "New chords"; one opens through the URL's `harmony`, is renamed or set as default like a built-in level,
+  and is never deleted. In each bar whose chords change, the right hand keeps the melody (the written right hand's top
+  line, as Easy) and the left hand plays the song's pattern on the new chords; every other bar is played as written.
+  A learner's version made from one keeps it.
+- **Cum va fi** carries six, over every chorus (the interlude stays): Walking bass (the bass steps down under the same
+  chords), Secondary dominants (E7, A7, D7, G7 on beats 3–4 of line 1), 2–5 into each chord (Bm7b5–E7, Em7–A7, Am7–D7,
+  Dm7–G7), Line cliché (Em, Em(maj7), Em7, Em6 and the same on Am), Minor 2–5–1 (Cmaj7, Am7–F#m7b5, B7–B7b9, Em) and
+  Building chorus (the walking bass first, then the 2–5s and the line cliché, the 2–5–1 on line 2, the last two plain).
+- **Canvas:** v993, the Versions rows on PlayerDesk, PlayerApp and the editor boards.
