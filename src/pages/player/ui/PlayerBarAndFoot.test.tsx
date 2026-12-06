@@ -40,10 +40,10 @@ describe('the Player’s phone band and ☰ (items 24–26)', () => {
       'true',
     )
     expect(rows(menu).filter((row) => row !== 'Practice' && row !== 'Edit')).toEqual([
-      'VersionsOriginal',
-      'TransposeG major',
-      'MIDI keyboardNot connected',
-      'Recordings0',
+      'Versions, Original',
+      'Transpose, G major',
+      'MIDI keyboard, Not connected',
+      'Recordings, 0',
       'Annotate',
       'Share link',
       'Export',

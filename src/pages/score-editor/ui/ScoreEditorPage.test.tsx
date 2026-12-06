@@ -1125,7 +1125,7 @@ describe('the score editor', () => {
     const { midi: keyboard } = await renderApp('/edit/my-1', { storage: withSong() })
     const gear = await openMenu(user)
     expect(within(gear).getByRole('button', { name: /^Recordings/ })).toHaveTextContent(
-      /^Recordings\s*0$/,
+      /^Recordings, 0$/,
     )
     await user.click(within(gear).getByRole('button', { name: /^MIDI keyboard/ }))
     const page = await screen.findByRole('dialog')
@@ -2059,7 +2059,7 @@ describe('the score editor’s takes', () => {
     })
     const gear = await openMenu(user)
     expect(within(gear).getByRole('button', { name: /^Recordings/ })).toHaveTextContent(
-      /^Recordings\s*0$/,
+      /^Recordings, 0$/,
     )
     await user.keyboard('{Escape}')
     connect(keyboard)
