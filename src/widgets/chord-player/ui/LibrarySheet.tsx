@@ -150,14 +150,25 @@ export function LibrarySheet({
         <ul className="flex flex-col">
           {shelfSongs.map((song) => (
             <li key={song.id}>
-              <button
-                type="button"
-                onClick={() => onOpenSong(song)}
-                className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] min-w-0 flex-col justify-center rounded-control px-2 py-1 text-left hover:bg-muted"
-              >
-                <span className="font-semibold text-pretty">{song.name}</span>
-                {song.by ? <span className="text-muted-foreground">{song.by}</span> : null}
-              </button>
+              {song.version ? (
+                <button
+                  type="button"
+                  onClick={() => onOpenSong(song)}
+                  className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] min-w-0 flex-col justify-center rounded-control py-1 ps-6 pe-2 text-left hover:bg-muted"
+                >
+                  <span className="text-pretty">{localText(song.version, locale)}</span>
+                  <span className="text-muted-foreground">{t('chordPlayer.newChords')}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onOpenSong(song)}
+                  className="-mx-2 flex min-h-12 w-[calc(100%+1rem)] min-w-0 flex-col justify-center rounded-control px-2 py-1 text-left hover:bg-muted"
+                >
+                  <span className="font-semibold text-pretty">{song.name}</span>
+                  {song.by ? <span className="text-muted-foreground">{song.by}</span> : null}
+                </button>
+              )}
             </li>
           ))}
         </ul>

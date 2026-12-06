@@ -738,6 +738,7 @@ export const practice = {
     mine: 'My chord sheets',
     noneMine: 'None saved yet.',
     songs: 'Songs',
+    newChords: 'New chords',
     progressions: 'Progressions',
     opened: 'Opened {{name}}',
     undo: 'Undo',

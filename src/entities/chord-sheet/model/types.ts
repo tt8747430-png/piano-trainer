@@ -1,3 +1,4 @@
+import type { LocalText } from '@/shared/i18n'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
 
 export const BAND_PARTS = ['piano', 'bass', 'drums'] as const
@@ -64,6 +65,7 @@ export interface ChordSheetSong {
   readonly by: string
   readonly text: string
   readonly tempo: number
+  readonly version?: LocalText
 }
 
 export const MOST_SHEETS = 100

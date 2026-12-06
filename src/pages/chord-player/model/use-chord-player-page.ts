@@ -1,3 +1,4 @@
+import { localText, useLocale } from '@/shared/i18n'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,6 +34,7 @@ import {
 
 export function useChordPlayerPage() {
   const { t } = useTranslation('practice')
+  const locale = useLocale()
   const view = useSearch({ from: '/full-screen/practice/chord-player' })
   const navigate = useNavigate()
   const setSearch = useSetSearch<ChordPlayerView>()
@@ -125,7 +127,10 @@ export function useChordPlayerPage() {
     },
     openSong(song) {
       if (!hand) return
-      hold({ ...hand.entry, text: song.text, draft: null, tempo: song.tempo }, song.name)
+      hold(
+        { ...hand.entry, text: song.text, draft: null, tempo: song.tempo },
+        song.version ? `${song.name} · ${localText(song.version, locale)}` : song.name,
+      )
     },
   }
 

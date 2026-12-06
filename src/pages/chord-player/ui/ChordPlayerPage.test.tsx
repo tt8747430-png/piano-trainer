@@ -136,6 +136,22 @@ describe('the Chord player', () => {
     await waitFor(() => expect(boxes()).toEqual(['C, 4 beats', 'G, 4 beats']))
     expect(screen.queryByText('Piano · Pop 1')).toBeNull()
   })
+  it('opens a song’s chord version from Chord sheets, named for it', async () => {
+    const user = userEvent.setup()
+    await open()
+    await screen.findByRole('button', { name: /^C, 4 beats$/ })
+    await user.click(screen.getAllByRole('button', { name: /open another/ })[0] ?? document.body)
+    await user.click(await screen.findByRole('menuitem', { name: 'All chord sheets' }))
+    await user.click(await screen.findByRole('radio', { name: /^Worship/ }))
+    await user.click(await screen.findByRole('button', { name: /^Walking bass/ }))
+    expect(
+      await screen.findByRole('button', {
+        name: /^Cum va fi în cerul Tău, Părinte\? · Walking bass.*open another/,
+      }),
+    ).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Em\/D, 2 beats$/ })).not.toHaveLength(0)
+  })
+
   it('keeps the sheet’s tempo when another style is chosen', async () => {
     const user = userEvent.setup()
     await open()

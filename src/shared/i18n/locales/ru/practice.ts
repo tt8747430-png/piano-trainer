@@ -765,6 +765,7 @@ export const practice: LocaleResources['practice'] = {
     mine: 'Мои сетки',
     noneMine: 'Пока ничего не сохранено.',
     songs: 'Песни',
+    newChords: 'Новые аккорды',
     progressions: 'Последовательности',
     opened: 'Открыто: {{name}}',
     undo: 'Отменить',
