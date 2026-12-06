@@ -10,6 +10,7 @@ export {
   type Listing,
   type Piece,
   type PieceId,
+  type Harmony,
   type Section,
   type KeyText,
   type SectionKind,
@@ -29,6 +30,8 @@ export {
 
 export {
   chartOf,
+  harmoniesOf,
+  harmonyChart,
   hasChartPlan,
   hasWrittenStaves,
   patternsOfPiece,
@@ -186,7 +189,11 @@ export { asChartPiece } from './model/degree-chart'
 export {
   BUILT_IN_VERSIONS,
   VERSION_NAME_MAX,
+  harmonyOfVersion,
+  harmonyVersionId,
   isBuiltInVersion,
+  isFixedVersion,
+  isHarmonyId,
   type BuiltInVersion,
   type SavedVersion,
   type SongVersions,

@@ -11,6 +11,8 @@ import {
   isPiece,
   musicOf,
   printedHeader,
+  harmonyOfVersion,
+  harmonyVersionId,
   isBuiltInVersion,
   selectHasVersion,
   usePieces,
@@ -153,19 +155,25 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
   const openVersion =
     search.ver && versions.list.some((saved) => saved.id === search.ver)
       ? search.ver
-      : choice.version
+      : choice.harmony
+        ? harmonyVersionId(choice.harmony)
+        : choice.version
   const openOne = (opened: OpenedVersion) =>
     setSearch(
       opened.saved
         ? { ...AS_WRITTEN, ...versionSearch(opened.saved.params), ver: opened.id }
-        : { ...AS_WRITTEN, version: opened.id, ver: undefined },
+        : opened.harmony !== null
+          ? { ...AS_WRITTEN, harmony: opened.harmony, ver: undefined }
+          : { ...AS_WRITTEN, version: opened.id, ver: undefined },
     )
   const openDefault = useEffectEvent(() => {
     if (search.ver !== undefined || Object.keys(versionParams(search)).length > 0) return
     const saved = versions.list.find((each) => each.id === versions.opens)
-    if (saved) openOne({ id: saved.id, saved })
+    const harmony = harmonyOfVersion(versions.opens)
+    if (saved) openOne({ id: saved.id, saved, harmony: null })
+    else if (harmony) openOne({ id: versions.opens, saved: null, harmony })
     else if (isBuiltInVersion(versions.opens) && versions.opens !== 'original')
-      openOne({ id: versions.opens, saved: null })
+      openOne({ id: versions.opens, saved: null, harmony: null })
   })
   useEffect(() => openDefault(), [])
   const history = useSongHistory(piece.id, title)

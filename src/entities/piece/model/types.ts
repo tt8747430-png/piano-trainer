@@ -52,6 +52,12 @@ export interface Section {
   readonly lines: readonly string[]
 }
 
+export interface Harmony {
+  readonly id: string
+  readonly name: LocalText
+  readonly sections: Readonly<Record<number, readonly string[]>>
+}
+
 export interface Source {
   readonly book: BookId
   readonly number?: number
@@ -119,6 +125,7 @@ export interface ChartPiece extends PieceCommon {
   readonly staves?: readonly PieceStaff[]
   readonly leadSheet?: boolean
   readonly hands?: Hands
+  readonly harmonies?: readonly Harmony[]
   readonly lyrics?: readonly string[]
   readonly lyricsOn?: LyricsStaff
   readonly pedal?: string

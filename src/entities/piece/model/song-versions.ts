@@ -15,7 +15,7 @@ export interface SongVersions {
   readonly list: readonly SavedVersion[]
   readonly opens: string
   readonly next: number
-  readonly names: Readonly<Partial<Record<BuiltInVersion, string>>>
+  readonly names: Readonly<Record<string, string>>
 }
 
 export const VERSION_NAME_MAX = 60
@@ -23,6 +23,20 @@ export const VERSION_NAME_MAX = 60
 const SAVED_ID = /^v[1-9]\d*$/
 const isBuiltIn = (value: unknown): value is BuiltInVersion =>
   BUILT_IN_VERSIONS.some((each) => each === value)
+
+const HARMONY_VERSION = /^harmony:([a-z0-9-]{1,40})$/
+
+export const isHarmonyId = (value: unknown): value is string =>
+  typeof value === 'string' && /^[a-z0-9-]{1,40}$/.test(value)
+
+export const harmonyVersionId = (harmony: string): string => `harmony:${harmony}`
+
+export function harmonyOfVersion(id: string): string | null {
+  return HARMONY_VERSION.exec(id)?.[1] ?? null
+}
+
+export const isFixedVersion = (value: unknown): value is string =>
+  isBuiltIn(value) || (typeof value === 'string' && HARMONY_VERSION.test(value))
 
 export const NO_VERSIONS: SongVersions = { list: [], opens: 'original', next: 1, names: {} }
 
@@ -57,16 +71,16 @@ export function songVersionsOf(value: unknown): SongVersions | null {
     return [version]
   })
   const opens =
-    typeof value.opens === 'string' && (isBuiltIn(value.opens) || seen.has(value.opens))
+    typeof value.opens === 'string' && (isFixedVersion(value.opens) || seen.has(value.opens))
       ? value.opens
       : 'original'
   const past = Math.max(0, ...list.map((each) => Number(each.id.slice(1)))) + 1
   const next = typeof value.next === 'number' && Number.isSafeInteger(value.next) ? value.next : 1
-  const names: Partial<Record<BuiltInVersion, string>> = {}
+  const names: Record<string, string> = {}
   if (isRecord(value.names)) {
     for (const [id, name] of Object.entries(value.names)) {
       const kept = typeof name === 'string' ? name.trim().slice(0, VERSION_NAME_MAX) : ''
-      if (isBuiltIn(id) && kept) names[id] = kept
+      if (isFixedVersion(id) && kept) names[id] = kept
     }
   }
   if (list.length === 0 && opens === 'original' && Object.keys(names).length === 0) return null

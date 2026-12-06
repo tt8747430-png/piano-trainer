@@ -2,6 +2,7 @@ export { arrange, transposeChord, transposeNotes, type ArrangeOptions } from './
 export { parseFigure, playsKeyTriads, splitsTheBeat } from './figure'
 export { isSimpleChart, simplifyChart } from './simplify'
 export { easyChart } from './easy-chart'
+export { reharmonize } from './reharmonize'
 export {
   addSection,
   barCount,

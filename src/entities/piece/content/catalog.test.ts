@@ -19,6 +19,8 @@ import {
   METHOD_BOOK_PIECES,
   PIECES,
   chartOf,
+  harmoniesOf,
+  harmonyChart,
   hasChartPlan,
   isDegreePiece,
   isPiece,
@@ -181,6 +183,24 @@ describe('the catalog', () => {
         )
       }
     }
+  })
+
+  it('gives each chord version its song’s bars and new chords, each id once', () => {
+    const chords = (chart: ReturnType<typeof chartOf>) =>
+      chart.sections.flatMap((section) =>
+        section.lines.flat().flatMap((bar) => bar.chords.map(chordSymbol)),
+      )
+    for (const piece of PIECES) {
+      const ids = harmoniesOf(piece).map((each) => each.id)
+      expect(new Set(ids).size, piece.id).toBe(ids.length)
+      const written = chartOf(piece)
+      for (const id of ids)
+        expect(chords(harmonyChart(piece, written, id)), `${piece.id} ${id}`).not.toEqual(
+          chords(written),
+        )
+    }
+    const song = pieceById('cum-va-fi')
+    expect(song && harmoniesOf(song).length).toBe(6)
   })
 
   it('sets a playable tempo', () => {

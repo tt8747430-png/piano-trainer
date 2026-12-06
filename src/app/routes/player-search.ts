@@ -39,6 +39,7 @@ import {
   type EditorPanel,
   type ExampleSearch,
 } from '@/pages/score-editor'
+import { isHarmonyId } from '@/entities/piece'
 import { isOneOf, readNote, valueOr, wholeIn } from '@/shared/lib'
 import { isInversion, keyParam, note, noteParam, TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { SWING_FEELS, TEMPO_RANGE, type SwingFeel } from '@/shared/lib/schedule'
@@ -112,6 +113,7 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     ...figures(raw),
     chordSize: chordSize(raw),
     version: valueOr(isVersion, raw.version, PLAYER_DEFAULTS.version),
+    harmony: isHarmonyId(raw.harmony) ? raw.harmony : undefined,
     app: raw.app === true ? true : undefined,
     ver: typeof raw.ver === 'string' && /^v[1-9]\d*$/.test(raw.ver) ? raw.ver : undefined,
     bar: bar(raw),
@@ -141,6 +143,7 @@ export const PLAYER_KEPT: readonly (keyof PlayerSearch & string)[] = [
   'clef',
   'chordSize',
   'version',
+  'harmony',
   'ver',
   'staves',
   'panel',

@@ -7,6 +7,7 @@ import {
 } from '@/entities/pattern'
 import {
   chartOf,
+  harmonyChart,
   hasChartPlan,
   isDegreePiece,
   isLeadSheet,
@@ -40,6 +41,7 @@ export const ownChoice = (piece: Piece): PracticeChoice => ({
   chordSize: null,
   tune: false,
   version: 'original',
+  harmony: null,
   signature: true,
   chordSymbols: true,
   clef: null,
@@ -51,7 +53,7 @@ export function arrangePiece(
   book: PatternBook,
   { unfold = false }: { unfold?: boolean } = {},
 ): Performance {
-  const chart = chartOf(piece, choice.chordSize ?? undefined)
+  const chart = harmonyChart(piece, chartOf(piece, choice.chordSize ?? undefined), choice.harmony)
   const played =
     choice.version === 'simple'
       ? simplifyChart(chart)

@@ -5,7 +5,14 @@ import {
   RIGHT_FIGURES,
   type PatternBook,
 } from '@/entities/pattern'
-import { choosableChordSize, isDegreePiece, pieceFit, pieceKey, type Piece } from '@/entities/piece'
+import {
+  choosableChordSize,
+  harmoniesOf,
+  isDegreePiece,
+  pieceFit,
+  pieceKey,
+  type Piece,
+} from '@/entities/piece'
 import { ownChoice, type PracticeChoice, type SongVersion } from '@/features/practice'
 import { transposedKey } from '@/shared/lib/music'
 import type { SetupChange, SetupParams } from '@/widgets/player-setup'
@@ -15,11 +22,12 @@ import { ownLeftOut } from './own-left-out'
 export const PLAYER_PANELS = ['versions', 'view', 'audio', 'none'] as const
 export type PlayerPanel = (typeof PLAYER_PANELS)[number]
 
-type PieceParams = SetupParams & { readonly version?: SongVersion }
+type PieceParams = SetupParams & { readonly version?: SongVersion; readonly harmony?: string }
 
 export type PlayerSearch = PracticeView &
   SetupParams & {
     readonly version: SongVersion
+    readonly harmony?: string
     readonly app?: boolean
     readonly ver?: string
     readonly bar?: number
@@ -45,6 +53,9 @@ export function resolveChoice(
     chordSize: choosableChordSize(piece) === null ? null : (search.chordSize ?? null),
     tune: true,
     version: search.version ?? 'original',
+    harmony: harmoniesOf(piece).some((each) => each.id === search.harmony)
+      ? (search.harmony ?? null)
+      : null,
     signature: search.tkey !== false,
     chordSymbols: search.tchords !== false,
     clef: search.clef ?? null,

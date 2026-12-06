@@ -267,6 +267,23 @@ describe('Player', () => {
     expect(screen.queryByRole('radiogroup', { name: 'Show the music as' })).toBeNull()
   })
 
+  it('opens a song’s chord version from Versions and back to the chords as written', async () => {
+    sizedAs('(min-width: 64rem)')
+    const user = userEvent.setup()
+    const { router } = await openPlayer('/play/cum-va-fi')
+    const versions = await screen.findByRole('radiogroup', { name: 'Versions' })
+    const walking = within(versions).getByRole('radio', { name: /^Walking bass/ })
+    expect(walking).toHaveTextContent('New chords')
+    await user.click(walking)
+    expect(router.state.location.search).toMatchObject({ harmony: 'walking-bass' })
+    expect(within(versions).getByRole('radio', { name: /^Walking bass/ })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    )
+    await user.click(within(versions).getByRole('radio', { name: /^Original/ }))
+    expect(router.state.location.search).not.toHaveProperty('harmony')
+  })
+
   it('names each row of its ☰ apart in Russian (R29 review)', async () => {
     const user = userEvent.setup()
     await openPlayer('/play/bz5', { locale: 'ru' })

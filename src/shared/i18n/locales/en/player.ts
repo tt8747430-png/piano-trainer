@@ -63,6 +63,7 @@ export const player = {
     asWritten: 'As written',
     lead: 'Melody, chords and words',
     withAccompaniment: 'With accompaniment',
+    newChords: 'New chords',
     copyName: '{{name}} {{n}}',
     made: 'New version from {{name}}',
     opensFirst: '{{name}} opens first now',

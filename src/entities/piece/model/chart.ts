@@ -1,5 +1,5 @@
 import { isMethodCode, METHODS, type PatternFit, type PatternId } from '@/entities/pattern'
-import type { Chart, ChartChord, StaffMusic } from '@/shared/lib/arrangement'
+import { reharmonize, type Chart, type ChartChord, type StaffMusic } from '@/shared/lib/arrangement'
 import { beatsToTicks, isCompound, type ChordSize, type Tick } from '@/shared/lib/music'
 import { ContentError } from './content-error'
 import { parseLyrics, tuneLength, withHandLyrics, withStaffLyrics } from './lyrics'
@@ -8,7 +8,7 @@ import { CLEF_TOKEN } from './parse-hands'
 import { parseProgression } from './parse-progression'
 import { parseStaff } from './parse-staff'
 import { readPedalLine } from './pedal-line'
-import { isDegreePiece, lyricsStaff, type ChartPiece, type Piece } from './types'
+import { isDegreePiece, lyricsStaff, type ChartPiece, type Harmony, type Piece } from './types'
 
 export function chartOf(piece: Piece, chordSize?: ChordSize): Chart {
   if (isDegreePiece(piece)) {
@@ -19,6 +19,34 @@ export function chartOf(piece: Piece, chordSize?: ChordSize): Chart {
   const chart = { ...parseChart(piece), ...(pedal.length > 0 ? { pedal } : {}) }
   if (piece.lyrics === undefined || lyricsStaff(piece) !== 'rh') return chart
   return withHandLyrics(chart, parseLyrics(piece, tuneLength(chart, undefined)) ?? [])
+}
+
+export const harmoniesOf = (piece: Piece): readonly Harmony[] =>
+  isDegreePiece(piece) ? [] : (piece.harmonies ?? [])
+
+const barsOf = (chart: Chart): number[][] =>
+  chart.sections.map((section) => section.lines.map((line) => line.length))
+
+export function harmonyChart(piece: Piece, written: Chart, id: string | null): Chart {
+  const harmony = id === null ? undefined : harmoniesOf(piece).find((each) => each.id === id)
+  if (isDegreePiece(piece) || !harmony) return written
+  const changed = parseChart({
+    ...piece,
+    sections: piece.sections.map((section, place) => {
+      const lines = harmony.sections[place]
+      return lines ? { ...section, lines } : section
+    }),
+  })
+  const [before, after] = [barsOf(written), barsOf(changed)]
+  before.forEach((lines, section) => {
+    if (lines.join() !== after[section]?.join())
+      throw new ContentError(
+        piece.id,
+        { section },
+        `the chords "${harmony.id}" change the bars of the section`,
+      )
+  })
+  return reharmonize(written, changed)
 }
 
 export function stavesOf(piece: Piece): StaffMusic[] {

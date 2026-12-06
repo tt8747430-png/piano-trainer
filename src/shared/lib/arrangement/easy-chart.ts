@@ -3,7 +3,7 @@ import type { Chart, ChartBar, HandNote } from './types'
 
 const ROOT_OCTAVE = 48
 
-function topLine(notes: readonly HandNote[]): HandNote[] {
+export function topLine(notes: readonly HandNote[]): HandNote[] {
   const highest = new Map<number, HandNote>()
   for (const each of notes) {
     const kept = highest.get(each.startTick)

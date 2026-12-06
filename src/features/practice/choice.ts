@@ -9,6 +9,7 @@ export interface PracticeChoice extends AccompanimentChoice {
   readonly chordSize: ChordSize | null
   readonly tune: boolean
   readonly version: SongVersion
+  readonly harmony: string | null
   readonly signature: boolean
   readonly chordSymbols: boolean
   readonly clef: 'treble' | 'bass' | null

@@ -67,6 +67,7 @@ export const player: LocaleResources['player'] = {
     asWritten: 'Как написано',
     lead: 'Мелодия, аккорды и слова',
     withAccompaniment: 'С аккомпанементом',
+    newChords: 'Новые аккорды',
     copyName: '{{name}} {{n}}',
     made: 'Новая версия из «{{name}}»',
     opensFirst: '«{{name}}» теперь открывается первой',

@@ -1,5 +1,59 @@
 import { definePiece } from '../../model/types'
 
+const CLICHE_EM = 'Em@1-Em(maj7)@1-Em7@1-Em6@1'
+const CLICHE_AM = 'Am@1-Am(maj7)@1-Am7@1-Am6@1'
+const TURN = 'Em@2-Em/D#@2'
+const MINOR_TWO_FIVE = 'Cmaj7 Am7@2-F#m7b5@2 B7@2-B7b9@2'
+
+const walking = (end: string) => [
+  'Em@2-Em/D@2 Am7@2-Am7/G@2 D/F#@2-D@2 G@2-G/B@2',
+  'C@2-C/B@2 Am7@2-Am7/G@2 B7@2-B7sus4@1-B7@1 Em@2-Em/D@2',
+  'Em@2-Em/D@2 Am7@2-Am7/G@2 D/F#@2-D@2 G@2-G/B@2',
+  `C@2-C/B@2 Am7@2-Am7/G@2 B7@2-B7sus4@1-B7@1 ${end}`,
+]
+
+const dominants = (end: string) => [
+  'Em@2-E7@2 Am@2-A7@2 D@2-D7@2 G@2-G7@2',
+  'C Am B7 Em',
+  'Em@2-E7@2 Am@2-A7@2 D@2-D7@2 G@2-G7@2',
+  `C Am B7 ${end}`,
+]
+
+const twoFives = (end: string) => [
+  'Em@2-Bm7b5@1-E7@1 Am7@2-Em7@1-A7@1 D@2-Am7@1-D7@1 G@2-Dm7@1-G7@1',
+  'C Am B7 Em',
+  'Em@2-Bm7b5@1-E7@1 Am7@2-Em7@1-A7@1 D@2-Am7@1-D7@1 G@2-Dm7@1-G7@1',
+  `C Am B7 ${end}`,
+]
+
+const cliche = [
+  `${CLICHE_EM} ${CLICHE_AM} D G`,
+  `C ${CLICHE_AM} B7 ${CLICHE_EM}`,
+  `${CLICHE_EM} ${CLICHE_AM} D G`,
+  `C ${CLICHE_AM} B7 ${CLICHE_EM}`,
+]
+
+const minorTwoFiveOne = (end: string) => [
+  'Em Am D G',
+  `${MINOR_TWO_FIVE} Em`,
+  'Em Am D G',
+  `${MINOR_TWO_FIVE} ${end}`,
+]
+
+const growing = [
+  `${CLICHE_EM} Am7@2-Em7@1-A7@1 D G@2-Dm7@1-G7@1`,
+  `${MINOR_TWO_FIVE} Em`,
+  `${CLICHE_EM} Am7@2-Em7@1-A7@1 D G@2-Dm7@1-G7@1`,
+  `${MINOR_TWO_FIVE} ${TURN}`,
+]
+
+const everyChorus = (lines: (end: string) => readonly string[]) => ({
+  2: lines(TURN),
+  3: lines(TURN),
+  6: lines('Em'),
+  7: lines('Em'),
+})
+
 export default definePiece({
   id: 'cum-va-fi',
   kind: 'song',
@@ -15,6 +69,38 @@ export default definePiece({
   meter: '4/4',
   tempo: 123,
   pattern: 'ballad',
+  harmonies: [
+    {
+      id: 'walking-bass',
+      name: { en: 'Walking bass', ru: 'Ходячий бас' },
+      sections: everyChorus(walking),
+    },
+    {
+      id: 'secondary-dominants',
+      name: { en: 'Secondary dominants', ru: 'Побочные доминанты' },
+      sections: everyChorus(dominants),
+    },
+    {
+      id: 'two-fives',
+      name: { en: '2–5 into each chord', ru: '2–5 к каждому аккорду' },
+      sections: everyChorus(twoFives),
+    },
+    {
+      id: 'line-cliche',
+      name: { en: 'Line cliché', ru: 'Линейное клише' },
+      sections: everyChorus(() => cliche),
+    },
+    {
+      id: 'minor-two-five-one',
+      name: { en: 'Minor 2–5–1', ru: 'Минорный 2–5–1' },
+      sections: everyChorus(minorTwoFiveOne),
+    },
+    {
+      id: 'building-chorus',
+      name: { en: 'Building chorus', ru: 'Нарастающий припев' },
+      sections: { 2: walking(TURN), 3: growing },
+    },
+  ],
   sections: [
     {
       kind: 'intro',

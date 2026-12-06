@@ -212,7 +212,11 @@ export function EditorVersions({ piece }: { piece: Piece }) {
         void navigate({
           to: '/play/$pieceId',
           params: { pieceId: piece.id },
-          search: opened.saved ? { ver: opened.id } : { version: opened.id },
+          search: opened.saved
+            ? { ver: opened.id }
+            : opened.harmony !== null
+              ? { harmony: opened.harmony }
+              : { version: opened.id },
         })
       }
     />

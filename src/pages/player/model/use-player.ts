@@ -82,12 +82,26 @@ export function usePlayer(
     nearest,
     chordSize,
     version,
+    harmony,
   } = search
   const choice = useMemo(
     () =>
       resolveChoice(
         piece,
-        { transpose, tkey, tchords, clef, pattern, rh, lh, inversion, nearest, chordSize, version },
+        {
+          transpose,
+          tkey,
+          tchords,
+          clef,
+          pattern,
+          rh,
+          lh,
+          inversion,
+          nearest,
+          chordSize,
+          version,
+          harmony,
+        },
         book,
       ),
     [
@@ -103,6 +117,7 @@ export function usePlayer(
       nearest,
       chordSize,
       version,
+      harmony,
       book,
     ],
   )

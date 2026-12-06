@@ -36,6 +36,7 @@ describe('ownChoice', () => {
       chordSize: null,
       tune: false,
       version: 'original',
+      harmony: null,
       signature: true,
       chordSymbols: true,
       clef: null,
