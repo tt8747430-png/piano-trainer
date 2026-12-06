@@ -17,6 +17,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-06 · SONGVERS · Chord sheets' Songs list a song's chord versions under it, 16 further in, each its name over New chords in the regular weight (Cum va fi în cerul Tău, Părinte? in Worship songs, with its six); one opens as "Cum va fi … · Walking bass" · ChordPlayer, ChordPlayerLaptop · v994
+
 - 2026-12-06 · CHORDVERS · a song's Versions list its chord versions after Original (Walking bass, Secondary dominants, 2–5 into each chord, Line cliché, Minor 2–5–1, Building chorus, each "New chords"), authored with the song: chosen like any version, renamed or set as default, never deleted · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v993
 
 - 2026-12-06 · SHEETPLAYHEAD · the Chord player's sheet music takes the Player's playhead (2px #85B8DC before the chord sounding, the kit's PLAYHEAD) in place of the honey bar, and numbers each line's first bar after the first, as the app's SheetMusic engraves them · ChordPlayer, ChordPlayerLaptop · v992
