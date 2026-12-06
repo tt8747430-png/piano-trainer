@@ -63,18 +63,13 @@ describe('the sheet’s lines', () => {
     ).toEqual([1, 1, 1, 1])
   })
 
-  it('say what each bar’s label prints: a line’s first number, a section’s name, the tempo (ADR 0097)', () => {
+  it('say what each bar’s label prints: a line’s first number past the song’s first bar, a section’s name, the tempo (ADR 0097)', () => {
     expect(linesOf(draft).map((line) => line.labels)).toEqual([
-      [{ number: 1, section: 0, tempo: 90 }],
+      [{ section: 0, tempo: 90 }],
       [{ number: 1 }, {}],
       [{ number: 3, section: 1 }],
     ])
-    expect(oneLine(draft)[0]?.labels).toEqual([
-      { number: 1, section: 0, tempo: 90 },
-      {},
-      {},
-      { section: 1 },
-    ])
+    expect(oneLine(draft)[0]?.labels).toEqual([{ section: 0, tempo: 90 }, {}, {}, { section: 1 }])
   })
 
   it('cuts a line wider than a screen holds into as few lines as hold it, even by width', () => {

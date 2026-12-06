@@ -69,10 +69,10 @@ describe('Review your recording (A40)', () => {
   it('quantizes to 1/8, moves the split, saves to the score', async () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/edit/my-1?takes=true', { storage: withTake() })
-    const sheet = await screen.findByRole('region', { name: 'Takes' })
+    const sheet = await screen.findByRole('region', { name: 'Recordings' })
     const [row] = within(sheet).getAllByRole('listitem')
     if (!row) throw new Error('the take is listed')
-    await user.click(within(row).getByRole('button', { name: 'Take actions' }))
+    await user.click(within(row).getByRole('button', { name: 'Recording actions' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Review' }))
     const review = await screen.findByRole('region', { name: 'Review your recording' })
     const quantize = within(review).getByRole('radiogroup', { name: 'Quantize' })
@@ -102,24 +102,24 @@ describe('Review your recording (A40)', () => {
     expect(piecesStore.getState().songs[0]?.hands?.lh).toContain('G4')
   })
 
-  it('Discard deletes the take at once, Undo in its toast', async () => {
+  it('Discard deletes the recording at once, Undo in its toast', async () => {
     const user = userEvent.setup()
     const { takesStore } = await renderApp('/edit/my-1?takes=true', { storage: withTake() })
-    const sheet = await screen.findByRole('region', { name: 'Takes' })
+    const sheet = await screen.findByRole('region', { name: 'Recordings' })
     const [row] = within(sheet).getAllByRole('listitem')
     if (!row) throw new Error('the take is listed')
-    await user.click(within(row).getByRole('button', { name: 'Take actions' }))
+    await user.click(within(row).getByRole('button', { name: 'Recording actions' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Review' }))
     const review = await screen.findByRole('region', { name: 'Review your recording' })
     await user.click(within(review).getByRole('button', { name: 'Discard' }))
     await waitFor(() => expect(takesStore.getState().takes).toEqual([]))
-    expect(await screen.findByText('Take deleted')).toBeInTheDocument()
+    expect(await screen.findByText('Recording deleted')).toBeInTheDocument()
     const toasts = screen.getByRole('region', { name: 'Notifications' })
     await user.click(within(toasts).getByRole('button', { name: 'Undo' }))
     await waitFor(() => expect(takesStore.getState().takes).toHaveLength(1))
   })
 
-  it('with Start countdown Off waits for the first note on the recording bar, then reviews the take', async () => {
+  it('with Start countdown Off waits for the first note on the recording bar, then reviews the recording', async () => {
     const user = userEvent.setup()
     const {
       audio,
@@ -139,7 +139,7 @@ describe('Review your recording (A40)', () => {
     expect(within(waiting).getByRole('radio', { name: 'Off' })).toBeChecked()
     await waitFor(() =>
       expect(within(waiting).getByRole('status')).toHaveTextContent(
-        'Start playing to begin recording. The take begins with your first note.',
+        'Start playing to begin recording. The recording begins with your first note.',
       ),
     )
     const before = audio.played.length

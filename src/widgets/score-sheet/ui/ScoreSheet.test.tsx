@@ -236,10 +236,10 @@ describe('ScoreSheet', () => {
       />,
     )
     const chorus = await screen.findByRole('button', { name: 'Bar 2: E' })
-    fireEvent.doubleClick(chorus, { clientY: 74, detail: 2 })
+    fireEvent.doubleClick(chorus, { clientY: 59, detail: 2 })
     expect(onWrite).toHaveBeenCalledWith(4 * B, 'rh', 78)
     fireEvent.doubleClick(screen.getByRole('button', { name: 'Bar 1: C' }), {
-      clientY: 74,
+      clientY: 59,
       detail: 2,
     })
     expect(onWrite).toHaveBeenLastCalledWith(0, 'rh', 77)
@@ -312,7 +312,8 @@ describe('ScoreSheet', () => {
     },
   )
 
-  it('puts the Lyrics field’s place on the syllable printed, and opens it from a tap there (ADR 0096)', async () => {
+  it('puts the Lyrics field’s place on the syllable printed, and opens it from a tap on the syllable (ADR 0096)', async () => {
+    const user = userEvent.setup()
     const sung = readDraft({
       key: 'G',
       meter: '4/4',
@@ -349,27 +350,22 @@ describe('ScoreSheet', () => {
     await waitFor(() => expect(anchors.at(-1)).toBeInstanceOf(HTMLElement))
     const place = anchors.at(-1)
     if (!place) throw new Error('the field’s place')
-    const bar = screen.getByRole('button', { name: 'Bar 2: C' })
-    const width = Number.parseFloat(bar.style.width)
-    vi.spyOn(bar, 'offsetWidth', 'get').mockReturnValue(width)
-    stubBox(bar, { width, height: 200 })
-    fireEvent.click(bar, {
-      clientX: Number.parseFloat(place.style.left) + 4 - Number.parseFloat(bar.style.left),
-      clientY: Number.parseFloat(place.style.top) + 4 - Number.parseFloat(bar.style.top),
-      detail: 1,
-    })
+    const syllable = screen.getByRole('button', { name: 'Syllable, bar 2' })
+    const px = (value: string) => Number.parseFloat(value)
+    expect(px(syllable.style.left)).toBeLessThan(px(place.style.left))
+    expect(px(syllable.style.top)).toBeLessThan(px(place.style.top))
+    expect(px(syllable.style.left) + px(syllable.style.width)).toBeGreaterThan(
+      px(place.style.left) + px(place.style.width),
+    )
+    await user.click(syllable)
     expect(onField).toHaveBeenLastCalledWith({ kind: 'lyrics', verse: 0 }, 4 * B, 'staff0')
   })
 
-  it('numbers each line at its head, a section’s name and the tempo beside it, its row only as tall as what it holds', async () => {
+  it('numbers each line at its head but the first, a section’s name and the tempo beside it, its row only as tall as what it holds', async () => {
     sheet('rh', vi.fn(), false)
     await screen.findByRole('button', { name: 'Bar 1: G' })
     const rows = [...document.querySelectorAll<HTMLElement>('[data-slot="line-labels"]')]
-    expect(rows.map((row) => row.textContent)).toEqual([
-      '1 · Verse · \u{1D15F} = 90',
-      '3',
-      '4 · Chorus',
-    ])
+    expect(rows.map((row) => row.textContent)).toEqual(['Verse \u{1D15F} = 90', '3', '4 Chorus'])
     expect(screen.getByRole('button', { name: 'Tempo: 90 BPM' })).toHaveTextContent(
       '\u{1D15F} = 90',
     )
@@ -439,11 +435,11 @@ describe('ScoreSheet', () => {
     if (!time) throw new Error('no time signature')
     await user.click(time)
     expect(edited).toHaveBeenLastCalledWith({ kind: 'time', bar: 0 })
-    await user.click(screen.getByRole('button', { name: 'Clef, Lower staff, bar 3' }))
+    await user.click(screen.getByRole('button', { name: 'Clef, Left hand, bar 3' }))
     expect(edited).toHaveBeenLastCalledWith({ kind: 'clef', bar: 2, staff: 'bass' })
     await user.click(screen.getAllByRole('button', { name: 'Clef, Melody, bar 1' })[0]!)
     expect(edited).toHaveBeenLastCalledWith({ kind: 'clef', bar: 0, staff: 'staff0' })
-    expect(screen.getAllByRole('button', { name: /^Clef, Upper staff/ })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: /^Clef, Right hand/ })).toHaveLength(3)
   })
 
   it('makes a line’s head signs one target on a touch screen, too narrow to tap apart (R34, D1)', async () => {
@@ -452,7 +448,7 @@ describe('ScoreSheet', () => {
     const edited = vi.fn()
     sheet('staff0', vi.fn(), true, edited)
     const [head] = await screen.findAllByRole('button', {
-      name: 'Clef, key and time, Upper staff, bar 1',
+      name: 'Clef, key and time, Right hand, bar 1',
     })
     if (!head) throw new Error('no line head')
     await user.click(head)

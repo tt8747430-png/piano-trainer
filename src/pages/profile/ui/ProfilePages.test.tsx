@@ -79,7 +79,7 @@ describe('Achievements', () => {
     await renderApp('/profile/achievements/first-recording')
     await screen.findByRole('heading', { level: 1, name: 'First recording' })
     expect(screen.getByText('Not earned yet')).toBeVisible()
-    expect(screen.getByText('Record a take in the score editor.')).toBeVisible()
+    expect(screen.getByText('Make a recording in the score editor.')).toBeVisible()
   })
 })
 

@@ -90,7 +90,7 @@ describe('the editor’s palette (R31-E)', () => {
 })
 
 describe('the editor’s Instruments (A40)', () => {
-  it('solo, the eye, New instrument and Delete, the staves in the URL as the Player’s', async () => {
+  it('solo and solo again, the eye, New instrument’s page and Delete, the staves in the URL as the Player’s', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/edit/my-1', { storage: withSong() })
     await openMenu(user, /^Instruments/)
@@ -104,15 +104,23 @@ describe('the editor’s Instruments (A40)', () => {
     await waitFor(() => expect(router.state.location.search).toMatchObject({ staves: 't01s0' }))
     await user.click(screen.getByRole('button', { name: 'Solo Piano' }))
     await waitFor(() => expect(router.state.location.search).toMatchObject({ staves: 't00s0' }))
-    expect(screen.getByRole('switch', { name: 'Play all' })).not.toBeChecked()
-    await user.click(screen.getByRole('switch', { name: 'Play all' }))
+    expect(screen.getByRole('button', { name: 'Solo Piano' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await user.click(screen.getByRole('button', { name: 'Solo Piano' }))
     await waitFor(() => expect(router.state.location.search).toMatchObject({ staves: 't01s0' }))
+    expect(screen.getByRole('button', { name: 'Solo Piano' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
     await user.click(screen.getByRole('button', { name: 'New instrument' }))
-    await user.click(await screen.findByRole('menuitem', { name: 'Tenor' }))
-    expect(await within(list).findByText('Tenor')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Tenor' }))
+    const updated = await screen.findByRole('list', { name: 'Instruments' })
+    expect(await within(updated).findByText('Tenor')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'More for Voice' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
-    await waitFor(() => expect(within(list).queryByText('Voice')).toBeNull())
+    await waitFor(() => expect(within(updated).queryByText('Voice')).toBeNull())
     expect(await screen.findByText('Deleted Voice')).toBeInTheDocument()
     expect(router.state.location.search).not.toHaveProperty('staves')
   })
