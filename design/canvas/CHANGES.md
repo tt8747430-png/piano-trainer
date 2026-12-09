@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · AGAINREPEATS · Playback options gains Repeats after D.C. and D.S. (off) under Play repeats: on, the repeats and their endings play again after a D.C. or D.S.; off, the last ending only, as the convention; Flat's Audio › Playback (changelog, Nov 13, 2026), Sibelius's and MuseScore's "Play repeats on D.C./D.S." · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
+
 
 
 
