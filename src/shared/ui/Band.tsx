@@ -25,36 +25,38 @@ export function Band({ label, children }: { label: string; children: ReactNode }
   )
 }
 
-export function BandClose() {
-  const { t } = useTranslation('common')
-  const up = useUp()
-  return (
-    <button type="button" aria-label={t('close')} title={t('close')} onClick={up} className={ROUND}>
-      <X aria-hidden className="size-5" strokeWidth={2} />
-    </button>
-  )
-}
-
-export function BandButton({
-  label,
-  open,
-  className,
-  children,
-  ...props
-}: { label: string; open?: boolean; children: ReactNode } & Omit<
+type RoundProps = { label: string; tip?: string; children: ReactNode } & Omit<
   ComponentProps<'button'>,
-  'aria-label' | 'children'
->) {
+  'aria-label' | 'title' | 'children'
+>
+
+function Round({ label, tip = label, className, children, ...props }: RoundProps) {
   return (
     <button
       type="button"
       aria-label={label}
-      title={label}
+      title={tip}
       {...props}
-      className={cn(ROUND, open ? 'bg-on-band/14' : 'hover:bg-on-band/10', className)}
+      className={cn(ROUND, className)}
     >
       {children}
     </button>
+  )
+}
+
+export function BandClose() {
+  const { t } = useTranslation('common')
+  const up = useUp()
+  return (
+    <Round label={t('close')} onClick={up}>
+      <X aria-hidden className="size-5" strokeWidth={2} />
+    </Round>
+  )
+}
+
+export function BandButton({ open, className, ...props }: RoundProps & { open?: boolean }) {
+  return (
+    <Round {...props} className={cn(open ? 'bg-on-band/14' : 'hover:bg-on-band/10', className)} />
   )
 }
 
@@ -148,36 +150,32 @@ export function BandTransport({
     combo ? keyHint(label, combo, mac) : label
   return (
     <div role="toolbar" aria-label={t('transport')} className="flex shrink-0 items-center gap-2">
-      <button
-        type="button"
-        aria-label={t('goToStart')}
-        title={tip(t('goToStart'), keys.start)}
+      <Round
+        label={t('goToStart')}
+        tip={tip(t('goToStart'), keys.start)}
         disabled={!canPlay}
         onClick={onStart}
-        className={cn(ROUND, 'bg-on-band text-band')}
+        className="bg-on-band text-band"
       >
         <GoToStartGlyph className="size-4.5" />
-      </button>
+      </Round>
       <div role="group" aria-label={playLabel} className="flex shrink-0 items-center gap-0.5">
-        <button
-          type="button"
-          aria-label={playLabel}
-          title={tip(playLabel, keys.play)}
+        <Round
+          label={playLabel}
+          tip={tip(playLabel, keys.play)}
           disabled={!canPlay}
           onClick={onPlay}
-          className={cn(ROUND, 'bg-primary text-band')}
+          className="bg-primary text-band"
         >
           <PlayGlyph playing={playing} className="size-5" />
-        </button>
+        </Round>
         {options}
       </div>
-      <button
-        type="button"
-        aria-label={metronomeLabel}
-        title={metronomeLabel}
+      <Round
+        label={metronomeLabel}
         aria-pressed={metronome}
         onClick={onMetronome}
-        className={cn(ROUND, 'bg-on-band text-band')}
+        className="bg-on-band text-band"
       >
         <MetronomeIcon aria-hidden className="size-4.5" />
         {metronome ? null : (
@@ -186,18 +184,17 @@ export function BandTransport({
             className="absolute h-[1.5px] w-5.5 -rotate-45 rounded-[1px] bg-current"
           />
         )}
-      </button>
-      <button
-        type="button"
-        aria-label={loopLabel}
-        title={tip(loopLabel, keys.loop)}
+      </Round>
+      <Round
+        label={loopLabel}
+        tip={tip(loopLabel, keys.loop)}
         aria-pressed={loop}
         disabled={!canPlay}
         onClick={onLoop}
-        className={cn(ROUND, 'bg-on-band', loop ? 'text-bar-on' : 'text-band')}
+        className={cn('bg-on-band', loop ? 'text-bar-on' : 'text-band')}
       >
         <Repeat aria-hidden className="size-4.5" strokeWidth={2} />
-      </button>
+      </Round>
       {children}
     </div>
   )
