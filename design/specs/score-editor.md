@@ -50,6 +50,11 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     Delete and the keys' switch leave the selection strip, which keeps the note, Record and Play from here.
   - **Phone:** the bar, then Flat's second row: the same note-input pill and Delete, Copy, Cut, Paste scroll
     sideways; Piano keys and the view switch stay at its end. The palette sheet and the keys as before.
+  - **Copy, Cut and Paste live in that row alone** (`ui-and-mockups.md`: "One way to each action"; Flat's
+    `selectionClipboard` group sits only in the toolbar's actions, `FLAT_UI_SHELL_AND_MOTION.md` §1.1): no floating
+    pill over the score repeats them. Copy and Cut grey with "Nothing to copy at the caret" when nothing is there;
+    Paste greys with why it cannot (the clipboard is empty, notes only onto a staff, bars only into the chord symbols);
+    all three grey while recording.
   - **Two views:** Page (the laptop's first) lays the song on A4 on a grey desk: 17.2 mm margins, a 7 mm staff, the
     title centred, Words at the left margin and Music at the right over the first system, the tempo mark over the
     first bar, Public domain at the foot, no number on page 1; systems justified to the measure, five bars on the

@@ -1,6 +1,8 @@
 import { Clipboard, Copy, Delete, Redo2, Scissors, Undo2 } from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
+import { copyTarget, whyNoPaste } from '@/features/score-editor'
 import { cn } from '@/shared/lib'
 import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { ToolKey } from '@/shared/ui'
@@ -19,7 +21,8 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
   const recording = takes.stage !== 'idle'
   const canUndo = useEditorState((state) => state.past.length > 0)
   const canRedo = useEditorState((state) => state.future.length > 0)
-  const copied = useEditorState((state) => state.clip !== null)
+  const copies = useEditorState(useShallow(copyTarget)) !== null
+  const noPaste = useEditorState(whyNoPaste)
   const mac = useShortcutsPlatform()
   const { mod, shift } = modifierCaps(mac)
   const clip = (edit: 'copy' | 'cut' | 'paste') => actions.dispatch({ type: 'clip', edit })
@@ -66,11 +69,17 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
       ),
     ],
     [
-      act(t('copy'), <Copy aria-hidden />, () => clip('copy'), [mod, 'C']),
-      act(t('cut'), <Scissors aria-hidden />, () => clip('cut'), [mod, 'X']),
+      act(t('copy'), <Copy aria-hidden />, () => clip('copy'), [mod, 'C'], {
+        when: !copies,
+        reason: t('clip.nothing'),
+      }),
+      act(t('cut'), <Scissors aria-hidden />, () => clip('cut'), [mod, 'X'], {
+        when: !copies || recording,
+        reason: t(recording ? 'reason.whileRecording' : 'clip.nothing'),
+      }),
       act(t('paste'), <Clipboard aria-hidden />, () => clip('paste'), [mod, 'V'], {
-        when: !copied,
-        reason: t('reason.nothingToPaste'),
+        when: noPaste !== null || recording,
+        reason: t(recording ? 'reason.whileRecording' : `clip.${noPaste ?? 'empty'}`),
       }),
     ],
   ]

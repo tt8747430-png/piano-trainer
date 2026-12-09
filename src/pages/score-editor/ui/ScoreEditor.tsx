@@ -9,7 +9,6 @@ import {
   LANDSCAPE_PHONE,
   LAPTOP,
   useElementSize,
-  useHiddenWhileReading,
   useKeyboardHeight,
   useKeyboardTop,
   useMediaQuery,
@@ -44,7 +43,6 @@ import type { EditorDraft } from '../model/editor-draft'
 import { EditActs } from './EditActs'
 import { EditorChordView } from './EditorChordView'
 import { GoToBar } from './GoToBar'
-import { SelectionActions } from './SelectionActions'
 import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
 import { PaletteSheet } from './EditorPalette'
@@ -151,8 +149,6 @@ function EditorScreen({
     const foot = view.bottom - below - GAP
     if (mark.bottom > foot) box.scrollTop += Math.min(mark.bottom - foot + GAP, mark.top - view.top)
   }, [below])
-  const floating = useHiddenWhileReading()
-  const footShown = floating.shown || !idle
   const viewed = useEditorMusicView()
   const chords = viewed.shown !== 'sheet'
   const music =
@@ -161,13 +157,7 @@ function EditorScreen({
         <EditorChordView view={viewed.shown} performance={viewed.performance} />
       </div>
     ) : editor.view.layout === 'page' ? (
-      <div
-        ref={sheet}
-        data-area="sheet"
-        className="-mx-gutter h-full min-h-0 overflow-clip"
-        {...floating.reading}
-        onClickCapture={floating.show}
-      >
+      <div ref={sheet} data-area="sheet" className="-mx-gutter h-full min-h-0 overflow-clip">
         <EditorSheet onAnchor={setAnchor} covered={{ bottom: below + GAP }} />
       </div>
     ) : (
@@ -176,8 +166,6 @@ function EditorScreen({
         data-area="sheet"
         style={{ scrollPaddingBottom: below + GAP }}
         className="h-full min-h-0 overflow-y-auto overscroll-contain"
-        {...floating.reading}
-        onClickCapture={floating.show}
       >
         <EditorSheet room={onSide ? height : undefined} onAnchor={setAnchor} />
         <div aria-hidden style={{ height: below + GAP }} />
@@ -277,18 +265,13 @@ function EditorScreen({
                   </div>
                   <div
                     ref={foot}
-                    data-hidden={footShown ? undefined : true}
-                    inert={!footShown}
-                    className="absolute inset-x-0 bottom-0 flex justify-center px-1 pb-2 transition-[opacity,translate] duration-200 ease-out data-hidden:translate-y-2 data-hidden:opacity-0 motion-reduce:transition-none landscape-phone:pb-1"
+                    className="absolute inset-x-0 bottom-0 flex justify-center px-1"
                   >
-                    <div className="flex max-w-full min-w-0 flex-col items-center gap-2">
-                      <SelectionActions />
-                      {idle ? null : (
-                        <div className="pointer-events-auto w-full">
-                          <RecordingBar />
-                        </div>
-                      )}
-                    </div>
+                    {idle ? null : (
+                      <div className="pointer-events-auto w-full min-w-0 pb-2 landscape-phone:pb-1">
+                        <RecordingBar />
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
