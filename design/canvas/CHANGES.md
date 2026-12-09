@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · PLAYREPEATS · Playback options gains Play repeats (on) after Hands on the laptop and after Metronome on the phone, as MuseScore's Play repeats, Dorico's Play › Repeats and Sibelius's Interpretation › Repeats · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
