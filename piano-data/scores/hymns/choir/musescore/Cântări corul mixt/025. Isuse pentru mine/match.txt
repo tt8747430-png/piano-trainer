@@ -7,7 +7,7 @@ key: G
 time: 4/4
 double: 8
 systems: 1 5 9 13
-marks: 1 text:Moderato, 2 p, 2 text:rar, 5 text:A tempo, 9 mf, 11 p, 13 mf
+marks: 1 text:Moderato, 2 p, 2 text:rar, 5 text:A tempo, 9 mf beside, 11 p, 13 mf beside
 
 [Soprano notes]
 1: @1 B4:4 B4:8. B4:16 C5:4 B4:4 @2 A4:2 E4:2 @3 F#4:4 F#4:8. E4:16 D4:4 C5:4 @4 B4:2. r:4

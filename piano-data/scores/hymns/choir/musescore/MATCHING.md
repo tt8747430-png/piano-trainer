@@ -1109,3 +1109,6 @@ by hand.
 - **Parts that looked stemless.** Rendered at 60–200 dpi, poppler drops MuseScore's thin stems (0.1 sp), so every
   song's exported parts seemed to print heads with no stems; at 300 dpi and more every stem is there. Read exported
   parts at 300 dpi or more before calling a stem missing.
+- **A dynamic beside the words printed above the staff.** Song 25 prints "mf În" and "mf Tu," over the treble
+  staff (bars 9 and 13): the dynamic on the sopranos' own words' line, to their left. MuseScore set it under those
+  words, against the staff; `marks: 9 mf beside` places it on their line, as printed.

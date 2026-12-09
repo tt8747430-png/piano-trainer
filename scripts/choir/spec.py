@@ -155,7 +155,9 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        ` lower` after a dynamic or hairpin sets it on the second staff, beside the top's
                                        where the sheet prints it on both (`1 f, 1 f lower`: men's 35); ` lower-below`
                                        under the second staff (men's "Sus pe boltă"); ` bottom` over the lower staff's
-                                       lower voice, on the staff a `split-lower` gives it (song 19's basses, bar 25)
+                                       lower voice, on the staff a `split-lower` gives it (song 19's basses, bar 25);
+                                       ` beside` to the left of the words printed above the staff, on their line
+                                       (song 25's "mf În")
     hide-staff: Tenor 25-32            a voice's staff left out in those bars (an empty staff, as the sheet has it)
     stems-up: Tenor 35-36              a voice's stems up in those bars, as the sheet prints a staff's chords on one
                                        stem up (song 19's piano bars); `stems-down: Tenor 89, Tenor 93` down

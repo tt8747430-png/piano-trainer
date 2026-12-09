@@ -767,6 +767,10 @@ def marks_mscx(score, spec, nums):
         # `>7/8 bottom`: over the lower staff's lower voice, which a `split-lower` moves to a staff of its own (song
         # 19's basses, bar 25), the mark written into that voice so it goes with it
         placing = 'above'
+        # `mf beside`: the dynamic to the left of the words printed above the staff, on their line (song 25's "mf În")
+        beside = what.endswith(' beside')
+        if beside:
+            what = what.rsplit(' ', 1)[0].strip()
         lower = what.endswith(' lower') or what.endswith(' lower-below') or what.endswith(' bottom')
         vi = 1 if what.endswith(' bottom') else 0
         if lower:
@@ -781,6 +785,8 @@ def marks_mscx(score, spec, nums):
             d = ET.Element('Dynamic')
             ET.SubElement(d, 'subtype').text = what
             ET.SubElement(d, 'placement').text = placing
+            if beside:
+                ET.SubElement(d, 'offset', x='-3.2', y='-3.5')
             v.insert(at_index, d)
         elif what.startswith('<') or what.startswith('>'):
             length = Fraction(what[1:]) if what[1:] else Fraction(1, 2)
