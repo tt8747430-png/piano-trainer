@@ -654,6 +654,8 @@ export const editor = {
     newLine: 'System break',
     repeats: 'Start repeat, end repeat',
     mode: 'Cycle input mode (Replace, Insert, Chord, Re-input pitches)',
+    keypad: 'Note values, rest, dot, tie, ♮ ♯ ♭ and accent, staccato, tenuto on the number pad',
+    keypadKeys: '1–6 0 . Enter 7–9 / * −',
     step: 'Move the caret',
     bar: 'Previous or next bar',
     line: 'Next system',

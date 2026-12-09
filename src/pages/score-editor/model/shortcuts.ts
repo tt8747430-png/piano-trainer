@@ -145,6 +145,24 @@ export function toolCaps(
   ]
 }
 
+const KEYPAD: Readonly<Record<string, Shortcut>> = {
+  Numpad1: { type: 'value', value: 32 },
+  Numpad2: { type: 'value', value: 16 },
+  Numpad3: { type: 'value', value: 8 },
+  Numpad4: { type: 'value', value: 4 },
+  Numpad5: { type: 'value', value: 2 },
+  Numpad6: { type: 'value', value: 1 },
+  Numpad0: { type: 'rest' },
+  NumpadDecimal: { type: 'dot' },
+  NumpadEnter: { type: 'tie' },
+  Numpad7: { type: 'accidental', accidental: 0 },
+  Numpad8: { type: 'accidental', accidental: 1 },
+  Numpad9: { type: 'accidental', accidental: -1 },
+  NumpadDivide: { type: 'mark', mark: { kind: 'articulation', articulation: 'accent' } },
+  NumpadMultiply: { type: 'mark', mark: { kind: 'articulation', articulation: 'staccato' } },
+  NumpadSubtract: { type: 'mark', mark: { kind: 'articulation', articulation: 'tenuto' } },
+}
+
 const CLIP_EDITS = { KeyC: 'copy', KeyX: 'cut', KeyV: 'paste' } as const
 const isClipKey = (code: string): code is keyof typeof CLIP_EDITS => Object.hasOwn(CLIP_EDITS, code)
 
@@ -158,6 +176,8 @@ export function shortcutOf(press: KeyPress, layer: Layer): Shortcut | null {
       return { type: press.shiftKey ? 'selectMore' : 'selectAll' }
     if (press.code === 'KeyG' && !press.shiftKey && !press.altKey) return { type: 'goTo' }
   }
+  const keypad = !mod && !press.altKey && !press.shiftKey ? KEYPAD[press.code] : undefined
+  if (keypad) return keypad
   const tool = toolOf(press)
   if (tool) return tool.does.type === 'mode' && layer === 'chords' ? null : tool.does
   const interval = /^Digit([2-8])$/.exec(press.code)?.[1]

@@ -40,6 +40,7 @@ export function useEditorShortcutList(): void {
     { label: t('shortcuts.newLine'), shown: keys('newLine') },
     { label: t('shortcuts.repeats'), shown: keys('repeatStart', 'repeatEnd') },
     { label: t('barline.rehearsalMark'), shown: keys('rehearsalMark') },
+    { label: t('shortcuts.keypad'), shown: [t('shortcuts.keypadKeys')] },
     { label: t('shortcuts.step'), shown: ['←', '→'] },
     { label: t('shortcuts.bar'), shown: [mod, '←', '→'] },
     { label: t('shortcuts.line'), shown: ['Enter'] },

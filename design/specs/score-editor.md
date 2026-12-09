@@ -603,6 +603,12 @@ between notes, so both already follow the meter; what a learner can set against 
 off, so they beam by the time signature again. Greyed with "Select one or more notes first." until notes are chosen,
 and with "The chosen notes already follow the time signature." when none carries a beam of its own.
 
+#### The number pad (low) (built 2026-12-09)
+
+**Research.** Sibelius's keypad (`TAKEAWAYS.md` 14, Reference p.826): 1 32nd … 6 whole, 0 rest, . dot, Enter tie,
+7 8 9 ♮ ♯ ♭, / * − accent, staccato, tenuto. The number pad's keys clash with nothing here.
+**Built.** The number pad does exactly that beside the top row's digits; Shortcuts lists it on one line.
+
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).
