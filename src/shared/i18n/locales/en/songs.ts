@@ -569,6 +569,11 @@ export const songs = {
       broken: 'The file is damaged and can’t be read.',
     },
     again: 'Choose another file',
+    printed: {
+      title: 'How is it printed?',
+      written: 'For {{key}}',
+      concert: 'Concert pitch',
+    },
     midi: {
       split: 'Split point',
       lower: 'Lower',

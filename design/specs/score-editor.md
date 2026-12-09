@@ -418,6 +418,16 @@ swing.
 
 ### Will build
 
+#### How a transposing part is printed, on import (2026-12-09)
+
+Flat's changelog (Nov 13, 2026; Oct 6, 2026): transposing parts ask "How is this part printed?" on import, and a part's
+name sets its transposition. A MusicXML part with no `<transpose>` whose name names a transposing wind instrument
+(Clarinet in B♭, Horn in F, Cl. in A, Alto Sax, B♭ Trumpet; `namedTransposition`, never a string "Violin in D") stops
+the Import sheet at How is it printed?: a segmented row per part, For B♭ (the instrument's key, first) · Concert
+pitch, then Import. For the instrument's key, the notes sound at concert pitch and the staff keeps its transposition;
+Concert pitch reads them as written. A part with `<transpose>` never asks. Canvas v1079 (Songs, the Import sheet's
+Transposed part state).
+
 #### Duplicate in the song's menu, / for Search (2026-12-09)
 
 Flat's changelog (Dec 2, 2026): the score title is a menu (credits, version history, import, duplicate, help) and / or

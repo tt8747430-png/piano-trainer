@@ -8,8 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · PRINTEDPART · Import asks How is it printed? for a transposing part named without a transposition (Clarinet in B♭: For B♭ · Concert pitch, For B♭ first), then Import, as Flat's "How is this part printed?" (changelog, Nov 13, 2026); a States chip Transposed part · Songs, SongsLaptop, AllSongs, AllSongsLaptop, Folder, FolderLaptop, SharedFolder, SharedFolderLaptop · pending
 ## Changes
+
+- 2026-12-09 · PRINTEDPART · Import asks How is it printed? for a transposing part named without a transposition (Clarinet in B♭: For B♭ · Concert pitch, For B♭ first), then Import, as Flat's "How is this part printed?" (changelog, Nov 13, 2026); a States chip Transposed part · Songs, SongsLaptop, AllSongs, AllSongsLaptop, Folder, FolderLaptop, SharedFolder, SharedFolderLaptop · v1079
 
 - 2026-12-09 · DUPMENU · the song's name menu gains Duplicate before Share link ("Amazing Grace (copy) added to your songs", Undo), and Keyboard shortcuts › View lists Search / ⌘K, as Flat's File menu and its / for Search (changelog, Dec 2, 2026) · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1078
 

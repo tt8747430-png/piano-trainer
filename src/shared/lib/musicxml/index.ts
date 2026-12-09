@@ -5,6 +5,7 @@ export {
   NotAScoreError,
   readMusicXml,
   type LeftOut,
+  type NamedPart,
   type ReadBar,
   type ReadNote,
   type ReadPart,

@@ -608,6 +608,11 @@ export const songs: LocaleResources['songs'] = {
       broken: 'Файл повреждён, прочитать его не удалось.',
     },
     again: 'Выбрать другой файл',
+    printed: {
+      title: 'Как записана партия?',
+      written: 'В строе {{key}}',
+      concert: 'В концертном строе',
+    },
     midi: {
       split: 'Граница рук',
       lower: 'Ниже',

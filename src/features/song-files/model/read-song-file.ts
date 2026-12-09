@@ -1,4 +1,11 @@
-import { isZip, MxlError, NotAScoreError, unzipMusicXml, XmlError } from '@/shared/lib/musicxml'
+import {
+  isZip,
+  MxlError,
+  NotAScoreError,
+  unzipMusicXml,
+  XmlError,
+  type NamedPart,
+} from '@/shared/lib/musicxml'
 import { isMidiFile, MidiFileError } from '@/shared/lib/read-midi-file'
 import { songOfMidi, type MidiImportChoice } from './song-of-midi'
 import { songOfMusicXml, SongFileError, type ReadSong } from './song-of-music-xml'
@@ -22,7 +29,14 @@ export type SongFileProblem = SongFileError['reason']
 type SongFileResult =
   ({ readonly ok: true } & ReadSong) | { readonly ok: false; readonly problem: SongFileProblem }
 
-type ReadFileResult = SongFileResult | { readonly ok: 'midi'; readonly bytes: Uint8Array }
+type ReadFileResult =
+  | SongFileResult
+  | { readonly ok: 'midi'; readonly bytes: Uint8Array }
+  | {
+      readonly ok: 'printed'
+      readonly source: string
+      readonly named: readonly NamedPart[]
+    }
 
 const failure = (error: unknown): SongFileResult => {
   if (error instanceof SongFileError) return { ok: false, problem: error.reason }
@@ -57,7 +71,22 @@ export async function readSongFile(file: {
     if (isMidiFile(bytes)) return { ok: 'midi', bytes }
     const text = isZip(bytes) ? await unzipMusicXml(bytes) : new TextDecoder().decode(bytes)
     if (!looksLikeXml(text)) return { ok: false, problem: 'not-a-score' }
-    return { ok: true, ...songOfMusicXml(text, file.name) }
+    const read = songOfMusicXml(text, file.name)
+    if (read.named && read.named.length > 0)
+      return { ok: 'printed', source: text, named: read.named }
+    return { ok: true, ...read }
+  } catch (error) {
+    return failure(error)
+  }
+}
+
+export function readXmlSong(
+  source: string,
+  name: string,
+  concert: ReadonlySet<number>,
+): SongFileResult {
+  try {
+    return { ok: true, ...songOfMusicXml(source, name, concert) }
   } catch (error) {
     return failure(error)
   }

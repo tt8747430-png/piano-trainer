@@ -1,3 +1,4 @@
+import { namedTransposition } from './named-transposition'
 import { inferMinor } from './infer-mode'
 import {
   CLEF_FORMS,
@@ -133,6 +134,13 @@ export interface ReadScore {
   readonly chords: readonly { readonly startTick: Tick; readonly chord: Chord | null }[]
   readonly appData?: string
   readonly leftOut: Readonly<Partial<Record<LeftOut, number>>>
+  readonly named: readonly NamedPart[]
+}
+
+export interface NamedPart {
+  readonly part: number
+  readonly name: string
+  readonly key: string
 }
 
 export class NotAScoreError extends Error {
@@ -310,7 +318,7 @@ interface Building {
   tieStop: boolean
 }
 
-export function readMusicXml(source: string): ReadScore {
+export function readMusicXml(source: string, concert: ReadonlySet<number> = new Set()): ReadScore {
   const root = parseXml(source)
   if (root.name !== 'score-partwise' && root.name !== 'score-timewise')
     throw new NotAScoreError(`<${root.name}> is no score`)
@@ -345,6 +353,7 @@ export function readMusicXml(source: string): ReadScore {
   const lengths: Tick[] = []
   const staves: { part: number; clef: Clef; hidden: boolean; transposition?: number }[] = []
   const parts: ReadPart[] = []
+  const named: NamedPart[] = []
   const notes: Building[] = []
   const pending: Pending[] = []
   const pedal: PedalEvent[] = []
@@ -416,7 +425,18 @@ export function readMusicXml(source: string): ReadScore {
     }
     staffOf(1)
     const divisions = { value: 1 }
-    let transpose = 0
+    const fullName = nameElement ? textOf(nameElement) : ''
+    const shifted = raw.measures.some((measure) =>
+      measure.children.some(
+        (child) =>
+          typeof child !== 'string' &&
+          child.name === 'attributes' &&
+          childOf(child, 'transpose') !== undefined,
+      ),
+    )
+    const byName = shifted ? null : namedTransposition(fullName)
+    if (byName) named.push({ part: p, name: fullName, key: byName.key })
+    let transpose = byName && !concert.has(p) ? byName.chromatic : 0
     const octave = new Map<number, OctaveLine>()
     const graces = new Map<string, GraceNote[]>()
     const verses = new Map<string, number>()
@@ -621,6 +641,11 @@ export function readMusicXml(source: string): ReadScore {
         }
       }
     })
+    if (byName && !concert.has(p))
+      for (const place of own) {
+        const staff = staves[place]
+        if (staff) staves[place] = { ...staff, transposition: -byName.chromatic }
+      }
     parts.push({ ...(name ? { name } : {}), staves: own })
   })
   if (rounded > 0) leave('rhythms', rounded)
@@ -702,6 +727,7 @@ export function readMusicXml(source: string): ReadScore {
       .map(([startTick, chord]) => ({ startTick, chord })),
     ...(appData ? { appData: textOf(appData) } : {}),
     leftOut,
+    named,
   }
 }
 

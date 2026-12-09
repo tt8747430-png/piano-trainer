@@ -1,6 +1,7 @@
 import { FileUp, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { midi, PIANO, printedKeyName } from '@/shared/lib/music'
+import type { NamedPart } from '@/shared/lib/musicxml'
 import {
   GroupRow,
   GroupRows,
@@ -24,6 +25,13 @@ export type ImportState =
       readonly bytes: Uint8Array
       readonly choice: MidiImportChoice
     }
+  | {
+      readonly kind: 'printed'
+      readonly name: string
+      readonly source: string
+      readonly named: readonly NamedPart[]
+      readonly concert: ReadonlySet<number>
+    }
   | { readonly kind: 'done'; readonly title: string; readonly leftOut: LeftCounts }
   | { readonly kind: 'failed'; readonly name: string; readonly problem: SongFileProblem }
 
@@ -32,6 +40,8 @@ export function ImportSheet({
   onChoose,
   onMidiChoice,
   onImportMidi,
+  onPrinted,
+  onImportPrinted,
   onClose,
   onOpen,
 }: {
@@ -39,6 +49,8 @@ export function ImportSheet({
   onChoose: () => void
   onMidiChoice: (choice: MidiImportChoice) => void
   onImportMidi: () => void
+  onPrinted: (part: number, concert: boolean) => void
+  onImportPrinted: () => void
   onClose: () => void
   onOpen: () => void
 }) {
@@ -51,8 +63,12 @@ export function ImportSheet({
       title={t('import.action')}
       dismiss={state.kind === 'choosing' ? 'cancel' : 'close'}
       footer={
-        state.kind === 'midi' ? (
-          <Button size="lg" className="w-full" onClick={onImportMidi}>
+        state.kind === 'midi' || state.kind === 'printed' ? (
+          <Button
+            size="lg"
+            className="w-full"
+            onClick={state.kind === 'midi' ? onImportMidi : onImportPrinted}
+          >
             {t('import.action')}
           </Button>
         ) : state.kind === 'done' ? (
@@ -81,6 +97,13 @@ export function ImportSheet({
         </button>
       ) : state.kind === 'midi' ? (
         <MidiChoice name={state.name} choice={state.choice} onChange={onMidiChoice} />
+      ) : state.kind === 'printed' ? (
+        <PrintedChoice
+          name={state.name}
+          named={state.named}
+          concert={state.concert}
+          onChange={onPrinted}
+        />
       ) : state.kind === 'reading' ? (
         <div className="flex flex-col gap-3 py-2">
           <p className="text-pretty text-muted-foreground">
@@ -129,6 +152,54 @@ export function ImportSheet({
         </div>
       ) : null}
     </MakeSheet>
+  )
+}
+
+function PrintedChoice({
+  name,
+  named,
+  concert,
+  onChange,
+}: {
+  name: string
+  named: readonly NamedPart[]
+  concert: ReadonlySet<number>
+  onChange: (part: number, concert: boolean) => void
+}) {
+  const { t } = useTranslation('songs')
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-paint-sky text-foreground">
+          <Music aria-hidden className="size-6" />
+        </span>
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="text-lg font-bold text-balance break-words">{name}</span>
+          <span className="text-subhead text-muted-foreground">
+            {named.map((part) => part.name).join(' · ')}
+          </span>
+        </span>
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="mx-1 text-footnote font-semibold text-muted-foreground">
+          {t('import.printed.title')}
+        </p>
+        <GroupRows surface="sheet">
+          {named.map((part) => (
+            <GroupSegmented
+              key={part.part}
+              label={part.name}
+              value={concert.has(part.part) ? 'concert' : 'written'}
+              options={[
+                { value: 'written', label: t('import.printed.written', { key: part.key }) },
+                { value: 'concert', label: t('import.printed.concert') },
+              ]}
+              onChange={(value) => onChange(part.part, value === 'concert')}
+            />
+          ))}
+        </GroupRows>
+      </div>
+    </div>
   )
 }
 
