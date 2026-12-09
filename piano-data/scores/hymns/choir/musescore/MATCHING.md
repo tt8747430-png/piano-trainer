@@ -1016,3 +1016,6 @@ by hand.
   `[Tenor notes]` with `Bb3:2.!`.
 - **A second ending's length.** Song 11's "2." bracket spans bars 9-10; the file's covered bar 9 alone:
   `ending: 7-8 1, 9-10 2`.
+- **A one-page sheet built on two pages.** Song 12's sheet holds its five lines and four verses on one page; at the
+  house size MuseScore moved the last line to a second page, and the compare (which reads lines, not pages) passed it.
+  `spatium: 1.4` keeps it on one. Check the page count of ours against the sheet's.

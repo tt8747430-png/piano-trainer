@@ -4,6 +4,7 @@ lyricist: Traian Dorz
 composer: Nicolae Moldoveanu
 systems: 1 7 12 17 24
 double: 16
+spatium: 1.4
 slur: Alto 13+1/4 +1/12, Tenor 13+1/4 +1/12
 
 [Soprano]
