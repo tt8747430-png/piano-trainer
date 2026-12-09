@@ -246,7 +246,7 @@ export const music = {
     pickupChords: 'Pickup: {{chords}}',
     loopStart: 'Loop start',
     loopEnd: 'Loop end',
-    staves: { piano: 'Piano' },
+    staves: { piano: 'Piano', pianoShort: 'Pno.' },
     melody: 'Melody',
     staff: 'Staff {{n}}',
     canvas: {

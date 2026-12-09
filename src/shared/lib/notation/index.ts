@@ -48,3 +48,4 @@ export {
   type NoteRanges,
   type RangeReach,
 } from './note-range'
+export { shortLabels, shortStaffName } from './short-names'

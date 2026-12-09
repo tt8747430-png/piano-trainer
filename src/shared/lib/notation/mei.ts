@@ -80,6 +80,7 @@ interface MeiOptions {
 
 export interface PrintedName {
   readonly text: string
+  readonly short?: string | undefined
   readonly placeholder?: boolean
 }
 
@@ -194,8 +195,10 @@ const escape = (text: string) =>
 const words = (text: string | undefined) =>
   text ? `<rend fontweight="bold">${escape(text)}</rend> ` : ''
 
-const label = ({ text, placeholder }: PrintedName) =>
-  `<label><rend fontsize="small"${placeholder ? ' fontstyle="italic"' : ''}>${escape(text)}</rend></label>`
+const label = ({ text, short, placeholder }: PrintedName) =>
+  `<label><rend fontsize="small"${placeholder ? ' fontstyle="italic"' : ''}>${escape(text)}</rend></label>${
+    short ? `<labelAbbr><rend fontsize="small">${escape(short)}</rend></labelAbbr>` : ''
+  }`
 
 const keySig = (fifths: number) =>
   fifths === 0 ? '0' : `${Math.abs(fifths)}${fifths > 0 ? 's' : 'f'}`

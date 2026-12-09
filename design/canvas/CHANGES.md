@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · SHORTNAMES · the score's later systems name the piano Pno. beside its brace, the first system keeping Piano, as Dorico's and Sibelius's short names · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1020
+
 - 2026-12-09 · MIDDLEC · Settings › General gains Notes › Middle C (C3 · C4 · C5, C4), as Dorico's Preferences › General › Middle C · Settings, SettingsLaptop · v1019
 
 - 2026-12-09 · SCALEDUR · Pitch and representation gains Halve durations (♩÷2) and Double durations (♩×2) after Invert, as Dorico's and MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1018

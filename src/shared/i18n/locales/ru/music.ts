@@ -248,7 +248,7 @@ export const music: LocaleResources['music'] = {
     pickupChords: 'Затакт: {{chords}}',
     loopStart: 'Начало повтора',
     loopEnd: 'Конец повтора',
-    staves: { piano: 'Фортепиано' },
+    staves: { piano: 'Фортепиано', pianoShort: 'Ф-п.' },
     melody: 'Мелодия',
     staff: 'Нотоносец {{n}}',
     canvas: {

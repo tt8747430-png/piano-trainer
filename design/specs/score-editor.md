@@ -711,6 +711,16 @@ voices, Flute, Clarinet, Guitar, Violin, Viola, Cello); a staff that is not a kn
 View's On the page gains Notes out of range, on at first, in the editor alone (`scoreView.outOfRange`, Settings 67):
 the Player and every print show the notes in ink.
 
+#### Short staff names after the first system (small) (built 2026-12-09)
+
+**Research.** Dorico's instruments carry a full and a short name, the short one printed from the second system
+(`dorico/ui-flow`, Edit Instruments: "Singular short name"); Sibelius's staff margin keeps full names,
+short names or none, full and short names being separate (`sibelius/score-editing/LAYOUT_ON_SCORE.md` §44); MEI's `labelAbbr`.
+**Built.** The first system names each staff in full; every later one prints its short name: Pno. (Ф-п.), and each
+instrument's (Fl., Cl., V., S., A., T., Bar., B., Gtr., Vln., Vla., Vc.; Russian Фл., Кл., Гол., С., А., Т., Бар.,
+Б., Гит., Скр., Вч.); a staff the learner named themselves (Melody) keeps no short name, as before. The same on the
+page, in print and on every line of the sheet.
+
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).

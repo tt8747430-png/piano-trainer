@@ -95,7 +95,7 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True):
         first = si == 0
         mtop = gy + 34 * s; mbase = mtop + 4 * sp; ttop = mbase + 46 * s; tbase = ttop + 4 * sp; btop = tbase + 36 * s; bbase = btop + 4 * sp
         if not piano: bbase = mbase
-        x0 = (66 if first else 14) * s; x1 = w - 4
+        x0 = (66 if first else 44 if piano else 14) * s; x1 = w - 4
         ln(f'M{x0:.1f} {mtop:.1f}V{bbase:.1f}', 1.1)
         bx = x0 - 9 * s; my = (ttop + bbase) / 2
         if piano: out.append(f'<path d="M{bx + 6 * s:.1f} {ttop:.1f}C{bx - 1 * s:.1f} {ttop + 10 * s:.1f} {bx + 5 * s:.1f} {my - 14 * s:.1f} {bx - 2 * s:.1f} {my:.1f}C{bx + 5 * s:.1f} {my + 14 * s:.1f} {bx - 1 * s:.1f} {bbase - 10 * s:.1f} {bx + 6 * s:.1f} {bbase:.1f}" stroke="{INK}" stroke-width="{2.2 * s:.1f}" fill="none"></path>')
@@ -104,6 +104,7 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True):
             if piano: out.append(f'<text x="{x0 - 15 * s:.1f}" y="{my + 5 * s:.1f}" text-anchor="end" font-size="{14 * s:.0f}" font-family="{SERIF}" fill="{INK}">Piano</text>')
         else:
             out.append(f'<text x="{x0:.1f}" y="{mtop - 22 * s:.1f}" font-size="{12 * s:.0f}" fill="{SOFT}">{bars[0]}</text>')
+            if piano: out.append(f'<text x="{x0 - 15 * s:.1f}" y="{my + 5 * s:.1f}" text-anchor="end" font-size="{12 * s:.0f}" font-family="{SERIF}" fill="{INK}">Pno.</text>')
         x = x0 + 4 * s
         for top, clef in (((mtop, 't'), (ttop, 't'), (btop, 'b')) if piano else ((mtop, 't'),)):
             if clef == 't': out.append(f'<text x="{x:.1f}" y="{top + 4 * sp:.1f}" font-size="{4 * sp:.0f}" font-family="Noto Music, serif" fill="{INK}">𝄞</text>')
