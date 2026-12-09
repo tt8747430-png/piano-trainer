@@ -838,7 +838,7 @@ def OPTSDRAWER(practice, speed):
             f'<span style="flex: 1; font-size: 16px">Playback speed</span>' + STEPPER('hdSpeedL', 'hdSlower', 'hdFaster', w=56, dis=True, less='Slower', more='Faster') + '</div>')
     segs = ((_DRAWERSEG('Mode', 'selModeOpts') + _DRAWERSEG('Hands', 'selHandsOpts')) if practice else '') + _DRAWERSEG('Metronome', 'selMetOpts')
     aud = FROWS([('Aud', 'Audio', '{{hdRoomL}}', 'hdGoAud')], fs=16)
-    reps = SWITCHROW('Play repeats', 'hdRepOn', 'hdRep', 'hdRepTr', 'hdRepKn').replace('min-height: 44px; box-sizing: border-box; padding: 0 12px;', 'min-height: 56px; box-sizing: border-box; padding: 0 16px;', 1).replace('font-size: 15px; display: flex', 'font-size: 16px; display: flex', 1)
+    reps = '' if not practice else SWITCHROW('Play repeats', 'hdRepOn', 'hdRep', 'hdRepTr', 'hdRepKn').replace('min-height: 44px; box-sizing: border-box; padding: 0 12px;', 'min-height: 56px; box-sizing: border-box; padding: 0 16px;', 1).replace('font-size: 15px; display: flex', 'font-size: 16px; display: flex', 1)
     return (f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{step}{segs}{reps}</div>'
             f'<div style="overflow: hidden; {_CARD}">{aud}</div>')
 def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=False):
@@ -853,7 +853,7 @@ def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=Fals
     if phone:
         opts = rows(*((SELROW('Mode', 'selMode', False), SELROW('Hands', 'selHands')) if practice else ()), met, speed)
     else:
-        opts = rows(speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '', 1), *((SELROW('Mode', 'selMode'), SELROW('Hands', 'selHands')) if practice else ()), SWITCHROW('Play repeats', 'hdRepOn', 'hdRep', 'hdRepTr', 'hdRepKn'))
+        opts = rows(speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '', 1), *((SELROW('Mode', 'selMode'), SELROW('Hands', 'selHands')) if practice else ()), *((SWITCHROW('Play repeats', 'hdRepOn', 'hdRep', 'hdRepTr', 'hdRepKn'),) if practice else ()))
     if phone:
         out = BSHEET('hdOptsMain', 'Playback options', OPTSDRAWER(practice, speed), done=None, close='hdClose')
         out += BSHEET('hdSubAudOn', 'Audio', AUDPANEL(phone=True), done=None, close='hdClose', back=DRAWERBACK('hdSubBack'))
