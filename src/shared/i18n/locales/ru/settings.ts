@@ -16,7 +16,12 @@ export const settings: LocaleResources['settings'] = {
     back: 'Назад: {{page}}',
   },
   language: { label: 'Язык', app: 'Язык приложения', en: 'English', ru: 'Русский' },
-  notes: { label: 'Ноты', middleC: 'До первой октавы' },
+  notes: {
+    label: 'Ноты',
+    middleC: 'До первой октавы',
+    naming: 'Названия нот',
+    namings: { letters: 'C D E', syllables: 'До Ре Ми', german: 'C D H' },
+  },
   theme: {
     label: 'Оформление',
     row: 'Тема',

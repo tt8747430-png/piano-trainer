@@ -755,6 +755,17 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Note names: C D E · Do Re Mi · C D H (built 2026-12-09)
+
+Settings › General › Notes gains Note names after Middle C, three choices: C D E (letters, the default), Do Re Mi
+(fixed-do syllables: Do Re Mi Fa Sol La Si; in Russian До Ре Ми Фа Соль Ля Си) and C D H (German: B is H, B♭ is B), as
+Flat's Piano Key Naming (`flat/FLAT_PLAYER_AND_PIANO.md`, Key labels: english, solfege, german) and Sibelius's Add Note
+Names with its en, ru and German variants (`sibelius/plugins/PLUGINS.md`, takeaway 2). It spells the keys' names (the
+C labels, every key's name for a screen reader) and the named noteheads (View › Note names), app-wide, through one
+speller (`noteSpeller` in `shared/lib/music`, given by the `NoteNames` provider). Chord symbols stay in letters, as every
+reference prints them. The editor's sheet now draws Note names too: the switch reached only the Player before. A
+three-letter name (Sol, Соль) is set smaller to keep in its head. Board: Settings, SettingsLaptop · v1064.
+
 #### Note colours (built 2026-12-09)
 
 View › Sheet options gains Note colours (off) after Note names, as Flat's Note heads › Color › Boomwhackers

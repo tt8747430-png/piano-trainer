@@ -14,7 +14,12 @@ export const settings = {
     back: 'Back to {{page}}',
   },
   language: { label: 'Language', app: 'App language', en: 'English', ru: 'Русский' },
-  notes: { label: 'Notes', middleC: 'Middle C' },
+  notes: {
+    label: 'Notes',
+    middleC: 'Middle C',
+    naming: 'Note names',
+    namings: { letters: 'C D E', syllables: 'Do Re Mi', german: 'C D H' },
+  },
   theme: {
     label: 'Appearance',
     row: 'Theme',

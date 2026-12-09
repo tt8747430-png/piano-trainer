@@ -12,7 +12,7 @@ import {
   savedObject,
   type SavingOptions,
 } from '@/shared/lib'
-import { isInversion, MIDDLE_C_NAMES, midi, type Midi } from '@/shared/lib/music'
+import { isInversion, MIDDLE_C_NAMES, midi, NOTE_NAMINGS, type Midi } from '@/shared/lib/music'
 import {
   beatsOf,
   BPM_RANGE,
@@ -164,6 +164,7 @@ function practiceToggles(value: unknown): PracticeToggles {
 const isRoom = isOneOf(ROOMS)
 
 const isMiddleC = isOneOf(MIDDLE_C_NAMES)
+const isNoteNaming = isOneOf(NOTE_NAMINGS)
 
 const isVolume = (value: unknown): value is number => isCount(value) && value <= 100
 
@@ -455,6 +456,7 @@ function keyboardSettings(value: unknown, current: KeyboardSettings): KeyboardSe
     foldedLandscape:
       typeof saved.foldedLandscape === 'boolean' ? saved.foldedLandscape : current.foldedLandscape,
     middleC: isMiddleC(saved.middleC) ? saved.middleC : current.middleC,
+    noteNaming: isNoteNaming(saved.noteNaming) ? saved.noteNaming : current.noteNaming,
   }
 }
 

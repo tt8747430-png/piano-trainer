@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Note names C D E · Do Re Mi · C D H (2026-12-09, owner: "implement all the musescore features"):** Settings ›
+  Notes gains Note names after Middle C, as Flat's Piano Key Naming: the keys and the named noteheads spell each note in
+  letters, fixed-do syllables or German; chord symbols stay in letters. Note names now print in the editor's sheet too.
 - **Note colours (2026-12-09, owner: "implement all the musescore features"):** View gains Note colours after Note
   names: each notehead in its Boomwhackers colour by pitch, as Flat's Note heads › Color and Sibelius's Boomwhacker
   Note Colors; the played and chosen notes keep their own colours.

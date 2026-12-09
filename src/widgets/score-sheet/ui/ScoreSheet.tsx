@@ -74,6 +74,7 @@ export function ScoreSheet({
   lyrics = true,
   transposing = false,
   fingers = false,
+  names = false,
   edit,
   hidden = NO_STAVES,
   view = 'page',
@@ -99,6 +100,7 @@ export function ScoreSheet({
   lyrics?: boolean
   transposing?: boolean
   fingers?: boolean
+  names?: boolean
   edit: EditPrinted
   hidden?: readonly StaffId[]
   view?: SheetView
@@ -202,6 +204,7 @@ export function ScoreSheet({
         selection={selection}
         chordNames={chordNames}
         fingers={fingers}
+        names={names}
         headings={headings}
         edit={edit}
         labels={sheet.line.bars[0]?.index === 0 ? firstLabels : laterLabels}

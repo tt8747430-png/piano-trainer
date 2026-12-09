@@ -5,7 +5,7 @@ import {
   HiddenMarksShown,
   NoteRangesShown,
 } from '@/shared/ui/score'
-import { selectScoreView, useSettings } from '@/entities/settings'
+import { selectPractice, selectScoreView, useSettings } from '@/entities/settings'
 import { noteRanges } from '../model/instruments'
 import { useCallback, useMemo } from 'react'
 import {
@@ -102,6 +102,7 @@ export function EditorSheet({
   const chosen = useMemo(() => (selection ? selectionSpan(selection) : null), [selection])
   const rangesShown = useSettings((state) => selectScoreView(state).outOfRange)
   const transposing = useSettings((state) => selectScoreView(state).transposing)
+  const named = useSettings((state) => selectPractice(state).namedNotes)
   const shifts = useMemo(
     () => (transposing ? draft.staves.map((staff) => staff.transposition ?? 0) : []),
     [transposing, draft.staves],
@@ -278,6 +279,7 @@ export function EditorSheet({
                 tapsOf={tapsOf}
                 chordNames={view.chordNames}
                 fingers={view.fingers}
+                names={named}
                 lyrics={view.lyrics}
                 transposing={transposing}
                 edit={editPrinted}

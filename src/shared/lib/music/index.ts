@@ -57,6 +57,10 @@ export {
   MIDDLE_C_NAMES,
   octaveShift,
   type MiddleCName,
+  NOTE_NAMINGS,
+  noteSpeller,
+  type NoteNaming,
+  type NoteSpeller,
   rangeOf,
   type KeyRange,
 } from './keyboard'

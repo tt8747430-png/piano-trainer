@@ -15,6 +15,7 @@ import { markRanges } from './verovio/svg-range'
 import { NoteRangesShown } from './note-ranges'
 import { HiddenMarksShown, markHidden } from './hidden-marks'
 import { NotationStyleShown } from './notation-style'
+import { NoteSpelling } from '../note-spelling'
 import './score.css'
 
 type Engraving =
@@ -80,6 +81,7 @@ export function ScoreView({
   const { beams, tupletNumber, tupletBracket, accidentals, courtesy } =
     useContext(NotationStyleShown)
   const text = usePageText()
+  const spell = useContext(NoteSpelling)
 
   useEffect(() => {
     const element = host.current
@@ -92,6 +94,7 @@ export function ScoreView({
         scale,
         fingers,
         names,
+        spell,
         staves: drawn,
         timeBefore:
           beforeCount === undefined || beforeUnit === undefined
@@ -118,6 +121,7 @@ export function ScoreView({
     scale,
     fingers,
     names,
+    spell,
     drawn,
     beforeCount,
     beforeUnit,

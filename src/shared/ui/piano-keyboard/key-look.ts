@@ -5,7 +5,8 @@ import {
   printedNote,
   pitchClass,
   plainSpelling,
-  printedKeyName,
+  octaveOf,
+  type NoteSpeller,
   CHORD_ROLES,
   type ChordRole,
   type Midi,
@@ -33,6 +34,7 @@ export interface KeyStates {
 export interface KeyText {
   readonly namedKeys: NamedKeys
   readonly shift?: number
+  readonly spell?: NoteSpeller
   readonly letters?: ReadonlyMap<Midi, string> | undefined
   readonly markNotes: boolean
 }
@@ -63,11 +65,16 @@ export function keyFill(key: Midi, states: KeyStates, mark = states.marks?.get(k
   return isBlackKey(key) ? 'black' : 'white'
 }
 
-function nameOf(key: Midi, namedKeys: NamedKeys, shift: number): string | undefined {
+function nameOf(
+  key: Midi,
+  namedKeys: NamedKeys,
+  shift: number,
+  spell: NoteSpeller,
+): string | undefined {
   if (namedKeys === 'none') return undefined
   const pc = pitchClass(key)
-  if (pc === 0) return printedKeyName(key, shift)
-  return namedKeys === 'all' ? printedNote(plainSpelling(pc, true)) : undefined
+  if (pc === 0) return `${spell({ letter: 'C', accidental: 0 })}${octaveOf(key) + shift}`
+  return namedKeys === 'all' ? spell(plainSpelling(pc, true)) : undefined
 }
 
 const WRONG_MARK = VERDICT_SHAPE.wrong
@@ -88,7 +95,7 @@ function labelOf(
     }
   }
   if (wrong) return { kind: 'mark', text: WRONG_MARK }
-  const name = nameOf(key, text.namedKeys, text.shift ?? 0)
+  const name = nameOf(key, text.namedKeys, text.shift ?? 0, text.spell ?? printedNote)
   return name === undefined ? undefined : { kind: 'name', text: name }
 }
 

@@ -115,7 +115,11 @@ export const common = {
   rating: { known: 'Known', gap: 'Gap', unknown: 'Not checked yet' },
   hands: { both: 'Both hands', rh: 'Right hand', lh: 'Left hand' },
   handsShort: { both: 'Both', rh: 'Right', lh: 'Left' },
-  note: { natural: '{{letter}}{{octave}}', sharp: '{{letter}} sharp {{octave}}' },
+  note: {
+    natural: '{{letter}}{{octave}}',
+    sharp: '{{letter}} sharp {{octave}}',
+    syllables: { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' },
+  },
   keyboard: 'Keyboard',
   keyState: { wrong: 'Wrong', missing: 'Missing', lit: 'Played' },
   role: {

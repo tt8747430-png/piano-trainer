@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · NOTENAMES · Settings › General › Notes gains Note names after Middle C (C D E · Do Re Mi · C D H): how the keys and the named noteheads spell each note, as Flat's Piano Key Naming (English, Syllabic, Germanic) · Settings, SettingsLaptop · pending
 
 
 
@@ -41,6 +40,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · NOTENAMES · Settings › General › Notes gains Note names after Middle C (C D E · Do Re Mi · C D H): how the keys and the named noteheads spell each note, as Flat's Piano Key Naming (English, Syllabic, Germanic) · Settings, SettingsLaptop · v1064
 
 - 2026-12-09 · NOTECOLOURS · View › Sheet options gains Note colours (off) after Note names: each notehead in its Boomwhackers colour by pitch (C red, D orange, E yellow, F light green, G dark green, A purple, B pink, the sharps between), as Flat's Note heads › Color › Boomwhackers and Sibelius's Boomwhacker Note Colors · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1063
 

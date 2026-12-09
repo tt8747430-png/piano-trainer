@@ -1,4 +1,4 @@
-import type { Midi, TimeSignature } from '@/shared/lib/music'
+import type { Midi, NoteSpeller, TimeSignature } from '@/shared/lib/music'
 import {
   scoreToMei,
   type NotationStyle,
@@ -20,6 +20,7 @@ export interface DrawOptions {
   readonly scale: number
   readonly fingers: boolean
   readonly names: boolean
+  readonly spell?: NoteSpeller | undefined
   readonly staves: readonly StaffId[]
   readonly timeBefore?: TimeSignature | undefined
   readonly next?: NextLine | undefined
@@ -97,7 +98,7 @@ export async function drawScore(
       .filter((child) => child.classList.contains('staff'))
       .forEach((group, index) => group.setAttribute('data-staff', options.staves[index] ?? ''))
   markPitchClasses(element, score)
-  if (options.names) nameHeads(element, score)
+  if (options.names) nameHeads(element, score, options.spell)
   host.replaceChildren(...sheet.childNodes)
   return withKeys(layout, score)
 }
@@ -235,7 +236,7 @@ function markPitchClasses(svg: SVGSVGElement, score: Score) {
   }
 }
 
-function nameHeads(svg: SVGSVGElement, score: Score) {
+function nameHeads(svg: SVGSVGElement, score: Score, spell: NoteSpeller | undefined) {
   const names = new Map<string, string>()
   for (const measure of score.measures)
     for (const staff of score.staves)
@@ -245,7 +246,9 @@ function nameHeads(svg: SVGSVGElement, score: Score) {
             event.notes.forEach((written, i) =>
               names.set(
                 `n-${staff}-${event.tick}-${i}`,
-                written.spelled.letter + SIGN[written.spelled.accidental],
+                spell
+                  ? spell(written.spelled)
+                  : written.spelled.letter + SIGN[written.spelled.accidental],
               ),
             )
   const made = (tag: string, attributes: Record<string, string | number>) => {
@@ -270,7 +273,7 @@ function nameHeads(svg: SVGSVGElement, score: Score) {
       made('text', {
         x: at.x,
         y: at.y + SPACE * 0.04,
-        'font-size': name.length > 1 ? SPACE * 0.62 : SPACE * 0.8,
+        'font-size': SPACE * (name.length > 2 ? 0.42 : name.length > 1 ? 0.62 : 0.8),
       }),
     )
     const text = named.lastElementChild

@@ -117,7 +117,11 @@ export const common: LocaleResources['common'] = {
   rating: { known: 'Знаю', gap: 'Не усвоено', unknown: 'Ещё не проверено' },
   hands: { both: 'Обе руки', rh: 'Правая рука', lh: 'Левая рука' },
   handsShort: { both: 'Обе', rh: 'Правая', lh: 'Левая' },
-  note: { natural: '{{letter}}{{octave}}', sharp: '{{letter}}-диез {{octave}}' },
+  note: {
+    natural: '{{letter}}{{octave}}',
+    sharp: '{{letter}}-диез {{octave}}',
+    syllables: { C: 'До', D: 'Ре', E: 'Ми', F: 'Фа', G: 'Соль', A: 'Ля', B: 'Си' },
+  },
   keyboard: 'Клавиатура',
   keyState: { wrong: 'Неверно', missing: 'Не хватает', lit: 'Звучит' },
   role: {

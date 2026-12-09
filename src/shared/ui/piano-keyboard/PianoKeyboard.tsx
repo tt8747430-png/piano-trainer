@@ -14,6 +14,7 @@ import { midi, PIANO, type KeyRange, type Midi } from '@/shared/lib/music'
 import { Key } from './Key'
 import { keyDescription, keyLook, type KeyStates, type KeyStateWords } from './key-look'
 import { useOctaveShift } from '../octave-shift'
+import { useNoteSpelling } from '../note-spelling'
 import { useKeyNames } from './use-key-names'
 import { useKeyPointers } from './use-key-pointers'
 import { useKeyboardScroll } from './use-keyboard-scroll'
@@ -77,6 +78,7 @@ export function PianoKeyboard({
 }) {
   const { t } = useTranslation('common')
   const shift = useOctaveShift()
+  const spell = useNoteSpelling()
   const scroller = useRef<HTMLDivElement>(null)
   const keys = useRef<HTMLDivElement>(null)
   const names = useKeyNames()
@@ -139,7 +141,7 @@ export function PianoKeyboard({
         const look = keyLook(
           key.midi,
           { marks, lit, selected, outlined, wrong, down },
-          { namedKeys, letters, markNotes, shift },
+          { namedKeys, letters, markNotes, shift, spell },
         )
         return (
           <Key
@@ -168,6 +170,7 @@ export function PianoKeyboard({
       letters,
       markNotes,
       shift,
+      spell,
       names,
       words,
       tabStop,

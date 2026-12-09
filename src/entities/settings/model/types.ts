@@ -1,6 +1,6 @@
 import type { Bars } from './bars'
 import { isLocale, type Locale } from '@/shared/i18n/locale'
-import type { Inversion, MiddleCName } from '@/shared/lib/music'
+import type { Inversion, MiddleCName, NoteNaming } from '@/shared/lib/music'
 import {
   CAMERA_ANGLES,
   CHORD_LABELS,
@@ -88,6 +88,7 @@ export interface KeyboardSettings {
   readonly folded: boolean
   readonly foldedLandscape: boolean
   readonly middleC: MiddleCName
+  readonly noteNaming: NoteNaming
 }
 
 const SIDEBARS = ['open', 'collapsed'] as const
@@ -405,6 +406,7 @@ export const defaultKeyboard = (finePointer: boolean): KeyboardSettings => ({
   folded: false,
   foldedLandscape: true,
   middleC: 'C4',
+  noteNaming: 'letters',
 })
 
 export const isTheme = isOneOf(THEMES)

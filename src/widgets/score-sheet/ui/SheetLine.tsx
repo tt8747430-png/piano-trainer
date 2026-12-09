@@ -44,6 +44,7 @@ export const SheetLine = memo(function SheetLine({
   selection,
   chordNames,
   fingers,
+  names,
   headings,
   edit,
   labels,
@@ -74,6 +75,7 @@ export const SheetLine = memo(function SheetLine({
   selection: { readonly from: Tick; readonly to: Tick } | null
   chordNames: boolean
   fingers: boolean
+  names: boolean
   headings: readonly string[]
   edit: EditPrinted
   labels?: StaffLabels | undefined
@@ -131,6 +133,7 @@ export const SheetLine = memo(function SheetLine({
       <LazyScoreView
         scale={scale}
         fingers={fingers}
+        names={names}
         score={sheet.score}
         timeBefore={sheet.timeBefore}
         next={sheet.next}
