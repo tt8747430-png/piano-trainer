@@ -2,7 +2,7 @@ TKS_SRC = r'''
     const S = (o) => set(o);''' + TOAST_JS + r'''
     const ALL = [{ id: 3, n: 'Recording 3', d: '9 Nov 2026, 18:41 · 0:41 · 92 BPM' }, { id: 2, n: '9 Nov 2026, 18:20', d: '0:52 · 92 BPM' }, { id: 1, n: '9 Nov 2026, 18:02', d: '0:38 · 88 BPM' }];
     const gone = st.gone || [], takes = ALL.filter((t) => !gone.includes(t.id)), at = ALL.find((t) => t.id === st.at) || ALL[0];
-    const review = st.page === 'review', grid = st.grid || '1/8', raw = !!st.hideRaw, fill = !st.noFill, grace = !st.noGrace, into = st.into || 'Both staves';
+    const review = st.page === 'review', grid = st.grid || '1/8', raw = !!st.hideRaw, fill = !st.noFill, grace = !st.noGrace, stac = !st.noStac, ten = !st.noTen, into = st.into || 'Both staves';
     const drop = (id) => S({ gone: gone.concat([id]), sheet: null, page: null, last: id, toast: 'Recording deleted', toastUndo: true });
     const noneOn = takes.length === 0;
     const selOn = !!st.sel && !review, picked = (st.picked ?? []).filter((id) => takes.some((t) => t.id === id)), n = picked.length;
@@ -24,6 +24,8 @@ TKS_SRC = r'''
       rawOn: raw, rawOnBg: raw ? '#44684A' : '#DAD1C8', rawOnX: raw ? 22 : 2, toggleRaw: () => S({ hideRaw: !raw }),
       fillOn: fill, fillOnBg: fill ? '#44684A' : '#DAD1C8', fillOnX: fill ? 22 : 2, toggleFill: () => S({ noFill: fill }),
       graceOn: grace, graceOnBg: grace ? '#44684A' : '#DAD1C8', graceOnX: grace ? 22 : 2, toggleGrace: () => S({ noGrace: grace }),
+      stacOn: stac, stacOnBg: stac ? '#44684A' : '#DAD1C8', stacOnX: stac ? 22 : 2, toggleStac: () => S({ noStac: stac }),
+      tenOn: ten, tenOnBg: ten ? '#44684A' : '#DAD1C8', tenOnX: ten ? 22 : 2, toggleTen: () => S({ noTen: ten }),
       intoV: into, openInto: () => S({ sheet: 'into' }), intoOn: st.sheet === 'into',
       intoList: ['Both staves', 'Upper staff', 'Lower staff', 'Melody'].map((l) => ({ l, mark: l === into ? '✓' : '', pick: () => S({ into: l, sheet: null }) })),
       discard: () => drop(at.id), save: () => S({ page: null, toast: 'Written into bars 3–10', toastUndo: false }) };'''
@@ -62,7 +64,7 @@ SPLIT = lambda w: f'<div style="position: relative">{PROLL(w, 90)}<div style="po
 REVIEW = lambda w, head=True: ((f'<div style="display: flex; flex-direction: column"><span style="font-size: 17px; font-weight: 700">{{{{atN}}}}</span><span style="font-size: 14px; color: {SOFT}; font-variant-numeric: tabular-nums">{{{{atD}}}}</span></div>' if head else '')
                     + CARD(RESULT(w), '8px 12px') + CARD(SPLIT(w), '8px 12px')
                     + f'<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; color: {SOFT}">Quantize</span><div style="display: grid">{SEGC("grids", 44, 14)}</div></div>'
-                    + GROUP(('toggle', 'Fill gaps', 'fillOn', 'toggleFill'), ('toggle', 'Detect grace notes', 'graceOn', 'toggleGrace'), ('toggle', 'Hide raw notes', 'rawOn', 'toggleRaw'), ('link', 'Into', '{{intoV}}', 'openInto'), bg=SHEET)
+                    + GROUP(('toggle', 'Fill gaps', 'fillOn', 'toggleFill'), ('toggle', 'Detect grace notes', 'graceOn', 'toggleGrace'), ('toggle', 'Detect staccato', 'stacOn', 'toggleStac'), ('toggle', 'Detect tenuto', 'tenOn', 'toggleTen'), ('toggle', 'Hide raw notes', 'rawOn', 'toggleRaw'), ('link', 'Into', '{{intoV}}', 'openInto'), bg=SHEET)
                     + f'<div style="display: flex; gap: 12px; margin-top: 4px">{BTN("Discard", "discard", "", "quiet")}{BTN("Save to score", "save")}</div>')
 BACKB = f'<button type="button" aria-label="Back" onClick="{{{{toList}}}}" data-tip="Back" style="{GLASSST}; margin-left: -4px">{CHEV_L}</button>'
 TKS_MORE = ROWMENU('moreOn', '{{moreT}}', [('action', 'Review', 'doReview'), ('action', 'Download', 'download'), ('action', 'Delete', 'del', RED)])
