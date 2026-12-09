@@ -225,7 +225,7 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
     const shifts: Record<string, LabelShift> = {}
     for (const [key, value] of Object.entries(saved.labelShifts)) {
       if (
-        !/^(?:[sb]|rehearsal|segno|coda|times|fine|toCoda|jump)\d{1,4}$/.test(key) ||
+        !/^(?:[sb]|rehearsal|segno|coda|times|fine|toCoda|jump|verse)\d{1,4}$/.test(key) ||
         !isRecord(value)
       )
         continue

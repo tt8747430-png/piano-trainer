@@ -1,5 +1,5 @@
 import type { SheetGestures } from '../model/gestures'
-import { Fragment, useRef, type MouseEvent, type PointerEvent, type RefObject } from 'react'
+import { Fragment, use, useRef, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
 import { staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
@@ -21,6 +21,7 @@ import {
   Playhead,
   rowChords,
   ScoreMark,
+  LabelShiftsShown,
   spaceOf,
   useSheetChoice,
   xAtTick,
@@ -137,6 +138,14 @@ export function LineOverlay({
 }) {
   const { t } = useTranslation('editor')
   const grabMark = useShiftGrab(layout, onLabelShift)
+  const lineShifts = use(LabelShiftsShown)
+  const lifted = useRef(0)
+  const liftVerse = (verse: number, by: number, joins: boolean) => {
+    if (!onLabelShift) return false
+    const key = `verse${verse}`
+    if (!joins) lifted.current = lineShifts[key]?.y ?? 0
+    return onLabelShift(key, 0, Math.round(lifted.current + by / (spaceOf(layout) / 2)), joins)
+  }
   const barName = useBarName()
   const least = useTouchTarget()
   const printed = chordNames ? rowChords(layout, music.chords, labels) : []
@@ -649,6 +658,7 @@ export function LineOverlay({
           places={sungPlaces}
           xOf={xOfTick}
           onMove={(item, to, joins) => onSyllableMove?.(item.verse, item.from, to, joins) ?? false}
+          onLift={onLabelShift ? (item, by, joins) => liftVerse(item.verse, by, joins) : undefined}
           onTap={(item) =>
             onField({ kind: 'lyrics', verse: item.verse }, item.from, staffLayer(item.staff))
           }

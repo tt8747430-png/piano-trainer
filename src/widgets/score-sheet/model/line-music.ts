@@ -65,6 +65,8 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
   })
 }
 
+const VERSE_LINE = /^verse\d+$/
+
 export function linesOf(
   draft: Draft,
   fit?: { readonly room: number; readonly widths: readonly number[]; readonly most?: number },
@@ -216,12 +218,13 @@ export function lineMusic(
           n.startTick + n.durationTicks > startTick,
       )
     const blank = staves.filter((staff) => !holds(staff))
-    const places = Object.fromEntries(
-      BAR_MARK_KINDS.flatMap((kind) => {
+    const places = Object.fromEntries([
+      ...BAR_MARK_KINDS.flatMap((kind) => {
         const place = shifts[barMarkKey(kind, at)]
         return place ? [[kind, place]] : []
       }),
-    )
+      ...Object.entries(shifts).filter(([key]) => VERSE_LINE.test(key)),
+    ])
     return {
       startTick,
       beats: bar.ticks / TICKS_PER_BEAT,

@@ -17,6 +17,7 @@ export function AlongTargets<Item extends AlongItem>({
   places,
   xOf,
   onMove,
+  onLift,
   onTap,
 }: {
   slot: string
@@ -24,9 +25,10 @@ export function AlongTargets<Item extends AlongItem>({
   places: readonly Tick[]
   xOf: (tick: Tick) => number
   onMove: (item: Item, to: Tick, joins: boolean) => boolean
+  onLift?: ((item: Item, by: number, joins: boolean) => boolean) | undefined
   onTap: (item: Item) => void
 }) {
-  const down = useDragAlong({ places, xOf, onMove, onTap })
+  const down = useDragAlong({ places, xOf, onMove, onLift, onTap })
   return items.map((item) => (
     <ScoreTarget
       key={item.key}
