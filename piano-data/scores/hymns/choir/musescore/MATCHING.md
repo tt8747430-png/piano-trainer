@@ -1112,3 +1112,7 @@ by hand.
 - **A dynamic beside the words printed above the staff.** Song 25 prints "mf În" and "mf Tu," over the treble
   staff (bars 9 and 13): the dynamic on the sopranos' own words' line, to their left. MuseScore set it under those
   words, against the staff; `marks: 9 mf beside` places it on their line, as printed.
+- **Song 26's second pass: two pages for one, and the altos' slurs.** The sheet holds five lines on one page; at the
+  house size the last line went to a second page (`spatium: 1.2`). It slurs the altos' sixteenths under the
+  sopranos' "u" and "ce" (bars 8 and 16) as well as the sopranos': `slur: Alto 8+3/8 +1/16` (the sixteenths start
+  after the dotted quarter, at 3/8, not on the second beat).

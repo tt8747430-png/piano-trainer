@@ -6,6 +6,8 @@ time: 3/4
 count-pickup
 systems: 1 4 7 10 14
 marks: 3+1/4 fermata, 7+1/4 fermata
+spatium: 1.2
+slur: Alto 8+3/8 +1/16, Alto 16+3/8 +1/16
 
 [Soprano notes]
 1: @1 B4:8 B4:8 A4:8 @2 G4:4. F#4:8 G4:8 A4:8 @3 G4:4 F#4:8 G4:8 G4:8 F#4:8
