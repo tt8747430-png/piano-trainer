@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · SECTIONKEYS · Keyboard shortcuts › View lists Palette sections ⌘⌥1 … ⌘⌥9: each opens its section of the palette (Note, Pitch, Articulations, Ornaments, Dynamics, Bars, Clef, Key, Time), unfolded and at the top, as Flat's Ctrl+3, 4, 5 open Articulations, Ornaments and Dynamics · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
+
 
 
 
