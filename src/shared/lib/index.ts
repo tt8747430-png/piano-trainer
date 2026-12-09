@@ -110,6 +110,7 @@ export {
 } from './use-media-query'
 export { setFocusMode, useFocusMode } from './use-focus-mode'
 export { useWakeLock } from './use-wake-lock'
+export { useFullScreen, type FullScreen } from './use-full-screen'
 export { startKeyboardViewport, visibleBottom } from './keyboard-viewport'
 export { startFocusReveal } from './focus-reveal'
 export { startKeyboardReveal } from './keyboard-reveal'

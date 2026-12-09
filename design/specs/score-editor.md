@@ -418,6 +418,15 @@ swing.
 
 ### Will build
 
+#### Full screen (2026-12-09)
+
+As Flat's fullscreen (⇧⌘F, `flat/FLAT_SETTINGS_TOOLS_FLOWS.md`, shortcuts) and Dorico's View › Full Screen
+(`dorico/ui-flow/COMMANDS.md`, `View.FullScreen`): the laptop toolbar's Full screen (Lucide maximize) sits after the
+zoom; pressed, the browser gives the whole display to the editor and the button becomes Exit full screen (minimize);
+⇧⌘F does the same, and Keyboard shortcuts › View lists it. Shown only where the browser can go full screen
+(`useFullScreen`, the Fullscreen API), so not on an iPhone, where the installed app already fills the screen. A
+button whose label turns is not also pressed. Canvas v1082.
+
 #### The panel popped out (2026-12-09)
 
 As MuseScore's undockable palettes and panels (Sibelius's float or dock by the title bar): every rail panel's head has

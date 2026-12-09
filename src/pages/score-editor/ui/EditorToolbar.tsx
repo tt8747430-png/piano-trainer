@@ -1,8 +1,8 @@
-import { Download, Minus, Plus, Printer } from 'lucide-react'
+import { Download, Maximize, Minimize, Minus, Plus, Printer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFoldKeys } from '@/features/live-keyboard'
-import { cn } from '@/shared/lib'
+import { cn, useFullScreen } from '@/shared/lib'
 import {
   modifierCaps,
   tipWithKeys,
@@ -26,9 +26,19 @@ export function EditorToolbar({
   const { t } = useTranslation(['editor', 'music', 'common', 'songs', 'player'])
   const { folded, fold } = useFoldKeys()
   const mac = useShortcutsPlatform()
-  const { mod } = modifierCaps(mac)
+  const { mod, shift } = modifierCaps(mac)
+  const full = useFullScreen()
   useShortcuts(t('shortcuts.view'), [
     { label: t('player:print'), combo: { code: 'KeyP', mod: true }, run: onPrint },
+    ...(full
+      ? [
+          {
+            label: t('fullScreen'),
+            combo: { code: 'KeyF', mod: true, shift: true },
+            run: full.toggle,
+          },
+        ]
+      : []),
   ])
   const act = (
     label: string,
@@ -95,6 +105,17 @@ export function EditorToolbar({
             reason: t('reason.mostZoom'),
           })}
         </>
+      ) : null}
+      {full ? (
+        <ToolKey
+          label={full.on ? t('exitFullScreen') : t('fullScreen')}
+          tip={tipWithKeys(full.on ? t('exitFullScreen') : t('fullScreen'), [shift, mod, 'F'], mac)}
+          tipSide="bottom"
+          onClick={full.toggle}
+          className={cn(ACT, 'text-foreground')}
+        >
+          {full.on ? <Minimize aria-hidden /> : <Maximize aria-hidden />}
+        </ToolKey>
       ) : null}
       <Sep />
       <ToolKey

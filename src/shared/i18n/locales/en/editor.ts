@@ -15,6 +15,8 @@ export const editor = {
   stop: 'Stop',
   editActs: 'Edit',
   undo: 'Undo',
+  fullScreen: 'Full screen',
+  exitFullScreen: 'Exit full screen',
   redo: 'Redo',
   unsaved: 'This change couldn’t be saved. The score has been restored to its last saved version.',
   savedHere: 'Saved on this device',

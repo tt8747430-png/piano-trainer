@@ -68,7 +68,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   element; offsets kept, Reset position returns it); research MuseScore's drag and Sibelius's `DRAG_INTERACTIONS.md`.
 - [x] The palette's names on or off (icons alone, or icon and name), as Flat's palette display switch; research how
   MuseScore (palette cell size, "Show names"), Dorico and Sibelius show theirs.
-- [x] The palette popped out into a floating window and back (panel sides, hide all, full screen still to ask), as MuseScore's undockable palettes and Dorico's panels;
+- [x] The palette popped out into a floating window and back (full screen built, v1082; panel sides and hide all still to ask), as MuseScore's undockable palettes and Dorico's panels;
   then the layout's other questions (panel sides, widths, hide all panels, a full-screen score) asked of every editor.
 - [ ] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
   open on a click.

@@ -17,6 +17,8 @@ export const editor: LocaleResources['editor'] = {
   stop: 'Стоп',
   editActs: 'Правка',
   undo: 'Отменить',
+  fullScreen: 'Во весь экран',
+  exitFullScreen: 'Выйти из полноэкранного режима',
   redo: 'Повторить',
   unsaved: 'Не удалось сохранить изменение. Партитура возвращена к последней сохранённой версии.',
   savedHere: 'Сохранено на этом устройстве',
