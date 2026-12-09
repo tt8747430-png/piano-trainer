@@ -685,7 +685,7 @@ class PartWriter {
           ends ? tag('tie', { type: 'stop' }) : '',
           written.tie ? tag('tie', { type: 'start' }) : '',
           text('voice', voice),
-          text('type', type),
+          tag('type', marks?.cue ? { size: 'cue' } : {}, type),
           dots,
           marks?.quarter
             ? text(

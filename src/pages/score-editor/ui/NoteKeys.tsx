@@ -17,6 +17,7 @@ import {
   canExplode,
   canImplode,
   canScale,
+  cueSized,
   headOf,
   canTie,
   carriesAccidental,
@@ -335,6 +336,7 @@ function NoteBar() {
           {VALUE_GLYPHS[4]}...
         </span>
       </PaletteKey>
+      {onStaff ? <CueKey /> : null}
       {onStaff && !toolbar ? <TieKey /> : null}
       <TupletsKey />
       {onStaff ? <GraceKeys /> : null}
@@ -758,6 +760,27 @@ function HeadGlyph({ head }: { head: Notehead | null }) {
       {head ? HEAD_PATHS[head] : <Head cx={9} cy={18} />}
       <rect x="12.1" y="3" width="1.4" height="15" />
     </svg>
+  )
+}
+
+function CueKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const chosen = useEditorState((state) => spellNotes(state).length > 0)
+  const on = useEditorState(cueSized)
+  return (
+    <PaletteKey
+      label={t('cueSize')}
+      disabled={!chosen}
+      reason={t('reason.chooseNote')}
+      pressed={on}
+      onClick={() => actions.dispatch({ type: 'cue' })}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
+        <ellipse cx="11" cy="17" rx="2.4" ry="1.7" transform="rotate(-20 11 17)" />
+        <rect x="12.6" y="9" width="1.1" height="8" />
+      </svg>
+    </PaletteKey>
   )
 }
 

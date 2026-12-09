@@ -219,6 +219,7 @@ export type EditorAction =
   | { readonly type: 'implode' }
   | { readonly type: 'regroup' }
   | { readonly type: 'notehead'; readonly head: Notehead | null }
+  | { readonly type: 'cue' }
   | { readonly type: 'chord'; readonly chord: Chord }
   | {
       readonly type: 'take'

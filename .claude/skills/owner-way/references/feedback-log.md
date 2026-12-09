@@ -189,6 +189,9 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Cue size (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Notes holds Cue size after
+  Triple dotted, as Sibelius's keypad (F8) and MuseScore's small notes.
+
 - **Quarter tones (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Pitch holds Quarter
   sharp, Three-quarter sharp, Quarter flat and Three-quarter flat after Double sharp, printed and sounded, as
   Sibelius's keypad (F12) and Flat's quarter-tone accidentals.

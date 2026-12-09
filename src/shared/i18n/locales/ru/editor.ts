@@ -412,6 +412,7 @@ export const editor: LocaleResources['editor'] = {
   dot: 'С точкой',
   doubleDot: 'С двумя точками',
   tripleDot: 'С тремя точками',
+  cueSize: 'Мелкие ноты',
   repeat: 'Повторить',
   grace: 'Форшлаг',
   acciaccatura: 'Короткий форшлаг',

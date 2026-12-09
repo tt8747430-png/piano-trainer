@@ -406,6 +406,7 @@ export const editor = {
   dot: 'Dotted',
   doubleDot: 'Double dotted',
   tripleDot: 'Triple dotted',
+  cueSize: 'Cue size',
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',

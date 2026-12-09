@@ -94,7 +94,7 @@ export {
   verseCount,
 } from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
-export { beamedAs, canRegroup, headOf, flippable } from './model/stems'
+export { beamedAs, canRegroup, cueSized, headOf, flippable } from './model/stems'
 export { canScale, type DurationScale } from './model/scale'
 export { canExplode, canImplode } from './model/explode'
 export { transpose, type TransposeApplies } from './model/settings'

@@ -941,6 +941,7 @@ function readNote(
       ? 'bracketed'
       : HEAD_OF.get(textAt(note, 'notehead') ?? '')
   if (head) marks.head = head
+  if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true
   if (quarterTone === 1 || quarterTone === -1) marks.quarter = quarterTone
   let tieStop = ties.includes('stop')
   for (const notations of childrenOf(note, 'notations')) {

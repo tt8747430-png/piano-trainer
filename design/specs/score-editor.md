@@ -755,6 +755,15 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Cue size (small) (built 2026-12-09)
+
+**Research.** Sibelius's keypad layout 2 (More notes, F8): Enter, Cue size on/off (`sibelius/ui-flow/KEYPAD.md`);
+MuseScore's small notes; MusicXML `<type size="cue">`; MEI `@cue`.
+**Built.** Notes gains Cue size after Triple dotted: the chosen notes engrave small, as an optional or a cue line, and
+press again to return them to full size; they still sound. Saved, read and written in MusicXML.
+The 128th note on the same keys is not built: the tick grid (5040 a quarter) has no whole 128th, so it would
+change every saved song's timing.
+
 #### Quarter tones (medium) (built 2026-12-09)
 
 **Research.** Sibelius's keypad layout 6 (Accidentals, F12): Quarter sharp, Quarter flat, Three quarter sharp, Three

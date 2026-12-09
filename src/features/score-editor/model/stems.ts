@@ -181,3 +181,26 @@ export function beamedAs(state: EditorState, beam: BeamMark): boolean {
   const notes = spellNotes(state)
   return notes.length > 0 && notes.every((n) => n.marks?.beam === beam)
 }
+
+export function cueNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = new Set(notes.filter(isAt(where)))
+  if (taken.size === 0) return draft
+  const small = [...taken].every((n) => n.marks?.cue)
+  const sized = (n: DraftNote): DraftNote => {
+    const { cue: _was, ...rest } = n.marks ?? {}
+    const marks = small ? rest : { ...rest, cue: true as const }
+    const { marks: _old, ...plain } = n
+    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+  }
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (taken.has(n) ? sized(n) : n)),
+  )
+}
+
+export function cueSized(state: EditorState): boolean {
+  const notes = spellNotes(state)
+  return notes.length > 0 && notes.every((n) => n.marks?.cue)
+}
