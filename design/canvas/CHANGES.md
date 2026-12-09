@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · TUPLETS · Layout gains Tuplets after Beam groups: Number (3 · 3:2 · None) and Bracket (Auto · Always · Never), as Dorico's tuplet Engraving Options and Sibelius's tuplet number and bracket styles · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
