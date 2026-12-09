@@ -272,6 +272,7 @@ LAY_BODY = (
     + _LSEC('Note spacing', 'Normal', _LROW('Spacing', 'Normal') + _LROW('Stretch last line', 'Past half full'))
     + _LSEC('Beam groups', 'Standard', _LROW('Eighth notes', 'Standard'))
     + _LSEC('Tuplets', '3, bracket auto', _LROW('Number', '3') + _LROW('Bracket', 'Auto'))
+    + _LSEC('Accidentals', 'Common practice', _LROW('Rule', 'Common practice') + _LROW('Courtesy accidentals', 'Show'))
     + _LSEC('Bar numbers', 'Each line', _LROW('Show', 'At each line’s start') + _LROW('Pickup', 'Not counted'))
     + _LSEC('Chord symbols', 'G7, Cmaj7', _LROW('Major seventh', 'maj7') + _LROW('Minor', 'm') + _LROW('Diminished', 'dim'))
     + _LSEC('Text styles', 'Iowan Old Style', _LROW('Title', 'Iowan Old Style, 30') + _LROW('Credits', 'Iowan Old Style, 13') + _LROW('Words', 'Iowan Old Style, 13'))
