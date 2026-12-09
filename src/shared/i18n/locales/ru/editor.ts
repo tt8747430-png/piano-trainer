@@ -581,6 +581,8 @@ export const editor: LocaleResources['editor'] = {
   octaveUp: 'На октаву вверх',
   octaveDown: 'На октаву вниз',
   crossUp: 'На верхний нотоносец',
+  stemUp: 'Штиль вверх',
+  stemDown: 'Штиль вниз',
   flip: 'Перевернуть',
   hide: 'Скрыть',
   show: 'Показать',

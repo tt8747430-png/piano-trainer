@@ -418,6 +418,14 @@ swing.
 
 ### Will build
 
+#### Stem up and Stem down (2026-12-09)
+
+Flat's changelog (Nov 23, 2026): Stem up and Stem down buttons in the Pitch and Representation section, K flipping the
+stem. Pitch and representation gains Stem up and Stem down after Cross to lower staff: each sets the chosen notes'
+stems, and their beamed group's, to that side and keeps it (`stemsTo`, `{ type: 'stem', side }`); Flip (⇧X) still
+swaps a stem or returns it to the engraver's choice. No key of their own: ⌥⇧↑ and ⌥⇧↓ are the voices'. Grey with
+"Choose a note" while no note is chosen. Canvas v1073.
+
 #### The palette's sections by key (2026-12-09)
 
 Flat's changelog (Dec 7, 2026): Ctrl+3, Ctrl+4 and Ctrl+5 open the articulations, ornaments and dynamics sections. Here

@@ -116,6 +116,7 @@ owner's, typos fixed.
   (write as common in 5/4). With no note chosen, Pitch, Articulations, Ornaments, Dynamics and the tempo marks keep
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
+- **Stem up and Stem down (Flat's release notes, 2026-12-09):** in Pitch and representation after the cross-staff keys; set the chosen notes' stems and their beam's.
 - **The palette's sections by key (Flat's release notes, 2026-12-09):** ⌘⌥1 to ⌘⌥9 open Note to Time, unfolded, at the top, the first key focused.
 - **Bar marks dragged freely (owner, 2026-12-09: "also other things on the score"):** rehearsal marks, segno, coda, Fine, To Coda, D.C./D.S. and repeat times dragged anywhere, kept in the song's layout, one Undo.
 - **The palette's names on or off (owner, 2026-12-09: "options with names and with no names switch like flat"):** a Names switch in the Notation panel's head and the phone's open sheet turns the icon tables into two columns of sign and name; off, icons with tooltips.

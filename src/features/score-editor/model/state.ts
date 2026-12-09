@@ -1,4 +1,10 @@
-import type { Notehead, PedalEvent, PlayPass, QuarterAccidental } from '@/shared/lib/music'
+import type {
+  Notehead,
+  PedalEvent,
+  PlayPass,
+  QuarterAccidental,
+  StemSide,
+} from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
 import type { CrossTo } from './notes'
@@ -181,6 +187,7 @@ export type EditorAction =
     }
   | { readonly type: 'markStep'; readonly direction: -1 | 1 }
   | { readonly type: 'flip' }
+  | { readonly type: 'stem'; readonly side: StemSide }
   | { readonly type: 'hide' }
   | { readonly type: 'nudge'; readonly by: number }
   | {

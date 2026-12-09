@@ -575,6 +575,8 @@ export const editor = {
   octaveUp: 'Octave up',
   octaveDown: 'Octave down',
   crossUp: 'Cross to upper staff',
+  stemUp: 'Stem up',
+  stemDown: 'Stem down',
   flip: 'Flip',
   hide: 'Hide',
   show: 'Show',

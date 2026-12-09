@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
   beamedAs,
+  flippable,
   canRegroup,
   canExplode,
   canImplode,
@@ -672,6 +673,44 @@ function GraceKeys() {
   ))
 }
 
+function StemGlyph({ up }: { up: boolean }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-6">
+      <ellipse
+        cx="11"
+        cy={up ? 17 : 7}
+        rx="4.2"
+        ry="3"
+        transform={`rotate(-20 11 ${up ? 17 : 7})`}
+        fill="currentColor"
+      />
+      <path
+        d={up ? 'M14.6 16V3' : 'M7.4 8v13'}
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+function StemKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const can = useEditorState((state) => state.mark === null && flippable(state))
+  return (['up', 'down'] as const).map((side) => (
+    <PaletteKey
+      key={side}
+      label={t(side === 'up' ? 'stemUp' : 'stemDown')}
+      disabled={!can}
+      reason={t('reason.chooseNote')}
+      onClick={() => actions.dispatch({ type: 'stem', side })}
+    >
+      <StemGlyph up={side === 'up'} />
+    </PaletteKey>
+  ))
+}
+
 function CrossKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -1020,6 +1059,7 @@ export function PitchKeys() {
         </PaletteKey>,
       ])}
       <CrossKeys />
+      <StemKeys />
       <LineKeys lines={['8va', '8vb', '15ma', '15mb']} />
       <BeamKeys />
       <RegroupKey />

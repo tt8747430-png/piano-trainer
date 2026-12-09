@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · STEMKEYS · Pitch and representation gains Stem up and Stem down after Cross to lower staff: the chosen notes' stems, their beamed group with them, set up or down (Flip still swaps), as Flat's Stem up and Stem down in its Pitch and Representation section (changelog, Nov 23, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
 
 
 
@@ -47,6 +46,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · STEMKEYS · Pitch and representation gains Stem up and Stem down after Cross to lower staff: the chosen notes' stems, their beamed group with them, set up or down (Flip still swaps), as Flat's Stem up and Stem down in its Pitch and Representation section (changelog, Nov 23, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1073
 
 - 2026-12-09 · SECTIONKEYS · Keyboard shortcuts › View lists Palette sections ⌘⌥1 … ⌘⌥9: each opens its section of the palette (Note, Pitch, Articulations, Ornaments, Dynamics, Bars, Clef, Key, Time), unfolded and at the top, as Flat's Ctrl+3, 4, 5 open Articulations, Ornaments and Dynamics · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1072
 

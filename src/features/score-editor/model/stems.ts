@@ -76,6 +76,20 @@ function beamOf(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): Dr
   return kept.length > 1 ? voiced.filter((n) => kept.includes(n.startTick)) : [...group]
 }
 
+export function stemsTo(draft: Draft, layer: NoteLayer, where: Where, side: StemSide): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = notes.filter(isAt(where))
+  if (taken.length === 0) return draft
+  const set = new Set<DraftNote>()
+  for (const n of taken) for (const each of beamOf(draft, layer, [n])) set.add(each)
+  if ([...set].every((n) => n.marks?.stem === side)) return draft
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (set.has(n) ? { ...n, marks: { ...n.marks, stem: side } } : n)),
+  )
+}
+
 export function flipStems(draft: Draft, layer: NoteLayer, where: Where): Draft {
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
