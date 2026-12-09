@@ -44,7 +44,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
-- 2026-12-09 · CONTEXTMENU44 · the score's right-click menus take the kit's menu rows, 44 high at 16, so the board's menu is the app's one shape · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
+- 2026-12-09 · CONTEXTMENU44 · the score's right-click menus take the kit's menu rows, 44 high at 16, so the board's menu is the app's one shape · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1068
 
 - 2026-12-09 · CONTEXTMENU · the score gains right-click menus at the pointer: on a note or mark (Cut, Copy, Paste · Up or down a semitone or an octave, Respell · Tie, Voice 2, Flip, Hide · Delete) and on blank paper (Paste · Chord symbol, Lyrics, Dynamic, Text, Rehearsal mark · Bar after, Bar at the end, New line · Start and End repeat), each with its keys, as Sibelius's Item and Create menus and MuseScore's and Dorico's context menus · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1067
 
