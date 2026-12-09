@@ -119,6 +119,15 @@ const TEMPO = 'tempo:'
 const NUMERAL = 'rn:'
 const TEXT = 'txt:'
 const HEAD = 'head:'
+const HIDE = 'hide:'
+const HIDDEN_KIND = /^[a-z][a-z0-9-]*$/
+
+function readHidden(text: string): string[] | null {
+  const kinds = text.split('+')
+  return kinds.every((kind) => HIDDEN_KIND.test(kind)) && new Set(kinds).size === kinds.length
+    ? kinds
+    : null
+}
 const SWING_WORDS: Readonly<Record<SwingMark, string>> = {
   eighths: 'swing8',
   eighthsLight: 'swing8light',
@@ -234,7 +243,10 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'nobeam') read = once('beam', 'break')
     else if (word === 'beamstart') read = once('beam', 'start')
     else if (word === 'beamsec') read = once('beam', 'secondary')
-    else if (word.startsWith(HEAD)) {
+    else if (word.startsWith(HIDE)) {
+      const hidden = readHidden(word.slice(HIDE.length))
+      read = hidden !== null && once('hidden', hidden)
+    } else if (word.startsWith(HEAD)) {
       const head = NOTEHEADS.find((each) => each === word.slice(HEAD.length))
       read = head !== undefined && once('head', head)
     } else if (word.startsWith(GRACE)) {
@@ -284,6 +296,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.swing && SWING_WORDS[marks.swing],
     marks.numeral && `${NUMERAL}${marks.numeral}`,
     marks.text && `${TEXT}${encodeURIComponent(marks.text)}`,
+    marks.hidden && marks.hidden.length > 0 && `${HIDE}${marks.hidden.join('+')}`,
   ]
     .filter((word): word is string => typeof word === 'string')
     .join(',')

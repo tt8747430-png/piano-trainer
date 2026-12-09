@@ -26,6 +26,7 @@ import {
 import { BarKeys } from './BarKeys'
 import { FieldKey } from './FieldKey'
 import { FlipKey } from './FlipKey'
+import { HideKey } from './HideKey'
 import { KeyPicker } from './KeyPicker'
 import { LineKeys } from './LineKeys'
 import {
@@ -121,6 +122,7 @@ function Tools({ category }: { category: PaletteCategory }) {
           <ArticulationKeys />
           <LineKeys lines={['slur']} />
           <FlipKey />
+          <HideKey />
           <FieldKey field="fingering" />
         </KeyGrid>
       )

@@ -1,0 +1,24 @@
+import { EyeOff } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { hideable, isHidden } from '@/features/score-editor'
+import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { PaletteKey } from './palette-keys'
+
+export function HideKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const can = useEditorState((state) => hideable(state.mark))
+  const hidden = useEditorState((state) => state.mark !== null && isHidden(state.draft, state.mark))
+  return (
+    <PaletteKey
+      label={hidden ? t('show') : t('hide')}
+      tool="hide"
+      pressed={hidden}
+      disabled={!can}
+      reason={t('reason.noHide')}
+      onClick={() => actions.dispatch({ type: 'hide' })}
+    >
+      <EyeOff aria-hidden className="size-6" />
+    </PaletteKey>
+  )
+}

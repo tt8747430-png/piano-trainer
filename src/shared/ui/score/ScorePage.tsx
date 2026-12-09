@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Score, StaffId, StaffLabels } from '@/shared/lib/notation'
 import { usePageText } from '../page-text'
 import { useSameWhileEqual } from '../use-same-while-equal'
+import { markHidden } from './hidden-marks'
 import { drawPage } from './verovio/draw'
 import type { PageSetup } from './verovio/toolkit'
 import './score.css'
@@ -51,6 +52,11 @@ export function ScorePage({
       })
     return () => stopped.abort()
   }, [score, shownPage, shownStaves, shownLabels, title])
+  useEffect(() => {
+    const element = host.current
+    if (!element || state !== 'ready') return
+    return markHidden(element, score, false)
+  }, [score, state])
   return (
     <figure
       aria-label={t('sheet.firstPage')}

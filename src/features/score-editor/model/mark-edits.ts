@@ -416,3 +416,32 @@ export function flipSlur(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
     ),
   )
 }
+
+const HIDEABLE = new Set<string>([...FIELDS, ...ARTICULATIONS, 'hairpin', 'slur', 'lv'])
+
+export const hideable = (ref: MarkRef | null): boolean => ref !== null && HIDEABLE.has(ref.kind)
+
+export function isHidden(draft: Draft, ref: MarkRef): boolean {
+  return notesOf(draft, ref.layer).some(
+    (n) => n.startTick === ref.tick && (n.marks?.hidden ?? []).includes(ref.kind),
+  )
+}
+
+export function toggleHidden(draft: Draft, ref: MarkRef): Draft {
+  if (!HIDEABLE.has(ref.kind)) return draft
+  const hide = !isHidden(draft, ref)
+  return withNotes(
+    draft,
+    ref.layer,
+    notesOf(draft, ref.layer).map((n) =>
+      n.startTick === ref.tick
+        ? remarked(n, (marks) => {
+            const kept = (marks.hidden ?? []).filter((kind) => kind !== ref.kind)
+            const next = hide ? [...kept, ref.kind] : kept
+            if (next.length > 0) marks.hidden = next
+            else delete marks.hidden
+          })
+        : n,
+    ),
+  )
+}

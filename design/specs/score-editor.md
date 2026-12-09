@@ -755,6 +755,20 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Hide (built 2026-12-09)
+
+**Research.** Sibelius's Edit › Hide or Show (⌘⇧H) hides any object: it still plays, is drawn grey while View › Hidden
+Objects is on, and never prints; Dorico's Properties panel hides a dynamic, a tempo mark or a text item the same way
+(`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` §5, M7 "hide an item"). MusicXML carries it as
+`print-object="no"`.
+
+**Built.** Articulations holds Hide after Flip (the crossed eye, ⌘⇧H): with a dynamic, a word, a tempo mark, a Roman
+numeral, an ornament, an articulation, a fermata, a hairpin, a slur or an octave line chosen, it hides it; pressed
+again (its tooltip then Show), it shows it. Greyed with "Choose a dynamic, a word, an articulation or a slur." when
+nothing it can hide is chosen. In Edit a hidden mark stays at 35%, so it can be chosen again; the Player, the Layout
+preview and every print leave it out; playback still hears it. Saved with the notes (`hide:` in the marks' text), and
+written to and read from MusicXML as `print-object="no"` on dynamics, words and metronome marks.
+
 #### Balance voices (small) (built 2026-12-09)
 
 **Research.** Dorico's Playback Options › Note expression › Automatically balance voices of polyphonic instruments, on

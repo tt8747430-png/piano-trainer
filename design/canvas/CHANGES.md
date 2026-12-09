@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · HIDE · Articulations gains Hide (⌘⇧H) after Flip: the mark chosen (a dynamic, a word, a tempo mark, an articulation, a hairpin) greys in Edit and is printed nowhere, still played, as Sibelius's Hide or Show and Dorico's Properties › Hide · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
@@ -33,6 +32,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · HIDE · Articulations gains Hide (⌘⇧H) after Flip: the mark chosen (a dynamic, a word, a tempo mark, an articulation, a hairpin) greys in Edit and is printed nowhere, still played, as Sibelius's Hide or Show and Dorico's Properties › Hide · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1056
 
 - 2026-12-09 · BALANCE · Playback options gains Balance voices (on) after Rubato, before Play repeats, as Dorico's Playback Options › Note expression › Automatically balance voices: each hand's top note sings over its inner notes · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1055
 

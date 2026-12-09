@@ -771,8 +771,15 @@ class PartWriter {
       open.octave = size
     }
     if (!marks) return out
+    const shown = (kind: string) => (marks.hidden?.includes(kind) ? { 'print-object': 'no' } : {})
     if (marks.dynamic)
-      out.push(direction(below, tag('dynamics', {}, `<${marks.dynamic}/>`), staffXml(number)))
+      out.push(
+        direction(
+          below,
+          tag('dynamics', shown('dynamic'), `<${marks.dynamic}/>`),
+          staffXml(number),
+        ),
+      )
     if (marks.hairpin) {
       if (open.hairpin) out.push(direction(below, tag('wedge', { type: 'stop' }), staffXml(number)))
       if (marks.hairpin !== 'end')
@@ -791,7 +798,7 @@ class PartWriter {
       out.push(
         direction(
           'above',
-          tag('metronome', {}, beatUnitXml(unit), text('per-minute', mark)),
+          tag('metronome', shown('tempo'), beatUnitXml(unit), text('per-minute', mark)),
           staffXml(number),
           tag('sound', { tempo: round((marks.tempo * TICKS_PER_BEAT) / this.divisions) }),
         ),
@@ -799,17 +806,33 @@ class PartWriter {
     }
     if (marks.swing)
       out.push(
-        direction('above', tag('words', {}, escapeText(SWING_TEXT[marks.swing])), staffXml(number)),
+        direction(
+          'above',
+          tag('words', shown('swing'), escapeText(SWING_TEXT[marks.swing])),
+          staffXml(number),
+        ),
       )
     if (marks.text)
-      out.push(direction('above', tag('words', {}, escapeText(marks.text)), staffXml(number)))
+      out.push(
+        direction('above', tag('words', shown('text'), escapeText(marks.text)), staffXml(number)),
+      )
     if (marks.numeral)
-      out.push(direction('below', tag('words', {}, escapeText(marks.numeral)), staffXml(number)))
+      out.push(
+        direction(
+          'below',
+          tag('words', shown('numeral'), escapeText(marks.numeral)),
+          staffXml(number),
+        ),
+      )
     if (marks.expression)
       out.push(
         direction(
           'above',
-          tag('words', { 'font-style': 'italic' }, escapeText(EXPRESSION_TEXT[marks.expression])),
+          tag(
+            'words',
+            { 'font-style': 'italic', ...shown('expression') },
+            escapeText(EXPRESSION_TEXT[marks.expression]),
+          ),
           staffXml(number),
         ),
       )

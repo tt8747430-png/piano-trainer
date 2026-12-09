@@ -69,6 +69,7 @@ export const editor = {
     noTuplet: 'This value is too short for this tuplet.',
     noLine: 'Select the notes to draw it over.',
     noFlip: 'Choose a note, slur, tie or articulation.',
+    noHide: 'Choose a dynamic, a word, an articulation or a slur.',
     staff: 'Available on a staff only. Select a note on a staff.',
     hand: 'Available on the piano staves only. Select a note on the upper or lower staff.',
     chordsHidden: 'Chord symbols are hidden. Show them in View.',
@@ -554,6 +555,8 @@ export const editor = {
   octaveDown: 'Octave down',
   crossUp: 'Cross to upper staff',
   flip: 'Flip',
+  hide: 'Hide',
+  show: 'Show',
   crossDown: 'Cross to lower staff',
   beams: {
     join: 'Join beams',
@@ -759,6 +762,7 @@ export const editor = {
     swap: 'Swap the note or chord with the previous or next one',
     copyTo: 'Copy the chosen notes or mark to where you click',
     flip: 'Flip the chosen slur, tie, articulation or stem to the other side',
+    hide: 'Hide the chosen mark from the page, or show it again',
     selectMore:
       'Choose more: the whole chord, then the whole bar, or every mark like the chosen one',
     addMark: 'Add a mark to the chosen ones, or take it out',

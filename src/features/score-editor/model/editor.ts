@@ -39,6 +39,7 @@ import {
   onsetNear,
   sameMark,
   stretchMark,
+  toggleHidden,
   unmark,
   type MarkRef,
 } from './mark-edits'
@@ -266,6 +267,10 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
         },
         joins,
       )
+    }
+    case 'hide': {
+      const hidden = toggleHidden(state.draft, mark)
+      return hidden === state.draft ? state : commit(state, hidden, { mark, struck: null })
     }
     case 'flip': {
       const side = mark.curve === 'above' ? 'below' : 'above'
@@ -625,6 +630,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             struck: null,
             selection: state.selection,
           })
+    case 'hide':
+      return state
     case 'flip':
       return layer === 'chords'
         ? state

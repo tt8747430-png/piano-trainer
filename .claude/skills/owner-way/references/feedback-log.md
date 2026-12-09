@@ -205,6 +205,10 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Hide (2026-12-09, owner: "make everything on the score editable"; "add features from the musescore dorico flat
+  sibelius"):** Articulations holds Hide (⌘⇧H) after Flip, as Sibelius's Hide or Show: a hidden mark is grey in Edit,
+  printed nowhere, still played.
+
 - **Balance voices (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Playback options
   holds Balance voices, on, after Rubato, as Dorico's automatic voice balancing: each chord's top note sings over the
   rest.

@@ -137,3 +137,9 @@
 [data-slot='score'] {
   --range-past-comfortable: color-mix(in oklab, var(--destructive) 55%, var(--foreground));
 }
+[data-slot='score'] .hidden-mark {
+  opacity: 0.35;
+}
+[data-slot='score'] .mark-not-printed {
+  visibility: hidden;
+}

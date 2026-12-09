@@ -13,6 +13,7 @@ import { drawScore } from './verovio/draw'
 import { chosenParts } from './verovio/svg-chosen'
 import { markRanges } from './verovio/svg-range'
 import { NoteRangesShown } from './note-ranges'
+import { HiddenMarksShown, markHidden } from './hidden-marks'
 import './score.css'
 
 type Engraving =
@@ -74,6 +75,7 @@ export function ScoreView({
   const drawn = useSameWhileEqual(drawnStaves(score, staff, staves))
   const words = wordScale(useContext(PageTextStyle))
   const ranges = useContext(NoteRangesShown)
+  const hiddenShown = useContext(HiddenMarksShown)
   const text = usePageText()
 
   useEffect(() => {
@@ -127,6 +129,12 @@ export function ScoreView({
     if (!element || engraving.status !== 'ready') return
     return markRanges(element, score, ranges)
   }, [engraving, score, ranges])
+
+  useEffect(() => {
+    const element = host.current
+    if (!element || engraving.status !== 'ready') return
+    return markHidden(element, score, hiddenShown)
+  }, [engraving, score, hiddenShown])
 
   const selectedStaff = selected?.staff
   const selectedFrom = selected?.from

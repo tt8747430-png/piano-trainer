@@ -781,12 +781,14 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   for (const type of childrenOf(direction, 'direction-type')) {
     for (const child of type.children) {
       if (typeof child === 'string') continue
+      const unseen = (kind: string): NoteMarks =>
+        child.attrs['print-object'] === 'no' ? { hidden: [kind] } : {}
       switch (child.name) {
         case 'dynamics': {
           for (const each of child.children) {
             if (typeof each === 'string') continue
             const dynamic = DYNAMICS.find((name) => name === each.name)
-            if (dynamic) read.mark({ dynamic })
+            if (dynamic) read.mark({ dynamic, ...unseen('dynamic') })
             else read.leave('dynamics')
           }
           break
@@ -822,14 +824,14 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const jump = JUMP_BY_WORDS.get(words)
           const swing = SWING_BY_TEXT.get(written)
           const numeral = parseNumeral(written)
-          if (expression) read.mark({ expression })
+          if (expression) read.mark({ expression, ...unseen('expression') })
           else if (jump) read.bar({ jump })
           else if (words === 'fine') read.bar({ fine: true })
           else if (words === 'to coda') read.bar({ toCoda: true })
           else if (namesTempo) break
-          else if (swing) read.mark({ swing })
-          else if (numeral) read.mark({ numeral: numeralText(numeral) })
-          else read.mark({ text: written })
+          else if (swing) read.mark({ swing, ...unseen('swing') })
+          else if (numeral) read.mark({ numeral: numeralText(numeral), ...unseen('numeral') })
+          else read.mark({ text: written, ...unseen('text') })
           break
         }
         case 'rehearsal':
@@ -1103,7 +1105,10 @@ function applyDirections(notes: readonly Building[], pending: readonly Pending[]
     const first = onStaff.find((n) => n.startTick >= tick)
     if (!first) continue
     for (const n of onStaff)
-      if (n.startTick === first.startTick && n.voice === first.voice) Object.assign(n.marks, marks)
+      if (n.startTick === first.startTick && n.voice === first.voice) {
+        const hidden = [...new Set([...(n.marks.hidden ?? []), ...(marks.hidden ?? [])])]
+        Object.assign(n.marks, marks, hidden.length > 0 ? { hidden } : {})
+      }
   }
 }
 

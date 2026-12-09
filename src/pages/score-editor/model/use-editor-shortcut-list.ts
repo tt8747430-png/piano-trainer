@@ -68,6 +68,7 @@ export function useEditorShortcutList(): void {
     { label: t('shortcuts.markStep'), shown: [alt, '←', '→'] },
     { label: t('shortcuts.swap'), shown: [mod, alt, '←', '→'] },
     { label: t('shortcuts.flip'), shown: keys('flip') },
+    { label: t('shortcuts.hide'), shown: keys('hide') },
     { label: t('shortcuts.copyTo'), shown: [alt, t('shortcuts.click')] },
     { label: t('shortcuts.addMark'), shown: [mod, t('shortcuts.click')] },
     { label: t('shortcuts.delete'), shown: ['Backspace'] },

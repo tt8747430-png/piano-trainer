@@ -68,6 +68,7 @@ export const TOOL_SHORTCUTS = {
   tuplet8: tuplet(8),
   slur: { code: 'KeyS', cap: 'S', shift: true, does: { type: 'line', line: 'slur' } },
   flip: { code: 'KeyX', cap: 'X', shift: true, does: { type: 'flip' } },
+  hide: { code: 'KeyH', cap: 'H', shift: true, mod: true, does: { type: 'hide' } },
   cresc: { code: 'Comma', cap: '<', shift: true, does: { type: 'line', line: 'cresc' } },
   dim: { code: 'Period', cap: '>', shift: true, does: { type: 'line', line: 'dim' } },
   '8va': { code: 'Digit8', cap: '8', shift: true, mod: true, does: { type: 'line', line: '8va' } },
