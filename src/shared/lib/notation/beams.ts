@@ -16,6 +16,22 @@ import { ticksOf } from './values'
 
 export const BEAM_GROUPINGS = ['meter', 'beat'] as const
 export type BeamGrouping = (typeof BEAM_GROUPINGS)[number]
+export const TUPLET_NUMBERS = ['number', 'ratio', 'none'] as const
+export type TupletNumber = (typeof TUPLET_NUMBERS)[number]
+export const TUPLET_BRACKETS = ['auto', 'always', 'never'] as const
+export type TupletBracket = (typeof TUPLET_BRACKETS)[number]
+
+export interface NotationStyle {
+  readonly beams: BeamGrouping
+  readonly tupletNumber: TupletNumber
+  readonly tupletBracket: TupletBracket
+}
+
+export const NOTATION_STYLE: NotationStyle = {
+  beams: 'meter',
+  tupletNumber: 'number',
+  tupletBracket: 'auto',
+}
 
 interface BeamPlan {
   readonly beams: readonly (readonly number[])[]

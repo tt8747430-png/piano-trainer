@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
-import { fullLayout, useStaffNames } from '@/entities/piece'
+import { fullLayout, notationStyleOf, useStaffNames } from '@/entities/piece'
 import { PageTextStyle } from '@/shared/ui'
-import { BeamGroupingStyle, ChordPrintStyle } from '@/shared/ui/score'
+import { NotationStyleShown, ChordPrintStyle } from '@/shared/ui/score'
 import { useHeadings } from '@/widgets/score-sheet'
 import { SongPrint } from '@/widgets/song-print'
 import { arrangeDraft } from '../model/arrange-draft'
@@ -16,7 +16,7 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
   const layout = fullLayout(draft.layout)
   return (
     <PageTextStyle value={layout.text}>
-      <BeamGroupingStyle value={layout.beams}>
+      <NotationStyleShown value={notationStyleOf(draft.layout)}>
         <ChordPrintStyle value={layout.chordPrint}>
           <SongPrint
             view="sheet"
@@ -35,7 +35,7 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
             onDone={onDone}
           />
         </ChordPrintStyle>
-      </BeamGroupingStyle>
+      </NotationStyleShown>
     </PageTextStyle>
   )
 }

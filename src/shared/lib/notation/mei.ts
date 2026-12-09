@@ -41,7 +41,7 @@ import {
   type SingleStaff,
   type StaffId,
 } from './types'
-import { barStartOf, beamedStems, beamPlan, type BeamGrouping } from './beams'
+import { barStartOf, beamedStems, beamPlan, type NotationStyle } from './beams'
 import { ticksOf } from './values'
 
 const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
@@ -82,7 +82,7 @@ interface MeiOptions {
   readonly labels?: StaffLabels | undefined
   readonly systemBars?: number | undefined
   readonly chordPrint?: ChordPrint | undefined
-  readonly beams?: BeamGrouping | undefined
+  readonly style?: NotationStyle | undefined
 }
 
 export interface PrintedName {
@@ -94,6 +94,22 @@ export interface PrintedName {
 export type StaffLabels = Readonly<Partial<Record<SingleStaff | 'piano', PrintedName>>>
 
 export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs'>
+
+function tupletLook(style: NotationStyle | undefined): string {
+  const number =
+    style?.tupletNumber === 'ratio'
+      ? ' num.format="ratio"'
+      : style?.tupletNumber === 'none'
+        ? ' num.visible="false"'
+        : ''
+  const bracket =
+    style?.tupletBracket === 'always'
+      ? ' bracket.visible="true"'
+      : style?.tupletBracket === 'never'
+        ? ' bracket.visible="false"'
+        : ''
+  return number + bracket
+}
 
 export function scoreToMei(score: Score, options: MeiOptions = {}): string {
   const { title = '', timeBefore, labels = {} } = options
@@ -494,7 +510,7 @@ class Writer {
       this.score.meter,
       measure.time,
       barStartOf(measure, this.score.meter),
-      this.options.beams,
+      this.options.style?.beams,
     )
     const opens = (groups: readonly (readonly number[])[], index: number) =>
       groups.some((group) => group[0] === index)
@@ -517,7 +533,7 @@ class Writer {
         const tuplet = event.duration.tuplet
         return [
           opens(tuplets, index) && tuplet
-            ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}">`
+            ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style)}>`
             : '',
           opens(beams, index) ? '<beam>' : '',
           paired.has(index) ? `<fTrem unitdur="${paired.get(index)?.unit}">` : '',

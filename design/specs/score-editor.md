@@ -755,6 +755,15 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Tuplets in Layout (built 2026-12-09)
+
+Layout holds Tuplets after Beam groups (owner, 2026-12-09: "add features from the musescore dorico flat sibelius"), as
+Dorico's Engraving Options › Tuplets and Sibelius's tuplet number and bracket styles: Number (3 · 3:2 · None, default 3)
+and Bracket (Auto · Always · Never, default Auto). Auto leaves a bracket where the notes are not beamed together, as
+engravers do. The choice is the song's layout (`tupletNumber`, `tupletBracket`) and reaches every engraving through one
+notation style (`NotationStyleShown`, with Beam groups): the editor, the Player, Print and the Layout preview. MEI
+writes it as `num.format`, `num.visible` and `bracket.visible`; MusicXML as the tuplet's `show-number` and `bracket`.
+
 #### Move up, Move down and Reset position (built 2026-12-09)
 
 **Research.** Sibelius moves a chosen object with the arrow keys (⌘ with them for larger steps) and puts it back

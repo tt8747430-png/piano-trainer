@@ -20,12 +20,13 @@ import { useTranslation } from 'react-i18next'
 import { HANDS } from '@/shared/lib/schedule'
 import {
   fullLayout,
+  notationStyleOf,
   useStaffNames,
   type PieceLayout,
   type ScoreHeader,
   type StaffName,
 } from '@/entities/piece'
-import { BeamGroupingStyle, ChordPrintStyle } from '@/shared/ui/score'
+import { NotationStyleShown, ChordPrintStyle } from '@/shared/ui/score'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/set-preference'
 import { selectDays, streak, useProgress } from '@/entities/progress'
@@ -562,7 +563,7 @@ export function PlayerLayout({
               {annotating}
               {shown === 'sheet' ? (
                 <PageTextStyle value={fullLayout(layout).text}>
-                  <BeamGroupingStyle value={fullLayout(layout).beams}>
+                  <NotationStyleShown value={notationStyleOf(layout)}>
                     <ChordPrintStyle value={fullLayout(layout).chordPrint}>
                       <SheetMusic
                         view={sheetView}
@@ -585,7 +586,7 @@ export function PlayerLayout({
                         annotations={scoreView.annotations ? annotations : undefined}
                       />
                     </ChordPrintStyle>
-                  </BeamGroupingStyle>
+                  </NotationStyleShown>
                 </PageTextStyle>
               ) : (
                 <ChordView
@@ -649,7 +650,7 @@ export function PlayerLayout({
             />
             {printing ? (
               <PageTextStyle value={fullLayout(layout).text}>
-                <BeamGroupingStyle value={fullLayout(layout).beams}>
+                <NotationStyleShown value={notationStyleOf(layout)}>
                   <ChordPrintStyle value={fullLayout(layout).chordPrint}>
                     <SongPrint
                       view={shown}
@@ -668,7 +669,7 @@ export function PlayerLayout({
                       onDone={() => setPrinting(false)}
                     />
                   </ChordPrintStyle>
-                </BeamGroupingStyle>
+                </NotationStyleShown>
               </PageTextStyle>
             ) : null}
           </PlayerScreen>

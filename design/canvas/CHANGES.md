@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · TUPLETS · Layout gains Tuplets after Beam groups: Number (3 · 3:2 · None) and Bracket (Auto · Always · Never), as Dorico's tuplet Engraving Options and Sibelius's tuplet number and bracket styles · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
@@ -36,6 +35,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · TUPLETS · Layout gains Tuplets after Beam groups: Number (3 · 3:2 · None) and Bracket (Auto · Always · Never), as Dorico's tuplet Engraving Options and Sibelius's tuplet number and bracket styles · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1059
 
 - 2026-12-09 · NUDGE · Articulations gains Move up (↑), Move down (↓) and Reset position (⌘⇧P) after Hide: the chosen mark moves up or down by half a space (⌘ with the arrows, two spaces), and Reset position puts it back, as Sibelius's arrow nudging and Reset Position and Dorico's Engrave offsets · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1058
 

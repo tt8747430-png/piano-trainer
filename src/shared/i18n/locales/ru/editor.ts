@@ -196,6 +196,7 @@ export const editor: LocaleResources['editor'] = {
       staffNames: 'Названия нотоносцев',
       measures: 'Такты',
       beams: 'Группы рёбер',
+      tuplets: 'Иррациональные группы',
       measureNumbers: 'Номера тактов',
       chords: 'Аккордовые символы',
       text: 'Стили текста',
@@ -257,6 +258,10 @@ export const editor: LocaleResources['editor'] = {
     normal: 'Обычно',
     lastLine: 'Растягивать последнюю строку',
     beamChoices: { meter: 'Стандартные', beat: 'По долям' },
+    tupletNumber: 'Число',
+    tupletNumberChoices: { number: '3', ratio: '3:2', none: 'Нет' },
+    tupletBracket: 'Скобка',
+    tupletBracketChoices: { auto: 'Авто', always: 'Всегда', never: 'Никогда' },
     lastLineChoices: {
       never: 'Никогда',
       pastHalf: 'Если заполнена больше чем наполовину',

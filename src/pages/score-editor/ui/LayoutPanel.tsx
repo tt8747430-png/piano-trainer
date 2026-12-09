@@ -39,6 +39,8 @@ import {
   shortStaffName,
   singleStaff,
   STAFF_NAME_FORMS,
+  TUPLET_BRACKETS,
+  TUPLET_NUMBERS,
   type StaffId,
 } from '@/shared/lib/notation'
 import {
@@ -73,6 +75,7 @@ type Group =
   | 'staffNames'
   | 'measures'
   | 'beams'
+  | 'tuplets'
   | 'measureNumbers'
   | 'chords'
   | 'text'
@@ -445,6 +448,32 @@ export function LayoutPanel() {
             }))}
             onChange={(beams) => set({ beams })}
           />,
+        )}
+        {fold(
+          'tuplets',
+          `${t(`layout.tupletNumberChoices.${layout.tupletNumber}`)} · ${t(`layout.tupletBracketChoices.${layout.tupletBracket}`)}`,
+          <>
+            <span>{t('layout.tupletNumber')}</span>
+            <CheckedRows
+              label={t('layout.tupletNumber')}
+              value={layout.tupletNumber}
+              options={TUPLET_NUMBERS.map((each) => ({
+                value: each,
+                label: t(`layout.tupletNumberChoices.${each}`),
+              }))}
+              onChange={(tupletNumber) => set({ tupletNumber })}
+            />
+            <span>{t('layout.tupletBracket')}</span>
+            <CheckedRows
+              label={t('layout.tupletBracket')}
+              value={layout.tupletBracket}
+              options={TUPLET_BRACKETS.map((each) => ({
+                value: each,
+                label: t(`layout.tupletBracketChoices.${each}`),
+              }))}
+              onChange={(tupletBracket) => set({ tupletBracket })}
+            />
+          </>,
         )}
         {fold(
           'measureNumbers',

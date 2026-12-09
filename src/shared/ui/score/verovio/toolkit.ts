@@ -1,6 +1,6 @@
 import type { VerovioToolkit } from 'verovio/esm'
 import type { ChordPrint } from '@/shared/lib/music'
-import type { BeamGrouping } from '@/shared/lib/notation'
+import type { NotationStyle } from '@/shared/lib/notation'
 import { GAP_SPACES } from '../size'
 
 const MNUM_INTERVAL = { every: 1, five: 5, ten: 10, system: 0, none: 0 } as const
@@ -23,7 +23,7 @@ export interface PageSetup {
   readonly stretchLastPast: number
   readonly pageNumbers: boolean
   readonly chordPrint: ChordPrint
-  readonly beams: BeamGrouping
+  readonly style: NotationStyle
   readonly words: number
   readonly title: number
   readonly font: 'Bravura' | 'Petaluma' | 'Leland'

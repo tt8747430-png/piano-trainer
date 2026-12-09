@@ -55,6 +55,7 @@ export {
 export {
   BARS_PER_LINE,
   fullLayout,
+  notationStyleOf,
   HIDE_EMPTY,
   isBarsPerLine,
   MARGIN_CM,

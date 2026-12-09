@@ -1,7 +1,7 @@
 import type { Midi, TimeSignature } from '@/shared/lib/music'
 import {
   scoreToMei,
-  type BeamGrouping,
+  type NotationStyle,
   type NextLine,
   type Score,
   type StaffId,
@@ -25,7 +25,7 @@ export interface DrawOptions {
   readonly labels?: StaffLabels | undefined
   readonly gap?: number | undefined
   readonly words?: number | undefined
-  readonly beams?: BeamGrouping | undefined
+  readonly style?: NotationStyle | undefined
 }
 
 const SHRINK = 0.97
@@ -46,7 +46,7 @@ export async function drawScore(
       timeBefore: options.timeBefore,
       next,
       labels: options.labels,
-      beams: options.beams,
+      style: options.style,
     })
   const justified = meiOf(options.next)
   const natural = options.next ? meiOf(undefined) : justified
@@ -116,7 +116,7 @@ export async function drawPage(
     labels: options.labels,
     systemBars: options.page.systemBars,
     chordPrint: options.page.chordPrint,
-    beams: options.page.beams,
+    style: options.page.style,
   })
   const [svg = ''] = await engrave(mei, { scale: 1, page: options.page })
   if (signal.aborted) return false

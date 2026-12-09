@@ -16,9 +16,15 @@ import {
 } from '@/shared/lib/music'
 import {
   BEAM_GROUPINGS,
+  NOTATION_STYLE,
   STAFF_NAME_FORMS,
   STAFF_NAMING,
+  TUPLET_BRACKETS,
+  TUPLET_NUMBERS,
   type BeamGrouping,
+  type NotationStyle,
+  type TupletBracket,
+  type TupletNumber,
   type StaffNaming,
 } from '@/shared/lib/notation'
 
@@ -98,6 +104,8 @@ export interface PieceLayout {
   readonly measureNumbers?: MeasureNumbers
   readonly lastLine?: LastLine
   readonly beams?: BeamGrouping
+  readonly tupletNumber?: TupletNumber
+  readonly tupletBracket?: TupletBracket
   readonly pageNumbers?: PageNumbers
   readonly chordPrint?: ChordPrint
   readonly hideEmpty?: HideEmpty
@@ -123,7 +131,9 @@ export const STANDARD_LAYOUT: FullLayout = {
   barsPerLine: null,
   measureNumbers: 'system',
   lastLine: 'pastHalf',
-  beams: 'meter',
+  beams: NOTATION_STYLE.beams,
+  tupletNumber: NOTATION_STYLE.tupletNumber,
+  tupletBracket: NOTATION_STYLE.tupletBracket,
   pageNumbers: 'fromSecond',
   chordPrint: CHORD_PRINT,
   hideEmpty: 'never',
@@ -170,6 +180,8 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   keep('measureNumbers', oneOf(MEASURE_NUMBERS, saved.measureNumbers))
   keep('lastLine', oneOf(LAST_LINES, saved.lastLine))
   keep('beams', oneOf(BEAM_GROUPINGS, saved.beams))
+  keep('tupletNumber', oneOf(TUPLET_NUMBERS, saved.tupletNumber))
+  keep('tupletBracket', oneOf(TUPLET_BRACKETS, saved.tupletBracket))
   keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
   if (isRecord(saved.chordPrint)) {
     const print = saved.chordPrint
@@ -214,3 +226,8 @@ export function pageMm(layout: PieceLayout | undefined): { width: number; height
 
 export const staffScale = (layout: PieceLayout | undefined): number =>
   (layout?.staffSize ?? STAFF_MM.standard) / STAFF_MM.standard
+
+export const notationStyleOf = (layout: PieceLayout | undefined): NotationStyle => {
+  const { beams, tupletNumber, tupletBracket } = fullLayout(layout)
+  return { beams, tupletNumber, tupletBracket }
+}

@@ -1,4 +1,4 @@
-import { fullLayout, pageMm, type PieceMusic } from '@/entities/piece'
+import { fullLayout, notationStyleOf, pageMm, type PieceMusic } from '@/entities/piece'
 import { barsOf, readDraft } from '@/features/score-editor'
 import { scoreToMusicXml } from '@/shared/lib/musicxml'
 import { notate } from '@/shared/lib/notation'
@@ -57,7 +57,7 @@ export function musicXmlOf(music: PieceMusic, names: SongFileNames): string {
     staffNames: names.staffNames,
     pianoName: names.piano,
     pianoHidden: draft.leadSheet,
-    beams: fullLayout(music.layout).beams,
+    style: notationStyleOf(music.layout),
     headings: (draft.sections.length < 2 ? [] : draft.sections)
       .map((_, section) => ({
         measure: firstBar(section),

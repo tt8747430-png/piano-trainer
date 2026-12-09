@@ -43,7 +43,13 @@ export {
   beamedStems,
   beamGroupAt,
   beamPlan,
+  NOTATION_STYLE,
+  TUPLET_BRACKETS,
+  TUPLET_NUMBERS,
   type BeamGrouping,
+  type NotationStyle,
+  type TupletBracket,
+  type TupletNumber,
 } from './beams'
 export { barRange, beatGrid, snapRange, type BeatMark, type TickRange } from './beats'
 export { noteIds, notePlace } from './note-ids'

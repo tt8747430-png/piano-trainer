@@ -1,6 +1,6 @@
-import { fullLayout } from '@/entities/piece'
+import { fullLayout, notationStyleOf } from '@/entities/piece'
 import {
-  BeamGroupingStyle,
+  NotationStyleShown,
   ChordPrintStyle,
   HiddenMarksShown,
   NoteRangesShown,
@@ -261,7 +261,7 @@ export function EditorSheet({
     <NoteRangesShown value={ranges}>
       <HiddenMarksShown value>
         <PageTextStyle value={fullLayout(draft.layout).text}>
-          <BeamGroupingStyle value={fullLayout(draft.layout).beams}>
+          <NotationStyleShown value={notationStyleOf(draft.layout)}>
             <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
               <ScoreSheet
                 draft={draft}
@@ -302,7 +302,7 @@ export function EditorSheet({
                 marks={marks}
               />
             </ChordPrintStyle>
-          </BeamGroupingStyle>
+          </NotationStyleShown>
         </PageTextStyle>
       </HiddenMarksShown>
     </NoteRangesShown>

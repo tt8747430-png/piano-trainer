@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Tuplets (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Layout holds Tuplets after
+  Beam groups: Number (3 · 3:2 · None) and Bracket (Auto · Always · Never), as Dorico's and Sibelius's tuplet styles.
+
 - **Move a mark (2026-12-09, owner: "make everything on the score editable"):** ↑ ↓ move a chosen dynamic, word,
   hairpin or fermata by half a space, ⌘ with them by two; Move up, Move down and Reset position (⌘⇧P) after Hide, as
   Sibelius's nudging and Reset Position.

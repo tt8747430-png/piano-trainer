@@ -34,7 +34,7 @@ import {
   barStartOf,
   beamedStems,
   beamPlan,
-  type BeamGrouping,
+  type NotationStyle,
   clefIn,
   isSingleStaff,
   ticksOf,
@@ -59,7 +59,7 @@ export interface MusicXmlOptions {
   readonly pianoHidden?: boolean
   readonly headings?: readonly { readonly measure: number; readonly text: string }[]
   readonly lineStarts?: readonly number[]
-  readonly beams?: BeamGrouping
+  readonly style?: NotationStyle
   readonly appData?: string
   readonly software?: string
   readonly page?: {
@@ -568,7 +568,7 @@ class PartWriter {
       this.score.meter,
       measure.time,
       barStartOf(measure, this.score.meter),
-      this.options.beams,
+      this.options.style?.beams,
     )
     const beamOf = (index: number) => {
       const beam = beams.find((group) => group.includes(index))
@@ -651,7 +651,13 @@ class PartWriter {
           measureRest ? '' : text('type', type) + dots,
           modification,
           number === undefined ? '' : text('staff', number),
-          tuplet ? tag('notations', {}, tag('tuplet', { type: tuplet, bracket: 'yes' })) : '',
+          tuplet
+            ? tag(
+                'notations',
+                {},
+                tag('tuplet', { type: tuplet, ...tupletShown(this.options.style) }),
+              )
+            : '',
         ),
       ]
     }
@@ -694,7 +700,7 @@ class PartWriter {
           : '',
         marks?.laissezVibrer && !written.tie ? tag('tied', { type: 'let-ring' }) : '',
         first ? this.slurs(marks, staff, number) : '',
-        first && tuplet ? tag('tuplet', { type: tuplet, bracket: 'yes' }) : '',
+        first && tuplet ? tag('tuplet', { type: tuplet, ...tupletShown(this.options.style) }) : '',
         first ? this.glissando(marks, staff, number) : '',
         first ? this.ornaments(marks, staff) : '',
         technicalXml(written.finger, first ? marks : undefined),
@@ -934,6 +940,15 @@ class PartWriter {
 const round = (value: number) => Math.round(value * 100) / 100
 
 const staffXml = (number: number | undefined) => (number === undefined ? '' : text('staff', number))
+
+function tupletShown(style: NotationStyle | undefined): Record<string, string> {
+  const number = style?.tupletNumber ?? 'number'
+  const bracket = style?.tupletBracket ?? 'auto'
+  return {
+    ...(bracket === 'auto' ? {} : { bracket: bracket === 'always' ? 'yes' : 'no' }),
+    'show-number': number === 'ratio' ? 'both' : number === 'none' ? 'none' : 'actual',
+  }
+}
 
 const TENTHS_PER_HALF_SPACE = 5
 
