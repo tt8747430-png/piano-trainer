@@ -420,6 +420,8 @@ export const player = {
   shortcuts: {
     group: 'Playback',
     playStop: 'Play or stop',
+    replay: 'Play again from where you last started',
+    halfSpeed: 'Play at half speed',
     back: 'A step back',
     next: 'A step forward',
     faster: 'Listen 5% faster',

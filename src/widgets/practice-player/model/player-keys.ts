@@ -2,6 +2,8 @@ import type { Combo } from '@/shared/lib/shortcuts'
 
 export const PLAYER_KEYS = {
   play: { key: ' ' },
+  replay: { key: ' ', alt: true },
+  halfSpeed: { key: ' ', shift: true },
   back: { key: 'ArrowLeft' },
   next: { key: 'ArrowRight' },
   faster: { key: 'ArrowUp' },

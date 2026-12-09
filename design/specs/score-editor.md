@@ -633,6 +633,14 @@ finder gives its notes over the same bass, every note kept (C6 → Am7/C → C6;
 → A°7/C). Greyed with "Select a chord symbol whose notes have another name." when there is none. Text now shows on
 the chord-symbol row too, so the chord tools are reachable there by touch; its note marks wait for a note, greyed.
 
+#### Replay and half speed in the Player (low) (built 2026-12-09)
+
+**Research.** Sibelius's Replay (⌥Space: play again from where playback last started) and Play at half speed
+(⇧Space), Reference p.594–595, p.831 (`TAKEAWAYS.md` 3). Neither key was taken in the Player.
+**Built.** In the Player, ⌥Space plays again from where the learner last pressed Play, stopping first if it plays;
+⇧Space listens from the caret at half the song's tempo (the Listen speed shows it, 50 for a song at 100), and stops
+when pressed again. Both are in the Player's shortcuts list.
+
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).

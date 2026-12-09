@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShortcuts, type Shortcut } from '@/shared/lib/shortcuts'
 import { PLAYER_KEYS } from './player-keys'
 import type { PracticeView } from './practice-view'
-import { stepTempo } from './speeds'
+import { speedTempo, stepTempo } from './speeds'
 import type { PracticePlayer } from './use-practice-player'
+
+const HALF = 0.5
 
 export function usePlayerShortcuts(
   player: PracticePlayer,
@@ -12,7 +15,19 @@ export function usePlayerShortcuts(
 ): void {
   const { t } = useTranslation('player')
   const { practice } = player
-  const { playing } = practice.state
+  const { playing, beatGroup } = practice.state
+  const [started, setStarted] = useState({ playing, from: beatGroup })
+  if (started.playing !== playing) setStarted({ playing, from: playing ? beatGroup : started.from })
+  const replay = () => {
+    if (playing) practice.stop()
+    practice.jumpToBeatGroup(started.from)
+    practice.play()
+  }
+  const halfSpeed = () => {
+    if (playing) return practice.stop()
+    player.listenAt(speedTempo(player.ownTempo, HALF))
+    practice.play()
+  }
   const pace = (by: -1 | 1): Shortcut => ({
     label: t(by > 0 ? 'shortcuts.faster' : 'shortcuts.slower'),
     combo: by > 0 ? PLAYER_KEYS.faster : PLAYER_KEYS.slower,
@@ -25,6 +40,8 @@ export function usePlayerShortcuts(
       combo: PLAYER_KEYS.play,
       run: playing ? practice.stop : practice.play,
     },
+    { label: t('shortcuts.replay'), combo: PLAYER_KEYS.replay, run: replay },
+    { label: t('shortcuts.halfSpeed'), combo: PLAYER_KEYS.halfSpeed, run: halfSpeed },
     { label: t('shortcuts.back'), combo: PLAYER_KEYS.back, run: practice.prev },
     { label: t('shortcuts.next'), combo: PLAYER_KEYS.next, run: practice.next },
     ...(view.mode === 'listen' ? [pace(1), pace(-1)] : []),

@@ -438,6 +438,8 @@ export const player: LocaleResources['player'] = {
   shortcuts: {
     group: 'Воспроизведение',
     playStop: 'Играть или остановить',
+    replay: 'Сыграть снова с того же места',
+    halfSpeed: 'Играть вдвое медленнее',
     back: 'Шаг назад',
     next: 'Шаг вперёд',
     faster: 'Слушать на 5 % быстрее',
