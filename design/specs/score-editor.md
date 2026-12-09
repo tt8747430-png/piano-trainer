@@ -54,6 +54,10 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     from 440 the transport follows ← 24 apart and the keys stand beside ☰ at the end (`PhoneBandButton end`), in
     the Player, the editor and the Chord player alike; the editor's header and acts row take the bar's grid area, so
     a phone on its side runs them the whole width, not the grid's first column.
+  - **A touch tablet keeps the 44** (craft-details: 44 on touch, 40 only in a dense laptop row; testing, 1024 and
+    852×393): under a coarse pointer the palette's tables fill 44 cells (the board's 8 columns give 46 at 402, so the
+    phone is unchanged), the Practice | Edit tabs and the panels' quiet pickers reach 44, and the laptop toolbar
+    scrolls sideways when the window is narrower than its row (at 1024 it ran past Print), as the phone row does.
   - **Recent shows once something was used:** the palette's Recent section is not drawn while the learner has used
     no tool, and the phone row's Recently used greys at 40%, as Flat greys what cannot act now; the note-input row
     scrolls with no fade at its end, as every strip.

@@ -249,7 +249,8 @@ export function BandModes({
         aria-disabled={reason !== undefined || undefined}
         onClick={chosen || reason !== undefined ? undefined : act}
         className={cn(
-          'flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+          'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+          REACH,
           chosen ? 'bg-on-band text-band' : 'text-on-band not-aria-disabled:hover:bg-on-band/10',
         )}
       >

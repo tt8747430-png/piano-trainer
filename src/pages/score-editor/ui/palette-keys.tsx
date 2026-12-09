@@ -62,7 +62,9 @@ export function KeyGrid({
           ? 'contents'
           : cn(
               'grid overflow-hidden rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*]:rounded-none! [&>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
-              fit ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]' : 'grid-cols-8',
+              fit
+                ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]'
+                : 'grid-cols-8 pointer-coarse:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]',
             )
       }
     >

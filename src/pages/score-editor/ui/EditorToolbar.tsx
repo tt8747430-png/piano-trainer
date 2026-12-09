@@ -53,7 +53,7 @@ export function EditorToolbar({
     <div
       role="toolbar"
       aria-label={t('palette.groups.notation')}
-      className="flex h-14 shrink-0 items-center gap-2 px-6 shadow-[inset_0_-1px_0_var(--color-border)]"
+      className="flex h-14 min-w-0 shrink-0 items-center gap-2 overflow-x-auto px-6 shadow-[inset_0_-1px_0_var(--color-border)] scrollbar-none"
     >
       <PaletteFormContext value="toolbar">
         <PaletteTipSide value="bottom">
