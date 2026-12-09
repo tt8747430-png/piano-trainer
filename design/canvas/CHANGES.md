@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · STEMKEYS · Pitch and representation gains Stem up and Stem down after Cross to lower staff: the chosen notes' stems, their beamed group with them, set up or down (Flip still swaps), as Flat's Stem up and Stem down in its Pitch and Representation section (changelog, Nov 23, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
+
 
 
 
