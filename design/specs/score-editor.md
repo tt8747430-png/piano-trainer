@@ -418,9 +418,10 @@ swing.
 
 ### Will build
 
-#### A slur dragged freely (2026-12-09)
+#### A slur and a pedal mark dragged freely (2026-12-09)
 
-As MuseScore's and Dorico's: a chosen slur drags in both axes like a dynamic or a hairpin (`placeMark`, kept in the
+As MuseScore's and Dorico's: a chosen pedal mark (Ped., *, the change) drags in both axes, kept on its pedal event
+as `place` (saved as `down@2/x,y`, half staff spaces) and written as the pedal's `ho`/`vo`. A chosen slur drags in both axes like a dynamic or a hairpin (`placeMark`, kept in the
 start note's `offsets.slur` and `shifts.slur`), written to MEI as the slur's `startvo`/`endvo` and `startho`/`endho`;
 Reset position returns it, Undo steps it back; its end handles still move its ends from note to note.
 

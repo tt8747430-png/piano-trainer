@@ -473,9 +473,9 @@ class Writer {
           `<harm staff="${top}" tstamp="${at(chord.tick)}">${harmText(chord.symbol, this.options.chordPrint)}</harm>`,
         )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
-    for (const { tick, kind } of measure.pedal ?? [])
+    for (const { tick, kind, place } of measure.pedal ?? [])
       controls.push(
-        `<pedal xml:id="${pedalId(tick)}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"/>`,
+        `<pedal xml:id="${pedalId(tick)}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"${place?.x ? ` ho="${place.x}"` : ''}${place?.y ? ` vo="${place.y}"` : ''}/>`,
       )
     if (measure.tempo !== undefined) {
       const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)

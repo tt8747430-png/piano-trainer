@@ -452,6 +452,7 @@ const NUDGEABLE = new Set<string>([
   ...FERMATAS,
   'hairpin',
   'slur',
+  'pedal',
   'lv',
   'breath',
   'caesura',
@@ -460,7 +461,11 @@ const FARTHEST = 40
 
 export const nudgeable = (ref: MarkRef | null): boolean => ref !== null && NUDGEABLE.has(ref.kind)
 
+const pedalAt = (draft: Draft, ref: MarkRef) =>
+  ref.kind === 'pedal' ? draft.pedal.find((event) => event.tick === ref.tick) : undefined
+
 export function offsetOf(draft: Draft, ref: MarkRef): number {
+  if (ref.kind === 'pedal') return pedalAt(draft, ref)?.place?.y ?? 0
   const held = notesOf(draft, ref.layer).find(
     (n) => n.startTick === ref.tick && n.marks?.offsets?.[ref.kind] !== undefined,
   )
@@ -468,6 +473,7 @@ export function offsetOf(draft: Draft, ref: MarkRef): number {
 }
 
 export function markShiftOf(draft: Draft, ref: MarkRef): number {
+  if (ref.kind === 'pedal') return pedalAt(draft, ref)?.place?.x ?? 0
   const held = notesOf(draft, ref.layer).find(
     (n) => n.startTick === ref.tick && n.marks?.shifts?.[ref.kind] !== undefined,
   )
@@ -477,6 +483,15 @@ export function markShiftOf(draft: Draft, ref: MarkRef): number {
 const ACROSS = 80
 
 function withPlace(draft: Draft, ref: MarkRef, along: number, by: number): Draft {
+  if (ref.kind === 'pedal')
+    return {
+      ...draft,
+      pedal: draft.pedal.map((event) => {
+        if (event.tick !== ref.tick) return event
+        const { place: _was, ...rest } = event
+        return along === 0 && by === 0 ? rest : { ...rest, place: { x: along, y: by } }
+      }),
+    }
   return withNotes(
     draft,
     ref.layer,

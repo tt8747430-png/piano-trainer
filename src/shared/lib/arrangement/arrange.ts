@@ -688,10 +688,10 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   const timing = notes.flatMap(({ startTick, marks }) =>
     marks?.expression !== undefined ? [{ startTick, marks }] : [],
   )
-  const written = (chart.pedal ?? []).map(({ tick, kind }) => ({ startTick: tick, kind }))
+  const written = (chart.pedal ?? []).map(({ tick, ...rest }) => ({ startTick: tick, ...rest }))
   const pedal = pedalLine(
     (options.unfold ? unrolled(written, chart, layout.bars) : written).map(
-      ({ startTick, kind }) => ({ tick: startTick, kind }),
+      ({ startTick, ...rest }) => ({ tick: startTick, ...rest }),
     ),
   )
   return {

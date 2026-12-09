@@ -172,7 +172,7 @@ function linePedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[] }
   const last = to >= totalTicks(draft)
   const pedal = draft.pedal
     .filter(({ tick }) => tick >= from && (tick < to || (last && tick === to)))
-    .map(({ tick, kind }) => ({ tick: tick - from, kind }))
+    .map(({ tick, ...rest }) => ({ ...rest, tick: tick - from }))
   return pedal.length > 0 ? { pedal } : {}
 }
 
