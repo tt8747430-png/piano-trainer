@@ -418,6 +418,15 @@ swing.
 
 ### Will build
 
+#### Repeats after D.C. and D.S. (2026-12-09)
+
+Flat's changelog (Nov 13, 2026): a Playback section in Audio with repeats after D.C./D.S.; Sibelius and MuseScore
+call it "Play repeats on D.C./D.S.". Playback options gains Repeats after D.C. and D.S. under Play repeats, off by
+default, in the Player and the editor on both sizes. Off, a D.C. or D.S. plays each repeated passage once and takes its
+last ending, as the convention; on, the repeats and their endings play again (`playOrder(bars, again)`). App-wide
+(`playback.repeatsAfterJump`, home: the Player); it shows and acts while Play repeats is off too, and then changes
+nothing, as no setting hides another. Canvas v1075.
+
 #### The palette's Tempo section and tempo words (2026-12-09)
 
 Flat's changelog (Nov 3, 2026): tempo words, Grave to Prestissimo, on tempo marks, and a Tempo section in the Notation

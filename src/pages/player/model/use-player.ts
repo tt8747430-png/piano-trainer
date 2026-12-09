@@ -88,9 +88,10 @@ export function usePlayer(
   })
   const choice = useMemo(() => resolveChoice(piece, params, book), [piece, params, book])
   const repeats = useSettings((state) => selectPlayback(state).repeats)
+  const again = useSettings((state) => selectPlayback(state).repeatsAfterJump)
   const performance = useMemo(
-    () => arrangePiece(piece, choice, book, { unfold: repeats }),
-    [piece, choice, book, repeats],
+    () => arrangePiece(piece, choice, book, { unfold: repeats, again }),
+    [piece, choice, book, repeats, again],
   )
   const headings = usePieceHeadings(piece)
   const semitones = keyShift(piece, choice.tonic)

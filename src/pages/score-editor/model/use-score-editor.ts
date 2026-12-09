@@ -195,7 +195,8 @@ export function useScoreEditor(
   const [speed, setSpeed] = useState(1)
   const [click, setClick] = useState(false)
   const [looping, setLooping] = useState(false)
-  const { countdown, repeats, espressivo, rubato, balance } = useSettings(selectPlayback)
+  const { countdown, repeats, repeatsAfterJump, espressivo, rubato, balance } =
+    useSettings(selectPlayback)
   const [written, setWritten] = useState<((tick: Tick) => Tick) | null>(null)
   const sounds = () => {
     const { draft, caret, selection } = store.getState()
@@ -208,7 +209,7 @@ export function useScoreEditor(
         }
       : { from: bar.start, to: barsOf(draft)[bar.index + 1]?.start ?? Number.MAX_SAFE_INTEGER }
     const unfold = repeats && !looping
-    const performance = arrangeDraft(draft, { unfold })
+    const performance = arrangeDraft(draft, { unfold, again: repeatsAfterJump })
     const played = schedule(performance, {
       tempo: draft.tempo * speed,
       hands: audibleHands('both'),

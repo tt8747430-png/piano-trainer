@@ -95,7 +95,7 @@ function lastEnding(bars: readonly BarMarks[], index: number): number {
   return last
 }
 
-export function playOrder(bars: readonly BarMarks[]): number[] {
+export function playOrder(bars: readonly BarMarks[], again = false): number[] {
   const order: number[] = []
   let start = 0
   let pass = 1
@@ -104,13 +104,18 @@ export function playOrder(bars: readonly BarMarks[]): number[] {
   while (i < bars.length) {
     const bar = bars[i] ?? {}
     const came = order.at(-1)
-    if (bar.ending === undefined && came === i - 1 && bars[came]?.ending !== undefined && !jumped) {
+    if (
+      bar.ending === undefined &&
+      came === i - 1 &&
+      bars[came]?.ending !== undefined &&
+      (!jumped || again)
+    ) {
       pass = 1
       start = i
     }
     if (bar.repeatStart && pass === 1) start = i
     if (bar.ending !== undefined) {
-      const taken = jumped ? lastEnding(bars, i) : pass
+      const taken = jumped && !again ? lastEnding(bars, i) : pass
       if (bar.ending !== taken) {
         i += 1
         continue
@@ -125,7 +130,7 @@ export function playOrder(bars: readonly BarMarks[]): number[] {
         continue
       }
     }
-    if (bar.barline === 'repeat' && !jumped) {
+    if (bar.barline === 'repeat' && (!jumped || again)) {
       const times = bar.times ?? Math.max(2, bar.ending === undefined ? 0 : lastEnding(bars, i))
       if (pass < times) {
         pass += 1

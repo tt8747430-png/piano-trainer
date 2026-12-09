@@ -65,6 +65,7 @@ export interface PlaybackSettings {
   readonly countdown: Countdown
   readonly speedStep: SpeedStep
   readonly repeats: boolean
+  readonly repeatsAfterJump: boolean
   readonly espressivo: Espressivo
   readonly rubato: Rubato
   readonly balance: boolean
@@ -73,6 +74,7 @@ export const DEFAULT_PLAYBACK: PlaybackSettings = {
   countdown: 'audible',
   speedStep: 5,
   repeats: true,
+  repeatsAfterJump: false,
   espressivo: 'espressivo',
   rubato: 'meccanico',
   balance: true,

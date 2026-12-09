@@ -39,6 +39,7 @@ import {
   pickOf,
   FeelRows,
   BalanceRow,
+  RepeatsAfterJumpRow,
   RepeatsRow,
   SpeedRow,
   TransposeRows,
@@ -196,6 +197,7 @@ export function PhoneScoreBand({
               <FeelRows />
               <BalanceRow />
               <RepeatsRow />
+              <RepeatsAfterJumpRow />
             </GroupRows>
             {audio ? (
               <PhonePageLinks label={titles.audio}>

@@ -57,7 +57,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [ ] Flat, Nov 3: ties into each 1st and 2nd ending.
 - [x] Flat, Nov 13: a downward arpeggio beside the arpeggio (already built: Arpeggio up and down in Ornaments).
 - [x] Flat, Oct 22: the dynamics sf, fz, sffz, rf, sfp, sfpp (already built, with sfz, rfz, fp, pf).
-- [ ] Flat, Nov 13: Audio › Playback: repeats after D.C./D.S. on or off; A4 tuning (440 by default).
+- [x] Flat, Nov 13: Audio › Playback: repeats after D.C./D.S. on or off; A4 tuning (440 by default, already built).
 - [ ] Flat, Oct 26: the metronome's click in an audio export.
 - [ ] Flat, Dec 1: Shift+F10 opens the score's right-click menu at the caret.
 - [ ] Flat, Dec 2: the panels from a left rail with Search at its foot; the title as the File menu (checked against ours).

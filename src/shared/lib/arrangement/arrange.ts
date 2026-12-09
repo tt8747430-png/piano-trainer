@@ -77,6 +77,7 @@ export interface ArrangeOptions {
   readonly inversion?: Inversion
   readonly nearest?: boolean
   readonly unfold?: boolean
+  readonly again?: boolean
   readonly tempo?: number
 }
 
@@ -125,9 +126,18 @@ const writtenBars = (chart: Chart): WrittenBar[] =>
     ),
   )
 
-function playedBars(chart: Chart, unfold: boolean): { written: number; bar: WrittenBar }[] {
+function playedBars(
+  chart: Chart,
+  unfold: boolean,
+  again: boolean,
+): { written: number; bar: WrittenBar }[] {
   const all = writtenBars(chart)
-  const order = unfold ? playOrder(all.map(({ bar }) => bar)) : all.map((_, i) => i)
+  const order = unfold
+    ? playOrder(
+        all.map(({ bar }) => bar),
+        again,
+      )
+    : all.map((_, i) => i)
   return order.flatMap((written) => {
     const place = all[written]
     if (!place) return []
@@ -163,7 +173,7 @@ function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMar
   })
 }
 
-function layOut(chart: Chart, unfold = false): Layout {
+function layOut(chart: Chart, unfold = false, again = false): Layout {
   const chords: PlacedChord[] = []
   const bars: PerformanceBar[] = []
   const hands: (WrittenHands | undefined)[] = []
@@ -173,7 +183,7 @@ function layOut(chart: Chart, unfold = false): Layout {
   let tick = 0
   const clefs = clefsInForce(written)
   let previous = -1
-  for (const played of playedBars(chart, unfold)) {
+  for (const played of playedBars(chart, unfold, again)) {
     const jumped = played.written !== previous + 1
     previous = played.written
     const { bar, section: sectionIndex, line: lineIndex, lineEnd } = played.bar
@@ -514,7 +524,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
         }
       : null,
   )
-  const layout = layOut(chart, options.unfold)
+  const layout = layOut(chart, options.unfold, options.again)
   const staves = (options.staves ?? []).map(({ notes }) => {
     const moved = transposeNotes(notes, chart.key.tonic, options.tonic)
     return (

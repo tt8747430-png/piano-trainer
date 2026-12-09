@@ -260,6 +260,20 @@ export function RepeatsRow() {
   )
 }
 
+export function RepeatsAfterJumpRow() {
+  const { t } = useTranslation('player')
+  const store = useSettingsStoreApi()
+  const again = useSettings((state) => selectPlayback(state).repeatsAfterJump)
+  return (
+    <GroupSwitch
+      setting="playback.repeatsAfterJump"
+      label={t('band.repeatsAfterJump')}
+      checked={again}
+      onCheckedChange={(next) => setPlayback(store, { repeatsAfterJump: next })}
+    />
+  )
+}
+
 export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
   const { t } = useTranslation('player')
   const phone = useRowSurface() === 'sheet'
@@ -393,6 +407,7 @@ export function ScoreBand({
               <FeelRows />
               <BalanceRow />
               <RepeatsRow />
+              <RepeatsAfterJumpRow />
             </GroupRows>
           </PanelPopover>
         }

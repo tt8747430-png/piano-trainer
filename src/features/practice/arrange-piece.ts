@@ -51,7 +51,7 @@ export function arrangePiece(
   piece: Piece,
   choice: PracticeChoice,
   book: PatternBook,
-  { unfold = false }: { unfold?: boolean } = {},
+  { unfold = false, again = false }: { unfold?: boolean; again?: boolean } = {},
 ): Performance {
   const chart = harmonyChart(piece, chartOf(piece, choice.chordSize ?? undefined), choice.harmony)
   const played =
@@ -63,6 +63,7 @@ export function arrangePiece(
   const performance = arrange(played, {
     ...arrangeOptions(piece, choice, book),
     ...(unfold ? { unfold } : {}),
+    ...(unfold && again ? { again } : {}),
   })
   return choice.clef && isSingleStaff(piece) ? withClef(performance, 0, choice.clef) : performance
 }

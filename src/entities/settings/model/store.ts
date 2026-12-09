@@ -196,6 +196,10 @@ function playbackSettings(value: unknown): PlaybackSettings {
     countdown: isCountdown(saved.countdown) ? saved.countdown : initial.countdown,
     speedStep: isSpeedStep(saved.speedStep) ? saved.speedStep : initial.speedStep,
     repeats: typeof saved.repeats === 'boolean' ? saved.repeats : initial.repeats,
+    repeatsAfterJump:
+      typeof saved.repeatsAfterJump === 'boolean'
+        ? saved.repeatsAfterJump
+        : initial.repeatsAfterJump,
     espressivo: isEspressivo(saved.espressivo) ? saved.espressivo : initial.espressivo,
     rubato: isRubato(saved.rubato) ? saved.rubato : initial.rubato,
     balance: typeof saved.balance === 'boolean' ? saved.balance : initial.balance,
