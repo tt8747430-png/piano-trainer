@@ -126,3 +126,14 @@
 [data-slot='score-page'] :is(g.pgHead, g.verse) text {
   font-family: var(--page-text-font);
 }
+[data-slot='score'] g.note.past-comfortable :is(.notehead use, .stem path, .accid use) {
+  fill: var(--range-past-comfortable);
+  stroke: var(--range-past-comfortable);
+}
+[data-slot='score'] g.note.past-professional :is(.notehead use, .stem path, .accid use) {
+  fill: var(--destructive);
+  stroke: var(--destructive);
+}
+[data-slot='score'] {
+  --range-past-comfortable: color-mix(in oklab, var(--destructive) 55%, var(--foreground));
+}

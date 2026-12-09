@@ -11,6 +11,8 @@ import { scoreHeight } from './size'
 import { ScoreSkeleton, type SkeletonBars } from './ScoreSkeleton'
 import { drawScore } from './verovio/draw'
 import { chosenParts } from './verovio/svg-chosen'
+import { markRanges } from './verovio/svg-range'
+import { NoteRangesShown } from './note-ranges'
 import './score.css'
 
 type Engraving =
@@ -71,6 +73,7 @@ export function ScoreView({
   const shownLabels = useSameWhileEqual(labels)
   const drawn = useSameWhileEqual(drawnStaves(score, staff, staves))
   const words = wordScale(useContext(PageTextStyle))
+  const ranges = useContext(NoteRangesShown)
   const text = usePageText()
 
   useEffect(() => {
@@ -118,6 +121,12 @@ export function ScoreView({
     gap,
     words,
   ])
+
+  useEffect(() => {
+    const element = host.current
+    if (!element || engraving.status !== 'ready') return
+    return markRanges(element, score, ranges)
+  }, [engraving, score, ranges])
 
   const selectedStaff = selected?.staff
   const selectedFrom = selected?.from

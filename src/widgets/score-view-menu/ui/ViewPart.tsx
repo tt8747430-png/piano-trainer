@@ -26,6 +26,8 @@ function usePart(part: SheetPart): readonly [boolean, (on: boolean) => void] {
       return [practice.namedNotes, (on) => setPracticeToggle(store, 'namedNotes', on)]
     case 'annotations':
       return [view.annotations, (annotations) => setScoreView(store, { annotations })]
+    case 'outOfRange':
+      return [view.outOfRange, (outOfRange) => setScoreView(store, { outOfRange })]
   }
 }
 

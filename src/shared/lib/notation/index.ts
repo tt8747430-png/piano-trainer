@@ -41,3 +41,10 @@ export { barStartOf, beamedStems, beamGroupAt, beamPlan } from './beams'
 export { barRange, beatGrid, snapRange, type BeatMark, type TickRange } from './beats'
 export { noteIds, notePlace } from './note-ids'
 export { annotate, type ScoreAnnotation } from './annotate'
+export {
+  PIANO_RANGE,
+  reachOf,
+  type NoteRange,
+  type NoteRanges,
+  type RangeReach,
+} from './note-range'

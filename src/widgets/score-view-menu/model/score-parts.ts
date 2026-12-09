@@ -5,6 +5,7 @@ export const SHEET_PARTS = [
   'fingers',
   'noteNames',
   'annotations',
+  'outOfRange',
 ] as const
 export type SheetPart = (typeof SHEET_PARTS)[number]
 
@@ -13,3 +14,5 @@ export const PRINTED_PARTS = [
   'lyrics',
   'fingers',
 ] as const satisfies readonly SheetPart[]
+
+export const EDITING_PARTS = ['outOfRange'] as const satisfies readonly SheetPart[]

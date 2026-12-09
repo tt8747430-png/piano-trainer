@@ -689,6 +689,18 @@ made without the owner, who has since asked for what such reasons left out.
 first, its one home (`midi.chordWindow`); the editor writes keys struck within it as one chord, from the keys of a
 MIDI keyboard, the computer's keys and the on-screen piano alike. Settings v65.
 
+#### Notes out of range (medium) (built 2026-12-09)
+
+**Research.** Sibelius's View › Note Colors › Notes out of Range colours a note bright red outside the instrument's
+professional range and dark red outside its comfortable range (Reference p.226, `sibelius/library-data/INSTRUMENTS.md`
+§165); Dorico colours them in Write mode from each instrument's standard and advanced range
+(`dorico/data-model/DATA_MODEL.md` §77; `PIANO_TRAINER_VS_DORICO.md` M5: "grep = 0").
+**Built.** In Edit, a note past its instrument's comfortable range is dark red, past its professional range red
+(the notehead, stem and accidental), from Dorico's ranges in `instruments-en-ru.json` (the piano A0 to C8, the six
+voices, Flute, Clarinet, Guitar, Violin, Viola, Cello); a staff that is not a known instrument is never coloured.
+View's On the page gains Notes out of range, on at first, in the editor alone (`scoreView.outOfRange`, Settings 67):
+the Player and every print show the notes in ink.
+
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).

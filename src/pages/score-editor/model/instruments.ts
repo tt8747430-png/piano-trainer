@@ -1,6 +1,13 @@
 import type { StaffName } from '@/entities/piece'
 import { VOICE_IDS, VOICES, type VoiceId } from '@/features/edit-piece'
 import type { Draft, EditorAction } from '@/features/score-editor'
+import {
+  PIANO_RANGE,
+  singleStaff,
+  type NoteRange,
+  type NoteRanges,
+  type StaffId,
+} from '@/shared/lib/notation'
 
 const MOST_STAVES = 8
 
@@ -50,3 +57,14 @@ export function instrumentCount(draft: Draft, instrument: ScoreInstrument): Inst
 }
 
 export const NEW_INSTRUMENTS: readonly ScoreInstrument[] = ['piano', ...VOICE_IDS, 'staff']
+
+export function noteRanges(draft: Pick<Draft, 'staves' | 'leadSheet'>): NoteRanges {
+  const ranges: Partial<Record<StaffId, NoteRange>> = draft.leadSheet
+    ? {}
+    : { treble: PIANO_RANGE, bass: PIANO_RANGE }
+  draft.staves.forEach((staff, place) => {
+    const kind = voiceOf(staff.name)
+    if (kind) ranges[singleStaff(place)] = VOICES[kind].range
+  })
+  return ranges
+}

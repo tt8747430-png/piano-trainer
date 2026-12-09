@@ -20,21 +20,85 @@ import {
   type Meter,
   type TempoUnit,
 } from '@/shared/lib/music'
+import type { NoteRange } from '@/shared/lib/notation'
 
 export const VOICES = {
-  flute: { clef: 'treble', sung: false, name: { en: 'Flute', ru: 'Флейта' } },
-  clarinet: { clef: 'treble', sung: false, name: { en: 'Clarinet', ru: 'Кларнет' } },
-  voice: { clef: 'treble', sung: true, name: { en: 'Voice', ru: 'Голос' } },
-  soprano: { clef: 'treble', sung: true, name: { en: 'Soprano', ru: 'Сопрано' } },
-  alto: { clef: 'treble', sung: true, name: { en: 'Alto', ru: 'Альт' } },
-  tenor: { clef: 'treble-8vb', sung: true, name: { en: 'Tenor', ru: 'Тенор' } },
-  baritone: { clef: 'bass', sung: true, name: { en: 'Baritone', ru: 'Баритон' } },
-  bass: { clef: 'bass', sung: true, name: { en: 'Bass', ru: 'Бас' } },
-  guitar: { clef: 'treble-8vb', sung: false, name: { en: 'Guitar', ru: 'Гитара' } },
-  violin: { clef: 'treble', sung: false, name: { en: 'Violin', ru: 'Скрипка' } },
-  viola: { clef: 'alto', sung: false, name: { en: 'Viola', ru: 'Альт' } },
-  cello: { clef: 'bass', sung: false, name: { en: 'Cello', ru: 'Виолончель' } },
-} as const satisfies Record<string, { clef: Clef; sung: boolean; name: LocalText }>
+  flute: {
+    clef: 'treble',
+    sung: false,
+    range: { comfortable: [60, 93], professional: [59, 98] },
+    name: { en: 'Flute', ru: 'Флейта' },
+  },
+  clarinet: {
+    clef: 'treble',
+    sung: false,
+    range: { comfortable: [50, 89], professional: [50, 93] },
+    name: { en: 'Clarinet', ru: 'Кларнет' },
+  },
+  voice: {
+    clef: 'treble',
+    sung: true,
+    range: { comfortable: [43, 81], professional: [36, 86] },
+    name: { en: 'Voice', ru: 'Голос' },
+  },
+  soprano: {
+    clef: 'treble',
+    sung: true,
+    range: { comfortable: [60, 81], professional: [57, 86] },
+    name: { en: 'Soprano', ru: 'Сопрано' },
+  },
+  alto: {
+    clef: 'treble',
+    sung: true,
+    range: { comfortable: [55, 72], professional: [53, 77] },
+    name: { en: 'Alto', ru: 'Альт' },
+  },
+  tenor: {
+    clef: 'treble-8vb',
+    sung: true,
+    range: { comfortable: [48, 67], professional: [45, 72] },
+    name: { en: 'Tenor', ru: 'Тенор' },
+  },
+  baritone: {
+    clef: 'bass',
+    sung: true,
+    range: { comfortable: [43, 65], professional: [41, 67] },
+    name: { en: 'Baritone', ru: 'Баритон' },
+  },
+  bass: {
+    clef: 'bass',
+    sung: true,
+    range: { comfortable: [40, 64], professional: [36, 65] },
+    name: { en: 'Bass', ru: 'Бас' },
+  },
+  guitar: {
+    clef: 'treble-8vb',
+    sung: false,
+    range: { comfortable: [40, 88], professional: [40, 88] },
+    name: { en: 'Guitar', ru: 'Гитара' },
+  },
+  violin: {
+    clef: 'treble',
+    sung: false,
+    range: { comfortable: [55, 91], professional: [55, 107] },
+    name: { en: 'Violin', ru: 'Скрипка' },
+  },
+  viola: {
+    clef: 'alto',
+    sung: false,
+    range: { comfortable: [48, 84], professional: [48, 93] },
+    name: { en: 'Viola', ru: 'Альт' },
+  },
+  cello: {
+    clef: 'bass',
+    sung: false,
+    range: { comfortable: [36, 79], professional: [36, 88] },
+    name: { en: 'Cello', ru: 'Виолончель' },
+  },
+} as const satisfies Record<
+  string,
+  { clef: Clef; sung: boolean; range: NoteRange; name: LocalText }
+>
 export type VoiceId = keyof typeof VOICES
 export const VOICE_IDS = Object.keys(VOICES).filter((key): key is VoiceId => key in VOICES)
 

@@ -1,5 +1,7 @@
 import { fullLayout } from '@/entities/piece'
-import { ChordPrintStyle } from '@/shared/ui/score'
+import { ChordPrintStyle, NoteRangesShown } from '@/shared/ui/score'
+import { selectScoreView, useSettings } from '@/entities/settings'
+import { noteRanges } from '../model/instruments'
 import { useCallback, useMemo } from 'react'
 import {
   barAt,
@@ -22,7 +24,7 @@ import {
   type NoteLayer,
 } from '@/features/score-editor'
 import type { Midi, Tick } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import type { NoteRanges, StaffId } from '@/shared/lib/notation'
 import { usePlay } from '@/shared/lib/services'
 import {
   ScoreSheet,
@@ -42,6 +44,8 @@ const editPrinted: EditPrinted = (printed, trigger) => (
 )
 
 const HEARD = { duration: 0.35, velocity: 0.15 } as const
+
+const NO_RANGES: NoteRanges = {}
 
 export function EditorSheet({
   room,
@@ -68,6 +72,8 @@ export function EditorSheet({
   const mark = useEditorState((state) => state.mark)
   const moreMarks = useEditorState((state) => state.moreMarks)
   const chosen = useMemo(() => (selection ? selectionSpan(selection) : null), [selection])
+  const rangesShown = useSettings((state) => selectScoreView(state).outOfRange)
+  const ranges = useMemo(() => (rangesShown ? noteRanges(draft) : NO_RANGES), [rangesShown, draft])
   const onPlace = useCallback(
     (tick: Tick, to: Layer, extend: boolean, key?: Midi, onGrace?: boolean) =>
       dispatch({
@@ -212,46 +218,48 @@ export function EditorSheet({
     [mark, moreMarks, dispatch, draft],
   )
   return (
-    <PageTextStyle value={fullLayout(draft.layout).text}>
-      <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
-        <ScoreSheet
-          draft={draft}
-          caret={caret}
-          playhead={playhead}
-          chordNote={chordNote}
-          grace={grace}
-          layer={layer}
-          selection={chosen}
-          onPlace={onPlace}
-          onReach={onReach}
-          onDeselect={onDeselect}
-          placesOf={placesOf}
-          tapsOf={tapsOf}
-          chordNames={view.chordNames}
-          fingers={view.fingers}
-          lyrics={view.lyrics}
-          edit={editPrinted}
-          view={view.layout}
-          hidden={view.hidden}
-          title={titleAt}
-          room={room}
-          covered={covered}
-          onWrite={onWrite}
-          onDrag={onDrag}
-          onLengthen={onLengthen}
-          onSpace={onSpace}
-          onChordMove={onChordMove}
-          onSyllableMove={onSyllableMove}
-          onClefMove={onClefMove}
-          onEndingStretch={onEndingStretch}
-          onSectionMove={onSectionMove}
-          onCopyTo={onCopyTo}
-          field={view.field}
-          fieldAnchor={onAnchor}
-          onField={onField}
-          marks={marks}
-        />
-      </ChordPrintStyle>
-    </PageTextStyle>
+    <NoteRangesShown value={ranges}>
+      <PageTextStyle value={fullLayout(draft.layout).text}>
+        <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
+          <ScoreSheet
+            draft={draft}
+            caret={caret}
+            playhead={playhead}
+            chordNote={chordNote}
+            grace={grace}
+            layer={layer}
+            selection={chosen}
+            onPlace={onPlace}
+            onReach={onReach}
+            onDeselect={onDeselect}
+            placesOf={placesOf}
+            tapsOf={tapsOf}
+            chordNames={view.chordNames}
+            fingers={view.fingers}
+            lyrics={view.lyrics}
+            edit={editPrinted}
+            view={view.layout}
+            hidden={view.hidden}
+            title={titleAt}
+            room={room}
+            covered={covered}
+            onWrite={onWrite}
+            onDrag={onDrag}
+            onLengthen={onLengthen}
+            onSpace={onSpace}
+            onChordMove={onChordMove}
+            onSyllableMove={onSyllableMove}
+            onClefMove={onClefMove}
+            onEndingStretch={onEndingStretch}
+            onSectionMove={onSectionMove}
+            onCopyTo={onCopyTo}
+            field={view.field}
+            fieldAnchor={onAnchor}
+            onField={onField}
+            marks={marks}
+          />
+        </ChordPrintStyle>
+      </PageTextStyle>
+    </NoteRangesShown>
   )
 }

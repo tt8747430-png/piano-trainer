@@ -153,6 +153,7 @@ export interface ScoreViewSettings {
   readonly lyricsStrip: boolean
   readonly textSize: TextSize
   readonly annotations: boolean
+  readonly outOfRange: boolean
   readonly keys: boolean
   readonly hands: boolean
   readonly angle: CameraAngle
@@ -171,6 +172,7 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   lyricsStrip: true,
   textSize: 'medium',
   annotations: true,
+  outOfRange: true,
   keys: true,
   hands: true,
   angle: 'seat',

@@ -93,6 +93,7 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'scoreView.diagramsStrip': 'player',
   'scoreView.lyricsStrip': 'player',
   'scoreView.annotations': 'player',
+  'scoreView.outOfRange': 'score-editor',
   'scoreView.gridBars': 'player',
   'scoreView.chordNames': 'player',
   'scoreView.lyrics': 'player',

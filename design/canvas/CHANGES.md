@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · OUTRANGE · the editor's View › On the page gains Notes out of range, on, as Sibelius's View › Note Colors · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1017
+
 - 2026-12-09 · INSTPICK · New instrument lists the score order: Flute, Clarinet, the six voices, Guitar, Organ, Violin, Viola, Cello, Staff, as the app's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1016
 
 - 2026-12-09 · TUNING · Audio gains Tuning after Room: Concert pitch, A = 440 Hz on a stepper (415–466), as Flat's, MuseScore's and Sibelius's tuning · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1015

@@ -274,6 +274,7 @@ export const music: LocaleResources['music'] = {
       fingers: 'Аппликатура',
       noteNames: 'Названия нот',
       annotations: 'Ваши пометки',
+      outOfRange: 'Ноты вне диапазона',
     },
     lastStaff: 'Последний видимый нотоносец остаётся',
   },

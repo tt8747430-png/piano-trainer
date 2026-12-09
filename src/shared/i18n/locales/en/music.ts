@@ -272,6 +272,7 @@ export const music = {
       fingers: 'Finger numbers',
       noteNames: 'Note names',
       annotations: 'Your annotations',
+      outOfRange: 'Notes out of range',
     },
     lastStaff: 'The last staff in sight stays',
   },
