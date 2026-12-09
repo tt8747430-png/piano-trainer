@@ -29,6 +29,10 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   an artifact block is also not an excuse or reason to stop"
 - 2026-12-09: "learn to add such prompts to the plan and run them so you have a proper plan of implementing it … make
   a proper plan that survives context compaction"
+- 2026-12-09: "and what about the text is freely movable and all other text and annotations or other orbaments are
+  freely movable on the score like the musescore does and also what about the pallete menus or options with names and
+  with no names switch like flat. how do other editors do this. what about popable pallete and other improvements of
+  the layout, how do other editors do this and all such questions you should ask yourself"
 
 ## Queue
 
@@ -38,6 +42,13 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Right-click menus on the score: canvas v1067 done; app `ScoreMenu.tsx` around the sheet (item and paper
   menus, keys shown); browser check; spec "#### Right-click menus" replacing its Decided-against row; log; commit.
 - [x] The title, subtitle and credits typed in place on the page.
+- [ ] Dorico's popovers (type a tempo, key, time signature): canvas drawn (pending publish); port.
+- [ ] Every text, annotation, dynamic and ornament dragged freely on the page, in both axes, as MuseScore's (drag any
+  element; offsets kept, Reset position returns it); research MuseScore's drag and Sibelius's `DRAG_INTERACTIONS.md`.
+- [ ] The palette's names on or off (icons alone, or icon and name), as Flat's palette display switch; research how
+  MuseScore (palette cell size, "Show names"), Dorico and Sibelius show theirs.
+- [ ] The palette popped out into a floating window and back, as MuseScore's undockable palettes and Dorico's panels;
+  then the layout's other questions (panel sides, widths, hide all panels, a full-screen score) asked of every editor.
 - [ ] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
   open on a click.
 - [ ] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
