@@ -21,6 +21,7 @@ export interface DrawOptions {
   readonly fill?: number | undefined
   readonly labels?: StaffLabels | undefined
   readonly gap?: number | undefined
+  readonly words?: number | undefined
 }
 
 const SHRINK = 0.97
@@ -51,6 +52,7 @@ export async function drawScore(
       scale,
       braced: options.staves.length > 1,
       gap: options.gap,
+      words: options.words,
     })
     const sheet = host.ownerDocument.createElement('div')
     sheet.innerHTML = svg
@@ -114,6 +116,16 @@ export async function drawPage(
   sheet.innerHTML = svg
   const element = sheet.querySelector('svg')
   if (!element) throw new Error('Verovio drew no page')
+  if (options.page.title !== 1)
+    for (const text of element.querySelectorAll('g.pgHead [font-size]')) {
+      const size = text.getAttribute('font-size') ?? ''
+      const value = Number.parseFloat(size)
+      if (Number.isFinite(value))
+        text.setAttribute(
+          'font-size',
+          `${value * options.page.title}${size.replace(/^[\d.]+/, '')}`,
+        )
+    }
   if (options.page.measureNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
   element.removeAttribute('width')

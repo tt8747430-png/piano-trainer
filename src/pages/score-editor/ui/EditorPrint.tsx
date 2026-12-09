@@ -1,5 +1,7 @@
 import { useMemo } from 'react'
-import { useStaffNames } from '@/entities/piece'
+import { fullLayout, useStaffNames } from '@/entities/piece'
+import { PageTextStyle } from '@/shared/ui'
+import { ChordPrintStyle } from '@/shared/ui/score'
 import { useHeadings } from '@/widgets/score-sheet'
 import { SongPrint } from '@/widgets/song-print'
 import { arrangeDraft } from '../model/arrange-draft'
@@ -11,22 +13,27 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
   const performance = useMemo(() => arrangeDraft(draft), [draft])
   const staffNames = useStaffNames(draft.staves)
   const headings = useHeadings(draft)
+  const layout = fullLayout(draft.layout)
   return (
-    <SongPrint
-      view="sheet"
-      title={meta.title}
-      performance={performance}
-      headings={headings}
-      tempo={draft.tempo}
-      sheet={{
-        view: { chordNames: view.chordNames, lyrics: view.lyrics, hidden: view.hidden },
-        piano: !draft.leadSheet,
-        staffNames,
-        fingers: view.fingers,
-        names: false,
-        positions: false,
-      }}
-      onDone={onDone}
-    />
+    <PageTextStyle value={layout.text}>
+      <ChordPrintStyle value={layout.chordPrint}>
+        <SongPrint
+          view="sheet"
+          title={meta.title}
+          performance={performance}
+          headings={headings}
+          tempo={draft.tempo}
+          sheet={{
+            view: { chordNames: view.chordNames, lyrics: view.lyrics, hidden: view.hidden },
+            piano: !draft.leadSheet,
+            staffNames,
+            fingers: view.fingers,
+            names: false,
+            positions: false,
+          }}
+          onDone={onDone}
+        />
+      </ChordPrintStyle>
+    </PageTextStyle>
   )
 }

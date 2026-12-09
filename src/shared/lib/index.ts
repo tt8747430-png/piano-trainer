@@ -180,3 +180,17 @@ export { AVATAR_BYTES, AVATAR_SIDE, avatarOf, centreSquare } from './image'
 export { REST_MS, useRestingSave } from './use-resting-save'
 export { useDragSensors } from './use-drag-sensors'
 export { useLoaded, type Loaded } from './use-loaded'
+export {
+  CREDIT_SIZES,
+  creditScale,
+  TEXT_FONT_NAMES,
+  TEXT_FONTS,
+  TEXT_STYLE,
+  textFamily,
+  TITLE_SIZES,
+  titleScale,
+  WORD_SIZES,
+  wordScale,
+  type TextFont,
+  type TextStyle,
+} from './text-style'

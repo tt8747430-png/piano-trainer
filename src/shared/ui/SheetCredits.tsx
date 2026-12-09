@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
+import { usePageText } from './page-text'
 import { CREDITS_GAP, PAGE_HEAD_GAP, PHONE_HEAD_GAP, type SheetCreditLines } from './sheet-credits'
 import { useCreditLine, useCreditSides } from './use-credit-line'
 
@@ -12,14 +13,15 @@ export function SheetCredits({
 }): ReactNode {
   const { subtitle } = credits
   const line = useCreditLine(credits)
+  const text = usePageText()
   return (
     <div
       data-slot="sheet-credits"
-      style={{ paddingTop: CREDITS_GAP }}
+      style={{ ...text, paddingTop: CREDITS_GAP }}
       className={cn('flex flex-col gap-0.5', className)}
     >
       {subtitle ? (
-        <p className="text-center font-display text-lg leading-6 text-balance wrap-break-word">
+        <p className="text-center font-(family-name:--page-text-font) text-lg leading-6 text-balance wrap-break-word">
           {subtitle}
         </p>
       ) : null}
@@ -41,11 +43,12 @@ export function PageCredits({
 }): ReactNode {
   const { words, music, arranger } = useCreditSides(credits)
   const { subtitle } = credits
+  const text = usePageText()
   return (
-    <div data-slot="sheet-credits" className="flex flex-col">
+    <div data-slot="sheet-credits" style={text} className="flex flex-col">
       {subtitle ? (
         <p
-          className="text-center font-display text-lg leading-6 text-balance wrap-break-word"
+          className="text-center font-(family-name:--page-text-font) text-lg leading-6 text-balance wrap-break-word"
           style={{ paddingTop: CREDITS_GAP }}
         >
           {subtitle}
@@ -54,8 +57,10 @@ export function PageCredits({
       {words.length + music.length > 0 || arranger ? (
         <div
           className={cn(
-            'flex justify-between font-display text-foreground',
-            phone ? 'gap-4 text-xs/4' : 'gap-6 text-[0.8125rem]/[18px]',
+            'flex justify-between font-(family-name:--page-text-font) text-foreground',
+            phone
+              ? 'gap-4 text-[calc(0.75rem*var(--credit-scale))]/[1.33]'
+              : 'gap-6 text-[calc(0.8125rem*var(--credit-scale))]/[1.385]',
           )}
           style={{ paddingTop: phone ? PHONE_HEAD_GAP : PAGE_HEAD_GAP }}
         >

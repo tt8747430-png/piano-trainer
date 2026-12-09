@@ -110,6 +110,7 @@
 }
 [data-slot='score'] g.verse text {
   fill: currentColor;
+  font-family: var(--page-text-font, var(--font-display));
 }
 [data-slot='score'] g.note-chosen g.verse {
   color: var(--foreground);
@@ -121,4 +122,7 @@
   fill: currentColor;
   font-family: var(--font-sans);
   font-weight: 700;
+}
+[data-slot='score-page'] :is(g.pgHead, g.verse) text {
+  font-family: var(--page-text-font);
 }

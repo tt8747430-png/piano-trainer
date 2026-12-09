@@ -1,4 +1,12 @@
-import { isRecord } from '@/shared/lib'
+import {
+  CREDIT_SIZES,
+  isRecord,
+  TEXT_FONTS,
+  TEXT_STYLE,
+  TITLE_SIZES,
+  WORD_SIZES,
+  type TextStyle,
+} from '@/shared/lib'
 import {
   CHORD_PRINT,
   DIMINISHEDS,
@@ -86,6 +94,7 @@ export interface PieceLayout {
   readonly chordPrint?: ChordPrint
   readonly hideEmpty?: HideEmpty
   readonly font?: MusicFont
+  readonly text?: TextStyle
 }
 
 export type FullLayout = Required<Omit<PieceLayout, 'barsPerLine'>> & {
@@ -109,6 +118,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   chordPrint: CHORD_PRINT,
   hideEmpty: 'never',
   font: 'Bravura',
+  text: TEXT_STYLE,
 }
 
 function inRange(value: unknown, range: Range): number | undefined {
@@ -117,7 +127,7 @@ function inRange(value: unknown, range: Range): number | undefined {
   return Math.round(Math.min(range.max, Math.max(range.min, stepped)) * 100) / 100
 }
 
-const oneOf = <T extends string>(choices: readonly T[], value: unknown): T | undefined =>
+const oneOf = <T extends string | number>(choices: readonly T[], value: unknown): T | undefined =>
   choices.find((choice) => choice === value)
 
 export const isBarsPerLine = (value: unknown): value is number =>
@@ -159,6 +169,15 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   }
   keep('hideEmpty', oneOf(HIDE_EMPTY, saved.hideEmpty))
   keep('font', oneOf(MUSIC_FONTS, saved.font))
+  if (isRecord(saved.text)) {
+    const text = saved.text
+    keep('text', {
+      font: oneOf(TEXT_FONTS, text.font) ?? TEXT_STYLE.font,
+      title: oneOf(TITLE_SIZES, text.title) ?? TEXT_STYLE.title,
+      credits: oneOf(CREDIT_SIZES, text.credits) ?? TEXT_STYLE.credits,
+      words: oneOf(WORD_SIZES, text.words) ?? TEXT_STYLE.words,
+    })
+  }
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 

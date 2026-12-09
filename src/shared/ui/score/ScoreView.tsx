@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Midi, Tick, TimeSignature } from '@/shared/lib/music'
 import type { NextLine, Score, StaffId, StaffLabels } from '@/shared/lib/notation'
+import { wordScale } from '@/shared/lib'
+import { PageTextStyle, usePageText } from '../page-text'
 import { useSameWhileEqual } from '../use-same-while-equal'
 import { drawnStaves } from './drawn-staves'
 import type { ScoreLayout } from './layout'
@@ -68,6 +70,8 @@ export function ScoreView({
   )
   const shownLabels = useSameWhileEqual(labels)
   const drawn = useSameWhileEqual(drawnStaves(score, staff, staves))
+  const words = wordScale(useContext(PageTextStyle))
+  const text = usePageText()
 
   useEffect(() => {
     const element = host.current
@@ -89,6 +93,7 @@ export function ScoreView({
         labels: shownLabels,
         fill,
         gap,
+        words,
       },
       stopped.signal,
     )
@@ -111,6 +116,7 @@ export function ScoreView({
     shownLabels,
     fill,
     gap,
+    words,
   ])
 
   const selectedStaff = selected?.staff
@@ -175,6 +181,7 @@ export function ScoreView({
         data-slot="score"
         data-muted={muted}
         aria-hidden
+        style={text}
         className="pointer-events-none relative z-10"
       />
       {engraving.status === 'loading' ? (

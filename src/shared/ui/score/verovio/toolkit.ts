@@ -20,11 +20,14 @@ export interface PageSetup {
   readonly stretchLastPast: number
   readonly pageNumbers: boolean
   readonly chordPrint: ChordPrint
+  readonly words: number
+  readonly title: number
   readonly font: 'Bravura' | 'Petaluma' | 'Leland'
   readonly systemBars?: number | undefined
 }
 
 const PER_MM = 10
+const LYRIC_SIZE = 4.5
 
 const LINES = { staffLineWidth: 0.26, ledgerLineThickness: 0.29 } as const
 
@@ -55,6 +58,7 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     svgViewBox: true,
     svgRemoveXlink: true,
     font: page.font,
+    lyricSize: LYRIC_SIZE * page.words,
     ...LINES,
   }
 }
@@ -65,6 +69,7 @@ export interface EngraveOptions {
   readonly pageHeight?: number | undefined
   readonly braced?: boolean | undefined
   readonly gap?: number | undefined
+  readonly words?: number | undefined
   readonly page?: PageSetup | undefined
 }
 
@@ -78,6 +83,7 @@ function verovioOptions({
   pageHeight,
   braced = true,
   gap = GAP_SPACES,
+  words = 1,
 }: EngraveOptions): Record<string, unknown> {
   const verovioScale = Math.max(1, Math.round(scale * SCALE_PER_ONE))
   const units = (css: number) => (css * 100) / verovioScale
@@ -105,6 +111,7 @@ function verovioOptions({
     spacingLinear: 0.25,
     condense: 'auto',
     condenseFirstPage: false,
+    lyricSize: LYRIC_SIZE * words,
     ...LINES,
   }
 }

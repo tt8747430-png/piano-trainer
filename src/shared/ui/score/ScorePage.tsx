@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Score, StaffId, StaffLabels } from '@/shared/lib/notation'
+import { usePageText } from '../page-text'
 import { useSameWhileEqual } from '../use-same-while-equal'
 import { drawPage } from './verovio/draw'
 import type { PageSetup } from './verovio/toolkit'
@@ -25,6 +26,7 @@ export function ScorePage({
   const shownPage = useSameWhileEqual(page)
   const shownStaves = useSameWhileEqual(staves)
   const shownLabels = useSameWhileEqual(labels)
+  const text = usePageText()
   useEffect(() => {
     const element = host.current
     if (!element) return
@@ -56,7 +58,7 @@ export function ScorePage({
       data-slot="score-page"
       data-state={state}
       className="relative w-full overflow-hidden rounded-control bg-white shadow-sm ring-1 ring-border"
-      style={{ aspectRatio: `${page.width} / ${page.height}` }}
+      style={{ ...text, aspectRatio: `${page.width} / ${page.height}` }}
     >
       <div
         ref={host}

@@ -37,6 +37,7 @@ import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
   CountInBeat,
+  PageTextStyle,
   Rail,
   RailButton,
   RailPanel,
@@ -560,28 +561,30 @@ export function PlayerLayout({
             <PlayerArea area="sheet" className={cn('relative', laptop && '[--float-room:1rem]')}>
               {annotating}
               {shown === 'sheet' ? (
-                <ChordPrintStyle value={fullLayout(layout).chordPrint}>
-                  <SheetMusic
-                    view={sheetView}
-                    piano={piano}
-                    staffNames={names}
-                    title={title}
-                    credits={credits}
-                    layout={layout}
-                    performance={player.performance}
-                    headings={headings}
-                    current={practice.state.beatGroup}
-                    loop={player.loop}
-                    fingers={player.fingers}
-                    names={player.names}
-                    positions={player.positions}
-                    muted={player.muted}
-                    onJump={practice.jumpToBeatGroup}
-                    playing={practice.state.playing}
-                    onLoopChange={player.setLoop}
-                    annotations={scoreView.annotations ? annotations : undefined}
-                  />
-                </ChordPrintStyle>
+                <PageTextStyle value={fullLayout(layout).text}>
+                  <ChordPrintStyle value={fullLayout(layout).chordPrint}>
+                    <SheetMusic
+                      view={sheetView}
+                      piano={piano}
+                      staffNames={names}
+                      title={title}
+                      credits={credits}
+                      layout={layout}
+                      performance={player.performance}
+                      headings={headings}
+                      current={practice.state.beatGroup}
+                      loop={player.loop}
+                      fingers={player.fingers}
+                      names={player.names}
+                      positions={player.positions}
+                      muted={player.muted}
+                      onJump={practice.jumpToBeatGroup}
+                      playing={practice.state.playing}
+                      onLoopChange={player.setLoop}
+                      annotations={scoreView.annotations ? annotations : undefined}
+                    />
+                  </ChordPrintStyle>
+                </PageTextStyle>
               ) : (
                 <ChordView
                   view={shown}
@@ -643,22 +646,26 @@ export function PlayerLayout({
               title={title}
             />
             {printing ? (
-              <SongPrint
-                view={shown}
-                title={title}
-                performance={performance}
-                headings={headings}
-                tempo={player.tempo}
-                sheet={{
-                  view: sheetView,
-                  piano,
-                  staffNames: names,
-                  fingers: player.fingers,
-                  names: player.names,
-                  positions: player.positions,
-                }}
-                onDone={() => setPrinting(false)}
-              />
+              <PageTextStyle value={fullLayout(layout).text}>
+                <ChordPrintStyle value={fullLayout(layout).chordPrint}>
+                  <SongPrint
+                    view={shown}
+                    title={title}
+                    performance={performance}
+                    headings={headings}
+                    tempo={player.tempo}
+                    sheet={{
+                      view: sheetView,
+                      piano,
+                      staffNames: names,
+                      fingers: player.fingers,
+                      names: player.names,
+                      positions: player.positions,
+                    }}
+                    onDone={() => setPrinting(false)}
+                  />
+                </ChordPrintStyle>
+              </PageTextStyle>
             ) : null}
           </PlayerScreen>
         </div>

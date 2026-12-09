@@ -20,10 +20,26 @@ import {
   type PieceLayout,
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
-import { flipped } from '@/shared/lib'
+import {
+  CREDIT_SIZES,
+  flipped,
+  TEXT_FONT_NAMES,
+  TEXT_FONTS,
+  TITLE_SIZES,
+  WORD_SIZES,
+  type TextStyle,
+} from '@/shared/lib'
 import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/lib/music'
 import { singleStaff, type StaffId } from '@/shared/lib/notation'
-import { CheckedRows, ConfirmDialog, Dropdown, PanelFold, Segmented, Stepper } from '@/shared/ui'
+import {
+  CheckedRows,
+  ConfirmDialog,
+  Dropdown,
+  PageTextStyle,
+  PanelFold,
+  Segmented,
+  Stepper,
+} from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -39,7 +55,8 @@ const printedChords = (print: ChordPrint): string[] => [
   `B${print.diminished}`,
 ]
 
-type Group = 'pages' | 'staves' | 'hideEmpty' | 'measures' | 'measureNumbers' | 'chords' | 'font'
+type Group =
+  'pages' | 'staves' | 'hideEmpty' | 'measures' | 'measureNumbers' | 'chords' | 'text' | 'font'
 
 const useNumber = () => {
   const locale = useLocale()
@@ -185,6 +202,25 @@ export function LayoutPanel() {
       />
     </div>
   )
+  const sizeRow = <K extends 'title' | 'credits' | 'words'>(
+    part: K,
+    choices: readonly TextStyle[K][],
+  ) => (
+    <div className="flex flex-col gap-2">
+      <span aria-hidden className="font-semibold">
+        {t(`layout.textParts.${part}`)}
+      </span>
+      <Segmented
+        label={t(`layout.textParts.${part}`)}
+        value={layout.text[part]}
+        options={choices.map((each) => ({
+          value: each,
+          label: t('layout.points', { value: number(each) }),
+        }))}
+        onChange={(chosen) => set({ text: { ...layout.text, [part]: chosen } })}
+      />
+    </div>
+  )
   const mm = (value: number) => t('layout.mm', { value: number(value) })
   const spaces = (value: number) => t('layout.spaces', { value: number(value) })
   const spacing = (value: number) =>
@@ -198,13 +234,15 @@ export function LayoutPanel() {
       <div className="pb-1">
         <div className="mx-auto w-full max-w-36">
           {score ? (
-            <ScorePage
-              score={score}
-              staves={drawn}
-              labels={labels}
-              title={meta.title}
-              page={pageSetup(draft.layout)}
-            />
+            <PageTextStyle value={layout.text}>
+              <ScorePage
+                score={score}
+                staves={drawn}
+                labels={labels}
+                title={meta.title}
+                page={pageSetup(draft.layout)}
+              />
+            </PageTextStyle>
           ) : null}
         </div>
       </div>
@@ -361,6 +399,24 @@ export function LayoutPanel() {
             {printRow('majorSeventh', MAJOR_SEVENTHS, 0)}
             {printRow('minor', MINORS, 1)}
             {printRow('diminished', DIMINISHEDS, 2)}
+          </>,
+        )}
+        {fold(
+          'text',
+          TEXT_FONT_NAMES[layout.text.font],
+          <>
+            <span aria-hidden className="font-semibold">
+              {t('layout.textFont')}
+            </span>
+            <CheckedRows
+              label={t('layout.textFont')}
+              value={layout.text.font}
+              options={TEXT_FONTS.map((each) => ({ value: each, label: TEXT_FONT_NAMES[each] }))}
+              onChange={(font) => set({ text: { ...layout.text, font } })}
+            />
+            {sizeRow('title', TITLE_SIZES)}
+            {sizeRow('credits', CREDIT_SIZES)}
+            {sizeRow('words', WORD_SIZES)}
           </>,
         )}
         {fold(
