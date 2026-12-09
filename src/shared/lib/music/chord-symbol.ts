@@ -1,7 +1,7 @@
 import { chordBass, chordSymbol, kindOfParts, type Chord, type ChordKind } from './chord'
 import { readSuffixParts } from './chord-grammar'
 import { CHORD_QUALITIES, qualitySpellings, type ChordQuality } from './chord-quality'
-import { noteName, parseNoteName, type SpelledNote } from './note'
+import { noteName, parseNoteName, pitchClassOf, type SpelledNote } from './note'
 
 export class ChordSymbolError extends Error {
   override readonly name = 'ChordSymbolError'
@@ -133,4 +133,28 @@ export function readChordLine(text: string): ChordLine {
     else unread.push(word)
   }
   return { chords, unread }
+}
+
+export const NO_CHORD_ENTRY = 'noChord'
+
+const NO_CHORD_TYPED = /^n\.?\s?c\.?$/i
+
+const AGAIN_TYPED = ['%', '/']
+
+export function readChordEntry(
+  typed: string,
+  previous: Chord | undefined,
+): Chord | typeof NO_CHORD_ENTRY | null {
+  const text = typed.trim()
+  if (NO_CHORD_TYPED.test(text)) return NO_CHORD_ENTRY
+  if (AGAIN_TYPED.includes(text)) return previous ?? null
+  if (text.startsWith('/')) {
+    const bass = parseNoteName(text.slice(1))
+    if (!previous || !bass) return null
+    const chord = { root: previous.root, quality: previous.quality }
+    return pitchClassOf(bass) === pitchClassOf(previous.root)
+      ? chord
+      : { ...chord, bass: chordBass(previous.root, previous.quality, bass) }
+  }
+  return readChordSymbol(text)
 }

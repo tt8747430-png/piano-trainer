@@ -88,7 +88,8 @@ import {
   parseNumerals,
   printedChord,
   rangeOf,
-  readChordSymbol,
+  NO_CHORD_ENTRY,
+  readChordEntry,
   rootsInCapitals,
   type Chord,
   type Numeral,
@@ -184,6 +185,11 @@ export interface ChordPlayerRoutes {
   openLine(numerals: readonly Numeral[], minor: boolean, name: string): void
   openSong(song: ChordSheetSong): void
   openChart(chart: ReadChart, name: string): void
+}
+
+function typedChord(typed: string, previous: Chord | undefined): Chord | null {
+  const entry = readChordEntry(rootsInCapitals(typed), previous)
+  return entry === NO_CHORD_ENTRY ? null : entry
 }
 
 function sheetNumerals(sheet: ChordSheet): Numeral[] | null {
@@ -343,9 +349,9 @@ export function ChordPlayer({
       ?.getBoundingClientRect()
     const aside = box && box.left + box.width / 2 < window.innerWidth / 2 ? 'end' : 'start'
     setDialog(typed === undefined ? { place, aside } : { place, aside, typed })
-    const read = typed === undefined ? null : readChordSymbol(rootsInCapitals(typed))
     const held = shown.sections[place.section]
     const now = held ? sectionChords(held)[place.index]?.chord : undefined
+    const read = typed === undefined ? null : typedChord(typed, now)
     if (read) {
       if (!now || printedChord(now) !== printedChord(read))
         inSection(place.section, (each) => setChord(each, place.index, read))
@@ -366,7 +372,7 @@ export function ChordPlayer({
   const addTo = useLatestCallback((section: number, typed?: string) => {
     const held = shown.sections[section]
     const chords = held ? sectionChords(held) : []
-    const read = typed === undefined ? null : readChordSymbol(rootsInCapitals(typed))
+    const read = typed === undefined ? null : typedChord(typed, chords.at(-1)?.chord)
     const last = read ??
       chords.at(-1)?.chord ?? {
         root: shown.key.tonic,

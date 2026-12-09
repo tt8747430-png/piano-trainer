@@ -12,7 +12,8 @@ import {
   printedNote,
   printedSymbol,
   qualitySuffix,
-  readChordSymbol,
+  NO_CHORD_ENTRY,
+  readChordEntry,
   rootsInCapitals,
   sameNote,
   spellChord,
@@ -85,7 +86,11 @@ export function ChordDialog({
   const { t } = useTranslation('practice')
   const [typed, setTyped] = useState<string | null>(started ?? null)
   const field = useRef<HTMLInputElement>(null)
-  const read = typed === null ? chord : readChordSymbol(rootsInCapitals(typed))
+  const readTyped = (text: string) => {
+    const entry = readChordEntry(rootsInCapitals(text), chord)
+    return entry === NO_CHORD_ENTRY ? null : entry
+  }
+  const read = typed === null ? chord : readTyped(typed)
   const tones = spellChord(chord.root, chord.quality)
   const bassRole =
     chord.bass === undefined
@@ -120,7 +125,7 @@ export function ChordDialog({
                 error={read ? null : t('chordPlayer.unread', { text: typed })}
                 onChange={(text) => {
                   setTyped(text)
-                  const chosen = readChordSymbol(rootsInCapitals(text))
+                  const chosen = readTyped(text)
                   if (chosen) onChord(chosen)
                 }}
                 onKeyDown={(event) => {

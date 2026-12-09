@@ -609,6 +609,20 @@ and with "The chosen notes already follow the time signature." when none carries
 7 8 9 ♮ ♯ ♭, / * − accent, staccato, tenuto. The number pad's keys clash with nothing here.
 **Built.** The number pad does exactly that beside the top row's digits; Shortcuts lists it on one line.
 
+#### Chord symbols typed as Sibelius reads them (medium) (built 2026-12-09)
+
+**Research.** Sibelius's chord-symbol entry (`piano-trainer-comparison/PIANO_TRAINER_VS_SIBELIUS.md` §429–489,
+Reference p.541): `nc` is N.C., `/` and `%` repeat the chord before, a bare `/E` keeps the chord before over a new bass;
+`halfdim`, `sus2/4`, `add13` and `omit5` are read; `dim9` and `dim11` are the diminished-seventh family (0 2 3 6 9).
+The editor read none of these, and `dim9` came out m9♭5.
+**Built.** The chord symbol field, the Chord player's chord and its typed boxes read one entry (`readChordEntry`):
+N.C. (`N.C.`, `NC`, `nc`) clears the chord at the caret, `%` and `/` write the chord before again, `/E` writes it over
+E (its root alone when E is the root). The grammar reads `halfdim` (m7♭5), `sus2sus4`, `sus24`, `sus2/4` (sus4 with
+an added 2nd, printed sus4(add2)), `add13` on a triad (printed add13, the 13th voiced above the octave), `omit5` and
+`no5` on major, minor and suspended chords (printed 7(omit5), Comit5), and `dim9`, `dim11` as C°9 and C°11 (C E♭ G♭
+B𝄫 D). Each reads back as it prints. A chord played on the keys in chord-symbol entry now stays when Space moves on:
+the field takes what the keys wrote instead of writing its old text over it.
+
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).

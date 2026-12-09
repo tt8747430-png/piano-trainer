@@ -1,10 +1,12 @@
 import { WandSparkles } from 'lucide-react'
 import { useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordSuggestions, chordWrittenAt } from '@/features/score-editor'
+import { chordAt, chordSuggestions, chordWrittenAt } from '@/features/score-editor'
 import {
   chordSymbol,
+  NO_CHORD_ENTRY,
   printedSymbol,
+  readChordEntry,
   readChordSymbol,
   rootsInCapitals,
   type Chord,
@@ -31,11 +33,12 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
 
   const write = (): boolean => {
     if (typed === shown) return true
-    if (typed === '') {
+    const previous = caret > 0 ? chordAt(draft, caret - 1) : undefined
+    const chord = typed === '' ? NO_CHORD_ENTRY : readChordEntry(rootsInCapitals(typed), previous)
+    if (chord === NO_CHORD_ENTRY) {
       if (written) dispatch({ type: 'delete' })
       return true
     }
-    const chord = readChordSymbol(rootsInCapitals(typed))
     if (!chord) return false
     dispatch({ type: 'chord', chord })
     return true
