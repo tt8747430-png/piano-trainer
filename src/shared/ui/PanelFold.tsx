@@ -6,11 +6,13 @@ import type { Fold } from './FoldSection'
 export function PanelFold({
   icon: Icon,
   title,
+  value,
   fold,
   children,
 }: {
-  icon: LucideIcon
+  icon?: LucideIcon | undefined
   title: string
+  value?: string | undefined
   fold: Fold
   children: ReactNode
 }) {
@@ -25,8 +27,15 @@ export function PanelFold({
           onClick={fold.toggle}
           className="flex h-14 w-full cursor-pointer items-center gap-3 text-left"
         >
-          <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" strokeWidth={2} />
+          {Icon ? (
+            <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" strokeWidth={2} />
+          ) : null}
           <span className="min-w-0 flex-1 truncate">{title}</span>
+          {value ? (
+            <span className="shrink-0 text-sm font-normal whitespace-nowrap text-muted-foreground tabular-nums">
+              {value}
+            </span>
+          ) : null}
           <span aria-hidden className="grid w-8 shrink-0 place-items-center text-muted-foreground">
             <ChevronDown
               className={cn(

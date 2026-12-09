@@ -20,7 +20,7 @@ import {
 import { useLocale } from '@/shared/i18n'
 import { flipped } from '@/shared/lib'
 import { singleStaff, type StaffId } from '@/shared/lib/notation'
-import { ChoiceCard, ConfirmDialog, FoldSection, Segmented, Stepper } from '@/shared/ui'
+import { CheckedRows, ConfirmDialog, PanelFold, Segmented, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -114,31 +114,6 @@ function MarginField({
   )
 }
 
-function Group({
-  group,
-  open,
-  onToggle,
-  children,
-}: {
-  group: Group
-  open: boolean
-  onToggle: () => void
-  children: ReactNode
-}) {
-  const { t } = useTranslation('editor')
-  return (
-    <FoldSection
-      title={t(`layout.groups.${group}`)}
-      level={3}
-      headingClassName="text-base font-semibold"
-      className="flex flex-col gap-3 border-b border-hairline py-3 last:border-b-0"
-      fold={{ open, toggle: onToggle }}
-    >
-      {children}
-    </FoldSection>
-  )
-}
-
 export function LayoutPanel() {
   const { t } = useTranslation(['editor', 'music'])
   const number = useNumber()
@@ -169,13 +144,24 @@ export function LayoutPanel() {
     actions.dispatch({ type: 'layout', layout: next })
   }
   const toggle = (group: Group) => setOpen((was) => flipped(was, group))
-  const fold = (group: Group, children: ReactNode) => (
-    <Group key={group} group={group} open={open.has(group)} onToggle={() => toggle(group)}>
+  const fold = (group: Group, value: string, children: ReactNode) => (
+    <PanelFold
+      key={group}
+      title={t(`layout.groups.${group}`)}
+      value={value}
+      fold={{ open: open.has(group), toggle: () => toggle(group) }}
+    >
       {children}
-    </Group>
+    </PanelFold>
   )
   const mm = (value: number) => t('layout.mm', { value: number(value) })
   const spaces = (value: number) => t('layout.spaces', { value: number(value) })
+  const spacing = (value: number) =>
+    value <= NOTE_SPACING.min + 10
+      ? t('layout.compact')
+      : value >= NOTE_SPACING.max - 10
+        ? t('layout.wide')
+        : number(value)
   return (
     <div className="flex flex-col gap-3">
       <div className="pb-1">
@@ -194,6 +180,7 @@ export function LayoutPanel() {
       <div className="flex flex-col">
         {fold(
           'pages',
+          t(`layout.pageSizes.${layout.pageSize}`),
           <>
             <Segmented
               label={t('layout.orientation')}
@@ -230,6 +217,7 @@ export function LayoutPanel() {
         )}
         {fold(
           'staves',
+          mm(layout.staffSize),
           <>
             <LayoutSlider
               label={t('layout.staffSize')}
@@ -256,9 +244,9 @@ export function LayoutPanel() {
         )}
         {fold(
           'hideEmpty',
-          <ChoiceCard
-            title={t('layout.groups.hideEmpty')}
-            info={t('layout.hideEmptyInfo')}
+          t(`layout.hideEmptyChoices.${layout.hideEmpty}`),
+          <CheckedRows
+            label={t('layout.groups.hideEmpty')}
             value={layout.hideEmpty}
             options={HIDE_EMPTY.map((each) => ({
               value: each,
@@ -269,18 +257,15 @@ export function LayoutPanel() {
         )}
         {fold(
           'measures',
+          layout.noteSpacing <= NOTE_SPACING.min + 10 || layout.noteSpacing >= NOTE_SPACING.max - 10
+            ? spacing(layout.noteSpacing)
+            : t('layout.normal'),
           <>
             <LayoutSlider
               label={t('layout.noteSpacing')}
               {...NOTE_SPACING}
               value={layout.noteSpacing}
-              shown={(value) =>
-                value <= NOTE_SPACING.min + 10
-                  ? t('layout.compact')
-                  : value >= NOTE_SPACING.max - 10
-                    ? t('layout.wide')
-                    : number(value)
-              }
+              shown={spacing}
               onChange={(noteSpacing) => set({ noteSpacing })}
             />
             <div className="flex items-center justify-between gap-3">
@@ -300,8 +285,9 @@ export function LayoutPanel() {
         )}
         {fold(
           'measureNumbers',
-          <ChoiceCard
-            title={t('layout.groups.measureNumbers')}
+          t(`layout.measureNumberChoices.${layout.measureNumbers}`),
+          <CheckedRows
+            label={t('layout.groups.measureNumbers')}
             value={layout.measureNumbers}
             options={MEASURE_NUMBERS.map((each) => ({
               value: each,
@@ -312,8 +298,9 @@ export function LayoutPanel() {
         )}
         {fold(
           'font',
-          <ChoiceCard
-            title={t('layout.groups.font')}
+          layout.font,
+          <CheckedRows
+            label={t('layout.groups.font')}
             value={layout.font}
             options={MUSIC_FONTS.map((each) => ({ value: each, label: each }))}
             onChange={(font) => set({ font })}

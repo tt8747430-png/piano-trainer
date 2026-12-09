@@ -189,7 +189,6 @@ export const editor: LocaleResources['editor'] = {
     staffSpace: 'Расстояние между нотоносцами',
     systemSpace: 'Расстояние между системами',
     spaces: '{{value}} интерв.',
-    hideEmptyInfo: 'Нотоносцы без нот в системе не выводятся в ней, как в оркестровой партитуре.',
     hideEmptyChoices: {
       never: 'Никогда',
       afterFirst: 'После первой системы',
@@ -198,6 +197,7 @@ export const editor: LocaleResources['editor'] = {
     noteSpacing: 'Плотность нот',
     compact: 'Плотно',
     wide: 'Широко',
+    normal: 'Обычно',
     barsPerLine: 'Тактов в системе',
     auto: 'Авто',
     fewerBars: 'Меньше тактов в системе',

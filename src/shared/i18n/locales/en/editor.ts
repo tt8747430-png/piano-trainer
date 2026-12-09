@@ -187,8 +187,6 @@ export const editor = {
     staffSpace: 'Space between staves',
     systemSpace: 'Space between systems',
     spaces: '{{value}} spaces',
-    hideEmptyInfo:
-      'Staves with no notes in a system are omitted from that system, as in an orchestral score.',
     hideEmptyChoices: {
       never: 'Never',
       afterFirst: 'After the first system',
@@ -197,6 +195,7 @@ export const editor = {
     noteSpacing: 'Note spacing',
     compact: 'Compact',
     wide: 'Wide',
+    normal: 'Normal',
     barsPerLine: 'Bars per system',
     auto: 'Auto',
     fewerBars: 'Fewer bars per system',

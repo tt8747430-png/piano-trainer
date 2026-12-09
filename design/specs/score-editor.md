@@ -62,6 +62,11 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     (`CanvasScale`), and the printed signs, the staff names and the chord symbols reach 44 screen pixels
     (`useTouchTarget`), not 44 of the page's own units, which a fitted page shrank to 32; a chord still ends at the
     next chord, so none overlap.
+  - **Layout's sections as the board's `_LSEC`:** each head is the panels' one fold row (`PanelFold`: sans 600,
+    its value in soft ink at the end, ⌄), never the book serif with › beside the word; Pages A4, Staves 7 mm, Hide
+    empty staves Never, Bars Normal, Bar numbers, Music font. A choice inside is the kit's radio rows
+    (`CheckedRows`, the board's FRADIO), never a card that repeats the head's title; the ⓘ on Hide empty staves went
+    with it, as the board draws none.
   - **Recent shows once something was used:** the palette's Recent section is not drawn while it holds no key here
     (nothing used yet, or only tools of the notes while the chord symbols are chosen), and the phone row's Recently used greys at 40%, as Flat greys what cannot act now; the note-input row
     scrolls with no fade at its end, as every strip.
