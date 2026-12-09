@@ -23,7 +23,7 @@ export function PhoneBand({ label, children }: { label: string; children: ReactN
       aria-label={label}
       className="relative z-20 -mt-[env(safe-area-inset-top)] shrink-0 bg-card pt-[env(safe-area-inset-top)] bg-[linear-gradient(var(--color-border),var(--color-border))] bg-[length:calc(100%-16px)_1px] bg-[position:8px_100%] bg-no-repeat px-2 text-foreground"
     >
-      <div className="flex h-16 items-center justify-between gap-1 min-[440px]:justify-start min-[440px]:gap-6">
+      <div className="flex h-16 items-center justify-between gap-1 min-[440px]:justify-start min-[440px]:gap-6 min-[440px]:[&>[data-band-end]]:ms-auto">
         <button
           type="button"
           aria-label={t('back')}
@@ -42,10 +42,11 @@ export function PhoneBand({ label, children }: { label: string; children: ReactN
 export function PhoneBandButton({
   label,
   on,
+  end = false,
   className,
   children,
   ...props
-}: { label: string; on?: boolean; children: ReactNode } & Omit<
+}: { label: string; on?: boolean; end?: boolean; children: ReactNode } & Omit<
   ComponentProps<'button'>,
   'aria-label' | 'children'
 >) {
@@ -55,6 +56,7 @@ export function PhoneBandButton({
       aria-label={label}
       title={label}
       data-on={on ? '' : undefined}
+      data-band-end={end ? '' : undefined}
       {...props}
       className={cn(ROUND, className)}
     >

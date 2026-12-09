@@ -50,6 +50,10 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     Delete and the keys' switch leave the selection strip, which keeps the note, Record and Play from here.
   - **Phone:** the bar, then Flat's second row: the same note-input pill and Delete, Copy, Cut, Paste scroll
     sideways; Piano keys and the view switch stay at its end. The palette sheet and the keys as before.
+  - **The phone band wider than a phone, one rule** (the Chord player's ruling of 2026-11-28, made the band's own):
+    from 440 the transport follows ← 24 apart and the keys stand beside ☰ at the end (`PhoneBandButton end`), in
+    the Player, the editor and the Chord player alike; the editor's header and acts row take the bar's grid area, so
+    a phone on its side runs them the whole width, not the grid's first column.
   - **Recent shows once something was used:** the palette's Recent section is not drawn while the learner has used
     no tool, and the phone row's Recently used greys at 40%, as Flat greys what cannot act now; the note-input row
     scrolls with no fade at its end, as every strip.

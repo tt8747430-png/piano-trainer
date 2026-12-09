@@ -331,6 +331,7 @@ export function PhoneScoreBand({
         <PhoneBandButton
           label={t('common:pianoKeys')}
           on={page === 'keys' || keysShown !== 'off'}
+          end
           aria-haspopup="dialog"
           aria-expanded={page === 'keys'}
           onClick={() => open('keys', null)}

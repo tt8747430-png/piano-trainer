@@ -176,7 +176,7 @@ function EditorScreen({
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
         <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           {done ? (
-            <div className="z-20">
+            <div data-area="bar" className="z-20">
               <ScoreBar
                 lead={<EditorLead />}
                 middle={done}
@@ -189,7 +189,7 @@ function EditorScreen({
               )}
             </div>
           ) : (
-            <div className="z-20">
+            <div data-area="bar" className="z-20">
               <EditorBand
                 played={played}
                 own={own !== undefined}
