@@ -111,7 +111,7 @@ const sheetOf = (st, set) => ({ sheet: st.sheet || '', closeSheet: () => set({ s
       impOn: st.sheet === 'imp', openImp: () => S({ sheet: 'imp', imp: false }), impPick: () => { S({ imp: 'reading' }); setTimeout(() => set({ imp: 'done' }), 1600) }, impNot: !st.imp, impReading: st.imp === 'reading', impDone: st.imp === 'done',
       impMidi: st.imp === 'midi', impGo: () => { S({ imp: 'reading' }); setTimeout(() => set({ imp: 'done' }), 1600) },
       splitV: ['A3', 'A♯3', 'B3', 'C4', 'C♯4', 'D4', 'D♯4', 'E4'][st.split ?? 3], spDn: () => S({ split: Math.max(0, (st.split ?? 3) - 1) }), spUp: () => S({ split: Math.min(7, (st.split ?? 3) + 1) }),
-      qs: seg(['Auto', '1/8', '1/16', '1/8t'], st.qz ?? 'Auto', (x) => S({ qz: x })),
+      qs: seg(['Auto', '1/8', '1/16', '1/8t'], st.qz ?? 'Auto', (x) => S({ qz: x })), prs: seg(['For B♭', 'Concert pitch'], st.pr ?? 'For B♭', (x) => S({ pr: x })), impPrinted: st.imp === 'printed',
       songOn: st.sheet === 'song', openSong: () => S({ sheet: 'song' }), sname: st.sname ?? '', snamed: (e) => S({ sname: e.target.value }), sReady: !!(st.sname ?? '').trim(),
       sBg: (st.sname ?? '').trim() ? '#EDC684' : '#EEE9E2', sFg: (st.sname ?? '').trim() ? '#332921' : '#8A7F76', sDis: !(st.sname ?? '').trim(),
       staves: [['Piano', 'Two staves'], ['Melody', 'One staff'], ['Voice and piano', 'Three staves']].map(([l, b]) => { const on = (st.stv ?? 'Piano') === l; return { l, b, on, bg: on ? '#332921' : '#FEFDFB', fg: on ? '#FEFDFB' : '#332921', sub: on ? 'rgba(254,253,251,.75)' : '#6F655D', pick: () => S({ stv: l }) }; }),
@@ -124,7 +124,7 @@ const sheetOf = (st, set) => ({ sheet: st.sheet || '', closeSheet: () => set({ s
       hasQ: !!q && !bare, noQ: !q, fold: FOLD.filter(([t]) => q && t.toLowerCase().includes(q)).map(([t, n, c]) => ({ t, n, c })), anyFold: !!q && FOLD.some(([t]) => t.toLowerCase().includes(q)), someQ: !!q && list.length > 0,
       noneQ: !!q && list.length === 0 && !FOLD.some(([t]) => t.toLowerCase().includes(q)), exQ: 'Search Explore for “' + (st.q ?? '').trim() + '”',
       moreOn: st.sheet === 'more', openMore: (e) => S({ sheet: 'more', menuPos: ANCHOR(e, 200) }),
-      states: (GUEST ? [['out', 'Signed out']] : [['bare', BARE_L], ['search', 'No results'], ['midi', 'MIDI file']]).map(([k, l]) => ({ l, bg: (k === 'search' ? q === 'chopin' : k === 'midi' ? st.imp === 'midi' : demo === k) ? '#332921' : '#EEE9E2', pick: () => k === 'search' ? S({ q: q === 'chopin' ? '' : 'Chopin' }) : k === 'midi' ? S({ sheet: 'imp', imp: 'midi' }) : S({ demo: demo === k ? null : k }) })) };
+      states: (GUEST ? [['out', 'Signed out']] : [['bare', BARE_L], ['search', 'No results'], ['midi', 'MIDI file'], ['printed', 'Transposed part']]).map(([k, l]) => ({ l, bg: (k === 'search' ? q === 'chopin' : k === 'midi' || k === 'printed' ? st.imp === k : demo === k) ? '#332921' : '#EEE9E2', pick: () => k === 'search' ? S({ q: q === 'chopin' ? '' : 'Chopin' }) : k === 'midi' || k === 'printed' ? S({ sheet: 'imp', imp: k }) : S({ demo: demo === k ? null : k }) })) };
   }
 }
 
