@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · TUNING · Audio gains Tuning after Room: Concert pitch, A = 440 Hz on a stepper (415–466), as Flat's, MuseScore's and Sibelius's tuning · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1015
+
 - 2026-12-09 · NEWLAYOUT · Layout's foot gains Use for new songs beside Reset, as Dorico's Save as Default and Reset to Default · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1014
 
 - 2026-12-09 · CHORDWIN · Settings › MIDI keyboard gains Chords: Chord detection (Tight · Normal · Loose), as Sibelius's step-time chord tolerance (Reference p.336), for a hand that spreads a chord; the fixed 100 ms window is its Normal · Settings, SettingsLaptop · v1013
