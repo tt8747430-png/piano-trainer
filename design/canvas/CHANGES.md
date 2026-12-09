@@ -17,6 +17,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · STAFFTEXT · the canvas's words brought to the app's: the Player's Audio parts and a recording's Into read Upper staff and Lower staff (Both staves, Upper staff, Lower staff, Melody), as the app's staff names; the Player boards' titles drop "round 3"; a group member's ··· is "More for …" as every other More · PlayerApp, PlayerDesk, Recordings, RecordingsLaptop, Groups, GroupsLaptop · **pending**
+
 - 2026-12-09 · DRAWERS · the band's phone settings are drawers (BSHEET: grabber, centred title, no ✕ or Done), their values set in place: Playback options one card of Playback speed (− 1.0× +), Mode, Hands and Metronome as segmented rows, then Audio › opening inside it with ←; Piano keys' Piano and Labels segmented; Transpose and MIDI keyboard drawers too; the four one-value pages gone · PlayerApp, Editor, EditorDraft (the laptop boards carry the segment fields only) · v996
 
 - 2026-12-09 · FOCUSRING · every board's focus ring is the kit's one (3px #356890, 2px out), as PE_FOCUS and the app's `:focus-visible`: the base style's 2px, the folds' and the laptop window's 2px in the text's own colour gone · every board drawn from chords.py, folds.py and lapwin.py (52) · v995
