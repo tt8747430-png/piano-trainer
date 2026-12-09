@@ -84,6 +84,8 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        prints them (the house's are its file's own; Casatorie's MuseScore 2 prints)
     numbers-font: Arial                the bar numbers' and the footer's font, where the sheet's differs from the
                                        house's serif (song 16, exported from MuseScore)
+    texts-font: Arial                  the texts over and under the staves in the sheet's font, where it is not the
+                                       house's serif (song 19)
     no-page-numbers                    no page number at a page's top, as a sheet that prints none (song 18)
     unnumbered: 1                      bars printed without their number: bar 1 after a pickup, as a MuseScore 2
                                        sheet numbers every bar but the first (Casatorie); a bar after a line that
@@ -96,7 +98,11 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        staff below; the added staff hidden in the other lines and blank in their bars.
                                        Texts at those bars: `above` over the added staff, `middle` over the staff below.
                                        The lower voice's stems point down there, as a second voice's; `64-79 up
-                                       72-74,76-78`: its halves and longer point up in those bars, as printed
+                                       72-74,76-78`: its halves and longer point up in those bars, as printed;
+                                       `up-all 31-34`: every stem up in those bars (song 19)
+    split-lower: 18-26                 the lower staff printed as two in those bars (song 19: the basses on a staff of
+                                       their own under the tenors): the lower voice on a staff added below, the upper
+                                       alone above it with its stems up; a text `bottom` stands over the added staff
     solo-clef: 1 G8, 105 G             the solo staff's clef from those bars (G8: treble with the 8 below, a man's
                                        voice; G: treble; F: bass), where the sheet changes it (song 82); by default G
     drop-part: 1                       a part of the choir's file the sheet does not print (an accompaniment), left out
@@ -140,11 +146,15 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        length in whole notes) at a bar (+ where in the bar), a fermata over every
                                        voice at that point (fermata/Bass: over that voice alone), a tenuto on every
                                        voice's note there (tenuto/Bass: that voice's), a bold italic text, a
-                                       breath mark (the sheet's comma) after the note before that point (5+3/4 breath);
+                                       breath mark (the sheet's comma) after the note before that point (5+3/4 breath;
+                                       `breath upper` over the top staff alone);
                                        ` lower` after a dynamic or hairpin sets it on the second staff, beside the top's
                                        where the sheet prints it on both (`1 f, 1 f lower`: men's 35); ` lower-below`
-                                       under the second staff (men's "Sus pe boltă")
+                                       under the second staff (men's "Sus pe boltă"); ` bottom` over the lower staff's
+                                       lower voice, on the staff a `split-lower` gives it (song 19's basses, bar 25)
     hide-staff: Tenor 25-32            a voice's staff left out in those bars (an empty staff, as the sheet has it)
+    stems-up: Tenor 35-36              a voice's stems up in those bars, as the sheet prints a staff's chords on one
+                                       stem up (song 19's piano bars); `stems-down: Tenor 89, Tenor 93` down
     untie: Bass 38                     a tie the file has and the sheet does not, in that voice's bars (commas)
     slur: Alto 13+1/2 +1/8, ...        a slur the sheet prints for a voice that sings words printed elsewhere
                                        (a voice's own held syllables are slurred from its words): from a bar and
@@ -157,7 +167,7 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
     segno: 54                          the segno stands at this bar
     text: 81 above bold italic D.S.% al Coda   printed text at a bar (`8+3/8`: that far into it), above or below the
                                        top staff, `solo` over the solo staff, `lower` over the second staff or
-                                       `lower-below` under it (song 102) (% is the segno, 𝄌 the Coda's
+                                       `lower-below` under it (song 102), `bottom` over the staff `split-lower` adds (% is the segno, 𝄌 the Coda's
                                        sign, printed from the music font; Fine, % alone and D.C. or D.S. al
                                        Fine or al Coda become the marks MuseScore plays; a split bar's text stands on its
                                        first part)
@@ -315,6 +325,8 @@ def read(song_dir):
         elif key == 'bar-number-style':
             size, slant = value.split()
             spec['bar_number_style'] = (size, {'upright': '0', 'italic': '2'}[slant])
+        elif key == 'texts-font':
+            spec['texts_font'] = value.strip()
         elif key == 'numbers-font':
             spec['numbers_font'] = value.strip()
         elif key == 'footer':
@@ -365,6 +377,11 @@ def read(song_dir):
             name, _, rng = value.strip().rpartition(' ')
             a, _, b = rng.partition('-')
             spec.setdefault('hide_staff', []).append((name.strip(), int(a), int(b or a)))
+        elif key in ('stems-up', 'stems-down'):
+            for item in value.split(','):
+                name, _, rng = item.strip().rpartition(' ')
+                a, _, b = rng.partition('-')
+                spec.setdefault('stems_up', []).append((name.strip(), int(a), int(b or a), key[6:]))
         elif key == 'hide-chords':
             spec['hide_chords'] = True
         elif key == 'italic':
@@ -417,15 +434,20 @@ def read(song_dir):
             spec['texts'].append(dict(bar=int(bar), at=Fraction(at) if at else Fraction(0), place=place,
                                       bold='bold' in flags, italic='italic' in flags,
                                       text=' '.join(words[2 + len(flags):])))
+        elif key == 'split-lower':
+            a, _, b = value.strip().partition('-')
+            spec['split_lower'] = (int(a), int(b))
         elif key == 'split-staff':
             words = value.split()
             first, _, last = words[0].partition('-')
             spec['split_staff'] = (int(first), int(last))
-            if len(words) > 2 and words[1] == 'up':
-                spec['split_up'] = set()
-                for r in words[2].split(','):
+            for kind, bars in zip(words[1::2], words[2::2]):
+                # `up`: the halves and longer up in those bars (song 17); `up-all`: every stem up (song 19)
+                key_up = {'up': 'split_up', 'up-all': 'split_up_all'}[kind]
+                spec[key_up] = set()
+                for r in bars.split(','):
                     a, _, b = r.partition('-')
-                    spec['split_up'] |= set(range(int(a), int(b or a) + 1))
+                    spec[key_up] |= set(range(int(a), int(b or a) + 1))
         elif key == 'drop-text':
             spec.setdefault('texts_dropped', set()).add(value.strip())
         elif key == 'text-above':

@@ -327,7 +327,10 @@ def layout_mscx(score, spec):
     for t in spec['texts']:
         # `lower`: over the choir's second staff, where it sings alone (song 56's men's Solo, the women's staff hidden);
         # `lower-below`: under it (song 102's "Bărbații la Unis.")
-        where = {'solo': solo_bars, 'lower': lower_bars, 'lower-below': lower_bars}.get(t['place'], by_bar)
+        # `bottom`: over the lower staff's lower voice, which a `split-lower` moves to a staff of its own (song 19's
+        # "Bas")
+        where = {'solo': solo_bars, 'lower': lower_bars, 'lower-below': lower_bars,
+                 'bottom': lower_bars}.get(t['place'], by_bar)
         m, at = where[t['bar']], t['at']
         if where is by_bar:
             # a point past a split bar's first part stands on its second (men's 10: "Refren:" at 17+3/8, where the
@@ -339,9 +342,11 @@ def layout_mscx(score, spec):
         v = m.find('voice')
         st = ET.Element('StaffText')
         ET.SubElement(st, 'placement').text = {'solo': 'above', 'lower': 'above', 'lower-below': 'below',
-                                               'middle': 'above'}.get(t['place'], t['place'])
+                                               'middle': 'above', 'bottom': 'above'}.get(t['place'], t['place'])
         if t['place'] == 'middle':
             st.set('split-keep', '1')  # stays over the upper staff's lower voice when it is split (compose.split_staff)
+        if t['place'] == 'bottom':
+            st.set('split-move', '1')  # goes with the lower staff's lower voice when it is split (compose.split_staff)
         tx = ET.SubElement(st, 'text')
         inner = tx
         for flag, tag in ((t['bold'], 'b'), (t['italic'], 'i')):
@@ -759,15 +764,18 @@ def marks_mscx(score, spec, nums):
         what = mk['what']
         # `f lower`, `<3/2 lower`: the mark of the second staff, where the sheet prints it there too (men's 35);
         # `f lower-below`: under that staff (men's "Sus pe boltă": the basses' mf and second hairpin)
+        # `>7/8 bottom`: over the lower staff's lower voice, which a `split-lower` moves to a staff of its own (song
+        # 19's basses, bar 25), the mark written into that voice so it goes with it
         placing = 'above'
-        lower = what.endswith(' lower') or what.endswith(' lower-below')
+        lower = what.endswith(' lower') or what.endswith(' lower-below') or what.endswith(' bottom')
+        vi = 1 if what.endswith(' bottom') else 0
         if lower:
             placing = 'below' if what.endswith('-below') else 'above'
             what = what.rsplit(' ', 1)[0].strip()
         bars = lower_bar if lower else by_bar
         m = bars[mk['bar']]
-        v = m.find('voice')
-        target = chord_at(m, mk['at'])
+        v = m.findall('voice')[vi]
+        target = chord_at(m, mk['at'], vi)
         at_index = list(v).index(target) if target is not None else len(v)
         if what in DYNAMICS:
             d = ET.Element('Dynamic')
@@ -793,8 +801,8 @@ def marks_mscx(score, spec, nums):
                 end_bar += 1
                 em = bars[end_bar]
                 sizes = [l for _, l in chord_lengths(em, 0)]
-            ev = em.find('voice')
-            et = chord_at(em, end_at)
+            ev = em.findall('voice')[vi]
+            et = chord_at(em, end_at, vi)
             end_sp = ET.Element('Spanner', type='HairPin')
             pv = ET.SubElement(end_sp, 'prev')
             loc = ET.SubElement(pv, 'location')
@@ -851,9 +859,10 @@ def marks_mscx(score, spec, nums):
                         ET.SubElement(f, 'subtype').text = 'fermataAbove' if vi == 0 else 'fermataBelow'
                         v2.insert(idx, f)
                     break
-        elif what == 'breath':
-            # A breath mark (the sheet's comma) after the note before that point, over every staff (men's 4)
-            for st_ in staffs:
+        elif what in ('breath', 'breath upper'):
+            # A breath mark (the sheet's comma) after the note before that point, over every staff (men's 4), or over
+            # the top staff alone (`breath upper`, song 19)
+            for st_ in staffs[:1] if what.endswith('upper') else staffs:
                 for m2, n2 in zip(st_.findall('Measure'), nums):
                     if n2 != mk['bar']:
                         continue
@@ -867,8 +876,12 @@ def marks_mscx(score, spec, nums):
             st = ET.Element('StaffText')
             if any(o is not mk and (o['bar'], o['at']) == (mk['bar'], mk['at']) and o['what'] in DYNAMICS
                    for o in spec['marks']):
-                # Beside the dynamic at its note, as a sheet prints `f Marciale` (stacked above it otherwise).
+                # Beside the dynamic at its note, as a sheet prints `f Marciale` (stacked above it otherwise), and
+                # laid out before a `text:` at that note, which then stands over both (song 19, bar 49: "Trio: …"
+                # over "pp Dolcissimo")
                 ET.SubElement(st, 'offset', x='2.5', y='0')
+                while at_index and v[at_index - 1].tag in ('StaffText', 'Dynamic'):
+                    at_index -= 1
             tx = ET.SubElement(st, 'text')
             b = ET.SubElement(tx, 'b')
             i = ET.SubElement(b, 'i')
@@ -888,6 +901,26 @@ def hide_staff(score, spec, info, nums):
                     for el in list(v):
                         if el.tag in ('Chord', 'Rest'):
                             hide(el)
+
+
+def stems_up(score, spec, info, nums):
+    """A voice's stems turned up or down in those bars, as the sheet prints a staff's chords on one stem (song 19's
+    piano bars, 35-36, where the men's staff goes down by itself; bars 89 and 93, the men's chord in the tenors'
+    voice, stems down)."""
+    staffs = staves(score)
+    for name, a, b, way in spec.get('stems_up', []):
+        p = find_voice(info, name)
+        for m, n in zip(staffs[p['mstaff']].findall('Measure'), nums):
+            if not a <= n <= b:
+                continue
+            v = m.findall('voice')[voice_of(p)]
+            for ch in v.findall('Chord'):
+                for old in ch.findall('StemDirection'):
+                    ch.remove(old)
+                sd = ET.Element('StemDirection')
+                sd.text = way
+                dt = ch.find('durationType')
+                ch.insert(list(ch).index(dt) + 1, sd)
 
 
 def untie_mscx(score, spec, info, nums):

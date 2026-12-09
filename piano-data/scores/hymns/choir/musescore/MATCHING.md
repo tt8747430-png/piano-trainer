@@ -1056,3 +1056,21 @@ by hand.
   page 2, in the score and every part. `no-page-numbers` leaves them out. Compare a page's head and foot too.
 - **A title's spelling from the folder.** Song 18's sheet titles it "se-ngrijeşte" (a hyphen); the `title:` line had
   "se'ngrijeşte". The title is copied from the sheet letter by letter.
+- **Song 19's second pass.** Every page was set beside the sheet again, and each of these was found and fixed:
+  - the women's staff split in two for the trio (`split-lower`), and a hairpin over the lower staff's voice moving with
+    it: ` bottom` puts a mark in the lower staff's second voice (bars 23-25);
+  - the hummed triplets flagged (`flagged: 1-8, 35-36`), and the sheet's chord bars printed on one stem
+    (`stems-up: Tenor 35-36`, `stems-down: Tenor 89, Tenor 93`): a chord sung on one stem goes in the voice whose stem
+    it carries, the staff-mate `x:`, or its part rests (bars 89 and 93's tenors rested with the chord in the basses');
+  - courtesy accidentals the first pass left out (the altos' E♭ in bars 9, 13 and 26, the basses' G in 25: `!`), and
+    the altos' A♭ in bar 113, written A;
+  - the texts in Arial as the sheet prints them (`texts-font: Arial`), a text placed beside a dynamic at one note
+    after it (bar 49's "Dolcissimo" after pp);
+  - a `slur:` line for one voice replacing the staff-mate's own held-syllable slur from the same note (bar 120): list
+    both voices' slurs;
+  - double bars at 17, 48, 57 and 63, bar 64's bar rest in the men's short bar (`R:4`), the fermatas over the
+    sopranos alone (57, 80), breath marks over the upper staff (72, 114), the quotes around "A-min, …" and
+    "A-le-lu-ia, …", and the men's "Fe-cioa-ră … Cu can-de-la a-prin-să" (41-47) over the bass staff in italics
+    (`[Bass above italic]`);
+  - the sopranos' blank bars 49-56 (`x:`) are written in the altos' rhythm: a blank as long as the bar made the
+    Soprano part take the altos' notes there; in that rhythm the part prints rests.

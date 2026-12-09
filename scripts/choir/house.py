@@ -45,6 +45,9 @@ def values(spec=None):
     if spec.get('numbers_font'):
         # the sheet's bar numbers and footer in its own font (song 16)
         v['measureNumberFontFace'] = v['footerFontFace'] = spec['numbers_font']
+    if spec.get('texts_font'):
+        # the sheet's texts over and under the staves (voice names, "Cor mut cu A", the tempo) in its own font (song 19)
+        v['staffTextFontFace'] = spec['texts_font']
     if spec.get('no_page_numbers'):
         # a sheet that numbers no page (song 18)
         v['showHeader'] = '0'
@@ -57,10 +60,11 @@ def values(spec=None):
     if spec.get('multirests'):
         v['createMultiMeasureRests'] = '1'
         v['minEmptyMeasures'] = str(spec['multirests'])
-    if spec.get('hide_empty') or spec.get('solo') or spec.get('split_staff'):
+    if spec.get('hide_empty') or spec.get('solo') or spec.get('split_staff') or spec.get('split_lower'):
         v['hideEmptyStaves'] = '1'
         # a solo staff (or an upper staff split in two) is hidden in the first line too, where it rests (song 43)
         v['dontHideStavesInFirstSystem'] = '0' if spec.get('solo') or spec.get('split_staff') or \
+            spec.get('split_lower') or \
             spec.get('hide_empty') == 'all' else '1'
     return v
 
