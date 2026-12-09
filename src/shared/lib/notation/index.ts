@@ -1,3 +1,10 @@
+export {
+  ACCIDENTAL_RULES,
+  COURTESY_RULES,
+  type AccidentalRule,
+  type CourtesyRule,
+  respelledAccidentals,
+} from './accidentals'
 export { withClef } from './clef'
 export { drawnAs } from './drawn'
 export { notate, staffClefAt, staffOf } from './notate'

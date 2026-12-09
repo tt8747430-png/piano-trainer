@@ -15,7 +15,11 @@ import {
   type ChordPrint,
 } from '@/shared/lib/music'
 import {
+  ACCIDENTAL_RULES,
   BEAM_GROUPINGS,
+  COURTESY_RULES,
+  type AccidentalRule,
+  type CourtesyRule,
   NOTATION_STYLE,
   STAFF_NAME_FORMS,
   STAFF_NAMING,
@@ -106,6 +110,8 @@ export interface PieceLayout {
   readonly beams?: BeamGrouping
   readonly tupletNumber?: TupletNumber
   readonly tupletBracket?: TupletBracket
+  readonly accidentals?: AccidentalRule
+  readonly courtesy?: CourtesyRule
   readonly pageNumbers?: PageNumbers
   readonly chordPrint?: ChordPrint
   readonly hideEmpty?: HideEmpty
@@ -134,6 +140,8 @@ export const STANDARD_LAYOUT: FullLayout = {
   beams: NOTATION_STYLE.beams,
   tupletNumber: NOTATION_STYLE.tupletNumber,
   tupletBracket: NOTATION_STYLE.tupletBracket,
+  accidentals: NOTATION_STYLE.accidentals,
+  courtesy: NOTATION_STYLE.courtesy,
   pageNumbers: 'fromSecond',
   chordPrint: CHORD_PRINT,
   hideEmpty: 'never',
@@ -182,6 +190,8 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   keep('beams', oneOf(BEAM_GROUPINGS, saved.beams))
   keep('tupletNumber', oneOf(TUPLET_NUMBERS, saved.tupletNumber))
   keep('tupletBracket', oneOf(TUPLET_BRACKETS, saved.tupletBracket))
+  keep('accidentals', oneOf(ACCIDENTAL_RULES, saved.accidentals))
+  keep('courtesy', oneOf(COURTESY_RULES, saved.courtesy))
   keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
   if (isRecord(saved.chordPrint)) {
     const print = saved.chordPrint
@@ -228,6 +238,6 @@ export const staffScale = (layout: PieceLayout | undefined): number =>
   (layout?.staffSize ?? STAFF_MM.standard) / STAFF_MM.standard
 
 export const notationStyleOf = (layout: PieceLayout | undefined): NotationStyle => {
-  const { beams, tupletNumber, tupletBracket } = fullLayout(layout)
-  return { beams, tupletNumber, tupletBracket }
+  const { beams, tupletNumber, tupletBracket, accidentals, courtesy } = fullLayout(layout)
+  return { beams, tupletNumber, tupletBracket, accidentals, courtesy }
 }

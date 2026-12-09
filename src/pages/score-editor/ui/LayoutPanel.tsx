@@ -34,7 +34,9 @@ import {
 } from '@/shared/lib'
 import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/lib/music'
 import {
+  ACCIDENTAL_RULES,
   BEAM_GROUPINGS,
+  COURTESY_RULES,
   pageLabels,
   shortStaffName,
   singleStaff,
@@ -76,6 +78,7 @@ type Group =
   | 'measures'
   | 'beams'
   | 'tuplets'
+  | 'accidentals'
   | 'measureNumbers'
   | 'chords'
   | 'text'
@@ -472,6 +475,32 @@ export function LayoutPanel() {
                 label: t(`layout.tupletBracketChoices.${each}`),
               }))}
               onChange={(tupletBracket) => set({ tupletBracket })}
+            />
+          </>,
+        )}
+        {fold(
+          'accidentals',
+          t(`layout.accidentalRuleChoices.${layout.accidentals}`),
+          <>
+            <span>{t('layout.accidentalRule')}</span>
+            <CheckedRows
+              label={t('layout.accidentalRule')}
+              value={layout.accidentals}
+              options={ACCIDENTAL_RULES.map((each) => ({
+                value: each,
+                label: t(`layout.accidentalRuleChoices.${each}`),
+              }))}
+              onChange={(accidentals) => set({ accidentals })}
+            />
+            <span>{t('layout.courtesy')}</span>
+            <CheckedRows
+              label={t('layout.courtesy')}
+              value={layout.courtesy}
+              options={COURTESY_RULES.map((each) => ({
+                value: each,
+                label: t(`layout.courtesyChoices.${each}`),
+              }))}
+              onChange={(courtesy) => set({ courtesy })}
             />
           </>,
         )}

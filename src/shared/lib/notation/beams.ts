@@ -1,3 +1,4 @@
+import type { AccidentalRule, CourtesyRule } from './accidentals'
 import {
   beatsPerBar,
   groupTicks,
@@ -25,12 +26,16 @@ export interface NotationStyle {
   readonly beams: BeamGrouping
   readonly tupletNumber: TupletNumber
   readonly tupletBracket: TupletBracket
+  readonly accidentals: AccidentalRule
+  readonly courtesy: CourtesyRule
 }
 
 export const NOTATION_STYLE: NotationStyle = {
   beams: 'meter',
   tupletNumber: 'number',
   tupletBracket: 'auto',
+  accidentals: 'common',
+  courtesy: 'show',
 }
 
 interface BeamPlan {

@@ -755,6 +755,17 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Accidentals in Layout (built 2026-12-09)
+
+Layout holds Accidentals after Tuplets (owner, 2026-12-09: "add features from the musescore dorico flat sibelius"), as
+Dorico's Notation Options › Accidentals: Rule (Common practice · Every note, default Common practice: an accidental
+lasts to the bar's end in its octave) and Courtesy accidentals (Show · Hide, default Show, as Dorico's cautionaries: a
+note in the next bar, or in another octave of the same bar, after an altered one carries its accidental in
+parentheses, once, the bracket as the editor's Courtesy accidental key). Every note gives each note its accidental but
+a tied continuation, as Dorico's modernist rule. The song's layout holds `accidentals` and `courtesy`; the notation
+style (`NotationStyleShown`) respells the score (`respelledAccidentals`) before MEI and MusicXML are written, so the
+editor, the Player, Print and an export agree.
+
 #### Play on pass (built 2026-12-09)
 
 Barlines and repeats ends in Play on pass ▾ (owner, 2026-12-09: "add features from the musescore dorico flat

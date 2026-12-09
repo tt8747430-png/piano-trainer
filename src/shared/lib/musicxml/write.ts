@@ -36,6 +36,7 @@ import {
   beamPlan,
   type NotationStyle,
   clefIn,
+  respelledAccidentals,
   isSingleStaff,
   ticksOf,
   type Measure,
@@ -197,7 +198,8 @@ const stemsSet = (score: Score): boolean =>
     ),
   )
 
-export function scoreToMusicXml(score: Score, options: MusicXmlOptions = {}): string {
+export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): string {
+  const score = options.style ? respelledAccidentals(written, options.style) : written
   const single = score.staves.filter(isSingleStaff)
   const piano = score.staves.filter((staff) => !isSingleStaff(staff))
   const parts: Part[] = [

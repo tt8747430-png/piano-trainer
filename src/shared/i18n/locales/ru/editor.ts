@@ -197,6 +197,7 @@ export const editor: LocaleResources['editor'] = {
       measures: 'Такты',
       beams: 'Группы рёбер',
       tuplets: 'Иррациональные группы',
+      accidentals: 'Знаки альтерации',
       measureNumbers: 'Номера тактов',
       chords: 'Аккордовые символы',
       text: 'Стили текста',
@@ -262,6 +263,10 @@ export const editor: LocaleResources['editor'] = {
     tupletNumberChoices: { number: '3', ratio: '3:2', none: 'Нет' },
     tupletBracket: 'Скобка',
     tupletBracketChoices: { auto: 'Авто', always: 'Всегда', never: 'Никогда' },
+    accidentalRule: 'Правило',
+    accidentalRuleChoices: { common: 'Классическое', every: 'У каждой ноты' },
+    courtesy: 'Напоминающие знаки',
+    courtesyChoices: { show: 'Показывать', hide: 'Скрывать' },
     lastLineChoices: {
       never: 'Никогда',
       pastHalf: 'Если заполнена больше чем наполовину',

@@ -1,4 +1,11 @@
-import { fullLayout, NOTE_SPACING, pageMm, type LastLine, type PieceLayout } from '@/entities/piece'
+import {
+  fullLayout,
+  notationStyleOf,
+  NOTE_SPACING,
+  pageMm,
+  type LastLine,
+  type PieceLayout,
+} from '@/entities/piece'
 
 const STRETCH_PAST: Readonly<Record<LastLine, number>> = { never: 1, pastHalf: 0.5, always: 0 }
 import { titleScale, wordScale } from '@/shared/lib'
@@ -27,11 +34,7 @@ export function pageSetup(layout: PieceLayout | undefined): PageSetup {
     stretchLastPast: STRETCH_PAST[full.lastLine],
     pageNumbers: full.pageNumbers === 'fromSecond',
     chordPrint: full.chordPrint,
-    style: {
-      beams: full.beams,
-      tupletNumber: full.tupletNumber,
-      tupletBracket: full.tupletBracket,
-    },
+    style: notationStyleOf(layout),
     words: wordScale(full.text),
     title: titleScale(full.text),
     font: full.font,

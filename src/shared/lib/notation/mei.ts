@@ -41,6 +41,7 @@ import {
   type SingleStaff,
   type StaffId,
 } from './types'
+import { respelledAccidentals } from './accidentals'
 import { barStartOf, beamedStems, beamPlan, type NotationStyle } from './beams'
 import { ticksOf } from './values'
 
@@ -111,7 +112,8 @@ function tupletLook(style: NotationStyle | undefined): string {
   return number + bracket
 }
 
-export function scoreToMei(score: Score, options: MeiOptions = {}): string {
+export function scoreToMei(written: Score, options: MeiOptions = {}): string {
+  const score = options.style ? respelledAccidentals(written, options.style) : written
   const { title = '', timeBefore, labels = {} } = options
   const staves = (options.staves ?? score.staves).filter((staff) => score.staves.includes(staff))
   const number = (staff: StaffId) => staves.indexOf(staff) + 1

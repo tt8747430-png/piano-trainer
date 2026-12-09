@@ -205,6 +205,10 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Accidentals (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Layout holds
+  Accidentals after Tuplets: Rule (Common practice · Every note) and Courtesy accidentals (Show · Hide), as Dorico's
+  Notation Options.
+
 - **Play on pass (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Barlines and repeats
   ends in Play on pass ▾, passes 1 to 8 for the chosen notes, as Sibelius's and Dorico's Play on pass.
 

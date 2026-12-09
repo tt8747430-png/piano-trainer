@@ -77,7 +77,8 @@ export function ScoreView({
   const words = wordScale(useContext(PageTextStyle))
   const ranges = useContext(NoteRangesShown)
   const hiddenShown = useContext(HiddenMarksShown)
-  const { beams, tupletNumber, tupletBracket } = useContext(NotationStyleShown)
+  const { beams, tupletNumber, tupletBracket, accidentals, courtesy } =
+    useContext(NotationStyleShown)
   const text = usePageText()
 
   useEffect(() => {
@@ -101,7 +102,7 @@ export function ScoreView({
         fill,
         gap,
         words,
-        style: { beams, tupletNumber, tupletBracket },
+        style: { beams, tupletNumber, tupletBracket, accidentals, courtesy },
       },
       stopped.signal,
     )
@@ -128,6 +129,8 @@ export function ScoreView({
     beams,
     tupletNumber,
     tupletBracket,
+    accidentals,
+    courtesy,
   ])
 
   useEffect(() => {
