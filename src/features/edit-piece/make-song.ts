@@ -22,13 +22,19 @@ import {
 } from '@/shared/lib/music'
 
 export const VOICES = {
-  voice: { clef: 'treble', name: { en: 'Voice', ru: 'Голос' } },
-  soprano: { clef: 'treble', name: { en: 'Soprano', ru: 'Сопрано' } },
-  alto: { clef: 'treble', name: { en: 'Alto', ru: 'Альт' } },
-  tenor: { clef: 'treble-8vb', name: { en: 'Tenor', ru: 'Тенор' } },
-  baritone: { clef: 'bass', name: { en: 'Baritone', ru: 'Баритон' } },
-  bass: { clef: 'bass', name: { en: 'Bass', ru: 'Бас' } },
-} as const satisfies Record<string, { clef: Clef; name: LocalText }>
+  flute: { clef: 'treble', sung: false, name: { en: 'Flute', ru: 'Флейта' } },
+  clarinet: { clef: 'treble', sung: false, name: { en: 'Clarinet', ru: 'Кларнет' } },
+  voice: { clef: 'treble', sung: true, name: { en: 'Voice', ru: 'Голос' } },
+  soprano: { clef: 'treble', sung: true, name: { en: 'Soprano', ru: 'Сопрано' } },
+  alto: { clef: 'treble', sung: true, name: { en: 'Alto', ru: 'Альт' } },
+  tenor: { clef: 'treble-8vb', sung: true, name: { en: 'Tenor', ru: 'Тенор' } },
+  baritone: { clef: 'bass', sung: true, name: { en: 'Baritone', ru: 'Баритон' } },
+  bass: { clef: 'bass', sung: true, name: { en: 'Bass', ru: 'Бас' } },
+  guitar: { clef: 'treble-8vb', sung: false, name: { en: 'Guitar', ru: 'Гитара' } },
+  violin: { clef: 'treble', sung: false, name: { en: 'Violin', ru: 'Скрипка' } },
+  viola: { clef: 'alto', sung: false, name: { en: 'Viola', ru: 'Альт' } },
+  cello: { clef: 'bass', sung: false, name: { en: 'Cello', ru: 'Виолончель' } },
+} as const satisfies Record<string, { clef: Clef; sung: boolean; name: LocalText }>
 export type VoiceId = keyof typeof VOICES
 export const VOICE_IDS = Object.keys(VOICES).filter((key): key is VoiceId => key in VOICES)
 

@@ -88,7 +88,7 @@ export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined
     }))
     return {
       ...rowOf(singleStaff(place), name, [singleStaff(place)]),
-      glyph: kind === 'staff' ? ('staff' as const) : ('voice' as const),
+      glyph: kind !== 'staff' && VOICES[kind].sung ? ('voice' as const) : ('staff' as const),
       movable: true,
       onRename: (text: string) => actions.dispatch({ type: 'renameStaff', place, name: text }),
       actions: [

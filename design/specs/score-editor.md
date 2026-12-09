@@ -761,7 +761,12 @@ mark and other words a section's name.
 
 From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 and §3:
 
-Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `accidentals.json`, `line-styles.json`.
+`instruments-en-ru.json` (2026-12-09, owner: "check whether you removed other features with such excuses"): New
+instrument offers the board's instruments in score order, Flute, Clarinet (at concert pitch), the six voices, Guitar
+(treble 8vb), Violin, Viola (alto clef), Cello (bass clef), then Staff, each its Dorico clef and its name in en and ru;
+an instrument wears the music glyph, a voice the microphone. A staff is known by its English name, so Viola and Alto,
+both Альт in Russian, stay apart. Organ, the board's two-staff instrument, is next: it needs a second braced staff.
+Not yet taken: `accidentals.json`, `line-styles.json`.
 
 ### 3. Rejected
 

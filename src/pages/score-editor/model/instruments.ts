@@ -8,9 +8,10 @@ type ScoreInstrument = 'piano' | VoiceId | 'staff'
 
 export function voiceOf(name: StaffName | undefined): VoiceId | undefined {
   if (name === undefined) return undefined
-  const names = typeof name === 'string' ? [name] : [name.en, name.ru]
   return VOICE_IDS.find((voice) =>
-    names.some((each) => each === VOICES[voice].name.en || each === VOICES[voice].name.ru),
+    typeof name === 'string'
+      ? name === VOICES[voice].name.en || name === VOICES[voice].name.ru
+      : name.en === VOICES[voice].name.en,
   )
 }
 

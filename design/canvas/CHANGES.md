@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · INSTPICK · New instrument lists the score order: Flute, Clarinet, the six voices, Guitar, Organ, Violin, Viola, Cello, Staff, as the app's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1016
+
 - 2026-12-09 · TUNING · Audio gains Tuning after Room: Concert pitch, A = 440 Hz on a stepper (415–466), as Flat's, MuseScore's and Sibelius's tuning · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1015
 
 - 2026-12-09 · NEWLAYOUT · Layout's foot gains Use for new songs beside Reset, as Dorico's Save as Default and Reset to Default · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1014
