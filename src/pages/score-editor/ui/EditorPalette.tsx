@@ -51,6 +51,7 @@ import {
 } from './NoteKeys'
 import { PaletteFormContext, PaletteTipSide, RecentTools, ToolbarHere } from './palette-form'
 import { NamesKey } from './NamesKey'
+import { useSectionKeys } from './use-section-keys'
 import { KeyGrid, PaletteSection } from './palette-keys'
 import { ClefKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { TimePicker } from './TimePicker'
@@ -406,6 +407,7 @@ export function PaletteSheet({
   const open = docked || !folded
   const openLabel = t(open ? 'palette.close' : 'palette.open')
   const recent = open && category === 'recent'
+  useSectionKeys(() => onFold(false))
   return (
     <MotionConfig reducedMotion="user">
       <section

@@ -51,7 +51,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [ ] Every other printed thing dragged freely: the title block, chord symbols, lyrics lines, the
   pedal, octave lines, slurs' ends.
 - [x] Flat's newest release notes read (flat.io/changelog, Mar–Dec 2026; help.flat.io); what the app lacks queued below.
-- [ ] Flat, Dec 7: keys that open the palette's sections (⌃3 articulations, ⌃4 ornaments, ⌃5 dynamics), one per section.
+- [x] Flat, Dec 7: keys that open the palette's sections (⌃3 articulations, ⌃4 ornaments, ⌃5 dynamics), one per section.
 - [ ] Flat, Nov 23: Stem up and Stem down in the toolbar's pitch group (beside Flip, K).
 - [ ] Flat, Nov 3: tempo words Grave to Prestissimo on tempo marks, a Tempo section of the palette.
 - [ ] Flat, Nov 3: ties into each 1st and 2nd ending.

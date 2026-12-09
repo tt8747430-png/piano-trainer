@@ -35,6 +35,8 @@ export const editor: LocaleResources['editor'] = {
     close: 'Свернуть панель',
     categories: 'Разделы панели',
     recentlyUsed: 'Недавние',
+    sections: 'Разделы палитры',
+    showSection: 'Показать: {{name}}',
     names: 'Названия',
     showNames: 'Показать названия',
     hideNames: 'Скрыть названия',

@@ -16,6 +16,7 @@ import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/set-preference'
 import { RailActs } from '@/features/shortcuts-help'
+import { useSectionKeys } from './use-section-keys'
 import { keysSaid, modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
   Rail,
@@ -73,6 +74,7 @@ export function EditorRail({
   const keys = (...each: string[]) => keysSaid(each, mac)
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const toggle = (place: Exclude<EditorPanel, 'none'>) => onPanel(panel === place ? 'none' : place)
+  useSectionKeys(() => onPanel('notation'))
   useShortcuts(t('shortcuts.panels'), [
     {
       label: t('common:foldPanel'),

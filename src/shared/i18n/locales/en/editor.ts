@@ -33,6 +33,8 @@ export const editor = {
     close: 'Fold the palette',
     categories: 'Palette categories',
     recentlyUsed: 'Recently used',
+    sections: 'Palette sections',
+    showSection: 'Show {{name}}',
     names: 'Names',
     showNames: 'Show names',
     hideNames: 'Hide names',

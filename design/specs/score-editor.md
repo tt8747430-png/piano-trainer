@@ -418,6 +418,14 @@ swing.
 
 ### Will build
 
+#### The palette's sections by key (2026-12-09)
+
+Flat's changelog (Dec 7, 2026): Ctrl+3, Ctrl+4 and Ctrl+5 open the articulations, ornaments and dynamics sections. Here
+⌘⌥1 to ⌘⌥9 (Ctrl+Alt on Windows; ⌥ and a digit alone are the app's places) open Note, Pitch, Articulations, Ornaments,
+Dynamics, Bars, Clef, Key and Time: the Notation panel opens on a laptop, the palette sheet on a phone, the section
+unfolds, scrolls to the top and its first key takes the focus. Listed under Palette sections in Keyboard shortcuts.
+Canvas v1072; app `use-section-keys.ts`, mounted by the rail and the palette sheet, which never stand together.
+
 #### Bar marks dragged freely (2026-12-09)
 
 Owner: "and things like tempo or verse are also text that is freely movable and also other things on the score"; as
