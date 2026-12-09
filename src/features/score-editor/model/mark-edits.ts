@@ -447,7 +447,15 @@ export function toggleHidden(draft: Draft, ref: MarkRef): Draft {
   )
 }
 
-const NUDGEABLE = new Set<string>([...FIELDS, ...FERMATAS, 'hairpin', 'lv', 'breath', 'caesura'])
+const NUDGEABLE = new Set<string>([
+  ...FIELDS,
+  ...FERMATAS,
+  'hairpin',
+  'slur',
+  'lv',
+  'breath',
+  'caesura',
+])
 const FARTHEST = 40
 
 export const nudgeable = (ref: MarkRef | null): boolean => ref !== null && NUDGEABLE.has(ref.kind)

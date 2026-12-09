@@ -418,6 +418,12 @@ swing.
 
 ### Will build
 
+#### A slur dragged freely (2026-12-09)
+
+As MuseScore's and Dorico's: a chosen slur drags in both axes like a dynamic or a hairpin (`placeMark`, kept in the
+start note's `offsets.slur` and `shifts.slur`), written to MEI as the slur's `startvo`/`endvo` and `startho`/`endho`;
+Reset position returns it, Undo steps it back; its end handles still move its ends from note to note.
+
 #### How a transposing part is printed, on import (2026-12-09)
 
 Flat's changelog (Nov 13, 2026; Oct 6, 2026): transposing parts ask "How is this part printed?" on import, and a part's

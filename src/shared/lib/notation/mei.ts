@@ -328,7 +328,12 @@ function courtesy(score: Score, last: Measure, next: NextLine, staves: readonly 
 const octaveOf = (midi: number, accidental: Accidental) => Math.floor((midi - accidental) / 12) - 1
 
 interface Open {
-  slur?: { readonly id: string; readonly side: CurveSide | null }
+  slur?: {
+    readonly id: string
+    readonly side: CurveSide | null
+    readonly vo?: number
+    readonly ho?: number
+  }
   hairpin?: {
     readonly id: string
     readonly form: 'cres' | 'dim'
@@ -740,12 +745,20 @@ class Writer {
     if (!marks) return
     if (marks.slurEnd && open.slur) {
       const side = open.slur.side ? ` curvedir="${open.slur.side}"` : ''
+      const { vo, ho } = open.slur
+      const place = `${vo ? ` startvo="${vo}" endvo="${vo}"` : ''}${ho ? ` startho="${ho}" endho="${ho}"` : ''}`
       controls.push(
-        `<slur xml:id="${markId(staff, tickOfId(open.slur.id), 'slur')}" staff="${n}" startid="#${open.slur.id}" endid="#${id}"${side}/>`,
+        `<slur xml:id="${markId(staff, tickOfId(open.slur.id), 'slur')}" staff="${n}" startid="#${open.slur.id}" endid="#${id}"${side}${place}/>`,
       )
       open.slur = undefined
     }
-    if (marks.slurStart) open.slur = { id, side: marks.slurStart === true ? null : marks.slurStart }
+    if (marks.slurStart)
+      open.slur = {
+        id,
+        side: marks.slurStart === true ? null : marks.slurStart,
+        ...(marks.offsets?.slur ? { vo: marks.offsets.slur } : {}),
+        ...(marks.shifts?.slur ? { ho: marks.shifts.slur } : {}),
+      }
     if (marks.hairpin) {
       if (open.hairpin)
         controls.push(

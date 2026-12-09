@@ -116,6 +116,7 @@ owner's, typos fixed.
   (write as common in 5/4). With no note chosen, Pitch, Articulations, Ornaments, Dynamics and the tempo marks keep
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
+- **A slur dragged freely (2026-12-09):** a chosen slur drags in both axes; Reset position and Undo return it.
 - **How is it printed? (Flat's release notes, 2026-12-09):** importing a part named Clarinet in B♭ with no transposition asks For B♭ · Concert pitch.
 - **Duplicate and / (Flat's release notes, 2026-12-09):** the song's name menu has Duplicate before Share link; / opens Search.
 - **Ties into each ending (Flat's release notes, 2026-12-09):** Tie on the note before a 1st ending ties it into every ending; playback holds it each pass.
