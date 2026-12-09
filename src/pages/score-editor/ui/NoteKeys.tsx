@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowLeftRight, ArrowUp, ChevronDown } from 'lucide-react'
+import { ArrowDown, ArrowLeftRight, ArrowUp, ArrowUpDown, ChevronDown } from 'lucide-react'
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
@@ -631,6 +631,32 @@ function BeamKeys() {
   ))
 }
 
+function TransformKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const count = useEditorState((state) => spellNotes(state).length)
+  return (
+    <>
+      <PaletteKey
+        label={t('retrograde')}
+        disabled={count < 2}
+        reason={t('reason.chooseNotes')}
+        onClick={() => actions.dispatch({ type: 'retrograde' })}
+      >
+        <ArrowLeftRight aria-hidden className="size-6" />
+      </PaletteKey>
+      <PaletteKey
+        label={t('invert')}
+        disabled={count < 2}
+        reason={t('reason.chooseNotes')}
+        onClick={() => actions.dispatch({ type: 'invert' })}
+      >
+        <ArrowUpDown aria-hidden className="size-6" />
+      </PaletteKey>
+    </>
+  )
+}
+
 function BeamIcon({ joined }: { joined: boolean }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -699,6 +725,7 @@ export function PitchKeys() {
       <CrossKeys />
       <LineKeys lines={['8va', '8vb', '15ma', '15mb']} />
       <BeamKeys />
+      <TransformKeys />
     </KeyGrid>
   )
 }

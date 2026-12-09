@@ -54,6 +54,7 @@ export const editor = {
   },
   reason: {
     chooseNote: 'Select one or more notes first.',
+    chooseNotes: 'Select two or more notes first.',
     nothingToUndo: 'nothing to undo',
     nothingToRedo: 'nothing to redo',
     whileRecording: 'not while recording',
@@ -456,6 +457,8 @@ export const editor = {
   crossDown: 'Cross to lower staff',
   joinBeams: 'Join beams',
   noBeam: 'No beam',
+  retrograde: 'Retrograde',
+  invert: 'Invert',
   stepUp: 'Diatonic step up',
   stepDown: 'Diatonic step down',
   back: 'Previous note',

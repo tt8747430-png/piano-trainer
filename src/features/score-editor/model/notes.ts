@@ -1,5 +1,6 @@
 import {
   keyScale,
+  LETTERS,
   midi,
   note,
   otherSpelling,
@@ -342,6 +343,52 @@ export const stepNotes = (draft: Draft, layer: NoteLayer, where: Where, steps: n
     const moved = steppedKey(keyAt(draft, n.startTick), n.midi, steps)
     return moved === n.midi ? n : { ...n, ...spelledIn(draft, moved, n.startTick) }
   })
+
+const writtenStep = (n: DraftNote): number =>
+  (Math.floor((n.midi - n.spelled.accidental) / 12) - 1) * 7 + LETTERS.indexOf(n.spelled.letter)
+
+export function invertNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+  const taken = notesOf(draft, layer).filter(isAt(where))
+  const first = Math.min(...taken.map((n) => n.startTick))
+  const pivot = taken
+    .filter((n) => n.startTick === first)
+    .reduce<DraftNote | undefined>((low, n) => (low && low.midi <= n.midi ? low : n), undefined)
+  if (!pivot) return draft
+  const at = writtenStep(pivot)
+  return changeAt(draft, layer, where, (n) => {
+    const moved = steppedKey(keyAt(draft, n.startTick), pivot.midi, at - writtenStep(n))
+    return moved === n.midi ? n : { ...n, ...spelledIn(draft, moved, n.startTick) }
+  })
+}
+
+const reversedSlur = (n: DraftNote): DraftNote => {
+  const { slurStart, slurEnd, ...rest } = n.marks ?? {}
+  const marks = {
+    ...rest,
+    ...(slurEnd ? { slurStart: true as const } : {}),
+    ...(slurStart ? { slurEnd: true as const } : {}),
+  }
+  const { marks: _old, ...plain } = n
+  return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+}
+
+export function retrogradeNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = notes.filter(isAt(where))
+  if (taken.length < 2) return draft
+  const start = Math.min(...taken.map((n) => n.startTick))
+  const end = Math.max(...taken.map((n) => n.startTick + n.durationTicks))
+  const chosen = new Set(taken)
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) =>
+      chosen.has(n)
+        ? reversedSlur({ ...n, startTick: start + end - (n.startTick + n.durationTicks) })
+        : n,
+    ),
+  )
+}
 
 export function backFrom(draft: Draft, layer: NoteLayer, at: Tick): Tick | null {
   if (notesAt(draft, layer, at).length > 0) return at

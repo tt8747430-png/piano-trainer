@@ -49,6 +49,8 @@ import {
   setFingers,
   shiftNotes,
   stepNotes,
+  invertNotes,
+  retrogradeNotes,
   steppedKey,
   tieNotes,
   tieOn,
@@ -598,6 +600,20 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, beamNotes(draft, layer, spellSpan(state), action.beam), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'invert':
+      return layer === 'chords'
+        ? state
+        : commit(state, invertNotes(draft, layer, spellSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'retrograde':
+      return layer === 'chords'
+        ? state
+        : commit(state, retrogradeNotes(draft, layer, spellSpan(state)), {
             struck: null,
             selection: state.selection,
           })

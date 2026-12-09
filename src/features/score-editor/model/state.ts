@@ -202,6 +202,8 @@ export type EditorAction =
   | { readonly type: 'tie' }
   | { readonly type: 'interval'; readonly steps: number }
   | { readonly type: 'beam'; readonly beam: BeamMark }
+  | { readonly type: 'invert' }
+  | { readonly type: 'retrograde' }
   | { readonly type: 'chord'; readonly chord: Chord }
   | { readonly type: 'take'; readonly parts: readonly TakePart[] }
   | { readonly type: 'bars'; readonly edit: BarEdit }

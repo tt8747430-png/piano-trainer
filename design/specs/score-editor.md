@@ -593,6 +593,15 @@ while every chosen note carries it. Join beams beams each chosen note to the one
 No beam flags the chosen notes alone; a second press takes either off. A note keeps it as the mark `beam` or
 `nobeam`; the engraving, MEI and MusicXML follow one `beamPlan`.
 
+#### Retrograde and Invert (medium) (built 2026-12-09)
+
+**Research.** Dorico's Write › Transform holds Retrograde and Invert (`PIANO_TRAINER_VS_DORICO.md` §4 Pitch, M12);
+MuseScore's Tools › Retrograde; Sibelius's Arrange plug-ins. The editor had neither.
+**Built.** Pitch and representation ends with Retrograde (⇆) and Invert (⇅), greyed until two or more notes are
+chosen ("Select two or more notes first."). Retrograde plays the chosen notes backwards in the span they fill, each
+keeping its value, a slur turned with them; Invert mirrors each note's written step about the lowest note at the first
+chosen beat, in the key at that note, so E D C over E reads E F G.
+
 ## Decided against
 
 From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 and §3:

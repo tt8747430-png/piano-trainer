@@ -17,6 +17,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · TRANSFORM · Pitch and representation gains Retrograde (⇆) and Invert (⇅) after the beam tools, as Dorico's Write › Transform and MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-09 · BARSKEYS · the palette's Bars as the app's: Add bar before, Add bar after, Delete bars, System break, New section (§), then Tempo and the barlines; Text's Rehearsal mark gone, a section's name being the rehearsal mark (spec, item 15) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1005
 
 - 2026-12-09 · BEAMS · Pitch and representation gains Join beams (♫) and No beam (♪) after the cross-staff tools, as Flat's Force beaming and Force unbeaming in the same section (`FLAT_SETTINGS_TOOLS_FLOWS.md` §187) and MuseScore's beam properties; the palette's names brought to the app's (Sixteenth note, Ottava alta (8va), Ottava bassa (8vb), Tremolo, one stroke (8ths), Start repeat, End repeat, 1st ending); Enharmonic spelling's ♭↔♯ at 16 so it stands 7 from its tile · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1004
