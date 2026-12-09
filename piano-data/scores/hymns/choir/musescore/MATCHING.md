@@ -1085,3 +1085,14 @@ by hand.
   ("La cru-cea Lui, …", bars 9-14) in italics between the staves, under the sopranos' line; `[Bass italic]` set them
   under the bass staff. `[Bass above italic]` sets them as printed. Its bar 8 holds "griji.", "ta.", "vii." under a
   slur with no line (`griji.| _`).
+- **Song 23's second pass: pitches read a step or a third off, and ties written as holds.** Measured head by head at
+  300 dpi against each staff's own lines:
+  - the men's "Lu-mi-naţi!" in bars 3 and 7 is G3 over E♭3 (E♭7 to A♭), written F3 over D♭3; the basses' pickup in
+    bar 8 is C3–D♭3, not D♭3–E♭3; the basses' bars 9, 13 and 15 and the sopranos' and altos' bar 15 were set right
+    the same way;
+  - the sopranos' bars 17 and 21 open on E♭5 tied into the dotted eighth (written D♭5, the syllable held by `_`), bars
+    19 and 23 tie B♭4 the same way, and bar 20's sixteenth is D♭5: a tie carries the hold, so no `_` (Romanian
+    "lu-mini" is two syllables);
+  - the basses tie D♭3 in bar 11 with no slur from bar 10's "cind" (`unslurred: 10`), and print no fermata in bar 16
+    (`fermata/Soprano`, `/Alto`, `/Tenor` there);
+  - the tenors' italic block doubled the basses' words: removed; the sheet numbers no page (`no-page-numbers`).
