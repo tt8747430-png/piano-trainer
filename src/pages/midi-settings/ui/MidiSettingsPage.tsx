@@ -16,6 +16,8 @@ export function MidiSettingsPage() {
   const { t } = useTranslation(['common', 'settings'])
   const store = useSettingsStoreApi()
   const sound = useSettings((state) => selectMidi(state).sound)
+  const suspend = useSettings((state) => selectMidi(state).suspend)
+  const filterControllers = useSettings((state) => selectMidi(state).filterControllers)
   const chordWindow = useSettings((state) => selectMidi(state).chordWindow)
   const commands = useSettings((state) => selectMidi(state).commands)
   const { learning, setLearning } = useMidiLearn((command, controller) =>
@@ -28,6 +30,20 @@ export function MidiSettingsPage() {
       <MidiAccessNotice />
       <SettingsGroup title={t('keyboard')} info={t('midiSettings.devices.info')} flush>
         <MidiDeviceList />
+      </SettingsGroup>
+      <SettingsGroup title={t('midiSettings.input.label')} flush>
+        <SwitchRow
+          setting="midi.suspend"
+          label={t('midiSettings.input.suspend')}
+          checked={suspend}
+          onCheckedChange={(next) => setMidi(store, { suspend: next })}
+        />
+        <SwitchRow
+          setting="midi.filterControllers"
+          label={t('midiSettings.input.controllers')}
+          checked={filterControllers}
+          onCheckedChange={(next) => setMidi(store, { filterControllers: next })}
+        />
       </SettingsGroup>
       <SettingsGroup title={t('midiSettings.sound')} flush>
         <SwitchRow

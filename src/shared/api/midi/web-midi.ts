@@ -73,6 +73,14 @@ export function createWebMidi(
       if (!message) return
       if (message.kind === 'pedal') {
         const { kind: _kind, ...pedal } = message
+        if (choice.filterControllers) {
+          controls.emit({
+            controller: event.data?.[1] ?? 0,
+            value: pedal.down ? 127 : 0,
+            time: pedal.time,
+          })
+          return
+        }
         if (pedal.down === holding.pedals.has(pedal.pedal)) return
         if (pedal.down) holding.pedals.add(pedal.pedal)
         else holding.pedals.delete(pedal.pedal)
@@ -97,6 +105,7 @@ export function createWebMidi(
       }
       const { kind: _kind, ...note } = message
       if (note.midi < PIANO.from || note.midi > PIANO.to) return
+      if (note.on && choice.suspend && document.hidden) return
       const key = note.midi
       if (note.on) holding.keys.add(key)
       else if (!holding.keys.delete(key)) return
@@ -162,7 +171,10 @@ export function createWebMidi(
     },
     devices: () => devices,
     configure(next) {
-      if (next.device === choice.device) return
+      if (next.device === choice.device) {
+        choice = next
+        return
+      }
       for (const id of [...held.keys()]) letGo(id)
       choice = next
       if (granted && !off) report(hook(granted))

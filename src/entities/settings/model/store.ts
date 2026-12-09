@@ -89,7 +89,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 71
+export const SETTINGS_VERSION = 72
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -239,6 +239,11 @@ function midiSettings(value: unknown): MidiSettings {
     input: typeof saved.input === 'boolean' ? saved.input : DEFAULT_MIDI.input,
     device: deviceName(saved.device),
     sound: typeof saved.sound === 'boolean' ? saved.sound : DEFAULT_MIDI.sound,
+    suspend: typeof saved.suspend === 'boolean' ? saved.suspend : DEFAULT_MIDI.suspend,
+    filterControllers:
+      typeof saved.filterControllers === 'boolean'
+        ? saved.filterControllers
+        : DEFAULT_MIDI.filterControllers,
     chordWindow: isChordWindow(saved.chordWindow) ? saved.chordWindow : DEFAULT_MIDI.chordWindow,
     commands: midiCommands(saved.commands),
   }

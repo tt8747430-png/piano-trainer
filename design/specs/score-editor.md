@@ -755,6 +755,15 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### MIDI input: Suspend in the background, Filter out controllers (small) (built 2026-12-09)
+
+**Research.** Dorico's Preferences › Play › MIDI Input: Suspend MIDI input when application is in background and
+Filter out MIDI controllers, both off (`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` §1).
+
+**Built.** Settings › MIDI keyboard gains Input before Sound (canvas v1043): Suspend in the background (off) drops a
+key pressed while the app is hidden, its release still let through so nothing sticks; Filter out controllers (off)
+drops the pedals, so they neither sound nor record, while a learned command still answers its pedal (Settings 72).
+
 #### Transposing score (medium) (built 2026-12-09)
 
 **Research.** Sibelius's Transposing Score (Home › Setup) and Dorico's Concert pitch toggle; MuseScore's Concert pitch

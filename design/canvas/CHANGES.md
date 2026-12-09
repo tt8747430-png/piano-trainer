@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · MIDIINPUT · Settings › MIDI keyboard gains Input: Suspend in the background (off) and Filter out controllers (off), as Dorico's Play › MIDI Input preferences · Settings, SettingsLaptop · **pending**
 
 
 
@@ -21,6 +20,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · MIDIINPUT · Settings › MIDI keyboard gains Input: Suspend in the background (off) and Filter out controllers (off), as Dorico's Play › MIDI Input preferences · Settings, SettingsLaptop · v1043
 
 - 2026-12-09 · SELVOICE · Select's menu gains Voice 1 and Voice 2 after a hairline under Bottom note, as Sibelius's Select › Filters and Dorico's Edit › Filter · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1042
 

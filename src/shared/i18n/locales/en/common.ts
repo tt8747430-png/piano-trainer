@@ -193,6 +193,11 @@ export const common = {
       'The song’s staves over the piano play under your recording while you record. Shown where the song has them.',
   },
   midiSettings: {
+    input: {
+      label: 'Input',
+      suspend: 'Suspend in the background',
+      controllers: 'Filter out controllers',
+    },
     sound: 'Sound',
     chords: 'Chords',
     chordWindow: { label: 'Chord detection', tight: 'Tight', normal: 'Normal', loose: 'Loose' },

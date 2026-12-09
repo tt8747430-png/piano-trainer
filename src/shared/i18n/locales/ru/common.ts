@@ -197,6 +197,11 @@ export const common: LocaleResources['common'] = {
       'Нотоносцы песни над фортепиано звучат под запись, пока вы записываете. Есть, если они есть у песни.',
   },
   midiSettings: {
+    input: {
+      label: 'Ввод',
+      suspend: 'Приостанавливать в фоне',
+      controllers: 'Не принимать контроллеры',
+    },
     sound: 'Звук',
     chords: 'Аккорды',
     chordWindow: {

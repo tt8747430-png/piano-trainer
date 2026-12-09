@@ -5,11 +5,11 @@ import { useServices } from '@/shared/lib/services'
 
 export function useMidiSync(): void {
   const { audio, midi } = useServices()
-  const { device, sound } = useSettings(selectMidi)
+  const { device, sound, suspend, filterControllers } = useSettings(selectMidi)
 
   useEffect(() => {
-    midi?.configure({ device })
-  }, [midi, device])
+    midi?.configure({ device, suspend, filterControllers })
+  }, [midi, device, suspend, filterControllers])
 
   useEffect(() => midi?.onPedal((event) => audio.pedal(event.pedal, event.down)), [midi, audio])
 

@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **MIDI input (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** MIDI keyboard's
+  Input holds Suspend in the background and Filter out controllers, both off, as Dorico's MIDI Input.
+
 - **MIDI Learn (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Settings › MIDI
   keyboard › Commands learns a pedal or pad for Play or stop, Next bar, Previous bar and Undo, as Dorico's MIDI Learn,
   acting in the Player and the editor.

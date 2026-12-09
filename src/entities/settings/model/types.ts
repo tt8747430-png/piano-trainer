@@ -112,6 +112,8 @@ export interface MidiSettings {
   readonly input: boolean
   readonly device: string | null
   readonly sound: boolean
+  readonly suspend: boolean
+  readonly filterControllers: boolean
   readonly chordWindow: ChordWindow
   readonly commands: MidiCommands
 }
@@ -295,6 +297,8 @@ export const DEFAULT_MIDI: MidiSettings = {
   input: true,
   device: null,
   sound: false,
+  suspend: false,
+  filterControllers: false,
   chordWindow: 'normal',
   commands: { play: null, next: null, previous: null, undo: null },
 }
