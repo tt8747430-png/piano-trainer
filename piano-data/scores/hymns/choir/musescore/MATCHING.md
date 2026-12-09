@@ -1077,3 +1077,7 @@ by hand.
 - **Hyphens across a melisma printed as a line.** Song 20 prints "A-le-lu - - ia" with hyphens spaced under the
   slurred notes (bars 8 and 20), where the builder drew a hold line after "lu": `lu| _ _ _ -- ia` holds the syllable
   with no line and draws the hyphen across. Its sheet numbers no page (`no-page-numbers`).
+- **Letters with a comma where the sheet prints a cedilla.** Song 21's sheet prints ţ and ş (cedillas) in its title
+  and words; the file has ț and ș. Words and title (`title:`) are copied letter by letter, so the cedilla stays. Its
+  last bar prints no hold lines after "drum.", "dai.", "mea." (`|`), and the basses' slur there spans three eighths
+  (`Bass 16 +1/4`), not two.
