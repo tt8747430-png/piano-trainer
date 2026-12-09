@@ -1,5 +1,10 @@
 import { fullLayout } from '@/entities/piece'
-import { ChordPrintStyle, HiddenMarksShown, NoteRangesShown } from '@/shared/ui/score'
+import {
+  BeamGroupingStyle,
+  ChordPrintStyle,
+  HiddenMarksShown,
+  NoteRangesShown,
+} from '@/shared/ui/score'
 import { selectScoreView, useSettings } from '@/entities/settings'
 import { noteRanges } from '../model/instruments'
 import { useCallback, useMemo } from 'react'
@@ -256,46 +261,48 @@ export function EditorSheet({
     <NoteRangesShown value={ranges}>
       <HiddenMarksShown value>
         <PageTextStyle value={fullLayout(draft.layout).text}>
-          <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
-            <ScoreSheet
-              draft={draft}
-              caret={caret}
-              playhead={playhead}
-              chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
-              grace={grace}
-              layer={layer}
-              selection={chosen}
-              onPlace={onPlace}
-              onReach={onReach}
-              onDeselect={onDeselect}
-              placesOf={placesOf}
-              tapsOf={tapsOf}
-              chordNames={view.chordNames}
-              fingers={view.fingers}
-              lyrics={view.lyrics}
-              transposing={transposing}
-              edit={editPrinted}
-              view={view.layout}
-              hidden={view.hidden}
-              title={titleAt}
-              room={room}
-              covered={covered}
-              onWrite={onWrite}
-              onDrag={onDrag}
-              onLengthen={onLengthen}
-              onSpace={onSpace}
-              onChordMove={onChordMove}
-              onSyllableMove={onSyllableMove}
-              onClefMove={onClefMove}
-              onEndingStretch={onEndingStretch}
-              onSectionMove={onSectionMove}
-              onCopyTo={onCopyTo}
-              field={view.field}
-              fieldAnchor={onAnchor}
-              onField={onField}
-              marks={marks}
-            />
-          </ChordPrintStyle>
+          <BeamGroupingStyle value={fullLayout(draft.layout).beams}>
+            <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
+              <ScoreSheet
+                draft={draft}
+                caret={caret}
+                playhead={playhead}
+                chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
+                grace={grace}
+                layer={layer}
+                selection={chosen}
+                onPlace={onPlace}
+                onReach={onReach}
+                onDeselect={onDeselect}
+                placesOf={placesOf}
+                tapsOf={tapsOf}
+                chordNames={view.chordNames}
+                fingers={view.fingers}
+                lyrics={view.lyrics}
+                transposing={transposing}
+                edit={editPrinted}
+                view={view.layout}
+                hidden={view.hidden}
+                title={titleAt}
+                room={room}
+                covered={covered}
+                onWrite={onWrite}
+                onDrag={onDrag}
+                onLengthen={onLengthen}
+                onSpace={onSpace}
+                onChordMove={onChordMove}
+                onSyllableMove={onSyllableMove}
+                onClefMove={onClefMove}
+                onEndingStretch={onEndingStretch}
+                onSectionMove={onSectionMove}
+                onCopyTo={onCopyTo}
+                field={view.field}
+                fieldAnchor={onAnchor}
+                onField={onField}
+                marks={marks}
+              />
+            </ChordPrintStyle>
+          </BeamGroupingStyle>
         </PageTextStyle>
       </HiddenMarksShown>
     </NoteRangesShown>

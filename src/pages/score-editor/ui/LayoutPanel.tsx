@@ -34,6 +34,7 @@ import {
 } from '@/shared/lib'
 import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/lib/music'
 import {
+  BEAM_GROUPINGS,
   pageLabels,
   shortStaffName,
   singleStaff,
@@ -71,6 +72,7 @@ type Group =
   | 'hideEmpty'
   | 'staffNames'
   | 'measures'
+  | 'beams'
   | 'measureNumbers'
   | 'chords'
   | 'text'
@@ -430,6 +432,19 @@ export function LayoutPanel() {
               onChange={(lastLine) => set({ lastLine })}
             />
           </>,
+        )}
+        {fold(
+          'beams',
+          t(`layout.beamChoices.${layout.beams}`),
+          <CheckedRows
+            label={t('layout.groups.beams')}
+            value={layout.beams}
+            options={BEAM_GROUPINGS.map((each) => ({
+              value: each,
+              label: t(`layout.beamChoices.${each}`),
+            }))}
+            onChange={(beams) => set({ beams })}
+          />,
         )}
         {fold(
           'measureNumbers',

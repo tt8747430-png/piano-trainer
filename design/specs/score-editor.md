@@ -755,6 +755,18 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Beam groups (small) (built 2026-12-09)
+
+**Research.** Dorico's Notation Options › Beam Grouping sets, per meter, whether eighth notes beam across the half bar
+or by the beat; Sibelius's Notations › Beam and Rest Groups does the same per time signature
+(`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` R3 and M8: "beam grouping per meter … method-book styles
+vary"). The app beamed by the meter alone: half bars in 4/4, the whole bar in 3/4, dotted quarters in 6/8.
+
+**Built.** Layout holds Beam groups after Bars (Standard · Each beat, default Standard), the song's own like its chord
+symbols and text styles (`beams` in the layout). Each beat beams eighths beat by beat in simple meters (a dotted
+quarter in compound ones, as Standard already does); the Player, the editor, the Layout preview, every print and the
+MusicXML export follow it, and Join beams and Regroup rhythms in the editor reckon by it.
+
 #### Hide (built 2026-12-09)
 
 **Research.** Sibelius's Edit › Hide or Show (⌘⇧H) hides any object: it still plays, is drawn grey while View › Hidden

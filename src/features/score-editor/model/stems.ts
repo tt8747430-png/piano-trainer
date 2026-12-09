@@ -57,9 +57,13 @@ function beamOf(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): Dr
   const starts = [...new Set(voiced.map((n) => n.startTick))].sort((a, b) => a - b)
   const short = (tick: Tick) => lengthAt(tick) < TICKS_PER_BEAT
   const at = starts.indexOf(first.startTick)
-  const group0 = beamGroupAt(meter, first.startTick - from)
+  const grouping = draft.layout?.beams ?? 'meter'
+  const group0 = beamGroupAt(meter, first.startTick - from, grouping)
   const joins = (a: Tick, b: Tick) =>
-    a + lengthAt(a) === b && short(a) && short(b) && beamGroupAt(meter, b - from) === group0
+    a + lengthAt(a) === b &&
+    short(a) &&
+    short(b) &&
+    beamGroupAt(meter, b - from, grouping) === group0
   let left = at
   while (left > 0 && joins(starts[left - 1] ?? 0, starts[left] ?? 0)) left -= 1
   let right = at

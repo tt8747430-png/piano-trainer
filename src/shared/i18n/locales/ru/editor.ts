@@ -193,6 +193,7 @@ export const editor: LocaleResources['editor'] = {
       hideEmpty: 'Скрывать пустые нотоносцы',
       staffNames: 'Названия нотоносцев',
       measures: 'Такты',
+      beams: 'Группы рёбер',
       measureNumbers: 'Номера тактов',
       chords: 'Аккордовые символы',
       text: 'Стили текста',
@@ -253,6 +254,7 @@ export const editor: LocaleResources['editor'] = {
     wide: 'Широко',
     normal: 'Обычно',
     lastLine: 'Растягивать последнюю строку',
+    beamChoices: { meter: 'Стандартные', beat: 'По долям' },
     lastLineChoices: {
       never: 'Никогда',
       pastHalf: 'Если заполнена больше чем наполовину',

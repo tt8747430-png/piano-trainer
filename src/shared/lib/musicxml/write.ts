@@ -34,6 +34,7 @@ import {
   barStartOf,
   beamedStems,
   beamPlan,
+  type BeamGrouping,
   clefIn,
   isSingleStaff,
   ticksOf,
@@ -58,6 +59,7 @@ export interface MusicXmlOptions {
   readonly pianoHidden?: boolean
   readonly headings?: readonly { readonly measure: number; readonly text: string }[]
   readonly lineStarts?: readonly number[]
+  readonly beams?: BeamGrouping
   readonly appData?: string
   readonly software?: string
   readonly page?: {
@@ -566,6 +568,7 @@ class PartWriter {
       this.score.meter,
       measure.time,
       barStartOf(measure, this.score.meter),
+      this.options.beams,
     )
     const beamOf = (index: number) => {
       const beam = beams.find((group) => group.includes(index))

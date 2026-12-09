@@ -57,6 +57,7 @@ export function musicXmlOf(music: PieceMusic, names: SongFileNames): string {
     staffNames: names.staffNames,
     pianoName: names.piano,
     pianoHidden: draft.leadSheet,
+    beams: fullLayout(music.layout).beams,
     headings: (draft.sections.length < 2 ? [] : draft.sections)
       .map((_, section) => ({
         measure: firstBar(section),

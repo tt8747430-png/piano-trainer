@@ -41,7 +41,7 @@ import {
   type SingleStaff,
   type StaffId,
 } from './types'
-import { barStartOf, beamedStems, beamPlan } from './beams'
+import { barStartOf, beamedStems, beamPlan, type BeamGrouping } from './beams'
 import { ticksOf } from './values'
 
 const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
@@ -82,6 +82,7 @@ interface MeiOptions {
   readonly labels?: StaffLabels | undefined
   readonly systemBars?: number | undefined
   readonly chordPrint?: ChordPrint | undefined
+  readonly beams?: BeamGrouping | undefined
 }
 
 export interface PrintedName {
@@ -493,6 +494,7 @@ class Writer {
       this.score.meter,
       measure.time,
       barStartOf(measure, this.score.meter),
+      this.options.beams,
     )
     const opens = (groups: readonly (readonly number[])[], index: number) =>
       groups.some((group) => group[0] === index)

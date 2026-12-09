@@ -14,14 +14,18 @@ import {
 import type { ScoreEvent } from './types'
 import { ticksOf } from './values'
 
+export const BEAM_GROUPINGS = ['meter', 'beat'] as const
+export type BeamGrouping = (typeof BEAM_GROUPINGS)[number]
+
 interface BeamPlan {
   readonly beams: readonly (readonly number[])[]
   readonly tuplets: readonly (readonly number[])[]
 }
 
-function eighthsGroups(time: TimeSignature, meter: Meter): Tick[] {
+function eighthsGroups(time: TimeSignature, meter: Meter, grouping: BeamGrouping): Tick[] {
   const own = meterOf(time.count, time.unit)
   if (!own || isCompound(meter) !== isCompound(own)) return [TICKS_PER_BEAT]
+  if (grouping === 'beat') return time.unit === 4 ? [TICKS_PER_BEAT] : meterBeats(own)
   if (time.unit === 4 && time.count === 4) return [2 * TICKS_PER_BEAT]
   if (time.unit === 4 && time.count === 3) return [3 * TICKS_PER_BEAT]
   if (time.unit === 4 && time.count <= 2) return [TICKS_PER_BEAT]
@@ -61,6 +65,7 @@ export function beamPlan(
   meter: Meter,
   time: TimeSignature,
   barStart: Tick,
+  grouping: BeamGrouping = 'meter',
 ): BeamPlan {
   const at = (index: number) => (events[index]?.tick ?? 0) - barStart
   const beatOf = (index: number) => Math.floor(at(index) / TICKS_PER_BEAT)
@@ -83,7 +88,7 @@ export function beamPlan(
     ),
   )
 
-  const groups = eighthsGroups(time, meter)
+  const groups = eighthsGroups(time, meter, grouping)
   const plain = indices.filter(
     (index) => beamable(events[index]) && events[index]?.tupletAt === undefined,
   )
@@ -117,8 +122,8 @@ export function beamPlan(
   }
 }
 
-export const beamGroupAt = (meter: Meter, tick: Tick): number =>
-  groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter), meter), tick)
+export const beamGroupAt = (meter: Meter, tick: Tick, grouping: BeamGrouping = 'meter'): number =>
+  groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter), meter, grouping), tick)
 
 export function beamedStems(
   events: readonly ScoreEvent[],

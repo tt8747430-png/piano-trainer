@@ -37,7 +37,14 @@ export {
   type PrintedName,
   type StaffLabels,
 } from './mei'
-export { barStartOf, beamedStems, beamGroupAt, beamPlan } from './beams'
+export {
+  barStartOf,
+  BEAM_GROUPINGS,
+  beamedStems,
+  beamGroupAt,
+  beamPlan,
+  type BeamGrouping,
+} from './beams'
 export { barRange, beatGrid, snapRange, type BeatMark, type TickRange } from './beats'
 export { noteIds, notePlace } from './note-ids'
 export { annotate, type ScoreAnnotation } from './annotate'

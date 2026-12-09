@@ -27,6 +27,7 @@ export function pageSetup(layout: PieceLayout | undefined): PageSetup {
     stretchLastPast: STRETCH_PAST[full.lastLine],
     pageNumbers: full.pageNumbers === 'fromSecond',
     chordPrint: full.chordPrint,
+    beams: full.beams,
     words: wordScale(full.text),
     title: titleScale(full.text),
     font: full.font,

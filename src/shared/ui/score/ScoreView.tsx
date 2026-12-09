@@ -14,6 +14,7 @@ import { chosenParts } from './verovio/svg-chosen'
 import { markRanges } from './verovio/svg-range'
 import { NoteRangesShown } from './note-ranges'
 import { HiddenMarksShown, markHidden } from './hidden-marks'
+import { BeamGroupingStyle } from './beam-grouping'
 import './score.css'
 
 type Engraving =
@@ -76,6 +77,7 @@ export function ScoreView({
   const words = wordScale(useContext(PageTextStyle))
   const ranges = useContext(NoteRangesShown)
   const hiddenShown = useContext(HiddenMarksShown)
+  const beams = useContext(BeamGroupingStyle)
   const text = usePageText()
 
   useEffect(() => {
@@ -99,6 +101,7 @@ export function ScoreView({
         fill,
         gap,
         words,
+        beams,
       },
       stopped.signal,
     )
@@ -122,6 +125,7 @@ export function ScoreView({
     fill,
     gap,
     words,
+    beams,
   ])
 
   useEffect(() => {

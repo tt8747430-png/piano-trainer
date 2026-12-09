@@ -14,7 +14,13 @@ import {
   MINORS,
   type ChordPrint,
 } from '@/shared/lib/music'
-import { STAFF_NAME_FORMS, STAFF_NAMING, type StaffNaming } from '@/shared/lib/notation'
+import {
+  BEAM_GROUPINGS,
+  STAFF_NAME_FORMS,
+  STAFF_NAMING,
+  type BeamGrouping,
+  type StaffNaming,
+} from '@/shared/lib/notation'
 
 interface Range {
   readonly min: number
@@ -91,6 +97,7 @@ export interface PieceLayout {
   readonly barsPerLine?: number
   readonly measureNumbers?: MeasureNumbers
   readonly lastLine?: LastLine
+  readonly beams?: BeamGrouping
   readonly pageNumbers?: PageNumbers
   readonly chordPrint?: ChordPrint
   readonly hideEmpty?: HideEmpty
@@ -116,6 +123,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   barsPerLine: null,
   measureNumbers: 'system',
   lastLine: 'pastHalf',
+  beams: 'meter',
   pageNumbers: 'fromSecond',
   chordPrint: CHORD_PRINT,
   hideEmpty: 'never',
@@ -161,6 +169,7 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   if (isBarsPerLine(saved.barsPerLine)) kept.barsPerLine = saved.barsPerLine
   keep('measureNumbers', oneOf(MEASURE_NUMBERS, saved.measureNumbers))
   keep('lastLine', oneOf(LAST_LINES, saved.lastLine))
+  keep('beams', oneOf(BEAM_GROUPINGS, saved.beams))
   keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
   if (isRecord(saved.chordPrint)) {
     const print = saved.chordPrint
