@@ -25,7 +25,12 @@ export function useExportItems(): (files: ExportFiles) => MenuAction[] {
         ]
       : []),
     { key: 'midi', label: t('export.midi'), onSelect: done(midi, t('export.saidMidi')) },
-    ...(audio ? [{ key: 'audio', label: t('export.audio'), onSelect: audio }] : []),
+    ...(audio
+      ? [
+          { key: 'audio', label: t('export.audio'), onSelect: () => audio() },
+          { key: 'audioClick', label: t('export.audioClick'), onSelect: () => audio(true) },
+        ]
+      : []),
     ...(graphics
       ? GRAPHICS_FORMATS.map((format) => ({
           key: format,

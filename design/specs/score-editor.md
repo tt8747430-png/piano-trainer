@@ -418,6 +418,13 @@ swing.
 
 ### Will build
 
+#### Audio with click (2026-12-09)
+
+Flat's changelog (Oct 26, 2026): the metronome click can be included in MP3/WAV exports. Export gains Audio with click
+(.wav) after Audio (.wav), in the laptop's Export submenu and the phone's Export sheet alike: the same render, the
+metronome's clicks scheduled in (`exportAudio(audio, music, click)`). A second row, not a switch, as Export is a list of
+files. Canvas v1076.
+
 #### Repeats after D.C. and D.S. (2026-12-09)
 
 Flat's changelog (Nov 13, 2026): a Playback section in Audio with repeats after D.C./D.S.; Sibelius and MuseScore

@@ -19,7 +19,7 @@ export type ExportFiles = {
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
   readonly midi: () => void
   readonly midiAligned?: (() => void) | undefined
-  readonly audio?: (() => void) | undefined
+  readonly audio?: ((click?: boolean) => void) | undefined
   readonly graphics?: ((format: GraphicsFormat) => void) | undefined
 }
 
@@ -77,7 +77,14 @@ export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () =
             title: t('export.audio'),
             icon: FileAudio,
             paint: 'yellow' as const,
-            onSelect: files.audio,
+            onSelect: () => files.audio?.(),
+          },
+          {
+            key: 'audioClick',
+            title: t('export.audioClick'),
+            icon: FileAudio,
+            paint: 'yellow' as const,
+            onSelect: () => files.audio?.(true),
           },
         ]
       : []),

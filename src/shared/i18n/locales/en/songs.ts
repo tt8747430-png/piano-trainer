@@ -537,6 +537,7 @@ export const songs = {
     midi: 'MIDI',
     midiAligned: 'MIDI, time aligned',
     audio: 'Audio (.wav)',
+    audioClick: 'Audio with click (.wav)',
     makingAudio: 'Making the audio…',
     saidAudio: 'Audio saved',
     audioFailed: 'Couldn’t make the audio. Try again.',

@@ -576,6 +576,7 @@ export const songs: LocaleResources['songs'] = {
     midi: 'MIDI',
     midiAligned: 'MIDI по записи',
     audio: 'Аудио (.wav)',
+    audioClick: 'Аудио с метрономом (.wav)',
     makingAudio: 'Записываю аудио…',
     saidAudio: 'Аудио сохранено',
     audioFailed: 'Не удалось записать аудио. Попробуйте ещё раз.',

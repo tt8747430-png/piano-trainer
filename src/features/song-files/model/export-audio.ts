@@ -11,11 +11,12 @@ export type HeardMusic = Pick<PlayedMusic, 'performance' | 'title' | 'tempo'>
 export async function exportAudio(
   audio: AudioOutput,
   { performance, title, tempo }: HeardMusic,
+  click = false,
 ): Promise<boolean> {
   const { sounds, end } = schedule(performance, {
     tempo,
     hands: audibleHands('both'),
-    clicks: false,
+    clicks: click,
   })
   const rendered = await audio.bounce(sounds, end + RING_OUT_SECONDS).catch(() => null)
   if (!rendered) return false
