@@ -196,7 +196,7 @@ const words = (text: string | undefined) =>
   text ? `<rend fontweight="bold">${escape(text)}</rend> ` : ''
 
 const label = ({ text, short, placeholder }: PrintedName) =>
-  `<label><rend fontsize="small"${placeholder ? ' fontstyle="italic"' : ''}>${escape(text)}</rend></label>${
+  `${text ? `<label><rend fontsize="small"${placeholder ? ' fontstyle="italic"' : ''}>${escape(text)}</rend></label>` : ''}${
     short ? `<labelAbbr><rend fontsize="small">${escape(short)}</rend></labelAbbr>` : ''
   }`
 

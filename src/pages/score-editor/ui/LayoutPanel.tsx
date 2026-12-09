@@ -33,7 +33,13 @@ import {
   type TextStyle,
 } from '@/shared/lib'
 import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/lib/music'
-import { singleStaff, type StaffId } from '@/shared/lib/notation'
+import {
+  pageLabels,
+  shortStaffName,
+  singleStaff,
+  STAFF_NAME_FORMS,
+  type StaffId,
+} from '@/shared/lib/notation'
 import {
   CheckedRows,
   ConfirmDialog,
@@ -60,7 +66,15 @@ const printedChords = (print: ChordPrint): string[] => [
 ]
 
 type Group =
-  'pages' | 'staves' | 'hideEmpty' | 'measures' | 'measureNumbers' | 'chords' | 'text' | 'font'
+  | 'pages'
+  | 'staves'
+  | 'hideEmpty'
+  | 'staffNames'
+  | 'measures'
+  | 'measureNumbers'
+  | 'chords'
+  | 'text'
+  | 'font'
 
 const useNumber = () => {
   const locale = useLocale()
@@ -171,10 +185,11 @@ export function LayoutPanel() {
   ]
   const kept = staves.filter((staff) => !view.hidden.includes(staff))
   const drawn = kept.length > 0 ? kept : staves
-  const labels = useStaffLabels(
+  const named = useStaffLabels(
     drawn,
-    names.map((text) => (text === undefined ? undefined : { text })),
+    names.map((text) => (text === undefined ? undefined : { text, short: shortStaffName(text) })),
   )
+  const labels = useMemo(() => pageLabels(named, layout.staffNames), [named, layout.staffNames])
   const set = (change: PieceLayout & { readonly barsPerLine?: number | undefined }) => {
     const next: { -readonly [K in keyof PieceLayout]: PieceLayout[K] } = {
       ...draft.layout,
@@ -352,6 +367,31 @@ export function LayoutPanel() {
             }))}
             onChange={(hideEmpty) => set({ hideEmpty })}
           />,
+        )}
+        {fold(
+          'staffNames',
+          t('layout.staffNames.summary', {
+            first: t(`layout.staffNames.forms.${layout.staffNames.first}`),
+            later: t(`layout.staffNames.then.${layout.staffNames.later}`),
+          }),
+          <>
+            {(['first', 'later'] as const).map((system) => (
+              <div key={system} className="flex flex-col gap-2">
+                <span aria-hidden className="font-semibold">
+                  {t(`layout.staffNames.${system}`)}
+                </span>
+                <Segmented
+                  label={t(`layout.staffNames.${system}`)}
+                  value={layout.staffNames[system]}
+                  options={STAFF_NAME_FORMS.map((each) => ({
+                    value: each,
+                    label: t(`layout.staffNames.forms.${each}`),
+                  }))}
+                  onChange={(form) => set({ staffNames: { ...layout.staffNames, [system]: form } })}
+                />
+              </div>
+            ))}
+          </>,
         )}
         {fold(
           'measures',

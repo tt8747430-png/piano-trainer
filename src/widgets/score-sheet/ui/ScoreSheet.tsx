@@ -22,7 +22,7 @@ import {
   useSameWhileEqual,
   type TitlePlace,
 } from '@/shared/ui'
-import { lineLead, measureWidths, notate, shortLabels, type StaffId } from '@/shared/lib/notation'
+import { lineLead, measureWidths, lineLabels, notate, type StaffId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { labelRow, scoreHeight, useStaffLabels, versesOf } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
@@ -124,7 +124,9 @@ export function ScoreSheet({
   const verses = whole ? versesOf(whole, drawn) : 0
   const printed = usePrintedNames(useStaffNames(draft.staves))
   const labels = useStaffLabels(drawn, printed, true)
-  const laterLabels = useMemo(() => shortLabels(labels), [labels])
+  const naming = fullLayout(draft.layout).staffNames
+  const firstLabels = useMemo(() => lineLabels(labels, naming.first), [labels, naming.first])
+  const laterLabels = useMemo(() => lineLabels(labels, naming.later), [labels, naming.later])
   const layerName = useLayerName(draft.staves)
   const headings = useHeadings(draft)
   const [acrossHeight, setAcrossHeight] = useState<number>()
@@ -199,7 +201,7 @@ export function ScoreSheet({
         fingers={fingers}
         headings={headings}
         edit={edit}
-        labels={sheet.line.bars[0]?.index === 0 ? labels : laterLabels}
+        labels={sheet.line.bars[0]?.index === 0 ? firstLabels : laterLabels}
         barsInAll={barsInAll}
         staves={drawn}
         justify={!across}

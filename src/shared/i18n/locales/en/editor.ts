@@ -177,6 +177,7 @@ export const editor = {
       pages: 'Pages',
       staves: 'Staves',
       hideEmpty: 'Hide empty staves',
+      staffNames: 'Staff names',
       measures: 'Bars',
       measureNumbers: 'Bar numbers',
       chords: 'Chord symbols',
@@ -221,6 +222,13 @@ export const editor = {
     staffSpace: 'Space between staves',
     systemSpace: 'Space between systems',
     spaces: '{{value}} spaces',
+    staffNames: {
+      first: 'First system',
+      later: 'Later systems',
+      summary: '{{first}}, then {{later}}',
+      forms: { full: 'Full', short: 'Short', none: 'None' },
+      then: { full: 'full', short: 'short', none: 'none' },
+    },
     hideEmptyChoices: {
       never: 'Never',
       afterFirst: 'After the first system',

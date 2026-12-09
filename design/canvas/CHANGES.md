@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · STAFFNAMES · Layout gains Staff names after Hide empty staves: First system Full, Later systems Short, as Dorico's staff labels · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1022
+
 - 2026-12-09 · RETRO · MIDI keyboard gains Retrospective record (the history clock, ⌘⌥R) under Record, as Dorico's Play › Retrospective Record · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1021
 
 - 2026-12-09 · SHORTNAMES · the score's later systems name the piano Pno. beside its brace, the first system keeping Piano, as Dorico's and Sibelius's short names · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1020

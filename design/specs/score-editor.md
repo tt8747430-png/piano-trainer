@@ -731,6 +731,10 @@ short names or none, full and short names being separate (`sibelius/score-editin
 instrument's (Fl., Cl., V., S., A., T., Bar., B., Gtr., Vln., Vla., Vc.; Russian Фл., Кл., Гол., С., А., Т., Бар.,
 Б., Гит., Скр., Вч.); a staff the learner named themselves (Melody) keeps no short name, as before. The same on the
 page, in print and on every line of the sheet.
+Layout's Staff names (after Hide empty staves) sets both, as Dorico's Layout Options › Staves and Systems › Staff
+labels (`kFull` / `kAbbreviated` / `kNone`, `PIANO_TRAINER_VS_DORICO.md`): First system Full · Short · None (Full)
+and Later systems Full · Short · None (Short); its summary reads "Full, then short". Short prints nothing for a staff
+with no short name.
 
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 

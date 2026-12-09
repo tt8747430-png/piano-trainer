@@ -14,6 +14,7 @@ import {
   MINORS,
   type ChordPrint,
 } from '@/shared/lib/music'
+import { STAFF_NAME_FORMS, STAFF_NAMING, type StaffNaming } from '@/shared/lib/notation'
 
 interface Range {
   readonly min: number
@@ -95,6 +96,7 @@ export interface PieceLayout {
   readonly hideEmpty?: HideEmpty
   readonly font?: MusicFont
   readonly text?: TextStyle
+  readonly staffNames?: StaffNaming
 }
 
 export type FullLayout = Required<Omit<PieceLayout, 'barsPerLine'>> & {
@@ -119,6 +121,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   hideEmpty: 'never',
   font: 'Bravura',
   text: TEXT_STYLE,
+  staffNames: STAFF_NAMING,
 }
 
 function inRange(value: unknown, range: Range): number | undefined {
@@ -176,6 +179,13 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
       title: oneOf(TITLE_SIZES, text.title) ?? TEXT_STYLE.title,
       credits: oneOf(CREDIT_SIZES, text.credits) ?? TEXT_STYLE.credits,
       words: oneOf(WORD_SIZES, text.words) ?? TEXT_STYLE.words,
+    })
+  }
+  if (isRecord(saved.staffNames)) {
+    const names = saved.staffNames
+    keep('staffNames', {
+      first: oneOf(STAFF_NAME_FORMS, names.first) ?? STAFF_NAMING.first,
+      later: oneOf(STAFF_NAME_FORMS, names.later) ?? STAFF_NAMING.later,
     })
   }
   return Object.keys(kept).length > 0 ? kept : undefined

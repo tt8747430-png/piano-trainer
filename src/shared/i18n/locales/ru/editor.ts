@@ -179,6 +179,7 @@ export const editor: LocaleResources['editor'] = {
       pages: 'Страницы',
       staves: 'Нотоносцы',
       hideEmpty: 'Скрывать пустые нотоносцы',
+      staffNames: 'Названия нотоносцев',
       measures: 'Такты',
       measureNumbers: 'Номера тактов',
       chords: 'Аккордовые символы',
@@ -223,6 +224,13 @@ export const editor: LocaleResources['editor'] = {
     staffSpace: 'Расстояние между нотоносцами',
     systemSpace: 'Расстояние между системами',
     spaces: '{{value}} интерв.',
+    staffNames: {
+      first: 'Первая система',
+      later: 'Следующие системы',
+      summary: '{{first}}, затем {{later}}',
+      forms: { full: 'Полные', short: 'Краткие', none: 'Нет' },
+      then: { full: 'полные', short: 'краткие', none: 'нет' },
+    },
     hideEmptyChoices: {
       never: 'Никогда',
       afterFirst: 'После первой системы',
