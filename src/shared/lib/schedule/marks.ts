@@ -70,6 +70,17 @@ export const stressOf = (marks: NoteMarks | undefined): number =>
   (marks?.articulations?.includes('accent') ? ACCENT : 1) *
   (marks?.articulations?.includes('marcato') ? MARCATO : 1)
 
+export function heldShare(marks: NoteMarks | undefined): number {
+  const has = (articulation: NonNullable<NoteMarks['articulations']>[number]) =>
+    marks?.articulations?.includes(articulation) ?? false
+  return (
+    (has('staccato') ? 1 / 2 : 1) *
+    (has('staccatissimo') ? 1 / 4 : 1) *
+    (has('marcato') ? 0.75 : 1) *
+    (has('portato') ? 0.75 : 1)
+  )
+}
+
 export function markedSounds(
   sound: NoteSound,
   marks: NoteMarks | undefined,
@@ -80,10 +91,7 @@ export function markedSounds(
     marks.articulations?.includes(articulation) ?? false
   let { duration } = sound
   if (has('tenuto')) duration = timing.full
-  if (has('staccato')) duration /= 2
-  if (has('staccatissimo')) duration /= 4
-  if (has('marcato')) duration *= 0.75
-  if (has('portato')) duration *= 0.75
+  duration *= heldShare(marks)
   if (has('breath')) duration -= 2 * timing.thirtySecond
   if (has('caesura')) duration /= 2
   if (marks.laissezVibrer) duration = Math.max(duration, LET_RING)

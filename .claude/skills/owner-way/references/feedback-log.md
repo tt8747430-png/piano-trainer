@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **MIDI export as played (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** a MIDI file
+  keeps the score's swing and the articulations' lengths, as Sibelius's export.
+
 - **Play repeats (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** the Player's and the
   editor's Playback options hold Play repeats, on, as MuseScore's, Dorico's and Sibelius's; off, every bar plays once
   as written; on, the editor's Play follows repeats from the caret.

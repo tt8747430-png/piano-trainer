@@ -755,6 +755,16 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### MIDI export as it is played (small) (built 2026-12-09)
+
+**Research.** Sibelius exports MIDI with the performance baked in: swing, articulation lengths, fermatas
+(`sibelius/piano-trainer-comparison/PIANO_TRAINER_VS_SIBELIUS.md` F20: "Exported MIDI ignores swing and staccato"). The
+app's export carried tempo changes, fermatas, dynamics and accents, but every note at its written length and straight.
+
+**Built.** Export › MIDI file writes each note as the Player plays it: the score's swing marks move the off-beats (2:1
+for Swing eighths), and staccato, staccatissimo, marcato and portato shorten the note by the Player's own shares (half,
+a quarter, three quarters), one function for both (`heldShare` in `schedule/marks.ts`). No screen changes.
+
 #### Play repeats (small) (built 2026-12-09)
 
 **Research.** MuseScore's Play repeats toggle in the playback toolbar, Dorico's Play › Repeats and Sibelius's Play ›
