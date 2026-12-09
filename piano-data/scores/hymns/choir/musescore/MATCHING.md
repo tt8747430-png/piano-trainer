@@ -1052,3 +1052,7 @@ by hand.
 - **Two notes a first pass passed.** Song 17: the sopranos' last eighth of bar 64 is A4, and the altos hold E4 a
   dotted half in bar 75 then rest.
 
+- **A page number the sheet does not print.** Song 18's sheet numbers no page; the house printed "2" at the top of
+  page 2, in the score and every part. `no-page-numbers` leaves them out. Compare a page's head and foot too.
+- **A title's spelling from the folder.** Song 18's sheet titles it "se-ngrijeşte" (a hyphen); the `title:` line had
+  "se'ngrijeşte". The title is copied from the sheet letter by letter.

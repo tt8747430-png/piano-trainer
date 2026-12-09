@@ -45,6 +45,9 @@ def values(spec=None):
     if spec.get('numbers_font'):
         # the sheet's bar numbers and footer in its own font (song 16)
         v['measureNumberFontFace'] = v['footerFontFace'] = spec['numbers_font']
+    if spec.get('no_page_numbers'):
+        # a sheet that numbers no page (song 18)
+        v['showHeader'] = '0'
     if spec.get('footer'):
         v['showFooter'] = '1'
         for side in ('odd', 'even'):

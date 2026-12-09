@@ -84,6 +84,7 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        prints them (the house's are its file's own; Casatorie's MuseScore 2 prints)
     numbers-font: Arial                the bar numbers' and the footer's font, where the sheet's differs from the
                                        house's serif (song 16, exported from MuseScore)
+    no-page-numbers                    no page number at a page's top, as a sheet that prints none (song 18)
     unnumbered: 1                      bars printed without their number: bar 1 after a pickup, as a MuseScore 2
                                        sheet numbers every bar but the first (Casatorie); a bar after a line that
                                        starts mid-bar (`split:`), which a sheet numbering lines leaves bare (song 11)
@@ -451,6 +452,8 @@ def read(song_dir):
             spec['no_courtesy_times'] = True
         elif key == 'changes-after-repeats':
             spec['changes_after_repeats'] = True
+        elif key == 'no-page-numbers':
+            spec['no_page_numbers'] = True
         else:
             raise SystemExit(f'{path}: cannot read: {line}')
     return spec

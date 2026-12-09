@@ -1,12 +1,13 @@
 # From 018. Cineva se-ngrijește de mine.pdf (2 pages). The choir has no MuseScore file of it: every voice is written in
 # from the sheet, at the pitch it sounds, and the song is built from the template. The pickup is bar 1, as numbered.
 # The men answer "Ştiu că" (in italics) before each line of the refrain.
-title: 18 Cineva se'ngrijeşte de mine
+title: 18 Cineva se-ngrijeşte de mine
 lyricist: Petru Popovici
 composer: Geraldine Keeler
 key: Bb
 time: 6/4
 count-pickup
+no-page-numbers
 systems: 1 3 5 7 | 9 12 14 16
 repeat: 10 17
 ending: 17 1, 18 2
