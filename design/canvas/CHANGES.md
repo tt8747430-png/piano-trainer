@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · CLICKWAV · Export gains Audio with click (.wav) after Audio: the same render with the metronome's clicks in it, as Flat's metronome click in MP3/WAV exports (changelog, Oct 26, 2026) · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
+
 
 
 
