@@ -195,10 +195,7 @@ function Laid({ children }: { children: ReactNode }) {
 
 function Sections() {
   const categories = openCategories(useEditorState((state) => state.layer))
-  const used = useSettings(selectPaletteRecent).length > 0
-  return categories
-    .filter((category) => used || category !== 'recent')
-    .map((category) => <Category key={category} category={category} />)
+  return categories.map((category) => <Category key={category} category={category} />)
 }
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {

@@ -35,7 +35,11 @@ export function PaletteSection({
     <section
       aria-label={title}
       data-category={category}
-      className="flex scroll-mt-2 flex-col gap-2 pb-1"
+      className={cn(
+        'flex scroll-mt-2 flex-col gap-2 pb-1',
+        category === 'recent' &&
+          '[&:has([data-slot=key-grid]):not(:has([data-slot=key-grid]_button))]:hidden',
+      )}
     >
       {children}
     </section>
