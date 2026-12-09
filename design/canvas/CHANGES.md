@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · MIDILEARN · Settings › MIDI keyboard gains Commands: Play or stop, Next bar, Previous bar and Undo, each learned from a pedal or pad (Press a pedal or pad, then CC 67), as Dorico's MIDI key commands and MuseScore's MIDI remote control · Settings, SettingsLaptop · v1035
+
 - 2026-12-09 · ROTATE · Pitch and representation gains Rotate (⟳) after Invert, as Dorico's Write › Transform › Rotate · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1034
 
 - 2026-12-09 · FILLGAPS · Review your recording gains Fill gaps (on) before Hide raw notes, as Dorico's quantize option: each note held on to the next · Recordings, RecordingsLaptop · v1033
