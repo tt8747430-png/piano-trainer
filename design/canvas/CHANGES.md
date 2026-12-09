@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · SELVOICE · Select's menu gains Voice 1 and Voice 2 after a hairline under Bottom note, as Sibelius's Select › Filters and Dorico's Edit › Filter · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
