@@ -34,6 +34,8 @@ function usePart(part: SheetPart): readonly [boolean, (on: boolean) => void] {
       return [view.hearNotes, (hearNotes) => setScoreView(store, { hearNotes })]
     case 'hearChord':
       return [view.hearChord, (hearChord) => setScoreView(store, { hearChord })]
+    case 'hearFixed':
+      return [view.hearFixed, (hearFixed) => setScoreView(store, { hearFixed })]
   }
 }
 

@@ -276,6 +276,7 @@ export const music = {
       transposing: 'Transposing score',
       hearNotes: 'Play notes while editing',
       hearChord: 'Play the whole chord',
+      hearFixed: 'Fixed velocity',
     },
     lastStaff: 'The last staff in sight stays',
   },

@@ -39,6 +39,11 @@ const DYNAMIC_PLAY: Readonly<
   sfpp: { strike: LEVEL.ff, level: LEVEL.pp },
   pf: { strike: LEVEL.p, level: LEVEL.f },
 }
+export const dynamicLevel = (dynamic: Dynamic): number => {
+  const play = DYNAMIC_PLAY[dynamic]
+  return play.level ?? play.strike ?? 1
+}
+
 const ACCENT = 1.3
 const MARCATO = 1.4
 const OPEN_HAIRPIN = { cresc: 1.25, dim: 0.8 } as const

@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · FIXEDVEL · View › While editing gains Fixed velocity (off) after Play the whole chord, as Dorico's Audition at fixed velocity · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
@@ -22,6 +21,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · FIXEDVEL · View › While editing gains Fixed velocity (off) after Play the whole chord, as Dorico's Audition at fixed velocity · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1044
 
 - 2026-12-09 · MIDIINPUT · Settings › MIDI keyboard gains Input: Suspend in the background (off) and Filter out controllers (off), as Dorico's Play › MIDI Input preferences · Settings, SettingsLaptop · v1043
 

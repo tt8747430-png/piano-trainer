@@ -46,7 +46,7 @@ import { layerInSight, rowsInSight } from './rows-in-sight'
 import { shortcutOf } from './shortcuts'
 import { fieldOf } from './fields'
 import type { CreditsFrom } from './editor-context'
-import { heardEdit } from './heard-edit'
+import { heardEdit, heardLevel } from './heard-edit'
 import { useEditorTakes } from './use-editor-takes'
 import { useEditorStaves } from './use-editor-staves'
 import { heardSounds } from './heard-staves'
@@ -171,10 +171,12 @@ export function useScoreEditor(
     (action: EditorAction) => {
       const before = store.getState()
       store.dispatch(action)
-      const { hearNotes, hearChord } = settings.getState().scoreView
+      const { hearNotes, hearChord, hearFixed } = settings.getState().scoreView
       if (hearing.current.playing || !hearNotes) return
-      const keys = heardEdit(action, before, store.getState(), hearChord)
-      if (keys.length > 0) sound(chordSounds(keys, { arpeggio: false }))
+      const after = store.getState()
+      const keys = heardEdit(action, before, after, hearChord)
+      if (keys.length > 0)
+        sound(chordSounds(keys, { arpeggio: false, level: hearFixed ? 1 : heardLevel(after) }))
     },
     [store, sound, settings],
   )

@@ -9,6 +9,7 @@ export const SHEET_PARTS = [
   'transposing',
   'hearNotes',
   'hearChord',
+  'hearFixed',
 ] as const
 export type SheetPart = (typeof SHEET_PARTS)[number]
 
@@ -20,4 +21,8 @@ export const PRINTED_PARTS = [
 
 export const EDITING_PARTS = ['outOfRange', 'transposing'] as const satisfies readonly SheetPart[]
 
-export const HEARING_PARTS = ['hearNotes', 'hearChord'] as const satisfies readonly SheetPart[]
+export const HEARING_PARTS = [
+  'hearNotes',
+  'hearChord',
+  'hearFixed',
+] as const satisfies readonly SheetPart[]

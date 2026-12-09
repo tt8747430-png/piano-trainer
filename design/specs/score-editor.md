@@ -755,6 +755,15 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Fixed velocity while editing (small) (built 2026-12-09)
+
+**Research.** Dorico's Preferences › Play › Auditioning: Audition at fixed velocity, off
+(`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` §1).
+
+**Built.** View › While editing gains Fixed velocity (off) after Play the whole chord (canvas v1044). Off, a note
+heard while editing sounds at the dynamic in force on its staff at the caret (p softer, f louder, through the
+playback's own dynamic levels); on, every note sounds alike (Settings 73).
+
 #### MIDI input: Suspend in the background, Filter out controllers (small) (built 2026-12-09)
 
 **Research.** Dorico's Preferences › Play › MIDI Input: Suspend MIDI input when application is in background and

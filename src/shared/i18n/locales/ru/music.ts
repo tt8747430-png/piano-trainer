@@ -278,6 +278,7 @@ export const music: LocaleResources['music'] = {
       transposing: 'Транспонирующая партитура',
       hearNotes: 'Звучание нот при правке',
       hearChord: 'Звучание всего аккорда',
+      hearFixed: 'Постоянная громкость',
     },
     lastStaff: 'Последний видимый нотоносец остаётся',
   },

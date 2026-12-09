@@ -1,5 +1,6 @@
-import { notesAt, type EditorAction, type EditorState } from '@/features/score-editor'
+import { notesAt, notesOf, type EditorAction, type EditorState } from '@/features/score-editor'
 import type { Midi } from '@/shared/lib/music'
+import { dynamicLevel } from '@/shared/lib/schedule'
 
 const PITCH_EDITS = new Set<EditorAction['type']>(['step', 'shift', 'accidental', 'chordNote'])
 
@@ -15,4 +16,16 @@ export function heardEdit(
   if (after.layer === 'chords' || after.grace) return []
   if (after.chordNote !== null && !wholeChord) return [after.chordNote]
   return notesAt(after.draft, after.layer, after.caret).map((n) => n.midi)
+}
+
+export function heardLevel({ draft, layer, caret }: EditorState): number {
+  if (layer === 'chords') return 1
+  let level = 1
+  let at = -1
+  for (const n of notesOf(draft, layer))
+    if (n.marks?.dynamic && n.startTick <= caret && n.startTick >= at) {
+      level = dynamicLevel(n.marks.dynamic)
+      at = n.startTick
+    }
+  return level
 }
