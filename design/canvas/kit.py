@@ -821,10 +821,10 @@ def TRROWS(big=False):
 DRAWERBACK = lambda act: f'<button type="button" aria-label="Back" data-tip="Back" onClick="{{{{{act}}}}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{CHEV_L}</button>'
 def _DRAWERSEG(label, lst, first=False):
     line = '' if first else f'; box-shadow: inset 0 1px 0 {LINE}'
-    return (f'<div role="group" aria-label="{label}" style="display: flex; flex-direction: column; gap: 8px; padding: 12px{line}">'
+    return (f'<div role="group" aria-label="{label}" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 12px 16px{line}">'
             f'<span style="font-size: 16px">{label}</span>{SEGC(lst, fill=True)}</div>')
 def OPTSDRAWER(practice, speed):
-    step = (f'<div style="min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 12px">'
+    step = (f'<div style="min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px">'
             f'<span style="flex: 1; font-size: 16px">Playback speed</span>' + STEPPER('hdSpeedL', 'hdSlower', 'hdFaster', w=56, dis=True, less='Slower', more='Faster') + '</div>')
     segs = ((_DRAWERSEG('Mode', 'selModeOpts') + _DRAWERSEG('Hands', 'selHandsOpts')) if practice else '') + _DRAWERSEG('Metronome', 'selMetOpts')
     aud = FROWS([('Aud', 'Audio', '{{hdRoomL}}', 'hdGoAud')], fs=16)
