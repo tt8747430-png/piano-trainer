@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · NOTENAMES · Settings › General › Notes gains Note names after Middle C (C D E · Do Re Mi · C D H): how the keys and the named noteheads spell each note, as Flat's Piano Key Naming (English, Syllabic, Germanic) · Settings, SettingsLaptop · pending
+
 
 
 
