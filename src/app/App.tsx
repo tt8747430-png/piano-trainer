@@ -1,4 +1,5 @@
 import { RouterProvider } from '@tanstack/react-router'
+import { SpeedInsights } from '@vercel/speed-insights/react'
 import { ChordSheetsStoreProvider } from '@/entities/chord-sheet'
 import { DiagramInversionsStoreProvider } from '@/entities/diagram-inversion'
 import { LibraryStoreProvider } from '@/entities/library'
@@ -107,6 +108,7 @@ export function App({
                                                     <RouterProvider router={router} />
                                                     <Toaster />
                                                     <Confirmer />
+                                                    <SpeedInsights />
                                                   </ShortcutsProvider>
                                                 </ThemeProvider>
                                               </ServicesProvider>
