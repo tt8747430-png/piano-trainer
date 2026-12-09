@@ -14,12 +14,37 @@ interface Range {
   readonly standard: number
 }
 
-export const PAGE_SIZES = ['a4', 'a3', 'letter'] as const
+export const PAGE_SIZE_GROUPS = {
+  iso: ['a4', 'a3', 'a5', 'b4', 'b5', 'c4'],
+  us: ['letter', 'legal', 'tabloid', 'executive', 'folio', 'statement'],
+  music: ['band', 'concert', 'hymn', 'octavo', 'part', 'partSmall', 'quarto'],
+} as const
+export const PAGE_SIZES = [
+  ...PAGE_SIZE_GROUPS.iso,
+  ...PAGE_SIZE_GROUPS.us,
+  ...PAGE_SIZE_GROUPS.music,
+] as const
 export type PageSize = (typeof PAGE_SIZES)[number]
 const PAGE_MM: Readonly<Record<PageSize, { width: number; height: number }>> = {
   a4: { width: 210, height: 297 },
   a3: { width: 297, height: 420 },
+  a5: { width: 148, height: 210 },
+  b4: { width: 250, height: 353 },
+  b5: { width: 176, height: 250 },
+  c4: { width: 229, height: 324 },
   letter: { width: 215.9, height: 279.4 },
+  legal: { width: 215.9, height: 355.6 },
+  tabloid: { width: 279.4, height: 431.8 },
+  executive: { width: 184.2, height: 266.7 },
+  folio: { width: 215.9, height: 330.2 },
+  statement: { width: 139.7, height: 215.9 },
+  band: { width: 127, height: 177.8 },
+  concert: { width: 228.6, height: 304.8 },
+  hymn: { width: 133.4, height: 222.3 },
+  octavo: { width: 171.5, height: 266.7 },
+  part: { width: 254, height: 330.2 },
+  partSmall: { width: 241.3, height: 317.5 },
+  quarto: { width: 218.7, height: 275.5 },
 }
 export const ORIENTATIONS = ['portrait', 'landscape'] as const
 export type Orientation = (typeof ORIENTATIONS)[number]

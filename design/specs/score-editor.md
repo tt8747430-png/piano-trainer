@@ -603,6 +603,13 @@ between notes, so both already follow the meter; what a learner can set against 
 off, so they beam by the time signature again. Greyed with "Select one or more notes first." until notes are chosen,
 and with "The chosen notes already follow the time signature." when none carries a beam of its own.
 
+#### Page sizes (medium) (built 2026-12-09)
+
+**Research.** Dorico's 19 page sizes (`_shared/app-ready-data/page-sizes.json`): ISO A3, A4, A5, B4, B5, C4; US Letter,
+Legal, Tabloid, Executive, Folio, Statement; the music trade's Band, Concert, Hymn, Octavo, two Part sizes and Quarto.
+**Built.** Layout › Pages' size is a pop-up of all 19 in three groups (ISO, US, Music), as the board's Size row, in
+place of the three-way segmented row; the preview, the Page view and Print take the size chosen.
+
 #### Swing feels (medium) (built 2026-12-09)
 
 **Research.** Dorico's eleven rhythmic feels (`_shared/app-ready-data/swing-feels.json`): Light, Medium and Heavy swing
@@ -639,8 +646,7 @@ mark and other words a section's name.
 
 From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 and §3:
 
-Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `page-sizes.json` (Layout has A4 · A3 · Letter; more sizes are
-a printing feature), `accidentals.json`, `notehead-sets.json`, `line-styles.json`, `playing-techniques.json`.
+Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `accidentals.json`, `notehead-sets.json`, `line-styles.json`, `playing-techniques.json`.
 
 ### 3. Rejected
 

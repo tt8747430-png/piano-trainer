@@ -12,7 +12,7 @@ import {
   MUSIC_FONTS,
   NOTE_SPACING,
   ORIENTATIONS,
-  PAGE_SIZES,
+  PAGE_SIZE_GROUPS,
   STAFF_MM,
   STAFF_SPACE,
   SYSTEM_SPACE,
@@ -23,7 +23,7 @@ import { useLocale } from '@/shared/i18n'
 import { flipped } from '@/shared/lib'
 import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/lib/music'
 import { singleStaff, type StaffId } from '@/shared/lib/notation'
-import { CheckedRows, ConfirmDialog, PanelFold, Segmented, Stepper } from '@/shared/ui'
+import { CheckedRows, ConfirmDialog, Dropdown, PanelFold, Segmented, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -48,6 +48,8 @@ const useNumber = () => {
       value,
     )
 }
+
+const PAGE_SIZE_GROUP_IDS = ['iso', 'us', 'music'] as const
 
 function LayoutSlider({
   label,
@@ -220,12 +222,15 @@ export function LayoutPanel() {
               }))}
               onChange={(orientation) => set({ orientation })}
             />
-            <Segmented
+            <Dropdown
               label={t('layout.pageSize')}
               value={layout.pageSize}
-              options={PAGE_SIZES.map((each) => ({
-                value: each,
-                label: t(`layout.pageSizes.${each}`),
+              groups={PAGE_SIZE_GROUP_IDS.map((group) => ({
+                label: t(`layout.pageSizeGroups.${group}`),
+                options: PAGE_SIZE_GROUPS[group].map((each) => ({
+                  value: each,
+                  label: t(`layout.pageSizes.${each}`),
+                })),
               }))}
               onChange={(pageSize) => set({ pageSize })}
             />

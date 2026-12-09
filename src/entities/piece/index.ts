@@ -67,6 +67,7 @@ export {
   NOTE_SPACING,
   ORIENTATIONS,
   PAGE_SIZES,
+  PAGE_SIZE_GROUPS,
   pageMm,
   savedLayout,
   STAFF_MM,
