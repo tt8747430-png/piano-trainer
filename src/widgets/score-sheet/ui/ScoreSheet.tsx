@@ -72,6 +72,7 @@ export function ScoreSheet({
   selection,
   chordNames,
   lyrics = true,
+  transposing = false,
   fingers = false,
   edit,
   hidden = NO_STAVES,
@@ -96,6 +97,7 @@ export function ScoreSheet({
   selection: { readonly from: Tick; readonly to: Tick } | null
   chordNames: boolean
   lyrics?: boolean
+  transposing?: boolean
   fingers?: boolean
   edit: EditPrinted
   hidden?: readonly StaffId[]
@@ -112,8 +114,8 @@ export function ScoreSheet({
   const { width: deskWidth } = useElementSize(desk)
   const whole = useMemo(() => {
     const [all] = oneLine(draft)
-    return all ? notate(untimed(lineMusic(draft, all, lyrics))) : undefined
-  }, [draft, lyrics])
+    return all ? notate(untimed(lineMusic(draft, all, lyrics, transposing))) : undefined
+  }, [draft, lyrics, transposing])
   const written = useSameWhileEqual(whole?.staves ?? NO_STAVES)
   const hiding = useSameWhileEqual(hidden)
   const drawn = useMemo(() => {
@@ -169,8 +171,9 @@ export function ScoreSheet({
             ? { room: roomAcross, widths, most: PHONE_PAGE_MOST }
             : { room: roomAcross, widths },
         lyrics,
+        transposing,
       ),
-    [sheetsOf, draft, across, phonePage, roomAcross, widths, lyrics],
+    [sheetsOf, draft, across, phonePage, roomAcross, widths, lyrics, transposing],
   )
   const caretBar = caret === null ? null : barAt(draft, caret).index
   const barsInAll = barsOf(draft).length

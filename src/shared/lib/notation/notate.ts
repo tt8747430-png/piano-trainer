@@ -9,7 +9,10 @@ import {
   beatsPerBar,
   beatsToTicks,
   opensOnPickup,
+  midi,
   timeSignature,
+  transposedKey,
+  transposeNote,
   writtenOctave,
   writtenShift,
   type NoteLyrics,
@@ -298,8 +301,34 @@ function pedalIn(
   return own.length > 0 ? { pedal: own } : {}
 }
 
+function keyAt(music: TimedMusic, tick: Tick): Key {
+  let key = music.key
+  for (const bar of music.bars) {
+    if (bar.startTick > tick) break
+    if (bar.key) key = bar.key
+  }
+  return key
+}
+
+function writtenNotes(music: TimedMusic, shifts: readonly number[]): readonly TimedNote[] {
+  if (shifts.every((shift) => shift === 0)) return music.notes
+  return music.notes.map((n) => {
+    const shift = n.hand === 'staff' ? (shifts[n.staff ?? 0] ?? 0) : 0
+    if (shift === 0) return n
+    const key = keyAt(music, n.startTick)
+    return {
+      ...n,
+      midi: midi(n.midi + shift),
+      spelled: transposeNote(n.spelled, key.tonic, transposedKey(key, shift).tonic, 2),
+    }
+  })
+}
+
 export function notate(music: TimedMusic): Score {
   const single = music.staves ?? []
+  const shifts = single.map(({ transposition }) => transposition ?? 0)
+  const notes = writtenNotes(music, shifts)
+  const shiftOf = (id: StaffId) => (isSingleStaff(id) ? (shifts[staffPlace(id)] ?? 0) : 0)
   const written: readonly StaffId[] = [
     ...single.map((_, place) => singleStaff(place)),
     ...(music.piano === false ? [] : PIANO_STAVES),
@@ -323,13 +352,13 @@ export function notate(music: TimedMusic): Score {
       meter,
       key: placed.key ?? music.key,
     }
-    const chords = barChords(music.notes, bar, tiedOn, sung)
+    const chords = barChords(notes, bar, tiedOn, sung)
     const staff = (id: StaffId): ScoreVoice[] =>
       !written.includes(id)
         ? []
         : placed.blank?.includes(id)
           ? blankStaff(bar)
-          : writeStaff(chords.get(id) ?? [], bar)
+          : writeStaff(chords.get(id) ?? [], { ...bar, key: transposedKey(bar.key, shiftOf(id)) })
     const staves: StaffVoices = {
       ...Object.fromEntries(written.map((id) => [id, staff(id)])),
       treble: staff('treble'),
@@ -363,6 +392,13 @@ export function notate(music: TimedMusic): Score {
     ...(music.tempoUnit ? { tempoUnit: music.tempoUnit } : {}),
     ...(music.tempoText ? { tempoText: music.tempoText } : {}),
     staves: written,
+    ...(shifts.some((shift) => shift !== 0)
+      ? {
+          transposed: Object.fromEntries(
+            shifts.flatMap((shift, place) => (shift === 0 ? [] : [[singleStaff(place), shift]])),
+          ),
+        }
+      : {}),
     measures: drawnAs(measures),
     ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
   }

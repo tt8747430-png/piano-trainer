@@ -65,6 +65,12 @@ export function draftMusic(draft: Draft): TimedMusic {
     notes,
     chords,
     ...(draft.pedal.length > 0 ? { pedal: draft.pedal } : {}),
-    ...(draft.staves.length > 0 ? { staves: draft.staves.map(({ clef }) => ({ clef })) } : {}),
+    ...(draft.staves.length > 0
+      ? {
+          staves: draft.staves.map(({ clef, transposition }) =>
+            transposition ? { clef, transposition } : { clef },
+          ),
+        }
+      : {}),
   }
 }

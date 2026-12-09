@@ -13,12 +13,17 @@ function withStaff(draft: Draft, place: number, change: (staff: DraftStaff) => D
 export function addStaff(
   draft: Draft,
   place: number,
-  instrument: { readonly name?: StaffName; readonly clef?: Clef } = {},
+  instrument: {
+    readonly name?: StaffName
+    readonly clef?: Clef
+    readonly transposition?: number
+  } = {},
 ): Draft {
   const at = Math.max(0, Math.min(place, draft.staves.length))
   const added: DraftStaff = {
     ...(instrument.name === undefined ? {} : { name: instrument.name }),
     clef: instrument.clef ?? 'treble',
+    ...(instrument.transposition ? { transposition: instrument.transposition } : {}),
     notes: [],
   }
   const { lyricsOn } = draft

@@ -28,6 +28,8 @@ function usePart(part: SheetPart): readonly [boolean, (on: boolean) => void] {
       return [view.annotations, (annotations) => setScoreView(store, { annotations })]
     case 'outOfRange':
       return [view.outOfRange, (outOfRange) => setScoreView(store, { outOfRange })]
+    case 'transposing':
+      return [view.transposing, (transposing) => setScoreView(store, { transposing })]
     case 'hearNotes':
       return [view.hearNotes, (hearNotes) => setScoreView(store, { hearNotes })]
     case 'hearChord':

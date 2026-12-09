@@ -38,6 +38,7 @@ import {
 import {
   SECTION_KINDS,
   staffName,
+  TRANSPOSITION_SPAN,
   type ChartPiece,
   type Hands,
   type KeyText,
@@ -48,7 +49,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 15
+export const PIECES_VERSION = 16
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -126,7 +127,7 @@ function sectionOf(saved: unknown): Section | null {
 
 function staffOf(saved: unknown): PieceStaff | null {
   if (!isRecord(saved) || !isText(saved.notes)) return null
-  const { name, clef } = saved
+  const { name, clef, transposition } = saved
   const typed = isText(name) ? staffName(name) : undefined
   const en = isRecord(name) ? name.en : undefined
   const ru = isRecord(name) ? name.ru : undefined
@@ -137,6 +138,12 @@ function staffOf(saved: unknown): PieceStaff | null {
         ? { name: { en, ru } }
         : {}),
     ...(isClef(clef) && clef !== 'treble' ? { clef } : {}),
+    ...(typeof transposition === 'number' &&
+    Number.isInteger(transposition) &&
+    transposition !== 0 &&
+    Math.abs(transposition) <= TRANSPOSITION_SPAN
+      ? { transposition }
+      : {}),
     notes: saved.notes,
   }
 }

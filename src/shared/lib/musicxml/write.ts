@@ -2,6 +2,9 @@ import {
   CLEF_FORMS,
   EXPRESSION_TEXT,
   keySignature,
+  C_MAJOR,
+  letterIndex,
+  transposedKey,
   meterOf,
   meterSymbol,
   parseChordSymbol,
@@ -417,10 +420,32 @@ class PartWriter {
     return styles.length > 0 ? tag('measure-style', {}, ...styles) : ''
   }
 
+  private shift(): number {
+    const [staff] = this.part.staves
+    return this.part.staves.length === 1 && staff !== undefined && isSingleStaff(staff)
+      ? (this.score.transposed?.[staff] ?? 0)
+      : 0
+  }
+
+  private transposeXml(): string {
+    const shift = this.shift()
+    if (shift === 0) return ''
+    const within = ((shift % 12) + 12) % 12
+    const octaves = (shift - within) / 12
+    const steps = letterIndex(transposedKey(C_MAJOR, within).tonic.letter)
+    return tag(
+      'transpose',
+      {},
+      text('diatonic', -steps),
+      text('chromatic', -within),
+      octaves === 0 ? '' : text('octave-change', -octaves),
+    )
+  }
+
   private attributes(measure: Measure, index: number): string {
     const before = this.score.measures[index - 1]
     const style = this.measureStyle(measure, index)
-    const keyOf = (m: Measure) => m.key ?? this.score.key
+    const keyOf = (m: Measure) => transposedKey(m.key ?? this.score.key, this.shift())
     const key = keyOf(measure)
     const keyXml =
       !before ||
@@ -466,6 +491,7 @@ class PartWriter {
       !before && this.part.staves.length > 1 ? text('staves', this.part.staves.length) : '',
       clefs,
       hidden,
+      before ? '' : this.transposeXml(),
       style,
     )
   }

@@ -148,6 +148,7 @@ export type EditorAction =
       readonly place: number
       readonly name?: StaffName
       readonly clef?: Clef
+      readonly transposition?: number
     }
   | { readonly type: 'removeStaff'; readonly place: number }
   | { readonly type: 'renameStaff'; readonly place: number; readonly name: string }

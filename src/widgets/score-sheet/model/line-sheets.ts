@@ -39,12 +39,17 @@ type LineCut =
       readonly most?: number
     }
 
-export function createLineSheets(): (draft: Draft, cut?: LineCut, lyrics?: boolean) => LineSheet[] {
+export function createLineSheets(): (
+  draft: Draft,
+  cut?: LineCut,
+  lyrics?: boolean,
+  transposing?: boolean,
+) => LineSheet[] {
   const scores = lastUsed<Score>()
   const sheets = lastUsed<LineSheet>()
-  return (draft, cut, lyrics = true) => {
+  return (draft, cut, lyrics = true, transposing = false) => {
     const notated = (cut?.across ? oneLine(draft) : linesOf(draft, cut)).map((line) => {
-      const music = lineMusic(draft, line, lyrics)
+      const music = lineMusic(draft, line, lyrics, transposing)
       const text = JSON.stringify(music)
       return { line, music, text, score: scores(text, () => notate(untimed(music))) }
     })

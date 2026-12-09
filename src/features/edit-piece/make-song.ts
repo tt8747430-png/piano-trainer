@@ -33,7 +33,8 @@ export const VOICES = {
     clef: 'treble',
     sung: false,
     range: { comfortable: [50, 89], professional: [50, 93] },
-    name: { en: 'Clarinet', ru: 'Кларнет' },
+    transposition: 2,
+    name: { en: 'Clarinet in B♭', ru: 'Кларнет in B' },
   },
   voice: {
     clef: 'treble',
@@ -97,9 +98,13 @@ export const VOICES = {
   },
 } as const satisfies Record<
   string,
-  { clef: Clef; sung: boolean; range: NoteRange; name: LocalText }
+  { clef: Clef; sung: boolean; range: NoteRange; transposition?: number; name: LocalText }
 >
 export type VoiceId = keyof typeof VOICES
+export const transpositionOf = (voice: VoiceId): number => {
+  const kind = VOICES[voice]
+  return 'transposition' in kind ? kind.transposition : 0
+}
 export const VOICE_IDS = Object.keys(VOICES).filter((key): key is VoiceId => key in VOICES)
 
 export const SINGLE_STAVES_MAX = 8
@@ -174,7 +179,13 @@ export function chartStart(
             .sort((a, b) => VOICE_IDS.indexOf(a) - VOICE_IDS.indexOf(b))
             .map((voice) => {
               const { clef, name } = VOICES[voice]
-              return { name, ...(clef === 'treble' ? {} : { clef }), notes: rest }
+              const shift = transpositionOf(voice)
+              return {
+                name,
+                ...(clef === 'treble' ? {} : { clef }),
+                ...(shift ? { transposition: shift } : {}),
+                notes: rest,
+              }
             }),
         }
       : {}),

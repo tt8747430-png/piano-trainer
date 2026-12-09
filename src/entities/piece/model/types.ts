@@ -113,9 +113,12 @@ export function staffName(text: string): string | undefined {
   return name === '' ? undefined : name
 }
 
+export const TRANSPOSITION_SPAN = 24
+
 export interface PieceStaff {
   readonly name?: StaffName
   readonly clef?: Clef
+  readonly transposition?: number
   readonly notes: string
 }
 

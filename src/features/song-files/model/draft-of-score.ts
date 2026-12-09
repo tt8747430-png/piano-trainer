@@ -223,6 +223,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     return {
       ...(name ? { name } : {}),
       clef: read?.clef ?? 'treble',
+      ...(read?.transposition ? { transposition: read.transposition } : {}),
       notes: line.map((n) => draftNote(n, end, keeps(staff))),
     }
   })

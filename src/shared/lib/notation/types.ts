@@ -67,7 +67,7 @@ export interface TimedMusic {
   readonly notes: readonly TimedNote[]
   readonly chords: readonly { readonly startTick: Tick; readonly symbol: string }[]
   readonly pedal?: readonly PedalEvent[]
-  readonly staves?: readonly { readonly clef: Clef }[]
+  readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
   readonly piano?: boolean
   readonly continued?: boolean
 }
@@ -158,6 +158,7 @@ export interface Score {
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
   readonly staves: readonly StaffId[]
+  readonly transposed?: Readonly<Partial<Record<SingleStaff, number>>>
   readonly measures: readonly Measure[]
   readonly pickup?: true
 }

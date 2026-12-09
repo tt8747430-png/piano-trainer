@@ -755,6 +755,19 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Transposing score (medium) (built 2026-12-09)
+
+**Research.** Sibelius's Transposing Score (Home › Setup) and Dorico's Concert pitch toggle; MuseScore's Concert pitch
+button. Named Sibelius's way because Audio › Tuning already says Concert pitch for A = 440.
+
+**Built.** View › On the page gains Transposing score (off) after Notes out of range, in the editor. A staff keeps its
+transposition with the song (`PieceStaff.transposition`, semitones written above the sound; `pt-pieces` 16): New
+instrument and New song's Clarinet is Clarinet in B♭ (Кларнет in B), written a major second up. With Transposing
+score on, that staff alone prints its notes and its key signature at written pitch (G major becomes A major); the
+piano, playback and the keys stay at concert pitch, Notes out of range shift with it, and a note clicked is mapped
+back to its sound. MusicXML import keeps a part's `<transpose>` (its key read at concert pitch) and export writes the
+written pitch with its `<transpose>`, as the format expects (Settings 71).
+
 #### Select filters: Top note and Bottom note (small) (built 2026-12-09)
 
 **Research.** Dorico's Edit › Filter, Notes in chords from top and from bottom

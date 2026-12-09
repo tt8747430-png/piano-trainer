@@ -2,6 +2,8 @@ import {
   barNumber,
   EXPRESSION_TEXT,
   keySignature,
+  transposedKey,
+  type Key,
   meterOf,
   meterSymbol,
   type Accidental,
@@ -102,7 +104,7 @@ export function scoreToMei(score: Score, options: MeiOptions = {}): string {
   const nameOf = (staff: StaffId) =>
     isSingleStaff(staff) ? labels[staff] : piano.length === 1 ? labels.piano : undefined
   const staffDef = (staff: StaffId) => {
-    const attrs = `n="${number(staff)}" lines="5" ${clefAttrs(clefIn(first ?? {}, staff))}`
+    const attrs = `n="${number(staff)}" lines="5" ${clefAttrs(clefIn(first ?? {}, staff))}${staffKey(score, first?.key ?? score.key, staff)}`
     const name = nameOf(staff)
     return name === undefined
       ? `<staffDef ${attrs}/>`
@@ -140,7 +142,13 @@ export function scoreToMei(score: Score, options: MeiOptions = {}): string {
     }
     const before = score.measures[index - 1]
     const changes = before ? changedAttrs(score, measure, before) : ''
-    if (changes) body.push(`<scoreDef${changes}/>`)
+    const keys = before && changes.includes('key.sig') ? staffKeys(score, measure, staves) : ''
+    if (changes)
+      body.push(
+        keys
+          ? `<scoreDef${changes}><staffGrp>${keys}</staffGrp></scoreDef>`
+          : `<scoreDef${changes}/>`,
+      )
     const resting = restRun(score.measures, index)
     const { systemBars } = options
     if (systemBars && index > 0 && index % systemBars === 0) body.push('<sb/>')
@@ -250,14 +258,29 @@ function changedAttrs(score: Score, measure: NextLine, before: NextLine): string
   return `${time}${key}`
 }
 
+const staffKey = (score: Score, key: Key, staff: StaffId): string => {
+  const shift = isSingleStaff(staff) ? (score.transposed?.[staff] ?? 0) : 0
+  return shift === 0 ? '' : ` key.sig="${keySig(keySignature(transposedKey(key, shift)))}"`
+}
+
+const staffKeys = (score: Score, measure: NextLine, staves: readonly StaffId[]): string =>
+  staves
+    .map((staff, index) => {
+      const key = staffKey(score, measure.key ?? score.key, staff)
+      return key ? `<staffDef n="${index + 1}"${key}/>` : ''
+    })
+    .join('')
+
 function courtesy(score: Score, last: Measure, next: NextLine, staves: readonly StaffId[]): string {
   const attrs = changedAttrs(score, next, last)
+  const keyed = attrs.includes('key.sig')
   const clefs = staves
-    .map((staff, index) =>
-      clefIn(last, staff) === clefIn(next, staff)
-        ? ''
-        : `<staffDef n="${index + 1}" ${clefAttrs(clefIn(next, staff))}/>`,
-    )
+    .map((staff, index) => {
+      const clef =
+        clefIn(last, staff) === clefIn(next, staff) ? '' : ` ${clefAttrs(clefIn(next, staff))}`
+      const key = keyed ? staffKey(score, next.key ?? score.key, staff) : ''
+      return clef || key ? `<staffDef n="${index + 1}"${clef}${key}/>` : ''
+    })
     .join('')
   if (!attrs && !clefs) return ''
   const def = clefs

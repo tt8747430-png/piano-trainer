@@ -1,5 +1,5 @@
 import type { StaffName } from '@/entities/piece'
-import { VOICE_IDS, VOICES, type VoiceId } from '@/features/edit-piece'
+import { transpositionOf, VOICE_IDS, VOICES, type VoiceId } from '@/features/edit-piece'
 import type { Draft, EditorAction } from '@/features/score-editor'
 import {
   PIANO_RANGE,
@@ -52,7 +52,13 @@ export function instrumentCount(draft: Draft, instrument: ScoreInstrument): Inst
   return {
     count,
     fewer,
-    more: { type: 'addStaff', place, name: VOICES[instrument].name, clef: VOICES[instrument].clef },
+    more: {
+      type: 'addStaff',
+      place,
+      name: VOICES[instrument].name,
+      clef: VOICES[instrument].clef,
+      ...(transpositionOf(instrument) ? { transposition: transpositionOf(instrument) } : {}),
+    },
   }
 }
 

@@ -3,8 +3,8 @@ import type { PrintedName, StaffLabels } from './mei'
 const SHORT_NAMES: Readonly<Record<string, string>> = {
   Flute: 'Fl.',
   Флейта: 'Фл.',
-  Clarinet: 'Cl.',
-  Кларнет: 'Кл.',
+  'Clarinet in B♭': 'Cl.',
+  'Кларнет in B': 'Кл.',
   Voice: 'V.',
   Голос: 'Гол.',
   Soprano: 'S.',

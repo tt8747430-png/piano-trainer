@@ -513,6 +513,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       const next = addStaff(draft, action.place, {
         ...(action.name === undefined ? {} : { name: action.name }),
         ...(action.clef === undefined ? {} : { clef: action.clef }),
+        ...(action.transposition ? { transposition: action.transposition } : {}),
       })
       const added = singleStaff(Math.max(0, Math.min(action.place, draft.staves.length)))
       return commit(state, next, {

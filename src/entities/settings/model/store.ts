@@ -89,7 +89,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 70
+export const SETTINGS_VERSION = 71
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -340,6 +340,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
       | 'lyricsStrip'
       | 'annotations'
       | 'outOfRange'
+      | 'transposing'
       | 'hearNotes'
       | 'hearChord',
   ) => (typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_SCORE_VIEW[key])
@@ -355,6 +356,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     textSize: isTextSize(saved.textSize) ? saved.textSize : DEFAULT_SCORE_VIEW.textSize,
     annotations: switched('annotations'),
     outOfRange: switched('outOfRange'),
+    transposing: switched('transposing'),
     hearNotes: switched('hearNotes'),
     hearChord: switched('hearChord'),
     keys: switched('keys'),

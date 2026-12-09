@@ -174,7 +174,12 @@ function linePedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[] }
   return pedal.length > 0 ? { pedal } : {}
 }
 
-export function lineMusic(draft: Draft, line: SheetLineBars, lyrics = true): TimedMusic {
+export function lineMusic(
+  draft: Draft,
+  line: SheetLineBars,
+  lyrics = true,
+  transposing = false,
+): TimedMusic {
   const from = line.start
   const to = endOf(line)
   const piano = !draft.leadSheet
@@ -237,7 +242,13 @@ export function lineMusic(draft: Draft, line: SheetLineBars, lyrics = true): Tim
     bars,
     notes,
     chords,
-    ...(draft.staves.length > 0 ? { staves: draft.staves.map(({ clef }) => ({ clef })) } : {}),
+    ...(draft.staves.length > 0
+      ? {
+          staves: draft.staves.map(({ clef, transposition }) =>
+            transposing && transposition ? { clef, transposition } : { clef },
+          ),
+        }
+      : {}),
     ...(piano ? {} : { piano: false }),
     ...linePedal(draft, from, to),
     ...(from > 0 ? { continued: true } : {}),

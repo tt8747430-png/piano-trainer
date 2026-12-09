@@ -23,6 +23,7 @@ import {
   type Notehead,
   SWING_TEXT,
   signatureKey,
+  transposedKey,
   type Articulation,
   type BarMarks,
   type Chord,
@@ -92,6 +93,7 @@ export interface ReadStaff {
   readonly part: number
   readonly clef: Clef
   readonly hidden: boolean
+  readonly transposition?: number
 }
 
 export interface ReadPart {
@@ -340,7 +342,7 @@ export function readMusicXml(source: string): ReadScore {
   )
 
   const lengths: Tick[] = []
-  const staves: { part: number; clef: Clef; hidden: boolean }[] = []
+  const staves: { part: number; clef: Clef; hidden: boolean; transposition?: number }[] = []
   const parts: ReadPart[] = []
   const notes: Building[] = []
   const pending: Pending[] = []
@@ -430,9 +432,20 @@ export function readMusicXml(source: string): ReadScore {
             if (value) divisions.value = value
             const count = numberAt(child, 'staves')
             if (count) for (let n = 1; n <= count; n += 1) staffOf(n)
+            const shift = childOf(child, 'transpose')
+            if (shift) {
+              transpose =
+                (numberAt(shift, 'chromatic') ?? 0) + 12 * (numberAt(shift, 'octave-change') ?? 0)
+              if (index === 0 && transpose !== 0)
+                for (const place of own) {
+                  const staff = staves[place]
+                  if (staff) staves[place] = { ...staff, transposition: -transpose }
+                }
+            }
             const keyElement = childOf(child, 'key')
             if (keyElement) {
-              const read = keyOf(keyElement)
+              const written = keyOf(keyElement)
+              const read = written && transposedKey(written, transpose)
               if (!read) leave('keys')
               else if (!firstKeyed.done) {
                 key = read
@@ -470,10 +483,6 @@ export function readMusicXml(source: string): ReadScore {
               const rests = numberAt(style, 'multiple-rest') ?? 0
               if (rests >= MULTI_REST.from && rests <= MULTI_REST.to) bar.multiRest = rests
             }
-            const shift = childOf(child, 'transpose')
-            if (shift)
-              transpose =
-                (numberAt(shift, 'chromatic') ?? 0) + 12 * (numberAt(shift, 'octave-change') ?? 0)
             break
           }
           case 'backup':

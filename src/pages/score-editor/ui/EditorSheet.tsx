@@ -23,8 +23,8 @@ import {
   type MarkRef,
   type NoteLayer,
 } from '@/features/score-editor'
-import type { Midi, Tick } from '@/shared/lib/music'
-import type { NoteRanges, StaffId } from '@/shared/lib/notation'
+import { midi, type Midi, type Tick } from '@/shared/lib/music'
+import { singleStaff, staffPlace, type NoteRanges, type StaffId } from '@/shared/lib/notation'
 import { usePlay } from '@/shared/lib/services'
 import {
   ScoreSheet,
@@ -46,6 +46,29 @@ const editPrinted: EditPrinted = (printed, trigger) => (
 const HEARD = { duration: 0.35, velocity: 0.15 } as const
 
 const NO_RANGES: NoteRanges = {}
+
+const writtenRanges = (ranges: NoteRanges, shifts: readonly number[]): NoteRanges =>
+  shifts.every((shift) => shift === 0)
+    ? ranges
+    : {
+        ...ranges,
+        ...Object.fromEntries(
+          shifts.flatMap((shift, place) => {
+            const range = ranges[singleStaff(place)]
+            if (shift === 0 || !range) return []
+            const moved = ([low, high]: readonly [number, number]): readonly [number, number] => [
+              low + shift,
+              high + shift,
+            ]
+            return [
+              [
+                singleStaff(place),
+                { comfortable: moved(range.comfortable), professional: moved(range.professional) },
+              ],
+            ]
+          }),
+        ),
+      }
 
 export function EditorSheet({
   room,
@@ -73,7 +96,19 @@ export function EditorSheet({
   const moreMarks = useEditorState((state) => state.moreMarks)
   const chosen = useMemo(() => (selection ? selectionSpan(selection) : null), [selection])
   const rangesShown = useSettings((state) => selectScoreView(state).outOfRange)
-  const ranges = useMemo(() => (rangesShown ? noteRanges(draft) : NO_RANGES), [rangesShown, draft])
+  const transposing = useSettings((state) => selectScoreView(state).transposing)
+  const shifts = useMemo(
+    () => (transposing ? draft.staves.map((staff) => staff.transposition ?? 0) : []),
+    [transposing, draft.staves],
+  )
+  const ranges = useMemo(
+    () => (rangesShown ? writtenRanges(noteRanges(draft), shifts) : NO_RANGES),
+    [rangesShown, draft, shifts],
+  )
+  const shiftOf = useCallback(
+    (at: Layer) => (at === 'chords' || isHandLayer(at) ? 0 : (shifts[staffPlace(at)] ?? 0)),
+    [shifts],
+  )
   const onPlace = useCallback(
     (tick: Tick, to: Layer, extend: boolean, key?: Midi, onGrace?: boolean) =>
       dispatch({
@@ -81,10 +116,10 @@ export function EditorSheet({
         tick,
         layer: to,
         extend,
-        ...(key === undefined ? {} : { key }),
+        ...(key === undefined ? {} : { key: midi(key - shiftOf(to)) }),
         ...(onGrace ? { grace: true } : {}),
       }),
-    [dispatch],
+    [dispatch, shiftOf],
   )
   const onReach = useCallback(
     (start: Tick) => {
@@ -225,7 +260,7 @@ export function EditorSheet({
             draft={draft}
             caret={caret}
             playhead={playhead}
-            chordNote={chordNote}
+            chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
             grace={grace}
             layer={layer}
             selection={chosen}
@@ -237,6 +272,7 @@ export function EditorSheet({
             chordNames={view.chordNames}
             fingers={view.fingers}
             lyrics={view.lyrics}
+            transposing={transposing}
             edit={editPrinted}
             view={view.layout}
             hidden={view.hidden}

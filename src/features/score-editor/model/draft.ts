@@ -96,6 +96,7 @@ export interface DraftSection {
 export interface DraftStaff {
   readonly name?: StaffName
   readonly clef: Clef
+  readonly transposition?: number
   readonly notes: readonly DraftNote[]
 }
 
@@ -211,8 +212,9 @@ export function readDraft(music: PieceMusic): Draft {
     tempo: music.tempo,
     pattern: music.pattern,
     sections,
-    staves: (music.staves ?? []).map(({ name }, place) => ({
+    staves: (music.staves ?? []).map(({ name, transposition }, place) => ({
       ...(name === undefined ? {} : { name }),
+      ...(transposition ? { transposition } : {}),
       clef: staves[place]?.clef ?? 'treble',
       notes: [...(staves[place]?.notes ?? [])],
     })),
@@ -260,8 +262,9 @@ export function writeDraft(draft: Draft): PieceMusic {
   const ticks = placed.map(({ bar }) => bar.ticks)
   const clefs = (hand: Hand) => placed.map(({ bar }) => bar.clefs?.[hand])
   const lyrics = gatherLyrics(tuneNotes(draft)).map(writeLyrics)
-  const staves = draft.staves.map(({ name, clef, notes }) => ({
+  const staves = draft.staves.map(({ name, clef, transposition, notes }) => ({
     ...(name === undefined ? {} : { name }),
+    ...(transposition ? { transposition } : {}),
     ...(clef === 'treble' ? {} : { clef }),
     notes: writeStaff(notes, timeline),
   }))

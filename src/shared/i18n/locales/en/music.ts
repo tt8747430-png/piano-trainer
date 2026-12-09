@@ -273,6 +273,7 @@ export const music = {
       noteNames: 'Note names',
       annotations: 'Your annotations',
       outOfRange: 'Notes out of range',
+      transposing: 'Transposing score',
       hearNotes: 'Play notes while editing',
       hearChord: 'Play the whole chord',
     },

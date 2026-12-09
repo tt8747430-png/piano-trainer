@@ -189,6 +189,9 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Transposing score (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** View › On the
+  page holds Transposing score (off); Clarinet in B♭ prints a tone up with its own key when it is on.
+
 - **Select filters (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Select after
   Paste holds All of the staff, More, Top note and Bottom note, as Dorico's Edit › Filter and Sibelius's Select.
 

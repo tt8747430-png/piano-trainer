@@ -6,6 +6,7 @@ export const SHEET_PARTS = [
   'noteNames',
   'annotations',
   'outOfRange',
+  'transposing',
   'hearNotes',
   'hearChord',
 ] as const
@@ -17,6 +18,6 @@ export const PRINTED_PARTS = [
   'fingers',
 ] as const satisfies readonly SheetPart[]
 
-export const EDITING_PARTS = ['outOfRange'] as const satisfies readonly SheetPart[]
+export const EDITING_PARTS = ['outOfRange', 'transposing'] as const satisfies readonly SheetPart[]
 
 export const HEARING_PARTS = ['hearNotes', 'hearChord'] as const satisfies readonly SheetPart[]

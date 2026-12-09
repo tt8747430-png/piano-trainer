@@ -275,6 +275,7 @@ export const music: LocaleResources['music'] = {
       noteNames: 'Названия нот',
       annotations: 'Ваши пометки',
       outOfRange: 'Ноты вне диапазона',
+      transposing: 'Транспонирующая партитура',
       hearNotes: 'Звучание нот при правке',
       hearChord: 'Звучание всего аккорда',
     },

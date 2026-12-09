@@ -9,6 +9,7 @@ export {
   SINGLE_STAVES_MAX,
   START_BARS,
   START_TEMPO,
+  transpositionOf,
   VOICE_IDS,
   VOICES,
   type ScoreStaves,
