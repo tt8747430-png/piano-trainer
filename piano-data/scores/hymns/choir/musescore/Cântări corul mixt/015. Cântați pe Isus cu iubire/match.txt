@@ -7,6 +7,7 @@ key: Bb
 time: 4/4
 systems: 1 5 9 13 15
 repeat: 9+3/4 17
+spatium: 1.4
 slur: Alto 7+3/4 +1/8, Alto 11+3/4 +1/8, Bass 10+1/2 +1/8, Bass 10+3/4 +1/8, Bass 14+1/2 +1/8, Bass 14+3/4 +1/8
 
 [Soprano notes]
@@ -47,4 +48,4 @@ slur: Alto 7+3/4 +1/8, Alto 11+3/4 +1/8, Bass 10+1/2 +1/8, Bass 10+3/4 +1/8, Bas
 4: ce| _ veş -- nic ne va în -- dru -- ma.
 
 [Tenor above italic]
-1: @9 * Eu vreau, da eu vreau să cânt, _ vreau să cânt * * * * * * * * vreau să cânt; Să cânt, vreau să cânt, să cânt, _ vreau să cânt
+1: @9 * Eu vreau, da eu vreau să cânt,| _ vreau să cânt * * * * * * * * vreau să cânt; Să cânt, vreau să cânt, să cânt,| _ vreau să cânt
