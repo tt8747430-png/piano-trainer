@@ -96,7 +96,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 76
+export const SETTINGS_VERSION = 77
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -196,6 +196,7 @@ function playbackSettings(value: unknown): PlaybackSettings {
     repeats: typeof saved.repeats === 'boolean' ? saved.repeats : initial.repeats,
     espressivo: isEspressivo(saved.espressivo) ? saved.espressivo : initial.espressivo,
     rubato: isRubato(saved.rubato) ? saved.rubato : initial.rubato,
+    balance: typeof saved.balance === 'boolean' ? saved.balance : initial.balance,
   }
 }
 

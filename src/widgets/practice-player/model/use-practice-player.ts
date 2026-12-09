@@ -146,6 +146,7 @@ export function usePracticePlayer(
     swing: view.swing,
     espressivo: playback.espressivo,
     rubato: playback.rubato,
+    balance: playback.balance,
     loop,
     metronome: click,
     countIn: playback.countdown !== 'none',

@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · BALANCE · Playback options gains Balance voices (on) after Rubato, before Play repeats, as Dorico's Playback Options › Note expression › Automatically balance voices: each hand's top note sings over its inner notes · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
@@ -32,6 +31,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · BALANCE · Playback options gains Balance voices (on) after Rubato, before Play repeats, as Dorico's Playback Options › Note expression › Automatically balance voices: each hand's top note sings over its inner notes · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1055
 
 - 2026-12-09 · ESPRUB · Playback options gains Espressivo (Meccanico · Senza · Poco · Espressivo · Molto espressivo, default Espressivo) and Rubato (Meccanico · Senza · Poco · Rubato · Più · Molto rubato, default Meccanico) before Play repeats, pop-up lists as Sibelius's Play › Interpretation › Performance · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1054
 

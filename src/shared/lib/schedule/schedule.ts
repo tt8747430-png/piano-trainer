@@ -19,7 +19,14 @@ import { clickLevel, voicedClick, type ClickVoicing } from './click-voice'
 import { joinedNotes } from './legato'
 import { glissandoTargets, loudness, markedSounds, rollOffsets, tremoloPartners } from './marks'
 import { pedalHeld, pedalSpans } from './pedal-marks'
-import { emphasised, espressivoLevels, rubatoEasings, type Espressivo, type Rubato } from './feel'
+import {
+  emphasised,
+  espressivoLevels,
+  rubatoEasings,
+  voiceBalance,
+  type Espressivo,
+  type Rubato,
+} from './feel'
 import { isSwung, SWING_SHARE, swungBy, writtenShare, type SwingFeel } from './swing'
 import { tempoWarp } from './tempo-marks'
 
@@ -101,6 +108,7 @@ interface ScheduleOptions {
   readonly voicing?: ClickVoicing
   readonly swing?: SwingFeel
   readonly espressivo?: Espressivo
+  readonly balance?: boolean
   readonly rubato?: Rubato
 }
 
@@ -221,6 +229,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const levels = loudness(performance.notes)
   const emphasis = emphasised(espressivo) ? metricEmphasis(performance) : () => 1
   const shaped = espressivoLevels(performance, espressivo)
+  const balanced = options.balance ? voiceBalance(performance.notes) : []
   const rolls = rollOffsets(performance.notes)
   const glissTo = glissandoTargets(performance.notes)
   const partners = tremoloPartners(performance.notes)
@@ -244,7 +253,12 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       at: at(start) + (rolls[i] ?? 0),
       duration: length(full),
       ...(end > written ? { held: length(at(written) - at(start)) } : {}),
-      velocity: n.velocity * (levels[i] ?? 1) * emphasis(n.startTick) * (shaped[i] ?? 1),
+      velocity:
+        n.velocity *
+        (levels[i] ?? 1) *
+        emphasis(n.startTick) *
+        (shaped[i] ?? 1) *
+        (balanced[i] ?? 1),
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
       ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),

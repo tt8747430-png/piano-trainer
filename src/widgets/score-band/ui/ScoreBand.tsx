@@ -232,6 +232,20 @@ export function FeelRows() {
   )
 }
 
+export function BalanceRow() {
+  const { t } = useTranslation('player')
+  const store = useSettingsStoreApi()
+  const balance = useSettings((state) => selectPlayback(state).balance)
+  return (
+    <GroupSwitch
+      setting="playback.balance"
+      label={t('band.balance')}
+      checked={balance}
+      onCheckedChange={(next) => setPlayback(store, { balance: next })}
+    />
+  )
+}
+
 export function RepeatsRow() {
   const { t } = useTranslation('player')
   const store = useSettingsStoreApi()
@@ -377,6 +391,7 @@ export function ScoreBand({
                 <ChoiceRow key={choice.key} choice={choice} />
               ))}
               <FeelRows />
+              <BalanceRow />
               <RepeatsRow />
             </GroupRows>
           </PanelPopover>

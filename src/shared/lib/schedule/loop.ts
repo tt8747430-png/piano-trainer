@@ -23,6 +23,7 @@ export interface LoopOptions {
   readonly clicks?: boolean
   readonly swing?: SwingFeel
   readonly espressivo?: Espressivo
+  readonly balance?: boolean
   readonly rubato?: Rubato
   readonly rest?: number
   readonly restSilent?: boolean
@@ -91,6 +92,7 @@ function passAt(
     swing: options.swing ?? 'straight',
     ...(options.espressivo ? { espressivo: options.espressivo } : {}),
     ...(options.rubato ? { rubato: options.rubato } : {}),
+    ...(options.balance ? { balance: true } : {}),
   })
   return {
     ...(first

@@ -195,7 +195,7 @@ export function useScoreEditor(
   const [speed, setSpeed] = useState(1)
   const [click, setClick] = useState(false)
   const [looping, setLooping] = useState(false)
-  const { countdown, repeats, espressivo, rubato } = useSettings(selectPlayback)
+  const { countdown, repeats, espressivo, rubato, balance } = useSettings(selectPlayback)
   const [written, setWritten] = useState<((tick: Tick) => Tick) | null>(null)
   const sounds = () => {
     const { draft, caret, selection } = store.getState()
@@ -222,6 +222,7 @@ export function useScoreEditor(
       metronome: click,
       espressivo,
       rubato,
+      balance,
     })
     setPass(played)
     setWritten(() =>

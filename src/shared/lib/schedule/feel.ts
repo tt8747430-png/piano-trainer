@@ -98,3 +98,27 @@ export function rubatoEasings(performance: Phrased, rubato: Rubato): Easing[] {
     }))
   })
 }
+
+const SINGING = 1.12
+const INNER_ABOVE = 0.82
+const BASS = 0.92
+const INNER_BELOW = 0.78
+
+export function voiceBalance(notes: Pick<Performance, 'notes'>['notes']): number[] {
+  const groups = new Map<string, number[]>()
+  notes.forEach((n, i) => {
+    if (n.hand !== 'rh' && n.hand !== 'lh') return
+    const key = `${n.hand} ${n.startTick}`
+    groups.set(key, [...(groups.get(key) ?? []), i])
+  })
+  const levels = notes.map(() => 1)
+  for (const members of groups.values()) {
+    const sorted = [...members].sort((a, b) => (notes[a]?.midi ?? 0) - (notes[b]?.midi ?? 0))
+    const upper = notes[sorted[0] ?? 0]?.hand === 'rh'
+    const lead = upper ? sorted.at(-1) : sorted[0]
+    for (const i of sorted) {
+      levels[i] = i === lead ? (upper ? SINGING : BASS) : upper ? INNER_ABOVE : INNER_BELOW
+    }
+  }
+  return levels
+}

@@ -401,6 +401,7 @@ export const player: LocaleResources['player'] = {
       piu: 'Più rubato',
       molto: 'Molto rubato',
     },
+    balance: 'Баланс голосов',
     repeats: 'Играть повторы',
     mode: 'Режим',
     record: 'Записать',

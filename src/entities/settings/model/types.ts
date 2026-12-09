@@ -67,6 +67,7 @@ export interface PlaybackSettings {
   readonly repeats: boolean
   readonly espressivo: Espressivo
   readonly rubato: Rubato
+  readonly balance: boolean
 }
 export const DEFAULT_PLAYBACK: PlaybackSettings = {
   countdown: 'audible',
@@ -74,6 +75,7 @@ export const DEFAULT_PLAYBACK: PlaybackSettings = {
   repeats: true,
   espressivo: 'espressivo',
   rubato: 'meccanico',
+  balance: true,
 }
 
 export interface TrainerSettings {

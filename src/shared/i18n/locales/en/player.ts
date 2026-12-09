@@ -387,6 +387,7 @@ export const player = {
       piu: 'Più rubato',
       molto: 'Molto rubato',
     },
+    balance: 'Balance voices',
     repeats: 'Play repeats',
     mode: 'Mode',
     record: 'Record',

@@ -755,6 +755,18 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Balance voices (small) (built 2026-12-09)
+
+**Research.** Dorico's Playback Options › Note expression › Automatically balance voices of polyphonic instruments, on
+by default: the melody's outer notes 0.2 of a dynamic louder, the bass's 0.5 softer, inner notes 0.6 to 0.85 softer, so
+the tune sings over the accompaniment (`dorico/piano-trainer-comparison/PLAYER_AND_PIANO_SETTINGS.md` §1.1, rated high
+in §3: "hearing the melody stand out is a core teaching aid").
+
+**Built.** Playback options holds Balance voices (on) after Rubato, in the Player and the editor on both sizes
+(`playback.balance`, Settings 77, home Player). At each onset the upper staff's top note sounds 12% louder and its
+other notes 18% softer; the lower staff's bottom note 8% softer and its other notes 22% softer (`voiceBalance` in
+`shared/lib/schedule/feel.ts`). A Melody staff and the drums are untouched.
+
 #### Espressivo and Rubato (built 2026-12-09)
 
 **Research.** Sibelius's Play › Interpretation › Performance sets two pop-up lists per score: Espressivo (Meccanico,
