@@ -54,6 +54,7 @@ import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
 import { StaffNames } from './StaffNames'
 import { useDragAlong } from './use-drag-along'
+import { around, ScoreTarget } from './ScoreTarget'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const CHORD_REACH = 3.5
@@ -545,19 +546,10 @@ export function LineOverlay({
           <Fragment key={`${sign.measure} ${sign.kind}`}>
             {edit(
               { kind: 'repeats', bar },
-              <button
-                type="button"
-                tabIndex={-1}
-                aria-label={name}
-                title={name}
+              <ScoreTarget
+                name={name}
+                box={around(sign, BAR_MARK_REACH)}
                 data-slot="bar-mark-target"
-                className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
-                style={{
-                  left: sign.left - BAR_MARK_REACH,
-                  top: sign.top - BAR_MARK_REACH,
-                  width: sign.right - sign.left + 2 * BAR_MARK_REACH,
-                  height: sign.bottom - sign.top + 2 * BAR_MARK_REACH,
-                }}
               />,
             )}
             {sign.kind === 'ending' && onEndingStretch ? (
@@ -604,19 +596,15 @@ export function LineOverlay({
             <Fragment key={`${placed.index} ${end.kind}`}>
               {edit(
                 { kind: 'repeats', bar: placed.index },
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  aria-label={name}
-                  title={name}
-                  data-slot="barline-target"
-                  className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
-                  style={{
+                <ScoreTarget
+                  name={name}
+                  box={{
                     left: end.x - BARLINE_REACH,
                     top: layout.staffTop,
                     width: 2 * BARLINE_REACH,
                     height: layout.staffBottom - layout.staffTop,
                   }}
+                  data-slot="barline-target"
                 />,
               )}
             </Fragment>
@@ -630,25 +618,16 @@ export function LineOverlay({
         })
         const layer = staffLayer(group.staff)
         return (
-          <button
+          <ScoreTarget
             key={`${group.staff} ${group.from}`}
-            type="button"
-            tabIndex={-1}
-            aria-label={name}
-            title={name}
+            name={name}
+            box={around(group, BAR_MARK_REACH)}
             data-slot="tuplet-target"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {
               event.stopPropagation()
               onPlace(line.start + group.from, layer, false)
               onPlace(line.start + group.last, layer, true)
-            }}
-            className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
-            style={{
-              left: group.left - BAR_MARK_REACH,
-              top: group.top - BAR_MARK_REACH,
-              width: group.right - group.left + 2 * BAR_MARK_REACH,
-              height: group.bottom - group.top + 2 * BAR_MARK_REACH,
             }}
           />
         )

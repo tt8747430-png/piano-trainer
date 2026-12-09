@@ -4,6 +4,7 @@ import { PIANO_STAVES } from '@/shared/lib/notation'
 import type { ScoreLayout } from '@/shared/ui/score'
 import { TOUCH_TARGET, type EditPrinted } from '../model/printed'
 import { useSheetLayerName } from '../model/use-layer-name'
+import { ScoreTarget } from './ScoreTarget'
 
 const REACH = 6
 
@@ -27,13 +28,9 @@ export function StaffNames({ layout, edit }: { layout: ScoreLayout; edit: EditPr
       <Fragment key={label.staves}>
         {edit(
           { kind: 'staff', staves: label.staves },
-          <button
-            type="button"
-            tabIndex={-1}
-            aria-label={name}
-            title={name}
-            className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
-            style={{
+          <ScoreTarget
+            name={name}
+            box={{
               left: Math.max(0, label.left - REACH),
               width: label.right + REACH - Math.max(0, label.left - REACH),
               top,

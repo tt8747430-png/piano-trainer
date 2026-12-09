@@ -8,6 +8,7 @@ import type { ScoreLayout } from '@/shared/ui/score'
 import { headTargets, signTargets, type EditPrinted, type Printed } from '../model/printed'
 import { useSheetLayerName } from '../model/use-layer-name'
 import { useDragAlong } from './use-drag-along'
+import { around, ScoreTarget } from './ScoreTarget'
 
 export function PrintedSigns({
   layout,
@@ -47,23 +48,14 @@ export function PrintedSigns({
     <Fragment key={`${printed.kind} ${staff} ${'bar' in printed ? printed.bar : ''}`}>
       {edit(
         printed,
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-label={name(printed)}
-          title={name(printed)}
+        <ScoreTarget
+          name={name(printed)}
+          box={around(box)}
           onPointerDown={
             onClefMove && printed.kind === 'clef' && printed.bar > 0
               ? drag({ from: printed.bar, x: barX(printed.bar), staff: printed.staff })
               : undefined
           }
-          className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
-          style={{
-            left: box.left,
-            top: box.top,
-            width: box.right - box.left,
-            height: box.bottom - box.top,
-          }}
         />,
       )}
     </Fragment>

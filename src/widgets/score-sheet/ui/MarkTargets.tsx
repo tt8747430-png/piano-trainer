@@ -17,6 +17,7 @@ import type { Marked, ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
 import type { EditPrinted } from '../model/printed'
 import type { SheetLineBars } from '../model/line-music'
+import { around, ScoreTarget } from './ScoreTarget'
 
 export interface SheetMarks {
   readonly chosen: readonly MarkRef[]
@@ -172,23 +173,15 @@ export function MarkTargets({
     const chosen = marks.chosen.some((each) => sameMark(each, ref))
     const name = t('printed.markAt', { mark: nameOf(mark.kind), bar: barOf(mark.tick) })
     const target = (
-      <button
-        type="button"
-        tabIndex={-1}
-        aria-label={name}
+      <ScoreTarget
+        name={name}
+        box={around(mark, REACH)}
+        drags
         aria-pressed={chosen}
-        title={name}
         data-slot="mark-target"
         onPointerDown={down(mark)}
         onClick={(event) => event.stopPropagation()}
         onDoubleClick={openText(mark)}
-        className="absolute z-30 cursor-pointer touch-none rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
-        style={{
-          left: mark.left - REACH,
-          top: mark.top - REACH,
-          width: mark.right - mark.left + 2 * REACH,
-          height: mark.bottom - mark.top + 2 * REACH,
-        }}
       />
     )
     const grips =
