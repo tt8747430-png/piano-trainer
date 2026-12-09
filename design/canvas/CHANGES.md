@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · FILLGAPS · Review your recording gains Fill gaps (on) before Hide raw notes, as Dorico's quantize option: each note held on to the next · Recordings, RecordingsLaptop · v1033
+
 - 2026-12-09 · BUZZ · Ornaments gains Buzz roll (Z on the stem) after the four-stroke tremolo, as Sibelius's keypad (F9) and Dorico's unmeasured tremolo · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1032
 
 - 2026-12-09 · CUE · Notes gains Cue size after Triple dotted, as Sibelius's keypad (F8 Enter) and MuseScore’s small notes · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1031

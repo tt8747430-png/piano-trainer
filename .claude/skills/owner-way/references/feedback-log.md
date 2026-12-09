@@ -189,6 +189,9 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Fill gaps (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your recording
+  holds Fill gaps, on, before Hide raw notes, as Dorico's quantize option.
+
 - **Buzz roll (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Ornaments holds Buzz roll
   after the tremolos, as Sibelius's keypad (F9).
 

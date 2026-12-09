@@ -47,6 +47,7 @@ interface WriteChoice {
   readonly into: TakeInto
   readonly split: Midi
   readonly grid: Duration
+  readonly fillGaps: boolean
 }
 
 export type TakesPage =
@@ -155,10 +156,10 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
     [settings],
   )
 
-  const write = (take: Take, { into, split, grid }: WriteChoice) => {
+  const write = (take: Take, { into, split, grid, fillGaps }: WriteChoice) => {
     store.dispatch({
       type: 'take',
-      parts: takeParts(quantise(take, grid), into, split),
+      parts: takeParts(quantise(take, grid, fillGaps), into, split),
       pedal: quantisePedal(take, grid),
     })
     show(null)

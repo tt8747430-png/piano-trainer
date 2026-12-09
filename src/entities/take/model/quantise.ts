@@ -45,7 +45,7 @@ interface Strike {
   readonly held: number
 }
 
-export function quantise(take: Take, grid: Duration): QuantisedNote[] {
+export function quantise(take: Take, grid: Duration, fillGaps = true): QuantisedNote[] {
   const step = ticksOf(grid, take.meter)
   const snap = (ms: number) => Math.round(ticksAt(ms, take.tempo) / step) * step
   const played = take.notes.filter(
@@ -70,7 +70,11 @@ export function quantise(take: Take, grid: Duration): QuantisedNote[] {
       const following = onsets.find((onset) => onset > startTick)
       const gap = following === undefined ? 0 : following - startTick
       const short = gap > step && held < gap * STACCATO_SHARE
-      const until = short ? startTick + gap : end
+      const until = short
+        ? startTick + gap
+        : fillGaps && following !== undefined
+          ? Math.max(end, following)
+          : end
       notes.push({
         midi,
         startTick,

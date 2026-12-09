@@ -755,6 +755,14 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Fill gaps (small) (built 2026-12-09)
+
+**Research.** Dorico's quantize preferences: Fill gaps, on by default
+(`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` §2, "Fill gaps | on | — | absent").
+**Built.** Review your recording gains Fill gaps, on, before Hide raw notes: each note is held on to the next note
+played, so a hand lifted early writes no rest; a note found short enough to be staccato keeps its dot. The notes
+shown and saved follow it. A MIDI file's import keeps its rests as written.
+
 #### Buzz roll (small) (built 2026-12-09)
 
 **Research.** Sibelius's keypad layout 3 (Beams/tremolos, F9): key 6, Buzz roll (Z on stem)
