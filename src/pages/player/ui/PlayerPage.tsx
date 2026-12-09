@@ -288,6 +288,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           },
         ]}
         musicXml={files.musicXml}
+        graphics={files.graphics}
         share={share}
         display={
           isSingleStaff(piece) ? (

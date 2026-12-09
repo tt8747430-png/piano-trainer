@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Score, StaffId, StaffLabels } from '@/shared/lib/notation'
+import type { HeadCredits, Score, StaffId, StaffLabels } from '@/shared/lib/notation'
 import { usePageText } from '../page-text'
 import { useSameWhileEqual } from '../use-same-while-equal'
 import { markHidden } from './hidden-marks'
@@ -14,12 +14,14 @@ export function ScorePage({
   labels,
   title,
   page,
+  credits,
 }: {
   score: Score
   staves: readonly StaffId[]
   labels?: StaffLabels | undefined
   title: string
   page: PageSetup
+  credits?: HeadCredits | undefined
 }) {
   const { t } = useTranslation('music')
   const host = useRef<HTMLDivElement>(null)
@@ -27,6 +29,7 @@ export function ScorePage({
   const shownPage = useSameWhileEqual(page)
   const shownStaves = useSameWhileEqual(staves)
   const shownLabels = useSameWhileEqual(labels)
+  const shownCredits = useSameWhileEqual(credits)
   const text = usePageText()
   useEffect(() => {
     const element = host.current
@@ -41,6 +44,7 @@ export function ScorePage({
         staves: shownStaves,
         title,
         labels: shownLabels,
+        credits: shownCredits,
       },
       stopped.signal,
     )
@@ -51,7 +55,7 @@ export function ScorePage({
         if (!stopped.signal.aborted) setState('error')
       })
     return () => stopped.abort()
-  }, [score, shownPage, shownStaves, shownLabels, title])
+  }, [score, shownPage, shownStaves, shownLabels, shownCredits, title])
   useEffect(() => {
     const element = host.current
     if (!element || state !== 'ready') return

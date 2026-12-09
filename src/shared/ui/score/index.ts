@@ -24,6 +24,7 @@ export { Playhead } from './Playhead'
 export { ScoreView } from './ScoreView'
 export { ScorePage } from './ScorePage'
 export type { PageSetup } from './verovio/toolkit'
+export { pageGraphics } from './verovio/draw'
 export { GAP_SPACES, scoreHeight, staffHeight, VERSE, versesOf } from './size'
 export {
   barsBand,

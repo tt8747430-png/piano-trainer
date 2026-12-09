@@ -8,7 +8,7 @@ export function useExportItems(): (files: ExportFiles) => MenuAction[] {
     written()
     say(said)
   }
-  return ({ musicXml, midi, audio }) => [
+  return ({ musicXml, midi, audio, graphics }) => [
     ...(musicXml
       ? [
           {
@@ -25,5 +25,6 @@ export function useExportItems(): (files: ExportFiles) => MenuAction[] {
       : []),
     { key: 'midi', label: t('export.midi'), onSelect: done(midi, t('export.saidMidi')) },
     ...(audio ? [{ key: 'audio', label: t('export.audio'), onSelect: audio }] : []),
+    ...(graphics ? [{ key: 'graphics', label: t('export.graphics'), onSelect: graphics }] : []),
   ]
 }

@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · GRAPHICS · Export gains Graphics (.svg) after Audio: each page as an SVG, several pages zipped, as Dorico's Graphics export, MuseScore's SVG and Flat's image export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
@@ -39,6 +38,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · GRAPHICS · Export gains Graphics (.svg) after Audio: each page as an SVG, several pages zipped, as Dorico's Graphics export, MuseScore's SVG and Flat's image export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1062
 
 - 2026-12-09 · ACCIDENTALS · Layout gains Accidentals after Tuplets: Rule (Common practice · Every note) and Courtesy accidentals (Show · Hide, default Show), as Dorico's Notation Options › Accidentals (duration rule and cautionaries) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1061
 

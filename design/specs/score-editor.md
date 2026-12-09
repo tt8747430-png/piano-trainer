@@ -755,6 +755,17 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Graphics export (built 2026-12-09)
+
+Export ends in Graphics (.svg) after Audio (owner, 2026-12-09: "add features from the musescore dorico flat
+sibelius"), as Dorico's Graphics export, MuseScore's SVG and Flat's image export, in the Player's, the editor's and the
+library's Export: each page of the song's layout as an SVG sized in millimetres (one page an `.svg`, several a `.zip`
+of `Title-1.svg`, `Title-2.svg`…), "Making the graphics…" while it engraves, "Exported as graphics" after, Try again on
+a failure. The pages are the Layout preview's own (`pageGraphics` beside `drawPage`, one finishing pass): the title,
+the credits (Words at the left margin, Music and the arranger at the right, as the sheet sets them), the hidden marks
+left out, no Verovio mark at any page's foot (the Print's pages lost it too). The zip writer is `shared/lib/zip.ts`,
+shared with `.mxl`; a file's name trims the dashes an unsafe character leaves at its ends.
+
 #### Accidentals in Layout (built 2026-12-09)
 
 Layout holds Accidentals after Tuplets (owner, 2026-12-09: "add features from the musescore dorico flat sibelius"), as

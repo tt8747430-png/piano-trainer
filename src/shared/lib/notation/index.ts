@@ -43,6 +43,7 @@ export {
   type NextLine,
   type PrintedName,
   type StaffLabels,
+  type HeadCredits,
 } from './mei'
 export {
   barStartOf,

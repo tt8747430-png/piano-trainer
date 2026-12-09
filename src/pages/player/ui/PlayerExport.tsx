@@ -13,9 +13,10 @@ export interface PlayerMusic {
   readonly music: Omit<PlayedMusic, 'names' | 'lead'>
   readonly staves: readonly (string | undefined)[]
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
+  readonly graphics?: (() => void) | undefined
 }
 
-export function usePlayerFiles({ music, staves, musicXml }: PlayerMusic): ExportFiles {
+export function usePlayerFiles({ music, staves, musicXml, graphics }: PlayerMusic): ExportFiles {
   const { t } = useTranslation('common')
   const staffTitle = useStaffTitle()
   const audioOf = useAudioExport()
@@ -24,7 +25,12 @@ export function usePlayerFiles({ music, staves, musicXml }: PlayerMusic): Export
     rh: t('hands.rh'),
     lh: t('hands.lh'),
   }
-  return { musicXml, midi: () => exportMidi({ ...music, names }), audio: audioOf(music) }
+  return {
+    musicXml,
+    midi: () => exportMidi({ ...music, names }),
+    audio: audioOf(music),
+    graphics,
+  }
 }
 
 export function PlayerExport({

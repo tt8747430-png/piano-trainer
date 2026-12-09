@@ -6,6 +6,7 @@ import {
   type Score,
   type StaffId,
   type StaffLabels,
+  type HeadCredits,
 } from '@/shared/lib/notation'
 import type { ScoreLayout } from '../layout'
 import { engrave } from './engine'
@@ -13,6 +14,7 @@ import type { PageSetup } from './toolkit'
 import { layoutOf } from './svg-layout'
 import { drawJazzMarks } from './svg-jazz'
 import { centreFourBarRepeats } from './svg-bar-repeats'
+import { markHidden } from '../hidden-marks'
 
 export interface DrawOptions {
   readonly scale: number
@@ -99,49 +101,93 @@ export async function drawScore(
   return withKeys(layout, score)
 }
 
-export async function drawPage(
-  score: Score,
-  host: HTMLElement,
-  options: {
-    readonly page: PageSetup
-    readonly staves: readonly StaffId[]
-    readonly title: string
-    readonly labels?: StaffLabels | undefined
-  },
-  signal: AbortSignal,
-): Promise<boolean> {
-  const mei = scoreToMei(score, {
+interface PageDrawing {
+  readonly page: PageSetup
+  readonly staves: readonly StaffId[]
+  readonly title: string
+  readonly labels?: StaffLabels | undefined
+  readonly credits?: HeadCredits | undefined
+}
+
+const pageMei = (score: Score, options: PageDrawing): string =>
+  scoreToMei(score, {
     staves: options.staves,
     title: options.title,
     labels: options.labels,
     systemBars: options.page.systemBars,
     chordPrint: options.page.chordPrint,
     style: options.page.style,
+    credits: options.credits,
   })
-  const [svg = ''] = await engrave(mei, { scale: 1, page: options.page })
-  if (signal.aborted) return false
-  const sheet = host.ownerDocument.createElement('div')
-  sheet.innerHTML = svg
-  const element = sheet.querySelector('svg')
-  if (!element) throw new Error('Verovio drew no page')
-  if (options.page.title !== 1)
+
+function creditsAside(element: SVGSVGElement, credits: HeadCredits | undefined) {
+  const words = credits?.words.length ?? 0
+  if (words === 0) return
+  const rows = [...element.querySelectorAll('g.pgHead tspan.rend[text-anchor="end"]')]
+  const heights = rows.map((row) => row.getAttribute('y') ?? '0')
+  rows.forEach((row, at) => {
+    const side = at < words ? at : at - words
+    row.setAttribute('y', heights[side] ?? '0')
+    if (at < words) {
+      row.setAttribute('x', '0')
+      row.setAttribute('text-anchor', 'start')
+    }
+  })
+}
+
+function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) {
+  const { page } = options
+  creditsAside(element, options.credits)
+  if (page.title !== 1)
     for (const text of element.querySelectorAll('g.pgHead [font-size]')) {
       const size = text.getAttribute('font-size') ?? ''
       const value = Number.parseFloat(size)
       if (Number.isFinite(value))
-        text.setAttribute(
-          'font-size',
-          `${value * options.page.title}${size.replace(/^[\d.]+/, '')}`,
-        )
+        text.setAttribute('font-size', `${value * page.title}${size.replace(/^[\d.]+/, '')}`)
     }
   drawJazzMarks(element, score)
   centreFourBarRepeats(element)
-  if (options.page.measureNumbers === 'none')
+  if (page.measureNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
+}
+
+function pageElement(svg: string, document: Document): SVGSVGElement {
+  const sheet = document.createElement('div')
+  sheet.innerHTML = svg
+  const element = sheet.querySelector('svg')
+  if (!element) throw new Error('Verovio drew no page')
+  return element
+}
+
+export async function drawPage(
+  score: Score,
+  host: HTMLElement,
+  options: PageDrawing,
+  signal: AbortSignal,
+): Promise<boolean> {
+  const [svg = ''] = await engrave(pageMei(score, options), { scale: 1, page: options.page })
+  if (signal.aborted) return false
+  const element = pageElement(svg, host.ownerDocument)
+  finishPage(element, score, options)
   element.removeAttribute('width')
   element.removeAttribute('height')
   host.replaceChildren(element)
   return true
+}
+
+export async function pageGraphics(score: Score, options: PageDrawing): Promise<string[]> {
+  const pages = await engrave(pageMei(score, options), { scale: 1, page: options.page })
+  const serializer = new XMLSerializer()
+  return pages.map((svg) => {
+    const element = pageElement(svg, document)
+    finishPage(element, score, options)
+    markHidden(element, score, false)
+    for (const mark of element.querySelectorAll('.mark-not-printed')) mark.remove()
+    element.setAttribute('xmlns', SVG)
+    element.setAttribute('width', `${options.page.width}mm`)
+    element.setAttribute('height', `${options.page.height}mm`)
+    return serializer.serializeToString(element)
+  })
 }
 
 function withKeys(layout: ScoreLayout, score: Score): ScoreLayout {

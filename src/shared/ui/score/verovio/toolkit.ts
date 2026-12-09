@@ -138,9 +138,7 @@ export async function engraveMei(mei: string, options: EngraveOptions): Promise<
   const pages = Array.from({ length: verovio.getPageCount() }, (_, page) =>
     verovio.renderToSVG(page + 1),
   )
-  return options.page?.pageNumbers
-    ? pages.map((svg, at) => (at === 0 ? footless(svg) : svg))
-    : pages
+  return options.page?.pageNumbers ? pages.map(footless) : pages
 }
 
 function footless(svg: string): string {

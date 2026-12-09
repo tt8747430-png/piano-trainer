@@ -54,6 +54,7 @@ import {
   say,
   Segmented,
   Stepper,
+  useCreditSidesOf,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
@@ -61,7 +62,7 @@ import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
 import { ScorePage, useStaffLabels } from '@/shared/ui/score'
 import { wholeScore } from '@/widgets/score-sheet'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { pageSetup } from '../model/page-setup'
+import { pageSetup } from '@/features/song-files'
 import { useStaffHeads } from '../model/use-staff-heads'
 
 const printedChords = (print: ChordPrint): string[] => [
@@ -186,6 +187,7 @@ export function LayoutPanel() {
   const [resetting, setResetting] = useState(false)
   const score = useMemo(() => wholeScore(draft, view.lyrics), [draft, view.lyrics])
   const heads = useStaffHeads()
+  const creditSides = useCreditSidesOf()
   const names = useStaffNames(heads)
   const staves: StaffId[] = [
     ...heads.map((_, place) => singleStaff(place)),
@@ -276,6 +278,7 @@ export function LayoutPanel() {
                 labels={labels}
                 title={meta.title}
                 page={pageSetup(draft.layout)}
+                credits={creditSides(draft.header)}
               />
             </PageTextStyle>
           ) : null}

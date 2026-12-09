@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Graphics export (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Export ends in
+  Graphics (.svg): each page as an SVG, several zipped, as Dorico's, MuseScore's and Flat's image export.
+
 - **Accidentals (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Layout holds
   Accidentals after Tuplets: Rule (Common practice · Every note) and Courtesy accidentals (Show · Hide), as Dorico's
   Notation Options.

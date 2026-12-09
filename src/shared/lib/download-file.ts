@@ -13,4 +13,5 @@ export function downloadFile(bytes: Uint8Array<ArrayBuffer>, name: string, type:
 
 const UNSAFE = /[/\\:*?"<>|]/g
 
-export const fileTitle = (title: string): string => title.replace(UNSAFE, '-')
+export const fileTitle = (title: string): string =>
+  title.replace(UNSAFE, '-').replace(/^[-\s]+|[-\s]+$/g, '')

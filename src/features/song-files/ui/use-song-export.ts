@@ -15,6 +15,7 @@ import { arrangePiece, ownChoice } from '@/features/practice'
 import { useLocale } from '@/shared/i18n'
 import { exportMidi } from '../model/export-midi'
 import { useAudioExport } from './use-audio-export'
+import { useGraphicsExport } from './use-graphics-export'
 import { exportMusicXml, type MusicXmlFormat } from '../model/export-music-xml'
 
 type Credit = NonNullable<Piece['credits']>[number]
@@ -32,6 +33,7 @@ export interface SongFiles {
   readonly musicXml: (format?: MusicXmlFormat) => void
   readonly midi: () => void
   readonly audio: () => void
+  readonly graphics: () => void
 }
 
 export function useSongFiles(): (piece: Piece) => SongFiles {
@@ -40,13 +42,16 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
   const headingsOf = usePieceHeadingsOf()
   const staffTitle = useStaffTitle()
   const audioOf = useAudioExport()
+  const graphicsOf = useGraphicsExport()
   return (piece) => {
     const chart = chartOf(piece)
     const title = entryTitles(piece, locale).primary
     const staffNames = staffNamesOf(chart.staves ?? [], locale)
     const composer =
       chart.header?.composer ?? creditNames(chart.credits, ['music', 'words-and-music', 'authors'])
-    const lyricist = chart.header?.lyricist ?? creditNames(chart.credits, ['words', 'russian-text'])
+    const lyricist =
+      chart.header?.lyricist ??
+      creditNames(chart.credits, ['words', 'words-and-music', 'authors', 'russian-text'])
     return {
       musicXml: (format) =>
         exportMusicXml(
@@ -65,6 +70,16 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           },
           format,
         ),
+      graphics: graphicsOf(musicOf(chart), {
+        title,
+        staffNames,
+        credits: {
+          ...(composer ? { composer } : {}),
+          ...(lyricist ? { lyricist } : {}),
+          ...(chart.header?.arranger ? { arranger: chart.header.arranger } : {}),
+          ...(chart.header?.translator ? { translator: chart.header.translator } : {}),
+        },
+      }),
       audio: audioOf({
         performance: arrangePiece(chart, ownChoice(chart), BUILT_IN_PATTERNS),
         title,

@@ -1,4 +1,11 @@
-import { FileArchive, FileAudio, FileCode, FileMusic, type LucideIcon } from 'lucide-react'
+import {
+  FileArchive,
+  FileAudio,
+  FileCode,
+  FileImage,
+  FileMusic,
+  type LucideIcon,
+} from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, type Piece } from '@/entities/piece'
@@ -12,6 +19,7 @@ export type ExportFiles = {
   readonly midi: () => void
   readonly midiAligned?: (() => void) | undefined
   readonly audio?: (() => void) | undefined
+  readonly graphics?: (() => void) | undefined
 }
 
 type Row = {
@@ -69,6 +77,17 @@ export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () =
             icon: FileAudio,
             paint: 'yellow' as const,
             onSelect: files.audio,
+          },
+        ]
+      : []),
+    ...(files.graphics
+      ? [
+          {
+            key: 'graphics',
+            title: t('export.graphics'),
+            icon: FileImage,
+            paint: 'grass' as const,
+            onSelect: files.graphics,
           },
         ]
       : []),

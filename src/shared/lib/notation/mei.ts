@@ -84,7 +84,21 @@ interface MeiOptions {
   readonly systemBars?: number | undefined
   readonly chordPrint?: ChordPrint | undefined
   readonly style?: NotationStyle | undefined
+  readonly credits?: HeadCredits | undefined
 }
+
+export interface HeadCredits {
+  readonly words: readonly string[]
+  readonly music: readonly string[]
+  readonly arranger: string
+}
+
+const composersOf = (credits: HeadCredits | undefined): string =>
+  credits
+    ? [...credits.words, ...credits.music, ...(credits.arranger ? [credits.arranger] : [])]
+        .map((line) => `<composer>${escape(line)}</composer>`)
+        .join('')
+    : ''
 
 export interface PrintedName {
   readonly text: string
@@ -181,7 +195,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0">',
-    `<meiHead><fileDesc><titleStmt><title>${escape(title)}</title></titleStmt><pubStmt/></fileDesc></meiHead>`,
+    `<meiHead><fileDesc><titleStmt><title>${escape(title)}</title>${composersOf(options.credits)}</titleStmt><pubStmt/></fileDesc></meiHead>`,
     '<music><body><mdiv><score>',
     scoreDef,
     `<section><sb/>${body.map((part) => (typeof part === 'string' ? part : part())).join('')}</section>`,

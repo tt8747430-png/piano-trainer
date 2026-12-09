@@ -124,6 +124,7 @@ export function PlayerLayout({
   recordings,
   record,
   musicXml,
+  graphics,
   share,
   display,
   parts,
@@ -168,6 +169,7 @@ export function PlayerLayout({
   pages?: readonly SettingsPageRow[]
   onEdit?: (() => void) | undefined
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
+  graphics?: (() => void) | undefined
   share?: { readonly onSelect: () => void } | undefined
   display?: ReactNode
   parts?: ReactNode
@@ -233,6 +235,7 @@ export function PlayerLayout({
     music: { performance, title, tempo: player.tempo },
     staves: names,
     musicXml,
+    graphics,
   })
   const exportItems = useExportItems()(files)
   const bandActs: MenuItem[] = (
