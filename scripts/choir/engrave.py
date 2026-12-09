@@ -814,10 +814,11 @@ def marks_mscx(score, spec, nums):
             loc = ET.SubElement(pv, 'location')
             ET.SubElement(loc, 'fractions').text = f'-{length.numerator}/{length.denominator}'
             ev.insert(list(ev).index(et) if et is not None else len(ev), end_sp)
-        elif what.split('/')[0] == 'tenuto':
+        elif what.split('/')[0] in ('tenuto', 'accent'):
             # On every voice's note at that point (tenuto/Bass: that voice's alone), above the upper voice of a
-            # staff and below the lower, as printed (song 41, bar 29)
+            # staff and below the lower, as printed (song 41, bar 29; song 27's accent, bar 27)
             only = what.split('/')[1] if '/' in what else None
+            artic = 'articTenuto' if what.split('/')[0] == 'tenuto' else 'articAccent'
             for si, st_ in enumerate(staffs):
                 for m2, n2 in zip(st_.findall('Measure'), nums):
                     if n2 != mk['bar']:
@@ -829,7 +830,7 @@ def marks_mscx(score, spec, nums):
                         if t2 is None or t2.tag != 'Chord' or t2.find('Articulation') is not None:
                             continue
                         a = ET.Element('Articulation')
-                        ET.SubElement(a, 'subtype').text = 'articTenutoAbove' if vi == 0 else 'articTenutoBelow'
+                        ET.SubElement(a, 'subtype').text = artic + ('Above' if vi == 0 else 'Below')
                         t2.insert(0, a)
                     break
         elif what.split('/')[0] == 'fermata':

@@ -1116,3 +1116,13 @@ by hand.
   house size the last line went to a second page (`spatium: 1.2`). It slurs the altos' sixteenths under the
   sopranos' "u" and "ce" (bars 8 and 16) as well as the sopranos': `slur: Alto 8+3/8 +1/16` (the sixteenths start
   after the dotted quarter, at 3/8, not on the second beat).
+- **Song 27's second pass: marks a beat off, triplets beamed, the texts' face and size.**
+  - the sheet flags its triplets under their brackets (bars 5-7, 10, 12, 14, 26, 28): `flagged-triplets:`; it prints
+    ş and ţ (`cedillas`) and no page number, in the parts too (`no-page-numbers`);
+  - "în" (bar 3) is held over the sopranos' C-A♭ with no line and no slur: `în| _` with `unslurred: 3`;
+  - dynamics and hairpins read beat by beat on a 300 dpi crop: the p of bars 4 and 20 stands on the last beat (the
+    pickup "Sfin", "pâi"), the pp of bar 7 on its first, bar 5's crescendo in that bar, bar 13's decrescendo over its
+    second half (not bar 12's), bars 2-3, 9, 10-11, 19 and 36's hairpins their printed lengths;
+  - an accent over the sopranos' first chord of bar 27: `marks: 27 accent/Soprano` (`accent` placed as `tenuto`);
+  - "Moderato religioso" and "dolce" in Arial at the sheet's size: `texts-font: Arial`, `texts-size: 14` (a new key;
+    measure a text's width against the system's, ours and the sheet's).

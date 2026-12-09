@@ -48,6 +48,9 @@ def values(spec=None):
     if spec.get('texts_font'):
         # the sheet's texts over and under the staves (voice names, "Cor mut cu A", the tempo) in its own font (song 19)
         v['staffTextFontFace'] = spec['texts_font']
+    if spec.get('texts_size'):
+        # the sheet's texts at its size (song 27)
+        v['staffTextFontSize'] = spec['texts_size']
     if spec.get('no_page_numbers'):
         # a sheet that numbers no page (song 18)
         v['showHeader'] = '0'

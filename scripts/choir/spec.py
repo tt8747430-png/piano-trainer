@@ -90,6 +90,8 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        house's serif (song 16, exported from MuseScore)
     texts-font: Arial                  the texts over and under the staves in the sheet's font, where it is not the
                                        house's serif (song 19)
+    texts-size: 12                     the texts over the staves in the sheet's size in points (song 27's "Moderato
+                                       religioso", "dolce")
     no-page-numbers                    no page number at a page's top, as a sheet that prints none (song 18)
     unnumbered: 1                      bars printed without their number: bar 1 after a pickup, as a MuseScore 2
                                        sheet numbers every bar but the first (Casatorie); a bar after a line that
@@ -149,7 +151,7 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        marks as printed: a dynamic (pp p mp mf f ff), a hairpin (< or > with its
                                        length in whole notes) at a bar (+ where in the bar), a fermata over every
                                        voice at that point (fermata/Bass: over that voice alone), a tenuto on every
-                                       voice's note there (tenuto/Bass: that voice's), a bold italic text, a
+                                       voice's note there (tenuto/Bass: that voice's; accent the same), a bold italic text, a
                                        breath mark (the sheet's comma) after the note before that point (5+3/4 breath;
                                        `breath upper` over the top staff alone);
                                        ` lower` after a dynamic or hairpin sets it on the second staff, beside the top's
@@ -333,6 +335,8 @@ def read(song_dir):
             spec['bar_number_style'] = (size, {'upright': '0', 'italic': '2'}[slant])
         elif key == 'texts-font':
             spec['texts_font'] = value.strip()
+        elif key == 'texts-size':
+            spec['texts_size'] = value.strip()
         elif key == 'numbers-font':
             spec['numbers_font'] = value.strip()
         elif key == 'footer':
