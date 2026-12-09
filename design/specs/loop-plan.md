@@ -33,6 +33,9 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   freely movable on the score like the musescore does and also what about the pallete menus or options with names and
   with no names switch like flat. how do other editors do this. what about popable pallete and other improvements of
   the layout, how do other editors do this and all such questions you should ask yourself"
+- 2026-12-09: "and things like tempo or verse are also text that is freely movable and also other things on the score"
+- 2026-12-09: "also for the menus or features also read the flat release notes of the newes versions and plan them also or
+  queue them also"
 
 ## Queue
 
@@ -43,6 +46,10 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   menus, keys shown); browser check; spec "#### Right-click menus" replacing its Decided-against row; log; commit.
 - [x] The title, subtitle and credits typed in place on the page.
 - [ ] Dorico's popovers (type a tempo, key, time signature): canvas drawn (pending publish); port.
+- [ ] The tempo mark and the section label ("Verse") dragged freely as text, and every other printed thing (title
+  block, rehearsal marks, chord symbols, lyrics lines, the pedal, octave lines, slurs' ends).
+- [ ] Flat's newest release notes read (flat.io changelog and help center, 2025–2026); each feature and menu change the
+  app lacks queued here and built.
 - [ ] Every text, annotation, dynamic and ornament dragged freely on the page, in both axes, as MuseScore's (drag any
   element; offsets kept, Reset position returns it); research MuseScore's drag and Sibelius's `DRAG_INTERACTIONS.md`.
 - [ ] The palette's names on or off (icons alone, or icon and name), as Flat's palette display switch; research how
