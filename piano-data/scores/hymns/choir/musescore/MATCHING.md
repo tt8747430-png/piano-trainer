@@ -1074,3 +1074,6 @@ by hand.
     (`[Bass above italic]`);
   - the sopranos' blank bars 49-56 (`x:`) are written in the altos' rhythm: a blank as long as the bar made the
     Soprano part take the altos' notes there; in that rhythm the part prints rests.
+- **Hyphens across a melisma printed as a line.** Song 20 prints "A-le-lu - - ia" with hyphens spaced under the
+  slurred notes (bars 8 and 20), where the builder drew a hold line after "lu": `lu| _ _ _ -- ia` holds the syllable
+  with no line and draws the hyphen across. Its sheet numbers no page (`no-page-numbers`).
