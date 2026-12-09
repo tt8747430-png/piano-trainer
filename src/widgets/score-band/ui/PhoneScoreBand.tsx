@@ -37,6 +37,7 @@ import {
 import {
   chosenOf,
   pickOf,
+  FeelRows,
   RepeatsRow,
   SpeedRow,
   TransposeRows,
@@ -191,6 +192,7 @@ export function PhoneScoreBand({
                 }))}
                 onChange={setMetronome}
               />
+              <FeelRows />
               <RepeatsRow />
             </GroupRows>
             {audio ? (

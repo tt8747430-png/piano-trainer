@@ -19,6 +19,7 @@ import { clickLevel, voicedClick, type ClickVoicing } from './click-voice'
 import { joinedNotes } from './legato'
 import { glissandoTargets, loudness, markedSounds, rollOffsets, tremoloPartners } from './marks'
 import { pedalHeld, pedalSpans } from './pedal-marks'
+import { emphasised, espressivoLevels, rubatoEasings, type Espressivo, type Rubato } from './feel'
 import { isSwung, SWING_SHARE, swungBy, writtenShare, type SwingFeel } from './swing'
 import { tempoWarp } from './tempo-marks'
 
@@ -99,6 +100,8 @@ interface ScheduleOptions {
   readonly clicks?: boolean
   readonly voicing?: ClickVoicing
   readonly swing?: SwingFeel
+  readonly espressivo?: Espressivo
+  readonly rubato?: Rubato
 }
 
 export interface Cue {
@@ -195,7 +198,8 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const tempo = checkedTempo(options.tempo)
   const swung = placement(performance, options.swing, checkedTempo(options.tempo))
   const marked = performance.timing ?? performance.notes
-  const warp = tempoWarp(marked, performance.bars[0]?.tempo)
+  const { espressivo = 'senza', rubato = 'meccanico' } = options
+  const warp = tempoWarp(marked, performance.bars[0]?.tempo, rubatoEasings(performance, rubato))
   const place = (tick: Tick) => warp(swung(tick))
   const pedal = pedalHeld(performance.pedal)
   const counted = options.countIn ? countInBeats(performance, fromTick) : []
@@ -215,7 +219,8 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const heard = (n: PerformanceNote) =>
     inPass(n.startTick) || (n.startTick < fromTick && n.startTick + n.durationTicks > fromTick)
   const levels = loudness(performance.notes)
-  const emphasis = metricEmphasis(performance)
+  const emphasis = emphasised(espressivo) ? metricEmphasis(performance) : () => 1
+  const shaped = espressivoLevels(performance, espressivo)
   const rolls = rollOffsets(performance.notes)
   const glissTo = glissandoTargets(performance.notes)
   const partners = tremoloPartners(performance.notes)
@@ -239,7 +244,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       at: at(start) + (rolls[i] ?? 0),
       duration: length(full),
       ...(end > written ? { held: length(at(written) - at(start)) } : {}),
-      velocity: n.velocity * (levels[i] ?? 1) * emphasis(n.startTick),
+      velocity: n.velocity * (levels[i] ?? 1) * emphasis(n.startTick) * (shaped[i] ?? 1),
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
       ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),

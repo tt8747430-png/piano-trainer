@@ -370,6 +370,23 @@ export const player = {
     shortcuts: 'Shortcuts',
   },
   band: {
+    espressivo: {
+      label: 'Espressivo',
+      meccanico: 'Meccanico',
+      senza: 'Senza espressivo',
+      poco: 'Poco espressivo',
+      espressivo: 'Espressivo',
+      molto: 'Molto espressivo',
+    },
+    rubato: {
+      label: 'Rubato',
+      meccanico: 'Meccanico',
+      senza: 'Senza rubato',
+      poco: 'Poco rubato',
+      rubato: 'Rubato',
+      piu: 'Più rubato',
+      molto: 'Molto rubato',
+    },
     repeats: 'Play repeats',
     mode: 'Mode',
     record: 'Record',

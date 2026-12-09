@@ -205,6 +205,10 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Espressivo and Rubato (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Playback
+  options holds Espressivo (default Espressivo) and Rubato (default Meccanico) before Play repeats, as Sibelius's
+  Performance: each phrase swells and slows at its end.
+
 - **MIDI export as played (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** a MIDI file
   keeps the score's swing and the articulations' lengths, as Sibelius's export.
 

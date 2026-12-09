@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · ESPRUB · Playback options gains Espressivo (Meccanico · Senza · Poco · Espressivo · Molto espressivo, default Espressivo) and Rubato (Meccanico · Senza · Poco · Rubato · Più · Molto rubato, default Meccanico) before Play repeats, pop-up lists as Sibelius's Play › Interpretation › Performance · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
@@ -31,6 +30,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · ESPRUB · Playback options gains Espressivo (Meccanico · Senza · Poco · Espressivo · Molto espressivo, default Espressivo) and Rubato (Meccanico · Senza · Poco · Rubato · Più · Molto rubato, default Meccanico) before Play repeats, pop-up lists as Sibelius's Play › Interpretation › Performance · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1054
 
 - 2026-12-09 · PLAYREPEATS2 · the editor's Playback options gain Play repeats too, after Hands on the laptop and Metronome on the phone, as its Play now follows repeats from the caret · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1053
 

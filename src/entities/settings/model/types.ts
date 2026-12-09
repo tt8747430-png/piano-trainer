@@ -24,8 +24,10 @@ import {
   TRAINER_BARS,
   type BarTrainer,
   type BeatLevel,
+  type Espressivo,
   type MetronomeMeter,
   type MetronomeSound,
+  type Rubato,
   type SpeedTrainer,
   type Subdivision,
 } from '@/shared/lib/schedule'
@@ -63,11 +65,15 @@ export interface PlaybackSettings {
   readonly countdown: Countdown
   readonly speedStep: SpeedStep
   readonly repeats: boolean
+  readonly espressivo: Espressivo
+  readonly rubato: Rubato
 }
 export const DEFAULT_PLAYBACK: PlaybackSettings = {
   countdown: 'audible',
   speedStep: 5,
   repeats: true,
+  espressivo: 'espressivo',
+  rubato: 'meccanico',
 }
 
 export interface TrainerSettings {

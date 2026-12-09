@@ -7,6 +7,8 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 
+import type { Easing } from './feel'
+
 const SLOWER = 0.75
 const MOVE_TO: Partial<Record<Expression, number>> = {
   'molto-rit': 0.5,
@@ -40,7 +42,17 @@ interface TempoChange {
   readonly until?: Tick
 }
 
-function tempoChanges(notes: Marked, written: number | undefined): TempoChange[] {
+function tempoChanges(
+  notes: Marked,
+  written: number | undefined,
+  easings: readonly Easing[] = [],
+): TempoChange[] {
+  const eased = easings.map(({ tick, until, target }): TempoChange => ({
+    tick,
+    kind: 'pause',
+    target,
+    until,
+  }))
   return notes
     .flatMap((n): TempoChange[] => {
       const changes: TempoChange[] = []
@@ -64,6 +76,7 @@ function tempoChanges(notes: Marked, written: number | undefined): TempoChange[]
         })
       return changes
     })
+    .concat(eased)
     .sort((a, b) => a.tick - b.tick)
 }
 
@@ -91,8 +104,12 @@ function factorAt(changes: readonly TempoChange[], tick: Tick): number {
 const stepFactor = (changes: readonly TempoChange[], step: number): number =>
   factorAt(changes, step * STEP + STEP / 2)
 
-export function tempoWarp(notes: Marked, written?: number): (tick: Tick) => number {
-  const changes = tempoChanges(notes, written)
+export function tempoWarp(
+  notes: Marked,
+  written?: number,
+  easings: readonly Easing[] = [],
+): (tick: Tick) => number {
+  const changes = tempoChanges(notes, written, easings)
   if (changes.length === 0) return (tick) => tick
   const sums = [0]
   return (tick) => {

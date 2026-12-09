@@ -18,6 +18,8 @@ import {
   type ClickVoicing,
   type Hands,
   type RecordingAlong,
+  type Espressivo,
+  type Rubato,
   type SwingFeel,
 } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
@@ -42,6 +44,8 @@ export interface PracticeSetup {
   readonly ceiling?: number
   readonly speedTraining: boolean
   readonly swing: SwingFeel
+  readonly espressivo?: Espressivo
+  readonly rubato?: Rubato
   readonly loop: BarRange | null
   readonly metronome: boolean
   readonly countIn: boolean
@@ -108,7 +112,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
 
   const { tempo, ownTempo, speedTraining, swing, metronome, countIn, mix } = setup
   const restBeats = setup.rest
-  const { restSilent, repeats } = setup
+  const { restSilent, repeats, espressivo, rubato } = setup
   const mixed = useRef(mix)
   const accompanyAll = useRef(setup.accompany !== false)
   useLayoutEffect(() => {
@@ -160,6 +164,8 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
         metronome,
         clicks,
         swing,
+        ...(espressivo ? { espressivo } : {}),
+        ...(rubato ? { rubato } : {}),
         rest: restBeats,
         ...(restSilent ? { restSilent } : {}),
         ...(repeats === undefined ? {} : { passes: repeats }),

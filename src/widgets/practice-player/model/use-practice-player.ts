@@ -144,6 +144,8 @@ export function usePracticePlayer(
     ...(view.target !== undefined ? { ceiling: view.target } : {}),
     speedTraining: view.speedTraining,
     swing: view.swing,
+    espressivo: playback.espressivo,
+    rubato: playback.rubato,
     loop,
     metronome: click,
     countIn: playback.countdown !== 'none',

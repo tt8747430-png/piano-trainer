@@ -13,7 +13,13 @@ import {
   type SavingOptions,
 } from '@/shared/lib'
 import { isInversion, MIDDLE_C_NAMES, midi, type Midi } from '@/shared/lib/music'
-import { beatsOf, BPM_RANGE, isMetronomeMeter } from '@/shared/lib/schedule'
+import {
+  beatsOf,
+  BPM_RANGE,
+  ESPRESSIVO_LEVELS,
+  isMetronomeMeter,
+  RUBATO_LEVELS,
+} from '@/shared/lib/schedule'
 import {
   CHORD_KEYS_MAX,
   DEFAULT_CHORD_FINDER,
@@ -90,7 +96,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 75
+export const SETTINGS_VERSION = 76
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -188,6 +194,8 @@ function playbackSettings(value: unknown): PlaybackSettings {
     countdown: isCountdown(saved.countdown) ? saved.countdown : initial.countdown,
     speedStep: isSpeedStep(saved.speedStep) ? saved.speedStep : initial.speedStep,
     repeats: typeof saved.repeats === 'boolean' ? saved.repeats : initial.repeats,
+    espressivo: isEspressivo(saved.espressivo) ? saved.espressivo : initial.espressivo,
+    rubato: isRubato(saved.rubato) ? saved.rubato : initial.rubato,
   }
 }
 
@@ -231,6 +239,8 @@ function recorderSettings(value: unknown): RecorderSettings {
 
 const isStartMode = isOneOf(EDITOR_START_MODES)
 const isChordWindow = isOneOf(CHORD_WINDOWS)
+const isEspressivo = isOneOf(ESPRESSIVO_LEVELS)
+const isRubato = isOneOf(RUBATO_LEVELS)
 
 const deviceName = (value: unknown): string | null =>
   typeof value === 'string' && value.length > 0 && value.length <= DEVICE_NAME_MAX ? value : null

@@ -755,6 +755,21 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Espressivo and Rubato (built 2026-12-09)
+
+**Research.** Sibelius's Play › Interpretation › Performance sets two pop-up lists per score: Espressivo (Meccanico,
+Senza espressivo, Poco espressivo, Espressivo, Molto espressivo; default Espressivo) shapes the loudness of each phrase,
+and Rubato (Meccanico, Senza rubato, Poco rubato, Rubato, Più rubato, Molto rubato; default Meccanico) bends its time;
+Meccanico turns off meter emphasis too (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 15, Ref p.646–660). Dorico's
+note expression and beat stress are the same idea (`dorico/piano-trainer-comparison/PLAYER_AND_PIANO_SETTINGS.md` §1.1).
+
+**Built.** Playback options holds Espressivo and Rubato before Play repeats, quiet pop-up rows, in the Player and the
+editor on both sizes (`playback.espressivo`, `playback.rubato`, Settings 76, home Player). A phrase is a line of the
+song. Espressivo swells each phrase towards its middle and lifts its higher notes, by none, half, one and 1.6 times
+(Molto: a phrase's middle about 13% louder than its ends); Meccanico also drops the meter's emphasis. Rubato eases the
+last two beats of each phrase in four steps, from none to 40% slower at Molto. One engine for the Player, the editor
+and the loop (`shared/lib/schedule/feel.ts`).
+
 #### MIDI export as it is played (small) (built 2026-12-09)
 
 **Research.** Sibelius exports MIDI with the performance baked in: swing, articulation lengths, fermatas

@@ -3,6 +3,7 @@ import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import { passTickAt } from './playhead'
 import { schedule, type Audible, type Scheduled, type Sound } from './schedule'
+import type { Espressivo, Rubato } from './feel'
 import type { SwingFeel } from './swing'
 
 export interface SpeedUp {
@@ -21,6 +22,8 @@ export interface LoopOptions {
   readonly voicing?: ClickVoicing | undefined
   readonly clicks?: boolean
   readonly swing?: SwingFeel
+  readonly espressivo?: Espressivo
+  readonly rubato?: Rubato
   readonly rest?: number
   readonly restSilent?: boolean
   readonly passes?: number
@@ -86,6 +89,8 @@ function passAt(
     ...(options.voicing ? { voicing: options.voicing } : {}),
     clicks: options.clicks !== false,
     swing: options.swing ?? 'straight',
+    ...(options.espressivo ? { espressivo: options.espressivo } : {}),
+    ...(options.rubato ? { rubato: options.rubato } : {}),
   })
   return {
     ...(first

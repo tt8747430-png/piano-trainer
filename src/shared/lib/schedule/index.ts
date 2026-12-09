@@ -61,6 +61,7 @@ export {
   type RecordingPlay,
 } from './recording'
 export { recorderClicks, type ClickPlan } from './recorder-clicks'
+export { ESPRESSIVO_LEVELS, RUBATO_LEVELS, type Espressivo, type Rubato } from './feel'
 export { performanceMidi, type PartNames, type PerformanceMidiOptions } from './performance-midi'
 export type { GridBar } from './grid'
 export { gainVelocity, HAND_VELOCITY, velocityGain, volumeGain } from './velocity'

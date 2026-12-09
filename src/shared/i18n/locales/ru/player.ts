@@ -384,6 +384,23 @@ export const player: LocaleResources['player'] = {
     shortcuts: 'Клавиши',
   },
   band: {
+    espressivo: {
+      label: 'Espressivo',
+      meccanico: 'Meccanico',
+      senza: 'Senza espressivo',
+      poco: 'Poco espressivo',
+      espressivo: 'Espressivo',
+      molto: 'Molto espressivo',
+    },
+    rubato: {
+      label: 'Rubato',
+      meccanico: 'Meccanico',
+      senza: 'Senza rubato',
+      poco: 'Poco rubato',
+      rubato: 'Rubato',
+      piu: 'Più rubato',
+      molto: 'Molto rubato',
+    },
     repeats: 'Играть повторы',
     mode: 'Режим',
     record: 'Записать',

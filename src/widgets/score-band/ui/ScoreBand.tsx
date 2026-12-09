@@ -5,6 +5,7 @@ import { selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/set
 import { MidiKeyboardRows } from '@/features/connect-midi'
 import { PianoKeysPopover, type PianoKeysShown } from '@/features/live-keyboard'
 import { setPlayback } from '@/features/set-preference'
+import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
 import {
@@ -194,6 +195,43 @@ export function SpeedRow({ playback, label }: { playback: BandPlayback; label?: 
   )
 }
 
+export function FeelRows() {
+  const { t } = useTranslation('player')
+  const store = useSettingsStoreApi()
+  const espressivo = useSettings((state) => selectPlayback(state).espressivo)
+  const rubato = useSettings((state) => selectPlayback(state).rubato)
+  return (
+    <>
+      <GroupRow label={t('band.espressivo.label')} setting="playback.espressivo">
+        <Dropdown
+          quiet
+          align="end"
+          label={t('band.espressivo.label')}
+          value={espressivo}
+          options={ESPRESSIVO_LEVELS.map((level) => ({
+            value: level,
+            label: t(`band.espressivo.${level}`),
+          }))}
+          onChange={(next) => setPlayback(store, { espressivo: next })}
+        />
+      </GroupRow>
+      <GroupRow label={t('band.rubato.label')} setting="playback.rubato">
+        <Dropdown
+          quiet
+          align="end"
+          label={t('band.rubato.label')}
+          value={rubato}
+          options={RUBATO_LEVELS.map((level) => ({
+            value: level,
+            label: t(`band.rubato.${level}`),
+          }))}
+          onChange={(next) => setPlayback(store, { rubato: next })}
+        />
+      </GroupRow>
+    </>
+  )
+}
+
 export function RepeatsRow() {
   const { t } = useTranslation('player')
   const store = useSettingsStoreApi()
@@ -338,6 +376,7 @@ export function ScoreBand({
               {practice.map((choice) => (
                 <ChoiceRow key={choice.key} choice={choice} />
               ))}
+              <FeelRows />
               <RepeatsRow />
             </GroupRows>
           </PanelPopover>
