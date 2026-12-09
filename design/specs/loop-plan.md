@@ -1,0 +1,52 @@
+# The loop's plan
+
+Every ask the owner sends mid-loop is written here first, verbatim, as a queued item, before any other work; the
+loop then works the queue top to bottom, one item a turn of the steps below, and ticks each when committed. The
+`canvas-ledger` hook prints this file after every compaction, so the plan is read from the file, never from a summary.
+
+## Steps for each item
+
+1. Research (`piano-data/research`, the area's spec rulings, the feedback log).
+2. The canvas generator in `design/canvas`; `python3 build.py && python3 index.py && python3 checks/regress.py`.
+3. Shoot the board (`checks/run.mjs`); ledger line **pending** in `design/canvas/CHANGES.md`; commit.
+4. Publish (a refused publish is one line; the line stays pending); move the line to Changes with its version.
+5. Port to the app from the board's code; `npm run typecheck`; check it in the browser at 402 and 1710.
+6. The spec section in `design/specs/<area>.md`, the feedback-log bullet, Prettier on touched files.
+7. Commit by path, push to the session branch. One line, then the next item. Only "stop" ends the loop.
+
+## The owner's asks, verbatim
+
+- 2026-12-09: "why did you stop continue with all the score features all the thigns should be editable and so on read
+  all the researches of the scores and scores editing and continue also implement all the musescore features"
+- 2026-12-09: "such exuses are not correct and also check whether you removed other features with such excuses. we
+  need to add features from the musescore dorico flat sibelius"
+- 2026-12-09: "improve the export or print and also is everything on the score editable and also is the text itself
+  editable inline and also everything should be editable directly also on the score sheet, and what about the right
+  click menus also. did you port every features from the other editors. and what about the toolbar at the top, do we
+  use it properly and and about the adding chord popup and other popups and things"
+- 2026-12-09: "also find other excuses and not adding features like the other editors have and improve this and also
+  continue in loop and don't stop and fix all instructions that tell you to stop or to report something … publishing
+  an artifact block is also not an excuse or reason to stop"
+- 2026-12-09: "learn to add such prompts to the plan and run them so you have a proper plan of implementing it … make
+  a proper plan that survives context compaction"
+
+## Queue
+
+- [x] Instructions that stopped the loop: owner-way's "A loop never stops" names publishes, Artifact blocks and skill
+  STOP or report steps; no editor feature excused (committed).
+- [x] This plan, printed by the compaction hook.
+- [ ] Right-click menus on the score: canvas v1067 done; app `ScoreMenu.tsx` around the sheet (item and paper
+  menus, keys shown); browser check; spec "#### Right-click menus" replacing its Decided-against row; log; commit.
+- [ ] Every printed text edited in place: title, subtitle and credits inline on the page; a section's free text;
+  the tempo typed in place; dynamics and words open on a click.
+- [ ] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
+- [ ] Dorico's popovers brought back: type a tempo, a time signature, a key, an articulation at the note (Type a
+  dynamic exists); remove the Decided-against row.
+- [ ] The top toolbar audited against Flat's `essentials` and `actions` groups, Dorico's and MuseScore's toolbars:
+  what is missing (voices, noteheads, quarter tones, lasso, the display mode) built.
+- [ ] Export and Print: a Print dialog with range (all, pages, bars), staves, paper size and orientation, as
+  Dorico's Print mode and MuseScore's; Export the same choices.
+- [ ] Pan per part in Audio › Volume ported (StereoPanner, `sound.pans`, a slider per staff).
+- [ ] Excuses in the spec built: 15ma and 15mb at the octave lines, 22ma and 22mb, Loco; Organ (a second braced
+  staff); `accidentals.json` and `line-styles.json` taken; the 128th note; Low-CPU playback.
+- [ ] Remaining research candidates: shape notes, Live Tempo, parts.

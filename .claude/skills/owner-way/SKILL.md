@@ -108,6 +108,10 @@ differs, these win, for both.
 - **No questions** (owner, 2026-11-13: "in the autonomous mode you don't ask questions to me"): every open choice is
   researched, decided, built and said in one line.
 - **Each change is committed and pushed** to the session branch; `main` only when the owner asks.
+- **Every ask goes in the plan first** (owner, 2026-12-09: "learn to add such prompts to the plan and run them … make
+  a proper plan that survives context compaction"): an ask sent mid-loop is written verbatim into
+  `design/specs/loop-plan.md` and queued as items before any other work; the loop works its Queue top to bottom and
+  ticks each item when committed. The compaction hook prints it; after a compaction the plan is read from the file.
 - **The area in hand is finished first** (owner, 2026-11-26: "we are now on the player and editor not finished"): the
   last area the owner named holds the loop, every board of it, phone and laptop, every sheet, menu and state, the same
   model on both sizes. An app-wide ask is done there first and reaches other areas only once it is finished.
