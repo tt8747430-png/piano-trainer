@@ -84,6 +84,13 @@ export const editor: LocaleResources['editor'] = {
   },
   copy: 'Копировать',
   cut: 'Вырезать',
+  select: {
+    label: 'Выделить',
+    all: 'Весь нотоносец',
+    more: 'Ещё',
+    top: 'Верхняя нота',
+    bottom: 'Нижняя нота',
+  },
   paste: 'Вставить',
   clip: {
     nothing: 'У курсора нечего копировать',

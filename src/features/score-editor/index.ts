@@ -32,6 +32,7 @@ export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
 export { chosenBars, MOST_BARS } from './model/form-edits'
 export { draftPickup, startsLine } from './model/bars'
 export {
+  CHORD_EDGES,
   EDIT_MODES,
   type BarEdit,
   type CaretMove,

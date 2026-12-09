@@ -82,6 +82,13 @@ export const editor = {
   },
   copy: 'Copy',
   cut: 'Cut',
+  select: {
+    label: 'Select',
+    all: 'All of the staff',
+    more: 'More',
+    top: 'Top note',
+    bottom: 'Bottom note',
+  },
   paste: 'Paste',
   clip: {
     nothing: 'Nothing to copy at the caret',

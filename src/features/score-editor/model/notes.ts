@@ -198,14 +198,34 @@ export function addToChord(
   return withNotes(draft, layer, [...notesOf(draft, layer), added])
 }
 
-export type Where = Tick | TickSpan | { readonly at: Tick; readonly key: Midi }
+export interface NotePlace {
+  readonly at: Tick
+  readonly key: Midi
+}
+
+export type Where = Tick | TickSpan | NotePlace | { readonly picked: readonly NotePlace[] }
 
 export const isAt = (where: Where) => (n: DraftNote) =>
   typeof where === 'number'
     ? n.startTick === where
-    : 'key' in where
-      ? n.startTick === where.at && n.midi === where.key
-      : n.startTick >= where.from && n.startTick < where.to
+    : 'picked' in where
+      ? where.picked.some((place) => place.at === n.startTick && place.key === n.midi)
+      : 'key' in where
+        ? n.startTick === where.at && n.midi === where.key
+        : n.startTick >= where.from && n.startTick < where.to
+
+export function chordEdges(
+  notes: readonly DraftNote[],
+  edge: 'top' | 'bottom',
+): { readonly picked: readonly NotePlace[] } {
+  const ends = new Map<Tick, Midi>()
+  for (const n of notes) {
+    const held = ends.get(n.startTick)
+    if (held === undefined || (edge === 'top' ? n.midi > held : n.midi < held))
+      ends.set(n.startTick, n.midi)
+  }
+  return { picked: [...ends].map(([at, key]) => ({ at, key })) }
+}
 
 function stillSinging(kept: readonly DraftNote[], taken: readonly DraftNote[]): DraftNote[] {
   let notes = [...kept]

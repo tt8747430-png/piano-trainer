@@ -189,6 +189,9 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Select filters (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Select after
+  Paste holds All of the staff, More, Top note and Bottom note, as Dorico's Edit › Filter and Sibelius's Select.
+
 - **MIDI import options (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Import
   asks a MIDI file's Split point and Quantize before it makes the song, as Dorico's Import MIDI dialog.
 

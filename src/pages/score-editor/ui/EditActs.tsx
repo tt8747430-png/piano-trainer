@@ -1,11 +1,20 @@
-import { Clipboard, Copy, Delete, Redo2, Scissors, Undo2 } from 'lucide-react'
+import {
+  Clipboard,
+  Copy,
+  Delete,
+  Redo2,
+  Scissors,
+  SquareDashedMousePointer,
+  Undo2,
+} from 'lucide-react'
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { copyTarget, whyNoPaste } from '@/features/score-editor'
+import { CHORD_EDGES, copyTarget, whyNoPaste } from '@/features/score-editor'
 import { cn } from '@/shared/lib'
 import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
-import { ToolKey } from '@/shared/ui'
+import { ActionMenu, ToolKey } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
 export const ACT =
@@ -81,6 +90,38 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
         when: noPaste !== null || recording,
         reason: t(recording ? 'reason.whileRecording' : `clip.${noPaste ?? 'empty'}`),
       }),
+      <ActionMenu
+        key="select"
+        label={t('select.label')}
+        align="end"
+        trigger={<SquareDashedMousePointer aria-hidden />}
+        render={
+          <Button
+            variant="ghost"
+            aria-label={t('select.label')}
+            className={cn(ACT, phone ? 'text-muted-foreground' : 'text-foreground')}
+          />
+        }
+        actions={[
+          {
+            key: 'all',
+            label: t('select.all'),
+            onSelect: () => actions.dispatch({ type: 'selectAll' }),
+          },
+          {
+            key: 'more',
+            label: t('select.more'),
+            onSelect: () => actions.dispatch({ type: 'selectMore' }),
+          },
+          ...CHORD_EDGES.map((edge) => ({
+            key: edge,
+            label: t(`select.${edge}`),
+            group: 'edge',
+            unnamed: true,
+            onSelect: () => actions.dispatch({ type: 'keepEdge', edge }),
+          })),
+        ]}
+      />,
     ],
   ]
   if (phone)

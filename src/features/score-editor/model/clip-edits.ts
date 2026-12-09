@@ -94,7 +94,7 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   const from = state.selection ? selectionSpan(state.selection).from : caret
   const where = chosenSpan(state)
   const next =
-    typeof where !== 'number' && 'key' in where
+    typeof where !== 'number' && ('key' in where || 'picked' in where)
       ? deleteNotes(draft, layer, where)
       : takenAway(state, layer, where)
   return commit(state, next, { clip, caret: from, selection: null, chordNote: null, struck: null })

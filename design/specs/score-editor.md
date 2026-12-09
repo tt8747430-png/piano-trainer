@@ -755,6 +755,16 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Select filters: Top note and Bottom note (small) (built 2026-12-09)
+
+**Research.** Dorico's Edit › Filter, Notes in chords from top and from bottom
+(`dorico/ui-flow/COMMANDS.md`, Filter: `Filter.NotesInChordsFromBottom`); Sibelius's Select group and its filters.
+
+**Built.** The toolbar and the phone's acts row gain Select after Paste (Lucide's square-dashed pointer), a menu at
+its button: All of the staff, More, a hairline, then Top note and Bottom note. A filter keeps only the highest or
+lowest note at each onset of the selection, so Delete, the arrows and the palette act on it alone; with no selection
+it picks the chord's top or bottom note at the caret. Not offered on the chord symbols.
+
 #### MIDI import options (medium) (built 2026-12-09)
 
 **Research.** Dorico's Import MIDI dialog (split point, quantize; `dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md`

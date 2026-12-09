@@ -408,6 +408,17 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         )
       return graced ? { ...placed, grace: true } : placed
     }
+    case 'keepEdge': {
+      if (layer === 'chords') return state
+      if (state.selection)
+        return { ...state, selection: { ...state.selection, keep: action.edge }, chordNote: null }
+      const here = notesAt(draft, layer, caret)
+      if (here.length < 2) return state
+      const edge = here.reduce((kept, n) =>
+        (action.edge === 'top' ? n.midi > kept.midi : n.midi < kept.midi) ? n : kept,
+      )
+      return { ...state, chordNote: edge.midi }
+    }
     case 'selectMore': {
       if (state.chordNote !== null) return { ...state, chordNote: null }
       const span = state.selection ? selectionSpan(state.selection) : { from: caret, to: caret + 1 }

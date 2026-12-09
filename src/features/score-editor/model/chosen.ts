@@ -3,11 +3,24 @@ import { itemAt } from './caret'
 import { selectionSpan } from './caret-moves'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import { isHandLayer } from './draft'
-import { closeGap, deleteNotes, fingeredNotes, isAt, notesOf, type Where } from './notes'
+import {
+  chordEdges,
+  closeGap,
+  deleteNotes,
+  fingeredNotes,
+  isAt,
+  notesOf,
+  type Where,
+} from './notes'
 import type { EditorState, TickSpan } from './state'
 import { valueOf, type ChosenValue } from './values'
 
 export function chosenSpan(state: EditorState): Where {
+  if (state.selection?.keep && state.layer !== 'chords')
+    return chordEdges(
+      notesOf(state.draft, state.layer).filter(isAt(selectionSpan(state.selection))),
+      state.selection.keep,
+    )
   if (state.selection) return selectionSpan(state.selection)
   if (state.chordNote !== null) return { at: state.caret, key: state.chordNote }
   return state.caret
