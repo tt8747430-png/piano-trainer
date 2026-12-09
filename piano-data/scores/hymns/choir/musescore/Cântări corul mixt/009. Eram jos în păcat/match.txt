@@ -2,9 +2,16 @@
 lyricist: Valentin Popovici
 count-pickup
 systems: 1 4 6 8 | 10 12 14 16
-marks: 17+1/2 fermata/Soprano, 17+1/2 fermata/Bass
+marks: 17+1/2 fermata
 bar-length: 17 7/8
-slur: Tenor 9 +1/2
+double: 9
+slur: Alto 5 +1/2, Tenor 5 +1/2, Bass 5 +1/2, Alto 9 +1/2, Tenor 9 +1/2
+
+[Soprano notes]
+1: @5 C5:2~ C5:4. F4:8
+
+[Alto notes]
+1: @5 F4:4 E4:4 Eb4:4. D4:8
 
 [Soprano]
 1: @1 1.E -- ram jos în pă -- cat, dar I -- sus m'a sal -- vat; Lu -- mi -- na Lui din cer în mi -- ne'a stră -- lu --

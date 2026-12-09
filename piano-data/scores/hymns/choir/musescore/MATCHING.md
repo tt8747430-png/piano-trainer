@@ -988,3 +988,12 @@ by hand.
   repeat; song 7 prints its 4/4 after it (bar 107): `changes-after-repeats`.
 - **A line after a syllable on one note.** Song 7, bar 123: the sheet draws "lui.___" under the sopranos' single note
   while the altos slur three; MuseScore draws no line over one note, so it is left out.
+- **A file's bar the first pass trusted.** Song 9, bar 5: the file ends the bar on the sopranos' G4 and altos' E♭4;
+  the sheet sings F4 over D4, and holds the altos', tenors' and basses' first three beats under slurs: the bar is
+  written in (`[Soprano notes]`, `[Alto notes]`) and the slurs are `slur:` lines. Read the file's last eighth of a
+  phrase against the sheet, not only its words.
+- **A double bar the file draws single.** Song 9 prints a double bar after bar 9 (the verses' end, before the
+  refrain); the file has a plain one: `double: 9`. Read every barline's kind.
+- **A fermata printed on every voice, set on two.** Song 9, bar 17: the sheet prints a fermata over and under each
+  staff; `fermata/Soprano, fermata/Bass` gave the altos and tenors none. A fermata above and below on both staves is
+  `fermata` alone.
