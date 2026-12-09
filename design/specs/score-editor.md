@@ -70,6 +70,12 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
   - **Recent shows once something was used:** the palette's Recent section is not drawn while it holds no key here
     (nothing used yet, or only tools of the notes while the chord symbols are chosen), and the phone row's Recently used greys at 40%, as Flat greys what cannot act now; the note-input row
     scrolls with no fade at its end, as every strip.
+  - **Ported from the board (2026-12-09):** Notes' Re-input pitches (the fourth mode, I cycles it, never remembered
+    as the editor's mode); Layout's Page numbers (From page 2 · None, Verovio's own footer, its first-page credit
+    cut), Stretch last line (Never · Past half full · Always) and Chord symbols (Major seventh maj7 · Δ7 · M7, Minor
+    m · − · min, Diminished ° · dim), the song's house style wherever its score prints its chords. The board's Text
+    styles (a font and a size for the title, credits and words) waits on the owner: it needs font choices the app
+    does not load. The board's Pickup "Not counted" is how bars are already numbered.
   - **A piano's staves are Upper staff and Lower staff** (owner, 2026-12-09: "the text refactor from hand to upper
     lower"): the caret's line, a printed sign's name (Clef, Upper staff, bar 1) and Record's Into name the staff, as
     Audio already does (`music:view.upper`, `lower`), one string for each. A hand stays a hand where the learner
