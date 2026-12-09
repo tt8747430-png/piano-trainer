@@ -188,6 +188,8 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'tiev') read = once('tieSide', 'below')
     else if (word === 'artv') read = once('articSide', 'below')
     else if (word === 'stemv') read = once('stem', 'down')
+    else if (word === 'beam') read = once('beam', 'join')
+    else if (word === 'nobeam') read = once('beam', 'break')
     else if (word.startsWith(GRACE)) {
       const grace = readGrace(word.slice(GRACE.length))
       read = grace !== null && once('grace', grace)
@@ -217,6 +219,7 @@ export function writeMarks(marks: NoteMarks): string {
       (marks.slurStart === 'above' ? '(^' : marks.slurStart === 'below' ? '(v' : '('),
     marks.slurEnd && ')',
     marks.stem && (marks.stem === 'up' ? 'stem^' : 'stemv'),
+    marks.beam && (marks.beam === 'join' ? 'beam' : 'nobeam'),
     marks.articSide && (marks.articSide === 'above' ? 'art^' : 'artv'),
     marks.tieSide && (marks.tieSide === 'above' ? 'tie^' : 'tiev'),
     marks.octave,

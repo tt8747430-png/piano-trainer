@@ -461,6 +461,8 @@ export const editor: LocaleResources['editor'] = {
   crossUp: 'На верхний нотоносец',
   flip: 'Перевернуть',
   crossDown: 'На нижний нотоносец',
+  joinBeams: 'Соединить рёбра',
+  noBeam: 'Без ребра',
   stepUp: 'На ступень вверх',
   stepDown: 'На ступень вниз',
   back: 'Предыдущая нота',

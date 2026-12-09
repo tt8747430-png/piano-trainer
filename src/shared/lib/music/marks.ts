@@ -141,6 +141,8 @@ export type SlurStart = true | CurveSide
 export type CurveSide = 'above' | 'below'
 export type StemSide = 'up' | 'down'
 
+export type BeamMark = 'join' | 'break'
+
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]
   readonly articSide?: CurveSide
@@ -162,6 +164,7 @@ export interface NoteMarks {
   readonly text?: string
   readonly step?: string
   readonly stem?: StemSide
+  readonly beam?: BeamMark
 }
 
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {

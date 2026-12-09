@@ -351,6 +351,7 @@ export {
   type Arpeggio,
   type CurveSide,
   ON_THE_NOTE,
+  type BeamMark,
   type StemSide,
   type OctaveLine,
   type Ornament,

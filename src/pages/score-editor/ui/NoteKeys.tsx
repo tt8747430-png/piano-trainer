@@ -3,6 +3,7 @@ import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
+  beamedAs,
   canTie,
   carriesAccidental,
   chordToRespell,
@@ -610,6 +611,50 @@ function CrossKeys() {
   ))
 }
 
+function BeamKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const chosen = useEditorState((state) => spellNotes(state).length > 0)
+  const joined = useEditorState((state) => beamedAs(state, 'join'))
+  const broken = useEditorState((state) => beamedAs(state, 'break'))
+  return (['join', 'break'] as const).map((beam) => (
+    <PaletteKey
+      key={beam}
+      label={t(beam === 'join' ? 'joinBeams' : 'noBeam')}
+      disabled={!chosen}
+      reason={t('reason.chooseNote')}
+      pressed={beam === 'join' ? joined : broken}
+      onClick={() => actions.dispatch({ type: 'beam', beam })}
+    >
+      <BeamIcon joined={beam === 'join'} />
+    </PaletteKey>
+  ))
+}
+
+function BeamIcon({ joined }: { joined: boolean }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
+      <Head cx={joined ? 5.5 : 9} cy={18} />
+      <rect x={joined ? 8.6 : 12.1} y="4" width="1.4" height="14" />
+      {joined ? (
+        <>
+          <Head cx={16} cy={18} />
+          <rect x="19.1" y="4" width="1.4" height="14" />
+          <path d="M8.6 4h11.9v3H8.6z" />
+        </>
+      ) : (
+        <path
+          d="M12.8 4c0 3.5 5 4.5 4.6 9"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+      )}
+    </svg>
+  )
+}
+
 function CrossIcon({ up }: { up: boolean }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -653,6 +698,7 @@ export function PitchKeys() {
       ])}
       <CrossKeys />
       <LineKeys lines={['8va', '8vb', '15ma', '15mb']} />
+      <BeamKeys />
     </KeyGrid>
   )
 }

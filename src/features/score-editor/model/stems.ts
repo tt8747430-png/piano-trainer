@@ -5,6 +5,7 @@ import {
   TICKS_PER_BEAT,
   topLineStep,
   writtenShift,
+  type BeamMark,
   type StemSide,
   type Tick,
 } from '@/shared/lib/music'
@@ -107,4 +108,34 @@ export function flippable(state: EditorState): boolean {
         ON_THE_NOTE.some((each) => each === mark.kind))
     )
   return spellNotes(state).length > 0
+}
+
+const withBeam = (n: DraftNote, beam: BeamMark | null): DraftNote => {
+  const { beam: _was, ...rest } = n.marks ?? {}
+  const marks = beam ? { ...rest, beam } : rest
+  const { marks: _old, ...plain } = n
+  return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+}
+
+export function beamNotes(draft: Draft, layer: NoteLayer, where: Where, beam: BeamMark): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = notes.filter(isAt(where))
+  if (taken.length === 0) return draft
+  const first = Math.min(...taken.map((n) => n.startTick))
+  const marked =
+    beam === 'join' && taken.some((n) => n.startTick !== first)
+      ? taken.filter((n) => n.startTick !== first)
+      : taken
+  const on = marked.every((n) => n.marks?.beam === beam)
+  const chosen = new Set(marked)
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (chosen.has(n) ? withBeam(n, on ? null : beam) : n)),
+  )
+}
+
+export function beamedAs(state: EditorState, beam: BeamMark): boolean {
+  const notes = spellNotes(state)
+  return notes.length > 0 && notes.every((n) => n.marks?.beam === beam)
 }

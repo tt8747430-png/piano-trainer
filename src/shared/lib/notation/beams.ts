@@ -65,7 +65,11 @@ export function beamPlan(
   const at = (index: number) => (events[index]?.tick ?? 0) - barStart
   const beatOf = (index: number) => Math.floor(at(index) / TICKS_PER_BEAT)
   const beamable = (event: ScoreEvent | undefined) =>
-    event?.kind === 'notes' && event.duration.value >= 8
+    event?.kind === 'notes' && event.duration.value >= 8 && event.marks?.beam !== 'break'
+  const joined = (index: number) => {
+    const event = events[index]
+    return event?.kind === 'notes' && event.marks?.beam === 'join'
+  }
   const indices = events.map((_, index) => index)
 
   const tuplets = runsBy(
@@ -83,9 +87,17 @@ export function beamPlan(
   const plain = indices.filter(
     (index) => beamable(events[index]) && events[index]?.tupletAt === undefined,
   )
-  const beams = runsBy(plain, (index) => groupAt(groups, Math.max(0, at(index)))).flatMap((run) =>
-    run.some((index) => (events[index]?.duration.value ?? 0) > 8) ? runsBy(run, beatOf) : [run],
-  )
+  const beams = runsBy(plain, (index) => groupAt(groups, Math.max(0, at(index))))
+    .flatMap((run) =>
+      run.some((index) => (events[index]?.duration.value ?? 0) > 8) ? runsBy(run, beatOf) : [run],
+    )
+    .reduce<number[][]>((merged, run) => {
+      const last = merged.at(-1)
+      const first = run[0] ?? -1
+      if (last && joined(first) && (last.at(-1) ?? -2) + 1 === first) last.push(...run)
+      else merged.push([...run])
+      return merged
+    }, [])
   const order = (a: readonly number[], b: readonly number[]) => (a[0] ?? 0) - (b[0] ?? 0)
   return {
     beams: [...beams, ...tupletBeams].filter((beam) => beam.length > 1).sort(order),

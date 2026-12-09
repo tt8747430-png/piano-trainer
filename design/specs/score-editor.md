@@ -583,6 +583,16 @@ From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/re
 | `clefs.json`, `octave-lines.json`                    | Names and octave transpositions to check ours (17 clefs, 4 octave lines)                                                        | `editor.clef.*`, `lines.*`; nothing to add for a pianist (22ma/22mb, Loco left out)                                                                                                      |
 | `ornaments.json`                                     | `realisation` steps (Mordent `0,1`, Turn `1,0,-1`, Inverted turn `-1,0,1`)                                                      | a check of `src/shared/lib/schedule/marks.ts`'s ornament playback                                                                                                                        |
 
+#### Join beams and No beam (medium) (built 2026-12-09)
+
+**Research.** Flat keeps Force beaming and Force unbeaming in Pitch and representation (`FLAT_SETTINGS_TOOLS_FLOWS.md`
+§187, `toggleForceBeam`, `toggleForceUnbeam`); MuseScore's beam properties are Join beams and No beam; Sibelius's
+keypad has Start beam and No beam (`NOTE_ANATOMY_EDITING.md` §5). The editor beamed by the meter alone.
+**Built.** Pitch and representation ends with Join beams (♫) and No beam (♪), greyed until a note is chosen and pressed
+while every chosen note carries it. Join beams beams each chosen note to the one before it, past the beat's group;
+No beam flags the chosen notes alone; a second press takes either off. A note keeps it as the mark `beam` or
+`nobeam`; the engraving, MEI and MusicXML follow one `beamPlan`.
+
 ## Decided against
 
 From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 and §3:

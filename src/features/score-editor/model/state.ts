@@ -4,6 +4,7 @@ import type { CrossTo } from './notes'
 import type { HeaderField, PieceLayout, SectionKind, StaffName } from '@/entities/piece'
 import type {
   Accidental,
+  BeamMark,
   Chord,
   Clef,
   Finger,
@@ -200,6 +201,7 @@ export type EditorAction =
   | { readonly type: 'syllable'; readonly verse: number; readonly text: string }
   | { readonly type: 'tie' }
   | { readonly type: 'interval'; readonly steps: number }
+  | { readonly type: 'beam'; readonly beam: BeamMark }
   | { readonly type: 'chord'; readonly chord: Chord }
   | { readonly type: 'take'; readonly parts: readonly TakePart[] }
   | { readonly type: 'bars'; readonly edit: BarEdit }
