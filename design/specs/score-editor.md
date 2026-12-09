@@ -426,7 +426,8 @@ times are dragged anywhere on the page (8 px before a drag starts; a tap still o
 song's layout, beside the line labels' (`labelShifts`, keyed by the mark and its bar, as `rehearsal12`), in half staff
 spaces up to 80 either way; the drawn mark moves as a whole in the engraving (`placeBarMarks`), box and all, on the
 line view, the page view and the print, and its target follows. One Undo returns the drag. Verovio's own `ho`/`vo`
-were tried and left the rehearsal box behind, so they are not used for bar marks.
+were tried and left the rehearsal box behind, so they are not used for bar marks. An octave line (8va, 8vb, 15ma, 15mb) is dragged up
+or down as the marks are, its offset written on the engraved line; its ends stay on its notes, as Verovio places them.
 
 #### The palette's names on or off (2026-12-09)
 

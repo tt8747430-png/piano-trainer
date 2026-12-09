@@ -339,6 +339,8 @@ interface Open {
     readonly id: string
     readonly line: OctaveLine
     readonly measure: number
+    readonly vo?: number
+    readonly ho?: number
     last: string
   }
   gliss?: string
@@ -347,9 +349,9 @@ interface Open {
 const octaveLine = (
   staff: number,
   xmlId: string,
-  { id, line, last }: Omit<NonNullable<Open['octave']>, 'measure'>,
+  { id, line, last, vo, ho }: Omit<NonNullable<Open['octave']>, 'measure'>,
 ) =>
-  `<octave xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}" dis="${line.startsWith('15') ? 15 : 8}" dis.place="${line === '8va' || line === '15ma' ? 'above' : 'below'}"/>`
+  `<octave xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} dis="${line.startsWith('15') ? 15 : 8}" dis.place="${line === '8va' || line === '15ma' ? 'above' : 'below'}"/>`
 
 function restRun(measures: readonly Measure[], index: number): number {
   const drawn = measures[index]?.drawn
@@ -721,7 +723,15 @@ class Writer {
     if (marks?.glissando) open.gliss = id
     if (marks?.octave) {
       if (open.octave) open.octave.last = id
-      else open.octave = { id, line: marks.octave, measure: this.index, last: id }
+      else
+        open.octave = {
+          id,
+          line: marks.octave,
+          measure: this.index,
+          last: id,
+          ...(marks.offsets?.octave ? { vo: marks.offsets.octave } : {}),
+          ...(marks.shifts?.octave ? { ho: marks.shifts.octave } : {}),
+        }
     }
     if (!marks) return
     if (marks.slurEnd && open.slur) {
