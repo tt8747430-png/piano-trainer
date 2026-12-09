@@ -31,7 +31,7 @@ const NOTATE_SWITCHES = [
 
 export function RecordReview({ take }: { take: Take }) {
   const { t } = useTranslation('editor')
-  const { takes } = useScoreEditorContext()
+  const { takes, actions } = useScoreEditorContext()
   const key = useEditorState((state) => state.draft.key)
   const pickup = useEditorState((state) => draftPickup(state.draft))
   const fromBar = barNumber(
@@ -54,6 +54,7 @@ export function RecordReview({ take }: { take: Take }) {
   })
   const [split, setSplit] = useState<Midi>(MIDDLE_C)
   const [automatic, setAutomatic] = useState(false)
+  const [overdub, setOverdub] = useState(false)
   const handSplit = automatic ? 'auto' : split
   const [into, setInto] = useState<TakeInto>(leadSheet ? singleStaff(0) : 'both')
   const notes = useMemo(() => {
@@ -131,6 +132,7 @@ export function RecordReview({ take }: { take: Take }) {
           checked={automatic}
           onCheckedChange={setAutomatic}
         />
+        <SwitchRow label={t('review.overdub')} checked={overdub} onCheckedChange={setOverdub} />
         {intoOptions.length > 1 ? (
           <div className="flex min-h-14 items-center gap-3 py-1.5 ps-4 pe-2">
             <span className="flex-1">{t('recorder.into.label')}</span>
@@ -159,9 +161,26 @@ export function RecordReview({ take }: { take: Take }) {
         <Button
           size="lg"
           title={t('recorder.writeFrom', { n: fromBar })}
-          onClick={() =>
-            grid && takes.write(take, { into, split: handSplit, grid, notate: notateChoice })
-          }
+          onClick={() => {
+            if (!grid) return
+            const written = takes.write(take, {
+              into,
+              split: handSplit,
+              grid,
+              notate: notateChoice,
+              overdub,
+            })
+            if (!written) return
+            const from = barNumber(written.first, pickup)
+            const to = barNumber(written.last, pickup)
+            const said = {
+              count: from === to ? 1 : 2,
+              bars: from === to ? `${from}` : `${from}–${to}`,
+            }
+            sayUndo(t(overdub ? 'review.writtenVoice' : 'review.written', said), () =>
+              actions.dispatch({ type: 'undo' }),
+            )
+          }}
         >
           {t('review.save')}
         </Button>

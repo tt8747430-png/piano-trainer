@@ -35,8 +35,22 @@ const clearedIn = (notes: readonly DraftNote[], { from, to }: TickSpan): DraftNo
       : [n]
   })
 
-function writePart(draft: Draft, { layer, notes }: TakePart, span: TickSpan): Draft {
-  const played = isHandLayer(layer) ? notes : oneLine(notes)
+const VOICE_TWO: { readonly voice: 2 } = { voice: 2 }
+
+function keptUnder(notes: readonly DraftNote[], span: TickSpan, hands: boolean): DraftNote[] {
+  if (!hands) return [...notes]
+  const second = notes.filter((n) => n.voice === 2)
+  return [...notes.filter((n) => n.voice !== 2), ...clearedIn(second, span)]
+}
+
+function writePart(
+  draft: Draft,
+  { layer, notes }: TakePart,
+  span: TickSpan,
+  overdub: boolean,
+): Draft {
+  const hands = isHandLayer(layer)
+  const played = hands ? notes : oneLine(notes)
   const added = played.map((n) => {
     const at = span.from + n.startTick
     const marks = {
@@ -48,13 +62,23 @@ function writePart(draft: Draft, { layer, notes }: TakePart, span: TickSpan): Dr
       startTick: at,
       durationTicks: n.durationTicks,
       ...(n.articulation || n.grace ? { marks } : {}),
+      ...(overdub && hands ? VOICE_TWO : {}),
     }
   })
-  return withNotes(draft, layer, [...clearedIn(notesOf(draft, layer), span), ...added])
+  const before = notesOf(draft, layer)
+  const kept = overdub ? keptUnder(before, span, hands) : clearedIn(before, span)
+  return withNotes(draft, layer, [...kept, ...added])
 }
 
-function writePedal(draft: Draft, pedal: readonly PedalEvent[], span: TickSpan): Draft {
-  const kept = draft.pedal.filter((event) => event.tick < span.from || event.tick >= span.to)
+function writePedal(
+  draft: Draft,
+  pedal: readonly PedalEvent[],
+  span: TickSpan,
+  overdub: boolean,
+): Draft {
+  const kept = overdub
+    ? draft.pedal
+    : draft.pedal.filter((event) => event.tick < span.from || event.tick >= span.to)
   const played = pedal
     .map((event) => ({ ...event, tick: span.from + event.tick }))
     .filter((event) => event.tick < span.to)
@@ -66,6 +90,7 @@ export function writeTake(
   from: Tick,
   parts: readonly TakePart[],
   pedal: readonly PedalEvent[] = [],
+  overdub = false,
 ): Draft {
   const notes = parts.flatMap((part) => part.notes)
   if (notes.length === 0) return draft
@@ -74,6 +99,8 @@ export function writeTake(
   const grown = reaching(draft, last)
   const lastBar = barAt(grown, last)
   const span = { from, to: lastBar.start + lastBar.bar.ticks }
-  const written = parts.reduce((next, part) => writePart(next, part, span), grown)
-  return parts.some((part) => isHandLayer(part.layer)) ? writePedal(written, pedal, span) : written
+  const written = parts.reduce((next, part) => writePart(next, part, span, overdub), grown)
+  return parts.some((part) => isHandLayer(part.layer))
+    ? writePedal(written, pedal, span, overdub)
+    : written
 }

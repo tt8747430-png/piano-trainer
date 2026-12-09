@@ -755,6 +755,19 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Overdub, and the written toast (small) (built 2026-12-09)
+
+**Research.** Sibelius's Flexi-time Overdub previous material and Record into multiple voices
+(`sibelius/piano-trainer-comparison/PIANO_TRAINER_VS_SIBELIUS.md` F12: "Record into multiple voices + Overdub … adding
+the second hand later | high"). Save replaced the bars it wrote; the board's toast "Written into bars 3–10" was not
+ported.
+
+**Built.** Review your recording gains Overdub, off, after Split hands automatically (canvas v1049). On, Save keeps
+what is written: on a piano staff the recording goes into voice 2 (stems down beside voice 1), its voice 2 in those
+bars replaced, the pedal kept and joined; on a single staff the notes are added beside the ones there. Save now says
+what it did, with Undo: Written into bars 3–10, Written into voice 2, bar 1 (one bar or a span, plural in `en` and
+`ru`).
+
 #### Split hands automatically (small) (built 2026-12-09)
 
 **Research.** Sibelius's Flexi-time Keyboard Staves, Automatic or Fixed split point

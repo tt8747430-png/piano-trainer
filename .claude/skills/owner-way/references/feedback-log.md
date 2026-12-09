@@ -205,6 +205,10 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Overdub (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your recording
+  holds Overdub, off, after Split hands automatically: Save keeps what is written and puts the recording in voice 2,
+  as Sibelius's Overdub; Save says Written into bars 3–10, with Undo.
+
 - **Split hands automatically (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review
   your recording holds Split hands automatically, off, after Hide raw notes, as Sibelius's automatic keyboard split.
 

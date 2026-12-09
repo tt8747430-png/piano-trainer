@@ -819,7 +819,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'take':
       return commit(
         state,
-        writeTake(draft, barAt(draft, caret).start, action.parts, action.pedal),
+        writeTake(draft, barAt(draft, caret).start, action.parts, action.pedal, action.overdub),
         {
           struck: null,
         },

@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · OVERDUB · Review your recording gains Overdub (off) after Split hands automatically: Save keeps what is written and puts the recording in voice 2 (Written into voice 2, bars 3–10), as Sibelius's Overdub previous material · Recordings, RecordingsLaptop · **pending**
 
 
 
@@ -27,6 +26,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · OVERDUB · Review your recording gains Overdub (off) after Split hands automatically: Save keeps what is written and puts the recording in voice 2 (Written into voice 2, bars 3–10), as Sibelius's Overdub previous material · Recordings, RecordingsLaptop · v1049
 
 - 2026-12-09 · AUTOSPLIT · Review your recording gains Split hands automatically (off) after Hide raw notes; on, the roll's Split point line goes and each chord is shared between the hands by where they were, as Sibelius's Keyboard staves: Automatic · Recordings, RecordingsLaptop · v1048
 

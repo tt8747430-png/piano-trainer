@@ -50,6 +50,12 @@ interface WriteChoice {
   readonly split: HandSplit
   readonly grid: Duration
   readonly notate: QuantiseChoice
+  readonly overdub: boolean
+}
+
+export interface WrittenBars {
+  readonly first: number
+  readonly last: number
 }
 
 export type TakesPage =
@@ -71,7 +77,7 @@ export interface EditorTakes {
   readonly record: () => void
   readonly recall: () => void
   readonly stop: () => void
-  readonly write: (take: Take, choice: WriteChoice) => void
+  readonly write: (take: Take, choice: WriteChoice) => WrittenBars | null
   readonly download: (take: Take) => void
   readonly remove: (id: TakeId) => () => void
 }
@@ -158,13 +164,21 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
     [settings],
   )
 
-  const write = (take: Take, { into, split, grid, notate }: WriteChoice) => {
-    store.dispatch({
-      type: 'take',
-      parts: takeParts(quantise(take, grid, notate), into, split),
-      pedal: quantisePedal(take, grid),
-    })
+  const write = (
+    take: Take,
+    { into, split, grid, notate, overdub }: WriteChoice,
+  ): WrittenBars | null => {
+    const parts = takeParts(quantise(take, grid, notate), into, split)
+    const before = store.getState()
+    const first = barAt(before.draft, before.caret)
+    const end = parts
+      .flatMap((part) => part.notes)
+      .reduce((latest, n) => Math.max(latest, n.startTick + n.durationTicks), 0)
+    store.dispatch({ type: 'take', parts, pedal: quantisePedal(take, grid), overdub })
     show(null)
+    if (end === 0) return null
+    const last = barAt(store.getState().draft, first.start + end - 1)
+    return { first: first.index, last: last.index }
   }
 
   return {

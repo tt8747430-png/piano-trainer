@@ -233,6 +233,7 @@ export type EditorAction =
       readonly type: 'take'
       readonly parts: readonly TakePart[]
       readonly pedal?: readonly PedalEvent[]
+      readonly overdub?: boolean
     }
   | { readonly type: 'bars'; readonly edit: BarEdit }
   | { readonly type: 'barCount'; readonly count: number }
