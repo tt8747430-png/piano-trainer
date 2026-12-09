@@ -934,7 +934,10 @@ function readNote(
   let leftOut = 0
   const ties = childrenOf(note, 'tie').map((tie) => tie.attrs.type)
   let tieStart = ties.includes('start')
-  const head = HEAD_OF.get(textAt(note, 'notehead') ?? '')
+  const head =
+    childOf(note, 'notehead')?.attrs.parentheses === 'yes'
+      ? 'bracketed'
+      : HEAD_OF.get(textAt(note, 'notehead') ?? '')
   if (head) marks.head = head
   let tieStop = ties.includes('stop')
   for (const notations of childrenOf(note, 'notations')) {

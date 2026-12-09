@@ -755,6 +755,14 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Bracketed notehead (small) (built 2026-12-09)
+
+**Research.** Sibelius's keypad layout 2 (More notes, F8): Bracket notehead (`sibelius/ui-flow/KEYPAD.md`);
+MusicXML's `<notehead parentheses="yes">`; Verovio's `head.mod="paren"`.
+**Built.** Pitch's Notehead ▾ ends in Bracketed, a note's head in round brackets, as an optional or ghosted note is
+printed; one head per note, so it replaces another shape. Saved, read and written in MusicXML. The board's Notehead
+tile draws no menu, so the canvas is unchanged.
+
 #### Explode and Implode (medium) (built 2026-12-09)
 
 **Research.** MuseScore's Tools › Explode and Implode, Dorico's Write › Explode and Reduce: a chord's notes spread

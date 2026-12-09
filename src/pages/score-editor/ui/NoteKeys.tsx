@@ -698,6 +698,17 @@ const HEAD_PATHS: Readonly<Record<Notehead, ReactNode>> = {
   slash: <path d="M4.5 21.5l9-7" stroke="currentColor" strokeWidth="3" />,
   triangle: <path d="M9 14.2l4 7.3H5z" />,
   square: <path d="M5.5 14.5h7v7h-7z" />,
+  bracketed: (
+    <>
+      <Head cx={9} cy={18} />
+      <path
+        d="M3.6 13.2q-2.2 4.8 0 9.6M15.2 13.2q2.2 4.8 0 9.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.4"
+      />
+    </>
+  ),
 }
 
 function HeadGlyph({ head }: { head: Notehead | null }) {

@@ -41,12 +41,13 @@ import {
 import { barStartOf, beamedStems, beamPlan } from './beams'
 import { ticksOf } from './values'
 
-const HEAD_SHAPE: Readonly<Record<Notehead, string>> = {
-  cross: 'x',
-  diamond: 'diamond',
-  slash: 'slash',
-  triangle: 'isotriangle',
-  square: 'square',
+const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
+  cross: 'head.shape="x"',
+  diamond: 'head.shape="diamond"',
+  slash: 'head.shape="slash"',
+  triangle: 'head.shape="isotriangle"',
+  square: 'head.shape="square"',
+  bracketed: 'head.mod="paren"',
 }
 
 export const pedalId = (tick: number): string => `ped-${tick}`
@@ -562,7 +563,7 @@ class Writer {
             ? `accid.ges="${ACCID[written.spelled.accidental]}"`
             : '',
         single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
-        marks?.head ? ` head.shape="${HEAD_SHAPE[marks.head]}"` : '',
+        marks?.head ? ` ${HEAD_ATTRIBUTE[marks.head]}` : '',
         written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',
         written.role ? `type="role-${written.role}" head.fill="solid"` : '',
       ].filter(Boolean)

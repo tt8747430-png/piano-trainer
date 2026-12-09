@@ -294,6 +294,7 @@ const HEAD_XML: Readonly<Record<Notehead, string>> = {
   slash: 'slash',
   triangle: 'triangle',
   square: 'square',
+  bracketed: 'normal',
 }
 
 class PartWriter {
@@ -688,7 +689,13 @@ class PartWriter {
           written.accidental === null ? '' : accidentalXml(written.accidental, written.courtesy),
           modification,
           marks?.stem ? text('stem', marks.stem) : '',
-          marks?.head ? text('notehead', HEAD_XML[marks.head]) : '',
+          marks?.head
+            ? tag(
+                'notehead',
+                marks.head === 'bracketed' ? { parentheses: 'yes' } : {},
+                HEAD_XML[marks.head],
+              )
+            : '',
           number === undefined ? '' : text('staff', number),
           first && beam ? tag('beam', { number: 1 }, beam) : '',
           notations ? tag('notations', {}, notations) : '',

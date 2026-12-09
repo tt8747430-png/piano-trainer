@@ -227,7 +227,7 @@ export const SWING_TEXT: Readonly<Record<SwingMark, string>> = {
   straight: 'Straight',
 }
 
-export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square'] as const
+export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'bracketed'] as const
 export type Notehead = (typeof NOTEHEADS)[number]
 
 export const PEDALS = ['down', 'up', 'change'] as const

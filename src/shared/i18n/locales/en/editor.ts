@@ -557,6 +557,7 @@ export const editor = {
     slash: 'Slash',
     triangle: 'Triangle',
     square: 'Square',
+    bracketed: 'Bracketed',
   },
   retrograde: 'Retrograde',
   halve: 'Halve durations',

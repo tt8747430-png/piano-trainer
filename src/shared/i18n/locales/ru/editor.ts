@@ -563,6 +563,7 @@ export const editor: LocaleResources['editor'] = {
     slash: 'Косая черта',
     triangle: 'Треугольник',
     square: 'Квадрат',
+    bracketed: 'В скобках',
   },
   retrograde: 'Ракоход',
   halve: 'Уменьшить длительности вдвое',
