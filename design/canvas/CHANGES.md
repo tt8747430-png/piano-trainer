@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · FIXEDVEL · View › While editing gains Fixed velocity (off) after Play the whole chord, as Dorico's Audition at fixed velocity · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
