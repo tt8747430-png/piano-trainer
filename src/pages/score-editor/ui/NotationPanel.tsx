@@ -20,6 +20,7 @@ import {
 } from '@/widgets/player-setup'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { FoldHead, NotationSections } from './EditorPalette'
+import { NamesKey } from './NamesKey'
 
 export function NotationPanel({ title, onFold }: { title: string; onFold: () => void }) {
   const { t } = useTranslation(['editor', 'player'])
@@ -75,7 +76,7 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
     )
   }
   return (
-    <SettingsPanelContext value={{ title, onFold }}>
+    <SettingsPanelContext value={{ title, onFold, acts: <NamesKey /> }}>
       <PlayerSetup figures={choice} fit={fit} onFigures={write}>
         {chorded ? (
           <section aria-label={t('accompany.title')} className="flex flex-col gap-2 pb-1">

@@ -49,6 +49,7 @@ describe('settings selectors', () => {
       sidebar: 'collapsed',
       paletteFolded: true,
       paletteCategory: null,
+      paletteNames: false,
       editorMode: 'replace',
       midi: DEFAULT_MIDI,
       chordFinder: DEFAULT_CHORD_FINDER,

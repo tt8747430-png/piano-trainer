@@ -25,6 +25,7 @@ export const NOT_PREFERENCES = [
   'sidebar',
   'paletteFolded',
   'paletteCategory',
+  'paletteNames',
   'editorMode',
   'foldedSections',
   'practiceRecent',

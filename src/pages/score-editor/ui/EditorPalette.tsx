@@ -50,6 +50,7 @@ import {
   ValueKeys,
 } from './NoteKeys'
 import { PaletteFormContext, PaletteTipSide, RecentTools, ToolbarHere } from './palette-form'
+import { NamesKey } from './NamesKey'
 import { KeyGrid, PaletteSection } from './palette-keys'
 import { ClefKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { TimePicker } from './TimePicker'
@@ -338,7 +339,15 @@ function CategoryStrip({
   )
 }
 
-function NoteInputRow({ recent, onRecent }: { recent: boolean; onRecent: () => void }) {
+function NoteInputRow({
+  recent,
+  open,
+  onRecent,
+}: {
+  recent: boolean
+  open: boolean
+  onRecent: () => void
+}) {
   const { t } = useTranslation('editor')
   const label = t('palette.recentlyUsed')
   const used = useSettings(selectPaletteRecent).length > 0
@@ -375,6 +384,7 @@ function NoteInputRow({ recent, onRecent }: { recent: boolean; onRecent: () => v
       >
         <History aria-hidden className="size-5.5" strokeWidth={1.75} />
       </button>
+      {open ? <NamesKey className="h-12 w-11 rounded-control" /> : null}
     </div>
   )
 }
@@ -410,6 +420,7 @@ export function PaletteSheet({
           {docked ? null : <Grip folded={folded} label={openLabel} onFold={onFold} />}
           <NoteInputRow
             recent={recent}
+            open={open}
             onRecent={() => {
               if (recent) return onFold(true)
               choose('recent')

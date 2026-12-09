@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · PALNAMES · the palette's names on or off: a Names switch (Lucide letter-text) in the Notation panel's head and beside Recently used in the phone's open sheet turns the 8-across icon tables into two columns of sign and name, 44 high, the name truncated; off, the icons alone with their tooltips, as MuseScore's palette cells and Sibelius's Compact View · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
 
 
 
@@ -45,6 +44,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · PALNAMES · the palette's names on or off: a Names switch (Lucide letter-text) in the Notation panel's head and beside Recently used in the phone's open sheet turns the 8-across icon tables into two columns of sign and name, 44 high, the name truncated; off, the icons alone with their tooltips, as MuseScore's palette cells and Sibelius's Compact View · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1071
 
 - 2026-12-09 · TYPEPOPS · Dorico's popovers: Type a tempo (⌥⇧T, after Tempo in Bars), Type a key (⌥⇧K) and Type a time signature (⌥⇧M) open a field at the caret that reads q = 96, Allegro, E♭, F♯m, 3/4, C; Enter writes, Esc closes · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1070
 

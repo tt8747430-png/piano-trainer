@@ -258,6 +258,7 @@ export interface SettingsState {
   sidebar: Sidebar
   paletteFolded: boolean
   paletteCategory: string | null
+  paletteNames: boolean
   editorMode: EditorStartMode
   midi: MidiSettings
   chordFinder: ChordFinderSettings

@@ -35,6 +35,9 @@ export const editor: LocaleResources['editor'] = {
     close: 'Свернуть панель',
     categories: 'Разделы панели',
     recentlyUsed: 'Недавние',
+    names: 'Названия',
+    showNames: 'Показать названия',
+    hideNames: 'Скрыть названия',
     groups: {
       notation: 'Нотация',
       tuplets: 'Дуоли, триоли и др.',

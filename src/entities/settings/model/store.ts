@@ -123,6 +123,7 @@ export function createSettingsStore({
         sidebar: DEFAULT_SIDEBAR,
         paletteFolded: true,
         paletteCategory: null,
+        paletteNames: false,
         editorMode: 'replace',
         midi: DEFAULT_MIDI,
         chordFinder: DEFAULT_CHORD_FINDER,
@@ -481,6 +482,8 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     paletteFolded:
       typeof saved.paletteFolded === 'boolean' ? saved.paletteFolded : current.paletteFolded,
     paletteCategory: paletteCategory(saved.paletteCategory),
+    paletteNames:
+      typeof saved.paletteNames === 'boolean' ? saved.paletteNames : current.paletteNames,
     editorMode: isStartMode(saved.editorMode) ? saved.editorMode : current.editorMode,
     midi: midiSettings(saved.midi),
     chordFinder: chordFinderSettings(saved.chordFinder),

@@ -1,5 +1,5 @@
 import { use, type ComponentProps, type ReactNode } from 'react'
-import { useSettingsStoreApi } from '@/entities/settings'
+import { selectPaletteNames, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { notePaletteToolUsed } from '@/features/set-preference'
 import { cn } from '@/shared/lib'
 import { KeysWait, ToolKey } from '@/shared/ui'
@@ -19,6 +19,9 @@ const BAR_TILE =
   'h-11 min-w-11 shrink-0 rounded-control border-0 bg-transparent px-1.5 text-foreground shadow-none hover:bg-accent active:scale-100 aria-pressed:bg-transparent aria-pressed:text-bar-on focus-visible:-outline-offset-3'
 
 const WIDE = 'min-w-24 px-3'
+
+const NAMED =
+  'grid-cols-2 [&_[data-span=wide]]:col-span-1 [&_button]:grid! [&_button]:h-11! [&_button]:grid-cols-[2.5rem_minmax(0,1fr)] [&_button]:items-center [&_button]:justify-items-center [&_button]:gap-1 [&_button]:ps-1! [&_button]:pe-3! [&_button]:after:min-w-0 [&_button]:after:max-w-full [&_button]:after:justify-self-start [&_button]:after:truncate [&_button]:after:font-sans [&_button]:after:text-sm [&_button]:after:font-normal [&_button]:after:not-italic [&_button]:after:text-foreground [&_button]:after:content-[attr(aria-label)]'
 
 export const SERIF_SIGN = 'font-display text-lg font-bold leading-none'
 
@@ -57,6 +60,7 @@ export function KeyGrid({
 }) {
   const group = { role: label ? 'group' : undefined, 'aria-label': label }
   const inRecent = use(RecentTools) !== null
+  const names = useSettings(selectPaletteNames)
   return (
     <div
       {...group}
@@ -66,9 +70,11 @@ export function KeyGrid({
           ? 'contents'
           : cn(
               'grid overflow-hidden rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*]:rounded-none! [&>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
-              fit
-                ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]'
-                : 'grid-cols-8 pointer-coarse:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]',
+              names
+                ? NAMED
+                : fit
+                  ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]'
+                  : 'grid-cols-8 pointer-coarse:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]',
             )
       }
     >

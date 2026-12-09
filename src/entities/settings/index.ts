@@ -90,6 +90,7 @@ export {
   selectSectionFolded,
   selectPaletteFolded,
   selectPaletteCategory,
+  selectPaletteNames,
   selectPaletteRecent,
   selectEditorMode,
   selectSidebar,

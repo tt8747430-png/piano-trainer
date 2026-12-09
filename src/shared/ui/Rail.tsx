@@ -103,11 +103,13 @@ export const RailPanelWidth = createContext<number | null>(null)
 export function RailPanel({
   title,
   back,
+  acts,
   onFold,
   children,
 }: {
   title: ReactNode
   back?: ReactNode
+  acts?: ReactNode
   onFold(): void
   children: ReactNode
 }) {
@@ -127,6 +129,7 @@ export function RailPanel({
       >
         {back}
         <h2 className="flex-1 truncate font-sans text-lg/5 font-semibold">{title}</h2>
+        {acts}
         <button
           type="button"
           aria-label={t('foldPanel')}

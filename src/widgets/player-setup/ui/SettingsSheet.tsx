@@ -122,7 +122,12 @@ export function SettingsSheet({
         (inner?.content ?? null)
       )
     return panel.onFold ? (
-      <RailPanel title={page === 'main' ? panel.title : title} back={back} onFold={panel.onFold}>
+      <RailPanel
+        title={page === 'main' ? panel.title : title}
+        back={back}
+        acts={page === 'main' ? panel.acts : undefined}
+        onFold={panel.onFold}
+      >
         {body}
       </RailPanel>
     ) : (

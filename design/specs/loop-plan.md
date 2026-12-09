@@ -65,7 +65,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [ ] Articulations and ornaments on the note dragged freely too (Verovio's `artic` and `trill` offsets)
 - [ ] (was) Every text, annotation, dynamic and ornament dragged freely on the page, in both axes, as MuseScore's (drag any
   element; offsets kept, Reset position returns it); research MuseScore's drag and Sibelius's `DRAG_INTERACTIONS.md`.
-- [ ] The palette's names on or off (icons alone, or icon and name), as Flat's palette display switch; research how
+- [x] The palette's names on or off (icons alone, or icon and name), as Flat's palette display switch; research how
   MuseScore (palette cell size, "Show names"), Dorico and Sibelius show theirs.
 - [ ] The palette popped out into a floating window and back, as MuseScore's undockable palettes and Dorico's panels;
   then the layout's other questions (panel sides, widths, hide all panels, a full-screen score) asked of every editor.
