@@ -25,6 +25,7 @@ export interface Instruments {
     at: number,
     gain: number,
     through?: AudioNode,
+    cents?: number,
   ): SamplerVoice | null
   bass(
     instrument: Exclude<PitchedInstrument, 'piano'>,
@@ -32,6 +33,7 @@ export interface Instruments {
     velocity: number,
     at: number,
     gain: number,
+    cents?: number,
   ): SamplerVoice | null
   drum(piece: KitPiece, velocity: number, at: number, gain: number): SamplerVoice | null
   need(sounds: readonly Sound[]): Promise<void>
@@ -70,11 +72,11 @@ export function createInstruments(
     }))
 
   return {
-    piano: (key, velocity, at, gain, through = destination) =>
-      grand.start(key, velocity, at, gain * LEVEL.piano, through) ??
-      light.start(key, velocity, at, gain * LEVEL.pianoLight, through),
-    bass: (instrument, key, velocity, at, gain) =>
-      bassOf(instrument).start(key, velocity, at, gain * LEVEL.bass, destination),
+    piano: (key, velocity, at, gain, through = destination, cents = 0) =>
+      grand.start(key, velocity, at, gain * LEVEL.piano, through, cents) ??
+      light.start(key, velocity, at, gain * LEVEL.pianoLight, through, cents),
+    bass: (instrument, key, velocity, at, gain, cents = 0) =>
+      bassOf(instrument).start(key, velocity, at, gain * LEVEL.bass, destination, cents),
     drum: (piece, velocity, at, gain) =>
       kitOf().start(piece, velocity, at, gain * LEVEL.drums, destination),
     async need(sounds) {

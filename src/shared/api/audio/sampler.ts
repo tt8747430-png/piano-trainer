@@ -20,6 +20,7 @@ export interface Sampler {
     at: number,
     gain: number,
     destination: AudioNode,
+    cents?: number,
   ): SamplerVoice | null
 }
 
@@ -106,7 +107,7 @@ export function createSampler(
       const sample = wanted(key, velocity)
       if (sample) await loader.load(urlOf(sample))
     },
-    start(key, velocity, at, gain, destination) {
+    start(key, velocity, at, gain, destination, cents = 0) {
       if (!manifest) return null
       const own = layerFor(manifest.layers, velocity)
       const ownFile = fileFor(manifest.samples, own.name, key)
@@ -128,7 +129,8 @@ export function createSampler(
       source.buffer = chosen.buffer
       const semitones =
         typeof key === 'number' && chosen.sample.midi !== undefined ? key - chosen.sample.midi : 0
-      source.playbackRate.value = 2 ** (semitones / 12 + (chosen.sample.tune + tuning()) / 1200)
+      source.playbackRate.value =
+        2 ** (semitones / 12 + (chosen.sample.tune + tuning() + cents) / 1200)
       const output = context.createGain()
       output.gain.value = gain * levelIn(manifest.layers, own, velocity)
       source.connect(output).connect(destination)

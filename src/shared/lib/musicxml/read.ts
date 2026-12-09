@@ -925,7 +925,9 @@ function readNote(
   const letter = LETTERS.find((each) => each === step)
   if (!pitch || !step || !letter || STEPS[step] === undefined || octave === undefined)
     return { kind: 'skip', ticks, chord, grace }
-  const alter = Math.round(numberAt(pitch, 'alter') ?? 0)
+  const written = numberAt(pitch, 'alter') ?? 0
+  const quarterTone = Math.round(written * 2) % 2 === 0 ? 0 : Math.sign(written)
+  const alter = quarterTone === 0 ? Math.round(written) : Math.trunc(written)
   const clamped = Math.max(-2, Math.min(2, alter))
   const accidental = isAccidental(clamped) ? clamped : 0
   const midi = (octave + 1) * 12 + (STEPS[step] ?? 0) + alter
@@ -939,6 +941,7 @@ function readNote(
       ? 'bracketed'
       : HEAD_OF.get(textAt(note, 'notehead') ?? '')
   if (head) marks.head = head
+  if (quarterTone === 1 || quarterTone === -1) marks.quarter = quarterTone
   let tieStop = ties.includes('stop')
   for (const notations of childrenOf(note, 'notations')) {
     for (const child of notations.children) {

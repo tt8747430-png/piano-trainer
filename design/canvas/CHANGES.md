@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · QUARTERTONE · Pitch gains Quarter sharp, Three-quarter sharp, Quarter flat and Three-quarter flat after Double sharp, as Sibelius's keypad (F12) and Flat's quarter-tone accidentals · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1030
+
 - 2026-12-09 · BREVE · Notes gains Breve before Whole note and Triple dotted after Double dotted, as Sibelius's keypad and Dorico's durations · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1029
 
 - 2026-12-09 · BAREPEAT4 · Bars gains Page break after System break, and One-bar repeat, Two-bar repeat, Four-bar repeat and Multi-bar rest after the barlines, as the app's Bars and Sibelius's keypad (F11: 1, 2 and 4 bar repeats) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1029

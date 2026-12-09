@@ -24,6 +24,7 @@ import {
   printedParts,
   rehearsalLetters,
   type Notehead,
+  type QuarterTone,
   type ChordPrint,
   tremoloStrokes,
   unitNote,
@@ -167,6 +168,13 @@ const ACCID: Readonly<Record<Accidental, string>> = {
   0: 'n',
   1: 's',
   2: 'x',
+}
+const QUARTER_ACCID: Readonly<Record<Accidental, Readonly<Record<QuarterTone, string>>>> = {
+  [-2]: { 1: 'ffu', [-1]: 'ffd' },
+  [-1]: { 1: 'fu', [-1]: '3qf' },
+  0: { 1: '1qs', [-1]: '1qf' },
+  1: { 1: '3qs', [-1]: 'sd' },
+  2: { 1: 'xu', [-1]: 'xd' },
 }
 const ARTIC: Readonly<Partial<Record<Articulation, string>>> = {
   staccato: 'stacc',
@@ -557,11 +565,13 @@ class Writer {
         `xml:id="${noteId}"`,
         `pname="${written.spelled.letter.toLowerCase()}"`,
         `oct="${written.octave}"`,
-        written.accidental !== null && !written.courtesy
-          ? `accid="${ACCID[written.accidental]}"`
-          : written.spelled.accidental !== 0
-            ? `accid.ges="${ACCID[written.spelled.accidental]}"`
-            : '',
+        marks?.quarter
+          ? `accid="${QUARTER_ACCID[written.spelled.accidental][marks.quarter]}"`
+          : written.accidental !== null && !written.courtesy
+            ? `accid="${ACCID[written.accidental]}"`
+            : written.spelled.accidental !== 0
+              ? `accid.ges="${ACCID[written.spelled.accidental]}"`
+              : '',
         single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
         marks?.head ? ` ${HEAD_ATTRIBUTE[marks.head]}` : '',
         written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',

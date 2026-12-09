@@ -1,4 +1,4 @@
-import type { Notehead, PedalEvent } from '@/shared/lib/music'
+import type { Notehead, PedalEvent, QuarterAccidental } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
 import type { CrossTo } from './notes'
@@ -160,6 +160,7 @@ export type EditorAction =
   | { readonly type: 'courtesy' }
   | { readonly type: 'grace'; readonly kind: GraceKind }
   | { readonly type: 'accidental'; readonly accidental: Accidental }
+  | { readonly type: 'quarterTone'; readonly accidental: QuarterAccidental }
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'clearArticulations' }

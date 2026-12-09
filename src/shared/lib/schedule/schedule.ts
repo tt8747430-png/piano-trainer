@@ -1,5 +1,12 @@
 import type { NoteHand, Performance, PerformanceNote } from '@/shared/lib/arrangement'
-import { isCompound, swingOf, TICKS_PER_BEAT, type Midi, type Tick } from '@/shared/lib/music'
+import {
+  isCompound,
+  QUARTER_TONE_CENTS,
+  swingOf,
+  TICKS_PER_BEAT,
+  type Midi,
+  type Tick,
+} from '@/shared/lib/music'
 import {
   barClicks,
   barGrid,
@@ -39,6 +46,7 @@ export interface NoteSound {
   readonly part?: NoteHand
   readonly staff?: number
   readonly instrument?: PitchedInstrument
+  readonly cents?: number
 }
 
 export type PitchedInstrument = 'piano' | 'bassElectric' | 'bassUpright'
@@ -234,6 +242,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       velocity: n.velocity * (levels[i] ?? 1) * emphasis(n.startTick),
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
+      ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
     }
     const marks = n.startTick >= fromTick ? n.marks : undefined
     const to = glissTo[i]
@@ -350,6 +359,7 @@ export function beatGroupSounds(
         velocity: n.velocity,
         part: n.hand,
         ...(n.staff === undefined ? {} : { staff: n.staff }),
+        ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
       },
     ]
   })

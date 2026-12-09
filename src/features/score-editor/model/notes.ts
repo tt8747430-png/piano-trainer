@@ -6,6 +6,7 @@ import {
   otherSpelling,
   PIANO,
   pitchClass,
+  QUARTER_SPELLING,
   pitchClassOf,
   spellInKey,
   spellScale,
@@ -15,6 +16,8 @@ import {
   type Key,
   type Letter,
   type Midi,
+  type QuarterAccidental,
+  type QuarterTone,
   type SpelledNote,
   type Tick,
 } from '@/shared/lib/music'
@@ -277,7 +280,7 @@ export function setDuration(draft: Draft, layer: NoteLayer, where: Where, ticks:
 }
 
 export const carriesAccidental = (notes: readonly DraftNote[], accidental: Accidental): boolean =>
-  notes.length > 0 && notes.every((n) => n.spelled.accidental === accidental)
+  notes.length > 0 && notes.every((n) => n.spelled.accidental === accidental && !n.marks?.quarter)
 
 const letterInKey = (letter: Letter, key: Key): SpelledNote =>
   spellScale(key.tonic, keyScale(key)).find((tone) => tone.note.letter === letter)?.note ??
@@ -294,10 +297,49 @@ export function toggleAccidental(
     const spelled = off
       ? letterInKey(n.spelled.letter, keyAt(draft, n.startTick))
       : note(n.spelled.letter, accidental)
-    if (spelled.accidental === n.spelled.accidental) return n
+    if (spelled.accidental === n.spelled.accidental && !n.marks?.quarter) return n
     const moved = n.midi + spelled.accidental - n.spelled.accidental
-    return moved < PIANO.from || moved > PIANO.to ? null : { ...n, midi: midi(moved), spelled }
+    return moved < PIANO.from || moved > PIANO.to
+      ? null
+      : withQuarter({ ...n, midi: midi(moved), spelled }, undefined)
   })
+}
+
+export function toggleQuarterTone(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  kind: QuarterAccidental,
+): Draft {
+  const { accidental, quarter } = QUARTER_SPELLING[kind]
+  const chosen = notesOf(draft, layer).filter(isAt(where))
+  const off =
+    chosen.length > 0 &&
+    chosen.every((n) => n.marks?.quarter === quarter && n.spelled.accidental === accidental)
+  return changeAt(draft, layer, where, (n) => {
+    const spelled = off
+      ? letterInKey(n.spelled.letter, keyAt(draft, n.startTick))
+      : note(n.spelled.letter, accidental)
+    const moved = n.midi + spelled.accidental - n.spelled.accidental
+    return moved < PIANO.from || moved > PIANO.to
+      ? null
+      : withQuarter({ ...n, midi: midi(moved), spelled }, off ? undefined : quarter)
+  })
+}
+
+export const carriesQuarterTone = (notes: readonly DraftNote[], kind: QuarterAccidental): boolean =>
+  notes.length > 0 &&
+  notes.every(
+    (n) =>
+      n.marks?.quarter === QUARTER_SPELLING[kind].quarter &&
+      n.spelled.accidental === QUARTER_SPELLING[kind].accidental,
+  )
+
+function withQuarter(n: DraftNote, quarter: QuarterTone | undefined): DraftNote {
+  const { quarter: _quarter, ...rest } = n.marks ?? {}
+  const marks = quarter ? { ...rest, quarter } : rest
+  const { marks: _marks, ...plain } = n
+  return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
 }
 
 export const shiftNotes = (

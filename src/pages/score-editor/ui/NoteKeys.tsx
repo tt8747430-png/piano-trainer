@@ -20,6 +20,7 @@ import {
   headOf,
   canTie,
   carriesAccidental,
+  carriesQuarterTone,
   chordToRespell,
   chosenNotes,
   spellNotes,
@@ -35,7 +36,14 @@ import {
   type EditMode,
   type GraceKind,
 } from '@/features/score-editor'
-import { isCompound, NOTEHEADS, type Accidental, type Notehead } from '@/shared/lib/music'
+import {
+  isCompound,
+  NOTEHEADS,
+  QUARTER_ACCIDENTALS,
+  type Accidental,
+  type Notehead,
+  type QuarterAccidental,
+} from '@/shared/lib/music'
 import { TUPLET_COUNTS, type TupletCount } from '@/shared/lib/notation'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -153,6 +161,39 @@ export function AccidentalKeys({
       </PaletteKey>
     )
   })
+}
+
+const QUARTER_PATHS: Readonly<Record<QuarterAccidental, string>> = {
+  'quarter-sharp': 'M12 4v16M8 10.5l8-2M8 15.5l8-2',
+  'three-quarter-sharp': 'M7 4v16M12 4v16M17 4v16M5 10.5l14-3M5 15.5l14-3',
+  'quarter-flat': 'M15 3v17c-4-1-7-3-7-5.5S12 11 15 13',
+  'three-quarter-flat': 'M11 3v17c-4-1-6-3-6-5.5S9 11 11 13M13 3v17c4-1 6-3 6-5.5S15 11 13 13',
+}
+
+function QuarterToneKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const spelt = useEditorState((state) => spellNotes(state).length > 0)
+  const carried = useEditorState(
+    useShallow((state) => {
+      const notes = spellNotes(state)
+      return QUARTER_ACCIDENTALS.map((kind) => carriesQuarterTone(notes, kind))
+    }),
+  )
+  return QUARTER_ACCIDENTALS.map((kind, i) => (
+    <PaletteKey
+      key={kind}
+      label={t(`accidentals.${kind}`)}
+      pressed={carried[i] ?? false}
+      disabled={!spelt}
+      reason={t('reason.chooseNote')}
+      onClick={() => actions.dispatch({ type: 'quarterTone', accidental: kind })}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none">
+        <path d={QUARTER_PATHS[kind]} stroke="currentColor" strokeWidth="1.8" />
+      </svg>
+    </PaletteKey>
+  ))
 }
 
 const Head = ({ cx, cy, soft = false }: { cx: number; cy: number; soft?: boolean }) => (
@@ -889,6 +930,7 @@ export function PitchKeys() {
   return (
     <KeyGrid>
       <AccidentalKeys accidentals={DOUBLE_ACCIDENTALS} />
+      <QuarterToneKeys />
       <RespellKey />
       <CourtesyKey />
       {pairs.flatMap(({ by, up, down, move, size }) => [

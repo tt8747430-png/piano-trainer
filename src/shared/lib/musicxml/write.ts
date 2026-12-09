@@ -18,6 +18,7 @@ import {
   type NoteLyrics,
   type NoteMarks,
   type Notehead,
+  type QuarterTone,
   type Pedal,
   type TempoUnit,
   type Tick,
@@ -679,14 +680,21 @@ class PartWriter {
           'note',
           {},
           first ? '' : '<chord/>',
-          pitchXml(written.midi, written.spelled),
+          pitchXml(written.midi, written.spelled, marks?.quarter),
           text('duration', length),
           ends ? tag('tie', { type: 'stop' }) : '',
           written.tie ? tag('tie', { type: 'start' }) : '',
           text('voice', voice),
           text('type', type),
           dots,
-          written.accidental === null ? '' : accidentalXml(written.accidental, written.courtesy),
+          marks?.quarter
+            ? text(
+                'accidental',
+                QUARTER_XML[written.spelled.accidental]?.[marks.quarter] ?? 'natural',
+              )
+            : written.accidental === null
+              ? ''
+              : accidentalXml(written.accidental, written.courtesy),
           modification,
           marks?.stem ? text('stem', marks.stem) : '',
           marks?.head
@@ -887,14 +895,23 @@ function pedalXml(kind: Pedal, offset: Tick, staff: number | undefined): string 
   )
 }
 
-function pitchXml(midi: Midi, spelled: SpelledNote): string {
+function pitchXml(midi: Midi, spelled: SpelledNote, quarter?: QuarterTone): string {
+  const alter = spelled.accidental + (quarter ?? 0) / 2
   return tag(
     'pitch',
     {},
     text('step', spelled.letter),
-    spelled.accidental === 0 ? '' : text('alter', spelled.accidental),
+    alter === 0 ? '' : text('alter', alter),
     text('octave', writtenOctave(midi, spelled)),
   )
+}
+
+const QUARTER_XML: Readonly<Record<number, Readonly<Record<QuarterTone, string>>>> = {
+  [-2]: { 1: 'flat-flat-up', [-1]: 'flat-flat-down' },
+  [-1]: { 1: 'flat-up', [-1]: 'three-quarters-flat' },
+  0: { 1: 'quarter-sharp', [-1]: 'quarter-flat' },
+  1: { 1: 'three-quarters-sharp', [-1]: 'sharp-down' },
+  2: { 1: 'double-sharp-up', [-1]: 'double-sharp-down' },
 }
 
 const ACCIDENTALS: Readonly<Record<number, string>> = {

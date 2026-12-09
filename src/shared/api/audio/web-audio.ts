@@ -146,7 +146,7 @@ const DAMPED = 0.25
 const SOFT_TONE = { over: 6, lowest: 900, highest: 4000, q: 0.5 } as const
 
 const playNote: Render<NoteSound> = (context, note, at, gain, ended) => {
-  const frequency = frequencyOf(note.midi)
+  const frequency = frequencyOf(note.midi) * 2 ** ((note.cents ?? 0) / 1200)
   const decay = stringDecay(note.midi)
   const end = at + note.duration
   const filter = context.createBiquadFilter()
@@ -639,8 +639,8 @@ export function createWebAudioOutput({
       const sampled =
         (instrument === 'piano'
           ? null
-          : instruments?.bass(instrument, sound.midi, sound.velocity, at, gain)) ??
-        instruments?.piano(sound.midi, sound.velocity, at, gain)
+          : instruments?.bass(instrument, sound.midi, sound.velocity, at, gain, sound.cents)) ??
+        instruments?.piano(sound.midi, sound.velocity, at, gain, undefined, sound.cents)
       if (sampled) {
         sampled.release(at + sound.duration)
         voice = recordedVoice(sampled, ended)
@@ -737,8 +737,8 @@ export function createWebAudioOutput({
           const instrument = sound.instrument ?? 'piano'
           const voice =
             instrument === 'piano'
-              ? band.piano(sound.midi, sound.velocity, sound.at, level)
-              : band.bass(instrument, sound.midi, sound.velocity, sound.at, level)
+              ? band.piano(sound.midi, sound.velocity, sound.at, level, undefined, sound.cents)
+              : band.bass(instrument, sound.midi, sound.velocity, sound.at, level, sound.cents)
           if (voice) voice.release(sound.at + sound.duration)
           else missed++
         } else if (

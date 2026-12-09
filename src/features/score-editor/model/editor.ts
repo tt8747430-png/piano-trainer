@@ -65,6 +65,7 @@ import {
   tieOn,
   addInterval,
   toggleAccidental,
+  toggleQuarterTone,
   writeRest,
 } from './notes'
 import { setTime } from './meters'
@@ -569,6 +570,15 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'accidental': {
       if (layer === 'chords') return state
       const next = toggleAccidental(draft, layer, spellSpan(state), action.accidental)
+      return commit(state, next, {
+        struck: null,
+        selection: state.selection,
+        ...accidentalMoved(state, next),
+      })
+    }
+    case 'quarterTone': {
+      if (layer === 'chords') return state
+      const next = toggleQuarterTone(draft, layer, spellSpan(state), action.accidental)
       return commit(state, next, {
         struck: null,
         selection: state.selection,

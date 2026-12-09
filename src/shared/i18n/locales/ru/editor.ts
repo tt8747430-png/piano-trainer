@@ -349,6 +349,10 @@ export const editor: LocaleResources['editor'] = {
     natural: 'Бекар',
     doubleSharp: 'Дубль-диез',
     doubleFlat: 'Дубль-бемоль',
+    'quarter-sharp': 'Четвертитоновый диез',
+    'three-quarter-sharp': 'Полуторный диез',
+    'quarter-flat': 'Четвертитоновый бемоль',
+    'three-quarter-flat': 'Полуторный бемоль',
   },
   layers: {
     chords: 'Аккордовые символы',

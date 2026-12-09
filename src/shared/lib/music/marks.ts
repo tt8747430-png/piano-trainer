@@ -227,6 +227,26 @@ export const SWING_TEXT: Readonly<Record<SwingMark, string>> = {
   straight: 'Straight',
 }
 
+export const QUARTER_TONES = [1, -1] as const
+export type QuarterTone = (typeof QUARTER_TONES)[number]
+export const QUARTER_TONE_CENTS = 50
+
+export const QUARTER_ACCIDENTALS = [
+  'quarter-sharp',
+  'three-quarter-sharp',
+  'quarter-flat',
+  'three-quarter-flat',
+] as const
+export type QuarterAccidental = (typeof QUARTER_ACCIDENTALS)[number]
+export const QUARTER_SPELLING: Readonly<
+  Record<QuarterAccidental, { readonly accidental: -1 | 0 | 1; readonly quarter: QuarterTone }>
+> = {
+  'quarter-sharp': { accidental: 0, quarter: 1 },
+  'three-quarter-sharp': { accidental: 1, quarter: 1 },
+  'quarter-flat': { accidental: 0, quarter: -1 },
+  'three-quarter-flat': { accidental: -1, quarter: -1 },
+}
+
 export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'bracketed'] as const
 export type Notehead = (typeof NOTEHEADS)[number]
 
@@ -270,6 +290,7 @@ export interface NoteMarks {
   readonly stem?: StemSide
   readonly beam?: BeamMark
   readonly head?: Notehead
+  readonly quarter?: QuarterTone
 }
 
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {

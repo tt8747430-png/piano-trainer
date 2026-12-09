@@ -755,6 +755,18 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Quarter tones (medium) (built 2026-12-09)
+
+**Research.** Sibelius's keypad layout 6 (Accidentals, F12): Quarter sharp, Quarter flat, Three quarter sharp, Three
+quarter flat (`sibelius/ui-flow/KEYPAD.md`); Flat's toolbar `quarterAccidental` dropdown of four
+(`FLAT_UI_SHELL_AND_MOTION.md` §1.5); MEI `1qs 3qs 1qf 3qf`; MusicXML `alter` ±0.5 with `quarter-sharp`,
+`three-quarters-sharp`, `quarter-flat`, `three-quarters-flat`.
+**Built.** Pitch gains Quarter sharp, Three-quarter sharp, Quarter flat and Three-quarter flat after Double sharp, on
+the board and in the app. A note keeps its key and spelling and takes a quarter tone up or down (`marks.quarter`):
+printed with Bravura's quarter-tone accidental, always shown; sounded 50 cents off its key by the sampler (and the
+oscillator), in playback and the audio export; read and written in MusicXML. Pressed again it returns to the key's
+spelling; any other accidental clears it.
+
 #### Bracketed notehead (small) (built 2026-12-09)
 
 **Research.** Sibelius's keypad layout 2 (More notes, F8): Bracket notehead (`sibelius/ui-flow/KEYPAD.md`);

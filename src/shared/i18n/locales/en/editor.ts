@@ -343,6 +343,10 @@ export const editor = {
     natural: 'Natural',
     doubleSharp: 'Double sharp',
     doubleFlat: 'Double flat',
+    'quarter-sharp': 'Quarter sharp',
+    'three-quarter-sharp': 'Three-quarter sharp',
+    'quarter-flat': 'Quarter flat',
+    'three-quarter-flat': 'Three-quarter flat',
   },
   layers: {
     chords: 'Chord symbols',
