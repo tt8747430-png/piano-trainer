@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · FULLSCREEN · the laptop toolbar gains Full screen (Lucide maximize, Exit full screen with minimize, ⇧⌘F) after the zoom, and Keyboard shortcuts › View lists it, as Flat's fullscreen (⇧⌘F) and Dorico's View › Full Screen · EditorLaptop, EditorDraftLaptop · **pending**
+
 ## Changes
 
 - 2026-12-09 · POPPANEL · every rail panel's head gains Pop out (Lucide picture-in-picture-2) before Fold: the panel floats as a window over the score (16 round, shadow, its head to drag it), the page fits the freed width, the button now Dock the panel puts it back, as MuseScore's undockable palettes and panels · EditorLaptop, EditorDraftLaptop · v1080
