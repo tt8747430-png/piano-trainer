@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · BEAMGROUPS · Layout gains Beam groups after Note spacing (Eighth notes: Standard · Each beat), as Dorico's Notation Options › Beam Grouping and Sibelius's Beam and Rest Groups · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
