@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
   beamedAs,
+  canRegroup,
   canTie,
   carriesAccidental,
   chordToRespell,
@@ -631,6 +632,37 @@ function BeamKeys() {
   ))
 }
 
+function RegroupKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const chosen = useEditorState((state) => spellNotes(state).length > 0)
+  const regroupable = useEditorState(canRegroup)
+  return (
+    <PaletteKey
+      label={t('regroup')}
+      disabled={!regroupable}
+      reason={t(chosen ? 'reason.grouped' : 'reason.chooseNote')}
+      onClick={() => actions.dispatch({ type: 'regroup' })}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
+        <Head cx={5.5} cy={18} />
+        <rect x="8.6" y="7" width="1.4" height="11" />
+        <Head cx={14} cy={18} />
+        <rect x="17.1" y="7" width="1.4" height="11" />
+        <path d="M8.6 7h9.9v2.6H8.6z" />
+        <path
+          d="M6 4.5a6 6 0 0 1 10.5-1.2M17 1v2.6h-2.6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </PaletteKey>
+  )
+}
+
 function TransformKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -725,6 +757,7 @@ export function PitchKeys() {
       <CrossKeys />
       <LineKeys lines={['8va', '8vb', '15ma', '15mb']} />
       <BeamKeys />
+      <RegroupKey />
       <TransformKeys />
     </KeyGrid>
   )

@@ -54,6 +54,7 @@ export const editor = {
   },
   reason: {
     chooseNote: 'Select one or more notes first.',
+    grouped: 'The chosen notes already follow the time signature.',
     chooseNotes: 'Select two or more notes first.',
     nothingToUndo: 'nothing to undo',
     nothingToRedo: 'nothing to redo',
@@ -458,6 +459,7 @@ export const editor = {
   crossDown: 'Cross to lower staff',
   joinBeams: 'Join beams',
   noBeam: 'No beam',
+  regroup: 'Regroup rhythms',
   retrograde: 'Retrograde',
   invert: 'Invert',
   stepUp: 'Diatonic step up',

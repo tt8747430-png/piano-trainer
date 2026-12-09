@@ -17,6 +17,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · REGROUP · Pitch and representation gains Regroup rhythms after No beam, as MuseScore's Tools › Regroup rhythms · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-09 · REHEARSAL · Text's Rehearsal mark is back (a boxed A, ⌥M), the owner having refused its removal: a section's name is not a rehearsal mark; BARSKEYS's line is corrected by this one · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1006
 
 - 2026-12-09 · TRANSFORM · Pitch and representation gains Retrograde (⇆) and Invert (⇅) after the beam tools, as Dorico's Write › Transform and MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1006

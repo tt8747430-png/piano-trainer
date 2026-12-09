@@ -593,6 +593,16 @@ while every chosen note carries it. Join beams beams each chosen note to the one
 No beam flags the chosen notes alone; a second press takes either off. A note keeps it as the mark `beam` or
 `nobeam`; the engraving, MEI and MusicXML follow one `beamPlan`.
 
+#### Regroup rhythms (medium) (built 2026-12-09)
+
+**Research.** MuseScore's Tools › Regroup rhythms rewrites the chosen notes and rests by the time signature; Flat's
+beaming options keep "Custom auto beaming" beside Force beaming (`FLAT_SETTINGS_TOOLS_FLOWS.md` §3.4). In this editor a
+tied note is one note, split and tied by the engraving at the beat and the bar's middle, and a rest is the gap
+between notes, so both already follow the meter; what a learner can set against it is the beaming.
+**Built.** Pitch and representation's Regroup rhythms, after No beam: the chosen notes' Join beams and No beam are taken
+off, so they beam by the time signature again. Greyed with "Select one or more notes first." until notes are chosen,
+and with "The chosen notes already follow the time signature." when none carries a beam of its own.
+
 #### Retrograde and Invert (medium) (built 2026-12-09)
 
 **Research.** Dorico's Write › Transform holds Retrograde and Invert (`PIANO_TRAINER_VS_DORICO.md` §4 Pitch, M12);

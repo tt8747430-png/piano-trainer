@@ -135,6 +135,20 @@ export function beamNotes(draft: Draft, layer: NoteLayer, where: Where, beam: Be
   )
 }
 
+export function regroupNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+  const notes = notesOf(draft, layer)
+  const regrouped = new Set(notes.filter((n) => isAt(where)(n) && n.marks?.beam))
+  if (regrouped.size === 0) return draft
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (regrouped.has(n) ? withBeam(n, null) : n)),
+  )
+}
+
+export const canRegroup = (state: EditorState): boolean =>
+  spellNotes(state).some((n) => n.marks?.beam !== undefined)
+
 export function beamedAs(state: EditorState, beam: BeamMark): boolean {
   const notes = spellNotes(state)
   return notes.length > 0 && notes.every((n) => n.marks?.beam === beam)
