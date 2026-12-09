@@ -93,7 +93,20 @@ follow, not a trend to note; `DESIGN.md` and the rulings still win.
    `text-muted`, `radius-card`), never by its look (`blue`, `gray-1`); the paints (`paint-*`, `wash-*`) are the one
    exception, being the music's data colours. In the same commit its prose says what it is for, why, and when not to
    use it. A token nothing uses is deleted; two that serve one role become one.
-8. **Tune by numbers, then fix them.** A value tuned by eye on the canvas (a duration, a blur, an inset) is written into
+8. **Tab walks every style** (owner, 2026-12-09: "when you make styles you should also count for the tab walking so
+   nothing gets cut"). The ring reaches 5px past its control (3px wide, 2px off), so every style made or changed, on
+   the canvas and in the app, leaves it room or moves it in:
+   - a control flush with an edge (a rail tile at the window, a full-width row in a card, a sheet's scroller) takes the
+     ring inside, `focus-visible:-outline-offset-3`, as `GroupRows`, `ROW_BODY` and the palette's tiles;
+   - a scroller of controls (a shelf, a key row, a chip strip) pads 6px on its cross axis and takes it back in margin
+     (`-my-1.5 py-1.5`), so the ring is never cut by its own scroller;
+   - a clip kept for corners or a long name (a card's `overflow-hidden`, a `truncate` label) opens while it holds the
+     focus: `has-focus-visible:overflow-visible`;
+   - a control reached by Tab and half out of view scrolls fully in, to its snap point in a snapping shelf
+     (`startFocusReveal`, app-wide, with the ring's `scroll-margin`); never `preventScroll` on a Tab.
+   `shots.mjs` presses Tab after every step (`TABS`, 40 by default) and reports each ring cut, by what and by how much
+   (`CUT ring of …`); a port or a style change is not done while one is reported.
+9. **Tune by numbers, then fix them.** A value tuned by eye on the canvas (a duration, a blur, an inset) is written into
    the board's code as a number and into `DESIGN.md` when it is a token; never "about" or "feels right".
 
 ## Where the app's own rules differ

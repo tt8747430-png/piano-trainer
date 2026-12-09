@@ -119,7 +119,7 @@ export function LabelRow({
           <span
             key={index}
             data-slot="bar-label"
-            className="absolute top-0 truncate font-display text-xs text-foreground"
+            className="absolute top-0 truncate font-display text-xs text-foreground has-focus-visible:overflow-visible"
             style={{
               left: index === 0 ? 'var(--line-edge, 0px)' : measure.x + LABEL_INSET_PX,
               maxWidth:

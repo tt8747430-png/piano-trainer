@@ -57,7 +57,7 @@ export function ResizeGrip({
       onPointerCancel={up}
       onKeyDown={keys}
       className={cn(
-        'relative z-5 flex shrink-0 touch-none items-center justify-center',
+        'relative z-5 flex shrink-0 touch-none items-center justify-center focus-visible:-outline-offset-3',
         vertical ? '-mx-1 w-2.25 cursor-col-resize' : '-my-1.5 h-3.25 cursor-row-resize',
       )}
     >

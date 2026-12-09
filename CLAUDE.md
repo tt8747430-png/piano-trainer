@@ -41,6 +41,10 @@ This file is a map. A component's detail belongs in its area's spec; nothing goe
   eslint-plugin-boundaries 6, `@vite-pwa/assets-generator` 1.
 - **Complete, not partial.** Every string in `en` and `ru`; loading, empty, error and offline states; the same features
   on a phone and a laptop.
+- **Tab walks every style** (owner, 2026-12-09): a style made or changed is walked with Tab, and no focus ring is cut by a
+  scroller, a clipped card, a truncated label or the window's edge. A control at an edge takes the ring inside
+  (`focus-visible:-outline-offset-3`); a scroller leaves the ring's 5px around its controls; a clip opens while it holds
+  the focus (`has-focus-visible:overflow-visible`). `shots.mjs` walks it on every step (`CUT ring`).
 - **One implementation of a thing,** used everywhere. A changed pattern changes everywhere it occurs.
 - **New code copies the nearest slice's shape.** Writes are feature commands, reads are selectors, pure logic is in
   `shared/lib` or `entities/*/model` with a colocated test.

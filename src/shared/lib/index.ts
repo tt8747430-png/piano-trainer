@@ -111,6 +111,7 @@ export {
 export { setFocusMode, useFocusMode } from './use-focus-mode'
 export { useWakeLock } from './use-wake-lock'
 export { startKeyboardViewport, visibleBottom } from './keyboard-viewport'
+export { startFocusReveal } from './focus-reveal'
 export { startKeyboardReveal } from './keyboard-reveal'
 export { copyText, shareLink, type LinkShared } from './share-link'
 export { useKeyboardHeight, useKeyboardTop } from './use-keyboard'

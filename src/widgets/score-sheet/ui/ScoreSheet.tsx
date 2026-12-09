@@ -217,7 +217,7 @@ export function ScoreSheet({
         <section
           ref={desk}
           aria-label={t('sheet.label')}
-          className="h-full overflow-y-auto overscroll-contain"
+          className="h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
         >
           <PhoneScorePage
             label={t('music:sheet.page', { n: 1, of: 1 })}

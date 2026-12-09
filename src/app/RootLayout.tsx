@@ -4,7 +4,12 @@ import { ReloadOnRestore } from '@/features/backup-data'
 import { useFirstMidiSession } from '@/features/record-practised'
 import { ShortcutsHelp } from '@/features/shortcuts-help'
 import { useTrackAchievements } from '@/features/track-achievements'
-import { startKeyboardReveal, startKeyboardViewport, useRootSize } from '@/shared/lib'
+import {
+  startFocusReveal,
+  startKeyboardReveal,
+  startKeyboardViewport,
+  useRootSize,
+} from '@/shared/lib'
 import { AppUpdateProvider, createAppUpdate } from '@/shared/lib/app-update'
 import { DeletionGate } from './deletion-gate/DeletionGate'
 import { LearnerViewNotice } from './learner-view/LearnerViewNotice'
@@ -38,7 +43,9 @@ export function RootLayout() {
   useLayoutEffect(() => {
     const stopMeasuring = startKeyboardViewport()
     const stopRevealing = startKeyboardReveal()
+    const stopFocusReveal = startFocusReveal()
     return () => {
+      stopFocusReveal()
       stopRevealing()
       stopMeasuring()
     }

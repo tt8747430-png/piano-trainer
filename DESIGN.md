@@ -600,7 +600,8 @@ first row of a card takes the card's corner. The keys are drawings, not controls
   practice page's Play · Tempo), never a second act floating beside a detail page's one. The dial opens as a glass card
   of rows over the + (16px corner, 6px in); every floating button keeps a gap above the home indicator.
 - **Focus:** one 3px deep-sky outline, 2px off, appearing at once (`src/styles/focus.test.ts`); inset where a scroller
-  or a card's edge would cut it.
+  or a card's edge would cut it; a clip opens while it holds the focus, and a control reached by Tab scrolls fully into
+  view (`startFocusReveal`). No ring is ever cut: every style is walked with Tab (`shots.mjs`, `CUT ring`).
 - **Every Play becomes Stop** while it sounds; an item in a grid is pressed instead.
 
 ### Choices

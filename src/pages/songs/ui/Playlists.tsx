@@ -76,7 +76,7 @@ export function Playlists({ page }: { page: LibraryPage }) {
   useKeepSharesCurrent(data, reload)
   const shared = data.kind === 'ready' ? data.shared.filter((folder) => !folder.mine) : []
   const row = cn(
-    'flex min-w-0 flex-1 items-center text-foreground transition-colors duration-150 ease-out',
+    'flex min-w-0 flex-1 items-center text-foreground transition-colors duration-150 ease-out focus-visible:-outline-offset-3',
     ROW,
   )
   const cover = 'size-14'

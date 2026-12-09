@@ -311,6 +311,7 @@
   :focus-visible {
     outline: 3px solid var(--color-ring);
     outline-offset: 2px;
+    scroll-margin: 5px;
   }
   html:has([data-slot='pinned']) {
     scroll-padding-top: calc(

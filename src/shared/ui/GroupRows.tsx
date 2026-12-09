@@ -48,7 +48,7 @@ export function GroupRows({
       aria-label={label}
       data-slot="settings-card"
       className={cn(
-        'flex flex-col rows-line overflow-hidden',
+        'flex flex-col rows-line overflow-hidden has-focus-visible:overflow-visible',
         surface === 'band'
           ? '-mx-3 overflow-visible'
           : surface === 'sheet' || surface === 'panel'

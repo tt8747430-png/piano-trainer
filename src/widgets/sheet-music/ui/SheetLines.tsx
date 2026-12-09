@@ -179,7 +179,7 @@ export function SheetLines({
       <section
         ref={box}
         aria-label={t('sheet.label')}
-        className="-mx-gutter h-full overflow-y-auto overscroll-contain"
+        className="-mx-gutter h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
       >
         <PhoneScorePage label={t('sheet.page', { n: 1, of: 1 })} foot={credits?.copyright}>
           <div className="flex flex-col" style={{ gap: LINE_GAP }}>
