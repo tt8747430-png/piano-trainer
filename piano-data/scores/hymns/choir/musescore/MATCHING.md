@@ -1096,3 +1096,16 @@ by hand.
   - the basses tie D♭3 in bar 11 with no slur from bar 10's "cind" (`unslurred: 10`), and print no fermata in bar 16
     (`fermata/Soprano`, `/Alto`, `/Tenor` there);
   - the tenors' italic block doubled the basses' words: removed; the sheet numbers no page (`no-page-numbers`).
+- **Song 24's second pass: a file in colour, with comma letters and chord symbols.**
+  - the choir's file colours each voice (red, blue, green, purple, 540 colour tags) where the sheet prints black:
+    `black` drops the file's colours in the score and every part;
+  - the file writes ș and ț where the sheet prints ş and ţ (cedillas) in every word: `cedillas` sets them so in the
+    score, the title and every part;
+  - `hide-chords` took the file's chord symbols off the score but the Alto part still printed them; it now strips
+    every part too;
+  - the sheet slurs the altos', tenors' and basses' bar 4 and the altos' bar 8 and tenors' bar 12 under the
+    sopranos' words: `slur:` lines; verse 2's "Mi-nu" (bar 12's pickup) stands on verse 2's line, as printed; no page
+    numbers (`no-page-numbers`).
+- **Parts that looked stemless.** Rendered at 60–200 dpi, poppler drops MuseScore's thin stems (0.1 sp), so every
+  song's exported parts seemed to print heads with no stems; at 300 dpi and more every stem is there. Read exported
+  parts at 300 dpi or more before calling a stem missing.

@@ -35,6 +35,10 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
     lyrics-size: 10                    the words' size in points, where the sheet's differ or its lines need it
     line-hyphens                       a hyphen before a word's syllable that starts a line, where the sheet prints
                                        one (a MuseScore 4.5 print: men's 36)
+    cedillas                           ş and ţ with a cedilla in every word, the title and the credits, where the
+                                       sheet prints them so and the file has ș and ț (song 24)
+    black                              every note, stem and mark in black, where the file colours them and the
+                                       sheet prints black (song 24's file colours each voice)
     no-courtesy-times                  no time signature at a line's end before a change at the next line's start,
                                        where the sheet prints none (song 7, bar 90)
     changes-after-repeats              a time or key change after a repeat's closing barline, as printed (song 7,
@@ -470,6 +474,10 @@ def read(song_dir):
             spec['count_pickup'] = True
         elif key == 'line-hyphens':
             spec['line_hyphens'] = True
+        elif key == 'cedillas':
+            spec['cedillas'] = True
+        elif key == 'black':
+            spec['black'] = True
         elif key == 'no-courtesy-times':
             spec['no_courtesy_times'] = True
         elif key == 'changes-after-repeats':

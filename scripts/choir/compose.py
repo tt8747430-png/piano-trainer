@@ -116,6 +116,11 @@ def staff_index(score_xml, part, staff):
     raise ValueError(part)
 
 
+CEDILLAS = str.maketrans('șțȘȚ', 'şţŞŢ')
+COLOUR = re.compile(rb'\s*<color r="\d+" g="\d+" b="\d+" a="\d+"\s*/>')
+HARMONY = re.compile(rb'\s*<Harmony\b.*?</Harmony>', re.S)
+
+
 def compose(s, dst, imported):
     """The song's file: its main score corrected, and a part per voice tied to its voice of the score."""
     slurs.ENDS_FIRST = bool(s['spec'].get('slurs_as_musescore'))
@@ -326,6 +331,22 @@ def compose(s, dst, imported):
         for st in sroot.find('Score').findall('Staff'):
             slurs.measured_slurs(st)
         files[n] = xml_bytes(sroot)
+
+    # `hide-chords`: the file's chord symbols left off every part as well as the score (song 24's Alto part printed
+    # them).
+    if spec.get('hide_chords'):
+        for n in [n for n in files if n.endswith('.mscx')]:
+            files[n] = HARMONY.sub(b'', files[n])
+
+    # `black`: the file's colours dropped, as the sheet prints every voice black (song 24).
+    if spec.get('black'):
+        for n in [n for n in files if n.endswith('.mscx')]:
+            files[n] = COLOUR.sub(b'', files[n])
+
+    # `cedillas`: ş and ţ as the sheet prints them, in the score and every part (song 24's file has ș and ț).
+    if spec.get('cedillas'):
+        for n in [n for n in files if n.endswith('.mscx')]:
+            files[n] = files[n].decode('utf-8').translate(CEDILLAS).encode('utf-8')
 
     # The container lists the main score, then each part.
     out_name = os.path.basename(dst)[:-5] + '.mscx'
