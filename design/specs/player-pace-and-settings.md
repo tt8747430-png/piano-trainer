@@ -12,7 +12,9 @@ useToolBottomSheet, under 768). Playback options holds one card: Playback speed 
 Hands (Both hands · Right hand · Left hand), Metronome (Count-in · On · Off), each a segmented row under its name, as
 Flat's MobilePlaybackSettings keeps speed's − / + and the metronome's three buttons in its sheet
 (`FLAT_PLAYER_AND_PIANO.md` 1.2, 1.4); then Audio ›, which opens inside the drawer with ←. Piano keys: Piano (3D · 2D ·
-Off) and Labels (None · C only · All notes). This replaces the page per value (2026-11-26); ☰ stays Flat's panel.
+Off) and Labels (None · C only · All notes). Transpose's Semitones wear the same stepper (the kit's one,
+card paper, the soft line, 12 corner); every drawer row stands on the phone's 16 inset. The laptop popovers keep
+their bare − and +. This replaces the page per value (2026-11-26); ☰ stays Flat's panel.
 
 **The Chord player gets a piano; the Player gets Night; bigger targets (canvas Version 122, 2026-11-11).** Owner:
 "1. yes 2. yes 3. 1. your recommendation 2. yes 3. yes. and also the piano settings in the player are not correct
