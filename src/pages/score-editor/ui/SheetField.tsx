@@ -152,9 +152,8 @@ export function SheetField({
             onChange={(event) => onText(event.target.value)}
             onKeyDown={onKeyDown}
             className={cn(
-              'h-11 rounded-control bg-card px-2 text-xl md:text-xl',
+              'h-11 min-w-0 flex-1 rounded-control bg-card px-2 text-xl md:text-xl',
               FACES[kind],
-              docked && 'min-w-0 flex-1',
             )}
           />
           {beside}
