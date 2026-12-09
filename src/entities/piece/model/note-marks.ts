@@ -49,6 +49,7 @@ const ORNAMENT_WORDS: Readonly<Record<Ornament, string>> = {
   'tremolo-2': 'trem2',
   'tremolo-3': 'trem3',
   'tremolo-4': 'trem4',
+  'buzz-roll': 'buzz',
 }
 const HAIRPIN_WORDS: Readonly<Record<Hairpin, string>> = {
   cresc: 'cresc',

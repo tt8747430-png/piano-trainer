@@ -983,9 +983,13 @@ function readNote(
               continue
             }
             const ornament =
-              each.name === 'tremolo' && each.attrs.type !== 'start' && each.attrs.type !== 'stop'
-                ? tremoloOf(Number(textOf(each) || 3))
-                : ORNAMENTS[each.name]
+              each.name === 'tremolo' && each.attrs.type === 'unmeasured'
+                ? 'buzz-roll'
+                : each.name === 'tremolo' &&
+                    each.attrs.type !== 'start' &&
+                    each.attrs.type !== 'stop'
+                  ? tremoloOf(Number(textOf(each) || 3))
+                  : ORNAMENTS[each.name]
             if (ornament && !marks.ornament) marks.ornament = ornament
             else if (each.name !== 'wavy-line') leftOut += 1
           }

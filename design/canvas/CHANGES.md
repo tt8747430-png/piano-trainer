@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · BUZZ · Ornaments gains Buzz roll (Z on the stem) after the four-stroke tremolo, as Sibelius's keypad (F9) and Dorico's unmeasured tremolo · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1032
+
 - 2026-12-09 · CUE · Notes gains Cue size after Triple dotted, as Sibelius's keypad (F8 Enter) and MuseScore’s small notes · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1031
 
 - 2026-12-09 · QUARTERTONE · Pitch gains Quarter sharp, Three-quarter sharp, Quarter flat and Three-quarter flat after Double sharp, as Sibelius's keypad (F12) and Flat's quarter-tone accidentals · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1030

@@ -440,6 +440,7 @@ export const editor = {
     tremolo2: 'Tremolo, two strokes (16ths)',
     tremolo3: 'Tremolo, three strokes (32nds)',
     tremolo4: 'Tremolo, four strokes (64ths)',
+    buzzRoll: 'Buzz roll',
     twoNoteTremolo1: 'Two-note tremolo, one stroke (8ths)',
     twoNoteTremolo2: 'Two-note tremolo, two strokes (16ths)',
     twoNoteTremolo3: 'Two-note tremolo, three strokes (32nds)',

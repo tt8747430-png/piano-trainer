@@ -718,7 +718,7 @@ class Writer {
 
 const tremolo = (ornament: Ornament | undefined) => {
   const strokes = tremoloStrokes(ornament)
-  return strokes ? ` stem.mod="${strokes}slash"` : ''
+  return strokes ? ` stem.mod="${strokes}slash"` : ornament === 'buzz-roll' ? ' stem.mod="z"' : ''
 }
 
 function ornamentOf(ornament: Ornament | undefined, staff: number, ref: string): string | null {

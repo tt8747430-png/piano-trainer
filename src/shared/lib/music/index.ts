@@ -335,6 +335,7 @@ export {
   DYNAMICS,
   LEVELS,
   tremoloStrokes,
+  rollStrokes,
   TREMOLO_STROKES,
   EXPRESSION_GROUP_IDS,
   EXPRESSION_GROUPS,

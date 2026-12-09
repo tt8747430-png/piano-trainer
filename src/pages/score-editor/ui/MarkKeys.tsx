@@ -292,6 +292,21 @@ export function OrnamentKeys() {
           </Drawn>
         </MarkKey>
       ))}
+      <MarkKey mark={{ kind: 'ornament', ornament: 'buzz-roll' }} label={t('marks.buzzRoll')}>
+        <Drawn>
+          <ellipse
+            cx="9"
+            cy="18.5"
+            rx="3.6"
+            ry="2.6"
+            transform="rotate(-20 9 18.5)"
+            fill="currentColor"
+            stroke="none"
+          />
+          <path d="M12.3 18V3" strokeWidth="1.5" />
+          <path d="M9.2 7.5h6.2l-6.2 5.6h6.2" strokeWidth="1.6" />
+        </Drawn>
+      </MarkKey>
       <MarkKey mark={{ kind: 'arpeggio', arpeggio: true }} label={t('marks.arpeggio')}>
         <Drawn>
           <path d="M12 2 C9 4 15 6 12 8 C9 10 15 12 12 14 C9 16 15 18 12 20 C9 21 12 22 12 22" />

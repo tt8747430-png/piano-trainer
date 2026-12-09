@@ -755,6 +755,13 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Buzz roll (small) (built 2026-12-09)
+
+**Research.** Sibelius's keypad layout 3 (Beams/tremolos, F9): key 6, Buzz roll (Z on stem)
+(`sibelius/ui-flow/KEYPAD.md`); MusicXML `<tremolo type="unmeasured">`; MEI `stem.mod="z"`.
+**Built.** Ornaments gains Buzz roll after the four-stroke tremolo: a Z on the stem, played as a roll of 64ths, one
+ornament of a kind on a note as every tremolo; read and written in MusicXML.
+
 #### Cue size (small) (built 2026-12-09)
 
 **Research.** Sibelius's keypad layout 2 (More notes, F8): Enter, Cue size on/off (`sibelius/ui-flow/KEYPAD.md`);

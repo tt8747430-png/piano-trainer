@@ -6,7 +6,7 @@ import {
   pitchClass,
   pitchClassOf,
   spellScale,
-  tremoloStrokes,
+  rollStrokes,
   type Dynamic,
   type Key,
   type Midi,
@@ -148,7 +148,7 @@ function ornamented(
   { key, thirtySecond }: MarkTiming,
 ): NoteSound[] {
   if (!ornament) return [main]
-  const tremolo = tremoloStrokes(ornament)
+  const tremolo = rollStrokes(ornament)
   const stroke = tremolo ? thirtySecond * 2 ** (3 - tremolo) : thirtySecond
   const strokes = Math.max(1, Math.floor(main.duration / stroke + 1e-9))
   const above = neighbour(key, main.midi, 1)
