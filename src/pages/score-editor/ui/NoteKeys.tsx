@@ -432,7 +432,7 @@ function TupletsKey() {
     <Popover>
       <PopoverTrigger
         render={
-          <PaletteKey label={label} pressed={on}>
+          <PaletteKey label={label} pressed={on} span="wide">
             <span aria-hidden className="flex items-center gap-0.5">
               <TupletGlyph num={compound ? 2 : 3} />
               <ChevronDown className="size-3.5!" strokeWidth={2.5} />
