@@ -48,6 +48,20 @@ function useTileName() {
     value.symbol ? t(value.meter === '2/2' ? 'timeField.cut' : 'timeField.common') : value.meter
 }
 
+function TileGrid({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-control border border-hairline bg-card">
+      <div
+        role="group"
+        aria-label={label}
+        className="-me-px -mb-px grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] [&>button]:shadow-[inset_-1px_-1px_0_var(--color-hairline)]"
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
+
 export function TimeSignatureTiles({
   value,
   onChange,
@@ -73,15 +87,7 @@ export function TimeSignatureTiles({
   ))
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-control border border-hairline bg-card">
-        <div
-          role="group"
-          aria-label={t('timeField.label')}
-          className="-me-px -mb-px grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] [&>button]:shadow-[inset_-1px_-1px_0_var(--color-hairline)]"
-        >
-          {cells}
-        </div>
-      </div>
+      <TileGrid label={t('timeField.label')}>{cells}</TileGrid>
       {customize}
     </div>
   )
@@ -162,15 +168,7 @@ export function TimeSignatureField({
   ))
   return (
     <div className="flex flex-col gap-4">
-      <div className="overflow-hidden rounded-control border border-hairline bg-card">
-        <div
-          role="group"
-          aria-label={t('timeField.label')}
-          className="-me-px -mb-px grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] [&>button]:shadow-[inset_-1px_-1px_0_var(--color-hairline)]"
-        >
-          {cells}
-        </div>
-      </div>
+      <TileGrid label={t('timeField.label')}>{cells}</TileGrid>
       <TimeSignatureWheels value={value} onChange={onChange} pickup={pickup} />
       {symbolOf === null ? null : (
         <SwitchRow
