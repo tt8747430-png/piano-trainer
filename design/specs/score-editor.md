@@ -755,6 +755,17 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Ignore notes softer than (small) (built 2026-12-09)
+
+**Research.** Sibelius's Note Input › Omit wrong notes, "Notes with velocities higher than x"
+(`sibelius/piano-trainer-comparison/PIANO_TRAINER_VS_SIBELIUS.md` §2, "gap", and F5: "Ghost notes from brushed keys
+pollute takes"). The app kept every velocity from a MIDI keyboard; only a recording's notation dropped those under 8.
+
+**Built.** Settings › MIDI keyboard › Input gains Ignore notes softer than, after Filter out controllers (canvas v1050):
+Off, then velocity 4 to 64 in fours, a stepper (Softer, Louder). A key struck softer is dropped at the keyboard's port,
+so step input, recording, Wait mode and the piano all ignore it, and its release with it (`MidiChoice.softest`,
+settings version 74).
+
 #### Overdub, and the written toast (small) (built 2026-12-09)
 
 **Research.** Sibelius's Flexi-time Overdub previous material and Record into multiple voices

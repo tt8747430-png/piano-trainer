@@ -19,6 +19,7 @@ export interface MidiChoice {
   readonly device: string | null
   readonly suspend?: boolean
   readonly filterControllers?: boolean
+  readonly softest?: number
 }
 
 export const DEVICE_NAME_MAX = 100

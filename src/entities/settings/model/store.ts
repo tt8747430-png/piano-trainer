@@ -20,6 +20,7 @@ import {
   DEFAULT_METRONOME,
   METRONOME_VOLUMES,
   CHORD_WINDOWS,
+  SOFTEST_MAX,
   DEFAULT_MIDI,
   DEFAULT_SCORE_VIEW,
   DEFAULT_PRACTICE,
@@ -89,7 +90,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 73
+export const SETTINGS_VERSION = 74
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -244,6 +245,13 @@ function midiSettings(value: unknown): MidiSettings {
       typeof saved.filterControllers === 'boolean'
         ? saved.filterControllers
         : DEFAULT_MIDI.filterControllers,
+    softest:
+      typeof saved.softest === 'number' &&
+      Number.isInteger(saved.softest) &&
+      saved.softest >= 0 &&
+      saved.softest <= SOFTEST_MAX
+        ? saved.softest
+        : DEFAULT_MIDI.softest,
     chordWindow: isChordWindow(saved.chordWindow) ? saved.chordWindow : DEFAULT_MIDI.chordWindow,
     commands: midiCommands(saved.commands),
   }

@@ -95,6 +95,9 @@ export interface RecorderSettings {
 export const EDITOR_START_MODES = ['replace', 'insert'] as const
 export type EditorStartMode = (typeof EDITOR_START_MODES)[number]
 
+export const SOFTEST_STEP = 4
+export const SOFTEST_MAX = 64
+
 export const CHORD_WINDOWS = ['tight', 'normal', 'loose'] as const
 export type ChordWindow = (typeof CHORD_WINDOWS)[number]
 
@@ -114,6 +117,7 @@ export interface MidiSettings {
   readonly sound: boolean
   readonly suspend: boolean
   readonly filterControllers: boolean
+  readonly softest: number
   readonly chordWindow: ChordWindow
   readonly commands: MidiCommands
 }
@@ -301,6 +305,7 @@ export const DEFAULT_MIDI: MidiSettings = {
   sound: false,
   suspend: false,
   filterControllers: false,
+  softest: 0,
   chordWindow: 'normal',
   commands: { play: null, next: null, previous: null, undo: null },
 }

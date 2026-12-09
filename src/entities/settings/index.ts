@@ -44,6 +44,8 @@ export {
   METRONOME_VOLUMES,
   type MidiSettings,
   CHORD_WINDOWS,
+  SOFTEST_MAX,
+  SOFTEST_STEP,
   MIDI_COMMANDS,
   type MidiCommand,
   type MidiCommands,

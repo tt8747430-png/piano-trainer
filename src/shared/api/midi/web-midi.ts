@@ -106,6 +106,7 @@ export function createWebMidi(
       const { kind: _kind, ...note } = message
       if (note.midi < PIANO.from || note.midi > PIANO.to) return
       if (note.on && choice.suspend && document.hidden) return
+      if (note.on && note.velocity < (choice.softest ?? 0)) return
       const key = note.midi
       if (note.on) holding.keys.add(key)
       else if (!holding.keys.delete(key)) return

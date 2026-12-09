@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Ignore notes softer than (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** MIDI
+  keyboard › Input holds Ignore notes softer than (Off, velocity 4 to 64), as Sibelius's Omit wrong notes.
+
 - **Overdub (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your recording
   holds Overdub, off, after Split hands automatically: Save keeps what is written and puts the recording in voice 2,
   as Sibelius's Overdub; Save says Written into bars 3–10, with Undo.

@@ -4,12 +4,22 @@ import {
   CHORD_WINDOWS,
   MIDI_COMMANDS,
   selectMidi,
+  SOFTEST_MAX,
+  SOFTEST_STEP,
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { MidiAccessNotice, MidiDeviceList, useMidiLearn } from '@/features/connect-midi'
 import { setMidi } from '@/features/set-preference'
-import { GroupSegmented, RowButton, RowLink, SettingsGroup, SwitchRow } from '@/shared/ui'
+import {
+  GroupRow,
+  GroupSegmented,
+  RowButton,
+  RowLink,
+  SettingsGroup,
+  Stepper,
+  SwitchRow,
+} from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
 export function MidiSettingsPage() {
@@ -18,6 +28,7 @@ export function MidiSettingsPage() {
   const sound = useSettings((state) => selectMidi(state).sound)
   const suspend = useSettings((state) => selectMidi(state).suspend)
   const filterControllers = useSettings((state) => selectMidi(state).filterControllers)
+  const softest = useSettings((state) => selectMidi(state).softest)
   const chordWindow = useSettings((state) => selectMidi(state).chordWindow)
   const commands = useSettings((state) => selectMidi(state).commands)
   const { learning, setLearning } = useMidiLearn((command, controller) =>
@@ -44,6 +55,19 @@ export function MidiSettingsPage() {
           checked={filterControllers}
           onCheckedChange={(next) => setMidi(store, { filterControllers: next })}
         />
+        <GroupRow label={t('midiSettings.input.softest')} setting="midi.softest">
+          <Stepper
+            label={t('midiSettings.input.softest')}
+            value={softest}
+            min={0}
+            max={SOFTEST_MAX}
+            step={SOFTEST_STEP}
+            format={(velocity) => (velocity === 0 ? t('midiSettings.input.off') : String(velocity))}
+            onChange={(next) => setMidi(store, { softest: next })}
+            decrease={t('midiSettings.input.softer')}
+            increase={t('midiSettings.input.louder')}
+          />
+        </GroupRow>
       </SettingsGroup>
       <SettingsGroup title={t('midiSettings.sound')} flush>
         <SwitchRow

@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · MIDISOFT · Settings › MIDI keyboard › Input gains Ignore notes softer than (Off, then velocity 4 to 64 in fours), as Sibelius's Omit wrong notes · Settings, SettingsLaptop · **pending**
 
 
 
@@ -28,6 +27,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · MIDISOFT · Settings › MIDI keyboard › Input gains Ignore notes softer than (Off, then velocity 4 to 64 in fours), as Sibelius's Omit wrong notes · Settings, SettingsLaptop · v1050
 
 - 2026-12-09 · OVERDUB · Review your recording gains Overdub (off) after Split hands automatically: Save keeps what is written and puts the recording in voice 2 (Written into voice 2, bars 3–10), as Sibelius's Overdub previous material · Recordings, RecordingsLaptop · v1049
 
