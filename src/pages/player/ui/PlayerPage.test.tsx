@@ -314,8 +314,8 @@ describe('Player', () => {
     )
     await openPlayer('/play/my-1', { storage })
     const options = await openBandPage(userEvent.setup(), 'Playback options')
-    expect(within(options).getByRole('button', { name: /^Mode/ })).toBeInTheDocument()
-    expect(within(options).queryByRole('button', { name: /^Hands/ })).not.toBeInTheDocument()
+    expect(within(options).getByRole('radiogroup', { name: 'Mode' })).toBeInTheDocument()
+    expect(within(options).queryByRole('radiogroup', { name: 'Hands' })).not.toBeInTheDocument()
   })
 
   it('plays both hands of music of one hand, a hand chosen before forgotten (R29 review)', async () => {
@@ -533,8 +533,7 @@ describe('Player', () => {
     const { router } = await openPlayer('/play/bz5')
     const entries = router.history.length
     const options = await openBandPage(user, 'Playback options')
-    await user.click(within(options).getByRole('button', { name: /^Mode/ }))
-    const page = await screen.findByRole('dialog', { name: 'Mode' })
+    const page = within(options).getByRole('radiogroup', { name: 'Mode' })
     await user.click(within(page).getByRole('radio', { name: 'Wait' }))
     expect(router.state.location.search).toMatchObject({ mode: 'wait' })
     expect(router.history.length).toBe(entries)
@@ -566,8 +565,7 @@ describe('Player', () => {
     const user = userEvent.setup()
     const { router } = await openPlayer('/play/bz5')
     const options = await openBandPage(user, 'Playback options')
-    await user.click(within(options).getByRole('button', { name: /^Hands/ }))
-    const page = await screen.findByRole('dialog', { name: 'Hands' })
+    const page = within(options).getByRole('radiogroup', { name: 'Hands' })
     await user.click(within(page).getByRole('radio', { name: 'Left hand' }))
     expect(router.state.location.search).toMatchObject({ hands: 'lh' })
     expect(document.querySelector('[data-slot="score"]')).toHaveAttribute('data-muted', 'treble')

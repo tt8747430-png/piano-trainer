@@ -2,7 +2,6 @@ import {
   ArrowDownToLine,
   ArrowUpDown,
   Cable,
-  Gauge,
   Link,
   Printer,
   Volume2,
@@ -15,11 +14,11 @@ import { MidiKeyboardRows, useMidiSummary } from '@/features/connect-midi'
 import { PianoKeysChoices, type PianoKeysShown } from '@/features/live-keyboard'
 import { cn } from '@/shared/lib'
 import {
-  CheckedRows,
+  BackButton,
   GroupAction,
   GroupRows,
+  GroupSegmented,
   KeysIcon,
-  MetronomeIcon,
   PHONE_MENU_RULE,
   PhoneBand,
   PhoneBandButton,
@@ -29,6 +28,8 @@ import {
   PhonePage,
   PhonePageLinks,
   PhoneTransport,
+  Sheet,
+  SheetContent,
   type MenuItem,
   ViewIcon,
   useModeTabs,
@@ -57,14 +58,12 @@ export interface PhonePlace {
   readonly destructive?: boolean
 }
 
-type OwnPage =
-  'view' | 'options' | 'audio' | 'metronome' | 'speed' | 'keys' | 'transpose' | 'midi' | 'export'
-type Page = OwnPage | `place:${string}` | `choice:${string}`
-const isOwn = (page: Page): page is OwnPage =>
-  !page.startsWith('place:') && !page.startsWith('choice:')
+type OwnPage = 'view' | 'options' | 'audio' | 'keys' | 'transpose' | 'midi' | 'export'
+type Page = OwnPage | `place:${string}`
+const isOwn = (page: Page): page is OwnPage => !page.startsWith('place:')
+const DRAWN: ReadonlySet<Page> = new Set<Page>(['options', 'audio', 'keys', 'transpose', 'midi'])
 
 const METRONOMES: readonly Metronome[] = ['countIn', 'on', 'off']
-const SPEEDS = ['0.5', '0.75', '1'] as const
 
 export function PhoneScoreBand({
   title,
@@ -118,7 +117,6 @@ export function PhoneScoreBand({
   const [from, setFrom] = useState<'menu' | 'options' | null>(null)
   const { metronome, setMetronome } = useMetronome(playback)
   const { master } = useSettings(selectSound)
-  const speed = Math.round(playback.speed * 10) / 10
   const open = (next: Page, came: 'menu' | 'options' | null) => {
     setMenuOpen(false)
     setFrom(came)
@@ -152,16 +150,11 @@ export function PhoneScoreBand({
   const placeOpen = page?.startsWith('place:')
     ? all.find((place) => `place:${place.key}` === page)
     : undefined
-  const choiceOpen = page?.startsWith('choice:')
-    ? practice.find((choice) => `choice:${choice.key}` === page)
-    : undefined
   const exportItems = fileActs.find((act) => 'items' in act)
   const titles: Readonly<Record<OwnPage, string>> = {
     view: t('rail.view'),
     options: t('common:playbackOptions'),
     audio: t('rail.audio'),
-    metronome: t('band.metronomeRow'),
-    speed: t('band.speed'),
     keys: t('common:pianoKeys'),
     transpose: t('band.transpose'),
     midi: t('common:midi.label'),
@@ -169,15 +162,6 @@ export function PhoneScoreBand({
   }
   const body = (): ReactNode => {
     if (placeOpen) return placeOpen.page
-    if (choiceOpen)
-      return (
-        <CheckedRows
-          label={choiceOpen.label}
-          value={chosenOf(choiceOpen)?.value ?? ''}
-          options={choiceOpen.options}
-          onChange={pickOf(choiceOpen)}
-        />
-      )
     switch (page) {
       case 'view':
         return view
@@ -185,69 +169,39 @@ export function PhoneScoreBand({
         return audio
       case 'options':
         return (
-          <PhonePageLinks label={titles.options}>
-            {audio ? (
-              <PhoneMenuRow
-                inCard
-                icon={Volume2}
-                label={t('rail.audio')}
-                value={`${master}%`}
-                onClick={() => open('audio', 'options')}
-              />
-            ) : null}
-            <PhoneMenuRow
-              inCard
-              icon={MetronomeIcon}
-              label={titles.metronome}
-              value={t(`band.metronomeIs.${metronome}`)}
-              onClick={() => open('metronome', 'options')}
-            />
-            <PhoneMenuRow
-              inCard
-              icon={Gauge}
-              label={titles.speed}
-              value={`${speed.toFixed(1)}×`}
-              onClick={() => open('speed', 'options')}
-            />
-            {practice.map((choice) => (
-              <PhoneMenuRow
-                key={choice.key}
-                inCard
-                icon={choice.icon}
-                label={choice.label}
-                value={chosenOf(choice)?.label}
-                onClick={() => open(`choice:${choice.key}`, 'options')}
-              />
-            ))}
-          </PhonePageLinks>
-        )
-      case 'metronome':
-        return (
-          <CheckedRows<Metronome>
-            label={titles.metronome}
-            value={metronome}
-            options={METRONOMES.map((each) => ({
-              value: each,
-              label: t(`band.metronomeIs.${each}`),
-            }))}
-            onChange={setMetronome}
-          />
-        )
-      case 'speed':
-        return (
           <>
-            <GroupRows surface="sheet" label={titles.speed}>
-              <SpeedRow playback={playback} label={t('band.speedShort')} />
+            <GroupRows surface="sheet" label={titles.options}>
+              <SpeedRow playback={playback} />
+              {practice.map((choice) => (
+                <GroupSegmented
+                  key={choice.key}
+                  label={choice.label}
+                  value={chosenOf(choice)?.value ?? null}
+                  options={choice.options}
+                  onChange={pickOf(choice)}
+                />
+              ))}
+              <GroupSegmented<Metronome>
+                label={t('band.metronomeRow')}
+                value={metronome}
+                options={METRONOMES.map((each) => ({
+                  value: each,
+                  label: t(`band.metronomeIs.${each}`),
+                }))}
+                onChange={setMetronome}
+              />
             </GroupRows>
-            <CheckedRows
-              label={titles.speed}
-              value={SPEEDS.find((each) => Math.abs(Number(each) - playback.speed) < 0.01) ?? ''}
-              options={SPEEDS.map((each) => ({
-                value: each,
-                label: `${Number(each) === 1 ? '1.0' : each}×`,
-              }))}
-              onChange={(each) => playback.onSpeed(Number(each))}
-            />
+            {audio ? (
+              <PhonePageLinks label={titles.audio}>
+                <PhoneMenuRow
+                  inCard
+                  icon={Volume2}
+                  label={t('rail.audio')}
+                  value={`${master}%`}
+                  onClick={() => open('audio', 'options')}
+                />
+              </PhonePageLinks>
+            ) : null}
           </>
         )
       case 'keys':
@@ -297,13 +251,8 @@ export function PhoneScoreBand({
         return null
     }
   }
-  const pageTitle = placeOpen
-    ? placeOpen.label
-    : choiceOpen
-      ? choiceOpen.label
-      : page && isOwn(page)
-        ? titles[page]
-        : ''
+  const pageTitle = placeOpen ? placeOpen.label : page && isOwn(page) ? titles[page] : ''
+  const drawn = page !== null && DRAWN.has(page)
   return (
     <>
       <PhoneBand label={title}>
@@ -407,9 +356,18 @@ export function PhoneScoreBand({
             ))}
         </PhoneMenuPanel>
       </PhoneBand>
-      <PhonePage open={page !== null} title={pageTitle} onBack={back}>
-        {body()}
+      <PhonePage open={page !== null && !drawn} title={pageTitle} onBack={back}>
+        {drawn ? null : body()}
       </PhonePage>
+      <Sheet open={drawn} onOpenChange={(next) => (next ? null : shut())}>
+        <SheetContent
+          title={pageTitle}
+          dismiss="none"
+          back={from === 'options' ? <BackButton onClick={back} /> : undefined}
+        >
+          {drawn ? body() : null}
+        </SheetContent>
+      </Sheet>
     </>
   )
 }

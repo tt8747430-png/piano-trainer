@@ -23,18 +23,18 @@ export function PhoneMenuRow({
   return (
     <button
       type="button"
+      aria-label={value ? `${label}, ${value}` : undefined}
       onClick={onClick}
       className={cn(
         'flex min-h-12 w-full shrink-0 cursor-pointer items-center gap-4 text-left',
         inCard
-          ? 'px-4 text-base transition-colors duration-150 ease-out hover:bg-foreground/[0.04]'
+          ? 'px-4 text-base transition-colors duration-150 ease-out hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
           : 'rounded-thumb px-3 text-[1.0625rem] hover:bg-muted/60',
         destructive ? 'text-destructive' : 'text-foreground',
       )}
     >
       <Icon aria-hidden className="size-6 shrink-0" strokeWidth={2} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {value ? <span className="sr-only">, </span> : null}
       {value ? (
         <span
           className={cn(

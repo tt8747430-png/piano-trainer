@@ -12,7 +12,7 @@ import { SwitchRow } from './SwitchRow'
 
 const ROW = `${ROW_ROOM} w-full text-base`
 
-const BAND_ROW = 'flex min-h-11 w-full items-center gap-3 ps-3 pe-1 text-[0.9375rem]'
+const BAND_ROW = 'flex min-h-11 w-full items-center gap-3 ps-3 pe-2 text-[0.9375rem]'
 
 type RowSurface = 'fill' | 'sheet' | 'panel' | 'band'
 

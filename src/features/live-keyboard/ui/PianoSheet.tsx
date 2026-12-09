@@ -16,7 +16,6 @@ import { printedKeyName, type Midi } from '@/shared/lib/music'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
 import {
-  CheckedRows,
   Dropdown,
   GroupRow,
   GroupRows,
@@ -30,7 +29,7 @@ import {
   SheetContent,
   SheetTrigger,
   SwitchRow,
-  PageSection,
+  GroupSegmented,
   PanelPopover,
 } from '@/shared/ui'
 
@@ -275,29 +274,26 @@ export function PianoKeysChoices({
   const store = useSettingsStoreApi()
   const { namedKeys } = useSettings(selectKeyboard)
   return (
-    <div className="flex flex-col gap-6">
-      <PageSection title={t('pianoSheet.piano')}>
-        <CheckedRows<PianoKeysShown>
-          label={t('pianoSheet.piano')}
-          value={shown}
-          options={(['hands', 'keys', 'off'] as const).map((each) => ({
-            value: each,
-            label: t(`common:keyboardTools.short.${each}`),
-          }))}
-          onChange={onShown}
-        />
-      </PageSection>
-      <PageSection title={t('pianoSheet.labels')} setting="keyboard.namedKeys">
-        <CheckedRows
-          label={t('pianoSheet.labels')}
-          value={namedKeys}
-          options={NAMED_KEYS.map((each) => ({
-            value: each,
-            label: t(`pianoSheet.named.${each}`),
-          }))}
-          onChange={(each) => setKeyboard(store, { namedKeys: each })}
-        />
-      </PageSection>
-    </div>
+    <GroupRows surface="sheet" label={t('common:pianoKeys')}>
+      <GroupSegmented<PianoKeysShown>
+        label={t('pianoSheet.piano')}
+        value={shown}
+        options={(['hands', 'keys', 'off'] as const).map((each) => ({
+          value: each,
+          label: t(`common:keyboardTools.short.${each}`),
+        }))}
+        onChange={onShown}
+      />
+      <GroupSegmented
+        label={t('pianoSheet.labels')}
+        setting="keyboard.namedKeys"
+        value={namedKeys}
+        options={NAMED_KEYS.map((each) => ({
+          value: each,
+          label: t(`pianoSheet.named.${each}`),
+        }))}
+        onChange={(each) => setKeyboard(store, { namedKeys: each })}
+      />
+    </GroupRows>
   )
 }

@@ -8,7 +8,7 @@ import { stubMatchMedia } from '@/shared/test/match-media'
 const rows = (place: HTMLElement) =>
   within(place)
     .getAllByRole('button')
-    .map((row) => row.textContent?.trim())
+    .map((row) => row.getAttribute('aria-label') ?? row.textContent?.trim())
 
 describe('the Player’s phone band and ☰ (items 24–26)', () => {
   it('holds in its band Back, View, the transport, Piano keys and ☰; no Tools', async () => {

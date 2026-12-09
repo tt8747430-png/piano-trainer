@@ -1127,8 +1127,8 @@ describe('the score editor', () => {
     const user = userEvent.setup()
     const { midi: keyboard } = await renderApp('/edit/my-1', { storage: withSong() })
     const gear = await openMenu(user)
-    expect(within(gear).getByRole('button', { name: /^Recordings/ })).toHaveTextContent(
-      /^Recordings, 0$/,
+    expect(within(gear).getByRole('button', { name: /^Recordings/ })).toHaveAccessibleName(
+      'Recordings, 0',
     )
     await user.click(within(gear).getByRole('button', { name: /^MIDI keyboard/ }))
     const page = await screen.findByRole('dialog')
@@ -1311,7 +1311,7 @@ describe('the score editor', () => {
     expect(
       within(notes).queryByRole('button', { name: 'Enharmonic spelling' }),
     ).not.toBeInTheDocument()
-    expect(namesIn(notes).slice(1, 5)).toEqual(['Replace', 'Insert', 'Chord', 'Voice 2'])
+    expect(namesIn(notes).slice(1, 5)).toEqual(['Replace', 'Insert', 'Chord', 'Re-input pitches'])
     expect(within(notes).getByRole('button', { name: 'Replace' })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -2062,8 +2062,8 @@ describe('the score editor’s takes', () => {
       storage: withSong(),
     })
     const gear = await openMenu(user)
-    expect(within(gear).getByRole('button', { name: /^Recordings/ })).toHaveTextContent(
-      /^Recordings, 0$/,
+    expect(within(gear).getByRole('button', { name: /^Recordings/ })).toHaveAccessibleName(
+      'Recordings, 0',
     )
     await user.keyboard('{Escape}')
     connect(keyboard)

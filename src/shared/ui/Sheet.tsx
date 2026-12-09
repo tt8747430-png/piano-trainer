@@ -267,7 +267,7 @@ export function SheetContent({
   rising?: boolean
   aside?: 'start' | 'end'
   initialFocus?: () => HTMLElement | true
-  dismiss?: 'done' | 'cancel' | 'close'
+  dismiss?: 'done' | 'cancel' | 'close' | 'none'
 }) {
   const { t } = useTranslation('common')
   const hung = use(HungContext)
@@ -373,13 +373,16 @@ export function SheetContent({
           render={
             <Button
               variant="ghost"
-              className={cn(SHEET_DISMISS, 'group-data-[swipe-axis=x]/drawer-popup:sr-only')}
+              className={cn(
+                SHEET_DISMISS,
+                dismiss === 'none' ? 'sr-only' : 'group-data-[swipe-axis=x]/drawer-popup:sr-only',
+              )}
             />
           }
         >
           {dismiss === 'cancel'
             ? t('confirm.cancel')
-            : dismiss === 'close'
+            : dismiss === 'close' || dismiss === 'none'
               ? t('close')
               : t('done')}
         </DrawerClose>

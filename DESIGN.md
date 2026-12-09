@@ -576,8 +576,10 @@ first row of a card takes the card's corner. The keys are drawings, not controls
 - **Pinned and docked:** a pane kept in sight under the bar (a style's preview) is `Pinned`: solid, edge to edge,
   moving with the bar; never a card floating over the controls. What is docked at the foot (`Docked`) owns the ground
   down to the screen's edge; it slides away while reading down and returns as the page turns up.
-- **Page, sheet or menu:** a page for settings and many fields; a sheet for creating one thing or one focused choice; a
-  menu for one-tap commands. A sheet never holds a second sheet; a menu never holds a setting.
+- **Page, drawer, sheet or menu:** a page for a place's settings and many fields; a drawer for a screen's own settings
+  on a phone (the Player's Playback options, Piano keys, Transpose, MIDI keyboard), each value set where it shows; a
+  sheet for creating one thing; a menu for one-tap commands. A list of its own opens inside its drawer with ‹, never
+  as a second drawer over it; a menu never holds a setting.
 - **An act on an item is a button, never a switch:** Favourite and Learned on the item's card and in its menus. An
   item's Settings holds what it is, not what the learner does with it.
 - **Creating** is the floating +, opening a dial of the ways to add. **Every New …** is one `NewSheet`: the name, a
@@ -633,7 +635,9 @@ first row of a card takes the card's corner. The keys are drawings, not controls
 
 - **Card** (`card`): card paper, the card corner, the soft line, 16px in.
 - **Group of rows:** rows at least 48px high, 16px in at the start and 12px at the end, a 16px label; they part by
-  hairlines. On a sheet the group is a card; on the page it may stand on the sand fill, 12px corner, no line.
+  hairlines. On a sheet the group is a card; on the page it may stand on the sand fill, 12px corner, no line. In a
+  laptop popover of the Player's and editor's band a row is 44px, 12px in and 8px at the end (`GroupRows
+surface="band"`), so the last control's focus ring keeps its room inside the card.
 - **Five row kinds, one component each:** opens a page (`RowLink`: label, value in soft ink, ›); picks a value
   (`ChoiceRow`, `ChoiceCard`, `PictureTiles`); on or off (`SwitchRow`); does something (`ActionRow`, link ink, no
   chevron); ends or destroys (`DangerRow`, red, in a `DangerGroup`, last on its page and alone). A row that opens a
@@ -644,7 +648,13 @@ first row of a card takes the card's corner. The keys are drawings, not controls
   carries no ›; its row is picture, name, one line, ⋯.
 - **Sheet** (`Sheet`): the page's paper (its cards white on it), the sheet corner on top, 6px by 16px in and 40px at
   the foot, 16px between its parts, at most 86% of the height. A 36 by 5 grab handle in the soft line; the title
-  centred (headline) with Done at its right in the link's ink, 17px semibold; an optional footer over a hairline. It
+  centred (headline) with Done at its right in the link's ink, 17px semibold; an optional footer over a hairline.
+- **Drawer** (`Sheet` with `dismiss="none"`): the sheet without Done, for settings that take effect as they change; the
+  backdrop, a swipe down or Esc closes it. Its values stand in one card: a number as a `Stepper` row, two to five
+  choices as a `Segmented` under the setting's name (16px, 8px above the track, 16px in at the start and 12px at the
+  end, a hairline between), a list
+  of its own as a `RowLink` that opens inside the drawer with ‹ at the title's start. Never a page for one choice of
+  three. It
   stands on the phone's keyboard. On a laptop it is a popover hung under the button that opened it: its title at the
   start, 16px in, and no Done (a click outside or Esc closes it); a page under its first keeps Back with the title
   centred.
