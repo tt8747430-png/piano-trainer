@@ -11,6 +11,7 @@ import { engrave } from './engine'
 import type { PageSetup } from './toolkit'
 import { layoutOf } from './svg-layout'
 import { drawJazzMarks } from './svg-jazz'
+import { centreFourBarRepeats } from './svg-bar-repeats'
 
 export interface DrawOptions {
   readonly scale: number
@@ -60,6 +61,7 @@ export async function drawScore(
     const element = sheet.querySelector('svg')
     if (!element) throw new Error('Verovio drew no score')
     drawJazzMarks(element, score)
+    centreFourBarRepeats(element)
     const systems = element.querySelectorAll('g.system').length
     return { sheet, element, systems, layout: layoutOf(element, score.measures, options.staves) }
   }
@@ -129,6 +131,7 @@ export async function drawPage(
         )
     }
   drawJazzMarks(element, score)
+  centreFourBarRepeats(element)
   if (options.page.measureNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
   element.removeAttribute('width')

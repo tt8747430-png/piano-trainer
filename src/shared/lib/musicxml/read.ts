@@ -47,6 +47,7 @@ import {
   type TempoUnit,
   type Tick,
   type Fermata,
+  BAR_REPEATS,
 } from '@/shared/lib/music'
 import { readHarmony } from './harmony'
 import { APP_FIELD, JUMP_WORDS } from './write'
@@ -464,8 +465,8 @@ export function readMusicXml(source: string): ReadScore {
             for (const style of childrenOf(child, 'measure-style')) {
               const repeat = childOf(style, 'measure-repeat')
               const length = Number(repeat && textOf(repeat))
-              if (repeat?.attrs.type === 'start' && (length === 1 || length === 2))
-                bar.barRepeat = length
+              const known = BAR_REPEATS.find((each) => each === length)
+              if (repeat?.attrs.type === 'start' && known) bar.barRepeat = known
               const rests = numberAt(style, 'multiple-rest') ?? 0
               if (rests >= MULTI_REST.from && rests <= MULTI_REST.to) bar.multiRest = rests
             }

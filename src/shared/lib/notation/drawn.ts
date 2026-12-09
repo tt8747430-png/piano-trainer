@@ -2,7 +2,7 @@ import type { DrawnAs, Measure, ScoreEvent } from './types'
 
 function musicOf(measure: Measure): string {
   const from = (event: ScoreEvent) => ({
-    ...event,
+    ...(event.kind === 'notes' ? { ...event, lyrics: undefined } : event),
     tick: event.tick - measure.startTick,
     ...(event.tupletAt === undefined ? {} : { tupletAt: event.tupletAt - measure.startTick }),
   })
@@ -46,13 +46,13 @@ export function drawnAs(measures: readonly Measure[]): Measure[] {
   const drawn: (DrawnAs | undefined)[] = measures.map(() => undefined)
   measures.forEach((measure, i) => {
     if (measure.barRepeat === 1 && same(measure, measures[i - 1])) drawn[i] = 'repeat'
-    if (
-      measure.barRepeat === 2 &&
-      same(measure, measures[i - 2]) &&
-      same(measures[i + 1], measures[i - 1])
-    ) {
-      drawn[i] = 'repeat2'
-      drawn[i + 1] = 'repeat2'
+    for (const length of [2, 4] as const) {
+      const run = Array.from({ length }, (_, part) => i + part)
+      if (
+        measure.barRepeat === length &&
+        run.every((at) => same(measures[at], measures[at - length]))
+      )
+        for (const at of run) drawn[at] = length === 2 ? 'repeat2' : 'repeat4'
     }
     if (measure.multiRest !== undefined && isEmpty(measure)) {
       let end = i + 1

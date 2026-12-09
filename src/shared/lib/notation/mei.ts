@@ -293,12 +293,16 @@ function restRun(measures: readonly Measure[], index: number): number {
 
 interface BarSign {
   readonly kind: 'barRepeat' | 'multiRest'
-  readonly element: string
+  readonly element: string | null
 }
 
 function repeatSign(measures: readonly Measure[], index: number): BarSign | null {
   const measure = measures[index]
   if (measure?.drawn === 'repeat') return { kind: 'barRepeat', element: 'mRpt num.visible="false"' }
+  if (measure?.drawn === 'repeat4') {
+    const start = [0, 1, 2, 3].find((back) => measures[index - back]?.barRepeat === 4) ?? 0
+    return { kind: 'barRepeat', element: start === 0 ? 'multiRpt num="4"' : null }
+  }
   if (measure?.drawn !== 'repeat2') return null
   const pair = measure.barRepeat === 2 ? measures[index + 1] : measures[index - 1]
   const first = measure.barRepeat === 2 ? measure : pair
@@ -371,7 +375,9 @@ class Writer {
           : ''
       if (sign) {
         const n = this.number(staff)
-        const drawn = `<${sign.element} xml:id="${barMarkId(index, sign.kind)}-${n}"/>`
+        const drawn = sign.element
+          ? `<${sign.element} xml:id="${barMarkId(index, sign.kind)}-${n}"/>`
+          : ''
         return `<staff n="${n}"><layer n="1">${clef}${drawn}</layer></staff>`
       }
       const layers = (measure.staves[staff] ?? []).map((voice, v) => {

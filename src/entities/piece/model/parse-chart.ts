@@ -56,6 +56,7 @@ const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   Page: { pageBreak: true },
   '%': { barRepeat: 1 },
   '%%': { barRepeat: 2 },
+  '%%%%': { barRepeat: 4 },
 }
 
 function multiRest(token: string): BarMarks | undefined {

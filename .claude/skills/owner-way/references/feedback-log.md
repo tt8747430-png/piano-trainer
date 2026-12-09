@@ -189,6 +189,9 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Four-bar repeat (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Bars' repeats run
+  one, two and four bars, as Sibelius's keypad, the sign on the middle barline.
+
 - **Tremolos to four strokes, Remove articulations (2026-12-09, owner: "add features from the musescore dorico flat
   sibelius"):** single and two-note tremolos of one to four strokes, as Flat's; Remove articulations, as Sibelius's
   keypad 0.

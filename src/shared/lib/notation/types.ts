@@ -144,7 +144,7 @@ export interface Measure extends BarMarks {
   readonly drawn?: DrawnAs
 }
 
-export type DrawnAs = 'repeat' | 'repeat2' | 'rest' | 'restOn'
+export type DrawnAs = 'repeat' | 'repeat2' | 'repeat4' | 'rest' | 'restOn'
 
 export type StaffVoices = Readonly<Record<PianoStaff, readonly ScoreVoice[]>> &
   Readonly<Partial<Record<SingleStaff, readonly ScoreVoice[]>>>

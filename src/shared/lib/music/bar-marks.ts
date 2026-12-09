@@ -36,7 +36,7 @@ export function rehearsalLetters(bars: readonly BarMarks[]): ReadonlyMap<number,
   return letters
 }
 
-export const BAR_REPEATS = [1, 2] as const
+export const BAR_REPEATS = [1, 2, 4] as const
 export type BarRepeat = (typeof BAR_REPEATS)[number]
 
 export const MULTI_REST = { from: 2, to: 99 } as const

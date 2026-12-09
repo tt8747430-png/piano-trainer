@@ -24,6 +24,7 @@ import {
   type TimeSignature,
   fermataOf,
   type Fermata,
+  BAR_REPEATS,
 } from '@/shared/lib/music'
 import {
   barStartOf,
@@ -403,7 +404,7 @@ class PartWriter {
   private measureStyle(measure: Measure, index: number): string {
     const measures = this.score.measures
     const repeatOf = (at: number) => measures[at]?.barRepeat
-    const ended = [1, 2].some((length) => repeatOf(index - length) === length)
+    const ended = BAR_REPEATS.some((length) => repeatOf(index - length) === length)
     const styles = [
       ended && !measure.barRepeat ? tag('measure-repeat', { type: 'stop' }) : '',
       measure.barRepeat ? tag('measure-repeat', { type: 'start' }, String(measure.barRepeat)) : '',

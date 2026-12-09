@@ -100,6 +100,7 @@ export const editor = {
     pageBreak: 'Page break',
     barRepeat1: 'One-bar repeat',
     barRepeat2: 'Two-bar repeat',
+    barRepeat4: 'Four-bar repeat',
     multiRest: 'Multi-bar rest',
     double: 'Double barline',
     final: 'Final barline',

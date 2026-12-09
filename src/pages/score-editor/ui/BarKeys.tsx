@@ -100,11 +100,31 @@ function RepeatBarSign({ choice }: { choice: BarMarkChoice }) {
             d={
               choice === 'barRepeat1'
                 ? 'M6 18l10-12h2L8 18z'
-                : 'M3 18l10-12h2L5 18z M8 18l10-12h2L10 18z'
+                : choice === 'barRepeat2'
+                  ? 'M3 18l10-12h2L5 18z M8 18l10-12h2L10 18z'
+                  : 'M3 20l10-12h2L5 20z M8 20l10-12h2L10 20z'
             }
           />
-          <circle cx={choice === 'barRepeat1' ? 7.5 : 5} cy="8" r="1.6" />
-          <circle cx={choice === 'barRepeat1' ? 16.5 : 19} cy="16" r="1.6" />
+          <circle
+            cx={choice === 'barRepeat1' ? 7.5 : 5}
+            cy={choice === 'barRepeat4' ? 10 : 8}
+            r="1.6"
+          />
+          <circle
+            cx={choice === 'barRepeat1' ? 16.5 : 19}
+            cy={choice === 'barRepeat4' ? 18 : 16}
+            r="1.6"
+          />
+          {choice === 'barRepeat4' ? (
+            <path
+              d="M13 .8v5M13 .8L9.6 4.6h5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ) : null}
         </>
       )}
     </svg>

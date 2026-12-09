@@ -735,6 +735,17 @@ open (and open-string), `<articulations>` scoop, plop, doit, falloff.
 (64ths)", played in 64ths, saved and read in MusicXML. Articulations ends in Remove articulations, which takes every
 articulation off the notes chosen in one step (Undo puts them back); greyed while none of them carries one.
 
+#### Four-bar repeat (medium) (built 2026-12-09)
+
+**Research.** Sibelius's keypad layout 5: Repeat Bar, 2 bar Repeat Bar, 4 bar Repeat Bar (`sibelius/ui-flow/KEYPAD.md`);
+2- and 4-bar repeats centred on the barline between their bars (Reference p.488).
+**Built.** Bars gains Four-bar repeat after Two-bar repeat (and the board draws Page break, the bar repeats and
+Multi-bar rest, which the app had and it lacked). The four bars take the four before them and print as one sign with
+its 4, moved after Verovio engraves onto the barline between the second and third bars; a run that crosses a line
+prints the sign at the start of its first line. Saved, carried in MusicXML (`measure-repeat` 4) and the chart (`%%%%`).
+A repeat no longer fails to save when a note from the bar before holds into the repeated bar: that note is cut at the
+barline. Repeated bars match without their words, so a verse's bars repeat as a sign.
+
 #### Explode and Implode (medium) (built 2026-12-09)
 
 **Research.** MuseScore's Tools › Explode and Implode, Dorico's Write › Explode and Reduce: a chord's notes spread

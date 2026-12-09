@@ -5,6 +5,7 @@ import {
   type Barline,
   type Ending,
   type Jump,
+  type BarRepeat,
 } from '@/shared/lib/music'
 import { newLine, type BarRange } from './bars'
 import { barsOf } from './timeline'
@@ -24,7 +25,7 @@ export const BARLINE_CHOICES = [
   'plain',
 ] as const
 export const JUMP_CHOICES = ['segno', 'coda', 'toCoda', 'fine', ...JUMPS] as const
-export const REPEAT_BAR_CHOICES = ['barRepeat1', 'barRepeat2', 'multiRest'] as const
+export const REPEAT_BAR_CHOICES = ['barRepeat1', 'barRepeat2', 'barRepeat4', 'multiRest'] as const
 export type BarMarkChoice =
   | (typeof BARLINE_CHOICES | typeof JUMP_CHOICES | typeof REPEAT_BAR_CHOICES)[number]
   | 'pageBreak'
@@ -59,8 +60,12 @@ const toggled = <K extends keyof BarMarks>(bar: DraftBar, key: K, value: BarMark
   withMark(bar, key, bar[key] === value ? undefined : value)
 
 export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkChoice): Draft {
-  if (choice === 'barRepeat1' || choice === 'barRepeat2')
-    return barRepeat(draft, { from, to }, choice === 'barRepeat1' ? 1 : 2)
+  if (choice === 'barRepeat1' || choice === 'barRepeat2' || choice === 'barRepeat4')
+    return barRepeat(
+      draft,
+      { from, to },
+      choice === 'barRepeat1' ? 1 : choice === 'barRepeat2' ? 2 : 4,
+    )
   if (choice === 'multiRest') return multiRest(draft, { from, to })
   const barline = BARLINE_OF[choice]
   const ending = ENDING_OF[choice]
@@ -128,7 +133,13 @@ function copiedBar(draft: Draft, from: number, to: number): Draft {
     n.startTick >= start && n.startTick < start + bar.ticks
   const copied = withEveryStaff(draft, (notes) =>
     [
-      ...notes.filter((n) => !inBar(n, target)),
+      ...notes
+        .filter((n) => !inBar(n, target))
+        .map((n) =>
+          n.startTick < target.start && n.startTick + n.durationTicks > target.start
+            ? { ...n, durationTicks: target.start - n.startTick }
+            : n,
+        ),
       ...notes
         .filter((n) => inBar(n, source))
         .map(({ lyrics: _lyrics, ...n }) => movedNote(n, by, end)),
@@ -137,7 +148,7 @@ function copiedBar(draft: Draft, from: number, to: number): Draft {
   return withBar(copied, to, (bar) => ({ ...bar, chords: source.bar.chords }))
 }
 
-function barRepeat(draft: Draft, { from, to }: BarRange, length: 1 | 2): Draft {
+function barRepeat(draft: Draft, { from, to }: BarRange, length: BarRepeat): Draft {
   const bars = barsOf(draft)
   if (bars[from]?.bar.barRepeat === length) {
     let plain = draft

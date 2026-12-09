@@ -102,6 +102,7 @@ export const editor: LocaleResources['editor'] = {
     pageBreak: 'Разрыв страницы',
     barRepeat1: 'Повтор такта',
     barRepeat2: 'Повтор двух тактов',
+    barRepeat4: 'Повтор четырёх тактов',
     multiRest: 'Многотактовая пауза',
     double: 'Двойная черта',
     final: 'Конечная черта',
