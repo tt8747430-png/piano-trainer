@@ -650,6 +650,15 @@ button sand with the one-wave speaker (aria-pressed mixed), its name saying what
 staff, Mute Upper staff, Unmute Upper staff). The Player's address keeps it (`staves=uhs1`), as it keeps a muted part.
 The canvas draws the same cycle in Audio and the Volume popover.
 
+#### Audio export (low) (built 2026-12-09)
+
+**Research.** Sibelius's Export › Audio writes WAV, 16-bit, 44.1 kHz (Reference p.144–145; `TAKEAWAYS.md` 13); the
+Chord player already bounces its band to a WAV through `audio.bounce` and `wavFile`.
+**Built.** Export, in the Player's and the editor's name menu, ☰ Export and the library's Export sheet, ends with
+Audio (.wav): the song as Play sounds it, every part at full level and no clicks, bounced off-line with two seconds to
+ring out and saved as "<song>.wav". "Making the audio…" shows while it works, then "Audio saved"; a failure says so
+with Try again.
+
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).

@@ -3,6 +3,7 @@ import { useStaffTitle } from '@/entities/piece'
 import {
   ExportSheet,
   exportMidi,
+  useAudioExport,
   type ExportFiles,
   type MusicXmlFormat,
   type PlayedMusic,
@@ -17,12 +18,13 @@ export interface PlayerMusic {
 export function usePlayerFiles({ music, staves, musicXml }: PlayerMusic): ExportFiles {
   const { t } = useTranslation('common')
   const staffTitle = useStaffTitle()
+  const audioOf = useAudioExport()
   const names = {
     staff: (place: number) => staffTitle(staves[place], place),
     rh: t('hands.rh'),
     lh: t('hands.lh'),
   }
-  return { musicXml, midi: () => exportMidi({ ...music, names }) }
+  return { musicXml, midi: () => exportMidi({ ...music, names }), audio: audioOf(music) }
 }
 
 export function PlayerExport({

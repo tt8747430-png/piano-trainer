@@ -14,6 +14,7 @@ import {
 import { arrangePiece, ownChoice } from '@/features/practice'
 import { useLocale } from '@/shared/i18n'
 import { exportMidi } from '../model/export-midi'
+import { useAudioExport } from './use-audio-export'
 import { exportMusicXml, type MusicXmlFormat } from '../model/export-music-xml'
 
 type Credit = NonNullable<Piece['credits']>[number]
@@ -30,6 +31,7 @@ const chartOf = (piece: Piece): ChartPiece => (isDegreePiece(piece) ? asChartPie
 export interface SongFiles {
   readonly musicXml: (format?: MusicXmlFormat) => void
   readonly midi: () => void
+  readonly audio: () => void
 }
 
 export function useSongFiles(): (piece: Piece) => SongFiles {
@@ -37,6 +39,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
   const locale = useLocale()
   const headingsOf = usePieceHeadingsOf()
   const staffTitle = useStaffTitle()
+  const audioOf = useAudioExport()
   return (piece) => {
     const chart = chartOf(piece)
     const title = entryTitles(piece, locale).primary
@@ -62,6 +65,11 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           },
           format,
         ),
+      audio: audioOf({
+        performance: arrangePiece(chart, ownChoice(chart), BUILT_IN_PATTERNS),
+        title,
+        tempo: chart.tempo,
+      }),
       midi: () =>
         exportMidi({
           performance: arrangePiece(chart, ownChoice(chart), BUILT_IN_PATTERNS),

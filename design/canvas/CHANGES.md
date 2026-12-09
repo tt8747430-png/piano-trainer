@@ -17,6 +17,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · AUDIOEXPORT · Export gains Audio (.wav) after MIDI in the Player's and editor's name menu and ☰ Export, as the Chord player's and Sibelius's Export › Audio; "Audio saved" answers it · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1012
+
 - 2026-12-09 · HALFMUTE · a part's Mute in Audio and the Volume popover cycles Half mute (sand, the one-wave speaker), Mute, then off, as Sibelius's mixer (Reference p.614) for playing along with a quieter part · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1011
 
 - 2026-12-09 · EQUIVCHORD · Text gains Equivalent chord (C⁶⇄, ⇧K) after Chord symbol, as Sibelius's Equivalent Chord Text: the chord at the caret renamed by the same notes (C6 ⇄ Am7/C) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1010
