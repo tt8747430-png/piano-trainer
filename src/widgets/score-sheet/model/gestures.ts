@@ -1,0 +1,22 @@
+import type { Ref } from 'react'
+import type { Layer, NoteLayer } from '@/features/score-editor'
+import type { Midi, Tick } from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
+import type { SheetField } from './field-place'
+
+export interface SheetGestures {
+  readonly fieldAnchor?: Ref<HTMLDivElement> | undefined
+  readonly onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
+  readonly onWrite?: ((tick: Tick, layer: Layer, key: Midi) => void) | undefined
+  readonly onDrag?: ((steps: number, joins: boolean) => void) | undefined
+  readonly onLengthen?: ((steps: number, joins: boolean) => void) | undefined
+  readonly onSpace?: ((spaces: number, joins: boolean) => void) | undefined
+  readonly onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
+  readonly onSyllableMove?:
+    ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
+  readonly onClefMove?:
+    ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
+  readonly onEndingStretch?: ((bar: number, to: number, joins: boolean) => boolean) | undefined
+  readonly onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
+  readonly onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
+}

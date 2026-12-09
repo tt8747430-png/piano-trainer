@@ -1,5 +1,6 @@
-import { memo, useEffect, useEffectEvent, useRef, type Ref } from 'react'
-import { layerStaff, type Layer, type NoteLayer } from '@/features/score-editor'
+import type { SheetGestures } from '../model/gestures'
+import { memo, useEffect, useEffectEvent, useRef } from 'react'
+import { layerStaff, type Layer } from '@/features/score-editor'
 import { markId, pedalId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { beatGrid, type StaffId, type StaffLabels } from '@/shared/lib/notation'
@@ -56,38 +57,15 @@ export const SheetLine = memo(function SheetLine({
   scale = 1,
   print = false,
   justify = true,
-  onWrite,
-  onDrag,
-  onLengthen,
-  onSpace,
-  onChordMove,
-  onSyllableMove,
-  onClefMove,
-  onEndingStretch,
-  onSectionMove,
-  onCopyTo,
   gap,
   field = null,
-  fieldAnchor,
-  onField,
   onEngraved,
   marks,
-}: {
+  ...gestures
+}: SheetGestures & {
   marks?: SheetMarks | undefined
   onEngraved?: ((height: number) => void) | undefined
   field?: SheetField | null
-  fieldAnchor?: Ref<HTMLDivElement> | undefined
-  onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
-  onWrite?: ((tick: Tick, layer: Layer, key: Midi) => void) | undefined
-  onDrag?: ((steps: number, joins: boolean) => void) | undefined
-  onLengthen?: ((steps: number, joins: boolean) => void) | undefined
-  onSpace?: ((spaces: number, joins: boolean) => void) | undefined
-  onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
-  onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
-  onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
-  onEndingStretch?: ((bar: number, to: number, joins: boolean) => boolean) | undefined
-  onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
-  onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
   gap: number
   scale?: number
   print?: boolean
@@ -181,6 +159,7 @@ export const SheetLine = memo(function SheetLine({
               <EngravedHeight layout={layout} scale={scale} onHeight={onEngraved} />
             ) : null}
             <LineOverlay
+              {...gestures}
               layout={layout}
               music={sheet.music}
               line={sheet.line}
@@ -201,20 +180,8 @@ export const SheetLine = memo(function SheetLine({
               labels={labelScale(scale, print)}
               headings={headings}
               edit={edit}
-              onWrite={onWrite}
-              onDrag={onDrag}
-              onLengthen={onLengthen}
-              onSpace={onSpace}
-              onChordMove={onChordMove}
-              onSyllableMove={onSyllableMove}
-              onClefMove={onClefMove}
-              onEndingStretch={onEndingStretch}
-              onSectionMove={onSectionMove}
-              onCopyTo={onCopyTo}
               gap={gap}
               field={field}
-              fieldAnchor={fieldAnchor}
-              onField={onField}
               marks={marks}
             />
           </>

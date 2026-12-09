@@ -1,14 +1,8 @@
-import {
-  Fragment,
-  useRef,
-  type MouseEvent,
-  type PointerEvent,
-  type Ref,
-  type RefObject,
-} from 'react'
+import type { SheetGestures } from '../model/gestures'
+import { Fragment, useRef, type MouseEvent, type PointerEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
-import { staffLayer, TUPLET_WORDS, type Layer, type NoteLayer } from '@/features/score-editor'
+import { staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
 import { hasFinePointer } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
@@ -20,7 +14,7 @@ import {
   type Midi,
   type Tick,
 } from '@/shared/lib/music'
-import { staffClefAt, type BeatMark, type StaffId, type TimedMusic } from '@/shared/lib/notation'
+import { staffClefAt, type BeatMark, type TimedMusic } from '@/shared/lib/notation'
 import {
   MARK,
   pickAt,
@@ -109,24 +103,12 @@ export function LineOverlay({
   fieldAnchor,
   onField,
   marks,
-}: {
+}: SheetGestures & {
   marks?: SheetMarks | undefined
   field?: SheetField | null | undefined
-  fieldAnchor?: Ref<HTMLDivElement> | undefined
-  onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
   row: number
   labels: number
   headings: readonly string[]
-  onWrite?: ((tick: Tick, layer: Layer, key: Midi) => void) | undefined
-  onDrag?: ((steps: number, joins: boolean) => void) | undefined
-  onLengthen?: ((steps: number, joins: boolean) => void) | undefined
-  onSpace?: ((spaces: number, joins: boolean) => void) | undefined
-  onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
-  onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
-  onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
-  onEndingStretch?: ((bar: number, to: number, joins: boolean) => boolean) | undefined
-  onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
-  onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
   gap: number
   layout: ScoreLayout
   music: TimedMusic

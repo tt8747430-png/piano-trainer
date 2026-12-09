@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
+import type { SheetGestures } from '../model/gestures'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fullLayout, staffScale, usePrintedNames, useStaffNames } from '@/entities/piece'
-import { barAt, barsOf, type Draft, type Layer, type NoteLayer } from '@/features/score-editor'
+import { barAt, barsOf, type Draft, type Layer } from '@/features/score-editor'
 import {
   PAGE,
   paginate,
@@ -83,37 +84,14 @@ export function ScoreSheet({
   title: heading,
   room,
   covered,
-  onWrite,
-  onDrag,
-  onLengthen,
-  onSpace,
-  onChordMove,
-  onSyllableMove,
-  onClefMove,
-  onEndingStretch,
-  onSectionMove,
-  onCopyTo,
   field = null,
-  fieldAnchor,
-  onField,
   marks,
-}: {
+  ...gestures
+}: SheetGestures & {
   marks?: SheetMarks | undefined
   field?: SheetField | null
-  fieldAnchor?: Ref<HTMLDivElement> | undefined
-  onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
   room?: number | undefined
   covered?: { readonly right?: number; readonly bottom?: number } | undefined
-  onWrite?: (tick: Tick, layer: Layer, key: Midi) => void
-  onDrag?: (steps: number, joins: boolean) => void
-  onLengthen?: (steps: number, joins: boolean) => void
-  onSpace?: (spaces: number, joins: boolean) => void
-  onChordMove?: (from: Tick, to: Tick, joins: boolean) => boolean
-  onSyllableMove?: (verse: number, from: Tick, to: Tick, joins: boolean) => boolean
-  onClefMove?: (staff: StaffId, from: number, to: number, joins: boolean) => boolean
-  onEndingStretch?: (bar: number, to: number, joins: boolean) => boolean
-  onSectionMove?: (section: number, to: number, joins: boolean) => boolean
-  onCopyTo?: (tick: Tick, layer: NoteLayer) => void
   draft: Draft
   caret: Tick | null
   playhead?: { readonly tick: Tick; readonly clock: () => Tick | null } | null
@@ -214,13 +192,12 @@ export function ScoreSheet({
     const holdsCaret = caret !== null && sheet.line.bars.some((placed) => placed.index === caretBar)
     return (
       <SheetLine
+        {...gestures}
         key={`${sheet.line.section} ${sheet.line.line} ${sheet.line.start}`}
         sheet={sheet}
         layer={layer}
         caret={holdsCaret ? caret - sheet.line.start : null}
         field={holdsCaret ? field : null}
-        fieldAnchor={fieldAnchor}
-        onField={onField}
         playhead={
           playhead && sheet.line.bars.some((placed) => placed.index === playBar) ? playhead : null
         }
@@ -240,16 +217,6 @@ export function ScoreSheet({
         barsInAll={barsInAll}
         staves={drawn}
         justify={!across}
-        onWrite={onWrite}
-        onDrag={onDrag}
-        onLengthen={onLengthen}
-        onSpace={onSpace}
-        onChordMove={onChordMove}
-        onSyllableMove={onSyllableMove}
-        onClefMove={onClefMove}
-        onEndingStretch={onEndingStretch}
-        onSectionMove={onSectionMove}
-        onCopyTo={onCopyTo}
         gap={gap}
         marks={marks}
         {...(scale === undefined ? {} : { scale })}
