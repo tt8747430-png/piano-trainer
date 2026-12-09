@@ -21,6 +21,31 @@ interface SortProps<Sort extends string, Way extends string> {
   }
 }
 
+function SortChoices<Value extends string>({
+  value,
+  options,
+  onChoose,
+}: {
+  readonly value: Value
+  readonly options: readonly { readonly value: Value; readonly label: string }[]
+  readonly onChoose: (value: Value) => void
+}) {
+  return (
+    <DropdownMenuRadioGroup value={value} onValueChange={(next: Value) => onChoose(next)}>
+      {options.map((each) => (
+        <DropdownMenuRadioItem
+          key={each.value}
+          value={each.value}
+          closeOnClick
+          className="min-h-11 text-base"
+        >
+          {each.label}
+        </DropdownMenuRadioItem>
+      ))}
+    </DropdownMenuRadioGroup>
+  )
+}
+
 export function SortMenu<Sort extends string, Way extends string = never>({
   label,
   sort,
@@ -51,36 +76,11 @@ export function SortMenu<Sort extends string, Way extends string = never>({
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-57.5">
-        <DropdownMenuRadioGroup value={sort} onValueChange={(next: Sort) => onSort(next)}>
-          {sorts.map((each) => (
-            <DropdownMenuRadioItem
-              key={each.value}
-              value={each.value}
-              closeOnClick
-              className="min-h-11 text-base"
-            >
-              {each.label}
-            </DropdownMenuRadioItem>
-          ))}
-        </DropdownMenuRadioGroup>
+        <SortChoices value={sort} options={sorts} onChoose={onSort} />
         {ways ? (
           <>
             <DropdownMenuSeparator />
-            <DropdownMenuRadioGroup
-              value={ways.way}
-              onValueChange={(next: Way) => ways.onWay(next)}
-            >
-              {ways.options.map((each) => (
-                <DropdownMenuRadioItem
-                  key={each.value}
-                  value={each.value}
-                  closeOnClick
-                  className="min-h-11 text-base"
-                >
-                  {each.label}
-                </DropdownMenuRadioItem>
-              ))}
-            </DropdownMenuRadioGroup>
+            <SortChoices value={ways.way} options={ways.options} onChoose={ways.onWay} />
           </>
         ) : null}
       </DropdownMenuContent>
