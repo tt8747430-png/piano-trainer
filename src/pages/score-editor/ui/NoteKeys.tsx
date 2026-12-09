@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   ArrowUp,
   ArrowUpDown,
+  RotateCw,
   ChevronDown,
   Merge,
   Split,
@@ -22,6 +23,7 @@ import {
   canTie,
   carriesAccidental,
   carriesQuarterTone,
+  rotatable,
   chordToRespell,
   chosenNotes,
   spellNotes,
@@ -836,6 +838,7 @@ function TransformKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const count = useEditorState((state) => spellNotes(state).length)
+  const turnable = useEditorState((state) => rotatable(spellNotes(state)))
   const halvable = useEditorState((state) => canScale(state, 0.5))
   const doublable = useEditorState((state) => canScale(state, 2))
   const explodable = useEditorState(canExplode)
@@ -857,6 +860,14 @@ function TransformKeys() {
         onClick={() => actions.dispatch({ type: 'invert' })}
       >
         <ArrowUpDown aria-hidden className="size-6" />
+      </PaletteKey>
+      <PaletteKey
+        label={t('rotate')}
+        disabled={!turnable}
+        reason={t('reason.chooseNotes')}
+        onClick={() => actions.dispatch({ type: 'rotate' })}
+      >
+        <RotateCw aria-hidden className="size-6" />
       </PaletteKey>
       <PaletteKey
         label={t('halve')}

@@ -46,6 +46,7 @@ export {
   carriesAccidental,
   carriesQuarterTone,
   notesAt,
+  rotatable,
   notesOf,
   startNear,
 } from './model/notes'

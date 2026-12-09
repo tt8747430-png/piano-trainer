@@ -60,6 +60,7 @@ import {
   stepNotes,
   invertNotes,
   retrogradeNotes,
+  rotateNotes,
   steppedKey,
   tieNotes,
   tieOn,
@@ -670,6 +671,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, implodeNotes(draft, layer, chordSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'rotate':
+      return layer === 'chords'
+        ? state
+        : commit(state, rotateNotes(draft, layer, spellSpan(state)), {
             struck: null,
             selection: state.selection,
           })

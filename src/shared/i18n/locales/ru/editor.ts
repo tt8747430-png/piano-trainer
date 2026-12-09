@@ -578,6 +578,7 @@ export const editor: LocaleResources['editor'] = {
     bracketed: 'В скобках',
   },
   retrograde: 'Ракоход',
+  rotate: 'Ротация',
   halve: 'Уменьшить длительности вдвое',
   explode: 'Разложить',
   implode: 'Объединить',

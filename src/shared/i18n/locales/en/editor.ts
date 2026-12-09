@@ -572,6 +572,7 @@ export const editor = {
     bracketed: 'Bracketed',
   },
   retrograde: 'Retrograde',
+  rotate: 'Rotate',
   halve: 'Halve durations',
   explode: 'Explode',
   implode: 'Implode',

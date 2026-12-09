@@ -755,6 +755,14 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Rotate (small) (built 2026-12-09)
+
+**Research.** Dorico's Write › Transform › Rotate (`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` §4,
+M12: "invert, retrograde, rotate").
+**Built.** Pitch and representation gains Rotate after Invert: the chosen notes keep their rhythm, marks and words,
+and each beat takes the pitches of the next, the first beat's going to the last (a chord moves as one). Greyed
+until notes on two beats are chosen; one Undo puts them back.
+
 #### Bar numbers every 5 and 10 bars (small) (built 2026-12-09)
 
 **Research.** Dorico's bar-number frequency and interval (Layout Options; the comparison's "Bar numbers … 26 options"
