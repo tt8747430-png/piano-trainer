@@ -80,6 +80,7 @@ export {
 } from './short-names'
 export {
   barMarkKey,
+  CHORD_ROW,
   LABEL_REACH,
   labelKey,
   type LabelShift,

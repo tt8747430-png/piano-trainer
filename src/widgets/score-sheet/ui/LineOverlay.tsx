@@ -14,7 +14,13 @@ import {
   type Midi,
   type Tick,
 } from '@/shared/lib/music'
-import { barMarkKey, staffClefAt, type BeatMark, type TimedMusic } from '@/shared/lib/notation'
+import {
+  barMarkKey,
+  CHORD_ROW,
+  staffClefAt,
+  type BeatMark,
+  type TimedMusic,
+} from '@/shared/lib/notation'
 import {
   MARK,
   pickAt,
@@ -140,9 +146,8 @@ export function LineOverlay({
   const grabMark = useShiftGrab(layout, onLabelShift)
   const lineShifts = use(LabelShiftsShown)
   const lifted = useRef(0)
-  const liftVerse = (verse: number, by: number, joins: boolean) => {
+  const liftLine = (key: string, by: number, joins: boolean) => {
     if (!onLabelShift) return false
-    const key = `verse${verse}`
     if (!joins) lifted.current = lineShifts[key]?.y ?? 0
     return onLabelShift(key, 0, Math.round(lifted.current + by / (spaceOf(layout) / 2)), joins)
   }
@@ -177,7 +182,7 @@ export function LineOverlay({
       x: chord.x,
       box: {
         left: chord.x,
-        top: -row - (height - row) / 2,
+        top: -row - (height - row) / 2 + (lineShifts[CHORD_ROW]?.y ?? 0) * (spaceOf(layout) / 2),
         width: Math.max(
           chord.width,
           Math.min(reach, (printed[at + 1]?.x ?? layout.width) - chord.x),
@@ -648,6 +653,7 @@ export function LineOverlay({
           places={placesOf('chords').filter(inLine)}
           xOf={xOfTick}
           onMove={(item, to, joins) => onChordMove(item.from, to, joins)}
+          onLift={onLabelShift ? (_item, by, joins) => liftLine(CHORD_ROW, by, joins) : undefined}
           onTap={(item) => onField?.({ kind: 'chord' }, item.from, 'chords')}
         />
       ) : null}
@@ -658,7 +664,11 @@ export function LineOverlay({
           places={sungPlaces}
           xOf={xOfTick}
           onMove={(item, to, joins) => onSyllableMove?.(item.verse, item.from, to, joins) ?? false}
-          onLift={onLabelShift ? (item, by, joins) => liftVerse(item.verse, by, joins) : undefined}
+          onLift={
+            onLabelShift
+              ? (item, by, joins) => liftLine(`verse${item.verse}`, by, joins)
+              : undefined
+          }
           onTap={(item) =>
             onField({ kind: 'lyrics', verse: item.verse }, item.from, staffLayer(item.staff))
           }

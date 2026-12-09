@@ -418,9 +418,10 @@ swing.
 
 ### Will build
 
-#### A lyrics line dragged up or down (2026-12-09)
+#### A lyrics line and the chord names dragged up or down (2026-12-09)
 
-As Dorico's lyric line and MuseScore's lyrics offset: a syllable dragged sideways still moves to another note; dragged
+A chord name dragged up or down moves the song's row of chord names (`chords` in the label shifts, on the Player and
+the editor alike); sideways it still moves the chord to another beat. As Dorico's lyric line and MuseScore's lyrics offset: a syllable dragged sideways still moves to another note; dragged
 up or down (the first move decides), its whole verse line moves, every syllable, hyphen and extender of that verse
 on the song (`verse<n>` in the layout's label shifts, half staff spaces, ±80), carried on each bar's `places` and
 applied to the verse's groups in the drawn SVG; the targets follow, Undo steps it back.

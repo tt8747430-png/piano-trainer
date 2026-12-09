@@ -13,3 +13,5 @@ export const barMarkKey = (kind: string, bar: number): string => `${kind}${bar}`
 
 export const labelKey = (label: { readonly section?: number }, bar: number): string =>
   label.section === undefined ? `b${bar}` : `s${label.section}`
+
+export const CHORD_ROW = 'chords'

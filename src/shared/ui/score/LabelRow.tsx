@@ -12,7 +12,7 @@ import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
 import { LabelShiftsShown } from './label-shifts'
 import { spaceOf } from './selection'
-import { labelKey } from '@/shared/lib/notation'
+import { CHORD_ROW, labelKey } from '@/shared/lib/notation'
 import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
@@ -160,7 +160,11 @@ export function LabelRow({
           key={at}
           aria-hidden
           className="absolute bottom-0.5 font-display leading-none font-bold whitespace-nowrap"
-          style={{ left: x, fontSize: px }}
+          style={{
+            left: x,
+            fontSize: px,
+            ...(shifts[CHORD_ROW] ? { translate: `0 ${shifts[CHORD_ROW].y * half}px` } : {}),
+          }}
         >
           <RowSymbol symbol={symbol} />
           {detail ? (
