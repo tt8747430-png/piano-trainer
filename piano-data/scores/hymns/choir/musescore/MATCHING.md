@@ -1019,3 +1019,11 @@ by hand.
 - **A one-page sheet built on two pages.** Song 12's sheet holds its five lines and four verses on one page; at the
   house size MuseScore moved the last line to a second page, and the compare (which reads lines, not pages) passed it.
   `spatium: 1.4` keeps it on one. Check the page count of ours against the sheet's.
+- **An entered voice written from a small view.** Song 16's altos (in no file) were entered with E4 and D4 where the
+  sheet's altos sing C4 under the slurred eighth (bars 3, 7, 15), F4 on every pickup where they sing C4 (bars 1, 5,
+  9, 13), and C4 and F4 where they sing D4 and E4 (bars 12 and 16). Read an entered voice on the sheet at 200 dpi
+  or more, every beat, never only its shape.
+- **A verse's syllable left out after a hold.** Song 16, bar 13: verse 2 jumped to bar 14 (`@14`) after its held
+  "bit!", losing the "De" the sheet sings on the bar's last beat; never jump with `@N` past a struck note.
+- **Bar numbers and footer in the sheet's font.** Song 16's MuseScore export prints them small, upright, in Arial;
+  the house's are serif and italic: `bar-number-style: 7 upright` and `numbers-font: Arial`.

@@ -79,6 +79,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        numbers no bar, men's 13; by default only at a line's start)
     bar-number-style: 6 upright        the bar numbers' size in points and slant (upright, italic), as the sheet
                                        prints them (the house's are its file's own; Casatorie's MuseScore 2 prints)
+    numbers-font: Arial                the bar numbers' and the footer's font, where the sheet's differs from the
+                                       house's serif (song 16, exported from MuseScore)
     unnumbered: 1                      bars printed without their number: bar 1 after a pickup, as a MuseScore 2
                                        sheet numbers every bar but the first (Casatorie); a bar after a line that
                                        starts mid-bar (`split:`), which a sheet numbering lines leaves bare (song 11)
@@ -303,6 +305,8 @@ def read(song_dir):
         elif key == 'bar-number-style':
             size, slant = value.split()
             spec['bar_number_style'] = (size, {'upright': '0', 'italic': '2'}[slant])
+        elif key == 'numbers-font':
+            spec['numbers_font'] = value.strip()
         elif key == 'footer':
             spec['footer'] = value.strip()
         elif key == 'solo':

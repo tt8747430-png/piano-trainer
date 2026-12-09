@@ -42,6 +42,9 @@ def values(spec=None):
         v['measureNumberInterval'] = '1' if spec['bar_numbers'] == 'every' else spec['bar_numbers']
     if spec.get('bar_number_style'):
         v['measureNumberFontSize'], v['measureNumberFontStyle'] = spec['bar_number_style']
+    if spec.get('numbers_font'):
+        # the sheet's bar numbers and footer in its own font (song 16)
+        v['measureNumberFontFace'] = v['footerFontFace'] = spec['numbers_font']
     if spec.get('footer'):
         v['showFooter'] = '1'
         for side in ('odd', 'even'):
