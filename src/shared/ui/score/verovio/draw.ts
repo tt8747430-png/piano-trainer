@@ -106,6 +106,7 @@ export async function drawPage(
     title: options.title,
     labels: options.labels,
     systemBars: options.page.systemBars,
+    chordPrint: options.page.chordPrint,
   })
   const [svg = ''] = await engrave(mei, { scale: 1, page: options.page })
   if (signal.aborted) return false

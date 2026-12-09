@@ -14,6 +14,7 @@ export {
 export { leftAt, xAtTick } from './layout'
 export { barLabels, type BarLabel, type LabelledBar } from './bar-labels'
 export { labelRow, labelScale } from './label-row'
+export { ChordPrintStyle } from './chord-print'
 export { LabelRow, type PrintedPart, type PrintLabel } from './LabelRow'
 export { rowChords, type PrintedChord, type RowChord } from './row-chords'
 export { Playhead } from './Playhead'

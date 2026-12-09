@@ -9,6 +9,8 @@ import {
   printedSymbol,
   readChordLine,
   readChordSymbol,
+  printedParts,
+  symbolParts,
 } from './chord-symbol'
 import { note, noteName } from './note'
 import { pitchClass } from './pitch'
@@ -160,5 +162,26 @@ describe('printedChord', () => {
     expect(printedChord({ root: note('C', 1), quality: 'm7' })).toBe('C♯m7')
     expect(printedChord({ root: note('B', -1), quality: 's9' })).toBe('B♭7♯9')
     expect(printedChord({ root: note('D'), quality: 'maj', bass: note('F', 1) })).toBe('D/F♯')
+  })
+})
+
+describe('a chord printed in the score’s style', () => {
+  const print = { majorSeventh: 'Δ', minor: '−', diminished: 'dim' } as const
+  const printed = (symbol: string) => {
+    const { root, letters, raised, bass } = printedParts(symbol, print)
+    return root + letters + raised + bass
+  }
+
+  it('swaps the major seventh, minor and diminished letters, nothing else', () => {
+    expect(printed('Cmaj7')).toBe('CΔ7')
+    expect(printed('Am7')).toBe('A−7')
+    expect(printed('Am')).toBe('A−')
+    expect(printed('B°')).toBe('Bdim')
+    expect(printed('G7/B')).toBe('G7/B')
+    expect(printed('Csus4')).toBe('Csus4')
+  })
+
+  it('prints as written in the standard style', () => {
+    expect(printedParts('Cmaj7')).toEqual(symbolParts('Cmaj7'))
   })
 })

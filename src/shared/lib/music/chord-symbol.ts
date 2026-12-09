@@ -26,6 +26,34 @@ export interface SymbolParts {
   readonly bass: string
 }
 
+export const MAJOR_SEVENTHS = ['maj', 'Δ', 'M'] as const
+export const MINORS = ['m', '−', 'min'] as const
+export const DIMINISHEDS = ['°', 'dim'] as const
+
+export interface ChordPrint {
+  readonly majorSeventh: (typeof MAJOR_SEVENTHS)[number]
+  readonly minor: (typeof MINORS)[number]
+  readonly diminished: (typeof DIMINISHEDS)[number]
+}
+
+export const CHORD_PRINT: ChordPrint = { majorSeventh: 'maj', minor: 'm', diminished: '°' }
+
+const isOf = (choices: readonly string[], letters: string): boolean => choices.includes(letters)
+
+export function printedParts(symbol: string, print: ChordPrint = CHORD_PRINT): SymbolParts {
+  const parts = symbolParts(symbol)
+  const { letters, raised } = parts
+  const styled =
+    isOf(MAJOR_SEVENTHS, letters) && raised.startsWith('7')
+      ? print.majorSeventh
+      : isOf(MINORS, letters)
+        ? print.minor
+        : isOf(DIMINISHEDS, letters)
+          ? print.diminished
+          : letters
+  return { ...parts, letters: styled }
+}
+
 export function symbolParts(symbol: string): SymbolParts {
   const [chord = '', bass = ''] = printedSymbol(symbol).split('/')
   const root = /^[A-G][♯♭𝄪𝄫]*/u.exec(chord)?.[0] ?? ''

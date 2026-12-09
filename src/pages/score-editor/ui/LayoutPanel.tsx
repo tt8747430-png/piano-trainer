@@ -21,6 +21,7 @@ import {
 } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { flipped } from '@/shared/lib'
+import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/lib/music'
 import { singleStaff, type StaffId } from '@/shared/lib/notation'
 import { CheckedRows, ConfirmDialog, PanelFold, Segmented, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -32,7 +33,13 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { pageSetup } from '../model/page-setup'
 import { useStaffHeads } from '../model/use-staff-heads'
 
-type Group = 'pages' | 'staves' | 'hideEmpty' | 'measures' | 'measureNumbers' | 'font'
+const printedChords = (print: ChordPrint): string[] => [
+  `C${print.majorSeventh}7`,
+  `A${print.minor}`,
+  `B${print.diminished}`,
+]
+
+type Group = 'pages' | 'staves' | 'hideEmpty' | 'measures' | 'measureNumbers' | 'chords' | 'font'
 
 const useNumber = () => {
   const locale = useLocale()
@@ -155,6 +162,26 @@ export function LayoutPanel() {
     >
       {children}
     </PanelFold>
+  )
+  const printRow = <K extends keyof ChordPrint>(
+    part: K,
+    choices: readonly ChordPrint[K][],
+    at: number,
+  ) => (
+    <div className="flex flex-col gap-2">
+      <span aria-hidden className="font-semibold">
+        {t(`layout.chordPrint.${part}`)}
+      </span>
+      <Segmented
+        label={t(`layout.chordPrint.${part}`)}
+        value={layout.chordPrint[part]}
+        options={choices.map((each) => ({
+          value: each,
+          label: printedChords({ ...layout.chordPrint, [part]: each })[at] ?? each,
+        }))}
+        onChange={(chosen) => set({ chordPrint: { ...layout.chordPrint, [part]: chosen } })}
+      />
+    </div>
   )
   const mm = (value: number) => t('layout.mm', { value: number(value) })
   const spaces = (value: number) => t('layout.spaces', { value: number(value) })
@@ -321,6 +348,15 @@ export function LayoutPanel() {
             }))}
             onChange={(measureNumbers) => set({ measureNumbers })}
           />,
+        )}
+        {fold(
+          'chords',
+          printedChords(layout.chordPrint).join(', '),
+          <>
+            {printRow('majorSeventh', MAJOR_SEVENTHS, 0)}
+            {printRow('minor', MINORS, 1)}
+            {printRow('diminished', DIMINISHEDS, 2)}
+          </>,
         )}
         {fold(
           'font',

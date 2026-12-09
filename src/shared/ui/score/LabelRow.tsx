@@ -1,14 +1,15 @@
-import { Fragment, type ReactNode } from 'react'
+import { Fragment, use, type ReactNode } from 'react'
 import { PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
 import {
   beatUnit,
-  symbolParts,
+  printedParts,
   tempoMark,
   unitNote,
   type Meter,
   type TempoUnit,
 } from '@/shared/lib/music'
 import type { BarLabel } from './bar-labels'
+import { ChordPrintStyle } from './chord-print'
 import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
@@ -25,7 +26,7 @@ export type PrintLabel = (part: PrintedPart, content: ReactNode) => ReactNode
 const plain: PrintLabel = (_part, content) => <span aria-hidden>{content}</span>
 
 function RowSymbol({ symbol }: { symbol: string }) {
-  const { root, letters, raised, bass } = symbolParts(symbol)
+  const { root, letters, raised, bass } = printedParts(symbol, use(ChordPrintStyle))
   return (
     <>
       {root}

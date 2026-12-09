@@ -1,4 +1,5 @@
 import type { VerovioToolkit } from 'verovio/esm'
+import type { ChordPrint } from '@/shared/lib/music'
 import { GAP_SPACES } from '../size'
 
 export interface PageSetup {
@@ -18,6 +19,7 @@ export interface PageSetup {
   readonly hideEmpty: 'never' | 'afterFirst' | 'always'
   readonly stretchLastPast: number
   readonly pageNumbers: boolean
+  readonly chordPrint: ChordPrint
   readonly font: 'Bravura' | 'Petaluma' | 'Leland'
   readonly systemBars?: number | undefined
 }

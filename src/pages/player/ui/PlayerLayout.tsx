@@ -18,7 +18,14 @@ import {
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HANDS } from '@/shared/lib/schedule'
-import { useStaffNames, type PieceLayout, type ScoreHeader, type StaffName } from '@/entities/piece'
+import {
+  fullLayout,
+  useStaffNames,
+  type PieceLayout,
+  type ScoreHeader,
+  type StaffName,
+} from '@/entities/piece'
+import { ChordPrintStyle } from '@/shared/ui/score'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/set-preference'
 import { selectDays, streak, useProgress } from '@/entities/progress'
@@ -553,26 +560,28 @@ export function PlayerLayout({
             <PlayerArea area="sheet" className={cn('relative', laptop && '[--float-room:1rem]')}>
               {annotating}
               {shown === 'sheet' ? (
-                <SheetMusic
-                  view={sheetView}
-                  piano={piano}
-                  staffNames={names}
-                  title={title}
-                  credits={credits}
-                  layout={layout}
-                  performance={player.performance}
-                  headings={headings}
-                  current={practice.state.beatGroup}
-                  loop={player.loop}
-                  fingers={player.fingers}
-                  names={player.names}
-                  positions={player.positions}
-                  muted={player.muted}
-                  onJump={practice.jumpToBeatGroup}
-                  playing={practice.state.playing}
-                  onLoopChange={player.setLoop}
-                  annotations={scoreView.annotations ? annotations : undefined}
-                />
+                <ChordPrintStyle value={fullLayout(layout).chordPrint}>
+                  <SheetMusic
+                    view={sheetView}
+                    piano={piano}
+                    staffNames={names}
+                    title={title}
+                    credits={credits}
+                    layout={layout}
+                    performance={player.performance}
+                    headings={headings}
+                    current={practice.state.beatGroup}
+                    loop={player.loop}
+                    fingers={player.fingers}
+                    names={player.names}
+                    positions={player.positions}
+                    muted={player.muted}
+                    onJump={practice.jumpToBeatGroup}
+                    playing={practice.state.playing}
+                    onLoopChange={player.setLoop}
+                    annotations={scoreView.annotations ? annotations : undefined}
+                  />
+                </ChordPrintStyle>
               ) : (
                 <ChordView
                   view={shown}

@@ -174,6 +174,12 @@ export {
   printedNote,
   printedSymbol,
   symbolParts,
+  printedParts,
+  CHORD_PRINT,
+  MAJOR_SEVENTHS,
+  MINORS,
+  DIMINISHEDS,
+  type ChordPrint,
   type SymbolParts,
 } from './chord-symbol'
 export { nameChords, type FoundChord, type LeftOut } from './chord-finder'

@@ -19,7 +19,8 @@ import {
   CLEF_FORMS,
   tempoMark,
   SWING_TEXT,
-  symbolParts,
+  printedParts,
+  type ChordPrint,
   tremoloStrokes,
   unitNote,
 } from '@/shared/lib/music'
@@ -63,6 +64,7 @@ interface MeiOptions {
   readonly next?: NextLine | undefined
   readonly labels?: StaffLabels | undefined
   readonly systemBars?: number | undefined
+  readonly chordPrint?: ChordPrint | undefined
 }
 
 export interface PrintedName {
@@ -169,8 +171,8 @@ const JUMP_TEXT: Readonly<Record<Jump, string>> = {
   'ds-coda': 'D.S. al Coda',
 }
 
-const harmText = (symbol: string): string => {
-  const { root, letters, raised, bass } = symbolParts(symbol)
+const harmText = (symbol: string, print: ChordPrint | undefined): string => {
+  const { root, letters, raised, bass } = printedParts(symbol, print)
   const up = raised ? `<rend rend="sup">${escape(raised)}</rend>` : ''
   return `${escape(root + letters)}${up}${escape(bass)}`
 }
@@ -357,7 +359,7 @@ class Writer {
     if (this.options.chordSymbols)
       for (const chord of measure.chords)
         controls.push(
-          `<harm staff="${top}" tstamp="${at(chord.tick)}">${harmText(chord.symbol)}</harm>`,
+          `<harm staff="${top}" tstamp="${at(chord.tick)}">${harmText(chord.symbol, this.options.chordPrint)}</harm>`,
         )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
     for (const { tick, kind } of measure.pedal ?? [])

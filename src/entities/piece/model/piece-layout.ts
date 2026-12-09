@@ -1,4 +1,11 @@
 import { isRecord } from '@/shared/lib'
+import {
+  CHORD_PRINT,
+  DIMINISHEDS,
+  MAJOR_SEVENTHS,
+  MINORS,
+  type ChordPrint,
+} from '@/shared/lib/music'
 
 interface Range {
   readonly min: number
@@ -51,6 +58,7 @@ export interface PieceLayout {
   readonly measureNumbers?: MeasureNumbers
   readonly lastLine?: LastLine
   readonly pageNumbers?: PageNumbers
+  readonly chordPrint?: ChordPrint
   readonly hideEmpty?: HideEmpty
   readonly font?: MusicFont
 }
@@ -73,6 +81,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   measureNumbers: 'system',
   lastLine: 'pastHalf',
   pageNumbers: 'fromSecond',
+  chordPrint: CHORD_PRINT,
   hideEmpty: 'never',
   font: 'Bravura',
 }
@@ -115,6 +124,14 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   keep('measureNumbers', oneOf(MEASURE_NUMBERS, saved.measureNumbers))
   keep('lastLine', oneOf(LAST_LINES, saved.lastLine))
   keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
+  if (isRecord(saved.chordPrint)) {
+    const print = saved.chordPrint
+    keep('chordPrint', {
+      majorSeventh: oneOf(MAJOR_SEVENTHS, print.majorSeventh) ?? CHORD_PRINT.majorSeventh,
+      minor: oneOf(MINORS, print.minor) ?? CHORD_PRINT.minor,
+      diminished: oneOf(DIMINISHEDS, print.diminished) ?? CHORD_PRINT.diminished,
+    })
+  }
   keep('hideEmpty', oneOf(HIDE_EMPTY, saved.hideEmpty))
   keep('font', oneOf(MUSIC_FONTS, saved.font))
   return Object.keys(kept).length > 0 ? kept : undefined

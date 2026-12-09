@@ -1,3 +1,5 @@
+import { fullLayout } from '@/entities/piece'
+import { ChordPrintStyle } from '@/shared/ui/score'
 import { useCallback, useMemo } from 'react'
 import {
   barAt,
@@ -210,42 +212,44 @@ export function EditorSheet({
     [mark, moreMarks, dispatch, draft],
   )
   return (
-    <ScoreSheet
-      draft={draft}
-      caret={caret}
-      playhead={playhead}
-      chordNote={chordNote}
-      grace={grace}
-      layer={layer}
-      selection={chosen}
-      onPlace={onPlace}
-      onReach={onReach}
-      onDeselect={onDeselect}
-      placesOf={placesOf}
-      tapsOf={tapsOf}
-      chordNames={view.chordNames}
-      fingers={view.fingers}
-      lyrics={view.lyrics}
-      edit={editPrinted}
-      view={view.layout}
-      hidden={view.hidden}
-      title={titleAt}
-      room={room}
-      covered={covered}
-      onWrite={onWrite}
-      onDrag={onDrag}
-      onLengthen={onLengthen}
-      onSpace={onSpace}
-      onChordMove={onChordMove}
-      onSyllableMove={onSyllableMove}
-      onClefMove={onClefMove}
-      onEndingStretch={onEndingStretch}
-      onSectionMove={onSectionMove}
-      onCopyTo={onCopyTo}
-      field={view.field}
-      fieldAnchor={onAnchor}
-      onField={onField}
-      marks={marks}
-    />
+    <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
+      <ScoreSheet
+        draft={draft}
+        caret={caret}
+        playhead={playhead}
+        chordNote={chordNote}
+        grace={grace}
+        layer={layer}
+        selection={chosen}
+        onPlace={onPlace}
+        onReach={onReach}
+        onDeselect={onDeselect}
+        placesOf={placesOf}
+        tapsOf={tapsOf}
+        chordNames={view.chordNames}
+        fingers={view.fingers}
+        lyrics={view.lyrics}
+        edit={editPrinted}
+        view={view.layout}
+        hidden={view.hidden}
+        title={titleAt}
+        room={room}
+        covered={covered}
+        onWrite={onWrite}
+        onDrag={onDrag}
+        onLengthen={onLengthen}
+        onSpace={onSpace}
+        onChordMove={onChordMove}
+        onSyllableMove={onSyllableMove}
+        onClefMove={onClefMove}
+        onEndingStretch={onEndingStretch}
+        onSectionMove={onSectionMove}
+        onCopyTo={onCopyTo}
+        field={view.field}
+        fieldAnchor={onAnchor}
+        onField={onField}
+        marks={marks}
+      />
+    </ChordPrintStyle>
   )
 }
