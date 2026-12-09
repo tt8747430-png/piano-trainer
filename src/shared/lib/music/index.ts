@@ -451,6 +451,7 @@ export { centsOff, detectPitch, nearestNote } from './pitch-detect'
 export {
   parseTypedKey,
   parseTypedTempo,
+  typedTempoSaid,
   parseTypedTime,
   type TypedTempo,
   type TypedTime,

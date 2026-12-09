@@ -116,6 +116,7 @@ owner's, typos fixed.
   (write as common in 5/4). With no note chosen, Pitch, Articulations, Ornaments, Dynamics and the tempo marks keep
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
+- **Typed popovers open on the value (owner's ask, everything editable in place, 2026-12-09):** tempo, key and time popovers hold the current value, selected; a double-click on a dynamic opens it.
 - **Full screen (owner's ask on the layout, 2026-12-09):** the laptop toolbar's Full screen after the zoom, ⇧⌘F, as Flat and Dorico; Exit full screen turns it back.
 - **The panel popped out (owner's ask, 2026-12-09):** Pop out in each panel's head floats it over the score as a window moved by its head; Dock puts it back.
 - **Articulations dragged freely (2026-12-09):** a chosen staccato, accent or any articulation drags in both axes.

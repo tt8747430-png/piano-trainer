@@ -45,6 +45,15 @@ export function parseTypedTempo(typed: string): TypedTempo | null {
   }
 }
 
+const GLYPHS: Readonly<Record<string, string>> = { '2': '𝅗𝅥', '4': '♩', '8': '♪', '16': '𝅘𝅥𝅯' }
+
+export function typedTempoSaid(mark: number, unit: TempoUnit, text?: string | null): string {
+  const dotted = unit.endsWith('.')
+  const glyph = GLYPHS[dotted ? unit.slice(0, -1) : unit] ?? '♩'
+  const words = text?.trim() ? `${text.trim()} ` : ''
+  return `${words}${glyph}${dotted ? '.' : ''} = ${mark}`
+}
+
 export interface TypedTime {
   readonly meter: Meter
   readonly symbol: boolean

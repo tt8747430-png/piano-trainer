@@ -418,6 +418,14 @@ swing.
 
 ### Will build
 
+#### Typed popovers open on the value (2026-12-09)
+
+As Dorico's popovers opened on an existing item (`dorico/ui-flow/UX_PATTERNS.md`, popovers): Type a tempo, Type a key
+and Type a time signature open holding what is there now (the song's tempo as `Andante ♩ = 80`, the key at the
+caret as `E♭` or `Cm`, the time at the chosen bar as `3/4`), selected, so typing replaces it and Enter on it unchanged
+writes nothing (`typedTempoSaid`, `TypedFields.tsx`). A double-click on a dynamic opens Type a dynamic on it, as a
+double-click on a text opens its words. Canvas v1083.
+
 #### Full screen (2026-12-09)
 
 As Flat's fullscreen (⇧⌘F, `flat/FLAT_SETTINGS_TOOLS_FLOWS.md`, shortcuts) and Dorico's View › Full Screen
