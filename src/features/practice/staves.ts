@@ -96,19 +96,25 @@ export const withAllPlaying = (
   play: boolean,
 ): PlayerStaves => withTracks(staves, tracks, () => ({ play }))
 
+const choiceOf = (by: keyof TrackChoice, on: boolean): Partial<TrackChoice> =>
+  by === 'play' ? { play: on } : { show: on }
+
 export const isSolo = (
   staves: PlayerStaves,
   soloed: readonly TrackId[],
   tracks: readonly TrackId[],
-): boolean => tracks.every((id) => trackOf(staves, id).play === soloed.includes(id))
+  by: keyof TrackChoice = 'play',
+): boolean => tracks.every((id) => trackOf(staves, id)[by] === soloed.includes(id))
 
 export function withSolo(
   staves: PlayerStaves,
   soloed: readonly TrackId[],
   tracks: readonly TrackId[],
+  by: keyof TrackChoice = 'play',
 ): PlayerStaves {
-  if (isSolo(staves, soloed, tracks)) return withAllPlaying(staves, tracks, true)
-  return withTracks(staves, tracks, (id) => ({ play: soloed.includes(id) }))
+  if (isSolo(staves, soloed, tracks, by))
+    return withTracks(staves, tracks, () => choiceOf(by, true))
+  return withTracks(staves, tracks, (id) => choiceOf(by, soloed.includes(id)))
 }
 
 export function withShown(

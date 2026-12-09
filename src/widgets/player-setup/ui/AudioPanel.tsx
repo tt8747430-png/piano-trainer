@@ -4,7 +4,14 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useFold } from '@/features/fold-section'
-import { trackOf, withTrack, type PlayerStaves, type TrackId } from '@/features/practice'
+import {
+  isSolo,
+  trackOf,
+  withSolo,
+  withTrack,
+  type PlayerStaves,
+  type TrackId,
+} from '@/features/practice'
 import { setSound, setStaffVolume } from '@/features/set-preference'
 import { ROOMS } from '@/shared/api/audio'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
@@ -57,15 +64,9 @@ export function AudioPanel({
       ? setSound(settings, { recording: percent })
       : setStaffVolume(settings, id, percent)
   const plays = (id: TrackId) => trackOf(staves, id).play
-  const soloed = (id: TrackId) =>
-    tracks.length > 1 && plays(id) && tracks.every((each) => each.id === id || !plays(each.id))
-  const solo = (id: TrackId) =>
-    onStaves(
-      tracks.reduce(
-        (next, each) => withTrack(next, each.id, { play: soloed(id) || each.id === id }),
-        staves,
-      ),
-    )
+  const ids = tracks.map((track) => track.id)
+  const soloed = (id: TrackId) => tracks.length > 1 && isSolo(staves, [id], ids)
+  const solo = (id: TrackId) => onStaves(withSolo(staves, [id], ids))
   const head = cn('flex items-center', laptop ? 'min-h-11' : 'min-h-12')
   const name = cn('font-semibold', laptop ? 'text-[0.9375rem]' : 'text-base leading-5')
   return (

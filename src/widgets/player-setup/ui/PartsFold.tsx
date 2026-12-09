@@ -1,7 +1,14 @@
 import { Eye, EyeOff, Piano } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useFold } from '@/features/fold-section'
-import { trackOf, withTrack, type PlayerStaves, type TrackId } from '@/features/practice'
+import {
+  isSolo,
+  trackOf,
+  withSolo,
+  withTrack,
+  type PlayerStaves,
+  type TrackId,
+} from '@/features/practice'
 import { cn } from '@/shared/lib'
 import { PanelFold, SoloIcon, SwitchRow } from '@/shared/ui'
 import type { ScoreTrack } from '@/widgets/practice-player'
@@ -25,8 +32,8 @@ export function PartsFold({
     onStaves(
       parts.reduce((next, part) => withTrack(next, part.id, { show: keep(part.id) }), staves),
     )
-  const soloed = (id: TrackId) =>
-    parts.length > 1 && shown(id) && parts.every((part) => part.id === id || !shown(part.id))
+  const ids = parts.map((part) => part.id)
+  const soloed = (id: TrackId) => parts.length > 1 && isSolo(staves, [id], ids, 'show')
   const first = parts[0]?.id
   return (
     <PanelFold icon={Piano} title={t('parts.title')} fold={fold}>
@@ -58,9 +65,7 @@ export function PartsFold({
                 <PartToggle
                   label={t('parts.solo', { part: part.label })}
                   on={soloed(part.id)}
-                  onPress={() =>
-                    soloed(part.id) ? showOnly(() => true) : showOnly((id) => id === part.id)
-                  }
+                  onPress={() => onStaves(withSolo(staves, [part.id], ids, 'show'))}
                 >
                   <SoloIcon aria-hidden className="size-5" strokeWidth={1.8} />
                 </PartToggle>
