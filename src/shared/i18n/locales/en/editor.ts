@@ -619,6 +619,7 @@ export const editor = {
     result: 'Your recording as written',
     quantize: 'Quantize',
     fillGaps: 'Fill gaps',
+    graces: 'Detect grace notes',
     hideRaw: 'Hide raw notes',
     split: 'Split point',
     splitAt: 'Split point: {{key}}',

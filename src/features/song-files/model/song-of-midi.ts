@@ -67,7 +67,10 @@ function snapped(take: Take): QuantisedNote[] {
   if (!sixteenth) return []
   const plain = gridError(take, ticksOf(sixteenth, take.meter))
   const three = triplet ? gridError(take, ticksOf(triplet, take.meter)) : Infinity
-  return quantise(take, three < plain / 2 ? (triplet ?? sixteenth) : sixteenth, false)
+  return quantise(take, three < plain / 2 ? (triplet ?? sixteenth) : sixteenth, {
+    fillGaps: false,
+    graces: false,
+  })
 }
 
 function oneLine(notes: readonly QuantisedNote[]): QuantisedNote[] {

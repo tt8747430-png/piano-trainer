@@ -34,12 +34,19 @@ const clearedIn = (notes: readonly DraftNote[], { from, to }: TickSpan): DraftNo
 
 function writePart(draft: Draft, { layer, notes }: TakePart, span: TickSpan): Draft {
   const played = isHandLayer(layer) ? notes : oneLine(notes)
-  const added = played.map((n) => ({
-    ...spelledIn(draft, n.midi, span.from + n.startTick),
-    startTick: span.from + n.startTick,
-    durationTicks: n.durationTicks,
-    ...(n.staccato ? { marks: { articulations: ['staccato' as const] } } : {}),
-  }))
+  const added = played.map((n) => {
+    const at = span.from + n.startTick
+    const marks = {
+      ...(n.staccato ? { articulations: ['staccato' as const] } : {}),
+      ...(n.grace ? { grace: n.grace.map((key) => spelledIn(draft, key, at)) } : {}),
+    }
+    return {
+      ...spelledIn(draft, n.midi, at),
+      startTick: at,
+      durationTicks: n.durationTicks,
+      ...(n.staccato || n.grace ? { marks } : {}),
+    }
+  })
   return withNotes(draft, layer, [...clearedIn(notesOf(draft, layer), span), ...added])
 }
 

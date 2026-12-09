@@ -755,6 +755,16 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Detect grace notes (small) (built 2026-12-09)
+
+**Research.** Dorico's quantize preference Detect grace notes, on by default
+(`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` §2 "Detect grace notes | on | — | absent";
+`dorico/ui-flow/UX_PATTERNS.md` P20).
+**Built.** Review your recording gains Detect grace notes, on, after Fill gaps: a note held less than half the
+quantize step and struck less than half a step before the next note of another key, alone at its moment, is written
+as that note's grace note (a run of them as a group), instead of a note of its own that crowds the beat. The review's
+score shows the grace notes and staccatos Save writes. MIDI import keeps every note as it was.
+
 #### MIDI Learn (medium) (built 2026-12-09)
 
 **Research.** Dorico's MIDI Learn, any MIDI key or controller bound to a command in Preferences › Key Commands

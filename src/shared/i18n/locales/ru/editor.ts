@@ -625,6 +625,7 @@ export const editor: LocaleResources['editor'] = {
     result: 'Запись нотами',
     quantize: 'Квантование',
     fillGaps: 'Заполнять паузы',
+    graces: 'Распознавать форшлаги',
     hideRaw: 'Скрыть сыгранные ноты',
     split: 'Граница рук',
     splitAt: 'Граница рук: {{key}}',

@@ -40,12 +40,13 @@ export function RecordReview({ take }: { take: Take }) {
   const grid = grids.find((each) => gridKey(each) === chosen) ?? grids[0]
   const [raw, setRaw] = useState(true)
   const [fillGaps, setFillGaps] = useState(true)
+  const [graces, setGraces] = useState(true)
   const [split, setSplit] = useState<Midi>(MIDDLE_C)
   const [into, setInto] = useState<TakeInto>(leadSheet ? singleStaff(0) : 'both')
   const notes = useMemo(() => {
     const snapped = reviewGrids(take.meter).find((each) => gridKey(each) === chosen)
-    return snapped ? quantise(take, snapped, fillGaps) : []
-  }, [take, chosen, fillGaps])
+    return snapped ? quantise(take, snapped, { fillGaps, graces }) : []
+  }, [take, chosen, fillGaps, graces])
   const score = useMemo(
     () => notate(reviewMusic(notes, { key, meter: take.meter, split })),
     [notes, key, take.meter, split],
@@ -99,6 +100,7 @@ export function RecordReview({ take }: { take: Take }) {
       </Labelled>
       <SettingsGroup flush>
         <SwitchRow label={t('review.fillGaps')} checked={fillGaps} onCheckedChange={setFillGaps} />
+        <SwitchRow label={t('review.graces')} checked={graces} onCheckedChange={setGraces} />
         <SwitchRow
           label={t('review.hideRaw')}
           checked={!raw}
@@ -132,7 +134,7 @@ export function RecordReview({ take }: { take: Take }) {
         <Button
           size="lg"
           title={t('recorder.writeFrom', { n: fromBar })}
-          onClick={() => grid && takes.write(take, { into, split, grid, fillGaps })}
+          onClick={() => grid && takes.write(take, { into, split, grid, fillGaps, graces })}
         >
           {t('review.save')}
         </Button>

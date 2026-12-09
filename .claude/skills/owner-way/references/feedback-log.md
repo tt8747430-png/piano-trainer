@@ -189,6 +189,9 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
+  recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
+
 - **MIDI Learn (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Settings › MIDI
   keyboard › Commands learns a pedal or pad for Play or stop, Next bar, Previous bar and Undo, as Dorico's MIDI Learn,
   acting in the Player and the editor.

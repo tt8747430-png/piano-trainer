@@ -13,6 +13,8 @@ import type { Duration, TimedMusic } from '@/shared/lib/notation'
 
 const TRIPLET = { num: 3, numbase: 2 } as const
 
+const spelledInKey = (key: Midi, signature: Key) => spellInKey(pitchClass(key), signature)
+
 export const reviewGrids = (meter: Meter): readonly Duration[] =>
   isCompound(meter)
     ? takeGrids(meter)
@@ -43,10 +45,20 @@ export function reviewMusic(
     })),
     notes: notes.map((n) => ({
       midi: n.midi,
-      spelled: spellInKey(pitchClass(n.midi), key),
+      spelled: spelledInKey(n.midi, key),
       hand: n.midi >= split ? 'rh' : 'lh',
       startTick: n.startTick,
       durationTicks: n.durationTicks,
+      ...(n.staccato || n.grace
+        ? {
+            marks: {
+              ...(n.staccato ? { articulations: ['staccato' as const] } : {}),
+              ...(n.grace
+                ? { grace: n.grace.map((g) => ({ midi: g, spelled: spelledInKey(g, key) })) }
+                : {}),
+            },
+          }
+        : {}),
     })),
     chords: [],
   }
