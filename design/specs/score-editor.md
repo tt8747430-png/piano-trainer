@@ -726,6 +726,15 @@ upward and downward, drawn after Verovio engraves (it has no glyph for them), ch
 mark. MusicXML writes and reads them: the fermata's shape (angled, square), `<technical>` up-bow, down-bow, stopped,
 open (and open-string), `<articulations>` scoop, plop, doit, falloff.
 
+#### Four-stroke tremolos and Remove articulations (small) (built 2026-12-09)
+
+**Research.** Flat's Ornaments: 1- to 4-beam tremolo and 2-note tremolo with 1 to 4 beams
+(`FLAT_SETTINGS_TOOLS_FLOWS.md` §3.1); Sibelius's keypad layout 4, 0 Remove articulations
+(`sibelius/ui-flow/KEYPAD.md`).
+**Built.** Ornaments' tremolos run one to four strokes, single and two-note, the fourth "Tremolo, four strokes
+(64ths)", played in 64ths, saved and read in MusicXML. Articulations ends in Remove articulations, which takes every
+articulation off the notes chosen in one step (Undo puts them back); greyed while none of them carries one.
+
 #### Explode and Implode (medium) (built 2026-12-09)
 
 **Research.** MuseScore's Tools › Explode and Implode, Dorico's Write › Explode and Reduce: a chord's notes spread

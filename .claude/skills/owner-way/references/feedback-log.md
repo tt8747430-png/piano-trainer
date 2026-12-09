@@ -189,6 +189,10 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Tremolos to four strokes, Remove articulations (2026-12-09, owner: "add features from the musescore dorico flat
+  sibelius"):** single and two-note tremolos of one to four strokes, as Flat's; Remove articulations, as Sibelius's
+  keypad 0.
+
 - **Every articulation of Sibelius's keypad (2026-12-09, owner: "add features from the musescore dorico flat
   sibelius"):** Articulations holds Short and Long fermata, Up-bow, Down-bow, Stopped, Open, Scoop, Plop, Doit and
   Fall beside the app's own, as Sibelius's keypad, Flat's and Dorico's palettes; one of a kind on a note at a time.

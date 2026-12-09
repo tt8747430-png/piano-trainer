@@ -162,6 +162,21 @@ export function markNotes(draft: Draft, layer: NoteLayer, span: Where, mark: Mar
   )
 }
 
+export function clearArticulations(draft: Draft, layer: NoteLayer, span: Where): Draft {
+  const notes = notesOf(draft, layer)
+  if (!notes.some((n) => isAt(span)(n) && n.marks?.articulations)) return draft
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => {
+      if (!isAt(span)(n) || !n.marks?.articulations) return n
+      const { articulations: _gone, articSide: _side, ...kept } = n.marks
+      const { marks: _old, ...note } = n
+      return Object.keys(kept).length > 0 ? { ...note, marks: kept } : note
+    }),
+  )
+}
+
 export function hasPedal(
   draft: Pick<Draft, 'pedal'>,
   notes: readonly Pick<DraftNote, 'startTick'>[],

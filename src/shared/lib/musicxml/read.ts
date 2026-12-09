@@ -190,7 +190,13 @@ const slurSide = (attrs: Readonly<Record<string, string>>): SlurStart =>
   attrs.placement === 'above' || attrs.placement === 'below' ? attrs.placement : true
 
 const tremoloOf = (strokes: number): Ornament =>
-  strokes <= 1 ? 'tremolo-1' : strokes === 2 ? 'tremolo-2' : 'tremolo-3'
+  strokes <= 1
+    ? 'tremolo-1'
+    : strokes === 2
+      ? 'tremolo-2'
+      : strokes === 3
+        ? 'tremolo-3'
+        : 'tremolo-4'
 
 const EXPRESSION_WORDS = new Map<string, Expression>([
   ...EXPRESSIONS.map(
@@ -964,7 +970,7 @@ function readNote(
             if (typeof each === 'string' || each.name === 'accidental-mark') continue
             if (each.name === 'tremolo' && each.attrs.type === 'stop') continue
             if (each.name === 'tremolo' && each.attrs.type === 'start') {
-              const strokes = Math.min(3, Math.max(1, Number(textOf(each) || 3)))
+              const strokes = Math.min(4, Math.max(1, Number(textOf(each) || 3)))
               marks.twoNoteTremolo = TREMOLO_STROKES.find((count) => count === strokes) ?? 3
               continue
             }

@@ -5,6 +5,7 @@ import { chosenNotes, hasMark, hasPedal, type MarkChoice } from '@/features/scor
 import { ChevronDown } from 'lucide-react'
 import {
   DYNAMICS,
+  TREMOLO_STROKES,
   SWING_STRENGTHS,
   SWING_UNITS,
   swingMark,
@@ -85,6 +86,29 @@ function MarkKey({
       onClick={() => actions.dispatch({ type: 'mark', mark })}
     >
       {children}
+    </PaletteKey>
+  )
+}
+
+function RemoveArticulationsKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const carried = useEditorState((state) =>
+    chosenNotes(state).some((n) => (n.marks?.articulations?.length ?? 0) > 0),
+  )
+  return (
+    <PaletteKey
+      label={t('marks.removeArticulations')}
+      id="removeArticulations"
+      pressed={false}
+      disabled={!carried}
+      reason={t('reason.noArticulations')}
+      onClick={() => actions.dispatch({ type: 'clearArticulations' })}
+    >
+      <Drawn>
+        <path d="M7 9h2v2H7z" fill="currentColor" stroke="none" />
+        <path d="M13 7l4 3-4 3M4 20L20 4" />
+      </Drawn>
     </PaletteKey>
   )
 }
@@ -211,13 +235,14 @@ export function ArticulationKeys() {
           <path d="M7 19 L12 5 M12 19 L17 5" />
         </Drawn>
       </MarkKey>
+      <RemoveArticulationsKey />
     </>
   )
 }
 
 export function TwoNoteTremoloKeys() {
   const { t } = useTranslation('editor')
-  return ([1, 2, 3] as const).map((strokes) => (
+  return TREMOLO_STROKES.map((strokes) => (
     <MarkKey
       key={strokes}
       mark={{ kind: 'twoNoteTremolo', strokes }}
@@ -228,7 +253,7 @@ export function TwoNoteTremoloKeys() {
         <ellipse cx="17" cy="17" rx="3" ry="2.2" transform="rotate(-20 17 17)" />
         <path d="M7.8 18.5V4 M19.8 16.5V3" strokeWidth="1.5" />
         {Array.from({ length: strokes }, (_, i) => (
-          <path key={i} d={`M7.8 ${7 + i * 3.5} L19.8 ${5.5 + i * 3.5}`} strokeWidth="2" />
+          <path key={i} d={`M7.8 ${6.5 + i * 3} L19.8 ${5 + i * 3}`} strokeWidth="2" />
         ))}
       </Drawn>
     </MarkKey>
@@ -244,7 +269,7 @@ export function OrnamentKeys() {
           tr
         </span>
       </MarkKey>
-      {([1, 2, 3] as const).map((strokes) => (
+      {TREMOLO_STROKES.map((strokes) => (
         <MarkKey
           key={strokes}
           mark={{ kind: 'ornament', ornament: `tremolo-${strokes}` }}
@@ -262,7 +287,7 @@ export function OrnamentKeys() {
             />
             <path d="M12.3 18V3" strokeWidth="1.5" />
             {Array.from({ length: strokes }, (_, i) => (
-              <path key={i} d={`M8 ${8 + i * 3.5} L16.5 ${5.5 + i * 3.5}`} strokeWidth="2" />
+              <path key={i} d={`M8 ${7 + i * 2.8} L16.5 ${4.5 + i * 2.8}`} strokeWidth="2" />
             ))}
           </Drawn>
         </MarkKey>

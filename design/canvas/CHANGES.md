@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · TREM4 · Ornaments' tremolos run one to four strokes, single and two-note (Tremolo, four strokes (64ths)), as Flat's 1- to 4-beam tremolos and Sibelius's keypad; Articulations ends in Remove articulations, as Sibelius's keypad 0 · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-09 · KEYPADART · Articulations gains Short fermata and Long fermata after Fermata, then Up-bow, Down-bow, Stopped (+), Open (o), Scoop, Plop, Doit and Fall after Staccatissimo, as Sibelius's keypad (F10, F11), Flat's articulations and Dorico's holds and jazz palettes · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 - 2026-12-09 · EXPLODE · Pitch and representation gains Explode (⋔) and Implode (⋏) after ♩×2, as MuseScore's Tools and Dorico's Explode and Reduce · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1024

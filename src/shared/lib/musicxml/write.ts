@@ -145,6 +145,7 @@ const ORNAMENTS: Readonly<Record<string, string>> = {
   'tremolo-1': '<tremolo type="single">1</tremolo>',
   'tremolo-2': '<tremolo type="single">2</tremolo>',
   'tremolo-3': '<tremolo type="single">3</tremolo>',
+  'tremolo-4': '<tremolo type="single">4</tremolo>',
 }
 
 export const JUMP_WORDS: Readonly<Record<Jump, { text: string; sound: Record<string, string> }>> = {

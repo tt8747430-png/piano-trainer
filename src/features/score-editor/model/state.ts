@@ -162,6 +162,7 @@ export type EditorAction =
   | { readonly type: 'accidental'; readonly accidental: Accidental }
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
+  | { readonly type: 'clearArticulations' }
   | { readonly type: 'chooseMark'; readonly mark: MarkRef; readonly more?: boolean }
   | {
       readonly type: 'moveMark'
