@@ -17,6 +17,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · SEG14 · the drawers' segmented rows at the kit's 14 (SEGC's default, DESIGN.md's Segmented, the app's GroupSegmented), not 15 · PlayerApp, Editor, EditorDraft · **pending**
+
 - 2026-12-09 · RINGROOM · a popover's and drawer's choice rows (SELROW, the speed and semitone steppers) end 8 in from the card, not 4, so the last control's focus ring (5 past it) is never cut, as the app's band rows (GroupRows BAND_ROW pe-2) · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v998
 
 - 2026-12-09 · STAFFTEXT · the canvas's words brought to the app's: the Player's Audio parts and a recording's Into read Upper staff and Lower staff (Both staves, Upper staff, Lower staff, Melody), as the app's staff names; the Player boards' titles drop "round 3"; a group member's ··· is "More for …" as every other More · PlayerApp, PlayerDesk, Recordings, RecordingsLaptop, Groups, GroupsLaptop · v997

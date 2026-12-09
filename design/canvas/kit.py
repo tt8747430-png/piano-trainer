@@ -822,7 +822,7 @@ DRAWERBACK = lambda act: f'<button type="button" aria-label="Back" data-tip="Bac
 def _DRAWERSEG(label, lst, first=False):
     line = '' if first else f'; box-shadow: inset 0 1px 0 {LINE}'
     return (f'<div role="group" aria-label="{label}" style="display: flex; flex-direction: column; gap: 8px; padding: 12px{line}">'
-            f'<span style="font-size: 16px">{label}</span>{SEGC(lst, fs=15, fill=True)}</div>')
+            f'<span style="font-size: 16px">{label}</span>{SEGC(lst, fill=True)}</div>')
 def OPTSDRAWER(practice, speed):
     step = (f'<div style="min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 12px">'
             f'<span style="flex: 1; font-size: 16px">Playback speed</span>' + STEPPER('hdSpeedL', 'hdSlower', 'hdFaster', w=56, dis=True, less='Slower', more='Faster') + '</div>')
