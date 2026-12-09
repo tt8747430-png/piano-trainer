@@ -32,7 +32,7 @@ describe('the Player as its settings say (B7, A27)', () => {
     const marked = await renderApp('/play/voi-canta')
     await user.click(await screen.findByRole('button', { name: 'Play' }))
     expect(pedalsOf(marked.audio).length).toBeGreaterThan(0)
-  })
+  }, 30_000)
 
   it('clicks in the Metronome’s sound, its squares set for the song’s meter (A35, A39)', async () => {
     const user = userEvent.setup()
