@@ -635,6 +635,13 @@ export function tieNotes(draft: Draft, layer: NoteLayer, span: Tick | TickSpan):
     const at = notes.indexOf(n)
     const now = notes[at]
     if (!now) continue
+    for (const start of laterEndings(draft, now.startTick + now.durationTicks)) {
+      const into = notes.findIndex((m) => m.midi === now.midi && m.startTick === start)
+      const held = notes[into]
+      if (!held || held.marks?.tieIn) continue
+      changed = true
+      notes[into] = { ...held, marks: { ...held.marks, tieIn: true } }
+    }
     const next = notes.find(
       (m) => m.midi === now.midi && m.startTick === now.startTick + now.durationTicks,
     )
@@ -644,6 +651,18 @@ export function tieNotes(draft: Draft, layer: NoteLayer, span: Tick | TickSpan):
     notes = notes.filter((m) => m !== next)
   }
   return changed ? withNotes(draft, layer, notes) : draft
+}
+
+function laterEndings(draft: Draft, at: Tick): Tick[] {
+  const bars = barsOf(draft)
+  const first = bars.findIndex((placed) => placed.start === at)
+  if (bars[first]?.bar.ending === undefined || bars[first - 1]?.bar.ending !== undefined) return []
+  const starts: Tick[] = []
+  for (let index = first + 1; bars[index]?.bar.ending !== undefined; index += 1) {
+    const placed = bars[index]
+    if (placed && placed.bar.ending !== bars[index - 1]?.bar.ending) starts.push(placed.start)
+  }
+  return starts
 }
 
 const endingAt = (draft: Draft, layer: NoteLayer, at: Tick): DraftNote[] =>

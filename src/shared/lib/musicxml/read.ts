@@ -1107,6 +1107,7 @@ function joinTies(notes: readonly Building[]): Building[] {
       if (!n.tieStart) open.delete(id)
       continue
     }
+    if (n.tieStop) n.marks.tieIn = true
     kept.push(n)
     if (n.tieStart) open.set(id, n)
     else open.delete(id)

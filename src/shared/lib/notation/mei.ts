@@ -625,6 +625,10 @@ class Writer {
         controls.push(
           `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}/>`,
         )
+      else if (marks?.tieIn)
+        controls.push(
+          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" tstamp="0" endid="#${noteId}"${marks.tieSide ? ` curvedir="${marks.tieSide}"` : ''}/>`,
+        )
       if (written.tie) {
         tied.set(written.midi, noteId)
         if (side) this.tieSides.set(noteId, side)

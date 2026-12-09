@@ -54,7 +54,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Flat, Dec 7: keys that open the palette's sections (⌃3 articulations, ⌃4 ornaments, ⌃5 dynamics), one per section.
 - [x] Flat, Nov 23: Stem up and Stem down in the toolbar's pitch group (beside Flip, K).
 - [x] Flat, Nov 3: tempo words Grave to Prestissimo on tempo marks, a Tempo section of the palette.
-- [ ] Flat, Nov 3: ties into each 1st and 2nd ending.
+- [x] Flat, Nov 3: ties into each 1st and 2nd ending.
 - [x] Flat, Nov 13: a downward arpeggio beside the arpeggio (already built: Arpeggio up and down in Ornaments).
 - [x] Flat, Oct 22: the dynamics sf, fz, sffz, rf, sfp, sfpp (already built, with sfz, rfz, fp, pf).
 - [x] Flat, Nov 13: Audio › Playback: repeats after D.C./D.S. on or off; A4 tuning (440 by default, already built).

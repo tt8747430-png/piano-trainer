@@ -689,7 +689,8 @@ class PartWriter {
         ? this.heldOn()
         : ''
     event.notes.forEach((written, i) => {
-      const ends = tied.delete(written.midi) || carried.delete(written.midi)
+      const ends =
+        tied.delete(written.midi) || carried.delete(written.midi) || marks?.tieIn === true
       if (written.tie) tied.add(written.midi)
       const first = i === 0
       const notations = [

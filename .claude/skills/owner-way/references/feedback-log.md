@@ -116,6 +116,7 @@ owner's, typos fixed.
   (write as common in 5/4). With no note chosen, Pitch, Articulations, Ornaments, Dynamics and the tempo marks keep
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
+- **Ties into each ending (Flat's release notes, 2026-12-09):** Tie on the note before a 1st ending ties it into every ending; playback holds it each pass.
 - **The score's menu by key (Flat's release notes, 2026-12-09):** ⇧F10 and the Menu key open the right-click menu at the chosen notes or the caret.
 - **Audio with click (Flat's release notes, 2026-12-09):** Export lists Audio with click (.wav) after Audio, on both sizes.
 - **Repeats after D.C. and D.S. (Flat's release notes, 2026-12-09):** a switch under Play repeats, off by default; on, repeats and endings play again after a jump.

@@ -306,6 +306,7 @@ export interface NoteMarks {
   readonly quarter?: QuarterTone
   readonly cue?: true
   readonly laissezVibrer?: true
+  readonly tieIn?: true
   readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]
   readonly offsets?: Readonly<Record<string, number>>

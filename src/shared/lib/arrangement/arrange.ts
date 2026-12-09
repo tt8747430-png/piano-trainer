@@ -173,6 +173,30 @@ function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMar
   })
 }
 
+function heldIntoEndings(notes: readonly StaffNote[]): StaffNote[] {
+  const held = [...notes]
+  for (const into of notes) {
+    if (!into.marks?.tieIn) continue
+    const from = held.findLastIndex(
+      (n) =>
+        n.midi === into.midi &&
+        n.startTick < into.startTick &&
+        n.startTick + n.durationTicks >= into.startTick,
+    )
+    const holding = held[from]
+    if (!holding) continue
+    held[from] = {
+      ...holding,
+      durationTicks: Math.max(
+        holding.durationTicks,
+        into.startTick + into.durationTicks - holding.startTick,
+      ),
+    }
+    held.splice(held.indexOf(into), 1)
+  }
+  return held
+}
+
 function layOut(chart: Chart, unfold = false, again = false): Layout {
   const chords: PlacedChord[] = []
   const bars: PerformanceBar[] = []
@@ -529,7 +553,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     const moved = transposeNotes(notes, chart.key.tonic, options.tonic)
     return (
       options.unfold
-        ? unrolled(moved, chart, layout.bars)
+        ? heldIntoEndings(unrolled(moved, chart, layout.bars))
         : moved.filter((n) => playsOnPass(n.marks, 1))
     ).sort((a, b) => a.startTick - b.startTick)
   })

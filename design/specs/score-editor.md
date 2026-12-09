@@ -418,6 +418,15 @@ swing.
 
 ### Will build
 
+#### Ties into each ending (2026-12-09)
+
+Flat's changelog (Nov 3, 2026): a note held at the end of a repeated passage is tied into each repeat ending, as most
+scores print it. Tie (`,`) on the last note before a 1st ending ties it into the 1st ending's note and marks the same
+pitch at the head of each later ending `tieIn` (`notes.ts`, `laterEndings`), drawn as a tie from the ending's barline
+into the note (MEI `<tie tstamp="0" endid>`). Playback holds the note on every pass (`heldIntoEndings`, unfolded
+repeats). MusicXML writes the tie-in as a tie stop with no start, and reads an unpaired stop as one. The look is
+Verovio's tie; no control changes, so the canvas, whose score has no endings, is unchanged.
+
 #### The score's menu by key (2026-12-09)
 
 Flat's changelog (Dec 1, 2026): Shift+F10 opens the context menu at the selection. ⇧F10, and the keyboard's Menu key,
