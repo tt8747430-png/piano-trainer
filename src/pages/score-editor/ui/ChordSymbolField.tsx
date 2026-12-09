@@ -105,7 +105,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
                 type="button"
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => choose(chord)}
-                className="h-11 shrink-0 rounded-control border border-border bg-card px-2.5 font-display text-lg font-semibold whitespace-nowrap text-card-foreground transition-colors duration-200 ease-out hover:bg-chosen focus-visible:-outline-offset-3"
+                className="h-11 min-w-11 shrink-0 rounded-control border border-border bg-card px-2.5 font-display text-lg font-semibold whitespace-nowrap text-card-foreground transition-colors duration-200 ease-out hover:bg-chosen focus-visible:-outline-offset-3"
               >
                 {printedSymbol(symbol)}
               </button>
