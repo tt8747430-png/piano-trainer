@@ -610,7 +610,7 @@ class Writer {
       .flatMap((artic) =>
         ARTIC[artic]
           ? [
-              `<artic xml:id="${markId(staff, event.tick, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}/>`,
+              `<artic xml:id="${markId(staff, event.tick, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}${marks?.offsets?.[artic] ? ` vo="${marks.offsets[artic]}"` : ''}${marks?.shifts?.[artic] ? ` ho="${marks.shifts[artic]}"` : ''}/>`,
             ]
           : [],
       )

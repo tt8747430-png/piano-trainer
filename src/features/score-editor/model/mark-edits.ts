@@ -450,6 +450,7 @@ export function toggleHidden(draft: Draft, ref: MarkRef): Draft {
 const NUDGEABLE = new Set<string>([
   ...FIELDS,
   ...FERMATAS,
+  ...ARTICULATIONS,
   'hairpin',
   'slur',
   'pedal',

@@ -418,6 +418,12 @@ swing.
 
 ### Will build
 
+#### Articulations dragged freely (2026-12-09)
+
+As MuseScore's: a chosen articulation (staccato, accent, tenuto, marcato…) drags in both axes like an ornament or a
+dynamic, kept in its note's `offsets`/`shifts` under the articulation's name and written as the `<artic>`'s `vo`/`ho`;
+Reset position returns it. Ornaments, glissandos, arpeggios and octave lines already were.
+
 #### A lyrics line and the chord names dragged up or down (2026-12-09)
 
 A chord name dragged up or down moves the song's row of chord names (`chords` in the label shifts, on the Player and

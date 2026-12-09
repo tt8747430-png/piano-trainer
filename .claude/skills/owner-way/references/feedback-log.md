@@ -116,6 +116,7 @@ owner's, typos fixed.
   (write as common in 5/4). With no note chosen, Pitch, Articulations, Ornaments, Dynamics and the tempo marks keep
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
+- **Articulations dragged freely (2026-12-09):** a chosen staccato, accent or any articulation drags in both axes.
 - **A lyrics line and the chord names dragged (2026-12-09):** a syllable or chord name dragged up or down moves its whole line; sideways it still moves to another note.
 - **A slur and a pedal mark dragged freely (2026-12-09):** a chosen slur or pedal mark drags in both axes; Reset position and Undo return it.
 - **How is it printed? (Flat's release notes, 2026-12-09):** importing a part named Clarinet in B♭ with no transposition asks For B♭ · Concert pitch.
