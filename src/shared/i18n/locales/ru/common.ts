@@ -198,6 +198,13 @@ export const common: LocaleResources['common'] = {
   },
   midiSettings: {
     sound: 'Звук',
+    chords: 'Аккорды',
+    chordWindow: {
+      label: 'Распознавание аккорда',
+      tight: 'Точно',
+      normal: 'Обычно',
+      loose: 'Свободно',
+    },
     unsupportedNote:
       'Web MIDI есть в Chrome, Edge, Opera и Firefox на компьютере или Android-телефоне. В Safari и во всех браузерах на iPhone и iPad его нет.',
     deniedNote:

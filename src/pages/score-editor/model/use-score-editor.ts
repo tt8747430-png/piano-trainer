@@ -8,6 +8,8 @@ import {
   selectScoreView,
   useSettings,
   useSettingsStoreApi,
+  CHORD_WINDOW_MS,
+  selectMidi,
 } from '@/entities/settings'
 import { useMidiKeyDown } from '@/features/connect-midi'
 import { saveMusic } from '@/features/edit-piece'
@@ -79,6 +81,7 @@ export function useScoreEditor(
     [upright, phoneLayout],
   )
   const fingers = useSettings((state) => selectPractice(state).fingerNumbers)
+  const together = useSettings((state) => CHORD_WINDOW_MS[selectMidi(state).chordWindow])
   const [saved] = useState(() => ({ music: target.music }))
   const [unsaved, setUnsaved] = useState(false)
   const settings = useSettingsStoreApi()
@@ -178,9 +181,9 @@ export function useScoreEditor(
     (key: Midi) => {
       const focus = document.activeElement
       if (away || recording || isTyping(focus) || inPopUp(focus)) return
-      store.dispatch({ type: 'key', key, time: performance.now() })
+      store.dispatch({ type: 'key', key, time: performance.now(), together })
     },
-    [store, recording, away],
+    [store, recording, away, together],
   )
   useMidiKeyDown(play)
 

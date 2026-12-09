@@ -19,6 +19,7 @@ import {
   DEFAULT_CHORD_FINDER,
   DEFAULT_METRONOME,
   METRONOME_VOLUMES,
+  CHORD_WINDOWS,
   DEFAULT_MIDI,
   DEFAULT_SCORE_VIEW,
   DEFAULT_PRACTICE,
@@ -86,7 +87,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 64
+export const SETTINGS_VERSION = 65
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -219,6 +220,7 @@ function recorderSettings(value: unknown): RecorderSettings {
 }
 
 const isStartMode = isOneOf(EDITOR_START_MODES)
+const isChordWindow = isOneOf(CHORD_WINDOWS)
 
 const deviceName = (value: unknown): string | null =>
   typeof value === 'string' && value.length > 0 && value.length <= DEVICE_NAME_MAX ? value : null
@@ -229,6 +231,7 @@ function midiSettings(value: unknown): MidiSettings {
     input: typeof saved.input === 'boolean' ? saved.input : DEFAULT_MIDI.input,
     device: deviceName(saved.device),
     sound: typeof saved.sound === 'boolean' ? saved.sound : DEFAULT_MIDI.sound,
+    chordWindow: isChordWindow(saved.chordWindow) ? saved.chordWindow : DEFAULT_MIDI.chordWindow,
   }
 }
 

@@ -127,7 +127,12 @@ export type EditorAction =
   | { readonly type: 'chordNote'; readonly direction: -1 | 1 }
   | { readonly type: 'staff'; readonly direction: -1 | 1 }
   | { readonly type: 'voiceStep'; readonly direction: -1 | 1 }
-  | { readonly type: 'key'; readonly key: Midi; readonly time: number }
+  | {
+      readonly type: 'key'
+      readonly key: Midi
+      readonly time: number
+      readonly together?: number
+    }
   | { readonly type: 'rest' }
   | { readonly type: 'delete'; readonly back?: boolean }
   | { readonly type: 'step'; readonly steps: number; readonly joins?: boolean }

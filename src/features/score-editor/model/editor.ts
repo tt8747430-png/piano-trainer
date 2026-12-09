@@ -435,7 +435,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'voiceStep':
       return voiceStep(state, action.direction)
     case 'key':
-      return grown(state, keyPlayed(state, action.key, action.time))
+      return grown(state, keyPlayed(state, action.key, action.time, action.together))
     case 'rest': {
       if (layer === 'chords') return state
       if (state.selection) {

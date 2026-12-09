@@ -194,6 +194,8 @@ export const common = {
   },
   midiSettings: {
     sound: 'Sound',
+    chords: 'Chords',
+    chordWindow: { label: 'Chord detection', tight: 'Tight', normal: 'Normal', loose: 'Loose' },
     unsupportedNote:
       'Web MIDI works in Chrome, Edge, Opera and Firefox on a computer or an Android phone. Safari, and every browser on an iPhone or iPad, has none.',
     deniedNote:

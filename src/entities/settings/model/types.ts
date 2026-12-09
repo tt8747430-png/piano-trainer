@@ -91,10 +91,20 @@ export interface RecorderSettings {
 export const EDITOR_START_MODES = ['replace', 'insert'] as const
 export type EditorStartMode = (typeof EDITOR_START_MODES)[number]
 
+export const CHORD_WINDOWS = ['tight', 'normal', 'loose'] as const
+export type ChordWindow = (typeof CHORD_WINDOWS)[number]
+
+export const CHORD_WINDOW_MS: Readonly<Record<ChordWindow, number>> = {
+  tight: 60,
+  normal: 100,
+  loose: 160,
+}
+
 export interface MidiSettings {
   readonly input: boolean
   readonly device: string | null
   readonly sound: boolean
+  readonly chordWindow: ChordWindow
 }
 
 export interface ChordFinderSettings {
@@ -267,6 +277,7 @@ export const DEFAULT_MIDI: MidiSettings = {
   input: true,
   device: null,
   sound: false,
+  chordWindow: 'normal',
 }
 
 export { DEVICE_NAME_MAX } from '@/shared/api/midi'

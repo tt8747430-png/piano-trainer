@@ -671,6 +671,15 @@ one grid step, is written to the next onset with a staccato; the sustain pedal's
 release on the grid, replacing the pedal marks inside the bars written, whenever a piano staff is written. Tenuto is
 not marked: a note is written as long as it is held, so a note held past its value is simply the longer value.
 
+#### Chord detection (low) (built 2026-12-09)
+
+**Research.** Sibelius lets the learner set how far apart the keys of one step-time chord may be struck (Reference
+p.336, `TAKEAWAYS.md` 5); Dorico's default window is 100 ms. The editor fixed it at 100 ms "with no setting", a ruling
+made without the owner, who has since asked for what such reasons left out.
+**Built.** Settings › MIDI keyboard gains Chords: Chord detection, Tight · Normal · Loose (60, 100, 160 ms), Normal at
+first, its one home (`midi.chordWindow`); the editor writes keys struck within it as one chord, from the keys of a
+MIDI keyboard, the computer's keys and the on-screen piano alike. Settings v65.
+
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).

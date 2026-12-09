@@ -151,8 +151,10 @@ owner's, typos fixed.
   with no hand under it), the editor's keys centre on C3 to C5; with notes at the caret they follow them.
 - **The keys beside the docked panel (2026-11-15):** on a laptop the keys run from the panel's edge to the screen's edge
   and the panel runs on to the screen's foot; the keys never pass under the panel.
-- **A slower hand's chord written as one (2026-11-17):** keys struck within 100 ms (Dorico's default) are one chord;
-  fixed, with no setting (fewer settings).
+- **A slower hand's chord written as one (2026-11-17; the setting 2026-12-09, owner: "check whether you removed
+  other features with such excuses"):** keys struck within the chord window are one chord: Settings › MIDI keyboard ›
+  Chords › Chord detection, Tight 60 ms · Normal 100 ms (Dorico's default) · Loose 160 ms, as Sibelius's step-time
+  chord tolerance.
 - **Go to bar (2026-11-17; Flat's and Dorico's ⌘G):** ⌘G hangs a small card under the sheet's head, the caret's bar in
   its field and "of 16" beside it; Enter takes the caret to that bar's first beat; listed in the shortcuts sheet.
 - **Tie writes the next note tied (2026-11-17):** with the caret after a written note or chord, `,` holds it on at the

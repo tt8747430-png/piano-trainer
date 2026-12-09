@@ -16,12 +16,17 @@ function chordOfKeys(keys: readonly Midi[]): Chord | undefined {
   return undefined
 }
 
-export function keyPlayed(state: EditorState, key: Midi, time: number): EditorState {
+export function keyPlayed(
+  state: EditorState,
+  key: Midi,
+  time: number,
+  together = STRUCK_TOGETHER_MS,
+): EditorState {
   const { draft, layer, caret, struck } = state
   const joining =
     struck !== null &&
     struck.layer === layer &&
-    time - struck.time <= STRUCK_TOGETHER_MS &&
+    time - struck.time <= together &&
     (layer === 'chords' ? struck.at === caret : true)
   if (layer === 'chords') {
     const keys = joining ? [...struck.keys, key] : [key]
