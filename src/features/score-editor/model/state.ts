@@ -2,6 +2,7 @@ import type { Notehead, PedalEvent } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
 import type { CrossTo } from './notes'
+import type { DurationScale } from './scale'
 import type { HeaderField, PieceLayout, SectionKind, StaffName } from '@/entities/piece'
 import type {
   Accidental,
@@ -211,6 +212,7 @@ export type EditorAction =
   | { readonly type: 'beam'; readonly beam: BeamMark }
   | { readonly type: 'invert' }
   | { readonly type: 'retrograde' }
+  | { readonly type: 'scale'; readonly by: DurationScale }
   | { readonly type: 'regroup' }
   | { readonly type: 'notehead'; readonly head: Notehead | null }
   | { readonly type: 'chord'; readonly chord: Chord }

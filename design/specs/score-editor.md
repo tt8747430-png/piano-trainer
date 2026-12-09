@@ -689,6 +689,16 @@ made without the owner, who has since asked for what such reasons left out.
 first, its one home (`midi.chordWindow`); the editor writes keys struck within it as one chord, from the keys of a
 MIDI keyboard, the computer's keys and the on-screen piano alike. Settings v65.
 
+#### Halve and Double durations (low) (built 2026-12-09)
+
+**Research.** Dorico's Write › Halve Note Durations and Double Note Durations (`dorico/ui-flow/COMMANDS.md` §821–822,
+`EventEdit.DurationHalve`, `DurationDouble`, no default key) and MuseScore's Tools › Halve and Double durations.
+**Built.** Pitch and representation gains Halve durations (♩÷2) and Double durations (♩×2) after Invert: the chosen
+notes keep their first onset and every onset and length after it is halved or doubled, ties and marks kept. Doubled
+music writes over what it now covers, as Dorico does outside Insert, and adds bars where it runs past the end; halved
+music leaves rests where it was. Halve greys with "The chosen notes are too short to halve." when a note is already
+the shortest value; both grey until a note is chosen.
+
 #### Notes out of range (medium) (built 2026-12-09)
 
 **Research.** Sibelius's View › Note Colors › Notes out of Range colours a note bright red outside the instrument's

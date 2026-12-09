@@ -2,6 +2,7 @@ import { HEADER_FIELDS, savedLayout, songTitle, withHeaderLine } from '@/entitie
 import { markBars, stretchedEnding } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
+import { scaleNotes } from './scale'
 import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
@@ -630,6 +631,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, regroupNotes(draft, layer, spellSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'scale':
+      return layer === 'chords'
+        ? state
+        : commit(state, scaleNotes(draft, layer, spellSpan(state), action.by), {
             struck: null,
             selection: state.selection,
           })

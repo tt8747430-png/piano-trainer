@@ -6,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow'
 import {
   beamedAs,
   canRegroup,
+  canScale,
   headOf,
   canTie,
   carriesAccidental,
@@ -736,6 +737,8 @@ function TransformKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const count = useEditorState((state) => spellNotes(state).length)
+  const halvable = useEditorState((state) => canScale(state, 0.5))
+  const doublable = useEditorState((state) => canScale(state, 2))
   return (
     <>
       <PaletteKey
@@ -753,6 +756,26 @@ function TransformKeys() {
         onClick={() => actions.dispatch({ type: 'invert' })}
       >
         <ArrowUpDown aria-hidden className="size-6" />
+      </PaletteKey>
+      <PaletteKey
+        label={t('halve')}
+        disabled={!halvable}
+        reason={t(count > 0 ? 'reason.tooShortToHalve' : 'reason.chooseNote')}
+        onClick={() => actions.dispatch({ type: 'scale', by: 0.5 })}
+      >
+        <span aria-hidden className="font-display text-lg leading-none">
+          ♩÷2
+        </span>
+      </PaletteKey>
+      <PaletteKey
+        label={t('double')}
+        disabled={!doublable}
+        reason={t('reason.chooseNote')}
+        onClick={() => actions.dispatch({ type: 'scale', by: 2 })}
+      >
+        <span aria-hidden className="font-display text-lg leading-none">
+          ♩×2
+        </span>
       </PaletteKey>
     </>
   )

@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · SCALEDUR · Pitch and representation gains Halve durations (♩÷2) and Double durations (♩×2) after Invert, as Dorico's and MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1018
+
 - 2026-12-09 · OUTRANGE · the editor's View › On the page gains Notes out of range, on, as Sibelius's View › Note Colors · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1017
 
 - 2026-12-09 · INSTPICK · New instrument lists the score order: Flute, Clarinet, the six voices, Guitar, Organ, Violin, Viola, Cello, Staff, as the app's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1016
