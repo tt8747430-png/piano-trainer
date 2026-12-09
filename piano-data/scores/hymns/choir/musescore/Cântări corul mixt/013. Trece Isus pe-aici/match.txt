@@ -2,6 +2,7 @@
 composer: W. S. Martin
 systems: 1 3 6 10 13
 double: 8
+spatium: 1.4
 
 [Soprano]
 1: @1 1.De ești tru -- dit și ți'e grea po -- va -- ra, Nu vrei chiar as -- tăzi să te ri -- dici?
