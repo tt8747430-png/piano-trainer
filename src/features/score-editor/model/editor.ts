@@ -748,9 +748,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return commit(state, moved.draft, { caret: moved.at, layer: 'chords', struck: null }, joins)
     }
     case 'take':
-      return commit(state, writeTake(draft, barAt(draft, caret).start, action.parts), {
-        struck: null,
-      })
+      return commit(
+        state,
+        writeTake(draft, barAt(draft, caret).start, action.parts, action.pedal),
+        {
+          struck: null,
+        },
+      )
     case 'bars':
       return barsEdited(state, action.edit)
     case 'barCount':

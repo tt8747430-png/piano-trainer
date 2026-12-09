@@ -12,6 +12,7 @@ import {
   feedbackOf,
   midiFile,
   quantise,
+  quantisePedal,
   selectRoomLeft,
   takeFileName,
   useTakesStoreApi,
@@ -152,7 +153,11 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
   )
 
   const write = (take: Take, { into, split, grid }: WriteChoice) => {
-    store.dispatch({ type: 'take', parts: takeParts(quantise(take, grid), into, split) })
+    store.dispatch({
+      type: 'take',
+      parts: takeParts(quantise(take, grid), into, split),
+      pedal: quantisePedal(take, grid),
+    })
     show(null)
   }
 

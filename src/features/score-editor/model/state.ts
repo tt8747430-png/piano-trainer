@@ -1,4 +1,4 @@
-import type { Notehead } from '@/shared/lib/music'
+import type { Notehead, PedalEvent } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
 import type { CrossTo } from './notes'
@@ -209,7 +209,11 @@ export type EditorAction =
   | { readonly type: 'regroup' }
   | { readonly type: 'notehead'; readonly head: Notehead | null }
   | { readonly type: 'chord'; readonly chord: Chord }
-  | { readonly type: 'take'; readonly parts: readonly TakePart[] }
+  | {
+      readonly type: 'take'
+      readonly parts: readonly TakePart[]
+      readonly pedal?: readonly PedalEvent[]
+    }
   | { readonly type: 'bars'; readonly edit: BarEdit }
   | { readonly type: 'barCount'; readonly count: number }
   | { readonly type: 'clip'; readonly edit: ClipEdit }

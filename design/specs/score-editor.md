@@ -659,6 +659,18 @@ Audio (.wav): the song as Play sounds it, every part at full level and no clicks
 ring out and saved as "<song>.wav". "Making the audio…" shows while it works, then "Audio saved"; a failure says so
 with Try again.
 
+#### A recording written as Sibelius's Flexi-time writes it (medium) (built 2026-12-09)
+
+**Research.** Sibelius's Flexi-time (Reference p.336, p.347–351; `TAKEAWAYS.md` 6–8) ignores notes shorter than 10
+ticks of a 256 quarter, writes the sustain pedal it heard as pedal marks, and marks a note released before 35 % of
+its value staccato (tenuto past 110 %). A take kept its pedal presses, but Save to score and MIDI import dropped them,
+and every stray touch became a note.
+**Built.** Save to score (and MIDI import, which quantises the same way) leaves out a note held under 10/256 of a beat
+or struck softer than velocity 8; a note released before 35 % of the time to the next onset, when that is longer than
+one grid step, is written to the next onset with a staccato; the sustain pedal's presses are written as Ped. and its
+release on the grid, replacing the pedal marks inside the bars written, whenever a piano staff is written. Tenuto is
+not marked: a note is written as long as it is held, so a note held past its value is simply the longer value.
+
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).

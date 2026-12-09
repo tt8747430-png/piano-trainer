@@ -1,5 +1,5 @@
 import type { QuantisedNote } from '@/entities/take'
-import type { Midi, Tick } from '@/shared/lib/music'
+import { pedalLine, type Midi, type PedalEvent, type Tick } from '@/shared/lib/music'
 import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
 import { notesOf, oneLine, reaching, spelledIn, withNotes } from './notes'
 import type { TickSpan } from './state'
@@ -38,11 +38,25 @@ function writePart(draft: Draft, { layer, notes }: TakePart, span: TickSpan): Dr
     ...spelledIn(draft, n.midi, span.from + n.startTick),
     startTick: span.from + n.startTick,
     durationTicks: n.durationTicks,
+    ...(n.staccato ? { marks: { articulations: ['staccato' as const] } } : {}),
   }))
   return withNotes(draft, layer, [...clearedIn(notesOf(draft, layer), span), ...added])
 }
 
-export function writeTake(draft: Draft, from: Tick, parts: readonly TakePart[]): Draft {
+function writePedal(draft: Draft, pedal: readonly PedalEvent[], span: TickSpan): Draft {
+  const kept = draft.pedal.filter((event) => event.tick < span.from || event.tick >= span.to)
+  const played = pedal
+    .map((event) => ({ ...event, tick: span.from + event.tick }))
+    .filter((event) => event.tick < span.to)
+  return played.length > 0 ? { ...draft, pedal: pedalLine([...kept, ...played]) } : draft
+}
+
+export function writeTake(
+  draft: Draft,
+  from: Tick,
+  parts: readonly TakePart[],
+  pedal: readonly PedalEvent[] = [],
+): Draft {
   const notes = parts.flatMap((part) => part.notes)
   if (notes.length === 0) return draft
   const end = notes.reduce((latest, n) => Math.max(latest, n.startTick + n.durationTicks), 0)
@@ -50,5 +64,6 @@ export function writeTake(draft: Draft, from: Tick, parts: readonly TakePart[]):
   const grown = reaching(draft, last)
   const lastBar = barAt(grown, last)
   const span = { from, to: lastBar.start + lastBar.bar.ticks }
-  return parts.reduce((next, part) => writePart(next, part, span), grown)
+  const written = parts.reduce((next, part) => writePart(next, part, span), grown)
+  return parts.some((part) => isHandLayer(part.layer)) ? writePedal(written, pedal, span) : written
 }
