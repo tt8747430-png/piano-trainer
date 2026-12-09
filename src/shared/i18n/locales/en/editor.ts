@@ -88,6 +88,8 @@ export const editor = {
     more: 'More',
     top: 'Top note',
     bottom: 'Bottom note',
+    voice1: 'Voice 1',
+    voice2: 'Voice 2',
   },
   paste: 'Paste',
   clip: {

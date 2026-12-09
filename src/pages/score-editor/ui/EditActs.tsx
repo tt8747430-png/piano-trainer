@@ -10,7 +10,7 @@ import {
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { CHORD_EDGES, copyTarget, whyNoPaste } from '@/features/score-editor'
+import { copyTarget, SELECT_FILTERS, whyNoPaste } from '@/features/score-editor'
 import { cn } from '@/shared/lib'
 import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { ActionMenu, ToolKey } from '@/shared/ui'
@@ -113,12 +113,12 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
             label: t('select.more'),
             onSelect: () => actions.dispatch({ type: 'selectMore' }),
           },
-          ...CHORD_EDGES.map((edge) => ({
-            key: edge,
-            label: t(`select.${edge}`),
-            group: 'edge',
+          ...SELECT_FILTERS.map((keep) => ({
+            key: keep,
+            label: t(`select.${keep}`),
+            group: keep.startsWith('voice') ? 'voice' : 'edge',
             unnamed: true,
-            onSelect: () => actions.dispatch({ type: 'keepEdge', edge }),
+            onSelect: () => actions.dispatch({ type: 'filter', keep }),
           })),
         ]}
       />,

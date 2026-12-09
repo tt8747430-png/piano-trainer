@@ -44,13 +44,13 @@ export interface TickSpan {
   readonly to: Tick
 }
 
-export const CHORD_EDGES = ['top', 'bottom'] as const
-export type ChordEdge = (typeof CHORD_EDGES)[number]
+export const SELECT_FILTERS = ['top', 'bottom', 'voice1', 'voice2'] as const
+export type SelectFilter = (typeof SELECT_FILTERS)[number]
 
 export interface Selection {
   readonly anchor: TickSpan
   readonly head: TickSpan
-  readonly keep?: ChordEdge
+  readonly keep?: SelectFilter
 }
 
 export interface Struck {
@@ -127,7 +127,7 @@ export type EditorAction =
   | { readonly type: 'deselect' }
   | { readonly type: 'selectAll' }
   | { readonly type: 'selectMore' }
-  | { readonly type: 'keepEdge'; readonly edge: ChordEdge }
+  | { readonly type: 'filter'; readonly keep: SelectFilter }
   | { readonly type: 'repeat' }
   | { readonly type: 'swap'; readonly direction: -1 | 1 }
   | { readonly type: 'copyTo'; readonly tick: Tick; readonly layer: NoteLayer }

@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · SELVOICE · Select's menu gains Voice 1 and Voice 2 after a hairline under Bottom note, as Sibelius's Select › Filters and Dorico's Edit › Filter · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
@@ -20,6 +19,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · SELVOICE · Select's menu gains Voice 1 and Voice 2 after a hairline under Bottom note, as Sibelius's Select › Filters and Dorico's Edit › Filter · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1042
 
 - 2026-12-09 · TRANSPOSING · View › On the page gains Transposing score (off) after Notes out of range, as Sibelius's Transposing Score and Dorico's Concert pitch toggle; New instrument names Clarinet in B♭ · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1041
 

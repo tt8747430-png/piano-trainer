@@ -774,9 +774,11 @@ written pitch with its `<transpose>`, as the format expects (Settings 71).
 (`dorico/ui-flow/COMMANDS.md`, Filter: `Filter.NotesInChordsFromBottom`); Sibelius's Select group and its filters.
 
 **Built.** The toolbar and the phone's acts row gain Select after Paste (Lucide's square-dashed pointer), a menu at
-its button: All of the staff, More, a hairline, then Top note and Bottom note. A filter keeps only the highest or
-lowest note at each onset of the selection, so Delete, the arrows and the palette act on it alone; with no selection
-it picks the chord's top or bottom note at the caret. Not offered on the chord symbols.
+its button: All of the staff, More, a hairline, Top note and Bottom note, a hairline, Voice 1 and Voice 2 (canvas
+v1042; Sibelius's Select › Filters). Top and Bottom keep only the highest or lowest note at each onset of the
+selection, Voice 1 and Voice 2 only the notes of that voice, so Delete, the arrows and the palette act on them alone;
+with no selection Top and Bottom pick the chord's note at the caret, and the voices need a selection. Not offered on
+the chord symbols.
 
 #### MIDI import options (medium) (built 2026-12-09)
 

@@ -90,6 +90,8 @@ export const editor: LocaleResources['editor'] = {
     more: 'Ещё',
     top: 'Верхняя нота',
     bottom: 'Нижняя нота',
+    voice1: 'Голос 1',
+    voice2: 'Голос 2',
   },
   paste: 'Вставить',
   clip: {

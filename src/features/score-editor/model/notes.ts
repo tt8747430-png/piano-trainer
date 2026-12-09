@@ -214,10 +214,17 @@ export const isAt = (where: Where) => (n: DraftNote) =>
         ? n.startTick === where.at && n.midi === where.key
         : n.startTick >= where.from && n.startTick < where.to
 
-export function chordEdges(
+export function filteredNotes(
   notes: readonly DraftNote[],
-  edge: 'top' | 'bottom',
+  keep: 'top' | 'bottom' | 'voice1' | 'voice2',
 ): { readonly picked: readonly NotePlace[] } {
+  if (keep === 'voice1' || keep === 'voice2')
+    return {
+      picked: notes
+        .filter((n) => (n.voice === 2) === (keep === 'voice2'))
+        .map((n) => ({ at: n.startTick, key: n.midi })),
+    }
+  const edge = keep
   const ends = new Map<Tick, Midi>()
   for (const n of notes) {
     const held = ends.get(n.startTick)

@@ -193,7 +193,8 @@ owner's, typos fixed.
   page holds Transposing score (off); Clarinet in B♭ prints a tone up with its own key when it is on.
 
 - **Select filters (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Select after
-  Paste holds All of the staff, More, Top note and Bottom note, as Dorico's Edit › Filter and Sibelius's Select.
+  Paste holds All of the staff, More, Top note, Bottom note, Voice 1 and Voice 2, as Dorico's Edit › Filter and
+  Sibelius's Select.
 
 - **MIDI import options (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Import
   asks a MIDI file's Split point and Quantize before it makes the song, as Dorico's Import MIDI dialog.
