@@ -4,8 +4,6 @@ import {
   Cable,
   Gauge,
   Link,
-  Music,
-  Pencil,
   Printer,
   Volume2,
   type LucideIcon,
@@ -33,6 +31,7 @@ import {
   PhoneTransport,
   type MenuItem,
   ViewIcon,
+  useModeTabs,
 } from '@/shared/ui'
 import {
   chosenOf,
@@ -421,50 +420,35 @@ const FILE_ICONS: Readonly<Record<string, LucideIcon>> = {
   print: Printer,
 }
 
-function PhoneModes({
-  mode,
-  waiting,
-  onPractice,
-  onEdit,
-}: {
-  mode: 'practice' | 'edit'
-  waiting?: string | undefined
-  onPractice(): void
-  onEdit(): void
-}) {
-  const { t } = useTranslation('common')
-  const tab = (which: 'practice' | 'edit', Icon: LucideIcon, label: string, act: () => void) => {
-    const chosen = mode === which
-    const reason = which === 'practice' && !chosen ? waiting : undefined
-    return (
-      <button
-        type="button"
-        role="tab"
-        aria-selected={chosen}
-        title={reason}
-        disabled={reason !== undefined}
-        onClick={chosen ? undefined : act}
-        className={cn(
-          'flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-thumb text-[0.9375rem] text-foreground disabled:cursor-default disabled:opacity-50',
-          chosen
-            ? 'bg-card font-semibold shadow-[0_1px_2px_rgba(51,41,33,.18),0_0_0_0.5px_rgba(51,41,33,.08)]'
-            : 'font-medium',
-        )}
-      >
-        <Icon aria-hidden className="size-5" strokeWidth={2} />
-        {label}
-      </button>
-    )
-  }
+function PhoneModes(props: Parameters<typeof useModeTabs>[0]) {
+  const { label, tabs } = useModeTabs(props)
   return (
     <div className="px-1 pb-1">
       <div
         role="tablist"
-        aria-label={t('editMode.label')}
+        aria-label={label}
         className="flex gap-0.5 rounded-control bg-muted p-0.5"
       >
-        {tab('practice', Music, t('editMode.practice'), onPractice)}
-        {tab('edit', Pencil, t('editMode.editing'), onEdit)}
+        {tabs.map(({ which, icon: Icon, label: name, chosen, reason, onClick }) => (
+          <button
+            key={which}
+            type="button"
+            role="tab"
+            aria-selected={chosen}
+            title={reason}
+            aria-disabled={reason !== undefined || undefined}
+            onClick={onClick}
+            className={cn(
+              'flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-thumb text-[0.9375rem] text-foreground aria-disabled:cursor-default aria-disabled:opacity-50',
+              chosen
+                ? 'bg-card font-semibold shadow-[0_1px_2px_rgba(51,41,33,.18),0_0_0_0.5px_rgba(51,41,33,.08)]'
+                : 'font-medium',
+            )}
+          >
+            <Icon aria-hidden className="size-5" strokeWidth={2} />
+            {name}
+          </button>
+        ))}
       </div>
     </div>
   )

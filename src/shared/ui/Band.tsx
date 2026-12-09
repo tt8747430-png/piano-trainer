@@ -1,9 +1,10 @@
-import { ChevronDown, History, Music, Pencil, Repeat, X } from 'lucide-react'
+import { ChevronDown, History, Repeat, X } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@/shared/lib'
 import { keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
 import { MetronomeIcon } from './icons/MetronomeIcon'
+import { useModeTabs } from './mode-tabs'
 
 const REACH =
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-0.5 pointer-coarse:before:content-['']"
@@ -225,48 +226,33 @@ export function BandOptions({
   )
 }
 
-export function BandModes({
-  mode,
-  onPractice,
-  onEdit,
-  waiting,
-}: {
-  mode: 'practice' | 'edit'
-  onPractice(): void
-  onEdit(): void
-  waiting?: string | undefined
-}) {
-  const { t } = useTranslation('common')
-  const tab = (which: 'practice' | 'edit', Icon: typeof Music, label: string, act: () => void) => {
-    const chosen = mode === which
-    const reason = which === 'practice' && !chosen ? waiting : undefined
-    return (
-      <button
-        type="button"
-        role="tab"
-        aria-selected={chosen}
-        title={reason}
-        aria-disabled={reason !== undefined || undefined}
-        onClick={chosen || reason !== undefined ? undefined : act}
-        className={cn(
-          'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
-          REACH,
-          chosen ? 'bg-on-band text-band' : 'text-on-band not-aria-disabled:hover:bg-on-band/10',
-        )}
-      >
-        <Icon aria-hidden className="size-4.5" strokeWidth={2} />
-        {label}
-      </button>
-    )
-  }
+export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
+  const { label, tabs } = useModeTabs(props)
   return (
     <div
       role="tablist"
-      aria-label={t('editMode.label')}
+      aria-label={label}
       className="flex h-10 shrink-0 items-center gap-0.5 rounded-pill ring-[1.5px] ring-on-band/55 ring-inset"
     >
-      {tab('practice', Music, t('editMode.practice'), onPractice)}
-      {tab('edit', Pencil, t('editMode.editing'), onEdit)}
+      {tabs.map(({ which, icon: Icon, label: name, chosen, reason, onClick }) => (
+        <button
+          key={which}
+          type="button"
+          role="tab"
+          aria-selected={chosen}
+          title={reason}
+          aria-disabled={reason !== undefined || undefined}
+          onClick={onClick}
+          className={cn(
+            'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+            REACH,
+            chosen ? 'bg-on-band text-band' : 'text-on-band not-aria-disabled:hover:bg-on-band/10',
+          )}
+        >
+          <Icon aria-hidden className="size-4.5" strokeWidth={2} />
+          {name}
+        </button>
+      ))}
     </div>
   )
 }

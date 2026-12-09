@@ -1022,6 +1022,8 @@ describe('the score editor', () => {
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/· Chord mode$/))
     act(() => (document.activeElement as HTMLElement | null)?.blur())
     await user.keyboard('i')
+    expect(screen.getByRole('status')).toHaveTextContent(/· Re-input pitches mode$/)
+    await user.keyboard('i')
     expect(screen.getByRole('status')).not.toHaveTextContent('mode')
   })
 
