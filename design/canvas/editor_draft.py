@@ -54,8 +54,8 @@ DJS = DJS.replace("isLive: live,", "isLive: live, notLive: !live,", 1)
 edlm = (IF('isLive', elm4, 'true')
         + IF('notLive', GHEAD('SongsLaptop.dc.html').replace('padding: 8px 16px', 'padding: 12px 24px') + f'<main style="flex: 1; display: flex; flex-direction: column; justify-content: center">{GATES("SongsLaptop.dc.html")}</main>')
         + f'<div style="position: absolute; right: 24px; bottom: 188px; z-index: 40; width: 760px; padding-top: 6px; border-radius: 16px; background: {PAGE}; box-shadow: 0 4px 14px -6px rgba(51,41,33,.25)">{STRIP("dsDemo")}{STRIP("states")}</div>' + TOASTL)
-DSH = SELMENU() + PHLAYERS(DSAVED, (), '', 'EditorDraft.dc.html', pub=(('Pub', 'Publish…', '', 'askPub', INK, False), ('Hist', 'Publishing history', '', 'openVers')), loss=(('Disc', 'Discard changes', '', 'askDisc', RED, False),)) + FSHEET('versOn', 'Publishing history', VERSBODY, back='phToMenu') + DASKS
-DSL = LAPLAYERS('Laptop.dc.html') + LAPSHEET(BSHEET('versOn', 'Publishing history', VERSBODY), 480) + DASKS
+DSH = SELMENU() + TYPEPOPS('left: 21px; top: 140px', 360) + PHLAYERS(DSAVED, (), '', 'EditorDraft.dc.html', pub=(('Pub', 'Publish…', '', 'askPub', INK, False), ('Hist', 'Publishing history', '', 'openVers')), loss=(('Disc', 'Discard changes', '', 'askDisc', RED, False),)) + FSHEET('versOn', 'Publishing history', VERSBODY, back='phToMenu') + DASKS
+DSL = LAPLAYERS('Laptop.dc.html') + TYPEPOPS('left: 1000px; top: 300px; transform: translateX(-50%)', 320) + LAPSHEET(BSHEET('versOn', 'Publishing history', VERSBODY), 480) + DASKS
 phone('EditorDraft', 'Score editor, a built-in song’s draft (editors)', CREDBTN(edph), PHJS(DJS).replace("href: 'Editor' + label + '.dc.html', pick", "href: 'EditorDraft' + label + '.dc.html', pick", 1), DSH, bar=SHEET)
 full_laptop('EditorDraftLaptop', 'Score editor, a built-in song’s draft (editors), laptop', edlm, DJS.replace("href: 'EditorLaptop' + label + '.dc.html', pick", "href: 'EditorDraftLaptop' + label + '.dc.html', pick", 1).replace("const M = 'music'", "const VIEW0 = 'page', FIT = (pal, pw) => (pal ? 1710 - 76 - pw - 76 : 1710 - 76 - 64) / 794; const M = 'music'", 1), DSL)
 print('r55 editor draft ok')
