@@ -42,7 +42,10 @@ def sheet_pdf(song_dir):
         named = [f for f in glob.glob(os.path.join(song_dir, '**', '*.pdf'), recursive=True)
                  if unicodedata.normalize('NFC', os.path.basename(f)) in first and is_pdf(f)]
         if named:
-            return max(named, key=lambda f: len(os.path.basename(f)))
+            # the one named first; of names inside one another, the longer (song 11 names its scan before a later
+            # MuseScore export on the same line)
+            at = lambda f: first.index(unicodedata.normalize('NFC', os.path.basename(f)))
+            return min(named, key=lambda f: (at(f), -len(os.path.basename(f))))
     own = os.path.join(song_dir, os.path.basename(song_dir) + '.pdf')
     if os.path.exists(own):
         return own

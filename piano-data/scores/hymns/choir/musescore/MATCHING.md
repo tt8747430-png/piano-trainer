@@ -1007,3 +1007,12 @@ by hand.
   another after the triplet pickup: `split: 33+1/2` with `double: 33+1/2 33`.
 - **Triplets flagged under their bracket.** Song 10 prints its sung triplets (bars 33 and 37) note by note with a
   bracket; the house keeps every triplet beamed. `flagged-triplets: 33 37` flags them, in the score and the parts.
+- **The compare taking a later export for the sheet.** Song 11's `match.txt` names its scan and, on the same line, a
+  later MuseScore export without words; `compare` took the longer name, so the first pass was compared with a sheet
+  that has no words. It now takes the PDF named first.
+- **A file's alto note and an entered one a step high.** Song 11, bars 7 and 15: the altos sing F4 under the
+  sopranos' G4 and B♭4 (side by side, one stem each); the file has G4 in bar 15 and the first pass wrote E4 in bar 7.
+- **A courtesy flat after a natural.** Song 11, bar 8: the tenors' B♭3 carries a flat after bar 7's B♮3:
+  `[Tenor notes]` with `Bb3:2.!`.
+- **A second ending's length.** Song 11's "2." bracket spans bars 9-10; the file's covered bar 9 alone:
+  `ending: 7-8 1, 9-10 2`.
