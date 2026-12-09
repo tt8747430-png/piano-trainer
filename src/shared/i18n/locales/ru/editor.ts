@@ -644,6 +644,7 @@ export const editor: LocaleResources['editor'] = {
     staccato: 'Распознавать стаккато',
     tenuto: 'Распознавать тенуто',
     hideRaw: 'Скрыть сыгранные ноты',
+    automatic: 'Делить между руками автоматически',
     split: 'Граница рук',
     splitAt: 'Граница рук: {{key}}',
     discard: 'Удалить',

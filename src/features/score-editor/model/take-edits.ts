@@ -1,5 +1,5 @@
-import type { QuantisedNote } from '@/entities/take'
-import { pedalLine, type Midi, type PedalEvent, type Tick } from '@/shared/lib/music'
+import { handsOf, type HandSplit, type QuantisedNote } from '@/entities/take'
+import { pedalLine, type Hand, type PedalEvent, type Tick } from '@/shared/lib/music'
 import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
 import { notesOf, oneLine, reaching, spelledIn, withNotes } from './notes'
 import type { TickSpan } from './state'
@@ -15,12 +15,15 @@ export interface TakePart {
 export function takeParts(
   notes: readonly QuantisedNote[],
   into: TakeInto,
-  split: Midi,
+  split: HandSplit,
 ): TakePart[] {
   if (into !== 'both') return [{ layer: into, notes }]
+  const handed = handsOf(notes, split)
+  const played = (hand: Hand) =>
+    handed.filter((n) => n.hand === hand).map(({ hand: _, ...note }) => note)
   return [
-    { layer: 'rh', notes: notes.filter((n) => n.midi >= split) },
-    { layer: 'lh', notes: notes.filter((n) => n.midi < split) },
+    { layer: 'rh', notes: played('rh') },
+    { layer: 'lh', notes: played('lh') },
   ]
 }
 

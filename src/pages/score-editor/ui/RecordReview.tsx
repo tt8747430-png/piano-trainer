@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HANDS } from '@/shared/lib/schedule'
-import { quantise, type QuantiseChoice, type Take } from '@/entities/take'
+import { handsOf, quantise, type QuantiseChoice, type Take } from '@/entities/take'
 import { barAt, draftPickup, type TakeInto } from '@/features/score-editor'
 import { barNumber, MIDDLE_C, type Midi } from '@/shared/lib/music'
 import { notate, singleStaff } from '@/shared/lib/notation'
@@ -53,14 +53,17 @@ export function RecordReview({ take }: { take: Take }) {
     tenuto: true,
   })
   const [split, setSplit] = useState<Midi>(MIDDLE_C)
+  const [automatic, setAutomatic] = useState(false)
+  const handSplit = automatic ? 'auto' : split
   const [into, setInto] = useState<TakeInto>(leadSheet ? singleStaff(0) : 'both')
   const notes = useMemo(() => {
     const snapped = reviewGrids(take.meter).find((each) => gridKey(each) === chosen)
     return snapped ? quantise(take, snapped, notateChoice) : []
   }, [take, chosen, notateChoice])
+  const handed = useMemo(() => handsOf(notes, handSplit), [notes, handSplit])
   const score = useMemo(
-    () => notate(reviewMusic(notes, { key, meter: take.meter, split })),
-    [notes, key, take.meter, split],
+    () => notate(reviewMusic(notes, { key, meter: take.meter, split: handSplit })),
+    [notes, key, take.meter, handSplit],
   )
   const piano = into === 'both'
   const intoOptions = [
@@ -92,9 +95,9 @@ export function RecordReview({ take }: { take: Take }) {
           pickup={pickup}
           playing={play.playing}
           onPlayFrom={play.playFrom}
-          quantised={notes}
+          quantised={handed}
           raw={raw}
-          split={piano ? { key: split, onChange: setSplit } : undefined}
+          split={piano && !automatic ? { key: split, onChange: setSplit } : undefined}
         />
       </section>
       <Labelled label={t('review.quantize')}>
@@ -122,6 +125,11 @@ export function RecordReview({ take }: { take: Take }) {
           label={t('review.hideRaw')}
           checked={!raw}
           onCheckedChange={(on) => setRaw(!on)}
+        />
+        <SwitchRow
+          label={t('review.automatic')}
+          checked={automatic}
+          onCheckedChange={setAutomatic}
         />
         {intoOptions.length > 1 ? (
           <div className="flex min-h-14 items-center gap-3 py-1.5 ps-4 pe-2">
@@ -151,7 +159,9 @@ export function RecordReview({ take }: { take: Take }) {
         <Button
           size="lg"
           title={t('recorder.writeFrom', { n: fromBar })}
-          onClick={() => grid && takes.write(take, { into, split, grid, notate: notateChoice })}
+          onClick={() =>
+            grid && takes.write(take, { into, split: handSplit, grid, notate: notateChoice })
+          }
         >
           {t('review.save')}
         </Button>

@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · AUTOSPLIT · Review your recording gains Split hands automatically (off) after Hide raw notes; on, the roll's Split point line goes and each chord is shared between the hands by where they were, as Sibelius's Keyboard staves: Automatic · Recordings, RecordingsLaptop · **pending**
 
 
 
@@ -26,6 +25,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · AUTOSPLIT · Review your recording gains Split hands automatically (off) after Hide raw notes; on, the roll's Split point line goes and each chord is shared between the hands by where they were, as Sibelius's Keyboard staves: Automatic · Recordings, RecordingsLaptop · v1048
 
 - 2026-12-09 · NOTATE · Review your recording gains Detect staccato (on) and Detect tenuto (on) after Detect grace notes, as Sibelius's Flexi-time Notate options (staccato when held under 35% of its value, tenuto over 110%) · Recordings, RecordingsLaptop · v1047
 

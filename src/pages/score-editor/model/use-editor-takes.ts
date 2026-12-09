@@ -18,6 +18,7 @@ import {
   useTakesStoreApi,
   type Take,
   type TakeId,
+  type HandSplit,
   type QuantiseChoice,
 } from '@/entities/take'
 import { deleteTake, saveTake } from '@/features/manage-takes'
@@ -37,7 +38,7 @@ import {
   type TakeInto,
 } from '@/features/score-editor'
 import { downloadFile, useSetSearch } from '@/shared/lib'
-import { TICKS_PER_BEAT, type Midi } from '@/shared/lib/music'
+import { TICKS_PER_BEAT } from '@/shared/lib/music'
 import type { Duration } from '@/shared/lib/notation'
 import type { GridBar } from '@/shared/lib/schedule'
 import type { EditSearch } from './edit-search'
@@ -46,7 +47,7 @@ import { hasTune, tuneOf } from './tune'
 
 interface WriteChoice {
   readonly into: TakeInto
-  readonly split: Midi
+  readonly split: HandSplit
   readonly grid: Duration
   readonly notate: QuantiseChoice
 }

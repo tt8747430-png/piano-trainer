@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Split hands automatically (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review
+  your recording holds Split hands automatically, off, after Hide raw notes, as Sibelius's automatic keyboard split.
+
 - **Detect staccato and tenuto (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):**
   Review your recording holds Detect staccato and Detect tenuto, both on, after Detect grace notes, as Sibelius's
   Notate options.

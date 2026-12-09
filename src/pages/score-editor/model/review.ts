@@ -1,4 +1,4 @@
-import { takeGrids, type QuantisedNote } from '@/entities/take'
+import { handsOf, takeGrids, type HandSplit, type QuantisedNote } from '@/entities/take'
 import {
   barTicks,
   isCompound,
@@ -31,7 +31,7 @@ export const gridKey = ({ value, dots, tuplet }: Duration): string =>
 
 export function reviewMusic(
   notes: readonly QuantisedNote[],
-  { key, meter, split }: { readonly key: Key; readonly meter: Meter; readonly split: Midi },
+  { key, meter, split }: { readonly key: Key; readonly meter: Meter; readonly split: HandSplit },
 ): TimedMusic {
   const bar = barTicks(meter)
   const end = notes.reduce((latest, n) => Math.max(latest, n.startTick + n.durationTicks), 0)
@@ -43,10 +43,10 @@ export function reviewMusic(
       startTick: i * bar,
       beats: bar / TICKS_PER_BEAT,
     })),
-    notes: notes.map((n) => ({
+    notes: handsOf(notes, split).map((n) => ({
       midi: n.midi,
       spelled: spelledInKey(n.midi, key),
-      hand: n.midi >= split ? 'rh' : 'lh',
+      hand: n.hand,
       startTick: n.startTick,
       durationTicks: n.durationTicks,
       ...(n.articulation || n.grace

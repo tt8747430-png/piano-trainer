@@ -638,6 +638,7 @@ export const editor = {
     staccato: 'Detect staccato',
     tenuto: 'Detect tenuto',
     hideRaw: 'Hide raw notes',
+    automatic: 'Split hands automatically',
     split: 'Split point',
     splitAt: 'Split point: {{key}}',
     discard: 'Discard',

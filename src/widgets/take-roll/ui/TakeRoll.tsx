@@ -1,6 +1,6 @@
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { QuantisedNote, Take } from '@/entities/take'
+import type { HandedNote, Take } from '@/entities/take'
 import { cn } from '@/shared/lib'
 import {
   barNumber,
@@ -9,6 +9,7 @@ import {
   PIANO,
   printedKeyName,
   TICKS_PER_BEAT,
+  type Hand,
   type Midi,
 } from '@/shared/lib/music'
 import { barIndexAt, rollOf } from '../model/roll'
@@ -99,7 +100,7 @@ export function TakeRoll({
   kept?: { readonly first: number; readonly last: number } | undefined
   playing: { readonly at: number; readonly fromMs: number } | null
   onPlayFrom: (bar: number) => void
-  quantised?: readonly QuantisedNote[] | undefined
+  quantised?: readonly HandedNote[] | undefined
   raw?: boolean
   split?: { readonly key: Midi; readonly onChange: (key: Midi) => void } | undefined
   bars?: boolean
@@ -121,7 +122,17 @@ export function TakeRoll({
   const msOf = (ticks: number) => (ticks / TICKS_PER_BEAT) * (60_000 / take.tempo)
   const x = (ms: number) => (ms / roll.length) * width
   const laneY = (key: number) => (highest - key) * LANE
-  const hand = (key: number) => (key >= splitKey ? 'fill-roll-upper' : 'fill-roll-lower')
+  const paint = (hand: Hand) => (hand === 'rh' ? 'fill-roll-upper' : 'fill-roll-lower')
+  const rawHand = (key: Midi, at: number): Hand =>
+    quantised
+      ?.filter((note) => note.midi === key)
+      .reduce<HandedNote | undefined>(
+        (best, note) =>
+          !best || Math.abs(msOf(note.startTick) - at) < Math.abs(msOf(best.startTick) - at)
+            ? note
+            : best,
+        undefined,
+      )?.hand ?? (key >= splitKey ? 'rh' : 'lh')
   const isKept = (bar: number) => !kept || (bar >= kept.first && bar <= kept.last)
   const playingAt = playing ? roll.bars[barIndexAt(roll, playing.fromMs)]?.number : undefined
   const said = (number: number) => barNumber(number - 1, pickup)
@@ -170,7 +181,7 @@ export function TakeRoll({
                       y={laneY(note.midi) + 1}
                       width={Math.max(2, x(note.held) - 1)}
                       height={LANE - 2}
-                      className={cn(hand(note.midi), quantised && 'opacity-25')}
+                      className={cn(paint(rawHand(note.midi, note.at)), quantised && 'opacity-25')}
                     />
                   ))
                 : null}
@@ -182,7 +193,7 @@ export function TakeRoll({
                   y={laneY(note.midi) + 1}
                   width={Math.max(2, x(msOf(note.durationTicks)) - 1)}
                   height={LANE - 2}
-                  className={hand(note.midi)}
+                  className={paint(note.hand)}
                 />
               ))}
             </svg>

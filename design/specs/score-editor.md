@@ -755,6 +755,18 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Split hands automatically (small) (built 2026-12-09)
+
+**Research.** Sibelius's Flexi-time Keyboard Staves, Automatic or Fixed split point
+(`sibelius/piano-trainer-comparison/PIANO_TRAINER_VS_SIBELIUS.md` §2 "`Keyboard Staves`: `Automatic` split / `Fixed
+split point` … diff (no Automatic)", and F17: crossing hands, wide arpeggios). The app split only at a fixed key.
+
+**Built.** Review your recording gains Split hands automatically, off, after Hide raw notes (canvas v1048). On, the
+roll's Split point handle goes and each chord is shared between the hands by where each hand last played: the hands
+start at G4 and C3, every way of cutting the chord is weighed by how far its notes lie from each hand, a hand reaching
+more than a ninth is avoided, and each hand moves to the middle of what it took. The roll and the preview colour each
+note by its hand, and Save writes it so (`entities/take/model/hands.ts`, `handsOf`).
+
 #### Detect staccato and Detect tenuto (small) (built 2026-12-09)
 
 **Research.** Sibelius's Flexi-time options, Notate › Staccato when shorter than 35% and Tenuto when longer than 110%,
