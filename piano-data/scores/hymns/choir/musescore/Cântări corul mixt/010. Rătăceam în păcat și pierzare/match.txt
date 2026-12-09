@@ -3,6 +3,7 @@
 lyricist: Valentin Popovici
 composer: John W. Peterson - Alfred B. Smith
 count-pickup
+no-page-numbers
 systems: 1 7 14 20 | 26 32 38 44 49
 slur: Alto 20 +3/8, Alto 44 +3/8, Alto 24 +3/4, Tenor 18 +3/16, Tenor 19 +3/16, Tenor 24 +3/4, Tenor 26 +3/16, Tenor 27 +3/16, Tenor 40 +3/4, Tenor 42 +3/16, Tenor 43 +3/16, Bass 40 +3/4
 split: 33+1/2
