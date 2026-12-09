@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useDuplicateSong } from '@/features/edit-piece'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoldKeys } from '@/features/live-keyboard'
@@ -61,7 +62,7 @@ export function EditorBand({
   draft?: EditorDraft | undefined
   onPrint: () => void
 }) {
-  const { t } = useTranslation(['player', 'songs', 'editor', 'common'])
+  const { t } = useTranslation(['player', 'songs', 'editor', 'common', 'piece'])
   const laptop = useMediaQuery(LAPTOP)
   const { account } = useAccount()
   const { actions, meta, takes, transport, view } = useScoreEditorContext()
@@ -88,6 +89,7 @@ export function EditorBand({
   const songFiles = useSongFiles()
   const exportItemsOf = useExportItems()
   const sharing = played ? songToShare(played, meta.title, undefined) : null
+  const duplicate = useDuplicateSong(played, meta.title)
   const [by, setBy] = useState(0)
   const moveBy = (next: number) => {
     actions.dispatch({
@@ -119,6 +121,16 @@ export function EditorBand({
         value: String(count),
         onSelect: () => takes.show(TAKES_PAGE),
       },
+      ...(duplicate
+        ? [
+            {
+              key: 'duplicate',
+              group: 'file',
+              label: t('piece:settings.duplicate'),
+              onSelect: duplicate,
+            },
+          ]
+        : []),
       ...(sharing
         ? [
             {

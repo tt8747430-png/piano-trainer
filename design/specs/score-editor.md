@@ -418,6 +418,15 @@ swing.
 
 ### Will build
 
+#### Duplicate in the song's menu, / for Search (2026-12-09)
+
+Flat's changelog (Dec 2, 2026): the score title is a menu (credits, version history, import, duplicate, help) and / or
+Search at the rail's foot types a tool or an act. Checked against ours: the rail with Search and Shortcuts at its foot
+and the name as the menu were built (The bar, the menus and Credits); version history is the rail's Versions, import is
+Songs' +, help is Keyboard shortcuts. What was missing is built: Duplicate in the name menu before Share link, on the
+Player and the editor, phone and laptop ("… (copy) added to your songs", Undo), one `useDuplicateSong` shared with
+the song's Settings; and / opens Search beside ⌘K. Canvas v1078.
+
 #### Ties into each ending (2026-12-09)
 
 Flat's changelog (Nov 3, 2026): a note held at the end of a repeated passage is tied into each repeat ending, as most

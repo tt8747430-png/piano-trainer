@@ -35,6 +35,7 @@ import {
 } from '@/features/practice'
 import { singleStaff } from '@/shared/lib/notation'
 import { useShareSong, type SongToShare } from '@/features/share-song'
+import { useDuplicateSong } from '@/features/edit-piece'
 import { useSongExport } from '@/features/song-files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
@@ -152,6 +153,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         onSelect: () => shareSong(sharing),
       }
     : undefined
+  const duplicate = useDuplicateSong(piece, title)
   const files = useSongExport(piece)
   const takes = useTakes(useShallow((state) => selectTakesOf(state, piece.id)))
   const levels = controls.has('simplify')
@@ -290,6 +292,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         musicXml={files.musicXml}
         graphics={files.graphics}
         share={share}
+        duplicate={duplicate ?? undefined}
         display={
           isSingleStaff(piece) ? (
             <ClefChoice value={choice.clef} onChange={(clef) => changeSetup({ clef })} />

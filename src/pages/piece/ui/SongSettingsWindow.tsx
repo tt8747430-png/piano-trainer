@@ -8,15 +8,13 @@ import {
   isOwnSongId,
   selectHasVersion,
   usePieces,
-  usePiecesStoreApi,
   type ChartPiece,
   type Piece,
   type PieceId,
 } from '@/entities/piece'
-import { useTakesStoreApi } from '@/entities/take'
 import { selectView } from '@/entities/views'
 import { useOriginalDraft } from '@/features/edit-original'
-import { deleteSong, duplicateSong } from '@/features/edit-piece'
+import { useDuplicateSong } from '@/features/edit-piece'
 import {
   MovePlaces,
   NewFolderPage,
@@ -32,7 +30,6 @@ import {
   DangerGroup,
   DangerRow,
   RowButton,
-  sayUndo,
   SettingsGroup,
   SettingsWindow,
   ThingHead,
@@ -63,18 +60,8 @@ export function SongSettingsWindow({
   const library = useSongActions(piece)
   const [asking, setAsking] = useState(false)
   const toPublish = () => onPage('publish')
-  const piecesStore = usePiecesStoreApi()
   const navigate = useNavigate()
-  const copyable = !isDegreePiece(piece)
-  const takesStore = useTakesStoreApi()
-  const duplicate = () => {
-    if (isDegreePiece(piece)) return
-    const copy = t('settings.copyTitle', { title })
-    const id = duplicateSong(piecesStore, piece, copy)
-    sayUndo(t('settings.duplicated', { title: copy }), () =>
-      deleteSong(piecesStore, takesStore, id),
-    )
-  }
+  const duplicate = useDuplicateSong(piece, title)
   const acts = useLibraryActs()
   const forget = useForgetScreens()
   const trash = (id: PieceId) => {
@@ -157,7 +144,7 @@ export function SongSettingsWindow({
                   onClick={() => onPage('folder')}
                 />
               )}
-              {copyable ? <ActionRow title={t('settings.duplicate')} onClick={duplicate} /> : null}
+              {duplicate ? <ActionRow title={t('settings.duplicate')} onClick={duplicate} /> : null}
               <ActionRow
                 title={t(archived ? 'songs:library.restore' : 'songs:library.archive')}
                 onClick={() =>

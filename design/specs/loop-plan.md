@@ -60,7 +60,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Flat, Nov 13: Audio › Playback: repeats after D.C./D.S. on or off; A4 tuning (440 by default, already built).
 - [x] Flat, Oct 26: the metronome's click in an audio export.
 - [x] Flat, Dec 1: Shift+F10 opens the score's right-click menu at the caret.
-- [ ] Flat, Dec 2: the panels from a left rail with Search at its foot; the title as the File menu (checked against ours).
+- [x] Flat, Dec 2: the panels from a left rail with Search at its foot; the title as the File menu (checked against ours).
 - [ ] Flat, Nov 13: a transposing part read at concert pitch or as written on import.
 - [x] Marks (dynamics, text, tempo changes, fermatas, hairpins…) dragged freely, Shift+drag re-attaches.
 - [ ] Articulations and ornaments on the note dragged freely too (Verovio's `artic` and `trill` offsets)

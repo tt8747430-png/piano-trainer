@@ -131,6 +131,7 @@ export function PlayerLayout({
   musicXml,
   graphics,
   share,
+  duplicate,
   display,
   parts,
   playback,
@@ -176,10 +177,11 @@ export function PlayerLayout({
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
   graphics?: ((format: GraphicsFormat) => void) | undefined
   share?: { readonly onSelect: () => void } | undefined
+  duplicate?: (() => void) | undefined
   display?: ReactNode
   parts?: ReactNode
 }) {
-  const { t } = useTranslation(['player', 'songs', 'settings', 'music', 'common'])
+  const { t } = useTranslation(['player', 'songs', 'settings', 'music', 'common', 'piece'])
   const { practice } = player
   const scoreView = useSettings(selectScoreView)
   const held = useHeldKeys()
@@ -253,6 +255,16 @@ export function PlayerLayout({
               label: t('band.recordings'),
               value: String(recordings.count),
               onSelect: recordings.onSelect,
+            },
+          ]
+        : []),
+      ...(duplicate
+        ? [
+            {
+              key: 'duplicate',
+              group: 'file',
+              label: t('piece:settings.duplicate'),
+              onSelect: duplicate,
             },
           ]
         : []),

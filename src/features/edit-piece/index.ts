@@ -1,4 +1,5 @@
 export { duplicateSong } from './duplicate-song'
+export { useDuplicateSong } from './use-duplicate-song'
 export { deleteSong } from './delete-song'
 export {
   addSong,

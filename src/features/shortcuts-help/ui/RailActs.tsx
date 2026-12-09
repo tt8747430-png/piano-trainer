@@ -19,7 +19,10 @@ export function RailActs({ acts }: { acts: readonly SearchedAct[] }) {
   const [searching, setSearching] = useState(false)
   const mac = useShortcutsPlatform()
   const search = () => setSearching(true)
-  useShortcuts(t('shortcuts.panels'), [{ label: t('rail.search'), combo: SEARCH, run: search }])
+  useShortcuts(t('shortcuts.panels'), [
+    { label: t('rail.search'), combo: SEARCH, run: search },
+    { label: t('rail.search'), combo: { code: 'Slash' }, run: search },
+  ])
   return (
     <>
       <RailButton
