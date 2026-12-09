@@ -189,6 +189,9 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Laissez vibrer tie (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Notes holds
+  Laissez vibrer tie after Cue size, as Dorico's laissez vibrer and Sibelius's tie into nothing.
+
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 

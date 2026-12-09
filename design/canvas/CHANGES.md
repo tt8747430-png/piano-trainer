@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · LV · Notes gains Laissez vibrer tie after Cue size (a tie into nothing), as Dorico's laissez vibrer, Sibelius's tie into nothing and MuseScore's l.v. tie · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1038
+
 - 2026-12-09 · GRACEDETECT · Review your recording gains Detect grace notes (on) after Fill gaps, as Dorico's quantize option: a quick short note just before another is written as its grace note · Recordings, RecordingsLaptop · v1036
 
 - 2026-12-09 · MIDILEARN · Settings › MIDI keyboard gains Commands: Play or stop, Next bar, Previous bar and Undo, each learned from a pedal or pad (Press a pedal or pad, then CC 67), as Dorico's MIDI key commands and MuseScore's MIDI remote control · Settings, SettingsLaptop · v1035

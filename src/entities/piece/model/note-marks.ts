@@ -220,6 +220,7 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'artv') read = once('articSide', 'below')
     else if (word === 'stemv') read = once('stem', 'down')
     else if (word === 'cue') read = once('cue', true)
+    else if (word === 'lvtie') read = once('laissezVibrer', true)
     else if (word === 'qtr^') read = once('quarter', 1)
     else if (word === 'qtrv') read = once('quarter', -1)
     else if (word === 'beam') read = once('beam', 'join')
@@ -260,6 +261,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.head && `${HEAD}${marks.head}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
     marks.cue && 'cue',
+    marks.laissezVibrer && 'lvtie',
     marks.articSide && (marks.articSide === 'above' ? 'art^' : 'artv'),
     marks.tieSide && (marks.tieSide === 'above' ? 'tie^' : 'tiev'),
     marks.octave,

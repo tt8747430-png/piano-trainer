@@ -18,7 +18,8 @@ import {
   canExplode,
   canImplode,
   canScale,
-  cueSized,
+  flaggedAs,
+  type NoteFlag,
   headOf,
   canTie,
   carriesAccidental,
@@ -338,7 +339,8 @@ function NoteBar() {
           {VALUE_GLYPHS[4]}...
         </span>
       </PaletteKey>
-      {onStaff ? <CueKey /> : null}
+      {onStaff ? <FlagKey flag="cue" /> : null}
+      {onStaff ? <FlagKey flag="laissezVibrer" /> : null}
       {onStaff && !toolbar ? <TieKey /> : null}
       <TupletsKey />
       {onStaff ? <GraceKeys /> : null}
@@ -765,22 +767,45 @@ function HeadGlyph({ head }: { head: Notehead | null }) {
   )
 }
 
-function CueKey() {
+const FLAG_LABEL = { cue: 'cueSize', laissezVibrer: 'laissezVibrer' } as const
+
+const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  cue: (
+    <>
+      <ellipse cx="11" cy="17" rx="2.4" ry="1.7" transform="rotate(-20 11 17)" />
+      <rect x="12.6" y="9" width="1.1" height="8" />
+    </>
+  ),
+  laissezVibrer: (
+    <>
+      <path d="M4.1 17.6c-.7-1.7 1-3.8 3.6-4.7s5.2-.4 5.9 1.3-1 3.8-3.6 4.7-5.2.4-5.9-1.3Z" />
+      <rect x="12.75" y="2.5" width="1.1" height="12.7" />
+      <path
+        d="M15.5 18.8c1.6 1.2 3.6 1.2 5.5-.4"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+}
+
+function FlagKey({ flag }: { flag: NoteFlag }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const chosen = useEditorState((state) => spellNotes(state).length > 0)
-  const on = useEditorState(cueSized)
+  const on = useEditorState(flaggedAs(flag))
   return (
     <PaletteKey
-      label={t('cueSize')}
+      label={t(FLAG_LABEL[flag])}
       disabled={!chosen}
       reason={t('reason.chooseNote')}
       pressed={on}
-      onClick={() => actions.dispatch({ type: 'cue' })}
+      onClick={() => actions.dispatch({ type: 'flag', flag })}
     >
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
-        <ellipse cx="11" cy="17" rx="2.4" ry="1.7" transform="rotate(-20 11 17)" />
-        <rect x="12.6" y="9" width="1.1" height="8" />
+        {FLAG_ICON[flag]}
       </svg>
     </PaletteKey>
   )

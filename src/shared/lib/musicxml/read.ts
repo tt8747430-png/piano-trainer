@@ -951,6 +951,7 @@ function readNote(
         case 'tied':
           if (child.attrs.type === 'start') tieStart = true
           if (child.attrs.type === 'stop') tieStop = true
+          if (child.attrs.type === 'let-ring') marks.laissezVibrer = true
           break
         case 'slur':
           if (child.attrs.type === 'start') marks.slurStart = slurSide(child.attrs)

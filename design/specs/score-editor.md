@@ -755,6 +755,15 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Laissez vibrer tie (small) (built 2026-12-09)
+
+**Research.** Dorico's laissez vibrer tie (Edit › Ties; `dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md`
+§4, Dorico's Notes panel), Sibelius's tie into nothing, MuseScore's l.v. tie, MusicXML's `<tied type="let-ring">`.
+**Built.** Notes holds Laissez vibrer tie after Cue size (the Text palette's l.v. stays the written term): the chosen
+notes take a short tie into nothing, half a beat long or to the barline (Verovio's `<lv>`), and ring on for at least
+three seconds; again takes it off. Written and read as MusicXML's let-ring tie. Cue size and it are one toggle
+(`flagNotes`), one key shape.
+
 #### Detect grace notes (small) (built 2026-12-09)
 
 **Research.** Dorico's quantize preference Detect grace notes, on by default

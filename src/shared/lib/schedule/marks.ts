@@ -45,6 +45,7 @@ const OPEN_HAIRPIN = { cresc: 1.25, dim: 0.8 } as const
 const ROLL_STEP = 0.03
 const GRACE = 0.06
 const SHORTEST = 0.06
+const LET_RING = 3
 
 interface MarkTiming {
   readonly key: Key
@@ -80,6 +81,7 @@ export function markedSounds(
   if (has('portato')) duration *= 0.75
   if (has('breath')) duration -= 2 * timing.thirtySecond
   if (has('caesura')) duration /= 2
+  if (marks.laissezVibrer) duration = Math.max(duration, LET_RING)
   const main: NoteSound = {
     ...sound,
     duration: Math.max(SHORTEST, duration),

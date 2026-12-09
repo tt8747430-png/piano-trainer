@@ -663,6 +663,7 @@ class PartWriter {
               orientation: marks?.tieSide && (marks.tieSide === 'above' ? 'over' : 'under'),
             })
           : '',
+        marks?.laissezVibrer && !written.tie ? tag('tied', { type: 'let-ring' }) : '',
         first ? this.slurs(marks, staff, number) : '',
         first && tuplet ? tag('tuplet', { type: tuplet, bracket: 'yes' }) : '',
         first ? this.glissando(marks, staff, number) : '',

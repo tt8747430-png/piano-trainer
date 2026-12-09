@@ -296,6 +296,7 @@ export interface NoteMarks {
   readonly head?: Notehead
   readonly quarter?: QuarterTone
   readonly cue?: true
+  readonly laissezVibrer?: true
 }
 
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {

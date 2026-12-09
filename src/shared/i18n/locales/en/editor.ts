@@ -413,6 +413,7 @@ export const editor = {
   doubleDot: 'Double dotted',
   tripleDot: 'Triple dotted',
   cueSize: 'Cue size',
+  laissezVibrer: 'Laissez vibrer tie',
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',

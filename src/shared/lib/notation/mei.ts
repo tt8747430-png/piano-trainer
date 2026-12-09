@@ -687,6 +687,10 @@ class Writer {
       controls.push(`<breath ${own('breath')} staff="${n}" tstamp="${after}"/>`)
     if (marks.articulations?.includes('caesura'))
       controls.push(`<caesura ${own('caesura')} staff="${n}" tstamp="${after}"/>`)
+    if (marks.laissezVibrer)
+      controls.push(
+        `<lv ${own('lv')} staff="${n}" ${ref} tstamp2="0m+${Math.min(after, this.stamp(tick) + 0.5)}"/>`,
+      )
     if (marks.arpeggio)
       controls.push(
         `<arpeg ${own('arpeggio')} staff="${n}" plist="#${id}"${marks.arpeggio === true ? '' : ` order="${marks.arpeggio}"`}/>`,
