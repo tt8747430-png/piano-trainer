@@ -1001,7 +1001,9 @@ def VIEWPANEL(links=False, inset=True):
                               + SEGC(name + 'Seg', 36, 14, True) + '</div>')
     sheet = (segh('Layout', 'selLayout') +
              f'<div style="display: flex; flex-direction: column; gap: 8px"><h4 style="margin: 0; font-size: 13px; font-weight: 600; color: {SOFT}">On the page</h4><div style="{_CARD}">'
-             f'<sc-for list="{{{{showChips}}}}" as="c" hint-placeholder-count="6">' + SWITCHROW('{{c.name}}', 'c.on', 'c.pick', 'c.track', 'c.knob').replace(f'box-shadow: inset 0 1px 0 {LINE};', 'border-top: {{c.sep}};') + '</sc-for></div></div>')
+             f'<sc-for list="{{{{showChips}}}}" as="c" hint-placeholder-count="6">' + SWITCHROW('{{c.name}}', 'c.on', 'c.pick', 'c.track', 'c.knob').replace(f'box-shadow: inset 0 1px 0 {LINE};', 'border-top: {{c.sep}};') + '</sc-for></div></div>'
+             + f'<sc-if value="{{{{hasHear}}}}" hint-placeholder-val="{{{{false}}}}"><div style="display: flex; flex-direction: column; gap: 8px"><h4 style="margin: 0; font-size: 13px; font-weight: 600; color: {SOFT}">While editing</h4><div style="{_CARD}">'
+             f'<sc-for list="{{{{hearChips}}}}" as="c" hint-placeholder-count="2">' + SWITCHROW('{{c.name}}', 'c.on', 'c.pick', 'c.track', 'c.knob').replace(f'box-shadow: inset 0 1px 0 {LINE};', 'border-top: {{c.sep}};') + '</sc-for></div></div></sc-if>')
     dia = f'<div style="{_CARD}">' + SWITCHROW('Beat strip', 'dStripSw.on', 'dStripSw.flip', 'dStripSw.track', 'dStripSw.knob', False) + SWITCHROW('Lyrics line', 'dLineSw.on', 'dLineSw.flip', 'dLineSw.track', 'dLineSw.knob') + '</div>'
     grid = segh('Bars per row', 'selPerRow')
     lyr = (segh('Text size', 'selText') + f'<div style="{_CARD}">' + SWITCHROW('Chord diagrams', 'lSumSw.on', 'lSumSw.flip', 'lSumSw.track', 'lSumSw.knob', False)

@@ -17,6 +17,7 @@ export const player = {
     title: 'Views',
     options: '{{view}} options',
     onThePage: 'On the page',
+    whileEditing: 'While editing',
     backToPlayhead: 'Back to the music',
     pick: 'Pick your view',
     done: 'Done',

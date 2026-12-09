@@ -155,6 +155,8 @@ export interface ScoreViewSettings {
   readonly textSize: TextSize
   readonly annotations: boolean
   readonly outOfRange: boolean
+  readonly hearNotes: boolean
+  readonly hearChord: boolean
   readonly keys: boolean
   readonly hands: boolean
   readonly angle: CameraAngle
@@ -174,6 +176,8 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   textSize: 'medium',
   annotations: true,
   outOfRange: true,
+  hearNotes: true,
+  hearChord: false,
   keys: true,
   hands: true,
   angle: 'seat',

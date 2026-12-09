@@ -711,6 +711,14 @@ voices, Flute, Clarinet, Guitar, Violin, Viola, Cello); a staff that is not a kn
 View's On the page gains Notes out of range, on at first, in the editor alone (`scoreView.outOfRange`, Settings 67):
 the Player and every print show the notes in ink.
 
+#### Auditioning while editing (small) (built 2026-12-09)
+
+**Research.** Dorico's Preferences › Note Input and Editing › Auditioning: play notes during note input and selection
+(on) and audition the whole chord when one note is selected (off) (`PIANO_TRAINER_VS_DORICO.md`, Auditioning rows).
+**Built.** View gains While editing under On the page, in the editor alone: Play notes while editing (on) sounds each
+note written, moved or chosen; Play the whole chord (off) sounds every note of the chord when one of its notes is
+chosen (`scoreView.hearNotes`, `scoreView.hearChord`, Settings 69).
+
 #### Retrospective record (medium) (built 2026-12-09)
 
 **Research.** Dorico's Play › Retrospective Record (`Play.RetrospectiveRecord`, Ctrl+Alt+R) "recalls what you just

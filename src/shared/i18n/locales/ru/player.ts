@@ -19,6 +19,7 @@ export const player: LocaleResources['player'] = {
     title: 'Виды',
     options: 'Параметры: {{view}}',
     onThePage: 'На странице',
+    whileEditing: 'При правке',
     backToPlayhead: 'К месту игры',
     pick: 'Выберите вид',
     done: 'Готово',

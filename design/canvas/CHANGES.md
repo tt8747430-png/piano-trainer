@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · HEARING · the editor's View gains While editing: Play notes while editing (on) and Play the whole chord (off), as Dorico's auditioning preferences · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1023
+
 - 2026-12-09 · STAFFNAMES · Layout gains Staff names after Hide empty staves: First system Full, Later systems Short, as Dorico's staff labels · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1022
 
 - 2026-12-09 · RETRO · MIDI keyboard gains Retrospective record (the history clock, ⌘⌥R) under Record, as Dorico's Play › Retrospective Record · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1021

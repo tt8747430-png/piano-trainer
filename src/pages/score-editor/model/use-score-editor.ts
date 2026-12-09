@@ -171,11 +171,12 @@ export function useScoreEditor(
     (action: EditorAction) => {
       const before = store.getState()
       store.dispatch(action)
-      if (hearing.current.playing) return
-      const keys = heardEdit(action, before, store.getState())
+      const { hearNotes, hearChord } = settings.getState().scoreView
+      if (hearing.current.playing || !hearNotes) return
+      const keys = heardEdit(action, before, store.getState(), hearChord)
       if (keys.length > 0) sound(chordSounds(keys, { arpeggio: false }))
     },
-    [store, sound],
+    [store, sound, settings],
   )
   const play = useCallback(
     (key: Midi) => {

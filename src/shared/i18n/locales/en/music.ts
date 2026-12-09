@@ -273,6 +273,8 @@ export const music = {
       noteNames: 'Note names',
       annotations: 'Your annotations',
       outOfRange: 'Notes out of range',
+      hearNotes: 'Play notes while editing',
+      hearChord: 'Play the whole chord',
     },
     lastStaff: 'The last staff in sight stays',
   },
