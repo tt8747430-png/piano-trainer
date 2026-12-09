@@ -103,7 +103,8 @@ export function useScoreEditor(
   useEffect(
     () =>
       store.subscribe(({ mode }, was) => {
-        if (mode !== was.mode && mode !== 'chord') setEditorMode(settings, mode)
+        if (mode !== was.mode && (mode === 'replace' || mode === 'insert'))
+          setEditorMode(settings, mode)
       }),
     [store, settings],
   )

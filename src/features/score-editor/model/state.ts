@@ -53,8 +53,13 @@ export interface Struck {
   readonly written: boolean
 }
 
-export type EditMode = 'replace' | 'insert' | 'chord'
-export const EDIT_MODES = ['replace', 'insert', 'chord'] as const satisfies readonly EditMode[]
+export type EditMode = 'replace' | 'insert' | 'chord' | 'pitches'
+export const EDIT_MODES = [
+  'replace',
+  'insert',
+  'chord',
+  'pitches',
+] as const satisfies readonly EditMode[]
 
 export const nextMode = (mode: EditMode): EditMode =>
   EDIT_MODES[(EDIT_MODES.indexOf(mode) + 1) % EDIT_MODES.length] ?? 'replace'

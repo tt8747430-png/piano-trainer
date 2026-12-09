@@ -161,6 +161,19 @@ function ModeIcon({ mode }: { mode: EditMode }) {
           <Head cx={14} cy={15} />
           <rect x="17.4" y="3" width="1.4" height="12" />
         </>
+      ) : mode === 'pitches' ? (
+        <>
+          <Head cx={8} cy={15} />
+          <rect x="11.4" y="3" width="1.4" height="12" />
+          <path
+            d="M18 5v14m-2.5-11.5L18 5l2.5 2.5m-5 9L18 19l2.5-2.5"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </>
       ) : (
         <>
           <Head cx={7} cy={15} />

@@ -148,6 +148,27 @@ export function writeRest(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick)
 export const notesAt = (draft: Draft, layer: NoteLayer, at: Tick): DraftNote[] =>
   notesOf(draft, layer).filter((n) => n.startTick === at)
 
+export function repitchNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  from: Tick,
+  keys: readonly Midi[],
+): (Written & { readonly at: Tick }) | null {
+  const notes = notesOf(draft, layer)
+  const at = notesAt(draft, layer, from).length > 0 ? from : startNear(notes, from, 1)
+  const first = at === null ? undefined : notesAt(draft, layer, at)[0]
+  if (at === null || !first) return null
+  const { finger: _finger, courtesy: _courtesy, ...kept } = first
+  const played = isHandLayer(layer) ? [...new Set(keys)] : [Math.max(...keys)].map(midi)
+  const written = played.map((key) => ({ ...kept, ...spelledIn(draft, key, at) }))
+  const others = notes.filter((n) => n.startTick !== at)
+  return {
+    draft: withNotes(draft, layer, [...others, ...written]),
+    end: startNear(others, at, 1) ?? at + first.durationTicks,
+    at,
+  }
+}
+
 export function addToChord(
   draft: Draft,
   layer: NoteLayer,

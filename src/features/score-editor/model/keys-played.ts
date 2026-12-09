@@ -2,7 +2,7 @@ import { nameChords, readChordSymbol, type Chord, type Midi } from '@/shared/lib
 import { stepOf } from './caret-moves'
 import { setChord } from './chords'
 import { commit } from './history'
-import { addToChord, insertNotes, writeNotes } from './notes'
+import { addToChord, insertNotes, repitchNotes, writeNotes } from './notes'
 import type { EditorState, Struck } from './state'
 import { barAt } from './timeline'
 
@@ -54,6 +54,14 @@ export function keyPlayed(state: EditorState, key: Midi, time: number): EditorSt
       { struck: { ...struck, keys: [...struck.keys, key] } },
       true,
     )
+  }
+  if (state.mode === 'pitches') {
+    const result = repitchNotes(draft, layer, caret, [key])
+    if (!result) return { ...state, struck: null }
+    return commit(state, result.draft, {
+      caret: result.end,
+      struck: { at: result.at, time, keys: [key], layer, written: true },
+    })
   }
   const write = state.mode === 'insert' ? insertNotes : writeNotes
   const result = write(draft, layer, caret, [key], ticks)

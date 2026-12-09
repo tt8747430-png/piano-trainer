@@ -290,7 +290,7 @@ export const settings = {
       title: 'Edit a score',
       open: 'Edit opens the score editor at the current bar; Practise returns to the Player.',
       modes:
-        'Replace overwrites the note at the caret, Insert shifts the following notes, Chord adds a note to the chord there.',
+        'Replace overwrites the note at the caret, Insert shifts the following notes, Chord adds a note to the chord there, and Re-input pitches gives the notes there the keys played, keeping their rhythm.',
       palette:
         'The palette holds note values, articulations, clefs, key and time signatures and barlines. The ⓘ beside a section explains it.',
       transpose:

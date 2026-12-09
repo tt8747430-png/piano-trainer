@@ -246,12 +246,29 @@ describe('the editor', () => {
     expect(state.caret).toBe(0)
   })
 
-  it('cycles the modes round, Replace, Insert, Chord, as I does (ADR 0114)', () => {
+  it('cycles the modes round, Replace, Insert, Chord, Re-input pitches, as I does (ADR 0114)', () => {
     const once = run(start(), { type: 'mode' })
     expect(once.mode).toBe('insert')
     expect(run(once, { type: 'mode' }).mode).toBe('chord')
-    expect(run(once, { type: 'mode' }, { type: 'mode' }).mode).toBe('replace')
+    expect(run(once, { type: 'mode' }, { type: 'mode' }).mode).toBe('pitches')
+    expect(run(once, { type: 'mode' }, { type: 'mode' }, { type: 'mode' }).mode).toBe('replace')
     expect(run(once, { type: 'mode', mode: 'replace' }).mode).toBe('replace')
+  })
+
+  it('in Re-input pitches gives the notes at the caret the keys played, keeping their rhythm', () => {
+    const four = run(start(), key(60, 0), key(62, 500), key(64, 1000), key(65, 1500))
+    const before = four.draft.staves[0]?.notes.map((n) => [n.startTick, n.durationTicks])
+    const again = run(
+      four,
+      { type: 'place', tick: 0, layer: 'staff0' },
+      { type: 'mode', mode: 'pitches' },
+      key(67, 2000),
+      key(69, 2500),
+    )
+    const notes = again.draft.staves[0]?.notes ?? []
+    expect(notes.map((n) => n.midi)).toEqual([67, 69, 64, 65])
+    expect(notes.map((n) => [n.startTick, n.durationTicks])).toEqual(before)
+    expect(again.caret).toBe(notes[2]?.startTick)
   })
 
   it('in Insert mode writes at the caret and pushes the staff’s later notes right, bars added at the end to hold them', () => {
