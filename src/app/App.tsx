@@ -1,4 +1,5 @@
 import { RouterProvider } from '@tanstack/react-router'
+import { Analytics } from '@vercel/analytics/react'
 import { ChordSheetsStoreProvider } from '@/entities/chord-sheet'
 import { DiagramInversionsStoreProvider } from '@/entities/diagram-inversion'
 import { LibraryStoreProvider } from '@/entities/library'
@@ -71,6 +72,7 @@ export function App({
 }) {
   return (
     <ErrorReportsProvider reporter={errors}>
+      <Analytics />
       <ErrorListener />
       <AccountProvider auth={auth} sync={sync}>
         <ProfileProvider port={profile}>
