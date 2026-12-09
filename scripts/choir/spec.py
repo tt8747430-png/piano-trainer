@@ -60,6 +60,11 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
     words-by-time                      a part whose notes each fall on another voice's note takes that voice's words
                                        by moment, not in order; a note that spans the rest of a word sings it
                                        ("de-a", men's "Îngeri mii", bar 3)
+    part-words: Alto 15 Tenor          bars where a part sings another voice's words at its notes' moments, where
+                                       it moves with that voice and would take another's (song 28: the altos with
+                                       the men's "Sa-tan cu-rând", not the sopranos' "rând va fi")
+    both-stems: 8                      bars of a song put together from one-voice files where a unison keeps both
+                                       voices' stems on its one head, as printed (song 28); elsewhere the lower is hidden
     unison-stems                       a `u:` prints as the staff-mate's note on one head with both stems, as the
                                        sheet prints a shared note (owner, 2026-12-09); it takes no syllable
     verse-slurs                        a slur both voices of a staff share, under which the staff-mate's own words
@@ -335,6 +340,15 @@ def read(song_dir):
             spec['bar_number_style'] = (size, {'upright': '0', 'italic': '2'}[slant])
         elif key == 'texts-font':
             spec['texts_font'] = value.strip()
+        elif key == 'part-words':
+            # `Alto 15 Tenor, Alto 20-21 Bass`: in those bars the part sings that voice's words
+            for item in value.split(','):
+                who, bars, whose = item.split()
+                lo, _, hi = bars.partition('-')
+                spec.setdefault('part_words', {}).setdefault(who, []).append(
+                    (set(range(int(lo), int(hi or lo) + 1)), whose))
+        elif key == 'both-stems':
+            spec['both_stems'] = tuple(value.replace(',', ' ').split())
         elif key == 'texts-size':
             spec['texts_size'] = value.strip()
         elif key == 'numbers-font':

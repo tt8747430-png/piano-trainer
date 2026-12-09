@@ -1126,3 +1126,14 @@ by hand.
   - an accent over the sopranos' first chord of bar 27: `marks: 27 accent/Soprano` (`accent` placed as `tenuto`);
   - "Moderato religioso" and "dolce" in Arial at the sheet's size: `texts-font: Arial`, `texts-size: 14` (a new key;
     measure a text's width against the system's, ours and the sheet's).
+- **Song 28's second pass: one stem where the sheet prints two, the refrain on its line, a part's borrowed words.**
+  - bar 8's three A's are the tenors' and basses' in unison, printed on one head with both stems and the tenors'
+    courtesy natural; assembled from one-voice files, the lower voice was hidden. `both-stems: 8` keeps both stems in
+    that bar, and the tenors' bar is written in with `A3:8!`;
+  - the refrain's start ("Ie-ho-va Ni-si! A-le-lu-ia şi Dum-ne", bars 8-10) stands on verse 3's line, as printed,
+    and verse 1 resumes at "zeu" (bar 11);
+  - the men's own words stand between the staves (`[Tenor above italic]`); their last "veci;" holds three eighths
+    with no slur and no line (`veci;| _ _ _`, `unslurred: 20`); cedillas, and no page number (`no-page-numbers`);
+  - the Alto part sang "Sa-tan cu" with the men and then the sopranos' "va fi le", losing "rând" under a slur: its run
+    from bar 15 to the end fits the sopranos' words, so it took them. `part-words: Alto 15 Tenor` gives it the men's
+    words in bar 15, where it moves with them.

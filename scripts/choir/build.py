@@ -289,7 +289,7 @@ def split(s, done, work, n, second):
         s['imported'] = True
     else:
         x = os.path.join(work, f'{n:03d}-closed.musicxml')
-        closed = compose.closed(out, s['kind'])
+        closed = compose.closed(out, s['kind'], s['spec'].get('both_stems', ()))
         choir = [p for p in info if p not in solo_info]
         s['info'] = compose.closed_info(choir)
         if solo_info:

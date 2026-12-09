@@ -28,7 +28,7 @@ def single_part(out, i):
     return one
 
 
-def closed(out, kind):
+def closed(out, kind, both_stems=()):
     """Two staves from the four parts, as a choir's score is printed: the upper voice of each pair on voice 1, the
     lower on voice 2, the words under the upper, each staff in its lower voice's clef (the men of a mixed choir in the
     bass clef, the tenors of a men's choir in the tenor clef)."""
@@ -65,14 +65,17 @@ def closed(out, kind):
                     mu.append(el)
         sc.remove(low)
     for part in sc.findall('part'):
-        hide_unisons(part)
+        hide_unisons(part, both_stems)
     return sc
 
 
-def hide_unisons(part):
+def hide_unisons(part, both_stems=()):
     """Where a staff's two voices sing one note together (the same pitch, start and length), the lower is hidden:
     the sheet prints one notehead (song 44's unisons, `u:` where a voice is written in); its part keeps the note."""
     for m in part.findall('measure'):
+        if m.get('number') in both_stems:
+            # `both-stems:` the sheet prints the shared head with both voices' stems in this bar (song 28, bar 8)
+            continue
         t, at = 0, {}
         for el in m:
             if el.tag == 'backup':

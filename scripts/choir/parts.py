@@ -18,7 +18,7 @@ import xml.etree.ElementTree as ET
 from fractions import Fraction
 
 import spec
-from common import hide, main_name, read_mscz, staves, xml_bytes
+from common import ORDER, hide, main_name, read_mscz, staves, xml_bytes
 from engrave import bar_numbers, beamed_from, sung_bars, triplets_flagged, unbeam
 from slurs import add_slur, copy_slurs, one_slur_each, plain_slurs, slur_pairs, staff_events, tied_on
 
@@ -82,7 +82,7 @@ def join_syllables(ly, t, later):
             ET.SubElement(ly, 'ticks_f').text = str(u + Fraction(f.text) - t)
 
 
-def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_slurs=False):
+def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_slurs=False, borrow=None):
     """Rewrites a part's words from the main score; returns the chords given another voice's syllables. Staves in
     `apart` (a solo staff, for a choir voice's part) lend it no words: a choir voice never sings the soloist's."""
     voices = {}
@@ -145,6 +145,25 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
     if run:
         runs.append(run)
     take, take_from, joined = {}, {}, {}
+    if borrow:
+        # `part-words:` bars where the part sings a named voice's words at its own notes' moments, where the runs
+        # would take another's (song 28, bar 15: the altos with the men's "Sa-tan cu-rând", not the sopranos')
+        kept = []
+        for run in runs:
+            piece = []
+            for el, t, k in run:
+                if k in borrow and borrow[k] in voices:
+                    src = next((e for e, u, kk in voices[borrow[k]] if u == t), None)
+                    if src is not None and src.find('Lyrics') is not None:
+                        take[t], take_from[t] = src, borrow[k]
+                    if piece:
+                        kept.append(piece)
+                    piece = []
+                else:
+                    piece.append((el, t, k))
+            if piece:
+                kept.append(piece)
+        runs = kept
     bars_of = {o: {t: k for el, t, k in ev} for o, ev in voices.items()}
 
     def bar_of(o, t):
@@ -625,10 +644,14 @@ def apply(files, spec):
                       and not any(a <= sl[1] and sl[0] <= b for a, b, d in mine)]
             copy_slurs(part, mine + shared)
         # the solo staff is the score's last until compose.solo_on_top moves it
-        copied = part_words(main, part, track, {len(main) - 1} if spec.get('solo') else (),
-                            spec.get('words_by_time', False), spec.get('verse_slurs', False))
-        # bars the sheet prints no words for this voice: whatever another voice sings there is not its
         nums = bar_numbers(main[0].findall('Measure'), spec.get('count_pickup'))
+        borrow = {}
+        for bars, name in spec.get('part_words', {}).get(score.findtext('name') or '', []):
+            names = next(ns for ns in ORDER.values() if name in ns)
+            borrow.update({k: names.index(name) // 2 * 4 + names.index(name) % 2 for k, n in enumerate(nums) if n in bars})
+        copied = part_words(main, part, track, {len(main) - 1} if spec.get('solo') else (),
+                            spec.get('words_by_time', False), spec.get('verse_slurs', False), borrow)
+        # bars the sheet prints no words for this voice: whatever another voice sings there is not its
         silent = spec.get('wordless', {}).get(score.findtext('name') or '', set())
         wordless = {k for k, n in enumerate(nums) if n in silent}
         for k, m in enumerate(part.findall('Measure')):
