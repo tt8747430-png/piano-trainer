@@ -641,6 +641,15 @@ the chord-symbol row too, so the chord tools are reachable there by touch; its n
 ⇧Space listens from the caret at half the song's tempo (the Listen speed shows it, 50 for a song at 100), and stops
 when pressed again. Both are in the Player's shortcuts list.
 
+#### Half mute (low) (built 2026-12-09)
+
+**Research.** Sibelius's mixer mutes a staff in two steps, half muted then muted (Reference p.614, p.621;
+`TAKEAWAYS.md` 4), so a learner can play along with a part kept quietly in the ear.
+**Built.** A part's Mute in Audio cycles Half mute, Mute, then sound again: half muted it plays at half its level, the
+button sand with the one-wave speaker (aria-pressed mixed), its name saying what the next press does (Half mute Upper
+staff, Mute Upper staff, Unmute Upper staff). The Player's address keeps it (`staves=uhs1`), as it keeps a muted part.
+The canvas draws the same cycle in Audio and the Volume popover.
+
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).

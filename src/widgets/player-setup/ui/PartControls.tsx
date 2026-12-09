@@ -17,7 +17,7 @@ export function PartToggle({
   children,
 }: {
   label: string
-  on: boolean
+  on: boolean | 'mixed'
   onPress: () => void
   children: ReactNode
 }) {
@@ -30,7 +30,11 @@ export function PartToggle({
       onClick={onPress}
       className={cn(
         'grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill',
-        on ? 'bg-foreground text-background' : 'text-foreground hover:bg-muted',
+        on === 'mixed'
+          ? 'bg-chosen text-foreground'
+          : on
+            ? 'bg-foreground text-background'
+            : 'text-foreground hover:bg-muted',
       )}
     >
       {children}

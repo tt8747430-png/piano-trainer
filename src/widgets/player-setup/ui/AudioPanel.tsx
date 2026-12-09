@@ -1,4 +1,4 @@
-import { AudioWaveform, Volume2, VolumeX } from 'lucide-react'
+import { AudioWaveform, Volume1, Volume2, VolumeX } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,11 +6,12 @@ import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settin
 import { useFold } from '@/features/fold-section'
 import {
   isSolo,
-  trackOf,
+  soundOf,
+  withNextSound,
   withSolo,
-  withTrack,
   type PlayerStaves,
   type TrackId,
+  type TrackSound,
 } from '@/features/practice'
 import { setSound, setStaffVolume } from '@/features/set-preference'
 import { ROOMS } from '@/shared/api/audio'
@@ -43,6 +44,34 @@ function AudioSection({
   )
 }
 
+const MUTE_LABEL: Readonly<Record<TrackSound, 'audio.halfMute' | 'audio.mute' | 'audio.unmute'>> = {
+  full: 'audio.halfMute',
+  half: 'audio.mute',
+  muted: 'audio.unmute',
+}
+
+function MuteToggle({
+  part,
+  sound,
+  onPress,
+}: {
+  part: string
+  sound: TrackSound
+  onPress: () => void
+}) {
+  const { t } = useTranslation('player')
+  const Icon = sound === 'half' ? Volume1 : VolumeX
+  return (
+    <PartToggle
+      label={t(MUTE_LABEL[sound], { part })}
+      on={sound === 'half' ? 'mixed' : sound === 'muted'}
+      onPress={onPress}
+    >
+      <Icon aria-hidden className="size-5" />
+    </PartToggle>
+  )
+}
+
 export function AudioPanel({
   tracks,
   staves,
@@ -63,7 +92,6 @@ export function AudioPanel({
     id === 'recording'
       ? setSound(settings, { recording: percent })
       : setStaffVolume(settings, id, percent)
-  const plays = (id: TrackId) => trackOf(staves, id).play
   const ids = tracks.map((track) => track.id)
   const soloed = (id: TrackId) => tracks.length > 1 && isSolo(staves, [id], ids)
   const solo = (id: TrackId) => onStaves(withSolo(staves, [id], ids))
@@ -104,13 +132,11 @@ export function AudioPanel({
               >
                 <SoloIcon aria-hidden className="size-5" strokeWidth={1.8} />
               </PartToggle>
-              <PartToggle
-                label={t('audio.mute', { part: track.label })}
-                on={!plays(track.id)}
-                onPress={() => onStaves(withTrack(staves, track.id, { play: !plays(track.id) }))}
-              >
-                <VolumeX aria-hidden className="size-5" />
-              </PartToggle>
+              <MuteToggle
+                part={track.label}
+                sound={soundOf(staves, track.id)}
+                onPress={() => onStaves(withNextSound(staves, track.id))}
+              />
             </div>
             <VolumeSlider
               bare

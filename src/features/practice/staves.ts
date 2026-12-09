@@ -6,7 +6,12 @@ export type TrackId = StaffId | 'recording'
 export interface TrackChoice {
   readonly play: boolean
   readonly show: boolean
+  readonly half?: true
 }
+
+export type TrackSound = 'full' | 'half' | 'muted'
+
+export const HALF_GAIN = 0.5
 
 export type PlayerStaves = Readonly<Partial<Record<TrackId, TrackChoice>>>
 
@@ -18,14 +23,39 @@ const changedTracks = (staves: PlayerStaves): TrackId[] => Object.keys(staves).f
 
 export const trackOf = (staves: PlayerStaves, id: TrackId): TrackChoice => staves[id] ?? ALL_ON
 
+const kept = (staves: PlayerStaves, id: TrackId, choice: TrackChoice): PlayerStaves => {
+  const { [id]: _left, ...others } = staves
+  return choice.play && choice.show && !choice.half ? others : { ...others, [id]: choice }
+}
+
 export function withTrack(
   staves: PlayerStaves,
   id: TrackId,
   change: Partial<TrackChoice>,
 ): PlayerStaves {
-  const next = { ...trackOf(staves, id), ...change }
-  const { [id]: _left, ...others } = staves
-  return next.play && next.show ? others : { ...others, [id]: next }
+  const { half, ...rest } = { ...trackOf(staves, id), ...change }
+  return kept(staves, id, half && rest.play ? { ...rest, half } : rest)
+}
+
+export const soundOf = (staves: PlayerStaves, id: TrackId): TrackSound => {
+  const track = trackOf(staves, id)
+  return !track.play ? 'muted' : track.half ? 'half' : 'full'
+}
+
+const NEXT_SOUND: Readonly<Record<TrackSound, TrackSound>> = {
+  full: 'half',
+  half: 'muted',
+  muted: 'full',
+}
+
+export function withNextSound(staves: PlayerStaves, id: TrackId): PlayerStaves {
+  const next = NEXT_SOUND[soundOf(staves, id)]
+  const { show } = trackOf(staves, id)
+  return kept(
+    staves,
+    id,
+    next === 'half' ? { play: true, show, half: true } : { play: next === 'full', show },
+  )
 }
 
 const CODES: Readonly<Record<'treble' | 'bass' | 'recording', string>> = {
@@ -33,7 +63,7 @@ const CODES: Readonly<Record<'treble' | 'bass' | 'recording', string>> = {
   bass: 'l',
   recording: 'r',
 }
-const TOKEN = /^(u|l|r|t\d+)([01])s([01])$/
+const TOKEN = /^(u|l|r|t\d+)([01h])s([01])$/
 
 const idOf = (code: string): TrackId =>
   code === 'u'
@@ -61,7 +91,10 @@ export function readStaves(param: string | undefined): PlayerStaves {
   return Object.fromEntries(
     tokens(param).map((token) => {
       const [, code = '', play, show] = TOKEN.exec(token) ?? []
-      return [idOf(code), { play: play === '1', show: show === '1' }]
+      return [
+        idOf(code),
+        { play: play !== '0', show: show === '1', ...(play === 'h' ? { half: true } : {}) },
+      ]
     }),
   )
 }
@@ -70,8 +103,8 @@ export function stavesParam(staves: PlayerStaves): string | undefined {
   const written = changedTracks(staves)
     .sort((a, b) => rank(a) - rank(b))
     .map((id) => {
-      const { play, show } = trackOf(staves, id)
-      return `${codeOf(id)}${play ? 1 : 0}s${show ? 1 : 0}`
+      const { play, show, half } = trackOf(staves, id)
+      return `${codeOf(id)}${half ? 'h' : play ? 1 : 0}s${show ? 1 : 0}`
     })
   return written.length > 0 ? written.join(',') : undefined
 }

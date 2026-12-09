@@ -19,6 +19,7 @@ import {
   readLoop,
   waitsForNotes,
   usePractice,
+  HALF_GAIN,
   type BarRange,
   type Mix,
   type PlayerStaves,
@@ -121,7 +122,7 @@ export function usePracticePlayer(
       ),
       ...Object.fromEntries(
         Object.entries(staves).flatMap(([track, choice]) =>
-          choice?.play === false ? [[track, 0]] : [],
+          choice?.play === false ? [[track, 0]] : choice?.half ? [[track, HALF_GAIN]] : [],
         ),
       ),
       recording: volumeGain(sound.recording),

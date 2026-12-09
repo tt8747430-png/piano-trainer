@@ -348,6 +348,8 @@ export const player = {
     master: 'Master volume',
     solo: 'Solo {{part}}',
     mute: 'Mute {{part}}',
+    halfMute: 'Half mute {{part}}',
+    unmute: 'Unmute {{part}}',
     level: '{{part}} volume',
   },
   rail: {
