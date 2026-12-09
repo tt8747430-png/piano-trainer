@@ -44,7 +44,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
-- 2026-12-09 · INLINETITLE · the printed title and each credit take the caret where they print: a click types in place, ringed in the selection's sky; Enter or Esc ends; Credits stays in the menu, as Flat's and Sibelius's text typed on the page · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
+- 2026-12-09 · INLINETITLE · the printed title and each credit take the caret where they print: a click types in place, ringed in the selection's sky; Enter or Esc ends; Credits stays in the menu, as Flat's and Sibelius's text typed on the page · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1069
 
 - 2026-12-09 · CONTEXTMENU44 · the score's right-click menus take the kit's menu rows, 44 high at 16, so the board's menu is the app's one shape · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1068
 

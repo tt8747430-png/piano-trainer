@@ -192,7 +192,7 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
 
 One home for each thing; only what applies shown, hidden not greyed; the palette and its menus as Flat's, every section
 in one scroll; the piano from the editor's bar on a phone; professional terms; laptop a docked side panel, phone a
-bottom sheet that shrinks the score; everything printed is edited on the score (the title opens Title and credits, the
+bottom sheet that shrinks the score; everything printed is edited on the score (the title and credits are typed where they print, the
 printed time and key signatures open their categories); the gear holds only what the score does not print.
 
 - The editor's draft of a built-in song (canvas 135, ADR 0116, from "no roles, no edit mode for the pages"): an editor opens it from the song's ··· Edit the original. Under the bar, a Publishing pill and the save state (Saved · not published, Saving…, Offline: not saved yet, Not saved). Publishing holds Publish… (asks, as it reaches every learner), Versions (each published one, Restore asks) and Discard changes (asks; cannot be undone). Opening, opening offline, can't open and not an editor are full-screen states.
@@ -754,6 +754,17 @@ barline. Repeated bars match without their words, so a verse's bars repeat as a 
 note keys. A breve longer than its bar is tied across the barlines as any long value; a triple-dotted value is seven
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
+
+#### The title and credits typed in place (built 2026-12-09)
+
+**Research.** Flat's title and credits edited on the page (`FLAT_SETTINGS_TOOLS_FLOWS.md`, the tutorial "You can
+click on all existing elements to edit them"); Sibelius's text typed on the score (`sibelius/score-editing/
+TEXT_AND_CHORD_SYMBOLS.md`); MuseScore's double-click into a title frame. Owner, 2026-12-09: "is the text itself
+editable inline and also everything should be editable directly also on the score sheet".
+**Built.** On the page (laptop Page and the phone's page) the title, the subtitle and each credit's names take the
+caret where they print (`InlineText`, the shared part): hover tints them, focus rings them in the selection's sky,
+Enter writes, Esc puts the text back, Undo steps it back; "Words and music:" writes both names. The label before a
+name stays printed. The menu's Credits page keeps every field (arranger, copyright). Panorama prints no title.
 
 #### Right-click menus (built 2026-12-09)
 

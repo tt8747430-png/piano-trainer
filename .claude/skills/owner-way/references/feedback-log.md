@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **The title and credits typed in place (2026-12-09, owner: "is the text itself editable inline"):** a click on the
+  printed title, subtitle or a credit's names types there, Enter writes and Esc restores, as Flat and Sibelius; the
+  Credits page stays in the menu.
 - **Right-click menus (2026-12-09, owner: "what about the right click menus also"):** a right-click on a note or mark
   opens Cut, Copy, Paste, the pitch acts, Tie, Voice 2, Flip, Hide and Delete at the pointer; on blank paper Paste,
   Chord symbol, Lyrics, Dynamic, Text, Rehearsal mark, the bar acts and the repeats, as Sibelius's Item and Create

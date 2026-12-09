@@ -178,11 +178,17 @@ export { PageCanvas } from './PageCanvas'
 export { SheetPage } from './SheetPage'
 export { PHONE_PAGE_INSET, PHONE_PAGE_MOST, PhoneScorePage } from './PhoneScorePage'
 export { LINES_HEAD, SheetTitle, type TitlePlace } from './SheetTitle'
-export { PageCredits, SheetCredits } from './SheetCredits'
+export { PageCredits, SheetCredits, type CreditEdit } from './SheetCredits'
 export { PageTextStyle, usePageText } from './page-text'
 export { OctaveShift, useOctaveShift } from './octave-shift'
 export { NoteSpelling, useNoteSpelling } from './note-spelling'
-export { useCreditLine, useCreditSidesOf, type CreditSides } from './use-credit-line'
+export {
+  useCreditLine,
+  useCreditSidesOf,
+  type CreditField,
+  type CreditSides,
+} from './use-credit-line'
+export { InlineText } from './InlineText'
 export { hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
 export { useCanvasReveal } from './canvas-reveal'
 export { useSameWhileEqual } from './use-same-while-equal'
