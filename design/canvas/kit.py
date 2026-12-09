@@ -287,6 +287,7 @@ def ROWMENU(cond, label, items, posvar='menuPos', w=240, close='closeSheet'):
         st = f'width: 100%; height: 44px; box-sizing: border-box; border: 0; border-radius: 10px; background: transparent; padding: 0 12px; display: flex; align-items: center; color: {col}; font: inherit; font-size: 16px; text-align: left; text-decoration: none'
         out.append(f'<a role="menuitem" href="{t[3]}" style="{st}">{l}</a>' if kind == 'link' else f'<button type="button" role="menuitem" onClick="{{{{{t[2]}}}}}" style="{st}">{l}</button>')
     return MENUSHELL(cond, label, ''.join(out), posvar, w, close)
+SELMENU = lambda: ROWMENU('selOn', 'Select', [('action', 'All of the staff', 'selAll'), ('action', 'More', 'selMore'), ('sep', ''), ('action', 'Top note', 'selTop'), ('action', 'Bottom note', 'selBottom')], 'selPos', 220)
 def MENUSHELL(cond, label, body, posvar='menuPos', w=240, close='closeSheet'):
     return (f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{{close}}}}}" style="position: absolute; inset: 0; z-index: 60"></div>'
             f'<div role="menu" aria-label="{label}" style="position: absolute; {{{{{posvar}}}}}; z-index: 61; width: {w}px; box-sizing: border-box; padding: 6px; border-radius: 16px; {GLASSFX}; display: flex; flex-direction: column; transform-origin: top right">{body}</div></sc-if>')
@@ -1042,6 +1043,7 @@ def ACCPANEL():
             + '<sc-if value="{{fAccOn}}" hint-placeholder-val="{{true}}"><div style="display: flex; flex-direction: column; gap: 8px">' + body + '</div></sc-if></section></sc-if>')
 
 DELI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"></path><path d="m17 9-6 6M11 9l6 6"></path></svg>'
+SELI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M5 3a2 2 0 0 0-2 2M19 3a2 2 0 0 1 2 2M5 21a2 2 0 0 1-2-2M9 3h1M9 21h1M14 3h1M3 9v1M21 9v1M3 14v1"></path><path d="m12 12 4 10 1.7-5.3L23 15l-11-3Z"></path></svg>'
 COPYI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>'
 CUTI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"></path></svg>'
 PASTEI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>'
@@ -1054,6 +1056,9 @@ ACTS_P = (DISABLED_CSS + f'<div role="toolbar" aria-label="Edit" style="flex: no
 TSEP = f'<span aria-hidden="true" style="flex: none; width: 1px; height: 24px; margin: 0 4px; background: {LINE}"></span>'
 CLIP = TBTN('Delete', DELI, 'delNote', 'Delete · ⌫') + TSEP + TBTN('Undo', UNDO, 'undo', 'Undo · ⌘Z', 'undoDis') + TBTN('Redo', REDO, 'redo', 'Redo · ⇧⌘Z', 'redoDis') + TSEP + TBTN('Copy', COPYI, 'copied', 'Copy · ⌘C') + TBTN('Cut', CUTI, 'cut', 'Cut · ⌘X') + TBTN('Paste', PASTEI, 'pasted', 'Paste · ⌘V')
 
+SELB = TBTN('Select', SELI, 'openSel', 'Select')
+CLIP_SEL = CLIP + SELB
+ACTS_SEL = ACTS_P.removesuffix('</div>') + TBTN('Select', SELI, 'openSel', 'Select', col=SOFT) + '</div>'
 _EO = 'cubic-bezier(.22,1,.36,1)'
 PE_MOTION = ('<style data-motion>@keyframes pe-pop { from { opacity: 0; scale: .96 } } @keyframes pe-push { from { translate: 100% 0 } } '
              '@keyframes pe-fade { from { opacity: 0 } } @keyframes pe-toast { from { opacity: 0; translate: 0 12px } } '

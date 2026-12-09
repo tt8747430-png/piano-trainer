@@ -68,6 +68,7 @@ ED4 = js(r'''
       keyPanel: (e) => { const d = { ArrowLeft: -16, ArrowRight: 16 }[e.key]; if (d) set({ pw: Math.max(280, Math.min(520, pw + d)) }); },
       dragKeys: drag((r, k, e) => set({ kh: Math.round(Math.max(96, Math.min(260, (r.bottom - e.clientY) / k))) })),
       railKeys: (e) => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; const t = [...e.currentTarget.querySelectorAll('[role=tab]')]; const i = t.indexOf(document.activeElement); if (!d || i < 0) return; e.preventDefault(); const n = t[(i + d + t.length) % t.length]; n.focus(); n.click(); }, keyKeys: (e) => { const d = { ArrowUp: 16, ArrowDown: -16 }[e.key]; if (d) set({ kh: Math.max(96, Math.min(260, kh + d)) }); },
+      selOn: st.sheet === 'sel', selPos: st.selPos ?? 'left: 16px; top: 120px', openSel: (e) => set({ sheet: 'sel', selPos: ANCHOR(e, 220) }), selAll: () => set({ sheet: null }), selMore: () => set({ sheet: null }), selTop: () => set({ sheet: null }), selBottom: () => set({ sheet: null }),
       copied: () => set({ toast: 'Copied' }), cut: () => set({ toast: 'Cut · Undo' }), pasted: () => set({ toast: 'Pasted' }),
       cats: seg(PALR.map((p) => p[0]), cat, (l) => set({ cat: l })), catsI: PALR.filter(([c]) => c !== 'Recent').map(([c]) => { const [g, f] = CATI[c]; return { c, t: TITLE[c] ?? c, g, ff: FF[f], fs: f === 'music' ? 22 : f === 'serif' ? 18 : 15, fst: f === 'serif' ? 'italic' : 'normal', fw: f === 'serif' ? 700 : 600, on: c === cat ? 'true' : 'false', bg: c === cat ? '#FEFDFB' : 'transparent', sh: c === cat ? '0 1px 2px rgba(51,41,33,.12)' : 'none', fg: c === cat ? '#332921' : '#685E56', pick: () => { set({ cat: c, open: true, shut: shut.filter((x) => x !== c) }); jump(c); } }; }), tools: sections.find((s) => s.c === cat).tools, sections,
       open, folded: !open, toggleOpen: () => set({ open: !open }), openLabel: open ? 'Fold the palette' : 'Open the palette', recentOn: open && cat === 'Recent' ? 'true' : 'false', recentFg: open && cat === 'Recent' ? '#A8551F' : '#332921', openRecent: () => { if (open && cat === 'Recent') { set({ open: false }); return; } set({ cat: 'Recent', open: true, shut: shut.filter((x) => x !== 'Recent') }); jump('Recent'); }, openRot: open ? '180deg' : '0deg',
@@ -189,12 +190,12 @@ ZOOMG = (TBTN('Zoom out', ZOUTI, 'zoomOut', 'Zoom out · ⌘−', 'zoutDis') + f
          + TBTN('Zoom in', ZINI, 'zoomIn', 'Zoom in · ⌘+', 'zinDis'))
 TOOLBAR_L = (f'<div role="toolbar" aria-label="Notation" style="flex: none; height: 56px; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 8px; box-shadow: inset 0 -1px 0 {LINE}">'
 
-             + ESSENTIALS + '<span style="flex: 1"></span>' + CLIP + TSEP + ZOOMG + TSEP
+             + ESSENTIALS + '<span style="flex: 1"></span>' + CLIP_SEL + TSEP + ZOOMG + TSEP
              + KEYSBTN + TSEP
              + TBTN('Export', f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>', 'openExport', 'Export')
              + TBTN('Print', f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>', 'actPrint', 'Print · ⌘P') + '</div>')
 TOOLBAR_P = (f'<div role="toolbar" aria-label="Notation" style="flex: none; height: 52px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 0">'
-             f'<div class="nos" style="flex: 1; min-width: 0; overflow-x: auto; display: flex; align-items: center; gap: 4px; padding: 0 0 0 16px">{ESSENTIALS}{CLIP}</div>'
+             f'<div class="nos" style="flex: 1; min-width: 0; overflow-x: auto; display: flex; align-items: center; gap: 4px; padding: 0 0 0 16px">{ESSENTIALS}{CLIP_SEL}</div>'
              + TSEP + KEYSBTN + f'<button type="button" aria-label="{{{{viewL}}}}" data-tip="{{{{viewL}}}}" onClick="{{{{toggleView}}}}" style="flex: none; position: relative; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 12px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center"><sc-if value="{{{{pageOn}}}}" hint-placeholder-val="{{{{false}}}}">{PANOI}</sc-if><sc-if value="{{{{panoOn}}}}" hint-placeholder-val="{{{{true}}}}">{PAGEI}</sc-if></button></div>')
 
 DESK = lambda pad: (f'<sc-if value="{{{{pageOn}}}}" hint-placeholder-val="{{{{true}}}}"><div class="nos" aria-label="Page view" style="position: absolute; inset: 0; overflow: auto; background: {FILL}"><div style="min-width: min-content; box-sizing: border-box; padding: {pad}; display: flex; justify-content: center">'
@@ -212,7 +213,7 @@ HGRIP = (f'<div role="separator" aria-orientation="horizontal" aria-label="Keybo
 
 _PANELOLD = '<!--panel-->'
 PHKEYSED = f'<button type="button" aria-label="Piano keys" data-tip="Piano keys" aria-pressed="{{{{keysPressed}}}}" onClick="{{{{toggleKeys}}}}" style="{_PB}; color: {{{{keysPh}}}}">{KEYSI24}</button>'
-eph4 = (TIP_CSS + PHBAND('Songs.dc.html', PHKEYSED) + ACTS_P
+eph4 = (TIP_CSS + PHBAND('Songs.dc.html', PHKEYSED) + ACTS_SEL
         + '<div class="edlay" style="flex: 1; min-height: 0; display: flex; flex-direction: column">'
         + SCOREAREA(DESK('12px') + PANO(0.95, '16px 16px 16px 12px')) + SHEETP + '</div>' + EDLAY_CSS)
 
@@ -339,9 +340,9 @@ def VERPAGE(h, ph=False):
     assert n
     return h
 eph4, elm4 = VERPAGE(eph4, ph=True), VERPAGE(elm4)
-phone('Editor', 'Score editor, phone', SHOWSTATES() + eph4, PHJS(ED4), PHLAYERS(ED_SAVED), bar=SHEET)
+phone('Editor', 'Score editor, phone', SHOWSTATES() + eph4, PHJS(ED4), PHLAYERS(ED_SAVED) + SELMENU(), bar=SHEET)
 GOTO_FIELD = '<div style="display: flex; align-items: center; gap: 12px"><input value="9" aria-label="Bar" type="text" inputmode="numeric" enterkeyhint="go" style="width: 96px; height: 48px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 12px; background: #FEFDFB; box-shadow: 0 0 0 2px #332921; font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; color: #332921; outline: none"><span style="font-size: 15px; color: #685E56; font-variant-numeric: tabular-nums">of 16</span></div>'
-ED4L = ED4.replace("['The menu open', st.sheet === 'more', { sheet: 'more' }, { sheet: null }]]", "['The menu open', st.sheet === 'more', { sheet: 'more' }, { sheet: null }], ['Go to bar (⌘G)', st.sheet === 'goto', { sheet: 'goto' }, { sheet: null }]]").replace("moreOn: ['more', 'export'].includes(st.sheet),", "moreOn: ['more', 'export'].includes(st.sheet), gotoOn: st.sheet === 'goto',", 1)
+ED4L = ED4.replace("openSel: (e) => set({ sheet: 'sel', selPos: ANCHOR(e, 220) })", "openSel: () => set({ sheet: 'sel', selPos: 'left: 1091px; top: 117px' })", 1).replace("['The menu open', st.sheet === 'more', { sheet: 'more' }, { sheet: null }]]", "['The menu open', st.sheet === 'more', { sheet: 'more' }, { sheet: null }], ['Go to bar (⌘G)', st.sheet === 'goto', { sheet: 'goto' }, { sheet: null }]]").replace("moreOn: ['more', 'export'].includes(st.sheet),", "moreOn: ['more', 'export'].includes(st.sheet), gotoOn: st.sheet === 'goto',", 1)
 _PANEL = (RAIL + f'<sc-if value="{{{{palOn}}}}" hint-placeholder-val="{{{{true}}}}"><aside aria-label="{{{{panelL}}}}" role="tabpanel" data-strip style="flex: none; width: {{{{pw}}}}px; min-height: 0; display: flex; flex-direction: column; background: {SHEET}">'
           + _PIF('railSongOn', PANEL_SONG) + _PIF('railViewOn', PANEL_VIEW) + _PIF('railNotOn', PANEL_NOT, 'true') + _PIF('railInstOn', PANEL_INST) + _PIF('railLayOn', PANEL_LAY) + _PIF('railAudOn', PANEL_AUD) + f'</aside>{VGRIP}</sc-if>')
 PREVIEW = (f'<div class="nos" style="flex: 1; min-height: 0; overflow: auto; position: relative; background: {FILL}; display: flex; flex-direction: column; align-items: center; padding: 16px 32px 48px">'
@@ -353,7 +354,7 @@ elm4 = (elm4.replace(TOOLBAR_L, f'<sc-if value="{{{{notLayView}}}}" hint-placeho
         .replace(_PANELOLD, _PANEL, 1)
         .replace(f'<div style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column">', f'<sc-if value="{{{{layView}}}}" hint-placeholder-val="{{{{false}}}}">{PREVIEW}</sc-if><sc-if value="{{{{notLayView}}}}" hint-placeholder-val="{{{{true}}}}"><div style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column">', 1)
         .replace('</sc-if></div></div>', '</sc-if></div></sc-if></div>', 1))
-LAPLAYERS = lambda sfx: (RENAMEDLG() + HISTVIEW() + HDRPOPS(False, 294, 470, 576)
+LAPLAYERS = lambda sfx: (SELMENU() + RENAMEDLG() + HISTVIEW() + HDRPOPS(False, 294, 470, 576)
                                      + POPOVER('exportOn', 'Export', EXPORTMENU, 'left: 400px; top: 300px', 300) + SEARCHCARD + KEYSCARD + CREDDLG())
 full_laptop('EditorLaptop', 'Score editor, laptop', SHOWSTATES() + CREDBTN(elm4), ED4L.replace("const M = 'music'", "const VIEW0 = 'page', FIT = (pal, pw) => (pal ? 1710 - 76 - pw - 76 : 1710 - 76 - 64) / 794; const M = 'music'", 1), LAPLAYERS('Laptop.dc.html') + POPOVER('gotoOn', 'Go to bar', GOTO_FIELD, 'left: 665px; top: 76px; transform: translateX(-50%)', 260) )
 print('r44 editor ok')

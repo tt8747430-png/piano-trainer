@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · SELFILTER · the editor's toolbar and phone acts row gain Select after Paste, a menu of All of the staff, More, then Top note and Bottom note, as Sibelius's Select group with its filters and Dorico's Edit › Filter · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1040
+
 - 2026-12-09 · MIDIIMPORT · Import gains a MIDI file step before Import: Split point (C4, a stepper) and Quantize (Auto · 1/8 · 1/16 · 1/8t), as Dorico's Import MIDI dialog and MuseScore's MIDI import panel; MusicXML goes straight on; the States box opens it · Songs, SongsLaptop, AllSongs, AllSongsLaptop, Folder, FolderLaptop, SharedFolder, SharedFolderLaptop · v1039
 
 - 2026-12-09 · LV · Notes gains Laissez vibrer tie after Cue size (a tie into nothing), as Dorico's laissez vibrer, Sibelius's tie into nothing and MuseScore's l.v. tie · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1038
