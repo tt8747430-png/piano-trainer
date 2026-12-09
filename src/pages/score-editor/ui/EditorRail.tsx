@@ -2,32 +2,22 @@ import { useNavigate } from '@tanstack/react-router'
 import {
   Clipboard,
   Copy,
-  Keyboard,
   Layers,
   Music,
   PanelsTopLeft,
   Piano,
   Redo2,
-  Search,
   Undo2,
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/set-preference'
-import { useOpenShortcuts } from '@/features/shortcuts-help'
+import { RailActs } from '@/features/shortcuts-help'
+import { keysSaid, modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
-  keysSaid,
-  modifierCaps,
-  tipWithKeys,
-  useShortcuts,
-  useShortcutsPlatform,
-} from '@/shared/lib/shortcuts'
-import {
-  ActSearch,
   Rail,
   RailButton,
   RailPanel,
@@ -78,15 +68,12 @@ export function EditorRail({
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
   const { actions } = useScoreEditorContext()
-  const openShortcuts = useOpenShortcuts()
-  const [searching, setSearching] = useState(false)
   const caps = modifierCaps(useShortcutsPlatform())
   const mac = useShortcutsPlatform()
   const keys = (...each: string[]) => keysSaid(each, mac)
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const toggle = (place: Exclude<EditorPanel, 'none'>) => onPanel(panel === place ? 'none' : place)
   useShortcuts(t('shortcuts.panels'), [
-    { label: t('rail.search'), combo: { code: 'KeyK', mod: true }, run: () => setSearching(true) },
     {
       label: t('common:foldPanel'),
       combo: { code: 'Backslash', mod: true },
@@ -128,27 +115,7 @@ export function EditorRail({
   const fold = () => onPanel('none')
   return (
     <>
-      <Rail
-        label={t('common:panels')}
-        foot={
-          <>
-            <RailButton
-              label={t('rail.search')}
-              icon={Search}
-              tab={false}
-              tip={tipWithKeys(t('rail.search'), [caps.mod, 'K'], mac)}
-              onClick={() => setSearching(true)}
-            />
-            <RailButton
-              label={t('rail.shortcuts')}
-              icon={Keyboard}
-              tab={false}
-              tip={`${t('rail.shortcuts')} · ?`}
-              onClick={openShortcuts}
-            />
-          </>
-        }
-      >
+      <Rail label={t('common:panels')} foot={<RailActs acts={acts} />}>
         {places.map((place) => (
           <RailButton
             key={place.panel}
@@ -192,7 +159,6 @@ export function EditorRail({
           onChange={onWidth}
         />
       )}
-      <ActSearch open={searching} onOpenChange={setSearching} acts={acts} />
     </>
   )
 }

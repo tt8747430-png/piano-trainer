@@ -7,12 +7,10 @@ import {
   Eye,
   Hand,
   Hourglass,
-  Keyboard,
   Layers,
   Play,
   Printer,
   Repeat,
-  Search,
   SlidersHorizontal,
   Volume2,
   type LucideIcon,
@@ -30,7 +28,6 @@ import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
-  ActSearch,
   CountInBeat,
   Rail,
   RailButton,
@@ -39,7 +36,7 @@ import {
   type MenuItem,
   ViewIcon,
 } from '@/shared/ui'
-import { useOpenShortcuts } from '@/features/shortcuts-help'
+import { RailActs } from '@/features/shortcuts-help'
 import {
   PhoneScoreBand,
   ScoreBand,
@@ -50,7 +47,6 @@ import {
   type PhonePlace,
   type Popped,
 } from '@/widgets/score-band'
-import { useShortcuts } from '@/shared/lib/shortcuts'
 import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
 import {
   PlayerArea,
@@ -333,12 +329,7 @@ export function PlayerLayout({
       )}
     </PlayerArea>
   )
-  const openShortcuts = useOpenShortcuts()
-  const [searching, setSearching] = useState(false)
   const [popped, setPopped] = useState<Popped | null>(null)
-  useShortcuts(t('shortcuts.panels'), [
-    { label: t('rail.search'), combo: { code: 'KeyK', mod: true }, run: () => setSearching(true) },
-  ])
   const acts = [
     {
       id: 'play',
@@ -364,27 +355,7 @@ export function PlayerLayout({
       : []),
   ]
   const rail = (
-    <Rail
-      label={t('common:panels')}
-      foot={
-        <>
-          <RailButton
-            label={t('rail.search')}
-            icon={Search}
-            tab={false}
-            tip={`${t('rail.search')} · ⌘K`}
-            onClick={() => setSearching(true)}
-          />
-          <RailButton
-            label={t('rail.shortcuts')}
-            icon={Keyboard}
-            tab={false}
-            tip={`${t('rail.shortcuts')} · ?`}
-            onClick={openShortcuts}
-          />
-        </>
-      }
-    >
+    <Rail label={t('common:panels')} foot={<RailActs acts={acts} />}>
       {RAIL.map((each) => (
         <RailButton
           key={each.panel}
@@ -574,7 +545,6 @@ export function PlayerLayout({
           <>
             {rail}
             {panelBody}
-            <ActSearch open={searching} onOpenChange={setSearching} acts={acts} />
           </>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:px-6">
