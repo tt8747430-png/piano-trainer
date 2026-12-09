@@ -244,8 +244,9 @@ export const editor: LocaleResources['editor'] = {
     measureNumberChoices: { every: 'Каждый такт', system: 'Каждая система', none: 'Нет' },
     reset: 'Сбросить',
     resetTitle: 'Сбросить вёрстку?',
-    resetBody:
-      'Все параметры вёрстки вернутся к значениям по умолчанию. Это действие можно отменить.',
+    resetBody: 'Вёрстка вернётся к той, что получают новые песни. Это действие можно отменить.',
+    useForNew: 'Для новых песен',
+    usedForNew: 'Новые песни получат эту вёрстку',
     summary: '{{page}} · {{size}}',
   },
   panel: {

@@ -68,8 +68,10 @@ owner's, typos fixed.
   rest; the key signature's sharp on F; the heading as the song names its section ("Verse").
 - **The score stays under the eye (2026-11-17):** hiding or showing the keys leaves the caret's line where it was
   mid-score; only at the score's end, with no room to scroll, does the music settle down.
-- **No "Use for new songs" in Layout (2026-11-17):** a saved layout default would make Reset mean two things and add a
-  hidden setting; every new song starts from the one layout, and Reset returns to it (fewer settings).
+- **Use for new songs in Layout (2026-12-09, owner: "check whether you removed other features with such excuses";
+  replaces the ruling of 2026-11-17 that left it out):** Layout's foot holds Use for new songs and Reset, as Dorico's
+  Layout Options' Save as Default and Reset to Default: the song's layout becomes the one every new song starts from
+  ("New songs will use this layout · Undo"), and Reset returns the song to it; both grey while the song already has it.
 - **The editor's foot reaches the screen's edge, as Flat's:** what stands last (the keys, else the palette) runs on
   under the home indicator, its own paper filling the inset, instead of a bare band of page under it.
 - **Laptop and phone:** on a laptop a docked side panel and a note-entry toolbar, never a folded bar at the foot

@@ -238,7 +238,9 @@ export const editor = {
     measureNumberChoices: { every: 'Every bar', system: 'Every system', none: 'None' },
     reset: 'Reset',
     resetTitle: 'Reset layout?',
-    resetBody: 'All layout settings will return to their defaults. You can undo this.',
+    resetBody: 'The layout will return to the one new songs use. You can undo this.',
+    useForNew: 'Use for new songs',
+    usedForNew: 'New songs will use this layout',
     summary: '{{page}} · {{size}}',
   },
   panel: {

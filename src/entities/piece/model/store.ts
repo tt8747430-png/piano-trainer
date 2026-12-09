@@ -23,7 +23,7 @@ import { ContentError } from './content-error'
 import { readNote } from './song-facts'
 import { musicOf, type PieceMusic } from './music'
 import { readPedalLine, writePedalLine } from './pedal-line'
-import { savedLayout } from './piece-layout'
+import { savedLayout, type PieceLayout } from './piece-layout'
 import { savedHeader } from './score-header'
 import { songVersionsOf, type SongVersions } from './song-versions'
 import {
@@ -48,7 +48,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 14
+export const PIECES_VERSION = 15
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -57,6 +57,7 @@ export interface PiecesState {
   readonly annotations: Readonly<Record<string, readonly Annotation[]>>
   readonly recordingSync: Readonly<Record<string, number>>
   readonly songVersions: Readonly<Record<string, SongVersions>>
+  readonly newLayout?: PieceLayout
 }
 
 export type PiecesStore = StoreApi<PiecesState>
@@ -316,5 +317,6 @@ function sanitize(persisted: unknown, current: PiecesState): PiecesState {
     annotations,
     recordingSync,
     songVersions,
+    ...optional('newLayout', savedLayout(saved.newLayout)),
   }
 }

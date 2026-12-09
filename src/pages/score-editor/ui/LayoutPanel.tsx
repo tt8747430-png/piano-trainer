@@ -16,9 +16,12 @@ import {
   STAFF_MM,
   STAFF_SPACE,
   SYSTEM_SPACE,
+  usePieces,
+  usePiecesStoreApi,
   useStaffNames,
   type PieceLayout,
 } from '@/entities/piece'
+import { setNewLayout } from '@/features/edit-piece'
 import { useLocale } from '@/shared/i18n'
 import {
   CREDIT_SIZES,
@@ -37,6 +40,7 @@ import {
   Dropdown,
   PageTextStyle,
   PanelFold,
+  say,
   Segmented,
   Stepper,
 } from '@/shared/ui'
@@ -148,6 +152,14 @@ export function LayoutPanel() {
   const { actions, view, meta } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const layout = fullLayout(draft.layout)
+  const pieces = usePiecesStoreApi()
+  const newLayout = usePieces((state) => state.newLayout)
+  const isNewLayout = JSON.stringify(draft.layout ?? {}) === JSON.stringify(newLayout ?? {})
+  const useForNew = () => {
+    const was = newLayout
+    setNewLayout(pieces, draft.layout)
+    say(t('layout.usedForNew'), { label: t('undo'), onClick: () => setNewLayout(pieces, was) })
+  }
   const [open, setOpen] = useState<ReadonlySet<Group>>(new Set(['pages']))
   const [resetting, setResetting] = useState(false)
   const score = useMemo(() => wholeScore(draft, view.lyrics), [draft, view.lyrics])
@@ -430,13 +442,14 @@ export function LayoutPanel() {
           />,
         )}
       </div>
-      <Button
-        variant="outline"
-        disabled={draft.layout === undefined}
-        onClick={() => setResetting(true)}
-      >
-        {t('layout.reset')}
-      </Button>
+      <div className="flex gap-2">
+        <Button variant="quiet" className="flex-1" disabled={isNewLayout} onClick={useForNew}>
+          {t('layout.useForNew')}
+        </Button>
+        <Button variant="quiet" disabled={isNewLayout} onClick={() => setResetting(true)}>
+          {t('layout.reset')}
+        </Button>
+      </div>
       <ConfirmDialog
         open={resetting}
         onOpenChange={setResetting}
@@ -445,7 +458,7 @@ export function LayoutPanel() {
         action={t('layout.reset')}
         onConfirm={() => {
           setResetting(false)
-          actions.dispatch({ type: 'layout', layout: {} })
+          actions.dispatch({ type: 'layout', layout: newLayout ?? {} })
         }}
       />
     </div>

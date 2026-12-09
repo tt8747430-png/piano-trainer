@@ -78,7 +78,9 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     Instrument Sans, the two faces the app loads), then Title 24 · 30 · 36 pt, Credits 11 · 13 · 15 pt and Words
     11 · 13 · 15 pt, as Sibelius's and Dorico's text styles for the title, composer and lyrics; the song's own, so
     the Player, the editor, both prints and the Layout preview print it alike (`PageTextStyle`), the words through
-    Verovio's lyric size. The board's Pickup "Not counted" is how bars are already numbered.
+    Verovio's lyric size. Layout's foot: Use for new songs and Reset (Dorico's Save as Default and
+    Reset to Default), the default kept with the songs (`pt-pieces` 15, `newLayout`), Undo in its toast, both grey
+    while the song has it. The board's Pickup "Not counted" is how bars are already numbered.
   - **A piano's staves are Upper staff and Lower staff** (owner, 2026-12-09: "the text refactor from hand to upper
     lower"): the caret's line, a printed sign's name (Clef, Upper staff, bar 1) and Record's Into name the staff, as
     Audio already does (`music:view.upper`, `lower`), one string for each. A hand stays a hand where the learner

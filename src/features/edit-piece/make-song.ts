@@ -116,12 +116,18 @@ export function chartStart(
 export function makeSong(store: PiecesStore, draft: SongDraft): OwnSongId | null {
   const title = songTitle(draft.title)
   if (!title) return null
-  const { songs, nextSong } = store.getState()
+  const { songs, nextSong, newLayout } = store.getState()
   const id = ownSongId(nextSong)
   store.setState({
     songs: [
       ...songs,
-      { id, title, added: new Date().toISOString(), ...chartStart(draft.key, draft.meter, draft) },
+      {
+        id,
+        title,
+        added: new Date().toISOString(),
+        ...chartStart(draft.key, draft.meter, draft),
+        ...(newLayout ? { layout: newLayout } : {}),
+      },
     ],
     nextSong: nextSong + 1,
   })

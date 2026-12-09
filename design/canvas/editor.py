@@ -270,7 +270,8 @@ LAY_BODY = (
     + _LSEC('Note spacing', 'Normal', _LROW('Spacing', 'Normal') + _LROW('Stretch last line', 'Past half full'))
     + _LSEC('Bar numbers', 'Each line', _LROW('Show', 'At each line’s start') + _LROW('Pickup', 'Not counted'))
     + _LSEC('Chord symbols', 'G7, Cmaj7', _LROW('Major seventh', 'maj7') + _LROW('Minor', 'm') + _LROW('Diminished', 'dim'))
-    + _LSEC('Text styles', 'Iowan Old Style', _LROW('Title', 'Iowan Old Style, 30') + _LROW('Credits', 'Iowan Old Style, 13') + _LROW('Words', 'Iowan Old Style, 13')))
+    + _LSEC('Text styles', 'Iowan Old Style', _LROW('Title', 'Iowan Old Style, 30') + _LROW('Credits', 'Iowan Old Style, 13') + _LROW('Words', 'Iowan Old Style, 13'))
+    + f'<div style="padding-top: 16px; display: flex; gap: 8px">{BTN("Use for new songs", kind="quiet", h=44)}{BTN("Reset", kind="quiet", h=44, grow=False)}</div>')
 PANEL_LAY = _PHEAD('Layout') + _PBODY(LAY_BODY, 0)
 PANEL_AUD = _PHEAD('Audio') + f'<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 24px; display: flex; flex-direction: column">{AUDPANEL()}</div>'
 PANEL_VIEW = _PHEAD('View') + VIEWPANEL(links=True)
