@@ -7,7 +7,7 @@ _FOLDCHEV = ('<svg data-foldchev viewBox="0 0 24 24" width="18" height="18" fill
 _FOLDCSS = ('<style data-foldcss>[data-foldhead][data-folded="true"] + * { display: none !important }'
         ' [data-foldchev] { transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1) }'
         ' [data-folded="true"] [data-foldchev] { transform: rotate(-90deg) }'
-        ' [data-foldbtn]:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 6px }'
+        ' [data-foldbtn]:focus-visible { outline: 3px solid #356890; outline-offset: 2px; border-radius: 6px }'
         ' @media (prefers-reduced-motion: reduce) { [data-foldchev] { transition: none } }</style>')
 
 

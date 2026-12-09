@@ -17,6 +17,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · FOCUSRING · every board's focus ring is the kit's one (3px #356890, 2px out), as PE_FOCUS and the app's `:focus-visible`: the base style's 2px, the folds' and the laptop window's 2px in the text's own colour gone · every board drawn from chords.py, folds.py and lapwin.py (52) · v995
+
 - 2026-12-06 · SONGVERS · Chord sheets' Songs list a song's chord versions under it, 16 further in, each its name over New chords in the regular weight (Cum va fi în cerul Tău, Părinte? in Worship songs, with its six); one opens as "Cum va fi … · Walking bass" · ChordPlayer, ChordPlayerLaptop · v994
 
 - 2026-12-06 · CHORDVERS · a song's Versions list its chord versions after Original (Walking bass, Secondary dominants, 2–5 into each chord, Line cliché, Minor 2–5–1, Building chorus, each "New chords"), authored with the song: chosen like any version, renamed or set as default, never deleted · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v993

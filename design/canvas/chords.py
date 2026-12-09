@@ -945,7 +945,7 @@ for f in ('Chords', 'ChordsLaptop'):
       '@media (hover: hover) { button:hover:not([aria-disabled=true]), a[href]:hover { filter: brightness(.96) } }'
       'button:active:not([aria-disabled=true]):not([role=group] > button), a[href]:active { scale: .96 }'
       '[role=group] > button:active { filter: brightness(.9) }'
-      ':focus-visible { outline: 2px solid #356890; outline-offset: 2px }'
+      ':focus-visible { outline: 3px solid #356890; outline-offset: 2px }'
       '@media (hover: hover) { [data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); z-index: 90;'
       ' translate: -50% 4px; padding: 4px 8px; border-radius: 8px; background: #332921; color: #FEFDFB; font: 500 12px/16px "Instrument Sans", -apple-system, "Helvetica Neue", sans-serif;'
       ' white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 120ms ease-out, translate 120ms ease-out }'
