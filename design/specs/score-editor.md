@@ -70,6 +70,10 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
   - **Recent shows once something was used:** the palette's Recent section is not drawn while it holds no key here
     (nothing used yet, or only tools of the notes while the chord symbols are chosen), and the phone row's Recently used greys at 40%, as Flat greys what cannot act now; the note-input row
     scrolls with no fade at its end, as every strip.
+  - **A piano's staves are Upper staff and Lower staff** (owner, 2026-12-09: "the text refactor from hand to upper
+    lower"): the caret's line, a printed sign's name (Clef, Upper staff, bar 1) and Record's Into name the staff, as
+    Audio already does (`music:view.upper`, `lower`), one string for each. A hand stays a hand where the learner
+    practises or a pattern plays it (Hands: Both hands · Right hand · Left hand; a pattern's figures).
   - **Copy, Cut and Paste live in that row alone** (`ui-and-mockups.md`: "One way to each action"; Flat's
     `selectionClipboard` group sits only in the toolbar's actions, `FLAT_UI_SHELL_AND_MOTION.md` §1.1): no floating
     pill over the score repeats them. Copy and Cut grey with "Nothing to copy at the caret" when nothing is there;

@@ -292,8 +292,6 @@ export const editor: LocaleResources['editor'] = {
   },
   layers: {
     chords: 'Аккордовые символы',
-    rh: 'Правая рука',
-    lh: 'Левая рука',
   },
   sheet: {
     label: 'Ноты',
@@ -532,8 +530,6 @@ export const editor: LocaleResources['editor'] = {
     into: {
       label: 'Куда',
       both: 'Оба нотоносца',
-      rh: 'Правая рука',
-      lh: 'Левая рука',
     },
     writeFrom: 'Вписать с такта {{n}}',
     counting: 'Отсчёт',

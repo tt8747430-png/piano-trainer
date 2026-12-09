@@ -289,8 +289,6 @@ export const editor = {
   },
   layers: {
     chords: 'Chord symbols',
-    rh: 'Right hand',
-    lh: 'Left hand',
   },
   sheet: {
     label: 'Score',
@@ -527,8 +525,6 @@ export const editor = {
     into: {
       label: 'Into',
       both: 'Both staves',
-      rh: 'Right hand',
-      lh: 'Left hand',
     },
     writeFrom: 'Write from bar {{n}}',
     counting: 'Count-in',

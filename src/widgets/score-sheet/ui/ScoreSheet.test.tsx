@@ -435,11 +435,11 @@ describe('ScoreSheet', () => {
     if (!time) throw new Error('no time signature')
     await user.click(time)
     expect(edited).toHaveBeenLastCalledWith({ kind: 'time', bar: 0 })
-    await user.click(screen.getByRole('button', { name: 'Clef, Left hand, bar 3' }))
+    await user.click(screen.getByRole('button', { name: 'Clef, Lower staff, bar 3' }))
     expect(edited).toHaveBeenLastCalledWith({ kind: 'clef', bar: 2, staff: 'bass' })
     await user.click(screen.getAllByRole('button', { name: 'Clef, Melody, bar 1' })[0]!)
     expect(edited).toHaveBeenLastCalledWith({ kind: 'clef', bar: 0, staff: 'staff0' })
-    expect(screen.getAllByRole('button', { name: /^Clef, Right hand/ })).toHaveLength(3)
+    expect(screen.getAllByRole('button', { name: /^Clef, Upper staff/ })).toHaveLength(3)
   })
 
   it('makes a line’s head signs one target on a touch screen, too narrow to tap apart (R34, D1)', async () => {
@@ -448,7 +448,7 @@ describe('ScoreSheet', () => {
     const edited = vi.fn()
     sheet('staff0', vi.fn(), true, edited)
     const [head] = await screen.findAllByRole('button', {
-      name: 'Clef, key and time, Right hand, bar 1',
+      name: 'Clef, key and time, Upper staff, bar 1',
     })
     if (!head) throw new Error('no line head')
     await user.click(head)

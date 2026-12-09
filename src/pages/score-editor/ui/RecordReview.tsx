@@ -55,7 +55,7 @@ export function RecordReview({ take }: { take: Take }) {
       ? []
       : HANDS.map((value) => ({
           value,
-          label: t(`recorder.into.${value}`),
+          label: value === 'both' ? t('recorder.into.both') : layerName(value),
         }))),
     ...staves.map((_, place) => ({
       value: singleStaff(place),
