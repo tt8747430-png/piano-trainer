@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · EXPLODE · Pitch and representation gains Explode (⋔) and Implode (⋏) after ♩×2, as MuseScore's Tools and Dorico's Explode and Reduce · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1024
+
 - 2026-12-09 · HEARING · the editor's View gains While editing: Play notes while editing (on) and Play the whole chord (off), as Dorico's auditioning preferences · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1023
 
 - 2026-12-09 · STAFFNAMES · Layout gains Staff names after Hide empty staves: First system Full, Later systems Short, as Dorico's staff labels · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1022

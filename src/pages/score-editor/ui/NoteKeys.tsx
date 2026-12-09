@@ -1,11 +1,21 @@
 import type { ReactNode } from 'react'
-import { ArrowDown, ArrowLeftRight, ArrowUp, ArrowUpDown, ChevronDown } from 'lucide-react'
+import {
+  ArrowDown,
+  ArrowLeftRight,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronDown,
+  Merge,
+  Split,
+} from 'lucide-react'
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
   beamedAs,
   canRegroup,
+  canExplode,
+  canImplode,
   canScale,
   headOf,
   canTie,
@@ -739,6 +749,8 @@ function TransformKeys() {
   const count = useEditorState((state) => spellNotes(state).length)
   const halvable = useEditorState((state) => canScale(state, 0.5))
   const doublable = useEditorState((state) => canScale(state, 2))
+  const explodable = useEditorState(canExplode)
+  const implodable = useEditorState(canImplode)
   return (
     <>
       <PaletteKey
@@ -776,6 +788,22 @@ function TransformKeys() {
         <span aria-hidden className="font-display text-lg leading-none">
           ♩×2
         </span>
+      </PaletteKey>
+      <PaletteKey
+        label={t('explode')}
+        disabled={!explodable}
+        reason={t('reason.chooseNotes')}
+        onClick={() => actions.dispatch({ type: 'explode' })}
+      >
+        <Split aria-hidden className="size-6" />
+      </PaletteKey>
+      <PaletteKey
+        label={t('implode')}
+        disabled={!implodable}
+        reason={t('reason.chooseNotes')}
+        onClick={() => actions.dispatch({ type: 'implode' })}
+      >
+        <Merge aria-hidden className="size-6" />
       </PaletteKey>
     </>
   )

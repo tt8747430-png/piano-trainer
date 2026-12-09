@@ -711,6 +711,17 @@ voices, Flute, Clarinet, Guitar, Violin, Viola, Cello); a staff that is not a kn
 View's On the page gains Notes out of range, on at first, in the editor alone (`scoreView.outOfRange`, Settings 67):
 the Player and every print show the notes in ink.
 
+#### Explode and Implode (medium) (built 2026-12-09)
+
+**Research.** MuseScore's Tools › Explode and Implode, Dorico's Write › Explode and Reduce: a chord's notes spread
+over the staves below, or the staves' notes gathered into one.
+**Built.** Pitch and representation gains Explode (Split) and Implode (Merge) after ♩×2. Explode takes the chords at
+the caret or in the selection on the staff in hand and gives the top note to that staff, the next to the staff below
+and so on in score order (the melody staves, then the piano's upper and lower staff); the last staff keeps whatever
+notes are left, and the notes it replaces in those staves go. Implode gathers the notes of the staves below into the
+staff in hand where they fit, a note of the same start and length joining the chord, a note under silence filling
+it; the other staves are left as they are. Both greyed when they would change nothing.
+
 #### Auditioning while editing (small) (built 2026-12-09)
 
 **Research.** Dorico's Preferences › Note Input and Editing › Auditioning: play notes during note input and selection

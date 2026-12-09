@@ -213,6 +213,8 @@ export type EditorAction =
   | { readonly type: 'invert' }
   | { readonly type: 'retrograde' }
   | { readonly type: 'scale'; readonly by: DurationScale }
+  | { readonly type: 'explode' }
+  | { readonly type: 'implode' }
   | { readonly type: 'regroup' }
   | { readonly type: 'notehead'; readonly head: Notehead | null }
   | { readonly type: 'chord'; readonly chord: Chord }

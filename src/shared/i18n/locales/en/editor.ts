@@ -541,6 +541,8 @@ export const editor = {
   },
   retrograde: 'Retrograde',
   halve: 'Halve durations',
+  explode: 'Explode',
+  implode: 'Implode',
   double: 'Double durations',
   invert: 'Invert',
   stepUp: 'Diatonic step up',

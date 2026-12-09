@@ -3,6 +3,7 @@ import { markBars, stretchedEnding } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { scaleNotes } from './scale'
+import { chordSpan, explodeNotes, implodeNotes } from './explode'
 import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
@@ -638,6 +639,20 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, scaleNotes(draft, layer, spellSpan(state), action.by), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'explode':
+      return layer === 'chords'
+        ? state
+        : commit(state, explodeNotes(draft, layer, chordSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'implode':
+      return layer === 'chords'
+        ? state
+        : commit(state, implodeNotes(draft, layer, chordSpan(state)), {
             struck: null,
             selection: state.selection,
           })

@@ -547,6 +547,8 @@ export const editor: LocaleResources['editor'] = {
   },
   retrograde: 'Ракоход',
   halve: 'Уменьшить длительности вдвое',
+  explode: 'Разложить',
+  implode: 'Объединить',
   double: 'Увеличить длительности вдвое',
   invert: 'Обращение',
   stepUp: 'На ступень вверх',
