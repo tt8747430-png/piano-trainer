@@ -79,6 +79,7 @@ BTSTEPS = ''.join(f'<li style="display: flex; gap: 12px; align-items: flex-start
                   for i, (h, t) in enumerate([('Power.', 'Turn the keyboard on and put it in pairing mode (see its manual).'), ('Mac.', 'Audio MIDI Setup › Window › Show MIDI Studio › Bluetooth, then Connect.'), ('Windows.', 'Settings › Bluetooth and devices › Add device.'), ('Android.', 'Chrome finds it by itself: press a key once paired.'), ('iPhone and iPad.', 'Safari cannot reach Bluetooth MIDI; use a USB adapter.'), ('Back here.', 'Press a key: the keyboard appears under Keyboard.')]))
 BTBODY = SEC(GROUP(('raw', f'<ol style="margin: 0; padding: 16px; list-style: none; display: flex; flex-direction: column; gap: 16px">{BTSTEPS}</ol>'), bg=SHEET))
 P_MIDI = (SEC(S9CAPS('Keyboard', 'dev'), TIPCARD('dev', 'Any MIDI keyboard works: plug it in by USB, or pair it by Bluetooth, then press a key.'), BOXG(DEV, DEV2))
+          + SEC(CAPS('Input'), GROUP(('toggle', 'Suspend in the background', 'msuspOn', 'msuspT'), ('toggle', 'Filter out controllers', 'mctlOn', 'mctlT'), bg=SHEET))
           + SEC(CAPS('Sound'), GROUP(('toggle', 'Sound from the app', 'mplayOn', 'mplayT'), bg=SHEET))
           + SEC(CAPS('Chords'), GROUP(('seg', 'Chord detection', 'chordWinSeg'), bg=SHEET))
           + SEC(CAPS('Commands'), GROUP(*[('link', name, '{{learn_%s}}' % k, 'learnT_%s' % k) for k, name in [('play', 'Play or stop'), ('next', 'Next bar'), ('prev', 'Previous bar'), ('undo', 'Undo')]], bg=SHEET))
@@ -161,7 +162,7 @@ SETTINGS_JS = js('const GROUPS = ' + json.dumps(SETGROUPS, ensure_ascii=False) +
     const signedIn = !st.out, prev = !!st.prev;
     // switches
     const tog = (k, def) => { const on = st[k] ?? def; v[k + 'On'] = on; v[k + 'OnBg'] = on ? '#44684A' : '#DAD1C8'; v[k + 'OnX'] = on ? 22 : 2; v[k + 'T'] = () => S({ [k]: !on }); return on; };
-    ['prot', 'chord', 'hl', 'ckb', 'mout', 'mplay', 'show'].forEach((k) => tog(k, k === 'prot' || k === 'chord' || k === 'show'));
+    ['prot', 'chord', 'hl', 'ckb', 'mout', 'mplay', 'msusp', 'mctl', 'show'].forEach((k) => tog(k, k === 'prot' || k === 'chord' || k === 'show'));
     tog('pos', false); const minOn = tog('min', true); v.minOff = !minOn;
     v.prevOn = prev; v.prevOnBg = prev ? '#44684A' : '#DAD1C8'; v.prevOnX = prev ? 22 : 2; v.prevT = () => S({ prev: !prev });
     // ⓘ tips

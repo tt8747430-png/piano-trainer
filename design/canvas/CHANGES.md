@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · MIDIINPUT · Settings › MIDI keyboard gains Input: Suspend in the background (off) and Filter out controllers (off), as Dorico's Play › MIDI Input preferences · Settings, SettingsLaptop · **pending**
+
 
 
 
