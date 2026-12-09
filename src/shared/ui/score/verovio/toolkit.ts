@@ -17,6 +17,7 @@ export interface PageSetup {
   readonly measureNumbers: 'every' | 'system' | 'none'
   readonly hideEmpty: 'never' | 'afterFirst' | 'always'
   readonly stretchLastPast: number
+  readonly pageNumbers: boolean
   readonly font: 'Bravura' | 'Petaluma' | 'Leland'
   readonly systemBars?: number | undefined
 }
@@ -48,7 +49,7 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     mnumInterval: page.measureNumbers === 'every' ? 1 : 0,
     minLastJustification: page.stretchLastPast,
     header: 'auto',
-    footer: 'none',
+    footer: page.pageNumbers ? 'auto' : 'none',
     svgViewBox: true,
     svgRemoveXlink: true,
     font: page.font,
@@ -121,5 +122,24 @@ export async function engraveMei(mei: string, options: EngraveOptions): Promise<
   verovio.setOptions(options.page ? pageOptions(options.page) : verovioOptions(options))
   if (!verovio.loadData(mei))
     throw new Error(`Verovio could not read the score: ${verovio.getLog()}`)
-  return Array.from({ length: verovio.getPageCount() }, (_, page) => verovio.renderToSVG(page + 1))
+  const pages = Array.from({ length: verovio.getPageCount() }, (_, page) =>
+    verovio.renderToSVG(page + 1),
+  )
+  return options.page?.pageNumbers
+    ? pages.map((svg, at) => (at === 0 ? footless(svg) : svg))
+    : pages
+}
+
+function footless(svg: string): string {
+  const foot = svg.indexOf('class="pgFoot')
+  const start = foot < 0 ? -1 : svg.lastIndexOf('<g', foot)
+  if (start < 0) return svg
+  const tags = /<g[\s>]|<\/g>/g
+  tags.lastIndex = start
+  let open = 0
+  for (let tag = tags.exec(svg); tag; tag = tags.exec(svg)) {
+    open += tag[0] === '</g>' ? -1 : 1
+    if (open === 0) return svg.slice(0, start) + svg.slice(tags.lastIndex)
+  }
+  return svg
 }

@@ -182,6 +182,8 @@ export const editor: LocaleResources['editor'] = {
     orientations: { portrait: 'Книжная', landscape: 'Альбомная' },
     pageSize: 'Размер страницы',
     pageSizes: { a4: 'A4', a3: 'A3', letter: 'Letter' },
+    pageNumbers: 'Номера страниц',
+    pageNumberChoices: { fromSecond: 'Со второй страницы', none: 'Нет' },
     margins: 'Поля (см)',
     marginSides: { top: 'Сверху', bottom: 'Снизу', left: 'Слева', right: 'Справа' },
     staffSize: 'Размер нотоносца',

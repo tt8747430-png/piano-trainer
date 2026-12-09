@@ -24,6 +24,7 @@ export function pageSetup(layout: PieceLayout | undefined): PageSetup {
     measureNumbers: full.measureNumbers,
     hideEmpty: full.hideEmpty,
     stretchLastPast: STRETCH_PAST[full.lastLine],
+    pageNumbers: full.pageNumbers === 'fromSecond',
     font: full.font,
     systemBars: full.barsPerLine ?? undefined,
   }

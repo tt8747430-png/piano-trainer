@@ -8,6 +8,7 @@ import {
   MARGIN_SIDES,
   LAST_LINES,
   MEASURE_NUMBERS,
+  PAGE_NUMBERS,
   MUSIC_FONTS,
   NOTE_SPACING,
   ORIENTATIONS,
@@ -214,6 +215,20 @@ export function LayoutPanel() {
                 ))}
               </div>
             </fieldset>
+            <div className="flex flex-col gap-2">
+              <span aria-hidden className="font-semibold">
+                {t('layout.pageNumbers')}
+              </span>
+              <Segmented
+                label={t('layout.pageNumbers')}
+                value={layout.pageNumbers}
+                options={PAGE_NUMBERS.map((each) => ({
+                  value: each,
+                  label: t(`layout.pageNumberChoices.${each}`),
+                }))}
+                onChange={(pageNumbers) => set({ pageNumbers })}
+              />
+            </div>
           </>,
         )}
         {fold(

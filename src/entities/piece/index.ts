@@ -60,6 +60,7 @@ export {
   MARGIN_CM,
   MARGIN_SIDES,
   LAST_LINES,
+  PAGE_NUMBERS,
   type LastLine,
   MEASURE_NUMBERS,
   MUSIC_FONTS,

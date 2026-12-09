@@ -180,6 +180,8 @@ export const editor = {
     orientations: { portrait: 'Portrait', landscape: 'Landscape' },
     pageSize: 'Page size',
     pageSizes: { a4: 'A4', a3: 'A3', letter: 'Letter' },
+    pageNumbers: 'Page numbers',
+    pageNumberChoices: { fromSecond: 'From page 2', none: 'None' },
     margins: 'Margins (cm)',
     marginSides: { top: 'Top', bottom: 'Bottom', left: 'Left', right: 'Right' },
     staffSize: 'Staff size',

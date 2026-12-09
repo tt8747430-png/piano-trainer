@@ -62,15 +62,19 @@ describe('the editor’s Layout (A40)', () => {
     await user.type(top, '2{Enter}')
     const bravura = clefOutline()
     expect(bravura).toBeTruthy()
-    await user.click(screen.getByRole('button', { name: 'Bars' }))
+    await user.click(screen.getByRole('button', { name: /^Bars/ }))
     await user.click(screen.getByRole('button', { name: 'More bars per system' }))
     await user.click(screen.getByRole('button', { name: 'More bars per system' }))
-    await user.click(screen.getByRole('button', { name: 'Bar numbers' }))
+    await user.click(screen.getByRole('button', { name: /^Bar numbers/ }))
     await user.click(screen.getByRole('radio', { name: 'Every bar' }))
-    await user.click(screen.getByRole('button', { name: 'Music font' }))
+    await user.click(screen.getByRole('button', { name: /^Music font/ }))
     await user.click(screen.getByRole('radio', { name: 'Leland' }))
-    await user.click(screen.getByRole('button', { name: 'Hide empty staves' }))
-    await user.click(screen.getByRole('radio', { name: 'Always' }))
+    await user.click(screen.getByRole('button', { name: /^Hide empty staves/ }))
+    await user.click(
+      within(screen.getByRole('radiogroup', { name: 'Hide empty staves' })).getByRole('radio', {
+        name: 'Always',
+      }),
+    )
     await waitFor(() =>
       expect(piecesStore.getState().songs[0]?.layout).toEqual({
         orientation: 'landscape',
