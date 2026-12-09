@@ -118,11 +118,61 @@ export const EXPRESSION_TEXT: Readonly<Record<Expression, string>> = {
   ms: 'm.s.',
 }
 
-export const SWING_MARKS = ['eighths', 'sixteenths', 'straight'] as const
+export const SWING_STRENGTHS = ['light', 'medium', 'heavy', 'twoToOne', 'threeToOne'] as const
+export type SwingStrength = (typeof SWING_STRENGTHS)[number]
+export const SWING_UNITS = ['eighths', 'sixteenths'] as const
+export type SwingUnit = (typeof SWING_UNITS)[number]
+
+export const SWING_MARKS = [
+  'eighths',
+  'eighthsLight',
+  'eighthsHeavy',
+  'eighthsTwoToOne',
+  'eighthsThreeToOne',
+  'sixteenths',
+  'sixteenthsLight',
+  'sixteenthsHeavy',
+  'sixteenthsTwoToOne',
+  'sixteenthsThreeToOne',
+  'straight',
+] as const
 export type SwingMark = (typeof SWING_MARKS)[number]
+
+const SWING_OF: Readonly<Record<SwingMark, { unit: SwingUnit; strength: SwingStrength } | null>> = {
+  eighths: { unit: 'eighths', strength: 'medium' },
+  eighthsLight: { unit: 'eighths', strength: 'light' },
+  eighthsHeavy: { unit: 'eighths', strength: 'heavy' },
+  eighthsTwoToOne: { unit: 'eighths', strength: 'twoToOne' },
+  eighthsThreeToOne: { unit: 'eighths', strength: 'threeToOne' },
+  sixteenths: { unit: 'sixteenths', strength: 'medium' },
+  sixteenthsLight: { unit: 'sixteenths', strength: 'light' },
+  sixteenthsHeavy: { unit: 'sixteenths', strength: 'heavy' },
+  sixteenthsTwoToOne: { unit: 'sixteenths', strength: 'twoToOne' },
+  sixteenthsThreeToOne: { unit: 'sixteenths', strength: 'threeToOne' },
+  straight: null,
+}
+
+export const swingOf = (mark: SwingMark) => SWING_OF[mark]
+
+export const swingMark = (unit: SwingUnit, strength: SwingStrength): SwingMark =>
+  SWING_MARKS.find(
+    (mark) => SWING_OF[mark]?.unit === unit && SWING_OF[mark]?.strength === strength,
+  ) ?? unit
+
+const EIGHTHS = '\u{1D160}\u{1D160}'
+const SIXTEENTHS = '\u{1D161}\u{1D161}'
+
 export const SWING_TEXT: Readonly<Record<SwingMark, string>> = {
-  eighths: 'Swing \u{1D160}\u{1D160}',
-  sixteenths: 'Swing \u{1D161}\u{1D161}',
+  eighths: `Swing ${EIGHTHS}`,
+  eighthsLight: `Light swing ${EIGHTHS}`,
+  eighthsHeavy: `Heavy swing ${EIGHTHS}`,
+  eighthsTwoToOne: `Swing ${EIGHTHS} 2:1`,
+  eighthsThreeToOne: `Swing ${EIGHTHS} 3:1`,
+  sixteenths: `Swing ${SIXTEENTHS}`,
+  sixteenthsLight: `Light swing ${SIXTEENTHS}`,
+  sixteenthsHeavy: `Heavy swing ${SIXTEENTHS}`,
+  sixteenthsTwoToOne: `Swing ${SIXTEENTHS} 2:1`,
+  sixteenthsThreeToOne: `Swing ${SIXTEENTHS} 3:1`,
   straight: 'Straight',
 }
 

@@ -603,6 +603,18 @@ between notes, so both already follow the meter; what a learner can set against 
 off, so they beam by the time signature again. Greyed with "Select one or more notes first." until notes are chosen,
 and with "The chosen notes already follow the time signature." when none carries a beam of its own.
 
+#### Swing feels (medium) (built 2026-12-09)
+
+**Research.** Dorico's eleven rhythmic feels (`_shared/app-ready-data/swing-feels.json`): Light, Medium and Heavy swing
+eighths and sixteenths, eased from their slow ratio to their fast one as the tempo rises (Light 1.5:1 to straight,
+Medium 2:1 to 1.5:1, Heavy 3:1 to 1.5:1; eighths from ♩ = 90 to 250, sixteenths from 45 to 125), 2:1 and 3:1 fixed,
+and Straight. Flat has Swing Eighths and Swing Sixteenths (§3.1 tempo). The editor had Swing eighths, Swing sixteenths
+and Straight, the swing's strength the Player's.
+**Built.** Bars keeps three keys after the tempo marks: Swing eighths ▾ and Swing sixteenths ▾, each a menu of Light,
+Medium, Heavy, 2:1 and 3:1 as the tuplets' key, then Straight. The mark prints its feel (Heavy swing ♪♪, Swing ♪♪ 3:1)
+and plays it at Dorico's ratio for the tempo played; Medium is the plain Swing ♪♪ and keeps the Player's swing
+setting. Saved as `swing8light` … `swing16fixed3`; MusicXML writes and reads the printed words.
+
 #### Retrograde and Invert (medium) (built 2026-12-09)
 
 **Research.** Dorico's Write › Transform holds Retrograde and Invert (`PIANO_TRAINER_VS_DORICO.md` §4 Pitch, M12);
@@ -627,8 +639,7 @@ mark and other words a section's name.
 
 From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 and §3:
 
-Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `swing-feels.json`
-(ours: Swing eighths, Swing sixteenths, Straight), `page-sizes.json` (Layout has A4 · A3 · Letter; more sizes are
+Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `page-sizes.json` (Layout has A4 · A3 · Letter; more sizes are
 a printing feature), `accidentals.json`, `notehead-sets.json`, `line-styles.json`, `playing-techniques.json`.
 
 ### 3. Rejected

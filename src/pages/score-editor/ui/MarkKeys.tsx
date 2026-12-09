@@ -2,11 +2,22 @@ import { PaletteGlyph } from './palette-glyph'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { chosenNotes, hasMark, hasPedal, type MarkChoice } from '@/features/score-editor'
-import { DYNAMICS, type Pedal } from '@/shared/lib/music'
+import { ChevronDown } from 'lucide-react'
+import {
+  DYNAMICS,
+  SWING_STRENGTHS,
+  SWING_UNITS,
+  swingMark,
+  swingOf,
+  type Pedal,
+  type SwingUnit,
+} from '@/shared/lib/music'
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
+import { PaletteFormContext } from './palette-form'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useNotesChosen } from '../model/use-notes-chosen'
 import type { Tool } from '../model/shortcuts'
-import { PaletteKey, SERIF_SIGN } from './palette-keys'
+import { KeyGrid, PaletteKey, SERIF_SIGN } from './palette-keys'
 import { LineKeys } from './LineKeys'
 
 const MUSIC = 'font-music text-3xl leading-none'
@@ -221,21 +232,76 @@ export function OrnamentKeys() {
   )
 }
 
-const SWINGS = [
-  { swing: 'eighths', glyph: '𝅘𝅥𝅮𝅘𝅥𝅮', label: 'words.swingEighths' },
-  { swing: 'sixteenths', glyph: '𝅘𝅥𝅯𝅘𝅥𝅯', label: 'words.swingSixteenths' },
-  { swing: 'straight', glyph: '𝅘𝅥𝅮=𝅘𝅥𝅮', label: 'words.straight' },
-] as const
+const PAIRS: Readonly<Record<SwingUnit, string>> = {
+  eighths: '𝅘𝅥𝅮𝅘𝅥𝅮',
+  sixteenths: '𝅘𝅥𝅯𝅘𝅥𝅯',
+}
+
+function SwingGlyph({ unit }: { unit: SwingUnit }) {
+  return (
+    <span aria-hidden className="font-music text-lg leading-none">
+      {PAIRS[unit]}
+    </span>
+  )
+}
+
+function SwingUnitKey({ unit }: { unit: SwingUnit }) {
+  const { t } = useTranslation('editor')
+  const on = useEditorState((state) => {
+    const notes = chosenNotes(state)
+    return (
+      notes.length > 0 &&
+      notes.every((n) => n.marks?.swing && swingOf(n.marks.swing)?.unit === unit)
+    )
+  })
+  const label = t(unit === 'eighths' ? 'words.swingEighths' : 'words.swingSixteenths')
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <PaletteKey label={label} pressed={on} span="wide">
+            <span aria-hidden className="flex items-center gap-0.5">
+              <SwingGlyph unit={unit} />
+              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
+            </span>
+          </PaletteKey>
+        }
+      />
+      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
+        <PaletteFormContext value="grid">
+          <KeyGrid label={label} fit>
+            {SWING_STRENGTHS.map((strength) => (
+              <MarkKey
+                key={strength}
+                mark={{ kind: 'swing', swing: swingMark(unit, strength) }}
+                label={t(`swing.${strength}`)}
+              >
+                <span aria-hidden className="text-xs font-semibold">
+                  {t(`swing.short.${strength}`)}
+                </span>
+              </MarkKey>
+            ))}
+          </KeyGrid>
+        </PaletteFormContext>
+      </PopoverContent>
+    </Popover>
+  )
+}
 
 export function SwingKeys() {
   const { t } = useTranslation('editor')
-  return SWINGS.map(({ swing, glyph, label }) => (
-    <MarkKey key={swing} mark={{ kind: 'swing', swing }} label={t(label)}>
-      <span aria-hidden className="font-music text-lg leading-none">
-        {glyph}
-      </span>
-    </MarkKey>
-  ))
+  return (
+    <>
+      {SWING_UNITS.map((unit) => (
+        <SwingUnitKey key={unit} unit={unit} />
+      ))}
+      <MarkKey mark={{ kind: 'swing', swing: 'straight' }} label={t('words.straight')}>
+        <span aria-hidden className="font-music text-lg leading-none">
+          𝅘𝅥𝅮=𝅘𝅥𝅮
+        </span>
+      </MarkKey>
+    </>
+  )
 }
 
 const PEDALS = [

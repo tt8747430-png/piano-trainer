@@ -98,7 +98,15 @@ const NUMERAL = 'rn:'
 const TEXT = 'txt:'
 const SWING_WORDS: Readonly<Record<SwingMark, string>> = {
   eighths: 'swing8',
+  eighthsLight: 'swing8light',
+  eighthsHeavy: 'swing8heavy',
+  eighthsTwoToOne: 'swing8fixed2',
+  eighthsThreeToOne: 'swing8fixed3',
   sixteenths: 'swing16',
+  sixteenthsLight: 'swing16light',
+  sixteenthsHeavy: 'swing16heavy',
+  sixteenthsTwoToOne: 'swing16fixed2',
+  sixteenthsThreeToOne: 'swing16fixed3',
   straight: 'straight',
 }
 const SWING_BY_WORD = lookup(SWING_WORDS)

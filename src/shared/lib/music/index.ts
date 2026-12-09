@@ -339,6 +339,10 @@ export {
   ORNAMENTS,
   PEDALS,
   SWING_MARKS,
+  SWING_STRENGTHS,
+  SWING_UNITS,
+  swingMark,
+  swingOf,
   SWING_TEXT,
   writtenShift,
   type Articulation,
@@ -358,6 +362,8 @@ export {
   type Pedal,
   type SlurStart,
   type SwingMark,
+  type SwingStrength,
+  type SwingUnit,
   type TremoloStrokes,
 } from './marks'
 export { pedalLine, type PedalEvent } from './pedal'

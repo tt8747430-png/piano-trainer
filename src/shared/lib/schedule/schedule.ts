@@ -1,5 +1,5 @@
 import type { NoteHand, Performance, PerformanceNote } from '@/shared/lib/arrangement'
-import { isCompound, TICKS_PER_BEAT, type Midi, type Tick } from '@/shared/lib/music'
+import { isCompound, swingOf, TICKS_PER_BEAT, type Midi, type Tick } from '@/shared/lib/music'
 import {
   barClicks,
   barGrid,
@@ -12,7 +12,7 @@ import { clickLevel, voicedClick, type ClickVoicing } from './click-voice'
 import { joinedNotes } from './legato'
 import { glissandoTargets, loudness, markedSounds, rollOffsets, tremoloPartners } from './marks'
 import { pedalHeld, pedalSpans } from './pedal-marks'
-import { isSwung, swingTick, type SwingFeel } from './swing'
+import { isSwung, SWING_SHARE, swungBy, writtenShare, type SwingFeel } from './swing'
 import { tempoWarp } from './tempo-marks'
 
 export const HANDS = ['both', 'rh', 'lh'] as const
@@ -117,38 +117,44 @@ const JOINED = 1.03
 export const isAudible = (n: PerformanceNote, hands: Audible): boolean =>
   hands[n.hand] && n.silent !== true
 
-function swungOnGrid(music: BarsInMeter, tick: Tick, feel: SwingFeel): number {
+function swungOnGrid(music: BarsInMeter, tick: Tick, share: number): number {
   const index = Math.max(
     0,
     music.bars.findLastIndex((bar) => bar.startTick <= tick),
   )
   const origin = barGrid(music, index).start
-  return origin + swingTick(tick - origin, feel)
+  return origin + swungBy(tick - origin, share)
 }
 
-function swungSixteenth(tick: Tick, feel: SwingFeel): number {
+function swungSixteenth(tick: Tick, share: number): number {
   const half = TICKS_PER_BEAT / 2
   const start = Math.floor(tick / half) * half
-  return start + swingTick((tick - start) * 2, feel) / 2
+  return start + swungBy((tick - start) * 2, share) / 2
 }
 
 export function placement(
   performance: Pick<Performance, 'meter' | 'bars' | 'notes' | 'timing'>,
   swing: SwingFeel | undefined,
+  tempo = 90,
 ): (tick: Tick) => number {
   if (isCompound(performance.meter)) return (tick) => tick
   const asked = swing !== undefined && isSwung(swing)
-  const feel: SwingFeel = asked ? swing : 'medium'
+  const played = SWING_SHARE[asked ? swing : 'medium']
   const marks = (performance.timing ?? performance.notes)
     .flatMap((n) => (n.marks?.swing ? [{ tick: n.startTick, swing: n.marks.swing }] : []))
     .sort((a, b) => a.tick - b.tick)
   if (marks.length === 0)
-    return asked ? (tick) => swungOnGrid(performance, tick, feel) : (tick) => tick
+    return asked ? (tick) => swungOnGrid(performance, tick, played) : (tick) => tick
   return (tick) => {
     const region =
       marks.findLast((mark) => mark.tick <= tick)?.swing ?? (asked ? 'eighths' : 'straight')
-    if (region === 'straight') return tick
-    return region === 'eighths' ? swungOnGrid(performance, tick, feel) : swungSixteenth(tick, feel)
+    const written = swingOf(region)
+    if (!written) return tick
+    const share =
+      written.strength === 'medium' ? played : writtenShare(written.unit, written.strength, tempo)
+    return written.unit === 'eighths'
+      ? swungOnGrid(performance, tick, share)
+      : swungSixteenth(tick, share)
   }
 }
 
@@ -158,7 +164,7 @@ const keyAt = (performance: Performance, tick: Tick) =>
 export function schedule(performance: Performance, options: ScheduleOptions): Scheduled {
   const { hands, fromTick = 0, toTick = performance.totalTicks } = options
   const tempo = checkedTempo(options.tempo)
-  const swung = placement(performance, options.swing)
+  const swung = placement(performance, options.swing, checkedTempo(options.tempo))
   const marked = performance.timing ?? performance.notes
   const warp = tempoWarp(marked, performance.bars[0]?.tempo)
   const place = (tick: Tick) => warp(swung(tick))
@@ -331,7 +337,7 @@ export function untilNextBeatGroup(
   beatGroup: number,
   options: { readonly tempo: number; readonly swing?: SwingFeel },
 ): number {
-  const place = placement(performance, options.swing)
+  const place = placement(performance, options.swing, options.tempo)
   const tick = performance.beatGroups[beatGroup]?.tick ?? 0
   const next = performance.beatGroups[beatGroup + 1]?.tick ?? tick + TICKS_PER_BEAT
   return secondsFor(place(next) - place(tick), options.tempo)
