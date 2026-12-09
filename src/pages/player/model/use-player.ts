@@ -36,6 +36,7 @@ import {
   usePracticeClock,
   useSongPlayRecord,
 } from '@/features/record-practised'
+import { useShallowStable } from '@/shared/lib'
 import { opensOnPickup } from '@/shared/lib/music'
 import type { SetupChange } from '@/widgets/player-setup'
 import {
@@ -70,57 +71,21 @@ export function usePlayer(
   const staves = useMemo(() => readStaves(search.staves), [search.staves])
   const progress = useProgressStoreApi()
   const book = usePatternBook()
-  const {
-    transpose,
-    tkey,
-    tchords,
-    clef,
-    pattern,
-    rh,
-    lh,
-    inversion,
-    nearest,
-    chordSize,
-    version,
-    harmony,
-  } = search
-  const choice = useMemo(
-    () =>
-      resolveChoice(
-        piece,
-        {
-          transpose,
-          tkey,
-          tchords,
-          clef,
-          pattern,
-          rh,
-          lh,
-          inversion,
-          nearest,
-          chordSize,
-          version,
-          harmony,
-        },
-        book,
-      ),
-    [
-      piece,
-      transpose,
-      tkey,
-      tchords,
-      clef,
-      pattern,
-      rh,
-      lh,
-      inversion,
-      nearest,
-      chordSize,
-      version,
-      harmony,
-      book,
-    ],
-  )
+  const params = useShallowStable({
+    transpose: search.transpose,
+    tkey: search.tkey,
+    tchords: search.tchords,
+    clef: search.clef,
+    pattern: search.pattern,
+    rh: search.rh,
+    lh: search.lh,
+    inversion: search.inversion,
+    nearest: search.nearest,
+    chordSize: search.chordSize,
+    version: search.version,
+    harmony: search.harmony,
+  })
+  const choice = useMemo(() => resolveChoice(piece, params, book), [piece, params, book])
   const performance = useMemo(
     () => arrangePiece(piece, choice, book, { unfold: true }),
     [piece, choice, book],
