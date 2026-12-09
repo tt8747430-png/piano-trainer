@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · MIDISOFT · Settings › MIDI keyboard › Input gains Ignore notes softer than (Off, then velocity 4 to 64 in fours), as Sibelius's Omit wrong notes · Settings, SettingsLaptop · **pending**
+
 
 
 
