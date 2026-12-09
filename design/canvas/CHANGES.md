@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · GRAPHICS · Export gains Graphics (.svg) after Audio: each page as an SVG, several pages zipped, as Dorico's Graphics export, MuseScore's SVG and Flat's image export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
