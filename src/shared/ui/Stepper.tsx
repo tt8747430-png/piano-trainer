@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react'
 import { useState } from 'react'
+import { cn } from '@/shared/lib'
 import { Input } from './primitives/input'
 
 export function Stepper({
@@ -11,6 +12,7 @@ export function Stepper({
   format = String,
   typed = false,
   disabled = false,
+  wide = false,
   onChange,
   decrease,
   increase,
@@ -23,6 +25,7 @@ export function Stepper({
   format?: (value: number) => string
   typed?: boolean
   disabled?: boolean
+  wide?: boolean
   onChange: (value: number) => void
   decrease: string
   increase: string
@@ -79,7 +82,10 @@ export function Stepper({
       ) : (
         <output
           aria-live="polite"
-          className="min-w-16 text-center text-subhead font-semibold whitespace-nowrap tabular-nums"
+          className={cn(
+            'text-center text-subhead font-semibold whitespace-nowrap tabular-nums',
+            wide ? 'min-w-24' : 'min-w-16',
+          )}
         >
           {format(value)}
         </output>

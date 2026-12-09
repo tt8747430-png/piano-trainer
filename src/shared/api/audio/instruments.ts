@@ -42,9 +42,16 @@ export function createInstruments(
   context: BaseAudioContext,
   loader: SampleLoader,
   destination: AudioNode,
+  tuning: () => number = () => 0,
 ): Instruments {
-  const grand = createSampler(context, loader, SAMPLE_SETS.piano, { release: pianoRelease })
-  const light = createSampler(context, loader, SAMPLE_SETS.pianoLight, { release: pianoRelease })
+  const grand = createSampler(context, loader, SAMPLE_SETS.piano, {
+    release: pianoRelease,
+    tuning,
+  })
+  const light = createSampler(context, loader, SAMPLE_SETS.pianoLight, {
+    release: pianoRelease,
+    tuning,
+  })
   const basses: Record<Exclude<PitchedInstrument, 'piano'>, Sampler | undefined> = {
     bassElectric: undefined,
     bassUpright: undefined,
@@ -54,6 +61,7 @@ export function createInstruments(
   const bassOf = (instrument: Exclude<PitchedInstrument, 'piano'>) =>
     (basses[instrument] ??= createSampler(context, loader, SAMPLE_SETS[instrument], {
       release: () => BASS_RELEASE,
+      tuning,
     }))
   const kitOf = () =>
     (kit ??= createSampler(context, loader, SAMPLE_SETS.drums, {

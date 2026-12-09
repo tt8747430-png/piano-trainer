@@ -42,7 +42,10 @@ export interface SoundSettings {
   readonly recording: number
   readonly click: number
   readonly room: Room
+  readonly tuning: number
 }
+
+export const TUNING = { min: 415, max: 466, standard: 440 } as const
 
 export const OTHER_HAND_LOOKS = ['show', 'dim'] as const
 export type OtherHandLook = (typeof OTHER_HAND_LOOKS)[number]
@@ -267,6 +270,7 @@ export const DEFAULT_SOUND: SoundSettings = {
   recording: 100,
   click: 100,
   room: 'off',
+  tuning: TUNING.standard,
 }
 
 export const DEFAULT_TRAINER: TrainerSettings = { autoNext: false }

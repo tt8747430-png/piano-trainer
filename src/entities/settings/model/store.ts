@@ -30,6 +30,7 @@ import {
   DEFAULT_OTHER_HAND,
   DEFAULT_PLAYBACK,
   DEFAULT_SOUND,
+  TUNING,
   DEFAULT_TRAINER,
   DEFAULT_PROGRESSIONS,
   DEFAULT_CHORD_PLAYER,
@@ -87,7 +88,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 65
+export const SETTINGS_VERSION = 66
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -169,8 +170,12 @@ function soundSettings(value: unknown): SoundSettings {
     recording: isVolume(saved.recording) ? saved.recording : DEFAULT_SOUND.recording,
     click: isVolume(saved.click) ? saved.click : DEFAULT_SOUND.click,
     room: isRoom(saved.room) ? saved.room : DEFAULT_SOUND.room,
+    tuning: isTuning(saved.tuning) ? saved.tuning : DEFAULT_SOUND.tuning,
   }
 }
+
+const isTuning = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= TUNING.min && value <= TUNING.max
 
 function playbackSettings(value: unknown): PlaybackSettings {
   const saved = savedObject<PlaybackSettings>(value)

@@ -44,6 +44,7 @@ export {
   METRONOME_VOLUMES,
   type MidiSettings,
   CHORD_WINDOWS,
+  TUNING,
   CHORD_WINDOW_MS,
   type ChordWindow,
   type PracticeToggle,

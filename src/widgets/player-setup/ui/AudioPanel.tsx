@@ -1,8 +1,8 @@
-import { AudioWaveform, Volume1, Volume2, VolumeX } from 'lucide-react'
+import { AudioWaveform, Gauge, Volume1, Volume2, VolumeX } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import { selectSound, TUNING, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useFold } from '@/features/fold-section'
 import {
   isSolo,
@@ -16,7 +16,7 @@ import {
 import { setSound, setStaffVolume } from '@/features/set-preference'
 import { ROOMS } from '@/shared/api/audio'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
-import { PageSection, PanelFold, Segmented, SoloIcon, VolumeSlider } from '@/shared/ui'
+import { PageSection, PanelFold, Segmented, SoloIcon, Stepper, VolumeSlider } from '@/shared/ui'
 import type { ScoreTrack } from '@/widgets/practice-player'
 import { PartGlyph, PartToggle } from './PartControls'
 
@@ -85,6 +85,7 @@ export function AudioPanel({
   const settings = useSettingsStoreApi()
   const sound = useSettings(selectSound)
   const room = useFold('player.audio.room')
+  const tuning = useFold('player.audio.tuning')
   const volume = useFold('player.audio.volume')
   const laptop = useMediaQuery(LAPTOP)
   const level = (id: TrackId) => (id === 'recording' ? sound.recording : (sound.staves[id] ?? 100))
@@ -106,6 +107,22 @@ export function AudioPanel({
           options={ROOMS.map((each) => ({ value: each, label: t(`audio.rooms.${each}`) }))}
           onChange={(chosen) => setSound(settings, { room: chosen })}
         />
+      </AudioSection>
+      <AudioSection laptop={laptop} icon={Gauge} title={t('audio.tuning')} fold={tuning}>
+        <div className="flex min-h-12 items-center gap-3">
+          <span className="min-w-0 flex-1">{t('audio.concertPitch')}</span>
+          <Stepper
+            label={t('audio.concertPitch')}
+            value={sound.tuning}
+            min={TUNING.min}
+            max={TUNING.max}
+            wide
+            format={(hz) => t('audio.pitchA', { hz })}
+            onChange={(hz) => setSound(settings, { tuning: hz })}
+            decrease={t('audio.lower')}
+            increase={t('audio.higher')}
+          />
+        </div>
       </AudioSection>
       <AudioSection laptop={laptop} icon={Volume2} title={t('audio.volume')} fold={volume}>
         <div className={CARD}>

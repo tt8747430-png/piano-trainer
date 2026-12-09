@@ -357,6 +357,11 @@ export const player: LocaleResources['player'] = {
   },
   audio: {
     room: 'Помещение',
+    tuning: 'Строй',
+    concertPitch: 'Камертон',
+    pitchA: 'Ля = {{hz}} Гц',
+    lower: 'Ниже',
+    higher: 'Выше',
     rooms: { off: 'Нет', studio: 'Студия', hall: 'Зал', cathedral: 'Собор' },
     volume: 'Громкость',
     master: 'Общая громкость',

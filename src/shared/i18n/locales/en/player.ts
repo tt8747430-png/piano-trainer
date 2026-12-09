@@ -343,6 +343,11 @@ export const player = {
   },
   audio: {
     room: 'Room',
+    tuning: 'Tuning',
+    concertPitch: 'Concert pitch',
+    pitchA: 'A = {{hz}} Hz',
+    lower: 'Lower',
+    higher: 'Higher',
     rooms: { off: 'Off', studio: 'Studio', hall: 'Hall', cathedral: 'Cathedral' },
     volume: 'Volume',
     master: 'Master volume',

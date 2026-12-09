@@ -86,6 +86,9 @@ function busOf(context: BaseAudioContext): Bus {
 }
 const outputOf = (context: BaseAudioContext): AudioNode => busOf(context).input
 
+const CONCERT_A = 440
+const centsFrom = (hz: number): number => 1200 * Math.log2(hz / CONCERT_A)
+
 function setRoom(context: BaseAudioContext, room: Room): void {
   const bus = busOf(context)
   if (bus.room === room) return
@@ -529,6 +532,7 @@ export function createWebAudioOutput({
   let stillWatches = 0
   let unwatch: (() => void) | null = null
 
+  let cents = 0
   const openContext = (): AudioContext | null => {
     if (context?.state === 'closed') renew()
     if (context === undefined) {
@@ -537,7 +541,7 @@ export function createWebAudioOutput({
         context.onstatechange = wake
         void recorded.ready(context)
         samples = loadSamples(context)
-        instruments = createInstruments(context, samples, outputOf(context))
+        instruments = createInstruments(context, samples, outputOf(context), () => cents)
         setRoom(context, room)
       }
     }
@@ -710,6 +714,9 @@ export function createWebAudioOutput({
       room = next
       if (context) setRoom(context, next)
     },
+    tune(hz) {
+      cents = centsFrom(hz)
+    },
     async bounce(sounds, seconds, gain = () => 1) {
       const live = openContext()
       const loader = samples
@@ -720,7 +727,7 @@ export function createWebAudioOutput({
         live.sampleRate,
       )
       setRoom(offline, room)
-      const band = createInstruments(offline, loader, outputOf(offline))
+      const band = createInstruments(offline, loader, outputOf(offline), () => cents)
       await band.need(sounds)
       let missed = 0
       const strike = (sound: Sound) => {

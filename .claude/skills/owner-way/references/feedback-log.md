@@ -181,6 +181,10 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Tuning in Audio (2026-12-09, owner: "check whether you removed other features with such excuses"):** Audio's
+  Tuning after Room, Concert pitch A = 440 Hz on a stepper (415–466), as Flat's, MuseScore's and Sibelius's master
+  tuning, for playing along with a piano or a recording that is not at 440; app-wide, the drums untouched.
+
 ### Recordings
 
 - **The recordings as drawn (the Recordings board):** the list (Play in a quiet circle, the name to its page, length and

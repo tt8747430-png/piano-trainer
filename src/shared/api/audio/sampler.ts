@@ -71,7 +71,9 @@ export function createSampler(
     release = () => CUT,
     chokes = {},
     oneVoiceAKey = true,
+    tuning = () => 0,
   }: {
+    tuning?: () => number
     release?: (key: Midi) => number
     chokes?: Readonly<Record<string, readonly string[]>>
     oneVoiceAKey?: boolean
@@ -126,7 +128,7 @@ export function createSampler(
       source.buffer = chosen.buffer
       const semitones =
         typeof key === 'number' && chosen.sample.midi !== undefined ? key - chosen.sample.midi : 0
-      source.playbackRate.value = 2 ** (semitones / 12 + chosen.sample.tune / 1200)
+      source.playbackRate.value = 2 ** (semitones / 12 + (chosen.sample.tune + tuning()) / 1200)
       const output = context.createGain()
       output.gain.value = gain * levelIn(manifest.layers, own, velocity)
       source.connect(output).connect(destination)

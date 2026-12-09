@@ -177,7 +177,11 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     both sizes and in both modes, pressed (sand) while editing; a tap goes back to playing. ✕ leaves the song.
   - **The phone the same model:** its ··· sheet holds the title menu's rows with the rail's places (Instruments,
     Layout, Audio) between them, each a sheet with the laptop panel's body; Export a sheet of the four files.
-  - Not taken: Templates, Note heads, Music font (no difference a learner hears or needs), Tuning, Low-CPU playback.
+  - Built since (owner, 2026-12-09: "check whether you removed other features with such excuses"): Note heads
+    (Notehead ▾), Music font, Templates (New song's Piano · Melody · Voice and piano), and Tuning: Audio's Tuning after
+    Room, Concert pitch A = 440 Hz on a stepper from 415 to 466 (Flat's, MuseScore's and Sibelius's master tuning),
+    app-wide (`sound.tuning`, Settings 66), every pitched sample and the audio export shifted by its cents; the drums
+    keep their pitch. Low-CPU playback stays out: the app's sampler has no costly mode to lighten.
 
 - **The editor's ··· is Flat's ≡ menu** (owner, 2026-11-16: "new completely new design"; `flat-score-editor` 083–090):
   headed by the song's name and its save status; one card of Credits, Instruments, Version history, Layout, Playback

@@ -58,6 +58,7 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'sound.master': 'player',
   'sound.staves': 'player',
   'sound.room': 'player',
+  'sound.tuning': 'player',
   'sound.recording': 'player',
   'sound.click': 'player',
   'trainer.autoNext': 'trainers',
