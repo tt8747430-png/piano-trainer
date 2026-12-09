@@ -17,7 +17,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
-- 2026-12-09 · DRAWERSTEP · the phone Transpose drawer's Semitones wear the kit's one stepper (STEPPER: card paper, the soft line, 12 corner, − +1 +) as Playback speed does, its rows on the 16 inset at 16; the laptop popovers keep their bare steps · PlayerApp, Editor, EditorDraft · **pending**
+- 2026-12-09 · DRAWERSTEP · the phone Transpose drawer's Semitones wear the kit's one stepper (STEPPER: card paper, the soft line, 12 corner, − +1 +) as Playback speed does, its rows on the 16 inset at 16; the laptop popovers keep their bare steps · PlayerApp, Editor, EditorDraft · v1001
 
 - 2026-12-09 · DRAWER16 · the drawers' rows (Playback speed, Mode, Hands, Metronome, Piano, Labels) on the phone's 16 inset as every phone settings row (PHROWS) and the app's GroupField, not 12 · PlayerApp, Editor, EditorDraft · v1000
 
