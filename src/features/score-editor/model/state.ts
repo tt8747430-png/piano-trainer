@@ -4,6 +4,7 @@ import type {
   PlayPass,
   QuarterAccidental,
   StemSide,
+  TempoWord,
 } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
@@ -111,7 +112,11 @@ export type EditorAction =
   | { readonly type: 'dot'; readonly dots?: Dots }
   | { readonly type: 'tuplet'; readonly num: TupletCount }
   | { readonly type: 'numeral' }
-  | { readonly type: 'tempoChange'; readonly tempo: number | null }
+  | {
+      readonly type: 'tempoChange'
+      readonly tempo: number | null
+      readonly word?: TempoWord | undefined
+    }
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'mode'; readonly mode?: EditMode }
   | { readonly type: 'voice' }

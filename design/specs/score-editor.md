@@ -418,6 +418,16 @@ swing.
 
 ### Will build
 
+#### The palette's Tempo section and tempo words (2026-12-09)
+
+Flat's changelog (Nov 3, 2026): tempo words, Grave to Prestissimo, on tempo marks, and a Tempo section in the Notation
+sidebar. The palette gains Tempo after Bars (♩= in the category bar): the tempo change (♩ = n) and Type a tempo move
+there from Bars, then Larghissimo to Prestissimo (`TEMPO_TERMS`), each a tempo change at the chosen note set to the
+middle of its range and printed with its word in bold before the mark ("Allegro ♩ = 138"), its meaning in the tooltip.
+The word is the mark's (`tempoWord`, saved as `tw:allegro`), engraved before the metronome mark and written to MusicXML
+as bold words beside the metronome; changing the number in the tempo change's popover clears the word. Opens only on
+the notes' rows, as the tempo change does. Canvas v1074.
+
 #### Stem up and Stem down (2026-12-09)
 
 Flat's changelog (Nov 23, 2026): Stem up and Stem down buttons in the Pitch and Representation section, K flipping the

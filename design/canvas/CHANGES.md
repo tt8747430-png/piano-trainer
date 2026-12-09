@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · TEMPOSECTION · the palette gains Tempo after Bars (♩= in the category bar): the tempo change and Type a tempo move there from Bars, then Larghissimo to Prestissimo, each a tempo change at the chosen note printed with its word (Allegro ♩ = 138, the middle of its range), as Flat's Tempo section and tempo words (changelog, Nov 3, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
 
 
 
@@ -48,6 +47,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · TEMPOSECTION · the palette gains Tempo after Bars (♩= in the category bar): the tempo change and Type a tempo move there from Bars, then Larghissimo to Prestissimo, each a tempo change at the chosen note printed with its word (Allegro ♩ = 138, the middle of its range), as Flat's Tempo section and tempo words (changelog, Nov 3, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1074
 
 - 2026-12-09 · STEMKEYS · Pitch and representation gains Stem up and Stem down after Cross to lower staff: the chosen notes' stems, their beamed group with them, set up or down (Flip still swaps), as Flat's Stem up and Stem down in its Pitch and Representation section (changelog, Nov 23, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1073
 

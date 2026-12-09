@@ -10,6 +10,7 @@ export const PALETTE_CATEGORIES = [
   'ornaments',
   'dynamics',
   'measures',
+  'tempo',
   'clef',
   'key',
   'time',

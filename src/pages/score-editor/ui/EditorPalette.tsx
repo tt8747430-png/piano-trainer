@@ -53,7 +53,7 @@ import { PaletteFormContext, PaletteTipSide, RecentTools, ToolbarHere } from './
 import { NamesKey } from './NamesKey'
 import { useSectionKeys } from './use-section-keys'
 import { KeyGrid, PaletteSection } from './palette-keys'
-import { ClefKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
+import { ClefKeys, RepeatKeys, TempoKeys, TempoWordKeys, TextKeys } from './ScoreKeys'
 import { TimePicker } from './TimePicker'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -149,9 +149,15 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <KeyGrid>
           <BarKeys />
+          <SwingKeys />
+        </KeyGrid>
+      )
+    case 'tempo':
+      return (
+        <KeyGrid>
           <TempoKeys />
           <FieldKey field="tempo" />
-          <SwingKeys />
+          <TempoWordKeys />
         </KeyGrid>
       )
     case 'clef':
@@ -263,6 +269,7 @@ const CATEGORY_SIGN: Record<
   ornaments: { sign: 'tr', face: 'term' },
   dynamics: { sign: 'ppp', face: 'term' },
   measures: { sign: '\u{1D101}', face: 'music' },
+  tempo: { sign: '♩=', face: 'music' },
   clef: { sign: '\u{1D11E}', face: 'music' },
   key: { sign: '♯♯', face: 'music' },
   time: { sign: '4/4', face: 'serif' },

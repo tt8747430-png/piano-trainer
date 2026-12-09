@@ -814,10 +814,27 @@ class PartWriter {
     if (marks.tempo !== undefined) {
       const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
       const mark = tempoMark(marks.tempo, unit, this.score.meter)
+      const said = marks.tempoWord
+        ? tag(
+            'direction-type',
+            {},
+            tag(
+              'words',
+              { 'font-weight': 'bold' },
+              escapeText(marks.tempoWord[0]?.toUpperCase() + marks.tempoWord.slice(1)),
+            ),
+          )
+        : ''
       out.push(
-        direction(
-          'above',
-          tag('metronome', shown('tempo'), beatUnitXml(unit), text('per-minute', mark)),
+        tag(
+          'direction',
+          { placement: 'above' },
+          said,
+          tag(
+            'direction-type',
+            {},
+            tag('metronome', shown('tempo'), beatUnitXml(unit), text('per-minute', mark)),
+          ),
           staffXml(number),
           tag('sound', { tempo: round((marks.tempo * TICKS_PER_BEAT) / this.divisions) }),
         ),

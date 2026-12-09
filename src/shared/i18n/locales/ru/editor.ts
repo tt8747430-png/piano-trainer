@@ -52,6 +52,7 @@ export const editor: LocaleResources['editor'] = {
       ornaments: 'Мелизмы',
       dynamics: 'Динамика',
       measures: 'Такты и скобки',
+      tempo: 'Темп',
       clef: 'Ключ',
       key: 'Ключевые знаки',
       time: 'Размер',

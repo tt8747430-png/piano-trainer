@@ -11,6 +11,8 @@ import {
   EXPRESSION_GROUPS,
   EXPRESSION_TEXT,
   type ExpressionGroup,
+  TEMPO_TERMS,
+  type TempoTerm,
 } from '@/shared/lib/music'
 import { KeysWait } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -164,6 +166,33 @@ export function TempoKeys() {
         }
       />
       <ExpressionKeys group="tempo" />
+    </KeysWait>
+  )
+}
+
+const wordMark = (term: TempoTerm): number =>
+  Math.round(term.to === undefined ? term.from + 8 : (term.from + term.to) / 2)
+
+export function TempoWordKeys() {
+  const { t } = useTranslation(['editor', 'music'])
+  const { actions } = useScoreEditorContext()
+  const chosen = useNotesChosen()
+  return (
+    <KeysWait value={chosen ? null : t('reason.chooseNote')}>
+      {TEMPO_TERMS.map((term) => {
+        const name = t(`music:tempoWord.${term.word}.name`)
+        return (
+          <TermKey
+            key={term.word}
+            label={name}
+            term={name}
+            meaning={`${t(`music:tempoWord.${term.word}.meaning`)} · ♩ = ${wordMark(term)}`}
+            onClick={() =>
+              actions.dispatch({ type: 'tempoChange', tempo: wordMark(term), word: term.word })
+            }
+          />
+        )
+      })}
     </KeysWait>
   )
 }

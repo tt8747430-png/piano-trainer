@@ -1,3 +1,4 @@
+import type { TempoWord } from './tempo-words'
 import type { SpelledNote } from './note'
 import type { Midi } from './pitch'
 
@@ -294,6 +295,7 @@ export interface NoteMarks {
   readonly expression?: Expression
   readonly grace?: readonly GraceNote[]
   readonly tempo?: number
+  readonly tempoWord?: TempoWord
   readonly swing?: SwingMark
   readonly numeral?: string
   readonly text?: string

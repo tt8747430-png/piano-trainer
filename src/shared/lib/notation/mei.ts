@@ -789,7 +789,7 @@ class Writer {
       const mark = tempoMark(marks.tempo, unit, this.score.meter)
       const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
       controls.push(
-        `<tempo ${own('tempo')} staff="${n}" ${ref} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${unitNote(unit)} = ${mark}</tempo>`,
+        `<tempo ${own('tempo')} staff="${n}" ${ref} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${words(marks.tempoWord && marks.tempoWord[0]?.toUpperCase() + marks.tempoWord.slice(1))}${unitNote(unit)} = ${mark}</tempo>`,
       )
     }
     if (marks.swing)

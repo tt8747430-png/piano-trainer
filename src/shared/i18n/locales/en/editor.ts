@@ -50,6 +50,7 @@ export const editor = {
       ornaments: 'Ornaments',
       dynamics: 'Dynamics',
       measures: 'Bars',
+      tempo: 'Tempo',
       clef: 'Clef',
       key: 'Key signature',
       time: 'Time signature',

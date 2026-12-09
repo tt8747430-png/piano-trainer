@@ -15,6 +15,7 @@ import {
   type SwingMark,
   type TremoloStrokes,
   type Arpeggio,
+  type TempoWord,
 } from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import { isAt, notesOf, withNotes, type Where } from './notes'
@@ -203,8 +204,13 @@ function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal:
   return { ...draft, pedal: pedalLine(there ? kept : [...kept, ...placed]) }
 }
 
-type Words = Pick<NoteMarks, 'tempo' | 'numeral' | 'text'>
-const WORD_FIELDS = ['tempo', 'numeral', 'text'] as const satisfies readonly (keyof Words)[]
+type Words = Pick<NoteMarks, 'tempo' | 'tempoWord' | 'numeral' | 'text'>
+const WORD_FIELDS = [
+  'tempo',
+  'tempoWord',
+  'numeral',
+  'text',
+] as const satisfies readonly (keyof Words)[]
 
 function wordsOnFirst(
   draft: Draft,
@@ -237,8 +243,17 @@ function wordsOnFirst(
   )
 }
 
-export const setTempoChange = (draft: Draft, layer: NoteLayer, span: Where, tempo: number | null) =>
-  wordsOnFirst(draft, layer, span, () => ({ tempo: tempo ?? undefined }))
+export const setTempoChange = (
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  tempo: number | null,
+  word?: TempoWord,
+) =>
+  wordsOnFirst(draft, layer, span, () => ({
+    tempo: tempo ?? undefined,
+    tempoWord: tempo === null ? undefined : word,
+  }))
 
 export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
   wordsOnFirst(draft, layer, span, () => ({ text: text.trim() === '' ? undefined : text.trim() }))

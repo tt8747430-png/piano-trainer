@@ -16,6 +16,7 @@ import {
   TREMOLO_STROKES,
   PLAY_PASSES,
   type PlayPass,
+  TEMPO_WORDS,
 } from '@/shared/lib/music'
 import { pitchText } from './music'
 import { readPitch } from './note-text'
@@ -118,6 +119,7 @@ const GRACE = 'gr:'
 const GLISS = 'gliss'
 const TWO_NOTE_TREMOLO = /^ftrem([1-3])$/
 const TEMPO = 'tempo:'
+const TEMPO_WORD = 'tw:'
 const NUMERAL = 'rn:'
 const TEXT = 'txt:'
 const HEAD = 'head:'
@@ -240,6 +242,9 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word.startsWith(TEMPO)) {
       const tempo = readTempo(word.slice(TEMPO.length))
       read = tempo !== null && once('tempo', tempo)
+    } else if (word.startsWith(TEMPO_WORD)) {
+      const said = TEMPO_WORDS.find((each) => each === word.slice(TEMPO_WORD.length))
+      read = said !== undefined && once('tempoWord', said)
     } else if (word.startsWith(NUMERAL)) {
       const numeral = readNumeral(word.slice(NUMERAL.length))
       read = numeral !== null && once('numeral', numeral)
@@ -323,6 +328,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.expression && EXPRESSION_WORDS[marks.expression],
     marks.grace && graceText(marks.grace),
     marks.tempo !== undefined && `${TEMPO}${marks.tempo}`,
+    marks.tempoWord && `${TEMPO_WORD}${marks.tempoWord}`,
     marks.swing && SWING_WORDS[marks.swing],
     marks.numeral && `${NUMERAL}${marks.numeral}`,
     marks.text && `${TEXT}${encodeURIComponent(marks.text)}`,

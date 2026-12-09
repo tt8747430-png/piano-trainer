@@ -789,7 +789,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         action.type === 'numeral'
           ? toggleNumeral(draft, layer, span)
           : action.type === 'tempoChange'
-            ? setTempoChange(draft, layer, span, action.tempo)
+            ? setTempoChange(draft, layer, span, action.tempo, action.word)
             : setText(draft, layer, span, action.text)
       return commit(state, next, { struck: null, selection: state.selection })
     }
