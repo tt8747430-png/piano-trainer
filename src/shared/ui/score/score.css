@@ -143,3 +143,96 @@
 [data-slot='score'] .mark-not-printed {
   visibility: hidden;
 }
+
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc]:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  stroke: var(--foreground);
+  stroke-width: 30px;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='0']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #e3242b;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='1']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #f0502c;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='2']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #f58a1f;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='3']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #ffb21e;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='4']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #fce400;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='5']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #8dc63f;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='6']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #62bc47;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='7']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #00a651;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='8']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #2b8fae;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='9']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #6a3e98;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='10']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #a66be0;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='11']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle) {
+  fill: #e2479a;
+}

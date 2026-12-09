@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Note colours (2026-12-09, owner: "implement all the musescore features"):** View gains Note colours after Note
+  names: each notehead in its Boomwhackers colour by pitch, as Flat's Note heads › Color and Sibelius's Boomwhacker
+  Note Colors; the played and chosen notes keep their own colours.
 - **Graphics export (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Export ends in
   Graphics (.svg): each page as an SVG, several zipped, as Dorico's, MuseScore's and Flat's image export.
 

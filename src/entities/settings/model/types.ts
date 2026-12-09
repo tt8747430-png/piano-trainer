@@ -180,6 +180,7 @@ export interface ScoreViewSettings {
   readonly hearNotes: boolean
   readonly hearChord: boolean
   readonly hearFixed: boolean
+  readonly noteColours: boolean
   readonly keys: boolean
   readonly hands: boolean
   readonly angle: CameraAngle
@@ -203,6 +204,7 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   hearNotes: true,
   hearChord: false,
   hearFixed: false,
+  noteColours: false,
   keys: true,
   hands: true,
   angle: 'seat',

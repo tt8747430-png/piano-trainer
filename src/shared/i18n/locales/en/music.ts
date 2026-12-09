@@ -271,6 +271,7 @@ export const music = {
       lyrics: 'Lyrics',
       fingers: 'Finger numbers',
       noteNames: 'Note names',
+      noteColours: 'Note colours',
       annotations: 'Your annotations',
       outOfRange: 'Notes out of range',
       transposing: 'Transposing score',

@@ -4,6 +4,7 @@ export const SHEET_PARTS = [
   'lyrics',
   'fingers',
   'noteNames',
+  'noteColours',
   'annotations',
   'outOfRange',
   'transposing',

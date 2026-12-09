@@ -368,7 +368,8 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
       | 'transposing'
       | 'hearNotes'
       | 'hearChord'
-      | 'hearFixed',
+      | 'hearFixed'
+      | 'noteColours',
   ) => (typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_SCORE_VIEW[key])
   return {
     layout: isSheetView(saved.layout) ? saved.layout : DEFAULT_SCORE_VIEW.layout,
@@ -386,6 +387,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     hearNotes: switched('hearNotes'),
     hearChord: switched('hearChord'),
     hearFixed: switched('hearFixed'),
+    noteColours: switched('noteColours'),
     keys: switched('keys'),
     hands: switched('hands'),
     angle: isCameraAngle(saved.angle) ? saved.angle : DEFAULT_SCORE_VIEW.angle,

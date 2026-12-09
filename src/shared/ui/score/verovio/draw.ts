@@ -96,6 +96,7 @@ export async function drawScore(
     [...measure.children]
       .filter((child) => child.classList.contains('staff'))
       .forEach((group, index) => group.setAttribute('data-staff', options.staves[index] ?? ''))
+  markPitchClasses(element, score)
   if (options.names) nameHeads(element, score)
   host.replaceChildren(...sheet.childNodes)
   return withKeys(layout, score)
@@ -147,6 +148,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) 
     }
   drawJazzMarks(element, score)
   centreFourBarRepeats(element)
+  markPitchClasses(element, score)
   if (page.measureNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
 }
@@ -216,6 +218,22 @@ const HALF_HEAD = 106
 const NAMED_RADIUS = 96
 const OPEN_HEADS = /#E0A[023]-/
 const SVG = 'http://www.w3.org/2000/svg'
+
+function markPitchClasses(svg: SVGSVGElement, score: Score) {
+  const classes = new Map<string, number>()
+  for (const measure of score.measures)
+    for (const staff of score.staves)
+      for (const voice of measure.staves[staff] ?? [])
+        for (const event of voice.events)
+          if (event.kind === 'notes')
+            event.notes.forEach((written, i) =>
+              classes.set(`n-${staff}-${event.tick}-${i}`, written.midi % 12),
+            )
+  for (const note of svg.querySelectorAll<SVGGElement>('g.note[id^="n-"]')) {
+    const pitchClass = classes.get(note.id)
+    if (pitchClass !== undefined) note.setAttribute('data-pc', String(pitchClass))
+  }
+}
 
 function nameHeads(svg: SVGSVGElement, score: Score) {
   const names = new Map<string, string>()

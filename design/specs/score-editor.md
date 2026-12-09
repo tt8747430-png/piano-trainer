@@ -755,6 +755,18 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Note colours (built 2026-12-09)
+
+View › Sheet options gains Note colours (off) after Note names, as Flat's Note heads › Color › Boomwhackers
+(`flat/FLAT_SETTINGS_TOOLS_FLOWS.md`, Note heads) and Sibelius's Boomwhacker Note Colors and Color Pitches
+(`sibelius/plugins/PLUGINS.md`, p.383; its takeaway 3, "map to per-note colour in Verovio"). On, every notehead takes
+its Boomwhackers colour by pitch, edged in ink so yellow reads on the paper: C red, C♯ red-orange, D orange, D♯ amber,
+E yellow, F light green, F♯ green, G dark green, G♯ teal, A purple, A♯ violet, B pink (the sharps from bimbadi's chart,
+bimbadi.com/en/color-chart). A note being played or chosen keeps its hand's or the selection's colour. A named head
+(Note names) is coloured too. One setting for the Player and the editor (`scoreView.noteColours`, the Player's home);
+each drawn note carries its pitch class (`data-pc`) and `score.css` colours it while the root holds
+`data-note-colours`. Board: Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1063.
+
 #### Graphics export (built 2026-12-09)
 
 Export ends in Graphics (.svg) after Audio (owner, 2026-12-09: "add features from the musescore dorico flat

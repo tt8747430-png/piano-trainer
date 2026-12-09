@@ -1,5 +1,5 @@
 import { type ReactNode, useLayoutEffect } from 'react'
-import { resolveTheme, selectTheme, useSettings } from '@/entities/settings'
+import { resolveTheme, selectScoreView, selectTheme, useSettings } from '@/entities/settings'
 import { BAR_COLORS, THEME_COLORS } from '@/shared/config'
 import { useMediaQuery } from '@/shared/lib'
 
@@ -9,6 +9,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSettings(selectTheme)
   const prefersDark = useMediaQuery(DARK_SCHEME)
   const painted = resolveTheme(theme, prefersDark)
+  const noteColours = useSettings(selectScoreView).noteColours
+
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-note-colours', noteColours)
+  }, [noteColours])
 
   useLayoutEffect(() => {
     const root = document.documentElement
