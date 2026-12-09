@@ -36,6 +36,7 @@ import { ErrorListener } from './providers/ErrorListener'
 import { LocaleSync } from './providers/LocaleSync'
 import { MidiReconnect } from './providers/MidiReconnect'
 import { MidiSync } from './providers/MidiSync'
+import { NoteNames } from './providers/NoteNames'
 import { ThemeProvider } from './providers/ThemeProvider'
 import type { Stores } from './composition-root'
 import type { AppRouter } from './router'
@@ -103,11 +104,13 @@ export function App({
                                                 <MidiReconnect />
                                                 <MidiSync />
                                                 <ThemeProvider>
-                                                  <ShortcutsProvider>
-                                                    <RouterProvider router={router} />
-                                                    <Toaster />
-                                                    <Confirmer />
-                                                  </ShortcutsProvider>
+                                                  <NoteNames>
+                                                    <ShortcutsProvider>
+                                                      <RouterProvider router={router} />
+                                                      <Toaster />
+                                                      <Confirmer />
+                                                    </ShortcutsProvider>
+                                                  </NoteNames>
                                                 </ThemeProvider>
                                               </ServicesProvider>
                                             </NotificationsStoreProvider>

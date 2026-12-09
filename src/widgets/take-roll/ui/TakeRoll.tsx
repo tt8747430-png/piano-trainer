@@ -13,6 +13,7 @@ import {
 } from '@/shared/lib/music'
 import { barIndexAt, rollOf } from '../model/roll'
 import { RollPlayhead } from './RollPlayhead'
+import { useOctaveShift } from '@/shared/ui'
 
 const BAR = 100
 const LANE = 8
@@ -29,7 +30,7 @@ function SplitHandle({
 }) {
   const { t } = useTranslation('editor')
   const dragging = useRef(false)
-  const name = printedKeyName(split.key)
+  const name = printedKeyName(split.key, useOctaveShift())
   const move = (key: number) => {
     const kept = Math.min(PIANO.to, Math.max(PIANO.from + 1, key))
     if (kept !== split.key) split.onChange(midi(kept))

@@ -13,6 +13,7 @@ import { PIANO_LAYOUT, spanOf, type KeySize, type NamedKeys, type Swipe } from '
 import { midi, PIANO, type KeyRange, type Midi } from '@/shared/lib/music'
 import { Key } from './Key'
 import { keyDescription, keyLook, type KeyStates, type KeyStateWords } from './key-look'
+import { useOctaveShift } from '../octave-shift'
 import { useKeyNames } from './use-key-names'
 import { useKeyPointers } from './use-key-pointers'
 import { useKeyboardScroll } from './use-keyboard-scroll'
@@ -75,6 +76,7 @@ export function PianoKeyboard({
   onKeyRelease?: ((key: Midi) => void) | undefined
 }) {
   const { t } = useTranslation('common')
+  const shift = useOctaveShift()
   const scroller = useRef<HTMLDivElement>(null)
   const keys = useRef<HTMLDivElement>(null)
   const names = useKeyNames()
@@ -137,7 +139,7 @@ export function PianoKeyboard({
         const look = keyLook(
           key.midi,
           { marks, lit, selected, outlined, wrong, down },
-          { namedKeys, letters, markNotes },
+          { namedKeys, letters, markNotes, shift },
         )
         return (
           <Key
@@ -165,6 +167,7 @@ export function PianoKeyboard({
       namedKeys,
       letters,
       markNotes,
+      shift,
       names,
       words,
       tabStop,

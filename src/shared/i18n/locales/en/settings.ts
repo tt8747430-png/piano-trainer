@@ -14,6 +14,7 @@ export const settings = {
     back: 'Back to {{page}}',
   },
   language: { label: 'Language', app: 'App language', en: 'English', ru: 'Русский' },
+  notes: { label: 'Notes', middleC: 'Middle C' },
   theme: {
     label: 'Appearance',
     row: 'Theme',

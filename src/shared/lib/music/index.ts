@@ -54,6 +54,9 @@ export {
   type KeysAround,
   octaveOf,
   printedKeyName,
+  MIDDLE_C_NAMES,
+  octaveShift,
+  type MiddleCName,
   rangeOf,
   type KeyRange,
 } from './keyboard'

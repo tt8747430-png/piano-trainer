@@ -17,7 +17,7 @@ import {
   SCALE_KINDS,
   writtenName,
 } from '@/shared/lib/music'
-import { INVERSION_NAMES } from '@/shared/ui'
+import { INVERSION_NAMES, useOctaveShift } from '@/shared/ui'
 
 const STEPS = ['1', '2', '3', '4'] as const
 const PLACES = [
@@ -45,6 +45,7 @@ export function useRoundWords() {
   const { t } = useTranslation(['quiz', 'music'])
   const scaleName = useScaleName()
   const keyName = useKeyName()
+  const shift = useOctaveShift()
 
   const signatureCount = (option: string) => {
     const match = COUNT.exec(option)
@@ -161,7 +162,7 @@ export function useRoundWords() {
       case 'name-scale':
         return scaleName(question.root, question.kind)
       case 'read-note':
-        return printedSymbol(writtenName(question.key, question.spelled))
+        return printedSymbol(writtenName(question.key, question.spelled, shift))
       case 'key-degrees':
         return question.notes.map((tone) => printedNote(tone.note)).join(' ')
       case 'key-signature':
@@ -182,12 +183,12 @@ export function useRoundWords() {
   }
 
   function notes(question: Question): string {
-    const said = whyAnswer(question).values.notes
+    const said = whyAnswer(question, shift).values.notes
     return typeof said === 'string' && said !== '' ? said : answer(question)
   }
 
   function why(question: Question): string {
-    const { key: kind, values } = whyAnswer(question)
+    const { key: kind, values } = whyAnswer(question, shift)
     const text = (name: string) => String(values[name] ?? '')
     const count = Number(values.count ?? 0)
     const chord = {

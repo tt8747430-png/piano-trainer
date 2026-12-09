@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { isHandLayer, verseCount } from '@/features/score-editor'
+import { useOctaveShift } from '@/shared/ui'
 import { useLayerName } from '@/widgets/score-sheet'
 import { caretSaid } from '../model/caret-said'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -16,7 +17,7 @@ export function CaretLine() {
   const mode = useEditorState((state) => state.mode)
   const grace = useEditorState((state) => state.grace)
   const voice = useEditorState((state) => state.voice)
-  const said = caretSaid({ draft, caret, layer, chordNote, mode, grace })
+  const said = caretSaid({ draft, caret, layer, chordNote, mode, grace, shift: useOctaveShift() })
   const valueWord = useValueWord()
   const layerName = useLayerName(useStaffHeads())
   const where = (() => {

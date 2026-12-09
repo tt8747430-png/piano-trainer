@@ -12,7 +12,7 @@ import {
   savedObject,
   type SavingOptions,
 } from '@/shared/lib'
-import { isInversion, midi, type Midi } from '@/shared/lib/music'
+import { isInversion, MIDDLE_C_NAMES, midi, type Midi } from '@/shared/lib/music'
 import { beatsOf, BPM_RANGE, isMetronomeMeter } from '@/shared/lib/schedule'
 import {
   CHORD_KEYS_MAX,
@@ -88,7 +88,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 67
+export const SETTINGS_VERSION = 68
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -154,6 +154,8 @@ function practiceToggles(value: unknown): PracticeToggles {
 }
 
 const isRoom = isOneOf(ROOMS)
+
+const isMiddleC = isOneOf(MIDDLE_C_NAMES)
 
 const isVolume = (value: unknown): value is number => isCount(value) && value <= 100
 
@@ -401,6 +403,7 @@ function keyboardSettings(value: unknown, current: KeyboardSettings): KeyboardSe
     folded: typeof saved.folded === 'boolean' ? saved.folded : current.folded,
     foldedLandscape:
       typeof saved.foldedLandscape === 'boolean' ? saved.foldedLandscape : current.foldedLandscape,
+    middleC: isMiddleC(saved.middleC) ? saved.middleC : current.middleC,
   }
 }
 

@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { selectLocale, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import { selectKeyboard, selectLocale, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { TypingSwitch } from '@/features/live-keyboard'
-import { setLocale } from '@/features/set-preference'
+import { setKeyboard, setLocale } from '@/features/set-preference'
 import { ShortcutsButton } from '@/features/shortcuts-help'
 import { LOCALES } from '@/shared/i18n'
 import { hasFinePointer } from '@/shared/lib'
+import { MIDDLE_C_NAMES } from '@/shared/lib/music'
 import { GroupRow, GroupSegmented, Segmented, SettingsGroup } from '@/shared/ui'
 import { SettingsScreen, UpdateRows, useSettingsDialog } from '@/widgets/settings-screen'
 
@@ -12,7 +13,9 @@ export function GeneralPage() {
   const { t } = useTranslation(['settings', 'common'])
   const settings = useSettingsStoreApi()
   const locale = useSettings(selectLocale)
+  const { middleC } = useSettings(selectKeyboard)
   const inDialog = useSettingsDialog() !== null
+  const middleCs = MIDDLE_C_NAMES.map((value) => ({ value, label: value }))
   const languages = LOCALES.map((value) => ({ value, label: t(`language.${value}`) }))
   return (
     <SettingsScreen title={t('pages.general')}>
@@ -37,6 +40,30 @@ export function GeneralPage() {
             value={locale}
             options={languages}
             onChange={(value) => setLocale(settings, value)}
+          />
+        </SettingsGroup>
+      )}
+      {inDialog ? (
+        <SettingsGroup flush title={t('notes.label')}>
+          <GroupRow label={t('notes.middleC')} setting="keyboard.middleC">
+            <div className="w-60 shrink-0 py-1.5">
+              <Segmented
+                label={t('notes.middleC')}
+                value={middleC}
+                options={middleCs}
+                onChange={(value) => setKeyboard(settings, { middleC: value })}
+              />
+            </div>
+          </GroupRow>
+        </SettingsGroup>
+      ) : (
+        <SettingsGroup flush title={t('notes.label')}>
+          <GroupSegmented
+            setting="keyboard.middleC"
+            label={t('notes.middleC')}
+            value={middleC}
+            options={middleCs}
+            onChange={(value) => setKeyboard(settings, { middleC: value })}
           />
         </SettingsGroup>
       )}

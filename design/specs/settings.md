@@ -12,6 +12,11 @@ home: `settings-index.md`.
 - **The account first:** the initial, the name, the email and "Synced 2 min ago" with a green dot.
 - **Pictures for visual choices** ("these are very heavy to read"): General's Appearance is three small screens
   (Match system split light and dark, Light, Dark), the chosen one ringed in ink; Language is English | Русский.
+- **Middle C (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** General's Notes holds
+  Middle C, C3 · C4 · C5, C4 by default, as Dorico's Preferences › General › Middle C, for a learner whose keyboard
+  (Yamaha's C3) or school names the octaves another way. It renames every octave the app shows (the keys' labels, the
+  editor's caret line, the Piano sheet's range, a recording's split point, the quiz's note); the engraving and the
+  saved music never change.
 - **Destructive last, alone, red:** Reset progress at the foot of Storage and backup.
 - **Laptop:** the group list in a 372 pane with the account above it, the chosen page beside it in a 704 column.
 - **The sidebar's foot is one account row, as Claude's** (owner, 2026-11-05 and 2026-11-17: "the side bar is not done

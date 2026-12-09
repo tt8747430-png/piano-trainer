@@ -4448,6 +4448,8 @@ are reference only, but progressions are facts.
 - **Settings refactored and audited (2026-11-05):** a Back on every page; on a laptop the section list and the page
   scroll apart; each preference checked for whether it belongs in app Settings or its screen's gear; professional
   wording.
+- **Middle C (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Settings › General › Notes ›
+  Middle C, C3 · C4 · C5, as Dorico's preference; it renames the octaves shown, never the engraving.
 - **Settings on a laptop is a dialog, as Claude's (owner, 2026-11-17: "make all the settings like the claude.ai does
   with all the settings in the popup like this", four screenshots of claude.ai's Settings; "the settings are still
   not"):** the gear opens Settings over the page it came from, the page dimmed behind; the dialog's bar is the word

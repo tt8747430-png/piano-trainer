@@ -31,6 +31,7 @@ import {
   SwitchRow,
   GroupSegmented,
   PanelPopover,
+  useOctaveShift,
 } from '@/shared/ui'
 
 const BLOCK = 'flex flex-col gap-2 rounded-control bg-card px-4 pt-3 pb-4 ring-1 ring-hairline'
@@ -73,6 +74,7 @@ export function PianoSheet<R extends string>({
   midi: string
 }) {
   const { t } = useTranslation(['player', 'common'])
+  const shift = useOctaveShift()
   const [open, setOpen] = useState(false)
   const online = useOnline()
   const store = useSettingsStoreApi()
@@ -128,15 +130,15 @@ export function PianoSheet<R extends string>({
           <div className="flex items-center justify-between gap-3">
             <span className="text-base text-foreground">{t('pianoSheet.range')}</span>
             <span className="text-sm text-muted-foreground tabular-nums">
-              {printedKeyName(range.low)} – {printedKeyName(range.high)}
+              {printedKeyName(range.low, shift)} – {printedKeyName(range.high, shift)}
             </span>
           </div>
           <KeyStrip
             low={range.low}
             high={range.high}
             label={t('pianoSheet.rangeShown', {
-              from: printedKeyName(range.low),
-              to: printedKeyName(range.high),
+              from: printedKeyName(range.low, shift),
+              to: printedKeyName(range.high, shift),
             })}
             {...(range.move ? { move: range.move } : {})}
           />

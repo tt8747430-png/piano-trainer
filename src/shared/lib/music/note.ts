@@ -87,8 +87,8 @@ export const writtenOctave = (key: Midi, spelled: SpelledNote): number =>
 export const noteName = (spelled: SpelledNote): string =>
   spelled.letter + ACCIDENTAL_SIGNS[spelled.accidental]
 
-export const writtenName = (key: Midi, spelled: SpelledNote): string =>
-  `${noteName(spelled)}${writtenOctave(key, spelled)}`
+export const writtenName = (key: Midi, spelled: SpelledNote, shift = 0): string =>
+  `${noteName(spelled)}${writtenOctave(key, spelled) + shift}`
 
 const isLetter = (value: string): value is Letter => LETTERS.some((letter) => letter === value)
 

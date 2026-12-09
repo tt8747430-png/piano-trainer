@@ -9,8 +9,12 @@ export const isBlackKey = (key: Midi): boolean => BLACK.has(pitchClass(key))
 
 export const octaveOf = (key: Midi): number => Math.floor(key / 12) - 1
 
-export const printedKeyName = (key: Midi): string =>
-  `${noteName(plainSpelling(pitchClass(key), true))}${octaveOf(key)}`
+export const MIDDLE_C_NAMES = ['C3', 'C4', 'C5'] as const
+export type MiddleCName = (typeof MIDDLE_C_NAMES)[number]
+export const octaveShift = (middleC: MiddleCName): number => MIDDLE_C_NAMES.indexOf(middleC) - 1
+
+export const printedKeyName = (key: Midi, shift = 0): string =>
+  `${noteName(plainSpelling(pitchClass(key), true))}${octaveOf(key) + shift}`
 
 export interface KeyRange {
   readonly from: Midi

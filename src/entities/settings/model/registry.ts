@@ -64,6 +64,7 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'trainer.autoNext': 'trainers',
   'keyboard.namedKeys': 'piano-sheet',
   'keyboard.typing': 'general',
+  'keyboard.middleC': 'general',
   'recorder.click': 'score-editor',
   'recorder.tune': 'score-editor',
   'recorder.countIn': 'score-editor',

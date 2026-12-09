@@ -114,7 +114,7 @@ function numeralTriad(numeral: string, key: Key) {
   return { chord, notes: spellChord(chord.root, chord.quality) }
 }
 
-export function whyAnswer(question: Question): LocalizedWhy {
+export function whyAnswer(question: Question, shift = 0): LocalizedWhy {
   switch (question.mode) {
     case 'build-chord':
       if (question.cadence) {
@@ -140,7 +140,7 @@ export function whyAnswer(question: Question): LocalizedWhy {
       return {
         key: 'note',
         values: {
-          note: `${printedNote(question.spelled)}${writtenOctave(question.key, question.spelled)}`,
+          note: `${printedNote(question.spelled)}${writtenOctave(question.key, question.spelled) + shift}`,
           clef: question.clef === 'bass' ? 'bass' : 'treble',
           place: notePlace(question.key, question.spelled, question.clef),
         },

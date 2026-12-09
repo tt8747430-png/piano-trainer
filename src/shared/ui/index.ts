@@ -180,6 +180,7 @@ export { PHONE_PAGE_INSET, PHONE_PAGE_MOST, PhoneScorePage } from './PhoneScoreP
 export { LINES_HEAD, SheetTitle, type TitlePlace } from './SheetTitle'
 export { PageCredits, SheetCredits } from './SheetCredits'
 export { PageTextStyle, usePageText } from './page-text'
+export { OctaveShift, useOctaveShift } from './octave-shift'
 export { useCreditLine } from './use-credit-line'
 export { hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
 export { useCanvasReveal } from './canvas-reveal'

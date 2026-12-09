@@ -16,6 +16,7 @@ export const settings: LocaleResources['settings'] = {
     back: 'Назад: {{page}}',
   },
   language: { label: 'Язык', app: 'Язык приложения', en: 'English', ru: 'Русский' },
+  notes: { label: 'Ноты', middleC: 'До первой октавы' },
   theme: {
     label: 'Оформление',
     row: 'Тема',

@@ -32,6 +32,7 @@ export interface KeyStates {
 
 export interface KeyText {
   readonly namedKeys: NamedKeys
+  readonly shift?: number
   readonly letters?: ReadonlyMap<Midi, string> | undefined
   readonly markNotes: boolean
 }
@@ -62,10 +63,10 @@ export function keyFill(key: Midi, states: KeyStates, mark = states.marks?.get(k
   return isBlackKey(key) ? 'black' : 'white'
 }
 
-function nameOf(key: Midi, namedKeys: NamedKeys): string | undefined {
+function nameOf(key: Midi, namedKeys: NamedKeys, shift: number): string | undefined {
   if (namedKeys === 'none') return undefined
   const pc = pitchClass(key)
-  if (pc === 0) return printedKeyName(key)
+  if (pc === 0) return printedKeyName(key, shift)
   return namedKeys === 'all' ? printedNote(plainSpelling(pc, true)) : undefined
 }
 
@@ -87,7 +88,7 @@ function labelOf(
     }
   }
   if (wrong) return { kind: 'mark', text: WRONG_MARK }
-  const name = nameOf(key, text.namedKeys)
+  const name = nameOf(key, text.namedKeys, text.shift ?? 0)
   return name === undefined ? undefined : { kind: 'name', text: name }
 }
 
