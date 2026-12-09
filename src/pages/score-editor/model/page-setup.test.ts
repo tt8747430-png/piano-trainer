@@ -12,9 +12,17 @@ describe('the Layout’s page (A40)', () => {
       noteSpacing: 0.5,
       measureNumbers: 'system',
       hideEmpty: 'never',
+      stretchLastPast: 0.5,
       font: 'Bravura',
       systemBars: undefined,
     })
+  })
+
+  it('stretches the last line never, once past half full, or always', () => {
+    expect(pageSetup({ lastLine: 'never' }).stretchLastPast).toBe(1)
+    expect(pageSetup({ lastLine: 'always' }).stretchLastPast).toBe(0)
+    expect(savedLayout({ lastLine: 'always', staffSize: 7 })).toEqual({ lastLine: 'always' })
+    expect(savedLayout({ lastLine: 'pastHalf' })).toBeUndefined()
   })
 
   it('turns the page, sets its size, margins, staff, spacing, systems and font', () => {

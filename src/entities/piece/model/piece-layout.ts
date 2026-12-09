@@ -25,6 +25,8 @@ export const HIDE_EMPTY = ['never', 'afterFirst', 'always'] as const
 export type HideEmpty = (typeof HIDE_EMPTY)[number]
 export const MEASURE_NUMBERS = ['every', 'system', 'none'] as const
 export type MeasureNumbers = (typeof MEASURE_NUMBERS)[number]
+export const LAST_LINES = ['never', 'pastHalf', 'always'] as const
+export type LastLine = (typeof LAST_LINES)[number]
 export const MUSIC_FONTS = ['Bravura', 'Petaluma', 'Leland'] as const
 export type MusicFont = (typeof MUSIC_FONTS)[number]
 
@@ -45,6 +47,7 @@ export interface PieceLayout {
   readonly noteSpacing?: number
   readonly barsPerLine?: number
   readonly measureNumbers?: MeasureNumbers
+  readonly lastLine?: LastLine
   readonly hideEmpty?: HideEmpty
   readonly font?: MusicFont
 }
@@ -65,6 +68,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   noteSpacing: NOTE_SPACING.standard,
   barsPerLine: null,
   measureNumbers: 'system',
+  lastLine: 'pastHalf',
   hideEmpty: 'never',
   font: 'Bravura',
 }
@@ -105,6 +109,7 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   keep('noteSpacing', inRange(saved.noteSpacing, NOTE_SPACING))
   if (isBarsPerLine(saved.barsPerLine)) kept.barsPerLine = saved.barsPerLine
   keep('measureNumbers', oneOf(MEASURE_NUMBERS, saved.measureNumbers))
+  keep('lastLine', oneOf(LAST_LINES, saved.lastLine))
   keep('hideEmpty', oneOf(HIDE_EMPTY, saved.hideEmpty))
   keep('font', oneOf(MUSIC_FONTS, saved.font))
   return Object.keys(kept).length > 0 ? kept : undefined

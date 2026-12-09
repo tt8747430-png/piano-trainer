@@ -6,6 +6,7 @@ import {
   HIDE_EMPTY,
   MARGIN_CM,
   MARGIN_SIDES,
+  LAST_LINES,
   MEASURE_NUMBERS,
   MUSIC_FONTS,
   NOTE_SPACING,
@@ -281,6 +282,16 @@ export function LayoutPanel() {
                 increase={t('layout.moreBars')}
               />
             </div>
+            <span>{t('layout.lastLine')}</span>
+            <CheckedRows
+              label={t('layout.lastLine')}
+              value={layout.lastLine}
+              options={LAST_LINES.map((each) => ({
+                value: each,
+                label: t(`layout.lastLineChoices.${each}`),
+              }))}
+              onChange={(lastLine) => set({ lastLine })}
+            />
           </>,
         )}
         {fold(

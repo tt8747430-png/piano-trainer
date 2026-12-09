@@ -59,6 +59,8 @@ export {
   isBarsPerLine,
   MARGIN_CM,
   MARGIN_SIDES,
+  LAST_LINES,
+  type LastLine,
   MEASURE_NUMBERS,
   MUSIC_FONTS,
   NOTE_SPACING,

@@ -16,6 +16,7 @@ export interface PageSetup {
   readonly noteSpacing: number
   readonly measureNumbers: 'every' | 'system' | 'none'
   readonly hideEmpty: 'never' | 'afterFirst' | 'always'
+  readonly stretchLastPast: number
   readonly font: 'Bravura' | 'Petaluma' | 'Leland'
   readonly systemBars?: number | undefined
 }
@@ -45,7 +46,7 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     condense: page.hideEmpty === 'never' ? 'none' : 'auto',
     condenseFirstPage: page.hideEmpty === 'always',
     mnumInterval: page.measureNumbers === 'every' ? 1 : 0,
-    minLastJustification: 0.8,
+    minLastJustification: page.stretchLastPast,
     header: 'auto',
     footer: 'none',
     svgViewBox: true,

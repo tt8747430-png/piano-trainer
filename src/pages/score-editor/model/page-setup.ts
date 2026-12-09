@@ -1,4 +1,6 @@
-import { fullLayout, NOTE_SPACING, pageMm, type PieceLayout } from '@/entities/piece'
+import { fullLayout, NOTE_SPACING, pageMm, type LastLine, type PieceLayout } from '@/entities/piece'
+
+const STRETCH_PAST: Readonly<Record<LastLine, number>> = { never: 1, pastHalf: 0.5, always: 0 }
 import type { PageSetup } from '@/shared/ui/score'
 
 const MM_PER_CM = 10
@@ -21,6 +23,7 @@ export function pageSetup(layout: PieceLayout | undefined): PageSetup {
     noteSpacing: (full.noteSpacing - NOTE_SPACING.min) / (NOTE_SPACING.max - NOTE_SPACING.min),
     measureNumbers: full.measureNumbers,
     hideEmpty: full.hideEmpty,
+    stretchLastPast: STRETCH_PAST[full.lastLine],
     font: full.font,
     systemBars: full.barsPerLine ?? undefined,
   }

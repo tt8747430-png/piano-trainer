@@ -196,6 +196,8 @@ export const editor = {
     compact: 'Compact',
     wide: 'Wide',
     normal: 'Normal',
+    lastLine: 'Stretch last line',
+    lastLineChoices: { never: 'Never', pastHalf: 'Past half full', always: 'Always' },
     barsPerLine: 'Bars per system',
     auto: 'Auto',
     fewerBars: 'Fewer bars per system',

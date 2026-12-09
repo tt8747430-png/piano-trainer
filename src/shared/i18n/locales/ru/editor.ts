@@ -198,6 +198,12 @@ export const editor: LocaleResources['editor'] = {
     compact: 'Плотно',
     wide: 'Широко',
     normal: 'Обычно',
+    lastLine: 'Растягивать последнюю строку',
+    lastLineChoices: {
+      never: 'Никогда',
+      pastHalf: 'Если заполнена больше чем наполовину',
+      always: 'Всегда',
+    },
     barsPerLine: 'Тактов в системе',
     auto: 'Авто',
     fewerBars: 'Меньше тактов в системе',
