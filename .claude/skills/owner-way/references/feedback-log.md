@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Type a dynamic (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Dynamics opens
+  with Type a dynamic (⇧D), a field at the note, as Dorico's dynamics popover.
+
 - **Fixed velocity (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** While editing holds
   Fixed velocity (off): a note is heard at the dynamic in force, as Dorico's auditioning.
 

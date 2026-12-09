@@ -1,3 +1,4 @@
+import { FieldKey } from './FieldKey'
 import { PaletteGlyph } from './palette-glyph'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -449,6 +450,7 @@ export function DynamicKeys() {
   const { t } = useTranslation('editor')
   return (
     <>
+      <FieldKey field="dynamic" />
       {DYNAMICS.map((dynamic) => (
         <MarkKey key={dynamic} mark={{ kind: 'dynamic', dynamic }} label={t(`marks.${dynamic}`)}>
           <span aria-hidden className={PRINTED}>

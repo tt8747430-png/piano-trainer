@@ -2,7 +2,7 @@ import { useScoreEditorContext } from '../model/editor-context'
 import { ChordSymbolField } from './ChordSymbolField'
 import { FingeringField } from './FingeringField'
 import { LyricsField } from './LyricsField'
-import { TextField } from './WordsFields'
+import { DynamicField, TextField } from './WordsFields'
 
 export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
   const { view } = useScoreEditorContext()
@@ -16,6 +16,8 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
       return <FingeringField anchor={anchor} />
     case 'text':
       return <TextField anchor={anchor} />
+    case 'dynamic':
+      return <DynamicField anchor={anchor} />
     case undefined:
       return null
   }

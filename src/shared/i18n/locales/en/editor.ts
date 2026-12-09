@@ -298,6 +298,7 @@ export const editor = {
     gliss: 'Glissando',
   },
   words: {
+    dynamic: 'Type a dynamic',
     swing: 'Swing',
     text: 'Text',
     swingEighths: 'Swing eighths',
@@ -754,6 +755,7 @@ export const editor = {
     chord: 'Enter a chord symbol',
     lyrics: 'Enter lyrics',
     fingering: 'Enter fingering',
+    dynamic: 'Enter a dynamic',
     undo: 'Undo',
     redo: 'Redo',
     clip: 'Copy, cut or paste the selection',

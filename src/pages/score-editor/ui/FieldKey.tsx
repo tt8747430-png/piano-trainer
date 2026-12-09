@@ -13,6 +13,12 @@ const KEYS = {
   lyrics: { label: 'lyrics.label', sign: 'la', face: cn(SERIF_SIGN, 'italic'), tool: 'lyrics' },
   chord: { label: 'chord.symbol', sign: 'C⁷', face: SERIF_SIGN, tool: 'chord' },
   fingering: { label: 'fingering', sign: '1', face: SERIF_SIGN, tool: 'fingering' },
+  dynamic: {
+    label: 'words.dynamic',
+    sign: 'f…',
+    face: cn(SERIF_SIGN, 'font-semibold italic'),
+    tool: 'dynamic',
+  },
   text: {
     label: 'words.text',
     sign: 'Aa',

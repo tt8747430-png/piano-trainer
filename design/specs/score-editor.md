@@ -755,6 +755,16 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Type a dynamic, the dynamics popover (small) (built 2026-12-09)
+
+**Research.** Dorico's popovers (`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` §3, "Popovers
+(type-to-create)"): Shift+D opens the dynamics popover at the note, where p, mf or sfz is typed.
+
+**Built.** Dynamics opens with Type a dynamic (f…, ⇧D; canvas v1045): a field under the note at the caret, set in
+the dynamics' italic, holding the dynamic already there. Enter writes what is typed when it is one of the palette's
+dynamics (ppp to fff, sf, sfz, fp…; any case), an empty field takes the dynamic away, and the field closes; Esc
+leaves it unchanged. Greyed, with why, where there is no note.
+
 #### Fixed velocity while editing (small) (built 2026-12-09)
 
 **Research.** Dorico's Preferences › Play › Auditioning: Audition at fixed velocity, off

@@ -43,6 +43,7 @@ export function fieldClosedBy(
       if (!isHandLayer(layer)) return 'hand'
       return fingeredAt(state).length > 0 ? null : 'chooseNote'
     case 'text':
+    case 'dynamic':
       if (layer === 'chords') return 'staff'
       return notesOf(draft, layer).some((n) => n.startTick === caret) ? null : 'chooseNote'
   }

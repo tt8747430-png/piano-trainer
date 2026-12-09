@@ -304,6 +304,7 @@ export const editor: LocaleResources['editor'] = {
     gliss: 'Глиссандо',
   },
   words: {
+    dynamic: 'Ввести динамику',
     swing: 'Свинг',
     text: 'Текст',
     swingEighths: 'Свинг восьмыми',
@@ -761,6 +762,7 @@ export const editor: LocaleResources['editor'] = {
     chord: 'Ввести обозначение аккорда',
     lyrics: 'Ввести текст',
     fingering: 'Ввести аппликатуру',
+    dynamic: 'Ввести динамику',
     undo: 'Отменить',
     redo: 'Повторить',
     clip: 'Копировать, вырезать или вставить выделение',
