@@ -46,8 +46,9 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   menus, keys shown); browser check; spec "#### Right-click menus" replacing its Decided-against row; log; commit.
 - [x] The title, subtitle and credits typed in place on the page.
 - [x] Dorico's popovers (type a tempo, key, time signature), canvas v1070 and app.
-- [ ] The tempo mark and the section label ("Verse") dragged freely as text, and every other printed thing (title
-  block, rehearsal marks, chord symbols, lyrics lines, the pedal, octave lines, slurs' ends).
+- [x] The tempo mark and the section label ("Verse") dragged freely.
+- [ ] Every other printed thing dragged freely: the title block, rehearsal marks, chord symbols, lyrics lines, the
+  pedal, octave lines, slurs' ends.
 - [ ] Flat's newest release notes read (flat.io changelog and help center, 2025–2026); each feature and menu change the
   app lacks queued here and built.
 - [x] Marks (dynamics, text, tempo changes, fermatas, hairpins…) dragged freely, Shift+drag re-attaches.

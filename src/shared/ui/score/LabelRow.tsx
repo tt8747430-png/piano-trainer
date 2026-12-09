@@ -1,4 +1,4 @@
-import { Fragment, use, type ReactNode } from 'react'
+import { Fragment, use, type PointerEvent, type ReactNode } from 'react'
 import { PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
 import {
   beatUnit,
@@ -10,6 +10,9 @@ import {
 } from '@/shared/lib/music'
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
+import { LabelShiftsShown } from './label-shifts'
+import { spaceOf } from './selection'
+import { labelKey } from '@/shared/lib/notation'
 import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
@@ -90,6 +93,8 @@ export function LabelRow({
   row,
   size = 1,
   printed = plain,
+  bars,
+  onGrab,
 }: {
   layout: ScoreLayout
   labels: readonly BarLabel[]
@@ -100,11 +105,16 @@ export function LabelRow({
   row: number
   size?: number
   printed?: PrintLabel
+  bars?: readonly number[]
+  onGrab?: ((key: string, event: PointerEvent<HTMLSpanElement>) => void) | undefined
 }) {
+  const barOf = (index: number) => bars?.[index] ?? index
   const labelRem = useMediaQuery(PHONE_UPRIGHT) ? PHONE_LABEL_REM : LABEL_REM
   const last = layout.measures.at(-1)
   const end = last ? last.x + last.width : layout.width
   const shown = rowChords(layout, chords, size)
+  const shifts = use(LabelShiftsShown)
+  const half = spaceOf(layout) / 2
   const said = layout.measures.map((measure, index) => {
     const label = labels[index]
     const parts = label ? partsOf(label, { headings, meter, tempoUnit, print: printed }) : []
@@ -116,10 +126,15 @@ export function LabelRow({
         if (parts.length === 0) return null
         const next = said.find((other, at) => at > index && other.parts.length > 0)
         const until = next?.measure.x ?? end
+        const label = labels[index]
+        const shift = label ? shifts[labelKey(label, barOf(index))] : undefined
         return (
           <span
             key={index}
             data-slot="bar-label"
+            onPointerDown={
+              onGrab && label ? (event) => onGrab(labelKey(label, barOf(index)), event) : undefined
+            }
             className="absolute top-0 truncate font-display text-xs text-foreground has-focus-visible:overflow-visible"
             style={{
               left: index === 0 ? 'var(--line-edge, 0px)' : measure.x + LABEL_INSET_PX,
@@ -128,6 +143,7 @@ export function LabelRow({
                   ? `calc(${until - LABEL_INSET_PX}px - var(--line-edge, 0px))`
                   : Math.max(0, until - measure.x - 2 * LABEL_INSET_PX),
               fontSize: `${Math.max(PHONE_LABEL_REM, labelRem * size)}rem`,
+              ...(shift ? { translate: `${shift.x * half}px ${shift.y * half}px` } : {}),
             }}
           >
             {parts.map(({ key, node }, at) => (

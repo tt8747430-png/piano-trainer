@@ -4,6 +4,7 @@ import {
   ChordPrintStyle,
   HiddenMarksShown,
   NoteRangesShown,
+  LabelShiftsShown,
 } from '@/shared/ui/score'
 import { selectPractice, selectScoreView, useSettings } from '@/entities/settings'
 import { noteRanges } from '../model/instruments'
@@ -32,7 +33,16 @@ import {
   type NoteLayer,
 } from '@/features/score-editor'
 import { midi, type Midi, type Tick } from '@/shared/lib/music'
-import { singleStaff, staffPlace, type NoteRanges, type StaffId } from '@/shared/lib/notation'
+import {
+  LABEL_REACH,
+  singleStaff,
+  staffPlace,
+  type LabelShifts,
+  type NoteRanges,
+  type StaffId,
+} from '@/shared/lib/notation'
+
+const NO_SHIFTS: LabelShifts = {}
 import { usePlay } from '@/shared/lib/services'
 import {
   ScoreSheet,
@@ -213,6 +223,21 @@ export function EditorSheet({
     },
     [dispatch, draft],
   )
+  const onLabelShift = useCallback(
+    (key: string, x: number, y: number, joins: boolean) => {
+      const layout = draft.layout ?? {}
+      const { [key]: _was, ...kept } = layout.labelShifts ?? {}
+      const x1 = Math.max(-LABEL_REACH, Math.min(LABEL_REACH, x))
+      const y1 = Math.max(-LABEL_REACH, Math.min(LABEL_REACH, y))
+      const shifts = x1 === 0 && y1 === 0 ? kept : { ...kept, [key]: { x: x1, y: y1 } }
+      const { labelShifts: _old, ...rest } = layout
+      const next = Object.keys(shifts).length > 0 ? { ...rest, labelShifts: shifts } : rest
+      if (!joins && JSON.stringify(next) === JSON.stringify(layout)) return false
+      dispatch({ type: 'layout', layout: next, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
   const onClefMove = useCallback(
     (staff: StaffId, from: number, to: number, joins: boolean) => {
       const hand = staffLayer(staff)
@@ -275,47 +300,50 @@ export function EditorSheet({
         <PageTextStyle value={fullLayout(draft.layout).text}>
           <NotationStyleShown value={notationStyleOf(draft.layout)}>
             <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
-              <ScoreMenu>
-                <ScoreSheet
-                  draft={draft}
-                  caret={caret}
-                  playhead={playhead}
-                  chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
-                  grace={grace}
-                  layer={layer}
-                  selection={chosen}
-                  onPlace={onPlace}
-                  onReach={onReach}
-                  onDeselect={onDeselect}
-                  placesOf={placesOf}
-                  tapsOf={tapsOf}
-                  chordNames={view.chordNames}
-                  fingers={view.fingers}
-                  names={named}
-                  lyrics={view.lyrics}
-                  transposing={transposing}
-                  edit={editPrinted}
-                  view={view.layout}
-                  hidden={view.hidden}
-                  title={titleAt}
-                  room={room}
-                  covered={covered}
-                  onWrite={onWrite}
-                  onDrag={onDrag}
-                  onLengthen={onLengthen}
-                  onSpace={onSpace}
-                  onChordMove={onChordMove}
-                  onSyllableMove={onSyllableMove}
-                  onClefMove={onClefMove}
-                  onEndingStretch={onEndingStretch}
-                  onSectionMove={onSectionMove}
-                  onCopyTo={onCopyTo}
-                  field={view.field}
-                  fieldAnchor={onAnchor}
-                  onField={onField}
-                  marks={marks}
-                />
-              </ScoreMenu>
+              <LabelShiftsShown value={draft.layout?.labelShifts ?? NO_SHIFTS}>
+                <ScoreMenu>
+                  <ScoreSheet
+                    draft={draft}
+                    caret={caret}
+                    playhead={playhead}
+                    chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
+                    grace={grace}
+                    layer={layer}
+                    selection={chosen}
+                    onPlace={onPlace}
+                    onReach={onReach}
+                    onDeselect={onDeselect}
+                    placesOf={placesOf}
+                    tapsOf={tapsOf}
+                    chordNames={view.chordNames}
+                    fingers={view.fingers}
+                    names={named}
+                    lyrics={view.lyrics}
+                    transposing={transposing}
+                    edit={editPrinted}
+                    view={view.layout}
+                    hidden={view.hidden}
+                    title={titleAt}
+                    room={room}
+                    covered={covered}
+                    onWrite={onWrite}
+                    onDrag={onDrag}
+                    onLengthen={onLengthen}
+                    onSpace={onSpace}
+                    onChordMove={onChordMove}
+                    onSyllableMove={onSyllableMove}
+                    onClefMove={onClefMove}
+                    onEndingStretch={onEndingStretch}
+                    onSectionMove={onSectionMove}
+                    onLabelShift={onLabelShift}
+                    onCopyTo={onCopyTo}
+                    field={view.field}
+                    fieldAnchor={onAnchor}
+                    onField={onField}
+                    marks={marks}
+                  />
+                </ScoreMenu>
+              </LabelShiftsShown>
             </ChordPrintStyle>
           </NotationStyleShown>
         </PageTextStyle>

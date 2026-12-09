@@ -1,7 +1,12 @@
 import { useMemo } from 'react'
 import { fullLayout, notationStyleOf, useStaffNames } from '@/entities/piece'
 import { PageTextStyle } from '@/shared/ui'
-import { NotationStyleShown, ChordPrintStyle } from '@/shared/ui/score'
+import {
+  NotationStyleShown,
+  ChordPrintStyle,
+  LabelShiftsShown,
+  NO_LABEL_SHIFTS,
+} from '@/shared/ui/score'
 import { useHeadings } from '@/widgets/score-sheet'
 import { SongPrint } from '@/widgets/song-print'
 import { arrangeDraft } from '../model/arrange-draft'
@@ -18,22 +23,24 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
     <PageTextStyle value={layout.text}>
       <NotationStyleShown value={notationStyleOf(draft.layout)}>
         <ChordPrintStyle value={layout.chordPrint}>
-          <SongPrint
-            view="sheet"
-            title={meta.title}
-            performance={performance}
-            headings={headings}
-            tempo={draft.tempo}
-            sheet={{
-              view: { chordNames: view.chordNames, lyrics: view.lyrics, hidden: view.hidden },
-              piano: !draft.leadSheet,
-              staffNames,
-              fingers: view.fingers,
-              names: false,
-              positions: false,
-            }}
-            onDone={onDone}
-          />
+          <LabelShiftsShown value={draft.layout?.labelShifts ?? NO_LABEL_SHIFTS}>
+            <SongPrint
+              view="sheet"
+              title={meta.title}
+              performance={performance}
+              headings={headings}
+              tempo={draft.tempo}
+              sheet={{
+                view: { chordNames: view.chordNames, lyrics: view.lyrics, hidden: view.hidden },
+                piano: !draft.leadSheet,
+                staffNames,
+                fingers: view.fingers,
+                names: false,
+                positions: false,
+              }}
+              onDone={onDone}
+            />
+          </LabelShiftsShown>
         </ChordPrintStyle>
       </NotationStyleShown>
     </PageTextStyle>

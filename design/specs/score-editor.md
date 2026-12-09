@@ -755,6 +755,16 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### The section and tempo label dragged freely (built 2026-12-09)
+
+**Research.** MuseScore drags a tempo text or a rehearsal-style section name anywhere and keeps it there; Dorico's
+Engrave mode drags system text with its offset kept. Owner, 2026-12-09: "things like tempo or verse are also text
+that is freely movable".
+**Built.** A line's label ("Intro ♩ = 123", "Verse", a tempo change) dragged in Edit moves freely by half spaces and
+stays, one Undo for the drag; Shift+drag still moves a section to another bar; a tap still opens its menu. Saved in
+the song's layout (`labelShifts`, keyed by section, else bar; kept out of Use for new songs) and drawn wherever the
+label prints: the Player, the editor, both prints (`LabelShiftsShown`).
+
 #### Marks dragged freely (built 2026-12-09)
 
 **Research.** MuseScore: any element is dragged freely and keeps its offset; Shift-drag re-anchors it to another note;

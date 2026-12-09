@@ -1,3 +1,4 @@
+import { LABEL_REACH, type LabelShift, type LabelShifts } from '@/shared/lib/notation'
 import {
   CREDIT_SIZES,
   isRecord,
@@ -118,9 +119,10 @@ export interface PieceLayout {
   readonly font?: MusicFont
   readonly text?: TextStyle
   readonly staffNames?: StaffNaming
+  readonly labelShifts?: LabelShifts
 }
 
-export type FullLayout = Required<Omit<PieceLayout, 'barsPerLine'>> & {
+export type FullLayout = Required<Omit<PieceLayout, 'barsPerLine' | 'labelShifts'>> & {
   readonly barsPerLine: number | null
 }
 
@@ -168,7 +170,7 @@ export const isBarsPerLine = (value: unknown): value is number =>
 export function savedLayout(saved: unknown): PieceLayout | undefined {
   if (!isRecord(saved)) return undefined
   const kept: { -readonly [K in keyof PieceLayout]: PieceLayout[K] } = {}
-  const keep = <K extends keyof PieceLayout>(key: K, value: PieceLayout[K] | undefined) => {
+  const keep = <K extends keyof FullLayout>(key: K, value: PieceLayout[K] | undefined) => {
     const standard = STANDARD_LAYOUT[key]
     if (value !== undefined && JSON.stringify(value) !== JSON.stringify(standard)) kept[key] = value
   }
@@ -218,6 +220,18 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
       first: oneOf(STAFF_NAME_FORMS, names.first) ?? STAFF_NAMING.first,
       later: oneOf(STAFF_NAME_FORMS, names.later) ?? STAFF_NAMING.later,
     })
+  }
+  if (isRecord(saved.labelShifts)) {
+    const shifts: Record<string, LabelShift> = {}
+    for (const [key, value] of Object.entries(saved.labelShifts)) {
+      if (!/^[sb]\d{1,4}$/.test(key) || !isRecord(value)) continue
+      const x = value.x
+      const y = value.y
+      const fits = (by: unknown): by is number =>
+        typeof by === 'number' && Number.isInteger(by) && Math.abs(by) <= LABEL_REACH
+      if (fits(x) && fits(y) && (x !== 0 || y !== 0)) shifts[key] = { x, y }
+    }
+    if (Object.keys(shifts).length > 0) kept.labelShifts = shifts
   }
   return Object.keys(kept).length > 0 ? kept : undefined
 }

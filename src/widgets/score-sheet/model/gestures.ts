@@ -24,4 +24,6 @@ export interface SheetGestures {
   readonly onEndingStretch?: ((bar: number, to: number, joins: boolean) => boolean) | undefined
   readonly onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
   readonly onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
+  readonly onLabelShift?:
+    ((key: string, x: number, y: number, joins: boolean) => boolean) | undefined
 }

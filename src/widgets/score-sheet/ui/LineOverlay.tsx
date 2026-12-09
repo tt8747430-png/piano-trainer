@@ -97,6 +97,7 @@ export function LineOverlay({
   onClefMove,
   onEndingStretch,
   onSectionMove,
+  onLabelShift,
   onCopyTo,
   gap,
   field = null,
@@ -461,6 +462,7 @@ export function LineOverlay({
         labels={line.labels}
         bars={line.bars.map((placed) => placed.index)}
         onSectionMove={onSectionMove}
+        onLabelShift={onLabelShift}
         headings={headings}
         chordNames={chordNames}
         row={row}

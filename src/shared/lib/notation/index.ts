@@ -78,3 +78,4 @@ export {
   type StaffNameForm,
   type StaffNaming,
 } from './short-names'
+export { LABEL_REACH, labelKey, type LabelShift, type LabelShifts } from './label-shift'
