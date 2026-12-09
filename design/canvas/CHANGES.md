@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · PLAYONPASS · Barlines and repeats gains Play on pass (▶▾) after Coda: a menu of passes 1 to 8 for the chosen notes, each pressed while they sound on that pass, as Sibelius's Inspector › Playback › Play on pass and Dorico's Play on pass · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
