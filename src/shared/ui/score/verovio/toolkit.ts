@@ -2,6 +2,8 @@ import type { VerovioToolkit } from 'verovio/esm'
 import type { ChordPrint } from '@/shared/lib/music'
 import { GAP_SPACES } from '../size'
 
+const MNUM_INTERVAL = { every: 1, five: 5, ten: 10, system: 0, none: 0 } as const
+
 export interface PageSetup {
   readonly width: number
   readonly height: number
@@ -15,7 +17,7 @@ export interface PageSetup {
   readonly staffSpace: number
   readonly systemSpace: number
   readonly noteSpacing: number
-  readonly measureNumbers: 'every' | 'system' | 'none'
+  readonly measureNumbers: 'every' | 'five' | 'ten' | 'system' | 'none'
   readonly hideEmpty: 'never' | 'afterFirst' | 'always'
   readonly stretchLastPast: number
   readonly pageNumbers: boolean
@@ -51,7 +53,7 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     breaks: page.systemBars ? 'line' : 'auto',
     condense: page.hideEmpty === 'never' ? 'none' : 'auto',
     condenseFirstPage: page.hideEmpty === 'always',
-    mnumInterval: page.measureNumbers === 'every' ? 1 : 0,
+    mnumInterval: MNUM_INTERVAL[page.measureNumbers],
     minLastJustification: page.stretchLastPast,
     header: 'auto',
     footer: page.pageNumbers ? 'auto' : 'none',

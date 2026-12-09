@@ -64,7 +64,7 @@ export type PageMargins = Readonly<Record<MarginSide, number>>
 
 export const HIDE_EMPTY = ['never', 'afterFirst', 'always'] as const
 export type HideEmpty = (typeof HIDE_EMPTY)[number]
-export const MEASURE_NUMBERS = ['every', 'system', 'none'] as const
+export const MEASURE_NUMBERS = ['every', 'five', 'ten', 'system', 'none'] as const
 export type MeasureNumbers = (typeof MEASURE_NUMBERS)[number]
 export const PAGE_NUMBERS = ['fromSecond', 'none'] as const
 export type PageNumbers = (typeof PAGE_NUMBERS)[number]

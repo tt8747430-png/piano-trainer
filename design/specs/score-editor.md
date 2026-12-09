@@ -755,6 +755,13 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Bar numbers every 5 and 10 bars (small) (built 2026-12-09)
+
+**Research.** Dorico's bar-number frequency and interval (Layout Options; the comparison's "Bar numbers … 26 options"
+against our three), Sibelius's Every n bars; Verovio's `mnumInterval`.
+**Built.** Layout › Bar numbers lists Every bar, Every 5 bars, Every 10 bars, Every system, None; the song keeps its
+choice and every print follows it. The board's Layout section shows only the chosen value, so the canvas is unchanged.
+
 #### Fill gaps (small) (built 2026-12-09)
 
 **Research.** Dorico's quantize preferences: Fill gaps, on by default

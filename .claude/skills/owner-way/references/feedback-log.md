@@ -189,6 +189,9 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Bar numbers every 5 and 10 bars (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):**
+  Layout's Bar numbers adds Every 5 bars and Every 10 bars, as Dorico's interval and Sibelius's Every n bars.
+
 - **Fill gaps (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your recording
   holds Fill gaps, on, before Hide raw notes, as Dorico's quantize option.
 
