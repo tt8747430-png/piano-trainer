@@ -42,6 +42,10 @@ export function fieldClosedBy(
       if (!shown.fingers) return 'fingersHidden'
       if (!isHandLayer(layer)) return 'hand'
       return fingeredAt(state).length > 0 ? null : 'chooseNote'
+    case 'tempo':
+    case 'key':
+    case 'time':
+      return null
     case 'text':
     case 'dynamic':
       if (layer === 'chords') return 'staff'

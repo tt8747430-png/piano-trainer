@@ -755,6 +755,19 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Type a tempo, a key, a time signature (built 2026-12-09)
+
+**Research.** Dorico's popovers (`dorico/ui-flow/APP_FLOW.md`, Write mode: ⇧T tempo, ⇧K key, ⇧M meter; typed codes
+such as `q=96`, `Allegro`, `Eb`, `f#`, `3/4`, `c`); Sibelius's typed tempo text. Owner, 2026-12-09: "did you port
+every features from the other editors … the adding chord popup and other popups". Replaces the Decided-against row
+that kept the popovers out: ⇧ with T and K are the app's trill and Equivalent chord, so the popovers take ⌥⇧.
+**Built.** Bars gains Type a tempo (⌥⇧T) after the tempo marks, Key signature Type a key (⌥⇧K), Time signature Type a
+time signature (⌥⇧M): each opens a field over the caret (`TypedFields.tsx`, the sheet's one field). Tempo reads
+`q = 96`, `h. = 60`, `♩=80`, `96`, a tempo word alone (its range's middle) or both (`Andante q = 76`); key reads
+`Eb`, `E♭`, `F#m`, `f#` (lower case is minor, as Dorico), `B flat minor`; time reads `3/4`, `C` (common), `C|`
+(cut). Enter writes and closes, a code it cannot read keeps the field open; Esc closes. The parsers are
+`shared/lib/music/typed.ts`.
+
 #### The title and credits typed in place (built 2026-12-09)
 
 **Research.** Flat's title and credits edited on the page (`FLAT_SETTINGS_TOOLS_FLOWS.md`, the tutorial "You can
@@ -1293,7 +1306,6 @@ Not yet taken: `accidentals.json`, `line-styles.json`.
 | A staff selector or Dorico's Setup mode                                                                          | Not in the editor                                                      | Score editor: "No staff selector."                                                                                                                                  |
 | A folded toolbar at the laptop's foot, Dorico's lower zone                                                       | Owner refused                                                          | Score editor: "a docked side panel and a note-entry toolbar, never a folded bar at the foot ('annoying and not movable')"                                           |
 | A fog or fade at the end of the category strip                                                                   | Owner refused                                                          | Score editor: "No fog at a strip's end."                                                                                                                            |
-| Dorico's popovers (⇧C, ⇧K, ⇧T… type a code)                                                                      | Shift+letters are taken (F, J, P, S, T); the palette is the one way in | "Palette: … Tools that only repeat a tap on the sheet go"; "One control each" (Pickers and tempo)                                                                   |
 | Circle of fifths as the key picker, or in Transpose                                                              | Owner refused                                                          | Pickers and tempo: "No circle of fifths as a picker."; Player and editor together: "No circle of fifths."                                                           |
 | A second chosen-note colour (Dorico's orange `#ff8000`)                                                          | Sky is the selection                                                   | Player and editor together, loop round 32: the key down and chosen keys `#85B8DC`, "the score's selection colour"                                                   |
 | Selection as a column over the staff                                                                             | Owner refused                                                          | Sheet, selection and playhead, loop round 58: "wraps the note's head and stem alone"                                                                                |

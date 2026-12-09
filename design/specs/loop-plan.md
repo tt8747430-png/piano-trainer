@@ -45,7 +45,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Right-click menus on the score: canvas v1067 done; app `ScoreMenu.tsx` around the sheet (item and paper
   menus, keys shown); browser check; spec "#### Right-click menus" replacing its Decided-against row; log; commit.
 - [x] The title, subtitle and credits typed in place on the page.
-- [ ] Dorico's popovers (type a tempo, key, time signature): canvas drawn (pending publish); port.
+- [x] Dorico's popovers (type a tempo, key, time signature), canvas v1070 and app.
 - [ ] The tempo mark and the section label ("Verse") dragged freely as text, and every other printed thing (title
   block, rehearsal marks, chord symbols, lyrics lines, the pedal, octave lines, slurs' ends).
 - [ ] Flat's newest release notes read (flat.io changelog and help center, 2025–2026); each feature and menu change the
@@ -59,8 +59,6 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [ ] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
   open on a click.
 - [ ] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
-- [ ] Dorico's popovers brought back: type a tempo, a time signature, a key, an articulation at the note (Type a
-  dynamic exists); remove the Decided-against row.
 - [ ] The top toolbar audited against Flat's `essentials` and `actions` groups, Dorico's and MuseScore's toolbars:
   what is missing (voices, noteheads, quarter tones, lasso, the display mode) built.
 - [ ] Export and Print: a Print dialog with range (all, pages, bars), staves, paper size and orientation, as

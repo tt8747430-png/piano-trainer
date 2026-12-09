@@ -205,6 +205,8 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Dorico's popovers (2026-12-09, owner: "the adding chord popup and other popups"):** Type a tempo ⌥⇧T, Type a key
+  ⌥⇧K, Type a time signature ⌥⇧M: a field at the caret reads q = 96, Allegro, E♭, f♯, 3/4, C.
 - **The title and credits typed in place (2026-12-09, owner: "is the text itself editable inline"):** a click on the
   printed title, subtitle or a credit's names types there, Enter writes and Esc restores, as Flat and Sibelius; the
   Credits page stays in the menu.

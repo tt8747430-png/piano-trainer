@@ -448,3 +448,10 @@ export { nashvilleNumber } from './nashville'
 export { randomProgression } from './progression-random'
 export { fingerPart, type PartNote } from './part-fingering'
 export { centsOff, detectPitch, nearestNote } from './pitch-detect'
+export {
+  parseTypedKey,
+  parseTypedTempo,
+  parseTypedTime,
+  type TypedTempo,
+  type TypedTime,
+} from './typed'

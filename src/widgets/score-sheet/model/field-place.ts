@@ -17,6 +17,9 @@ export type SheetField =
   | { readonly kind: 'fingering' }
   | { readonly kind: 'text' }
   | { readonly kind: 'dynamic' }
+  | { readonly kind: 'tempo' }
+  | { readonly kind: 'key' }
+  | { readonly kind: 'time' }
 
 export interface FieldBox {
   readonly left: number

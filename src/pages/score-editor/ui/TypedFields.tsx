@@ -1,0 +1,91 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  beatUnit,
+  meterSymbol,
+  parseTypedKey,
+  parseTypedTempo,
+  parseTypedTime,
+  sameKey,
+  tempoMark,
+} from '@/shared/lib/music'
+import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { useKeyAt } from '../model/use-key-at'
+import { useSignatureFrom } from '../model/use-signature-from'
+import { SheetField } from './SheetField'
+import { tempoAtCaret } from './TempoPopover'
+
+type Typed = { readonly kind: 'tempo' | 'key' | 'time'; readonly write: (text: string) => boolean }
+
+function TypedField({ anchor, kind, write }: Typed & { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
+  const { view } = useScoreEditorContext()
+  const at = useEditorState((state) => `${state.layer} ${state.caret}`)
+  const [text, setText] = useState('')
+  const close = () => view.openField(null)
+  return (
+    <SheetField
+      kind={kind}
+      anchor={anchor}
+      label={t(`typed.${kind}`)}
+      text={text}
+      onText={setText}
+      at={at}
+      maxLength={40}
+      onGo={() => {
+        if (text.trim() === '' || write(text)) close()
+      }}
+      onClose={close}
+    />
+  )
+}
+
+export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions, store } = useScoreEditorContext()
+  const write = (text: string) => {
+    const typed = parseTypedTempo(text)
+    if (!typed) return false
+    const { draft } = store.getState()
+    const unit = typed.unit ?? draft.tempoUnit ?? beatUnit(draft.meter)
+    const mark =
+      typed.mark ?? Math.round(tempoMark(tempoAtCaret(store.getState()), unit, draft.meter))
+    actions.dispatch({ type: 'tempo', mark, unit, text: typed.text })
+    return true
+  }
+  return <TypedField anchor={anchor} kind="tempo" write={write} />
+}
+
+export function KeyField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const { from, song } = useSignatureFrom()
+  const key = useKeyAt()
+  const write = (text: string) => {
+    const next = parseTypedKey(text)
+    if (!next) return false
+    if (!sameKey(next, key))
+      actions.dispatch(
+        song ? { type: 'settings', key: next } : { type: 'sectionKey', bar: from, key: next },
+      )
+    return true
+  }
+  return <TypedField anchor={anchor} kind="key" write={write} />
+}
+
+export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const { from } = useSignatureFrom()
+  const write = (text: string) => {
+    const typed = parseTypedTime(text)
+    if (!typed) return false
+    actions.dispatch({
+      type: 'time',
+      bar: from,
+      time: {
+        meter: typed.meter,
+        ...(meterSymbol(typed.meter) !== null ? { timeSymbol: typed.symbol } : {}),
+      },
+    })
+    return true
+  }
+  return <TypedField anchor={anchor} kind="time" write={write} />
+}

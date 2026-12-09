@@ -148,15 +148,30 @@ function Tools({ category }: { category: PaletteCategory }) {
         <KeyGrid>
           <BarKeys />
           <TempoKeys />
+          <FieldKey field="tempo" />
           <SwingKeys />
         </KeyGrid>
       )
     case 'clef':
       return <ClefKeys />
     case 'key':
-      return <KeyPicker />
+      return (
+        <div className="flex flex-col gap-2">
+          <KeyPicker />
+          <KeyGrid>
+            <FieldKey field="key" />
+          </KeyGrid>
+        </div>
+      )
     case 'time':
-      return <TimePicker />
+      return (
+        <div className="flex flex-col gap-2">
+          <TimePicker />
+          <KeyGrid>
+            <FieldKey field="time" />
+          </KeyGrid>
+        </div>
+      )
     case 'repeats':
       return <RepeatKeys />
     case 'text':

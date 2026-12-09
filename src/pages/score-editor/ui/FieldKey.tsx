@@ -25,6 +25,9 @@ const KEYS = {
     face: 'text-lg font-semibold leading-none',
     tool: 'annotation',
   },
+  tempo: { label: 'typed.tempo', sign: '♩=…', face: SERIF_SIGN, tool: 'typeTempo' },
+  key: { label: 'typed.key', sign: 'K…', face: SERIF_SIGN, tool: 'typeKey' },
+  time: { label: 'typed.time', sign: '4/…', face: SERIF_SIGN, tool: 'typeTime' },
 } as const satisfies Readonly<
   Record<Kind, { label: string; sign: string; face: string; tool: Tool }>
 >

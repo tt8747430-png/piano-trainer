@@ -44,7 +44,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
-- 2026-12-09 · TYPEPOPS · Dorico's popovers: Type a tempo (⌥⇧T, after Tempo in Bars), Type a key (⌥⇧K) and Type a time signature (⌥⇧M) open a field at the caret that reads q = 96, Allegro, E♭, F♯m, 3/4, C; Enter writes, Esc closes · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
+- 2026-12-09 · TYPEPOPS · Dorico's popovers: Type a tempo (⌥⇧T, after Tempo in Bars), Type a key (⌥⇧K) and Type a time signature (⌥⇧M) open a field at the caret that reads q = 96, Allegro, E♭, F♯m, 3/4, C; Enter writes, Esc closes · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1070
 
 - 2026-12-09 · INLINETITLE · the printed title and each credit take the caret where they print: a click types in place, ringed in the selection's sky; Enter or Esc ends; Credits stays in the menu, as Flat's and Sibelius's text typed on the page · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1069
 
