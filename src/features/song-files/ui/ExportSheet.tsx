@@ -13,13 +13,14 @@ import { useLocale } from '@/shared/i18n'
 import { RowButton, Sheet, SheetContent, type Paint } from '@/shared/ui'
 import { useSongExport } from './use-song-export'
 import type { MusicXmlFormat } from '../model/export-music-xml'
+import { GRAPHICS_FORMATS, type GraphicsFormat } from '../model/export-graphics'
 
 export type ExportFiles = {
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
   readonly midi: () => void
   readonly midiAligned?: (() => void) | undefined
   readonly audio?: (() => void) | undefined
-  readonly graphics?: (() => void) | undefined
+  readonly graphics?: ((format: GraphicsFormat) => void) | undefined
 }
 
 type Row = {
@@ -81,15 +82,13 @@ export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () =
         ]
       : []),
     ...(files.graphics
-      ? [
-          {
-            key: 'graphics',
-            title: t('export.graphics'),
-            icon: FileImage,
-            paint: 'grass' as const,
-            onSelect: files.graphics,
-          },
-        ]
+      ? GRAPHICS_FORMATS.map((format) => ({
+          key: format,
+          title: t(format === 'svg' ? 'export.graphics' : 'export.image'),
+          icon: FileImage,
+          paint: 'grass' as const,
+          onSelect: () => files.graphics?.(format),
+        }))
       : []),
   ]
   return (

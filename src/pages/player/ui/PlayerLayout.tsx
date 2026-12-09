@@ -82,7 +82,7 @@ import {
 } from '@/widgets/player-setup'
 import { useChordKeys } from '../model/use-chord-keys'
 import { PlayerExport, usePlayerFiles } from './PlayerExport'
-import { useExportItems, type MusicXmlFormat } from '@/features/song-files'
+import { useExportItems, type GraphicsFormat, type MusicXmlFormat } from '@/features/song-files'
 import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
 import type { ScoreAnnotation } from '@/shared/lib/notation'
@@ -169,7 +169,7 @@ export function PlayerLayout({
   pages?: readonly SettingsPageRow[]
   onEdit?: (() => void) | undefined
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
-  graphics?: (() => void) | undefined
+  graphics?: ((format: GraphicsFormat) => void) | undefined
   share?: { readonly onSelect: () => void } | undefined
   display?: ReactNode
   parts?: ReactNode

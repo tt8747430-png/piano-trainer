@@ -16,6 +16,7 @@ import { useLocale } from '@/shared/i18n'
 import { exportMidi } from '../model/export-midi'
 import { useAudioExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
+import type { GraphicsFormat } from '../model/export-graphics'
 import { exportMusicXml, type MusicXmlFormat } from '../model/export-music-xml'
 
 type Credit = NonNullable<Piece['credits']>[number]
@@ -33,7 +34,7 @@ export interface SongFiles {
   readonly musicXml: (format?: MusicXmlFormat) => void
   readonly midi: () => void
   readonly audio: () => void
-  readonly graphics: () => void
+  readonly graphics: (format: GraphicsFormat) => void
 }
 
 export function useSongFiles(): (piece: Piece) => SongFiles {
@@ -70,16 +71,21 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           },
           format,
         ),
-      graphics: graphicsOf(musicOf(chart), {
-        title,
-        staffNames,
-        credits: {
-          ...(composer ? { composer } : {}),
-          ...(lyricist ? { lyricist } : {}),
-          ...(chart.header?.arranger ? { arranger: chart.header.arranger } : {}),
-          ...(chart.header?.translator ? { translator: chart.header.translator } : {}),
-        },
-      }),
+      graphics: (format) =>
+        graphicsOf(
+          musicOf(chart),
+          {
+            title,
+            staffNames,
+            credits: {
+              ...(composer ? { composer } : {}),
+              ...(lyricist ? { lyricist } : {}),
+              ...(chart.header?.arranger ? { arranger: chart.header.arranger } : {}),
+              ...(chart.header?.translator ? { translator: chart.header.translator } : {}),
+            },
+          },
+          format,
+        )(),
       audio: audioOf({
         performance: arrangePiece(chart, ownChoice(chart), BUILT_IN_PATTERNS),
         title,

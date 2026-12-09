@@ -7,13 +7,14 @@ import {
   type ExportFiles,
   type MusicXmlFormat,
   type PlayedMusic,
+  type GraphicsFormat,
 } from '@/features/song-files'
 
 export interface PlayerMusic {
   readonly music: Omit<PlayedMusic, 'names' | 'lead'>
   readonly staves: readonly (string | undefined)[]
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
-  readonly graphics?: (() => void) | undefined
+  readonly graphics?: ((format: GraphicsFormat) => void) | undefined
 }
 
 export function usePlayerFiles({ music, staves, musicXml, graphics }: PlayerMusic): ExportFiles {

@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · PNGEXPORT · Export gains Image (.png) after Graphics (.svg): each page as a PNG at 300 dpi, several pages zipped, as Dorico's Graphics export (PNG) and MuseScore's PNG export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
 
 
 
@@ -42,6 +41,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · PNGEXPORT · Export gains Image (.png) after Graphics (.svg): each page as a PNG at 300 dpi, several pages zipped, as Dorico's Graphics export (PNG) and MuseScore's PNG export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1065
 
 - 2026-12-09 · NOTENAMES · Settings › General › Notes gains Note names after Middle C (C D E · Do Re Mi · C D H): how the keys and the named noteheads spell each note, as Flat's Piano Key Naming (English, Syllabic, Germanic) · Settings, SettingsLaptop · v1064
 

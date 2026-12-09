@@ -205,6 +205,8 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Image export (2026-12-09, owner: "implement all the musescore features"):** Export gains Image (.png) after
+  Graphics (.svg): each page at 300 dpi, several zipped, as Dorico's and MuseScore's PNG export.
 - **Note names C D E · Do Re Mi · C D H (2026-12-09, owner: "implement all the musescore features"):** Settings ›
   Notes gains Note names after Middle C, as Flat's Piano Key Naming: the keys and the named noteheads spell each note in
   letters, fixed-do syllables or German; chord symbols stay in letters. Note names now print in the editor's sheet too.

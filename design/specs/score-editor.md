@@ -755,6 +755,15 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Image export (.png) (built 2026-12-09)
+
+Export gains Image (.png) after Graphics (.svg), in the Player's name menu, its Export sheet, the editor's and the
+library's export of chosen songs, as Dorico's Graphics export in PNG and MuseScore's PNG export. Each page is the
+Graphics export's SVG drawn on white at 300 dpi (an A4 page is 2480 × 3508); one page downloads as `Title.png`,
+several as `Title.zip` of `Title-n.png`. Toasts: "Making the image…", then "Exported as an image", or "Couldn’t make
+the image. Try again." with Try again. One export, `exportGraphics(music, names, format)`, makes both. Board: PlayerApp,
+PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1065.
+
 #### Note names: C D E · Do Re Mi · C D H (built 2026-12-09)
 
 Settings › General › Notes gains Note names after Middle C, three choices: C D E (letters, the default), Do Re Mi

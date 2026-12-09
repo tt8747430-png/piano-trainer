@@ -27,7 +27,7 @@ export function LibraryDialogs({
   const chosenFiles: ExportFiles = {
     musicXml: (format) => chosen.forEach((files) => files.musicXml(format)),
     midi: () => chosen.forEach((files) => files.midi()),
-    graphics: () => chosen.forEach((files) => files.graphics()),
+    graphics: (format) => chosen.forEach((files) => files.graphics(format)),
   }
   const collection =
     folder && isSongCollectionId(folder.id) && page.may('addSong') ? folder.id : undefined
