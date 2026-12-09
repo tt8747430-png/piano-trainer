@@ -119,11 +119,6 @@ export function LineOverlay({
   playhead: { readonly tick: Tick; readonly clock: () => Tick | null } | null
   scroller?: RefObject<HTMLElement | null> | undefined
   selection: { readonly from: Tick; readonly to: Tick } | null
-  onPlace: (tick: Tick, layer: Layer, extend: boolean, key?: Midi, grace?: boolean) => void
-  onReach: (tick: Tick) => void
-  onDeselect: () => void
-  placesOf: (layer: Layer) => readonly Tick[]
-  tapsOf: (layer: Layer) => readonly Tick[]
   chordNames: boolean
   beats: readonly BeatMark[]
   edit: EditPrinted

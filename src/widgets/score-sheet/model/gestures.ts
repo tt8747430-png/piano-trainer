@@ -5,6 +5,11 @@ import type { StaffId } from '@/shared/lib/notation'
 import type { SheetField } from './field-place'
 
 export interface SheetGestures {
+  readonly onPlace: (tick: Tick, layer: Layer, extend: boolean, key?: Midi, grace?: boolean) => void
+  readonly onReach: (tick: Tick) => void
+  readonly onDeselect: () => void
+  readonly placesOf: (layer: Layer) => readonly Tick[]
+  readonly tapsOf: (layer: Layer) => readonly Tick[]
   readonly fieldAnchor?: Ref<HTMLDivElement> | undefined
   readonly onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
   readonly onWrite?: ((tick: Tick, layer: Layer, key: Midi) => void) | undefined

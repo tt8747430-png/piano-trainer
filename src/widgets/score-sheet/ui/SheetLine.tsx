@@ -42,11 +42,6 @@ export const SheetLine = memo(function SheetLine({
   chordNote,
   grace,
   selection,
-  onPlace,
-  onReach,
-  onDeselect,
-  placesOf,
-  tapsOf,
   chordNames,
   fingers,
   headings,
@@ -77,11 +72,6 @@ export const SheetLine = memo(function SheetLine({
   chordNote: Midi | null
   grace: boolean
   selection: { readonly from: Tick; readonly to: Tick } | null
-  onPlace: (tick: Tick, layer: Layer, extend: boolean, key?: Midi, grace?: boolean) => void
-  onReach: (tick: Tick) => void
-  onDeselect: () => void
-  placesOf: (layer: Layer) => readonly Tick[]
-  tapsOf: (layer: Layer) => readonly Tick[]
   chordNames: boolean
   fingers: boolean
   headings: readonly string[]
@@ -168,13 +158,8 @@ export const SheetLine = memo(function SheetLine({
               chordNote={chordNote}
               playhead={playhead}
               scroller={justify ? undefined : ref}
-              tapsOf={tapsOf}
               selection={selection}
               beats={beatGrid(sheet.score.measures)}
-              onPlace={onPlace}
-              onReach={onReach}
-              onDeselect={onDeselect}
-              placesOf={placesOf}
               chordNames={chordNames}
               row={row}
               labels={labelScale(scale, print)}

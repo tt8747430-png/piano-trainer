@@ -70,11 +70,6 @@ export function ScoreSheet({
   grace = false,
   layer,
   selection,
-  onPlace,
-  onReach,
-  onDeselect,
-  placesOf,
-  tapsOf,
   chordNames,
   lyrics = true,
   fingers = false,
@@ -99,11 +94,6 @@ export function ScoreSheet({
   grace?: boolean
   layer: Layer
   selection: { readonly from: Tick; readonly to: Tick } | null
-  onPlace: (tick: Tick, layer: Layer, extend: boolean, key?: Midi, grace?: boolean) => void
-  onReach: (tick: Tick) => void
-  onDeselect: () => void
-  placesOf: (layer: Layer) => readonly Tick[]
-  tapsOf: (layer: Layer) => readonly Tick[]
   chordNames: boolean
   lyrics?: boolean
   fingers?: boolean
@@ -203,12 +193,7 @@ export function ScoreSheet({
         }
         chordNote={chordNote}
         grace={grace}
-        tapsOf={tapsOf}
         selection={selection}
-        onPlace={onPlace}
-        onReach={onReach}
-        onDeselect={onDeselect}
-        placesOf={placesOf}
         chordNames={chordNames}
         fingers={fingers}
         headings={headings}
