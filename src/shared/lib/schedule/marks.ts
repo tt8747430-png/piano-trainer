@@ -193,7 +193,24 @@ export function loudness(notes: readonly PerformanceNote[]): number[] {
       levels[i] = play.level !== undefined && play.strike === undefined ? level : struck
     }
   }
-  return levels
+  return softened(notes, levels)
+}
+
+const UNA_CORDA = 0.8
+
+function softened(notes: readonly PerformanceNote[], levels: number[]): number[] {
+  const switches = notes
+    .flatMap((n) =>
+      n.marks?.expression === 'una-corda' || n.marks?.expression === 'tre-corde'
+        ? [{ tick: n.startTick, soft: n.marks.expression === 'una-corda' }]
+        : [],
+    )
+    .sort((a, b) => a.tick - b.tick)
+  if (switches.length === 0) return levels
+  return levels.map((level, i) => {
+    const tick = notes[i]?.startTick ?? 0
+    return switches.findLast((each) => each.tick <= tick)?.soft ? level * UNA_CORDA : level
+  })
 }
 
 export function rollOffsets(notes: readonly PerformanceNote[]): number[] {

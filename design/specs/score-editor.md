@@ -603,6 +603,14 @@ between notes, so both already follow the meter; what a learner can set against 
 off, so they beam by the time signature again. Greyed with "Select one or more notes first." until notes are chosen,
 and with "The chosen notes already follow the time signature." when none carries a beam of its own.
 
+#### Piano techniques (medium) (built 2026-12-09)
+
+**Research.** Dorico's playing techniques for the piano (`_shared/app-ready-data/playing-techniques.json`, `onPiano`):
+of its techniques the editor lacked Laissez vibrer, Una corda, Tre corde (Natural), the Sostenuto pedal and ord.
+**Built.** Text's techniques after m.s.: l.v., una corda, tre corde, Sost. Ped. and ord., each with its meaning in its
+tip, saved as `lv`, `unacorda`, `trecorde`, `sostped`, `ord`; MusicXML reads their printed words and Laissez vibrer,
+Ordinario, Sostenuto pedal. Una corda plays every note after it at 80 % of its loudness until tre corde.
+
 #### Noteheads (medium) (built 2026-12-09)
 
 **Research.** MuseScore's Noteheads palette, Dorico's notehead sets (`_shared/app-ready-data/notehead-sets.json`) and
@@ -655,7 +663,7 @@ mark and other words a section's name.
 
 From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 and §3:
 
-Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `accidentals.json`, `line-styles.json`, `playing-techniques.json`.
+Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `accidentals.json`, `line-styles.json`.
 
 ### 3. Rejected
 

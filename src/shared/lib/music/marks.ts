@@ -72,7 +72,7 @@ export const EXPRESSION_GROUPS = {
     'tranquillo',
   ],
   tempo: ['rit', 'rall', 'accel', 'a-tempo', 'riten', 'stringendo', 'rubato'],
-  technique: ['legato', 'simile', 'md', 'ms'],
+  technique: ['legato', 'simile', 'md', 'ms', 'lv', 'una-corda', 'tre-corde', 'sost-ped', 'ord'],
 } as const
 export type ExpressionGroup = keyof typeof EXPRESSION_GROUPS
 export const EXPRESSION_GROUP_IDS = [
@@ -116,6 +116,11 @@ export const EXPRESSION_TEXT: Readonly<Record<Expression, string>> = {
   simile: 'simile',
   md: 'm.d.',
   ms: 'm.s.',
+  lv: 'l.v.',
+  'una-corda': 'una corda',
+  'tre-corde': 'tre corde',
+  'sost-ped': 'Sost. Ped.',
+  ord: 'ord.',
 }
 
 export const SWING_STRENGTHS = ['light', 'medium', 'heavy', 'twoToOne', 'threeToOne'] as const

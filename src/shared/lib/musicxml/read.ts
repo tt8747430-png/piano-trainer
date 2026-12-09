@@ -188,6 +188,9 @@ const EXPRESSION_WORDS = new Map<string, Expression>([
   ['sostenuto', 'sostenuto'],
   ['mano destra', 'md'],
   ['mano sinistra', 'ms'],
+  ['laissez vibrer', 'lv'],
+  ['ordinario', 'ord'],
+  ['sostenuto pedal', 'sost-ped'],
 ])
 
 const HEAD_OF: ReadonlyMap<string, Notehead> = new Map([
