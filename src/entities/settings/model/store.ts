@@ -70,6 +70,7 @@ import {
   isIntervalSpeed,
   type KeyboardSettings,
   type MetronomeSettings,
+  type MidiCommands,
   type MidiSettings,
   type OtherHandSettings,
   type PlaybackSettings,
@@ -88,7 +89,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 69
+export const SETTINGS_VERSION = 70
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -239,6 +240,21 @@ function midiSettings(value: unknown): MidiSettings {
     device: deviceName(saved.device),
     sound: typeof saved.sound === 'boolean' ? saved.sound : DEFAULT_MIDI.sound,
     chordWindow: isChordWindow(saved.chordWindow) ? saved.chordWindow : DEFAULT_MIDI.chordWindow,
+    commands: midiCommands(saved.commands),
+  }
+}
+
+const isController = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 127
+
+function midiCommands(value: unknown): MidiCommands {
+  const saved = savedObject<MidiCommands>(value)
+  const learned = (controller: unknown) => (isController(controller) ? controller : null)
+  return {
+    play: learned(saved.play),
+    next: learned(saved.next),
+    previous: learned(saved.previous),
+    undo: learned(saved.undo),
   }
 }
 

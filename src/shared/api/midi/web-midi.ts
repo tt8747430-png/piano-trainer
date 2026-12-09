@@ -9,6 +9,7 @@ import {
   type MidiPort,
   type MidiStatus,
   type NoteEvent,
+  type ControlEvent,
   type PedalEvent,
 } from './types'
 
@@ -50,6 +51,7 @@ export function createWebMidi(
 ): MidiPort {
   const notes = createListeners<NoteEvent>()
   const pedals = createListeners<PedalEvent>()
+  const controls = createListeners<ControlEvent>()
   const statuses = createListeners<MidiStatus>()
   let current: MidiStatus | null = null
   const report = (status: MidiStatus) => {
@@ -75,6 +77,16 @@ export function createWebMidi(
         if (pedal.down) holding.pedals.add(pedal.pedal)
         else holding.pedals.delete(pedal.pedal)
         pedals.emit(pedal)
+        controls.emit({
+          controller: event.data?.[1] ?? 0,
+          value: pedal.down ? 127 : 0,
+          time: pedal.time,
+        })
+        return
+      }
+      if (message.kind === 'control') {
+        const { kind: _kind, ...control } = message
+        controls.emit(control)
         return
       }
       if (message.kind === 'all-off') {
@@ -158,6 +170,7 @@ export function createWebMidi(
     current: () => current,
     onNote: notes.add,
     onPedal: pedals.add,
+    onControl: controls.add,
     pedalsDown: () => new Set([...held.values()].flatMap((holding) => [...holding.pedals])),
     onStatus: statuses.add,
   }

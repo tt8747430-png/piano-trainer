@@ -1,9 +1,15 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { CHORD_WINDOWS, selectMidi, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { MidiAccessNotice, MidiDeviceList } from '@/features/connect-midi'
+import {
+  CHORD_WINDOWS,
+  MIDI_COMMANDS,
+  selectMidi,
+  useSettings,
+  useSettingsStoreApi,
+} from '@/entities/settings'
+import { MidiAccessNotice, MidiDeviceList, useMidiLearn } from '@/features/connect-midi'
 import { setMidi } from '@/features/set-preference'
-import { GroupSegmented, RowLink, SettingsGroup, SwitchRow } from '@/shared/ui'
+import { GroupSegmented, RowButton, RowLink, SettingsGroup, SwitchRow } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
 export function MidiSettingsPage() {
@@ -11,6 +17,12 @@ export function MidiSettingsPage() {
   const store = useSettingsStoreApi()
   const sound = useSettings((state) => selectMidi(state).sound)
   const chordWindow = useSettings((state) => selectMidi(state).chordWindow)
+  const commands = useSettings((state) => selectMidi(state).commands)
+  const { learning, setLearning } = useMidiLearn((command, controller) =>
+    setMidi(store, {
+      commands: { ...selectMidi(store.getState()).commands, [command]: controller },
+    }),
+  )
   return (
     <SettingsScreen title={t('settings:pages.connectPiano')}>
       <MidiAccessNotice />
@@ -36,6 +48,30 @@ export function MidiSettingsPage() {
           }))}
           onChange={(next) => setMidi(store, { chordWindow: next })}
         />
+      </SettingsGroup>
+      <SettingsGroup title={t('midiSettings.commands.label')} flush>
+        {MIDI_COMMANDS.map((command) => {
+          const controller = commands[command]
+          return (
+            <RowButton
+              key={command}
+              title={t(`midiSettings.commands.${command}`)}
+              value={
+                learning === command
+                  ? t('midiSettings.commands.listening')
+                  : controller === null
+                    ? t('midiSettings.commands.none')
+                    : t('midiSettings.commands.controller', { controller })
+              }
+              onClick={() => {
+                if (learning === command) setLearning(null)
+                else if (controller !== null)
+                  setMidi(store, { commands: { ...commands, [command]: null } })
+                else setLearning(command)
+              }}
+            />
+          )
+        })}
       </SettingsGroup>
       <SettingsGroup title={t('midiSettings.bluetooth.label')} flush>
         <RowLink

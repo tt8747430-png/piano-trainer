@@ -755,6 +755,19 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### MIDI Learn (medium) (built 2026-12-09)
+
+**Research.** Dorico's MIDI Learn, any MIDI key or controller bound to a command in Preferences › Key Commands
+(`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` §2 "MIDI Learn (keys or CCs → commands) | available",
+M17: "a pedal or pad → Next bar, Play, Undo"; `dorico/ui-flow/UX_PATTERNS.md` P10), and MuseScore's MIDI remote
+control.
+**Built.** Settings › MIDI keyboard gains Commands after Chords: Play or stop, Next bar, Previous bar and Undo, each a
+row whose value is None, or CC 65 once learned. A tap listens ("Press a pedal or pad"); the next controller pressed is
+learned, a pedal's (sustain, sostenuto, soft) included; a tap on a learned row clears it, a tap while listening
+cancels. A learned controller acts once per press (at 64 and over, ready again under 64), in the Player (Play or stop;
+the bar steps go to the next or previous bar) and the editor (the caret's bar; Undo). App-wide (`midi.commands`,
+Settings 70).
+
 #### Rotate (small) (built 2026-12-09)
 
 **Research.** Dorico's Write › Transform › Rotate (`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` §4,
@@ -862,6 +875,7 @@ with no short name.
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).
 **Built.**
+
 - A fermata holds every staff: the time under it is stretched 1.5 times, not only its own note.
 - rit. and accel. go to their word's own tempo over two beats: molto rit. 50 %, rit. and rall. 75 %, poco rit. 90 %,
   poco accel. 110 %, accel. and string. 133 %, molto accel. 150 %; Tempo's words gain poco rit., molto rit.,

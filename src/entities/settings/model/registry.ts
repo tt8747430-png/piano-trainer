@@ -72,6 +72,7 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'midi.device': 'connect-piano',
   'midi.sound': 'connect-piano',
   'midi.chordWindow': 'connect-piano',
+  'midi.commands': 'connect-piano',
   'chordFinder.remember': 'chord-finder',
   'chordFinder.inKeys': 'chord-finder',
   'chordFinder.slash': 'chord-finder',

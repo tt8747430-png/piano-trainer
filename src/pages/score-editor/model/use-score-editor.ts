@@ -11,7 +11,7 @@ import {
   CHORD_WINDOW_MS,
   selectMidi,
 } from '@/entities/settings'
-import { useMidiKeyDown } from '@/features/connect-midi'
+import { useMidiCommands, useMidiKeyDown } from '@/features/connect-midi'
 import { saveMusic } from '@/features/edit-piece'
 import { setEditorMode } from '@/features/set-preference'
 import { hiddenStaves } from '@/features/practice'
@@ -219,6 +219,12 @@ export function useScoreEditor(
     wanted.current = playback.playing !== 'piece'
     playback.toggle('piece', sounds)
   }
+  useMidiCommands({
+    play: togglePlay,
+    next: () => dispatch({ type: 'move', by: 'bar', direction: 1, extend: false }),
+    previous: () => dispatch({ type: 'move', by: 'bar', direction: -1, extend: false }),
+    undo: () => dispatch({ type: 'undo' }),
+  })
   const { handle } = playback
   const lastPass = useRef<PlayHandle | null>(null)
   useEffect(() => {

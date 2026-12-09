@@ -205,6 +205,16 @@ export const common: LocaleResources['common'] = {
       normal: 'Обычно',
       loose: 'Свободно',
     },
+    commands: {
+      label: 'Команды',
+      play: 'Играть или остановить',
+      next: 'Следующий такт',
+      previous: 'Предыдущий такт',
+      undo: 'Отменить',
+      none: 'Нет',
+      listening: 'Нажмите педаль или пэд',
+      controller: 'CC {{controller}}',
+    },
     unsupportedNote:
       'Web MIDI есть в Chrome, Edge, Opera и Firefox на компьютере или Android-телефоне. В Safari и во всех браузерах на iPhone и iPad его нет.',
     deniedNote:

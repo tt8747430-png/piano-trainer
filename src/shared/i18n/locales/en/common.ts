@@ -196,6 +196,16 @@ export const common = {
     sound: 'Sound',
     chords: 'Chords',
     chordWindow: { label: 'Chord detection', tight: 'Tight', normal: 'Normal', loose: 'Loose' },
+    commands: {
+      label: 'Commands',
+      play: 'Play or stop',
+      next: 'Next bar',
+      previous: 'Previous bar',
+      undo: 'Undo',
+      none: 'None',
+      listening: 'Press a pedal or pad',
+      controller: 'CC {{controller}}',
+    },
     unsupportedNote:
       'Web MIDI works in Chrome, Edge, Opera and Firefox on a computer or an Android phone. Safari, and every browser on an iPhone or iPad, has none.',
     deniedNote:

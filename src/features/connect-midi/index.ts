@@ -1,5 +1,6 @@
 export { useHeldKeys, useKeysDown } from './use-held-keys'
 export { useMidiKeyDown } from './use-midi-key-down'
+export { useMidiCommands, useMidiLearn } from './use-midi-commands'
 export { useMidiSync } from './use-midi-sync'
 export { useMidiSummary } from './use-midi-summary'
 export { BluetoothSteps } from './ui/BluetoothSteps'

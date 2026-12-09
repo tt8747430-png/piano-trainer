@@ -23,6 +23,7 @@ import {
   pieceKey,
 } from '@/entities/piece'
 import { clearAnnotations, setAnnotation } from '@/features/annotate'
+import { useMidiCommands } from '@/features/connect-midi'
 import { PieceInversions } from '@/features/choose-diagram-inversion'
 import {
   beatGroupInBar,
@@ -123,6 +124,11 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     const group = beatGroupInBar(performance, written)
     if (group !== null) jumpToBeatGroup(group)
   }
+  useMidiCommands({
+    play: player.practice.state.playing ? player.practice.stop : player.practice.play,
+    next: () => goToBar(bar + 1),
+    previous: () => goToBar(bar - 1),
+  })
   const openAt = useEffectEvent((at: number) => {
     goToBar(at - 1)
     setSearch({ bar: undefined })

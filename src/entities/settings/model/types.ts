@@ -98,6 +98,10 @@ export type EditorStartMode = (typeof EDITOR_START_MODES)[number]
 export const CHORD_WINDOWS = ['tight', 'normal', 'loose'] as const
 export type ChordWindow = (typeof CHORD_WINDOWS)[number]
 
+export const MIDI_COMMANDS = ['play', 'next', 'previous', 'undo'] as const
+export type MidiCommand = (typeof MIDI_COMMANDS)[number]
+export type MidiCommands = Readonly<Record<MidiCommand, number | null>>
+
 export const CHORD_WINDOW_MS: Readonly<Record<ChordWindow, number>> = {
   tight: 60,
   normal: 100,
@@ -109,6 +113,7 @@ export interface MidiSettings {
   readonly device: string | null
   readonly sound: boolean
   readonly chordWindow: ChordWindow
+  readonly commands: MidiCommands
 }
 
 export interface ChordFinderSettings {
@@ -289,6 +294,7 @@ export const DEFAULT_MIDI: MidiSettings = {
   device: null,
   sound: false,
   chordWindow: 'normal',
+  commands: { play: null, next: null, previous: null, undo: null },
 }
 
 export { DEVICE_NAME_MAX } from '@/shared/api/midi'
