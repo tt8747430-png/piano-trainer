@@ -195,7 +195,10 @@ function Laid({ children }: { children: ReactNode }) {
 
 function Sections() {
   const categories = openCategories(useEditorState((state) => state.layer))
-  return categories.map((category) => <Category key={category} category={category} />)
+  const used = useSettings(selectPaletteRecent).length > 0
+  return categories
+    .filter((category) => used || category !== 'recent')
+    .map((category) => <Category key={category} category={category} />)
 }
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
@@ -322,9 +325,10 @@ function CategoryStrip({
 function NoteInputRow({ recent, onRecent }: { recent: boolean; onRecent: () => void }) {
   const { t } = useTranslation('editor')
   const label = t('palette.recentlyUsed')
+  const used = useSettings(selectPaletteRecent).length > 0
   return (
     <div className="-me-2 flex shrink-0 items-center py-2">
-      <div className="flex min-w-0 flex-1 overflow-x-auto scrollbar-none [mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]">
+      <div className="flex min-w-0 flex-1 overflow-x-auto scrollbar-none">
         <PaletteFormContext value="bar">
           <PaletteTipSide value="top">
             <div
@@ -349,8 +353,9 @@ function NoteInputRow({ recent, onRecent }: { recent: boolean; onRecent: () => v
         aria-label={label}
         title={label}
         aria-pressed={recent}
+        disabled={!used}
         onClick={onRecent}
-        className="grid h-12 w-11 shrink-0 place-items-center text-foreground transition-colors duration-150 ease-out aria-pressed:text-bar-on"
+        className="grid h-12 w-11 shrink-0 place-items-center text-foreground transition-colors duration-150 ease-out disabled:opacity-40 aria-pressed:text-bar-on"
       >
         <History aria-hidden className="size-5.5" strokeWidth={1.75} />
       </button>

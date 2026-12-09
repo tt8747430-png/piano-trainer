@@ -50,6 +50,9 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     Delete and the keys' switch leave the selection strip, which keeps the note, Record and Play from here.
   - **Phone:** the bar, then Flat's second row: the same note-input pill and Delete, Copy, Cut, Paste scroll
     sideways; Piano keys and the view switch stay at its end. The palette sheet and the keys as before.
+  - **Recent shows once something was used:** the palette's Recent section is not drawn while the learner has used
+    no tool, and the phone row's Recently used greys at 40%, as Flat greys what cannot act now; the note-input row
+    scrolls with no fade at its end, as every strip.
   - **Copy, Cut and Paste live in that row alone** (`ui-and-mockups.md`: "One way to each action"; Flat's
     `selectionClipboard` group sits only in the toolbar's actions, `FLAT_UI_SHELL_AND_MOTION.md` §1.1): no floating
     pill over the score repeats them. Copy and Cut grey with "Nothing to copy at the caret" when nothing is there;
