@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · PLAYREPEATS2 · the editor's Playback options gain Play repeats too, after Hands on the laptop and Metronome on the phone, as its Play now follows repeats from the caret · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
@@ -30,6 +29,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · PLAYREPEATS2 · the editor's Playback options gain Play repeats too, after Hands on the laptop and Metronome on the phone, as its Play now follows repeats from the caret · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1053
 
 - 2026-12-09 · PLAYREPEATS · Playback options gains Play repeats (on) after Hands on the laptop and after Metronome on the phone, as MuseScore's Play repeats, Dorico's Play › Repeats and Sibelius's Interpretation › Repeats · PlayerApp, PlayerDesk · v1051; the editor's Playback options keep without it, as its Play sounds the written order (Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1052)
 

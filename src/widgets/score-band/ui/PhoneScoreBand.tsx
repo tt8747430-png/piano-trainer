@@ -191,7 +191,7 @@ export function PhoneScoreBand({
                 }))}
                 onChange={setMetronome}
               />
-              {mode === 'practice' ? <RepeatsRow /> : null}
+              <RepeatsRow />
             </GroupRows>
             {audio ? (
               <PhonePageLinks label={titles.audio}>

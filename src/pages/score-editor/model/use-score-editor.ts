@@ -34,11 +34,12 @@ import {
   useWakeLock,
   type SheetView,
 } from '@/shared/lib'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi, Tick } from '@/shared/lib/music'
 import { audibleHands, chordSounds, schedule, type Scheduled } from '@/shared/lib/schedule'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { inPopUp, isTyping } from '@/shared/lib/shortcuts'
 import { arrangeDraft } from './arrange-draft'
+import { playedFrom, writtenTicks } from './written-ticks'
 import type { ScoreEditorValue } from './editor-context'
 import type { EditSearch } from './edit-search'
 import { savedMusic, savingTo, type EditorTarget } from './editor-target'
@@ -194,7 +195,8 @@ export function useScoreEditor(
   const [speed, setSpeed] = useState(1)
   const [click, setClick] = useState(false)
   const [looping, setLooping] = useState(false)
-  const { countdown } = useSettings(selectPlayback)
+  const { countdown, repeats } = useSettings(selectPlayback)
+  const [written, setWritten] = useState<((tick: Tick) => Tick) | null>(null)
   const sounds = () => {
     const { draft, caret, selection } = store.getState()
     if (musicToSave(draft) === null) return []
@@ -205,15 +207,29 @@ export function useScoreEditor(
           to: Math.max(selection.anchor.to, selection.head.to),
         }
       : { from: bar.start, to: barsOf(draft)[bar.index + 1]?.start ?? Number.MAX_SAFE_INTEGER }
-    const played = schedule(arrangeDraft(draft), {
+    const unfold = repeats && !looping
+    const performance = arrangeDraft(draft, { unfold })
+    const played = schedule(performance, {
       tempo: draft.tempo * speed,
       hands: audibleHands('both'),
-      fromTick: looping ? span.from : bar.start,
+      fromTick: looping
+        ? span.from
+        : unfold
+          ? playedFrom(performance, bar.index, bar.start)
+          : bar.start,
       ...(looping ? { toTick: span.to } : {}),
       countIn: countdown !== 'none',
       metronome: click,
     })
     setPass(played)
+    setWritten(() =>
+      unfold
+        ? writtenTicks(
+            performance,
+            barsOf(draft).map((each) => each.start),
+          )
+        : null,
+    )
     return heardSounds(played.sounds, staves)
   }
   const wanted = useRef(false)
@@ -240,7 +256,10 @@ export function useScoreEditor(
     else wanted.current = false
   })
   useEffect(() => audio.onSounding(onSounding), [audio])
-  const heard = useMemo(() => (handle && pass ? { handle, pass } : null), [handle, pass])
+  const heard = useMemo(
+    () => (handle && pass ? { handle, pass, ...(written ? { written } : {}) } : null),
+    [handle, pass, written],
+  )
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing || away) return

@@ -338,7 +338,7 @@ export function ScoreBand({
               {practice.map((choice) => (
                 <ChoiceRow key={choice.key} choice={choice} />
               ))}
-              {mode === 'practice' ? <RepeatsRow /> : null}
+              <RepeatsRow />
             </GroupRows>
           </PanelPopover>
         }

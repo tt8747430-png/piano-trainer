@@ -4,7 +4,7 @@ import type { EditorAction, EditorState, EditorStore } from '@/features/score-ed
 import type { PlayHandle } from '@/shared/api/audio'
 import type { SheetView } from '@/shared/lib'
 import type { OwnLayout } from '@/widgets/score-view-menu'
-import type { Midi } from '@/shared/lib/music'
+import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Scheduled } from '@/shared/lib/schedule'
 import type { SheetField } from '@/widgets/score-sheet'
@@ -16,6 +16,7 @@ export type CreditsFrom = 'menu' | 'score'
 export interface Heard {
   readonly handle: PlayHandle
   readonly pass: Scheduled
+  readonly written?: (tick: Tick) => Tick
 }
 
 export interface ScoreEditorValue {

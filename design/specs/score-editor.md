@@ -761,10 +761,12 @@ eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dott
 Interpretation › Repeats (`sibelius/piano-trainer-comparison/PIANO_TRAINER_VS_SIBELIUS.md` F18, "Don't play repeats").
 The Player always played the repeats.
 
-**Built.** The Player's Playback options gains Play repeats, on (canvas v1051): after Hands in the laptop's popover, after
-Metronome in the phone's sheet. Off, the Player plays every bar once, in the order written: no repeat, ending, D.C. or
-D.S. is taken (`playback.repeats`, settings version 75). The editor's Play sounds the written order from the caret, so
-its Playback options do not show the switch (v1052) until the editor follows repeats.
+**Built.** Playback options gains Play repeats, on, in the Player (canvas v1051) and the editor (v1053): after Hands in
+the laptop's popover, after Metronome in the phone's sheet (`playback.repeats`, settings version 75). Off, every bar
+plays once in the order written: no repeat, ending, D.C. or D.S. is taken. On, the editor's Play follows the repeats too:
+it starts at the caret bar's first pass, and its playhead maps each played bar back to the bar written
+(`written-ticks.ts`), so it jumps back at an end repeat as the Player's does; a loop over a selection plays it as
+written.
 
 #### Ignore notes softer than (small) (built 2026-12-09)
 
