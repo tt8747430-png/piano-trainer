@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · OVERDUB · Review your recording gains Overdub (off) after Split hands automatically: Save keeps what is written and puts the recording in voice 2 (Written into voice 2, bars 3–10), as Sibelius's Overdub previous material · Recordings, RecordingsLaptop · **pending**
+
 
 
 
