@@ -59,7 +59,8 @@ export function ScreenHeader({
       report(NO_BAR_SIZE)
     }
   }, [report])
-  const header = (
+  const acts = tools || settings || more || edit
+  return (
     <header
       ref={bar}
       data-slot="screen-bar"
@@ -68,84 +69,53 @@ export function ScreenHeader({
         large && !back ? '' : column === true ? 'lg:pt-0' : 'lg:pr-7 lg:pl-11 lg:pt-0',
       )}
     >
-      {large ? (
+      <div
+        className={cn(
+          'flex min-h-15 items-center lg:min-h-14',
+          large && (back ? 'gap-3 py-1' : 'gap-1.5 py-1 sm:gap-2'),
+          column && 'page-column',
+          column === 'until-laptop' && 'lg:mx-0 lg:max-w-none',
+        )}
+      >
+        <ExitFocus />
+        {back ? <div className="-ms-1 flex shrink-0 print:hidden">{back}</div> : null}
         <div
           className={cn(
-            'flex min-h-15 items-center py-1 lg:min-h-14',
-            back ? 'gap-3' : 'gap-1.5 sm:gap-2',
-            column && 'page-column',
-            column === 'until-laptop' && 'lg:mx-0 lg:max-w-none',
+            'flex min-w-0 flex-1 items-center gap-0.5',
+            !large && (back ? 'ms-2 lg:ms-3' : 'ms-1 lg:ms-0'),
           )}
         >
-          <ExitFocus />
-          {back ? <div className="-ms-1 shrink-0 print:hidden">{back}</div> : null}
-          <div className="flex min-w-0 flex-1 items-center gap-0.5">
-            <h1
-              {...pageHeading}
-              className={cn(
-                'bar-title min-w-0 font-sans outline-none',
-                large
-                  ? 'line-clamp-2 text-3xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-auto'
-                  : 'truncate text-lg font-semibold',
-                large && named && 'max-sm:text-long-title',
-                titleOnPage === true && 'sr-only',
-                titleOnPage === 'phone' && 'max-lg:sr-only',
-              )}
-            >
-              {title}
-            </h1>
-          </div>
-          {tools || settings || more || edit ? (
-            <div className="ms-auto -me-1 flex shrink-0 items-center gap-2 lg:me-0 print:hidden">
-              {edit?.editing ? null : tools}
-              {edit?.editing ? null : settings}
-              {edit?.editing ? null : more}
-              {edit ? <EditWord action={edit} /> : null}
-            </div>
-          ) : null}
-        </div>
-      ) : (
-        <div
-          className={cn(
-            'flex min-h-15 items-center lg:min-h-14',
-            column && 'page-column',
-            column === 'until-laptop' && 'lg:mx-0 lg:max-w-none',
-          )}
-        >
-          <ExitFocus />
-          {back ? <div className="-ms-1 flex shrink-0 print:hidden">{back}</div> : null}
-          <div
+          <h1
+            {...pageHeading}
             className={cn(
-              'flex min-w-0 flex-1 items-center gap-0.5',
-              back ? 'ms-2 lg:ms-3' : 'ms-1 lg:ms-0',
+              'bar-title min-w-0 font-sans outline-none',
+              large
+                ? 'line-clamp-2 text-3xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-auto'
+                : 'truncate text-lg font-semibold lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',
+              large && named && 'max-sm:text-long-title',
+              titleOnPage === true && 'sr-only',
+              titleOnPage === 'phone' && 'max-lg:sr-only',
             )}
           >
-            <h1
-              {...pageHeading}
-              className={cn(
-                'bar-title min-w-0 font-sans outline-none lg:text-place lg:leading-[1.15] lg:font-bold lg:tracking-title',
-                large
-                  ? 'line-clamp-2 text-3xl lg:text-place leading-[1.15] font-bold tracking-title text-balance wrap-break-word hyphens-auto'
-                  : 'truncate text-lg font-semibold',
-                large && named && 'max-sm:text-long-title',
-                titleOnPage === true && 'sr-only',
-                titleOnPage === 'phone' && 'max-lg:sr-only',
-              )}
-            >
-              {title}
-            </h1>
-          </div>
-          <div className="ms-2 -me-1 flex shrink-0 items-center gap-2 lg:me-0 print:hidden">
+            {title}
+          </h1>
+        </div>
+        {large && !acts ? null : (
+          <div
+            className={cn(
+              '-me-1 flex shrink-0 items-center gap-2 lg:me-0 print:hidden',
+              large ? 'ms-auto' : 'ms-2',
+            )}
+          >
             {edit?.editing ? null : tools}
             {edit?.editing ? null : settings}
             {edit?.editing ? null : more}
             {edit ? <EditWord action={edit} /> : null}
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </header>
   )
-  return header
 }
 
 export function ExitFocus({ className }: { className?: string }) {
