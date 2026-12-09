@@ -17,7 +17,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
-- 2026-12-09 · NOTEHEADS · Pitch and representation gains Notehead ▾ after Invert, as MuseScore's, Dorico's and Flat's noteheads · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-09 · NOTEHEADS · Pitch and representation gains Notehead ▾ after Invert, as MuseScore's, Dorico's and Flat's noteheads · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1009
 
 - 2026-12-09 · SWINGFEELS · Bars gains Swing eighths ▾, Swing sixteenths ▾ and Straight after the tempo, as the app's, each swing a menu of Dorico's feels · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1008
 
