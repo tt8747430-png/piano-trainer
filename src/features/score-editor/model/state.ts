@@ -1,4 +1,4 @@
-import type { Notehead, PedalEvent, QuarterAccidental } from '@/shared/lib/music'
+import type { Notehead, PedalEvent, PlayPass, QuarterAccidental } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
 import type { CrossTo } from './notes'
@@ -230,6 +230,7 @@ export type EditorAction =
   | { readonly type: 'implode' }
   | { readonly type: 'regroup' }
   | { readonly type: 'notehead'; readonly head: Notehead | null }
+  | { readonly type: 'pass'; readonly pass: PlayPass }
   | { readonly type: 'flag'; readonly flag: NoteFlag }
   | { readonly type: 'chord'; readonly chord: Chord }
   | {

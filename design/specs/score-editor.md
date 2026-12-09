@@ -755,6 +755,16 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Play on pass (built 2026-12-09)
+
+Barlines and repeats ends in Play on pass ▾ (owner, 2026-12-09: "add features from the musescore dorico flat
+sibelius"), as Sibelius's Inspector › Playback › Play on pass and Dorico's Play on pass: a popover of passes 1 to 8 for
+the chosen notes, each pressed while they sound on that pass; the ▾ key is pressed while any chosen note leaves a pass
+out, and the last pass cannot be taken away. The notes keep `passes` in their marks (the saved word `pass:1+3`, absent
+when every pass plays), MusicXML's `time-only`. The arrangement counts each written bar's passes as the repeats unfold
+and leaves a note out where it does not play; with Play repeats off every bar is its first pass. The score prints the
+note as written.
+
 #### Tuplets in Layout (built 2026-12-09)
 
 Layout holds Tuplets after Beam groups (owner, 2026-12-09: "add features from the musescore dorico flat sibelius"), as

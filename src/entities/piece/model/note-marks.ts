@@ -14,6 +14,8 @@ import {
   NOTEHEADS,
   type SwingMark,
   TREMOLO_STROKES,
+  PLAY_PASSES,
+  type PlayPass,
 } from '@/shared/lib/music'
 import { pitchText } from './music'
 import { readPitch } from './note-text'
@@ -120,6 +122,7 @@ const NUMERAL = 'rn:'
 const TEXT = 'txt:'
 const HEAD = 'head:'
 const HIDE = 'hide:'
+const PASS = 'pass:'
 const OFFSET = 'vo:'
 const OFFSET_PART = /^([a-z][a-z0-9-]*)=(-?\d{1,2})$/
 
@@ -133,6 +136,11 @@ function readOffsets(text: string): Record<string, number> | null {
   return offsets
 }
 const HIDDEN_KIND = /^[a-z][a-z0-9-]*$/
+
+function readPasses(text: string): PlayPass[] | null {
+  const passes = PLAY_PASSES.filter((pass) => text.split('+').includes(String(pass)))
+  return passes.length > 0 && passes.length === text.split('+').length ? passes : null
+}
 
 function readHidden(text: string): string[] | null {
   const kinds = text.split('+')
@@ -258,6 +266,9 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word.startsWith(OFFSET)) {
       const offsets = readOffsets(word.slice(OFFSET.length))
       read = offsets !== null && once('offsets', offsets)
+    } else if (word.startsWith(PASS)) {
+      const passes = readPasses(word.slice(PASS.length))
+      read = passes !== null && once('passes', passes)
     } else if (word.startsWith(HIDE)) {
       const hidden = readHidden(word.slice(HIDE.length))
       read = hidden !== null && once('hidden', hidden)
@@ -312,6 +323,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.numeral && `${NUMERAL}${marks.numeral}`,
     marks.text && `${TEXT}${encodeURIComponent(marks.text)}`,
     marks.hidden && marks.hidden.length > 0 && `${HIDE}${marks.hidden.join('+')}`,
+    marks.passes && `${PASS}${marks.passes.join('+')}`,
     marks.offsets &&
       Object.keys(marks.offsets).length > 0 &&
       `${OFFSET}${Object.entries(marks.offsets)

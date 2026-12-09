@@ -30,6 +30,8 @@ import {
   type Midi,
   type SpelledNote,
   type Tick,
+  type NoteMarks,
+  playsOnPass,
 } from '@/shared/lib/music'
 import {
   autoFingers,
@@ -137,7 +139,7 @@ function playedBars(chart: Chart, unfold: boolean): { written: number; bar: Writ
   })
 }
 
-function unrolled<N extends { readonly startTick: Tick }>(
+function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMarks | undefined }>(
   notes: readonly N[],
   chart: Chart,
   bars: readonly PerformanceBar[],
@@ -148,12 +150,15 @@ function unrolled<N extends { readonly startTick: Tick }>(
     starts.push(tick)
     tick += beatsToTicks(bar.beats)
   }
+  const passes = new Map<number, number>()
   return bars.flatMap((bar) => {
     if (bar.written === undefined) return []
+    const pass = (passes.get(bar.written) ?? 0) + 1
+    passes.set(bar.written, pass)
     const from = starts[bar.written] ?? 0
     const to = starts[bar.written + 1] ?? Infinity
     return notes
-      .filter((n) => n.startTick >= from && n.startTick < to)
+      .filter((n) => n.startTick >= from && n.startTick < to && playsOnPass(n.marks, pass))
       .map((n) => ({ ...n, startTick: n.startTick - from + bar.startTick }))
   })
 }
@@ -512,9 +517,11 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   const layout = layOut(chart, options.unfold)
   const staves = (options.staves ?? []).map(({ notes }) => {
     const moved = transposeNotes(notes, chart.key.tonic, options.tonic)
-    return (options.unfold ? unrolled(moved, chart, layout.bars) : moved).sort(
-      (a, b) => a.startTick - b.startTick,
-    )
+    return (
+      options.unfold
+        ? unrolled(moved, chart, layout.bars)
+        : moved.filter((n) => playsOnPass(n.marks, 1))
+    ).sort((a, b) => a.startTick - b.startTick)
   })
   const tune = staves[0]?.length ? staves[0] : null
   const barMeters = chart.sections.map((section) => barMeterOf(section.meter ?? chart.meter))

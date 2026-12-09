@@ -387,6 +387,9 @@ export {
   type SwingStrength,
   type SwingUnit,
   type TremoloStrokes,
+  PLAY_PASSES,
+  playsOnPass,
+  type PlayPass,
 } from './marks'
 export { pedalLine, type PedalEvent } from './pedal'
 export {

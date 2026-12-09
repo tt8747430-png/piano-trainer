@@ -715,7 +715,7 @@ class PartWriter {
       out.push(
         tag(
           'note',
-          {},
+          { 'time-only': marks?.passes?.join(',') },
           first ? '' : '<chord/>',
           pitchXml(written.midi, written.spelled, marks?.quarter),
           text('duration', length),

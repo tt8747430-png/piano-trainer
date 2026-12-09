@@ -88,6 +88,7 @@ import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
 import { nextMode, type EditorAction, type EditorState } from './state'
 import { beamNotes, flagNotes, flipStems, headNotes, regroupNotes } from './stems'
+import { passNotes } from './passes'
 import { swapped } from './swap'
 import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
@@ -677,6 +678,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, headNotes(draft, layer, spellSpan(state), action.head), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'pass':
+      return layer === 'chords'
+        ? state
+        : commit(state, passNotes(draft, layer, spellSpan(state), action.pass), {
             struck: null,
             selection: state.selection,
           })

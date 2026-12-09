@@ -272,6 +272,12 @@ export type StemSide = 'up' | 'down'
 export const BEAM_MARKS = ['join', 'break', 'start', 'secondary'] as const
 export type BeamMark = (typeof BEAM_MARKS)[number]
 
+export const PLAY_PASSES = [1, 2, 3, 4, 5, 6, 7, 8] as const
+export type PlayPass = (typeof PLAY_PASSES)[number]
+
+export const playsOnPass = (marks: NoteMarks | undefined, pass: number): boolean =>
+  marks?.passes === undefined || marks.passes.some((each) => each === pass)
+
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]
   readonly articSide?: CurveSide
@@ -298,6 +304,7 @@ export interface NoteMarks {
   readonly quarter?: QuarterTone
   readonly cue?: true
   readonly laissezVibrer?: true
+  readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]
   readonly offsets?: Readonly<Record<string, number>>
 }

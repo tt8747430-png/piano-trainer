@@ -19,6 +19,7 @@ import { isTool } from '../model/shortcuts'
 import { useNotesChosen } from '../model/use-notes-chosen'
 import { FieldKey } from './FieldKey'
 import { CodaSign } from './palette-icons'
+import { PassKeys } from './PassKeys'
 import { TempoChangePopover, tempoAtCaret } from './TempoPopover'
 import { KeyGrid, PaletteKey, Printed, SERIF_SIGN, SignTile, TermKey } from './palette-keys'
 import { useClefAt } from '../model/use-clef-at'
@@ -73,6 +74,7 @@ export function RepeatKeys() {
       ))}
       {signs.map(key)}
       {words.map(key)}
+      <PassKeys />
     </KeyGrid>
   )
 }

@@ -589,6 +589,7 @@ export const editor = {
       threeToOne: '3:1',
     },
   },
+  playOnPass: { label: 'Play on pass', pass: 'Pass {{pass}}' },
   noteheads: {
     label: 'Notehead',
     normal: 'Normal',

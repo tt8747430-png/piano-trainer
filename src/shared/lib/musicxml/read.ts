@@ -49,6 +49,7 @@ import {
   type Tick,
   type Fermata,
   BAR_REPEATS,
+  PLAY_PASSES,
 } from '@/shared/lib/music'
 import { readHarmony } from './harmony'
 import { APP_FIELD, JUMP_WORDS } from './write'
@@ -960,6 +961,13 @@ function readNote(
       : HEAD_OF.get(textAt(note, 'notehead') ?? '')
   if (head) marks.head = head
   if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true
+  const passes = PLAY_PASSES.filter((pass) =>
+    (note.attrs['time-only'] ?? '')
+      .split(',')
+      .map((part) => part.trim())
+      .includes(String(pass)),
+  )
+  if (passes.length > 0) marks.passes = passes
   if (quarterTone === 1 || quarterTone === -1) marks.quarter = quarterTone
   let tieStop = ties.includes('stop')
   for (const notations of childrenOf(note, 'notations')) {

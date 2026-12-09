@@ -101,6 +101,7 @@ export {
 } from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
 export { beamedAs, canRegroup, flaggedAs, headOf, flippable, type NoteFlag } from './model/stems'
+export { passesLimited, playedOnPass } from './model/passes'
 export { canScale, type DurationScale } from './model/scale'
 export { canExplode, canImplode } from './model/explode'
 export { transpose, type TransposeApplies } from './model/settings'

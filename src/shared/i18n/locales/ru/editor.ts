@@ -595,6 +595,7 @@ export const editor: LocaleResources['editor'] = {
       threeToOne: '3:1',
     },
   },
+  playOnPass: { label: 'Играть на проходе', pass: 'Проход {{pass}}' },
   noteheads: {
     label: 'Головка ноты',
     normal: 'Обычная',
