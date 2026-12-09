@@ -1081,3 +1081,7 @@ by hand.
   and words; the file has ț and ș. Words and title (`title:`) are copied letter by letter, so the cedilla stays. Its
   last bar prints no hold lines after "drum.", "dai.", "mea." (`|`), and the basses' slur there spans three eighths
   (`Bass 16 +1/4`), not two.
+- **The men's own words between the staves, set under the bass staff.** Song 22 prints the men's refrain words
+  ("La cru-cea Lui, …", bars 9-14) in italics between the staves, under the sopranos' line; `[Bass italic]` set them
+  under the bass staff. `[Bass above italic]` sets them as printed. Its bar 8 holds "griji.", "ta.", "vii." under a
+  slur with no line (`griji.| _`).

@@ -38,13 +38,13 @@ slur: Alto 2+1/2 +1/4, Bass 2+1/2 +1/4, Alto 8 +1/2, Tenor 8 +1/2, Bass 8 +1/2, 
 1: @14 Eb3:4 Eb3:8 Eb3:8 C3:4 r:4 @15 F3:8 F3:4 G3:8 F3:4 F3:4 @16 Bb2:2~ Bb2:4 r:4
 
 [Soprano]
-1: @1 1.Să'n -- ge -- nun -- chezi Hrist' te va pri -- mi, As -- tăzi la El să vii; Vo -- cea'i s'as -- culţi, via -- ţa să ţi'o schimbi, Să n'ai a -- tâ -- tea griji. _
+1: @1 1.Să'n -- ge -- nun -- chezi Hrist' te va pri -- mi, As -- tăzi la El să vii; Vo -- cea'i s'as -- culţi, via -- ţa să ţi'o schimbi, Să n'ai a -- tâ -- tea griji.| _
 1: @9 La cru -- cea Lui gri -- ja să'ţi laşi _ Să'n -- ge -- nun -- chezi _ I -- sus te va pri -- mi.|
-2: @1 2.Să'n -- ge -- nun -- chezi mai e -- xis -- tă loc, Vrea sla -- va să ţi'o dea; Şi fe -- ri -- ciri sunt în a -- cel loc, Dă'i doar i -- ni -- ma ta. _
-3: @1 3.Să'n -- ge -- nun -- chezi să în -- de -- păr -- tezi, i -- do -- lii i -- ni -- mii; No -- ul tă -- râm prin cre -- din -- ţă'L vezi, Vi -- no chiar azi să vii. _
+2: @1 2.Să'n -- ge -- nun -- chezi mai e -- xis -- tă loc, Vrea sla -- va să ţi'o dea; Şi fe -- ri -- ciri sunt în a -- cel loc, Dă'i doar i -- ni -- ma ta.| _
+3: @1 3.Să'n -- ge -- nun -- chezi să în -- de -- păr -- tezi, i -- do -- lii i -- ni -- mii; No -- ul tă -- râm prin cre -- din -- ţă'L vezi, Vi -- no chiar azi să vii.| _
 
 [Alto italic]
 1: @16 * va pri -- mi
 
-[Bass italic]
+[Bass above italic]
 1: @9 La cru -- cea Lui, la cru -- cea Lui gri -- ja să'ţi laşi, gri -- ja să'ţi laşi Să'n -- ge -- nun -- chezi, săn -- ge -- nun -- chezi
