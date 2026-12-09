@@ -997,3 +997,13 @@ by hand.
 - **A fermata printed on every voice, set on two.** Song 9, bar 17: the sheet prints a fermata over and under each
   staff; `fermata/Soprano, fermata/Bass` gave the altos and tenors none. A fermata above and below on both staves is
   `fermata` alone.
+- **Two voices crossed on one beat.** Song 10, bars 20, 28 and 44: the last eighth prints the sopranos' E♭4 (stem up,
+  left) beside the altos' G4 (stem down, right), the altos above; written in as E♭4, the altos sang the sopranos'
+  note. Where two heads of a staff stand side by side, read which stem each carries before naming the voices.
+- **A held syllable written as two notes.** Song 10, bars 18-19, 26-27 and 42-43: the altos hold a quarter E♭4 under
+  the sopranos' slurred G-F ("ta___"); the entered alto had a dotted eighth and a sixteenth there. An entered voice
+  is read note by note too, not copied from the melody's rhythm.
+- **A double bar inside a bar.** Song 10, bar 33: the sheet sets a double bar after the half note (the verse's end) and
+  another after the triplet pickup: `split: 33+1/2` with `double: 33+1/2 33`.
+- **Triplets flagged under their bracket.** Song 10 prints its sung triplets (bars 33 and 37) note by note with a
+  bracket; the house keeps every triplet beamed. `flagged-triplets: 33 37` flags them, in the score and the parts.

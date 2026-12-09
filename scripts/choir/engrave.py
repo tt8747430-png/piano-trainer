@@ -369,7 +369,7 @@ def layout_mscx(score, spec):
     marker_signs(staffs)
     if not spec.get('beams'):
         for i, st in enumerate(staffs):
-            unbeam([st], sung_bars(staffs, spec, i), beamed_from(staffs, spec, i))
+            unbeam([st], sung_bars(staffs, spec, i), beamed_from(staffs, spec, i), triplets_flagged(staffs, spec))
     if spec.get('brace') or spec.get('bracket'):
         # one brace (`brace`) or one bracket (`bracket`: where the file's own brace is not printed) over the staves
         defs = [st for part in score.findall('Part') for st in part.findall('Staff')]
@@ -642,6 +642,15 @@ def sung_bars(staffs, spec=None, staff=None):
     return sung
 
 
+def triplets_flagged(staffs, spec):
+    """The bars whose triplets the sheet flags (`flagged-triplets:`, song 10), by measure index."""
+    bars = (spec or {}).get('flagged_triplets')
+    if not bars:
+        return set()
+    nums = bar_numbers(staffs[0].findall('Measure'), spec.get('count_pickup'))
+    return {k for k, n in enumerate(nums) if n in bars}
+
+
 def beamed_from(staffs, spec, staff):
     """The bars this staff beams from a point on (`beamed: 7+3/4 lower`), by measure index: that point."""
     at = (spec or {}).get('beamed_from', {}).get(staff, {})
@@ -651,10 +660,10 @@ def beamed_from(staffs, spec, staff):
     return {k: at[n] for k, n in enumerate(nums) if n in at}
 
 
-def unbeam(staffs, sung=None, keep_from=None):
-    """Each eighth and sixteenth on its own flag, as the choir's sheets print a sung line (a triplet keeps its beam):
-    in every sung bar (only a bar no one sings in, an instrumental one, keeps its beams), before the point a bar is
-    beamed from (`keep_from`, by measure index)."""
+def unbeam(staffs, sung=None, keep_from=None, flag_triplets=()):
+    """Each eighth and sixteenth on its own flag, as the choir's sheets print a sung line (a triplet keeps its beam,
+    but in the bars `flag_triplets` names, by measure index): in every sung bar (only a bar no one sings in, an
+    instrumental one, keeps its beams), before the point a bar is beamed from (`keep_from`, by measure index)."""
     sung = sung_bars(staffs) if sung is None else sung
     keep_from = keep_from or {}
     for st in staffs:
@@ -674,7 +683,7 @@ def unbeam(staffs, sung=None, keep_from=None):
                     in_tuplet = True
                 elif el.tag == 'endTuplet':
                     in_tuplet = False
-                elif el.tag in ('Chord', 'Rest') and not in_tuplet:
+                elif el.tag in ('Chord', 'Rest') and (not in_tuplet or k in flag_triplets):
                     bm = el.find('BeamMode')
                     if bm is None:
                         bm = ET.Element('BeamMode')

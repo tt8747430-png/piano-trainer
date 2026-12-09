@@ -59,6 +59,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        sing on in some verse, holds only the verses that hold: the part takes the
                                        mate's words there (song 1, bar 79: the basses' "ne-în", verse 2 "ne___")
     flagged: 1-9, 35-36                bars sung without words (a choir humming), flagged as the sung bars are
+    flagged-triplets: 33 37            bars whose triplets the sheet flags note by note under their bracket (song 10),
+                                       where a triplet otherwise keeps its beam
     wordless: Tenor Bass 49-64         bars where those voices' parts take no words, the sheet printing none for
                                        them (Sprijin mi-e Hristos: the men under the women's verse 3, a line of
                                        their own that no other voice's syllables fit)
@@ -368,6 +370,10 @@ def read(song_dir):
                     bars.update(range(int(a), int(b or a) + 1))
             for name in names:
                 spec.setdefault('wordless', {}).setdefault(name, set()).update(bars)
+        elif key == 'flagged-triplets':
+            for item in value.replace(',', ' ').split():
+                a, _, b = item.partition('-')
+                spec.setdefault('flagged_triplets', set()).update(range(int(a), int(b or a) + 1))
         elif key in ('flagged', 'beamed', 'unslurred', 'below', 'unlined'):
             # bars by commas; only `beamed` names a staff after a space, the others take spaces as commas too
             # (`unslurred: 3 5 11` once left bars 5 and 11 slurred, men's 25)
