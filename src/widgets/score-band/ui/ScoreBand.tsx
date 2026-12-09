@@ -21,6 +21,7 @@ import {
   GroupRows,
   KeysIcon,
   PanelPopover,
+  Stepper,
   type MenuItem,
   type TransportKeys,
   useRowSurface,
@@ -93,53 +94,66 @@ export interface BandTranspose {
   onBy(by: number): void
 }
 
-function Step({
-  label,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string
-  disabled: boolean
-  onClick(): void
-  children: ReactNode
-}) {
-  const phone = useRowSurface() === 'sheet'
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        'grid shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-150 ease-out hover:bg-muted disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent',
-        phone ? 'size-11' : 'size-10',
-      )}
-    >
-      {children}
-    </button>
-  )
-}
-
 function SteppedRow({
   label,
   value,
-  less,
-  more,
+  min,
+  max,
+  step = 1,
+  format,
+  onChange,
+  decrease,
+  increase,
 }: {
   label: string
-  value: string
-  less: ReactNode
-  more: ReactNode
+  value: number
+  min: number
+  max: number
+  step?: number
+  format(value: number): string
+  onChange(value: number): void
+  decrease: string
+  increase: string
 }) {
   const phone = useRowSurface() === 'sheet'
+  if (phone)
+    return (
+      <GroupRow label={label} className="py-1.5 pe-1.5">
+        <Stepper
+          label={label}
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          format={format}
+          onChange={onChange}
+          decrease={decrease}
+          increase={increase}
+        />
+      </GroupRow>
+    )
+  const stepButton = (by: -1 | 1) => {
+    const name = by < 0 ? decrease : increase
+    const Icon = by < 0 ? Minus : Plus
+    return (
+      <button
+        type="button"
+        aria-label={name}
+        title={name}
+        disabled={by < 0 ? value <= min : value >= max}
+        onClick={() => onChange(value + by * step)}
+        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-150 ease-out hover:bg-muted disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
+      >
+        <Icon aria-hidden className="size-5" strokeWidth={2} />
+      </button>
+    )
+  }
   return (
-    <GroupRow label={label} className={phone ? 'py-0 pe-1.5' : undefined}>
+    <GroupRow label={label}>
       <span className="flex shrink-0 items-center gap-1">
-        {less}
-        <span className="min-w-11 text-center tabular-nums">{value}</span>
-        {more}
+        {stepButton(-1)}
+        <span className="min-w-11 text-center tabular-nums">{format(value)}</span>
+        {stepButton(1)}
       </span>
     </GroupRow>
   )
@@ -162,31 +176,19 @@ export function useMetronome(playback: BandPlayback) {
 
 export function SpeedRow({ playback, label }: { playback: BandPlayback; label?: string }) {
   const { t } = useTranslation('player')
-  const speed = Math.round(playback.speed * 10) / 10
-  const toSpeed = (next: number) =>
-    playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
   return (
     <SteppedRow
       label={label ?? t('band.speed')}
-      value={`${speed.toFixed(1)}×`}
-      less={
-        <Step
-          label={t('band.slower')}
-          disabled={speed <= SPEED.min}
-          onClick={() => toSpeed(speed - SPEED.step)}
-        >
-          <Minus aria-hidden className="size-5" strokeWidth={2} />
-        </Step>
+      value={Math.round(playback.speed * 10) / 10}
+      min={SPEED.min}
+      max={SPEED.max}
+      step={SPEED.step}
+      format={(speed) => `${speed.toFixed(1)}×`}
+      onChange={(next) =>
+        playback.onSpeed(Math.min(SPEED.max, Math.max(SPEED.min, Math.round(next * 10) / 10)))
       }
-      more={
-        <Step
-          label={t('band.faster')}
-          disabled={speed >= SPEED.max}
-          onClick={() => toSpeed(speed + SPEED.step)}
-        >
-          <Plus aria-hidden className="size-5" strokeWidth={2} />
-        </Step>
-      }
+      decrease={t('band.slower')}
+      increase={t('band.faster')}
     />
   )
 }
@@ -198,25 +200,13 @@ export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
     <>
       <SteppedRow
         label={t('band.semitones')}
-        value={`${transpose.by > 0 ? '+' : transpose.by < 0 ? '−' : ''}${Math.abs(transpose.by)}`}
-        less={
-          <Step
-            label={t('band.down')}
-            disabled={transpose.by <= TRANSPOSITION_RANGE.min}
-            onClick={() => transpose.onBy(transpose.by - 1)}
-          >
-            <Minus aria-hidden className="size-5" strokeWidth={2} />
-          </Step>
-        }
-        more={
-          <Step
-            label={t('band.up')}
-            disabled={transpose.by >= TRANSPOSITION_RANGE.max}
-            onClick={() => transpose.onBy(transpose.by + 1)}
-          >
-            <Plus aria-hidden className="size-5" strokeWidth={2} />
-          </Step>
-        }
+        value={transpose.by}
+        min={TRANSPOSITION_RANGE.min}
+        max={TRANSPOSITION_RANGE.max}
+        format={(by) => `${by > 0 ? '+' : by < 0 ? '−' : ''}${Math.abs(by)}`}
+        onChange={transpose.onBy}
+        decrease={t('band.down')}
+        increase={t('band.up')}
       />
       <GroupRow label={t('band.key')} className={phone ? 'pe-4' : undefined}>
         <span className={cn('text-muted-foreground', !phone && 'me-2')}>{transpose.key}</span>

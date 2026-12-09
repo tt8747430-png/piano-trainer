@@ -43,7 +43,7 @@ export function Stepper({
         type="button"
         aria-label={name}
         title={name}
-        disabled={disabled || next < min || next > max}
+        disabled={disabled || (by < 0 ? value <= min : value >= max)}
         onClick={() => onChange(Math.min(max, Math.max(min, next)))}
         className="flex size-11 shrink-0 items-center justify-center rounded-control text-foreground transition-colors hover:bg-muted disabled:text-muted-foreground/50 disabled:hover:bg-transparent [&_svg]:size-5"
       >
