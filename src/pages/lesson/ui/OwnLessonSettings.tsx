@@ -1,5 +1,4 @@
 import { useNavigate } from '@tanstack/react-router'
-import { Book } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useOwnLessonsStoreApi, type OwnLesson } from '@/entities/own-lessons'
 import { useProgressStoreApi } from '@/entities/progress'
@@ -10,6 +9,7 @@ import { localText, useLocale } from '@/shared/i18n'
 import { type SettingsWindowOpen } from '@/shared/lib'
 import { say, sayUndo, SettingsWindow, ThingHead } from '@/shared/ui'
 import { deleteOwn, InCoursesRow, OwnDeleteGroup, OwnItemRows } from '@/widgets/curriculum'
+import { LessonMark } from './LessonMark'
 
 export function OwnLessonSettings({
   lesson,
@@ -27,11 +27,7 @@ export function OwnLessonSettings({
     <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
         <ThingHead
-          mark={
-            <span className="grid size-16 shrink-0 place-items-center rounded-pill bg-card ring-1 ring-border ring-inset">
-              <Book aria-hidden className="size-6" />
-            </span>
-          }
+          mark={<LessonMark />}
           name={title}
           line={t('own.lessonLine', { count: lesson.sections.length })}
         />

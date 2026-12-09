@@ -1,5 +1,4 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Book } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseLesson } from '@/entities/course'
@@ -14,6 +13,7 @@ import { editsContent, useAccount } from '@/shared/lib/account'
 import { ActionRow, RowLink, say, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
 import { useStanding } from '@/widgets/content-editor'
 import { OwnLessonSettings } from './OwnLessonSettings'
+import { LessonMark } from './LessonMark'
 
 type Where =
   | {
@@ -115,15 +115,7 @@ function LessonSettings({
   return (
     <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
-        <ThingHead
-          mark={
-            <span className="grid size-16 shrink-0 place-items-center rounded-pill bg-card ring-1 ring-border ring-inset">
-              <Book aria-hidden className="size-6" />
-            </span>
-          }
-          name={title}
-          line={placeLine}
-        />
+        <ThingHead mark={<LessonMark />} name={title} line={placeLine} />
         <SettingsGroup flush title={t('settings.lesson')}>
           {where.kind === 'level' ? (
             <RowLink
