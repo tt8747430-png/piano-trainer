@@ -1,11 +1,10 @@
 import { useDroppable } from '@dnd-kit/core'
-import { SortableContext, useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
+import { SortableContext } from '@dnd-kit/sortable'
 import { Plus, Trash2 } from 'lucide-react'
 import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
-import { cn, useMediaQuery } from '@/shared/lib'
+import { cn, useMediaQuery, useSortableItem } from '@/shared/lib'
 import { DragHandle, standAt } from '@/shared/ui'
 import {
   sectionBars,
@@ -70,15 +69,8 @@ export const SheetSection = memo(function SheetSection({
   const chords = useMemo(() => sectionChords(section), [section])
   const list = useRef<HTMLOListElement>(null)
   const { columns, template } = layout
-  const {
-    attributes,
-    listeners,
-    setActivatorNodeRef,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: sectionDragId(index) })
+  const { attributes, listeners, setActivatorNodeRef, setNodeRef, style, isDragging } =
+    useSortableItem({ id: sectionDragId(index) })
   const { setNodeRef: endDrop, isOver: overEnd } = useDroppable({ id: endDragId(index) })
   const ids = useMemo(
     () => Array.from({ length: chords.length }, (_, at) => chordDragId(index, at)),
@@ -100,7 +92,7 @@ export const SheetSection = memo(function SheetSection({
     <section
       ref={setNodeRef}
       aria-label={name}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      style={style}
       className={cn('flex min-w-0 flex-col gap-2', isDragging && 'opacity-0')}
     >
       <div className="flex min-h-11 items-center gap-2">

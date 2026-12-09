@@ -1,7 +1,6 @@
 import { DndContext } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { Minus, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,7 +10,7 @@ import {
   type BarAct,
   type BarSurface,
 } from '@/entities/settings'
-import { cn, useSortableList } from '@/shared/lib'
+import { cn, useSortableList, useSortableItem } from '@/shared/lib'
 import { BAR_ICONS } from '../model/bar-icons'
 import { ActionRow, DragHandle, SettingsGroup } from '@/shared/ui'
 
@@ -83,13 +82,13 @@ function OnRow({
   onRemove: () => void
 }) {
   const { t } = useTranslation('settings')
-  const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
+  const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem({
     id: act,
   })
   return (
     <li
       ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      style={style}
       className={cn(
         'relative flex min-h-13 items-center gap-2 bg-card py-1 ps-2 pe-1 not-last:border-b not-last:border-hairline',
         isDragging && 'z-10 shadow-md',

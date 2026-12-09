@@ -1,9 +1,7 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core'
-import { useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { cn, useSortableItem } from '@/shared/lib'
 import { CARRY, INTO, useLibraryDnd } from '../model/library-dnd'
 import {
   CheckMark,
@@ -39,15 +37,8 @@ export function SelectRow({
   children: ReactNode
 }) {
   const { t } = useTranslation('songs')
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id, disabled: !sortable, attributes: { roleDescription: t('drag.role') } })
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, style, isDragging } =
+    useSortableItem({ id, disabled: !sortable, attributes: { roleDescription: t('drag.role') } })
   const move = t('drag.move', { name })
   const { carrying } = useLibraryDnd()
   const carried = carrying?.has(carry) === true
@@ -62,7 +53,7 @@ export function SelectRow({
         setNodeRef(node)
         target.setNodeRef(node)
       }}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      style={style}
       data-dragging={isDragging ? '' : undefined}
       data-carried={carried ? '' : undefined}
       className="data-carried:opacity-50 data-dragging:*:border-dashed data-dragging:*:bg-muted data-dragging:*:*:invisible"

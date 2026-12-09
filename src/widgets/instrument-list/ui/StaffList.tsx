@@ -1,11 +1,10 @@
 import { DndContext } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { Ellipsis, Eye, EyeOff, Mic, Music, PencilLine, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, LAPTOP, useMediaQuery, useSortableList } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery, useSortableList, useSortableItem } from '@/shared/lib'
 import { ActionMenu, DragHandle, KeysIcon, SoloIcon, type MenuAction } from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
 
@@ -165,13 +164,13 @@ function RowCard({
 
 function SortableRow({ row, children }: { row: StaffRow; children: ReactNode }) {
   const { t } = useTranslation('editor')
-  const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
+  const { setNodeRef, attributes, listeners, style, isDragging } = useSortableItem({
     id: row.key,
   })
   return (
     <li
       ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      style={style}
       className={cn('flex items-center gap-1', isDragging && 'relative z-10')}
     >
       <DragHandle

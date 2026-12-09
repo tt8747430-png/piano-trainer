@@ -1,9 +1,7 @@
-import { useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
 import { useContext, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFold } from '@/features/fold-section'
-import { cn } from '@/shared/lib'
+import { cn, useSortableItem } from '@/shared/lib'
 import { DragHandle, FoldSection } from '@/shared/ui'
 import type { LibraryItem } from '../model/library-view'
 import { TableOf } from './arrange-table'
@@ -30,19 +28,11 @@ export function SortablePlace({
   menu: ReactNode
   children: ReactNode
 }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id })
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, style, isDragging } =
+    useSortableItem({ id })
   const fold = useFold(foldId)
   const shut = !fold.open
   const table = useContext(TableOf)
-  const style = { transform: CSS.Translate.toString(transform), transition }
   if (table)
     return (
       <tbody ref={setNodeRef} style={style} className={cn(isDragging && 'opacity-0')}>
@@ -87,15 +77,8 @@ export function SortablePlace({
 
 export function SortableRow({ id, item }: { id: string; item: LibraryItem }) {
   const { t } = useTranslation('practice')
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id })
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, style, isDragging } =
+    useSortableItem({ id })
   const table = useContext(TableOf)
   const handle = (
     <DragHandle
@@ -107,7 +90,7 @@ export function SortableRow({ id, item }: { id: string; item: LibraryItem }) {
   )
   const arrange = {
     node: setNodeRef,
-    style: { transform: CSS.Translate.toString(transform), transition },
+    style: style,
     lifted: isDragging,
   }
   if (table)

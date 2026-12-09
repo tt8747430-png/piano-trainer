@@ -6,14 +6,13 @@ import {
   type DragOverEvent,
   type UniqueIdentifier,
 } from '@dnd-kit/core'
-import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
-import { CSS } from '@dnd-kit/utilities'
 import { Ellipsis, Trash2, type LucideIcon } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useRender } from '@base-ui/react/use-render'
 import { useTranslation } from 'react-i18next'
-import { cn, useDragSensors } from '@/shared/lib'
+import { cn, useDragSensors, useSortableItem } from '@/shared/lib'
 import { ActionMenu, DragHandle, sayUndo } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { rowPlace, withGroupAt, withRowAt, withRowRemoved, type RowOrder } from '../model/row-order'
@@ -60,7 +59,10 @@ function Handle({
   handle,
 }: {
   label: string
-  handle: Pick<ReturnType<typeof useSortable>, 'attributes' | 'listeners' | 'setActivatorNodeRef'>
+  handle: Pick<
+    ReturnType<typeof useSortableItem>,
+    'attributes' | 'listeners' | 'setActivatorNodeRef'
+  >
 }) {
   const { attributes, listeners, setActivatorNodeRef } = handle
   return <DragHandle label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
@@ -100,13 +102,13 @@ function SortableRow({
   onRemove: (() => void) | undefined
 }) {
   const { t } = useTranslation('learn')
-  const sortable = useSortable({ id: row.key })
-  const { setNodeRef, transform, transition, isDragging } = sortable
+  const sortable = useSortableItem({ id: row.key })
+  const { setNodeRef, style, isDragging } = sortable
   const Icon = row.icon
   return (
     <li
       ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      style={style}
       data-dragging={isDragging ? '' : undefined}
       className="group/row relative flex min-h-16 items-center gap-2 bg-card py-1 pr-1 first:rounded-t-card last:rounded-b-card data-dragging:z-10 data-dragging:rounded-control data-dragging:shadow-lg"
     >
@@ -161,14 +163,14 @@ function SortableGroup({
   children: (handle: ReactNode) => ReactNode
 }) {
   const { t } = useTranslation('learn')
-  const sortable = useSortable({ id: groupId(group.key), disabled: !sorts })
-  const { setNodeRef, transform, transition, isDragging } = sortable
+  const sortable = useSortableItem({ id: groupId(group.key), disabled: !sorts })
+  const { setNodeRef, style, isDragging } = sortable
   const Part = group.region ? 'section' : 'div'
   return (
     <Part
       ref={setNodeRef}
       aria-label={group.region}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
+      style={style}
       data-dragging={isDragging ? '' : undefined}
       className="flex flex-col gap-2 rounded-control data-dragging:z-10 data-dragging:bg-background data-dragging:shadow-lg"
     >

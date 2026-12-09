@@ -1,9 +1,7 @@
-import { useSortable } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
-import { cn, LAPTOP, motionReduced } from '@/shared/lib'
+import { cn, LAPTOP, motionReduced, useSortableItem } from '@/shared/lib'
 import { CHORD_BEATS } from '@/shared/lib/arrangement'
 import { chordSymbol, printedSymbol, type Chord, type Key } from '@/shared/lib/music'
 import { LeadSymbol, symbolLetters } from '@/shared/ui'
@@ -131,7 +129,7 @@ export const ChordTile = memo(function ChordTile({
 }) {
   const place: BoxPlace = { section, index }
   const { t } = useTranslation('practice')
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+  const { attributes, listeners, setNodeRef, style, isDragging } = useSortableItem({
     id,
   })
   const symbol = printedSymbol(chordSymbol(chord))
@@ -229,8 +227,7 @@ export const ChordTile = memo(function ChordTile({
         gridColumn: `span ${Math.min(shown, columns)}`,
         marginInlineStart: joinStart ? -2 : undefined,
         marginInlineEnd: joinEnd ? -2 : undefined,
-        transform: CSS.Translate.toString(transform),
-        transition,
+        ...style,
       }}
     >
       <div
