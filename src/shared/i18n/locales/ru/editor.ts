@@ -92,7 +92,12 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   typed: { tempo: 'Ввести темп', key: 'Ввести тональность', time: 'Ввести размер' },
-  scoreMenu: { label: 'Меню нотного листа', chord: 'Аккордовое обозначение', dynamic: 'Динамика' },
+  scoreMenu: {
+    label: 'Меню нотного листа',
+    chord: 'Аккордовое обозначение',
+    dynamic: 'Динамика',
+    open: 'Открыть меню у курсора',
+  },
   copy: 'Копировать',
   cut: 'Вырезать',
   select: {

@@ -418,6 +418,13 @@ swing.
 
 ### Will build
 
+#### The score's menu by key (2026-12-09)
+
+Flat's changelog (Dec 1, 2026): Shift+F10 opens the context menu at the selection. ⇧F10, and the keyboard's Menu key,
+open the score's right-click menu at the chosen notes, or at the caret when none is chosen, with the item's acts
+(`ScoreMenu.tsx`, `fromKeys`); Esc closes it. Not while recording. Keyboard shortcuts › Editing lists Menu at the
+caret ⇧F10. Canvas v1077.
+
 #### Audio with click (2026-12-09)
 
 Flat's changelog (Oct 26, 2026): the metronome click can be included in MP3/WAV exports. Export gains Audio with click

@@ -8,7 +8,7 @@ import {
   type EditorAction,
   type EditorState,
 } from '@/features/score-editor'
-import { modifierCaps, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -84,6 +84,22 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     setThing(choosesThing(store.getState()))
     setOpen(true)
   }
+
+  const fromKeys = () => {
+    if (recording) return
+    const shown = [
+      ...document.querySelectorAll('[data-slot="notes-chosen"], .note-chosen, [data-slot="caret"]'),
+    ].find((element) => element.getBoundingClientRect().width > 0)
+    if (!shown) return
+    const box = shown.getBoundingClientRect()
+    setAt({ x: box.right, y: box.top })
+    setThing(choosesThing(store.getState()))
+    setOpen(true)
+  }
+  useShortcuts(t('scoreMenu.label'), [
+    { label: t('scoreMenu.open'), combo: { code: 'F10', shift: true }, run: fromKeys },
+    { label: t('scoreMenu.open'), combo: { code: 'ContextMenu' }, run: fromKeys, hidden: true },
+  ])
 
   const item = (label: string, does: () => void, shortcut?: string, disabled = false) => (
     <DropdownMenuItem key={label} disabled={disabled} onClick={does}>

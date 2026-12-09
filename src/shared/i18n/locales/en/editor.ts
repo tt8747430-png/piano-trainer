@@ -90,7 +90,12 @@ export const editor = {
     },
   },
   typed: { tempo: 'Type a tempo', key: 'Type a key', time: 'Type a time signature' },
-  scoreMenu: { label: 'Score menu', chord: 'Chord symbol', dynamic: 'Dynamic' },
+  scoreMenu: {
+    label: 'Score menu',
+    chord: 'Chord symbol',
+    dynamic: 'Dynamic',
+    open: 'Open the menu at the caret',
+  },
   copy: 'Copy',
   cut: 'Cut',
   select: {

@@ -8,49 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · MENUKEY · Keyboard shortcuts › Editing lists Menu at the caret ⇧F10: the score's right-click menu opens at the chosen notes or the caret (the Menu key too), as Flat's Shift+F10 (changelog, Dec 1, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ## Changes
+
+- 2026-12-09 · MENUKEY · Keyboard shortcuts › Editing lists Menu at the caret ⇧F10: the score's right-click menu opens at the chosen notes or the caret (the Menu key too), as Flat's Shift+F10 (changelog, Dec 1, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1077
 
 - 2026-12-09 · CLICKWAV · Export gains Audio with click (.wav) after Audio: the same render with the metronome's clicks in it, as Flat's metronome click in MP3/WAV exports (changelog, Oct 26, 2026) · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1076
 
