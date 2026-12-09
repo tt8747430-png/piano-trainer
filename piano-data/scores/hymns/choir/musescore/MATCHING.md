@@ -973,3 +973,18 @@ by hand.
 - **A dynamic on the next bar's downbeat.** Song 2 prints its p over bar 8's last beat (the pickup "Ce"), not bar
   9's first; written `9 p`, it stood a beat late. Read each dynamic's beat, not only its bar (`8+3/4 p`). The same
   song prints bar 12's fermata over the men's staff only (`fermata/Tenor`), as men's 38.
+- **Pair slurs a first pass missed where the words are printed elsewhere.** Song 7's second pass found the altos' and
+  tenors' slurred eighths under the sopranos' held "Tău" (bars 5, 12), the altos' four slurred pairs under "Al-tul ca
+  El" (48), the altos' and tenors' pairs under "Dum-ne" (56, even over the altos' repeated F♯4) and the basses' two
+  pairs (58): each is a `slur:` line. Read every voice's arcs, not only the voice that carries the words.
+- **Hollow alto heads read a step high.** Song 7, bars 35, 43 and 49: the altos' half and quarters are D4, written E4;
+  measured on a 300 dpi crop against the staff's own lines (a hollow head under the bottom line sits on D4's space).
+- **A sharp the first pass missed.** Song 7, bar 60: the altos' D♯4 (the B7 chord) was written D4.
+- **Rests where the sheet leaves a voice blank.** Song 7, bars 15-16: the sheet prints only the basses' echo on the
+  men's staff, no tenor rest: `x:1`, not `r:1`.
+- **A courtesy time signature at a line's end.** Song 7's line before bar 91 ended with MuseScore's courtesy 6/8 the
+  sheet does not print: `no-courtesy-times`.
+- **A time change set before the repeat's barline.** MuseScore 4.4 and later put a change of time before a closing
+  repeat; song 7 prints its 4/4 after it (bar 107): `changes-after-repeats`.
+- **A line after a syllable on one note.** Song 7, bar 123: the sheet draws "lui.___" under the sopranos' single note
+  while the altos slur three; MuseScore draws no line over one note, so it is left out.
