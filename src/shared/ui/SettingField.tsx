@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { InfoTip } from './InfoTip'
 import { lastWord } from './last-word'
+import { settingTip } from './setting-tip'
 
 const LAYOUT = {
   under: 'flex flex-col gap-2',
@@ -23,15 +24,7 @@ export function SettingField({
   children: ReactNode
 }) {
   const { head, last } = lastWord(label)
-  const tip =
-    info && description ? (
-      <>
-        <p>{description}</p>
-        <p className="mt-2">{info}</p>
-      </>
-    ) : (
-      (info ?? description)
-    )
+  const tip = settingTip(description, info)
   return (
     <div data-slot="setting-field" data-setting={setting} className={LAYOUT[layout]}>
       <span className="flex min-w-0 flex-col">
