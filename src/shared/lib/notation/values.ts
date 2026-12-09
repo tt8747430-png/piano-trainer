@@ -1,16 +1,16 @@
 import { eighthTicks, TICKS_PER_BEAT, type Meter, type Tick } from '@/shared/lib/music'
 import type { Duration, NoteValue, Tuplet } from './types'
 
-export const NOTE_VALUES: readonly NoteValue[] = [1, 2, 4, 8, 16, 32, 64]
+export const NOTE_VALUES: readonly NoteValue[] = [0.5, 1, 2, 4, 8, 16, 32, 64]
 
 export const TUPLET_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9] as const
 export type TupletCount = (typeof TUPLET_COUNTS)[number]
 
-const DOTTED = [4, 6, 7] as const
+const DOTTED = [8, 12, 14, 15] as const
 
 export const ticksOf = (duration: Duration, meter: Meter): number =>
   (8 * eighthTicks(meter) * DOTTED[duration.dots] * (duration.tuplet?.numbase ?? 1)) /
-  (duration.value * 4 * (duration.tuplet?.num ?? 1))
+  (duration.value * 8 * (duration.tuplet?.num ?? 1))
 
 const isPowerOfTwo = (n: number) => Number.isInteger(Math.log2(n))
 
@@ -31,6 +31,7 @@ export function valuesOf(meter: Meter, tuplet?: Tuplet): Duration[] {
           { value, dots: 0, tuplet },
         ]
       : [
+          { value, dots: 3 },
           { value, dots: 2 },
           { value, dots: 1 },
           { value, dots: 0 },

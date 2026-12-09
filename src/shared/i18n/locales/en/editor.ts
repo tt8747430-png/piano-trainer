@@ -363,6 +363,7 @@ export const editor = {
     end: 'End of score',
     mode: '{{mode}} mode',
     values: {
+      breve: 'breve',
       whole: 'whole',
       half: 'half',
       quarter: 'quarter',
@@ -373,6 +374,7 @@ export const editor = {
     },
     dotted: 'dotted {{value}}',
     doubleDotted: 'double-dotted {{value}}',
+    tripleDotted: 'triple-dotted {{value}}',
     tuplet: '{{value}} {{tuplet}}',
     tuplets: {
       duplet: 'duplet',
@@ -386,6 +388,7 @@ export const editor = {
     },
   },
   values: {
+    breve: 'Breve',
     input: 'Note input',
     label: 'Note value',
     whole: 'Whole note',
@@ -398,6 +401,7 @@ export const editor = {
   },
   dot: 'Dotted',
   doubleDot: 'Double dotted',
+  tripleDot: 'Triple dotted',
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',

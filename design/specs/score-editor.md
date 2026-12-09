@@ -746,6 +746,15 @@ prints the sign at the start of its first line. Saved, carried in MusicXML (`mea
 A repeat no longer fails to save when a note from the bar before holds into the repeated bar: that note is cut at the
 barline. Repeated bars match without their words, so a verse's bars repeat as a sign.
 
+#### Breve and triple dot (small) (built 2026-12-09)
+
+**Research.** Sibelius's keypad layout 2 (More notes, F8): Double whole note (breve), Double dot, Triple dot
+(`sibelius/ui-flow/KEYPAD.md`); Dorico's durations run to the breve.
+**Built.** Notes gains Breve before Whole note and Triple dotted after Double dotted, on the board and in the app's
+note keys. A breve longer than its bar is tied across the barlines as any long value; a triple-dotted value is seven
+eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
+`breve` and three dots.
+
 #### Explode and Implode (medium) (built 2026-12-09)
 
 **Research.** MuseScore's Tools › Explode and Implode, Dorico's Write › Explode and Reduce: a chord's notes spread

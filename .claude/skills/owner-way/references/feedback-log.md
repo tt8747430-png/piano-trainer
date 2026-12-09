@@ -189,6 +189,9 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Breve and triple dot (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Notes holds
+  Breve before Whole note and Triple dotted after Double dotted, as Sibelius's keypad (F8).
+
 - **Four-bar repeat (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Bars' repeats run
   one, two and four bars, as Sibelius's keypad, the sign on the middle barline.
 

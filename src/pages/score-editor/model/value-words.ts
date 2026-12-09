@@ -1,6 +1,7 @@
 import type { Duration } from '@/shared/lib/notation'
 
 export const VALUE_WORDS = {
+  0.5: 'breve',
   1: 'whole',
   2: 'half',
   4: 'quarter',
@@ -11,6 +12,7 @@ export const VALUE_WORDS = {
 } as const satisfies Readonly<Record<Duration['value'], string>>
 
 export const VALUE_GLYPHS = {
+  0.5: '𝅜',
   1: '𝅝',
   2: '𝅗𝅥',
   4: '𝅘𝅥',

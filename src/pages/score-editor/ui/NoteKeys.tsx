@@ -73,7 +73,7 @@ const VALUE_TOOLS: Readonly<Partial<Record<number, Tool>>> = {
   64: 'sixtyFourth',
 }
 
-const PAST_TOOLBAR = [32, 64] as const
+const PAST_TOOLBAR = [0.5, 32, 64] as const
 
 export function ValueKeys({
   values = NOTE_VALUES,
@@ -261,6 +261,9 @@ function NoteBar() {
   const doubleDottable = useEditorState((state) =>
     takesDot((shownValue(state) ?? state.value).value, state.draft.meter, 2),
   )
+  const tripleDottable = useEditorState((state) =>
+    takesDot((shownValue(state) ?? state.value).value, state.draft.meter, 3),
+  )
   const onStaff = useEditorState((state) => state.layer !== 'chords')
   const spelt = useEditorState((state) => spellNotes(state).length > 0)
   const toolbar = use(ToolbarHere)
@@ -278,6 +281,17 @@ function NoteBar() {
       >
         <span aria-hidden className={GLYPH}>
           {VALUE_GLYPHS[4]}..
+        </span>
+      </PaletteKey>
+      <PaletteKey
+        label={t('tripleDot')}
+        pressed={shown?.dots === 3}
+        disabled={!tripleDottable}
+        reason={t('reason.noDot')}
+        onClick={() => dispatch({ type: 'dot', dots: 3 })}
+      >
+        <span aria-hidden className={GLYPH}>
+          {VALUE_GLYPHS[4]}...
         </span>
       </PaletteKey>
       {onStaff && !toolbar ? <TieKey /> : null}

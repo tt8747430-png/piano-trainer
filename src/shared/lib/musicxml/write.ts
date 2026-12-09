@@ -100,6 +100,7 @@ function defaultsOf(page: NonNullable<MusicXmlOptions['page']>): string {
 export const APP_FIELD = 'piano-trainer'
 
 const TYPES: Readonly<Record<number, string>> = {
+  0.5: 'breve',
   1: 'whole',
   2: 'half',
   4: 'quarter',

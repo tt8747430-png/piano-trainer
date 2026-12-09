@@ -1,9 +1,9 @@
 import type { Meter } from '@/shared/lib/music'
 import { ticksOf, tupletOf, type Duration, type TupletCount } from '@/shared/lib/notation'
 
-export const NOTE_VALUES = [1, 2, 4, 8, 16, 32, 64] as const
+export const NOTE_VALUES = [0.5, 1, 2, 4, 8, 16, 32, 64] as const
 
-export type Dots = 1 | 2
+export type Dots = 1 | 2 | 3
 
 export interface ChosenValue extends Duration {
   readonly value: (typeof NOTE_VALUES)[number]
@@ -53,7 +53,7 @@ export function valueOf(ticks: number, meter: Meter): ChosenValue | null {
     return tuplet ? [tuplet] : []
   })
   for (const value of NOTE_VALUES) {
-    for (const dots of [0, 1, 2] as const) {
+    for (const dots of [0, 1, 2, 3] as const) {
       const chosen = { value, dots }
       if (ticksOf(chosen, meter) === ticks) return chosen
     }

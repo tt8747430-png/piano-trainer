@@ -369,6 +369,7 @@ export const editor: LocaleResources['editor'] = {
     end: 'Конец партитуры',
     mode: 'Режим «{{mode}}»',
     values: {
+      breve: 'бревис',
       whole: 'целая',
       half: 'половинная',
       quarter: 'четвертная',
@@ -379,6 +380,7 @@ export const editor: LocaleResources['editor'] = {
     },
     dotted: '{{value}} с точкой',
     doubleDotted: '{{value}} с двумя точками',
+    tripleDotted: '{{value}} с тремя точками',
     tuplet: '{{value}} в {{tuplet}}',
     tuplets: {
       duplet: 'дуоли',
@@ -392,6 +394,7 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   values: {
+    breve: 'Бревис',
     input: 'Ввод нот',
     label: 'Длительность',
     whole: 'Целая',
@@ -404,6 +407,7 @@ export const editor: LocaleResources['editor'] = {
   },
   dot: 'С точкой',
   doubleDot: 'С двумя точками',
+  tripleDot: 'С тремя точками',
   repeat: 'Повторить',
   grace: 'Форшлаг',
   acciaccatura: 'Короткий форшлаг',

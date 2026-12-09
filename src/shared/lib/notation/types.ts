@@ -18,7 +18,7 @@ import type {
   TempoUnit,
 } from '@/shared/lib/music'
 
-export type NoteValue = 1 | 2 | 4 | 8 | 16 | 32 | 64
+export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64
 
 export interface Tuplet {
   readonly num: number
@@ -27,7 +27,7 @@ export interface Tuplet {
 
 export interface Duration {
   readonly value: NoteValue
-  readonly dots: 0 | 1 | 2
+  readonly dots: 0 | 1 | 2 | 3
   readonly tuplet?: Tuplet
 }
 

@@ -511,7 +511,7 @@ class Writer {
     this.tied.set(layer, tied)
     const carried = this.carried.get(staff) ?? new Map<number, string>()
     const dots = event.duration.dots > 0 ? ` dots="${event.duration.dots}"` : ''
-    const dur = `dur="${event.duration.value}"${dots}`
+    const dur = `dur="${event.duration.value === 0.5 ? 'breve' : event.duration.value}"${dots}`
     if (event.kind === 'rest') {
       tied.clear()
       return event.hidden
