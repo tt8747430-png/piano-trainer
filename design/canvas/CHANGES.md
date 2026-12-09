@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · HIDE · Articulations gains Hide (⌘⇧H) after Flip: the mark chosen (a dynamic, a word, a tempo mark, an articulation, a hairpin) greys in Edit and is printed nowhere, still played, as Sibelius's Hide or Show and Dorico's Properties › Hide · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
