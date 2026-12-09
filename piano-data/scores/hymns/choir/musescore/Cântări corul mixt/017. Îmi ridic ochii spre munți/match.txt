@@ -5,6 +5,7 @@
 composer: S. Dan Micu
 key: Am
 time: 4/4
+no-page-numbers
 systems: 1 6 11 16 21 | 26 31 36 40 43 | 46 49 52 55 59 | 64 67 70 73 | 76 78 81 84
 slur: Alto 47+1/2 +1/4, Tenor 47+1/2 +1/4, Alto 51+1/2 +1/4, Tenor 51+1/2 +1/4, Tenor 71+1/2 +1/4, Bass 71+1/2 +1/4, Tenor 75+1/2 +1/4, Bass 75+1/2 +1/4, Bass 77+1/2 +1/4, Tenor 84 +1/4, Tenor 85 +1/4, Tenor 86 +1/4, Tenor 87 +3/8, Soprano 6 +1/8, Soprano 6+1/4 +1/8, Tenor 6 +1/8, Tenor 6+1/4 +1/8, Bass 6 +1/8, Bass 6+1/4 +1/8, Soprano 12 +1/8, Soprano 12+1/4 +1/8, Tenor 12 +1/8, Tenor 12+1/4 +1/8, Bass 12 +1/8, Bass 12+1/4 +1/8, Tenor 18+1/2 +1/4, Alto 18+1/2 +1/4, Tenor 18 +1/8, Tenor 18+1/4 +1/8, Bass 18 +1/8, Bass 18+1/4 +1/8, Alto 26 +3/4, Tenor 26 +1/2, Bass 26 +1/2, Tenor 33 +3/8, Bass 33 +3/8, Tenor 34 +3/4, Bass 34 +3/4, Alto 36+1/2 +1/8, Alto 36+3/4 +1/8
 marks: 7 fermata/Soprano, 7 fermata/Bass, 13 fermata/Soprano, 13 fermata/Bass, 19 fermata/Soprano, 19 fermata/Bass, 33+1/2 fermata/Soprano, 33+1/2 fermata/Bass, 87+1/2 fermata/Soprano, 87+1/2 fermata/Bass
