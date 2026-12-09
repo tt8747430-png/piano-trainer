@@ -138,9 +138,16 @@ export function barMarksOf(
 ): BarMarked[] {
   return [...svg.querySelectorAll('g[id^="bm-"]')].flatMap((group): BarMarked[] => {
     const [, measure, kind] = group.id.split('-')
-    const box = boxOf(group, space)
+    const ink = boxOf(group, space)
     const index = Number(measure)
-    if (!isBarMarkKind(kind) || Number.isNaN(index) || !box) return []
+    if (!isBarMarkKind(kind) || Number.isNaN(index) || !ink) return []
+    const [dx = 0, dy = 0] = numbers(group.getAttribute('transform'))
+    const box = {
+      left: ink.left + dx,
+      right: ink.right + dx,
+      top: ink.top + dy,
+      bottom: ink.bottom + dy,
+    }
     return [{ measure: index, kind, ...at(box) }]
   })
 }

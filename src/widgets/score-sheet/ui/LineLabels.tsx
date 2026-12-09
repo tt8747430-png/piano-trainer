@@ -1,18 +1,11 @@
 import { useTranslation } from 'react-i18next'
+import type { PointerEvent } from 'react'
 import { beatUnit, tempoMark, unitNote } from '@/shared/lib/music'
 import type { TimedMusic } from '@/shared/lib/notation'
-import { use, type PointerEvent } from 'react'
-import { followPointer } from '@/shared/lib'
-import {
-  LabelRow,
-  LabelShiftsShown,
-  spaceOf,
-  type BarLabel,
-  type PrintLabel,
-  type ScoreLayout,
-} from '@/shared/ui/score'
+import { LabelRow, type BarLabel, type PrintLabel, type ScoreLayout } from '@/shared/ui/score'
 import type { EditPrinted } from '../model/printed'
 import { useDragAlong } from './use-drag-along'
+import { useShiftGrab, type OnLabelShift } from './use-shift-grab'
 
 const PART =
   'relative z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-11 before:min-w-11 before:-translate-1/2 before:content-[""] hover:bg-foreground/5 hover:text-foreground focus-visible:-outline-offset-3'
@@ -35,7 +28,7 @@ export function LineLabels({
   labels: readonly BarLabel[]
   bars: readonly number[]
   onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
-  onLabelShift?: ((key: string, x: number, y: number, joins: boolean) => boolean) | undefined
+  onLabelShift?: OnLabelShift | undefined
   headings: readonly string[]
   chordNames: boolean
   row: number
@@ -49,41 +42,7 @@ export function LineLabels({
     xOf: barX,
     onMove: (item, to, joins) => onSectionMove?.(item.section, to, joins) ?? false,
   })
-  const shifts = use(LabelShiftsShown)
-  const grab = (key: string, event: PointerEvent<HTMLSpanElement>) => {
-    if (event.button !== 0 || event.shiftKey || !onLabelShift) return
-    event.stopPropagation()
-    event.preventDefault()
-    const element = event.currentTarget
-    const box = element.getBoundingClientRect()
-    const zoom = element.offsetWidth > 0 ? box.width / element.offsetWidth : 1
-    const half = spaceOf(layout) / 2
-    const start = shifts[key] ?? { x: 0, y: 0 }
-    const x = event.clientX
-    const y = event.clientY
-    let held = false
-    let joins = false
-    followPointer(
-      (moved) => {
-        const dx = (moved.clientX - x) / zoom
-        const dy = (moved.clientY - y) / zoom
-        if (!held && Math.hypot(dx, dy) < 8) return
-        held = true
-        const next = {
-          x: Math.round(start.x + dx / half),
-          y: Math.round(start.y + dy / half),
-        }
-        joins = onLabelShift(key, next.x, next.y, joins) || joins
-      },
-      () => {
-        if (held)
-          window.addEventListener('click', (click) => click.stopPropagation(), {
-            capture: true,
-            once: true,
-          })
-      },
-    )
-  }
+  const grab = useShiftGrab(layout, onLabelShift)
   const printed: PrintLabel = (part, content) => {
     if (part.kind === 'section') {
       const at = bars[labels.findIndex((label) => label.section === part.section)]
@@ -141,7 +100,7 @@ export function LineLabels({
       size={size}
       printed={printed}
       bars={bars}
-      onGrab={onLabelShift ? grab : undefined}
+      onGrab={grab}
     />
   )
 }

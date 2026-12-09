@@ -7,5 +7,9 @@ export type LabelShifts = Readonly<Record<string, LabelShift>>
 
 export const LABEL_REACH = 80
 
+export type MarkPlaces = Readonly<Partial<Record<string, LabelShift>>>
+
+export const barMarkKey = (kind: string, bar: number): string => `${kind}${bar}`
+
 export const labelKey = (label: { readonly section?: number }, bar: number): string =>
   label.section === undefined ? `b${bar}` : `s${label.section}`

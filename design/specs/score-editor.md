@@ -418,6 +418,16 @@ swing.
 
 ### Will build
 
+#### Bar marks dragged freely (2026-12-09)
+
+Owner: "and things like tempo or verse are also text that is freely movable and also other things on the score"; as
+MuseScore drags any element and keeps its offset. A rehearsal mark, segno, coda, Fine, To Coda, D.C./D.S. and a repeat's
+times are dragged anywhere on the page (8 px before a drag starts; a tap still opens their category). The place is the
+song's layout, beside the line labels' (`labelShifts`, keyed by the mark and its bar, as `rehearsal12`), in half staff
+spaces up to 80 either way; the drawn mark moves as a whole in the engraving (`placeBarMarks`), box and all, on the
+line view, the page view and the print, and its target follows. One Undo returns the drag. Verovio's own `ho`/`vo`
+were tried and left the rehearsal box behind, so they are not used for bar marks.
+
 #### The palette's names on or off (2026-12-09)
 
 Owner: "what about the pallete menus or options with names and with no names switch like flat. how do other editors do

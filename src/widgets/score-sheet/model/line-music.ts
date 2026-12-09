@@ -29,6 +29,8 @@ import {
   type TimeSignature,
 } from '@/shared/lib/music'
 import {
+  BAR_MARK_KINDS,
+  barMarkKey,
   isSingleStaff,
   isStaffId,
   PIANO_STAVES,
@@ -201,7 +203,8 @@ export function lineMusic(
   const inForce = first
     ? clefsInForce(barsOf(draft).map((placed) => placed.bar))[first.index]
     : undefined
-  const bars = line.bars.map(({ start, bar, section }, index) => {
+  const shifts = draft.layout?.labelShifts ?? {}
+  const bars = line.bars.map(({ start, bar, section, index: at }, index) => {
     const startTick = start - from
     const { key: written, meter } = draft.sections[section]?.heading ?? {}
     const key = written === undefined ? null : parseKey(written)
@@ -213,12 +216,19 @@ export function lineMusic(
           n.startTick + n.durationTicks > startTick,
       )
     const blank = staves.filter((staff) => !holds(staff))
+    const places = Object.fromEntries(
+      BAR_MARK_KINDS.flatMap((kind) => {
+        const place = shifts[barMarkKey(kind, at)]
+        return place ? [[kind, place]] : []
+      }),
+    )
     return {
       startTick,
       beats: bar.ticks / TICKS_PER_BEAT,
       ...(blank.length > 0 ? { blank } : {}),
       ...(index === 0 && start === 0 ? { tempo: draft.tempo } : {}),
       ...barMarksOf(bar),
+      ...(Object.keys(places).length > 0 ? { places } : {}),
       ...(key ? { key } : {}),
       ...(meter ? { meter } : {}),
       ...(index === 0 && inForce && inForce !== HOME_CLEF

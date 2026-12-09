@@ -375,6 +375,7 @@ export function notate(music: TimedMusic): Score {
       ...(placed.key ? { key: placed.key } : {}),
       ...(placed.tempo ? { tempo: placed.tempo } : {}),
       ...barMarksOf(placed),
+      ...(placed.places ? { places: placed.places } : {}),
       ...staffClefs(clefs[index] ?? HOME_CLEF, single),
       staves,
       chords: (music.plain ? [] : music.chords)

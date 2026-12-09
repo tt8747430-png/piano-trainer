@@ -224,7 +224,11 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   if (isRecord(saved.labelShifts)) {
     const shifts: Record<string, LabelShift> = {}
     for (const [key, value] of Object.entries(saved.labelShifts)) {
-      if (!/^[sb]\d{1,4}$/.test(key) || !isRecord(value)) continue
+      if (
+        !/^(?:[sb]|rehearsal|segno|coda|times|fine|toCoda|jump)\d{1,4}$/.test(key) ||
+        !isRecord(value)
+      )
+        continue
       const x = value.x
       const y = value.y
       const fits = (by: unknown): by is number =>

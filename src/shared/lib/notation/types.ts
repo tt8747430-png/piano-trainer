@@ -1,3 +1,4 @@
+import type { MarkPlaces } from './label-shift'
 import type {
   Accidental,
   BarMarks,
@@ -63,6 +64,7 @@ export interface TimedMusic {
     readonly key?: Key
     readonly meter?: Meter
     readonly clefs?: HandClefs
+    readonly places?: MarkPlaces
   })[]
   readonly notes: readonly TimedNote[]
   readonly chords: readonly { readonly startTick: Tick; readonly symbol: string }[]
@@ -142,6 +144,7 @@ export interface Measure extends BarMarks {
   readonly chords: readonly ChordMark[]
   readonly pedal?: readonly PedalEvent[]
   readonly drawn?: DrawnAs
+  readonly places?: MarkPlaces
 }
 
 export type DrawnAs = 'repeat' | 'repeat2' | 'repeat4' | 'rest' | 'restOn'

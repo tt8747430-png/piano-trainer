@@ -14,7 +14,7 @@ import {
   type Midi,
   type Tick,
 } from '@/shared/lib/music'
-import { staffClefAt, type BeatMark, type TimedMusic } from '@/shared/lib/notation'
+import { barMarkKey, staffClefAt, type BeatMark, type TimedMusic } from '@/shared/lib/notation'
 import {
   MARK,
   pickAt,
@@ -50,6 +50,7 @@ import { StaffNames } from './StaffNames'
 import { useDragAlong } from './use-drag-along'
 import { around, ScoreTarget } from './ScoreTarget'
 import { useTouchTarget } from './use-touch-target'
+import { useShiftGrab } from './use-shift-grab'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const CHORD_REACH = 3.5
@@ -66,6 +67,16 @@ function zoomOf(element: HTMLElement, box: DOMRect): number {
   const laid = element.offsetWidth
   return laid > 0 && box.width > 0 ? box.width / laid : 1
 }
+
+const PLACEABLE: ReadonlySet<string> = new Set([
+  'rehearsal',
+  'segno',
+  'coda',
+  'times',
+  'fine',
+  'toCoda',
+  'jump',
+])
 
 export function LineOverlay({
   layout,
@@ -125,6 +136,7 @@ export function LineOverlay({
   edit: EditPrinted
 }) {
   const { t } = useTranslation('editor')
+  const grabMark = useShiftGrab(layout, onLabelShift)
   const barName = useBarName()
   const least = useTouchTarget()
   const printed = chordNames ? rowChords(layout, music.chords, labels) : []
@@ -518,6 +530,7 @@ export function LineOverlay({
       />
       <StaffNames layout={layout} edit={edit} />
       {(layout.barMarks ?? []).map((sign) => {
+        const placeable = PLACEABLE.has(sign.kind)
         const bar = line.bars[sign.measure]?.index ?? 0
         const name = t('printed.markAt', {
           mark: t(`printed.barMark.${sign.kind}`),
@@ -531,6 +544,12 @@ export function LineOverlay({
                 name={name}
                 box={around(sign, BAR_MARK_REACH)}
                 data-slot="bar-mark-target"
+                drags={placeable && grabMark !== undefined}
+                onPointerDown={
+                  placeable && grabMark
+                    ? (event) => grabMark(barMarkKey(sign.kind, bar), event)
+                    : undefined
+                }
               />,
             )}
             {sign.kind === 'ending' && onEndingStretch ? (
