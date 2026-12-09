@@ -887,6 +887,9 @@ _ACARD = f'box-sizing: border-box; border-radius: 14px; background: {SHEET}; box
 def _ALEVEL(lab, val, setv):
     return (f'<div style="display: flex; align-items: center; gap: 12px; padding-right: 8px"><input type="range" min="0" max="100" step="5" value="{{{{{val}}}}}" onChange="{{{{{setv}}}}}" aria-label="{lab} volume" style="flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: {INK}">'
             f'<span style="flex: none; width: 40px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums">{{{{{val}}}}}%</span></div>')
+def _APAN():
+    return (f'<div style="display: flex; align-items: center; gap: 12px; padding-right: 8px"><span style="flex: none; width: 28px; font-size: 13px; color: {SOFT}">Pan</span><input type="range" min="-100" max="100" step="10" value="{{{{p.pan}}}}" onChange="{{{{p.setPan}}}}" aria-label="{{{{p.name}}}} pan" aria-valuetext="{{{{p.panL}}}}" style="flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: {INK}">'
+            f'<span style="flex: none; width: 40px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums">{{{{p.panL}}}}</span></div>')
 def AUDPANEL(phone=False):
     d = 44 if phone else 40
     ib = lambda lab, act, on, svg: f'<button type="button" aria-label="{lab} {{{{p.name}}}}" data-tip="{lab}" aria-pressed="{{{{p.{on}}}}}" onClick="{{{{p.{act}}}}}" style="flex: none; width: {d}px; height: {d}px; border: 0; border-radius: {d // 2}px; background: {{{{p.{on}Bg}}}}; color: {{{{p.{on}Fg}}}}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
@@ -897,7 +900,7 @@ def AUDPANEL(phone=False):
               + _ALEVEL('Master', 'hdVolM', 'hdSetVolM') + '</div>')
     part = (f'<div style="{_ACARD}"><div style="min-height: 44px; display: flex; align-items: center; gap: 4px"><span aria-hidden="true" style="flex: none; display: flex; margin-right: 8px; color: {SOFT}"><sc-if value="{{{{p.isVoice}}}}" hint-placeholder-val="{{{{false}}}}">{MICI}</sc-if><sc-if value="{{{{p.isKeys}}}}" hint-placeholder-val="{{{{true}}}}">{SZ(KEYSI, 20)}</sc-if></span>'
             f'<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{p.name}}}}</span>'
-            + ib('Solo', 'doSolo', 'solo', SOLOS) + MUTEB(d) + '</div>' + _ALEVEL('{{p.name}}', 'p.v', 'p.setV') + '</div>')
+            + ib('Solo', 'doSolo', 'solo', SOLOS) + MUTEB(d) + '</div>' + _ALEVEL('{{p.name}}', 'p.v', 'p.setV') + _APAN() + '</div>')
     parts = f'<section aria-label="Volume" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Volume</h3>{master}<sc-for list="{{{{hdParts}}}}" as="p" hint-placeholder-count="2">{part}</sc-for></section>'
     if phone:
         return f'<div style="display: flex; flex-direction: column; gap: 24px; padding: 4px 0 0">{room}{tuning}{parts}</div>'
@@ -924,7 +927,7 @@ def HDRKEYS(S, SET, TOAST, play, playing, loop, loop_on, loop_tip, parts):
             " hdRec: () => SET({ rec: !rec, " + TOAST("rec ? 'Recording stopped · Recording 4 kept' : 'Recording · play on your keyboard'") + " }), hdRetro: () => SET({ " + TOAST("'Recording 4 kept · what you just played'") + " }), hdRecOn: rec ? 'true' : 'false', hdRecL: rec ? 'Stop recording' : 'Record', hdRecR: rec ? '2px' : '6px',"
             " hdSpeedL: (sp / 100).toFixed(1) + '×', hdSlower: () => SET({ speed: Math.max(20, sp - 10) }), hdFaster: () => SET({ speed: Math.min(200, sp + 10) }), hdSlowerDis: sp <= 20, hdFasterDis: sp >= 200,"
             " hdVolM: S.volM ?? 100, hdRoomL: (S.volM ?? 100) + '%', hdSetVolM: (e) => SET({ volM: Number(e.target.value) }),"
-            " hdParts: " + P + ".map(([id, name]) => { const so = solo === id, mu = mute.includes(id), hf = half.includes(id); const v = S['vol' + id] ?? 100; return { name, isVoice: id === 'V', isKeys: id !== 'V', v, setV: (e) => SET({ ['vol' + id]: Number(e.target.value) }),"
+            " hdParts: " + P + ".map(([id, name]) => { const so = solo === id, mu = mute.includes(id), hf = half.includes(id); const v = S['vol' + id] ?? 100; const pan = S['pan' + id] ?? 0; return { name, isVoice: id === 'V', isKeys: id !== 'V', v, setV: (e) => SET({ ['vol' + id]: Number(e.target.value) }), pan, panL: pan === 0 ? 'C' : (pan < 0 ? 'L ' : 'R ') + Math.abs(pan), setPan: (e) => SET({ ['pan' + id]: Number(e.target.value) }),"
             " solo: so ? 'true' : 'false', soloBg: so ? '#332921' : 'transparent', soloFg: so ? '#FEFDFB' : '#332921', mute: mu ? 'true' : hf ? 'mixed' : 'false', muteBg: mu ? '#332921' : hf ? '#EEE9E2' : 'transparent', muteFg: mu ? '#FEFDFB' : '#332921', muteHalf: hf, muteFull: !hf, muteL: (mu ? 'Unmute ' : hf ? 'Mute ' : 'Half mute ') + name, muteTip: mu ? 'Muted · press to unmute' : hf ? 'Half muted · press to mute' : 'Half mute, then mute',"
             " doSolo: () => SET({ solo: so ? null : id }), doMute: () => SET(mu ? { mute: mute.filter((m) => m !== id) } : hf ? { half: half.filter((m) => m !== id), mute: [...mute, id] } : { half: [...half, id] }) }; }) }; })(), "
             + SELKEYS(S, '(' + SET + ')', [('selMode', [('play', 'Listen'), ('wait', 'Wait')], f"({S}.mode === 'wait' ? 'wait' : 'play')", f"(id) => ({SET})({{ mode: id }})"),

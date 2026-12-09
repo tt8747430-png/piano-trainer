@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · PAN · Audio › Volume gains Pan under each part's level (L 100 … C … R 100, in tens, centred by default), as Sibelius's, MuseScore's and Dorico's mixer pan · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
+
 
 
 
