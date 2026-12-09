@@ -3,17 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useTakesStoreApi, type Take } from '@/entities/take'
 import { keepTakeBars } from '@/features/manage-takes'
 import { barNumber } from '@/shared/lib/music'
-import { ActionRow, SettingsGroup, Stepper } from '@/shared/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/shared/ui/primitives/alert-dialog'
+import { ActionRow, ConfirmDialog, SettingsGroup, Stepper } from '@/shared/ui'
 import { wholeTake, type KeptBars } from '../model/kept-bars'
 
 export function KeepBars({
@@ -36,7 +26,6 @@ export function KeepBars({
   const keep = () => {
     keepTakeBars(store, take.id, kept.first, kept.last)
     onChange({ first: 0, last: kept.last - kept.first })
-    setAsking(false)
   }
   const rows = [
     {
@@ -77,20 +66,15 @@ export function KeepBars({
         disabled={kept.first === whole.first && kept.last === whole.last}
         onClick={() => setAsking(true)}
       />
-      <AlertDialog open={asking} onOpenChange={setAsking}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('take.keeping.title', numbered)}</AlertDialogTitle>
-            <AlertDialogDescription>{t('take.keeping.body')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('take.keeping.cancel')}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={keep}>
-              {t('take.keeping.confirm')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={t('take.keeping.title', numbered)}
+        body={t('take.keeping.body')}
+        cancel={t('take.keeping.cancel')}
+        action={t('take.keeping.confirm')}
+        onConfirm={keep}
+      />
     </SettingsGroup>
   )
 }

@@ -2,17 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { dateSaid, downloadFile, keepsSaves, safeLocalStorage } from '@/shared/lib'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/shared/ui/primitives/alert-dialog'
-import { ActionRow, Problem } from '@/shared/ui'
+import { ActionRow, ConfirmDialog, Problem } from '@/shared/ui'
 import {
   backupName,
   hasOtherVersions,
@@ -96,24 +86,21 @@ export function BackupFields({
         }}
       />
       {failed ? <Problem className="px-4 pb-3">{t(`backup.${failed}`)}</Problem> : null}
-      <AlertDialog
+      <ConfirmDialog
         open={found !== null}
         onOpenChange={(opened) => (opened ? null : setFound(null))}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('backup.title')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {madeText ? t('backup.body', { made: madeText }) : t('backup.bodyUndated')}
-              {found && hasOtherVersions(found) ? ` ${t('backup.otherVersions')}` : null}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('backup.cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={restore}>{t('backup.confirm')}</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title={t('backup.title')}
+        body={
+          <>
+            {madeText ? t('backup.body', { made: madeText }) : t('backup.bodyUndated')}
+            {found && hasOtherVersions(found) ? ` ${t('backup.otherVersions')}` : null}
+          </>
+        }
+        cancel={t('backup.cancel')}
+        action={t('backup.confirm')}
+        destructive={false}
+        onConfirm={restore}
+      />
     </>
   )
 }

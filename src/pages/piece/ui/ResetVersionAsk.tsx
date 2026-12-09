@@ -2,16 +2,7 @@ import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePiecesStoreApi, type PieceId } from '@/entities/piece'
 import { resetVersion } from '@/features/edit-piece'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/shared/ui/primitives/alert-dialog'
+import { ConfirmDialog } from '@/shared/ui'
 
 export function ResetVersionAsk({
   piece,
@@ -27,21 +18,15 @@ export function ResetVersionAsk({
   const { t } = useTranslation('piece')
   const store = usePiecesStoreApi()
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent
-        finalFocus={() => returnTo.current?.querySelector<HTMLElement>('button') ?? true}
-      >
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t('resetting.title', { title: piece.title })}</AlertDialogTitle>
-          <AlertDialogDescription>{t('resetting.says')}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t('resetting.cancel')}</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" onClick={() => resetVersion(store, piece.id)}>
-            {t('resetting.confirm')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('resetting.title', { title: piece.title })}
+      body={t('resetting.says')}
+      cancel={t('resetting.cancel')}
+      action={t('resetting.confirm')}
+      onConfirm={() => resetVersion(store, piece.id)}
+      finalFocus={() => returnTo.current?.querySelector<HTMLElement>('button') ?? true}
+    />
   )
 }
