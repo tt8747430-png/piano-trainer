@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { HANDS } from '@/shared/lib/schedule'
 import { useStaffNames, type PieceLayout, type ScoreHeader, type StaffName } from '@/entities/piece'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/set-preference'
@@ -471,7 +472,7 @@ export function PlayerLayout({
             key: 'hands',
             icon: Hand,
             label: t('hands'),
-            options: (['both', 'rh', 'lh'] as const).map((hands) => ({
+            options: HANDS.map((hands) => ({
               value: hands,
               label: t(`common:hands.${hands}`),
               chosen: view.hands === hands,

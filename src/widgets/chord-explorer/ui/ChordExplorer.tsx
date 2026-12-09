@@ -4,7 +4,7 @@ import { useProgressStoreApi } from '@/entities/progress'
 import { recordKeyPractised } from '@/features/record-practised'
 import { chordShown, useShownKeys } from '@/features/play-example'
 import { printedSymbol, writtenSymbol, VOICINGS, voicingBar } from '@/shared/lib/music'
-import { chordSounds, chordsInTurn, turnStarts } from '@/shared/lib/schedule'
+import { HANDS, chordSounds, chordsInTurn, turnStarts } from '@/shared/lib/schedule'
 import { usePlay, usePlayback } from '@/shared/lib/services'
 import {
   ActionMenu,
@@ -262,7 +262,7 @@ export function ChordExplorer({
               </FloatingPiece>
             }
             trigger={null}
-            actions={(['both', 'rh', 'lh'] as const).map((each) => ({
+            actions={HANDS.map((each) => ({
               key: each,
               label: t(`common:hands.${each}`),
               checked: handsShown === each,

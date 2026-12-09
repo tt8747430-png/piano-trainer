@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { HANDS } from '@/shared/lib/schedule'
 import { quantise, type Take } from '@/entities/take'
 import { barAt, draftPickup, type TakeInto } from '@/features/score-editor'
 import { barNumber, MIDDLE_C, type Midi } from '@/shared/lib/music'
@@ -52,7 +53,7 @@ export function RecordReview({ take }: { take: Take }) {
   const intoOptions = [
     ...(leadSheet
       ? []
-      : (['both', 'rh', 'lh'] as const).map((value) => ({
+      : HANDS.map((value) => ({
           value,
           label: t(`recorder.into.${value}`),
         }))),

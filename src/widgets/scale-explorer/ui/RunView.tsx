@@ -15,7 +15,7 @@ import {
   spellScale,
   printedNote,
 } from '@/shared/lib/music'
-import { PRACTICE_RHYTHM_IDS, RUN_DIRECTIONS, runSounds } from '@/shared/lib/schedule'
+import { HANDS, PRACTICE_RHYTHM_IDS, RUN_DIRECTIONS, runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import {
   ActionMenu,
@@ -248,7 +248,7 @@ export function RunView({
                 </FloatingPiece>
               }
               trigger={null}
-              actions={(['both', 'rh', 'lh'] as const).map((each) => ({
+              actions={HANDS.map((each) => ({
                 key: each,
                 label: t(`common:hands.${each}`),
                 checked: hands === each,
