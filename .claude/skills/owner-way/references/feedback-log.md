@@ -205,6 +205,10 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Right-click menus (2026-12-09, owner: "what about the right click menus also"):** a right-click on a note or mark
+  opens Cut, Copy, Paste, the pitch acts, Tie, Voice 2, Flip, Hide and Delete at the pointer; on blank paper Paste,
+  Chord symbol, Lyrics, Dynamic, Text, Rehearsal mark, the bar acts and the repeats, as Sibelius's Item and Create
+  menus; each with its keys.
 - **Image export (2026-12-09, owner: "implement all the musescore features"):** Export gains Image (.png) after
   Graphics (.svg): each page at 300 dpi, several zipped, as Dorico's and MuseScore's PNG export.
 - **Note names C D E · Do Re Mi · C D H (2026-12-09, owner: "implement all the musescore features"):** Settings ›

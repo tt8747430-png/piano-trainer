@@ -35,7 +35,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Instructions that stopped the loop: owner-way's "A loop never stops" names publishes, Artifact blocks and skill
   STOP or report steps; no editor feature excused (committed).
 - [x] This plan, printed by the compaction hook.
-- [ ] Right-click menus on the score: canvas v1067 done; app `ScoreMenu.tsx` around the sheet (item and paper
+- [x] Right-click menus on the score: canvas v1067 done; app `ScoreMenu.tsx` around the sheet (item and paper
   menus, keys shown); browser check; spec "#### Right-click menus" replacing its Decided-against row; log; commit.
 - [ ] Every printed text edited in place: title, subtitle and credits inline on the page; a section's free text;
   the tempo typed in place; dynamics and words open on a click.

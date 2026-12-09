@@ -85,6 +85,7 @@ export const editor: LocaleResources['editor'] = {
       rh: 'Текст привязан к верхнему нотоносцу. Выделите ноту на нём.',
     },
   },
+  scoreMenu: { label: 'Меню нотного листа', chord: 'Аккордовое обозначение', dynamic: 'Динамика' },
   copy: 'Копировать',
   cut: 'Вырезать',
   select: {

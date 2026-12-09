@@ -83,6 +83,7 @@ export const editor = {
       rh: 'Lyrics are attached to the upper staff. Select a note on that staff.',
     },
   },
+  scoreMenu: { label: 'Score menu', chord: 'Chord symbol', dynamic: 'Dynamic' },
   copy: 'Copy',
   cut: 'Cut',
   select: {

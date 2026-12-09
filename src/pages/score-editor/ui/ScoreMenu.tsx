@@ -1,0 +1,202 @@
+import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
+import {
+  copyTarget,
+  notesOf,
+  whyNoPaste,
+  type EditorAction,
+  type EditorState,
+} from '@/features/score-editor'
+import { modifierCaps, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+} from '@/shared/ui/primitives/dropdown-menu'
+import { fieldOf } from '../model/fields'
+import { toolCaps, type Tool } from '../model/shortcuts'
+import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+
+type Point = { readonly x: number; readonly y: number }
+
+const choosesThing = (state: EditorState) =>
+  state.selection !== null ||
+  state.chordNote !== null ||
+  state.mark !== null ||
+  (state.layer !== 'chords' &&
+    notesOf(state.draft, state.layer).some((note) => note.startTick === state.caret))
+
+function inside(chosen: string, { x, y }: Point) {
+  return [...document.querySelectorAll(chosen)].some((element) => {
+    const box = element.getBoundingClientRect()
+    return x >= box.left && x <= box.right && y >= box.top && y <= box.bottom
+  })
+}
+
+function chooseUnder(target: Element, { x, y }: Point) {
+  const at = { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window }
+  const pointer = {
+    ...at,
+    button: 0,
+    buttons: 1,
+    pointerId: 1,
+    pointerType: 'mouse',
+    isPrimary: true,
+  }
+  target.dispatchEvent(new PointerEvent('pointerdown', pointer))
+  window.dispatchEvent(new PointerEvent('pointerup', { ...pointer, buttons: 0 }))
+  target.dispatchEvent(new MouseEvent('click', { ...at, button: 0, detail: 1 }))
+}
+
+export function ScoreMenu({ children }: { children: ReactNode }) {
+  const { t } = useTranslation('editor')
+  const { store, actions, view, takes } = useScoreEditorContext()
+  const [open, setOpen] = useState(false)
+  const [at, setAt] = useState<Point>({ x: 0, y: 0 })
+  const [thing, setThing] = useState(false)
+  const pointer = useRef('mouse')
+  const copies = useEditorState(useShallow(copyTarget)) !== null
+  const noPaste = useEditorState(whyNoPaste)
+  const mac = useShortcutsPlatform()
+  const caps = modifierCaps(mac)
+  const recording = takes.stage !== 'idle'
+  const keys = (...parts: readonly string[]) => parts.join(mac ? '' : '+')
+  const toolKeys = (tool: Tool) => keys(...toolCaps(tool, caps))
+  const anchor = {
+    getBoundingClientRect: () => DOMRect.fromRect({ x: at.x, y: at.y, width: 0, height: 0 }),
+  }
+
+  const onContextMenu = (event: MouseEvent<HTMLDivElement>) => {
+    if (pointer.current === 'touch' || recording) return
+    const target = event.target
+    if (!(target instanceof Element) || target.closest('input, textarea, [role="dialog"]')) return
+    event.preventDefault()
+    const point = { x: event.clientX, y: event.clientY }
+    if (!inside('[data-slot="notes-chosen"], .note-chosen', point)) {
+      chooseUnder(target, point)
+      if (view.field === null) view.openField(null)
+    }
+    setAt(point)
+    setThing(choosesThing(store.getState()))
+    setOpen(true)
+  }
+
+  const item = (label: string, does: () => void, shortcut?: string, disabled = false) => (
+    <DropdownMenuItem key={label} disabled={disabled} onClick={does}>
+      {label}
+      {shortcut ? <DropdownMenuShortcut>{shortcut}</DropdownMenuShortcut> : null}
+    </DropdownMenuItem>
+  )
+  const act = (action: EditorAction) => () => actions.dispatch(action)
+  const field = (kind: Parameters<typeof fieldOf>[0]) => () => view.openField(fieldOf(kind))
+  const paste = item(
+    t('paste'),
+    act({ type: 'clip', edit: 'paste' }),
+    keys(caps.mod, 'V'),
+    noPaste !== null,
+  )
+
+  return (
+    <div
+      className="contents"
+      onPointerDownCapture={(event: PointerEvent<HTMLDivElement>) => {
+        pointer.current = event.pointerType
+      }}
+      onContextMenu={onContextMenu}
+    >
+      {children}
+      <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
+        <DropdownMenuContent
+          anchor={anchor}
+          side="inline-end"
+          align="start"
+          sideOffset={2}
+          collisionAvoidance={{ side: 'flip', align: 'shift', fallbackAxisSide: 'none' }}
+          aria-label={t('scoreMenu.label')}
+          className="w-auto min-w-65"
+        >
+          {thing ? (
+            <>
+              <DropdownMenuGroup>
+                {item(t('cut'), act({ type: 'clip', edit: 'cut' }), keys(caps.mod, 'X'), !copies)}
+                {item(t('copy'), act({ type: 'clip', edit: 'copy' }), keys(caps.mod, 'C'), !copies)}
+                {paste}
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {item(t('up'), act({ type: 'shift', semitones: 1 }), keys(caps.shift, '↑'))}
+                {item(t('down'), act({ type: 'shift', semitones: -1 }), keys(caps.shift, '↓'))}
+                {item(t('octaveUp'), act({ type: 'shift', semitones: 12 }), keys(caps.mod, '↑'))}
+                {item(t('octaveDown'), act({ type: 'shift', semitones: -12 }), keys(caps.mod, '↓'))}
+                {item(t('respell'), act({ type: 'respell' }), toolKeys('respell'))}
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {item(t('shortcuts.tie'), act({ type: 'tie' }), toolKeys('tie'))}
+                {item(t('voice.two'), act({ type: 'voice' }), toolKeys('voiceTwo'))}
+                {item(t('flip'), act({ type: 'flip' }), toolKeys('flip'))}
+                {item(t('hide'), act({ type: 'hide' }), toolKeys('hide'))}
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive" onClick={act({ type: 'delete' })}>
+                {t('deleteNotes')}
+                <DropdownMenuShortcut>{mac ? '⌫' : 'Delete'}</DropdownMenuShortcut>
+              </DropdownMenuItem>
+            </>
+          ) : (
+            <>
+              <DropdownMenuGroup>{paste}</DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {item(t('scoreMenu.chord'), field('chord'), toolKeys('chord'))}
+                {item(t('lyrics.label'), field('lyrics'), toolKeys('lyrics'))}
+                {item(t('scoreMenu.dynamic'), field('dynamic'), toolKeys('dynamic'))}
+                {item(t('words.text'), field('text'), toolKeys('annotation'))}
+                {item(
+                  t('barline.rehearsalMark'),
+                  act({ type: 'barMarks', choice: 'rehearsalMark' }),
+                  toolKeys('rehearsalMark'),
+                )}
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {item(
+                  t('bars.insert'),
+                  act({ type: 'bars', edit: 'insert' }),
+                  toolKeys('barAfter'),
+                )}
+                {item(
+                  t('shortcuts.barEnd'),
+                  act({ type: 'bars', edit: 'insertEnd' }),
+                  toolKeys('barEnd'),
+                )}
+                {item(
+                  t('bars.newLine'),
+                  act({ type: 'bars', edit: 'newLine' }),
+                  toolKeys('newLine'),
+                )}
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {item(
+                  t('barline.repeatStart'),
+                  act({ type: 'barMarks', choice: 'repeatStart' }),
+                  toolKeys('repeatStart'),
+                )}
+                {item(
+                  t('barline.repeatEnd'),
+                  act({ type: 'barMarks', choice: 'repeatEnd' }),
+                  toolKeys('repeatEnd'),
+                )}
+              </DropdownMenuGroup>
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  )
+}

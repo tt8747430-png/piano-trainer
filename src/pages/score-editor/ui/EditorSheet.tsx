@@ -41,6 +41,7 @@ import { PageTextStyle, type TitlePlace } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 import { PrintedEdit } from './PrintedEdit'
+import { ScoreMenu } from './ScoreMenu'
 import { TitleField } from './TitleField'
 
 const titleAt = (place: TitlePlace) => <TitleField place={place} />
@@ -264,45 +265,47 @@ export function EditorSheet({
         <PageTextStyle value={fullLayout(draft.layout).text}>
           <NotationStyleShown value={notationStyleOf(draft.layout)}>
             <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
-              <ScoreSheet
-                draft={draft}
-                caret={caret}
-                playhead={playhead}
-                chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
-                grace={grace}
-                layer={layer}
-                selection={chosen}
-                onPlace={onPlace}
-                onReach={onReach}
-                onDeselect={onDeselect}
-                placesOf={placesOf}
-                tapsOf={tapsOf}
-                chordNames={view.chordNames}
-                fingers={view.fingers}
-                names={named}
-                lyrics={view.lyrics}
-                transposing={transposing}
-                edit={editPrinted}
-                view={view.layout}
-                hidden={view.hidden}
-                title={titleAt}
-                room={room}
-                covered={covered}
-                onWrite={onWrite}
-                onDrag={onDrag}
-                onLengthen={onLengthen}
-                onSpace={onSpace}
-                onChordMove={onChordMove}
-                onSyllableMove={onSyllableMove}
-                onClefMove={onClefMove}
-                onEndingStretch={onEndingStretch}
-                onSectionMove={onSectionMove}
-                onCopyTo={onCopyTo}
-                field={view.field}
-                fieldAnchor={onAnchor}
-                onField={onField}
-                marks={marks}
-              />
+              <ScoreMenu>
+                <ScoreSheet
+                  draft={draft}
+                  caret={caret}
+                  playhead={playhead}
+                  chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
+                  grace={grace}
+                  layer={layer}
+                  selection={chosen}
+                  onPlace={onPlace}
+                  onReach={onReach}
+                  onDeselect={onDeselect}
+                  placesOf={placesOf}
+                  tapsOf={tapsOf}
+                  chordNames={view.chordNames}
+                  fingers={view.fingers}
+                  names={named}
+                  lyrics={view.lyrics}
+                  transposing={transposing}
+                  edit={editPrinted}
+                  view={view.layout}
+                  hidden={view.hidden}
+                  title={titleAt}
+                  room={room}
+                  covered={covered}
+                  onWrite={onWrite}
+                  onDrag={onDrag}
+                  onLengthen={onLengthen}
+                  onSpace={onSpace}
+                  onChordMove={onChordMove}
+                  onSyllableMove={onSyllableMove}
+                  onClefMove={onClefMove}
+                  onEndingStretch={onEndingStretch}
+                  onSectionMove={onSectionMove}
+                  onCopyTo={onCopyTo}
+                  field={view.field}
+                  fieldAnchor={onAnchor}
+                  onField={onField}
+                  marks={marks}
+                />
+              </ScoreMenu>
             </ChordPrintStyle>
           </NotationStyleShown>
         </PageTextStyle>

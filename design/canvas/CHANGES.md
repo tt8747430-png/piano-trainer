@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · CONTEXTMENU · the score gains right-click menus at the pointer: on a note or mark (Cut, Copy, Paste · Up or down a semitone or an octave, Respell · Tie, Voice 2, Flip, Hide · Delete) and on blank paper (Paste · Chord symbol, Lyrics, Dynamic, Text, Rehearsal mark · Bar after, Bar at the end, New line · Start and End repeat), each with its keys, as Sibelius's Item and Create menus and MuseScore's and Dorico's context menus · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
 
 
 
@@ -44,6 +43,10 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · CONTEXTMENU44 · the score's right-click menus take the kit's menu rows, 44 high at 16, so the board's menu is the app's one shape · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
+
+- 2026-12-09 · CONTEXTMENU · the score gains right-click menus at the pointer: on a note or mark (Cut, Copy, Paste · Up or down a semitone or an octave, Respell · Tie, Voice 2, Flip, Hide · Delete) and on blank paper (Paste · Chord symbol, Lyrics, Dynamic, Text, Rehearsal mark · Bar after, Bar at the end, New line · Start and End repeat), each with its keys, as Sibelius's Item and Create menus and MuseScore's and Dorico's context menus · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1067
 
 - 2026-12-09 · PAN · Audio › Volume gains Pan under each part's level (L 100 … C … R 100, in tens, centred by default), as Sibelius's, MuseScore's and Dorico's mixer pan · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1066
 

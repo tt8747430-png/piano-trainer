@@ -755,6 +755,21 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Right-click menus (built 2026-12-09)
+
+**Research.** Sibelius's `ITEM_CONTEXT_MENU` and `CREATE_CONTEXT_MENU`
+(`sibelius/score-editing/CONTEXT_MENUS_AND_INSPECTOR.md` §1–2: Copy, Voice, Hide or Show on a selection; Bar, Barline,
+Chord Symbol, Rehearsal Mark, Text on empty paper); MuseScore's and Dorico's context menus on the score. Owner,
+2026-12-09: "what about the right click menus also". Replaces the Decided-against row that kept it out for having its
+acts elsewhere: a direct way at the pointer is how every notation app edits, so both stay.
+**Built.** A right-click with the mouse on the score chooses what is under the pointer (unless it is already chosen)
+and opens a menu there, to the right of the pointer, shifted up to fit (`ScoreMenu.tsx`, the kit's dropdown with an
+anchor at the point). On a note or a mark: Cut, Copy, Paste · Semitone up, Semitone down, Octave up, Octave down,
+Enharmonic spelling · Tie, Voice 2, Flip, Hide · Delete, crimson, last. On blank paper: Paste · Chord symbol, Lyrics,
+Dynamic, Text, Rehearsal mark · Add bar after, Add bar at end, System break · Start repeat, End repeat. Each row
+carries its keys; a choice that cannot act greys (Copy with nothing at the caret, Paste with its reason). A touch keeps
+its hold-to-choose; while recording there is no menu.
+
 #### Image export (.png) (built 2026-12-09)
 
 Export gains Image (.png) after Graphics (.svg), in the Player's name menu, its Export sheet, the editor's and the
@@ -1267,7 +1282,6 @@ Not yet taken: `accidentals.json`, `line-styles.json`.
 | A staff selector or Dorico's Setup mode                                                                          | Not in the editor                                                      | Score editor: "No staff selector."                                                                                                                                  |
 | A folded toolbar at the laptop's foot, Dorico's lower zone                                                       | Owner refused                                                          | Score editor: "a docked side panel and a note-entry toolbar, never a folded bar at the foot ('annoying and not movable')"                                           |
 | A fog or fade at the end of the category strip                                                                   | Owner refused                                                          | Score editor: "No fog at a strip's end."                                                                                                                            |
-| A right-click menu on the score (Sibelius's Item and Create menus, `CONTEXT_MENUS_AND_INSPECTOR.md` §1–2)        | Its acts are the toolbar's and the keys'                               | ui-and-mockups: "One way to each action. Adding a direct way removes the old one."                                                                                  |
 | Dorico's popovers (⇧C, ⇧K, ⇧T… type a code)                                                                      | Shift+letters are taken (F, J, P, S, T); the palette is the one way in | "Palette: … Tools that only repeat a tap on the sheet go"; "One control each" (Pickers and tempo)                                                                   |
 | Circle of fifths as the key picker, or in Transpose                                                              | Owner refused                                                          | Pickers and tempo: "No circle of fifths as a picker."; Player and editor together: "No circle of fifths."                                                           |
 | A second chosen-note colour (Dorico's orange `#ff8000`)                                                          | Sky is the selection                                                   | Player and editor together, loop round 32: the key down and chosen keys `#85B8DC`, "the score's selection colour"                                                   |
