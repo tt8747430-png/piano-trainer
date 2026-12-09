@@ -55,6 +55,7 @@ import { PrintedSigns } from './PrintedSigns'
 import { StaffNames } from './StaffNames'
 import { useDragAlong } from './use-drag-along'
 import { around, ScoreTarget } from './ScoreTarget'
+import { useTouchTarget } from './use-touch-target'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const CHORD_REACH = 3.5
@@ -147,6 +148,7 @@ export function LineOverlay({
 }) {
   const { t } = useTranslation('editor')
   const barName = useBarName()
+  const least = useTouchTarget()
   const printed = chordNames ? rowChords(layout, music.chords, labels) : []
   const caretStaff = staffOfLayer(layout.staves, layer)
   const placeOf = (open: SheetField, at: Tick): FieldBox | null => {
@@ -168,7 +170,7 @@ export function LineOverlay({
     return barNumber(placed?.index ?? line.bars[0]?.index ?? 0, line.pickup)
   }
   const chordItems = printed.map((chord, at) => {
-    const reach = CHORD_REACH * chord.size
+    const reach = Math.max(CHORD_REACH * chord.size, least)
     const height = Math.max(row, reach)
     return {
       key: String(chord.startTick),

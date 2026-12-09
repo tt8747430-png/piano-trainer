@@ -105,22 +105,26 @@ function atLeast(from: number, to: number, least: number): [number, number] {
   return short > 0 ? [from - short / 2, to + short / 2] : [from, to]
 }
 
-export function headTargets(targets: readonly PrintedTarget[], bar: number): PrintedTarget[] {
+export function headTargets(
+  targets: readonly PrintedTarget[],
+  bar: number,
+  least = TOUCH_TARGET,
+): PrintedTarget[] {
   const atHead = (target: PrintedTarget) => isSign(target.printed) && target.printed.bar === bar
   const staves = [...new Set(targets.filter(atHead).map((target) => target.staff))]
   const grouped = staves.flatMap((staff): PrintedTarget[] => {
     const head = targets.filter((target) => atHead(target) && target.staff === staff)
-    const narrow = head.some(({ box }) => box.right - box.left < TOUCH_TARGET)
+    const narrow = head.some(({ box }) => box.right - box.left < least)
     if (head.length < 2 || !narrow) return head
     const [left, right] = atLeast(
       Math.min(...head.map(({ box }) => box.left)),
       Math.max(...head.map(({ box }) => box.right)),
-      TOUCH_TARGET,
+      least,
     )
     const [top, bottom] = atLeast(
       Math.min(...head.map(({ box }) => box.top)),
       Math.max(...head.map(({ box }) => box.bottom)),
-      TOUCH_TARGET,
+      least,
     )
     const signs = head.map(({ printed }) => printed).filter(isSign)
     return [

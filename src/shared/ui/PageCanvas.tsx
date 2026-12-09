@@ -23,7 +23,7 @@ import {
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { RevealContext, type Revealed } from './canvas-reveal'
 import { SheetPill } from './SheetPill'
-import { CanvasZoomHost } from './canvas-zoom'
+import { CanvasScale, CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
 
 const DRAG_START = 6
@@ -254,7 +254,9 @@ export function PageCanvas({
       onPointerCancel={onPointerUp}
     >
       <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
-        <RevealContext value={revealElement}>{children}</RevealContext>
+        <RevealContext value={revealElement}>
+          <CanvasScale value={zoom}>{children}</CanvasScale>
+        </RevealContext>
       </div>
       {tools ? <SheetPill covered={covered}>{tools}</SheetPill> : null}
     </div>

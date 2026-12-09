@@ -58,6 +58,10 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     852×393): under a coarse pointer the palette's tables fill 44 cells (the board's 8 columns give 46 at 402, so the
     phone is unchanged), the Practice | Edit tabs and the panels' quiet pickers reach 44, and the laptop toolbar
     scrolls sideways when the window is narrower than its row (at 1024 it ran past Print), as the phone row does.
+  - **A target on the page is 44 on the screen, whatever the zoom:** the page canvas tells its zoom
+    (`CanvasScale`), and the printed signs, the staff names and the chord symbols reach 44 screen pixels
+    (`useTouchTarget`), not 44 of the page's own units, which a fitted page shrank to 32; a chord still ends at the
+    next chord, so none overlap.
   - **Recent shows once something was used:** the palette's Recent section is not drawn while the learner has used
     no tool, and the phone row's Recently used greys at 40%, as Flat greys what cannot act now; the note-input row
     scrolls with no fade at its end, as every strip.

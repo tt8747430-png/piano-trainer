@@ -9,4 +9,6 @@ export interface CanvasZoom {
   actual(): void
 }
 
+export const CanvasScale = createContext(1)
+
 export const CanvasZoomHost = createContext<((zoom: CanvasZoom | null) => void) | null>(null)

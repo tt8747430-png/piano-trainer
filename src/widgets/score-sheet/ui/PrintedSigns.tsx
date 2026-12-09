@@ -9,6 +9,7 @@ import { headTargets, signTargets, type EditPrinted, type Printed } from '../mod
 import { useSheetLayerName } from '../model/use-layer-name'
 import { useDragAlong } from './use-drag-along'
 import { around, ScoreTarget } from './ScoreTarget'
+import { useTouchTarget } from './use-touch-target'
 
 export function PrintedSigns({
   layout,
@@ -42,8 +43,9 @@ export function PrintedSigns({
     xOf: barX,
     onMove: (item, to, joins) => onClefMove?.(item.staff, item.from, to, joins) ?? false,
   })
+  const least = useTouchTarget()
   const signs = signTargets(layout, bars, keyless)
-  const targets = touch && bars[0] !== undefined ? headTargets(signs, bars[0]) : signs
+  const targets = touch && bars[0] !== undefined ? headTargets(signs, bars[0], least) : signs
   return targets.map(({ printed, box, staff }) => (
     <Fragment key={`${printed.kind} ${staff} ${'bar' in printed ? printed.bar : ''}`}>
       {edit(

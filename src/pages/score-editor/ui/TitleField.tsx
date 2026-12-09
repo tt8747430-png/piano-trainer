@@ -36,7 +36,7 @@ export function TitleField({ place }: { place: TitlePlace }) {
             title={t('scoreSettings.credits')}
             onClick={open}
             className={cn(
-              "relative inline-flex max-w-full items-center justify-center text-balance wrap-break-word before:absolute before:inset-x-0 before:-top-5 before:bottom-0 before:content-['']",
+              "relative inline-flex max-w-full items-center justify-center text-balance wrap-break-word before:absolute before:inset-x-0 before:-top-5 before:-bottom-1 before:content-['']",
               OPENS,
             )}
           >
