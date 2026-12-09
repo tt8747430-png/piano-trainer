@@ -838,8 +838,10 @@ def OPTSDRAWER(practice, speed):
             f'<span style="flex: 1; font-size: 16px">Playback speed</span>' + STEPPER('hdSpeedL', 'hdSlower', 'hdFaster', w=56, dis=True, less='Slower', more='Faster') + '</div>')
     segs = ((_DRAWERSEG('Mode', 'selModeOpts') + _DRAWERSEG('Hands', 'selHandsOpts')) if practice else '') + _DRAWERSEG('Metronome', 'selMetOpts')
     aud = FROWS([('Aud', 'Audio', '{{hdRoomL}}', 'hdGoAud')], fs=16)
+    big = lambda row: row.replace('min-height: 44px;', 'min-height: 56px;', 1).replace('padding: 0 8px 0 12px;', 'padding: 0 8px 0 16px;', 1).replace('font-size: 15px">', 'font-size: 16px">', 1)
+    feel = big(SELROW('Espressivo', 'selEsp')) + big(SELROW('Rubato', 'selRub'))
     reps = SWITCHROW('Play repeats', 'hdRepOn', 'hdRep', 'hdRepTr', 'hdRepKn').replace('min-height: 44px; box-sizing: border-box; padding: 0 12px;', 'min-height: 56px; box-sizing: border-box; padding: 0 16px;', 1).replace('font-size: 15px; display: flex', 'font-size: 16px; display: flex', 1)
-    return (f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{step}{segs}{reps}</div>'
+    return (f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{step}{segs}{feel}{reps}</div>'
             f'<div style="overflow: hidden; {_CARD}">{aud}</div>')
 def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=False):
     rows = lambda *r: f'<div style="display: flex; flex-direction: column; margin: 0 -12px">{"".join(r)}</div>'
@@ -853,7 +855,7 @@ def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=Fals
     if phone:
         opts = rows(*((SELROW('Mode', 'selMode', False), SELROW('Hands', 'selHands')) if practice else ()), met, speed)
     else:
-        opts = rows(speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '', 1), *((SELROW('Mode', 'selMode'), SELROW('Hands', 'selHands')) if practice else ()), SWITCHROW('Play repeats', 'hdRepOn', 'hdRep', 'hdRepTr', 'hdRepKn'))
+        opts = rows(speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '', 1), *((SELROW('Mode', 'selMode'), SELROW('Hands', 'selHands')) if practice else ()), SELROW('Espressivo', 'selEsp'), SELROW('Rubato', 'selRub'), SWITCHROW('Play repeats', 'hdRepOn', 'hdRep', 'hdRepTr', 'hdRepKn'))
     if phone:
         out = BSHEET('hdOptsMain', 'Playback options', OPTSDRAWER(practice, speed), done=None, close='hdClose')
         out += BSHEET('hdSubAudOn', 'Audio', AUDPANEL(phone=True), done=None, close='hdClose', back=DRAWERBACK('hdSubBack'))
@@ -924,6 +926,8 @@ def HDRKEYS(S, SET, TOAST, play, playing, loop, loop_on, loop_tip, parts):
             " doSolo: () => SET({ solo: so ? null : id }), doMute: () => SET(mu ? { mute: mute.filter((m) => m !== id) } : hf ? { half: half.filter((m) => m !== id), mute: [...mute, id] } : { half: [...half, id] }) }; }) }; })(), "
             + SELKEYS(S, '(' + SET + ')', [('selMode', [('play', 'Listen'), ('wait', 'Wait')], f"({S}.mode === 'wait' ? 'wait' : 'play')", f"(id) => ({SET})({{ mode: id }})"),
                                        ('selHands', [('both', 'Both hands'), ('rh', 'Right hand'), ('lh', 'Left hand')], f"(({S}.showR ?? 'show') === 'hide' ? 'lh' : ({S}.showL ?? 'show') === 'hide' ? 'rh' : 'both')", f"(id) => ({SET})({{ showR: id === 'lh' ? 'hide' : 'show', showL: id === 'rh' ? 'hide' : 'show' }})"),
+                                       ('selEsp', [('meccanico', 'Meccanico'), ('senza', 'Senza espressivo'), ('poco', 'Poco espressivo'), ('espressivo', 'Espressivo'), ('molto', 'Molto espressivo')], f"({S}.esp ?? 'espressivo')", f"(id) => ({SET})({{ esp: id }})"),
+                                       ('selRub', [('meccanico', 'Meccanico'), ('senza', 'Senza rubato'), ('poco', 'Poco rubato'), ('rubato', 'Rubato'), ('piu', 'Più rubato'), ('molto', 'Molto rubato')], f"({S}.rub ?? 'meccanico')", f"(id) => ({SET})({{ rub: id }})"),
                                        ('selKb', [('3d', '3D'), ('2d', '2D'), ('off', 'Off')], f"({S}.keys === false ? 'off' : ({S}.kbStyle ?? '3d'))", f"(id) => ({SET})(id === 'off' ? {{ keys: false }} : {{ keys: true, kbStyle: id }})"),
                                        ('selLab', [('none', 'None'), ('c', 'C only'), ('all', 'All notes')], f"({S}.kbLabels ?? 'c')", f"(id) => ({SET})({{ kbLabels: id }})"),
                                        ('selMidi', [('fp30', 'Roland FP-30X'), ('none', 'None')], f"({S}.midiDev ?? 'fp30')", f"(id) => ({SET})({{ midiDev: id }})"),
