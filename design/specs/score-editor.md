@@ -418,6 +418,14 @@ swing.
 
 ### Will build
 
+#### The panel popped out (2026-12-09)
+
+As MuseScore's undockable palettes and panels (Sibelius's float or dock by the title bar): every rail panel's head has
+Pop out (Lucide picture-in-picture-2) before Fold. Popped out, the panel floats over the score as a window, its width
+kept, 640 high at most, 16 round with the floating elevation, 32 from the right and 152 from the top; its head drags
+it; the page fits the freed width; the width grip hides; the same button, now Dock the panel, puts it back
+(`RailPanelFloat` from `EditorRail`, read by `RailPanel`). Canvas v1080.
+
 #### Articulations dragged freely (2026-12-09)
 
 As MuseScore's: a chosen articulation (staccato, accent, tenuto, marcato…) drags in both axes like an ornament or a

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   Clipboard,
@@ -22,6 +23,8 @@ import {
   Rail,
   RailButton,
   RailPanel,
+  RailPanelFloat,
+  type PanelFloat,
   RailPanelWidth,
   ResizeGrip,
   type SearchedAct,
@@ -53,6 +56,8 @@ const PLACES: readonly {
   { panel: 'layout', icon: PanelsTopLeft },
   { panel: 'audio', icon: Volume2 },
 ]
+
+const FLOAT_AT = { right: 32, top: 152 }
 
 export function EditorRail({
   piece,
@@ -115,6 +120,9 @@ export function EditorRail({
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },
   ]
   const fold = () => onPanel('none')
+  const [floating, setFloating] = useState(false)
+  const [at, setAt] = useState(FLOAT_AT)
+  const float: PanelFloat = { floating, at, onFloat: setFloating, onMove: setAt }
   return (
     <>
       <Rail label={t('common:panels')} foot={<RailActs acts={acts} />}>
@@ -128,30 +136,32 @@ export function EditorRail({
           />
         ))}
       </Rail>
-      <RailPanelWidth value={width}>
-        {panel === 'versions' && piece ? (
-          <RailPanel title={t('rail.versions')} onFold={fold}>
-            <EditorVersions piece={piece} />
-          </RailPanel>
-        ) : panel === 'view' ? (
-          <RailPanel title={t('rail.view')} onFold={fold}>
-            <EditorView />
-          </RailPanel>
-        ) : panel === 'notation' ? (
-          <NotationPanel title={t('rail.notation')} onFold={fold} />
-        ) : panel === 'instruments' ? (
-          <InstrumentsPanel onFold={fold} />
-        ) : panel === 'layout' ? (
-          <RailPanel title={t('rail.layout')} onFold={fold}>
-            <LayoutPanel />
-          </RailPanel>
-        ) : panel === 'audio' ? (
-          <RailPanel title={t('rail.audio')} onFold={fold}>
-            <EditorAudio />
-          </RailPanel>
-        ) : null}
-      </RailPanelWidth>
-      {panel === 'none' || (panel === 'versions' && !piece) ? null : (
+      <RailPanelFloat value={float}>
+        <RailPanelWidth value={width}>
+          {panel === 'versions' && piece ? (
+            <RailPanel title={t('rail.versions')} onFold={fold}>
+              <EditorVersions piece={piece} />
+            </RailPanel>
+          ) : panel === 'view' ? (
+            <RailPanel title={t('rail.view')} onFold={fold}>
+              <EditorView />
+            </RailPanel>
+          ) : panel === 'notation' ? (
+            <NotationPanel title={t('rail.notation')} onFold={fold} />
+          ) : panel === 'instruments' ? (
+            <InstrumentsPanel onFold={fold} />
+          ) : panel === 'layout' ? (
+            <RailPanel title={t('rail.layout')} onFold={fold}>
+              <LayoutPanel />
+            </RailPanel>
+          ) : panel === 'audio' ? (
+            <RailPanel title={t('rail.audio')} onFold={fold}>
+              <EditorAudio />
+            </RailPanel>
+          ) : null}
+        </RailPanelWidth>
+      </RailPanelFloat>
+      {floating || panel === 'none' || (panel === 'versions' && !piece) ? null : (
         <ResizeGrip
           orientation="vertical"
           label={t('editor:resize.panel')}

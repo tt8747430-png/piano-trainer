@@ -1,14 +1,15 @@
-import { ChevronsLeft, type LucideIcon } from 'lucide-react'
+import { ChevronsLeft, PictureInPicture2, type LucideIcon } from 'lucide-react'
 import {
   createContext,
   use,
   useLayoutEffect,
   useRef,
   type KeyboardEvent,
+  type PointerEvent,
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { cn, followPointer } from '@/shared/lib'
 
 export function Rail({
   label,
@@ -100,6 +101,17 @@ export function RailButton({
 
 export const RailPanelWidth = createContext<number | null>(null)
 
+export interface PanelFloat {
+  readonly floating: boolean
+  readonly at: { readonly right: number; readonly top: number }
+  onFloat(floating: boolean): void
+  onMove(at: { readonly right: number; readonly top: number }): void
+}
+
+export const RailPanelFloat = createContext<PanelFloat | null>(null)
+
+const FLOAT_EDGE = 8
+
 export function RailPanel({
   title,
   back,
@@ -115,21 +127,73 @@ export function RailPanel({
 }) {
   const { t } = useTranslation('common')
   const width = use(RailPanelWidth)
+  const float = use(RailPanelFloat)
+  const floating = float?.floating === true
+  const drag = (event: PointerEvent<HTMLElement>) => {
+    if (!float || !floating || event.button !== 0) return
+    if ((event.target as Element).closest('button')) return
+    event.preventDefault()
+    const x = event.clientX
+    const y = event.clientY
+    const from = float.at
+    followPointer(
+      (moved) =>
+        float.onMove({
+          right: Math.max(
+            FLOAT_EDGE,
+            Math.min(window.innerWidth - 120, from.right - (moved.clientX - x)),
+          ),
+          top: Math.max(
+            FLOAT_EDGE,
+            Math.min(window.innerHeight - 64, from.top + (moved.clientY - y)),
+          ),
+        }),
+      () => undefined,
+    )
+  }
   return (
     <section
       role="tabpanel"
-      style={width === null ? undefined : { width }}
-      className="flex min-h-0 w-88 shrink-0 flex-col shadow-[inset_-1px_0_0_var(--color-border)]"
+      style={{
+        ...(width === null ? {} : { width }),
+        ...(floating && float
+          ? {
+              right: float.at.right,
+              top: float.at.top,
+              maxHeight: `calc(100dvh - ${float.at.top + FLOAT_EDGE * 3}px)`,
+            }
+          : {}),
+      }}
+      className={cn(
+        'flex min-h-0 w-88 shrink-0 flex-col',
+        floating
+          ? 'fixed z-30 h-160 overflow-hidden rounded-card bg-card shadow-[0_0_0_1px_var(--color-border),var(--elevation-float)]'
+          : 'shadow-[inset_-1px_0_0_var(--color-border)]',
+      )}
     >
       <header
+        onPointerDown={drag}
         className={cn(
           'flex h-16 shrink-0 items-center gap-2 pr-2 shadow-[inset_0_-1px_0_var(--color-border)]',
           back ? 'pl-2' : 'pl-4',
+          floating && 'cursor-grab touch-none active:cursor-grabbing',
         )}
       >
         {back}
         <h2 className="flex-1 truncate font-sans text-lg/5 font-semibold">{title}</h2>
         {acts}
+        {float ? (
+          <button
+            type="button"
+            aria-pressed={floating}
+            aria-label={t(floating ? 'dockPanel' : 'popOutPanel')}
+            title={t(floating ? 'dockPanel' : 'popOutPanel')}
+            onClick={() => float.onFloat(!floating)}
+            className="grid size-11 cursor-pointer place-items-center rounded-pill text-muted-foreground hover:bg-muted"
+          >
+            <PictureInPicture2 aria-hidden className="size-5" strokeWidth={2} />
+          </button>
+        ) : null}
         <button
           type="button"
           aria-label={t('foldPanel')}

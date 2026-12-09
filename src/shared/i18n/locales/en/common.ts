@@ -91,6 +91,8 @@ export const common = {
   pianoKeys: 'Piano keys',
   panels: 'Panels',
   foldPanel: 'Fold the panel',
+  popOutPanel: 'Pop out the panel',
+  dockPanel: 'Dock the panel',
   done: 'Done',
   picker: {
     selectAll: 'Select all',

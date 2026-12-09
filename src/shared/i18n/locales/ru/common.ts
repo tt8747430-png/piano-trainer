@@ -100,6 +100,8 @@ export const common: LocaleResources['common'] = {
   pianoKeys: 'Клавиши',
   panels: 'Панели',
   foldPanel: 'Свернуть панель',
+  popOutPanel: 'Открепить панель',
+  dockPanel: 'Закрепить панель',
   done: 'Готово',
   notifications: 'Уведомления',
   notice: { close: 'Закрыть уведомление' },

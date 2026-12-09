@@ -8,8 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · POPPANEL · every rail panel's head gains Pop out (Lucide picture-in-picture-2) before Fold: the panel floats as a window over the score (16 round, shadow, its head to drag it), the page fits the freed width, the button now Dock the panel puts it back, as MuseScore's undockable palettes and panels · EditorLaptop, EditorDraftLaptop · pending
 ## Changes
+
+- 2026-12-09 · POPPANEL · every rail panel's head gains Pop out (Lucide picture-in-picture-2) before Fold: the panel floats as a window over the score (16 round, shadow, its head to drag it), the page fits the freed width, the button now Dock the panel puts it back, as MuseScore's undockable palettes and panels · EditorLaptop, EditorDraftLaptop · v1080
 
 - 2026-12-09 · PRINTEDPART · Import asks How is it printed? for a transposing part named without a transposition (Clarinet in B♭: For B♭ · Concert pitch, For B♭ first), then Import, as Flat's "How is this part printed?" (changelog, Nov 13, 2026); a States chip Transposed part · Songs, SongsLaptop, AllSongs, AllSongsLaptop, Folder, FolderLaptop, SharedFolder, SharedFolderLaptop · v1079
 

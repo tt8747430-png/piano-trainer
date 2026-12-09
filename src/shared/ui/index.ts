@@ -234,7 +234,14 @@ export { CheckedRows } from './CheckedRows'
 export { PHONE_MENU_RULE, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'
 export { DialogField } from './DialogField'
 export { ActSearch, type SearchedAct } from './ActSearch'
-export { Rail, RailButton, RailPanel, RailPanelWidth } from './Rail'
+export {
+  Rail,
+  RailButton,
+  RailPanel,
+  RailPanelFloat,
+  RailPanelWidth,
+  type PanelFloat,
+} from './Rail'
 export { MetronomeIcon } from './icons/MetronomeIcon'
 export { ResizeGrip } from './ResizeGrip'
 export { useModeTabs, type ModeTab, type ScoreMode } from './mode-tabs'
