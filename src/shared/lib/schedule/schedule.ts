@@ -158,6 +158,27 @@ export function placement(
   }
 }
 
+const DOWNBEAT = 1.08
+const STRONG_BEAT = 1.04
+const OFF_BEAT = 0.96
+
+function metricEmphasis(music: BarsInMeter): (tick: Tick) => number {
+  return (tick) => {
+    const index = music.bars.findLastIndex((bar) => bar.startTick <= tick)
+    if (index < 0) return 1
+    const { start, beats } = barGrid(music, index)
+    const into = tick - start
+    if (into === 0) return DOWNBEAT
+    const beat = beats.find((each) => each.tick === into)
+    return beat ? (beat.accent ? STRONG_BEAT : 1) : OFF_BEAT
+  }
+}
+
+const isDotted = (ticks: Tick): boolean => {
+  const plain = (ticks * 2) / 3
+  return Number.isInteger(Math.log2(plain / (TICKS_PER_BEAT / 16)))
+}
+
 const keyAt = (performance: Performance, tick: Tick) =>
   performance.bars.findLast((bar) => bar.startTick <= tick)?.key ?? performance.key
 
@@ -186,6 +207,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const heard = (n: PerformanceNote) =>
     inPass(n.startTick) || (n.startTick < fromTick && n.startTick + n.durationTicks > fromTick)
   const levels = loudness(performance.notes)
+  const emphasis = metricEmphasis(performance)
   const rolls = rollOffsets(performance.notes)
   const glissTo = glissandoTargets(performance.notes)
   const partners = tremoloPartners(performance.notes)
@@ -209,7 +231,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       at: at(start) + (rolls[i] ?? 0),
       duration: length(full),
       ...(end > written ? { held: length(at(written) - at(start)) } : {}),
-      velocity: n.velocity * (levels[i] ?? 1),
+      velocity: n.velocity * (levels[i] ?? 1) * emphasis(n.startTick),
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
     }
@@ -219,6 +241,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       key: keyAt(performance, n.startTick),
       thirtySecond,
       full,
+      written: { seconds: at(written) - at(start), dotted: isDotted(n.durationTicks) },
       ...(to === undefined ? {} : { glissTo: to }),
       ...(partner && partner.startTick < toTick
         ? {

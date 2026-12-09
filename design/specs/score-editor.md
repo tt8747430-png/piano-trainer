@@ -603,6 +603,18 @@ between notes, so both already follow the meter; what a learner can set against 
 off, so they beam by the time signature again. Greyed with "Select one or more notes first." until notes are chosen,
 and with "The chosen notes already follow the time signature." when none carries a beam of its own.
 
+#### Playback as Sibelius plays it (medium) (built 2026-12-09)
+
+**Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).
+**Built.**
+- A fermata holds every staff: the time under it is stretched 1.5 times, not only its own note.
+- rit. and accel. go to their word's own tempo over two beats: molto rit. 50 %, rit. and rall. 75 %, poco rit. 90 %,
+  poco accel. 110 %, accel. and string. 133 %, molto accel. 150 %; Tempo's words gain poco rit., molto rit.,
+  poco accel. and molto accel. (en, ru).
+- An appoggiatura plays on the beat, taking half of its note (two thirds of a dotted one); an acciaccatura stays
+  before the beat.
+- Metric emphasis, Sibelius's Light: a bar's downbeat 8 % louder, its other strong beats 4 %, off-beats 4 % softer.
+
 #### Piano techniques (medium) (built 2026-12-09)
 
 **Research.** Dorico's playing techniques for the piano (`_shared/app-ready-data/playing-techniques.json`, `onPiano`):

@@ -1,16 +1,32 @@
-import { TICKS_PER_BEAT, type NoteMarks, type Tick } from '@/shared/lib/music'
+import { TICKS_PER_BEAT, type Expression, type NoteMarks, type Tick } from '@/shared/lib/music'
 
 const SLOWER = 0.75
-const FASTER = 1.25
+const MOVE_TO: Partial<Record<Expression, number>> = {
+  'molto-rit': 0.5,
+  rit: SLOWER,
+  rall: SLOWER,
+  'poco-rit': 0.9,
+  'poco-accel': 1.1,
+  accel: 1.33,
+  stringendo: 1.33,
+  'molto-accel': 1.5,
+}
 const CHANGE_TICKS = 2 * TICKS_PER_BEAT
 const STEP = TICKS_PER_BEAT / 8
 
-type Marked = readonly { readonly startTick: Tick; readonly marks?: NoteMarks }[]
+type Marked = readonly {
+  readonly startTick: Tick
+  readonly durationTicks?: Tick
+  readonly marks?: NoteMarks
+}[]
+
+const FERMATA = 1.5
 
 interface TempoChange {
   readonly tick: Tick
-  readonly kind: 'mark' | 'move' | 'held' | 'back'
+  readonly kind: 'mark' | 'move' | 'held' | 'back' | 'pause'
   readonly target: number
+  readonly until?: Tick
 }
 
 function tempoChanges(notes: Marked, written: number | undefined): TempoChange[] {
@@ -21,14 +37,19 @@ function tempoChanges(notes: Marked, written: number | undefined): TempoChange[]
       if (tempo !== undefined && written !== undefined && written > 0)
         changes.push({ tick: n.startTick, kind: 'mark', target: tempo / written })
       const expression = n.marks?.expression
-      if (expression === 'rit' || expression === 'rall')
-        changes.push({ tick: n.startTick, kind: 'move', target: SLOWER })
-      else if (expression === 'accel' || expression === 'stringendo')
-        changes.push({ tick: n.startTick, kind: 'move', target: FASTER })
+      const moving = expression && MOVE_TO[expression]
+      if (moving) changes.push({ tick: n.startTick, kind: 'move', target: moving })
       else if (expression === 'riten')
         changes.push({ tick: n.startTick, kind: 'held', target: SLOWER })
       else if (expression === 'a-tempo')
         changes.push({ tick: n.startTick, kind: 'back', target: 1 })
+      if (n.marks?.articulations?.includes('fermata') && n.durationTicks)
+        changes.push({
+          tick: n.startTick,
+          kind: 'pause',
+          target: 1 / FERMATA,
+          until: n.startTick + n.durationTicks,
+        })
       return changes
     })
     .sort((a, b) => a.tick - b.tick)
@@ -37,9 +58,12 @@ function tempoChanges(notes: Marked, written: number | undefined): TempoChange[]
 function factorAt(changes: readonly TempoChange[], tick: Tick): number {
   let base = 1
   let factor = 1
+  let paused = 1
   for (const change of changes) {
     if (change.tick > tick) break
-    if (change.kind === 'mark') {
+    if (change.kind === 'pause') {
+      if (tick < (change.until ?? change.tick)) paused = Math.min(paused, change.target)
+    } else if (change.kind === 'mark') {
       base = change.target
       factor = base
     } else if (change.kind === 'back') factor = base
@@ -49,7 +73,7 @@ function factorAt(changes: readonly TempoChange[], tick: Tick): number {
       factor = factor + (base * change.target - factor) * along
     }
   }
-  return factor
+  return factor * paused
 }
 
 const stepFactor = (changes: readonly TempoChange[], step: number): number =>

@@ -50,6 +50,7 @@ interface MarkTiming {
   readonly key: Key
   readonly thirtySecond: number
   readonly full: number
+  readonly written?: { readonly seconds: number; readonly dotted: boolean }
   readonly glissTo?: Midi
   readonly tremoloWith?: { readonly midi: Midi; readonly full: number }
 }
@@ -77,7 +78,6 @@ export function markedSounds(
   if (has('staccatissimo')) duration /= 4
   if (has('marcato')) duration *= 0.75
   if (has('portato')) duration *= 0.75
-  if (has('fermata')) duration *= 1.5
   if (has('breath')) duration -= 2 * timing.thirtySecond
   if (has('caesura')) duration /= 2
   const main: NoteSound = {
@@ -86,6 +86,23 @@ export function markedSounds(
     velocity: sound.velocity * stressOf(marks),
   }
 
+  const leaning = marks.grace?.every((g) => g.appoggiatura) && timing.written
+  if (marks.grace && marks.grace.length > 0 && leaning) {
+    const taken = timing.written.seconds * (timing.written.dotted ? 2 / 3 : 1 / 2)
+    const each = taken / marks.grace.length
+    const leans = marks.grace.map((g, i): NoteSound => ({
+      ...main,
+      midi: g.midi,
+      at: main.at + each * i,
+      duration: each,
+    }))
+    const resolved = {
+      ...main,
+      at: main.at + taken,
+      duration: Math.max(SHORTEST, main.duration - taken),
+    }
+    return [...leans, ...ornamented(resolved, marks.ornament, timing)]
+  }
   const grace = (marks.grace ?? []).map((g, i, all): NoteSound => ({
     ...main,
     midi: g.midi,
