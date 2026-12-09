@@ -9,6 +9,7 @@ time: C
 time-change: 91 6/8, 107 4/4
 repeat: 63 70, 90 106
 ending: 69-70 1, 71-72 2
+no-page-numbers
 systems: 1 7 13 21 27 | 32 35 38 41 44 | 48 52 58 62 | 67 71 76 82 86 91 | 95 99 104 109 114 | 119 124 128 132 136
 hide-empty-staves
 no-courtesy-times
