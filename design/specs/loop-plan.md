@@ -49,8 +49,18 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] The tempo mark and the section label ("Verse") dragged freely.
 - [ ] Every other printed thing dragged freely: the title block, rehearsal marks, chord symbols, lyrics lines, the
   pedal, octave lines, slurs' ends.
-- [ ] Flat's newest release notes read (flat.io changelog and help center, 2025–2026); each feature and menu change the
-  app lacks queued here and built.
+- [x] Flat's newest release notes read (flat.io/changelog, Mar–Dec 2026; help.flat.io); what the app lacks queued below.
+- [ ] Flat, Dec 7: keys that open the palette's sections (⌃3 articulations, ⌃4 ornaments, ⌃5 dynamics), one per section.
+- [ ] Flat, Nov 23: Stem up and Stem down in the toolbar's pitch group (beside Flip, K).
+- [ ] Flat, Nov 3: tempo words Grave to Prestissimo on tempo marks, a Tempo section of the palette.
+- [ ] Flat, Nov 3: ties into each 1st and 2nd ending.
+- [ ] Flat, Nov 13: a downward arpeggio beside the arpeggio.
+- [ ] Flat, Oct 22: the dynamics sf, fz, sffz, rf, sfp, sfpp.
+- [ ] Flat, Nov 13: Audio › Playback: repeats after D.C./D.S. on or off; A4 tuning (440 by default).
+- [ ] Flat, Oct 26: the metronome's click in an audio export.
+- [ ] Flat, Dec 1: Shift+F10 opens the score's right-click menu at the caret.
+- [ ] Flat, Dec 2: the panels from a left rail with Search at its foot; the title as the File menu (checked against ours).
+- [ ] Flat, Nov 13: a transposing part read at concert pitch or as written on import.
 - [x] Marks (dynamics, text, tempo changes, fermatas, hairpins…) dragged freely, Shift+drag re-attaches.
 - [ ] Articulations and ornaments on the note dragged freely too (Verovio's `artic` and `trill` offsets)
 - [ ] (was) Every text, annotation, dynamic and ornament dragged freely on the page, in both axes, as MuseScore's (drag any
