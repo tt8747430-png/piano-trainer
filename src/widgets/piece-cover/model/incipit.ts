@@ -7,19 +7,7 @@ import { clefIn, notate, openingOf, type Score } from '@/shared/lib/notation'
 export const INCIPIT_BARS = 2
 
 export function incipitScore(piece: Piece, bars: number = INCIPIT_BARS): Score {
-  const score = notate(
-    openingOf(
-      arrangePiece(piece, { ...ownChoice(piece), tune: true }, BUILT_IN_PATTERNS),
-      bars + 1,
-    ),
-  )
-  const staff = score.staves[0]
-  return {
-    ...score,
-    plain: true,
-    staves: staff ? [staff] : score.staves,
-    measures: score.measures.slice(0, bars).map(({ tempo: _, ...measure }) => measure),
-  }
+  return { ...openingScore(piece, bars), plain: true }
 }
 
 export function openingScore(piece: Piece, bars: number): Score {
