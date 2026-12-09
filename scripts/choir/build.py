@@ -335,10 +335,15 @@ def enter_notes(score, kind, spec, lyric_srcs):
             # the octave the split will move the file's voice by (one written an octave up): the entered notes,
             # at the pitch they sound, are written where the move brings them back (song 28's basses)
             shifts[block['voice']] = p['shift']
+    tokens = {}
+    for block in spec['notes']:
+        tokens.setdefault(block['voice'], []).extend(block['verses'].get(1, []))
     for block in spec['notes']:
         part, staff, voice = places[block['voice']]
+        i = ORDER[kind].index(block['voice'])
+        mate = tokens.get(ORDER[kind][i ^ 1]) if spec.get('unison_stems') else None
         sheet.notes_xml(score, part, staff, voice, block, sheet.has_staves(score, part), spec.get('count_pickup'),
-                        octave=-shifts.get(block['voice'], 0), by_beat=spec.get('beat_beams', False))
+                        octave=-shifts.get(block['voice'], 0), by_beat=spec.get('beat_beams', False), mate=mate)
 
 
 def history_sources(song_dir, root):

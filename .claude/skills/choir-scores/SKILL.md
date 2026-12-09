@@ -5,9 +5,12 @@ description: Use in piano-trainer for any work on the choir's songs in piano-dat
 
 # Making the choir's scores
 
-Each song becomes one MuseScore file that prints like the choir's sheet (its two staves, its lines and pages, its
-words and marks) in the house look, holds a part per voice that a singer can learn from, and plays on piano. The
-owner judges it by opening it in MuseScore Studio beside the printed sheet: every bar, every word, every part.
+Each song becomes one MuseScore file that prints exactly as the choir's sheet (owner, 2026-12-09: "is should be
+exactly like the pdf score and fix all other instructions that tell you something else"): its staves, line by line
+(two, or three where a solo takes a staff), its lines and pages, its notes, stems (one head with both stems where the
+sheet prints both), words, slants, marks, texts, bar numbers and voice names, with no deviation. It holds a part per
+voice that a singer can learn from, and plays on piano. The owner judges it by opening it in MuseScore Studio beside
+the printed sheet: every bar, every word, every part.
 
 Read before the first song of a session, in full: this file, [the owner's words](references/owner-words.md),
 [SATB practice](references/satb-practice.md), and the songs' `MATCHING.md` (the order of the work and every mistake
@@ -52,8 +55,10 @@ made so far). Writing a song from a PDF or image: also [from the sheet](referenc
   fit; a part sings the words of the voice it moves with, a word whole from one voice.
 - **Slurs as printed**: a voice's own held syllables are slurred; any other slur comes from the sheet (`slur:`);
   none is guessed.
-- **One look for all**: change the template (`template/house.mss`, `spec.read`'s defaults) or the builder, never one
-  song's file by hand.
+- **The builder, never a hand edit**: what the sheet prints is reached through the song's `match.txt` and the
+  builder, never one song's file edited by hand. The template (`template/house.mss`, `spec.read`'s defaults) is only
+  where a song starts; wherever its sheet prints otherwise (sizes, fonts, slants, staves, stems, numbers, what the
+  template hides), the sheet wins, and what the builder cannot yet print is built as a key, never left out.
 - **Each song on its own** (owner, 2026-12-03: "each song is built independently not depending on others"; "when
   building one song it doesnt rebuilt other automatically"): a rule the builder gains for one song is a key in that
   song's `match.txt`, off for every other song, so no other song's output changes; only the song in hand is built

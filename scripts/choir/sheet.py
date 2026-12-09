@@ -418,9 +418,19 @@ def pitch_xml(el, name, at=None):
     el.insert(len(el) if at is None else at, p)
 
 
-def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=False, octave=0, by_beat=False):
+def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=False, octave=0, by_beat=False,
+              mate=None):
     """Writes a voice's notes, as entered from the sheet, into its bars, in place of what the voice had there
-    (`octave`: octaves added to each, where the file writes the voice away from its sounding pitch)."""
+    (`octave`: octaves added to each, where the file writes the voice away from its sounding pitch; `mate`: the
+    staff-mate's note tokens, with `unison-stems`, so a `u:` prints as the mate's pitch on one head with both
+    stems)."""
+    shared = {}
+    for bar, notes in note_tokens(mate or []):
+        t = Fraction(0)
+        for nd in notes:
+            if nd['pitch'] is not None:
+                shared[(bar, t)] = (nd['pitch'], duration(nd))
+            t += duration(nd)
     part = score.findall('part')[part_index]
     measures = part.findall('measure')
     nums = numbered(measures, count_pickup)
@@ -454,8 +464,15 @@ def notes_xml(score, part_index, staff, voice, block, multi_staff, count_pickup=
             # just removed already brought it there: song 28, bar 14)
             bk = ET.SubElement(m, 'backup')
             ET.SubElement(bk, 'duration').text = str(int(t * div))
+        at = Fraction(0)
         for nd, beam in zip(notes, groups):
             el = ET.SubElement(m, 'note')
+            if nd.get('unison') and shared.get((bar, at), (None, None))[1] == duration(nd):
+                # `unison-stems`: the shared note in this voice too, drawn on the mate's head with its own stem, as
+                # the sheet prints both stems; it takes no syllable (the words are the mate's)
+                nd = dict(nd, pitch=shared[(bar, at)][0], unison=False)
+                el.set('unison-shown', 'yes')
+            at += duration(nd)
             if nd['pitch'] is None:
                 ET.SubElement(el, 'rest')
                 if nd.get('unison') or nd.get('hidden'):
@@ -653,6 +670,8 @@ def lyrics_xml(score, part_index, staff, voice, block, count_pickup=False, clear
             if (el.findtext('staff') or '1') != staff or (el.findtext('voice') or '1') != voice:
                 continue
             if el.find('chord') is not None or el.find('grace') is not None or el.find('rest') is not None:
+                continue
+            if el.get('unison-shown'):
                 continue
             if el.find("tie[@type='stop']") is not None and el.find("tie[@type='start']") is None:
                 notes.append(Tied(el))

@@ -1,6 +1,7 @@
 """A song's `match.txt`: what its printed sheet has that its files lack, written from the song's PDF and its page in
-the choir's book. Every line is optional: the house template gives the rest (the title from the folder's name, no
-voice names before the staves, the tempo set but not printed, template/house.mss for the look).
+the choir's book. Every line is optional: the house template is where a song starts (the title from the folder's
+name, no voice names before the staves, the tempo set but not printed, template/house.mss), and every line here
+makes the song print exactly as its sheet wherever the sheet differs from it.
 
     title: 4 Ce poate fi mai minunat?  the title as printed, where it is not the folder's name (its punctuation)
     composer: Valer Bogdan             the name printed at the right, under the title
@@ -19,7 +20,7 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     key: F                             the key (a major key's tonic, or a minor's with m: Dm), for a song written in
                                        from its sheet alone (every voice in [Voice notes])
     time: 6/8                          its time signature, likewise (C common time, C| cut time, as printed)
-    spatium: 1.4                       staff space in mm, only where the house size cannot keep the sheet's pages
+    spatium: 1.4                       staff space in mm, where the sheet's staff or its pages need another size
     systems: 1 5 9 13 16 | 20 22 25    first bar of each line; | starts a new page (0: a pickup the sheet leaves
                                        unnumbered, written in as `@0`)
     hide-empty-staves                  a staff with nothing to sing in a line is left out, as printed (`: all` in the
@@ -31,7 +32,7 @@ voice names before the staves, the tempo set but not printed, template/house.mss
                                        T1/T2`: the short name the later lines print, men's 25)
     verse-labels: 1 S+A, 2 T+B         a verse's label printed in bold italics before its first syllable, as the
                                        sheet names who sings it (the syllable stays under its note)
-    lyrics-size: 10                    the words' size in points, only where the house size does not fit
+    lyrics-size: 10                    the words' size in points, where the sheet's differ or its lines need it
     line-hyphens                       a hyphen before a word's syllable that starts a line, where the sheet prints
                                        one (a MuseScore 4.5 print: men's 36)
     no-courtesy-times                  no time signature at a line's end before a change at the next line's start,
@@ -55,6 +56,8 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     words-by-time                      a part whose notes each fall on another voice's note takes that voice's words
                                        by moment, not in order; a note that spans the rest of a word sings it
                                        ("de-a", men's "Îngeri mii", bar 3)
+    unison-stems                       a `u:` prints as the staff-mate's note on one head with both stems, as the
+                                       sheet prints a shared note (owner, 2026-12-09); it takes no syllable
     verse-slurs                        a slur both voices of a staff share, under which the staff-mate's own words
                                        sing on in some verse, holds only the verses that hold: the part takes the
                                        mate's words there (song 1, bar 79: the basses' "ne-în", verse 2 "ne___")
@@ -87,6 +90,12 @@ voice names before the staves, the tempo set but not printed, template/house.mss
     solo: Duet 1, Duet 2               voices on a staff of their own above the choir (a duet or a solo), their
                                        notes in `[Duet 1 notes]` blocks (as the choir's), the staff hidden in the
                                        lines where they rest, a part for each
+    split-staff: 64-79                 the upper staff printed as two in those bars (song 17's solos): the upper voice
+                                       on a staff of its own above, its words under it, the lower voice alone on the
+                                       staff below; the added staff hidden in the other lines and blank in their bars.
+                                       Texts at those bars: `above` over the added staff, `middle` over the staff below.
+                                       The lower voice's stems point down there, as a second voice's; `64-79 up
+                                       72-74,76-78`: its halves and longer point up in those bars, as printed
     solo-clef: 1 G8, 105 G             the solo staff's clef from those bars (G8: treble with the 8 below, a man's
                                        voice; G: treble; F: bass), where the sheet changes it (song 82); by default G
     drop-part: 1                       a part of the choir's file the sheet does not print (an accompaniment), left out
@@ -363,7 +372,7 @@ def read(song_dir):
             spec['beams'] = True
         elif key == 'beat-beams':
             spec['beat_beams'] = True
-        elif key in ('slurs-as-musescore', 'melisma-through', 'words-by-time', 'verse-slurs'):
+        elif key in ('slurs-as-musescore', 'melisma-through', 'words-by-time', 'verse-slurs', 'unison-stems'):
             spec[key.replace('-', '_')] = True
         elif key == 'wordless':
             names = [w for w in value.replace(',', ' ').split() if not w[0].isdigit()]
@@ -407,6 +416,15 @@ def read(song_dir):
             spec['texts'].append(dict(bar=int(bar), at=Fraction(at) if at else Fraction(0), place=place,
                                       bold='bold' in flags, italic='italic' in flags,
                                       text=' '.join(words[2 + len(flags):])))
+        elif key == 'split-staff':
+            words = value.split()
+            first, _, last = words[0].partition('-')
+            spec['split_staff'] = (int(first), int(last))
+            if len(words) > 2 and words[1] == 'up':
+                spec['split_up'] = set()
+                for r in words[2].split(','):
+                    a, _, b = r.partition('-')
+                    spec['split_up'] |= set(range(int(a), int(b or a) + 1))
         elif key == 'drop-text':
             spec.setdefault('texts_dropped', set()).add(value.strip())
         elif key == 'text-above':

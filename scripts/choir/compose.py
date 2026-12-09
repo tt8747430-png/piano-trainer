@@ -315,6 +315,8 @@ def compose(s, dst, imported):
     parts.apply(files, spec)
     if spec.get('solo'):
         files[mname] = solo_on_top(files[mname], spec)
+    if spec.get('split_staff'):
+        files[mname] = split_staff(files[mname], spec)
 
     # `slurs-as-musescore`: slurs across barlines in MuseScore's own measures and fraction, in the score and every part.
     for n in [n for n in files if n.endswith('.mscx') and spec.get('slurs_as_musescore')]:
@@ -372,6 +374,114 @@ def solo_on_top(data, spec):
                 if h is None:
                     h = ET.SubElement(d, 'hideWhenEmpty')
                 h.text = '2'
+    return xml_bytes(root)
+
+
+def split_staff(data, spec):
+    """`split-staff`: the upper staff printed as two in some bars (song 17, bars 64-79: a soloist's staff above the
+    accompaniment). Done on the main score alone, after the parts are made from it, so each part keeps its voice
+    whole. A staff is added above: in those bars it takes the upper voice (its words set under it), elsewhere a
+    blank bar, and it is hidden in the lines where it is blank; the staff below keeps the lower voice there, alone."""
+    first, last = spec['split_staff']
+    root = ET.fromstring(data)
+    score = root.find('Score')
+    old_part = score.findall('Part')[0]
+    old_top = score.findall('Staff')[0]
+    nums = engrave.bar_numbers(old_top.findall('Measure'), spec.get('count_pickup'))
+    part = copy.deepcopy(old_part)
+    part.set('id', str(max(int(p.get('id')) for p in score.findall('Part')) + 1))
+    for e in list(part.iter()):
+        for x in e.findall('eid'):
+            e.remove(x)
+    for el in part.iter('trackName'):
+        el.text = 'Soprano'
+    sdef, odef = part.find('Staff'), old_part.find('Staff')
+    br = odef.find('bracket')
+    if br is not None:
+        # the bracket now starts at the added staff and spans one staff more
+        odef.remove(br)
+        nb = sdef.find('bracket')
+        nb.set('span', str(int(br.get('span')) + 1))
+    hide = sdef.find('hideWhenEmpty')
+    if hide is None:
+        hide = ET.SubElement(sdef, 'hideWhenEmpty')
+    hide.text = '1'
+    for p in score.findall('Part'):
+        for d in p.findall('Staff'):
+            h = d.find('hideWhenEmpty')
+            if h is None:
+                h = ET.SubElement(d, 'hideWhenEmpty')
+            h.text = '2'  # the choir's staves stay in every line
+    score.insert(list(score).index(old_part), part)
+    new_top = ET.Element('Staff')
+    score.insert(list(score).index(old_top), new_top)
+    sig = '4/4'
+    for m, n in zip(old_top.findall('Measure'), nums):
+        nm = ET.SubElement(new_top, 'Measure')
+        for k, v in m.attrib.items():
+            nm.set(k, v)
+        voices = m.findall('voice')
+        heads = []
+        for el in voices[0]:
+            if el.tag in ('Chord', 'Rest', 'Tuplet', 'location', 'Spanner', 'Beam'):
+                break
+            if el.tag in ('KeySig', 'TimeSig', 'Clef'):
+                c = copy.deepcopy(el)
+                for x in c.findall('eid'):
+                    c.remove(x)
+                heads.append(c)
+            if el.tag == 'TimeSig':
+                sig = f"{el.findtext('sigN')}/{el.findtext('sigD')}"
+        if first <= n <= last:
+            upper = voices[0]
+            m.remove(upper)
+            nm.append(upper)
+            for ly in upper.iter('Lyrics'):
+                for pl in ly.findall('placement'):
+                    ly.remove(pl)  # the upper voice's words under its own staff, as printed
+            if len(voices) > 1:
+                lower = voices[1]
+            else:
+                lower = ET.Element('voice')
+                r = ET.SubElement(lower, 'Rest')
+                ET.SubElement(r, 'visible').text = '0'
+                ET.SubElement(r, 'durationType').text = 'measure'
+                ET.SubElement(r, 'duration').text = m.get('len') or sig
+                m.insert(list(m).index(m.find('voice')) if m.find('voice') is not None else len(m), lower)
+            # the staff's key, time and clef, and the texts that stay over it, go to the lower voice, now its first;
+            # the added staff takes copies of the signs
+            stay = [el for el in upper if el.tag in ('KeySig', 'TimeSig', 'Clef') or el.get('split-keep')]
+            for k, el in enumerate(stay):
+                upper.remove(el)
+                lower.insert(k, el)
+                el.attrib.pop('split-keep', None)
+            for k, h in enumerate(heads):
+                upper.insert(k, h)
+            up = spec.get('split_up', set())
+            for ch in lower.findall('Chord'):
+                long = ch.findtext('durationType') in ('half', 'whole', 'breve')
+                sd = ET.Element('StemDirection')
+                sd.text = 'up' if long and n in up else 'down'
+                dt = ch.find('durationType')
+                ch.insert(list(ch).index(dt) + 1, sd)
+        else:
+            v = ET.SubElement(nm, 'voice')
+            for h in heads:
+                v.append(h)
+            r = ET.SubElement(v, 'Rest')
+            ET.SubElement(r, 'visible').text = '0'  # blank, as printed (song 17's bar 80)
+            ET.SubElement(r, 'durationType').text = 'measure'
+            ET.SubElement(r, 'duration').text = m.get('len') or sig
+    for el in old_top.iter():
+        el.attrib.pop('split-keep', None)
+    system_marks_to(old_top, new_top)
+    for i, s in enumerate(score.findall('Staff')):
+        s.set('id', str(i + 1))
+    i = 0
+    for p in score.findall('Part'):
+        for s in p.findall('Staff'):
+            i += 1
+            s.set('id', str(i))
     return xml_bytes(root)
 
 

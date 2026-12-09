@@ -27,7 +27,12 @@ A song with only its PDF (song 3) is written in whole: every voice in `[Voice no
 from its `ruler` names the heads at one note; the lengths, ties, slurs and the key's flats are read from the sheet
 enlarged. Where the sheet prints one head for both voices of a staff, the lower writes `u:`.
 
-## The house template (not the scans' sizes)
+## The template, and the sheet over it
+
+Every song prints exactly as its sheet (owner, 2026-12-09: "is should be exactly like the pdf score and fix all
+other instructions that tell you something else"): the template below is only where a song starts, and wherever the
+sheet prints otherwise, its `match.txt` says so and the builder prints it. Entries below that kept a song apart from
+its sheet ("not kept", "left out", "set upright") are faults to fix on the song's next pass.
 
 Set once in `template/house.mss`, from engraving practice, and given to every score and each of its parts: a 6 mm
 staff, words in Arial 11 pt, 15 mm margins on A4, title 20 pt, credits 10 pt, a bar number at each line's start. The
@@ -121,9 +126,8 @@ by hand.
   step at the line's ends when the scan tilts (song 17: bars 53-55, 80-83). Read each head against the staff lines
   drawn in the crop itself, check it with `heads` (which measures each staff), and check the chord it makes.
 - **Words under the wrong voice where the sheet changes who leads.** Song 17 prints its first lines under the altos
-  (the sopranos' pickup "Îmi ri-dic" above), and its solos (bars 64-79) with the soloist's words above and the
-  accompaniment's below: the words go under the voice whose rhythm they fit, and a second voice's words above the
-  staff (`[Soprano above]`) so they never collide.
+  (the sopranos' pickup "Îmi ri-dic" above): the words go under the voice whose rhythm they fit, and a second voice's
+  words above the staff (`[Soprano above]`) so they never collide.
 - **A voice drafted, not read.** Song 19's basses (in no file) were read from the sheet to bar 97 and drafted from
   the harmony after: bars 102-121 came out a third off, and bars 122-141, where the men double the women an octave
   below, an octave low. Every bar of a voice is read from the sheet (`heads`, a gridded crop), never drafted.
@@ -1027,3 +1031,24 @@ by hand.
   "bit!", losing the "De" the sheet sings on the bar's last beat; never jump with `@N` past a struck note.
 - **Bar numbers and footer in the sheet's font.** Song 16's MuseScore export prints them small, upright, in Arial;
   the house's are serif and italic: `bar-number-style: 7 upright` and `numbers-font: Arial`.
+- **A solo printed on a staff of its own, kept on two.** Song 17 prints bars 64-79 on three staves: the sopranos
+  alone on a staff above, the altos on the treble staff below them (the solo alto from bar 72), the men under; the
+  first pass kept two staves and set the soloist's words above. `split-staff: 64-79` moves the staff's upper voice to
+  a staff of its own for those bars (hidden elsewhere), its texts with it (`text: … above`, the lower staff's `middle`),
+  and turns the lower voice's stems down, `up 72-74,76-78` where the sheet turns them up. Count the staves of every
+  line against the sheet.
+- **One head printed with both stems, drawn with one.** Song 17 prints a unison as one head with a stem up and a stem
+  down (bar 14 and on); `u:` hid the lower voice. `unison-stems` writes the lower voice's note at the upper's pitch
+  where they share a moment and a length, so MuseScore draws the one head with both stems, its words left to the
+  upper voice.
+- **Bass ties read as repeated notes, and two bars a step off.** Song 17, bars 46-54: the basses' halves are tied
+  into the eighths after them (an arc between two heads of one pitch, no syllable under the second), and bars 52 and
+  54 run E3 D3 C3 B2 and E3 D3 B2 C3. Each arc is read against its two heads, each head on a 300 dpi crop.
+- **The men's words in the solo left out.** Song 17, bars 72-79: the tenors and basses sing "Eu sunt Dom-nul ca-re
+  pu-ru-rea ve-ghez" under the alto solo, printed under the bass staff; they had no words. Read every staff's words
+  in every line, the accompaniment's too.
+- **Italics by the bar.** Song 17's soloists' words are italic in bars 64-71 and 73-75 and upright from 72 and 76:
+  a voice's words are split into blocks where the sheet's slant changes (`[Soprano above italic]`, `[Soprano above]`).
+- **Two notes a first pass passed.** Song 17: the sopranos' last eighth of bar 64 is A4, and the altos hold E4 a
+  dotted half in bar 75 then rest.
+

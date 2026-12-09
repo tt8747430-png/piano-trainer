@@ -29,6 +29,11 @@ Verbatim, in order (session of 2026-11-24 to 26). The latest words win where two
 - "make a the songs the same as the original pdfs i meant and continue" (2026-12-02): every song as its own sheet
   prints it, bar numbers and voice names included (`bar-numbers`, `show-names`). An earlier "make the songs the
   same" was taken for one house look across songs, which removed them; that was wrong and was undone.
+- "you should also check the note legs that sing two voices like should have leg up and leg down both and not only
+  the leg up"; "all songs should be revisited and fixed all errors. all should be the same as in the sheets and no
+  deviacion"; "and all songs should be build separatelly so that one song changes doesnt affect other songs"; "is
+  should be exactly like the pdf score and fix all other instructions that tell you something else" (2026-12-09):
+  these win over the house template's words above; the template is only where a song starts.
 
 ## How the work runs
 

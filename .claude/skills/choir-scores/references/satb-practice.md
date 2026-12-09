@@ -41,12 +41,18 @@ handbook on parts and voices), as the builder applies it. A song's own sheet dec
   instrument's id, its staff linked to the score's staff, and its voice map as MuseScore reads it (see
   `MATCHING.md`). Check by letting MuseScore open and save the file.
 
-## The page (the house template, `template/house.mss`)
+## The page: the sheet's, the template only where a song starts
 
-- A4, 15 mm margins, a 6 mm staff (spatium 1.5 mm), words in Arial 11 pt, title 20 pt with the song's number in
-  bold, composer at the right and words' author at the left in 10 pt, a bar number at each line's start, the systems
-  spread down the page. The sheet's line and page breaks are kept (`systems:`); a song whose sheet cannot keep its
-  pages at the house size gets a smaller `spatium:` in `match.txt`, never a smaller word size first.
-- No voice names before the staves and no printed tempo unless the sheet prints them (`show-names`, `show-tempo`);
-  common time as `C` where the sheet prints it (`time: C`).
+The song's sheet decides everything on the page (owner, 2026-12-09: "is should be exactly like the pdf score"); this
+section and the closed score above describe where a song starts, and the sheet wins wherever it differs.
+
+- The template (`template/house.mss`): A4, 15 mm margins, a 6 mm staff (spatium 1.5 mm), words in Arial 11 pt, title
+  20 pt with the song's number in bold, composer at the right and words' author at the left in 10 pt, a bar number at
+  each line's start. Where the sheet prints other sizes, fonts or slants, `match.txt` sets them (`spatium:`,
+  `lyrics-size:`, `bar-number-style:`, `numbers-font:`, italics by block).
+- The sheet's line and page breaks and its page count are kept (`systems:`), and its staves line by line: three
+  where a solo takes a staff of its own (`split-staff:`, `solo:`), a staff left out where the sheet leaves it out
+  (`hide-empty-staves`).
+- Voice names, tempo, bar numbers and the time's sign as the sheet prints them (`show-names`, `show-tempo`,
+  `bar-numbers`, `time: C`).
 - Every instrument plays piano.

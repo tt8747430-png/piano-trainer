@@ -54,10 +54,11 @@ def values(spec=None):
     if spec.get('multirests'):
         v['createMultiMeasureRests'] = '1'
         v['minEmptyMeasures'] = str(spec['multirests'])
-    if spec.get('hide_empty') or spec.get('solo'):
+    if spec.get('hide_empty') or spec.get('solo') or spec.get('split_staff'):
         v['hideEmptyStaves'] = '1'
-        # a solo staff is hidden in the first line too, where it rests (song 43)
-        v['dontHideStavesInFirstSystem'] = '0' if spec.get('solo') or spec.get('hide_empty') == 'all' else '1'
+        # a solo staff (or an upper staff split in two) is hidden in the first line too, where it rests (song 43)
+        v['dontHideStavesInFirstSystem'] = '0' if spec.get('solo') or spec.get('split_staff') or \
+            spec.get('hide_empty') == 'all' else '1'
     return v
 
 

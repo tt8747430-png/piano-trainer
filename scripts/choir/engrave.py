@@ -338,7 +338,10 @@ def layout_mscx(score, spec):
             m = parts[0]
         v = m.find('voice')
         st = ET.Element('StaffText')
-        ET.SubElement(st, 'placement').text = {'solo': 'above', 'lower': 'above', 'lower-below': 'below'}.get(t['place'], t['place'])
+        ET.SubElement(st, 'placement').text = {'solo': 'above', 'lower': 'above', 'lower-below': 'below',
+                                               'middle': 'above'}.get(t['place'], t['place'])
+        if t['place'] == 'middle':
+            st.set('split-keep', '1')  # stays over the upper staff's lower voice when it is split (compose.split_staff)
         tx = ET.SubElement(st, 'text')
         inner = tx
         for flag, tag in ((t['bold'], 'b'), (t['italic'], 'i')):
