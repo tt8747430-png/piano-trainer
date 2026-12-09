@@ -561,8 +561,12 @@ export const editor: LocaleResources['editor'] = {
   crossUp: 'На верхний нотоносец',
   flip: 'Перевернуть',
   crossDown: 'На нижний нотоносец',
-  joinBeams: 'Соединить рёбра',
-  noBeam: 'Без ребра',
+  beams: {
+    join: 'Соединить рёбра',
+    break: 'Без ребра',
+    start: 'Начать ребро',
+    secondary: 'Разорвать второе ребро',
+  },
   regroup: 'Перегруппировать ритм',
   swing: {
     light: 'Лёгкий свинг',

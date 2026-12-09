@@ -162,6 +162,13 @@ function readGrace(text: string): GraceNote[] | null {
   return notes.every((n) => n !== null) ? notes : null
 }
 
+const BEAM_WORDS = {
+  join: 'beam',
+  break: 'nobeam',
+  start: 'beamstart',
+  secondary: 'beamsec',
+} as const
+
 export function readMarks(text: string): NoteMarks | null {
   const words = text.split(',').map((word) => word.trim())
   if (words.some((word) => word === '')) return null
@@ -225,6 +232,8 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'qtrv') read = once('quarter', -1)
     else if (word === 'beam') read = once('beam', 'join')
     else if (word === 'nobeam') read = once('beam', 'break')
+    else if (word === 'beamstart') read = once('beam', 'start')
+    else if (word === 'beamsec') read = once('beam', 'secondary')
     else if (word.startsWith(HEAD)) {
       const head = NOTEHEADS.find((each) => each === word.slice(HEAD.length))
       read = head !== undefined && once('head', head)
@@ -257,7 +266,7 @@ export function writeMarks(marks: NoteMarks): string {
       (marks.slurStart === 'above' ? '(^' : marks.slurStart === 'below' ? '(v' : '('),
     marks.slurEnd && ')',
     marks.stem && (marks.stem === 'up' ? 'stem^' : 'stemv'),
-    marks.beam && (marks.beam === 'join' ? 'beam' : 'nobeam'),
+    marks.beam && BEAM_WORDS[marks.beam],
     marks.head && `${HEAD}${marks.head}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
     marks.cue && 'cue',

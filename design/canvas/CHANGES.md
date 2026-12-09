@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · BEAMS4 · Pitch and representation gains Start beam (|♫) and Start secondary beam (♬) after No beam, as Sibelius's keypad (F9) beam group · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
@@ -24,6 +23,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · BEAMS4 · Pitch and representation gains Start beam (|♫) and Start secondary beam (♬) after No beam, as Sibelius's keypad (F9) beam group · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1046
 
 - 2026-12-09 · DYNPOP · Dynamics gains Type a dynamic (f…, ⇧D) first, a field at the note where p, mf, sfz or fp is typed, as Dorico's dynamics popover · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1045
 

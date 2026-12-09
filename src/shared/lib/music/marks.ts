@@ -269,7 +269,8 @@ export type SlurStart = true | CurveSide
 export type CurveSide = 'above' | 'below'
 export type StemSide = 'up' | 'down'
 
-export type BeamMark = 'join' | 'break'
+export const BEAM_MARKS = ['join', 'break', 'start', 'secondary'] as const
+export type BeamMark = (typeof BEAM_MARKS)[number]
 
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]

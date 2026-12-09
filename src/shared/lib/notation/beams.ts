@@ -99,8 +99,20 @@ export function beamPlan(
       return merged
     }, [])
   const order = (a: readonly number[], b: readonly number[]) => (a[0] ?? 0) - (b[0] ?? 0)
+  const started = (run: readonly number[]): number[][] =>
+    run.reduce<number[][]>((parts, index, at) => {
+      const event = events[index]
+      const starts = at > 0 && event?.kind === 'notes' && event.marks?.beam === 'start'
+      const last = parts.at(-1)
+      if (!last || starts) parts.push([index])
+      else last.push(index)
+      return parts
+    }, [])
   return {
-    beams: [...beams, ...tupletBeams].filter((beam) => beam.length > 1).sort(order),
+    beams: [...beams, ...tupletBeams]
+      .flatMap(started)
+      .filter((beam) => beam.length > 1)
+      .sort(order),
     tuplets,
   }
 }

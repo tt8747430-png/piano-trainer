@@ -755,6 +755,16 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Start beam and Start secondary beam (small) (built 2026-12-09)
+
+**Research.** Sibelius's keypad, beam group (F9): Start beam ("Breaks the beam from the previous note"), Middle of beam,
+No beam, Start secondary beam ("Joins to the previous note with just a single (primary) beam")
+(`sibelius/piano-trainer-comparison/PIANO_TRAINER_VS_SIBELIUS.md`, keypad rows 102–107).
+
+**Built.** Pitch and representation's beam keys run Join beams, No beam, Start beam, Start secondary beam (canvas
+v1046), each a toggle on the chosen notes, saved with the song (`beamstart`, `beamsec`). Start beam begins a new beam
+at the note; Start secondary beam keeps the primary beam and breaks the ones under it before the note (MEI `breaksec`).
+
 #### Type a dynamic, the dynamics popover (small) (built 2026-12-09)
 
 **Research.** Dorico's popovers (`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` §3, "Popovers

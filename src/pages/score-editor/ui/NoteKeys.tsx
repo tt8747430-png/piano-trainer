@@ -41,10 +41,12 @@ import {
   type GraceKind,
 } from '@/features/score-editor'
 import {
+  BEAM_MARKS,
   isCompound,
   NOTEHEADS,
   QUARTER_ACCIDENTALS,
   type Accidental,
+  type BeamMark,
   type Notehead,
   type QuarterAccidental,
 } from '@/shared/lib/music'
@@ -690,18 +692,19 @@ function BeamKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const chosen = useEditorState((state) => spellNotes(state).length > 0)
-  const joined = useEditorState((state) => beamedAs(state, 'join'))
-  const broken = useEditorState((state) => beamedAs(state, 'break'))
-  return (['join', 'break'] as const).map((beam) => (
+  const marked = useEditorState(
+    useShallow((state) => BEAM_MARKS.map((beam) => beamedAs(state, beam))),
+  )
+  return BEAM_MARKS.map((beam, at) => (
     <PaletteKey
       key={beam}
-      label={t(beam === 'join' ? 'joinBeams' : 'noBeam')}
+      label={t(`beams.${beam}`)}
       disabled={!chosen}
       reason={t('reason.chooseNote')}
-      pressed={beam === 'join' ? joined : broken}
+      pressed={marked[at] ?? false}
       onClick={() => actions.dispatch({ type: 'beam', beam })}
     >
-      <BeamIcon joined={beam === 'join'} />
+      <BeamIcon beam={beam} />
     </PaletteKey>
   ))
 }
@@ -934,7 +937,23 @@ function TransformKeys() {
   )
 }
 
-function BeamIcon({ joined }: { joined: boolean }) {
+function BeamIcon({ beam }: { beam: BeamMark }) {
+  if (beam === 'start' || beam === 'secondary')
+    return (
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
+        <Head cx={7.5} cy={18} />
+        <rect x="10.6" y="4" width="1.4" height="14" />
+        <Head cx={17} cy={18} />
+        <rect x="20.1" y="4" width="1.4" height="14" />
+        <path d="M10.6 4h10.9v3H10.6z" />
+        {beam === 'secondary' ? (
+          <path d="M10.6 9h4v2.6h-4zM17.5 9h4v2.6h-4z" />
+        ) : (
+          <rect x="2" y="3" width="1.6" height="18" />
+        )}
+      </svg>
+    )
+  const joined = beam === 'join'
   return (
     <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
       <Head cx={joined ? 5.5 : 9} cy={18} />

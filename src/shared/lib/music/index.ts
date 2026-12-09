@@ -375,6 +375,7 @@ export {
   JAZZ_MARKS,
   type JazzMark,
   type Fermata,
+  BEAM_MARKS,
   type BeamMark,
   type StemSide,
   type OctaveLine,

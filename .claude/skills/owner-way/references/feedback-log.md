@@ -205,6 +205,9 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Beam keys (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Start beam and Start
+  secondary beam join Join beams and No beam, as Sibelius's keypad.
+
 - **Type a dynamic (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Dynamics opens
   with Type a dynamic (⇧D), a field at the note, as Dorico's dynamics popover.
 

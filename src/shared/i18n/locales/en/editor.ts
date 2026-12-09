@@ -555,8 +555,12 @@ export const editor = {
   crossUp: 'Cross to upper staff',
   flip: 'Flip',
   crossDown: 'Cross to lower staff',
-  joinBeams: 'Join beams',
-  noBeam: 'No beam',
+  beams: {
+    join: 'Join beams',
+    break: 'No beam',
+    start: 'Start beam',
+    secondary: 'Start secondary beam',
+  },
   regroup: 'Regroup rhythms',
   swing: {
     light: 'Light swing',

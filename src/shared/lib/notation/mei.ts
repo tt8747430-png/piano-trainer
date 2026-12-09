@@ -503,7 +503,15 @@ class Writer {
       .map((event, index) => {
         const pair = paired.get(index) ?? paired.get(index - 1)
         const as = pair ? { ...event, duration: pair.duration } : event
-        const written = this.event(as, staff, layer, stem, controls)
+        const next = events[index + 1]
+        const splits =
+          next?.kind === 'notes' &&
+          next.marks?.beam === 'secondary' &&
+          beams.some((beam) => beam.includes(index) && beam.includes(index + 1))
+        const own = this.event(as, staff, layer, stem, controls)
+        const written = splits
+          ? own.replace(/<(chord|note)(?![^>]*grace=)\s/, '<$1 breaksec="1" ')
+          : own
         const tuplet = event.duration.tuplet
         return [
           opens(tuplets, index) && tuplet
