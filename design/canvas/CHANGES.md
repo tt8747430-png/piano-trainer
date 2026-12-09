@@ -17,6 +17,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · RINGROOM · a popover's and drawer's choice rows (SELROW, the speed and semitone steppers) end 8 in from the card, not 4, so the last control's focus ring (5 past it) is never cut, as the app's band rows (GroupRows BAND_ROW pe-2) · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-09 · STAFFTEXT · the canvas's words brought to the app's: the Player's Audio parts and a recording's Into read Upper staff and Lower staff (Both staves, Upper staff, Lower staff, Melody), as the app's staff names; the Player boards' titles drop "round 3"; a group member's ··· is "More for …" as every other More · PlayerApp, PlayerDesk, Recordings, RecordingsLaptop, Groups, GroupsLaptop · v997
 
 - 2026-12-09 · DRAWERS · the band's phone settings are drawers (BSHEET: grabber, centred title, no ✕ or Done), their values set in place: Playback options one card of Playback speed (− 1.0× +), Mode, Hands and Metronome as segmented rows, then Audio › opening inside it with ←; Piano keys' Piano and Labels segmented; Transpose and MIDI keyboard drawers too; the four one-value pages gone · PlayerApp, Editor, EditorDraft (the laptop boards carry the segment fields only) · v996

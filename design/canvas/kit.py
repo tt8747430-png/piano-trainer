@@ -713,7 +713,7 @@ def FROWS(items, lines=True, h=48, fs=17):
 def PHROWS(html):
     for a, b in (('width: 40px; height: 40px; border: 0; border-radius: 20px', 'width: 44px; height: 44px; border: 0; border-radius: 22px'),
                  ('min-height: 44px', 'min-height: 48px'), ('font-size: 15px', 'font-size: 16px'),
-                 ('padding: 0 4px 0 12px', 'padding: 0 6px 0 16px'), ('padding: 10px 12px 12px', 'padding: 10px 16px 12px'), ('padding: 0 8px 0 12px', 'padding: 0 8px 0 16px'), ('padding: 0 12px', 'padding: 0 16px')):
+                 ('padding: 0 8px 0 12px', 'padding: 0 6px 0 16px'), ('padding: 10px 12px 12px', 'padding: 10px 16px 12px'), ('padding: 0 8px 0 12px', 'padding: 0 8px 0 16px'), ('padding: 0 12px', 'padding: 0 16px')):
         html = html.replace(a, b)
     return html
 def FSHEET(cond, title, body, close='closeSheet', back=None, **_):
@@ -811,7 +811,7 @@ def _HVOLROW(i):
             + f'<div style="display: flex; align-items: center; gap: 12px"><input type="range" min="0" max="100" step="5" value="{{{{p.v}}}}" onChange="{{{{p.setV}}}}" aria-label="{{{{p.name}}}} volume" style="flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: {INK}"><span style="width: 40px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums">{{{{p.v}}}}%</span></div></div>')
 def TRROWS(big=False):
     qb2 = lambda lab, act, svg: f'<button type="button" aria-label="{lab}" onClick="{{{{{act}}}}}" disabled="{{{{{act}Dis}}}}" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
-    semis = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 12px"><span style="flex: 1; font-size: 15px">Semitones</span>' + qb2('Down a semitone', 'hdTrDown', STEP_MINUS)
+    semis = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 12px"><span style="flex: 1; font-size: 15px">Semitones</span>' + qb2('Down a semitone', 'hdTrDown', STEP_MINUS)
              + f'<span style="min-width: 44px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums">{{{{hdTrL}}}}</span>' + qb2('Up a semitone', 'hdTrUp', STEP_PLUS) + '</div>')
     keyrow = f'<div style="min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; box-shadow: inset 0 1px 0 {LINE}"><span style="flex: 1; font-size: 15px">Key</span><span style="font-size: 15px; color: {SOFT}">{{{{hdKeyL}}}}</span></div>'
     back = (f'<sc-if value="{{{{hdTrMoved}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{hdTrReset}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: #356A8C; font: inherit; font-size: 15px; text-align: left; cursor: pointer">Back to G major</button></sc-if>')
@@ -833,12 +833,12 @@ def OPTSDRAWER(practice, speed):
 def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=False):
     rows = lambda *r: f'<div style="display: flex; flex-direction: column; margin: 0 -12px">{"".join(r)}</div>'
     qb = lambda lab, act, svg: f'<button type="button" aria-label="{lab}" onClick="{{{{{act}}}}}" disabled="{{{{{act}Dis}}}}" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
-    speed = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 12px;' + (f' box-shadow: inset 0 1px 0 {LINE}' if practice else '') + '">'
+    speed = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 12px;' + (f' box-shadow: inset 0 1px 0 {LINE}' if practice else '') + '">'
              f'<span style="flex: 1; font-size: 15px">Playback speed</span>' + qb('Slower', 'hdSlower', STEP_MINUS)
              + f'<span style="min-width: 44px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums">{{{{hdSpeedL}}}}</span>' + qb('Faster', 'hdFaster', STEP_PLUS) + '</div>')
     met = SELROW('Metronome', 'selMet', practice) if phone else ''
     if phone and not practice:
-        speed = speed.replace('padding: 0 4px 0 12px;', f'padding: 0 4px 0 12px; box-shadow: inset 0 1px 0 {LINE}', 1)
+        speed = speed.replace('padding: 0 8px 0 12px;', f'padding: 0 8px 0 12px; box-shadow: inset 0 1px 0 {LINE}', 1)
     if phone:
         opts = rows(*((SELROW('Mode', 'selMode', False), SELROW('Hands', 'selHands')) if practice else ()), met, speed)
     else:
@@ -1001,7 +1001,7 @@ def SELFROM(S, SET, name, expr):
 
 CHEV_UD = '<svg viewBox="0 0 12 18" width="10" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; align-self: center; opacity: .55"><path d="m2.500 6.500 3.500-3.500 3.500 3.500M2.500 11.500l3.500 3.500 3.500-3.500"></path></svg>'
 def SELROW(label, name, line=True):
-    return (f'<div style="position: relative; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 12px;' + (f' box-shadow: inset 0 1px 0 {LINE}' if line else '') + '">'
+    return (f'<div style="position: relative; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 12px;' + (f' box-shadow: inset 0 1px 0 {LINE}' if line else '') + '">'
             f'<span style="flex: 1; min-width: 0; font-size: 15px">{label}</span>'
             f'<button type="button" aria-haspopup="listbox" aria-expanded="{{{{{name}X}}}}" aria-label="{label}: {{{{{name}V}}}}" onClick="{{{{{name}Tg}}}}" style="flex: none; height: 40px; padding: 0 8px 0 12px; border: 0; border-radius: 12px; background: {{{{{name}Bg}}}}; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 4px; cursor: pointer">{{{{{name}V}}}}<span aria-hidden="true" style="display: flex; color: {SOFT}">{CHEV_UD}</span></button>'
             f'<sc-if value="{{{{{name}On}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{{name}Tg}}}}" style="position: fixed; inset: 0; z-index: 69"></div><div role="listbox" aria-label="{label}" style="{_SMBOX}; right: 4px; top: 42px; width: 200px">'
