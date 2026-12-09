@@ -170,7 +170,7 @@ def phone_band(t):
     assert t.count('showControls: !playing,') == 1; t = t.replace('showControls: !playing,', 'showControls: true,', 1)
     places = (('Song', 'Song', '{{verName}}', f'<div style="display: flex; flex-direction: column">{VERPANEL()}</div>', None),
               ('View', 'View', '{{viewName}}', VIEWPANEL(links=True, inset=False), None),
-              ('Tr', 'Transpose', '{{hdKeyL}}', TRROWS(True), None),
+              ('Tr', 'Transpose', '{{hdKeyL}}', '', 'phTrGo'),
               ('Midi', 'MIDI keyboard', '{{selMidiV}}', '', 'phMidiGo'))
     modes = (f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">' + PHMODE('edit', '{{modePlayHref}}', '{{modeEditHref}}') + '</sc-if>'
              f'<sc-if value="{{{{notEditing}}}}" hint-placeholder-val="{{{{true}}}}">' + PHMODE('play', '{{modePlayHref}}', '{{modeEditHref}}') + '</sc-if>')
