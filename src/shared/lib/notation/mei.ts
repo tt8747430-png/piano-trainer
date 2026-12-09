@@ -297,7 +297,7 @@ const octaveOf = (midi: number, accidental: Accidental) => Math.floor((midi - ac
 
 interface Open {
   slur?: { readonly id: string; readonly side: CurveSide | null }
-  hairpin?: { readonly id: string; readonly form: 'cres' | 'dim' }
+  hairpin?: { readonly id: string; readonly form: 'cres' | 'dim'; readonly vo?: number }
   octave?: {
     readonly id: string
     readonly line: OctaveLine
@@ -668,7 +668,10 @@ class Writer {
     const n = this.number(staff)
     const ref = `startid="#${id}"`
     const tick = tickOfId(id)
-    const own = (kind: string) => `xml:id="${markId(staff, tick, kind)}"`
+    const own = (kind: string) => {
+      const by = marks?.offsets?.[kind]
+      return `xml:id="${markId(staff, tick, kind)}"${by ? ` vo="${by}"` : ''}`
+    }
     const above = staff !== 'bass'
     if (open.octave && marks?.octave !== open.octave.line) this.closeOctave(staff, open)
     if (open.gliss) {
@@ -694,12 +697,16 @@ class Writer {
     if (marks.hairpin) {
       if (open.hairpin)
         controls.push(
-          `<hairpin xml:id="${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" staff="${n}" form="${open.hairpin.form}" startid="#${open.hairpin.id}" endid="#${id}"/>`,
+          `<hairpin xml:id="${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" staff="${n}" form="${open.hairpin.form}" startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}/>`,
         )
       open.hairpin =
         marks.hairpin === 'end'
           ? undefined
-          : { id, form: marks.hairpin === 'cresc' ? 'cres' : 'dim' }
+          : {
+              id,
+              form: marks.hairpin === 'cresc' ? 'cres' : 'dim',
+              ...(marks.offsets?.hairpin ? { vo: marks.offsets.hairpin } : {}),
+            }
     }
     if (marks.dynamic)
       controls.push(

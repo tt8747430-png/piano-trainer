@@ -299,6 +299,7 @@ export interface NoteMarks {
   readonly cue?: true
   readonly laissezVibrer?: true
   readonly hidden?: readonly string[]
+  readonly offsets?: Readonly<Record<string, number>>
 }
 
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {

@@ -80,6 +80,8 @@ export { hasMark, hasPedal, type MarkChoice } from './model/marks'
 export {
   hideable,
   isHidden,
+  nudgeable,
+  offsetOf,
   moveMark,
   movesAlong,
   sameMark,

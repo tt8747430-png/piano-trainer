@@ -755,6 +755,20 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Move up, Move down and Reset position (built 2026-12-09)
+
+**Research.** Sibelius moves a chosen object with the arrow keys (⌘ with them for larger steps) and puts it back
+with Layout › Reset Position (⌘⇧P); Dorico offsets an item in Engrave mode and resets it from Properties
+(`dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md` M14, "graphic adjustment and reset"). MEI's `@vo`, which
+Verovio honours, and MusicXML's `relative-y` carry the offset.
+
+**Built.** With a dynamic, a word, a tempo mark, a Roman numeral, an ornament, a hairpin, a fermata, a breath mark, a
+caesura or a laissez vibrer tie chosen, ↑ and ↓ move it up or down by half a space, ⌘ with them by two spaces, up to
+twenty spaces either way; Articulations holds the same as Move up, Move down and Reset position (⌘⇧P) after Hide, so a
+phone can do it. Reset position greys with "The chosen mark is where the app placed it." while it has not moved. With
+a note, a slur or a tie chosen the arrows move pitch as before. The offset is the song's own: saved with the notes
+(`vo:` in the marks' text), drawn in the Player, the editor and every print, and written to and read from MusicXML.
+
 #### Beam groups (small) (built 2026-12-09)
 
 **Research.** Dorico's Notation Options › Beam Grouping sets, per meter, whether eighth notes beam across the half bar

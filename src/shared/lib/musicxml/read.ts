@@ -772,6 +772,8 @@ interface DirectionReader {
   readonly leave: (kind: LeftOut) => void
 }
 
+const TENTHS_PER_HALF_SPACE = 5
+
 function readDirection(direction: XmlElement, read: DirectionReader) {
   const sound = childOf(direction, 'sound')
   let tempoRead = false
@@ -781,8 +783,13 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   for (const type of childrenOf(direction, 'direction-type')) {
     for (const child of type.children) {
       if (typeof child === 'string') continue
-      const unseen = (kind: string): NoteMarks =>
-        child.attrs['print-object'] === 'no' ? { hidden: [kind] } : {}
+      const unseen = (kind: string): NoteMarks => {
+        const by = Math.round(Number(child.attrs['relative-y'] ?? 0) / TENTHS_PER_HALF_SPACE)
+        return {
+          ...(child.attrs['print-object'] === 'no' ? { hidden: [kind] } : {}),
+          ...(Number.isFinite(by) && by !== 0 ? { offsets: { [kind]: by } } : {}),
+        }
+      }
       switch (child.name) {
         case 'dynamics': {
           for (const each of child.children) {
@@ -1107,7 +1114,13 @@ function applyDirections(notes: readonly Building[], pending: readonly Pending[]
     for (const n of onStaff)
       if (n.startTick === first.startTick && n.voice === first.voice) {
         const hidden = [...new Set([...(n.marks.hidden ?? []), ...(marks.hidden ?? [])])]
-        Object.assign(n.marks, marks, hidden.length > 0 ? { hidden } : {})
+        const offsets = { ...n.marks.offsets, ...marks.offsets }
+        Object.assign(
+          n.marks,
+          marks,
+          hidden.length > 0 ? { hidden } : {},
+          Object.keys(offsets).length > 0 ? { offsets } : {},
+        )
       }
   }
 }

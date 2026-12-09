@@ -182,6 +182,8 @@ export type EditorAction =
   | { readonly type: 'markStep'; readonly direction: -1 | 1 }
   | { readonly type: 'flip' }
   | { readonly type: 'hide' }
+  | { readonly type: 'nudge'; readonly by: number }
+  | { readonly type: 'resetPosition' }
   | {
       readonly type: 'stretchEnding'
       readonly bar: number

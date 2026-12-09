@@ -1,5 +1,6 @@
 import {
   ARTICULATIONS,
+  FERMATAS,
   ON_THE_NOTE,
   pedalLine,
   type CurveSide,
@@ -440,6 +441,39 @@ export function toggleHidden(draft: Draft, ref: MarkRef): Draft {
             const next = hide ? [...kept, ref.kind] : kept
             if (next.length > 0) marks.hidden = next
             else delete marks.hidden
+          })
+        : n,
+    ),
+  )
+}
+
+const NUDGEABLE = new Set<string>([...FIELDS, ...FERMATAS, 'hairpin', 'lv', 'breath', 'caesura'])
+const FARTHEST = 40
+
+export const nudgeable = (ref: MarkRef | null): boolean => ref !== null && NUDGEABLE.has(ref.kind)
+
+export function offsetOf(draft: Draft, ref: MarkRef): number {
+  const held = notesOf(draft, ref.layer).find(
+    (n) => n.startTick === ref.tick && n.marks?.offsets?.[ref.kind] !== undefined,
+  )
+  return held?.marks?.offsets?.[ref.kind] ?? 0
+}
+
+export function nudged(draft: Draft, ref: MarkRef, by: number | null): Draft {
+  if (!nudgeable(ref)) return draft
+  const was = offsetOf(draft, ref)
+  const next = by === null ? 0 : Math.max(-FARTHEST, Math.min(FARTHEST, was + by))
+  if (next === was) return draft
+  return withNotes(
+    draft,
+    ref.layer,
+    notesOf(draft, ref.layer).map((n) =>
+      n.startTick === ref.tick
+        ? remarked(n, (marks) => {
+            const { [ref.kind]: _was, ...kept } = marks.offsets ?? {}
+            const offsets = next === 0 ? kept : { ...kept, [ref.kind]: next }
+            if (Object.keys(offsets).length > 0) marks.offsets = offsets
+            else delete marks.offsets
           })
         : n,
     ),

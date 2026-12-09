@@ -120,6 +120,18 @@ const NUMERAL = 'rn:'
 const TEXT = 'txt:'
 const HEAD = 'head:'
 const HIDE = 'hide:'
+const OFFSET = 'vo:'
+const OFFSET_PART = /^([a-z][a-z0-9-]*)=(-?\d{1,2})$/
+
+function readOffsets(text: string): Record<string, number> | null {
+  const offsets: Record<string, number> = {}
+  for (const part of text.split('+')) {
+    const [, kind, by] = OFFSET_PART.exec(part) ?? []
+    if (kind === undefined || by === undefined || kind in offsets || Number(by) === 0) return null
+    offsets[kind] = Number(by)
+  }
+  return offsets
+}
 const HIDDEN_KIND = /^[a-z][a-z0-9-]*$/
 
 function readHidden(text: string): string[] | null {
@@ -243,7 +255,10 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'nobeam') read = once('beam', 'break')
     else if (word === 'beamstart') read = once('beam', 'start')
     else if (word === 'beamsec') read = once('beam', 'secondary')
-    else if (word.startsWith(HIDE)) {
+    else if (word.startsWith(OFFSET)) {
+      const offsets = readOffsets(word.slice(OFFSET.length))
+      read = offsets !== null && once('offsets', offsets)
+    } else if (word.startsWith(HIDE)) {
       const hidden = readHidden(word.slice(HIDE.length))
       read = hidden !== null && once('hidden', hidden)
     } else if (word.startsWith(HEAD)) {
@@ -297,6 +312,11 @@ export function writeMarks(marks: NoteMarks): string {
     marks.numeral && `${NUMERAL}${marks.numeral}`,
     marks.text && `${TEXT}${encodeURIComponent(marks.text)}`,
     marks.hidden && marks.hidden.length > 0 && `${HIDE}${marks.hidden.join('+')}`,
+    marks.offsets &&
+      Object.keys(marks.offsets).length > 0 &&
+      `${OFFSET}${Object.entries(marks.offsets)
+        .map(([kind, by]) => `${kind}=${by}`)
+        .join('+')}`,
   ]
     .filter((word): word is string => typeof word === 'string')
     .join(',')

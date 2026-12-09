@@ -774,7 +774,13 @@ class PartWriter {
       open.octave = size
     }
     if (!marks) return out
-    const shown = (kind: string) => (marks.hidden?.includes(kind) ? { 'print-object': 'no' } : {})
+    const shown = (kind: string) => {
+      const by = marks.offsets?.[kind]
+      return {
+        ...(marks.hidden?.includes(kind) ? { 'print-object': 'no' } : {}),
+        ...(by ? { 'relative-y': String(by * TENTHS_PER_HALF_SPACE) } : {}),
+      }
+    }
     if (marks.dynamic)
       out.push(
         direction(
@@ -928,6 +934,8 @@ class PartWriter {
 const round = (value: number) => Math.round(value * 100) / 100
 
 const staffXml = (number: number | undefined) => (number === undefined ? '' : text('staff', number))
+
+const TENTHS_PER_HALF_SPACE = 5
 
 function direction(
   placement: 'above' | 'below' | undefined,

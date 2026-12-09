@@ -70,6 +70,8 @@ export const editor = {
     noLine: 'Select the notes to draw it over.',
     noFlip: 'Choose a note, slur, tie or articulation.',
     noHide: 'Choose a dynamic, a word, an articulation or a slur.',
+    noMove: 'Choose a dynamic, a word, a tempo mark, a hairpin or a fermata.',
+    notMoved: 'The chosen mark is where the app placed it.',
     staff: 'Available on a staff only. Select a note on a staff.',
     hand: 'Available on the piano staves only. Select a note on the upper or lower staff.',
     chordsHidden: 'Chord symbols are hidden. Show them in View.',
@@ -559,6 +561,7 @@ export const editor = {
   flip: 'Flip',
   hide: 'Hide',
   show: 'Show',
+  moveMark: { up: 'Move up', down: 'Move down', reset: 'Reset position' },
   crossDown: 'Cross to lower staff',
   beams: {
     join: 'Join beams',
@@ -765,6 +768,9 @@ export const editor = {
     copyTo: 'Copy the chosen notes or mark to where you click',
     flip: 'Flip the chosen slur, tie, articulation or stem to the other side',
     hide: 'Hide the chosen mark from the page, or show it again',
+    moveMark: 'Move the chosen mark up or down by half a space',
+    moveMarkFar: 'Move the chosen mark up or down by two spaces',
+    resetPosition: 'Put the chosen mark back where the app placed it',
     selectMore:
       'Choose more: the whole chord, then the whole bar, or every mark like the chosen one',
     addMark: 'Add a mark to the chosen ones, or take it out',

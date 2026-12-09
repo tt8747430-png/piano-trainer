@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · NUDGE · Articulations gains Move up (↑), Move down (↓) and Reset position (⌘⇧P) after Hide: the chosen mark moves up or down by half a space (⌘ with the arrows, two spaces), and Reset position puts it back, as Sibelius's arrow nudging and Reset Position and Dorico's Engrave offsets · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
@@ -35,6 +34,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · NUDGE · Articulations gains Move up (↑), Move down (↓) and Reset position (⌘⇧P) after Hide: the chosen mark moves up or down by half a space (⌘ with the arrows, two spaces), and Reset position puts it back, as Sibelius's arrow nudging and Reset Position and Dorico's Engrave offsets · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1058
 
 - 2026-12-09 · BEAMGROUPS · Layout gains Beam groups after Note spacing (Eighth notes: Standard · Each beat), as Dorico's Notation Options › Beam Grouping and Sibelius's Beam and Rest Groups · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1057
 

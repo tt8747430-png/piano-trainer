@@ -205,6 +205,10 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Move a mark (2026-12-09, owner: "make everything on the score editable"):** ↑ ↓ move a chosen dynamic, word,
+  hairpin or fermata by half a space, ⌘ with them by two; Move up, Move down and Reset position (⌘⇧P) after Hide, as
+  Sibelius's nudging and Reset Position.
+
 - **Beam groups (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Layout holds Beam
   groups (Standard · Each beat) after Bars, as Dorico's Beam Grouping and Sibelius's Beam and Rest Groups.
 

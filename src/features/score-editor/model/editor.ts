@@ -39,6 +39,8 @@ import {
   onsetNear,
   sameMark,
   stretchMark,
+  nudgeable,
+  nudged,
   toggleHidden,
   unmark,
   type MarkRef,
@@ -267,6 +269,22 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
         },
         joins,
       )
+    }
+    case 'nudge':
+    case 'resetPosition':
+    case 'step':
+    case 'shift': {
+      if (!nudgeable(mark)) return noted({ ...state, mark: null }, action)
+      const by =
+        action.type === 'nudge'
+          ? action.by
+          : action.type === 'step'
+            ? action.steps
+            : action.type === 'shift'
+              ? Math.sign(action.semitones) * (Math.abs(action.semitones) >= 12 ? 4 : 1)
+              : null
+      const moved = nudged(state.draft, mark, by)
+      return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
     }
     case 'hide': {
       const hidden = toggleHidden(state.draft, mark)
@@ -631,6 +649,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             selection: state.selection,
           })
     case 'hide':
+    case 'nudge':
+    case 'resetPosition':
       return state
     case 'flip':
       return layer === 'chords'
