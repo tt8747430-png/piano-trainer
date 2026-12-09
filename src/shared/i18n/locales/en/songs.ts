@@ -560,6 +560,13 @@ export const songs = {
       broken: 'The file is damaged and can’t be read.',
     },
     again: 'Choose another file',
+    midi: {
+      split: 'Split point',
+      lower: 'Lower',
+      higher: 'Higher',
+      quantize: 'Quantize',
+      auto: 'Auto',
+    },
     drop: 'Drop a MusicXML or MIDI file to import it',
     left: {
       rhythms: 'Rhythms rounded to the nearest the app writes',

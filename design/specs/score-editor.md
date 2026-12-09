@@ -755,6 +755,17 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### MIDI import options (medium) (built 2026-12-09)
+
+**Research.** Dorico's Import MIDI dialog (split point, quantize; `dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md`
+§2 "MIDI file import dialog | 30 options … ⚠️ no options", M18) and MuseScore's MIDI import panel (Split staff,
+Quantization Auto).
+**Built.** Import shows a MIDI file's step before it makes the song: the file's name, Split point (a stepper by
+semitone, C4 at first, named as Settings › General › Middle C names it) and Quantize (Auto · 1/8 · 1/16 · 1/8t; Auto
+keeps the guess between sixteenths and triplets, a value the meter lacks falls back to it), then Import. MusicXML goes
+straight on, as before. The split point divides a piano part played on one track between the staves.
+Feathered beams stay out: the engine ignores MEI's `beam@form`, so it would print a plain beam.
+
 #### Laissez vibrer tie (small) (built 2026-12-09)
 
 **Research.** Dorico's laissez vibrer tie (Edit › Ties; `dorico/piano-trainer-comparison/PIANO_TRAINER_VS_DORICO.md`

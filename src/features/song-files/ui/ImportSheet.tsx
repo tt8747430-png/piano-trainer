@@ -1,25 +1,44 @@
 import { FileUp, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { MakeSheet } from '@/shared/ui'
+import { midi, PIANO, printedKeyName } from '@/shared/lib/music'
+import {
+  GroupRow,
+  GroupRows,
+  GroupSegmented,
+  MakeSheet,
+  Stepper,
+  useOctaveShift,
+} from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { SongFileProblem } from '../model/read-song-file'
+import { MIDI_QUANTIZE, type MidiImportChoice } from '../model/song-of-midi'
 
 export type ImportState =
   | { readonly kind: 'idle' }
   | { readonly kind: 'choosing' }
   | { readonly kind: 'reading'; readonly name: string }
+  | {
+      readonly kind: 'midi'
+      readonly name: string
+      readonly bytes: Uint8Array
+      readonly choice: MidiImportChoice
+    }
   | { readonly kind: 'done'; readonly title: string; readonly leftOut: LeftCounts }
   | { readonly kind: 'failed'; readonly name: string; readonly problem: SongFileProblem }
 
 export function ImportSheet({
   state,
   onChoose,
+  onMidiChoice,
+  onImportMidi,
   onClose,
   onOpen,
 }: {
   state: ImportState
   onChoose: () => void
+  onMidiChoice: (choice: MidiImportChoice) => void
+  onImportMidi: () => void
   onClose: () => void
   onOpen: () => void
 }) {
@@ -32,7 +51,11 @@ export function ImportSheet({
       title={t('import.action')}
       dismiss={state.kind === 'choosing' ? 'cancel' : 'close'}
       footer={
-        state.kind === 'done' ? (
+        state.kind === 'midi' ? (
+          <Button size="lg" className="w-full" onClick={onImportMidi}>
+            {t('import.action')}
+          </Button>
+        ) : state.kind === 'done' ? (
           <Button size="lg" className="w-full" onClick={onOpen}>
             {t('import.open')}
           </Button>
@@ -56,6 +79,8 @@ export function ImportSheet({
           <span className="text-base font-bold">{t('import.choose')}</span>
           <span className="text-sm text-muted-foreground">{t('import.kinds')}</span>
         </button>
+      ) : state.kind === 'midi' ? (
+        <MidiChoice name={state.name} choice={state.choice} onChange={onMidiChoice} />
       ) : state.kind === 'reading' ? (
         <div className="flex flex-col gap-3 py-2">
           <p className="text-pretty text-muted-foreground">
@@ -104,5 +129,51 @@ export function ImportSheet({
         </div>
       ) : null}
     </MakeSheet>
+  )
+}
+
+function MidiChoice({
+  name,
+  choice,
+  onChange,
+}: {
+  name: string
+  choice: MidiImportChoice
+  onChange: (choice: MidiImportChoice) => void
+}) {
+  const { t } = useTranslation('songs')
+  const shift = useOctaveShift()
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-4">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-control bg-paint-sky text-foreground">
+          <Music aria-hidden className="size-6" />
+        </span>
+        <span className="min-w-0 text-lg font-bold text-balance break-words">{name}</span>
+      </div>
+      <GroupRows surface="sheet">
+        <GroupRow label={t('import.midi.split')}>
+          <Stepper
+            label={t('import.midi.split')}
+            value={choice.split}
+            min={PIANO.from + 1}
+            max={PIANO.to}
+            format={(key) => printedKeyName(midi(key), shift)}
+            onChange={(key) => onChange({ ...choice, split: midi(key) })}
+            decrease={t('import.midi.lower')}
+            increase={t('import.midi.higher')}
+          />
+        </GroupRow>
+        <GroupSegmented
+          label={t('import.midi.quantize')}
+          value={choice.quantize}
+          options={MIDI_QUANTIZE.map((quantize) => ({
+            value: quantize,
+            label: quantize === 'auto' ? t('import.midi.auto') : `1/${quantize}`,
+          }))}
+          onChange={(quantize) => onChange({ ...choice, quantize })}
+        />
+      </GroupRows>
+    </div>
   )
 }

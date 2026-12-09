@@ -189,6 +189,9 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **MIDI import options (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Import
+  asks a MIDI file's Split point and Quantize before it makes the song, as Dorico's Import MIDI dialog.
+
 - **Laissez vibrer tie (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Notes holds
   Laissez vibrer tie after Cue size, as Dorico's laissez vibrer and Sibelius's tie into nothing.
 

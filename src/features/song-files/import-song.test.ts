@@ -54,7 +54,7 @@ describe('importSong', () => {
     const pieces = createPiecesStore(saving())
     const library = createLibraryStore(saving())
     const read = await readSongFile(fileOf('song.musicxml', musicXmlOf(musicOf(PIECE), NAMES)))
-    if (!read.ok) throw new Error('read')
+    if (read.ok !== true) throw new Error('read')
     const catalog = () => libraryCatalog({ ownSongs: pieces.getState().songs })
     const folder = makeFolder(library, catalog(), { name: 'Hymns', picture: 'music', paint: 'sky' })
     const id = importSong(pieces, library, read.song, folder)

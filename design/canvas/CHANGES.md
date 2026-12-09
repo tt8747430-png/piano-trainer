@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · MIDIIMPORT · Import gains a MIDI file step before Import: Split point (C4, a stepper) and Quantize (Auto · 1/8 · 1/16 · 1/8t), as Dorico's Import MIDI dialog and MuseScore's MIDI import panel; MusicXML goes straight on; the States box opens it · Songs, SongsLaptop, AllSongs, AllSongsLaptop, Folder, FolderLaptop, SharedFolder, SharedFolderLaptop · v1039
+
 - 2026-12-09 · LV · Notes gains Laissez vibrer tie after Cue size (a tie into nothing), as Dorico's laissez vibrer, Sibelius's tie into nothing and MuseScore's l.v. tie · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1038
 
 - 2026-12-09 · GRACEDETECT · Review your recording gains Detect grace notes (on) after Fill gaps, as Dorico's quantize option: a quick short note just before another is written as its grace note · Recordings, RecordingsLaptop · v1036

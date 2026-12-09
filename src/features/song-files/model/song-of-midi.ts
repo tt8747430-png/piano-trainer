@@ -18,12 +18,21 @@ import {
   type PedalEvent,
   type Tick,
 } from '@/shared/lib/music'
-import { ticksOf } from '@/shared/lib/notation'
+import { ticksOf, type Duration } from '@/shared/lib/notation'
 import type { LeftKind } from './draft-of-score'
 import { MOST_NOTES, SongFileError, titleOf, type ReadSong } from './song-of-music-xml'
 
 const PIANO_NAME = /piano|pno|klav|keyboard|right hand|left hand|фортеп|рояль|пианино|правая|левая/i
-const SPLIT: Midi = midi(60)
+export const MIDI_QUANTIZE = ['auto', '8', '16', '8t'] as const
+export type MidiQuantize = (typeof MIDI_QUANTIZE)[number]
+
+export interface MidiImportChoice {
+  readonly split: Midi
+  readonly quantize: MidiQuantize
+}
+
+export const MIDI_IMPORT: MidiImportChoice = { split: midi(60), quantize: 'auto' }
+const BASS_BELOW: Midi = midi(60)
 const LOWEST = 21
 const HIGHEST = 108
 const MIDI_TEMPO = 120
@@ -60,8 +69,13 @@ function gridError(take: Take, step: Tick): number {
   }, 0)
 }
 
-function snapped(take: Take): QuantisedNote[] {
+const ofKey = (key: MidiQuantize) => (grid: Duration) =>
+  `${grid.value}${grid.tuplet ? 't' : ''}` === key && grid.dots === 0
+
+function snapped(take: Take, quantize: MidiQuantize): QuantisedNote[] {
   const grids = takeGrids(take.meter)
+  const chosen = quantize === 'auto' ? undefined : grids.find(ofKey(quantize))
+  if (chosen) return quantise(take, chosen, { fillGaps: false, graces: false })
   const sixteenth = grids.find((grid) => grid.value === 16 && !grid.tuplet)
   const triplet = grids.find((grid) => grid.tuplet)
   if (!sixteenth) return []
@@ -107,7 +121,11 @@ function placeParts(parts: readonly MidiPart[]): {
   }
 }
 
-export function songOfMidi(bytes: Uint8Array, fileName: string): ReadSong {
+export function songOfMidi(
+  bytes: Uint8Array,
+  fileName: string,
+  { split: at, quantize }: MidiImportChoice = MIDI_IMPORT,
+): ReadSong {
   const file = readMidiFile(bytes)
   const leftOut: Partial<Record<LeftKind, number>> = {}
   const leave = (kind: LeftKind, count = 1) => {
@@ -145,11 +163,11 @@ export function songOfMidi(bytes: Uint8Array, fileName: string): ReadSong {
 
   const { rh, lh, split, staves } = placeParts(played)
   const notesOf = (parts: readonly MidiPart[]) =>
-    parts.length === 0 ? [] : snapped(takeOf(parts, msPerTick, beats, meter))
+    parts.length === 0 ? [] : snapped(takeOf(parts, msPerTick, beats, meter), quantize)
   const both = notesOf(split)
   const hands = {
-    rh: [...notesOf(rh), ...both.filter((n) => n.midi >= SPLIT)],
-    lh: [...notesOf(lh), ...both.filter((n) => n.midi < SPLIT)],
+    rh: [...notesOf(rh), ...both.filter((n) => n.midi >= at)],
+    lh: [...notesOf(lh), ...both.filter((n) => n.midi < at)],
   }
   const single = staves.map((part) => {
     const all = notesOf([part])
@@ -217,7 +235,7 @@ export function songOfMidi(bytes: Uint8Array, fileName: string): ReadSong {
     staves: single.map(({ part, notes }) => ({
       ...(part.name ? { name: part.name.slice(0, 40) } : {}),
       clef:
-        notes.length > 0 && notes.reduce((s, n) => s + n.midi, 0) / notes.length < SPLIT
+        notes.length > 0 && notes.reduce((s, n) => s + n.midi, 0) / notes.length < BASS_BELOW
           ? 'bass'
           : 'treble',
       notes: notes.map(spelled),
