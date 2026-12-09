@@ -380,6 +380,10 @@ export function ScoreBand({
                       onPopped(null)
                       record.onToggle()
                     },
+                    onRecall: () => {
+                      onPopped(null)
+                      record.onRecall()
+                    },
                   }}
                 />
               ) : null

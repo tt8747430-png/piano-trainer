@@ -185,6 +185,10 @@ owner's, typos fixed.
   Tuning after Room, Concert pitch A = 440 Hz on a stepper (415–466), as Flat's, MuseScore's and Sibelius's master
   tuning, for playing along with a piano or a recording that is not at 440; app-wide, the drums untouched.
 
+- **Retrospective record (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** MIDI
+  keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
+  recording, reviewed as any other.
+
 - **Notes out of range in Edit (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** a note
   past its instrument's comfortable range dark red, past its professional range red, as Sibelius's and Dorico's; View
   › Notes out of range turns it off, in the editor alone; never in the Player or a print.

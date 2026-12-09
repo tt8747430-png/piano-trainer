@@ -26,7 +26,14 @@ import { transposedKey } from '@/shared/lib/music'
 import type { MenuItem } from '@/shared/ui'
 import { fullLayout, type Piece } from '@/entities/piece'
 import type { DraftAct } from '@/features/edit-original'
-import { PhoneScoreBand, ScoreBand, type PhonePlace, type Popped } from '@/widgets/score-band'
+import {
+  PhoneScoreBand,
+  RECALL_COMBO,
+  ScoreBand,
+  type PhonePlace,
+  type Popped,
+} from '@/widgets/score-band'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { useBuiltInName } from '@/widgets/player-setup'
 import { HistoryPill, useSongHistory } from '@/widgets/sheet-music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -60,9 +67,10 @@ export function EditorBand({
   const { actions, meta, takes, transport, view } = useScoreEditorContext()
   const history = useSongHistory(meta.id, meta.title)
   const version = useBuiltInName(meta.id, 'original')
-  const { record } = useRecordTake()
+  const { record, recall } = useRecordTake()
+  useShortcuts('recall', [{ label: t('player:band.recall'), combo: RECALL_COMBO, run: recall }])
   const recording = takes.stage !== 'idle'
-  const bandRecord = { on: recording, onToggle: recording ? takes.stop : record }
+  const bandRecord = { on: recording, onToggle: recording ? takes.stop : record, onRecall: recall }
   const settings = useSettingsStoreApi()
   const { folded, fold } = useFoldKeys()
   const hands = useSettings(selectScoreView).hands

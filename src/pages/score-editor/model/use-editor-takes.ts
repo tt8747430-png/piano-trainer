@@ -66,6 +66,7 @@ export interface EditorTakes {
   readonly asked: boolean
   readonly answered: () => void
   readonly record: () => void
+  readonly recall: () => void
   readonly stop: () => void
   readonly write: (take: Take, choice: WriteChoice) => void
   readonly download: (take: Take) => void
@@ -120,11 +121,11 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
   const follow = useEffectEvent((next: Along) => recorder.along(next))
   useEffect(() => follow(along), [along])
 
-  const start = (countIn: RecorderCountIn) => {
+  const planOf = (countIn: RecorderCountIn) => {
     const { draft, caret } = store.getState()
     const from = barAt(draft, caret).index
     setFromBar(from + 1)
-    recorder.start({
+    return {
       bars: gridBars(draft),
       meter: draft.meter,
       from,
@@ -133,8 +134,10 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
       tune: hasTune(draft) ? tuneOf(draft, from) : [],
       along: settings.getState().recorder,
       countIn,
-    })
+    }
   }
+  const start = (countIn: RecorderCountIn) => recorder.start(planOf(countIn))
+  const recall = () => recorder.recall(planOf(0))
   const record = () => {
     show(null)
     start(settings.getState().recorder.countIn)
@@ -172,6 +175,7 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
     asked,
     answered: () => changeView({ record: false }),
     record,
+    recall,
     stop: recorder.stop,
     write,
     download: (take) => downloadFile(midiFile(take), takeFileName(title, take.made), 'audio/midi'),

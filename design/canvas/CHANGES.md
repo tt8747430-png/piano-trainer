@@ -18,6 +18,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · RETRO · MIDI keyboard gains Retrospective record (the history clock, ⌘⌥R) under Record, as Dorico's Play › Retrospective Record · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1021
+
 - 2026-12-09 · SHORTNAMES · the score's later systems name the piano Pno. beside its brace, the first system keeping Piano, as Dorico's and Sibelius's short names · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1020
 
 - 2026-12-09 · MIDDLEC · Settings › General gains Notes › Middle C (C3 · C4 · C5, C4), as Dorico's Preferences › General › Middle C · Settings, SettingsLaptop · v1019

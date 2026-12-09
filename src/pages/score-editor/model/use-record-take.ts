@@ -9,6 +9,7 @@ interface RecordTake {
   readonly connected: boolean
   readonly room: boolean
   readonly record: () => void
+  readonly recall: () => void
 }
 
 export function useRecordTake(): RecordTake {
@@ -22,7 +23,13 @@ export function useRecordTake(): RecordTake {
     view.setMenu(false)
     takes.record()
   }
-  return { connected, room, record }
+  const recall = () => {
+    if (!room) return say(t('recorder.full'))
+    if (!connected) return say(t('recorder.needsMidi'))
+    view.setMenu(false)
+    takes.recall()
+  }
+  return { connected, room, record, recall }
 }
 
 export function useAnswerRecord(): void {

@@ -372,6 +372,7 @@ export const player = {
     mode: 'Mode',
     record: 'Record',
     stopRecording: 'Stop recording',
+    recall: 'Retrospective record',
     recordingNow: 'Recording · play on your keyboard',
     recordingKept: 'Recording kept',
     openRecording: 'Open',

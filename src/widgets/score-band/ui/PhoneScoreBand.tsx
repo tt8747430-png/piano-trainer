@@ -225,6 +225,10 @@ export function PhoneScoreBand({
                       shut()
                       record.onToggle()
                     },
+                    onRecall: () => {
+                      shut()
+                      record.onRecall()
+                    },
                   }}
                 />
               ) : null

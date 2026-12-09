@@ -711,6 +711,17 @@ voices, Flute, Clarinet, Guitar, Violin, Viola, Cello); a staff that is not a kn
 View's On the page gains Notes out of range, on at first, in the editor alone (`scoreView.outOfRange`, Settings 67):
 the Player and every print show the notes in ink.
 
+#### Retrospective record (medium) (built 2026-12-09)
+
+**Research.** Dorico's Play › Retrospective Record (`Play.RetrospectiveRecord`, Ctrl+Alt+R) "recalls what you just
+played even without Record armed" (`dorico/midi-and-staff/MIDI_SETTINGS.md`; `PIANO_TRAINER_VS_DORICO.md` M3:
+"Learners play first and decide afterwards", grep = 0).
+**Built.** While the Player or the editor is open, what the MIDI keyboard plays is kept (the last ten minutes).
+MIDI keyboard's Retrospective record, under Record (⌘⌥R; ☰ › MIDI keyboard on a phone), makes a recording of the last
+phrase, from the first key after a silence of six seconds to the last key let go, at the song's tempo from the
+caret's bar: the editor opens Review your recording, the Player says "Recording kept · Open". A recording made with
+Record, or recalled, starts the next phrase afresh; nothing played says so as Record does.
+
 #### Short staff names after the first system (small) (built 2026-12-09)
 
 **Research.** Dorico's instruments carry a full and a short name, the short one printed from the second system

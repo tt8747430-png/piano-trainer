@@ -8,6 +8,7 @@ import {
   type RecorderProgress,
   type RecorderSession,
 } from './model/recorder'
+import { startRecall, type Recall } from './model/recall'
 
 export type RecorderStage = 'idle' | RecorderProgress['stage']
 
@@ -24,6 +25,7 @@ interface Recorder {
   readonly start: (plan: RecorderPlan) => void
   readonly stop: () => void
   readonly along: (along: Along) => void
+  readonly recall: (plan: RecorderPlan) => void
 }
 
 function createProgressSource(): RecorderProgressSource & {
@@ -51,11 +53,21 @@ export function useRecorder(
   const [stage, setStage] = useState<RecorderStage>('idle')
   const [progress] = useState(createProgressSource)
   const session = useRef<RecorderSession | null>(null)
+  const recalled = useRef<Recall | null>(null)
   const left = useRef(false)
   const latestOnTake = useRef(onTake)
   useEffect(() => {
     latestOnTake.current = onTake
   })
+  useEffect(() => {
+    if (!midi) return
+    const recall = startRecall(audio, midi)
+    recalled.current = recall
+    return () => {
+      recall.stop()
+      recalled.current = null
+    }
+  }, [audio, midi])
   useEffect(() => {
     left.current = false
     const onHidden = () => {
@@ -80,6 +92,7 @@ export function useRecorder(
       },
       ended: (played) => {
         session.current = null
+        recalled.current?.forget()
         progress.set(null)
         setStage('idle')
         if (played) latestOnTake.current(played, plan, left.current ? 'left' : 'stopped')
@@ -88,5 +101,11 @@ export function useRecorder(
   }
   const stop = () => session.current?.stop()
   const along = (next: Along) => session.current?.along(next)
-  return { stage, progress, start, stop, along }
+  const recall = (plan: RecorderPlan) => {
+    if (session.current) return
+    const played = recalled.current?.take(plan) ?? null
+    recalled.current?.forget()
+    latestOnTake.current(played ?? { notes: [], pedals: [], length: 0, bars: [0] }, plan, 'stopped')
+  }
+  return { stage, progress, start, stop, along, recall }
 }

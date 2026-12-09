@@ -386,6 +386,7 @@ export const player: LocaleResources['player'] = {
     mode: 'Режим',
     record: 'Записать',
     stopRecording: 'Остановить запись',
+    recall: 'Ретроспективная запись',
     recordingNow: 'Идёт запись · играйте на клавиатуре',
     recordingKept: 'Запись сохранена',
     openRecording: 'Открыть',
