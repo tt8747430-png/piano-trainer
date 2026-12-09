@@ -17,7 +17,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
-- 2026-12-09 · TRDRAWER · ☰ › Transpose opens the Transpose drawer (BSHEET, one card: Semitones' stepper, Key, Back to G major), as the ruling and the app have it; the Player's and editor's full Transpose pages with ‹ gone, the drawer no longer a card in a card · PlayerApp, Editor, EditorDraft · v1002; EditorLaptop, EditorDraftLaptop lose the unused page's keys · **pending**
+- 2026-12-09 · TRDRAWER · ☰ › Transpose opens the Transpose drawer (BSHEET, one card: Semitones' stepper, Key, Back to G major), as the ruling and the app have it; the Player's and editor's full Transpose pages with ‹ gone, the drawer no longer a card in a card · PlayerApp, Editor, EditorDraft · v1002; EditorLaptop, EditorDraftLaptop lose the unused page's keys · v1003
 
 - 2026-12-09 · DRAWERSTEP · the phone Transpose drawer's Semitones wear the kit's one stepper (STEPPER: card paper, the soft line, 12 corner, − +1 +) as Playback speed does, its rows on the 16 inset at 16; the laptop popovers keep their bare steps · PlayerApp, Editor, EditorDraft · v1001
 
