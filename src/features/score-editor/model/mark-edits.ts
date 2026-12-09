@@ -459,11 +459,16 @@ export function offsetOf(draft: Draft, ref: MarkRef): number {
   return held?.marks?.offsets?.[ref.kind] ?? 0
 }
 
-export function nudged(draft: Draft, ref: MarkRef, by: number | null): Draft {
-  if (!nudgeable(ref)) return draft
-  const was = offsetOf(draft, ref)
-  const next = by === null ? 0 : Math.max(-FARTHEST, Math.min(FARTHEST, was + by))
-  if (next === was) return draft
+export function markShiftOf(draft: Draft, ref: MarkRef): number {
+  const held = notesOf(draft, ref.layer).find(
+    (n) => n.startTick === ref.tick && n.marks?.shifts?.[ref.kind] !== undefined,
+  )
+  return held?.marks?.shifts?.[ref.kind] ?? 0
+}
+
+const ACROSS = 80
+
+function withPlace(draft: Draft, ref: MarkRef, along: number, by: number): Draft {
   return withNotes(
     draft,
     ref.layer,
@@ -471,11 +476,33 @@ export function nudged(draft: Draft, ref: MarkRef, by: number | null): Draft {
       n.startTick === ref.tick
         ? remarked(n, (marks) => {
             const { [ref.kind]: _was, ...kept } = marks.offsets ?? {}
-            const offsets = next === 0 ? kept : { ...kept, [ref.kind]: next }
+            const offsets = by === 0 ? kept : { ...kept, [ref.kind]: by }
             if (Object.keys(offsets).length > 0) marks.offsets = offsets
             else delete marks.offsets
+            const { [ref.kind]: _wasAlong, ...keptAlong } = marks.shifts ?? {}
+            const shifts = along === 0 ? keptAlong : { ...keptAlong, [ref.kind]: along }
+            if (Object.keys(shifts).length > 0) marks.shifts = shifts
+            else delete marks.shifts
           })
         : n,
     ),
   )
+}
+
+export function nudged(draft: Draft, ref: MarkRef, by: number | null): Draft {
+  if (!nudgeable(ref)) return draft
+  const was = offsetOf(draft, ref)
+  const along = markShiftOf(draft, ref)
+  if (by === null) return was === 0 && along === 0 ? draft : withPlace(draft, ref, 0, 0)
+  const next = Math.max(-FARTHEST, Math.min(FARTHEST, was + by))
+  return next === was ? draft : withPlace(draft, ref, along, next)
+}
+
+export function placedMark(draft: Draft, ref: MarkRef, along: number, by: number): Draft {
+  if (!nudgeable(ref)) return draft
+  const x = Math.round(Math.max(-ACROSS, Math.min(ACROSS, along)))
+  const y = Math.round(Math.max(-FARTHEST, Math.min(FARTHEST, by)))
+  return x === markShiftOf(draft, ref) && y === offsetOf(draft, ref)
+    ? draft
+    : withPlace(draft, ref, x, y)
 }

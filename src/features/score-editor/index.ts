@@ -82,6 +82,7 @@ export {
   isHidden,
   nudgeable,
   offsetOf,
+  markShiftOf,
   moveMark,
   movesAlong,
   sameMark,

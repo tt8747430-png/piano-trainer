@@ -784,7 +784,9 @@ class PartWriter {
     if (!marks) return out
     const shown = (kind: string) => {
       const by = marks.offsets?.[kind]
+      const along = marks.shifts?.[kind]
       return {
+        ...(along ? { 'relative-x': String(along * TENTHS_PER_HALF_SPACE) } : {}),
         ...(marks.hidden?.includes(kind) ? { 'print-object': 'no' } : {}),
         ...(by ? { 'relative-y': String(by * TENTHS_PER_HALF_SPACE) } : {}),
       }

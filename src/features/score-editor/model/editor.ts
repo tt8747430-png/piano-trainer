@@ -41,6 +41,7 @@ import {
   stretchMark,
   nudgeable,
   nudged,
+  placedMark,
   toggleHidden,
   unmark,
   type MarkRef,
@@ -270,6 +271,13 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
         },
         joins,
       )
+    }
+    case 'placeMark': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+      const moved = placedMark(before, mark, action.along, action.by)
+      if (moved === before && !joins) return state
+      return commit(state, moved, { mark, struck: null }, joins)
     }
     case 'nudge':
     case 'resetPosition':
@@ -651,6 +659,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           })
     case 'hide':
     case 'nudge':
+    case 'placeMark':
     case 'resetPosition':
       return state
     case 'flip':

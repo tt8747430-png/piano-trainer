@@ -15,6 +15,9 @@ import {
   movedClef,
   movedSyllable,
   moveMark,
+  nudgeable,
+  offsetOf,
+  markShiftOf,
   moveSection,
   staffLayer,
   stretchMark,
@@ -247,6 +250,13 @@ export function EditorSheet({
           layers: { from: from.layer, to: layer },
           joins,
         })
+        return true
+      },
+      placeOf: (ref: MarkRef) =>
+        nudgeable(ref) ? { along: markShiftOf(draft, ref), by: offsetOf(draft, ref) } : null,
+      onPlace: (along: number, by: number, joins: boolean) => {
+        if (!mark) return false
+        dispatch({ type: 'placeMark', along, by, joins })
         return true
       },
       onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => {

@@ -183,6 +183,12 @@ export type EditorAction =
   | { readonly type: 'flip' }
   | { readonly type: 'hide' }
   | { readonly type: 'nudge'; readonly by: number }
+  | {
+      readonly type: 'placeMark'
+      readonly along: number
+      readonly by: number
+      readonly joins?: boolean
+    }
   | { readonly type: 'resetPosition' }
   | {
       readonly type: 'stretchEnding'

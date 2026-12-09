@@ -124,6 +124,7 @@ const HEAD = 'head:'
 const HIDE = 'hide:'
 const PASS = 'pass:'
 const OFFSET = 'vo:'
+const SHIFT = 'ho:'
 const OFFSET_PART = /^([a-z][a-z0-9-]*)=(-?\d{1,2})$/
 
 function readOffsets(text: string): Record<string, number> | null {
@@ -263,7 +264,10 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'nobeam') read = once('beam', 'break')
     else if (word === 'beamstart') read = once('beam', 'start')
     else if (word === 'beamsec') read = once('beam', 'secondary')
-    else if (word.startsWith(OFFSET)) {
+    else if (word.startsWith(SHIFT)) {
+      const shifts = readOffsets(word.slice(SHIFT.length))
+      read = shifts !== null && once('shifts', shifts)
+    } else if (word.startsWith(OFFSET)) {
       const offsets = readOffsets(word.slice(OFFSET.length))
       read = offsets !== null && once('offsets', offsets)
     } else if (word.startsWith(PASS)) {
@@ -327,6 +331,11 @@ export function writeMarks(marks: NoteMarks): string {
     marks.offsets &&
       Object.keys(marks.offsets).length > 0 &&
       `${OFFSET}${Object.entries(marks.offsets)
+        .map(([kind, by]) => `${kind}=${by}`)
+        .join('+')}`,
+    marks.shifts &&
+      Object.keys(marks.shifts).length > 0 &&
+      `${SHIFT}${Object.entries(marks.shifts)
         .map(([kind, by]) => `${kind}=${by}`)
         .join('+')}`,
   ]

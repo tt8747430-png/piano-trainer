@@ -786,7 +786,9 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
       if (typeof child === 'string') continue
       const unseen = (kind: string): NoteMarks => {
         const by = Math.round(Number(child.attrs['relative-y'] ?? 0) / TENTHS_PER_HALF_SPACE)
+        const along = Math.round(Number(child.attrs['relative-x'] ?? 0) / TENTHS_PER_HALF_SPACE)
         return {
+          ...(Number.isFinite(along) && along !== 0 ? { shifts: { [kind]: along } } : {}),
           ...(child.attrs['print-object'] === 'no' ? { hidden: [kind] } : {}),
           ...(Number.isFinite(by) && by !== 0 ? { offsets: { [kind]: by } } : {}),
         }
@@ -1123,11 +1125,13 @@ function applyDirections(notes: readonly Building[], pending: readonly Pending[]
       if (n.startTick === first.startTick && n.voice === first.voice) {
         const hidden = [...new Set([...(n.marks.hidden ?? []), ...(marks.hidden ?? [])])]
         const offsets = { ...n.marks.offsets, ...marks.offsets }
+        const shifts = { ...n.marks.shifts, ...marks.shifts }
         Object.assign(
           n.marks,
           marks,
           hidden.length > 0 ? { hidden } : {},
           Object.keys(offsets).length > 0 ? { offsets } : {},
+          Object.keys(shifts).length > 0 ? { shifts } : {},
         )
       }
   }

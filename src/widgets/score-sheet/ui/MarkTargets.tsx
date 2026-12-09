@@ -13,7 +13,7 @@ import {
 import { followPointer, useLatestCallback } from '@/shared/lib'
 import { ARTICULATIONS, barNumber, type Tick } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
-import type { Marked, ScoreLayout } from '@/shared/ui/score'
+import { spaceOf, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
 import type { EditPrinted } from '../model/printed'
 import type { SheetLineBars } from '../model/line-music'
@@ -24,6 +24,8 @@ export interface SheetMarks {
   readonly onChoose: (mark: MarkRef, more: boolean) => void
   readonly onMove: (from: MarkRef, to: Tick, layer: NoteLayer, joins: boolean) => boolean
   readonly onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => boolean
+  readonly placeOf: (mark: MarkRef) => { readonly along: number; readonly by: number } | null
+  readonly onPlace: (along: number, by: number, joins: boolean) => boolean
 }
 
 const REACH = 6
@@ -106,6 +108,7 @@ export function MarkTargets({
   const nearestNow = useLatestCallback(nearest)
   const moveNow = useLatestCallback(marks.onMove)
   const stretchNow = useLatestCallback(marks.onStretch)
+  const placeNow = useLatestCallback(marks.onPlace)
   const zoomOf = (element: HTMLElement) => {
     const box = element.getBoundingClientRect()
     const laid = element.offsetWidth
@@ -120,11 +123,29 @@ export function MarkTargets({
     }
     const more = event.metaKey || event.ctrlKey
     marks.onChoose(refOf(mark, mark.tick), more)
-    if (more || !movesAlong(mark.kind)) return
+    if (more) return
     const from = refOf(mark, mark.tick)
     const x = event.clientX
     const y = event.clientY
     const zoom = zoomOf(event.currentTarget)
+    const start = event.shiftKey ? null : marks.placeOf(from)
+    if (start) {
+      const half = spaceOf(layout) / 2
+      let held = false
+      let joined = false
+      followPointer(
+        (event) => {
+          const dx = (event.clientX - x) / zoom
+          const dy = (event.clientY - y) / zoom
+          if (!held && Math.hypot(dx, dy) < SLIP) return
+          held = true
+          joined = placeNow(start.along + dx / half, start.by - dy / half, joined) || joined
+        },
+        () => undefined,
+      )
+      return
+    }
+    if (!movesAlong(mark.kind)) return
     let at: Tick = mark.tick
     let staff = mark.staff
     let moved = false

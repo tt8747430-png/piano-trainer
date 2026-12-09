@@ -307,6 +307,7 @@ export interface NoteMarks {
   readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]
   readonly offsets?: Readonly<Record<string, number>>
+  readonly shifts?: Readonly<Record<string, number>>
 }
 
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {

@@ -50,7 +50,9 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   block, rehearsal marks, chord symbols, lyrics lines, the pedal, octave lines, slurs' ends).
 - [ ] Flat's newest release notes read (flat.io changelog and help center, 2025–2026); each feature and menu change the
   app lacks queued here and built.
-- [ ] Every text, annotation, dynamic and ornament dragged freely on the page, in both axes, as MuseScore's (drag any
+- [x] Marks (dynamics, text, tempo changes, fermatas, hairpins…) dragged freely, Shift+drag re-attaches.
+- [ ] Articulations and ornaments on the note dragged freely too (Verovio's `artic` and `trill` offsets)
+- [ ] (was) Every text, annotation, dynamic and ornament dragged freely on the page, in both axes, as MuseScore's (drag any
   element; offsets kept, Reset position returns it); research MuseScore's drag and Sibelius's `DRAG_INTERACTIONS.md`.
 - [ ] The palette's names on or off (icons alone, or icon and name), as Flat's palette display switch; research how
   MuseScore (palette cell size, "Show names"), Dorico and Sibelius show theirs.

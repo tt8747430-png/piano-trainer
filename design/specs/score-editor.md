@@ -755,6 +755,19 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Marks dragged freely (built 2026-12-09)
+
+**Research.** MuseScore: any element is dragged freely and keeps its offset; Shift-drag re-anchors it to another note;
+Reset position (Ctrl+R) returns it. Sibelius (`sibelius/score-editing/DRAG_INTERACTIONS.md`): objects dragged with
+the mouse keep an X and Y offset; Reset Position clears both. Owner, 2026-12-09: "the text is freely movable and all
+other text and annotations or other ornaments are freely movable on the score like the musescore does". Replaces the
+ruling of 2026-12-04 that a plain drag moved a mark along the beats.
+**Built.** A dynamic, text, expression, tempo change, Roman numeral, swing mark, fermata, hairpin, breath, caesura
+or laissez vibrer dragged with the mouse or a finger moves freely in both directions by half spaces and stays there,
+saved with the note (`offsets` up and down, `shifts` across, MEI `vo` and `ho`, MusicXML `relative-y` and
+`relative-x`), one Undo for the whole drag; with Shift held it moves to another beat or staff as before. Reset
+position (⌘⇧P) clears both offsets; the arrows still move it up and down.
+
 #### Type a tempo, a key, a time signature (built 2026-12-09)
 
 **Research.** Dorico's popovers (`dorico/ui-flow/APP_FLOW.md`, Write mode: ⇧T tempo, ⇧K key, ⇧M meter; typed codes
