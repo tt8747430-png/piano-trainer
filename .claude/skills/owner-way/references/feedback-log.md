@@ -400,13 +400,22 @@ owner's, typos fixed.
   hidden, the name and glyph soft; the last part shown keeps its eye, greyed); in the editor Edit instruments. Every
   settings page a row or a header button opens is a full page under the status bar with ← and its title centred, Back
   going where it came from. Never again on a phone: a ✕ drawer for settings, a Parts button of its own.
+- **The band's phone settings are drawers, their controls in place (owner, 2026-12-09: "and make proper drawers and
+  proper componentns librraries. these current controls are very bad and not good ui"):** on a phone, Playback options,
+  Piano keys, Transpose and MIDI keyboard rise from the foot as the kit's bottom sheet (BSHEET: grabber, title centred,
+  no ✕ and no Done; a swipe, the backdrop or Esc closes it), as Flat's phone tools (`FLAT_UI_SHELL_AND_MOTION.md`,
+  useToolBottomSheet: a tool opens a bottom sheet under 768). A value is set where it shows, never on a page of its
+  own: Playback speed is the − 1.0× + stepper, Mode (Listen · Wait), Hands (Both hands · Right hand · Left hand) and
+  Metronome (Count-in · On · Off) are segmented rows in one card, as Flat's MobilePlaybackSettings keeps speed's − / +
+  and the metronome's three buttons in the sheet (`FLAT_PLAYER_AND_PIANO.md` 1.2, 1.4); Piano (3D · 2D · Off) and
+  Labels (None · C only · All notes) the same. Only Audio, a list of its own, opens inside the drawer with ←, as does
+  MIDI keyboard's Keyboard. Replaces "Playback options is a page of rows, each opening its own page"; ☰ stays Flat's
+  panel. Never again: a page for one choice of three.
 - **☰ and the settings pages as Flat's; no Duplicate or Archive (owner, 2026-11-26: "and also the settings pages, and
   also remove the duplicate and archive the song, and also refactor the hands setting and the metronome and other
   settings"):** on a phone ☰ is Flat's menu (flat-score-editor 083): a panel dropping from ☰ under the header, never a
   bottom sheet; Practice | Edit at its top; each row its glyph, its name, its value soft and an arrow. No Done on a
-  phone settings page. Playback options is a page of rows, each opening its own page with ← whose choices are rows with
-  the current one checked (Hands: Both hands, Right hand, Left hand; Metronome: Count-in, On, Off; Playback speed: the −
-  1.0× + stepper over 0.5×, 0.75×, 1.0×). Duplicate song and Archive song are not in the song's menu on either size (the
+  phone settings page. Playback options is a drawer since 2026-12-09 (below). Duplicate song and Archive song are not in the song's menu on either size (the
   library's row keeps them). Never again: a bottom-sheet ☰, pop-up values inside a phone settings sheet, Done on a phone
   settings page, Duplicate or Archive in the song's menu.
 - **Audio in Playback options; Version history in ☰ (owner, 2026-11-26: "i dont like that we have the audio in the menu

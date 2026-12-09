@@ -800,7 +800,7 @@ _HPOP = f'position: absolute; z-index: 61; box-sizing: border-box; border-radius
 _HCAP = lambda t: f'<h3 style="margin: 0; font-size: 15px; font-weight: 600">{t}</h3>'
 def _HPOPOVER(cond, title, body, pos, w, phone=False, back=None):
     if phone:
-        return FSHEET(cond, title, f'<div style="display: flex; flex-direction: column; overflow: hidden; padding-inline: 12px; {_CARD}">{body}</div>', close='hdClose', back=back)
+        return BSHEET(cond, title, f'<div style="display: flex; flex-direction: column; overflow: hidden; padding-inline: 12px; {_CARD}">{body}</div>', done=None, close='hdClose', back=DRAWERBACK(back) if back else '')
     return (f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{hdClose}}}}" style="position: absolute; inset: 0; z-index: 60"></div>'
             f'<section role="dialog" aria-label="{title}" style="{_HPOP}; {pos}; width: {w}px"><h2 style="margin: 0; padding: 4px 0 4px; font-size: 15px; font-weight: 600">{title}</h2>{body}</section></sc-if>')
 def _HVOLROW(i):
@@ -818,6 +818,18 @@ def TRROWS(big=False):
     if not big:
         return f'<div style="display: flex; flex-direction: column; margin: 0 -12px">{semis}{keyrow}{back}</div>'
     return f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{semis}{keyrow}{back}</div>'
+DRAWERBACK = lambda act: f'<button type="button" aria-label="Back" data-tip="Back" onClick="{{{{{act}}}}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{CHEV_L}</button>'
+def _DRAWERSEG(label, lst, first=False):
+    line = '' if first else f'; box-shadow: inset 0 1px 0 {LINE}'
+    return (f'<div role="group" aria-label="{label}" style="display: flex; flex-direction: column; gap: 8px; padding: 12px{line}">'
+            f'<span style="font-size: 16px">{label}</span>{SEGC(lst, fs=15, fill=True)}</div>')
+def OPTSDRAWER(practice, speed):
+    step = (f'<div style="min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 12px">'
+            f'<span style="flex: 1; font-size: 16px">Playback speed</span>' + STEPPER('hdSpeedL', 'hdSlower', 'hdFaster', w=56, dis=True, less='Slower', more='Faster') + '</div>')
+    segs = ((_DRAWERSEG('Mode', 'selModeOpts') + _DRAWERSEG('Hands', 'selHandsOpts')) if practice else '') + _DRAWERSEG('Metronome', 'selMetOpts')
+    aud = FROWS([('Aud', 'Audio', '{{hdRoomL}}', 'hdGoAud')], fs=16)
+    return (f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{step}{segs}</div>'
+            f'<div style="overflow: hidden; {_CARD}">{aud}</div>')
 def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=False):
     rows = lambda *r: f'<div style="display: flex; flex-direction: column; margin: 0 -12px">{"".join(r)}</div>'
     qb = lambda lab, act, svg: f'<button type="button" aria-label="{lab}" onClick="{{{{{act}}}}}" disabled="{{{{{act}Dis}}}}" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
@@ -832,15 +844,8 @@ def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=Fals
     else:
         opts = rows(speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '', 1), *((SELROW('Mode', 'selMode'), SELROW('Hands', 'selHands')) if practice else ()))
     if phone:
-        items = [('Aud', 'Audio', '{{hdRoomL}}', 'hdGoAud'), ('Met', 'Metronome', '{{selMetV}}', 'hdGoMet'), ('Speed', 'Playback speed', '{{hdSpeedL}}', 'hdGoSpeed')] + ([('Mode', 'Mode', '{{selModeV}}', 'hdGoMode'), ('Hands', 'Hands', '{{selHandsV}}', 'hdGoHands')] if practice else [])
-        out = FSHEET('hdOptsMain', 'Playback options', f'<div style="overflow: hidden; {_CARD}">' + FROWS(items, fs=16) + '</div>', close='hdClose')
-        sp = speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '').replace('Playback speed', 'Speed')
-        if practice:
-            out += FSHEET('hdSubModeOn', 'Mode', FRADIO('selMode'), close='hdClose', back='hdSubBack')
-            out += FSHEET('hdSubHandsOn', 'Hands', FRADIO('selHands'), close='hdClose', back='hdSubBack')
-        out += FSHEET('hdSubAudOn', 'Audio', AUDPANEL(phone=True), close='hdClose', back='hdSubBack')
-        out += FSHEET('hdSubMetOn', 'Metronome', FRADIO('selMet'), close='hdClose', back='hdSubBack')
-        out += FSHEET('hdSubSpeedOn', 'Playback speed', f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{sp}</div>' + FRADIO('selSpeed'), close='hdClose', back='hdSubBack')
+        out = BSHEET('hdOptsMain', 'Playback options', OPTSDRAWER(practice, speed), done=None, close='hdClose')
+        out += BSHEET('hdSubAudOn', 'Audio', AUDPANEL(phone=True), done=None, close='hdClose', back=DRAWERBACK('hdSubBack'))
     else:
         out = _HPOPOVER('hdOptsOn', 'Playback options', opts, f'left: {opts_left}px; top: 65px', 320, phone)
     snd = SWITCHROW('Sound from the app', 'hdSndOn', 'hdSnd', 'hdSndTr', 'hdSndKn')
@@ -854,8 +859,7 @@ def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=Fals
         f'<sc-if value="{{{{hdMidiNone}}}}" hint-placeholder-val="{{{{false}}}}">' + none + '</sc-if>'), f'left: {midi_left}px; top: 65px', 320, phone, back='hdMidiBack')
     if keys_right is not None:
         if phone:
-            out += FSHEET('hdKeysMain', 'Piano keys', '<div style="display: flex; flex-direction: column; gap: 24px">'
-                          + ''.join(f'<section aria-label="{t}" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">{t}</h3>{FRADIO(k)}</section>' for t, k in (('Piano', 'selKb'), ('Labels', 'selLab'))) + '</div>', close='hdClose')
+            out += BSHEET('hdKeysMain', 'Piano keys', f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">' + _DRAWERSEG('Piano', 'selKbOpts', first=True) + _DRAWERSEG('Labels', 'selLabOpts') + '</div>', done=None, close='hdClose')
         else:
             out += _HPOPOVER('hdKeysOn', 'Piano keys', rows(SELROW('Piano', 'selKb', False), SELROW('Labels', 'selLab')), f'right: {keys_right}px; top: 65px', 320, phone)
     return out
@@ -1007,7 +1011,7 @@ def SELKEYS(S, SET, specs):
     for name, opts, cur, pick in specs:
         L = repr([list(x) for x in opts])
         out.append(f"...((c) => ({{ {name}V: ({L}.find((o) => o[0] === c) || [0, ''])[1], {name}On: {S}.selPop === '{name}', {name}X: {S}.selPop === '{name}' ? 'true' : 'false', {name}Bg: {S}.selPop === '{name}' ? '#EEE9E2' : 'transparent', "
-                   f"{name}Tg: () => {SET}({{ selPop: {S}.selPop === '{name}' ? null : '{name}' }}), {name}Opts: {L}.map(([id, l]) => ({{ l, cur: id === c, on: id === c ? 'true' : 'false', pick: () => {{ ({pick})(id); {SET}({{ selPop: null }}); }} }})) }}))({cur}),")
+                   f"{name}Tg: () => {SET}({{ selPop: {S}.selPop === '{name}' ? null : '{name}' }}), {name}Opts: {L}.map(([id, l]) => ({{ l, cur: id === c, on: id === c ? 'true' : 'false', bg: id === c ? '#FEFDFB' : 'transparent', sh: id === c ? '0 1px 2px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.08)' : 'none', fw: id === c ? 600 : 500, pick: () => {{ ({pick})(id); {SET}({{ selPop: null }}); }} }})) }}))({cur}),")
     return ' '.join(out)
 
 def ACCPANEL():

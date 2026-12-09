@@ -4,6 +4,16 @@
 
 Canvas v130, https://claude.ai/artifact/HezkVS2MXdwz7uJ14KDGgp (the Player now lives on the one canvas, https://claude.ai/artifact/9J6uVajsp9EDULa5zsKwJH, Version 122). Each line names the owner's words it rests on.
 
+**The band's phone settings are drawers, their values set in place (canvas, 2026-12-09).** Owner: "and make proper
+drawers and proper componentns librraries. these current controls are very bad and not good ui". On a phone,
+Playback options, Piano keys, Transpose and MIDI keyboard are the kit's bottom sheet (BSHEET: grabber, centred title,
+no ✕ or Done; the backdrop, a swipe or Esc closes it), as Flat opens its phone tools (`FLAT_UI_SHELL_AND_MOTION.md`,
+useToolBottomSheet, under 768). Playback options holds one card: Playback speed (− 1.0× +), Mode (Listen · Wait),
+Hands (Both hands · Right hand · Left hand), Metronome (Count-in · On · Off), each a segmented row under its name, as
+Flat's MobilePlaybackSettings keeps speed's − / + and the metronome's three buttons in its sheet
+(`FLAT_PLAYER_AND_PIANO.md` 1.2, 1.4); then Audio ›, which opens inside the drawer with ←. Piano keys: Piano (3D · 2D ·
+Off) and Labels (None · C only · All notes). This replaces the page per value (2026-11-26); ☰ stays Flat's panel.
+
 **The Chord player gets a piano; the Player gets Night; bigger targets (canvas Version 122, 2026-11-11).** Owner:
 "1. yes 2. yes 3. 1. your recommendation 2. yes 3. yes. and also the piano settings in the player are not correct
 height and the rows don't have enough place".
