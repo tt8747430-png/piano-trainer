@@ -755,6 +755,16 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Detect staccato and Detect tenuto (small) (built 2026-12-09)
+
+**Research.** Sibelius's Flexi-time options, Notate › Staccato when shorter than 35% and Tenuto when longer than 110%,
+both on (`sibelius/piano-trainer-comparison/PIANO_TRAINER_VS_SIBELIUS.md` §2, "`Notate` › `Tenuto` + `When longer
+than` % | on, 110% | Ref p.351 | absent | gap", and F4). The app detected staccato always and tenuto never.
+
+**Built.** Review your recording gains Detect staccato and Detect tenuto, both on, after Detect grace notes (canvas
+v1047). A note held under 35% of the time to the next note is written staccato; one held past 110% of it is written
+tenuto. Turning either off writes the note plain; the preview shows what Save writes. MIDI import keeps its notes plain.
+
 #### Start beam and Start secondary beam (small) (built 2026-12-09)
 
 **Research.** Sibelius's keypad, beam group (F9): Start beam ("Breaks the beam from the previous note"), Middle of beam,

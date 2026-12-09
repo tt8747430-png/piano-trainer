@@ -49,10 +49,10 @@ export function reviewMusic(
       hand: n.midi >= split ? 'rh' : 'lh',
       startTick: n.startTick,
       durationTicks: n.durationTicks,
-      ...(n.staccato || n.grace
+      ...(n.articulation || n.grace
         ? {
             marks: {
-              ...(n.staccato ? { articulations: ['staccato' as const] } : {}),
+              ...(n.articulation ? { articulations: [n.articulation] } : {}),
               ...(n.grace
                 ? { grace: n.grace.map((g) => ({ midi: g, spelled: spelledInKey(g, key) })) }
                 : {}),

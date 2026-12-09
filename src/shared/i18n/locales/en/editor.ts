@@ -635,6 +635,8 @@ export const editor = {
     quantize: 'Quantize',
     fillGaps: 'Fill gaps',
     graces: 'Detect grace notes',
+    staccato: 'Detect staccato',
+    tenuto: 'Detect tenuto',
     hideRaw: 'Hide raw notes',
     split: 'Split point',
     splitAt: 'Split point: {{key}}',

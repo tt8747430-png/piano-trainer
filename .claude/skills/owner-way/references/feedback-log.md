@@ -205,6 +205,10 @@ owner's, typos fixed.
 - **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
   recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
 
+- **Detect staccato and tenuto (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):**
+  Review your recording holds Detect staccato and Detect tenuto, both on, after Detect grace notes, as Sibelius's
+  Notate options.
+
 - **Beam keys (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Start beam and Start
   secondary beam join Join beams and No beam, as Sibelius's keypad.
 

@@ -641,6 +641,8 @@ export const editor: LocaleResources['editor'] = {
     quantize: 'Квантование',
     fillGaps: 'Заполнять паузы',
     graces: 'Распознавать форшлаги',
+    staccato: 'Распознавать стаккато',
+    tenuto: 'Распознавать тенуто',
     hideRaw: 'Скрыть сыгранные ноты',
     split: 'Граница рук',
     splitAt: 'Граница рук: {{key}}',

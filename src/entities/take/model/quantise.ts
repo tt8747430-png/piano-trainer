@@ -1,5 +1,6 @@
 import {
   isCompound,
+  type Articulation,
   TICKS_PER_BEAT,
   type Meter,
   type Midi,
@@ -30,18 +31,21 @@ export interface QuantisedNote {
   readonly midi: Midi
   readonly startTick: Tick
   readonly durationTicks: Tick
-  readonly staccato?: true
+  readonly articulation?: Extract<Articulation, 'staccato' | 'tenuto'>
   readonly grace?: readonly Midi[]
 }
 
 export interface QuantiseChoice {
   readonly fillGaps?: boolean
   readonly graces?: boolean
+  readonly staccato?: boolean
+  readonly tenuto?: boolean
 }
 
 const SHORTEST_HELD = (TICKS_PER_BEAT * 10) / 256
 const SOFTEST_STRIKE = 8
 const STACCATO_SHARE = 0.35
+const TENUTO_SHARE = 1.1
 
 const ticksAt = (ms: number, tempo: number): number => (ms / 1000) * (tempo / 60) * TICKS_PER_BEAT
 
@@ -84,7 +88,7 @@ const NO_GRACES: Graces = { leading: new Set(), before: new Map() }
 export function quantise(
   take: Take,
   grid: Duration,
-  { fillGaps = true, graces = true }: QuantiseChoice = {},
+  { fillGaps = true, graces = true, staccato = true, tenuto = true }: QuantiseChoice = {},
 ): QuantisedNote[] {
   const step = ticksOf(grid, take.meter)
   const snap = (ms: number) => Math.round(ticksAt(ms, take.tempo) / step) * step
@@ -116,7 +120,8 @@ export function quantise(
       const next = kept[i + 1]?.startTick ?? Infinity
       const following = onsets.find((onset) => onset > startTick)
       const gap = following === undefined ? 0 : following - startTick
-      const short = gap > step && held < gap * STACCATO_SHARE
+      const short = staccato && gap > step && held < gap * STACCATO_SHARE
+      const long = tenuto && gap > 0 && held > gap * TENUTO_SHARE
       const until = short
         ? startTick + gap
         : fillGaps && following !== undefined
@@ -126,7 +131,7 @@ export function quantise(
         midi,
         startTick,
         durationTicks: Math.min(until, next) - startTick,
-        ...(short ? { staccato: true } : {}),
+        ...(short ? { articulation: 'staccato' } : long ? { articulation: 'tenuto' } : {}),
         ...(grace.length > 0 ? { grace } : {}),
       })
     })

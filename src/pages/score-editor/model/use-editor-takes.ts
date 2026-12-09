@@ -18,6 +18,7 @@ import {
   useTakesStoreApi,
   type Take,
   type TakeId,
+  type QuantiseChoice,
 } from '@/entities/take'
 import { deleteTake, saveTake } from '@/features/manage-takes'
 import { recordTakeAccuracy } from '@/features/record-practised'
@@ -47,8 +48,7 @@ interface WriteChoice {
   readonly into: TakeInto
   readonly split: Midi
   readonly grid: Duration
-  readonly fillGaps: boolean
-  readonly graces: boolean
+  readonly notate: QuantiseChoice
 }
 
 export type TakesPage =
@@ -157,10 +157,10 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
     [settings],
   )
 
-  const write = (take: Take, { into, split, grid, fillGaps, graces }: WriteChoice) => {
+  const write = (take: Take, { into, split, grid, notate }: WriteChoice) => {
     store.dispatch({
       type: 'take',
-      parts: takeParts(quantise(take, grid, { fillGaps, graces }), into, split),
+      parts: takeParts(quantise(take, grid, notate), into, split),
       pedal: quantisePedal(take, grid),
     })
     show(null)

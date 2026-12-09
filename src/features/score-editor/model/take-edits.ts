@@ -37,14 +37,14 @@ function writePart(draft: Draft, { layer, notes }: TakePart, span: TickSpan): Dr
   const added = played.map((n) => {
     const at = span.from + n.startTick
     const marks = {
-      ...(n.staccato ? { articulations: ['staccato' as const] } : {}),
+      ...(n.articulation ? { articulations: [n.articulation] } : {}),
       ...(n.grace ? { grace: n.grace.map((key) => spelledIn(draft, key, at)) } : {}),
     }
     return {
       ...spelledIn(draft, n.midi, at),
       startTick: at,
       durationTicks: n.durationTicks,
-      ...(n.staccato || n.grace ? { marks } : {}),
+      ...(n.articulation || n.grace ? { marks } : {}),
     }
   })
   return withNotes(draft, layer, [...clearedIn(notesOf(draft, layer), span), ...added])
