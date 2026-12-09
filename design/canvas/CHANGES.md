@@ -8,7 +8,6 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-09 · NOTECOLOURS · View › Sheet options gains Note colours (off) after Note names: each notehead in its Boomwhackers colour by pitch (C red, D orange, E yellow, F light green, G dark green, A purple, B pink, the sharps between), as Flat's Note heads › Color › Boomwhackers and Sibelius's Boomwhacker Note Colors · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
 
 
 
@@ -40,6 +39,8 @@ the next publish sends every pending board and the lines get the new version.
 
 
 ## Changes
+
+- 2026-12-09 · NOTECOLOURS · View › Sheet options gains Note colours (off) after Note names: each notehead in its Boomwhackers colour by pitch (C red, D orange, E yellow, F light green, G dark green, A purple, B pink, the sharps between), as Flat's Note heads › Color › Boomwhackers and Sibelius's Boomwhacker Note Colors · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1063
 
 - 2026-12-09 · GRAPHICS · Export gains Graphics (.svg) after Audio: each page as an SVG, several pages zipped, as Dorico's Graphics export, MuseScore's SVG and Flat's image export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1062
 
