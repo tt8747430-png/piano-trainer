@@ -342,6 +342,25 @@ def VERPAGE(h, ph=False):
         n += h.count(a); h = h.replace(a, '<sc-if value="{{isPiano}}" hint-placeholder-val="{{true}}">' + pia(a, b) + '</sc-if><sc-if value="{{isLead}}" hint-placeholder-val="{{false}}">' + b + '</sc-if>')
     assert n
     return h
+_CTXROW = lambda l, k, cap, col=None: ('html', f'<button type="button" role="menuitem" onClick="{{{{ctxDo}}}}" data-tip="{k}" style="width: 100%; height: 40px; box-sizing: border-box; border: 0; border-radius: 10px; background: transparent; padding: 0 12px; display: flex; align-items: center; gap: 16px; color: {col or INK}; font: inherit; font-size: 15px; text-align: left; cursor: pointer"><span style="flex: 1">{l}</span><span style="flex: none; font-size: 13px; color: {SOFT}; font-variant-numeric: tabular-nums">{cap}</span></button>')
+_CTXTHING = [_CTXROW('Cut', 'cut', '⌘X'), _CTXROW('Copy', 'copy', '⌘C'), _CTXROW('Paste', 'paste', '⌘V'), ('sep', ''),
+             _CTXROW('Up a semitone', 'up', '⇧↑'), _CTXROW('Down a semitone', 'down', '⇧↓'), _CTXROW('Up an octave', 'up8', '⌘↑'), _CTXROW('Down an octave', 'down8', '⌘↓'), _CTXROW('Respell', 'respell', '⇧J'), ('sep', ''),
+             _CTXROW('Tie', 'tie', ','), _CTXROW('Voice 2', 'voice', '⇧V'), _CTXROW('Flip', 'flip', '⇧X'), _CTXROW('Hide', 'hide', '⌘⇧H'), ('sep', ''),
+             _CTXROW('Delete', 'delete', '⌫', RED)]
+_CTXPAPER = [_CTXROW('Paste', 'paste', '⌘V'), ('sep', ''),
+             _CTXROW('Chord symbol', 'chord', '⌘K'), _CTXROW('Lyrics', 'lyrics', '⌘L'), _CTXROW('Dynamic', 'dynamic', '⇧D'), _CTXROW('Text', 'text', '⌘E'), _CTXROW('Rehearsal mark', 'mark', '⌥M'), ('sep', ''),
+             _CTXROW('Bar after', 'barAfter', '⌥↩'), _CTXROW('Bar at the end', 'barEnd', '⌘⇧↩'), _CTXROW('New line', 'newLine', '⌘↩'), ('sep', ''),
+             _CTXROW('Start repeat', 'repStart', '['), _CTXROW('End repeat', 'repEnd', ']')]
+def _CTXMENU():
+    return ('<div data-ctxroot aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none"></div>' + ROWMENU('ctxThing', 'Selection', _CTXTHING, 'ctxPos', 260, 'ctxClose')
+            + ROWMENU('ctxPaper', 'Add to the score', _CTXPAPER, 'ctxPos', 260, 'ctxClose'))
+_SELMENU0 = SELMENU
+SELMENU = lambda: _SELMENU0() + _CTXMENU()
+_CTXJS = ("ctxThing: st.ctx === 'thing', ctxPaper: st.ctx === 'paper', ctxPos: st.ctxPos ?? 'left: 16px; top: 120px', ctxClose: () => set({ ctx: null }), ctxDo: () => set({ ctx: null }), "
+          "openCtx: (e) => { e.preventDefault(); let n = e.currentTarget; while (n && !n.querySelector('[data-ctxroot]')) n = n.parentElement; const p = n ? n.querySelector('[data-ctxroot]') : document.body, r = p.getBoundingClientRect(), k = (r.width / p.offsetWidth) || 1, x = Math.round((e.clientX - r.left) / k), y = Math.round((e.clientY - r.top) / k), t = e.target, thing = !!(t && t.closest && t.closest('svg') && t.tagName !== 'svg' && t.tagName !== 'rect'), h = thing ? 560 : 500, W = p.offsetWidth, H = p.offsetHeight; set({ ctx: thing ? 'thing' : 'paper', ctxPos: 'left: ' + Math.min(x, W - 268) + 'px; top: ' + Math.max(8, Math.min(y, H - h - 8)) + 'px' }); }, ")
+ED4 = ED4.replace('    return { ...common(st, set),', '    return { ...common(st, set), ' + _CTXJS, 1)
+eph4 = eph4.replace('<article aria-label="Page 1" ', '<article aria-label="Page 1" onContextMenu="{{openCtx}}" ')
+elm4 = elm4.replace('<article aria-label="Page 1" ', '<article aria-label="Page 1" onContextMenu="{{openCtx}}" ')
 eph4, elm4 = VERPAGE(eph4, ph=True), VERPAGE(elm4)
 phone('Editor', 'Score editor, phone', SHOWSTATES() + eph4, PHJS(ED4), PHLAYERS(ED_SAVED) + SELMENU(), bar=SHEET)
 GOTO_FIELD = '<div style="display: flex; align-items: center; gap: 12px"><input value="9" aria-label="Bar" type="text" inputmode="numeric" enterkeyhint="go" style="width: 96px; height: 48px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 12px; background: #FEFDFB; box-shadow: 0 0 0 2px #332921; font: inherit; font-size: 17px; font-variant-numeric: tabular-nums; color: #332921; outline: none"><span style="font-size: 15px; color: #685E56; font-variant-numeric: tabular-nums">of 16</span></div>'
