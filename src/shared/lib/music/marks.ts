@@ -176,6 +176,9 @@ export const SWING_TEXT: Readonly<Record<SwingMark, string>> = {
   straight: 'Straight',
 }
 
+export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square'] as const
+export type Notehead = (typeof NOTEHEADS)[number]
+
 export const PEDALS = ['down', 'up', 'change'] as const
 export type Pedal = (typeof PEDALS)[number]
 
@@ -215,6 +218,7 @@ export interface NoteMarks {
   readonly step?: string
   readonly stem?: StemSide
   readonly beam?: BeamMark
+  readonly head?: Notehead
 }
 
 const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {

@@ -20,6 +20,7 @@ import {
   parseNumeral,
   pedalLine,
   SWING_MARKS,
+  type Notehead,
   SWING_TEXT,
   signatureKey,
   type Articulation,
@@ -187,6 +188,14 @@ const EXPRESSION_WORDS = new Map<string, Expression>([
   ['sostenuto', 'sostenuto'],
   ['mano destra', 'md'],
   ['mano sinistra', 'ms'],
+])
+
+const HEAD_OF: ReadonlyMap<string, Notehead> = new Map([
+  ['x', 'cross'],
+  ['diamond', 'diamond'],
+  ['slash', 'slash'],
+  ['triangle', 'triangle'],
+  ['square', 'square'],
 ])
 
 const SWING_BY_TEXT = new Map(SWING_MARKS.map((swing) => [SWING_TEXT[swing], swing] as const))
@@ -895,6 +904,8 @@ function readNote(
   let leftOut = 0
   const ties = childrenOf(note, 'tie').map((tie) => tie.attrs.type)
   let tieStart = ties.includes('start')
+  const head = HEAD_OF.get(textAt(note, 'notehead') ?? '')
+  if (head) marks.head = head
   let tieStop = ties.includes('stop')
   for (const notations of childrenOf(note, 'notations')) {
     for (const child of notations.children) {

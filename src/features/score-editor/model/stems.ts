@@ -6,6 +6,7 @@ import {
   topLineStep,
   writtenShift,
   type BeamMark,
+  type Notehead,
   type StemSide,
   type Tick,
 } from '@/shared/lib/music'
@@ -133,6 +134,33 @@ export function beamNotes(draft: Draft, layer: NoteLayer, where: Where, beam: Be
     layer,
     notes.map((n) => (chosen.has(n) ? withBeam(n, on ? null : beam) : n)),
   )
+}
+
+export function headNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  head: Notehead | null,
+): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = new Set(notes.filter(isAt(where)))
+  if (taken.size === 0) return draft
+  const headed = (n: DraftNote): DraftNote => {
+    const { head: _was, ...rest } = n.marks ?? {}
+    const marks = head ? { ...rest, head } : rest
+    const { marks: _old, ...plain } = n
+    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+  }
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (taken.has(n) ? headed(n) : n)),
+  )
+}
+
+export function headOf(state: EditorState): Notehead | null | undefined {
+  const heads = new Set(spellNotes(state).map((n) => n.marks?.head ?? null))
+  return heads.size === 1 ? [...heads][0] : undefined
 }
 
 export function regroupNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {

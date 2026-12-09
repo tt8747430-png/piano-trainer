@@ -1,3 +1,4 @@
+import type { Notehead } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
 import type { CrossTo } from './notes'
@@ -205,6 +206,7 @@ export type EditorAction =
   | { readonly type: 'invert' }
   | { readonly type: 'retrograde' }
   | { readonly type: 'regroup' }
+  | { readonly type: 'notehead'; readonly head: Notehead | null }
   | { readonly type: 'chord'; readonly chord: Chord }
   | { readonly type: 'take'; readonly parts: readonly TakePart[] }
   | { readonly type: 'bars'; readonly edit: BarEdit }

@@ -603,6 +603,15 @@ between notes, so both already follow the meter; what a learner can set against 
 off, so they beam by the time signature again. Greyed with "Select one or more notes first." until notes are chosen,
 and with "The chosen notes already follow the time signature." when none carries a beam of its own.
 
+#### Noteheads (medium) (built 2026-12-09)
+
+**Research.** MuseScore's Noteheads palette, Dorico's notehead sets (`_shared/app-ready-data/notehead-sets.json`) and
+Flat's notehead tools (`FLAT_SETTINGS_TOOLS_FLOWS.md` §3.1 essentials: Normal, X, Slash, Diamond, Triangle, Square):
+a shape per note for spoken or unpitched notes, harmonics and rhythm slashes.
+**Built.** Pitch and representation's Notehead ▾, after Invert, a menu of Normal, Cross, Diamond, Slash, Triangle and
+Square, greyed until a note is chosen, the chosen notes' shape pressed. Saved as `head:diamond`; MEI's `head.shape`
+engraves it; MusicXML writes and reads `<notehead>`.
+
 #### Page sizes (medium) (built 2026-12-09)
 
 **Research.** Dorico's 19 page sizes (`_shared/app-ready-data/page-sizes.json`): ISO A3, A4, A5, B4, B5, C4; US Letter,
@@ -646,7 +655,7 @@ mark and other words a section's name.
 
 From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 and §3:
 
-Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `accidentals.json`, `notehead-sets.json`, `line-styles.json`, `playing-techniques.json`.
+Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `accidentals.json`, `line-styles.json`, `playing-techniques.json`.
 
 ### 3. Rejected
 

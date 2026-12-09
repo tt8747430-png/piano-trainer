@@ -11,6 +11,7 @@ import {
   type Ornament,
   numeralText,
   parseNumeral,
+  NOTEHEADS,
   type SwingMark,
   TREMOLO_STROKES,
 } from '@/shared/lib/music'
@@ -96,6 +97,7 @@ const TWO_NOTE_TREMOLO = /^ftrem([1-3])$/
 const TEMPO = 'tempo:'
 const NUMERAL = 'rn:'
 const TEXT = 'txt:'
+const HEAD = 'head:'
 const SWING_WORDS: Readonly<Record<SwingMark, string>> = {
   eighths: 'swing8',
   eighthsLight: 'swing8light',
@@ -198,7 +200,10 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'stemv') read = once('stem', 'down')
     else if (word === 'beam') read = once('beam', 'join')
     else if (word === 'nobeam') read = once('beam', 'break')
-    else if (word.startsWith(GRACE)) {
+    else if (word.startsWith(HEAD)) {
+      const head = NOTEHEADS.find((each) => each === word.slice(HEAD.length))
+      read = head !== undefined && once('head', head)
+    } else if (word.startsWith(GRACE)) {
       const grace = readGrace(word.slice(GRACE.length))
       read = grace !== null && once('grace', grace)
     } else if (word.startsWith(APPOGGIATURA)) {
@@ -228,6 +233,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.slurEnd && ')',
     marks.stem && (marks.stem === 'up' ? 'stem^' : 'stemv'),
     marks.beam && (marks.beam === 'join' ? 'beam' : 'nobeam'),
+    marks.head && `${HEAD}${marks.head}`,
     marks.articSide && (marks.articSide === 'above' ? 'art^' : 'artv'),
     marks.tieSide && (marks.tieSide === 'above' ? 'tie^' : 'tiev'),
     marks.octave,

@@ -17,6 +17,7 @@ import {
   type SpelledNote,
   type NoteLyrics,
   type NoteMarks,
+  type Notehead,
   type Pedal,
   type TempoUnit,
   type Tick,
@@ -263,6 +264,14 @@ interface Open {
   octave: false | 8 | 15
   gliss?: boolean
   tremolo?: number
+}
+
+const HEAD_XML: Readonly<Record<Notehead, string>> = {
+  cross: 'x',
+  diamond: 'diamond',
+  slash: 'slash',
+  triangle: 'triangle',
+  square: 'square',
 }
 
 class PartWriter {
@@ -658,6 +667,7 @@ class PartWriter {
           written.accidental === null ? '' : accidentalXml(written.accidental, written.courtesy),
           modification,
           marks?.stem ? text('stem', marks.stem) : '',
+          marks?.head ? text('notehead', HEAD_XML[marks.head]) : '',
           number === undefined ? '' : text('staff', number),
           first && beam ? tag('beam', { number: 1 }, beam) : '',
           notations ? tag('notations', {}, notations) : '',

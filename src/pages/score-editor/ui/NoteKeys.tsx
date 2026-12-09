@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ArrowDown, ArrowLeftRight, ArrowUp, ArrowUpDown, ChevronDown } from 'lucide-react'
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -5,6 +6,7 @@ import { useShallow } from 'zustand/react/shallow'
 import {
   beamedAs,
   canRegroup,
+  headOf,
   canTie,
   carriesAccidental,
   chordToRespell,
@@ -22,7 +24,7 @@ import {
   type EditMode,
   type GraceKind,
 } from '@/features/score-editor'
-import { isCompound, type Accidental } from '@/shared/lib/music'
+import { isCompound, NOTEHEADS, type Accidental, type Notehead } from '@/shared/lib/music'
 import { TUPLET_COUNTS, type TupletCount } from '@/shared/lib/notation'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -663,6 +665,73 @@ function RegroupKey() {
   )
 }
 
+const HEAD_PATHS: Readonly<Record<Notehead, ReactNode>> = {
+  cross: <path d="M5.5 14.5l7 7m0-7l-7 7" stroke="currentColor" strokeWidth="1.8" />,
+  diamond: (
+    <path d="M9 14l3.5 4-3.5 4-3.5-4z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+  ),
+  slash: <path d="M4.5 21.5l9-7" stroke="currentColor" strokeWidth="3" />,
+  triangle: <path d="M9 14.2l4 7.3H5z" />,
+  square: <path d="M5.5 14.5h7v7h-7z" />,
+}
+
+function HeadGlyph({ head }: { head: Notehead | null }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
+      {head ? HEAD_PATHS[head] : <Head cx={9} cy={18} />}
+      <rect x="12.1" y="3" width="1.4" height="15" />
+    </svg>
+  )
+}
+
+function NoteheadKey({ head }: { head: Notehead | null }) {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const chosen = useEditorState((state) => spellNotes(state).length > 0)
+  const on = useEditorState((state) => chosen && headOf(state) === head)
+  return (
+    <PaletteKey
+      label={t(`noteheads.${head ?? 'normal'}`)}
+      disabled={!chosen}
+      reason={t('reason.chooseNote')}
+      pressed={on}
+      onClick={() => actions.dispatch({ type: 'notehead', head })}
+    >
+      <HeadGlyph head={head} />
+    </PaletteKey>
+  )
+}
+
+function NoteheadsKey() {
+  const { t } = useTranslation('editor')
+  const head = useEditorState((state) => headOf(state))
+  const label = t('noteheads.label')
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <PaletteKey label={label} pressed={Boolean(head)} span="wide">
+            <span aria-hidden className="flex items-center gap-0.5">
+              <HeadGlyph head={head ?? 'cross'} />
+              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
+            </span>
+          </PaletteKey>
+        }
+      />
+      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
+        <PaletteFormContext value="grid">
+          <KeyGrid label={label} fit>
+            <NoteheadKey head={null} />
+            {NOTEHEADS.map((each) => (
+              <NoteheadKey key={each} head={each} />
+            ))}
+          </KeyGrid>
+        </PaletteFormContext>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
 function TransformKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -759,6 +828,7 @@ export function PitchKeys() {
       <BeamKeys />
       <RegroupKey />
       <TransformKeys />
+      <NoteheadsKey />
     </KeyGrid>
   )
 }

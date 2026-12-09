@@ -21,6 +21,7 @@ import {
   SWING_TEXT,
   printedParts,
   rehearsalLetters,
+  type Notehead,
   type ChordPrint,
   tremoloStrokes,
   unitNote,
@@ -37,6 +38,14 @@ import {
 } from './types'
 import { barStartOf, beamedStems, beamPlan } from './beams'
 import { ticksOf } from './values'
+
+const HEAD_SHAPE: Readonly<Record<Notehead, string>> = {
+  cross: 'x',
+  diamond: 'diamond',
+  slash: 'slash',
+  triangle: 'isotriangle',
+  square: 'square',
+}
 
 export const pedalId = (tick: number): string => `ped-${tick}`
 export const BAR_MARK_KINDS = [
@@ -533,6 +542,7 @@ class Writer {
             ? `accid.ges="${ACCID[written.spelled.accidental]}"`
             : '',
         single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
+        marks?.head ? ` head.shape="${HEAD_SHAPE[marks.head]}"` : '',
         written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',
         written.role ? `type="role-${written.role}" head.fill="solid"` : '',
       ].filter(Boolean)
