@@ -363,6 +363,8 @@ export {
 export { pedalLine, type PedalEvent } from './pedal'
 export {
   BAR_REPEATS,
+  rehearsalLetter,
+  rehearsalLetters,
   BARLINES,
   barMarksOf,
   ENDINGS,

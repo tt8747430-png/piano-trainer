@@ -87,6 +87,25 @@ function NumeralKey() {
   )
 }
 
+function RehearsalKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  return (
+    <PaletteKey
+      label={t('barline.rehearsalMark')}
+      tool="rehearsalMark"
+      onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
+    >
+      <span
+        aria-hidden
+        className="grid size-6 place-items-center rounded-[3px] border-[1.5px] border-current font-sans text-[13px] font-bold"
+      >
+        A
+      </span>
+    </PaletteKey>
+  )
+}
+
 function ExpressionKeys({ group }: { group: ExpressionGroup }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -132,6 +151,7 @@ export function TextKeys() {
         <NumeralKey />
       </KeysWait>
       <FieldKey field="text" />
+      <RehearsalKey />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
         {TEXT_GROUPS.map((group) => (
           <ExpressionKeys key={group} group={group} />

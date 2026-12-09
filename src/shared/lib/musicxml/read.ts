@@ -471,7 +471,9 @@ export function readMusicXml(source: string): ReadScore {
               octave: (line) => (line ? octave.set(staff, line) : octave.delete(staff)),
               bar: (marks) => Object.assign(bar, marks),
               rehearsal: (text) => {
-                if (p === 0) bar.rehearsal ??= text
+                if (p !== 0) return
+                if (/^[A-Z]{1,3}$/.test(text.trim())) bar.rehearsalMark = true
+                else bar.rehearsal ??= text
               },
               tempo: (read) => {
                 const quarters = (each: { tempo: number; unit?: TempoUnit }) =>

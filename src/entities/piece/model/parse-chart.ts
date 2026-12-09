@@ -51,6 +51,7 @@ const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   '[3': { ending: 3 },
   '[4': { ending: 4 },
   Segno: { segno: true },
+  Reh: { rehearsalMark: true },
   Coda: { coda: true },
   Page: { pageBreak: true },
   '%': { barRepeat: 1 },

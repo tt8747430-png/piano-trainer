@@ -5,6 +5,7 @@ import {
   meterOf,
   meterSymbol,
   parseChordSymbol,
+  rehearsalLetters,
   tempoMark,
   beatUnit,
   SWING_TEXT,
@@ -272,6 +273,7 @@ class PartWriter {
   private readonly words = new Map<number, boolean>()
   private sung: string | undefined
   private readonly divisions: number
+  private readonly rehearsals: ReadonlyMap<number, string>
 
   constructor(
     private readonly score: Score,
@@ -281,6 +283,7 @@ class PartWriter {
     private readonly options: MusicXmlOptions,
   ) {
     this.divisions = ticksOf({ value: 4, dots: 0 }, score.meter)
+    this.rehearsals = rehearsalLetters(score.measures)
   }
 
   write(): string {
@@ -437,6 +440,8 @@ class PartWriter {
     const out: string[] = []
     const heading = this.options.headings?.find((each) => each.measure === index)
     if (heading) out.push(direction('above', tag('rehearsal', {}, escapeText(heading.text))))
+    const letter = this.rehearsals.get(index)
+    if (letter) out.push(direction('above', tag('rehearsal', { enclosure: 'square' }, letter)))
     if (measure.tempo !== undefined) {
       const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
       const mark = tempoMark(measure.tempo, unit, this.score.meter)

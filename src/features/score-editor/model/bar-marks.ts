@@ -26,7 +26,9 @@ export const BARLINE_CHOICES = [
 export const JUMP_CHOICES = ['segno', 'coda', 'toCoda', 'fine', ...JUMPS] as const
 export const REPEAT_BAR_CHOICES = ['barRepeat1', 'barRepeat2', 'multiRest'] as const
 export type BarMarkChoice =
-  (typeof BARLINE_CHOICES | typeof JUMP_CHOICES | typeof REPEAT_BAR_CHOICES)[number] | 'pageBreak'
+  | (typeof BARLINE_CHOICES | typeof JUMP_CHOICES | typeof REPEAT_BAR_CHOICES)[number]
+  | 'pageBreak'
+  | 'rehearsalMark'
 
 const BARLINE_OF: Partial<Record<BarMarkChoice, Barline>> = {
   repeatEnd: 'repeat',
@@ -39,7 +41,7 @@ const ENDING_OF: Partial<Record<BarMarkChoice, Ending>> = {
   ending3: 3,
   ending4: 4,
 }
-const AT_START = ['repeatStart', 'segno', 'coda', 'pageBreak'] as const
+const AT_START = ['repeatStart', 'segno', 'rehearsalMark', 'coda', 'pageBreak'] as const
 const AT_END = ['fine', 'toCoda'] as const
 
 const isOne = <T extends string>(all: readonly T[], value: string): value is T =>

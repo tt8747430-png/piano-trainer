@@ -13,6 +13,7 @@ export interface BarMarks {
   readonly times?: number
   readonly ending?: Ending
   readonly segno?: true
+  readonly rehearsalMark?: true
   readonly coda?: true
   readonly jump?: Jump
   readonly fine?: true
@@ -20,6 +21,19 @@ export interface BarMarks {
   readonly pageBreak?: true
   readonly barRepeat?: BarRepeat
   readonly multiRest?: number
+}
+
+export function rehearsalLetter(order: number): string {
+  const letter = String.fromCharCode(65 + (order % 26))
+  return letter.repeat(Math.floor(order / 26) + 1)
+}
+
+export function rehearsalLetters(bars: readonly BarMarks[]): ReadonlyMap<number, string> {
+  const letters = new Map<number, string>()
+  bars.forEach((bar, index) => {
+    if (bar.rehearsalMark) letters.set(index, rehearsalLetter(letters.size))
+  })
+  return letters
 }
 
 export const BAR_REPEATS = [1, 2] as const
@@ -33,6 +47,7 @@ const MARK_KEYS = [
   'times',
   'ending',
   'segno',
+  'rehearsalMark',
   'coda',
   'jump',
   'fine',
@@ -58,6 +73,7 @@ export function withoutBarMarks<B extends BarMarks>(bar: B): Omit<B, keyof BarMa
     times: _times,
     ending: _ending,
     segno: _segno,
+    rehearsalMark: _rehearsalMark,
     coda: _coda,
     jump: _jump,
     fine: _fine,

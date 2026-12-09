@@ -9,6 +9,7 @@ export type Printed =
   | { readonly kind: 'key'; readonly bar: number }
   | { readonly kind: 'time'; readonly bar: number }
   | { readonly kind: 'repeats'; readonly bar: number }
+  | { readonly kind: 'text'; readonly bar: number }
   | { readonly kind: 'clef'; readonly bar: number; readonly staff: StaffId }
   | { readonly kind: 'staff'; readonly staves: StaffLabel['staves'] }
   | {
@@ -18,7 +19,7 @@ export type Printed =
       readonly signs: readonly PrintedSign[]
     }
 
-export type PrintedSign = Extract<Printed, { kind: 'key' | 'time' | 'clef' | 'repeats' }>
+export type PrintedSign = Extract<Printed, { kind: 'key' | 'time' | 'clef' | 'repeats' | 'text' }>
 
 export type EditPrinted = (
   printed: Printed,

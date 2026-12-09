@@ -602,6 +602,17 @@ chosen ("Select two or more notes first."). Retrograde plays the chosen notes ba
 keeping its value, a slur turned with them; Invert mirrors each note's written step about the lowest note at the first
 chosen beat, in the key at that note, so E D C over E reads E F G.
 
+#### Rehearsal marks (medium) (built 2026-12-09)
+
+**Research.** Flat's Text holds Letter rehearsal (`toggleAutoRehearsal`, `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.1 text);
+MuseScore's Text palette and ⌘M, Sibelius's Text › Rehearsal Mark, Dorico's ⇧A: a boxed letter over a bar, lettered
+in order, A to Z, then AA. A section's name is not one: a rehearsal mark names a place to start from, at any bar.
+**Built.** Text holds Rehearsal mark (the boxed A, ⌥M, as ⌘M minimises the window in every Mac browser): it toggles a
+mark at the caret's bar, printed in bold in a box at the barline over the top staff, its letter from its place among
+the song's marks, so taking one off reletters the rest. A tap on a printed mark opens Text. Saved as `Reh` in the
+chart; MusicXML writes and reads `<rehearsal enclosure="square">`, a mark of one to three capitals being a rehearsal
+mark and other words a section's name.
+
 ## Decided against
 
 From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 and §3:

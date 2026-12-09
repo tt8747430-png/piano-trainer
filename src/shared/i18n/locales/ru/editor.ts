@@ -102,6 +102,7 @@ export const editor: LocaleResources['editor'] = {
     double: 'Двойная черта',
     final: 'Конечная черта',
     plain: 'Обычная черта',
+    rehearsalMark: 'Репетиционная цифра',
     segno: 'Сеньо',
     coda: 'Кода',
     toCoda: 'К коде',
@@ -658,6 +659,7 @@ export const editor: LocaleResources['editor'] = {
     hidePiano: 'Скрыть фортепиано',
     showPiano: 'Показать фортепиано',
     barMark: {
+      rehearsal: 'Репетиционная цифра',
       segno: 'Сеньо',
       coda: 'Кода',
       times: 'Число повторов',

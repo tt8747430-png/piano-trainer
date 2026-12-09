@@ -20,6 +20,7 @@ import {
   tempoMark,
   SWING_TEXT,
   printedParts,
+  rehearsalLetters,
   type ChordPrint,
   tremoloStrokes,
   unitNote,
@@ -39,6 +40,7 @@ import { ticksOf } from './values'
 
 export const pedalId = (tick: number): string => `ped-${tick}`
 export const BAR_MARK_KINDS = [
+  'rehearsal',
   'segno',
   'coda',
   'times',
@@ -305,6 +307,7 @@ class Writer {
   private readonly open = new Map<StaffId, Open>()
   private readonly words = new Map<number, boolean>()
   private readonly octaves = new Map<number, string[]>()
+  private readonly rehearsals: ReadonlyMap<number, string>
   private index = 0
   private stamp: (tick: number) => number = () => 1
 
@@ -312,7 +315,9 @@ class Writer {
     private readonly score: Score,
     private readonly staves: readonly StaffId[],
     private readonly options: MeiOptions,
-  ) {}
+  ) {
+    this.rehearsals = rehearsalLetters(score.measures)
+  }
 
   private number(staff: StaffId) {
     return this.staves.indexOf(staff) + 1
@@ -375,6 +380,11 @@ class Writer {
         `<tempo staff="${top}" tstamp="1" mm="${mark}" mm.unit="${value}"${dots} place="above">${words(this.score.tempoText)}${unitNote(unit)} = ${mark}</tempo>`,
       )
     }
+    const letter = this.rehearsals.get(index)
+    if (letter)
+      controls.push(
+        `<reh xml:id="${barMarkId(index, 'rehearsal')}" staff="${top}" tstamp="0" place="above"><rend rend="box" fontweight="bold">${letter}</rend></reh>`,
+      )
     if (measure.segno)
       controls.push(
         `<dir xml:id="${barMarkId(index, 'segno')}" staff="${top}" tstamp="1" place="above">𝄋</dir>`,

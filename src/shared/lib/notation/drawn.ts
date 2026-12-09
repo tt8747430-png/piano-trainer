@@ -25,6 +25,7 @@ const startsAnew = (measure: Measure, before: Measure) =>
   measure.repeatStart !== undefined ||
   measure.ending !== undefined ||
   measure.segno !== undefined ||
+  measure.rehearsalMark !== undefined ||
   measure.coda !== undefined ||
   measure.pageBreak !== undefined ||
   measure.tempo !== undefined ||

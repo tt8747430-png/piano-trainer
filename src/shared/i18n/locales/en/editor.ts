@@ -100,6 +100,7 @@ export const editor = {
     double: 'Double barline',
     final: 'Final barline',
     plain: 'Single barline',
+    rehearsalMark: 'Rehearsal mark',
     segno: 'Segno',
     coda: 'Coda',
     toCoda: 'To Coda',
@@ -648,6 +649,7 @@ export const editor = {
     hidePiano: 'Hide piano',
     showPiano: 'Show piano',
     barMark: {
+      rehearsal: 'Rehearsal mark',
       segno: 'Segno',
       coda: 'Coda',
       times: 'Repeat count',

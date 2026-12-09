@@ -103,6 +103,12 @@ export const TOOL_SHORTCUTS = {
     cap: '[',
     does: { type: 'barMarks', choice: 'repeatStart' },
   },
+  rehearsalMark: {
+    code: 'KeyM',
+    cap: 'M',
+    alt: true,
+    does: { type: 'barMarks', choice: 'rehearsalMark' },
+  },
   repeatEnd: { code: 'BracketRight', cap: ']', does: { type: 'barMarks', choice: 'repeatEnd' } },
   mode: { code: 'KeyI', cap: 'I', does: { type: 'mode' } },
   voiceTwo: { code: 'KeyV', cap: 'V', shift: true, does: { type: 'voice' } },

@@ -524,7 +524,7 @@ export function LineOverlay({
         return (
           <Fragment key={`${sign.measure} ${sign.kind}`}>
             {edit(
-              { kind: 'repeats', bar },
+              { kind: sign.kind === 'rehearsal' ? 'text' : 'repeats', bar },
               <ScoreTarget
                 name={name}
                 box={around(sign, BAR_MARK_REACH)}
