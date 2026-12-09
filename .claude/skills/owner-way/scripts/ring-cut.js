@@ -6,7 +6,7 @@
   if (style.outlineStyle === 'none' || width === 0) return null
   const reach = Math.max(0, parseFloat(style.outlineOffset) + width)
   const box = el.getBoundingClientRect()
-  if (box.width === 0 && box.height === 0) return null
+  if (box.width <= 1 || box.height <= 1 || el.hasAttribute('data-base-ui-focus-guard')) return null
   const ring = { left: box.left - reach, right: box.right + reach, top: box.top - reach, bottom: box.bottom + reach }
   const name = (el.getAttribute('aria-label') || el.textContent || el.getAttribute('placeholder') || el.tagName).trim().replace(/\s+/g, ' ').slice(0, 40)
   const where = (node) => node.getAttribute('data-slot') || node.getAttribute('aria-label') || node.className.toString().split(' ').slice(0, 3).join('.') || node.tagName
