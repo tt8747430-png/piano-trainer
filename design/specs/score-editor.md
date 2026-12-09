@@ -623,6 +623,16 @@ an added 2nd, printed sus4(add2)), `add13` on a triad (printed add13, the 13th v
 B𝄫 D). Each reads back as it prints. A chord played on the keys in chord-symbol entry now stays when Space moves on:
 the field takes what the keys wrote instead of writing its old text over it.
 
+#### Equivalent chord (low) (built 2026-12-09)
+
+**Research.** Sibelius's Equivalent Chord Text (⌘⇧K, Reference p.543–544; `TAKEAWAYS.md` 12) cycles the chord symbol
+through the other names of the same notes; its Respell Chord Symbol is this editor's Enharmonic spelling (⇧J), which
+already reaches a chord symbol. ⌘⇧K is the Roman numeral here.
+**Built.** Text's Equivalent chord (C⁶⇄, ⇧K), after Chord symbol: the chord at the caret takes the next name the chord
+finder gives its notes over the same bass, every note kept (C6 → Am7/C → C6; Cm7♭5 → E♭m6/C; C°7 → D♯°7/C → F♯°7/C
+→ A°7/C). Greyed with "Select a chord symbol whose notes have another name." when there is none. Text now shows on
+the chord-symbol row too, so the chord tools are reachable there by touch; its note marks wait for a note, greyed.
+
 #### Playback as Sibelius plays it (medium) (built 2026-12-09)
 
 **Research.** Sibelius's playback (`sibelius/piano-trainer-comparison/TAKEAWAYS.md` 1, 2, 9, 10; Reference p.638–646).

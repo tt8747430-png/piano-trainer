@@ -26,6 +26,7 @@ const ANY_ROW: readonly PaletteCategory[] = [
   'key',
   'time',
   'repeats',
+  'text',
 ]
 
 const categoryOpen = (category: PaletteCategory, layer: Layer): boolean =>

@@ -66,7 +66,7 @@ export {
   type ChosenValue,
 } from './model/values'
 export { chosenNotes, fingeredAt, shownValue, spellNotes } from './model/chosen'
-export { chordToRespell } from './model/form-edits'
+export { chordToRename, chordToRespell } from './model/form-edits'
 export { hasMark, hasPedal, type MarkChoice } from './model/marks'
 export {
   moveMark,

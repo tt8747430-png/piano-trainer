@@ -17,6 +17,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-09 · EQUIVCHORD · Text gains Equivalent chord (C⁶⇄, ⇧K) after Chord symbol, as Sibelius's Equivalent Chord Text: the chord at the caret renamed by the same notes (C6 ⇄ Am7/C) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1010
+
 - 2026-12-09 · NOTEHEADS · Pitch and representation gains Notehead ▾ after Invert, as MuseScore's, Dorico's and Flat's noteheads · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1009
 
 - 2026-12-09 · SWINGFEELS · Bars gains Swing eighths ▾, Swing sixteenths ▾ and Straight after the tempo, as the app's, each swing a menu of Dorico's feels · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1008

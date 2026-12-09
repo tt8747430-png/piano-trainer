@@ -1,5 +1,11 @@
+import { ArrowLeftRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { BARLINE_CHOICES, JUMP_CHOICES, type BarMarkChoice } from '@/features/score-editor'
+import {
+  BARLINE_CHOICES,
+  chordToRename,
+  JUMP_CHOICES,
+  type BarMarkChoice,
+} from '@/features/score-editor'
 import {
   EXPRESSION_GROUP_IDS,
   EXPRESSION_GROUPS,
@@ -87,6 +93,26 @@ function NumeralKey() {
   )
 }
 
+function RenameChordKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const renamed = useEditorState((state) => chordToRename(state) !== undefined)
+  return (
+    <PaletteKey
+      label={t('renameChord')}
+      tool="renameChord"
+      disabled={!renamed}
+      reason={t('reason.noEquivalent')}
+      onClick={() => actions.dispatch({ type: 'renameChord' })}
+    >
+      <span aria-hidden className="flex items-center gap-px">
+        <span className={SERIF_SIGN}>C⁶</span>
+        <ArrowLeftRight className="size-3!" strokeWidth={2.5} />
+      </span>
+    </PaletteKey>
+  )
+}
+
 function RehearsalKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -147,6 +173,7 @@ export function TextKeys() {
     <KeyGrid>
       <FieldKey field="lyrics" />
       <FieldKey field="chord" />
+      <RenameChordKey />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
         <NumeralKey />
       </KeysWait>

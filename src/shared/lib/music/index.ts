@@ -167,6 +167,7 @@ export {
   chordsOfLine,
   parseChordSymbol,
   readChordLine,
+  equivalentChord,
   readChordEntry,
   readChordSymbol,
   NO_CHORD_ENTRY,

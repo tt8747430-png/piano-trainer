@@ -10,7 +10,14 @@ import { chordNoteStep, staffStep, voiceStep } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
 import { isHandLayer, lyricsLayer, type Draft, type Layer, type NoteLayer } from './draft'
-import { barsCounted, barsEdited, chordRespelt, chordSet, chosenBars } from './form-edits'
+import {
+  barsCounted,
+  barsEdited,
+  chordRenamed,
+  chordRespelt,
+  chordSet,
+  chosenBars,
+} from './form-edits'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice } from './voices'
@@ -582,6 +589,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             struck: null,
             selection: state.selection,
           })
+    case 'renameChord':
+      return layer === 'chords' ? chordRenamed(state) : state
     case 'courtesy':
       return layer === 'chords'
         ? state

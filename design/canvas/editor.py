@@ -18,7 +18,7 @@ ED4 = js(r'''
       ['Key', [['key', '♯', M, 'Key signature', '']]],
       ['Time', [['time', '3/4', S, 'Three four', ''], ['time44', '4/4', S, 'Four four', ''], ['time68', '6/8', S, 'Six eight', '']]],
       ['Repeats', [['rs', '𝄆', M, 'Start repeat', ''], ['re', '𝄇', M, 'End repeat', ''], ['end1', '1.', S, '1st ending', ''], ['segno', '𝄋', M, 'Segno', ''], ['coda', '𝄌', M, 'Coda', '']]],
-      ['Text', [['chord', 'C⁷', S, 'Chord symbol', '⌘K'], ['lyr', 'la', S, 'Lyrics', '⌘L'], ['txt', 'Aa', T, 'Text', '⌘E'], ['rn', 'IV', S, 'Roman numeral', '⌘⇧K'], ['reh', 'A', T, 'Rehearsal mark', '⌥M']]]];
+      ['Text', [['chord', 'C⁷', S, 'Chord symbol', '⌘K'], ['equiv', 'C⁶⇄', S, 'Equivalent chord', '⇧K'], ['lyr', 'la', S, 'Lyrics', '⌘L'], ['txt', 'Aa', T, 'Text', '⌘E'], ['rn', 'IV', S, 'Roman numeral', '⌘⇧K'], ['reh', 'A', T, 'Rehearsal mark', '⌥M']]]];
 
     // the durations, rests and curves drawn as notation, not as a font's glyphs: a head, then the stem and flags
     const HEAD = 'M5.1 19.6c-.7-1.7 1-3.8 3.6-4.7s5.2-.4 5.9 1.3-1 3.8-3.6 4.7-5.2.4-5.9-1.3Z', ST = 'M14.3 17V3.5', FL = (n) => Array.from({ length: n }, (_, i) => 'M14.3 ' + (3.5 + i * 3.6) + 'c0 3.2 4.6 4 4.4 8.4').join('');
@@ -34,7 +34,7 @@ ED4 = js(r'''
     const tile = ([id, g, f, name, key]) => ({ g, name, isSvg: !!ICON[id], isTxt: !ICON[id], hd: (ICON[id] || [''])[0], hf: (ICON[id] || ['', 'none'])[1], sd: (ICON[id] || ['', '', ''])[2], tip: key ? name + ' · ' + key : name, on: on(id), bg: on(id) ? '#EEE9E2' : 'transparent', gbg: on(id) ? '#EEE9E2' : '#FEFDFB', fg: on(id) ? '#332921' : '#685E56', pfg: on(id) ? '#A8551F' : '#332921', lbg: on(id) ? '#FEFDFB' : 'transparent', lsh: on(id) ? '0 1px 2px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.08)' : 'none', span: !ICON[id] && g.length > 3 ? 2 : 1, hid: 'false', ti: '0',
       ff: FF[f], fs: id === 'resp' ? 16 : g.length > 3 ? 14 : (f === 'music' ? FS.music : FS[f]), fst: f === 'serif' && /^[a-z]/.test(g) ? 'italic' : 'normal', fw: f === 'serif' ? 700 : 600,
       pick: () => { if (['mrep', 'mins', 'mchd', 'mpit'].includes(id)) set({ mode: id }); else if (id === 'v2') set({ voice: !voice }); else if (DUR[id]) set({ dur: id, rest: false }); else if (id in ACC) set({ acc: id }); else if (id === 'rest') set({ rest: !rest });
-        else if (['addbar', 'time', 'key', 'clef', 'tempo', 'chord', 'lyr', 'txt', 'rn', 'reh', 'flip', 'resp', 'beam', 'nobeam', 'regroup', 'sw8', 'sw16', 'straight', 'retro', 'inv', 'head', 'addbef', 'delbar', 'newsec'].includes(id)) set({ done: name });
+        else if (['addbar', 'time', 'key', 'clef', 'tempo', 'chord', 'equiv', 'lyr', 'txt', 'rn', 'reh', 'flip', 'resp', 'beam', 'nobeam', 'regroup', 'sw8', 'sw16', 'straight', 'retro', 'inv', 'head', 'addbef', 'delbar', 'newsec'].includes(id)) set({ done: name });
         else set({ marks: marks.includes(id) ? marks.filter((m) => m !== id) : [...marks, id] }); } });
     const CATI = { Recent: ['◷', 'text'], Notes: ['♩', 'music'], Pitch: ['♭♯', 'music'], Articulations: ['>', 'serif'], Ornaments: ['tr', 'serif'], Dynamics: ['ppp', 'serif'], Bars: ['𝄁', 'music'], Clef: ['𝄞', 'music'], Key: ['♯♯', 'music'], Time: ['4/4', 'serif'], Repeats: ['𝄆', 'music'], Text: ['Aa', 'text'] };
     const fill = (ts) => { const n = ts.reduce((a, t) => a + t.span, 0) % 8; return n ? ts.concat(Array.from({ length: 8 - n }, () => ({ g: '', name: '', isSvg: false, isTxt: true, tip: '', on: 'false', gbg: '#FEFDFB', bg: 'transparent', fg: '#685E56', span: 1, hid: 'true', ti: '-1' }))) : ts; };

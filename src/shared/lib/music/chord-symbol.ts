@@ -1,7 +1,16 @@
-import { chordBass, chordSymbol, kindOfParts, type Chord, type ChordKind } from './chord'
+import {
+  chordBass,
+  chordSymbol,
+  kindOfParts,
+  spellChord,
+  type Chord,
+  type ChordKind,
+} from './chord'
+import { nameChords } from './chord-finder'
 import { readSuffixParts } from './chord-grammar'
 import { CHORD_QUALITIES, qualitySpellings, type ChordQuality } from './chord-quality'
 import { noteName, parseNoteName, pitchClassOf, type SpelledNote } from './note'
+import { midi } from './pitch'
 
 export class ChordSymbolError extends Error {
   override readonly name = 'ChordSymbolError'
@@ -157,4 +166,28 @@ export function readChordEntry(
       : { ...chord, bass: chordBass(previous.root, previous.quality, bass) }
   }
   return readChordSymbol(text)
+}
+
+const LOW_OCTAVE = 48
+const TONES_OCTAVE = 60
+
+export function equivalentChord(chord: Chord): Chord | undefined {
+  const low = midi(LOW_OCTAVE + pitchClassOf(chord.bass ?? chord.root))
+  const keys = [
+    low,
+    ...spellChord(chord.root, chord.quality).map((tone) =>
+      midi(TONES_OCTAVE + pitchClassOf(tone.note)),
+    ),
+  ]
+  const written = chordSymbol(chord)
+  const named = nameChords(keys)
+    .filter((found) => found.leftOut.length === 0)
+    .flatMap((found) => {
+      const read = readChordSymbol(found.symbol)
+      return read ? [read] : []
+    })
+  const found = [...new Set(named.map(chordSymbol))]
+  const symbols = found.includes(written) ? found : [written, ...found]
+  const next = symbols[(symbols.indexOf(written) + 1) % symbols.length]
+  return next === written ? undefined : named.find((each) => chordSymbol(each) === next)
 }

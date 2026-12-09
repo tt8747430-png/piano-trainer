@@ -1,4 +1,4 @@
-import { otherSpelling, type Chord } from '@/shared/lib/music'
+import { equivalentChord, otherSpelling, type Chord } from '@/shared/lib/music'
 import { deleteBars, insertBar, insertBarBefore, toggleLine, type BarRange } from './bars'
 import { snapToChord } from './caret'
 import { selectionSpan, startOf } from './caret-moves'
@@ -40,6 +40,16 @@ export const chordToRespell = (state: Pick<EditorState, 'draft' | 'layer' | 'car
   state.layer === 'chords'
     ? chordWrittenAt(state.draft, snapToChord(state.draft, state.caret))
     : undefined
+
+export const chordToRename = (state: Pick<EditorState, 'draft' | 'layer' | 'caret'>) => {
+  const chord = chordToRespell(state)
+  return chord ? equivalentChord(chord) : undefined
+}
+
+export function chordRenamed(state: EditorState): EditorState {
+  const next = chordToRename(state)
+  return next ? chordSet(state, next) : state
+}
 
 export function chordRespelt(state: EditorState): EditorState {
   const chord = chordToRespell(state)

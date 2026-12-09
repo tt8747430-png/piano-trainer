@@ -150,6 +150,7 @@ export type EditorAction =
   | { readonly type: 'piano'; readonly hidden: boolean }
   | { readonly type: 'shift'; readonly semitones: number }
   | { readonly type: 'respell' }
+  | { readonly type: 'renameChord' }
   | { readonly type: 'courtesy' }
   | { readonly type: 'grace'; readonly kind: GraceKind }
   | { readonly type: 'accidental'; readonly accidental: Accidental }

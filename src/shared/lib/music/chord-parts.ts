@@ -113,8 +113,8 @@ export function seventhsOf(triad: Triad, size: BuiltSize): readonly Seventh[] {
 }
 
 const TRIAD_ADDS: Readonly<Record<Triad, readonly AddedTone[]>> = {
-  maj: ['add2', 'add4', 'add6', 'add9', 'add11', 'addS11', 'add13'],
-  min: ['add2', 'add4', 'add6', 'add9', 'add11', 'add13'],
+  maj: ['add2', 'add4', 'add6', 'add9', 'add11', 'addS11'],
+  min: ['add2', 'add4', 'add6', 'add9', 'add11'],
   dim: [],
   aug: ['add9'],
   sus2: ['add6'],
@@ -169,6 +169,14 @@ const DEFAULT_SEVENTH: Seventh = 'minor'
 
 const OMITS_FIFTH: readonly Triad[] = ['maj', 'min', 'sus2', 'sus4']
 
+const WRITTEN_ADDS: Readonly<Partial<Record<Triad, readonly AddedTone[]>>> = {
+  maj: ['add13'],
+  min: ['add13'],
+}
+
+const writtenAdds = ({ triad, size }: Pick<ChordParts, 'triad' | 'size'>): readonly AddedTone[] =>
+  size === 5 ? (WRITTEN_ADDS[triad] ?? []) : []
+
 export function fitParts(parts: ChordParts): ChordParts {
   const sizes = sizesOf(parts.triad)
   const size = sizes.includes(parts.size)
@@ -178,7 +186,10 @@ export function fitParts(parts: ChordParts): ChordParts {
     size > 5 && seventhsOf(parts.triad, size).includes(parts.seventh)
       ? parts.seventh
       : DEFAULT_SEVENTH
-  const adds = addedOf({ triad: parts.triad, size })
+  const adds = [
+    ...addedOf({ triad: parts.triad, size }),
+    ...writtenAdds({ triad: parts.triad, size }),
+  ]
   const added = firstKept(
     ADDED_TONES.filter((each) => parts.added.includes(each) && adds.includes(each)),
     addedClash,

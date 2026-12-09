@@ -54,6 +54,7 @@ export const editor = {
   },
   reason: {
     chooseNote: 'Select one or more notes first.',
+    noEquivalent: 'Select a chord symbol whose notes have another name.',
     grouped: 'The chosen notes already follow the time signature.',
     chooseNotes: 'Select two or more notes first.',
     nothingToUndo: 'nothing to undo',
@@ -488,6 +489,7 @@ export const editor = {
   },
   deleteNotes: 'Delete',
   respell: 'Enharmonic spelling',
+  renameChord: 'Equivalent chord',
   courtesy: 'Courtesy accidental',
   up: 'Semitone up',
   down: 'Semitone down',
@@ -641,6 +643,7 @@ export const editor = {
     acciaccatura: 'Acciaccatura',
     accidentals: 'Natural, sharp, flat',
     respell: 'Enharmonic spelling',
+    renameChord: 'Equivalent chord: the same notes named another way',
     courtesy: 'Courtesy accidental, in brackets',
     tie: 'Tie',
     slur: 'Slur, or start and stop one as you write',
