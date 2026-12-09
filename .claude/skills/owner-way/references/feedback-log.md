@@ -724,6 +724,10 @@ owner's, typos fixed.
 - **A refused publish never stops the loop (owner, 2026-11-27: "the artifact publish is not a reason to stop: there is
   no reason to stop at all"):** a refusal of any wording is one line, the ledger lines stay pending and the next item
   follows. Never again: a stop for a publish.
+- **Nothing but "stop" ends a loop, an Artifact block included (owner, 2026-12-09: "fix all instructions that tell
+  you to stop or to report something. there is no reason existing for you to stop. publishing an artifact block is
+  also not an excuse or reason to stop"):** a published, refused or blocked artifact, a skill's STOP or report step,
+  and a finished item are each one line, then the next tool call. No feature another editor has is excused.
 
 ### The Chord player
 
