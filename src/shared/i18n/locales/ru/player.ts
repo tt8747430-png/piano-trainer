@@ -384,6 +384,7 @@ export const player: LocaleResources['player'] = {
     shortcuts: 'Клавиши',
   },
   band: {
+    repeats: 'Играть повторы',
     mode: 'Режим',
     record: 'Записать',
     stopRecording: 'Остановить запись',

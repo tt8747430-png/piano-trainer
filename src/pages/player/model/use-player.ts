@@ -10,6 +10,7 @@ import {
   usePiecesStoreApi,
   type Piece,
 } from '@/entities/piece'
+import { selectPlayback, useSettings } from '@/entities/settings'
 import { useProgress, useProgressStoreApi, withWaitScore } from '@/entities/progress'
 import { WEAK } from '@/entities/take'
 import {
@@ -86,9 +87,10 @@ export function usePlayer(
     harmony: search.harmony,
   })
   const choice = useMemo(() => resolveChoice(piece, params, book), [piece, params, book])
+  const repeats = useSettings((state) => selectPlayback(state).repeats)
   const performance = useMemo(
-    () => arrangePiece(piece, choice, book, { unfold: true }),
-    [piece, choice, book],
+    () => arrangePiece(piece, choice, book, { unfold: repeats }),
+    [piece, choice, book, repeats],
   )
   const headings = usePieceHeadings(piece)
   const semitones = keyShift(piece, choice.tonic)

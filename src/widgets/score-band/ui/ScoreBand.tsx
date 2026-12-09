@@ -19,6 +19,7 @@ import {
   Dropdown,
   GroupRow,
   GroupRows,
+  GroupSwitch,
   KeysIcon,
   PanelPopover,
   Stepper,
@@ -193,6 +194,20 @@ export function SpeedRow({ playback, label }: { playback: BandPlayback; label?: 
   )
 }
 
+export function RepeatsRow() {
+  const { t } = useTranslation('player')
+  const store = useSettingsStoreApi()
+  const repeats = useSettings((state) => selectPlayback(state).repeats)
+  return (
+    <GroupSwitch
+      setting="playback.repeats"
+      label={t('band.repeats')}
+      checked={repeats}
+      onCheckedChange={(next) => setPlayback(store, { repeats: next })}
+    />
+  )
+}
+
 export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
   const { t } = useTranslation('player')
   const phone = useRowSurface() === 'sheet'
@@ -323,6 +338,7 @@ export function ScoreBand({
               {practice.map((choice) => (
                 <ChoiceRow key={choice.key} choice={choice} />
               ))}
+              {mode === 'practice' ? <RepeatsRow /> : null}
             </GroupRows>
           </PanelPopover>
         }

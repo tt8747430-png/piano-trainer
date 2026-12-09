@@ -370,6 +370,7 @@ export const player = {
     shortcuts: 'Shortcuts',
   },
   band: {
+    repeats: 'Play repeats',
     mode: 'Mode',
     record: 'Record',
     stopRecording: 'Stop recording',

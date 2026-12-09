@@ -755,6 +755,17 @@ note keys. A breve longer than its bar is tied across the barlines as any long v
 eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dotted quarter"); MusicXML carries
 `breve` and three dots.
 
+#### Play repeats (small) (built 2026-12-09)
+
+**Research.** MuseScore's Play repeats toggle in the playback toolbar, Dorico's Play › Repeats and Sibelius's Play ›
+Interpretation › Repeats (`sibelius/piano-trainer-comparison/PIANO_TRAINER_VS_SIBELIUS.md` F18, "Don't play repeats").
+The Player always played the repeats.
+
+**Built.** The Player's Playback options gains Play repeats, on (canvas v1051): after Hands in the laptop's popover, after
+Metronome in the phone's sheet. Off, the Player plays every bar once, in the order written: no repeat, ending, D.C. or
+D.S. is taken (`playback.repeats`, settings version 75). The editor's Play sounds the written order from the caret, so
+its Playback options do not show the switch (v1052) until the editor follows repeats.
+
 #### Ignore notes softer than (small) (built 2026-12-09)
 
 **Research.** Sibelius's Note Input › Omit wrong notes, "Notes with velocities higher than x"

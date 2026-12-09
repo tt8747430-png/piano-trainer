@@ -90,7 +90,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 74
+export const SETTINGS_VERSION = 75
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -187,6 +187,7 @@ function playbackSettings(value: unknown): PlaybackSettings {
   return {
     countdown: isCountdown(saved.countdown) ? saved.countdown : initial.countdown,
     speedStep: isSpeedStep(saved.speedStep) ? saved.speedStep : initial.speedStep,
+    repeats: typeof saved.repeats === 'boolean' ? saved.repeats : initial.repeats,
   }
 }
 

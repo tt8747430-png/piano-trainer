@@ -37,6 +37,7 @@ import {
 import {
   chosenOf,
   pickOf,
+  RepeatsRow,
   SpeedRow,
   TransposeRows,
   useMetronome,
@@ -190,6 +191,7 @@ export function PhoneScoreBand({
                 }))}
                 onChange={setMetronome}
               />
+              {mode === 'practice' ? <RepeatsRow /> : null}
             </GroupRows>
             {audio ? (
               <PhonePageLinks label={titles.audio}>

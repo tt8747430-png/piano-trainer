@@ -62,10 +62,12 @@ export type SpeedStep = (typeof SPEED_STEPS)[number]
 export interface PlaybackSettings {
   readonly countdown: Countdown
   readonly speedStep: SpeedStep
+  readonly repeats: boolean
 }
 export const DEFAULT_PLAYBACK: PlaybackSettings = {
   countdown: 'audible',
   speedStep: 5,
+  repeats: true,
 }
 
 export interface TrainerSettings {
