@@ -813,10 +813,13 @@ def TRROWS(big=False):
     qb2 = lambda lab, act, svg: f'<button type="button" aria-label="{lab}" onClick="{{{{{act}}}}}" disabled="{{{{{act}Dis}}}}" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
     semis = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 12px"><span style="flex: 1; font-size: 15px">Semitones</span>' + qb2('Down a semitone', 'hdTrDown', STEP_MINUS)
              + f'<span style="min-width: 44px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums">{{{{hdTrL}}}}</span>' + qb2('Up a semitone', 'hdTrUp', STEP_PLUS) + '</div>')
-    keyrow = f'<div style="min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; box-shadow: inset 0 1px 0 {LINE}"><span style="flex: 1; font-size: 15px">Key</span><span style="font-size: 15px; color: {SOFT}">{{{{hdKeyL}}}}</span></div>'
-    back = (f'<sc-if value="{{{{hdTrMoved}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{hdTrReset}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: #356A8C; font: inherit; font-size: 15px; text-align: left; cursor: pointer">Back to G major</button></sc-if>')
+    inset, fs = (16, 16) if big else (12, 15)
+    keyrow = f'<div style="min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 {inset}px; box-shadow: inset 0 1px 0 {LINE}"><span style="flex: 1; font-size: {fs}px">Key</span><span style="font-size: {fs}px; color: {SOFT}">{{{{hdKeyL}}}}</span></div>'
+    back = (f'<sc-if value="{{{{hdTrMoved}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{hdTrReset}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 {inset}px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: #356A8C; font: inherit; font-size: {fs}px; text-align: left; cursor: pointer">Back to G major</button></sc-if>')
     if not big:
         return f'<div style="display: flex; flex-direction: column; margin: 0 -12px">{semis}{keyrow}{back}</div>'
+    semis = (f'<div style="min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px"><span style="flex: 1; font-size: 16px">Semitones</span>'
+             + STEPPER('hdTrL', 'hdTrDown', 'hdTrUp', w=56, dis=True, less='Down a semitone', more='Up a semitone') + '</div>')
     return f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{semis}{keyrow}{back}</div>'
 DRAWERBACK = lambda act: f'<button type="button" aria-label="Back" data-tip="Back" onClick="{{{{{act}}}}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{CHEV_L}</button>'
 def _DRAWERSEG(label, lst, first=False):
