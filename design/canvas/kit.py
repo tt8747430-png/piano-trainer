@@ -590,7 +590,7 @@ def SONGMENU(takes_href, extra=(), phone=False):
            + ''.join(f'<button type="button" role="menuitem" onClick="{{{{{a}}}}}" style="{_SMROW}; padding-left: 16px">{l}</button>' for l, a in (('MusicXML', 'expXml'), ('Compressed MusicXML (.mxl)', 'expMxl'), ('MIDI', 'expMidi'), ('Audio (.wav)', 'expWav'), ('Audio with click (.wav)', 'expWav'), ('Graphics (.svg)', 'expSvg'), ('Image (.png)', 'expPng'))) + '</div></sc-if>')
     rows = (''
             + f'<a role="menuitem" href="{takes_href}" style="{_SMROW}">{_SMSLOT()}<span style="flex: 1">Recordings</span><span style="color: {SOFT}; font-variant-numeric: tabular-nums">3</span></a>'
-            + _SMSEP + it('Share link', 'actShare') + it('Export', 'toggleExp', '#332921; background: {{expBg}}', f'<span aria-hidden="true" style="display: flex; color: {SOFT}">{CHEV_R}</span>') + it('Print', 'actPrint')
+            + _SMSEP + it('Duplicate', 'actDup') + it('Share link', 'actShare') + it('Export', 'toggleExp', '#332921; background: {{expBg}}', f'<span aria-hidden="true" style="display: flex; color: {SOFT}">{CHEV_R}</span>') + it('Print', 'actPrint')
             + ''.join(_SMSEP + ''.join(it(*r) for r in grp) for grp in extra))
     return (f'<div style="position: relative; {"flex: none; min-width: 0" if phone else "flex: 0 1 auto; min-width: 120px; max-width: 320px"}; pointer-events: auto">'
             f'<button type="button" aria-haspopup="menu" aria-expanded="{{{{smOn}}}}" onClick="{{{{toggleSm}}}}" data-tip="The song’s menu" style="height: 48px; max-width: 100%; padding: 0 8px 0 12px; border: 0; border-radius: 12px; background: {{{{smBg}}}}; color: {ONB}; font: inherit; text-align: left; display: flex; align-items: center; gap: 8px; cursor: pointer">'
@@ -627,7 +627,7 @@ def SONGMENU_KEYS(S, SET, TOAST, DEF='mine', close_others=''):
             f"renOn: !!{S}.ren, renName: {S}.renName ?? TG.name, typeRen: (e) => {SET}({{ renName: e.target.value }}), renCancel: () => {SET}({{ ren: false, renId: null }}), "
             f"renBg: ({S}.renName ?? TG.name).trim() ? '#EDC684' : 'rgba(237,198,132,.5)', renFg: ({S}.renName ?? TG.name).trim() ? '#332921' : 'rgba(51,41,33,.5)', renDis: !({S}.renName ?? TG.name).trim(), "
             f"renSave: () => {{ const n = ({S}.renName ?? TG.name).trim(); if (!n) return; {SET}({{ vers: VS.map((v) => (v.id === TG.id ? {{ ...v, name: n }} : v)), ren: false, renId: null, {m3} }}); }}, "
-            f"actShare: () => {SET}({{ ...shut, {m4} }}), actPrint: () => {SET}({{ ...shut }}), "
+            f"actDup: () => {SET}({{ ...shut, {t("'Amazing Grace (copy) added to your songs'", True)} }}), actShare: () => {SET}({{ ...shut, {m4} }}), actPrint: () => {SET}({{ ...shut }}), "
             f"expXml: () => {SET}({{ ...shut, {m7} }}), expMxl: () => {SET}({{ ...shut, {m8} }}), expMidi: () => {SET}({{ ...shut, {m9} }}), expWav: () => {SET}({{ ...shut, {mW} }}), expSvg: () => {SET}({{ ...shut, {mS} }}), expPng: () => {SET}({{ ...shut, {mP} }}) }}; }})(),")
 
 MENUI = f'<svg viewBox="0 0 24 24" width="24" height="24" {I}><path d="M4 7h16M4 12h16M4 17h16"></path></svg>'
@@ -733,7 +733,7 @@ def FRADIO(name):
             f'<span style="flex: 1">{{{{o.l}}}}</span><span aria-hidden="true" style="display: flex; color: {INK}"><sc-if value="{{{{o.cur}}}}" hint-placeholder-val="{{{{false}}}}">{CHECK.replace("width=\"16\" height=\"16\"", "width=\"22\" height=\"22\"")}</sc-if></span></button></sc-for></div></div>')
 EXPROWS = lambda: GROUP(*(('action', l, a, INK) for l, a in (('MusicXML', 'expXml'), ('Compressed MusicXML (.mxl)', 'expMxl'), ('MIDI', 'expMidi'), ('Audio (.wav)', 'expWav'), ('Audio with click (.wav)', 'expWav'), ('Graphics (.svg)', 'expSvg'), ('Image (.png)', 'expPng'))), bg=SHEET)
 def PHMENU(places, takes_href, mode_html='', head='', rows=(), foot='', inst=None, title='Amazing Grace', song=(), hide=('Tr', 'Cred', 'View'), loss=(), pub=()):
-    acts = list(song) + [('Rec', 'Recordings', '3', takes_href), ('Share', 'Share link', '', 'phShare', INK, False), ('Exp', 'Export', '', 'phExp'), ('Print', 'Print', '', 'phPrint', INK, False)]
+    acts = list(song) + [('Rec', 'Recordings', '3', takes_href), ('Dup', 'Duplicate', '', 'phDup', INK, False), ('Share', 'Share link', '', 'phShare', INK, False), ('Exp', 'Export', '', 'phExp'), ('Print', 'Print', '', 'phPrint', INK, False)]
     places = [(pid, 'Versions' if pid == 'Song' else lab, val, (body + PARTSECTION(inst)) if pid == 'View' else body, act) for pid, lab, val, body, act in places]
     items = [(pid, lab, val, act or f'ph{pid}') for pid, lab, val, body, act in places if pid not in hide] + acts[:-3] + list(rows)
     panel = (f'<sc-if value="{{{{phMenuOn}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{phClose}}}}" style="position: absolute; inset: 0; z-index: 60"></div>'
@@ -754,7 +754,7 @@ def PHHIST():
     return FSHEET('histOn', 'Version history', body, close='closeHist', back='phHistBack')
 def PHACTS(SET, shut, TOAST, menu):
     t = lambda m, u=False: TOAST(m, u)
-    return (f"phToMenu: () => ({SET})({{ {menu}, hdPop: null }}), hdMidiBack: () => ({SET})({{ hdPop: null, {menu} }}), phShare: () => ({SET})({{ {shut}, {t("'Link copied'")} }}), phPrint: () => ({SET})({{ {shut} }}), "
+    return (f"phToMenu: () => ({SET})({{ {menu}, hdPop: null }}), hdMidiBack: () => ({SET})({{ hdPop: null, {menu} }}), phDup: () => ({SET})({{ {shut}, {t("'Amazing Grace (copy) added to your songs'", True)} }}), phShare: () => ({SET})({{ {shut}, {t("'Link copied'")} }}), phPrint: () => ({SET})({{ {shut} }}), "
             f"phMidiGo: () => ({SET})({{ {shut}, hdPop: 'midi' }}), phKeysGo: () => ({SET})({{ {shut}, hdPop: 'keys' }}), phTrGo: () => ({SET})({{ {shut}, hdPop: 'tr' }}), phOptsGo: () => ({SET})({{ {shut}, hdPop: 'opts' }}), ")
 def PHKEYS(S, SET, ids, TOAST):
     return ("...(() => { const P = " + S + ".ph ?? null; const o = { phMenu: () => (" + SET + ")({ ph: P === 'menu' ? null : 'menu', hdPop: null }), phMenuOn: P === 'menu', phMenuX: P === 'menu' ? 'true' : 'false', "

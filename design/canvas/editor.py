@@ -293,7 +293,7 @@ PANEL_NOT = ACCBODY.replace('{0}', _PHEAD('Notation').replace('<button type="but
 SEARCHCARD = SEARCHCARD_F(((UNDO, 'Undo', '⌘Z'), (REDO, 'Redo', '⇧⌘Z'), (COPYI, 'Copy', '⌘C'), (PASTEI, 'Paste', '⌘V'), (LAYOUTI, 'Layout', '')))
 KEYSCARD = KEYSCARD_F(((('Playback', (('Play or stop', 'Space'), ('Go to start', '⌃Space'), ('Loop', 'L'))), ('Notes', (('Note input', 'N'), ('Whole to sixteenth', '7 6 5 4 3'), ('Rest', '0'), ('Dot', '.'), ('Tie', ','), ('Sharp, flat, natural', '+ − =')))),
                        (('Editing', (('Undo', '⌘Z'), ('Redo', '⇧⌘Z'), ('Copy, cut, paste', '⌘C ⌘X ⌘V'), ('Delete', '⌫'), ('Next or previous bar', '⌘→ ⌘←'), ('Go to bar', '⌘G'), ('Add a bar', '⌥Enter'), ('Menu at the caret', '⇧F10'))),),
-                       (('View', (('Practice or Edit', 'P E'), ('Piano keys', 'K'), ('Transpose', 'T'), ('Zoom in or out', '⌘+ ⌘−'), ('Actual size', '⌘0'), ('Fold the panel', '⌘\\'), ('Palette sections', '⌘⌥1 … ⌘⌥9'), ('Search', '⌘K'), ('Print', '⌘P'), ('Shortcuts', '?'))),)), 960)
+                       (('View', (('Practice or Edit', 'P E'), ('Piano keys', 'K'), ('Transpose', 'T'), ('Zoom in or out', '⌘+ ⌘−'), ('Actual size', '⌘0'), ('Fold the panel', '⌘\\'), ('Palette sections', '⌘⌥1 … ⌘⌥9'), ('Search', '/ ⌘K'), ('Print', '⌘P'), ('Shortcuts', '?'))),)), 960)
 import re as _re
 _NOTES = _re.search(r'const NOTES = (\[.*?\]);', open('/home/user/piano-trainer/design/canvas/player/base/PlayerApp.dc.html').read()).group(1)
 ED4 = ED4.replace('    return { ...common(st, set),', "    const EDNOTES = " + _NOTES + "; const edN = st.edPos ?? 0, edOn = st.edPlaying || edN > 0;"

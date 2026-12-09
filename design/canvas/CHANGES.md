@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-09 · DUPMENU · the song's name menu gains Duplicate before Share link ("Amazing Grace (copy) added to your songs", Undo), and Keyboard shortcuts › View lists Search / ⌘K, as Flat's File menu and its / for Search (changelog, Dec 2, 2026) · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · pending
 
 ## Changes
 
