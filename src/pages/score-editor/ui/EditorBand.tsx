@@ -247,6 +247,7 @@ export function EditorBand({
               key: 'credits',
               icon: CircleStar,
               label: t('band.credits'),
+              opens: true,
               onSelect: () => view.setCredits('menu'),
             },
           ]}
