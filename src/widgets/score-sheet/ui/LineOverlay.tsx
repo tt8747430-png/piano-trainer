@@ -56,6 +56,7 @@ import { StaffNames } from './StaffNames'
 import { useDragAlong } from './use-drag-along'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
+const CHORD_REACH = 3.5
 const LENGTH_STEP = 3
 const GAP_GRIP = 12
 const SHADOW_REACH = 6
@@ -165,13 +166,28 @@ export function LineOverlay({
     )
     return barNumber(placed?.index ?? line.bars[0]?.index ?? 0, line.pickup)
   }
-  const chordItems = printed.map((chord) => ({
-    key: String(chord.startTick),
-    from: line.start + chord.startTick,
-    x: chord.x,
-    box: { left: chord.x, top: -row, width: chord.width, height: row },
-    name: t('printed.markAt', { mark: chord.symbol, bar: barAtTick(line.start + chord.startTick) }),
-  }))
+  const chordItems = printed.map((chord, at) => {
+    const reach = CHORD_REACH * chord.size
+    const height = Math.max(row, reach)
+    return {
+      key: String(chord.startTick),
+      from: line.start + chord.startTick,
+      x: chord.x,
+      box: {
+        left: chord.x,
+        top: -row - (height - row) / 2,
+        width: Math.max(
+          chord.width,
+          Math.min(reach, (printed[at + 1]?.x ?? layout.width) - chord.x),
+        ),
+        height,
+      },
+      name: t('printed.markAt', {
+        mark: chord.symbol,
+        bar: barAtTick(line.start + chord.startTick),
+      }),
+    }
+  })
   const syllables = layout.syllables ?? []
   const syllableItems = syllables.map((syllable) => ({
     key: `${syllable.verse} ${syllable.tick}`,
