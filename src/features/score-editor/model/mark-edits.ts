@@ -44,6 +44,8 @@ const MOVABLE = new Set<string>([
   'text',
   'ornament',
   'fermata',
+  'fermata-short',
+  'fermata-long',
   'pedal',
 ])
 

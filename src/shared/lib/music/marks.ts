@@ -9,6 +9,16 @@ export const ARTICULATIONS = [
   'portato',
   'marcato',
   'fermata',
+  'fermata-short',
+  'fermata-long',
+  'upbow',
+  'downbow',
+  'stopped',
+  'open',
+  'scoop',
+  'plop',
+  'doit',
+  'fall',
   'breath',
   'caesura',
 ] as const
@@ -20,7 +30,26 @@ export const ON_THE_NOTE: readonly Articulation[] = [
   'tenuto',
   'portato',
   'marcato',
+  'upbow',
+  'downbow',
+  'stopped',
+  'open',
 ]
+export const JAZZ_MARKS = ['scoop', 'plop', 'doit', 'fall'] as const
+export type JazzMark = (typeof JAZZ_MARKS)[number]
+export const FERMATAS = ['fermata-short', 'fermata', 'fermata-long'] as const
+export type Fermata = (typeof FERMATAS)[number]
+const RIVALS: readonly (readonly Articulation[])[] = [
+  FERMATAS,
+  ['upbow', 'downbow'],
+  ['stopped', 'open'],
+  ['scoop', 'plop'],
+  ['doit', 'fall'],
+]
+export const rivalsOf = (articulation: Articulation): readonly Articulation[] =>
+  RIVALS.find((group) => group.includes(articulation)) ?? [articulation]
+export const fermataOf = (articulations: readonly Articulation[] | undefined): Fermata | null =>
+  FERMATAS.find((each) => articulations?.includes(each)) ?? null
 
 export const ORNAMENTS = [
   'trill',

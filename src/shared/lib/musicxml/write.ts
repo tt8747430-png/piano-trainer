@@ -22,6 +22,8 @@ import {
   type TempoUnit,
   type Tick,
   type TimeSignature,
+  fermataOf,
+  type Fermata,
 } from '@/shared/lib/music'
 import {
   barStartOf,
@@ -115,6 +117,23 @@ const ARTICULATIONS: Readonly<Partial<Record<string, string>>> = {
   portato: 'detached-legato',
   breath: 'breath-mark',
   caesura: 'caesura',
+  scoop: 'scoop',
+  plop: 'plop',
+  doit: 'doit',
+  fall: 'falloff',
+}
+
+const TECHNICAL: Readonly<Partial<Record<string, string>>> = {
+  upbow: 'up-bow',
+  downbow: 'down-bow',
+  stopped: 'stopped',
+  open: 'open',
+}
+
+const FERMATA_XML: Readonly<Record<Fermata, string>> = {
+  'fermata-short': 'angled',
+  fermata: 'normal',
+  'fermata-long': 'square',
 }
 
 const ORNAMENTS: Readonly<Record<string, string>> = {
@@ -602,6 +621,7 @@ class PartWriter {
       ]
     }
     const marks = event.marks
+    const fermata = fermataOf(marks?.articulations)
     const out: string[] = [...this.directions(marks, staff)]
     for (const grace of marks?.grace ?? [])
       out.push(
@@ -641,11 +661,9 @@ class PartWriter {
         first && tuplet ? tag('tuplet', { type: tuplet, bracket: 'yes' }) : '',
         first ? this.glissando(marks, staff, number) : '',
         first ? this.ornaments(marks, staff) : '',
-        written.finger === undefined ? '' : tag('technical', {}, text('fingering', written.finger)),
+        technicalXml(written.finger, first ? marks : undefined),
         first ? articulationsXml(marks) : '',
-        first && marks?.articulations?.includes('fermata')
-          ? tag('fermata', { type: 'upright' })
-          : '',
+        first && fermata ? tag('fermata', { type: 'upright' }, FERMATA_XML[fermata]) : '',
         marks?.arpeggio
           ? marks.arpeggio === true
             ? '<arpeggiate/>'
@@ -881,6 +899,17 @@ const accidentalXml = (accidental: number, courtesy?: true) =>
   courtesy
     ? tag('accidental', { parentheses: 'yes' }, ACCIDENTALS[accidental] ?? 'natural')
     : text('accidental', ACCIDENTALS[accidental] ?? 'natural')
+
+function technicalXml(finger: number | undefined, marks: NoteMarks | undefined): string {
+  const written = [
+    ...(finger === undefined ? [] : [text('fingering', finger)]),
+    ...(marks?.articulations ?? []).flatMap((articulation) => {
+      const name = TECHNICAL[articulation]
+      return name ? [`<${name}/>`] : []
+    }),
+  ]
+  return written.length > 0 ? tag('technical', {}, ...written) : ''
+}
 
 function articulationsXml(marks: NoteMarks | undefined): string {
   const written = (marks?.articulations ?? []).flatMap((articulation) => {

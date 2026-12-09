@@ -6,6 +6,8 @@ import {
   meterSymbol,
   type Accidental,
   type Articulation,
+  type Fermata,
+  fermataOf,
   type Barline,
   type Clef,
   type CurveSide,
@@ -172,6 +174,15 @@ const ARTIC: Readonly<Partial<Record<Articulation, string>>> = {
   tenuto: 'ten',
   portato: 'ten-stacc',
   marcato: 'marc',
+  upbow: 'upbow',
+  downbow: 'dnbow',
+  stopped: 'stop',
+  open: 'open',
+}
+const FERMATA_SHAPE: Readonly<Record<Fermata, string>> = {
+  'fermata-short': ' shape="angular"',
+  fermata: '',
+  'fermata-long': ' shape="square"',
 }
 const RIGHT: Readonly<Record<Barline, string>> = { double: 'dbl', final: 'end', repeat: 'rptend' }
 const JUMP_TEXT: Readonly<Record<Jump, string>> = {
@@ -649,9 +660,10 @@ class Writer {
           EXPRESSION_TEXT[marks.expression],
         )}</rend></dir>`,
       )
-    if (marks.articulations?.includes('fermata'))
+    const fermata = fermataOf(marks.articulations)
+    if (fermata)
       controls.push(
-        `<fermata ${own('fermata')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"/>`,
+        `<fermata ${own(fermata)} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"${FERMATA_SHAPE[fermata]}/>`,
       )
     if (marks.articulations?.includes('breath'))
       controls.push(`<breath ${own('breath')} staff="${n}" tstamp="${after}"/>`)

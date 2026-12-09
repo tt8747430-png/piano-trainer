@@ -711,6 +711,21 @@ voices, Flute, Clarinet, Guitar, Violin, Viola, Cello); a staff that is not a kn
 View's On the page gains Notes out of range, on at first, in the editor alone (`scoreView.outOfRange`, Settings 67):
 the Player and every print show the notes in ink.
 
+#### Articulations from Sibelius's keypad (medium) (built 2026-12-09)
+
+**Research.** Sibelius's keypad layouts 4 and 5 (`sibelius/ui-flow/KEYPAD.md`: Up-bow, Down-bow, Plus, Fermata,
+Tri-pause, Square pause; Scoop, Fall, Doit, Plop), Flat's Articulations (Doit, Fall-Off, Plop, Scoop) and Bowed
+strings (Up bow, Down bow) (`FLAT_SETTINGS_TOOLS_FLOWS.md` §3.1), Dorico's Holds and pauses (Short Fermata, Long
+Fermata) and Jazz articulations (`dorico/palettes/PALETTES.md`).
+**Built.** Articulations gains Short fermata and Long fermata after Fermata, then Up-bow, Down-bow, Stopped (+),
+Open (o), Scoop, Plop, Doit and Fall before Breath mark, on both sizes, each named in the score's labels and saved
+with the song. A fermata, a bow, Stopped or Open, Scoop or Plop, and Doit or Fall each replace the other of their
+kind when added. The short fermata prints angular and holds the note 1.25 times, the fermata 1.5, the long fermata
+square and 2 times. Scoop and Plop lead into each notehead of the chord from below and above, Doit and Fall leave it
+upward and downward, drawn after Verovio engraves (it has no glyph for them), chosen and deleted on the score as any
+mark. MusicXML writes and reads them: the fermata's shape (angled, square), `<technical>` up-bow, down-bow, stopped,
+open (and open-string), `<articulations>` scoop, plop, doit, falloff.
+
 #### Explode and Implode (medium) (built 2026-12-09)
 
 **Research.** MuseScore's Tools › Explode and Implode, Dorico's Write › Explode and Reduce: a chord's notes spread

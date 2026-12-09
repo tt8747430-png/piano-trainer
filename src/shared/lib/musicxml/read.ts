@@ -46,6 +46,7 @@ import {
   type Syllable,
   type TempoUnit,
   type Tick,
+  type Fermata,
 } from '@/shared/lib/music'
 import { readHarmony } from './harmony'
 import { APP_FIELD, JUMP_WORDS } from './write'
@@ -156,6 +157,25 @@ const ARTICULATIONS: Readonly<Record<string, Articulation>> = {
   'detached-legato': 'portato',
   'breath-mark': 'breath',
   caesura: 'caesura',
+  scoop: 'scoop',
+  plop: 'plop',
+  doit: 'doit',
+  falloff: 'fall',
+}
+
+const TECHNICAL: Readonly<Partial<Record<string, Articulation>>> = {
+  'up-bow': 'upbow',
+  'down-bow': 'downbow',
+  stopped: 'stopped',
+  open: 'open',
+  'open-string': 'open',
+}
+
+const FERMATA_SHAPES: Readonly<Partial<Record<string, Fermata>>> = {
+  angled: 'fermata-short',
+  'double-angled': 'fermata-short',
+  square: 'fermata-long',
+  'double-square': 'fermata-long',
 }
 
 const ORNAMENTS: Readonly<Record<string, Ornament>> = {
@@ -932,7 +952,12 @@ function readNote(
           }
           break
         case 'fermata':
-          marks.articulations = [...new Set([...(marks.articulations ?? []), 'fermata' as const])]
+          marks.articulations = [
+            ...new Set([
+              ...(marks.articulations ?? []),
+              FERMATA_SHAPES[textOf(child)] ?? 'fermata',
+            ]),
+          ]
           break
         case 'ornaments':
           for (const each of child.children) {
@@ -956,7 +981,10 @@ function readNote(
             if (typeof each === 'string') continue
             const value = Number(textOf(each))
             const fingered = FINGERS.find((one) => one === value)
+            const technical = TECHNICAL[each.name]
             if (each.name === 'fingering' && fingered && finger === undefined) finger = fingered
+            else if (technical)
+              marks.articulations = [...new Set([...(marks.articulations ?? []), technical])]
             else leftOut += 1
           }
           break

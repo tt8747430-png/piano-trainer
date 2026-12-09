@@ -1,4 +1,11 @@
-import { TICKS_PER_BEAT, type Expression, type NoteMarks, type Tick } from '@/shared/lib/music'
+import {
+  fermataOf,
+  TICKS_PER_BEAT,
+  type Expression,
+  type Fermata,
+  type NoteMarks,
+  type Tick,
+} from '@/shared/lib/music'
 
 const SLOWER = 0.75
 const MOVE_TO: Partial<Record<Expression, number>> = {
@@ -20,7 +27,11 @@ type Marked = readonly {
   readonly marks?: NoteMarks
 }[]
 
-const FERMATA = 1.5
+const FERMATA: Readonly<Record<Fermata, number>> = {
+  'fermata-short': 1.25,
+  fermata: 1.5,
+  'fermata-long': 2,
+}
 
 interface TempoChange {
   readonly tick: Tick
@@ -43,11 +54,12 @@ function tempoChanges(notes: Marked, written: number | undefined): TempoChange[]
         changes.push({ tick: n.startTick, kind: 'held', target: SLOWER })
       else if (expression === 'a-tempo')
         changes.push({ tick: n.startTick, kind: 'back', target: 1 })
-      if (n.marks?.articulations?.includes('fermata') && n.durationTicks)
+      const fermata = fermataOf(n.marks?.articulations)
+      if (fermata && n.durationTicks)
         changes.push({
           tick: n.startTick,
           kind: 'pause',
-          target: 1 / FERMATA,
+          target: 1 / FERMATA[fermata],
           until: n.startTick + n.durationTicks,
         })
       return changes

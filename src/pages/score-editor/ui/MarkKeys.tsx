@@ -122,6 +122,85 @@ export function ArticulationKeys() {
           𝄐
         </span>
       </MarkKey>
+      <MarkKey
+        mark={{ kind: 'articulation', articulation: 'fermata-short' }}
+        label={t('marks.fermata-short')}
+      >
+        <Drawn>
+          <path d="M11 17.5h2v2h-2z" fill="currentColor" stroke="none" />
+          <path d="M3.5 16L12 5l8.5 11" />
+        </Drawn>
+      </MarkKey>
+      <MarkKey
+        mark={{ kind: 'articulation', articulation: 'fermata-long' }}
+        label={t('marks.fermata-long')}
+      >
+        <Drawn>
+          <path d="M11 17.5h2v2h-2z" fill="currentColor" stroke="none" />
+          <path d="M3.5 16V6.5h17V16" />
+        </Drawn>
+      </MarkKey>
+      <MarkKey mark={{ kind: 'articulation', articulation: 'upbow' }} label={t('marks.upbow')}>
+        <Drawn>
+          <path d="M7 5l5 14 5-14" />
+        </Drawn>
+      </MarkKey>
+      <MarkKey mark={{ kind: 'articulation', articulation: 'downbow' }} label={t('marks.downbow')}>
+        <Drawn>
+          <path d="M6 6h12v3.5H6z" fill="currentColor" stroke="none" />
+          <path d="M6.75 9v10M17.25 9v10" />
+        </Drawn>
+      </MarkKey>
+      <MarkKey mark={{ kind: 'articulation', articulation: 'stopped' }} label={t('marks.stopped')}>
+        <Drawn>
+          <path d="M12 6v12M6 12h12" />
+        </Drawn>
+      </MarkKey>
+      <MarkKey mark={{ kind: 'articulation', articulation: 'open' }} label={t('marks.open')}>
+        <Drawn>
+          <circle cx="12" cy="12" r="4" />
+        </Drawn>
+      </MarkKey>
+      <MarkKey mark={{ kind: 'articulation', articulation: 'scoop' }} label={t('marks.scoop')}>
+        <Drawn>
+          <path
+            d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
+            fill="currentColor"
+            stroke="none"
+          />
+          <path d="M2.5 21c3 0 5-2.5 6.3-6.5" />
+        </Drawn>
+      </MarkKey>
+      <MarkKey mark={{ kind: 'articulation', articulation: 'plop' }} label={t('marks.plop')}>
+        <Drawn>
+          <path
+            d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
+            fill="currentColor"
+            stroke="none"
+          />
+          <path d="M2.5 3c3 0 5 3 6.3 8" />
+        </Drawn>
+      </MarkKey>
+      <MarkKey mark={{ kind: 'articulation', articulation: 'doit' }} label={t('marks.doit')}>
+        <Drawn>
+          <path
+            d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
+            fill="currentColor"
+            stroke="none"
+          />
+          <path d="M17 11.3c2-.5 3.8-2.5 4.5-8" />
+        </Drawn>
+      </MarkKey>
+      <MarkKey mark={{ kind: 'articulation', articulation: 'fall' }} label={t('marks.fall')}>
+        <Drawn>
+          <path
+            d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
+            fill="currentColor"
+            stroke="none"
+          />
+          <path d="M17 14.3c2 .5 3.8 2.5 4.5 7.5" />
+        </Drawn>
+      </MarkKey>
       <MarkKey mark={{ kind: 'articulation', articulation: 'breath' }} label={t('marks.breath')}>
         <span aria-hidden className="font-display text-3xl font-bold leading-none">
           ’

@@ -11,6 +11,7 @@ import {
   type Pedal,
   type PedalEvent,
   pedalLine,
+  rivalsOf,
   type SwingMark,
   type TremoloStrokes,
   type Arpeggio,
@@ -70,7 +71,8 @@ export function withMark(
   const next: Writable = { ...marks }
   switch (mark.kind) {
     case 'articulation': {
-      const kept = (marks?.articulations ?? []).filter((a) => a !== mark.articulation)
+      const rivals = on ? rivalsOf(mark.articulation) : [mark.articulation]
+      const kept = (marks?.articulations ?? []).filter((a) => !rivals.includes(a))
       const articulations = on ? [...kept, mark.articulation] : kept
       if (articulations.length > 0) next.articulations = articulations
       else {

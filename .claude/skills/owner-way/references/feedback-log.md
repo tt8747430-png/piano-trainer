@@ -189,6 +189,10 @@ owner's, typos fixed.
   keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
   recording, reviewed as any other.
 
+- **Every articulation of Sibelius's keypad (2026-12-09, owner: "add features from the musescore dorico flat
+  sibelius"):** Articulations holds Short and Long fermata, Up-bow, Down-bow, Stopped, Open, Scoop, Plop, Doit and
+  Fall beside the app's own, as Sibelius's keypad, Flat's and Dorico's palettes; one of a kind on a note at a time.
+
 - **Notes out of range in Edit (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** a note
   past its instrument's comfortable range dark red, past its professional range red, as Sibelius's and Dorico's; View
   › Notes out of range turns it off, in the editor alone; never in the Player or a print.
