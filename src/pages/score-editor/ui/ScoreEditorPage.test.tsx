@@ -223,7 +223,7 @@ describe('the score editor', () => {
     await user.keyboard('{Control>}{Alt>}{ArrowDown}{/Alt}{/Control}')
     expect(screen.getByRole('status')).toHaveTextContent(/^Lower staff · Bar 1, beat 1 · rest$/)
     await user.keyboard('{ArrowRight}')
-    expect(screen.getByRole('status')).toHaveTextContent(/^Lower staff · Bar 1, beat 2 · rest$/)
+    expect(screen.getByRole('status')).toHaveTextContent(/^Lower staff · Bar 1, beat 1.5 · rest$/)
   })
 
   it('opens its sheet folded, Flat’s: the note row over the category tabs, a tab opening the sheet on its section (R31-E)', async () => {
@@ -255,6 +255,10 @@ describe('the score editor', () => {
       'Ornaments',
       'Barlines and repeats',
       'Bars',
+      'Holds and pauses',
+      'Playing techniques',
+      'Lines',
+      'Comments',
       'Text',
     ])
     expect(within(palette).queryByRole('region', { name: 'Note' })).not.toBeInTheDocument()
@@ -1369,6 +1373,10 @@ describe('the score editor', () => {
       'Ornaments',
       'Barlines and repeats',
       'Bars',
+      'Holds and pauses',
+      'Playing techniques',
+      'Lines',
+      'Comments',
       'Text',
     ])
     const clefs = await openCategory(user, 'Clef')

@@ -1205,5 +1205,5 @@ Drawn by Verovio as a trill with an extender; MusicXML writes it as a wavy line.
 `dorico/score-editing/NOTE_INPUT.md` N4.1: in Insert mode ⌥I switches between Dorico's Voice scope (only the voice
 written pushes on, as before) and its Global scope: a note, rest or paste pushes the music on every staff and the
 pedalling by its length, the bars growing at the end as needed. The status bar says "Insert, all staves mode"; it
-starts on Voice each session. Chord symbols stay where they are for now (they live in the bars, not on a tick).
+starts on Voice each session. Chord symbols move on with the music, each placed again in the bar it lands in.
 The rhythmic grid steps only the caret; a note written takes the chosen value (a regression from the grid, fixed).

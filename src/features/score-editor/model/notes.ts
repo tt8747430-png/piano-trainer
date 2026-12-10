@@ -77,6 +77,34 @@ export function reaching(draft: Draft, at: Tick): Draft {
 const shifted = (notes: readonly DraftNote[], from: Tick, by: Tick): DraftNote[] =>
   notes.map((n) => (n.startTick >= from ? { ...n, startTick: n.startTick + by } : n))
 
+function chordsShifted(draft: Draft, at: Tick, ticks: Tick): Draft {
+  const moved = barsOf(draft).flatMap(({ start, bar }) =>
+    bar.chords.map((placed) => {
+      const tick = start + placed.at
+      return { placed, tick: tick >= at ? tick + ticks : tick }
+    }),
+  )
+  let start = 0
+  return {
+    ...draft,
+    sections: draft.sections.map((section) => ({
+      ...section,
+      lines: section.lines.map((line) =>
+        line.map((bar) => {
+          const from = start
+          start += bar.ticks
+          return {
+            ...bar,
+            chords: moved
+              .filter(({ tick }) => tick >= from && tick < start)
+              .map(({ placed, tick }) => ({ ...placed, at: tick - from })),
+          }
+        }),
+      ),
+    })),
+  }
+}
+
 function makeRoomEverywhere(draft: Draft, at: Tick, ticks: Tick): Draft {
   const all = [
     ...Object.values(draft.hands).flat(),
@@ -88,7 +116,7 @@ function makeRoomEverywhere(draft: Draft, at: Tick, ticks: Tick): Draft {
   const hands = { ...grown.hands }
   for (const hand of HAND_IDS) hands[hand] = shifted(grown.hands[hand], at, ticks)
   return {
-    ...grown,
+    ...chordsShifted(grown, at, ticks),
     hands,
     staves: grown.staves.map((staff) => ({ ...staff, notes: shifted(staff.notes, at, ticks) })),
     pedal: grown.pedal.map((event) =>

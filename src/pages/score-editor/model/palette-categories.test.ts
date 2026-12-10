@@ -19,6 +19,7 @@ describe('the palette’s categories', () => {
       'holds',
       'techniques',
       'lines',
+      'comments',
       'text',
     ])
   })

@@ -268,6 +268,16 @@ describe('the editor', () => {
     ])
   })
 
+  it('carries the chord symbols on with the Global insert scope', () => {
+    const insert = run(
+      initialEditor(draftOf()),
+      { type: 'mode', mode: 'insert' },
+      { type: 'insertScope' },
+    )
+    expect(form(insert.draft)).toEqual([[['G@0', 'C@0']]])
+    expect(form(run(insert, key(62, 0)).draft)).toEqual([[['G@1', 'C@1']]])
+  })
+
   it('cycles the modes round, Replace, Insert, Chord, Re-input pitches, as I does (ADR 0114)', () => {
     const once = run(start(), { type: 'mode' })
     expect(once.mode).toBe('insert')
