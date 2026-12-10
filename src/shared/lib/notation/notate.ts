@@ -342,6 +342,7 @@ export function notate(music: TimedMusic): Score {
   const single = music.staves ?? []
   const shifts = single.map(({ transposition }) => transposition ?? 0)
   const notes = writtenNotes(music, shifts)
+  const ossia = writtenNotes({ ...music, notes: music.ossia ?? [] }, shifts)
   const shiftOf = (id: StaffId) => (isSingleStaff(id) ? (shifts[staffPlace(id)] ?? 0) : 0)
   const written: readonly StaffId[] = [
     ...single.map((_, place) => singleStaff(place)),
@@ -352,6 +353,7 @@ export function notate(music: TimedMusic): Score {
       music.notes.some((n) => n.lyrics !== undefined && staffOf(n) === staff),
     ) ?? 'treble'
   let tiedOn = new Set<string>()
+  let ossiaTiedOn = new Set<string>()
   const clefs = clefsInForce(music.bars)
   const measures = music.bars.map((placed, index): Measure => {
     const meter = placed.meter ?? music.meter
@@ -379,6 +381,16 @@ export function notate(music: TimedMusic): Score {
       bass: staff('bass'),
     }
     tiedOn = tiedOut(staves, written)
+    const ossiaChords = barChords(ossia, bar, ossiaTiedOn, sung)
+    const ossiaStaves: Partial<StaffVoices> = Object.fromEntries(
+      written.flatMap((id) => {
+        const chords = ossiaChords.get(id)
+        return chords && chords.length > 0
+          ? [[id, writeStaff(chords, { ...bar, key: transposedKey(bar.key, shiftOf(id)) })]]
+          : []
+      }),
+    )
+    ossiaTiedOn = tiedOut({ treble: [], bass: [], ...ossiaStaves }, written)
     return {
       startTick: placed.startTick,
       ticks,
@@ -389,6 +401,7 @@ export function notate(music: TimedMusic): Score {
       ...(placed.places ? { places: placed.places } : {}),
       ...staffClefs(clefs[index] ?? HOME_CLEF, single),
       staves,
+      ...(Object.keys(ossiaStaves).length > 0 ? { ossia: ossiaStaves } : {}),
       chords: (music.plain ? [] : music.chords)
         .filter(
           (chord) =>

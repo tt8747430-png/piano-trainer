@@ -182,7 +182,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [ ] Ossia (MuseScore's Add › Ossia, Dorico's Create Ossia Staff Above, Sibelius's Ossia Staff): a small staff
       over the chosen bars of a staff with an alternative passage, printed and never played. Verovio 6.4.1 engraves
       MEI `<ossia>` (tested 2026-12-10). Steps, one commit each:
-  - [ ] the kernel: `TimedMusic.ossia`, a measure's `ossia` per staff, `notate`, MEI `<ossia><oStaff>` with its own ids;
+  - [x] the kernel: `TimedMusic.ossia`, a measure's `ossia` per staff, `notate`, MEI `<ossia><oStaff>` with its own ids;
   - [ ] the saved song: `PieceMusic.ossia` (a hand's text, `-` for a bar without), the chart's bars, `Draft.ossia`,
         read and written;
   - [ ] the editor's sheet and the Player's (the Performance carries it, the schedule ignores it);

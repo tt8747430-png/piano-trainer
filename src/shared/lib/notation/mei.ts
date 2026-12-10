@@ -518,6 +518,7 @@ class Writer {
   private readonly rehearsals: ReadonlyMap<number, string>
   private index = 0
   private stamp: (tick: number) => number = () => 1
+  private ossiaWriter: Writer | null = null
 
   constructor(
     private readonly score: Score,
@@ -549,6 +550,7 @@ class Writer {
     const unitTicks = ticksOf({ value: measure.time.unit, dots: 0 }, this.score.meter)
     const at = (tick: number) => 1 + (tick - measure.startTick) / unitTicks
     this.stamp = at
+    const ossia = sign ? new Map<StaffId, string>() : this.ossia(measure, index, controls)
     const staves = this.staves.map((staff) => {
       const clef =
         before && clefIn(before, staff) !== clefIn(measure, staff)
@@ -566,7 +568,9 @@ class Writer {
         const events = this.layer(voice.events, measure, staff, `${staff} ${v}`, stem, controls)
         return `<layer n="${v + 1}">${v === 0 ? clef : ''}${events}</layer>`
       })
-      return `<staff n="${this.number(staff)}">${layers.join('') || '<layer n="1"/>'}</staff>`
+      const written = `<staff n="${this.number(staff)}">${layers.join('') || '<layer n="1"/>'}</staff>`
+      const over = ossia.get(staff)
+      return over ? `<ossia>${over}${written}</ossia>` : written
     })
     this.carryTies()
     const top = this.number(this.staves[0] ?? 'treble')
@@ -616,6 +620,32 @@ class Writer {
       }
     return () =>
       `<measure ${attrs.join(' ')}>${staves.join('')}${controls.join('')}${(this.spans.get(index) ?? []).join('')}</measure>`
+  }
+
+  private ossia(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
+    this.ossiaWriter ??= new Writer(this.score, this.staves, this.options)
+    return this.ossiaWriter.oStaves(measure, index, controls)
+  }
+
+  oStaves(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
+    this.index = index
+    const unitTicks = ticksOf({ value: measure.time.unit, dots: 0 }, this.score.meter)
+    this.stamp = (tick: number) => 1 + (tick - measure.startTick) / unitTicks
+    const own: string[] = []
+    const prefixed = (xml: string) => xml.replace(/xml:id="/g, 'xml:id="o-').replace(/"#/g, '"#o-')
+    const written = new Map<StaffId, string>()
+    for (const staff of this.staves) {
+      const voices = measure.ossia?.[staff]
+      if (!voices || voices.length === 0) continue
+      const layers = voices.map((voice, v) => {
+        const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
+        return `<layer n="${v + 1}">${this.layer(voice.events, measure, staff, `${staff} ${v}`, stem, own)}</layer>`
+      })
+      written.set(staff, `<oStaff n="${this.number(staff)}">${prefixed(layers.join(''))}</oStaff>`)
+    }
+    this.carryTies()
+    controls.push(...own.map(prefixed))
+    return written
   }
 
   private closeOctave(staff: StaffId, open: Open) {

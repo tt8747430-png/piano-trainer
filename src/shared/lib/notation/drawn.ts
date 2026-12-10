@@ -10,13 +10,21 @@ function musicOf(measure: Measure): string {
     staff,
     (voices ?? []).map((voice) => ({ ...voice, events: voice.events.map(from) })),
   ])
-  return JSON.stringify([measure.ticks, measure.time, measure.key, measure.clefs, staves])
+  return JSON.stringify([
+    measure.ticks,
+    measure.time,
+    measure.key,
+    measure.clefs,
+    staves,
+    measure.ossia,
+  ])
 }
 
 const same = (a: Measure | undefined, b: Measure | undefined) =>
   a !== undefined && b !== undefined && musicOf(a) === musicOf(b)
 
 const isEmpty = (measure: Measure) =>
+  measure.ossia === undefined &&
   Object.values(measure.staves).every((voices) =>
     (voices ?? []).every((voice) => voice.events.every((event) => event.kind === 'rest')),
   )

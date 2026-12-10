@@ -67,6 +67,7 @@ export interface TimedMusic {
     readonly places?: MarkPlaces
   })[]
   readonly notes: readonly TimedNote[]
+  readonly ossia?: readonly TimedNote[]
   readonly chords: readonly { readonly startTick: Tick; readonly symbol: string }[]
   readonly pedal?: readonly PedalEvent[]
   readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
@@ -142,6 +143,7 @@ export interface Measure extends BarMarks {
   readonly key?: Key
   readonly clefs?: Readonly<Partial<Record<StaffId, Clef>>>
   readonly staves: StaffVoices
+  readonly ossia?: Partial<StaffVoices>
   readonly chords: readonly ChordMark[]
   readonly pedal?: readonly PedalEvent[]
   readonly drawn?: DrawnAs
