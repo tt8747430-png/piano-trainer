@@ -1,0 +1,42 @@
+# Speed: responsive as Linear
+
+The owner, 2026-12-10: "i want to improve our app architecture to be more responsive like the linear did" and "i also
+mean the thing where they talk about the almost no loading time and very quick responsivenes".
+
+Sources: Dennis Brotzky, "How's Linear so fast? A technical breakdown" (performance.dev, 2026-05-03);
+github.com/wzhudev/reverse-linear-sync-engine; Tuomas Artman, "Unexpected benefits of going local-first" (Local-First
+Conf); Behind the Products: Linear.
+
+## The rulings as they stand
+
+- **The network is never waited on for what is on the device.** Every store is local (`createSavedStore`); a change
+  shows at once; the cloud is a sync target (`shared/lib/sync`), never asked before a screen paints. Sign-in is
+  checked in the background: startup awaits only IndexedDB's kept content and the saved language.
+- **Saves leave the tap's frame** (2026-12-10): a store's save is coalesced and written 150 ms later, at once on
+  `pagehide` or when the page hides; a read sees the waiting save (`saved-store.ts`, `saveNow`).
+- **First paint ships the least code.** Only the learner's language loads before render (`localeReady`); a route's code
+  is fetched on intent and the tabs' roots, the Player and the editor at idle 1.5 s after the first screen resolves
+  (`router.tsx`, `FIRST_TAPS`); the service worker precaches every script; the text font is preloaded with
+  `crossorigin` (`vite.config.ts`, `preloadFonts`); Vite's `modulepreload` fetches the entry's imports in parallel.
+- **Motion is quick and asymmetric:** a hover highlight appears at once and fades over 150 ms (`hover:duration-0`,
+  `choice`); only `transform` and `opacity` move; popovers grow from their trigger.
+- **Every icon-only control names itself** in the kit's tooltip (`HoverTips`): 400 ms first, the next at once.
+
+## Measured (production build, gzipped scripts before the first paint)
+
+| Date       | Change                         | First paint |
+| ---------- | ------------------------------ | ----------- |
+| 2026-12-10 | before                         | 588 KB      |
+| 2026-12-10 | Russian split out of the entry | 515 KB      |
+
+What remains in the first paint, uncompressed source by folder: English translations 196 KB, `shared/lib/music`
+187 KB, the built-in songs `entities/piece/content` 128 KB, `entities/piece/model` 117 KB, `arrangement` 64 KB,
+`schedule` 57 KB, the audio port 55 KB; packages: Base UI 751 KB, react-dom 620 KB, the router 221 KB.
+
+## Next, in order of the win
+
+1. The English translations by namespace: `common` with the entry, each other namespace with the routes that use it.
+2. The built-in songs as data loaded at idle (Linear's lazy hydration): the library reads their titles first.
+3. `music`, `arrangement` and `schedule` out of the entry: imported by the screens that play or print.
+4. One chunk per package (Linear's vendor split), so a dependency bump invalidates one file.
+5. A persisted outbox of field-level changes for the cloud, batched, replayed at boot, with idempotency keys.
