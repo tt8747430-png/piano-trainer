@@ -170,6 +170,22 @@ const LINE_ICONS = {
       <path d="M3 12 Q5 9 7 12 T11 12 T15 12 T19 12 T21 12" strokeWidth="1.8" />
     </Icon>
   ),
+  'trill-line': (
+    <Icon>
+      <text
+        x="2"
+        y="15"
+        fontSize="9"
+        fontStyle="italic"
+        fontWeight="700"
+        fill="currentColor"
+        stroke="none"
+      >
+        tr
+      </text>
+      <path d="M11 12 Q12.5 9.5 14 12 T17 12 T20 12 T22 12" strokeWidth="1.6" />
+    </Icon>
+  ),
   gliss: (
     <Icon>
       <ellipse cx="4.5" cy="18" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />

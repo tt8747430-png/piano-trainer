@@ -106,6 +106,7 @@ export const BRACKET_LINES = [
   'line-arrow',
   'line-dashed-arrow',
   'line-wavy',
+  'trill-line',
 ] as const
 export type BracketLine = (typeof BRACKET_LINES)[number]
 

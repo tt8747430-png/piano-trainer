@@ -23,6 +23,7 @@ export const LINES = [
   'line-arrow',
   'line-dashed-arrow',
   'line-wavy',
+  'trill-line',
   'gliss',
 ] as const
 export type Line = (typeof LINES)[number]
@@ -72,6 +73,7 @@ function drawn(notes: readonly DraftNote[], first: Tick, last: Tick, line: Line)
     case 'line-arrow':
     case 'line-dashed-arrow':
     case 'line-wavy':
+    case 'trill-line':
       return notes
         .filter((n) => n.startTick >= first && n.startTick <= last)
         .every((n) => n.marks?.bracket === line)

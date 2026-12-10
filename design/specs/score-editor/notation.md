@@ -1192,3 +1192,10 @@ going with them, one Undo; with a mark chosen they still move the mark. The grid
 
 Dorico's Tab through the items at one rhythmic position (`SELECTION.md` S3.9) is not bound: Tab walks the focus
 (owner's Tab rule, 2026-12-09), and that walk already reaches every item on the score in order.
+
+### Trill line, as Dorico's (built 2026-12-10)
+
+Dorico's trill with its extension line (`dorico/score-editing/EDITING_BY_OBJECT.md`, Ornament / trill: "Has trill
+line", ⇧⌥ trill length): the Ornaments panel's Trill line draws "tr" and its wavy line over the chosen notes, a line
+like the brackets (`marks.bracket = 'trill-line'`, saved `tr~`), so ⇧⌥← → lengthen and shorten it and its end drags.
+Drawn by Verovio as a trill with an extender; MusicXML writes it as a wavy line.

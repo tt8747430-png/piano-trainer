@@ -155,6 +155,7 @@ const BRACKET_WORDS: Readonly<Record<BracketLine, string>> = {
   'line-arrow': 'ln>',
   'line-dashed-arrow': 'ln->',
   'line-wavy': 'ln~',
+  'trill-line': 'tr~',
 }
 const BRACKET_BY_WORD = new Map(BRACKET_LINES.map((line) => [BRACKET_WORDS[line], line] as const))
 const TWO_NOTE_TREMOLO = /^ftrem([1-5])$/

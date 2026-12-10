@@ -263,6 +263,7 @@ printed time and key signatures open their categories); the gear holds only what
 - MIDI Learn (medium) (built 2026-12-09)
 - Rotate (small) (built 2026-12-09), left and right (built 2026-12-10)
 - The rhythmic grid, as Dorico's (built 2026-12-10)
+- Trill line, as Dorico's (built 2026-12-10)
 - Bar numbers every 5 and 10 bars (small) (built 2026-12-09)
 - Fill gaps (small) (built 2026-12-09)
 - Buzz roll (small) (built 2026-12-09)

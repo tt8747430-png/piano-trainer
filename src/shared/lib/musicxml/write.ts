@@ -334,6 +334,7 @@ const BRACKET_XML: Readonly<
   'line-arrow': { type: 'solid', start: 'none', stop: 'arrow' },
   'line-dashed-arrow': { type: 'dashed', start: 'none', stop: 'arrow' },
   'line-wavy': { type: 'wavy', start: 'none', stop: 'none' },
+  'trill-line': { type: 'wavy', start: 'none', stop: 'none' },
 }
 
 interface Open {

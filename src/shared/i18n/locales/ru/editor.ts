@@ -460,6 +460,7 @@ export const editor: LocaleResources['editor'] = {
     'line-arrow': 'Линия со стрелкой',
     'line-dashed-arrow': 'Пунктирная линия со стрелкой',
     'line-wavy': 'Волнистая линия',
+    'trill-line': 'Трель с линией',
     gliss: 'Глиссандо',
   },
   words: {

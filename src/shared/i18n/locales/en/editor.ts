@@ -454,6 +454,7 @@ export const editor = {
     'line-arrow': 'Line with arrow',
     'line-dashed-arrow': 'Dashed line with arrow',
     'line-wavy': 'Wavy line',
+    'trill-line': 'Trill line',
     gliss: 'Glissando',
   },
   words: {

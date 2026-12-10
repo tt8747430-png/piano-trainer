@@ -133,6 +133,7 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <KeyGrid>
           <OrnamentKeys />
+          <LineKeys lines={['trill-line']} />
           <JazzKeys />
           <TwoNoteTremoloKeys />
         </KeyGrid>

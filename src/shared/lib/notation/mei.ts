@@ -448,6 +448,7 @@ const BRACKET_FORMS: Readonly<Record<BracketLine, string>> = {
   'line-arrow': 'solid',
   'line-dashed-arrow': 'solid',
   'line-wavy': 'solid',
+  'trill-line': 'wavy',
 }
 
 const bracketLine = (
@@ -455,7 +456,9 @@ const bracketLine = (
   xmlId: string,
   { id, line, last, vo, ho }: Omit<NonNullable<Open['bracket']>, 'measure'>,
 ) =>
-  `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"${line.startsWith('line') ? ` type="${line}"` : ''}/>`
+  line === 'trill-line'
+    ? `<trill xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}" extender="true"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
+    : `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"${line.startsWith('line') ? ` type="${line}"` : ''}/>`
 
 const octaveLine = (
   staff: number,
