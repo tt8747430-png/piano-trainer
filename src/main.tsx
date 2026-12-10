@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@/shared/i18n'
+import { localeReady } from '@/shared/i18n'
 import { App } from './app/App'
 import {
   createAdmin,
@@ -35,6 +35,7 @@ const contentUpdates = createContentUpdates(backend)
 await applyKeptContent(contentUpdates.cache)
 const sync = createSync(createCloud(backend))
 const stores = createStores({ storage: sync.storage })
+await localeReady(stores.settings.getState().locale)
 
 createRoot(rootElement).render(
   <StrictMode>

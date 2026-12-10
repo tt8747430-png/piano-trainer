@@ -1,7 +1,8 @@
 import i18n from 'i18next'
 import { initReactI18next } from 'react-i18next'
 import { en } from './locales/en'
-import { ru } from './locales/ru'
+import type { Locale } from './locale'
+import type { LocaleResources } from './types'
 
 const NAMESPACES = [
   'common',
@@ -21,7 +22,7 @@ const NAMESPACES = [
 ] as const
 
 void i18n.use(initReactI18next).init({
-  resources: { en, ru },
+  resources: { en },
   lng: 'en',
   fallbackLng: 'en',
   ns: [...NAMESPACES],
@@ -30,6 +31,25 @@ void i18n.use(initReactI18next).init({
   initAsync: false,
 })
 i18n.services.formatter?.add('lowercase', (value: string, lng) => value.toLocaleLowerCase(lng))
+
+const LATER_LOCALES: Readonly<Record<Exclude<Locale, 'en'>, () => Promise<LocaleResources>>> = {
+  ru: () => import('./locales/ru').then((module) => module.ru),
+}
+
+const ENGLISH_READY = Promise.resolve()
+const readying = new Map<Locale, Promise<void>>()
+
+export function localeReady(locale: Locale): Promise<void> {
+  if (locale === 'en') return ENGLISH_READY
+  const known = readying.get(locale)
+  if (known) return known
+  const loading = LATER_LOCALES[locale]().then((resources) => {
+    for (const [namespace, words] of Object.entries(resources))
+      i18n.addResourceBundle(locale, namespace, words, true, true)
+  })
+  readying.set(locale, loading)
+  return loading
+}
 
 export { i18n }
 

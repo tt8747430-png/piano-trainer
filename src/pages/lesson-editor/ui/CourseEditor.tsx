@@ -1,13 +1,13 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Undo2 } from 'lucide-react'
-import { useRef, useState, type ReactElement, type ReactNode } from 'react'
+import { useRef, useState, type ReactElement, use, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, SHELVES, type Course, type CourseRecord } from '@/entities/course'
 import type { OwnCourse } from '@/entities/own-lessons'
 import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-original'
-import { i18n, localText, useLocale, type Locale } from '@/shared/i18n'
+import { i18n, localeReady, localText, useLocale, type Locale } from '@/shared/i18n'
 import { Dropdown, type EditAction } from '@/shared/ui'
 import { AboutDocument } from '@/widgets/lesson-document'
 import { DocText, DraftScreen, Properties, PropertyRow } from '@/widgets/content-editor'
@@ -28,6 +28,7 @@ function CourseDocument({
   onAdd: (name: string, record: CourseRecord) => Promise<boolean>
 }) {
   const { t } = useTranslation(['learn', 'common'])
+  use(localeReady(locale))
   const words = i18n.getFixedT(locale, 'learn')
   const [record, setRecord] = useState(initial)
   const latest = useRef(initial)
