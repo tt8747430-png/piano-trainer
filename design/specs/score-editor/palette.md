@@ -161,3 +161,16 @@ for (Clef, Key signature, Time signature, Tempo, Dynamics, Ornaments, Articulati
   category bar, so the phone's tabs take the same icons. Our own tabs (Notes, Pitch, Articulations, Text) have no
   Dorico tab; they take the left Notes toolbox's icons when that item is copied. Dorico's Cues, Markers, Comments and
   Proofreading tabs have no feature here to open.
+
+- **Dorico's styles, measured (v1122; owner, 2026-12-10: "check also how its styles work how colors are managed, all
+  depths"):** shot 147, each surface by its most common colour. Dorico's dark theme is a ladder of seven tones and
+  nothing else: dividers and the well behind Panels and Popovers #131415; panel body and status bar #1f2429; toolbars,
+  toolbox columns and the strip #272d33; a sunk number field #29323b; an open section's head #2c333b (a closed head is
+  flat with the body); raised controls, buttons, dropdowns and the mode tabs #36414d; one blue #295b82 for every active
+  thing (mode tab, strip tab, Panels, Page view). Text is #dbe0e6, white only on the blue. No shadow anywhere: depth is
+  tone and 1px dark lines. The caret and selection are #ff8000, linked items #006cbf (`coloursPreferences`); motion
+  only on feedback, 100 to 200 ms (UX_PATTERNS). Its desk is a blue gradient, its paper #fef2da. No light-theme shot
+  exists, so the ladder is carried over as relations, in our tones: the panel body SHEET; the strip one step down,
+  PAGE; an open section's head a PAGE band across the panel, a closed one flat; controls raised in FILL; the number
+  field sunk, SHEET with a LINE ring; Panels and Popovers in a FILL well; honey the one active colour. Our paper, desk
+  and selection colours stay ours (DESIGN.md).
