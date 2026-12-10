@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · CHORDLIST · The typed chord's suggestions as an autocomplete list with each chord's notes and Build a chord… at its foot · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 4092beb5b · CHORDLIST · The typed chord's suggestions as an autocomplete list with each chord's notes and Build a chord… at its foot · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 6c76e2bf6 · LAYLIVE · Layout keeps the toolbar, the live page and the keys; "Preview of your score" gone · EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 2aa92a47d · CHORDTYPE · A chord symbol typed in its own box, growing with the text, the suggested chords in a strip under it (State: A chord symbol typed) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 56f2f59ad · CHORDBOX · The score's chord symbols as text boxes: chosen in a frame, dragged with the row and beat guides and a place tip (States: A chord symbol chosen, A chord symbol dragged) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
