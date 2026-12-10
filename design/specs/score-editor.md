@@ -1199,12 +1199,22 @@ Sibelius's, Dorico's and MuseScore's lines: three octaves, written 36 semitones 
 Technique text, read from MusicXML's words "loco". Board: Pitch on Editor, EditorDraft, EditorLaptop,
 EditorDraftLaptop, which also drew 15ma and 15mb for the first time.
 
+#### Turkish accidentals (built 2026-12-10)
+
+Pitch, after the quarter tones, holds the Arel-Ezgi-Uzdilek accidentals of 53-EDO Turkish music, as Dorico's
+53-EDO Turkish accidental system (`accidentals.json`): Koma, Bakiye, Küçük mücenneb and Büyük mücenneb, sharp then
+flat, each a tile of its SMuFL sign (E440–E447) at the accidentals' size. A koma replaces the note's sharp, flat or
+quarter tone on its natural letter and toggles off when pressed again; it sounds 1, 4, 5 or 8 commas of 1200/53 cents
+from the natural, prints through Verovio (MEI `ks`, `bs`, `kms`, `bms` and the flats), and travels in MusicXML as its
+alter in semitones with `<accidental smufl="accidentalKomaSharp">other</accidental>`, read back the same. 17-ET stays
+in the plan.
+
 #### Quarter tones: Stein-Zimmermann or Arrows (built 2026-12-10)
 
 Layout › Accidentals ends in Quarter tones, Stein-Zimmermann (the default: the reversed flat, the one-stroke and
 three-stroke sharps) or Arrows (Gould's: a natural, sharp or flat with an arrow up or down), as Dorico's accidental
 systems for quarter tones (`accidentals.json`). The song's own, kept in its layout; Verovio draws both (MEI `nu`,
-`nd`, `su`, `sd`, `fu`, `fd`); the sound is unchanged. 17-ET and 53-ET Turkish stay in the plan.
+`nd`, `su`, `sd`, `fu`, `fd`); the sound is unchanged. 53-ET Turkish is its own section above; 17-ET stays in the plan.
 
 #### Parts (built 2026-12-10)
 

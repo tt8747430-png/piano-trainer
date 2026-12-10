@@ -52,6 +52,7 @@ import {
   type Fermata,
   BAR_REPEATS,
   PLAY_PASSES,
+  type Koma,
 } from '@/shared/lib/music'
 import { readHarmony } from './harmony'
 import { APP_FIELD, JUMP_WORDS } from './write'
@@ -994,6 +995,17 @@ function noteTicks(
   return Math.abs(written - given) <= toTicks(1) ? written : given
 }
 
+const KOMA_OF_SMUFL: ReadonlyMap<string, Koma> = new Map([
+  ['accidentalKomaSharp', 1],
+  ['accidentalBakiyeSharp', 4],
+  ['accidentalKucukMucennebSharp', 5],
+  ['accidentalBuyukMucennebSharp', 8],
+  ['accidentalKomaFlat', -1],
+  ['accidentalBakiyeFlat', -4],
+  ['accidentalKucukMucennebFlat', -5],
+  ['accidentalBuyukMucennebFlat', -8],
+])
+
 function readNote(
   note: XmlElement,
   toTicks: (duration: number) => number,
@@ -1014,7 +1026,8 @@ function readNote(
   const letter = LETTERS.find((each) => each === step)
   if (!pitch || !step || !letter || STEPS[step] === undefined || octave === undefined)
     return { kind: 'skip', ticks, chord, grace }
-  const written = numberAt(pitch, 'alter') ?? 0
+  const koma = KOMA_OF_SMUFL.get(childOf(note, 'accidental')?.attrs.smufl ?? '')
+  const written = koma ? 0 : (numberAt(pitch, 'alter') ?? 0)
   const quarterTone = Math.round(written * 2) % 2 === 0 ? 0 : Math.sign(written)
   const alter = quarterTone === 0 ? Math.round(written) : Math.trunc(written)
   const clamped = Math.max(-3, Math.min(3, alter))
@@ -1039,6 +1052,7 @@ function readNote(
   )
   if (passes.length > 0) marks.passes = passes
   if (quarterTone === 1 || quarterTone === -1) marks.quarter = quarterTone
+  if (koma) marks.koma = koma
   let tieStop = ties.includes('stop')
   for (const notations of childrenOf(note, 'notations')) {
     for (const child of notations.children) {

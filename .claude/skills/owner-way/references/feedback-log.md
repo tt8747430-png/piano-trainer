@@ -226,6 +226,10 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Turkish accidentals (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Pitch gains
+  Koma, Bakiye, Küçük and Büyük mücenneb, sharp and flat, after the quarter tones, as Dorico's 53-EDO Turkish set;
+  they sound in commas of 1200/53 cents and round-trip through MusicXML.
+
 - **Quarter tones as arrows (2026-12-10, owner: "such exuses are not correct"):** Layout › Accidentals gains
   Quarter tones, Stein-Zimmermann or Arrows (Gould's), as Dorico's accidental systems.
 

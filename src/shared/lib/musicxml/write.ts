@@ -23,6 +23,8 @@ import {
   type NoteMarks,
   type Notehead,
   type QuarterTone,
+  type Koma,
+  KOMA_CENTS,
   type Pedal,
   type TempoUnit,
   type Tick,
@@ -770,21 +772,23 @@ class PartWriter {
           'note',
           { 'time-only': marks?.passes?.join(',') },
           first ? '' : '<chord/>',
-          pitchXml(written.midi, written.spelled, marks?.quarter),
+          pitchXml(written.midi, written.spelled, marks?.quarter, marks?.koma),
           text('duration', length),
           ends ? tag('tie', { type: 'stop' }) : '',
           written.tie ? tag('tie', { type: 'start' }) : '',
           text('voice', voice),
           tag('type', marks?.cue ? { size: 'cue' } : {}, type),
           dots,
-          marks?.quarter
-            ? text(
-                'accidental',
-                QUARTER_XML[written.spelled.accidental]?.[marks.quarter] ?? 'natural',
-              )
-            : written.accidental === null
-              ? ''
-              : accidentalXml(written.accidental, written.courtesy),
+          marks?.koma
+            ? tag('accidental', { smufl: KOMA_SMUFL[marks.koma] }, 'other')
+            : marks?.quarter
+              ? text(
+                  'accidental',
+                  QUARTER_XML[written.spelled.accidental]?.[marks.quarter] ?? 'natural',
+                )
+              : written.accidental === null
+                ? ''
+                : accidentalXml(written.accidental, written.courtesy),
           modification,
           marks?.stem ? text('stem', marks.stem) : '',
           marks?.head
@@ -1069,8 +1073,26 @@ function pedalXml(kind: Pedal, offset: Tick, staff: number | undefined): string 
   )
 }
 
-function pitchXml(midi: Midi, spelled: SpelledNote, quarter?: QuarterTone): string {
-  const alter = spelled.accidental + (quarter ?? 0) / 2
+const KOMA_SMUFL: Readonly<Record<Koma, string>> = {
+  1: 'accidentalKomaSharp',
+  4: 'accidentalBakiyeSharp',
+  5: 'accidentalKucukMucennebSharp',
+  8: 'accidentalBuyukMucennebSharp',
+  [-1]: 'accidentalKomaFlat',
+  [-4]: 'accidentalBakiyeFlat',
+  [-5]: 'accidentalKucukMucennebFlat',
+  [-8]: 'accidentalBuyukMucennebFlat',
+}
+
+const SEMITONE_CENTS = 100
+const ALTER_PLACES = 1e4
+
+function pitchXml(midi: Midi, spelled: SpelledNote, quarter?: QuarterTone, koma?: Koma): string {
+  const alter =
+    Math.round(
+      (spelled.accidental + (quarter ?? 0) / 2 + ((koma ?? 0) * KOMA_CENTS) / SEMITONE_CENTS) *
+        ALTER_PLACES,
+    ) / ALTER_PLACES
   return tag(
     'pitch',
     {},

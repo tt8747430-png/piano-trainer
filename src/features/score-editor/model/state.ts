@@ -4,6 +4,7 @@ import type {
   PedalEvent,
   PlayPass,
   QuarterAccidental,
+  TurkishAccidental,
   StemSide,
   TempoWord,
 } from '@/shared/lib/music'
@@ -181,6 +182,7 @@ export type EditorAction =
   | { readonly type: 'grace'; readonly kind: GraceKind }
   | { readonly type: 'accidental'; readonly accidental: Accidental }
   | { readonly type: 'quarterTone'; readonly accidental: QuarterAccidental }
+  | { readonly type: 'koma'; readonly accidental: TurkishAccidental }
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'clearArticulations' }

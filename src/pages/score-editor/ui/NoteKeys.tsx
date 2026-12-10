@@ -25,6 +25,7 @@ import {
   canTie,
   carriesAccidental,
   carriesQuarterTone,
+  carriesKoma,
   rotatable,
   chordToRespell,
   chosenNotes,
@@ -46,10 +47,12 @@ import {
   isCompound,
   NOTEHEADS,
   QUARTER_ACCIDENTALS,
+  TURKISH_ACCIDENTALS,
   type Accidental,
   type BeamMark,
   type Notehead,
   type QuarterAccidental,
+  type TurkishAccidental,
 } from '@/shared/lib/music'
 import { TUPLET_COUNTS, type TupletCount } from '@/shared/lib/notation'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
@@ -201,6 +204,43 @@ function QuarterToneKeys() {
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none">
         <path d={QUARTER_PATHS[kind]} stroke="currentColor" strokeWidth="1.8" />
       </svg>
+    </PaletteKey>
+  ))
+}
+
+const ACCIDENTAL_EM = 34
+
+const KOMA_GLYPHS: Readonly<Record<TurkishAccidental, SmuflName>> = {
+  'koma-sharp': 'accidentalKomaSharp',
+  'bakiye-sharp': 'accidentalBakiyeSharp',
+  'kucuk-mucenneb-sharp': 'accidentalKucukMucennebSharp',
+  'buyuk-mucenneb-sharp': 'accidentalBuyukMucennebSharp',
+  'koma-flat': 'accidentalKomaFlat',
+  'bakiye-flat': 'accidentalBakiyeFlat',
+  'kucuk-mucenneb-flat': 'accidentalKucukMucennebFlat',
+  'buyuk-mucenneb-flat': 'accidentalBuyukMucennebFlat',
+}
+
+function KomaKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const spelt = useEditorState((state) => spellNotes(state).length > 0)
+  const carried = useEditorState(
+    useShallow((state) => {
+      const notes = spellNotes(state)
+      return TURKISH_ACCIDENTALS.map((kind) => carriesKoma(notes, kind))
+    }),
+  )
+  return TURKISH_ACCIDENTALS.map((kind, i) => (
+    <PaletteKey
+      key={kind}
+      label={t(`accidentals.${kind}`)}
+      pressed={carried[i] ?? false}
+      disabled={!spelt}
+      reason={t('reason.chooseNote')}
+      onClick={() => actions.dispatch({ type: 'koma', accidental: kind })}
+    >
+      <PaletteGlyph smufl={KOMA_GLYPHS[kind]} em={ACCIDENTAL_EM} />
     </PaletteKey>
   ))
 }
@@ -1074,6 +1114,7 @@ export function PitchKeys() {
     <KeyGrid>
       <AccidentalKeys accidentals={DOUBLE_ACCIDENTALS} />
       <QuarterToneKeys />
+      <KomaKeys />
       {use(ToolbarHere) ? null : <RespellKey />}
       <CourtesyKey />
       {pairs.flatMap(({ by, up, down, move, size }) => [

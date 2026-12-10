@@ -17,6 +17,8 @@ import {
   type Letter,
   type Midi,
   type QuarterAccidental,
+  TURKISH_KOMAS,
+  type TurkishAccidental,
   type QuarterTone,
   type SpelledNote,
   type Tick,
@@ -362,8 +364,34 @@ export const carriesQuarterTone = (notes: readonly DraftNote[], kind: QuarterAcc
       n.spelled.accidental === QUARTER_SPELLING[kind].accidental,
   )
 
+export function toggleKoma(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  kind: TurkishAccidental,
+): Draft {
+  const koma = TURKISH_KOMAS[kind]
+  const chosen = notesOf(draft, layer).filter(isAt(where))
+  const off = chosen.length > 0 && chosen.every((n) => n.marks?.koma === koma)
+  return changeAt(draft, layer, where, (n) => {
+    const spelled = off
+      ? letterInKey(n.spelled.letter, keyAt(draft, n.startTick))
+      : note(n.spelled.letter, 0)
+    const moved = n.midi + spelled.accidental - n.spelled.accidental
+    if (moved < PIANO.from || moved > PIANO.to) return null
+    const { koma: _koma, quarter: _quarter, ...rest } = n.marks ?? {}
+    const marks = off ? rest : { ...rest, koma }
+    const { marks: _marks, ...plain } = n
+    const next = { ...plain, midi: midi(moved), spelled }
+    return Object.keys(marks).length > 0 ? { ...next, marks } : next
+  })
+}
+
+export const carriesKoma = (notes: readonly DraftNote[], kind: TurkishAccidental): boolean =>
+  notes.length > 0 && notes.every((n) => n.marks?.koma === TURKISH_KOMAS[kind])
+
 function withQuarter(n: DraftNote, quarter: QuarterTone | undefined): DraftNote {
-  const { quarter: _quarter, ...rest } = n.marks ?? {}
+  const { quarter: _quarter, koma: _koma, ...rest } = n.marks ?? {}
   const marks = quarter ? { ...rest, quarter } : rest
   const { marks: _marks, ...plain } = n
   return Object.keys(marks).length > 0 ? { ...plain, marks } : plain

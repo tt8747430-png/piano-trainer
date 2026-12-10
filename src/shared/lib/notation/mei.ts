@@ -28,6 +28,7 @@ import {
   rehearsalLetters,
   type Notehead,
   type QuarterTone,
+  type Koma,
   type ChordPrint,
   tremoloStrokes,
   unitNote,
@@ -247,6 +248,17 @@ const STEIN_ACCID: QuarterSigns = {
   1: { 1: '3qs', [-1]: 'sd' },
   2: { 1: 'xu', [-1]: 'xd' },
   3: { 1: 'ts', [-1]: 'ts' },
+}
+
+const KOMA_ACCID: Readonly<Record<Koma, string>> = {
+  1: 'ks',
+  4: 'bs',
+  5: 'kms',
+  8: 'bms',
+  [-1]: 'kf',
+  [-4]: 'bf',
+  [-5]: 'kmf',
+  [-8]: 'bmf',
 }
 
 const QUARTER_ACCID: Readonly<Record<QuarterToneSigns, QuarterSigns>> = {
@@ -733,13 +745,15 @@ class Writer {
         `xml:id="${noteId}"`,
         `pname="${written.spelled.letter.toLowerCase()}"`,
         `oct="${written.octave}"`,
-        marks?.quarter
-          ? `accid="${QUARTER_ACCID[this.options.style?.quarterTones ?? 'stein'][written.spelled.accidental][marks.quarter]}"`
-          : written.accidental !== null && !written.courtesy
-            ? `accid="${ACCID[written.accidental]}"`
-            : written.spelled.accidental !== 0
-              ? `accid.ges="${ACCID[written.spelled.accidental]}"`
-              : '',
+        marks?.koma
+          ? `accid="${KOMA_ACCID[marks.koma]}"`
+          : marks?.quarter
+            ? `accid="${QUARTER_ACCID[this.options.style?.quarterTones ?? 'stein'][written.spelled.accidental][marks.quarter]}"`
+            : written.accidental !== null && !written.courtesy
+              ? `accid="${ACCID[written.accidental]}"`
+              : written.spelled.accidental !== 0
+                ? `accid.ges="${ACCID[written.spelled.accidental]}"`
+                : '',
         single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
         marks?.head ? ` ${HEAD_ATTRIBUTE[marks.head]}` : '',
         marks?.cue ? 'cue="true"' : '',

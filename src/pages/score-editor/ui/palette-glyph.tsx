@@ -1,7 +1,13 @@
 import { SmuflGlyph, SmuflPath, SmuflRun, figures, type SmuflName } from '@/shared/ui/smufl'
 
-export function PaletteGlyph({ smufl }: { smufl: SmuflName | readonly SmuflName[] }) {
-  return <SmuflGlyph names={typeof smufl === 'string' ? [smufl] : smufl} />
+export function PaletteGlyph({
+  smufl,
+  em,
+}: {
+  smufl: SmuflName | readonly SmuflName[]
+  em?: number
+}) {
+  return <SmuflGlyph names={typeof smufl === 'string' ? [smufl] : smufl} em={em} />
 }
 
 export function TupletGlyph({ num, of }: { num: number; of?: number | undefined }) {

@@ -75,6 +75,7 @@ import {
   addInterval,
   toggleAccidental,
   toggleQuarterTone,
+  toggleKoma,
   writeRest,
   clearUnder,
   withNotes,
@@ -668,6 +669,15 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'quarterTone': {
       if (layer === 'chords') return state
       const next = toggleQuarterTone(draft, layer, spellSpan(state), action.accidental)
+      return commit(state, next, {
+        struck: null,
+        selection: state.selection,
+        ...accidentalMoved(state, next),
+      })
+    }
+    case 'koma': {
+      if (layer === 'chords') return state
+      const next = toggleKoma(draft, layer, spellSpan(state), action.accidental)
       return commit(state, next, {
         struck: null,
         selection: state.selection,

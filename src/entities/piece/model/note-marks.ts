@@ -19,6 +19,7 @@ import {
   PLAY_PASSES,
   type PlayPass,
   TEMPO_WORDS,
+  isKoma,
 } from '@/shared/lib/music'
 import { pitchText } from './music'
 import { readPitch } from './note-text'
@@ -284,7 +285,10 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'tiein') read = once('tieIn', true)
     else if (word === 'qtr^') read = once('quarter', 1)
     else if (word === 'qtrv') read = once('quarter', -1)
-    else if (word === 'beam') read = once('beam', 'join')
+    else if (word.startsWith('koma')) {
+      const koma = Number(word.slice(4))
+      read = isKoma(koma) && once('koma', koma)
+    } else if (word === 'beam') read = once('beam', 'join')
     else if (word === 'nobeam') read = once('beam', 'break')
     else if (word === 'beamstart') read = once('beam', 'start')
     else if (word === 'beamsec') read = once('beam', 'secondary')
@@ -335,6 +339,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.beam && BEAM_WORDS[marks.beam],
     marks.head && `${HEAD}${marks.head}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
+    marks.koma && `koma${marks.koma}`,
     marks.cue && 'cue',
     marks.laissezVibrer && 'lvtie',
     marks.tieIn && 'tiein',
