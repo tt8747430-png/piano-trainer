@@ -8,13 +8,13 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · 9cd5ebee6 · MEETNEXT · Notes gains Extend to next note and Shorten to next note after the Scissors, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 3adcb83c6 · CHORDNAMES · Bars gains Chord symbols from the notes after Realize chord symbols, as Dorico's Generate chord symbols · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · dc729fc21 · PASTEVOICE · The right-click menus gain Paste into voice 1 and Paste into voice 2 after Paste double duration, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 65457ad51 · SCISSORS · Notes gains Scissors and Scissors, into the chosen value after Force duration; Shortcuts' Notes a Scissors row, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 74734aeed · BARNO · Bars gains Bar number after Not counted, as Sibelius's and Dorico's bar number change · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
+- 2026-12-10 · 9cd5ebee6 · MEETNEXT · Notes gains Extend to next note and Shorten to next note after the Scissors, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
+- 2026-12-10 · 3adcb83c6 · CHORDNAMES · Bars gains Chord symbols from the notes after Realize chord symbols, as Dorico's Generate chord symbols · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
+- 2026-12-10 · dc729fc21 · PASTEVOICE · The right-click menus gain Paste into voice 1 and Paste into voice 2 after Paste double duration, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
+- 2026-12-10 · 65457ad51 · SCISSORS · Notes gains Scissors and Scissors, into the chosen value after Force duration; Shortcuts' Notes a Scissors row, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
+- 2026-12-10 · 74734aeed · BARNO · Bars gains Bar number after Not counted, as Sibelius's and Dorico's bar number change · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
 - 2026-12-10 · e19e6c8a3 · AUTOBEAM · Pitch gains Auto beam before Join beams, as MuseScore's beam palette · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
 - 2026-12-10 · 97a3ae392 · NASH · Text gains Nashville number after Roman numeral, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
 - 2026-12-10 · 00a76ac3f · NOBRK · Bars gains Remove system breaks after System break, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
