@@ -34,7 +34,8 @@ why. Changed in the same commit as its source.
 - Question every part: needed? said elsewhere? merge, move, picture? One home per thing, links elsewhere.
   → owner-way; ui-and-mockups, Building 2
 - Every element answers why it is here and why here, from the owner's images, `piano-data`, then Mobbin. → ui-and-mockups
-- Research first: `piano-data/research` (Flat and Dorico first for the editor), searched by heading; a flow, control
+- Research first: `piano-data/research/<app>/INDEX.md` lists every file's headings with their lines (Flat and Dorico
+  first for the editor); read the section, never the file whole; a flow, control
   or value is taken from there before it is invented. → owner-way, What to read
 - One implementation, changed everywhere: phone and laptop, en and ru, canvas and app. → owner-way, Consistency
 - A rebuild never reverts a board: `python3 build.py && python3 index.py && python3 checks/regress.py` before a

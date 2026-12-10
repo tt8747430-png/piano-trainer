@@ -2,6 +2,9 @@
 
 All work was static (read from the installed apps; nothing was run against the network). Each app folder has its own README with the method, its findings and their limits. Claims are marked **exact** (read from code or data) or **inferred**.
 
+Each app folder's `INDEX.md` (written by `scripts/research-index.mjs`, run again after adding research) lists every
+file's headings with their line numbers: find the section there, then read only it.
+
 ## By app
 
 | Folder | App | What is in it |
