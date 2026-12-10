@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [drags][notation] A beam join on an arranged piano part changes no beam
-- Reached: Stop hook loop-guard added; next: Layout's controls as text controls
+- Item: [layout][words][canvas][look] Layout's controls as proper text controls, grouped
+- Reached: started: read Layout's rulings and the board
 
 ## The owner's asks, verbatim (open)
 
@@ -69,12 +69,16 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
+- [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
+      Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
 - [ ] [drags][notation] A beam join on an arranged piano part (Cum va fi, bass, groups at 1045 and 1073 at 1710×1700)
       enables Undo but no beam changes; find where the mark goes and make it reach the notes shown. Found: the draft
       (`readDraft`, 5040 ticks a beat) holds only rh notes at 25200 and 27720 (the second lasting to 35280), while the
       score prints eighths at 30240: what the editor prints for this chart song is not the draft an edit changes.
-- [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
-      Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
+      Cause: the editor prints `arrangeDraft` (`tune: true`, the melody copied into the piano's right hand) while
+      `readDraft` fills unwritten bars from `performed` (`tune: false`), so an edit to a copied melody note lands on
+      the draft's right-hand notes under it. Decide: route an edit of a copied tune note to the melody layer, or
+      print the copied tune notes as not editable on the piano staff.
 - [ ] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
       text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
       a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
