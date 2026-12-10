@@ -97,7 +97,7 @@ describe('readMusicXml', () => {
       key: { tonic: note('D'), minor: false },
       clefs: { 1: 'treble' },
       lineStart: true,
-      rehearsal: 'B',
+      rehearsalMark: true,
       barline: 'final',
     })
     expect(score.chords).toEqual([
