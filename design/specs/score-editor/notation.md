@@ -252,6 +252,16 @@ swing.
   "piano music needs it constantly" (`PIANO_TRAINER_VS_DORICO.md` §5 M1, M2).
 - Loop round 61 (2026-11-17): the research's last two editor items.
 
+### A beam joined on an arranged piano part (2026-12-10)
+
+Cum va fi's piano, a join between two printed eighths made Undo light up and changed nothing. Two causes, both fixed:
+the draft filled an unwritten bar from the arrangement without the tune (`performed`, `tune: false`) while the score
+printed it with the tune copied into the right hand (`arrangeDraft`, `tune: true`), so an edit landed on notes not
+shown; both now arrange with the tune, and the draft's notes are exactly the printed ones (951 and 676 on Cum va fi,
+none on one side only, and a write and read keeps them). And the second stem was the same note's tied half (a quarter
+from the half beat prints as two eighths tied over the beat): a drag onto a tied half now says "That stem is the same
+note, tied over the beat: a beam can’t join a note to itself" and changes nothing (`EditorSheet`, `beamTiedHalf`).
+
 ### Ties and slurs drawn from a ring handle (2026-12-10, redrawn)
 
 The owner's pen-and-paper ask ("drag the slur onto another notes to connect them"), redrawn after "this slur i alos

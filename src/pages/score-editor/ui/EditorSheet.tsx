@@ -9,6 +9,7 @@ import {
 import { selectPractice, selectScoreView, useSettings } from '@/entities/settings'
 import { noteRanges } from '../model/instruments'
 import { useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   barAt,
   isHandLayer,
@@ -32,6 +33,7 @@ import {
   type MarkEnd,
   type MarkRef,
   type NoteLayer,
+  notesOf,
 } from '@/features/score-editor'
 import { midi, type CurveSide, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
 import {
@@ -51,7 +53,7 @@ import {
   type SheetField,
   type SheetMarks,
 } from '@/widgets/score-sheet'
-import { PageTextStyle, type TitlePlace } from '@/shared/ui'
+import { PageTextStyle, say, type TitlePlace } from '@/shared/ui'
 import { shiftedLayout } from '../model/shifted-layout'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useGestureList } from '../model/use-gesture-list'
@@ -110,6 +112,7 @@ export function EditorSheet({
   } = useScoreEditorContext()
   const playhead = useHeardPlayhead(heard)
   const draft = useEditorState((state) => state.draft)
+  const { t } = useTranslation('editor')
   const caret = useEditorState((state) => state.caret)
   const layer = useEditorState((state) => state.layer)
   const selection = useEditorState((state) => state.selection)
@@ -271,11 +274,15 @@ export function EditorSheet({
   )
   const onBeam = useCallback(
     (to: NoteLayer, from: Tick, last: Tick | null) => {
+      if (last !== null && !notesOf(draft, to).some((n) => n.startTick === last)) {
+        say(t('beamTiedHalf'))
+        return
+      }
       dispatch({ type: 'place', tick: from, layer: to, extend: false })
       if (last !== null) dispatch({ type: 'place', tick: last, layer: to, extend: true })
       dispatch({ type: 'beam', beam: last === null ? 'break' : 'join' })
     },
-    [dispatch],
+    [dispatch, draft, t],
   )
   const onArc = useCallback(
     (to: NoteLayer, from: Tick, last: Tick, tie: boolean) => {

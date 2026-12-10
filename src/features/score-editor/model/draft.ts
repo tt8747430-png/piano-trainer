@@ -136,7 +136,7 @@ export const playedNote = (n: Performance['notes'][number], end: Tick): DraftNot
 
 function performed(music: PieceMusic): Performance {
   const piece: ChartPiece = { id: 'draft', kind: 'song', title: '', ...music }
-  return arrangePiece(piece, ownChoice(piece), BUILT_IN_PATTERNS)
+  return arrangePiece(piece, { ...ownChoice(piece), tune: true }, BUILT_IN_PATTERNS)
 }
 
 const inOrder = (notes: DraftNote[]): DraftNote[] =>

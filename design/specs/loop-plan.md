@@ -102,7 +102,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
 
-- [ ] [drags][notation] A beam join on an arranged piano part (Cum va fi, bass, groups at 1045 and 1073 at 1710×1700)
       enables Undo but no beam changes; find where the mark goes and make it reach the notes shown. Found: the draft
       (`readDraft`, 5040 ticks a beat) holds only rh notes at 25200 and 27720 (the second lasting to 35280), while the
       score prints eighths at 30240: what the editor prints for this chart song is not the draft an edit changes.
