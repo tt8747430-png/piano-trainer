@@ -57,6 +57,7 @@ export function headsOf(
       const group = groups.get(key) ?? null
       const stem = stemBox(group)
       const placed = stem && at(stem)
+      const beam = group?.closest('g.beam')?.id
       const beamed = group?.closest('g.beam') != null
       const beams = beamed || group?.querySelector('g.flag') != null
       const up = placed !== null && placed.top < head.top
@@ -72,6 +73,7 @@ export function headsOf(
                 up,
                 beams,
                 beamed,
+                ...(beam ? { beam } : {}),
               },
             }
           : {}),

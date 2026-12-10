@@ -10,6 +10,7 @@ const TIP = 20
 const CATCH = 16
 const AWAY = 24
 const ALONG = 8
+const BAND = 6
 const STEM_LENGTH = 7
 
 type Tipped = Column & { readonly tip: NonNullable<Column['tip']> }
@@ -26,7 +27,7 @@ export function StemTips({
   layout: ScoreLayout
   line: SheetLineBars
   onBeam: (layer: NoteLayer, from: Tick, to: Tick | null) => void
-  onStem: (layer: NoteLayer, at: Tick, side: StemSide) => void
+  onStem: (layer: NoteLayer, at: Tick, side: StemSide, last?: Tick) => void
   onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined
 }) {
   const { t } = useTranslation('editor')
@@ -37,6 +38,7 @@ export function StemTips({
   )
   const half = spaceOf(layout) / 2
   const [pen, setPen] = useState<{ from: Tipped; x: number; y: number } | null>(null)
+  const [lifted, setLifted] = useState<{ beam: string; y: number } | null>(null)
   const tips = (layout.columns ?? []).filter(tipped)
   const baseOf = (from: Tipped) => {
     const heads = (layout.heads ?? []).filter(
@@ -102,8 +104,93 @@ export function StemTips({
       },
     )
   }
+  const beams = new Map<string, Tipped[]>()
+  for (const column of tips) {
+    if (column.tip.beam === undefined) continue
+    const key = `${column.staff} ${column.tip.beam}`
+    beams.set(key, [...(beams.get(key) ?? []), column])
+  }
+  const headsOf = (columns: readonly Tipped[]) =>
+    (layout.heads ?? []).filter((head) =>
+      columns.some((column) => column.staff === head.staff && column.tick === head.tick),
+    )
+  const grabBeam =
+    (key: string, columns: readonly Tipped[]) => (event: PointerEvent<HTMLSpanElement>) => {
+      const first = columns[0]
+      const last = columns.at(-1)
+      if (event.button !== 0 || !first || !last) return
+      event.stopPropagation()
+      event.preventDefault()
+      const box = event.currentTarget.getBoundingClientRect()
+      const laid = event.currentTarget.offsetWidth
+      const zoom = laid > 0 && box.width > 0 ? box.width / laid : 1
+      const y = event.clientY
+      const heads = headsOf(columns)
+      const lowest = Math.max(...heads.map((head) => head.bottom))
+      const highest = Math.min(...heads.map((head) => head.top))
+      const middle = (first.tip.y + last.tip.y) / 2
+      const at = (moved: globalThis.PointerEvent) => middle + (moved.clientY - y) / zoom
+      followPointer(
+        (moved) => setLifted({ beam: key, y: at(moved) }),
+        (ended) => {
+          setLifted(null)
+          const end = at(ended)
+          if (first.tip.up ? end <= lowest : end >= highest) return
+          stemNow(
+            staffLayer(first.staff),
+            line.start + first.tick,
+            first.tip.up ? 'down' : 'up',
+            line.start + last.tick,
+          )
+        },
+      )
+    }
   return (
     <>
+      {[...beams].map(([key, group]) => {
+        const columns = group.toSorted((a, b) => a.tick - b.tick)
+        const first = columns[0]
+        const last = columns.at(-1)
+        if (!first || !last || columns.length < 2) return null
+        const top = Math.min(first.tip.y, last.tip.y)
+        const shown =
+          lifted !== null && lifted.beam === key ? lifted.y - (first.tip.y + last.tip.y) / 2 : 0
+        return (
+          <span
+            key={key}
+            role="presentation"
+            title={t('beamFlip')}
+            data-slot="beam-grip"
+            onPointerDown={grabBeam(key, columns)}
+            className="absolute z-30 cursor-ns-resize touch-none"
+            style={{
+              left: first.tip.x,
+              top: top - BAND - (first.tip.up ? 0 : 2 * half) + shown,
+              width: last.tip.x - first.tip.x,
+              height: Math.abs(last.tip.y - first.tip.y) + 2 * BAND + 2 * half,
+            }}
+          >
+            {lifted?.beam === key ? (
+              <svg
+                aria-hidden
+                className="pointer-events-none absolute inset-0 overflow-visible"
+                width="100%"
+                height="100%"
+              >
+                <line
+                  x1={0}
+                  y1={first.tip.y - top + BAND + (first.tip.up ? 0 : 2 * half)}
+                  x2={last.tip.x - first.tip.x}
+                  y2={last.tip.y - top + BAND + (first.tip.up ? 0 : 2 * half)}
+                  className="stroke-ring"
+                  strokeWidth={5}
+                  strokeLinecap="round"
+                />
+              </svg>
+            ) : null}
+          </span>
+        )
+      })}
       {tips.map((column) => (
         <span
           key={`${column.staff}-${column.tick}`}

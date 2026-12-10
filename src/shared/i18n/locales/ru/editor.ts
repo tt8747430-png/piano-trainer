@@ -21,6 +21,7 @@ export const editor: LocaleResources['editor'] = {
   wedgeCresc: 'Протяните к ноте: крещендо',
   wedgeDim: 'Протяните к ноте: диминуэндо',
   stemTip: 'Протяните к другому штилю, чтобы объединить ребром, через ноту — чтобы перевернуть',
+  beamFlip: 'Протяните через ноты, чтобы перевернуть ребро',
   fullScreen: 'Во весь экран',
   exitFullScreen: 'Выйти из полноэкранного режима',
   redo: 'Повторить',
@@ -786,6 +787,8 @@ export const editor: LocaleResources['editor'] = {
     upOrDown: 'Тянуть вверх или вниз',
     stemLength: 'Удлинить или укоротить штиль',
     tipAlong: 'Тянуть его конец вдоль штиля',
+    beamFlip: 'Перевернуть ребро',
+    acrossNotes: 'Протянуть его через ноты',
   },
   shortcuts: {
     group: 'Редактор нот',

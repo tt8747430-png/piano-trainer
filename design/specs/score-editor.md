@@ -434,6 +434,15 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### A beam dragged across its notes (2026-12-10)
+
+From the gesture audit (Sibelius N8, the beam dragged; the stem flip for a whole beam): every beam of two or more notes
+is a grip over its span, from its stems' tips 2 half spaces toward the heads, under the stem tips (which keep joining
+and breaking), titled "Drag across the notes to flip the beam", a north-south cursor. Dragged, a copy of the beam in the
+selection's ink follows; released past the heads on the other side, its notes are chosen and their stems set to that
+side (`stem` over the beam's span), one Undo; anywhere else, nothing. Each tip carries its beam's id from the engraving
+(`tip.beam`). Keyboard shortcuts › On the score lists Flip a beam · Drag it across the notes.
+
 #### A stem's length dragged (2026-12-10)
 
 From the gesture audit (Sibelius N7, the stem end dragged vertically; MEI `stem.len`): an unbeamed note's stem tip,

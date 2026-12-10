@@ -17,5 +17,6 @@ export function useGestureList(): void {
     { label: t('gestures.tileToNote'), shown: [t('gestures.tileDrag')] },
     { label: t('gestures.rest'), shown: [t('gestures.upOrDown')] },
     { label: t('gestures.stemLength'), shown: [t('gestures.tipAlong')] },
+    { label: t('gestures.beamFlip'), shown: [t('gestures.acrossNotes')] },
   ])
 }

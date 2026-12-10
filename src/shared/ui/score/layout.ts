@@ -63,6 +63,7 @@ export interface Column extends Extent {
     readonly up: boolean
     readonly beams: boolean
     readonly beamed: boolean
+    readonly beam?: string
   }
 }
 

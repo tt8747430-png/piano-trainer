@@ -283,8 +283,9 @@ export function EditorSheet({
     [dispatch],
   )
   const onStem = useCallback(
-    (to: NoteLayer, at: Tick, side: StemSide) => {
+    (to: NoteLayer, at: Tick, side: StemSide, last?: Tick) => {
       dispatch({ type: 'place', tick: at, layer: to, extend: false })
+      if (last !== undefined) dispatch({ type: 'place', tick: last, layer: to, extend: true })
       dispatch({ type: 'stem', side })
     },
     [dispatch],
