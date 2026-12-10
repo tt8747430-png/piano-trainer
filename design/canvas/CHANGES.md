@@ -921,3 +921,4 @@ the next publish sends every pending board and the lines get the new version.
 - 2026-11-19 · faeaefc0 · the Player's tempo steps, Tap and pattern row buttons reach 44 · boards in the commit · published by v601
 - 2026-11-18 · 0a35966d · (and app) a key walk named as musicians name it · boards in the commit · published by v601
 - 2026-11-18 · 938fd8b7 · the laptop Profile's rows take their own height, 32 apart · boards in the commit · published by v601
+- Touch loupe and Add note on drag drawn on the phone editor board: two states (a note dragged by touch, its loupe; Add note on drag on).

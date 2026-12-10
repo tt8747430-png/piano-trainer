@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [tests] The full run's failures
-- Reached: units, styles and round trip fixed; next: Player settings, acts, bar, MIDI settings pages
+- Reached: all 72 of the clean run fixed; a confirming full run is going
 
 ## The owner's asks, verbatim (open)
 
