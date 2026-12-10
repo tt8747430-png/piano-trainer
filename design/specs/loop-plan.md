@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [icons] the scissors and every editor icon
-- Reached: ask recorded; looking at the icons
+- Item: [tests] The full run's failures
+- Reached: units, styles and round trip fixed; next: Player settings, acts, bar, MIDI settings pages
 
 ## The owner's asks, verbatim (open)
 
@@ -68,8 +68,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-- [ ] [icons] Owner, 2026-12-10: "continue and what is with the icons like scissors what is wrong with this. chekc also
-      all the icons and continue in loop and dont stop" — first.
 - [ ] [tests] The full run (2026-12-10) has 137 failures across the app (MIDI sync, Metronome, the lesson editor,
       Back, Chord finder…); those checked fail the same at f08eabcc1, before this session: their own item.
       Fixed (tests behind the app): MIDI sync, Metronome, shortcuts, Chord finder, values, MusicXML read.
