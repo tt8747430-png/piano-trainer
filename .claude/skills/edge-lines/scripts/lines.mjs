@@ -124,6 +124,8 @@ async function analyse(page, scr, phone) {
     const cs = getComputedStyle(el)
     const r = el.getBoundingClientRect()
     if (r.width < 160 || r.height < 56) return false
+    const paper = '[data-slot=sheet-page], [aria-label^="Page "], [aria-label="Panorama sheet"]'
+    if (el.matches(paper) || el.querySelector(paper)) return false
     const ring = cs.boxShadow !== 'none' || parseFloat(cs.borderTopWidth) > 0
     const parentBg = el.parentElement ? bg(el.parentElement) : ''
     return ring && parseFloat(cs.borderTopLeftRadius) >= 8 && opaque(bg(el)) && bg(el) !== parentBg
@@ -227,7 +229,8 @@ async function analyse(page, scr, phone) {
   const kept = (el) => /^(ASIDE|NAV)$/.test(el.tagName) || !!el.closest('[role=dialog], [role=alertdialog], [role=menu]') || el.children.length >= 3 && [...el.children].every((k) => /^(A|BUTTON|LI)$/.test(k.tagName) || k.getAttribute('role') === 'row')
   for (const b of blocks.filter((b) => b.card && !kept(b.el))) {
     const sibs = [...(b.el.parentElement?.children ?? [])].filter((s) => s !== b.el && vis(s) && isCard(s))
-    if (sibs.length === 0 && b.r - b.x > 240 && b.b - b.y > 240) notes.push(`a lone card “${b.text}” (${b.r - b.x}×${b.b - b.y}): does it group anything the space could not?`)
+    const sheet = b.el.getBoundingClientRect().bottom >= scr.y + scr.h - 8 && b.r - b.x >= scr.w - 2
+    if (!sheet && sibs.length === 0 && b.r - b.x > 240 && b.b - b.y > 240) notes.push(`a lone card “${b.text}” (${b.r - b.x}×${b.b - b.y}): does it group anything the space could not?`)
   }
   for (const hd of document.querySelectorAll('header')) {
     if (!vis(hd)) continue
