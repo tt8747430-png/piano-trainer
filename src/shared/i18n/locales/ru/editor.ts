@@ -790,6 +790,8 @@ export const editor: LocaleResources['editor'] = {
     beamFlip: 'Перевернуть ребро',
     acrossNotes: 'Протянуть его через ноты',
     tieFlip: 'Перевернуть лигу',
+    slurArch: 'Углубить или сгладить лигу',
+    dragMiddle: 'Тянуть её середину',
   },
   shortcuts: {
     group: 'Редактор нот',
@@ -903,6 +905,7 @@ export const editor: LocaleResources['editor'] = {
     markAt: '{{mark}}, такт {{bar}}',
     markStart: '{{mark}}: начало',
     markEnd: '{{mark}}: конец',
+    markArch: '{{mark}}: изгиб — тяните, чтобы углубить или сгладить',
     endingEnd: 'Перетащите, чтобы удлинить или укоротить вольту',
     mark: {
       syllable: 'Слог',

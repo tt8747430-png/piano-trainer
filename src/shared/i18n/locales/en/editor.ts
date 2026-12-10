@@ -778,6 +778,8 @@ export const editor = {
     beamFlip: 'Flip a beam',
     acrossNotes: 'Drag it across the notes',
     tieFlip: 'Flip a tie',
+    slurArch: 'Deepen or flatten a slur',
+    dragMiddle: 'Drag its middle',
   },
   shortcuts: {
     group: 'Score editor',
@@ -890,6 +892,7 @@ export const editor = {
     markAt: '{{mark}}, bar {{bar}}',
     markStart: '{{mark}} start',
     markEnd: '{{mark}} end',
+    markArch: '{{mark}} arch: drag to deepen or flatten',
     endingEnd: 'Drag to lengthen or shorten the ending',
     mark: {
       syllable: 'Syllable',

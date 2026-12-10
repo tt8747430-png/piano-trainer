@@ -27,6 +27,7 @@ export interface SheetMarks {
   readonly placeOf: (mark: MarkRef) => { readonly along: number; readonly by: number } | null
   readonly onPlace: (along: number, by: number, joins: boolean) => boolean
   readonly onFlip: () => void
+  readonly onArch: (depth: number, joins: boolean) => boolean
 }
 
 const REACH = 6
@@ -111,6 +112,7 @@ export function MarkTargets({
   const stretchNow = useLatestCallback(marks.onStretch)
   const placeNow = useLatestCallback(marks.onPlace)
   const flipNow = useLatestCallback(marks.onFlip)
+  const archNow = useLatestCallback(marks.onArch)
   const zoomOf = (element: HTMLElement) => {
     const box = element.getBoundingClientRect()
     const laid = element.offsetWidth
@@ -199,6 +201,28 @@ export function MarkTargets({
       () => undefined,
     )
   }
+  const apexOf = (mark: Marked) => (mark.curve === 'below' ? mark.bottom : mark.top)
+  const bend = (mark: Marked) => (event: PointerEvent<HTMLSpanElement>) => {
+    if (event.button !== 0) return
+    event.stopPropagation()
+    const y = event.clientY
+    const zoom = zoomOf(event.currentTarget)
+    const half = spaceOf(layout) / 2
+    const chord = mark.ends ? (mark.ends.start + mark.ends.end) / 2 : (mark.top + mark.bottom) / 2
+    const depth = Math.abs(apexOf(mark) - chord)
+    const sign = mark.curve === 'below' ? 1 : -1
+    let at = Math.round(depth / half)
+    let joins = false
+    followPointer(
+      (event) => {
+        const next = Math.round((depth + (sign * (event.clientY - y)) / zoom) / half)
+        if (next === at || next < 1) return
+        joins = archNow(next, joins) || joins
+        at = next
+      },
+      () => undefined,
+    )
+  }
   const openText = (mark: Marked) => () => {
     if (mark.kind === 'text' || mark.kind === 'dynamic')
       onField?.({ kind: mark.kind }, line.start + mark.tick, staffLayer(mark.staff))
@@ -251,10 +275,36 @@ export function MarkTargets({
             )
           })
         : null
+    const archLabel = t('printed.markArch', { mark: nameOf(mark.kind) })
+    const arch =
+      chosen && marks.chosen.length === 1 && mark.kind === 'slur' ? (
+        <span
+          role="presentation"
+          title={archLabel}
+          aria-label={archLabel}
+          data-slot="mark-arch"
+          onPointerDown={bend(mark)}
+          onClick={(event) => event.stopPropagation()}
+          className="absolute z-40 grid cursor-ns-resize touch-none place-items-center"
+          style={{
+            left: (mark.left + mark.right) / 2 - GRIP / 2,
+            top: apexOf(mark) - GRIP / 2,
+            width: GRIP,
+            height: GRIP,
+          }}
+        >
+          <span
+            aria-hidden
+            className="rounded-pill bg-ring ring-2 ring-background"
+            style={{ width: KNOB, height: KNOB }}
+          />
+        </span>
+      ) : null
     return (
       <Fragment key={mark.id}>
         {mark.kind === 'tempo' ? edit({ kind: 'tempoChange' }, target) : target}
         {grips}
+        {arch}
       </Fragment>
     )
   })

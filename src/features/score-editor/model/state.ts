@@ -203,6 +203,7 @@ export type EditorAction =
       readonly joins?: boolean
     }
   | { readonly type: 'resetPosition' }
+  | { readonly type: 'arch'; readonly depth: number; readonly joins?: boolean }
   | {
       readonly type: 'stretchEnding'
       readonly bar: number

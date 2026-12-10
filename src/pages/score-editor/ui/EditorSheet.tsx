@@ -334,6 +334,11 @@ export function EditorSheet({
         return true
       },
       onFlip: () => dispatch({ type: 'flip' }),
+      onArch: (depth: number, joins: boolean) => {
+        if (!mark) return false
+        dispatch({ type: 'arch', depth, joins })
+        return true
+      },
       onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => {
         if (!mark) return false
         if (!joins && stretchMark(draft, { ...mark, tick: from }, end, to).draft === draft)

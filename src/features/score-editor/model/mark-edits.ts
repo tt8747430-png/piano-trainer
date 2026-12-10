@@ -523,6 +523,14 @@ export function nudged(draft: Draft, ref: MarkRef, by: number | null): Draft {
 }
 
 const STEM_REACH = 20
+const DEEPEST = 16
+
+export function arched(draft: Draft, ref: MarkRef, depth: number): Draft {
+  if (ref.kind !== 'slur') return draft
+  const arch = { ...ref, kind: 'arch' }
+  const by = Math.round(Math.max(1, Math.min(DEEPEST, depth)))
+  return by === offsetOf(draft, arch) ? draft : withPlace(draft, arch, 0, by)
+}
 
 export function stemLengthened(draft: Draft, layer: NoteLayer, tick: Tick, by: number): Draft {
   const ref = { layer, tick, kind: 'stem' }

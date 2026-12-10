@@ -42,6 +42,7 @@ import {
   nudgeable,
   nudged,
   placedMark,
+  arched,
   stemLengthened,
   toggleHidden,
   unmark,
@@ -278,6 +279,12 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
         },
         joins,
       )
+    }
+    case 'arch': {
+      const shaped = arched(state.draft, mark, action.depth)
+      return shaped === state.draft && !action.joins
+        ? state
+        : commit(state, shaped, { mark, struck: null }, action.joins ?? false)
     }
     case 'placeMark': {
       const joins = action.joins ?? false
@@ -667,6 +674,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'hide':
     case 'nudge':
     case 'placeMark':
+    case 'arch':
     case 'resetPosition':
       return state
     case 'stem':

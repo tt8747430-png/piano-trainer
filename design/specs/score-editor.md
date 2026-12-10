@@ -434,6 +434,13 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### A slur's arch dragged (2026-12-10)
+
+From the gesture audit (Sibelius L9's middle handles; MEI `bulge`): a chosen slur shows a third knob at its apex,
+between its two end knobs, the same 10 dot in a 44 grip, titled "Slur arch: drag to deepen or flatten", a north-south
+cursor. Dragged, the slur's depth follows in half spaces from the line joining its ends (1 to 16), redrawn as it goes,
+one Undo for the drag (`arch`, kept as the start note's `vo:arch=` and written as `bulge="n 50"`).
+
 #### A tie dragged across its notes (2026-12-10)
 
 From the gesture audit (Sibelius N14, the tie's middle dragged): a tie, which no drag moved before, chosen and dragged
