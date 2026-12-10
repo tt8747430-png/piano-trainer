@@ -8,8 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HEAD · ONESCRIPT · The draft's laptop board gains Go to bar and the panel's window states (Docked right, at the bottom, Floating, Maximised, View mode menu), as the editor's; one script for both sizes · EditorDraftLaptop
 - 2026-12-10 · 2624ac734 · WINDOW · The panel as a window, as Rider's tool windows: Dock left, right, at the bottom, Float, Maximise and Hide from a View mode ⋮, Maximise beside Pop out while floating; wide places in columns (States: The panel docked right, at the bottom, floating, maximised, its View mode menu) · EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 9c805df61 · CHORDBUILD · Build a chord as Flat's Chord panel: Root, Quality and Bass tabs, quiet grids, Add (State: Build a chord) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 ## Changes
 
 - 2026-12-10 · 4092beb5b · CHORDLIST · The typed chord's suggestions as an autocomplete list with each chord's notes and Build a chord… at its foot · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
@@ -68,7 +70,6 @@ the next publish sends every pending board and the lines get the new version.
 
 - 2026-12-10 · 8d42bce45 · NOTESOFF · Playback options ends in All notes off (⇧O on a laptop), as Sibelius's All Notes Off · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1097
 
-
 - 2026-12-10 · 39601e19e · TAPPTS · Live tempo's options gain Tap points (Beat · Half bar · Bar) after Count-in, as Sibelius's frequency of tap points · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1096
 
 - 2026-12-10 · 55507de23 · LTOPTS · Audio › Live tempo gains a card of Count-in, Beat multiples and Sensitivity (Smooth to Follow) before Record, as Sibelius's Live Tempo Options · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1096
@@ -77,13 +78,11 @@ the next publish sends every pending board and the lines get the new version.
 
 - 2026-12-10 · 5cbc13ab8 · PERSIAN · Pitch gains Sori and Koron after the Turkish accidentals, as Dorico's 17-EDO Persian accidentals · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1096
 
-
 - 2026-12-10 · 53f603fe9 · KOMAS · Pitch gains the Turkish (Arel-Ezgi-Uzdilek) accidentals after the quarter tones: koma, bakiye, küçük and büyük mücenneb, sharp and flat, as Dorico's 53-EDO Turkish set · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1095
 
 - 2026-12-10 · 67813e9a3 · QTARROWS · Layout › Accidentals gains Quarter tones (Stein-Zimmermann · Arrows), Gould's arrow accidentals as Dorico's accidental systems · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1095
 
 - 2026-12-10 · 517c6ed2b · PARTS · Export gains Parts (.pdf) after Printable PDF, each instrument's part on its own pages, as MuseScore's and Dorico's parts · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1095
-
 
 - 2026-12-10 · 879dcd99e · LIVETEMPO · Audio gains Live tempo after Tuning (Play live tempo, Record, Clear), as Sibelius's Play › Live Tempo · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1094
 
@@ -328,7 +327,6 @@ the next publish sends every pending board and the lines get the new version.
 - 2026-12-04 · FLIPKEY · Articulations gain Flip (⇧X) after Slur, the up-and-down glyph, as Flat keeps flip in its slur and tie tools (`FLAT_SETTINGS_TOOLS_FLOWS.md` §3.4) and Sibelius's X: the touch way to turn a stem, slur, tie or articulation to the other side · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v987
 
 - 2026-12-04 · 99de535f · an instrument hidden in the editor's Instruments wears the eye struck through in soft ink, as the View's Parts (PARTSECTION); the near #BFB3A7 gone · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v986
-
 
 - 2026-12-04 · 065f7014 · the Player's and editor's rows (Versions, Transpose, Playback options, MIDI keyboard, Notation's Accompaniment, the view's switch rows) part on an inset hairline, as GROUP and FRADIO, never a top border that adds a pixel to each row: one hairline shape in the kit · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v985
 
