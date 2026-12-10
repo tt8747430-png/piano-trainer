@@ -151,6 +151,7 @@ export const editor: LocaleResources['editor'] = {
     stemsBeams: 'Штили и вязки',
     rhythm: 'Ритм',
     voices: 'Голоса',
+    transformations: 'Преобразования',
   },
   copy: 'Копировать',
   cut: 'Вырезать',

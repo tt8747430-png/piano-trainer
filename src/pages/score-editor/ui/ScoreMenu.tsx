@@ -204,6 +204,18 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('halve'), act({ type: 'scale', by: 0.5 })),
                   item(t('double'), act({ type: 'scale', by: 2 })),
                   item(t('regroup'), act({ type: 'regroup' })),
+                  item(t('extendToNext'), act({ type: 'meetNext', fit: 'extend' })),
+                  item(t('shortenToNext'), act({ type: 'meetNext', fit: 'shorten' })),
+                  item(t('rhythmSlashes'), act({ type: 'rhythmSlash' })),
+                ])}
+                {sub(t('scoreMenu.transformations'), [
+                  item(t('stepUp'), act({ type: 'step', steps: 1 })),
+                  item(t('stepDown'), act({ type: 'step', steps: -1 })),
+                  item(t('invert'), act({ type: 'invert' })),
+                  item(t('retrograde'), act({ type: 'retrograde' })),
+                  item(t('rotate'), act({ type: 'rotate' })),
+                  item(t('explode'), act({ type: 'explode' })),
+                  item(t('implode'), act({ type: 'implode' })),
                 ])}
                 {sub(t('noteheads.label'), [
                   item(t('noteheads.normal'), act({ type: 'notehead', head: null })),
@@ -214,6 +226,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                 {sub(t('scoreMenu.voices'), [
                   item(t('voice.two'), act({ type: 'voice' }), toolKeys('voiceTwo')),
                   item(t('voice.exchange'), act({ type: 'exchangeVoices' })),
+                  item(t('voice.swapStaves'), act({ type: 'swapHands' })),
                 ])}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />

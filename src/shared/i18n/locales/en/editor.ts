@@ -149,6 +149,7 @@ export const editor = {
     stemsBeams: 'Stems and beams',
     rhythm: 'Rhythm',
     voices: 'Voices',
+    transformations: 'Transformations',
   },
   copy: 'Copy',
   cut: 'Cut',
