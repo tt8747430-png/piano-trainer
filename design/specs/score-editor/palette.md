@@ -237,3 +237,8 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   brackets and arrows); Edit line styles. Our eight line tiles moved from Articulations are these styles now. The
   style names are ours, read from their shapes, and the attachment names from the icons; both wait on the manual's
   Lines panel page.
+- **Playing techniques as Dorico's (v1128):** shots 149 and 150. Common first, Dorico's 22 words (aperto to with
+  mute, the harmonic circle among them) flowing at their own width as Dorico sets them, never in a grid; Keyboard in
+  Dorico's order (v1116), the same flow; each family ends in a + (New playing technique) and an edit button (Edit
+  playing techniques). Strings shows what the shot shows (alla chitarra, a.s.t., arco, au talon, col legno battuto,
+  col legno); Wind, Brass, the percussion families and Choral are folded in the shots and wait on the manual.
