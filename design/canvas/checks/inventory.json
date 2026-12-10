@@ -937,6 +937,10 @@
       },
       {
         "role": "menu",
+        "label": "Zoom"
+      },
+      {
+        "role": "menu",
         "label": "Select"
       },
       {
@@ -1113,6 +1117,10 @@
       {
         "role": "menu",
         "label": "View mode"
+      },
+      {
+        "role": "menu",
+        "label": "Zoom"
       },
       {
         "role": "menu",

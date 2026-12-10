@@ -12,7 +12,7 @@ const text = readFileSync(path, 'utf8')
 const [head, rest] = text.split('## Pending\n')
 const [pendingBlock, changes] = rest.split('## Changes\n')
 const lines = pendingBlock.split('\n').filter((line) => line.startsWith('- '))
-const published = lines.map((line) => line.replace(/\*\*pending\*\*\s*$/, version))
+const published = lines.map((line) => line.replace(/(\*\*)?pending(\*\*)?\s*$/, version))
 writeFileSync(
   path,
   `${head}## Pending\n\n## Changes\n\n${published.join('\n')}${published.length ? '\n' : ''}${changes.replace(/^\n+/, '')}`,
