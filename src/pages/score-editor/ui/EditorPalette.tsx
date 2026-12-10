@@ -24,6 +24,7 @@ import { gripRelease } from '../model/grip'
 import {
   isPaletteCategory,
   isNotationCategory,
+  type NotationCategory,
   categoryWait,
   NOTATION_CATEGORIES,
   NOTES_CATEGORIES,
@@ -64,6 +65,7 @@ import {
 } from './NoteKeys'
 import {
   FreeTiles,
+  type FreeColumns,
   PaletteFormContext,
   PaletteTipSide,
   RecentTools,
@@ -670,6 +672,10 @@ const POPOVER_NAME = {
 const ZONE_KEY =
   'grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3'
 
+const FREE_COLUMNS_OF: Partial<Record<NotationCategory, FreeColumns>> = {
+  dynamics: 3,
+}
+
 export function NotationsZone() {
   const { t } = useTranslation('editor')
   const { takes, view } = useScoreEditorContext()
@@ -702,7 +708,7 @@ export function NotationsZone() {
             className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
           >
             <PickerFree value>
-              <FreeTiles value>
+              <FreeTiles value={FREE_COLUMNS_OF[category] ?? 4}>
                 <ToolbarHere value>
                   <Laid>
                     <PaletteSection category={category} title={title}>

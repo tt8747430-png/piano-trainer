@@ -32,7 +32,7 @@ export function PickerGrid({
           aria-label={row.label}
           className={cn(
             free ? 'grid gap-1' : 'grid gap-px border-hairline not-first:border-t',
-            columns === 4 ? 'grid-cols-4' : COLUMNS,
+            columns === 4 || free ? 'grid-cols-4' : COLUMNS,
           )}
         >
           {row.cells}
