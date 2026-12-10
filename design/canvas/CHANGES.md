@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · KOMAS · Pitch gains the Turkish (Arel-Ezgi-Uzdilek) accidentals after the quarter tones: koma, bakiye, küçük and büyük mücenneb, sharp and flat, as Dorico's 53-EDO Turkish set · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 53f603fe9 · KOMAS · Pitch gains the Turkish (Arel-Ezgi-Uzdilek) accidentals after the quarter tones: koma, bakiye, küçük and büyük mücenneb, sharp and flat, as Dorico's 53-EDO Turkish set · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 67813e9a3 · QTARROWS · Layout › Accidentals gains Quarter tones (Stein-Zimmermann · Arrows), Gould's arrow accidentals as Dorico's accidental systems · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · **pending**
 - 2026-12-10 · 517c6ed2b · PARTS · Export gains Parts (.pdf) after Printable PDF, each instrument's part on its own pages, as MuseScore's and Dorico's parts · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
