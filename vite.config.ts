@@ -12,16 +12,23 @@ const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 function themeColorMeta(): Plugin {
   return {
     name: 'theme-color-meta',
-    transformIndexHtml: () =>
-      (['light', 'dark'] as const).map((scheme) => ({
+    transformIndexHtml: () => [
+      ...(['light', 'dark'] as const).map((scheme) => ({
         tag: 'meta',
         attrs: {
           name: 'theme-color',
           media: `(prefers-color-scheme: ${scheme})`,
           content: THEME_COLORS[scheme],
         },
-        injectTo: 'head-prepend',
+        injectTo: 'head-prepend' as const,
       })),
+      {
+        tag: 'style',
+        attrs: { id: 'page-boot' },
+        children: `html{background:${THEME_COLORS.light}}html[data-theme=dark]{background:${THEME_COLORS.dark};color-scheme:dark}`,
+        injectTo: 'head' as const,
+      },
+    ],
   }
 }
 

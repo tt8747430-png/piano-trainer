@@ -4,6 +4,7 @@ import { describe, expect, it, onTestFinished, vi } from 'vitest'
 import { createSettingsStore, SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from '@/entities/settings'
 import { setTheme } from '@/features/set-preference'
 import { THEME_COLORS } from '@/shared/config'
+import { saveNow } from '@/shared/lib'
 import { stubMatchMedia } from '@/shared/test/match-media'
 
 vi.hoisted(() => vi.resetModules())
@@ -13,6 +14,7 @@ const boot = html.match(/<script id="theme-boot">([\s\S]*?)<\/script>/)?.[1]
 
 function runBoot() {
   if (!boot) throw new Error('index.html has no <script id="theme-boot">')
+  saveNow()
   new Function(boot)()
   return document.documentElement.dataset.theme
 }

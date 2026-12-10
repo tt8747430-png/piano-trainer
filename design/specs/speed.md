@@ -18,6 +18,9 @@ Conf); Behind the Products: Linear.
   is fetched on intent and the tabs' roots, the Player and the editor at idle 1.5 s after the first screen resolves
   (`router.tsx`, `FIRST_TAPS`); the service worker precaches every script; the text font is preloaded with
   `crossorigin` (`vite.config.ts`, `preloadFonts`); Vite's `modulepreload` fetches the entry's imports in parallel.
+- **The page is themed before any script or stylesheet** (2026-12-10): `#theme-boot` reads the settings' version
+  (77; `theme-boot.test.ts` holds it to `SETTINGS_VERSION`) and `#page-boot` paints the page's colour for that theme
+  inline (`vite.config.ts`, `themeColorMeta`), so Dark never flashes light.
 - **Motion is quick and asymmetric:** a hover highlight appears at once and fades over 150 ms (`hover:duration-0`,
   `choice`); only `transform` and `opacity` move; popovers grow from their trigger.
 - **Every icon-only control names itself** in the kit's tooltip (`HoverTips`): 400 ms first, the next at once.
