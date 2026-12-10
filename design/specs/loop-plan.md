@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [properties] Dorico's Properties panel in the lower zone
-- Reached: research (the manual's Properties panel pages)
+- Reached: v1137 the board has Properties on both sizes (the laptop's lower zone Keyboard · Properties, the phone's sheet from ☰ and the right-click menu); next the app port, then the spec
 
 ## The owner's asks, verbatim (open)
 

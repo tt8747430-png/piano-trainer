@@ -8,11 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · bc6afeb75 · DORPROP · Dorico's lower zone on the laptop: Keyboard · Properties tabs; Properties as Dorico's panel, groups side by side (Common, Notes and rests, Accidentals, Beams, Ties), an activation switch per property and its choices, Search and Show All · Active; no Local · Global scope (the app has no per-layout overrides); the right-click menu's Properties opens it, on a phone a Properties sheet from the menu, groups stacked · EditorLaptop, Editor · pending
-- 2026-12-10 · dbb2c7387 · DORTEXT · Layout › Text styles as Dorico's paragraph styles: page and music groups, each style with its parent, font, size in points or to the staff, style, alignment and border; the section label's reach kept at 40 on a smaller page · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop, PlayerApp
-
 ## Changes
 
+- 2026-12-10 · bc6afeb75 · DORPROP · Dorico's lower zone on the laptop: Keyboard · Properties tabs; Properties as Dorico's panel, groups side by side (Common, Notes and rests, Accidentals, Beams, Ties), an activation switch per property and its choices, Search and Show All · Active; no Local · Global scope (the app has no per-layout overrides); the right-click menu's Properties opens it, on a phone a Properties sheet from the menu, groups stacked · EditorLaptop, Editor · pending
+- 2026-12-10 · dbb2c7387 · DORTEXT · Layout › Text styles as Dorico's paragraph styles: page and music groups, each style with its parent, font, size in points or to the staff, style, alignment and border; the section label's reach kept at 40 on a smaller page · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop, PlayerApp
 - 2026-12-10 · 1cbf49669 · DORNAMES · Every name Dorico's: Jazz's sixteen from Bravura's brass marks, holds, clefs, octave lines, repeat endings, tremolos, key steps, Tonality System, line styles and attach choices · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 0e77f5878 · DORCTX · The score's right-click menu in Dorico's submenus: Paste Special, Notes, Accidentals, Stems and Beams, Rhythm, Noteheads, Voices, Fingering and Position · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · c76085498 · DORSTRIP · The laptop's right strip holds only Dorico's panels; Comments, Cues and Video panels added · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
