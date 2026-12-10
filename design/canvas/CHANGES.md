@@ -10,6 +10,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-10 · 55465b90a · PHSTRIP · The phone's palette: the playing techniques' + and edit at 44, 12 above the first heading · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 9ec1ad5cc · ACCPLACE · Accompaniment out of the phone's palette into its own ☰ menu place with its sheet; Duplicate's icon · Editor, EditorDraft, PlayerApp
 - 2026-12-10 · 6ddb237fc · DORLEFT · Dorico's left zone on the laptop: the Notes toolbox and the Notes panel with Bravura durations, accidentals and articulations; the top bar's note row gone; the rail's panel starts closed, the right zone on Clefs · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 9049d6277 · DORPROOF · Proofreading as Dorico's: Categories, Show ignored, the song's issues with Ignore, Mark proofreading complete · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
