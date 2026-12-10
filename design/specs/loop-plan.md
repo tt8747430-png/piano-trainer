@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1132 Accompaniment's place; next the phone's strip, then the tile icons still ours
+- Reached: v1133 the phone's strip; next the tile icons still ours (Notes, Pitch, Articulations, Tempo)
 
 ## The owner's asks, verbatim (open)
 

@@ -269,3 +269,6 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   is the rail's Accomp. place (v1114); on the phone it is a row of the ☰ menu under Versions, with its pattern as the
   value, opening its own sheet with Back (Pattern › and its filters inside). The palette holds only notation. The
   menu's Duplicate row gains its icon, missing until now.
+- **The phone's strip checked (v1133):** the phone keeps its category bar (one drawing with the laptop's strip, so it
+  carries Proofreading and every new icon); the playing techniques' + and edit buttons are 44 (Fitts on a phone), and
+  the open palette's first heading has 12 above it, more than the 8 to what it heads (proximity).
