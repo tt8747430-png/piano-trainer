@@ -111,7 +111,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Pan per part in Audio › Volume ported (StereoPanner, `sound.pans`, a slider per staff).
 - [x] Excuses in the spec built: 22ma and 22mb, Loco (15ma and 15mb were built); `accidentals.json` and
       `line-styles.json` taken; Low-CPU playback.
-- [ ] Organ (a second braced staff, the board's two-staff instrument).
+- [x] Organ (a second braced staff, the board's two-staff instrument).
 - [ ] The 128th note (the tick grid doubled, every saved song kept).
 - [x] `accidentals.json`: Triple flat and Triple sharp (the 12-ET set complete).
 - [x] `line-styles.json`: the hooked lines as Bracket, Dashed bracket, Dotted bracket after Slur (Verovio's bracketSpan).

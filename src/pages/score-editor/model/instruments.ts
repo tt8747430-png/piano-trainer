@@ -1,5 +1,11 @@
 import type { StaffName } from '@/entities/piece'
-import { transpositionOf, VOICE_IDS, VOICES, type VoiceId } from '@/features/edit-piece'
+import {
+  lowerClefOf,
+  transpositionOf,
+  VOICE_IDS,
+  VOICES,
+  type VoiceId,
+} from '@/features/edit-piece'
 import type { Draft, EditorAction } from '@/features/score-editor'
 import {
   PIANO_RANGE,
@@ -39,11 +45,15 @@ export function instrumentCount(draft: Draft, instrument: ScoreInstrument): Inst
       more: leadSheet ? { type: 'piano', hidden: false } : null,
     }
   const kinds = staves.map((staff) => instrumentOf(staff.name))
+  const lowerClef = instrument === 'staff' ? undefined : lowerClefOf(instrument)
+  const size = lowerClef === undefined ? 1 : 2
   const last = kinds.lastIndexOf(instrument)
-  const count = kinds.filter((kind) => kind === instrument).length
+  const count = Math.ceil(kinds.filter((kind) => kind === instrument).length / size)
   const fewer: EditorAction | null =
-    last >= 0 && !(leadSheet && staves.length === 1) ? { type: 'removeStaff', place: last } : null
-  if (staves.length >= MOST_STAVES) return { count, fewer, more: null }
+    last >= 0 && !(leadSheet && staves.length === size)
+      ? { type: 'removeStaff', place: Math.max(0, last - size + 1), count: size }
+      : null
+  if (staves.length + size > MOST_STAVES) return { count, fewer, more: null }
   if (instrument === 'staff')
     return { count, fewer, more: { type: 'addStaff', place: staves.length } }
   const order = VOICE_IDS.indexOf(instrument)
@@ -57,6 +67,7 @@ export function instrumentCount(draft: Draft, instrument: ScoreInstrument): Inst
       place,
       name: VOICES[instrument].name,
       clef: VOICES[instrument].clef,
+      ...(lowerClef === undefined ? {} : { lower: lowerClef }),
       ...(transpositionOf(instrument) ? { transposition: transpositionOf(instrument) } : {}),
     },
   }

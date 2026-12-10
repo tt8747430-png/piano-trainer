@@ -193,7 +193,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     if (count > 0) leftOut[kind] = (leftOut[kind] ?? 0) + count
   }
   const { form, pattern, methods, own } = formOf(score)
-  const pianoPart = score.parts.find((part) => part.staves.length >= 2)
+  const pianoPart = score.parts.findLast((part) => part.staves.length >= 2)
   const [rhStaff, lhStaff, ...more] = pianoPart?.staves ?? []
   for (const extra of more)
     leave('staves', score.notes.filter((n) => n.staff === extra).length || 1)

@@ -19,6 +19,8 @@ const SHORT_NAMES: Readonly<Record<string, string>> = {
   Бас: 'Б.',
   Guitar: 'Gtr.',
   Гитара: 'Гит.',
+  Organ: 'Org.',
+  Орган: 'Орг.',
   Violin: 'Vln.',
   Скрипка: 'Скр.',
   Viola: 'Vla.',

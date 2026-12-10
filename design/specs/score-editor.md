@@ -1134,6 +1134,18 @@ Dynamic, Text, Rehearsal mark · Add bar after, Add bar at end, System break · 
 carries its keys; a choice that cannot act greys (Copy with nothing at the caret, Paste with its reason). A touch keeps
 its hold-to-choose; while recording there is no menu.
 
+#### Organ (built 2026-12-10)
+
+New instrument holds Organ after Guitar (owner, 2026-12-09: "such exuses are not correct"; the board's list), as
+Dorico's and MuseScore's organ manuals: it adds two staves named Organ, treble then bass, under one brace with
+barlines through, named once (Org. on later lines), the instrument's range C2 to C7 comfortable; its minus takes the
+pair away in one step, and Undo brings it back. No saved field marks the pair: any two adjacent staves of one name,
+the lower in a bass clef and the upper not, print as one instrument under a brace (MEI's nested `staffGrp
+symbol="brace"`), as Dorico groups a keyboard instrument's staves; a staff renamed or moved apart prints alone again.
+MusicXML writes the pair as one part of two staves before the piano's; on import the last two-staff part is the
+piano, so an organ before it reads back as its two named staves. It sounds as the app's one piano voice, as every
+instrument does. Board: New instrument on EditorLaptop, EditorDraftLaptop, Editor, EditorDraft (already drawn).
+
 #### Low-CPU playback (built 2026-12-10)
 
 Playback options ends in Low-CPU playback, off (owner, 2026-12-09: "such exuses are not correct"; the spec had said
@@ -1705,7 +1717,7 @@ From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/re
 instrument offers the board's instruments in score order, Flute, Clarinet (at concert pitch), the six voices, Guitar
 (treble 8vb), Violin, Viola (alto clef), Cello (bass clef), then Staff, each its Dorico clef and its name in en and ru;
 an instrument wears the music glyph, a voice the microphone. A staff is known by its English name, so Viola and Alto,
-both Альт in Russian, stay apart. Organ, the board's two-staff instrument, is next: it needs a second braced staff.
+both Альт in Russian, stay apart. Organ, the board's two-staff instrument, is built (2026-12-10, below).
 `accidentals.json` (2026-12-10): its 12-tone western set adds Triple flat and Triple sharp after Double sharp, its
 Stein quarter tones were built; its Gould arrows, 17-ET and 53-ET Turkish signs are queued in `loop-plan.md`. `line-styles.json` (2026-12-10): its hooked lines are the three brackets after Slur; its plain lines, arrows and
 wavy lines follow them (Lines, below).

@@ -203,15 +203,41 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
   const score = options.style ? respelledAccidentals(written, options.style) : written
   const single = score.staves.filter(isSingleStaff)
   const piano = score.staves.filter((staff) => !isSingleStaff(staff))
+  const first = score.measures[0] ?? {}
+  const bassShaped = (staff: StaffId) => CLEF_FORMS[clefIn(first, staff)].shape === 'F'
+  const nameAt = (place: number) => options.staffNames?.[place]
+  const pairs = (place: number) => {
+    const upper = single[place]
+    const lower = single[place + 1]
+    const name = nameAt(place)
+    return (
+      upper !== undefined &&
+      lower !== undefined &&
+      name !== undefined &&
+      name !== '' &&
+      nameAt(place + 1) === name &&
+      !bassShaped(upper) &&
+      bassShaped(lower)
+    )
+  }
+  const singleParts = single.flatMap((staff, place) => {
+    if (place > 0 && pairs(place - 1)) return []
+    const lower = single[place + 1]
+    const name = nameAt(place)
+    return [
+      {
+        staves: pairs(place) && lower !== undefined ? [staff, lower] : [staff],
+        name: name ?? '',
+        printed: name !== undefined,
+      },
+    ]
+  })
   const parts: Part[] = [
-    ...single.map((staff, place) => {
-      const name = options.staffNames?.[place]
-      return { id: `P${place + 1}`, staves: [staff], name: name ?? '', printed: name !== undefined }
-    }),
+    ...singleParts.map((part, i) => ({ id: `P${i + 1}`, ...part })),
     ...(piano.length > 0
       ? [
           {
-            id: `P${single.length + 1}`,
+            id: `P${singleParts.length + 1}`,
             staves: piano,
             name: options.pianoName ?? '',
             printed: options.pianoName !== undefined && options.pianoName !== '',
@@ -495,7 +521,7 @@ class PartWriter {
       .map((staff) => clefXml(clefIn(measure, staff), this.staffNumber(staff)))
       .join('')
     const hidden =
-      !before && this.options.pianoHidden && this.part.staves.length > 1
+      !before && this.options.pianoHidden && this.part.staves.some((staff) => !isSingleStaff(staff))
         ? this.part.staves
             .map((_, s) => tag('staff-details', { number: s + 1, 'print-object': 'no' }))
             .join('')

@@ -160,9 +160,10 @@ export type EditorAction =
       readonly place: number
       readonly name?: StaffName
       readonly clef?: Clef
+      readonly lower?: Clef
       readonly transposition?: number
     }
-  | { readonly type: 'removeStaff'; readonly place: number }
+  | { readonly type: 'removeStaff'; readonly place: number; readonly count?: number }
   | { readonly type: 'renameStaff'; readonly place: number; readonly name: string }
   | { readonly type: 'moveStaff'; readonly from: number; readonly to: number }
   | { readonly type: 'orderStaves'; readonly order: readonly number[] }

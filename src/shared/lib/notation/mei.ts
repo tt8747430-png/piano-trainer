@@ -139,13 +139,35 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   const first = score.measures[0]
   const nameOf = (staff: StaffId) =>
     isSingleStaff(staff) ? labels[staff] : piano.length === 1 ? labels.piano : undefined
-  const staffDef = (staff: StaffId) => {
+  const staffDef = (staff: StaffId, named = true) => {
     const attrs = `n="${number(staff)}" lines="5" ${clefAttrs(clefIn(first ?? {}, staff))}${staffKey(score, first?.key ?? score.key, staff)}`
-    const name = nameOf(staff)
+    const name = named ? nameOf(staff) : undefined
     return name === undefined
       ? `<staffDef ${attrs}/>`
       : `<staffDef ${attrs}>${label(name)}</staffDef>`
   }
+  const lowShape = (staff: StaffId) => CLEF_FORMS[clefIn(first ?? {}, staff)].shape === 'F'
+  const pairs = (upper: SingleStaff, lower: SingleStaff | undefined) => {
+    const top = labels[upper]?.text
+    return (
+      lower !== undefined &&
+      top !== undefined &&
+      top !== '' &&
+      labels[lower]?.text === top &&
+      !lowShape(upper) &&
+      lowShape(lower)
+    )
+  }
+  const singleDefs = single.flatMap((staff, i) => {
+    const above = single[i - 1]
+    if (above !== undefined && pairs(above, staff)) return []
+    const below = single[i + 1]
+    if (!pairs(staff, below) || below === undefined) return [staffDef(staff)]
+    const name = labels[staff]
+    return [
+      `<staffGrp symbol="brace" bar.thru="true">${name ? label(name) : ''}${staffDef(staff, false)}${staffDef(below, false)}</staffGrp>`,
+    ]
+  })
   const time = first?.time ?? null
   const continues =
     timeBefore !== undefined &&
@@ -154,13 +176,13 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     timeBefore.unit === time.unit
   const scoreDef = `<scoreDef ${meterAttrs(time, score)}${continues || score.timeHidden ? ' meter.visible="false"' : ''} key.sig="${keySig(
     keySignature(first?.key ?? score.key),
-  )}"><staffGrp>${single.map(staffDef).join('')}${
+  )}"><staffGrp>${singleDefs.join('')}${
     piano.length > 1
       ? `<staffGrp symbol="brace" bar.thru="true">${
           labels.piano === undefined ? '' : label(labels.piano)
-        }${piano.map(staffDef).join('')}</staffGrp>`
+        }${piano.map((staff) => staffDef(staff)).join('')}</staffGrp>`
       : piano.length > 0
-        ? piano.map(staffDef).join('')
+        ? piano.map((staff) => staffDef(staff)).join('')
         : ''
   }</staffGrp></scoreDef>`
 

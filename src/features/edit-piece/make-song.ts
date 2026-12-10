@@ -78,6 +78,13 @@ export const VOICES = {
     range: { comfortable: [40, 88], professional: [40, 88] },
     name: { en: 'Guitar', ru: 'Гитара' },
   },
+  organ: {
+    clef: 'treble',
+    lower: 'bass',
+    sung: false,
+    range: { comfortable: [36, 96], professional: [24, 103] },
+    name: { en: 'Organ', ru: 'Орган' },
+  },
   violin: {
     clef: 'treble',
     sung: false,
@@ -98,12 +105,23 @@ export const VOICES = {
   },
 } as const satisfies Record<
   string,
-  { clef: Clef; sung: boolean; range: NoteRange; transposition?: number; name: LocalText }
+  {
+    clef: Clef
+    lower?: Clef
+    sung: boolean
+    range: NoteRange
+    transposition?: number
+    name: LocalText
+  }
 >
 export type VoiceId = keyof typeof VOICES
 export const transpositionOf = (voice: VoiceId): number => {
   const kind = VOICES[voice]
   return 'transposition' in kind ? kind.transposition : 0
+}
+export const lowerClefOf = (voice: VoiceId): Clef | undefined => {
+  const kind = VOICES[voice]
+  return 'lower' in kind ? kind.lower : undefined
 }
 export const VOICE_IDS = Object.keys(VOICES).filter((key): key is VoiceId => key in VOICES)
 

@@ -12,6 +12,7 @@ export {
   START_TEMPO,
   transpositionOf,
   VOICE_IDS,
+  lowerClefOf,
   VOICES,
   type ScoreStaves,
   type VoiceId,

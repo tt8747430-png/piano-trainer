@@ -573,11 +573,21 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             action.joins ?? false,
           )
     case 'addStaff': {
-      const next = addStaff(draft, action.place, {
+      const instrument = {
         ...(action.name === undefined ? {} : { name: action.name }),
-        ...(action.clef === undefined ? {} : { clef: action.clef }),
         ...(action.transposition ? { transposition: action.transposition } : {}),
+      }
+      const upper = addStaff(draft, action.place, {
+        ...instrument,
+        ...(action.clef === undefined ? {} : { clef: action.clef }),
       })
+      const next =
+        action.lower === undefined
+          ? upper
+          : addStaff(upper, Math.max(0, Math.min(action.place, draft.staves.length)) + 1, {
+              ...instrument,
+              clef: action.lower,
+            })
       const added = singleStaff(Math.max(0, Math.min(action.place, draft.staves.length)))
       return commit(state, next, {
         layer: added,
@@ -588,7 +598,10 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       })
     }
     case 'removeStaff': {
-      const next = removeStaff(draft, action.place)
+      const next = Array.from({ length: action.count ?? 1 }).reduce<Draft>(
+        (left) => removeStaff(left, action.place),
+        draft,
+      )
       if (next === draft) return state
       return commit(state, next, {
         layer: rowAfterRemoving(next, layer, action.place),

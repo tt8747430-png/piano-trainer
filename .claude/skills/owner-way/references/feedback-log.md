@@ -226,6 +226,9 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Organ (2026-12-10, owner: "such exuses are not correct"):** New instrument's Organ adds a treble and a bass staff
+  under one brace, named once; two adjacent same-named staves, the lower in bass clef, are one instrument.
+
 - **Low-CPU playback (2026-12-10, owner: "such exuses are not correct"):** Playback options ends in Low-CPU playback,
   as Flat's: the Room plays dry while it is on; exports keep it.
 
