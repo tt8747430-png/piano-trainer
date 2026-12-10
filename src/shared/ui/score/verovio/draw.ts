@@ -10,6 +10,7 @@ import {
   type HeadCredits,
 } from '@/shared/lib/notation'
 import type { ScoreLayout } from '../layout'
+import { balancedStarts } from './balance'
 import { engrave } from './engine'
 import type { PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
@@ -127,8 +128,9 @@ interface PageDrawing {
   readonly credits?: HeadCredits | undefined
 }
 
-const pageMei = (score: Score, options: PageDrawing): string =>
+const pageMei = (score: Score, options: PageDrawing, systemStarts?: readonly number[]): string =>
   scoreToMei(score, {
+    systemStarts,
     staves: options.staves,
     title: options.title,
     labels: options.labels,
@@ -193,13 +195,27 @@ function pageElement(svg: string, document: Document): SVGSVGElement {
   return element
 }
 
+const PER_MM = 100
+
+async function engraveBalanced(score: Score, options: PageDrawing): Promise<string[]> {
+  const mei = pageMei(score, options)
+  const { page } = options
+  if (page.systemBars) return engrave(mei, { scale: 1, page })
+  const natural = await engrave(mei, { scale: 1, page, natural: true })
+  const available = (page.width - page.margins.left - page.margins.right) * PER_MM
+  const starts = balancedStarts(natural, available)
+  return starts
+    ? engrave(pageMei(score, options, starts), { scale: 1, page, lines: true })
+    : engrave(mei, { scale: 1, page })
+}
+
 export async function drawPage(
   score: Score,
   host: HTMLElement,
   options: PageDrawing,
   signal: AbortSignal,
 ): Promise<boolean> {
-  const [svg = ''] = await engrave(pageMei(score, options), { scale: 1, page: options.page })
+  const [svg = ''] = await engraveBalanced(score, options)
   if (signal.aborted) return false
   const element = pageElement(svg, host.ownerDocument)
   finishPage(element, score, options)
@@ -210,7 +226,7 @@ export async function drawPage(
 }
 
 export async function pageGraphics(score: Score, options: PageDrawing): Promise<string[]> {
-  const pages = await engrave(pageMei(score, options), { scale: 1, page: options.page })
+  const pages = await engraveBalanced(score, options)
   const serializer = new XMLSerializer()
   return pages.map((svg) => {
     const element = pageElement(svg, document)

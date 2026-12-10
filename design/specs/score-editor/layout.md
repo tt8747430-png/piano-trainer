@@ -278,3 +278,11 @@ one and a half times. Slurs are 0.083 spaces thick at the ends and 0.2 in the mi
 at least 1.5 spaces long (Verovio counts in half spaces). One set (`ENGRAVING` in `toolkit.ts`) for the page, the
 editor and the Player. Next from the same plan: the last system's balancing (0.8, 0.7, 0.6) and vertical
 justification only on a page at least 60% full, as our own pass around Verovio.
+
+### Last system balanced, as Dorico's (built 2026-12-10)
+
+`ENGINE_ALGORITHMS.md` §2.3: a final system under 80% full takes bars from the systems before it. The page is drawn
+once unjustified to read each bar's natural width (`balance.ts`); if the last system is short, the fewest last
+systems that can be re-broken evenly (smallest equal width that still gives the same number of systems) are re-broken
+so the last reaches 0.8 of the width, else 0.7, else 0.6, and the page is drawn again with those breaks. Fixed bars per
+system (Layout) is left as set.

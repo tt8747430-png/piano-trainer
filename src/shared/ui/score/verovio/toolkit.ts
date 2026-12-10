@@ -89,6 +89,8 @@ export interface EngraveOptions {
   readonly words?: number | undefined
   readonly page?: PageSetup | undefined
   readonly numbered?: boolean | undefined
+  readonly natural?: boolean | undefined
+  readonly lines?: boolean | undefined
 }
 
 const SCALE_PER_ONE = 1000 / 18
@@ -148,7 +150,15 @@ export function loadToolkit(): Promise<VerovioToolkit> {
 
 export async function engraveMei(mei: string, options: EngraveOptions): Promise<string[]> {
   const verovio = await loadToolkit()
-  verovio.setOptions(options.page ? pageOptions(options.page) : verovioOptions(options))
+  verovio.setOptions(
+    options.page
+      ? {
+          ...pageOptions(options.page),
+          noJustification: options.natural === true,
+          ...(options.lines ? { breaks: 'line' } : {}),
+        }
+      : verovioOptions(options),
+  )
   if (!verovio.loadData(mei))
     throw new Error(`Verovio could not read the score: ${verovio.getLog()}`)
   const pages = Array.from({ length: verovio.getPageCount() }, (_, page) =>

@@ -90,6 +90,7 @@ interface MeiOptions {
   readonly next?: NextLine | undefined
   readonly labels?: StaffLabels | undefined
   readonly systemBars?: number | undefined
+  readonly systemStarts?: readonly number[] | undefined
   readonly chordPrint?: ChordPrint | undefined
   readonly style?: NotationStyle | undefined
   readonly credits?: HeadCredits | undefined
@@ -223,8 +224,9 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
           : `<scoreDef${changes}/>`,
       )
     const resting = restRun(score.measures, index)
-    const { systemBars } = options
-    if (systemBars && index > 0 && index % systemBars === 0) body.push('<sb/>')
+    const { systemBars, systemStarts } = options
+    if (index > 0 && ((systemBars && index % systemBars === 0) || systemStarts?.includes(index)))
+      body.push('<sb/>')
     body.push(writer.measure(measure, index, resting))
     index += Math.max(resting - 1, 0)
   }
