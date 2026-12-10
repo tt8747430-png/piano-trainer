@@ -238,7 +238,7 @@ for fam, items in PTFAM:
         else:
             rows.append(['pw_' + ''.join(c for c in it.lower() if c.isalnum()) + '_' + fam[:2].lower(), it, it])
     PTOUT.append([fam, rows])
-for k, g in {'acc': 'articAccentAbove', 'stacc': 'articStaccatoAbove', 'marc': 'articMarcatoAbove', 'ten': 'articTenutoAbove', 'stiss': 'articStaccatissimoWedgeAbove', 'port': 'articTenutoStaccatoAbove',
+for k, g in {'acc': 'articAccentAbove', 'stacc': 'articStaccatoAbove', 'marc': 'articMarcatoAbove', 'ten': 'articTenutoAbove', 'stiss': 'articStaccatissimoAbove', 'port': 'articTenutoStaccatoAbove',
              'stress': 'articStressAbove', 'unstress': 'articUnstressAbove', 'stroke': 'articStaccatissimoStrokeAbove'}.items():
     ICONS[k] = icon([(g, 0, 0)], scale=9, wide=24)
 for k, g in {'brv': 'metNoteDoubleWhole', 'w': 'metNoteWhole', 'h': 'metNoteHalfUp', 'q': 'metNoteQuarterUp', 'e': 'metNote8thUp', 's': 'metNote16thUp', 't': 'metNote32ndUp', 'x': 'metNote64thUp',

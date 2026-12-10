@@ -250,6 +250,14 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   stem in…), else by SMuFL's description (v1135). Harp Pedals is Dorico's pedal diagram: D C B | E F G A, each pedal a slot
   stepping flat, natural, sharp on a click, then Create. Guitar, Harp Pedals and the two percussion families start
   folded, as the shots first show them; a folded head's chevron points left (‹), as Dorico's, on every panel.
+- **The Notes toolbox and panel in Dorico's words (PALETTES.md):** the toolbox's tools are Dorico's: Select, Start
+  Note Input, Pitch Before Duration, Chords, Insert, Lock Note Durations, Force Note Durations, Create Voice, Dotted
+  Notes, Rests, Tuplets, Create Grace Note, Tie, Scissors. A tool with options carries a corner triangle and opens
+  them on a right-click, the chosen one checked: Insert (Voice, Player, Global, Global Adjustment of Current Bar),
+  Create Voice (Create Voice, Create Slash Voice, Next Voice), Dotted Notes (1 to 4 dots), Create Grace Note
+  (Slashed, Unslashed). The panel's articulations are Dorico's eight, column by column: Accent, Marcato, Stressed,
+  Unstressed; Staccato, Tenuto, Staccatissimo, Staccato Tenuto. Show all notes opens Maxima and Longa above the
+  breve and the 128th to 1024th below the 64th; Hide all notes folds them again.
 - **Proofreading as Dorico's (v1130):** shot 162. The strip's last button: Categories (All, Notes and rests, Bars
   and time signatures, Accidentals), Show ignored, Clear ignored, then each issue as a card with a red edge, its text
   and its bar, and Ignore; Mark proofreading complete at the foot. The issues are the song's own (the pick-up bar

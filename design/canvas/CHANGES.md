@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · DORNTB · The Notes toolbox in Dorico's words with its options on a right-click; the panel's eight articulations column by column; Show all notes · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+
 ## Changes
 
 - 2026-12-10 · 9b6d919d6 · DORPTNAMES · Playing techniques' tooltips in Dorico's own words from its technique list · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
