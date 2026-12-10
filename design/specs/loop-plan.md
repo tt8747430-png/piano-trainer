@@ -68,9 +68,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-- [ ] [tests][load] The full `npm run test` times out (15 s) in heavy page tests when the machine is busy: the
-      same files pass alone. Every fault behind the 137 is fixed (2026-12-10). Left: whether the page tests' timeout
-      or the run's workers should change, or the run be split; measured on a quiet machine first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
       aligned (Align dynamics); stems are Verovio's 3.5 already; left: the 1.6-space floor (rare at piano density).

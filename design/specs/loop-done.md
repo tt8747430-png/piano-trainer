@@ -401,3 +401,6 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
         with every tool, then swap back), Remove ossia; the right-click menus' Paste as ossia;
   - [x] MusicXML has no ossia, so its export leaves it out; the spec says so.
 - [x] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first. Built 2026-12-11: `TouchLoupe`, `AddOnDragKey`, the 12px zoom (cd5dfa6f4, fdaf1f697).
+- [x] [tests][load] The full `npm run test` times out (15 s) in heavy page tests when the machine is busy: the
+      same files pass alone. Every fault behind the 137 is fixed (2026-12-10). Left: whether the page tests' timeout
+      or the run's workers should change, or the run be split; measured on a quiet machine first. Measured 2026-12-11: 857 s, 76 of 87 failures timeouts, every file passing alone; the page tests (dom) now get 30 s and hooks 20 s, the unit tests keep 15 s.

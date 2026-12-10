@@ -149,7 +149,6 @@ export default defineConfig({
     setupFiles: ['./src/shared/test/setup.ts'],
     testTimeout: 15_000,
     css: false,
-    // (`// @vitest-environment jsdom`). `npx vitest run --project unit` runs the fast half.
     projects: [
       {
         extends: true,
@@ -157,7 +156,13 @@ export default defineConfig({
       },
       {
         extends: true,
-        test: { name: 'dom', environment: 'jsdom', include: ['src/**/*.test.tsx'] },
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          include: ['src/**/*.test.tsx'],
+          testTimeout: 30_000,
+          hookTimeout: 20_000,
+        },
       },
     ],
     alias: {
