@@ -5,6 +5,7 @@ import { toolCaps, type Tool } from './shortcuts'
 export function useEditorShortcutList(run: {
   readonly tool: (tool: Tool) => void
   readonly play: () => void
+  readonly replay: () => void
 }): void {
   const { t } = useTranslation('editor')
   const caps = modifierCaps(useShortcutsPlatform())
@@ -16,6 +17,12 @@ export function useEditorShortcutList(run: {
     })
   useShortcuts(t('shortcuts.group'), [
     { label: t('shortcuts.play'), shown: [t('shortcuts.space')], run: run.play },
+    {
+      label: t('shortcuts.replay'),
+      shown: [alt, t('shortcuts.space')],
+      combo: { key: ' ', alt: true },
+      run: run.replay,
+    },
     { label: t('shortcuts.scrub'), shown: keys('scrubBack', 'scrubOn') },
     { label: t('shortcuts.value'), shown: ['1', '–', '7'] },
     { label: t('shortcuts.dot'), shown: keys('dot'), run: () => run.tool('dot') },

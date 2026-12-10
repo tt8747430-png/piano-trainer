@@ -852,6 +852,7 @@ export const editor = {
     view: 'View',
     space: 'Space',
     play: 'Play from here, or stop',
+    replay: 'Play again from where you last started',
     value: 'Note value (whole to 64th)',
     dot: 'Dotted',
     doubleDot: 'Double dotted',

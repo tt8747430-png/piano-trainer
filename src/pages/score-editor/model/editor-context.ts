@@ -36,6 +36,7 @@ export interface ScoreEditorValue {
     readonly dispatch: (action: EditorAction) => void
     readonly play: (key: Midi) => void
     readonly togglePlay: () => void
+    readonly replay: () => void
     readonly goToStart: () => void
     readonly close: () => void
     readonly dismissUnsaved: () => void

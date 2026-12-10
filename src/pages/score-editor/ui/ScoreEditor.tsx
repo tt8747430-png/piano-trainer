@@ -102,7 +102,11 @@ function EditorScreen({
 }) {
   const { t } = useTranslation(['player', 'editor'])
   const editor = useScoreEditorContext()
-  useEditorShortcutList({ tool: editor.actions.runTool, play: editor.actions.togglePlay })
+  useEditorShortcutList({
+    tool: editor.actions.runTool,
+    play: editor.actions.togglePlay,
+    replay: editor.actions.replay,
+  })
   useAnswerRecord()
   const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const laptop = useMediaQuery(LAPTOP)

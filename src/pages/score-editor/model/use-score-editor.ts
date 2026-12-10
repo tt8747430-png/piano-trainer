@@ -219,10 +219,12 @@ export function useScoreEditor(
   const { countdown, repeats, repeatsAfterJump, espressivo, rubato, balance, finalGap } =
     useSettings(selectPlayback)
   const [written, setWritten] = useState<((tick: Tick) => Tick) | null>(null)
+  const startedAt = useRef<Tick | null>(null)
   const sounds = () => {
     const { draft, caret, selection } = store.getState()
     if (musicToSave(draft) === null) return []
     const bar = barAt(draft, caret)
+    startedAt.current = caret
     const span = selection
       ? {
           from: Math.min(selection.anchor.from, selection.head.from),
@@ -264,6 +266,13 @@ export function useScoreEditor(
   const togglePlay = () => {
     wanted.current = playback.playing !== 'piece'
     playback.toggle('piece', sounds)
+  }
+  const replay = () => {
+    const from = startedAt.current
+    if (from === null) return togglePlay()
+    store.dispatch({ type: 'place', tick: from, layer: store.getState().layer })
+    wanted.current = true
+    playback.start('piece', sounds())
   }
   useMidiCommands({
     play: togglePlay,
@@ -380,6 +389,7 @@ export function useScoreEditor(
       dispatch,
       play,
       togglePlay,
+      replay,
       goToStart: () => store.dispatch({ type: 'place', tick: 0, layer: store.getState().layer }),
       close,
       dismissUnsaved: () => setUnsaved(false),

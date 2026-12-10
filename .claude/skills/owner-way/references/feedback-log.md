@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Replay in the editor (the loop, 2026-12-10, Sibelius's Replay):** ⌥Space plays again from where Play last
+  started, as the Player's.
 - **Force duration (the loop, 2026-12-10, Dorico's Force duration):** Notes' toggle after Laissez vibrer tie writes
   the chosen notes as one value each, never split at the beats.
 - **Exchange voices (the loop, 2026-12-10, MuseScore's Exchange voice 1-2, Dorico's Swap Voice Contents):** Notes'

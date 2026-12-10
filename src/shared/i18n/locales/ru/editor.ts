@@ -864,6 +864,7 @@ export const editor: LocaleResources['editor'] = {
     view: 'Вид',
     space: 'Пробел',
     play: 'Играть отсюда или остановить',
+    replay: 'Сыграть снова с того же места',
     value: 'Длительность (от целой до 1/64)',
     dot: 'С точкой',
     doubleDot: 'С двумя точками',

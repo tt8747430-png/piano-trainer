@@ -1232,6 +1232,12 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Replay in the editor (built 2026-12-10)
+
+Sibelius's Replay (⌥Space, Ref p.595): the editor plays again from where Play last started, the caret put back there,
+whether it is playing or stopped, as the Player's ⌥Space already does; before anything has played it is Play. Listed
+in Shortcuts under Play. `use-score-editor.ts` (`replay`, `startedAt`), `use-editor-shortcut-list.ts`.
+
 #### Force duration (built 2026-12-10)
 
 Dorico's Force duration (O in note input): Notes' toggle after Laissez vibrer tie writes the chosen notes' values as
