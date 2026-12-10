@@ -144,3 +144,11 @@ for (Clef, Key signature, Time signature, Tempo, Dynamics, Ornaments, Articulati
   tools (add, delete, split, join, bar length, Repeat ×N and the rest) stay as Edit Bars, since a panel never loses an
   item (P15). The other places Insert Bars offers (Start of Flow, Before and After Selection) are ours until the
   manual's Inputting bars page is read.
+
+- **Repeat structures complete (v1120):** Dorico's panel as shots 145 and 146: Repeat Endings (a repeat ending, add an
+  ending: the two tiles that make every ending, in place of our 1st to 4th), Repeat Jumps in Dorico's order (D.C. al
+  Fine, D.C. al Coda, D.C., D.S., D.S. al Fine, D.S. al Coda, To Coda), Repeat Sections as words (Segno, Coda, Fine),
+  Tremolos (one to four strokes, buzz, none; two-note one to four, none; a tremolo before and after a tie; the five-
+  stroke ones go, as Dorico has none), Rhythm Slashes (Create Slash Region, in place of Fill with slashes), Bar Repeats
+  (our one, two and four bars, then Create Bar Repeat Region), Numbered Bars (Create Numbered Bar Region). Playback
+  (play on pass, unroll) stays ours, last. The two tie tremolos' names are ours until the manual's Tremolos page is read.
