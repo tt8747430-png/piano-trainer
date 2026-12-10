@@ -10,6 +10,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-10 · 3d167dce3 · DORLINES · Lines as Dorico's: Start and End attachment, its 32 horizontal styles drawn whole, its 14 vertical marks, Edit line styles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · dfee50f6a · DORCLEF2 · Clefs as Dorico draws them, on a staff with middle C, two to a row; octave lines with hooks; holds at true size, fermatas four to a row · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · ad202c537 · DORTK · Time and Key signatures as Dorico's: Bravura digits and keys on a staff, Create Time Signature, Tonality System, Major or Minor with steps, Accidentals · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · a92994c42 · DORORN · Ornaments as Dorico's: Jazz with Remove, the 40 Baroque and Classical from Bravura in its order, Arpeggiation, Glissandi, Guitar; items span by glyph width · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
