@@ -51,6 +51,7 @@ import type { EditPrinted } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
 import { AlongTargets } from './AlongTargets'
 import { StemTips } from './StemTips'
+import { ArcGrip } from './ArcGrip'
 import { LineLabels } from './LineLabels'
 import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
@@ -119,6 +120,7 @@ export function LineOverlay({
   onLabelShift,
   onCopyTo,
   onBeam,
+  onArc,
   gap,
   field = null,
   fieldAnchor,
@@ -680,6 +682,9 @@ export function LineOverlay({
         <MarkTargets layout={layout} line={line} marks={marks} edit={edit} onField={onField} />
       ) : null}
       {onBeam ? <StemTips layout={layout} line={line} onBeam={onBeam} /> : null}
+      {onArc && caret !== null && caretStaff && caretOnNote ? (
+        <ArcGrip layout={layout} line={line} caret={caret} staff={caretStaff.staff} onArc={onArc} />
+      ) : null}
       {layout.measures.map((measure, index) => {
         const placed = line.bars[index]
         const chosenBy = placed ? choice(placed.start, { x: measure.x, y: -row }) : {}

@@ -266,6 +266,18 @@ export function EditorSheet({
     },
     [dispatch],
   )
+  const onArc = useCallback(
+    (to: NoteLayer, from: Tick, last: Tick, tie: boolean) => {
+      dispatch({ type: 'place', tick: from, layer: to, extend: false })
+      if (tie) {
+        dispatch({ type: 'tie' })
+        return
+      }
+      dispatch({ type: 'place', tick: last, layer: to, extend: true })
+      dispatch({ type: 'line', line: 'slur' })
+    },
+    [dispatch],
+  )
   const onCopyTo = useCallback(
     (tick: Tick, to: NoteLayer) => dispatch({ type: 'copyTo', tick, layer: to }),
     [dispatch],
@@ -348,6 +360,7 @@ export function EditorSheet({
                     onLabelShift={onLabelShift}
                     onCopyTo={onCopyTo}
                     onBeam={onBeam}
+                    onArc={onArc}
                     field={view.field}
                     fieldAnchor={onAnchor}
                     onField={onField}

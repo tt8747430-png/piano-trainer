@@ -15,6 +15,7 @@ export const editor = {
   stop: 'Stop',
   editActs: 'Edit',
   undo: 'Undo',
+  arcGrip: 'Drag to a note: a tie or a slur',
   stemTip: 'Drag to another stem to beam the notes',
   fullScreen: 'Full screen',
   exitFullScreen: 'Exit full screen',
@@ -757,6 +758,8 @@ export const editor = {
     stemToStem: 'Stem to stem',
     unbeam: 'Break a beam',
     stemAway: 'Drag a stem away',
+    arc: 'Tie or slur',
+    arcToNote: 'Drag the arc to a note',
   },
   shortcuts: {
     group: 'Score editor',

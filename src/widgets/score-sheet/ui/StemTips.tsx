@@ -69,7 +69,7 @@ export function StemTips({
           title={t('stemTip')}
           data-slot="stem-tip"
           onPointerDown={grab(column)}
-          className="absolute z-40 cursor-crosshair touch-none rounded-full after:absolute after:inset-[7px] after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity hover:after:opacity-100"
+          className="absolute z-40 cursor-crosshair touch-none rounded-full after:absolute after:inset-[7px] after:rounded-full after:bg-ring after:opacity-0 after:transition-opacity hover:after:opacity-100"
           style={{
             left: column.tip.x - TIP / 2,
             top: column.tip.y - TIP / 2,
@@ -90,7 +90,7 @@ export function StemTips({
             y1={pen.from.tip.y}
             x2={pen.x}
             y2={pen.y}
-            className="stroke-primary"
+            className="stroke-ring"
             strokeWidth={3}
             strokeLinecap="round"
           />

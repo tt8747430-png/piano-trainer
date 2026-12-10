@@ -418,6 +418,14 @@ swing.
 
 ### Will build
 
+#### Ties and slurs drawn as arcs (2026-12-10)
+
+The owner's pen-and-paper ask: the chosen note carries an arc grip at its head's right, below a stem-up note and above a
+stem-down one, in the selection's ink (`--ring`), titled "Drag to a note: a tie or a slur". Dragged, the arc follows
+the pointer; dropped within 14 of a notehead on the same staff, it ties when that is the next note and the same pitch,
+and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
+nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
+
 #### Beams drawn stem to stem (2026-12-10)
 
 The owner's ask for pen-and-paper gestures ("drag from the top of the leg of the note to another top of the leg of the
