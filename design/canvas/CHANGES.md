@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · BEAMBREAK · Keyboard shortcuts › On the score gains Break a beam (Drag a stem away): a beamed note's stem tip dragged off, away from any stem, ends the beam before it · EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
