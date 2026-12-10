@@ -400,6 +400,7 @@ export interface NoteMarks {
   readonly slash?: SlashKind
   readonly laissezVibrer?: true
   readonly forced?: true
+  readonly uncautioned?: true
   readonly tieIn?: true
   readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]

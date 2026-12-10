@@ -83,6 +83,7 @@ export interface WrittenNote {
   readonly finger?: Finger
   readonly cross?: true
   readonly courtesy?: true
+  readonly uncautioned?: true
   readonly role?: ChordRole
 }
 

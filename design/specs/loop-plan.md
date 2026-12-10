@@ -167,3 +167,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Cautionary accidental in parentheses: already built (Courtesy accidental, ⌥=).
 - [x] Respell chord symbol and Equivalent chord text: already built (Respell, Rename on the chord row).
 - [x] Remove accidentals (Sibelius's keypad 0 on the Accidentals layout).
+- [x] Suppress courtesy accidental (Sibelius's keypad . on the Accidentals layout).

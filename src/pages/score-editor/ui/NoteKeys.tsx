@@ -975,9 +975,20 @@ const FLAG_LABEL = {
   cue: 'cueSize',
   laissezVibrer: 'laissezVibrer',
   forced: 'forceDuration',
+  uncautioned: 'suppressCourtesy',
 } as const
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  uncautioned: (
+    <path
+      d="M7 5c-3 4-3 10 0 14M17 5c3 4 3 10 0 14M10.5 7v10M13.5 6.5v10M8.5 10.5l7-1.5M8.5 14.5l7-1.5M4 20L20 4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
   cue: (
     <>
       <ellipse cx="11" cy="17" rx="2.4" ry="1.7" transform="rotate(-20 11 17)" />
@@ -1257,6 +1268,7 @@ export function PitchKeys() {
       {use(ToolbarHere) ? null : <RespellKey />}
       <CourtesyKey />
       <RemoveAccidentalsKey />
+      <FlagKey flag="uncautioned" />
       {pairs.flatMap(({ by, up, down, move, size }) => [
         <PaletteKey key={up} label={up} onClick={() => move(size)}>
           <Move up by={by} />

@@ -109,7 +109,7 @@ function respelledBar(
       ([, was]) => was !== accidental,
     )
     if (spelling.courtesy === 'show' && (otherOctave || lastBar)) {
-      changed.set(`${v} ${e} ${i}`, { ...note, accidental, courtesy: true })
+      if (!note.uncautioned) changed.set(`${v} ${e} ${i}`, { ...note, accidental, courtesy: true })
       octaves.set(note.octave, accidental)
     }
   }

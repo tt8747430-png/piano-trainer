@@ -650,7 +650,11 @@ export function courtesyNotes(draft: Draft, layer: NoteLayer, where: Where): Dra
     .filter(isAt(where))
     .every((n) => n.courtesy)
   return changeAt(draft, layer, where, (n) => {
-    if (bracket) return n.courtesy ? n : { ...n, courtesy: true }
+    if (bracket) {
+      const { uncautioned: _suppressed, ...marks } = n.marks ?? {}
+      const { marks: _marks, ...bare } = n
+      return { ...bare, courtesy: true, ...(Object.keys(marks).length > 0 ? { marks } : {}) }
+    }
     const { courtesy: _bracketed, ...plain } = n
     return plain
   })

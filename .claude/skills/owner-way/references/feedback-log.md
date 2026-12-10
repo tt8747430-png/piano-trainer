@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Suppress courtesy accidental (the loop, 2026-12-10, Sibelius's keypad .):** Pitch's toggle after Remove
+  accidentals leaves the automatic courtesy accidental off the chosen notes.
 - **Remove accidentals (the loop, 2026-12-10, Sibelius's keypad 0):** Pitch's key after Courtesy accidental returns
   the chosen notes to the key's pitches, every printed accidental gone.
 - **Remove selected range (the loop, 2026-12-10, MuseScore's Ctrl+Del):** ⌘Delete takes the chosen span's time out

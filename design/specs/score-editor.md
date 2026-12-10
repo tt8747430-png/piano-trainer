@@ -1232,6 +1232,10 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Suppress courtesy accidental (built 2026-12-10)
+
+Sibelius's Suppress cautionary accidental (keypad . on its Accidentals layout, `sibelius/score-editing/NOTE_ANATOMY_EDITING.md` §7, Ref p.473). Pitch's toggle after Remove accidentals marks the chosen notes so the automatic courtesy accidental that Layout › Accidentals › Courtesy accidentals (Show) would print on them is left off; the note still counts as stated, so the next note of its letter and octave in the bar prints none either. It and Courtesy accidental (the bracketed one) exclude each other: one turns the other off. Saved as the note's `unc` mark. Board: the tile after Remove accidentals, the bracketed sharp struck through.
+
 #### Remove accidentals (built 2026-12-10)
 
 Sibelius's keypad 0 on its Accidentals layout ("Remove all on the selected notes", `sibelius/score-editing/NOTE_ANATOMY_EDITING.md` §7, Ref p.472). Pitch's key after Courtesy accidental takes each chosen note back to its letter in the key at that bar, so no accidental prints: sharps, flats, naturals against the key, quarter tones, microtones, the older ♮♯ ♮♭ and the courtesy brackets all go; a note that would leave the piano stays. Greyed with "Select notes with accidentals first." when nothing chosen carries one. Board: the tile after Courtesy accidental, a sharp struck through.

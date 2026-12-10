@@ -520,6 +520,7 @@ export const editor: LocaleResources['editor'] = {
   laissezVibrer: 'Лига laissez vibrer',
   forceDuration: 'Сохранить длительность',
   removeAccidentals: 'Убрать случайные знаки',
+  suppressCourtesy: 'Без напоминающего знака',
   repeat: 'Повторить',
   grace: 'Форшлаг',
   acciaccatura: 'Короткий форшлаг',

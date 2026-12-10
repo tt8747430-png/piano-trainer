@@ -514,6 +514,7 @@ export const editor = {
   laissezVibrer: 'Laissez vibrer tie',
   forceDuration: 'Force duration',
   removeAccidentals: 'Remove accidentals',
+  suppressCourtesy: 'Suppress courtesy accidental',
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',
