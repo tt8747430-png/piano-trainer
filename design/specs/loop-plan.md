@@ -88,31 +88,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-      accidental dragged off its note removes it (released more than a space away), one Undo each. Built though no
-      competitor has them: absence there is no reason to leave a gesture out.
 - [ ] [layout][notation] A font per text part, and sizes for chord symbols and tempo and expressions (the board's Text
       styles): a store shape change kept readable from today's saves, and each part's font and size given to the
       engraving (`textFamily`, Verovio's `harm` and `tempo` fonts).
-      loading screens, changes sent in the background) against this app's stores, router and Supabase sync; fix
-      every wait the learner sees (a route's lazy chunk, a spinner, a network round trip an action waits on). Then
-      the pasted transcripts as precise rules in `craft-details.md`, each built: tooltips (first after a delay, the
-      next at once; short delay for icons), menus and popovers growing from their trigger, a submenu's safe
-      triangle, a picker that opens focused on its filter and keeps a toggled row in place until reopened, motion
-      only with a purpose, colours by job, decision info beside the step it changes.
-
-      Sibelius before it is built: a duration tile dropped on a note changes its length; an accidental dragged off its
-      note removes it; a rest dragged up or down; a note dragged sideways to the next beat; a pedal line's ends
-      dragged (as a slur's); a tie made by dragging a note's ring onto the same pitch is already built.
-
-      Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
-
-      enables Undo but no beam changes; find where the mark goes and make it reach the notes shown. Found: the draft
-      (`readDraft`, 5040 ticks a beat) holds only rh notes at 25200 and 27720 (the second lasting to 35280), while the
-      score prints eighths at 30240: what the editor prints for this chart song is not the draft an edit changes.
-      Cause: the editor prints `arrangeDraft` (`tune: true`, the melody copied into the piano's right hand) while
-      `readDraft` fills unwritten bars from `performed` (`tune: false`), so an edit to a copied melody note lands on
-      the draft's right-hand notes under it. Decide: route an edit of a copied tune note to the melody layer, or
-      print the copied tune notes as not editable on the piano staff.
 
 - [ ] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
       text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,

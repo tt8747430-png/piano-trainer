@@ -41,10 +41,29 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 ## Done
 
 - [x] [drags][notation][canvas] (2026-12-10, first) A duration tile dropped on a note gives it that length; an
+      accidental dragged off its note removes it (released more than a space away), one Undo each. Built though no
+      competitor has them: absence there is no reason to leave a gesture out.
 - [x] [drags][notation] A beam join on an arranged piano part (Cum va fi, bass, groups at 1045 and 1073 at 1710×1700)
+      enables Undo but no beam changes; find where the mark goes and make it reach the notes shown. Found: the draft
+      (`readDraft`, 5040 ticks a beat) holds only rh notes at 25200 and 27720 (the second lasting to 35280), while the
+      score prints eighths at 30240: what the editor prints for this chart song is not the draft an edit changes.
+      Cause: the editor prints `arrangeDraft` (`tune: true`, the melody copied into the piano's right hand) while
+      `readDraft` fills unwritten bars from `performed` (`tune: false`), so an edit to a copied melody note lands on
+      the draft's right-hand notes under it. Decide: route an edit of a copied tune note to the melody layer, or
+      print the copied tune notes as not editable on the piano staff.
 - [x] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
+      Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
 - [x] [drags][notation][canvas] (first) More pen-and-paper gestures, each checked against MuseScore, Dorico, Flat and
+      Sibelius before it is built: a duration tile dropped on a note changes its length; an accidental dragged off its
+      note removes it; a rest dragged up or down; a note dragged sideways to the next beat; a pedal line's ends
+      dragged (as a slur's); a tie made by dragging a note's ring onto the same pitch is already built.
 - [x] [architecture][craft] (2026-12-10, first) Responsive as Linear: research Linear's sync engine (local data, no
+      loading screens, changes sent in the background) against this app's stores, router and Supabase sync; fix
+      every wait the learner sees (a route's lazy chunk, a spinner, a network round trip an action waits on). Then
+      the pasted transcripts as precise rules in `craft-details.md`, each built: tooltips (first after a delay, the
+      next at once; short delay for icons), menus and popovers growing from their trigger, a submenu's safe
+      triangle, a picker that opens focused on its filter and keeps a toggled row in place until reopened, motion
+      only with a purpose, colours by job, decision info beside the step it changes.
 - [x] [drags][notation][canvas] (first) Undo a connection the way it was made: a beam taken apart by dragging a stem
       away (built, check), a slur or tie removed by dragging its end back onto its start, a chosen beam, slur, tie or hairpin
       deleted with Delete (check); more pen-and-paper gestures found in the reference editors; the palette's items dragged

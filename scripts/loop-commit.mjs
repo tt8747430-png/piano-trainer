@@ -39,7 +39,7 @@ if (done) {
   const donePath = 'design/specs/loop-done.md'
   const plan = readFileSync(planPath, 'utf8')
   const match = new RegExp(
-    `^- \\[ \\][^\\n]*${done.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?(?=\\n- |\\n\\n|$)`,
+    `^- \\[ \\][^\\n]*${done.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?(?=\\n- |\\n\\n|(?![\\s\\S])))`,
     'm',
   ).exec(plan)
   if (!match) {
