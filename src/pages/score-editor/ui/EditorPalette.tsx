@@ -18,7 +18,10 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { gripRelease } from '../model/grip'
 import {
   isPaletteCategory,
+  isNotationCategory,
   categoryWait,
+  NOTATION_CATEGORIES,
+  NOTES_CATEGORIES,
   PALETTE_CATEGORIES,
   RECENT_FROM,
   type PaletteCategory,
@@ -242,8 +245,12 @@ function Laid({ children }: { children: ReactNode }) {
   )
 }
 
-function Sections() {
-  return PALETTE_CATEGORIES.map((category) => <Category key={category} category={category} />)
+function Sections({
+  categories = PALETTE_CATEGORIES,
+}: {
+  categories?: readonly PaletteCategory[]
+}) {
+  return categories.map((category) => <Category key={category} category={category} />)
 }
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
@@ -322,13 +329,15 @@ function CategoryStrip({
   current,
   onChoose,
   glide = true,
+  among = PALETTE_CATEGORIES,
 }: {
   current: PaletteCategory
   onChoose: (category: PaletteCategory) => void
   glide?: boolean
+  among?: readonly PaletteCategory[]
 }) {
   const { t } = useTranslation('editor')
-  const categories = PALETTE_CATEGORIES.filter(
+  const categories = among.filter(
     (category): category is Exclude<PaletteCategory, 'recent'> => category !== 'recent',
   )
   const strip = useRef<HTMLDivElement>(null)
@@ -534,16 +543,21 @@ function listOf(section: HTMLElement): HTMLElement | null {
   return null
 }
 
-function useDockedCategory(strip: RefObject<HTMLElement | null>) {
-  const [category, choose] = useCategory()
+function useDockedCategory(
+  strip: RefObject<HTMLElement | null>,
+  categories: readonly PaletteCategory[],
+) {
+  const [saved, choose] = useCategory()
+  const category = categories.includes(saved) ? saved : (categories[0] ?? saved)
   const motionOf = useScrollMotion()
   const jumping = useRef(false)
-  const categories = PALETTE_CATEGORIES
   useEffect(() => {
     const element = strip.current
     if (!element) return
     const landed = (event: Event) => {
-      const section = document.querySelector<HTMLElement>('[data-category]')
+      const section = (element.parentElement ?? document).querySelector<HTMLElement>(
+        '[data-category]',
+      )
       if (section && event.target === listOf(section)) jumping.current = false
     }
     const spy = (event: Event) => {
@@ -552,10 +566,14 @@ function useDockedCategory(strip: RefObject<HTMLElement | null>) {
       const atEnd =
         scroller instanceof HTMLElement &&
         scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1
-      const shown = document.querySelector(`[data-category="${category}"]`)?.getBoundingClientRect()
+      const shown = (element.parentElement ?? document)
+        .querySelector(`[data-category="${category}"]`)
+        ?.getBoundingClientRect()
       if (atEnd && shown && shown.top < window.innerHeight) return
       const below = element.getBoundingClientRect().bottom + 8
-      const sections = [...document.querySelectorAll<HTMLElement>('[data-category]')]
+      const sections = [
+        ...(element.parentElement ?? document).querySelectorAll<HTMLElement>('[data-category]'),
+      ]
       const atTop = sections.findLast((section) => section.getBoundingClientRect().top <= below)
       const found = atTop?.dataset['category']
       if (isPaletteCategory(found) && categories.includes(found) && found !== category)
@@ -570,7 +588,9 @@ function useDockedCategory(strip: RefObject<HTMLElement | null>) {
   }, [strip, category, categories, choose])
   const jump = (next: PaletteCategory) => {
     choose(next)
-    const section = document.querySelector<HTMLElement>(`[data-category="${next}"]`)
+    const section = (strip.current?.parentElement ?? document).querySelector<HTMLElement>(
+      `[data-category="${next}"]`,
+    )
     const list = section ? listOf(section) : null
     if (!section || !list) return
     const top =
@@ -588,24 +608,104 @@ function useDockedCategory(strip: RefObject<HTMLElement | null>) {
 export function NotationSections({ children }: { children?: ReactNode }) {
   const { takes } = useScoreEditorContext()
   const strip = useRef<HTMLDivElement>(null)
-  const [category, jump] = useDockedCategory(strip)
+  const [category, jump] = useDockedCategory(strip, NOTES_CATEGORIES)
   return (
     <MotionConfig reducedMotion="user">
       <div
         ref={strip}
         className="sticky top-0 z-10 -mx-4 flex bg-background px-4 pt-1 pb-2 before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-background [&~fieldset_[data-category]]:scroll-mt-16"
       >
-        <CategoryStrip current={category} onChoose={jump} glide={false} />
+        <CategoryStrip current={category} onChoose={jump} glide={false} among={NOTES_CATEGORIES} />
       </div>
       {children}
       <fieldset disabled={takes.stage !== 'idle'} className="flex flex-col gap-5">
         <ToolbarHere value>
           <Laid>
-            <Sections />
+            <Sections categories={NOTES_CATEGORIES} />
           </Laid>
         </ToolbarHere>
       </fieldset>
     </MotionConfig>
+  )
+}
+
+export function NotationsZone() {
+  const { t } = useTranslation('editor')
+  const { takes } = useScoreEditorContext()
+  const settings = useSettingsStoreApi()
+  const saved = useSettings(selectPaletteCategory)
+  const category = isNotationCategory(saved) ? saved : 'clef'
+  const [open, setOpen] = useState(true)
+  const strip = useRef<HTMLDivElement>(null)
+  const roving = useRovingFocus(strip, true)
+  const waits = useEditorState((state) =>
+    categoryWait(category, state.layer, chosenNotes(state).length > 0),
+  )
+  const title = t(`palette.category.${category}`)
+  return (
+    <>
+      {open ? (
+        <aside
+          aria-label={t('palette.notations')}
+          className="flex min-h-0 w-80 shrink-0 flex-col bg-card shadow-[inset_1px_0_0_var(--color-border)]"
+        >
+          <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 shadow-[inset_0_-1px_0_var(--color-border)]">
+            <h2 className="min-w-0 flex-1 truncate font-sans text-subhead font-semibold text-foreground">
+              {title}
+            </h2>
+            <NamesKey />
+          </header>
+          <fieldset
+            disabled={takes.stage !== 'idle'}
+            className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
+          >
+            <ToolbarHere value>
+              <Laid>
+                <PaletteSection category={category} title={title}>
+                  <KeysWait value={waits ? t(`reason.${waits}`) : null}>
+                    <Tools category={category} />
+                  </KeysWait>
+                </PaletteSection>
+              </Laid>
+            </ToolbarHere>
+          </fieldset>
+        </aside>
+      ) : null}
+      <div
+        ref={strip}
+        role="tablist"
+        aria-orientation="vertical"
+        aria-label={t('palette.notationsToolbox')}
+        {...roving}
+        className="flex min-h-0 w-14 shrink-0 flex-col items-center gap-0.5 overflow-y-auto bg-muted px-1 py-2 shadow-[inset_1px_0_0_var(--color-border)] scrollbar-none"
+      >
+        {NOTATION_CATEGORIES.map((each) => {
+          const name = t(`palette.category.${each}`)
+          const { sign, face } = CATEGORY_SIGN[each]
+          const chosen = open && each === category
+          return (
+            <button
+              key={each}
+              type="button"
+              role="tab"
+              aria-label={name}
+              title={name}
+              aria-selected={chosen}
+              onClick={() => {
+                if (chosen) return setOpen(false)
+                setPaletteCategory(settings, each)
+                setOpen(true)
+              }}
+              className="grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 aria-selected:bg-rail-chosen aria-selected:text-foreground"
+            >
+              <span aria-hidden className={FACE[face]}>
+                {sign}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+    </>
   )
 }
 

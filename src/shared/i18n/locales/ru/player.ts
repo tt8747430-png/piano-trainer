@@ -399,7 +399,7 @@ export const player: LocaleResources['player'] = {
     },
   },
   rail: {
-    notation: 'Нотация',
+    notation: 'Ноты',
     instruments: 'Инструменты',
     layout: 'Макет',
     versions: 'Версии',

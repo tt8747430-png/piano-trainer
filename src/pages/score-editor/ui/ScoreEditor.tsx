@@ -44,7 +44,7 @@ import { EditorChordView } from './EditorChordView'
 import { GoToBar } from './GoToBar'
 import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
-import { PaletteSheet } from './EditorPalette'
+import { NotationsZone, PaletteSheet } from './EditorPalette'
 import { EditorSheet } from './EditorSheet'
 import { LassoLayer } from './LassoLayer'
 import { FieldDocked } from './field-docked'
@@ -292,6 +292,7 @@ function EditorScreen({
                 <EditorKeyboard edge="right" />
               ) : null}
             </div>
+            {rail ? <NotationsZone /> : null}
             {panel || typing || chords ? null : <PaletteSheet folded={folded} onFold={fold} />}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
           </div>

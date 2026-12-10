@@ -47,6 +47,8 @@ export const editor: LocaleResources['editor'] = {
     useThis: 'Взять это',
   },
   palette: {
+    notations: 'Обозначения',
+    notationsToolbox: 'Панель обозначений',
     open: 'Открыть панель',
     close: 'Свернуть панель',
     categories: 'Разделы панели',

@@ -23,6 +23,30 @@ export const PALETTE_CATEGORIES = [
 export type PaletteCategory = (typeof PALETTE_CATEGORIES)[number]
 export const isPaletteCategory = isOneOf(PALETTE_CATEGORIES)
 
+export const NOTATION_CATEGORIES = [
+  'clef',
+  'key',
+  'time',
+  'tempo',
+  'dynamics',
+  'ornaments',
+  'repeats',
+  'measures',
+  'holds',
+  'techniques',
+  'lines',
+] as const satisfies readonly PaletteCategory[]
+export type NotationCategory = (typeof NOTATION_CATEGORIES)[number]
+export const isNotationCategory = isOneOf(NOTATION_CATEGORIES)
+
+export const NOTES_CATEGORIES = [
+  'recent',
+  'notes',
+  'pitch',
+  'articulations',
+  'text',
+] as const satisfies readonly PaletteCategory[]
+
 const ANY_ROW: readonly PaletteCategory[] = [
   'recent',
   'notes',
