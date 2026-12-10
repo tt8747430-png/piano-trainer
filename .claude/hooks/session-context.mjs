@@ -24,6 +24,22 @@ const plan = read('design/specs/loop-plan.md')
 const ledger = from(read('design/canvas/CHANGES.md'), '## Pending')
 const pending = ledger.slice(0, ledger.indexOf('## Changes') < 0 ? undefined : ledger.indexOf('## Changes')).trim()
 
+const queue = from(plan, '## Queue')
+const next = /^- \[ \] ((?:\[[a-z]+\])+)(.*)$/m.exec(queue)
+const map = existsSync(file('design/specs/read-map.json'))
+  ? JSON.parse(read('design/specs/read-map.json')).tags
+  : {}
+const tags = next ? [...next[1].matchAll(/\[([a-z]+)\]/g)].map((match) => match[1]) : []
+const unmapped = tags.filter((tag) => !map[tag])
+const item = next
+  ? [
+      `This item: ${next[2].trim().slice(0, 160)}`,
+      'Read for it (by the heading in hand):',
+      ...[...new Set(tags.flatMap((tag) => map[tag] ?? []))].map((path) => `- ${path}`),
+      unmapped.length ? `Tags with no entry in design/specs/read-map.json: ${unmapped.join(', ')}` : '',
+    ].join('\n')
+  : 'No open item carries tags: tag the first item ([layout], [text], …; design/specs/read-map.json).'
+
 const reading = rules
   ? rules.trim()
   : [
@@ -43,6 +59,8 @@ const parts = [
   area ? `The area's rulings index (design/specs/${areaName}.md; full text in its topic files):\n\n${area.trim()}` : '',
   '',
   from(plan, '## Now'),
+  '',
+  item,
   '',
   pending ? `Canvas ledger (send these boards with the next publish):\n\n${pending}` : '',
   '',

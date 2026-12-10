@@ -23,8 +23,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Area: `score-editor`
 - Item: the instructions refactored (`design/specs/instructions-refactor.md`), step 1 of 7.
-- Reached: the editor's spec split into an index and topic files, the index printed by the hook (step 3); next, tags
-  and the read map (step 4).
+- Reached: tags and the read map, the hook's This item (step 4); next, the research indexes (step 5).
 
 ## The owner's asks, verbatim (open)
 
@@ -78,27 +77,27 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-- [ ] (2026-12-10, first) The instructions refactored, as `design/specs/instructions-refactor.md`, steps 1 to 7 in order,
+- [ ] [instructions] (2026-12-10, first) The instructions refactored, as `design/specs/instructions-refactor.md`, steps 1 to 7 in order,
       one commit each; then the Layout item.
-- [ ] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
+- [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
-- [ ] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
+- [ ] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
       text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
       a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
       guides (snap to the other texts' edges and centres, equal gaps shown). Research PowerPoint, Keynote, Figma,
       MuseScore's and Dorico's text editing; look at the owner's photos in `piano-data` first.
-- [ ] (first) The palette regrouped, as Dorico's panels, windows and tabs (the owner's Dorico images when they arrive): every section audited against MuseScore 4's palettes, Dorico's panels, Sibelius's
+- [ ] [palette][words][canvas][look] (first) The palette regrouped, as Dorico's panels, windows and tabs (the owner's Dorico images when they arrive): every section audited against MuseScore 4's palettes, Dorico's panels, Sibelius's
       ribbon, Flat's and editors not yet researched (Notion, Finale, StaffPad, Noteflight, Guitar Pro, LilyPond's
       Frescobaldi); groups named as musicians look for them; keys never hidden when nothing is chosen (greyed with
       their reason, in place); the Text section's names never cut and its glyphs never clipped; each choice and why
       written in the spec as rulings, with the old choices and why they failed, so they are not made again.
-- [ ] (first) The stem drag to another beam fixed (it does not work), with a visible handle point at the stem's tip
+- [ ] [drags][canvas] (first) The stem drag to another beam fixed (it does not work), with a visible handle point at the stem's tip
       to grab, as the owner drew.
-- [ ] (first) Hairpins (crescendo, diminuendo) and slurs redrawn so they do not mislead: their look and their handles
+- [ ] [drags][notation][canvas][look] (first) Hairpins (crescendo, diminuendo) and slurs redrawn so they do not mislead: their look and their handles
       researched in MuseScore, Dorico, Sibelius and Flat, then built.
-- [ ] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
+- [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
       finer grid would hide every learner's songs unless the stores learn to carry a save forward.
-- [ ] Stemlets on rests under a beam (Sibelius's keypad, Dorico's): Verovio draws none (tested), drawn by the app.
+- [ ] [notation] Stemlets on rests under a beam (Sibelius's keypad, Dorico's): Verovio draws none (tested), drawn by the app.
 - Parked: MuseScore's per-bar Stretch ({ }): Verovio ignores a measure's width (tested 2026-12-10, identical note positions).
