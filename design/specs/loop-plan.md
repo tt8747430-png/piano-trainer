@@ -70,9 +70,14 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   window's minimise, maximise and close; Layout's "Space between staves 6 spaces" over a bare bar; the editor laptop
   with the score and keys in the top third and a second scrollbar beside a bare page under them; Layout's Text styles
   as radio rows and segmented pt choices.)
+- 2026-12-10: "and here why it says preview when i can edit all of this. remove the preview and make proper
+  implementation of the layout to be live." (screenshot: Layout open, "Preview of your score" over the page, the
+  score editable under it.)
 
 ## Queue
 
+- [ ] (2026-12-10, first) Layout live: no "Preview of your score" and no separate preview; with Layout open the
+      score stays the editor's own page, editable, and every Layout choice shows on it at once.
 - [ ] (2026-12-10, first) Tab walks the whole editor: every palette key, every printed text's target (the tempo word,
       the staff name), every panel fold reached with a ring that is never cut by a scroller or the panel's scrollbar,
       and tight to its thing (no huge ring round a staff name); `shots.mjs` TABS on the editor at both sizes.
