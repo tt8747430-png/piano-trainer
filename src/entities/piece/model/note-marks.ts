@@ -1,6 +1,7 @@
 import {
   DYNAMICS,
   OCTAVE_LINES,
+  BRACKET_LINES,
   type Articulation,
   type Dynamic,
   type Expression,
@@ -8,6 +9,7 @@ import {
   type Hairpin,
   type NoteMarks,
   type OctaveLine,
+  type BracketLine,
   type Ornament,
   numeralText,
   parseNumeral,
@@ -118,6 +120,12 @@ const EXPRESSION_BY_WORD = lookup(EXPRESSION_WORDS)
 
 const GRACE = 'gr:'
 const GLISS = 'gliss'
+const BRACKET_WORDS: Readonly<Record<BracketLine, string>> = {
+  bracket: 'bkt',
+  'bracket-dashed': 'bkt-',
+  'bracket-dotted': 'bkt.',
+}
+const BRACKET_BY_WORD = new Map(BRACKET_LINES.map((line) => [BRACKET_WORDS[line], line] as const))
 const TWO_NOTE_TREMOLO = /^ftrem([1-3])$/
 const TEMPO = 'tempo:'
 const TEMPO_WORD = 'tw:'
@@ -219,6 +227,7 @@ export function readMarks(text: string): NoteMarks | null {
     const ornament = ORNAMENT_BY_WORD.get(word)
     const hairpin = HAIRPIN_BY_WORD.get(word)
     const octave = OCTAVE_WORDS.find((line) => line === word)
+    const bracket = BRACKET_BY_WORD.get(word)
     const dynamic = DYNAMIC_WORDS.find((level) => level === word)
     const expression = EXPRESSION_BY_WORD.get(word)
     let read: boolean
@@ -228,6 +237,7 @@ export function readMarks(text: string): NoteMarks | null {
     } else if (ornament) read = once('ornament', ornament)
     else if (hairpin) read = once('hairpin', hairpin)
     else if (octave) read = once('octave', octave)
+    else if (bracket) read = once('bracket', bracket)
     else if (dynamic) read = once('dynamic', dynamic)
     else if (expression) read = once('expression', expression)
     else if (word === 'arp') read = once('arpeggio', true)
@@ -327,6 +337,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.tieSide && (marks.tieSide === 'above' ? 'tie^' : 'tiev'),
     marks.tupletSide && (marks.tupletSide === 'above' ? 'tup^' : 'tupv'),
     marks.octave,
+    marks.bracket && BRACKET_WORDS[marks.bracket],
     marks.glissando && GLISS,
     marks.twoNoteTremolo && `ftrem${marks.twoNoteTremolo}`,
     marks.dynamic,

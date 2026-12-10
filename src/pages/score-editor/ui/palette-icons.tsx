@@ -114,6 +114,21 @@ const LINE_ICONS = {
   '15mb': <OctaveLineGlyph line="15mb" />,
   '22ma': <OctaveLineGlyph line="22ma" />,
   '22mb': <OctaveLineGlyph line="22mb" />,
+  bracket: (
+    <Icon>
+      <path d="M3 13 V7 H21 V13" strokeWidth="1.8" />
+    </Icon>
+  ),
+  'bracket-dashed': (
+    <Icon>
+      <path d="M3 13 V7 H21 V13" strokeWidth="1.8" strokeDasharray="3 2" />
+    </Icon>
+  ),
+  'bracket-dotted': (
+    <Icon>
+      <path d="M3 13 V7 H21 V13" strokeWidth="1.8" strokeDasharray="0.1 3" strokeLinecap="round" />
+    </Icon>
+  ),
   gliss: (
     <Icon>
       <ellipse cx="4.5" cy="18" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />

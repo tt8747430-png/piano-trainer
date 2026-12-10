@@ -337,6 +337,9 @@ export const editor = {
     '15mb': 'Quindicesima bassa (15mb)',
     '22ma': 'Ventiduesima alta (22ma)',
     '22mb': 'Ventiduesima bassa (22mb)',
+    bracket: 'Bracket',
+    'bracket-dashed': 'Dashed bracket',
+    'bracket-dotted': 'Dotted bracket',
     gliss: 'Glissando',
   },
   words: {
@@ -928,6 +931,7 @@ export const editor = {
       arpeggio: 'Arpeggio',
       glissando: 'Glissando',
       octave: 'Octave line',
+      bracket: 'Bracket',
       slur: 'Slur',
       hairpin: 'Hairpin',
       pedal: 'Pedal',

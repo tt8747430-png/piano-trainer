@@ -125,7 +125,7 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <KeyGrid>
           <ArticulationKeys />
-          <LineKeys lines={['slur']} />
+          <LineKeys lines={['slur', 'bracket', 'bracket-dashed', 'bracket-dotted']} />
           <FlipKey />
           <HideKey />
           <MoveMarkKeys />

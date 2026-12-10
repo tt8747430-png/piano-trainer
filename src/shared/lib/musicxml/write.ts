@@ -14,6 +14,7 @@ import {
   SWING_TEXT,
   TICKS_PER_BEAT,
   writtenOctave,
+  type BracketLine,
   type Clef,
   type Jump,
   type Midi,
@@ -289,10 +290,17 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
 const escapeText = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
+const BRACKET_XML: Readonly<Record<BracketLine, string>> = {
+  bracket: 'solid',
+  'bracket-dashed': 'dashed',
+  'bracket-dotted': 'dotted',
+}
+
 interface Open {
   slur: boolean
   hairpin: boolean
   octave: false | 8 | 15 | 22
+  bracket?: BracketLine
   gliss?: boolean
   tremolo?: number
 }
@@ -551,8 +559,17 @@ class PartWriter {
         )
       if (open.hairpin)
         out.push(direction(undefined, tag('wedge', { type: 'stop' }), staffXml(number)))
+      if (open.bracket)
+        out.push(
+          direction(
+            undefined,
+            tag('bracket', { type: 'stop', number: 1, 'line-end': 'down' }),
+            staffXml(number),
+          ),
+        )
       open.octave = false
       open.hairpin = false
+      open.bracket = undefined
     }
     return out
   }
@@ -770,6 +787,31 @@ class PartWriter {
         ),
       )
       open.octave = false
+    }
+    if (open.bracket && marks?.bracket !== open.bracket) {
+      out.push(
+        direction(
+          undefined,
+          tag('bracket', { type: 'stop', number: 1, 'line-end': 'down' }),
+          staffXml(number),
+        ),
+      )
+      open.bracket = undefined
+    }
+    if (marks?.bracket && !open.bracket) {
+      out.push(
+        direction(
+          'above',
+          tag('bracket', {
+            type: 'start',
+            number: 1,
+            'line-end': 'down',
+            'line-type': BRACKET_XML[marks.bracket],
+          }),
+          staffXml(number),
+        ),
+      )
+      open.bracket = marks.bracket
     }
     if (marks?.octave && !open.octave) {
       const up = marks.octave.endsWith('a')

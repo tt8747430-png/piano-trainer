@@ -343,6 +343,9 @@ export const editor: LocaleResources['editor'] = {
     '15mb': 'Две октавы вниз (15mb)',
     '22ma': 'Три октавы вверх (22ma)',
     '22mb': 'Три октавы вниз (22mb)',
+    bracket: 'Скобка',
+    'bracket-dashed': 'Пунктирная скобка',
+    'bracket-dotted': 'Точечная скобка',
     gliss: 'Глиссандо',
   },
   words: {
@@ -942,6 +945,7 @@ export const editor: LocaleResources['editor'] = {
       arpeggio: 'Арпеджиато',
       glissando: 'Глиссандо',
       octave: 'Октавная линия',
+      bracket: 'Скобка',
       slur: 'Лига',
       hairpin: 'Вилка',
       pedal: 'Педаль',

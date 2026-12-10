@@ -40,6 +40,7 @@ import {
   type NoteLyrics,
   type NoteMarks,
   type OctaveLine,
+  type BracketLine,
   type Ornament,
   type Pedal,
   type PedalEvent,
@@ -439,6 +440,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     if (byName) named.push({ part: p, name: fullName, key: byName.key })
     let transpose = byName && !concert.has(p) ? byName.chromatic : 0
     const octave = new Map<number, OctaveLine>()
+    const bracket = new Map<number, BracketLine>()
     const graces = new Map<string, GraceNote[]>()
     const verses = new Map<string, number>()
     const last = new Map<string, Building>()
@@ -539,6 +541,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               mark: (marks) => pending.push({ staff, tick, marks }),
               pedal: (kind) => pedal.push({ tick, kind }),
               octave: (line) => (line ? octave.set(staff, line) : octave.delete(staff)),
+              bracket: (line) => (line ? bracket.set(staff, line) : bracket.delete(staff)),
               bar: (marks) => Object.assign(bar, marks),
               rehearsal: (text) => {
                 if (p !== 0) return
@@ -606,6 +609,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             const marks: Building['marks'] = { ...read.marks }
             const line = octave.get(staff)
             if (line) marks.octave = line
+            const bracketed = bracket.get(staff)
+            if (bracketed) marks.bracket = bracketed
             const grace = graces.get(voice)
             if (grace && !read.chord) {
               marks.grace = grace
@@ -794,6 +799,7 @@ interface DirectionReader {
   readonly mark: (marks: NoteMarks) => void
   readonly pedal: (kind: Pedal) => void
   readonly octave: (line: OctaveLine | undefined) => void
+  readonly bracket: (line: BracketLine | undefined) => void
   readonly bar: (marks: BarMarks) => void
   readonly rehearsal: (text: string) => void
   readonly tempo: (tempo: { tempo: number; unit?: TempoUnit }) => void
@@ -845,6 +851,20 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           else if (size === 15) read.octave(kind === 'down' ? '15ma' : '15mb')
           else if (size === 8) read.octave(kind === 'down' ? '8va' : '8vb')
           else read.leave('marks')
+          break
+        }
+        case 'bracket': {
+          const kind = child.attrs.type
+          const form = child.attrs['line-type']
+          if (kind === 'stop') read.bracket(undefined)
+          else if (kind === 'start')
+            read.bracket(
+              form === 'dashed'
+                ? 'bracket-dashed'
+                : form === 'dotted'
+                  ? 'bracket-dotted'
+                  : 'bracket',
+            )
           break
         }
         case 'pedal': {

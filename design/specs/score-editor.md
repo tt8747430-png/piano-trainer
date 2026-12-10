@@ -1134,6 +1134,17 @@ Dynamic, Text, Rehearsal mark · Add bar after, Add bar at end, System break · 
 carries its keys; a choice that cannot act greys (Copy with nothing at the caret, Paste with its reason). A touch keeps
 its hold-to-choose; while recording there is no menu.
 
+#### Brackets (built 2026-12-10)
+
+Articulations holds Bracket, Dashed bracket and Dotted bracket after Slur (owner, 2026-12-09: "add features from the
+musescore dorico flat sibelius"; Dorico's `line-styles.json`: Solid line with inward-pointing hooks, Dashed line
+(short) with inward-pointing hooks), as Dorico's Lines panel and MuseScore's Lines palette, for a phrase or a group
+marked over the staff. It toggles over the chosen notes, else from the caret to the bar's end, as the octave lines
+do: each note carries `bracket` (saved `bkt`, `bkt-`, `bkt.`), a run of the same style is one line, kept through ties;
+MEI's `bracketSpan` (func analytical, lform solid, dashed or dotted), MusicXML's `<bracket line-end="down">` with its
+`line-type`, both ways. A printed bracket is chosen, dragged in both axes, its ends stretched and deleted as an octave
+line is. Board: Articulations on Editor, EditorDraft, EditorLaptop, EditorDraftLaptop.
+
 #### Triple flat and Triple sharp (built 2026-12-10)
 
 Pitch holds Triple flat and Triple sharp after Double sharp (owner, 2026-12-09: "such exuses are not correct"; Dorico's
@@ -1673,8 +1684,8 @@ instrument offers the board's instruments in score order, Flute, Clarinet (at co
 an instrument wears the music glyph, a voice the microphone. A staff is known by its English name, so Viola and Alto,
 both Альт in Russian, stay apart. Organ, the board's two-staff instrument, is next: it needs a second braced staff.
 `accidentals.json` (2026-12-10): its 12-tone western set adds Triple flat and Triple sharp after Double sharp, its
-Stein quarter tones were built; its Gould arrows, 17-ET and 53-ET Turkish signs are queued in `loop-plan.md`. Not yet
-taken: `line-styles.json`.
+Stein quarter tones were built; its Gould arrows, 17-ET and 53-ET Turkish signs are queued in `loop-plan.md`. `line-styles.json` (2026-12-10): its hooked lines are the three brackets after Slur; its plain lines, arrows and
+wavy lines are queued.
 
 ### 3. Rejected
 

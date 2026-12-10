@@ -15,6 +15,9 @@ export const LINES = [
   '15mb',
   '22ma',
   '22mb',
+  'bracket',
+  'bracket-dashed',
+  'bracket-dotted',
   'gliss',
 ] as const
 export type Line = (typeof LINES)[number]
@@ -22,6 +25,10 @@ export type Line = (typeof LINES)[number]
 const OCTAVES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 type OctaveLineChoice = (typeof OCTAVES)[number]
 const isOctave = (line: Line): line is OctaveLineChoice => OCTAVES.some((octave) => octave === line)
+const BRACKETS = ['bracket', 'bracket-dashed', 'bracket-dotted'] as const
+type BracketChoice = (typeof BRACKETS)[number]
+const isBracket = (line: Line): line is BracketChoice =>
+  BRACKETS.some((bracket) => bracket === line)
 
 type Writable = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
 
@@ -54,6 +61,12 @@ function drawn(notes: readonly DraftNote[], first: Tick, last: Tick, line: Line)
       )
     case 'gliss':
       return at(first).some((n) => n.marks?.glissando)
+    case 'bracket':
+    case 'bracket-dashed':
+    case 'bracket-dotted':
+      return notes
+        .filter((n) => n.startTick >= first && n.startTick <= last)
+        .every((n) => n.marks?.bracket === line)
     default:
       return notes
         .filter((n) => n.startTick >= first && n.startTick <= last)
@@ -81,6 +94,9 @@ function lineMarks(
   } else if (line === 'gliss') {
     if (place !== 'last') delete next.glissando
     if (on && place === 'first') next.glissando = true
+  } else if (isBracket(line)) {
+    delete next.bracket
+    if (on) next.bracket = line
   } else {
     delete next.octave
     if (on) next.octave = line
@@ -109,7 +125,7 @@ export function lineOver(
       if (n.startTick < first || n.startTick > last) return n
       const place =
         n.startTick === first ? 'first' : n.startTick === last ? 'last' : ('inside' as const)
-      if (first === last && !isOctave(line)) return n
+      if (first === last && !isOctave(line) && !isBracket(line)) return n
       const { marks: _old, ...note } = n
       const marks = lineMarks(n.marks, line, place, on)
       return marks ? { ...note, marks } : note
@@ -143,6 +159,6 @@ export function lineDrawn(state: EditorState, line: Line): boolean | null {
   const notes = notesOf(state.draft, state.layer)
   const ends = reach(notes, lineSpan(state))
   if (!ends) return GROWING_LINES.includes(line) && growFrom(state) !== null ? false : null
-  if (ends.first === ends.last && !isOctave(line)) return null
+  if (ends.first === ends.last && !isOctave(line) && !isBracket(line)) return null
   return drawn(notes, ends.first, ends.last, line)
 }

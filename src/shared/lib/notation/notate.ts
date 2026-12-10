@@ -125,8 +125,9 @@ function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): N
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
   for (const n of notes) {
     if (!n.marks) continue
-    const { slurEnd, octave, articulations, hidden, offsets, shifts, ...rest } = n.marks
+    const { slurEnd, octave, bracket, articulations, hidden, offsets, shifts, ...rest } = n.marks
     if (octave) marks.octave ??= octave
+    if (bracket) marks.bracket ??= bracket
     if (first && !n.tiedFrom) {
       const had = new Map(Object.entries(marks))
       for (const [key, value] of Object.entries(rest)) {

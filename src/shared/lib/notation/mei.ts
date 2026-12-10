@@ -16,6 +16,7 @@ import {
   type Jump,
   type NoteLyrics,
   type NoteMarks,
+  type BracketLine,
   type OctaveLine,
   type Ornament,
   type TimeSignature,
@@ -355,8 +356,29 @@ interface Open {
     readonly ho?: number
     last: string
   }
+  bracket?: {
+    readonly id: string
+    readonly line: BracketLine
+    readonly measure: number
+    readonly vo?: number
+    readonly ho?: number
+    last: string
+  }
   gliss?: string
 }
+
+const BRACKET_FORMS: Readonly<Record<BracketLine, string>> = {
+  bracket: 'solid',
+  'bracket-dashed': 'dashed',
+  'bracket-dotted': 'dotted',
+}
+
+const bracketLine = (
+  staff: number,
+  xmlId: string,
+  { id, line, last, vo, ho }: Omit<NonNullable<Open['bracket']>, 'measure'>,
+) =>
+  `<bracketSpan xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} func="analytical" lform="${BRACKET_FORMS[line]}"/>`
 
 const octaveLine = (
   staff: number,
@@ -417,7 +439,7 @@ class Writer {
   private readonly tieSides = new Map<string, CurveSide>()
   private readonly open = new Map<StaffId, Open>()
   private readonly words = new Map<number, boolean>()
-  private readonly octaves = new Map<number, string[]>()
+  private readonly spans = new Map<number, string[]>()
   private readonly rehearsals: ReadonlyMap<number, string>
   private index = 0
   private stamp: (tick: number) => number = () => 1
@@ -513,14 +535,17 @@ class Writer {
     if (last.toCoda) controls.push(ending('toCoda', 'To Coda 𝄌'))
     if (last.jump) controls.push(ending('jump', JUMP_TEXT[last.jump]))
     if (index === this.score.measures.length - 1)
-      for (const [staff, open] of this.open) if (open.octave) this.closeOctave(staff, open)
+      for (const [staff, open] of this.open) {
+        if (open.octave) this.closeOctave(staff, open)
+        if (open.bracket) this.closeBracket(staff, open)
+      }
     return () =>
-      `<measure ${attrs.join(' ')}>${staves.join('')}${controls.join('')}${(this.octaves.get(index) ?? []).join('')}</measure>`
+      `<measure ${attrs.join(' ')}>${staves.join('')}${controls.join('')}${(this.spans.get(index) ?? []).join('')}</measure>`
   }
 
   private closeOctave(staff: StaffId, open: Open) {
     if (!open.octave) return
-    const lines = this.octaves.get(open.octave.measure) ?? []
+    const lines = this.spans.get(open.octave.measure) ?? []
     lines.push(
       octaveLine(
         this.number(staff),
@@ -528,8 +553,22 @@ class Writer {
         open.octave,
       ),
     )
-    this.octaves.set(open.octave.measure, lines)
+    this.spans.set(open.octave.measure, lines)
     open.octave = undefined
+  }
+
+  private closeBracket(staff: StaffId, open: Open) {
+    if (!open.bracket) return
+    const lines = this.spans.get(open.bracket.measure) ?? []
+    lines.push(
+      bracketLine(
+        this.number(staff),
+        markId(staff, tickOfId(open.bracket.id), 'bracket'),
+        open.bracket,
+      ),
+    )
+    this.spans.set(open.bracket.measure, lines)
+    open.bracket = undefined
   }
 
   private layer(
@@ -732,6 +771,7 @@ class Writer {
     }
     const above = staff !== 'bass'
     if (open.octave && marks?.octave !== open.octave.line) this.closeOctave(staff, open)
+    if (open.bracket && marks?.bracket !== open.bracket.line) this.closeBracket(staff, open)
     if (open.gliss) {
       controls.push(
         `<gliss xml:id="${markId(staff, tickOfId(open.gliss), 'glissando')}" staff="${n}" startid="#${open.gliss}" endid="#${id}"/>`,
@@ -749,6 +789,18 @@ class Writer {
           last: id,
           ...(marks.offsets?.octave ? { vo: marks.offsets.octave } : {}),
           ...(marks.shifts?.octave ? { ho: marks.shifts.octave } : {}),
+        }
+    }
+    if (marks?.bracket) {
+      if (open.bracket) open.bracket.last = id
+      else
+        open.bracket = {
+          id,
+          line: marks.bracket,
+          measure: this.index,
+          last: id,
+          ...(marks.offsets?.bracket ? { vo: marks.offsets.bracket } : {}),
+          ...(marks.shifts?.bracket ? { ho: marks.shifts.bracket } : {}),
         }
     }
     if (!marks) return

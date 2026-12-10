@@ -226,6 +226,9 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Brackets (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Bracket, Dashed bracket and
+  Dotted bracket after Slur, as Dorico's hooked lines; dragged, stretched and deleted as an octave line.
+
 - **Triple flat and Triple sharp (2026-12-10, owner: "such exuses are not correct"):** Pitch's accidentals reach
   three after Double sharp, as Dorico's and MuseScore's.
 

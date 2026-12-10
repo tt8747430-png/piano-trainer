@@ -30,6 +30,7 @@ const FIELDS = [
   'arpeggio',
   'glissando',
   'octave',
+  'bracket',
 ] as const satisfies readonly (keyof NoteMarks)[]
 type Field = (typeof FIELDS)[number]
 
@@ -83,14 +84,18 @@ function endAfter(
   return later[0] ?? null
 }
 
-function octaveRun(notes: readonly DraftNote[], tick: Tick): ReadonlySet<Tick> {
-  const line = notes.find((n) => n.startTick === tick)?.marks?.octave
+type SpanField = 'octave' | 'bracket'
+const spanFieldOf = (kind: string): SpanField | undefined =>
+  kind === 'octave' || kind === 'bracket' ? kind : undefined
+
+function spanRun(notes: readonly DraftNote[], tick: Tick, field: SpanField): ReadonlySet<Tick> {
+  const line = notes.find((n) => n.startTick === tick)?.marks?.[field]
   const ticks = [...new Set(notes.map((n) => n.startTick))]
     .filter((at) => at >= tick)
     .sort((a, b) => a - b)
   const run = new Set<Tick>()
   for (const at of ticks) {
-    if (!notes.some((n) => n.startTick === at && n.marks?.octave === line)) break
+    if (!notes.some((n) => n.startTick === at && n.marks?.[field] === line)) break
     run.add(at)
   }
   return run
@@ -162,7 +167,8 @@ export function unmark(draft: Draft, { layer, tick, kind }: MarkRef): Draft {
       }),
     )
   }
-  const run = kind === 'octave' ? octaveRun(notes, tick) : new Set([tick])
+  const span = spanFieldOf(kind)
+  const run = span ? spanRun(notes, tick, span) : new Set([tick])
   return withNotes(
     draft,
     layer,
@@ -234,11 +240,12 @@ function startsOf(notes: readonly DraftNote[], kind: string): Tick[] {
   if (kind === 'slur') return onsets.filter((at) => carries(at, (m) => Boolean(m.slurStart)))
   if (kind === 'hairpin')
     return onsets.filter((at) => carries(at, (m) => m.hairpin !== undefined && m.hairpin !== 'end'))
-  if (kind === 'octave')
+  const span = spanFieldOf(kind)
+  if (span)
     return onsets.filter(
       (at, i) =>
-        carries(at, (m) => m.octave !== undefined) &&
-        !octaveRun(notes, onsets[i - 1] ?? -1).has(at),
+        carries(at, (m) => m[span] !== undefined) &&
+        !spanRun(notes, onsets[i - 1] ?? -1, span).has(at),
     )
   if (articulation)
     return onsets.filter((at) =>
@@ -256,6 +263,7 @@ const NOTE_MARKS = [
   'slur',
   'hairpin',
   'octave',
+  'bracket',
   'dynamic',
   'expression',
   'tempo',
@@ -314,14 +322,15 @@ export function markStep(draft: Draft, ref: MarkRef, direction: -1 | 1): Tick | 
 
 export type MarkEnd = 'start' | 'end'
 
-const STRETCHED = new Set<string>(['slur', 'hairpin', 'octave'])
+const STRETCHED = new Set<string>(['slur', 'hairpin', 'octave', 'bracket'])
 
 export const stretches = (kind: string): boolean => STRETCHED.has(kind)
 
 function lineEnd(notes: readonly DraftNote[], { kind, tick }: MarkRef): Tick | null {
   if (kind === 'slur') return endAfter(notes, tick, (marks) => marks?.slurEnd === true)
   if (kind === 'hairpin') return endAfter(notes, tick, (marks) => marks?.hairpin === 'end')
-  return [...octaveRun(notes, tick)].at(-1) ?? null
+  const span = spanFieldOf(kind)
+  return span ? ([...spanRun(notes, tick, span)].at(-1) ?? null) : null
 }
 
 export const lineEndOf = (draft: Draft, ref: MarkRef): Tick | null =>
@@ -338,6 +347,8 @@ function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick)
       if (at === to) marks.hairpin = 'end'
     }
     if (kind === 'octave' && start?.octave && at >= from && at <= to) marks.octave = start.octave
+    if (kind === 'bracket' && start?.bracket && at >= from && at <= to)
+      marks.bracket = start.bracket
   }
 }
 
@@ -358,7 +369,7 @@ export function stretchMark(
   const draw = drawn(notes.find((n) => n.startTick === ref.tick)?.marks, ref.kind, from, until)
   const lifted = unmark(draft, ref)
   const touched = (at: Tick) =>
-    ref.kind === 'octave' ? at >= from && at <= until : at === from || at === until
+    spanFieldOf(ref.kind) ? at >= from && at <= until : at === from || at === until
   return {
     draft: withNotes(
       lifted,

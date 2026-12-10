@@ -81,6 +81,8 @@ export type Dynamic = (typeof DYNAMICS)[number]
 
 export const OCTAVE_LINES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 export type OctaveLine = (typeof OCTAVE_LINES)[number]
+export const BRACKET_LINES = ['bracket', 'bracket-dashed', 'bracket-dotted'] as const
+export type BracketLine = (typeof BRACKET_LINES)[number]
 
 export const HAIRPINS = ['cresc', 'dim', 'end'] as const
 export type Hairpin = (typeof HAIRPINS)[number]
@@ -301,6 +303,7 @@ export interface NoteMarks {
   readonly slurStart?: SlurStart
   readonly slurEnd?: true
   readonly octave?: OctaveLine
+  readonly bracket?: BracketLine
   readonly glissando?: true
   readonly twoNoteTremolo?: TremoloStrokes
   readonly dynamic?: Dynamic

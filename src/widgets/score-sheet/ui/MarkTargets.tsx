@@ -73,6 +73,7 @@ export function MarkTargets({
       case 'arpeggio':
       case 'glissando':
       case 'octave':
+      case 'bracket':
       case 'slur':
       case 'hairpin':
       case 'pedal':
