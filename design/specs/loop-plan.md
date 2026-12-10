@@ -70,8 +70,8 @@ what the owner sees, then housekeeping, then what waits on the owner.
 
 - [ ] [dorico] Handles on slurs and ties (start, end, two control points) and beams (two end heights), each a stored
       delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
-- [ ] [tests] Tests that failed before this session: Layout panel's preview figure (2), instruments' flute name and
-      choir (2), since the organ commit; to fix in their own item.
+- [ ] [tests] The Layout panel's preview tests (2) fail since before this session: no "The first page" figure, no A3
+      radio; to fix in their own item. (The instruments' two, from the organ commit, fixed.)
 - [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics

@@ -17,7 +17,7 @@ describe('the score’s instruments (round 28)', () => {
   it('knows a voice by its printed name in either language', () => {
     expect(voiceOf({ en: 'Tenor', ru: 'Тенор' })).toBe('tenor')
     expect(voiceOf('Сопрано')).toBe('soprano')
-    expect(voiceOf('Flute')).toBeUndefined()
+    expect(voiceOf('Kazoo')).toBeUndefined()
     expect(voiceOf(undefined)).toBeUndefined()
   })
 
@@ -44,7 +44,7 @@ describe('the score’s instruments (round 28)', () => {
     })
     expect(instrumentCount(choir, 'soprano')).toEqual({
       count: 1,
-      fewer: { type: 'removeStaff', place: 0 },
+      fewer: { type: 'removeStaff', place: 0, count: 1 },
       more: { type: 'addStaff', place: 1, name: { en: 'Soprano', ru: 'Сопрано' }, clef: 'treble' },
     })
     expect(instrumentCount(choir, 'tenor').more).toEqual({
@@ -55,7 +55,7 @@ describe('the score’s instruments (round 28)', () => {
     })
     expect(instrumentCount(choir, 'staff')).toEqual({
       count: 1,
-      fewer: { type: 'removeStaff', place: 2 },
+      fewer: { type: 'removeStaff', place: 2, count: 1 },
       more: { type: 'addStaff', place: 3 },
     })
   })
