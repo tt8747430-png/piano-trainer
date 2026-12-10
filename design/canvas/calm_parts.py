@@ -150,7 +150,7 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True, arc=F
                     su = st < 4; y1 = (y - 3.5 * sp - 5 * s) if su else (y - 7 * s); y2 = (y + 7 * s) if su else (y + 3.5 * sp + 5 * s)
                     out.append(f'<rect x="{ex - 10 * s:.1f}" y="{y1:.1f}" width="{21 * s:.1f}" height="{y2 - y1:.1f}" rx="{6 * s:.1f}" fill="{ACCENT}" opacity=".55"></rect>')
                     if arc:
-                        k = 1 if su else -1; ay = y + k * 5 * s
+                        ay = y
                         out.append(f'<g data-tip="Drag to a note: tie or slur" style="cursor: crosshair"><circle cx="{ex + 14 * s:.1f}" cy="{ay:.1f}" r="{3.25 * s:.2f}" fill="#FEFDFB" stroke="{ACCENT}" stroke-width="1.5"></circle><circle cx="{ex + 14 * s:.1f}" cy="{ay:.1f}" r="{11 * s:.1f}" fill="transparent"></circle></g>')
                 ledgers(ex, st, mbase)
                 head(ex, y, d >= 2, col)

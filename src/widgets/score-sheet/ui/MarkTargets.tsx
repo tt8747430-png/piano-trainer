@@ -17,6 +17,7 @@ import { spaceOf, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
 import type { EditPrinted } from '../model/printed'
 import type { SheetLineBars } from '../model/line-music'
+import { HairpinGrip, type Wedge } from './HairpinGrip'
 import { around, reaching, ScoreTarget } from './ScoreTarget'
 import { useTouchTarget } from './use-touch-target'
 
@@ -35,7 +36,7 @@ export interface SheetMarks {
 const REACH = 6
 const SLIP = 8
 const GRIP = 44
-const KNOB = 10
+const KNOB = 8
 
 const curved = (kind: string) => kind.startsWith('tie') || kind === 'slur'
 
@@ -52,12 +53,14 @@ export function MarkTargets({
   marks,
   edit,
   onField,
+  onWedge,
 }: {
   edit: EditPrinted
   layout: ScoreLayout
   line: SheetLineBars
   marks: SheetMarks
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
+  onWedge?: ((layer: NoteLayer, from: Tick, to: Tick, wedge: Wedge) => void) | undefined
 }) {
   const { t } = useTranslation('editor')
   const least = useTouchTarget()
@@ -286,7 +289,7 @@ export function MarkTargets({
                 data-slot="mark-end"
                 onPointerDown={grab(mark, end)}
                 onClick={(event) => event.stopPropagation()}
-                className="absolute z-40 grid cursor-ew-resize touch-none place-items-center"
+                className="group/end absolute z-40 grid cursor-ew-resize touch-none place-items-center"
                 style={{
                   left: edgeOf(mark, end) - GRIP / 2,
                   top: (mark.ends?.[end] ?? (mark.top + mark.bottom) / 2) - GRIP / 2,
@@ -296,7 +299,7 @@ export function MarkTargets({
               >
                 <span
                   aria-hidden
-                  className="rounded-pill bg-ring ring-2 ring-background"
+                  className="rounded-pill border-[1.5px] border-ring bg-background group-active/end:bg-ring"
                   style={{ width: KNOB, height: KNOB }}
                 />
               </span>
@@ -323,7 +326,7 @@ export function MarkTargets({
         >
           <span
             aria-hidden
-            className="rounded-pill bg-ring ring-2 ring-background"
+            className="rounded-pill border-[1.5px] border-ring bg-background group-active/end:bg-ring"
             style={{ width: KNOB, height: KNOB }}
           />
         </span>
@@ -333,6 +336,9 @@ export function MarkTargets({
         {mark.kind === 'tempo' ? edit({ kind: 'tempoChange' }, target) : target}
         {grips}
         {arch}
+        {chosen && marks.chosen.length === 1 && mark.kind === 'dynamic' && onWedge ? (
+          <HairpinGrip layout={layout} line={line} dynamic={mark} onWedge={onWedge} />
+        ) : null}
       </Fragment>
     )
   })

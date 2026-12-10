@@ -255,8 +255,8 @@ The owner's pen-and-paper ask ("drag the slur onto another notes to connect them
 dont very like how it look it is also very misleading": a drawn arc beside the note read as a printed slur. No editor
 draws a mark-shaped grip (MuseScore, Dorico, Flat, Sibelius create from a selection by key or button, then edit by
 plain handles). So the chosen note carries one handle, the same as a chosen slur's ends: a hollow ring, 8 across,
-1.5 in the selection's ink on the paper, at its head's right (below a stem-up note, above a stem-down one), filled
-while dragged or focused, 44 to touch, titled "Drag to a note: tie or slur". Dragged, a thin pen line follows the
+1.5 in the selection's ink on the paper, level with its lowest head at its right (clear of the dynamics under the
+staff; hidden while a mark is chosen), filled while dragged, 32 to touch, titled "Drag to a note: tie or slur". Dragged, a thin pen line follows the
 pointer; dropped within 14 of a notehead on the same staff, it ties (next note, same pitch) or slurs the notes between
 (`tie`, `line: 'slur'`), one Undo; elsewhere, nothing. Shift+S still slurs the chosen notes.
 
@@ -274,7 +274,7 @@ The owner: "i dont like this crescendo or diminuendo how it is done because it i
 grips under a chosen note read as printed hairpins or accents, and are removed. A hairpin is made as the reference
 editors make it: from chosen notes by Shift+, (crescendo) or Shift+. (diminuendo), or the palette's Crescendo and
 Diminuendo; and, as MuseScore's only drag that creates one, out of a chosen dynamic: its ring handle at the
-dynamic's right, dragged to a later note of the staff, draws a hairpin to it: a crescendo, or a diminuendo with Shift held, one Undo. A chosen slur or hairpin is drawn whole in the
+dynamic's right, on the hairpin's line (`HairpinGrip`), dragged to a later note of the staff, draws a hairpin to it: a crescendo, or a diminuendo with Shift held, one Undo. A chosen slur or hairpin is drawn whole in the
 selection's ink with a hollow ring handle at each end (the slur's tips, the hairpin's start and end), the one held
 filled (Dorico's Write mode); curve handles stay out (engraving detail).
 

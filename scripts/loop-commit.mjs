@@ -61,7 +61,8 @@ const trailer = git('log', '-1', '--format=%B')
   .join('\n')
 const message = [subject, body, trailer].filter(Boolean).join('\n\n')
 
-git('add', '--', ...staged)
+const known = staged.filter((file) => existsSync(file) || git('ls-files', '--', file) !== '')
+if (known.length) git('add', '-A', '--', ...known)
 git('commit', '-q', '-m', message)
 let hash = git('rev-parse', '--short=9', 'HEAD')
 
@@ -69,7 +70,7 @@ const ledgerPath = 'design/canvas/CHANGES.md'
 const ledger = readFileSync(ledgerPath, 'utf8')
 if (ledger.includes('· HASH ·')) {
   writeFileSync(ledgerPath, ledger.replace('· HASH ·', `· ${hash} ·`))
-  git('add', '--', ledgerPath)
+  git('add', '-A', '--', ledgerPath)
   git('commit', '-q', '-m', [`Ledger: ${hash}`, trailer].filter(Boolean).join('\n\n'))
 }
 

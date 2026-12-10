@@ -7,8 +7,10 @@ import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
 import type { SheetLineBars } from '../model/line-music'
 
-const REACH = 22
+const REACH = 10
 const LIFT = 6
+const RING = 4
+const TOUCH = 32
 const CATCH = 14
 
 export function ArcGrip({
@@ -35,7 +37,7 @@ export function ArcGrip({
   const up = column.tip ? column.tip.y < low.top : column.top < low.top - 1
   const side = up ? 1 : -1
   const start = { x: low.right + 2, y: (up ? low.bottom : low.top) + side * 2 }
-  const end = { x: start.x + REACH, y: start.y }
+  const end = { x: low.right + REACH, y: (low.top + low.bottom) / 2 }
   const grab = (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
@@ -74,8 +76,7 @@ export function ArcGrip({
       },
     )
   }
-  const drawn = pen ?? end
-  const bend = (drawn.x - start.x) / 4
+  const bend = pen ? (pen.x - start.x) / 4 : 0
   return (
     <>
       <svg
@@ -84,14 +85,23 @@ export function ArcGrip({
         width="100%"
         height="100%"
       >
-        <path
-          d={`M${start.x} ${start.y} Q${(start.x + drawn.x) / 2} ${(start.y + drawn.y) / 2 + side * (LIFT + Math.abs(bend) / 2)} ${drawn.x} ${drawn.y}`}
-          fill="none"
+        {pen ? (
+          <path
+            d={`M${start.x} ${start.y} Q${(start.x + pen.x) / 2} ${(start.y + pen.y) / 2 + side * (LIFT + Math.abs(bend) / 2)} ${pen.x} ${pen.y}`}
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={1.5}
+            strokeLinecap="round"
+          />
+        ) : null}
+        <circle
+          cx={(pen ?? end).x}
+          cy={(pen ?? end).y}
+          r={RING}
+          className={pen ? 'fill-ring' : 'fill-background'}
           stroke="currentColor"
-          strokeWidth={2.2}
-          strokeLinecap="round"
+          strokeWidth={1.5}
         />
-        <circle cx={drawn.x} cy={drawn.y} r={3} fill="currentColor" />
       </svg>
       <span
         role="presentation"
@@ -99,7 +109,7 @@ export function ArcGrip({
         data-slot="arc-grip"
         onPointerDown={grab}
         className="absolute z-40 cursor-crosshair touch-none rounded-full"
-        style={{ left: end.x - 10, top: end.y - 10, width: 20, height: 20 }}
+        style={{ left: end.x - TOUCH / 2, top: end.y - TOUCH / 2, width: TOUCH, height: TOUCH }}
       />
     </>
   )

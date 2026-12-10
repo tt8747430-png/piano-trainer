@@ -65,7 +65,6 @@ import { AlongTargets } from './AlongTargets'
 import { ChordBoxes } from './ChordBoxes'
 import { StemTips } from './StemTips'
 import { ArcGrip } from './ArcGrip'
-import { WedgeGrips } from './WedgeGrips'
 import { LineLabels } from './LineLabels'
 import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
@@ -938,7 +937,14 @@ export function LineOverlay({
         />
       ) : null}
       {marks ? (
-        <MarkTargets layout={layout} line={line} marks={marks} edit={edit} onField={onField} />
+        <MarkTargets
+          layout={layout}
+          line={line}
+          marks={marks}
+          edit={edit}
+          onField={onField}
+          onWedge={onWedge}
+        />
       ) : null}
       {onBeam && onStem ? (
         <StemTips
@@ -949,17 +955,8 @@ export function LineOverlay({
           onStemLength={onStemLength}
         />
       ) : null}
-      {onArc && caret !== null && caretStaff && caretOnNote ? (
+      {onArc && caret !== null && caretStaff && caretOnNote && !marks?.chosen.length ? (
         <ArcGrip layout={layout} line={line} caret={caret} staff={caretStaff.staff} onArc={onArc} />
-      ) : null}
-      {onWedge && caret !== null && caretStaff && caretOnNote ? (
-        <WedgeGrips
-          layout={layout}
-          line={line}
-          caret={caret}
-          staff={caretStaff.staff}
-          onWedge={onWedge}
-        />
       ) : null}
       {layout.measures.map((measure, index) => {
         const placed = line.bars[index]
