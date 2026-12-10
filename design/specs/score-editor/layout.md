@@ -314,3 +314,7 @@ drawn on screen, so Verovio's `topMarginHarm` is left as it is.
 
 Hairpins are drawn with Dorico's pen, 1/6 of a space (`hairpinPenWidth`, `options/ENGRAVING_OPTIONS.md`); their
 open end stays Verovio's 1.5 spaces, Dorico's `maximumHairpinOpenEndAperture` (2026-12-11).
+
+Space between systems starts at Dorico's ideal 10 spaces (`ENGINE_ALGORITHMS.md` §3.1, `interSystemGap`), between
+staves at its 6, as before (2026-12-11). A full page is still justified from 60%, so the 10 shows on a part-filled
+last page; a song with its own value keeps it.

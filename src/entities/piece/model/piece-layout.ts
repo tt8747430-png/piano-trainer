@@ -98,7 +98,7 @@ export type MusicFont = (typeof MUSIC_FONTS)[number]
 export const STAFF_MM: Range = { min: 5, max: 9, step: 0.1, standard: 7 }
 export const MARGIN_CM: Range = { min: 0, max: 5, step: 0.1, standard: 1.5 }
 export const STAFF_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 6 }
-export const SYSTEM_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 6 }
+export const SYSTEM_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 10 }
 export const NOTE_SPACING: Range = { min: 0, max: 100, step: 5, standard: 50 }
 export const BARS_PER_LINE = { min: 1, max: 8 } as const
 
