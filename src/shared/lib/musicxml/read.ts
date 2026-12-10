@@ -19,6 +19,7 @@ import {
   meterOf,
   numeralText,
   parseNumeral,
+  readNashville,
   pedalLine,
   SWING_MARKS,
   type Notehead,
@@ -912,6 +913,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const jump = JUMP_BY_WORDS.get(words)
           const swing = SWING_BY_TEXT.get(written)
           const numeral = parseNumeral(written)
+          const nashville = readNashville(written)
           if (expression) read.mark({ expression, ...unseen('expression') })
           else if (jump) read.bar({ jump })
           else if (words === 'fine') read.bar({ fine: true })
@@ -919,6 +921,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           else if (namesTempo) break
           else if (swing) read.mark({ swing, ...unseen('swing') })
           else if (numeral) read.mark({ numeral: numeralText(numeral), ...unseen('numeral') })
+          else if (nashville) read.mark({ nashville, ...unseen('nashville') })
           else
             read.mark({
               text: written,

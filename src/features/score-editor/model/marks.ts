@@ -1,5 +1,6 @@
 import {
   numeralOf,
+  nashvilleOf,
   numeralText,
   type Articulation,
   type Dynamic,
@@ -204,11 +205,15 @@ function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal:
   return { ...draft, pedal: pedalLine(there ? kept : [...kept, ...placed]) }
 }
 
-type Words = Pick<NoteMarks, 'tempo' | 'tempoWord' | 'numeral' | 'text' | 'textBox' | 'figures'>
+type Words = Pick<
+  NoteMarks,
+  'tempo' | 'tempoWord' | 'numeral' | 'nashville' | 'text' | 'textBox' | 'figures'
+>
 const WORD_FIELDS = [
   'tempo',
   'tempoWord',
   'numeral',
+  'nashville',
   'text',
   'textBox',
   'figures',
@@ -280,4 +285,12 @@ export const toggleNumeral = (draft: Draft, layer: NoteLayer, span: Where) =>
     const chord = chordAt(draft, tick)
     const numeral = chord ? numeralOf(chord, keyAt(draft, tick)) : null
     return numeral ? { numeral: numeralText(numeral) } : {}
+  })
+
+export const toggleNashville = (draft: Draft, layer: NoteLayer, span: Where) =>
+  wordsOnFirst(draft, layer, span, (now, tick) => {
+    if (now?.nashville) return { nashville: undefined }
+    const chord = chordAt(draft, tick)
+    const nashville = chord ? nashvilleOf(chord, keyAt(draft, tick)) : null
+    return nashville ? { nashville } : {}
   })

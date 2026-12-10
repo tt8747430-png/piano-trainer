@@ -379,6 +379,7 @@ export const editor = {
     swingSixteenths: 'Swing sixteenths',
     straight: 'Straight eighths',
     numeral: 'Roman numeral',
+    nashville: 'Nashville number',
   },
   lyrics: {
     label: 'Lyrics',
@@ -985,6 +986,7 @@ export const editor = {
       swing: 'Swing',
       tempo: 'Tempo',
       numeral: 'Roman numeral',
+      nashville: 'Nashville number',
       text: 'Text',
       figures: 'Figured bass',
       ornament: 'Ornament',

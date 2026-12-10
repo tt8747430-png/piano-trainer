@@ -226,6 +226,8 @@ export {
   numeralChord,
   numeralGrows,
   numeralOf,
+  nashvilleOf,
+  readNashville,
   numeralsLine,
   numeralsParam,
   numeralText,

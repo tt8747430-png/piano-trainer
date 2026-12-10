@@ -957,6 +957,14 @@ class PartWriter {
           staffXml(number),
         ),
       )
+    if (marks.nashville)
+      out.push(
+        direction(
+          'below',
+          tag('words', shown('nashville'), escapeText(marks.nashville)),
+          staffXml(number),
+        ),
+      )
     if (marks.expression)
       out.push(
         direction(

@@ -125,6 +125,7 @@ export type EditorAction =
   | { readonly type: 'dot'; readonly dots?: Dots }
   | { readonly type: 'tuplet'; readonly num: TupletCount }
   | { readonly type: 'numeral' }
+  | { readonly type: 'nashville' }
   | {
       readonly type: 'tempoChange'
       readonly tempo: number | null

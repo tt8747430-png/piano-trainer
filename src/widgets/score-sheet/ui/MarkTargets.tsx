@@ -73,6 +73,7 @@ export function MarkTargets({
       case 'swing':
       case 'tempo':
       case 'numeral':
+      case 'nashville':
       case 'text':
       case 'figures':
       case 'ornament':

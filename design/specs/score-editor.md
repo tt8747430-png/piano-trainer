@@ -1232,6 +1232,10 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Nashville number (built 2026-12-10)
+
+MuseScore's Add › Text › Nashville number. Text's key after Roman numeral writes the chord symbol over the chosen note as its degree in the key, under the staff as the Roman numeral prints: the degree's digit with ♭ or ♯ when it leaves the key, the chord symbol's own suffix, and a slash chord's bass as its degree (G/B in G is 1/3, Em7 is 6m7). Pressed again it goes. Moved, hidden and deleted as every mark; saved as `nn:`; MusicXML words under the staff both ways, read back only when the words parse as a degree and a chord suffix. Board: the tile after Roman numeral.
+
 #### Remove system breaks (built 2026-12-10)
 
 MuseScore's Tools › Add/remove system breaks › Remove current system breaks. Bars' key after System break takes every system break out of the chosen bars, or out of the whole song when nothing is chosen, as MuseScore applies it to the selection or the score; a section's own new line stays, being the section's. Greyed with "No system breaks here." when there are none. MuseScore's "Break every n bars" is Layout › Bars per system; its "Lock layout" needs the engraved lines, which the draft does not hold, so it is drawn by pressing System break where a line should start. Board: the tile after System break, the return arrow struck through.

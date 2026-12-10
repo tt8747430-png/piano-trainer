@@ -386,6 +386,7 @@ export interface NoteMarks {
   readonly tempoWord?: TempoWord
   readonly swing?: SwingMark
   readonly numeral?: string
+  readonly nashville?: string
   readonly figures?: string
   readonly text?: string
   readonly textBox?: true

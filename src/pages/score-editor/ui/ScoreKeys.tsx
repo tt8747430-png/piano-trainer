@@ -127,6 +127,21 @@ function NumeralKey() {
   )
 }
 
+function NashvilleKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  return (
+    <PaletteKey
+      label={t('words.nashville')}
+      onClick={() => actions.dispatch({ type: 'nashville' })}
+    >
+      <span aria-hidden className={SERIF_SIGN}>
+        4
+      </span>
+    </PaletteKey>
+  )
+}
+
 function RenameChordKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -260,6 +275,7 @@ export function TextKeys() {
       <RenameChordKey />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
         <NumeralKey />
+        <NashvilleKey />
       </KeysWait>
       <FieldKey field="text" />
       <TextBoxKey />

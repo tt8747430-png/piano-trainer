@@ -43,6 +43,7 @@ import {
   setText,
   toggleTextBox,
   toggleNumeral,
+  toggleNashville,
 } from './marks'
 import {
   copyMark,
@@ -938,6 +939,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       })
     }
     case 'numeral':
+    case 'nashville':
     case 'tempoChange':
     case 'figures':
     case 'text': {
@@ -946,11 +948,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       const next =
         action.type === 'numeral'
           ? toggleNumeral(draft, layer, span)
-          : action.type === 'tempoChange'
-            ? setTempoChange(draft, layer, span, action.tempo, action.word)
-            : action.type === 'figures'
-              ? setFigures(draft, layer, span, action.text)
-              : setText(draft, layer, span, action.text)
+          : action.type === 'nashville'
+            ? toggleNashville(draft, layer, span)
+            : action.type === 'tempoChange'
+              ? setTempoChange(draft, layer, span, action.tempo, action.word)
+              : action.type === 'figures'
+                ? setFigures(draft, layer, span, action.text)
+                : setText(draft, layer, span, action.text)
       return commit(state, next, { struck: null, selection: state.selection })
     }
     case 'line': {

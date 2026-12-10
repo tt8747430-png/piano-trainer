@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Nashville number (the loop, 2026-12-10, MuseScore's Add › Text):** Text's key after Roman numeral prints the
+  chord as its degree in the key under the staff (4, 6m7, 1/3).
 - **Remove system breaks (the loop, 2026-12-10, MuseScore's Tools):** Bars' key after System break clears the
   breaks in the chosen bars, or the whole song when nothing is chosen.
 - **Suppress courtesy accidental (the loop, 2026-12-10, Sibelius's keypad .):** Pitch's toggle after Remove

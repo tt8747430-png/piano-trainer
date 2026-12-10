@@ -13,6 +13,7 @@ import {
   type Ornament,
   numeralText,
   parseNumeral,
+  readNashville,
   NOTEHEADS,
   type SwingMark,
   TREMOLO_STROKES,
@@ -140,6 +141,7 @@ const TWO_NOTE_TREMOLO = /^ftrem([1-3])$/
 const TEMPO = 'tempo:'
 const TEMPO_WORD = 'tw:'
 const NUMERAL = 'rn:'
+const NASHVILLE = 'nn:'
 const TEXT = 'txt:'
 const FIGURES = 'fb:'
 const HEAD = 'head:'
@@ -268,6 +270,9 @@ export function readMarks(text: string): NoteMarks | null {
     } else if (word.startsWith(TEMPO_WORD)) {
       const said = TEMPO_WORDS.find((each) => each === word.slice(TEMPO_WORD.length))
       read = said !== undefined && once('tempoWord', said)
+    } else if (word.startsWith(NASHVILLE)) {
+      const nashville = readNashville(word.slice(NASHVILLE.length))
+      read = nashville !== null && once('nashville', nashville)
     } else if (word.startsWith(NUMERAL)) {
       const numeral = readNumeral(word.slice(NUMERAL.length))
       read = numeral !== null && once('numeral', numeral)
@@ -377,6 +382,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.tempoWord && `${TEMPO_WORD}${marks.tempoWord}`,
     marks.swing && SWING_WORDS[marks.swing],
     marks.numeral && `${NUMERAL}${marks.numeral}`,
+    marks.nashville && `${NASHVILLE}${marks.nashville}`,
     marks.text && `${TEXT}${encodeURIComponent(marks.text)}`,
     marks.textBox && 'boxed',
     marks.figures && `${FIGURES}${encodeURIComponent(marks.figures)}`,

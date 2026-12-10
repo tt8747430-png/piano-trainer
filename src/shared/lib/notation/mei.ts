@@ -964,6 +964,10 @@ class Writer {
       controls.push(
         `<harm ${own('numeral')} staff="${n}" ${ref} place="below">${escape(marks.numeral)}</harm>`,
       )
+    if (marks.nashville)
+      controls.push(
+        `<harm ${own('nashville')} staff="${n}" ${ref} place="below">${escape(marks.nashville)}</harm>`,
+      )
     if (marks.figures)
       controls.push(
         `<harm ${own('figures')} staff="${this.staves.length}" ${ref} place="below"><fb>${figuresOf(

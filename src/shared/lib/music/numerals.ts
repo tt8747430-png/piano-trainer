@@ -285,3 +285,31 @@ export function numeralOf(chord: Chord, key: Key): Numeral | null {
   const shift = distance === 0 ? 0 : distance === 1 ? 1 : distance === 11 ? -1 : null
   return shift === null ? null : { degree, shift, quality: chord.quality, ...over }
 }
+
+function degreeIn(note: SpelledNote, key: Key): string | null {
+  const degree = (letterIndex(note.letter) - letterIndex(key.tonic.letter) + 7) % 7
+  const tone = spellScale(key.tonic, keyScale(key))[degree]
+  if (!tone) return null
+  const distance = pitchClass(pitchClassOf(note) - tone.pitchClass)
+  const sign = distance === 0 ? '' : distance === 1 ? '♯' : distance === 11 ? '♭' : null
+  return sign === null ? null : `${sign}${degree + 1}`
+}
+
+export function nashvilleOf(chord: Chord, key: Key): string | null {
+  const root = degreeIn(chord.root, key)
+  const bass = chord.bass ? degreeIn(chord.bass, key) : ''
+  return root === null || bass === null
+    ? null
+    : `${root}${qualitySuffix(chord.quality)}${bass ? `/${bass}` : ''}`
+}
+
+const NASHVILLE = /^([♭♯b#]?)([1-7])([^/\s]*)(?:\/([♭♯b#]?)([1-7]))?$/
+
+export function readNashville(text: string): string | null {
+  const read = NASHVILLE.exec(text.trim())
+  if (!read) return null
+  const [, sign = '', degree = '', tail = '', bassSign = '', bass] = read
+  if (tail !== '' && readQualitySuffix(tail) === null) return null
+  const signOf = (each: string) => (each === 'b' ? '♭' : each === '#' ? '♯' : each)
+  return `${signOf(sign)}${degree}${tail}${bass ? `/${signOf(bassSign)}${bass}` : ''}`
+}

@@ -385,6 +385,7 @@ export const editor: LocaleResources['editor'] = {
     swingSixteenths: 'Свинг шестнадцатыми',
     straight: 'Ровные восьмые',
     numeral: 'Римская цифра',
+    nashville: 'Нэшвиллская цифра',
   },
   lyrics: {
     label: 'Текст',
@@ -999,6 +1000,7 @@ export const editor: LocaleResources['editor'] = {
       swing: 'Свинг',
       tempo: 'Темп',
       numeral: 'Римская цифра',
+      nashville: 'Нэшвиллская цифра',
       text: 'Текст',
       figures: 'Цифрованный бас',
       ornament: 'Мелизм',

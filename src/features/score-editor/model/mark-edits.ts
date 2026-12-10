@@ -25,6 +25,7 @@ const FIELDS = [
   'swing',
   'tempo',
   'numeral',
+  'nashville',
   'text',
   'figures',
   'ornament',
@@ -44,6 +45,7 @@ const MOVABLE = new Set<string>([
   'swing',
   'tempo',
   'numeral',
+  'nashville',
   'text',
   'figures',
   'ornament',
@@ -274,6 +276,7 @@ const NOTE_MARKS = [
   'tempo',
   'swing',
   'numeral',
+  'nashville',
   'text',
 ] as const
 

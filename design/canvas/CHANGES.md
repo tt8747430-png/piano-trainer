@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · NASH · Text gains Nashville number after Roman numeral, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 00a76ac3f · NOBRK · Bars gains Remove system breaks after System break, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · dad5ea802 · NOCAUT · Pitch gains Suppress courtesy accidental after Remove accidentals, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · c6da56967 · NOACC · Pitch gains Remove accidentals after Courtesy accidental, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
