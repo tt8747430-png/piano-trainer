@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · DORTEXT · Layout › Text styles as Dorico's paragraph styles: page and music groups, each style with its parent, font, size in points or to the staff, style, alignment and border; the section label's reach kept at 40 on a smaller page · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop, PlayerApp
+- 2026-12-10 · dbb2c7387 · DORTEXT · Layout › Text styles as Dorico's paragraph styles: page and music groups, each style with its parent, font, size in points or to the staff, style, alignment and border; the section label's reach kept at 40 on a smaller page · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop, PlayerApp
 
 ## Changes
 
