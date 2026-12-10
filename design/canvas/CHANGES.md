@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · RMTIME · The note's right-click menu gains Remove selected range (⌘⌦) before Delete, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 445a36971 · RMTIME · The note's right-click menu gains Remove selected range (⌘⌦) before Delete, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 5d8a19dcb · PALLEVEL · The palette's sections drawn with every key the app has: Tuplets, Acciaccatura, the pitch steps, arpeggios, Lower mordent, Inverted turn, the sf family, three pedal marks, tempo changes, endings 2–4, the jumps, barlines in Barlines and repeats, 28 technique words · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 86a4941a6 · CAESURAS · Articulations gain Portato after Tenuto, and Breath mark, Caesura, Thick, Short, Curved and Single-stroke caesura after Fall, as the app and Dorico's Holds and Pauses · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 06553e22c · PASTESP · The right-click menus gain Paste half duration, Paste double duration and Swap with clipboard after Paste, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
