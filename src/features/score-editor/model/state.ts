@@ -39,6 +39,7 @@ import type { TransposeApplies } from './settings'
 import type { TupletCount } from '@/shared/lib/notation'
 import type { ChosenValue, Dots } from './values'
 import type { TimeChoice } from './meters'
+import { DEFAULT_GRID } from './grid'
 
 export interface Snapshot {
   readonly draft: Draft
@@ -90,6 +91,7 @@ export interface GrowingLine {
 
 export interface EditorState extends Snapshot {
   readonly value: ChosenValue
+  readonly grid: Tick
   readonly mode: EditMode
   readonly voice: Voice
   readonly struck: Struck | null
@@ -222,6 +224,8 @@ export type EditorAction =
       readonly joins?: boolean
     }
   | { readonly type: 'markStep'; readonly direction: -1 | 1 }
+  | { readonly type: 'grid'; readonly direction: -1 | 1 }
+  | { readonly type: 'setGrid'; readonly grid: Tick }
   | { readonly type: 'flip' }
   | { readonly type: 'stem'; readonly side: StemSide }
   | { readonly type: 'stemLength'; readonly by: number; readonly joins?: boolean }
@@ -369,6 +373,7 @@ export const initialEditor = (draft: Draft, mode: EditMode = 'replace'): EditorS
   caret: 0,
   layer: topStaff(draft),
   value: { value: 4, dots: 0 },
+  grid: DEFAULT_GRID,
   mode,
   voice: 1,
   selection: null,

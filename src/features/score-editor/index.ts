@@ -37,6 +37,7 @@ export {
   type NoteLayer,
 } from './model/draft'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
+export { GRID_STEPS, GRID_VALUES } from './model/grid'
 export { chosenBars, linesScope, MOST_BARS } from './model/form-edits'
 export {
   barLength,

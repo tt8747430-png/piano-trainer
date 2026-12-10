@@ -135,6 +135,8 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [dorico] The ⌥-arrow rhythmic grid (⌥[ ⌥], default an eighth), the caret on the same grid
+      (`dorico/score-editing/DRAG_INTERACTIONS.md`, `NOTE_INPUT.md`).
 - [x] [rotate] Rotate Left · Rotate Right in the right-click menu's Transformations (board 9cd3b2c39; the app, this commit).
 
 - [x] [status] Dorico's status bar on the laptop (`APP_FLOW.md` status bar: view type, zoom, selection info): the board, then the app (the caret line, Page · Panorama and the zoom moved down from the toolbar). Done (board c2f1c1cde; the app, this commit).

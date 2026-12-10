@@ -1292,4 +1292,9 @@ export const editor: LocaleResources['editor'] = {
     save: 'Сохранить',
     file: 'комментарии',
   },
+  grid: {
+    label: 'Ритмическая сетка: {{value}}',
+    title: 'Ритмическая сетка',
+    short: 'Сетка: {{value}}',
+  },
 }

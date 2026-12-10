@@ -11,6 +11,7 @@ import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { scaleNotes } from './scale'
 import { chordSpan, explodeNotes, implodeNotes } from './explode'
+import { isGridStep, movedByGrid, nextGrid } from './grid'
 import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
@@ -125,7 +126,7 @@ import {
 } from './staves'
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
-import { nextMode, type EditorAction, type EditorState } from './state'
+import { nextMode, type EditorAction, type EditorState, type TickSpan } from './state'
 import {
   beamNotes,
   flagNotes,
@@ -281,7 +282,7 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
   )
     return reduceChosen({ ...state, moreMarks: [] }, action)
   if (!mark)
-    return action.type === 'moveMark' || action.type === 'stretchMark' || action.type === 'markStep'
+    return action.type === 'moveMark' || action.type === 'stretchMark'
       ? state
       : noted(state, action)
   switch (action.type) {
@@ -1095,6 +1096,31 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return clipEdited(state, action.edit)
     case 'repeat':
       return repeated(state)
+    case 'grid':
+      return { ...state, grid: nextGrid(state.grid, action.direction) }
+    case 'setGrid':
+      return isGridStep(action.grid) ? { ...state, grid: action.grid } : state
+    case 'markStep': {
+      if (layer === 'chords') return state
+      const chosen = chosenNotes(state)
+      if (chosen.length === 0) return state
+      const from = Math.min(...chosen.map((n) => n.startTick))
+      const to = Math.max(...chosen.map((n) => n.startTick + n.durationTicks))
+      const by = state.grid * action.direction
+      const moved = movedByGrid(draft, layer, { from, to }, by)
+      if (!moved) return state
+      const shift = (span: TickSpan): TickSpan => ({ from: span.from + by, to: span.to + by })
+      return commit(state, moved, {
+        caret: caret + by,
+        selection: state.selection
+          ? {
+              ...state.selection,
+              anchor: shift(state.selection.anchor),
+              head: shift(state.selection.head),
+            }
+          : null,
+      })
+    }
     case 'swap': {
       if (layer === 'chords') return state
       const swap = swapped(draft, layer, caret, action.direction)
@@ -1174,7 +1200,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return undone(state, action.type)
     case 'chooseMark':
     case 'moveMark':
-    case 'markStep':
     case 'stretchMark':
       return state
   }

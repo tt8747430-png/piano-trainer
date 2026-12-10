@@ -219,6 +219,10 @@ export function shortcutOf(press: KeyPress, layer: Layer): EditorShortcut | null
       return { type: press.shiftKey ? 'selectMore' : 'selectAll' }
     if (press.code === 'KeyG' && !press.shiftKey && !press.altKey) return { type: 'goTo' }
   }
+  if (press.altKey && !mod && !press.shiftKey) {
+    if (press.code === 'BracketLeft') return { type: 'grid', direction: -1 }
+    if (press.code === 'BracketRight') return { type: 'grid', direction: 1 }
+  }
   const keypad = !mod && !press.altKey && !press.shiftKey ? KEYPAD[press.code] : undefined
   if (keypad) return keypad
   const tool = toolOf(press)

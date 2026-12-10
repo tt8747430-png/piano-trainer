@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [palette] Comments: function symbols
-- Reached: built and checked at 1710 and 402; next: commit, then conductor symbols
+- Item: [dorico] The ⌥-arrow rhythmic grid
+- Reached: grid built and checked at 1710; next: Tab through items at one position
 
 ## The owner's asks, verbatim (open)
 
@@ -53,8 +53,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-- [ ] [dorico] The ⌥-arrow rhythmic grid (⌥[ ⌥], default an eighth), the caret on the same grid
-      (`dorico/score-editing/DRAG_INTERACTIONS.md`, `NOTE_INPUT.md`).
 - [ ] [dorico] Tab cycles the items at one rhythmic position (Write) and one item's handles (Engrave) (`SELECTION.md`).
 - [ ] [dorico] Handles on slurs and ties (start, end, two control points) and beams (two end heights), each a stored
       delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.

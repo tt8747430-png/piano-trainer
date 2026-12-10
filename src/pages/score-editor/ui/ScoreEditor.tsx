@@ -36,6 +36,7 @@ import { CaretLine } from './CaretLine'
 import { CommentDialog } from './CommentKeys'
 import { useCommentShortcuts } from '../model/use-comments'
 import { CreditsForm } from './CreditsForm'
+import { GridMenu } from './GridMenu'
 import { EditorBand } from './EditorBand'
 import { EditorRail, PANEL_WIDTH } from './EditorRail'
 import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
@@ -245,6 +246,7 @@ function EditorScreen({
                 className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 shadow-[inset_0_1px_0_var(--color-border)]"
               >
                 <div className="min-w-0 flex-1">{idle ? <CaretLine shown /> : null}</div>
+                <GridMenu />
                 <SheetLayoutTools />
                 {zoom ? <ZoomKeys zoom={zoom} /> : null}
               </div>

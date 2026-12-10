@@ -1277,4 +1277,9 @@ export const editor = {
     save: 'Save',
     file: 'comments',
   },
+  grid: {
+    label: 'Rhythmic grid: {{value}}',
+    title: 'Rhythmic grid',
+    short: 'Grid: {{value}}',
+  },
 } as const

@@ -1181,3 +1181,11 @@ eighth or shorter rest that is not hidden joins its beam group's beam when notes
 a rest at a group's start or end stays outside (`beamPlan`, trimmed). With stemlets, the app draws each one after
 engraving: a stem in the beam's own stroke, at the rest's centre, from the beam's edge toward the rest, stopping half a
 space short of it and never shorter than half a space (`drawStemlets`, `verovio/draw.ts`), on screen and on the page.
+
+### The rhythmic grid, as Dorico's (built 2026-12-10)
+
+Dorico's rhythmic grid (`dorico/score-editing/DRAG_INTERACTIONS.md` W2.1, W2.7, W2.8; `NOTE_INPUT.md` N1.3): a step
+of 64th, 32nd, 16th, eighth (the default), quarter, half or whole note, set with ⌥[ and ⌥] or the grid menu at the
+left of the laptop's status bar. ← and → step the caret by the grid, no longer by the chosen note value. ⌥← and ⌥→
+move the chosen notes (or the notes at the caret) by the grid, overwriting what they land on, the caret and selection
+going with them, one Undo; with a mark chosen they still move the mark. The grid is the editor's, for the session.

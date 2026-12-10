@@ -1,5 +1,4 @@
 import type { Midi, Tick } from '@/shared/lib/music'
-import { ticksOf } from '@/shared/lib/notation'
 import { caretPlaces, itemAt, nextCaret, snapToChord, tapPlaces } from './caret'
 import type { Draft, Layer } from './draft'
 import { notesAt } from './notes'
@@ -16,7 +15,7 @@ export const startOf = (draft: Draft, index: number): Tick => {
   return (bars[Math.min(index, bars.length - 1)] ?? bars[0])?.start ?? 0
 }
 
-export const stepOf = ({ value, draft }: EditorState): Tick => ticksOf(value, draft.meter)
+export const stepOf = ({ grid }: EditorState): Tick => grid
 
 export const placesIn = (state: EditorState, layer: Layer): Tick[] =>
   caretPlaces(state.draft, layer, stepOf(state))
