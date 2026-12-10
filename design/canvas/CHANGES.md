@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · SECWORDS · the printed section name (Verse) opens its menu at it: Intro, Verse ✓, Chorus, Bridge, Interlude, Ending, then Words… (Merge with previous section on any later section), and Words… opens Section words (slowly · 2nd time · solo), the free text printed after the name, as MuseScore's and Dorico's free section text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
