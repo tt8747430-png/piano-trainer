@@ -226,7 +226,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
           })}
         </div>
       ) : (
-        <p className="flex flex-1 items-center justify-center text-base text-muted-foreground">
+        <p className="flex flex-1 items-center justify-center px-6 text-center text-base text-pretty text-muted-foreground">
           {t('properties.none')}
         </p>
       )}
