@@ -28,6 +28,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "and check also how its styles work how colors are managed, all depths and other thigns" (Dorico's
+  styles: its colours and how they are managed, its depths (zones, panels, section heads, tiles, active and hover
+  states), measured from the shots and read in the research folder; next after the strip icons)
 - 2026-12-10: "copy also the tab icons and other icons precisely" (next after Repeat structures: the Notations
   toolbox strip's icons, the Panels and Popovers buttons, the tile icons, each from the shots 114 to 160)
 - 2026-12-10: "i mean our research folder not only the documentation" (read: `research/dorico/ui-flow` APP_FLOW,
