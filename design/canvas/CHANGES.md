@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · WEDGES · the chosen note carries two wedge grips under its staff, < before it and > after it (the selection's blue), "Drag to a note: crescendo" and "… diminuendo", and Keyboard shortcuts › On the score lists Crescendo or diminuendo (Drag a wedge to a note) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-10 · STEMFLIP · Keyboard shortcuts › On the score gains Flip a stem (Drag it across the note) · EditorLaptop, EditorDraftLaptop · **pending**
 
 - 2026-12-10 · SIDEWAYS · Keyboard shortcuts › On the score gains Move a note in time (Drag it sideways): the chosen note's grip drags up or down for pitch and sideways past its neighbours, as ⌘⌥← → · EditorLaptop, EditorDraftLaptop · **pending**

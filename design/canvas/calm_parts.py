@@ -152,6 +152,10 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True, arc=F
                     if arc:
                         k = 1 if su else -1; ay = y + k * 6 * s
                         out.append(f'<g data-tip="Drag to a note: a tie or a slur" style="cursor: crosshair"><path d="M{ex + 12 * s:.1f} {ay:.1f} Q{ex + 19 * s:.1f} {ay + k * 6 * s:.1f} {ex + 26 * s:.1f} {ay:.1f}" fill="none" stroke="{ACCENT}" stroke-width="{2.2 * s:.1f}" stroke-linecap="round"></path><circle cx="{ex + 26 * s:.1f}" cy="{ay:.1f}" r="{3 * s:.1f}" fill="{ACCENT}"></circle></g>')
+                        wy = mbase + 9 * s; ww = 9 * s; wh = 3 * s
+                        for tipw, wa, wb in (('Drag to a note: crescendo', ex - 11 * s - ww, ex - 11 * s), ('Drag to a note: diminuendo', ex + 11 * s, ex + 11 * s + ww)):
+                            pts = f'M{wb:.1f} {wy - wh:.1f} L{wa:.1f} {wy:.1f} L{wb:.1f} {wy + wh:.1f}' if 'cresc' in tipw else f'M{wa:.1f} {wy - wh:.1f} L{wb:.1f} {wy:.1f} L{wa:.1f} {wy + wh:.1f}'
+                            out.append(f'<path data-tip="{tipw}" d="{pts}" fill="none" stroke="{ACCENT}" stroke-width="{1.8 * s:.1f}" stroke-linecap="round" stroke-linejoin="round" style="cursor: crosshair"></path>')
                 ledgers(ex, st, mbase)
                 head(ex, y, d >= 2, col)
                 if d in (1.5, 3): out.append(f'<circle cx="{ex + 10 * s:.1f}" cy="{y - (sp / 2 if st % 2 == 0 else 0):.1f}" r="{1.6 * s:.1f}" fill="{col}"></circle>')
