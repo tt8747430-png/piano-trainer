@@ -68,6 +68,9 @@ owner's, typos fixed.
   rest; the key signature's sharp on F; the heading as the song names its section ("Verse").
 - **The score stays under the eye (2026-11-17):** hiding or showing the keys leaves the caret's line where it was
   mid-score; only at the score's end, with no room to scroll, does the music settle down.
+- **Export opens on a Printable PDF (2026-12-10, owner: "improve the export or print"):** a real `.pdf` of the
+  song's pages, first in every export list as Flat's; page range and copies stay the browser's print dialog's, the
+  staves and paper their own homes (Instruments, Layout).
 - **The toolbar holds Flat's essentials and a Lasso (2026-12-10, owner: "what about the toolbar at the top, do we use
   it properly"):** Voice 2 and Respell join ♮ ♯ ♭; a Lasso draws a box over the score and selects what it covers.
 - **The chord popup and the menus read at once (2026-12-10, owner: "the adding chord popup and other popups"):** the

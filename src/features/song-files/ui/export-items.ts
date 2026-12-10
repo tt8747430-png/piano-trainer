@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { say, type MenuAction } from '@/shared/ui'
 import type { ExportFiles } from './ExportSheet'
-import { GRAPHICS_FORMATS } from '../model/export-graphics'
+import { GRAPHICS_FORMATS, GRAPHICS_WORDS, type GraphicsFormat } from '../model/export-graphics'
 
 export function useExportItems(): (files: ExportFiles) => MenuAction[] {
   const { t } = useTranslation('songs')
@@ -9,7 +9,14 @@ export function useExportItems(): (files: ExportFiles) => MenuAction[] {
     written()
     say(said)
   }
+  const graphicsItem =
+    (graphics: NonNullable<ExportFiles['graphics']>) => (format: GraphicsFormat) => ({
+      key: format,
+      label: t(`export.${GRAPHICS_WORDS[format]}`),
+      onSelect: () => graphics(format),
+    })
   return ({ musicXml, midi, audio, graphics }) => [
+    ...(graphics ? [graphicsItem(graphics)('pdf')] : []),
     ...(musicXml
       ? [
           {
@@ -32,11 +39,7 @@ export function useExportItems(): (files: ExportFiles) => MenuAction[] {
         ]
       : []),
     ...(graphics
-      ? GRAPHICS_FORMATS.map((format) => ({
-          key: format,
-          label: t(format === 'svg' ? 'export.graphics' : 'export.image'),
-          onSelect: () => graphics(format),
-        }))
+      ? GRAPHICS_FORMATS.filter((format) => format !== 'pdf').map(graphicsItem(graphics))
       : []),
   ]
 }

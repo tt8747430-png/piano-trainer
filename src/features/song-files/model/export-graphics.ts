@@ -10,6 +10,7 @@ import {
   type HeadCredits,
   type StaffLabels,
 } from '@/shared/lib/notation'
+import { writePdf, type PdfPage } from '@/shared/lib/pdf'
 import { writeZip } from '@/shared/lib/zip'
 import { pageGraphics } from '@/shared/ui/score'
 import { draftMusic } from './draft-music'
@@ -18,9 +19,18 @@ import { pageSetup } from './page-setup'
 const SVG_TYPE = 'image/svg+xml'
 const PNG_TYPE = 'image/png'
 const DOTS_PER_MM = 300 / 25.4
+const POINTS_PER_MM = 72 / 25.4
+const JPEG_TYPE = 'image/jpeg'
+const JPEG_QUALITY = 0.92
+const PDF_TYPE = 'application/pdf'
 
-export const GRAPHICS_FORMATS = ['svg', 'png'] as const
+export const GRAPHICS_FORMATS = ['pdf', 'svg', 'png'] as const
 export type GraphicsFormat = (typeof GRAPHICS_FORMATS)[number]
+export const GRAPHICS_WORDS = {
+  pdf: 'pdf',
+  svg: 'graphics',
+  png: 'image',
+} as const satisfies Record<GraphicsFormat, string>
 const ZIP_TYPE = 'application/zip'
 
 export interface GraphicsNames {
@@ -31,31 +41,50 @@ export interface GraphicsNames {
   readonly credits: HeadCredits
 }
 
-async function pagePng(svg: string): Promise<Uint8Array<ArrayBuffer>> {
+const millimetres = (svg: string, side: 'width' | 'height') =>
+  Number.parseFloat(svg.match(new RegExp(`\\s${side}="([\\d.]+)mm"`))?.[1] ?? '0')
+
+async function pageCanvas(svg: string): Promise<HTMLCanvasElement> {
   const page = new Image()
   const url = URL.createObjectURL(new Blob([svg], { type: SVG_TYPE }))
   try {
     page.src = url
     await page.decode()
-    const size = (side: string) =>
-      Math.round(Number.parseFloat(side.match(/([\d.]+)mm/)?.[1] ?? '0') * DOTS_PER_MM)
-    const [width = '', height = ''] = [
-      svg.match(/\swidth="([^"]+)"/)?.[1],
-      svg.match(/\sheight="([^"]+)"/)?.[1],
-    ]
     const canvas = document.createElement('canvas')
-    canvas.width = size(width) || page.naturalWidth
-    canvas.height = size(height) || page.naturalHeight
+    canvas.width = Math.round(millimetres(svg, 'width') * DOTS_PER_MM) || page.naturalWidth
+    canvas.height = Math.round(millimetres(svg, 'height') * DOTS_PER_MM) || page.naturalHeight
     const paint = canvas.getContext('2d')
     if (!paint) throw new Error('No canvas to draw the page on')
     paint.fillStyle = '#ffffff'
     paint.fillRect(0, 0, canvas.width, canvas.height)
     paint.drawImage(page, 0, 0, canvas.width, canvas.height)
-    const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, PNG_TYPE))
-    if (!blob) throw new Error('The page could not be made an image')
-    return new Uint8Array(await blob.arrayBuffer())
+    return canvas
   } finally {
     URL.revokeObjectURL(url)
+  }
+}
+
+async function canvasBytes(
+  canvas: HTMLCanvasElement,
+  type: string,
+  quality?: number,
+): Promise<Uint8Array<ArrayBuffer>> {
+  const blob = await new Promise<Blob | null>((done) => canvas.toBlob(done, type, quality))
+  if (!blob) throw new Error('The page could not be made an image')
+  return new Uint8Array(await blob.arrayBuffer())
+}
+
+const pagePng = async (svg: string) => canvasBytes(await pageCanvas(svg), PNG_TYPE)
+
+async function pdfPage(svg: string): Promise<PdfPage> {
+  const canvas = await pageCanvas(svg)
+  return {
+    jpeg: await canvasBytes(canvas, JPEG_TYPE, JPEG_QUALITY),
+    pixels: { width: canvas.width, height: canvas.height },
+    points: {
+      width: millimetres(svg, 'width') * POINTS_PER_MM,
+      height: millimetres(svg, 'height') * POINTS_PER_MM,
+    },
   }
 }
 
@@ -85,12 +114,16 @@ export async function exportGraphics(
     credits: names.credits,
     labels: pageLabels(named, fullLayout(music.layout).staffNames),
   })
+  const file = fileTitle(names.title)
+  if (format === 'pdf') {
+    downloadFile(writePdf(await Promise.all(pages.map(pdfPage))), `${file}.pdf`, PDF_TYPE)
+    return
+  }
   const encoder = new TextEncoder()
   const files =
     format === 'svg'
       ? pages.map((svg) => encoder.encode(svg))
       : await Promise.all(pages.map(pagePng))
-  const file = fileTitle(names.title)
   const [only] = files
   if (files.length === 1 && only !== undefined)
     downloadFile(only, `${file}.${format}`, format === 'svg' ? SVG_TYPE : PNG_TYPE)

@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · PDF · one export list in the kit (EXPORT_LIST), opening on Printable PDF (.pdf), for the Player's menu and rows and the editor's Export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 ## Changes
 
 - 2026-12-10 · LASSO · the toolbar's input group gains Voice 2 and Enharmonic spelling (they leave the palette), its acts a pressable Lasso before Select, as Flat's essentials and actions; Keyboard shortcuts › On the score gains Select the notes in a box · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1091

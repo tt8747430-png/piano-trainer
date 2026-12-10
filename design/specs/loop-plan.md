@@ -106,8 +106,8 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
 - [x] The top toolbar audited against Flat's `essentials` and `actions` groups, Dorico's and MuseScore's toolbars:
       what is missing (voices, noteheads, quarter tones, lasso, the display mode) built.
-- [ ] Export and Print: a Print dialog with range (all, pages, bars), staves, paper size and orientation, as
-      Dorico's Print mode and MuseScore's; Export the same choices.
+- [x] Export and Print: a Printable PDF first in every export list (v1092); range and copies stay the browser's
+      print dialog's, staves and paper their homes (Instruments, Layout), so no second Print dialog repeats them.
 - [ ] Pan per part in Audio › Volume ported (StereoPanner, `sound.pans`, a slider per staff).
 - [ ] Excuses in the spec built: 15ma and 15mb at the octave lines, 22ma and 22mb, Loco; Organ (a second braced
       staff); `accidentals.json` and `line-styles.json` taken; the 128th note; Low-CPU playback.

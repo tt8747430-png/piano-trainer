@@ -1134,6 +1134,18 @@ Dynamic, Text, Rehearsal mark · Add bar after, Add bar at end, System break · 
 carries its keys; a choice that cannot act greys (Copy with nothing at the caret, Paste with its reason). A touch keeps
 its hold-to-choose; while recording there is no menu.
 
+#### Printable PDF (built 2026-12-10)
+
+Export opens on Printable PDF (.pdf) (owner, 2026-12-09: "improve the export or print"), as Flat's Export › PDF, first
+in its menu, Dorico's Print mode › Graphics › PDF and MuseScore's PDF export, in the Player's name menu, its Export
+sheet, the editor's and the library's export: one file, `Title.pdf`, a page for each page of the song's layout at its
+size and orientation, drawn as the Image export draws it (300 dpi, so the fonts, the credits and the hidden marks are
+exactly the sheet's) and written by `shared/lib/pdf.ts` (each page a JPEG in a PDF 1.4, no package). Toasts: "Making
+the PDF…", "Exported as a PDF", "Couldn’t make the PDF. Try again." with Try again. A page range and copies are the
+print dialog's (Print sends the same pages to the browser's); the staves printed are those in sight (Instruments),
+the paper Layout's Page size and Orientation, so neither Print nor Export repeats them. Board: the one export list
+(`EXPORT_LIST` in the kit) on PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop.
+
 #### Image export (.png) (built 2026-12-09)
 
 Export gains Image (.png) after Graphics (.svg), in the Player's name menu, its Export sheet, the editor's and the

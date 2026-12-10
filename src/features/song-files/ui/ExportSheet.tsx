@@ -3,6 +3,7 @@ import {
   FileAudio,
   FileCode,
   FileImage,
+  FileText,
   FileMusic,
   type LucideIcon,
 } from 'lucide-react'
@@ -13,7 +14,7 @@ import { useLocale } from '@/shared/i18n'
 import { RowButton, Sheet, SheetContent, type Paint } from '@/shared/ui'
 import { useSongExport } from './use-song-export'
 import type { MusicXmlFormat } from '../model/export-music-xml'
-import { GRAPHICS_FORMATS, type GraphicsFormat } from '../model/export-graphics'
+import { GRAPHICS_FORMATS, GRAPHICS_WORDS, type GraphicsFormat } from '../model/export-graphics'
 
 export type ExportFiles = {
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
@@ -33,7 +34,15 @@ type Row = {
 
 export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () => void }) {
   const { t } = useTranslation('songs')
+  const graphicsRow = (format: GraphicsFormat): Row => ({
+    key: format,
+    title: t(`export.${GRAPHICS_WORDS[format]}`),
+    icon: format === 'pdf' ? FileText : FileImage,
+    paint: 'grass',
+    onSelect: () => files.graphics?.(format),
+  })
   const rows: Row[] = [
+    ...(files.graphics ? [graphicsRow('pdf')] : []),
     ...(files.musicXml
       ? [
           {
@@ -89,13 +98,7 @@ export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () =
         ]
       : []),
     ...(files.graphics
-      ? GRAPHICS_FORMATS.map((format) => ({
-          key: format,
-          title: t(format === 'svg' ? 'export.graphics' : 'export.image'),
-          icon: FileImage,
-          paint: 'grass' as const,
-          onSelect: () => files.graphics?.(format),
-        }))
+      ? GRAPHICS_FORMATS.filter((format) => format !== 'pdf').map(graphicsRow)
       : []),
   ]
   return (
