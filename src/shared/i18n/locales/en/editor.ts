@@ -104,6 +104,7 @@ export const editor = {
     noHide: 'Choose a dynamic, a word, an articulation or a slur.',
     noMove: 'Choose a dynamic, a word, a tempo mark, a hairpin or a fermata.',
     notMoved: 'The chosen mark is where the app placed it.',
+    nothingMoved: 'Choose bars with a mark you moved.',
     staff: 'Available on a staff only. Select a note on a staff.',
     hand: 'Available on the piano staves only. Select a note on the upper or lower staff.',
     chordsHidden: 'Chord symbols are hidden. Show them in View.',
@@ -751,6 +752,7 @@ export const editor = {
     number: 'Bar number',
     newLine: 'System break',
     removeLines: 'Remove system breaks',
+    resetPositions: 'Reset positions',
     newSection: 'New section',
   },
   section: {

@@ -1232,6 +1232,10 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Reset positions (built 2026-12-10)
+
+MuseScore's Format › Reset shapes and positions (Ctrl+R), Dorico's Reset Position over a selection. Reset position (⌘⇧P) puts the one chosen mark back; with no mark chosen it now acts on the chosen bars, and Bars holds it as Reset positions after Chord symbols from the notes: every mark dragged or nudged on the notes there (dynamics, words, hairpins, fermatas, articulations, slurs and their arches, stems' lengths), the pedal's marks, the section labels, the bar marks (rehearsal marks, segno, coda and the rest) and the moved rests go back where the app places them. One way to the act: the same shortcut and the same LocateFixed icon as the mark's Reset position. Greyed with "Choose bars with a mark you moved." Undo takes it back. Board: the tile after Chord symbols from the notes.
+
 #### Swap staves (built 2026-12-10)
 
 Dorico's Swap Staves (`dorico/ui-flow/COMMANDS.md`, `EventEdit.SwapStaves`), Sibelius's and MuseScore's exchange of two staves' music. Notes' key after Exchange voices trades the chosen bars' notes between the upper and the lower staff of the piano, each note keeping its voice, marks, fingering and any cross-staff mark; a note held from a chosen bar into the next goes with its onset, as a tie is one long note. Greyed with "Choose bars with notes on the piano staves." Undo takes it back. The icon draws two staves with an arrow between them each way. Board: the tile after Exchange voices.

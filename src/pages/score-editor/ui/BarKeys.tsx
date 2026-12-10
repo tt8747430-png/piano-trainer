@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, LocateFixed } from 'lucide-react'
 import {
   barLength,
   barNumber,
@@ -7,6 +7,7 @@ import {
   canFillSlashes,
   canRealizeChords,
   canNameChords,
+  canResetPositions,
   chosenBars,
   emptyTrailingBars,
   linesIn,
@@ -38,6 +39,7 @@ export function BarKeys() {
   const slashable = useEditorState(canFillSlashes)
   const realizable = useEditorState(canRealizeChords)
   const nameable = useEditorState(canNameChords)
+  const placed = useEditorState(canResetPositions)
   const trailing = useEditorState((state) => emptyTrailingBars(state.draft) !== null)
   const lined = useEditorState((state) => linesIn(state.draft, linesScope(state)))
   const barKey = (edit: BarKeyEdit) => (
@@ -224,6 +226,15 @@ export function BarKeys() {
             d="M10 18.5V3M18 19V6M14.5 9.5L18 6l3.5 3.5"
           />
         </svg>
+      </PaletteKey>
+      <PaletteKey
+        label={t('bars.resetPositions')}
+        tool="resetPosition"
+        disabled={!placed}
+        reason={t('reason.nothingMoved')}
+        onClick={() => actions.dispatch({ type: 'resetPosition' })}
+      >
+        <LocateFixed aria-hidden className="size-6" />
       </PaletteKey>
     </>
   )

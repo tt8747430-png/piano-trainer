@@ -34,6 +34,7 @@ import { timeRemoved } from './remove-time'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice, exchangeVoices, swapHands } from './voices'
+import { positionsReset } from './reset-positions'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
 import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import {
@@ -773,8 +774,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'nudge':
     case 'placeMark':
     case 'arch':
-    case 'resetPosition':
       return state
+    case 'resetPosition': {
+      const reset = positionsReset(draft, chosenBars(state))
+      return reset === draft
+        ? state
+        : commit(state, reset, { struck: null, selection: state.selection })
+    }
     case 'stem':
       return layer === 'chords'
         ? state

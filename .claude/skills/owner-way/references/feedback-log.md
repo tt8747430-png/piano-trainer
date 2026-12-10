@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Reset positions (the loop, 2026-12-10, MuseScore's Reset shapes and positions):** ⌘⇧P with no mark chosen,
+  and Bars' key after Chord symbols from the notes, put every moved mark in the chosen bars back.
 - **Swap staves (the loop, 2026-12-10, Dorico's Swap Staves):** Notes' key after Exchange voices trades the chosen
   bars' notes between the piano's upper and lower staff.
 - **Extend and Shorten to next note (the loop, 2026-12-10, Dorico's Extend and Shorten To Next Event):** Notes'
