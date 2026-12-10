@@ -2,7 +2,7 @@ import { useScoreEditorContext } from '../model/editor-context'
 import { ChordSymbolField } from './ChordSymbolField'
 import { FingeringField } from './FingeringField'
 import { LyricsField } from './LyricsField'
-import { KeyField, SectionWordsField, TempoField, TimeField } from './TypedFields'
+import { IntervalField, KeyField, SectionWordsField, TempoField, TimeField } from './TypedFields'
 import { DynamicField, FiguresField, TextField } from './WordsFields'
 
 export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
@@ -29,6 +29,8 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
       return <TimeField anchor={anchor} />
     case 'section':
       return <SectionWordsField anchor={anchor} />
+    case 'interval':
+      return <IntervalField anchor={anchor} />
     case undefined:
       return null
   }

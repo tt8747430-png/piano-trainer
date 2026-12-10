@@ -20,7 +20,7 @@ import { SheetField } from './SheetField'
 import { tempoAtCaret } from './TempoPopover'
 
 type Typed = {
-  readonly kind: 'tempo' | 'key' | 'time' | 'section'
+  readonly kind: 'tempo' | 'key' | 'time' | 'section' | 'interval'
   readonly shown: string
   readonly write: (text: string) => boolean
 }
@@ -124,4 +124,20 @@ export function SectionWordsField({ anchor }: { anchor: HTMLElement | null }) {
     return true
   }
   return <TypedField anchor={anchor} kind="section" shown={shown} write={write} />
+}
+
+const TYPED_INTERVAL = /^(t)?([+-])?([1-9]|1[0-5])$/
+
+export function IntervalField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const write = (text: string) => {
+    const typed = TYPED_INTERVAL.exec(text.trim().toLowerCase().replace(/\s+/g, ''))
+    if (!typed) return false
+    const [, moved, sign, size] = typed
+    const steps = (Number(size) - 1) * (sign === '-' ? -1 : 1)
+    if (steps === 0) return true
+    actions.dispatch(moved ? { type: 'step', steps } : { type: 'interval', steps })
+    return true
+  }
+  return <TypedField anchor={anchor} kind="interval" shown="" write={write} />
 }

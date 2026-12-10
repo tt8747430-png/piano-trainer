@@ -170,6 +170,7 @@ export const editor = {
     },
   },
   typed: {
+    interval: 'Add an interval, or t to transpose',
     tempo: 'Type a tempo',
     key: 'Type a key',
     time: 'Type a time signature',

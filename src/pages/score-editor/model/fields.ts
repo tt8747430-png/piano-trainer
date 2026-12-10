@@ -50,6 +50,7 @@ export function fieldClosedBy(
     case 'text':
     case 'figures':
     case 'dynamic':
+    case 'interval':
       if (layer === 'chords') return 'staff'
       return notesOf(draft, layer).some((n) => n.startTick === caret) ? null : 'chooseNote'
   }

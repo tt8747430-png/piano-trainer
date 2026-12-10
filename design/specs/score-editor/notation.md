@@ -1236,3 +1236,11 @@ takes the rest away. One Undo.
 Dorico's "Set Lyric Line Number": the score's right-click menu has Verse › Move down a verse and Move up a verse,
 which carry the chosen notes' syllables one verse on or back, keeping each syllable's hyphen and extender; one
 Undo. Nothing moves above the first verse (the act does nothing then).
+
+### Add or transpose by a typed interval, as Dorico's ⇧I (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Add/transpose notes popover: ⇧I (or its key "+3…" in Pitch)
+opens a field at the caret. A number adds that interval above each chosen note, `-6` below (the ⌥2–8 keys' act,
+any size to a 15th); `t` before it moves the chosen notes by that many letter steps instead (`t3` a third up,
+`t-2` a step down). One Undo each; a typing that is none of these keeps the field open. Its words: "Add an
+interval, or t to transpose".

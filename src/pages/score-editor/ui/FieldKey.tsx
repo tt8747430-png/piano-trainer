@@ -34,6 +34,7 @@ const KEYS = {
   tempo: { label: 'typed.tempo', sign: '♩=…', face: SERIF_SIGN, tool: 'typeTempo' },
   key: { label: 'typed.key', sign: 'K…', face: SERIF_SIGN, tool: 'typeKey' },
   time: { label: 'typed.time', sign: '4/…', face: SERIF_SIGN, tool: 'typeTime' },
+  interval: { label: 'typed.interval', sign: '+3…', face: SERIF_SIGN, tool: 'typeInterval' },
 } as const satisfies Readonly<
   Record<Kind, { label: string; sign: string; face: string; tool: Tool }>
 >

@@ -46,6 +46,7 @@ const PLACES = {
   key: OVER,
   time: OVER,
   section: OVER,
+  interval: OVER,
   staffName: ON,
 } as const satisfies Readonly<Record<Kind, object>>
 
@@ -60,6 +61,7 @@ const FACES = {
   key: 'w-28 text-center font-display font-semibold',
   time: 'w-24 text-center font-display font-semibold tabular-nums',
   section: 'w-44 font-display',
+  interval: 'w-24 text-center font-display font-semibold tabular-nums',
   staffName: 'w-44 font-display',
 } as const satisfies Readonly<Record<Kind, string>>
 
@@ -74,6 +76,7 @@ const INPUT_MODES = {
   key: 'text',
   time: 'text',
   section: 'text',
+  interval: 'text',
   staffName: 'text',
 } as const satisfies Readonly<Record<Kind, 'text' | 'numeric'>>
 

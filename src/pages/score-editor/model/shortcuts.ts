@@ -160,6 +160,7 @@ export const TOOL_SHORTCUTS = {
     shift: true,
     does: { type: 'field', field: 'key' },
   },
+  typeInterval: { code: 'KeyI', cap: 'I', shift: true, does: { type: 'field', field: 'interval' } },
   typeTime: {
     code: 'KeyM',
     cap: 'M',

@@ -172,6 +172,7 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   typed: {
+    interval: 'Добавить интервал или t для транспонирования',
     tempo: 'Ввести темп',
     key: 'Ввести тональность',
     time: 'Ввести размер',

@@ -15,6 +15,7 @@ import {
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
+import { FieldKey } from './FieldKey'
 import { hasFinePointer } from '@/shared/lib'
 import {
   beamedAs,
@@ -1494,6 +1495,7 @@ export function PitchKeys() {
           <Move up={false} by={by} />
         </PaletteKey>,
       ])}
+      <FieldKey field="interval" />
       <CrossKeys />
       <StemKeys />
       <LineKeys lines={['8va', '8vb', '15ma', '15mb', '22ma', '22mb']} />

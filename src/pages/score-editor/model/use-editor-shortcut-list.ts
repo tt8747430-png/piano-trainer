@@ -64,6 +64,11 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('insertScope'),
     },
     {
+      label: t('typed.interval'),
+      shown: keys('typeInterval'),
+      run: () => run.tool('typeInterval'),
+    },
+    {
       label: t('words.system'),
       shown: keys('textSystem'),
       run: () => run.tool('textSystem'),
