@@ -1,8 +1,9 @@
 # The loop's plan
 
 Every ask the owner sends mid-loop is written here first, verbatim, as a queued item, before any other work; the
-loop then works the queue top to bottom, one item a turn of the steps below, and ticks each when committed. The
-`canvas-ledger` hook prints this file after every compaction, so the plan is read from the file, never from a summary.
+loop then works the queue top to bottom, one item a turn of the steps below, keeps Now current as each step ends, and
+moves each item to `loop-done.md` when committed. The session-context hook prints Now, the open asks and the queue
+after every compaction, so the plan is read from the file, never from a summary.
 
 ## Steps for each item
 
@@ -17,34 +18,17 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
    the one place spec"); Prettier on touched files.
 7. Commit by path, push to the session branch. One line, then the next item. Only "stop" ends the loop.
 
-## The owner's asks, verbatim
+## Now
 
-- 2026-12-09: "why did you stop continue with all the score features all the thigns should be editable and so on read
-  all the researches of the scores and scores editing and continue also implement all the musescore features"
-- 2026-12-09: "such exuses are not correct and also check whether you removed other features with such excuses. we
-  need to add features from the musescore dorico flat sibelius"
-- 2026-12-09: "improve the export or print and also is everything on the score editable and also is the text itself
-  editable inline and also everything should be editable directly also on the score sheet, and what about the right
-  click menus also. did you port every features from the other editors. and what about the toolbar at the top, do we
-  use it properly and and about the adding chord popup and other popups and things"
-- 2026-12-09: "also find other excuses and not adding features like the other editors have and improve this and also
-  continue in loop and don't stop and fix all instructions that tell you to stop or to report something … publishing
-  an artifact block is also not an excuse or reason to stop"
-- 2026-12-09: "learn to add such prompts to the plan and run them so you have a proper plan of implementing it … make
-  a proper plan that survives context compaction"
-- 2026-12-09: "and what about the text is freely movable and all other text and annotations or other orbaments are
-  freely movable on the score like the musescore does and also what about the pallete menus or options with names and
-  with no names switch like flat. how do other editors do this. what about popable pallete and other improvements of
-  the layout, how do other editors do this and all such questions you should ask yourself"
-- 2026-12-09: "and things like tempo or verse are also text that is freely movable and also other things on the score"
-- 2026-12-09: "also for the menus or features also read the flat release notes of the newes versions and plan them also or
-  queue them also"
+- Item: the instructions refactored (`design/specs/instructions-refactor.md`), step 1 of 7.
+- Reached: the hook rewritten (`.claude/hooks/session-context.mjs`); next, `RULES.md` (step 2).
+
+## The owner's asks, verbatim (open)
 
 - 2026-12-10: "and also can you add and check all the features for possibilities to make them also more intuitive by
   copying the real life behaviours: drag the slur onto another notes to connect them or drag from the top of the leg
   of the note to another top of the leg of tue notes to connect them like the 8th notes are connected and all such
   intuitive things"
-
 - 2026-12-10: "these chords why so strange selection styles also i dont like this blue bar and when i click on it i
   wnat it to be selected like a text box and double click to edit the text. all of the text also should behave like
   normal textboxes and drag and drop freely both horizontally and vertically and also make something like help where to
@@ -82,42 +66,19 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   screens in `reference-apps/dorico` are the source.)
 - 2026-12-10: "i dont like this chords edit, make proper refactor with proper styles and layout, research for
   examples and refactor"
-
 - 2026-12-10: "how can you speed up the development and design" (answered in chat; the speed-ups the loop can take alone are queued below)
-
 - 2026-12-10: "write in the one place spec and do you really read the feedback in full and hold in memory because it
   is thousands of lines?" (done: decisions only in the spec; the log is history, grepped, never read whole)
-
 - 2026-12-10: "how would you refactor this list of items to read or compact or merge this and how would you refactor
   the hook to read always the relevant things" · "imrpove also further and further refactor of these and better plan
   and things like this"
 
-## Queue
+## Queue (open)
 
 - [ ] (2026-12-10, first) The instructions refactored, as `design/specs/instructions-refactor.md`, steps 1 to 7 in order,
       one commit each; then the Layout item.
-- [x] (first) Speed: one reusable editor check script (`checks/editor.mjs`: modes, sizes, scroll and ring checks) instead of a scratch script per item; bug fixes with no look change go straight to the app, the canvas only for what changes the look.
-- [x] (2026-12-10) Chords typed in the chord's own box: a double click turns the printed chord into its
-      text, typed in place in the score's face and size, the box growing with the text; no field card; the suggested
-      chords and the wizard refactored into a quiet strip under it.
-- [x] (2026-12-10) Layout live: no "Preview of your score" and no separate preview; with Layout open the
-      score stays the editor's own page, editable, and every Layout choice shows on it at once.
-- [x] (2026-12-10) The chord editing refactored from the references (Flat's chord quick entry and chord
-      panel, Dorico's chord symbols popover, MuseScore's and Sibelius's typed chords, Mobbin): its styles and layout
-      redrawn on the board, then built.
-- [x] (2026-12-10) Build a chord… restyled as Flat's Chord panel (`flat-score-editor` 045–061: Degree,
-      Quality, Degree mod., Inversion tabs; the chord shown large; Add), never the grid of heavy chips.
-- [x] (2026-12-10, first) Tab walks the whole editor: every palette key, every printed text's target (the tempo word,
-      the staff name), every panel fold reached with a ring that is never cut by a scroller or the panel's scrollbar,
-      and tight to its thing (no huge ring round a staff name); `shots.mjs` TABS on the editor at both sizes.
-- [x] (first) The popped-out palette as a window, as JetBrains Rider's tool windows: Dock left, Dock right, Dock
-      bottom, Float, Maximise and Close in its head (and a View mode menu), moved and resized by its edges.
-- [x] (first) The laptop editor's scrolling: one scroller only, the score and keys filling the window (no bare page
-      under them, no second scrollbar).
 - [ ] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
-- [x] (2026-12-10) Chord symbols as text boxes (first part of the next item): a click chooses one in a frame, a
-      double click types it, a drag moves it freely with guides. The other texts follow in the item below.
 - [ ] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
       text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
       a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
@@ -132,155 +93,9 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
       to grab, as the owner drew.
 - [ ] (first) Hairpins (crescendo, diminuendo) and slurs redrawn so they do not mislead: their look and their handles
       researched in MuseScore, Dorico, Sibelius and Flat, then built.
-
-- [x] Instructions that stopped the loop: owner-way's "A loop never stops" names publishes, Artifact blocks and skill
-      STOP or report steps; no editor feature excused (committed).
-- [x] This plan, printed by the compaction hook.
-- [x] Right-click menus on the score: canvas v1067 done; app `ScoreMenu.tsx` around the sheet (item and paper
-      menus, keys shown); browser check; spec "#### Right-click menus" replacing its Decided-against row; log; commit.
-- [x] The title, subtitle and credits typed in place on the page.
-- [x] Dorico's popovers (type a tempo, key, time signature), canvas v1070 and app.
-- [x] The tempo mark and the section label ("Verse") dragged freely.
-- [x] Bar marks dragged freely: rehearsal marks, segno, coda, Fine, To Coda, D.C./D.S., repeat times.
-- [x] Every other printed thing dragged freely: slurs and their ends, the pedal, lyrics lines, the chord names' row,
-      octave lines, the title and the credits (each in the spec's drag sections).
-- [x] Flat's newest release notes read (flat.io/changelog, Mar–Dec 2026; help.flat.io); what the app lacks queued below.
-- [x] Flat, Dec 7: keys that open the palette's sections (⌃3 articulations, ⌃4 ornaments, ⌃5 dynamics), one per section.
-- [x] Flat, Nov 23: Stem up and Stem down in the toolbar's pitch group (beside Flip, K).
-- [x] Flat, Nov 3: tempo words Grave to Prestissimo on tempo marks, a Tempo section of the palette.
-- [x] Flat, Nov 3: ties into each 1st and 2nd ending.
-- [x] Flat, Nov 13: a downward arpeggio beside the arpeggio (already built: Arpeggio up and down in Ornaments).
-- [x] Flat, Oct 22: the dynamics sf, fz, sffz, rf, sfp, sfpp (already built, with sfz, rfz, fp, pf).
-- [x] Flat, Nov 13: Audio › Playback: repeats after D.C./D.S. on or off; A4 tuning (440 by default, already built).
-- [x] Flat, Oct 26: the metronome's click in an audio export.
-- [x] Flat, Dec 1: Shift+F10 opens the score's right-click menu at the caret.
-- [x] Flat, Dec 2: the panels from a left rail with Search at its foot; the title as the File menu (checked against ours).
-- [x] Flat, Nov 13: a transposing part read at concert pitch or as written on import.
-- [x] Marks (dynamics, text, tempo changes, fermatas, hairpins…) dragged freely, Shift+drag re-attaches.
-- [x] Articulations and ornaments on the note dragged freely too (Verovio's `artic` and `trill` offsets)
-- [x] (was) Every text, annotation, dynamic and ornament dragged freely on the page, in both axes, as MuseScore's (drag any
-      element; offsets kept, Reset position returns it); research MuseScore's drag and Sibelius's `DRAG_INTERACTIONS.md`.
-- [x] The palette's names on or off (icons alone, or icon and name), as Flat's palette display switch; research how
-      MuseScore (palette cell size, "Show names"), Dorico and Sibelius show theirs.
-- [x] The palette popped out into a floating window and back (full screen built, v1082; hide all is ⌘\ Fold, the rail being Dorico's mode strip; panels on the right as Flat and Dorico's right zone), as MuseScore's undockable palettes and Dorico's panels;
-      then the layout's other questions (panel sides, widths, hide all panels, a full-screen score) asked of every editor.
-- [x] Real-life gestures (owner, 2026-12-10), each researched in `sibelius/` score-interactions and drags,
-      `dorico/ui-flow`, MuseScore and Flat first, drawn, then built:
-  - [x] a slur's end dragged onto another note re-attaches it there (built earlier, spec item 5; listed in Shortcuts);
-  - [x] a drag from one stem's tip to another's beams the notes between (v1085);
-  - [x] a beamed note's stem tip dragged away from its beam breaks it there (v1086);
-  - [x] a tie or slur drawn by dragging the chosen note's arc grip to a note (v1087);
-  - [x] a hairpin drawn by dragging out from under a note (v1087);
-  - [x] a note dragged sideways moves it in time (v1087);
-  - [x] a stem dragged across its note flips it (v1087);
-  - [x] an audit of every feature for its pen-and-paper gesture (Sibelius `DRAG_INTERACTIONS.md` §0–6 against the
-        spec's built drags), each found one queued here:
-  - [x] a palette tile dragged onto a note puts its mark there (v1087) (MuseScore's drag from a palette; Flat and Dorico
-        apply to the selection);
-  - [x] a rest dragged up or down moves it on the staff (v1087) (Sibelius N3, MEI `loc`);
-  - [x] a stem's tip dragged along its stem lengthens or shortens it (v1088) (Sibelius N7, MEI `stem.len`);
-  - [x] a beam dragged across its notes flips its stems (v1088) (Sibelius N8, the stem gesture for a whole beam);
-  - [x] a tie dragged across its notes flips its arch (Sibelius N14) (v1088);
-  - [x] a slur's middle knob dragged deepens or flattens its arch (v1088) (Sibelius L9's middle handles, MEI `bulge`);
-  - [x] a tuplet's number dragged across its notes flips it (v1088) (Sibelius N20, MEI `bracket.place`);
-  - [x] a note dragged onto the other hand's staff crosses it there (v1089) (Dorico's cross-staff, Sibelius D0.6);
-  - [x] ⌥-drag copies a mark to where it is dropped (v1089) (Sibelius ⌥-click, MuseScore ⌃⇧-drag);
-  - [x] a line's last bar dragged down to the next line moves it there (the line's end grip; v1089) (Sibelius Y2, the system's end handle).
-- [x] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
-      open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's words, v1084).
-- [x] Finding: the Triplet tool on bar 1's chord of `cum-va-fi` rewrote the bar into dotted values under one 3 across
-      the bar; check it against Flat's and Dorico's tuplet input and fix.
-- [x] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
-- [x] The top toolbar audited against Flat's `essentials` and `actions` groups, Dorico's and MuseScore's toolbars:
-      what is missing (voices, noteheads, quarter tones, lasso, the display mode) built.
-- [x] Export and Print: a Printable PDF first in every export list (v1092); range and copies stay the browser's
-      print dialog's, staves and paper their homes (Instruments, Layout), so no second Print dialog repeats them.
-- [x] Pan per part in Audio › Volume ported (StereoPanner, `sound.pans`, a slider per staff).
-- [x] Excuses in the spec built: 22ma and 22mb, Loco (15ma and 15mb were built); `accidentals.json` and
-      `line-styles.json` taken; Low-CPU playback.
-- [x] Organ (a second braced staff, the board's two-staff instrument).
 - [ ] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
       finer grid would hide every learner's songs unless the stores learn to carry a save forward.
-- [x] `accidentals.json`: Triple flat and Triple sharp (the 12-ET set complete).
-- [x] `line-styles.json`: the hooked lines as Bracket, Dashed bracket, Dotted bracket after Slur (Verovio's bracketSpan).
-- [x] `line-styles.json`'s plain lines, arrows and wavy lines, drawn by the app over Verovio's page (draw.ts), as
-      Dorico's Lines panel and MuseScore's Lines palette.
-- [x] `accidentals.json`: Gould's quarter-tone arrows (Layout › Accidentals › Quarter tones).
-- [x] `accidentals.json`'s 53-ET Turkish (Dorico's): Pitch's Koma, Bakiye, Küçük and Büyük mücenneb.
-- [x] `accidentals.json`'s 17-ET Persian (Dorico's): Pitch's Sori and Koron.
-- [x] Shape notes (View, Aikin's seven shapes, drawn by the app over Verovio's heads).
-- [x] Live tempo (Audio: Record by tapping Space, Play live tempo, Clear), as Sibelius's.
-- [x] Live tempo's Display graph (Sibelius §6.1); Calibrate stays out by the ruling that deleted Calibrate timing.
-- [x] Live tempo's Options: Count-in, Beat multiples, Sensitivity (Sibelius §6.2).
-- [x] Live tempo's Tap points: Beat · Half bar · Bar (Sibelius §6.3).
-- [x] Parts (Export › Parts (.pdf), one PDF per instrument, zipped).
-- [x] Research again for what the four editors have and the app lacks (Dorico's comparison M-list, Sibelius's gap
-      rows): read 2026-12-10; still missing, queued below.
-- [x] Sibelius's All Notes Off (⇧O): a command that silences every sounding note (`PIANO_TRAINER_VS_SIBELIUS.md` §3).
-- [x] Sibelius's Gap after final barlines and after section ends, in Playback options (§3, Ref p.644).
-- [x] Sibelius's Scrub (⇧[ ⇧] in the editor; the Player's arrows), `[` and `]`: sound the music under the playhead backwards and forwards (§3, Ref p.594).
-- [x] Sibelius's Test sound per part in Audio › Volume (§3, Ref p.614).
-- [x] Dorico's M16: 2-up and Booklet PDFs in Export.
-- [x] Dorico's M10: several movements (flows) in one song (Bars › New movement).
-- [x] Dorico's M6: Search runs every shortcut by name, as the Jump bar.
-- [x] Sibelius: chord symbols played on the keys move the caret on.
-- [x] Shots finding: the Player's title button's focus ring cut 3px by the window's top on laptops and 1024.
-- [x] Shots finding: ties are 16–22×12 targets on a touch tablet (1024×768); every printed target reaches 44 (marks grown; ties and slurs stay curve-tight, ruled in the spec).
-- [x] Shots finding: "Clef, key and time" and "Piano staves" reported SMALL at 44 (rounding under 44).
-- [x] Movements: a mark's spoken bar ("Tie, bar 7") and other said bar numbers count from the movement.
-- [x] MuseScore's Split bar and Join bars (Tools › Measures).
-- [x] MuseScore's text frame: Credits › Text after the music, printed under the last line.
-- [x] MuseScore's Exclude from measure count: Bars › Not counted.
-- [x] Shots finding: the keys' scroller took focus with its ring cut by the window; taken inside.
-- [x] Figured bass (MuseScore ⇧G): Text's field, stacked under the lowest staff.
-- [x] Unroll repeats (MuseScore Tools): the score written out in play order.
-- [x] Lyrics (.txt) export (Sibelius Export Lyrics, MuseScore Copy lyrics).
-- [x] Fill with slashes (MuseScore Tools, Dorico slash regions).
-- [x] Rhythmic slashes (MuseScore Toggle rhythmic slash notation).
-- [x] Delete empty bars at end (MuseScore Remove empty trailing measures).
-- [x] Bar length (MuseScore Actual duration); the score pans to a Tab's focus.
-- [x] Boxed text (Sibelius Boxed text, MuseScore text frame).
-- [x] Realize chord symbols (MuseScore Tools).
-- [x] Exchange voices (MuseScore Exchange voice 1-2, Dorico Swap Voice Contents).
-- [x] Force duration (Dorico's O).
-- [x] Replay ⌥Space in the editor (Sibelius).
-- [x] Natural sharp and Natural flat (MuseScore, Sibelius).
-- [x] Paste half duration, Paste double duration, Swap with clipboard (MuseScore).
-- [x] Five caesuras (Dorico Holds and Pauses); the board's Articulations brought level (Portato, Breath mark).
-- [x] The board's palette brought level with the app's keys, section by section.
-- [x] Remove selected range ⌘Delete (MuseScore).
-- [x] Cautionary accidental in parentheses: already built (Courtesy accidental, ⌥=).
-- [x] Respell chord symbol and Equivalent chord text: already built (Respell, Rename on the chord row).
-- [x] Remove accidentals (Sibelius's keypad 0 on the Accidentals layout).
-- [x] Suppress courtesy accidental (Sibelius's keypad . on the Accidentals layout).
-- [x] Sticky tuplets: already so (the chosen value keeps its tuplet); Lock duration n/a (duration first).
-- [x] Remove system breaks (MuseScore's Tools › Add/remove system breaks).
-- [x] Nashville number (MuseScore's Add › Text).
-- [x] Auto beam (MuseScore's beam palette, Format › Reset beams).
-- [x] Bar number change (Sibelius, Dorico, MuseScore's Add to measure number).
-- [x] Scissors ⇧U and ⌥U (Dorico).
-- [x] Paste into voice 1 and 2 (Dorico).
-- [x] Chord symbols from the notes (Dorico's Generate Chord Symbols from Selection).
-- [x] Extend and Shorten to next note (Dorico).
-- [x] Swap staves (Dorico).
-- [x] Reset positions over the chosen bars (MuseScore Ctrl+R).
-- [x] Five-stroke tremolos (Sibelius); the four-stroke two-note tremolo read back.
-- [x] Sibelius's Record into multiple voices: already so (the engraver separates overlapping notes into voices);
-      Dorico's Remove Rests: already so (a second voice's rests are hidden).
-- [x] Feathered beams accel. and rit. (Sibelius's keypad 0 and ., Dorico's, MuseScore's): Verovio 6.4.1 ignores
-      `beam@form` (tested 2026-12-10, three groups drawn alike), so the app draws the fanned beams over Verovio's
-      page as it draws the plain lines (`draw.ts`).
 - [ ] Stemlets on rests under a beam (Sibelius's keypad, Dorico's): Verovio draws none (tested), drawn by the app.
-- [x] Ossia (MuseScore's Add › Ossia, Dorico's Create Ossia Staff Above, Sibelius's Ossia Staff): a small staff
-      over the chosen bars of a staff with an alternative passage, printed and never played. Verovio 6.4.1 engraves
-      MEI `<ossia>` (tested 2026-12-10). Steps, one commit each:
-  - [x] the kernel: `TimedMusic.ossia`, a measure's `ossia` per staff, `notate`, MEI `<ossia><oStaff>` with its own ids;
-  - [x] the saved song: `PieceMusic.ossia` (a hand's text, `-` for a bar without), the chart's bars, `Draft.ossia`,
-        read and written;
-  - [x] the editor's sheet and the Player's (the Performance carries it, the schedule ignores it);
-  - [x] the commands, canvas first: Bars' Ossia (the chosen bars' notes copied over them), Swap with ossia (edit it
-        with every tool, then swap back), Remove ossia; the right-click menus' Paste as ossia;
-  - [x] MusicXML has no ossia, so its export leaves it out; the spec says so.
 - Parked: MuseScore's per-bar Stretch ({ }): Verovio ignores a measure's width (tested 2026-12-10, identical note positions).

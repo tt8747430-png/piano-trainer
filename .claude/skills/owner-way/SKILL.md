@@ -193,7 +193,7 @@ report. Everything is built; nothing is left.
 - **A command over 10 seconds runs in the background,** the suite and the build included.
 - **Every canvas change goes in the ledger before the next item** (owner, 2026-11-19: "record your changes before
   compacting"): `design/canvas/CHANGES.md`, one line newest first (date, commit, what, boards, version or **pending**),
-  committed with the change. `.claude/hooks/canvas-ledger.sh` prints it on PreCompact and after a compaction or resume;
+  committed with the change. `.claude/hooks/session-context.mjs` prints it on PreCompact and after a compaction or resume;
   a publish sends the Pending section's boards too, then moves those lines to Changes with the version.
 - **Rounds:** a round closes with its items done, its report, an `impeccable` audit and the full gate (in a loop, the
   build alone) before the next starts, in the brief's order.
