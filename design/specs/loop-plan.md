@@ -85,7 +85,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a tie or slur drawn by dragging the chosen note's arc grip to a note (pending publish);
   - [ ] a hairpin drawn by dragging out from under a note;
   - [x] a note dragged sideways moves it in time (pending publish);
-  - [ ] a stem flicked up or down flips it;
+  - [x] a stem dragged across its note flips it (pending publish);
   - [ ] an audit of every feature for its pen-and-paper gesture, each found one queued here.
 - [x] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
   open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's words, v1084).

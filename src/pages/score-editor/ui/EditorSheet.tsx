@@ -32,7 +32,7 @@ import {
   type MarkRef,
   type NoteLayer,
 } from '@/features/score-editor'
-import { midi, type Midi, type Tick } from '@/shared/lib/music'
+import { midi, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
 import {
   LABEL_REACH,
   singleStaff,
@@ -282,6 +282,13 @@ export function EditorSheet({
     (direction: -1 | 1, joins: boolean) => dispatch({ type: 'swap', direction, joins }),
     [dispatch],
   )
+  const onStem = useCallback(
+    (to: NoteLayer, at: Tick, side: StemSide) => {
+      dispatch({ type: 'place', tick: at, layer: to, extend: false })
+      dispatch({ type: 'stem', side })
+    },
+    [dispatch],
+  )
   const onCopyTo = useCallback(
     (tick: Tick, to: NoteLayer) => dispatch({ type: 'copyTo', tick, layer: to }),
     [dispatch],
@@ -366,6 +373,7 @@ export function EditorSheet({
                     onBeam={onBeam}
                     onArc={onArc}
                     onSwap={onSwap}
+                    onStem={onStem}
                     field={view.field}
                     fieldAnchor={onAnchor}
                     onField={onField}

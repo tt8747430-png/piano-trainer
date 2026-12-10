@@ -18,7 +18,7 @@ export const editor: LocaleResources['editor'] = {
   editActs: 'Правка',
   undo: 'Отменить',
   arcGrip: 'Протяните к ноте: связующая или фразировочная лига',
-  stemTip: 'Протяните к другому штилю, чтобы объединить ноты ребром',
+  stemTip: 'Протяните к другому штилю, чтобы объединить ребром, через ноту — чтобы перевернуть',
   fullScreen: 'Во весь экран',
   exitFullScreen: 'Выйти из полноэкранного режима',
   redo: 'Повторить',
@@ -774,6 +774,8 @@ export const editor: LocaleResources['editor'] = {
     arcToNote: 'Протянуть дугу к ноте',
     moveInTime: 'Сдвинуть ноту во времени',
     sideways: 'Тянуть вбок',
+    flip: 'Перевернуть штиль',
+    stemAcross: 'Перетащить через ноту',
   },
   shortcuts: {
     group: 'Редактор нот',

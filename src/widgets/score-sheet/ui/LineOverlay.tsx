@@ -124,6 +124,7 @@ export function LineOverlay({
   onBeam,
   onArc,
   onSwap,
+  onStem,
   gap,
   field = null,
   fieldAnchor,
@@ -720,7 +721,9 @@ export function LineOverlay({
       {marks ? (
         <MarkTargets layout={layout} line={line} marks={marks} edit={edit} onField={onField} />
       ) : null}
-      {onBeam ? <StemTips layout={layout} line={line} onBeam={onBeam} /> : null}
+      {onBeam && onStem ? (
+        <StemTips layout={layout} line={line} onBeam={onBeam} onStem={onStem} />
+      ) : null}
       {onArc && caret !== null && caretStaff && caretOnNote ? (
         <ArcGrip layout={layout} line={line} caret={caret} staff={caretStaff.staff} onArc={onArc} />
       ) : null}

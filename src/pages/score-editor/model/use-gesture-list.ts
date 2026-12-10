@@ -12,5 +12,6 @@ export function useGestureList(): void {
     { label: t('gestures.unbeam'), shown: [t('gestures.stemAway')] },
     { label: t('gestures.arc'), shown: [t('gestures.arcToNote')] },
     { label: t('gestures.moveInTime'), shown: [t('gestures.sideways')] },
+    { label: t('gestures.flip'), shown: [t('gestures.stemAcross')] },
   ])
 }

@@ -1,6 +1,6 @@
 import type { Ref } from 'react'
 import type { Layer, NoteLayer } from '@/features/score-editor'
-import type { Midi, Tick } from '@/shared/lib/music'
+import type { Midi, StemSide, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { SheetField } from './field-place'
 
@@ -26,6 +26,7 @@ export interface SheetGestures {
   readonly onBeam?: ((layer: NoteLayer, from: Tick, to: Tick | null) => void) | undefined
   readonly onArc?: ((layer: NoteLayer, from: Tick, to: Tick, tie: boolean) => void) | undefined
   readonly onSwap?: ((direction: -1 | 1, joins: boolean) => void) | undefined
+  readonly onStem?: ((layer: NoteLayer, at: Tick, side: StemSide) => void) | undefined
   readonly onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
   readonly onLabelShift?:
     ((key: string, x: number, y: number, joins: boolean) => boolean) | undefined

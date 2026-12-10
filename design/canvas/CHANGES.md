@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · STEMFLIP · Keyboard shortcuts › On the score gains Flip a stem (Drag it across the note) · EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-10 · SIDEWAYS · Keyboard shortcuts › On the score gains Move a note in time (Drag it sideways): the chosen note's grip drags up or down for pitch and sideways past its neighbours, as ⌘⌥← → · EditorLaptop, EditorDraftLaptop · **pending**
 
 - 2026-12-10 · ARCGRIP · the chosen note carries an arc grip at its head's right (below a stem-up note, above a stem-down one; the selection's blue), "Drag to a note: a tie or a slur", and Keyboard shortcuts › On the score lists Tie or slur (Drag the arc to a note): drawn to the next note of the same pitch it ties, to any other note it slurs · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**

@@ -2,7 +2,7 @@ import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/features/score-editor'
 import { followPointer, useLatestCallback } from '@/shared/lib'
-import type { Tick } from '@/shared/lib/music'
+import type { StemSide, Tick } from '@/shared/lib/music'
 import type { Column, ScoreLayout } from '@/shared/ui/score'
 import type { SheetLineBars } from '../model/line-music'
 
@@ -18,13 +18,16 @@ export function StemTips({
   layout,
   line,
   onBeam,
+  onStem,
 }: {
   layout: ScoreLayout
   line: SheetLineBars
   onBeam: (layer: NoteLayer, from: Tick, to: Tick | null) => void
+  onStem: (layer: NoteLayer, at: Tick, side: StemSide) => void
 }) {
   const { t } = useTranslation('editor')
   const beamNow = useLatestCallback(onBeam)
+  const stemNow = useLatestCallback(onStem)
   const [pen, setPen] = useState<{ from: Tipped; x: number; y: number } | null>(null)
   const tips = (layout.columns ?? []).filter(tipped)
   const grab = (from: Tipped) => (event: PointerEvent<HTMLSpanElement>) => {
@@ -46,13 +49,24 @@ export function StemTips({
         setPen(null)
         const end = at(ended)
         const to = tips
-          .filter((other) => other.staff === from.staff && other.tick !== from.tick)
+          .filter(
+            (other) =>
+              other.staff === from.staff &&
+              other.tick !== from.tick &&
+              from.tip.beams &&
+              other.tip.beams,
+          )
           .map((other) => ({ other, far: Math.hypot(other.tip.x - end.x, other.tip.y - end.y) }))
           .filter(({ far }) => far <= CATCH)
           .toSorted((a, b) => a.far - b.far)[0]?.other
         if (!to) {
+          const layer = staffLayer(from.staff)
+          if (from.tip.up ? end.y > from.bottom : end.y < from.top) {
+            stemNow(layer, line.start + from.tick, from.tip.up ? 'down' : 'up')
+            return
+          }
           const away = Math.hypot(end.x - from.tip.x, end.y - from.tip.y) > AWAY
-          if (away && from.tip.beamed) beamNow(staffLayer(from.staff), line.start + from.tick, null)
+          if (away && from.tip.beamed) beamNow(layer, line.start + from.tick, null)
           return
         }
         const [first, last] = from.tick < to.tick ? [from, to] : [to, from]

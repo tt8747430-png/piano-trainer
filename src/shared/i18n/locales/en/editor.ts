@@ -16,7 +16,7 @@ export const editor = {
   editActs: 'Edit',
   undo: 'Undo',
   arcGrip: 'Drag to a note: a tie or a slur',
-  stemTip: 'Drag to another stem to beam the notes',
+  stemTip: 'Drag to another stem to beam, across the note to flip',
   fullScreen: 'Full screen',
   exitFullScreen: 'Exit full screen',
   redo: 'Redo',
@@ -762,6 +762,8 @@ export const editor = {
     arcToNote: 'Drag the arc to a note',
     moveInTime: 'Move a note in time',
     sideways: 'Drag it sideways',
+    flip: 'Flip a stem',
+    stemAcross: 'Drag it across the note',
   },
   shortcuts: {
     group: 'Score editor',
