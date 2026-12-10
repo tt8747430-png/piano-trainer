@@ -1,5 +1,5 @@
 import { stubMatchMedia } from '@/shared/test/match-media'
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
@@ -68,6 +68,7 @@ describe('AppNav', () => {
     const storage = createMemoryStorage()
     const first = await renderApp('/songs', { storage })
     await user.click(within(await nav()).getByRole('button', { name: 'Collapse the sidebar' }))
+    await waitFor(() => expect(storage.getItem('pt-settings')).toContain('"sidebar":"collapsed"'))
     first.unmount()
     await renderApp('/songs', { storage })
     expect(await nav()).toHaveAttribute('data-sidebar', 'collapsed')

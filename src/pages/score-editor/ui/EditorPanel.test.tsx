@@ -61,6 +61,9 @@ describe('the editor’s palette (R31-E)', () => {
     )
     expect(await screen.findByRole('region', { name: 'Dynamics' })).toBeInTheDocument()
     expect(first.settingsStore.getState().paletteCategory).toBe('dynamics')
+    await waitFor(() =>
+      expect(storage.getItem('pt-settings')).toContain('"paletteCategory":"dynamics"'),
+    )
     first.unmount()
     await renderApp('/edit/my-1', { storage })
     expect(
