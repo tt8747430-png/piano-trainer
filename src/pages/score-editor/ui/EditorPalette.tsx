@@ -34,8 +34,11 @@ import {
   SwingKeys,
   ArticulationKeys,
   DynamicKeys,
+  HoldKeys,
+  JazzKeys,
   OrnamentKeys,
   PedalKeys,
+  TechniqueKeys,
   TwoNoteTremoloKeys,
 } from './MarkKeys'
 import { Sep } from './EditActs'
@@ -125,19 +128,7 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <KeyGrid>
           <ArticulationKeys />
-          <LineKeys
-            lines={[
-              'slur',
-              'bracket',
-              'bracket-dashed',
-              'bracket-dotted',
-              'line',
-              'line-dashed',
-              'line-arrow',
-              'line-dashed-arrow',
-              'line-wavy',
-            ]}
-          />
+          <LineKeys lines={['slur']} />
           <FlipKey />
           <HideKey />
           <MoveMarkKeys />
@@ -148,7 +139,38 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <KeyGrid>
           <OrnamentKeys />
+          <JazzKeys />
           <TwoNoteTremoloKeys />
+        </KeyGrid>
+      )
+    case 'holds':
+      return (
+        <KeyGrid>
+          <HoldKeys />
+        </KeyGrid>
+      )
+    case 'techniques':
+      return (
+        <KeyGrid>
+          <PedalKeys />
+          <TechniqueKeys />
+        </KeyGrid>
+      )
+    case 'lines':
+      return (
+        <KeyGrid>
+          <LineKeys
+            lines={[
+              'bracket',
+              'bracket-dashed',
+              'bracket-dotted',
+              'line',
+              'line-dashed',
+              'line-arrow',
+              'line-dashed-arrow',
+              'line-wavy',
+            ]}
+          />
         </KeyGrid>
       )
     case 'dynamics':
@@ -156,7 +178,6 @@ function Tools({ category }: { category: PaletteCategory }) {
         <KeyGrid>
           <DynamicKeys />
           <LineKeys lines={['cresc', 'dim']} />
-          <PedalKeys />
         </KeyGrid>
       )
     case 'measures':
@@ -282,6 +303,9 @@ const CATEGORY_SIGN: Record<
   key: { sign: '♯♯', face: 'music' },
   time: { sign: '4/4', face: 'serif' },
   repeats: { sign: '\u{1D106}', face: 'music' },
+  holds: { sign: '\u{1D110}', face: 'music' },
+  techniques: { sign: '\u{1D1AB}\u{1D1AA}', face: 'music' },
+  lines: { sign: '↗', face: 'sans' },
   text: { sign: 'Aa', face: 'sans' },
 }
 

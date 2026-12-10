@@ -15,6 +15,9 @@ export const PALETTE_CATEGORIES = [
   'ornaments',
   'repeats',
   'measures',
+  'holds',
+  'techniques',
+  'lines',
   'text',
 ] as const
 export type PaletteCategory = (typeof PALETTE_CATEGORIES)[number]
@@ -36,10 +39,21 @@ export const RECENT_FROM: readonly PaletteCategory[] = [
   'articulations',
   'ornaments',
   'dynamics',
+  'holds',
+  'techniques',
+  'lines',
   'text',
 ]
 
-const ON_NOTES: readonly PaletteCategory[] = ['pitch', 'articulations', 'ornaments', 'dynamics']
+const ON_NOTES: readonly PaletteCategory[] = [
+  'pitch',
+  'articulations',
+  'ornaments',
+  'dynamics',
+  'holds',
+  'techniques',
+  'lines',
+]
 
 export type CategoryWait = 'onStaff' | 'chooseNote'
 

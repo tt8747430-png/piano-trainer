@@ -16,6 +16,9 @@ describe('the palette’s categories', () => {
       'ornaments',
       'repeats',
       'measures',
+      'holds',
+      'techniques',
+      'lines',
       'text',
     ])
   })
@@ -43,7 +46,15 @@ describe('the palette’s categories', () => {
   })
 
   it('asks for a note before the categories whose every tool changes notes', () => {
-    for (const category of ['pitch', 'articulations', 'ornaments', 'dynamics'] as const) {
+    for (const category of [
+      'pitch',
+      'articulations',
+      'ornaments',
+      'dynamics',
+      'holds',
+      'techniques',
+      'lines',
+    ] as const) {
       expect(categoryWait(category, 'staff0', false)).toBe('chooseNote')
       expect(categoryWait(category, 'staff0', true)).toBeNull()
     }

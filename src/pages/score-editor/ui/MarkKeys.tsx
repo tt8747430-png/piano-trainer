@@ -151,6 +151,15 @@ export function ArticulationKeys() {
       <MarkKey mark={{ kind: 'articulation', articulation: 'marcato' }} label={t('marks.marcato')}>
         <OnHead mark="^" />
       </MarkKey>
+      <RemoveArticulationsKey />
+    </>
+  )
+}
+
+export function HoldKeys() {
+  const { t } = useTranslation('editor')
+  return (
+    <>
       <MarkKey mark={{ kind: 'articulation', articulation: 'fermata' }} label={t('marks.fermata')}>
         <span aria-hidden className={MUSIC}>
           𝄐
@@ -174,6 +183,30 @@ export function ArticulationKeys() {
           <path d="M3.5 16V6.5h17V16" />
         </Drawn>
       </MarkKey>
+      <MarkKey mark={{ kind: 'articulation', articulation: 'breath' }} label={t('marks.breath')}>
+        <span aria-hidden className="font-display text-3xl font-bold leading-none">
+          ’
+        </span>
+      </MarkKey>
+      {CAESURA_KEYS.map(({ caesura, path, filled }) => (
+        <MarkKey
+          key={caesura}
+          mark={{ kind: 'articulation', articulation: caesura }}
+          label={t(`marks.${caesura}`)}
+        >
+          <Drawn>
+            <path d={path} {...(filled && { fill: 'currentColor', stroke: 'none' })} />
+          </Drawn>
+        </MarkKey>
+      ))}
+    </>
+  )
+}
+
+export function TechniqueKeys() {
+  const { t } = useTranslation('editor')
+  return (
+    <>
       <MarkKey mark={{ kind: 'articulation', articulation: 'upbow' }} label={t('marks.upbow')}>
         <Drawn>
           <path d="M7 5l5 14 5-14" />
@@ -195,6 +228,14 @@ export function ArticulationKeys() {
           <circle cx="12" cy="12" r="4" />
         </Drawn>
       </MarkKey>
+    </>
+  )
+}
+
+export function JazzKeys() {
+  const { t } = useTranslation('editor')
+  return (
+    <>
       <MarkKey mark={{ kind: 'articulation', articulation: 'scoop' }} label={t('marks.scoop')}>
         <Drawn>
           <path
@@ -235,23 +276,6 @@ export function ArticulationKeys() {
           <path d="M17 14.3c2 .5 3.8 2.5 4.5 7.5" />
         </Drawn>
       </MarkKey>
-      <MarkKey mark={{ kind: 'articulation', articulation: 'breath' }} label={t('marks.breath')}>
-        <span aria-hidden className="font-display text-3xl font-bold leading-none">
-          ’
-        </span>
-      </MarkKey>
-      {CAESURA_KEYS.map(({ caesura, path, filled }) => (
-        <MarkKey
-          key={caesura}
-          mark={{ kind: 'articulation', articulation: caesura }}
-          label={t(`marks.${caesura}`)}
-        >
-          <Drawn>
-            <path d={path} {...(filled && { fill: 'currentColor', stroke: 'none' })} />
-          </Drawn>
-        </MarkKey>
-      ))}
-      <RemoveArticulationsKey />
     </>
   )
 }

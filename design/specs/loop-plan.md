@@ -28,6 +28,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "also you didnt finish the doricos palete port right and left arent the same as the dorico does" (the
+  app still has one long scroll in a left panel: port Dorico's two zones as the board draws them, the left Notes
+  toolbox and Notes panel, the right Notations panel one at a time with its strip at the window's edge; first)
 - 2026-12-10: "but the layout of the for example dynamics is not the same like the pppp or other on dorico are not like
   in this grid like we do, make proper flexible and maintainable precise implementation of the dorico layout" (no
   boxed grid: Dorico's items sit free on the panel, a set number to a row per section, from one table)
