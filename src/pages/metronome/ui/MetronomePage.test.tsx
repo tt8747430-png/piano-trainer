@@ -57,7 +57,9 @@ describe('Practice → Metronome', () => {
     await user.click(screen.getByRole('button', { name: 'Slower by 1' }))
     expect(tempo()).toBe('Tempo: 129 BPM')
     expect(screen.getByText('Allegro · BPM')).toBeInTheDocument()
-    expect(saved(storage)).toMatchObject({ bpm: 129, meter: '4/4', sound: 'click' })
+    await waitFor(() =>
+      expect(saved(storage)).toMatchObject({ bpm: 129, meter: '4/4', sound: 'click' }),
+    )
   })
 
   it('plays on the audio clock ahead of time, the first beat of each bar accented', async () => {
@@ -124,15 +126,17 @@ describe('Practice → Metronome', () => {
     const silent = await screen.findByRole('dialog', { name: 'Silent bars' })
     await user.click(within(silent).getByRole('switch', { name: /Silent bars/ }))
     await user.keyboard('{Escape}')
-    expect(saved(storage)).toMatchObject({
-      sound: 'drum',
-      subdivision: 'triplets',
-      speed: { on: true },
-      trainer: { on: true },
-    })
+    await waitFor(() =>
+      expect(saved(storage)).toMatchObject({
+        sound: 'drum',
+        subdivision: 'triplets',
+        speed: { on: true },
+        trainer: { on: true },
+      }),
+    )
     const start = saved(storage).speed.from
     await user.click(screen.getByRole('button', { name: 'Faster by 10' }))
-    expect(saved(storage).speed.from).toBe(start + 10)
+    await waitFor(() => expect(saved(storage).speed.from).toBe(start + 10))
   })
 
   it('plays a drum beat in the time signature chosen, both saved', async () => {
@@ -142,7 +146,9 @@ describe('Practice → Metronome', () => {
     expect(meter).toHaveTextContent('4/4')
     await user.click(within(meter).getByRole('button', { name: 'Time signature −' }))
     expect(meter).toHaveTextContent('3/4')
-    expect(saved(storage)).toMatchObject({ bpm: 120, meter: '3/4', sound: 'drum' })
+    await waitFor(() =>
+      expect(saved(storage)).toMatchObject({ bpm: 120, meter: '3/4', sound: 'drum' }),
+    )
     expect(within(screen.getByRole('list', { name: 'Beats' })).getAllByRole('button')).toHaveLength(
       3,
     )
