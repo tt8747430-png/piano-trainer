@@ -311,3 +311,6 @@ item of the staff. The chord row (`LabelRow`) lifts its chords 1.5 of the layout
 top, never into the bar labels' height above them (at least 2px), and the row grew from 44 to 48px so the full
 1.5 fits at every size; measured 1.50 spaces on the laptop and the phone. The MEI `<harm>` chord symbols are not
 drawn on screen, so Verovio's `topMarginHarm` is left as it is.
+
+Hairpins are drawn with Dorico's pen, 1/6 of a space (`hairpinPenWidth`, `options/ENGRAVING_OPTIONS.md`); their
+open end stays Verovio's 1.5 spaces, Dorico's `maximumHairpinOpenEndAperture` (2026-12-11).
