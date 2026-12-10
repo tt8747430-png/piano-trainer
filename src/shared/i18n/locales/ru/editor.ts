@@ -87,6 +87,7 @@ export const editor: LocaleResources['editor'] = {
     noSecondVoice: 'Выделите такты с голосом 2 на фортепианном нотоносце.',
     noChordSymbols: 'Выделите такты с аккордами на нотоносце.',
     noEmptyEnd: 'Песня заканчивается тактом с музыкой.',
+    noSystemBreaks: 'Здесь нет разрывов систем.',
     noText: 'Выделите ноту с текстом.',
     noRepeats: 'В песне нет повторов и переходов.',
     grouped: 'Выделенные ноты уже сгруппированы по размеру.',
@@ -735,6 +736,7 @@ export const editor: LocaleResources['editor'] = {
     trimEnd: 'Удалить пустые такты в конце',
     length: 'Длина такта',
     newLine: 'Разрыв системы',
+    removeLines: 'Убрать разрывы систем',
     newSection: 'Новый раздел',
   },
   section: {

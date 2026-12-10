@@ -1232,6 +1232,10 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Remove system breaks (built 2026-12-10)
+
+MuseScore's Tools › Add/remove system breaks › Remove current system breaks. Bars' key after System break takes every system break out of the chosen bars, or out of the whole song when nothing is chosen, as MuseScore applies it to the selection or the score; a section's own new line stays, being the section's. Greyed with "No system breaks here." when there are none. MuseScore's "Break every n bars" is Layout › Bars per system; its "Lock layout" needs the engraved lines, which the draft does not hold, so it is drawn by pressing System break where a line should start. Board: the tile after System break, the return arrow struck through.
+
 #### Suppress courtesy accidental (built 2026-12-10)
 
 Sibelius's Suppress cautionary accidental (keypad . on its Accidentals layout, `sibelius/score-editing/NOTE_ANATOMY_EDITING.md` §7, Ref p.473). Pitch's toggle after Remove accidentals marks the chosen notes so the automatic courtesy accidental that Layout › Accidentals › Courtesy accidentals (Show) would print on them is left off; the note still counts as stated, so the next note of its letter and octave in the bar prints none either. It and Courtesy accidental (the bracketed one) exclude each other: one turns the other off. Saved as the note's `unc` mark. Board: the tile after Remove accidentals, the bracketed sharp struck through.

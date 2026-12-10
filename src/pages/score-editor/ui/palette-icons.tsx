@@ -23,7 +23,7 @@ const STAFF = (
   <path d="M2 6 H22 M2 9 H22 M2 12 H22 M2 15 H22 M2 18 H22" strokeWidth="0.9" opacity="0.45" />
 )
 
-export type BarKeyEdit = Exclude<BarEdit, 'insertEnd' | 'unroll' | 'trimEnd'>
+export type BarKeyEdit = Exclude<BarEdit, 'insertEnd' | 'unroll' | 'trimEnd' | 'removeLines'>
 
 const BAR_ICONS: Readonly<Record<Exclude<BarKeyEdit, 'insert' | 'newLine'>, ReactNode>> = {
   insertBefore: (

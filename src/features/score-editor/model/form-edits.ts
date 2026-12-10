@@ -8,6 +8,7 @@ import {
   emptyTrailingBars,
   splitBar,
   toggleLine,
+  removeLines,
   type BarRange,
 } from './bars'
 import { snapToChord } from './caret'
@@ -36,6 +37,9 @@ export function chosenBars(state: EditorState): BarRange {
   const { index } = barAt(state.draft, state.caret)
   return { from: index, to: index }
 }
+
+export const linesScope = (state: EditorState): BarRange =>
+  state.selection ? chosenBars(state) : { from: 0, to: barsOf(state.draft).length - 1 }
 
 export function chordSet(state: EditorState, chord: Chord): EditorState {
   const caret = snapToChord(state.draft, state.caret)
@@ -112,6 +116,8 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
     }
     case 'newLine':
       return commit(state, toggleLine(draft, range.from), { selection: null })
+    case 'removeLines':
+      return commit(state, removeLines(draft, linesScope(state)), { selection: null })
     case 'newSection':
       return commit(state, newSection(draft, range.from), { selection: null })
   }

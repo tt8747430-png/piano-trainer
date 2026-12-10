@@ -29,8 +29,15 @@ export {
   type NoteLayer,
 } from './model/draft'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
-export { chosenBars, MOST_BARS } from './model/form-edits'
-export { barLength, draftPickup, emptyTrailingBars, hasRepeats, startsLine } from './model/bars'
+export { chosenBars, linesScope, MOST_BARS } from './model/form-edits'
+export {
+  barLength,
+  draftPickup,
+  emptyTrailingBars,
+  hasRepeats,
+  linesIn,
+  startsLine,
+} from './model/bars'
 export {
   SELECT_FILTERS,
   EDIT_MODES,

@@ -112,6 +112,7 @@ export type BarEdit =
   | 'unroll'
   | 'trimEnd'
   | 'newLine'
+  | 'removeLines'
   | 'newSection'
 
 export type ClipEdit = 'copy' | 'cut' | 'paste' | 'pasteHalf' | 'pasteDouble' | 'swap'

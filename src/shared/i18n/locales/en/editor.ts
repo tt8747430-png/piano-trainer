@@ -80,6 +80,7 @@ export const editor = {
     noSecondVoice: 'Choose bars with a voice 2 on a piano staff.',
     noChordSymbols: 'Choose bars with chord symbols, on a staff.',
     noEmptyEnd: 'The song ends on a bar with music.',
+    noSystemBreaks: 'No system breaks here.',
     noText: 'Choose a note with text.',
     noRepeats: 'The song has no repeats or jumps to unroll.',
     grouped: 'The chosen notes already follow the time signature.',
@@ -729,6 +730,7 @@ export const editor = {
     trimEnd: 'Delete empty bars at end',
     length: 'Bar length',
     newLine: 'System break',
+    removeLines: 'Remove system breaks',
     newSection: 'New section',
   },
   section: {

@@ -6,6 +6,8 @@ import {
   canRealizeChords,
   chosenBars,
   emptyTrailingBars,
+  linesIn,
+  linesScope,
   REPEAT_BAR_CHOICES,
   startsLine,
   type BarMarkChoice,
@@ -32,6 +34,7 @@ export function BarKeys() {
   const slashable = useEditorState(canFillSlashes)
   const realizable = useEditorState(canRealizeChords)
   const trailing = useEditorState((state) => emptyTrailingBars(state.draft) !== null)
+  const lined = useEditorState((state) => linesIn(state.draft, linesScope(state)))
   const barKey = (edit: BarKeyEdit) => (
     <PaletteKey
       key={edit}
@@ -80,6 +83,25 @@ export function BarKeys() {
         </svg>
       </PaletteKey>
       {barKey('newLine')}
+      <PaletteKey
+        label={t('bars.removeLines')}
+        disabled={!lined}
+        reason={t('reason.noSystemBreaks')}
+        onClick={() => actions.dispatch({ type: 'bars', edit: 'removeLines' })}
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-6"
+        >
+          <path d="M19 6v5a3 3 0 0 1-3 3H6 M9 11l-3 3 3 3 M4 20L20 4" />
+        </svg>
+      </PaletteKey>
       <PaletteKey
         label={t('barline.pageBreak')}
         onClick={() => actions.dispatch({ type: 'barMarks', choice: 'pageBreak' })}

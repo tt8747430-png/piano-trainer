@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Remove system breaks (the loop, 2026-12-10, MuseScore's Tools):** Bars' key after System break clears the
+  breaks in the chosen bars, or the whole song when nothing is chosen.
 - **Suppress courtesy accidental (the loop, 2026-12-10, Sibelius's keypad .):** Pitch's toggle after Remove
   accidentals leaves the automatic courtesy accidental off the chosen notes.
 - **Remove accidentals (the loop, 2026-12-10, Sibelius's keypad 0):** Pitch's key after Courtesy accidental returns

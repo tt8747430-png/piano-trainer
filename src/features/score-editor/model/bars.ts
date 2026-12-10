@@ -216,6 +216,22 @@ export function lineEndMoved(
   return startsLine(broken, next) ? toggleLine(broken, next) : broken
 }
 
+const broken = (draft: Draft, { from, to }: BarRange) =>
+  slotsOf(draft).flatMap((slot, i) =>
+    i > 0 && i >= from && i <= to && slot.newLine && !slot.newSection ? [i] : [],
+  )
+
+export const linesIn = (draft: Draft, range: BarRange): boolean => broken(draft, range).length > 0
+
+export function removeLines(draft: Draft, range: BarRange): Draft {
+  const joined = new Set(broken(draft, range))
+  if (joined.size === 0) return draft
+  return withSlots(
+    draft,
+    slotsOf(draft).map((slot, i) => (joined.has(i) ? { ...slot, newLine: false } : slot)),
+  )
+}
+
 export function toggleLine(draft: Draft, index: number): Draft {
   const slots = slotsOf(draft)
   const slot = slots[index]
