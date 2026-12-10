@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: reading the Dorico shots for the panel strip, the Notes panel and toolbox
+- Reached: boards v1113; next the app's panels
 
 ## The owner's asks, verbatim (open)
 
@@ -48,9 +48,21 @@ what the owner sees, then housekeeping, then what waits on the owner.
 - [ ] [tests] Bring the stale tests level: 16 in `ScoreEditorPage.test.tsx` (the phone's edit row now has Lasso and
       Select, and more), 3 staff-name tests in `ScoreSheet.test.tsx`, `remembered-views` "opens a page Practice explores";
       each fails on 0fa004d too, from earlier loop items run without tests.
-- [ ] [palette] Dorico's palettes, structures, groupings, windows and tabs, grouped as Dorico does or more intuitively,
-      from `piano-data/reference-apps/dorico` (the Write panels 128 to 165, the toolbox 114 to 124, the tour 028 to 036) and `research/dorico`: every Dorico panel and group set against our palette's categories, what is missing
-      or misplaced moved, on the board first, then the app.
+- [ ] [palette] Dorico's palettes copied precisely (owner: groups, panel tabs, layout; the research folder and the
+      documentation for every unknown icon, nothing dropped as unknown). Done on the boards: the regroup (v1112), the
+      Notations panels one at a time from a vertical strip with Dorico's sections (v1113). Next, in order:
+  - [ ] the app: the same panels, strip and sections (`palette-categories.ts`, `EditorPalette.tsx`, the Keys files, en
+        and ru), then both sizes walked;
+  - [ ] Holds and pauses complete: Dorico's eight fermatas, four breath marks, five caesuras (shot 148);
+  - [ ] Playing techniques › Keyboard complete (shot 150): Ped., Sost., una corda, retake, pedal levels ¼ ½ ¾ 1, con
+        Ped., senza Ped., sopra, sotto, L.H., R.H., m.d., m.s., mano destra, mano sinistra, the hand signs;
+  - [ ] Clefs complete (shots 131 to 134): common, uncommon and archaic clefs, octave lines with loco;
+  - [ ] Tempo complete (138 to 141): tap tempo, the tempo-range slider, tempo equation, Dorico's 78 tempo words;
+  - [ ] Bars and barlines complete (147): insert bar rest, tick and short barlines;
+  - [ ] Repeat structures complete (145, 146): Dorico's tremolo set, numbered bar regions;
+  - [ ] Lines (159, 160): vertical lines, Dorico's line styles; Key signatures (135, 136): tonality systems;
+  - [ ] the left Notes panel and Notes toolbox as Dorico's (114 to 127, 117), against our top bar;
+  - [ ] Accompaniment out of every panel's head: its own place (decide from the rulings).
 - [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the

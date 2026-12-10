@@ -10,6 +10,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-10 · d3c70b693 · PALPANELS · The palette as Dorico's Notations panels: one panel at a time from a vertical strip at the panel's right edge, in Dorico's order, each folded into Dorico's own sections, words two to a row · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1113
 - 2026-12-10 · b0783d5bc · PALDORICO · The palette grouped as Dorico's panels: Holds and pauses, Pedals and Lines their own sections; octave lines with the clefs; tremolos and bar repeats with the repeats; swing with the tempo · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1112
 - 2026-12-10 · ec204bf3e · PANOSIB · Panorama as Sibelius: one sheet on the desk, every bar numbered, the light-blue magic margin held at the left as the line scrolls · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1111
 - 2026-12-10 · 4b46d671f · CATTAB44 · The palette's category tabs 44 tall, as every segmented row's thumb (similarity: alike parts share one size) · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1111
