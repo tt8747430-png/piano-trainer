@@ -8,8 +8,9 @@ pointer after it is the full text, read when the item in hand needs it. A rule l
 - The screenshots are the spec; the latest words win; read through typos for intent. → owner-way
 - A loop ("continue", "improve", `/loop`) ends only on "stop": every message ends in a tool call; a done item is one
   line, then the next. → owner-way, Loops and refactors
-- Nothing stops a loop: a publish (refused or not), a skill's STOP or report step, a nudge, a wait, a full context.
-  → owner-way, A loop never stops
+- Nothing stops a loop: a publish (refused or not), a skill's STOP or report step, a nudge, a wait, an agent's
+  pending report, a finished ask, a full context. The Stop hook `loop-guard.mjs` holds it while Now says
+  `Loop: running`; a loop's start sets it (`now.mjs --loop running`), "stop" clears it. → owner-way, A loop never stops
 - No questions in a loop: research, decide, build, say it in one line. Security, secrets, accounts, hosting and
   installing outside skills stay the owner's, even in a loop. → owner-way, Whose decision
 - Every new ask goes verbatim into `design/specs/loop-plan.md` first, queued ahead ("first"); Now kept current; a

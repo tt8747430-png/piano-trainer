@@ -21,12 +21,15 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Now
 
+- Loop: running
 - Area: `score-editor`
 - Item: [drags][notation] A beam join on an arranged piano part changes no beam
-- Reached: traced: the printed piano is not the draft for chart songs (see queue); next: Layout's controls as text controls
+- Reached: Stop hook loop-guard added; next: Layout's controls as text controls
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "continue in loop and fix all hte instructions taht maded you stop" (I ended a turn on a closing
+  report after publishing v1109, and earlier ended one to wait for an agent)
 - 2026-12-10: "no we still refactor the instructions to speed up the development and designin g" (the hairpin
   question was a reminder; the loop stays on the instructions refactor until it is finished)
 - 2026-12-10: "and also can you add and check all the features for possibilities to make them also more intuitive by

@@ -126,7 +126,8 @@ differs, these win, for both.
 
 ### A loop never stops
 
-Only the word "stop" ends a loop (owner, 2026-11-14: "continue in loop and don't stop and fix all the instructions that
+The Stop hook (`.claude/hooks/loop-guard.mjs`) refuses to end a turn while the plan's Now says `Loop: running`, and
+names the next item; "stop" sets it to `stopped` (`node scripts/now.mjs --loop stopped`). Only the word "stop" ends a loop (owner, 2026-11-14: "continue in loop and don't stop and fix all the instructions that
 make you stop"; 2026-11-18: "you have basically no reason to stop, only if i say \"stop\""; 2026-11-27: "there is no
 reason to stop at all"). Every message in a loop ends in a tool call, never in text. Each of these ended a loop once, and
 none is a reason to end a turn:
@@ -140,6 +141,10 @@ none is a reason to end a turn:
 - something waiting (a background command, shots, a build, a wakeup): start the next item while it runs. `ScheduleWakeup`
   is only a safety net for a container restart;
 - a full context or a long session: the session compacts itself and carries on from the summary;
+- an agent's report the next step needs (2026-12-10, ended a turn "waiting for the research report"): its
+  item waits, the next queue item or a part that does not need the report starts in the same turn;
+- the wish to tell the owner all that was done (2026-12-10, a closing report after two asks were finished): the
+  record is the commits, the plan and the ledger; one line per finished item, then the next tool call;
 - a publish of any kind (a canvas, a page, an Artifact block, a blocked or refused publish, a publish that asks to be
   explained): never a reason to stop or to report (owner, 2026-12-09: "publishing an artifact block is also not an
   excuse or reason to stop"); one line, then the next item;
