@@ -8,11 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · 05a58b048 · STEMRING · The chosen note's stem tip shows its drag point, the same hollow ring as the other handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
-- 2026-12-10 · 1672b6471 · GRIPS · The chosen note's < and > wedge grips and its arc grip removed (they read as printed marks); one hollow ring handle beside the head, Drag to a note: tie or slur, as a slur's own end handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
-
 ## Changes
 
+- 2026-12-10 · 05a58b048 · STEMRING · The chosen note's stem tip shows its drag point, the same hollow ring as the other handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1109
+- 2026-12-10 · 1672b6471 · GRIPS · The chosen note's < and > wedge grips and its arc grip removed (they read as printed marks); one hollow ring handle beside the head, Drag to a note: tie or slur, as a slur's own end handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1109
 - 2026-12-10 · a42c6e4a3 · ONESCRIPT · The draft's laptop board gains Go to bar and the panel's window states (Docked right, at the bottom, Floating, Maximised, View mode menu), as the editor's; one script for both sizes · EditorDraftLaptop · v1108
 - 2026-12-10 · 2624ac734 · WINDOW · The panel as a window, as Rider's tool windows: Dock left, right, at the bottom, Float, Maximise and Hide from a View mode ⋮, Maximise beside Pop out while floating; wide places in columns (States: The panel docked right, at the bottom, floating, maximised, its View mode menu) · EditorLaptop, EditorDraftLaptop · v1108
 - 2026-12-10 · 9c805df61 · CHORDBUILD · Build a chord as Flat's Chord panel: Root, Quality and Bass tabs, quiet grids, Add (State: Build a chord) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1108
