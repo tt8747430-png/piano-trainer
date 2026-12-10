@@ -195,3 +195,19 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   hairpins), Force/Intensity of Attack (fz, ffz, rfz, rffz, sfz, sffz, mfz, then our sf, rf, sfp, sfpp), Combined (a
   subito chip; fp between two louder and softer steppers; swap). Type a dynamic goes, as Popovers holds it; fp and pf
   are made in Combined. What Show More reveals is not in the shots; it waits on the manual's Dynamics panel page.
+
+- **Ornaments complete (v1124):** shots 143 and 144, the names from Dorico's popover entries. Jazz: Plop, Lift short,
+  medium and long; Scoop, Lip fall short, medium and long; Scoop rough and smooth, Doit rough and smooth; Plop rough
+  and smooth, Fall rough and smooth; Remove; then Bend, Flip, Jazz turn, Smear. Baroque and Classical: Dorico's 40 in
+  its order (Trill, Short trill, Mordent, Turn; Inverted turn, Haydn ornament, Pincé, Port de voix; then the
+  precomposed cadences, slides, slide-trills, turn-trills, Schleifer, Shake, Tremblement, Tremblement appuyé, Turn
+  with slash, Turn up, Inverted turn up), each drawn from its Bravura glyph. Arpeggiation: Upwards, Downwards,
+  Curved, Non arpeggio. Glissandi: Straight, Wavy. Guitar: Guitar bend, Vibrato bar dive and return, Vibrato bar
+  scoop, Vibrato bar dip, then the Vibrato bar line across the row. Our Lower mordent is Dorico's Mordent and our
+  Mordent its Short trill. Tremolo with attack and with release, New repeat ending and Add segment to existing
+  repeat ending take the popover's names too. The rough and smooth jazz names read the shot by the popover's plop,
+  scoop, lift, doit and fall with their smooth forms.
+- **The layout's rule (v1124):** a section is a 12-column grid; an item spans 3 (four to a row) or, when its glyph is
+  wide, 4 (three to a row), as Dorico's Baroque and Classical rows run four then three; `DCOLS` sets a section's
+  count where Dorico keeps one; `GSPAN` sets one item (the Vibrato bar line across the row). A section can continue
+  without a head after a button (Jazz after Remove).
