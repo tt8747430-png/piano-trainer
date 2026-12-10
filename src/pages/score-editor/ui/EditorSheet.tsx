@@ -468,6 +468,7 @@ export function EditorSheet({
                     <SheetCommentsShown value={sheetComments}>
                       <ScoreMenu>
                         <ScoreSheet
+                          touchRoom={addOnDrag}
                           draft={draft}
                           caret={caret}
                           playhead={playhead}

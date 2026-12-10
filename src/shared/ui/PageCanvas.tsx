@@ -42,9 +42,11 @@ function tallestLine(pages: HTMLElement | null): number | undefined {
 export function PageCanvas({
   column,
   covered,
+  leastZoom,
   children,
 }: {
   column?: number | undefined
+  leastZoom?: number | undefined
   covered?: { readonly right?: number; readonly bottom?: number } | undefined
   children: ReactNode
 }) {
@@ -114,13 +116,16 @@ export function PageCanvas({
     if (screen.width <= 0 || sheet.width <= 0) return
     const whole = fitWidth(sheet, column, screen, { right, line: tallestLine(content.current) })
     setFitted(whole.zoom)
-    show(whole)
+    show(leastZoom !== undefined && leastZoom > whole.zoom ? { ...whole, zoom: leastZoom } : whole)
     const line = revealed.current?.isConnected
       ? revealed.current
       : content.current?.querySelector('[data-slot="sheet-line"]')
     if (line) bring(line)
-  }, [show, sheet, column, screen, right, bring])
+  }, [show, sheet, column, screen, right, bring, leastZoom])
 
+  useLayoutEffect(() => {
+    moved.current = false
+  }, [leastZoom])
   useLayoutEffect(() => {
     if (!moved.current) fit()
   }, [fit])

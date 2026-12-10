@@ -418,7 +418,7 @@ now carries each note's start through to its written pieces as `into`). Verovio 
 so the MEI tie carries `type="lift-<head>_<tail>"` and our pass (`liftTies`, after `liftBeams`) moves the tie's
 curve by the line between the two heights. Reset position clears them with the note's other offsets.
 
-### The loupe and Add note on drag, on touch, as Flat's (built 2026-12-10, its zoom still to come)
+### The loupe and Add note on drag, on touch, as Flat's (built 2026-12-10)
 
 Flat (`flat/score-editing/DRAG_INTERACTIONS.md` D0.17, D1.6, D1.7; `NOTE_INPUT.md` T4.3–T4.5) covers a finger's
 drag of a note with a loupe, and turns a touch at the caret into a new note while "Add note on drag" is on.
@@ -431,6 +431,7 @@ drag of a note with a loupe, and turns a touch at the caret into a new note whil
   drag". On, a touch in the caret's column starts a new note at the chosen value that follows the finger with the
   loupe and a tick per line (the haptics above), and is written where it lifts; one Undo. Off, the same touch drags
   the note already there.
-- **Its zoom.** Turning it on zooms the page until one staff space is at least 12px, at most 3×, the caret kept in
-  view; turning it off returns the zoom it had.
+- **Its zoom.** Turning it on zooms the canvas until one staff space is at least 12px, at most 3× (`PageCanvas`'s
+  `leastZoom`; the phone page view scales its lines instead), the caret's line brought into view; turning it off
+  fits the music again.
 - Words: "Add note on drag"; its status line "Touch the caret and drag to place a note". Russian in `ru` with them.

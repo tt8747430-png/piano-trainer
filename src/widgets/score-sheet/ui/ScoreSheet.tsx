@@ -27,7 +27,7 @@ import {
 } from '@/shared/ui'
 import { lineLead, measureWidths, lineLabels, notate, type StaffId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
-import { labelRow, scoreHeight, useStaffLabels } from '@/shared/ui/score'
+import { labelRow, scoreHeight, SPACE_PX, useStaffLabels } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
 import { createLineSheets, untimed, type LineSheet } from '../model/line-sheets'
 import { lineMusic, oneLine } from '../model/line-music'
@@ -41,6 +41,8 @@ const NO_STAVES: readonly StaffId[] = []
 const LINE_GAP = 16
 const FULL_WIDTH = 760
 const LEAST_SCALE = 0.62
+const TOUCH_SPACE = 12
+const MOST_TOUCH_ZOOM = 3
 
 type PageItem =
   | { readonly kind: 'title' }
@@ -82,6 +84,7 @@ export function ScoreSheet({
   lyrics = true,
   transposing = false,
   fingers = false,
+  touchRoom = false,
   names = false,
   edit,
   hidden = NO_STAVES,
@@ -108,6 +111,7 @@ export function ScoreSheet({
   lyrics?: boolean
   transposing?: boolean
   fingers?: boolean
+  touchRoom?: boolean
   names?: boolean
   edit: EditPrinted
   hidden?: readonly StaffId[]
@@ -142,9 +146,16 @@ export function ScoreSheet({
   const headings = useHeadings(draft)
   const gap = fullLayout(draft.layout).staffSpace
   const paper = deskWidth - PHONE_PAGE_INSET
-  const sized = phonePage
+  const fitted = phonePage
     ? Math.min(1, Math.max(LEAST_SCALE, paper / FULL_WIDTH)) * staffScale(draft.layout)
     : PRINT_SCALE * staffScale(draft.layout)
+  const sized =
+    phonePage && touchRoom
+      ? fitted * Math.min(MOST_TOUCH_ZOOM, Math.max(1, TOUCH_SPACE / (fitted * SPACE_PX)))
+      : fitted
+  const leastZoom = touchRoom
+    ? Math.min(MOST_TOUCH_ZOOM, TOUCH_SPACE / (sized * SPACE_PX))
+    : undefined
   const widths = useMemo(
     () => (whole ? measureWidths({ ...whole, staves: drawn }, sized, chordNames, labels) : []),
     [whole, drawn, sized, chordNames, labels],
@@ -253,7 +264,7 @@ export function ScoreSheet({
     )
     return (
       <LayerNames value={layerName}>
-        <PageCanvas column={PAGE.width} covered={covered}>
+        <PageCanvas column={PAGE.width} covered={covered} leastZoom={leastZoom}>
           <section aria-label={t('sheet.label')} className="flex flex-col items-center gap-8 p-6">
             {dealt.map((page, index) => (
               <SheetPage
@@ -298,7 +309,7 @@ export function ScoreSheet({
 
   return (
     <LayerNames value={layerName}>
-      <PageCanvas covered={covered}>
+      <PageCanvas covered={covered} leastZoom={leastZoom}>
         <section aria-label={t('sheet.label')}>
           <SheetPage
             number={1}
