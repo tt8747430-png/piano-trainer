@@ -27,6 +27,9 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [canvas] The laptop boards built without `.replace` patches on the phone's output (`ED4L = ED4.replace(...)`,
+      `_PANELOLD`): each patch folded into the kit or the board's own generator, so a changed state list can never
+      silently drop a laptop state again; `rebuild.sh` shows no board reverted. Done a42c6e4a3: one script for both sizes (`LAP`, `EDSIZE`), the panel built in place.
 - [x] [instructions] (2026-12-10, first) The instructions refactored, as `design/specs/instructions-refactor.md`, steps 1 to 7 in order,
       one commit each; then the Layout item.
 - [x] (first) Speed: one reusable editor check script (`checks/editor.mjs`: modes, sizes, scroll and ring checks) instead of a scratch script per item; bug fixes with no look change go straight to the app, the canvas only for what changes the look.

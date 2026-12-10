@@ -23,7 +23,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Area: `score-editor`
 - Item: Layout's controls as proper text controls, grouped.
-- Reached: the merges and automation (split-spec, parallel states, now.mjs); next, Layout's controls: today's panel shot and its controls listed.
+- Reached: laptop editor boards from one script (a42c6e4a3); next: the editor's eight key injections as one helper
 
 ## The owner's asks, verbatim (open)
 
@@ -79,9 +79,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
-- [ ] [canvas] The laptop boards built without `.replace` patches on the phone's output (`ED4L = ED4.replace(...)`,
-      `_PANELOLD`): each patch folded into the kit or the board's own generator, so a changed state list can never
-      silently drop a laptop state again; `rebuild.sh` shows no board reverted.
 - [ ] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
       text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
       a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
