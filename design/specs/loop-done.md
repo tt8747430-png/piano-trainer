@@ -40,6 +40,11 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
+      text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
+      a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
+      guides (snap to the other texts' edges and centres, equal gaps shown). Research PowerPoint, Keynote, Figma,
+      MuseScore's and Dorico's text editing; look at the owner's photos in `piano-data` first.
 - [x] [layout][notation] A font per text part, and sizes for chord symbols and tempo and expressions (the board's Text
       styles): a store shape change kept readable from today's saves, and each part's font and size given to the
       engraving (`textFamily`, Verovio's `harm` and `tempo` fonts).

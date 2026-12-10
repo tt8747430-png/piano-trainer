@@ -39,6 +39,50 @@ const SLIP = 8
 const GRIP = 44
 const KNOB = 8
 
+const SNAP = 6
+const PAD = 3
+
+const TEXT_MARKS: ReadonlySet<string> = new Set([
+  'text',
+  'expression',
+  'tempo',
+  'swing',
+  'figures',
+  'numeral',
+  'nashville',
+])
+
+interface Frame {
+  readonly left: number
+  readonly top: number
+  readonly width: number
+  readonly height: number
+}
+
+interface TextGuides {
+  readonly frame: Frame
+  readonly xs: readonly number[]
+  readonly ys: readonly number[]
+  readonly place: string
+}
+
+const framed = (box: Frame): Frame => ({
+  left: box.left - PAD,
+  top: box.top - PAD,
+  width: box.width + 2 * PAD,
+  height: box.height + 2 * PAD,
+})
+
+function snapTo(edges: readonly number[], lines: readonly number[], within: number) {
+  let best: { by: number; at: number } | null = null
+  for (const edge of edges)
+    for (const at of lines) {
+      const by = at - edge
+      if (Math.abs(by) < within && (!best || Math.abs(by) < Math.abs(best.by))) best = { by, at }
+    }
+  return best
+}
+
 const curved = (kind: string) => kind.startsWith('tie') || kind === 'slur'
 
 const centre = (box: { readonly left: number; readonly right: number }) =>
@@ -55,6 +99,7 @@ export function MarkTargets({
   edit,
   onField,
   onWedge,
+  placeName,
 }: {
   edit: EditPrinted
   layout: ScoreLayout
@@ -62,8 +107,10 @@ export function MarkTargets({
   marks: SheetMarks
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
   onWedge?: ((layer: NoteLayer, from: Tick, to: Tick, wedge: Wedge) => void) | undefined
+  placeName: (tick: Tick) => string
 }) {
   const { t } = useTranslation('editor')
+  const [guides, setGuides] = useState<TextGuides | null>(null)
   const least = useTouchTarget()
   const [touch] = useState(() => !hasFinePointer())
   const nameOf = (kind: string) => {
@@ -164,6 +211,44 @@ export function MarkTargets({
       return
     }
     const start = event.shiftKey ? null : marks.placeOf(from)
+    if (start && TEXT_MARKS.has(mark.kind)) {
+      const half = spaceOf(layout) / 2
+      const snap = SNAP / zoom
+      const width = mark.right - mark.left
+      const height = mark.bottom - mark.top
+      const others = (layout.marks ?? []).filter(
+        (other) => other.id !== mark.id && TEXT_MARKS.has(other.kind),
+      )
+      const home = { left: mark.left - start.along * half, top: mark.top + start.by * half }
+      const xLines = [home.left, ...others.flatMap((o) => [o.left, centre(o), o.right])]
+      const yLines = [home.top, ...others.flatMap((o) => [o.top, (o.top + o.bottom) / 2, o.bottom])]
+      const place = placeName(line.start + mark.tick)
+      let held = false
+      let joined = false
+      followPointer(
+        (event) => {
+          let dx = (event.clientX - x) / zoom
+          let dy = (event.clientY - y) / zoom
+          if (!held && Math.hypot(dx, dy) < SLIP) return
+          held = true
+          const left = mark.left + dx
+          const top = mark.top + dy
+          const alongX = snapTo([left, left + width / 2, left + width], xLines, snap)
+          const alongY = snapTo([top, top + height / 2, top + height], yLines, snap)
+          dx += alongX?.by ?? 0
+          dy += alongY?.by ?? 0
+          joined = placeNow(start.along + dx / half, start.by - dy / half, joined) || joined
+          setGuides({
+            frame: { left: mark.left + dx, top: mark.top + dy, width, height },
+            xs: alongX ? [alongX.at] : [],
+            ys: alongY ? [alongY.at] : [],
+            place,
+          })
+        },
+        () => setGuides(null),
+      )
+      return
+    }
     if (start) {
       const half = spaceOf(layout) / 2
       let held = false
@@ -265,9 +350,10 @@ export function MarkTargets({
     if (mark.kind === 'text' || mark.kind === 'figures' || mark.kind === 'dynamic')
       onField?.({ kind: mark.kind }, line.start + mark.tick, staffLayer(mark.staff))
   }
-  return (layout.marks ?? []).map((mark) => {
+  const shown = (layout.marks ?? []).map((mark) => {
     const ref = refOf(mark, mark.tick)
     const chosen = marks.chosen.some((each) => sameMark(each, ref))
+    const text = TEXT_MARKS.has(mark.kind)
     const name = t('printed.markAt', { mark: nameOf(mark.kind), bar: barOf(mark.tick) })
     const target = (
       <ScoreTarget
@@ -277,6 +363,7 @@ export function MarkTargets({
         }
         drags
         aria-pressed={chosen}
+        className={text ? 'hover:bg-transparent' : undefined}
         data-slot="mark-target"
         onPointerDown={down(mark)}
         onClick={(event) => event.stopPropagation()}
@@ -343,6 +430,21 @@ export function MarkTargets({
     return (
       <Fragment key={mark.id}>
         {mark.kind === 'tempo' ? edit({ kind: 'tempoChange' }, target) : target}
+        {text && chosen && !guides ? (
+          <span
+            aria-hidden
+            data-slot="text-chosen"
+            className="pointer-events-none absolute z-20 rounded-[2px] ring-[1.5px] ring-ring"
+            style={{
+              ...framed({
+                left: mark.left,
+                top: mark.top,
+                width: mark.right - mark.left,
+                height: mark.bottom - mark.top,
+              }),
+            }}
+          />
+        ) : null}
         {arch}
         {grips}
         {chosen && marks.chosen.length === 1 && mark.kind === 'dynamic' && onWedge ? (
@@ -351,4 +453,48 @@ export function MarkTargets({
       </Fragment>
     )
   })
+  return (
+    <>
+      {shown}
+      {guides ? (
+        <>
+          {guides.ys.map((at) => (
+            <span
+              key={`y${at}`}
+              aria-hidden
+              data-slot="text-guide"
+              className="pointer-events-none absolute inset-x-0 z-20 border-t border-dashed border-ring"
+              style={{ top: at }}
+            />
+          ))}
+          {guides.xs.map((at) => (
+            <span
+              key={`x${at}`}
+              aria-hidden
+              data-slot="text-guide"
+              className="pointer-events-none absolute z-20 border-l border-dashed border-ring"
+              style={{
+                left: at,
+                top: guides.frame.top - 4 * SNAP,
+                height: guides.frame.height + 8 * SNAP,
+              }}
+            />
+          ))}
+          <span
+            aria-hidden
+            data-slot="text-chosen"
+            className="pointer-events-none absolute z-20 rounded-[2px] ring-[1.5px] ring-ring"
+            style={{ ...framed(guides.frame) }}
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute z-40 -translate-y-full rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background"
+            style={{ left: guides.frame.left - PAD, top: guides.frame.top - PAD - 6 }}
+          >
+            {guides.place}
+          </span>
+        </>
+      ) : null}
+    </>
+  )
 }

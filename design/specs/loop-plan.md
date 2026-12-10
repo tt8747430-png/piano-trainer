@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [layout][notation] A font per text part, and sizes for chord symbols and tempo and expressions
-- Reached: reading the store and engraving
+- Item: [text][drags][canvas][look] Text on the score as text boxes
+- Reached: reading the owner's photos and the editor's text marks
 
 ## The owner's asks, verbatim (open)
 
@@ -88,12 +88,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-
-- [ ] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
-      text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
-      a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
-      guides (snap to the other texts' edges and centres, equal gaps shown). Research PowerPoint, Keynote, Figma,
-      MuseScore's and Dorico's text editing; look at the owner's photos in `piano-data` first.
 - [ ] [palette][words][canvas][look] (first) The palette regrouped, as Dorico's panels, windows and tabs (the owner's Dorico images when they arrive): every section audited against MuseScore 4's palettes, Dorico's panels, Sibelius's
       ribbon, Flat's and editors not yet researched (Notion, Finale, StaffPad, Noteflight, Guitar Pro, LilyPond's
       Frescobaldi); groups named as musicians look for them; keys never hidden when nothing is chosen (greyed with

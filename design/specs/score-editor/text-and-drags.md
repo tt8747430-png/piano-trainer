@@ -288,3 +288,18 @@ a note, a slur or a tie chosen the arrows move pitch as before. The offset is th
 the dynamics' italic, holding the dynamic already there. Enter writes what is typed when it is one of the palette's
 dynamics (ppp to fff, sf, sfz, fp…; any case), an empty field takes the dynamic away, and the field closes; Esc
 leaves it unchanged. Greyed, with why, where there is no note.
+
+### Every printed text as a text box (2026-12-10)
+
+The owner's ask covered "a chord symbol (and every printed text)". Chord symbols were built first (`chords.md`, Chord
+symbols as text boxes); the score's other text now behaves the same: staff text, expressions, tempo marks, swing,
+figured bass, Roman numerals and Nashville numbers (`TEXT_MARKS`, `MarkTargets.tsx`).
+
+- **Chosen:** a click frames the text, 1.5 in the ring colour, 3 out, corners 2, no fill; the grey hover fill on its
+  target is gone, and no caret bar stands beside anything chosen (`LineOverlay`).
+- **Moved:** a drag moves it freely both ways (its offsets, `ho` and `vo`); Shift keeps the old move by beats. Guides
+  as PowerPoint's smart guides, dashed in the ring colour: its own place (where its offsets are zero) and every other
+  text's left, centre and right, top, middle and bottom snap within 6 and draw their line; the frame follows the
+  pointer, and the dark tip names the beat it belongs to ("Bar 1, beat 1").
+- **Typed:** a double click opens staff text, figures and dynamics in place, as before; a tempo opens its tempo menu.
+- The canvas's chord states (A chord symbol chosen, A chord symbol dragged) draw the pattern for every text.
