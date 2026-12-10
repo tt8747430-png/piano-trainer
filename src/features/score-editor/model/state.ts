@@ -271,6 +271,7 @@ export type EditorAction =
   | { readonly type: 'explode' }
   | { readonly type: 'slashes' }
   | { readonly type: 'realize' }
+  | { readonly type: 'nameChords' }
   | { readonly type: 'exchangeVoices' }
   | { readonly type: 'removeTime' }
   | { readonly type: 'barLength'; readonly units: number }

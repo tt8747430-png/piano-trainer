@@ -8,7 +8,7 @@ import { barAt, totalTicks } from './timeline'
 
 const STRUCK_TOGETHER_MS = 100
 
-function chordOfKeys(keys: readonly Midi[]): Chord | undefined {
+export function chordOfKeys(keys: readonly Midi[]): Chord | undefined {
   for (const found of nameChords([...keys].sort((a, b) => a - b))) {
     const chord = readChordSymbol(found.symbol)
     if (chord) return chord

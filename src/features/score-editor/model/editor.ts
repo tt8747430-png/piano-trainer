@@ -5,6 +5,7 @@ import {
   withEndText,
   withHeaderLine,
 } from '@/entities/piece'
+import { nameChords } from './named-chords'
 import { markBars, numberBar, stretchedEnding } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
@@ -885,6 +886,11 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             selection: state.selection,
           })
         : state
+    case 'nameChords':
+      return commit(state, nameChords(draft, chosenBars(state)), {
+        struck: null,
+        selection: state.selection,
+      })
     case 'realize':
       return layer === 'chords'
         ? state

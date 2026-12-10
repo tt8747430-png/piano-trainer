@@ -6,6 +6,7 @@ import {
   numberChanged,
   canFillSlashes,
   canRealizeChords,
+  canNameChords,
   chosenBars,
   emptyTrailingBars,
   linesIn,
@@ -36,6 +37,7 @@ export function BarKeys() {
   const broken = useEditorState((state) => startsLine(state.draft, chosenBars(state).from))
   const slashable = useEditorState(canFillSlashes)
   const realizable = useEditorState(canRealizeChords)
+  const nameable = useEditorState(canNameChords)
   const trailing = useEditorState((state) => emptyTrailingBars(state.draft) !== null)
   const lined = useEditorState((state) => linesIn(state.draft, linesScope(state)))
   const barKey = (edit: BarKeyEdit) => (
@@ -199,6 +201,27 @@ export function BarKeys() {
             strokeWidth="1.5"
             strokeLinecap="round"
             d="M13 18.5V3M18 4.5a2.6 2.6 0 1 0 0 4"
+          />
+        </svg>
+      </PaletteKey>
+      <PaletteKey
+        label={t('nameChords')}
+        disabled={!nameable}
+        reason={t('reason.noChordToName')}
+        onClick={() => actions.dispatch({ type: 'nameChords' })}
+      >
+        <svg aria-hidden viewBox="0 0 24 24" className="size-6">
+          <path
+            fill="currentColor"
+            d="M4 19.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9ZM4 14.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9ZM4 9.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9Z"
+          />
+          <path
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            d="M10 18.5V3M18 19V6M14.5 9.5L18 6l3.5 3.5"
           />
         </svg>
       </PaletteKey>

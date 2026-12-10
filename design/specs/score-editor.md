@@ -1232,6 +1232,10 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Chord symbols from the notes (built 2026-12-10)
+
+Dorico's Generate Chord Symbols from Selection (`dorico/ui-flow/COMMANDS.md`), MuseScore's chord symbols from a selection. Bars' key after Realize chord symbols names the chord the chosen bars' notes make, beat by beat, across both staves and both hands, through the same naming the keys use when a chord is played into the chord row (`chordOfKeys`); a symbol is written only where the chord changes, and the chosen bars' old symbols give way to the new. Greyed with "Choose bars whose notes make a chord." The icon is Realize's notes with an arrow rising to the chord row. Undo takes it back. Board: the tile after Realize.
+
 #### Paste into voice 1 and 2 (built 2026-12-10)
 
 Dorico's Edit › Paste Into Voice (`Edit.PasteIntoVoice`). Both right-click menus hold Paste into voice 1 and Paste into voice 2 after Paste double duration: the copied notes go into that voice of the piano staff at the caret, only that voice's notes in their span are replaced, and the other voice is left as it was, so a copied tune becomes a held line under another. Greyed off a piano staff or with nothing copied. Board: the two rows after Paste double duration on both menus, the menus' height clamp grown by their 88.

@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Chord symbols from the notes (the loop, 2026-12-10, Dorico's Generate Chord Symbols from Selection):** Bars'
+  key after Realize chord symbols names the chosen bars' chords from their notes, beat by beat, where they change.
 - **Paste into voice 1 and 2 (the loop, 2026-12-10, Dorico's Paste Into Voice):** the right-click menus paste the
   copied notes into one voice of the piano staff, the other voice kept.
 - **Scissors (the loop, 2026-12-10, Dorico's U and ⌥U):** Notes' keys after Force duration cut the chosen notes after
