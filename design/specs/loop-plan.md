@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [engrave] Dorico's engraving rules
-- Reached: vertical justification done; next: stems 3.5 spaces, then the queue's handles item
+- Item: [dorico] Handles on slurs and ties
+- Reached: storage settled in the offsets record; next: the handles' board
 
 ## The owner's asks, verbatim (open)
 
@@ -69,7 +69,9 @@ Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): w
 what the owner sees, then housekeeping, then what waits on the owner.
 
 - [ ] [dorico] Handles on slurs and ties (start, end, two control points) and beams (two end heights), each a stored
-      delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
+      delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`). Storage settled
+      (2026-12-10): no new shape, each end a key in the note's `offsets`/`shifts` record (as `arch` is), MEI
+      `startvo`/`endvo`/`startho`/`endho`. Waits on the board: how a handle is picked and shown (UI, board first).
 - [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
