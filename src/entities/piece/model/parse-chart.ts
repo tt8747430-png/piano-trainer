@@ -54,6 +54,7 @@ const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   Reh: { rehearsalMark: true },
   Coda: { coda: true },
   Page: { pageBreak: true },
+  Mvt: { movement: true },
   '%': { barRepeat: 1 },
   '%%': { barRepeat: 2 },
   '%%%%': { barRepeat: 4 },

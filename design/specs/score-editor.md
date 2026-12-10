@@ -1226,6 +1226,17 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Movements (built 2026-12-10)
+
+Bars gains New movement after Page break, as Dorico's flows (Setup › Add Flow, ⇧F; `dorico/piano-trainer-comparison`,
+M10: a method book's page of several exercises, a suite's movements). It marks the bar it is chosen on (never the
+song's first) and, turned on, ends the bar before with a final barline and starts a new line there; chosen again it
+takes the mark off and leaves the barline. A movement counts its bars from 1, as Dorico numbers each flow: the
+printed numbers (Verovio's `n`, the line's first number) restart, and its first line prints no number and the
+staves' full names, as the song's first line does. Playback leaves the Gap after final barlines between movements.
+The mark is saved as `Mvt` among the bar's words. A movement's title is its section's heading, set by New section.
+Board: the Bars palette's `mvt` tile.
+
 #### 2-up and Booklet (built 2026-12-10)
 
 Export gains 2-up (.pdf) and Booklet (.pdf) after Parts, as Dorico's Print mode page arrangements (Normal, 2-up,

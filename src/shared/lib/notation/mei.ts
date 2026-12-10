@@ -1,5 +1,5 @@
 import {
-  barNumber,
+  movementBarNumber,
   EXPRESSION_TEXT,
   keySignature,
   transposedKey,
@@ -519,7 +519,7 @@ class Writer {
         : repeatSign(this.score.measures, index)
     const attrs = [
       `xml:id="m-${index}"`,
-      `n="${barNumber(index, this.score.pickup === true)}"`,
+      `n="${movementBarNumber(this.score.measures, index, this.score.pickup === true)}"`,
       last.barline ? `right="${RIGHT[last.barline]}"` : '',
       measure.repeatStart ? 'left="rptstart"' : '',
     ].filter(Boolean)

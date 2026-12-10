@@ -72,6 +72,23 @@ export function BarKeys() {
           <path d="M15 11v4h-6 M11 13l-2 2 2 2" />
         </svg>
       </PaletteKey>
+      <PaletteKey
+        label={t('barline.movement')}
+        onClick={() => actions.dispatch({ type: 'barMarks', choice: 'movement' })}
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-6"
+        >
+          <path d="M4 5v14 M8 5v14 M13 12h7 M17 9l3 3-3 3" />
+        </svg>
+      </PaletteKey>
       {REPEAT_BAR_CHOICES.map((choice) => (
         <PaletteKey
           key={choice}

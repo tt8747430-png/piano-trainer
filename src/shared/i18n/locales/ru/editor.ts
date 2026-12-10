@@ -137,6 +137,7 @@ export const editor: LocaleResources['editor'] = {
     ending3: 'Третья вольта',
     ending4: 'Четвёртая вольта',
     pageBreak: 'Разрыв страницы',
+    movement: 'Новая часть',
     barRepeat1: 'Повтор такта',
     barRepeat2: 'Повтор двух тактов',
     barRepeat4: 'Повтор четырёх тактов',

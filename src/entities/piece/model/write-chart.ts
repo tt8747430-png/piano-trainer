@@ -54,6 +54,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
   const chords = chordsText(bar, meter)
   return [
     ...(bar.pageBreak ? ['Page'] : []),
+    ...(bar.movement ? ['Mvt'] : []),
     ...(bar.rehearsalMark ? ['Reh'] : []),
     ...(bar.segno ? ['Segno'] : []),
     ...(bar.coda ? ['Coda'] : []),

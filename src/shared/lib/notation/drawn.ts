@@ -28,6 +28,7 @@ const startsAnew = (measure: Measure, before: Measure) =>
   measure.rehearsalMark !== undefined ||
   measure.coda !== undefined ||
   measure.pageBreak !== undefined ||
+  measure.movement !== undefined ||
   measure.tempo !== undefined ||
   measure.barRepeat !== undefined ||
   measure.multiRest !== undefined ||

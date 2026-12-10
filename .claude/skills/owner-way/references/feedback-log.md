@@ -238,6 +238,9 @@ owner's, typos fixed.
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.
 
+- **Movements (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Bars gains New
+  movement, as Dorico's flows: a final barline before it, a new line, its bars counted from 1 with full staff names.
+
 - **2-up and Booklet (2026-12-10, owner: "improve the export or print"):** Export gains 2-up (.pdf) and Booklet
   (.pdf) after Parts, as Dorico's page arrangements, two pages a landscape sheet, the booklet folded in order.
 

@@ -1,8 +1,9 @@
-import { barNumber } from '@/shared/lib/music'
+import { movementBarNumber } from '@/shared/lib/music'
 
 export interface LabelledBar {
   readonly section: number
   readonly tempo?: number | undefined
+  readonly movement?: true
 }
 
 export interface BarLabel {
@@ -21,7 +22,9 @@ export function barLabels(
     const at = from + index
     const starts = at === 0 || bars[at - 1]?.section !== bar.section
     return {
-      ...(index === 0 && at > 0 ? { number: barNumber(at, pickup) } : {}),
+      ...(index === 0 && at > 0 && !bar.movement
+        ? { number: movementBarNumber(bars, at, pickup) }
+        : {}),
       ...(starts ? { section: bar.section } : {}),
       ...(bar.tempo === undefined ? {} : { tempo: bar.tempo }),
     }

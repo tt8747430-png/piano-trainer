@@ -29,6 +29,7 @@ export const REPEAT_BAR_CHOICES = ['barRepeat1', 'barRepeat2', 'barRepeat4', 'mu
 export type BarMarkChoice =
   | (typeof BARLINE_CHOICES | typeof JUMP_CHOICES | typeof REPEAT_BAR_CHOICES)[number]
   | 'pageBreak'
+  | 'movement'
   | 'rehearsalMark'
 
 const BARLINE_OF: Partial<Record<BarMarkChoice, Barline>> = {
@@ -69,6 +70,15 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
   if (choice === 'multiRest') return multiRest(draft, { from, to })
   const barline = BARLINE_OF[choice]
   const ending = ENDING_OF[choice]
+  if (choice === 'movement') {
+    if (from === 0) return draft
+    const marked = withBar(draft, from, (bar) => toggled(bar, 'movement', true))
+    if (!barMarkOn(marked, from, 'movement')) return marked
+    return newLine(
+      withBar(marked, from - 1, (bar) => withMark(bar, 'barline', 'final')),
+      from,
+    )
+  }
   if (choice === 'pageBreak') {
     const marked = withBar(draft, from, (bar) => toggled(bar, choice, true))
     return marked.sections === draft.sections || !barMarkOn(marked, from, 'pageBreak')

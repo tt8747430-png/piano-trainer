@@ -32,7 +32,11 @@ export const SheetLabels = memo(function SheetLabels({
   const labels = useMemo(
     () =>
       barLabels(
-        performance.bars.map((bar, index) => ({ section: bar.section, tempo: tempos[index] })),
+        performance.bars.map((bar, index) => ({
+          section: bar.section,
+          tempo: tempos[index],
+          ...(bar.movement ? { movement: true } : {}),
+        })),
         firstBar,
         firstBar + layout.measures.length,
         opensOnPickup(performance.bars, performance.meter),

@@ -19,6 +19,7 @@ export interface BarMarks {
   readonly fine?: true
   readonly toCoda?: true
   readonly pageBreak?: true
+  readonly movement?: true
   readonly barRepeat?: BarRepeat
   readonly multiRest?: number
 }
@@ -53,6 +54,7 @@ const MARK_KEYS = [
   'fine',
   'toCoda',
   'pageBreak',
+  'movement',
   'barRepeat',
   'multiRest',
 ] as const satisfies readonly (keyof BarMarks)[]
@@ -79,6 +81,7 @@ export function withoutBarMarks<B extends BarMarks>(bar: B): Omit<B, keyof BarMa
     fine: _fine,
     toCoda: _toCoda,
     pageBreak: _pageBreak,
+    movement: _movement,
     barRepeat: _barRepeat,
     multiRest: _multiRest,
     ...plain
@@ -154,4 +157,13 @@ export function playOrder(bars: readonly BarMarks[], again = false): number[] {
     i += 1
   }
   return order
+}
+
+export function movementBarNumber(
+  bars: readonly BarMarks[],
+  index: number,
+  pickup: boolean,
+): number {
+  for (let at = index; at > 0; at -= 1) if (bars[at]?.movement) return index - at + 1
+  return pickup ? Math.max(index, 1) : index + 1
 }

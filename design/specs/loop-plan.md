@@ -136,4 +136,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Sibelius's Scrub (⇧[ ⇧] in the editor; the Player's arrows), `[` and `]`: sound the music under the playhead backwards and forwards (§3, Ref p.594).
 - [x] Sibelius's Test sound per part in Audio › Volume (§3, Ref p.614).
 - [x] Dorico's M16: 2-up and Booklet PDFs in Export.
-- [ ] Dorico's M10: several movements (flows) in one song.
+- [x] Dorico's M10: several movements (flows) in one song (Bars › New movement).
