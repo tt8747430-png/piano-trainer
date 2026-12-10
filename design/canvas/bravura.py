@@ -258,5 +258,10 @@ STRIPI = {k: icon(v, box=22) for k, v in STRIP.items()}
 WIDE = [t for t in ICONS if all(c in DYN for c in t)] + list(HP) + list(ORNW) + KEYW
 for k, g in {'cond2': 'conductorBeat2Simple', 'cond3': 'conductorBeat3Simple', 'cond4': 'conductorBeat4Simple', 'cond2c': 'conductorBeat2Compound', 'cond3c': 'conductorBeat3Compound', 'cond4c': 'conductorBeat4Compound', 'condstrong': 'conductorStrongBeat', 'condweak': 'conductorWeakBeat', 'condleft': 'conductorLeftBeat', 'condright': 'conductorRightBeat', 'condunc': 'conductorUnconducted'}.items():
     ICONS[k] = icon([(g, 0, 0)], scale=7, wide=24)
+JAZZB = {'plop': ('brassPlop', -1), 'scoop': ('brassScoop', -1), 'doit': ('brassDoitShort', 1), 'djdoitm': ('brassDoitMedium', 1), 'djdoitl': ('brassDoitLong', 1), 'fall': ('brassFallLipShort', 1), 'djfallm': ('brassFallLipMedium', 1), 'djfalll': ('brassFallLipLong', 1),
+         'djliftw': ('brassLiftMedium', -1), 'djlifts': ('brassLiftSmoothMedium', -1), 'djfallw': ('brassFallRoughMedium', 1), 'djfallst': ('brassFallSmoothMedium', 1)}
+for k, (g, side) in JAZZB.items():
+    nw = gs[gname('noteheadBlack')].width / SP
+    ICONS[k] = icon([('noteheadBlack', 0, 0), (g, nw + 0.15, 0) if side > 0 else (g, -gs[gname(g)].width / SP - 0.15, 0)], scale=6, wide=24)
 json.dump({'tiles': ICONS, 'strip': STRIPI, 'wide': WIDE + OTTW, 'clefs': CLEFW, 'ptfam': PTOUT}, open(OUT, 'w'), separators=(',', ':'))
 print(len(ICONS), 'tiles', len(STRIPI), 'strip')

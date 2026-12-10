@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · DORNAMES · Every name Dorico's: Jazz's sixteen from Bravura's brass marks, holds, clefs, octave lines, repeat endings, tremolos, key steps, Tonality System, line styles and attach choices · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 0e77f5878 · DORCTX · The score's right-click menu in Dorico's submenus: Paste Special, Notes, Accidentals, Stems and Beams, Rhythm, Noteheads, Voices, Fingering and Position · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · c76085498 · DORSTRIP · The laptop's right strip holds only Dorico's panels; Comments, Cues and Video panels added · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · d19477dbd · DORNTB · The Notes toolbox in Dorico's words with its options on a right-click; the panel's eight articulations column by column; Show all notes · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop

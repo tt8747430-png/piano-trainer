@@ -270,6 +270,18 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   Paste Special ›; Notes ›, Accidentals ›, Stems and Beams ›, Rhythm ›, Noteheads ›, Voices ›, Fingering and
   Position ›; Flip, Hide; Remove selected range, Delete. A submenu opens beside its row on hover or click (to the left
   when the right has no room), each item with its shortcut.
+- **Every name is Dorico's (PALETTES.md §A and §B):** Jazz is Dorico's sixteen, in its order, each drawn as a
+  notehead with Bravura's brass mark: Plop Bend, Doit Bend (Short, Medium, Long), Scoop, Fall Bend (Short, Medium,
+  Long), Lift (Wavy, Straight), Doit Smooth (Wavy, Straight), Plop Smooth (Wavy, Straight), Fall Smooth (Wavy,
+  Straight), with Remove at the foot. Holds read Very Short Fermata, Breath Mark (Comma), Curved Caesura…; the
+  clefs are Dorico's 26 in title case (Treble Clef 8 Below, Sub-bass Clef) and the octave lines Octave up, Two
+  octaves down, Loco…; repeat endings read Create Repeat Ending and Add Section To Repeat Ending; tremolos One Stroke
+  Single-note Tremolo, Z on Stem, Remove Multi-note Tremolo…; the key steps More Sharps/Fewer Flats and Fewer
+  Sharps/More Flats; the Tonality System's six buttons New, Duplicate, Edit, Import, Export and Delete Tonality
+  System; the playing techniques' foot Add Playing Technique and Edit Playing Technique. The Lines panel names its 32
+  horizontal and 14 vertical styles as Dorico does (Dashed line (short) with inward-pointing hooks, Flat-top wedge
+  (thin-thick), Wiggly line (slow-fast)…), its attach choices Attach to notehead, Attach to barline (where
+  available), Attach to rhythmic position, and its foot Edit Lines.
 - **Proofreading as Dorico's (v1130):** shot 162. The strip's last button: Categories (All, Notes and rests, Bars
   and time signatures, Accidentals), Show ignored, Clear ignored, then each issue as a card with a red edge, its text
   and its bar, and Ignore; Mark proofreading complete at the foot. The issues are the song's own (the pick-up bar
