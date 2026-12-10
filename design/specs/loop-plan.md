@@ -138,3 +138,8 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Dorico's M16: 2-up and Booklet PDFs in Export.
 - [x] Dorico's M10: several movements (flows) in one song (Bars › New movement).
 - [x] Dorico's M6: Search runs every shortcut by name, as the Jump bar.
+- [x] Sibelius: chord symbols played on the keys move the caret on.
+- [x] Shots finding: the Player's title button's focus ring cut 3px by the window's top on laptops and 1024.
+- [ ] Shots finding: ties are 16–22×12 targets on a touch tablet (1024×768); every printed target reaches 44.
+- [ ] Shots finding: "Clef, key and time" and "Piano staves" reported SMALL at 44 (rounding under 44).
+- [ ] Movements: a mark's spoken bar ("Tie, bar 7") and other said bar numbers count from the movement.
