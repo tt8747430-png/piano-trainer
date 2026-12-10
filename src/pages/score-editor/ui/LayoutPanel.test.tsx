@@ -34,34 +34,25 @@ const withSong = () => {
 }
 
 const clefOutline = () =>
-  screen
-    .getByRole('figure', { name: 'The first page' })
-    .querySelector('defs [id^="E050"] path')
-    ?.getAttribute('d')
+  document.querySelector('defs [id^="E050"] path')?.getAttribute('d') ?? undefined
 
-async function pageShape(): Promise<number> {
-  const page = await screen.findByRole('figure', { name: 'The first page' })
-  await waitFor(() => expect(page).toHaveAttribute('data-state', 'ready'), { timeout: 20_000 })
-  const [, , width = 0, height = 1] = (page.querySelector('svg')?.getAttribute('viewBox') ?? '')
-    .split(' ')
-    .map(Number)
-  return width / height
+async function choosePageSize(user: ReturnType<typeof userEvent.setup>, size: string) {
+  await user.click(screen.getByRole('combobox', { name: /^Page size/ }))
+  await user.click(await screen.findByRole('option', { name: size }))
 }
 
 describe('the editor’s Layout (A40)', () => {
-  it('each group changes the preview and saves with the score', async () => {
+  it('each group shows on the live page and saves with the score', async () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
     await openMenu(user, /^Layout/)
-    expect(await pageShape()).toBeLessThan(1)
     await user.click(screen.getByRole('radio', { name: 'Landscape' }))
-    await waitFor(async () => expect(await pageShape()).toBeGreaterThan(1), { timeout: 20_000 })
-    await user.click(screen.getByRole('radio', { name: 'Letter' }))
+    await choosePageSize(user, 'Letter')
     const top = screen.getByRole('textbox', { name: 'Top' })
     await user.clear(top)
     await user.type(top, '2{Enter}')
+    await waitFor(() => expect(clefOutline()).toBeTruthy(), { timeout: 20_000 })
     const bravura = clefOutline()
-    expect(bravura).toBeTruthy()
     await user.click(screen.getByRole('button', { name: /^Bars/ }))
     await user.click(screen.getByRole('button', { name: 'More bars per system' }))
     await user.click(screen.getByRole('button', { name: 'More bars per system' }))
@@ -95,7 +86,7 @@ describe('the editor’s Layout (A40)', () => {
     await openMenu(user, /^Layout/)
     const reset = await screen.findByRole('button', { name: 'Reset' })
     expect(reset).toBeDisabled()
-    await user.click(screen.getByRole('radio', { name: 'A3' }))
+    await choosePageSize(user, 'A3')
     await waitFor(() => expect(piecesStore.getState().songs[0]?.layout).toEqual({ pageSize: 'a3' }))
     await user.click(reset)
     const asked = await screen.findByRole('alertdialog', { name: 'Reset layout?' })

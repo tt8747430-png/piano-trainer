@@ -1,5 +1,6 @@
 import { fullLayout, notationStyleOf } from '@/entities/piece'
 import {
+  MusicFontShown,
   NotationStyleShown,
   ChordPrintStyle,
   HiddenMarksShown,
@@ -428,67 +429,69 @@ export function EditorSheet({
     <NoteRangesShown value={ranges}>
       <HiddenMarksShown value>
         <PageTextStyle value={fullLayout(draft.layout).text}>
-          <NotationStyleShown value={notationStyleOf(draft.layout)}>
-            <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
-              <LabelShiftsShown value={draft.layout?.labelShifts ?? NO_SHIFTS}>
-                <SheetCommentsShown value={sheetComments}>
-                  <ScoreMenu>
-                    <ScoreSheet
-                      draft={draft}
-                      caret={caret}
-                      playhead={playhead}
-                      chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
-                      grace={grace}
-                      layer={layer}
-                      selection={chosen}
-                      onPlace={onPlace}
-                      onReach={onReach}
-                      onDeselect={onDeselect}
-                      placesOf={placesOf}
-                      tapsOf={tapsOf}
-                      chordNames={view.chordNames}
-                      fingers={view.fingers}
-                      names={named}
-                      lyrics={view.lyrics}
-                      transposing={transposing}
-                      edit={editPrinted}
-                      view={view.layout}
-                      hidden={view.hidden}
-                      title={titleAt}
-                      covered={covered}
-                      onWrite={onWrite}
-                      onDrag={onDrag}
-                      onLengthen={onLengthen}
-                      onSpace={onSpace}
-                      onChordMove={onChordMove}
-                      onChordPlace={onChordPlace}
-                      canChordPlace={canChordPlace}
-                      onSyllableMove={onSyllableMove}
-                      onClefMove={onClefMove}
-                      onEndingStretch={onEndingStretch}
-                      onSectionMove={onSectionMove}
-                      onLabelShift={onLabelShift}
-                      onCopyTo={onCopyTo}
-                      onBeam={onBeam}
-                      onArc={onArc}
-                      onAccidOff={onAccidOff}
-                      onSwap={onSwap}
-                      onStem={onStem}
-                      onStemLength={onStemLength}
-                      onTupletSide={onTupletSide}
-                      onCross={onCross}
-                      onLineEnd={onLineEnd}
-                      onWedge={onWedge}
-                      field={view.field}
-                      fieldAnchor={onAnchor}
-                      onField={onField}
-                      marks={marks}
-                    />
-                  </ScoreMenu>
-                </SheetCommentsShown>
-              </LabelShiftsShown>
-            </ChordPrintStyle>
-          </NotationStyleShown>
+          <MusicFontShown value={fullLayout(draft.layout).font}>
+            <NotationStyleShown value={notationStyleOf(draft.layout)}>
+              <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
+                <LabelShiftsShown value={draft.layout?.labelShifts ?? NO_SHIFTS}>
+                  <SheetCommentsShown value={sheetComments}>
+                    <ScoreMenu>
+                      <ScoreSheet
+                        draft={draft}
+                        caret={caret}
+                        playhead={playhead}
+                        chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
+                        grace={grace}
+                        layer={layer}
+                        selection={chosen}
+                        onPlace={onPlace}
+                        onReach={onReach}
+                        onDeselect={onDeselect}
+                        placesOf={placesOf}
+                        tapsOf={tapsOf}
+                        chordNames={view.chordNames}
+                        fingers={view.fingers}
+                        names={named}
+                        lyrics={view.lyrics}
+                        transposing={transposing}
+                        edit={editPrinted}
+                        view={view.layout}
+                        hidden={view.hidden}
+                        title={titleAt}
+                        covered={covered}
+                        onWrite={onWrite}
+                        onDrag={onDrag}
+                        onLengthen={onLengthen}
+                        onSpace={onSpace}
+                        onChordMove={onChordMove}
+                        onChordPlace={onChordPlace}
+                        canChordPlace={canChordPlace}
+                        onSyllableMove={onSyllableMove}
+                        onClefMove={onClefMove}
+                        onEndingStretch={onEndingStretch}
+                        onSectionMove={onSectionMove}
+                        onLabelShift={onLabelShift}
+                        onCopyTo={onCopyTo}
+                        onBeam={onBeam}
+                        onArc={onArc}
+                        onAccidOff={onAccidOff}
+                        onSwap={onSwap}
+                        onStem={onStem}
+                        onStemLength={onStemLength}
+                        onTupletSide={onTupletSide}
+                        onCross={onCross}
+                        onLineEnd={onLineEnd}
+                        onWedge={onWedge}
+                        field={view.field}
+                        fieldAnchor={onAnchor}
+                        onField={onField}
+                        marks={marks}
+                      />
+                    </ScoreMenu>
+                  </SheetCommentsShown>
+                </LabelShiftsShown>
+              </ChordPrintStyle>
+            </NotationStyleShown>
+          </MusicFontShown>
         </PageTextStyle>
       </HiddenMarksShown>
     </NoteRangesShown>

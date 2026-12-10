@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { fullLayout, notationStyleOf, useStaffNames } from '@/entities/piece'
 import { PageTextStyle } from '@/shared/ui'
 import {
+  MusicFontShown,
   NotationStyleShown,
   ChordPrintStyle,
   LabelShiftsShown,
@@ -21,28 +22,30 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
   const layout = fullLayout(draft.layout)
   return (
     <PageTextStyle value={layout.text}>
-      <NotationStyleShown value={notationStyleOf(draft.layout)}>
-        <ChordPrintStyle value={layout.chordPrint}>
-          <LabelShiftsShown value={draft.layout?.labelShifts ?? NO_LABEL_SHIFTS}>
-            <SongPrint
-              view="sheet"
-              title={meta.title}
-              performance={performance}
-              headings={headings}
-              tempo={draft.tempo}
-              sheet={{
-                view: { chordNames: view.chordNames, lyrics: view.lyrics, hidden: view.hidden },
-                piano: !draft.leadSheet,
-                staffNames,
-                fingers: view.fingers,
-                names: false,
-                positions: false,
-              }}
-              onDone={onDone}
-            />
-          </LabelShiftsShown>
-        </ChordPrintStyle>
-      </NotationStyleShown>
+      <MusicFontShown value={fullLayout(draft.layout).font}>
+        <NotationStyleShown value={notationStyleOf(draft.layout)}>
+          <ChordPrintStyle value={layout.chordPrint}>
+            <LabelShiftsShown value={draft.layout?.labelShifts ?? NO_LABEL_SHIFTS}>
+              <SongPrint
+                view="sheet"
+                title={meta.title}
+                performance={performance}
+                headings={headings}
+                tempo={draft.tempo}
+                sheet={{
+                  view: { chordNames: view.chordNames, lyrics: view.lyrics, hidden: view.hidden },
+                  piano: !draft.leadSheet,
+                  staffNames,
+                  fingers: view.fingers,
+                  names: false,
+                  positions: false,
+                }}
+                onDone={onDone}
+              />
+            </LabelShiftsShown>
+          </ChordPrintStyle>
+        </NotationStyleShown>
+      </MusicFontShown>
     </PageTextStyle>
   )
 }

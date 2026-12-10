@@ -24,7 +24,7 @@ export {
 } from './label-shifts'
 export { NoteRangesShown } from './note-ranges'
 export { HiddenMarksShown } from './hidden-marks'
-export { NotationStyleShown } from './notation-style'
+export { MusicFontShown, NotationStyleShown } from './notation-style'
 export { LabelRow, type PrintedPart, type PrintLabel } from './LabelRow'
 export { rowChords, type PrintedChord, type RowChord } from './row-chords'
 export { Playhead } from './Playhead'

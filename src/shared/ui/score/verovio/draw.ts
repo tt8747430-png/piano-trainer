@@ -33,6 +33,7 @@ export interface DrawOptions {
   readonly fill?: number | undefined
   readonly labels?: StaffLabels | undefined
   readonly gap?: number | undefined
+  readonly font?: PageSetup['font'] | undefined
   readonly text?: TextStyle | undefined
   readonly style?: NotationStyle | undefined
   readonly numbered?: boolean | undefined
@@ -67,6 +68,7 @@ export async function drawScore(
       scale,
       braced: options.staves.length > 1,
       gap: options.gap,
+      font: options.font,
       words: options.text && textScale(options.text, 'words'),
       numbered: options.numbered,
     })

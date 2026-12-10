@@ -295,3 +295,9 @@ full. Verovio's `justifyVertically` stretches every page, the last short one too
 page's fill read from its lowest line (`pageFills`), and only when one qualifies drawn again justified, each page
 taken from the draw its fill calls for. The editor's own page (`ScoreSheet`) follows the same rule: a page's lines
 spread to its foot when they fill at least 60% of it, the last page too, where before every page but the last spread.
+
+### The music font on the live page (built 2026-12-10)
+
+Layout's Music font (Bravura, Petaluma, Leland) drew only the exported pages: the editor's own lines engraved in
+Bravura whatever was chosen, against "each Layout choice shows on that page at once". The font now reaches every
+line through `MusicFontShown`, beside `NotationStyleShown`, in the editor and its print.

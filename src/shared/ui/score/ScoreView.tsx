@@ -13,7 +13,7 @@ import { chosenParts } from './verovio/svg-chosen'
 import { markRanges } from './verovio/svg-range'
 import { NoteRangesShown } from './note-ranges'
 import { HiddenMarksShown, markHidden } from './hidden-marks'
-import { NotationStyleShown } from './notation-style'
+import { MusicFontShown, NotationStyleShown } from './notation-style'
 import { NoteSpelling } from '../note-spelling'
 import './score.css'
 
@@ -83,6 +83,7 @@ export function ScoreView({
     useContext(NotationStyleShown)
   const text = usePageText()
   const spell = useContext(NoteSpelling)
+  const font = useContext(MusicFontShown)
 
   useEffect(() => {
     const element = host.current
@@ -107,6 +108,7 @@ export function ScoreView({
         gap,
         numbered,
         text: textStyle,
+        font,
         style: {
           beams,
           beamRests,
@@ -148,6 +150,7 @@ export function ScoreView({
     accidentals,
     courtesy,
     quarterTones,
+    font,
   ])
 
   useEffect(() => {
