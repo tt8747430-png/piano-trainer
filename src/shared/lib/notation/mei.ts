@@ -815,9 +815,13 @@ class Writer {
       tied.delete(written.midi)
       carried.delete(written.midi)
       const side = marks?.tieSide ?? (from ? this.tieSides.get(from) : undefined)
+      const lift = `tie${written.midi}-${written.into ?? 0}`
+      const head = marks?.offsets?.[`${lift}-h`] ?? 0
+      const tail = marks?.offsets?.[`${lift}-t`] ?? 0
+      const raised = head || tail ? ` type="lift-${head}_${tail}"` : ''
       if (from)
         controls.push(
-          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}/>`,
+          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}${raised}/>`,
         )
       else if (marks?.tieIn)
         controls.push(

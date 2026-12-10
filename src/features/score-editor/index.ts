@@ -104,6 +104,7 @@ export {
   isHidden,
   nudgeable,
   offsetOf,
+  tieEndKey,
   markShiftOf,
   moveMark,
   movesAlong,

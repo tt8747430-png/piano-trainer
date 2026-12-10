@@ -408,3 +408,12 @@ Stored on the beam's first note as `beamHead` and `beamTail` in its `offsets`, n
 position clears them. MEI cannot tilt a beam, so the `<beam>` carries `lift-<head>_<tail>` in its id and our pass
 over Verovio's drawing (`liftBeams`, after the feathered beams) moves the beam's lines by the line between the two
 heights and stretches each stem to meet them, on the editor's lines and the exported pages alike.
+
+### Tie end handles, as Dorico's (built 2026-12-10)
+
+A chosen tie now shows the two end grips; each drags only up or down, raising that end of the tie, in half spaces,
+one Undo per drag. A tie the notation makes (a long note split at a barline) has no note of its own, so its heights
+live on the note that holds its end, keyed `tie<midi>-<ticks into that note>-h/-t` in its `offsets` (the notation
+now carries each note's start through to its written pieces as `into`). Verovio ignores `startvo`/`endvo` on a tie,
+so the MEI tie carries `type="lift-<head>_<tail>"` and our pass (`liftTies`, after `liftBeams`) moves the tie's
+curve by the line between the two heights. Reset position clears them with the note's other offsets.

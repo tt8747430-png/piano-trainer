@@ -86,6 +86,7 @@ export interface WrittenNote {
   readonly courtesy?: true
   readonly uncautioned?: true
   readonly role?: ChordRole
+  readonly into?: Tick
 }
 
 interface InTuplet {

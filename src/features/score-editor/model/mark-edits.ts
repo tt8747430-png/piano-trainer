@@ -595,6 +595,29 @@ export function slurEndRaised(draft: Draft, ref: MarkRef, end: MarkEnd, by: numb
   return y === offsetOf(draft, height) ? draft : withPlace(draft, height, 0, y)
 }
 
+const TIE_KIND = /^tie(\d+)$/
+
+export function tieEndKey(draft: Draft, ref: MarkRef, end: MarkEnd): MarkRef | null {
+  const midi = Number(TIE_KIND.exec(ref.kind)?.[1])
+  if (!Number.isFinite(midi)) return null
+  const held = notesOf(draft, ref.layer).find(
+    (n) => n.midi === midi && n.startTick <= ref.tick && ref.tick < n.startTick + n.durationTicks,
+  )
+  if (!held) return null
+  return {
+    layer: ref.layer,
+    tick: held.startTick,
+    kind: `tie${midi}-${ref.tick - held.startTick}-${end === 'start' ? 'h' : 't'}`,
+  }
+}
+
+export function tieEndRaised(draft: Draft, ref: MarkRef, end: MarkEnd, by: number): Draft {
+  const height = tieEndKey(draft, ref, end)
+  if (!height) return draft
+  const y = Math.round(Math.max(-FARTHEST, Math.min(FARTHEST, by)))
+  return y === offsetOf(draft, height) ? draft : withPlace(draft, height, 0, y)
+}
+
 export function beamEndRaised(
   draft: Draft,
   layer: NoteLayer,

@@ -85,6 +85,7 @@ export async function drawScore(
     restyleLines(element)
     featherBeams(element)
     liftBeams(element)
+    liftTies(element)
     placeBarMarks(element, score.measures)
     const systems = element.querySelectorAll('g.system').length
     return { sheet, element, systems, layout: layoutOf(element, score.measures, options.staves) }
@@ -183,6 +184,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) 
   restyleLines(element)
   featherBeams(element)
   liftBeams(element)
+  liftTies(element)
   placeBarMarks(element, score.measures)
   markPitchClasses(element, score)
   shapeHeads(element, score)
@@ -412,6 +414,45 @@ function liftBeams(svg: SVGSVGElement) {
           .map(({ x, y }) => `${x},${y + shift(x)}`)
           .join(' '),
       )
+  }
+}
+
+const TIE_LIFT = /\blift-(-?\d+)_(-?\d+)\b/
+
+function staffHalfSpace(svg: SVGSVGElement): number {
+  const heights = [
+    ...new Set(
+      [...(svg.querySelector('g.staff')?.querySelectorAll(':scope > path') ?? [])].map((line) =>
+        Number(/^M\S+ (\S+)/.exec(line.getAttribute('d') ?? '')?.[1]),
+      ),
+    ),
+  ].toSorted((a, b) => a - b)
+  const [top = 0, next = 0] = heights
+  return (next - top) / 2
+}
+
+function liftTies(svg: SVGSVGElement) {
+  const half = staffHalfSpace(svg)
+  if (!(half > 0)) return
+  for (const tie of svg.querySelectorAll('g.tie[class*="lift-"]')) {
+    const lift = TIE_LIFT.exec(tie.getAttribute('class') ?? '')
+    const path = tie.querySelector('path')
+    const numbers = (path?.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
+    if (!lift || !path || numbers.length < 14) continue
+    const [left = 0, , , , , , right = 0] = numbers
+    const head = Number(lift[1])
+    const tail = Number(lift[2])
+    const shift = (x: number) => -(head + ((tail - head) * (x - left)) / (right - left || 1)) * half
+    const points: number[] = []
+    for (let at = 0; at + 1 < numbers.length; at += 2) {
+      const x = numbers[at] ?? 0
+      points.push(x, (numbers[at + 1] ?? 0) + shift(x))
+    }
+    const pair = (at: number) => `${points[at]},${points[at + 1]}`
+    path.setAttribute(
+      'd',
+      `M${pair(0)} C${pair(2)} ${pair(4)} ${pair(6)} C${pair(8)} ${pair(10)} ${pair(12)}`,
+    )
   }
 }
 

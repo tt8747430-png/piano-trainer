@@ -20,6 +20,7 @@ export interface BarNote {
   readonly lyrics?: NoteLyrics
   readonly tiedFrom: boolean
   readonly tiedTo: boolean
+  readonly start: Tick
 }
 
 export interface BarChord {

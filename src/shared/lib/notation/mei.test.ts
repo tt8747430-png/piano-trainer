@@ -130,6 +130,16 @@ describe('scoreToMei', () => {
     )
   })
 
+  it('raises each end of a tie the notation makes across a barline by its own handle', () => {
+    const held: TimedNote = {
+      ...n(72, note('C'), 'rh', 2 * B, 4 * B),
+      marks: { offsets: { 'tie72-10080-h': 2, 'tie72-10080-t': 3 } },
+    }
+    expect(scoreToMei(notate(music([held])))).toMatch(
+      /<tie xml:id="k-treble-20160-tie72"[^>]*type="lift-2_3"\/>/,
+    )
+  })
+
   it('numbers each measure by its index, and writes its chord symbol, tempo and final barline', () => {
     expect(mei).toContain('<measure xml:id="m-0" n="1">')
     expect(mei).toContain('<measure xml:id="m-1" n="2" right="end">')

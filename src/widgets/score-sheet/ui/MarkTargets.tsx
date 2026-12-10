@@ -310,7 +310,7 @@ export function MarkTargets({
     const y = event.clientY
     const zoom = zoomOf(event.currentTarget)
     const half = spaceOf(layout) / 2
-    const raised = mark.kind === 'slur' ? marks.slurEndOf(end) : null
+    const raised = curved(mark.kind) ? marks.slurEndOf(end) : null
     let at = nearest(mark, edgeOf(mark, end))
     let height = raised
     let joins = false
@@ -323,12 +323,14 @@ export function MarkTargets({
             height = next
           }
         }
+        if (!stretches(mark.kind)) return
         const tick = nearestNow(mark, edgeOf(mark, end) + (event.clientX - x) / zoom)
         if (tick === undefined || tick === at) return
         joins = stretchNow(from, end, line.start + tick, joins) || joins
         at = tick
       },
       (event) => {
+        if (!stretches(mark.kind)) return
         const other = edgeOf(mark, end === 'start' ? 'end' : 'start')
         const dropped = edgeOf(mark, end) + (event.clientX - x) / zoom
         if (
@@ -385,7 +387,7 @@ export function MarkTargets({
       />
     )
     const grips =
-      chosen && marks.chosen.length === 1 && stretches(mark.kind)
+      chosen && marks.chosen.length === 1 && (stretches(mark.kind) || curved(mark.kind))
         ? (['start', 'end'] as const).map((end) => {
             const label = t(end === 'start' ? 'printed.markStart' : 'printed.markEnd', {
               mark: nameOf(mark.kind),
@@ -401,7 +403,11 @@ export function MarkTargets({
                 onClick={(event) => event.stopPropagation()}
                 className={cn(
                   'group/end absolute z-40 grid touch-none place-items-center',
-                  mark.kind === 'slur' ? 'cursor-move' : 'cursor-ew-resize',
+                  mark.kind === 'slur'
+                    ? 'cursor-move'
+                    : curved(mark.kind)
+                      ? 'cursor-ns-resize'
+                      : 'cursor-ew-resize',
                 )}
                 style={{
                   left: edgeOf(mark, end) - GRIP / 2,

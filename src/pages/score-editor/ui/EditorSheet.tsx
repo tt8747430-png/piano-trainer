@@ -21,6 +21,7 @@ import {
   moveMark,
   nudgeable,
   offsetOf,
+  tieEndKey,
   markShiftOf,
   moveSection,
   staffLayer,
@@ -416,8 +417,13 @@ export function EditorSheet({
         dispatch({ type: 'arch', depth, joins })
         return true
       },
-      slurEndOf: (end: MarkEnd) =>
-        mark ? offsetOf(draft, { ...mark, kind: end === 'start' ? 'slurHead' : 'slurTail' }) : 0,
+      slurEndOf: (end: MarkEnd) => {
+        if (!mark) return 0
+        if (!mark.kind.startsWith('tie'))
+          return offsetOf(draft, { ...mark, kind: end === 'start' ? 'slurHead' : 'slurTail' })
+        const key = tieEndKey(draft, mark, end)
+        return key ? offsetOf(draft, key) : 0
+      },
       onSlurEnd: (end: MarkEnd, by: number, joins: boolean) => {
         if (!mark) return false
         dispatch({ type: 'slurEnd', end, by, joins })

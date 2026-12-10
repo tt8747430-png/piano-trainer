@@ -10,6 +10,7 @@ const chord = (start: number, end: number, ...keys: number[]): BarChord => ({
     spelled: note('C'),
     tiedFrom: false,
     tiedTo: false,
+    start: start,
   })),
 })
 const starts = (voice: { chords: readonly BarChord[] }) => voice.chords.map((c) => [c.start, c.end])

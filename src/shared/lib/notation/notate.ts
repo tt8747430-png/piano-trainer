@@ -79,6 +79,7 @@ function barChords(
       spelled: n.spelled,
       tiedFrom,
       tiedTo: noteEnd > end,
+      start: n.startTick,
       ...(n.finger ? { finger: n.finger } : {}),
       ...(n.cross ? { cross: true } : {}),
       ...(n.courtesy ? { courtesy: true } : {}),
@@ -182,6 +183,7 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
           octave: writtenOctave(n.midi, n.spelled) + writtenShift(n.marks) / 12,
           tie: !last || n.tiedTo,
           continued: i > 0 || n.tiedFrom,
+          ...(bar.start + piece.tick > n.start ? { into: bar.start + piece.tick - n.start } : {}),
           ...(n.finger && i === 0 && !n.tiedFrom ? { finger: n.finger } : {}),
           ...(n.cross ? { cross: true } : {}),
           ...(n.courtesy && i === 0 && !n.tiedFrom ? { courtesy: true } : {}),
@@ -233,6 +235,7 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
                 ...(draft.courtesy && accidental !== null ? { courtesy: true } : {}),
                 ...(draft.uncautioned ? { uncautioned: true } : {}),
                 ...(draft.role ? { role: draft.role } : {}),
+                ...(draft.into ? { into: draft.into } : {}),
               }
             }),
           },

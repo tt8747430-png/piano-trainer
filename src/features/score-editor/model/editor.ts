@@ -68,6 +68,7 @@ import {
   placedMark,
   arched,
   slurEndRaised,
+  tieEndRaised,
   beamEndRaised,
   stemLengthened,
   tupletSided,
@@ -341,7 +342,9 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
         : commit(state, shaped, { mark, struck: null }, action.joins ?? false)
     }
     case 'slurEnd': {
-      const raised = slurEndRaised(state.draft, mark, action.end, action.by)
+      const raised = mark.kind.startsWith('tie')
+        ? tieEndRaised(state.draft, mark, action.end, action.by)
+        : slurEndRaised(state.draft, mark, action.end, action.by)
       return raised === state.draft && !action.joins
         ? state
         : commit(state, raised, { mark, struck: null }, action.joins ?? false)

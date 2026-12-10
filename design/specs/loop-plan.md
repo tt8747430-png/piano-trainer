@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [dorico] Handles on slurs and ties
-- Reached: ties: next carry the note start through notate
+- Item: [dorico] Every Dorico mode and feature
+- Reached: handles done (slur, tie, beam ends); next feature from EDITING_BY_OBJECT
 
 ## The owner's asks, verbatim (open)
 
@@ -68,15 +68,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-- [ ] [dorico] Handles on slurs and ties (start, end, two control points) and beams (two end heights), each a stored
-      delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`). Storage settled
-      (2026-12-10): no new shape, each end a key in the note's `offsets`/`shifts` record (as `arch` is), MEI
-      `startvo`/`endvo`/`startho`/`endho`. Slur ends done on the existing end grips (no new UI). Ties: a tie's mark sits at its
-      end note's tick, and a tie the notation makes (a long note split at a barline) has no draft note there to
-      hold offsets; next: carry each draft note's start tick through
-      `notate` into its pieces, then key a tie's end heights `tie<midi>-<ticks into the note>-h/-t` on the note that
-      holds the tie's end (offset keys allow `[a-z0-9-]`), read by the MEI tie writer as `startvo`/`endvo`. Beams: done
-      (`liftBeams`, end stem tips).
 - [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
