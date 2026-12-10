@@ -88,11 +88,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-- [ ] [palette][words][canvas][look] (first) The palette regrouped, as Dorico's panels, windows and tabs (the owner's Dorico images when they arrive): every section audited against MuseScore 4's palettes, Dorico's panels, Sibelius's
-      ribbon, Flat's and editors not yet researched (Notion, Finale, StaffPad, Noteflight, Guitar Pro, LilyPond's
-      Frescobaldi); groups named as musicians look for them; keys never hidden when nothing is chosen (greyed with
-      their reason, in place); the Text section's names never cut and its glyphs never clipped; each choice and why
-      written in the spec as rulings, with the old choices and why they failed, so they are not made again.
 - [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the

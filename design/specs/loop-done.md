@@ -40,6 +40,14 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [palette][words][canvas][look] (first) The palette regrouped, as Dorico's panels, windows and tabs (the owner's Dorico images when they arrive): every section audited against MuseScore 4's palettes, Dorico's panels, Sibelius's
+      ribbon, Flat's and editors not yet researched (Notion, Finale, StaffPad, Noteflight, Guitar Pro, LilyPond's
+      Frescobaldi); groups named as musicians look for them; keys never hidden when nothing is chosen (greyed with
+      their reason, in place); the Text section's names never cut and its glyphs never clipped; each choice and why
+      written in the spec as rulings, with the old choices and why they failed, so they are not made again.
+      Built 2026-12-10: Dorico's order, the laptop's tabs, names wrapped and never cut, every section kept on the
+      chord row greyed with its reason, Accidentals and pitch (`palette.md`); the owner's Dorico images, when they
+      arrive, are a new ask.
 - [x] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
       text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
       a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
