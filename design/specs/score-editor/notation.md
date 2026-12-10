@@ -1223,3 +1223,10 @@ sets a fermata over the caret's (or the chosen bars') closing barline, on every 
 Undo. A bar mark like Fine (`barFermata`, saved as the end word `Ferm`, kept at the bar's end when bars join or
 split), drawn as an MEI `<fermata>` at the bar's last tick, written to MusicXML as `<fermata>` in the right barline
 and read back from it.
+
+### Split a multi-bar rest, as Dorico's (built 2026-12-10)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md`, Bar rest / multi-bar rest: "Split Multi-bar Rest". The Multi-bar rest
+key with the caret on a bar inside a multi-bar rest (not its first) splits it there: the bars before stay one rest,
+the bar chosen starts the next; a part one bar long becomes a plain bar rest. On the rest's first bar the key still
+takes the rest away. One Undo.

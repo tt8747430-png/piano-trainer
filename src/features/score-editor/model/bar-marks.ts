@@ -205,7 +205,23 @@ function barRepeat(draft: Draft, { from, to }: BarRange, length: BarRepeat): Dra
   return repeated
 }
 
+const restCount = (count: number) => (count > 1 ? count : undefined)
+
+function splitRest(draft: Draft, at: number): Draft | null {
+  const bars = barsOf(draft)
+  const start = bars.findLastIndex(
+    (placed, index) =>
+      index < at && placed.bar.multiRest !== undefined && index + placed.bar.multiRest > at,
+  )
+  const count = bars[start]?.bar.multiRest
+  if (start < 0 || count === undefined) return null
+  const before = withBar(draft, start, (bar) => withMark(bar, 'multiRest', restCount(at - start)))
+  return withBar(before, at, (bar) => withMark(bar, 'multiRest', restCount(start + count - at)))
+}
+
 function multiRest(draft: Draft, { from, to }: BarRange): Draft {
+  const split = splitRest(draft, from)
+  if (split) return split
   const bars = barsOf(draft)
   if (bars[from]?.bar.multiRest !== undefined)
     return withBar(draft, from, (bar) => withMark(bar, 'multiRest', undefined))

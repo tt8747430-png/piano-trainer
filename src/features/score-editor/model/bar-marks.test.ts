@@ -120,6 +120,19 @@ describe('markBars', () => {
       const off = markBars(rested, { from: 1, to: 1 }, 'multiRest')
       expect(barsOf(off)[1]?.bar.multiRest).toBeUndefined()
     })
+
+    it('splits a multi-bar rest at a bar inside it, as Dorico does', () => {
+      const rested = markBars(written, { from: 0, to: 3 }, 'multiRest')
+      const split = markBars(rested, { from: 2, to: 2 }, 'multiRest')
+      expect(barsOf(split).map(({ bar }) => bar.multiRest)).toEqual([2, undefined, 2, undefined])
+      const lone = markBars(rested, { from: 1, to: 1 }, 'multiRest')
+      expect(barsOf(lone).map(({ bar }) => bar.multiRest)).toEqual([
+        undefined,
+        3,
+        undefined,
+        undefined,
+      ])
+    })
   })
 
   it('takes a mark off a bar that has it, and every mark with Plain', () => {
