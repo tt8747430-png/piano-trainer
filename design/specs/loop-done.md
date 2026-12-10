@@ -400,3 +400,4 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
   - [x] the commands, canvas first: Bars' Ossia (the chosen bars' notes copied over them), Swap with ossia (edit it
         with every tool, then swap back), Remove ossia; the right-click menus' Paste as ossia;
   - [x] MusicXML has no ossia, so its export leaves it out; the spec says so.
+- [x] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first. Built 2026-12-11: `TouchLoupe`, `AddOnDragKey`, the 12px zoom (cd5dfa6f4, fdaf1f697).

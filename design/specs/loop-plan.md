@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [flat] Touch: the loupe and Add note on drag
-- Reached: loupe built; Add note on drag: state and action added, gesture next
+- Item: [tests][load] The full run's timeouts under load
+- Reached: started
 
 ## The owner's asks, verbatim (open)
 
@@ -71,7 +71,6 @@ what the owner sees, then housekeeping, then what waits on the owner.
 - [ ] [tests][load] The full `npm run test` times out (15 s) in heavy page tests when the machine is busy: the
       same files pass alone. Every fault behind the 137 is fixed (2026-12-10). Left: whether the page tests' timeout
       or the run's workers should change, or the run be split; measured on a quiet machine first.
-- [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
       aligned (Align dynamics); stems are Verovio's 3.5 already; left: the 1.6-space floor (rare at piano density).
