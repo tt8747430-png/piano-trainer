@@ -1290,3 +1290,8 @@ writes a pedal), or its key "ped…" in Techniques: any expression by its printe
 `una corda`, `m.d.`, `loco`, `dolce`…), `ped` or `pedal`, `*` the pedal's release, `ped change`, and `upbow`,
 `downbow`, `+` stopped, `o` open; each written as its key writes it, one Undo. Dots, spaces and case are
 ignored. Its words: "Type a technique or pedal".
+
+### Rehearsal mark on ⇧A, as Dorico's (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1: Dorico adds a rehearsal mark at the caret with ⇧A. Here ⇧A does
+it beside ⌥M, both in the shortcuts list on one row; the letter follows the marks before it.

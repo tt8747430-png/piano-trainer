@@ -128,6 +128,12 @@ export const TOOL_SHORTCUTS = {
     cap: '[',
     does: { type: 'barMarks', choice: 'repeatStart' },
   },
+  rehearsalLetter: {
+    code: 'KeyA',
+    cap: 'A',
+    shift: true,
+    does: { type: 'barMarks', choice: 'rehearsalMark' },
+  },
   rehearsalMark: {
     code: 'KeyM',
     cap: 'M',

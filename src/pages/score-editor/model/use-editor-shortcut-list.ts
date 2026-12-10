@@ -117,7 +117,7 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.repeats'), shown: keys('repeatStart', 'repeatEnd') },
     {
       label: t('barline.rehearsalMark'),
-      shown: keys('rehearsalMark'),
+      shown: keys('rehearsalMark', 'rehearsalLetter'),
       run: () => run.tool('rehearsalMark'),
     },
     { label: t('shortcuts.keypad'), shown: [t('shortcuts.keypadKeys')] },
