@@ -28,6 +28,7 @@ import {
   VolumeSlider,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
+import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
 import { LiveTempoGraph } from './LiveTempoGraph'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import type { ScoreTrack } from '@/widgets/practice-player'
@@ -84,6 +85,9 @@ function MuteToggle({
     </PartToggle>
   )
 }
+
+const SENSITIVITY_MAX = 100
+const SENSITIVITY_STEP = 10
 
 export function AudioPanel({
   tracks,
@@ -151,6 +155,41 @@ export function AudioPanel({
               className="min-h-11 w-full px-3 text-[0.9375rem]"
             />
             {live.graph && <LiveTempoGraph graph={live.graph} />}
+          </div>
+          <div className="card overflow-hidden has-focus-visible:overflow-visible">
+            <SwitchRow
+              label={t('audio.live.countIn')}
+              checked={live.options.countIn}
+              onCheckedChange={(countIn) => live.setOptions({ ...live.options, countIn })}
+              className="min-h-11 w-full px-3 text-[0.9375rem]"
+            />
+            <SwitchRow
+              label={t('audio.live.multiples')}
+              checked={live.options.multiples}
+              onCheckedChange={(multiples) => live.setOptions({ ...live.options, multiples })}
+              className="min-h-11 w-full border-t border-border px-3 text-[0.9375rem]"
+            />
+            <div className="border-t border-border px-3 pt-2 pb-1">
+              <div aria-hidden className="text-[0.9375rem]">
+                {t('audio.live.sensitivity')}
+              </div>
+              <Slider
+                min={0}
+                max={SENSITIVITY_MAX}
+                step={SENSITIVITY_STEP}
+                value={live.options.sensitivity}
+                onValueChange={(sensitivity) => live.setOptions({ ...live.options, sensitivity })}
+                className="flex min-h-10 items-center gap-3"
+              >
+                <SliderLabel className="sr-only">{t('audio.live.sensitivity')}</SliderLabel>
+                <span aria-hidden className="order-first text-[0.8125rem] text-muted-foreground">
+                  {t('audio.live.smooth')}
+                </span>
+                <span aria-hidden className="order-1 text-[0.8125rem] text-muted-foreground">
+                  {t('audio.live.follow')}
+                </span>
+              </Slider>
+            </div>
           </div>
           <div className="flex gap-2">
             <Button

@@ -1,13 +1,27 @@
 import { isRecord } from '@/shared/lib'
 import type { LiveBeat } from '@/shared/lib/arrangement'
 
+export interface LiveTempoOptions {
+  readonly countIn: boolean
+  readonly multiples: boolean
+  readonly sensitivity: number
+}
+
 export interface LiveTempo {
   readonly on: boolean
   readonly beats: readonly LiveBeat[]
+  readonly options?: LiveTempoOptions
+}
+
+export const LIVE_TEMPO_OPTIONS: LiveTempoOptions = {
+  countIn: true,
+  multiples: true,
+  sensitivity: 50,
 }
 
 const FASTEST = 4
 const SLOWEST = 0.25
+const MOST_SENSITIVE = 100
 
 function liveBeatOf(value: unknown): LiveBeat | null {
   if (!isRecord(value)) return null
@@ -25,10 +39,29 @@ function liveBeatOf(value: unknown): LiveBeat | null {
     : null
 }
 
+function optionsOf(value: unknown): LiveTempoOptions | null {
+  if (!isRecord(value)) return null
+  const { countIn, multiples, sensitivity } = value
+  return typeof countIn === 'boolean' &&
+    typeof multiples === 'boolean' &&
+    typeof sensitivity === 'number' &&
+    Number.isInteger(sensitivity) &&
+    sensitivity >= 0 &&
+    sensitivity <= MOST_SENSITIVE
+    ? { countIn, multiples, sensitivity }
+    : null
+}
+
 export function liveTempoOf(value: unknown): LiveTempo | null {
   if (!isRecord(value) || !Array.isArray(value.beats)) return null
   const beats = value.beats.flatMap((beat) => liveBeatOf(beat) ?? [])
-  return beats.length > 0 ? { on: value.on !== false, beats } : null
+  const options = optionsOf(value.options)
+  if (beats.length === 0 && !options) return null
+  return {
+    on: beats.length > 0 && value.on !== false,
+    beats,
+    ...(options ? { options } : {}),
+  }
 }
 
 export const clampedFactor = (factor: number): number =>

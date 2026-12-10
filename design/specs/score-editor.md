@@ -1226,6 +1226,16 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Live tempo's options (built 2026-12-10)
+
+A second card under Play live tempo holds Sibelius's Live Tempo Options (`sibelius/playback-and-midi/PLAYBACK.md`
+§6.2), saved with the song's live tempo and kept by Clear: Count-in (on: a bar of taps, each a click, the first
+accented, sets the starting tempo, and the music sounds from the next tap; the toast says "Tap a bar in, then each
+beat"), Beat multiples (on: a tap well under three quarters of the beat is a subdivision, by 2 in simple time and 3
+in compound, one over 1.6 beats is two beats), and Sensitivity, Smooth to Follow in tens (50: each tap moves the
+tempo half the way to what it measured; Smooth is a tenth of the way, Follow all of it). Record and Clear follow
+the card, so the options are set before the take.
+
 #### Live tempo's graph (built 2026-12-10)
 
 Once a live tempo is kept, its card shows it under Play live tempo, as Sibelius's Live Tempo Display (Play › Live

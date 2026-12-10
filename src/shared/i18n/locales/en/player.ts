@@ -359,6 +359,12 @@ export const player = {
     level: '{{part}} volume',
     pan: '{{part}} pan',
     live: {
+      countIn: 'Count-in',
+      multiples: 'Beat multiples',
+      sensitivity: 'Sensitivity',
+      smooth: 'Smooth',
+      follow: 'Follow',
+      tappingCount: 'Tap a bar in, then each beat',
       graph: 'Recorded tempo, bars {{first}} to {{last}}, written {{tempo}}',
       title: 'Live tempo',
       play: 'Play live tempo',

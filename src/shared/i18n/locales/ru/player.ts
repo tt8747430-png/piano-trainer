@@ -373,6 +373,12 @@ export const player: LocaleResources['player'] = {
     level: 'Громкость: {{part}}',
     pan: 'Панорама: {{part}}',
     live: {
+      countIn: 'Отсчёт',
+      multiples: 'Доли и кратные',
+      sensitivity: 'Чувствительность',
+      smooth: 'Ровно',
+      follow: 'Следовать',
+      tappingCount: 'Отстучите такт, затем каждую долю',
       graph: 'Записанный темп, такты {{first}}–{{last}}, в нотах {{tempo}}',
       title: 'Живой темп',
       play: 'Играть в живом темпе',

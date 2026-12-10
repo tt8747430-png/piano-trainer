@@ -190,7 +190,12 @@ export {
   type Annotation,
   type AnnotationKind,
 } from './model/annotations'
-export { clampedFactor, type LiveTempo } from './model/live-tempo'
+export {
+  clampedFactor,
+  LIVE_TEMPO_OPTIONS,
+  type LiveTempo,
+  type LiveTempoOptions,
+} from './model/live-tempo'
 export { asChartPiece } from './model/degree-chart'
 export {
   BUILT_IN_VERSIONS,

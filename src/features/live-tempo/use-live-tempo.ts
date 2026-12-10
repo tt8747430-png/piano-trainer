@@ -1,17 +1,25 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePieces, usePiecesStoreApi, type PieceId } from '@/entities/piece'
+import {
+  LIVE_TEMPO_OPTIONS,
+  usePieces,
+  usePiecesStoreApi,
+  type LiveTempoOptions,
+  type PieceId,
+} from '@/entities/piece'
 import type { Performance } from '@/shared/lib/arrangement'
-import { TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import { barTicks, isCompound, TICKS_PER_BEAT } from '@/shared/lib/music'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { say } from '@/shared/ui'
-import { liveBeatsOf, type LiveTap } from './live-beats'
+import { liveBeatsOf, startTapping, tapAt, type Tapping } from './live-beats'
 import { liveGraphOf, type LiveGraph } from './live-graph'
-import { setLiveTempo, switchLiveTempo } from './set-live-tempo'
+import { setLiveTempo, setLiveTempoOptions, switchLiveTempo } from './set-live-tempo'
 
 const SECONDS_A_MINUTE = 60
+const COMPOUND_SUBDIVISION = 3
+const SIMPLE_SUBDIVISION = 2
 
 export interface LiveTempoControls {
   readonly performance: Performance
@@ -19,6 +27,8 @@ export interface LiveTempoControls {
   readonly on: boolean
   readonly recording: boolean
   readonly graph: LiveGraph | null
+  readonly options: LiveTempoOptions
+  setOptions(options: LiveTempoOptions): void
   record(): void
   stop(): void
   tap(): void
@@ -36,29 +46,37 @@ export function useLiveTempo(
   const store = usePiecesStoreApi()
   const live = usePieces((state) => state.liveTempo?.[pieceId])
   const [recording, setRecording] = useState(false)
-  const taps = useRef<LiveTap[]>([])
   const beatSeconds = SECONDS_A_MINUTE / tempo
+  const tapping = useRef<Tapping>(startTapping(beatSeconds))
   const end = performance.totalTicks
+  const options = live?.options ?? LIVE_TEMPO_OPTIONS
+  const kept = (live?.beats.length ?? 0) > 0
+  const grid = {
+    beatTicks: TICKS_PER_BEAT,
+    countBeats: Math.max(1, Math.round(barTicks(performance.meter) / TICKS_PER_BEAT)),
+    subdivision: isCompound(performance.meter) ? COMPOUND_SUBDIVISION : SIMPLE_SUBDIVISION,
+    end,
+  }
 
   const played = useMemo(
-    () => (live?.on ? { ...performance, liveTempo: live.beats } : performance),
-    [live, performance],
+    () => (live?.on && kept ? { ...performance, liveTempo: live.beats } : performance),
+    [live, kept, performance],
   )
   const graph = useMemo(
-    () => (live ? liveGraphOf(live.beats, tempo, performance.bars) : null),
-    [live, tempo, performance.bars],
+    () => (live && kept ? liveGraphOf(live.beats, tempo, performance.bars) : null),
+    [live, kept, tempo, performance.bars],
   )
 
   const stop = () => {
     setRecording(false)
-    const beats = liveBeatsOf(taps.current, beatSeconds, TICKS_PER_BEAT, end)
-    taps.current = []
+    const beats = liveBeatsOf(tapping.current.taps, beatSeconds, end)
+    tapping.current = startTapping(beatSeconds)
     if (beats.length === 0) {
       say(t('audio.live.tooFew'))
       return
     }
     const was = live ?? null
-    setLiveTempo(store, pieceId, { on: true, beats })
+    setLiveTempo(store, pieceId, { ...live, on: true, beats })
     const lastTick = beats.at(-2)?.until ?? beats[0]?.until ?? 0
     const bars = Math.max(1, performance.bars.findLastIndex((bar) => bar.startTick < lastTick) + 1)
     say(t('audio.live.kept', { count: bars }), {
@@ -69,30 +87,32 @@ export function useLiveTempo(
 
   const tap = () => {
     const at = audio.now()
-    const held = taps.current
-    const last = held.at(-1)
-    const tick: Tick = last ? last.tick + TICKS_PER_BEAT : 0
-    if (tick >= end) {
+    const next = tapAt(tapping.current, at, options, grid)
+    tapping.current = next.tapping
+    const { result } = next
+    if (result.kind === 'end') {
       stop()
       return
     }
-    const seconds = last ? Math.min(beatSeconds * 4, at - last.at) : beatSeconds
-    taps.current = [...held, { tick, at }]
+    if (result.kind === 'count') {
+      audio.play([{ kind: 'click', at: 0, accent: result.first }], at)
+      return
+    }
     const beat = schedule(performance, {
-      tempo: SECONDS_A_MINUTE / seconds,
+      tempo: SECONDS_A_MINUTE / result.beat,
       hands: audibleHands('both'),
-      fromTick: tick,
-      toTick: tick + TICKS_PER_BEAT,
+      fromTick: result.tick,
+      toTick: result.until,
       clicks: false,
     })
     audio.play(beat.sounds, at)
   }
 
   const record = () => {
-    taps.current = []
+    tapping.current = startTapping(beatSeconds)
     setRecording(true)
     void audio.unlock()
-    say(t('audio.live.tapping'))
+    say(t(options.countIn ? 'audio.live.tappingCount' : 'audio.live.tapping'))
   }
 
   useShortcuts(
@@ -106,16 +126,22 @@ export function useLiveTempo(
 
   return {
     performance: played,
-    kept: live !== undefined,
-    on: live?.on ?? false,
+    kept,
+    on: kept && (live?.on ?? false),
     recording,
     graph,
+    options,
+    setOptions: (next) => setLiveTempoOptions(store, pieceId, next),
     record,
     stop,
     tap,
     clear: () => {
       const was = live ?? null
-      setLiveTempo(store, pieceId, null)
+      setLiveTempo(
+        store,
+        pieceId,
+        live?.options ? { on: false, beats: [], options: live.options } : null,
+      )
       say(t('audio.live.cleared'), {
         label: t('common:undo'),
         onClick: () => setLiveTempo(store, pieceId, was),
