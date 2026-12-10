@@ -422,7 +422,7 @@ async function analyse(page, scr, phone) {
   const MIN = phone ? 44 : 40
   const small = []
   for (const el of document.querySelectorAll('button, a[href], input:not([type=hidden]), select, [role=button], [role=radio], [role=tab], [role=switch], [role=checkbox]')) {
-    if (!vis(el) || el.closest('p, [aria-hidden=true]') || el.parentElement?.closest('button, a[href]')) continue
+    if (!vis(el) || el.closest('p, [aria-hidden=true], [data-slot=sheet-line]') || el.parentElement?.closest('button, a[href]')) continue
     const r = R(el)
     if (r.left < scr.x || r.top < scr.y || r.right > scr.x + scr.w || r.bottom > scr.y + scr.h) continue
     const before = getComputedStyle(el, '::before')
@@ -435,7 +435,7 @@ async function analyse(page, scr, phone) {
     if (reach < MIN - 0.5 && across < MIN + 40) small.push(`“${(el.innerText || el.getAttribute('aria-label') || el.tagName).trim().split('\n')[0].slice(0, 20)}” ${Math.round(r.width)}×${Math.round(r.height)}`)
   }
   if (small.length) problems.push(`Fitts: ${small.length} target${small.length > 1 ? 's' : ''} under ${MIN}px: ${small.slice(0, 6).join(', ')}${small.length > 6 ? ' …' : ''}`)
-  const tg = [...document.querySelectorAll('button, a[href], [role=button], [role=radio], [role=tab], [role=switch]')].filter((el) => vis(el) && !el.closest('p, [aria-hidden=true]') && !el.parentElement?.closest('button, a[href]') && (!MODAL || MODAL.contains(el))).map((el) => ({ el, r: R(el) })).filter(({ el, r }) => {
+  const tg = [...document.querySelectorAll('button, a[href], [role=button], [role=radio], [role=tab], [role=switch]')].filter((el) => vis(el) && !el.closest('p, [aria-hidden=true], [data-slot=sheet-line]') && !el.parentElement?.closest('button, a[href]') && (!MODAL || MODAL.contains(el))).map((el) => ({ el, r: R(el) })).filter(({ el, r }) => {
     if (!(r.width > 0 && r.top >= scr.y && r.bottom <= scr.y + scr.h)) return false
     const top = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)
     return !top || el === top || el.contains(top)

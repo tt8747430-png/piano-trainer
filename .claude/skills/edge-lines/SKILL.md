@@ -110,7 +110,8 @@ the page's. Two columns whose first headings share a line are level by their wor
 row beside a chart's 44 section row); a pane hung flush from the bar and over half the screen tall (a rail, a panel)
 is the frame, and its top is never an edge the content must meet. Alike is one shape in one fill: a white value pill and a filled act button are two parts, not one at two
 sizes. Two regions that scroll apart (a rail's panel and
-the chart) are compared only at rest; once either has scrolled their edges say nothing. A control is reached by a
+the chart) are compared only at rest; once either has scrolled their edges say nothing. A mark drawn on the music (a
+note, a syllable, a tempo) is sized by the engraving, not as a button: it is no Fitts target and no one's neighbour. A control is reached by a
 label stretched over its row (a switch row) or by the pseudo-element of the thumb it fills (a slider). A finding the tool prints is a fault to fix on the board; a misreading is a fault in the tool,
 fixed in the tool the same turn, never kept as a list of known false reads.
 

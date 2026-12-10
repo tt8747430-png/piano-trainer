@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [notation] Stemlets on rests under a beam
-- Reached: reading how beams over rests are drawn
+- Item: [score-editor] review pass on the phone (402) and laptop
+- Reached: edge-lines over Editor and EditorLaptop
 
 ## The owner's asks, verbatim (open)
 

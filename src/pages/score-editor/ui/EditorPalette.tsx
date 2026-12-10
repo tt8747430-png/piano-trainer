@@ -346,7 +346,7 @@ function CategoryStrip({
             title={name}
             aria-selected={chosen}
             onClick={() => onChoose(category)}
-            className="relative grid h-10 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out select-none before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-[''] hover:text-foreground focus-visible:-outline-offset-3 aria-selected:text-foreground"
+            className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-selected:text-foreground"
           >
             {chosen && glide ? (
               <motion.span

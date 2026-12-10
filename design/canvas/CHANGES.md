@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · CATTAB44 · The palette's category tabs 44 tall, as every segmented row's thumb (similarity: alike parts share one size) · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
+
 ## Changes
 
 - 2026-12-10 · 627603fe1 · STEMLETS · Layout's Beam groups gains Rests (Break the beam · Beam over rests · Beam over rests, with stemlets), as Dorico's and Sibelius's engraving options · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
