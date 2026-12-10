@@ -30,7 +30,7 @@ export {
 } from './model/draft'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
 export { chosenBars, MOST_BARS } from './model/form-edits'
-export { draftPickup, hasRepeats, startsLine } from './model/bars'
+export { draftPickup, emptyTrailingBars, hasRepeats, startsLine } from './model/bars'
 export {
   SELECT_FILTERS,
   EDIT_MODES,

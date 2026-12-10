@@ -1232,6 +1232,14 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Delete empty bars at end (built 2026-12-10)
+
+Bars gains Delete empty bars at end after Join bars, as MuseScore's Tools › Remove empty trailing measures: the bars at
+the song's end with no note, held note or chord on any staff are deleted, one bar always kept; greyed with its reason
+while the song ends on a bar with music; Undo takes it back. Bars now reads as the board: Add bar before, Add bar after,
+Delete bars, Split bar, Join bars, Delete empty bars at end, System break, Page break, New movement, Not counted, New
+section, then the bar repeats.
+
 #### Rhythmic slashes (built 2026-12-10)
 
 Pitch and representation gains Rhythmic slashes after Notehead, as MuseScore's Tools › Toggle rhythmic slash notation:

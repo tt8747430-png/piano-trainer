@@ -410,3 +410,26 @@ export function unrollRepeats(draft: Draft): Draft {
     pedal,
   })
 }
+
+const allNotes = (draft: Draft): readonly DraftNote[] => [
+  ...draft.hands.rh,
+  ...draft.hands.lh,
+  ...draft.staves.flatMap((staff) => staff.notes),
+]
+
+export function emptyTrailingBars(draft: Draft): BarRange | null {
+  const placed = barsOf(draft)
+  const notes = allNotes(draft)
+  let from = placed.length
+  while (from > 1) {
+    const last = placed[from - 1]
+    if (!last) break
+    const end = last.start + last.bar.ticks
+    const used =
+      last.bar.chords.length > 0 ||
+      notes.some((n) => n.startTick < end && n.startTick + n.durationTicks > last.start)
+    if (used) break
+    from -= 1
+  }
+  return from < placed.length ? { from, to: placed.length - 1 } : null
+}

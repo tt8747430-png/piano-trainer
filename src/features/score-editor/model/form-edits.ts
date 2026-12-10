@@ -5,6 +5,7 @@ import {
   insertBarBefore,
   joinBars,
   unrollRepeats,
+  emptyTrailingBars,
   splitBar,
   toggleLine,
   type BarRange,
@@ -92,6 +93,15 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
     case 'join': {
       const next = joinBars(draft, range)
       return commit(state, next, { caret: startOf(next, range.from), selection: null })
+    }
+    case 'trimEnd': {
+      const trailing = emptyTrailingBars(draft)
+      if (!trailing) return state
+      const next = deleteBars(draft, trailing)
+      return commit(state, next, {
+        caret: Math.min(state.caret, startOf(next, trailing.from - 1)),
+        selection: null,
+      })
     }
     case 'unroll':
       return commit(state, unrollRepeats(draft), { caret: 0, selection: null })

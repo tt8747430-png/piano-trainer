@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Delete empty bars at end (the loop, 2026-12-10, MuseScore's Remove empty trailing measures):** Bars' key after
+  Join bars; the app's Bars order brought to the board's.
 - **Rhythmic slashes (the loop, 2026-12-10, MuseScore's Toggle rhythmic slash notation):** the chosen notes as
   slashes on the middle line, stems and beams kept, silent; a toggle beside Notehead.
 - **Fill with slashes (the loop, 2026-12-10, MuseScore's Tools, Dorico's slash regions):** Bars' key fills each

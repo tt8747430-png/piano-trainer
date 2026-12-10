@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import {
   canFillSlashes,
   chosenBars,
+  emptyTrailingBars,
   REPEAT_BAR_CHOICES,
   startsLine,
   type BarMarkChoice,
@@ -11,15 +12,7 @@ import { BarIcon, type BarKeyEdit } from './palette-icons'
 import type { Tool } from '../model/shortcuts'
 import { PaletteKey } from './palette-keys'
 
-const BAR_KEYS: readonly BarKeyEdit[] = [
-  'insertBefore',
-  'insert',
-  'delete',
-  'split',
-  'join',
-  'newLine',
-  'newSection',
-]
+const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 'split', 'join']
 
 const BAR_TOOLS: Readonly<Partial<Record<BarKeyEdit, Tool>>> = {
   insert: 'barAfter',
@@ -32,32 +25,54 @@ export function BarKeys() {
   const { actions } = useScoreEditorContext()
   const broken = useEditorState((state) => startsLine(state.draft, chosenBars(state).from))
   const slashable = useEditorState(canFillSlashes)
+  const trailing = useEditorState((state) => emptyTrailingBars(state.draft) !== null)
+  const barKey = (edit: BarKeyEdit) => (
+    <PaletteKey
+      key={edit}
+      label={t(`bars.${edit}`)}
+      tool={BAR_TOOLS[edit]}
+      {...(edit === 'newLine' && { pressed: broken })}
+      {...(edit === 'insert' && { span: 'wide' as const })}
+      onClick={() => actions.dispatch({ type: 'bars', edit })}
+    >
+      {edit === 'insert' ? (
+        <span aria-hidden className="text-sm font-semibold">
+          {t('bars.insertSign')}
+        </span>
+      ) : edit === 'newLine' ? (
+        <span aria-hidden className="text-[1.0625rem] font-semibold">
+          ↵
+        </span>
+      ) : (
+        <span aria-hidden className="size-7">
+          <BarIcon edit={edit} />
+        </span>
+      )}
+    </PaletteKey>
+  )
   return (
     <>
-      {BAR_KEYS.map((edit) => (
-        <PaletteKey
-          key={edit}
-          label={t(`bars.${edit}`)}
-          tool={BAR_TOOLS[edit]}
-          {...(edit === 'newLine' && { pressed: broken })}
-          {...(edit === 'insert' && { span: 'wide' as const })}
-          onClick={() => actions.dispatch({ type: 'bars', edit })}
+      {EDIT_KEYS.map(barKey)}
+      <PaletteKey
+        label={t('bars.trimEnd')}
+        disabled={!trailing}
+        reason={t('reason.noEmptyEnd')}
+        onClick={() => actions.dispatch({ type: 'bars', edit: 'trimEnd' })}
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-6"
         >
-          {edit === 'insert' ? (
-            <span aria-hidden className="text-sm font-semibold">
-              {t('bars.insertSign')}
-            </span>
-          ) : edit === 'newLine' ? (
-            <span aria-hidden className="text-[1.0625rem] font-semibold">
-              ↵
-            </span>
-          ) : (
-            <span aria-hidden className="size-7">
-              <BarIcon edit={edit} />
-            </span>
-          )}
-        </PaletteKey>
-      ))}
+          <path d="M3 6v12 M10 6v12 M21 6v12 M13.5 9.5l5 5 M18.5 9.5l-5 5" />
+        </svg>
+      </PaletteKey>
+      {barKey('newLine')}
       <PaletteKey
         label={t('barline.pageBreak')}
         onClick={() => actions.dispatch({ type: 'barMarks', choice: 'pageBreak' })}
@@ -110,6 +125,7 @@ export function BarKeys() {
           <path d="M3 6 V18 M21 6 V18 M9 9 h3 v7 M9 16 h6 M6 19 L18 5" />
         </svg>
       </PaletteKey>
+      {barKey('newSection')}
       {REPEAT_BAR_CHOICES.map((choice) => (
         <PaletteKey
           key={choice}

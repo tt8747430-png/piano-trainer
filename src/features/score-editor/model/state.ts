@@ -110,6 +110,7 @@ export type BarEdit =
   | 'split'
   | 'join'
   | 'unroll'
+  | 'trimEnd'
   | 'newLine'
   | 'newSection'
 
