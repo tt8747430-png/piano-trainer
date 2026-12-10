@@ -650,6 +650,7 @@ export const editor: LocaleResources['editor'] = {
   extendToNext: 'Продлить до следующей ноты',
   shortenToNext: 'Укоротить до следующей ноты',
   suppressCourtesy: 'Без напоминающего знака',
+  suppressPlayback: 'Не воспроизводить',
   repeat: 'Повторить',
   grace: 'Форшлаг',
   acciaccatura: 'Короткий форшлаг',

@@ -1302,3 +1302,11 @@ it beside ⌥M, both in the shortcuts list on one row; the letter follows the ma
 Paste articulations gives each note from the caret, over the copied passage's length, the articulations of the
 copied notes at the same place; a place the copy has none keeps its own. Pitches and rhythm stay. One Undo. Its
 words: "Paste articulations".
+
+### Suppress playback, as Dorico's (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §3, Toggle Suppress Playback: a chosen note stays written but does not
+sound. The note flag `mute` (saved word `mute`, optional: no version bump) is set from Properties › Notes, the
+menu's Notes › Suppress playback, or its key beside Force duration; the arrangement marks such a note silent, as
+it does rhythm slashes, so the schedule skips it and the score still draws it. One Undo. Its words: "Suppress
+playback".

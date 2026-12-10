@@ -534,6 +534,7 @@ function NoteBar() {
       {onStaff ? <FlagKey flag="cue" /> : null}
       {onStaff ? <FlagKey flag="laissezVibrer" /> : null}
       {onStaff ? <FlagKey flag="forced" /> : null}
+      {onStaff ? <FlagKey flag="mute" /> : null}
       {onStaff ? <ScissorsKeys /> : null}
       {onStaff ? <MeetNextKeys /> : null}
       {onStaff && !toolbar ? <TieKey /> : null}
@@ -1174,6 +1175,7 @@ const FLAG_LABEL = {
   laissezVibrer: 'laissezVibrer',
   forced: 'forceDuration',
   uncautioned: 'suppressCourtesy',
+  mute: 'suppressPlayback',
   featherAccel: 'beams.featherAccel',
   featherRit: 'beams.featherRit',
 } as const
@@ -1206,6 +1208,19 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
       strokeLinecap="round"
       strokeLinejoin="round"
     />
+  ),
+  mute: (
+    <>
+      <ellipse cx="8" cy="17" rx="2.6" ry="1.9" transform="rotate(-20 8 17)" />
+      <rect x="9.7" y="5" width="1.2" height="12" />
+      <path
+        d="M14 9l6 6M20 9l-6 6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </>
   ),
   cue: (
     <>

@@ -217,6 +217,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                     keys(caps.mod, '↓'),
                   ),
                   item(t('shortcuts.tie'), act({ type: 'tie' }), toolKeys('tie')),
+                  item(t('suppressPlayback'), act({ type: 'flag', flag: 'mute' })),
                   item(t('crossUp'), act({ type: 'cross', to: 'upper' })),
                   item(t('crossDown'), act({ type: 'cross', to: 'lower' })),
                   item(t('cueSize'), act({ type: 'flag', flag: 'cue' })),

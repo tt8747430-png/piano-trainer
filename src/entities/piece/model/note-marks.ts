@@ -316,6 +316,7 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'artv') read = once('articSide', 'below')
     else if (word === 'stemv') read = once('stem', 'down')
     else if (word === 'cue') read = once('cue', true)
+    else if (word === 'mute') read = once('mute', true)
     else if (word === 'slash') read = once('slash', 'beat')
     else if (word === 'boxed') read = once('textBox', true)
     else if (word === 'systext') read = once('textSystem', true)
@@ -386,6 +387,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.microtone && `${MICROTONE}${marks.microtone}`,
     marks.natural && 'nat',
     marks.cue && 'cue',
+    marks.mute && 'mute',
     marks.slash && (marks.slash === 'beat' ? 'slash' : 'rslash'),
     marks.laissezVibrer && 'lvtie',
     marks.forced && 'forced',

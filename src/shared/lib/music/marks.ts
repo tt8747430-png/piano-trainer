@@ -444,6 +444,7 @@ export interface NoteMarks {
   readonly microtone?: Microtone
   readonly natural?: true
   readonly cue?: true
+  readonly mute?: true
   readonly slash?: SlashKind
   readonly laissezVibrer?: true
   readonly forced?: true

@@ -644,6 +644,7 @@ export const editor = {
   extendToNext: 'Extend to next note',
   shortenToNext: 'Shorten to next note',
   suppressCourtesy: 'Suppress courtesy accidental',
+  suppressPlayback: 'Suppress playback',
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',

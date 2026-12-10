@@ -486,7 +486,7 @@ function playWritten(
     const chord = chordOf(startTick)
     return {
       ...(marks ? { marks } : {}),
-      ...(marks?.slash ? { silent: true } : {}),
+      ...(marks?.slash || marks?.mute ? { silent: true } : {}),
       midi: onThePiano(n.midi),
       spelled: n.spelled,
       hand,
@@ -664,6 +664,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
       const chord = chordOf(n.startTick)
       const silent =
         n.marks?.slash !== undefined ||
+        n.marks?.mute === true ||
         (staff === 0 && (!options.hearTune || (chord !== undefined && playsTune[chord])))
       notes.push({
         midi: onThePiano(n.midi),
