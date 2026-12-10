@@ -72,8 +72,8 @@ what the owner sees, then housekeeping, then what waits on the owner.
       delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
 - [ ] [tests] The Layout panel's tests (2) still look for the page thumbnail that Layout live removed ("The first
       page" figure, an A3 radio): rewrite them on the editor's live page. (The instruments' two, fixed.)
-- [ ] [engrave] The editor's own page (`ScoreSheet`, line by line) to take the last-system balancing and the 60%
-      vertical justification that the exported pages (`pageGraphics`) now have.
+- [ ] [engrave] The editor's own page keeps the song's written lines, so the last-system balancing stays the exported
+      pages'; the 60% rule is on both (done).
 - [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics

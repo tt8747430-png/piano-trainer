@@ -293,4 +293,5 @@ system (Layout) is left as set.
 `ENGINE_ALGORITHMS.md` §3.4: a page's systems are spread down to its foot only when the page is already at least 60%
 full. Verovio's `justifyVertically` stretches every page, the last short one too, so the page is drawn as it is, each
 page's fill read from its lowest line (`pageFills`), and only when one qualifies drawn again justified, each page
-taken from the draw its fill calls for. The exported and printed pages only, as above.
+taken from the draw its fill calls for. The editor's own page (`ScoreSheet`) follows the same rule: a page's lines
+spread to its foot when they fill at least 60% of it, the last page too, where before every page but the last spread.

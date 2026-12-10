@@ -52,6 +52,10 @@ const itemKey = (item: PageItem) =>
     ? `${item.sheet.line.section} ${item.sheet.line.line} ${item.sheet.line.start}`
     : item.kind
 
+const JUSTIFY_FROM = 0.6
+
+const justifiedPage = (fill: number): boolean => fill >= JUSTIFY_FROM
+
 function blocksOf(page: readonly PageItem[]): PageItem[][] {
   const blocks: PageItem[][] = []
   let open: PageItem[] = []
@@ -233,15 +237,17 @@ export function ScoreSheet({
       ...sheets.map((sheet) => ({ kind: 'line', sheet }) as const),
       ...(endText ? [{ kind: 'end', text: endText } as const] : []),
     ]
+    const heightOf = (item: PageItem) =>
+      item.kind === 'line'
+        ? lineHeight(item.sheet)
+        : item.kind === 'end'
+          ? endTextHeight(item.text, PAGE.width - 2 * PAGE.margin) + LINE_GAP
+          : pageHeadRoom(draft.header) + LINE_GAP
+    const room = PAGE.height - 2 * PAGE.margin
     const dealt = paginate(
       items,
-      (item) =>
-        item.kind === 'line'
-          ? lineHeight(item.sheet)
-          : item.kind === 'end'
-            ? endTextHeight(item.text, PAGE.width - 2 * PAGE.margin) + LINE_GAP
-            : pageHeadRoom(draft.header) + LINE_GAP,
-      PAGE.height - 2 * PAGE.margin,
+      heightOf,
+      room,
       (item) => item.kind !== 'line',
       (item) => item.kind === 'line' && item.sheet.score.measures[0]?.pageBreak === true,
     )
@@ -254,7 +260,7 @@ export function ScoreSheet({
                 key={index}
                 number={index + 1}
                 label={t('music:sheet.page', { n: index + 1, of: dealt.length })}
-                filled={index < dealt.length - 1}
+                filled={justifiedPage(page.reduce((sum, item) => sum + heightOf(item), 0) / room)}
                 foot={index === 0 ? draft.header?.copyright : undefined}
                 gap={LINE_GAP * scale}
                 blocks={blocksOf(page).map((block) => ({
