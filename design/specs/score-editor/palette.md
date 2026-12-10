@@ -254,3 +254,14 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   and its bar, and Ignore; Mark proofreading complete at the foot. The issues are the song's own (the pick-up bar
   short, bar 9 long, a redundant accidental). Dorico's Flows field is left out: a song is one flow. Cues (shot 161)
   is left out: it serves parts for an ensemble, and a song here is one piano.
+- **Dorico's left zone on the laptop (v1131):** shots 114 to 127 and 117. At the window's left, beside the rail, the
+  Notes toolbox: a column on the strip's tone with Hide the Notes panel, then Select, Start note input, Pitch before
+  duration, Chords, Insert; Lock to duration, Force duration; Create a voice, Dotted notes, Rests, Tuplets, Grace
+  notes, Tie, Scissors (Dorico's order, each named by its tooltip in the shots; a mode or switch held in the one blue).
+  Beside it the Notes panel, two columns: the durations breve to 64th, the natural, flat and sharp, the slur, and
+  Dorico's eight articulations (accent, staccato, marcato, tenuto, staccatissimo wedge and stroke, unstress, portato),
+  every glyph Bravura's. The top bar loses its note row: Dorico's toolbar holds no notes. Dorico's maxima, longa and
+  128th to 1,024th are not drawn: nothing here writes them yet (the 128th waits on the owner's word on saved data).
+  The rail's panel starts closed on the laptop and the right zone opens on Clefs, Dorico's first panel, so the page
+  keeps its size; our own Note, Pitch and Articulations panels stay in the strip with everything the left zone does
+  not hold. The page fits what is left between the zones.

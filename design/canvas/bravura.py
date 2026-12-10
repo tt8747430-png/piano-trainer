@@ -229,6 +229,12 @@ for fam, items in PTFAM:
         else:
             rows.append(['pw_' + ''.join(c for c in it.lower() if c.isalnum()) + '_' + fam[:2].lower(), it, it])
     PTOUT.append([fam, rows])
+for k, g in {'acc': 'articAccentAbove', 'stacc': 'articStaccatoAbove', 'marc': 'articMarcatoAbove', 'ten': 'articTenutoAbove', 'stiss': 'articStaccatissimoWedgeAbove', 'port': 'articTenutoStaccatoAbove',
+             'stress': 'articStressAbove', 'unstress': 'articUnstressAbove', 'stroke': 'articStaccatissimoStrokeAbove'}.items():
+    ICONS[k] = icon([(g, 0, 0)], scale=9, wide=24)
+for k, g in {'brv': 'metNoteDoubleWhole', 'w': 'metNoteWhole', 'h': 'metNoteHalfUp', 'q': 'metNoteQuarterUp', 'e': 'metNote8thUp', 's': 'metNote16thUp', 't': 'metNote32ndUp', 'x': 'metNote64thUp',
+             'n': 'accidentalNatural', 'b': 'accidentalFlat', 'sh': 'accidentalSharp'}.items():
+    ICONS[k] = icon([(g, 0, 0)], scale=6, wide=24)
 STRIP = {'Clef': [('gClef', 0, 0)], 'Key': [('accidentalSharp', 0, 0.5), ('accidentalSharp', 1.1, -1)], 'Time': [('timeSig3', 0, 1), ('timeSig4', 0, -1)], 'Dynamics': [('dynamicForte', 0, 0)], 'Ornaments': [('ornamentTrill', 0, 0)], 'Holds and pauses': [('fermataAbove', 0, 0)], 'Pedals': [('stringsUpBow', 0, 0), ('stringsDownBow', 1.5, 0)], 'Tempo': [('metNoteQuarterUp', 0, 0)]}
 STRIPI = {k: icon(v, box=22) for k, v in STRIP.items()}
 WIDE = [t for t in ICONS if all(c in DYN for c in t)] + list(HP) + list(ORNW) + KEYW
