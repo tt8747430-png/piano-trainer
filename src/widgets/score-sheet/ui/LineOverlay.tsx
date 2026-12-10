@@ -150,6 +150,7 @@ export function LineOverlay({
   onLineEnd,
   onStem,
   onStemLength,
+  onBeamEnd,
   onTupletSide,
   onWedge,
   gap,
@@ -1002,6 +1003,7 @@ export function LineOverlay({
           onBeam={onBeam}
           onStem={onStem}
           onStemLength={onStemLength}
+          onBeamEnd={onBeamEnd}
           chosen={
             caret !== null && caretStaff && caretOnNote && !marks?.chosen.length
               ? { tick: caret, staff: caretStaff.staff }

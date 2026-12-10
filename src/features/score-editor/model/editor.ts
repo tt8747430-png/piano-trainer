@@ -68,6 +68,7 @@ import {
   placedMark,
   arched,
   slurEndRaised,
+  beamEndRaised,
   stemLengthened,
   tupletSided,
   toggleHidden,
@@ -823,6 +824,12 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             struck: null,
             selection: state.selection,
           })
+    case 'beamEnd': {
+      const raised = beamEndRaised(draft, action.layer, action.tick, action.end, action.by)
+      return raised === draft && !action.joins
+        ? state
+        : commit(state, raised, { struck: null, selection: state.selection }, action.joins ?? false)
+    }
     case 'stemLength':
       return layer === 'chords'
         ? state

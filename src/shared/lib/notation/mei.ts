@@ -529,7 +529,14 @@ function beamOpen(
     .find(
       (event) => event?.kind === 'notes' && (event.marks?.featherAccel || event.marks?.featherRit),
     )
-  if (marked?.kind !== 'notes') return '<beam>'
+  const first = events[index]
+  const lift = first?.kind === 'notes' ? first.marks?.offsets : undefined
+  const head = lift?.beamHead ?? 0
+  const tail = lift?.beamTail ?? 0
+  if (marked?.kind !== 'notes')
+    return head || tail
+      ? `<beam xml:id="lift-${head}_${tail}-${layer.replace(' ', '-')}-${first?.tick ?? 0}">`
+      : '<beam>'
   const form = marked.marks?.featherAccel ? 'acc' : 'rit'
   return `<beam xml:id="feather-${form}-${layer.replace(' ', '-')}-${events[index]?.tick ?? 0}" form="${form}">`
 }

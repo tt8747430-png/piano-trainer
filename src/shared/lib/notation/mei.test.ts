@@ -377,6 +377,14 @@ describe('scoreToMei, a note’s marks and the options', () => {
     expect(tune).toMatch(/<rest xml:id="h-bass-0" dur="1" type="hidden"\/>/)
   })
 
+  it('marks a beam whose ends were raised, for the drawing to tilt', () => {
+    const eighths = [0, 0.5 * B, B, 1.5 * B].map((tick, i) =>
+      c(tick, i === 0 ? { offsets: { beamHead: 2, beamTail: -1 } } : undefined),
+    )
+    const written = scoreToMei(plain(eighths.map((e) => ({ ...e, durationTicks: 0.5 * B }))))
+    expect(written).toContain('<beam xml:id="lift-2_-1-')
+  })
+
   it('beams eighths by the meter, as LilyPond: four to the half bar in 4/4 (ADR 0087)', () => {
     const eighths = [0, 0.5 * B, B, 1.5 * B].map((tick) => c(tick))
     const written = scoreToMei(plain(eighths.map((e) => ({ ...e, durationTicks: 0.5 * B }))))

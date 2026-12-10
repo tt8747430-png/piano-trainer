@@ -81,10 +81,10 @@ export async function drawScore(
     if (options.style?.beamRests === 'stemlets') drawStemlets(element)
     drawJazzMarks(element, score)
     drawSmuflDirs(element)
-    drawSmuflDirs(element)
     centreFourBarRepeats(element)
     restyleLines(element)
     featherBeams(element)
+    liftBeams(element)
     placeBarMarks(element, score.measures)
     const systems = element.querySelectorAll('g.system').length
     return { sheet, element, systems, layout: layoutOf(element, score.measures, options.staves) }
@@ -182,6 +182,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) 
   centreFourBarRepeats(element)
   restyleLines(element)
   featherBeams(element)
+  liftBeams(element)
   placeBarMarks(element, score.measures)
   markPitchClasses(element, score)
   shapeHeads(element, score)
@@ -374,6 +375,43 @@ function drawStemlets(svg: SVGSVGElement) {
       group.append(path)
       rest.append(group)
     }
+  }
+}
+
+const LIFT = /^lift-(-?\d+)_(-?\d+)-/
+
+function liftBeams(svg: SVGSVGElement) {
+  for (const beam of svg.querySelectorAll('g.beam[id^="lift-"]')) {
+    const lift = LIFT.exec(beam.id)
+    const polygons = [...beam.children].filter(
+      (child): child is SVGPolygonElement => child.tagName.toLowerCase() === 'polygon',
+    )
+    const [a, b, , d] = polygons[0] ? edgesOf(polygons[0]) : []
+    if (!lift || !a || !b || !d) continue
+    const half = Math.abs(a.y - d.y)
+    const xs = polygons.flatMap((polygon) => edgesOf(polygon).map((edge) => edge.x))
+    const left = Math.min(...xs)
+    const width = Math.max(...xs) - left || 1
+    const head = Number(lift[1])
+    const tail = Number(lift[2])
+    const shift = (x: number) => -(head + ((tail - head) * (x - left)) / width) * half
+    for (const path of beam.querySelectorAll('g.stem path')) {
+      const [x = 0, from = 0, , to = 0] =
+        (path.getAttribute('d') ?? '').match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
+      const beamY = along(a, b, x)
+      const moved = Math.abs(from - beamY) < Math.abs(to - beamY)
+      path.setAttribute(
+        'd',
+        moved ? `M${x} ${from + shift(x)} L${x} ${to}` : `M${x} ${from} L${x} ${to + shift(x)}`,
+      )
+    }
+    for (const polygon of polygons)
+      polygon.setAttribute(
+        'points',
+        edgesOf(polygon)
+          .map(({ x, y }) => `${x},${y + shift(x)}`)
+          .join(' '),
+      )
   }
 }
 

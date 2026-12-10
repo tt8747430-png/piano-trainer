@@ -25,6 +25,7 @@ export function StemTips({
   onBeam,
   onStem,
   onStemLength,
+  onBeamEnd,
   chosen,
 }: {
   layout: ScoreLayout
@@ -32,6 +33,8 @@ export function StemTips({
   onBeam: (layer: NoteLayer, from: Tick, to: Tick | null) => void
   onStem: (layer: NoteLayer, at: Tick, side: StemSide, last?: Tick) => void
   onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined
+  onBeamEnd?:
+    ((layer: NoteLayer, first: Tick, end: 'start' | 'end', by: number) => void) | undefined
   chosen?: { readonly tick: Tick; readonly staff: StaffId } | null | undefined
 }) {
   const { t } = useTranslation('editor')
@@ -39,6 +42,10 @@ export function StemTips({
   const stemNow = useLatestCallback(onStem)
   const lengthNow = useLatestCallback((layer: NoteLayer, at: Tick, by: number) =>
     onStemLength?.(layer, at, by),
+  )
+  const beamEndNow = useLatestCallback(
+    (layer: NoteLayer, first: Tick, end: 'start' | 'end', by: number) =>
+      onBeamEnd?.(layer, first, end, by),
   )
   const half = spaceOf(layout) / 2
   const [pen, setPen] = useState<{ from: Tipped; x: number; y: number } | null>(null)
@@ -78,6 +85,31 @@ export function StemTips({
       (ended) => {
         setPen(null)
         const end = at(ended)
+        const beamed = tips
+          .filter((other) => other.staff === from.staff && other.tip.beam === from.tip.beam)
+          .toSorted((a, b) => a.tick - b.tick)
+        const edge =
+          from.tip.beam === undefined || beamed.length < 2
+            ? null
+            : beamed[0]?.tick === from.tick
+              ? 'start'
+              : beamed.at(-1)?.tick === from.tick
+                ? 'end'
+                : null
+        if (
+          onBeamEnd !== undefined &&
+          edge !== null &&
+          Math.abs(end.x - from.tip.x) <= ALONG &&
+          Math.abs(end.y - from.tip.y) >= half / 2
+        ) {
+          beamEndNow(
+            layer,
+            line.start + (beamed[0]?.tick ?? from.tick),
+            edge,
+            Math.round(-(end.y - from.tip.y) / half),
+          )
+          return
+        }
         if (along(from, end)) {
           const length = Math.max(2, Math.round(Math.abs(end.y - base) / half))
           lengthNow(layer, line.start + from.tick, length - STEM_LENGTH)

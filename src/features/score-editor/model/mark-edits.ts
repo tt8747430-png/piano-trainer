@@ -595,6 +595,18 @@ export function slurEndRaised(draft: Draft, ref: MarkRef, end: MarkEnd, by: numb
   return y === offsetOf(draft, height) ? draft : withPlace(draft, height, 0, y)
 }
 
+export function beamEndRaised(
+  draft: Draft,
+  layer: NoteLayer,
+  tick: Tick,
+  end: MarkEnd,
+  by: number,
+): Draft {
+  const height = { layer, tick, kind: end === 'start' ? 'beamHead' : 'beamTail' }
+  const y = Math.round(Math.max(-FARTHEST, Math.min(FARTHEST, by)))
+  return y === offsetOf(draft, height) ? draft : withPlace(draft, height, 0, y)
+}
+
 export function stemLengthened(draft: Draft, layer: NoteLayer, tick: Tick, by: number): Draft {
   const ref = { layer, tick, kind: 'stem' }
   const y = Math.round(Math.max(-STEM_REACH, Math.min(STEM_REACH, by)))

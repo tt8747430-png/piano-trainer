@@ -34,6 +34,8 @@ export interface SheetGestures {
   readonly onLineEnd?: ((move: 'push' | 'pull', tick: Tick, end: Tick) => void) | undefined
   readonly onStem?: ((layer: NoteLayer, at: Tick, side: StemSide, last?: Tick) => void) | undefined
   readonly onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined
+  readonly onBeamEnd?:
+    ((layer: NoteLayer, first: Tick, end: 'start' | 'end', by: number) => void) | undefined
   readonly onTupletSide?: ((layer: NoteLayer, at: Tick, side: CurveSide) => void) | undefined
   readonly onWedge?:
     ((layer: NoteLayer, from: Tick, to: Tick, wedge: 'cresc' | 'dim') => void) | undefined

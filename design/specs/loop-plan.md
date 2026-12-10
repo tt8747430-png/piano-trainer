@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Handles on slurs and ties
-- Reached: slur ends done; ties need a key for notation-made ties, beams an own pass
+- Reached: slur ends and beam ends done; ties need a home for notation-made ties
 
 ## The owner's asks, verbatim (open)
 
@@ -73,8 +73,8 @@ what the owner sees, then housekeeping, then what waits on the owner.
       (2026-12-10): no new shape, each end a key in the note's `offsets`/`shifts` record (as `arch` is), MEI
       `startvo`/`endvo`/`startho`/`endho`. Slur ends done on the existing end grips (no new UI). Ties: a tie's mark sits at its
       end note's tick, and a tie the notation makes (a long note split at a barline) has no draft note there to
-      hold offsets; they need a home keyed by the written note's start and the tie's place in it. Beams: MEI cannot
-      set a beam's end heights; they need our own beam pass over Verovio's SVG (ENGINE_ALGORITHMS §4).
+      hold offsets; they need a home keyed by the written note's start and the tie's place in it. Beams: done
+      (`liftBeams`, end stem tips).
 - [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics

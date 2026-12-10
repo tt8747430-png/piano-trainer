@@ -331,6 +331,22 @@ export function EditorSheet({
     },
     [dispatch],
   )
+  const onBeamEnd = useCallback(
+    (to: NoteLayer, first: Tick, end: 'start' | 'end', by: number) =>
+      dispatch({
+        type: 'beamEnd',
+        layer: to,
+        tick: first,
+        end,
+        by:
+          offsetOf(draft, {
+            layer: to,
+            tick: first,
+            kind: end === 'start' ? 'beamHead' : 'beamTail',
+          }) + by,
+      }),
+    [dispatch, draft],
+  )
   const onCross = useCallback(
     (to: 'upper' | 'lower', joins: boolean) => dispatch({ type: 'cross', to, joins }),
     [dispatch],
@@ -484,6 +500,7 @@ export function EditorSheet({
                         onSwap={onSwap}
                         onStem={onStem}
                         onStemLength={onStemLength}
+                        onBeamEnd={onBeamEnd}
                         onTupletSide={onTupletSide}
                         onCross={onCross}
                         onLineEnd={onLineEnd}

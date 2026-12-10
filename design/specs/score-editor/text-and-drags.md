@@ -399,3 +399,12 @@ end grips that already stretched a slur to another note now also raise or lower 
 down (a move cursor on a slur, sideways only on other lines), in half spaces, one Undo per drag. Stored in the slur's
 first note's `offsets` as `slurHead` and `slurTail` beside `slur` and `arch`, so no saved shape changed; written to
 MEI as `startvo`/`endvo`; Reset position clears them with the rest. Ties and beams next, the same way.
+
+### Beam end heights, as Dorico's (built 2026-12-10)
+
+Dorico's beam handles (`NOTE_ANATOMY_EDITING.md`): a stem tip at either end of a beam, dragged along its stem,
+raises or lowers that end of the beam, in half spaces, one Undo (an unbeamed stem's tip still lengthens the stem).
+Stored on the beam's first note as `beamHead` and `beamTail` in its `offsets`, no saved shape changed; Reset
+position clears them. MEI cannot tilt a beam, so the `<beam>` carries `lift-<head>_<tail>` in its id and our pass
+over Verovio's drawing (`liftBeams`, after the feathered beams) moves the beam's lines by the line between the two
+heights and stretches each stem to meet them, on the editor's lines and the exported pages alike.
