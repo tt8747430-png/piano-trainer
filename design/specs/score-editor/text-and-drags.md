@@ -417,3 +417,20 @@ live on the note that holds its end, keyed `tie<midi>-<ticks into that note>-h/-
 now carries each note's start through to its written pieces as `into`). Verovio ignores `startvo`/`endvo` on a tie,
 so the MEI tie carries `type="lift-<head>_<tail>"` and our pass (`liftTies`, after `liftBeams`) moves the tie's
 curve by the line between the two heights. Reset position clears them with the note's other offsets.
+
+### The loupe and Add note on drag, on touch, as Flat's (sketch, 2026-12-10)
+
+Flat (`flat/score-editing/DRAG_INTERACTIONS.md` D0.17, D1.6, D1.7; `NOTE_INPUT.md` T4.3–T4.5) covers a finger's
+drag of a note with a loupe, and turns a touch at the caret into a new note while "Add note on drag" is on.
+
+- **The loupe.** While a finger drags a note (pitch or slot), a round lens 112px across floats 72px above the
+  finger, never under it, showing the staff around the note at twice the size: the five lines, the note at its new
+  line in the voice's colour, and the pitch's name under it (G4). It keeps inside the window, flipping below the
+  finger at the top edge. It goes the moment the finger lifts. Mouse and pen draw none.
+- **Add note on drag.** A switch in the Notes toolbox on a phone and a touch screen, Flat's label kept: "Add note on
+  drag". On, a touch in the caret's column starts a new note at the chosen value that follows the finger with the
+  loupe and a tick per line (the haptics above), and is written where it lifts; one Undo. Off, the same touch drags
+  the note already there.
+- **Its zoom.** Turning it on zooms the page until one staff space is at least 12px, at most 3×, the caret kept in
+  view; turning it off returns the zoom it had.
+- Words: "Add note on drag"; its status line "Touch the caret and drag to place a note". Russian in `ru` with them.
