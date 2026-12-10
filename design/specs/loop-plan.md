@@ -143,3 +143,5 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Shots finding: ties are 16–22×12 targets on a touch tablet (1024×768); every printed target reaches 44 (marks grown; ties and slurs stay curve-tight, ruled in the spec).
 - [x] Shots finding: "Clef, key and time" and "Piano staves" reported SMALL at 44 (rounding under 44).
 - [x] Movements: a mark's spoken bar ("Tie, bar 7") and other said bar numbers count from the movement.
+- [x] MuseScore's Split bar and Join bars (Tools › Measures).
+- [x] Shots finding: the keys' scroller took focus with its ring cut by the window; taken inside.

@@ -1232,6 +1232,18 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Split bar and Join bars (built 2026-12-10)
+
+Bars gains Split bar and Join bars after Delete bars, as MuseScore's Tools › Measures (Split measure before
+selected note, Join selected measures) and Sibelius's irregular bars. Join merges the chosen bars into one whose
+length is their sum (an irregular bar, its time signature printed as its length: two 4/4 bars join as 8/4), the
+chord symbols kept where they were, the first bar's start marks and the last bar's end marks (barline, repeat
+times, D.C. and D.S., Fine, To Coda); it joins only within one section. Split cuts the bar at the caret: the head
+keeps its start marks, the tail takes the end marks, its ending and clefs, and the chord sounding at the cut is
+written again at the tail's start, as the accompaniment plays a bar from its own first chord. Notes are not moved:
+they sit on the song's ticks, and a note across the new barline is drawn tied over it. A short first bar reads as
+a pickup, as before. Board: the Bars palette's `splitbar` and `joinbar` tiles.
+
 #### Chord symbols by playing move on (built 2026-12-10)
 
 With the caret in the chord symbols, keys struck together (within 100 ms, from a MIDI keyboard or the keys on

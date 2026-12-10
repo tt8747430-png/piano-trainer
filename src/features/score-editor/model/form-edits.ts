@@ -1,5 +1,13 @@
 import { equivalentChord, otherSpelling, type Chord } from '@/shared/lib/music'
-import { deleteBars, insertBar, insertBarBefore, toggleLine, type BarRange } from './bars'
+import {
+  deleteBars,
+  insertBar,
+  insertBarBefore,
+  joinBars,
+  splitBar,
+  toggleLine,
+  type BarRange,
+} from './bars'
 import { snapToChord } from './caret'
 import { selectionSpan, startOf } from './caret-moves'
 import type { Draft } from './draft'
@@ -76,6 +84,12 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
     }
     case 'delete': {
       const next = deleteBars(draft, range)
+      return commit(state, next, { caret: startOf(next, range.from), selection: null })
+    }
+    case 'split':
+      return commit(state, splitBar(draft, state.caret), { selection: null })
+    case 'join': {
+      const next = joinBars(draft, range)
       return commit(state, next, { caret: startOf(next, range.from), selection: null })
     }
     case 'insertEnd': {

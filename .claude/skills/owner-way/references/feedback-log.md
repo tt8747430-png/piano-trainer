@@ -238,6 +238,9 @@ owner's, typos fixed.
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.
 
+- **Split bar and Join bars (2026-12-10, owner: "implement all the musescore features"):** Bars gains Split bar
+  (at the caret) and Join bars (the chosen bars into one irregular bar), as MuseScore's Tools › Measures.
+
 - **Chord symbols by playing move on (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):**
   a chord played into the chord symbols is written, then the caret steps on, as Sibelius's.
 

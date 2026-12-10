@@ -14,6 +14,8 @@ const BAR_KEYS: readonly BarKeyEdit[] = [
   'insertBefore',
   'insert',
   'delete',
+  'split',
+  'join',
   'newLine',
   'newSection',
 ]

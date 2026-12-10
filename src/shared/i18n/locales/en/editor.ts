@@ -691,6 +691,8 @@ export const editor = {
     insertSign: '+ Bar',
     insertBefore: 'Add bar before',
     delete: 'Delete bars',
+    split: 'Split bar',
+    join: 'Join bars',
     newLine: 'System break',
     newSection: 'New section',
   },

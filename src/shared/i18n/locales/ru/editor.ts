@@ -697,6 +697,8 @@ export const editor: LocaleResources['editor'] = {
     insertSign: '+ Такт',
     insertBefore: 'Добавить такт перед',
     delete: 'Удалить такты',
+    split: 'Разделить такт',
+    join: 'Объединить такты',
     newLine: 'Разрыв системы',
     newSection: 'Новый раздел',
   },

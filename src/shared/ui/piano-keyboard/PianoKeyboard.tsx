@@ -205,7 +205,7 @@ export function PianoKeyboard({
     <div
       ref={scroller}
       data-slot="keys-scroller"
-      className="@container flex overflow-x-auto overscroll-x-contain scrollbar-none"
+      className="@container flex overflow-x-auto overscroll-x-contain scrollbar-none focus-visible:-outline-offset-3"
     >
       <div
         ref={keys}

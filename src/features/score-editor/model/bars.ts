@@ -218,3 +218,77 @@ export function toggleLine(draft: Draft, index: number): Draft {
     slots.map((other, i) => (i === index ? { ...other, newLine: !slot.newLine } : other)),
   )
 }
+
+function withoutEnd(bar: DraftBar): DraftBar {
+  const {
+    barline: _barline,
+    times: _times,
+    jump: _jump,
+    fine: _fine,
+    toCoda: _toCoda,
+    ...rest
+  } = bar
+  return rest
+}
+
+function endMarksOf(bar: DraftBar): Partial<DraftBar> {
+  const marks: { -readonly [K in 'barline' | 'times' | 'jump' | 'fine' | 'toCoda']?: DraftBar[K] } =
+    {}
+  if (bar.barline !== undefined) marks.barline = bar.barline
+  if (bar.times !== undefined) marks.times = bar.times
+  if (bar.jump !== undefined) marks.jump = bar.jump
+  if (bar.fine !== undefined) marks.fine = bar.fine
+  if (bar.toCoda !== undefined) marks.toCoda = bar.toCoda
+  return marks
+}
+
+export function joinBars(draft: Draft, { from, to }: BarRange): Draft {
+  const slots = slotsOf(draft)
+  const placed = barsOf(draft)
+  const first = placed[from]
+  const last = placed[to]
+  if (!first || !last || from >= to) return draft
+  if (slots.slice(from + 1, to + 1).some((slot) => slot.newSection)) return draft
+  const bar: DraftBar = {
+    ...withoutEnd(first.bar),
+    ...endMarksOf(last.bar),
+    ticks: placed.slice(from, to + 1).reduce((sum, each) => sum + each.bar.ticks, 0),
+    chords: placed
+      .slice(from, to + 1)
+      .flatMap((each) =>
+        each.bar.chords.map((chord) => ({ ...chord, at: chord.at + each.start - first.start })),
+      ),
+  }
+  const slot = slots[from]
+  if (!slot) return draft
+  return withSlots(draft, [...slots.slice(0, from), { ...slot, bar }, ...slots.slice(to + 1)])
+}
+
+export function splitBar(draft: Draft, tick: Tick): Draft {
+  const placed = barsOf(draft).find(
+    (each) => tick > each.start && tick < each.start + each.bar.ticks,
+  )
+  const slots = slotsOf(draft)
+  const slot = placed && slots[placed.index]
+  if (!placed || !slot) return draft
+  const cut = tick - placed.start
+  const before = placed.bar.chords.filter((chord) => chord.at < cut)
+  const after = placed.bar.chords
+    .filter((chord) => chord.at >= cut)
+    .map((chord) => ({ ...chord, at: chord.at - cut }))
+  const held = before.at(-1)
+  const head: DraftBar = { ...withoutEnd(placed.bar), ticks: cut, chords: before }
+  const tail: DraftBar = {
+    ...endMarksOf(placed.bar),
+    ...(placed.bar.ending === undefined ? {} : { ending: placed.bar.ending }),
+    ...(placed.bar.clefs === undefined ? {} : { clefs: placed.bar.clefs }),
+    ticks: placed.bar.ticks - cut,
+    chords: after[0]?.at === 0 || !held ? after : [{ ...held, at: 0 }, ...after],
+  }
+  return withSlots(draft, [
+    ...slots.slice(0, placed.index),
+    { ...slot, bar: head },
+    { bar: tail, newLine: false, newSection: null },
+    ...slots.slice(placed.index + 1),
+  ])
+}

@@ -40,6 +40,20 @@ const BAR_ICONS: Readonly<Record<Exclude<BarKeyEdit, 'insert' | 'newLine'>, Reac
       <path d="M8 8 L16 16 M16 8 L8 16" strokeWidth="2.25" />
     </Icon>
   ),
+  split: (
+    <Icon>
+      {STAFF}
+      <path d="M3 6 V18 M21 6 V18" strokeWidth="1.5" />
+      <path d="M12 4 V7 M12 10.5 V13.5 M12 17 V20" strokeWidth="2.25" />
+    </Icon>
+  ),
+  join: (
+    <Icon>
+      {STAFF}
+      <path d="M3 6 V18 M21 6 V18" strokeWidth="1.5" />
+      <path d="M6 12 H10 M8 10 L10 12 L8 14 M18 12 H14 M16 10 L14 12 L16 14" strokeWidth="2.25" />
+    </Icon>
+  ),
   newSection: (
     <Icon>
       <path d="M3 6 V18" strokeWidth="1.25" />
