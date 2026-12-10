@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · bc6afeb75 · DORPROP · Dorico's lower zone on the laptop: Keyboard · Properties tabs; Properties as Dorico's panel, groups side by side (Common, Notes and rests, Accidentals, Beams, Ties), an activation switch per property and its choices, Search and Show All · Active; no Local · Global scope (the app has no per-layout overrides) · EditorLaptop · pending
+- 2026-12-10 · bc6afeb75 · DORPROP · Dorico's lower zone on the laptop: Keyboard · Properties tabs; Properties as Dorico's panel, groups side by side (Common, Notes and rests, Accidentals, Beams, Ties), an activation switch per property and its choices, Search and Show All · Active; no Local · Global scope (the app has no per-layout overrides); the right-click menu's Properties opens it, on a phone a Properties sheet from the menu, groups stacked · EditorLaptop, Editor · pending
 - 2026-12-10 · dbb2c7387 · DORTEXT · Layout › Text styles as Dorico's paragraph styles: page and music groups, each style with its parent, font, size in points or to the staff, style, alignment and border; the section label's reach kept at 40 on a smaller page · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop, PlayerApp
 
 ## Changes
