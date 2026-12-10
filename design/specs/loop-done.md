@@ -40,6 +40,8 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [drags][notation][canvas][look] (first) Hairpins (crescendo, diminuendo) and slurs redrawn so they do not mislead: their look and their handles
+      researched in MuseScore, Dorico, Sibelius and Flat, then built. Done 1672b6471 (canvas), f98a73e37 (app): one ring handle, HairpinGrip from a chosen dynamic.
 - [x] [canvas] The laptop boards built without `.replace` patches on the phone's output (`ED4L = ED4.replace(...)`,
       `_PANELOLD`): each patch folded into the kit or the board's own generator, so a changed state list can never
       silently drop a laptop state again; `rebuild.sh` shows no board reverted. Done a42c6e4a3: one script for both sizes (`LAP`, `EDSIZE`), the panel built in place.

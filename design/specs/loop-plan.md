@@ -22,8 +22,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Area: `score-editor`
-- Item: [drags][notation][canvas][look] Hairpins and slurs redrawn so they do not mislead
-- Reached: started: research next
+- Item: [drags][canvas] The stem drag to another beam fixed, with a handle at the stem's tip
+- Reached: started: reproduce in the app
 
 ## The owner's asks, verbatim (open)
 
@@ -66,8 +66,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-- [ ] [drags][notation][canvas][look] (first) Hairpins (crescendo, diminuendo) and slurs redrawn so they do not mislead: their look and their handles
-      researched in MuseScore, Dorico, Sibelius and Flat, then built.
 - [ ] [drags][canvas] (first) The stem drag to another beam fixed (it does not work), with a visible handle point at the stem's tip
       to grab, as the owner drew.
 - [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
