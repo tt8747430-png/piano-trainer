@@ -127,3 +127,11 @@ than vanishing when no staff is chosen.
 Accidentals, and most of the section is accidentals (then the step and octave moves, the ottavas and the noteheads).
 It reads "Accidentals and pitch" now ("Знаки альтерации и высота"); the other names already match what musicians look
 for (Clef, Key signature, Time signature, Tempo, Dynamics, Ornaments, Articulations, Barlines and repeats, Text).
+
+- **Tempo complete (v1118):** Dorico's Tempo panel as shots 138 to 141, each section folding: Used in This Flow (the
+  song's own marks, Verse 80); Tap Tempo (Tap, the beat unit from sixteenth to dotted, the BPM it reads, Create); Absolute
+  Tempo Change with the Slower to Faster range over its 56 words, each with its BPM; Gradual Tempo Change (poco, molto;
+  accel. to string.); Relative Tempo Change (più, molto, poco, meno, appena, doppio, non troppo, non tanto; Lento to
+  rubato); Reset Tempo (L'istesso tempo, Tempo I and II, Tempo primo and secondo, a tempo); Tempo Equation (two units,
+  =, Create). Rhythmic Feel stays below them. The shots give 26 of the BPM values; the other 30 are the usual values
+  for each word, ours, to be checked against Dorico's Tempo text settings when that page is read.

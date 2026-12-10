@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1116 holds and keyboard; next Clefs complete
+- Reached: v1118 tempo; next Bars and barlines complete (shot 147)
 
 ## The owner's asks, verbatim (open)
 
@@ -62,7 +62,7 @@ what the owner sees, then housekeeping, then what waits on the owner.
   - [x] Playing techniques › Keyboard complete (shot 150): Ped., Sost., una corda, retake, pedal levels ¼ ½ ¾ 1, con
         Ped., senza Ped., sopra, sotto, L.H., R.H., m.d., m.s., mano destra, mano sinistra, the hand signs;
   - [x] Clefs complete (shots 131 to 134): common, uncommon and archaic clefs, octave lines with loco;
-  - [ ] Tempo complete (138 to 141): tap tempo, the tempo-range slider, tempo equation, Dorico's 78 tempo words;
+  - [x] Tempo complete (138 to 141): tap tempo, the tempo-range slider, tempo equation, Dorico's 78 tempo words;
   - [ ] Bars and barlines complete (147): insert bar rest, tick and short barlines;
   - [ ] Repeat structures complete (145, 146): Dorico's tremolo set, numbered bar regions;
   - [ ] Lines (159, 160): vertical lines, Dorico's line styles; Key signatures (135, 136): tonality systems;
