@@ -44,7 +44,38 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   of the note to another top of the leg of tue notes to connect them like the 8th notes are connected and all such
   intuitive things"
 
+- 2026-12-10: "these chords why so strange selection styles also i dont like this blue bar and when i click on it i
+  wnat it to be selected like  a text box and double click to edit  the text. all of the text also should behave like
+  normal textboxes and drag and drop freely both horizontally and vertically and also make something like help where to
+  correctly place the things like this in powerpoint something like this. and also all the actions in the pallete are
+  not very good grouped or mixed and very hard to find what i want. and also look at the other editors how they group
+  this also maybe from those that we dont yet have reasearched. and  also i dont like how half of the actions disappear
+  where i dont select a note or something like this. and also text on the pallete also doesnt work very well. and also
+  document why did you do this choices so that we dont have such bad choices in the future. and look more also on the
+  example images when you do ui. i have many photos for you to look at" (screenshots: a chord symbol "C" in a grey
+  rounded box when chosen, "C/B" with a blue caret bar at its left; a PowerPoint slide with dashed alignment guides
+  and red spacing arrows between boxes; the palette's Text section, names cut ("Equivalent c…", "Roman num…",
+  "Nashville nu…", "Rehearsal m…") and the expression words' glyphs cut at the left ("antabile", "espress").)
+- 2026-12-10: "plus the drag this steam to another beam doesnt work and i dont like this crescendo or diminuendo how
+  it is done because it is very misleading and also this slur i alos dont very like how it look it is also very
+  misleading, i though of something like this point for the drag the steam. but you can improve and fix this"
+
 ## Queue
+
+- [ ] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
+      text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
+      a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
+      guides (snap to the other texts' edges and centres, equal gaps shown). Research PowerPoint, Keynote, Figma,
+      MuseScore's and Dorico's text editing; look at the owner's photos in `piano-data` first.
+- [ ] (first) The palette regrouped: every section audited against MuseScore 4's palettes, Dorico's panels, Sibelius's
+      ribbon, Flat's and editors not yet researched (Notion, Finale, StaffPad, Noteflight, Guitar Pro, LilyPond's
+      Frescobaldi); groups named as musicians look for them; keys never hidden when nothing is chosen (greyed with
+      their reason, in place); the Text section's names never cut and its glyphs never clipped; each choice and why
+      written in the spec as rulings, with the old choices and why they failed, so they are not made again.
+- [ ] (first) The stem drag to another beam fixed (it does not work), with a visible handle point at the stem's tip
+      to grab, as the owner drew.
+- [ ] (first) Hairpins (crescendo, diminuendo) and slurs redrawn so they do not mislead: their look and their handles
+      researched in MuseScore, Dorico, Sibelius and Flat, then built.
 
 - [x] Instructions that stopped the loop: owner-way's "A loop never stops" names publishes, Artifact blocks and skill
       STOP or report steps; no editor feature excused (committed).
