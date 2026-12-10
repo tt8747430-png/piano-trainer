@@ -784,6 +784,8 @@ export const editor: LocaleResources['editor'] = {
     tileDrag: 'Перетащить плитку на ноту',
     rest: 'Сдвинуть паузу',
     upOrDown: 'Тянуть вверх или вниз',
+    stemLength: 'Удлинить или укоротить штиль',
+    tipAlong: 'Тянуть его конец вдоль штиля',
   },
   shortcuts: {
     group: 'Редактор нот',

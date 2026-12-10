@@ -289,6 +289,13 @@ export function EditorSheet({
     },
     [dispatch],
   )
+  const onStemLength = useCallback(
+    (to: NoteLayer, at: Tick, by: number) => {
+      dispatch({ type: 'place', tick: at, layer: to, extend: false })
+      dispatch({ type: 'stemLength', by })
+    },
+    [dispatch],
+  )
   const onWedge = useCallback(
     (to: NoteLayer, from: Tick, last: Tick, wedge: 'cresc' | 'dim') => {
       dispatch({ type: 'place', tick: from, layer: to, extend: false })
@@ -382,6 +389,7 @@ export function EditorSheet({
                     onArc={onArc}
                     onSwap={onSwap}
                     onStem={onStem}
+                    onStemLength={onStemLength}
                     onWedge={onWedge}
                     field={view.field}
                     fieldAnchor={onAnchor}

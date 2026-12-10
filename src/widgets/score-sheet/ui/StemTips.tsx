@@ -3,12 +3,14 @@ import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/features/score-editor'
 import { followPointer, useLatestCallback } from '@/shared/lib'
 import type { StemSide, Tick } from '@/shared/lib/music'
-import type { Column, ScoreLayout } from '@/shared/ui/score'
+import { spaceOf, type Column, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetLineBars } from '../model/line-music'
 
 const TIP = 20
 const CATCH = 16
 const AWAY = 24
+const ALONG = 8
+const STEM_LENGTH = 7
 
 type Tipped = Column & { readonly tip: NonNullable<Column['tip']> }
 
@@ -19,17 +21,37 @@ export function StemTips({
   line,
   onBeam,
   onStem,
+  onStemLength,
 }: {
   layout: ScoreLayout
   line: SheetLineBars
   onBeam: (layer: NoteLayer, from: Tick, to: Tick | null) => void
   onStem: (layer: NoteLayer, at: Tick, side: StemSide) => void
+  onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined
 }) {
   const { t } = useTranslation('editor')
   const beamNow = useLatestCallback(onBeam)
   const stemNow = useLatestCallback(onStem)
+  const lengthNow = useLatestCallback((layer: NoteLayer, at: Tick, by: number) =>
+    onStemLength?.(layer, at, by),
+  )
+  const half = spaceOf(layout) / 2
   const [pen, setPen] = useState<{ from: Tipped; x: number; y: number } | null>(null)
   const tips = (layout.columns ?? []).filter(tipped)
+  const baseOf = (from: Tipped) => {
+    const heads = (layout.heads ?? []).filter(
+      (head) => head.staff === from.staff && head.tick === from.tick,
+    )
+    return from.tip.up
+      ? Math.min(...heads.map((head) => head.top), from.bottom) + half
+      : Math.max(...heads.map((head) => head.bottom), from.top) - half
+  }
+  const along = (from: Tipped, end: { readonly x: number; readonly y: number }) =>
+    onStemLength !== undefined &&
+    !from.tip.beamed &&
+    Math.abs(end.x - from.tip.x) <= ALONG &&
+    Math.abs(end.y - from.tip.y) >= half / 2 &&
+    (from.tip.up ? end.y < baseOf(from) : end.y > baseOf(from))
   const grab = (from: Tipped) => (event: PointerEvent<HTMLSpanElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
@@ -43,11 +65,18 @@ export function StemTips({
       x: from.tip.x + (moved.clientX - x) / zoom,
       y: from.tip.y + (moved.clientY - y) / zoom,
     })
+    const layer = staffLayer(from.staff)
+    const base = baseOf(from)
     followPointer(
       (moved) => setPen({ from, ...at(moved) }),
       (ended) => {
         setPen(null)
         const end = at(ended)
+        if (along(from, end)) {
+          const length = Math.max(2, Math.round(Math.abs(end.y - base) / half))
+          lengthNow(layer, line.start + from.tick, length - STEM_LENGTH)
+          return
+        }
         const to = tips
           .filter(
             (other) =>
@@ -60,7 +89,6 @@ export function StemTips({
           .filter(({ far }) => far <= CATCH)
           .toSorted((a, b) => a.far - b.far)[0]?.other
         if (!to) {
-          const layer = staffLayer(from.staff)
           if (from.tip.up ? end.y > from.bottom : end.y < from.top) {
             stemNow(layer, line.start + from.tick, from.tip.up ? 'down' : 'up')
             return
@@ -102,7 +130,7 @@ export function StemTips({
           <line
             x1={pen.from.tip.x}
             y1={pen.from.tip.y}
-            x2={pen.x}
+            x2={along(pen.from, pen) ? pen.from.tip.x : pen.x}
             y2={pen.y}
             className="stroke-ring"
             strokeWidth={3}

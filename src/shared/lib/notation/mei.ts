@@ -54,6 +54,8 @@ const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
   bracketed: 'head.mod="paren"',
 }
 
+const STEM_LENGTH = 7
+
 export const pedalId = (tick: number): string => `ped-${tick}`
 export const BAR_MARK_KINDS = [
   'rehearsal',
@@ -605,7 +607,7 @@ class Writer {
         : `<rest xml:id="r-${staff}-${event.tick}" ${dur}/>`
     }
     const marks = event.marks
-    const stemmed = marks?.stem ? ` stem.dir="${marks.stem}"` : stem
+    const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offsets?.stem ? ` stem.len="${STEM_LENGTH + marks.offsets.stem}"` : ''}`
     const artics = (marks?.articulations ?? [])
       .flatMap((artic) =>
         ARTIC[artic]

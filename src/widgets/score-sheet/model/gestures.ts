@@ -27,6 +27,7 @@ export interface SheetGestures {
   readonly onArc?: ((layer: NoteLayer, from: Tick, to: Tick, tie: boolean) => void) | undefined
   readonly onSwap?: ((direction: -1 | 1, joins: boolean) => void) | undefined
   readonly onStem?: ((layer: NoteLayer, at: Tick, side: StemSide) => void) | undefined
+  readonly onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined
   readonly onWedge?:
     ((layer: NoteLayer, from: Tick, to: Tick, wedge: 'cresc' | 'dim') => void) | undefined
   readonly onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined

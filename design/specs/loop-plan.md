@@ -91,7 +91,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a palette tile dragged onto a note puts its mark there (v1087) (MuseScore's drag from a palette; Flat and Dorico
         apply to the selection);
   - [x] a rest dragged up or down moves it on the staff (v1087) (Sibelius N3, MEI `loc`);
-  - [ ] a stem's tip dragged along its stem lengthens or shortens it (Sibelius N7, MEI `stem.len`);
+  - [x] a stem's tip dragged along its stem lengthens or shortens it (pending publish) (Sibelius N7, MEI `stem.len`);
   - [ ] a beam dragged across its notes flips its stems (Sibelius N8, the stem gesture for a whole beam);
   - [ ] a tie's or slur's middle dragged up or down flips or deepens its arch (Sibelius N14, L9; MEI `curvedir`,
         `bulge`);

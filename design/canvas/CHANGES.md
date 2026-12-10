@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · STEMLEN · Keyboard shortcuts › On the score gains Lengthen or shorten a stem (Drag its tip along it), as Sibelius's stem-end drag · EditorLaptop, EditorDraftLaptop · **pending**
+
 ## Changes
 
 - 2026-12-10 · RESTMOVE · Keyboard shortcuts › On the score gains Move a rest (Drag it up or down): a rest dragged on its staff moves by staff positions, as Sibelius's rest drag · EditorLaptop, EditorDraftLaptop · v1087

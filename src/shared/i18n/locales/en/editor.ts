@@ -772,6 +772,8 @@ export const editor = {
     tileDrag: 'Drag its tile to the note',
     rest: 'Move a rest',
     upOrDown: 'Drag it up or down',
+    stemLength: 'Lengthen or shorten a stem',
+    tipAlong: 'Drag its tip along it',
   },
   shortcuts: {
     group: 'Score editor',

@@ -434,6 +434,15 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### A stem's length dragged (2026-12-10)
+
+From the gesture audit (Sibelius N7, the stem end dragged vertically; MEI `stem.len`): an unbeamed note's stem tip,
+dragged along its stem (within 8 of it, and not past the head nearest the tip), previews the stem in the selection's
+ink and, released, sets its length in half spaces from that head (`stemLength`, kept as the note's `vo:stem=` offset
+from the 7 of a plain stem, 2 at least, 20 either way), one Undo. Dragged past the head the stem still flips; a beamed
+note's stem still beams or breaks. Keyboard shortcuts › On the score lists Lengthen or shorten a stem · Drag its tip
+along it.
+
 #### A rest dragged up or down (2026-12-10)
 
 From the gesture audit (Sibelius N3, a rest dragged vertically; MEI `loc`): every printed rest is a target (its glyph

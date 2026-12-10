@@ -193,6 +193,7 @@ export type EditorAction =
   | { readonly type: 'markStep'; readonly direction: -1 | 1 }
   | { readonly type: 'flip' }
   | { readonly type: 'stem'; readonly side: StemSide }
+  | { readonly type: 'stemLength'; readonly by: number; readonly joins?: boolean }
   | { readonly type: 'hide' }
   | { readonly type: 'nudge'; readonly by: number }
   | {

@@ -117,6 +117,7 @@ owner's, typos fixed.
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
 - **Publish in batches (owner, 2026-12-10: "do you really need to publish the artifact so often, don't you have it locally?"):** boards are checked locally from their shots; the canvas is published once a queue item is finished or about five ledger lines are pending, never after each change.
+- **A stem's length dragged (owner's ask, real-life gestures, 2026-12-10):** an unbeamed stem's tip dragged along it lengthens or shortens it, released where the preview ends.
 - **A rest dragged up or down (owner's ask, real-life gestures, 2026-12-10):** a printed rest drags by staff positions, kept in the layout as the labels' places are.
 - **A palette tile dragged onto a note (owner's ask, real-life gestures, 2026-12-10):** MuseScore's drag from the palette: the tile's face follows the pointer and, dropped on a note, chooses it and acts; a 350 ms hold on touch.
 - **Hairpins drawn out from a note (owner's ask, real-life gestures, 2026-12-10):** the chosen note's wedge grips under its staff, dragged to a note, draw a crescendo (<) or a diminuendo (>).

@@ -522,6 +522,14 @@ export function nudged(draft: Draft, ref: MarkRef, by: number | null): Draft {
   return next === was ? draft : withPlace(draft, ref, along, next)
 }
 
+const STEM_REACH = 20
+
+export function stemLengthened(draft: Draft, layer: NoteLayer, tick: Tick, by: number): Draft {
+  const ref = { layer, tick, kind: 'stem' }
+  const y = Math.round(Math.max(-STEM_REACH, Math.min(STEM_REACH, by)))
+  return y === offsetOf(draft, ref) ? draft : withPlace(draft, ref, 0, y)
+}
+
 export function placedMark(draft: Draft, ref: MarkRef, along: number, by: number): Draft {
   if (!nudgeable(ref)) return draft
   const x = Math.round(Math.max(-ACROSS, Math.min(ACROSS, along)))

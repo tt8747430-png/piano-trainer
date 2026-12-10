@@ -42,6 +42,7 @@ import {
   nudgeable,
   nudged,
   placedMark,
+  stemLengthened,
   toggleHidden,
   unmark,
   type MarkRef,
@@ -675,6 +676,15 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             struck: null,
             selection: state.selection,
           })
+    case 'stemLength':
+      return layer === 'chords'
+        ? state
+        : commit(
+            state,
+            stemLengthened(draft, layer, caret, action.by),
+            { struck: null, selection: state.selection },
+            action.joins ?? false,
+          )
     case 'flip':
       return layer === 'chords'
         ? state
