@@ -23,6 +23,7 @@ import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
 import { isHandLayer, lyricsLayer, type Draft, type Layer, type NoteLayer } from './draft'
 import {
   barsCounted,
+  barsBy,
   barsEdited,
   chordRenamed,
   chordRespelt,
@@ -1140,6 +1141,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       )
     case 'bars':
       return barsEdited(state, action.edit)
+    case 'barsBy':
+      return action.count === 0 ? state : barsBy(state, action.count)
     case 'lineEnd': {
       const moved = lineEndMoved(draft, action.move, action.from, action.next)
       return moved === draft ? state : commit(state, moved, { selection: null })

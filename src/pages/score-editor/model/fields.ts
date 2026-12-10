@@ -46,6 +46,7 @@ export function fieldClosedBy(
     case 'key':
     case 'time':
     case 'section':
+    case 'bars':
       return null
     case 'text':
     case 'figures':

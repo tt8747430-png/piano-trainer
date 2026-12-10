@@ -138,3 +138,20 @@ export function barsCounted(state: EditorState, count: number): EditorState {
   const caret = last && state.caret >= last.start + last.bar.ticks ? last.start : state.caret
   return commit(state, next, { caret, selection: null })
 }
+
+export function barsBy(state: EditorState, count: number): EditorState {
+  const { draft } = state
+  const range = chosenBars(state)
+  if (count > 0) {
+    let next = draft
+    for (let added = 0; added < count; added++) next = insertBar(next, range.to)
+    return commit(state, next, { caret: startOf(next, range.to + 1), selection: null })
+  }
+  const to = Math.min(barsOf(draft).length - 1, range.from - count - 1)
+  const next = deleteBars(draft, { from: range.from, to })
+  if (next === draft) return state
+  return commit(state, next, {
+    caret: startOf(next, Math.min(range.from, barsOf(next).length - 1)),
+    selection: null,
+  })
+}

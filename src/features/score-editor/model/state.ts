@@ -344,6 +344,7 @@ export type EditorAction =
   | { readonly type: 'barCount'; readonly count: number }
   | { readonly type: 'clip'; readonly edit: ClipEdit }
   | { readonly type: 'barMarks'; readonly choice: BarMarkChoice }
+  | { readonly type: 'barsBy'; readonly count: number }
   | {
       readonly type: 'clef'
       readonly staff: NoteLayer

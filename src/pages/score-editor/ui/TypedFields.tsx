@@ -11,7 +11,7 @@ import {
   tempoMark,
   typedTempoSaid,
 } from '@/shared/lib/music'
-import { barAt, barsOf, meterAt } from '@/features/score-editor'
+import { barAt, barsOf, meterAt, type BarMarkChoice } from '@/features/score-editor'
 import { localText, useLocale } from '@/shared/i18n'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useKeyAt } from '../model/use-key-at'
@@ -20,7 +20,7 @@ import { SheetField } from './SheetField'
 import { tempoAtCaret } from './TempoPopover'
 
 type Typed = {
-  readonly kind: 'tempo' | 'key' | 'time' | 'section' | 'interval'
+  readonly kind: 'tempo' | 'key' | 'time' | 'section' | 'interval' | 'bars'
   readonly shown: string
   readonly write: (text: string) => boolean
 }
@@ -140,4 +140,30 @@ export function IntervalField({ anchor }: { anchor: HTMLElement | null }) {
     return true
   }
   return <TypedField anchor={anchor} kind="interval" shown="" write={write} />
+}
+
+const TYPED_BARS = /^([+-])(\d{1,3})$/
+const TYPED_BARLINES: Readonly<Record<string, BarMarkChoice>> = {
+  '||': 'double',
+  '|:': 'repeatStart',
+  ':|': 'repeatEnd',
+  end: 'final',
+}
+
+export function BarsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const write = (text: string) => {
+    const typed = text.trim().toLowerCase().replace(/\s+/g, '')
+    const barline = TYPED_BARLINES[typed]
+    if (barline) {
+      actions.dispatch({ type: 'barMarks', choice: barline })
+      return true
+    }
+    const counted = TYPED_BARS.exec(typed)
+    if (!counted) return false
+    const [, sign, size] = counted
+    actions.dispatch({ type: 'barsBy', count: Number(size) * (sign === '-' ? -1 : 1) })
+    return true
+  }
+  return <TypedField anchor={anchor} kind="bars" shown="" write={write} />
 }

@@ -64,6 +64,11 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('insertScope'),
     },
     {
+      label: t('typed.bars'),
+      shown: keys('typeBars'),
+      run: () => run.tool('typeBars'),
+    },
+    {
       label: t('typed.interval'),
       shown: keys('typeInterval'),
       run: () => run.tool('typeInterval'),

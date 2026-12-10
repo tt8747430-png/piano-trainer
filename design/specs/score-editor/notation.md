@@ -1244,3 +1244,10 @@ opens a field at the caret. A number adds that interval above each chosen note, 
 any size to a 15th); `t` before it moves the chosen notes by that many letter steps instead (`t3` a third up,
 `t-2` a step down). One Undo each; a typing that is none of these keeps the field open. Its words: "Add an
 interval, or t to transpose".
+
+### Bars and barlines typed, as Dorico's ⇧B (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Bars and barlines popover: ⇧B (or its key "+4…" in Bars)
+opens a field. `+4` adds four bars after the caret's bar (or the chosen bars), `-2` removes two from the caret's
+bar on, each one Undo (`barsBy`); `||` writes a double barline, `|:` and `:|` a repeat's start and end, `end` the
+final barline, through the bar marks the Barlines keys write. Its words: "Add or remove bars, or a barline".

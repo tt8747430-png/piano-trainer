@@ -199,6 +199,7 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <KeyGrid>
           <BarKeys />
+          <FieldKey field="bars" />
           <SwingKeys />
         </KeyGrid>
       )
