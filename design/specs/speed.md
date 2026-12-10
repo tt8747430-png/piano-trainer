@@ -30,10 +30,12 @@ Conf); Behind the Products: Linear.
 
 ## Measured (production build, gzipped scripts before the first paint)
 
-| Date       | Change                         | First paint |
-| ---------- | ------------------------------ | ----------- |
-| 2026-12-10 | before                         | 588 KB      |
-| 2026-12-10 | Russian split out of the entry | 515 KB      |
+| Date       | Change                                                | First paint |
+| ---------- | ----------------------------------------------------- | ----------- |
+| 2026-12-10 | before                                                | 588 KB      |
+| 2026-12-10 | Russian split out of the entry                        | 515 KB      |
+| 2026-12-10 | (other changes since)                                 | 506 KB      |
+| 2026-12-10 | Settings dialog and shortcuts help loaded when opened | 501 KB      |
 
 What remains in the first paint, uncompressed source by folder: English translations 196 KB, `shared/lib/music`
 187 KB, the built-in songs `entities/piece/content` 128 KB, `entities/piece/model` 117 KB, `arrangement` 64 KB,
@@ -48,6 +50,16 @@ Not done: English by namespace (2026-12-10). The 65 KB gzipped of English splits
 
 The entry itself (124 KB gzipped) is React DOM's 612 KB of source with the router, the audio port (39 KB) and the
 nav; nothing in it is worth a split.
+
+Dialogs opened on demand load with their screens (2026-12-10): the Settings dialog comes from the settings screens'
+chunk the host already waits for (`SettingsDialogHost`, `settings-screens.ts`), and the shortcuts help's card and sheet
+from their own chunk on the first `?` (`ShortcutsPanel`, `React.lazy`).
+
+Measured 2026-12-10 for the two items below, real gzipped chunks rather than source size: the built-in songs' chunk is
+27 KB of the 506 KB first paint; the parts of `schedule` and `arrangement` in it are 6 KB (`sounds`), 6 KB (`arrange`)
+and 5 KB (the chord sheets' store), each pulled in by a constant or a helper an eager store uses (`TEMPO_RANGE`,
+`HANDS`, `bassLine`, `textToSheet`). Splitting the songs means every synchronous lookup of a piece by id learns to wait;
+each is about 5% of the first paint, beside Base UI's and React DOM's 60%.
 
 ## Next, in order of the win
 
