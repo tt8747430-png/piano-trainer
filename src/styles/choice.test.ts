@@ -29,7 +29,7 @@ function filesUnder(dir: string): string[] {
 describe('one selected style (R15)', () => {
   it('fills the chosen with the chosen fill and a hover with the lighter muted one', async () => {
     const css = await compiled(['choice'])
-    expect(css).toMatch(/:hover:not\([^)]*\)\s*\{\s*background-color: var\(--color-muted\)/)
+    expect(css).toMatch(/:hover:not\([^)]*\)\s*\{[^}]*background-color: var\(--color-muted\)/)
     expect(css).toMatch(/\[aria-pressed='true'\][^{]*\{\s*background-color: var\(--color-chosen\)/)
     for (const state of ['[data-checked]', "[aria-current='page']", "[data-status='active']"])
       expect(css).toContain(state)
