@@ -266,6 +266,10 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   Conductor Symbols (Bravura's eleven) and Function Symbols (T, S, D, Tp, Sp, Dp, D⁷, DD); Cues holds Create Cue and
   Suggest Cues with Update and Highlight suggestions; Video holds Properties… and, under Marker, Find Tempo…. The
   phone's palette keeps every category.
+- **The tools that left the strip live in the score's right-click menu, in Dorico's submenus:** Cut, Copy, Paste,
+  Paste Special ›; Notes ›, Accidentals ›, Stems and Beams ›, Rhythm ›, Noteheads ›, Voices ›, Fingering and
+  Position ›; Flip, Hide; Remove selected range, Delete. A submenu opens beside its row on hover or click (to the left
+  when the right has no room), each item with its shortcut.
 - **Proofreading as Dorico's (v1130):** shot 162. The strip's last button: Categories (All, Notes and rests, Bars
   and time signatures, Accidentals), Show ignored, Clear ignored, then each issue as a card with a red edge, its text
   and its bar, and Ignore; Mark proofreading complete at the foot. The issues are the song's own (the pick-up bar
