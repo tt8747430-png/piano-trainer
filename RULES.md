@@ -36,6 +36,8 @@ pointer after it is the full text, read when the item in hand needs it. A rule l
 - Research first: `piano-data/research/<app>/INDEX.md` lists every file's headings with their lines (Flat and Dorico
   first for the editor); read the section, never the file whole; a flow, control
   or value is taken from there before it is invented. → owner-way, What to read
+- Research informs, never vetoes: a gesture or feature the owner asks for is built even when no competitor has it
+  (owner, 2026-12-10: "this is not a reason to exclude features"). → owner-way, What to read
 - One implementation, changed everywhere: phone and laptop, en and ru, canvas and app. → owner-way, Consistency
 - Publish in batches: when an item is finished or about five ledger lines are pending; a refused publish is answered
   by reading the artifact and publishing again. → owner-way; ledger `design/canvas/CHANGES.md`
