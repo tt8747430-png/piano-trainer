@@ -1,8 +1,8 @@
-# What the owner has asked for, by area
+# What the owner has asked for, by area (history)
 
-Standing rulings, latest words first where they changed. Read the area before changing it, then check the code: a point here
-was either built or is still open. Add a ruling here the same day it is given and delete what it overrules (git keeps it; nothing is struck through). Quotes are the
-owner's, typos fixed.
+Written no more (owner, 2026-12-10: "write in the one place spec"): every decision now goes only into its area's spec
+(`design/specs/<area>.md`, The rulings as they stand). This file is history: searched with `grep` for the thing in
+hand (a control's name, a "Never"), never read whole, never added to. Where it and a spec differ, the spec wins.
 
 
 ## Score editor

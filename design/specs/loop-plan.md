@@ -6,14 +6,15 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 
 ## Steps for each item
 
-1. Research (`piano-data/research`, the area's spec rulings, the feedback log).
+1. Research (`piano-data/research`, the area's spec rulings; `grep` the feedback log, history, for the thing in hand).
 2. The canvas generator in `design/canvas`; `python3 build.py && python3 index.py && python3 checks/regress.py`.
 3. Shoot the board (`checks/run.mjs`); ledger line **pending** in `design/canvas/CHANGES.md`; commit.
 4. Check the boards locally (shots from `checks/run.mjs`); the ledger line stays **pending**. Publish in one batch
    when a queue item is finished or about five lines are pending (owner, 2026-12-10: "do you really need to publish
    the artifact so often, don't you have it locally?"); then move the lines to Changes with the version.
 5. Port to the app from the board's code; `npm run typecheck`; check it in the browser at 402 and 1710.
-6. The spec section in `design/specs/<area>.md`, the feedback-log bullet, Prettier on touched files.
+6. The spec section in `design/specs/<area>.md`, the one place a decision is written (owner, 2026-12-10: "write in
+   the one place spec"); Prettier on touched files.
 7. Commit by path, push to the session branch. One line, then the next item. Only "stop" ends the loop.
 
 ## The owner's asks, verbatim
@@ -83,6 +84,9 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   examples and refactor"
 
 - 2026-12-10: "how can you speed up the development and design" (answered in chat; the speed-ups the loop can take alone are queued below)
+
+- 2026-12-10: "write in the one place spec and do you really read the feedback in full and hold in memory because it
+  is thousands of lines?" (done: decisions only in the spec; the log is history, grepped, never read whole)
 
 ## Queue
 

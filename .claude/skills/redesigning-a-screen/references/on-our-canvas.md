@@ -19,7 +19,7 @@ loop `redesigning-a-screen` sets out; `owner-way` and `CLAUDE.md` still bind eve
 
 - **Read the rulings first** (the area's spec, "The rulings as they stand"). Nothing a ruling removed comes back.
 - **What is found is fixed, the same turn** (`owner-way`: fix what you notice), as one turn of the loop: canvas,
-  checks, publish, the ruling in the spec, the feedback log, the drawing, commit and push. Only when the owner asked
+  checks, publish, the ruling in the spec, the drawing, commit and push. Only when the owner asked
   for a review alone (a pasted skill sent with no words from the owner runs as a read-only review of the board in
   hand) does it change nothing; "fix" or "implement all" then builds every finding in one turn.
 - **A change to the kit or a generator is ours** (`owner-way`, Whose decision): make it, then say in the report which

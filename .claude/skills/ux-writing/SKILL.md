@@ -16,7 +16,7 @@ keeps there, are in [on-our-canvas](../redesigning-a-screen/references/on-our-ca
 
 - **Both languages.** The canvas is drawn in English; a string that changes here changes in `en` and `ru` when it
   is ported, and a Russian string is checked for fit (it runs longer).
-- **Names come from musicians,** never invented phrases: check `owner-way`'s feedback log for the area before
+- **Names come from musicians,** never invented phrases: check the area's spec (and `grep` the feedback log) before
   proposing a new word.
 
 ## Respect the Working Boundary

@@ -140,7 +140,7 @@ Then **look at the shot** (Read the png). The script finds near-misses and off-s
 ## 3. Fix, then draw again
 
 Fix every PROBLEM and every "no" above in the generator (or the app, for a port), rebuild, and run the lines again
-until the shot is clean and the eye goes where it should. Name the law in the feedback-log bullet: "a lone card
+until the shot is clean and the eye goes where it should. Name the law in the spec's ruling: "a lone card
 (common region overused, NN/g)", not "looked off".
 
 ## In a loop
