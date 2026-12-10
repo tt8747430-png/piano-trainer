@@ -286,7 +286,8 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'artv') read = once('articSide', 'below')
     else if (word === 'stemv') read = once('stem', 'down')
     else if (word === 'cue') read = once('cue', true)
-    else if (word === 'slash') read = once('slash', true)
+    else if (word === 'slash') read = once('slash', 'beat')
+    else if (word === 'rslash') read = once('slash', 'rhythm')
     else if (word === 'lvtie') read = once('laissezVibrer', true)
     else if (word === 'tiein') read = once('tieIn', true)
     else if (word === 'qtr^') read = once('quarter', 1)
@@ -347,7 +348,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
     marks.microtone && `${MICROTONE}${marks.microtone}`,
     marks.cue && 'cue',
-    marks.slash && 'slash',
+    marks.slash && (marks.slash === 'beat' ? 'slash' : 'rslash'),
     marks.laissezVibrer && 'lvtie',
     marks.tieIn && 'tiein',
     marks.articSide && (marks.articSide === 'above' ? 'art^' : 'artv'),

@@ -674,6 +674,7 @@ export const editor = {
   halve: 'Halve durations',
   explode: 'Explode',
   fillSlashes: 'Fill with slashes',
+  rhythmSlashes: 'Rhythmic slashes',
   implode: 'Implode',
   double: 'Double durations',
   invert: 'Invert',

@@ -154,6 +154,25 @@ export function beamNotes(draft: Draft, layer: NoteLayer, where: Where, beam: Be
   )
 }
 
+export function slashNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = notes.filter(isAt(where))
+  if (taken.length === 0) return draft
+  const off = taken.every((n) => n.marks?.slash === 'rhythm')
+  const slashed = (n: DraftNote): DraftNote => {
+    const { slash: _was, head: _head, ...rest } = n.marks ?? {}
+    const marks = off ? rest : { ...rest, slash: 'rhythm' as const }
+    const { marks: _old, ...plain } = n
+    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+  }
+  const chosen = new Set(taken)
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (chosen.has(n) ? slashed(n) : n)),
+  )
+}
+
 export function headNotes(
   draft: Draft,
   layer: NoteLayer,

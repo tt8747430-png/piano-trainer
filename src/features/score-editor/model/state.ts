@@ -263,6 +263,7 @@ export type EditorAction =
   | { readonly type: 'scale'; readonly by: DurationScale }
   | { readonly type: 'explode' }
   | { readonly type: 'slashes' }
+  | { readonly type: 'rhythmSlash' }
   | { readonly type: 'implode' }
   | { readonly type: 'regroup' }
   | { readonly type: 'notehead'; readonly head: Notehead | null }

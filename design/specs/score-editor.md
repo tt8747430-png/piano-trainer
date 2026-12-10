@@ -1232,6 +1232,14 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Rhythmic slashes (built 2026-12-10)
+
+Pitch and representation gains Rhythmic slashes after Notehead, as MuseScore's Tools › Toggle rhythmic slash notation:
+the chosen notes print as slashes on the middle line with their stems, beams and flags, so a rhythm reads without
+pitches; pressed again, they are notes again. The `slash` mark has two kinds, `beat` (Fill with slashes, stemless; the
+chart word `slash`) and `rhythm` (the chart word `rslash`); both are silent and left out of MIDI, and MusicXML writes
+each as a slash notehead, the beat kind with no stem. A slash takes the place of a chosen notehead.
+
 #### Fill with slashes (built 2026-12-10)
 
 Bars gains Fill with slashes after Multi-bar rest, as MuseScore's Tools › Fill with slashes and Dorico's slash

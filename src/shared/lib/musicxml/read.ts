@@ -1037,7 +1037,7 @@ function readNote(
     childOf(note, 'notehead')?.attrs.parentheses === 'yes'
       ? 'bracketed'
       : HEAD_OF.get(textAt(note, 'notehead') ?? '')
-  if (head === 'slash' && textAt(note, 'stem') === 'none') marks.slash = true
+  if (head === 'slash' && textAt(note, 'stem') === 'none') marks.slash = 'beat'
   else if (head) marks.head = head
   if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true
   const passes = PLAY_PASSES.filter((pass) =>

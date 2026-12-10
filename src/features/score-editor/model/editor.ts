@@ -115,7 +115,15 @@ import {
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
 import { nextMode, type EditorAction, type EditorState } from './state'
-import { beamNotes, flagNotes, flipStems, headNotes, regroupNotes, stemsTo } from './stems'
+import {
+  beamNotes,
+  flagNotes,
+  flipStems,
+  headNotes,
+  regroupNotes,
+  slashNotes,
+  stemsTo,
+} from './stems'
 import { passNotes } from './passes'
 import { swapped } from './swap'
 import { writeTake } from './take-edits'
@@ -770,6 +778,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, invertNotes(draft, layer, spellSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'rhythmSlash':
+      return layer === 'chords'
+        ? state
+        : commit(state, slashNotes(draft, layer, spellSpan(state)), {
             struck: null,
             selection: state.selection,
           })

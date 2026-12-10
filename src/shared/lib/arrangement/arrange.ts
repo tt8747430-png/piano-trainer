@@ -651,7 +651,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     for (const n of written) {
       const chord = chordOf(n.startTick)
       const silent =
-        n.marks?.slash === true ||
+        n.marks?.slash !== undefined ||
         (staff === 0 && (!options.hearTune || (chord !== undefined && playsTune[chord])))
       notes.push({
         midi: onThePiano(n.midi),

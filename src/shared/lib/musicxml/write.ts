@@ -791,7 +791,11 @@ class PartWriter {
                 ? ''
                 : accidentalXml(written.accidental, written.courtesy),
           modification,
-          marks?.slash ? text('stem', 'none') : marks?.stem ? text('stem', marks.stem) : '',
+          marks?.slash === 'beat'
+            ? text('stem', 'none')
+            : marks?.stem
+              ? text('stem', marks.stem)
+              : '',
           marks?.slash ? text('notehead', 'slash') : '',
           marks?.head && !marks.slash
             ? tag(

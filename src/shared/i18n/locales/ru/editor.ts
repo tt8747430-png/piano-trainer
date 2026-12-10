@@ -680,6 +680,7 @@ export const editor: LocaleResources['editor'] = {
   halve: 'Уменьшить длительности вдвое',
   explode: 'Разложить',
   fillSlashes: 'Заполнить косыми чертами',
+  rhythmSlashes: 'Ритмические косые черты',
   implode: 'Объединить',
   double: 'Увеличить длительности вдвое',
   invert: 'Обращение',

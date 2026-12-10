@@ -43,7 +43,7 @@ function slashesIn(draft: Draft, layer: NoteLayer, index: number): DraftNote[] {
       spelled,
       startTick: placed.start + at,
       durationTicks: Math.min(beat, placed.bar.ticks - at),
-      marks: { slash: true },
+      marks: { slash: 'beat' },
     })
   return slashes
 }

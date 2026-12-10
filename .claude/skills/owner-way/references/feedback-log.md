@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Rhythmic slashes (the loop, 2026-12-10, MuseScore's Toggle rhythmic slash notation):** the chosen notes as
+  slashes on the middle line, stems and beams kept, silent; a toggle beside Notehead.
 - **Fill with slashes (the loop, 2026-12-10, MuseScore's Tools, Dorico's slash regions):** Bars' key fills each
   empty chosen bar with a stemless, silent slash per beat on the middle line.
 - **Lyrics (.txt) export (the loop, 2026-12-10, Sibelius's Export Lyrics, MuseScore's Copy lyrics):** Export's

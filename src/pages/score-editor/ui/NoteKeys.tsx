@@ -939,6 +939,30 @@ function NoteheadKey({ head }: { head: Notehead | null }) {
   )
 }
 
+function RhythmSlashKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const chosen = useEditorState((state) => spellNotes(state).length > 0)
+  const on = useEditorState((state) => {
+    const notes = spellNotes(state)
+    return notes.length > 0 && notes.every((n) => n.marks?.slash === 'rhythm')
+  })
+  return (
+    <PaletteKey
+      label={t('rhythmSlashes')}
+      disabled={!chosen}
+      reason={t('reason.chooseNote')}
+      pressed={on}
+      onClick={() => actions.dispatch({ type: 'rhythmSlash' })}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
+        <path d="M4 18l4-6h2l-4 6zM13 18l4-6h2l-4 6z" />
+        <path d="M9.3 12.6V3h1v9zM18.3 12.6V3h1v9zM9.3 3h10v2h-10z" />
+      </svg>
+    </PaletteKey>
+  )
+}
+
 function NoteheadsKey() {
   const { t } = useTranslation('editor')
   const head = useEditorState((state) => headOf(state))
@@ -1134,6 +1158,7 @@ export function PitchKeys() {
       <RegroupKey />
       <TransformKeys />
       <NoteheadsKey />
+      <RhythmSlashKey />
     </KeyGrid>
   )
 }

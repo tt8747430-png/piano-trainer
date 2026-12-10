@@ -320,6 +320,9 @@ export const MICROTONE_SMUFL: Readonly<Record<Microtone, string>> = {
   koron: 'accidentalKoron',
 }
 
+export const SLASH_KINDS = ['beat', 'rhythm'] as const
+export type SlashKind = (typeof SLASH_KINDS)[number]
+
 export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'bracketed'] as const
 export type Notehead = (typeof NOTEHEADS)[number]
 
@@ -377,7 +380,7 @@ export interface NoteMarks {
   readonly quarter?: QuarterTone
   readonly microtone?: Microtone
   readonly cue?: true
-  readonly slash?: true
+  readonly slash?: SlashKind
   readonly laissezVibrer?: true
   readonly tieIn?: true
   readonly passes?: readonly PlayPass[]

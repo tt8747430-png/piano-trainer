@@ -151,3 +151,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Unroll repeats (MuseScore Tools): the score written out in play order.
 - [x] Lyrics (.txt) export (Sibelius Export Lyrics, MuseScore Copy lyrics).
 - [x] Fill with slashes (MuseScore Tools, Dorico slash regions).
+- [x] Rhythmic slashes (MuseScore Toggle rhythmic slash notation).
