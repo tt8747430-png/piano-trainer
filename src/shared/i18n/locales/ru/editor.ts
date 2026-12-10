@@ -412,7 +412,7 @@ export const editor: LocaleResources['editor'] = {
   },
   sheet: {
     label: 'Ноты',
-    drag: 'Перетащите вверх или вниз, чтобы изменить высоту',
+    drag: 'Тяните вверх или вниз, чтобы изменить высоту, вбок — чтобы сдвинуть во времени',
     staffGap: 'Перетащите, чтобы изменить расстояние между нотоносцами',
   },
 
@@ -772,6 +772,8 @@ export const editor: LocaleResources['editor'] = {
     stemAway: 'Отвести штиль',
     arc: 'Лига',
     arcToNote: 'Протянуть дугу к ноте',
+    moveInTime: 'Сдвинуть ноту во времени',
+    sideways: 'Тянуть вбок',
   },
   shortcuts: {
     group: 'Редактор нот',

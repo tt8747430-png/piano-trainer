@@ -15,16 +15,25 @@ function restsIn(from: Tick, to: Tick, starts: readonly Tick[]): Slot[] {
   return cuts.slice(1).map((end, i) => ({ start: cuts[i] ?? from, end, notes: [] }))
 }
 
-function slotsOf(draft: Draft, notes: readonly DraftNote[]): Slot[] | null {
+function slotsOf(draft: Draft, notes: readonly DraftNote[]): Slot[] {
   const starts = barsOf(draft).map((bar) => bar.start)
   const onsets = [...new Set(notes.map((n) => n.startTick))].sort((a, b) => a - b)
   const slots: Slot[] = []
   let at: Tick = 0
   for (const onset of onsets) {
-    if (onset < at) return null
-    slots.push(...restsIn(at, onset, starts))
     const here = notes.filter((n) => n.startTick === onset)
     const end = Math.max(...here.map((n) => n.startTick + n.durationTicks))
+    const sounding = slots.at(-1)
+    if (onset < at && sounding) {
+      slots[slots.length - 1] = {
+        ...sounding,
+        end: Math.max(sounding.end, end),
+        notes: [...sounding.notes, ...here],
+      }
+      at = Math.max(at, end)
+      continue
+    }
+    slots.push(...restsIn(at, onset, starts))
     slots.push({ start: onset, end, notes: here })
     at = end
   }
@@ -40,9 +49,9 @@ export function swapped(
 ): { readonly draft: Draft; readonly tick: Tick } | null {
   const notes = notesOf(draft, layer)
   const slots = slotsOf(draft, notes)
-  const index = slots?.findIndex((slot) => slot.start === at) ?? -1
-  const chosen = slots?.[index]
-  const other = slots?.[index + direction]
+  const index = slots.findIndex((slot) => slot.start === at)
+  const chosen = slots[index]
+  const other = slots[index + direction]
   if (!chosen || !other || (chosen.notes.length === 0 && other.notes.length === 0)) return null
   const [first, second] = direction > 0 ? [chosen, other] : [other, chosen]
   const moved = new Map<DraftNote, Tick>([

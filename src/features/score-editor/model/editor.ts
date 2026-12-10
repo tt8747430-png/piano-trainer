@@ -892,7 +892,9 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'swap': {
       if (layer === 'chords') return state
       const swap = swapped(draft, layer, caret, action.direction)
-      return swap ? commit(state, swap.draft, { caret: swap.tick, selection: null }) : state
+      return swap
+        ? commit(state, swap.draft, { caret: swap.tick, selection: null }, action.joins ?? false)
+        : state
     }
     case 'copyTo':
       return copiedTo(state, action.tick, action.layer)

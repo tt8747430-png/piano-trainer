@@ -72,6 +72,8 @@ const ENDING_GRIP = 20
 
 type PrintedBarline = 'repeatStart' | 'repeatEnd' | Exclude<Barline, 'repeat'>
 const SHADOW_WIDTH = 1.3
+const AXIS_SLIP = 6
+
 function zoomOf(element: HTMLElement, box: DOMRect): number {
   const laid = element.offsetWidth
   return laid > 0 && box.width > 0 ? box.width / laid : 1
@@ -121,6 +123,7 @@ export function LineOverlay({
   onCopyTo,
   onBeam,
   onArc,
+  onSwap,
   gap,
   field = null,
   fieldAnchor,
@@ -401,20 +404,56 @@ export function LineOverlay({
       height: `${space}px`,
     })
   }
-  const drag = useRef<{ y: number; applied: number } | null>(null)
+  const drag = useRef<{
+    x: number
+    y: number
+    applied: number
+    axis: 'pitch' | 'time' | null
+  } | null>(null)
   const grip = {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
       event.currentTarget.setPointerCapture(event.pointerId)
-      drag.current = { y: event.clientY, applied: 0 }
+      drag.current = { x: event.clientX, y: event.clientY, applied: 0, axis: null }
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       const held = drag.current
-      if (!held || !caretStaff || !onDrag) return
+      if (!held || !caretStaff || caret === null) return
       const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
-      const steps = stepsDragged((event.clientY - held.y) / zoom, caretStaff)
-      if (steps === held.applied) return
-      onDrag(steps - held.applied, held.applied !== 0)
-      drag.current = { ...held, applied: steps }
+      const dx = (event.clientX - held.x) / zoom
+      const dy = (event.clientY - held.y) / zoom
+      const axis =
+        held.axis ??
+        (Math.hypot(dx, dy) < AXIS_SLIP ? null : Math.abs(dx) > Math.abs(dy) ? 'time' : 'pitch')
+      if (axis === null) return
+      if (axis === 'pitch') {
+        if (!onDrag) return
+        const steps = stepsDragged(dy, caretStaff)
+        if (steps === held.applied && held.axis) return
+        if (steps !== held.applied) onDrag(steps - held.applied, held.applied !== 0)
+        drag.current = { ...held, axis, applied: steps }
+        return
+      }
+      if (!onSwap) return
+      const onsets = (layout.columns ?? [])
+        .filter((column) => column.staff === caretStaff.staff)
+        .map((column) => xAtTick(layout, column.tick))
+        .toSorted((a, b) => a - b)
+      const from = onsets.findIndex((x) => Math.abs(x - xAtTick(layout, caret)) < 1)
+      const start = onsets[from]
+      if (from < 0 || start === undefined) return
+      const want = onsets.reduce(
+        (best, x, at) =>
+          Math.abs(x - (start + dx)) < Math.abs((onsets[best] ?? 0) - (start + dx)) ? at : best,
+        from,
+      )
+      const steps = want - from
+      if (steps === held.applied) {
+        if (!held.axis) drag.current = { ...held, axis }
+        return
+      }
+      const direction = steps > held.applied ? 1 : -1
+      onSwap(direction, held.applied !== 0)
+      drag.current = { ...held, axis, applied: held.applied + direction }
     },
     onPointerUp: () => {
       drag.current = null
@@ -514,7 +553,7 @@ export function LineOverlay({
           data-slot="note-grip"
           data-grip
           title={t('sheet.drag')}
-          className="absolute z-30 cursor-ns-resize touch-none rounded-control"
+          className="absolute z-30 cursor-move touch-none rounded-control"
           style={{
             left: xAtTick(layout, caret) - GRIP.before,
             width: GRIP.before + GRIP.after,

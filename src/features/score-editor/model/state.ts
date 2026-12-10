@@ -140,7 +140,7 @@ export type EditorAction =
   | { readonly type: 'selectMore' }
   | { readonly type: 'filter'; readonly keep: SelectFilter }
   | { readonly type: 'repeat' }
-  | { readonly type: 'swap'; readonly direction: -1 | 1 }
+  | { readonly type: 'swap'; readonly direction: -1 | 1; readonly joins?: boolean }
   | { readonly type: 'copyTo'; readonly tick: Tick; readonly layer: NoteLayer }
   | { readonly type: 'chordNote'; readonly direction: -1 | 1 }
   | { readonly type: 'staff'; readonly direction: -1 | 1 }

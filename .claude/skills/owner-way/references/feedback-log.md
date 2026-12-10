@@ -117,6 +117,7 @@ owner's, typos fixed.
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
 - **Publish in batches (owner, 2026-12-10: "do you really need to publish the artifact so often, don't you have it locally?"):** boards are checked locally from their shots; the canvas is published once a queue item is finished or about five ledger lines are pending, never after each change.
+- **A note dragged sideways (owner's ask, real-life gestures, 2026-12-10):** the chosen note's grip moves it in time past its neighbours; swapping no longer fails in parts with overlapping notes.
 - **Ties and slurs drawn as arcs (owner's ask, real-life gestures, 2026-12-10):** the chosen note's arc grip, dragged to a note, ties (next note, same pitch) or slurs.
 - **Beams drawn stem to stem (owner's ask, real-life gestures, 2026-12-10):** a drag from a stem's tip to another stem's tip beams the notes between, as a pen would.
 - **A section's words (owner's ask, everything typed in place, 2026-12-10):** the section name's menu has Words… for the text after the name; the menu opens on release, so the name still drags.

@@ -278,6 +278,10 @@ export function EditorSheet({
     },
     [dispatch],
   )
+  const onSwap = useCallback(
+    (direction: -1 | 1, joins: boolean) => dispatch({ type: 'swap', direction, joins }),
+    [dispatch],
+  )
   const onCopyTo = useCallback(
     (tick: Tick, to: NoteLayer) => dispatch({ type: 'copyTo', tick, layer: to }),
     [dispatch],
@@ -361,6 +365,7 @@ export function EditorSheet({
                     onCopyTo={onCopyTo}
                     onBeam={onBeam}
                     onArc={onArc}
+                    onSwap={onSwap}
                     field={view.field}
                     fieldAnchor={onAnchor}
                     onField={onField}

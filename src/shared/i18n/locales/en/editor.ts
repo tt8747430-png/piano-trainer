@@ -406,7 +406,7 @@ export const editor = {
   },
   sheet: {
     label: 'Score',
-    drag: 'Drag vertically to change the pitch',
+    drag: 'Drag up or down to change the pitch, sideways to move it in time',
     staffGap: 'Drag to change the space between staves',
   },
 
@@ -760,6 +760,8 @@ export const editor = {
     stemAway: 'Drag a stem away',
     arc: 'Tie or slur',
     arcToNote: 'Drag the arc to a note',
+    moveInTime: 'Move a note in time',
+    sideways: 'Drag it sideways',
   },
   shortcuts: {
     group: 'Score editor',

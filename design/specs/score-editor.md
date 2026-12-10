@@ -418,6 +418,14 @@ swing.
 
 ### Will build
 
+#### A note dragged sideways moves in time (2026-12-10)
+
+The chosen note's grip (a move cursor now, titled "Drag up or down to change the pitch, sideways to move it in time")
+takes its axis from the first 6 of movement: up or down steps the pitch as before; sideways, each neighbouring onset of
+the staff it passes swaps the note with that neighbour, as ⌘⌥← → (Dorico's rhythmic move with ⌥ arrows), the whole
+drag one Undo (`swap` with `joins`). A part whose notes overlap (a chord held under later notes) no longer blocks the
+swap: an onset inside a sounding slot joins that slot (`swap.ts`), so ⌘⌥← → works there too.
+
 #### Ties and slurs drawn as arcs (2026-12-10)
 
 The owner's pen-and-paper ask: the chosen note carries an arc grip at its head's right, below a stem-up note and above a

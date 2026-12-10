@@ -84,7 +84,8 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a beamed note's stem tip dragged away from its beam breaks it there (v1086);
   - [x] a tie or slur drawn by dragging the chosen note's arc grip to a note (pending publish);
   - [ ] a hairpin drawn by dragging out from under a note;
-  - [ ] a note dragged sideways moves it in time; a stem flicked up or down flips it;
+  - [x] a note dragged sideways moves it in time (pending publish);
+  - [ ] a stem flicked up or down flips it;
   - [ ] an audit of every feature for its pen-and-paper gesture, each found one queued here.
 - [x] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
   open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's words, v1084).
