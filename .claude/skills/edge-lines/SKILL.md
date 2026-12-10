@@ -102,7 +102,7 @@ wrapper of it (Base UI's drawer), and then only it is read: a heading or gap und
 sheet's title in its head names the sheet; a 1px focus guard is no neighbour. A dialog is modal too when a fixed scrim covers the
 whole screen wherever its portal puts it (Base UI's dialog); then the band under it counts neither its honey nor its
 choices. Cards in two panes that each scroll on their own (a
-rail's panel beside the chart) are columns by their divide, and their edges are never read as crossing. Parts centred on one line (a band's two-line name
+rail's panel beside the chart) are columns by their divide, and their edges are never read as crossing, nor their tops as missing (only their first headings meet). Parts centred on one line (a band's two-line name
 beside its toolbar) meet by their middles, not their tops, each read by its own box (a heading in a centred row
 is not given the row's top for one end and its own bottom for the other). A popover, menu or list that opens at its
 control (inside Base UI's fixed positioner, its popup itself static) is a layer: its edges are its control's, never

@@ -181,6 +181,8 @@ async function analyse(page, scr, phone) {
   const big = blocks.filter((b) => !b.floating && b.r - b.x > 60 && !/^header/.test(b.tag) && !b.el.closest('[role=tablist][aria-orientation=vertical]') && b.el.getBoundingClientRect().width < scr.w - 2)
   const region = (b) => { for (let p = b.el.parentElement; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (parseFloat(cs.borderTopLeftRadius) >= 8 && opaque(bg(p)) && p.parentElement && bg(p) !== bg(p.parentElement) && p.getBoundingClientRect().width >= 160) return p } return null }
   const scroller = (el) => { for (let e = el.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1) return e } return null }
+  const pane = (el) => { for (let e = el.parentElement; e; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowY)) return e; return null }
+  const panes = (x, y) => { const p = pane(x), q = pane(y); return !!p && !!q && p !== q && !p.contains(q) && !q.contains(p) }
   const apart = (x, y) => { const p = scroller(x), q = scroller(y); return p !== q && ((p?.scrollTop ?? 0) > 0 || (q?.scrollTop ?? 0) > 0) }
   for (let i = 0; i < big.length; i++) for (let j = i + 1; j < big.length; j++) {
     const a = big[i], c = big[j]
@@ -200,7 +202,7 @@ async function analyse(page, scr, phone) {
     const bars = [...document.querySelectorAll('header')].filter(vis).map((h) => Math.round(h.getBoundingClientRect().bottom))
     const hung = (w) => bars.some((y) => Math.abs(w.el.getBoundingClientRect().top - y) <= 1) && w.el.getBoundingClientRect().height > scr.h / 2
     const middled = Math.abs(mid(a) - mid(c)) <= 2 || spans(a, c) || spans(c, a) || headsLevel || hung(a) || hung(c)
-    if (near(a.y, c.y) && side && !middled && (a.r <= c.x || c.r <= a.x) && !twin(a, c) && !twin(c, a)) problems.push(`tops miss by ${Math.abs(a.y - c.y)}px: ${a.tag} “${a.text}” at ${a.y}, ${c.tag} “${c.text}” at ${c.y}`)
+    if (near(a.y, c.y) && side && !middled && !panes(a.el, c.el) && (a.r <= c.x || c.r <= a.x) && !twin(a, c) && !twin(c, a)) problems.push(`tops miss by ${Math.abs(a.y - c.y)}px: ${a.tag} “${a.text}” at ${a.y}, ${c.tag} “${c.text}” at ${c.y}`)
   }
   const xs = [...new Set(big.map((b) => b.x))].sort((a, b) => a - b)
   for (const x of xs) lines.push({ kind: 'v', at: x, bad: xs.some((o) => near(o, x)) })
