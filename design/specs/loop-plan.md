@@ -24,10 +24,16 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `none`
 - Item: [architecture][craft] Responsive as Linear, and the transcripts' rules built
-- Reached: ask recorded; next: research Linear's sync engine, audit waits
+- Reached: tooltips, deferred saves, idle route warm-up built; next: Brotzky's checklist (fonts, chunks, shell, auth, motion timings)
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "but i also mean the thing where they talk about the almost no loading time and very quick
+  responsivenes" (pasted: Dennis Brotzky, "How's Linear so fast? A technical breakdown", performance.dev: the database
+  in the browser, optimistic mutations, modern-only builds split per route and per package, modulepreload, a service
+  worker precaching the rest, the font preloaded with crossorigin, an inlined app shell themed before paint, render
+  first and authenticate second, granular re-renders, every action a shortcut, a command palette over local data,
+  only transform and opacity animated, highlights in at once and out over 150 ms.)
 - 2026-12-10: "i want to improve our app architecture to be more responsive like the linear did. research more about
   its architecture and technology and how can we improve this also. and also read these and find the insctructiosn that
   you can add to our app and implement them. be as precise as possible and when possible no summaries but precise
