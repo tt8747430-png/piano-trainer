@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · TAPPTS · Live tempo's options gain Tap points (Beat · Half bar · Bar) after Count-in, as Sibelius's frequency of tap points · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · **pending**
+- 2026-12-10 · 39601e19e · TAPPTS · Live tempo's options gain Tap points (Beat · Half bar · Bar) after Count-in, as Sibelius's frequency of tap points · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · **pending**
 - 2026-12-10 · 55507de23 · LTOPTS · Audio › Live tempo gains a card of Count-in, Beat multiples and Sensitivity (Smooth to Follow) before Record, as Sibelius's Live Tempo Options · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · **pending**
 - 2026-12-10 · 32d97cdf1 · LTGRAPH · Audio › Live tempo draws the kept tempo under Play live tempo, beat by beat over the written tempo, as Sibelius's Live Tempo Display · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · **pending**
 - 2026-12-10 · 5cbc13ab8 · PERSIAN · Pitch gains Sori and Koron after the Turkish accidentals, as Dorico's 17-EDO Persian accidentals · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
