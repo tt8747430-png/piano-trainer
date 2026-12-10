@@ -23,11 +23,15 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [layout][words][canvas][look] Layout's controls as proper text controls, grouped
-- Reached: started: read Layout's rulings and the board
+- Item: [drags][notation][canvas] Undo a connection the way it was made; palette items dragged onto the score
+- Reached: started: check what exists
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "and the same way we connet two notes like two 8ths with stem or slur the same intuitive way we should be
+  able to disconnect them like draggin the stem or slur back or selecting and deletings it and find more opportunities
+  for intuitive notations. also like drag and drop the text from the pallete and such things and continue in loop and
+  dont stop"
 - 2026-12-10: "continue in loop and fix all hte instructions taht maded you stop" (I ended a turn on a closing
   report after publishing v1109, and earlier ended one to wait for an agent)
 - 2026-12-10: "no we still refactor the instructions to speed up the development and designin g" (the hairpin
@@ -69,6 +73,10 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
+- [ ] [drags][notation][canvas] (first) Undo a connection the way it was made: a beam taken apart by dragging a stem
+      away (built, check), a slur or tie removed by dragging its end back onto its start, a chosen beam, slur, tie or hairpin
+      deleted with Delete (check); more pen-and-paper gestures found in the reference editors; the palette's items dragged
+      onto the score (text, dynamics, articulations), dropped on a note.
 - [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
 - [ ] [drags][notation] A beam join on an arranged piano part (Cum va fi, bass, groups at 1045 and 1073 at 1710×1700)
