@@ -598,6 +598,10 @@
       },
       {
         "role": "dialog",
+        "label": "Accompaniment"
+      },
+      {
+        "role": "dialog",
         "label": "Export"
       },
       {
@@ -834,6 +838,10 @@
       {
         "role": "dialog",
         "label": "View"
+      },
+      {
+        "role": "dialog",
+        "label": "Accompaniment"
       },
       {
         "role": "dialog",

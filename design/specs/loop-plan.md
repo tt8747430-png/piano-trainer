@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1131 the left zone; next Accompaniment's place, then the phone's strip
+- Reached: v1132 Accompaniment's place; next the phone's strip, then the tile icons still ours
 
 ## The owner's asks, verbatim (open)
 
@@ -78,7 +78,7 @@ what the owner sees, then housekeeping, then what waits on the owner.
   - [x] Repeat structures complete (145, 146): Dorico's tremolo set, numbered bar regions;
   - [x] Lines (159, 160): vertical lines, Dorico's line styles; Key signatures (135, 136): tonality systems;
   - [x] the left Notes panel and Notes toolbox as Dorico's (114 to 127, 117), against our top bar;
-  - [ ] Accompaniment out of every panel's head: its own place (decide from the rulings).
+  - [x] Accompaniment out of every panel's head: its own place (decide from the rulings).
 - [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the

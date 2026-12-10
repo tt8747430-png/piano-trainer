@@ -265,3 +265,7 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   The rail's panel starts closed on the laptop and the right zone opens on Clefs, Dorico's first panel, so the page
   keeps its size; our own Note, Pitch and Articulations panels stay in the strip with everything the left zone does
   not hold. The page fits what is left between the zones.
+- **Accompaniment in its own place (v1132):** it no longer heads every palette panel on the phone. On the laptop it
+  is the rail's Accomp. place (v1114); on the phone it is a row of the ☰ menu under Versions, with its pattern as the
+  value, opening its own sheet with Back (Pattern › and its filters inside). The palette holds only notation. The
+  menu's Duplicate row gains its icon, missing until now.
