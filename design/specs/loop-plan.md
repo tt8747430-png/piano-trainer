@@ -124,4 +124,5 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Shape notes (View, Aikin's seven shapes, drawn by the app over Verovio's heads).
 - [x] Live tempo (Audio: Record by tapping Space, Play live tempo, Clear), as Sibelius's.
 - [ ] Live tempo's Calibrate, Tap Points and Display graph (Sibelius §6.1, §6.3).
-- [ ] Remaining research candidates: parts.
+- [x] Parts (Export › Parts (.pdf), one PDF per instrument, zipped).
+- [ ] Research again for what the four editors have and the app lacks (Dorico's comparison M-list, Sibelius's gap rows).

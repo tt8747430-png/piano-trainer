@@ -10,6 +10,11 @@ const SAID = {
     done: 'songs:export.saidPdf',
     failed: 'songs:export.pdfFailed',
   },
+  parts: {
+    making: 'songs:export.makingParts',
+    done: 'songs:export.saidParts',
+    failed: 'songs:export.partsFailed',
+  },
   svg: {
     making: 'songs:export.makingGraphics',
     done: 'songs:export.saidGraphics',

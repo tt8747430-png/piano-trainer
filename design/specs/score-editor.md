@@ -1199,6 +1199,14 @@ Sibelius's, Dorico's and MuseScore's lines: three octaves, written 36 semitones 
 Technique text, read from MusicXML's words "loco". Board: Pitch on Editor, EditorDraft, EditorLaptop,
 EditorDraftLaptop, which also drew 15ma and 15mb for the first time.
 
+#### Parts (built 2026-12-10)
+
+Export lists Parts (.pdf) after Printable PDF, as MuseScore's part export and Dorico's part layouts
+(`dorico/piano-trainer-comparison`, M9: "print one singer's or one hand's part; same music"): each instrument's staves
+on their own A4 pages with the song's title, credits and layout, one PDF per part (`<song> - Organ.pdf`), zipped. An
+instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
+two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
+
 #### Live tempo (built 2026-12-10)
 
 Audio holds Live tempo after Tuning, as Sibelius's Play › Live Tempo (`sibelius/playback-and-midi/PLAYBACK.md` §6):

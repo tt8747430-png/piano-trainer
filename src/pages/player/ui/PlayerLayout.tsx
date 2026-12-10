@@ -243,6 +243,7 @@ export function PlayerLayout({
     staves: names,
     musicXml,
     graphics,
+    piano,
   })
   const exportItems = useExportItems()(files)
   const bandActs: MenuItem[] = (

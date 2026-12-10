@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · PENDINGSHA · PARTS · Export gains Parts (.pdf) after Printable PDF, each instrument's part on its own pages, as MuseScore's and Dorico's parts · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · 879dcd99e · LIVETEMPO · Audio gains Live tempo after Tuning (Play live tempo, Record, Clear), as Sibelius's Play › Live Tempo · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1094

@@ -15,8 +15,10 @@ export function useExportItems(): (files: ExportFiles) => MenuAction[] {
       label: t(`export.${GRAPHICS_WORDS[format]}`),
       onSelect: () => graphics(format),
     })
-  return ({ musicXml, midi, audio, graphics }) => [
-    ...(graphics ? [graphicsItem(graphics)('pdf')] : []),
+  return ({ musicXml, midi, audio, graphics, parts }) => [
+    ...(graphics
+      ? [graphicsItem(graphics)('pdf'), ...(parts ? [graphicsItem(graphics)('parts')] : [])]
+      : []),
     ...(musicXml
       ? [
           {
@@ -39,7 +41,9 @@ export function useExportItems(): (files: ExportFiles) => MenuAction[] {
         ]
       : []),
     ...(graphics
-      ? GRAPHICS_FORMATS.filter((format) => format !== 'pdf').map(graphicsItem(graphics))
+      ? GRAPHICS_FORMATS.filter((format) => format !== 'pdf' && format !== 'parts').map(
+          graphicsItem(graphics),
+        )
       : []),
   ]
 }

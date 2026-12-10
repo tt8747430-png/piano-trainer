@@ -8,6 +8,7 @@ import {
   type MusicXmlFormat,
   type PlayedMusic,
   type GraphicsFormat,
+  instrumentCount,
 } from '@/features/song-files'
 
 export interface PlayerMusic {
@@ -15,9 +16,16 @@ export interface PlayerMusic {
   readonly staves: readonly (string | undefined)[]
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
   readonly graphics?: ((format: GraphicsFormat) => void) | undefined
+  readonly piano: boolean
 }
 
-export function usePlayerFiles({ music, staves, musicXml, graphics }: PlayerMusic): ExportFiles {
+export function usePlayerFiles({
+  music,
+  staves,
+  musicXml,
+  graphics,
+  piano,
+}: PlayerMusic): ExportFiles {
   const { t } = useTranslation('common')
   const staffTitle = useStaffTitle()
   const audioOf = useAudioExport()
@@ -31,6 +39,7 @@ export function usePlayerFiles({ music, staves, musicXml, graphics }: PlayerMusi
     midi: () => exportMidi({ ...music, names }),
     audio: audioOf(music),
     graphics,
+    parts: instrumentCount(staves, piano) > 1,
   }
 }
 

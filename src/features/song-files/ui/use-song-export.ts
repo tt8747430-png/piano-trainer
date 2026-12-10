@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
 import {
+  isLeadSheet,
   asChartPiece,
   entryTitles,
   isDegreePiece,
@@ -16,7 +17,7 @@ import { useLocale } from '@/shared/i18n'
 import { exportMidi } from '../model/export-midi'
 import { useAudioExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
-import type { GraphicsFormat } from '../model/export-graphics'
+import { instrumentCount, type GraphicsFormat } from '../model/export-graphics'
 import { exportMusicXml, type MusicXmlFormat } from '../model/export-music-xml'
 
 type Credit = NonNullable<Piece['credits']>[number]
@@ -35,6 +36,7 @@ export interface SongFiles {
   readonly midi: () => void
   readonly audio: () => void
   readonly graphics: (format: GraphicsFormat) => void
+  readonly parts: boolean
 }
 
 export function useSongFiles(): (piece: Piece) => SongFiles {
@@ -71,6 +73,7 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           },
           format,
         ),
+      parts: instrumentCount(staffNames, !isLeadSheet(chart)) > 1,
       graphics: (format) =>
         graphicsOf(
           musicOf(chart),

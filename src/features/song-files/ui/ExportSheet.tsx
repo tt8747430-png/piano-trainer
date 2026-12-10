@@ -22,6 +22,7 @@ export type ExportFiles = {
   readonly midiAligned?: (() => void) | undefined
   readonly audio?: ((click?: boolean) => void) | undefined
   readonly graphics?: ((format: GraphicsFormat) => void) | undefined
+  readonly parts?: boolean | undefined
 }
 
 type Row = {
@@ -42,7 +43,7 @@ export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () =
     onSelect: () => files.graphics?.(format),
   })
   const rows: Row[] = [
-    ...(files.graphics ? [graphicsRow('pdf')] : []),
+    ...(files.graphics ? [graphicsRow('pdf'), ...(files.parts ? [graphicsRow('parts')] : [])] : []),
     ...(files.musicXml
       ? [
           {
@@ -98,7 +99,7 @@ export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () =
         ]
       : []),
     ...(files.graphics
-      ? GRAPHICS_FORMATS.filter((format) => format !== 'pdf').map(graphicsRow)
+      ? GRAPHICS_FORMATS.filter((format) => format !== 'pdf' && format !== 'parts').map(graphicsRow)
       : []),
   ]
   return (

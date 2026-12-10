@@ -615,6 +615,7 @@ def SONGMENU_KEYS(S, SET, TOAST, DEF='mine', close_others=''):
     mW = t("'Audio saved'")
     mS = t("'Exported as graphics'")
     mF = t("'Exported as a PDF'")
+    mPt = t("'Exported the parts'")
     mP = t("'Exported as an image'")
     return (f"...(() => {{ const VS = {S}.vers ?? [{{ id: 'orig', name: 'Original', piano: false }}, {{ id: 'h0', name: 'Walking bass', piano: false, chords: true }}, {{ id: 'h1', name: 'Secondary dominants', piano: false, chords: true }}, {{ id: 'h2', name: '2–5 into each chord', piano: false, chords: true }}, {{ id: 'h3', name: 'Line cliché', piano: false, chords: true }}, {{ id: 'h4', name: 'Minor 2–5–1', piano: false, chords: true }}, {{ id: 'h5', name: 'Building chorus', piano: false, chords: true }}, {{ id: 'mine', name: 'My version', piano: true }}]; "
             f"const VD = {S}.verDef ?? '{DEF}'; const VCID = VS.some((v) => v.id === {S}.verCur) ? {S}.verCur : VD; const VC = VS.find((v) => v.id === VCID) ?? VS[0]; const TG = VS.find((v) => v.id === ({S}.verMenu ?? {S}.renId)) ?? VC; const shut = {{ sm: false, exp: false, verMenu: null{close_others} }}; "
@@ -631,7 +632,7 @@ def SONGMENU_KEYS(S, SET, TOAST, DEF='mine', close_others=''):
             f"renBg: ({S}.renName ?? TG.name).trim() ? '#EDC684' : 'rgba(237,198,132,.5)', renFg: ({S}.renName ?? TG.name).trim() ? '#332921' : 'rgba(51,41,33,.5)', renDis: !({S}.renName ?? TG.name).trim(), "
             f"renSave: () => {{ const n = ({S}.renName ?? TG.name).trim(); if (!n) return; {SET}({{ vers: VS.map((v) => (v.id === TG.id ? {{ ...v, name: n }} : v)), ren: false, renId: null, {m3} }}); }}, "
             f"actDup: () => {SET}({{ ...shut, {t("'Amazing Grace (copy) added to your songs'", True)} }}), actShare: () => {SET}({{ ...shut, {m4} }}), actPrint: () => {SET}({{ ...shut }}), "
-            f"expXml: () => {SET}({{ ...shut, {m7} }}), expMxl: () => {SET}({{ ...shut, {m8} }}), expMidi: () => {SET}({{ ...shut, {m9} }}), expWav: () => {SET}({{ ...shut, {mW} }}), expPdf: () => {SET}({{ ...shut, {mF} }}), expSvg: () => {SET}({{ ...shut, {mS} }}), expPng: () => {SET}({{ ...shut, {mP} }}) }}; }})(),")
+            f"expXml: () => {SET}({{ ...shut, {m7} }}), expMxl: () => {SET}({{ ...shut, {m8} }}), expMidi: () => {SET}({{ ...shut, {m9} }}), expWav: () => {SET}({{ ...shut, {mW} }}), expPdf: () => {SET}({{ ...shut, {mF} }}), expParts: () => {SET}({{ ...shut, {mPt} }}), expSvg: () => {SET}({{ ...shut, {mS} }}), expPng: () => {SET}({{ ...shut, {mP} }}) }}; }})(),")
 
 MENUI = f'<svg viewBox="0 0 24 24" width="24" height="24" {I}><path d="M4 7h16M4 12h16M4 17h16"></path></svg>'
 ARROWLI = f'<svg viewBox="0 0 24 24" width="24" height="24" {I}><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>'
@@ -734,7 +735,7 @@ def FRADIO(name):
     return (f'<div role="radiogroup" style="display: flex; flex-direction: column; overflow: hidden; {_CARD}"><div style="display: flex; flex-direction: column; margin-top: -1px"><sc-for list="{{{{{name}Opts}}}}" as="o" hint-placeholder-count="3">'
             f'<button type="button" role="radio" aria-checked="{{{{o.on}}}}" onClick="{{{{o.pick}}}}" style="min-height: 48px; box-sizing: border-box; width: 100%; padding: 0 16px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: {INK}; font: inherit; font-size: 16px; text-align: left; display: flex; align-items: center; gap: 12px; cursor: pointer">'
             f'<span style="flex: 1">{{{{o.l}}}}</span><span aria-hidden="true" style="display: flex; color: {INK}"><sc-if value="{{{{o.cur}}}}" hint-placeholder-val="{{{{false}}}}">{CHECK.replace("width=\"16\" height=\"16\"", "width=\"22\" height=\"22\"")}</sc-if></span></button></sc-for></div></div>')
-EXPORT_LIST = (('Printable PDF (.pdf)', 'expPdf'), ('MusicXML', 'expXml'), ('Compressed MusicXML (.mxl)', 'expMxl'), ('MIDI', 'expMidi'), ('Audio (.wav)', 'expWav'), ('Audio with click (.wav)', 'expWav'), ('Graphics (.svg)', 'expSvg'), ('Image (.png)', 'expPng'))
+EXPORT_LIST = (('Printable PDF (.pdf)', 'expPdf'), ('Parts (.pdf)', 'expParts'), ('MusicXML', 'expXml'), ('Compressed MusicXML (.mxl)', 'expMxl'), ('MIDI', 'expMidi'), ('Audio (.wav)', 'expWav'), ('Audio with click (.wav)', 'expWav'), ('Graphics (.svg)', 'expSvg'), ('Image (.png)', 'expPng'))
 EXPROWS = lambda: GROUP(*(('action', l, a, INK) for l, a in EXPORT_LIST), bg=SHEET)
 def PHMENU(places, takes_href, mode_html='', head='', rows=(), foot='', inst=None, title='Amazing Grace', song=(), hide=('Tr', 'Cred', 'View'), loss=(), pub=()):
     acts = list(song) + [('Rec', 'Recordings', '3', takes_href), ('Dup', 'Duplicate', '', 'phDup', INK, False), ('Share', 'Share link', '', 'phShare', INK, False), ('Exp', 'Export', '', 'phExp'), ('Print', 'Print', '', 'phPrint', INK, False)]

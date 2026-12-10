@@ -3,6 +3,8 @@ import { readDraft } from '@/features/score-editor'
 import { downloadFile, fileTitle } from '@/shared/lib'
 import {
   isSingleStaff,
+  type Score,
+  type StaffId,
   notate,
   pageLabels,
   shortStaffName,
@@ -24,10 +26,11 @@ const JPEG_TYPE = 'image/jpeg'
 const JPEG_QUALITY = 0.92
 const PDF_TYPE = 'application/pdf'
 
-export const GRAPHICS_FORMATS = ['pdf', 'svg', 'png'] as const
+export const GRAPHICS_FORMATS = ['pdf', 'parts', 'svg', 'png'] as const
 export type GraphicsFormat = (typeof GRAPHICS_FORMATS)[number]
 export const GRAPHICS_WORDS = {
   pdf: 'pdf',
+  parts: 'parts',
   svg: 'graphics',
   png: 'image',
 } as const satisfies Record<GraphicsFormat, string>
@@ -88,6 +91,29 @@ async function pdfPage(svg: string): Promise<PdfPage> {
   }
 }
 
+function partsOf(score: Score, names: readonly (string | undefined)[]): StaffId[][] {
+  const parts: StaffId[][] = []
+  let lastName: string | undefined
+  for (const staff of score.staves) {
+    const name = isSingleStaff(staff) ? names[staffPlace(staff)] : undefined
+    const last = parts.at(-1)
+    const together =
+      last?.[0] !== undefined
+        ? isSingleStaff(staff)
+          ? isSingleStaff(last[0]) && name !== undefined && name === lastName
+          : !isSingleStaff(last[0])
+        : false
+    if (last && together) last.push(staff)
+    else parts.push([staff])
+    lastName = name
+  }
+  return parts
+}
+
+export const instrumentCount = (names: readonly (string | undefined)[], piano: boolean): number =>
+  names.filter((name, at) => at === 0 || name === undefined || name !== names[at - 1]).length +
+  (piano ? 1 : 0)
+
 export async function exportGraphics(
   music: PieceMusic,
   names: GraphicsNames,
@@ -107,14 +133,34 @@ export async function exportGraphics(
       ? { piano: { text: names.piano, short: names.pianoShort } }
       : {}),
   }
-  const pages = await pageGraphics(score, {
-    page: pageSetup(music.layout),
-    staves: score.staves,
-    title: names.title,
-    credits: names.credits,
-    labels: pageLabels(named, fullLayout(music.layout).staffNames),
-  })
+  const labels = pageLabels(named, fullLayout(music.layout).staffNames)
+  const pagesOf = (staves: readonly StaffId[]) =>
+    pageGraphics(score, {
+      page: pageSetup(music.layout),
+      staves,
+      title: names.title,
+      credits: names.credits,
+      labels,
+    })
   const file = fileTitle(names.title)
+  if (format === 'parts') {
+    const parts = await Promise.all(
+      partsOf(score, names.staffNames).map(async (staves) => {
+        const [first] = staves
+        const name =
+          first === undefined || !isSingleStaff(first)
+            ? names.piano
+            : (names.staffNames[staffPlace(first)] ?? names.piano)
+        return {
+          name: `${file} - ${fileTitle(name)}.pdf`,
+          data: writePdf(await Promise.all((await pagesOf(staves)).map(pdfPage))),
+        }
+      }),
+    )
+    downloadFile(writeZip(parts), `${file} - parts.zip`, ZIP_TYPE)
+    return
+  }
+  const pages = await pagesOf(score.staves)
   if (format === 'pdf') {
     downloadFile(writePdf(await Promise.all(pages.map(pdfPage))), `${file}.pdf`, PDF_TYPE)
     return
