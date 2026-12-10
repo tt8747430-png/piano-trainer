@@ -135,3 +135,12 @@ for (Clef, Key signature, Time signature, Tempo, Dynamics, Ornaments, Articulati
   rubato); Reset Tempo (L'istesso tempo, Tempo I and II, Tempo primo and secondo, a tempo); Tempo Equation (two units,
   =, Create). Rhythmic Feel stays below them. The shots give 26 of the BPM values; the other 30 are the usual values
   for each word, ours, to be checked against Dorico's Tempo text settings when that page is read.
+
+- **Bars and barlines complete (v1119):** Dorico's panel as shot 147 and the manual's Bars and Barlines panel page:
+  Insert Bars (where, End of Flow first; how many, a stepper from 1; Insert Bars), Insert Bar Rest, Create Barline with
+  the shot's 12 in its order (Normal, Double, Dashed, Final; Tick (top), Short (center), Short (top), Thick; Double
+  thick, Start repeat, End repeat, End/Start repeat), named as the barline popover's table names them, each drawn on a
+  five-line staff with a thin stroke. Triple and Tick (bottom) are the popover's alone, as in Dorico. Our own bar
+  tools (add, delete, split, join, bar length, Repeat ×N and the rest) stay as Edit Bars, since a panel never loses an
+  item (P15). The other places Insert Bars offers (Start of Flow, Before and After Selection) are ours until the
+  manual's Inputting bars page is read.
