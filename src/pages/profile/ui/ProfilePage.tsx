@@ -132,7 +132,7 @@ function Hero() {
             title={t('profile.editPhoto')}
             className="group/cam absolute -right-2 -bottom-2 grid size-11 place-items-center rounded-pill"
           >
-            <span className="grid size-7.5 place-items-center rounded-pill bg-card text-foreground ring-1 ring-border transition-colors duration-200 ease-out group-hover/cam:bg-muted">
+            <span className="grid size-7.5 place-items-center rounded-pill bg-card text-foreground ring-1 ring-border transition-colors duration-150 hover:duration-0 ease-out group-hover/cam:bg-muted">
               <Camera aria-hidden className="size-4" />
             </span>
           </Link>
@@ -220,7 +220,8 @@ function Tiles() {
 }
 
 const TILE = 'card flex h-full flex-col gap-1 p-3'
-const TILE_LINK = 'transition-colors duration-200 hover:bg-muted focus-visible:-outline-offset-3'
+const TILE_LINK =
+  'transition-colors duration-150 hover:duration-0 hover:bg-muted focus-visible:-outline-offset-3'
 
 function TileFace({
   label,

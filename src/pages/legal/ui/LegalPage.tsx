@@ -52,7 +52,7 @@ export function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
             <a
               key={key}
               href={`#legal-${key}`}
-              className="flex min-h-10 items-center rounded-pill bg-muted px-3 text-sm font-medium transition-colors duration-200 ease-out hover:bg-foreground/[0.08]"
+              className="flex min-h-10 items-center rounded-pill bg-muted px-3 text-sm font-medium transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/[0.08]"
             >
               {heading}
             </a>

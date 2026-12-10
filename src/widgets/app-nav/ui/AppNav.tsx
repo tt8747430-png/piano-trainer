@@ -244,7 +244,7 @@ export function AppNav({ keep = false }: { keep?: boolean }) {
             title={keyHint(toggleLabel, SIDEBAR_KEY, mac)}
             aria-expanded={!collapsed}
             onClick={toggle}
-            className="grid size-11 shrink-0 place-items-center rounded-pill text-foreground transition-colors duration-200 ease-out hover:bg-muted"
+            className="grid size-11 shrink-0 place-items-center rounded-pill text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
           >
             <ToggleIcon aria-hidden className="size-5" />
           </button>
@@ -253,7 +253,7 @@ export function AppNav({ keep = false }: { keep?: boolean }) {
             aria-label={t('nav.focus')}
             title={t('nav.focusTip')}
             onClick={() => setFocusMode(true)}
-            className="grid size-11 shrink-0 place-items-center rounded-pill text-foreground transition-colors duration-200 ease-out hover:bg-muted"
+            className="grid size-11 shrink-0 place-items-center rounded-pill text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
           >
             <Maximize aria-hidden className="size-5" />
           </button>

@@ -37,7 +37,7 @@ function Lamp({
       title={spoken}
       onClick={onClick}
       className={cn(
-        'h-11 min-w-11 rounded-thumb px-1.5 text-sm font-bold whitespace-nowrap transition-colors duration-150 ease-out disabled:opacity-50',
+        'h-11 min-w-11 rounded-thumb px-1.5 text-sm font-bold whitespace-nowrap transition-colors duration-150 hover:duration-0 ease-out disabled:opacity-50',
         on
           ? 'bg-rail-chosen text-foreground shadow-[0_0_0_1.5px_var(--color-foreground)]'
           : 'bg-card text-foreground shadow-[0_0_0_1px_var(--color-border)] enabled:hover:bg-muted',
@@ -119,7 +119,7 @@ export function ArrangerStrip({
       <button
         type="button"
         onClick={panel.reconnect}
-        className="relative h-9 shrink-0 rounded-pill bg-muted px-3.5 text-sm font-semibold transition-colors duration-150 ease-out before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:brightness-95"
+        className="relative h-9 shrink-0 rounded-pill bg-muted px-3.5 text-sm font-semibold transition-colors duration-150 hover:duration-0 ease-out before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:brightness-95"
       >
         {t('common:midi.retry')}
       </button>
@@ -168,7 +168,7 @@ export function ArrangerStrip({
           type="button"
           aria-label={t('chordPlayer.arranger.pillLabel', { name: named })}
           onClick={() => onSize('full')}
-          className="flex h-11 items-center gap-2 rounded-pill glass pr-3 pl-3.5 text-sm font-semibold whitespace-nowrap transition-colors duration-150 ease-out hover:bg-muted [&_svg]:size-[18px]"
+          className="flex h-11 items-center gap-2 rounded-pill glass pr-3 pl-3.5 text-sm font-semibold whitespace-nowrap transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted [&_svg]:size-[18px]"
         >
           {dot}
           {named}
@@ -317,7 +317,7 @@ function HeadButton({
       aria-label={label}
       title={label}
       onClick={onClick}
-      className="-my-0.5 grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-150 ease-out hover:bg-muted hover:text-foreground [&_svg]:size-5"
+      className="-my-0.5 grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted hover:text-foreground [&_svg]:size-5"
     >
       {children}
     </button>

@@ -39,7 +39,7 @@ export function TakeRow({
           role="checkbox"
           aria-checked={chosen}
           onClick={onChoose}
-          className="flex min-h-16 w-full items-center gap-3 py-2 pr-1 pl-3 text-left transition-colors duration-200 ease-out hover:bg-muted focus-visible:-outline-offset-3"
+          className="flex min-h-16 w-full items-center gap-3 py-2 pr-1 pl-3 text-left transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
         >
           <span className="grid size-11 shrink-0 place-items-center">
             <CheckMark checked={chosen} />

@@ -126,7 +126,7 @@ export function ListSheetRow({
                             aria-checked={on}
                             aria-label={option.label}
                             onClick={() => turn(option.value)}
-                            className="flex min-h-12 w-full items-center gap-3 px-4 text-left transition-colors duration-200 ease-out hover:bg-muted"
+                            className="flex min-h-12 w-full items-center gap-3 px-4 text-left transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
                           >
                             <CheckMark checked={on} />
                             <span

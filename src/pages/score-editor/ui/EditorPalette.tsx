@@ -342,7 +342,7 @@ function CategoryStrip({
             title={name}
             aria-selected={chosen}
             onClick={() => onChoose(category)}
-            className="relative grid h-10 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-200 ease-out select-none before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-[''] hover:text-foreground focus-visible:-outline-offset-3 aria-selected:text-foreground"
+            className="relative grid h-10 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out select-none before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-[''] hover:text-foreground focus-visible:-outline-offset-3 aria-selected:text-foreground"
           >
             {chosen ? (
               <motion.span
@@ -404,7 +404,7 @@ function NoteInputRow({
         aria-pressed={recent}
         disabled={!used}
         onClick={onRecent}
-        className="grid h-12 w-11 shrink-0 place-items-center text-foreground transition-colors duration-150 ease-out disabled:opacity-40 aria-pressed:text-bar-on"
+        className="grid h-12 w-11 shrink-0 place-items-center text-foreground transition-colors duration-150 hover:duration-0 ease-out disabled:opacity-40 aria-pressed:text-bar-on"
       >
         <History aria-hidden className="size-5.5" strokeWidth={1.75} />
       </button>
@@ -484,7 +484,7 @@ export function PaletteSheet({
                 title={openLabel}
                 aria-expanded={open}
                 onClick={() => onFold(open)}
-                className="grid size-11 shrink-0 place-items-center rounded-pill bg-muted text-foreground transition-colors duration-150 ease-out hover:bg-accent"
+                className="grid size-11 shrink-0 place-items-center rounded-pill bg-muted text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-accent"
               >
                 <ChevronUp
                   aria-hidden
@@ -566,7 +566,7 @@ function Grip({
         'before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""]',
       )}
     >
-      <span className="h-1.5 w-9 rounded-pill bg-muted-foreground/30 transition-colors duration-200 group-hover:bg-muted-foreground/55 group-data-dragging:bg-muted-foreground/70" />
+      <span className="h-1.5 w-9 rounded-pill bg-muted-foreground/30 transition-colors duration-150 hover:duration-0 group-hover:bg-muted-foreground/55 group-data-dragging:bg-muted-foreground/70" />
     </button>
   )
 }

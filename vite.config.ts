@@ -25,6 +25,32 @@ function themeColorMeta(): Plugin {
   }
 }
 
+const FIRST_PAINT_FONTS = [/instrument-sans-latin-wght-normal-[\w-]+\.woff2$/]
+
+function preloadFonts(): Plugin {
+  return {
+    name: 'preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_html, { bundle }) =>
+        Object.keys(bundle ?? {})
+          .filter((file) => FIRST_PAINT_FONTS.some((font) => font.test(file)))
+          .map((file) => ({
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              href: `/${file}`,
+              as: 'font',
+              type: 'font/woff2',
+              crossorigin: '',
+            },
+            injectTo: 'head-prepend',
+          })),
+    },
+  }
+}
+
 const BACKEND_ENV = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY'] as const
 
 function requireBackendEnv(): Plugin {
@@ -75,6 +101,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     themeColorMeta(),
+    preloadFonts(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,

@@ -46,7 +46,7 @@ export function WeekCard() {
       <Link
         to="/profile/streak"
         aria-label={t('profile.week.title')}
-        className="flex flex-col card px-4 pt-3.5 pb-3 transition-colors duration-200 hover:bg-muted focus-visible:-outline-offset-3 lg:justify-center"
+        className="flex flex-col card px-4 pt-3.5 pb-3 transition-colors duration-150 hover:duration-0 hover:bg-muted focus-visible:-outline-offset-3 lg:justify-center"
       >
         <div className="relative flex gap-2 [--chart-h:4.5rem] [--chart-top:calc(var(--chart-h)-0.5rem)] lg:[--chart-h:9.375rem] lg:[--chart-top:calc(var(--chart-h)-0.375rem)]">
           <div

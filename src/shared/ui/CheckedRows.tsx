@@ -21,7 +21,7 @@ export function CheckedRows<V extends string>({
             role="radio"
             aria-checked={option.value === value}
             onClick={() => onChange(option.value)}
-            className="flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 text-left text-base text-foreground transition-colors duration-150 ease-out shadow-[inset_0_1px_0_var(--color-border)] first:shadow-none hover:bg-foreground/[0.04] focus-visible:-outline-offset-3"
+            className="flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 text-left text-base text-foreground transition-colors duration-150 hover:duration-0 ease-out shadow-[inset_0_1px_0_var(--color-border)] first:shadow-none hover:bg-foreground/[0.04] focus-visible:-outline-offset-3"
           >
             <span className="min-w-0 flex-1">{option.label}</span>
             {option.value === value ? (

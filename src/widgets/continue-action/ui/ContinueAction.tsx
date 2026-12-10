@@ -83,7 +83,7 @@ export function ContinueAction() {
     </>
   )
   const className =
-    'group flex items-center gap-4 card p-4 transition-colors duration-200 ease-out hover:ring-input'
+    'group flex items-center gap-4 card p-4 transition-colors duration-150 hover:duration-0 ease-out hover:ring-input'
   return (
     <section aria-labelledby={id}>
       {step.kind === 'piece' ? (

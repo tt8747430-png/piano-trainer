@@ -7,7 +7,7 @@ export function CheckMark({ checked, className }: { checked: boolean; className?
       aria-hidden
       data-slot="check-mark"
       className={cn(
-        'grid size-6 shrink-0 place-items-center rounded-pill border-2 transition-colors duration-200 ease-out motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-90 motion-safe:duration-200',
+        'grid size-6 shrink-0 place-items-center rounded-pill border-2 transition-colors duration-150 hover:duration-0 ease-out motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-90 motion-safe:duration-200',
         checked ? 'border-transparent bg-selected text-selected-foreground' : 'border-input',
         className,
       )}

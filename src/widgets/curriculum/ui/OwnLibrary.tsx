@@ -216,7 +216,7 @@ function OwnCourseItem({
           onClick={onToggle}
           disabled={own.length === 0}
           className={cn(
-            'grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-200 ease-out hover:bg-muted hover:text-foreground disabled:invisible',
+            'grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted hover:text-foreground disabled:invisible',
             picking && 'ms-3 lg:ms-1',
           )}
         >

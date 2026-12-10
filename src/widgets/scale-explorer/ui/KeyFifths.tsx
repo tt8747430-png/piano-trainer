@@ -41,7 +41,7 @@ export function KeyFifths({ value, kind }: { value: Key; kind: ScaleKind }) {
         aria-label={keyName(key)}
         aria-current={own ? 'true' : undefined}
         className={cn(
-          'relative grid place-items-center font-display text-foreground transition-colors duration-150 ease-out hover:bg-muted/50',
+          'relative grid place-items-center font-display text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted/50',
           size === 'major'
             ? 'h-15 border-b border-border text-2xl font-bold'
             : 'h-12 text-lg font-semibold',

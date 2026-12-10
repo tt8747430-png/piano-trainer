@@ -39,7 +39,7 @@ export function ViewPill<V extends string>({
           title={reason ?? name}
           disabled={reason !== undefined}
           className={cn(
-            'inline-flex h-11 min-w-11 cursor-default items-center justify-center gap-2 rounded-pill text-subhead font-medium whitespace-nowrap text-muted-foreground transition-colors duration-200 ease-out select-none',
+            'inline-flex h-11 min-w-11 cursor-default items-center justify-center gap-2 rounded-pill text-subhead font-medium whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out select-none',
             'hover:not-data-checked:text-foreground data-checked:bg-foreground data-checked:font-semibold data-checked:text-background data-disabled:opacity-50',
             Icon ? 'px-3.5 sm:min-w-19 sm:px-4.5' : 'min-w-16.25 px-2',
           )}

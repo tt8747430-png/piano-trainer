@@ -37,7 +37,7 @@ export function SungLines({ place, written }: { place: SungPlace; written: Span 
                 key={i}
                 data-sung={sung ? '' : undefined}
                 className={cn(
-                  'transition-colors duration-200 ease-out',
+                  'transition-colors duration-150 hover:duration-0 ease-out',
                   sung ? 'text-foreground' : 'text-muted-foreground',
                 )}
               >

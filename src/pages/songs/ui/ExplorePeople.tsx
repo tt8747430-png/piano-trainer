@@ -56,7 +56,7 @@ export function ExplorePeople({
             to="/songs"
             search={(was) => ({ ...was, kind: 'songs', cat: 'all', q: '', by: person.name })}
             replace
-            className="card flex min-h-18 items-center gap-4 py-3 pr-3 pl-3.5 transition-colors duration-200 ease-out hover:bg-muted"
+            className="card flex min-h-18 items-center gap-4 py-3 pr-3 pl-3.5 transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
           >
             <Avatar name={person.name} picture={person.picture} size="person" />
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">

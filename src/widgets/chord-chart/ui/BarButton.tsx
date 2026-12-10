@@ -51,7 +51,7 @@ export function BarButton({
       onClick={(event) => onTap(beatTapped(event.target))}
       className={cn(
         tap === 'go' ? 'relative grid min-w-0 auto-rows-min gap-px' : BAR,
-        'group/bar text-left transition-colors duration-200 ease-out focus-visible:-outline-offset-3',
+        'group/bar text-left transition-colors duration-150 hover:duration-0 ease-out focus-visible:-outline-offset-3',
       )}
       style={{ ...style, gridTemplateColumns: beatColumns(cells) }}
     >

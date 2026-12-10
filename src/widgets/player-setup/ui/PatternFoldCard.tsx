@@ -31,7 +31,7 @@ export function PatternFoldCard({
         aria-controls={body}
         onClick={onToggle}
         className={cn(
-          'flex min-h-12.5 w-full items-center gap-2 bg-card pr-4 pl-3 text-left transition-colors duration-200 ease-out hover:bg-muted focus-visible:-outline-offset-3',
+          'flex min-h-12.5 w-full items-center gap-2 bg-card pr-4 pl-3 text-left transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3',
           open ? 'rounded-t-control' : 'rounded-control',
         )}
       >

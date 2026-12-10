@@ -76,7 +76,7 @@ function ShortcutsCard({
           </DialogTitle>
           <DialogClose
             aria-label={t('close')}
-            className="grid size-11 place-items-center rounded-pill transition-colors duration-150 ease-out hover:bg-muted"
+            className="grid size-11 place-items-center rounded-pill transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
           >
             <X aria-hidden className="size-5" />
           </DialogClose>

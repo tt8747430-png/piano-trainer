@@ -33,7 +33,7 @@ function Cell({
       title={label}
       onPointerDown={(event) => event.preventDefault()}
       onClick={onChoose}
-      className="h-9 min-w-9 rounded-[0.625rem] px-1.5 font-display text-[0.9375rem] leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-150 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+      className="h-9 min-w-9 rounded-[0.625rem] px-1.5 font-display text-[0.9375rem] leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
     >
       {children}
     </button>
@@ -88,7 +88,7 @@ export function ChordWizard({
             aria-selected={tab === each}
             onPointerDown={(event) => event.preventDefault()}
             onClick={() => setTab(each)}
-            className="h-9 px-2.5 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-[inset_0_-2px_0_var(--foreground)] focus-visible:-outline-offset-3 pointer-coarse:h-11"
+            className="h-9 px-2.5 text-sm text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:text-foreground aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-[inset_0_-2px_0_var(--foreground)] focus-visible:-outline-offset-3 pointer-coarse:h-11"
           >
             {tabLabel[each]}
           </button>
@@ -140,7 +140,7 @@ export function ChordWizard({
                   aria-pressed={family === each}
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => setFamily(each)}
-                  className="h-7 shrink-0 rounded-pill px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:font-medium aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
+                  className="h-7 shrink-0 rounded-pill px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:font-medium aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
                 >
                   {t(`music:family.${each}`)}
                 </button>
@@ -192,7 +192,7 @@ export function ChordWizard({
           type="button"
           onPointerDown={(event) => event.preventDefault()}
           onClick={onAdd}
-          className="h-9 rounded-[0.625rem] bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-primary/90 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+          className="h-9 rounded-[0.625rem] bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:duration-0 hover:bg-primary/90 focus-visible:-outline-offset-3 pointer-coarse:h-11"
         >
           {t('chord.add')}
         </button>

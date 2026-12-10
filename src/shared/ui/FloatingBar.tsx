@@ -197,7 +197,7 @@ export function FloatingBarValue({
       onClick={onClick}
       aria-label={`${label}: ${spoken ?? value}`}
       title={label}
-      className="flex h-13 min-w-14 flex-1 flex-col items-center justify-center rounded-card transition-colors duration-150 ease-out hover:bg-muted"
+      className="flex h-13 min-w-14 flex-1 flex-col items-center justify-center rounded-card transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
     >
       <span className="text-xs leading-tight text-muted-foreground">{label}</span>
       <span className="max-w-full truncate text-base leading-tight font-bold whitespace-nowrap tabular-nums">

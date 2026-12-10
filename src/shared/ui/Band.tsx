@@ -9,7 +9,7 @@ import { useModeTabs } from './mode-tabs'
 const REACH =
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-0.5 pointer-coarse:before:content-['']"
 const ROUND = cn(
-  'relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill transition-colors duration-150 ease-out disabled:cursor-default disabled:opacity-50',
+  'relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill transition-colors duration-150 hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50',
   REACH,
 )
 
@@ -241,7 +241,7 @@ export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
           aria-disabled={reason !== undefined || undefined}
           onClick={onClick}
           className={cn(
-            'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+            'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 hover:duration-0 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
             REACH,
             chosen ? 'bg-on-band text-band' : 'text-on-band not-aria-disabled:hover:bg-on-band/10',
           )}
@@ -273,7 +273,7 @@ export function BandHistory({
       aria-pressed={open}
       onClick={onClick}
       className={cn(
-        'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill pr-4 pl-3 text-sm font-medium whitespace-nowrap text-on-band ring-[1.5px] ring-on-band/55 ring-inset transition-colors duration-150 ease-out @max-[1279px]/band:w-10 @max-[1279px]/band:justify-center @max-[1279px]/band:p-0',
+        'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill pr-4 pl-3 text-sm font-medium whitespace-nowrap text-on-band ring-[1.5px] ring-on-band/55 ring-inset transition-colors duration-150 hover:duration-0 ease-out @max-[1279px]/band:w-10 @max-[1279px]/band:justify-center @max-[1279px]/band:p-0',
         open ? 'bg-on-band/14' : 'hover:bg-on-band/10',
         REACH,
       )}

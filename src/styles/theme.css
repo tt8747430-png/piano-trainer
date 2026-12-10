@@ -492,9 +492,10 @@
 @custom-variant chosen (&:is([aria-pressed='true'], [aria-checked='true'], [data-checked], [aria-current='page'], [aria-selected='true'], [data-status='active'], [data-active]));
 @utility choice {
   transition-property: color, background-color, border-color;
-  transition-duration: 200ms;
+  transition-duration: 150ms;
   transition-timing-function: var(--ease-out);
   &:hover:not(:disabled, [data-disabled], [aria-disabled='true']) {
+    transition-duration: 0s;
     background-color: var(--color-muted);
     color: var(--color-foreground);
   }

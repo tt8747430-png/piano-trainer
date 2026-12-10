@@ -38,7 +38,7 @@ export function SongPreview({ song }: { song: SharedSong }) {
           type="button"
           aria-pressed={whole}
           onClick={toggleAll}
-          className="flex h-11 shrink-0 items-center gap-2 rounded-pill bg-muted pr-[1.125rem] pl-3.5 text-subhead font-bold transition-colors duration-150 ease-out hover:bg-accent"
+          className="flex h-11 shrink-0 items-center gap-2 rounded-pill bg-muted pr-[1.125rem] pl-3.5 text-subhead font-bold transition-colors duration-150 hover:duration-0 ease-out hover:bg-accent"
         >
           {whole ? (
             <Square aria-hidden className="size-3 fill-current" />
