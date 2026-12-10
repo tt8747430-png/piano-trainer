@@ -213,4 +213,5 @@ Read: `ui-flow/APP_FLOW.md`'s status bar (view type, zoom, selection info at the
 ends in one band in the zone's tone, 48 high, under the rail, the music and the Notations panel: on the left the caret
 line (staff, bar and beat, the note or rest under it), the same line a screen reader hears; on the right Page view ·
 Panorama and the zoom (−, the percent, +), moved down from the toolbar, which keeps only edit acts. The phone keeps
-its view and zoom where they were. One zoom implementation (`ZoomKeys`), used by the toolbar under 1280 and the bar.
+its view and zoom where they were. One zoom implementation (`ZoomKeys`), used by the toolbar under 1280 and the bar. The percent opens Dorico's zoom menu (its Custom Zoom button, `APP_FLOW.md` §1): 50, 75, 100, 125, 150
+and 200%, the one in use ticked, then Fit width (⌘0); the wheel and ⌘± still zoom between them.

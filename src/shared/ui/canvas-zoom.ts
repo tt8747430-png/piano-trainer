@@ -7,6 +7,7 @@ export interface CanvasZoom {
   zoomIn(): void
   zoomOut(): void
   actual(): void
+  to(ratio: number): void
 }
 
 export const CanvasScale = createContext(1)

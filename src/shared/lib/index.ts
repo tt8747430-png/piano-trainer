@@ -156,6 +156,7 @@ export {
   reveal,
   zoomAt,
   ZOOM,
+  ZOOM_STOPS,
   zoomEnds,
   zoomStop,
   type CanvasView,

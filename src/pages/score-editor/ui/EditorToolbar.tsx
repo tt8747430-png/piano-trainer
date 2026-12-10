@@ -2,7 +2,7 @@ import { Download, Maximize, Minimize, Minus, Plus, Printer } from 'lucide-react
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFoldKeys } from '@/features/live-keyboard'
-import { cn, useFullScreen } from '@/shared/lib'
+import { cn, useFullScreen, ZOOM_STOPS } from '@/shared/lib'
 import {
   modifierCaps,
   tipWithKeys,
@@ -10,6 +10,15 @@ import {
   useShortcutsPlatform,
 } from '@/shared/lib/shortcuts'
 import { KeysIcon, ToolKey, type CanvasZoom } from '@/shared/ui'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/shared/ui/primitives/dropdown-menu'
 import {
   AccidentalKeys,
   DotKey,
@@ -163,15 +172,31 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
         when: zoom.least,
         reason: t('reason.leastZoom'),
       })}
-      <button
-        type="button"
-        aria-label={t('music:sheet.canvas.actual')}
-        title={tipWithKeys(t('music:sheet.canvas.actual'), [mod, '0'], mac)}
-        onClick={zoom.actual}
-        className="h-11 min-w-14 shrink-0 cursor-pointer rounded-control px-1 text-sm font-semibold tabular-nums hover:bg-muted"
-      >
-        {t('music:sheet.canvas.zoom', { percent: zoom.percent })}
-      </button>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label={t('music:sheet.canvas.zoomMenu')}
+          title={tipWithKeys(t('music:sheet.canvas.actual'), [mod, '0'], mac)}
+          className="h-11 min-w-14 shrink-0 cursor-pointer rounded-control px-1 text-sm font-semibold tabular-nums hover:bg-muted"
+        >
+          {t('music:sheet.canvas.zoom', { percent: zoom.percent })}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent side="top" align="end" className="w-50">
+          <DropdownMenuRadioGroup
+            value={String(zoom.percent)}
+            onValueChange={(next: string) => zoom.to(Number(next) / 100)}
+          >
+            {ZOOM_STOPS.map((stop) => (
+              <DropdownMenuRadioItem key={stop} value={String(Math.round(stop * 100))}>
+                {t('music:sheet.canvas.zoom', { percent: Math.round(stop * 100) })}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={zoom.actual}>
+            {t('music:sheet.canvas.fitWidth')}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       {act(t('music:sheet.canvas.zoomIn'), <Plus aria-hidden />, zoom.zoomIn, [mod, '+'], {
         when: zoom.most,
         reason: t('reason.mostZoom'),

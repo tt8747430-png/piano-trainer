@@ -254,6 +254,8 @@ export const music = {
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
       actual: 'Actual size',
+      fitWidth: 'Fit width',
+      zoomMenu: 'Zoom',
       zoom: '{{percent}}%',
       keys: 'Zoom',
     },
