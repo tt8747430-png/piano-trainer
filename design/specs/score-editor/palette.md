@@ -45,7 +45,8 @@ close a section).
 Measured with names on, every key's parts against its own box: the sign column was 40 wide, so a word sign (poco rit.,
 molto accel., Larghissimo, D.C. al Fine, cantabile, Sostenuto pedal; 24 keys) ran out of its column over its name,
 and every name was cut with an ellipsis. The sign column now grows to its sign (at least 40), the name wraps onto a
-second line in the 44-high row and is never cut, and a word key keeps a whole row, as when names are off (`NAMED`,
+second line in the 44-high row and is never cut (a word longer than the column hyphenates, as Russian's
+"Четвертитоновый" and "Предупредительный" do, breaking anywhere where the browser has no dictionary), and a word key keeps a whole row, as when names are off (`NAMED`,
 `palette-keys.tsx`). Names off, nothing overflows but the repeat signs' staff lines, drawn edge to edge on purpose.
 
 ### No section hidden on the chord row (2026-12-10)

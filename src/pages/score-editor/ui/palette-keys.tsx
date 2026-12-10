@@ -22,7 +22,7 @@ const BAR_TILE =
 const WIDE = 'min-w-24 px-3'
 
 const NAMED =
-  'grid-cols-2 [&_button]:grid! [&_button]:h-auto! [&_button]:min-h-11 [&_button]:grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] [&_button]:items-center [&_button]:justify-items-center [&_button]:gap-2 [&_button]:py-1 [&_button]:ps-2! [&_button]:pe-3! [&_button]:after:min-w-0 [&_button]:after:max-w-full [&_button]:after:justify-self-start [&_button]:after:text-left [&_button]:after:leading-tight [&_button]:after:text-pretty [&_button]:after:font-sans [&_button]:after:text-sm [&_button]:after:font-normal [&_button]:after:not-italic [&_button]:after:text-foreground [&_button]:after:content-[attr(aria-label)]'
+  'grid-cols-2 [&_button]:grid! [&_button]:h-auto! [&_button]:min-h-11 [&_button]:grid-cols-[minmax(2.5rem,max-content)_minmax(0,1fr)] [&_button]:items-center [&_button]:justify-items-center [&_button]:gap-2 [&_button]:py-1 [&_button]:ps-2! [&_button]:pe-3! [&_button]:after:min-w-0 [&_button]:after:max-w-full [&_button]:after:justify-self-start [&_button]:after:text-left [&_button]:after:leading-tight [&_button]:after:text-pretty [&_button]:after:hyphens-auto [&_button]:after:wrap-anywhere [&_button]:after:font-sans [&_button]:after:text-sm [&_button]:after:font-normal [&_button]:after:not-italic [&_button]:after:text-foreground [&_button]:after:content-[attr(aria-label)]'
 
 export const SERIF_SIGN = 'font-display text-lg font-bold leading-none'
 
