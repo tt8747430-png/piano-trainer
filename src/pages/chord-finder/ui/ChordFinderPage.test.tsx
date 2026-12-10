@@ -108,7 +108,11 @@ describe('Practice → Chord finder', () => {
     expect(playedNames()).toEqual(['C'])
     act(() => setChordFinder(second.settingsStore, { remember: false }))
     expect(playedNames()).toEqual([])
-    expect(JSON.parse(storage.getItem('pt-settings') ?? '{}').state.chordFinder.chords).toEqual([])
+    await waitFor(() =>
+      expect(JSON.parse(storage.getItem('pt-settings') ?? '{}').state.chordFinder.chords).toEqual(
+        [],
+      ),
+    )
   })
 
   it('keeps a chord tapped once, however often the page opens on it', async () => {
@@ -325,7 +329,11 @@ describe('Practice → Chord finder', () => {
     await user.click(within(settings).getByRole('button', { name: 'Forget the chords played' }))
     await user.keyboard('{Escape}')
     await waitFor(() => expect(playedNames()).toEqual([]))
-    expect(JSON.parse(storage.getItem('pt-settings') ?? '{}').state.chordFinder.chords).toEqual([])
+    await waitFor(() =>
+      expect(JSON.parse(storage.getItem('pt-settings') ?? '{}').state.chordFinder.chords).toEqual(
+        [],
+      ),
+    )
     expect(await screen.findByText('Chords played forgotten')).toBeInTheDocument()
     await play([55, 59, 62])
     await play([57, 61, 64])
