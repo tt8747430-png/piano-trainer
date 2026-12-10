@@ -69,6 +69,18 @@ export function caretSaid({
   return { ...place, ...said }
 }
 
+export function barBeatOf(draft: EditorState['draft'], tick: Tick) {
+  const { index, start } = barAt(draft, tick)
+  return {
+    bar: printedBarNumber(
+      barsOf(draft).map((placed) => placed.bar),
+      index,
+      draftPickup(draft),
+    ),
+    beat: beatOf(tick - start),
+  }
+}
+
 function placeSaid(
   draft: EditorState['draft'],
   caret: Tick,

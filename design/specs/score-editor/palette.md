@@ -345,7 +345,7 @@ to a row from the one table (`FREE_COLUMNS_OF`, dynamics three, four otherwise; 
 Its section heads are the board's Dorico heads: an open one a `muted` band bleeding to the sheet's edges, a closed one
 a hairline under its name, 44 tall, the chevron at the right.
 
-### Comments: Dorico's conductor and function symbols (built 2026-12-10)
+### Comments: Dorico's comments, conductor and function symbols (built 2026-12-10)
 
 The palette gains Dorico's Comments panel, after Lines, on both sizes. It holds Conductor Symbols, then Function
 Symbols, as the board draws them. Conductor Symbols are Bravura's eleven (Two, Three and Four beats, simple and
@@ -354,4 +354,12 @@ them (tested 2026-12-10), so the score writes a `dir` of type `smufl-<glyph>` an
 glyph from the app's own SMuFL outlines; MusicXML writes and reads them as `<symbol>`. Function Symbols are T, S, D,
 Tp, Sp, Dp, D⁷, DD, each named in full with its meaning in the tip, printed upright, not italic (Verovio `rend
 fontstyle="normal"`, MusicXML `font-style="normal"`), and read back by their letters. Both are expressions on the
-chosen note. Create, Edit, Reply to, Export and Delete Comment wait on a comments model.
+chosen note.
+
+Comments themselves head the panel, as Dorico's CommentsPanel: Create comment (⌥C, Dorico's Show Comment Dialog),
+then, only when a comment is at the caret or chosen in the list, Edit comment, Reply to comment (⌥R) and Delete
+comment (Undo in its toast); Export comments when the song has any (a .txt of bar, beat, time, text and replies).
+Under the keys, the song's comments in score order, each its place, reply count and text; a click chooses it. A
+comment is kept on the song (`PiecesState.comments`, by piece, optional as `liveTempo` is): place (tick and staff),
+text up to 2000 characters, time, replies. The form is a dialog on a laptop and a page on a phone; closing it gives
+the focus back to what opened it, never to the title.

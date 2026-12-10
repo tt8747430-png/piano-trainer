@@ -200,6 +200,12 @@ export {
   type LiveTempo,
   type LiveTempoOptions,
 } from './model/live-tempo'
+export {
+  COMMENT_TEXT_MAX,
+  commentsInOrder,
+  type CommentReply,
+  type ScoreComment,
+} from './model/score-comments'
 export { asChartPiece } from './model/degree-chart'
 export {
   BUILT_IN_VERSIONS,

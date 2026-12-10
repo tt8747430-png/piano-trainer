@@ -1,5 +1,6 @@
 import { annotationOf, type Annotation } from './annotations'
 import { liveTempoOf, type LiveTempo } from './live-tempo'
+import { scoreCommentOf, type ScoreComment } from './score-comments'
 import type { StoreApi } from 'zustand/vanilla'
 import { isPatternId } from '@/entities/pattern'
 import {
@@ -61,6 +62,7 @@ export interface PiecesState {
   readonly songVersions: Readonly<Record<string, SongVersions>>
   readonly newLayout?: PieceLayout
   readonly liveTempo?: Readonly<Record<string, LiveTempo>>
+  readonly comments?: Readonly<Record<string, readonly ScoreComment[]>>
 }
 
 export type PiecesStore = StoreApi<PiecesState>
@@ -338,6 +340,13 @@ function sanitize(persisted: unknown, current: PiecesState): PiecesState {
       if (read) liveTempo[id] = read
     }
   }
+  const comments: Record<string, readonly ScoreComment[]> = {}
+  if (isRecord(saved.comments)) {
+    for (const [id, value] of Object.entries(saved.comments)) {
+      const read = Array.isArray(value) ? value.flatMap((each) => scoreCommentOf(each) ?? []) : []
+      if (read.length > 0) comments[id] = read
+    }
+  }
   return {
     versions,
     songs,
@@ -347,5 +356,6 @@ function sanitize(persisted: unknown, current: PiecesState): PiecesState {
     songVersions,
     ...optional('newLayout', savedLayout(saved.newLayout)),
     ...(Object.keys(liveTempo).length > 0 ? { liveTempo } : {}),
+    ...(Object.keys(comments).length > 0 ? { comments } : {}),
   }
 }

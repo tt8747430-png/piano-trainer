@@ -33,6 +33,8 @@ import { useScoreEditor } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/song-files'
 import { CaretLine } from './CaretLine'
+import { CommentDialog } from './CommentKeys'
+import { useCommentShortcuts } from '../model/use-comments'
 import { CreditsForm } from './CreditsForm'
 import { EditorBand } from './EditorBand'
 import { EditorRail, PANEL_WIDTH } from './EditorRail'
@@ -104,6 +106,7 @@ function EditorScreen({
 }) {
   const { t } = useTranslation(['player', 'editor'])
   const editor = useScoreEditorContext()
+  useCommentShortcuts()
   useEditorShortcutList({
     tool: editor.actions.runTool,
     play: editor.actions.togglePlay,
@@ -342,6 +345,7 @@ function EditorScreen({
       </FieldDocked>
       <TakesPage />
       <CreditsForm />
+      <CommentDialog />
       {draft?.dialogs}
       <SongExportSheet piece={exporting ? (played ?? null) : null} onOpenChange={setExporting} />
       {printing ? <EditorPrint onDone={() => setPrinting(false)} /> : null}

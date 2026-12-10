@@ -81,6 +81,7 @@ import {
   TempoWordKeys,
   TextKeys,
 } from './ScoreKeys'
+import { CommentKeys } from './CommentKeys'
 import { TimePicker } from './TimePicker'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -201,6 +202,7 @@ function Tools({ category }: { category: PaletteCategory }) {
     case 'comments':
       return (
         <KeyGrid>
+          <CommentKeys />
           <FunctionSymbolKeys />
         </KeyGrid>
       )

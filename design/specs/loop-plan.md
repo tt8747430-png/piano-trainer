@@ -55,7 +55,7 @@ what the owner sees, then housekeeping, then what waits on the owner.
 
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
-- [ ] [palette] Comments themselves (Create, Edit, Reply to, Export, Delete): a comments model on the song.
+- [ ] [palette] A comment drawn on the score (Dorico's marker above the staff, View › Show comments): board first.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
