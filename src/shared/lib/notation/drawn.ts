@@ -49,6 +49,7 @@ const endsRun = (measure: Measure) =>
   measure.barline !== undefined ||
   measure.jump !== undefined ||
   measure.fine !== undefined ||
+  measure.barFermata !== undefined ||
   measure.toCoda !== undefined
 
 export function drawnAs(measures: readonly Measure[]): Measure[] {

@@ -69,6 +69,7 @@ export const BAR_MARK_KINDS = [
   'coda',
   'times',
   'fine',
+  'barFermata',
   'toCoda',
   'jump',
   'ending',
@@ -645,6 +646,11 @@ class Writer {
     const ending = (kind: BarMarkKind, text: string) =>
       `<dir xml:id="${barMarkId(index, kind)}" staff="${top}" tstamp="${end - 0.01}" place="above"><rend halign="right" fontstyle="italic">${text}</rend></dir>`
     if (last.barline === 'repeat' && last.times) controls.push(ending('times', `${last.times}×`))
+    if (last.barFermata)
+      for (const staff of this.score.staves)
+        controls.push(
+          `<fermata xml:id="${barMarkId(index, 'barFermata')}-${this.number(staff)}" staff="${this.number(staff)}" tstamp="${end}" place="above"/>`,
+        )
     if (last.fine) controls.push(ending('fine', 'Fine'))
     if (last.toCoda) controls.push(ending('toCoda', 'To Coda 𝄌'))
     if (last.jump) controls.push(ending('jump', JUMP_TEXT[last.jump]))

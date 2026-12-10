@@ -815,6 +815,7 @@ function readBarline(
   const left = barline.attrs.location === 'left'
   const style = textAt(barline, 'bar-style')
   const repeat = childOf(barline, 'repeat')?.attrs.direction
+  if (!left && childOf(barline, 'fermata')) bar.barFermata = true
   if (repeat === 'forward') bar.repeatStart = true
   if (repeat === 'backward') {
     bar.barline = 'repeat'

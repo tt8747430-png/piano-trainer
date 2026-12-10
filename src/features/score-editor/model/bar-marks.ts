@@ -34,6 +34,7 @@ export type BarMarkChoice =
   | 'movement'
   | 'uncounted'
   | 'rehearsalMark'
+  | 'barFermata'
 
 const BARLINE_OF: Partial<Record<BarMarkChoice, Barline>> = {
   repeatEnd: 'repeat',
@@ -54,7 +55,7 @@ const AT_START = [
   'pageBreak',
   'uncounted',
 ] as const
-const AT_END = ['fine', 'toCoda'] as const
+const AT_END = ['fine', 'toCoda', 'barFermata'] as const
 
 const isOne = <T extends string>(all: readonly T[], value: string): value is T =>
   all.some((each) => each === value)

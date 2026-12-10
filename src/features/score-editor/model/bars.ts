@@ -255,13 +255,15 @@ function withoutEnd(bar: DraftBar): DraftBar {
 }
 
 function endMarksOf(bar: DraftBar): Partial<DraftBar> {
-  const marks: { -readonly [K in 'barline' | 'times' | 'jump' | 'fine' | 'toCoda']?: DraftBar[K] } =
-    {}
+  const marks: {
+    -readonly [K in 'barline' | 'times' | 'jump' | 'fine' | 'toCoda' | 'barFermata']?: DraftBar[K]
+  } = {}
   if (bar.barline !== undefined) marks.barline = bar.barline
   if (bar.times !== undefined) marks.times = bar.times
   if (bar.jump !== undefined) marks.jump = bar.jump
   if (bar.fine !== undefined) marks.fine = bar.fine
   if (bar.toCoda !== undefined) marks.toCoda = bar.toCoda
+  if (bar.barFermata !== undefined) marks.barFermata = bar.barFermata
   return marks
 }
 

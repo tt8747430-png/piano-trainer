@@ -74,7 +74,15 @@ import {
 import { NamesKey } from './NamesKey'
 import { useSectionKeys } from './use-section-keys'
 import { FoldHead, KeyGrid, PaletteSection, PanelGroup } from './palette-keys'
-import { ClefKeys, SymbolKeys, RepeatKeys, TempoKeys, TempoWordKeys, TextKeys } from './ScoreKeys'
+import {
+  BarFermataKey,
+  ClefKeys,
+  SymbolKeys,
+  RepeatKeys,
+  TempoKeys,
+  TempoWordKeys,
+  TextKeys,
+} from './ScoreKeys'
 import { CommentKeys } from './CommentKeys'
 import { TimePicker } from './TimePicker'
 
@@ -142,6 +150,7 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <KeyGrid>
           <HoldKeys />
+          <BarFermataKey />
         </KeyGrid>
       )
     case 'techniques':

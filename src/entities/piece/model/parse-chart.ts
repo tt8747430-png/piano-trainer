@@ -39,6 +39,7 @@ const END_TOKENS: Readonly<Record<string, BarMarks>> = {
   ...Object.fromEntries(Object.entries(JUMP_TOKENS).map(([jump, token]) => [token, { jump }])),
   Fine: { fine: true },
   ToCoda: { toCoda: true },
+  Ferm: { barFermata: true },
 }
 function repeatTimes(token: string): BarMarks | undefined {
   const times = /^:\|x([3-9])$/.exec(token)?.[1]

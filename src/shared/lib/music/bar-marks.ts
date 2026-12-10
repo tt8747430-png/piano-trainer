@@ -24,6 +24,7 @@ export interface BarMarks {
   readonly numberFrom?: number
   readonly barRepeat?: BarRepeat
   readonly multiRest?: number
+  readonly barFermata?: true
 }
 
 export function rehearsalLetter(order: number): string {
@@ -62,6 +63,7 @@ const MARK_KEYS = [
   'numberFrom',
   'barRepeat',
   'multiRest',
+  'barFermata',
 ] as const satisfies readonly (keyof BarMarks)[]
 
 export function barMarksOf(bar: BarMarks): BarMarks {
@@ -91,6 +93,7 @@ export function withoutBarMarks<B extends BarMarks>(bar: B): Omit<B, keyof BarMa
     numberFrom: _numberFrom,
     barRepeat: _barRepeat,
     multiRest: _multiRest,
+    barFermata: _barFermata,
     ...plain
   } = bar
   return plain

@@ -68,6 +68,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
     ...(bar.barline
       ? [`${END_TOKEN[bar.barline]}${bar.barline === 'repeat' && bar.times ? `x${bar.times}` : ''}`]
       : []),
+    ...(bar.barFermata ? ['Ferm'] : []),
     ...(bar.fine ? ['Fine'] : []),
     ...(bar.toCoda ? ['ToCoda'] : []),
     ...(bar.jump ? [JUMP_TOKENS[bar.jump]] : []),

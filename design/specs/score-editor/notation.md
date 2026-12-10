@@ -1215,3 +1215,11 @@ span's first note to its middle one and a diminuendo from there to its last, two
 as the existing hairpin marks (`cresc` on the first, `dim` on the middle, `end` on the last), so each half grows,
 moves and deletes as any hairpin. ⌥⇧< and the Dynamics panel's key after Diminuendo; pressed again over the same
 notes it takes both away. Needs three notes at least.
+
+### Fermata on the barline, as Dorico's (built 2026-12-10)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md`, Fermata: "Attach to barline". The Holds and pauses panel's last key
+sets a fermata over the caret's (or the chosen bars') closing barline, on every staff, pressed again it goes; one
+Undo. A bar mark like Fine (`barFermata`, saved as the end word `Ferm`, kept at the bar's end when bars join or
+split), drawn as an MEI `<fermata>` at the bar's last tick, written to MusicXML as `<fermata>` in the right barline
+and read back from it.

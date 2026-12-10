@@ -439,6 +439,7 @@ class PartWriter {
         : measure.barline === 'double'
           ? tag('bar-style', {}, 'light-light')
           : '',
+      measure.barFermata ? tag('fermata', { type: 'upright' }, '') : '',
       measure.ending !== undefined && next?.ending !== measure.ending
         ? tag('ending', {
             number: measure.ending,
