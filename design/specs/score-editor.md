@@ -589,6 +589,15 @@ dynamic, kept in its note's `offsets`/`shifts` under the articulation's name and
 Reset position returns it. Ornaments, glissandos and arpeggios already were; an octave line (8va, 8vb) drags the
 same way, the whole line with its number, kept under `octave` (2026-12-10).
 
+#### The title and the credits dragged up or down (2026-12-10)
+
+As Sibelius's title-type, page-aligned text (`sibelius/score-editing/DRAG_INTERACTIONS.md` T3: "Vertical only"): the
+printed title, and the credits under it (subtitle, words and music, arranger), each drag up or down on the page, the
+music staying where it is; a click without a drag still types in place. The move is kept on the song's layout as
+`title` and `credits` label shifts, in 4px steps, ±80, and drawn wherever the title prints (the editor, the Player's
+pages and lines, print) by `SheetTitle` and the credits through `useHeadShift`; Undo steps it back. Listed in
+Keyboard shortcuts › On the score as Move the title or the credits · Drag it up or down.
+
 #### A lyrics line and the chord names dragged up or down (2026-12-09)
 
 A chord name dragged up or down moves the song's row of chord names (`chords` in the label shifts, on the Player and

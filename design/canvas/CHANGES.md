@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · TITLEDRAG · Keyboard shortcuts › On the score gains Move the title or the credits (Drag it up or down), as Sibelius's page-aligned text · EditorLaptop, EditorDraftLaptop · **pending**
+
 ## Changes
 
 - 2026-12-10 · LINEEND · Keyboard shortcuts › On the score gains Move bars to the next line (Drag the line’s end left), as Sibelius's system end handle · EditorLaptop, EditorDraftLaptop · v1089

@@ -68,6 +68,9 @@ owner's, typos fixed.
   rest; the key signature's sharp on F; the heading as the song names its section ("Verse").
 - **The score stays under the eye (2026-11-17):** hiding or showing the keys leaves the caret's line where it was
   mid-score; only at the score's end, with no room to scroll, does the music settle down.
+- **The title block moves, as Sibelius's (2026-12-10, owner: "everything editable and draggable on the score"):** the
+  title and the credits each drag up or down on the page (Sibelius's page-aligned text moves vertically only); a click
+  still types in place.
 - **Use for new songs in Layout (2026-12-09, owner: "check whether you removed other features with such excuses";
   replaces the ruling of 2026-11-17 that left it out):** Layout's foot holds Use for new songs and Reset, as Dorico's
   Layout Options' Save as Default and Reset to Default: the song's layout becomes the one every new song starts from

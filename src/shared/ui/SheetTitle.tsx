@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { usePageText } from './page-text'
+import { TITLE_SHIFT } from './score/label-shifts'
+import { useHeadShift } from './use-head-shift'
 import { usePageHeading } from './use-page-heading'
 
 const PLACES = {
@@ -24,11 +26,12 @@ export function SheetTitle({
 }) {
   const heading = usePageHeading<HTMLHeadingElement>(title)
   const text = usePageText()
+  const shift = useHeadShift(TITLE_SHIFT)
   return (
     <h1
       {...heading}
       data-slot="sheet-title"
-      style={text}
+      style={{ ...text, ...shift }}
       className={cn(
         'font-(family-name:--page-text-font) leading-tight text-balance wrap-break-word outline-none',
         PLACES[place],

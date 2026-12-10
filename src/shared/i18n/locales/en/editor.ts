@@ -787,6 +787,7 @@ export const editor = {
     copyMark: 'Copy a mark to a note',
     lineEnd: 'Move bars to the next line',
     lineEndLeft: 'Drag the line’s end left',
+    titleBlock: 'Move the title or the credits',
   },
   shortcuts: {
     group: 'Score editor',

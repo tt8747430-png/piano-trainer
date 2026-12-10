@@ -799,6 +799,7 @@ export const editor: LocaleResources['editor'] = {
     copyMark: 'Скопировать знак на ноту',
     lineEnd: 'Перенести такты на следующую строку',
     lineEndLeft: 'Тянуть конец строки влево',
+    titleBlock: 'Сдвинуть заглавие или авторов',
   },
   shortcuts: {
     group: 'Редактор нот',

@@ -3,6 +3,8 @@ import { cn } from '@/shared/lib'
 import { usePageText } from './page-text'
 import { CREDITS_GAP, PAGE_HEAD_GAP, PHONE_HEAD_GAP, type SheetCreditLines } from './sheet-credits'
 import { InlineText } from './InlineText'
+import { CREDITS_SHIFT } from './score/label-shifts'
+import { useHeadShift } from './use-head-shift'
 import {
   printedPart,
   useCreditLinePartsOf,
@@ -49,10 +51,11 @@ export function SheetCredits({
   const all = useCreditLinePartsOf()(credits)
   const line = all.map(printedPart).join(' · ')
   const text = usePageText()
+  const shift = useHeadShift(CREDITS_SHIFT)
   return (
     <div
       data-slot="sheet-credits"
-      style={{ ...text, paddingTop: CREDITS_GAP }}
+      style={{ ...text, ...shift, paddingTop: CREDITS_GAP }}
       className={cn('flex flex-col gap-0.5', className)}
     >
       {subtitle ? (
@@ -88,8 +91,9 @@ export function PageCredits({
   const { words, music, arranger } = useCreditPartsOf()(credits)
   const { subtitle } = credits
   const text = usePageText()
+  const shift = useHeadShift(CREDITS_SHIFT)
   return (
-    <div data-slot="sheet-credits" style={text} className="flex flex-col">
+    <div data-slot="sheet-credits" style={{ ...text, ...shift }} className="flex flex-col">
       {subtitle ? (
         <p
           className="text-center font-(family-name:--page-text-font) text-lg leading-6 text-balance wrap-break-word"

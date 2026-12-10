@@ -34,7 +34,6 @@ import {
 } from '@/features/score-editor'
 import { midi, type CurveSide, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
 import {
-  LABEL_REACH,
   singleStaff,
   staffPlace,
   type LabelShifts,
@@ -51,6 +50,7 @@ import {
   type SheetMarks,
 } from '@/widgets/score-sheet'
 import { PageTextStyle, type TitlePlace } from '@/shared/ui'
+import { shiftedLayout } from '../model/shifted-layout'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useGestureList } from '../model/use-gesture-list'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
@@ -228,12 +228,7 @@ export function EditorSheet({
   const onLabelShift = useCallback(
     (key: string, x: number, y: number, joins: boolean) => {
       const layout = draft.layout ?? {}
-      const { [key]: _was, ...kept } = layout.labelShifts ?? {}
-      const x1 = Math.max(-LABEL_REACH, Math.min(LABEL_REACH, x))
-      const y1 = Math.max(-LABEL_REACH, Math.min(LABEL_REACH, y))
-      const shifts = x1 === 0 && y1 === 0 ? kept : { ...kept, [key]: { x: x1, y: y1 } }
-      const { labelShifts: _old, ...rest } = layout
-      const next = Object.keys(shifts).length > 0 ? { ...rest, labelShifts: shifts } : rest
+      const next = shiftedLayout(layout, key, x, y)
       if (!joins && JSON.stringify(next) === JSON.stringify(layout)) return false
       dispatch({ type: 'layout', layout: next, joins })
       return true

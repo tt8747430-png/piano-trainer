@@ -15,7 +15,13 @@ export { leftAt, xAtTick } from './layout'
 export { barLabels, type BarLabel, type LabelledBar } from './bar-labels'
 export { labelRow, labelScale } from './label-row'
 export { ChordPrintStyle } from './chord-print'
-export { LabelShiftsShown, NO_LABEL_SHIFTS } from './label-shifts'
+export {
+  CREDITS_SHIFT,
+  HEAD_STEP,
+  LabelShiftsShown,
+  NO_LABEL_SHIFTS,
+  TITLE_SHIFT,
+} from './label-shifts'
 export { NoteRangesShown } from './note-ranges'
 export { HiddenMarksShown } from './hidden-marks'
 export { NotationStyleShown } from './notation-style'

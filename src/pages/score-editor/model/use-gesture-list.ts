@@ -24,5 +24,6 @@ export function useGestureList(): void {
     { label: t('gestures.crossStaff'), shown: [t('gestures.ontoStaff')] },
     { label: t('gestures.copyMark'), shown: [alt, t('gestures.drag')] },
     { label: t('gestures.lineEnd'), shown: [t('gestures.lineEndLeft')] },
+    { label: t('gestures.titleBlock'), shown: [t('gestures.upOrDown')] },
   ])
 }
