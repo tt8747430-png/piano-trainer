@@ -25,7 +25,9 @@ describe('MidiSync', () => {
       </SettingsStoreProvider>,
     )
     expect(container).toBeEmptyDOMElement()
-    expect(midi.choices).toEqual([{ device: null }])
+    expect(midi.choices).toEqual([
+      { device: null, suspend: false, softest: 0, filterControllers: false },
+    ])
   })
 
   it('does nothing without Web MIDI', () => {

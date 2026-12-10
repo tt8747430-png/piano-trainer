@@ -34,9 +34,19 @@ const C = midi(60)
 describe('useMidiSync', () => {
   it('tells the port which keyboard to hear', () => {
     const { keyboard, settingsStore } = setUp()
-    expect(keyboard.choices.at(-1)).toEqual({ device: null })
+    expect(keyboard.choices.at(-1)).toEqual({
+      device: null,
+      suspend: false,
+      softest: 0,
+      filterControllers: false,
+    })
     act(() => setMidi(settingsStore, { device: 'Piano' }))
-    expect(keyboard.choices.at(-1)).toEqual({ device: 'Piano' })
+    expect(keyboard.choices.at(-1)).toEqual({
+      device: 'Piano',
+      suspend: false,
+      softest: 0,
+      filterControllers: false,
+    })
   })
 
   it('sounds no MIDI key until Sound the MIDI keyboard is on', () => {
