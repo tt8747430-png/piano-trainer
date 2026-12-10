@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { PAGE, PAGE_STRETCH } from '@/shared/lib'
+import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN } from '@/shared/lib'
 
 interface PageBlock {
   readonly key: string
@@ -30,7 +30,10 @@ export function SheetPage({
       className="relative flex w-max flex-col bg-card text-card-foreground shadow-lg shadow-foreground/10 ring-1 ring-hairline"
       style={
         across
-          ? { minWidth: PAGE.width, padding: PAGE.margin }
+          ? {
+              minWidth: PAGE.width,
+              padding: `${PANORAMA_MARGIN.top}px ${PANORAMA_MARGIN.side}px ${PANORAMA_MARGIN.bottom}px`,
+            }
           : { width: PAGE.width, minHeight: PAGE.height, padding: PAGE.margin }
       }
     >

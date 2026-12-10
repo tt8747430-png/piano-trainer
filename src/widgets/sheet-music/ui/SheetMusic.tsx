@@ -179,61 +179,59 @@ export function SheetMusic({
     <section aria-label={t('sheet.label')} className="h-full">
       {pedalMarks}
       <PageCanvas>
-        <div className="p-6">
-          <SheetPage
-            number={1}
-            label={t('sheet.page', { n: 1, of: 1 })}
-            filled={false}
-            across
-            gap={0}
-            blocks={[
-              {
-                key: 'across',
-                content: (
-                  <div ref={line} className="relative" style={{ paddingTop: rowAt(scale) }}>
-                    <MagicMargin line={line} />
-                    <ScoreView
-                      score={score}
-                      scale={scale}
-                      fingers={fingers}
-                      names={names}
-                      muted={muted}
-                      staves={staves}
-                      labels={labels}
-                      selected={selected}
-                      gap={gap}
-                      numbered
-                    >
-                      {(layout) => (
-                        <>
-                          <SheetOverlay
-                            layout={layout}
-                            labelSize={scale}
-                            performance={performance}
-                            headings={headings}
-                            positions={positions}
-                            chordNames={chordNames}
-                            tempos={tempos}
-                            current={current}
-                            clock={clock}
-                            loop={loop}
-                            washed={washed}
-                            playheadShown={playheadShown}
-                            onJump={onJump}
-                            onPick={onPick}
-                            onLoopChange={onLoopChange}
-                            onChoose={onChoose}
-                            verdicts={heads}
-                          />
-                        </>
-                      )}
-                    </ScoreView>
-                  </div>
-                ),
-              },
-            ]}
-          />
-        </div>
+        <SheetPage
+          number={1}
+          label={t('sheet.page', { n: 1, of: 1 })}
+          filled={false}
+          across
+          gap={0}
+          blocks={[
+            {
+              key: 'across',
+              content: (
+                <div ref={line} className="relative" style={{ paddingTop: rowAt(scale) }}>
+                  <MagicMargin line={line} />
+                  <ScoreView
+                    score={score}
+                    scale={scale}
+                    fingers={fingers}
+                    names={names}
+                    muted={muted}
+                    staves={staves}
+                    labels={labels}
+                    selected={selected}
+                    gap={gap}
+                    numbered
+                  >
+                    {(layout) => (
+                      <>
+                        <SheetOverlay
+                          layout={layout}
+                          labelSize={scale}
+                          performance={performance}
+                          headings={headings}
+                          positions={positions}
+                          chordNames={chordNames}
+                          tempos={tempos}
+                          current={current}
+                          clock={clock}
+                          loop={loop}
+                          washed={washed}
+                          playheadShown={playheadShown}
+                          onJump={onJump}
+                          onPick={onPick}
+                          onLoopChange={onLoopChange}
+                          onChoose={onChoose}
+                          verdicts={heads}
+                        />
+                      </>
+                    )}
+                  </ScoreView>
+                </div>
+              ),
+            },
+          ]}
+        />
       </PageCanvas>
     </section>
   )

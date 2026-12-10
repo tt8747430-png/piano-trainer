@@ -293,7 +293,7 @@ export function ScoreSheet({
   return (
     <LayerNames value={layerName}>
       <PageCanvas covered={covered}>
-        <section aria-label={t('sheet.label')} className="p-6">
+        <section aria-label={t('sheet.label')}>
           <SheetPage
             number={1}
             label={t('music:sheet.page', { n: 1, of: 1 })}

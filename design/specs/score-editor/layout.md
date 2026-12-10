@@ -259,7 +259,7 @@ The engraving imports `shared/lib/text-style` directly: the index pulls React in
     research `piano-data/research/sibelius/score-editing/LAYOUT_ON_SCORE.md` (Document View row) and
     `ui-flow/APP_FLOW.md` (staff spacing ×1.3, `PanoramicViewOptions`).
   - Built: Panorama is one white sheet on the page canvas (`PageCanvas`, its zoom, pan and fit), as long as the
-    song, its margins the page's; the line is not justified and its staves sit 1.3× further apart; every bar is
+    song, its margins the board's (32 over the first line, 40 at the sides and foot, `PANORAMA_MARGIN`; 2026-12-10, the page's 65 had left a phone 98 bare over the music), set 16 under the bar with no desk padding round it; the line is not justified and its staves sit 1.3× further apart; every bar is
     numbered (Verovio's `mnumInterval` 1; a pickup bar unnumbered); no title, credits, end text or foot; the canvas
     fits the line's height, not a page's width, and a sheet wider than the screen fits from its start.
   - The magic margin (`MagicMargin`): once the start scrolls off, each line pins a light-blue copy of its own start
