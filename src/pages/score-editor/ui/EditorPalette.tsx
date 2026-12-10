@@ -652,6 +652,7 @@ const POPOVERS = [
   { field: 'lyrics', sign: 'la', face: 'term' },
   { field: 'chord', sign: 'C⁷', face: 'serif' },
   { field: 'fingering', sign: '1', face: 'sans' },
+  { field: 'figures', sign: '⁶₄', face: 'serif' },
 ] as const satisfies readonly {
   field: SheetField['kind']
   sign: string
@@ -667,6 +668,7 @@ const POPOVER_NAME = {
   lyrics: 'lyrics.label',
   chord: 'scoreMenu.chord',
   fingering: 'fingering',
+  figures: 'words.figures',
 } as const
 
 const ZONE_KEY =
@@ -678,7 +680,7 @@ const FREE_COLUMNS_OF: Partial<Record<NotationCategory, FreeColumns>> = {
 
 export function NotationsZone() {
   const { t } = useTranslation('editor')
-  const { takes, view } = useScoreEditorContext()
+  const { takes, view, actions } = useScoreEditorContext()
   const [popovers, setPopovers] = useState(false)
   const settings = useSettingsStoreApi()
   const saved = useSettings(selectPaletteCategory)
@@ -774,6 +776,17 @@ export function NotationsZone() {
                 </button>
               )
             })}
+            <button
+              type="button"
+              aria-label={t('barline.rehearsalMark')}
+              title={t('barline.rehearsalMark')}
+              onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
+              className={ZONE_KEY}
+            >
+              <span aria-hidden className={FACE.sans}>
+                A
+              </span>
+            </button>
           </div>
         ) : (
           <div

@@ -150,6 +150,7 @@ export const editor = {
     rhythm: 'Rhythm',
     voices: 'Voices',
     transformations: 'Transformations',
+    position: 'Position',
   },
   copy: 'Copy',
   cut: 'Cut',

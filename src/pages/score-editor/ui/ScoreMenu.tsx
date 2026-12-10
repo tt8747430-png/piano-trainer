@@ -185,10 +185,15 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('shortcuts.tie'), act({ type: 'tie' }), toolKeys('tie')),
                   item(t('crossUp'), act({ type: 'cross', to: 'upper' })),
                   item(t('crossDown'), act({ type: 'cross', to: 'lower' })),
+                  item(t('cueSize'), act({ type: 'flag', flag: 'cue' })),
+                  item(t('laissezVibrer'), act({ type: 'flag', flag: 'laissezVibrer' })),
                 ])}
                 {sub(t('scoreMenu.accidentals'), [
                   item(t('respell'), act({ type: 'respell' }), toolKeys('respell')),
                   item(t('courtesy'), act({ type: 'courtesy' })),
+                  item(t('suppressCourtesy'), act({ type: 'flag', flag: 'uncautioned' })),
+                  item(t('accidentals.doubleSharp'), act({ type: 'accidental', accidental: 2 })),
+                  item(t('accidentals.doubleFlat'), act({ type: 'accidental', accidental: -2 })),
                   item(t('removeAccidentals'), act({ type: 'removeAccidentals' })),
                 ])}
                 {sub(t('scoreMenu.stemsBeams'), [
@@ -198,12 +203,15 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('beams.break'), act({ type: 'beam', beam: 'break' })),
                   item(t('beams.start'), act({ type: 'beam', beam: 'start' })),
                   item(t('beams.secondary'), act({ type: 'beam', beam: 'secondary' })),
+                  item(t('beams.featherAccel'), act({ type: 'flag', flag: 'featherAccel' })),
+                  item(t('beams.featherRit'), act({ type: 'flag', flag: 'featherRit' })),
                   item(t('beams.auto'), act({ type: 'beam', beam: null })),
                 ])}
                 {sub(t('scoreMenu.rhythm'), [
                   item(t('halve'), act({ type: 'scale', by: 0.5 })),
                   item(t('double'), act({ type: 'scale', by: 2 })),
                   item(t('regroup'), act({ type: 'regroup' })),
+                  item(t('forceDuration'), act({ type: 'flag', flag: 'forced' })),
                   item(t('extendToNext'), act({ type: 'meetNext', fit: 'extend' })),
                   item(t('shortenToNext'), act({ type: 'meetNext', fit: 'shorten' })),
                   item(t('rhythmSlashes'), act({ type: 'rhythmSlash' })),
@@ -233,6 +241,11 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               <DropdownMenuGroup>
                 {item(t('flip'), act({ type: 'flip' }), toolKeys('flip'))}
                 {item(t('hide'), act({ type: 'hide' }), toolKeys('hide'))}
+                {sub(t('scoreMenu.position'), [
+                  item(t('moveMark.up'), act({ type: 'nudge', by: 1 })),
+                  item(t('moveMark.down'), act({ type: 'nudge', by: -1 })),
+                  item(t('moveMark.reset'), act({ type: 'resetPosition' })),
+                ])}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem
