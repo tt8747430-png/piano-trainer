@@ -17,16 +17,13 @@ const PIECE = PIECES.find((piece) => piece.id === 'bz5') as ChartPiece
 const NAMES = { title: 'Still, my soul', headings: [], staffNames: [], piano: 'Piano' }
 
 describe('readSongFile', () => {
-  it('reads a MusicXML file, a MIDI file, whatever their names say', async () => {
+  it('reads a MusicXML file, and hands a MIDI file on to its import options, whatever their names say', async () => {
     const xml = await readSongFile(fileOf('song.txt', musicXmlOf(musicOf(PIECE), NAMES)))
     expect(xml).toMatchObject({ ok: true, song: { title: 'Still, my soul' } })
     const midi = standardMidiFile([
       { events: noteEvents([{ key: 60, on: 0, off: 1920, velocity: 80 }], 0), end: 1920 },
     ])
-    expect(await readSongFile(fileOf('tune.xml', midi))).toMatchObject({
-      ok: true,
-      song: { title: 'tune', music: { hands: { rh: 'C4/4' } } },
-    })
+    expect(await readSongFile(fileOf('tune.xml', midi))).toEqual({ ok: 'midi', bytes: midi })
   })
 
   it('says why a file is no song: too large, no score, broken', async () => {
