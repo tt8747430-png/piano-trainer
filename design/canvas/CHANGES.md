@@ -8,9 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · 60975cee4 · MOVEMENT · Bars gains New movement after Page break, as Dorico's flows · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · a3ce8fb25 · BOOKLET · Export gains 2-up (.pdf) and Booklet (.pdf) after Parts, as Dorico's page arrangements · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
+
+- 2026-12-10 · 60975cee4 · MOVEMENT · Bars gains New movement after Page break, as Dorico's flows · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1098
+- 2026-12-10 · a3ce8fb25 · BOOKLET · Export gains 2-up (.pdf) and Booklet (.pdf) after Parts, as Dorico's page arrangements · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1098
 
 - 2026-12-10 · 778cf78f1 · TESTSOUND · Audio › Volume's part cards gain Test sound (Play) before Solo, as Sibelius's Mixer · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1097
 
