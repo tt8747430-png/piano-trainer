@@ -45,6 +45,9 @@ const ENGRAVING = {
   tieEndpointThickness: 0.125 * HALF_SPACES,
   tieMidpointThickness: 0.25 * HALF_SPACES,
   tieMinLength: 1.5 * HALF_SPACES,
+  stemWidth: 0.12 * HALF_SPACES,
+  topMarginArtic: 0.5 * HALF_SPACES,
+  bottomMarginArtic: 0.5 * HALF_SPACES,
 } as const
 
 function pageOptions(page: PageSetup): Record<string, unknown> {

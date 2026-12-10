@@ -275,7 +275,9 @@ From `dorico/score-editing/ENGINE_ALGORITHMS.md` §1.1 and §6, recovered clean-
 doubling of its duration (Verovio `spacingNonLinear` 0.5) and a crotchet takes 4 staff spaces at the standard Note
 spacing (`spacingLinear` 0.41, measured: crotchet 3.91, quaver 2.86), the Note spacing field scaling it from half to
 one and a half times. Slurs are 0.083 spaces thick at the ends and 0.2 in the middle, ties 0.125 and 0.25, and a tie
-at least 1.5 spaces long (Verovio counts in half spaces). One set (`ENGRAVING` in `toolkit.ts`) for the page, the
+at least 1.5 spaces long (Verovio counts in half spaces). Stems are 0.12 spaces thick (§5) and articulations sit 0.5
+spaces from the notehead (§7). Dorico's dynamics 3 spaces below the staff are for a single staff; on a grand staff
+Verovio centres them between the staves, which is kept. One set (`ENGRAVING` in `toolkit.ts`) for the page, the
 editor and the Player. Next from the same plan: the last system's balancing (0.8, 0.7, 0.6) and vertical
 justification only on a page at least 60% full, as our own pass around Verovio.
 
