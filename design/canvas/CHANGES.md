@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · DORXFORM · The right-click menu's Transformations submenu (Step Up, Step Down, Invert, Retrograde, Rotate Left, Rotate Right, Explode, Implode); Voices and Fingering and Position in their own group; the menu kept on the screen · EditorLaptop, Editor · **pending**
+
 ## Changes
 
 - 2026-12-10 · 38021626f · DORZOOM · The status bar's percent opens Dorico's zoom menu: 50 to 200% and Fit width · EditorLaptop · v1139

@@ -21,10 +21,10 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Now
 
-- Loop: running
+- Loop: stopped (owner, 2026-12-10: "stop i want you to continue loccaly on my computer now")
 - Area: `score-editor`
-- Item: the score-editor area, both sizes: the next gap against Dorico's research
-- Reached: v1139 published (zoom menu); the editor walked at 402, 744, 852 side, 1024, 1710, both themes
+- Item: [rotate] Dorico's rotate direction (`DIALOGS_AND_SCREENS.md` §30, steps and direction)
+- Reached: the board done (CTXSUBS Transformations with Rotate Left · Rotate Right, menu height 830; ledger DORXFORM pending, unpublished); next the app: `rotateNotes(draft, layer, where, by: 1 | -1)` in `src/features/score-editor/model/notes.ts`, the `rotate` action carrying `by`, two items in `ScoreMenu.tsx`'s Transformations (en and ru), the browser at 402 and 1710; then the spec line and publish DORXFORM
 
 ## The owner's asks, verbatim (open)
 
@@ -37,6 +37,8 @@ after every compaction, so the plan is read from the file, never from a summary.
   board; first, before the app port)
 
 ## Queue (open)
+
+- [ ] [rotate] Rotate Left · Rotate Right in the right-click menu's Transformations: board done, app next (see Now).
 
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
