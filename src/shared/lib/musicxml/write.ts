@@ -290,10 +290,17 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
 const escapeText = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
-const BRACKET_XML: Readonly<Record<BracketLine, string>> = {
-  bracket: 'solid',
-  'bracket-dashed': 'dashed',
-  'bracket-dotted': 'dotted',
+const BRACKET_XML: Readonly<
+  Record<BracketLine, { readonly type: string; readonly start: string; readonly stop: string }>
+> = {
+  bracket: { type: 'solid', start: 'down', stop: 'down' },
+  'bracket-dashed': { type: 'dashed', start: 'down', stop: 'down' },
+  'bracket-dotted': { type: 'dotted', start: 'down', stop: 'down' },
+  line: { type: 'solid', start: 'none', stop: 'none' },
+  'line-dashed': { type: 'dashed', start: 'none', stop: 'none' },
+  'line-arrow': { type: 'solid', start: 'none', stop: 'arrow' },
+  'line-dashed-arrow': { type: 'dashed', start: 'none', stop: 'arrow' },
+  'line-wavy': { type: 'wavy', start: 'none', stop: 'none' },
 }
 
 interface Open {
@@ -563,7 +570,7 @@ class PartWriter {
         out.push(
           direction(
             undefined,
-            tag('bracket', { type: 'stop', number: 1, 'line-end': 'down' }),
+            tag('bracket', { type: 'stop', number: 1, 'line-end': BRACKET_XML[open.bracket].stop }),
             staffXml(number),
           ),
         )
@@ -792,7 +799,7 @@ class PartWriter {
       out.push(
         direction(
           undefined,
-          tag('bracket', { type: 'stop', number: 1, 'line-end': 'down' }),
+          tag('bracket', { type: 'stop', number: 1, 'line-end': BRACKET_XML[open.bracket].stop }),
           staffXml(number),
         ),
       )
@@ -805,8 +812,8 @@ class PartWriter {
           tag('bracket', {
             type: 'start',
             number: 1,
-            'line-end': 'down',
-            'line-type': BRACKET_XML[marks.bracket],
+            'line-end': BRACKET_XML[marks.bracket].start,
+            'line-type': BRACKET_XML[marks.bracket].type,
           }),
           staffXml(number),
         ),

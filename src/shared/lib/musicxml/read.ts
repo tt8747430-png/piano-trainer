@@ -441,6 +441,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     let transpose = byName && !concert.has(p) ? byName.chromatic : 0
     const octave = new Map<number, OctaveLine>()
     const bracket = new Map<number, BracketLine>()
+    const bracketRun = new Map<number, Building[]>()
     const graces = new Map<string, GraceNote[]>()
     const verses = new Map<string, number>()
     const last = new Map<string, Building>()
@@ -541,7 +542,22 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               mark: (marks) => pending.push({ staff, tick, marks }),
               pedal: (kind) => pedal.push({ tick, kind }),
               octave: (line) => (line ? octave.set(staff, line) : octave.delete(staff)),
-              bracket: (line) => (line ? bracket.set(staff, line) : bracket.delete(staff)),
+              bracket: (line, arrow) => {
+                if (line) {
+                  bracket.set(staff, line)
+                  bracketRun.set(staff, [])
+                  return
+                }
+                if (arrow)
+                  for (const held of bracketRun.get(staff) ?? [])
+                    held.marks = {
+                      ...held.marks,
+                      bracket:
+                        held.marks.bracket === 'line-dashed' ? 'line-dashed-arrow' : 'line-arrow',
+                    }
+                bracket.delete(staff)
+                bracketRun.delete(staff)
+              },
               bar: (marks) => Object.assign(bar, marks),
               rehearsal: (text) => {
                 if (p !== 0) return
@@ -639,6 +655,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             }
             if (!read.chord) last.set(voice, building)
             notes.push(building)
+            if (building.marks.bracket) bracketRun.get(staff)?.push(building)
             if (read.leftOut) leave('marks', read.leftOut)
             break
           }
@@ -795,11 +812,20 @@ function readBarline(
   if (childOf(barline, 'coda')) bar.coda = true
 }
 
+function bracketOf(form: string | undefined, end: string | undefined): BracketLine {
+  if (end === 'up' || end === 'down' || end === 'both')
+    return form === 'dashed' ? 'bracket-dashed' : form === 'dotted' ? 'bracket-dotted' : 'bracket'
+  if (form === 'wavy') return 'line-wavy'
+  const dashed = form === 'dashed' || form === 'dotted'
+  if (end === 'arrow') return dashed ? 'line-dashed-arrow' : 'line-arrow'
+  return dashed ? 'line-dashed' : 'line'
+}
+
 interface DirectionReader {
   readonly mark: (marks: NoteMarks) => void
   readonly pedal: (kind: Pedal) => void
   readonly octave: (line: OctaveLine | undefined) => void
-  readonly bracket: (line: BracketLine | undefined) => void
+  readonly bracket: (line: BracketLine | undefined, arrow: boolean) => void
   readonly bar: (marks: BarMarks) => void
   readonly rehearsal: (text: string) => void
   readonly tempo: (tempo: { tempo: number; unit?: TempoUnit }) => void
@@ -856,15 +882,9 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
         case 'bracket': {
           const kind = child.attrs.type
           const form = child.attrs['line-type']
-          if (kind === 'stop') read.bracket(undefined)
-          else if (kind === 'start')
-            read.bracket(
-              form === 'dashed'
-                ? 'bracket-dashed'
-                : form === 'dotted'
-                  ? 'bracket-dotted'
-                  : 'bracket',
-            )
+          const end = child.attrs['line-end']
+          if (kind === 'stop') read.bracket(undefined, end === 'arrow')
+          else if (kind === 'start') read.bracket(bracketOf(form, end), false)
           break
         }
         case 'pedal': {

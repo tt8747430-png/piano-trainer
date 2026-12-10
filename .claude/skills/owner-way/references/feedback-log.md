@@ -226,6 +226,10 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Lines (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Line, Dashed line, Line with
+  arrow, Dashed line with arrow and Wavy line after the brackets, as Dorico's Lines panel; the app redraws Verovio's
+  bracket as each.
+
 - **Brackets (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Bracket, Dashed bracket and
   Dotted bracket after Slur, as Dorico's hooked lines; dragged, stretched and deleted as an octave line.
 

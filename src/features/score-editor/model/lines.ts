@@ -1,4 +1,4 @@
-import type { NoteMarks, Tick } from '@/shared/lib/music'
+import { BRACKET_LINES, type BracketLine, type NoteMarks, type Tick } from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import { selectionSpan } from './caret-moves'
 import { backFrom, notesOf, withNotes } from './notes'
@@ -18,6 +18,11 @@ export const LINES = [
   'bracket',
   'bracket-dashed',
   'bracket-dotted',
+  'line',
+  'line-dashed',
+  'line-arrow',
+  'line-dashed-arrow',
+  'line-wavy',
   'gliss',
 ] as const
 export type Line = (typeof LINES)[number]
@@ -25,10 +30,8 @@ export type Line = (typeof LINES)[number]
 const OCTAVES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 type OctaveLineChoice = (typeof OCTAVES)[number]
 const isOctave = (line: Line): line is OctaveLineChoice => OCTAVES.some((octave) => octave === line)
-const BRACKETS = ['bracket', 'bracket-dashed', 'bracket-dotted'] as const
-type BracketChoice = (typeof BRACKETS)[number]
-const isBracket = (line: Line): line is BracketChoice =>
-  BRACKETS.some((bracket) => bracket === line)
+const isBracket = (line: Line): line is BracketLine =>
+  BRACKET_LINES.some((bracket) => bracket === line)
 
 type Writable = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
 
@@ -64,6 +67,11 @@ function drawn(notes: readonly DraftNote[], first: Tick, last: Tick, line: Line)
     case 'bracket':
     case 'bracket-dashed':
     case 'bracket-dotted':
+    case 'line':
+    case 'line-dashed':
+    case 'line-arrow':
+    case 'line-dashed-arrow':
+    case 'line-wavy':
       return notes
         .filter((n) => n.startTick >= first && n.startTick <= last)
         .every((n) => n.marks?.bracket === line)
@@ -143,6 +151,7 @@ export const GROWING_LINES: readonly Line[] = [
   '15mb',
   '22ma',
   '22mb',
+  ...BRACKET_LINES,
 ]
 
 export function growFrom(state: EditorState): Tick | null {

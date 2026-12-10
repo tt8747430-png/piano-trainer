@@ -13,6 +13,7 @@ import { engrave } from './engine'
 import type { PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
 import { drawJazzMarks } from './svg-jazz'
+import { restyleLines } from './svg-lines'
 import { centreFourBarRepeats } from './svg-bar-repeats'
 import { markHidden } from '../hidden-marks'
 
@@ -68,6 +69,7 @@ export async function drawScore(
     if (!element) throw new Error('Verovio drew no score')
     drawJazzMarks(element, score)
     centreFourBarRepeats(element)
+    restyleLines(element)
     placeBarMarks(element, score.measures)
     const systems = element.querySelectorAll('g.system').length
     return { sheet, element, systems, layout: layoutOf(element, score.measures, options.staves) }
@@ -150,6 +152,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) 
     }
   drawJazzMarks(element, score)
   centreFourBarRepeats(element)
+  restyleLines(element)
   placeBarMarks(element, score.measures)
   markPitchClasses(element, score)
   if (page.measureNumbers === 'none')

@@ -8,7 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · BRACKETS · Articulations gains Bracket, Dashed bracket and Dotted bracket after Slur, as Dorico's hooked lines · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · LINES · Articulations gains Line, Dashed line, Line with arrow, Dashed line with arrow and Wavy line after the brackets, as Dorico's Lines panel · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 3458640eb · BRACKETS · Articulations gains Bracket, Dashed bracket and Dotted bracket after Slur, as Dorico's hooked lines · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 89a58e983 · TRIPLE · Pitch gains Triple flat and Triple sharp after Double sharp, as Dorico's and MuseScore's accidentals · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 1e008375d · OCTAVES · Pitch gains Quindicesima alta and bassa (15ma, 15mb, as the app already had) and Ventiduesima alta and bassa (22ma, 22mb) after the ottavas, as Sibelius's, Dorico's and MuseScore's octave lines · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 

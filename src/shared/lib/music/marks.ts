@@ -81,7 +81,16 @@ export type Dynamic = (typeof DYNAMICS)[number]
 
 export const OCTAVE_LINES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 export type OctaveLine = (typeof OCTAVE_LINES)[number]
-export const BRACKET_LINES = ['bracket', 'bracket-dashed', 'bracket-dotted'] as const
+export const BRACKET_LINES = [
+  'bracket',
+  'bracket-dashed',
+  'bracket-dotted',
+  'line',
+  'line-dashed',
+  'line-arrow',
+  'line-dashed-arrow',
+  'line-wavy',
+] as const
 export type BracketLine = (typeof BRACKET_LINES)[number]
 
 export const HAIRPINS = ['cresc', 'dim', 'end'] as const

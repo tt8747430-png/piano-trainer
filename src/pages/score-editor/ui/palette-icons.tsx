@@ -129,6 +129,33 @@ const LINE_ICONS = {
       <path d="M3 13 V7 H21 V13" strokeWidth="1.8" strokeDasharray="0.1 3" strokeLinecap="round" />
     </Icon>
   ),
+  line: (
+    <Icon>
+      <path d="M3 12 H21" strokeWidth="1.8" />
+    </Icon>
+  ),
+  'line-dashed': (
+    <Icon>
+      <path d="M3 12 H21" strokeWidth="1.8" strokeDasharray="3 2" />
+    </Icon>
+  ),
+  'line-arrow': (
+    <Icon>
+      <path d="M3 12 H16" strokeWidth="1.8" />
+      <path d="M21 12 L15 9 V15 Z" fill="currentColor" stroke="none" />
+    </Icon>
+  ),
+  'line-dashed-arrow': (
+    <Icon>
+      <path d="M3 12 H16" strokeWidth="1.8" strokeDasharray="3 2" />
+      <path d="M21 12 L15 9 V15 Z" fill="currentColor" stroke="none" />
+    </Icon>
+  ),
+  'line-wavy': (
+    <Icon>
+      <path d="M3 12 Q5 9 7 12 T11 12 T15 12 T19 12 T21 12" strokeWidth="1.8" />
+    </Icon>
+  ),
   gliss: (
     <Icon>
       <ellipse cx="4.5" cy="18" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />
