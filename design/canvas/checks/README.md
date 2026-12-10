@@ -57,3 +57,9 @@ text both show; it prints only what differs (BOARD ONLY, APP ONLY, DIFF pos/font
 of a port; shoot only what it flags.
 
 `python3 checks/shadow.py` lists every kit name (`kit.py`, `calm_kit.py`) that a later generator assigns again and exits 1 if there is one. All generators run in one namespace, so such a copy silently replaces the kit's for every board built after it (r42's 20 chevron drew the kit's 16 one everywhere; r47's 20 Undo stood in the Chord player's band beside the editor's 22). A generator's own glyph takes a name of its own (`UNDO47`, `COURSEI`); the check runs with the build, before `regress.py`.
+
+## The editor in the app
+
+`node design/canvas/checks/editor.mjs [routes…]` (dev server on 5191; `SIZES=1710x984,402x874`, `SHOTS=<dir>`)
+opens each route at each size and prints whether the page scrolls, the scrollbars and the panel's mode and box: one
+check in place of a scratch script per item.

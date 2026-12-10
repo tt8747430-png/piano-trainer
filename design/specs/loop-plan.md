@@ -86,7 +86,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 
 ## Queue
 
-- [ ] (first) Speed: one reusable editor check script (`checks/editor.mjs`: modes, sizes, scroll and ring checks) instead of a scratch script per item; bug fixes with no look change go straight to the app, the canvas only for what changes the look.
+- [x] (first) Speed: one reusable editor check script (`checks/editor.mjs`: modes, sizes, scroll and ring checks) instead of a scratch script per item; bug fixes with no look change go straight to the app, the canvas only for what changes the look.
 - [x] (2026-12-10) Chords typed in the chord's own box: a double click turns the printed chord into its
       text, typed in place in the score's face and size, the box growing with the text; no field card; the suggested
       chords and the wizard refactored into a quiet strip under it.
