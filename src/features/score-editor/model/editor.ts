@@ -28,6 +28,7 @@ import {
 } from './form-edits'
 import { lineEndMoved, setBarLengths } from './bars'
 import { fillSlashes } from './slashes'
+import { realizeChords } from './realize'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice } from './voices'
@@ -839,6 +840,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, fillSlashes(draft, layer, chosenBars(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'realize':
+      return layer === 'chords'
+        ? state
+        : commit(state, realizeChords(draft, layer, chosenBars(state)), {
             struck: null,
             selection: state.selection,
           })

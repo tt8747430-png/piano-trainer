@@ -155,3 +155,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Delete empty bars at end (MuseScore Remove empty trailing measures).
 - [x] Bar length (MuseScore Actual duration); the score pans to a Tab's focus.
 - [x] Boxed text (Sibelius Boxed text, MuseScore text frame).
+- [x] Realize chord symbols (MuseScore Tools).

@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react'
 import {
   barLength,
   canFillSlashes,
+  canRealizeChords,
   chosenBars,
   emptyTrailingBars,
   REPEAT_BAR_CHOICES,
@@ -29,6 +30,7 @@ export function BarKeys() {
   const { actions } = useScoreEditorContext()
   const broken = useEditorState((state) => startsLine(state.draft, chosenBars(state).from))
   const slashable = useEditorState(canFillSlashes)
+  const realizable = useEditorState(canRealizeChords)
   const trailing = useEditorState((state) => emptyTrailingBars(state.draft) !== null)
   const barKey = (edit: BarKeyEdit) => (
     <PaletteKey
@@ -152,6 +154,26 @@ export function BarKeys() {
             opacity=".45"
           />
           <path d="M3 15.5l4-6h2l-4 6zM10 15.5l4-6h2l-4 6zM17 15.5l4-6h1.2l-3.4 6z" />
+        </svg>
+      </PaletteKey>
+      <PaletteKey
+        label={t('realizeChords')}
+        disabled={!realizable}
+        reason={t('reason.noChordSymbols')}
+        onClick={() => actions.dispatch({ type: 'realize' })}
+      >
+        <svg aria-hidden viewBox="0 0 24 24" className="size-6">
+          <path
+            fill="currentColor"
+            d="M7 19.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9ZM7 14.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9ZM7 9.6c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9Z"
+          />
+          <path
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            d="M13 18.5V3M18 4.5a2.6 2.6 0 1 0 0 4"
+          />
         </svg>
       </PaletteKey>
     </>

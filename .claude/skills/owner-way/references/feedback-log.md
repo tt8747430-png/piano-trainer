@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Realize chord symbols (the loop, 2026-12-10, MuseScore's Tools):** Bars' key after Fill with slashes writes the
+  chosen bars' chord symbols as close chords on the staff at the caret, each held to the next symbol.
 - **Boxed text (the loop, 2026-12-10, Sibelius's Boxed text, MuseScore's frame):** a toggle after Text that frames
   the chosen note's text; MusicXML's rectangle enclosure both ways.
 - **Bar length (the loop, 2026-12-10, MuseScore's Actual duration):** Bars' key with a units stepper; and the

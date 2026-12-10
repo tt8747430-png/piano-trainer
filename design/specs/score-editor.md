@@ -1232,6 +1232,15 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Realize chord symbols (built 2026-12-10)
+
+MuseScore's Tools › Realize chord symbols: Bars' key after Fill with slashes writes each chord symbol of the chosen
+bars as a close, root-position chord on the staff at the caret, held until the next symbol; a slash chord's bass
+stands under it. The chord sits just above the staff's lowest line (C4 E4 G4 on a treble staff, C3 E3 G3 on a bass
+staff); the staff's voice-1 notes in those bars give way, voice 2 stays; one Undo. Greyed, "Choose bars with chord
+symbols, on a staff.", while the chosen bars hold no symbol or the chord row is chosen. `realize.ts`
+(`realizeChords`, `canRealizeChords`), action `realize`, `BarKeys`.
+
 #### Chord targets grow both ways (built 2026-12-10)
 
 A chord symbol's target grew only rightward from the symbol, so one crowded on its right stayed narrow though its left
