@@ -301,6 +301,18 @@ export function EditorSheet({
     (to: 'upper' | 'lower', joins: boolean) => dispatch({ type: 'cross', to, joins }),
     [dispatch],
   )
+  const onLineEnd = useCallback(
+    (move: 'push' | 'pull', tick: Tick, end: Tick) => {
+      const { draft: now } = store.getState()
+      dispatch({
+        type: 'lineEnd',
+        move,
+        from: barAt(now, tick).index,
+        next: barAt(now, end).index,
+      })
+    },
+    [dispatch, store],
+  )
   const onTupletSide = useCallback(
     (to: NoteLayer, at: Tick, side: CurveSide) => {
       dispatch({ type: 'place', tick: at, layer: to, extend: false })
@@ -411,6 +423,7 @@ export function EditorSheet({
                     onStemLength={onStemLength}
                     onTupletSide={onTupletSide}
                     onCross={onCross}
+                    onLineEnd={onLineEnd}
                     onWedge={onWedge}
                     field={view.field}
                     fieldAnchor={onAnchor}

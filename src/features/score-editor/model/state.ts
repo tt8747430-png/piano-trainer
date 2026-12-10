@@ -262,6 +262,12 @@ export type EditorAction =
       readonly overdub?: boolean
     }
   | { readonly type: 'bars'; readonly edit: BarEdit }
+  | {
+      readonly type: 'lineEnd'
+      readonly move: 'push' | 'pull'
+      readonly from: number
+      readonly next: number
+    }
   | { readonly type: 'barCount'; readonly count: number }
   | { readonly type: 'clip'; readonly edit: ClipEdit }
   | { readonly type: 'barMarks'; readonly choice: BarMarkChoice }

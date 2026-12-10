@@ -797,6 +797,8 @@ export const editor: LocaleResources['editor'] = {
     crossStaff: 'Перенести ноту на другой нотоносец',
     ontoStaff: 'Протянуть её на тот нотоносец',
     copyMark: 'Скопировать знак на ноту',
+    lineEnd: 'Перенести такты на следующую строку',
+    lineEndLeft: 'Тянуть конец строки влево',
   },
   shortcuts: {
     group: 'Редактор нот',
@@ -912,6 +914,8 @@ export const editor: LocaleResources['editor'] = {
     markEnd: '{{mark}}: конец',
     markArch: '{{mark}}: изгиб — тяните, чтобы углубить или сгладить',
     endingEnd: 'Перетащите, чтобы удлинить или укоротить вольту',
+    lineEnd:
+      'Конец строки: тяните влево, чтобы перенести такты на следующую строку, вправо — чтобы вернуть',
     mark: {
       syllable: 'Слог',
       rest: 'Пауза',

@@ -20,6 +20,7 @@ import {
   chordSet,
   chosenBars,
 } from './form-edits'
+import { lineEndMoved } from './bars'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice } from './voices'
@@ -911,6 +912,10 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       )
     case 'bars':
       return barsEdited(state, action.edit)
+    case 'lineEnd': {
+      const moved = lineEndMoved(draft, action.move, action.from, action.next)
+      return moved === draft ? state : commit(state, moved, { selection: null })
+    }
     case 'barCount':
       return barsCounted(state, action.count)
     case 'clip':

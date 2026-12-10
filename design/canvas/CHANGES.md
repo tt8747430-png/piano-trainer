@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · LINEEND · Keyboard shortcuts › On the score gains Move bars to the next line (Drag the line’s end left), as Sibelius's system end handle · EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-10 · ALTCOPY · Keyboard shortcuts › On the score gains Copy a mark to a note (⌥ Drag), as Sibelius's ⌥-click and MuseScore's ⌃⇧-drag · EditorLaptop, EditorDraftLaptop · **pending**
 
 - 2026-12-10 · CROSSDRAG · Keyboard shortcuts › On the score gains Cross a note to the other staff (Drag it onto that staff), as Dorico's cross-staff notes · EditorLaptop, EditorDraftLaptop · **pending**

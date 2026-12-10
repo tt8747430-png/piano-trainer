@@ -81,6 +81,7 @@ const SHADOW_REACH = 6
 const BAR_MARK_REACH = 6
 const BARLINE_REACH = 10
 const ENDING_GRIP = 20
+const LINE_END = 16
 
 type PrintedBarline = 'repeatStart' | 'repeatEnd' | Exclude<Barline, 'repeat'>
 const SHADOW_WIDTH = 1.3
@@ -137,6 +138,7 @@ export function LineOverlay({
   onArc,
   onSwap,
   onCross,
+  onLineEnd,
   onStem,
   onStemLength,
   onTupletSide,
@@ -653,6 +655,51 @@ export function LineOverlay({
           }}
           {...grip}
         />
+      ) : null}
+      {onLineEnd && stacked.length > 0 ? (
+        <span
+          role="presentation"
+          title={t('printed.lineEnd')}
+          aria-label={t('printed.lineEnd')}
+          data-slot="line-end"
+          className="group absolute z-30 grid cursor-ew-resize touch-none place-items-center"
+          style={{
+            left: layout.width - LINE_END / 2,
+            top: (stacked[0]?.top ?? 0) - spaceOf(layout),
+            width: LINE_END,
+            height: (stacked.at(-1)?.bottom ?? 0) - (stacked[0]?.top ?? 0) + 2 * spaceOf(layout),
+          }}
+          onPointerDown={(event) => {
+            if (event.button !== 0) return
+            event.stopPropagation()
+            const x = event.clientX
+            const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
+            followPointer(
+              () => undefined,
+              (ended) => {
+                const dx = (ended.clientX - x) / zoom
+                if (dx > LINE_END) {
+                  onLineEnd('pull', end, end)
+                  return
+                }
+                let room = -dx
+                let moved = 0
+                for (const measure of layout.measures.toReversed()) {
+                  if (room < measure.width / 2 || moved >= line.bars.length - 1) break
+                  room -= measure.width
+                  moved += 1
+                }
+                const first = line.bars[line.bars.length - moved]
+                if (moved > 0 && first) onLineEnd('push', first.start, end)
+              },
+            )
+          }}
+        >
+          <span
+            aria-hidden
+            className="h-8 w-1 rounded-pill opacity-0 transition-opacity group-hover:opacity-100 bg-ring"
+          />
+        </span>
       ) : null}
       {onSpace
         ? gaps.map((top) => (

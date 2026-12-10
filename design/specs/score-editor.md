@@ -434,6 +434,16 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### A line's end dragged (2026-12-10)
+
+From the gesture audit (Sibelius Y2, the system's right-end handle: "Pulled left, it … moves bars to the next system"):
+every line has a 16-wide grip over its final barline, the staves' height, a 4 bar in the selection's ink on hover,
+titled "Line end: drag left to move bars to the next line, right to bring them back". Released more than half a bar to
+the left, the bars passed go to the next line, which they join (its own break lifted where it was a break, not a
+section's start); released more than 16 to the right, the next line's break is lifted and its bars come back
+(`lineEnd`, push or pull, one Undo). Keyboard shortcuts › On the score lists Move bars to the next line · Drag the
+line's end left.
+
 #### A mark ⌥-dragged is copied (2026-12-10)
 
 From the gesture audit (Sibelius's ⌥-click copy, MuseScore's ⌃⇧-drag): any mark on a note but the pedal, dragged with

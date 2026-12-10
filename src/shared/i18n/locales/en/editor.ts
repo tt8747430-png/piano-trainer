@@ -785,6 +785,8 @@ export const editor = {
     crossStaff: 'Cross a note to the other staff',
     ontoStaff: 'Drag it onto that staff',
     copyMark: 'Copy a mark to a note',
+    lineEnd: 'Move bars to the next line',
+    lineEndLeft: 'Drag the line’s end left',
   },
   shortcuts: {
     group: 'Score editor',
@@ -899,6 +901,7 @@ export const editor = {
     markEnd: '{{mark}} end',
     markArch: '{{mark}} arch: drag to deepen or flatten',
     endingEnd: 'Drag to lengthen or shorten the ending',
+    lineEnd: 'Line end: drag left to move bars to the next line, right to bring them back',
     mark: {
       syllable: 'Syllable',
       rest: 'Rest',

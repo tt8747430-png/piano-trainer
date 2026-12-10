@@ -197,6 +197,18 @@ export function startsLine(draft: Draft, index: number): boolean {
   return index > 0 && slotsOf(draft)[index]?.newLine === true
 }
 
+export function lineEndMoved(
+  draft: Draft,
+  move: 'push' | 'pull',
+  from: number,
+  next: number,
+): Draft {
+  if (move === 'pull') return startsLine(draft, next) ? toggleLine(draft, next) : draft
+  if (startsLine(draft, from)) return draft
+  const broken = toggleLine(draft, from)
+  return startsLine(broken, next) ? toggleLine(broken, next) : broken
+}
+
 export function toggleLine(draft: Draft, index: number): Draft {
   const slots = slotsOf(draft)
   const slot = slots[index]
