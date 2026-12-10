@@ -226,6 +226,9 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Pan per part (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** each staff's card in
+  Audio › Volume has Pan under its level, L 100 to R 100 in tens, C in the middle, as every editor's mixer.
+
 - **Tuning in Audio (2026-12-09, owner: "check whether you removed other features with such excuses"):** Audio's
   Tuning after Room, Concert pitch A = 440 Hz on a stepper (415–466), as Flat's, MuseScore's and Sibelius's master
   tuning, for playing along with a piano or a recording that is not at 440; app-wide, the drums untouched.

@@ -44,7 +44,7 @@ export function createFakeAudio(): FakeAudio {
     prime() {
       primes++
     },
-    play(sounds, at, gain) {
+    play(sounds, at, gain, _pan) {
       const start = at ?? clock + PLAY_DELAY
       played.push(gain ? { sounds, at: start, gain } : { sounds, at: start })
       return keys.add(sounds, start)

@@ -13,10 +13,19 @@ import {
   type TrackId,
   type TrackSound,
 } from '@/features/practice'
-import { setSound, setStaffVolume } from '@/features/set-preference'
+import { setSound, setStaffPan, setStaffVolume } from '@/features/set-preference'
 import { ROOMS } from '@/shared/api/audio'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
-import { PageSection, PanelFold, Segmented, SoloIcon, Stepper, VolumeSlider } from '@/shared/ui'
+import {
+  PageSection,
+  PanelFold,
+  PanSlider,
+  Segmented,
+  SoloIcon,
+  Stepper,
+  VolumeSlider,
+} from '@/shared/ui'
+import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import type { ScoreTrack } from '@/widgets/practice-player'
 import { PartGlyph, PartToggle } from './PartControls'
 
@@ -162,9 +171,24 @@ export function AudioPanel({
               value={level(track.id)}
               onChange={(percent) => setLevel(track.id, percent)}
             />
+            {isStaffId(track.id) ? <StaffPan staff={track.id} part={track.label} /> : null}
           </div>
         ))}
       </AudioSection>
     </div>
+  )
+}
+
+function StaffPan({ staff, part }: { staff: StaffId; part: string }) {
+  const { t } = useTranslation('player')
+  const settings = useSettingsStoreApi()
+  const pan = useSettings((state) => selectSound(state).pans[staff] ?? 0)
+  return (
+    <PanSlider
+      label={t('audio.pan', { part })}
+      setting="sound.pans"
+      value={pan}
+      onChange={(next) => setStaffPan(settings, staff, next)}
+    />
   )
 }

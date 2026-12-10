@@ -38,6 +38,7 @@ import {
   DEFAULT_PLAYBACK,
   DEFAULT_SOUND,
   TUNING,
+  PAN,
   DEFAULT_TRAINER,
   DEFAULT_PROGRESSIONS,
   DEFAULT_CHORD_PLAYER,
@@ -169,14 +170,23 @@ const isNoteNaming = isOneOf(NOTE_NAMINGS)
 
 const isVolume = (value: unknown): value is number => isCount(value) && value <= 100
 
+const isPan = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= PAN.min && value <= PAN.max
+
 function soundSettings(value: unknown): SoundSettings {
   const saved = savedObject<SoundSettings>(value)
   const staves = savedObject<Record<string, unknown>>(saved.staves)
+  const pans = savedObject<Record<string, unknown>>(saved.pans)
   return {
     master: isVolume(saved.master) ? saved.master : DEFAULT_SOUND.master,
     staves: Object.fromEntries(
       Object.entries(staves).filter(
         (entry): entry is [string, number] => isStaffId(entry[0]) && isVolume(entry[1]),
+      ),
+    ),
+    pans: Object.fromEntries(
+      Object.entries(pans).filter(
+        (entry): entry is [string, number] => isStaffId(entry[0]) && isPan(entry[1]),
       ),
     ),
     recording: isVolume(saved.recording) ? saved.recording : DEFAULT_SOUND.recording,

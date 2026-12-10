@@ -357,6 +357,7 @@ export const player = {
     halfMute: 'Half mute {{part}}',
     unmute: 'Unmute {{part}}',
     level: '{{part}} volume',
+    pan: '{{part}} pan',
   },
   rail: {
     notation: 'Notation',

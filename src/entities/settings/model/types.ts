@@ -41,6 +41,7 @@ export type PracticeToggles = Readonly<Record<PracticeToggle, boolean>>
 export interface SoundSettings {
   readonly master: number
   readonly staves: Readonly<Partial<Record<StaffId, number>>>
+  readonly pans: Readonly<Partial<Record<StaffId, number>>>
   readonly recording: number
   readonly click: number
   readonly room: Room
@@ -48,6 +49,8 @@ export interface SoundSettings {
 }
 
 export const TUNING = { min: 415, max: 466, standard: 440 } as const
+
+export const PAN = { min: -100, max: 100, step: 10 } as const
 
 export const OTHER_HAND_LOOKS = ['show', 'dim'] as const
 export type OtherHandLook = (typeof OTHER_HAND_LOOKS)[number]
@@ -305,6 +308,7 @@ export const DEFAULT_PRACTICE: PracticeToggles = {
 export const DEFAULT_SOUND: SoundSettings = {
   master: 100,
   staves: {},
+  pans: {},
   recording: 100,
   click: 100,
   room: 'off',

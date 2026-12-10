@@ -1134,6 +1134,17 @@ Dynamic, Text, Rehearsal mark · Add bar after, Add bar at end, System break · 
 carries its keys; a choice that cannot act greys (Copy with nothing at the caret, Paste with its reason). A touch keeps
 its hold-to-choose; while recording there is no menu.
 
+#### Pan per part (built 2026-12-10)
+
+Audio › Volume gives each staff's card a Pan row under its level (owner, 2026-12-09: "add features from the musescore
+dorico flat sibelius"), as MuseScore's Mixer, Dorico's Mixer and Sibelius's Mixer pan each instrument: "Pan" in 13
+soft, a range from L 100 to R 100 in steps of 10, its value (C, L 30, R 30) in a 40-wide tabular label at the end, as
+the board's `_APAN` (`kit.py`). The setting is the song-wide `sound.pans` (a staff to −100…100, Settings' sound,
+home: the Player), the Recording's card has none. Playing, each note goes through a StereoPannerNode for its staff's
+pan (`pannerOf` in `web-audio.ts`, one per value per context, before the output); Flat's own player pans with the
+same node (`FLAT_PLAYER_AND_PIANO.md`, the legacy engine's `StereoPanner`). The audio export is left centred.
+Boards: AUDPANEL on EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp.
+
 #### Printable PDF (built 2026-12-10)
 
 Export opens on Printable PDF (.pdf) (owner, 2026-12-09: "improve the export or print"), as Flat's Export › PDF, first

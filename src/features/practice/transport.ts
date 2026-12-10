@@ -15,7 +15,7 @@ import {
   type Pass,
   type RecordingAlong,
 } from '@/shared/lib/schedule'
-import { mixGain, partGain, type Mix } from './mix'
+import { mixGain, mixPan, partGain, type Mix } from './mix'
 
 const FOLLOW_INTERVAL_MS = 25
 
@@ -44,8 +44,9 @@ export function startTransport(
   { recording: along, mix }: Along,
 ): Transport {
   const gain = mixGain(mix)
+  const pan = mixPan(mix)
   const play = (pass: Pass) => {
-    audio.play(pass.sounds, pass.start, gain)
+    audio.play(pass.sounds, pass.start, gain, pan)
     if (along)
       audio.playRecording(along.recording.src, recordingPlay(along, pass), () =>
         partGain(mix(), 'recording'),

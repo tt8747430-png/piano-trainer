@@ -8,7 +8,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import { PLAY_DELAY, type SoundGain } from '@/shared/api/audio'
+import { PLAY_DELAY, type SoundGain, type SoundPan } from '@/shared/api/audio'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Midi, Tick } from '@/shared/lib/music'
 import {
@@ -24,7 +24,7 @@ import {
 } from '@/shared/lib/schedule'
 import { useServices } from '@/shared/lib/services'
 import { loopBeatGroups, loopTicks, type BarRange, type BeatGroupRange } from './loop'
-import { heardIn, mixGain, partGain, type Mix } from './mix'
+import { heardIn, mixGain, mixPan, partGain, type Mix } from './mix'
 import {
   accompanyingHands,
   initialPractice,
@@ -121,6 +121,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     accompanyAll.current = setup.accompany !== false
   })
   const gain = useCallback<SoundGain>((sound) => mixGain(() => mixed.current)(sound), [])
+  const pan = useCallback<SoundPan>((sound) => mixPan(() => mixed.current)(sound), [])
   const heard = heardIn(audibleHands(setup.accompany === false ? state.hands : 'both'), mix)
   const { rh, lh, staff } = heard
   const clicks = partGain(mix, 'click') > 0
@@ -222,7 +223,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
       accompanyAll.current ? along : { rh: false, lh: false, staff: along.staff },
       mixed.current,
     )
-    audio.play(beatGroupSounds(state.performance, state.beatGroup, { tempo, hands }), at, gain)
+    audio.play(beatGroupSounds(state.performance, state.beatGroup, { tempo, hands }), at, gain, pan)
     if (answered) {
       due.current = null
       return CORRECT_PAUSE_MS
@@ -275,6 +276,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
         beatGroupSounds(moved.performance, moved.beatGroup, { tempo, hands }),
         undefined,
         gain,
+        pan,
       )
     } else if (state.mode === 'listen') setPassRequest((request) => request + 1)
   }

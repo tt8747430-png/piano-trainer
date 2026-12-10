@@ -50,6 +50,7 @@ export {
   type MidiCommand,
   type MidiCommands,
   TUNING,
+  PAN,
   CHORD_WINDOW_MS,
   type ChordWindow,
   type PracticeToggle,

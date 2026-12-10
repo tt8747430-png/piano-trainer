@@ -58,6 +58,7 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'practice.metronome': 'player',
   'sound.master': 'player',
   'sound.staves': 'player',
+  'sound.pans': 'player',
   'sound.room': 'player',
   'sound.tuning': 'player',
   'sound.recording': 'player',

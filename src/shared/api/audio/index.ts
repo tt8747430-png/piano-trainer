@@ -6,6 +6,7 @@ export {
   type LiveEvent,
   type PlayHandle,
   type SoundGain,
+  type SoundPan,
 } from './types'
 export { createWebAudioOutput } from './web-audio'
 export { createFakeAudio, type FakeAudio } from './fake-audio'

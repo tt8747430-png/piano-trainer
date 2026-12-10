@@ -98,6 +98,12 @@ export const common: LocaleResources['common'] = {
   counting: 'Отсчёт: {{count}}',
   menu: 'Меню',
   pianoKeys: 'Клавиши',
+  pan: {
+    label: 'Пан',
+    centre: 'Ц',
+    left: 'Л {{amount}}',
+    right: 'П {{amount}}',
+  },
   panels: 'Панели',
   foldPanel: 'Свернуть панель',
   popOutPanel: 'Открепить панель',

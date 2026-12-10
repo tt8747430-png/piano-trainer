@@ -371,6 +371,7 @@ export const player: LocaleResources['player'] = {
     halfMute: 'Вполголоса: {{part}}',
     unmute: 'Со звуком: {{part}}',
     level: 'Громкость: {{part}}',
+    pan: 'Панорама: {{part}}',
   },
   rail: {
     notation: 'Нотация',

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import {
+  PAN,
   selectOtherHand,
   selectPlayback,
   selectPractice,
@@ -127,6 +128,9 @@ export function usePracticePlayer(
       ),
       recording: volumeGain(sound.recording),
       click: volumeGain(sound.click),
+      pans: Object.fromEntries(
+        Object.entries(sound.pans).map(([staff, pan]) => [staff, (pan ?? 0) / PAN.max]),
+      ),
     }),
     [sound, staves],
   )

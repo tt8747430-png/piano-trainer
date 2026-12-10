@@ -14,6 +14,12 @@ export function setStaffVolume(store: SettingsStore, staff: StaffId, percent: nu
   }))
 }
 
+export function setStaffPan(store: SettingsStore, staff: StaffId, pan: number): void {
+  store.setState((state) => ({
+    sound: { ...state.sound, pans: { ...state.sound.pans, [staff]: pan } },
+  }))
+}
+
 export function onlyTheChords(store: SettingsStore): void {
   store.setState((state) => ({
     sound: {

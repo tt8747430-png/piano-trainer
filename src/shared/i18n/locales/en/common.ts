@@ -89,6 +89,12 @@ export const common = {
   counting: 'Count-in: {{count}}',
   menu: 'Menu',
   pianoKeys: 'Piano keys',
+  pan: {
+    label: 'Pan',
+    centre: 'C',
+    left: 'L {{amount}}',
+    right: 'R {{amount}}',
+  },
   panels: 'Panels',
   foldPanel: 'Fold the panel',
   popOutPanel: 'Pop out the panel',

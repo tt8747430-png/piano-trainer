@@ -108,7 +108,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
       what is missing (voices, noteheads, quarter tones, lasso, the display mode) built.
 - [x] Export and Print: a Printable PDF first in every export list (v1092); range and copies stay the browser's
       print dialog's, staves and paper their homes (Instruments, Layout), so no second Print dialog repeats them.
-- [ ] Pan per part in Audio › Volume ported (StereoPanner, `sound.pans`, a slider per staff).
+- [x] Pan per part in Audio › Volume ported (StereoPanner, `sound.pans`, a slider per staff).
 - [ ] Excuses in the spec built: 15ma and 15mb at the octave lines, 22ma and 22mb, Loco; Organ (a second braced
       staff); `accidentals.json` and `line-styles.json` taken; the 128th note; Low-CPU playback.
 - [ ] Remaining research candidates: shape notes, Live Tempo, parts.

@@ -86,6 +86,21 @@ function busOf(context: BaseAudioContext): Bus {
 }
 const outputOf = (context: BaseAudioContext): AudioNode => busOf(context).input
 
+const panners = new WeakMap<BaseAudioContext, Map<number, StereoPannerNode>>()
+
+function pannerOf(context: BaseAudioContext, pan: number): AudioNode | undefined {
+  if (pan === 0) return undefined
+  const kept = panners.get(context) ?? new Map<number, StereoPannerNode>()
+  panners.set(context, kept)
+  const was = kept.get(pan)
+  if (was) return was
+  const panner = context.createStereoPanner()
+  panner.pan.value = Math.max(-1, Math.min(1, pan))
+  panner.connect(outputOf(context))
+  kept.set(pan, panner)
+  return panner
+}
+
 const CONCERT_A = 440
 const centsFrom = (hz: number): number => 1200 * Math.log2(hz / CONCERT_A)
 
@@ -625,7 +640,7 @@ export function createWebAudioOutput({
       .catch(none)
   })
 
-  const render = (sound: Sound, at: number, gain: number) => {
+  const render = (sound: Sound, at: number, gain: number, pan: number) => {
     if (gain <= 0) return
     if (sound.kind === 'pedal') return
     if (!context) return
@@ -640,7 +655,14 @@ export function createWebAudioOutput({
         (instrument === 'piano'
           ? null
           : instruments?.bass(instrument, sound.midi, sound.velocity, at, gain, sound.cents)) ??
-        instruments?.piano(sound.midi, sound.velocity, at, gain, undefined, sound.cents)
+        instruments?.piano(
+          sound.midi,
+          sound.velocity,
+          at,
+          gain,
+          pannerOf(context, pan),
+          sound.cents,
+        )
       if (sampled) {
         sampled.release(at + sound.duration)
         voice = recordedVoice(sampled, ended)
@@ -776,7 +798,7 @@ export function createWebAudioOutput({
       const audio = startContext()
       if (audio && !ran && heldBack(audio) && activated()) void audio.resume().catch(none)
     },
-    play(sounds, at, gain) {
+    play(sounds, at, gain, pan) {
       const audio = openContext()
       if (!audio) return NOTHING_PLAYED
       if (heldBack(audio)) {
@@ -786,7 +808,7 @@ export function createWebAudioOutput({
       if (heldBack(audio)) void audio.resume().catch(none)
       const start = at ?? audio.currentTime + PLAY_DELAY
       void instruments?.need(sounds)
-      lookahead.add(sounds, start, gain)
+      lookahead.add(sounds, start, gain, pan)
       return keys.add(sounds, start)
     },
     stop() {
