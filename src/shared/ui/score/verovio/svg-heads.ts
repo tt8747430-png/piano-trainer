@@ -47,6 +47,7 @@ export function headsOf(
       tick: Number(tick),
       index: Number(index),
       ...at(box),
+      ...(accid ? { accid: at(accid) } : {}),
     })
   }
   const columns = new Map<string, Column>()

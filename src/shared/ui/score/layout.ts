@@ -47,6 +47,7 @@ export interface Head extends Extent {
   readonly tick: Tick
   readonly index: number
   readonly midi?: Midi
+  readonly accid?: Extent
 }
 
 export interface Rest extends Extent {

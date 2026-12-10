@@ -88,7 +88,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-- [ ] [drags][notation][canvas] (2026-12-10, first) A duration tile dropped on a note gives it that length; an
       accidental dragged off its note removes it (released more than a space away), one Undo each. Built though no
       competitor has them: absence there is no reason to leave a gesture out.
 - [ ] [layout][notation] A font per text part, and sizes for chord symbols and tempo and expressions (the board's Text

@@ -64,6 +64,7 @@ import { EditorCaret } from './EditorCaret'
 import { AlongTargets } from './AlongTargets'
 import { ChordBoxes } from './ChordBoxes'
 import { StemTips } from './StemTips'
+import { AccidGrips } from './AccidGrips'
 import { ArcGrip } from './ArcGrip'
 import { LineLabels } from './LineLabels'
 import { MarkTargets, type SheetMarks } from './MarkTargets'
@@ -140,6 +141,7 @@ export function LineOverlay({
   onCopyTo,
   onBeam,
   onArc,
+  onAccidOff,
   onSwap,
   onCross,
   onLineEnd,
@@ -958,6 +960,15 @@ export function LineOverlay({
               ? { tick: caret, staff: caretStaff.staff }
               : null
           }
+        />
+      ) : null}
+      {onAccidOff && caret !== null && caretStaff && caretOnNote && !marks?.chosen.length ? (
+        <AccidGrips
+          layout={layout}
+          line={line}
+          caret={caret}
+          staff={caretStaff.staff}
+          onAccidOff={onAccidOff}
         />
       ) : null}
       {onArc && caret !== null && caretStaff && caretOnNote && !marks?.chosen.length ? (

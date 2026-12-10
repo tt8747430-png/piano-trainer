@@ -23,6 +23,7 @@ export const editor = {
   undo: 'Undo',
   arcGrip: 'Drag to a note: a tie or a slur',
   hairpinGrip: 'Drag to a note: crescendo (Shift: diminuendo)',
+  accidOff: 'Drag the accidental off to remove it',
   beamTiedHalf:
     'That stem is the same note, tied over the beat: a beam can’t join a note to itself',
   beamBlocked: 'A beam can’t cross a quarter note, a longer note or a rest',

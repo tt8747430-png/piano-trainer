@@ -284,6 +284,19 @@ export function EditorSheet({
     },
     [dispatch, draft, t],
   )
+  const onAccidOff = useCallback(
+    (layer: NoteLayer, at: Tick, key: Midi) => {
+      const held = notesOf(draft, layer).find((n) => n.startTick === at && n.midi === key)
+      if (!held) return
+      dispatch({ type: 'place', tick: at, layer, key, extend: false })
+      dispatch(
+        held.courtesy
+          ? { type: 'courtesy' }
+          : { type: 'accidental', accidental: held.spelled.accidental },
+      )
+    },
+    [dispatch, draft],
+  )
   const onArc = useCallback(
     (to: NoteLayer, from: Tick, last: Tick, tie: boolean) => {
       dispatch({ type: 'place', tick: from, layer: to, extend: false })
@@ -441,6 +454,7 @@ export function EditorSheet({
                     onCopyTo={onCopyTo}
                     onBeam={onBeam}
                     onArc={onArc}
+                    onAccidOff={onAccidOff}
                     onSwap={onSwap}
                     onStem={onStem}
                     onStemLength={onStemLength}

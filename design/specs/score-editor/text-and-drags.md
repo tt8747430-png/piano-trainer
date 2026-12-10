@@ -31,6 +31,16 @@ The owner: "find more opportunities for intuitive notations". Checked against Mu
 of the four does either (owner, 2026-12-10: "this is not a reason to exclude features"): what competitors lack is no
 reason to leave a gesture out.
 
+### An accidental dragged off its note (2026-12-10)
+
+The owner: "this is not a reason to exclude features" (no editor of the four has it). The chosen note's printed
+accidental is a grab target (its glyph, at least 24 square, `AccidGrips`, titled "Drag the accidental off to remove
+it"); while dragged the glyph fades to 30% and a dashed outline of it follows the pointer; released 12 or more away,
+the accidental comes off as its toggle would (`accidental`: the note returns to its key's spelling; a courtesy one is
+hidden, `courtesy`), one Undo; released nearer, nothing. In G major a natural pulled off an F makes it F#, and a later
+F in the bar prints its own natural. A duration tile dropped on a note gives it that length, as every palette tile
+dropped on a note acts on it (built with the tile drop: Half note on an A4 quarter makes it an A4 half).
+
 ### A note dragged sideways moves in time (2026-12-10)
 
 The chosen note's grip (a move cursor now, titled "Drag up or down to change the pitch, sideways to move it in time")
