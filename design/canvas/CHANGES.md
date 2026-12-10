@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · LTGRAPH · Audio › Live tempo draws the kept tempo under Play live tempo, beat by beat over the written tempo, as Sibelius's Live Tempo Display · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · **pending**
+- 2026-12-10 · 32d97cdf1 · LTGRAPH · Audio › Live tempo draws the kept tempo under Play live tempo, beat by beat over the written tempo, as Sibelius's Live Tempo Display · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · **pending**
 - 2026-12-10 · 5cbc13ab8 · PERSIAN · Pitch gains Sori and Koron after the Turkish accidentals, as Dorico's 17-EDO Persian accidentals · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
