@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   beatUnit,
+  type Articulation,
   meterSymbol,
   parseTypedKey,
   parseTypedTempo,
@@ -20,7 +21,7 @@ import { SheetField } from './SheetField'
 import { tempoAtCaret } from './TempoPopover'
 
 type Typed = {
-  readonly kind: 'tempo' | 'key' | 'time' | 'section' | 'interval' | 'bars'
+  readonly kind: 'tempo' | 'key' | 'time' | 'section' | 'interval' | 'bars' | 'holds'
   readonly shown: string
   readonly write: (text: string) => boolean
 }
@@ -166,4 +167,33 @@ export function BarsField({ anchor }: { anchor: HTMLElement | null }) {
     return true
   }
   return <TypedField anchor={anchor} kind="bars" shown="" write={write} />
+}
+
+const TYPED_HOLDS: Readonly<Record<string, Articulation>> = {
+  fermata: 'fermata',
+  shortfermata: 'fermata-short',
+  longfermata: 'fermata-long',
+  ',': 'breath',
+  breath: 'breath',
+  '//': 'caesura',
+  caesura: 'caesura',
+  thickcaesura: 'caesura-thick',
+  shortcaesura: 'caesura-short',
+}
+
+export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const write = (text: string) => {
+    const articulation =
+      TYPED_HOLDS[
+        text
+          .trim()
+          .toLowerCase()
+          .replace(/[\s-]+/g, '')
+      ]
+    if (!articulation) return false
+    actions.dispatch({ type: 'mark', mark: { kind: 'articulation', articulation } })
+    return true
+  }
+  return <TypedField anchor={anchor} kind="holds" shown="" write={write} />
 }

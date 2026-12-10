@@ -151,6 +151,7 @@ function Tools({ category }: { category: PaletteCategory }) {
         <KeyGrid>
           <HoldKeys />
           <BarFermataKey />
+          <FieldKey field="holds" />
         </KeyGrid>
       )
     case 'techniques':

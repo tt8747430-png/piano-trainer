@@ -4,6 +4,7 @@ import { FingeringField } from './FingeringField'
 import { LyricsField } from './LyricsField'
 import {
   BarsField,
+  HoldsField,
   IntervalField,
   KeyField,
   SectionWordsField,
@@ -36,6 +37,8 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
       return <TimeField anchor={anchor} />
     case 'section':
       return <SectionWordsField anchor={anchor} />
+    case 'holds':
+      return <HoldsField anchor={anchor} />
     case 'bars':
       return <BarsField anchor={anchor} />
     case 'interval':

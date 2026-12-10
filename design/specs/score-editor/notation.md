@@ -1251,3 +1251,10 @@ interval, or t to transpose".
 opens a field. `+4` adds four bars after the caret's bar (or the chosen bars), `-2` removes two from the caret's
 bar on, each one Undo (`barsBy`); `||` writes a double barline, `|:` and `:|` a repeat's start and end, `end` the
 final barline, through the bar marks the Barlines keys write. Its words: "Add or remove bars, or a barline".
+
+### Holds and pauses typed, as Dorico's ⇧H (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Holds and pauses popover: ⇧H (or its key "𝄐…" in Holds)
+opens a field at the caret. `fermata`, `short fermata`, `long fermata`, `,` or `breath`, `//` or `caesura`,
+`thick caesura`, `short caesura` write that mark on the caret's note, as the Holds keys do, one Undo each. Its
+words: "Type a fermata, breath or caesura".
