@@ -12,24 +12,37 @@ import { ActSearch, RailButton, type SearchedAct } from '@/shared/ui'
 import { useOpenShortcuts } from './open-shortcuts'
 
 const SEARCH: Combo = { code: 'KeyK', mod: true }
+const QUICK_SEARCH: Combo = { code: 'Slash' }
 
-export function RailActs({ acts }: { acts: readonly SearchedAct[] }) {
+export function RailActs({
+  acts,
+  quickOnly = false,
+}: {
+  acts: readonly SearchedAct[]
+  quickOnly?: boolean
+}) {
   const { t } = useTranslation('player')
   const openShortcuts = useOpenShortcuts()
   const [searching, setSearching] = useState(false)
   const mac = useShortcutsPlatform()
   const search = () => setSearching(true)
-  useShortcuts(t('shortcuts.panels'), [
-    { label: t('rail.search'), combo: SEARCH, run: search },
-    { label: t('rail.search'), combo: { code: 'Slash' }, run: search },
-  ])
+  const searchKey = quickOnly ? QUICK_SEARCH : SEARCH
+  useShortcuts(
+    t('shortcuts.panels'),
+    quickOnly
+      ? [{ label: t('rail.search'), combo: QUICK_SEARCH, run: search }]
+      : [
+          { label: t('rail.search'), combo: SEARCH, run: search },
+          { label: t('rail.search'), combo: QUICK_SEARCH, run: search },
+        ],
+  )
   return (
     <>
       <RailButton
         label={t('rail.search')}
         icon={Search}
         tab={false}
-        tip={keyHint(t('rail.search'), SEARCH, mac)}
+        tip={keyHint(t('rail.search'), searchKey, mac)}
         onClick={search}
       />
       <RailButton

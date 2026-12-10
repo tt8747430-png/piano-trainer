@@ -36,6 +36,7 @@ main>*{flex:none}
 
 PAGE, SHEET, INK, SOFT, FILL, LINE, LINK, ACCENT = '#F7F3EE', '#FEFDFB', '#332921', '#685E56', '#EEE9E2', '#DAD1C8', '#356890', '#EDC684'
 GLASS = 'rgba(254,253,251,.86)'
+GLASSMENU = 'rgba(254,253,251,.94)'
 FLOAT = '0 1px 2px rgba(51,41,33,.10), 0 2px 6px -2px rgba(51,41,33,.10)'
 SHADOW = '0 1px 3px rgba(51,41,33,.12), 0 6px 14px -4px rgba(51,41,33,.14), 0 14px 28px -8px rgba(51,41,33,.14)'
 FONT = "'Instrument Sans', -apple-system, 'Helvetica Neue', sans-serif"

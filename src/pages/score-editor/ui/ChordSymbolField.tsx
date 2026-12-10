@@ -98,7 +98,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
         <div
           role="group"
           aria-label={t('chord.suggested')}
-          className="flex max-w-[min(22rem,calc(100vw-2rem))] gap-1 overflow-x-auto scrollbar-none"
+          className="flex max-h-41 max-w-[min(22rem,calc(100vw-2rem))] flex-wrap gap-1 overflow-y-auto overscroll-contain scrollbar-none"
         >
           {offered.map((chord) => {
             const symbol = chordSymbol(chord)

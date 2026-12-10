@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · MENUGLASS · the kit's menus (MENUSHELL, every ROWMENU) wear GLASSMENU, paper at 94%, so a menu over the score is read at once · every board with a menu · **pending**
+
 - 2026-12-10 · TITLEDRAG · Keyboard shortcuts › On the score gains Move the title or the credits (Drag it up or down), as Sibelius's page-aligned text · EditorLaptop, EditorDraftLaptop · **pending**
 
 ## Changes

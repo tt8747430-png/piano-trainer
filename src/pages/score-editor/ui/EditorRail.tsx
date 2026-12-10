@@ -125,7 +125,7 @@ export function EditorRail({
   const float: PanelFloat = { floating, at, onFloat: setFloating, onMove: setAt }
   return (
     <>
-      <Rail label={t('common:panels')} foot={<RailActs acts={acts} />}>
+      <Rail label={t('common:panels')} foot={<RailActs acts={acts} quickOnly />}>
         {places.map((place) => (
           <RailButton
             key={place.panel}

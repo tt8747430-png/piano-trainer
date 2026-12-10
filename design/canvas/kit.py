@@ -29,6 +29,7 @@ const sheetOf = (st, set) => ({ sheet: st.sheet || '', closeSheet: () => set({ s
 '''
 
 GLASSFX = f'background: {GLASS}; -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0 0 1px {LINE}, {FLOAT}'
+GLASSMENUFX = GLASSFX.replace(GLASS, GLASSMENU, 1)
 GLASSST = f'flex: none; width: 44px; height: 44px; box-sizing: border-box; border-radius: 22px; border: 0; {GLASSFX}; color: {INK}; display: flex; align-items: center; justify-content: center; text-decoration: none; padding: 0'
 PENI = f'<svg viewBox="0 0 24 24" width="18" height="18" {I}><path d="M21.17 6.81a1 1 0 0 0-3.99-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"></path></svg>'
 VERSIONS = (('Original', 'Melody, chords and words'), ('My version', 'With a piano accompaniment'))
@@ -290,7 +291,7 @@ def ROWMENU(cond, label, items, posvar='menuPos', w=240, close='closeSheet'):
 SELMENU = lambda: ROWMENU('selOn', 'Select', [('action', 'All of the staff', 'selAll'), ('action', 'More', 'selMore'), ('sep', ''), ('action', 'Top note', 'selTop'), ('action', 'Bottom note', 'selBottom'), ('sep', ''), ('action', 'Voice 1', 'selV1'), ('action', 'Voice 2', 'selV2')], 'selPos', 220)
 def MENUSHELL(cond, label, body, posvar='menuPos', w=240, close='closeSheet'):
     return (f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{{close}}}}}" style="position: absolute; inset: 0; z-index: 60"></div>'
-            f'<div role="menu" aria-label="{label}" style="position: absolute; {{{{{posvar}}}}}; z-index: 61; width: {w}px; box-sizing: border-box; padding: 6px; border-radius: 16px; {GLASSFX}; display: flex; flex-direction: column; transform-origin: top right">{body}</div></sc-if>')
+            f'<div role="menu" aria-label="{label}" style="position: absolute; {{{{{posvar}}}}}; z-index: 61; width: {w}px; box-sizing: border-box; padding: 6px; border-radius: 16px; {GLASSMENUFX}; display: flex; flex-direction: column; transform-origin: top right">{body}</div></sc-if>')
 def POPOVER(cond, title, body, pos='right: 40px; top: 64px', w=380, back='', h='', head=None):
     m = re.search(r'(?:top|bottom): (\d+)px', pos)
     mh = min(760, 904 - int(m.group(1)) - 16) if m else 760

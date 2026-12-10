@@ -750,6 +750,13 @@
     0 0 0 1px var(--border),
     var(--elevation-float);
 }
+@utility glass-menu {
+  background-color: var(--glass-menu);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--elevation-float);
+}
 @utility glass-honey {
   background-color: var(--glass-honey);
   backdrop-filter: blur(24px) saturate(1.8);

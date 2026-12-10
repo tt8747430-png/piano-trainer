@@ -505,8 +505,10 @@ by night (the shade is ink by day, near-black at 45 to 50% by night).
 ### Glass
 
 Glass is the controls' layer (Apple HIG, Materials: "Don't use Liquid Glass in the content layer"). The bars' buttons,
-the tab bar, the floating bars, the Player's transport, menus, selects and the floating action's dial wear one glass
-(`glass`): card paper at 86%, `blur(24px) saturate(1.8)`, a 1px soft-line ring and the Float shadow. A honey control
+the tab bar, the floating bars and the Player's transport wear one glass (`glass`): card paper at 86%,
+`blur(24px) saturate(1.8)`, a 1px soft-line ring and the Float shadow. Menus, selects and the floating action's dial,
+which open over the score's ink and must be read at once, wear the thicker `glass-menu`: the same at 94%, so the notes
+behind show as a tint, never a grey cloud (Apple HIG, Materials: thicker materials where legibility matters). A honey control
 on glass is `glass-honey` (honey at 82%, a lit top edge, a ring of honey's deep shade at 28%). Glass never goes on
 content: a card, a cover, a list row or a sheet's own rows.
 

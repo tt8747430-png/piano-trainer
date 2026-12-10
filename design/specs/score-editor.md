@@ -589,6 +589,15 @@ dynamic, kept in its note's `offsets`/`shifts` under the articulation's name and
 Reset position returns it. Ornaments, glissandos and arpeggios already were; an octave line (8va, 8vb) drags the
 same way, the whole line with its number, kept under `octave` (2026-12-10).
 
+#### The chord popup and the menus over the score (2026-12-10)
+
+The chord field's suggested chords wrap in rows instead of a sideways scroller that hid all but four, at most three
+and a half rows (164) so the half row shows there are more, scrolling down for the rest. ⌘K opens the chord field, as
+Flat's Chord mode (`FLAT_SETTINGS_TOOLS_FLOWS.md`: `toggleChordMode` KeyK+Meta), Sibelius's and MuseScore's; the
+editor's rail Search takes Flat's Quick search key `/` alone, where it had taken ⌘K first and the chord field never
+opened. A menu over the score (Section, the right-click menus, every select) wears `glass-menu`, 94% paper, so the
+staff behind no longer smears into a grey cloud (`DESIGN.md`, glass).
+
 #### The title and the credits dragged up or down (2026-12-10)
 
 As Sibelius's title-type, page-aligned text (`sibelius/score-editing/DRAG_INTERACTIONS.md` T3: "Vertical only"): the

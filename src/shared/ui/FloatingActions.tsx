@@ -240,7 +240,7 @@ export function SpeedDial({
             inert={!open}
             data-closing={!open || undefined}
             className={cn(
-              'dial-card absolute bottom-full mb-4 flex w-max min-w-50 max-w-[calc(100vw-2*var(--gutter))] flex-col gap-0.5 glass rounded-menu p-1.5',
+              'dial-card absolute bottom-full mb-4 flex w-max min-w-50 max-w-[calc(100vw-2*var(--gutter))] flex-col gap-0.5 glass-menu rounded-menu p-1.5',
               DIAL_ASIDE,
               DIAL_ALIGN,
             )}

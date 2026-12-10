@@ -170,6 +170,7 @@
   --thumb: var(--p-white);
   --raised: var(--p-paper-card);
   --glass: rgb(254 253 251 / 0.86);
+  --glass-menu: rgb(254 253 251 / 0.94);
   --glass-honey: rgb(237 198 132 / 0.82);
   --glass-honey-lit: rgb(255 255 255 / 0.55);
   --shade: var(--p-ink);
@@ -319,6 +320,7 @@
     --thumb: var(--p-dusk-ink);
     --raised: var(--p-dusk-800);
     --glass: rgb(36 32 28 / 0.86);
+    --glass-menu: rgb(36 32 28 / 0.94);
     --glass-honey: rgb(212 177 118 / 0.92);
     --glass-honey-lit: rgb(255 255 255 / 0.25);
     --shade: var(--p-night-shade);
