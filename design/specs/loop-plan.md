@@ -55,8 +55,8 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Dorico's popovers (type a tempo, key, time signature), canvas v1070 and app.
 - [x] The tempo mark and the section label ("Verse") dragged freely.
 - [x] Bar marks dragged freely: rehearsal marks, segno, coda, Fine, To Coda, D.C./D.S., repeat times.
-- [ ] Every other printed thing dragged freely (slurs, pedal, lyrics lines, chord names, octave lines and the title
-      block done): check chord symbols, lyrics lines, the pedal and slurs' ends against what is built.
+- [x] Every other printed thing dragged freely: slurs and their ends, the pedal, lyrics lines, the chord names' row,
+      octave lines, the title and the credits (each in the spec's drag sections).
 - [x] Flat's newest release notes read (flat.io/changelog, Mar–Dec 2026; help.flat.io); what the app lacks queued below.
 - [x] Flat, Dec 7: keys that open the palette's sections (⌃3 articulations, ⌃4 ornaments, ⌃5 dynamics), one per section.
 - [x] Flat, Nov 23: Stem up and Stem down in the toolbar's pitch group (beside Flip, K).
