@@ -388,4 +388,6 @@ drag (D0.17) is drawn on the board first.
 
 With a dynamic chosen, the right-click menu's Dynamics › Increase dynamic intensity and Decrease dynamic intensity
 step it one level along ppp … fff (`dorico/score-editing/EDITING_BY_OBJECT.md`, Dynamic; Dorico's
-`EventEdit.DynamicIntensityIncrease/Decrease`), one Undo; an accent dynamic (sfz, fp…) is left as it is.
+`EventEdit.DynamicIntensityIncrease/Decrease`), one Undo; an accent dynamic (sfz, fp…) is left as it is. With more than one dynamic chosen (⌘⇧A chooses every
+dynamic like it), Dynamics › Align dynamics puts them on one line, the lowest drawn, one Undo (Dorico's Align
+Dynamics): the drawn heights are measured and each offset moved by the difference in half spaces.

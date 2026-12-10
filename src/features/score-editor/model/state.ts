@@ -227,6 +227,10 @@ export type EditorAction =
   | { readonly type: 'grid'; readonly direction: -1 | 1 }
   | { readonly type: 'setGrid'; readonly grid: Tick }
   | { readonly type: 'intensity'; readonly direction: -1 | 1 }
+  | {
+      readonly type: 'offsets'
+      readonly moves: readonly { readonly mark: MarkRef; readonly by: number }[]
+    }
   | { readonly type: 'flip' }
   | { readonly type: 'stem'; readonly side: StemSide }
   | { readonly type: 'stemLength'; readonly by: number; readonly joins?: boolean }

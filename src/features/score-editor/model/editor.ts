@@ -279,7 +279,8 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
     mark &&
     state.moreMarks.length > 0 &&
     action.type !== 'delete' &&
-    action.type !== 'selectMore'
+    action.type !== 'selectMore' &&
+    action.type !== 'offsets'
   )
     return reduceChosen({ ...state, moreMarks: [] }, action)
   if (!mark)
@@ -358,6 +359,13 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
               ? Math.sign(action.semitones) * (Math.abs(action.semitones) >= 12 ? 4 : 1)
               : null
       const moved = nudged(state.draft, mark, by)
+      return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
+    }
+    case 'offsets': {
+      const moved = action.moves.reduce(
+        (draft, { mark: each, by }) => nudged(draft, each, by),
+        state.draft,
+      )
       return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
     }
     case 'intensity': {
@@ -1207,6 +1215,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'moveMark':
     case 'stretchMark':
     case 'intensity':
+    case 'offsets':
       return state
   }
 }

@@ -9,7 +9,9 @@ import {
   canPasteScaled,
   canSwapClip,
   canRemoveTime,
+  layerStaff,
   type EditorAction,
+  type MarkRef,
   type EditorState,
 } from '@/features/score-editor'
 import { useSetSearch } from '@/shared/lib'
@@ -31,6 +33,8 @@ import { toolCaps, type Tool } from '../model/shortcuts'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
 type Point = { readonly x: number; readonly y: number }
+
+const HALF_SPACE = 90
 
 const choosesThing = (state: EditorState) =>
   state.selection !== null ||
@@ -72,6 +76,24 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const copies = useEditorState(useShallow(copyTarget)) !== null
   const noPaste = useEditorState(whyNoPaste)
   const onDynamic = useEditorState((state) => state.mark?.kind === 'dynamic')
+  const dynamics = useEditorState(
+    useShallow((state) =>
+      [state.mark, ...state.moreMarks].filter(
+        (each): each is MarkRef => each !== null && each.kind === 'dynamic',
+      ),
+    ),
+  )
+  const align = () => {
+    const drawn = dynamics.flatMap((mark) => {
+      const element = document.getElementById(`k-${layerStaff(mark.layer)}-${mark.tick}-dynamic`)
+      return element instanceof SVGGraphicsElement ? [{ mark, y: element.getBBox().y }] : []
+    })
+    const lowest = Math.max(...drawn.map(({ y }) => y))
+    const moves = drawn
+      .map(({ mark, y }) => ({ mark, by: Math.round((y - lowest) / HALF_SPACE) }))
+      .filter(({ by }) => by !== 0)
+    if (moves.length > 0) actions.dispatch({ type: 'offsets', moves })
+  }
   const halves = useEditorState((state) => canPasteScaled(state, 'pasteHalf'))
   const doubles = useEditorState((state) => canPasteScaled(state, 'pasteDouble'))
   const swaps = useEditorState(canSwapClip)
@@ -265,6 +287,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   ? sub(t('scoreMenu.dynamics'), [
                       item(t('intensity.up'), act({ type: 'intensity', direction: 1 })),
                       item(t('intensity.down'), act({ type: 'intensity', direction: -1 })),
+                      ...(dynamics.length > 1 ? [item(t('intensity.align'), align)] : []),
                     ])
                   : null}
                 {item(t('properties.label'), () => setSearch({ lower: 'properties' }))}

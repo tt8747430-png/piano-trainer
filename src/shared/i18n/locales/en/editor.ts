@@ -1292,6 +1292,7 @@ export const editor = {
     short: 'Grid: {{value}}',
   },
   intensity: {
+    align: 'Align dynamics',
     up: 'Increase dynamic intensity',
     down: 'Decrease dynamic intensity',
   },

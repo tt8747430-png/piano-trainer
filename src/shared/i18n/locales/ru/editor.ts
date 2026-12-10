@@ -1307,6 +1307,7 @@ export const editor: LocaleResources['editor'] = {
     short: 'Сетка: {{value}}',
   },
   intensity: {
+    align: 'Выровнять динамику',
     up: 'Усилить динамику',
     down: 'Ослабить динамику',
   },
