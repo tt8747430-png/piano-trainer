@@ -102,3 +102,16 @@ loaded), system tools 32k, skills 9.9k, memory files (`CLAUDE.md`) 5.2k.
     `prototype`, `writing-skills` (removing them is the owner's word).
 - **Next, in the repo:** `CLAUDE.md` trimmed to the map and the hard rules now that `RULES.md` carries the rest (it
   loads in every message); a new session per area rather than one long session, the hook carrying the plan across.
+
+## Round three (owner, 2026-12-10: "what about more scripts or things that save time … what other things can be
+
+consolidate. what about updating to typescript 7 … how can you speed up the artifact building and shootign")
+
+- Measured: the typecheck 53 s, every item; the canvas build, index and regress 3 s together.
+- Built: incremental typecheck (`tsconfig.json`, its build info in `node_modules/.cache`): 46 s once, then 4.6 s;
+  `scripts/loop-commit.mjs` (the commit routine of every item in one command); `scripts/ledger-published.mjs`;
+  `design/canvas/rebuild.sh`.
+- TypeScript 7.0.2 (stable, the native compiler): the whole project passes with no error, 13 s cold and 2.3 s
+  incremental. Not adopted yet: `typescript-eslint` 8.75 (its newest) accepts TypeScript below 6.1 only, so the lint
+  would break; `CLAUDE.md` pins TypeScript 6 as the owner's major. The move waits for typescript-eslint's support,
+  then is one change of its own.

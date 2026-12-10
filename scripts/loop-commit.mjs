@@ -1,0 +1,87 @@
+import { execFileSync } from 'node:child_process'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+
+const USAGE = `node scripts/loop-commit.mjs -m "Subject" [-b "Body"] [--done "start of a queue item"] -- <files…>
+
+Prettier on the touched files it can format (never CLAUDE.md or a canvas board), the files staged by path, one commit
+ending with the last commit's attribution lines, the ledger's "· HASH ·" filled with that commit and committed as
+"Ledger: <hash>", --done moving the queue item to loop-done.md, then a push of the branch with retries.`
+
+const args = process.argv.slice(2)
+const at = args.indexOf('--')
+const files = at < 0 ? [] : args.slice(at + 1)
+const flag = (name) => {
+  const index = args.indexOf(name)
+  return index < 0 || (at >= 0 && index > at) ? undefined : args[index + 1]
+}
+const subject = flag('-m')
+if (!subject || !files.length) {
+  console.log(USAGE)
+  process.exit(1)
+}
+const body = flag('-b')
+const done = flag('--done')
+
+const run = (cmd, list, options = {}) =>
+  (execFileSync(cmd, list, { encoding: 'utf8', ...options }) ?? '').trim()
+const git = (...list) => run('git', list)
+
+const FORMATTED = /\.(ts|tsx|mjs|js|json|md|css)$/
+const formatted = files.filter(
+  (file) => existsSync(file) && FORMATTED.test(file) && file !== 'CLAUDE.md',
+)
+if (formatted.length)
+  run('npx', ['prettier', '--write', '--log-level', 'warn', ...formatted], { stdio: 'inherit' })
+
+const staged = [...files]
+if (done) {
+  const planPath = 'design/specs/loop-plan.md'
+  const donePath = 'design/specs/loop-done.md'
+  const plan = readFileSync(planPath, 'utf8')
+  const match = new RegExp(
+    `^- \\[ \\][^\\n]*${done.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?(?=\\n- |\\n\\n|$)`,
+    'm',
+  ).exec(plan)
+  if (!match) {
+    console.log(`No open queue item contains: ${done}`)
+    process.exit(1)
+  }
+  writeFileSync(planPath, plan.replace(`${match[0]}\n`, ''))
+  const record = readFileSync(donePath, 'utf8')
+  writeFileSync(
+    donePath,
+    record.replace('## Done\n\n', `## Done\n\n${match[0].replace('- [ ]', '- [x]')}\n`),
+  )
+  staged.push(planPath, donePath)
+}
+
+const trailer = git('log', '-1', '--format=%B')
+  .split('\n')
+  .filter((line) => /^(Co-Authored-By|Claude-Session):/.test(line))
+  .join('\n')
+const message = [subject, body, trailer].filter(Boolean).join('\n\n')
+
+git('add', '--', ...staged)
+git('commit', '-q', '-m', message)
+let hash = git('rev-parse', '--short=9', 'HEAD')
+
+const ledgerPath = 'design/canvas/CHANGES.md'
+const ledger = readFileSync(ledgerPath, 'utf8')
+if (ledger.includes('· HASH ·')) {
+  writeFileSync(ledgerPath, ledger.replace('· HASH ·', `· ${hash} ·`))
+  git('add', '--', ledgerPath)
+  git('commit', '-q', '-m', [`Ledger: ${hash}`, trailer].filter(Boolean).join('\n\n'))
+}
+
+const branch = git('rev-parse', '--abbrev-ref', 'HEAD')
+for (let attempt = 0; attempt < 5; attempt += 1) {
+  try {
+    git('push', '-q', 'origin', branch)
+    break
+  } catch (error) {
+    if (attempt === 4) throw error
+    execFileSync('sleep', [String(2 ** (attempt + 1))])
+  }
+}
+hash = git('rev-parse', '--short=9', 'HEAD')
+console.log(`${git('log', '--oneline', '-1')} (pushed to ${branch})`)

@@ -100,6 +100,15 @@ why. Changed in the same commit as its source.
 - One script per repeated act: when a command is typed a second time, it becomes a script in `design/canvas/checks`
   or `scripts` and a line here.
 
+## The loop's scripts (use them; never retype what one does)
+
+- Commit an item: `node scripts/loop-commit.mjs -m "Subject" [-b "Body"] [--done "queue item text"] -- <files…>`
+  (Prettier, staged by path, the attribution, the ledger's `· HASH ·` filled and committed, the item moved to
+  loop-done, pushed with retries).
+- After a publish: `node scripts/ledger-published.mjs v1108` (Pending lines to Changes with the version).
+- The canvas rebuilt and checked: `design/canvas/rebuild.sh` (build, index, regress; prints "no board reverted").
+- Typecheck: `npx tsc --noEmit -p .`, incremental (about 5 s after the first run).
+
 ## Checking
 
 - The editor in the app: `node design/canvas/checks/editor.mjs [routes]` (page scroll, scrollbars, the panel).
