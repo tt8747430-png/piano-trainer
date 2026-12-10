@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [tests] The full run's failures
-- Reached: all 72 of the clean run fixed; a confirming full run is going
+- Item: [flat] Touch: the loupe and Add note on drag
+- Reached: loupe built; Add note on drag: state and action added, gesture next
 
 ## The owner's asks, verbatim (open)
 
@@ -68,10 +68,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-- [ ] [tests] The full run (2026-12-10) has 137 failures across the app (MIDI sync, Metronome, the lesson editor,
-      Back, Chord finder…); those checked fail the same at f08eabcc1, before this session: their own item.
-      Fixed (tests behind the app): MIDI sync, Metronome, shortcuts, Chord finder, values, MusicXML read.
-      Load only (pass alone): Back, Exercise, the lesson editor. A clean run lists the rest.
+- [ ] [tests][load] The full `npm run test` times out (15 s) in heavy page tests when the machine is busy: the
+      same files pass alone. Every fault behind the 137 is fixed (2026-12-10). Left: whether the page tests' timeout
+      or the run's workers should change, or the run be split; measured on a quiet machine first.
 - [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
