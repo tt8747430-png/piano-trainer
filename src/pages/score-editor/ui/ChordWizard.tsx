@@ -33,7 +33,7 @@ function Cell({
       title={label}
       onPointerDown={(event) => event.preventDefault()}
       onClick={onChoose}
-      className="h-9 min-w-9 rounded-[0.625rem] px-1.5 font-display text-[0.9375rem] leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+      className="h-9 min-w-9 rounded-control px-1.5 font-display text-[0.9375rem] leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
     >
       {children}
     </button>
@@ -192,7 +192,7 @@ export function ChordWizard({
           type="button"
           onPointerDown={(event) => event.preventDefault()}
           onClick={onAdd}
-          className="h-9 rounded-[0.625rem] bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:duration-0 hover:bg-primary/90 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+          className="h-9 rounded-control bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:duration-0 hover:bg-primary/90 focus-visible:-outline-offset-3 pointer-coarse:h-11"
         >
           {t('chord.add')}
         </button>

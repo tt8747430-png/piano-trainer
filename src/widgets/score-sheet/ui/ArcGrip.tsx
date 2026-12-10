@@ -108,7 +108,7 @@ export function ArcGrip({
         title={t('arcGrip')}
         data-slot="arc-grip"
         onPointerDown={grab}
-        className="absolute z-40 cursor-crosshair touch-none rounded-full"
+        className="absolute z-40 cursor-crosshair touch-none rounded-pill"
         style={{ left: end.x - TOUCH / 2, top: end.y - TOUCH / 2, width: TOUCH, height: TOUCH }}
       />
     </>

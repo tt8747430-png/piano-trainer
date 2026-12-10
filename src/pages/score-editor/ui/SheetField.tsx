@@ -188,10 +188,10 @@ export function SheetField({
               'h-11 min-w-0 flex-1 rounded-control bg-card px-2 text-xl md:text-xl',
               PLACES[kind] === ON &&
                 !docked &&
-                'rounded-[2px] border-0 bg-background shadow-none ring-[1.5px] ring-ring outline-none focus-visible:ring-[1.5px] focus-visible:ring-ring',
+                'rounded-mark border-0 bg-background shadow-none ring-[1.5px] ring-ring outline-none',
               FACES[kind],
               inPlace &&
-                'h-auto w-auto flex-none rounded-[3px] bg-card p-[3px] leading-none font-bold caret-foreground md:text-[length:inherit]',
+                'h-auto w-auto flex-none rounded-mark bg-card p-[3px] leading-none font-bold caret-foreground md:text-[length:inherit]',
             )}
             style={
               inPlace

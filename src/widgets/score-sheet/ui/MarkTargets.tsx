@@ -457,7 +457,7 @@ export function MarkTargets({
           <span
             aria-hidden
             data-slot="text-chosen"
-            className="pointer-events-none absolute z-20 rounded-[2px] ring-[1.5px] ring-ring"
+            className="pointer-events-none absolute z-20 rounded-mark ring-[1.5px] ring-ring"
             style={{
               ...framed({
                 left: mark.left,
@@ -506,12 +506,12 @@ export function MarkTargets({
           <span
             aria-hidden
             data-slot="text-chosen"
-            className="pointer-events-none absolute z-20 rounded-[2px] ring-[1.5px] ring-ring"
+            className="pointer-events-none absolute z-20 rounded-mark ring-[1.5px] ring-ring"
             style={{ ...framed(guides.frame) }}
           />
           <span
             aria-hidden
-            className="pointer-events-none absolute z-40 -translate-y-full rounded-md bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background"
+            className="pointer-events-none absolute z-40 -translate-y-full rounded-control bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background"
             style={{ left: guides.frame.left - PAD, top: guides.frame.top - PAD - 6 }}
           >
             {guides.place}

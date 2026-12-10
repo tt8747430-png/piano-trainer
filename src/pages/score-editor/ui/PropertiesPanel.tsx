@@ -236,7 +236,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
           placeholder={t('properties.search')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="h-10 rounded-control bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="h-10 rounded-control bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground"
         />
         <Segmented
           compact

@@ -65,7 +65,7 @@ export function ScoreTarget({
       {ring ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute rounded-[3px] group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-ring"
+          className="pointer-events-none absolute rounded-mark group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-ring"
           style={{
             left: ring.left - box.left,
             top: ring.top - box.top,
