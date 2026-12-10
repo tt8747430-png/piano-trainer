@@ -1,4 +1,6 @@
-import { ChevronDown, ChevronUp, History } from 'lucide-react'
+import { ChevronDown, ChevronUp, History, Keyboard, Palette } from 'lucide-react'
+import type { SheetField } from '@/widgets/score-sheet'
+import { fieldOf } from '../model/fields'
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -635,9 +637,39 @@ export function NotationSections({ children }: { children?: ReactNode }) {
   )
 }
 
+const POPOVERS = [
+  { field: 'key', sign: '♯♯', face: 'sans' },
+  { field: 'time', sign: '4/4', face: 'serif' },
+  { field: 'tempo', sign: '♩=', face: 'sans' },
+  { field: 'dynamic', sign: 'ppp', face: 'term' },
+  { field: 'text', sign: 'Aa', face: 'sans' },
+  { field: 'lyrics', sign: 'la', face: 'term' },
+  { field: 'chord', sign: 'C⁷', face: 'serif' },
+  { field: 'fingering', sign: '1', face: 'sans' },
+] as const satisfies readonly {
+  field: SheetField['kind']
+  sign: string
+  face: keyof typeof FACE
+}[]
+
+const POPOVER_NAME = {
+  key: 'palette.category.key',
+  time: 'palette.category.time',
+  tempo: 'palette.category.tempo',
+  dynamic: 'palette.category.dynamics',
+  text: 'words.text',
+  lyrics: 'lyrics.label',
+  chord: 'scoreMenu.chord',
+  fingering: 'fingering',
+} as const
+
+const ZONE_KEY =
+  'grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3'
+
 export function NotationsZone() {
   const { t } = useTranslation('editor')
-  const { takes } = useScoreEditorContext()
+  const { takes, view } = useScoreEditorContext()
+  const [popovers, setPopovers] = useState(false)
   const settings = useSettingsStoreApi()
   const saved = useSettings(selectPaletteCategory)
   const category = isNotationCategory(saved) ? saved : 'clef'
@@ -679,39 +711,97 @@ export function NotationsZone() {
           </fieldset>
         </aside>
       ) : null}
-      <div
-        ref={strip}
-        role="tablist"
-        aria-orientation="vertical"
-        aria-label={t('palette.notationsToolbox')}
-        {...roving}
-        className="flex min-h-0 w-14 shrink-0 flex-col items-center gap-0.5 overflow-y-auto bg-muted px-1 py-2 shadow-[inset_1px_0_0_var(--color-border)] scrollbar-none"
-      >
-        {NOTATION_CATEGORIES.map((each) => {
-          const name = t(`palette.category.${each}`)
-          const { sign, face } = CATEGORY_SIGN[each]
-          const chosen = open && each === category
-          return (
+      <div className="flex min-h-0 w-14 shrink-0 flex-col bg-muted shadow-[inset_1px_0_0_var(--color-border)]">
+        <div
+          role="group"
+          aria-label={t('palette.panelsOrPopovers')}
+          className="m-1.5 mb-1 flex shrink-0 flex-col items-center gap-0.5 rounded-control bg-rail-chosen/60 p-0.5"
+        >
+          {(
+            [
+              { on: !popovers, label: t('palette.panels'), Icon: Palette },
+              { on: popovers, label: t('palette.popovers'), Icon: Keyboard },
+            ] as const
+          ).map(({ on, label, Icon }) => (
             <button
-              key={each}
+              key={label}
               type="button"
-              role="tab"
-              aria-label={name}
-              title={name}
-              aria-selected={chosen}
-              onClick={() => {
-                if (chosen) return setOpen(false)
-                setPaletteCategory(settings, each)
-                setOpen(true)
-              }}
-              className="grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3 aria-selected:bg-rail-chosen aria-selected:text-foreground"
+              aria-pressed={on}
+              aria-label={label}
+              title={label}
+              onClick={() => setPopovers(Icon === Keyboard)}
+              className="grid size-10 place-items-center rounded-thumb text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_1px_2px_rgba(51,41,33,.18)]"
             >
-              <span aria-hidden className={FACE[face]}>
-                {sign}
-              </span>
+              <Icon aria-hidden className="size-5" />
             </button>
-          )
-        })}
+          ))}
+        </div>
+        {popovers ? (
+          <div
+            ref={strip}
+            role="toolbar"
+            aria-orientation="vertical"
+            aria-label={t('palette.popovers')}
+            {...roving}
+            className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
+          >
+            {POPOVERS.map(({ field, sign, face }) => {
+              const name = t(POPOVER_NAME[field])
+              return (
+                <button
+                  key={field}
+                  type="button"
+                  aria-label={name}
+                  title={name}
+                  onClick={() => view.openField(fieldOf(field))}
+                  className={ZONE_KEY}
+                >
+                  <span aria-hidden className={FACE[face]}>
+                    {sign}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        ) : (
+          <div
+            ref={strip}
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label={t('palette.notationsToolbox')}
+            {...roving}
+            className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
+          >
+            {NOTATION_CATEGORIES.map((each) => {
+              const name = t(`palette.category.${each}`)
+              const { sign, face } = CATEGORY_SIGN[each]
+              const chosen = open && each === category
+              return (
+                <button
+                  key={each}
+                  type="button"
+                  role="tab"
+                  aria-label={name}
+                  title={name}
+                  aria-selected={chosen}
+                  onClick={() => {
+                    if (chosen) return setOpen(false)
+                    setPaletteCategory(settings, each)
+                    setOpen(true)
+                  }}
+                  className={cn(
+                    ZONE_KEY,
+                    'aria-selected:bg-rail-chosen aria-selected:text-foreground',
+                  )}
+                >
+                  <span aria-hidden className={FACE[face]}>
+                    {sign}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        )}
       </div>
     </>
   )
