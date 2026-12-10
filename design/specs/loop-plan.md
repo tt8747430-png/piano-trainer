@@ -21,9 +21,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Now
 
-- Area: `none`
-- Item: Instructions and tools refactor for speed (design/specs/instructions-refactor.md)
-- Reached: published v1108; instructions refactor finished (rounds one to four); next: the queue's top, hairpins and slurs
+- Area: `score-editor`
+- Item: [drags][notation][canvas][look] Hairpins and slurs redrawn so they do not mislead
+- Reached: started: research next
 
 ## The owner's asks, verbatim (open)
 
