@@ -8,10 +8,13 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · LIVETEMPO · Audio gains Live tempo after Tuning (Play live tempo, Record, Clear), as Sibelius's Play › Live Tempo · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · **pending**
-- 2026-12-10 · 6749f26af · SHAPES · View gains Shape notes after Note colours, Aikin's seven shapes by scale degree, as Flat's view option and Sibelius's Apply Shape Notes · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · **pending**
-- 2026-12-10 · LOWCPU · Playback options ends in Low-CPU playback, as Flat's Audio options · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
+
+- 2026-12-10 · 879dcd99e · LIVETEMPO · Audio gains Live tempo after Tuning (Play live tempo, Record, Clear), as Sibelius's Play › Live Tempo · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1094
+
+- 2026-12-10 · 6749f26af · SHAPES · View gains Shape notes after Note colours, Aikin's seven shapes by scale degree, as Flat's view option and Sibelius's Apply Shape Notes · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1094
+
+- 2026-12-10 · d8afbf073 · LOWCPU · Playback options ends in Low-CPU playback, as Flat's Audio options · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1094
 
 - 2026-12-10 · d678313b5 · LINES · Articulations gains Line, Dashed line, Line with arrow, Dashed line with arrow and Wavy line after the brackets, as Dorico's Lines panel · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1093
 
