@@ -144,6 +144,7 @@ export const editor: LocaleResources['editor'] = {
     ending4: 'Четвёртая вольта',
     pageBreak: 'Разрыв страницы',
     movement: 'Новая часть',
+    uncounted: 'Не считать',
     barRepeat1: 'Повтор такта',
     barRepeat2: 'Повтор двух тактов',
     barRepeat4: 'Повтор четырёх тактов',

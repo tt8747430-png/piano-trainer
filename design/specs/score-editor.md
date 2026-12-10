@@ -1232,6 +1232,15 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Not counted (built 2026-12-10)
+
+Bars gains Not counted after New movement, as MuseScore's Measure properties › Exclude from measure count and
+Dorico's bar number changes: the chosen bar keeps the number before it and the bars after count on without it, on
+the page (Verovio's `n`, the line's first number), in every printed thing's name and in the caret's "bar n"; a
+not-counted bar that opens a line prints no number. One function numbers every bar (`printedBarNumber`: from the
+last movement, a pickup and the not-counted bars left out), the movements' restart included. Chosen again it counts
+again. Saved as `Uncounted` among the bar's words. Board: the Bars palette's `uncount` tile.
+
 #### Text after the music (built 2026-12-10)
 
 Credits gains Text after the music after Licence text, four rows, up to 2,000 characters, kept line by line, as

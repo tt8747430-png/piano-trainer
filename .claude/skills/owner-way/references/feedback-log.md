@@ -238,6 +238,9 @@ owner's, typos fixed.
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.
 
+- **Not counted (2026-12-10, owner: "implement all the musescore features"):** Bars gains Not counted, a bar left
+  out of the numbering, as MuseScore's Exclude from measure count.
+
 - **Text after the music (2026-12-10, owner: "implement all the musescore features"):** Credits gains a text
   printed under the last line, as MuseScore's text frame, for a hymn's further verses.
 

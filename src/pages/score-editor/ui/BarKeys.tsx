@@ -91,6 +91,23 @@ export function BarKeys() {
           <path d="M4 5v14 M8 5v14 M13 12h7 M17 9l3 3-3 3" />
         </svg>
       </PaletteKey>
+      <PaletteKey
+        label={t('barline.uncounted')}
+        onClick={() => actions.dispatch({ type: 'barMarks', choice: 'uncounted' })}
+      >
+        <svg
+          aria-hidden
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-6"
+        >
+          <path d="M3 6 V18 M21 6 V18 M9 9 h3 v7 M9 16 h6 M6 19 L18 5" />
+        </svg>
+      </PaletteKey>
       {REPEAT_BAR_CHOICES.map((choice) => (
         <PaletteKey
           key={choice}

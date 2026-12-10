@@ -36,6 +36,7 @@ export const SheetLabels = memo(function SheetLabels({
           section: bar.section,
           tempo: tempos[index],
           ...(bar.movement ? { movement: true } : {}),
+          ...(bar.uncounted ? { uncounted: true } : {}),
         })),
         firstBar,
         firstBar + layout.measures.length,

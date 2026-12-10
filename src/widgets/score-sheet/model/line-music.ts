@@ -19,7 +19,7 @@ import {
   clefsInForce,
   HOME_CLEF,
   barMarksOf,
-  movementBarNumber,
+  printedBarNumber,
   parseKey,
   beatsPerBar,
   chordSymbol,
@@ -61,9 +61,10 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
     section: placed.section,
     ...(placed.index === 0 ? { tempo: draft.tempo } : {}),
     ...(placed.bar.movement ? { movement: true } : {}),
+    ...(placed.bar.uncounted ? { uncounted: true } : {}),
   }))
   const pickup = draftPickup(draft)
-  const numbers = bars.map((_, index) => movementBarNumber(bars, index, pickup))
+  const numbers = bars.map((_, index) => printedBarNumber(bars, index, pickup))
   return lines.map((line) => {
     const first = line.bars[0]?.index ?? 0
     return {

@@ -12,7 +12,7 @@ import {
   type EditorState,
 } from '@/features/score-editor'
 import {
-  movementBarNumber,
+  printedBarNumber,
   nameChords,
   printedChord,
   printedSymbol,
@@ -79,7 +79,7 @@ function placeSaid(
   if (caret >= totalTicks(draft)) return { kind: 'end' }
   const { index, start } = barAt(draft, caret)
   const at = {
-    bar: movementBarNumber(
+    bar: printedBarNumber(
       barsOf(draft).map((placed) => placed.bar),
       index,
       draftPickup(draft),

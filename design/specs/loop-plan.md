@@ -145,4 +145,5 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Movements: a mark's spoken bar ("Tie, bar 7") and other said bar numbers count from the movement.
 - [x] MuseScore's Split bar and Join bars (Tools › Measures).
 - [x] MuseScore's text frame: Credits › Text after the music, printed under the last line.
+- [x] MuseScore's Exclude from measure count: Bars › Not counted.
 - [x] Shots finding: the keys' scroller took focus with its ring cut by the window; taken inside.

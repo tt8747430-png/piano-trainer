@@ -142,6 +142,7 @@ export const editor = {
     ending4: '4th ending',
     pageBreak: 'Page break',
     movement: 'New movement',
+    uncounted: 'Not counted',
     barRepeat1: 'One-bar repeat',
     barRepeat2: 'Two-bar repeat',
     barRepeat4: 'Four-bar repeat',

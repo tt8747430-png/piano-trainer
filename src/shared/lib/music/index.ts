@@ -409,7 +409,7 @@ export {
   rehearsalLetters,
   BARLINES,
   barMarksOf,
-  movementBarNumber,
+  printedBarNumber,
   ENDINGS,
   JUMPS,
   MULTI_REST,
