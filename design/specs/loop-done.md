@@ -40,6 +40,10 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [drags][notation][canvas] (first) Undo a connection the way it was made: a beam taken apart by dragging a stem
+      away (built, check), a slur or tie removed by dragging its end back onto its start, a chosen beam, slur, tie or hairpin
+      deleted with Delete (check); more pen-and-paper gestures found in the reference editors; the palette's items dragged
+      onto the score (text, dynamics, articulations), dropped on a note. Done befab2af6 (a line's end dragged back removes it; ends over the arch), f49532be4 (a tile dropped beside a note lands on it); a beam broken by dragging a stem away and Delete on a chosen tie or slur checked in the browser.
 - [x] [drags][canvas] (first) The stem drag to another beam fixed (it does not work), with a visible handle point at the stem's tip
       to grab, as the owner drew. Done 05a58b048: the ring at the chosen stem's tip; a blocked drop says why.
 - [x] [drags][notation][canvas][look] (first) Hairpins (crescendo, diminuendo) and slurs redrawn so they do not mislead: their look and their handles

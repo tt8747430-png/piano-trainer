@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [drags][notation][canvas] Undo a connection the way it was made; palette items dragged onto the score
-- Reached: started: check what exists
+- Item: [drags][notation][canvas] More pen-and-paper gestures, researched then built
+- Reached: undo-by-gesture done; next: research each candidate gesture
 
 ## The owner's asks, verbatim (open)
 
@@ -73,10 +73,10 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-- [ ] [drags][notation][canvas] (first) Undo a connection the way it was made: a beam taken apart by dragging a stem
-      away (built, check), a slur or tie removed by dragging its end back onto its start, a chosen beam, slur, tie or hairpin
-      deleted with Delete (check); more pen-and-paper gestures found in the reference editors; the palette's items dragged
-      onto the score (text, dynamics, articulations), dropped on a note.
+- [ ] [drags][notation][canvas] (first) More pen-and-paper gestures, each checked against MuseScore, Dorico, Flat and
+      Sibelius before it is built: a duration tile dropped on a note changes its length; an accidental dragged off its
+      note removes it; a rest dragged up or down; a note dragged sideways to the next beat; a pedal line's ends
+      dragged (as a slur's); a tie made by dragging a note's ring onto the same pitch is already built.
 - [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
 - [ ] [drags][notation] A beam join on an arranged piano part (Cum va fi, bass, groups at 1045 and 1073 at 1710×1700)
