@@ -469,6 +469,7 @@ const NUDGEABLE = new Set<string>([
   ...ARTICULATIONS,
   'hairpin',
   'slur',
+  'octave',
   'pedal',
   'lv',
   'breath',

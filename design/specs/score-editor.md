@@ -586,7 +586,8 @@ it; the page fits the freed width; the width grip hides; the same button, now Do
 
 As MuseScore's: a chosen articulation (staccato, accent, tenuto, marcato…) drags in both axes like an ornament or a
 dynamic, kept in its note's `offsets`/`shifts` under the articulation's name and written as the `<artic>`'s `vo`/`ho`;
-Reset position returns it. Ornaments, glissandos, arpeggios and octave lines already were.
+Reset position returns it. Ornaments, glissandos and arpeggios already were; an octave line (8va, 8vb) drags the
+same way, the whole line with its number, kept under `octave` (2026-12-10).
 
 #### A lyrics line and the chord names dragged up or down (2026-12-09)
 
