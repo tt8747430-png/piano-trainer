@@ -34,6 +34,7 @@ const KEYS = {
   tempo: { label: 'typed.tempo', sign: '♩=…', face: SERIF_SIGN, tool: 'typeTempo' },
   key: { label: 'typed.key', sign: 'K…', face: SERIF_SIGN, tool: 'typeKey' },
   time: { label: 'typed.time', sign: '4/…', face: SERIF_SIGN, tool: 'typeTime' },
+  ornaments: { label: 'typed.ornaments', sign: 'tr…', face: SERIF_SIGN, tool: 'typeOrnaments' },
   repeats: { label: 'typed.repeats', sign: 'D.C.…', face: SERIF_SIGN, tool: 'typeRepeats' },
   clef: { label: 'typed.clef', sign: '𝄞…', face: SERIF_SIGN, tool: 'typeClef' },
   holds: { label: 'typed.holds', sign: '𝄐…', face: SERIF_SIGN, tool: 'typeHolds' },

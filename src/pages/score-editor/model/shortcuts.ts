@@ -160,6 +160,13 @@ export const TOOL_SHORTCUTS = {
     shift: true,
     does: { type: 'field', field: 'key' },
   },
+  typeOrnaments: {
+    code: 'KeyO',
+    cap: 'O',
+    shift: true,
+    alt: true,
+    does: { type: 'field', field: 'ornaments' },
+  },
   typeRepeats: {
     code: 'KeyR',
     cap: 'R',

@@ -144,6 +144,7 @@ function Tools({ category }: { category: PaletteCategory }) {
           <LineKeys lines={['trill-line']} />
           <JazzKeys />
           <TwoNoteTremoloKeys />
+          <FieldKey field="ornaments" />
         </KeyGrid>
       )
     case 'holds':

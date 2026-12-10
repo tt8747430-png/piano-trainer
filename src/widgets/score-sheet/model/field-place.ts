@@ -27,6 +27,7 @@ export type SheetField =
   | { readonly kind: 'holds' }
   | { readonly kind: 'clef' }
   | { readonly kind: 'repeats' }
+  | { readonly kind: 'ornaments' }
 
 export interface FieldBox {
   readonly left: number

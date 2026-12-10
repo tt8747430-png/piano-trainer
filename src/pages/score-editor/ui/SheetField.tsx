@@ -51,6 +51,7 @@ const PLACES = {
   holds: OVER,
   clef: OVER,
   repeats: OVER,
+  ornaments: OVER,
   staffName: ON,
 } as const satisfies Readonly<Record<Kind, object>>
 
@@ -70,6 +71,7 @@ const FACES = {
   holds: 'w-32 text-center font-display font-semibold',
   clef: 'w-32 text-center font-display font-semibold',
   repeats: 'w-36 text-center font-display font-semibold',
+  ornaments: 'w-32 text-center font-display font-semibold',
   staffName: 'w-44 font-display',
 } as const satisfies Readonly<Record<Kind, string>>
 
@@ -89,6 +91,7 @@ const INPUT_MODES = {
   holds: 'text',
   clef: 'text',
   repeats: 'text',
+  ornaments: 'text',
   staffName: 'text',
 } as const satisfies Readonly<Record<Kind, 'text' | 'numeric'>>
 

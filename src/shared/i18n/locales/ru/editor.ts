@@ -172,6 +172,7 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   typed: {
+    ornaments: 'Введите украшение',
     repeats: 'Введите повтор, вольту или переход',
     clef: 'Введите ключ',
     holds: 'Введите фермату, дыхание или цезуру',

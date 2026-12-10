@@ -170,6 +170,7 @@ export const editor = {
     },
   },
   typed: {
+    ornaments: 'Type an ornament',
     repeats: 'Type a repeat, ending or jump',
     clef: 'Type a clef',
     holds: 'Type a fermata, breath or caesura',

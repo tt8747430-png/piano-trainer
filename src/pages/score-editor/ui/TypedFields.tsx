@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   beatUnit,
+  TREMOLO_STROKES,
   CLEFS,
   type Clef,
   type Articulation,
@@ -14,7 +15,14 @@ import {
   tempoMark,
   typedTempoSaid,
 } from '@/shared/lib/music'
-import { barAt, barsOf, isHandLayer, meterAt, type BarMarkChoice } from '@/features/score-editor'
+import {
+  barAt,
+  barsOf,
+  isHandLayer,
+  meterAt,
+  type BarMarkChoice,
+  type EditorAction,
+} from '@/features/score-editor'
 import { localText, useLocale } from '@/shared/i18n'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useClefAt } from '../model/use-clef-at'
@@ -25,7 +33,16 @@ import { tempoAtCaret } from './TempoPopover'
 
 type Typed = {
   readonly kind:
-    'tempo' | 'key' | 'time' | 'section' | 'interval' | 'bars' | 'holds' | 'clef' | 'repeats'
+    | 'tempo'
+    | 'key'
+    | 'time'
+    | 'section'
+    | 'interval'
+    | 'bars'
+    | 'holds'
+    | 'clef'
+    | 'repeats'
+    | 'ornaments'
   readonly shown: string
   readonly write: (text: string) => boolean
 }
@@ -274,4 +291,48 @@ export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
     return true
   }
   return <TypedField anchor={anchor} kind="repeats" shown="" write={write} />
+}
+
+const TYPED_ORNAMENTS: Readonly<Record<string, EditorAction>> = {
+  tr: { type: 'mark', mark: { kind: 'ornament', ornament: 'trill' } },
+  trill: { type: 'mark', mark: { kind: 'ornament', ornament: 'trill' } },
+  trillline: { type: 'line', line: 'trill-line' },
+  mordent: { type: 'mark', mark: { kind: 'ornament', ornament: 'mordent' } },
+  invmordent: { type: 'mark', mark: { kind: 'ornament', ornament: 'lower-mordent' } },
+  lowermordent: { type: 'mark', mark: { kind: 'ornament', ornament: 'lower-mordent' } },
+  turn: { type: 'mark', mark: { kind: 'ornament', ornament: 'turn' } },
+  invturn: { type: 'mark', mark: { kind: 'ornament', ornament: 'inverted-turn' } },
+  invertedturn: { type: 'mark', mark: { kind: 'ornament', ornament: 'inverted-turn' } },
+  arp: { type: 'mark', mark: { kind: 'arpeggio', arpeggio: true } },
+  arpup: { type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'up' } },
+  arpdown: { type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'down' } },
+  gliss: { type: 'line', line: 'gliss' },
+  scoop: { type: 'mark', mark: { kind: 'articulation', articulation: 'scoop' } },
+  plop: { type: 'mark', mark: { kind: 'articulation', articulation: 'plop' } },
+  doit: { type: 'mark', mark: { kind: 'articulation', articulation: 'doit' } },
+  fall: { type: 'mark', mark: { kind: 'articulation', articulation: 'fall' } },
+  buzz: { type: 'mark', mark: { kind: 'ornament', ornament: 'buzz-roll' } },
+  ...Object.fromEntries(
+    TREMOLO_STROKES.map((strokes) => [
+      '/'.repeat(strokes),
+      { type: 'mark', mark: { kind: 'ornament', ornament: `tremolo-${strokes}` } },
+    ]),
+  ),
+}
+
+export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const write = (text: string) => {
+    const action =
+      TYPED_ORNAMENTS[
+        text
+          .trim()
+          .toLowerCase()
+          .replace(/[\s.-]+/g, '')
+      ]
+    if (!action) return false
+    actions.dispatch(action)
+    return true
+  }
+  return <TypedField anchor={anchor} kind="ornaments" shown="" write={write} />
 }

@@ -1274,3 +1274,11 @@ selection), or its key "D.C.…" under the Repeats keys: `1` to `4` an ending, `
 Coda`, `D.S.` and its two, `segno`, `coda`, `to coda`, `fine`, and `%1`, `%2`, `%4` a bar repeat, each written
 as the Repeats keys write it, one Undo. Dots, spaces and case are ignored. Its words: "Type a repeat, ending or
 jump".
+
+### Ornaments typed, as Dorico's Ornaments popover (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Ornaments popover (Dorico's ⇧O; here ⇧⌥O, since ⇧O is the
+app's All notes off), or its key "tr…" in Ornaments: `tr`, `trill line`, `mordent`, `invmordent`, `turn`,
+`invturn`, `arp`, `arpup`, `arpdown`, `gliss`, the jazz `scoop`, `plop`, `doit`, `fall`, `buzz`, and `/` to `/////`
+a tremolo of that many strokes, each written as the Ornaments keys write it, one Undo. Its words: "Type an
+ornament".
