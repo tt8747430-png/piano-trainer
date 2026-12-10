@@ -176,9 +176,9 @@ printed time and key signatures open their categories); the gear holds only what
 - Today (the audit of 2026-12-04) — Everything printed is edited where it prints (2026-12-04)
 - Will build, one commit each — Everything printed is edited where it prints (2026-12-04)
 - Source — F8 · Voice 2 on a staff, and F9 · Cross-staff notes
-- Ties and slurs drawn as arcs (2026-12-10)
+- Ties and slurs drawn from a ring handle (2026-12-10, redrawn)
 - A tuplet made from a chosen note (2026-12-10)
-- Hairpins drawn from wedge grips (2026-12-10)
+- Hairpins from a dynamic's handle (2026-12-10, redrawn)
 - Beams drawn stem to stem (2026-12-10)
 - Ties into each ending (2026-12-09)
 - Stem up and Stem down (2026-12-09)

@@ -249,13 +249,16 @@ swing.
   "piano music needs it constantly" (`PIANO_TRAINER_VS_DORICO.md` §5 M1, M2).
 - Loop round 61 (2026-11-17): the research's last two editor items.
 
-### Ties and slurs drawn as arcs (2026-12-10)
+### Ties and slurs drawn from a ring handle (2026-12-10, redrawn)
 
-The owner's pen-and-paper ask: the chosen note carries an arc grip at its head's right, below a stem-up note and above a
-stem-down one, in the selection's ink (`--ring`), titled "Drag to a note: a tie or a slur". Dragged, the arc follows
-the pointer; dropped within 14 of a notehead on the same staff, it ties when that is the next note and the same pitch,
-and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
-nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
+The owner's pen-and-paper ask ("drag the slur onto another notes to connect them"), redrawn after "this slur i alos
+dont very like how it look it is also very misleading": a drawn arc beside the note read as a printed slur. No editor
+draws a mark-shaped grip (MuseScore, Dorico, Flat, Sibelius create from a selection by key or button, then edit by
+plain handles). So the chosen note carries one handle, the same as a chosen slur's ends: a hollow ring, 8 across,
+1.5 in the selection's ink on the paper, at its head's right (below a stem-up note, above a stem-down one), filled
+while dragged or focused, 44 to touch, titled "Drag to a note: tie or slur". Dragged, a thin pen line follows the
+pointer; dropped within 14 of a notehead on the same staff, it ties (next note, same pitch) or slurs the notes between
+(`tie`, `line: 'slur'`), one Undo; elsewhere, nothing. Shift+S still slurs the chosen notes.
 
 ### A tuplet made from a chosen note (2026-12-10)
 
@@ -265,15 +268,15 @@ have the tuplet's unit length … the correct number of rests is created"): the 
 and the rest of the group's span (the note's tuplet length times the tuplet's number, to the end of the music at most)
 is cleared to the tuplet's rests, one Undo. A passage of several chosen onsets only takes the tuplet value, as before.
 
-### Hairpins drawn from wedge grips (2026-12-10)
+### Hairpins from a dynamic's handle (2026-12-10, redrawn)
 
-The owner's pen-and-paper ask, as a pen draws a hairpin out from under a note: the chosen note carries two wedge grips
-under its staff (1.6 spaces below the bottom line), < before it and > after it, in the selection's ink, titled "Drag to
-a note: crescendo" and "Drag to a note: diminuendo". Dragged, the hairpin follows the pointer from the chosen note;
-dropped within 2 spaces of an onset on the same staff, it chooses the notes between and adds the crescendo or
-diminuendo (`line: 'cresc'` or `'dim'`), one Undo; dropped elsewhere, nothing. Keyboard shortcuts › On the score lists
-Crescendo or diminuendo · Drag a wedge to a note (`WedgeGrips`), as MuseScore's and Dorico's hairpin drawn across a
-selection, Sibelius's hairpin dragged to its end (`sibelius/` score interactions).
+The owner: "i dont like this crescendo or diminuendo how it is done because it is very misleading". The < and > wedge
+grips under a chosen note read as printed hairpins or accents, and are removed. A hairpin is made as the reference
+editors make it: from chosen notes by Shift+, (crescendo) or Shift+. (diminuendo), or the palette's Crescendo and
+Diminuendo; and, as MuseScore's only drag that creates one, out of a chosen dynamic: its ring handle at the
+dynamic's right, dragged to a later note of the staff, draws a hairpin to it: a crescendo, or a diminuendo with Shift held, one Undo. A chosen slur or hairpin is drawn whole in the
+selection's ink with a hollow ring handle at each end (the slur's tips, the hairpin's start and end), the one held
+filled (Dorico's Write mode); curve handles stay out (engraving detail).
 
 ### Beams drawn stem to stem (2026-12-10)
 
