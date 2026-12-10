@@ -10,6 +10,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-10 · 23bc290a2 · DORPOPS · Panels | Popovers at the toolbox's top; popover buttons open a type-in field above the staff at the caret, hinted with the manual's examples · EditorLaptop, EditorDraftLaptop · v1115
 - 2026-12-10 · 44f6e80cb · DORZONE · Dorico's Notations toolbox at the window's right edge, always shown, its panel to its left, the active button hiding it; the rail's Notation place holds Accompaniment · EditorLaptop, EditorDraftLaptop · v1114
 - 2026-12-10 · d3c70b693 · PALPANELS · The palette as Dorico's Notations panels: one panel at a time from a vertical strip at the panel's right edge, in Dorico's order, each folded into Dorico's own sections, words two to a row · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1113
 - 2026-12-10 · b0783d5bc · PALDORICO · The palette grouped as Dorico's panels: Holds and pauses, Pedals and Lines their own sections; octave lines with the clefs; tremolos and bar repeats with the repeats; swing with the tempo · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1112
