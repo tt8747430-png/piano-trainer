@@ -102,6 +102,9 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [engraving] Our own copy of Verovio, written up for the owner's word: what per-bar stretch and whole-line
+      re-engraving would need, the WebAssembly build, LGPL's terms, the cost against what mei.ts and the overlays
+      already give.
 - [x] [plan] The open asks list kept true: each ask whose items are in `loop-done.md` moved out of "open", so the list
       shows only what is still owed. Done 2026-12-10: every answered ask moved to Asks here; only the Dorico images stay open.
 - [x] [score][port] Board against app after Panorama: the canvas's margin, numbers and paper value for value with the

@@ -41,9 +41,6 @@ what the owner sees, then housekeeping, then what waits on the owner.
 - [ ] [tests] Bring the stale tests level: 16 in `ScoreEditorPage.test.tsx` (the phone's edit row now has Lasso and
       Select, and more), 3 staff-name tests in `ScoreSheet.test.tsx`, `remembered-views` "opens a page Practice explores";
       each fails on 0fa004d too, from earlier loop items run without tests.
-- [ ] [engraving] Our own copy of Verovio, written up for the owner's word: what per-bar stretch and whole-line
-      re-engraving would need, the WebAssembly build, LGPL's terms, the cost against what mei.ts and the overlays
-      already give.
 - [ ] [palette] Dorico's palettes and windows from the owner's images: waits for the images (they did not reach the
       session); `research/dorico` is the source meanwhile.
 - [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
