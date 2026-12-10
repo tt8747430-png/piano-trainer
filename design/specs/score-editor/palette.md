@@ -258,6 +258,14 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   (Slashed, Unslashed). The panel's articulations are Dorico's eight, column by column: Accent, Marcato, Stressed,
   Unstressed; Staccato, Tenuto, Staccatissimo, Staccato Tenuto. Show all notes opens Maxima and Longa above the
   breve and the 128th to 1024th below the 64th; Hide all notes folds them again.
+- **The laptop's right strip holds only Dorico's panels (PALETTES.md §A):** Clefs, Key signatures, Time signatures,
+  Tempo, Dynamics, Ornaments, Repeat structures, Bars and barlines, Holds and pauses, Playing techniques, Lines,
+  Comments, Cues, Video, Proofreading. Note, Accidentals and pitch, Articulations and Text leave it: the durations,
+  accidentals and articulations are the left zone's Notes panel, text is the popovers', and the rest of those tools
+  move to the score's right-click menu. Comments holds Create, Edit, Reply to, Export and Delete Comment, then
+  Conductor Symbols (Bravura's eleven) and Function Symbols (T, S, D, Tp, Sp, Dp, D⁷, DD); Cues holds Create Cue and
+  Suggest Cues with Update and Highlight suggestions; Video holds Properties… and, under Marker, Find Tempo…. The
+  phone's palette keeps every category.
 - **Proofreading as Dorico's (v1130):** shot 162. The strip's last button: Categories (All, Notes and rests, Bars
   and time signatures, Accidentals), Show ignored, Clear ignored, then each issue as a card with a red edge, its text
   and its bar, and Ignore; Mark proofreading complete at the foot. The issues are the song's own (the pick-up bar

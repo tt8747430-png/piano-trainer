@@ -256,5 +256,7 @@ for k, parts in {'bb': ['accidentalDoubleFlat'], 'x2': ['accidentalDoubleSharp']
 STRIP = {'Clef': [('gClef', 0, 0)], 'Key': [('accidentalSharp', 0, 0.5), ('accidentalSharp', 1.1, -1)], 'Time': [('timeSig3', 0, 1), ('timeSig4', 0, -1)], 'Dynamics': [('dynamicForte', 0, 0)], 'Ornaments': [('ornamentTrill', 0, 0)], 'Holds and pauses': [('fermataAbove', 0, 0)], 'Pedals': [('stringsUpBow', 0, 0), ('stringsDownBow', 1.5, 0)], 'Tempo': [('metNoteQuarterUp', 0, 0)]}
 STRIPI = {k: icon(v, box=22) for k, v in STRIP.items()}
 WIDE = [t for t in ICONS if all(c in DYN for c in t)] + list(HP) + list(ORNW) + KEYW
+for k, g in {'cond2': 'conductorBeat2Simple', 'cond3': 'conductorBeat3Simple', 'cond4': 'conductorBeat4Simple', 'cond2c': 'conductorBeat2Compound', 'cond3c': 'conductorBeat3Compound', 'cond4c': 'conductorBeat4Compound', 'condstrong': 'conductorStrongBeat', 'condweak': 'conductorWeakBeat', 'condleft': 'conductorLeftBeat', 'condright': 'conductorRightBeat', 'condunc': 'conductorUnconducted'}.items():
+    ICONS[k] = icon([(g, 0, 0)], scale=7, wide=24)
 json.dump({'tiles': ICONS, 'strip': STRIPI, 'wide': WIDE + OTTW, 'clefs': CLEFW, 'ptfam': PTOUT}, open(OUT, 'w'), separators=(',', ':'))
 print(len(ICONS), 'tiles', len(STRIPI), 'strip')
