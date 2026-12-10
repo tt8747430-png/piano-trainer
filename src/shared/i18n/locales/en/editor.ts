@@ -75,6 +75,7 @@ export const editor = {
     chooseNote: 'Select one or more notes first.',
     noArticulations: 'Select notes with articulations first.',
     noAccidentals: 'Select notes with accidentals first.',
+    noBeamMarks: 'Select notes with beams set by hand first.',
     noEquivalent: 'Select a chord symbol whose notes have another name.',
     noEmptyBar: 'Choose bars with no notes on this staff.',
     noSecondVoice: 'Choose bars with a voice 2 on a piano staff.',
@@ -659,6 +660,7 @@ export const editor = {
   moveMark: { up: 'Move up', down: 'Move down', reset: 'Reset position' },
   crossDown: 'Cross to lower staff',
   beams: {
+    auto: 'Auto beam',
     join: 'Join beams',
     break: 'No beam',
     start: 'Start beam',

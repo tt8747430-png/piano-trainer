@@ -261,7 +261,7 @@ export type EditorAction =
   | { readonly type: 'syllable'; readonly verse: number; readonly text: string }
   | { readonly type: 'tie' }
   | { readonly type: 'interval'; readonly steps: number }
-  | { readonly type: 'beam'; readonly beam: BeamMark }
+  | { readonly type: 'beam'; readonly beam: BeamMark | null }
   | { readonly type: 'invert' }
   | { readonly type: 'retrograde' }
   | { readonly type: 'rotate' }

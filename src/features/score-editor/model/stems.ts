@@ -136,10 +136,23 @@ const withBeam = (n: DraftNote, beam: BeamMark | null): DraftNote => {
   return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
 }
 
-export function beamNotes(draft: Draft, layer: NoteLayer, where: Where, beam: BeamMark): Draft {
+export function beamNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  beam: BeamMark | null,
+): Draft {
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
+  if (beam === null) {
+    const reset = new Set(taken)
+    return withNotes(
+      draft,
+      layer,
+      notes.map((n) => (reset.has(n) && n.marks?.beam ? withBeam(n, null) : n)),
+    )
+  }
   const first = Math.min(...taken.map((n) => n.startTick))
   const marked =
     beam === 'join' && taken.some((n) => n.startTick !== first)
@@ -212,6 +225,9 @@ export function regroupNotes(draft: Draft, layer: NoteLayer, where: Where): Draf
 }
 
 export const canRegroup = (state: EditorState): boolean =>
+  spellNotes(state).some((n) => n.marks?.beam !== undefined)
+
+export const beamMarked = (state: EditorState): boolean =>
   spellNotes(state).some((n) => n.marks?.beam !== undefined)
 
 export function beamedAs(state: EditorState, beam: BeamMark): boolean {

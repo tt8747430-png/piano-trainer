@@ -171,4 +171,5 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Sticky tuplets: already so (the chosen value keeps its tuplet); Lock duration n/a (duration first).
 - [x] Remove system breaks (MuseScore's Tools › Add/remove system breaks).
 - [x] Nashville number (MuseScore's Add › Text).
+- [x] Auto beam (MuseScore's beam palette, Format › Reset beams).
 - Parked: MuseScore's per-bar Stretch ({ }): Verovio ignores a measure's width (tested 2026-12-10, identical note positions).

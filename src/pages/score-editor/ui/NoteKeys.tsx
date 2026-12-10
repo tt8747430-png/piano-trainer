@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
   beamedAs,
+  beamMarked,
   flippable,
   canRegroup,
   canExplode,
@@ -896,18 +897,46 @@ function BeamKeys() {
   const marked = useEditorState(
     useShallow((state) => BEAM_MARKS.map((beam) => beamedAs(state, beam))),
   )
-  return BEAM_MARKS.map((beam, at) => (
+  const reset = useEditorState(beamMarked)
+  return [
     <PaletteKey
-      key={beam}
-      label={t(`beams.${beam}`)}
-      disabled={!chosen}
-      reason={t('reason.chooseNote')}
-      pressed={marked[at] ?? false}
-      onClick={() => actions.dispatch({ type: 'beam', beam })}
+      key="auto"
+      label={t('beams.auto')}
+      disabled={!reset}
+      reason={t('reason.noBeamMarks')}
+      onClick={() => actions.dispatch({ type: 'beam', beam: null })}
     >
-      <BeamIcon beam={beam} />
-    </PaletteKey>
-  ))
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="size-6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      >
+        <path
+          d="M3 18.5a2.6 1.9 -20 1 0 5.2 -1a2.6 1.9 -20 1 0 -5.2 1z M13 18.5a2.6 1.9 -20 1 0 5.2 -1a2.6 1.9 -20 1 0 -5.2 1z"
+          fill="currentColor"
+          stroke="none"
+        />
+        <path d="M8.2 17V5.5 M18.2 17V5.5" />
+        <path d="M8.2 5.5h2.4 M12.2 5.5h2.4 M16.2 5.5h2" strokeWidth="2.4" />
+      </svg>
+    </PaletteKey>,
+    ...BEAM_MARKS.map((beam, at) => (
+      <PaletteKey
+        key={beam}
+        label={t(`beams.${beam}`)}
+        disabled={!chosen}
+        reason={t('reason.chooseNote')}
+        pressed={marked[at] ?? false}
+        onClick={() => actions.dispatch({ type: 'beam', beam })}
+      >
+        <BeamIcon beam={beam} />
+      </PaletteKey>
+    )),
+  ]
 }
 
 function RegroupKey() {

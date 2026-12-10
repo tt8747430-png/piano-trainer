@@ -82,6 +82,7 @@ export const editor: LocaleResources['editor'] = {
     chooseNote: 'Сначала выделите одну или несколько нот.',
     noArticulations: 'Сначала выделите ноты с артикуляцией.',
     noAccidentals: 'Сначала выделите ноты со случайными знаками.',
+    noBeamMarks: 'Сначала выделите ноты с рёбрами, заданными вручную.',
     noEquivalent: 'Выделите аккорд, у нот которого есть другое название.',
     noEmptyBar: 'Выделите такты без нот на этом нотоносце.',
     noSecondVoice: 'Выделите такты с голосом 2 на фортепианном нотоносце.',
@@ -665,6 +666,7 @@ export const editor: LocaleResources['editor'] = {
   moveMark: { up: 'Выше', down: 'Ниже', reset: 'Сбросить положение' },
   crossDown: 'На нижний нотоносец',
   beams: {
+    auto: 'Рёбра автоматически',
     join: 'Соединить рёбра',
     break: 'Без ребра',
     start: 'Начать ребро',
