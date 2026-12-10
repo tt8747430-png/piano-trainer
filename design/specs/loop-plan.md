@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [layout][words][canvas][look] Layout's controls as proper text controls
-- Reached: canvas done (91581280f); next: the app port of number fields and text styles in LayoutPanel
+- Item: [drags][notation] A beam join on an arranged piano part
+- Reached: decide: route edits of copied tune notes to the melody layer, or print them not editable
 
 ## The owner's asks, verbatim (open)
 
@@ -86,6 +86,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
+- [ ] [layout][notation] A font per text part, and sizes for chord symbols and tempo and expressions (the board's Text
+      styles): a store shape change kept readable from today's saves, and each part's font and size given to the
+      engraving (`textFamily`, Verovio's `harm` and `tempo` fonts).
       loading screens, changes sent in the background) against this app's stores, router and Supabase sync; fix
       every wait the learner sees (a route's lazy chunk, a spinner, a network round trip an action waits on). Then
       the pasted transcripts as precise rules in `craft-details.md`, each built: tooltips (first after a delay, the
@@ -98,6 +101,7 @@ after every compaction, so the plan is read from the file, never from a summary.
       dragged (as a slur's); a tie made by dragging a note's ring onto the same pitch is already built.
 
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
+
 - [ ] [drags][notation] A beam join on an arranged piano part (Cum va fi, bass, groups at 1045 and 1073 at 1710×1700)
       enables Undo but no beam changes; find where the mark goes and make it reach the notes shown. Found: the draft
       (`readDraft`, 5040 ticks a beat) holds only rh notes at 25200 and 27720 (the second lasting to 35280), while the
