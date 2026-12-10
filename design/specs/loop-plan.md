@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: boards v1113; next the app's panels
+- Reached: v1114 right-edge toolbox; next Panels | Popovers at its top
 
 ## The owner's asks, verbatim (open)
 

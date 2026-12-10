@@ -80,6 +80,15 @@ like a button to jump to this section in one long strip or are these separate ta
   or a selection), plus Rehearsal Marks, Text, Lyrics, Chord Symbols, Note Tools, Fingering, Figured Bass. Panels keep
   their items in place and never remove one (P15); each section's header folds it, 200 ms (P21); the zones show and
   hide whole, instantly, ⌘7 left, ⌘9 right, ⌘0 all.
+- **Drawn (v1115):** the toolbox at the window's right edge, always shown, its panel to its left; the active button
+  hides the panel. At its top, Panels | Popovers (the palette and keyboard icons, honey when chosen). Popovers: Clefs,
+  Key signatures, Time signatures, Tempo, Dynamics, Ornaments, Repeat structures, Bars and barlines, Holds and
+  pauses, Playing techniques, Rehearsal mark, Text, Lyrics, Chord symbols, Fingering, each a type-in field above the
+  staff at the caret. Its hint is the manual's own example where the manual gives one (Key `C · c · 3# · 4b`, Tempo
+  `(q=72) · [q=96]`, Dynamics `f · (f) · p<f>p`, Chord symbols `C · Cmaj7 · (Cmaj7)`). The manual lists no entry codes
+  for clefs, time signatures, ornaments, repeats, bars, holds or fingerings, so those hints are our own until the
+  app's parser is written; each parser is built from the panel's names, so a panel item's name typed creates it.
+  The rail's Notation place holds Accompaniment alone, Dorico having no place for it.
 
 ### Names never cut, signs never clipped (2026-12-10)
 

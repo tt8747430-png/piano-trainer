@@ -667,6 +667,66 @@
       {
         "role": "dialog",
         "label": "Section words"
+      },
+      {
+        "role": "dialog",
+        "label": "Clefs"
+      },
+      {
+        "role": "dialog",
+        "label": "Key signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Time signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Dynamics"
+      },
+      {
+        "role": "dialog",
+        "label": "Ornaments"
+      },
+      {
+        "role": "dialog",
+        "label": "Repeat structures"
+      },
+      {
+        "role": "dialog",
+        "label": "Bars and barlines"
+      },
+      {
+        "role": "dialog",
+        "label": "Holds and pauses"
+      },
+      {
+        "role": "dialog",
+        "label": "Playing techniques"
+      },
+      {
+        "role": "dialog",
+        "label": "Rehearsal mark"
+      },
+      {
+        "role": "dialog",
+        "label": "Text"
+      },
+      {
+        "role": "dialog",
+        "label": "Lyrics"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord symbols"
+      },
+      {
+        "role": "dialog",
+        "label": "Fingering"
       }
     ],
     "EditorDiagrams": [],
@@ -702,6 +762,66 @@
       {
         "role": "dialog",
         "label": "Section words"
+      },
+      {
+        "role": "dialog",
+        "label": "Clefs"
+      },
+      {
+        "role": "dialog",
+        "label": "Key signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Time signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Dynamics"
+      },
+      {
+        "role": "dialog",
+        "label": "Ornaments"
+      },
+      {
+        "role": "dialog",
+        "label": "Repeat structures"
+      },
+      {
+        "role": "dialog",
+        "label": "Bars and barlines"
+      },
+      {
+        "role": "dialog",
+        "label": "Holds and pauses"
+      },
+      {
+        "role": "dialog",
+        "label": "Playing techniques"
+      },
+      {
+        "role": "dialog",
+        "label": "Rehearsal mark"
+      },
+      {
+        "role": "dialog",
+        "label": "Text"
+      },
+      {
+        "role": "dialog",
+        "label": "Lyrics"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord symbols"
+      },
+      {
+        "role": "dialog",
+        "label": "Fingering"
       },
       {
         "role": "dialog",
@@ -865,6 +985,66 @@
       },
       {
         "role": "dialog",
+        "label": "Clefs"
+      },
+      {
+        "role": "dialog",
+        "label": "Key signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Time signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Dynamics"
+      },
+      {
+        "role": "dialog",
+        "label": "Ornaments"
+      },
+      {
+        "role": "dialog",
+        "label": "Repeat structures"
+      },
+      {
+        "role": "dialog",
+        "label": "Bars and barlines"
+      },
+      {
+        "role": "dialog",
+        "label": "Holds and pauses"
+      },
+      {
+        "role": "dialog",
+        "label": "Playing techniques"
+      },
+      {
+        "role": "dialog",
+        "label": "Rehearsal mark"
+      },
+      {
+        "role": "dialog",
+        "label": "Text"
+      },
+      {
+        "role": "dialog",
+        "label": "Lyrics"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord symbols"
+      },
+      {
+        "role": "dialog",
+        "label": "Fingering"
+      },
+      {
+        "role": "dialog",
         "label": "Publishing history"
       },
       {
@@ -973,6 +1153,66 @@
       {
         "role": "dialog",
         "label": "Section words"
+      },
+      {
+        "role": "dialog",
+        "label": "Clefs"
+      },
+      {
+        "role": "dialog",
+        "label": "Key signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Time signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Dynamics"
+      },
+      {
+        "role": "dialog",
+        "label": "Ornaments"
+      },
+      {
+        "role": "dialog",
+        "label": "Repeat structures"
+      },
+      {
+        "role": "dialog",
+        "label": "Bars and barlines"
+      },
+      {
+        "role": "dialog",
+        "label": "Holds and pauses"
+      },
+      {
+        "role": "dialog",
+        "label": "Playing techniques"
+      },
+      {
+        "role": "dialog",
+        "label": "Rehearsal mark"
+      },
+      {
+        "role": "dialog",
+        "label": "Text"
+      },
+      {
+        "role": "dialog",
+        "label": "Lyrics"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord symbols"
+      },
+      {
+        "role": "dialog",
+        "label": "Fingering"
       }
     ],
     "EditorLaptopDiagrams": [],
