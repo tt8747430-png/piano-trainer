@@ -1226,6 +1226,16 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Live tempo's graph (built 2026-12-10)
+
+Once a live tempo is kept, its card shows it under Play live tempo, as Sibelius's Live Tempo Display (Play › Live
+Tempo › Display; `sibelius/playback-and-midi/PLAYBACK.md` §6.1): a line of the tempo each tapped beat took, over the
+written tempo as a dashed line, the bars as hairlines, the written tempo and the reach either side on the value axis
+(a multiple of 4 beyond the furthest beat), the first, middle and last bar numbered. It sits in the Audio panel, not
+over the top staff, because Page and Panorama both show it there and the panel is where the tempo is recorded.
+Sibelius's Calibrate is not built: the owner's ruling deleted Calibrate timing from the MIDI settings (2026-11-26),
+and the tempo is read from the gaps between taps, which a steady delay leaves unchanged. Tap points stay in the plan.
+
 #### Live tempo (built 2026-12-10)
 
 Audio holds Live tempo after Tuning, as Sibelius's Play › Live Tempo (`sibelius/playback-and-midi/PLAYBACK.md` §6):

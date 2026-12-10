@@ -359,6 +359,7 @@ export const player = {
     level: '{{part}} volume',
     pan: '{{part}} pan',
     live: {
+      graph: 'Recorded tempo, bars {{first}} to {{last}}, written {{tempo}}',
       title: 'Live tempo',
       play: 'Play live tempo',
       record: 'Record',

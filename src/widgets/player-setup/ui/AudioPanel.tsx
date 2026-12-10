@@ -28,6 +28,7 @@ import {
   VolumeSlider,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
+import { LiveTempoGraph } from './LiveTempoGraph'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import type { ScoreTrack } from '@/widgets/practice-player'
 import { PartGlyph, PartToggle } from './PartControls'
@@ -149,6 +150,7 @@ export function AudioPanel({
               onCheckedChange={live.switchOn}
               className="min-h-11 w-full px-3 text-[0.9375rem]"
             />
+            {live.graph && <LiveTempoGraph graph={live.graph} />}
           </div>
           <div className="flex gap-2">
             <Button

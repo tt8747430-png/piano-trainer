@@ -238,6 +238,10 @@ owner's, typos fixed.
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.
 
+- **Live tempo's graph (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** the Live tempo
+  card draws the kept tempo beat by beat over the written tempo, as Sibelius's Live Tempo Display; Calibrate stays out
+  by the ruling that deleted Calibrate timing.
+
 - **Live tempo (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Audio gains Live
   tempo after Tuning: Record, tap Space on each beat, the music follows; Play live tempo plays it back, Clear with
   Undo, as Sibelius's Play › Live Tempo.

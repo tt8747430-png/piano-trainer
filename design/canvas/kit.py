@@ -896,13 +896,28 @@ def _ALEVEL(lab, val, setv):
 def _APAN():
     return (f'<div style="display: flex; align-items: center; gap: 12px; padding-right: 8px"><span style="flex: none; width: 28px; font-size: 13px; color: {SOFT}">Pan</span><input type="range" min="-100" max="100" step="10" value="{{{{p.pan}}}}" onChange="{{{{p.setPan}}}}" aria-label="{{{{p.name}}}} pan" aria-valuetext="{{{{p.panL}}}}" style="flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: {INK}">'
             f'<span style="flex: none; width: 40px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums">{{{{p.panL}}}}</span></div>')
+_LT_BPM = [96, 98, 100, 97, 94, 92, 90, 93, 96, 99, 102, 104, 103, 100, 97, 95, 92, 88, 86, 90, 94, 96, 98, 97, 96, 95, 94, 92, 90, 86, 82, 78]
+def _ltgraph():
+    x0, x1, top, mid, bot = 32, 300, 8, 40, 72
+    lo, hi = 72, 120
+    y = lambda bpm: bot - (bpm - lo) / (hi - lo) * (bot - top)
+    step = (x1 - x0) / (len(_LT_BPM) - 1)
+    pts = ' '.join(f'{x0 + i * step:.1f},{y(b):.1f}' for i, b in enumerate(_LT_BPM))
+    bars = ''.join(f'<line x1="{x0 + i * 4 * step:.1f}" x2="{x0 + i * 4 * step:.1f}" y1="{top}" y2="{bot}" stroke="{LINE}" stroke-width="1"/>' for i in range(8))
+    nums = ''.join(f'<text x="{x0 + i * 4 * step:.1f}" y="88" font-size="12" fill="{SOFT}">{i + 1}</text>' for i in (0, 3, 7))
+    axis = ''.join(f'<text x="0" y="{y(b) + 4:.1f}" font-size="12" fill="{SOFT}" style="font-variant-numeric: tabular-nums">{b}</text>' for b in (120, 96, 72))
+    return (f'<div style="border-top: 1px solid {LINE}; padding: 12px 16px 8px"><svg role="img" aria-label="Recorded tempo, bars 1 to 8, written 96" viewBox="0 0 300 92" style="display: block; width: 100%; height: auto; overflow: visible">'
+            f'{bars}<line x1="{x0}" x2="{x1}" y1="{y(96):.1f}" y2="{y(96):.1f}" stroke="{SOFT}" stroke-width="1" stroke-dasharray="3 3"/>'
+            f'<polyline points="{pts}" fill="none" stroke="{INK}" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>{axis}{nums}</svg></div>')
+LTGRAPH = _ltgraph()
 def AUDPANEL(phone=False):
     d = 44 if phone else 40
     ib = lambda lab, act, on, svg: f'<button type="button" aria-label="{lab} {{{{p.name}}}}" data-tip="{lab}" aria-pressed="{{{{p.{on}}}}}" onClick="{{{{p.{act}}}}}" style="flex: none; width: {d}px; height: {d}px; border: 0; border-radius: {d // 2}px; background: {{{{p.{on}Bg}}}}; color: {{{{p.{on}Fg}}}}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
     room = f'<section aria-label="Room" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Room</h3>{SEGC("hdRooms", 36, 14, True)}</section>'
     tune = f'<div style="min-height: 48px; display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; font-size: 15px">Concert pitch</span>' + STEPPER('hdTuneL', 'hdTuneDn', 'hdTuneUp', 96, less='Lower', more='Higher') + '</div>'
     tuning = f'<section aria-label="Tuning" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Tuning</h3>{tune}</section>'
-    live = (f'<div style="{_ACARD}; padding: 0">' + SWITCHROW('Play live tempo', 'hdLtOn', 'hdLt', 'hdLtTr', 'hdLtKn', line=False) + '</div>'
+    live = (f'<div style="{_ACARD}; padding: 0">' + SWITCHROW('Play live tempo', 'hdLtOn', 'hdLt', 'hdLtTr', 'hdLtKn', line=False)
+            + f'<sc-if value="{{{{hdLtSome}}}}" hint-placeholder-val="{{{{false}}}}">{LTGRAPH}</sc-if></div>'
             + '<div style="display: flex; gap: 8px">' + BTN('{{hdLtRecL}}', 'hdLtRec', kind='quiet', h=44) + BTN('Clear', 'hdLtClr', kind='quiet', h=44, attrs='disabled="{{hdLtNone}}" ') + '</div>')
     livesec = f'<section aria-label="Live tempo" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Live tempo</h3>{live}</section>'
     master = (f'<div style="{_ACARD}"><div style="min-height: 44px; display: flex; align-items: center"><span style="flex: 1; font-size: 15px; font-weight: 600">Master volume</span></div>'
@@ -927,7 +942,7 @@ def HDRKEYS(S, SET, TOAST, play, playing, loop, loop_on, loop_tip, parts):
             " const sp = S.speed ?? 100; const met = S.metro ? 'on' : (S.countBars ?? 1) ? 'count' : 'off'; const NEXT = { count: 'on', on: 'off', off: 'count' }; const MN = { count: 'Metronome: count-in', on: 'Metronome: on', off: 'Metronome: off' };"
             " const hands = (S.showR ?? 'show') === 'hide' ? 'lh' : (S.showL ?? 'show') === 'hide' ? 'rh' : 'both'; const rec = !!S.rec; const solo = S.solo ?? null; const mute = S.mute ?? []; const half = S.half ?? [];"
             " const kb = S.keys === false ? 'off' : (S.kbStyle ?? '3d'); const tr = S.trans ?? 0; const KEYS = ['G major', 'A♭ major', 'A major', 'B♭ major', 'B major', 'C major', 'D♭ major', 'D major', 'E♭ major', 'E major', 'F major', 'F♯ major'];"
-            " const tune = S.tune ?? 440; return { ...SUBS, hdTuneL: 'A = ' + tune + ' Hz', hdTuneDn: () => SET({ tune: Math.max(415, tune - 1) }), hdTuneUp: () => SET({ tune: Math.min(466, tune + 1) }), hdLtOn: (S.lt && S.ltOn !== false) ? 'true' : 'false', hdLtTr: (S.lt && S.ltOn !== false) ? '#44684A' : '#DAD1C8', hdLtKn: (S.lt && S.ltOn !== false) ? 22 : 2, hdLt: () => S.lt && SET({ ltOn: S.ltOn === false }), hdLtNone: S.lt ? null : 'true', hdLtRecL: S.ltRec ? 'Stop' : 'Record', hdLtRec: () => SET(S.ltRec ? { ltRec: false, lt: true, ltOn: true, " + TOAST("'Live tempo kept · bars 1–8'") + " } : { ltRec: true, " + TOAST("'Tap Space on each beat'") + " }), hdLtClr: () => SET({ lt: false, " + TOAST("'Live tempo cleared'") + " }), hdSubBack: () => SET({ hdSub: null }), hdOptsMain: pop === 'opts' && !sub, hdKeysMain: pop === 'keys' && !sub, hdClose: () => SET(shut), hdStart: () => SET({ bar: 1, beat: 1, ...shut }), hdPlay: " + play + ", hdPlayTip: (" + playing + ") ? 'Pause' : 'Play',"
+            " const tune = S.tune ?? 440; return { ...SUBS, hdTuneL: 'A = ' + tune + ' Hz', hdTuneDn: () => SET({ tune: Math.max(415, tune - 1) }), hdTuneUp: () => SET({ tune: Math.min(466, tune + 1) }), hdLtOn: (S.lt && S.ltOn !== false) ? 'true' : 'false', hdLtTr: (S.lt && S.ltOn !== false) ? '#44684A' : '#DAD1C8', hdLtKn: (S.lt && S.ltOn !== false) ? 22 : 2, hdLt: () => S.lt && SET({ ltOn: S.ltOn === false }), hdLtNone: S.lt ? null : 'true', hdLtSome: !!S.lt, hdLtRecL: S.ltRec ? 'Stop' : 'Record', hdLtRec: () => SET(S.ltRec ? { ltRec: false, lt: true, ltOn: true, " + TOAST("'Live tempo kept · bars 1–8'") + " } : { ltRec: true, " + TOAST("'Tap Space on each beat'") + " }), hdLtClr: () => SET({ lt: false, " + TOAST("'Live tempo cleared'") + " }), hdSubBack: () => SET({ hdSub: null }), hdOptsMain: pop === 'opts' && !sub, hdKeysMain: pop === 'keys' && !sub, hdClose: () => SET(shut), hdStart: () => SET({ bar: 1, beat: 1, ...shut }), hdPlay: " + play + ", hdPlayTip: (" + playing + ") ? 'Pause' : 'Play',"
             " hdPlayD: (" + playing + ") ? 'M7 4h4v16H7zM13 4h4v16h-4z' : 'M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z',"
             " hdOpts: tg('opts'), hdOptsOn: pop === 'opts', hdOptsX: pop === 'opts' ? 'true' : 'false',"
             " hdMet: () => { const n = NEXT[met]; SET({ metro: n === 'on', countBars: n === 'off' ? 0 : 1, " + TOAST("MN[n]") + " }); }, hdMetTip: MN[met], hdMetOff: met === 'off', "

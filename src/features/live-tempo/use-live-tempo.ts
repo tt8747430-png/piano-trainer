@@ -8,6 +8,7 @@ import { useServices } from '@/shared/lib/services'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { say } from '@/shared/ui'
 import { liveBeatsOf, type LiveTap } from './live-beats'
+import { liveGraphOf, type LiveGraph } from './live-graph'
 import { setLiveTempo, switchLiveTempo } from './set-live-tempo'
 
 const SECONDS_A_MINUTE = 60
@@ -17,6 +18,7 @@ export interface LiveTempoControls {
   readonly kept: boolean
   readonly on: boolean
   readonly recording: boolean
+  readonly graph: LiveGraph | null
   record(): void
   stop(): void
   tap(): void
@@ -41,6 +43,10 @@ export function useLiveTempo(
   const played = useMemo(
     () => (live?.on ? { ...performance, liveTempo: live.beats } : performance),
     [live, performance],
+  )
+  const graph = useMemo(
+    () => (live ? liveGraphOf(live.beats, tempo, performance.bars) : null),
+    [live, tempo, performance.bars],
   )
 
   const stop = () => {
@@ -103,6 +109,7 @@ export function useLiveTempo(
     kept: live !== undefined,
     on: live?.on ?? false,
     recording,
+    graph,
     record,
     stop,
     tap,
