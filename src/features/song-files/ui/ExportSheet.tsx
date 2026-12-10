@@ -14,7 +14,12 @@ import { useLocale } from '@/shared/i18n'
 import { RowButton, Sheet, SheetContent, type Paint } from '@/shared/ui'
 import { useSongExport } from './use-song-export'
 import type { MusicXmlFormat } from '../model/export-music-xml'
-import { GRAPHICS_FORMATS, GRAPHICS_WORDS, type GraphicsFormat } from '../model/export-graphics'
+import {
+  GRAPHICS_FORMATS,
+  GRAPHICS_WORDS,
+  PDF_FORMATS,
+  type GraphicsFormat,
+} from '../model/export-graphics'
 
 export type ExportFiles = {
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
@@ -38,12 +43,14 @@ export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () =
   const graphicsRow = (format: GraphicsFormat): Row => ({
     key: format,
     title: t(`export.${GRAPHICS_WORDS[format]}`),
-    icon: format === 'pdf' ? FileText : FileImage,
+    icon: PDF_FORMATS.includes(format) ? FileText : FileImage,
     paint: 'grass',
     onSelect: () => files.graphics?.(format),
   })
   const rows: Row[] = [
-    ...(files.graphics ? [graphicsRow('pdf'), ...(files.parts ? [graphicsRow('parts')] : [])] : []),
+    ...(files.graphics
+      ? PDF_FORMATS.filter((format) => files.parts === true || format !== 'parts').map(graphicsRow)
+      : []),
     ...(files.musicXml
       ? [
           {
@@ -99,7 +106,7 @@ export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () =
         ]
       : []),
     ...(files.graphics
-      ? GRAPHICS_FORMATS.filter((format) => format !== 'pdf' && format !== 'parts').map(graphicsRow)
+      ? GRAPHICS_FORMATS.filter((format) => !PDF_FORMATS.includes(format)).map(graphicsRow)
       : []),
   ]
   return (

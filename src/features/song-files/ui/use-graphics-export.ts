@@ -15,6 +15,16 @@ const SAID = {
     done: 'songs:export.saidParts',
     failed: 'songs:export.partsFailed',
   },
+  twoUp: {
+    making: 'songs:export.makingPdf',
+    done: 'songs:export.saidTwoUp',
+    failed: 'songs:export.pdfFailed',
+  },
+  booklet: {
+    making: 'songs:export.makingPdf',
+    done: 'songs:export.saidBooklet',
+    failed: 'songs:export.pdfFailed',
+  },
   svg: {
     making: 'songs:export.makingGraphics',
     done: 'songs:export.saidGraphics',

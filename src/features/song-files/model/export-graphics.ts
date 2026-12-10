@@ -26,11 +26,14 @@ const JPEG_TYPE = 'image/jpeg'
 const JPEG_QUALITY = 0.92
 const PDF_TYPE = 'application/pdf'
 
-export const GRAPHICS_FORMATS = ['pdf', 'parts', 'svg', 'png'] as const
+export const GRAPHICS_FORMATS = ['pdf', 'parts', 'twoUp', 'booklet', 'svg', 'png'] as const
 export type GraphicsFormat = (typeof GRAPHICS_FORMATS)[number]
+export const PDF_FORMATS: readonly GraphicsFormat[] = ['pdf', 'parts', 'twoUp', 'booklet']
 export const GRAPHICS_WORDS = {
   pdf: 'pdf',
   parts: 'parts',
+  twoUp: 'twoUp',
+  booklet: 'booklet',
   svg: 'graphics',
   png: 'image',
 } as const satisfies Record<GraphicsFormat, string>
@@ -89,6 +92,69 @@ async function pdfPage(svg: string): Promise<PdfPage> {
       height: millimetres(svg, 'height') * POINTS_PER_MM,
     },
   }
+}
+
+const SIDES = 2
+const BOOKLET_SHEET = 4
+
+function bookletOrder(count: number): (number | null)[] {
+  const pages = Math.ceil(count / BOOKLET_SHEET) * BOOKLET_SHEET
+  const at = (page: number) => (page < count ? page : null)
+  return Array.from({ length: pages / BOOKLET_SHEET }, (_, sheet) => [
+    at(pages - 1 - sheet * SIDES),
+    at(sheet * SIDES),
+    at(sheet * SIDES + 1),
+    at(pages - SIDES - sheet * SIDES),
+  ]).flat()
+}
+
+async function sheetPage(
+  pages: readonly (HTMLCanvasElement | null)[],
+  svg: string,
+): Promise<PdfPage> {
+  const wide = millimetres(svg, 'width')
+  const high = millimetres(svg, 'height')
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.round(high * DOTS_PER_MM)
+  canvas.height = Math.round(wide * DOTS_PER_MM)
+  const paint = canvas.getContext('2d')
+  if (!paint) throw new Error('No canvas to draw the sheet on')
+  paint.fillStyle = '#ffffff'
+  paint.fillRect(0, 0, canvas.width, canvas.height)
+  const half = canvas.width / SIDES
+  pages.forEach((page, side) => {
+    if (!page) return
+    const scale = Math.min(half / page.width, canvas.height / page.height)
+    const width = page.width * scale
+    const height = page.height * scale
+    paint.drawImage(
+      page,
+      side * half + (half - width) / SIDES,
+      (canvas.height - height) / SIDES,
+      width,
+      height,
+    )
+  })
+  return {
+    jpeg: await canvasBytes(canvas, JPEG_TYPE, JPEG_QUALITY),
+    pixels: { width: canvas.width, height: canvas.height },
+    points: { width: high * POINTS_PER_MM, height: wide * POINTS_PER_MM },
+  }
+}
+
+async function sheetsOf(pages: readonly string[], booklet: boolean): Promise<PdfPage[]> {
+  const [first] = pages
+  if (first === undefined) return []
+  const canvases = await Promise.all(pages.map(pageCanvas))
+  const order = booklet ? bookletOrder(pages.length) : canvases.map((_, at) => at)
+  const sheets: PdfPage[] = []
+  for (let at = 0; at < order.length; at += SIDES) {
+    const pair = order
+      .slice(at, at + SIDES)
+      .map((page) => (page === null ? null : (canvases[page] ?? null)))
+    sheets.push(await sheetPage(pair, first))
+  }
+  return sheets
 }
 
 function partsOf(score: Score, names: readonly (string | undefined)[]): StaffId[][] {
@@ -161,6 +227,11 @@ export async function exportGraphics(
     return
   }
   const pages = await pagesOf(score.staves)
+  if (format === 'twoUp' || format === 'booklet') {
+    const name = format === 'booklet' ? `${file} - booklet.pdf` : `${file} - 2-up.pdf`
+    downloadFile(writePdf(await sheetsOf(pages, format === 'booklet')), name, PDF_TYPE)
+    return
+  }
   if (format === 'pdf') {
     downloadFile(writePdf(await Promise.all(pages.map(pdfPage))), `${file}.pdf`, PDF_TYPE)
     return

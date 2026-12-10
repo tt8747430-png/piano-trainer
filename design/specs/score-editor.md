@@ -1226,6 +1226,16 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### 2-up and Booklet (built 2026-12-10)
+
+Export gains 2-up (.pdf) and Booklet (.pdf) after Parts, as Dorico's Print mode page arrangements (Normal, 2-up,
+Booklet; `dorico/piano-trainer-comparison`, M16): a browser's print dialog has no booklet, and Safari no pages per
+sheet. Both turn the song's paper on its side and set two of its 300 dpi pages on each sheet, each scaled to half
+the sheet and centred. 2-up runs the pages in order; Booklet pads the pages to a multiple of four with blank pages
+and orders them so the sheets, printed on both sides and folded, read in order (the first sheet's front holds the
+last page and page 1, its back pages 2 and the second last). Files: `Title - 2-up.pdf`, `Title - booklet.pdf`;
+toasts "Making the PDF…", then "Exported as 2-up" or "Exported as a booklet". Board: the one export list.
+
 #### Test sound (built 2026-12-10)
 
 Each staff's card in Audio › Volume gains a Play button before S, "Test sound of Upper staff", as Sibelius's Mixer
