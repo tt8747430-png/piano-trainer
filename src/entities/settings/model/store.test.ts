@@ -41,6 +41,7 @@ const DEFAULTS = {
   recorder: DEFAULT_RECORDER,
   sidebar: DEFAULT_SIDEBAR,
   paletteFolded: true,
+  paletteNames: false,
   paletteCategory: null,
   editorMode: 'replace',
   midi: DEFAULT_MIDI,
@@ -102,6 +103,11 @@ describe('createSettingsStore', () => {
       input: true,
       device: null,
       sound: false,
+      suspend: false,
+      softest: 0,
+      filterControllers: false,
+      chordWindow: 'normal',
+      commands: { next: null, play: null, previous: null, undo: null },
     })
   })
 
@@ -126,27 +132,44 @@ describe('createSettingsStore', () => {
         metronome: true,
       },
       playback: {
+        ...DEFAULT_PLAYBACK,
         countdown: 'none',
         speedStep: 10,
       },
       otherHand: { look: 'show' },
-      sound: { staves: { bass: 35, staff0: 0 }, recording: 60, click: 5, master: 80, room: 'hall' },
+      sound: {
+        staves: { bass: 35, staff0: 0 },
+        recording: 60,
+        click: 5,
+        master: 80,
+        room: 'hall',
+        pans: {},
+        tuning: 440,
+      },
       trainer: { autoNext: true },
       keyboard: {
         namedKeys: 'none',
         typing: true,
         folded: true,
         foldedLandscape: false,
+        middleC: 'C4',
+        noteNaming: 'letters',
       },
       recorder: { click: false, tune: true, countIn: 2 },
       sidebar: 'collapsed',
       paletteFolded: false,
+      paletteNames: false,
       paletteCategory: 'clef',
       editorMode: 'insert',
       midi: {
         input: false,
         device: 'Piano',
         sound: true,
+        suspend: false,
+        softest: 0,
+        filterControllers: false,
+        chordWindow: 'normal',
+        commands: { next: null, play: null, previous: null, undo: null },
       },
       chordFinder: {
         remember: true,
@@ -162,6 +185,7 @@ describe('createSettingsStore', () => {
       tuner: { a4: 442 },
       scaleStaff: { tonic: true, tetrachords: false },
       scoreView: {
+        ...DEFAULT_SCORE_VIEW,
         layout: 'panorama',
         music: 'grid',
         diagramsStrip: false,
@@ -317,7 +341,7 @@ describe('createSettingsStore', () => {
   })
 
   it('starts afresh over a save of the version before the hands at the keys (R36)', () => {
-    expect(SETTINGS_VERSION).toBe(64)
+    expect(SETTINGS_VERSION).toBe(77)
     expect(restored({ theme: 'dark', editing: { hearNotes: false } }, 36)).toEqual(
       createSettingsStore({ storage: createMemoryStorage(), languages: ['en'] }).getState(),
     )
@@ -372,6 +396,8 @@ describe('createSettingsStore', () => {
       click: 100,
       master: 100,
       room: 'off',
+      pans: {},
+      tuning: 440,
     })
   })
 
@@ -406,6 +432,8 @@ describe('createSettingsStore', () => {
       typing: true,
       folded: false,
       foldedLandscape: true,
+      middleC: 'C4',
+      noteNaming: 'letters',
     })
     expect(keyboard(false).typing).toBe(false)
   })
@@ -423,6 +451,8 @@ describe('createSettingsStore', () => {
       typing: false,
       folded: true,
       foldedLandscape: true,
+      middleC: 'C4',
+      noteNaming: 'letters',
     })
   })
 
@@ -460,7 +490,7 @@ describe('createSettingsStore', () => {
   })
 
   it('restores the MIDI keyboard’s settings, an unknown value taking its default alone', () => {
-    const midi = { input: false, device: 'Piano', sound: true }
+    const midi = { ...DEFAULT_MIDI, input: false, device: 'Piano', sound: true }
     expect(restored({ midi }).midi).toEqual(midi)
     expect(restored({ midi: { ...midi, input: 1 } }).midi).toEqual({ ...midi, input: true })
     expect(restored({ midi: { ...midi, device: '' } }).midi).toEqual({ ...midi, device: null })
