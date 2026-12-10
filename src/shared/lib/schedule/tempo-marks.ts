@@ -37,7 +37,7 @@ const FERMATA: Readonly<Record<Fermata, number>> = {
 
 interface TempoChange {
   readonly tick: Tick
-  readonly kind: 'mark' | 'move' | 'held' | 'back' | 'pause'
+  readonly kind: 'mark' | 'move' | 'held' | 'back' | 'pause' | 'live'
   readonly target: number
   readonly until?: Tick
 }
@@ -46,7 +46,14 @@ function tempoChanges(
   notes: Marked,
   written: number | undefined,
   easings: readonly Easing[] = [],
+  live: readonly Easing[] = [],
 ): TempoChange[] {
+  const followed = live.map(({ tick, until, target }): TempoChange => ({
+    tick,
+    kind: 'live',
+    target,
+    until,
+  }))
   const eased = easings.map(({ tick, until, target }): TempoChange => ({
     tick,
     kind: 'pause',
@@ -76,7 +83,7 @@ function tempoChanges(
         })
       return changes
     })
-    .concat(eased)
+    .concat(eased, followed)
     .sort((a, b) => a.tick - b.tick)
 }
 
@@ -84,9 +91,12 @@ function factorAt(changes: readonly TempoChange[], tick: Tick): number {
   let base = 1
   let factor = 1
   let paused = 1
+  let live: number | null = null
   for (const change of changes) {
     if (change.tick > tick) break
-    if (change.kind === 'pause') {
+    if (change.kind === 'live') {
+      if (tick < (change.until ?? change.tick)) live = change.target
+    } else if (change.kind === 'pause') {
       if (tick < (change.until ?? change.tick)) paused = Math.min(paused, change.target)
     } else if (change.kind === 'mark') {
       base = change.target
@@ -98,7 +108,7 @@ function factorAt(changes: readonly TempoChange[], tick: Tick): number {
       factor = factor + (base * change.target - factor) * along
     }
   }
-  return factor * paused
+  return live ?? factor * paused
 }
 
 const stepFactor = (changes: readonly TempoChange[], step: number): number =>
@@ -108,8 +118,9 @@ export function tempoWarp(
   notes: Marked,
   written?: number,
   easings: readonly Easing[] = [],
+  live: readonly Easing[] = [],
 ): (tick: Tick) => number {
-  const changes = tempoChanges(notes, written, easings)
+  const changes = tempoChanges(notes, written, easings, live)
   if (changes.length === 0) return (tick) => tick
   const sums = [0]
   return (tick) => {

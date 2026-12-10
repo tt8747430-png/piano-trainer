@@ -886,6 +886,7 @@ def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=Fals
         else:
             out += _HPOPOVER('hdKeysOn', 'Piano keys', rows(SELROW('Piano', 'selKb', False), SELROW('Labels', 'selLab')), f'right: {keys_right}px; top: 65px', 320, phone)
     return out
+TAPI = _LI('<path d="M22 14a8 8 0 0 1-8 8"></path><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"></path><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"></path><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"></path><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>')
 MICI = _LI('<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"></path><path d="M19 11a7 7 0 0 1-14 0M12 18v3"></path>')
 _ACARD = f'box-sizing: border-box; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; padding: 4px 8px 4px 16px; display: flex; flex-direction: column'
 def _ALEVEL(lab, val, setv):
@@ -900,6 +901,9 @@ def AUDPANEL(phone=False):
     room = f'<section aria-label="Room" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Room</h3>{SEGC("hdRooms", 36, 14, True)}</section>'
     tune = f'<div style="min-height: 48px; display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; font-size: 15px">Concert pitch</span>' + STEPPER('hdTuneL', 'hdTuneDn', 'hdTuneUp', 96, less='Lower', more='Higher') + '</div>'
     tuning = f'<section aria-label="Tuning" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Tuning</h3>{tune}</section>'
+    live = (f'<div style="{_ACARD}; padding: 0">' + SWITCHROW('Play live tempo', 'hdLtOn', 'hdLt', 'hdLtTr', 'hdLtKn', line=False) + '</div>'
+            + '<div style="display: flex; gap: 8px">' + BTN('{{hdLtRecL}}', 'hdLtRec', kind='quiet', h=44) + BTN('Clear', 'hdLtClr', kind='quiet', h=44, attrs='disabled="{{hdLtNone}}" ') + '</div>')
+    livesec = f'<section aria-label="Live tempo" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Live tempo</h3>{live}</section>'
     master = (f'<div style="{_ACARD}"><div style="min-height: 44px; display: flex; align-items: center"><span style="flex: 1; font-size: 15px; font-weight: 600">Master volume</span></div>'
               + _ALEVEL('Master', 'hdVolM', 'hdSetVolM') + '</div>')
     part = (f'<div style="{_ACARD}"><div style="min-height: 44px; display: flex; align-items: center; gap: 4px"><span aria-hidden="true" style="flex: none; display: flex; margin-right: 8px; color: {SOFT}"><sc-if value="{{{{p.isVoice}}}}" hint-placeholder-val="{{{{false}}}}">{MICI}</sc-if><sc-if value="{{{{p.isKeys}}}}" hint-placeholder-val="{{{{true}}}}">{SZ(KEYSI, 20)}</sc-if></span>'
@@ -907,9 +911,10 @@ def AUDPANEL(phone=False):
             + ib('Solo', 'doSolo', 'solo', SOLOS) + MUTEB(d) + '</div>' + _ALEVEL('{{p.name}}', 'p.v', 'p.setV') + _APAN() + '</div>')
     parts = f'<section aria-label="Volume" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Volume</h3>{master}<sc-for list="{{{{hdParts}}}}" as="p" hint-placeholder-count="2">{part}</sc-for></section>'
     if phone:
-        return f'<div style="display: flex; flex-direction: column; gap: 24px; padding: 4px 0 0">{room}{tuning}{parts}</div>'
+        return f'<div style="display: flex; flex-direction: column; gap: 24px; padding: 4px 0 0">{room}{tuning}{livesec}{parts}</div>'
     return ('<div style="display: flex; flex-direction: column">' + FOLD('Room', WAVESI, 'Room', SEGC('hdRooms', 36, 14, True), first=True)
             + FOLD('Tune', GAUGEI, 'Tuning', tune)
+            + FOLD('Live', TAPI, 'Live tempo', live)
             + FOLD('Vol', AUDIOI, 'Volume', master + f'<sc-for list="{{{{hdParts}}}}" as="p" hint-placeholder-count="2">{part}</sc-for>') + '</div>')
 HDRKEYSBTN = (f'<button type="button" aria-label="Piano keys" data-tip="Piano keys · K" aria-haspopup="dialog" aria-expanded="{{{{hdKeysOn}}}}" onClick="{{{{hdKeys}}}}" style="{_HB}">'
               + SZ(KEYSI, 20) + '</button>').replace(f'style="{_HB}"', f'style="{_HB}; background: {{{{hdKeysBg}}}}; color: {ONB}"', 1)
@@ -921,7 +926,7 @@ def HDRKEYS(S, SET, TOAST, play, playing, loop, loop_on, loop_tip, parts):
             " const sp = S.speed ?? 100; const met = S.metro ? 'on' : (S.countBars ?? 1) ? 'count' : 'off'; const NEXT = { count: 'on', on: 'off', off: 'count' }; const MN = { count: 'Metronome: count-in', on: 'Metronome: on', off: 'Metronome: off' };"
             " const hands = (S.showR ?? 'show') === 'hide' ? 'lh' : (S.showL ?? 'show') === 'hide' ? 'rh' : 'both'; const rec = !!S.rec; const solo = S.solo ?? null; const mute = S.mute ?? []; const half = S.half ?? [];"
             " const kb = S.keys === false ? 'off' : (S.kbStyle ?? '3d'); const tr = S.trans ?? 0; const KEYS = ['G major', 'A♭ major', 'A major', 'B♭ major', 'B major', 'C major', 'D♭ major', 'D major', 'E♭ major', 'E major', 'F major', 'F♯ major'];"
-            " const tune = S.tune ?? 440; return { ...SUBS, hdTuneL: 'A = ' + tune + ' Hz', hdTuneDn: () => SET({ tune: Math.max(415, tune - 1) }), hdTuneUp: () => SET({ tune: Math.min(466, tune + 1) }), hdSubBack: () => SET({ hdSub: null }), hdOptsMain: pop === 'opts' && !sub, hdKeysMain: pop === 'keys' && !sub, hdClose: () => SET(shut), hdStart: () => SET({ bar: 1, beat: 1, ...shut }), hdPlay: " + play + ", hdPlayTip: (" + playing + ") ? 'Pause' : 'Play',"
+            " const tune = S.tune ?? 440; return { ...SUBS, hdTuneL: 'A = ' + tune + ' Hz', hdTuneDn: () => SET({ tune: Math.max(415, tune - 1) }), hdTuneUp: () => SET({ tune: Math.min(466, tune + 1) }), hdLtOn: (S.lt && S.ltOn !== false) ? 'true' : 'false', hdLtTr: (S.lt && S.ltOn !== false) ? '#44684A' : '#DAD1C8', hdLtKn: (S.lt && S.ltOn !== false) ? 22 : 2, hdLt: () => S.lt && SET({ ltOn: S.ltOn === false }), hdLtNone: S.lt ? null : 'true', hdLtRecL: S.ltRec ? 'Stop' : 'Record', hdLtRec: () => SET(S.ltRec ? { ltRec: false, lt: true, ltOn: true, " + TOAST("'Live tempo kept · bars 1–8'") + " } : { ltRec: true, " + TOAST("'Tap Space on each beat'") + " }), hdLtClr: () => SET({ lt: false, " + TOAST("'Live tempo cleared'") + " }), hdSubBack: () => SET({ hdSub: null }), hdOptsMain: pop === 'opts' && !sub, hdKeysMain: pop === 'keys' && !sub, hdClose: () => SET(shut), hdStart: () => SET({ bar: 1, beat: 1, ...shut }), hdPlay: " + play + ", hdPlayTip: (" + playing + ") ? 'Pause' : 'Play',"
             " hdPlayD: (" + playing + ") ? 'M7 4h4v16H7zM13 4h4v16h-4z' : 'M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z',"
             " hdOpts: tg('opts'), hdOptsOn: pop === 'opts', hdOptsX: pop === 'opts' ? 'true' : 'false',"
             " hdMet: () => { const n = NEXT[met]; SET({ metro: n === 'on', countBars: n === 'off' ? 0 : 1, " + TOAST("MN[n]") + " }); }, hdMetTip: MN[met], hdMetOff: met === 'off', "

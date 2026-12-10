@@ -30,6 +30,7 @@ import {
   waitsForNotes,
 } from '@/features/practice'
 import { syncRecording } from '@/features/edit-piece'
+import { useLiveTempo, type LiveTempoControls } from '@/features/live-tempo'
 import { recordPass } from '@/features/record-lesson'
 import {
   recordPractised,
@@ -56,6 +57,7 @@ interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   setVersion(version: SongVersion): void
   changeTrack(id: TrackId, change: Partial<TrackChoice>): void
   readonly recordingSync: number
+  readonly live: LiveTempoControls
   syncRecording(ms: number): void
   readonly bestBefore: number | null
 }
@@ -108,7 +110,15 @@ export function usePlayer(
         : null,
     [playsRecording, piece.recording, semitones, sync],
   )
-  const player = usePracticePlayer(performance, search, setSearch, piece.tempo, recording, staves)
+  const live = useLiveTempo(piece.id, performance, search.tempo ?? piece.tempo)
+  const player = usePracticePlayer(
+    live.performance,
+    search,
+    setSearch,
+    piece.tempo,
+    recording,
+    staves,
+  )
   const { passes } = player.practice.state
   const { state } = player.practice
   const waiting = state.playing && waitsForNotes(state.mode)
@@ -168,6 +178,7 @@ export function usePlayer(
     setVersion: (next) => setSearch({ version: next }),
     changeTrack: (id, change) => setSearch({ staves: stavesParam(withTrack(staves, id, change)) }),
     recordingSync: sync,
+    live,
     syncRecording: (ms) => syncRecording(pieces, piece.id, ms),
   }
 }

@@ -210,7 +210,9 @@ export function useScoreEditor(
         }
       : { from: bar.start, to: barsOf(draft)[bar.index + 1]?.start ?? Number.MAX_SAFE_INTEGER }
     const unfold = repeats && !looping
-    const performance = arrangeDraft(draft, { unfold, again: repeatsAfterJump })
+    const arranged = arrangeDraft(draft, { unfold, again: repeatsAfterJump })
+    const live = pieces.getState().liveTempo?.[target.id]
+    const performance = live?.on ? { ...arranged, liveTempo: live.beats } : arranged
     const played = schedule(performance, {
       tempo: draft.tempo * speed,
       hands: audibleHands('both'),

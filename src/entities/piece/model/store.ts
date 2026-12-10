@@ -1,4 +1,5 @@
 import { annotationOf, type Annotation } from './annotations'
+import { liveTempoOf, type LiveTempo } from './live-tempo'
 import type { StoreApi } from 'zustand/vanilla'
 import { isPatternId } from '@/entities/pattern'
 import {
@@ -59,6 +60,7 @@ export interface PiecesState {
   readonly recordingSync: Readonly<Record<string, number>>
   readonly songVersions: Readonly<Record<string, SongVersions>>
   readonly newLayout?: PieceLayout
+  readonly liveTempo?: Readonly<Record<string, LiveTempo>>
 }
 
 export type PiecesStore = StoreApi<PiecesState>
@@ -317,6 +319,13 @@ function sanitize(persisted: unknown, current: PiecesState): PiecesState {
       if (read) songVersions[id] = same(read, current.songVersions[id])
     }
   }
+  const liveTempo: Record<string, LiveTempo> = {}
+  if (isRecord(saved.liveTempo)) {
+    for (const [id, value] of Object.entries(saved.liveTempo)) {
+      const read = liveTempoOf(value)
+      if (read) liveTempo[id] = read
+    }
+  }
   return {
     versions,
     songs,
@@ -325,5 +334,6 @@ function sanitize(persisted: unknown, current: PiecesState): PiecesState {
     recordingSync,
     songVersions,
     ...optional('newLayout', savedLayout(saved.newLayout)),
+    ...(Object.keys(liveTempo).length > 0 ? { liveTempo } : {}),
   }
 }

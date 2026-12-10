@@ -95,6 +95,7 @@ export {
   type HandNote,
   type NoteHand,
   type Pattern,
+  type LiveBeat,
   type Performance,
   type PerformanceBar,
   type PerformanceNote,

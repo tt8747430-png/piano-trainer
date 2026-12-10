@@ -1,9 +1,10 @@
-import { AudioWaveform, Gauge, Volume1, Volume2, VolumeX } from 'lucide-react'
+import { AudioWaveform, Gauge, Pointer, Volume1, Volume2, VolumeX } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, TUNING, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useFold } from '@/features/fold-section'
+import type { LiveTempoControls } from '@/features/live-tempo'
 import {
   isSolo,
   soundOf,
@@ -23,8 +24,10 @@ import {
   Segmented,
   SoloIcon,
   Stepper,
+  SwitchRow,
   VolumeSlider,
 } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import type { ScoreTrack } from '@/widgets/practice-player'
 import { PartGlyph, PartToggle } from './PartControls'
@@ -85,10 +88,12 @@ export function AudioPanel({
   tracks,
   staves,
   onStaves,
+  live,
 }: {
   tracks: readonly ScoreTrack[]
   staves: PlayerStaves
   onStaves: (next: PlayerStaves) => void
+  live?: LiveTempoControls | undefined
 }) {
   const { t } = useTranslation('player')
   const settings = useSettingsStoreApi()
@@ -96,6 +101,7 @@ export function AudioPanel({
   const room = useFold('player.audio.room')
   const tuning = useFold('player.audio.tuning')
   const volume = useFold('player.audio.volume')
+  const liveFold = useFold('player.audio.live')
   const laptop = useMediaQuery(LAPTOP)
   const level = (id: TrackId) => (id === 'recording' ? sound.recording : (sound.staves[id] ?? 100))
   const setLevel = (id: TrackId, percent: number) =>
@@ -133,6 +139,32 @@ export function AudioPanel({
           />
         </div>
       </AudioSection>
+      {live && (
+        <AudioSection laptop={laptop} icon={Pointer} title={t('audio.live.title')} fold={liveFold}>
+          <div className="card overflow-hidden has-focus-visible:overflow-visible">
+            <SwitchRow
+              label={t('audio.live.play')}
+              checked={live.on}
+              disabled={!live.kept}
+              onCheckedChange={live.switchOn}
+              className="min-h-11 w-full px-3 text-[0.9375rem]"
+            />
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="quiet"
+              className="flex-1"
+              aria-pressed={live.recording}
+              onClick={live.recording ? live.stop : live.record}
+            >
+              {t(live.recording ? 'audio.live.stop' : 'audio.live.record')}
+            </Button>
+            <Button variant="quiet" className="flex-1" disabled={!live.kept} onClick={live.clear}>
+              {t('audio.live.clear')}
+            </Button>
+          </div>
+        </AudioSection>
+      )}
       <AudioSection laptop={laptop} icon={Volume2} title={t('audio.volume')} fold={volume}>
         <div className={CARD}>
           <div className={head}>

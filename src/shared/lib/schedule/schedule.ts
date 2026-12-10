@@ -207,7 +207,16 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const swung = placement(performance, options.swing, checkedTempo(options.tempo))
   const marked = performance.timing ?? performance.notes
   const { espressivo = 'senza', rubato = 'meccanico' } = options
-  const warp = tempoWarp(marked, performance.bars[0]?.tempo, rubatoEasings(performance, rubato))
+  const warp = tempoWarp(
+    marked,
+    performance.bars[0]?.tempo,
+    rubatoEasings(performance, rubato),
+    (performance.liveTempo ?? []).map(({ tick, until, factor }) => ({
+      tick,
+      until,
+      target: factor,
+    })),
+  )
   const place = (tick: Tick) => warp(swung(tick))
   const pedal = pedalHeld(performance.pedal)
   const counted = options.countIn ? countInBeats(performance, fromTick) : []

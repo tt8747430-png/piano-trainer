@@ -226,6 +226,10 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Live tempo (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Audio gains Live
+  tempo after Tuning: Record, tap Space on each beat, the music follows; Play live tempo plays it back, Clear with
+  Undo, as Sibelius's Play › Live Tempo.
+
 - **Shape notes (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** View gains Shape notes
   after Note colours: Aikin's seven heads by the note's degree in the key, as Flat's view option and Sibelius's Apply
   Shape Notes; Note names win over it.

@@ -122,4 +122,6 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
       Dorico's Lines panel and MuseScore's Lines palette.
 - [ ] `accidentals.json`'s other systems: Gould's quarter-tone arrows, 17-ET, 53-ET Turkish (Dorico's).
 - [x] Shape notes (View, Aikin's seven shapes, drawn by the app over Verovio's heads).
-- [ ] Remaining research candidates: Live Tempo, parts.
+- [x] Live tempo (Audio: Record by tapping Space, Play live tempo, Clear), as Sibelius's.
+- [ ] Live tempo's Calibrate, Tap Points and Display graph (Sibelius §6.1, §6.3).
+- [ ] Remaining research candidates: parts.

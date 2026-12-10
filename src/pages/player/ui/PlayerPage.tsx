@@ -84,6 +84,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     recordingSync,
     syncRecording,
     bestBefore,
+    live,
   } = usePlayer(piece, search, setSearch)
   const keyName = useKeyName()
   const pieces = usePiecesStoreApi()
@@ -310,6 +311,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             tracks={tracks}
             staves={staves}
             onStaves={(next) => setSearch({ staves: stavesParam(next) })}
+            live={live}
           />
         }
         playback={

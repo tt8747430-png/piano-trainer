@@ -1199,6 +1199,17 @@ Sibelius's, Dorico's and MuseScore's lines: three octaves, written 36 semitones 
 Technique text, read from MusicXML's words "loco". Board: Pitch on Editor, EditorDraft, EditorLaptop,
 EditorDraftLaptop, which also drew 15ma and 15mb for the first time.
 
+#### Live tempo (built 2026-12-10)
+
+Audio holds Live tempo after Tuning, as Sibelius's Play › Live Tempo (`sibelius/playback-and-midi/PLAYBACK.md` §6):
+Play live tempo (a switch, grey until a tempo is kept), then Record and Clear. Record turns into Stop; Space taps
+each beat from the song's start and the beat sounds at once at the tempo of the last two taps, so the music follows
+the hand as Sibelius's orchestra does; Esc or Stop keeps it ("Live tempo kept · bars 1–8", Undo). The taps become a
+tempo per beat, held after the last tap to the end (Sibelius keeps the last tempo), kept with the song
+(`pt-pieces`' `liveTempo`, by song, read when present, so no saved song is set aside), and played in the Player and
+the editor while the switch is on, over the tempo marks and rubato (Sibelius: the performance wins). Clear goes at
+once with Undo. Not built from Sibelius's: Calibrate, Tap Points and the Display graph.
+
 #### Shape notes (built 2026-12-10)
 
 View › On the page holds Shape notes after Note colours, off, as Flat's view option (`FLAT_SETTINGS_TOOLS_FLOWS.md`,

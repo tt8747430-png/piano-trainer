@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   Clipboard,
@@ -15,6 +15,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
+import { useLiveTempo } from '@/features/live-tempo'
 import { setScoreView } from '@/features/set-preference'
 import { RailActs } from '@/features/shortcuts-help'
 import { useSectionKeys } from './use-section-keys'
@@ -34,6 +35,7 @@ import { AudioPanel, SongVersions } from '@/widgets/player-setup'
 import { controlsFor, useScoreTracks } from '@/widgets/practice-player'
 import { EditingViewContext, OwnLayoutContext, ViewPanel } from '@/widgets/score-view-menu'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 import type { EditorPanel } from '../model/edit-search'
 import { useEditorStaves } from '../model/use-editor-staves'
@@ -223,9 +225,11 @@ export function EditorView() {
 }
 
 export function EditorAudio() {
-  const draftStaves = useEditorState((state) => state.draft.staves)
-  const piano = useEditorState((state) => !state.draft.leadSheet)
-  const tracks = useScoreTracks({ staves: draftStaves, piano, recording: false })
+  const { meta } = useScoreEditorContext()
+  const draft = useEditorState((state) => state.draft)
+  const tracks = useScoreTracks({ staves: draft.staves, piano: !draft.leadSheet, recording: false })
   const [staves, setStaves] = useEditorStaves()
-  return <AudioPanel tracks={tracks} staves={staves} onStaves={setStaves} />
+  const performance = useMemo(() => arrangeDraft(draft), [draft])
+  const live = useLiveTempo(meta.id, performance, draft.tempo)
+  return <AudioPanel tracks={tracks} staves={staves} onStaves={setStaves} live={live} />
 }

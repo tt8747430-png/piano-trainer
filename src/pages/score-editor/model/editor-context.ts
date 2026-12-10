@@ -59,7 +59,7 @@ export interface ScoreEditorValue {
     readonly openField: (field: SheetField | null) => void
   }
   readonly meta: {
-    readonly id: string
+    readonly id: EditorTarget['id']
     readonly title: string
     readonly playing: boolean
     readonly kind: EditorTarget['kind']

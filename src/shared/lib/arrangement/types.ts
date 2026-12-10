@@ -173,6 +173,11 @@ export interface BeatGroup {
   readonly chord?: number
   readonly notes: readonly number[]
 }
+export interface LiveBeat {
+  readonly tick: Tick
+  readonly until: Tick
+  readonly factor: number
+}
 export interface Performance {
   readonly key: Key
   readonly meter: Meter
@@ -187,4 +192,5 @@ export interface Performance {
   readonly beatGroups: readonly BeatGroup[]
   readonly pedal: readonly PedalEvent[]
   readonly timing?: readonly { readonly startTick: Tick; readonly marks: NoteMarks }[]
+  readonly liveTempo?: readonly LiveBeat[]
 }
