@@ -182,6 +182,8 @@ export const songs: LocaleResources['songs'] = {
     appsFolder: 'Добавлять песни во встроенные плейлисты могут только редакторы',
     expand: 'Показать плейлисты в «{{name}}»',
     collapse: 'Скрыть плейлисты в «{{name}}»',
+    find: 'Найти плейлист',
+    noMatch: 'Нет плейлиста «{{query}}».',
   },
   folder: {
     archived: 'В архиве',

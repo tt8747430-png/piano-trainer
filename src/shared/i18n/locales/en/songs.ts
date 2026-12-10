@@ -169,6 +169,8 @@ export const songs = {
     appsFolder: 'Only editors can add songs to built-in playlists',
     expand: 'Show the playlists in {{name}}',
     collapse: 'Hide the playlists in {{name}}',
+    find: 'Find a playlist',
+    noMatch: 'No playlist matches “{{query}}”.',
   },
   folder: {
     archived: 'Archived',

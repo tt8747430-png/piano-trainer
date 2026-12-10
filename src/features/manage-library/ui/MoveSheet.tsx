@@ -1,5 +1,5 @@
 import { Check, ChevronDown, FolderPlus, House } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   childFolders,
@@ -13,13 +13,26 @@ import {
   type LibraryLayout,
   type ShelvedFolder,
 } from '@/entities/library'
-import { cn } from '@/shared/lib'
+import { cn, hasFinePointer } from '@/shared/lib'
 import { say, Sheet, SheetContent } from '@/shared/ui'
+import { Input } from '@/shared/ui/primitives/input'
 import type { Moving } from '../move-to'
 import { FolderSheet } from './FolderSheet'
 import { useLibraryActs } from './use-library-acts'
 
 type Place = FolderId | null
+
+const FILTER_FROM = 8
+
+const stepRows = (event: KeyboardEvent<HTMLElement>) => {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+  const rows = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button[data-row]')]
+  if (!rows.length) return
+  event.preventDefault()
+  const at = rows.findIndex((row) => row === document.activeElement)
+  const next = event.key === 'ArrowDown' ? at + 1 : at < 0 ? rows.length - 1 : at - 1
+  rows[Math.min(Math.max(next, 0), rows.length - 1)]?.focus()
+}
 
 const ROW =
   'flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-1.5 text-left text-lg leading-snug font-semibold transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3'
@@ -133,6 +146,13 @@ function MovePicker({
         ? t('move.appsFolder')
         : null
   const [shut, setShut] = useState<ReadonlySet<FolderId>>(new Set())
+  const [query, setQuery] = useState('')
+  const [focusFirst] = useState(hasFinePointer)
+  const filtering = layout.folders.length >= FILTER_FROM
+  const wanted = query.trim().toLocaleLowerCase()
+  const found = wanted
+    ? layout.folders.filter((folder) => nameOf(folder).toLocaleLowerCase().includes(wanted))
+    : []
   const toggle = (id: FolderId) =>
     setShut((was) => {
       const next = new Set(was)
@@ -163,40 +183,84 @@ function MovePicker({
       )
     })
 
+  const foundRows = found.map((folder) => (
+    <li key={folder.id}>
+      <PlaceRow
+        depth={0}
+        tile={<FolderTile look={folder} />}
+        name={nameOf(folder)}
+        here={here === folder.id}
+        barred={barredWhy(folder)}
+        onPick={() => onPick(folder.id)}
+      />
+    </li>
+  ))
+  const pickFirst = () => {
+    const first = found.find((folder) => here !== folder.id && barredWhy(folder) === null)
+    if (first) onPick(first.id)
+  }
+
   return (
-    <ul className="flex flex-col">
-      <li>
-        <PlaceRow
-          depth={0}
-          tile={
-            <span
-              aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-control bg-muted text-foreground [&_svg]:size-5"
-            >
-              <House />
-            </span>
-          }
-          name={t('library.home')}
-          here={here === null}
-          barred={null}
-          onPick={() => onPick(null)}
+    <div className="flex flex-col gap-3" onKeyDown={stepRows}>
+      {filtering ? (
+        <Input
+          type="search"
+          aria-label={t('move.find')}
+          placeholder={t('move.find')}
+          autoFocus={focusFirst}
+          enterKeyHint="go"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') pickFirst()
+          }}
+          className="h-11 text-base"
         />
-      </li>
-      {folderRows(null, 0)}
-      <li>
-        <div className="flex items-center">
-          <button type="button" onClick={onNewFolder} className={cn(ROW, 'text-link')}>
-            <span
-              aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-control border border-dashed border-border [&_svg]:size-5"
-            >
-              <FolderPlus />
-            </span>
-            <span className="min-w-0 flex-1 break-words">{t('move.newFolder')}</span>
-          </button>
-        </div>
-      </li>
-    </ul>
+      ) : null}
+      <ul className="flex flex-col">
+        {wanted ? (
+          found.length ? (
+            foundRows
+          ) : (
+            <li className="px-2 py-3 text-muted-foreground">{t('move.noMatch', { query })}</li>
+          )
+        ) : (
+          <>
+            <li>
+              <PlaceRow
+                depth={0}
+                tile={
+                  <span
+                    aria-hidden
+                    className="grid size-12 shrink-0 place-items-center rounded-control bg-muted text-foreground [&_svg]:size-5"
+                  >
+                    <House />
+                  </span>
+                }
+                name={t('library.home')}
+                here={here === null}
+                barred={null}
+                onPick={() => onPick(null)}
+              />
+            </li>
+            {folderRows(null, 0)}
+          </>
+        )}
+        <li>
+          <div className="flex items-center">
+            <button type="button" data-row onClick={onNewFolder} className={cn(ROW, 'text-link')}>
+              <span
+                aria-hidden
+                className="grid size-12 shrink-0 place-items-center rounded-control border border-dashed border-border [&_svg]:size-5"
+              >
+                <FolderPlus />
+              </span>
+              <span className="min-w-0 flex-1 break-words">{t('move.newFolder')}</span>
+            </button>
+          </div>
+        </li>
+      </ul>
+    </div>
   )
 }
 
@@ -223,6 +287,7 @@ function PlaceRow({
     <div className="flex items-center" style={{ paddingLeft: `${Math.min(depth, 4) * 1.25}rem` }}>
       <button
         type="button"
+        data-row
         aria-disabled={here || barred !== null || undefined}
         title={barred ?? undefined}
         onClick={here ? undefined : barred ? () => say(barred) : onPick}
