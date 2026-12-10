@@ -221,7 +221,6 @@ export const music = {
   },
   sheet: {
     label: 'Sheet music',
-    firstPage: 'The first page',
     page: 'Page {{n}} of {{of}}',
     play: 'Play {{chord}}',
     pick: 'Show and play {{chord}}',

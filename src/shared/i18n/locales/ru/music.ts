@@ -223,7 +223,6 @@ export const music: LocaleResources['music'] = {
   },
   sheet: {
     label: 'Ноты',
-    firstPage: 'Первая страница',
     page: 'Страница {{n}} из {{of}}',
     play: 'Сыграть {{chord}}',
     pick: 'Показать и сыграть {{chord}}',

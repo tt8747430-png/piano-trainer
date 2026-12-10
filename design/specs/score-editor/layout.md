@@ -284,7 +284,8 @@ justification only on a page at least 60% full, as our own pass around Verovio.
 `ENGINE_ALGORITHMS.md` §2.3: a final system under 80% full takes bars from the systems before it. The page is drawn
 once unjustified to read each bar's natural width (`balance.ts`); if the last system is short, the fewest last
 systems that can be re-broken evenly (smallest equal width that still gives the same number of systems) are re-broken
-so the last reaches 0.8 of the width, else 0.7, else 0.6, and the page is drawn again with those breaks. Fixed bars per
+so the last reaches 0.8 of the width, else 0.7, else 0.6, and the page is drawn again with those breaks. This is
+the exported and printed page (`pageGraphics`); the editor's own page is laid out line by line in `ScoreSheet`. Fixed bars per
 system (Layout) is left as set.
 
 ### Pages justified from 60% full, as Dorico's (built 2026-12-10)
@@ -292,4 +293,4 @@ system (Layout) is left as set.
 `ENGINE_ALGORITHMS.md` §3.4: a page's systems are spread down to its foot only when the page is already at least 60%
 full. Verovio's `justifyVertically` stretches every page, the last short one too, so the page is drawn as it is, each
 page's fill read from its lowest line (`pageFills`), and only when one qualifies drawn again justified, each page
-taken from the draw its fill calls for.
+taken from the draw its fill calls for. The exported and printed pages only, as above.

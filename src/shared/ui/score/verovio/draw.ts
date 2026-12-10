@@ -221,22 +221,6 @@ async function engraveFilled(mei: string, options: EngraveOptions): Promise<stri
     : pages
 }
 
-export async function drawPage(
-  score: Score,
-  host: HTMLElement,
-  options: PageDrawing,
-  signal: AbortSignal,
-): Promise<boolean> {
-  const [svg = ''] = await engraveBalanced(score, options)
-  if (signal.aborted) return false
-  const element = pageElement(svg, host.ownerDocument)
-  finishPage(element, score, options)
-  element.removeAttribute('width')
-  element.removeAttribute('height')
-  host.replaceChildren(element)
-  return true
-}
-
 export async function pageGraphics(score: Score, options: PageDrawing): Promise<string[]> {
   const pages = await engraveBalanced(score, options)
   const serializer = new XMLSerializer()

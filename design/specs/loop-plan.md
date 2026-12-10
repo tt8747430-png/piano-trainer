@@ -70,8 +70,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
 
 - [ ] [dorico] Handles on slurs and ties (start, end, two control points) and beams (two end heights), each a stored
       delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
-- [ ] [tests] The Layout panel's preview tests (2) fail since before this session: no "The first page" figure, no A3
-      radio; to fix in their own item. (The instruments' two, from the organ commit, fixed.)
+- [ ] [tests] The Layout panel's tests (2) still look for the page thumbnail that Layout live removed ("The first
+      page" figure, an A3 radio): rewrite them on the editor's live page. (The instruments' two, fixed.)
+- [ ] [engrave] The editor's own page (`ScoreSheet`, line by line) to take the last-system balancing and the 60%
+      vertical justification that the exported pages (`pageGraphics`) now have.
 - [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
