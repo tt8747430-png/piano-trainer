@@ -231,6 +231,21 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                     item(t(`noteheads.${head}`), act({ type: 'notehead', head })),
                   ),
                 ])}
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup>
+                {sub(t('scoreMenu.chordSymbols'), [
+                  item(t('renameChord'), act({ type: 'renameChord' })),
+                  item(t('words.numeral'), act({ type: 'numeral' })),
+                  item(t('words.nashville'), act({ type: 'nashville' })),
+                  item(t('realizeChords'), act({ type: 'realize' })),
+                  item(t('nameChords'), act({ type: 'nameChords' })),
+                ])}
+                {sub(t('scoreMenu.text'), [
+                  item(t('words.text'), field('text'), toolKeys('annotation')),
+                  item(t('words.boxed'), act({ type: 'textBox' })),
+                  item(t('words.figures'), field('figures')),
+                ])}
                 {sub(t('scoreMenu.voices'), [
                   item(t('voice.two'), act({ type: 'voice' }), toolKeys('voiceTwo')),
                   item(t('voice.exchange'), act({ type: 'exchangeVoices' })),

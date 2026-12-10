@@ -151,6 +151,8 @@ export const editor = {
     voices: 'Voices',
     transformations: 'Transformations',
     position: 'Position',
+    chordSymbols: 'Chord symbols',
+    text: 'Text',
   },
   copy: 'Copy',
   cut: 'Cut',

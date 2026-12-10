@@ -153,6 +153,8 @@ export const editor: LocaleResources['editor'] = {
     voices: 'Голоса',
     transformations: 'Преобразования',
     position: 'Положение',
+    chordSymbols: 'Аккордовые обозначения',
+    text: 'Текст',
   },
   copy: 'Копировать',
   cut: 'Вырезать',
