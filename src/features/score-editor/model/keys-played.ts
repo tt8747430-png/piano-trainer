@@ -4,7 +4,7 @@ import { setChord } from './chords'
 import { commit } from './history'
 import { addToChord, insertNotes, repitchNotes, writeNotes } from './notes'
 import type { EditorState, Struck } from './state'
-import { barAt } from './timeline'
+import { barAt, totalTicks } from './timeline'
 
 const STRUCK_TOGETHER_MS = 100
 
@@ -27,24 +27,25 @@ export function keyPlayed(
     struck !== null &&
     struck.layer === layer &&
     time - struck.time <= together &&
-    (layer === 'chords' ? struck.at === caret : true)
+    (layer === 'chords' ? struck.at === caret || struck.written : true)
   if (layer === 'chords') {
+    const at = joining ? struck.at : caret
     const keys = joining ? [...struck.keys, key] : [key]
     const chord = chordOfKeys(keys)
     const before = joining && struck.written
     const nextStruck: Struck = {
-      at: caret,
+      at,
       time: joining ? struck.time : time,
       keys,
       layer,
       written: before || chord !== undefined,
     }
     if (!chord) return { ...state, struck: nextStruck }
-    const bar = barAt(draft, caret)
+    const bar = barAt(draft, at)
     return commit(
       state,
-      setChord(draft, bar.index, caret - bar.start, chord),
-      { struck: nextStruck },
+      setChord(draft, bar.index, at - bar.start, chord),
+      { struck: nextStruck, caret: Math.min(at + stepOf(state), totalTicks(draft)) },
       before,
     )
   }

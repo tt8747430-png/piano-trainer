@@ -1227,6 +1227,14 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Chord symbols by playing move on (built 2026-12-10)
+
+With the caret in the chord symbols, keys struck together (within 100 ms, from a MIDI keyboard or the keys on
+screen) name a chord at the caret, and the caret then steps on by the chosen value, as Sibelius's chord-symbol
+input by playing (Ref p.543; `PIANO_TRAINER_VS_SIBELIUS.md` §2.6: "the caret advances"), so a song's chords are
+played in one after another. A key joining the same stroke renames that chord where it was struck, not at the
+moved caret (`keys-played.ts`). Nothing drawn changes; the board's chord row is as before.
+
 #### Search runs every shortcut (built 2026-12-10)
 
 Search at the rail's foot (/, ⌘K) lists, after its Suggested acts, every shortcut the screen holds under Shortcuts

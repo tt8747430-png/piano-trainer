@@ -238,6 +238,9 @@ owner's, typos fixed.
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.
 
+- **Chord symbols by playing move on (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):**
+  a chord played into the chord symbols is written, then the caret steps on, as Sibelius's.
+
 - **Search runs every shortcut (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):**
   Search lists the screen's shortcuts after its suggested acts and runs the one chosen, as Dorico's Jump bar.
 
