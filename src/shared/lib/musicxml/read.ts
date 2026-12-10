@@ -1199,7 +1199,10 @@ function readNote(
     midi,
     spelled: { letter, accidental },
     ...(finger ? { finger } : {}),
-    ...(childOf(note, 'accidental')?.attrs.parentheses === 'yes' ? { courtesy: true } : {}),
+    ...(childOf(note, 'accidental')?.attrs.parentheses === 'yes' &&
+    childOf(note, 'accidental')?.attrs.cautionary !== 'yes'
+      ? { courtesy: true }
+      : {}),
     marks,
     lyrics,
     tieStart,

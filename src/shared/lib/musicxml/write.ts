@@ -797,7 +797,7 @@ class PartWriter {
                   )
                 : written.accidental === null
                   ? ''
-                  : accidentalXml(written.accidental, written.courtesy),
+                  : accidentalXml(written.accidental, written.courtesy, written.reminder),
           modification,
           marks?.slash === 'beat'
             ? text('stem', 'none')
@@ -1154,9 +1154,13 @@ const ACCIDENTALS: Readonly<Record<number, string>> = {
   3: 'triple-sharp',
 }
 
-const accidentalXml = (accidental: number, courtesy?: true) =>
+const accidentalXml = (accidental: number, courtesy?: true, reminder?: true) =>
   courtesy
-    ? tag('accidental', { parentheses: 'yes' }, ACCIDENTALS[accidental] ?? 'natural')
+    ? tag(
+        'accidental',
+        reminder ? { cautionary: 'yes', parentheses: 'yes' } : { parentheses: 'yes' },
+        ACCIDENTALS[accidental] ?? 'natural',
+      )
     : text('accidental', ACCIDENTALS[accidental] ?? 'natural')
 
 function technicalXml(finger: number | undefined, marks: NoteMarks | undefined): string {

@@ -93,7 +93,7 @@ function respelledBar(
     }
     if (spelling.accidentals === 'every') {
       if (note.accidental !== accidental || note.courtesy) {
-        const { courtesy: _was, ...plain } = note
+        const { courtesy: _was, reminder: _reminded, ...plain } = note
         changed.set(`${v} ${e} ${i}`, { ...plain, accidental })
       }
       octaves.set(note.octave, accidental)
@@ -109,7 +109,8 @@ function respelledBar(
       ([, was]) => was !== accidental,
     )
     if (spelling.courtesy === 'show' && (otherOctave || lastBar)) {
-      if (!note.uncautioned) changed.set(`${v} ${e} ${i}`, { ...note, accidental, courtesy: true })
+      if (!note.uncautioned)
+        changed.set(`${v} ${e} ${i}`, { ...note, accidental, courtesy: true, reminder: true })
       octaves.set(note.octave, accidental)
     }
   }
