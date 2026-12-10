@@ -8,12 +8,13 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · c3e7e377f · REPLAY · Shortcuts' Playback gains Replay ⌥Space after Play or stop, as Sibelius's · EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 63118ee3b · FORCE · Notes gains Force duration after Laissez vibrer tie, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · b0e398284 · XVOICE · Notes gains Exchange voices after Voice 2, as MuseScore's and Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 2c7f45d06 · REALIZE · Bars gains Realize chord symbols after Fill with slashes, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 4ca324a5f · BOXED · Text gains Boxed text after Text, as Sibelius's Boxed text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
+
+- 2026-12-10 · c3e7e377f · REPLAY · Shortcuts' Playback gains Replay ⌥Space after Play or stop, as Sibelius's · EditorLaptop, EditorDraftLaptop · v1102
+- 2026-12-10 · 63118ee3b · FORCE · Notes gains Force duration after Laissez vibrer tie, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1102
+- 2026-12-10 · b0e398284 · XVOICE · Notes gains Exchange voices after Voice 2, as MuseScore's and Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1102
+- 2026-12-10 · 2c7f45d06 · REALIZE · Bars gains Realize chord symbols after Fill with slashes, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1102
+- 2026-12-10 · 4ca324a5f · BOXED · Text gains Boxed text after Text, as Sibelius's Boxed text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1102
 
 - 2026-12-10 · 9c294e4f7 · BARLEN · Bars gains Bar length (4/4▾) after Join bars, as MuseScore's Actual duration · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1101
 - 2026-12-10 · d4acc8dc9 · TRIMEND · Bars gains Delete empty bars at end after Join bars, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1101
