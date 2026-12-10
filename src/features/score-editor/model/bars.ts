@@ -1,4 +1,11 @@
-import { beatsPerBar, playOrder, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import {
+  beatsPerBar,
+  meterParts,
+  playOrder,
+  TICKS_PER_BEAT,
+  type Meter,
+  type Tick,
+} from '@/shared/lib/music'
 import { staffPlace } from '@/shared/lib/notation'
 import type { BarsClip } from './clip'
 import {
@@ -432,4 +439,33 @@ export function emptyTrailingBars(draft: Draft): BarRange | null {
     from -= 1
   }
   return from < placed.length ? { from, to: placed.length - 1 } : null
+}
+
+const unitTicks = (meter: Meter): Tick => (TICKS_PER_BEAT * 4) / meterParts(meter).unit
+
+export interface BarLength {
+  readonly units: number
+  readonly unit: number
+  readonly written: number
+}
+
+export function barLength(draft: Draft, index: number): BarLength | null {
+  const placed = barsOf(draft)[index]
+  if (!placed) return null
+  const meter = sectionMeter(draft, placed.section)
+  return {
+    units: Math.round(placed.bar.ticks / unitTicks(meter)),
+    unit: meterParts(meter).unit,
+    written: meterParts(meter).count,
+  }
+}
+
+export function setBarLengths(draft: Draft, { from, to }: BarRange, units: number): Draft {
+  let next = draft
+  for (let index = from; index <= to; index += 1) {
+    const placed = barsOf(next)[index]
+    if (!placed) continue
+    next = setBarTicks(next, index, units * unitTicks(sectionMeter(next, placed.section)))
+  }
+  return next
 }

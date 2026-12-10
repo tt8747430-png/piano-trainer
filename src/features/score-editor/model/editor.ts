@@ -26,7 +26,7 @@ import {
   chordSet,
   chosenBars,
 } from './form-edits'
-import { lineEndMoved } from './bars'
+import { lineEndMoved, setBarLengths } from './bars'
 import { fillSlashes } from './slashes'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
@@ -823,6 +823,10 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             struck: null,
             selection: state.selection,
           })
+    case 'barLength':
+      return commit(state, setBarLengths(draft, chosenBars(state), action.units), {
+        selection: state.selection,
+      })
     case 'slashes':
       return layer === 'chords'
         ? state

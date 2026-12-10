@@ -714,6 +714,7 @@ export const editor: LocaleResources['editor'] = {
     join: 'Объединить такты',
     unroll: 'Развернуть повторы',
     trimEnd: 'Удалить пустые такты в конце',
+    length: 'Длина такта',
     newLine: 'Разрыв системы',
     newSection: 'Новый раздел',
   },

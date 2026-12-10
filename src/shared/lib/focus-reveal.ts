@@ -1,5 +1,7 @@
 import { isTextField } from './keyboard-reveal'
 
+export const RING_REACH = 5
+
 const ALIGNS: Partial<Record<string, ScrollLogicalPosition>> = {
   start: 'start',
   center: 'center',

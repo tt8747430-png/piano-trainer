@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Bar length (the loop, 2026-12-10, MuseScore's Actual duration):** Bars' key with a units stepper; and the
+  score now pans to a Tab's focus, so no ring is cut under the keys.
 - **Delete empty bars at end (the loop, 2026-12-10, MuseScore's Remove empty trailing measures):** Bars' key after
   Join bars; the app's Bars order brought to the board's.
 - **Rhythmic slashes (the loop, 2026-12-10, MuseScore's Toggle rhythmic slash notation):** the chosen notes as

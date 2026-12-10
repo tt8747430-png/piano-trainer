@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next'
+import { ChevronDown } from 'lucide-react'
 import {
+  barLength,
   canFillSlashes,
   chosenBars,
   emptyTrailingBars,
@@ -11,6 +13,8 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
 import type { Tool } from '../model/shortcuts'
 import { PaletteKey } from './palette-keys'
+import { Stepper } from '@/shared/ui'
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 
 const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 'split', 'join']
 
@@ -53,6 +57,7 @@ export function BarKeys() {
   return (
     <>
       {EDIT_KEYS.map(barKey)}
+      <BarLengthKey />
       <PaletteKey
         label={t('bars.trimEnd')}
         disabled={!trailing}
@@ -150,6 +155,52 @@ export function BarKeys() {
         </svg>
       </PaletteKey>
     </>
+  )
+}
+
+const MOST_UNITS = 32
+
+function BarLengthKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const units = useEditorState(
+    (state) => barLength(state.draft, chosenBars(state).from)?.units ?? 4,
+  )
+  const unit = useEditorState((state) => barLength(state.draft, chosenBars(state).from)?.unit ?? 4)
+  const written = useEditorState(
+    (state) => barLength(state.draft, chosenBars(state).from)?.written ?? 4,
+  )
+  const label = t('bars.length')
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <PaletteKey label={label} pressed={units !== written}>
+            <span aria-hidden className="flex items-center gap-0.5">
+              <span className="font-display text-[0.9375rem] leading-none font-semibold tabular-nums">
+                {units}/{unit}
+              </span>
+              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
+            </span>
+          </PaletteKey>
+        }
+      />
+      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <span className="min-w-0">{label}</span>
+          <Stepper
+            label={label}
+            value={units}
+            min={1}
+            max={MOST_UNITS}
+            onChange={(next) => actions.dispatch({ type: 'barLength', units: next })}
+            format={(next) => `${next}/${unit}`}
+            decrease={`${label} −`}
+            increase={`${label} +`}
+          />
+        </div>
+      </PopoverContent>
+    </Popover>
   )
 }
 

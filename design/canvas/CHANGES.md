@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · BARLEN · Bars gains Bar length (4/4▾) after Join bars, as MuseScore's Actual duration · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · d4acc8dc9 · TRIMEND · Bars gains Delete empty bars at end after Join bars, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · f4f03d047 · RSLASH · Pitch and representation gains Rhythmic slashes after Notehead, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 99fa9972d · SLASHFILL · Bars gains Fill with slashes after Multi-bar rest, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**

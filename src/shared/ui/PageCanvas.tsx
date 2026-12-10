@@ -5,6 +5,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type FocusEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react'
@@ -20,6 +21,7 @@ import {
   zoomStop,
   type CanvasView,
 } from '@/shared/lib'
+import { RING_REACH } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { RevealContext, type Revealed } from './canvas-reveal'
 import { SheetPill } from './SheetPill'
@@ -229,6 +231,17 @@ export function PageCanvas({
     }
     pointers.current.set(event.pointerId, now)
   }
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const target = event.target
+    if (target === event.currentTarget || !target.matches(':focus-visible')) return
+    const box = target.getBoundingClientRect()
+    bring({
+      top: box.top - RING_REACH,
+      bottom: box.bottom + RING_REACH,
+      left: box.left - RING_REACH,
+      right: box.right + RING_REACH,
+    })
+  }
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     pointers.current.delete(event.pointerId)
     if (pointers.current.size > 0 || !dragging.current) return
@@ -252,6 +265,7 @@ export function PageCanvas({
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onFocus={onFocus}
     >
       <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
         <RevealContext value={revealElement}>

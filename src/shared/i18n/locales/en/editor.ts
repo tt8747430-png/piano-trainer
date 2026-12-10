@@ -708,6 +708,7 @@ export const editor = {
     join: 'Join bars',
     unroll: 'Unroll repeats',
     trimEnd: 'Delete empty bars at end',
+    length: 'Bar length',
     newLine: 'System break',
     newSection: 'New section',
   },

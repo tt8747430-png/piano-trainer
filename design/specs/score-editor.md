@@ -1232,6 +1232,20 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### The score pans to a Tab's focus (built 2026-12-10)
+
+The page canvas pans itself (no native scroll), so the app-wide focus reveal could not reach a printed target under
+the keys: Tab left the second line's Piano staves 148 under the canvas's edge, its ring cut (`shots.mjs`, laptop). The
+canvas now moves its own view to any control that takes the keyboard's focus inside it, the ring's 5 included
+(`RING_REACH`, one value with the app-wide reveal).
+
+#### Bar length (built 2026-12-10)
+
+Bars gains Bar length after Join bars, as MuseScore's Measure properties › Actual duration: a key showing the chosen
+bar's length (4/4, pressed when it differs from the time signature) opens a popover with one stepper, 1 to 32 units of
+the time signature's beat note; every chosen bar takes the length, notes past a shortened bar's end are cut, a
+lengthened bar gains rests. A pickup stays a pickup while shorter than a full bar.
+
 #### Delete empty bars at end (built 2026-12-10)
 
 Bars gains Delete empty bars at end after Join bars, as MuseScore's Tools › Remove empty trailing measures: the bars at
