@@ -31,6 +31,7 @@ import {
 import {
   BAR_MARK_KINDS,
   barMarkKey,
+  REST_PLACE,
   isSingleStaff,
   isStaffId,
   PIANO_STAVES,
@@ -224,6 +225,13 @@ export function lineMusic(
         return place ? [[kind, place]] : []
       }),
       ...Object.entries(shifts).filter(([key]) => VERSE_LINE.test(key)),
+      ...Object.entries(shifts).flatMap(([key, place]) => {
+        const [, staff, tick] = REST_PLACE.exec(key) ?? []
+        const at = Number(tick)
+        return staff !== undefined && at >= start && at < start + bar.ticks
+          ? [[`r-${staff}-${at - from}`, place]]
+          : []
+      }),
     ])
     return {
       startTick,

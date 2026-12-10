@@ -434,6 +434,14 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### A rest dragged up or down (2026-12-10)
+
+From the gesture audit (Sibelius N3, a rest dragged vertically; MEI `loc`): every printed rest is a target (its glyph
+and 4 around it, named "Rest, bar n"); a tap chooses its place, a drag up or down moves it by staff positions (half
+spaces), the whole drag one Undo. The place is kept in the piece's layout as `rest-<staff>-<tick>` (`restKey`) beside
+the labels' and bar marks' places, and drawn by moving the rest's glyph after engraving (`placeBarMarks`), so its
+target and the Player follow. Keyboard shortcuts › On the score lists Move a rest · Drag it up or down.
+
 #### A palette tile dragged onto a note (2026-12-10)
 
 From the gesture audit (MuseScore drags a palette cell onto the score; Flat and Dorico apply to the selection): any

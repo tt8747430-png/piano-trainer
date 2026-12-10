@@ -17,6 +17,7 @@ import {
 import {
   barMarkKey,
   CHORD_ROW,
+  restKey,
   staffClefAt,
   type BeatMark,
   type TimedMusic,
@@ -218,6 +219,22 @@ export function LineOverlay({
     }),
     verse: syllable.verse,
     staff: syllable.staff,
+  }))
+  const restItems = (layout.rests ?? []).map((rest) => ({
+    key: restKey(rest.staff, line.start + rest.tick),
+    from: line.start + rest.tick,
+    x: rest.left,
+    box: {
+      left: rest.left - 4,
+      top: rest.top - 4,
+      width: rest.right - rest.left + 8,
+      height: rest.bottom - rest.top + 8,
+    },
+    name: t('printed.markAt', {
+      mark: t('printed.mark.rest'),
+      bar: barAtTick(line.start + rest.tick),
+    }),
+    staff: rest.staff,
   }))
   const sungStaff = syllables[0]?.staff
   const sungPlaces = (layout.columns ?? [])
@@ -719,6 +736,17 @@ export function LineOverlay({
           onTap={(item) =>
             onField({ kind: 'lyrics', verse: item.verse }, item.from, staffLayer(item.staff))
           }
+        />
+      ) : null}
+      {onLabelShift ? (
+        <AlongTargets
+          slot="rest-target"
+          items={restItems}
+          places={[]}
+          xOf={xOfTick}
+          onMove={() => false}
+          onLift={(item, by, joins) => liftLine(item.key, by, joins)}
+          onTap={(item) => onPlace(item.from, staffLayer(item.staff), false)}
         />
       ) : null}
       {marks ? (

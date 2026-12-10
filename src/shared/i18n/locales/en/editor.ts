@@ -770,6 +770,8 @@ export const editor = {
     wedgeToNote: 'Drag a wedge to a note',
     tileToNote: 'Put a mark on a note',
     tileDrag: 'Drag its tile to the note',
+    rest: 'Move a rest',
+    upOrDown: 'Drag it up or down',
   },
   shortcuts: {
     group: 'Score editor',
@@ -885,6 +887,7 @@ export const editor = {
     endingEnd: 'Drag to lengthen or shorten the ending',
     mark: {
       syllable: 'Syllable',
+      rest: 'Rest',
       dynamic: 'Dynamic',
       expression: 'Expression',
       swing: 'Swing',

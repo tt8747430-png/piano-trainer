@@ -782,6 +782,8 @@ export const editor: LocaleResources['editor'] = {
     wedgeToNote: 'Протянуть вилочку к ноте',
     tileToNote: 'Поставить знак на ноту',
     tileDrag: 'Перетащить плитку на ноту',
+    rest: 'Сдвинуть паузу',
+    upOrDown: 'Тянуть вверх или вниз',
   },
   shortcuts: {
     group: 'Редактор нот',
@@ -898,6 +900,7 @@ export const editor: LocaleResources['editor'] = {
     endingEnd: 'Перетащите, чтобы удлинить или укоротить вольту',
     mark: {
       syllable: 'Слог',
+      rest: 'Пауза',
       dynamic: 'Динамика',
       expression: 'Выразительный знак',
       swing: 'Свинг',

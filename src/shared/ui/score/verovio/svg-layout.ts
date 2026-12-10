@@ -129,6 +129,20 @@ export function placeBarMarks(
     const place = measures[Number(measure)]?.places?.[kind]
     if (place) group.setAttribute('transform', `translate(${place.x * half} ${place.y * half})`)
   }
+  for (const rest of svg.querySelectorAll('g.rest[id^="r-"]')) {
+    const measure = rest.closest('g.measure')?.id.replace('m-', '')
+    const place = measures[Number(measure)]?.places?.[rest.id]
+    const use = rest.querySelector('use')
+    const moved = use?.getAttribute('transform')
+    if (place && use && moved)
+      use.setAttribute(
+        'transform',
+        moved.replace(
+          /translate\(\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*\)/,
+          (_all, x: string, y: string) => `translate(${x}, ${Number(y) + place.y * half})`,
+        ),
+      )
+  }
   for (const verse of svg.querySelectorAll('g.verse[id^="v-"]')) {
     const measure = verse.closest('g.measure')?.id.replace('m-', '')
     const place = measures[Number(measure)]?.places?.[`verse${verse.id.split('-')[3] ?? ''}`]
