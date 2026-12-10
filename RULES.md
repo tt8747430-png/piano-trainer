@@ -1,8 +1,7 @@
 # The rules, one line each
 
 Printed by the session-context hook after every start, resume and compaction. Each line is the rule as it stands; the
-pointer after it is the full text, read when the item in hand needs it. A rule lives here once; its source keeps the
-why. Changed in the same commit as its source.
+pointer after it is the full text, read when the item in hand needs it. A rule lives here once, and never repeats `CLAUDE.md`, which is always loaded; its source keeps the why. Changed in the same commit as its source.
 
 ## The owner and the loop
 
@@ -16,8 +15,6 @@ why. Changed in the same commit as its source.
 - Every new ask goes verbatim into `design/specs/loop-plan.md` first, queued ahead ("first"); Now kept current; a
   committed item moves to `loop-done.md`. → loop-plan
 - The area the owner last named holds the loop until finished on both sizes. → owner-way, Loops
-- In a loop or refactor: no tests, no lint, no typecheck rule from CLAUDE.md's step 1-2 (typecheck is still run to
-  catch breaks); the visual pass stays in full; the build once at an area's end. → CLAUDE.md, Verify
 - Trust nothing unchecked: a summary, a tick, an agent's report, memory; check code, `git log`, the browser.
   → owner-way, Rules
 - Overdo, never underdo: the whole ask and what it implies, everywhere it occurs, both sizes, then a second pass. No
@@ -38,8 +35,6 @@ why. Changed in the same commit as its source.
   first for the editor); read the section, never the file whole; a flow, control
   or value is taken from there before it is invented. → owner-way, What to read
 - One implementation, changed everywhere: phone and laptop, en and ru, canvas and app. → owner-way, Consistency
-- A rebuild never reverts a board: `python3 build.py && python3 index.py && python3 checks/regress.py` before a
-  publish. → CLAUDE.md, Commands
 - Publish in batches: when an item is finished or about five ledger lines are pending; a refused publish is answered
   by reading the artifact and publishing again. → owner-way; ledger `design/canvas/CHANGES.md`
 - Every canvas change is a ledger line (date, commit, what, boards, **pending**) committed with it. → owner-way
@@ -48,7 +43,6 @@ why. Changed in the same commit as its source.
 
 - A decision is written once: one line in its area's index (`design/specs/<area>.md`) and its section in the topic
   file (`design/specs/<area>/<topic>.md`), in the owner's words; nothing appended at the index's foot; the feedback log is history, searched with grep, never read or added to. → owner-way
-- No comments in code, tests, styles, config or generators. → CLAUDE.md
 - Every string in en and ru; the musician's term wins; no explanation line under a control (an ⓘ at most).
   → CLAUDE.md; ux-writing
 - Words: calm, plain, sentence case, a button a verb and object, a toast one short sentence with Undo; no marketing.
@@ -57,14 +51,7 @@ why. Changed in the same commit as its source.
 
 ## Code
 
-- Final code only: no legacy, shims, casts, `eslint-disable`, placeholders; latest stable dependencies. → CLAUDE.md
-- Feature-Sliced Design: app → pages → widgets → features → entities → shared, through each slice's `index.ts`.
-  → CLAUDE.md, Architecture
-- New code copies the nearest slice's shape; writes are feature commands, reads selectors, pure logic in
-  `shared/lib` or `entities/*/model`. → CLAUDE.md
-- Saved stores are `createSavedStore`; a shape change bumps the version and keeps the old save. → CLAUDE.md
-- Never `git add .`; never checkout, restore, stash or reset the owner's work. → CLAUDE.md
-- Secrets and config never enter git; never read a learner's saved data. → CLAUDE.md
+- `CLAUDE.md` (always loaded) holds the code rules: Change rules, Verify, Architecture. They are not repeated here.
 - A command over 10 seconds runs in the background; the dev server on 5191 stays up in a loop; stop it on "stop".
   → owner-way
 

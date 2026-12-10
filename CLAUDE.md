@@ -87,8 +87,8 @@ Node 24 (`nvm use`). `dev` · `build` · `preview` · `typecheck` · `lint` · `
 One file: `npx vitest run src/shared/lib/cn.test.ts`. One test: add `-t "saves a new language"`, always with its file.
 **Never `npm run format`:** `npx prettier --write <files you touched>`, and never on this file.
 
-The canvas: from `design/canvas`, `python3 build.py && python3 index.py`, then `python3 checks/regress.py` before any
-publish; each change is a line in `design/canvas/CHANGES.md`.
+The canvas: `design/canvas/rebuild.sh` (build, index and every check) before any publish; each change is a line in
+`design/canvas/CHANGES.md`.
 
 ## Architecture
 

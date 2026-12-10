@@ -8,7 +8,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Steps for each item
 
 1. Research (`piano-data/research`, the area's spec rulings; `grep` the feedback log, history, for the thing in hand).
-2. The canvas generator in `design/canvas`; `python3 build.py && python3 index.py && python3 checks/regress.py`.
+2. The canvas generator in `design/canvas`; `design/canvas/rebuild.sh`.
 3. Shoot the board (`checks/run.mjs`); ledger line **pending** in `design/canvas/CHANGES.md`; commit.
 4. Check the boards locally (shots from `checks/run.mjs`); the ledger line stays **pending**. Publish in one batch
    when a queue item is finished or about five lines are pending (owner, 2026-12-10: "do you really need to publish
@@ -22,11 +22,13 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Area: `score-editor`
-- Item: Hairpins and slurs redrawn so they do not mislead; then the stem drag to another beam
-- Reached: owner asked again (2026-12-10); moved to the top; research next
+- Item: Instructions and tools refactor for speed (design/specs/instructions-refactor.md)
+- Reached: canvas build consolidated (63e55bafc, 58c9b5eac, a42c6e4a3, 789cb608d); next: the plan's open steps
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "no we still refactor the instructions to speed up the development and designin g" (the hairpin
+  question was a reminder; the loop stays on the instructions refactor until it is finished)
 - 2026-12-10: "and also can you add and check all the features for possibilities to make them also more intuitive by
   copying the real life behaviours: drag the slur onto another notes to connect them or drag from the top of the leg
   of the note to another top of the leg of tue notes to connect them like the 8th notes are connected and all such

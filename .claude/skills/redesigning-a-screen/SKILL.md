@@ -186,7 +186,7 @@ The one canvas's generator is `design/canvas/`: `index.py` lists every page and 
 area writes its phone and laptop boards from the same parts and state, and the kit (`kit.py`: `GROUP`,
 `BSHEET`, `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`; `calm_kit.py`: `PAGE`, `SHEET`, `INK`, `SOFT`,
 `FILL`, `LINE`, `LINK`, `ACCENT`, `SHADOW`) holds the shared helpers and colours. `checks/` measures a board in the
-real runtime, `checks/run.mjs` taps through it and shoots it, and `checks/regress.py` runs after every rebuild
+real runtime, `checks/run.mjs` taps through it and shoots it, and `rebuild.sh` builds and runs every check
 (`checks/README.md`). A new area is a new file and a new page in `index.py`, drawn from that area's screenshots with
 the kit; never a new canvas.
 

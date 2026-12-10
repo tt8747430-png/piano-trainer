@@ -613,7 +613,7 @@ Our layers, and where each lives:
    (`craft-details`, owner's articles 7).
 5. **Governance is the loop:** every change to a token or a helper is a ruling in the area's spec naming what changed, why,
    and the boards it touched, and a commit of its own; nothing in the system changes without that line.
-6. **A change at the core is checked at the edge:** after a token or a core-system change, `checks/regress.py` and a
+6. **A change at the core is checked at the edge:** after a token or a core-system change, `design/canvas/rebuild.sh` and a
    shot of every board that uses it (both sizes), since an inner change reaches every component.
 
 ## The page's subject is its largest thing (owner, 2026-11-18, checked against the guidelines)

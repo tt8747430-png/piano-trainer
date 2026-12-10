@@ -91,8 +91,8 @@ reference shows what to add as well as what to copy; the brief and the owner's c
   guidelines (Apple HIG, Material 3) and designers' resources, cited in the spec. Every screen uses a laptop's space as
   well as a phone's (owner, 2026-11-15: "the empty space should be properly used").
 - **A rebuild never reverts a board** (owner, 2026-11-17: "remove all the old canvas that can mislead you"): each board
-  has one generator; an old canvas and its generator are deleted, never kept beside the new; after every rebuild
-  `python3 checks/regress.py` runs before the publish (`design/canvas/checks/README.md`).
+  has one generator; an old canvas and its generator are deleted, never kept beside the new; every rebuild
+  is `design/canvas/rebuild.sh`, which runs the regress check, before the publish (`design/canvas/checks/README.md`).
 - **A refactor** is a screen's design and its code, using best practice and the UI skills freely; the area's rulings are
   read where they bear on it, and a ruling changes only when the owner changes it.
 
