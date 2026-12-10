@@ -79,7 +79,10 @@ swing.
    handles in Engrave, done here on the notes): a chosen line wears a ring-coloured knob at each drawn end (read from
    its ink, so a slur's knob sits on its tip), 44 to touch, named "Slur start" and "Slur end"; dragged, the end goes to
    the nearest note of its staff, never past the other end; the line redrawn keeps its form (a crescendo stays one, an
-   8va stays 8va); one Undo step for the drag.
+   8va stays 8va); one Undo step for the drag. Dragged back onto its other end (within a space), the line is removed
+   (owner, 2026-12-10: "the same intuitive way we should be able to disconnect them like draggin the stem or slur
+   back"), as a beam is taken apart by dragging a stem away; Delete removes a chosen one too. The end grips are drawn
+   over the slur's arch grip, so a short slur's ends can be grabbed.
 6. **A note dragged sideways changes its length** (built; Flat's horizontalDragRhythm, Dorico's Lengthen and Shorten
    Duration): a drag that starts more sideways than upright moves the note through whole, half, quarter … 64th, a
    value every 3 staff spaces, right longer and left shorter, as setting the value with the note chosen; one Undo step

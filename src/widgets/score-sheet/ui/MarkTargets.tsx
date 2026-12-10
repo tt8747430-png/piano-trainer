@@ -31,6 +31,7 @@ export interface SheetMarks {
   readonly onFlip: () => void
   readonly onArch: (depth: number, joins: boolean) => boolean
   readonly onCopy: (tick: Tick, layer: NoteLayer) => void
+  readonly onRemove: () => void
 }
 
 const REACH = 6
@@ -127,6 +128,7 @@ export function MarkTargets({
   const flipNow = useLatestCallback(marks.onFlip)
   const archNow = useLatestCallback(marks.onArch)
   const copyNow = useLatestCallback(marks.onCopy)
+  const removeNow = useLatestCallback(marks.onRemove)
   const zoomOf = (element: HTMLElement) => {
     const box = element.getBoundingClientRect()
     const laid = element.offsetWidth
@@ -227,7 +229,14 @@ export function MarkTargets({
         joins = stretchNow(from, end, line.start + tick, joins) || joins
         at = tick
       },
-      () => undefined,
+      (event) => {
+        const other = edgeOf(mark, end === 'start' ? 'end' : 'start')
+        const dropped = edgeOf(mark, end) + (event.clientX - x) / zoom
+        if (
+          end === 'start' ? dropped >= other - spaceOf(layout) : dropped <= other + spaceOf(layout)
+        )
+          removeNow()
+      },
     )
   }
   const apexOf = (mark: Marked) => (mark.curve === 'below' ? mark.bottom : mark.top)
@@ -316,7 +325,7 @@ export function MarkTargets({
           data-slot="mark-arch"
           onPointerDown={bend(mark)}
           onClick={(event) => event.stopPropagation()}
-          className="absolute z-40 grid cursor-ns-resize touch-none place-items-center"
+          className="group/end absolute z-40 grid cursor-ns-resize touch-none place-items-center"
           style={{
             left: (mark.left + mark.right) / 2 - GRIP / 2,
             top: apexOf(mark) - GRIP / 2,
@@ -334,8 +343,8 @@ export function MarkTargets({
     return (
       <Fragment key={mark.id}>
         {mark.kind === 'tempo' ? edit({ kind: 'tempoChange' }, target) : target}
-        {grips}
         {arch}
+        {grips}
         {chosen && marks.chosen.length === 1 && mark.kind === 'dynamic' && onWedge ? (
           <HairpinGrip layout={layout} line={line} dynamic={mark} onWedge={onWedge} />
         ) : null}
