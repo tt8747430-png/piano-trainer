@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · NOTESOFF · Playback options ends in All notes off (⇧O on a laptop), as Sibelius's All Notes Off · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 8d42bce45 · NOTESOFF · Playback options ends in All notes off (⇧O on a laptop), as Sibelius's All Notes Off · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · 39601e19e · TAPPTS · Live tempo's options gain Tap points (Beat · Half bar · Bar) after Count-in, as Sibelius's frequency of tap points · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1096
