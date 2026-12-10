@@ -64,6 +64,11 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('insertScope'),
     },
     {
+      label: t('typed.techniques'),
+      shown: keys('typeTechniques'),
+      run: () => run.tool('typeTechniques'),
+    },
+    {
       label: t('typed.ornaments'),
       shown: keys('typeOrnaments'),
       run: () => run.tool('typeOrnaments'),

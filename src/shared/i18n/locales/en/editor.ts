@@ -170,6 +170,7 @@ export const editor = {
     },
   },
   typed: {
+    techniques: 'Type a technique or pedal',
     ornaments: 'Type an ornament',
     repeats: 'Type a repeat, ending or jump',
     clef: 'Type a clef',

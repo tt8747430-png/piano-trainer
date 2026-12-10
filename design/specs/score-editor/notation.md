@@ -1282,3 +1282,11 @@ app's All notes off), or its key "tr…" in Ornaments: `tr`, `trill line`, `mord
 `invturn`, `arp`, `arpup`, `arpdown`, `gliss`, the jazz `scoop`, `plop`, `doit`, `fall`, `buzz`, and `/` to `/////`
 a tremolo of that many strokes, each written as the Ornaments keys write it, one Undo. Its words: "Type an
 ornament".
+
+### Playing techniques typed, as Dorico's Playing techniques popover (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Playing techniques popover (Dorico's ⇧P; here ⇧⌥P, since ⇧P
+writes a pedal), or its key "ped…" in Techniques: any expression by its printed words or its name (`legato`,
+`una corda`, `m.d.`, `loco`, `dolce`…), `ped` or `pedal`, `*` the pedal's release, `ped change`, and `upbow`,
+`downbow`, `+` stopped, `o` open; each written as its key writes it, one Undo. Dots, spaces and case are
+ignored. Its words: "Type a technique or pedal".

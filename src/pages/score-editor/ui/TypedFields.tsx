@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   beatUnit,
+  EXPRESSIONS,
+  EXPRESSION_TEXT,
   TREMOLO_STROKES,
   CLEFS,
   type Clef,
@@ -43,6 +45,7 @@ type Typed = {
     | 'clef'
     | 'repeats'
     | 'ornaments'
+    | 'techniques'
   readonly shown: string
   readonly write: (text: string) => boolean
 }
@@ -335,4 +338,41 @@ export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
     return true
   }
   return <TypedField anchor={anchor} kind="ornaments" shown="" write={write} />
+}
+
+const techniqueName = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[\s.-]+/g, '')
+
+const TYPED_TECHNIQUES: Readonly<Record<string, EditorAction>> = {
+  ...Object.fromEntries(
+    EXPRESSIONS.flatMap((expression) => {
+      const action = { type: 'mark', mark: { kind: 'expression', expression } }
+      return [
+        [techniqueName(expression), action],
+        [techniqueName(EXPRESSION_TEXT[expression]), action],
+      ]
+    }),
+  ),
+  ped: { type: 'mark', mark: { kind: 'pedal', pedal: 'down' } },
+  pedal: { type: 'mark', mark: { kind: 'pedal', pedal: 'down' } },
+  '*': { type: 'mark', mark: { kind: 'pedal', pedal: 'up' } },
+  pedchange: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
+  upbow: { type: 'mark', mark: { kind: 'articulation', articulation: 'upbow' } },
+  downbow: { type: 'mark', mark: { kind: 'articulation', articulation: 'downbow' } },
+  '+': { type: 'mark', mark: { kind: 'articulation', articulation: 'stopped' } },
+  o: { type: 'mark', mark: { kind: 'articulation', articulation: 'open' } },
+}
+
+export function TechniquesField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const write = (text: string) => {
+    const action = TYPED_TECHNIQUES[techniqueName(text)]
+    if (!action) return false
+    actions.dispatch(action)
+    return true
+  }
+  return <TypedField anchor={anchor} kind="techniques" shown="" write={write} />
 }

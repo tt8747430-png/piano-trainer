@@ -160,6 +160,7 @@ function Tools({ category }: { category: PaletteCategory }) {
         <KeyGrid>
           <PedalKeys />
           <TechniqueKeys />
+          <FieldKey field="techniques" />
         </KeyGrid>
       )
     case 'lines':

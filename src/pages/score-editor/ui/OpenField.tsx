@@ -6,6 +6,7 @@ import {
   BarsField,
   ClefField,
   RepeatsField,
+  TechniquesField,
   HoldsField,
   OrnamentsField,
   IntervalField,
@@ -40,6 +41,8 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
       return <TimeField anchor={anchor} />
     case 'section':
       return <SectionWordsField anchor={anchor} />
+    case 'techniques':
+      return <TechniquesField anchor={anchor} />
     case 'ornaments':
       return <OrnamentsField anchor={anchor} />
     case 'repeats':
