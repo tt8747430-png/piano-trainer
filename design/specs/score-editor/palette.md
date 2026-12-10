@@ -37,8 +37,49 @@ scroll under Accompaniment: a tab jumps to its section, and the tab follows the 
 scrolls. The panel keeps every section in one scroll, as before, so nothing is hidden behind a tab (the folds still
 close a section).
 
-- Why not Dorico's one panel at a time: the owner's rulings keep every key in view and greyed with its reason, never
+- (Replaced 2026-12-10 by "Dorico's Notations panels, one at a time" below.) Why not Dorico's one panel at a time: the owner's rulings keep every key in view and greyed with its reason, never
   hidden; a tab that showed one section alone would hide the rest.
+
+### Dorico's Notations panels, one at a time (2026-12-10)
+
+Owner: "now only regrouping, i want everything coppied preciselly also the tab and other layout", "use also the
+research folder", "read also the documentation … implement precisely", "research whether the tabs are really just
+like a button to jump to this section in one long strip or are these separate tabs".
+
+- **Separate tabs, one panel at a time.** Dorico's manual (Pro 5.1, 6.0 and 6.1, and iPad 1): "In the Notations
+  toolbox, click the button for any panel you want to show, or the active button for the panel you want to hide."
+  The shots agree: Holds and pauses (148) ends after Caesuras with the zone empty below it, and Clefs (131) shows its
+  four sections only. A tab shows its panel; it never scrolls a long list. Keys inside a panel still stay in view,
+  greyed with their reason (the earlier ruling's point), never hidden by a selection.
+- **The strip:** a vertical column of 44 tabs at the panel's right edge on the laptop (Dorico's right-zone toolbox),
+  the chosen tab honey as the side rail's; along the sheet's foot on a phone. Dorico's order: Clefs, Key signatures,
+  Time signatures, Tempo, Dynamics, Ornaments, Repeat structures, Bars and barlines, Holds and pauses, Playing
+  techniques, Lines, then our Text. The notes' own tabs (Note, Accidentals and pitch, Articulations) lead, for
+  Dorico's left Notes panel.
+- **Each panel folds into Dorico's own sections**, named as `research/dorico/palettes/PALETTES.md` part A reads them
+  from the app: Clefs (Common Clefs, Octave Lines); Tempo (Tap Tempo, Absolute Tempo Change, Gradual Tempo Change,
+  Relative Tempo Change, Reset Tempo, Rhythmic Feel); Dynamics (Immediate, Gradual, Force/Intensity of Attack,
+  Combined); Ornaments (Baroque and Classical, Jazz, Arpeggiation, Glissandi); Repeat structures (Repeat Endings,
+  Repeat Jumps, Repeat Sections, Repeats Within Beats, Bar Repeats, Playback); Bars and barlines (Insert Bars, Create
+  Barline, System and Frame Breaks, Ossia Staves); Holds and pauses (Fermatas, Breath Marks, Caesuras); Playing
+  techniques (Keyboard, Strings, Brass); Lines (Horizontal).
+- **Moved to Dorico's places:** pedals, una corda, tre corde, mano destra and sinistra to Playing techniques ›
+  Keyboard; bowing to Strings, stopped and open to Brass; jazz articulations to Ornaments; octave lines and loco to
+  Clefs; tremolos and bar repeats to Repeat structures; repeat barlines to Bars and barlines; swing to Tempo.
+- **Words two to a row** (Repeat Jumps, the tempo words), as Dorico's 145, never cut.
+- Still owed, nothing dropped as unknown: Dorico's full sets (eight fermatas, four breath marks, the Keyboard
+  techniques of 150, uncommon and archaic clefs, tap tempo and the tempo equation, bar rests and tick barlines,
+  vertical lines, tonality systems), each from the manual, in `loop-plan.md`. Hiding the panel from its active tab
+  waits for the strip to live outside the panel, as Dorico's does.
+- **The toolbox, from the manual** ("Notations toolbox", Dorico Pro 6.2 help, and `research/dorico/ui-flow/APP_FLOW.md`
+  §3, `UX_PATTERNS.md` P6, P15, P21): it sits on the window's right edge in Write mode, always shown; its panel opens
+  to its left in the right zone. At its top, **Panels | Popovers**. Panels: each button "Hides/Shows" its panel
+  (Clefs, Key Signatures, Time Signatures, Tempo, Dynamics, Ornaments, Repeat Structures, Bars and Barlines, Holds and
+  Pauses, Playing Techniques, Lines, Cues, Video, Comments, Proofreading). Popovers: the same buttons open a type-in
+  field at the caret ("above the top staff … at the caret position or the earliest selected item", only with the caret
+  or a selection), plus Rehearsal Marks, Text, Lyrics, Chord Symbols, Note Tools, Fingering, Figured Bass. Panels keep
+  their items in place and never remove one (P15); each section's header folds it, 200 ms (P21); the zones show and
+  hide whole, instantly, ⌘7 left, ⌘9 right, ⌘0 all.
 
 ### Names never cut, signs never clipped (2026-12-10)
 

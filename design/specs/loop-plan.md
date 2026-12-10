@@ -28,6 +28,11 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "i mean our research folder not only the documentation" (read: `research/dorico/ui-flow` APP_FLOW,
+  UX_PATTERNS, PANELS_AND_BUTTONS; `palettes/PALETTES.md`; the shots in `reference-apps/dorico`)
+- 2026-12-10: "research also from our research folder how the ui flow is and so on"
+- 2026-12-10: "but research whether the tabs are really just like a button to jump to this section in one long strip or are
+  these separate tabs"
 - 2026-12-10: "and read also the documentation when you need to know what a specific icon does or other unknown things and
   not just discard this because it is not implemented or unknown and implement precisely"
 - 2026-12-10: "use also the research folder for help and better understanding how the ui and tabs and groups work and so on"
