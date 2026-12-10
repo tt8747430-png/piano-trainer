@@ -385,6 +385,8 @@ export type SlashKind = (typeof SLASH_KINDS)[number]
 
 export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'bracketed'] as const
 export type Notehead = (typeof NOTEHEADS)[number]
+export const INKS = ['red', 'blue', 'green', 'orange'] as const
+export type Ink = (typeof INKS)[number]
 
 export const PEDALS = ['down', 'up', 'change'] as const
 export type Pedal = (typeof PEDALS)[number]
@@ -440,6 +442,7 @@ export interface NoteMarks {
   readonly stem?: StemSide
   readonly beam?: BeamMark
   readonly head?: Notehead
+  readonly ink?: Ink
   readonly quarter?: QuarterTone
   readonly microtone?: Microtone
   readonly natural?: true

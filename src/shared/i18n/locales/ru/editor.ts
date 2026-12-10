@@ -844,6 +844,13 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   playOnPass: { label: 'Играть на проходе', pass: 'Проход {{pass}}' },
+  ink: {
+    label: 'Цвет',
+    red: 'Красный',
+    blue: 'Синий',
+    green: 'Зелёный',
+    orange: 'Оранжевый',
+  },
   noteheads: {
     label: 'Головка ноты',
     normal: 'Обычная',

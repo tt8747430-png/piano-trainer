@@ -8,6 +8,7 @@ import {
   type BeamMark,
   type NoteMarks,
   type Notehead,
+  type Ink,
   type StemSide,
   type Tick,
 } from '@/shared/lib/music'
@@ -281,3 +282,20 @@ export const flaggedAs =
     const notes = spellNotes(state)
     return notes.length > 0 && notes.every((n) => n.marks?.[flag])
   }
+
+export function inkNotes(draft: Draft, layer: NoteLayer, where: Where, ink: Ink | null): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = new Set(notes.filter(isAt(where)))
+  if (taken.size === 0) return draft
+  const inked = (n: DraftNote): DraftNote => {
+    const { ink: _was, ...rest } = n.marks ?? {}
+    const marks = ink ? { ...rest, ink } : rest
+    const { marks: _old, ...plain } = n
+    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+  }
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (taken.has(n) ? inked(n) : n)),
+  )
+}

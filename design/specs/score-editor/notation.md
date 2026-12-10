@@ -1310,3 +1310,11 @@ sound. The note flag `mute` (saved word `mute`, optional: no version bump) is se
 menu's Notes › Suppress playback, or its key beside Force duration; the arrangement marks such a note silent, as
 it does rhythm slashes, so the schedule skips it and the score still draws it. One Undo. Its words: "Suppress
 playback".
+
+### Colour a note, as Dorico's Set Color Override (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §3, Colour: Properties › Notes › Colour paints the chosen notes red,
+blue, green or orange (a teacher's marking); clearing the row takes it off. Saved as `ink:<colour>` on the note's
+marks (optional word, no version bump), written into the MEI as the note's type `ink-<colour>`, drawn by
+`score.css` on the note's head, stem and accidental. One Undo. Its words: "Colour", "Red", "Blue", "Green",
+"Orange".

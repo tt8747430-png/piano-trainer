@@ -838,6 +838,13 @@ export const editor = {
     },
   },
   playOnPass: { label: 'Play on pass', pass: 'Pass {{pass}}' },
+  ink: {
+    label: 'Colour',
+    red: 'Red',
+    blue: 'Blue',
+    green: 'Green',
+    orange: 'Orange',
+  },
   noteheads: {
     label: 'Notehead',
     normal: 'Normal',

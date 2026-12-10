@@ -863,7 +863,9 @@ class Writer {
           ? `head.shape="slash" loc="4"${marks.slash === 'beat' ? ' stem.visible="false"' : ''}`
           : '',
         written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',
-        written.role ? `type="role-${written.role}" head.fill="solid"` : '',
+        written.role || marks?.ink
+          ? `type="${[written.role && `role-${written.role}`, marks?.ink && `ink-${marks.ink}`].filter(Boolean).join(' ')}"${written.role ? ' head.fill="solid"' : ''}`
+          : '',
       ].filter(Boolean)
       const bracketed =
         written.courtesy && written.accidental !== null

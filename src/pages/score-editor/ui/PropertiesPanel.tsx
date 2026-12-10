@@ -16,6 +16,7 @@ import {
   type EditorState,
 } from '@/features/score-editor'
 import { cn } from '@/shared/lib'
+import { INKS } from '@/shared/lib/music'
 import { Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -56,6 +57,7 @@ const BEAMS = ['join', 'break', 'start', 'secondary'] as const
 const read = (state: EditorState) => {
   const notes = spellNotes(state)
   const stems = new Set(notes.map((n) => n.marks?.stem ?? null))
+  const inks = new Set(notes.map((n) => n.marks?.ink ?? null))
   const head = headOf(state)
   const mark = state.mark
   const placed = mark !== null && (mark.curve !== undefined || mark.kind === 'slur')
@@ -72,6 +74,8 @@ const read = (state: EditorState) => {
     stemSet: notes.some((n) => n.marks?.stem !== undefined),
     stem: stems.size === 1 ? [...stems][0] : null,
     headSet: notes.some((n) => n.marks?.head !== undefined),
+    inkSet: notes.some((n) => n.marks?.ink !== undefined),
+    ink: inks.size === 1 ? ([...inks][0] ?? null) : null,
     head: head === undefined ? null : head,
     cue: flaggedAs('cue')(state),
     forced: flaggedAs('forced')(state),
@@ -174,6 +178,19 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
             value: head,
             label: t(`noteheads.${head}`),
             act: { type: 'notehead', head },
+          })),
+        },
+        {
+          id: 'ink',
+          group: 'notes',
+          label: t('ink.label'),
+          active: now.inkSet,
+          clear: { type: 'ink', ink: null },
+          value: now.ink,
+          choices: INKS.map((ink) => ({
+            value: ink,
+            label: t(`ink.${ink}`),
+            act: { type: 'ink', ink },
           })),
         },
         flag('cue', 'notes', t('cueSize')),

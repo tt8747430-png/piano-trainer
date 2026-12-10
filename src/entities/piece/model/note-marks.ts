@@ -15,6 +15,7 @@ import {
   parseNumeral,
   readNashville,
   NOTEHEADS,
+  INKS,
   type SwingMark,
   TREMOLO_STROKES,
   PLAY_PASSES,
@@ -166,6 +167,7 @@ const NASHVILLE = 'nn:'
 const TEXT = 'txt:'
 const FIGURES = 'fb:'
 const HEAD = 'head:'
+const INK = 'ink:'
 const MICROTONE = 'mt:'
 const HIDE = 'hide:'
 const PASS = 'pass:'
@@ -349,6 +351,9 @@ export function readMarks(text: string): NoteMarks | null {
     } else if (word.startsWith(HIDE)) {
       const hidden = readHidden(word.slice(HIDE.length))
       read = hidden !== null && once('hidden', hidden)
+    } else if (word.startsWith(INK)) {
+      const ink = INKS.find((each) => each === word.slice(INK.length))
+      read = ink !== undefined && once('ink', ink)
     } else if (word.startsWith(HEAD)) {
       const head = NOTEHEADS.find((each) => each === word.slice(HEAD.length))
       read = head !== undefined && once('head', head)
@@ -383,6 +388,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.stem && (marks.stem === 'up' ? 'stem^' : 'stemv'),
     marks.beam && BEAM_WORDS[marks.beam],
     marks.head && `${HEAD}${marks.head}`,
+    marks.ink && `${INK}${marks.ink}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
     marks.microtone && `${MICROTONE}${marks.microtone}`,
     marks.natural && 'nat',

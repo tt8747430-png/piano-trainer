@@ -88,6 +88,22 @@
   stroke: currentColor;
   stroke-width: 40px;
 }
+[data-slot='score'] g.note.ink-red {
+  color: #d92b2b;
+  fill: #d92b2b;
+}
+[data-slot='score'] g.note.ink-blue {
+  color: #2563c9;
+  fill: #2563c9;
+}
+[data-slot='score'] g.note.ink-green {
+  color: #2f8a3e;
+  fill: #2f8a3e;
+}
+[data-slot='score'] g.note.ink-orange {
+  color: #d9731a;
+  fill: #d9731a;
+}
 [data-slot='score'] g.measure[data-chosen] g.note .notehead use {
   stroke: var(--color-link);
   stroke-width: 55px;
