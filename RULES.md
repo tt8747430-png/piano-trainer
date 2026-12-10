@@ -63,6 +63,8 @@ pointer after it is the full text, read when the item in hand needs it. A rule l
 - One focus, one honey control, one primary action; grouped by meaning, ordered by relevance. → ux-principles
 - Spacing on the 4/8 scale; concentric corners; one icon set (Lucide), one glyph per meaning app-wide. → craft-details
 - Targets 44 on touch, 40 in a dense laptop row; contrast 4.5:1. → craft-details, testing
+- Every icon-only control names itself in the kit tooltip (`HoverTips`: 400 ms first, the next at once); nothing on
+  the device waits behind a spinner; saves leave the tap's frame. → craft-details, From Linear
 - Tab walks every style: no ring cut by a scroller, a clip or the window; at an edge `-outline-offset-3`; a scroller
   pads 6 (`-my-1.5 py-1.5`); a clip opens on focus (`has-focus-visible:overflow-visible`). → craft-details 8
 - Loading, empty, error and offline states; feedback for each act; Undo for a loss that can be undone, a

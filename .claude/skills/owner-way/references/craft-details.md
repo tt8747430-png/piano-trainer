@@ -60,6 +60,30 @@ What premium means here, one bold decision per round and looking at the app firs
 | Under reduced motion every transition is instant, and motion is never the only sign of a change. | |
 | `will-change` only on what is animating now; never animate a large blur. | |
 
+## From Linear and the owner's design videos (2026-12-10)
+
+Read from the transcripts the owner pasted (Behind the Products: Linear; Satori Graphics on colour and on layout) and
+from Linear's sync engine (github.com/wzhudev/reverse-linear-sync-engine; Tuomas Artman, "Unexpected benefits of going
+local-first", Local-First Conf). Each line is the rule as built, or queued in the loop plan when not yet.
+
+| Area | Rule |
+| ---- | ---- |
+| Tooltips | Every icon-only control names itself in the kit's tooltip on hover and on keyboard focus: `HoverTips`, mounted once in `RootLayout`, reads the `aria-label` of a control with no text, or its `title` (moved to `data-tip` so the browser's own never shows). Built. |
+| Tooltip timing | The first after 400 ms for a name, 900 ms for a hint over a control that already says what it is; the next one hovered within 400 ms shows at once, without its fade. Never on touch. Base UI tooltips (`ToolKey`, the sidebar) use the same 400 ms. Built. |
+| Menus | A menu or popover grows from its trigger: `origin-(--transform-origin)` on every popup in `shared/ui/primitives`. Built. |
+| Submenus | A submenu stays open while the pointer crosses towards it diagonally (the safe triangle): Base UI's `Menu.SubmenuTrigger` does it; never a hand-made submenu. |
+| Pickers | A picker of several opens with its filter focused; typing filters, arrows move, Enter toggles. The chosen are grouped first when it opens; a row toggled while it is open stays where it is until the picker is reopened. |
+| Speed | No loading state for what is on the device: a local screen paints from the stores at once; a spinner only for what must come from the network. A route's code is fetched on intent (`defaultPreload: 'intent'`). |
+| Saving | A store's change shows at once and is saved off the tap's frame: `createSavedStore` saves 150 ms later, coalesced, at once on `pagehide` or when the page hides; a read sees the waiting save. Built. |
+| Motion | Only with a purpose: where a dragged thing lands, what just changed. A screen where everything moves has nothing to look at. |
+| Opinion | A rare field lives one step away (in a menu, a More), so the screen says what the usual way is; one person owns a thing. |
+| Colour jobs | Before choosing colours, write each one's job (background, read, notice, where next); one accent for "where next". From a fixed palette, vary by giving one colour the biggest surface, never by adding colours. |
+| Contrast | Check text at the size it is seen: shrink the screen to 50% and 25%; fix midtones that blur together by lightness, not hue. |
+| Layout | The answer to a question asked of several rows sits in one column, row by row (the exhibition guide's closing times); what changes a decision sits beside the step it changes, never after it. |
+| Breaking the grid | Only where two things must visibly meet (the shoe through the ruler); everywhere else the grid holds. |
+| Tangents | Two edges either meet clearly or keep a clear gap; never a sliver between them. |
+| Series | Repeat the frame (type, baseline, one colour tab) so the content inside can vary. |
+
 ## Reviewing a screen
 
 Slow it down: the browser's Animations panel at 10%, and walk every state (rest, hover, focus, pressed, loading, empty,
