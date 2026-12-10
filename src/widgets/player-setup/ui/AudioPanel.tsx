@@ -33,7 +33,7 @@ import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
 import { LiveTempoGraph } from './LiveTempoGraph'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import type { ScoreTrack } from '@/widgets/practice-player'
-import { PartGlyph, PartToggle } from './PartControls'
+import { PartGlyph, PartTest, PartToggle } from './PartControls'
 
 const CARD = 'flex flex-col card py-1 ps-4 pe-2'
 
@@ -239,6 +239,7 @@ export function AudioPanel({
             <div className={cn(head, 'gap-1')}>
               <PartGlyph id={track.id} />
               <span className={cn('min-w-0 flex-1 truncate', name)}>{track.label}</span>
+              {isStaffId(track.id) ? <PartTest id={track.id} part={track.label} /> : null}
               <PartToggle
                 label={t('audio.solo', { part: track.label })}
                 on={soloed(track.id)}

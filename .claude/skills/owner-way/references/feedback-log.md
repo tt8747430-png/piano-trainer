@@ -238,6 +238,9 @@ owner's, typos fixed.
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.
 
+- **Test sound (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** each staff's card in
+  Audio › Volume plays a short arpeggio at its level and pan, as Sibelius's Mixer.
+
 - **Scrub (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** ⇧[ and ⇧] step the
   editor's caret beat by beat and sound every staff, as Sibelius's scrub; the Player's arrows already do it.
 

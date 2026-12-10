@@ -343,6 +343,7 @@ export const player = {
     },
   },
   audio: {
+    test: 'Test sound of {{part}}',
     room: 'Room',
     tuning: 'Tuning',
     concertPitch: 'Concert pitch',

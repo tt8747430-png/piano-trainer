@@ -357,6 +357,7 @@ export const player: LocaleResources['player'] = {
     },
   },
   audio: {
+    test: 'Проверить звук: {{part}}',
     room: 'Помещение',
     tuning: 'Строй',
     concertPitch: 'Камертон',

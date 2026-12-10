@@ -1226,6 +1226,13 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Test sound (built 2026-12-10)
+
+Each staff's card in Audio › Volume gains a Play button before S, "Test sound of Upper staff", as Sibelius's Mixer
+Test sound (Ref p.614; `PIANO_TRAINER_VS_SIBELIUS.md` §3): it plays C, E, G and C an octave up from that staff's
+register (middle C, or the C below for the lower staff) at the staff's level, the master and its pan, so a level or
+a pan is heard at once without playing the song. A recording's card has none: it is already a sound to hear.
+
 #### Scrub (built 2026-12-10)
 
 Sibelius's Scrub (Play › Transport, `[` and `]`, its step play; `SHORTCUTS.md` 488–489) steps the playback line and
