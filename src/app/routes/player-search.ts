@@ -267,6 +267,7 @@ const readEditSearch = (raw: Raw): EditSearch => ({
   ...(raw.credits === true ? { credits: true } : {}),
   ...(isStavesParam(raw.staves) ? { staves: raw.staves } : {}),
   ...withPanel(editorPanelOf(raw.panel)),
+  ...(raw.lower === 'properties' ? { lower: 'properties' as const } : {}),
 })
 export const editSearch = routeSearch(readEditSearch, EDIT_DEFAULTS)
 

@@ -46,6 +46,7 @@ import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
 import { NotationsZone, PaletteSheet } from './EditorPalette'
 import { NotesZone } from './NotesZone'
+import { LowerZoneTabs, PropertiesPanel } from './PropertiesPanel'
 import { EditorSheet } from './EditorSheet'
 import { LassoLayer } from './LassoLayer'
 import { FieldDocked } from './field-docked'
@@ -109,7 +110,7 @@ function EditorScreen({
   })
   useAnswerRecord()
   const laptop = useMediaQuery(LAPTOP)
-  const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
+  const { panel: shownPanel, lower }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
   const railPanel: RailPlace = shownPanel ?? 'notation'
   const rail = laptop && !done
@@ -289,7 +290,17 @@ function EditorScreen({
                     max={KEYS_MOST}
                     onChange={setKeysHeight}
                   />
-                  <EditorKeyboard edge="inside" height={keysHeight} />
+                  <LowerZoneTabs
+                    properties={lower === 'properties'}
+                    onProperties={(on) => setSearch({ lower: on ? 'properties' : undefined })}
+                  />
+                  {lower === 'properties' ? (
+                    <div style={{ height: keysHeight }} className="shrink-0">
+                      <PropertiesPanel />
+                    </div>
+                  ) : (
+                    <EditorKeyboard edge="inside" height={keysHeight} />
+                  )}
                 </>
               ) : panel ? (
                 <EditorKeyboard edge="right" />

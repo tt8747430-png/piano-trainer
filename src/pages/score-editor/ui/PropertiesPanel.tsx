@@ -1,0 +1,257 @@
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
+import {
+  beamedAs,
+  beamMarked,
+  flaggedAs,
+  headOf,
+  spellNotes,
+  type EditorAction,
+  type EditorState,
+} from '@/features/score-editor'
+import { Segmented } from '@/shared/ui'
+import { Switch } from '@/shared/ui/primitives/switch'
+import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+
+type Group = 'notes' | 'accidentals' | 'beams' | 'ties'
+
+interface Choice {
+  readonly value: string
+  readonly label: string
+  readonly act: EditorAction
+}
+
+interface Row {
+  readonly id: string
+  readonly group: Group
+  readonly label: string
+  readonly active: boolean
+  readonly clear: EditorAction
+  readonly choices?: readonly Choice[]
+  readonly value?: string | null
+}
+
+const GROUPS = ['notes', 'accidentals', 'beams', 'ties'] as const satisfies readonly Group[]
+
+const HEADS = ['cross', 'slash', 'diamond', 'triangle', 'square'] as const
+
+const BEAMS = ['join', 'break', 'start', 'secondary'] as const
+
+const read = (state: EditorState) => {
+  const notes = spellNotes(state)
+  const stems = new Set(notes.map((n) => n.marks?.stem ?? null))
+  const head = headOf(state)
+  return {
+    chosen: notes.length > 0,
+    stemSet: notes.some((n) => n.marks?.stem !== undefined),
+    stem: stems.size === 1 ? [...stems][0] : null,
+    headSet: notes.some((n) => n.marks?.head !== undefined),
+    head: head === undefined ? null : head,
+    cue: flaggedAs('cue')(state),
+    forced: flaggedAs('forced')(state),
+    uncautioned: flaggedAs('uncautioned')(state),
+    laissezVibrer: flaggedAs('laissezVibrer')(state),
+    beamSet: beamMarked(state),
+    beam: BEAMS.find((beam) => beamedAs(state, beam)) ?? null,
+    accel: flaggedAs('featherAccel')(state),
+    rit: flaggedAs('featherRit')(state),
+  }
+}
+
+export function PropertiesPanel() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const now = useEditorState(useShallow(read))
+  const [query, setQuery] = useState('')
+  const [activeOnly, setActiveOnly] = useState(false)
+  const flag = (
+    id: 'cue' | 'forced' | 'uncautioned' | 'laissezVibrer',
+    group: Group,
+    label: string,
+  ): Row => ({
+    id,
+    group,
+    label,
+    active: now[id],
+    clear: { type: 'flag', flag: id },
+  })
+  const rows: readonly Row[] = [
+    {
+      id: 'stem',
+      group: 'notes',
+      label: t('properties.stem'),
+      active: now.stemSet,
+      clear: { type: 'flip' },
+      value: now.stem,
+      choices: (['up', 'down'] as const).map((side) => ({
+        value: side,
+        label: t(`properties.${side}`),
+        act: { type: 'stem', side },
+      })),
+    },
+    {
+      id: 'head',
+      group: 'notes',
+      label: t('noteheads.label'),
+      active: now.headSet,
+      clear: { type: 'notehead', head: null },
+      value: now.head,
+      choices: HEADS.map((head) => ({
+        value: head,
+        label: t(`noteheads.${head}`),
+        act: { type: 'notehead', head },
+      })),
+    },
+    flag('cue', 'notes', t('cueSize')),
+    flag('forced', 'notes', t('forceDuration')),
+    flag('uncautioned', 'accidentals', t('suppressCourtesy')),
+    {
+      id: 'beam',
+      group: 'beams',
+      label: t('properties.beam'),
+      active: now.beamSet,
+      clear: { type: 'beam', beam: null },
+      value: now.beam,
+      choices: BEAMS.map((beam) => ({
+        value: beam,
+        label: t(`beams.${beam}`),
+        act: { type: 'beam', beam },
+      })),
+    },
+    {
+      id: 'feather',
+      group: 'beams',
+      label: t('properties.feathered'),
+      active: now.accel || now.rit,
+      clear: { type: 'flag', flag: now.rit ? 'featherRit' : 'featherAccel' },
+      value: now.accel ? 'featherAccel' : now.rit ? 'featherRit' : null,
+      choices: (['featherAccel', 'featherRit'] as const).map((feather) => ({
+        value: feather,
+        label: t(`beams.${feather}`),
+        act: { type: 'flag', flag: feather },
+      })),
+    },
+    flag('laissezVibrer', 'ties', t('laissezVibrer')),
+  ]
+  const asked = query.trim().toLowerCase()
+  const shown = rows.filter(
+    (row) =>
+      (!asked ||
+        row.label.toLowerCase().includes(asked) ||
+        t(`properties.groups.${row.group}`).toLowerCase().includes(asked)) &&
+      (!activeOnly || row.active),
+  )
+  const turn = (row: Row, on: boolean) => {
+    if (!on) return actions.dispatch(row.clear)
+    const first = row.choices?.[0]
+    actions.dispatch(first ? first.act : row.clear)
+  }
+  return (
+    <section aria-label={t('properties.label')} className="flex h-full min-h-0 bg-card">
+      <div className="flex w-50 shrink-0 flex-col gap-3 px-4 py-3 shadow-[inset_-1px_0_0_var(--color-border)]">
+        <input
+          type="search"
+          aria-label={t('properties.search')}
+          placeholder={t('properties.search')}
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="h-10 rounded-control bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-ring"
+        />
+        <Segmented
+          compact
+          label={t('properties.show')}
+          value={activeOnly ? 'active' : 'all'}
+          options={[
+            { value: 'all', label: t('properties.all') },
+            { value: 'active', label: t('properties.active') },
+          ]}
+          onChange={(value) => setActiveOnly(value === 'active')}
+        />
+      </div>
+      {now.chosen ? (
+        <div className="flex min-w-0 flex-1 overflow-auto">
+          {GROUPS.map((group) => {
+            const own = shown.filter((row) => row.group === group)
+            if (own.length === 0) return null
+            const title = t(`properties.groups.${group}`)
+            return (
+              <section
+                key={group}
+                aria-label={title}
+                className="w-100 shrink-0 px-4 pb-4 shadow-[inset_-1px_0_0_var(--color-border)]"
+              >
+                <h3 className="-mx-4 mb-1 flex h-9 items-center bg-muted px-4 font-sans text-sm font-semibold text-muted-foreground">
+                  {title}
+                </h3>
+                {own.map((row) => (
+                  <div key={row.id} className="flex min-h-11 items-center gap-3">
+                    <Switch
+                      aria-label={row.label}
+                      checked={row.active}
+                      onCheckedChange={(on) => turn(row, on)}
+                    />
+                    <span className="min-w-24 flex-1 text-sm text-foreground">{row.label}</span>
+                    {row.choices ? (
+                      <Segmented
+                        compact
+                        label={row.label}
+                        value={row.active ? (row.value ?? null) : null}
+                        options={row.choices.map(({ value, label }) => ({ value, label }))}
+                        onChange={(value) => {
+                          const choice = row.choices?.find((each) => each.value === value)
+                          if (choice) actions.dispatch(choice.act)
+                        }}
+                      />
+                    ) : null}
+                  </div>
+                ))}
+              </section>
+            )
+          })}
+        </div>
+      ) : (
+        <p className="flex flex-1 items-center justify-center text-base text-muted-foreground">
+          {t('properties.none')}
+        </p>
+      )}
+    </section>
+  )
+}
+
+export function LowerZoneTabs({
+  properties,
+  onProperties,
+}: {
+  properties: boolean
+  onProperties: (on: boolean) => void
+}) {
+  const { t } = useTranslation('editor')
+  return (
+    <div className="flex h-12 shrink-0 items-center bg-zone px-8 shadow-[inset_0_1px_0_var(--color-border),inset_0_-1px_0_var(--color-border)]">
+      <div
+        role="tablist"
+        aria-label={t('properties.lowerZone')}
+        className="flex gap-0.5 rounded-control bg-border p-0.5"
+      >
+        {(
+          [
+            { on: !properties, label: t('properties.keyboard'), to: false },
+            { on: properties, label: t('properties.label'), to: true },
+          ] as const
+        ).map(({ on, label, to }) => (
+          <button
+            key={label}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onProperties(to)}
+            className="h-10 rounded-thumb px-4 text-sm font-semibold text-foreground focus-visible:-outline-offset-3 aria-selected:bg-card aria-selected:shadow-[0_1px_2px_rgba(51,41,33,.18)]"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
