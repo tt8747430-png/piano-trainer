@@ -80,3 +80,8 @@ The canvas runtime is found by `checks/runtime.mjs`: `RT=<path>` when given (and
 else that cache, else a copy in any session's scratchpad. No path in the canvas is absolute: the Python parts read
 `CANVAS` and `REPO`, set by `build.py`, `index.py` and `player/versions.py`; the scripts find their folder from their
 own path.
+
+## Assets the generators read
+
+- `hands_art.json`: the drawn hands, rendered by `hands_render.mjs <side> <out> [rotation]`.
+- `pthands.bundle.js`: the app's 3D piano and hands, bundled by `pthands_vite.config.mjs`.

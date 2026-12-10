@@ -635,7 +635,7 @@ Moved unchanged from [`../practice-chords.md`](../practice-chords.md), which lis
   v77's drawn hands: "DONT you see how awful this looks, can you make proper implementations like the 3d piano does
   and the left and right hand settings refactored." Replaces every drawn hand (v72–v77) and the hand cards.
   - **The piano at the top is the Player's 3D piano, live:** the app's stage itself (`createStage`,
-    src/widgets/piano-hands: its keyboard, hand models, pose table and choreography), bundled and run in the board,
+    src/widgets/piano-hands: its keyboard, hand models, pose table (made by `scripts/hand-poses.mjs`) and choreography), bundled and run in the board,
     so the hands are the real ones, each finger on its key by the chord's fingering; it follows root, chord,
     inversion, voicing and hands. Keys under a hand take that hand's colour (right brick, left lilac), as in the
     Player. One implementation: the app's Chords page mounts `PianoHands` with the chord's fingered notes.

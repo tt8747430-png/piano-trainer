@@ -405,7 +405,7 @@ judged note its verdict's shape beside its head (● right, ◂ early, ▸ late,
 
 **Character:** a book serif for names of music, a clear sans for what is read and pressed, and no third face.
 Instrument Sans has no Cyrillic, so Russian reads in the system's sans behind it. Neither face has ♭ ♮ ♯, so Text
-Accidentals sits behind both, drawn to stand by the capitals, and Text Music Signs behind it for the other signs in a
+Accidentals sits behind both, drawn to stand by the capitals (made by `scripts/text-accidentals.py`), and Text Music Signs behind it for the other signs in a
 line of text.
 
 ### Hierarchy
