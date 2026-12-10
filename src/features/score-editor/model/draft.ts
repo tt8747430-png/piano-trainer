@@ -10,6 +10,7 @@ import {
   singingNotes,
   writeBar,
   writeHand,
+  writeOssia,
   writeLyrics,
   writePedalLine,
   writeStaff,
@@ -116,6 +117,7 @@ export interface Draft {
   readonly leadSheet: boolean
   readonly lyricsOn: LyricsStaff
   readonly hands: Readonly<Record<HandId, readonly DraftNote[]>>
+  readonly ossia?: Readonly<Partial<Record<HandId, readonly DraftNote[]>>>
   readonly pedal: readonly PedalEvent[]
 }
 
@@ -145,6 +147,7 @@ export function readDraft(music: PieceMusic): Draft {
   if (!key) throw new RangeError(`The music is in no key: "${music.key}"`)
   const { chart, staves } = readMusic(music)
   const hands: Record<HandId, DraftNote[]> = { rh: [], lh: [] }
+  const ossia: Record<HandId, DraftNote[]> = { rh: [], lh: [] }
   const left: { readonly hand: HandId; readonly start: Tick; readonly end: Tick }[] = []
   let tick = 0
   const sections = music.sections.map(({ lines: _lines, pattern: _pattern, ...heading }, s) => {
@@ -166,6 +169,8 @@ export function readDraft(music: PieceMusic): Draft {
             if (written === undefined) left.push({ hand, start, end: start + ticks })
             for (const n of written ?? [])
               hands[hand].push({ ...n, startTick: start + n.startTick })
+            for (const n of bar.ossia?.[hand] ?? [])
+              ossia[hand].push({ ...n, startTick: start + n.startTick })
           }
           return {
             ticks,
@@ -221,6 +226,14 @@ export function readDraft(music: PieceMusic): Draft {
     leadSheet: music.leadSheet === true && (music.staves?.length ?? 0) > 0,
     lyricsOn: lyricsStaff(music),
     hands: { rh: inOrder(hands.rh), lh: inOrder(hands.lh) },
+    ...(ossia.rh.length > 0 || ossia.lh.length > 0
+      ? {
+          ossia: {
+            ...(ossia.rh.length > 0 ? { rh: inOrder(ossia.rh) } : {}),
+            ...(ossia.lh.length > 0 ? { lh: inOrder(ossia.lh) } : {}),
+          },
+        }
+      : {}),
     pedal: [...(chart.pedal ?? [])],
   }
 }
@@ -295,8 +308,23 @@ export function writeDraft(draft: Draft): PieceMusic {
       rh: writeHand(handBars(draft.hands.rh, placed), ticks, clefs('rh')),
       lh: writeHand(handBars(draft.hands.lh, placed), ticks, clefs('lh')),
     },
+    ...ossiaWritten(draft, placed, ticks),
     ...(draft.pedal.length > 0 ? { pedal: writePedalLine(draft.pedal) } : {}),
   }
+}
+
+function ossiaWritten(
+  draft: Draft,
+  placed: readonly PlacedBar[],
+  ticks: readonly Tick[],
+): Pick<PieceMusic, 'ossia'> {
+  const written = Object.fromEntries(
+    HAND_IDS.flatMap((hand) => {
+      const notes = draft.ossia?.[hand] ?? []
+      return notes.length > 0 ? [[hand, writeOssia(handBars(notes, placed), ticks)]] : []
+    }),
+  )
+  return Object.keys(written).length > 0 ? { ossia: written } : {}
 }
 
 export function musicToSave(draft: Draft): PieceMusic | null {

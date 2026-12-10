@@ -508,6 +508,8 @@ function tremoloPairs(
   return pairs
 }
 
+const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/
+
 class Writer {
   private readonly tied = new Map<string, Map<number, string>>()
   private readonly carried = new Map<StaffId, Map<number, string>>()
@@ -644,7 +646,7 @@ class Writer {
       written.set(staff, `<oStaff n="${this.number(staff)}">${prefixed(layers.join(''))}</oStaff>`)
     }
     this.carryTies()
-    controls.push(...own.map(prefixed))
+    controls.push(...own.filter((control) => OSSIA_CONTROLS.test(control)).map(prefixed))
     return written
   }
 

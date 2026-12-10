@@ -173,6 +173,16 @@ function singsLyrics(piece: ChartPiece): boolean {
   }
 }
 
+function singsOssia(piece: ChartPiece): boolean {
+  try {
+    chartOf(piece)
+    return true
+  } catch (error) {
+    if (error instanceof ContentError) return false
+    throw error
+  }
+}
+
 const optional = <K extends string, V>(key: K, value: V | undefined): Partial<Record<K, V>> => {
   const field: Partial<Record<K, V>> = {}
   if (value !== undefined) field[key] = value
@@ -189,7 +199,7 @@ export function musicOfSaved(saved: unknown): PieceMusic | null {
   const single = staves === undefined ? [] : Array.isArray(staves) ? staves.map(staffOf) : [null]
   if (!single.every((staff) => staff !== null)) return null
   const written = savedHands(hands)
-  const piece: ChartPiece = {
+  let piece: ChartPiece = {
     id: 'saved',
     kind: 'song',
     title: 'saved',
@@ -211,6 +221,8 @@ export function musicOfSaved(saved: unknown): PieceMusic | null {
     ...optional('header', savedHeader(saved.header)),
     ...optional('layout', savedLayout(saved.layout)),
   }
+  const over = savedHands(saved.ossia)
+  if (over && singsOssia({ ...piece, ossia: over })) piece = { ...piece, ossia: over }
   try {
     const ends = stavesOf(piece).flatMap(({ notes }) =>
       notes.map((n) => n.startTick + n.durationTicks),

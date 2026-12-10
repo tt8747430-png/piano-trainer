@@ -129,6 +129,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     item(t('pasteDouble'), act({ type: 'clip', edit: 'pasteDouble' }), undefined, !doubles),
     item(t('pasteVoice1'), act({ type: 'clip', edit: 'pasteVoice1' }), undefined, !voices),
     item(t('pasteVoice2'), act({ type: 'clip', edit: 'pasteVoice2' }), undefined, !voices),
+    item(t('pasteOssia'), act({ type: 'clip', edit: 'pasteOssia' }), undefined, !voices),
   ]
 
   return (

@@ -140,7 +140,7 @@ export {
 export { repertoire, type Repertoire } from './model/repertoire'
 export { useRepertoire } from './model/use-repertoire'
 export { writeBar } from './model/write-chart'
-export { writeHand } from './model/write-hands'
+export { writeHand, writeOssia } from './model/write-hands'
 export { writeStaff } from './model/write-staff'
 export { gatherLyrics, readLyrics, singingNotes, writeLyrics, type Verse } from './model/lyrics'
 export { fourToALine, wholeBar } from './model/chart-layout'

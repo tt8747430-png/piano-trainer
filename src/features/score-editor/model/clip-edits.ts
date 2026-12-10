@@ -2,7 +2,14 @@ import { barNumber, type Tick } from '@/shared/lib/music'
 import { copyBars, deleteBars, draftPickup, pasteBars } from './bars'
 import { selectionSpan, startOf } from './caret-moves'
 import { chosenSpan, spellSpan, takenAway } from './chosen'
-import { clipFits, copyNotes, pasteIntoVoice, pasteNotes, type NotesClip } from './clip'
+import {
+  clipFits,
+  copyNotes,
+  pasteAsOssia,
+  pasteIntoVoice,
+  pasteNotes,
+  type NotesClip,
+} from './clip'
 import { isHandLayer, type NoteLayer } from './draft'
 import { barsChosen, chosenBars } from './form-edits'
 import { commit } from './history'
@@ -66,6 +73,7 @@ function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
     case 'pasteDouble':
     case 'pasteVoice1':
     case 'pasteVoice2':
+    case 'pasteOssia':
     case 'swap':
       return state
     case 'paste': {
@@ -137,6 +145,11 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
       chordNote: null,
       struck: null,
     })
+  }
+  if (edit === 'pasteOssia') {
+    if (!isHandLayer(layer) || state.clip?.kind !== 'notes') return state
+    const pasted = pasteAsOssia(draft, layer, caret, state.clip)
+    return commit(state, pasted.draft, { chordNote: null, struck: null })
   }
   if (edit === 'paste' || edit === 'pasteHalf' || edit === 'pasteDouble') {
     const clip = clipFor(state, edit)

@@ -11,6 +11,7 @@ import {
 import { clearUnder, makeRoom, notesOf, oneLine, reaching, spelledIn, withNotes } from './notes'
 import type { TickSpan } from './state'
 import { totalTicks } from './timeline'
+import { withOssia } from './ossia'
 
 export interface BarsClip {
   readonly kind: 'bars'
@@ -59,6 +60,24 @@ export function pasteNotes(
   const grown = last > totalTicks(roomy) ? reaching(roomy, last - 1) : roomy
   const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
   return { draft: withNotes(grown, layer, [...clearUnder(grown, layer, at, end), ...written]), end }
+}
+
+export function pasteAsOssia(
+  draft: Draft,
+  hand: HandId,
+  at: Tick,
+  clip: NotesClip,
+): { readonly draft: Draft; readonly end: Tick } {
+  const end = at + clip.ticks
+  const placed = clip.notes.map(({ lyrics: _lyrics, ...n }) => ({
+    ...n,
+    startTick: n.startTick + at,
+  }))
+  const last = Math.max(end, ...placed.map((n) => n.startTick + n.durationTicks))
+  const grown = last > totalTicks(draft) ? reaching(draft, last - 1) : draft
+  const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
+  const kept = (grown.ossia?.[hand] ?? []).filter((n) => n.startTick < at || n.startTick >= end)
+  return { draft: withOssia(grown, hand, [...kept, ...written]), end }
 }
 
 export function pasteIntoVoice(

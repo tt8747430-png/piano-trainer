@@ -209,6 +209,9 @@ export function lineMusic(
       ? HAND_IDS.flatMap((hand) => sounding(draft.hands[hand], hand, from, to, sings(hand)))
       : []),
   ]
+  const ossia = piano
+    ? HAND_IDS.flatMap((hand) => sounding(draft.ossia?.[hand] ?? [], hand, from, to, false))
+    : []
   const staves: StaffId[] = [
     ...draft.staves.map((_, place) => singleStaff(place)),
     ...(piano ? PIANO_STAVES : []),
@@ -273,6 +276,7 @@ export function lineMusic(
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
     bars,
     notes,
+    ...(ossia.length > 0 ? { ossia } : {}),
     chords,
     ...(draft.staves.length > 0
       ? {

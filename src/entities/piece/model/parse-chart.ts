@@ -208,6 +208,7 @@ export function parseChart(piece: ChartPiece): Chart {
     }),
   }))
   const hands = parseHands(piece, places)
+  const ossia = piece.ossia ? parseHands({ ...piece, hands: piece.ossia }, places) : {}
   const clefs = parseHandClefs(piece, places)
   let index = 0
   return {
@@ -222,10 +223,12 @@ export function parseChart(piece: ChartPiece): Chart {
       lines: section.lines.map((line) =>
         line.map((bar) => {
           const clef = clefs[index]
+          const over = barHands(ossia, index)
           const written = barHands(hands, index++)
           return {
             ...bar,
             ...(written ? { hands: written } : {}),
+            ...(over ? { ossia: over } : {}),
             ...(clef ? { clefs: clef } : {}),
           }
         }),

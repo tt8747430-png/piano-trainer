@@ -35,6 +35,7 @@ import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice, exchangeVoices, swapHands } from './voices'
 import { positionsReset } from './reset-positions'
+import { editOssia } from './ossia'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
 import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import {
@@ -898,6 +899,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             selection: state.selection,
           })
         : state
+    case 'ossia': {
+      if (!isHandLayer(layer)) return state
+      const next = editOssia(draft, layer, chosenBars(state), action.edit)
+      return next === draft
+        ? state
+        : commit(state, next, { struck: null, selection: state.selection })
+    }
     case 'swapHands':
       return isHandLayer(layer)
         ? commit(state, swapHands(draft, chosenBars(state)), {

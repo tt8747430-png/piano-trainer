@@ -9,6 +9,9 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Ossia (the loop, 2026-12-10, MuseScore's, Dorico's and Sibelius's ossia staff):** Bars' Ossia, Swap with ossia
+  and Remove ossia, and the menus' Paste as ossia, print another way to play chosen bars on a small staff over them,
+  never played.
 - **Reset positions (the loop, 2026-12-10, MuseScore's Reset shapes and positions):** ⌘⇧P with no mark chosen,
   and Bars' key after Chord symbols from the notes, put every moved mark in the chosen bars back.
 - **Swap staves (the loop, 2026-12-10, Dorico's Swap Staves):** Notes' key after Exchange voices trades the chosen

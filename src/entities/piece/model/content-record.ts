@@ -74,6 +74,7 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
     staves: _staves,
     leadSheet: _leadSheet,
     hands: _hands,
+    ossia: _ossia,
     lyrics: _lyrics,
     lyricsOn: _lyricsOn,
     pedal: _pedal,

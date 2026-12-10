@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useShallow } from 'zustand/react/shallow'
 import { ChevronDown, LocateFixed } from 'lucide-react'
 import {
   barLength,
@@ -8,6 +9,8 @@ import {
   canRealizeChords,
   canNameChords,
   canResetPositions,
+  canEditOssia,
+  type OssiaEdit,
   chosenBars,
   emptyTrailingBars,
   linesIn,
@@ -40,6 +43,13 @@ export function BarKeys() {
   const realizable = useEditorState(canRealizeChords)
   const nameable = useEditorState(canNameChords)
   const placed = useEditorState(canResetPositions)
+  const ossiaOpen = useEditorState(
+    useShallow((state): Record<OssiaEdit, boolean> => ({
+      add: canEditOssia(state, 'add'),
+      swap: canEditOssia(state, 'swap'),
+      remove: canEditOssia(state, 'remove'),
+    })),
+  )
   const trailing = useEditorState((state) => emptyTrailingBars(state.draft) !== null)
   const lined = useEditorState((state) => linesIn(state.draft, linesScope(state)))
   const barKey = (edit: BarKeyEdit) => (
@@ -236,9 +246,57 @@ export function BarKeys() {
       >
         <LocateFixed aria-hidden className="size-6" />
       </PaletteKey>
+      {OSSIA_KEYS.map(({ edit, label, reason, path }) => (
+        <PaletteKey
+          key={edit}
+          label={t(label)}
+          disabled={!ossiaOpen[edit]}
+          reason={t(reason)}
+          onClick={() => actions.dispatch({ type: 'ossia', edit })}
+        >
+          <svg
+            aria-hidden
+            viewBox="0 0 24 24"
+            className="size-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d={path} />
+          </svg>
+        </PaletteKey>
+      ))}
     </>
   )
 }
+
+const OSSIA_KEYS = [
+  {
+    edit: 'add',
+    label: 'bars.ossia',
+    reason: 'reason.noOssiaNotes',
+    path: 'M3 4h9M3 6.5h9M3 9h9M3 13.5h18M3 16.5h18M3 19.5h18',
+  },
+  {
+    edit: 'swap',
+    label: 'bars.ossiaSwap',
+    reason: 'reason.noOssia',
+    path: 'M3 4h9M3 6.5h9M3 9h9M3 15h12M3 19h12M18.5 4v15M16.5 6l2-2 2 2M16.5 17l2 2 2-2',
+  },
+  {
+    edit: 'remove',
+    label: 'bars.ossiaRemove',
+    reason: 'reason.noOssia',
+    path: 'M3 4h9M3 6.5h9M3 9h9M3 13.5h18M3 16.5h18M3 19.5h18M15 3.5l5 5M20 3.5l-5 5',
+  },
+] as const satisfies readonly {
+  edit: OssiaEdit
+  label: string
+  reason: string
+  path: string
+}[]
 
 const MOST_UNITS = 32
 

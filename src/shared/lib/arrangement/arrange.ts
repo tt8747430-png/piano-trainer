@@ -102,6 +102,7 @@ interface Layout {
   readonly chords: readonly PlacedChord[]
   readonly bars: readonly PerformanceBar[]
   readonly hands: readonly (WrittenHands | undefined)[]
+  readonly ossia: readonly (WrittenHands | undefined)[]
   readonly lineEnds: ReadonlySet<number>
   readonly totalTicks: Tick
   readonly pickup: Tick
@@ -201,6 +202,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
   const chords: PlacedChord[] = []
   const bars: PerformanceBar[] = []
   const hands: (WrittenHands | undefined)[] = []
+  const ossia: (WrittenHands | undefined)[] = []
   const lineEnds = new Set<number>()
   const written = chart.sections.flatMap((section) => section.lines.flat())
   const pickup = beatsToTicks(beatsBefore(written, 0, chart.sections[0]?.meter ?? chart.meter))
@@ -229,6 +231,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
     })
     tick = barStart + beatsToTicks(bar.beats)
     hands.push(bar.hands)
+    ossia.push(bar.ossia)
     const meter = chart.sections[sectionIndex]?.meter
     bars.push({
       startTick: barStart,
@@ -246,7 +249,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
       ...(unfold ? { written: played.written } : {}),
     })
   }
-  return { chords, bars, hands, lineEnds, totalTicks: tick, pickup }
+  return { chords, bars, hands, ossia, lineEnds, totalTicks: tick, pickup }
 }
 
 function sounding(starts: readonly Tick[], tick: Tick): number {
@@ -647,6 +650,15 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
         notes.push(...playWritten(played, hand, barStart, chordOf, chart.key.tonic, options.tonic))
     }
   })
+  const ossia: PerformanceNote[] = []
+  layout.ossia.forEach((written, bar) => {
+    const barStart = layout.bars[bar]?.startTick ?? 0
+    for (const hand of HANDS) {
+      const played = written?.[hand]
+      if (played)
+        ossia.push(...playWritten(played, hand, barStart, chordOf, chart.key.tonic, options.tonic))
+    }
+  })
   staves.forEach((written, staff) => {
     for (const n of written) {
       const chord = chordOf(n.startTick)
@@ -718,6 +730,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     }),
     chords,
     notes,
+    ...(ossia.length > 0 ? { ossia } : {}),
     beatGroups,
   }
 }

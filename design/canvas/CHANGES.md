@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · OSSIA · Bars gains Ossia, Swap with ossia and Remove ossia after Reset positions; the right-click menus Paste as ossia, as MuseScore's, Dorico's and Sibelius's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 3c16f0259 · RESETBARS · Bars gains Reset positions after Chord symbols from the notes, as MuseScore's Reset shapes and positions · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · b0f6f9fa7 · SWAPST · Notes gains Swap staves after Exchange voices, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes

@@ -29,6 +29,11 @@ const timed = (notes: readonly DraftNote[], layer: NoteLayer, sings: boolean): T
     ...(n.courtesy ? { courtesy: n.courtesy } : {}),
   }))
 
+function ossiaOf(draft: Draft): Pick<TimedMusic, 'ossia'> {
+  const ossia = HAND_IDS.flatMap((hand) => timed(draft.ossia?.[hand] ?? [], hand, false))
+  return ossia.length > 0 ? { ossia } : {}
+}
+
 export function draftMusic(draft: Draft): TimedMusic {
   const sung = lyricsLayer(draft)
   const notes = [
@@ -63,6 +68,7 @@ export function draftMusic(draft: Draft): TimedMusic {
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
     bars,
     notes,
+    ...ossiaOf(draft),
     chords,
     ...(draft.pedal.length > 0 ? { pedal: draft.pedal } : {}),
     ...(draft.staves.length > 0

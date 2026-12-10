@@ -32,6 +32,7 @@ export type PieceMusic = Pick<
   | 'staves'
   | 'leadSheet'
   | 'hands'
+  | 'ossia'
   | 'lyrics'
   | 'lyricsOn'
   | 'pedal'
@@ -58,6 +59,7 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     ...staves,
     ...(piece.leadSheet && staves.staves ? { leadSheet: true } : {}),
     ...(piece.hands === undefined ? {} : { hands: piece.hands }),
+    ...(piece.ossia === undefined ? {} : { ossia: piece.ossia }),
     ...(sung ? { lyrics: sung } : {}),
     ...(sung && on !== defaultLyricsStaff(piece) ? { lyricsOn: on } : {}),
     ...(piece.pedal ? { pedal: piece.pedal } : {}),
@@ -85,6 +87,7 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
       staves: music.staves,
       leadSheet: music.leadSheet,
       hands: music.hands,
+      ossia: music.ossia,
       lyrics: music.lyrics,
       lyricsOn: music.lyricsOn,
       pedal: music.pedal,
@@ -134,6 +137,8 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   (a.leadSheet ?? false) === (b.leadSheet ?? false) &&
   a.hands?.rh === b.hands?.rh &&
   a.hands?.lh === b.hands?.lh &&
+  a.ossia?.rh === b.ossia?.rh &&
+  a.ossia?.lh === b.ossia?.lh &&
   (a.lyrics ?? []).join('\n') === (b.lyrics ?? []).join('\n') &&
   a.lyricsOn === b.lyricsOn &&
   (a.pedal ?? '') === (b.pedal ?? '') &&

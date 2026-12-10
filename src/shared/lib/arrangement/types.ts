@@ -41,6 +41,7 @@ export interface ChartBar extends BarMarks {
   readonly chords: readonly ChartChord[]
   readonly beats: number
   readonly hands?: WrittenHands
+  readonly ossia?: WrittenHands
   readonly clefs?: HandClefs
 }
 export interface ChartSection {
@@ -189,6 +190,7 @@ export interface Performance {
   readonly bars: readonly PerformanceBar[]
   readonly chords: readonly PerformedChord[]
   readonly notes: readonly PerformanceNote[]
+  readonly ossia?: readonly PerformanceNote[]
   readonly beatGroups: readonly BeatGroup[]
   readonly pedal: readonly PedalEvent[]
   readonly timing?: readonly { readonly startTick: Tick; readonly marks: NoteMarks }[]

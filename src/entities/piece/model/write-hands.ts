@@ -56,6 +56,23 @@ function firstVoiceText(notes: readonly HandNote[], barTicks: Tick): string {
   return tokens.join(' ')
 }
 
+export function writeOssia(
+  bars: readonly (readonly HandNote[])[],
+  barTicks: readonly Tick[],
+): string {
+  let heldTo: Tick = 0
+  let start: Tick = 0
+  return bars
+    .map((bar, i) => {
+      const ticks = barTicks[i] ?? 0
+      const sounds = bar.length > 0 || heldTo > start
+      for (const n of bar) heldTo = Math.max(heldTo, start + n.startTick + n.durationTicks)
+      start += ticks
+      return sounds ? barText(bar, ticks) : '-'
+    })
+    .join(' | ')
+}
+
 export function writeHand(
   bars: readonly (readonly HandNote[])[],
   barTicks: readonly Tick[],

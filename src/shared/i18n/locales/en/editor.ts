@@ -105,6 +105,8 @@ export const editor = {
     noMove: 'Choose a dynamic, a word, a tempo mark, a hairpin or a fermata.',
     notMoved: 'The chosen mark is where the app placed it.',
     nothingMoved: 'Choose bars with a mark you moved.',
+    noOssiaNotes: 'Choose bars with notes on a piano staff.',
+    noOssia: 'Choose bars with an ossia.',
     staff: 'Available on a staff only. Select a note on a staff.',
     hand: 'Available on the piano staves only. Select a note on the upper or lower staff.',
     chordsHidden: 'Chord symbols are hidden. Show them in View.',
@@ -144,6 +146,7 @@ export const editor = {
   pasteDouble: 'Paste double duration',
   pasteVoice1: 'Paste into voice 1',
   pasteVoice2: 'Paste into voice 2',
+  pasteOssia: 'Paste as ossia',
   swapClip: 'Swap with clipboard',
   removeTime: 'Remove selected range',
   clip: {
@@ -753,6 +756,9 @@ export const editor = {
     newLine: 'System break',
     removeLines: 'Remove system breaks',
     resetPositions: 'Reset positions',
+    ossia: 'Ossia',
+    ossiaSwap: 'Swap with ossia',
+    ossiaRemove: 'Remove ossia',
     newSection: 'New section',
   },
   section: {

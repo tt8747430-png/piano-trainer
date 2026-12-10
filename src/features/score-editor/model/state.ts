@@ -12,6 +12,7 @@ import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
 import type { CrossTo, NaturalSign, NextNoteFit } from './notes'
 import type { DurationScale } from './scale'
+import type { OssiaEdit } from './ossia'
 import type { NoteFlag } from './stems'
 import type { HeaderField, PieceLayout, SectionKind, StaffName } from '@/entities/piece'
 import type {
@@ -116,7 +117,15 @@ export type BarEdit =
   | 'newSection'
 
 export type ClipEdit =
-  'copy' | 'cut' | 'paste' | 'pasteHalf' | 'pasteDouble' | 'pasteVoice1' | 'pasteVoice2' | 'swap'
+  | 'copy'
+  | 'cut'
+  | 'paste'
+  | 'pasteHalf'
+  | 'pasteDouble'
+  | 'pasteVoice1'
+  | 'pasteVoice2'
+  | 'pasteOssia'
+  | 'swap'
 
 export type CaretMove = 'step' | 'bar' | 'line' | 'end'
 
@@ -275,6 +284,7 @@ export type EditorAction =
   | { readonly type: 'nameChords' }
   | { readonly type: 'exchangeVoices' }
   | { readonly type: 'swapHands' }
+  | { readonly type: 'ossia'; readonly edit: OssiaEdit }
   | { readonly type: 'removeTime' }
   | { readonly type: 'barLength'; readonly units: number }
   | { readonly type: 'barNumber'; readonly number: number }
