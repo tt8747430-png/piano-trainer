@@ -654,7 +654,15 @@
       },
       {
         "role": "menu",
+        "label": "{{ctxSubL}}"
+      },
+      {
+        "role": "menu",
         "label": "Section"
+      },
+      {
+        "role": "dialog",
+        "label": "Properties"
       },
       {
         "role": "dialog",
@@ -746,6 +754,10 @@
       {
         "role": "menu",
         "label": "Add to the score"
+      },
+      {
+        "role": "menu",
+        "label": "{{ctxSubL}}"
       },
       {
         "role": "menu",
@@ -917,6 +929,10 @@
       },
       {
         "role": "menu",
+        "label": "{{ntOptL}}"
+      },
+      {
+        "role": "menu",
         "label": "View mode"
       },
       {
@@ -930,6 +946,10 @@
       {
         "role": "menu",
         "label": "Add to the score"
+      },
+      {
+        "role": "menu",
+        "label": "{{ctxSubL}}"
       },
       {
         "role": "menu",
@@ -1088,6 +1108,10 @@
       },
       {
         "role": "menu",
+        "label": "{{ntOptL}}"
+      },
+      {
+        "role": "menu",
         "label": "View mode"
       },
       {
@@ -1101,6 +1125,10 @@
       {
         "role": "menu",
         "label": "Add to the score"
+      },
+      {
+        "role": "menu",
+        "label": "{{ctxSubL}}"
       },
       {
         "role": "menu",
@@ -3108,6 +3136,7 @@
         "chords.py",
         "course.py",
         "edit.py",
+        "editor.py",
         "editor_draft.py",
         "exercise.py",
         "flat_songs.py",
