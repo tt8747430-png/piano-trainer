@@ -73,7 +73,7 @@ import { useDragAlong } from './use-drag-along'
 import { around, ScoreTarget } from './ScoreTarget'
 import { useTouchTarget } from './use-touch-target'
 import { useShiftGrab } from './use-shift-grab'
-import { lassoTarget, noteDropTarget } from './note-drop'
+import { lassoTarget, nearestInBar, noteDropTarget } from './note-drop'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const CHORD_REACH = 3.5
@@ -977,11 +977,9 @@ export function LineOverlay({
               noteDropTarget((x, y, target) => {
                 const box = target.getBoundingClientRect()
                 const zoom = zoomOf(target, box)
-                const picked = pickAt(
-                  layout,
-                  measure.x + (x - box.left) / zoom,
-                  (y - box.top) / zoom - row,
-                )
+                const at = { x: measure.x + (x - box.left) / zoom, y: (y - box.top) / zoom - row }
+                const picked =
+                  pickAt(layout, at.x, at.y) ?? nearestInBar(layout, measure, at.x, at.y)
                 if (!picked) return false
                 onPlace(
                   line.start + picked.tick,

@@ -109,7 +109,9 @@ palette tile, the toolbar's and the phone bar's too, dragged past 8 lifts a copy
 shadow) that follows the pointer; released over a notehead, that note is chosen and the tile acts on it as a click
 would, its own Undo; released elsewhere, nothing. A tile greyed for want of a note still drags, so a mark goes straight
 onto any note. On touch the tile lifts after a 350 ms hold, so a swipe still scrolls the palette. Every bar's target
-registers its notes (`noteDropTarget`, `chooseNoteAt`), the tile's drag is `useTileDrag`. Keyboard shortcuts › On the
+registers its notes (`noteDropTarget`, `chooseNoteAt`), the tile's drag is `useTileDrag`. A drop need not land on the head
+(owner, 2026-12-10: "drag and drop the text from the pallete"): over a bar's staff, within 3 spaces, it takes that bar's
+nearest note on that staff (`nearestInBar`); a click still needs the head. Keyboard shortcuts › On the
 score lists Put a mark on a note · Drag its tile to the note. The chosen note's wedge grips stand below any dynamic it
 carries, so they never cover it.
 
