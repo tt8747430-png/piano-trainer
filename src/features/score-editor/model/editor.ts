@@ -493,6 +493,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           : toggledTuplet(shown, action.num, draft.meter)
       return value === shown ? state : valueChosen(state, value)
     }
+    case 'insertScope':
+      return { ...state, insertScope: state.insertScope === 'voice' ? 'global' : 'voice' }
     case 'mode':
       return { ...state, mode: action.mode ?? nextMode(state.mode), struck: null }
     case 'voice':
@@ -572,7 +574,10 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           struck: null,
         })
       }
-      const room = state.mode === 'insert' ? makeRoom(draft, layer, caret, stepOf(state)) : draft
+      const room =
+        state.mode === 'insert'
+          ? makeRoom(draft, layer, caret, stepOf(state), state.insertScope === 'global')
+          : draft
       const result = writeRest(room, layer, caret, stepOf(state))
       return commit(state, result.draft, { caret: result.end, struck: null })
     }

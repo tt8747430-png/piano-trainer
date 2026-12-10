@@ -246,6 +246,28 @@ describe('the editor', () => {
     expect(state.caret).toBe(0)
   })
 
+  it('inserts into this voice, or into every staff with the Global scope, as ⌥I does in Dorico', () => {
+    const two = initialEditor(
+      draftOf({
+        staves: [
+          { name: 'A', notes: 'B4/4' },
+          { name: 'B', notes: 'C5/4' },
+        ],
+      }),
+    )
+    const insert = run({ ...two, layer: 'staff0' }, { type: 'mode', mode: 'insert' })
+    const voice = run(insert, key(60, 0))
+    const pushed = voice.draft.staves[0]?.notes[1]?.startTick ?? 0
+    expect(pushed).toBeGreaterThan(0)
+    expect(voice.draft.staves[1]?.notes.map((n) => n.startTick)).toEqual([0])
+    const global = run(insert, { type: 'insertScope' }, key(60, 0))
+    expect(global.insertScope).toBe('global')
+    expect(global.draft.staves.map((staff) => staff.notes.map((n) => n.startTick))).toEqual([
+      [0, pushed],
+      [pushed],
+    ])
+  })
+
   it('cycles the modes round, Replace, Insert, Chord, Re-input pitches, as I does (ADR 0114)', () => {
     const once = run(start(), { type: 'mode' })
     expect(once.mode).toBe('insert')

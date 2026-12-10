@@ -1,4 +1,5 @@
 import type { Midi, Tick } from '@/shared/lib/music'
+import { ticksOf } from '@/shared/lib/notation'
 import { caretPlaces, itemAt, nextCaret, snapToChord, tapPlaces } from './caret'
 import type { Draft, Layer } from './draft'
 import { notesAt } from './notes'
@@ -15,10 +16,12 @@ export const startOf = (draft: Draft, index: number): Tick => {
   return (bars[Math.min(index, bars.length - 1)] ?? bars[0])?.start ?? 0
 }
 
-export const stepOf = ({ grid }: EditorState): Tick => grid
+export const stepOf = ({ value, draft }: EditorState): Tick => ticksOf(value, draft.meter)
+
+const gridOf = ({ grid }: EditorState): Tick => grid
 
 export const placesIn = (state: EditorState, layer: Layer): Tick[] =>
-  caretPlaces(state.draft, layer, stepOf(state))
+  caretPlaces(state.draft, layer, gridOf(state))
 
 export const tapsIn = (state: EditorState, layer: Layer): Tick[] => tapPlaces(state.draft, layer)
 
@@ -93,13 +96,13 @@ export function moveCaret(
           ? direction < 0
             ? 0
             : (tapPlaces(draft, layer).at(-1) ?? caret)
-          : nextCaret(draft, layer, caret, stepOf(state), direction)
+          : nextCaret(draft, layer, caret, gridOf(state), direction)
     return placeCaret(state, target, layer, true)
   }
   const bars = barsOf(draft)
   let target: Tick
   if (by === 'step') {
-    target = nextCaret(draft, layer, caret, stepOf(state), direction)
+    target = nextCaret(draft, layer, caret, gridOf(state), direction)
   } else if (by === 'end') {
     target = direction < 0 ? 0 : totalTicks(draft)
   } else if (by === 'line') {

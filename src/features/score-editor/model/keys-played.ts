@@ -69,8 +69,10 @@ export function keyPlayed(
       struck: { at: result.at, time, keys: [key], layer, written: true },
     })
   }
-  const write = state.mode === 'insert' ? insertNotes : writeNotes
-  const result = write(draft, layer, caret, [key], ticks)
+  const result =
+    state.mode === 'insert'
+      ? insertNotes(draft, layer, caret, [key], ticks, state.insertScope === 'global')
+      : writeNotes(draft, layer, caret, [key], ticks)
   return commit(state, result.draft, {
     caret: result.end,
     struck: { at: caret, time, keys: [key], layer, written: true },

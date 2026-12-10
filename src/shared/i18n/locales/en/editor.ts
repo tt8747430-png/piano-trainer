@@ -776,6 +776,7 @@ export const editor = {
   mode: {
     replace: 'Replace',
     insert: 'Insert',
+    insertGlobal: 'Insert, all staves',
     chord: 'Chord',
     pitches: 'Re-input pitches',
   },
@@ -1013,6 +1014,7 @@ export const editor = {
     tip: 'Lasso: drag a box over the notes',
   },
   shortcuts: {
+    insertScope: 'Insert into this voice or all staves',
     scrub: 'Scrub back or on',
     group: 'Score editor',
     view: 'View',

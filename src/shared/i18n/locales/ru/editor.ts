@@ -782,6 +782,7 @@ export const editor: LocaleResources['editor'] = {
   mode: {
     replace: 'Замена',
     insert: 'Вставка',
+    insertGlobal: 'Вставка во все нотоносцы',
     chord: 'Аккорд',
     pitches: 'Перезапись высот',
   },
@@ -1025,6 +1026,7 @@ export const editor: LocaleResources['editor'] = {
     tip: 'Лассо: обведите ноты рамкой',
   },
   shortcuts: {
+    insertScope: 'Вставка в голос или во все нотоносцы',
     scrub: 'Прослушать шаг назад или вперёд',
     group: 'Редактор нот',
     view: 'Вид',

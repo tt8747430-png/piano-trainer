@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [engrave] Dorico's engraving rules
-- Reached: spacing and curves ported; next: last-system balancing pass
+- Reached: vertical justification done; next: stems 3.5 spaces, then the queue's handles item
 
 ## The owner's asks, verbatim (open)
 
@@ -72,8 +72,8 @@ what the owner sees, then housekeeping, then what waits on the owner.
       delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
 - [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
-      done: note spacing, slur and tie thickness; next: last-system balancing (own pass), vertical justification
-      at 60% (own check), the 1.6-space floor, stems 3.5 spaces (`@stem.len`), dynamics baseline.
+      done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
+      aligned (Align dynamics); stems are Verovio's 3.5 already; left: the 1.6-space floor (rare at piano density).
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):

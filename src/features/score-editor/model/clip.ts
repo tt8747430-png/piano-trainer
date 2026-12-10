@@ -52,11 +52,12 @@ export function pasteNotes(
   at: Tick,
   clip: NotesClip,
   insert: boolean,
+  everywhere = false,
 ): { readonly draft: Draft; readonly end: Tick } {
   const end = at + clip.ticks
   const placed = fitTo(clip, layer).map((n) => ({ ...n, startTick: n.startTick + at }))
   const last = Math.max(end, ...placed.map((n) => n.startTick + n.durationTicks))
-  const roomy = insert ? makeRoom(draft, layer, at, clip.ticks) : draft
+  const roomy = insert ? makeRoom(draft, layer, at, clip.ticks, everywhere) : draft
   const grown = last > totalTicks(roomy) ? reaching(roomy, last - 1) : roomy
   const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
   return { draft: withNotes(grown, layer, [...clearUnder(grown, layer, at, end), ...written]), end }

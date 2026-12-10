@@ -73,6 +73,9 @@ export interface Struck {
 }
 
 export type EditMode = 'replace' | 'insert' | 'chord' | 'pitches'
+export const INSERT_SCOPES = ['voice', 'global'] as const
+export type InsertScope = (typeof INSERT_SCOPES)[number]
+
 export const EDIT_MODES = [
   'replace',
   'insert',
@@ -93,6 +96,7 @@ export interface EditorState extends Snapshot {
   readonly value: ChosenValue
   readonly grid: Tick
   readonly mode: EditMode
+  readonly insertScope: InsertScope
   readonly voice: Voice
   readonly struck: Struck | null
   readonly clip: Clip | null
@@ -146,6 +150,7 @@ export type EditorAction =
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'figures'; readonly text: string }
   | { readonly type: 'mode'; readonly mode?: EditMode }
+  | { readonly type: 'insertScope' }
   | { readonly type: 'voice' }
   | { readonly type: 'cross'; readonly to: CrossTo; readonly joins?: boolean }
   | {
@@ -380,6 +385,7 @@ export const initialEditor = (draft: Draft, mode: EditMode = 'replace'): EditorS
   value: { value: 4, dots: 0 },
   grid: DEFAULT_GRID,
   mode,
+  insertScope: 'voice',
   voice: 1,
   selection: null,
   chordNote: null,

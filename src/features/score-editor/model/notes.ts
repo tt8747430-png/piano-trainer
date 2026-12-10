@@ -23,7 +23,7 @@ import {
   type SpelledNote,
   type Tick,
 } from '@/shared/lib/music'
-import type { HandId } from '@/entities/piece'
+import { HAND_IDS, type HandId } from '@/entities/piece'
 import { staffPlace } from '@/shared/lib/notation'
 import { isHandLayer, type Draft, type DraftBar, type DraftNote, type NoteLayer } from './draft'
 import { insertBar } from './bars'
@@ -77,7 +77,34 @@ export function reaching(draft: Draft, at: Tick): Draft {
 const shifted = (notes: readonly DraftNote[], from: Tick, by: Tick): DraftNote[] =>
   notes.map((n) => (n.startTick >= from ? { ...n, startTick: n.startTick + by } : n))
 
-export function makeRoom(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Draft {
+function makeRoomEverywhere(draft: Draft, at: Tick, ticks: Tick): Draft {
+  const all = [
+    ...Object.values(draft.hands).flat(),
+    ...draft.staves.flatMap((staff) => staff.notes),
+  ]
+  const pushed = all.filter((n) => n.startTick >= at)
+  const end = Math.max(0, ...pushed.map((n) => n.startTick + n.durationTicks)) + ticks
+  const grown = pushed.length > 0 && end > totalTicks(draft) ? reaching(draft, end - 1) : draft
+  const hands = { ...grown.hands }
+  for (const hand of HAND_IDS) hands[hand] = shifted(grown.hands[hand], at, ticks)
+  return {
+    ...grown,
+    hands,
+    staves: grown.staves.map((staff) => ({ ...staff, notes: shifted(staff.notes, at, ticks) })),
+    pedal: grown.pedal.map((event) =>
+      event.tick >= at ? { ...event, tick: event.tick + ticks } : event,
+    ),
+  }
+}
+
+export function makeRoom(
+  draft: Draft,
+  layer: NoteLayer,
+  at: Tick,
+  ticks: Tick,
+  everywhere = false,
+): Draft {
+  if (everywhere) return makeRoomEverywhere(draft, at, ticks)
   const pushed = notesOf(draft, layer).filter((n) => n.startTick >= at)
   const end = Math.max(0, ...pushed.map((n) => n.startTick + n.durationTicks)) + ticks
   const grown = pushed.length > 0 && end > totalTicks(draft) ? reaching(draft, end - 1) : draft
@@ -143,7 +170,8 @@ export const insertNotes = (
   at: Tick,
   keys: readonly Midi[],
   ticks: Tick,
-): Written => writeNotes(makeRoom(draft, layer, at, ticks), layer, at, keys, ticks)
+  everywhere = false,
+): Written => writeNotes(makeRoom(draft, layer, at, ticks, everywhere), layer, at, keys, ticks)
 
 export function writeRest(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Written {
   if (at >= totalTicks(draft)) return { draft, end: at }

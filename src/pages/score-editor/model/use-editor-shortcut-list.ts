@@ -58,6 +58,11 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('renameChord'),
     },
     { label: t('shortcuts.mode'), shown: keys('mode'), run: () => run.tool('mode') },
+    {
+      label: t('shortcuts.insertScope'),
+      shown: keys('insertScope'),
+      run: () => run.tool('insertScope'),
+    },
     { label: t('voice.two'), shown: keys('voiceTwo'), run: () => run.tool('voiceTwo') },
     { label: t('shortcuts.slur'), shown: keys('slur'), run: () => run.tool('slur') },
     { label: t('shortcuts.hairpins'), shown: keys('cresc', 'dim') },

@@ -15,6 +15,7 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const layer = useEditorState((state) => state.layer)
   const chordNote = useEditorState((state) => state.chordNote)
   const mode = useEditorState((state) => state.mode)
+  const everywhere = useEditorState((state) => state.insertScope === 'global')
   const grace = useEditorState((state) => state.grace)
   const voice = useEditorState((state) => state.voice)
   const said = caretSaid({ draft, caret, layer, chordNote, mode, grace, shift: useOctaveShift() })
@@ -43,7 +44,7 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
             : layerName(layer)
   const placed = said.kind === 'end' ? where : `${part} · ${where}`
   const text = said.mode
-    ? `${placed} · ${t('caret.mode', { mode: t(`mode.${said.mode}`) })}`
+    ? `${placed} · ${t('caret.mode', { mode: said.mode === 'insert' && everywhere ? t('mode.insertGlobal') : t(`mode.${said.mode}`) })}`
     : placed
   return (
     <p
