@@ -219,7 +219,7 @@ export function beamedAs(state: EditorState, beam: BeamMark): boolean {
   return notes.length > 0 && notes.every((n) => n.marks?.beam === beam)
 }
 
-export const NOTE_FLAGS = ['cue', 'laissezVibrer'] as const
+export const NOTE_FLAGS = ['cue', 'laissezVibrer', 'forced'] as const
 export type NoteFlag = (typeof NOTE_FLAGS)[number]
 
 export function flagNotes(draft: Draft, layer: NoteLayer, where: Where, flag: NoteFlag): Draft {

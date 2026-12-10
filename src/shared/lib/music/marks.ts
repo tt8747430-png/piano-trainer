@@ -383,6 +383,7 @@ export interface NoteMarks {
   readonly cue?: true
   readonly slash?: SlashKind
   readonly laissezVibrer?: true
+  readonly forced?: true
   readonly tieIn?: true
   readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]

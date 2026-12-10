@@ -511,6 +511,7 @@ export const editor: LocaleResources['editor'] = {
   tripleDot: 'С тремя точками',
   cueSize: 'Мелкие ноты',
   laissezVibrer: 'Лига laissez vibrer',
+  forceDuration: 'Сохранить длительность',
   repeat: 'Повторить',
   grace: 'Форшлаг',
   acciaccatura: 'Короткий форшлаг',

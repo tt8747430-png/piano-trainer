@@ -157,3 +157,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Boxed text (Sibelius Boxed text, MuseScore text frame).
 - [x] Realize chord symbols (MuseScore Tools).
 - [x] Exchange voices (MuseScore Exchange voice 1-2, Dorico Swap Voice Contents).
+- [x] Force duration (Dorico's O).

@@ -1232,6 +1232,14 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Force duration (built 2026-12-10)
+
+Dorico's Force duration (O in note input): Notes' toggle after Laissez vibrer tie writes the chosen notes' values as
+they are, one value each where one fits, instead of splitting them at the beats and the bar's middle (a dotted half
+from the second eighth stays one dotted half, not three tied pieces). Pressed while every chosen note is forced; chart
+word `forced`; MusicXML and the print follow what is written. `rhythm.ts` (`spellSpan`'s `forced`), `notate.ts`,
+`NOTE_FLAGS`, `NoteKeys`' `FlagKey`.
+
 #### Exchange voices (built 2026-12-10)
 
 MuseScore's Exchange voice 1-2 and Dorico's Swap Voice Contents: Notes' key after Voice 2 turns the chosen bars'

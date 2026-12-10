@@ -156,7 +156,15 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
     const end = grid.place(chord.end)
     if (start >= end) continue
     if (start > at) events.push(...rests({ start: at, end: start }, bar, grid, second))
-    const pieces = spellSpan({ start, end }, { meter: bar.meter, barTicks: bar.ticks, grid })
+    const pieces = spellSpan(
+      { start, end },
+      {
+        meter: bar.meter,
+        barTicks: bar.ticks,
+        grid,
+        forced: chord.notes.some((n) => n.marks?.forced),
+      },
+    )
     pieces.forEach((piece, i) => {
       const last = i === pieces.length - 1
       const marks = pieceMarks(chord.notes, i === 0, last)

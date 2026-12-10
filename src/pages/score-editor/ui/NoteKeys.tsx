@@ -419,6 +419,7 @@ function NoteBar() {
       </PaletteKey>
       {onStaff ? <FlagKey flag="cue" /> : null}
       {onStaff ? <FlagKey flag="laissezVibrer" /> : null}
+      {onStaff ? <FlagKey flag="forced" /> : null}
       {onStaff && !toolbar ? <TieKey /> : null}
       <TupletsKey />
       {onStaff ? <GraceKeys /> : null}
@@ -908,7 +909,11 @@ function HeadGlyph({ head }: { head: Notehead | null }) {
   )
 }
 
-const FLAG_LABEL = { cue: 'cueSize', laissezVibrer: 'laissezVibrer' } as const
+const FLAG_LABEL = {
+  cue: 'cueSize',
+  laissezVibrer: 'laissezVibrer',
+  forced: 'forceDuration',
+} as const
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
   cue: (
@@ -927,6 +932,20 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
         stroke="currentColor"
         strokeWidth="1.5"
         strokeLinecap="round"
+      />
+    </>
+  ),
+  forced: (
+    <>
+      <path d="M5.2 19.1c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9Z" />
+      <rect x="10.5" y="5" width="1.4" height="13.6" />
+      <path
+        d="M15 4h5M15 4v16h5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </>
   ),

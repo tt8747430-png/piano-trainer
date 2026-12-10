@@ -156,7 +156,12 @@ function allowedIn(at: Tick, duration: Duration, window: TupletSpan, end: Tick, 
 
 export function spellSpan(
   span: Span,
-  { meter, barTicks, grid }: { meter: Meter; barTicks: Tick; grid: VoiceGrid },
+  {
+    meter,
+    barTicks,
+    grid,
+    forced = false,
+  }: { meter: Meter; barTicks: Tick; grid: VoiceGrid; forced?: boolean },
 ): { tick: Tick; duration: Duration }[] {
   const pieces: { tick: Tick; duration: Duration }[] = []
   let at = span.start
@@ -166,7 +171,9 @@ export function spellSpan(
     const end = window ? Math.min(span.end, window.end) : Math.min(span.end, next ?? span.end)
     const duration = window
       ? valuesOf(meter, window.tuplet).find((value) => allowedIn(at, value, window, end, meter))
-      : valuesOf(meter).find((value) => allowed(at, value, { meter, barTicks, end }))
+      : valuesOf(meter).find((value) =>
+          forced ? at + ticksOf(value, meter) <= end : allowed(at, value, { meter, barTicks, end }),
+        )
     if (!duration) throw new RangeError(`No value writes ${at}–${span.end} in ${meter}`)
     pieces.push({ tick: at, duration })
     at += ticksOf(duration, meter)
