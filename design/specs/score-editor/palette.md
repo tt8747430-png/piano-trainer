@@ -272,3 +272,8 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
 - **The phone's strip checked (v1133):** the phone keeps its category bar (one drawing with the laptop's strip, so it
   carries Proofreading and every new icon); the playing techniques' + and edit buttons are 44 (Fitts on a phone), and
   the open palette's first heading has 12 above it, more than the 8 to what it heads (proximity).
+- **Our own panels' marks from Bravura (v1134):** Note, Pitch and Articulations keep their tabs but every mark in
+  them is now Bravura's, as in Dorico's panels: the durations and dotted values, the rest, the bar repeat, both grace
+  notes, every accidental (double and triple, natural-sharp and natural-flat, Stein's and Zimmermann's quarter tones,
+  the Turkish komas, sori and koron, the courtesy accidental in its parentheses), the articulations, the brass and
+  string marks and the breath mark. One drawing, so the phone's tiles and the laptop's left zone take the same marks.

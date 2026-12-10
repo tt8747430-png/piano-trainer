@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1133 the phone's strip; next the tile icons still ours (Notes, Pitch, Articulations, Tempo)
+- Reached: v1134 every mark from Bravura; next the port of the Dorico palette to the app (palette-categories, EditorPalette, en and ru)
 
 ## The owner's asks, verbatim (open)
 

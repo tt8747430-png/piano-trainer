@@ -235,6 +235,15 @@ for k, g in {'acc': 'articAccentAbove', 'stacc': 'articStaccatoAbove', 'marc': '
 for k, g in {'brv': 'metNoteDoubleWhole', 'w': 'metNoteWhole', 'h': 'metNoteHalfUp', 'q': 'metNoteQuarterUp', 'e': 'metNote8thUp', 's': 'metNote16thUp', 't': 'metNote32ndUp', 'x': 'metNote64thUp',
              'n': 'accidentalNatural', 'b': 'accidentalFlat', 'sh': 'accidentalSharp'}.items():
     ICONS[k] = icon([(g, 0, 0)], scale=6, wide=24)
+for k, parts in {'bb': ['accidentalDoubleFlat'], 'x2': ['accidentalDoubleSharp'], 'tf': ['accidentalTripleFlat'], 'ts': ['accidentalTripleSharp'], 'nsh': ['accidentalNaturalSharp'], 'nfl': ['accidentalNaturalFlat'],
+                  'qs': ['accidentalQuarterToneSharpStein'], 'tqs': ['accidentalThreeQuarterTonesSharpStein'], 'qf': ['accidentalQuarterToneFlatStein'], 'tqf': ['accidentalThreeQuarterTonesFlatZimmermann'],
+                  'ks': ['accidentalKomaSharp'], 'bks': ['accidentalBakiyeSharp'], 'kms': ['accidentalKucukMucennebSharp'], 'bms': ['accidentalBuyukMucennebSharp'], 'kf': ['accidentalKomaFlat'], 'bkf': ['accidentalBakiyeFlat'],
+                  'kmf': ['accidentalKucukMucennebFlat'], 'bmf': ['accidentalBuyukMucennebFlat'], 'sori': ['accidentalSori'], 'koron': ['accidentalKoron'], 'paren': ['accidentalParensLeft', 'accidentalSharp', 'accidentalParensRight'],
+                  'rest': ['restQuarter'], 'rpt': ['repeat1Bar'], 'grace': ['graceNoteAppoggiaturaStemUp'], 'acciac': ['graceNoteAcciaccaturaStemUp'],
+                  'dot': ['metNoteQuarterUp', 'metAugmentationDot'], 'ddot': ['metNoteQuarterUp', 'metAugmentationDot', 'metAugmentationDot'], 'tdot': ['metNoteQuarterUp', 'metAugmentationDot', 'metAugmentationDot', 'metAugmentationDot'],
+                  'stopped': ['brassMuteClosed'], 'open': ['brassMuteOpen'], 'ubow': ['stringsUpBow'], 'dbow': ['stringsDownBow'], 'scoop': ['brassScoop'], 'plop': ['brassPlop'], 'doit': ['brassDoitMedium'],
+                  'fall': ['brassFallRoughMedium'], 'breath': ['breathMarkComma']}.items():
+    ICONS[k] = icon(word(parts, 0.15), scale=6, wide=24)
 STRIP = {'Clef': [('gClef', 0, 0)], 'Key': [('accidentalSharp', 0, 0.5), ('accidentalSharp', 1.1, -1)], 'Time': [('timeSig3', 0, 1), ('timeSig4', 0, -1)], 'Dynamics': [('dynamicForte', 0, 0)], 'Ornaments': [('ornamentTrill', 0, 0)], 'Holds and pauses': [('fermataAbove', 0, 0)], 'Pedals': [('stringsUpBow', 0, 0), ('stringsDownBow', 1.5, 0)], 'Tempo': [('metNoteQuarterUp', 0, 0)]}
 STRIPI = {k: icon(v, box=22) for k, v in STRIP.items()}
 WIDE = [t for t in ICONS if all(c in DYN for c in t)] + list(HP) + list(ORNW) + KEYW
