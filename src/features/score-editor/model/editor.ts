@@ -13,6 +13,7 @@ import { scaleNotes } from './scale'
 import { chordSpan, explodeNotes, implodeNotes } from './explode'
 import { isGridStep, movedByGrid, nextGrid } from './grid'
 import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
+import { versesMoved } from './lyric-verses'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
 import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
@@ -1051,6 +1052,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         selection: state.selection,
       })
     }
+    case 'lyricVerse':
+      return layer === 'chords'
+        ? state
+        : commit(state, versesMoved(draft, layer, spellSpan(state), action.by), {
+            struck: null,
+            selection: state.selection,
+          })
     case 'interval':
       return layer === 'chords'
         ? state

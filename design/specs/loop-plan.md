@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: handles done (slur, tie, beam ends); next feature from EDITING_BY_OBJECT
+- Reached: barline fermata done; full test and build running before the next feature
 
 ## The owner's asks, verbatim (open)
 
@@ -68,6 +68,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
+- [ ] [tests] The full run (2026-12-10) has 137 failures across the app (MIDI sync, Metronome, the lesson editor,
+      Back, Chord finder…); those checked fail the same at f08eabcc1, before this session: their own item.
 - [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics

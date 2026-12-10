@@ -1230,3 +1230,9 @@ and read back from it.
 key with the caret on a bar inside a multi-bar rest (not its first) splits it there: the bars before stay one rest,
 the bar chosen starts the next; a part one bar long becomes a plain bar rest. On the rest's first bar the key still
 takes the rest away. One Undo.
+
+### Move lyrics to another verse, as Dorico's (built 2026-12-10)
+
+Dorico's "Set Lyric Line Number": the score's right-click menu has Verse › Move down a verse and Move up a verse,
+which carry the chosen notes' syllables one verse on or back, keeping each syllable's hyphen and extender; one
+Undo. Nothing moves above the first verse (the act does nothing then).

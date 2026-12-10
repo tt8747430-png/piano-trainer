@@ -321,6 +321,10 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               <DropdownMenuGroup>
                 {item(t('scoreMenu.chord'), field('chord'), toolKeys('chord'))}
                 {item(t('lyrics.label'), field('lyrics'), toolKeys('lyrics'))}
+                {sub(t('lyrics.verses'), [
+                  item(t('lyrics.verseDown'), act({ type: 'lyricVerse', by: 1 })),
+                  item(t('lyrics.verseUp'), act({ type: 'lyricVerse', by: -1 })),
+                ])}
                 {item(t('scoreMenu.dynamic'), field('dynamic'), toolKeys('dynamic'))}
                 {item(t('words.text'), field('text'), toolKeys('annotation'))}
                 {item(

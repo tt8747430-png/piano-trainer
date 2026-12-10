@@ -478,6 +478,9 @@ export const editor: LocaleResources['editor'] = {
     nashville: 'Нэшвиллская цифра',
   },
   lyrics: {
+    verses: 'Куплет',
+    verseDown: 'На куплет ниже',
+    verseUp: 'На куплет выше',
     label: 'Текст',
     field: 'Слог',
     verse: 'Куплет {{n}}',

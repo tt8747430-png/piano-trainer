@@ -472,6 +472,9 @@ export const editor = {
     nashville: 'Nashville number',
   },
   lyrics: {
+    verses: 'Verse',
+    verseDown: 'Move down a verse',
+    verseUp: 'Move up a verse',
     label: 'Lyrics',
     field: 'Syllable',
     verse: 'Verse {{n}}',
