@@ -163,6 +163,7 @@ printed time and key signatures open their categories); the gear holds only what
 
 - The palette's names on or off (2026-12-09)
 - The board's palette level with the app (2026-12-10)
+- Dorico's two zones in the app, on a laptop (2026-12-10)
 
 ## Notation (`score-editor/notation.md`)
 

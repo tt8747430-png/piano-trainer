@@ -310,3 +310,21 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   notes, every accidental (double and triple, natural-sharp and natural-flat, Stein's and Zimmermann's quarter tones,
   the Turkish komas, sori and koron, the courtesy accidental in its parentheses), the articulations, the brass and
   string marks and the breath mark. One drawing, so the phone's tiles and the laptop's left zone take the same marks.
+
+### Dorico's two zones in the app, on a laptop (2026-12-10)
+
+Owner: "also you didnt finish the doricos palete port right and left arent the same as the dorico does". The app now
+lays the laptop editor as the board and Dorico's Write mode do (`PALETTES.md` §A and §B):
+
+- **Left zone** (`NotesZone`): the Notes toolbox, a 56 column of modes (Replace, Insert, Chord, Re-input pitches),
+  Dot, Rest, Tuplet, the two grace notes, Tie and the two scissors; beside it the Notes panel, 120 wide, two tiles to a
+  row: every duration, the three accidentals, the slur and the articulations. The top toolbar loses its note group on a
+  laptop (the board's toolbar holds only edit, view and file acts); the phone keeps it.
+- **Right zone** (`NotationsZone`): the Notations panel, 320 wide, one category at a time, its items free on the panel
+  six to a row (`FreeTiles`, no boxed grid); at the window's edge the 56 strip, its Panels · Popovers pair on top, then
+  the category tabs (choosing the open tab folds the panel) or the popover buttons (key, time, tempo, dynamics, text,
+  lyrics, chord symbols, fingering: the popovers the editor has).
+- **Right-click** (`ScoreMenu`): Dorico's submenus on a chosen note: Paste special, Notes, Accidentals, Stems and
+  beams, Rhythm, Notehead, Voices; their rows as tall as the items (the kit's `DropdownMenuSubTrigger`, every menu).
+- The rail's Notes place still holds Accompaniment and the note sections until every one of them (pitch transforms,
+  text fields, flags, meet next) has a home in a zone or a menu; then it holds Accompaniment alone, as the board.
