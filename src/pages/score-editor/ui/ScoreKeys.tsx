@@ -28,6 +28,7 @@ import { KeyGrid, PaletteKey, Printed, SERIF_SIGN, SignTile, TermKey } from './p
 import { useClefAt } from '../model/use-clef-at'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
+import { marksAt } from './WordsFields'
 
 const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter((group) => group !== 'tempo')
 
@@ -226,6 +227,29 @@ export function TempoWordKeys() {
   )
 }
 
+function TextBoxKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const written = useEditorState((state) => marksAt(state)?.text !== undefined)
+  const boxed = useEditorState((state) => marksAt(state)?.textBox === true)
+  return (
+    <PaletteKey
+      label={t('words.boxed')}
+      disabled={!written}
+      reason={t('reason.noText')}
+      pressed={boxed}
+      onClick={() => actions.dispatch({ type: 'textBox' })}
+    >
+      <span
+        aria-hidden
+        className="grid h-6 place-items-center rounded-[2px] border-[1.5px] border-current px-1 font-display text-[13px] italic"
+      >
+        Aa
+      </span>
+    </PaletteKey>
+  )
+}
+
 export function TextKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()
@@ -238,6 +262,7 @@ export function TextKeys() {
         <NumeralKey />
       </KeysWait>
       <FieldKey field="text" />
+      <TextBoxKey />
       <FieldKey field="figures" />
       <RehearsalKey />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>

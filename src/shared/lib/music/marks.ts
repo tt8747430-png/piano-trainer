@@ -373,6 +373,7 @@ export interface NoteMarks {
   readonly numeral?: string
   readonly figures?: string
   readonly text?: string
+  readonly textBox?: true
   readonly step?: string
   readonly stem?: StemSide
   readonly beam?: BeamMark

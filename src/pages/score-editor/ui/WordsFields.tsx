@@ -5,7 +5,7 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldText } from '../model/use-field-text'
 import { SheetField } from './SheetField'
 
-const marksAt = (state: EditorState): NoteMarks | undefined =>
+export const marksAt = (state: EditorState): NoteMarks | undefined =>
   state.layer === 'chords'
     ? undefined
     : notesOf(state.draft, state.layer).find((n) => n.startTick === state.caret)?.marks

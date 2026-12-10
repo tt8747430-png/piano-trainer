@@ -936,7 +936,15 @@ class PartWriter {
       )
     if (marks.text)
       out.push(
-        direction('above', tag('words', shown('text'), escapeText(marks.text)), staffXml(number)),
+        direction(
+          'above',
+          tag(
+            'words',
+            { ...shown('text'), ...(marks.textBox ? { enclosure: 'rectangle' } : {}) },
+            escapeText(marks.text),
+          ),
+          staffXml(number),
+        ),
       )
     if (marks.numeral)
       out.push(

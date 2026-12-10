@@ -39,6 +39,7 @@ import {
   setFigures,
   setTempoChange,
   setText,
+  toggleTextBox,
   toggleNumeral,
 } from './marks'
 import {
@@ -778,6 +779,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, invertNotes(draft, layer, spellSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'textBox':
+      return layer === 'chords'
+        ? state
+        : commit(state, toggleTextBox(draft, layer, chosenSpan(state)), {
             struck: null,
             selection: state.selection,
           })

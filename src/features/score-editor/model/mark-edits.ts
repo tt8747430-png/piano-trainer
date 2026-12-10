@@ -72,6 +72,7 @@ function without(marks: Writable, kind: string) {
   }
   const field = fieldOf(kind)
   if (field) delete marks[field]
+  if (field === 'text') delete marks.textBox
 }
 
 function endAfter(
@@ -184,6 +185,8 @@ function markOf(notes: readonly DraftNote[], tick: Tick, kind: string): Partial<
   if (articulation)
     return marks?.articulations?.includes(articulation) ? { articulations: [articulation] } : {}
   const field = fieldOf(kind)
+  if (field === 'text' && marks?.text !== undefined)
+    return marks.textBox ? { text: marks.text, textBox: true } : { text: marks.text }
   return field && marks?.[field] !== undefined ? { [field]: marks[field] } : {}
 }
 

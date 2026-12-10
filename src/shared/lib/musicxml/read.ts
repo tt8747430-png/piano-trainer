@@ -912,7 +912,12 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           else if (namesTempo) break
           else if (swing) read.mark({ swing, ...unseen('swing') })
           else if (numeral) read.mark({ numeral: numeralText(numeral), ...unseen('numeral') })
-          else read.mark({ text: written, ...unseen('text') })
+          else
+            read.mark({
+              text: written,
+              ...(child.attrs.enclosure === 'rectangle' ? { textBox: true } : {}),
+              ...unseen('text'),
+            })
           break
         }
         case 'rehearsal':

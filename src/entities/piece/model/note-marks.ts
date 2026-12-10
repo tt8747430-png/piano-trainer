@@ -287,6 +287,7 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'stemv') read = once('stem', 'down')
     else if (word === 'cue') read = once('cue', true)
     else if (word === 'slash') read = once('slash', 'beat')
+    else if (word === 'boxed') read = once('textBox', true)
     else if (word === 'rslash') read = once('slash', 'rhythm')
     else if (word === 'lvtie') read = once('laissezVibrer', true)
     else if (word === 'tiein') read = once('tieIn', true)
@@ -367,6 +368,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.swing && SWING_WORDS[marks.swing],
     marks.numeral && `${NUMERAL}${marks.numeral}`,
     marks.text && `${TEXT}${encodeURIComponent(marks.text)}`,
+    marks.textBox && 'boxed',
     marks.figures && `${FIGURES}${encodeURIComponent(marks.figures)}`,
     marks.hidden && marks.hidden.length > 0 && `${HIDE}${marks.hidden.join('+')}`,
     marks.passes && `${PASS}${marks.passes.join('+')}`,

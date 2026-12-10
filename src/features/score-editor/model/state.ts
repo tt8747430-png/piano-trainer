@@ -266,6 +266,7 @@ export type EditorAction =
   | { readonly type: 'slashes' }
   | { readonly type: 'barLength'; readonly units: number }
   | { readonly type: 'rhythmSlash' }
+  | { readonly type: 'textBox' }
   | { readonly type: 'implode' }
   | { readonly type: 'regroup' }
   | { readonly type: 'notehead'; readonly head: Notehead | null }

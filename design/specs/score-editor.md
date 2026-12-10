@@ -1232,6 +1232,13 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Boxed text (built 2026-12-10)
+
+Text gains Boxed text after Text, as Sibelius's Boxed text style and MuseScore's text frame: a toggle, pressed while
+the chosen note's text is framed, greyed with its reason when the note has no text. The frame is the `textBox` mark
+(the chart word `boxed`), drawn by Verovio's boxed `rend`, written to MusicXML as `enclosure="rectangle"` and read back;
+it moves, copies and deletes with its text, and typing the text empty removes both.
+
 #### The score pans to a Tab's focus (built 2026-12-10)
 
 The page canvas pans itself (no native scroll), so the app-wide focus reveal could not reach a printed target under
