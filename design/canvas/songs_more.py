@@ -424,7 +424,7 @@ SNEWPL = (f'<div style="display: flex; flex-direction: column; gap: 24px">' + NA
 _SWBODY = SHOWSTATES() + IF('isSettings', SSET, 'true') + IF('isPublish', SPUB) + IF('isExport', SEXPORT) + IF('isFolderP', SFOLDER) + IF('isNewPl', SNEWPL)
 import base64 as _b64
 def _BACKDROP(f, lap):
-    d = _b64.b64encode(open('/home/user/piano-trainer/design/canvas/' + f, 'rb').read()).decode()
+    d = _b64.b64encode(open(CANVAS + '/' + f, 'rb').read()).decode()
     at = 'top: 0; left: -248px; width: 1710px; height: 904px' if lap else 'inset: 0; width: 100%; height: 100%'
     return f'<img src="data:image/jpeg;base64,{d}" alt="" aria-hidden="true" style="position: absolute; {at}; z-index: 50; object-fit: cover; pointer-events: none">'
 swph = _BACKDROP('player_bg_phone.jpg', False) + SETWIN_P(_SWBODY) + TOAST(40, z=70)

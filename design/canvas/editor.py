@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0, '/home/user/piano-trainer/design/canvas'); import piano_sheet as PS
+import piano_sheet as PS
 
 EXPI = f'<svg viewBox="0 0 24 24" width="20" height="20" {I}><path d="m18 15-6-6-6 6"></path></svg>'
 
@@ -125,7 +125,7 @@ CATBAR = (f'<div style="flex: none; display: flex; align-items: center; gap: 8px
           f'<button type="button" aria-label="{{{{openLabel}}}}" data-tip="{{{{openLabel}}}}" onClick="{{{{toggleOpen}}}}" style="flex: none; position: relative; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 22px; background: {FILL}; color: {INK}; display: flex; align-items: center; justify-content: center"><span style="display: flex; rotate: {{{{openRot}}}}">{EXPI}</span></button></div>')
 
 import re as _re
-_PD = open('/home/user/piano-trainer/design/canvas/player/base/PlayerDesk.dc.html').read()
+_PD = open(CANVAS + '/player/base/PlayerDesk.dc.html').read()
 def _pd_sect(label):
     d = _PD.index(f'role="dialog" aria-label="{label}"'); a = _PD.rindex('<section', 0, d); depth = 0
     for m in _re.finditer(r'<(/?)section\b', _PD[a:]):
@@ -301,7 +301,7 @@ KEYSCARD = KEYSCARD_F(((('Playback', (('Play or stop', 'Space'), ('Replay', '⌥
                        (('Editing', (('Undo', '⌘Z'), ('Redo', '⇧⌘Z'), ('Copy, cut, paste', '⌘C ⌘X ⌘V'), ('Delete', '⌫'), ('Next or previous bar', '⌘→ ⌘←'), ('Go to bar', '⌘G'), ('Add a bar', '⌥Enter'), ('Menu at the caret', '⇧F10'))), ('On the score', (('Move a mark', 'Drag'), ('Attach it to another note', '⇧ Drag'), ('Move a slur’s end to a note', 'Drag its end'), ('Beam notes together', 'Stem to stem'), ('Break a beam', 'Drag a stem away'), ('Tie or slur', 'Drag the arc to a note'), ('Move a note in time', 'Drag it sideways'), ('Flip a stem', 'Drag it across the note'), ('Crescendo or diminuendo', 'Drag a wedge to a note'), ('Put a mark on a note', 'Drag its tile to the note'), ('Move a rest', 'Drag it up or down'), ('Lengthen or shorten a stem', 'Drag its tip along it'), ('Flip a beam', 'Drag it across the notes'), ('Flip a tie', 'Drag it across the notes'), ('Deepen or flatten a slur', 'Drag its middle'), ('Flip a tuplet', 'Drag its number across the notes'), ('Cross a note to the other staff', 'Drag it onto that staff'), ('Copy a mark to a note', '⌥ Drag'), ('Move bars to the next line', 'Drag the line’s end left'), ('Move the title or the credits', 'Drag it up or down'), ('Select the notes in a box', 'Lasso, then drag'))),),
                        (('View', (('Practice or Edit', 'P E'), ('Piano keys', 'K'), ('Transpose', 'T'), ('Zoom in or out', '⌘+ ⌘−'), ('Actual size', '⌘0'), ('Full screen', '⇧⌘F'), ('Fold the panel', '⌘\\'), ('Palette sections', '⌘⌥1 … ⌘⌥9'), ('Search', '/ ⌘K'), ('Print', '⌘P'), ('Shortcuts', '?'))),)), 960)
 import re as _re
-_NOTES = _re.search(r'const NOTES = (\[.*?\]);', open('/home/user/piano-trainer/design/canvas/player/base/PlayerApp.dc.html').read()).group(1)
+_NOTES = _re.search(r'const NOTES = (\[.*?\]);', open(CANVAS + '/player/base/PlayerApp.dc.html').read()).group(1)
 ED4 = ED4.replace('    return { ...common(st, set),', "    const EDNOTES = " + _NOTES + "; const edN = st.edPos ?? 0, edOn = st.edPlaying || edN > 0;"
                   " const edLit = edOn ? Object.fromEntries((EDNOTES[(2 + Math.floor(edN / 3)) * 3 + edN % 3] || []).map(([m, h]) => [m, [h === 'r' ? '#D9785F' : '#9C86D0', '']])) : { 67: ['#85B8DC', ''] };\n"
                   "    return { ...common(st, set),", 1)

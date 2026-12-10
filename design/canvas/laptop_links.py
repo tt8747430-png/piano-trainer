@@ -1,5 +1,5 @@
 import os, re
-_P = '/home/user/piano-trainer/design/canvas/practice/project'
+_P = CANVAS + '/practice/project'
 _have = {f[:-8] for f in os.listdir(_P) if f.endswith('.dc.html')}
 _lap = lambda stem: 'Laptop' if stem == 'Main' else stem + 'Laptop'
 _n = 0

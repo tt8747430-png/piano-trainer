@@ -118,7 +118,7 @@ why. Changed in the same commit as its source.
 - The editor in the app: `node design/canvas/checks/editor.mjs [routes]` (page scroll, scrollbars, the panel).
 - Shots with Tab rings and targets: `node .claude/skills/owner-way/scripts/shots.mjs http://localhost:5191 <dir>
 <routes>` (`SIZES=quick`, `TABS=n`). → testing
-- A board's states: `RT=<scratchpad>/live/artifact-type/dc-runtime.js OUT=<dir> node design/canvas/checks/states.mjs
+- A board's states: `OUT=<dir> node design/canvas/checks/states.mjs
 <Board> "<State>" …` (rest first, then each state, half scale JPEG); a sequence of acts: `run.mjs` with steps
   (`{ state }`, `click`, `drag`, `eval`, `shot`).
 - The rules themselves: `node scripts/rules-check.mjs` (paths that no longer exist, untagged queue items, tags with

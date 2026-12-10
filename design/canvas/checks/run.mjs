@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { chromium } from 'playwright'
-const P = '/home/user/piano-trainer/design/canvas/practice/project/'
-const RT = readFileSync(process.env.RT, 'utf8')
+import { runtime } from './runtime.mjs'
+const P = new URL('../practice/project/', import.meta.url).pathname
+const RT = runtime()
 const [file, vw, vh, steps, out] = process.argv.slice(2)
 const browser = await chromium.launch({
   executablePath: '/opt/pw-browsers/chromium',

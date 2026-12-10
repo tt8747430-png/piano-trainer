@@ -1,5 +1,5 @@
 import json, re, shutil
-OUT = '/home/user/piano-trainer/design/canvas/practice/project/'
+OUT = CANVAS + '/practice/project/'
 src = open(OUT + 'Main.dc.html').read()
 lap = open(OUT + 'Laptop.dc.html').read()
 STATUS = re.sub(r'height: \d+px;', 'height: 62px;', re.search(r'(<div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 402px; height: \d+px;.*?</span></div>)', src, re.S).group(1), count=1)

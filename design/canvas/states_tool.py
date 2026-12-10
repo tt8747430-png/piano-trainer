@@ -1,6 +1,6 @@
 import os, re
 
-OUT = '/home/user/piano-trainer/design/canvas/practice/project/'
+OUT = CANVAS + '/practice/project/'
 INK = '#332921'
 
 

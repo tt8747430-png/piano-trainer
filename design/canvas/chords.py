@@ -762,7 +762,7 @@ def STAFFSVG(w):
 
 
 HANDL = HANDI.replace('<svg ', '<svg style="transform: scaleX(-1)" ', 1)
-HART = json.load(open('/home/user/piano-trainer/design/canvas/hands_art.json'))
+HART = json.load(open(CANVAS + '/hands_art.json'))
 HANDS2 = '<span style="display: flex; gap: 0; margin: 0 -3px">' + ICON(HANDL, 17) + ICON(HANDI, 17) + '</span>'
 HANDSI = '<sc-if value="{{hB}}" hint-placeholder-val="{{true}}">' + HANDS2 + '</sc-if><sc-if value="{{hR}}" hint-placeholder-val="{{false}}">' + HANDI + '</sc-if><sc-if value="{{hL}}" hint-placeholder-val="{{false}}">' + HANDL + '</sc-if>'
 
@@ -810,9 +810,9 @@ CTOAST = TOAST(100, 'undoRemove', hint='true')
 CTOAST_L = TOAST(100, 'undoRemove', laptop=True, hint='true')
 
 
-PT_BUNDLE = open('/home/user/piano-trainer/design/canvas/pthands.bundle.js').read()
+PT_BUNDLE = open(CANVAS + '/pthands.bundle.js').read()
 assert '</script' not in PT_BUNDLE
-import sys; sys.path.insert(0, '/home/user/piano-trainer/design/canvas'); import piano_sheet as PS
+import piano_sheet as PS
 PT_LIFE = r'''
   componentDidMount() { this._hands3d();
     this._key = (e) => { const d = document.querySelector('[role=dialog], [role=menu]'); if (!d) return;
@@ -914,7 +914,7 @@ for f in ('ChordsApp', 'ChordsDesk', 'ChordsB', 'ChordsBLaptop'):
     if os.path.exists(OUT + f + '.dc.html'): os.remove(OUT + f + '.dc.html')
 for f in ('Chords', 'ChordsLaptop'):
     h = open(OUT + f + '.dc.html').read()
-    exec(open('/home/user/piano-trainer/design/canvas/states_tool.py').read().split('def _script')[0])
+    exec(open(CANVAS + '/states_tool.py').read().split('def _script')[0])
     TOOL = _tool(f.endswith('Laptop'))
     a = '<div style="width: 450px; height: 920px; position: relative; font-family: ' if not f.endswith('Laptop') else '<img src="'
     assert a in h, f

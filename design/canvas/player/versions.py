@@ -1,9 +1,12 @@
-import re, pathlib, sys; sys.path.insert(0, "/home/user/piano-trainer/design/canvas")
-exec(open('/home/user/piano-trainer/design/canvas/calm_kit.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/kit.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/lib.py').read())
-OUT = pathlib.Path('/home/user/piano-trainer/design/canvas/practice/project')
-BASE = pathlib.Path('/home/user/piano-trainer/design/canvas/player/base')
+import os, pathlib, re, sys
+CANVAS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.path.dirname(os.path.dirname(CANVAS))
+sys.path.insert(0, CANVAS)
+exec(open(CANVAS + '/calm_kit.py').read())
+exec(open(CANVAS + '/kit.py').read())
+exec(open(CANVAS + '/lib.py').read())
+OUT = pathlib.Path(CANVAS + '/practice/project')
+BASE = pathlib.Path(CANVAS + '/player/base')
 OLDSW = re.compile(r'<div role="radiogroup" aria-label="Mode" style="display: flex; border-radius: 22px;.*?</div>', re.S)
 CHEVR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>'
 

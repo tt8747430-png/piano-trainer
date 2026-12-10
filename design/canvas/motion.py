@@ -1,5 +1,5 @@
 import os
-_d = '/home/user/piano-trainer/design/canvas/practice/project/'
+_d = CANVAS + '/practice/project/'
 for _f in sorted(os.listdir(_d)):
     if not (_f.startswith('Player') or _f.startswith('Editor')) or not _f.endswith('.dc.html'):
         continue

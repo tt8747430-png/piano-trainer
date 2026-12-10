@@ -1,4 +1,4 @@
-_B = dict(globals()); exec(open('/home/user/piano-trainer/design/canvas/blocks.py').read(), _B)
+_B = dict(globals()); exec(open(CANVAS + '/blocks.py').read(), _B)
 PKEYS, ADDED, INSLIST, INS_JS = _B['PKEYS'], _B['ADDED'], _B['INSLIST'], _B['INS_JS']
 LESSON = {
   'place': 'Lesson 7 of 11', 'title': 'How major scales work', 'titleRu': 'Как устроена мажорная гамма',

@@ -1,5 +1,5 @@
 import re
-exec(open('/home/user/piano-trainer/design/canvas/calm_kit.py').read())
+exec(open(CANVAS + '/calm_kit.py').read())
 
 RED = '#B3261E'
 FILTERI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>'
@@ -309,7 +309,7 @@ EDITR = lambda: TB('{{pubL}}', 'publishNow') + TB('Done', 'done')
 def LTOP(back='', right='', title=''):
     return LPAD(TOP(back, title, right))
 
-exec(open('/home/user/piano-trainer/design/canvas/calm_parts.py').read())
+exec(open(CANVAS + '/calm_parts.py').read())
 PEACH, SKY, SAGE, HONEY, LILAC = '#F3D2C8', '#D3E5F2', '#DCE9D6', '#F6E7C8', '#E4DCF1'
 _TI = 'viewBox="0 0 24 24" width="25" height="25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'
 _BG = '#FBF8F4'

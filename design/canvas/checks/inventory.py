@@ -1,5 +1,5 @@
 import re, os, json, glob
-C = '/home/user/piano-trainer/design/canvas/'
+C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 P = C + 'practice/project/'
 idx = open(C + 'index.py').read()
 areas = []

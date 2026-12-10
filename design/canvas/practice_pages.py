@@ -184,7 +184,7 @@ def Rw(t, s, v, i, c, href, places=(), tags=(), ic=INK):
     if href == 'Progression.dc.html': r.update(i='', pic=_progurl(s))
     return r
 import re as _re
-_PLIB = open('/home/user/piano-trainer/src/entities/progression-library/content/library.ts', encoding='utf8').read()
+_PLIB = open(REPO + '/src/entities/progression-library/content/library.ts', encoding='utf8').read()
 _PLIB = _PLIB[_PLIB.index('const LIBRARY = ['):]
 _STYLES = {'pop': ('Pop', HONEY), 'rock': ('Rock', PEACH), 'jazz': ('Jazz', SKY), 'blues': ('Blues', LILAC), 'classical': ('Classical', SAGE),
            'soul': ('R&B / Soul', PEACH), 'gospel': ('Gospel', HONEY), 'modal': ('Modal', SKY), 'theory': ('Theory', SAGE)}
@@ -206,7 +206,7 @@ library('Progressions', 'Progressions', {'places': ['All', 'Favourites', 'Recent
   'sections': _PSECS},
   back='Main.dc.html', back_l='Laptop.dc.html', table_cols=(('Name', 't', 2), ('Numerals', 's', 3), ('Key', 'v', .6)),
   add_items=(('New progression', 'ProgressionEdit.dc.html'), ('New folder', 'openFolder')), arrange=True)
-_ACC = json.load(open('/home/user/piano-trainer/design/canvas/data/accompaniment.json', encoding='utf8'))
+_ACC = json.load(open(CANVAS + '/data/accompaniment.json', encoding='utf8'))
 def _tileurl(notes):
     end = max([a + d for a, d, _, _ in notes] or [0])
     def level(part):
@@ -228,7 +228,7 @@ library('Accompaniment', 'Accompaniment', {'places': ['All', 'Favourites', 'Rece
   'sections': _ASECS},
   back='Main.dc.html', back_l='Laptop.dc.html', table_cols=(('Pattern', 't', 2), ('Hands', 'x', 3.4), ('Level', 'v', .8)),
   add_items=(('New pattern', 'PatternNew.dc.html'), ('New folder', 'openFolder')), arrange=True)
-_EX = json.load(open('/home/user/piano-trainer/design/canvas/data/exercises.json', encoding='utf8'))
+_EX = json.load(open(CANVAS + '/data/exercises.json', encoding='utf8'))
 _EXPAINT = {'grass': SAGE, 'lilac': LILAC, 'sky': SKY, 'sand': FILL}
 def _exlib(stem, title, shelf, recent=()):
     rows = lambda g, rec: [Rw(r['name'], r['line'], r['stage'], r['mark'], _EXPAINT[g['paint']], 'Exercise.dc.html', ('Recently used',) if r['name'] in recent else (), (r['stage'],)) for r in g['rows'] if not rec or r['name'] in recent]
@@ -285,7 +285,7 @@ const SG = (st, set, list) => Object.fromEntries(list.map(([k, opts, d]) => [k +
       keyOn: st.sheet === 'key',
       openTempo: () => set({ sheet: 'tempo' }), tempoOn: st.sheet === 'tempo',
     };''')
-import sys; sys.path.insert(0, '/home/user/piano-trainer/design/canvas'); import piano_sheet as PS
+import piano_sheet as PS
 CP_PIANO_JS = r'''
     const kbOnS = st.kbOn ?? true, kbView = st.kbView || '2d', kbAngle = st.kbAngle || 'seat', kbHands = st.kbHands ?? true, kbRange = st.kbRange || 'fit', kbLabel = st.kbLabel || 'names';
     const PCN = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, NM = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], DEG = ['1', '♭2', '2', '♭3', '3', '4', '♯4', '5', '♭6', '6', '♭7', '7'];
@@ -347,7 +347,7 @@ CP_LIFE = r'''
   componentWillUnmount() { clearInterval(this._iv); if (this._ro) this._ro.disconnect(); if (this._stage) this._stage.dispose(); this._stage = null; }
   _tick() { const on = !!(this.state || {}).playing; if (on && !this._iv) this._iv = setInterval(() => this.setState((s) => ({ pos: (s.pos ?? 4) + 1 })), 1250); if (!on && this._iv) { clearInterval(this._iv); this._iv = null; } }
 ''' + PS.HANDS3D
-PT_BUNDLE_CP = open('/home/user/piano-trainer/design/canvas/pthands.bundle.js').read()
+PT_BUNDLE_CP = open(CANVAS + '/pthands.bundle.js').read()
 def CP_KEYS(h, whites='kbw', blacks='kbb', inset=''):
     k2 = (f'<sc-if value="{{{{cpKb2}}}}" hint-placeholder-val="{{{{true}}}}"><div role="group" aria-label="Keyboard" style="position: relative; {inset}height: {h}px; background: #CBC2B9">'
           f'<sc-for list="{{{{{whites}}}}}" as="k" hint-placeholder-count="19"><button type="button" aria-label="{{{{k.n}}}}" tabindex="{{{{k.ti}}}}" style="position: absolute; top: 0; bottom: 0; left: {{{{k.left}}}}; width: {{{{k.w}}}}; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-right: 1px solid rgba(51,41,33,.16); font-family: inherit; border-radius: 0 0 9px 9px; background: {{{{k.bg}}}}; outline: {{{{k.ol}}}}; outline-offset: {{{{k.olo}}}}; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 8px; font-size: 12px; font-weight: {{{{k.fw}}}}; color: {{{{k.ink}}}}">{{{{k.l}}}}</button></sc-for>'

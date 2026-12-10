@@ -1,6 +1,8 @@
 import json, os, re, subprocess, sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+CANVAS = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(CANVAS))
+sys.path.insert(0, CANVAS)
 PARTS = [
     'kit.py',
     'lib.py',
@@ -41,8 +43,8 @@ PARTS = [
     'motion.py',
 ]
 
-subprocess.run([sys.executable, os.path.join(HERE, 'player', 'versions.py')], check=True)
+subprocess.run([sys.executable, os.path.join(CANVAS, 'player', 'versions.py')], check=True)
 for part in PARTS:
-    exec(open(os.path.join(HERE, part)).read())
-shadowed = subprocess.run([sys.executable, os.path.join(HERE, 'checks', 'shadow.py')], capture_output=True, text=True)
+    exec(open(os.path.join(CANVAS, part)).read())
+shadowed = subprocess.run([sys.executable, os.path.join(CANVAS, 'checks', 'shadow.py')], capture_output=True, text=True)
 print(shadowed.stdout.strip() or 'no kit name shadowed')

@@ -24,7 +24,8 @@ for f in glob.glob(R + '/*.py') + glob.glob(R + '/player/*.py'):
             if isinstance(n.func, ast.Attribute) and n.func.attr == 'sub' and isinstance(n.func.value, ast.Name) and n.func.value.id == 're':
                 return ast.Call(ast.Name('_RSUB', ast.Load()), [ast.Constant(f'{name}:{n.lineno}')] + n.args, n.keywords)
             return n
-    open(f, 'w').write(HDR + ast.unparse(ast.fix_missing_locations(T().visit(tree))))
+    out = ast.unparse(ast.fix_missing_locations(T().visit(tree)))
+    open(f, 'w').write(HDR + out.replace('REPO = os.path.dirname(os.path.dirname(CANVAS))', f'REPO = {os.path.dirname(os.path.dirname(C))!r}'))
 for s in ('build.py', 'index.py'): subprocess.run([sys.executable, s], cwd=R, capture_output=True)
 M, H = set(), set()
 for l in open(LOG):
