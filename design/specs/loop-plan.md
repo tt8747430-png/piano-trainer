@@ -91,11 +91,11 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a palette tile dragged onto a note puts its mark there (v1087) (MuseScore's drag from a palette; Flat and Dorico
         apply to the selection);
   - [x] a rest dragged up or down moves it on the staff (v1087) (Sibelius N3, MEI `loc`);
-  - [x] a stem's tip dragged along its stem lengthens or shortens it (pending publish) (Sibelius N7, MEI `stem.len`);
-  - [x] a beam dragged across its notes flips its stems (pending publish) (Sibelius N8, the stem gesture for a whole beam);
-  - [x] a tie dragged across its notes flips its arch (Sibelius N14) (pending publish);
-  - [x] a slur's middle knob dragged deepens or flattens its arch (pending publish) (Sibelius L9's middle handles, MEI `bulge`);
-  - [x] a tuplet's number dragged across its notes flips it (pending publish) (Sibelius N20, MEI `bracket.place`);
+  - [x] a stem's tip dragged along its stem lengthens or shortens it (v1088) (Sibelius N7, MEI `stem.len`);
+  - [x] a beam dragged across its notes flips its stems (v1088) (Sibelius N8, the stem gesture for a whole beam);
+  - [x] a tie dragged across its notes flips its arch (Sibelius N14) (v1088);
+  - [x] a slur's middle knob dragged deepens or flattens its arch (v1088) (Sibelius L9's middle handles, MEI `bulge`);
+  - [x] a tuplet's number dragged across its notes flips it (v1088) (Sibelius N20, MEI `bracket.place`);
   - [ ] a note dragged onto the other hand's staff crosses it there (Dorico's cross-staff, Sibelius D0.6);
   - [ ] ⌥-drag copies a mark to where it is dropped (Sibelius ⌥-click, MuseScore ⌃⇧-drag);
   - [ ] a line's last bar dragged down to the next line moves it there (Sibelius Y2, the system's end handle).

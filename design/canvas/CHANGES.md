@@ -8,17 +8,17 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · TUPLETFLIP · Keyboard shortcuts › On the score gains Flip a tuplet (Drag its number across the notes), as Sibelius's tuplet drag · EditorLaptop, EditorDraftLaptop · **pending**
-
-- 2026-12-10 · SLURARCH · Keyboard shortcuts › On the score gains Deepen or flatten a slur (Drag its middle): a chosen slur carries a third knob at its apex, as Sibelius's middle handles · EditorLaptop, EditorDraftLaptop · **pending**
-
-- 2026-12-10 · TIEFLIP · Keyboard shortcuts › On the score gains Flip a tie (Drag it across the notes) · EditorLaptop, EditorDraftLaptop · **pending**
-
-- 2026-12-10 · BEAMFLIP · Keyboard shortcuts › On the score gains Flip a beam (Drag it across the notes), as Sibelius's beam drag and the stem flip for a whole beam · EditorLaptop, EditorDraftLaptop · **pending**
-
-- 2026-12-10 · STEMLEN · Keyboard shortcuts › On the score gains Lengthen or shorten a stem (Drag its tip along it), as Sibelius's stem-end drag · EditorLaptop, EditorDraftLaptop · **pending**
-
 ## Changes
+
+- 2026-12-10 · TUPLETFLIP · Keyboard shortcuts › On the score gains Flip a tuplet (Drag its number across the notes), as Sibelius's tuplet drag · EditorLaptop, EditorDraftLaptop · v1088
+
+- 2026-12-10 · SLURARCH · Keyboard shortcuts › On the score gains Deepen or flatten a slur (Drag its middle): a chosen slur carries a third knob at its apex, as Sibelius's middle handles · EditorLaptop, EditorDraftLaptop · v1088
+
+- 2026-12-10 · TIEFLIP · Keyboard shortcuts › On the score gains Flip a tie (Drag it across the notes) · EditorLaptop, EditorDraftLaptop · v1088
+
+- 2026-12-10 · BEAMFLIP · Keyboard shortcuts › On the score gains Flip a beam (Drag it across the notes), as Sibelius's beam drag and the stem flip for a whole beam · EditorLaptop, EditorDraftLaptop · v1088
+
+- 2026-12-10 · STEMLEN · Keyboard shortcuts › On the score gains Lengthen or shorten a stem (Drag its tip along it), as Sibelius's stem-end drag · EditorLaptop, EditorDraftLaptop · v1088
 
 - 2026-12-10 · RESTMOVE · Keyboard shortcuts › On the score gains Move a rest (Drag it up or down): a rest dragged on its staff moves by staff positions, as Sibelius's rest drag · EditorLaptop, EditorDraftLaptop · v1087
 
