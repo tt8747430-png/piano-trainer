@@ -102,6 +102,7 @@ printed time and key signatures open their categories); the gear holds only what
 - R74, the editor's bar as Flat's, Credits a page
 - A note dragged sideways moves in time (2026-12-10)
 - The score scrolls at its edge while dragging (built 2026-12-10)
+- Haptic ticks on touch, as Flat's (built 2026-12-10)
 - A line's end dragged (2026-12-10)
 - A mark ⌥-dragged is copied (2026-12-10)
 - A note dragged onto the other hand's staff (2026-12-10)

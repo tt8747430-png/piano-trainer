@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react'
+import { doneTick } from './haptics'
 
 const TAP_MS = 300
 const STILL_PX = 10
@@ -49,7 +50,10 @@ export function useFingerTaps(
       if (!down || event.touches.length > 0) return
       const tap = fingerTap(down, event.timeStamp)
       down = null
-      if (tap) tapped(tap)
+      if (tap) {
+        doneTick()
+        tapped(tap)
+      }
     }
     const cancel = () => {
       down = null

@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [flat] Edge auto-scroll while dragging
-- Reached: built, checked in page view; next: lyric field keys
+- Item: [engrave] waiting on the engraving research
+- Reached: comments marker and dialog keys done; next: Flat touch loupe, then engraving rules
 
 ## The owner's asks, verbatim (open)
 
@@ -68,7 +68,7 @@ what the owner sees, then housekeeping, then what waits on the owner.
 
 - [ ] [dorico] Handles on slurs and ties (start, end, two control points) and beams (two end heights), each a stored
       delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
-- [ ] [flat] Touch: drag-to-add with a loupe and per-line haptic tick; two/three-finger tap undo/redo (phone).
+- [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item.
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.

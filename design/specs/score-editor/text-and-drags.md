@@ -376,3 +376,10 @@ sheet (a note, a mark, a line's end, a handle, the lasso), coming within 70 px o
 with touch, scrolls toward it, easing in quadratically to 13 (mouse) or 10 (touch) staff spaces a second's sixth.
 One hook for every drag (`useEdgeScroll`): a native scroller is scrolled; the page view's canvas is panned through its
 own wheel handling.
+
+### Haptic ticks on touch, as Flat's (built 2026-12-10)
+
+`flat/score-editing/DRAG_INTERACTIONS.md` D0.18: a note dragged by touch ticks 8 ms on each pitch or time step (at
+most one every 40 ms) and 15 ms when the drag commits; the two- and three-finger taps for Undo and Redo tick 15 ms
+(`stepTick`, `doneTick` in `shared/lib/haptics`). Devices without vibration feel nothing. The loupe over a touch
+drag (D0.17) is drawn on the board first.

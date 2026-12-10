@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 import { SheetCommentsShown } from '../model/sheet-comments'
 import { STAFF_SPACE } from '@/entities/piece'
 import { isHandLayer, staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
-import { followPointer, hasFinePointer } from '@/shared/lib'
+import { doneTick, followPointer, hasFinePointer, stepTick } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
   barNumber,
@@ -543,7 +543,10 @@ export function LineOverlay({
           if (held.crossing) drag.current = { ...held, crossing: null }
           return
         }
-        if (steps !== held.applied) onDrag(steps - held.applied, held.stepped)
+        if (steps !== held.applied) {
+          onDrag(steps - held.applied, held.stepped)
+          stepTick()
+        }
         drag.current = {
           ...held,
           axis,
@@ -573,11 +576,13 @@ export function LineOverlay({
       }
       const direction = steps > held.applied ? 1 : -1
       onSwap(direction, held.applied !== 0)
+      stepTick()
       drag.current = { ...held, axis, applied: held.applied + direction }
     },
     onPointerUp: () => {
       const held = drag.current
       if (held?.crossing) onCross?.(held.crossing, held.stepped)
+      if (held && (held.stepped || held.applied !== 0)) doneTick()
       setCrossTo(null)
       drag.current = null
     },

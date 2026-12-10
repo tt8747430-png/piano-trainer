@@ -175,7 +175,7 @@ export {
   type SwipeRelease,
 } from './gestures'
 export { useGestureHold, type GestureHold, type ReleaseReason } from './gesture-hold'
-export { impact } from './haptics'
+export { doneTick, impact, stepTick } from './haptics'
 export { useLongPress, type LongPressHandlers } from './use-long-press'
 export { nextName } from './next-name'
 export { contentHash } from './content-hash'
