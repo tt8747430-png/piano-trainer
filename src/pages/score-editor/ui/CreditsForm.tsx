@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { HEADER_MAX, TITLE_MAX, type HeaderField } from '@/entities/piece'
+import { END_TEXT_MAX, HEADER_MAX, TITLE_MAX, type HeaderField } from '@/entities/piece'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { DialogField, FormDialog, PhonePage } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
 const FIELDS = ['subtitle', 'lyricist', 'composer', 'arranger', 'copyright'] as const
-type Typed = Readonly<Record<'title' | (typeof FIELDS)[number], string>>
+type Typed = Readonly<Record<'title' | 'endText' | (typeof FIELDS)[number], string>>
 
 export function CreditsForm() {
   const { view } = useScoreEditorContext()
@@ -27,6 +27,7 @@ function CreditsLayer() {
     composer: header?.composer ?? '',
     arranger: header?.arranger ?? '',
     copyright: header?.copyright ?? '',
+    endText: header?.endText ?? '',
   }))
   const shut = () => view.setCredits(null)
   const back = () => {
@@ -38,17 +39,22 @@ function CreditsLayer() {
     const lines: Partial<Record<HeaderField, string>> = {}
     for (const field of FIELDS) lines[field] = typed[field]
     const renamed = typed.title === meta.title ? '' : typed.title
-    actions.dispatch({ type: 'credits', title: renamed, header: lines })
+    actions.dispatch({ type: 'credits', title: renamed, header: lines, endText: typed.endText })
     shut()
   }
   const field = (name: keyof Typed, rows?: number) => {
-    const label = name === 'copyright' ? t('credits.licence') : t(`scoreSettings.names.${name}`)
+    const label =
+      name === 'copyright'
+        ? t('credits.licence')
+        : name === 'endText'
+          ? t('credits.endText')
+          : t(`scoreSettings.names.${name}`)
     return (
       <DialogField
         label={label}
-        placeholder={label}
+        placeholder={name === 'endText' ? t('credits.endTextHint') : label}
         value={typed[name]}
-        maxLength={name === 'title' ? TITLE_MAX : HEADER_MAX}
+        maxLength={name === 'title' ? TITLE_MAX : name === 'endText' ? END_TEXT_MAX : HEADER_MAX}
         {...(rows ? { rows } : {})}
         onValue={(value) => setTyped((was) => ({ ...was, [name]: value }))}
       />
@@ -64,6 +70,7 @@ function CreditsLayer() {
       </div>
       {field('arranger')}
       {field('copyright', 3)}
+      {field('endText', 4)}
     </>
   )
   if (laptop)

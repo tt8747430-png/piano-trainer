@@ -20,13 +20,32 @@ export const USUAL_HEADER_FIELDS: readonly HeaderField[] = [
   'arranger',
 ]
 
-export type ScoreHeader = Readonly<Partial<Record<HeaderField, string>>>
+export type ScoreHeader = Readonly<Partial<Record<HeaderField, string>>> & {
+  readonly endText?: string
+}
 
 export const HEADER_MAX = 80
 
 export function headerLine(text: string): string | undefined {
   const line = plainText(text).slice(0, HEADER_MAX).trim()
   return line === '' ? undefined : line
+}
+
+export const END_TEXT_MAX = 2000
+
+export function endTextOf(text: string): string | undefined {
+  const lines = text
+    .replace(/\r\n?/g, '\n')
+    .split('\n')
+    .map((line) => plainText(line))
+  const kept = lines.join('\n').trim().slice(0, END_TEXT_MAX).trim()
+  return kept === '' ? undefined : kept
+}
+
+export function withEndText(header: ScoreHeader, text: string): ScoreHeader {
+  const kept = endTextOf(text)
+  const { endText: _was, ...rest } = header
+  return kept === undefined ? rest : { ...rest, endText: kept }
 }
 
 export function withHeaderLine(header: ScoreHeader, field: HeaderField, text: string): ScoreHeader {
@@ -42,5 +61,6 @@ export function savedHeader(saved: unknown): ScoreHeader | undefined {
     const text = saved[field]
     if (typeof text === 'string') header = withHeaderLine(header, field, text)
   }
+  if (typeof saved.endText === 'string') header = withEndText(header, saved.endText)
   return Object.keys(header).length > 0 ? header : undefined
 }

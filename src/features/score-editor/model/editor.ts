@@ -1,4 +1,10 @@
-import { HEADER_FIELDS, savedLayout, songTitle, withHeaderLine } from '@/entities/piece'
+import {
+  HEADER_FIELDS,
+  savedLayout,
+  songTitle,
+  withEndText,
+  withHeaderLine,
+} from '@/entities/piece'
 import { markBars, stretchedEnding } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
@@ -1016,8 +1022,10 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         const text = action.header[field]
         if (text !== undefined) header = withHeaderLine(header, field, text)
       }
+      if (action.endText !== undefined) header = withEndText(header, action.endText)
       const same =
         title === draft.title &&
+        header.endText === draft.header?.endText &&
         HEADER_FIELDS.every((field) => header[field] === draft.header?.[field])
       if (same) return state
       const { header: _was, ...rest } = draft

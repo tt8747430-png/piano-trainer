@@ -1,10 +1,22 @@
 import type { ReactNode } from 'react'
 import { PAGE, paginate } from '@/shared/lib'
 import type { ScoreHeader } from '@/entities/piece'
-import { hasCredits, PageCredits, pageHeadRoom, SheetPage, SheetTitle } from '@/shared/ui'
+import {
+  endTextHeight,
+  hasCredits,
+  PageCredits,
+  pageHeadRoom,
+  SheetEndText,
+  SheetPage,
+  SheetTitle,
+} from '@/shared/ui'
 import type { ScoreLine } from '../model/score-lines'
 
 export const LINE_GAP = 16
+
+type PageItem =
+  | { readonly kind: 'line'; readonly line: ScoreLine }
+  | { readonly kind: 'end'; readonly text: string }
 
 export function SheetPages({
   lines,
@@ -19,13 +31,23 @@ export function SheetPages({
   credits?: ScoreHeader | undefined
   line: (line: ScoreLine) => ReactNode
 }) {
+  const endText = credits?.endText
+  const items: readonly PageItem[] = [
+    ...lines.map((each) => ({ kind: 'line', line: each }) as const),
+    ...(endText ? [{ kind: 'end', text: endText } as const] : []),
+  ]
   const dealt = paginate(
-    lines,
-    (each) => height(each) + LINE_GAP,
+    items,
+    (item) =>
+      (item.kind === 'line'
+        ? height(item.line)
+        : endTextHeight(item.text, PAGE.width - 2 * PAGE.margin)) + LINE_GAP,
     PAGE.height - 2 * PAGE.margin - pageHeadRoom(credits) - LINE_GAP,
     undefined,
-    (each) => each.score.measures[0]?.pageBreak === true,
+    (item) => item.kind === 'line' && item.line.score.measures[0]?.pageBreak === true,
   )
+  const shown = (item: PageItem) =>
+    item.kind === 'line' ? line(item.line) : <SheetEndText text={item.text} />
   return dealt.map((page, number) => (
     <SheetPage
       key={number}
@@ -33,8 +55,8 @@ export function SheetPages({
       filled={number < dealt.length - 1}
       foot={number === 0 ? credits?.copyright : undefined}
       gap={LINE_GAP}
-      blocks={page.map((each, at) => ({
-        key: String(each.first),
+      blocks={page.map((item, at) => ({
+        key: item.kind === 'line' ? String(item.line.first) : 'end',
         content:
           number === 0 && at === 0 ? (
             <div className="flex flex-col" style={{ gap: LINE_GAP }}>
@@ -42,10 +64,10 @@ export function SheetPages({
                 <SheetTitle title={title} place="page" />
                 {hasCredits(credits) ? <PageCredits credits={credits} /> : null}
               </div>
-              {line(each)}
+              {shown(item)}
             </div>
           ) : (
-            line(each)
+            shown(item)
           ),
       }))}
     />

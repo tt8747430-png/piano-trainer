@@ -1232,6 +1232,16 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Text after the music (built 2026-12-10)
+
+Credits gains Text after the music after Licence text, four rows, up to 2,000 characters, kept line by line, as
+MuseScore's text frame after the last system and a hymnal's further verses printed as text under the music. It is
+the song's header's `endText`, saved with the credits (`withEndText`, `savedHeader`), and prints under the last line
+in the page's text style at 22 px rows from the music's left margin: on the editor's pages (a page item of its own,
+its height counted by `endTextHeight`, so it turns to a new page when the last has no room), on the phone's page, and
+in the Player's pages, phone page and lines view. A built-in song's edit is a content draft, so the Player shows
+the text once the draft is published. Board: the Credits dialog's field.
+
 #### Split bar and Join bars (built 2026-12-10)
 
 Bars gains Split bar and Join bars after Delete bars, as MuseScore's Tools › Measures (Split measure before

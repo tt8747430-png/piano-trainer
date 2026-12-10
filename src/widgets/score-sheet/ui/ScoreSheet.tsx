@@ -14,7 +14,9 @@ import {
 } from '@/shared/lib'
 import {
   PageCanvas,
+  endTextHeight,
   pageHeadRoom,
+  SheetEndText,
   PHONE_PAGE_INSET,
   PHONE_PAGE_MOST,
   PhoneScorePage,
@@ -41,12 +43,15 @@ const FULL_WIDTH = 760
 const LEAST_SCALE = 0.62
 const HEIGHT_CHANGE = 0.02
 
-type PageItem = { readonly kind: 'title' } | { readonly kind: 'line'; readonly sheet: LineSheet }
+type PageItem =
+  | { readonly kind: 'title' }
+  | { readonly kind: 'end'; readonly text: string }
+  | { readonly kind: 'line'; readonly sheet: LineSheet }
 
 const itemKey = (item: PageItem) =>
-  item.kind === 'title'
-    ? 'title'
-    : `${item.sheet.line.section} ${item.sheet.line.line} ${item.sheet.line.start}`
+  item.kind === 'line'
+    ? `${item.sheet.line.section} ${item.sheet.line.line} ${item.sheet.line.start}`
+    : item.kind
 
 function blocksOf(page: readonly PageItem[]): PageItem[][] {
   const blocks: PageItem[][] = []
@@ -112,6 +117,7 @@ export function ScoreSheet({
   const pages = view === 'page'
   const upright = useMediaQuery(PHONE_UPRIGHT)
   const phonePage = pages && upright
+  const endText = draft.header?.endText
   const desk = useRef<HTMLElement>(null)
   const { width: deskWidth } = useElementSize(desk)
   const whole = useMemo(() => {
@@ -239,6 +245,7 @@ export function ScoreSheet({
             <div className="flex flex-col" style={{ gap: LINE_GAP }}>
               {heading('phone')}
               {deskWidth > 0 ? sheets.map((sheet) => line(sheet, sized)) : null}
+              {endText ? <SheetEndText text={endText} /> : null}
             </div>
           </PhoneScorePage>
         </section>
@@ -252,11 +259,16 @@ export function ScoreSheet({
     const items: PageItem[] = [
       { kind: 'title' },
       ...sheets.map((sheet) => ({ kind: 'line', sheet }) as const),
+      ...(endText ? [{ kind: 'end', text: endText } as const] : []),
     ]
     const dealt = paginate(
       items,
       (item) =>
-        item.kind === 'line' ? lineHeight(item.sheet) : pageHeadRoom(draft.header) + LINE_GAP,
+        item.kind === 'line'
+          ? lineHeight(item.sheet)
+          : item.kind === 'end'
+            ? endTextHeight(item.text, PAGE.width - 2 * PAGE.margin) + LINE_GAP
+            : pageHeadRoom(draft.header) + LINE_GAP,
       PAGE.height - 2 * PAGE.margin,
       (item) => item.kind !== 'line',
       (item) => item.kind === 'line' && item.sheet.score.measures[0]?.pageBreak === true,
@@ -280,6 +292,8 @@ export function ScoreSheet({
                       {block.map((item) =>
                         item.kind === 'title' ? (
                           <div key="title">{heading('page')}</div>
+                        ) : item.kind === 'end' ? (
+                          <SheetEndText key="end" text={item.text} />
                         ) : (
                           line(item.sheet, scale, true)
                         ),

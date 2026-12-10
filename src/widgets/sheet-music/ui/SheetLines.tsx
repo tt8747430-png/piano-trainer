@@ -21,6 +21,7 @@ import {
   PHONE_PAGE_MOST,
   PhoneScorePage,
   SheetCredits,
+  SheetEndText,
   SheetTitle,
   type VerdictMark,
 } from '@/shared/ui'
@@ -188,6 +189,7 @@ export function SheetLines({
               {hasCredits(credits) ? <PageCredits credits={credits} phone /> : null}
             </div>
             {lines.map(line)}
+            {credits?.endText ? <SheetEndText text={credits.endText} /> : null}
           </div>
         </PhoneScorePage>
       </section>
@@ -208,6 +210,11 @@ export function SheetLines({
           </div>
         ) : null}
         {lines.map(line)}
+        {credits?.endText ? (
+          <div className={LINES_HEAD}>
+            <SheetEndText text={credits.endText} />
+          </div>
+        ) : null}
         <div aria-hidden className="h-(--float-room) shrink-0" style={{ marginTop: -LINE_GAP }} />
       </section>
     )

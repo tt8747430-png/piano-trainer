@@ -190,7 +190,8 @@ export {
   type CreditSides,
 } from './use-credit-line'
 export { InlineText } from './InlineText'
-export { hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
+export { endTextHeight, hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
+export { SheetEndText } from './SheetEndText'
 export { useCanvasReveal } from './canvas-reveal'
 export { useSameWhileEqual } from './use-same-while-equal'
 export { FilterChips, type FilterChipOn } from './FilterChips'

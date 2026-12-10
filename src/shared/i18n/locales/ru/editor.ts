@@ -1,7 +1,13 @@
 import type { LocaleResources } from '../../types'
 
 export const editor: LocaleResources['editor'] = {
-  credits: { title: 'Авторы', licence: 'Текст лицензии', save: 'Сохранить' },
+  credits: {
+    title: 'Авторы',
+    licence: 'Текст лицензии',
+    endText: 'Текст после нот',
+    endTextHint: 'Печатается под последней строкой, например другие куплеты',
+    save: 'Сохранить',
+  },
   resize: { panel: 'Ширина панели', keys: 'Высота клавиатуры' },
   accompany: {
     title: 'Аккомпанемент',

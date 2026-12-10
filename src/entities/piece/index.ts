@@ -45,9 +45,11 @@ export { readPedalLine, writePedalLine } from './model/pedal-line'
 export {
   HEADER_FIELDS,
   USUAL_HEADER_FIELDS,
+  END_TEXT_MAX,
   HEADER_MAX,
   headerLine,
   savedHeader,
+  withEndText,
   withHeaderLine,
   type HeaderField,
   type ScoreHeader,

@@ -320,6 +320,7 @@ export type EditorAction =
       readonly type: 'credits'
       readonly title: string
       readonly header: Readonly<Partial<Record<HeaderField, string>>>
+      readonly endText?: string
     }
   | { readonly type: 'layout'; readonly layout: PieceLayout; readonly joins?: boolean }
   | { readonly type: 'lengthen'; readonly steps: number; readonly joins?: boolean }

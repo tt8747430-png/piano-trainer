@@ -238,6 +238,9 @@ owner's, typos fixed.
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.
 
+- **Text after the music (2026-12-10, owner: "implement all the musescore features"):** Credits gains a text
+  printed under the last line, as MuseScore's text frame, for a hymn's further verses.
+
 - **Split bar and Join bars (2026-12-10, owner: "implement all the musescore features"):** Bars gains Split bar
   (at the caret) and Join bars (the chosen bars into one irregular bar), as MuseScore's Tools › Measures.
 

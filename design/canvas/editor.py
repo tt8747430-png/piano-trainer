@@ -252,7 +252,7 @@ _TXT = lambda label, ph: (f'<label style="display: flex; flex-direction: column;
 def _CRED(two):
     return (_IN('Title', 'Amazing Grace', 'Title') + _IN('Subtitle', '', 'Subtitle')
             + f'<div style="display: grid; grid-template-columns: repeat({2 if two else 1}, minmax(0, 1fr)); gap: 16px 24px">' + _IN('Lyricist', 'John Newton', 'Lyricist') + _IN('Composer', 'New Britain (American folk tune)', 'Composer') + '</div>'
-            + _IN('Arranger', 'Ana Popescu', 'Arranger') + _TXT('Licence text', 'Public domain')
+            + _IN('Arranger', 'Ana Popescu', 'Arranger') + _TXT('Licence text', 'Public domain') + _TXT('Text after the music', 'Printed under the last line, as further verses')
             + ('' if two else f'<div style="display: flex; justify-content: flex-end">{BTN("Save", "closeSheet", h=44, grow=False)}</div>'))
 CREDDLG = lambda: ('<sc-if value="{{creditsOn}}" hint-placeholder-val="{{false}}">' + DIALOGBOX(
     '<h2 style="margin: 0; font-size: 17px; font-weight: 600">Credits</h2>' + f'<div style="display: flex; flex-direction: column; gap: 16px">{_CRED(True)}</div>'

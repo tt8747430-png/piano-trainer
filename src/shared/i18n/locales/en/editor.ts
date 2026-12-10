@@ -1,5 +1,11 @@
 export const editor = {
-  credits: { title: 'Credits', licence: 'Licence text', save: 'Save' },
+  credits: {
+    title: 'Credits',
+    licence: 'Licence text',
+    endText: 'Text after the music',
+    endTextHint: 'Printed under the last line, as further verses',
+    save: 'Save',
+  },
   resize: { panel: 'Panel width', keys: 'Keyboard height' },
   accompany: {
     title: 'Accompaniment',
