@@ -59,7 +59,8 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     phone is unchanged), the Practice | Edit tabs and the panels' quiet pickers reach 44, and the laptop toolbar
     scrolls sideways when the window is narrower than its row (at 1024 it ran past Print), as the phone row does.
   - **A target on the page is 44 on the screen, whatever the zoom:** the page canvas tells its zoom
-    (`CanvasScale`), and the printed signs, the staff names and the chord symbols reach 44 screen pixels
+    (`CanvasScale`), and the printed signs, the staff names, the chord symbols, the section headings and the tempo
+    mark reach 44 screen pixels
     (`useTouchTarget`), not 44 of the page's own units, which a fitted page shrank to 32; a chord still ends at the
     next chord, so none overlap.
   - **Layout's sections as the board's `_LSEC`:** each head is the panels' one fold row (`PanelFold`: sans 600,

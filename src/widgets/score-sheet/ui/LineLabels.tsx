@@ -6,9 +6,10 @@ import { LabelRow, type BarLabel, type PrintLabel, type ScoreLayout } from '@/sh
 import type { EditPrinted } from '../model/printed'
 import { useDragAlong } from './use-drag-along'
 import { useShiftGrab, type OnLabelShift } from './use-shift-grab'
+import { useTouchTarget } from './use-touch-target'
 
 const PART =
-  'relative z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-11 before:min-w-11 before:-translate-1/2 before:content-[""] hover:bg-foreground/5 hover:text-foreground focus-visible:-outline-offset-3'
+  'relative z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--reach) before:min-w-(--reach) before:-translate-1/2 before:content-[""] hover:bg-foreground/5 hover:text-foreground focus-visible:-outline-offset-3'
 
 export function LineLabels({
   layout,
@@ -36,6 +37,7 @@ export function LineLabels({
   edit: EditPrinted
 }) {
   const { t } = useTranslation(['editor', 'music'])
+  const reach = { '--reach': `${useTouchTarget()}px` }
   const barX = (bar: number) => layout.measures[bars.indexOf(bar)]?.x ?? 0
   const drag = useDragAlong<{ from: number; x: number; section: number }>({
     places: bars,
@@ -62,6 +64,7 @@ export function LineLabels({
               }
             : {})}
           className={PART}
+          style={reach}
         >
           {content}
         </button>,
@@ -83,6 +86,7 @@ export function LineLabels({
         aria-label={name}
         title={name}
         className={PART}
+        style={reach}
       >
         {content}
       </button>,

@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · VRSHASH · SECREACH · The printed section heading reaches 44 (was 28×15), as every printed target · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 89b2ed033 · JUMPBAR · Search lists the screen's Shortcuts after Suggested and runs them, as Dorico's Jump bar · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · **pending**
 ## Changes
 
