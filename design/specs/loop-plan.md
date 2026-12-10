@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [drags][notation][canvas] More pen-and-paper gestures, researched then built
-- Reached: research back: build drag a rest up or down (Sibelius), a pedal line's ends (Dorico, Sibelius), a note sideways in time (Dorico); duration-drop and accidental drag-off found in none
+- Item: [layout][words][canvas][look] Layout's controls as proper text controls
+- Reached: canvas done (91581280f); next: the app port of number fields and text styles in LayoutPanel
 
 ## The owner's asks, verbatim (open)
 
@@ -92,7 +92,7 @@ after every compaction, so the plan is read from the file, never from a summary.
       next at once; short delay for icons), menus and popovers growing from their trigger, a submenu's safe
       triangle, a picker that opens focused on its filter and keeps a toggled row in place until reopened, motion
       only with a purpose, colours by job, decision info beside the step it changes.
-- [ ] [drags][notation][canvas] (first) More pen-and-paper gestures, each checked against MuseScore, Dorico, Flat and
+
       Sibelius before it is built: a duration tile dropped on a note changes its length; an accidental dragged off its
       note removes it; a rest dragged up or down; a note dragged sideways to the next beat; a pedal line's ends
       dragged (as a slur's); a tie made by dragging a note's ring onto the same pitch is already built.

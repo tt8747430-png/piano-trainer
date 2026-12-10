@@ -22,6 +22,15 @@ The reasoning and history behind the rulings in [`../score-editor.md`](../score-
   on a laptop and a phone alike, as Flat's Credits (087). Never a popover, a sheet or a window. The Page view fits the score's width beside the palette and follows its width as it is
   dragged (Flat's auto-fit zoom); 100 % is that fit.
 
+### Pen-and-paper gestures checked against four editors (2026-12-10)
+
+The owner: "find more opportunities for intuitive notations". Checked against MuseScore, Dorico, Flat and Sibelius
+(`piano-data/research/sibelius/score-editing/DRAG_INTERACTIONS.md`, the editors' manuals): a rest dragged up or down
+(Sibelius), a note dragged sideways in time (Dorico), a pedal line's ends to a note (Dorico, Sibelius), a mark
+⌥-dragged as a copy (MuseScore, Sibelius) and a tile dropped on a note (MuseScore) are all built above. Not built, as
+none of the four does it: a duration dropped on a note (each sets a value with a key or the toolbar on the chosen
+note) and an accidental dragged off its note (each toggles it with its key or button).
+
 ### A note dragged sideways moves in time (2026-12-10)
 
 The chosen note's grip (a move cursor now, titled "Drag up or down to change the pitch, sideways to move it in time")
