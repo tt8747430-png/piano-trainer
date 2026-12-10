@@ -1,4 +1,4 @@
-import { Fragment, type PointerEvent } from 'react'
+import { Fragment, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   movesAlong,
@@ -10,14 +10,15 @@ import {
   type MarkRef,
   type NoteLayer,
 } from '@/features/score-editor'
-import { followPointer, useLatestCallback } from '@/shared/lib'
+import { followPointer, hasFinePointer, useLatestCallback } from '@/shared/lib'
 import { ARTICULATIONS, barNumber, type Tick } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
 import type { EditPrinted } from '../model/printed'
 import type { SheetLineBars } from '../model/line-music'
-import { around, ScoreTarget } from './ScoreTarget'
+import { around, reaching, ScoreTarget } from './ScoreTarget'
+import { useTouchTarget } from './use-touch-target'
 
 export interface SheetMarks {
   readonly chosen: readonly MarkRef[]
@@ -35,6 +36,8 @@ const REACH = 6
 const SLIP = 8
 const GRIP = 44
 const KNOB = 10
+
+const curved = (kind: string) => kind.startsWith('tie') || kind === 'slur'
 
 const centre = (box: { readonly left: number; readonly right: number }) =>
   (box.left + box.right) / 2
@@ -57,6 +60,8 @@ export function MarkTargets({
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
 }) {
   const { t } = useTranslation('editor')
+  const least = useTouchTarget()
+  const [touch] = useState(() => !hasFinePointer())
   const nameOf = (kind: string) => {
     const articulation = articulationOf(kind)
     if (articulation) return t(`marks.${articulation}`)
@@ -252,7 +257,9 @@ export function MarkTargets({
     const target = (
       <ScoreTarget
         name={name}
-        box={around(mark, REACH)}
+        box={
+          touch && !curved(mark.kind) ? reaching(around(mark, REACH), least) : around(mark, REACH)
+        }
         drags
         aria-pressed={chosen}
         data-slot="mark-target"

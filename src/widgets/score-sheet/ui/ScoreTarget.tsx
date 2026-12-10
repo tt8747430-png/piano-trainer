@@ -23,6 +23,17 @@ export const around = (
   height: edges.bottom - edges.top + 2 * reach,
 })
 
+export const reaching = (box: TargetBox, least: number): TargetBox => {
+  const width = Math.max(box.width, least)
+  const height = Math.max(box.height, least)
+  return {
+    left: box.left - (width - box.width) / 2,
+    top: box.top - (height - box.height) / 2,
+    width,
+    height,
+  }
+}
+
 export function ScoreTarget({
   name,
   box,

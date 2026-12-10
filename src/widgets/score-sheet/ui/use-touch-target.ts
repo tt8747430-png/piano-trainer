@@ -3,5 +3,5 @@ import { CanvasScale } from '@/shared/ui'
 import { TOUCH_TARGET } from '../model/printed'
 
 export function useTouchTarget(): number {
-  return TOUCH_TARGET / use(CanvasScale)
+  return Math.ceil(TOUCH_TARGET / use(CanvasScale))
 }

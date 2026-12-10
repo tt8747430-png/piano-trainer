@@ -63,6 +63,11 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     mark reach 44 screen pixels
     (`useTouchTarget`), not 44 of the page's own units, which a fitted page shrank to 32; a chord still ends at the
     next chord, so none overlap.
+    The canvas's scale is rounded against its real transform, so the reach is rounded up to a whole page pixel
+    (`useTouchTarget`), never landing at 43.99. Under a coarse pointer every printed mark (dynamics, words,
+    articulations, ornaments, lines) reaches it too, grown about its centre (`reaching`); ties and slurs keep their
+    curve-tight box, as a 44 box round a tie would cover the notes it joins and take their taps (two targets never
+    overlap), and a tie is reached through its note (Flip, the note's menu).
   - **Layout's sections as the board's `_LSEC`:** each head is the panels' one fold row (`PanelFold`: sans 600,
     its value in soft ink at the end, ⌄), never the book serif with › beside the word; Pages A4, Staves 7 mm, Hide
     empty staves Never, Bars Normal, Bar numbers, Music font. A choice inside is the kit's radio rows
