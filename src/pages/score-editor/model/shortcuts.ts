@@ -128,6 +128,7 @@ export const TOOL_SHORTCUTS = {
   lyrics: { code: 'KeyL', cap: 'L', mod: true, does: { type: 'field', field: 'lyrics' } },
   fingering: { code: 'KeyF', cap: 'F', shift: true, does: { type: 'field', field: 'fingering' } },
   dynamic: { code: 'KeyD', cap: 'D', shift: true, does: { type: 'field', field: 'dynamic' } },
+  figures: { code: 'KeyG', cap: 'G', shift: true, does: { type: 'field', field: 'figures' } },
   typeTempo: {
     code: 'KeyT',
     cap: 'T',

@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Figured bass (the loop, 2026-12-10, MuseScore's Add › Text › Figured bass):** Text's ⇧G field over the chosen
+  note, the figures stacked under the lowest staff, ♯ ♭ ♮ from # b n; editable where they print.
 - **The laptop editor as Flat's new editor: a rail, one panel, the name a menu (owner, 2026-11-26: "this now are the new
   settings … we dont need legacy settings"; "the header look like this and the title like this with these options"; "I
   dont like how this arrangement is centered"; "make proper wordings not takes"):** a rail beside one panel (Versions,

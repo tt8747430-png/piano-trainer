@@ -368,6 +368,7 @@ export interface NoteMarks {
   readonly tempoWord?: TempoWord
   readonly swing?: SwingMark
   readonly numeral?: string
+  readonly figures?: string
   readonly text?: string
   readonly step?: string
   readonly stem?: StemSide

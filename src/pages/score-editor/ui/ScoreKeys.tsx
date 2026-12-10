@@ -209,6 +209,7 @@ export function TextKeys() {
         <NumeralKey />
       </KeysWait>
       <FieldKey field="text" />
+      <FieldKey field="figures" />
       <RehearsalKey />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
         {TEXT_GROUPS.map((group) => (

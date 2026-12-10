@@ -137,6 +137,7 @@ const TEMPO = 'tempo:'
 const TEMPO_WORD = 'tw:'
 const NUMERAL = 'rn:'
 const TEXT = 'txt:'
+const FIGURES = 'fb:'
 const HEAD = 'head:'
 const MICROTONE = 'mt:'
 const HIDE = 'hide:'
@@ -269,6 +270,9 @@ export function readMarks(text: string): NoteMarks | null {
     } else if (word.startsWith(TEXT)) {
       const text = readText(word.slice(TEXT.length))
       read = text !== null && once('text', text)
+    } else if (word.startsWith(FIGURES)) {
+      const figures = readText(word.slice(FIGURES.length))
+      read = figures !== null && once('figures', figures)
     } else if (word === '(') read = once('slurStart', true)
     else if (word === '(^') read = once('slurStart', 'above')
     else if (word === '(v') read = once('slurStart', 'below')
@@ -360,6 +364,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.swing && SWING_WORDS[marks.swing],
     marks.numeral && `${NUMERAL}${marks.numeral}`,
     marks.text && `${TEXT}${encodeURIComponent(marks.text)}`,
+    marks.figures && `${FIGURES}${encodeURIComponent(marks.figures)}`,
     marks.hidden && marks.hidden.length > 0 && `${HIDE}${marks.hidden.join('+')}`,
     marks.passes && `${PASS}${marks.passes.join('+')}`,
     marks.offsets &&

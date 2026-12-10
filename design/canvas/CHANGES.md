@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · FIGBASS · Text gains Figured bass (⇧G) after Text, as MuseScore's figured bass · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 37111dcee · UNCOUNTED · Bars gains Not counted after New movement, as MuseScore's Exclude from measure count · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 

@@ -32,7 +32,14 @@ import { keyPlayed } from './keys-played'
 import { editedInVoice } from './voices'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
 import { movedSyllable, setSyllable, singsHere } from './lyrics'
-import { clearArticulations, markNotes, setTempoChange, setText, toggleNumeral } from './marks'
+import {
+  clearArticulations,
+  markNotes,
+  setFigures,
+  setTempoChange,
+  setText,
+  toggleNumeral,
+} from './marks'
 import {
   copyMark,
   flipArticulations,
@@ -859,6 +866,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     }
     case 'numeral':
     case 'tempoChange':
+    case 'figures':
     case 'text': {
       if (layer === 'chords') return state
       const span = chosenSpan(state)
@@ -867,7 +875,9 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           ? toggleNumeral(draft, layer, span)
           : action.type === 'tempoChange'
             ? setTempoChange(draft, layer, span, action.tempo, action.word)
-            : setText(draft, layer, span, action.text)
+            : action.type === 'figures'
+              ? setFigures(draft, layer, span, action.text)
+              : setText(draft, layer, span, action.text)
       return commit(state, next, { struck: null, selection: state.selection })
     }
     case 'line': {

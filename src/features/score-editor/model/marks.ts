@@ -204,12 +204,13 @@ function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal:
   return { ...draft, pedal: pedalLine(there ? kept : [...kept, ...placed]) }
 }
 
-type Words = Pick<NoteMarks, 'tempo' | 'tempoWord' | 'numeral' | 'text'>
+type Words = Pick<NoteMarks, 'tempo' | 'tempoWord' | 'numeral' | 'text' | 'figures'>
 const WORD_FIELDS = [
   'tempo',
   'tempoWord',
   'numeral',
   'text',
+  'figures',
 ] as const satisfies readonly (keyof Words)[]
 
 function wordsOnFirst(
@@ -257,6 +258,11 @@ export const setTempoChange = (
 
 export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
   wordsOnFirst(draft, layer, span, () => ({ text: text.trim() === '' ? undefined : text.trim() }))
+
+export const setFigures = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
+  wordsOnFirst(draft, layer, span, () => ({
+    figures: text.trim() === '' ? undefined : text.trim(),
+  }))
 
 export const toggleNumeral = (draft: Draft, layer: NoteLayer, span: Where) =>
   wordsOnFirst(draft, layer, span, (now, tick) => {

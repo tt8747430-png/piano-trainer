@@ -1232,6 +1232,13 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Figured bass (built 2026-12-10)
+
+Text gains Figured bass (⇧G) after Text, as MuseScore's Add › Text › Figured bass (Ctrl+G). The figures are typed in
+one field over the chosen note, a space or a slash between figures ("6 4#", "7/5"), and print stacked under the lowest
+staff at that note's place, `#`, `b` and `n` drawn as ♯, ♭ and ♮; the chart writes `fb:` on the note. The printed
+figures are a mark: chosen, moved, deleted and opened again where they print, as every text.
+
 #### Not counted (built 2026-12-10)
 
 Bars gains Not counted after New movement, as MuseScore's Measure properties › Exclude from measure count and

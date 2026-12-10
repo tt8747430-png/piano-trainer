@@ -74,6 +74,7 @@ export function MarkTargets({
       case 'tempo':
       case 'numeral':
       case 'text':
+      case 'figures':
       case 'ornament':
       case 'arpeggio':
       case 'glissando':
@@ -248,7 +249,7 @@ export function MarkTargets({
     )
   }
   const openText = (mark: Marked) => () => {
-    if (mark.kind === 'text' || mark.kind === 'dynamic')
+    if (mark.kind === 'text' || mark.kind === 'figures' || mark.kind === 'dynamic')
       onField?.({ kind: mark.kind }, line.start + mark.tick, staffLayer(mark.staff))
   }
   return (layout.marks ?? []).map((mark) => {

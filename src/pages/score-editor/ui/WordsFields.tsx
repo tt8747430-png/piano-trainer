@@ -42,6 +42,36 @@ export function TextField({ anchor }: { anchor: HTMLElement | null }) {
   )
 }
 
+export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
+  const {
+    actions: { dispatch },
+    view,
+  } = useScoreEditorContext()
+  const shown = useEditorState((state) => marksAt(state)?.figures ?? '')
+  const at = useEditorState(placeOf)
+  const { text, setText } = useFieldText(shown, at)
+  const write = () => {
+    if (text.trim() !== shown) dispatch({ type: 'figures', text })
+  }
+  return (
+    <SheetField
+      kind="figures"
+      anchor={anchor}
+      label={t('words.figures')}
+      text={text}
+      onText={setText}
+      at={at}
+      maxLength={20}
+      onGo={write}
+      onClose={() => {
+        write()
+        view.openField(null)
+      }}
+    />
+  )
+}
+
 const dynamicOf = (text: string): Dynamic | undefined => {
   const typed = text.trim().toLowerCase()
   return DYNAMICS.find((dynamic) => dynamic === typed)

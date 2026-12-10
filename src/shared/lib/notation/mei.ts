@@ -112,6 +112,15 @@ export interface PrintedName {
 
 export type StaffLabels = Readonly<Partial<Record<SingleStaff | 'piano', PrintedName>>>
 
+const FIGURE_SIGNS: Readonly<Record<string, string>> = { '#': '♯', b: '♭', n: '♮' }
+
+const figuresOf = (text: string): string[] =>
+  text
+    .trim()
+    .split(/[\s/]+/)
+    .filter(Boolean)
+    .map((figure) => figure.replace(/[#bn]/g, (sign) => FIGURE_SIGNS[sign] ?? sign))
+
 export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement'>
 
 function tupletLook(style: NotationStyle | undefined): string {
@@ -936,6 +945,14 @@ class Writer {
     if (marks.numeral)
       controls.push(
         `<harm ${own('numeral')} staff="${n}" ${ref} place="below">${escape(marks.numeral)}</harm>`,
+      )
+    if (marks.figures)
+      controls.push(
+        `<harm ${own('figures')} staff="${this.staves.length}" ${ref} place="below"><fb>${figuresOf(
+          marks.figures,
+        )
+          .map((figure) => `<f>${escape(figure)}</f>`)
+          .join('')}</fb></harm>`,
       )
     if (marks.text)
       controls.push(

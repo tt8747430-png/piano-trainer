@@ -19,7 +19,7 @@ ED4 = js(r'''
       ['Key', [['key', '♯', M, 'Key signature', ''], ['typekey', 'K…', S, 'Type a key', '⌥⇧K']]],
       ['Time', [['time', '3/4', S, 'Three four', ''], ['time44', '4/4', S, 'Four four', ''], ['time68', '6/8', S, 'Six eight', ''], ['typetime', '4/…', S, 'Type a time signature', '⌥⇧M']]],
       ['Repeats', [['rs', '𝄆', M, 'Start repeat', ''], ['re', '𝄇', M, 'End repeat', ''], ['end1', '1.', S, '1st ending', ''], ['segno', '𝄋', M, 'Segno', ''], ['coda', '𝄌', M, 'Coda', ''], ['pass', '▶▾', T, 'Play on pass', '']]],
-      ['Text', [['chord', 'C⁷', S, 'Chord symbol', '⌘K'], ['equiv', 'C⁶⇄', S, 'Equivalent chord', '⇧K'], ['lyr', 'la', S, 'Lyrics', '⌘L'], ['txt', 'Aa', T, 'Text', '⌘E'], ['rn', 'IV', S, 'Roman numeral', '⌘⇧K'], ['reh', 'A', T, 'Rehearsal mark', '⌥M']]]];
+      ['Text', [['chord', 'C⁷', S, 'Chord symbol', '⌘K'], ['equiv', 'C⁶⇄', S, 'Equivalent chord', '⇧K'], ['lyr', 'la', S, 'Lyrics', '⌘L'], ['txt', 'Aa', T, 'Text', '⌘E'], ['fb', '⁶₄', S, 'Figured bass', '⇧G'], ['rn', 'IV', S, 'Roman numeral', '⌘⇧K'], ['reh', 'A', T, 'Rehearsal mark', '⌥M']]]];
 
     // the durations, rests and curves drawn as notation, not as a font's glyphs: a head, then the stem and flags
     const HEAD = 'M5.1 19.6c-.7-1.7 1-3.8 3.6-4.7s5.2-.4 5.9 1.3-1 3.8-3.6 4.7-5.2.4-5.9-1.3Z', ST = 'M14.3 17V3.5', FL = (n) => Array.from({ length: n }, (_, i) => 'M14.3 ' + (3.5 + i * 3.6) + 'c0 3.2 4.6 4 4.4 8.4').join('');

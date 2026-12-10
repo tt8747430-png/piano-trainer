@@ -3,7 +3,7 @@ import { ChordSymbolField } from './ChordSymbolField'
 import { FingeringField } from './FingeringField'
 import { LyricsField } from './LyricsField'
 import { KeyField, SectionWordsField, TempoField, TimeField } from './TypedFields'
-import { DynamicField, TextField } from './WordsFields'
+import { DynamicField, FiguresField, TextField } from './WordsFields'
 
 export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
   const { view } = useScoreEditorContext()
@@ -17,6 +17,8 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
       return <FingeringField anchor={anchor} />
     case 'text':
       return <TextField anchor={anchor} />
+    case 'figures':
+      return <FiguresField anchor={anchor} />
     case 'dynamic':
       return <DynamicField anchor={anchor} />
     case 'tempo':

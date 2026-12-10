@@ -147,3 +147,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] MuseScore's text frame: Credits › Text after the music, printed under the last line.
 - [x] MuseScore's Exclude from measure count: Bars › Not counted.
 - [x] Shots finding: the keys' scroller took focus with its ring cut by the window; taken inside.
+- [x] Figured bass (MuseScore ⇧G): Text's field, stacked under the lowest staff.

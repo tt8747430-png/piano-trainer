@@ -16,6 +16,7 @@ export type SheetField =
   | { readonly kind: 'lyrics'; readonly verse: number }
   | { readonly kind: 'fingering' }
   | { readonly kind: 'text' }
+  | { readonly kind: 'figures' }
   | { readonly kind: 'dynamic' }
   | { readonly kind: 'tempo' }
   | { readonly kind: 'key' }

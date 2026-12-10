@@ -25,6 +25,12 @@ const KEYS = {
     face: 'text-lg font-semibold leading-none',
     tool: 'annotation',
   },
+  figures: {
+    label: 'words.figures',
+    sign: '⁶₄',
+    face: cn(SERIF_SIGN, 'text-lg leading-none'),
+    tool: 'figures',
+  },
   tempo: { label: 'typed.tempo', sign: '♩=…', face: SERIF_SIGN, tool: 'typeTempo' },
   key: { label: 'typed.key', sign: 'K…', face: SERIF_SIGN, tool: 'typeKey' },
   time: { label: 'typed.time', sign: '4/…', face: SERIF_SIGN, tool: 'typeTime' },
