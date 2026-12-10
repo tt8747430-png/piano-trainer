@@ -28,6 +28,7 @@
   --color-on-band-ring: var(--on-band-ring);
   --color-bar-on: var(--bar-on);
   --color-rail-chosen: var(--rail-chosen);
+  --color-zone: var(--zone);
   --color-card-foreground: var(--card-foreground);
   --color-chosen: var(--chosen);
   --color-chosen-honey: var(--chosen-honey);

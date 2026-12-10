@@ -723,7 +723,7 @@ export function NotationsZone() {
           </fieldset>
         </aside>
       ) : null}
-      <div className="flex min-h-0 w-14 shrink-0 flex-col bg-muted shadow-[inset_1px_0_0_var(--color-border)]">
+      <div className="flex min-h-0 w-14 shrink-0 flex-col bg-zone shadow-[inset_1px_0_0_var(--color-border)]">
         <div
           role="group"
           aria-label={t('palette.panelsOrPopovers')}

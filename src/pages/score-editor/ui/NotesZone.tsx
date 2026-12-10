@@ -31,7 +31,7 @@ export function NotesZone() {
             {...boxKeys}
             className={cn(
               PRESSED_BLUE,
-              'flex w-14 min-h-0 flex-col items-center gap-0.5 overflow-y-auto bg-muted px-1.5 py-2 shadow-[inset_-1px_0_0_var(--color-hairline)] scrollbar-none',
+              'flex w-14 min-h-0 flex-col items-center gap-0.5 overflow-y-auto bg-zone px-1.5 py-2 shadow-[inset_-1px_0_0_var(--color-hairline)] scrollbar-none',
             )}
           >
             <ToolboxKeys />
