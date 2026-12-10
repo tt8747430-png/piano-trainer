@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · CAESURAS · Articulations gain Portato after Tenuto, and Breath mark, Caesura, Thick, Short, Curved and Single-stroke caesura after Fall, as the app and Dorico's Holds and Pauses · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 86a4941a6 · CAESURAS · Articulations gain Portato after Tenuto, and Breath mark, Caesura, Thick, Short, Curved and Single-stroke caesura after Fall, as the app and Dorico's Holds and Pauses · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 06553e22c · PASTESP · The right-click menus gain Paste half duration, Paste double duration and Swap with clipboard after Paste, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 9777d2a48 · NATSIGN · Pitch gains Natural sharp and Natural flat after Triple sharp, as MuseScore's and Sibelius's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
