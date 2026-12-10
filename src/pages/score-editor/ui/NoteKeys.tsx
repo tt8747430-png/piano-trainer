@@ -370,7 +370,7 @@ export function ToolboxKeys() {
       <ModeKeys />
       <DotKey />
       <RestKey />
-      <TupletKey num={3} />
+      <TupletsKey upright />
       <GraceKeys />
       <TieKey />
       <ScissorsKeys />
@@ -793,7 +793,7 @@ export function TupletKey({ num }: { num: TupletCount }) {
   )
 }
 
-function TupletsKey() {
+function TupletsKey({ upright = false }: { upright?: boolean }) {
   const { t } = useTranslation('editor')
   const compound = useEditorState((state) => isCompound(state.draft.meter))
   const on = useShown()?.tuplet !== undefined
@@ -802,15 +802,23 @@ function TupletsKey() {
     <Popover>
       <PopoverTrigger
         render={
-          <PaletteKey label={label} pressed={on} span="wide">
-            <span aria-hidden className="flex items-center gap-0.5">
+          <PaletteKey label={label} pressed={on} {...(upright ? {} : { span: 'wide' as const })}>
+            {upright ? (
               <TupletGlyph num={compound ? 2 : 3} />
-              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
-            </span>
+            ) : (
+              <span aria-hidden className="flex items-center gap-0.5">
+                <TupletGlyph num={compound ? 2 : 3} />
+                <ChevronDown className="size-3.5!" strokeWidth={2.5} />
+              </span>
+            )}
           </PaletteKey>
         }
       />
-      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
+      <PopoverContent
+        aria-label={label}
+        side={upright ? 'right' : 'top'}
+        className="w-72 max-w-[calc(100vw-2rem)] p-3"
+      >
         <PaletteFormContext value="grid">
           <KeyGrid label={label} fit>
             {TUPLET_COUNTS.map((num) => (
