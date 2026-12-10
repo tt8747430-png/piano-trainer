@@ -276,7 +276,7 @@ export type EditorAction =
   | { readonly type: 'beam'; readonly beam: BeamMark | null }
   | { readonly type: 'invert' }
   | { readonly type: 'retrograde' }
-  | { readonly type: 'rotate' }
+  | { readonly type: 'rotate'; readonly by: 1 | -1 }
   | { readonly type: 'scale'; readonly by: DurationScale }
   | { readonly type: 'explode' }
   | { readonly type: 'slashes' }

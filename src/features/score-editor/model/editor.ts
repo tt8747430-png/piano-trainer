@@ -942,7 +942,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'rotate':
       return layer === 'chords'
         ? state
-        : commit(state, rotateNotes(draft, layer, spellSpan(state)), {
+        : commit(state, rotateNotes(draft, layer, spellSpan(state), action.by), {
             struck: null,
             selection: state.selection,
           })

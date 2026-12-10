@@ -990,6 +990,10 @@ M12: "invert, retrograde, rotate").
 **Built.** Pitch and representation gains Rotate after Invert: the chosen notes keep their rhythm, marks and words,
 and each beat takes the pitches of the next, the first beat's going to the last (a chord moves as one). Greyed
 until notes on two beats are chosen; one Undo puts them back.
+**Rotate left and right (built 2026-12-10).** Dorico asks a rotation's direction (`ui-flow/DIALOGS_AND_SCREENS.md`
+§30, "Number of steps" and "Direction"). The right-click menu's Transformations lists Rotate left (each beat takes the
+next beat's pitches, the first going to the end) and Rotate right (each takes the one before, the last going to the
+start), one step each, as the board's DORXFORM; the palette's Rotate key is Rotate left.
 
 ### Bar numbers every 5 and 10 bars (small) (built 2026-12-09)
 

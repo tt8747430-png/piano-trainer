@@ -781,6 +781,8 @@ export const editor = {
   },
   retrograde: 'Retrograde',
   rotate: 'Rotate',
+  rotateLeft: 'Rotate left',
+  rotateRight: 'Rotate right',
   halve: 'Halve durations',
   explode: 'Explode',
   fillSlashes: 'Fill with slashes',

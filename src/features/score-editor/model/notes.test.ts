@@ -10,6 +10,7 @@ import {
   fingeredNotes,
   notesAt,
   respellNotes,
+  rotateNotes,
   setDuration,
   setFingers,
   shiftNotes,
@@ -214,6 +215,29 @@ describe('tieNotes', () => {
   it('changes nothing where no same key follows', () => {
     const draft = draftOf({ staves: [{ notes: 'B4/2 A4/2' }] })
     expect(tieNotes(draft, 'staff0', 0)).toBe(draft)
+  })
+})
+
+describe('rotateNotes', () => {
+  const draft = draftOf({ staves: [{ notes: 'C4/1 D4/1 E4/1 F4/1' }] })
+  const span = { from: 0, to: 4 * B }
+
+  it('moves each pitch one note earlier on Rotate left, the first to the end', () => {
+    expect(shape(staffNotes(rotateNotes(draft, 'staff0', span, 1)))).toEqual([
+      'D4@0/1',
+      'E4@1/1',
+      'F4@2/1',
+      'C4@3/1',
+    ])
+  })
+
+  it('moves each pitch one note later on Rotate right, the last to the start', () => {
+    expect(shape(staffNotes(rotateNotes(draft, 'staff0', span, -1)))).toEqual([
+      'F4@0/1',
+      'C4@1/1',
+      'D4@2/1',
+      'E4@3/1',
+    ])
   })
 })
 

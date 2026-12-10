@@ -1356,7 +1356,7 @@ function TransformKeys() {
         label={t('rotate')}
         disabled={!turnable}
         reason={t('reason.chooseNotes')}
-        onClick={() => actions.dispatch({ type: 'rotate' })}
+        onClick={() => actions.dispatch({ type: 'rotate', by: 1 })}
       >
         <RotateCw aria-hidden className="size-6" />
       </PaletteKey>

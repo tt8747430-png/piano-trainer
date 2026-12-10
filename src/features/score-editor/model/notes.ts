@@ -535,7 +535,7 @@ export function retrogradeNotes(draft: Draft, layer: NoteLayer, where: Where): D
 export const rotatable = (notes: readonly DraftNote[]): boolean =>
   new Set(notes.map((n) => n.startTick)).size > 1
 
-export function rotateNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
+export function rotateNotes(draft: Draft, layer: NoteLayer, where: Where, by: 1 | -1): Draft {
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
   if (!rotatable(taken)) return draft
@@ -545,7 +545,7 @@ export function rotateNotes(draft: Draft, layer: NoteLayer, where: Where): Draft
     const [first] = at(tick)
     if (!first) return []
     const { finger: _finger, courtesy: _courtesy, ...frame } = first
-    return at(onsets[(i + 1) % onsets.length] ?? tick).map((source) => ({
+    return at(onsets[(i + by + onsets.length) % onsets.length] ?? tick).map((source) => ({
       ...frame,
       midi: source.midi,
       spelled: source.spelled,

@@ -787,6 +787,8 @@ export const editor: LocaleResources['editor'] = {
   },
   retrograde: 'Ракоход',
   rotate: 'Ротация',
+  rotateLeft: 'Ротация влево',
+  rotateRight: 'Ротация вправо',
   halve: 'Уменьшить длительности вдвое',
   explode: 'Разложить',
   fillSlashes: 'Заполнить косыми чертами',

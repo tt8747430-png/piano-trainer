@@ -659,12 +659,12 @@ describe('the editor', () => {
     expect(form(typed.draft)).toEqual([[['G@0', 'Am@0']]])
   })
 
-  it('names keys struck together in the chords as a chord, and stays', () => {
+  it('names keys struck together in the chords as a chord, and moves on by the chosen value', () => {
     const state = run(start('chords'), key(57, 0), key(60, 20), key(64, 40), key(67, 60))
     expect(
       state.draft.sections[0]?.lines[0]?.[0]?.chords.map((placed) => chordSymbol(placed.chord)),
     ).toEqual(['Am7'])
-    expect(state.caret).toBe(0)
+    expect(state.caret).toBe(B)
     expect(run(state, { type: 'undo' }).draft).toEqual(oneStaff())
   })
 

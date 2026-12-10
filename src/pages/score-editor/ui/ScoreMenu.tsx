@@ -224,7 +224,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('stepDown'), act({ type: 'step', steps: -1 })),
                   item(t('invert'), act({ type: 'invert' })),
                   item(t('retrograde'), act({ type: 'retrograde' })),
-                  item(t('rotate'), act({ type: 'rotate' })),
+                  item(t('rotateLeft'), act({ type: 'rotate', by: 1 })),
+                  item(t('rotateRight'), act({ type: 'rotate', by: -1 })),
                   item(t('explode'), act({ type: 'explode' })),
                   item(t('implode'), act({ type: 'implode' })),
                 ])}
