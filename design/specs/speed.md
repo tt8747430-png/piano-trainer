@@ -33,13 +33,16 @@ What remains in the first paint, uncompressed source by folder: English translat
 187 KB, the built-in songs `entities/piece/content` 128 KB, `entities/piece/model` 117 KB, `arrangement` 64 KB,
 `schedule` 57 KB, the audio port 55 KB; packages: Base UI 751 KB, react-dom 620 KB, the router 221 KB.
 
+Not done: one chunk per package (2026-12-10, measured): the first paint grew from 515 KB to 541 KB gzipped, as each
+package's chunk carries the parts only later screens use (Base UI's whole set); Rolldown's own split stays.
+
 Not done: English by namespace (2026-12-10). The 65 KB gzipped of English splits badly: `editor` is read by
 `shared/ui` and the Player, `account` by the run results, `admin` by Settings; only `quiz`, `legal` and part of
 `admin` (about 8 KB) could wait for their routes, not worth a loader on each.
 
 ## Next, in order of the win
 
-1. The built-in songs as data loaded at idle (Linear's lazy hydration): the library reads their titles first.
+1. The built-in songs as data loaded at idle (Linear's lazy hydration): the Songs list draws from them on its first
+   screen, so their titles, composers and keys split from the music first (a data refactor across `selectors.ts`).
 2. `music`, `arrangement` and `schedule` out of the entry: imported by the screens that play or print.
-3. One chunk per package (Linear's vendor split), so a dependency bump invalidates one file.
-4. A persisted outbox of field-level changes for the cloud, batched, replayed at boot, with idempotency keys.
+3. A persisted outbox of field-level changes for the cloud, batched, replayed at boot, with idempotency keys.
