@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1115 Panels | Popovers; next Holds and pauses complete
+- Reached: v1116 holds and keyboard; next Clefs complete
 
 ## The owner's asks, verbatim (open)
 
@@ -58,10 +58,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
       Notations panels one at a time from a vertical strip with Dorico's sections (v1113). Next, in order:
   - [ ] the app: the same panels, strip and sections (`palette-categories.ts`, `EditorPalette.tsx`, the Keys files, en
         and ru), then both sizes walked;
-  - [ ] Holds and pauses complete: Dorico's eight fermatas, four breath marks, five caesuras (shot 148);
-  - [ ] Playing techniques › Keyboard complete (shot 150): Ped., Sost., una corda, retake, pedal levels ¼ ½ ¾ 1, con
+  - [x] Holds and pauses complete: Dorico's eight fermatas, four breath marks, five caesuras (shot 148);
+  - [x] Playing techniques › Keyboard complete (shot 150): Ped., Sost., una corda, retake, pedal levels ¼ ½ ¾ 1, con
         Ped., senza Ped., sopra, sotto, L.H., R.H., m.d., m.s., mano destra, mano sinistra, the hand signs;
-  - [ ] Clefs complete (shots 131 to 134): common, uncommon and archaic clefs, octave lines with loco;
+  - [x] Clefs complete (shots 131 to 134): common, uncommon and archaic clefs, octave lines with loco;
   - [ ] Tempo complete (138 to 141): tap tempo, the tempo-range slider, tempo equation, Dorico's 78 tempo words;
   - [ ] Bars and barlines complete (147): insert bar rest, tick and short barlines;
   - [ ] Repeat structures complete (145, 146): Dorico's tremolo set, numbered bar regions;

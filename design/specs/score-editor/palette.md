@@ -97,6 +97,11 @@ like a button to jump to this section in one long strip or are these separate ta
   con Ped., senza Ped., sopra, Clavichord Bebung (2, 3, 4 fingers), sotto, pedal heel 1, 2, 3, heel toe, heel to toe,
   L.H., m.d., m.s., mano destra, mano sinistra, Pluck inside, R.H., toe 2, toe 1, toe to heel; then ours: pedal
   change, pedal up, tre corde. Heel and toe signs drawn as SMuFL's keyboardPedalHeel and Toe glyphs (U, ∩, O, Λ, V).
+- **Clefs complete (v1117):** Dorico's 26 clefs (`palette-inventory.json` clefs) in its three sections, each drawn on a
+  small staff in its place, as shots 131 to 133: Common (Treble, Bass, Alto, Tenor, Treble 8 below, Percussion,
+  Percussion rectangular, 6-string and 4-string tab); Uncommon (Alto 8 below, Bass 15 below and above, Bass 8 below and
+  above, French violin, Invisible, Indian drum, Treble 15 below and above, Treble 8 above); Archaic (Soprano, Baritone
+  bass, Mezzo-soprano, Baritone, Sub-bass, Tenor 8 below); Octave Lines (8va, 15ma, 22ma, 8vb, 15mb, 22mb, loco).
 
 ### Names never cut, signs never clipped (2026-12-10)
 
