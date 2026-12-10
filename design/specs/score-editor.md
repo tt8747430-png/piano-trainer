@@ -434,12 +434,22 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### Hairpins drawn from wedge grips (2026-12-10)
+
+The owner's pen-and-paper ask, as a pen draws a hairpin out from under a note: the chosen note carries two wedge grips
+under its staff (1.6 spaces below the bottom line), < before it and > after it, in the selection's ink, titled "Drag to
+a note: crescendo" and "Drag to a note: diminuendo". Dragged, the hairpin follows the pointer from the chosen note;
+dropped within 2 spaces of an onset on the same staff, it chooses the notes between and adds the crescendo or
+diminuendo (`line: 'cresc'` or `'dim'`), one Undo; dropped elsewhere, nothing. Keyboard shortcuts › On the score lists
+Crescendo or diminuendo · Drag a wedge to a note (`WedgeGrips`), as MuseScore's and Dorico's hairpin drawn across a
+selection, Sibelius's hairpin dragged to its end (`sibelius/` score interactions).
+
 #### Beams drawn stem to stem (2026-12-10)
 
 The owner's ask for pen-and-paper gestures ("drag from the top of the leg of the note to another top of the leg of the
 notes to connect them like the 8th notes are connected"): every flagged or beamed note's stem tip is a 20 target (a
-honey dot on hover, a crosshair, titled "Drag to another stem to beam the notes"); a drag from it draws a honey pen
-line, and released within 16 of another stem tip on the same staff it chooses the notes between and beams them
+dot in the selection's ink on hover, a crosshair, titled "Drag to another stem to beam the notes"); a drag from it draws a pen
+line in the selection's ink, and released within 16 of another stem tip on the same staff it chooses the notes between and beams them
 (`beam: 'join'`), one Undo; released more than 24 away from a beamed note's own tip and near no other stem, it takes that note out of its beam
 (`beam: 'break'`, Break a beam · Drag a stem away, v1086); dragged across its own note (past the head on the far side) it flips the stem (`stem`, Flip a stem · Drag it across
 the note); every stemmed note has a tip, beaming only between flagged or beamed ones; released elsewhere it does

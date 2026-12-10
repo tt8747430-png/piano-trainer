@@ -289,6 +289,14 @@ export function EditorSheet({
     },
     [dispatch],
   )
+  const onWedge = useCallback(
+    (to: NoteLayer, from: Tick, last: Tick, wedge: 'cresc' | 'dim') => {
+      dispatch({ type: 'place', tick: from, layer: to, extend: false })
+      dispatch({ type: 'place', tick: last, layer: to, extend: true })
+      dispatch({ type: 'line', line: wedge })
+    },
+    [dispatch],
+  )
   const onCopyTo = useCallback(
     (tick: Tick, to: NoteLayer) => dispatch({ type: 'copyTo', tick, layer: to }),
     [dispatch],
@@ -374,6 +382,7 @@ export function EditorSheet({
                     onArc={onArc}
                     onSwap={onSwap}
                     onStem={onStem}
+                    onWedge={onWedge}
                     field={view.field}
                     fieldAnchor={onAnchor}
                     onField={onField}

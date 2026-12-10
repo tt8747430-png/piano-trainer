@@ -52,6 +52,7 @@ import { EditorCaret } from './EditorCaret'
 import { AlongTargets } from './AlongTargets'
 import { StemTips } from './StemTips'
 import { ArcGrip } from './ArcGrip'
+import { WedgeGrips } from './WedgeGrips'
 import { LineLabels } from './LineLabels'
 import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
@@ -125,6 +126,7 @@ export function LineOverlay({
   onArc,
   onSwap,
   onStem,
+  onWedge,
   gap,
   field = null,
   fieldAnchor,
@@ -726,6 +728,15 @@ export function LineOverlay({
       ) : null}
       {onArc && caret !== null && caretStaff && caretOnNote ? (
         <ArcGrip layout={layout} line={line} caret={caret} staff={caretStaff.staff} onArc={onArc} />
+      ) : null}
+      {onWedge && caret !== null && caretStaff && caretOnNote ? (
+        <WedgeGrips
+          layout={layout}
+          line={line}
+          caret={caret}
+          staff={caretStaff.staff}
+          onWedge={onWedge}
+        />
       ) : null}
       {layout.measures.map((measure, index) => {
         const placed = line.bars[index]

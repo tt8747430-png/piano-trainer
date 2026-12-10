@@ -16,6 +16,8 @@ export const editor = {
   editActs: 'Edit',
   undo: 'Undo',
   arcGrip: 'Drag to a note: a tie or a slur',
+  wedgeCresc: 'Drag to a note: crescendo',
+  wedgeDim: 'Drag to a note: diminuendo',
   stemTip: 'Drag to another stem to beam, across the note to flip',
   fullScreen: 'Full screen',
   exitFullScreen: 'Exit full screen',
@@ -764,6 +766,8 @@ export const editor = {
     sideways: 'Drag it sideways',
     flip: 'Flip a stem',
     stemAcross: 'Drag it across the note',
+    hairpin: 'Crescendo or diminuendo',
+    wedgeToNote: 'Drag a wedge to a note',
   },
   shortcuts: {
     group: 'Score editor',

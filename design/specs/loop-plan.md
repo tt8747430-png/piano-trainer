@@ -47,16 +47,16 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 ## Queue
 
 - [x] Instructions that stopped the loop: owner-way's "A loop never stops" names publishes, Artifact blocks and skill
-  STOP or report steps; no editor feature excused (committed).
+      STOP or report steps; no editor feature excused (committed).
 - [x] This plan, printed by the compaction hook.
 - [x] Right-click menus on the score: canvas v1067 done; app `ScoreMenu.tsx` around the sheet (item and paper
-  menus, keys shown); browser check; spec "#### Right-click menus" replacing its Decided-against row; log; commit.
+      menus, keys shown); browser check; spec "#### Right-click menus" replacing its Decided-against row; log; commit.
 - [x] The title, subtitle and credits typed in place on the page.
 - [x] Dorico's popovers (type a tempo, key, time signature), canvas v1070 and app.
 - [x] The tempo mark and the section label ("Verse") dragged freely.
 - [x] Bar marks dragged freely: rehearsal marks, segno, coda, Fine, To Coda, D.C./D.S., repeat times.
 - [ ] Every other printed thing dragged freely (slurs, pedal, lyrics lines and chord names done): the title block, chord symbols, lyrics lines, the
-  pedal, octave lines, slurs' ends.
+      pedal, octave lines, slurs' ends.
 - [x] Flat's newest release notes read (flat.io/changelog, Mar–Dec 2026; help.flat.io); what the app lacks queued below.
 - [x] Flat, Dec 7: keys that open the palette's sections (⌃3 articulations, ⌃4 ornaments, ⌃5 dynamics), one per section.
 - [x] Flat, Nov 23: Stem up and Stem down in the toolbar's pitch group (beside Flip, K).
@@ -72,29 +72,29 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Marks (dynamics, text, tempo changes, fermatas, hairpins…) dragged freely, Shift+drag re-attaches.
 - [x] Articulations and ornaments on the note dragged freely too (Verovio's `artic` and `trill` offsets)
 - [x] (was) Every text, annotation, dynamic and ornament dragged freely on the page, in both axes, as MuseScore's (drag any
-  element; offsets kept, Reset position returns it); research MuseScore's drag and Sibelius's `DRAG_INTERACTIONS.md`.
+      element; offsets kept, Reset position returns it); research MuseScore's drag and Sibelius's `DRAG_INTERACTIONS.md`.
 - [x] The palette's names on or off (icons alone, or icon and name), as Flat's palette display switch; research how
-  MuseScore (palette cell size, "Show names"), Dorico and Sibelius show theirs.
+      MuseScore (palette cell size, "Show names"), Dorico and Sibelius show theirs.
 - [x] The palette popped out into a floating window and back (full screen built, v1082; hide all is ⌘\ Fold, the rail being Dorico's mode strip; panels on the right as Flat and Dorico's right zone), as MuseScore's undockable palettes and Dorico's panels;
-  then the layout's other questions (panel sides, widths, hide all panels, a full-screen score) asked of every editor.
+      then the layout's other questions (panel sides, widths, hide all panels, a full-screen score) asked of every editor.
 - [ ] Real-life gestures (owner, 2026-12-10), each researched in `sibelius/` score-interactions and drags,
-  `dorico/ui-flow`, MuseScore and Flat first, drawn, then built:
+      `dorico/ui-flow`, MuseScore and Flat first, drawn, then built:
   - [x] a slur's end dragged onto another note re-attaches it there (built earlier, spec item 5; listed in Shortcuts);
   - [x] a drag from one stem's tip to another's beams the notes between (v1085);
   - [x] a beamed note's stem tip dragged away from its beam breaks it there (v1086);
   - [x] a tie or slur drawn by dragging the chosen note's arc grip to a note (pending publish);
-  - [ ] a hairpin drawn by dragging out from under a note;
+  - [x] a hairpin drawn by dragging out from under a note (pending publish);
   - [x] a note dragged sideways moves it in time (pending publish);
   - [x] a stem dragged across its note flips it (pending publish);
   - [ ] an audit of every feature for its pen-and-paper gesture, each found one queued here.
 - [x] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
-  open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's words, v1084).
+      open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's words, v1084).
 - [ ] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
 - [ ] The top toolbar audited against Flat's `essentials` and `actions` groups, Dorico's and MuseScore's toolbars:
-  what is missing (voices, noteheads, quarter tones, lasso, the display mode) built.
+      what is missing (voices, noteheads, quarter tones, lasso, the display mode) built.
 - [ ] Export and Print: a Print dialog with range (all, pages, bars), staves, paper size and orientation, as
-  Dorico's Print mode and MuseScore's; Export the same choices.
+      Dorico's Print mode and MuseScore's; Export the same choices.
 - [ ] Pan per part in Audio › Volume ported (StereoPanner, `sound.pans`, a slider per staff).
 - [ ] Excuses in the spec built: 15ma and 15mb at the octave lines, 22ma and 22mb, Loco; Organ (a second braced
-  staff); `accidentals.json` and `line-styles.json` taken; the 128th note; Low-CPU playback.
+      staff); `accidentals.json` and `line-styles.json` taken; the 128th note; Low-CPU playback.
 - [ ] Remaining research candidates: shape notes, Live Tempo, parts.
