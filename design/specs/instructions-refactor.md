@@ -127,3 +127,10 @@ consolidate. what about updating to typescript 7 … how can you speed up the ar
 - The instructions: `RULES.md` never repeats `CLAUDE.md` (always loaded); the manual rebuild named nowhere; answered
   asks moved out of the plan (the hook's context 32 → 31 KB); `owner-way` read by section from its `RULES.md`
   pointers, not whole at every start (about 5k tokens a session).
+- Then: one task list (the loop plan); `now.mjs --area none` drops the area index while the item is not a screen
+  (the hook's context 32 → 18 KB); `scripts/publish-args.mjs` prints the publish call from the ledger; the three asset
+  generators named where their output is described; `code-review` and `domain-modeling` point at `design/specs/`;
+  `rules-check` flags any instruction that names `.scratch/` or `docs/`.
+- Left, the owner's word: removing the unused skills and plugins (their descriptions load every session); the
+  connectors' tools turned off at claude.ai (47k tokens of tool definitions); `CLAUDE.md`'s The places trimmed;
+  TypeScript 7 once typescript-eslint supports it. The other areas' specs split as the loop reaches each (step 8).

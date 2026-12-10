@@ -23,7 +23,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Area: `none`
 - Item: Instructions and tools refactor for speed (design/specs/instructions-refactor.md)
-- Reached: RULES never repeats CLAUDE.md; asks trimmed; owner-way by section; generators named; next: what loads every session
+- Reached: round four recorded (6be1dacb0); what is left is the owner's word or step 8
 
 ## The owner's asks, verbatim (open)
 
