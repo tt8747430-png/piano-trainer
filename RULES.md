@@ -99,7 +99,7 @@ pointer after it is the full text, read when the item in hand needs it. A rule l
   outside a screen (the hook then prints no area index).
 - A spec grown long: `python3 scripts/split-spec.py design/specs/<area>.md` (index, `<area>/rulings.md`,
   `<area>/history.md`; reports any line lost).
-- The canvas rebuilt and checked: `design/canvas/rebuild.sh` (about 6 s; build, kit names never shadowed, index,
+- The canvas rebuilt and checked: `design/canvas/rebuild.sh` (about 8 s; build, kit names never shadowed, index, inventory,
   no board reverted, every `.replace` patch still matching; stops on the first problem). Never the steps by hand.
 - Typecheck: `npx tsc --noEmit -p .`, incremental (about 5 s after the first run).
 
