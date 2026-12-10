@@ -21,6 +21,9 @@ Conf); Behind the Products: Linear.
 - **The page is themed before any script or stylesheet** (2026-12-10): `#theme-boot` reads the settings' version
   (77; `theme-boot.test.ts` holds it to `SETTINGS_VERSION`) and `#page-boot` paints the page's colour for that theme
   inline (`vite.config.ts`, `themeColorMeta`), so Dark never flashes light.
+- **Render first, sign in second** (2026-12-10): the backend's client (`lazyBackend`) and the content check wait for
+  the first screen to resolve plus 1 s (`main.tsx`), so neither takes the network from the first screen. Cold load
+  at 1.6 Mb/s, 150 ms, CPU ×4: 1.31 MB before the first heading, now 1.18 MB.
 - **Motion is quick and asymmetric:** a hover highlight appears at once and fades over 150 ms (`hover:duration-0`,
   `choice`); only `transform` and `opacity` move; popovers grow from their trigger.
 - **Every icon-only control names itself** in the kit's tooltip (`HoverTips`): 400 ms first, the next at once.

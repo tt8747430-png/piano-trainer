@@ -121,8 +121,12 @@ export const createContentUpdates = (
   remote: createSupabaseContentRemote(backend),
 })
 
-export const createBackend = (): Backend =>
-  lazyBackend(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY)
+export const createBackend = (after: Promise<void>): Backend =>
+  lazyBackend(
+    import.meta.env.VITE_SUPABASE_URL,
+    import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
+    after,
+  )
 
 export const createAuth = (backend: Backend): AuthGateway => createSupabaseAuth(backend)
 

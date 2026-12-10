@@ -62,7 +62,7 @@ describe('createBackend and createAuth', () => {
     vi.stubEnv('VITE_SUPABASE_PUBLISHABLE_KEY', 'placeholder')
     const fetch = vi.fn()
     vi.stubGlobal('fetch', fetch)
-    const auth = createAuth(createBackend())
+    const auth = createAuth(createBackend(Promise.resolve()))
     expect(await auth.current()).toBeNull()
     expect(fetch).not.toHaveBeenCalled()
   })
