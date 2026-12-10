@@ -75,6 +75,10 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   score editable under it.)
 - 2026-12-10: "and i dont like this addint chords palete, refactor it. i want to type direclty in the chord box and
   not in a separate box. i dont know but refactor it also."
+- 2026-12-10: "and i added to you all the palete of the dorico and also the structures and groupings and all the
+  windows and tabs and group them better like it does or make a more intuitive layout" · "i mean the images" (the
+  images did not reach the session; asked again; meanwhile `research/dorico/palettes`, `ui-flow` and the Dorico
+  screens in `reference-apps/dorico` are the source.)
 
 ## Queue
 
@@ -99,7 +103,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
       a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
       guides (snap to the other texts' edges and centres, equal gaps shown). Research PowerPoint, Keynote, Figma,
       MuseScore's and Dorico's text editing; look at the owner's photos in `piano-data` first.
-- [ ] (first) The palette regrouped: every section audited against MuseScore 4's palettes, Dorico's panels, Sibelius's
+- [ ] (first) The palette regrouped, as Dorico's panels, windows and tabs (the owner's Dorico images when they arrive): every section audited against MuseScore 4's palettes, Dorico's panels, Sibelius's
       ribbon, Flat's and editors not yet researched (Notion, Finale, StaffPad, Noteflight, Guitar Pro, LilyPond's
       Frescobaldi); groups named as musicians look for them; keys never hidden when nothing is chosen (greyed with
       their reason, in place); the Text section's names never cut and its glyphs never clipped; each choice and why
