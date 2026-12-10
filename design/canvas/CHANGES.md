@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · LYRICSTXT · Export gains Lyrics (.txt) after MIDI, as Sibelius's Export Lyrics · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 221d24b43 · LYRICSTXT · Export gains Lyrics (.txt) after MIDI, as Sibelius's Export Lyrics · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · d6b270e32 · UNROLL · Barlines and repeats gains Unroll repeats after Play on pass, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 409ecec53 · FIGBASS · Text gains Figured bass (⇧G) after Text, as MuseScore's figured bass · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 37111dcee · UNCOUNTED · Bars gains Not counted after New movement, as MuseScore's Exclude from measure count · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
