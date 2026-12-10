@@ -10,6 +10,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-10 · 6ddb237fc · DORLEFT · Dorico's left zone on the laptop: the Notes toolbox and the Notes panel with Bravura durations, accidentals and articulations; the top bar's note row gone; the rail's panel starts closed, the right zone on Clefs · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 9049d6277 · DORPROOF · Proofreading as Dorico's: Categories, Show ignored, the song's issues with Ignore, Mark proofreading complete · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · fa0082fa0 · DORPTALL · Every playing-technique family as Dorico's: Choral, Strings, Guitar, Harp Pedals with its pedal diagram, Wind, Brass, both percussions, Bravura glyphs; folded heads point left · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 5aa14cf52 · DORPT · Playing techniques as Dorico's: Common words flowing at their own width, Keyboard in its order, a + and edit at each family's foot · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
