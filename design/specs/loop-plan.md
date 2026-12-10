@@ -22,8 +22,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Area: `score-editor`
-- Item: [drags][canvas] The stem drag to another beam fixed, with a handle at the stem's tip
-- Reached: started: reproduce in the app
+- Item: [drags][notation] A beam join on an arranged piano part changes no beam
+- Reached: stem drag done (05a58b048); publishing; next: trace the join on Cum va fi's piano
 
 ## The owner's asks, verbatim (open)
 
@@ -66,8 +66,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-- [ ] [drags][canvas] (first) The stem drag to another beam fixed (it does not work), with a visible handle point at the stem's tip
-      to grab, as the owner drew.
 - [ ] [drags][notation] A beam join on an arranged piano part (Cum va fi, bass, groups at 1045 and 1073 at 1710×1700)
       enables Undo but no beam changes; find where the mark goes and make it reach the notes shown.
 - [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,

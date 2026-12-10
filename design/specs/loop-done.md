@@ -40,6 +40,8 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [drags][canvas] (first) The stem drag to another beam fixed (it does not work), with a visible handle point at the stem's tip
+      to grab, as the owner drew. Done 05a58b048: the ring at the chosen stem's tip; a blocked drop says why.
 - [x] [drags][notation][canvas][look] (first) Hairpins (crescendo, diminuendo) and slurs redrawn so they do not mislead: their look and their handles
       researched in MuseScore, Dorico, Sibelius and Flat, then built. Done 1672b6471 (canvas), f98a73e37 (app): one ring handle, HairpinGrip from a chosen dynamic.
 - [x] [canvas] The laptop boards built without `.replace` patches on the phone's output (`ED4L = ED4.replace(...)`,
