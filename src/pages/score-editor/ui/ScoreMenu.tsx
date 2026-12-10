@@ -12,6 +12,7 @@ import {
   type EditorAction,
   type EditorState,
 } from '@/features/score-editor'
+import { useSetSearch } from '@/shared/lib'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
   DropdownMenu,
@@ -24,6 +25,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
 } from '@/shared/ui/primitives/dropdown-menu'
+import type { EditSearch } from '../model/edit-search'
 import { fieldOf } from '../model/fields'
 import { toolCaps, type Tool } from '../model/shortcuts'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -63,6 +65,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const { t } = useTranslation('editor')
   const { store, actions, view, takes } = useScoreEditorContext()
   const [open, setOpen] = useState(false)
+  const setSearch = useSetSearch<EditSearch>()
   const [at, setAt] = useState<Point>({ x: 0, y: 0 })
   const [thing, setThing] = useState(false)
   const pointer = useRef('mouse')
@@ -256,6 +259,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               <DropdownMenuGroup>
                 {item(t('flip'), act({ type: 'flip' }), toolKeys('flip'))}
                 {item(t('hide'), act({ type: 'hide' }), toolKeys('hide'))}
+                {item(t('properties.label'), () => setSearch({ lower: 'properties' }))}
                 {sub(t('scoreMenu.position'), [
                   item(t('moveMark.up'), act({ type: 'nudge', by: 1 })),
                   item(t('moveMark.down'), act({ type: 'nudge', by: -1 })),
