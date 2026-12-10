@@ -1231,6 +1231,43 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### The panel as a window (built 2026-12-10)
+
+Owner, 2026-12-10: "the pallete should be also when poppe dbe able to be doccked to the right left bottom like a normal
+window on windows should behave or even maximize or proper close bottom. here examples also from jetbrains rider."
+JetBrains Rider's tool windows (the owner's screenshots: View Mode › Dock Pinned, Undock, Float, Window; Move to; Hide
+⇧Esc; a floating window's maximise and close) and Dorico's panels give the model.
+
+- **Five places, one panel:** Dock left (the default, beside the rail), Dock right (after the score, its grip between
+  them and dragged the other way), Dock at the bottom (360 high over the keys, the rail kept, its sections in columns
+  of 340 that scroll sideways), Float (moved by its head, resized by its left and bottom edges and their corner, 280
+  to 520 wide and 240 high at least) and Maximise (the whole work area beside the rail, its sections in columns of 340,
+  as Dorico's wide panels). A column never splits a section.
+- **The head:** Pop out (float ↔ dock left) as before; Maximise beside it while floating; then the View mode ⋮ menu: Dock
+  left, Dock right, Dock at the bottom, Float, Maximise, the current one checked, then after a hairline Hide, which folds
+  the panel as the rail's own button does; Fold last. The ⋮ is EllipsisVertical, apart from the app's ··· (More).
+- Why: Rider's View mode menu is the one place a tool window's place is chosen, the window's own buttons only for the
+  common two (float, maximise); a wide palette reads in columns, as Dorico's maximised panels, never as rows stretched
+  across 1,600 pixels.
+- App: `shared/ui/Rail.tsx` (`PanelMode`, `PanelWindow`, `RailPanelWindow`; the board's `asidePos` as `PANEL_PLACE`,
+  its wide bodies as `PANEL_BODY`), `ResizeGrip`'s `flip` for the right dock, `EditorRail.tsx` holding the mode, place
+  and height. Board: EditorLaptop, EditorDraftLaptop (States: The panel docked right, docked at the bottom, floating,
+  maximised, The panel's View mode menu).
+
+#### Tab walks the whole editor (built 2026-12-10)
+
+Owner, 2026-12-10: "there are still a lot of things you didnt account for the tab walking and all the palete actions"
+(screenshots: the ring cut round "Andante", a huge ring round the staff name "Piano", the Accompaniment fold's ring cut
+by the panel's scrollbar).
+
+- A printed text's ring is drawn round the text itself, 2 out and rounded 3, never round its 44 target (`ScoreTarget`'s
+  `ring`: the staff name, the tempo word, a section's heading); a line leaves 6 above its first row for it
+  (`SheetLine`'s `RING_ROOM`), so no scroller cuts it.
+- Every grid of keys whose corners are clipped opens while it holds the focus (`has-focus-visible:overflow-visible`):
+  the palette's key grids, the time signature tiles, `PickerGrid` and the key signature table.
+- Checked: `shots.mjs`, TABS=400, phone and laptop, the editor, Layout and Audio open: 0 rings cut (was 14). The ties'
+  SMALL stays by the ruling that keeps them curve-tight.
+
 #### Build a chord as Flat's Chord panel (built 2026-12-10)
 
 From the chord's autocomplete, "Build a chord…" puts Flat's Chord panel (`flat-score-editor` 045–061: Degree,

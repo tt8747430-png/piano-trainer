@@ -99,6 +99,13 @@ export const common = {
   foldPanel: 'Fold the panel',
   popOutPanel: 'Pop out the panel',
   dockPanel: 'Dock the panel',
+  viewMode: 'View mode',
+  dockLeft: 'Dock left',
+  dockRight: 'Dock right',
+  dockBottom: 'Dock at the bottom',
+  floatPanel: 'Float',
+  maximisePanel: 'Maximise',
+  hidePanel: 'Hide',
   done: 'Done',
   picker: {
     selectAll: 'Select all',

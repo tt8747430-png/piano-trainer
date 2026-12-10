@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · WINDOW · The panel as a window, as Rider's tool windows: Dock left, right, at the bottom, Float, Maximise and Hide from a View mode ⋮, Maximise beside Pop out while floating; wide places in columns (States: The panel docked right, at the bottom, floating, maximised, its View mode menu) · EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 9c805df61 · CHORDBUILD · Build a chord as Flat's Chord panel: Root, Quality and Bass tabs, quiet grids, Add (State: Build a chord) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 

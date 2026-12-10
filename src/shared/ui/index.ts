@@ -240,9 +240,11 @@ export {
   Rail,
   RailButton,
   RailPanel,
-  RailPanelFloat,
+  RailPanelWindow,
+  PANEL_MODES,
   RailPanelWidth,
-  type PanelFloat,
+  type PanelMode,
+  type PanelWindow,
 } from './Rail'
 export { MetronomeIcon } from './icons/MetronomeIcon'
 export { ResizeGrip } from './ResizeGrip'

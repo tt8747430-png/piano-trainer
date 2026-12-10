@@ -94,10 +94,10 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
       redrawn on the board, then built.
 - [x] (2026-12-10) Build a chord… restyled as Flat's Chord panel (`flat-score-editor` 045–061: Degree,
       Quality, Degree mod., Inversion tabs; the chord shown large; Add), never the grid of heavy chips.
-- [ ] (2026-12-10, first) Tab walks the whole editor: every palette key, every printed text's target (the tempo word,
+- [x] (2026-12-10, first) Tab walks the whole editor: every palette key, every printed text's target (the tempo word,
       the staff name), every panel fold reached with a ring that is never cut by a scroller or the panel's scrollbar,
       and tight to its thing (no huge ring round a staff name); `shots.mjs` TABS on the editor at both sizes.
-- [ ] (first) The popped-out palette as a window, as JetBrains Rider's tool windows: Dock left, Dock right, Dock
+- [x] (first) The popped-out palette as a window, as JetBrains Rider's tool windows: Dock left, Dock right, Dock
       bottom, Float, Maximise and Close in its head (and a View mode menu), moved and resized by its edges.
 - [ ] (first) The laptop editor's scrolling: one scroller only, the score and keys filling the window (no bare page
       under them, no second scrollbar).

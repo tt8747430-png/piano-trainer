@@ -1,4 +1,10 @@
-import { ChevronsLeft, PictureInPicture2, type LucideIcon } from 'lucide-react'
+import {
+  ChevronsLeft,
+  EllipsisVertical,
+  PictureInPicture2,
+  Square,
+  type LucideIcon,
+} from 'lucide-react'
 import {
   createContext,
   use,
@@ -10,6 +16,15 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, followPointer } from '@/shared/lib'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from './primitives/dropdown-menu'
 
 export function Rail({
   label,
@@ -101,14 +116,77 @@ export function RailButton({
 
 export const RailPanelWidth = createContext<number | null>(null)
 
-export interface PanelFloat {
-  readonly floating: boolean
+export const PANEL_MODES = ['left', 'right', 'bottom', 'float', 'max'] as const
+
+export type PanelMode = (typeof PANEL_MODES)[number]
+
+export interface PanelWindow {
+  readonly mode: PanelMode
   readonly at: { readonly right: number; readonly top: number }
-  onFloat(floating: boolean): void
+  readonly height: number
+  onMode(mode: PanelMode): void
+  onSize(size: { readonly width: number; readonly height: number }): void
   onMove(at: { readonly right: number; readonly top: number }): void
 }
 
-export const RailPanelFloat = createContext<PanelFloat | null>(null)
+export const RailPanelWindow = createContext<PanelWindow | null>(null)
+
+const MODE_LABEL = {
+  left: 'dockLeft',
+  right: 'dockRight',
+  bottom: 'dockBottom',
+  float: 'floatPanel',
+  max: 'maximisePanel',
+} as const
+
+const PANEL_PLACE = {
+  left: 'shadow-[inset_-1px_0_0_var(--color-border)]',
+  right: 'order-3 shadow-[inset_1px_0_0_var(--color-border)]',
+  bottom:
+    'absolute inset-x-0 bottom-0 left-19 z-30 h-90 bg-card shadow-[0_-1px_0_var(--color-border),var(--elevation-float)]',
+  max: 'absolute inset-y-0 right-0 left-19 z-30 bg-card',
+  float:
+    'fixed z-30 overflow-hidden rounded-card bg-card shadow-[0_0_0_1px_var(--color-border),var(--elevation-float)]',
+} as const
+
+const PANEL_BODY = {
+  left: 'flex flex-col gap-4 overflow-y-auto',
+  right: 'flex flex-col gap-4 overflow-y-auto',
+  float: 'flex flex-col gap-4 overflow-y-auto',
+  max: 'block columns-[340px] gap-x-8 overflow-y-auto [&>div]:contents [&_fieldset]:contents [&_section]:mb-4 [&_section]:break-inside-avoid',
+  bottom:
+    'block columns-[340px] gap-x-8 overflow-x-auto overflow-y-hidden [column-fill:auto] [&>div]:contents [&_fieldset]:contents [&_section]:mb-4 [&_section]:break-inside-avoid',
+} as const
+
+const HEAD_BUTTON =
+  'grid size-11 cursor-pointer place-items-center rounded-pill text-muted-foreground hover:bg-muted'
+
+function PanelModes({ win, onFold }: { win: PanelWindow; onFold(): void }) {
+  const { t } = useTranslation('common')
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger aria-label={t('viewMode')} title={t('viewMode')} className={HEAD_BUTTON}>
+        <EllipsisVertical aria-hidden className="size-5" strokeWidth={1.75} />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuRadioGroup
+          value={win.mode}
+          onValueChange={(next: PanelMode) => win.onMode(next)}
+        >
+          {PANEL_MODES.map((each) => (
+            <DropdownMenuRadioItem key={each} value={each} closeOnClick className="min-h-11">
+              {t(MODE_LABEL[each])}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem className="min-h-11" onClick={onFold}>
+          {t('hidePanel')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 const FLOAT_EDGE = 8
 
@@ -127,18 +205,20 @@ export function RailPanel({
 }) {
   const { t } = useTranslation('common')
   const width = use(RailPanelWidth)
-  const float = use(RailPanelFloat)
-  const floating = float?.floating === true
+  const win = use(RailPanelWindow)
+  const mode = win?.mode ?? 'left'
+  const floating = mode === 'float'
+  const side = mode === 'left' || mode === 'right'
   const drag = (event: PointerEvent<HTMLElement>) => {
-    if (!float || !floating || event.button !== 0) return
+    if (!win || !floating || event.button !== 0) return
     if ((event.target as Element).closest('button')) return
     event.preventDefault()
     const x = event.clientX
     const y = event.clientY
-    const from = float.at
+    const from = win.at
     followPointer(
       (moved) =>
-        float.onMove({
+        win.onMove({
           right: Math.max(
             FLOAT_EDGE,
             Math.min(window.innerWidth - 120, from.right - (moved.clientX - x)),
@@ -151,24 +231,43 @@ export function RailPanel({
       () => undefined,
     )
   }
+  const resize =
+    (sides: { readonly left: boolean; readonly bottom: boolean }) =>
+    (event: PointerEvent<HTMLElement>) => {
+      if (!win || event.button !== 0) return
+      event.preventDefault()
+      const panel = event.currentTarget.parentElement?.getBoundingClientRect()
+      if (!panel) return
+      const x = event.clientX
+      const y = event.clientY
+      followPointer(
+        (moved) =>
+          win.onSize({
+            width: sides.left ? panel.width - (moved.clientX - x) : panel.width,
+            height: sides.bottom ? panel.height + (moved.clientY - y) : panel.height,
+          }),
+        () => undefined,
+      )
+    }
   return (
     <section
       role="tabpanel"
       style={{
-        ...(width === null ? {} : { width }),
-        ...(floating && float
+        ...(width === null || !(side || floating) ? {} : { width }),
+        ...(floating && win
           ? {
-              right: float.at.right,
-              top: float.at.top,
-              maxHeight: `calc(100dvh - ${float.at.top + FLOAT_EDGE * 3}px)`,
+              right: win.at.right,
+              top: win.at.top,
+              height: win.height,
+              maxHeight: `calc(100dvh - ${win.at.top + FLOAT_EDGE * 3}px)`,
             }
           : {}),
       }}
+      data-mode={mode}
       className={cn(
-        'flex min-h-0 w-88 shrink-0 flex-col',
-        floating
-          ? 'fixed z-30 h-160 overflow-hidden rounded-card bg-card shadow-[0_0_0_1px_var(--color-border),var(--elevation-float)]'
-          : 'shadow-[inset_-1px_0_0_var(--color-border)]',
+        'flex min-h-0 shrink-0 flex-col',
+        side || floating ? 'w-88' : null,
+        PANEL_PLACE[mode],
       )}
     >
       <header
@@ -182,31 +281,62 @@ export function RailPanel({
         {back}
         <h2 className="flex-1 truncate font-sans text-lg/5 font-semibold">{title}</h2>
         {acts}
-        {float ? (
-          <button
-            type="button"
-            aria-pressed={floating}
-            aria-label={t(floating ? 'dockPanel' : 'popOutPanel')}
-            title={t(floating ? 'dockPanel' : 'popOutPanel')}
-            onClick={() => float.onFloat(!floating)}
-            className="grid size-11 cursor-pointer place-items-center rounded-pill text-muted-foreground hover:bg-muted"
-          >
-            <PictureInPicture2 aria-hidden className="size-5" strokeWidth={2} />
-          </button>
+        {win ? (
+          <>
+            <button
+              type="button"
+              aria-pressed={floating}
+              aria-label={t(floating ? 'dockPanel' : 'popOutPanel')}
+              title={t(floating ? 'dockPanel' : 'popOutPanel')}
+              onClick={() => win.onMode(floating ? 'left' : 'float')}
+              className={HEAD_BUTTON}
+            >
+              <PictureInPicture2 aria-hidden className="size-5" strokeWidth={2} />
+            </button>
+            {floating ? (
+              <button
+                type="button"
+                aria-label={t('maximisePanel')}
+                title={t('maximisePanel')}
+                onClick={() => win.onMode('max')}
+                className={HEAD_BUTTON}
+              >
+                <Square aria-hidden className="size-4.5" strokeWidth={1.75} />
+              </button>
+            ) : null}
+            <PanelModes win={win} onFold={onFold} />
+          </>
         ) : null}
         <button
           type="button"
           aria-label={t('foldPanel')}
           title={t('foldPanel')}
           onClick={onFold}
-          className="grid size-11 cursor-pointer place-items-center rounded-pill text-muted-foreground hover:bg-muted"
+          className={HEAD_BUTTON}
         >
           <ChevronsLeft aria-hidden className="size-5" strokeWidth={2} />
         </button>
       </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pt-3 pb-6">
-        {children}
-      </div>
+      <div className={cn('min-h-0 flex-1 px-4 pt-3 pb-6', PANEL_BODY[mode])}>{children}</div>
+      {floating ? (
+        <>
+          <span
+            aria-hidden
+            onPointerDown={resize({ left: true, bottom: false })}
+            className="absolute inset-y-0 left-0 w-2 cursor-ew-resize touch-none"
+          />
+          <span
+            aria-hidden
+            onPointerDown={resize({ left: false, bottom: true })}
+            className="absolute inset-x-0 bottom-0 h-2 cursor-ns-resize touch-none"
+          />
+          <span
+            aria-hidden
+            onPointerDown={resize({ left: true, bottom: true })}
+            className="absolute bottom-0 left-0 size-4 cursor-nesw-resize touch-none"
+          />
+        </>
+      ) : null}
     </section>
   )
 }

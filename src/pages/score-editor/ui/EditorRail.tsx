@@ -20,12 +20,14 @@ import { setScoreView } from '@/features/set-preference'
 import { RailActs } from '@/features/shortcuts-help'
 import { useSectionKeys } from './use-section-keys'
 import { keysSaid, modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { cn } from '@/shared/lib'
 import {
   Rail,
   RailButton,
   RailPanel,
-  RailPanelFloat,
-  type PanelFloat,
+  RailPanelWindow,
+  type PanelMode,
+  type PanelWindow,
   RailPanelWidth,
   ResizeGrip,
   type SearchedAct,
@@ -60,6 +62,8 @@ const PLACES: readonly {
 ]
 
 const FLOAT_AT = { right: 32, top: 152 }
+const FLOAT_HEIGHT = 640
+const FLOAT_LEAST = 240
 
 export function EditorRail({
   piece,
@@ -122,9 +126,21 @@ export function EditorRail({
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },
   ]
   const fold = () => onPanel('none')
-  const [floating, setFloating] = useState(false)
+  const [mode, setMode] = useState<PanelMode>('left')
   const [at, setAt] = useState(FLOAT_AT)
-  const float: PanelFloat = { floating, at, onFloat: setFloating, onMove: setAt }
+  const [height, setHeight] = useState(FLOAT_HEIGHT)
+  const win: PanelWindow = {
+    mode,
+    at,
+    height,
+    onMode: setMode,
+    onMove: setAt,
+    onSize: (size) => {
+      onWidth(Math.round(Math.max(PANEL_LEAST, Math.min(PANEL_MOST, size.width))))
+      setHeight(Math.round(Math.max(FLOAT_LEAST, size.height)))
+    },
+  }
+  const sided = mode === 'left' || mode === 'right'
   return (
     <>
       <Rail label={t('common:panels')} foot={<RailActs acts={acts} quickOnly />}>
@@ -138,7 +154,7 @@ export function EditorRail({
           />
         ))}
       </Rail>
-      <RailPanelFloat value={float}>
+      <RailPanelWindow value={win}>
         <RailPanelWidth value={width}>
           {panel === 'versions' && piece ? (
             <RailPanel title={t('rail.versions')} onFold={fold}>
@@ -162,16 +178,19 @@ export function EditorRail({
             </RailPanel>
           ) : null}
         </RailPanelWidth>
-      </RailPanelFloat>
-      {floating || panel === 'none' || (panel === 'versions' && !piece) ? null : (
-        <ResizeGrip
-          orientation="vertical"
-          label={t('editor:resize.panel')}
-          value={width}
-          min={PANEL_LEAST}
-          max={PANEL_MOST}
-          onChange={onWidth}
-        />
+      </RailPanelWindow>
+      {!sided || panel === 'none' || (panel === 'versions' && !piece) ? null : (
+        <div className={cn('flex', mode === 'right' && 'order-2')}>
+          <ResizeGrip
+            orientation="vertical"
+            label={t('editor:resize.panel')}
+            value={width}
+            min={PANEL_LEAST}
+            max={PANEL_MOST}
+            flip={mode === 'right'}
+            onChange={onWidth}
+          />
+        </div>
       )}
     </>
   )
