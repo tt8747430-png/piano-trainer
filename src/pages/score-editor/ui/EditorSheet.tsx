@@ -259,10 +259,10 @@ export function EditorSheet({
     [dispatch, draft],
   )
   const onBeam = useCallback(
-    (to: NoteLayer, from: Tick, last: Tick) => {
+    (to: NoteLayer, from: Tick, last: Tick | null) => {
       dispatch({ type: 'place', tick: from, layer: to, extend: false })
-      dispatch({ type: 'place', tick: last, layer: to, extend: true })
-      dispatch({ type: 'beam', beam: 'join' })
+      if (last !== null) dispatch({ type: 'place', tick: last, layer: to, extend: true })
+      dispatch({ type: 'beam', beam: last === null ? 'break' : 'join' })
     },
     [dispatch],
   )

@@ -755,6 +755,8 @@ export const editor = {
     drag: 'Drag',
     dragEnd: 'Drag its end',
     stemToStem: 'Stem to stem',
+    unbeam: 'Break a beam',
+    stemAway: 'Drag a stem away',
   },
   shortcuts: {
     group: 'Score editor',

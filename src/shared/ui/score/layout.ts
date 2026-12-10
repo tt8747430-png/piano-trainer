@@ -57,7 +57,7 @@ export interface Rest extends Extent {
 export interface Column extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
-  readonly tip?: { readonly x: number; readonly y: number }
+  readonly tip?: { readonly x: number; readonly y: number; readonly beamed: boolean }
 }
 
 export type SignKind = 'clef' | 'key' | 'time'

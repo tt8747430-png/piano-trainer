@@ -767,6 +767,8 @@ export const editor: LocaleResources['editor'] = {
     drag: 'Тянуть',
     dragEnd: 'Тянуть за конец',
     stemToStem: 'От штиля к штилю',
+    unbeam: 'Разорвать ребро',
+    stemAway: 'Отвести штиль',
   },
   shortcuts: {
     group: 'Редактор нот',

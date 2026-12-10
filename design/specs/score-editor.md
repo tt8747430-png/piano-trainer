@@ -424,7 +424,8 @@ The owner's ask for pen-and-paper gestures ("drag from the top of the leg of the
 notes to connect them like the 8th notes are connected"): every flagged or beamed note's stem tip is a 20 target (a
 honey dot on hover, a crosshair, titled "Drag to another stem to beam the notes"); a drag from it draws a honey pen
 line, and released within 16 of another stem tip on the same staff it chooses the notes between and beams them
-(`beam: 'join'`), one Undo; released elsewhere it does nothing. Stem tips come from Verovio's `g.stem` with a `g.flag`
+(`beam: 'join'`), one Undo; released more than 24 away from a beamed note's own tip and near no other stem, it takes that note out of its beam
+(`beam: 'break'`, Break a beam · Drag a stem away, v1086); released elsewhere it does nothing. Stem tips come from Verovio's `g.stem` with a `g.flag`
 or inside a `g.beam` (`Column.tip`, `StemTips`). Keyboard shortcuts › On the score lists it, with Move a mark (Drag),
 Attach it to another note (⇧ Drag) and Move a slur's end to a note (Drag its end). Canvas v1085.
 

@@ -8,8 +8,9 @@ import type { SheetLineBars } from '../model/line-music'
 
 const TIP = 20
 const CATCH = 16
+const AWAY = 24
 
-type Tipped = Column & { readonly tip: { readonly x: number; readonly y: number } }
+type Tipped = Column & { readonly tip: NonNullable<Column['tip']> }
 
 const tipped = (column: Column): column is Tipped => column.tip !== undefined
 
@@ -20,7 +21,7 @@ export function StemTips({
 }: {
   layout: ScoreLayout
   line: SheetLineBars
-  onBeam: (layer: NoteLayer, from: Tick, to: Tick) => void
+  onBeam: (layer: NoteLayer, from: Tick, to: Tick | null) => void
 }) {
   const { t } = useTranslation('editor')
   const beamNow = useLatestCallback(onBeam)
@@ -49,7 +50,11 @@ export function StemTips({
           .map((other) => ({ other, far: Math.hypot(other.tip.x - end.x, other.tip.y - end.y) }))
           .filter(({ far }) => far <= CATCH)
           .toSorted((a, b) => a.far - b.far)[0]?.other
-        if (!to) return
+        if (!to) {
+          const away = Math.hypot(end.x - from.tip.x, end.y - from.tip.y) > AWAY
+          if (away && from.tip.beamed) beamNow(staffLayer(from.staff), line.start + from.tick, null)
+          return
+        }
         const [first, last] = from.tick < to.tick ? [from, to] : [to, from]
         beamNow(staffLayer(from.staff), line.start + first.tick, line.start + last.tick)
       },

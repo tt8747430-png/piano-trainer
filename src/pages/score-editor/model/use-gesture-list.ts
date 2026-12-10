@@ -9,5 +9,6 @@ export function useGestureList(): void {
     { label: t('gestures.attachMark'), shown: [shift, t('gestures.drag')] },
     { label: t('gestures.slurEnd'), shown: [t('gestures.dragEnd')] },
     { label: t('gestures.beam'), shown: [t('gestures.stemToStem')] },
+    { label: t('gestures.unbeam'), shown: [t('gestures.stemAway')] },
   ])
 }

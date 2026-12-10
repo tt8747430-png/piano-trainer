@@ -57,16 +57,22 @@ export function headsOf(
       const group = groups.get(key) ?? null
       const stem = stemBox(group)
       const placed = stem && at(stem)
-      const beams =
-        group !== null &&
-        (group.querySelector('g.flag') !== null || group.closest('g.beam') !== null)
+      const beamed = group?.closest('g.beam') != null
+      const beams = beamed || group?.querySelector('g.flag') != null
+      group !== null && (group.querySelector('g.flag') !== null || group.closest('g.beam') !== null)
       const up = placed !== null && placed.top < head.top
       columns.set(key, {
         staff: head.staff,
         tick: head.tick,
         ...(union([head, placed]) ?? head),
         ...(placed && beams
-          ? { tip: { x: (placed.left + placed.right) / 2, y: up ? placed.top : placed.bottom } }
+          ? {
+              tip: {
+                x: (placed.left + placed.right) / 2,
+                y: up ? placed.top : placed.bottom,
+                beamed,
+              },
+            }
           : {}),
       })
     } else columns.set(key, { ...before, ...(union([before, head]) ?? before) })
