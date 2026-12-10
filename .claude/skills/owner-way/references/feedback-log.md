@@ -9,6 +9,9 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Build a chord as Flat's Chord panel (the loop, 2026-12-10, from the owner's "proper styles and layout"):** Root ·
+  Quality · Bass tabs, quiet grids, each choice advancing to the next tab, Add at the foot. Never rows of bordered
+  chips.
 - **The chord autocomplete (owner, 2026-12-10: "make proper refactor with proper styles and layout"; "i dont quite
   like the styles of the autocomplete and the text box"):** under the chord's own box, a list of chords with their
   notes, ↑ ↓ and Enter, "Build a chord…" at its foot, as Dorico's popover and Flat's quick entry. Never bordered chip

@@ -1231,6 +1231,17 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Build a chord as Flat's Chord panel (built 2026-12-10)
+
+From the chord's autocomplete, "Build a chord…" puts Flat's Chord panel (`flat-score-editor` 045–061: Degree,
+Quality, Degree Mod., Inversion tabs, Add) in the list's place, 288 wide: three tabs, Root · Quality · Bass, the
+chosen one in ink, 600, a 2 ink underline, the others soft; Root a grid of the seven letters and ♭ ♮ ♯; Quality the
+families as one line of quiet pills that scrolls sideways, then the chords on this root four to a row; Bass Root
+and each chord tone. Cells are 36 (44 on touch), the bold serif at 15, an 8% ink fill when chosen, no border.
+Choosing a root goes to Quality, a quality to Bass, as Flat's arrows; the chord updates in its box as it is built;
+Add at the foot, the one honey act. Why the old one failed: five rows of 40-tall bordered chips with no headings, the
+families wrapping beside the chords they hold.
+
 #### Layout live (built 2026-12-10)
 
 Owner, 2026-12-10: "why it says preview when i can edit all of this. remove the preview and make proper

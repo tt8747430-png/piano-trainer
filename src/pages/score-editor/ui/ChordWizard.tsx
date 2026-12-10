@@ -14,7 +14,7 @@ import {
 } from '@/shared/lib/music'
 import { bassesOf, WIZARD_ACCIDENTALS, wizardChord, type WizardChoice } from '../model/chord-wizard'
 
-function Chip({
+function Cell({
   pressed,
   label,
   onChoose,
@@ -33,24 +33,24 @@ function Chip({
       title={label}
       onPointerDown={(event) => event.preventDefault()}
       onClick={onChoose}
-      className="h-10 min-w-10 shrink-0 rounded-control border border-hairline bg-card px-2 font-display text-base font-semibold whitespace-nowrap text-card-foreground choice focus-visible:-outline-offset-3"
+      className="h-9 min-w-9 rounded-[0.625rem] px-1.5 font-display text-[0.9375rem] leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-150 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
     >
       {children}
     </button>
   )
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Grid({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div
-      role="group"
-      aria-label={label}
-      className="flex gap-1 overflow-x-auto overscroll-x-contain scrollbar-none"
-    >
+    <div role="group" aria-label={label} className="grid grid-cols-7 gap-0.5 px-0.5">
       {children}
     </div>
   )
 }
+
+const TABS = ['root', 'quality', 'bass'] as const
+
+type Tab = (typeof TABS)[number]
 
 const SIGNS = { [-1]: '♭', 0: '♮', 1: '♯' } as const
 
@@ -71,70 +71,128 @@ export function ChordWizard({
     onChord(wizardChord({ ...choice, inversion }))
   }
   const root = note(from.letter, from.accidental)
+  const [tab, setTab] = useState<Tab>('root')
+  const tabLabel = { root: t('chord.root'), quality: t('chord.quality'), bass: t('chord.bass') }
   return (
-    <div className="flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-1.5">
-      <Row label={t('chord.root')}>
-        {LETTERS.map((letter) => (
-          <Chip key={letter} pressed={from.letter === letter} onChoose={() => choose({ letter })}>
-            {letter}
-          </Chip>
-        ))}
-      </Row>
-      <Row label={t('chord.accidental')}>
-        {WIZARD_ACCIDENTALS.map((accidental) => (
-          <Chip
-            key={accidental}
-            pressed={from.accidental === accidental}
-            label={t(
-              `accidentals.${accidental === 1 ? 'sharp' : accidental === -1 ? 'flat' : 'natural'}`,
-            )}
-            onChoose={() => choose({ accidental })}
+    <div className="flex w-72 flex-col gap-1">
+      <div
+        role="tablist"
+        aria-label={t('chord.wizard')}
+        className="flex gap-1 px-1.5 shadow-[inset_0_-1px_0_var(--hairline)]"
+      >
+        {TABS.map((each) => (
+          <button
+            key={each}
+            type="button"
+            role="tab"
+            aria-selected={tab === each}
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={() => setTab(each)}
+            className="h-9 px-2.5 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-[inset_0_-2px_0_var(--foreground)] focus-visible:-outline-offset-3 pointer-coarse:h-11"
           >
-            {SIGNS[accidental]}
-          </Chip>
+            {tabLabel[each]}
+          </button>
         ))}
-      </Row>
-      <Row label={t('chord.kind')}>
-        {CHORD_FAMILIES.map((each) => (
-          <Chip key={each} pressed={family === each} onChoose={() => setFamily(each)}>
-            <span className="font-sans text-sm font-medium">{t(`music:family.${each}`)}</span>
-          </Chip>
-        ))}
-      </Row>
-      <Row label={t('chord.quality')}>
-        {qualitiesIn(family).map((quality) => (
-          <Chip
-            key={quality}
-            pressed={from.quality === quality}
-            label={t(`music:quality.${quality}`)}
-            onChoose={() => choose({ quality })}
+      </div>
+      <div role="tabpanel" aria-label={tabLabel[tab]} className="flex flex-col gap-0.5 pt-1">
+        {tab === 'root' ? (
+          <>
+            <Grid label={t('chord.root')}>
+              {LETTERS.map((letter) => (
+                <Cell
+                  key={letter}
+                  pressed={from.letter === letter}
+                  onChoose={() => {
+                    choose({ letter })
+                    setTab('quality')
+                  }}
+                >
+                  {letter}
+                </Cell>
+              ))}
+            </Grid>
+            <Grid label={t('chord.accidental')}>
+              {WIZARD_ACCIDENTALS.map((accidental) => (
+                <Cell
+                  key={accidental}
+                  pressed={from.accidental === accidental}
+                  label={t(
+                    `accidentals.${accidental === 1 ? 'sharp' : accidental === -1 ? 'flat' : 'natural'}`,
+                  )}
+                  onChoose={() => choose({ accidental })}
+                >
+                  {SIGNS[accidental]}
+                </Cell>
+              ))}
+            </Grid>
+          </>
+        ) : tab === 'quality' ? (
+          <>
+            <div
+              role="group"
+              aria-label={t('chord.kind')}
+              className="-my-1.5 flex gap-1 overflow-x-auto overscroll-x-contain px-0.5 py-1.5 scrollbar-none"
+            >
+              {CHORD_FAMILIES.map((each) => (
+                <button
+                  key={each}
+                  type="button"
+                  aria-pressed={family === each}
+                  onPointerDown={(event) => event.preventDefault()}
+                  onClick={() => setFamily(each)}
+                  className="h-7 shrink-0 rounded-pill px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:font-medium aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
+                >
+                  {t(`music:family.${each}`)}
+                </button>
+              ))}
+            </div>
+            <div
+              role="group"
+              aria-label={t('chord.quality')}
+              className="grid grid-cols-4 gap-0.5 px-0.5"
+            >
+              {qualitiesIn(family).map((quality) => (
+                <Cell
+                  key={quality}
+                  pressed={from.quality === quality}
+                  label={t(`music:quality.${quality}`)}
+                  onChoose={() => {
+                    choose({ quality })
+                    setTab('bass')
+                  }}
+                >
+                  {printedChord({ root, quality })}
+                </Cell>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div
+            role="group"
+            aria-label={t('chord.bass')}
+            className="grid grid-cols-4 gap-0.5 px-0.5"
           >
-            {printedChord({ root, quality })}
-          </Chip>
-        ))}
-      </Row>
-      <div className="flex items-end gap-1">
-        <div className="min-w-0 flex-1">
-          <Row label={t('chord.bass')}>
-            <Chip pressed={from.inversion === 0} onChoose={() => choose({ inversion: 0 })}>
+            <Cell pressed={from.inversion === 0} onChoose={() => choose({ inversion: 0 })}>
               <span className="font-sans text-sm font-medium">{t('chord.rootBass')}</span>
-            </Chip>
+            </Cell>
             {bassesOf(from).map((bass, at) => (
-              <Chip
+              <Cell
                 key={noteName(bass)}
                 pressed={from.inversion === at + 1}
                 onChoose={() => choose({ inversion: at + 1 })}
               >
                 /{printedNote(bass)}
-              </Chip>
+              </Cell>
             ))}
-          </Row>
-        </div>
+          </div>
+        )}
+      </div>
+      <div className="mt-1 flex justify-end border-t border-hairline px-0.5 pt-1">
         <button
           type="button"
           onPointerDown={(event) => event.preventDefault()}
           onClick={onAdd}
-          className="h-10 shrink-0 rounded-control bg-primary px-3 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-primary/90"
+          className="h-9 rounded-[0.625rem] bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:bg-primary/90 focus-visible:-outline-offset-3 pointer-coarse:h-11"
         >
           {t('chord.add')}
         </button>

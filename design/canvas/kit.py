@@ -468,7 +468,15 @@ def TEXTBOXES(geo):
              + f'<div aria-hidden="true" style="height: 1px; margin: 4px 10px; background: {LINE}"></div>'
              + f'<div role="option" style="height: 36px; padding: 0 10px; border-radius: 10px; display: flex; align-items: center; gap: 10px; font: 400 14px/1 Instrument Sans, system-ui; color: {SOFT}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3"></path></svg>Build a chord…</div>'
              + '</div></sc-if>')
-    return (typed + f'<sc-if value="{{{{chordBoxOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(frame(chosen[2], chosen))}</sc-if>'
+    cell = lambda t, on=False, w='36px': f'<span style="height: 36px; min-width: {w}; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: {"rgba(51,41,33,.08)" if on else "transparent"}; display: flex; align-items: center; justify-content: center; font: 700 15px/1 {SERIF}; color: {INK}">{t}</span>'
+    tab = lambda t, on=False: f'<span style="height: 36px; padding: 0 10px; display: flex; align-items: center; font: {"600" if on else "400"} 14px/1 Instrument Sans, system-ui; color: {INK if on else SOFT}; box-shadow: {"inset 0 -2px 0 " + INK if on else "none"}">{t}</span>'
+    build = (f'<sc-if value="{{{{chordBuildOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(frame(chosen[2], chosen, SHEET) + text(chosen[2], chosen))}'
+             f'<div aria-label="Build a chord" style="position: absolute; zoom: 0.72; left: calc({chosen[2] / W * 100:.3f}% - 9px); top: calc({(chosen[3] + 4) / H * 100:.3f}% + 6px); width: 288px; padding: 4px; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px rgba(51,41,33,.06), 0 8px 24px -8px rgba(51,41,33,.28); display: flex; flex-direction: column; gap: 4px">'
+             f'<div role="tablist" style="display: flex; gap: 4px; padding: 0 6px; box-shadow: inset 0 -1px 0 {LINE}">{tab("Root", True)}{tab("Quality")}{tab("Bass")}</div>'
+             f'<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 4px 2px 0">' + ''.join(cell(l, l == 'C') for l in 'CDEFGAB') + '</div>'
+             f'<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 0 2px">' + cell('♭') + cell('♮', True) + cell('♯') + '</div>'
+             f'<div style="display: flex; justify-content: flex-end; padding: 4px 2px 2px; border-top: 1px solid {LINE}"><span style="height: 36px; padding: 0 14px; border-radius: 10px; background: #EDC684; display: flex; align-items: center; font: 600 14px/1 Instrument Sans, system-ui; color: {INK}">Add</span></div></div></sc-if>')
+    return (build + typed + f'<sc-if value="{{{{chordBoxOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(frame(chosen[2], chosen))}</sc-if>'
             f'<sc-if value="{{{{chordDragOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(drag)}{tip}</sc-if>')
 def A4PAGE(credit='', sel=(3, 0), piano=True, pick=None, head=False):
     cw = PG_W - 2 * PG_M
