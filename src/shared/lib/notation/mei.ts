@@ -42,7 +42,7 @@ import {
   type SingleStaff,
   type StaffId,
 } from './types'
-import { respelledAccidentals } from './accidentals'
+import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
 import { barStartOf, beamedStems, beamPlan, type NotationStyle } from './beams'
 import { ticksOf } from './values'
 
@@ -237,7 +237,9 @@ const ACCID: Readonly<Record<Accidental, string>> = {
   2: 'x',
   3: 'ts',
 }
-const QUARTER_ACCID: Readonly<Record<Accidental, Readonly<Record<QuarterTone, string>>>> = {
+type QuarterSigns = Readonly<Record<Accidental, Readonly<Record<QuarterTone, string>>>>
+
+const STEIN_ACCID: QuarterSigns = {
   [-3]: { 1: 'tf', [-1]: 'tf' },
   [-2]: { 1: 'ffu', [-1]: 'ffd' },
   [-1]: { 1: 'fu', [-1]: '3qf' },
@@ -245,6 +247,16 @@ const QUARTER_ACCID: Readonly<Record<Accidental, Readonly<Record<QuarterTone, st
   1: { 1: '3qs', [-1]: 'sd' },
   2: { 1: 'xu', [-1]: 'xd' },
   3: { 1: 'ts', [-1]: 'ts' },
+}
+
+const QUARTER_ACCID: Readonly<Record<QuarterToneSigns, QuarterSigns>> = {
+  stein: STEIN_ACCID,
+  arrows: {
+    ...STEIN_ACCID,
+    [-1]: { 1: 'fu', [-1]: 'fd' },
+    0: { 1: 'nu', [-1]: 'nd' },
+    1: { 1: 'su', [-1]: 'sd' },
+  },
 }
 const ARTIC: Readonly<Partial<Record<Articulation, string>>> = {
   staccato: 'stacc',
@@ -722,7 +734,7 @@ class Writer {
         `pname="${written.spelled.letter.toLowerCase()}"`,
         `oct="${written.octave}"`,
         marks?.quarter
-          ? `accid="${QUARTER_ACCID[written.spelled.accidental][marks.quarter]}"`
+          ? `accid="${QUARTER_ACCID[this.options.style?.quarterTones ?? 'stein'][written.spelled.accidental][marks.quarter]}"`
           : written.accidental !== null && !written.courtesy
             ? `accid="${ACCID[written.accidental]}"`
             : written.spelled.accidental !== 0

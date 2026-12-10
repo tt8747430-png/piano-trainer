@@ -291,6 +291,8 @@ export const editor = {
     accidentalRuleChoices: { common: 'Common practice', every: 'Every note' },
     courtesy: 'Courtesy accidentals',
     courtesyChoices: { show: 'Show', hide: 'Hide' },
+    quarterTones: 'Quarter tones',
+    quarterToneChoices: { stein: 'Stein-Zimmermann', arrows: 'Arrows' },
     barsPerLine: 'Bars per system',
     auto: 'Auto',
     fewerBars: 'Fewer bars per system',

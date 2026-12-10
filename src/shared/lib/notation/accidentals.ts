@@ -39,6 +39,8 @@ export const ACCIDENTAL_RULES = ['common', 'every'] as const
 export type AccidentalRule = (typeof ACCIDENTAL_RULES)[number]
 export const COURTESY_RULES = ['show', 'hide'] as const
 export type CourtesyRule = (typeof COURTESY_RULES)[number]
+export const QUARTER_TONE_SIGNS = ['stein', 'arrows'] as const
+export type QuarterToneSigns = (typeof QUARTER_TONE_SIGNS)[number]
 
 interface Spelling {
   readonly accidentals: AccidentalRule

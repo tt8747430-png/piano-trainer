@@ -1,4 +1,4 @@
-import type { AccidentalRule, CourtesyRule } from './accidentals'
+import type { AccidentalRule, CourtesyRule, QuarterToneSigns } from './accidentals'
 import {
   beatsPerBar,
   groupTicks,
@@ -28,6 +28,7 @@ export interface NotationStyle {
   readonly tupletBracket: TupletBracket
   readonly accidentals: AccidentalRule
   readonly courtesy: CourtesyRule
+  readonly quarterTones: QuarterToneSigns
 }
 
 export const NOTATION_STYLE: NotationStyle = {
@@ -36,6 +37,7 @@ export const NOTATION_STYLE: NotationStyle = {
   tupletBracket: 'auto',
   accidentals: 'common',
   courtesy: 'show',
+  quarterTones: 'stein',
 }
 
 interface BeamPlan {

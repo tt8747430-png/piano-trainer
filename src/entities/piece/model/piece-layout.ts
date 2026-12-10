@@ -19,8 +19,10 @@ import {
   ACCIDENTAL_RULES,
   BEAM_GROUPINGS,
   COURTESY_RULES,
+  QUARTER_TONE_SIGNS,
   type AccidentalRule,
   type CourtesyRule,
+  type QuarterToneSigns,
   NOTATION_STYLE,
   STAFF_NAME_FORMS,
   STAFF_NAMING,
@@ -113,6 +115,7 @@ export interface PieceLayout {
   readonly tupletBracket?: TupletBracket
   readonly accidentals?: AccidentalRule
   readonly courtesy?: CourtesyRule
+  readonly quarterTones?: QuarterToneSigns
   readonly pageNumbers?: PageNumbers
   readonly chordPrint?: ChordPrint
   readonly hideEmpty?: HideEmpty
@@ -144,6 +147,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   tupletBracket: NOTATION_STYLE.tupletBracket,
   accidentals: NOTATION_STYLE.accidentals,
   courtesy: NOTATION_STYLE.courtesy,
+  quarterTones: NOTATION_STYLE.quarterTones,
   pageNumbers: 'fromSecond',
   chordPrint: CHORD_PRINT,
   hideEmpty: 'never',
@@ -194,6 +198,7 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   keep('tupletBracket', oneOf(TUPLET_BRACKETS, saved.tupletBracket))
   keep('accidentals', oneOf(ACCIDENTAL_RULES, saved.accidentals))
   keep('courtesy', oneOf(COURTESY_RULES, saved.courtesy))
+  keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
   keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
   if (isRecord(saved.chordPrint)) {
     const print = saved.chordPrint
@@ -258,6 +263,7 @@ export const staffScale = (layout: PieceLayout | undefined): number =>
   (layout?.staffSize ?? STAFF_MM.standard) / STAFF_MM.standard
 
 export const notationStyleOf = (layout: PieceLayout | undefined): NotationStyle => {
-  const { beams, tupletNumber, tupletBracket, accidentals, courtesy } = fullLayout(layout)
-  return { beams, tupletNumber, tupletBracket, accidentals, courtesy }
+  const { beams, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones } =
+    fullLayout(layout)
+  return { beams, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones }
 }

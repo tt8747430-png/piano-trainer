@@ -1,8 +1,10 @@
 export {
   ACCIDENTAL_RULES,
   COURTESY_RULES,
+  QUARTER_TONE_SIGNS,
   type AccidentalRule,
   type CourtesyRule,
+  type QuarterToneSigns,
   respelledAccidentals,
 } from './accidentals'
 export { withClef } from './clef'

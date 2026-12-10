@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · QTARROWS · Layout › Accidentals gains Quarter tones (Stein-Zimmermann · Arrows), Gould's arrow accidentals as Dorico's accidental systems · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · **pending**
 - 2026-12-10 · 517c6ed2b · PARTS · Export gains Parts (.pdf) after Printable PDF, each instrument's part on its own pages, as MuseScore's and Dorico's parts · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 

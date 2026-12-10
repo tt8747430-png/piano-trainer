@@ -292,6 +292,8 @@ export const editor: LocaleResources['editor'] = {
     accidentalRuleChoices: { common: 'Классическое', every: 'У каждой ноты' },
     courtesy: 'Напоминающие знаки',
     courtesyChoices: { show: 'Показывать', hide: 'Скрывать' },
+    quarterTones: 'Четвертитоны',
+    quarterToneChoices: { stein: 'Штейн — Циммерман', arrows: 'Стрелки' },
     lastLineChoices: {
       never: 'Никогда',
       pastHalf: 'Если заполнена больше чем наполовину',

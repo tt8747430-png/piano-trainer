@@ -226,6 +226,9 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Quarter tones as arrows (2026-12-10, owner: "such exuses are not correct"):** Layout › Accidentals gains
+  Quarter tones, Stein-Zimmermann or Arrows (Gould's), as Dorico's accidental systems.
+
 - **Parts (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Export gains Parts (.pdf)
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.

@@ -37,6 +37,7 @@ import {
   ACCIDENTAL_RULES,
   BEAM_GROUPINGS,
   COURTESY_RULES,
+  QUARTER_TONE_SIGNS,
   pageLabels,
   shortStaffName,
   singleStaff,
@@ -504,6 +505,16 @@ export function LayoutPanel() {
                 label: t(`layout.courtesyChoices.${each}`),
               }))}
               onChange={(courtesy) => set({ courtesy })}
+            />
+            <span>{t('layout.quarterTones')}</span>
+            <CheckedRows
+              label={t('layout.quarterTones')}
+              value={layout.quarterTones}
+              options={QUARTER_TONE_SIGNS.map((each) => ({
+                value: each,
+                label: t(`layout.quarterToneChoices.${each}`),
+              }))}
+              onChange={(quarterTones) => set({ quarterTones })}
             />
           </>,
         )}

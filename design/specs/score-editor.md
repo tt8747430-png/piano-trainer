@@ -1199,6 +1199,13 @@ Sibelius's, Dorico's and MuseScore's lines: three octaves, written 36 semitones 
 Technique text, read from MusicXML's words "loco". Board: Pitch on Editor, EditorDraft, EditorLaptop,
 EditorDraftLaptop, which also drew 15ma and 15mb for the first time.
 
+#### Quarter tones: Stein-Zimmermann or Arrows (built 2026-12-10)
+
+Layout › Accidentals ends in Quarter tones, Stein-Zimmermann (the default: the reversed flat, the one-stroke and
+three-stroke sharps) or Arrows (Gould's: a natural, sharp or flat with an arrow up or down), as Dorico's accidental
+systems for quarter tones (`accidentals.json`). The song's own, kept in its layout; Verovio draws both (MEI `nu`,
+`nd`, `su`, `sd`, `fu`, `fd`); the sound is unchanged. 17-ET and 53-ET Turkish stay in the plan.
+
 #### Parts (built 2026-12-10)
 
 Export lists Parts (.pdf) after Printable PDF, as MuseScore's part export and Dorico's part layouts
