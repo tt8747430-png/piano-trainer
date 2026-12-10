@@ -418,6 +418,16 @@ swing.
 
 ### Will build
 
+#### Beams drawn stem to stem (2026-12-10)
+
+The owner's ask for pen-and-paper gestures ("drag from the top of the leg of the note to another top of the leg of the
+notes to connect them like the 8th notes are connected"): every flagged or beamed note's stem tip is a 20 target (a
+honey dot on hover, a crosshair, titled "Drag to another stem to beam the notes"); a drag from it draws a honey pen
+line, and released within 16 of another stem tip on the same staff it chooses the notes between and beams them
+(`beam: 'join'`), one Undo; released elsewhere it does nothing. Stem tips come from Verovio's `g.stem` with a `g.flag`
+or inside a `g.beam` (`Column.tip`, `StemTips`). Keyboard shortcuts › On the score lists it, with Move a mark (Drag),
+Attach it to another note (⇧ Drag) and Move a slur's end to a note (Drag its end). Canvas v1085.
+
 #### A section's words, and its menu on release (2026-12-10)
 
 As MuseScore's and Dorico's free section text: the printed section name's menu (Intro to Ending, then Words…, then

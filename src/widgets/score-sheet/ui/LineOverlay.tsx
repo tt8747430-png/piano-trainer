@@ -50,6 +50,7 @@ import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
 import { AlongTargets } from './AlongTargets'
+import { StemTips } from './StemTips'
 import { LineLabels } from './LineLabels'
 import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
@@ -117,6 +118,7 @@ export function LineOverlay({
   onSectionMove,
   onLabelShift,
   onCopyTo,
+  onBeam,
   gap,
   field = null,
   fieldAnchor,
@@ -677,6 +679,7 @@ export function LineOverlay({
       {marks ? (
         <MarkTargets layout={layout} line={line} marks={marks} edit={edit} onField={onField} />
       ) : null}
+      {onBeam ? <StemTips layout={layout} line={line} onBeam={onBeam} /> : null}
       {layout.measures.map((measure, index) => {
         const placed = line.bars[index]
         const chosenBy = placed ? choice(placed.start, { x: measure.x, y: -row }) : {}

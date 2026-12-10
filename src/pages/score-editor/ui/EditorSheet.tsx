@@ -256,6 +256,14 @@ export function EditorSheet({
     },
     [dispatch, draft],
   )
+  const onBeam = useCallback(
+    (to: NoteLayer, from: Tick, last: Tick) => {
+      dispatch({ type: 'place', tick: from, layer: to, extend: false })
+      dispatch({ type: 'place', tick: last, layer: to, extend: true })
+      dispatch({ type: 'beam', beam: 'join' })
+    },
+    [dispatch],
+  )
   const onCopyTo = useCallback(
     (tick: Tick, to: NoteLayer) => dispatch({ type: 'copyTo', tick, layer: to }),
     [dispatch],
@@ -337,6 +345,7 @@ export function EditorSheet({
                     onSectionMove={onSectionMove}
                     onLabelShift={onLabelShift}
                     onCopyTo={onCopyTo}
+                    onBeam={onBeam}
                     field={view.field}
                     fieldAnchor={onAnchor}
                     onField={onField}

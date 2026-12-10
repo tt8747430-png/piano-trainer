@@ -1,0 +1,96 @@
+import { useState, type PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { staffLayer, type NoteLayer } from '@/features/score-editor'
+import { followPointer, useLatestCallback } from '@/shared/lib'
+import type { Tick } from '@/shared/lib/music'
+import type { Column, ScoreLayout } from '@/shared/ui/score'
+import type { SheetLineBars } from '../model/line-music'
+
+const TIP = 20
+const CATCH = 16
+
+type Tipped = Column & { readonly tip: { readonly x: number; readonly y: number } }
+
+const tipped = (column: Column): column is Tipped => column.tip !== undefined
+
+export function StemTips({
+  layout,
+  line,
+  onBeam,
+}: {
+  layout: ScoreLayout
+  line: SheetLineBars
+  onBeam: (layer: NoteLayer, from: Tick, to: Tick) => void
+}) {
+  const { t } = useTranslation('editor')
+  const beamNow = useLatestCallback(onBeam)
+  const [pen, setPen] = useState<{ from: Tipped; x: number; y: number } | null>(null)
+  const tips = (layout.columns ?? []).filter(tipped)
+  const grab = (from: Tipped) => (event: PointerEvent<HTMLSpanElement>) => {
+    if (event.button !== 0) return
+    event.stopPropagation()
+    event.preventDefault()
+    const box = event.currentTarget.getBoundingClientRect()
+    const laid = event.currentTarget.offsetWidth
+    const zoom = laid > 0 && box.width > 0 ? box.width / laid : 1
+    const x = event.clientX
+    const y = event.clientY
+    const at = (moved: globalThis.PointerEvent) => ({
+      x: from.tip.x + (moved.clientX - x) / zoom,
+      y: from.tip.y + (moved.clientY - y) / zoom,
+    })
+    followPointer(
+      (moved) => setPen({ from, ...at(moved) }),
+      (ended) => {
+        setPen(null)
+        const end = at(ended)
+        const to = tips
+          .filter((other) => other.staff === from.staff && other.tick !== from.tick)
+          .map((other) => ({ other, far: Math.hypot(other.tip.x - end.x, other.tip.y - end.y) }))
+          .filter(({ far }) => far <= CATCH)
+          .toSorted((a, b) => a.far - b.far)[0]?.other
+        if (!to) return
+        const [first, last] = from.tick < to.tick ? [from, to] : [to, from]
+        beamNow(staffLayer(from.staff), line.start + first.tick, line.start + last.tick)
+      },
+    )
+  }
+  return (
+    <>
+      {tips.map((column) => (
+        <span
+          key={`${column.staff}-${column.tick}`}
+          role="presentation"
+          title={t('stemTip')}
+          data-slot="stem-tip"
+          onPointerDown={grab(column)}
+          className="absolute z-40 cursor-crosshair touch-none rounded-full after:absolute after:inset-[7px] after:rounded-full after:bg-primary after:opacity-0 after:transition-opacity hover:after:opacity-100"
+          style={{
+            left: column.tip.x - TIP / 2,
+            top: column.tip.y - TIP / 2,
+            width: TIP,
+            height: TIP,
+          }}
+        />
+      ))}
+      {pen ? (
+        <svg
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-40 overflow-visible"
+          width="100%"
+          height="100%"
+        >
+          <line
+            x1={pen.from.tip.x}
+            y1={pen.from.tip.y}
+            x2={pen.x}
+            y2={pen.y}
+            className="stroke-primary"
+            strokeWidth={3}
+            strokeLinecap="round"
+          />
+        </svg>
+      ) : null}
+    </>
+  )
+}

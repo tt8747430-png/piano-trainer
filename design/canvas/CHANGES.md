@@ -8,13 +8,14 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · GESTURES · Keyboard shortcuts gains On the score: Move a mark (Drag), Attach it to another note (⇧ Drag), Move a slur’s end to a note (Drag its end), Beam notes together (Stem to stem), the owner's ask for pen-and-paper gestures · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
 
 
 ## Changes
+
+- 2026-12-10 · GESTURES · Keyboard shortcuts gains On the score: Move a mark (Drag), Attach it to another note (⇧ Drag), Move a slur’s end to a note (Drag its end), Beam notes together (Stem to stem), the owner's ask for pen-and-paper gestures · EditorLaptop, EditorDraftLaptop · v1085
 
 - 2026-12-10 · SECWORDS · the printed section name (Verse) opens its menu at it: Intro, Verse ✓, Chorus, Bridge, Interlude, Ending, then Words… (Merge with previous section on any later section), and Words… opens Section words (slowly · 2nd time · solo), the free text printed after the name, as MuseScore's and Dorico's free section text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1084
 

@@ -15,6 +15,7 @@ export const editor = {
   stop: 'Stop',
   editActs: 'Edit',
   undo: 'Undo',
+  stemTip: 'Drag to another stem to beam the notes',
   fullScreen: 'Full screen',
   exitFullScreen: 'Exit full screen',
   redo: 'Redo',

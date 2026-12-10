@@ -17,6 +17,7 @@ export const editor: LocaleResources['editor'] = {
   stop: 'Стоп',
   editActs: 'Правка',
   undo: 'Отменить',
+  stemTip: 'Протяните к другому штилю, чтобы объединить ноты ребром',
   fullScreen: 'Во весь экран',
   exitFullScreen: 'Выйти из полноэкранного режима',
   redo: 'Повторить',

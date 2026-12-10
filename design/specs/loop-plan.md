@@ -77,10 +77,9 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   then the layout's other questions (panel sides, widths, hide all panels, a full-screen score) asked of every editor.
 - [ ] Real-life gestures (owner, 2026-12-10), each researched in `sibelius/` score-interactions and drags,
   `dorico/ui-flow`, MuseScore and Flat first, drawn, then built:
-  - [ ] a slur's end dragged onto another note re-attaches it there (MuseScore's slur end handles, Sibelius's
-    slur drags);
-  - [ ] a drag from one stem's tip to another's beams the notes between (as a pen draws a beam); a drag along a
-    beam's end breaks it;
+  - [x] a slur's end dragged onto another note re-attaches it there (built earlier, spec item 5; listed in Shortcuts);
+  - [x] a drag from one stem's tip to another's beams the notes between (v1085);
+  - [ ] a beamed note's stem tip dragged away from its beam breaks it there;
   - [ ] a tie drawn by dragging from a notehead to the next same pitch; a hairpin by dragging out from a note;
   - [ ] a note dragged sideways moves it in time; a stem flicked up or down flips it;
   - [ ] an audit of every feature for its pen-and-paper gesture, each found one queued here.

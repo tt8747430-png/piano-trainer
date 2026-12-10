@@ -116,6 +116,7 @@ owner's, typos fixed.
   (write as common in 5/4). With no note chosen, Pitch, Articulations, Ornaments, Dynamics and the tempo marks keep
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
+- **Beams drawn stem to stem (owner's ask, real-life gestures, 2026-12-10):** a drag from a stem's tip to another stem's tip beams the notes between, as a pen would.
 - **A section's words (owner's ask, everything typed in place, 2026-12-10):** the section name's menu has Words… for the text after the name; the menu opens on release, so the name still drags.
 - **Typed popovers open on the value (owner's ask, everything editable in place, 2026-12-09):** tempo, key and time popovers hold the current value, selected; a double-click on a dynamic opens it.
 - **Full screen (owner's ask on the layout, 2026-12-09):** the laptop toolbar's Full screen after the zoom, ⇧⌘F, as Flat and Dorico; Exit full screen turns it back.
