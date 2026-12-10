@@ -82,8 +82,11 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - 2026-12-10: "i dont like this chords edit, make proper refactor with proper styles and layout, research for
   examples and refactor"
 
+- 2026-12-10: "how can you speed up the development and design" (answered in chat; the speed-ups the loop can take alone are queued below)
+
 ## Queue
 
+- [ ] (first) Speed: one reusable editor check script (`checks/editor.mjs`: modes, sizes, scroll and ring checks) instead of a scratch script per item; bug fixes with no look change go straight to the app, the canvas only for what changes the look.
 - [x] (2026-12-10) Chords typed in the chord's own box: a double click turns the printed chord into its
       text, typed in place in the score's face and size, the box growing with the text; no field card; the suggested
       chords and the wizard refactored into a quiet strip under it.
@@ -99,7 +102,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
       and tight to its thing (no huge ring round a staff name); `shots.mjs` TABS on the editor at both sizes.
 - [x] (first) The popped-out palette as a window, as JetBrains Rider's tool windows: Dock left, Dock right, Dock
       bottom, Float, Maximise and Close in its head (and a View mode menu), moved and resized by its edges.
-- [ ] (first) The laptop editor's scrolling: one scroller only, the score and keys filling the window (no bare page
+- [x] (first) The laptop editor's scrolling: one scroller only, the score and keys filling the window (no bare page
       under them, no second scrollbar).
 - [ ] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.

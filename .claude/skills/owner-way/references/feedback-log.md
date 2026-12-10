@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **One scroller (owner, 2026-12-10: "we have two scroll bars"):** the Player and the editor never scroll as a page;
+  only the score, the panel and the keys scroll inside themselves. Never a bare page under the keys.
 - **The panel as a window (owner, 2026-12-10: "docked to the right left bottom like a normal window … or even
   maximize or proper close", Rider's tool windows):** a View mode ⋮ in the panel's head docks it left, right or at the
   bottom, floats it (moved by its head, resized by its edges) or maximises it, and Hides it; wide places lay its

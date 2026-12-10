@@ -1231,6 +1231,13 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### One scroller on the Player and the editor (built 2026-12-10)
+
+Owner, 2026-12-10: "there are also problems with scrolling like you see here and we have two scroll bars" (the editor
+on a laptop, a second scrollbar beside a bare page under the score and keys). The full-screen layout's `main` scrolled
+under the band screens: the foot's reach under the home indicator (`SCORE_FOOT`) ran 8 past it everywhere and Audio 328. A screen with a band now clips its `main` (`FullScreenLayout`), so only the score, the panel and the keys scroll,
+each inside itself. Checked at 1710, 1024 and 402, the editor, Audio and the Player: no page scroll, no second bar.
+
 #### The panel as a window (built 2026-12-10)
 
 Owner, 2026-12-10: "the pallete should be also when poppe dbe able to be doccked to the right left bottom like a normal
