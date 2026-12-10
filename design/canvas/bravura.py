@@ -218,6 +218,15 @@ PTFAM = [
                             'pictBeaterHardXylophoneUp', 'pictBeaterWoodXylophoneUp', 'pictBeaterBrassMalletsUp', 'pictBeaterSuperballUp', 'pictBeaterBox', 'pictBeaterSoftYarnUp', 'pictBeaterMediumYarnUp', 'pictBeaterHardYarnUp', 'pictBeaterWireBrushesUp', 'pictBeaterFingernails', 'pictBeaterFinger',
                             'pictDeadNoteStem', 'pictBeaterTrianglePlain', 'pictSwishStem', 'pictBeaterTriangleUp', 'pictVibMotorOff', '½ Ped.', 'l.v.', 'motor off', 'motor on', 'Ped.', 'xylo']),
 ]
+DORNAME = {'vocalMouthClosed': 'Mouth closed', 'vocalMouthSlightlyOpen': 'Mouth slightly open', 'vocalMouthOpen': 'Mouth open', 'vocalMouthWideOpen': 'Mouth wide open', 'vocalMouthPursed': 'Mouth pursed',
+           'vocalNasalVoice': 'Nasal voice', 'vocalFingerClickStockhausen': 'Finger click', 'vocalTongueClickStockhausen': 'Tongue click', 'vocalTongueFingerClickStockhausen': 'Tongue and finger click',
+           'stringsBowOnBridge': 'Bow on bridge', 'stringsBowOnTailpiece': 'Bow on tailpiece', 'stringsHalfHarmonic': 'Half-harmonic', 'stringsHarmonic': 'Natural harmonic', 'pluckedLeftHandPizzicato': 'LH pizzicato',
+           'pluckedSnapPizzicatoAbove': 'Bartok/snap pizzicato', 'stringsJeteAbove': 'Jeté', 'stringsUpBow': 'Upbow', 'stringsOverpressureDownBow': 'Overpressure, downbow', 'stringsOverpressureUpBow': 'Overpressure, upbow',
+           'stringsOverpressureNoDirection': 'Overpressure', 'pluckedFingernailFlick': 'Nail pizzicato', 'windClosedHole': 'Closed hole', 'windOpenHole': 'Open hole', 'windRimOnly': 'Rim only', 'windMouthpiecePop': 'Mouthpiece pop',
+           'brassHarmonMuteClosed': 'Harmon mute, stem in', 'brassHarmonMuteStemOpen': 'Harmon mute, stem out', 'brassMuteClosed': 'Stopped', 'brassMuteOpen': 'Open', 'brassMuteHalfClosed': 'Half-muted',
+           'pictCenter1': 'Centre', 'pictRim1': 'Rim', 'pictRimShotOnStem': 'Rim shot', 'pictChokeCymbal': 'Choke', 'pictEdgeOfCymbal': 'Edge (cymbals)', 'pictDamp1': 'Damp', 'pictOpen': 'Open', 'pictHalfOpen1': 'Half-open',
+           'pictStickShot': 'Stick shot', 'pictDeadNoteStem': 'Dead stroke', 'pictSwishStem': 'Swish', 'pictVibMotorOff': 'Motor off', 'guitarOpenPedal': 'Open', 'guitarClosePedal': 'Closed', 'guitarHalfOpenPedal': 'Half-open',
+           'guitarLeftHandTapping': 'Left-hand tap', 'guitarRightHandTapping': 'Right hand tap'}
 PTOUT = []
 for fam, items in PTFAM:
     rows = []
@@ -225,7 +234,7 @@ for fam, items in PTFAM:
         if it in names:
             k = 'pt_' + it
             ICONS[k] = icon([(it, 0, 0)], box=16)
-            rows.append([k, '', names[it]['description']])
+            rows.append([k, '', DORNAME.get(it, names[it]['description'])])
         else:
             rows.append(['pw_' + ''.join(c for c in it.lower() if c.isalnum()) + '_' + fam[:2].lower(), it, it])
     PTOUT.append([fam, rows])
