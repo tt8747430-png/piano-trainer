@@ -1207,3 +1207,11 @@ written pushes on, as before) and its Global scope: a note, rest or paste pushes
 pedalling by its length, the bars growing at the end as needed. The status bar says "Insert, all staves mode"; it
 starts on Voice each session. Chord symbols move on with the music, each placed again in the bar it lands in.
 The rhythmic grid steps only the caret; a note written takes the chosen value (a regression from the grid, fixed).
+
+### Messa di voce, as Dorico's (built 2026-12-10)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md`, Hairpin directly (⌥⇧, in Dorico): one act writes a crescendo from the
+span's first note to its middle one and a diminuendo from there to its last, two hairpins meeting in the middle,
+as the existing hairpin marks (`cresc` on the first, `dim` on the middle, `end` on the last), so each half grows,
+moves and deletes as any hairpin. ⌥⇧< and the Dynamics panel's key after Diminuendo; pressed again over the same
+notes it takes both away. Needs three notes at least.

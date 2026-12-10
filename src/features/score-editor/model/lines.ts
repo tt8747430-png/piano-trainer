@@ -9,6 +9,7 @@ export const LINES = [
   'slur',
   'cresc',
   'dim',
+  'messa',
   '8va',
   '8vb',
   '15ma',
@@ -63,6 +64,11 @@ function drawn(notes: readonly DraftNote[], first: Tick, last: Tick, line: Line)
         at(first).some((n) => n.marks?.hairpin === line) &&
         at(last).some((n) => n.marks?.hairpin !== undefined)
       )
+    case 'messa':
+      return (
+        at(first).some((n) => n.marks?.hairpin === 'cresc') &&
+        notes.some((n) => n.startTick > first && n.startTick < last && n.marks?.hairpin === 'dim')
+      )
     case 'gliss':
       return at(first).some((n) => n.marks?.glissando)
     case 'bracket':
@@ -107,11 +113,27 @@ function lineMarks(
   } else if (isBracket(line)) {
     delete next.bracket
     if (on) next.bracket = line
-  } else {
+  } else if (isOctave(line)) {
     delete next.octave
     if (on) next.octave = line
   }
   return Object.keys(next).length > 0 ? next : undefined
+}
+
+function messaOver(draft: Draft, layer: NoteLayer, span: TickSpan, set?: boolean): Draft {
+  const onsets = [...new Set(notesOf(draft, layer).map((n) => n.startTick))].filter(
+    (at) => at >= span.from && at < span.to,
+  )
+  const first = onsets[0]
+  const last = onsets.at(-1)
+  const middle = onsets[Math.floor(onsets.length / 2)]
+  if (onsets.length < 3 || first === undefined || last === undefined || middle === undefined)
+    return draft
+  const already = drawn(notesOf(draft, layer), first, last, 'messa')
+  if (set === already) return draft
+  if (already) return lineOver(draft, layer, { from: first, to: last + 1 }, 'cresc', false)
+  const swelled = lineOver(draft, layer, { from: first, to: middle + 1 }, 'cresc', true)
+  return lineOver(swelled, layer, { from: middle, to: last + 1 }, 'dim', true)
 }
 
 export function lineOver(
@@ -121,6 +143,7 @@ export function lineOver(
   line: Line,
   set?: boolean,
 ): Draft {
+  if (line === 'messa') return messaOver(draft, layer, span, set)
   const notes = notesOf(draft, layer)
   const ends = reach(notes, span)
   if (!ends) return draft

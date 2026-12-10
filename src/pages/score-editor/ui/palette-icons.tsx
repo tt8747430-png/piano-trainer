@@ -117,6 +117,11 @@ const LINE_ICONS = {
       <path d="M21 7 L3 12 L21 17" strokeWidth="2" />
     </Icon>
   ),
+  messa: (
+    <Icon>
+      <path d="M11 7 L2 12 L11 17 M13 7 L22 12 L13 17" strokeWidth="2" />
+    </Icon>
+  ),
   dim: (
     <Icon>
       <path d="M3 7 L21 12 L3 17" strokeWidth="2" />

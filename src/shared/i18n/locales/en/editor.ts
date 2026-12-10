@@ -439,6 +439,7 @@ export const editor = {
   lines: {
     slur: 'Slur',
     cresc: 'Crescendo',
+    messa: 'Messa di voce',
     dim: 'Diminuendo',
     '8va': 'Ottava alta (8va)',
     '8vb': 'Ottava bassa (8vb)',

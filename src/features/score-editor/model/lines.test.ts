@@ -13,6 +13,17 @@ const draft = draftOf({ hands: { rh: 'C4/1 E4/1 G4/1 A4/1 | B4/2 C5/2', lh: 'r/4
 const BAR = { from: 0, to: 4 * B }
 
 describe('lineOver', () => {
+  it('draws a messa di voce, a crescendo to the middle note and a diminuendo on from it', () => {
+    const swelled = lineOver(draft, 'rh', BAR, 'messa')
+    expect(marksOf(swelled.hands.rh).slice(0, 4)).toEqual([
+      { hairpin: 'cresc' },
+      undefined,
+      { hairpin: 'dim' },
+      { hairpin: 'end' },
+    ])
+    expect(lineOver(swelled, 'rh', BAR, 'messa').hands.rh).toEqual(draft.hands.rh)
+  })
+
   it('draws a slur from the span’s first note to its last in one go', () => {
     const slurred = lineOver(draft, 'rh', BAR, 'slur')
     expect(marksOf(slurred.hands.rh)).toEqual([

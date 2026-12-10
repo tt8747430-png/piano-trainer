@@ -81,6 +81,13 @@ export const TOOL_SHORTCUTS = {
   },
   cresc: { code: 'Comma', cap: '<', shift: true, does: { type: 'line', line: 'cresc' } },
   dim: { code: 'Period', cap: '>', shift: true, does: { type: 'line', line: 'dim' } },
+  messa: {
+    code: 'Comma',
+    cap: '<',
+    shift: true,
+    alt: true,
+    does: { type: 'line', line: 'messa' },
+  },
   '8va': { code: 'Digit8', cap: '8', shift: true, mod: true, does: { type: 'line', line: '8va' } },
   '8vb': { code: 'Digit9', cap: '9', shift: true, mod: true, does: { type: 'line', line: '8vb' } },
   trill: {

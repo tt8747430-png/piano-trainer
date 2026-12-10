@@ -183,7 +183,7 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <KeyGrid>
           <DynamicKeys />
-          <LineKeys lines={['cresc', 'dim']} />
+          <LineKeys lines={['cresc', 'dim', 'messa']} />
         </KeyGrid>
       )
     case 'measures':
