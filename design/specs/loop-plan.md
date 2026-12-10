@@ -59,9 +59,29 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - 2026-12-10: "plus the drag this steam to another beam doesnt work and i dont like this crescendo or diminuendo how
   it is done because it is very misleading and also this slur i alos dont very like how it look it is also very
   misleading, i though of something like this point for the drag the steam. but you can improve and fix this"
+- 2026-12-10: "there are still a lot of things you didnt account for the tab walking and all the palete actions and
+  also the pallete should be also when poppe dbe able to be doccked to the right left bottom like a normal window on
+  windows should behave or even maximize or proper close bottom. here examples also from jetbrains rider. and there are
+  also problems with scrolling like you see here and we have two scroll bars. and i want proper text controls and edits
+  and not this strange things in the layout and properly grouped also and also other bugs from the layout tab."
+  (screenshots: a focus ring cut round the tempo word "Andante"; a huge rounded focus ring round the staff name
+  "Piano"; the Accompaniment fold's ring cut by the panel's scrollbar; JetBrains Rider's tool window menu: View Mode ›
+  Dock Pinned, Dock Unpinned, Undock, Float, Window; Move to; Resize; Hide ⇧Esc; its Dock button and a floating
+  window's minimise, maximise and close; Layout's "Space between staves 6 spaces" over a bare bar; the editor laptop
+  with the score and keys in the top third and a second scrollbar beside a bare page under them; Layout's Text styles
+  as radio rows and segmented pt choices.)
 
 ## Queue
 
+- [ ] (2026-12-10, first) Tab walks the whole editor: every palette key, every printed text's target (the tempo word,
+      the staff name), every panel fold reached with a ring that is never cut by a scroller or the panel's scrollbar,
+      and tight to its thing (no huge ring round a staff name); `shots.mjs` TABS on the editor at both sizes.
+- [ ] (first) The popped-out palette as a window, as JetBrains Rider's tool windows: Dock left, Dock right, Dock
+      bottom, Float, Maximise and Close in its head (and a View mode menu), moved and resized by its edges.
+- [ ] (first) The laptop editor's scrolling: one scroller only, the score and keys filling the window (no bare page
+      under them, no second scrollbar).
+- [ ] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
+      Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
 - [ ] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
       text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
       a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
