@@ -30,6 +30,23 @@ describe('the page canvas', () => {
     expect(fitted.x + content.width * fitted.zoom + fitted.x).toBeCloseTo(484)
   })
 
+  it('fits a line by its height alone when no column is given', () => {
+    const fitted = fitWidth(
+      { width: 6000, height: 300 },
+      undefined,
+      { width: 400, height: 332 },
+      {
+        line: 200,
+      },
+    )
+    expect(fitted.zoom).toBe(1.5)
+  })
+
+  it('fits a sheet wider than the screen from its start', () => {
+    const fitted = fitWidth({ width: 6000, height: 400 }, 794, { width: 1000, height: 800 })
+    expect(fitted.x).toBe(16)
+  })
+
   it('fits a page no larger than shows a whole line of it in the screen’s height', () => {
     const fitted = fitWidth(content, 794, { width: 804, height: 179 }, { line: 200 })
     expect(fitted.zoom).toBeCloseTo((179 - 32) / 200)

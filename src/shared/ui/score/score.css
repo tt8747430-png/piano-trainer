@@ -13,6 +13,11 @@
 [data-slot='score'] g.mNum {
   display: none;
 }
+[data-slot='score'][data-numbered] g.mNum {
+  display: inline;
+  color: var(--muted-foreground);
+  fill: currentColor;
+}
 [data-slot='score'] g.rest.hidden {
   visibility: hidden;
 }

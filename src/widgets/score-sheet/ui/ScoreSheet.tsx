@@ -1,11 +1,12 @@
 import type { SheetGestures } from '../model/gestures'
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fullLayout, staffScale, usePrintedNames, useStaffNames } from '@/entities/piece'
 import { barAt, barsOf, type Draft, type Layer } from '@/features/score-editor'
 import {
   PAGE,
   paginate,
+  PANORAMA_STAFF_SPACE,
   PHONE_UPRIGHT,
   PRINT_SCALE,
   useElementSize,
@@ -26,9 +27,8 @@ import {
 } from '@/shared/ui'
 import { lineLead, measureWidths, lineLabels, notate, type StaffId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
-import { labelRow, scoreHeight, useStaffLabels, versesOf } from '@/shared/ui/score'
+import { labelRow, scoreHeight, useStaffLabels } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
-import { lineFit, PANORAMA_SIZE } from '../model/line-fit'
 import { createLineSheets, untimed, type LineSheet } from '../model/line-sheets'
 import { lineMusic, oneLine } from '../model/line-music'
 import type { EditPrinted } from '../model/printed'
@@ -41,7 +41,6 @@ const NO_STAVES: readonly StaffId[] = []
 const LINE_GAP = 16
 const FULL_WIDTH = 760
 const LEAST_SCALE = 0.62
-const HEIGHT_CHANGE = 0.02
 
 type PageItem =
   | { readonly kind: 'title' }
@@ -84,16 +83,16 @@ export function ScoreSheet({
   hidden = NO_STAVES,
   view = 'page',
   title: heading,
-  room,
   covered,
+  onDesk = true,
   field = null,
   marks,
   ...gestures
 }: SheetGestures & {
   marks?: SheetMarks | undefined
   field?: SheetField | null
-  room?: number | undefined
   covered?: { readonly right?: number; readonly bottom?: number } | undefined
+  onDesk?: boolean
   draft: Draft
   caret: Tick | null
   playhead?: { readonly tick: Tick; readonly clock: () => Tick | null } | null
@@ -130,8 +129,6 @@ export function ScoreSheet({
     const kept = written.filter((staff) => !hiding.includes(staff))
     return kept.length > 0 ? kept : written
   }, [written, hiding])
-  const staves = drawn.length > 0 ? drawn.length : 2
-  const verses = whole ? versesOf(whole, drawn) : 0
   const printed = usePrintedNames(useStaffNames(draft.staves))
   const labels = useStaffLabels(drawn, printed, true)
   const naming = fullLayout(draft.layout).staffNames
@@ -139,26 +136,7 @@ export function ScoreSheet({
   const laterLabels = useMemo(() => lineLabels(labels, naming.later), [labels, naming.later])
   const layerName = useLayerName(draft.staves)
   const headings = useHeadings(draft)
-  const [acrossHeight, setAcrossHeight] = useState<number>()
-  const onAcross = useCallback(
-    (height: number) =>
-      setAcrossHeight((was) =>
-        was !== undefined && Math.abs(height - was) <= was * HEIGHT_CHANGE ? was : height,
-      ),
-    [],
-  )
   const gap = fullLayout(draft.layout).staffSpace
-  const fit =
-    across && room && room > 0
-      ? lineFit({
-          room,
-          staves,
-          chordNames,
-          verses,
-          natural: acrossHeight,
-          gap,
-        })
-      : PANORAMA_SIZE
   const paper = deskWidth - PHONE_PAGE_INSET
   const sized = phonePage
     ? Math.min(1, Math.max(LEAST_SCALE, paper / FULL_WIDTH)) * staffScale(draft.layout)
@@ -187,12 +165,7 @@ export function ScoreSheet({
   const barsInAll = barsOf(draft).length
   const playBar = playhead ? barAt(draft, playhead.tick).index : null
 
-  const line = (
-    sheet: LineSheet,
-    scale?: number,
-    print = false,
-    onEngraved?: (height: number) => void,
-  ) => {
+  const line = (sheet: LineSheet, scale?: number, print = false) => {
     const holdsCaret = caret !== null && sheet.line.bars.some((placed) => placed.index === caretBar)
     return (
       <SheetLine
@@ -220,12 +193,11 @@ export function ScoreSheet({
         }
         barsInAll={barsInAll}
         staves={drawn}
-        justify={!across}
-        gap={gap}
+        across={across}
+        gap={across ? gap * PANORAMA_STAFF_SPACE : gap}
         marks={marks}
         {...(scale === undefined ? {} : { scale })}
         print={print}
-        onEngraved={onEngraved}
       />
     )
   }
@@ -309,15 +281,38 @@ export function ScoreSheet({
     )
   }
 
+  if (!onDesk)
+    return (
+      <LayerNames value={layerName}>
+        <section aria-label={t('sheet.label')} className="flex w-max flex-col">
+          {sheets.map((sheet) => line(sheet, sized, true))}
+        </section>
+      </LayerNames>
+    )
+
   return (
     <LayerNames value={layerName}>
-      <section
-        aria-label={t('sheet.label')}
-        className="flex flex-col [--line-edge:0.75rem] md:[--line-edge:2rem]"
-      >
-        {heading('across')}
-        {sheets.map((sheet) => line(sheet, fit, false, onAcross))}
-      </section>
+      <PageCanvas covered={covered}>
+        <section aria-label={t('sheet.label')} className="p-6">
+          <SheetPage
+            number={1}
+            label={t('music:sheet.page', { n: 1, of: 1 })}
+            filled={false}
+            across
+            gap={LINE_GAP * sized}
+            blocks={[
+              {
+                key: 'across',
+                content: (
+                  <div className="flex flex-col" style={{ gap: LINE_GAP * sized }}>
+                    {sheets.map((sheet) => line(sheet, sized, true))}
+                  </div>
+                ),
+              },
+            ]}
+          />
+        </section>
+      </PageCanvas>
     </LayerNames>
   )
 }

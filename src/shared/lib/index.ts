@@ -143,6 +143,7 @@ export {
   PAGE,
   PAGE_STRETCH,
   paginate,
+  PANORAMA_STAFF_SPACE,
   PRINT_SCALE,
   SHEET_VIEWS,
   type SheetLayout,

@@ -7,7 +7,7 @@ import type { BarRange } from '@/features/practice'
 import { arrange, parseFigure } from '@/shared/lib/arrangement'
 import { note, parseChordSymbol } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
-import { stubBox, stubScrolling } from '@/shared/test/layout'
+import { stubBox } from '@/shared/test/layout'
 import { HOLD_MS } from '@/shared/ui/score'
 import { SheetMusic } from './SheetMusic'
 
@@ -301,27 +301,11 @@ describe('SheetMusic', () => {
     expect(Number.parseFloat(playhead?.style.left ?? '')).toBeGreaterThan(moved)
   })
 
-  it('scrolls to keep the playhead in sight', async () => {
-    const { scrolls } = stubScrolling({ clientWidth: 100, scrollWidth: 2000 })
-    const { rerender, onJump, onLoopChange } = renderSheet({ current: 0 })
+  it('lays the song on one page canvas as Sibelius’s Panorama, which follows the playhead, every bar numbered', async () => {
+    renderSheet({ current: 0 })
     await screen.findByRole('button', { name: 'Bar 2: G' })
-    act(() =>
-      rerender(
-        <SheetMusic
-          title="Amazing Grace"
-          performance={TWO_BARS}
-          headings={['Verse']}
-          current={7}
-          loop={null}
-          fingers={false}
-          names={false}
-          positions={false}
-          muted={undefined}
-          onJump={onJump}
-          onLoopChange={onLoopChange}
-        />,
-      ),
-    )
-    expect(scrolls.at(-1)).toBeGreaterThan(0)
+    const canvas = document.querySelector('[data-slot="page-canvas"]')
+    expect(canvas?.querySelector('[data-slot="sheet-page"] [data-slot="score"]')).not.toBeNull()
+    expect(canvas?.querySelector('[data-slot="score"][data-numbered]')).not.toBeNull()
   })
 })

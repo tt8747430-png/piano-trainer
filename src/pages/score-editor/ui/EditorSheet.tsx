@@ -95,12 +95,10 @@ const writtenRanges = (ranges: NoteRanges, shifts: readonly number[]): NoteRange
       }
 
 export function EditorSheet({
-  room,
   onAnchor,
   covered,
 }: {
   covered?: { readonly right?: number; readonly bottom?: number } | undefined
-  room?: number | undefined
   onAnchor: (anchor: HTMLDivElement | null) => void
 }) {
   useGestureList()
@@ -437,7 +435,6 @@ export function EditorSheet({
                     view={view.layout}
                     hidden={view.hidden}
                     title={titleAt}
-                    room={room}
                     covered={covered}
                     onWrite={onWrite}
                     onDrag={onDrag}

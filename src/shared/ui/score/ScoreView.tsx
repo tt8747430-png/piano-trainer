@@ -37,8 +37,10 @@ export function ScoreView({
   fill,
   gap,
   bars,
+  numbered = false,
   children,
 }: {
+  numbered?: boolean
   gap?: number | undefined
   bars?: SkeletonBars | undefined
   score: Score
@@ -103,6 +105,7 @@ export function ScoreView({
         labels: shownLabels,
         fill,
         gap,
+        numbered,
         text: textStyle,
         style: {
           beams,
@@ -136,6 +139,7 @@ export function ScoreView({
     shownLabels,
     fill,
     gap,
+    numbered,
     textStyle,
     beams,
     beamRests,
@@ -219,6 +223,7 @@ export function ScoreView({
         ref={host}
         data-slot="score"
         data-muted={muted}
+        data-numbered={numbered || undefined}
         aria-hidden
         style={text}
         className="pointer-events-none relative z-10"

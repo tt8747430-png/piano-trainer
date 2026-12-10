@@ -7,7 +7,6 @@ const shownAsPrinted: EditPrinted = (_printed, trigger) => trigger
 const NO_TITLE = () => null
 const NOTHING = () => undefined
 const NO_TICKS = () => [] as const
-const PREVIEW_ROOM = 150
 
 export function PreviewLine({ draft }: { draft: Draft }) {
   const { t } = useTranslation('editor')
@@ -33,7 +32,7 @@ export function PreviewLine({ draft }: { draft: Draft }) {
             lyrics={shown.lyrics}
             edit={shownAsPrinted}
             view="panorama"
-            room={PREVIEW_ROOM}
+            onDesk={false}
             title={NO_TITLE}
           />
         </div>

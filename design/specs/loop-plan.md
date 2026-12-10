@@ -23,11 +23,18 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [score-editor] review pass on the phone (402) and laptop
-- Reached: app editor at ipad, tablet, phone-side: strip moved over Accompaniment
+- Item: [score] Panorama in the same canvas and page
+- Reached: reading how Panorama is drawn today
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "wouldnt it be better to make our own engraver like the sibelius does to have more customisation ?"
+- 2026-12-10: "what does flat use?" (the libraries that draw and drive its score)
+- 2026-12-10: "what libraries does sibelius use or dorico use to draw the score and make it so interactive"
+- 2026-12-10: "check the research i did and check proper documetnation" (on Panorama as Sibelius does it)
+- 2026-12-10: "do the panorama view like the sibelius does"
+- 2026-12-10: "the panorama should be in the same canvas and the page but in just panorama layout, and not like now it
+  is done"
 - 2026-12-10: "this is not a reason to exclude features" (on my dropping a duration dropped on a note and an
   accidental dragged off because none of the four editors has them)
 - 2026-12-10: "but i also mean the thing where they talk about the almost no loading time and very quick
@@ -88,6 +95,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
+- [ ] [tests] Bring the stale tests level: 16 in `ScoreEditorPage.test.tsx` (the phone's edit row now has Lasso and
+      Select, and more), 3 staff-name tests in `ScoreSheet.test.tsx`, `remembered-views` "opens a page Practice explores";
+      each fails on 0fa004d too, from earlier loop items run without tests.
 - [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the

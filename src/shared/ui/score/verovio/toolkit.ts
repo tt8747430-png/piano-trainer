@@ -75,6 +75,7 @@ export interface EngraveOptions {
   readonly gap?: number | undefined
   readonly words?: number | undefined
   readonly page?: PageSetup | undefined
+  readonly numbered?: boolean | undefined
 }
 
 const SCALE_PER_ONE = 1000 / 18
@@ -88,6 +89,7 @@ function verovioOptions({
   braced = true,
   gap = GAP_SPACES,
   words = 1,
+  numbered = false,
 }: EngraveOptions): Record<string, unknown> {
   const verovioScale = Math.max(1, Math.round(scale * SCALE_PER_ONE))
   const units = (css: number) => (css * 100) / verovioScale
@@ -107,7 +109,7 @@ function verovioOptions({
     footer: 'none',
     svgViewBox: true,
     svgRemoveXlink: true,
-    mnumInterval: 0,
+    mnumInterval: numbered ? 1 : 0,
     font: 'Bravura',
     unit: 9,
     spacingStaff: Math.round(gap * 2),

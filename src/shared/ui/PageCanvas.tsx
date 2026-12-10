@@ -44,7 +44,7 @@ export function PageCanvas({
   covered,
   children,
 }: {
-  column: number
+  column?: number | undefined
   covered?: { readonly right?: number; readonly bottom?: number } | undefined
   children: ReactNode
 }) {
@@ -69,6 +69,7 @@ export function PageCanvas({
     const element = content.current
     if (element) {
       element.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.zoom})`
+      element.style.setProperty('--canvas-left', String(-next.x / next.zoom))
       element.style.willChange = 'transform'
       window.clearTimeout(settle.current)
       settle.current = window.setTimeout(() => {

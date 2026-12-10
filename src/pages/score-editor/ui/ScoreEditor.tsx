@@ -6,7 +6,6 @@ import { useRepertoire, type Piece } from '@/entities/piece'
 import { setPaletteFolded } from '@/features/set-preference'
 import {
   cn,
-  LANDSCAPE_PHONE,
   LAPTOP,
   useElementSize,
   useKeyboardHeight,
@@ -108,7 +107,6 @@ function EditorScreen({
     replay: editor.actions.replay,
   })
   useAnswerRecord()
-  const onSide = useMediaQuery(LANDSCAPE_PHONE)
   const laptop = useMediaQuery(LAPTOP)
   const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
@@ -129,7 +127,6 @@ function EditorScreen({
   useFingerTaps(sheet, (fingers) => {
     if (idle) editor.actions.dispatch({ type: fingers === 2 ? 'undo' : 'redo' })
   })
-  const { height } = useElementSize(sheet)
   const { height: floated } = useElementSize(foot)
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
   const [docked, setDocked] = useState<HTMLDivElement | null>(null)
@@ -177,7 +174,7 @@ function EditorScreen({
           style={{ scrollPaddingBottom: below + GAP }}
           className="h-full min-h-0 overflow-y-auto overscroll-contain"
         >
-          <EditorSheet room={onSide ? height : undefined} onAnchor={setAnchor} />
+          <EditorSheet onAnchor={setAnchor} />
           <div aria-hidden style={{ height: below + GAP }} />
         </div>
         <LassoLayer />

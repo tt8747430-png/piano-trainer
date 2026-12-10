@@ -33,6 +33,7 @@ export interface DrawOptions {
   readonly gap?: number | undefined
   readonly text?: TextStyle | undefined
   readonly style?: NotationStyle | undefined
+  readonly numbered?: boolean | undefined
 }
 
 const SHRINK = 0.97
@@ -65,11 +66,13 @@ export async function drawScore(
       braced: options.staves.length > 1,
       gap: options.gap,
       words: options.text && textScale(options.text, 'words'),
+      numbered: options.numbered,
     })
     const sheet = host.ownerDocument.createElement('div')
     sheet.innerHTML = svg
     const element = sheet.querySelector('svg')
     if (!element) throw new Error('Verovio drew no score')
+    if (options.numbered && score.pickup) element.querySelector('[id="m-0"] g.mNum')?.remove()
     if (options.text) sizeMusicText(element, options.text)
     if (options.style?.beamRests === 'stemlets') drawStemlets(element)
     drawJazzMarks(element, score)

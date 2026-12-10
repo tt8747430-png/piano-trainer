@@ -84,9 +84,12 @@ describe('ScoreSheet', () => {
     expect(edited).toHaveBeenLastCalledWith({ kind: 'section', section: 0 })
   })
 
-  it.each(['page', 'panorama'] as const)(
-    'prints the title it is given at the sheet’s head, %s (ADR 0114)',
-    async (view) => {
+  it.each([
+    ['page', 1],
+    ['panorama', 0],
+  ] as const)(
+    'prints the title it is given at the sheet’s head on a page, none in panorama, as Sibelius: %s',
+    async (view, titles) => {
       render(
         <ScoreSheet
           draft={draft}
@@ -106,7 +109,9 @@ describe('ScoreSheet', () => {
       )
       await screen.findAllByRole('button', { name: /^Bar 1/ })
       const sheet = screen.getByRole('region', { name: 'Score' })
-      expect(within(sheet).getByRole('heading', { level: 1, name: 'Morning' })).toBeInTheDocument()
+      expect(within(sheet).queryAllByRole('heading', { level: 1, name: 'Morning' })).toHaveLength(
+        titles,
+      )
     },
   )
 
@@ -236,10 +241,10 @@ describe('ScoreSheet', () => {
       />,
     )
     const chorus = await screen.findByRole('button', { name: 'Bar 2: E' })
-    fireEvent.doubleClick(chorus, { clientY: 59, detail: 2 })
+    fireEvent.doubleClick(chorus, { clientY: 69, detail: 2 })
     expect(onWrite).toHaveBeenCalledWith(4 * B, 'rh', 78)
     fireEvent.doubleClick(screen.getByRole('button', { name: 'Bar 1: C' }), {
-      clientY: 59,
+      clientY: 69,
       detail: 2,
     })
     expect(onWrite).toHaveBeenLastCalledWith(0, 'rh', 77)

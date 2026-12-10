@@ -77,7 +77,7 @@ The reasoning and history behind the rulings in [`../score-editor.md`](../score-
     title centred, Words at the left margin and Music at the right over the first system, the tempo mark over the
     first bar, Public domain at the foot, no number on page 1; systems justified to the measure, five bars on the
     first (the pickup with four), four after. Panorama (the phone's first) runs the song as one system with its
-    natural spacing, scrolled sideways, as Dorico's galley. The continuous vertical view is gone; the menu's
+    natural spacing, scrolled sideways, as Dorico's galley. Replaced 2026-12-10 by Panorama as Sibelius draws it (below). The continuous vertical view is gone; the menu's
     "Score view" row went with it (the toolbar holds the view).
   - **Note spacing everywhere the kit engraves** (`calm_parts.score_grand`): each onset's space is 3½ spaces × √(time
     to the next onset in quarters), at least 1½ spaces, widened where its syllable needs room; a justified system
@@ -243,3 +243,28 @@ credits, words }`, that font given to every part, so no saved choice is lost. Th
 the tempo mark (`LabelRow`) and the editor's chord grips (`LineOverlay`) follow them; the engraved page scales
 `g.harm`, `g.tempo` and `g.dir` text by their part (`sizeMusicText`, `verovio/draw.ts`) and Verovio's lyrics by Words.
 The engraving imports `shared/lib/text-style` directly: the index pulls React into the engraving worker.
+
+### Panorama as Sibelius draws it (2026-12-10)
+
+- **Panorama on the same desk and the same paper as Page, as Sibelius draws it** (owner, 2026-12-10: "the panorama
+  should be in the same canvas and the page but in just panorama layout, and not like now it is done"; "do the
+  panorama view like the sibelius does"; "check the research i did and check proper documetnation").
+  - Sources: Sibelius Reference 2018.6, 11.1 Document view, pp.794–796 ("a single system of music, laid out on an
+    infinitely-wide piece of paper"; "you cannot see or input page-aligned text (such as Title …) in Panorama";
+    "Switches on View › Invisibles › Bar Numbers"; "a fixed justification factor"; "Try the Fit page height zoom
+    level … you can see all of the staves on the screen at once"; "as you drag the start of the music off the
+    left-hand side of the screen, you will see a useful reminder of the current clef and key signature on each
+    staff, drawn in light blue"); Sibelius Tutorials 2018.6 p.9 ("the blue magic margin, which always displays the
+    clef, key signature and instrument name for each staff, superimposed over the left-hand margin"); the owner's
+    research `piano-data/research/sibelius/score-editing/LAYOUT_ON_SCORE.md` (Document View row) and
+    `ui-flow/APP_FLOW.md` (staff spacing ×1.3, `PanoramicViewOptions`).
+  - Built: Panorama is one white sheet on the page canvas (`PageCanvas`, its zoom, pan and fit), as long as the
+    song, its margins the page's; the line is not justified and its staves sit 1.3× further apart; every bar is
+    numbered (Verovio's `mnumInterval` 1; a pickup bar unnumbered); no title, credits, end text or foot; the canvas
+    fits the line's height, not a page's width, and a sheet wider than the screen fits from its start.
+  - The magic margin (`MagicMargin`): once the start scrolls off, each line pins a light-blue copy of its own start
+    (staff names, brace, clefs and key signature, cut before the time signature) at the canvas's left edge, over the
+    music, fading in over 24 px; the canvas publishes its left edge as `--canvas-left`.
+  - Printing still prints Page. The transpose preview keeps a bare line in its own scroller (`onDesk={false}`).
+  - The Player's Practice mode draws the same Panorama (`SheetMusic`): one sheet on the page canvas, every bar numbered,
+    the magic margin (one `MagicMargin` in the kit), the screen-height fitting it had gone.

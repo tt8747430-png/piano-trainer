@@ -1,14 +1,18 @@
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { BarRange } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
-import { useElementSize, useLatestCallback, type SheetLayout } from '@/shared/lib'
+import {
+  PANORAMA_STAFF_SPACE,
+  PRINT_SCALE,
+  useLatestCallback,
+  type SheetLayout,
+} from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { noteIds, type ScoreAnnotation, type StaffId } from '@/shared/lib/notation'
-import type { PieceLayout, ScoreHeader } from '@/entities/piece'
-import { SheetTitle, type VerdictMark } from '@/shared/ui'
-import { labelRow, ScoreView, scoreHeight, type Picked, type ScoreLayout } from '@/shared/ui/score'
-import { engravedHeight, FINGERS, fitScale, widestBar } from '../model/fit-scale'
+import { fullLayout, staffScale, type PieceLayout, type ScoreHeader } from '@/entities/piece'
+import { MagicMargin, PageCanvas, SheetPage, type VerdictMark } from '@/shared/ui'
+import { labelRow, ScoreView, type Picked } from '@/shared/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
 import { keepsLoop } from '../model/keeps-loop'
 import { verdictHeads } from '../model/verdict-heads'
@@ -33,39 +37,6 @@ const ACROSS: SheetViewChoice = {
 }
 
 const NO_NAMES: readonly (string | undefined)[] = []
-
-const CHANGE = { bar: 0.1, height: 0.02 } as const
-
-interface Engraved {
-  readonly bar?: number | undefined
-  readonly height?: number | undefined
-}
-
-const steady = (was: number | undefined, next: number | undefined, change: number) =>
-  next === undefined || (was !== undefined && Math.abs(next - was) <= was * change) ? was : next
-
-function EngravedSize({
-  layout,
-  scale,
-  staves,
-  read,
-  onEngraved,
-}: {
-  layout: ScoreLayout
-  scale: number
-  staves: readonly StaffId[]
-  read: readonly StaffId[]
-  onEngraved: (engraved: Engraved) => void
-}) {
-  const tell = useEffectEvent((engraving: ScoreLayout) =>
-    onEngraved({
-      bar: widestBar(engraving, scale),
-      height: engravedHeight(engraving, staves, read, scale),
-    }),
-  )
-  useEffect(() => tell(layout), [layout])
-  return null
-}
 
 export function SheetMusic({
   performance,
@@ -122,23 +93,10 @@ export function SheetMusic({
     annotations,
   )
   const chordNames = view.chordNames && score.plain !== true
-  const scroller = useRef<HTMLDivElement>(null)
-  const room = useElementSize(scroller)
-  const [own, setOwn] = useState<Engraved>({})
-  const onEngraved = useMemo(
-    () => (next: Engraved) =>
-      setOwn((was) => {
-        const bar = steady(was.bar, next.bar, CHANGE.bar)
-        const height = steady(was.height, next.height, CHANGE.height)
-        return bar === was.bar && height === was.height ? was : { bar, height }
-      }),
-    [],
-  )
-  const read = staves.filter((staff) => staff !== muted)
-  const reading = read.length > 0 ? read : staves
-  const natural = own.height ?? scoreHeight(score, reading) + (fingers ? FINGERS : 0)
+  const line = useRef<HTMLDivElement>(null)
   const rowAt = (size: number) => labelRow(chordNames, size)
-  const scale = fitScale(room, natural, own.bar, rowAt)
+  const scale = PRINT_SCALE * staffScale(layout)
+  const gap = fullLayout(layout).staffSpace * PANORAMA_STAFF_SPACE
   const anchor = useRef<number | null>(null)
   const group = performance.beatGroups[current]
   const onChoose = useLatestCallback((at: number, extend: boolean) => {
@@ -218,58 +176,65 @@ export function SheetMusic({
       </>
     )
   return (
-    <section aria-label={t('sheet.label')} className="flex h-full flex-col">
+    <section aria-label={t('sheet.label')} className="h-full">
       {pedalMarks}
-      <SheetTitle title={title} place="across" />
-      <div
-        ref={scroller}
-        className="relative -mx-gutter min-h-0 flex-1 overflow-x-auto overscroll-x-contain px-gutter scrollbar-none landscape-phone:mx-0 landscape-phone:px-0"
-      >
-        <div className="w-max" style={{ paddingTop: rowAt(scale) }}>
-          <ScoreView
-            score={score}
-            scale={scale}
-            fingers={fingers}
-            names={names}
-            muted={muted}
-            staves={staves}
-            labels={labels}
-            selected={selected}
-          >
-            {(layout) => (
-              <>
-                <EngravedSize
-                  layout={layout}
-                  scale={scale}
-                  staves={staves}
-                  read={reading}
-                  onEngraved={onEngraved}
-                />
-                <SheetOverlay
-                  layout={layout}
-                  labelSize={scale}
-                  scroller={scroller}
-                  performance={performance}
-                  headings={headings}
-                  positions={positions}
-                  chordNames={chordNames}
-                  tempos={tempos}
-                  current={current}
-                  clock={clock}
-                  loop={loop}
-                  washed={washed}
-                  playheadShown={playheadShown}
-                  onJump={onJump}
-                  onPick={onPick}
-                  onLoopChange={onLoopChange}
-                  onChoose={onChoose}
-                  verdicts={heads}
-                />
-              </>
-            )}
-          </ScoreView>
+      <PageCanvas>
+        <div className="p-6">
+          <SheetPage
+            number={1}
+            label={t('sheet.page', { n: 1, of: 1 })}
+            filled={false}
+            across
+            gap={0}
+            blocks={[
+              {
+                key: 'across',
+                content: (
+                  <div ref={line} className="relative" style={{ paddingTop: rowAt(scale) }}>
+                    <MagicMargin line={line} />
+                    <ScoreView
+                      score={score}
+                      scale={scale}
+                      fingers={fingers}
+                      names={names}
+                      muted={muted}
+                      staves={staves}
+                      labels={labels}
+                      selected={selected}
+                      gap={gap}
+                      numbered
+                    >
+                      {(layout) => (
+                        <>
+                          <SheetOverlay
+                            layout={layout}
+                            labelSize={scale}
+                            performance={performance}
+                            headings={headings}
+                            positions={positions}
+                            chordNames={chordNames}
+                            tempos={tempos}
+                            current={current}
+                            clock={clock}
+                            loop={loop}
+                            washed={washed}
+                            playheadShown={playheadShown}
+                            onJump={onJump}
+                            onPick={onPick}
+                            onLoopChange={onLoopChange}
+                            onChoose={onChoose}
+                            verdicts={heads}
+                          />
+                        </>
+                      )}
+                    </ScoreView>
+                  </div>
+                ),
+              },
+            ]}
+          />
         </div>
-      </div>
+      </PageCanvas>
     </section>
   )
 }

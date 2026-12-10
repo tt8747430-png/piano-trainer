@@ -1,13 +1,13 @@
 import type { SheetGestures } from '../model/gestures'
-import { memo, useEffect, useEffectEvent, useRef } from 'react'
+import { memo, useEffect, useRef } from 'react'
 import { layerStaff, type Layer } from '@/features/score-editor'
 import { markId, pedalId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { beatGrid, type StaffId, type StaffLabels } from '@/shared/lib/notation'
-import { cn, useElementSize } from '@/shared/lib'
-import { LazyScoreView, useCanvasReveal } from '@/shared/ui'
+import { useElementSize } from '@/shared/lib'
+import { LazyScoreView, MagicMargin, useCanvasReveal } from '@/shared/ui'
 import type { LineSheet } from '../model/line-sheets'
-import { labelRow, labelScale, type ScoreLayout } from '@/shared/ui/score'
+import { labelRow, labelScale } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
 import type { EditPrinted } from '../model/printed'
 import { LineOverlay } from './LineOverlay'
@@ -18,22 +18,6 @@ const RING_ROOM = 6
 function topInSight(element: Element): boolean {
   const { top } = element.getBoundingClientRect()
   return top >= 0 && top < window.innerHeight
-}
-
-function EngravedHeight({
-  layout,
-  scale,
-  onHeight,
-}: {
-  layout: ScoreLayout
-  scale: number
-  onHeight: (height: number) => void
-}) {
-  const tell = useEffectEvent((engraving: ScoreLayout) => {
-    if (engraving.height > 0 && scale > 0) onHeight(engraving.height / scale)
-  })
-  useEffect(() => tell(layout), [layout])
-  return null
 }
 
 export const SheetLine = memo(function SheetLine({
@@ -54,20 +38,18 @@ export const SheetLine = memo(function SheetLine({
   barsInAll = 0,
   scale = 1,
   print = false,
-  justify = true,
+  across = false,
   gap,
   field = null,
-  onEngraved,
   marks,
   ...gestures
 }: SheetGestures & {
   marks?: SheetMarks | undefined
-  onEngraved?: ((height: number) => void) | undefined
   field?: SheetField | null
   gap: number
   scale?: number
   print?: boolean
-  justify?: boolean
+  across?: boolean
   sheet: LineSheet
   layer: Layer
   caret: Tick | null
@@ -129,9 +111,10 @@ export const SheetLine = memo(function SheetLine({
     <div
       ref={ref}
       data-slot="sheet-line"
-      className={cn('relative', !justify && 'overflow-x-auto overscroll-x-contain scrollbar-none')}
+      className="relative"
       style={{ paddingTop: row + RING_ROOM }}
     >
+      {across ? <MagicMargin line={ref} /> : null}
       <LazyScoreView
         scale={scale}
         fingers={fingers}
@@ -143,16 +126,14 @@ export const SheetLine = memo(function SheetLine({
         staves={staves}
         selected={selected}
         gap={gap}
-        fill={justify && width > 0 ? width : undefined}
+        fill={!across && width > 0 ? width : undefined}
+        numbered={across}
         bars={
           barsInAll > 0 ? { at: (sheet.line.bars[0]?.index ?? 0) + 1, of: barsInAll } : undefined
         }
       >
         {(layout) => (
           <>
-            {onEngraved ? (
-              <EngravedHeight layout={layout} scale={scale} onHeight={onEngraved} />
-            ) : null}
             <LineOverlay
               {...gestures}
               layout={layout}
@@ -162,7 +143,6 @@ export const SheetLine = memo(function SheetLine({
               caret={caret}
               chordNote={chordNote}
               playhead={playhead}
-              scroller={justify ? undefined : ref}
               selection={selection}
               beats={beatGrid(sheet.score.measures)}
               chordNames={chordNames}

@@ -45,7 +45,7 @@ export function zoomAt(
 
 export function fitWidth(
   content: Size,
-  column: number,
+  column: number | undefined,
   viewport: Size,
   { right = 0, line }: { right?: number; line?: number | undefined } = {},
 ): CanvasView {
@@ -53,11 +53,12 @@ export function fitWidth(
   const zoom = clampZoom(
     Math.min(
       FIT_MOST,
-      (room - 2 * FIT_MARGIN) / column,
+      column === undefined ? Infinity : (room - 2 * FIT_MARGIN) / column,
       line && line > 0 ? (viewport.height - 2 * FIT_MARGIN) / line : Infinity,
     ),
   )
-  return { x: (room - content.width * zoom) / 2, y: FIT_MARGIN, zoom }
+  const wide = content.width * zoom
+  return { x: wide > room ? FIT_MARGIN : (room - wide) / 2, y: FIT_MARGIN, zoom }
 }
 
 export function panBy(

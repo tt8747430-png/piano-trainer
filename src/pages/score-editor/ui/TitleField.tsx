@@ -85,7 +85,6 @@ export function TitleField({ place }: { place: TitlePlace }) {
       className="inline-block max-w-full text-balance wrap-break-word"
     />
   )
-  if (place === 'across') return <SheetTitle title={meta.title} place={place} />
   const grab = example ? undefined : headGrab
   return (
     <div className={cn('text-center', place === 'lines' && LINES_HEAD)}>
