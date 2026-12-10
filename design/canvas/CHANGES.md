@@ -10,6 +10,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-10 · 9b6d919d6 · DORPTNAMES · Playing techniques' tooltips in Dorico's own words from its technique list · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · a033be60b · BRVALL · Every mark in Note, Pitch and Articulations from Bravura: durations, dots, rests, grace notes, every accidental, brass and string marks · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 55465b90a · PHSTRIP · The phone's palette: the playing techniques' + and edit at 44, 12 above the first heading · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 9ec1ad5cc · ACCPLACE · Accompaniment out of the phone's palette into its own ☰ menu place with its sheet; Duplicate's icon · Editor, EditorDraft, PlayerApp
