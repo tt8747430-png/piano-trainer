@@ -193,6 +193,8 @@ export {
 export {
   clampedFactor,
   LIVE_TEMPO_OPTIONS,
+  TAP_POINTS,
+  type TapPoints,
   type LiveTempo,
   type LiveTempoOptions,
 } from './model/live-tempo'

@@ -127,6 +127,6 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Live tempo (Audio: Record by tapping Space, Play live tempo, Clear), as Sibelius's.
 - [x] Live tempo's Display graph (Sibelius §6.1); Calibrate stays out by the ruling that deleted Calibrate timing.
 - [x] Live tempo's Options: Count-in, Beat multiples, Sensitivity (Sibelius §6.2).
-- [ ] Live tempo's Tap points (Sibelius §6.3).
+- [x] Live tempo's Tap points: Beat · Half bar · Bar (Sibelius §6.3).
 - [x] Parts (Export › Parts (.pdf), one PDF per instrument, zipped).
 - [ ] Research again for what the four editors have and the app lacks (Dorico's comparison M-list, Sibelius's gap rows).

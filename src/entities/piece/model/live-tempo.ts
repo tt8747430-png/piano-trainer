@@ -1,8 +1,12 @@
 import { isRecord } from '@/shared/lib'
 import type { LiveBeat } from '@/shared/lib/arrangement'
 
+export const TAP_POINTS = ['beat', 'half', 'bar'] as const
+export type TapPoints = (typeof TAP_POINTS)[number]
+
 export interface LiveTempoOptions {
   readonly countIn: boolean
+  readonly points: TapPoints
   readonly multiples: boolean
   readonly sensitivity: number
 }
@@ -15,6 +19,7 @@ export interface LiveTempo {
 
 export const LIVE_TEMPO_OPTIONS: LiveTempoOptions = {
   countIn: true,
+  points: 'beat',
   multiples: true,
   sensitivity: 50,
 }
@@ -41,14 +46,16 @@ function liveBeatOf(value: unknown): LiveBeat | null {
 
 function optionsOf(value: unknown): LiveTempoOptions | null {
   if (!isRecord(value)) return null
-  const { countIn, multiples, sensitivity } = value
+  const { countIn, points, multiples, sensitivity } = value
+  const tapPoints = TAP_POINTS.find((each) => each === points)
   return typeof countIn === 'boolean' &&
+    tapPoints !== undefined &&
     typeof multiples === 'boolean' &&
     typeof sensitivity === 'number' &&
     Number.isInteger(sensitivity) &&
     sensitivity >= 0 &&
     sensitivity <= MOST_SENSITIVE
-    ? { countIn, multiples, sensitivity }
+    ? { countIn, points: tapPoints, multiples, sensitivity }
     : null
 }
 

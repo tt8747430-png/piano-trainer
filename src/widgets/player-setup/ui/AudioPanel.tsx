@@ -2,6 +2,7 @@ import { AudioWaveform, Gauge, Pointer, Volume1, Volume2, VolumeX } from 'lucide
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { TAP_POINTS } from '@/entities/piece'
 import { selectSound, TUNING, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useFold } from '@/features/fold-section'
 import type { LiveTempoControls } from '@/features/live-tempo'
@@ -163,6 +164,20 @@ export function AudioPanel({
               onCheckedChange={(countIn) => live.setOptions({ ...live.options, countIn })}
               className="min-h-11 w-full px-3 text-[0.9375rem]"
             />
+            <div className="flex flex-col gap-2 border-t border-border px-3 pt-2 pb-3">
+              <div aria-hidden className="text-[0.9375rem]">
+                {t('audio.live.points')}
+              </div>
+              <Segmented
+                label={t('audio.live.points')}
+                value={live.options.points}
+                options={TAP_POINTS.map((each) => ({
+                  value: each,
+                  label: t(`audio.live.pointsOf.${each}`),
+                }))}
+                onChange={(points) => live.setOptions({ ...live.options, points })}
+              />
+            </div>
             <SwitchRow
               label={t('audio.live.multiples')}
               checked={live.options.multiples}

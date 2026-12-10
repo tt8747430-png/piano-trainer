@@ -18,6 +18,7 @@ import { liveGraphOf, type LiveGraph } from './live-graph'
 import { setLiveTempo, setLiveTempoOptions, switchLiveTempo } from './set-live-tempo'
 
 const SECONDS_A_MINUTE = 60
+const LEAST_COUNT = 2
 const COMPOUND_SUBDIVISION = 3
 const SIMPLE_SUBDIVISION = 2
 
@@ -46,14 +47,17 @@ export function useLiveTempo(
   const store = usePiecesStoreApi()
   const live = usePieces((state) => state.liveTempo?.[pieceId])
   const [recording, setRecording] = useState(false)
-  const beatSeconds = SECONDS_A_MINUTE / tempo
-  const tapping = useRef<Tapping>(startTapping(beatSeconds))
   const end = performance.totalTicks
   const options = live?.options ?? LIVE_TEMPO_OPTIONS
   const kept = (live?.beats.length ?? 0) > 0
+  const bar = barTicks(performance.meter)
+  const pointTicks =
+    options.points === 'bar' ? bar : options.points === 'half' ? bar / 2 : TICKS_PER_BEAT
+  const pointSeconds = (SECONDS_A_MINUTE / tempo) * (pointTicks / TICKS_PER_BEAT)
+  const tapping = useRef<Tapping>(startTapping(pointSeconds))
   const grid = {
-    beatTicks: TICKS_PER_BEAT,
-    countBeats: Math.max(1, Math.round(barTicks(performance.meter) / TICKS_PER_BEAT)),
+    beatTicks: pointTicks,
+    countBeats: Math.max(LEAST_COUNT, Math.round(bar / pointTicks)),
     subdivision: isCompound(performance.meter) ? COMPOUND_SUBDIVISION : SIMPLE_SUBDIVISION,
     end,
   }
@@ -69,8 +73,8 @@ export function useLiveTempo(
 
   const stop = () => {
     setRecording(false)
-    const beats = liveBeatsOf(tapping.current.taps, beatSeconds, end)
-    tapping.current = startTapping(beatSeconds)
+    const beats = liveBeatsOf(tapping.current.taps, pointSeconds, end)
+    tapping.current = startTapping(pointSeconds)
     if (beats.length === 0) {
       say(t('audio.live.tooFew'))
       return
@@ -99,7 +103,7 @@ export function useLiveTempo(
       return
     }
     const beat = schedule(performance, {
-      tempo: SECONDS_A_MINUTE / result.beat,
+      tempo: (SECONDS_A_MINUTE / result.beat) * (pointTicks / TICKS_PER_BEAT),
       hands: audibleHands('both'),
       fromTick: result.tick,
       toTick: result.until,
@@ -109,7 +113,7 @@ export function useLiveTempo(
   }
 
   const record = () => {
-    tapping.current = startTapping(beatSeconds)
+    tapping.current = startTapping(pointSeconds)
     setRecording(true)
     void audio.unlock()
     say(t(options.countIn ? 'audio.live.tappingCount' : 'audio.live.tapping'))

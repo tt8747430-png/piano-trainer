@@ -1233,8 +1233,11 @@ A second card under Play live tempo holds Sibelius's Live Tempo Options (`sibeli
 accented, sets the starting tempo, and the music sounds from the next tap; the toast says "Tap a bar in, then each
 beat"), Beat multiples (on: a tap well under three quarters of the beat is a subdivision, by 2 in simple time and 3
 in compound, one over 1.6 beats is two beats), and Sensitivity, Smooth to Follow in tens (50: each tap moves the
-tempo half the way to what it measured; Smooth is a tenth of the way, Follow all of it). Record and Clear follow
-the card, so the options are set before the take.
+tempo half the way to what it measured; Smooth is a tenth of the way, Follow all of it). Tap points, after Count-in, says
+how much music each tap sounds, Beat · Half bar · Bar (Sibelius's Frequency of tap points, §6.3: every beat, every
+half-bar, the start of every bar); playback waits at each point for the next tap, as Sibelius's tap points do, and
+the count-in is a bar of points, two at least. Record and Clear follow the card, so the options are set before the
+take.
 
 #### Live tempo's graph (built 2026-12-10)
 

@@ -359,6 +359,8 @@ export const player = {
     level: '{{part}} volume',
     pan: '{{part}} pan',
     live: {
+      points: 'Tap points',
+      pointsOf: { beat: 'Beat', half: 'Half bar', bar: 'Bar' },
       countIn: 'Count-in',
       multiples: 'Beat multiples',
       sensitivity: 'Sensitivity',

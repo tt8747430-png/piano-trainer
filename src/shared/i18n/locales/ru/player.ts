@@ -373,6 +373,8 @@ export const player: LocaleResources['player'] = {
     level: 'Громкость: {{part}}',
     pan: 'Панорама: {{part}}',
     live: {
+      points: 'Точки отстука',
+      pointsOf: { beat: 'Доля', half: 'Полтакта', bar: 'Такт' },
       countIn: 'Отсчёт',
       multiples: 'Доли и кратные',
       sensitivity: 'Чувствительность',
