@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · LAYFIELDS · Layout's Staves as number fields with units and sliders; Text styles grouped On the page and In the music, each a font field and a pt size field · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
+
 ## Changes
 
 - 2026-12-10 · 05a58b048 · STEMRING · The chosen note's stem tip shows its drag point, the same hollow ring as the other handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1109

@@ -272,9 +272,26 @@ PANEL_INST = (_PIF('notPick', _PHEAD('Instruments') + _PBODY(INSTBODY()), 'true'
 _LSEC = lambda name, val, body: (f'<details style="box-shadow: inset 0 -1px 0 {LINE}"><summary style="list-style: none; min-height: 48px; display: flex; align-items: center; gap: 12px; cursor: pointer">'
                                  f'<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600">{name}</span><span style="font-size: 14px; color: {SOFT}; white-space: nowrap">{val}</span><span style="color: {SOFT}; display: flex">{CHEV_D}</span></summary>'
                                  f'<div style="padding: 0 0 12px; display: flex; flex-direction: column">{body}</div></details>')
-LAY_BODY = (
-    _LSEC('Pages', 'A4', _LROW('Size', 'A4') + _LROW('Orientation', 'Portrait') + _LROW('Margins', '17.2 mm') + _LROW('Page numbers', 'From page 2'))
-    + _LSEC('Staves', '7 mm', _LROW('Staff size', '7 mm') + _LROW('Between staves', '8 spaces') + _LROW('Between systems', '12 spaces'))
+_LCSS = (f'<style>.lf {{ height: 40px; box-sizing: border-box; border: 0; border-radius: 10px; background: #FEFDFB; box-shadow: inset 0 0 0 1px {LINE}; '
+         f'font: inherit; font-size: 15px; color: {INK}; padding: 0 12px; outline: none; font-variant-numeric: tabular-nums }} .lf:focus-visible {{ box-shadow: inset 0 0 0 2px {INK} }}</style>')
+_CHEV = f'<svg viewBox="0 0 24 24" width="16" height="16" {I} style="flex: none; color: {SOFT}"><path d="m6 9 6 6 6-6"></path></svg>'
+def _LNUM(label, val, unit, lo, hi, step):
+    return (f'<div role="group" aria-label="{label}" style="padding: 8px 0 4px; box-shadow: inset 0 1px 0 {FILL}">'
+            f'<div style="display: flex; align-items: center; gap: 8px"><label style="flex: 1; min-width: 0; font-size: 15px">{label}</label>'
+            f'<input class="lf" type="text" inputmode="decimal" value="{val}" aria-label="{label}, {unit}" style="width: 64px; text-align: right">'
+            f'<span style="flex: none; width: 52px; font-size: 14px; color: {SOFT}">{unit}</span></div>'
+            f'<input type="range" min="{lo}" max="{hi}" step="{step}" value="{val}" aria-label="{label}" style="display: block; width: 100%; height: 32px; margin: 0; accent-color: {INK}"></div>')
+def _LFONT(name, font, size):
+    return (f'<div role="group" aria-label="{name}" style="padding: 8px 0; display: flex; flex-direction: column; gap: 6px">'
+            f'<span style="font-size: 15px">{name}</span><div style="display: flex; align-items: center; gap: 8px">'
+            f'<button type="button" class="lf" aria-haspopup="listbox" aria-label="{name} font" style="flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; cursor: pointer; text-align: left">'
+            f'<span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: {SERIF if "Iowan" in font else "inherit"}">{font}</span>{_CHEV}</button>'
+            f'<input class="lf" type="text" inputmode="decimal" value="{size}" aria-label="{name} size, pt" style="width: 56px; text-align: right">'
+            f'<span style="flex: none; font-size: 14px; color: {SOFT}">pt</span></div></div>')
+_LGROUP = lambda title, body: f'<div style="padding-top: 8px"><div style="font-size: 13px; font-weight: 600; color: {SOFT}; padding: 4px 0">{title}</div>{body}</div>'
+LAY_BODY = (_LCSS
+    + _LSEC('Pages', 'A4', _LROW('Size', 'A4') + _LROW('Orientation', 'Portrait') + _LROW('Margins', '17.2 mm') + _LROW('Page numbers', 'From page 2'))
+    + _LSEC('Staves', '7 mm', _LNUM('Staff size', '7', 'mm', 4, 10, 0.1) + _LNUM('Between staves', '8', 'spaces', 4, 20, 0.5) + _LNUM('Between systems', '12', 'spaces', 6, 24, 0.5))
     + _LSEC('Hide empty staves', 'Never', _LROW('Hide', 'Never'))
     + _LSEC('Staff names', 'Full, then short', _LROW('First system', 'Full') + _LROW('Later systems', 'Short'))
     + _LSEC('Note spacing', 'Normal', _LROW('Spacing', 'Normal') + _LROW('Stretch last line', 'Past half full'))
@@ -283,7 +300,8 @@ LAY_BODY = (
     + _LSEC('Accidentals', 'Common practice', _LROW('Rule', 'Common practice') + _LROW('Courtesy accidentals', 'Show') + _LROW('Quarter tones', 'Stein-Zimmermann'))
     + _LSEC('Bar numbers', 'Each line', _LROW('Show', 'At each line’s start') + _LROW('Pickup', 'Not counted'))
     + _LSEC('Chord symbols', 'G7, Cmaj7', _LROW('Major seventh', 'maj7') + _LROW('Minor', 'm') + _LROW('Diminished', 'dim'))
-    + _LSEC('Text styles', 'Iowan Old Style', _LROW('Title', 'Iowan Old Style, 30') + _LROW('Credits', 'Iowan Old Style, 13') + _LROW('Words', 'Iowan Old Style, 13'))
+    + _LSEC('Text styles', 'Iowan Old Style', _LGROUP('On the page', _LFONT('Title', 'Iowan Old Style', '30') + _LFONT('Credits', 'Iowan Old Style', '13'))
+             + _LGROUP('In the music', _LFONT('Words', 'Iowan Old Style', '13') + _LFONT('Chord symbols', 'Iowan Old Style', '15') + _LFONT('Tempo and expressions', 'Iowan Old Style', '13')))
     + f'<div style="padding-top: 16px; display: flex; gap: 8px">{BTN("Use for new songs", kind="quiet", h=44)}{BTN("Reset", kind="quiet", h=44, grow=False)}</div>')
 PANEL_LAY = _PHEAD('Layout') + _PBODY(LAY_BODY, 0)
 PANEL_AUD = _PHEAD('Audio') + f'<div class="nos" data-pbody style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 24px; display: flex; flex-direction: column">{AUDPANEL()}</div>'

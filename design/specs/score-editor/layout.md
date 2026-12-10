@@ -217,3 +217,13 @@ written to and read from MusicXML as `print-object="no"` on dynamics, words and 
 Legal, Tabloid, Executive, Folio, Statement; the music trade's Band, Concert, Hymn, Octavo, two Part sizes and Quarto.
 **Built.** Layout › Pages' size is a pop-up of all 19 in three groups (ISO, US, Music), as the board's Size row, in
 place of the three-way segmented row; the preview, the Page view and Print take the size chosen.
+
+### Layout's values as real fields (2026-12-10)
+
+The owner: "i want proper text controls and edits and not this strange things in the layout and properly grouped"
+(Space between staves as a bare bar; Text styles as radio rows and pt chips). As Dorico's Layout Options and
+MuseScore's Text styles: Staves' Staff size (mm), Between staves and Between systems (spaces) are each a label, a
+number field with its unit (64 wide, right-aligned, tabular) and a slider under it; Text styles are grouped by what
+they print, On the page (Title, Credits) and In the music (Words, Chord symbols, Tempo and expressions), each a font
+field (a button opening the font list) and a size field in pt. One field style: 40 high, 10 round, the paper with a
+1 line, a 2 ink ring on focus.
