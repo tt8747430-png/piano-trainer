@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · NATSIGN · Pitch gains Natural sharp and Natural flat after Triple sharp, as MuseScore's and Sibelius's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 9777d2a48 · NATSIGN · Pitch gains Natural sharp and Natural flat after Triple sharp, as MuseScore's and Sibelius's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · c3e7e377f · REPLAY · Shortcuts' Playback gains Replay ⌥Space after Play or stop, as Sibelius's · EditorLaptop, EditorDraftLaptop · v1102
