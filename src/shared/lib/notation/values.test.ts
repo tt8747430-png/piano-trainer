@@ -9,24 +9,24 @@ const beats = (meter: Meter, tuplet?: Tuplet) =>
   valuesOf(meter, tuplet).map((duration) => ticksOf(duration, meter) / B)
 
 describe('valuesOf', () => {
-  it('writes x/4 from the double-dotted whole to the 64th', () => {
+  it('writes x/4 from the breve to the 64th, each to three dots', () => {
     expect(beats('4/4')).toEqual([
-      7, 6, 4, 3.5, 3, 2, 1.75, 1.5, 1, 0.875, 0.75, 0.5, 0.4375, 0.375, 0.25, 0.1875, 0.125,
-      0.0625,
+      15, 14, 12, 8, 7.5, 7, 6, 4, 3.75, 3.5, 3, 2, 1.875, 1.75, 1.5, 1, 0.9375, 0.875, 0.75, 0.5,
+      0.4375, 0.375, 0.25, 0.1875, 0.125, 0.0625,
     ])
   })
 
   it('writes a triplet in triplet values, plain or dotted, a 64th’s the shortest', () => {
     expect(beats('3/4', { num: 3, numbase: 2 })).toEqual(
-      [6, 4, 3, 2, 1.5, 1, 0.75, 0.5, 0.375, 0.25, 0.1875, 0.125, 0.09375, 0.0625].map(
+      [12, 8, 6, 4, 3, 2, 1.5, 1, 0.75, 0.5, 0.375, 0.25, 0.1875, 0.125, 0.09375, 0.0625].map(
         (plain) => (plain * 2) / 3,
       ),
     )
   })
 
-  it('writes x/8 from the double-dotted whole to the 64th, its beat a dotted quarter', () => {
+  it('writes x/8 from the breve to the 64th, its beat a dotted quarter', () => {
     const eighths = beats('6/8').map((each) => each * 3)
-    expect(eighths.slice(0, 4)).toEqual([14, 12, 8, 7])
+    expect(eighths.slice(0, 4)).toEqual([30, 28, 24, 16])
     expect(eighths.at(-1)).toBe(0.125)
   })
 })
