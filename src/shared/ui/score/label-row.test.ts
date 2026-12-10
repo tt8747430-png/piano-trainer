@@ -4,10 +4,10 @@ import { labelRow, labelScale } from './label-row'
 
 describe('the labels’ row over a line', () => {
   it('is the chord row’s height with chord names, its bars’ labels’ alone without, at the line’s size', () => {
-    expect(labelRow(true)).toBe(44)
+    expect(labelRow(true)).toBe(48)
     expect(labelRow(false)).toBe(20)
-    expect(labelRow(true, 1.2)).toBe(44)
-    expect(labelRow(true, 0.5)).toBe(31)
+    expect(labelRow(true, 1.2)).toBe(48)
+    expect(labelRow(true, 0.5)).toBe(34)
   })
 
   it('draws labels no smaller than they can be read', () => {

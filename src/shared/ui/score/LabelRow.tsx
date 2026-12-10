@@ -84,6 +84,11 @@ function partsOf(
   ]
 }
 
+const CHORD_CLEARANCE = 1.5
+const LEAST_CHORD_LIFT = 2
+const REM_PX = 16
+const LABEL_LEADING = 1.5
+
 export function LabelRow({
   layout,
   labels,
@@ -119,6 +124,10 @@ export function LabelRow({
   const shown = rowChords(layout, chords, size * useTextScale('chords'))
   const shifts = use(LabelShiftsShown)
   const half = spaceOf(layout) / 2
+  const labelPx =
+    labels.some(Boolean) || headings.length > 0
+      ? Math.max(PHONE_LABEL_REM, labelRem * size) * REM_PX * LABEL_LEADING
+      : 0
   const said = layout.measures.map((measure, index) => {
     const label = labels[index]
     const parts = label ? partsOf(label, { headings, meter, tempoUnit, print: printed }) : []
@@ -172,9 +181,13 @@ export function LabelRow({
             key={at}
             aria-hidden
             data-slot="chord-symbol"
-            className="absolute bottom-0.5 font-[family-name:var(--chords-font,var(--font-display))] leading-none font-bold whitespace-nowrap"
+            className="absolute font-[family-name:var(--chords-font,var(--font-display))] leading-none font-bold whitespace-nowrap"
             style={{
               left: x,
+              bottom: Math.max(
+                LEAST_CHORD_LIFT,
+                Math.min(CHORD_CLEARANCE * 2 * half, row - labelPx - px),
+              ),
               fontSize: px,
               ...(x1 !== 0 || y1 !== 0 ? { translate: `${x1}px ${y1}px` } : {}),
             }}

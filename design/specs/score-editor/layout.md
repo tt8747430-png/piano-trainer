@@ -303,3 +303,11 @@ spread to its foot when they fill at least 60% of it, the last page too, where b
 Layout's Music font (Bravura, Petaluma, Leland) drew only the exported pages: the editor's own lines engraved in
 Bravura whatever was chosen, against "each Layout choice shows on that page at once". The font now reaches every
 line through `MusicFontShown`, beside `NotationStyleShown`, in the editor and its print.
+
+### Chord symbols 1.5 spaces above the music, as Dorico's (built 2026-12-11)
+
+`dorico/score-editing/TEXT_AND_CHORD_SYMBOLS.md` B4.3: chord symbols sit ideally 1.5 spaces above the highest
+item of the staff. The chord row (`LabelRow`) lifts its chords 1.5 of the layout's staff spaces above the line's
+top, never into the bar labels' height above them (at least 2px), and the row grew from 44 to 48px so the full
+1.5 fits at every size; measured 1.50 spaces on the laptop and the phone. The MEI `<harm>` chord symbols are not
+drawn on screen, so Verovio's `topMarginHarm` is left as it is.

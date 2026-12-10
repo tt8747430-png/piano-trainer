@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: system text built; next feature from EDITING_BY_OBJECT.md
+- Reached: popovers typed + ⇧A; next: input locality (⌥Return: a popover item for all staves)
 
 ## The owner's asks, verbatim (open)
 
@@ -70,7 +70,8 @@ what the owner sees, then housekeeping, then what waits on the owner.
 
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
-      aligned (Align dynamics); stems are Verovio's 3.5 already; left: the 1.6-space floor (rare at piano density).
+      aligned (Align dynamics), stems 0.12 and articulations 0.5 (2026-12-11), chord symbols 1.5 above
+      (2026-12-11); stems are Verovio's 3.5 already; left: the 1.6-space floor (rare at piano density).
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
       Checked built (2026-12-10): pedal retake (`change`), lock duration (Re-input pitches), caret across staves
