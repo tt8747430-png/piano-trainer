@@ -9,11 +9,15 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const theme = useSettings(selectTheme)
   const prefersDark = useMediaQuery(DARK_SCHEME)
   const painted = resolveTheme(theme, prefersDark)
-  const noteColours = useSettings(selectScoreView).noteColours
+  const { noteColours, shapeNotes } = useSettings(selectScoreView)
 
   useLayoutEffect(() => {
     document.documentElement.toggleAttribute('data-note-colours', noteColours)
   }, [noteColours])
+
+  useLayoutEffect(() => {
+    document.documentElement.toggleAttribute('data-shape-notes', shapeNotes)
+  }, [shapeNotes])
 
   useLayoutEffect(() => {
     const root = document.documentElement

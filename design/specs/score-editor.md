@@ -1199,6 +1199,16 @@ Sibelius's, Dorico's and MuseScore's lines: three octaves, written 36 semitones 
 Technique text, read from MusicXML's words "loco". Board: Pitch on Editor, EditorDraft, EditorLaptop,
 EditorDraftLaptop, which also drew 15ma and 15mb for the first time.
 
+#### Shape notes (built 2026-12-10)
+
+View › On the page holds Shape notes after Note colours, off, as Flat's view option (`FLAT_SETTINGS_TOOLS_FLOWS.md`,
+view options), Sibelius's Apply Shape Notes and Dorico's Aikin 7-shape noteheads. Each notehead takes Aikin's shape
+for its degree in the key signature's major (minor keys read from their relative major, la-based): do a triangle,
+re a dome, mi a diamond, fa a right triangle, sol the oval, la a square, ti a cone; open on half and whole notes.
+Verovio draws only the diamond and the square (`head.shape`) and no SMuFL shape glyph, so the app draws each head
+over its oval (`svg-shapes.ts`), in the Player, the editor and both prints; Note names win over it, Note colours
+paint it. App-wide, as Note colours (`scoreView.shapeNotes`, the root's `data-shape-notes`).
+
 #### Pan per part (built 2026-12-10)
 
 Audio › Volume gives each staff's card a Pan row under its level (owner, 2026-12-09: "add features from the musescore

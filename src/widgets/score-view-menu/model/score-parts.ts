@@ -5,6 +5,7 @@ export const SHEET_PARTS = [
   'fingers',
   'noteNames',
   'noteColours',
+  'shapeNotes',
   'annotations',
   'outOfRange',
   'transposing',

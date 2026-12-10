@@ -272,6 +272,7 @@ export const music = {
       fingers: 'Finger numbers',
       noteNames: 'Note names',
       noteColours: 'Note colours',
+      shapeNotes: 'Shape notes',
       annotations: 'Your annotations',
       outOfRange: 'Notes out of range',
       transposing: 'Transposing score',

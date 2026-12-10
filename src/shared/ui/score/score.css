@@ -148,7 +148,7 @@
   [data-slot='score']
   g.note[data-pc]:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   stroke: var(--foreground);
   stroke-width: 30px;
 }
@@ -156,83 +156,93 @@
   [data-slot='score']
   g.note[data-pc='0']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #e3242b;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='1']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #f0502c;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='2']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #f58a1f;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='3']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #ffb21e;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='4']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #fce400;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='5']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #8dc63f;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='6']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #62bc47;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='7']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #00a651;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='8']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #2b8fae;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='9']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #6a3e98;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='10']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #a66be0;
 }
 :root[data-note-colours]
   [data-slot='score']
   g.note[data-pc='11']:not(.note-chosen, .note-sounding)
   .notehead
-  :is(use, circle) {
+  :is(use, circle, .note-shape) {
   fill: #e2479a;
+}
+
+[data-slot='score'] .note-shape {
+  display: none;
+}
+:root[data-shape-notes] [data-slot='score'] g.notehead:not(:has(.note-name)) .note-shape {
+  display: inline;
+}
+:root[data-shape-notes] [data-slot='score'] g.notehead:has(.note-shape):not(:has(.note-name)) use {
+  visibility: hidden;
 }

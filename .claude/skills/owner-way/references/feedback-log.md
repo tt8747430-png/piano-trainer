@@ -226,6 +226,10 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Shape notes (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** View gains Shape notes
+  after Note colours: Aikin's seven heads by the note's degree in the key, as Flat's view option and Sibelius's Apply
+  Shape Notes; Note names win over it.
+
 - **Organ (2026-12-10, owner: "such exuses are not correct"):** New instrument's Organ adds a treble and a bass staff
   under one brace, named once; two adjacent same-named staves, the lower in bass clef, are one instrument.
 

@@ -14,6 +14,7 @@ import type { PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
 import { drawJazzMarks } from './svg-jazz'
 import { restyleLines } from './svg-lines'
+import { shapeHeads } from './svg-shapes'
 import { centreFourBarRepeats } from './svg-bar-repeats'
 import { markHidden } from '../hidden-marks'
 
@@ -101,6 +102,7 @@ export async function drawScore(
       .filter((child) => child.classList.contains('staff'))
       .forEach((group, index) => group.setAttribute('data-staff', options.staves[index] ?? ''))
   markPitchClasses(element, score)
+  shapeHeads(element, score)
   if (options.names) nameHeads(element, score, options.spell)
   host.replaceChildren(...sheet.childNodes)
   return withKeys(layout, score)
@@ -155,6 +157,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) 
   restyleLines(element)
   placeBarMarks(element, score.measures)
   markPitchClasses(element, score)
+  shapeHeads(element, score)
   if (page.measureNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
 }

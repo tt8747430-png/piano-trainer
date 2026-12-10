@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · SHAPES · View gains Shape notes after Note colours, Aikin's seven shapes by scale degree, as Flat's view option and Sibelius's Apply Shape Notes · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · **pending**
 - 2026-12-10 · LOWCPU · Playback options ends in Low-CPU playback, as Flat's Audio options · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
