@@ -118,6 +118,9 @@ describe('set-preference', () => {
     setStaffVolume(store, 'staff0', 70)
     setSound(store, { click: 0 })
     expect(saved(storage).sound).toEqual({
+      master: 100,
+      pans: {},
+      tuning: 440,
       staves: { bass: 40, staff0: 70 },
       recording: 100,
       click: 0,
@@ -142,6 +145,9 @@ describe('set-preference', () => {
     setSound(store, { click: 30 })
     onlyTheChords(store)
     expect(saved(storage).sound).toEqual({
+      master: 100,
+      pans: {},
+      tuning: 440,
       staves: { treble: 100, bass: 100, staff0: 70 },
       recording: 0,
       click: 30,
