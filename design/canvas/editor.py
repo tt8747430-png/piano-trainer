@@ -295,7 +295,7 @@ LAY_BODY = (_LCSS
     + _LSEC('Hide empty staves', 'Never', _LROW('Hide', 'Never'))
     + _LSEC('Staff names', 'Full, then short', _LROW('First system', 'Full') + _LROW('Later systems', 'Short'))
     + _LSEC('Note spacing', 'Normal', _LROW('Spacing', 'Normal') + _LROW('Stretch last line', 'Past half full'))
-    + _LSEC('Beam groups', 'Standard', _LROW('Eighth notes', 'Standard'))
+    + _LSEC('Beam groups', 'Standard · Break the beam', _LROW('Eighth notes', 'Standard') + _LROW('Rests', 'Break the beam'))
     + _LSEC('Tuplets', '3, bracket auto', _LROW('Number', '3') + _LROW('Bracket', 'Auto'))
     + _LSEC('Accidentals', 'Common practice', _LROW('Rule', 'Common practice') + _LROW('Courtesy accidentals', 'Show') + _LROW('Quarter tones', 'Stein-Zimmermann'))
     + _LSEC('Bar numbers', 'Each line', _LROW('Show', 'At each line’s start') + _LROW('Pickup', 'Not counted'))

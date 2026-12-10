@@ -17,6 +17,8 @@ import { ticksOf } from './values'
 
 export const BEAM_GROUPINGS = ['meter', 'beat'] as const
 export type BeamGrouping = (typeof BEAM_GROUPINGS)[number]
+export const BEAM_RESTS = ['break', 'over', 'stemlets'] as const
+export type BeamRests = (typeof BEAM_RESTS)[number]
 export const TUPLET_NUMBERS = ['number', 'ratio', 'none'] as const
 export type TupletNumber = (typeof TUPLET_NUMBERS)[number]
 export const TUPLET_BRACKETS = ['auto', 'always', 'never'] as const
@@ -24,6 +26,7 @@ export type TupletBracket = (typeof TUPLET_BRACKETS)[number]
 
 export interface NotationStyle {
   readonly beams: BeamGrouping
+  readonly beamRests: BeamRests
   readonly tupletNumber: TupletNumber
   readonly tupletBracket: TupletBracket
   readonly accidentals: AccidentalRule
@@ -33,6 +36,7 @@ export interface NotationStyle {
 
 export const NOTATION_STYLE: NotationStyle = {
   beams: 'meter',
+  beamRests: 'break',
   tupletNumber: 'number',
   tupletBracket: 'auto',
   accidentals: 'common',
@@ -89,11 +93,21 @@ export function beamPlan(
   time: TimeSignature,
   barStart: Tick,
   grouping: BeamGrouping = 'meter',
+  rests: BeamRests = 'break',
 ): BeamPlan {
   const at = (index: number) => (events[index]?.tick ?? 0) - barStart
   const beatOf = (index: number) => Math.floor(at(index) / TICKS_PER_BEAT)
   const beamable = (event: ScoreEvent | undefined) =>
     event?.kind === 'notes' && event.duration.value >= 8 && event.marks?.beam !== 'break'
+  const isNote = (index: number) => events[index]?.kind === 'notes'
+  const underBeam = (event: ScoreEvent | undefined) =>
+    beamable(event) ||
+    (rests !== 'break' && event?.kind === 'rest' && !event.hidden && event.duration.value >= 8)
+  const trimmed = (run: readonly number[]): number[] => {
+    const first = run.findIndex(isNote)
+    const last = run.findLastIndex(isNote)
+    return first < 0 ? [] : run.slice(first, last + 1)
+  }
   const joined = (index: number) => {
     const event = events[index]
     return event?.kind === 'notes' && event.marks?.beam === 'join'
@@ -113,12 +127,13 @@ export function beamPlan(
 
   const groups = eighthsGroups(time, meter, grouping)
   const plain = indices.filter(
-    (index) => beamable(events[index]) && events[index]?.tupletAt === undefined,
+    (index) => underBeam(events[index]) && events[index]?.tupletAt === undefined,
   )
   const beams = runsBy(plain, (index) => groupAt(groups, Math.max(0, at(index))))
     .flatMap((run) =>
       run.some((index) => (events[index]?.duration.value ?? 0) > 8) ? runsBy(run, beatOf) : [run],
     )
+    .map(trimmed)
     .reduce<number[][]>((merged, run) => {
       const last = merged.at(-1)
       const first = run[0] ?? -1

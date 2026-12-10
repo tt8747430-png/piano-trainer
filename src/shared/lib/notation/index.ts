@@ -50,6 +50,7 @@ export {
 export {
   barStartOf,
   BEAM_GROUPINGS,
+  BEAM_RESTS,
   beamedStems,
   beamGroupAt,
   beamPlan,
@@ -57,6 +58,7 @@ export {
   TUPLET_BRACKETS,
   TUPLET_NUMBERS,
   type BeamGrouping,
+  type BeamRests,
   type NotationStyle,
   type TupletBracket,
   type TupletNumber,

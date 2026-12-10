@@ -19,6 +19,7 @@ import {
 import {
   ACCIDENTAL_RULES,
   BEAM_GROUPINGS,
+  BEAM_RESTS,
   COURTESY_RULES,
   QUARTER_TONE_SIGNS,
   type AccidentalRule,
@@ -30,6 +31,7 @@ import {
   TUPLET_BRACKETS,
   TUPLET_NUMBERS,
   type BeamGrouping,
+  type BeamRests,
   type NotationStyle,
   type TupletBracket,
   type TupletNumber,
@@ -112,6 +114,7 @@ export interface PieceLayout {
   readonly measureNumbers?: MeasureNumbers
   readonly lastLine?: LastLine
   readonly beams?: BeamGrouping
+  readonly beamRests?: BeamRests
   readonly tupletNumber?: TupletNumber
   readonly tupletBracket?: TupletBracket
   readonly accidentals?: AccidentalRule
@@ -144,6 +147,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   measureNumbers: 'system',
   lastLine: 'pastHalf',
   beams: NOTATION_STYLE.beams,
+  beamRests: NOTATION_STYLE.beamRests,
   tupletNumber: NOTATION_STYLE.tupletNumber,
   tupletBracket: NOTATION_STYLE.tupletBracket,
   accidentals: NOTATION_STYLE.accidentals,
@@ -216,6 +220,7 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   keep('measureNumbers', oneOf(MEASURE_NUMBERS, saved.measureNumbers))
   keep('lastLine', oneOf(LAST_LINES, saved.lastLine))
   keep('beams', oneOf(BEAM_GROUPINGS, saved.beams))
+  keep('beamRests', oneOf(BEAM_RESTS, saved.beamRests))
   keep('tupletNumber', oneOf(TUPLET_NUMBERS, saved.tupletNumber))
   keep('tupletBracket', oneOf(TUPLET_BRACKETS, saved.tupletBracket))
   keep('accidentals', oneOf(ACCIDENTAL_RULES, saved.accidentals))
@@ -277,7 +282,7 @@ export const staffScale = (layout: PieceLayout | undefined): number =>
   (layout?.staffSize ?? STAFF_MM.standard) / STAFF_MM.standard
 
 export const notationStyleOf = (layout: PieceLayout | undefined): NotationStyle => {
-  const { beams, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones } =
+  const { beams, beamRests, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones } =
     fullLayout(layout)
-  return { beams, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones }
+  return { beams, beamRests, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones }
 }

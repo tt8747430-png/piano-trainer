@@ -324,6 +324,13 @@ export const editor = {
     normal: 'Normal',
     lastLine: 'Stretch last line',
     lastLineChoices: { never: 'Never', pastHalf: 'Past half full', always: 'Always' },
+    beamGrouping: 'Eighth notes',
+    beamRests: 'Rests',
+    beamRestChoices: {
+      break: 'Break the beam',
+      over: 'Beam over rests',
+      stemlets: 'Beam over rests, with stemlets',
+    },
     beamChoices: { meter: 'Standard', beat: 'Each beat' },
     tupletNumber: 'Number',
     tupletNumberChoices: { number: '3', ratio: '3:2', none: 'None' },

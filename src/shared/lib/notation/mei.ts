@@ -709,6 +709,7 @@ class Writer {
       measure.time,
       barStartOf(measure, this.score.meter),
       this.options.style?.beams,
+      this.options.style?.beamRests,
     )
     const opens = (groups: readonly (readonly number[])[], index: number) =>
       groups.some((group) => group[0] === index)

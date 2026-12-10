@@ -1167,3 +1167,13 @@ wavy lines follow them (Lines, below).
 | Selection as a column over the staff                                                                             | Owner refused                                           | Sheet, selection and playhead, loop round 58: "wraps the note's head and stem alone"                                                                                |
 | Flat's Live MIDI Arm panel and Place-your-recording step as separate screens                                     | The takes flow is drawn and ruled                       | Score editor: "Review your recording ported to its board"; "The takes are drawn (canvas 194)"                                                                       |
 | Quantize subdivisions in two rows (3 + 2)                                                                        | Owner ruled one row                                     | Score editor: "Quantize as one row of five (1/4 1/8 1/16 1/4t 1/8t, never 3 + 2)"                                                                                   |
+
+### Rests in beams, and stemlets (2026-12-10)
+
+Sibelius's keypad and Dorico's engraving options beam over rests and give each rest under a beam a stemlet; Verovio
+draws a beam over a rest inside `<beam>` but no stemlet (tested). Layout › Beam groups gains Rests: Break the beam
+(the default, as before), Beam over rests, Beam over rests, with stemlets (`beamRests`, `BEAM_RESTS`). Over rests, an
+eighth or shorter rest that is not hidden joins its beam group's beam when notes stand on both sides of it in the group;
+a rest at a group's start or end stays outside (`beamPlan`, trimmed). With stemlets, the app draws each one after
+engraving: a stem in the beam's own stroke, at the rest's centre, from the beam's edge toward the rest, stopping half a
+space short of it and never shorter than half a space (`drawStemlets`, `verovio/draw.ts`), on screen and on the page.

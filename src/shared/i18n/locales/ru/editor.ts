@@ -325,6 +325,13 @@ export const editor: LocaleResources['editor'] = {
     wide: 'Широко',
     normal: 'Обычно',
     lastLine: 'Растягивать последнюю строку',
+    beamGrouping: 'Восьмые',
+    beamRests: 'Паузы',
+    beamRestChoices: {
+      break: 'Прерывать ребро',
+      over: 'Ребро над паузами',
+      stemlets: 'Ребро над паузами, с короткими штилями',
+    },
     beamChoices: { meter: 'Стандартные', beat: 'По долям' },
     tupletNumber: 'Число',
     tupletNumberChoices: { number: '3', ratio: '3:2', none: 'Нет' },

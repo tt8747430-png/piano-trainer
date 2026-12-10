@@ -38,6 +38,7 @@ import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/l
 import {
   ACCIDENTAL_RULES,
   BEAM_GROUPINGS,
+  BEAM_RESTS,
   COURTESY_RULES,
   QUARTER_TONE_SIGNS,
   STAFF_NAME_FORMS,
@@ -524,16 +525,29 @@ export function LayoutPanel() {
         )}
         {fold(
           'beams',
-          t(`layout.beamChoices.${layout.beams}`),
-          <CheckedRows
-            label={t('layout.groups.beams')}
-            value={layout.beams}
-            options={BEAM_GROUPINGS.map((each) => ({
-              value: each,
-              label: t(`layout.beamChoices.${each}`),
-            }))}
-            onChange={(beams) => set({ beams })}
-          />,
+          `${t(`layout.beamChoices.${layout.beams}`)} · ${t(`layout.beamRestChoices.${layout.beamRests}`)}`,
+          <>
+            <span>{t('layout.beamGrouping')}</span>
+            <CheckedRows
+              label={t('layout.beamGrouping')}
+              value={layout.beams}
+              options={BEAM_GROUPINGS.map((each) => ({
+                value: each,
+                label: t(`layout.beamChoices.${each}`),
+              }))}
+              onChange={(beams) => set({ beams })}
+            />
+            <span>{t('layout.beamRests')}</span>
+            <CheckedRows
+              label={t('layout.beamRests')}
+              value={layout.beamRests}
+              options={BEAM_RESTS.map((each) => ({
+                value: each,
+                label: t(`layout.beamRestChoices.${each}`),
+              }))}
+              onChange={(beamRests) => set({ beamRests })}
+            />
+          </>,
         )}
         {fold(
           'tuplets',

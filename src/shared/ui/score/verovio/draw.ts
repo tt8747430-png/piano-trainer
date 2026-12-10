@@ -13,6 +13,7 @@ import type { ScoreLayout } from '../layout'
 import { engrave } from './engine'
 import type { PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
+import { glyphBox } from './svg-glyphs'
 import { drawJazzMarks } from './svg-jazz'
 import { restyleLines } from './svg-lines'
 import { shapeHeads } from './svg-shapes'
@@ -70,6 +71,7 @@ export async function drawScore(
     const element = sheet.querySelector('svg')
     if (!element) throw new Error('Verovio drew no score')
     if (options.text) sizeMusicText(element, options.text)
+    if (options.style?.beamRests === 'stemlets') drawStemlets(element)
     drawJazzMarks(element, score)
     centreFourBarRepeats(element)
     restyleLines(element)
@@ -165,6 +167,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) 
   creditsAside(element, options.credits)
   scaleFontSizes(element, 'g.pgHead [font-size]', textScale(page.text, 'title'))
   sizeMusicText(element, page.text)
+  if (page.style.beamRests === 'stemlets') drawStemlets(element)
   drawJazzMarks(element, score)
   centreFourBarRepeats(element)
   restyleLines(element)
@@ -317,6 +320,42 @@ function edgesOf(polygon: SVGPolygonElement): readonly Edge[] {
 }
 
 const FEATHER_LEVELS = 3
+const SVG_NS = 'http://www.w3.org/2000/svg'
+
+const along = (from: Edge, to: Edge, x: number) =>
+  to.x === from.x ? from.y : from.y + ((to.y - from.y) * (x - from.x)) / (to.x - from.x)
+
+function drawStemlets(svg: SVGSVGElement) {
+  for (const beam of svg.querySelectorAll('g.beam')) {
+    const rests = [...beam.querySelectorAll(':scope > g.rest')]
+    const primary = [...beam.children].find(
+      (child): child is SVGPolygonElement => child.tagName.toLowerCase() === 'polygon',
+    )
+    if (rests.length === 0 || !primary) continue
+    const [a, b, c, d] = edgesOf(primary)
+    if (!a || !b || !c || !d) continue
+    const space = Math.abs(a.y - d.y) * 2
+    const stem = beam.querySelector('g.stem path')
+    const head = glyphBox(beam.querySelector('g.notehead use'), space)
+    if (!stem || !head) continue
+    const down = head.top > Math.max(a.y, d.y)
+    for (const rest of rests) {
+      const box = glyphBox(rest.querySelector('use'), space)
+      if (!box) continue
+      const x = (box.left + box.right) / 2
+      const edges = [along(a, b, x), along(d, c, x)]
+      const from = down ? Math.max(...edges) : Math.min(...edges)
+      const reach = down ? box.top - space / 2 : box.bottom + space / 2
+      const to = down ? Math.max(reach, from + space / 2) : Math.min(reach, from - space / 2)
+      const group = svg.ownerDocument.createElementNS(SVG_NS, 'g')
+      group.setAttribute('class', 'stem stemlet')
+      const path = stem.cloneNode() as SVGPathElement
+      path.setAttribute('d', `M${x} ${from} L${x} ${to}`)
+      group.append(path)
+      rest.append(group)
+    }
+  }
+}
 
 function featherBeams(svg: SVGSVGElement) {
   for (const beam of svg.querySelectorAll('g.beam[id^="feather-"]')) {

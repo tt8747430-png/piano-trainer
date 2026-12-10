@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [text][drags][canvas][look] Text on the score as text boxes
-- Reached: reading the owner's photos and the editor's text marks
+- Item: [notation] Stemlets on rests under a beam
+- Reached: reading how beams over rests are drawn
 
 ## The owner's asks, verbatim (open)
 
@@ -92,5 +92,4 @@ after every compaction, so the plan is read from the file, never from a summary.
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
       finer grid would hide every learner's songs unless the stores learn to carry a save forward.
-- [ ] [notation] Stemlets on rests under a beam (Sibelius's keypad, Dorico's): Verovio draws none (tested), drawn by the app.
 - Parked: MuseScore's per-bar Stretch ({ }): Verovio ignores a measure's width (tested 2026-12-10, identical note positions).
