@@ -238,6 +238,9 @@ owner's, typos fixed.
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.
 
+- **Search runs every shortcut (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):**
+  Search lists the screen's shortcuts after its suggested acts and runs the one chosen, as Dorico's Jump bar.
+
 - **Movements (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Bars gains New
   movement, as Dorico's flows: a final barline before it, a new line, its bars counted from 1 with full staff names.
 

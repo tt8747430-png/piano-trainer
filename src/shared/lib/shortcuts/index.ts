@@ -10,4 +10,10 @@ export {
 export { inPopUp, isTyping, takesKey } from './guards'
 export type { Shortcut } from './registry'
 export { ShortcutsProvider } from './ShortcutsProvider'
-export { useListedShortcuts, useShortcuts, useShortcutsPlatform } from './use-shortcuts'
+export {
+  useListedShortcuts,
+  useRunnableShortcuts,
+  useShortcuts,
+  useShortcutsPlatform,
+  type RunnableShortcut,
+} from './use-shortcuts'

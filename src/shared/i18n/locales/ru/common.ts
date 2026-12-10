@@ -163,6 +163,7 @@ export const common: LocaleResources['common'] = {
     placeholder: 'Найти действие или инструмент',
     suggested: 'Предложено',
     found: 'Действия',
+    shortcuts: 'Сочетания клавиш',
     none: 'Нет действия «{{query}}»',
     choose: '↑↓ выбрать',
     do: 'Enter выполнить',

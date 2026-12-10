@@ -1226,6 +1226,17 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Search runs every shortcut (built 2026-12-10)
+
+Search at the rail's foot (/, ⌘K) lists, after its Suggested acts, every shortcut the screen holds under Shortcuts
+(the keyboard glyph, its keys at the end), and Enter or a click runs it, as Dorico's Jump bar (J) runs any command
+by name (`dorico/piano-trainer-comparison`, M6). The rows are the screen's registered shortcuts (`useRunnableShortcuts`,
+the screen, view and app groups, never the piano's letters) and the editor's own key table, each row that is one
+tool running that tool (`actions.runTool`, the one `perform` the keys use) and Play from here, or stop the
+transport. Typing filters both groups; the list scrolls inside the card, the chosen row kept in view. A row a key
+range only names (1–7, ←→) is not listed. On the Player the same Search lists the Player's shortcuts. Board: the
+search card's Shortcuts group.
+
 #### Movements (built 2026-12-10)
 
 Bars gains New movement after Page break, as Dorico's flows (Setup › Add Flow, ⇧F; `dorico/piano-trainer-comparison`,

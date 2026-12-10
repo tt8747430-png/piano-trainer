@@ -158,6 +158,7 @@ export const common = {
     placeholder: 'Search for an act or a tool',
     suggested: 'Suggested',
     found: 'Acts',
+    shortcuts: 'Shortcuts',
     none: 'No act called “{{query}}”',
     choose: '↑↓ to choose',
     do: 'Enter to do',

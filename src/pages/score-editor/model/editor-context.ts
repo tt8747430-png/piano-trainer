@@ -10,6 +10,7 @@ import type { Scheduled } from '@/shared/lib/schedule'
 import type { SheetField } from '@/widgets/score-sheet'
 import type { EditorTakes } from './use-editor-takes'
 import type { EditorTarget } from './editor-target'
+import type { Tool } from './shortcuts'
 
 export type CreditsFrom = 'menu' | 'score'
 
@@ -39,6 +40,7 @@ export interface ScoreEditorValue {
     readonly close: () => void
     readonly dismissUnsaved: () => void
     readonly goToBar: (printed: number) => void
+    readonly runTool: (tool: Tool) => void
   }
   readonly view: {
     readonly chordNames: boolean

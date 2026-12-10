@@ -3,7 +3,7 @@ import type { KeyPress } from '@/shared/lib/shortcuts'
 import type { TupletCount } from '@/shared/lib/notation'
 import type { SheetField } from '@/widgets/score-sheet'
 
-type Shortcut =
+export type EditorShortcut =
   | EditorAction
   | { readonly type: 'field'; readonly field: SheetField['kind'] }
   | { readonly type: 'goTo' }
@@ -18,7 +18,7 @@ interface ToolCombo {
 }
 
 interface ToolShortcut extends ToolCombo {
-  readonly does: Shortcut
+  readonly does: EditorShortcut
 }
 
 const tuplet = (num: TupletCount): ToolShortcut => ({
@@ -179,7 +179,7 @@ export function toolCaps(
   ]
 }
 
-const KEYPAD: Readonly<Record<string, Shortcut>> = {
+const KEYPAD: Readonly<Record<string, EditorShortcut>> = {
   Numpad1: { type: 'value', value: 32 },
   Numpad2: { type: 'value', value: 16 },
   Numpad3: { type: 'value', value: 8 },
@@ -200,7 +200,7 @@ const KEYPAD: Readonly<Record<string, Shortcut>> = {
 const CLIP_EDITS = { KeyC: 'copy', KeyX: 'cut', KeyV: 'paste' } as const
 const isClipKey = (code: string): code is keyof typeof CLIP_EDITS => Object.hasOwn(CLIP_EDITS, code)
 
-export function shortcutOf(press: KeyPress, layer: Layer): Shortcut | null {
+export function shortcutOf(press: KeyPress, layer: Layer): EditorShortcut | null {
   const mod = press.metaKey || press.ctrlKey
   if (mod) {
     if (press.code === 'KeyZ') return { type: press.shiftKey ? 'redo' : 'undo' }
@@ -217,7 +217,7 @@ export function shortcutOf(press: KeyPress, layer: Layer): Shortcut | null {
   const interval = /^Digit([2-8])$/.exec(press.code)?.[1]
   if (press.altKey && !mod && interval && layer !== 'chords')
     return { type: 'interval', steps: (Number(interval) - 1) * (press.shiftKey ? -1 : 1) }
-  const move = (by: CaretMove, direction: -1 | 1): Shortcut => ({
+  const move = (by: CaretMove, direction: -1 | 1): EditorShortcut => ({
     type: 'move',
     by,
     direction,

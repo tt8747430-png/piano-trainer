@@ -50,7 +50,7 @@ import type { ScoreEditorValue } from './editor-context'
 import type { EditSearch } from './edit-search'
 import { savedMusic, savingTo, type EditorTarget } from './editor-target'
 import { layerInSight, rowsInSight } from './rows-in-sight'
-import { shortcutOf } from './shortcuts'
+import { shortcutOf, TOOL_SHORTCUTS, type EditorShortcut, type Tool } from './shortcuts'
 import { fieldOf } from './fields'
 import type { CreditsFrom } from './editor-context'
 import { heardEdit, heardLevel } from './heard-edit'
@@ -316,29 +316,31 @@ export function useScoreEditor(
       return
     }
     const shortcut = shortcutOf(event, store.getState().layer)
-    if (!shortcut) return
+    if (shortcut && perform(shortcut)) event.preventDefault()
+  })
+  const perform = (shortcut: EditorShortcut): boolean => {
     if (shortcut.type === 'goTo') {
-      event.preventDefault()
       setGoingTo(true)
-      return
+      return true
     }
     if (shortcut.type === 'scrub') {
-      event.preventDefault()
       if (!hearing.current.playing) scrub(shortcut.direction)
-      return
+      return true
     }
     if (shortcut.type === 'field') {
-      event.preventDefault()
       openField(fieldOf(shortcut.field))
-      return
+      return true
     }
     if (shortcut.type === 'deselect') {
       const { selection, chordNote, grace } = store.getState()
-      if (selection === null && chordNote === null && !grace) return
+      if (selection === null && chordNote === null && !grace) return false
     }
-    event.preventDefault()
     dispatch(shortcut)
-  })
+    return true
+  }
+  const runTool = (tool: Tool) => {
+    perform(TOOL_SHORTCUTS[tool].does)
+  }
   useEffect(() => {
     const listener = (event: KeyboardEvent) => onKeyDown(event)
     window.addEventListener('keydown', listener)
@@ -382,6 +384,7 @@ export function useScoreEditor(
       close,
       dismissUnsaved: () => setUnsaved(false),
       goToBar,
+      runTool,
     },
     view: {
       chordNames: shown.chordNames,

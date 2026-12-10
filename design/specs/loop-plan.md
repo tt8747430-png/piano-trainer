@@ -137,3 +137,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Sibelius's Test sound per part in Audio › Volume (§3, Ref p.614).
 - [x] Dorico's M16: 2-up and Booklet PDFs in Export.
 - [x] Dorico's M10: several movements (flows) in one song (Bars › New movement).
+- [x] Dorico's M6: Search runs every shortcut by name, as the Jump bar.

@@ -3,7 +3,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   keyHint,
+  keysSaid,
   tipWithKeys,
+  useRunnableShortcuts,
   useShortcuts,
   useShortcutsPlatform,
   type Combo,
@@ -26,6 +28,17 @@ export function RailActs({
   const [searching, setSearching] = useState(false)
   const mac = useShortcutsPlatform()
   const search = () => setSearching(true)
+  const runnable = useRunnableShortcuts()
+  const named = new Set([...acts.map((act) => act.label), t('rail.search')])
+  const more: SearchedAct[] = runnable
+    .filter((shortcut) => !named.has(shortcut.label))
+    .map((shortcut, index) => ({
+      id: `key-${index}`,
+      label: shortcut.label,
+      icon: Keyboard,
+      keys: keysSaid(shortcut.keys, mac),
+      run: shortcut.run,
+    }))
   const searchKey = quickOnly ? QUICK_SEARCH : SEARCH
   useShortcuts(
     t('shortcuts.panels'),
@@ -52,7 +65,7 @@ export function RailActs({
         tip={tipWithKeys(t('rail.shortcuts'), ['?'], mac)}
         onClick={openShortcuts}
       />
-      <ActSearch open={searching} onOpenChange={setSearching} acts={acts} />
+      <ActSearch open={searching} onOpenChange={setSearching} acts={acts} more={more} />
     </>
   )
 }
