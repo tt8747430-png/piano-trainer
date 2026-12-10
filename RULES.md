@@ -83,7 +83,8 @@ why. Changed in the same commit as its source.
 - A ··· opens a menu at its button; a laptop centres only a form, an unrecoverable question or Settings.
   → ui-and-mockups
 - Glass only on what floats; no card in a card; a phone section scrolls one way. → craft-details, ui-and-mockups
-- Before a publish or a port: the seven questions and scan first; `edge-lines` measures. → seven-questions, edge-lines
+- Before a publish or a port: the screen check, 23 questions in one list; `edge-lines` draws the lines.
+  → owner-way/references/screen-check.md
 
 ## Checking
 

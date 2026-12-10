@@ -5,6 +5,9 @@ description: Use in piano-trainer on every screen or canvas board before a publi
 
 # Edge lines
 
+> The everyday list is [`owner-way/references/screen-check.md`](../owner-way/references/screen-check.md), which
+> merges this skill's questions with the others; this file keeps the depth and the sources.
+
 The owner checks a screen by drawing on it: lines down the left edges, across the tops, between blocks, boxes round
 what feels wrong. This skill does the same, measured, then names the law each mark breaks and fixes it the same turn
 (`owner-way`: fix what you notice). It runs with `seven-questions` (the seven and Scan first), never instead of them.

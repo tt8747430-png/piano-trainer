@@ -40,10 +40,7 @@
       "src/pages/score-editor/ui/EditorRail.tsx"
     ],
     "words": [".claude/skills/ux-writing/SKILL.md"],
-    "look": [
-      ".claude/skills/seven-questions/SKILL.md",
-      ".claude/skills/owner-way/references/craft-details.md"
-    ],
+    "look": [".claude/skills/owner-way/references/screen-check.md"],
     "check": [".claude/skills/owner-way/references/testing.md", "design/canvas/checks/README.md"],
     "canvas": ["design/canvas/editor.py", "design/canvas/kit.py", "design/canvas/checks/README.md"],
     "data": [".claude/skills/owner-way/SKILL.md (Whose decision)", "src/shared/lib/saved-store.ts"]

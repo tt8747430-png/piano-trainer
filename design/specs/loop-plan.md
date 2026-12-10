@@ -23,7 +23,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Area: `score-editor`
 - Item: the instructions refactored (`design/specs/instructions-refactor.md`), step 1 of 7.
-- Reached: the research indexes (step 5); next, one screen check (step 6).
+- Reached: one screen check (step 6); next, the budget and rules-check scripts (step 7).
 
 ## The owner's asks, verbatim (open)
 

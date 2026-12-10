@@ -5,6 +5,9 @@ description: Use in piano-trainer on every screen, canvas board or port, before 
 
 # The seven questions, then scan first
 
+> The everyday list is [`owner-way/references/screen-check.md`](../owner-way/references/screen-check.md), which
+> merges this skill's questions with the others; this file keeps the depth and the sources.
+
 Ask both parts of every screen, phone and laptop, Day and Night, before each publish and again before a port is
 called done. A "no" is fixed before the publish, never only reported. `edge-lines` measures the same screen; it runs
 beside these questions, never instead of them. What premium means for the area, and the one decision only Piano

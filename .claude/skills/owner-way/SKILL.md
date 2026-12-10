@@ -22,7 +22,7 @@ owner judges the work and how they want it run.
 | Any outside skill (`ui-craft`, `impeccable`…) | `.claude/skills/SOURCES.md`; `CLAUDE.md`, `DESIGN.md` and the rulings win over it |
 | Redesigning a whole screen or its settings | `redesigning-a-screen` |
 | Before saying a screen is done | [testing](references/testing.md) |
-| Reviewing a screen | [ux-principles](references/ux-principles.md), `edge-lines` |
+| Reviewing a screen | [screen-check](references/screen-check.md) (the merged list), `edge-lines` for the lines |
 | Starting an agent | [agent-brief](references/agent-brief.md) |
 
 ## The quality bar
