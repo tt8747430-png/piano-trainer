@@ -35,7 +35,13 @@ import {
   type SheetView,
 } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
-import { audibleHands, chordSounds, schedule, type Scheduled } from '@/shared/lib/schedule'
+import {
+  audibleHands,
+  beatGroupSounds,
+  chordSounds,
+  schedule,
+  type Scheduled,
+} from '@/shared/lib/schedule'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { inPopUp, isTyping } from '@/shared/lib/shortcuts'
 import { arrangeDraft } from './arrange-draft'
@@ -192,6 +198,20 @@ export function useScoreEditor(
   )
   useMidiKeyDown(play)
 
+  const scrub = (direction: -1 | 1) => {
+    const { draft, caret, layer } = store.getState()
+    const arranged = arrangeDraft(draft)
+    const groups = arranged.beatGroups
+    const index =
+      direction > 0
+        ? groups.findIndex((group) => group.tick > caret)
+        : groups.findLastIndex((group) => group.tick < caret)
+    const group = groups[index]
+    if (!group) return
+    store.dispatch({ type: 'place', tick: group.tick, layer })
+    sound(beatGroupSounds(arranged, index, { tempo: draft.tempo, hands: audibleHands('both') }))
+  }
+
   const [pass, setPass] = useState<Scheduled | null>(null)
   const [speed, setSpeed] = useState(1)
   const [click, setClick] = useState(false)
@@ -300,6 +320,11 @@ export function useScoreEditor(
     if (shortcut.type === 'goTo') {
       event.preventDefault()
       setGoingTo(true)
+      return
+    }
+    if (shortcut.type === 'scrub') {
+      event.preventDefault()
+      if (!hearing.current.playing) scrub(shortcut.direction)
       return
     }
     if (shortcut.type === 'field') {

@@ -13,6 +13,7 @@ export function useEditorShortcutList(): void {
     })
   useShortcuts(t('shortcuts.group'), [
     { label: t('shortcuts.play'), shown: [t('shortcuts.space')] },
+    { label: t('shortcuts.scrub'), shown: keys('scrubBack', 'scrubOn') },
     { label: t('shortcuts.value'), shown: ['1', '–', '7'] },
     { label: t('shortcuts.dot'), shown: keys('dot') },
     { label: t('shortcuts.doubleDot'), shown: keys('doubleDot') },

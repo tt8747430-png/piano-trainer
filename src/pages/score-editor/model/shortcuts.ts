@@ -7,6 +7,7 @@ type Shortcut =
   | EditorAction
   | { readonly type: 'field'; readonly field: SheetField['kind'] }
   | { readonly type: 'goTo' }
+  | { readonly type: 'scrub'; readonly direction: -1 | 1 }
 
 interface ToolCombo {
   readonly code: string
@@ -119,6 +120,8 @@ export const TOOL_SHORTCUTS = {
     does: { type: 'barMarks', choice: 'rehearsalMark' },
   },
   repeatEnd: { code: 'BracketRight', cap: ']', does: { type: 'barMarks', choice: 'repeatEnd' } },
+  scrubBack: { code: 'BracketLeft', cap: '[', shift: true, does: { type: 'scrub', direction: -1 } },
+  scrubOn: { code: 'BracketRight', cap: ']', shift: true, does: { type: 'scrub', direction: 1 } },
   mode: { code: 'KeyI', cap: 'I', does: { type: 'mode' } },
   voiceTwo: { code: 'KeyV', cap: 'V', shift: true, does: { type: 'voice' } },
   chord: { code: 'KeyK', cap: 'K', mod: true, does: { type: 'field', field: 'chord' } },

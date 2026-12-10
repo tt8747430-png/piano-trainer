@@ -822,6 +822,7 @@ export const editor = {
     tip: 'Lasso: drag a box over the notes',
   },
   shortcuts: {
+    scrub: 'Scrub back or on',
     group: 'Score editor',
     view: 'View',
     space: 'Space',

@@ -1226,6 +1226,14 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Scrub (built 2026-12-10)
+
+Sibelius's Scrub (Play › Transport, `[` and `]`, its step play; `SHORTCUTS.md` 488–489) steps the playback line and
+sounds what is under it. The Player's ← and → already do this, stepping a beat and sounding it. In the editor, where
+the arrows move the caret in silence and `[` `]` write repeat barlines, ⇧] and ⇧[ step the caret to the next or
+previous beat of any staff and sound every staff there, as the Player's step does (`beatGroupSounds`); held, they
+repeat. They rest while the song plays. Keyboard shortcuts lists them after Play.
+
 #### Gap after final barlines (built 2026-12-10)
 
 Playback options gains Gap after final barlines after Repeats after D.C. and D.S., a stepper of seconds (0 to 10 by

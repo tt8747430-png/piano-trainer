@@ -834,6 +834,7 @@ export const editor: LocaleResources['editor'] = {
     tip: 'Лассо: обведите ноты рамкой',
   },
   shortcuts: {
+    scrub: 'Прослушать шаг назад или вперёд',
     group: 'Редактор нот',
     view: 'Вид',
     space: 'Пробел',
