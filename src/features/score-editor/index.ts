@@ -48,6 +48,7 @@ export {
   carriesQuarterTone,
   carriesMicrotone,
   carriesNaturalSign,
+  carriesAccidentals,
   type NaturalSign,
   notesAt,
   rotatable,

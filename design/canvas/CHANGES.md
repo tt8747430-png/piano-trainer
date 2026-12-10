@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · NOACC · Pitch gains Remove accidentals after Courtesy accidental, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · 445a36971 · RMTIME · The note's right-click menu gains Remove selected range (⌘⌦) before Delete, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1103

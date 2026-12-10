@@ -411,6 +411,29 @@ export function toggleNaturalSign(
   })
 }
 
+const accidentalless = (draft: Draft, n: DraftNote): SpelledNote =>
+  letterInKey(n.spelled.letter, keyAt(draft, n.startTick))
+
+export const carriesAccidentals = (draft: Draft, notes: readonly DraftNote[]): boolean =>
+  notes.some(
+    (n) =>
+      n.courtesy ||
+      n.marks?.quarter ||
+      n.marks?.microtone ||
+      n.marks?.natural ||
+      accidentalless(draft, n).accidental !== n.spelled.accidental,
+  )
+
+export function removeAccidentals(draft: Draft, layer: NoteLayer, where: Where): Draft {
+  return changeAt(draft, layer, where, (n) => {
+    const spelled = accidentalless(draft, n)
+    const moved = n.midi + spelled.accidental - n.spelled.accidental
+    if (moved < PIANO.from || moved > PIANO.to) return null
+    const { courtesy: _courtesy, ...plain } = n
+    return withQuarter({ ...plain, midi: midi(moved), spelled }, undefined)
+  })
+}
+
 function withQuarter(n: DraftNote, quarter: QuarterTone | undefined): DraftNote {
   const { quarter: _quarter, microtone: _microtone, natural: _natural, ...rest } = n.marks ?? {}
   const marks = quarter ? { ...rest, quarter } : rest

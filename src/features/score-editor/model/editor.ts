@@ -78,6 +78,7 @@ import {
   notesAt,
   respellNotes,
   courtesyNotes,
+  removeAccidentals,
   crossNotes,
   setDuration,
   setFingers,
@@ -737,6 +738,15 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           })
     case 'renameChord':
       return layer === 'chords' ? chordRenamed(state) : state
+    case 'removeAccidentals': {
+      if (layer === 'chords') return state
+      const next = removeAccidentals(draft, layer, spellSpan(state))
+      return commit(state, next, {
+        struck: null,
+        selection: state.selection,
+        ...accidentalMoved(state, next),
+      })
+    }
     case 'courtesy':
       return layer === 'chords'
         ? state

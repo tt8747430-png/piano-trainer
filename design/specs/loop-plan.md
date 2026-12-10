@@ -164,3 +164,6 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Five caesuras (Dorico Holds and Pauses); the board's Articulations brought level (Portato, Breath mark).
 - [x] The board's palette brought level with the app's keys, section by section.
 - [x] Remove selected range ⌘Delete (MuseScore).
+- [x] Cautionary accidental in parentheses: already built (Courtesy accidental, ⌥=).
+- [x] Respell chord symbol and Equivalent chord text: already built (Respell, Rename on the chord row).
+- [x] Remove accidentals (Sibelius's keypad 0 on the Accidentals layout).

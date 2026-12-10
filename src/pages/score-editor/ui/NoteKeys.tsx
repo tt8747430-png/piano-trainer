@@ -25,6 +25,7 @@ import {
   headOf,
   canTie,
   carriesAccidental,
+  carriesAccidentals,
   carriesQuarterTone,
   carriesMicrotone,
   carriesNaturalSign,
@@ -521,6 +522,33 @@ function CourtesyKey() {
       >
         (<Sharp />)
       </span>
+    </PaletteKey>
+  )
+}
+
+function RemoveAccidentalsKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const carried = useEditorState((state) => carriesAccidentals(state.draft, spellNotes(state)))
+  return (
+    <PaletteKey
+      label={t('removeAccidentals')}
+      disabled={!carried}
+      reason={t('reason.noAccidentals')}
+      onClick={() => actions.dispatch({ type: 'removeAccidentals' })}
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="size-6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M9 5v12M13 4v12M6 10l10-2M6 15l10-2M4 20L20 4" />
+      </svg>
     </PaletteKey>
   )
 }
@@ -1228,6 +1256,7 @@ export function PitchKeys() {
       <MicrotoneKeys />
       {use(ToolbarHere) ? null : <RespellKey />}
       <CourtesyKey />
+      <RemoveAccidentalsKey />
       {pairs.flatMap(({ by, up, down, move, size }) => [
         <PaletteKey key={up} label={up} onClick={() => move(size)}>
           <Move up by={by} />

@@ -74,6 +74,7 @@ export const editor = {
   reason: {
     chooseNote: 'Select one or more notes first.',
     noArticulations: 'Select notes with articulations first.',
+    noAccidentals: 'Select notes with accidentals first.',
     noEquivalent: 'Select a chord symbol whose notes have another name.',
     noEmptyBar: 'Choose bars with no notes on this staff.',
     noSecondVoice: 'Choose bars with a voice 2 on a piano staff.',
@@ -512,6 +513,7 @@ export const editor = {
   cueSize: 'Cue size',
   laissezVibrer: 'Laissez vibrer tie',
   forceDuration: 'Force duration',
+  removeAccidentals: 'Remove accidentals',
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',

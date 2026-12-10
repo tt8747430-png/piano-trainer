@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Remove accidentals (the loop, 2026-12-10, Sibelius's keypad 0):** Pitch's key after Courtesy accidental returns
+  the chosen notes to the key's pitches, every printed accidental gone.
 - **Remove selected range (the loop, 2026-12-10, MuseScore's Ctrl+Del):** ⌘Delete takes the chosen span's time out
   of every staff; the bar shortens.
 - **Five caesuras (the loop, 2026-12-10, Dorico's Holds and Pauses):** Articulations hold Caesura, Thick, Short,
