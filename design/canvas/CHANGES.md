@@ -8,25 +8,19 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · RESTMOVE · Keyboard shortcuts › On the score gains Move a rest (Drag it up or down): a rest dragged on its staff moves by staff positions, as Sibelius's rest drag · EditorLaptop, EditorDraftLaptop · **pending**
-
-- 2026-12-10 · TILEDROP · Keyboard shortcuts › On the score gains Put a mark on a note (Drag its tile to the note): any palette tile dragged onto a notehead chooses that note and applies the tile, as MuseScore's palette drag · EditorLaptop, EditorDraftLaptop · **pending**
-
-- 2026-12-10 · WEDGES · the chosen note carries two wedge grips under its staff, < before it and > after it (the selection's blue), "Drag to a note: crescendo" and "… diminuendo", and Keyboard shortcuts › On the score lists Crescendo or diminuendo (Drag a wedge to a note) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-
-- 2026-12-10 · STEMFLIP · Keyboard shortcuts › On the score gains Flip a stem (Drag it across the note) · EditorLaptop, EditorDraftLaptop · **pending**
-
-- 2026-12-10 · SIDEWAYS · Keyboard shortcuts › On the score gains Move a note in time (Drag it sideways): the chosen note's grip drags up or down for pitch and sideways past its neighbours, as ⌘⌥← → · EditorLaptop, EditorDraftLaptop · **pending**
-
-- 2026-12-10 · ARCGRIP · the chosen note carries an arc grip at its head's right (below a stem-up note, above a stem-down one; the selection's blue), "Drag to a note: a tie or a slur", and Keyboard shortcuts › On the score lists Tie or slur (Drag the arc to a note): drawn to the next note of the same pitch it ties, to any other note it slurs · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-
-
-
-
-
-
-
 ## Changes
+
+- 2026-12-10 · RESTMOVE · Keyboard shortcuts › On the score gains Move a rest (Drag it up or down): a rest dragged on its staff moves by staff positions, as Sibelius's rest drag · EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · TILEDROP · Keyboard shortcuts › On the score gains Put a mark on a note (Drag its tile to the note): any palette tile dragged onto a notehead chooses that note and applies the tile, as MuseScore's palette drag · EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · WEDGES · the chosen note carries two wedge grips under its staff, < before it and > after it (the selection's blue), "Drag to a note: crescendo" and "… diminuendo", and Keyboard shortcuts › On the score lists Crescendo or diminuendo (Drag a wedge to a note) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · STEMFLIP · Keyboard shortcuts › On the score gains Flip a stem (Drag it across the note) · EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · SIDEWAYS · Keyboard shortcuts › On the score gains Move a note in time (Drag it sideways): the chosen note's grip drags up or down for pitch and sideways past its neighbours, as ⌘⌥← → · EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · ARCGRIP · the chosen note carries an arc grip at its head's right (below a stem-up note, above a stem-down one; the selection's blue), "Drag to a note: a tie or a slur", and Keyboard shortcuts › On the score lists Tie or slur (Drag the arc to a note): drawn to the next note of the same pitch it ties, to any other note it slurs · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1087
 
 - 2026-12-10 · BEAMBREAK · Keyboard shortcuts › On the score gains Break a beam (Drag a stem away): a beamed note's stem tip dragged off, away from any stem, ends the beam before it · EditorLaptop, EditorDraftLaptop · v1086
 

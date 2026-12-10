@@ -82,15 +82,15 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a slur's end dragged onto another note re-attaches it there (built earlier, spec item 5; listed in Shortcuts);
   - [x] a drag from one stem's tip to another's beams the notes between (v1085);
   - [x] a beamed note's stem tip dragged away from its beam breaks it there (v1086);
-  - [x] a tie or slur drawn by dragging the chosen note's arc grip to a note (pending publish);
-  - [x] a hairpin drawn by dragging out from under a note (pending publish);
-  - [x] a note dragged sideways moves it in time (pending publish);
-  - [x] a stem dragged across its note flips it (pending publish);
+  - [x] a tie or slur drawn by dragging the chosen note's arc grip to a note (v1087);
+  - [x] a hairpin drawn by dragging out from under a note (v1087);
+  - [x] a note dragged sideways moves it in time (v1087);
+  - [x] a stem dragged across its note flips it (v1087);
   - [x] an audit of every feature for its pen-and-paper gesture (Sibelius `DRAG_INTERACTIONS.md` §0–6 against the
         spec's built drags), each found one queued here:
-  - [x] a palette tile dragged onto a note puts its mark there (pending publish) (MuseScore's drag from a palette; Flat and Dorico
+  - [x] a palette tile dragged onto a note puts its mark there (v1087) (MuseScore's drag from a palette; Flat and Dorico
         apply to the selection);
-  - [x] a rest dragged up or down moves it on the staff (pending publish) (Sibelius N3, MEI `loc`);
+  - [x] a rest dragged up or down moves it on the staff (v1087) (Sibelius N3, MEI `loc`);
   - [ ] a stem's tip dragged along its stem lengthens or shortens it (Sibelius N7, MEI `stem.len`);
   - [ ] a beam dragged across its notes flips its stems (Sibelius N8, the stem gesture for a whole beam);
   - [ ] a tie's or slur's middle dragged up or down flips or deepens its arch (Sibelius N14, L9; MEI `curvedir`,
