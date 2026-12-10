@@ -84,8 +84,67 @@ for k, g, n in ORN:
         ORNW[k] = 1
 for k, g in {'jbend': 'brassBend', 'jflip': 'brassFlip', 'jturn': 'brassJazzTurn', 'jsmear': 'brassSmear'}.items():
     ICONS[k] = icon([(g, 0, 0)], box=16)
+
+class Staff:
+    def __init__(self, width):
+        self.width = width
+
+    def draw(self, pen):
+        for i in range(5):
+            y = i * SP
+            pen.moveTo((0, y - 8)); pen.lineTo((self.width, y - 8)); pen.lineTo((self.width, y + 8)); pen.lineTo((0, y + 8)); pen.closePath()
+
+
+def staffed(parts, width):
+    bp = BoundsPen(gs); draw(bp, parts)
+    return parts, width
+
+
+def keyicon(n):
+    sharps = [4, 2.5, 4.5, 3, 1.5, 3.5, 2]
+    flats = [2, 3.5, 1.5, 3, 1, 2.5, 0.5]
+    pos = sharps if n > 0 else flats
+    g = 'accidentalSharp' if n > 0 else 'accidentalFlat'
+    lead = (max(abs(n) * 1.0 + 1.6, 8) - abs(n) * 1.0) / 2
+    parts = [(g, lead + i * 1.0, pos[i]) for i in range(abs(n))]
+    width = max(abs(n) * 1.0 + 1.6, 8) * SP
+    sp = SVGPathPen(gs, ntos=lambda v: ('%.2f' % v).rstrip('0').rstrip('.'))
+    k = 4.6 / SP
+    ox = (56 - width * k) / 2
+    oy = 12 + 2 * SP * k
+    t = TransformPen(sp, (k, 0, 0, -k, ox, oy))
+    Staff(width).draw(t)
+    draw(t, parts)
+    return sp.getCommands()
+
+
+for n in range(-7, 8):
+    ICONS['key%d' % n] = keyicon(n)
+TSD = {'C': ['timeSigCommon'], 'C|': ['timeSigCutCommon'], 'X': ['timeSigX']}
+TS = ['2/4', '2/2', 'C|', '3/2', '3/4', '3/8', '4/4', 'C', '5/4', '5/8', '6/4', '6/8', '7/8', '9/8', '12/8', 'X']
+
+
+def tsicon(t):
+    if t in TSD:
+        return icon([(TSD[t][0], 0, 0)], box=18)
+    a, b = t.split('/')
+    def row(num, dy):
+        w = sum(gs[gname('timeSig' + c)].width for c in num) / SP
+        x, out = -w / 2, []
+        for c in num:
+            out.append(('timeSig' + c, x, dy)); x += gs[gname('timeSig' + c)].width / SP
+        return out
+    return icon(row(a, 1) + row(b, -1), box=20)
+
+
+TSID = {t: 'ts' + t.replace('/', '_').replace('|', 'cut') for t in TS}
+for t in TS:
+    ICONS[TSID[t]] = tsicon(t)
+for k, g in {'ka3b': 'accidentalTripleFlat', 'ka2b': 'accidentalDoubleFlat', 'kab': 'accidentalFlat', 'kan': 'accidentalNatural', 'kas': 'accidentalSharp', 'ka2s': 'accidentalDoubleSharp', 'ka3s': 'accidentalTripleSharp'}.items():
+    ICONS[k] = icon([(g, 0, 0)], scale=7, wide=24)
+KEYW = ['key%d' % n for n in range(-7, 8)]
 STRIP = {'Clef': [('gClef', 0, 0)], 'Key': [('accidentalSharp', 0, 0.5), ('accidentalSharp', 1.1, -1)], 'Time': [('timeSig3', 0, 1), ('timeSig4', 0, -1)], 'Dynamics': [('dynamicForte', 0, 0)], 'Ornaments': [('ornamentTrill', 0, 0)], 'Holds and pauses': [('fermataAbove', 0, 0)], 'Pedals': [('stringsUpBow', 0, 0), ('stringsDownBow', 1.5, 0)], 'Tempo': [('metNoteQuarterUp', 0, 0)]}
 STRIPI = {k: icon(v, box=22) for k, v in STRIP.items()}
-WIDE = [t for t in ICONS if all(c in DYN for c in t)] + list(HP) + list(ORNW)
+WIDE = [t for t in ICONS if all(c in DYN for c in t)] + list(HP) + list(ORNW) + KEYW
 json.dump({'tiles': ICONS, 'strip': STRIPI, 'wide': WIDE}, open(OUT, 'w'), separators=(',', ':'))
 print(len(ICONS), 'tiles', len(STRIPI), 'strip')

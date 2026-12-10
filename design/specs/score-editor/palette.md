@@ -211,3 +211,13 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   wide, 4 (three to a row), as Dorico's Baroque and Classical rows run four then three; `DCOLS` sets a section's
   count where Dorico keeps one; `GSPAN` sets one item (the Vibrato bar line across the row). A section can continue
   without a head after a button (Jazz after Remove).
+
+- **Time and Key signatures complete (v1125):** shots 135 to 137. Time: Used in This Flow (the song's 3/4), Common
+  (2/4, 2/2, ¢, 3/2; 3/4, 3/8, 4/4, C; 5/4, 5/8, 6/4, 6/8; 7/8, 9/8, 12/8, and the open meter X), each in Bravura's
+  time-signature digits, four to a row; Create Time Signature (Regular, Aggregate, Alternating, Interchangeable; the
+  beats and the beat unit; Pick-up bar of, from 1/2 beat; the result to place). Key: Tonality System (Equal
+  temperament 12-EDO first; new, duplicate, edit, import, export, delete), Used in This Flow (the song's key on a
+  staff), Key Signatures (Major or Minor; the key on a staff with sharper and flatter steps), Custom Key Signatures
+  (none yet, said in a line), Accidentals (triple flat to triple sharp). Type a key and Type a time signature go, as
+  Popovers holds them. The other tonality systems and time-signature types past Regular are named from Dorico's
+  manual's lists as remembered; they wait on its Tonality systems and Types of time signatures pages.
