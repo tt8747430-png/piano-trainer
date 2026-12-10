@@ -135,6 +135,7 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [flat] Edge auto-scroll while dragging (70 px mouse, 60 px touch) (`flat/score-editing/DRAG_INTERACTIONS.md`).
 - [x] [dorico] The ⌥-arrow rhythmic grid (⌥[ ⌥], default an eighth), the caret on the same grid
       (`dorico/score-editing/DRAG_INTERACTIONS.md`, `NOTE_INPUT.md`).
 - [x] [rotate] Rotate Left · Rotate Right in the right-click menu's Transformations (board 9cd3b2c39; the app, this commit).

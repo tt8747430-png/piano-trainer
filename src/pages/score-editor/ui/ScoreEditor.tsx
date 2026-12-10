@@ -8,6 +8,7 @@ import {
   cn,
   LAPTOP,
   ROOMY,
+  useEdgeScroll,
   useElementSize,
   useKeyboardHeight,
   useKeyboardTop,
@@ -137,6 +138,7 @@ function EditorScreen({
   const fold = (next: boolean) => setPaletteFolded(settings, next)
   const sheet = useRef<HTMLDivElement>(null)
   const foot = useRef<HTMLDivElement>(null)
+  useEdgeScroll(sheet, editor.view.layout)
   useFingerTaps(sheet, (fingers) => {
     if (idle) editor.actions.dispatch({ type: fingers === 2 ? 'undo' : 'redo' })
   })

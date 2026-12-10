@@ -1189,3 +1189,6 @@ of 64th, 32nd, 16th, eighth (the default), quarter, half or whole note, set with
 left of the laptop's status bar. ← and → step the caret by the grid, no longer by the chosen note value. ⌥← and ⌥→
 move the chosen notes (or the notes at the caret) by the grid, overwriting what they land on, the caret and selection
 going with them, one Undo; with a mark chosen they still move the mark. The grid is the editor's, for the session.
+
+Dorico's Tab through the items at one rhythmic position (`SELECTION.md` S3.9) is not bound: Tab walks the focus
+(owner's Tab rule, 2026-12-09), and that walk already reaches every item on the score in order.

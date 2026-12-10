@@ -200,3 +200,4 @@ export {
   type TextPart,
   type TextStyle,
 } from './text-style'
+export { edgeSpeed, useEdgeScroll } from './use-edge-scroll'

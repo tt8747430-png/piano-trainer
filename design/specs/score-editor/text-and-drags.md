@@ -368,3 +368,11 @@ marks, Bar numbers, Repeat markers, Staff labels). A row names the style and wha
 for page text, "· staff" for text that scales with the staff); it opens to Parent, Font with size, Size (Points or
 Relative to the staff), Style, Alignment and Border, Dorico's own values (Title 20 pt centred, Composer 10 pt right,
 Page number 10 pt outside, Bar numbers 9 italic, Rehearsal marks boxed).
+
+### The score scrolls at its edge while dragging (built 2026-12-10)
+
+Flat's edge auto-scroll (`flat/score-editing/DRAG_INTERACTIONS.md` D0.13): while any drag holds the pointer on the
+sheet (a note, a mark, a line's end, a handle, the lasso), coming within 70 px of the sheet's edge with a mouse, 60 px
+with touch, scrolls toward it, easing in quadratically to 13 (mouse) or 10 (touch) staff spaces a second's sixth.
+One hook for every drag (`useEdgeScroll`): a native scroller is scrolled; the page view's canvas is panned through its
+own wheel handling.
