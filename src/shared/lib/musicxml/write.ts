@@ -1,6 +1,7 @@
 import {
   CLEF_FORMS,
   EXPRESSION_TEXT,
+  INK_HEX,
   isUprightExpression,
   expressionGlyph,
   keySignature,
@@ -777,7 +778,11 @@ class PartWriter {
       out.push(
         tag(
           'note',
-          { 'time-only': marks?.passes?.join(',') },
+          {
+            'time-only': marks?.passes?.join(','),
+            color: marks?.ink && INK_HEX[marks.ink],
+            dynamics: marks?.mute ? '0' : undefined,
+          },
           first ? '' : '<chord/>',
           pitchXml(written.midi, written.spelled, marks?.quarter, marks?.microtone),
           text('duration', length),

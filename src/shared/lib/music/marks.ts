@@ -387,6 +387,12 @@ export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'br
 export type Notehead = (typeof NOTEHEADS)[number]
 export const INKS = ['red', 'blue', 'green', 'orange'] as const
 export type Ink = (typeof INKS)[number]
+export const INK_HEX: Readonly<Record<Ink, string>> = {
+  red: '#D92B2B',
+  blue: '#2563C9',
+  green: '#2F8A3E',
+  orange: '#D9731A',
+}
 
 export const PEDALS = ['down', 'up', 'change'] as const
 export type Pedal = (typeof PEDALS)[number]

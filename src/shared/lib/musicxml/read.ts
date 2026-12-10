@@ -4,6 +4,8 @@ import {
   CLEF_FORMS,
   CLEFS,
   EXPRESSION_TEXT,
+  INK_HEX,
+  INKS,
   expressionGlyph,
   EXPRESSIONS,
   DYNAMICS,
@@ -1072,6 +1074,9 @@ function readNote(
   if (/^natural-(sharp|flat)$/.test(textAt(note, 'accidental') ?? '')) marks.natural = true
   else if (head) marks.head = head
   if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true
+  const ink = INKS.find((each) => INK_HEX[each] === note.attrs.color?.toUpperCase())
+  if (ink) marks.ink = ink
+  if (note.attrs.dynamics !== undefined && Number(note.attrs.dynamics) === 0) marks.mute = true
   const passes = PLAY_PASSES.filter((pass) =>
     (note.attrs['time-only'] ?? '')
       .split(',')

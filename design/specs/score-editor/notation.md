@@ -1318,3 +1318,6 @@ blue, green or orange (a teacher's marking); clearing the row takes it off. Save
 marks (optional word, no version bump), written into the MEI as the note's type `ink-<colour>`, drawn by
 `score.css` on the note's head, stem and accidental. One Undo. Its words: "Colour", "Red", "Blue", "Green",
 "Orange".
+
+A note's colour and Suppress playback go through MusicXML: the colour as the note's `color` (`INK_HEX`, read back
+only for these four), a silent note as `dynamics="0"` (2026-12-11).
