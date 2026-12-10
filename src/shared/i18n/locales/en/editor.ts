@@ -176,6 +176,7 @@ export const editor = {
     section: 'Section words',
   },
   scoreMenu: {
+    dynamics: 'Dynamics',
     label: 'Score menu',
     chord: 'Chord symbol',
     dynamic: 'Dynamic',
@@ -1289,5 +1290,9 @@ export const editor = {
     label: 'Rhythmic grid: {{value}}',
     title: 'Rhythmic grid',
     short: 'Grid: {{value}}',
+  },
+  intensity: {
+    up: 'Increase dynamic intensity',
+    down: 'Decrease dynamic intensity',
   },
 } as const

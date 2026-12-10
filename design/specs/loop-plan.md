@@ -28,6 +28,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "i want everything to be rewritten to our app" (every Dorico feature, mode and the engraver rebuilt as our own code, clean-room, one per item)
+
 - 2026-12-10: "even if it is line by line if we rewrite it to typescript from anotehr language it will count as our own
   implementation" (answered: a translation stays a derivative work; declined; the clean-room engraver goes on)
 

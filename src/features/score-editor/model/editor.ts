@@ -57,6 +57,7 @@ import {
   lineEndOf,
   markAnchor,
   marksLike,
+  intensityStepped,
   markStep,
   moveMark,
   onsetNear,
@@ -358,6 +359,10 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
               : null
       const moved = nudged(state.draft, mark, by)
       return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
+    }
+    case 'intensity': {
+      const stepped = intensityStepped(state.draft, mark, action.direction)
+      return stepped === state.draft ? state : commit(state, stepped, { mark, struck: null })
     }
     case 'hide': {
       const hidden = toggleHidden(state.draft, mark)
@@ -1201,6 +1206,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'chooseMark':
     case 'moveMark':
     case 'stretchMark':
+    case 'intensity':
       return state
   }
 }

@@ -178,6 +178,7 @@ export const editor: LocaleResources['editor'] = {
     section: 'Слова раздела',
   },
   scoreMenu: {
+    dynamics: 'Динамика',
     label: 'Меню нотного листа',
     chord: 'Аккордовое обозначение',
     dynamic: 'Динамика',
@@ -1304,5 +1305,9 @@ export const editor: LocaleResources['editor'] = {
     label: 'Ритмическая сетка: {{value}}',
     title: 'Ритмическая сетка',
     short: 'Сетка: {{value}}',
+  },
+  intensity: {
+    up: 'Усилить динамику',
+    down: 'Ослабить динамику',
   },
 }

@@ -383,3 +383,9 @@ own wheel handling.
 most one every 40 ms) and 15 ms when the drag commits; the two- and three-finger taps for Undo and Redo tick 15 ms
 (`stepTick`, `doneTick` in `shared/lib/haptics`). Devices without vibration feel nothing. The loupe over a touch
 drag (D0.17) is drawn on the board first.
+
+### Increase and Decrease dynamic intensity, as Dorico's (built 2026-12-10)
+
+With a dynamic chosen, the right-click menu's Dynamics › Increase dynamic intensity and Decrease dynamic intensity
+step it one level along ppp … fff (`dorico/score-editing/EDITING_BY_OBJECT.md`, Dynamic; Dorico's
+`EventEdit.DynamicIntensityIncrease/Decrease`), one Undo; an accent dynamic (sfz, fp…) is left as it is.

@@ -71,6 +71,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const pointer = useRef('mouse')
   const copies = useEditorState(useShallow(copyTarget)) !== null
   const noPaste = useEditorState(whyNoPaste)
+  const onDynamic = useEditorState((state) => state.mark?.kind === 'dynamic')
   const halves = useEditorState((state) => canPasteScaled(state, 'pasteHalf'))
   const doubles = useEditorState((state) => canPasteScaled(state, 'pasteDouble'))
   const swaps = useEditorState(canSwapClip)
@@ -260,6 +261,12 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               <DropdownMenuGroup>
                 {item(t('flip'), act({ type: 'flip' }), toolKeys('flip'))}
                 {item(t('hide'), act({ type: 'hide' }), toolKeys('hide'))}
+                {onDynamic
+                  ? sub(t('scoreMenu.dynamics'), [
+                      item(t('intensity.up'), act({ type: 'intensity', direction: 1 })),
+                      item(t('intensity.down'), act({ type: 'intensity', direction: -1 })),
+                    ])
+                  : null}
                 {item(t('properties.label'), () => setSearch({ lower: 'properties' }))}
                 {sub(t('scoreMenu.position'), [
                   item(t('moveMark.up'), act({ type: 'nudge', by: 1 })),

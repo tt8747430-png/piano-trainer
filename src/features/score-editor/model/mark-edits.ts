@@ -1,6 +1,7 @@
 import {
   ARTICULATIONS,
   FERMATAS,
+  LEVELS,
   ON_THE_NOTE,
   pedalLine,
   type CurveSide,
@@ -480,6 +481,25 @@ export function toggleHidden(draft: Draft, ref: MarkRef): Draft {
         : n,
     ),
   )
+}
+
+const isLevel = (value: unknown): value is (typeof LEVELS)[number] =>
+  LEVELS.some((level) => level === value)
+
+export function intensityStepped(draft: Draft, ref: MarkRef, direction: -1 | 1): Draft {
+  if (ref.kind !== 'dynamic') return draft
+  let changed = false
+  const notes = notesOf(draft, ref.layer).map((n) => {
+    const now = n.marks?.dynamic
+    if (n.startTick !== ref.tick || !isLevel(now)) return n
+    const next = LEVELS[LEVELS.indexOf(now) + direction]
+    if (!next) return n
+    changed = true
+    return remarked(n, (marks) => {
+      marks.dynamic = next
+    })
+  })
+  return changed ? withNotes(draft, ref.layer, notes) : draft
 }
 
 const NUDGEABLE = new Set<string>([
