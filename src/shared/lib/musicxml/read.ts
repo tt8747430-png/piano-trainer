@@ -220,7 +220,9 @@ const tremoloOf = (strokes: number): Ornament =>
       ? 'tremolo-2'
       : strokes === 3
         ? 'tremolo-3'
-        : 'tremolo-4'
+        : strokes === 4
+          ? 'tremolo-4'
+          : 'tremolo-5'
 
 const EXPRESSION_WORDS = new Map<string, Expression>([
   ...EXPRESSIONS.map(

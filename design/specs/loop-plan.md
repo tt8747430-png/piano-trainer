@@ -179,6 +179,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Extend and Shorten to next note (Dorico).
 - [x] Swap staves (Dorico).
 - [x] Reset positions over the chosen bars (MuseScore Ctrl+R).
+- [x] Five-stroke tremolos (Sibelius); the four-stroke two-note tremolo read back.
 - [x] Ossia (MuseScore's Add › Ossia, Dorico's Create Ossia Staff Above, Sibelius's Ossia Staff): a small staff
       over the chosen bars of a staff with an alternative passage, printed and never played. Verovio 6.4.1 engraves
       MEI `<ossia>` (tested 2026-12-10). Steps, one commit each:

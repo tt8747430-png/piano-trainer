@@ -60,6 +60,7 @@ const ORNAMENT_WORDS: Readonly<Record<Ornament, string>> = {
   'tremolo-2': 'trem2',
   'tremolo-3': 'trem3',
   'tremolo-4': 'trem4',
+  'tremolo-5': 'trem5',
   'buzz-roll': 'buzz',
 }
 const HAIRPIN_WORDS: Readonly<Record<Hairpin, string>> = {
@@ -137,7 +138,7 @@ const BRACKET_WORDS: Readonly<Record<BracketLine, string>> = {
   'line-wavy': 'ln~',
 }
 const BRACKET_BY_WORD = new Map(BRACKET_LINES.map((line) => [BRACKET_WORDS[line], line] as const))
-const TWO_NOTE_TREMOLO = /^ftrem([1-3])$/
+const TWO_NOTE_TREMOLO = /^ftrem([1-5])$/
 const TEMPO = 'tempo:'
 const TEMPO_WORD = 'tw:'
 const NUMERAL = 'rn:'

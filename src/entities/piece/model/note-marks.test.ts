@@ -55,7 +55,7 @@ describe('readMarks', () => {
     expect(readMarks('ftrem2')).toEqual({ twoNoteTremolo: 2 })
     expect(readMarks('tr,ftrem3')).toEqual({ ornament: 'trill', twoNoteTremolo: 3 })
     expect(writeMarks({ twoNoteTremolo: 1, glissando: true })).toBe('gliss,ftrem1')
-    expect(readMarks('ftrem4')).toBeNull()
+    expect(readMarks('ftrem6')).toBeNull()
     expect(readMarks('ftrem1,ftrem2')).toBeNull()
   })
 

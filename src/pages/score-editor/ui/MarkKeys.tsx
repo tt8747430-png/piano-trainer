@@ -256,6 +256,8 @@ export function ArticulationKeys() {
   )
 }
 
+const strokeGap = (strokes: number, gap: number) => (strokes > 4 ? gap * 0.8 : gap)
+
 export function TwoNoteTremoloKeys() {
   const { t } = useTranslation('editor')
   return TREMOLO_STROKES.map((strokes) => (
@@ -269,7 +271,11 @@ export function TwoNoteTremoloKeys() {
         <ellipse cx="17" cy="17" rx="3" ry="2.2" transform="rotate(-20 17 17)" />
         <path d="M7.8 18.5V4 M19.8 16.5V3" strokeWidth="1.5" />
         {Array.from({ length: strokes }, (_, i) => (
-          <path key={i} d={`M7.8 ${6.5 + i * 3} L19.8 ${5 + i * 3}`} strokeWidth="2" />
+          <path
+            key={i}
+            d={`M7.8 ${6.5 + i * strokeGap(strokes, 3)} L19.8 ${5 + i * strokeGap(strokes, 3)}`}
+            strokeWidth="2"
+          />
         ))}
       </Drawn>
     </MarkKey>
@@ -303,7 +309,11 @@ export function OrnamentKeys() {
             />
             <path d="M12.3 18V3" strokeWidth="1.5" />
             {Array.from({ length: strokes }, (_, i) => (
-              <path key={i} d={`M8 ${7 + i * 2.8} L16.5 ${4.5 + i * 2.8}`} strokeWidth="2" />
+              <path
+                key={i}
+                d={`M8 ${7 + i * strokeGap(strokes, 2.8)} L16.5 ${4.5 + i * strokeGap(strokes, 2.8)}`}
+                strokeWidth="2"
+              />
             ))}
           </Drawn>
         </MarkKey>

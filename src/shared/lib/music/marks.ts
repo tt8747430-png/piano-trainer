@@ -77,10 +77,11 @@ export const ORNAMENTS = [
   'tremolo-2',
   'tremolo-3',
   'tremolo-4',
+  'tremolo-5',
   'buzz-roll',
 ] as const
 export type Ornament = (typeof ORNAMENTS)[number]
-export const TREMOLO_STROKES = [1, 2, 3, 4] as const
+export const TREMOLO_STROKES = [1, 2, 3, 4, 5] as const
 export type TremoloStrokes = (typeof TREMOLO_STROKES)[number]
 
 export const tremoloStrokes = (ornament: Ornament | undefined): TremoloStrokes | null =>

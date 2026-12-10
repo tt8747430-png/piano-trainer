@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Five-stroke tremolos (the loop, 2026-12-10, Sibelius's keypad):** Ornaments and the two-note tremolos run to five
+  strokes; a four-stroke two-note tremolo now survives reopening.
 - **Ossia (the loop, 2026-12-10, MuseScore's, Dorico's and Sibelius's ossia staff):** Bars' Ossia, Swap with ossia
   and Remove ossia, and the menus' Paste as ossia, print another way to play chosen bars on a small staff over them,
   never played.

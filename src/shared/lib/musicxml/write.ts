@@ -160,6 +160,7 @@ const ORNAMENTS: Readonly<Record<string, string>> = {
   'tremolo-2': '<tremolo type="single">2</tremolo>',
   'tremolo-3': '<tremolo type="single">3</tremolo>',
   'tremolo-4': '<tremolo type="single">4</tremolo>',
+  'tremolo-5': '<tremolo type="single">5</tremolo>',
   'buzz-roll': '<tremolo type="unmeasured">0</tremolo>',
 }
 
