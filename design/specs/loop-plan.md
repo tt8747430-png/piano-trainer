@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1129 every playing-technique family; next Text, then the left Notes toolbox (114 to 127)
+- Reached: v1130 Proofreading; next Text, then the left Notes toolbox (114 to 127)
 
 ## The owner's asks, verbatim (open)
 

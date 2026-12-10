@@ -249,3 +249,8 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   on the manual's technique list). Harp Pedals is Dorico's pedal diagram: D C B | E F G A, each pedal a slot
   stepping flat, natural, sharp on a click, then Create. Guitar, Harp Pedals and the two percussion families start
   folded, as the shots first show them; a folded head's chevron points left (‹), as Dorico's, on every panel.
+- **Proofreading as Dorico's (v1130):** shot 162. The strip's last button: Categories (All, Notes and rests, Bars
+  and time signatures, Accidentals), Show ignored, Clear ignored, then each issue as a card with a red edge, its text
+  and its bar, and Ignore; Mark proofreading complete at the foot. The issues are the song's own (the pick-up bar
+  short, bar 9 long, a redundant accidental). Dorico's Flows field is left out: a song is one flow. Cues (shot 161)
+  is left out: it serves parts for an ensemble, and a song here is one piano.
