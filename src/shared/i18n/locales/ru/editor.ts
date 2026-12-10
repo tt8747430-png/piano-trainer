@@ -54,6 +54,7 @@ export const editor: LocaleResources['editor'] = {
     panels: 'Панели',
     popovers: 'Всплывающие поля',
     panelsOrPopovers: 'Панели или всплывающие поля',
+    octaveLines: 'Октавные линии',
     open: 'Открыть панель',
     close: 'Свернуть панель',
     categories: 'Разделы панели',

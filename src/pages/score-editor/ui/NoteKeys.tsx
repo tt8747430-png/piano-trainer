@@ -364,6 +364,17 @@ function ModeKeys() {
   )
 }
 
+export function KeyAccidentalKeys() {
+  return (
+    <>
+      <AccidentalKeys accidentals={DOUBLE_ACCIDENTALS} />
+      <NaturalSignKeys />
+      <QuarterToneKeys />
+      <MicrotoneKeys />
+    </>
+  )
+}
+
 export function ToolboxKeys() {
   return (
     <>

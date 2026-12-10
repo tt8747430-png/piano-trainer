@@ -57,6 +57,7 @@ import {
   NoteKeys,
   PitchKeys,
   RespellKey,
+  KeyAccidentalKeys,
   RestKey,
   TieKey,
   TupletKey,
@@ -717,6 +718,15 @@ export function NotationsZone() {
                       <KeysWait value={waits ? t(`reason.${waits}`) : null}>
                         <Tools category={category} />
                       </KeysWait>
+                      {category === 'clef' ? (
+                        <KeyGrid label={t('palette.octaveLines')}>
+                          <LineKeys lines={['8va', '8vb', '15ma', '15mb', '22ma', '22mb']} />
+                        </KeyGrid>
+                      ) : category === 'key' ? (
+                        <KeyGrid label={t('scoreMenu.accidentals')}>
+                          <KeyAccidentalKeys />
+                        </KeyGrid>
+                      ) : null}
                     </PaletteSection>
                   </Laid>
                 </ToolbarHere>

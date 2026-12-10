@@ -52,6 +52,7 @@ export const editor = {
     panels: 'Panels',
     popovers: 'Popovers',
     panelsOrPopovers: 'Panels or popovers',
+    octaveLines: 'Octave lines',
     open: 'Open the palette',
     close: 'Fold the palette',
     categories: 'Palette categories',
