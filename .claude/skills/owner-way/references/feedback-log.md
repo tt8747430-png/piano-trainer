@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Paste into voice 1 and 2 (the loop, 2026-12-10, Dorico's Paste Into Voice):** the right-click menus paste the
+  copied notes into one voice of the piano staff, the other voice kept.
 - **Scissors (the loop, 2026-12-10, Dorico's U and ⌥U):** Notes' keys after Force duration cut the chosen notes after
   the chosen value (⇧U) or into it (⌥U), as separate notes.
 - **Bar number (the loop, 2026-12-10, Sibelius's and Dorico's bar number change):** Bars' key after Not counted sets

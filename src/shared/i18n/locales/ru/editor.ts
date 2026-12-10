@@ -140,6 +140,8 @@ export const editor: LocaleResources['editor'] = {
   paste: 'Вставить',
   pasteHalf: 'Вставить с половинными длительностями',
   pasteDouble: 'Вставить с удвоенными длительностями',
+  pasteVoice1: 'Вставить в голос 1',
+  pasteVoice2: 'Вставить в голос 2',
   swapClip: 'Обменять с буфером',
   removeTime: 'Удалить выделенный отрезок',
   clip: {

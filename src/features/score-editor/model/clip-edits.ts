@@ -2,8 +2,8 @@ import { barNumber, type Tick } from '@/shared/lib/music'
 import { copyBars, deleteBars, draftPickup, pasteBars } from './bars'
 import { selectionSpan, startOf } from './caret-moves'
 import { chosenSpan, spellSpan, takenAway } from './chosen'
-import { clipFits, copyNotes, pasteNotes, type NotesClip } from './clip'
-import type { NoteLayer } from './draft'
+import { clipFits, copyNotes, pasteIntoVoice, pasteNotes, type NotesClip } from './clip'
+import { isHandLayer, type NoteLayer } from './draft'
 import { barsChosen, chosenBars } from './form-edits'
 import { commit } from './history'
 import { deleteNotes, notesAt } from './notes'
@@ -64,6 +64,8 @@ function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
     }
     case 'pasteHalf':
     case 'pasteDouble':
+    case 'pasteVoice1':
+    case 'pasteVoice2':
     case 'swap':
       return state
     case 'paste': {
@@ -103,6 +105,9 @@ export function canPasteScaled(state: EditorState, edit: keyof typeof SCALES): b
   return state.layer !== 'chords' && whyNoPaste(state) === null && clipFor(state, edit) !== null
 }
 
+export const canPasteIntoVoice = (state: EditorState): boolean =>
+  isHandLayer(state.layer) && whyNoPaste(state) === null && state.clip?.kind === 'notes'
+
 export function canSwapClip(state: EditorState): boolean {
   return (
     state.layer !== 'chords' &&
@@ -122,6 +127,17 @@ function emptied(state: EditorState, layer: NoteLayer) {
 export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   const { draft, layer, caret } = state
   if (layer === 'chords') return barsClipped(state, edit)
+  if (edit === 'pasteVoice1' || edit === 'pasteVoice2') {
+    if (!isHandLayer(layer) || state.clip?.kind !== 'notes') return state
+    const pasted = pasteIntoVoice(draft, layer, caret, state.clip, edit === 'pasteVoice2' ? 2 : 1)
+    const span = { from: caret, to: pasted.end }
+    return commit(state, pasted.draft, {
+      caret: pasted.end,
+      selection: { anchor: span, head: span },
+      chordNote: null,
+      struck: null,
+    })
+  }
   if (edit === 'paste' || edit === 'pasteHalf' || edit === 'pasteDouble') {
     const clip = clipFor(state, edit)
     if (!clip) return state

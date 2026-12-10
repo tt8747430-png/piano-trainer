@@ -115,7 +115,8 @@ export type BarEdit =
   | 'removeLines'
   | 'newSection'
 
-export type ClipEdit = 'copy' | 'cut' | 'paste' | 'pasteHalf' | 'pasteDouble' | 'swap'
+export type ClipEdit =
+  'copy' | 'cut' | 'paste' | 'pasteHalf' | 'pasteDouble' | 'pasteVoice1' | 'pasteVoice2' | 'swap'
 
 export type CaretMove = 'step' | 'bar' | 'line' | 'end'
 

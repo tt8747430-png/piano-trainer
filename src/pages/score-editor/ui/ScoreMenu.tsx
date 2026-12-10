@@ -5,6 +5,7 @@ import {
   copyTarget,
   notesOf,
   whyNoPaste,
+  canPasteIntoVoice,
   canPasteScaled,
   canSwapClip,
   canRemoveTime,
@@ -67,6 +68,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const halves = useEditorState((state) => canPasteScaled(state, 'pasteHalf'))
   const doubles = useEditorState((state) => canPasteScaled(state, 'pasteDouble'))
   const swaps = useEditorState(canSwapClip)
+  const voices = useEditorState(canPasteIntoVoice)
   const removable = useEditorState(canRemoveTime)
   const mac = useShortcutsPlatform()
   const caps = modifierCaps(mac)
@@ -125,6 +127,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const pasteScaled = [
     item(t('pasteHalf'), act({ type: 'clip', edit: 'pasteHalf' }), undefined, !halves),
     item(t('pasteDouble'), act({ type: 'clip', edit: 'pasteDouble' }), undefined, !doubles),
+    item(t('pasteVoice1'), act({ type: 'clip', edit: 'pasteVoice1' }), undefined, !voices),
+    item(t('pasteVoice2'), act({ type: 'clip', edit: 'pasteVoice2' }), undefined, !voices),
   ]
 
   return (

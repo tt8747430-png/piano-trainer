@@ -138,6 +138,8 @@ export const editor = {
   paste: 'Paste',
   pasteHalf: 'Paste half duration',
   pasteDouble: 'Paste double duration',
+  pasteVoice1: 'Paste into voice 1',
+  pasteVoice2: 'Paste into voice 2',
   swapClip: 'Swap with clipboard',
   removeTime: 'Remove selected range',
   clip: {
