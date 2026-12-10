@@ -434,7 +434,7 @@ describe('Player', () => {
     const options = await openBandPage(user, 'Playback options')
     await user.click(within(options).getByRole('button', { name: /^Audio/ }))
     const page = await screen.findByRole('dialog', { name: 'Audio' })
-    expect(within(page).getByRole('button', { name: 'Mute Recording' })).toHaveAttribute(
+    expect(within(page).getByRole('button', { name: 'Half mute Recording' })).toHaveAttribute(
       'aria-pressed',
       'false',
     )
@@ -453,6 +453,7 @@ describe('Player', () => {
     const options = await openBandPage(user, 'Playback options')
     await user.click(within(options).getByRole('button', { name: /^Audio/ }))
     const page = await screen.findByRole('dialog', { name: 'Audio' })
+    await user.click(within(page).getByRole('button', { name: 'Half mute Recording' }))
     await user.click(within(page).getByRole('button', { name: 'Mute Recording' }))
     expect(router.state.location.search).toMatchObject({ staves: 'r0s1' })
     await user.click(within(page).getByRole('button', { name: 'Back' }))
@@ -742,6 +743,8 @@ describe('Player', () => {
       'Lyrics',
       'Finger numbers',
       'Note names',
+      'Note colours',
+      'Shape notes',
       'Your annotations',
     ]
     const all = within(shows).getAllByRole('switch')
