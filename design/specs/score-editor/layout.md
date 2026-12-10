@@ -268,3 +268,13 @@ The engraving imports `shared/lib/text-style` directly: the index pulls React in
   - Printing still prints Page. The transpose preview keeps a bare line in its own scroller (`onDesk={false}`).
   - The Player's Practice mode draws the same Panorama (`SheetMusic`): one sheet on the page canvas, every bar numbered,
     the magic margin (one `MagicMargin` in the kit), the screen-height fitting it had gone.
+
+### Dorico's note spacing, slurs and ties (built 2026-12-10)
+
+From `dorico/score-editing/ENGINE_ALGORITHMS.md` §1.1 and §6, recovered clean-room: a note's space grows by √2 for each
+doubling of its duration (Verovio `spacingNonLinear` 0.5) and a crotchet takes 4 staff spaces at the standard Note
+spacing (`spacingLinear` 0.41, measured: crotchet 3.91, quaver 2.86), the Note spacing field scaling it from half to
+one and a half times. Slurs are 0.083 spaces thick at the ends and 0.2 in the middle, ties 0.125 and 0.25, and a tie
+at least 1.5 spaces long (Verovio counts in half spaces). One set (`ENGRAVING` in `toolkit.ts`) for the page, the
+editor and the Player. Next from the same plan: the last system's balancing (0.8, 0.7, 0.6) and vertical
+justification only on a page at least 60% full, as our own pass around Verovio.

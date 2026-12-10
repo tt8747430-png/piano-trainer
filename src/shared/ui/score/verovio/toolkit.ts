@@ -35,6 +35,18 @@ const LYRIC_SIZE = 4.5
 
 const LINES = { staffLineWidth: 0.26, ledgerLineThickness: 0.29 } as const
 
+const HALF_SPACES = 2
+const CROTCHET_FOUR_SPACES = 0.41
+
+const ENGRAVING = {
+  spacingNonLinear: 0.5,
+  slurEndpointThickness: 0.083 * HALF_SPACES,
+  slurMidpointThickness: 0.2 * HALF_SPACES,
+  tieEndpointThickness: 0.125 * HALF_SPACES,
+  tieMidpointThickness: 0.25 * HALF_SPACES,
+  tieMinLength: 1.5 * HALF_SPACES,
+} as const
+
 function pageOptions(page: PageSetup): Record<string, unknown> {
   const mm = (value: number) => Math.round(value * PER_MM)
   const unit = (page.staffMm * PER_MM) / 8
@@ -51,7 +63,7 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     unit,
     spacingStaff: Math.round(page.staffSpace * 2),
     spacingSystem: Math.round(page.systemSpace * 2),
-    spacingLinear: 0.1 + page.noteSpacing * 0.3,
+    spacingLinear: CROTCHET_FOUR_SPACES * (0.5 + page.noteSpacing),
     breaks: page.systemBars ? 'line' : 'auto',
     condense: page.hideEmpty === 'never' ? 'none' : 'auto',
     condenseFirstPage: page.hideEmpty === 'always',
@@ -64,6 +76,7 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     font: page.font,
     lyricSize: LYRIC_SIZE * textScale(page.text, 'words'),
     ...LINES,
+    ...ENGRAVING,
   }
 }
 
@@ -114,11 +127,12 @@ function verovioOptions({
     unit: 9,
     spacingStaff: Math.round(gap * 2),
     spacingSystem: 4,
-    spacingLinear: 0.25,
+    spacingLinear: CROTCHET_FOUR_SPACES,
     condense: 'auto',
     condenseFirstPage: false,
     lyricSize: LYRIC_SIZE * words,
     ...LINES,
+    ...ENGRAVING,
   }
 }
 

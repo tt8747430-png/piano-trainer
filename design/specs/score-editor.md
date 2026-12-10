@@ -140,6 +140,7 @@ printed time and key signatures open their categories); the gear holds only what
 - R74, one engraving for every score
 - F1. One hide-vs-disable rule for every key (high) (built, e5587c708)
 - Layout live (built 2026-12-10)
+- Dorico's note spacing, slurs and ties (built 2026-12-10)
 - Layout's values as real fields (2026-12-10)
 - Swap staves (built 2026-12-10)
 - Remove system breaks (built 2026-12-10)
