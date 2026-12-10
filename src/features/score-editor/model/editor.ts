@@ -507,6 +507,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     }
     case 'insertScope':
       return { ...state, insertScope: state.insertScope === 'voice' ? 'global' : 'voice' }
+    case 'addOnDrag':
+      return { ...state, addOnDrag: !state.addOnDrag }
     case 'mode':
       return { ...state, mode: action.mode ?? nextMode(state.mode), struck: null }
     case 'voice':

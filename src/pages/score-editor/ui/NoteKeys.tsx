@@ -7,6 +7,7 @@ import {
   RotateCw,
   ChevronDown,
   Merge,
+  Pointer,
   Scissors,
   ScissorsLineDashed,
   Split,
@@ -14,6 +15,7 @@ import {
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
+import { hasFinePointer } from '@/shared/lib'
 import {
   beamedAs,
   beamMarked,
@@ -362,7 +364,24 @@ function ModeKeys() {
       {use(ToolbarHere) ? null : <VoiceTwoKey />}
       <ExchangeVoicesKey />
       <SwapStavesKey />
+      {hasFinePointer() ? null : <AddOnDragKey />}
     </>
+  )
+}
+
+function AddOnDragKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const on = useEditorState((state) => state.addOnDrag)
+  return (
+    <PaletteKey
+      label={t('addOnDrag')}
+      id="addOnDrag"
+      pressed={on}
+      onClick={() => actions.dispatch({ type: 'addOnDrag' })}
+    >
+      <Pointer aria-hidden className="size-6" />
+    </PaletteKey>
   )
 }
 

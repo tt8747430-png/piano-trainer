@@ -629,6 +629,8 @@ export const editor = {
   forceDuration: 'Force duration',
   removeAccidentals: 'Remove accidentals',
   scissors: 'Scissors',
+  addOnDrag: 'Add note on drag',
+  addOnDragHint: 'Touch the caret and drag to place a note',
   scissorsEvery: 'Scissors, into the chosen value',
   extendToNext: 'Extend to next note',
   shortenToNext: 'Shorten to next note',

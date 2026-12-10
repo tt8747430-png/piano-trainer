@@ -635,6 +635,8 @@ export const editor: LocaleResources['editor'] = {
   forceDuration: 'Сохранить длительность',
   removeAccidentals: 'Убрать случайные знаки',
   scissors: 'Ножницы',
+  addOnDrag: 'Добавлять ноту перетаскиванием',
+  addOnDragHint: 'Коснитесь курсора и тяните, чтобы поставить ноту',
   scissorsEvery: 'Ножницы, на выбранные длительности',
   extendToNext: 'Продлить до следующей ноты',
   shortenToNext: 'Укоротить до следующей ноты',

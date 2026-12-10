@@ -11,6 +11,8 @@ import {
 import { MessageSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { SheetCommentsShown } from '../model/sheet-comments'
+import { AddOnDragShown } from '../model/add-on-drag'
+import { TouchLoupe, type LoupeAt } from './TouchLoupe'
 import { STAFF_SPACE } from '@/entities/piece'
 import { isHandLayer, staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
 import { doneTick, followPointer, hasFinePointer, stepTick } from '@/shared/lib'
@@ -492,8 +494,36 @@ export function LineOverlay({
     axis: 'pitch' | 'time' | null
     stepped: boolean
     crossing: 'upper' | 'lower' | null
+    adding?: Midi | null
   } | null>(null)
+  const addOnDrag = use(AddOnDragShown)
+  const fingerNote = (event: PointerEvent<HTMLDivElement>): Midi | null => {
+    const sheet = event.currentTarget.offsetParent
+    if (caret === null || !caretStaff || !(sheet instanceof HTMLElement)) return null
+    const at = line.start + caret
+    const index = line.bars.findIndex(
+      (placed) => at >= placed.start && at < placed.start + placed.bar.ticks,
+    )
+    if (index < 0) return null
+    const box = sheet.getBoundingClientRect()
+    const y = (event.clientY - box.top) / zoomOf(sheet, box)
+    const clef = staffClefAt(music, index, caretStaff.staff)
+    return noteAtStaffY(clef, y, caretStaff, music.bars[index]?.key ?? music.key).midi
+  }
   const [crossTo, setCrossTo] = useState<StaffId | null>(null)
+  const [loupe, setLoupe] = useState<LoupeAt | null>(null)
+  const showLoupe = (event: PointerEvent<HTMLDivElement>, step: number) => {
+    const sheet = event.currentTarget.offsetParent
+    if (event.pointerType !== 'touch' || caret === null || !(sheet instanceof HTMLElement)) return
+    const box = sheet.getBoundingClientRect()
+    setLoupe({
+      sheet,
+      x: xAtTick(layout, caret),
+      y: (event.clientY - box.top) / zoomOf(sheet, box),
+      finger: { x: event.clientX, y: event.clientY },
+      step,
+    })
+  }
   const otherHand = (
     event: PointerEvent<HTMLDivElement>,
   ): { staff: StaffId; to: 'upper' | 'lower' } | null => {
@@ -510,6 +540,8 @@ export function LineOverlay({
   const grip = {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
       event.currentTarget.setPointerCapture(event.pointerId)
+      const adding =
+        addOnDrag && event.pointerType === 'touch' && onWrite ? fingerNote(event) : undefined
       drag.current = {
         x: event.clientX,
         y: event.clientY,
@@ -517,11 +549,21 @@ export function LineOverlay({
         axis: null,
         stepped: false,
         crossing: null,
+        ...(adding === undefined ? {} : { adding }),
       }
+      if (adding === undefined && !caretOnNote) drag.current = null
+      if (adding !== undefined) showLoupe(event, adding ?? 0)
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       const held = drag.current
       if (!held || !caretStaff || caret === null) return
+      if (held.adding !== undefined) {
+        const adding = fingerNote(event)
+        if (adding !== held.adding) stepTick()
+        drag.current = { ...held, adding }
+        showLoupe(event, adding ?? 0)
+        return
+      }
       const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
       const dx = (event.clientX - held.x) / zoom
       const dy = (event.clientY - held.y) / zoom
@@ -548,6 +590,7 @@ export function LineOverlay({
           onDrag(steps - held.applied, held.stepped)
           stepTick()
         }
+        showLoupe(event, steps)
         drag.current = {
           ...held,
           axis,
@@ -578,17 +621,29 @@ export function LineOverlay({
       const direction = steps > held.applied ? 1 : -1
       onSwap(direction, held.applied !== 0)
       stepTick()
+      showLoupe(event, held.applied + direction)
       drag.current = { ...held, axis, applied: held.applied + direction }
     },
     onPointerUp: () => {
       const held = drag.current
+      if (held?.adding !== undefined) {
+        if (held.adding !== null && caret !== null && onWrite && layer !== 'chords') {
+          onWrite(line.start + caret, layer, held.adding)
+          doneTick()
+        }
+        setLoupe(null)
+        drag.current = null
+        return
+      }
       if (held?.crossing) onCross?.(held.crossing, held.stepped)
       if (held && (held.stepped || held.applied !== 0)) doneTick()
       setCrossTo(null)
+      setLoupe(null)
       drag.current = null
     },
     onPointerCancel: () => {
       setCrossTo(null)
+      setLoupe(null)
       drag.current = null
     },
   }
@@ -696,7 +751,7 @@ export function LineOverlay({
           }}
         />
       ) : null}
-      {caret !== null && caretStaff && onDrag && caretOnNote ? (
+      {caret !== null && caretStaff && onDrag && (caretOnNote || addOnDrag) ? (
         <div
           aria-hidden
           data-slot="note-grip"
@@ -712,6 +767,7 @@ export function LineOverlay({
           {...grip}
         />
       ) : null}
+      {loupe ? <TouchLoupe at={loupe} /> : null}
       {onLineEnd && stacked.length > 0 ? (
         <span
           role="presentation"

@@ -97,6 +97,7 @@ export interface EditorState extends Snapshot {
   readonly grid: Tick
   readonly mode: EditMode
   readonly insertScope: InsertScope
+  readonly addOnDrag: boolean
   readonly voice: Voice
   readonly struck: Struck | null
   readonly clip: Clip | null
@@ -151,6 +152,7 @@ export type EditorAction =
   | { readonly type: 'figures'; readonly text: string }
   | { readonly type: 'mode'; readonly mode?: EditMode }
   | { readonly type: 'insertScope' }
+  | { readonly type: 'addOnDrag' }
   | { readonly type: 'lyricVerse'; readonly by: -1 | 1 }
   | { readonly type: 'voice' }
   | { readonly type: 'cross'; readonly to: CrossTo; readonly joins?: boolean }
@@ -401,6 +403,7 @@ export const initialEditor = (draft: Draft, mode: EditMode = 'replace'): EditorS
   grid: DEFAULT_GRID,
   mode,
   insertScope: 'voice',
+  addOnDrag: false,
   voice: 1,
   selection: null,
   chordNote: null,
