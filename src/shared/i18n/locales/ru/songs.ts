@@ -574,6 +574,7 @@ export const songs: LocaleResources['songs'] = {
     musicXml: 'MusicXML',
     mxl: 'Сжатый MusicXML (.mxl)',
     midi: 'MIDI',
+    lyrics: 'Слова песни (.txt)',
     midiAligned: 'MIDI по записи',
     audio: 'Аудио (.wav)',
     audioClick: 'Аудио с метрономом (.wav)',
@@ -602,6 +603,7 @@ export const songs: LocaleResources['songs'] = {
     graphicsFailed: 'Не удалось сделать графику. Попробуйте ещё раз.',
     saidMusicXml: 'Сохранено в MusicXML',
     saidMxl: 'Сохранено в сжатый MusicXML',
+    saidLyrics: 'Сохранено как текст',
     saidMidi: 'Сохранено в MIDI',
   },
   import: {

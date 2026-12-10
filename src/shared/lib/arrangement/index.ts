@@ -3,6 +3,7 @@ export { parseFigure, playsKeyTriads, splitsTheBeat } from './figure'
 export { isSimpleChart, simplifyChart } from './simplify'
 export { easyChart } from './easy-chart'
 export { reharmonize } from './reharmonize'
+export { lyricsText } from './lyrics-text'
 export {
   addSection,
   barCount,

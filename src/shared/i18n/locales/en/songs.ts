@@ -535,6 +535,7 @@ export const songs = {
     musicXml: 'MusicXML',
     mxl: 'Compressed MusicXML (.mxl)',
     midi: 'MIDI',
+    lyrics: 'Lyrics (.txt)',
     midiAligned: 'MIDI, time aligned',
     audio: 'Audio (.wav)',
     audioClick: 'Audio with click (.wav)',
@@ -563,6 +564,7 @@ export const songs = {
     graphicsFailed: 'Couldn’t make the graphics. Try again.',
     saidMusicXml: 'Exported as MusicXML',
     saidMxl: 'Exported as compressed MusicXML',
+    saidLyrics: 'Exported as text',
     saidMidi: 'Exported as MIDI',
   },
   import: {

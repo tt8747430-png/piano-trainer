@@ -1232,6 +1232,13 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Lyrics (.txt) export (built 2026-12-10)
+
+Export gains Lyrics (.txt) after MIDI, on a song with words, as Sibelius's Export Lyrics and MuseScore's Copy lyrics:
+the title, then each verse's words as plain text, a paragraph per section of the score, a repeated bar's words written
+once. A section's break waits for a sentence's end and a capital, so a pickup's words stay with their phrase; elision
+ties print as spaces. The toast says "Exported as text". In the editor's Export and the Player's, the same list.
+
 #### Unroll repeats (built 2026-12-10)
 
 Barlines and repeats gains Unroll repeats after Play on pass, as MuseScore's Tools › Unroll repeats: the score is written

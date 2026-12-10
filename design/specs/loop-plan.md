@@ -149,3 +149,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Shots finding: the keys' scroller took focus with its ring cut by the window; taken inside.
 - [x] Figured bass (MuseScore ⇧G): Text's field, stacked under the lowest staff.
 - [x] Unroll repeats (MuseScore Tools): the score written out in play order.
+- [x] Lyrics (.txt) export (Sibelius Export Lyrics, MuseScore Copy lyrics).

@@ -5,6 +5,7 @@ import {
   FileImage,
   FileText,
   FileMusic,
+  FileType,
   type LucideIcon,
 } from 'lucide-react'
 import { useState } from 'react'
@@ -25,6 +26,7 @@ export type ExportFiles = {
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
   readonly midi: () => void
   readonly midiAligned?: (() => void) | undefined
+  readonly lyrics?: (() => void) | undefined
   readonly audio?: ((click?: boolean) => void) | undefined
   readonly graphics?: ((format: GraphicsFormat) => void) | undefined
   readonly parts?: boolean | undefined
@@ -84,6 +86,17 @@ export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () =
             icon: FileMusic,
             paint: 'lilac' as const,
             onSelect: files.midiAligned,
+          },
+        ]
+      : []),
+    ...(files.lyrics
+      ? [
+          {
+            key: 'lyrics',
+            title: t('export.lyrics'),
+            icon: FileType,
+            paint: 'sand' as const,
+            onSelect: files.lyrics,
           },
         ]
       : []),

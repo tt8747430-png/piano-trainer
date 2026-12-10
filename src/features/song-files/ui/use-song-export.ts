@@ -14,6 +14,7 @@ import {
 } from '@/entities/piece'
 import { arrangePiece, ownChoice } from '@/features/practice'
 import { useLocale } from '@/shared/i18n'
+import { exportLyrics } from '../model/export-lyrics'
 import { exportMidi } from '../model/export-midi'
 import { useAudioExport } from './use-audio-export'
 import { useGraphicsExport } from './use-graphics-export'
@@ -34,6 +35,7 @@ const chartOf = (piece: Piece): ChartPiece => (isDegreePiece(piece) ? asChartPie
 export interface SongFiles {
   readonly musicXml: (format?: MusicXmlFormat) => void
   readonly midi: () => void
+  readonly lyrics: (() => void) | undefined
   readonly audio: () => void
   readonly graphics: (format: GraphicsFormat) => void
   readonly parts: boolean
@@ -94,6 +96,10 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
         title,
         tempo: chart.tempo,
       }),
+      lyrics:
+        chart.lyrics === undefined
+          ? undefined
+          : () => exportLyrics(arrangePiece(chart, ownChoice(chart), BUILT_IN_PATTERNS), title),
       midi: () =>
         exportMidi({
           performance: arrangePiece(chart, ownChoice(chart), BUILT_IN_PATTERNS),
