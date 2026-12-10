@@ -1037,7 +1037,8 @@ function readNote(
     childOf(note, 'notehead')?.attrs.parentheses === 'yes'
       ? 'bracketed'
       : HEAD_OF.get(textAt(note, 'notehead') ?? '')
-  if (head) marks.head = head
+  if (head === 'slash' && textAt(note, 'stem') === 'none') marks.slash = true
+  else if (head) marks.head = head
   if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true
   const passes = PLAY_PASSES.filter((pass) =>
     (note.attrs['time-only'] ?? '')

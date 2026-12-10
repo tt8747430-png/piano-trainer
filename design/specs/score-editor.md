@@ -1237,8 +1237,8 @@ two or more, in the Player's and the editor's export, the song's Settings and th
 Bars gains Fill with slashes after Multi-bar rest, as MuseScore's Tools › Fill with slashes and Dorico's slash
 regions: each chosen bar with no notes on the staff takes one slash per beat (a dotted quarter in 6/8, the last one
 shortened in an odd bar), on the staff's middle line, stemless, in the key so no accidental prints. A slash is the
-`slash` mark (the chart word `slash`): drawn with a slash head and no stem, and silent in the Player, the MIDI and Wait
-mode. The key is greyed with its reason while no chosen bar is empty; it sits in Bars because the Note category greys
+`slash` mark (the chart word `slash`): drawn with a slash head and no stem, silent in the Player and Wait mode, left out of
+MIDI, and written to MusicXML as a slash notehead with no stem, read back the same. The key is greyed with its reason while no chosen bar is empty; it sits in Bars because the Note category greys
 while no note is chosen, and an empty bar has none.
 
 #### Lyrics (.txt) export (built 2026-12-10)
