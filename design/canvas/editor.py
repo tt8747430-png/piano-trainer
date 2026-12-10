@@ -214,11 +214,18 @@ TOOLBAR_P = (f'<div role="toolbar" aria-label="Notation" style="flex: none; heig
 
 DESK = lambda pad: (f'<sc-if value="{{{{pageOn}}}}" hint-placeholder-val="{{{{true}}}}"><div class="nos" aria-label="Page view" style="position: absolute; inset: 0; overflow: auto; background: {FILL}"><div style="min-width: min-content; box-sizing: border-box; padding: {pad}; display: flex; justify-content: center">'
                     f'<div style="zoom: {{{{zf}}}}; display: flex; flex-direction: column; gap: 24px">{A4PAGE(head=True)}</div></div></div></sc-if>')
-PANO = lambda sc, pad: (f'<sc-if value="{{{{panoOn}}}}" hint-placeholder-val="{{{{false}}}}"><div class="nos" aria-label="Panorama" style="position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; background: {PAGE}; display: flex; align-items: flex-start">'
-                        f'<div style="flex: none; padding: {pad}; zoom: {{{{zf}}}}">' + PANOSC(sc) + '</div></div></sc-if>')
+PANO = lambda sc, pad: (f'<sc-if value="{{{{panoOn}}}}" hint-placeholder-val="{{{{false}}}}"><div class="nos" aria-label="Panorama" style="position: absolute; inset: 0; overflow: auto; background: {FILL}">'
+                        f'<style>@keyframes edMargin {{ from {{ opacity: 0 }} to {{ opacity: 1 }} }}</style>'
+                        f'<div style="width: max-content; padding: {pad}; zoom: {{{{zf}}}}"><article aria-label="Panorama sheet" style="position: relative; padding: 32px 40px 40px; background: {SHEET}; box-shadow: 0 0 0 1px rgba(51,41,33,.06), 0 2px 4px rgba(51,41,33,.06), 0 12px 32px -16px rgba(51,41,33,.28)">'
+                        f'<div style="display: grid">' + PANOSC(sc) + MARGINSC(sc) + '</div></article></div></div></sc-if>')
 def PANOSC(sc, piano=True):
-    s = score_grand(0, [list(range(13))], sel=(3, 0), size=1.0, natural=sc, piano=piano, arc=True).replace(ACCENT, '#85B8DC')
-    return LINELABEL(12 if sc < 1 else 14, '0 0 4px', True) + '<div style="position: relative">' + s + PLAYHEAD(GEO['last']) + TEXTBOXES(GEO['last']) + '</div>'
+    s = score_grand(0, [list(range(13))], sel=(3, 0), size=1.0, natural=sc, piano=piano, arc=True, numbered=True).replace(ACCENT, '#85B8DC')
+    return '<div style="grid-area: 1 / 1">' + LINELABEL(12 if sc < 1 else 14, '0 0 4px', True) + '<div style="position: relative">' + s + PLAYHEAD(GEO['last']) + TEXTBOXES(GEO['last']) + '</div></div>'
+def MARGINSC(sc, piano=True):
+    s = score_grand(0, [list(range(13))], size=1.0, natural=sc, piano=piano).replace(INK, '#85B8DC').replace(SOFT, '#85B8DC')
+    lead = (GEO['last']['bars'][0][1] - 22) * sc
+    return (f'<div aria-hidden="true" data-magic-margin style="grid-area: 1 / 1; position: sticky; left: 0; z-index: 3; width: {lead:.0f}px; overflow: hidden; background: {SHEET}; box-shadow: -40px 0 0 {SHEET}, inset -1px 0 0 rgba(133,184,220,.5); pointer-events: none; animation: edMargin linear both; animation-timeline: scroll(nearest inline); animation-range: 0 24px">'
+            + '<div style="visibility: hidden">' + LINELABEL(12 if sc < 1 else 14, '0 0 4px', True) + '</div>' + s + '</div>')
 SCOREAREA = lambda inner: f'<div data-score style="flex: 1; min-height: 0; position: relative">{inner}</div>'
 VGRIP = (f'<div role="separator" aria-orientation="vertical" aria-label="Palette width" aria-valuenow="{{{{pw}}}}" aria-valuemin="280" aria-valuemax="520" tabindex="0" data-tip="Drag to resize" onPointerDown="{{{{dragPanel}}}}" onPointerMove="{{{{dragPanel}}}}" onKeyDown="{{{{keyPanel}}}}" '
          f'style="flex: none; position: relative; z-index: 5; width: 9px; margin: 0 -4px; cursor: col-resize; touch-action: none; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: {LINE}"></span><span aria-hidden="true" style="position: relative; width: 5px; height: 36px; border-radius: 3px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}"></span></div>')
@@ -382,8 +389,8 @@ def VERPAGE(h, ph=False):
     n = 0
     pia = (lambda a, b: '<sc-if value="{{pianoShown}}" hint-placeholder-val="{{true}}">' + a + '</sc-if><sc-if value="{{pianoHidden}}" hint-placeholder-val="{{false}}">' + b + '</sc-if>') if ph else (lambda a, b: a)
     for a, b in ((A4PAGE(head=True), A4PAGE(piano=False, head=True)), (A4PAGE(sel=None), A4PAGE(sel=None, piano=False))) + tuple(
-            (PANOSC(sc),
-             PANOSC(sc, False)) for sc in (0.95, 1.15)):
+            (PANOSC(sc) + MARGINSC(sc),
+             PANOSC(sc, False) + MARGINSC(sc, False)) for sc in (0.95, 1.15)):
         n += h.count(a); h = h.replace(a, '<sc-if value="{{isPiano}}" hint-placeholder-val="{{true}}">' + pia(a, b) + '</sc-if><sc-if value="{{isLead}}" hint-placeholder-val="{{false}}">' + b + '</sc-if>')
     assert n
     return h

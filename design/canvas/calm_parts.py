@@ -80,7 +80,7 @@ def _step(p, clef):
     n = 'CDEFGAB'.index(p[0]) + 7 * int(p[1])
     return n - (('CDEFGAB'.index('E') + 28) if clef == 't' else ('CDEFGAB'.index('G') + 14))
 GEO = {}
-def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True, arc=False):
+def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True, arc=False, numbered=False):
     s = size; sp = 8 * s; out = []; gy = 0; H = 0
     geo = {'bars': [], 'chords': []}
     ln = lambda d, sw=0.9, c=INK: out.append(f'<path d="{d}" stroke="{c}" stroke-width="{sw}" fill="none"></path>')
@@ -139,6 +139,7 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True, arc=F
                     if pts[j] <= t <= pts[j + 1]: return x + lead + cum[j] + (t - pts[j]) / (pts[j + 1] - pts[j]) * (cum[j + 1] - cum[j])
                 return x + lead + cum[-1]
             geo['bars'].append((b, x, x + bw, mtop - 26 * s, bbase + 6 * s))
+            if numbered and b: out.append(f'<text x="{x + 2 * s:.1f}" y="{mtop - 22 * s:.1f}" font-size="{12 * s:.0f}" font-family="{SERIF}" fill="{SOFT}">{b}</text>')
             if ch: geo['chords'].append((b, ch, at(0) - 5 * s, mtop - 10 * s))
             if ch: out.append(f'<text x="{at(0) - 5 * s:.1f}" y="{mtop - 10 * s:.1f}" font-size="{15 * s:.0f}" font-weight="700" font-family="{SERIF}" fill="{INK}">{ch}</text>')
             t = 0; evx = []

@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [score] Panorama in the same canvas and page
-- Reached: reading how Panorama is drawn today
+- Item: [score] Panorama on the canvas boards, as Sibelius
+- Reached: reading the boards' Panorama
 
 ## The owner's asks, verbatim (open)
 
