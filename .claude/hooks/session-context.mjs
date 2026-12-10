@@ -49,6 +49,13 @@ const reading = rules
       'and the feedback log (history) are searched with grep for the thing in hand, never read whole.',
     ].join(' ')
 
+let rulesCheck = ''
+try {
+  execFileSync('node', [file('scripts/rules-check.mjs')], { cwd: root, encoding: 'utf8' })
+} catch (error) {
+  rulesCheck = `rules-check:\n${error.stdout}`
+}
+
 const parts = [
   'Session context, printed by .claude/hooks/session-context.mjs. Trust no summary or memory over it: check claims',
   'against the code, git log or the artifact. Work the Queue top to bottom from Now; every new owner ask goes into',
@@ -65,6 +72,8 @@ const parts = [
   pending ? `Canvas ledger (send these boards with the next publish):\n\n${pending}` : '',
   '',
   `git status:\n${git('status', '--short') || '(clean)'}`,
+  '',
+  rulesCheck,
   '',
   `Last commits:\n${git('log', '--oneline', '-5')}`,
 ]

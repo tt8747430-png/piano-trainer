@@ -106,6 +106,9 @@ why. Changed in the same commit as its source.
   (Prettier, staged by path, the attribution, the ledger's `· HASH ·` filled and committed, the item moved to
   loop-done, pushed with retries).
 - After a publish: `node scripts/ledger-published.mjs v1108` (Pending lines to Changes with the version).
+- Keep Now current: `node scripts/now.mjs --reached "done; next" [--item …] [--area …]`.
+- A spec grown long: `python3 scripts/split-spec.py design/specs/<area>.md` (index, `<area>/rulings.md`,
+  `<area>/history.md`; reports any line lost).
 - The canvas rebuilt and checked: `design/canvas/rebuild.sh` (build, index, regress; prints "no board reverted").
 - Typecheck: `npx tsc --noEmit -p .`, incremental (about 5 s after the first run).
 

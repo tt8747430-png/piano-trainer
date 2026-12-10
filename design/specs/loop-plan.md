@@ -23,7 +23,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Area: `score-editor`
 - Item: Layout's controls as proper text controls, grouped.
-- Reached: starting; first, today's Layout panel shot and its controls listed.
+- Reached: the merges and automation (split-spec, parallel states, now.mjs); next, Layout's controls: today's panel shot and its controls listed.
 
 ## The owner's asks, verbatim (open)
 
