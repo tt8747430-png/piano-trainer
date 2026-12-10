@@ -78,23 +78,24 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
   return (
     <SettingsPanelContext value={{ title, onFold, acts: <NamesKey /> }}>
       <PlayerSetup figures={choice} fit={fit} onFigures={write}>
-        {chorded ? (
-          <section aria-label={t('accompany.title')} className="flex flex-col gap-2 pb-1">
-            <FoldHead fold="palette.accompaniment" title={t('accompany.title')} />
-            {shut ? null : (
-              <>
-                <Segmented
-                  label={t('accompany.where')}
-                  value={scope}
-                  options={ACCOMPANY_SCOPES.map((each) => ({ value: each, label: name(each) }))}
-                  onChange={setScope}
-                />
-                <AccompanimentRows />
-              </>
-            )}
-          </section>
-        ) : null}
-        <NotationSections />
+        <NotationSections>
+          {chorded ? (
+            <section aria-label={t('accompany.title')} className="flex flex-col gap-2 pb-1">
+              <FoldHead fold="palette.accompaniment" title={t('accompany.title')} />
+              {shut ? null : (
+                <>
+                  <Segmented
+                    label={t('accompany.where')}
+                    value={scope}
+                    options={ACCOMPANY_SCOPES.map((each) => ({ value: each, label: name(each) }))}
+                    onChange={setScope}
+                  />
+                  <AccompanimentRows />
+                </>
+              )}
+            </section>
+          ) : null}
+        </NotationSections>
       </PlayerSetup>
     </SettingsPanelContext>
   )

@@ -92,7 +92,7 @@ item), and for a sheet opening over its page.
 
 **How it measures** (owner, 2026-11-18: "fix all the wrong measured pixels"): a block's left edge is where the eye
 reads it: a drawn surface (its own fill, ring or border) by its box, anything else by its first word, icon or picture.
-A bar is a band and keeps its Back on the kit's 12, so it is left out of edge pairs; the current row's wash and a bar's
+A bar is a band and keeps its Back on the kit's 12, so it is left out of edge pairs, and so is a side rail of places (a vertical tab list), the frame's own column; the current row's wash and a bar's
 band are read by their words; what runs the screen's full width has no edge to meet. Room made by centring (a column
 centred in what is left, a margin set to auto) is room, not a gap. A sheet docked at the screen's foot, or a box whose
 row bleeds to its edges (the keys), is not judged by its insets, and a row hung outside its box is not its content. A

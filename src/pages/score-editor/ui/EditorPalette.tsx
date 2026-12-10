@@ -534,7 +534,7 @@ function useDockedCategory(strip: RefObject<HTMLElement | null>) {
   return [category, jump] as const
 }
 
-export function NotationSections() {
+export function NotationSections({ children }: { children?: ReactNode }) {
   const { takes } = useScoreEditorContext()
   const strip = useRef<HTMLDivElement>(null)
   const [category, jump] = useDockedCategory(strip)
@@ -542,10 +542,11 @@ export function NotationSections() {
     <MotionConfig reducedMotion="user">
       <div
         ref={strip}
-        className="sticky top-0 z-10 -mx-4 flex bg-background px-4 pt-1 pb-2 before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-background [&+fieldset_[data-category]]:scroll-mt-16"
+        className="sticky top-0 z-10 -mx-4 flex bg-background px-4 pt-1 pb-2 before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-background [&~fieldset_[data-category]]:scroll-mt-16"
       >
         <CategoryStrip current={category} onChoose={jump} glide={false} />
       </div>
+      {children}
       <fieldset disabled={takes.stage !== 'idle'} className="flex flex-col gap-5">
         <ToolbarHere value>
           <Laid>

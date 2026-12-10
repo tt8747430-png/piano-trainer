@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [score-editor] review pass on the phone (402) and laptop
-- Reached: edge-lines over Editor and EditorLaptop
+- Reached: app editor at ipad, tablet, phone-side: strip moved over Accompaniment
 
 ## The owner's asks, verbatim (open)
 

@@ -176,7 +176,7 @@ async function analyse(page, scr, phone) {
   const problems = []
   const notes = []
   const near = (a, b) => Math.abs(a - b) >= 1 && Math.abs(a - b) <= 12
-  const big = blocks.filter((b) => !b.floating && b.r - b.x > 60 && !/^header/.test(b.tag) && b.el.getBoundingClientRect().width < scr.w - 2)
+  const big = blocks.filter((b) => !b.floating && b.r - b.x > 60 && !/^header/.test(b.tag) && !b.el.closest('[role=tablist][aria-orientation=vertical]') && b.el.getBoundingClientRect().width < scr.w - 2)
   const region = (b) => { for (let p = b.el.parentElement; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (parseFloat(cs.borderTopLeftRadius) >= 8 && opaque(bg(p)) && p.parentElement && bg(p) !== bg(p.parentElement) && p.getBoundingClientRect().width >= 160) return p } return null }
   const scroller = (el) => { for (let e = el.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1) return e } return null }
   const apart = (x, y) => { const p = scroller(x), q = scroller(y); return p !== q && ((p?.scrollTop ?? 0) > 0 || (q?.scrollTop ?? 0) > 0) }
