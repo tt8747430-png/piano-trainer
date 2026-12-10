@@ -796,6 +796,7 @@ export const editor: LocaleResources['editor'] = {
     numberAcross: 'Протянуть её цифру через ноты',
     crossStaff: 'Перенести ноту на другой нотоносец',
     ontoStaff: 'Протянуть её на тот нотоносец',
+    copyMark: 'Скопировать знак на ноту',
   },
   shortcuts: {
     group: 'Редактор нот',

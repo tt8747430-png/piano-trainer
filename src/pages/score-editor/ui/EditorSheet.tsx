@@ -345,6 +345,7 @@ export function EditorSheet({
         return true
       },
       onFlip: () => dispatch({ type: 'flip' }),
+      onCopy: (tick: Tick, layer: NoteLayer) => dispatch({ type: 'copyTo', tick, layer }),
       onArch: (depth: number, joins: boolean) => {
         if (!mark) return false
         dispatch({ type: 'arch', depth, joins })

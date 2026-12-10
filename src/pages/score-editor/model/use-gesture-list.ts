@@ -3,7 +3,7 @@ import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/s
 
 export function useGestureList(): void {
   const { t } = useTranslation('editor')
-  const { shift } = modifierCaps(useShortcutsPlatform())
+  const { shift, alt } = modifierCaps(useShortcutsPlatform())
   useShortcuts(t('gestures.group'), [
     { label: t('gestures.moveMark'), shown: [t('gestures.drag')] },
     { label: t('gestures.attachMark'), shown: [shift, t('gestures.drag')] },
@@ -22,5 +22,6 @@ export function useGestureList(): void {
     { label: t('gestures.slurArch'), shown: [t('gestures.dragMiddle')] },
     { label: t('gestures.tupletFlip'), shown: [t('gestures.numberAcross')] },
     { label: t('gestures.crossStaff'), shown: [t('gestures.ontoStaff')] },
+    { label: t('gestures.copyMark'), shown: [alt, t('gestures.drag')] },
   ])
 }

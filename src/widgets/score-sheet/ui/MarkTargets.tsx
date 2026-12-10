@@ -28,6 +28,7 @@ export interface SheetMarks {
   readonly onPlace: (along: number, by: number, joins: boolean) => boolean
   readonly onFlip: () => void
   readonly onArch: (depth: number, joins: boolean) => boolean
+  readonly onCopy: (tick: Tick, layer: NoteLayer) => void
 }
 
 const REACH = 6
@@ -113,6 +114,7 @@ export function MarkTargets({
   const placeNow = useLatestCallback(marks.onPlace)
   const flipNow = useLatestCallback(marks.onFlip)
   const archNow = useLatestCallback(marks.onArch)
+  const copyNow = useLatestCallback(marks.onCopy)
   const zoomOf = (element: HTMLElement) => {
     const box = element.getBoundingClientRect()
     const laid = element.offsetWidth
@@ -132,6 +134,21 @@ export function MarkTargets({
     const x = event.clientX
     const y = event.clientY
     const zoom = zoomOf(event.currentTarget)
+    if (event.altKey && mark.kind !== 'pedal') {
+      followPointer(
+        () => undefined,
+        (ended) => {
+          const dx = (ended.clientX - x) / zoom
+          const dy = (ended.clientY - y) / zoom
+          if (Math.hypot(dx, dy) < SLIP) return
+          const over = staffNearNow(mark, (mark.top + mark.bottom) / 2 + dy)
+          const tick = nearestNow(mark, centre(mark) + dx, over)
+          if (tick === undefined || (tick === mark.tick && over === mark.staff)) return
+          copyNow(line.start + tick, staffLayer(over))
+        },
+      )
+      return
+    }
     const start = event.shiftKey ? null : marks.placeOf(from)
     if (start) {
       const half = spaceOf(layout) / 2

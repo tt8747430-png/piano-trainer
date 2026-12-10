@@ -784,6 +784,7 @@ export const editor = {
     numberAcross: 'Drag its number across the notes',
     crossStaff: 'Cross a note to the other staff',
     ontoStaff: 'Drag it onto that staff',
+    copyMark: 'Copy a mark to a note',
   },
   shortcuts: {
     group: 'Score editor',

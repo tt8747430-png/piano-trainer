@@ -434,6 +434,12 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### A mark ⌥-dragged is copied (2026-12-10)
+
+From the gesture audit (Sibelius's ⌥-click copy, MuseScore's ⌃⇧-drag): any mark on a note but the pedal, dragged with
+⌥ held, stays where it was, and a copy goes to the note nearest the drop on the staff nearest it (`copyTo`), one Undo;
+a drop on its own note copies nothing. Keyboard shortcuts › On the score lists Copy a mark to a note · ⌥ Drag.
+
 #### A note dragged onto the other hand's staff (2026-12-10)
 
 From the gesture audit (Dorico's cross-staff notes; Sibelius D0.6, a drag that touches another staff re-attaches): the
