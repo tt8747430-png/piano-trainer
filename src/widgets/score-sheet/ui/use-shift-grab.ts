@@ -13,7 +13,6 @@ export function useShiftGrab(
   return (key, event) => {
     if (event.button !== 0 || event.shiftKey) return
     event.stopPropagation()
-    event.preventDefault()
     const element = event.currentTarget
     const box = element.getBoundingClientRect()
     const zoom = element.offsetWidth > 0 ? box.width / element.offsetWidth : 1

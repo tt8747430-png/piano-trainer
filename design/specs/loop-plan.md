@@ -84,8 +84,8 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [ ] a tie drawn by dragging from a notehead to the next same pitch; a hairpin by dragging out from a note;
   - [ ] a note dragged sideways moves it in time; a stem flicked up or down flips it;
   - [ ] an audit of every feature for its pen-and-paper gesture, each found one queued here.
-- [ ] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
-  open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's free text left).
+- [x] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
+  open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's words, v1084).
 - [ ] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
 - [ ] The top toolbar audited against Flat's `essentials` and `actions` groups, Dorico's and MuseScore's toolbars:
   what is missing (voices, noteheads, quarter tones, lasso, the display mode) built.

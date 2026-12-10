@@ -7,7 +7,7 @@ import { useFieldReason } from '../model/use-field-reason'
 import { cn } from '@/shared/lib'
 import { PaletteKey, SERIF_SIGN } from './palette-keys'
 
-type Kind = SheetField['kind']
+type Kind = Exclude<SheetField['kind'], 'section'>
 
 const KEYS = {
   lyrics: { label: 'lyrics.label', sign: 'la', face: cn(SERIF_SIGN, 'italic'), tool: 'lyrics' },

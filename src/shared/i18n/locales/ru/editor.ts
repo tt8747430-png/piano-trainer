@@ -93,7 +93,12 @@ export const editor: LocaleResources['editor'] = {
       rh: 'Текст привязан к верхнему нотоносцу. Выделите ноту на нём.',
     },
   },
-  typed: { tempo: 'Ввести темп', key: 'Ввести тональность', time: 'Ввести размер' },
+  typed: {
+    tempo: 'Ввести темп',
+    key: 'Ввести тональность',
+    time: 'Ввести размер',
+    section: 'Слова раздела',
+  },
   scoreMenu: {
     label: 'Меню нотного листа',
     chord: 'Аккордовое обозначение',
@@ -665,6 +670,7 @@ export const editor: LocaleResources['editor'] = {
   },
   section: {
     kind: 'Раздел',
+    words: 'Слова…',
     join: 'Объединить с предыдущим разделом',
   },
   song: {

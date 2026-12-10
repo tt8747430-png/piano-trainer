@@ -16,9 +16,10 @@ const sameHeading = (a: Heading, b: Heading): boolean =>
   a.key === b.key &&
   a.meter === b.meter
 
-const keptOf = ({ key, meter }: Heading): Pick<Heading, 'key' | 'meter'> => ({
+const keptOf = ({ key, meter, detail }: Heading): Pick<Heading, 'key' | 'meter' | 'detail'> => ({
   ...(key === undefined ? {} : { key }),
   ...(meter === undefined ? {} : { meter }),
+  ...(detail === undefined ? {} : { detail }),
 })
 
 function named(
@@ -85,6 +86,19 @@ export function setSectionKind(draft: Draft, index: number, kind: SectionKind): 
     sections: draft.sections.map((other) => (other === section ? { ...other, heading } : other)),
   }
   return withVerse(withoutVerse(renamed, index, section.heading), index, heading)
+}
+
+export function setSectionWords(draft: Draft, index: number, words: string): Draft {
+  const section = draft.sections[index]
+  if (!section) return draft
+  const typed = words.trim().slice(0, 40)
+  const { detail: _was, ...rest } = section.heading
+  const heading: Heading = typed === '' ? rest : { ...rest, detail: { en: typed, ru: typed } }
+  if (sameHeading(heading, section.heading)) return draft
+  return {
+    ...draft,
+    sections: draft.sections.map((other) => (other === section ? { ...other, heading } : other)),
+  }
 }
 
 export function setSectionKey(draft: Draft, index: number, key: Key): Draft {

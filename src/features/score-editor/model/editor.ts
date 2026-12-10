@@ -74,7 +74,13 @@ import {
   writeRest,
 } from './notes'
 import { setTime } from './meters'
-import { joinSection, moveSection, setSectionKey, setSectionKind } from './sections'
+import {
+  joinSection,
+  moveSection,
+  setSectionKey,
+  setSectionKind,
+  setSectionWords,
+} from './sections'
 import {
   addStaff,
   moveStaff,
@@ -901,6 +907,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       )
     case 'sectionKind':
       return commit(state, setSectionKind(draft, action.section, action.kind))
+    case 'sectionWords':
+      return commit(state, setSectionWords(draft, action.section, action.words))
     case 'joinSection':
       return commit(state, joinSection(draft, action.section))
     case 'moveSection': {

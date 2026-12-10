@@ -8,12 +8,13 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · SECWORDS · the printed section name (Verse) opens its menu at it: Intro, Verse ✓, Chorus, Bridge, Interlude, Ending, then Words… (Merge with previous section on any later section), and Words… opens Section words (slowly · 2nd time · solo), the free text printed after the name, as MuseScore's and Dorico's free section text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 
 
 
 ## Changes
+
+- 2026-12-10 · SECWORDS · the printed section name (Verse) opens its menu at it: Intro, Verse ✓, Chorus, Bridge, Interlude, Ending, then Words… (Merge with previous section on any later section), and Words… opens Section words (slowly · 2nd time · solo), the free text printed after the name, as MuseScore's and Dorico's free section text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1084
 
 - 2026-12-09 · TYPEDVALUE · Type a tempo, Type a key and Type a time signature open with the value there now (♩ = 80, G, 3/4), selected, so typing replaces it, as Dorico's popovers opened on an item; a double-click on a dynamic opens Type a dynamic with it · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1083
 

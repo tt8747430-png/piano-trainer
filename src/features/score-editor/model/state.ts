@@ -269,6 +269,7 @@ export type EditorAction =
       readonly to?: number
     }
   | { readonly type: 'sectionKind'; readonly section: number; readonly kind: SectionKind }
+  | { readonly type: 'sectionWords'; readonly section: number; readonly words: string }
   | { readonly type: 'joinSection'; readonly section: number }
   | {
       readonly type: 'moveSection'

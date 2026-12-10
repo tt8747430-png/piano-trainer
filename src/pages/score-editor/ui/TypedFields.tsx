@@ -11,7 +11,8 @@ import {
   tempoMark,
   typedTempoSaid,
 } from '@/shared/lib/music'
-import { barsOf, meterAt } from '@/features/score-editor'
+import { barAt, barsOf, meterAt } from '@/features/score-editor'
+import { localText, useLocale } from '@/shared/i18n'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useKeyAt } from '../model/use-key-at'
 import { useSignatureFrom } from '../model/use-signature-from'
@@ -19,7 +20,7 @@ import { SheetField } from './SheetField'
 import { tempoAtCaret } from './TempoPopover'
 
 type Typed = {
-  readonly kind: 'tempo' | 'key' | 'time'
+  readonly kind: 'tempo' | 'key' | 'time' | 'section'
   readonly shown: string
   readonly write: (text: string) => boolean
 }
@@ -40,7 +41,7 @@ function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElemen
       at={at}
       maxLength={40}
       onGo={() => {
-        if (text.trim() === '' || write(text)) close()
+        if ((kind !== 'section' && text.trim() === '') || write(text)) close()
       }}
       onClose={close}
     />
@@ -110,4 +111,17 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
     return true
   }
   return <TypedField anchor={anchor} kind="time" shown={shown} write={write} />
+}
+
+export function SectionWordsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const locale = useLocale()
+  const section = useEditorState(({ draft, caret }) => barAt(draft, caret).section)
+  const detail = useEditorState(({ draft }) => draft.sections[section]?.heading.detail)
+  const shown = detail ? localText(detail, locale) : ''
+  const write = (text: string) => {
+    if (text.trim() !== shown) actions.dispatch({ type: 'sectionWords', section, words: text })
+    return true
+  }
+  return <TypedField anchor={anchor} kind="section" shown={shown} write={write} />
 }

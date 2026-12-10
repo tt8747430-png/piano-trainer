@@ -20,6 +20,7 @@ export type SheetField =
   | { readonly kind: 'tempo' }
   | { readonly kind: 'key' }
   | { readonly kind: 'time' }
+  | { readonly kind: 'section' }
 
 export interface FieldBox {
   readonly left: number

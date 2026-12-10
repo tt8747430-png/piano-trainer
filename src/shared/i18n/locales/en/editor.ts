@@ -91,7 +91,12 @@ export const editor = {
       rh: 'Lyrics are attached to the upper staff. Select a note on that staff.',
     },
   },
-  typed: { tempo: 'Type a tempo', key: 'Type a key', time: 'Type a time signature' },
+  typed: {
+    tempo: 'Type a tempo',
+    key: 'Type a key',
+    time: 'Type a time signature',
+    section: 'Section words',
+  },
   scoreMenu: {
     label: 'Score menu',
     chord: 'Chord symbol',
@@ -659,6 +664,7 @@ export const editor = {
   },
   section: {
     kind: 'Section',
+    words: 'Words…',
     join: 'Merge with previous section',
   },
   song: {

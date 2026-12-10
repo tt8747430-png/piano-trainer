@@ -45,6 +45,7 @@ export function fieldClosedBy(
     case 'tempo':
     case 'key':
     case 'time':
+    case 'section':
       return null
     case 'text':
     case 'dynamic':

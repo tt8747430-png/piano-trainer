@@ -51,16 +51,16 @@ export function LineLabels({
         <button
           type="button"
           data-slot="section-name"
-          onPointerDown={
-            onSectionMove && part.section > 0 && at !== undefined
-              ? (event: PointerEvent<HTMLButtonElement>) => {
+          {...(onSectionMove && part.section > 0 && at !== undefined
+            ? {
+                onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
                   if (event.shiftKey) {
                     event.stopPropagation()
                     drag({ from: at, x: barX(at), section: part.section })(event)
                   }
-                }
-              : undefined
-          }
+                },
+              }
+            : {})}
           className={PART}
         >
           {content}

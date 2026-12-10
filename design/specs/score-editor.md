@@ -418,6 +418,15 @@ swing.
 
 ### Will build
 
+#### A section's words, and its menu on release (2026-12-10)
+
+As MuseScore's and Dorico's free section text: the printed section name's menu (Intro to Ending, then Words…, then
+Merge with previous section after the first) gains Words…, which opens Section words at the section's first bar,
+holding the words printed after the name ("Verse 1 slowly"), up to 40 characters; Enter writes them, an empty field
+removes them, Undo restores; a change of kind keeps them (`setSectionWords`, `SectionWordsField`). The name both drags
+and opens its menu, so the menu opens on the click and never on the press (`ActionMenu releases`): a drag moves the
+name and opens nothing. Before this the label's drag took the press and the menu never opened. Canvas v1084.
+
 #### Typed popovers open on the value (2026-12-09)
 
 As Dorico's popovers opened on an existing item (`dorico/ui-flow/UX_PATTERNS.md`, popovers): Type a tempo, Type a key
