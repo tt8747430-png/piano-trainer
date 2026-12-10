@@ -294,7 +294,7 @@ export const editor: LocaleResources['editor'] = {
       title: 'Заголовок',
       credits: 'Авторы',
       words: 'Слова',
-      chords: 'Буквенные обозначения аккордов',
+      chords: 'Аккордовые символы',
       tempo: 'Темп и указания',
     },
     textGroups: { page: 'На странице', music: 'В нотах' },
