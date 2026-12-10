@@ -1,11 +1,24 @@
 import { use, type ComponentProps, type ReactNode } from 'react'
-import { selectPaletteNames, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { notePaletteToolUsed } from '@/features/set-preference'
+import {
+  selectPaletteNames,
+  selectSectionFolded,
+  useSettings,
+  useSettingsStoreApi,
+} from '@/entities/settings'
+import { notePaletteToolUsed, setSectionFolded } from '@/features/set-preference'
 import { cn } from '@/shared/lib'
 import { KeysWait, ToolKey } from '@/shared/ui'
 import type { PaletteCategory } from '../model/palette-categories'
 import type { Tool } from '../model/shortcuts'
-import { FreeTiles, PaletteTipSide, RecentTools, useKeyTip, usePaletteForm } from './palette-form'
+import { ChevronDown } from 'lucide-react'
+import {
+  FreeTiles,
+  InZone,
+  PaletteTipSide,
+  RecentTools,
+  useKeyTip,
+  usePaletteForm,
+} from './palette-form'
 import { useTileDrag } from './use-tile-drag'
 
 const PRESSED = 'aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed:hover:bg-muted'
@@ -239,5 +252,61 @@ export function Printed({
     >
       {text}
     </span>
+  )
+}
+
+export function PanelGroup({
+  fold,
+  title,
+  children,
+}: {
+  fold: string
+  title: string
+  children: ReactNode
+}) {
+  const zone = use(InZone)
+  const shut = useSettings(selectSectionFolded(fold))
+  if (!zone) return children
+  return (
+    <div className="flex flex-col gap-3">
+      <FoldHead fold={fold} title={title} zone />
+      {shut ? null : children}
+    </div>
+  )
+}
+
+export function FoldHead({
+  fold,
+  title,
+  zone = false,
+}: {
+  fold: string
+  title: string
+  zone?: boolean
+}) {
+  const settings = useSettingsStoreApi()
+  const shut = useSettings(selectSectionFolded(fold))
+  return (
+    <h3 className="-my-1.5">
+      <button
+        type="button"
+        aria-expanded={!shut}
+        onClick={() => setSectionFolded(settings, fold, !shut)}
+        className={cn(
+          'flex min-h-11 w-[calc(100%+--spacing(8))] -mx-4 items-center justify-between px-4 font-sans text-subhead leading-tight font-semibold text-foreground focus-visible:-outline-offset-3',
+          !zone && 'sm:-mx-6 sm:w-[calc(100%+--spacing(12))] sm:px-6',
+          shut ? 'shadow-[inset_0_-1px_0_var(--color-border)]' : 'bg-muted',
+        )}
+      >
+        {title}
+        <ChevronDown
+          aria-hidden
+          className={cn(
+            'size-5 text-muted-foreground transition-transform duration-150 ease-out motion-reduce:transition-none',
+            shut && '-rotate-90',
+          )}
+        />
+      </button>
+    </h3>
   )
 }

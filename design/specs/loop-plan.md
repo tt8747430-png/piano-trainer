@@ -53,6 +53,17 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
+- [ ] [dorico] The ⌥-arrow rhythmic grid (⌥[ ⌥], default an eighth), the caret on the same grid
+      (`dorico/score-editing/DRAG_INTERACTIONS.md`, `NOTE_INPUT.md`).
+- [ ] [dorico] Tab cycles the items at one rhythmic position (Write) and one item's handles (Engrave) (`SELECTION.md`).
+- [ ] [dorico] Handles on slurs and ties (start, end, two control points) and beams (two end heights), each a stored
+      delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
+- [ ] [dorico] Properties unset until switched on, Locally/Globally (`CONTEXT_MENUS_AND_INSPECTOR.md`).
+- [ ] [dorico] Staff spacing dragged (Concertina, Independent) and Note spacing changes from a point (`LAYOUT_ON_SCORE.md`).
+- [ ] [flat] Hover ghost note of the current duration, click to write it (`flat/score-editing/NOTE_INPUT.md`).
+- [ ] [flat] Edge auto-scroll while dragging (70 px mouse, 60 px touch) (`flat/score-editing/DRAG_INTERACTIONS.md`).
+- [ ] [flat] Lyric field keys: Space on, - hyphen, _ melisma, ↑/↓ verse, empty deletes (`TEXT_AND_CHORD_SYMBOLS.md`).
+- [ ] [flat] Touch: drag-to-add with a loupe and per-line haptic tick; two/three-finger tap undo/redo (phone).
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
 - [ ] [palette] A comment drawn on the score (Dorico's marker above the staff, View › Show comments): board first.

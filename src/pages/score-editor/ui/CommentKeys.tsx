@@ -1,4 +1,3 @@
-import { MessageSquarePlus, MessageSquareText, Reply, FileDown, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -31,6 +30,10 @@ function useWhere() {
     const { bar, beat } = barBeatOf(draft, comment.at)
     return t('comments.where', { bar, beat })
   }
+}
+
+function KeyWord({ children }: { children: string }) {
+  return <span className="text-footnote leading-tight font-semibold">{children}</span>
 }
 
 export function CommentKeys() {
@@ -72,33 +75,35 @@ export function CommentKeys() {
   }
   return (
     <>
-      <PaletteKey label={t('comments.create')} onClick={() => open({ kind: 'create' })}>
-        <MessageSquarePlus aria-hidden className="size-5" />
+      <PaletteKey span="wide" label={t('comments.create')} onClick={() => open({ kind: 'create' })}>
+        <KeyWord>{t('comments.create')}</KeyWord>
       </PaletteKey>
       {current && (
         <>
           <PaletteKey
+            span="wide"
             label={t('comments.edit')}
             onClick={() => open({ kind: 'edit', id: current.id })}
           >
-            <MessageSquareText aria-hidden className="size-5" />
+            <KeyWord>{t('comments.edit')}</KeyWord>
           </PaletteKey>
           <PaletteKey
+            span="wide"
             label={t('comments.reply')}
             onClick={() => open({ kind: 'reply', id: current.id })}
           >
-            <Reply aria-hidden className="size-5" />
+            <KeyWord>{t('comments.reply')}</KeyWord>
           </PaletteKey>
         </>
       )}
       {ordered.length > 0 && (
-        <PaletteKey label={t('comments.export')} onClick={exportAll}>
-          <FileDown aria-hidden className="size-5" />
+        <PaletteKey span="wide" label={t('comments.export')} onClick={exportAll}>
+          <KeyWord>{t('comments.export')}</KeyWord>
         </PaletteKey>
       )}
       {current && (
-        <PaletteKey label={t('comments.delete')} onClick={remove}>
-          <Trash2 aria-hidden className="size-5" />
+        <PaletteKey span="wide" label={t('comments.delete')} onClick={remove}>
+          <KeyWord>{t('comments.delete')}</KeyWord>
         </PaletteKey>
       )}
       {ordered.length > 0 && (

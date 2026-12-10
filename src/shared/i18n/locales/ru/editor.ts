@@ -90,6 +90,9 @@ export const editor: LocaleResources['editor'] = {
     showNames: 'Показать названия',
     hideNames: 'Скрыть названия',
     groups: {
+      comments: 'Комментарии',
+      conductor: 'Дирижёрские знаки',
+      function: 'Функциональные обозначения',
       notation: 'Нотация',
       tuplets: 'Дуоли, триоли и др.',
     },

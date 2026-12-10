@@ -9,6 +9,7 @@ export const PaletteFormContext = createContext<PaletteForm>('grid')
 export const usePaletteForm = (): PaletteForm => use(PaletteFormContext)
 
 export const ToolbarHere = createContext(false)
+export const InZone = createContext(false)
 
 export type FreeColumns = 2 | 3 | 4
 

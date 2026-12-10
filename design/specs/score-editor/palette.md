@@ -359,7 +359,9 @@ chosen note.
 Comments themselves head the panel, as Dorico's CommentsPanel: Create comment (⌥C, Dorico's Show Comment Dialog),
 then, only when a comment is at the caret or chosen in the list, Edit comment, Reply to comment (⌥R) and Delete
 comment (Undo in its toast); Export comments when the song has any (a .txt of bar, beat, time, text and replies).
-Under the keys, the song's comments in score order, each its place, reply count and text; a click chooses it. A
+The panel's three groups fold as the board's (Comments, Conductor symbols, Function symbols), each key a word
+as the board draws them; a group's fold is remembered (`PanelGroup`, only in the laptop's right zone). Under the
+keys, the song's comments in score order, each its place, reply count and text; a click chooses it. A
 comment is kept on the song (`PiecesState.comments`, by piece, optional as `liveTempo` is): place (tick and staff),
 text up to 2000 characters, time, replies. The form is a dialog on a laptop and a page on a phone; closing it gives
 the focus back to what opened it, never to the title.

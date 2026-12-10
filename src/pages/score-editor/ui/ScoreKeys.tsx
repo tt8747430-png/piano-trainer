@@ -27,7 +27,15 @@ import { FieldKey } from './FieldKey'
 import { CodaSign } from './palette-icons'
 import { PassKeys } from './PassKeys'
 import { TempoChangePopover, tempoAtCaret } from './TempoPopover'
-import { KeyGrid, PaletteKey, Printed, SERIF_SIGN, SignTile, TermKey } from './palette-keys'
+import {
+  KeyGrid,
+  PaletteKey,
+  PanelGroup,
+  Printed,
+  SERIF_SIGN,
+  SignTile,
+  TermKey,
+} from './palette-keys'
 import { useClefAt } from '../model/use-clef-at'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
@@ -215,13 +223,21 @@ function ExpressionKeys({ group }: { group: ExpressionGroup }) {
   })
 }
 
-export function FunctionSymbolKeys() {
+export function SymbolKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()
   return (
     <KeysWait value={chosen ? null : t('reason.chooseNote')}>
-      <ExpressionKeys group="conductor" />
-      <ExpressionKeys group="function" />
+      <PanelGroup fold="comments/conductor" title={t('palette.groups.conductor')}>
+        <KeyGrid>
+          <ExpressionKeys group="conductor" />
+        </KeyGrid>
+      </PanelGroup>
+      <PanelGroup fold="comments/function" title={t('palette.groups.function')}>
+        <KeyGrid>
+          <ExpressionKeys group="function" />
+        </KeyGrid>
+      </PanelGroup>
     </KeysWait>
   )
 }

@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, History, Keyboard, Palette } from 'lucide-react'
+import { ChevronUp, History, Keyboard, Palette } from 'lucide-react'
 import { PickerFree } from '@/shared/ui/pickers/picker-free'
 import { SmuflGlyph } from '@/shared/ui/smufl'
 import type { SheetField } from '@/widgets/score-sheet'
@@ -15,7 +15,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { chosenNotes } from '@/features/score-editor'
-import { setPaletteCategory, setSectionFolded } from '@/features/set-preference'
+import { setPaletteCategory } from '@/features/set-preference'
 import { cn, useRovingFocus, useScrollMotion } from '@/shared/lib'
 import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
 import { KeysWait } from '@/shared/ui'
@@ -69,18 +69,12 @@ import {
   PaletteTipSide,
   RecentTools,
   ToolbarHere,
+  InZone,
 } from './palette-form'
 import { NamesKey } from './NamesKey'
 import { useSectionKeys } from './use-section-keys'
-import { KeyGrid, PaletteSection } from './palette-keys'
-import {
-  ClefKeys,
-  FunctionSymbolKeys,
-  RepeatKeys,
-  TempoKeys,
-  TempoWordKeys,
-  TextKeys,
-} from './ScoreKeys'
+import { FoldHead, KeyGrid, PaletteSection, PanelGroup } from './palette-keys'
+import { ClefKeys, SymbolKeys, RepeatKeys, TempoKeys, TempoWordKeys, TextKeys } from './ScoreKeys'
 import { CommentKeys } from './CommentKeys'
 import { TimePicker } from './TimePicker'
 
@@ -115,34 +109,8 @@ function Category({ category }: { category: PaletteCategory }) {
   )
 }
 
-export function FoldHead({ fold, title }: { fold: string; title: string }) {
-  const settings = useSettingsStoreApi()
-  const shut = useSettings(selectSectionFolded(fold))
-  return (
-    <h3 className="-my-1.5">
-      <button
-        type="button"
-        aria-expanded={!shut}
-        onClick={() => setSectionFolded(settings, fold, !shut)}
-        className={cn(
-          'flex min-h-11 w-[calc(100%+--spacing(8))] -mx-4 items-center justify-between px-4 font-sans text-subhead leading-tight font-semibold text-foreground focus-visible:-outline-offset-3 sm:-mx-6 sm:w-[calc(100%+--spacing(12))] sm:px-6',
-          shut ? 'shadow-[inset_0_-1px_0_var(--color-border)]' : 'bg-muted',
-        )}
-      >
-        {title}
-        <ChevronDown
-          aria-hidden
-          className={cn(
-            'size-5 text-muted-foreground transition-transform duration-150 ease-out motion-reduce:transition-none',
-            shut && '-rotate-90',
-          )}
-        />
-      </button>
-    </h3>
-  )
-}
-
 function Tools({ category }: { category: PaletteCategory }) {
+  const { t } = useTranslation('editor')
   switch (category) {
     case 'recent':
       return <RecentKeys />
@@ -201,10 +169,14 @@ function Tools({ category }: { category: PaletteCategory }) {
       )
     case 'comments':
       return (
-        <KeyGrid>
-          <CommentKeys />
-          <FunctionSymbolKeys />
-        </KeyGrid>
+        <>
+          <PanelGroup fold="comments/comments" title={t('palette.groups.comments')}>
+            <KeyGrid>
+              <CommentKeys />
+            </KeyGrid>
+          </PanelGroup>
+          <SymbolKeys />
+        </>
       )
     case 'dynamics':
       return (
@@ -643,22 +615,24 @@ export function NotationsZone({
             <PickerFree value>
               <FreeTiles value={FREE_COLUMNS_OF[category] ?? 4}>
                 <ToolbarHere value>
-                  <Laid>
-                    <PaletteSection category={category} title={title}>
-                      <KeysWait value={waits ? t(`reason.${waits}`) : null}>
-                        <Tools category={category} />
-                      </KeysWait>
-                      {category === 'clef' ? (
-                        <KeyGrid label={t('palette.octaveLines')}>
-                          <LineKeys lines={['8va', '8vb', '15ma', '15mb', '22ma', '22mb']} />
-                        </KeyGrid>
-                      ) : category === 'key' ? (
-                        <KeyGrid label={t('scoreMenu.accidentals')}>
-                          <KeyAccidentalKeys />
-                        </KeyGrid>
-                      ) : null}
-                    </PaletteSection>
-                  </Laid>
+                  <InZone value>
+                    <Laid>
+                      <PaletteSection category={category} title={title}>
+                        <KeysWait value={waits ? t(`reason.${waits}`) : null}>
+                          <Tools category={category} />
+                        </KeysWait>
+                        {category === 'clef' ? (
+                          <KeyGrid label={t('palette.octaveLines')}>
+                            <LineKeys lines={['8va', '8vb', '15ma', '15mb', '22ma', '22mb']} />
+                          </KeyGrid>
+                        ) : category === 'key' ? (
+                          <KeyGrid label={t('scoreMenu.accidentals')}>
+                            <KeyAccidentalKeys />
+                          </KeyGrid>
+                        ) : null}
+                      </PaletteSection>
+                    </Laid>
+                  </InZone>
                 </ToolbarHere>
               </FreeTiles>
             </PickerFree>

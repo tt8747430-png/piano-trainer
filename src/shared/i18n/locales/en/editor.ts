@@ -88,6 +88,9 @@ export const editor = {
     showNames: 'Show names',
     hideNames: 'Hide names',
     groups: {
+      comments: 'Comments',
+      conductor: 'Conductor symbols',
+      function: 'Function symbols',
       notation: 'Notation',
       tuplets: 'Tuplets',
     },
