@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · JMPHASH · JUMPBAR · Search lists the screen's Shortcuts after Suggested and runs them, as Dorico's Jump bar · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · **pending**
+- 2026-12-10 · 89b2ed033 · JUMPBAR · Search lists the screen's Shortcuts after Suggested and runs them, as Dorico's Jump bar · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · **pending**
 ## Changes
 
 - 2026-12-10 · 60975cee4 · MOVEMENT · Bars gains New movement after Page break, as Dorico's flows · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1098
