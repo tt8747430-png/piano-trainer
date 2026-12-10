@@ -141,7 +141,7 @@ describe('noteEvents', () => {
 describe('midiFileName', () => {
   it('names a file by its title, with nothing a file system refuses', () => {
     expect(midiFileName('Ромашковые поля')).toBe('Ромашковые поля.mid')
-    expect(midiFileName('A/B: "live"?')).toBe('A-B- -live--.mid')
+    expect(midiFileName('A/B: "live"?')).toBe('A-B- -live.mid')
   })
 
   it('carries the tempo the music is written at, where it is given', () => {

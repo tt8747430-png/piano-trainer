@@ -18,6 +18,8 @@ const TAKE: Take = {
   notes: [],
   pedals: [],
 }
+const SNAPPED = { fillGaps: false, staccato: false, tenuto: false }
+
 const note = (key: number, at: number, held: number) => ({
   midi: midi(key),
   at,
@@ -29,7 +31,7 @@ const EIGHTH: Duration = { value: 8, dots: 0 }
 describe('quantise', () => {
   it('snaps each onset and release to the nearest step', () => {
     const notes = [note(60, 40, 930), note(64, 1260, 230)]
-    expect(quantise({ ...TAKE, notes }, EIGHTH)).toEqual([
+    expect(quantise({ ...TAKE, notes }, EIGHTH, SNAPPED)).toEqual([
       { midi: 60, startTick: 0, durationTicks: B },
       { midi: 64, startTick: 1.5 * B, durationTicks: 0.5 * B },
     ])
@@ -43,7 +45,7 @@ describe('quantise', () => {
 
   it('cuts a key where it starts again, and keeps one of two strikes snapped together', () => {
     const notes = [note(60, 0, 1400), note(60, 1000, 400), note(62, 2000, 100), note(62, 2100, 300)]
-    expect(quantise({ ...TAKE, notes }, EIGHTH)).toEqual([
+    expect(quantise({ ...TAKE, notes }, EIGHTH, SNAPPED)).toEqual([
       { midi: 60, startTick: 0, durationTicks: B },
       { midi: 60, startTick: B, durationTicks: 0.5 * B },
       { midi: 62, startTick: 2 * B, durationTicks: 0.5 * B },
