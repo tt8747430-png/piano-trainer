@@ -40,6 +40,7 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [architecture][craft] (2026-12-10, first) Responsive as Linear: research Linear's sync engine (local data, no
 - [x] [drags][notation][canvas] (first) Undo a connection the way it was made: a beam taken apart by dragging a stem
       away (built, check), a slur or tie removed by dragging its end back onto its start, a chosen beam, slur, tie or hairpin
       deleted with Delete (check); more pen-and-paper gestures found in the reference editors; the palette's items dragged

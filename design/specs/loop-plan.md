@@ -22,9 +22,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Loop: running
-- Area: `none`
-- Item: [architecture][craft] Responsive as Linear, and the transcripts' rules built
-- Reached: tooltips, deferred saves, idle route warm-up built; next: Brotzky's checklist (fonts, chunks, shell, auth, motion timings)
+- Area: `score-editor`
+- Item: [drags][notation][canvas] More pen-and-paper gestures, researched then built
+- Reached: research back: build drag a rest up or down (Sibelius), a pedal line's ends (Dorico, Sibelius), a note sideways in time (Dorico); duration-drop and accidental drag-off found in none
 
 ## The owner's asks, verbatim (open)
 
@@ -86,7 +86,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-- [ ] [architecture][craft] (2026-12-10, first) Responsive as Linear: research Linear's sync engine (local data, no
       loading screens, changes sent in the background) against this app's stores, router and Supabase sync; fix
       every wait the learner sees (a route's lazy chunk, a spinner, a network round trip an action waits on). Then
       the pasted transcripts as precise rules in `craft-details.md`, each built: tooltips (first after a delay, the

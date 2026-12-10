@@ -46,6 +46,9 @@ Not done: English by namespace (2026-12-10). The 65 KB gzipped of English splits
 `shared/ui` and the Player, `account` by the run results, `admin` by Settings; only `quiz`, `legal` and part of
 `admin` (about 8 KB) could wait for their routes, not worth a loader on each.
 
+The entry itself (124 KB gzipped) is React DOM's 612 KB of source with the router, the audio port (39 KB) and the
+nav; nothing in it is worth a split.
+
 ## Next, in order of the win
 
 1. The built-in songs as data loaded at idle (Linear's lazy hydration): the Songs list draws from them on its first
