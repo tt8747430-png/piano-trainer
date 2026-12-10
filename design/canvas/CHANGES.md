@@ -10,6 +10,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-10 · a92994c42 · DORORN · Ornaments as Dorico's: Jazz with Remove, the 40 Baroque and Classical from Bravura in its order, Arpeggiation, Glissandi, Guitar; items span by glyph width · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 0aa484246 · DORLOOK · Dorico's contrast steps and one blue for active, icons drawn from Bravura, items free on the panel from one table, Dynamics as Dorico's · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 326f67fd3 · DORDEPTH · Dorico's depths in the Notations zone: open heads on a band, the strip a step down, Panels and Popovers in a well, a sunk number field · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 8dc4badb9 · DORSTRIP · The Notations strip's icons as Dorico's: clef, sharps, 3 over 4, ♩=72, forte, tr, ending, barlines, fermata, bowings, arrow · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
