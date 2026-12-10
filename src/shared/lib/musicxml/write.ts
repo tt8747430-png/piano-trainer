@@ -2,6 +2,7 @@ import {
   CLEF_FORMS,
   EXPRESSION_TEXT,
   isUprightExpression,
+  expressionGlyph,
   keySignature,
   C_MAJOR,
   letterIndex,
@@ -967,7 +968,12 @@ class PartWriter {
           staffXml(number),
         ),
       )
-    if (marks.expression)
+    const glyph = marks.expression && expressionGlyph(marks.expression)
+    if (glyph)
+      out.push(
+        direction('above', tag('symbol', shown('expression'), escapeText(glyph)), staffXml(number)),
+      )
+    else if (marks.expression)
       out.push(
         direction(
           'above',

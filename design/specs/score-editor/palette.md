@@ -345,11 +345,13 @@ to a row from the one table (`FREE_COLUMNS_OF`, dynamics three, four otherwise; 
 Its section heads are the board's Dorico heads: an open one a `muted` band bleeding to the sheet's edges, a closed one
 a hairline under its name, 44 tall, the chevron at the right.
 
-### Comments: Dorico's function symbols (built 2026-12-10)
+### Comments: Dorico's conductor and function symbols (built 2026-12-10)
 
-The palette gains Dorico's Comments panel, after Lines, on both sizes. It holds Function Symbols as the board draws
-them: T, S, D, Tp, Sp, Dp, D⁷, DD, each named in full (Tonic … Double dominant) with its meaning in the tip. A symbol
-is an expression on the chosen note, printed upright, not italic (Verovio `rend fontstyle="normal"`, MusicXML
-`font-style="normal"`), and read back from MusicXML by its letters. Conductor Symbols wait: Verovio's bundled Bravura
-has no conductor glyphs (tested 2026-12-10, empty `symbol`), so they need the score's own glyph layer. Create,
-Edit, Reply to, Export and Delete Comment wait on a comments model.
+The palette gains Dorico's Comments panel, after Lines, on both sizes. It holds Conductor Symbols, then Function
+Symbols, as the board draws them. Conductor Symbols are Bravura's eleven (Two, Three and Four beats, simple and
+compound; Strong, Weak, Left and Right beat; Unconducted), each a SMuFL tile. Verovio's bundled Bravura has none of
+them (tested 2026-12-10), so the score writes a `dir` of type `smufl-<glyph>` and `svg-smufl-dirs.ts` draws the
+glyph from the app's own SMuFL outlines; MusicXML writes and reads them as `<symbol>`. Function Symbols are T, S, D,
+Tp, Sp, Dp, D⁷, DD, each named in full with its meaning in the tip, printed upright, not italic (Verovio `rend
+fontstyle="normal"`, MusicXML `font-style="normal"`), and read back by their letters. Both are expressions on the
+chosen note. Create, Edit, Reply to, Export and Delete Comment wait on a comments model.

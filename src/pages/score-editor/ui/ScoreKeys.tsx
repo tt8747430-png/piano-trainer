@@ -11,12 +11,14 @@ import {
   EXPRESSION_GROUP_IDS,
   EXPRESSION_GROUPS,
   isUprightExpression,
+  expressionGlyph,
   EXPRESSION_TEXT,
   type ExpressionGroup,
   TEMPO_TERMS,
   type TempoTerm,
 } from '@/shared/lib/music'
 import { KeysWait } from '@/shared/ui'
+import { SMUFL, SmuflGlyph, type SmuflName } from '@/shared/ui/smufl'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { isJumpWords, JUMP_SIGNS, JUMP_WORDS } from '../model/palette-categories'
 import { isTool } from '../model/shortcuts'
@@ -32,7 +34,7 @@ import { BarlinePicture } from './sign-pictures'
 import { marksAt } from './WordsFields'
 
 const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter(
-  (group) => group !== 'tempo' && group !== 'function',
+  (group) => group !== 'tempo' && group !== 'function' && group !== 'conductor',
 )
 
 export function ClefKeys() {
@@ -183,19 +185,34 @@ function RehearsalKey() {
   )
 }
 
+const isSmuflName = (name: string): name is SmuflName => Object.hasOwn(SMUFL, name)
+
 function ExpressionKeys({ group }: { group: ExpressionGroup }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  return EXPRESSION_GROUPS[group].map((expression) => (
-    <TermKey
-      key={expression}
-      label={t(`marks.${expression}`)}
-      term={EXPRESSION_TEXT[expression]}
-      meaning={t(`meaning.${expression}`)}
-      upright={isUprightExpression(expression)}
-      onClick={() => actions.dispatch({ type: 'mark', mark: { kind: 'expression', expression } })}
-    />
-  ))
+  return EXPRESSION_GROUPS[group].map((expression) => {
+    const glyph = expressionGlyph(expression)
+    const add = () => actions.dispatch({ type: 'mark', mark: { kind: 'expression', expression } })
+    return glyph && isSmuflName(glyph) ? (
+      <PaletteKey
+        key={expression}
+        label={t(`marks.${expression}`)}
+        description={t(`meaning.${expression}`)}
+        onClick={add}
+      >
+        <SmuflGlyph names={[glyph]} em={16} />
+      </PaletteKey>
+    ) : (
+      <TermKey
+        key={expression}
+        label={t(`marks.${expression}`)}
+        term={EXPRESSION_TEXT[expression]}
+        meaning={t(`meaning.${expression}`)}
+        upright={isUprightExpression(expression)}
+        onClick={add}
+      />
+    )
+  })
 }
 
 export function FunctionSymbolKeys() {
@@ -203,6 +220,7 @@ export function FunctionSymbolKeys() {
   const chosen = useNotesChosen()
   return (
     <KeysWait value={chosen ? null : t('reason.chooseNote')}>
+      <ExpressionKeys group="conductor" />
       <ExpressionKeys group="function" />
     </KeysWait>
   )

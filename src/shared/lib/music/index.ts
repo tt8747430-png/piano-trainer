@@ -346,6 +346,7 @@ export {
   EXPRESSION_GROUP_IDS,
   EXPRESSION_GROUPS,
   isUprightExpression,
+  expressionGlyph,
   EXPRESSION_TEXT,
   EXPRESSIONS,
   HAIRPINS,

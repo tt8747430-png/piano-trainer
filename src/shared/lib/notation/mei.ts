@@ -2,6 +2,7 @@ import {
   printedBarNumber,
   EXPRESSION_TEXT,
   isUprightExpression,
+  expressionGlyph,
   keySignature,
   transposedKey,
   type Key,
@@ -973,7 +974,12 @@ class Writer {
       controls.push(
         `<dynam ${own('dynamic')} staff="${n}" ${ref} place="below">${marks.dynamic}</dynam>`,
       )
-    if (marks.expression)
+    const glyph = marks.expression && expressionGlyph(marks.expression)
+    if (glyph)
+      controls.push(
+        `<dir ${own('expression')} type="smufl-${glyph}" staff="${n}" ${ref} place="above"><rend>\u00a0</rend></dir>`,
+      )
+    else if (marks.expression)
       controls.push(
         `<dir ${own('expression')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="${isUprightExpression(marks.expression) ? 'normal' : 'italic'}">${escape(
           EXPRESSION_TEXT[marks.expression],

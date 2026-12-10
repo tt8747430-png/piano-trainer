@@ -4,6 +4,7 @@ import {
   CLEF_FORMS,
   CLEFS,
   EXPRESSION_TEXT,
+  expressionGlyph,
   EXPRESSIONS,
   DYNAMICS,
   ENDINGS,
@@ -223,6 +224,13 @@ const tremoloOf = (strokes: number): Ornament =>
         : strokes === 4
           ? 'tremolo-4'
           : 'tremolo-5'
+
+const EXPRESSION_BY_GLYPH = new Map<string, Expression>(
+  EXPRESSIONS.flatMap((expression) => {
+    const glyph = expressionGlyph(expression)
+    return glyph ? [[glyph, expression] as const] : []
+  }),
+)
 
 const EXPRESSION_WORDS = new Map<string, Expression>([
   ...EXPRESSIONS.map(
@@ -905,6 +913,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           if (kind === 'start' || kind === 'resume') read.pedal('down')
           else if (kind === 'stop' || kind === 'discontinue') read.pedal('up')
           else if (kind === 'change') read.pedal('change')
+          break
+        }
+        case 'symbol': {
+          const expression = EXPRESSION_BY_GLYPH.get(textOf(child).trim())
+          if (expression) read.mark({ expression, ...unseen('expression') })
           break
         }
         case 'words': {

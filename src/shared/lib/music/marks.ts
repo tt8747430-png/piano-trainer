@@ -158,6 +158,19 @@ export const EXPRESSION_GROUPS = {
     'ord',
     'loco',
   ],
+  conductor: [
+    'cond-2',
+    'cond-3',
+    'cond-4',
+    'cond-2c',
+    'cond-3c',
+    'cond-4c',
+    'cond-strong',
+    'cond-weak',
+    'cond-left',
+    'cond-right',
+    'cond-unconducted',
+  ],
   function: ['fn-t', 'fn-s', 'fn-d', 'fn-tp', 'fn-sp', 'fn-dp', 'fn-d7', 'fn-dd'],
 } as const
 export type ExpressionGroup = keyof typeof EXPRESSION_GROUPS
@@ -165,12 +178,14 @@ export const EXPRESSION_GROUP_IDS = [
   'character',
   'tempo',
   'technique',
+  'conductor',
   'function',
 ] as const satisfies readonly ExpressionGroup[]
 export const EXPRESSIONS = [
   ...EXPRESSION_GROUPS.character,
   ...EXPRESSION_GROUPS.tempo,
   ...EXPRESSION_GROUPS.technique,
+  ...EXPRESSION_GROUPS.conductor,
   ...EXPRESSION_GROUPS.function,
 ] as const
 export type Expression = (typeof EXPRESSIONS)[number]
@@ -214,6 +229,17 @@ export const EXPRESSION_TEXT: Readonly<Record<Expression, string>> = {
   'sost-ped': 'Sost. Ped.',
   ord: 'ord.',
   loco: 'loco',
+  'cond-2': 'conductorBeat2Simple',
+  'cond-3': 'conductorBeat3Simple',
+  'cond-4': 'conductorBeat4Simple',
+  'cond-2c': 'conductorBeat2Compound',
+  'cond-3c': 'conductorBeat3Compound',
+  'cond-4c': 'conductorBeat4Compound',
+  'cond-strong': 'conductorStrongBeat',
+  'cond-weak': 'conductorWeakBeat',
+  'cond-left': 'conductorLeftBeat',
+  'cond-right': 'conductorRightBeat',
+  'cond-unconducted': 'conductorUnconducted',
   'fn-t': 'T',
   'fn-s': 'S',
   'fn-d': 'D',
@@ -226,6 +252,9 @@ export const EXPRESSION_TEXT: Readonly<Record<Expression, string>> = {
 const FUNCTION_SYMBOLS: ReadonlySet<Expression> = new Set(EXPRESSION_GROUPS.function)
 export const isUprightExpression = (expression: Expression): boolean =>
   FUNCTION_SYMBOLS.has(expression)
+const CONDUCTOR_SYMBOLS: ReadonlySet<Expression> = new Set(EXPRESSION_GROUPS.conductor)
+export const expressionGlyph = (expression: Expression): string | null =>
+  CONDUCTOR_SYMBOLS.has(expression) ? EXPRESSION_TEXT[expression] : null
 
 export const SWING_STRENGTHS = ['light', 'medium', 'heavy', 'twoToOne', 'threeToOne'] as const
 export type SwingStrength = (typeof SWING_STRENGTHS)[number]

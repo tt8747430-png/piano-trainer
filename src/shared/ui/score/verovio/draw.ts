@@ -14,6 +14,7 @@ import { engrave } from './engine'
 import type { PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
 import { glyphBox } from './svg-glyphs'
+import { drawSmuflDirs } from './svg-smufl-dirs'
 import { drawJazzMarks } from './svg-jazz'
 import { restyleLines } from './svg-lines'
 import { shapeHeads } from './svg-shapes'
@@ -76,6 +77,8 @@ export async function drawScore(
     if (options.text) sizeMusicText(element, options.text)
     if (options.style?.beamRests === 'stemlets') drawStemlets(element)
     drawJazzMarks(element, score)
+    drawSmuflDirs(element)
+    drawSmuflDirs(element)
     centreFourBarRepeats(element)
     restyleLines(element)
     featherBeams(element)

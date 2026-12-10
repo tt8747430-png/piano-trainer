@@ -55,7 +55,6 @@ what the owner sees, then housekeeping, then what waits on the owner.
 
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
-- [ ] [palette] Conductor Symbols in Comments: drawn by the score's own glyph layer (Verovio's Bravura lacks them).
 - [ ] [palette] Comments themselves (Create, Edit, Reply to, Export, Delete): a comments model on the song.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
