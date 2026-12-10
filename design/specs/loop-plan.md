@@ -86,7 +86,19 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a hairpin drawn by dragging out from under a note (pending publish);
   - [x] a note dragged sideways moves it in time (pending publish);
   - [x] a stem dragged across its note flips it (pending publish);
-  - [ ] an audit of every feature for its pen-and-paper gesture, each found one queued here.
+  - [x] an audit of every feature for its pen-and-paper gesture (Sibelius `DRAG_INTERACTIONS.md` §0–6 against the
+    spec's built drags), each found one queued here:
+  - [ ] a palette tile dragged onto a note puts its mark there (MuseScore's drag from a palette; Flat and Dorico
+    apply to the selection);
+  - [ ] a rest dragged up or down moves it on the staff (Sibelius N3, MEI `loc`);
+  - [ ] a stem's tip dragged along its stem lengthens or shortens it (Sibelius N7, MEI `stem.len`);
+  - [ ] a beam dragged across its notes flips its stems (Sibelius N8, the stem gesture for a whole beam);
+  - [ ] a tie's or slur's middle dragged up or down flips or deepens its arch (Sibelius N14, L9; MEI `curvedir`,
+    `bulge`);
+  - [ ] a tuplet's number dragged across its notes flips it (Sibelius N20, MEI `bracket.place`);
+  - [ ] a note dragged onto the other hand's staff crosses it there (Dorico's cross-staff, Sibelius D0.6);
+  - [ ] ⌥-drag copies a mark to where it is dropped (Sibelius ⌥-click, MuseScore ⌃⇧-drag);
+  - [ ] a line's last bar dragged down to the next line moves it there (Sibelius Y2, the system's end handle).
 - [x] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
       open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's words, v1084).
 - [ ] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
