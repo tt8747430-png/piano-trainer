@@ -69,7 +69,13 @@ const parts = [
   `Last commits:\n${git('log', '--oneline', '-5')}`,
 ]
 
-const text = parts.join('\n').replace(/\n{3,}/g, '\n\n')
+const BUDGET = 12000
+const joined = parts.join('\n').replace(/\n{3,}/g, '\n\n')
+const tokens = Math.round(joined.length / 4)
+const text =
+  tokens > BUDGET
+    ? `${joined}\n\nOVER BUDGET: about ${tokens} tokens (budget ${BUDGET}); trim RULES.md, the area's index or the plan's open asks.`
+    : joined
 const event = process.argv[2] ?? 'SessionStart'
 if (event === 'PreCompact') process.stdout.write(text)
 else

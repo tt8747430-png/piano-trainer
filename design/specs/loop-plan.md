@@ -22,8 +22,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Area: `score-editor`
-- Item: the instructions refactored (`design/specs/instructions-refactor.md`), step 1 of 7.
-- Reached: one screen check (step 6); next, the budget and rules-check scripts (step 7).
+- Item: Layout's controls as proper text controls, grouped.
+- Reached: starting; first, today's Layout panel shot and its controls listed.
 
 ## The owner's asks, verbatim (open)
 
@@ -77,8 +77,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-- [ ] [instructions] (2026-12-10, first) The instructions refactored, as `design/specs/instructions-refactor.md`, steps 1 to 7 in order,
-      one commit each; then the Layout item.
 - [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
 - [ ] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a

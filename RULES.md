@@ -93,4 +93,7 @@ why. Changed in the same commit as its source.
 <routes>` (`SIZES=quick`, `TABS=n`). → testing
 - A board: `RT=<scratchpad>/live/artifact-type/dc-runtime.js CSP=1 node design/canvas/checks/run.mjs <Board> 1710
 1100 '<steps>' <prefix>`; a state by clicking "States", then its name.
+- The rules themselves: `node scripts/rules-check.mjs` (paths that no longer exist, untagged queue items, tags with
+  no read-map entry); the hook warns when its output passes 12k tokens; `node scripts/research-index.mjs` after adding
+  research.
 - Done is a claim to check: evidence before claims, named commands and what they showed. → practices, testing

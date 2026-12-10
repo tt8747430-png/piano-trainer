@@ -27,6 +27,8 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [instructions] (2026-12-10, first) The instructions refactored, as `design/specs/instructions-refactor.md`, steps 1 to 7 in order,
+      one commit each; then the Layout item.
 - [x] (first) Speed: one reusable editor check script (`checks/editor.mjs`: modes, sizes, scroll and ring checks) instead of a scratch script per item; bug fixes with no look change go straight to the app, the canvas only for what changes the look.
 - [x] (2026-12-10) Chords typed in the chord's own box: a double click turns the printed chord into its
       text, typed in place in the score's face and size, the box growing with the text; no field card; the suggested
