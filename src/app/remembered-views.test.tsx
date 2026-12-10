@@ -6,10 +6,15 @@ import { createMemoryStorage } from '@/shared/lib'
 import { openMenuPage } from './testing/player-band'
 import { renderApp } from './testing/render-app'
 
+function leave(app: { unmount: () => void }) {
+  window.dispatchEvent(new Event('pagehide'))
+  app.unmount()
+}
+
 async function useScreen(path: string, storage: Storage) {
-  const { unmount, viewsStore } = await renderApp(path, { storage })
-  await waitFor(() => expect(Object.keys(viewsStore.getState().views)).not.toHaveLength(0))
-  unmount()
+  const app = await renderApp(path, { storage })
+  await waitFor(() => expect(Object.keys(app.viewsStore.getState().views)).not.toHaveLength(0))
+  leave(app)
 }
 
 describe('Remembered views', () => {
@@ -36,7 +41,8 @@ describe('Remembered views', () => {
     const first = await renderApp('/play/lightly-row', { storage })
     const transpose = await openMenuPage(user, /^Transpose/)
     await user.click(within(transpose).getByRole('button', { name: 'Down a semitone' }))
-    await user.keyboard('{Escape}{Escape}')
+    await user.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
     const versions = await openMenuPage(user, /^Versions/)
     await user.click(within(versions).getByRole('radio', { name: /^Simplified/ }))
     await waitFor(() =>
@@ -45,7 +51,7 @@ describe('Remembered views', () => {
         version: 'simple',
       }),
     )
-    first.unmount()
+    leave(first)
     const plain = await renderApp('/songs/lightly-row', { storage })
     await user.click(await screen.findByRole('link', { name: 'Practise' }))
     await waitFor(() =>
@@ -53,7 +59,7 @@ describe('Remembered views', () => {
     )
     const kept = await openMenuPage(user, /^Versions/)
     expect(within(kept).getByRole('radio', { name: /^Simplified/ })).toBeChecked()
-    plain.unmount()
+    leave(plain)
     const looped = await renderApp('/play/lightly-row?loop=2-3', { storage })
     await waitFor(() =>
       expect(looped.router.state.location.search).toEqual({
@@ -62,7 +68,7 @@ describe('Remembered views', () => {
         version: 'simple',
       }),
     )
-    looped.unmount()
+    leave(looped)
     const other = await renderApp('/play/bz5?loop=1-1', { storage })
     await screen.findByRole('button', { name: 'Menu' })
     expect(other.router.state.location.search).toEqual({ loop: '1-1' })
@@ -106,7 +112,7 @@ describe('Remembered views', () => {
       expect(named.router.state.location.search).toMatchObject({ root: 'G', triad: 'min' }),
     )
     expect(named.router.state.location.search).toMatchObject({ hands: 'both' })
-    named.unmount()
+    leave(named)
     const bare = await renderApp('/practice/chords', { storage })
     expect(await screen.findByRole('heading', { level: 1, name: 'Chords' })).toBeInTheDocument()
     expect(bare.router.state.location.search).not.toHaveProperty('root')

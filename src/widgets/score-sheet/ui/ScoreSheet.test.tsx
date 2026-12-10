@@ -115,7 +115,7 @@ describe('ScoreSheet', () => {
     },
   )
 
-  it('names the staves at the first line’s head alone, a nameless one by its role or place, muted (ADR 0114, 0097, R34)', async () => {
+  it('names the staves in full at the first line’s head, the piano short after, a nameless one by its role or place, muted (ADR 0114, 0097, R34)', async () => {
     sheet('staff0')
     const names = (line: Element | undefined) =>
       [...(line?.querySelectorAll('[data-slot="score"] g.label') ?? [])]
@@ -125,7 +125,7 @@ describe('ScoreSheet', () => {
       const lines = [...document.querySelectorAll('[data-slot="sheet-line"]')]
       expect(lines).toHaveLength(3)
       expect(names(lines[0])).toEqual(['Melody', 'Piano'])
-      expect(lines.slice(1).map(names)).toEqual([[], []])
+      expect(lines.slice(1).map(names)).toEqual([['Pno.'], ['Pno.']])
     })
     const placeholder = document.querySelector('[data-slot="score"] g.label [font-style="italic"]')
     expect(placeholder?.textContent?.trim()).toBe('Melody')
@@ -155,10 +155,12 @@ describe('ScoreSheet', () => {
         title={() => null}
       />,
     )
-    expect(await screen.findByRole('button', { name: 'Voice' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Staff 2' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Piano staves' })).toBeInTheDocument()
-    const [first] = document.querySelectorAll('[data-slot="sheet-line"]')
+    await screen.findAllByRole('button', { name: 'Voice' })
+    const [first] = document.querySelectorAll<HTMLElement>('[data-slot="sheet-line"]')
+    if (!first) throw new Error('the first line')
+    expect(within(first).getByRole('button', { name: 'Voice' })).toBeInTheDocument()
+    expect(within(first).getByRole('button', { name: 'Staff 2' })).toBeInTheDocument()
+    expect(within(first).getByRole('button', { name: 'Piano staves' })).toBeInTheDocument()
     const drawn = [...(first?.querySelectorAll('g.staff') ?? [])]
     expect([...new Set(drawn.map((staff) => staff.getAttribute('data-staff')))]).toEqual([
       'staff0',
@@ -172,10 +174,17 @@ describe('ScoreSheet', () => {
     const user = userEvent.setup()
     const edited = vi.fn()
     sheet('staff0', vi.fn(), true, edited)
-    await user.click(await screen.findByRole('button', { name: 'Melody' }))
+    const [melody] = await screen.findAllByRole('button', { name: 'Melody' })
+    if (!melody) throw new Error('the Melody name')
+    await user.click(melody)
     expect(edited).toHaveBeenLastCalledWith({ kind: 'staff', staves: 'staff0' })
-    await user.click(screen.getByRole('button', { name: 'Piano staves' }))
-    expect(edited).toHaveBeenLastCalledWith({ kind: 'staff', staves: 'piano' })
+    const pianos = screen.getAllByRole('button', { name: 'Piano staves' })
+    expect(pianos).toHaveLength(3)
+    for (const piano of pianos) {
+      edited.mockClear()
+      await user.click(piano)
+      expect(edited).toHaveBeenLastCalledWith({ kind: 'staff', staves: 'piano' })
+    }
   })
 
   it('draws one piano staff alone where the View hides the other (ADR 0114)', async () => {
