@@ -14,6 +14,7 @@ import {
   SWING_TEXT,
   TICKS_PER_BEAT,
   writtenOctave,
+  type Articulation,
   type BracketLine,
   type Clef,
   type Jump,
@@ -1148,8 +1149,17 @@ function technicalXml(finger: number | undefined, marks: NoteMarks | undefined):
   return written.length > 0 ? tag('technical', {}, ...written) : ''
 }
 
+const CAESURA_XML: Readonly<Partial<Record<Articulation, string>>> = {
+  'caesura-thick': 'thick',
+  'caesura-short': 'short',
+  'caesura-curved': 'curved',
+  'caesura-stroke': 'single',
+}
+
 function articulationsXml(marks: NoteMarks | undefined): string {
   const written = (marks?.articulations ?? []).flatMap((articulation) => {
+    const shape = CAESURA_XML[articulation]
+    if (shape) return [text('caesura', shape)]
     const name = ARTICULATIONS[articulation]
     return name
       ? [marks?.articSide ? `<${name} placement="${marks.articSide}"/>` : `<${name}/>`]

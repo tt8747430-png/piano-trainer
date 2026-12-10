@@ -44,6 +44,10 @@ const ARTICULATION_WORDS: Readonly<Record<Articulation, string>> = {
   fall: 'fall',
   breath: 'breath',
   caesura: 'caes',
+  'caesura-thick': 'caes!',
+  'caesura-short': 'caes,',
+  'caesura-curved': 'caes(',
+  'caesura-stroke': 'caes/',
 }
 const ORNAMENT_WORDS: Readonly<Record<Ornament, string>> = {
   trill: 'tr',

@@ -1232,6 +1232,16 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Five caesuras (built 2026-12-10)
+
+Dorico's Holds and Pauses: Articulations hold Caesura, Thick caesura, Short caesura, Curved caesura and Single-stroke
+caesura after the Breath mark, one at a time on a note (rivals, as the fermatas); each shortens its note by half in
+playback. MEI `<caesura glyph.name="caesuraThick">` and the others (Verovio draws each SMuFL glyph); MusicXML 4's
+`<caesura>thick</caesura>`, `short`, `curved`, `single` both ways; chart words `caes`, `caes!`, `caes,`, `caes(`,
+`caes/`. The board's Articulations brought level with the app's: Portato after Tenuto, Breath mark and the caesuras
+after Fall. Breath-mark shapes wait: Verovio ignores a breath's glyph name (tested: tick and comma both print E4CE).
+`marks.ts` (`CAESURAS`, `caesuraOf`), `mei.ts`, `musicxml`, `MarkKeys`' `CAESURA_KEYS`.
+
 #### Paste half duration, Paste double duration, Swap with clipboard (built 2026-12-10)
 
 MuseScore's Edit menu: the right-click menu holds Paste half duration and Paste double duration after Paste (on a

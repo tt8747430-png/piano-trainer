@@ -11,6 +11,7 @@ import {
   SWING_UNITS,
   swingMark,
   swingOf,
+  type Caesura,
   type Pedal,
   type SwingUnit,
 } from '@/shared/lib/music'
@@ -113,6 +114,14 @@ function RemoveArticulationsKey() {
     </PaletteKey>
   )
 }
+
+const CAESURA_KEYS: readonly { caesura: Caesura; path: string; filled?: true }[] = [
+  { caesura: 'caesura', path: 'M7 19 L12 5 M12 19 L17 5' },
+  { caesura: 'caesura-thick', path: 'M6 19l5-14h2l-5 14zM11 19l5-14h2l-5 14z', filled: true },
+  { caesura: 'caesura-short', path: 'M8 17 L11 9 M13 17 L16 9' },
+  { caesura: 'caesura-curved', path: 'M7 19 C10 14 10 10 12 5 M12 19 C15 14 15 10 17 5' },
+  { caesura: 'caesura-stroke', path: 'M9.5 19 L14.5 5' },
+]
 
 export function ArticulationKeys() {
   const { t } = useTranslation('editor')
@@ -231,11 +240,17 @@ export function ArticulationKeys() {
           ’
         </span>
       </MarkKey>
-      <MarkKey mark={{ kind: 'articulation', articulation: 'caesura' }} label={t('marks.caesura')}>
-        <Drawn>
-          <path d="M7 19 L12 5 M12 19 L17 5" />
-        </Drawn>
-      </MarkKey>
+      {CAESURA_KEYS.map(({ caesura, path, filled }) => (
+        <MarkKey
+          key={caesura}
+          mark={{ kind: 'articulation', articulation: caesura }}
+          label={t(`marks.${caesura}`)}
+        >
+          <Drawn>
+            <path d={path} {...(filled && { fill: 'currentColor', stroke: 'none' })} />
+          </Drawn>
+        </MarkKey>
+      ))}
       <RemoveArticulationsKey />
     </>
   )

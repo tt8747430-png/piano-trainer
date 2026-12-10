@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Five caesuras (the loop, 2026-12-10, Dorico's Holds and Pauses):** Articulations hold Caesura, Thick, Short,
+  Curved and Single-stroke after the Breath mark; MusicXML 4's caesura values both ways.
 - **Paste half and double duration, Swap with clipboard (the loop, 2026-12-10, MuseScore's Edit menu):** the
   right-click menu after Paste.
 - **Natural sharp and Natural flat (the loop, 2026-12-10, MuseScore's palette, Sibelius's keypad):** Pitch's keys

@@ -22,6 +22,10 @@ export const ARTICULATIONS = [
   'fall',
   'breath',
   'caesura',
+  'caesura-thick',
+  'caesura-short',
+  'caesura-curved',
+  'caesura-stroke',
 ] as const
 export type Articulation = (typeof ARTICULATIONS)[number]
 export const ON_THE_NOTE: readonly Articulation[] = [
@@ -40,8 +44,17 @@ export const JAZZ_MARKS = ['scoop', 'plop', 'doit', 'fall'] as const
 export type JazzMark = (typeof JAZZ_MARKS)[number]
 export const FERMATAS = ['fermata-short', 'fermata', 'fermata-long'] as const
 export type Fermata = (typeof FERMATAS)[number]
+export const CAESURAS = [
+  'caesura',
+  'caesura-thick',
+  'caesura-short',
+  'caesura-curved',
+  'caesura-stroke',
+] as const
+export type Caesura = (typeof CAESURAS)[number]
 const RIVALS: readonly (readonly Articulation[])[] = [
   FERMATAS,
+  CAESURAS,
   ['upbow', 'downbow'],
   ['stopped', 'open'],
   ['scoop', 'plop'],
@@ -51,6 +64,8 @@ export const rivalsOf = (articulation: Articulation): readonly Articulation[] =>
   RIVALS.find((group) => group.includes(articulation)) ?? [articulation]
 export const fermataOf = (articulations: readonly Articulation[] | undefined): Fermata | null =>
   FERMATAS.find((each) => articulations?.includes(each)) ?? null
+export const caesuraOf = (articulations: readonly Articulation[] | undefined): Caesura | null =>
+  CAESURAS.find((each) => articulations?.includes(each)) ?? null
 
 export const ORNAMENTS = [
   'trill',

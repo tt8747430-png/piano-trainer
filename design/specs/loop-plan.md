@@ -161,3 +161,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Replay ⌥Space in the editor (Sibelius).
 - [x] Natural sharp and Natural flat (MuseScore, Sibelius).
 - [x] Paste half duration, Paste double duration, Swap with clipboard (MuseScore).
+- [x] Five caesuras (Dorico Holds and Pauses); the board's Articulations brought level (Portato, Breath mark).

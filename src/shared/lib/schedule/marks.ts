@@ -1,5 +1,6 @@
 import type { PerformanceNote } from '@/shared/lib/arrangement'
 import {
+  caesuraOf,
   keyScale,
   isBlackKey,
   midi,
@@ -93,7 +94,7 @@ export function markedSounds(
   if (has('tenuto')) duration = timing.full
   duration *= heldShare(marks)
   if (has('breath')) duration -= 2 * timing.thirtySecond
-  if (has('caesura')) duration /= 2
+  if (caesuraOf(marks.articulations)) duration /= 2
   if (marks.laissezVibrer) duration = Math.max(duration, LET_RING)
   const main: NoteSound = {
     ...sound,

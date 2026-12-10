@@ -9,6 +9,8 @@ import {
   type Accidental,
   type Articulation,
   type Fermata,
+  type Caesura,
+  caesuraOf,
   fermataOf,
   type Barline,
   type Clef,
@@ -237,6 +239,14 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
     `<section><sb/>${body.map((part) => (typeof part === 'string' ? part : part())).join('')}</section>`,
     '</score></mdiv></body></music></mei>',
   ].join('\n')
+}
+
+const CAESURA_GLYPH: Readonly<Record<Caesura, string>> = {
+  caesura: '',
+  'caesura-thick': ' glyph.auth="smufl" glyph.name="caesuraThick"',
+  'caesura-short': ' glyph.auth="smufl" glyph.name="caesuraShort"',
+  'caesura-curved': ' glyph.auth="smufl" glyph.name="caesuraCurved"',
+  'caesura-stroke': ' glyph.auth="smufl" glyph.name="caesuraSingleStroke"',
 }
 
 const ACCID: Readonly<Record<Accidental, string>> = {
@@ -925,8 +935,11 @@ class Writer {
       )
     if (marks.articulations?.includes('breath'))
       controls.push(`<breath ${own('breath')} staff="${n}" tstamp="${after}"/>`)
-    if (marks.articulations?.includes('caesura'))
-      controls.push(`<caesura ${own('caesura')} staff="${n}" tstamp="${after}"/>`)
+    const caesura = caesuraOf(marks.articulations)
+    if (caesura)
+      controls.push(
+        `<caesura ${own(caesura)} staff="${n}" tstamp="${after}"${CAESURA_GLYPH[caesura]}/>`,
+      )
     if (marks.laissezVibrer)
       controls.push(
         `<lv ${own('lv')} staff="${n}" ${ref} tstamp2="0m+${Math.min(after, this.stamp(tick) + 0.5)}"/>`,

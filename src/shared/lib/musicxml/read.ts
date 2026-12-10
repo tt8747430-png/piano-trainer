@@ -163,6 +163,13 @@ const TYPE_VALUES: Readonly<Record<string, string>> = {
   '16th': '16',
 }
 
+const CAESURA_OF: Readonly<Record<string, Articulation>> = {
+  thick: 'caesura-thick',
+  short: 'caesura-short',
+  curved: 'caesura-curved',
+  single: 'caesura-stroke',
+}
+
 const ARTICULATIONS: Readonly<Record<string, Articulation>> = {
   staccato: 'staccato',
   staccatissimo: 'staccatissimo',
@@ -1072,7 +1079,10 @@ function readNote(
         case 'articulations':
           for (const each of child.children) {
             if (typeof each === 'string') continue
-            const articulation = ARTICULATIONS[each.name]
+            const articulation =
+              each.name === 'caesura'
+                ? (CAESURA_OF[textOf(each)] ?? 'caesura')
+                : ARTICULATIONS[each.name]
             if (articulation)
               marks.articulations = [...new Set([...(marks.articulations ?? []), articulation])]
             else leftOut += 1
