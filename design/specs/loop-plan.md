@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: the score-editor area, both sizes: the next gap against Dorico's research
-- Reached: v1138 published (Properties rows, status bar)
+- Reached: v1139 published (zoom menu); the editor walked at 402, 744, 852 side, 1024, 1710, both themes
 
 ## The owner's asks, verbatim (open)
 

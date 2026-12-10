@@ -8,10 +8,9 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · 38021626f · DORZOOM · The status bar's percent opens Dorico's zoom menu: 50 to 200% and Fit width · EditorLaptop · **pending**
-
 ## Changes
 
+- 2026-12-10 · 38021626f · DORZOOM · The status bar's percent opens Dorico's zoom menu: 50 to 200% and Fit width · EditorLaptop · v1139
 - 2026-12-10 · 340b5e647 · DORSTATUS · Dorico's status bar on the laptop: the chosen note and where it is, Page view · Panorama and the zoom, moved down from the toolbar · EditorLaptop · v1138
 - 2026-12-10 · f658829ad · DORPROP2 · Properties holds what the app reads per note: Notes and rests (stem, notehead, cue size, force duration), Accidentals (suppress courtesy), Beams (beam, feathered), Ties (l.v.); an on/off property is its switch alone; the kit's 51 switch · EditorLaptop, Editor · v1138
 - 2026-12-10 · bc6afeb75 · DORPROP · Dorico's lower zone on the laptop: Keyboard · Properties tabs; Properties as Dorico's panel, groups side by side (Common, Notes and rests, Accidentals, Beams, Ties), an activation switch per property and its choices, Search and Show All · Active; no Local · Global scope (the app has no per-layout overrides); the right-click menu's Properties opens it, on a phone a Properties sheet from the menu, groups stacked · EditorLaptop, Editor · pending
