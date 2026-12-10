@@ -21,9 +21,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Now
 
-- Area: `score-editor`
+- Area: `none`
 - Item: Instructions and tools refactor for speed (design/specs/instructions-refactor.md)
-- Reached: canvas build consolidated (63e55bafc, 58c9b5eac, a42c6e4a3, 789cb608d); next: the plan's open steps
+- Reached: RULES never repeats CLAUDE.md; asks trimmed; owner-way by section; generators named; next: what loads every session
 
 ## The owner's asks, verbatim (open)
 
