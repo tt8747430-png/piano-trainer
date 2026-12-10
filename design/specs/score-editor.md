@@ -1232,6 +1232,13 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Chord targets grow both ways (built 2026-12-10)
+
+A chord symbol's target grew only rightward from the symbol, so one crowded on its right stayed narrow though its left
+was free: "G/B, bar 4" was 18 wide on a phone on its side (`shots.mjs`). Each target is now centred on its symbol, at
+least the touch target wide, inside the half-gaps to the symbols beside it, so none overlaps; a symbol a beat from both
+neighbours at the smallest zoom still takes only the room between them.
+
 #### Boxed text (built 2026-12-10)
 
 Text gains Boxed text after Text, as Sibelius's Boxed text style and MuseScore's text frame: a toggle, pressed while

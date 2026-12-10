@@ -203,17 +203,22 @@ export function LineOverlay({
   const chordItems = printed.map((chord, at) => {
     const reach = Math.max(CHORD_REACH * chord.size, least)
     const height = Math.max(row, reach)
+    const before = printed[at - 1]
+    const after = printed[at + 1]
+    const from = before ? (before.x + before.width + chord.x) / 2 : 0
+    const to = after ? (chord.x + chord.width + after.x) / 2 : layout.width
+    const want = Math.max(chord.width, reach)
+    const centre = chord.x + chord.width / 2
+    const left = Math.max(from, Math.min(chord.x, centre - want / 2, to - want))
+    const right = Math.min(to, Math.max(chord.x + chord.width, left + want))
     return {
       key: String(chord.startTick),
       from: line.start + chord.startTick,
       x: chord.x,
       box: {
-        left: chord.x,
+        left,
         top: -row - (height - row) / 2 + (lineShifts[CHORD_ROW]?.y ?? 0) * (spaceOf(layout) / 2),
-        width: Math.max(
-          chord.width,
-          Math.min(reach, (printed[at + 1]?.x ?? layout.width) - chord.x),
-        ),
+        width: right - left,
         height,
       },
       name: t('printed.markAt', {
