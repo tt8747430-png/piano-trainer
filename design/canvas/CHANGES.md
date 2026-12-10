@@ -8,11 +8,12 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · 0dda9265c · ENDTEXT · Credits gains Text after the music after Licence text, as MuseScore's text frame · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · **pending**
-- 2026-12-10 · 92eb8c432 · SPLITJOIN · Bars gains Split bar and Join bars after Delete bars, as MuseScore's Tools › Measures · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · d8364fed8 · SECREACH · The printed section heading reaches 44 (was 28×15), as every printed target · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 89b2ed033 · JUMPBAR · Search lists the screen's Shortcuts after Suggested and runs them, as Dorico's Jump bar · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · **pending**
 ## Changes
+
+- 2026-12-10 · 0dda9265c · ENDTEXT · Credits gains Text after the music after Licence text, as MuseScore's text frame · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1099
+- 2026-12-10 · 92eb8c432 · SPLITJOIN · Bars gains Split bar and Join bars after Delete bars, as MuseScore's Tools › Measures · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1099
+- 2026-12-10 · d8364fed8 · SECREACH · The printed section heading reaches 44 (was 28×15), as every printed target · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1099
+- 2026-12-10 · 89b2ed033 · JUMPBAR · Search lists the screen's Shortcuts after Suggested and runs them, as Dorico's Jump bar · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1099
 
 - 2026-12-10 · 60975cee4 · MOVEMENT · Bars gains New movement after Page break, as Dorico's flows · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1098
 - 2026-12-10 · a3ce8fb25 · BOOKLET · Export gains 2-up (.pdf) and Booklet (.pdf) after Parts, as Dorico's page arrangements · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1098
