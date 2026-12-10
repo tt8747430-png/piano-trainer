@@ -23,11 +23,16 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [palette] Dorico's palettes from reference-apps/dorico
-- Reached: reading the Dorico panel shots
+- Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
+- Reached: reading the Dorico shots for the panel strip, the Notes panel and toolbox
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "and read also the documentation when you need to know what a specific icon does or other unknown things and
+  not just discard this because it is not implemented or unknown and implement precisely"
+- 2026-12-10: "use also the research folder for help and better understanding how the ui and tabs and groups work and so on"
+- 2026-12-10: "now only regrouping, i want everything coppied preciselly also the tab and other layout" ("not only":
+  Dorico's palette copied precisely, its panel tabs and layout too, not just its groups)
 - 2026-12-10: "this is wrong because the images are already in the referenced apps" (on the Dorico palettes item
   said to wait for images: they are `piano-data/reference-apps/dorico`, 165 shots, the panels 128 to 165)
 - 2026-12-10: "and i added to you all the palete of the dorico and also the structures and groupings and all the
