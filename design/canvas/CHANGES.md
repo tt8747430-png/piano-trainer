@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · CATTAB44 · The palette's category tabs 44 tall, as every segmented row's thumb (similarity: alike parts share one size) · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
+- 2026-12-10 · 4b46d671f · CATTAB44 · The palette's category tabs 44 tall, as every segmented row's thumb (similarity: alike parts share one size) · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
 
 ## Changes
 
