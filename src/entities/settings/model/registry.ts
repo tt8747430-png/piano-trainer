@@ -129,6 +129,7 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'playback.repeats': 'player',
   'playback.repeatsAfterJump': 'player',
   'playback.lowCpu': 'player',
+  'playback.finalGap': 'player',
   'playback.espressivo': 'player',
   'playback.rubato': 'player',
   'playback.balance': 'player',

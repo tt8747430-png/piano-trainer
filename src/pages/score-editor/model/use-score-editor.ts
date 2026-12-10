@@ -196,7 +196,7 @@ export function useScoreEditor(
   const [speed, setSpeed] = useState(1)
   const [click, setClick] = useState(false)
   const [looping, setLooping] = useState(false)
-  const { countdown, repeats, repeatsAfterJump, espressivo, rubato, balance } =
+  const { countdown, repeats, repeatsAfterJump, espressivo, rubato, balance, finalGap } =
     useSettings(selectPlayback)
   const [written, setWritten] = useState<((tick: Tick) => Tick) | null>(null)
   const sounds = () => {
@@ -227,6 +227,7 @@ export function useScoreEditor(
       espressivo,
       rubato,
       balance,
+      finalGap,
     })
     setPass(played)
     setWritten(() =>

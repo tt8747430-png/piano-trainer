@@ -41,6 +41,7 @@ import {
   FeelRows,
   BalanceRow,
   RepeatsAfterJumpRow,
+  FinalGapRow,
   LowCpuRow,
   NotesOffRow,
   RepeatsRow,
@@ -204,6 +205,7 @@ export function PhoneScoreBand({
               <BalanceRow />
               <RepeatsRow />
               <RepeatsAfterJumpRow />
+              <FinalGapRow />
               <LowCpuRow />
               <NotesOffRow onRun={notesOff} />
             </GroupRows>

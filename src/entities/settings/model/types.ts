@@ -73,7 +73,9 @@ export interface PlaybackSettings {
   readonly rubato: Rubato
   readonly balance: boolean
   readonly lowCpu: boolean
+  readonly finalGap: number
 }
+export const FINAL_GAP = { min: 0, max: 10, step: 0.5 } as const
 export const DEFAULT_PLAYBACK: PlaybackSettings = {
   countdown: 'audible',
   speedStep: 5,
@@ -83,6 +85,7 @@ export const DEFAULT_PLAYBACK: PlaybackSettings = {
   rubato: 'meccanico',
   balance: true,
   lowCpu: false,
+  finalGap: 2,
 }
 
 export interface TrainerSettings {
@@ -429,6 +432,11 @@ export const isGridBars = isOneOf(GRID_BARS)
 export const isOtherHandLook = isOneOf(OTHER_HAND_LOOKS)
 export const isCountdown = isOneOf(COUNTDOWNS)
 export const isSpeedStep = isOneOf(SPEED_STEPS)
+export const isFinalGap = (value: unknown): value is number =>
+  typeof value === 'number' &&
+  value >= FINAL_GAP.min &&
+  value <= FINAL_GAP.max &&
+  Number.isInteger(value / FINAL_GAP.step)
 export const isMetronomeSound = isOneOf(METRONOME_SOUNDS)
 export const isSubdivision = isOneOf(SUBDIVISIONS)
 const BEAT_LEVELS = ['downbeat', 'accent', 'normal', 'silent'] as const

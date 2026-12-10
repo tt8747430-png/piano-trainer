@@ -1,7 +1,7 @@
 import { Cable, ChevronDown, Minus, Plus, type LucideIcon } from 'lucide-react'
 import { type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import { FINAL_GAP, selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useAllNotesOff } from '@/features/all-notes-off'
 import { MidiKeyboardRows } from '@/features/connect-midi'
 import { PianoKeysPopover, type PianoKeysShown } from '@/features/live-keyboard'
@@ -276,6 +276,25 @@ export function RepeatsAfterJumpRow() {
   )
 }
 
+export function FinalGapRow() {
+  const { t } = useTranslation('player')
+  const store = useSettingsStoreApi()
+  const gap = useSettings((state) => selectPlayback(state).finalGap)
+  return (
+    <SteppedRow
+      label={t('band.finalGap')}
+      value={gap}
+      min={FINAL_GAP.min}
+      max={FINAL_GAP.max}
+      step={FINAL_GAP.step}
+      format={(seconds) => t('band.seconds', { count: seconds })}
+      onChange={(next) => setPlayback(store, { finalGap: next })}
+      decrease={t('band.shorter')}
+      increase={t('band.longer')}
+    />
+  )
+}
+
 export function LowCpuRow() {
   const { t } = useTranslation('player')
   const store = useSettingsStoreApi()
@@ -440,6 +459,7 @@ export function ScoreBand({
               <BalanceRow />
               <RepeatsRow />
               <RepeatsAfterJumpRow />
+              <FinalGapRow />
               <LowCpuRow />
               <NotesOffRow onRun={notesOff} />
             </GroupRows>

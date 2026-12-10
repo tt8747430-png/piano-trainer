@@ -111,6 +111,7 @@ interface ScheduleOptions {
   readonly espressivo?: Espressivo
   readonly balance?: boolean
   readonly rubato?: Rubato
+  readonly finalGap?: number
 }
 
 export interface Cue {
@@ -222,7 +223,18 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const pedal = pedalHeld(performance.pedal)
   const counted = options.countIn ? countInBeats(performance, fromTick) : []
   const musicStart = secondsFor(place(fromTick) - place(counted[0]?.tick ?? fromTick), tempo)
-  const at = (tick: Tick) => musicStart + secondsFor(place(tick) - place(fromTick), tempo)
+  const finalGap = options.finalGap ?? 0
+  const gaps = finalGap
+    ? performance.bars.flatMap((bar, i) => {
+        const next = performance.bars[i + 1]
+        return bar.barline === 'final' && next && next.startTick > fromTick ? [next.startTick] : []
+      })
+    : []
+  const gapsBy = (reached: (gap: Tick) => boolean) => finalGap * gaps.filter(reached).length
+  const at = (tick: Tick) =>
+    musicStart + secondsFor(place(tick) - place(fromTick), tempo) + gapsBy((gap) => gap <= tick)
+  const till = (tick: Tick) =>
+    musicStart + secondsFor(place(tick) - place(fromTick), tempo) + gapsBy((gap) => gap < tick)
   const clicked = options.clicks !== false
   const { voicing } = options
   const countIn: Sound[] = clicked
@@ -254,7 +266,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
     const released = pedal(n.startTick) ?? 0
     const written = Math.min(n.startTick + n.durationTicks, toTick)
     const end = Math.min(Math.max(written, released), toTick)
-    const full = at(end) - at(start)
+    const full = till(end) - at(start)
     const length = (seconds: number) =>
       Math.max(SHORTEST_NOTE, seconds * (joined.has(i) ? JOINED : LEGATO))
     const sound = {
@@ -262,7 +274,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       midi: n.midi,
       at: at(start) + (rolls[i] ?? 0),
       duration: length(full),
-      ...(end > written ? { held: length(at(written) - at(start)) } : {}),
+      ...(end > written ? { held: length(till(written) - at(start)) } : {}),
       velocity:
         n.velocity *
         (levels[i] ?? 1) *
@@ -280,13 +292,13 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       key: keyAt(performance, n.startTick),
       thirtySecond,
       full,
-      written: { seconds: at(written) - at(start), dotted: isDotted(n.durationTicks) },
+      written: { seconds: till(written) - at(start), dotted: isDotted(n.durationTicks) },
       ...(to === undefined ? {} : { glissTo: to }),
       ...(partner && partner.startTick < toTick
         ? {
             tremoloWith: {
               midi: partner.midi,
-              full: at(Math.min(partner.startTick + partner.durationTicks, toTick)) - at(start),
+              full: till(Math.min(partner.startTick + partner.durationTicks, toTick)) - at(start),
             },
           }
         : {}),

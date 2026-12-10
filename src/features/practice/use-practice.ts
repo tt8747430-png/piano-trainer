@@ -47,6 +47,7 @@ export interface PracticeSetup {
   readonly espressivo?: Espressivo
   readonly rubato?: Rubato
   readonly balance?: boolean
+  readonly finalGap?: number
   readonly loop: BarRange | null
   readonly metronome: boolean
   readonly countIn: boolean
@@ -113,7 +114,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
 
   const { tempo, ownTempo, speedTraining, swing, metronome, countIn, mix } = setup
   const restBeats = setup.rest
-  const { restSilent, repeats, espressivo, rubato, balance } = setup
+  const { restSilent, repeats, espressivo, rubato, balance, finalGap } = setup
   const mixed = useRef(mix)
   const accompanyAll = useRef(setup.accompany !== false)
   useLayoutEffect(() => {
@@ -169,6 +170,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
         ...(espressivo ? { espressivo } : {}),
         ...(rubato ? { rubato } : {}),
         ...(balance ? { balance } : {}),
+        ...(finalGap ? { finalGap } : {}),
         rest: restBeats,
         ...(restSilent ? { restSilent } : {}),
         ...(repeats === undefined ? {} : { passes: repeats }),

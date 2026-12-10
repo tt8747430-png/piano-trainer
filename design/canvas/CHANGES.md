@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · FINALGAP · Playback options gains Gap after final barlines (seconds, 2 s) after Repeats after D.C. and D.S., as Sibelius's Performance option · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 8d42bce45 · NOTESOFF · Playback options ends in All notes off (⇧O on a laptop), as Sibelius's All Notes Off · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 

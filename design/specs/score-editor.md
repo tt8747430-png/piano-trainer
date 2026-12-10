@@ -1226,6 +1226,15 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Gap after final barlines (built 2026-12-10)
+
+Playback options gains Gap after final barlines after Repeats after D.C. and D.S., a stepper of seconds (0 to 10 by
+0.5, 2 s at first), as Sibelius's Performance option (Ref p.644; `PLAYBACK.md` §8): play pauses that long before the
+bar after each final barline that is not the song's last, the playhead waiting with it, and no note is lengthened by
+the pause (a note's end is read before the gap, its start after). Sibelius's "Also play gaps after section ends"
+waits for sections of their own: a song's movements (Dorico's flows, in the plan) each end in a final barline, so
+the gap already falls between them. One app-wide preference (`playback.finalGap`), in the Player and the editor.
+
 #### All notes off (built 2026-12-10)
 
 Playback options ends in All notes off, with ⇧O beside it on a laptop, as Sibelius's All Notes Off (Play ›

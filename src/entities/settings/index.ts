@@ -34,6 +34,7 @@ export {
   OTHER_HAND_LOOKS,
   COUNTDOWNS,
   SPEED_STEPS,
+  FINAL_GAP,
   type Countdown,
   type PlaybackSettings,
   type SpeedStep,

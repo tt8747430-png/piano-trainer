@@ -238,6 +238,10 @@ owner's, typos fixed.
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.
 
+- **Gap after final barlines (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):**
+  Playback options gains it, 2 s at first, as Sibelius's Performance option; play pauses after a final barline
+  inside the song.
+
 - **All notes off (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Playback options
   ends in All notes off (⇧O), as Sibelius's, silencing every held key and pedal.
 

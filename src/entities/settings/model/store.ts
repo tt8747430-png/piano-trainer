@@ -36,6 +36,7 @@ import {
   DEFAULT_SIDEBAR,
   DEFAULT_OTHER_HAND,
   DEFAULT_PLAYBACK,
+  isFinalGap,
   DEFAULT_SOUND,
   TUNING,
   PAN,
@@ -214,6 +215,7 @@ function playbackSettings(value: unknown): PlaybackSettings {
     rubato: isRubato(saved.rubato) ? saved.rubato : initial.rubato,
     balance: typeof saved.balance === 'boolean' ? saved.balance : initial.balance,
     lowCpu: typeof saved.lowCpu === 'boolean' ? saved.lowCpu : initial.lowCpu,
+    finalGap: isFinalGap(saved.finalGap) ? saved.finalGap : initial.finalGap,
   }
 }
 
