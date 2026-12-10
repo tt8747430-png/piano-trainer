@@ -1232,6 +1232,18 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### The board's palette level with the app (2026-12-10)
+
+A key-by-key comparison of the app's palette (its keys' names, section by section, at 1710) against the Editor boards'
+tiles found the boards drawing a sample: Note lacked Tuplets and Acciaccatura; Pitch the diatonic, semitone and
+octave steps; Ornaments the arpeggios, Lower mordent and Inverted turn; Dynamics sf, sffz, fz, rf, rfz, fp, sfp, sfpp,
+pf and the three pedal marks (one "Pedal" before); Tempo the eleven tempo changes (rit. to rubato); Barlines and
+repeats Repeat ×N, the 2nd to 4th endings, To Coda, Fine and the six D.C. and D.S. jumps; Text the 28 technique
+words (dolce to loco). Each is drawn now in the app's order; Double, Final and Single barline moved from Bars to
+Barlines and repeats, where the app keeps them; "Straight" reads Straight eighths and "Tempo" Tempo change, the
+app's names. The Clef, Key and Time tables stay a sample on the board (the full tables are the app's, ruled "bare
+tables").
+
 #### Five caesuras (built 2026-12-10)
 
 Dorico's Holds and Pauses: Articulations hold Caesura, Thick caesura, Short caesura, Curved caesura and Single-stroke

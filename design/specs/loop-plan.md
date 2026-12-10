@@ -162,3 +162,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Natural sharp and Natural flat (MuseScore, Sibelius).
 - [x] Paste half duration, Paste double duration, Swap with clipboard (MuseScore).
 - [x] Five caesuras (Dorico Holds and Pauses); the board's Articulations brought level (Portato, Breath mark).
+- [x] The board's palette brought level with the app's keys, section by section.
