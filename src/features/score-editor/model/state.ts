@@ -274,6 +274,7 @@ export type EditorAction =
   | { readonly type: 'realize' }
   | { readonly type: 'nameChords' }
   | { readonly type: 'exchangeVoices' }
+  | { readonly type: 'swapHands' }
   | { readonly type: 'removeTime' }
   | { readonly type: 'barLength'; readonly units: number }
   | { readonly type: 'barNumber'; readonly number: number }

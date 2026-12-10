@@ -86,6 +86,19 @@ export function exchangeVoices(draft: Draft, hand: HandId, range: BarRange): Dra
   )
 }
 
+export function swapHands(draft: Draft, range: BarRange): Draft {
+  const inside = inBars(draft, range)
+  const moved = (hand: HandId) => draft.hands[hand].filter(inside)
+  const kept = (hand: HandId) => draft.hands[hand].filter((n) => !inside(n))
+  if (moved('rh').length === 0 && moved('lh').length === 0) return draft
+  const upper = withHand(draft, 'rh', [...kept('rh'), ...moved('lh')].sort(byTime))
+  return withHand(upper, 'lh', [...kept('lh'), ...moved('rh')].sort(byTime))
+}
+
+export const canSwapHands = (state: EditorState): boolean =>
+  isHandLayer(state.layer) &&
+  [...state.draft.hands.rh, ...state.draft.hands.lh].some(inBars(state.draft, chosenBars(state)))
+
 export const canExchangeVoices = (state: EditorState): boolean =>
   isHandLayer(state.layer) &&
   state.draft.hands[state.layer].some(

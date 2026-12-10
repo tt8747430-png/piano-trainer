@@ -88,6 +88,7 @@ export const editor: LocaleResources['editor'] = {
     noEquivalent: 'Выделите аккорд, у нот которого есть другое название.',
     noEmptyBar: 'Выделите такты без нот на этом нотоносце.',
     noSecondVoice: 'Выделите такты с голосом 2 на фортепианном нотоносце.',
+    noStaffNotes: 'Выделите такты с нотами на фортепианных нотоносцах.',
     noChordSymbols: 'Выделите такты с аккордами на нотоносце.',
     noChordToName: 'Выделите такты, ноты которых образуют аккорд.',
     noEmptyEnd: 'Песня заканчивается тактом с музыкой.',
@@ -651,7 +652,12 @@ export const editor: LocaleResources['editor'] = {
     nonuplet: 'Ноноль',
   },
   rest: 'Пауза',
-  voice: { two: 'Голос 2', second: 'голос 2', exchange: 'Поменять голоса местами' },
+  voice: {
+    two: 'Голос 2',
+    second: 'голос 2',
+    exchange: 'Поменять голоса местами',
+    swapStaves: 'Поменять нотоносцы местами',
+  },
   mode: {
     replace: 'Замена',
     insert: 'Вставка',

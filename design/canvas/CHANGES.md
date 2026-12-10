@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · SWAPST · Notes gains Swap staves after Exchange voices, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · 9cd5ebee6 · MEETNEXT · Notes gains Extend to next note and Shorten to next note after the Scissors, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105

@@ -19,6 +19,7 @@ import {
   canRegroup,
   canExplode,
   canExchangeVoices,
+  canSwapHands,
   canImplode,
   canScale,
   flaggedAs,
@@ -358,6 +359,7 @@ function ModeKeys() {
       ))}
       {use(ToolbarHere) ? null : <VoiceTwoKey />}
       <ExchangeVoicesKey />
+      <SwapStavesKey />
     </>
   )
 }
@@ -380,6 +382,33 @@ export function VoiceTwoKey() {
         <rect x="13.4" y="1.5" width="1.4" height="7" />
         <Head cx={14} cy={15.5} soft />
         <rect x="10.1" y="15.5" width="1.4" height="7" opacity="0.45" />
+      </svg>
+    </PaletteKey>
+  )
+}
+
+function SwapStavesKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const swappable = useEditorState(canSwapHands)
+  return (
+    <PaletteKey
+      label={t('voice.swapStaves')}
+      disabled={!swappable}
+      reason={t('reason.noStaffNotes')}
+      onClick={() => actions.dispatch({ type: 'swapHands' })}
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="size-6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M3 6h11M3 18h11M19 4v16M16.5 6.5 19 4l2.5 2.5M16.5 17.5 19 20l2.5-2.5" />
       </svg>
     </PaletteKey>
   )

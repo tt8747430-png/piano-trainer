@@ -33,7 +33,7 @@ import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
-import { editedInVoice, exchangeVoices } from './voices'
+import { editedInVoice, exchangeVoices, swapHands } from './voices'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
 import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import {
@@ -888,6 +888,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'exchangeVoices':
       return isHandLayer(layer)
         ? commit(state, exchangeVoices(draft, layer, chosenBars(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+        : state
+    case 'swapHands':
+      return isHandLayer(layer)
+        ? commit(state, swapHands(draft, chosenBars(state)), {
             struck: null,
             selection: state.selection,
           })

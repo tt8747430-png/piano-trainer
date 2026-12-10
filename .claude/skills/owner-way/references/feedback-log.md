@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Swap staves (the loop, 2026-12-10, Dorico's Swap Staves):** Notes' key after Exchange voices trades the chosen
+  bars' notes between the piano's upper and lower staff.
 - **Extend and Shorten to next note (the loop, 2026-12-10, Dorico's Extend and Shorten To Next Event):** Notes'
   keys after the Scissors fill the rest after the chosen notes, or cut a held note back to the next note of its voice.
 - **Chord symbols from the notes (the loop, 2026-12-10, Dorico's Generate Chord Symbols from Selection):** Bars'
