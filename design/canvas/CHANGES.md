@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · DORSTATUS · Dorico's status bar on the laptop: the chosen note and where it is, Page view · Panorama and the zoom, moved down from the toolbar · EditorLaptop · pending
+- 2026-12-10 · 340b5e647 · DORSTATUS · Dorico's status bar on the laptop: the chosen note and where it is, Page view · Panorama and the zoom, moved down from the toolbar · EditorLaptop · pending
 - 2026-12-10 · f658829ad · DORPROP2 · Properties holds what the app reads per note: Notes and rests (stem, notehead, cue size, force duration), Accidentals (suppress courtesy), Beams (beam, feathered), Ties (l.v.); an on/off property is its switch alone; the kit's 51 switch · EditorLaptop, Editor · pending
 
 ## Changes
