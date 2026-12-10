@@ -74,9 +74,11 @@ Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): w
 what the owner sees, then housekeeping, then what waits on the owner.
 
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
-      the board's Layout › Text styles as Dorico's paragraph styles with parents; then the model: a song's text-style
-      library replacing the five parts (version bump, the old save kept), page frames pointing at the song's info by
-      token, a text mark naming its style; en and ru; both sizes walked.
+  - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
+  - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
+        replacing `PieceLayout.text`'s five parts) changes the pieces store's shape, so `PIECES_VERSION` bumps and
+        every saved song moves to `pieces.v<old>` until read again; then page frames pointing at the song's info by
+        token, a text mark naming its style, en and ru, both sizes walked.
 - [ ] [palette] Dorico's palettes copied precisely (owner: groups, panel tabs, layout; the research folder and the
       documentation for every unknown icon, nothing dropped as unknown). Done on the boards: the regroup (v1112), the
       Notations panels one at a time from a vertical strip with Dorico's sections (v1113). Next, in order:
