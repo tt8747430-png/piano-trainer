@@ -8,10 +8,10 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · 4b46d671f · CATTAB44 · The palette's category tabs 44 tall, as every segmented row's thumb (similarity: alike parts share one size) · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
-
 ## Changes
 
+- 2026-12-10 · ec204bf3e · PANOSIB · Panorama as Sibelius: one sheet on the desk, every bar numbered, the light-blue magic margin held at the left as the line scrolls · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1111
+- 2026-12-10 · 4b46d671f · CATTAB44 · The palette's category tabs 44 tall, as every segmented row's thumb (similarity: alike parts share one size) · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1111
 - 2026-12-10 · 627603fe1 · STEMLETS · Layout's Beam groups gains Rests (Break the beam · Beam over rests · Beam over rests, with stemlets), as Dorico's and Sibelius's engraving options · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
 - 2026-12-10 · 0fe48a28c · ACCNAME · Pitch and representation renamed Accidentals and pitch, as MuseScore's and Dorico's Accidentals · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
 - 2026-12-10 · 2d5d2db3b · PALTABS · The palette in Dorico's order (Note, Pitch, Articulations, then Clef, Key, Time, Tempo, Dynamics, Ornaments, Barlines and repeats, Bars, Text) and the laptop's Notation panel gains the phone's category tabs, jumping to each section, as Dorico's Notations toolbox · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
