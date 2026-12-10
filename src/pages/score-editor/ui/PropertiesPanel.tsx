@@ -10,6 +10,7 @@ import {
   type EditorAction,
   type EditorState,
 } from '@/features/score-editor'
+import { cn } from '@/shared/lib'
 import { Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -59,7 +60,7 @@ const read = (state: EditorState) => {
   }
 }
 
-export function PropertiesPanel() {
+export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const now = useEditorState(useShallow(read))
@@ -115,7 +116,7 @@ export function PropertiesPanel() {
       value: now.beam,
       choices: BEAMS.map((beam) => ({
         value: beam,
-        label: t(`beams.${beam}`),
+        label: t(`properties.beams.${beam}`),
         act: { type: 'beam', beam },
       })),
     },
@@ -128,7 +129,7 @@ export function PropertiesPanel() {
       value: now.accel ? 'featherAccel' : now.rit ? 'featherRit' : null,
       choices: (['featherAccel', 'featherRit'] as const).map((feather) => ({
         value: feather,
-        label: t(`beams.${feather}`),
+        label: t(`properties.${feather}`),
         act: { type: 'flag', flag: feather },
       })),
     },
@@ -148,8 +149,16 @@ export function PropertiesPanel() {
     actions.dispatch(first ? first.act : row.clear)
   }
   return (
-    <section aria-label={t('properties.label')} className="flex h-full min-h-0 bg-card">
-      <div className="flex w-50 shrink-0 flex-col gap-3 px-4 py-3 shadow-[inset_-1px_0_0_var(--color-border)]">
+    <section
+      aria-label={t('properties.label')}
+      className={cn('flex h-full min-h-0 bg-card', stacked && 'flex-col')}
+    >
+      <div
+        className={cn(
+          'flex shrink-0 flex-col gap-3 px-4 py-3',
+          !stacked && 'w-50 shadow-[inset_-1px_0_0_var(--color-border)]',
+        )}
+      >
         <input
           type="search"
           aria-label={t('properties.search')}
@@ -170,7 +179,7 @@ export function PropertiesPanel() {
         />
       </div>
       {now.chosen ? (
-        <div className="flex min-w-0 flex-1 overflow-auto">
+        <div className={cn('flex min-w-0 flex-1 overflow-auto', stacked && 'flex-col')}>
           {GROUPS.map((group) => {
             const own = shown.filter((row) => row.group === group)
             if (own.length === 0) return null
@@ -179,13 +188,19 @@ export function PropertiesPanel() {
               <section
                 key={group}
                 aria-label={title}
-                className="w-100 shrink-0 px-4 pb-4 shadow-[inset_-1px_0_0_var(--color-border)]"
+                className={cn(
+                  'shrink-0 px-4 pb-4',
+                  stacked ? 'w-full' : 'w-100 shadow-[inset_-1px_0_0_var(--color-border)]',
+                )}
               >
                 <h3 className="-mx-4 mb-1 flex h-9 items-center bg-muted px-4 font-sans text-sm font-semibold text-muted-foreground">
                   {title}
                 </h3>
                 {own.map((row) => (
-                  <div key={row.id} className="flex min-h-11 items-center gap-3">
+                  <div
+                    key={row.id}
+                    className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-1"
+                  >
                     <Switch
                       aria-label={row.label}
                       checked={row.active}

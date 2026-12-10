@@ -58,6 +58,9 @@ export const editor = {
     down: 'Down',
     beam: 'Beam',
     feathered: 'Feathered beam',
+    featherAccel: 'Accel.',
+    featherRit: 'Rit.',
+    beams: { join: 'Join', break: 'None', start: 'Start', secondary: 'Secondary' },
     groups: {
       notes: 'Notes and rests',
       accidentals: 'Accidentals',

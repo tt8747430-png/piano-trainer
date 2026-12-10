@@ -3,6 +3,7 @@ import {
   CircleStar,
   Globe,
   History,
+  SlidersHorizontal,
   Layers,
   Mic,
   PanelsTopLeft,
@@ -44,6 +45,7 @@ import { useRecordTake } from '../model/use-record-take'
 import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
 import { InstrumentsPanel } from './InstrumentsPanel'
 import { LayoutPanel } from './LayoutPanel'
+import { PropertiesPanel } from './PropertiesPanel'
 
 const DRAFT_ICONS: Readonly<Record<DraftAct['key'], LucideIcon>> = {
   publish: Globe,
@@ -212,6 +214,12 @@ export function EditorBand({
         label: t('rail.layout'),
         value: t(`editor:layout.pageSizes.${pageSize}`),
         page: <LayoutPanel />,
+      },
+      {
+        key: 'properties',
+        icon: SlidersHorizontal,
+        label: t('editor:properties.label'),
+        page: <PropertiesPanel stacked />,
       },
     ]
     const more: PhonePlace[] = [

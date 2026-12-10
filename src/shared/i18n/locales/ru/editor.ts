@@ -60,6 +60,9 @@ export const editor: LocaleResources['editor'] = {
     down: 'Вниз',
     beam: 'Вязка',
     feathered: 'Веерная вязка',
+    featherAccel: 'Accel.',
+    featherRit: 'Rit.',
+    beams: { join: 'Связать', break: 'Нет', start: 'Начать', secondary: 'Вторичная' },
     groups: {
       notes: 'Ноты и паузы',
       accidentals: 'Знаки альтерации',
