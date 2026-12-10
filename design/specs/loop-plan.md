@@ -28,6 +28,13 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "add to the list also how the text is stored from the data models to use all patterns and implementations.
+  check the data models and also the app flow and other pannels and buttons md and other ones. when you read, read
+  correctly and say if you didnt read all or searched only what you thought is good in order to prevent misconceptions
+  and wrong implementations" (read `piano-data/research/dorico/data-model`, `ui-flow/APP_FLOW.md`,
+  `ui-flow/PANELS_AND_BUTTONS.md` and the rest of the folder in full, say what was read whole and what only searched;
+  take how Dorico stores text (text styles, paragraph styles, the text item's model) into the editor's model and the
+  board; first, before the app port)
 - 2026-12-10: "check the paletes md to check whether you ported correctly" (read
   `piano-data/research/dorico/palettes/PALETTES.md` against the boards and the app, fix every difference; first)
 - 2026-12-10: "also you didnt finish the doricos palete port right and left arent the same as the dorico does" (the
@@ -66,6 +73,10 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
+- [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
+      the board's Layout › Text styles as Dorico's paragraph styles with parents; then the model: a song's text-style
+      library replacing the five parts (version bump, the old save kept), page frames pointing at the song's info by
+      token, a text mark naming its style; en and ru; both sizes walked.
 - [ ] [palette] Dorico's palettes copied precisely (owner: groups, panel tabs, layout; the research folder and the
       documentation for every unknown icon, nothing dropped as unknown). Done on the boards: the regroup (v1112), the
       Notations panels one at a time from a vertical strip with Dorico's sections (v1113). Next, in order:

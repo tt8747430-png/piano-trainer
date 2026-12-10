@@ -303,3 +303,61 @@ figured bass, Roman numerals and Nashville numbers (`TEXT_MARKS`, `MarkTargets.t
   pointer, and the dark tip names the beat it belongs to ("Bar 1, beat 1").
 - **Typed:** a double click opens staff text, figures and dynamics in place, as before; a tempo opens its tempo menu.
 - The canvas's chord states (A chord symbol chosen, A chord symbol dragged) draw the pattern for every text.
+
+### Text as Dorico stores it, against the app (2026-12-10)
+
+The owner: "add to the list also how the text is stored from the data models to use all patterns and implementations
+… say if you didnt read all or searched only what you thought is good".
+
+**What was read, and how.** Read whole, line by line: `piano-data/research/dorico/data-model/DATA_MODEL.md` (272 lines),
+`data-model/DORICO_API_CLASSES.md` (850), `ui-flow/APP_FLOW.md` (350), `library-data/MASTER_PAGES_AND_TEXT_STYLES.md`
+(105), `library-data/paragraph-styles.json` (all 21 styles, every field), `palettes/PALETTES.md` §A and §B. Read whole
+with a cut: `ui-flow/PANELS_AND_BUTTONS.md` lines 1–1419 whole, 1420–1621 with each line cut at 1,200 characters (the
+Playback Options, Preferences label lists lose their tails). Searched only, not read whole: `ui-flow/COMMANDS.md` (its
+TextEditor section read whole, the rest searched), `ui-flow/DIALOGS_AND_SCREENS.md` (section 38 read), `INDEX.md` and
+`README.md` (searched for text), `UX_PATTERNS.md` (searched). Not opened: `master-pages.json` (its table in
+MASTER_PAGES_AND_TEXT_STYLES.md read instead), the options folder, `midi-and-staff`, `piano-trainer-comparison`,
+`instruments.json`, `templates.json`, `score-orders.json`, `ensembles.json`, `commands.json`. A caution the file
+itself gives: PANELS_AND_BUTTONS.md cuts each area's strings at the next area's marker, so a panel's "Sections" can
+belong to its neighbour (the Holds panel lists the key signature sections; the Clefs panel lists `commentsSection`).
+
+**Dorico's text model.**
+
+- _Library, not item:_ a text's look is a **paragraph style** in the project library (`library/paragraph styles`),
+  21 in the decoded 4.0.5 library, 37 named in Dorico 6. Each is an entity `{id, name, parent}` that inherits from
+  its parent (`paragraph.defaulttext` is the root; Flow Title inherits Title; Staff Labels (Inner) and (Percussion
+  Grid) inherit Staff Labels; Galley View Margin Labels has no parent) and overrides fields: `fontname`, `size` as
+  `kAbsoluteSize, n` (points, page text: Title 20, Flow Title 16, Composer, Lyricist, Header, Page Number 10,
+  Copyright 8) or `kStaveRelativeSize, n` (scales with the staff: Default Text 12, Bar numbers 9 italic, Repeat Count
+  11 bold, Staff Labels 10), `fontStyle`, `alignment` (kLeft, kCentre, kRight, kOutside for page numbers), `indent`,
+  `extraFirstLineIndent`, `gapAfterParagraph`, `leading` (100 %), `fontStretch`, `letterSpacing`, `wordSpacing`,
+  `underline`, `overline`, `border` with `borderThickness` and padding `top bottom left right` (Tacet: bordered 0.62,
+  2.48 each side). The Paragraph Styles dialog adds Relative size, Size in parts, Case, Baseline shift, Character
+  alignment, Strikethrough, Placement, Distance from staff, Horizontal offset, Background and Foreground colour,
+  OpenType features. Character styles (`dialogs/characterstyles`) style runs inside a paragraph: relative or absolute
+  size, size in parts, font features.
+- _Page text:_ page templates hold **text frames**, each naming one paragraph style and holding **tokens**
+  (`{@projectTitle@}`, `{@projectComposer@}`, `{@projectLyricist@}`, `{@projectCopyright@}`, `{@flowTitle@}`,
+  `{@flowNumber@}`, `{@page@}`, `{@layoutName@}`). The words live once in **Project Info** (`info`: title, subtitle,
+  dedication, composer, arranger, lyricist, artist, copyist, publisher, editor, copyright, workNumber, composerDates,
+  compositionYear, otherInfo) and per flow (`flowInfo`); the frames only point at them. Rich text that runs across
+  frames is a `textFlow`.
+- _Text in the music:_ a **TextEvent** `{position, text}` in a stream (`EventStream.createText(position, text)`),
+  system text in the global stream, staff text in the stave stream; its style and its nudges are **properties**
+  (`propertyTable`, global or scoped to one layout).
+- _Editing:_ the rich text editor's commands are Bold, Italic, Underline, font size up and down, insert token,
+  insert music text, non-breaking, thin, hair and narrow spaces, Convert Unicode.
+
+**The app today.** `shared/lib/text-style.ts`: five parts (title, credits, words, chords, tempo), each only
+`{font: serif | sans, size}`, held per song in `PieceLayout.text`; the credits are fields of the piece; a text mark is
+`{kind: 'text', value}` (`entities/piece/model/annotations.ts`). No style library, no inheritance, no staff-relative
+size, no alignment, italic, border or spacing per style, no tokens.
+
+**Ruling for the board, then the model.** Text is stored as Dorico stores it, in our words: one **Text styles**
+library per song, each style `{id, name, parent, font, size (points or staff-relative), italic, bold, alignment,
+border}` inheriting from **Default text**, Dorico's ids kept for the styles we print (Title, Subtitle, Composer,
+Lyricist, Copyright, Header, Page number, Default text, Lyrics, Chord symbols, Tempo, Rehearsal marks, Bar numbers,
+Repeat markers, Staff labels); the printed title and credits are page frames that point at the song's info by token;
+a text mark keeps its words and names its style. The board's Layout › Text styles becomes Dorico's Paragraph Styles
+list (a row per style showing its parent, font and size; a style opens its page); the app's store moves to it with a
+version bump that keeps the five-part save under `<key>.v<version>` (the saved-store rule).
