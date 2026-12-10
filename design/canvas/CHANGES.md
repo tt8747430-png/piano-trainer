@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · BOXED · Text gains Boxed text after Text, as Sibelius's Boxed text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 4ca324a5f · BOXED · Text gains Boxed text after Text, as Sibelius's Boxed text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · 9c294e4f7 · BARLEN · Bars gains Bar length (4/4▾) after Join bars, as MuseScore's Actual duration · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1101
