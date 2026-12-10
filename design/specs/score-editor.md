@@ -1232,6 +1232,15 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Fill with slashes (built 2026-12-10)
+
+Bars gains Fill with slashes after Multi-bar rest, as MuseScore's Tools › Fill with slashes and Dorico's slash
+regions: each chosen bar with no notes on the staff takes one slash per beat (a dotted quarter in 6/8, the last one
+shortened in an odd bar), on the staff's middle line, stemless, in the key so no accidental prints. A slash is the
+`slash` mark (the chart word `slash`): drawn with a slash head and no stem, and silent in the Player, the MIDI and Wait
+mode. The key is greyed with its reason while no chosen bar is empty; it sits in Bars because the Note category greys
+while no note is chosen, and an empty bar has none.
+
 #### Lyrics (.txt) export (built 2026-12-10)
 
 Export gains Lyrics (.txt) after MIDI, on a song with words, as Sibelius's Export Lyrics and MuseScore's Copy lyrics:

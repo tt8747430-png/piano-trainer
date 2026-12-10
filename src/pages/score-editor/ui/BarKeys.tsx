@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
+  canFillSlashes,
   chosenBars,
   REPEAT_BAR_CHOICES,
   startsLine,
@@ -30,6 +31,7 @@ export function BarKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const broken = useEditorState((state) => startsLine(state.draft, chosenBars(state).from))
+  const slashable = useEditorState(canFillSlashes)
   return (
     <>
       {BAR_KEYS.map((edit) => (
@@ -117,6 +119,20 @@ export function BarKeys() {
           <RepeatBarSign choice={choice} />
         </PaletteKey>
       ))}
+      <PaletteKey
+        label={t('fillSlashes')}
+        disabled={!slashable}
+        reason={t('reason.noEmptyBar')}
+        onClick={() => actions.dispatch({ type: 'slashes' })}
+      >
+        <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
+          <path
+            d="M2 6h20v.6H2zM2 9h20v.6H2zM2 12h20v.6H2zM2 15h20v.6H2zM2 18h20v.6H2z"
+            opacity=".45"
+          />
+          <path d="M3 15.5l4-6h2l-4 6zM10 15.5l4-6h2l-4 6zM17 15.5l4-6h1.2l-3.4 6z" />
+        </svg>
+      </PaletteKey>
     </>
   )
 }

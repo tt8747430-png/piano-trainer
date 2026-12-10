@@ -771,6 +771,7 @@ class Writer {
         single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
         marks?.head ? ` ${HEAD_ATTRIBUTE[marks.head]}` : '',
         marks?.cue ? 'cue="true"' : '',
+        marks?.slash ? 'head.shape="slash" stem.visible="false"' : '',
         written.cross ? `staff="${this.number(staff === 'treble' ? 'bass' : 'treble')}"` : '',
         written.role ? `type="role-${written.role}" head.fill="solid"` : '',
       ].filter(Boolean)

@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Fill with slashes (the loop, 2026-12-10, MuseScore's Tools, Dorico's slash regions):** Bars' key fills each
+  empty chosen bar with a stemless, silent slash per beat on the middle line.
 - **Lyrics (.txt) export (the loop, 2026-12-10, Sibelius's Export Lyrics, MuseScore's Copy lyrics):** Export's
   row after MIDI on a song with words; each verse as plain text, a paragraph per section.
 - **Unroll repeats (the loop, 2026-12-10, MuseScore's Tools › Unroll repeats):** the score written out as the Player

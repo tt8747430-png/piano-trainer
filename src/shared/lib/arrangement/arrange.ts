@@ -483,6 +483,7 @@ function playWritten(
     const chord = chordOf(startTick)
     return {
       ...(marks ? { marks } : {}),
+      ...(marks?.slash ? { silent: true } : {}),
       midi: onThePiano(n.midi),
       spelled: n.spelled,
       hand,
@@ -649,7 +650,9 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   staves.forEach((written, staff) => {
     for (const n of written) {
       const chord = chordOf(n.startTick)
-      const silent = staff === 0 && (!options.hearTune || (chord !== undefined && playsTune[chord]))
+      const silent =
+        n.marks?.slash === true ||
+        (staff === 0 && (!options.hearTune || (chord !== undefined && playsTune[chord])))
       notes.push({
         midi: onThePiano(n.midi),
         spelled: n.spelled,

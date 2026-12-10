@@ -377,6 +377,7 @@ export interface NoteMarks {
   readonly quarter?: QuarterTone
   readonly microtone?: Microtone
   readonly cue?: true
+  readonly slash?: true
   readonly laissezVibrer?: true
   readonly tieIn?: true
   readonly passes?: readonly PlayPass[]

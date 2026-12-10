@@ -106,6 +106,7 @@ export { beamedAs, canRegroup, flaggedAs, headOf, flippable, type NoteFlag } fro
 export { passesLimited, playedOnPass } from './model/passes'
 export { canScale, type DurationScale } from './model/scale'
 export { canExplode, canImplode } from './model/explode'
+export { canFillSlashes } from './model/slashes'
 export { transpose, type TransposeApplies } from './model/settings'
 export { firstLine } from './model/first-line'
 export { draftChanges, recordMoment, type DraftChanges } from './model/moments'
