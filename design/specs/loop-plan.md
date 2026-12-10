@@ -80,6 +80,9 @@ what the owner sees, then housekeeping, then what waits on the owner.
         replacing `PieceLayout.text`'s five parts) changes the pieces store's shape, so `PIECES_VERSION` bumps and
         every saved song moves to `pieces.v<old>` until read again; then page frames pointing at the song's info by
         token, a text mark naming its style, en and ru, both sizes walked.
+- [ ] [keys] Dorico's key commands as a preset. Waits for the owner's word: Dorico's single letters (T tie, S slur, U
+      scissors, R repeat, V voice, ; tuplet, 1-8 durations, , rest, ↑/↓ staff) collide with the typing piano (A to ',
+      Z/X octave) and the rule "a letter alone is the piano's"; the preset needs the typing piano off while it is on.
 - [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
