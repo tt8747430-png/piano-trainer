@@ -135,6 +135,7 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [dorico] Properties unset until switched on, Locally/Globally (`CONTEXT_MENUS_AND_INSPECTOR.md`).
 - [x] [flat] Lyric field keys: Space on, - hyphen, _ melisma, ↑/↓ verse, empty deletes (`TEXT_AND_CHORD_SYMBOLS.md`).
 - [x] [flat] Edge auto-scroll while dragging (70 px mouse, 60 px touch) (`flat/score-editing/DRAG_INTERACTIONS.md`).
 - [x] [dorico] The ⌥-arrow rhythmic grid (⌥[ ⌥], default an eighth), the caret on the same grid

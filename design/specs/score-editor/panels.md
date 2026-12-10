@@ -224,3 +224,11 @@ music 40 wide. Dorico toggles its zones whole (`UX_PATTERNS.md` P21) and can clo
 panel starts folded behind its strip; opening it folds the rail's panel (`?panel=none`), and opening a rail place folds
 it again. From 1600 both stay open, as the board's 1710 draws them. Dorico's ⌘7 · ⌘8 · ⌘9 are the browser's tab keys,
 so each zone folds from its own control.
+
+### Properties for a chosen mark: Dorico's Common group (built 2026-12-10)
+
+With a mark chosen (a dynamic, a slur, an articulation, a text…), the Properties panel shows Dorico's Common group
+(`dorico/score-editing/CONTEXT_MENUS_AND_INSPECTOR.md` P3.1, P3.2, P3.5): Placement (Above · Below, for what flips),
+Hidden, and Offset (its X and Y in staff spaces while set; switching it off resets the position). Each row is a
+switch and its value, as the note rows: off is the default, nothing stored. Dorico's Locally/Globally scope (P4) waits
+on a song having more than one layout.

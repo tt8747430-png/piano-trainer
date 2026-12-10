@@ -58,6 +58,7 @@ printed time and key signatures open their categories); the gear holds only what
 - Build a chord as Flat's Chord panel (built 2026-12-10)
 - The score pans to a Tab's focus (built 2026-12-10)
 - Dorico's Properties panel in the lower zone (2026-12-10)
+- Properties for a chosen mark: Dorico's Common group (built 2026-12-10)
 
 ## Chord symbols (`score-editor/chords.md`)
 

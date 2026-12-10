@@ -55,8 +55,6 @@ what the owner sees, then housekeeping, then what waits on the owner.
 
 - [ ] [dorico] Handles on slurs and ties (start, end, two control points) and beams (two end heights), each a stored
       delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
-- [ ] [dorico] Properties unset until switched on, Locally/Globally (`CONTEXT_MENUS_AND_INSPECTOR.md`).
-- [ ] [dorico] Staff spacing dragged (Concertina, Independent) and Note spacing changes from a point (`LAYOUT_ON_SCORE.md`).
 - [ ] [flat] Touch: drag-to-add with a loupe and per-line haptic tick; two/three-finger tap undo/redo (phone).
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
@@ -71,4 +69,7 @@ what the owner sees, then housekeeping, then what waits on the owner.
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
       finer grid would hide every learner's songs unless the stores learn to carry a save forward.
+- Parked: Dorico's Note Spacing per column, Note Spacing Change from a point, and Staff Spacing per system
+  (`dorico/score-editing/LAYOUT_ON_SCORE.md` L4.3, L6.3, L6.4): Verovio spaces the whole score from one set of values
+  and ignores a bar's width; they wait on an engraver that takes them.
 - Parked: MuseScore's per-bar Stretch ({ }): Verovio ignores a measure's width (tested 2026-12-10, identical note positions).

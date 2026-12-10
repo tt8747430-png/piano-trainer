@@ -6,6 +6,11 @@ import {
   beamMarked,
   flaggedAs,
   headOf,
+  hideable,
+  isHidden,
+  markShiftOf,
+  nudgeable,
+  offsetOf,
   spellNotes,
   type EditorAction,
   type EditorState,
@@ -15,7 +20,7 @@ import { Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-type Group = 'notes' | 'accidentals' | 'beams' | 'ties'
+type Group = 'common' | 'notes' | 'accidentals' | 'beams' | 'ties'
 
 interface Choice {
   readonly value: string
@@ -31,9 +36,18 @@ interface Row {
   readonly clear: EditorAction
   readonly choices?: readonly Choice[]
   readonly value?: string | null
+  readonly note?: string
 }
 
-const GROUPS = ['notes', 'accidentals', 'beams', 'ties'] as const satisfies readonly Group[]
+const formatSpaces = (value: number) => String(Math.round(value * 100) / 100)
+
+const GROUPS = [
+  'common',
+  'notes',
+  'accidentals',
+  'beams',
+  'ties',
+] as const satisfies readonly Group[]
 
 const HEADS = ['cross', 'slash', 'diamond', 'triangle', 'square'] as const
 
@@ -43,8 +57,18 @@ const read = (state: EditorState) => {
   const notes = spellNotes(state)
   const stems = new Set(notes.map((n) => n.marks?.stem ?? null))
   const head = headOf(state)
+  const mark = state.mark
+  const placed = mark !== null && (mark.curve !== undefined || mark.kind === 'slur')
   return {
-    chosen: notes.length > 0,
+    chosen: notes.length > 0 || mark !== null,
+    marked: mark !== null,
+    placed,
+    side: mark?.curve ?? null,
+    hideable: hideable(mark),
+    hidden: mark !== null && isHidden(state.draft, mark),
+    nudgeable: nudgeable(mark),
+    offset: mark === null ? 0 : offsetOf(state.draft, mark),
+    shift: mark === null ? 0 : markShiftOf(state.draft, mark),
     stemSet: notes.some((n) => n.marks?.stem !== undefined),
     stem: stems.size === 1 ? [...stems][0] : null,
     headSet: notes.some((n) => n.marks?.head !== undefined),
@@ -77,64 +101,111 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     active: now[id],
     clear: { type: 'flag', flag: id },
   })
-  const rows: readonly Row[] = [
-    {
-      id: 'stem',
-      group: 'notes',
-      label: t('properties.stem'),
-      active: now.stemSet,
-      clear: { type: 'flip' },
-      value: now.stem,
-      choices: (['up', 'down'] as const).map((side) => ({
-        value: side,
-        label: t(`properties.${side}`),
-        act: { type: 'stem', side },
-      })),
-    },
-    {
-      id: 'head',
-      group: 'notes',
-      label: t('noteheads.label'),
-      active: now.headSet,
-      clear: { type: 'notehead', head: null },
-      value: now.head,
-      choices: HEADS.map((head) => ({
-        value: head,
-        label: t(`noteheads.${head}`),
-        act: { type: 'notehead', head },
-      })),
-    },
-    flag('cue', 'notes', t('cueSize')),
-    flag('forced', 'notes', t('forceDuration')),
-    flag('uncautioned', 'accidentals', t('suppressCourtesy')),
-    {
-      id: 'beam',
-      group: 'beams',
-      label: t('properties.beam'),
-      active: now.beamSet,
-      clear: { type: 'beam', beam: null },
-      value: now.beam,
-      choices: BEAMS.map((beam) => ({
-        value: beam,
-        label: t(`properties.beams.${beam}`),
-        act: { type: 'beam', beam },
-      })),
-    },
-    {
-      id: 'feather',
-      group: 'beams',
-      label: t('properties.feathered'),
-      active: now.accel || now.rit,
-      clear: { type: 'flag', flag: now.rit ? 'featherRit' : 'featherAccel' },
-      value: now.accel ? 'featherAccel' : now.rit ? 'featherRit' : null,
-      choices: (['featherAccel', 'featherRit'] as const).map((feather) => ({
-        value: feather,
-        label: t(`properties.${feather}`),
-        act: { type: 'flag', flag: feather },
-      })),
-    },
-    flag('laissezVibrer', 'ties', t('laissezVibrer')),
+  const common: readonly Row[] = [
+    ...(now.placed
+      ? [
+          {
+            id: 'placement',
+            group: 'common' as const,
+            label: t('properties.placement'),
+            active: now.side !== null,
+            clear: { type: 'flip' } as const,
+            value: now.side,
+            choices: (['above', 'below'] as const).map((side) => ({
+              value: side,
+              label: t(`properties.${side}`),
+              act: { type: 'flip' } as const,
+            })),
+          },
+        ]
+      : []),
+    ...(now.hideable
+      ? [
+          {
+            id: 'hidden',
+            group: 'common' as const,
+            label: t('properties.hidden'),
+            active: now.hidden,
+            clear: { type: 'hide' } as const,
+          },
+        ]
+      : []),
+    ...(now.nudgeable
+      ? [
+          {
+            id: 'offset',
+            group: 'common' as const,
+            label: t('properties.offset'),
+            active: now.offset !== 0 || now.shift !== 0,
+            clear: { type: 'resetPosition' } as const,
+            note: t('properties.offsetValue', {
+              x: formatSpaces(now.shift),
+              y: formatSpaces(now.offset),
+            }),
+          },
+        ]
+      : []),
   ]
+  const rows: readonly Row[] = now.marked
+    ? common
+    : [
+        {
+          id: 'stem',
+          group: 'notes',
+          label: t('properties.stem'),
+          active: now.stemSet,
+          clear: { type: 'flip' },
+          value: now.stem,
+          choices: (['up', 'down'] as const).map((side) => ({
+            value: side,
+            label: t(`properties.${side}`),
+            act: { type: 'stem', side },
+          })),
+        },
+        {
+          id: 'head',
+          group: 'notes',
+          label: t('noteheads.label'),
+          active: now.headSet,
+          clear: { type: 'notehead', head: null },
+          value: now.head,
+          choices: HEADS.map((head) => ({
+            value: head,
+            label: t(`noteheads.${head}`),
+            act: { type: 'notehead', head },
+          })),
+        },
+        flag('cue', 'notes', t('cueSize')),
+        flag('forced', 'notes', t('forceDuration')),
+        flag('uncautioned', 'accidentals', t('suppressCourtesy')),
+        {
+          id: 'beam',
+          group: 'beams',
+          label: t('properties.beam'),
+          active: now.beamSet,
+          clear: { type: 'beam', beam: null },
+          value: now.beam,
+          choices: BEAMS.map((beam) => ({
+            value: beam,
+            label: t(`properties.beams.${beam}`),
+            act: { type: 'beam', beam },
+          })),
+        },
+        {
+          id: 'feather',
+          group: 'beams',
+          label: t('properties.feathered'),
+          active: now.accel || now.rit,
+          clear: { type: 'flag', flag: now.rit ? 'featherRit' : 'featherAccel' },
+          value: now.accel ? 'featherAccel' : now.rit ? 'featherRit' : null,
+          choices: (['featherAccel', 'featherRit'] as const).map((feather) => ({
+            value: feather,
+            label: t(`properties.${feather}`),
+            act: { type: 'flag', flag: feather },
+          })),
+        },
+        flag('laissezVibrer', 'ties', t('laissezVibrer')),
+      ]
   const asked = query.trim().toLowerCase()
   const shown = rows.filter(
     (row) =>
@@ -207,6 +278,9 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
                       onCheckedChange={(on) => turn(row, on)}
                     />
                     <span className="min-w-24 flex-1 text-sm text-foreground">{row.label}</span>
+                    {row.note && row.active ? (
+                      <span className="text-sm text-muted-foreground tabular-nums">{row.note}</span>
+                    ) : null}
                     {row.choices ? (
                       <Segmented
                         compact
@@ -215,7 +289,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
                         options={row.choices.map(({ value, label }) => ({ value, label }))}
                         onChange={(value) => {
                           const choice = row.choices?.find((each) => each.value === value)
-                          if (choice) actions.dispatch(choice.act)
+                          if (choice && value !== row.value) actions.dispatch(choice.act)
                         }}
                       />
                     ) : null}
