@@ -9,6 +9,9 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Chords typed in their own box (owner, 2026-12-10: "i want to type direclty in the chord box and not in a separate
+  box"):** the printed chord becomes its text box, in its own face and size, growing as it is typed; suggestions and
+  the wizard in a strip under it. Never a field card laid over the chord.
 - **Chord symbols as text boxes (owner, 2026-12-10: "selected like a text box and double click to edit … drag and
   drop freely … like in powerpoint"):** a click frames the chord, a double click types it in place, a drag moves it
   freely with PowerPoint's guides (row line, beat centre, even gaps) and a tip naming the place. Never again a click

@@ -462,7 +462,11 @@ def TEXTBOXES(geo):
             f'<path d="M0 {c[3] + 1:.1f}H{W:.0f}" {dash}></path><path d="M{nx:.1f} {c[3] - 18:.1f}V{c[3] + 40:.1f}" {dash}></path>'
             + frame(x, c, SHEET) + text(x, c))
     tip = (f'<span aria-hidden="true" style="position: absolute; left: {(x - 2.5) / W * 100:.3f}%; top: {(c[3] - 13) / H * 100:.3f}%; transform: translateY(calc(-100% - 6px)); padding: 2px 6px; border-radius: 6px; background: {INK}; color: #FBF8F3; font: 600 11px/1.3 Instrument Sans, system-ui; white-space: nowrap; pointer-events: none">Bar {c[0]}, beat 3</span>')
-    return (f'<sc-if value="{{{{chordBoxOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(frame(chosen[2], chosen))}</sc-if>'
+    typed = (f'<sc-if value="{{{{chordTypeOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(frame(chosen[2], (chosen[0], chosen[1] + 'maj7', chosen[2], chosen[3]), SHEET) + text(chosen[2], (chosen[0], chosen[1] + 'maj7', chosen[2], chosen[3])) + f'<path d="M{chosen[2] + wid((0, chosen[1] + "maj7")) - 2:.1f} {chosen[3] - 12:.1f}V{chosen[3] + 2:.1f}" stroke="{INK}" stroke-width="1" vector-effect="non-scaling-stroke"></path>')}'
+             f'<div aria-label="Suggested chords" style="position: absolute; left: calc({chosen[2] / W * 100:.3f}% - 9px); top: calc({(chosen[3] + 4) / H * 100:.3f}% + 4px); display: flex; gap: 4px; padding: 6px; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px rgba(51,41,33,.06), 0 8px 24px -8px rgba(51,41,33,.28)">'
+             + ''.join(f'<button type="button" style="height: 36px; min-width: 36px; padding: 0 8px; border: 0; border-radius: 10px; background: {FILL}; font: 600 15px/1 {SERIF}; color: {INK}">{c}</button>' for c in ('Cmaj7', 'C', 'C7', 'Cm7'))
+             + '</div></sc-if>')
+    return (typed + f'<sc-if value="{{{{chordBoxOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(frame(chosen[2], chosen))}</sc-if>'
             f'<sc-if value="{{{{chordDragOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(drag)}{tip}</sc-if>')
 def A4PAGE(credit='', sel=(3, 0), piano=True, pick=None, head=False):
     cw = PG_W - 2 * PG_M

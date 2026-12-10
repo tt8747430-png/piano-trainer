@@ -187,8 +187,20 @@ export function LineOverlay({
   const printed = chordNames ? rowChords(layout, music.chords, labels) : []
   const caretStaff = staffOfLayer(layout.staves, layer)
   const placeOf = (open: SheetField, at: Tick): FieldBox | null => {
-    if (open.kind === 'chord')
-      return layer === 'chords' && chordNames ? chordFieldBox(layout, printed, at, row) : null
+    if (open.kind === 'chord') {
+      if (layer !== 'chords' || !chordNames) return null
+      const there = printed.find((chord) => chord.startTick === at)
+      const half = spaceOf(layout) / 2
+      const own = lineShifts[chordKey(line.start + at)]
+      const size = there?.size ?? printed[0]?.size ?? row / 2
+      const box = chordFieldBox(layout, printed, at, row)
+      return {
+        left: box.left + (own?.x ?? 0) * half,
+        top: -2 - size + ((lineShifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half,
+        width: box.width,
+        height: size,
+      }
+    }
     if (!caretStaff) return null
     return open.kind === 'lyrics'
       ? lyricsFieldBox(layout, caretStaff.staff, at, open.verse)

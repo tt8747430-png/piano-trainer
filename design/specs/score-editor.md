@@ -1232,6 +1232,17 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Chords typed in their own box (built 2026-12-10)
+
+Owner, 2026-12-10: "i dont like this addint chords palete, refactor it. i want to type direclty in the chord box and
+not in a separate box". A double click (or Enter on the chosen chord) turns the printed chord into its own text box:
+the same frame as when chosen, on the page's paper, in the chord's face, weight and size on screen, at its place
+(its own offset and the row's included), growing with the text. No card round it. The suggested chords and the chord
+wizard stand in a quiet strip under the box, one menu's paper and shadow. Enter keeps the chord and goes to the next
+place, as before. On a phone the docked field over the keyboard stays, so the typed text is never under the keys.
+Why the old one failed: a field in a card a little bigger than the chord, with its own grey border, sat over it, so
+the learner typed into a second box beside the one on the page.
+
 #### Chord symbols as text boxes (built 2026-12-10)
 
 Owner, 2026-12-10: "these chords why so strange selection styles also i dont like this blue bar and when i click on

@@ -20,6 +20,15 @@ const ON = {
   sideOffset: ({ anchor }: { anchor: { height: number } }) => -anchor.height,
 } as const
 
+const IN_PLACE_PAD = 3
+
+const IN_PLACE = {
+  side: 'bottom',
+  align: 'start',
+  alignOffset: -IN_PLACE_PAD,
+  sideOffset: ({ anchor }: { anchor: { height: number } }) => -anchor.height - IN_PLACE_PAD,
+} as const
+
 const OVER = { side: 'top', align: 'center', sideOffset: 6 } as const
 
 const UNDER = { side: 'bottom', align: 'center', sideOffset: 6 } as const
@@ -131,6 +140,9 @@ export function SheetField({
     event.preventDefault()
   }
   const errorId = `${id}-error`
+  const inPlace = kind === 'chord' && !docked && anchor !== null
+  const font = inPlace ? anchor.getBoundingClientRect().height : 0
+  const extra = beside !== undefined || children !== undefined
   return (
     <Popover
       open
@@ -140,7 +152,7 @@ export function SheetField({
     >
       <PopoverContent
         anchor={anchor}
-        {...(docked ? DOCKED : under ? UNDER : PLACES[kind])}
+        {...(docked ? DOCKED : under ? UNDER : inPlace ? IN_PLACE : PLACES[kind])}
         aria-label={label}
         initialFocus={input}
         finalFocus={false}
@@ -150,9 +162,10 @@ export function SheetField({
           docked
             ? 'w-[calc(100vw-0.75rem)] max-w-none rounded-control p-2'
             : 'w-auto max-w-[min(24rem,calc(100vw-1rem))]',
+          inPlace && 'items-start gap-2 bg-transparent p-0 shadow-none ring-0 [box-shadow:none]',
         )}
       >
-        <div className="flex items-center gap-1">
+        <div className={cn('flex items-center gap-1', inPlace && 'contents')}>
           <Input
             ref={opened}
             aria-label={label}
@@ -175,16 +188,30 @@ export function SheetField({
                 !docked &&
                 'rounded-[2px] border-0 bg-background shadow-none ring-[1.5px] ring-ring outline-none focus-visible:ring-[1.5px] focus-visible:ring-ring',
               FACES[kind],
+              inPlace &&
+                'h-auto w-auto flex-none p-[3px] leading-none font-bold md:text-[length:inherit]',
             )}
+            style={
+              inPlace
+                ? { fontSize: font, width: `calc(${Math.max(2, text.length + 1)}ch + 6px)` }
+                : undefined
+            }
           />
-          {beside}
+          {inPlace ? null : beside}
         </div>
         {error === undefined ? null : (
           <span id={errorId} className="sr-only">
             {error}
           </span>
         )}
-        {children}
+        {inPlace && extra ? (
+          <div className="flex items-start gap-1 rounded-menu bg-background p-1.5 layer-shadow">
+            {beside}
+            {children}
+          </div>
+        ) : (
+          children
+        )}
       </PopoverContent>
     </Popover>
   )
