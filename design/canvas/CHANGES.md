@@ -8,13 +8,13 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · e19e6c8a3 · AUTOBEAM · Pitch gains Auto beam before Join beams, as MuseScore's beam palette · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 97a3ae392 · NASH · Text gains Nashville number after Roman numeral, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 00a76ac3f · NOBRK · Bars gains Remove system breaks after System break, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · dad5ea802 · NOCAUT · Pitch gains Suppress courtesy accidental after Remove accidentals, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · c6da56967 · NOACC · Pitch gains Remove accidentals after Courtesy accidental, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
+- 2026-12-10 · e19e6c8a3 · AUTOBEAM · Pitch gains Auto beam before Join beams, as MuseScore's beam palette · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
+- 2026-12-10 · 97a3ae392 · NASH · Text gains Nashville number after Roman numeral, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
+- 2026-12-10 · 00a76ac3f · NOBRK · Bars gains Remove system breaks after System break, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
+- 2026-12-10 · dad5ea802 · NOCAUT · Pitch gains Suppress courtesy accidental after Remove accidentals, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
+- 2026-12-10 · c6da56967 · NOACC · Pitch gains Remove accidentals after Courtesy accidental, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
 - 2026-12-10 · 445a36971 · RMTIME · The note's right-click menu gains Remove selected range (⌘⌦) before Delete, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1103
 - 2026-12-10 · 5d8a19dcb · PALLEVEL · The palette's sections drawn with every key the app has: Tuplets, Acciaccatura, the pitch steps, arpeggios, Lower mordent, Inverted turn, the sf family, three pedal marks, tempo changes, endings 2–4, the jumps, barlines in Barlines and repeats, 28 technique words · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1103
 - 2026-12-10 · 86a4941a6 · CAESURAS · Articulations gain Portato after Tenuto, and Breath mark, Caesura, Thick, Short, Curved and Single-stroke caesura after Fall, as the app and Dorico's Holds and Pauses · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1103
