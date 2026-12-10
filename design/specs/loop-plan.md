@@ -180,6 +180,12 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Swap staves (Dorico).
 - [x] Reset positions over the chosen bars (MuseScore Ctrl+R).
 - [x] Five-stroke tremolos (Sibelius); the four-stroke two-note tremolo read back.
+- [x] Sibelius's Record into multiple voices: already so (the engraver separates overlapping notes into voices);
+      Dorico's Remove Rests: already so (a second voice's rests are hidden).
+- [ ] Feathered beams accel. and rit. (Sibelius's keypad 0 and ., Dorico's, MuseScore's): Verovio 6.4.1 ignores
+      `beam@form` (tested 2026-12-10, three groups drawn alike), so the app draws the fanned beams over Verovio's
+      page as it draws the plain lines (`draw.ts`).
+- [ ] Stemlets on rests under a beam (Sibelius's keypad, Dorico's): Verovio draws none (tested), drawn by the app.
 - [x] Ossia (MuseScore's Add › Ossia, Dorico's Create Ossia Staff Above, Sibelius's Ossia Staff): a small staff
       over the chosen bars of a staff with an alternative passage, printed and never played. Verovio 6.4.1 engraves
       MEI `<ossia>` (tested 2026-12-10). Steps, one commit each:
