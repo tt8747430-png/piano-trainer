@@ -299,6 +299,26 @@ export function useScoreEditor(
     [handle, pass, written],
   )
 
+  const perform = (shortcut: EditorShortcut): boolean => {
+    if (shortcut.type === 'goTo') {
+      setGoingTo(true)
+      return true
+    }
+    if (shortcut.type === 'scrub') {
+      if (!hearing.current.playing) scrub(shortcut.direction)
+      return true
+    }
+    if (shortcut.type === 'field') {
+      openField(fieldOf(shortcut.field))
+      return true
+    }
+    if (shortcut.type === 'deselect') {
+      const { selection, chordNote, grace } = store.getState()
+      if (selection === null && chordNote === null && !grace) return false
+    }
+    dispatch(shortcut)
+    return true
+  }
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing || away) return
     if (recording) {
@@ -329,26 +349,6 @@ export function useScoreEditor(
     const shortcut = shortcutOf(event, store.getState().layer)
     if (shortcut && perform(shortcut)) event.preventDefault()
   })
-  const perform = (shortcut: EditorShortcut): boolean => {
-    if (shortcut.type === 'goTo') {
-      setGoingTo(true)
-      return true
-    }
-    if (shortcut.type === 'scrub') {
-      if (!hearing.current.playing) scrub(shortcut.direction)
-      return true
-    }
-    if (shortcut.type === 'field') {
-      openField(fieldOf(shortcut.field))
-      return true
-    }
-    if (shortcut.type === 'deselect') {
-      const { selection, chordNote, grace } = store.getState()
-      if (selection === null && chordNote === null && !grace) return false
-    }
-    dispatch(shortcut)
-    return true
-  }
   const runTool = (tool: Tool) => {
     perform(TOOL_SHORTCUTS[tool].does)
   }
