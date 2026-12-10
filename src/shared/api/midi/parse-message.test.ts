@@ -46,10 +46,16 @@ describe('parseMidiMessage', () => {
     },
   )
 
-  it.each([[[0xb0, 1, 127]], [[0x90, 60]], [[]], [[0x90, 200, 100]], [[0xe0, 0, 64]]])(
-    'ignores %j',
-    (data) => {
-      expect(parseMidiMessage(data, 0)).toBeNull()
-    },
-  )
+  it('reads any other controller as a control, for MIDI Learn', () => {
+    expect(parseMidiMessage([0xb0, 1, 127], 4)).toEqual({
+      kind: 'control',
+      controller: 1,
+      value: 127,
+      time: 4,
+    })
+  })
+
+  it.each([[[0x90, 60]], [[]], [[0x90, 200, 100]], [[0xe0, 0, 64]]])('ignores %j', (data) => {
+    expect(parseMidiMessage(data, 0)).toBeNull()
+  })
 })
