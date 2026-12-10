@@ -193,7 +193,7 @@ for _m in _re.finditer(r"entry\(\s*'(\w+)',\s*'([\w-]+)',\s*\{([^}]*)\},\s*'((?:
     _st, _id, _lines, _en = _m.groups()
     _mj = _re.search(r"major: '([^']*)'", _lines); _mn = _re.search(r"minor: '([^']*)'", _lines)
     _line = (_mj or _mn).group(1)
-    _PROGS.append((_st, _en.replace("\\'", "'"), ' – '.join(_line.split()), 'Major' if _mj else 'Minor', bool(_mj), bool(_mn)))
+    _PROGS.append((_st, _en, ' – '.join(_line.split()), 'Major' if _mj else 'Minor', bool(_mj), bool(_mn)))
 _RECENT = ('Axis of Awesome', 'Jazz cadence')
 def _prow(st, t, line, key, recent=False):
     return Rw(t, line, key, '', _STYLES[st][1], 'Progression.dc.html', ('Recently used',) if recent else (), ('Major key' if key == 'Major' else 'Minor key',))

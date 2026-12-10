@@ -957,8 +957,6 @@ for f in ('Chords', 'ChordsLaptop'):
     h = h.replace('</style>', '</style>' + MOTION, 1)
     h = h.replace('<main class="nos" style="', '<main class="nos" style="zoom: {{textZoom}}; ')
     h = h.replace('aria-label="Back to Practice"', 'aria-label="Back to Practice" data-tip-start')
-    for lab, tip, up in (('Back to Practice', 'Back to Practice', False),):
-        h = re.sub(r'aria-label="%s"(?![^>]*data-tip=)' % re.escape(lab), lambda m: 'aria-label="%s" data-tip="%s"%s' % (lab, tip, ' data-tip-up' if up else ''), h)
     h = re.sub(r'(<(?:section|div) role="dialog"[^>]*?style=")', r'\1zoom: {{textZoom}}; ', h)
     open(OUT + f + '.dc.html', 'w').write(h)
 _h = open(OUT + 'ChordsLaptop.dc.html').read()

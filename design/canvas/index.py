@@ -32,7 +32,7 @@ for pid, pname, rows in PAGES:
     y = 0
     for name, items, w, h in bands:
         if not items: continue
-        notes['%s-%s' % (pid, name.lower().replace(', ', '-'))] = {'x': 0, 'y': y, 'text': name, 'kind': 'title1', 'maxW': len(items) * (w + GAP) - GAP, 'page': pid}
+        notes['%s-%s' % (pid, '-'.join(name.lower().split(', ')))] = {'x': 0, 'y': y, 'text': name, 'kind': 'title1', 'maxW': len(items) * (w + GAP) - GAP, 'page': pid}
         for i, (stem, t) in enumerate(items):
             boards[stem + '.dc.html'] = {'x': i * (w + GAP), 'y': y + TITLE, 'w': w, 'h': h, 'title': t, 'is_interactive': True, 'page': pid}
             order.append(stem + '.dc.html')
@@ -78,8 +78,6 @@ for b in boards:
                             ' @keyframes bar-title { to { opacity: 0; transform: translateY(-6px) } }</style>')
         if 'header data-float' in h1:
             h1 = re.sub(r'<style data-floatcss>.*?</style>', lambda m: FL, h1, count=1, flags=re.S) if 'data-floatcss' in h1 else h1.replace('</head>', FL + '</head>', 1)
-        else:
-            h1 = re.sub(r'<style data-floatcss>.*?</style>', '', h1, flags=re.S)
         if 'data-sheetcss' not in h1:
             h1 = h1.replace('</head>', '<style data-sheetcss>[role=dialog], [role=dialog] .nos { overscroll-behavior: contain }'
                             ' button, a, [role=switch], [role=radio], [role=slider] { touch-action: manipulation }</style></head>', 1)

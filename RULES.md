@@ -109,7 +109,8 @@ why. Changed in the same commit as its source.
 - Keep Now current: `node scripts/now.mjs --reached "done; next" [--item …] [--area …]`.
 - A spec grown long: `python3 scripts/split-spec.py design/specs/<area>.md` (index, `<area>/rulings.md`,
   `<area>/history.md`; reports any line lost).
-- The canvas rebuilt and checked: `design/canvas/rebuild.sh` (build, index, regress; prints "no board reverted").
+- The canvas rebuilt and checked: `design/canvas/rebuild.sh` (about 6 s; build, kit names never shadowed, index,
+  no board reverted, every `.replace` patch still matching; stops on the first problem). Never the steps by hand.
 - Typecheck: `npx tsc --noEmit -p .`, incremental (about 5 s after the first run).
 
 ## Checking

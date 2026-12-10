@@ -4,7 +4,7 @@ R = os.path.join(sys.argv[1], 'rc'); shutil.rmtree(R, ignore_errors=True); os.ma
 for f in os.listdir(C):
     s, d = os.path.join(C, f), os.path.join(R, f)
     if f.endswith('.py'): shutil.copy(s, d)
-    elif f in ('practice', 'checks'): shutil.copytree(s, d)
+    elif f in ('practice', 'checks', 'player'): shutil.copytree(s, d)
     else: os.symlink(s, d)
 LOG = os.path.join(R, 'rchk.txt')
 HDR = ("import builtins, atexit\nif not hasattr(builtins, '_RCHK'):\n def _RCHK(o, loc, a, b, *r):\n"
@@ -13,7 +13,7 @@ HDR = ("import builtins, atexit\nif not hasattr(builtins, '_RCHK'):\n def _RCHK(
        " import re as _re\n def _RSUB(loc, *a, **k):\n  o, n = _re.subn(*a, **k)\n  (builtins._HIT if n else builtins._MISS).add(loc)\n  return o\n"
        " builtins._RSUB = _RSUB\n"
        f" atexit.register(lambda: open({LOG!r}, 'a').write(repr((sorted(builtins._MISS), sorted(builtins._HIT))) + '\\n'))\n")
-for f in glob.glob(R + '/*.py'):
+for f in glob.glob(R + '/*.py') + glob.glob(R + '/player/*.py'):
     name = os.path.basename(f)
     tree = ast.parse(open(f).read().replace(C, R))
     class T(ast.NodeTransformer):

@@ -69,3 +69,9 @@ check in place of a scratch script per item.
 `RT=<scratchpad>/live/artifact-type/dc-runtime.js OUT=<dir> node design/canvas/checks/states.mjs EditorLaptop "The panel
 maximised" …` shoots the board at rest, then each named state, at half scale as JPEG (`DSF=1` for full). `run.mjs`
 takes `{ "state": "<name>" }` as a step, and `JPG=1` with `{ "shot": { "clip": {x, y, width, height} } }` for a crop.
+
+## One command
+
+`design/canvas/rebuild.sh` runs the build (`build.py`'s `PARTS`, in order), `checks/shadow.py` (no generator
+reassigns a kit name), `index.py`, `checks/regress.py` (no board reverted) and `checks/dead_replaces.py` (every
+`.replace` and `re.sub` patch matches something, `player/versions.py` included), and stops on the first problem.

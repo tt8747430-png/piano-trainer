@@ -1,43 +1,48 @@
-import json, re, subprocess, sys
-subprocess.run([sys.executable, '/home/user/piano-trainer/design/canvas/player/versions.py'], check=True)
-exec(open('/home/user/piano-trainer/design/canvas/kit.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/lib.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/songs.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/editor.py').read())
-import os
-if os.path.exists('/home/user/piano-trainer/design/canvas/practice_pages.py'):
-    exec(open('/home/user/piano-trainer/design/canvas/practice_pages.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/chords.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/places.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/admin.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/edit.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/course.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/settings.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/profile.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/account.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/global_parts.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/songs_more.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/practice_more.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/editor_draft.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/results.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/yours.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/chordplayer.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/recordings.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/scales.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/intervals.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/progression.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/pattern.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/metronome.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/tuner.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/chord_finder.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/circle.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/exercise.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/flat_songs.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/badge_bars.py').read())
-exec(open("/home/user/piano-trainer/design/canvas/player_views.py").read())
-exec(open('/home/user/piano-trainer/design/canvas/laptop_links.py').read())
-exec(open("/home/user/piano-trainer/design/canvas/tips.py").read())
-exec(open('/home/user/piano-trainer/design/canvas/scrim.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/motion.py').read())
-import subprocess as _sp; _sh = _sp.run(['python3', '/home/user/piano-trainer/design/canvas/checks/shadow.py'], capture_output=True, text=True)
-print(_sh.stdout.strip() or 'no kit name shadowed')
+import json, os, re, subprocess, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PARTS = [
+    'kit.py',
+    'lib.py',
+    'songs.py',
+    'editor.py',
+    'practice_pages.py',
+    'chords.py',
+    'places.py',
+    'admin.py',
+    'edit.py',
+    'course.py',
+    'settings.py',
+    'profile.py',
+    'account.py',
+    'global_parts.py',
+    'songs_more.py',
+    'practice_more.py',
+    'editor_draft.py',
+    'results.py',
+    'yours.py',
+    'chordplayer.py',
+    'recordings.py',
+    'scales.py',
+    'intervals.py',
+    'progression.py',
+    'pattern.py',
+    'metronome.py',
+    'tuner.py',
+    'chord_finder.py',
+    'circle.py',
+    'exercise.py',
+    'flat_songs.py',
+    'badge_bars.py',
+    'player_views.py',
+    'laptop_links.py',
+    'tips.py',
+    'scrim.py',
+    'motion.py',
+]
+
+subprocess.run([sys.executable, os.path.join(HERE, 'player', 'versions.py')], check=True)
+for part in PARTS:
+    exec(open(os.path.join(HERE, part)).read())
+shadowed = subprocess.run([sys.executable, os.path.join(HERE, 'checks', 'shadow.py')], capture_output=True, text=True)
+print(shadowed.stdout.strip() or 'no kit name shadowed')
