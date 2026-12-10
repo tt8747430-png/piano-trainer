@@ -37,7 +37,7 @@ describe('tempoWarp', () => {
 
   it('presses on from an accel., each beat shorter', () => {
     const warp = tempoWarp([at(0, 'accel')])
-    expect(warp(6 * beat) - warp(4 * beat)).toBeCloseTo((2 * beat) / 1.25)
+    expect(warp(6 * beat) - warp(4 * beat)).toBeCloseTo((2 * beat) / 1.33)
   })
 
   it('leaves a count-in before the music at the written tempo', () => {

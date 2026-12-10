@@ -38,13 +38,13 @@ describe('markedSounds', () => {
     expect(markedSounds(sound, undefined, at60)).toEqual([sound])
   })
 
-  it('shortens staccato and staccatissimo, holds a tenuto its full length', () => {
+  it('shortens staccato and staccatissimo, holds a tenuto its full length, leaves a fermata to the tempo', () => {
     const length = (marks: NoteMarks) =>
       markedSounds(sound, marks, { ...at60, full: 0.52 })[0]?.duration
     expect(length({ articulations: ['staccato'] })).toBe(0.25)
     expect(length({ articulations: ['staccatissimo'] })).toBe(0.125)
     expect(length({ articulations: ['tenuto'] })).toBe(0.52)
-    expect(length({ articulations: ['fermata'] })).toBe(0.75)
+    expect(length({ articulations: ['fermata'] })).toBe(0.5)
   })
 
   it('strikes an accent and a marcato louder, a marcato shorter too', () => {
