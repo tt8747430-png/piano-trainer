@@ -197,7 +197,8 @@ export function LineOverlay({
     const placed = line.bars.find(
       (each) => tick >= each.start && tick < each.start + each.bar.ticks,
     )
-    return barNumber(placed?.index ?? line.bars[0]?.index ?? 0, line.pickup)
+    const index = placed?.index ?? line.bars[0]?.index ?? 0
+    return line.numbers[index] ?? barNumber(index, line.pickup)
   }
   const chordItems = printed.map((chord, at) => {
     const reach = Math.max(CHORD_REACH * chord.size, least)
@@ -718,6 +719,7 @@ export function LineOverlay({
       <PrintedSigns
         layout={layout}
         bars={line.bars.map((placed) => placed.index)}
+        numbers={line.numbers}
         pickup={line.pickup}
         keyless={keySignature(music.bars[0]?.key ?? music.key) === 0}
         edit={edit}
@@ -729,7 +731,7 @@ export function LineOverlay({
         const bar = line.bars[sign.measure]?.index ?? 0
         const name = t('printed.markAt', {
           mark: t(`printed.barMark.${sign.kind}`),
-          bar: barNumber(bar, line.pickup),
+          bar: line.numbers[bar] ?? barNumber(bar, line.pickup),
         })
         return (
           <Fragment key={`${sign.measure} ${sign.kind}`}>
@@ -785,7 +787,7 @@ export function LineOverlay({
         return ends.map((end) => {
           const name = t('printed.markAt', {
             mark: t(`barline.${end.kind}`),
-            bar: barNumber(placed.index, line.pickup),
+            bar: line.numbers[placed.index] ?? barNumber(placed.index, line.pickup),
           })
           return (
             <Fragment key={`${placed.index} ${end.kind}`}>

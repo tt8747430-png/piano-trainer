@@ -142,4 +142,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Shots finding: the Player's title button's focus ring cut 3px by the window's top on laptops and 1024.
 - [x] Shots finding: ties are 16–22×12 targets on a touch tablet (1024×768); every printed target reaches 44 (marks grown; ties and slurs stay curve-tight, ruled in the spec).
 - [x] Shots finding: "Clef, key and time" and "Piano staves" reported SMALL at 44 (rounding under 44).
-- [ ] Movements: a mark's spoken bar ("Tie, bar 7") and other said bar numbers count from the movement.
+- [x] Movements: a mark's spoken bar ("Tie, bar 7") and other said bar numbers count from the movement.

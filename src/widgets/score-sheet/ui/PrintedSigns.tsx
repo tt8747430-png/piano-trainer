@@ -15,6 +15,7 @@ export function PrintedSigns({
   layout,
   bars,
   pickup,
+  numbers,
   keyless,
   edit,
   onClefMove,
@@ -23,6 +24,7 @@ export function PrintedSigns({
   layout: ScoreLayout
   bars: readonly number[]
   pickup: boolean
+  numbers: readonly number[]
   keyless: boolean
   edit: EditPrinted
 }) {
@@ -30,7 +32,8 @@ export function PrintedSigns({
   const layerName = useSheetLayerName()
   const [touch] = useState(() => !hasFinePointer())
   const name = (printed: Printed) => {
-    const bar = barNumber('bar' in printed ? printed.bar : 0, pickup)
+    const index = 'bar' in printed ? printed.bar : 0
+    const bar = numbers[index] ?? barNumber(index, pickup)
     if (printed.kind === 'clef')
       return t('printed.clefAt', { staff: layerName(staffLayer(printed.staff)), bar })
     if (printed.kind === 'signs')

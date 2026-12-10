@@ -90,7 +90,8 @@ export function MarkTargets({
   const barOf = (tick: Tick) => {
     const at = line.start + tick
     const placed = line.bars.find((each) => at >= each.start && at < each.start + each.bar.ticks)
-    return barNumber(placed?.index ?? line.bars[0]?.index ?? 0, line.pickup)
+    const index = placed?.index ?? line.bars[0]?.index ?? 0
+    return line.numbers[index] ?? barNumber(index, line.pickup)
   }
   const refOf = (mark: Marked, tick: Tick): MarkRef => ({
     layer: staffLayer(mark.staff),

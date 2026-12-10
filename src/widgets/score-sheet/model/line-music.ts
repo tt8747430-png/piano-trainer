@@ -19,6 +19,7 @@ import {
   clefsInForce,
   HOME_CLEF,
   barMarksOf,
+  movementBarNumber,
   parseKey,
   beatsPerBar,
   chordSymbol,
@@ -50,9 +51,10 @@ export interface SheetLineBars {
   readonly start: number
   readonly labels: readonly BarLabel[]
   readonly pickup: boolean
+  readonly numbers: readonly number[]
 }
 
-type UnlabelledLine = Omit<SheetLineBars, 'labels' | 'pickup'>
+type UnlabelledLine = Omit<SheetLineBars, 'labels' | 'pickup' | 'numbers'>
 
 function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars[] {
   const bars: LabelledBar[] = barsOf(draft).map((placed) => ({
@@ -61,9 +63,15 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
     ...(placed.bar.movement ? { movement: true } : {}),
   }))
   const pickup = draftPickup(draft)
+  const numbers = bars.map((_, index) => movementBarNumber(bars, index, pickup))
   return lines.map((line) => {
     const first = line.bars[0]?.index ?? 0
-    return { ...line, labels: barLabels(bars, first, first + line.bars.length, pickup), pickup }
+    return {
+      ...line,
+      labels: barLabels(bars, first, first + line.bars.length, pickup),
+      pickup,
+      numbers,
+    }
   })
 }
 
