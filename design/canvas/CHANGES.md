@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · CHORDBUILD · Build a chord as Flat's Chord panel: Root, Quality and Bass tabs, quiet grids, Add (State: Build a chord) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 9c805df61 · CHORDBUILD · Build a chord as Flat's Chord panel: Root, Quality and Bass tabs, quiet grids, Add (State: Build a chord) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · 4092beb5b · CHORDLIST · The typed chord's suggestions as an autocomplete list with each chord's notes and Build a chord… at its foot · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
