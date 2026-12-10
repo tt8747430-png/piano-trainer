@@ -5,6 +5,7 @@ export interface LabelledBar {
   readonly tempo?: number | undefined
   readonly movement?: true
   readonly uncounted?: true
+  readonly numberFrom?: number
 }
 
 export interface BarLabel {
@@ -23,7 +24,7 @@ export function barLabels(
     const at = from + index
     const starts = at === 0 || bars[at - 1]?.section !== bar.section
     return {
-      ...(index === 0 && at > 0 && !bar.movement && !bar.uncounted
+      ...((index === 0 && at > 0 && !bar.movement && !bar.uncounted) || bar.numberFrom !== undefined
         ? { number: printedBarNumber(bars, at, pickup) }
         : {}),
       ...(starts ? { section: bar.section } : {}),

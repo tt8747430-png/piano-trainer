@@ -62,6 +62,7 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
     ...(placed.index === 0 ? { tempo: draft.tempo } : {}),
     ...(placed.bar.movement ? { movement: true } : {}),
     ...(placed.bar.uncounted ? { uncounted: true } : {}),
+    ...(placed.bar.numberFrom ? { numberFrom: placed.bar.numberFrom } : {}),
   }))
   const pickup = draftPickup(draft)
   const numbers = bars.map((_, index) => printedBarNumber(bars, index, pickup))

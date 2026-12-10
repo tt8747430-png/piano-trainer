@@ -2,6 +2,8 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDown } from 'lucide-react'
 import {
   barLength,
+  barNumber,
+  numberChanged,
   canFillSlashes,
   canRealizeChords,
   chosenBars,
@@ -16,6 +18,7 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
 import type { Tool } from '../model/shortcuts'
 import { PaletteKey } from './palette-keys'
+import { BAR_NUMBERS } from '@/shared/lib/music'
 import { Stepper } from '@/shared/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 
@@ -154,6 +157,7 @@ export function BarKeys() {
           <path d="M3 6 V18 M21 6 V18 M9 9 h3 v7 M9 16 h6 M6 19 L18 5" />
         </svg>
       </PaletteKey>
+      <BarNumberKey />
       {barKey('newSection')}
       {REPEAT_BAR_CHOICES.map((choice) => (
         <PaletteKey
@@ -239,6 +243,44 @@ function BarLengthKey() {
             max={MOST_UNITS}
             onChange={(next) => actions.dispatch({ type: 'barLength', units: next })}
             format={(next) => `${next}/${unit}`}
+            decrease={`${label} −`}
+            increase={`${label} +`}
+          />
+        </div>
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+function BarNumberKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const number = useEditorState((state) => barNumber(state.draft, chosenBars(state).from))
+  const changed = useEditorState((state) => numberChanged(state.draft, chosenBars(state).from))
+  const label = t('bars.number')
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <PaletteKey label={label} pressed={changed}>
+            <span aria-hidden className="flex items-center gap-0.5">
+              <span className="font-display text-[0.9375rem] leading-none font-semibold tabular-nums">
+                {number}
+              </span>
+              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
+            </span>
+          </PaletteKey>
+        }
+      />
+      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <span className="min-w-0">{label}</span>
+          <Stepper
+            label={label}
+            value={number}
+            min={BAR_NUMBERS.from}
+            max={BAR_NUMBERS.to}
+            onChange={(next) => actions.dispatch({ type: 'barNumber', number: next })}
             decrease={`${label} −`}
             increase={`${label} +`}
           />

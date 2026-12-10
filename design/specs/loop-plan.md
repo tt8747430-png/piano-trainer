@@ -172,4 +172,5 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Remove system breaks (MuseScore's Tools › Add/remove system breaks).
 - [x] Nashville number (MuseScore's Add › Text).
 - [x] Auto beam (MuseScore's beam palette, Format › Reset beams).
+- [x] Bar number change (Sibelius, Dorico, MuseScore's Add to measure number).
 - Parked: MuseScore's per-bar Stretch ({ }): Verovio ignores a measure's width (tested 2026-12-10, identical note positions).

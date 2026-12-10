@@ -56,6 +56,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
     ...(bar.pageBreak ? ['Page'] : []),
     ...(bar.movement ? ['Mvt'] : []),
     ...(bar.uncounted ? ['Uncounted'] : []),
+    ...(bar.numberFrom ? [`No${bar.numberFrom}`] : []),
     ...(bar.rehearsalMark ? ['Reh'] : []),
     ...(bar.segno ? ['Segno'] : []),
     ...(bar.coda ? ['Coda'] : []),

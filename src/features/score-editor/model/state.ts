@@ -272,6 +272,7 @@ export type EditorAction =
   | { readonly type: 'exchangeVoices' }
   | { readonly type: 'removeTime' }
   | { readonly type: 'barLength'; readonly units: number }
+  | { readonly type: 'barNumber'; readonly number: number }
   | { readonly type: 'rhythmSlash' }
   | { readonly type: 'textBox' }
   | { readonly type: 'implode' }

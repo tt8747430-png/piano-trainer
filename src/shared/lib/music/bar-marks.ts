@@ -21,6 +21,7 @@ export interface BarMarks {
   readonly pageBreak?: true
   readonly movement?: true
   readonly uncounted?: true
+  readonly numberFrom?: number
   readonly barRepeat?: BarRepeat
   readonly multiRest?: number
 }
@@ -42,6 +43,7 @@ export const BAR_REPEATS = [1, 2, 4] as const
 export type BarRepeat = (typeof BAR_REPEATS)[number]
 
 export const MULTI_REST = { from: 2, to: 99 } as const
+export const BAR_NUMBERS = { from: 1, to: 999 } as const
 
 const MARK_KEYS = [
   'repeatStart',
@@ -57,6 +59,7 @@ const MARK_KEYS = [
   'pageBreak',
   'movement',
   'uncounted',
+  'numberFrom',
   'barRepeat',
   'multiRest',
 ] as const satisfies readonly (keyof BarMarks)[]
@@ -85,6 +88,7 @@ export function withoutBarMarks<B extends BarMarks>(bar: B): Omit<B, keyof BarMa
     pageBreak: _pageBreak,
     movement: _movement,
     uncounted: _uncounted,
+    numberFrom: _numberFrom,
     barRepeat: _barRepeat,
     multiRest: _multiRest,
     ...plain
@@ -168,11 +172,18 @@ export function printedBarNumber(
   pickup: boolean,
 ): number {
   let from = 0
-  for (let at = index; at > 0; at -= 1)
-    if (bars[at]?.movement) {
+  for (let at = index; at >= 0; at -= 1) {
+    const changed = bars[at]?.numberFrom
+    if (changed !== undefined) {
+      let number = changed
+      for (let next = at + 1; next <= index; next += 1) if (!bars[next]?.uncounted) number += 1
+      return number
+    }
+    if (at > 0 && bars[at]?.movement) {
       from = at
       break
     }
+  }
   let number = 0
   for (let at = from; at <= index; at += 1)
     if (!bars[at]?.uncounted && !(pickup && at === 0 && from === 0)) number += 1

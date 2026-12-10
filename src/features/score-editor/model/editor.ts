@@ -5,7 +5,7 @@ import {
   withEndText,
   withHeaderLine,
 } from '@/entities/piece'
-import { markBars, stretchedEnding } from './bar-marks'
+import { markBars, numberBar, stretchedEnding } from './bar-marks'
 import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { scaleNotes } from './scale'
@@ -856,6 +856,10 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           })
     case 'barLength':
       return commit(state, setBarLengths(draft, chosenBars(state), action.units), {
+        selection: state.selection,
+      })
+    case 'barNumber':
+      return commit(state, numberBar(draft, chosenBars(state).from, action.number), {
         selection: state.selection,
       })
     case 'slashes':

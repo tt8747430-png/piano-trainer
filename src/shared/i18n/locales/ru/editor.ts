@@ -738,6 +738,7 @@ export const editor: LocaleResources['editor'] = {
     unroll: 'Развернуть повторы',
     trimEnd: 'Удалить пустые такты в конце',
     length: 'Длина такта',
+    number: 'Номер такта',
     newLine: 'Разрыв системы',
     removeLines: 'Убрать разрывы систем',
     newSection: 'Новый раздел',

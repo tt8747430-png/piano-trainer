@@ -6,6 +6,7 @@ import {
   ChordSymbolError,
   isCompound,
   MULTI_REST,
+  BAR_NUMBERS,
   parseChordSymbol,
   parseKey,
   TICKS_PER_BEAT,
@@ -59,6 +60,11 @@ const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   '%': { barRepeat: 1 },
   '%%': { barRepeat: 2 },
   '%%%%': { barRepeat: 4 },
+}
+
+function numberFrom(token: string): BarMarks | undefined {
+  const number = Number(/^No(\d+)$/.exec(token)?.[1])
+  return number >= BAR_NUMBERS.from && number <= BAR_NUMBERS.to ? { numberFrom: number } : undefined
 }
 
 function multiRest(token: string): BarMarks | undefined {
@@ -182,7 +188,7 @@ export function parseChart(piece: ChartPiece): Chart {
           bars[bars.length - 1] = { ...last, ...end }
           continue
         }
-        const start = START_TOKENS[token] ?? multiRest(token)
+        const start = START_TOKENS[token] ?? multiRest(token) ?? numberFrom(token)
         if (start) {
           if (Object.keys(start).some((mark) => mark in before))
             fail(`two of a kind before one bar: "${token}"`)

@@ -732,6 +732,7 @@ export const editor = {
     unroll: 'Unroll repeats',
     trimEnd: 'Delete empty bars at end',
     length: 'Bar length',
+    number: 'Bar number',
     newLine: 'System break',
     removeLines: 'Remove system breaks',
     newSection: 'New section',

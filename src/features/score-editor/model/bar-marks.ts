@@ -1,5 +1,7 @@
 import {
+  BAR_NUMBERS,
   JUMPS,
+  printedBarNumber,
   withoutBarMarks,
   type BarMarks,
   type Barline,
@@ -7,7 +9,7 @@ import {
   type Jump,
   type BarRepeat,
 } from '@/shared/lib/music'
-import { newLine, type BarRange } from './bars'
+import { draftPickup, newLine, type BarRange } from './bars'
 import { barsOf } from './timeline'
 import { withEveryStaff, type Draft, type DraftBar, type DraftNote } from './draft'
 import { withBar } from './notes'
@@ -63,6 +65,24 @@ function withMark<K extends keyof BarMarks>(bar: DraftBar, key: K, value: BarMar
   delete marks[key]
   if (value !== undefined) marks[key] = value
   return next
+}
+
+export const barNumber = (draft: Draft, index: number): number =>
+  printedBarNumber(
+    barsOf(draft).map((placed) => placed.bar),
+    index,
+    draftPickup(draft),
+  )
+
+export const numberChanged = (draft: Draft, index: number): boolean =>
+  barsOf(draft)[index]?.bar.numberFrom !== undefined
+
+export function numberBar(draft: Draft, index: number, number: number): Draft {
+  const wanted = Math.max(BAR_NUMBERS.from, Math.min(BAR_NUMBERS.to, Math.round(number)))
+  const plain = withBar(draft, index, (bar) => withMark(bar, 'numberFrom', undefined))
+  return wanted === barNumber(plain, index)
+    ? plain
+    : withBar(plain, index, (bar) => withMark(bar, 'numberFrom', wanted))
 }
 
 const toggled = <K extends keyof BarMarks>(bar: DraftBar, key: K, value: BarMarks[K]) =>

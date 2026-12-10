@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · BARNO · Bars gains Bar number after Not counted, as Sibelius's and Dorico's bar number change · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · e19e6c8a3 · AUTOBEAM · Pitch gains Auto beam before Join beams, as MuseScore's beam palette · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104

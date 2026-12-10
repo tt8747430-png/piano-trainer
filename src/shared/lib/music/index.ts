@@ -418,6 +418,7 @@ export {
   ENDINGS,
   JUMPS,
   MULTI_REST,
+  BAR_NUMBERS,
   playOrder,
   withoutBarMarks,
   type BarMarks,
