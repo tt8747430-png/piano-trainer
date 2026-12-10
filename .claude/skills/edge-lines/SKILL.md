@@ -63,6 +63,7 @@ It judges those relations too (PROBLEM or NOTE):
 - A block centred in a row (a title beside a search) is read by its row's top.
 - A folded section's head (its button `aria-expanded="false"`) heads nothing while it is shut, and is not judged as a heading.
 - A dialog over a scrim (Settings, a New sheet) is the screen while it is open: only what is inside it is measured, never the page behind.
+- Not counted: a gap inside an engraved page (`article` "Page n"), which is the music's spacing scaled to fit, not the screen's.
 - Not counted, being no group's heading or row of words: a sheet's or dialog's title under its grabber, a glyph centred in a small tile (6°, a numbered circle), a segment's label, and the acts inside one toolbar (a dock's groups sit close by design).
 - boxes side by side whose edges cross: one starts inside its neighbour's height and ends below it (owner, 2026-11-17:
   "the method books box crosses this lines that define where a box finishes"); every card's bottom is drawn across the

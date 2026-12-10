@@ -212,7 +212,7 @@ async function analyse(page, scr, phone) {
   const parents = new Set(blocks.map((b) => b.el.parentElement))
   for (const p of parents) {
     if (!p) continue
-    if (p.closest('header, [role=dialog] > :first-child, [data-slot$=header]') || /space/.test(getComputedStyle(p).justifyContent) || [...p.children].some((k) => +getComputedStyle(k).flexGrow > 0 && !k.textContent.trim())) continue
+    if (p.closest('header, [role=dialog] > :first-child, [data-slot$=header], article[aria-label^="Page "]') || /space/.test(getComputedStyle(p).justifyContent) || [...p.children].some((k) => +getComputedStyle(k).flexGrow > 0 && !k.textContent.trim())) continue
     const kids = [...p.children].filter(vis).map((el) => ({ el, r: el.getBoundingClientRect() })).filter((k) => !(getComputedStyle(k.el).position === 'fixed' && k.r.height <= 1))
     for (let i = 1; i < kids.length; i++) {
       const a = kids[i - 1].r, c = kids[i].r
