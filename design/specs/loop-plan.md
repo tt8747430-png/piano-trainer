@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: publish DORPROP2 and DORSTATUS
-- Reached: [status] built in the app; next the publish batch
+- Item: the score-editor area, both sizes: the next gap against Dorico's research
+- Reached: v1138 published (Properties rows, status bar)
 
 ## The owner's asks, verbatim (open)
 
