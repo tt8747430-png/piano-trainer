@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1120 repeat structures; next the strip and tile icons as Dorico's (owner's ask), then Lines
+- Reached: v1121 strip icons; next each panel's tile icons against its shot, then Lines (159, 160)
 
 ## The owner's asks, verbatim (open)
 

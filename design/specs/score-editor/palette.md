@@ -152,3 +152,12 @@ for (Clef, Key signature, Time signature, Tempo, Dynamics, Ornaments, Articulati
   stroke ones go, as Dorico has none), Rhythm Slashes (Create Slash Region, in place of Fill with slashes), Bar Repeats
   (our one, two and four bars, then Create Bar Repeat Region), Numbered Bars (Create Numbered Bar Region). Playback
   (play on pass, unroll) stays ours, last. The two tie tremolos' names are ours until the manual's Tremolos page is read.
+
+- **The strip's icons as Dorico's (v1121; owner, 2026-12-10: "copy also the tab icons and other icons precisely"):**
+  from shot 145's Notations toolbox: Clefs a treble clef; Key signatures two sharps; Time signatures 3 over 4,
+  stacked; Tempo ♩=72; Dynamics the forte glyph; Ornaments the tr glyph; Repeat structures an ending bracket with 1.;
+  Bars and Barlines staff lines ending at a thin and a thick barline; Holds and pauses a fermata; Playing techniques
+  the down-bow and up-bow (V ⊓); Lines an arrow. Panels and Popovers keep the palette and keyboard. One drawing in the
+  category bar, so the phone's tabs take the same icons. Our own tabs (Notes, Pitch, Articulations, Text) have no
+  Dorico tab; they take the left Notes toolbox's icons when that item is copied. Dorico's Cues, Markers, Comments and
+  Proofreading tabs have no feature here to open.
