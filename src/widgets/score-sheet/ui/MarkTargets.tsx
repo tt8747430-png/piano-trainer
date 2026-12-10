@@ -10,7 +10,7 @@ import {
   type MarkRef,
   type NoteLayer,
 } from '@/features/score-editor'
-import { followPointer, hasFinePointer, useLatestCallback } from '@/shared/lib'
+import { cn, followPointer, hasFinePointer, useLatestCallback } from '@/shared/lib'
 import { ARTICULATIONS, barNumber, type Tick } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Marked, type ScoreLayout } from '@/shared/ui/score'
@@ -30,6 +30,8 @@ export interface SheetMarks {
   readonly onPlace: (along: number, by: number, joins: boolean) => boolean
   readonly onFlip: () => void
   readonly onArch: (depth: number, joins: boolean) => boolean
+  readonly slurEndOf: (end: MarkEnd) => number
+  readonly onSlurEnd: (end: MarkEnd, by: number, joins: boolean) => boolean
   readonly onCopy: (tick: Tick, layer: NoteLayer) => void
   readonly onRemove: () => void
 }
@@ -174,6 +176,7 @@ export function MarkTargets({
   const placeNow = useLatestCallback(marks.onPlace)
   const flipNow = useLatestCallback(marks.onFlip)
   const archNow = useLatestCallback(marks.onArch)
+  const slurEndNow = useLatestCallback(marks.onSlurEnd)
   const copyNow = useLatestCallback(marks.onCopy)
   const removeNow = useLatestCallback(marks.onRemove)
   const zoomOf = (element: HTMLElement) => {
@@ -304,11 +307,22 @@ export function MarkTargets({
     event.stopPropagation()
     const from = line.start + mark.tick
     const x = event.clientX
+    const y = event.clientY
     const zoom = zoomOf(event.currentTarget)
+    const half = spaceOf(layout) / 2
+    const raised = mark.kind === 'slur' ? marks.slurEndOf(end) : null
     let at = nearest(mark, edgeOf(mark, end))
+    let height = raised
     let joins = false
     followPointer(
       (event) => {
+        if (raised !== null) {
+          const next = Math.round(raised - (event.clientY - y) / zoom / half)
+          if (next !== height) {
+            joins = slurEndNow(end, next, joins) || joins
+            height = next
+          }
+        }
         const tick = nearestNow(mark, edgeOf(mark, end) + (event.clientX - x) / zoom)
         if (tick === undefined || tick === at) return
         joins = stretchNow(from, end, line.start + tick, joins) || joins
@@ -385,7 +399,10 @@ export function MarkTargets({
                 data-slot="mark-end"
                 onPointerDown={grab(mark, end)}
                 onClick={(event) => event.stopPropagation()}
-                className="group/end absolute z-40 grid cursor-ew-resize touch-none place-items-center"
+                className={cn(
+                  'group/end absolute z-40 grid touch-none place-items-center',
+                  mark.kind === 'slur' ? 'cursor-move' : 'cursor-ew-resize',
+                )}
                 style={{
                   left: edgeOf(mark, end) - GRIP / 2,
                   top: (mark.ends?.[end] ?? (mark.top + mark.bottom) / 2) - GRIP / 2,

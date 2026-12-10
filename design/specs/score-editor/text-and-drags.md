@@ -391,3 +391,11 @@ step it one level along ppp … fff (`dorico/score-editing/EDITING_BY_OBJECT.md`
 `EventEdit.DynamicIntensityIncrease/Decrease`), one Undo; an accent dynamic (sfz, fp…) is left as it is. With more than one dynamic chosen (⌘⇧A chooses every
 dynamic like it), Dynamics › Align dynamics puts them on one line, the lowest drawn, one Undo (Dorico's Align
 Dynamics): the drawn heights are measured and each offset moved by the difference in half spaces.
+
+### Slur end handles, as Dorico's (built 2026-12-10)
+
+`dorico/score-editing/NOTE_ANATOMY_EDITING.md`: a chosen slur's start and end handles move each end on its own. The
+end grips that already stretched a slur to another note now also raise or lower that end as the pointer goes up or
+down (a move cursor on a slur, sideways only on other lines), in half spaces, one Undo per drag. Stored in the slur's
+first note's `offsets` as `slurHead` and `slurTail` beside `slur` and `arch`, so no saved shape changed; written to
+MEI as `startvo`/`endvo`; Reset position clears them with the rest. Ties and beams next, the same way.

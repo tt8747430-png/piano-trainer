@@ -588,6 +588,13 @@ export function arched(draft: Draft, ref: MarkRef, depth: number): Draft {
   return by === offsetOf(draft, arch) ? draft : withPlace(draft, arch, 0, by)
 }
 
+export function slurEndRaised(draft: Draft, ref: MarkRef, end: MarkEnd, by: number): Draft {
+  if (ref.kind !== 'slur') return draft
+  const height = { ...ref, kind: end === 'start' ? 'slurHead' : 'slurTail' }
+  const y = Math.round(Math.max(-FARTHEST, Math.min(FARTHEST, by)))
+  return y === offsetOf(draft, height) ? draft : withPlace(draft, height, 0, y)
+}
+
 export function stemLengthened(draft: Draft, layer: NoteLayer, tick: Tick, by: number): Draft {
   const ref = { layer, tick, kind: 'stem' }
   const y = Math.round(Math.max(-STEM_REACH, Math.min(STEM_REACH, by)))

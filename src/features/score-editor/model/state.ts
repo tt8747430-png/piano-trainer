@@ -251,6 +251,12 @@ export type EditorAction =
   | { readonly type: 'resetPosition' }
   | { readonly type: 'arch'; readonly depth: number; readonly joins?: boolean }
   | {
+      readonly type: 'slurEnd'
+      readonly end: MarkEnd
+      readonly by: number
+      readonly joins?: boolean
+    }
+  | {
       readonly type: 'stretchEnding'
       readonly bar: number
       readonly to: number

@@ -179,6 +179,16 @@ describe('scoreToMei, a note’s marks and the options', () => {
     expect(pair(1.5 * B, 1)).not.toContain('fTrem')
   })
 
+  it('raises each end of a slur by its own handle', () => {
+    const written = scoreToMei(
+      plain([
+        c(0, { slurStart: true, offsets: { slur: 1, slurTail: 4 } }),
+        c(B, { slurEnd: true }),
+      ]),
+    )
+    expect(written).toContain('startvo="1" endvo="5"')
+  })
+
   it('writes a slur from its note to the one it ends on, a dynamic and an expression', () => {
     const written = scoreToMei(
       plain([

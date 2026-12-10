@@ -400,6 +400,13 @@ export function EditorSheet({
         dispatch({ type: 'arch', depth, joins })
         return true
       },
+      slurEndOf: (end: MarkEnd) =>
+        mark ? offsetOf(draft, { ...mark, kind: end === 'start' ? 'slurHead' : 'slurTail' }) : 0,
+      onSlurEnd: (end: MarkEnd, by: number, joins: boolean) => {
+        if (!mark) return false
+        dispatch({ type: 'slurEnd', end, by, joins })
+        return true
+      },
       onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => {
         if (!mark) return false
         if (!joins && stretchMark(draft, { ...mark, tick: from }, end, to).draft === draft)

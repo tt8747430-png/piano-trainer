@@ -67,6 +67,7 @@ import {
   nudged,
   placedMark,
   arched,
+  slurEndRaised,
   stemLengthened,
   tupletSided,
   toggleHidden,
@@ -337,6 +338,12 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
       return shaped === state.draft && !action.joins
         ? state
         : commit(state, shaped, { mark, struck: null }, action.joins ?? false)
+    }
+    case 'slurEnd': {
+      const raised = slurEndRaised(state.draft, mark, action.end, action.by)
+      return raised === state.draft && !action.joins
+        ? state
+        : commit(state, raised, { mark, struck: null }, action.joins ?? false)
     }
     case 'placeMark': {
       const joins = action.joins ?? false
@@ -794,6 +801,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'nudge':
     case 'placeMark':
     case 'arch':
+    case 'slurEnd':
       return state
     case 'resetPosition': {
       const reset = positionsReset(draft, chosenBars(state))

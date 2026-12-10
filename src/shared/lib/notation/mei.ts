@@ -415,6 +415,8 @@ interface Open {
     readonly vo?: number
     readonly ho?: number
     readonly arch?: number
+    readonly head?: number
+    readonly tail?: number
   }
   hairpin?: {
     readonly id: string
@@ -945,8 +947,8 @@ class Writer {
     if (!marks) return
     if (marks.slurEnd && open.slur) {
       const side = open.slur.side ? ` curvedir="${open.slur.side}"` : ''
-      const { vo, ho } = open.slur
-      const place = `${vo ? ` startvo="${vo}" endvo="${vo}"` : ''}${ho ? ` startho="${ho}" endho="${ho}"` : ''}${open.slur.arch ? ` bulge="${open.slur.arch} 50"` : ''}`
+      const { vo = 0, ho, head = 0, tail = 0 } = open.slur
+      const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${ho ? ` startho="${ho}" endho="${ho}"` : ''}${open.slur.arch ? ` bulge="${open.slur.arch} 50"` : ''}`
       controls.push(
         `<slur xml:id="${markId(staff, tickOfId(open.slur.id), 'slur')}" staff="${n}" startid="#${open.slur.id}" endid="#${id}"${side}${place}/>`,
       )
@@ -959,6 +961,8 @@ class Writer {
         ...(marks.offsets?.slur ? { vo: marks.offsets.slur } : {}),
         ...(marks.shifts?.slur ? { ho: marks.shifts.slur } : {}),
         ...(marks.offsets?.arch ? { arch: marks.offsets.arch } : {}),
+        ...(marks.offsets?.slurHead ? { head: marks.offsets.slurHead } : {}),
+        ...(marks.offsets?.slurTail ? { tail: marks.offsets.slurTail } : {}),
       }
     if (marks.hairpin) {
       if (open.hairpin)
