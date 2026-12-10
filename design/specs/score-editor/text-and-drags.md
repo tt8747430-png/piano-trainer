@@ -361,3 +361,10 @@ Repeat markers, Staff labels); the printed title and credits are page frames tha
 a text mark keeps its words and names its style. The board's Layout › Text styles becomes Dorico's Paragraph Styles
 list (a row per style showing its parent, font and size; a style opens its page); the app's store moves to it with a
 version bump that keeps the five-part save under `<key>.v<version>` (the saved-store rule).
+
+Drawn (board): Layout › Text styles lists fifteen styles in two groups, On the page (Title, Subtitle, Composer,
+Lyricist, Copyright, Header, Page number) and In the music (Default text, Lyrics, Chord symbols, Tempo, Rehearsal
+marks, Bar numbers, Repeat markers, Staff labels). A row names the style and what it inherits, with its size (points
+for page text, "· staff" for text that scales with the staff); it opens to Parent, Font with size, Size (Points or
+Relative to the staff), Style, Alignment and Border, Dorico's own values (Title 20 pt centred, Composer 10 pt right,
+Page number 10 pt outside, Bar numbers 9 italic, Rehearsal marks boxed).

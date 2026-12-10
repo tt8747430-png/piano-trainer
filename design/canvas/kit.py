@@ -451,7 +451,7 @@ KBPAGE_OPEN = '<div class="kbpage" style="flex: 1; min-height: 0; display: flex;
 LINKI = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>'
 
 PG_W, PG_H, PG_M, PG_K = 794, 1123, 65, 26.5 / 32
-SECNAME = lambda: f'<button type="button" aria-label="Section: Verse" aria-haspopup="menu" data-tip="Section" onClick="{{{{openSec}}}}" style="position: relative; border: 0; padding: 15px 8px; margin: -15px -8px; background: transparent; font: inherit; color: inherit; cursor: pointer">Verse</button>'
+SECNAME = lambda: f'<button type="button" aria-label="Section: Verse" aria-haspopup="menu" data-tip="Section" onClick="{{{{openSec}}}}" style="position: relative; border: 0; padding: 18px 10px; margin: -18px -10px; background: transparent; font: inherit; color: inherit; cursor: pointer">Verse</button>'
 LINELABEL = lambda px, margin, edit=False: (f'<div style="margin: {margin}; font-family: {SERIF}; font-size: {px}px; font-weight: 700; color: {INK}">{SECNAME() if edit else "Verse"} <span style="font-weight: 400"><svg role="img" aria-label="quarter note" viewBox="0 0 8 16" width="{px * 7 / 13:.0f}" height="{px * 14 / 13:.0f}" style="vertical-align: -2px"><ellipse cx="3.4" cy="13" rx="3.3" ry="2.3" transform="rotate(-20 3.4 13)" fill="{INK}"/><rect x="5.8" y="0" width="1" height="12.6" fill="{INK}"/></svg> = 80</span></div>')
 def TEXTBOXES(geo):
     W, H = geo['w'], geo['h']; ch = geo['chords']; B = '#356890'

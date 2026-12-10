@@ -503,6 +503,10 @@ def _LFONT(name, font, size):
             f'<span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: {SERIF if "Iowan" in font else "inherit"}">{font}</span>{_CHEV}</button>'
             f'<input class="lf" type="text" inputmode="decimal" value="{size}" aria-label="{name} size, pt" style="width: 56px; text-align: right">'
             f'<span style="flex: none; font-size: 14px; color: {SOFT}">pt</span></div></div>')
+_LSTYLE = lambda name, parent, size, style, align, border='None': (f'<details style="box-shadow: inset 0 1px 0 {FILL}"><summary style="list-style: none; min-height: 48px; display: flex; align-items: center; gap: 12px; cursor: pointer">'
+                                 f'<span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 15px">{name}</span><span style="font-size: 13px; color: {SOFT}">{"Inherits " + parent if parent != "None" else "The root style"}</span></span>'
+                                 f'<span style="font-size: 14px; color: {SOFT}; white-space: nowrap; font-variant-numeric: tabular-nums">{size}</span><span style="color: {SOFT}; display: flex">{CHEV_D}</span></summary>'
+                                 f'<div style="padding: 0 0 8px 12px; display: flex; flex-direction: column">' + _LROW('Parent', parent) + _LFONT('Font', 'Iowan Old Style', size.split(' ')[0]) + _LROW('Size', 'Points' if 'pt' in size else 'Relative to the staff') + _LROW('Style', style) + _LROW('Alignment', align) + _LROW('Border', border) + '</div></details>')
 _LGROUP = lambda title, body: f'<div style="padding-top: 8px"><div style="font-size: 13px; font-weight: 600; color: {SOFT}; padding: 4px 0">{title}</div>{body}</div>'
 LAY_BODY = (_LCSS
     + _LSEC('Pages', 'A4', _LROW('Size', 'A4') + _LROW('Orientation', 'Portrait') + _LROW('Margins', '17.2 mm') + _LROW('Page numbers', 'From page 2'))
@@ -515,8 +519,8 @@ LAY_BODY = (_LCSS
     + _LSEC('Accidentals', 'Common practice', _LROW('Rule', 'Common practice') + _LROW('Courtesy accidentals', 'Show') + _LROW('Quarter tones', 'Stein-Zimmermann'))
     + _LSEC('Bar numbers', 'Each line', _LROW('Show', 'At each line’s start') + _LROW('Pickup', 'Not counted'))
     + _LSEC('Chord symbols', 'G7, Cmaj7', _LROW('Major seventh', 'maj7') + _LROW('Minor', 'm') + _LROW('Diminished', 'dim'))
-    + _LSEC('Text styles', 'Iowan Old Style', _LGROUP('On the page', _LFONT('Title', 'Iowan Old Style', '30') + _LFONT('Credits', 'Iowan Old Style', '13'))
-             + _LGROUP('In the music', _LFONT('Words', 'Iowan Old Style', '13') + _LFONT('Chord symbols', 'Iowan Old Style', '15') + _LFONT('Tempo and expressions', 'Iowan Old Style', '13')))
+    + _LSEC('Text styles', '15 styles', _LGROUP('On the page', _LSTYLE('Title', 'Default text', '20 pt', 'Regular', 'Centre') + _LSTYLE('Subtitle', 'Title', '14 pt', 'Regular', 'Centre') + _LSTYLE('Composer', 'Default text', '10 pt', 'Regular', 'Right') + _LSTYLE('Lyricist', 'Default text', '10 pt', 'Regular', 'Left') + _LSTYLE('Copyright', 'Default text', '8 pt', 'Regular', 'Centre') + _LSTYLE('Header', 'Default text', '10 pt', 'Regular', 'Centre') + _LSTYLE('Page number', 'Default text', '10 pt', 'Regular', 'Outside'))
+             + _LGROUP('In the music', _LSTYLE('Default text', 'None', '12 · staff', 'Regular', 'Left') + _LSTYLE('Lyrics', 'Default text', '12 · staff', 'Regular', 'Centre') + _LSTYLE('Chord symbols', 'Default text', '13 · staff', 'Regular', 'Left') + _LSTYLE('Tempo', 'Default text', '12 · staff', 'Bold', 'Left') + _LSTYLE('Rehearsal marks', 'Default text', '14 · staff', 'Bold', 'Left', 'Box') + _LSTYLE('Bar numbers', 'Default text', '9 · staff', 'Italic', 'Left') + _LSTYLE('Repeat markers', 'Default text', '12 · staff', 'Bold italic', 'Right') + _LSTYLE('Staff labels', 'Default text', '10 · staff', 'Regular', 'Right')))
     + f'<div style="padding-top: 16px; display: flex; gap: 8px">{BTN("Use for new songs", kind="quiet", h=44)}{BTN("Reset", kind="quiet", h=44, grow=False)}</div>')
 PANEL_LAY = _PHEAD('Layout') + _PBODY(LAY_BODY, 0)
 PANEL_AUD = _PHEAD('Audio') + f'<div class="nos" data-pbody style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 24px; display: flex; flex-direction: column">{AUDPANEL()}</div>'

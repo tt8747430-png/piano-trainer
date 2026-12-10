@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · DORTEXT · Layout › Text styles as Dorico's paragraph styles: page and music groups, each style with its parent, font, size in points or to the staff, style, alignment and border; the section label's reach kept at 40 on a smaller page · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop, PlayerApp
+
 ## Changes
 
 - 2026-12-10 · 1cbf49669 · DORNAMES · Every name Dorico's: Jazz's sixteen from Bravura's brass marks, holds, clefs, octave lines, repeat endings, tremolos, key steps, Tonality System, line styles and attach choices · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
