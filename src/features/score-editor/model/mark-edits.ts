@@ -388,6 +388,22 @@ export function flipTie(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
   )
 }
 
+export function tupletSided(draft: Draft, layer: NoteLayer, tick: Tick, side: CurveSide): Draft {
+  const notes = notesOf(draft, layer)
+  if (!notes.some((n) => n.startTick === tick && n.marks?.tupletSide !== side)) return draft
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) =>
+      n.startTick === tick
+        ? remarked(n, (marks) => {
+            marks.tupletSide = side
+          })
+        : n,
+    ),
+  )
+}
+
 export function flipArticulations(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
   if (!ON_THE_NOTE.some((each) => each === ref.kind)) return draft
   return withNotes(

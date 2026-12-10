@@ -792,6 +792,8 @@ export const editor: LocaleResources['editor'] = {
     tieFlip: 'Перевернуть лигу',
     slurArch: 'Углубить или сгладить лигу',
     dragMiddle: 'Тянуть её середину',
+    tupletFlip: 'Перевернуть триоль',
+    numberAcross: 'Протянуть её цифру через ноты',
   },
   shortcuts: {
     group: 'Редактор нот',

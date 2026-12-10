@@ -95,12 +95,14 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a beam dragged across its notes flips its stems (pending publish) (Sibelius N8, the stem gesture for a whole beam);
   - [x] a tie dragged across its notes flips its arch (Sibelius N14) (pending publish);
   - [x] a slur's middle knob dragged deepens or flattens its arch (pending publish) (Sibelius L9's middle handles, MEI `bulge`);
-  - [ ] a tuplet's number dragged across its notes flips it (Sibelius N20, MEI `bracket.place`);
+  - [x] a tuplet's number dragged across its notes flips it (pending publish) (Sibelius N20, MEI `bracket.place`);
   - [ ] a note dragged onto the other hand's staff crosses it there (Dorico's cross-staff, Sibelius D0.6);
   - [ ] ⌥-drag copies a mark to where it is dropped (Sibelius ⌥-click, MuseScore ⌃⇧-drag);
   - [ ] a line's last bar dragged down to the next line moves it there (Sibelius Y2, the system's end handle).
 - [x] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
       open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's words, v1084).
+- [ ] Finding: the Triplet tool on bar 1's chord of `cum-va-fi` rewrote the bar into dotted values under one 3 across
+      the bar; check it against Flat's and Dorico's tuplet input and fix.
 - [ ] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
 - [ ] The top toolbar audited against Flat's `essentials` and `actions` groups, Dorico's and MuseScore's toolbars:
       what is missing (voices, noteheads, quarter tones, lasso, the display mode) built.

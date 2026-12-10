@@ -259,6 +259,8 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'art^') read = once('articSide', 'above')
     else if (word === 'tie^') read = once('tieSide', 'above')
     else if (word === 'tiev') read = once('tieSide', 'below')
+    else if (word === 'tup^') read = once('tupletSide', 'above')
+    else if (word === 'tupv') read = once('tupletSide', 'below')
     else if (word === 'artv') read = once('articSide', 'below')
     else if (word === 'stemv') read = once('stem', 'down')
     else if (word === 'cue') read = once('cue', true)
@@ -322,6 +324,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.tieIn && 'tiein',
     marks.articSide && (marks.articSide === 'above' ? 'art^' : 'artv'),
     marks.tieSide && (marks.tieSide === 'above' ? 'tie^' : 'tiev'),
+    marks.tupletSide && (marks.tupletSide === 'above' ? 'tup^' : 'tupv'),
     marks.octave,
     marks.glissando && GLISS,
     marks.twoNoteTremolo && `ftrem${marks.twoNoteTremolo}`,

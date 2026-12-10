@@ -3,7 +3,7 @@ import { Fragment, use, useRef, type MouseEvent, type PointerEvent, type RefObje
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
 import { staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
-import { hasFinePointer } from '@/shared/lib'
+import { followPointer, hasFinePointer } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
   barNumber,
@@ -129,6 +129,7 @@ export function LineOverlay({
   onSwap,
   onStem,
   onStemLength,
+  onTupletSide,
   onWedge,
   gap,
   field = null,
@@ -702,7 +703,31 @@ export function LineOverlay({
             name={name}
             box={around(group, BAR_MARK_REACH)}
             data-slot="tuplet-target"
-            onPointerDown={(event) => event.stopPropagation()}
+            drags={onTupletSide !== undefined}
+            onPointerDown={(event) => {
+              event.stopPropagation()
+              if (event.button !== 0 || !onTupletSide) return
+              const heads = (layout.heads ?? []).filter(
+                (head) =>
+                  head.staff === group.staff && head.tick >= group.from && head.tick <= group.last,
+              )
+              if (heads.length === 0) return
+              const above = group.bottom <= Math.min(...heads.map((head) => head.top))
+              const lowest = Math.max(...heads.map((head) => head.bottom))
+              const highest = Math.min(...heads.map((head) => head.top))
+              const box = event.currentTarget.getBoundingClientRect()
+              const zoom = zoomOf(event.currentTarget, box)
+              const y = event.clientY
+              const middle = (group.top + group.bottom) / 2
+              followPointer(
+                () => undefined,
+                (ended) => {
+                  const end = middle + (ended.clientY - y) / zoom
+                  if (above ? end > lowest : end < highest)
+                    onTupletSide(layer, line.start + group.from, above ? 'below' : 'above')
+                },
+              )
+            }}
             onClick={(event) => {
               event.stopPropagation()
               onPlace(line.start + group.from, layer, false)

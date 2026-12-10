@@ -20,5 +20,6 @@ export function useGestureList(): void {
     { label: t('gestures.beamFlip'), shown: [t('gestures.acrossNotes')] },
     { label: t('gestures.tieFlip'), shown: [t('gestures.acrossNotes')] },
     { label: t('gestures.slurArch'), shown: [t('gestures.dragMiddle')] },
+    { label: t('gestures.tupletFlip'), shown: [t('gestures.numberAcross')] },
   ])
 }

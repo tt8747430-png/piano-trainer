@@ -562,9 +562,11 @@ class Writer {
           ? own.replace(/<(chord|note)(?![^>]*grace=)\s/, '<$1 breaksec="1" ')
           : own
         const tuplet = event.duration.tuplet
+        const side = event.kind === 'notes' ? event.marks?.tupletSide : undefined
+        const placed = side ? ` bracket.place="${side}" num.place="${side}"` : ''
         return [
           opens(tuplets, index) && tuplet
-            ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style)}>`
+            ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style)}${placed}>`
             : '',
           opens(beams, index) ? '<beam>' : '',
           paired.has(index) ? `<fTrem unitdur="${paired.get(index)?.unit}">` : '',

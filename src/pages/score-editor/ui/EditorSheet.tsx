@@ -32,7 +32,7 @@ import {
   type MarkRef,
   type NoteLayer,
 } from '@/features/score-editor'
-import { midi, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
+import { midi, type CurveSide, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
 import {
   LABEL_REACH,
   singleStaff,
@@ -297,6 +297,13 @@ export function EditorSheet({
     },
     [dispatch],
   )
+  const onTupletSide = useCallback(
+    (to: NoteLayer, at: Tick, side: CurveSide) => {
+      dispatch({ type: 'place', tick: at, layer: to, extend: false })
+      dispatch({ type: 'tupletSide', side })
+    },
+    [dispatch],
+  )
   const onWedge = useCallback(
     (to: NoteLayer, from: Tick, last: Tick, wedge: 'cresc' | 'dim') => {
       dispatch({ type: 'place', tick: from, layer: to, extend: false })
@@ -397,6 +404,7 @@ export function EditorSheet({
                     onSwap={onSwap}
                     onStem={onStem}
                     onStemLength={onStemLength}
+                    onTupletSide={onTupletSide}
                     onWedge={onWedge}
                     field={view.field}
                     fieldAnchor={onAnchor}

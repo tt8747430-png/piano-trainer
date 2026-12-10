@@ -780,6 +780,8 @@ export const editor = {
     tieFlip: 'Flip a tie',
     slurArch: 'Deepen or flatten a slur',
     dragMiddle: 'Drag its middle',
+    tupletFlip: 'Flip a tuplet',
+    numberAcross: 'Drag its number across the notes',
   },
   shortcuts: {
     group: 'Score editor',

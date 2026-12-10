@@ -434,6 +434,13 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### A tuplet's number dragged across its notes (2026-12-10)
+
+From the gesture audit (Sibelius N20: "Don't drag it to the other side; press X", which the pen does here): a tuplet's
+number or bracket, a tap still choosing its notes, dragged past its noteheads to their other side, puts the number and
+bracket there on release (`tupletSide`, kept on its first note as `tup^` or `tupv`, written as `bracket.place` and
+`num.place`), one Undo. Keyboard shortcuts › On the score lists Flip a tuplet · Drag its number across the notes.
+
 #### A slur's arch dragged (2026-12-10)
 
 From the gesture audit (Sibelius L9's middle handles; MEI `bulge`): a chosen slur shows a third knob at its apex,

@@ -1,4 +1,5 @@
 import type {
+  CurveSide,
   Notehead,
   PedalEvent,
   PlayPass,
@@ -194,6 +195,7 @@ export type EditorAction =
   | { readonly type: 'flip' }
   | { readonly type: 'stem'; readonly side: StemSide }
   | { readonly type: 'stemLength'; readonly by: number; readonly joins?: boolean }
+  | { readonly type: 'tupletSide'; readonly side: CurveSide }
   | { readonly type: 'hide' }
   | { readonly type: 'nudge'; readonly by: number }
   | {

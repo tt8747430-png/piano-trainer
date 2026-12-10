@@ -44,6 +44,7 @@ import {
   placedMark,
   arched,
   stemLengthened,
+  tupletSided,
   toggleHidden,
   unmark,
   type MarkRef,
@@ -681,6 +682,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, stemsTo(draft, layer, spellSpan(state), action.side), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'tupletSide':
+      return layer === 'chords'
+        ? state
+        : commit(state, tupletSided(draft, layer, caret, action.side), {
             struck: null,
             selection: state.selection,
           })
