@@ -8,13 +8,12 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · 627603fe1 · STEMLETS · Layout's Beam groups gains Rests (Break the beam · Beam over rests · Beam over rests, with stemlets), as Dorico's and Sibelius's engraving options · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
-- 2026-12-10 · 0fe48a28c · ACCNAME · Pitch and representation renamed Accidentals and pitch, as MuseScore's and Dorico's Accidentals · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
-- 2026-12-10 · 2d5d2db3b · PALTABS · The palette in Dorico's order (Note, Pitch, Articulations, then Clef, Key, Time, Tempo, Dynamics, Ornaments, Barlines and repeats, Bars, Text) and the laptop's Notation panel gains the phone's category tabs, jumping to each section, as Dorico's Notations toolbox · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
-- 2026-12-10 · 91581280f · LAYFIELDS · Layout's Staves as number fields with units and sliders; Text styles grouped On the page and In the music, each a font field and a pt size field · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
-
 ## Changes
 
+- 2026-12-10 · 627603fe1 · STEMLETS · Layout's Beam groups gains Rests (Break the beam · Beam over rests · Beam over rests, with stemlets), as Dorico's and Sibelius's engraving options · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
+- 2026-12-10 · 0fe48a28c · ACCNAME · Pitch and representation renamed Accidentals and pitch, as MuseScore's and Dorico's Accidentals · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
+- 2026-12-10 · 2d5d2db3b · PALTABS · The palette in Dorico's order (Note, Pitch, Articulations, then Clef, Key, Time, Tempo, Dynamics, Ornaments, Barlines and repeats, Bars, Text) and the laptop's Notation panel gains the phone's category tabs, jumping to each section, as Dorico's Notations toolbox · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
+- 2026-12-10 · 91581280f · LAYFIELDS · Layout's Staves as number fields with units and sliders; Text styles grouped On the page and In the music, each a font field and a pt size field · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
 - 2026-12-10 · 05a58b048 · STEMRING · The chosen note's stem tip shows its drag point, the same hollow ring as the other handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1109
 - 2026-12-10 · 1672b6471 · GRIPS · The chosen note's < and > wedge grips and its arc grip removed (they read as printed marks); one hollow ring handle beside the head, Drag to a note: tie or slur, as a slur's own end handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1109
 - 2026-12-10 · a42c6e4a3 · ONESCRIPT · The draft's laptop board gains Go to bar and the panel's window states (Docked right, at the bottom, Floating, Maximised, View mode menu), as the editor's; one script for both sizes · EditorDraftLaptop · v1108
