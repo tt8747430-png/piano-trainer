@@ -1061,6 +1061,8 @@ function BeamKeys() {
         <BeamIcon beam={beam} />
       </PaletteKey>
     )),
+    <FlagKey key="featherAccel" flag="featherAccel" />,
+    <FlagKey key="featherRit" flag="featherRit" />,
   ]
 }
 
@@ -1130,9 +1132,29 @@ const FLAG_LABEL = {
   laissezVibrer: 'laissezVibrer',
   forced: 'forceDuration',
   uncautioned: 'suppressCourtesy',
+  featherAccel: 'beams.featherAccel',
+  featherRit: 'beams.featherRit',
 } as const
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  featherAccel: (
+    <path
+      d="M4 18V7M20 18V4M4 7L20 4M4 7.5L20 8M4 8L20 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+  ),
+  featherRit: (
+    <path
+      d="M4 18V4M20 18V7M4 4L20 7M4 8L20 7.5M4 12L20 8"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+  ),
   uncautioned: (
     <path
       d="M7 5c-3 4-3 10 0 14M17 5c3 4 3 10 0 14M10.5 7v10M13.5 6.5v10M8.5 10.5l7-1.5M8.5 14.5l7-1.5M4 20L20 4"

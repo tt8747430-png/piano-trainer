@@ -45,11 +45,11 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   intuitive things"
 
 - 2026-12-10: "these chords why so strange selection styles also i dont like this blue bar and when i click on it i
-  wnat it to be selected like  a text box and double click to edit  the text. all of the text also should behave like
+  wnat it to be selected like a text box and double click to edit the text. all of the text also should behave like
   normal textboxes and drag and drop freely both horizontally and vertically and also make something like help where to
   correctly place the things like this in powerpoint something like this. and also all the actions in the pallete are
   not very good grouped or mixed and very hard to find what i want. and also look at the other editors how they group
-  this also maybe from those that we dont yet have reasearched. and  also i dont like how half of the actions disappear
+  this also maybe from those that we dont yet have reasearched. and also i dont like how half of the actions disappear
   where i dont select a note or something like this. and also text on the pallete also doesnt work very well. and also
   document why did you do this choices so that we dont have such bad choices in the future. and look more also on the
   example images when you do ui. i have many photos for you to look at" (screenshots: a chord symbol "C" in a grey
@@ -213,7 +213,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Five-stroke tremolos (Sibelius); the four-stroke two-note tremolo read back.
 - [x] Sibelius's Record into multiple voices: already so (the engraver separates overlapping notes into voices);
       Dorico's Remove Rests: already so (a second voice's rests are hidden).
-- [ ] Feathered beams accel. and rit. (Sibelius's keypad 0 and ., Dorico's, MuseScore's): Verovio 6.4.1 ignores
+- [x] Feathered beams accel. and rit. (Sibelius's keypad 0 and ., Dorico's, MuseScore's): Verovio 6.4.1 ignores
       `beam@form` (tested 2026-12-10, three groups drawn alike), so the app draws the fanned beams over Verovio's
       page as it draws the plain lines (`draw.ts`).
 - [ ] Stemlets on rests under a beam (Sibelius's keypad, Dorico's): Verovio draws none (tested), drawn by the app.

@@ -692,6 +692,8 @@ export const editor: LocaleResources['editor'] = {
     break: 'Без ребра',
     start: 'Начать ребро',
     secondary: 'Разорвать второе ребро',
+    featherAccel: 'Веерная вязка, accel.',
+    featherRit: 'Веерная вязка, rit.',
   },
   regroup: 'Перегруппировать ритм',
   swing: {

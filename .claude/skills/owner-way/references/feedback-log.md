@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Feathered beams (the loop, 2026-12-10, Sibelius's keypad, Dorico's, MuseScore's):** Beams' toggles fan a beam
+  group for accel. or rit., drawn by the app as Verovio ignores the beam's form.
 - **Five-stroke tremolos (the loop, 2026-12-10, Sibelius's keypad):** Ornaments and the two-note tremolos run to five
   strokes; a four-stroke two-note tremolo now survives reopening.
 - **Ossia (the loop, 2026-12-10, MuseScore's, Dorico's and Sibelius's ossia staff):** Bars' Ossia, Swap with ossia

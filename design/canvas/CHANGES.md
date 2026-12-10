@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · FEATHER · Beams gain Feathered beam, accel. and rit. after Start secondary beam, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · 97470e085 · TREM5 · Ornaments gain Tremolo, five strokes and Two-note tremolo, five strokes, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106

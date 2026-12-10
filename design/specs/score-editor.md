@@ -1232,6 +1232,10 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Feathered beams (built 2026-12-10)
+
+Sibelius's keypad (Feathered beam accel. and rit.), Dorico's and MuseScore's feathered beams. Beams' keys after the beam keys: Feathered beam, accel. and Feathered beam, rit., each a toggle on the chosen notes that clears the other (saved as `facc` and `frit`). The MEI beam carries `form="acc"` or `"rit"` and an id `feather-…`; Verovio 6.4.1 ignores `form` (tested: three groups drawn alike), so the app redraws the beam after engraving (`featherBeams`, `draw.ts`): the primary beam stays, the secondary segments go, and full-length beams fan from the primary at the slow end to their spread at the fast end, at least three beams. MusicXML writes no beams, so it carries none. Board: the two tiles after Start secondary beam.
+
 #### Five-stroke tremolos (built 2026-12-10)
 
 Sibelius's keypad (third layout) runs tremolos to five strokes (`sibelius/piano-trainer-comparison`, rows 109–110), as MEI's `stem.mod` and MusicXML's `<tremolo>` do. Ornaments gain Tremolo, five strokes (128ths) after four strokes, and the two-note tremolos Two-note tremolo, five strokes (128ths); saved as `trem5` and `ftrem5`, MusicXML both ways. Fixed with it: a two-note tremolo of four strokes was saved as `ftrem4` and never read back (the reader took 1 to 3), so it vanished on reopening; the reader now takes 1 to 5. The keys' strokes close up to fit five above the head. Board: the two tiles after the four-stroke ones.

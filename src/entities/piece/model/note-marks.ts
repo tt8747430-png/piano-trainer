@@ -302,6 +302,8 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'lvtie') read = once('laissezVibrer', true)
     else if (word === 'forced') read = once('forced', true)
     else if (word === 'unc') read = once('uncautioned', true)
+    else if (word === 'facc') read = once('featherAccel', true)
+    else if (word === 'frit') read = once('featherRit', true)
     else if (word === 'tiein') read = once('tieIn', true)
     else if (word === 'nat') read = once('natural', true)
     else if (word === 'qtr^') read = once('quarter', 1)
@@ -367,6 +369,8 @@ export function writeMarks(marks: NoteMarks): string {
     marks.laissezVibrer && 'lvtie',
     marks.forced && 'forced',
     marks.uncautioned && 'unc',
+    marks.featherAccel && 'facc',
+    marks.featherRit && 'frit',
     marks.tieIn && 'tiein',
     marks.articSide && (marks.articSide === 'above' ? 'art^' : 'artv'),
     marks.tieSide && (marks.tieSide === 'above' ? 'tie^' : 'tiev'),

@@ -686,6 +686,8 @@ export const editor = {
     break: 'No beam',
     start: 'Start beam',
     secondary: 'Start secondary beam',
+    featherAccel: 'Feathered beam, accel.',
+    featherRit: 'Feathered beam, rit.',
   },
   regroup: 'Regroup rhythms',
   swing: {

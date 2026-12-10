@@ -508,6 +508,23 @@ function tremoloPairs(
   return pairs
 }
 
+function beamOpen(
+  events: readonly ScoreEvent[],
+  beams: readonly (readonly number[])[],
+  index: number,
+  layer: string,
+): string {
+  const group = beams.find((each) => each[0] === index) ?? []
+  const marked = group
+    .map((at) => events[at])
+    .find(
+      (event) => event?.kind === 'notes' && (event.marks?.featherAccel || event.marks?.featherRit),
+    )
+  if (marked?.kind !== 'notes') return '<beam>'
+  const form = marked.marks?.featherAccel ? 'acc' : 'rit'
+  return `<beam xml:id="feather-${form}-${layer.replace(' ', '-')}-${events[index]?.tick ?? 0}" form="${form}">`
+}
+
 const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/
 
 class Writer {
@@ -718,7 +735,7 @@ class Writer {
           opens(tuplets, index) && tuplet
             ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style)}${placed}>`
             : '',
-          opens(beams, index) ? '<beam>' : '',
+          opens(beams, index) ? beamOpen(events, beams, index, layer) : '',
           paired.has(index) ? `<fTrem unitdur="${paired.get(index)?.unit}">` : '',
           written,
           paired.has(index - 1) ? '</fTrem>' : '',

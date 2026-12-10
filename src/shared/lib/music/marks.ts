@@ -403,6 +403,8 @@ export interface NoteMarks {
   readonly laissezVibrer?: true
   readonly forced?: true
   readonly uncautioned?: true
+  readonly featherAccel?: true
+  readonly featherRit?: true
   readonly tieIn?: true
   readonly passes?: readonly PlayPass[]
   readonly hidden?: readonly string[]

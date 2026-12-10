@@ -6,6 +6,7 @@ import {
   topLineStep,
   writtenShift,
   type BeamMark,
+  type NoteMarks,
   type Notehead,
   type StemSide,
   type Tick,
@@ -235,7 +236,19 @@ export function beamedAs(state: EditorState, beam: BeamMark): boolean {
   return notes.length > 0 && notes.every((n) => n.marks?.beam === beam)
 }
 
-export const NOTE_FLAGS = ['cue', 'laissezVibrer', 'forced', 'uncautioned'] as const
+export const NOTE_FLAGS = [
+  'cue',
+  'laissezVibrer',
+  'forced',
+  'uncautioned',
+  'featherAccel',
+  'featherRit',
+] as const
+
+const OTHER_FEATHER: Partial<Record<NoteFlag, NoteFlag>> = {
+  featherAccel: 'featherRit',
+  featherRit: 'featherAccel',
+}
 export type NoteFlag = (typeof NOTE_FLAGS)[number]
 
 export function flagNotes(draft: Draft, layer: NoteLayer, where: Where, flag: NoteFlag): Draft {
@@ -244,8 +257,11 @@ export function flagNotes(draft: Draft, layer: NoteLayer, where: Where, flag: No
   if (taken.size === 0) return draft
   const all = [...taken].every((n) => n.marks?.[flag])
   const flagged = (n: DraftNote): DraftNote => {
-    const { [flag]: _was, ...rest } = n.marks ?? {}
-    const marks = all ? rest : { ...rest, [flag]: true as const }
+    const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = { ...n.marks }
+    delete marks[flag]
+    const other = OTHER_FEATHER[flag]
+    if (other && !all) delete marks[other]
+    if (!all) marks[flag] = true
     const { marks: _old, ...kept } = n
     const { courtesy: _bracketed, ...unbracketed } = kept
     const plain = flag === 'uncautioned' && !all ? unbracketed : kept

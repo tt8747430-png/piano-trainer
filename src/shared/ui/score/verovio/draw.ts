@@ -71,6 +71,7 @@ export async function drawScore(
     drawJazzMarks(element, score)
     centreFourBarRepeats(element)
     restyleLines(element)
+    featherBeams(element)
     placeBarMarks(element, score.measures)
     const systems = element.querySelectorAll('g.system').length
     return { sheet, element, systems, layout: layoutOf(element, score.measures, options.staves) }
@@ -155,6 +156,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) 
   drawJazzMarks(element, score)
   centreFourBarRepeats(element)
   restyleLines(element)
+  featherBeams(element)
   placeBarMarks(element, score.measures)
   markPitchClasses(element, score)
   shapeHeads(element, score)
@@ -287,5 +289,52 @@ function nameHeads(svg: SVGSVGElement, score: Score, spell: NoteSpeller | undefi
     const text = named.lastElementChild
     if (text) text.textContent = name
     head.after(named)
+  }
+}
+
+type Edge = { readonly x: number; readonly y: number }
+
+function edgesOf(polygon: SVGPolygonElement): readonly Edge[] {
+  return (polygon.getAttribute('points') ?? '')
+    .trim()
+    .split(/\s+/)
+    .map((pair) => {
+      const [x = 0, y = 0] = pair.split(',').map(Number)
+      return { x, y }
+    })
+}
+
+const FEATHER_LEVELS = 3
+
+function featherBeams(svg: SVGSVGElement) {
+  for (const beam of svg.querySelectorAll('g.beam[id^="feather-"]')) {
+    const accel = beam.id.startsWith('feather-acc')
+    const polygons = [...beam.children].filter(
+      (child): child is SVGPolygonElement => child.tagName.toLowerCase() === 'polygon',
+    )
+    const [primary, ...secondary] = polygons
+    if (!primary) continue
+    const [a, b, c, d] = edgesOf(primary)
+    if (!a || !b || !c || !d) continue
+    const thickness = a.y - d.y
+    const head = Number(beam.querySelector('g.notehead use')?.getAttribute('y') ?? Number.NaN)
+    const towardHeads = Math.sign(Number.isNaN(head) ? -1 : head - a.y) || -1
+    const gap = Math.abs(thickness) * 1.5 * towardHeads
+    const levels = Math.max(
+      FEATHER_LEVELS - 1,
+      new Set(secondary.map((polygon) => Math.round(((edgesOf(polygon)[0]?.y ?? 0) - a.y) / gap)))
+        .size,
+    )
+    for (const polygon of secondary) polygon.remove()
+    for (let level = 1; level <= levels; level++) {
+      const left = accel ? 0 : level * gap
+      const right = accel ? level * gap : 0
+      const fan = primary.cloneNode() as SVGPolygonElement
+      fan.setAttribute(
+        'points',
+        `${a.x},${a.y + left} ${b.x},${b.y + right} ${c.x},${c.y + right} ${d.x},${d.y + left}`,
+      )
+      beam.insertBefore(fan, primary.nextSibling)
+    }
   }
 }
