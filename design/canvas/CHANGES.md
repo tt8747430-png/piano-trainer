@@ -2,13 +2,13 @@
 
 Every change to the canvas (https://claude.ai/artifact/9J6uVajsp9EDULa5zsKwJH), newest first, one line each:
 date · commit · what changed · boards · published version, or **pending**. Written before each publish and
-before the turn moves on, so the record outlives a compaction: `.claude/hooks/canvas-ledger.sh` prints this file
-into the compaction and back into the context after it. A publish that is refused marks its line **pending**;
+before the turn moves on, so the record outlives a compaction: `.claude/hooks/session-context.mjs` prints its Pending
+lines after every start and compaction; `scripts/publish-args.mjs` turns them into the publish call. A publish that is refused marks its line **pending**;
 the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · a42c6e4a3 · ONESCRIPT · The draft's laptop board gains Go to bar and the panel's window states (Docked right, at the bottom, Floating, Maximised, View mode menu), as the editor's; one script for both sizes · EditorDraftLaptop
+- 2026-12-10 · a42c6e4a3 · ONESCRIPT · The draft's laptop board gains Go to bar and the panel's window states (Docked right, at the bottom, Floating, Maximised, View mode menu), as the editor's; one script for both sizes · EditorDraftLaptop · **pending**
 - 2026-12-10 · 2624ac734 · WINDOW · The panel as a window, as Rider's tool windows: Dock left, right, at the bottom, Float, Maximise and Hide from a View mode ⋮, Maximise beside Pop out while floating; wide places in columns (States: The panel docked right, at the bottom, floating, maximised, its View mode menu) · EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 9c805df61 · CHORDBUILD · Build a chord as Flat's Chord panel: Root, Quality and Bass tabs, quiet grids, Add (State: Build a chord) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 

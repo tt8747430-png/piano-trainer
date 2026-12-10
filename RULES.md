@@ -93,7 +93,8 @@ pointer after it is the full text, read when the item in hand needs it. A rule l
 - Commit an item: `node scripts/loop-commit.mjs -m "Subject" [-b "Body"] [--done "queue item text"] -- <files…>`
   (Prettier, staged by path, the attribution, the ledger's `· HASH ·` filled and committed, the item moved to
   loop-done, pushed with retries).
-- After a publish: `node scripts/ledger-published.mjs v1108` (Pending lines to Changes with the version).
+- Before a publish: `node scripts/publish-args.mjs` prints the Artifact call (url, root, page, every pending board
+  in `files`) from the ledger's Pending lines. After it: `node scripts/ledger-published.mjs v1108`.
 - Keep Now current: `node scripts/now.mjs --reached "done; next" [--item …] [--area …]`; `--area none` for work
   outside a screen (the hook then prints no area index).
 - A spec grown long: `python3 scripts/split-spec.py design/specs/<area>.md` (index, `<area>/rulings.md`,
