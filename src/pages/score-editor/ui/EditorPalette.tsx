@@ -718,7 +718,7 @@ export function NotationsZone() {
         <div
           role="group"
           aria-label={t('palette.panelsOrPopovers')}
-          className="m-1.5 mb-1 flex shrink-0 flex-col items-center gap-0.5 rounded-control bg-rail-chosen/60 p-0.5"
+          className="m-1.5 mb-1 flex shrink-0 flex-col items-center gap-0.5 rounded-control bg-border p-0.5"
         >
           {(
             [
@@ -733,7 +733,7 @@ export function NotationsZone() {
               aria-label={label}
               title={label}
               onClick={() => setPopovers(Icon === Keyboard)}
-              className="grid size-10 place-items-center rounded-thumb text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3 aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-[0_1px_2px_rgba(51,41,33,.18)]"
+              className="grid size-10 place-items-center rounded-thumb text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3 aria-pressed:bg-link aria-pressed:text-background"
             >
               <Icon aria-hidden className="size-5" />
             </button>
@@ -792,10 +792,7 @@ export function NotationsZone() {
                     setPaletteCategory(settings, each)
                     setOpen(true)
                   }}
-                  className={cn(
-                    ZONE_KEY,
-                    'aria-selected:bg-rail-chosen aria-selected:text-foreground',
-                  )}
+                  className={cn(ZONE_KEY, 'aria-selected:bg-link aria-selected:text-background')}
                 >
                   <span aria-hidden className={FACE[face]}>
                     {sign}
