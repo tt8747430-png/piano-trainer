@@ -1,4 +1,5 @@
 import { ChevronDown, ChevronUp, History, Keyboard, Palette } from 'lucide-react'
+import { PickerFree } from '@/shared/ui/pickers/picker-free'
 import { SmuflGlyph } from '@/shared/ui/smufl'
 import type { SheetField } from '@/widgets/score-sheet'
 import { fieldOf } from '../model/fields'
@@ -700,17 +701,19 @@ export function NotationsZone() {
             disabled={takes.stage !== 'idle'}
             className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
           >
-            <FreeTiles value>
-              <ToolbarHere value>
-                <Laid>
-                  <PaletteSection category={category} title={title}>
-                    <KeysWait value={waits ? t(`reason.${waits}`) : null}>
-                      <Tools category={category} />
-                    </KeysWait>
-                  </PaletteSection>
-                </Laid>
-              </ToolbarHere>
-            </FreeTiles>
+            <PickerFree value>
+              <FreeTiles value>
+                <ToolbarHere value>
+                  <Laid>
+                    <PaletteSection category={category} title={title}>
+                      <KeysWait value={waits ? t(`reason.${waits}`) : null}>
+                        <Tools category={category} />
+                      </KeysWait>
+                    </PaletteSection>
+                  </Laid>
+                </ToolbarHere>
+              </FreeTiles>
+            </PickerFree>
           </fieldset>
         </aside>
       ) : null}

@@ -1,6 +1,7 @@
 import { use, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { KeysWait } from '../keys-wait'
+import { PickerFree } from './picker-free'
 
 const COLUMNS = 'grid-cols-4 min-[380px]:grid-cols-7'
 
@@ -13,11 +14,16 @@ export function PickerGrid({
   columns?: 4 | 7
   rows: readonly { readonly label: string; readonly cells: readonly ReactNode[] }[]
 }) {
+  const free = use(PickerFree)
   return (
     <div
       role="group"
       aria-label={label}
-      className="overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible"
+      className={
+        free
+          ? 'flex flex-col gap-1'
+          : 'overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible'
+      }
     >
       {rows.map((row) => (
         <div
@@ -25,7 +31,7 @@ export function PickerGrid({
           role="group"
           aria-label={row.label}
           className={cn(
-            'grid gap-px border-hairline not-first:border-t',
+            free ? 'grid gap-1' : 'grid gap-px border-hairline not-first:border-t',
             columns === 4 ? 'grid-cols-4' : COLUMNS,
           )}
         >
@@ -34,12 +40,16 @@ export function PickerGrid({
             <span
               key={`wide-${at}`}
               aria-hidden
-              className={cn('bg-card', columns === 7 && 'hidden min-[380px]:block')}
+              className={cn(!free && 'bg-card', columns === 7 && 'hidden min-[380px]:block')}
             />
           ))}
           {columns === 7
             ? Array.from({ length: (4 - (row.cells.length % 4)) % 4 }, (_, at) => (
-                <span key={`narrow-${at}`} aria-hidden className="bg-card min-[380px]:hidden" />
+                <span
+                  key={`narrow-${at}`}
+                  aria-hidden
+                  className={cn(!free && 'bg-card', 'min-[380px]:hidden')}
+                />
               ))
             : null}
         </div>
@@ -62,6 +72,7 @@ export function PickerCell({
   children: ReactNode
 }) {
   const wait = use(KeysWait)
+  const free = use(PickerFree)
   return (
     <button
       type="button"
@@ -71,7 +82,10 @@ export function PickerCell({
       aria-disabled={wait !== null || undefined}
       disabled={disabled}
       onClick={wait === null ? onClick : undefined}
-      className="grid min-h-13 min-w-11 place-items-center bg-card px-0.5 text-foreground/75 choice focus-visible:z-10 focus-visible:-outline-offset-3 disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-card motion-reduce:transition-none"
+      className={cn(
+        'grid min-h-13 min-w-11 place-items-center bg-card px-0.5 text-foreground/75 choice focus-visible:z-10 focus-visible:-outline-offset-3 disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-card motion-reduce:transition-none',
+        free && 'min-h-11 rounded-thumb',
+      )}
     >
       {children}
     </button>
