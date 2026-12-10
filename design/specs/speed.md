@@ -66,4 +66,8 @@ each is about 5% of the first paint, beside Base UI's and React DOM's 60%.
 1. The built-in songs as data loaded at idle (Linear's lazy hydration): the Songs list draws from them on its first
    screen, so their titles, composers and keys split from the music first (a data refactor across `selectors.ts`).
 2. `music`, `arrangement` and `schedule` out of the entry: imported by the screens that play or print.
-3. A persisted outbox of field-level changes for the cloud, batched, replayed at boot, with idempotency keys.
+3. ~~A persisted outbox of field-level changes for the cloud~~: the sync runner already keeps one, per document
+   (`pt-sync`, `runner.ts`): each synced store's change is journalled with its time and the last agreed copy, kept
+   across reloads and offline, and pushed at the next sync with a three-way merge against the cloud's copy and a
+   compare-and-set on that base (three tries), so a replay is idempotent. Field-level entries would add nothing the
+   merge does not already give.
