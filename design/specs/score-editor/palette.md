@@ -326,5 +326,11 @@ lays the laptop editor as the board and Dorico's Write mode do (`PALETTES.md` §
   lyrics, chord symbols, fingering: the popovers the editor has).
 - **Right-click** (`ScoreMenu`): Dorico's submenus on a chosen note: Paste special, Notes, Accidentals, Stems and
   beams, Rhythm, Notehead, Voices; their rows as tall as the items (the kit's `DropdownMenuSubTrigger`, every menu).
+- Since: the strip's tabs in Bravura (clef, two sharps a key signature apart, forte, trill, fermata, the three glyphs
+  added to the kit's SMuFL table from Bravura's outlines); every active thing in the zones our link blue with the
+  background's ink; the Clef, Key and Time pickers free too (`PickerFree`); a fixed number to a row (four, dynamics
+  three); the strips on the `zone` tone (#F3EFEB by day, Dorico's 1.12 step); the right-click Transformations (step,
+  invert, retrograde, rotate, explode, implode), Rhythm's meet-the-next-note and slashes, Voices' swap staves. Walked
+  with Tab: no ring cut.
 - The rail's Notes place still holds Accompaniment and the note sections until every one of them (pitch transforms,
   text fields, flags, meet next) has a home in a zone or a menu; then it holds Accompaniment alone, as the board.

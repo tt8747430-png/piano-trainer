@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: the app has both zones on a laptop (2d5de9ef2 right Notations panel with its tab strip, 5b0a0388c left Notes toolbox and Notes panel) and the right-click submenus (ee000c6ea); next the right zone's tiles free on the panel as the board draws them, no boxed grid
+- Reached: the app's laptop zones as the board (2d5de9ef2 to 1ff1b82e2: both zones, right-click submenus and Transformations, Panels · Popovers, free tiles a set number to a row, Bravura strip tabs, link blue, zone tone); next the rail's place to Accompaniment alone once Text, flags, pitch extras and mark moves have a zone or menu home
 
 ## The owner's asks, verbatim (open)
 
@@ -82,8 +82,8 @@ what the owner sees, then housekeeping, then what waits on the owner.
 - [ ] [palette] Dorico's palettes copied precisely (owner: groups, panel tabs, layout; the research folder and the
       documentation for every unknown icon, nothing dropped as unknown). Done on the boards: the regroup (v1112), the
       Notations panels one at a time from a vertical strip with Dorico's sections (v1113). Next, in order:
-  - [ ] the app: the same panels, strip and sections (`palette-categories.ts`, `EditorPalette.tsx`, the Keys files, en
-        and ru), then both sizes walked;
+  - [x] the app: the same panels, strip and sections (`palette-categories.ts`, `EditorPalette.tsx`, the Keys files, en
+        and ru), then both sizes walked (2d5de9ef2 to 1ff1b82e2);
   - [x] Holds and pauses complete: Dorico's eight fermatas, four breath marks, five caesuras (shot 148);
   - [x] Playing techniques › Keyboard complete (shot 150): Ped., Sost., una corda, retake, pedal levels ¼ ½ ¾ 1, con
         Ped., senza Ped., sopra, sotto, L.H., R.H., m.d., m.s., mano destra, mano sinistra, the hand signs;
