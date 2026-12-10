@@ -469,3 +469,35 @@ export function setBarLengths(draft: Draft, { from, to }: BarRange, units: numbe
   }
   return next
 }
+
+export function removeTime(draft: Draft, { from, to }: { from: Tick; to: Tick }): Draft {
+  if (to <= from) return draft
+  const touched = barsOf(draft)
+    .filter(({ start, bar }) => start < to && start + bar.ticks > from)
+    .reverse()
+  return touched.reduce((next, { index }) => {
+    const placed = barsOf(next)[index]
+    if (!placed) return next
+    const a = Math.max(from, placed.start) - placed.start
+    const b = Math.min(to, placed.start + placed.bar.ticks) - placed.start
+    if (a === 0 && b === placed.bar.ticks)
+      return barsOf(next).length > 1 ? deleteBars(next, { from: index, to: index }) : next
+    const cut = b - a
+    const kept = placed.bar.chords
+      .filter((chord) => chord.at < a || chord.at >= b)
+      .map((chord) => (chord.at >= b ? { ...chord, at: chord.at - cut } : chord))
+    const held = placed.bar.chords.filter((chord) => chord.at < b).at(-1)
+    const chords = kept[0]?.at === 0 || !held ? kept : [{ ...held, at: 0 }, ...kept]
+    const bar: DraftBar = { ...placed.bar, ticks: placed.bar.ticks - cut, chords }
+    const slots = slotsOf(next)
+    return spliceAll(
+      withSlots(
+        next,
+        slots.map((slot, i) => (i === index ? { ...slot, bar } : slot)),
+      ),
+      placed.start + a,
+      cut,
+      0,
+    )
+  }, draft)
+}

@@ -29,6 +29,7 @@ import {
 import { lineEndMoved, setBarLengths } from './bars'
 import { fillSlashes } from './slashes'
 import { realizeChords } from './realize'
+import { timeRemoved } from './remove-time'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice, exchangeVoices } from './voices'
@@ -853,6 +854,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             struck: null,
             selection: state.selection,
           })
+    case 'removeTime':
+      return timeRemoved(state)
     case 'exchangeVoices':
       return isHandLayer(layer)
         ? commit(state, exchangeVoices(draft, layer, chosenBars(state)), {

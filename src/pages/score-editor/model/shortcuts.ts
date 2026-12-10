@@ -107,6 +107,12 @@ export const TOOL_SHORTCUTS = {
     mod: true,
     does: { type: 'bars', edit: 'delete' },
   },
+  removeTime: {
+    code: 'Delete',
+    cap: 'Delete',
+    mod: true,
+    does: { type: 'removeTime' },
+  },
   newLine: { code: 'Enter', cap: 'Enter', mod: true, does: { type: 'bars', edit: 'newLine' } },
   repeatStart: {
     code: 'BracketLeft',

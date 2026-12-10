@@ -1232,6 +1232,15 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Remove selected range (built 2026-12-10)
+
+MuseScore's Remove selected range (Ctrl+Del): ⌘Delete, and the note's right-click menu before Delete, take the chosen
+span's time out of the score on every staff, with its chords, pedal and marks: the bar shortens (bar 2 of
+`cum-va-fi` becomes 7/8 when its first eighth goes, its time signature printed and 4/4 back after), a bar wholly inside
+the span goes, and the music after closes up. With no range chosen, the span is the chosen note's or chord's length.
+One Undo. ⌘⌫ stays Delete bars. `bars.ts` (`removeTime`), `remove-time.ts` (`timeSpan`, `canRemoveTime`), action
+`removeTime`, tool `removeTime`.
+
 #### The board's palette level with the app (2026-12-10)
 
 A key-by-key comparison of the app's palette (its keys' names, section by section, at 1710) against the Editor boards'

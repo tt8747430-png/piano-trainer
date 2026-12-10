@@ -7,6 +7,7 @@ import {
   whyNoPaste,
   canPasteScaled,
   canSwapClip,
+  canRemoveTime,
   type EditorAction,
   type EditorState,
 } from '@/features/score-editor'
@@ -66,6 +67,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const halves = useEditorState((state) => canPasteScaled(state, 'pasteHalf'))
   const doubles = useEditorState((state) => canPasteScaled(state, 'pasteDouble'))
   const swaps = useEditorState(canSwapClip)
+  const removable = useEditorState(canRemoveTime)
   const mac = useShortcutsPlatform()
   const caps = modifierCaps(mac)
   const recording = takes.stage !== 'idle'
@@ -169,6 +171,14 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                 {item(t('hide'), act({ type: 'hide' }), toolKeys('hide'))}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
+              <DropdownMenuItem
+                variant="destructive"
+                disabled={!removable}
+                onClick={act({ type: 'removeTime' })}
+              >
+                {t('removeTime')}
+                <DropdownMenuShortcut>{toolKeys('removeTime')}</DropdownMenuShortcut>
+              </DropdownMenuItem>
               <DropdownMenuItem variant="destructive" onClick={act({ type: 'delete' })}>
                 {t('deleteNotes')}
                 <DropdownMenuShortcut>{mac ? '⌫' : 'Delete'}</DropdownMenuShortcut>

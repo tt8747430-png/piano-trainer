@@ -376,7 +376,7 @@ _CTXROW = lambda l, k, cap, col=None: ('html', f'<button type="button" role="men
 _CTXTHING = [_CTXROW('Cut', 'cut', '⌘X'), _CTXROW('Copy', 'copy', '⌘C'), _CTXROW('Paste', 'paste', '⌘V'), _CTXROW('Paste half duration', 'pasteHalf', ''), _CTXROW('Paste double duration', 'pasteDouble', ''), _CTXROW('Swap with clipboard', 'swapClip', ''), ('sep', ''),
              _CTXROW('Up a semitone', 'up', '⇧↑'), _CTXROW('Down a semitone', 'down', '⇧↓'), _CTXROW('Up an octave', 'up8', '⌘↑'), _CTXROW('Down an octave', 'down8', '⌘↓'), _CTXROW('Respell', 'respell', '⇧J'), ('sep', ''),
              _CTXROW('Tie', 'tie', ','), _CTXROW('Voice 2', 'voice', '⇧V'), _CTXROW('Flip', 'flip', '⇧X'), _CTXROW('Hide', 'hide', '⌘⇧H'), ('sep', ''),
-             _CTXROW('Delete', 'delete', '⌫', RED)]
+             _CTXROW('Remove selected range', 'removeTime', '⌘⌦', RED), _CTXROW('Delete', 'delete', '⌫', RED)]
 _CTXPAPER = [_CTXROW('Paste', 'paste', '⌘V'), _CTXROW('Paste half duration', 'pasteHalf', ''), _CTXROW('Paste double duration', 'pasteDouble', ''), ('sep', ''),
              _CTXROW('Chord symbol', 'chord', '⌘K'), _CTXROW('Lyrics', 'lyrics', '⌘L'), _CTXROW('Dynamic', 'dynamic', '⇧D'), _CTXROW('Text', 'text', '⌘E'), _CTXROW('Rehearsal mark', 'mark', '⌥M'), ('sep', ''),
              _CTXROW('Bar after', 'barAfter', '⌥↩'), _CTXROW('Bar at the end', 'barEnd', '⌘⇧↩'), _CTXROW('New line', 'newLine', '⌘↩'), ('sep', ''),
@@ -387,7 +387,7 @@ def _CTXMENU():
 _SELMENU0 = SELMENU
 SELMENU = lambda: _SELMENU0() + _CTXMENU()
 _CTXJS = ("ctxThing: st.ctx === 'thing', ctxPaper: st.ctx === 'paper', ctxPos: st.ctxPos ?? 'left: 16px; top: 120px', ctxClose: () => set({ ctx: null }), ctxDo: () => set({ ctx: null }), "
-          "openCtx: (e) => { e.preventDefault(); let n = e.currentTarget; while (n && !n.querySelector('[data-ctxroot]')) n = n.parentElement; const p = n ? n.querySelector('[data-ctxroot]') : document.body, r = p.getBoundingClientRect(), k = (r.width / p.offsetWidth) || 1, x = Math.round((e.clientX - r.left) / k), y = Math.round((e.clientY - r.top) / k), t = e.target, thing = !!(t && t.closest && t.closest('svg') && t.tagName !== 'svg' && t.tagName !== 'rect'), h = thing ? 812 : 688, W = p.offsetWidth, H = p.offsetHeight; set({ ctx: thing ? 'thing' : 'paper', ctxPos: 'left: ' + Math.min(x, W - 268) + 'px; top: ' + Math.max(8, Math.min(y, H - h - 8)) + 'px' }); }, ")
+          "openCtx: (e) => { e.preventDefault(); let n = e.currentTarget; while (n && !n.querySelector('[data-ctxroot]')) n = n.parentElement; const p = n ? n.querySelector('[data-ctxroot]') : document.body, r = p.getBoundingClientRect(), k = (r.width / p.offsetWidth) || 1, x = Math.round((e.clientX - r.left) / k), y = Math.round((e.clientY - r.top) / k), t = e.target, thing = !!(t && t.closest && t.closest('svg') && t.tagName !== 'svg' && t.tagName !== 'rect'), h = thing ? 856 : 688, W = p.offsetWidth, H = p.offsetHeight; set({ ctx: thing ? 'thing' : 'paper', ctxPos: 'left: ' + Math.min(x, W - 268) + 'px; top: ' + Math.max(8, Math.min(y, H - h - 8)) + 'px' }); }, ")
 ED4 = ED4.replace('    return { ...common(st, set),', '    return { ...common(st, set), ' + _CTXJS, 1)
 eph4 = eph4.replace('<article aria-label="Page 1" ', '<article aria-label="Page 1" onContextMenu="{{openCtx}}" ')
 elm4 = elm4.replace('<article aria-label="Page 1" ', '<article aria-label="Page 1" onContextMenu="{{openCtx}}" ')

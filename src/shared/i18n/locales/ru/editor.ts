@@ -137,6 +137,7 @@ export const editor: LocaleResources['editor'] = {
   pasteHalf: 'Вставить с половинными длительностями',
   pasteDouble: 'Вставить с удвоенными длительностями',
   swapClip: 'Обменять с буфером',
+  removeTime: 'Удалить выделенный отрезок',
   clip: {
     nothing: 'У курсора нечего копировать',
     empty: 'Буфер обмена пуст',

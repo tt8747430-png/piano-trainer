@@ -61,6 +61,7 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.barAfter'), shown: keys('barAfter'), run: () => run.tool('barAfter') },
     { label: t('shortcuts.barEnd'), shown: keys('barEnd'), run: () => run.tool('barEnd') },
     { label: t('shortcuts.barDelete'), shown: keys('barDelete'), run: () => run.tool('barDelete') },
+    { label: t('removeTime'), shown: keys('removeTime'), run: () => run.tool('removeTime') },
     { label: t('shortcuts.newLine'), shown: keys('newLine'), run: () => run.tool('newLine') },
     { label: t('shortcuts.repeats'), shown: keys('repeatStart', 'repeatEnd') },
     {

@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Remove selected range (the loop, 2026-12-10, MuseScore's Ctrl+Del):** ⌘Delete takes the chosen span's time out
+  of every staff; the bar shortens.
 - **Five caesuras (the loop, 2026-12-10, Dorico's Holds and Pauses):** Articulations hold Caesura, Thick, Short,
   Curved and Single-stroke after the Breath mark; MusicXML 4's caesura values both ways.
 - **Paste half and double duration, Swap with clipboard (the loop, 2026-12-10, MuseScore's Edit menu):** the

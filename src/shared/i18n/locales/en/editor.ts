@@ -135,6 +135,7 @@ export const editor = {
   pasteHalf: 'Paste half duration',
   pasteDouble: 'Paste double duration',
   swapClip: 'Swap with clipboard',
+  removeTime: 'Remove selected range',
   clip: {
     nothing: 'Nothing to copy at the caret',
     empty: 'The clipboard is empty',
