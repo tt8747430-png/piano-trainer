@@ -8,12 +8,12 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · 97470e085 · TREM5 · Ornaments gain Tremolo, five strokes and Two-note tremolo, five strokes, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 333fc0c4a · OSSIA · Bars gains Ossia, Swap with ossia and Remove ossia after Reset positions; the right-click menus Paste as ossia, as MuseScore's, Dorico's and Sibelius's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 3c16f0259 · RESETBARS · Bars gains Reset positions after Chord symbols from the notes, as MuseScore's Reset shapes and positions · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · b0f6f9fa7 · SWAPST · Notes gains Swap staves after Exchange voices, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
+- 2026-12-10 · 97470e085 · TREM5 · Ornaments gain Tremolo, five strokes and Two-note tremolo, five strokes, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
+- 2026-12-10 · 333fc0c4a · OSSIA · Bars gains Ossia, Swap with ossia and Remove ossia after Reset positions; the right-click menus Paste as ossia, as MuseScore's, Dorico's and Sibelius's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
+- 2026-12-10 · 3c16f0259 · RESETBARS · Bars gains Reset positions after Chord symbols from the notes, as MuseScore's Reset shapes and positions · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
+- 2026-12-10 · b0f6f9fa7 · SWAPST · Notes gains Swap staves after Exchange voices, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
 - 2026-12-10 · 9cd5ebee6 · MEETNEXT · Notes gains Extend to next note and Shorten to next note after the Scissors, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
 - 2026-12-10 · 3adcb83c6 · CHORDNAMES · Bars gains Chord symbols from the notes after Realize chord symbols, as Dorico's Generate chord symbols · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
 - 2026-12-10 · dc729fc21 · PASTEVOICE · The right-click menus gain Paste into voice 1 and Paste into voice 2 after Paste double duration, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
