@@ -59,23 +59,10 @@ after every compaction, so the plan is read from the file, never from a summary.
   window's minimise, maximise and close; Layout's "Space between staves 6 spaces" over a bare bar; the editor laptop
   with the score and keys in the top third and a second scrollbar beside a bare page under them; Layout's Text styles
   as radio rows and segmented pt choices.)
-- 2026-12-10: "and here why it says preview when i can edit all of this. remove the preview and make proper
-  implementation of the layout to be live." (screenshot: Layout open, "Preview of your score" over the page, the
-  score editable under it.)
-- 2026-12-10: "and i dont like this addint chords palete, refactor it. i want to type direclty in the chord box and
-  not in a separate box. i dont know but refactor it also."
 - 2026-12-10: "and i added to you all the palete of the dorico and also the structures and groupings and all the
   windows and tabs and group them better like it does or make a more intuitive layout" · "i mean the images" (the
   images did not reach the session; asked again; meanwhile `research/dorico/palettes`, `ui-flow` and the Dorico
   screens in `reference-apps/dorico` are the source.)
-- 2026-12-10: "i dont like this chords edit, make proper refactor with proper styles and layout, research for
-  examples and refactor"
-- 2026-12-10: "how can you speed up the development and design" (answered in chat; the speed-ups the loop can take alone are queued below)
-- 2026-12-10: "write in the one place spec and do you really read the feedback in full and hold in memory because it
-  is thousands of lines?" (done: decisions only in the spec; the log is history, grepped, never read whole)
-- 2026-12-10: "how would you refactor this list of items to read or compact or merge this and how would you refactor
-  the hook to read always the relevant things" · "imrpove also further and further refactor of these and better plan
-  and things like this"
 
 ## Queue (open)
 

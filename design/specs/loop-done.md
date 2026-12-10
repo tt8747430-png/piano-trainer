@@ -4,6 +4,19 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Asks
 
+- 2026-12-10: "and here why it says preview when i can edit all of this. remove the preview and make proper
+  implementation of the layout to be live." (screenshot: Layout open, "Preview of your score" over the page, the
+  score editable under it.) Done 6c76e2bf6.
+- 2026-12-10: "and i dont like this addint chords palete, refactor it. i want to type direclty in the chord box and
+  not in a separate box. i dont know but refactor it also." Done 2aa92a47d, 4092beb5b.
+- 2026-12-10: "i dont like this chords edit, make proper refactor with proper styles and layout, research for
+  examples and refactor" Done 9c805df61.
+- 2026-12-10: "how can you speed up the development and design" (answered in chat; the speed-ups the loop can take alone are queued below) Done: rounds one to three of design/specs/instructions-refactor.md.
+- 2026-12-10: "write in the one place spec and do you really read the feedback in full and hold in memory because it
+  is thousands of lines?" (done: decisions only in the spec; the log is history, grepped, never read whole)
+- 2026-12-10: "how would you refactor this list of items to read or compact or merge this and how would you refactor
+  the hook to read always the relevant things" · "imrpove also further and further refactor of these and better plan
+  and things like this" Done 640ee7958 … 149e254c0 (steps 1-7).
 - 2026-12-09: "why did you stop continue with all the score features all the thigns should be editable and so on read
   all the researches of the scores and scores editing and continue also implement all the musescore features"
 - 2026-12-09: "such exuses are not correct and also check whether you removed other features with such excuses. we
