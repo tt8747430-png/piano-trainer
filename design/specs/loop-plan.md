@@ -93,8 +93,8 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a rest dragged up or down moves it on the staff (v1087) (Sibelius N3, MEI `loc`);
   - [x] a stem's tip dragged along its stem lengthens or shortens it (pending publish) (Sibelius N7, MEI `stem.len`);
   - [x] a beam dragged across its notes flips its stems (pending publish) (Sibelius N8, the stem gesture for a whole beam);
-  - [ ] a tie's or slur's middle dragged up or down flips or deepens its arch (Sibelius N14, L9; MEI `curvedir`,
-        `bulge`);
+  - [x] a tie dragged across its notes flips its arch (Sibelius N14) (pending publish);
+  - [ ] a slur's middle knob dragged deepens or flattens its arch (Sibelius L9's middle handles, MEI `bulge`);
   - [ ] a tuplet's number dragged across its notes flips it (Sibelius N20, MEI `bracket.place`);
   - [ ] a note dragged onto the other hand's staff crosses it there (Dorico's cross-staff, Sibelius D0.6);
   - [ ] ⌥-drag copies a mark to where it is dropped (Sibelius ⌥-click, MuseScore ⌃⇧-drag);
