@@ -77,7 +77,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
       MuseScore (palette cell size, "Show names"), Dorico and Sibelius show theirs.
 - [x] The palette popped out into a floating window and back (full screen built, v1082; hide all is ⌘\ Fold, the rail being Dorico's mode strip; panels on the right as Flat and Dorico's right zone), as MuseScore's undockable palettes and Dorico's panels;
       then the layout's other questions (panel sides, widths, hide all panels, a full-screen score) asked of every editor.
-- [ ] Real-life gestures (owner, 2026-12-10), each researched in `sibelius/` score-interactions and drags,
+- [x] Real-life gestures (owner, 2026-12-10), each researched in `sibelius/` score-interactions and drags,
       `dorico/ui-flow`, MuseScore and Flat first, drawn, then built:
   - [x] a slur's end dragged onto another note re-attaches it there (built earlier, spec item 5; listed in Shortcuts);
   - [x] a drag from one stem's tip to another's beams the notes between (v1085);
@@ -96,9 +96,9 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a tie dragged across its notes flips its arch (Sibelius N14) (v1088);
   - [x] a slur's middle knob dragged deepens or flattens its arch (v1088) (Sibelius L9's middle handles, MEI `bulge`);
   - [x] a tuplet's number dragged across its notes flips it (v1088) (Sibelius N20, MEI `bracket.place`);
-  - [x] a note dragged onto the other hand's staff crosses it there (pending publish) (Dorico's cross-staff, Sibelius D0.6);
-  - [x] ⌥-drag copies a mark to where it is dropped (pending publish) (Sibelius ⌥-click, MuseScore ⌃⇧-drag);
-  - [x] a line's last bar dragged down to the next line moves it there (the line's end grip; pending publish) (Sibelius Y2, the system's end handle).
+  - [x] a note dragged onto the other hand's staff crosses it there (v1089) (Dorico's cross-staff, Sibelius D0.6);
+  - [x] ⌥-drag copies a mark to where it is dropped (v1089) (Sibelius ⌥-click, MuseScore ⌃⇧-drag);
+  - [x] a line's last bar dragged down to the next line moves it there (the line's end grip; v1089) (Sibelius Y2, the system's end handle).
 - [x] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
       open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's words, v1084).
 - [ ] Finding: the Triplet tool on bar 1's chord of `cum-va-fi` rewrote the bar into dotted values under one 3 across
