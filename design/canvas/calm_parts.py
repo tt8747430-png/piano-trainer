@@ -80,7 +80,7 @@ def _step(p, clef):
     n = 'CDEFGAB'.index(p[0]) + 7 * int(p[1])
     return n - (('CDEFGAB'.index('E') + 28) if clef == 't' else ('CDEFGAB'.index('G') + 14))
 GEO = {}
-def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True):
+def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True, arc=False):
     s = size; sp = 8 * s; out = []; gy = 0; H = 0
     geo = {'bars': [], 'chords': []}
     ln = lambda d, sw=0.9, c=INK: out.append(f'<path d="{d}" stroke="{c}" stroke-width="{sw}" fill="none"></path>')
@@ -149,6 +149,9 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True):
                 if on:
                     su = st < 4; y1 = (y - 3.5 * sp - 5 * s) if su else (y - 7 * s); y2 = (y + 7 * s) if su else (y + 3.5 * sp + 5 * s)
                     out.append(f'<rect x="{ex - 10 * s:.1f}" y="{y1:.1f}" width="{21 * s:.1f}" height="{y2 - y1:.1f}" rx="{6 * s:.1f}" fill="{ACCENT}" opacity=".55"></rect>')
+                    if arc:
+                        k = 1 if su else -1; ay = y + k * 6 * s
+                        out.append(f'<g data-tip="Drag to a note: a tie or a slur" style="cursor: crosshair"><path d="M{ex + 12 * s:.1f} {ay:.1f} Q{ex + 19 * s:.1f} {ay + k * 6 * s:.1f} {ex + 26 * s:.1f} {ay:.1f}" fill="none" stroke="{ACCENT}" stroke-width="{2.2 * s:.1f}" stroke-linecap="round"></path><circle cx="{ex + 26 * s:.1f}" cy="{ay:.1f}" r="{3 * s:.1f}" fill="{ACCENT}"></circle></g>')
                 ledgers(ex, st, mbase)
                 head(ex, y, d >= 2, col)
                 if d in (1.5, 3): out.append(f'<circle cx="{ex + 10 * s:.1f}" cy="{y - (sp / 2 if st % 2 == 0 else 0):.1f}" r="{1.6 * s:.1f}" fill="{col}"></circle>')

@@ -215,7 +215,7 @@ DESK = lambda pad: (f'<sc-if value="{{{{pageOn}}}}" hint-placeholder-val="{{{{tr
 PANO = lambda sc, pad: (f'<sc-if value="{{{{panoOn}}}}" hint-placeholder-val="{{{{false}}}}"><div class="nos" aria-label="Panorama" style="position: absolute; inset: 0; overflow-x: auto; overflow-y: hidden; background: {PAGE}; display: flex; align-items: flex-start">'
                         f'<div style="flex: none; padding: {pad}; zoom: {{{{zf}}}}">' + PANOSC(sc) + '</div></div></sc-if>')
 def PANOSC(sc, piano=True):
-    s = score_grand(0, [list(range(13))], sel=(3, 0), size=1.0, natural=sc, piano=piano).replace(ACCENT, '#85B8DC')
+    s = score_grand(0, [list(range(13))], sel=(3, 0), size=1.0, natural=sc, piano=piano, arc=True).replace(ACCENT, '#85B8DC')
     return LINELABEL(12 if sc < 1 else 14, '0 0 4px', True) + '<div style="position: relative">' + s + PLAYHEAD(GEO['last']) + '</div>'
 SCOREAREA = lambda inner: f'<div data-score style="flex: 1; min-height: 0; position: relative">{inner}</div>'
 VGRIP = (f'<div role="separator" aria-orientation="vertical" aria-label="Palette width" aria-valuenow="{{{{pw}}}}" aria-valuemin="280" aria-valuemax="520" tabindex="0" data-tip="Drag to resize" onPointerDown="{{{{dragPanel}}}}" onPointerMove="{{{{dragPanel}}}}" onKeyDown="{{{{keyPanel}}}}" '
@@ -295,7 +295,7 @@ PANEL_VIEW = _PHEAD('View') + VIEWPANEL(links=True)
 PANEL_NOT = ACCBODY.replace('{0}', _PHEAD('Notation').replace('<button type="button" aria-label="Fold the panel"', NAMESBTN() + '<button type="button" aria-label="Fold the panel"', 1) + f'<div class="nos" style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 20px">{ACCPANEL()}{ED_SECTIONS()}</div>')
 SEARCHCARD = SEARCHCARD_F(((UNDO, 'Undo', '⌘Z'), (REDO, 'Redo', '⇧⌘Z'), (COPYI, 'Copy', '⌘C'), (PASTEI, 'Paste', '⌘V'), (LAYOUTI, 'Layout', '')))
 KEYSCARD = KEYSCARD_F(((('Playback', (('Play or stop', 'Space'), ('Go to start', '⌃Space'), ('Loop', 'L'))), ('Notes', (('Note input', 'N'), ('Whole to sixteenth', '7 6 5 4 3'), ('Rest', '0'), ('Dot', '.'), ('Tie', ','), ('Sharp, flat, natural', '+ − =')))),
-                       (('Editing', (('Undo', '⌘Z'), ('Redo', '⇧⌘Z'), ('Copy, cut, paste', '⌘C ⌘X ⌘V'), ('Delete', '⌫'), ('Next or previous bar', '⌘→ ⌘←'), ('Go to bar', '⌘G'), ('Add a bar', '⌥Enter'), ('Menu at the caret', '⇧F10'))), ('On the score', (('Move a mark', 'Drag'), ('Attach it to another note', '⇧ Drag'), ('Move a slur’s end to a note', 'Drag its end'), ('Beam notes together', 'Stem to stem'), ('Break a beam', 'Drag a stem away'))),),
+                       (('Editing', (('Undo', '⌘Z'), ('Redo', '⇧⌘Z'), ('Copy, cut, paste', '⌘C ⌘X ⌘V'), ('Delete', '⌫'), ('Next or previous bar', '⌘→ ⌘←'), ('Go to bar', '⌘G'), ('Add a bar', '⌥Enter'), ('Menu at the caret', '⇧F10'))), ('On the score', (('Move a mark', 'Drag'), ('Attach it to another note', '⇧ Drag'), ('Move a slur’s end to a note', 'Drag its end'), ('Beam notes together', 'Stem to stem'), ('Break a beam', 'Drag a stem away'), ('Tie or slur', 'Drag the arc to a note'))),),
                        (('View', (('Practice or Edit', 'P E'), ('Piano keys', 'K'), ('Transpose', 'T'), ('Zoom in or out', '⌘+ ⌘−'), ('Actual size', '⌘0'), ('Full screen', '⇧⌘F'), ('Fold the panel', '⌘\\'), ('Palette sections', '⌘⌥1 … ⌘⌥9'), ('Search', '/ ⌘K'), ('Print', '⌘P'), ('Shortcuts', '?'))),)), 960)
 import re as _re
 _NOTES = _re.search(r'const NOTES = (\[.*?\]);', open('/home/user/piano-trainer/design/canvas/player/base/PlayerApp.dc.html').read()).group(1)
