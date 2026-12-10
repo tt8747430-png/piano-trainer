@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react'
+import { use, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
+import { KeysWait } from '../keys-wait'
 
 const COLUMNS = 'grid-cols-4 min-[380px]:grid-cols-7'
 
@@ -60,15 +61,17 @@ export function PickerCell({
   onClick: () => void
   children: ReactNode
 }) {
+  const wait = use(KeysWait)
   return (
     <button
       type="button"
       aria-label={label}
-      title={label}
+      title={wait === null ? label : `${label}: ${wait}`}
       aria-pressed={pressed}
+      aria-disabled={wait !== null || undefined}
       disabled={disabled}
-      onClick={onClick}
-      className="grid min-h-13 min-w-11 place-items-center bg-card px-0.5 text-foreground/75 choice focus-visible:z-10 focus-visible:-outline-offset-3 disabled:opacity-50 motion-reduce:transition-none"
+      onClick={wait === null ? onClick : undefined}
+      className="grid min-h-13 min-w-11 place-items-center bg-card px-0.5 text-foreground/75 choice focus-visible:z-10 focus-visible:-outline-offset-3 disabled:opacity-50 aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-card motion-reduce:transition-none"
     >
       {children}
     </button>

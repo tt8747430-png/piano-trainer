@@ -1,43 +1,53 @@
 import { describe, expect, it } from 'vitest'
-import { needsNote, openCategories, PALETTE_CATEGORIES } from './palette-categories'
+import { categoryWait, PALETTE_CATEGORIES } from './palette-categories'
 
 describe('the palette’s categories', () => {
-  it('holds every tool in one palette in Flat’s order, the tools used last first, the fields’ keys among their kin (ADR 0096)', () => {
+  it('reads as Dorico’s toolboxes: the notes’ own sections, then the notations as a score is read', () => {
     expect(PALETTE_CATEGORIES).toEqual([
       'recent',
       'notes',
       'pitch',
       'articulations',
-      'ornaments',
-      'dynamics',
-      'measures',
       'clef',
       'key',
       'time',
+      'tempo',
+      'dynamics',
+      'ornaments',
       'repeats',
+      'measures',
       'text',
     ])
   })
 
-  it('shows what works where the caret writes: every tool on a staff, a single one too (ADR 0097)', () => {
-    expect(openCategories('chords')).toEqual([
+  it('keeps every section on the chord row, greyed with its reason where it needs a staff', () => {
+    for (const category of [
+      'pitch',
+      'articulations',
+      'ornaments',
+      'dynamics',
+      'tempo',
+      'clef',
+    ] as const)
+      expect(categoryWait(category, 'chords', true)).toBe('onStaff')
+    for (const category of [
       'recent',
       'notes',
       'measures',
       'key',
       'time',
       'repeats',
-    ])
-    expect(openCategories('staff0')).toEqual(PALETTE_CATEGORIES)
-    expect(openCategories('lh')).toEqual(PALETTE_CATEGORIES)
+      'text',
+    ] as const)
+      expect(categoryWait(category, 'chords', false)).toBeNull()
   })
 
-  it('asks for a note before the categories whose every tool changes notes (R32-B)', () => {
+  it('asks for a note before the categories whose every tool changes notes', () => {
     for (const category of ['pitch', 'articulations', 'ornaments', 'dynamics'] as const) {
-      expect(needsNote(category, false)).toBe(true)
-      expect(needsNote(category, true)).toBe(false)
+      expect(categoryWait(category, 'staff0', false)).toBe('chooseNote')
+      expect(categoryWait(category, 'staff0', true)).toBeNull()
     }
     for (const category of ['notes', 'measures', 'clef', 'key', 'time', 'repeats', 'text'] as const)
-      expect(needsNote(category, false)).toBe(false)
+      expect(categoryWait(category, 'lh', false)).toBeNull()
   })
 })

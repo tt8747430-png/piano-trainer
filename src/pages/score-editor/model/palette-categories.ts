@@ -30,9 +30,6 @@ const ANY_ROW: readonly PaletteCategory[] = [
   'text',
 ]
 
-const categoryOpen = (category: PaletteCategory, layer: Layer): boolean =>
-  ANY_ROW.includes(category) || layer !== 'chords'
-
 export const RECENT_FROM: readonly PaletteCategory[] = [
   'notes',
   'pitch',
@@ -42,13 +39,19 @@ export const RECENT_FROM: readonly PaletteCategory[] = [
   'text',
 ]
 
-export const openCategories = (layer: Layer): readonly PaletteCategory[] =>
-  PALETTE_CATEGORIES.filter((category) => categoryOpen(category, layer))
-
 const ON_NOTES: readonly PaletteCategory[] = ['pitch', 'articulations', 'ornaments', 'dynamics']
 
-export const needsNote = (category: PaletteCategory, chosen: boolean): boolean =>
-  !chosen && ON_NOTES.includes(category)
+export type CategoryWait = 'onStaff' | 'chooseNote'
+
+export function categoryWait(
+  category: PaletteCategory,
+  layer: Layer,
+  chosen: boolean,
+): CategoryWait | null {
+  if (layer === 'chords' && !ANY_ROW.includes(category)) return 'onStaff'
+  if (!chosen && ON_NOTES.includes(category)) return 'chooseNote'
+  return null
+}
 
 export const JUMP_SIGNS = {
   segno: '\u{1D10B}',

@@ -77,6 +77,7 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   reason: {
+    onStaff: 'Выберите ноту на нотном стане.',
     nothingToUndo: 'нечего отменить',
     nothingToRedo: 'нечего повторить',
     whileRecording: 'не во время записи',

@@ -34,7 +34,6 @@ const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter((group) => group !== 'tempo')
 
 export function ClefKeys() {
   const at = useClefAt()
-  if (!at.staff) return null
   return <ClefPicker staff={at.staff} bar={at.bar} to={at.to} current={at.current} />
 }
 

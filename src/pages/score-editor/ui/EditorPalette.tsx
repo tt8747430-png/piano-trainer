@@ -18,8 +18,8 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { gripRelease } from '../model/grip'
 import {
   isPaletteCategory,
-  needsNote,
-  openCategories,
+  categoryWait,
+  PALETTE_CATEGORIES,
   RECENT_FROM,
   type PaletteCategory,
 } from '../model/palette-categories'
@@ -65,15 +65,15 @@ const SLIDE = 0.22
 function useCategory(): readonly [PaletteCategory, (category: PaletteCategory) => void] {
   const settings = useSettingsStoreApi()
   const saved = useSettings(selectPaletteCategory)
-  const open = openCategories(useEditorState((state) => state.layer))
-  const wanted = isPaletteCategory(saved) ? saved : 'notes'
-  const category = open.includes(wanted) ? wanted : (open[0] ?? 'measures')
+  const category = isPaletteCategory(saved) ? saved : 'notes'
   return [category, (next) => setPaletteCategory(settings, next)] as const
 }
 
 function Category({ category }: { category: PaletteCategory }) {
   const { t } = useTranslation('editor')
-  const waits = useEditorState((state) => needsNote(category, chosenNotes(state).length > 0))
+  const waits = useEditorState((state) =>
+    categoryWait(category, state.layer, chosenNotes(state).length > 0),
+  )
   const fold = `palette.${category}`
   const shut = useSettings(selectSectionFolded(fold))
   const title = t(`palette.category.${category}`)
@@ -81,7 +81,7 @@ function Category({ category }: { category: PaletteCategory }) {
     <PaletteSection category={category} title={title}>
       <FoldHead fold={fold} title={title} />
       {shut ? null : (
-        <KeysWait value={waits ? t('reason.chooseNote') : null}>
+        <KeysWait value={waits ? t(`reason.${waits}`) : null}>
           <Tools category={category} />
         </KeysWait>
       )}
@@ -204,11 +204,10 @@ function Tools({ category }: { category: PaletteCategory }) {
 function RecentKeys() {
   const { t } = useTranslation('editor')
   const recent = useSettings(selectPaletteRecent)
-  const open = openCategories(useEditorState((state) => state.layer))
   return (
     <KeyGrid label={t('palette.category.recent')}>
       <RecentTools value={recent}>
-        {RECENT_FROM.filter((category) => open.includes(category)).map((category) => (
+        {RECENT_FROM.map((category) => (
           <RecentFrom key={category} category={category} />
         ))}
       </RecentTools>
@@ -218,9 +217,11 @@ function RecentKeys() {
 
 function RecentFrom({ category }: { category: PaletteCategory }) {
   const { t } = useTranslation('editor')
-  const waits = useEditorState((state) => needsNote(category, chosenNotes(state).length > 0))
+  const waits = useEditorState((state) =>
+    categoryWait(category, state.layer, chosenNotes(state).length > 0),
+  )
   return (
-    <KeysWait value={waits ? t('reason.chooseNote') : null}>
+    <KeysWait value={waits ? t(`reason.${waits}`) : null}>
       <Tools category={category} />
     </KeysWait>
   )
@@ -235,8 +236,7 @@ function Laid({ children }: { children: ReactNode }) {
 }
 
 function Sections() {
-  const categories = openCategories(useEditorState((state) => state.layer))
-  return categories.map((category) => <Category key={category} category={category} />)
+  return PALETTE_CATEGORIES.map((category) => <Category key={category} category={category} />)
 }
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
@@ -251,7 +251,7 @@ function useSectionInSight(
 ) {
   const motionOf = useScrollMotion()
   const spied = useRef<PaletteCategory | null>(null)
-  const categories = openCategories(useEditorState((state) => state.layer))
+  const categories = PALETTE_CATEGORIES
   useEffect(() => {
     const element = box.current
     if (!element || spied.current === category) return
@@ -310,7 +310,7 @@ function CategoryStrip({
   glide?: boolean
 }) {
   const { t } = useTranslation('editor')
-  const categories = openCategories(useEditorState((state) => state.layer)).filter(
+  const categories = PALETTE_CATEGORIES.filter(
     (category): category is Exclude<PaletteCategory, 'recent'> => category !== 'recent',
   )
   const strip = useRef<HTMLDivElement>(null)
@@ -510,7 +510,7 @@ export function PaletteSheet({
 function useDockedCategory(strip: RefObject<HTMLElement | null>) {
   const [category, choose] = useCategory()
   const motionOf = useScrollMotion()
-  const categories = openCategories(useEditorState((state) => state.layer))
+  const categories = PALETTE_CATEGORIES
   useEffect(() => {
     const element = strip.current
     if (!element) return

@@ -47,3 +47,12 @@ molto accel., Larghissimo, D.C. al Fine, cantabile, Sostenuto pedal; 24 keys) ra
 and every name was cut with an ellipsis. The sign column now grows to its sign (at least 40), the name wraps onto a
 second line in the 44-high row and is never cut, and a word key keeps a whole row, as when names are off (`NAMED`,
 `palette-keys.tsx`). Names off, nothing overflows but the repeat signs' staff lines, drawn edge to edge on purpose.
+
+### No section hidden on the chord row (2026-12-10)
+
+With the caret on the chord row the palette left out six sections (Pitch and representation, Articulations, Clef,
+Tempo, Dynamics, Ornaments), so the palette changed shape as the caret moved. Every section now stays in place,
+greyed with its reason in each key's tip, "Choose a note on a staff." (`categoryWait`, `palette-categories.ts`); the
+sections that change notes still wait, off the chord row, with "Select one or more notes first." The picker cells
+(clefs, keys, times) take the same wait as the keys (`PickerCell` reads `KeysWait`), so the Clef grid greys rather
+than vanishing when no staff is chosen.

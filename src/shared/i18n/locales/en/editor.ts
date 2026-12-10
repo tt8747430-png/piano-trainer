@@ -75,6 +75,7 @@ export const editor = {
     },
   },
   reason: {
+    onStaff: 'Choose a note on a staff.',
     chooseNote: 'Select one or more notes first.',
     noArticulations: 'Select notes with articulations first.',
     noAccidentals: 'Select notes with accidentals first.',
