@@ -57,7 +57,6 @@ what the owner sees, then housekeeping, then what waits on the owner.
       delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
 - [ ] [dorico] Properties unset until switched on, Locally/Globally (`CONTEXT_MENUS_AND_INSPECTOR.md`).
 - [ ] [dorico] Staff spacing dragged (Concertina, Independent) and Note spacing changes from a point (`LAYOUT_ON_SCORE.md`).
-- [ ] [flat] Lyric field keys: Space on, - hyphen, _ melisma, ↑/↓ verse, empty deletes (`TEXT_AND_CHORD_SYMBOLS.md`).
 - [ ] [flat] Touch: drag-to-add with a loupe and per-line haptic tick; two/three-finger tap undo/redo (phone).
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.

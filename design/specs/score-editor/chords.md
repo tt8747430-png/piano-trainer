@@ -125,3 +125,9 @@ screen) name a chord at the caret, and the caret then steps on by the chosen val
 input by playing (Ref p.543; `PIANO_TRAINER_VS_SIBELIUS.md` §2.6: "the caret advances"), so a song's chords are
 played in one after another. A key joining the same stroke renames that chord where it was struck, not at the
 moved caret (`keys-played.ts`). Nothing drawn changes; the board's chord row is as before.
+
+### Lyrics typed as Flat and Dorico type them (checked 2026-12-10)
+
+Checked against `flat/score-editing/TEXT_AND_CHORD_SYMBOLS.md` §3: Space commits and goes to the next note, ⇧Space
+back; - commits with a hyphen, _ with a melisma; ↑ ↓ change verse; an emptied syllable is removed. ⌥Space types a
+space inside the syllable (an elision), on every platform.

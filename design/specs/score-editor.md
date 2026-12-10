@@ -72,6 +72,7 @@ printed time and key signatures open their categories); the gear holds only what
 - Realize chord symbols (built 2026-12-10)
 - Chord targets grow both ways (built 2026-12-10)
 - Chord symbols by playing move on (built 2026-12-10)
+- Lyrics typed as Flat and Dorico type them (checked 2026-12-10)
 
 ## Audio and playback (`score-editor/audio.md`)
 
