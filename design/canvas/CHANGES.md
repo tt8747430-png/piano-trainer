@@ -8,11 +8,16 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · 778cf78f1 · TESTSOUND · Audio › Volume's part cards gain Test sound (Play) before Solo, as Sibelius's Mixer · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · **pending**
-- 2026-12-10 · 71099d896 · SCRUB · Keyboard shortcuts gains Scrub back or on (⇧[ ⇧]) after Go to start, as Sibelius's scrub · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · **pending**
-- 2026-12-10 · 83aa18cad · FINALGAP · Playback options gains Gap after final barlines (seconds, 2 s) after Repeats after D.C. and D.S., as Sibelius's Performance option · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 8d42bce45 · NOTESOFF · Playback options ends in All notes off (⇧O on a laptop), as Sibelius's All Notes Off · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
+
+- 2026-12-10 · 778cf78f1 · TESTSOUND · Audio › Volume's part cards gain Test sound (Play) before Solo, as Sibelius's Mixer · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1097
+
+- 2026-12-10 · 71099d896 · SCRUB · Keyboard shortcuts gains Scrub back or on (⇧[ ⇧]) after Go to start, as Sibelius's scrub · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1097
+
+- 2026-12-10 · 83aa18cad · FINALGAP · Playback options gains Gap after final barlines (seconds, 2 s) after Repeats after D.C. and D.S., as Sibelius's Performance option · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1097
+
+- 2026-12-10 · 8d42bce45 · NOTESOFF · Playback options ends in All notes off (⇧O on a laptop), as Sibelius's All Notes Off · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1097
+
 
 - 2026-12-10 · 39601e19e · TAPPTS · Live tempo's options gain Tap points (Beat · Half bar · Bar) after Count-in, as Sibelius's frequency of tap points · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1096
 
