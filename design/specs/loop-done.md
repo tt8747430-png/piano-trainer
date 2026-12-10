@@ -102,6 +102,9 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [tests] Bring the stale tests level: 16 in `ScoreEditorPage.test.tsx` (the phone's edit row now has Lasso and
+      Select, and more), 3 staff-name tests in `ScoreSheet.test.tsx`, `remembered-views` "opens a page Practice explores";
+      each fails on 0fa004d too, from earlier loop items run without tests.
 - [x] [engraving] Our own copy of Verovio, written up for the owner's word: what per-bar stretch and whole-line
       re-engraving would need, the WebAssembly build, LGPL's terms, the cost against what mei.ts and the overlays
       already give.

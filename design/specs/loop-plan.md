@@ -61,9 +61,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-- [ ] [tests] Bring the stale tests level: 16 in `ScoreEditorPage.test.tsx` (the phone's edit row now has Lasso and
-      Select, and more), 3 staff-name tests in `ScoreSheet.test.tsx`, `remembered-views` "opens a page Practice explores";
-      each fails on 0fa004d too, from earlier loop items run without tests.
 - [ ] [palette] Dorico's palettes copied precisely (owner: groups, panel tabs, layout; the research folder and the
       documentation for every unknown icon, nothing dropped as unknown). Done on the boards: the regroup (v1112), the
       Notations panels one at a time from a vertical strip with Dorico's sections (v1113). Next, in order:
