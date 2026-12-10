@@ -63,3 +63,9 @@ of a port; shoot only what it flags.
 `node design/canvas/checks/editor.mjs [routes…]` (dev server on 5191; `SIZES=1710x984,402x874`, `SHOTS=<dir>`)
 opens each route at each size and prints whether the page scrolls, the scrollbars and the panel's mode and box: one
 check in place of a scratch script per item.
+
+## A board's states in one command
+
+`RT=<scratchpad>/live/artifact-type/dc-runtime.js OUT=<dir> node design/canvas/checks/states.mjs EditorLaptop "The panel
+maximised" …` shoots the board at rest, then each named state, at half scale as JPEG (`DSF=1` for full). `run.mjs`
+takes `{ "state": "<name>" }` as a step, and `JPG=1` with `{ "shot": { "clip": {x, y, width, height} } }` for a crop.

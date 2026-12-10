@@ -79,3 +79,26 @@ Three tiers, by when a thing is needed.
 Not decided here (the owner's): removing skills from `.claude/skills` that this repo's work never loads
 (`vercel-composition-patterns`, `vite-react-best-practices`, `prototype`, `writing-skills`); their descriptions are in
 every message's context.
+
+## Round two (owner, 2026-12-10: "make more improvements and refactorings to speed up the development and the design
+
+including reading the images and other thigns like making screenshots. also the mcps that you use, the skills, the
+instructions, and other things")
+
+The owner's context panel, 38 minutes after a compaction: 418k of 550k used; messages 314k (57%), MCP tools 47k (48
+loaded), system tools 32k, skills 9.9k, memory files (`CLAUDE.md`) 5.2k.
+
+- **Built:** `states.mjs` (a board's states in one command), `run.mjs`'s `{ state }` step, JPEG and crops; `editor.mjs`
+  shots at half scale JPEG; `RULES.md`' Working light (numbers before pictures, cropped half-scale shots, filtered
+  output, sections not files, an agent for many-sources reading, a script for any act typed twice).
+- **The owner's settings, not the repo's** (a claude.ai account's connectors and plugins load in every session):
+  - Connectors: Firecrawl and Exa are the web research tools (Firecrawl's loaded tools and its 31 skills are most of
+    the MCP and skill load); Context7 is for library docs; Mobbin for screenshots of shipped apps; Supabase for the
+    database. Turning off Firecrawl and Exa while the loop works on the editor, and on again for a research round,
+    takes the most; Mobbin and Context7 are cheap (deferred or two tools).
+  - Plugins: `learning-framework`, `figma`, `cowork-plugin-management`, `engineering`, `superpowers` and the
+    `anthropic-skills` set load their skill descriptions in every session and this repo uses none of them in the loop.
+  - The repo's own skills nobody loads in this work: `vercel-composition-patterns`, `vite-react-best-practices`,
+    `prototype`, `writing-skills` (removing them is the owner's word).
+- **Next, in the repo:** `CLAUDE.md` trimmed to the map and the hard rules now that `RULES.md` carries the rest (it
+  loads in every message); a new session per area rather than one long session, the hook carrying the plan across.

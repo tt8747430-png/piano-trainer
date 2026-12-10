@@ -86,13 +86,28 @@ why. Changed in the same commit as its source.
 - Before a publish or a port: the screen check, 23 questions in one list; `edge-lines` draws the lines.
   → owner-way/references/screen-check.md
 
+## Working light (owner, 2026-12-10: "speed up the development and the design … reading the images … screenshots")
+
+- Numbers before pictures: `editor.mjs`, `shots.mjs`' report and an `eval` answer most checks; a screenshot is read
+  only for how things look.
+- A screenshot read is half scale JPEG (`states.mjs`, `editor.mjs SHOTS=` do it), cropped to the part in question
+  (`{ shot: { clip } }`); never a full 2x PNG, never the same state twice.
+- Tool output is filtered to what answers the question (`| tail`, `grep -c`, `head`); a file over 200 lines is read
+  by its section (`grep -n` the heading, then `offset`/`limit`), never whole; a file already read is not read again.
+- Reading many sources to get one conclusion (the Dorico images, a research folder, a reference site, a batch of
+  shots to review) goes to one agent (`Explore`, or `general-purpose` on a smaller model) that returns the findings,
+  so the pages stay out of this context.
+- One script per repeated act: when a command is typed a second time, it becomes a script in `design/canvas/checks`
+  or `scripts` and a line here.
+
 ## Checking
 
 - The editor in the app: `node design/canvas/checks/editor.mjs [routes]` (page scroll, scrollbars, the panel).
 - Shots with Tab rings and targets: `node .claude/skills/owner-way/scripts/shots.mjs http://localhost:5191 <dir>
 <routes>` (`SIZES=quick`, `TABS=n`). → testing
-- A board: `RT=<scratchpad>/live/artifact-type/dc-runtime.js CSP=1 node design/canvas/checks/run.mjs <Board> 1710
-1100 '<steps>' <prefix>`; a state by clicking "States", then its name.
+- A board's states: `RT=<scratchpad>/live/artifact-type/dc-runtime.js OUT=<dir> node design/canvas/checks/states.mjs
+<Board> "<State>" …` (rest first, then each state, half scale JPEG); a sequence of acts: `run.mjs` with steps
+  (`{ state }`, `click`, `drag`, `eval`, `shot`).
 - The rules themselves: `node scripts/rules-check.mjs` (paths that no longer exist, untagged queue items, tags with
   no read-map entry); the hook warns when its output passes 12k tokens; `node scripts/research-index.mjs` after adding
   research.

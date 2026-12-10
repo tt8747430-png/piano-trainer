@@ -37,7 +37,11 @@ const panel = () => {
 const browser = await launch()
 const lines = []
 for (const [width, height] of SIZES) {
-  const { page, context } = await openLearner(browser, { width, height }, { scale: 1 })
+  const { page, context } = await openLearner(
+    browser,
+    { width, height },
+    { scale: Number(process.env.DSF ?? 0.5) },
+  )
   for (const route of ROUTES) {
     await page.goto(BASE + route)
     await page.waitForSelector('svg g.note', { timeout: 30000 })
@@ -49,7 +53,11 @@ for (const [width, height] of SIZES) {
         (scroll.page > 0 ? '  PROBLEM page scrolls' : ''),
     )
     if (SHOTS)
-      await page.screenshot({ path: `${SHOTS}/${width}-${route.replace(/[^a-z0-9]+/gi, '-')}.png` })
+      await page.screenshot({
+        path: `${SHOTS}/${width}-${route.replace(/[^a-z0-9]+/gi, '-')}.jpg`,
+        type: 'jpeg',
+        quality: 70,
+      })
   }
   await context.close()
 }
