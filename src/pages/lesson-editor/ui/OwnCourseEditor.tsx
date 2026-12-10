@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
-import { useState, use, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { allJourneys, lessonById } from '@/entities/lesson'
 import { FolderTile } from '@/entities/library'
@@ -14,7 +14,7 @@ import {
 } from '@/entities/own-lessons'
 import { LookFields } from '@/features/manage-library'
 import { createOwnLesson, saveOwnCourse } from '@/features/manage-own-lessons'
-import { i18n, localeReady, localText, useLocale, type Locale } from '@/shared/i18n'
+import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import { LessonIcon, PanelPopover, type EditAction } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -93,8 +93,7 @@ export function OwnCourseEditor({
 }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  use(localeReady(locale))
-  const words = i18n.getFixedT(locale, 'learn')
+  const words = useFixedT(locale, 'learn')
   const navigate = useNavigate()
   const store = useOwnLessonsStoreApi()
   const own = useOwnLessons(selectOwnLessons)

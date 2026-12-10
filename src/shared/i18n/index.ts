@@ -1,7 +1,8 @@
-import i18n from 'i18next'
+import i18n, { type Namespace, type TFunction } from 'i18next'
+import { use } from 'react'
 import { initReactI18next } from 'react-i18next'
 import { en } from './locales/en'
-import type { Locale } from './locale'
+import { LOCALES, type Locale } from './locale'
 import type { LocaleResources } from './types'
 
 const NAMESPACES = [
@@ -49,6 +50,18 @@ export function localeReady(locale: Locale): Promise<void> {
   })
   readying.set(locale, loading)
   return loading
+}
+
+let allReady: Promise<void> | undefined
+
+export function allLocalesReady(): Promise<void> {
+  allReady ??= Promise.all(LOCALES.map(localeReady)).then(() => undefined)
+  return allReady
+}
+
+export function useFixedT<N extends Namespace>(locale: Locale, namespace: N): TFunction<N> {
+  use(localeReady(locale))
+  return i18n.getFixedT(locale, namespace)
 }
 
 export { i18n }

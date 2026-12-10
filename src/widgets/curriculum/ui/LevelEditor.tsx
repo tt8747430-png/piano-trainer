@@ -11,7 +11,7 @@ import {
 } from '@/entities/lesson'
 import { STAGE_PAINT } from '@/entities/step'
 import { PublishWord, useAddLesson, useJourneyDraft } from '@/features/edit-original'
-import { i18n, localText, useLocale, type Locale } from '@/shared/i18n'
+import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { cn, slug } from '@/shared/lib'
 import { ActionMenu, PAINT, say, sayUndo, ScaleIcon } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -36,7 +36,7 @@ function ChapterHead({
 }) {
   const { t } = useTranslation('learn')
   const shown = useLocale()
-  const words = i18n.getFixedT(locale, 'learn')
+  const words = useFixedT(locale, 'learn')
   const name = localText(chapter.title, shown) || chapter.id
   const menu = t('edit.doc.chapterMenu', { title: name })
   return (
@@ -91,7 +91,7 @@ function LevelDocument({
   const { t } = useTranslation('learn')
   const shown = useLocale()
   const stepTitle = useStepTitle()
-  const words = i18n.getFixedT(locale, 'learn')
+  const words = useFixedT(locale, 'learn')
   const [journey, setJourney] = useState(initial)
   const latest = useRef(initial)
   const change = (next: Journey) => {

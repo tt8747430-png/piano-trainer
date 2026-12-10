@@ -18,7 +18,7 @@ import {
   type LessonVariant,
   type VariantExample,
 } from '@/entities/lesson'
-import { i18n, type LocalText } from '@/shared/i18n'
+import { useFixedT, type LocalText } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import type { BlockStyle } from '@/shared/lib/style'
 import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@/shared/lib/music'
@@ -339,7 +339,7 @@ function ImageFields({
   const { t } = useTranslation('learn')
   const id = useId()
   const locale = use(DocLocale)
-  const words = i18n.getFixedT(locale, 'learn')
+  const words = useFixedT(locale, 'learn')
   const wrong = block.src !== '' && imageSource(block.src) === null
   return (
     <>
@@ -456,9 +456,9 @@ export function ExampleView({
     if (was.current && !working) setOpened(false)
     was.current = working
   }, [working])
+  const words = useFixedT(locale, 'learn')
   if (!block) return <NodeViewWrapper />
   const open = opened && working
-  const words = i18n.getFixedT(locale, 'learn')
   const change = (next: LessonBlock) => updateAttributes({ block: next })
   const style = carriedStyleOf(node.attrs['style'])
   const shown = inStyle(block, style)

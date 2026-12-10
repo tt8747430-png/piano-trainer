@@ -3,7 +3,7 @@ import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PROGRESSION_STYLES, type LibraryProgression } from '@/entities/progression-library'
 import { useProgressionDraft } from '@/features/edit-original'
-import { i18n, localText, useLocale, type Locale } from '@/shared/i18n'
+import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { parseNumerals } from '@/shared/lib/music'
 import { cn, useSettingsWindow } from '@/shared/lib'
 import {
@@ -30,7 +30,7 @@ function ProgressionDocument({
   onChange: (progression: LibraryProgression) => void
 }) {
   const { t } = useTranslation('practice')
-  const words = i18n.getFixedT(locale, 'practice')
+  const words = useFixedT(locale, 'practice')
   const [progression, setProgression] = useState(initial)
   const change = (next: LibraryProgression) => {
     setProgression(next)

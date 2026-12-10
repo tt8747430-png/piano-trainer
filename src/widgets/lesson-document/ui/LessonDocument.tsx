@@ -3,7 +3,7 @@ import { EditorContent, ReactNodeViewRenderer, useEditor } from '@tiptap/react'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { About, Lesson } from '@/entities/lesson'
-import { i18n, type Locale } from '@/shared/i18n'
+import { i18n, useFixedT, type Locale } from '@/shared/i18n'
 import { cn, useKeyboardTop } from '@/shared/lib'
 import { fromEditorJson, toEditorJson } from '../model/doc-json'
 import { docExtensions } from '../model/doc-schema'
@@ -105,7 +105,7 @@ function BlocksDocument({
   about?: boolean
   onDoc: (doc: DocNode) => void
 }) {
-  const words = i18n.getFixedT(locale, 'learn')
+  const words = useFixedT(locale, 'learn')
   const slashKeys = useRef<SlashKeys | null>(null)
   const frame = useRef<HTMLDivElement>(null)
   const [styling, setStyling] = useState<number | null>(null)
