@@ -1,6 +1,8 @@
 import { ChevronDown, ChevronUp, History, Keyboard, Palette } from 'lucide-react'
+import { SmuflGlyph } from '@/shared/ui/smufl'
 import type { SheetField } from '@/widgets/score-sheet'
 import { fieldOf } from '../model/fields'
+import { KeySignGlyph } from './palette-glyph'
 import { MotionConfig, motion } from 'motion/react'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -305,20 +307,20 @@ function useSectionInSight(
 
 const CATEGORY_SIGN: Record<
   Exclude<PaletteCategory, 'recent'>,
-  { sign: ReactNode; face: 'music' | 'term' | 'serif' | 'sans' }
+  { sign: ReactNode; face: keyof typeof FACE }
 > = {
   notes: { sign: '♩', face: 'music' },
   pitch: { sign: '♭♯', face: 'music' },
   articulations: { sign: '>', face: 'serif' },
-  ornaments: { sign: 'tr', face: 'term' },
-  dynamics: { sign: 'ppp', face: 'term' },
+  ornaments: { sign: <SmuflGlyph names={['ornamentTrill']} />, face: 'glyph' },
+  dynamics: { sign: <SmuflGlyph names={['dynamicForte']} />, face: 'glyph' },
   measures: { sign: '\u{1D101}', face: 'music' },
   tempo: { sign: '♩=', face: 'music' },
-  clef: { sign: '\u{1D11E}', face: 'music' },
-  key: { sign: '♯♯', face: 'music' },
+  clef: { sign: <SmuflGlyph names={['gClef']} em={20} />, face: 'glyph' },
+  key: { sign: <KeySignGlyph />, face: 'glyph' },
   time: { sign: '4/4', face: 'serif' },
   repeats: { sign: '\u{1D106}', face: 'music' },
-  holds: { sign: '\u{1D110}', face: 'music' },
+  holds: { sign: <SmuflGlyph names={['fermataAbove']} />, face: 'glyph' },
   techniques: { sign: '\u{1D1AB}\u{1D1AA}', face: 'music' },
   lines: { sign: '↗', face: 'sans' },
   text: { sign: 'Aa', face: 'sans' },
@@ -331,6 +333,7 @@ const FACE = {
   term: 'font-display text-lg font-bold italic',
   serif: 'font-display text-lg font-bold',
   sans: 'font-sans text-subhead font-semibold',
+  glyph: 'grid size-11 place-items-center',
 } as const
 
 function CategoryStrip({

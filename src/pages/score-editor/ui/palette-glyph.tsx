@@ -62,3 +62,13 @@ export function OctaveLineGlyph({ line }: { line: keyof typeof OCTAVE_MARKS }) {
     </svg>
   )
 }
+
+export function KeySignGlyph() {
+  const space = 5
+  return (
+    <svg aria-hidden viewBox="0 0 44 44" className="size-full max-h-11 max-w-11">
+      <SmuflPath name="accidentalSharp" x={14} y={26} space={space} />
+      <SmuflPath name="accidentalSharp" x={14 + 1.6 * space} y={26 - space * 1.5} space={space} />
+    </svg>
+  )
+}
