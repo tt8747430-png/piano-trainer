@@ -10,6 +10,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-10 · d5a9ca525 · DORCLEFS · Clefs as Dorico's: Common, Uncommon, Archaic, Octave Lines; each clef on a small staff in its place · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1117
 - 2026-12-10 · fb76aabbc · DORHOLDKB · Holds and pauses (8 fermatas, 4 breath marks, 5 caesuras) and Playing techniques › Keyboard as Dorico's full sets · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1116
 - 2026-12-10 · 23bc290a2 · DORPOPS · Panels | Popovers at the toolbox's top; popover buttons open a type-in field above the staff at the caret, hinted with the manual's examples · EditorLaptop, EditorDraftLaptop · v1115
 - 2026-12-10 · 44f6e80cb · DORZONE · Dorico's Notations toolbox at the window's right edge, always shown, its panel to its left, the active button hiding it; the rail's Notation place holds Accompaniment · EditorLaptop, EditorDraftLaptop · v1114
