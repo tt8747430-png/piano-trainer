@@ -109,8 +109,10 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Export and Print: a Printable PDF first in every export list (v1092); range and copies stay the browser's
       print dialog's, staves and paper their homes (Instruments, Layout), so no second Print dialog repeats them.
 - [x] Pan per part in Audio › Volume ported (StereoPanner, `sound.pans`, a slider per staff).
-- [ ] Excuses in the spec built: 15ma and 15mb at the octave lines, 22ma and 22mb, Loco; Organ (a second braced
-      staff); `accidentals.json` and `line-styles.json` taken; the 128th note; Low-CPU playback.
+- [x] Excuses in the spec built: 22ma and 22mb, Loco (15ma and 15mb were built); `accidentals.json` and
+      `line-styles.json` taken; Low-CPU playback.
+- [ ] Organ (a second braced staff, the board's two-staff instrument).
+- [ ] The 128th note (the tick grid doubled, every saved song kept).
 - [x] `accidentals.json`: Triple flat and Triple sharp (the 12-ET set complete).
 - [x] `line-styles.json`: the hooked lines as Bracket, Dashed bracket, Dotted bracket after Slur (Verovio's bracketSpan).
 - [x] `line-styles.json`'s plain lines, arrows and wavy lines, drawn by the app over Verovio's page (draw.ts), as

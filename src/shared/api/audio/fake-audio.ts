@@ -34,6 +34,7 @@ export function createFakeAudio(): FakeAudio {
   const recordings: { src: string; play: RecordingPlay; volume?: () => number }[] = []
   const voice: LiveEvent[] = []
   let room: Room = 'off'
+  let lean = false
   let tuning = 440
   const keys = createSoundingKeys({ now: () => clock })
   const live = createLiveVoice({ strike() {}, silence() {}, changed: keys.setLive })
@@ -69,6 +70,9 @@ export function createFakeAudio(): FakeAudio {
     bounce: () => Promise.resolve(null),
     room(next) {
       room = next
+    },
+    lean(on) {
+      lean = on
     },
     tune(hz) {
       tuning = hz
@@ -106,7 +110,7 @@ export function createFakeAudio(): FakeAudio {
       return voice
     },
     get heardIn() {
-      return room
+      return lean ? 'off' : room
     },
     get tunedTo() {
       return tuning

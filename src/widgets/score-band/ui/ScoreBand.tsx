@@ -274,6 +274,20 @@ export function RepeatsAfterJumpRow() {
   )
 }
 
+export function LowCpuRow() {
+  const { t } = useTranslation('player')
+  const store = useSettingsStoreApi()
+  const lean = useSettings((state) => selectPlayback(state).lowCpu)
+  return (
+    <GroupSwitch
+      setting="playback.lowCpu"
+      label={t('band.lowCpu')}
+      checked={lean}
+      onCheckedChange={(next) => setPlayback(store, { lowCpu: next })}
+    />
+  )
+}
+
 export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
   const { t } = useTranslation('player')
   const phone = useRowSurface() === 'sheet'
@@ -408,6 +422,7 @@ export function ScoreBand({
               <BalanceRow />
               <RepeatsRow />
               <RepeatsAfterJumpRow />
+              <LowCpuRow />
             </GroupRows>
           </PanelPopover>
         }

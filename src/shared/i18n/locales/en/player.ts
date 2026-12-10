@@ -391,6 +391,7 @@ export const player = {
     balance: 'Balance voices',
     repeats: 'Play repeats',
     repeatsAfterJump: 'Repeats after D.C. and D.S.',
+    lowCpu: 'Low-CPU playback',
     mode: 'Mode',
     record: 'Record',
     stopRecording: 'Stop recording',

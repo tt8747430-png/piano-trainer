@@ -213,6 +213,7 @@ function playbackSettings(value: unknown): PlaybackSettings {
     espressivo: isEspressivo(saved.espressivo) ? saved.espressivo : initial.espressivo,
     rubato: isRubato(saved.rubato) ? saved.rubato : initial.rubato,
     balance: typeof saved.balance === 'boolean' ? saved.balance : initial.balance,
+    lowCpu: typeof saved.lowCpu === 'boolean' ? saved.lowCpu : initial.lowCpu,
   }
 }
 

@@ -226,6 +226,9 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Low-CPU playback (2026-12-10, owner: "such exuses are not correct"):** Playback options ends in Low-CPU playback,
+  as Flat's: the Room plays dry while it is on; exports keep it.
+
 - **Lines (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Line, Dashed line, Line with
   arrow, Dashed line with arrow and Wavy line after the brackets, as Dorico's Lines panel; the app redraws Verovio's
   bracket as each.

@@ -181,7 +181,7 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     (Notehead ▾), Music font, Templates (New song's Piano · Melody · Voice and piano), and Tuning: Audio's Tuning after
     Room, Concert pitch A = 440 Hz on a stepper from 415 to 466 (Flat's, MuseScore's and Sibelius's master tuning),
     app-wide (`sound.tuning`, Settings 66), every pitched sample and the audio export shifted by its cents; the drums
-    keep their pitch. Low-CPU playback stays out: the app's sampler has no costly mode to lighten.
+    keep their pitch. Low-CPU playback is built (2026-12-10, below).
 
 - **The editor's ··· is Flat's ≡ menu** (owner, 2026-11-16: "new completely new design"; `flat-score-editor` 083–090):
   headed by the song's name and its save status; one card of Credits, Instruments, Version history, Layout, Playback
@@ -1133,6 +1133,16 @@ Enharmonic spelling · Tie, Voice 2, Flip, Hide · Delete, crimson, last. On bla
 Dynamic, Text, Rehearsal mark · Add bar after, Add bar at end, System break · Start repeat, End repeat. Each row
 carries its keys; a choice that cannot act greys (Copy with nothing at the caret, Paste with its reason). A touch keeps
 its hold-to-choose; while recording there is no menu.
+
+#### Low-CPU playback (built 2026-12-10)
+
+Playback options ends in Low-CPU playback, off (owner, 2026-12-09: "such exuses are not correct"; the spec had said
+the sampler had no costly mode), as Flat's Audio options' "Low-CPU playback" (`FLAT_PLAYER_AND_PIANO.md` §1.10,
+default false, kept per learner) and Sibelius's "Use convolution reverb (sounds better, uses more CPU)": on, the
+convolution reverb leaves the live sound, so the Room plays dry while the switch holds; an audio export keeps the
+Room. The reverb is now joined to the output only while a Room is chosen, so Off costs nothing either. Saved as
+`playback.lowCpu` (home: the Player), on both sizes' Playback options. Boards: PlayerDesk, PlayerApp, Editor,
+EditorDraft, EditorLaptop, EditorDraftLaptop.
 
 #### Lines (built 2026-12-10)
 

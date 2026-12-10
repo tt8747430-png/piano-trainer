@@ -405,6 +405,7 @@ export const player: LocaleResources['player'] = {
     balance: 'Баланс голосов',
     repeats: 'Играть повторы',
     repeatsAfterJump: 'Повторы после D.C. и D.S.',
+    lowCpu: 'Экономное воспроизведение',
     mode: 'Режим',
     record: 'Записать',
     stopRecording: 'Остановить запись',

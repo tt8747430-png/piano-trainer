@@ -79,7 +79,7 @@ function busOf(context: BaseAudioContext): Bus {
   const wet = context.createGain()
   wet.gain.value = 0
   input.connect(limiter)
-  input.connect(reverb).connect(wet).connect(limiter)
+  reverb.connect(wet).connect(limiter)
   const bus: Bus = { input, reverb, wet, room: 'off' }
   buses.set(context, bus)
   return bus
@@ -106,12 +106,15 @@ const centsFrom = (hz: number): number => 1200 * Math.log2(hz / CONCERT_A)
 
 function setRoom(context: BaseAudioContext, room: Room): void {
   const bus = busOf(context)
-  if (bus.room === room) return
+  const was = bus.room
+  if (was === room) return
   bus.room = room
   if (room === 'off') {
+    bus.input.disconnect(bus.reverb)
     bus.wet.gain.value = 0
     return
   }
+  if (was === 'off') bus.input.connect(bus.reverb)
   const sound = ROOM_SOUND[room]
   bus.reverb.buffer = roomImpulse(context, sound.tail)
   bus.wet.gain.value = sound.wet
@@ -548,6 +551,7 @@ export function createWebAudioOutput({
   let unwatch: (() => void) | null = null
 
   let cents = 0
+  let lean = false
   const openContext = (): AudioContext | null => {
     if (context?.state === 'closed') renew()
     if (context === undefined) {
@@ -557,7 +561,7 @@ export function createWebAudioOutput({
         void recorded.ready(context)
         samples = loadSamples(context)
         instruments = createInstruments(context, samples, outputOf(context), () => cents)
-        setRoom(context, room)
+        setRoom(context, lean ? 'off' : room)
       }
     }
     return context
@@ -734,7 +738,11 @@ export function createWebAudioOutput({
   return {
     room(next) {
       room = next
-      if (context) setRoom(context, next)
+      if (context) setRoom(context, lean ? 'off' : next)
+    },
+    lean(on) {
+      lean = on
+      if (context) setRoom(context, on ? 'off' : room)
     },
     tune(hz) {
       cents = centsFrom(hz)

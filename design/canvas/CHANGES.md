@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · LOWCPU · Playback options ends in Low-CPU playback, as Flat's Audio options · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · d678313b5 · LINES · Articulations gains Line, Dashed line, Line with arrow, Dashed line with arrow and Wavy line after the brackets, as Dorico's Lines panel · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1093

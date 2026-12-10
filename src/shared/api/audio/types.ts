@@ -29,6 +29,7 @@ export interface AudioOutput {
   pedals(): Readonly<Record<PedalKind, boolean>>
   bounce(sounds: readonly Sound[], seconds: number, gain?: SoundGain): Promise<AudioBuffer | null>
   room(room: Room): void
+  lean(on: boolean): void
   tune(hz: number): void
   loadRecording(src: string): void
   playRecording(src: string, play: RecordingPlay, volume?: () => number): void
