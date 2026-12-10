@@ -4,6 +4,7 @@ import { createMemoryStorage } from '@/shared/lib'
 import { LESSONS_KEPT } from './lessons'
 import { createProgressStore, PROGRESS_STORAGE_KEY, PROGRESS_VERSION } from './store'
 import { EMPTY_PROGRESS } from './types'
+import { savedIn } from '@/shared/test/saved'
 
 const writeSaved = (storage: Storage, state: unknown, version = PROGRESS_VERSION) =>
   storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify({ state, version }))
@@ -21,7 +22,7 @@ describe('createProgressStore', () => {
     const storage = createMemoryStorage()
     const store = createProgressStore({ storage })
     store.setState({ learned: { 'piece:bz5': DAY } })
-    expect(JSON.parse(storage.getItem('pt-progress') ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, 'pt-progress') ?? 'null')).toEqual({
       state: { ...EMPTY_PROGRESS, learned: { 'piece:bz5': DAY } },
       version: PROGRESS_VERSION,
     })
@@ -208,11 +209,11 @@ describe('createProgressStore', () => {
     otherTabs.dispatchEvent(
       new StorageEvent('storage', {
         key: PROGRESS_STORAGE_KEY,
-        newValue: storage.getItem(PROGRESS_STORAGE_KEY),
+        newValue: savedIn(storage, PROGRESS_STORAGE_KEY),
       }),
     )
     store.setState({ learned: { 'piece:bz5': DAY } })
-    expect(JSON.parse(storage.getItem(PROGRESS_STORAGE_KEY) ?? 'null').state).toEqual({
+    expect(JSON.parse(savedIn(storage, PROGRESS_STORAGE_KEY) ?? 'null').state).toEqual({
       ...EMPTY_PROGRESS,
       practised: { bz5: DAY },
       learned: { 'piece:bz5': DAY },

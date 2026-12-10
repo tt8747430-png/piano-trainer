@@ -14,6 +14,7 @@ import {
 } from './store'
 import { ownProgressionName } from './types'
 import { EMPTY_ARRANGEMENT as EMPTY } from './arrangement'
+import { savedIn } from '@/shared/test/saved'
 
 const restored = (state: unknown, version = PRACTICE_LIBRARY_VERSION) => {
   const storage = createMemoryStorage()
@@ -37,7 +38,7 @@ describe('createPracticeLibraryStore', () => {
       recent: NONE_RECENT,
     })
     store.setState({ favourites: { exercises: ['hanon'], progressions: [] } })
-    expect(JSON.parse(storage.getItem('pt-practice-library') ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, 'pt-practice-library') ?? 'null')).toEqual({
       state: {
         favourites: { exercises: ['hanon'], progressions: [] },
         progressions: [],

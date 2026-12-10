@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createLibraryStore, INITIAL_LIBRARY, LIBRARY_STORAGE_KEY, LIBRARY_VERSION } from './store'
 import { FOLDER_NAME_MAX, MOST_FOLDERS, MOST_PIECES } from './types'
+import { savedIn } from '@/shared/test/saved'
 
 const restored = (state: unknown, version = LIBRARY_VERSION) => {
   const storage = createMemoryStorage()
@@ -25,7 +26,7 @@ describe('createLibraryStore', () => {
     const store = createLibraryStore({ storage, otherTabs: new EventTarget() })
     expect(store.getState()).toEqual(INITIAL_LIBRARY)
     store.setState({ favourites: ['bz5'] })
-    expect(JSON.parse(storage.getItem('pt-library') ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, 'pt-library') ?? 'null')).toEqual({
       state: { ...INITIAL_LIBRARY, favourites: ['bz5'] },
       version: 9,
     })
@@ -168,7 +169,7 @@ describe('createLibraryStore', () => {
     otherTabs.dispatchEvent(
       new StorageEvent('storage', {
         key: LIBRARY_STORAGE_KEY,
-        newValue: storage.getItem(LIBRARY_STORAGE_KEY),
+        newValue: savedIn(storage, LIBRARY_STORAGE_KEY),
       }),
     )
     expect(store.getState().favourites).toEqual(['silent'])

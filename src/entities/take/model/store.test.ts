@@ -3,6 +3,7 @@ import { createMemoryStorage } from '@/shared/lib'
 import { midi } from '@/shared/lib/music'
 import { createTakesStore, TAKES_STORAGE_KEY, TAKES_VERSION } from './store'
 import type { Take } from './types'
+import { savedIn } from '@/shared/test/saved'
 
 const restored = (state: unknown, version = TAKES_VERSION) => {
   const storage = createMemoryStorage()
@@ -47,7 +48,7 @@ describe('createTakesStore', () => {
     const store = createTakesStore({ storage, otherTabs: new EventTarget() })
     expect(store.getState()).toEqual({ takes: [], nextTake: 1 })
     store.setState({ takes: [TAKE], nextTake: 2 })
-    expect(JSON.parse(storage.getItem('pt-takes') ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, 'pt-takes') ?? 'null')).toEqual({
       state: { takes: [SAVED_TAKE], nextTake: 2 },
       version: TAKES_VERSION,
     })
@@ -111,7 +112,7 @@ describe('createTakesStore', () => {
       ],
     })
     store.setState({ takes: [...store.getState().takes], nextTake: 2 })
-    expect(JSON.parse(storage.getItem(TAKES_STORAGE_KEY) ?? 'null').state.takes[0]).toEqual(saved)
+    expect(JSON.parse(savedIn(storage, TAKES_STORAGE_KEY) ?? 'null').state.takes[0]).toEqual(saved)
   })
 
   it('reads a name trimmed to 1–40 characters, else none; a bar from 1, else 1', () => {

@@ -72,7 +72,7 @@ export {
   unguarded,
 } from './safe-storage'
 export { isCount, isRecord, savedObject } from './saved'
-export { createSavedStore, type SavingOptions } from './saved-store'
+export { createSavedStore, saveNow, type SavingOptions } from './saved-store'
 export { downloadFile, fileTitle } from './download-file'
 export {
   MIDI_DIVISION,

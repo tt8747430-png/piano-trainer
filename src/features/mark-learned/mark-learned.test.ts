@@ -4,6 +4,7 @@ import { createProgressStore } from '@/entities/progress'
 import { createMemoryStorage } from '@/shared/lib'
 import { markLearned } from './mark-learned'
 import { unmarkLearned } from './unmark-learned'
+import { savedIn } from '@/shared/test/saved'
 
 const MONDAY = new Date('2026-09-21T10:00:00.000Z')
 const FRIDAY = new Date('2026-09-25T10:00:00.000Z')
@@ -14,7 +15,7 @@ describe('mark-learned', () => {
     const store = createProgressStore({ storage })
     markLearned(store, 'piece:bz5', MONDAY)
     expect(store.getState().learned).toEqual({ 'piece:bz5': MONDAY.toISOString() })
-    expect(storage.getItem('pt-progress')).toContain(MONDAY.toISOString())
+    expect(savedIn(storage, 'pt-progress')).toContain(MONDAY.toISOString())
   })
 
   it('keeps the day a step was first marked', () => {

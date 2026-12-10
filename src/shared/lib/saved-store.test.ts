@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from './safe-storage'
 import { isRecord } from './saved'
 import { createSavedStore } from './saved-store'
+import { savedIn } from '@/shared/test/saved'
 
 interface Count {
   readonly count: number
@@ -35,7 +36,7 @@ describe('createSavedStore', () => {
   it('saves its state under its key, in its version', () => {
     const { storage, store } = counter()
     store.setState({ count: 3 })
-    expect(JSON.parse(storage.getItem(KEY) ?? 'null')).toEqual({ state: { count: 3 }, version: 2 })
+    expect(JSON.parse(savedIn(storage, KEY) ?? 'null')).toEqual({ state: { count: 3 }, version: 2 })
   })
 
   it('saves what `write` makes of its state, and reads it back through `read`', () => {
@@ -50,7 +51,7 @@ describe('createSavedStore', () => {
     }
     const store = createSavedStore(options, { storage, otherTabs: new EventTarget() })
     store.setState({ count: 7 })
-    expect(JSON.parse(storage.getItem(KEY) ?? 'null')).toEqual({ state: { n: 7 }, version: 1 })
+    expect(JSON.parse(savedIn(storage, KEY) ?? 'null')).toEqual({ state: { n: 7 }, version: 1 })
     const again = createSavedStore(options, { storage, otherTabs: new EventTarget() })
     expect(again.getState()).toEqual({ count: 7 })
   })
@@ -65,7 +66,7 @@ describe('createSavedStore', () => {
     const storage = createMemoryStorage()
     const json = save(storage, { count: 4 }, version)
     counter(storage)
-    expect(storage.getItem(`${KEY}.v${version}`)).toBe(json)
+    expect(savedIn(storage, `${KEY}.v${version}`)).toBe(json)
   })
 
   it('keeps the first save of a version aside, not a later one over it', () => {
@@ -74,14 +75,14 @@ describe('createSavedStore', () => {
     counter(storage)
     save(storage, { count: 9 }, 1)
     counter(storage)
-    expect(storage.getItem(`${KEY}.v1`)).toBe(first)
+    expect(savedIn(storage, `${KEY}.v1`)).toBe(first)
   })
 
   it('keeps nothing aside for a save of its own version', () => {
     const storage = createMemoryStorage()
     save(storage, { count: 4 }, 2)
     counter(storage)
-    expect(storage.getItem(`${KEY}.v2`)).toBeNull()
+    expect(savedIn(storage, `${KEY}.v2`)).toBeNull()
   })
 
   it.each([1, 3])(
@@ -90,7 +91,7 @@ describe('createSavedStore', () => {
       const storage = createMemoryStorage()
       save(storage, { count: 4 }, version)
       expect(counter(storage).store.getState()).toEqual({ count: 0 })
-      expect(JSON.parse(storage.getItem(KEY) ?? 'null')).toEqual({
+      expect(JSON.parse(savedIn(storage, KEY) ?? 'null')).toEqual({
         state: { count: 0 },
         version: 2,
       })
@@ -104,7 +105,7 @@ describe('createSavedStore', () => {
     const storage = createMemoryStorage()
     storage.setItem(KEY, JSON.stringify(saved))
     expect(counter(storage).store.getState()).toEqual({ count: 0 })
-    expect(JSON.parse(storage.getItem(KEY) ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, KEY) ?? 'null')).toEqual({
       state: { count: 0 },
       version: 2,
     })
@@ -140,7 +141,7 @@ describe('createSavedStore', () => {
     const { storage, store, savedElsewhere } = counter()
     savedElsewhere({ count: 5, more: true }, 3)
     expect(store.getState()).toEqual({ count: 0 })
-    expect(JSON.parse(storage.getItem(KEY) ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, KEY) ?? 'null')).toEqual({
       state: { count: 5, more: true },
       version: 3,
     })

@@ -8,6 +8,7 @@ import {
   DEFAULT_SHEET_SETTINGS,
   NEW_ENTRY,
 } from './store'
+import { savedIn } from '@/shared/test/saved'
 
 const restored = (state: unknown, version = CHORD_SHEETS_VERSION) => {
   const storage = createMemoryStorage()
@@ -39,7 +40,7 @@ describe('the chord sheets store (pt-chord-sheets)', () => {
     })
     expect(NEW_ENTRY).toMatchObject({ text: 'C 4/4; verse:', style: 'pop-1', tempo: 100 })
     store.setState({ nextId: 2 })
-    expect(JSON.parse(storage.getItem('pt-chord-sheets') ?? 'null').version).toBe(3)
+    expect(JSON.parse(savedIn(storage, 'pt-chord-sheets') ?? 'null').version).toBe(3)
   })
   it('reads a version-3 save field by field', () => {
     const saved = { scratch: { ...MINE, id: undefined, name: undefined }, mine: [MINE], nextId: 2 }

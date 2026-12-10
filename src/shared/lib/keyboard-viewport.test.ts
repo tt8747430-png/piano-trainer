@@ -11,6 +11,8 @@ import {
   subscribeKeyboardTop,
   visibleBottom,
 } from './keyboard-viewport'
+import { savedIn } from '@/shared/test/saved'
+import { saveNow } from './saved-store'
 
 interface Viewport {
   height: number
@@ -56,10 +58,12 @@ const inset = () => root.style.getPropertyValue('--kb-inset')
 const room = () => root.style.getPropertyValue('--app-height')
 const keyboardOpen = () => root.hasAttribute('data-keyboard')
 const range = () => root.style.getPropertyValue('--kb-range')
-const remembered = (height: number) =>
+const remembered = (height: number) => {
+  saveNow()
   localStorage.setItem(KEYBOARD_STORAGE_KEY, JSON.stringify({ state: { height }, version: 1 }))
+}
 const rememberedHeight = (): unknown =>
-  JSON.parse(localStorage.getItem(KEYBOARD_STORAGE_KEY) ?? 'null')?.state?.height
+  JSON.parse(savedIn(localStorage, KEYBOARD_STORAGE_KEY) ?? 'null')?.state?.height
 
 let stop: (() => void) | undefined
 afterEach(() => {

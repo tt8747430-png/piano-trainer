@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createProgressStore } from '@/entities/progress'
 import { createMemoryStorage } from '@/shared/lib'
 import { recordDay, recordExercised, recordPractised } from './index'
+import { savedIn } from '@/shared/test/saved'
 
 describe('recordPractised', () => {
   it('saves when each piece was last opened, keeping the others', () => {
@@ -15,7 +16,7 @@ describe('recordPractised', () => {
       bz5: '2026-09-26T10:00:00.000Z',
       ode: '2026-09-25T10:00:00.000Z',
     })
-    expect(storage.getItem('pt-progress')).toContain('2026-09-26T10:00:00.000Z')
+    expect(savedIn(storage, 'pt-progress')).toContain('2026-09-26T10:00:00.000Z')
   })
 })
 

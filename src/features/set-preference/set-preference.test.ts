@@ -26,8 +26,9 @@ import {
   setStaffVolume,
   setTheme,
 } from './index'
+import { savedIn } from '@/shared/test/saved'
 
-const saved = (storage: Storage) => JSON.parse(storage.getItem('pt-settings') ?? 'null').state
+const saved = (storage: Storage) => JSON.parse(savedIn(storage, 'pt-settings') ?? 'null').state
 
 function setUp() {
   const storage = createMemoryStorage()

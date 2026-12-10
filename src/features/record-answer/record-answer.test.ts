@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createProgressStore } from '@/entities/progress'
 import { createMemoryStorage } from '@/shared/lib'
 import { recordAnswer } from './index'
+import { savedIn } from '@/shared/test/saved'
 
 const NOW = new Date('2026-09-25T10:00:00.000Z')
 
@@ -12,7 +13,7 @@ describe('recordAnswer', () => {
     const store = createProgressStore({ storage })
     recordAnswer(store, { skill: 'chord:m7', correct: true }, NOW)
     expect(store.getState().answers['chord:m7']).toEqual([{ correct: true, at: NOW.toISOString() }])
-    expect(storage.getItem('pt-progress')).toContain(NOW.toISOString())
+    expect(savedIn(storage, 'pt-progress')).toContain(NOW.toISOString())
   })
 
   it('marks a step learned by the answer that makes it Known', () => {

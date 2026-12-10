@@ -7,6 +7,7 @@ import {
   DIAGRAM_INVERSIONS_STORAGE_KEY,
   DIAGRAM_INVERSIONS_VERSION,
 } from './store'
+import { savedIn } from '@/shared/test/saved'
 
 const restored = (state: unknown, version = DIAGRAM_INVERSIONS_VERSION) => {
   const storage = createMemoryStorage()
@@ -20,7 +21,7 @@ describe('createDiagramInversionsStore', () => {
     const store = createDiagramInversionsStore({ storage, otherTabs: new EventTarget() })
     expect(store.getState()).toEqual({ pieces: {} })
     store.setState({ pieces: { bz5: { Dm: 2 } } })
-    expect(JSON.parse(storage.getItem('pt-diagram-inversions') ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, 'pt-diagram-inversions') ?? 'null')).toEqual({
       state: { pieces: { bz5: { Dm: 2 } } },
       version: 1,
     })

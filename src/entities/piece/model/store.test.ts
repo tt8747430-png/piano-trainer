@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import type { PieceMusic } from './music'
 import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION } from './store'
+import { savedIn } from '@/shared/test/saved'
 
 const restored = (state: unknown, version = PIECES_VERSION) => {
   const storage = createMemoryStorage()
@@ -34,7 +35,7 @@ describe('createPiecesStore', () => {
       songVersions: {},
     })
     store.setState({ versions: { bz1: MUSIC } })
-    expect(JSON.parse(storage.getItem('pt-pieces') ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, 'pt-pieces') ?? 'null')).toEqual({
       state: {
         versions: { bz1: MUSIC },
         songs: [],

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createViewsStore, VIEWS_STORAGE_KEY, VIEWS_VERSION } from './store'
 import { MOST_VIEWS } from './view'
+import { savedIn } from '@/shared/test/saved'
 
 const writeSaved = (storage: Storage, state: unknown, version = VIEWS_VERSION) =>
   storage.setItem(VIEWS_STORAGE_KEY, JSON.stringify({ state, version }))
@@ -19,7 +20,7 @@ describe('createViewsStore', () => {
     const store = createViewsStore({ storage })
     expect(store.getState()).toEqual({ views: {}, searchRecent: [] })
     store.setState({ views: { '/practice/chords': { root: 'G' } } })
-    expect(JSON.parse(storage.getItem('pt-views') ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, 'pt-views') ?? 'null')).toEqual({
       state: { views: { '/practice/chords': { root: 'G' } }, searchRecent: [] },
       version: VIEWS_VERSION,
     })
@@ -77,7 +78,7 @@ describe('createViewsStore', () => {
     otherTabs.dispatchEvent(
       new StorageEvent('storage', {
         key: VIEWS_STORAGE_KEY,
-        newValue: storage.getItem(VIEWS_STORAGE_KEY),
+        newValue: savedIn(storage, VIEWS_STORAGE_KEY),
       }),
     )
     expect(store.getState().views).toEqual({ '/practice/scales': { root: 'D' } })

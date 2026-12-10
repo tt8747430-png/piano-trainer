@@ -12,10 +12,35 @@ export interface SavingOptions {
 
 const DISCARDED = Symbol('discarded')
 
+const waiting = new Map<Storage, Map<string, unknown>>()
+const SAVE_AFTER_MS = 150
+let flushQueued = false
+
+export function saveNow() {
+  flushQueued = false
+  for (const [storage, names] of waiting)
+    for (const [name, value] of names) storage.setItem(name, JSON.stringify(value))
+  waiting.clear()
+}
+
+function queueFlush() {
+  if (flushQueued) return
+  flushQueued = true
+  setTimeout(saveNow, SAVE_AFTER_MS)
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', saveNow)
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') saveNow()
+  })
+}
+
 function savesIn(storage: Storage): PersistStorage<unknown> {
   return {
     getItem: (name) => {
-      const json = storage.getItem(name)
+      const queued = waiting.get(storage)
+      const json = queued?.has(name) ? JSON.stringify(queued.get(name)) : storage.getItem(name)
       if (json === null) return null
       let saved: unknown
       try {
@@ -27,8 +52,15 @@ function savesIn(storage: Storage): PersistStorage<unknown> {
         ? { state: saved.state, version: saved.version }
         : { state: undefined, version: Number.NaN }
     },
-    setItem: (name, value) => storage.setItem(name, JSON.stringify(value)),
-    removeItem: (name) => storage.removeItem(name),
+    setItem: (name, value) => {
+      const names = waiting.get(storage) ?? new Map<string, unknown>()
+      waiting.set(storage, names.set(name, value))
+      queueFlush()
+    },
+    removeItem: (name) => {
+      waiting.get(storage)?.delete(name)
+      storage.removeItem(name)
+    },
   }
 }
 

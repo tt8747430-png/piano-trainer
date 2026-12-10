@@ -4,6 +4,7 @@ import { createProgressStore } from '@/entities/progress'
 import { loopParam } from '@/features/practice'
 import { createMemoryStorage } from '@/shared/lib'
 import { recordHold, recordPass } from './index'
+import { savedIn } from '@/shared/test/saved'
 
 const MONDAY = new Date('2026-10-19T10:00:00.000Z')
 const FRIDAY = new Date('2026-10-23T10:00:00.000Z')
@@ -17,7 +18,7 @@ describe('recordPass', () => {
     expect(store.getState().lessons).toEqual({
       [`bz5:bars:${loopParam(chorus)}`]: MONDAY.toISOString(),
     })
-    expect(storage.getItem('pt-progress')).toContain('bz5:bars:9-18')
+    expect(savedIn(storage, 'pt-progress')).toContain('bz5:bars:9-18')
   })
 
   it('keeps the day a pass was first finished, and writes nothing again', () => {

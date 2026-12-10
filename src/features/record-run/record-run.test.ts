@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createProgressStore } from '@/entities/progress'
 import { createMemoryStorage } from '@/shared/lib'
 import { recordRun } from './index'
+import { savedIn } from '@/shared/test/saved'
 
 describe('recordRun', () => {
   it('records a run at its level and saves it', () => {
@@ -20,6 +21,6 @@ describe('recordRun', () => {
       best: 80,
       bestStreak: 6,
     })
-    expect(storage.getItem('pt-progress')).toContain('reading-notes:anchors')
+    expect(savedIn(storage, 'pt-progress')).toContain('reading-notes:anchors')
   })
 })

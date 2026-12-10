@@ -10,6 +10,7 @@ import {
   startKeyboardViewport,
   useRootSize,
 } from '@/shared/lib'
+import { HoverTips } from '@/shared/ui'
 import { AppUpdateProvider, createAppUpdate } from '@/shared/lib/app-update'
 import { DeletionGate } from './deletion-gate/DeletionGate'
 import { LearnerViewNotice } from './learner-view/LearnerViewNotice'
@@ -63,6 +64,7 @@ export function RootLayout() {
         </Notices>
         <ReloadOnRestore />
         <DeletionGate />
+        <HoverTips />
       </ShortcutsHelp>
     </AppUpdateProvider>
   )

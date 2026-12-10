@@ -12,6 +12,7 @@ import {
   createSync,
   SYNCED_SAVES,
 } from './composition-root'
+import { savedIn } from '@/shared/test/saved'
 
 describe('createServices', () => {
   it('builds audio without creating an AudioContext, and no MIDI where the browser has none', () => {
@@ -50,8 +51,8 @@ describe('createStores', () => {
     ])
     stores.settings.setState({ ...stores.settings.getState() })
     stores.progress.setState({ ...stores.progress.getState() })
-    expect(storage.getItem('pt-settings')).not.toBeNull()
-    expect(storage.getItem('pt-progress')).not.toBeNull()
+    expect(savedIn(storage, 'pt-settings')).not.toBeNull()
+    expect(savedIn(storage, 'pt-progress')).not.toBeNull()
   })
 })
 
@@ -94,7 +95,7 @@ describe('createSync', () => {
       { storage: sync.storage, otherTabs: tabs, signal: untilTestEnds() },
       { languages: ['en'] },
     )
-    const saved = JSON.parse(sync.storage.getItem('pt-settings') ?? 'null') ?? {
+    const saved = JSON.parse(savedIn(sync.storage, 'pt-settings') ?? 'null') ?? {
       state: stores.settings.getState(),
       version: 0,
     }

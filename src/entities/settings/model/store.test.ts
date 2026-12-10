@@ -22,6 +22,7 @@ import {
   defaultKeyboard,
   TEXT_SIZES,
 } from './types'
+import { savedIn } from '@/shared/test/saved'
 
 const writeSaved = (storage: Storage, state: unknown, version = SETTINGS_VERSION) =>
   storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ state, version }))
@@ -108,7 +109,7 @@ describe('createSettingsStore', () => {
     const storage = createMemoryStorage()
     const store = createSettingsStore({ storage, languages: ['en'] })
     store.setState({ theme: 'dark' })
-    expect(JSON.parse(storage.getItem('pt-settings') ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, 'pt-settings') ?? 'null')).toEqual({
       state: { theme: 'dark', locale: 'en', ...DEFAULTS },
       version: SETTINGS_VERSION,
     })
@@ -505,7 +506,7 @@ describe('createSettingsStore', () => {
     otherTabs.dispatchEvent(
       new StorageEvent('storage', {
         key: SETTINGS_STORAGE_KEY,
-        newValue: storage.getItem(SETTINGS_STORAGE_KEY),
+        newValue: savedIn(storage, SETTINGS_STORAGE_KEY),
       }),
     )
     expect(store.getState().theme).toBe('dark')

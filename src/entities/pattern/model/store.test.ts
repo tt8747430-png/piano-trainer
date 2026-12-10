@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createPatternsStore, PATTERNS_STORAGE_KEY } from './store'
+import { savedIn } from '@/shared/test/saved'
 
 const restored = (state: unknown, version = 1) => {
   const storage = createMemoryStorage()
@@ -17,7 +18,7 @@ describe('createPatternsStore', () => {
     const store = createPatternsStore({ storage, otherTabs: new EventTarget() })
     expect(store.getState()).toEqual({ favourites: [], hidden: [], own: [], nextOwn: 1 })
     store.setState({ favourites: ['ballad'] })
-    expect(JSON.parse(storage.getItem('pt-patterns') ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, 'pt-patterns') ?? 'null')).toEqual({
       state: { favourites: ['ballad'], hidden: [], own: [], nextOwn: 1 },
       version: 1,
     })
@@ -77,7 +78,7 @@ describe('createPatternsStore', () => {
     otherTabs.dispatchEvent(
       new StorageEvent('storage', {
         key: PATTERNS_STORAGE_KEY,
-        newValue: storage.getItem(PATTERNS_STORAGE_KEY),
+        newValue: savedIn(storage, PATTERNS_STORAGE_KEY),
       }),
     )
     expect(store.getState().favourites).toEqual(['rock'])

@@ -12,6 +12,7 @@ import {
 } from './selectors'
 import { createOwnLessonsStore, OWN_LESSONS_STORAGE_KEY, type OwnLessonsState } from './store'
 import { isOwnCourseId, isOwnLessonId, ownLook, ownName, OWN_COURSE_LOOK } from './types'
+import { savedIn } from '@/shared/test/saved'
 
 const restored = (state: unknown, version = 1) => {
   const storage = createMemoryStorage()
@@ -44,7 +45,7 @@ describe('createOwnLessonsStore', () => {
     const store = createOwnLessonsStore({ storage, otherTabs: new EventTarget() })
     expect(store.getState()).toEqual({ lessons: [], courses: [], nextLesson: 1, nextCourse: 1 })
     store.setState(SAVED)
-    expect(JSON.parse(storage.getItem('pt-own-lessons') ?? 'null')).toEqual({
+    expect(JSON.parse(savedIn(storage, 'pt-own-lessons') ?? 'null')).toEqual({
       state: SAVED,
       version: 1,
     })
