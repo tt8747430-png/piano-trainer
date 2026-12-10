@@ -24,7 +24,6 @@ import { gripRelease } from '../model/grip'
 import {
   isPaletteCategory,
   isNotationCategory,
-  type NotationCategory,
   categoryWait,
   NOTATION_CATEGORIES,
   PALETTE_CATEGORIES,
@@ -117,7 +116,10 @@ export function FoldHead({ fold, title }: { fold: string; title: string }) {
         type="button"
         aria-expanded={!shut}
         onClick={() => setSectionFolded(settings, fold, !shut)}
-        className="flex min-h-11 w-full items-center justify-between font-sans text-subhead leading-tight font-semibold text-foreground"
+        className={cn(
+          'flex min-h-11 w-[calc(100%+--spacing(8))] -mx-4 items-center justify-between px-4 font-sans text-subhead leading-tight font-semibold text-foreground focus-visible:-outline-offset-3 sm:-mx-6 sm:w-[calc(100%+--spacing(12))] sm:px-6',
+          shut ? 'shadow-[inset_0_-1px_0_var(--color-border)]' : 'bg-muted',
+        )}
       >
         {title}
         <ChevronDown
@@ -259,7 +261,15 @@ function Laid({ children }: { children: ReactNode }) {
 }
 
 function Sections() {
-  return PALETTE_CATEGORIES.map((category) => <Category key={category} category={category} />)
+  return (
+    <PickerFree value>
+      {PALETTE_CATEGORIES.map((category) => (
+        <FreeTiles key={category} value={FREE_COLUMNS_OF[category] ?? 4}>
+          <Category category={category} />
+        </FreeTiles>
+      ))}
+    </PickerFree>
+  )
 }
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
@@ -501,7 +511,7 @@ export function PaletteSheet({
               initial={docked ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: FADE, ease: EASE }}
-              className="relative flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain pt-1 pb-4"
+              className="relative -mx-4 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-1 pb-4 sm:-mx-6 sm:px-6"
             >
               <ToolbarHere value>
                 <Laid>
@@ -574,7 +584,7 @@ const POPOVER_NAME = {
 const ZONE_KEY =
   'grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3'
 
-const FREE_COLUMNS_OF: Partial<Record<NotationCategory, FreeColumns>> = {
+const FREE_COLUMNS_OF: Partial<Record<PaletteCategory, FreeColumns>> = {
   dynamics: 3,
 }
 

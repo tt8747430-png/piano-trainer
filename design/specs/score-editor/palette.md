@@ -337,3 +337,10 @@ lays the laptop editor as the board and Dorico's Write mode do (`PALETTES.md` §
   under Key signature), Popovers (figured bass, rehearsal mark) and the right-click submenus (Chord symbols, Text,
   Position, cue size, l.v., force duration, feathered beams). Recent goes on a laptop, as Dorico has none. The phone
   keeps its one palette sheet.
+
+### The phone's palette sheet in Dorico's layout (built 2026-12-10)
+
+The phone and tablet sheet (`PaletteSheet`) takes the laptop's free tiles: no boxed grid, each section a set number
+to a row from the one table (`FREE_COLUMNS_OF`, dynamics three, four otherwise; `PickerFree` for Clef, Key and Time).
+Its section heads are the board's Dorico heads: an open one a `muted` band bleeding to the sheet's edges, a closed one
+a hairline under its name, 44 tall, the chevron at the right.
