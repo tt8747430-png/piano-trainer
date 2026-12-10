@@ -22,12 +22,19 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Loop: running
-- Area: `score-editor`
-- Item: [drags][notation][canvas] More pen-and-paper gestures, researched then built
-- Reached: undo-by-gesture done; next: research each candidate gesture
+- Area: `none`
+- Item: [architecture][craft] Responsive as Linear, and the transcripts' rules built
+- Reached: ask recorded; next: research Linear's sync engine, audit waits
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "i want to improve our app architecture to be more responsive like the linear did. research more about
+  its architecture and technology and how can we improve this also. and also read these and find the insctructiosn that
+  you can add to our app and implement them. be as precise as possible and when possible no summaries but precise
+  instructions" (pasted: Behind the Products' Linear episode transcript (tooltips, menus from their trigger, the
+  submenu's triangle, the label picker, the sync engine, animation with a purpose, themes from three values); Satori
+  Graphics' colour and layout transcripts; preff's Liquid glass component and its video; four layout breakdowns: a
+  poster's grid broken on purpose, an exhibition guide with the answers in one column.)
 - 2026-12-10: "and the same way we connet two notes like two 8ths with stem or slur the same intuitive way we should be
   able to disconnect them like draggin the stem or slur back or selecting and deletings it and find more opportunities
   for intuitive notations. also like drag and drop the text from the pallete and such things and continue in loop and
@@ -73,6 +80,13 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
+- [ ] [architecture][craft] (2026-12-10, first) Responsive as Linear: research Linear's sync engine (local data, no
+      loading screens, changes sent in the background) against this app's stores, router and Supabase sync; fix
+      every wait the learner sees (a route's lazy chunk, a spinner, a network round trip an action waits on). Then
+      the pasted transcripts as precise rules in `craft-details.md`, each built: tooltips (first after a delay, the
+      next at once; short delay for icons), menus and popovers growing from their trigger, a submenu's safe
+      triangle, a picker that opens focused on its filter and keeps a toggled row in place until reopened, motion
+      only with a purpose, colours by job, decision info beside the step it changes.
 - [ ] [drags][notation][canvas] (first) More pen-and-paper gestures, each checked against MuseScore, Dorico, Flat and
       Sibelius before it is built: a duration tile dropped on a note changes its length; an accidental dragged off its
       note removes it; a rest dragged up or down; a note dragged sideways to the next beat; a pedal line's ends
