@@ -89,6 +89,14 @@ like a button to jump to this section in one long strip or are these separate ta
   for clefs, time signatures, ornaments, repeats, bars, holds or fingerings, so those hints are our own until the
   app's parser is written; each parser is built from the panel's names, so a panel item's name typed creates it.
   The rail's Notation place holds Accompaniment alone, Dorico having no place for it.
+- **Holds and pauses complete (v1116):** Dorico's eight fermatas (Fermata, Very short, Short, Long, Very long,
+  Short (Henze), Long (Henze), Curlew (Britten)), four breath marks (Comma, Tick-like, Upbow-like, Salzedo), five
+  caesuras, as `PALETTES.md` part A's holdspausespanel and shot 148.
+- **Playing techniques › Keyboard complete (v1116):** Dorico's keyboard set in shot 150's order, names from the
+  library (`palette-inventory.json`, `pta.keyboard*`): Ped., Sost., una corda, Retake pedal, pedal levels ¼ ½ ¾ 1,
+  con Ped., senza Ped., sopra, Clavichord Bebung (2, 3, 4 fingers), sotto, pedal heel 1, 2, 3, heel toe, heel to toe,
+  L.H., m.d., m.s., mano destra, mano sinistra, Pluck inside, R.H., toe 2, toe 1, toe to heel; then ours: pedal
+  change, pedal up, tre corde. Heel and toe signs drawn as SMuFL's keyboardPedalHeel and Toe glyphs (U, ∩, O, Λ, V).
 
 ### Names never cut, signs never clipped (2026-12-10)
 
