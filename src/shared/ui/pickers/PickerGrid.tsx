@@ -16,7 +16,7 @@ export function PickerGrid({
     <div
       role="group"
       aria-label={label}
-      className="overflow-hidden rounded-control border border-hairline bg-hairline"
+      className="overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible"
     >
       {rows.map((row) => (
         <div

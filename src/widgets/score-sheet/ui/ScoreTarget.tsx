@@ -38,12 +38,14 @@ export function ScoreTarget({
   name,
   box,
   drags = false,
+  ring,
   className,
   ...button
 }: Omit<ComponentProps<'button'>, 'style' | 'type' | 'children'> & {
   name: string
   box: TargetBox
   drags?: boolean
+  ring?: TargetBox | undefined
 }) {
   return (
     <button
@@ -55,9 +57,23 @@ export function ScoreTarget({
       className={cn(
         'absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5',
         drags && 'touch-none',
+        ring && 'group outline-none focus-visible:outline-none',
         className,
       )}
       style={{ ...box }}
-    />
+    >
+      {ring ? (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute rounded-[3px] group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-ring"
+          style={{
+            left: ring.left - box.left,
+            top: ring.top - box.top,
+            width: ring.width,
+            height: ring.height,
+          }}
+        />
+      ) : null}
+    </button>
   )
 }

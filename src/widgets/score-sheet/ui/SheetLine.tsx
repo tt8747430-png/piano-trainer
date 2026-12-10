@@ -13,6 +13,8 @@ import type { EditPrinted } from '../model/printed'
 import { LineOverlay } from './LineOverlay'
 import type { SheetMarks } from './MarkTargets'
 
+const RING_ROOM = 6
+
 function topInSight(element: Element): boolean {
   const { top } = element.getBoundingClientRect()
   return top >= 0 && top < window.innerHeight
@@ -128,7 +130,7 @@ export const SheetLine = memo(function SheetLine({
       ref={ref}
       data-slot="sheet-line"
       className={cn('relative', !justify && 'overflow-x-auto overscroll-x-contain scrollbar-none')}
-      style={{ paddingTop: row }}
+      style={{ paddingTop: row + RING_ROOM }}
     >
       <LazyScoreView
         scale={scale}

@@ -35,6 +35,12 @@ export function StaffNames({ layout, edit }: { layout: ScoreLayout; edit: EditPr
           <ScoreTarget
             name={name}
             box={{ left, width: Math.max(least, right - left), top, height }}
+            ring={{
+              left: label.left,
+              top: label.top,
+              width: label.right - label.left,
+              height: label.bottom - label.top,
+            }}
           />,
         )}
       </Fragment>

@@ -101,7 +101,7 @@ export function KeySignaturePicker({
       <div
         role="group"
         aria-label={t('music:key.label')}
-        className="grid grid-cols-3 gap-px overflow-hidden rounded-control border border-hairline bg-hairline min-[380px]:grid-cols-5"
+        className="grid grid-cols-3 gap-px overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible min-[380px]:grid-cols-5"
       >
         {SIGNATURES.map(cell)}
       </div>

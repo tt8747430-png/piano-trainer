@@ -50,7 +50,7 @@ function useTileName() {
 
 function TileGrid({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-control border border-hairline bg-card">
+    <div className="overflow-hidden rounded-control border border-hairline bg-card has-focus-visible:overflow-visible">
       <div
         role="group"
         aria-label={label}
