@@ -4,6 +4,7 @@ import {
   Delete,
   Redo2,
   Scissors,
+  LassoSelect,
   SquareDashedMousePointer,
   Undo2,
 } from 'lucide-react'
@@ -26,7 +27,7 @@ export function Sep() {
 
 export function EditActs({ phone = false }: { phone?: boolean }) {
   const { t } = useTranslation('editor')
-  const { actions, takes } = useScoreEditorContext()
+  const { actions, takes, view } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
   const canUndo = useEditorState((state) => state.past.length > 0)
   const canRedo = useEditorState((state) => state.future.length > 0)
@@ -90,6 +91,19 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
         when: noPaste !== null || recording,
         reason: t(recording ? 'reason.whileRecording' : `clip.${noPaste ?? 'empty'}`),
       }),
+      <ToolKey
+        key="lasso"
+        label={t('lasso.label')}
+        tip={t('lasso.tip')}
+        tipSide="bottom"
+        pressed={view.lasso}
+        disabled={recording}
+        reason={t('reason.whileRecording')}
+        onClick={() => view.setLasso(!view.lasso)}
+        className={cn(ACT, phone ? 'text-muted-foreground' : 'text-foreground')}
+      >
+        <LassoSelect aria-hidden />
+      </ToolKey>,
       <ActionMenu
         key="select"
         label={t('select.label')}

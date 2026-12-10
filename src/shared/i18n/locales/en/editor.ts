@@ -788,6 +788,12 @@ export const editor = {
     lineEnd: 'Move bars to the next line',
     lineEndLeft: 'Drag the line’s end left',
     titleBlock: 'Move the title or the credits',
+    lasso: 'Select the notes in a box',
+    lassoDrag: 'Lasso, then drag',
+  },
+  lasso: {
+    label: 'Lasso',
+    tip: 'Lasso: drag a box over the notes',
   },
   shortcuts: {
     group: 'Score editor',

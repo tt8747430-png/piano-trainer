@@ -68,6 +68,8 @@ owner's, typos fixed.
   rest; the key signature's sharp on F; the heading as the song names its section ("Verse").
 - **The score stays under the eye (2026-11-17):** hiding or showing the keys leaves the caret's line where it was
   mid-score; only at the score's end, with no room to scroll, does the music settle down.
+- **The toolbar holds Flat's essentials and a Lasso (2026-12-10, owner: "what about the toolbar at the top, do we use
+  it properly"):** Voice 2 and Respell join ♮ ♯ ♭; a Lasso draws a box over the score and selects what it covers.
 - **The chord popup and the menus read at once (2026-12-10, owner: "the adding chord popup and other popups"):** the
   suggested chords wrap, three and a half rows at most; ⌘K is the chord field, the editor's Search `/`; menus wear a
   thicker glass so the score behind never smears into a grey cloud.

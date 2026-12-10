@@ -589,6 +589,21 @@ dynamic, kept in its note's `offsets`/`shifts` under the articulation's name and
 Reset position returns it. Ornaments, glissandos and arpeggios already were; an octave line (8va, 8vb) drags the
 same way, the whole line with its number, kept under `octave` (2026-12-10).
 
+#### The toolbar as Flat's essentials and actions, with a Lasso (2026-12-10)
+
+**Audit.** Flat's `essentials` bar (`FLAT_SETTINGS_TOOLS_FLOWS.md`, Top pill bars) holds durations, dot, tie, tuplets,
+rest, then voices, ♮ ♯ ♭, quarter tones and switchEnharmonic; its `actions` bar delete, undo and redo, then lasso,
+copy, cut, paste, the view and export. Ours lacked the voice, the enharmonic switch and the lasso. Quarter tones stay
+in Pitch and representation (Flat's is a dropdown of four, rarely used on a piano); Page · Panorama stays in View
+(the owner's ruling R74); the 32nd, 64th and breve stay in Note, past the toolbar's values, as before.
+**Built.** The input group reads rest, whole to sixteenth, dot, tie, triplet | Voice 2, ♮, ♯, ♭, Respell (⇧J); the
+two leave the palette (one way to each act), on the phone's input row too. The actions gain Lasso (Lucide
+`lasso-select`) before Select, as Flat's lasso before copy: pressed, the score takes a crosshair, a drag draws a dashed
+box in the selection's sky, and on release the notes and rests inside it are selected, from the first to the last on
+the staff most of them stand on, as Dorico's and Sibelius's marquee; then the Lasso lets go, so no click is trapped.
+Each bar reports what lies in the box (`lassoTarget` beside the palette drop's `noteDropTarget`); `LassoLayer` lies
+over the sheet only while the Lasso is pressed. Listed in Keyboard shortcuts › On the score.
+
 #### The chord popup and the menus over the score (2026-12-10)
 
 The chord field's suggested chords wrap in rows instead of a sideways scroller that hid all but four, at most three

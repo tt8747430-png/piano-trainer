@@ -10,7 +10,16 @@ import {
   useShortcutsPlatform,
 } from '@/shared/lib/shortcuts'
 import { KeysIcon, ToolKey, type CanvasZoom } from '@/shared/ui'
-import { AccidentalKeys, DotKey, RestKey, TieKey, TupletKey, ValueKeys } from './NoteKeys'
+import {
+  AccidentalKeys,
+  DotKey,
+  RespellKey,
+  RestKey,
+  TieKey,
+  TupletKey,
+  ValueKeys,
+  VoiceTwoKey,
+} from './NoteKeys'
 import { PaletteFormContext, PaletteTipSide } from './palette-form'
 import { ACT, EditActs, Sep } from './EditActs'
 
@@ -78,7 +87,9 @@ export function EditorToolbar({
             <TieKey />
             <TupletKey num={3} />
             <Sep />
+            <VoiceTwoKey />
             <AccidentalKeys />
+            <RespellKey />
           </div>
         </PaletteTipSide>
       </PaletteFormContext>

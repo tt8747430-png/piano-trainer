@@ -132,6 +132,7 @@ export function useScoreEditor(
     [store],
   )
   const [goingTo, setGoingTo] = useState(false)
+  const [lasso, setLasso] = useState(false)
   const openAt = useEffectEvent((printed: number) => {
     goToBar(printed)
     setSearch({ bar: undefined })
@@ -369,6 +370,8 @@ export function useScoreEditor(
       openField,
       goingTo,
       setGoingTo,
+      lasso,
+      setLasso,
     },
     meta: {
       id: target.id,

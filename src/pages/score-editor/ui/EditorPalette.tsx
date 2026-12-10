@@ -44,10 +44,12 @@ import {
   DotKey,
   NoteKeys,
   PitchKeys,
+  RespellKey,
   RestKey,
   TieKey,
   TupletKey,
   ValueKeys,
+  VoiceTwoKey,
 } from './NoteKeys'
 import { PaletteFormContext, PaletteTipSide, RecentTools, ToolbarHere } from './palette-form'
 import { NamesKey } from './NamesKey'
@@ -375,7 +377,9 @@ function NoteInputRow({
               <TieKey />
               <TupletKey num={3} />
               <Sep />
+              <VoiceTwoKey />
               <AccidentalKeys />
+              <RespellKey />
             </div>
           </PaletteTipSide>
         </PaletteFormContext>

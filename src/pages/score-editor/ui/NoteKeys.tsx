@@ -273,12 +273,12 @@ function ModeKeys() {
           <ModeIcon mode={each} />
         </PaletteKey>
       ))}
-      <VoiceTwoKey />
+      {use(ToolbarHere) ? null : <VoiceTwoKey />}
     </>
   )
 }
 
-function VoiceTwoKey() {
+export function VoiceTwoKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const on = useEditorState((state) => state.voice === 2)
@@ -366,7 +366,7 @@ function NoteBar() {
   )
 }
 
-function RespellKey() {
+export function RespellKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const spelt = useEditorState(
@@ -1048,7 +1048,7 @@ export function PitchKeys() {
     <KeyGrid>
       <AccidentalKeys accidentals={DOUBLE_ACCIDENTALS} />
       <QuarterToneKeys />
-      <RespellKey />
+      {use(ToolbarHere) ? null : <RespellKey />}
       <CourtesyKey />
       {pairs.flatMap(({ by, up, down, move, size }) => [
         <PaletteKey key={up} label={up} onClick={() => move(size)}>

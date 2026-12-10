@@ -800,6 +800,12 @@ export const editor: LocaleResources['editor'] = {
     lineEnd: 'Перенести такты на следующую строку',
     lineEndLeft: 'Тянуть конец строки влево',
     titleBlock: 'Сдвинуть заглавие или авторов',
+    lasso: 'Выделить ноты рамкой',
+    lassoDrag: 'Лассо, затем протянуть',
+  },
+  lasso: {
+    label: 'Лассо',
+    tip: 'Лассо: обведите ноты рамкой',
   },
   shortcuts: {
     group: 'Редактор нот',

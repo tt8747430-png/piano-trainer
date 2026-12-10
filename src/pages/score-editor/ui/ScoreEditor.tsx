@@ -47,6 +47,7 @@ import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
 import { PaletteSheet } from './EditorPalette'
 import { EditorSheet } from './EditorSheet'
+import { LassoLayer } from './LassoLayer'
 import { FieldDocked } from './field-docked'
 import { OpenField } from './OpenField'
 import { RecordingBar } from './RecordingBar'
@@ -157,18 +158,26 @@ function EditorScreen({
         <EditorChordView view={viewed.shown} performance={viewed.performance} />
       </div>
     ) : editor.view.layout === 'page' ? (
-      <div ref={sheet} data-area="sheet" className="-mx-gutter h-full min-h-0 overflow-clip">
-        <EditorSheet onAnchor={setAnchor} covered={{ bottom: below + GAP }} />
-      </div>
-    ) : (
       <div
         ref={sheet}
         data-area="sheet"
-        style={{ scrollPaddingBottom: below + GAP }}
-        className="h-full min-h-0 overflow-y-auto overscroll-contain"
+        className="relative -mx-gutter h-full min-h-0 overflow-clip"
       >
-        <EditorSheet room={onSide ? height : undefined} onAnchor={setAnchor} />
-        <div aria-hidden style={{ height: below + GAP }} />
+        <EditorSheet onAnchor={setAnchor} covered={{ bottom: below + GAP }} />
+        <LassoLayer />
+      </div>
+    ) : (
+      <div className="relative h-full min-h-0">
+        <div
+          ref={sheet}
+          data-area="sheet"
+          style={{ scrollPaddingBottom: below + GAP }}
+          className="h-full min-h-0 overflow-y-auto overscroll-contain"
+        >
+          <EditorSheet room={onSide ? height : undefined} onAnchor={setAnchor} />
+          <div aria-hidden style={{ height: below + GAP }} />
+        </div>
+        <LassoLayer />
       </div>
     )
   return (
@@ -263,10 +272,7 @@ function EditorScreen({
                       <UnsavedNotice />
                     </div>
                   </div>
-                  <div
-                    ref={foot}
-                    className="absolute inset-x-0 bottom-0 flex justify-center px-1"
-                  >
+                  <div ref={foot} className="absolute inset-x-0 bottom-0 flex justify-center px-1">
                     {idle ? null : (
                       <div className="pointer-events-auto w-full min-w-0 pb-2 landscape-phone:pb-1">
                         <RecordingBar />

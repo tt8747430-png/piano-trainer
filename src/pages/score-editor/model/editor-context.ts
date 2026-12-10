@@ -54,6 +54,8 @@ export interface ScoreEditorValue {
     readonly field: SheetField | null
     readonly goingTo: boolean
     readonly setGoingTo: (open: boolean) => void
+    readonly lasso: boolean
+    readonly setLasso: (on: boolean) => void
     readonly openField: (field: SheetField | null) => void
   }
   readonly meta: {

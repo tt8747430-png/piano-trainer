@@ -104,7 +104,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Finding: the Triplet tool on bar 1's chord of `cum-va-fi` rewrote the bar into dotted values under one 3 across
       the bar; check it against Flat's and Dorico's tuplet input and fix.
 - [x] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
-- [ ] The top toolbar audited against Flat's `essentials` and `actions` groups, Dorico's and MuseScore's toolbars:
+- [x] The top toolbar audited against Flat's `essentials` and `actions` groups, Dorico's and MuseScore's toolbars:
       what is missing (voices, noteheads, quarter tones, lasso, the display mode) built.
 - [ ] Export and Print: a Print dialog with range (all, pages, bars), staves, paper size and orientation, as
       Dorico's Print mode and MuseScore's; Export the same choices.

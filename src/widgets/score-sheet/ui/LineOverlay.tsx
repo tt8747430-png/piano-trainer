@@ -71,7 +71,7 @@ import { useDragAlong } from './use-drag-along'
 import { around, ScoreTarget } from './ScoreTarget'
 import { useTouchTarget } from './use-touch-target'
 import { useShiftGrab } from './use-shift-grab'
-import { noteDropTarget } from './note-drop'
+import { lassoTarget, noteDropTarget } from './note-drop'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const CHORD_REACH = 3.5
@@ -924,24 +924,46 @@ export function LineOverlay({
             type="button"
             tabIndex={-1}
             aria-label={barName(printedBar(placed?.index ?? 0, line.pickup), chords.join(' '))}
-            ref={noteDropTarget((x, y, element) => {
-              const box = element.getBoundingClientRect()
-              const zoom = zoomOf(element, box)
-              const picked = pickAt(
-                layout,
-                measure.x + (x - box.left) / zoom,
-                (y - box.top) / zoom - row,
-              )
-              if (!picked) return false
-              onPlace(
-                line.start + picked.tick,
-                staffLayer(picked.staff),
-                false,
-                undefined,
-                picked.grace,
-              )
-              return true
-            })}
+            ref={(element) => {
+              noteDropTarget((x, y, target) => {
+                const box = target.getBoundingClientRect()
+                const zoom = zoomOf(target, box)
+                const picked = pickAt(
+                  layout,
+                  measure.x + (x - box.left) / zoom,
+                  (y - box.top) / zoom - row,
+                )
+                if (!picked) return false
+                onPlace(
+                  line.start + picked.tick,
+                  staffLayer(picked.staff),
+                  false,
+                  undefined,
+                  picked.grace,
+                )
+                return true
+              })(element)
+              return lassoTarget((lassoed, target) => {
+                const box = target.getBoundingClientRect()
+                const zoom = zoomOf(target, box)
+                const left = measure.x + (lassoed.left - box.left) / zoom
+                const right = measure.x + (lassoed.right - box.left) / zoom
+                const top = (lassoed.top - box.top) / zoom - row
+                const bottom = (lassoed.bottom - box.top) / zoom - row
+                const end = measure.startTick + measure.ticks
+                return [...(layout.heads ?? []), ...(layout.rests ?? [])]
+                  .filter(
+                    (each) =>
+                      each.tick >= measure.startTick &&
+                      each.tick < end &&
+                      each.right >= left &&
+                      each.left <= right &&
+                      each.bottom >= top &&
+                      each.top <= bottom,
+                  )
+                  .map((each) => ({ tick: line.start + each.tick, layer: staffLayer(each.staff) }))
+              })(element)
+            }}
             onDoubleClick={write(index)}
             onMouseMove={hover(index)}
             onMouseLeave={hide}
