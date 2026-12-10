@@ -57,7 +57,7 @@ HP = {'cresc': ['dynamicCrescendoHairpin'], 'dim': ['dynamicDiminuendoHairpin'],
 for k, v in HP.items():
     ICONS[k] = icon(word(v, 0.1), scale=7, wide=56)
 for k, g in {'ferm': 'fermataAbove', 'fshort': 'fermataShortAbove', 'flong': 'fermataLongAbove', 'fvshort': 'fermataVeryShortAbove', 'fvlong': 'fermataVeryLongAbove', 'fhshort': 'fermataShortHenzeAbove', 'fhlong': 'fermataLongHenzeAbove', 'curlew': 'curlewSign', 'breath': 'breathMarkComma', 'btick': 'breathMarkTick', 'bupbow': 'breathMarkUpbow', 'bsalz': 'breathMarkSalzedo', 'caes': 'caesura', 'caesthick': 'caesuraThick', 'caesshort': 'caesuraShort', 'caescurve': 'caesuraCurved', 'caesstroke': 'caesuraSingleStroke'}.items():
-    ICONS[k] = icon([(g, 0, 0)], box=18)
+    ICONS[k] = icon([(g, 0, 0)], scale=8, wide=24)
 
 ORN = [('trill', 'ornamentTrill', 'Trill'), ('mord', 'ornamentShortTrill', 'Short trill'), ('lmord', 'ornamentMordent', 'Mordent'), ('turn', 'ornamentTurn', 'Turn'),
        ('iturn', 'ornamentTurnInverted', 'Inverted turn'), ('ohaydn', 'ornamentHaydn', 'Haydn ornament'), ('opince', 'ornamentPinceCouperin', 'Pincé'), ('oportv', 'ornamentPortDeVoixV', 'Port de voix'),
@@ -143,8 +143,67 @@ for t in TS:
 for k, g in {'ka3b': 'accidentalTripleFlat', 'ka2b': 'accidentalDoubleFlat', 'kab': 'accidentalFlat', 'kan': 'accidentalNatural', 'kas': 'accidentalSharp', 'ka2s': 'accidentalDoubleSharp', 'ka3s': 'accidentalTripleSharp'}.items():
     ICONS[k] = icon([(g, 0, 0)], scale=7, wide=24)
 KEYW = ['key%d' % n for n in range(-7, 8)]
+
+CLEFS = {'clef': ('gClef', 1, -2), 'bclef': ('fClef', 3, 10), 'aclef': ('cClef', 2, 4), 'tclef': ('cClef', 3, 6), 'trb8': ('gClef8vb', 1, -2), 'perc': ('unpitchedPercussionClef1', 2, None),
+         'perc2': ('unpitchedPercussionClef2', 2, None), 'tab6': ('6stringTabClef', 2, None), 'tab4': ('4stringTabClef', 2, None), 'alto8b': ('cClef8vb', 2, 4), 'bass15b': ('fClef15mb', 3, 10),
+         'bass15a': ('fClef15ma', 3, 10), 'bass8b': ('fClef8vb', 3, 10), 'bass8a': ('fClef8va', 3, 10), 'frviolin': ('gClef', 0, -4), 'invis': (None, 2, None), 'indian': ('indianDrumClef', 2, None),
+         'trb15b': ('gClef15mb', 1, -2), 'trb15a': ('gClef15ma', 1, -2), 'trb8a': ('gClef8va', 1, -2), 'sopr': ('cClef', 0, 0), 'barf': ('fClef', 2, 8), 'mezzo': ('cClef', 1, 2),
+         'barc': ('cClef', 4, 8), 'subbass': ('fClef', 4, 12), 'ten8b': ('cClef8vb', 3, 6)}
+
+
+class Bar:
+    def __init__(self, x0, x1, y):
+        self.x0, self.x1, self.y = x0, x1, y
+
+    def draw(self, pen):
+        pen.moveTo((self.x0, self.y - 8)); pen.lineTo((self.x1, self.y - 8)); pen.lineTo((self.x1, self.y + 8)); pen.lineTo((self.x0, self.y + 8)); pen.closePath()
+
+
+def clef(glyph, origin, c):
+    width = 8 * SP
+    sp = SVGPathPen(gs, ntos=lambda v: ('%.2f' % v).rstrip('0').rstrip('.'))
+    k = 2.9 / SP
+    t = TransformPen(sp, (k, 0, 0, -k, (26 - width * k) / 2, 13 + 2 * SP * k))
+    Staff(width).draw(t)
+    if glyph:
+        draw(t, [(glyph, 0.5, origin)])
+    if c is not None:
+        x = 4.6
+        draw(t, [('noteheadWhole', x, c / 2)])
+        nw = gs[gname('noteheadWhole')].width / SP
+        steps = list(range(-2, c - 1, -2)) if c <= -2 else list(range(10, c + 1, 2)) if c >= 10 else []
+        for st in steps:
+            Bar((x - 0.4) * SP, (x + nw + 0.4) * SP, st / 2 * SP).draw(t)
+    return sp.getCommands()
+
+
+CLEFW = []
+for k, (g, o, c) in CLEFS.items():
+    ICONS[k] = clef(g, o, c)
+    CLEFW.append(k)
+
+
+def hook(n, up):
+    g = {'8': 'ottava', '15': 'quindicesima', '22': 'ventiduesima'}[n]
+    w = gs[gname(g)].width / SP
+    sp = SVGPathPen(gs, ntos=lambda v: ('%.2f' % v).rstrip('0').rstrip('.'))
+    bp = BoundsPen(gs); draw(bp, [(g, 0, 0)]); x0, y0, x1, y1 = bp.bounds
+    k = 20 / (y1 - y0 + 0.6 * SP)
+    t = TransformPen(sp, (k, 0, 0, -k, (24 - (w + 0.9) * k * SP) / 2 + 12, 20))
+    draw(t, [(g, 0, 0)])
+    top = y1 if up else y0
+    hx = (w + 0.25) * SP
+    Bar(hx, hx + 0.6 * SP, top).draw(t)
+    Bar0 = type('V', (), {'draw': lambda self, pen: (pen.moveTo((hx + 0.6 * SP - 16, top)), pen.lineTo((hx + 0.6 * SP + 16, top)), pen.lineTo((hx + 0.6 * SP + 16, top + (-0.7 if up else 0.7) * SP)), pen.lineTo((hx + 0.6 * SP - 16, top + (-0.7 if up else 0.7) * SP)), pen.closePath())})
+    Bar0().draw(t)
+    return sp.getCommands()
+
+
+for k, (n, up) in {'8va': ('8', True), '15ma': ('15', True), '22ma': ('22', True), '8vb': ('8', False), '15mb': ('15', False), '22mb': ('22', False)}.items():
+    ICONS[k] = hook(n, up)
+OTTW = ['8va', '15ma', '22ma', '8vb', '15mb', '22mb']
 STRIP = {'Clef': [('gClef', 0, 0)], 'Key': [('accidentalSharp', 0, 0.5), ('accidentalSharp', 1.1, -1)], 'Time': [('timeSig3', 0, 1), ('timeSig4', 0, -1)], 'Dynamics': [('dynamicForte', 0, 0)], 'Ornaments': [('ornamentTrill', 0, 0)], 'Holds and pauses': [('fermataAbove', 0, 0)], 'Pedals': [('stringsUpBow', 0, 0), ('stringsDownBow', 1.5, 0)], 'Tempo': [('metNoteQuarterUp', 0, 0)]}
 STRIPI = {k: icon(v, box=22) for k, v in STRIP.items()}
 WIDE = [t for t in ICONS if all(c in DYN for c in t)] + list(HP) + list(ORNW) + KEYW
-json.dump({'tiles': ICONS, 'strip': STRIPI, 'wide': WIDE}, open(OUT, 'w'), separators=(',', ':'))
+json.dump({'tiles': ICONS, 'strip': STRIPI, 'wide': WIDE + OTTW, 'clefs': CLEFW}, open(OUT, 'w'), separators=(',', ':'))
 print(len(ICONS), 'tiles', len(STRIPI), 'strip')

@@ -221,3 +221,10 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   (none yet, said in a line), Accidentals (triple flat to triple sharp). Type a key and Type a time signature go, as
   Popovers holds them. The other tonality systems and time-signature types past Regular are named from Dorico's
   manual's lists as remembered; they wait on its Tonality systems and Types of time signatures pages.
+
+- **Clefs and Holds as drawn by Dorico (v1126):** shots 131 to 134 and 148. Each clef is Bravura's glyph on a
+  five-line staff with a whole note at middle C on its ledger lines where it falls off the staff, two to a row (the
+  bass clef's C above, the treble's below, the C clefs' on their line); Uncommon and Archaic start folded, as Dorico
+  opens them; Octave Lines are Bravura's 8, 15 and 22 with their hooks up and down, three to a row, then loco.
+  Fermatas four to a row; every hold at its glyph's true size, so the breath comma stays small as in Dorico. A
+  folded section's head carries a hairline, and the lines tool no longer reads a shut head as a heading.

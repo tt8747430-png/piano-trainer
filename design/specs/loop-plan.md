@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1125 Time and Key; next Clefs' and Holds' look against 131 to 134 and 148, then Lines (159, 160)
+- Reached: v1126 Clefs and Holds; next Lines (159, 160), then Playing techniques and Bars' barline tiles against 147 and 149, 150
 
 ## The owner's asks, verbatim (open)
 

@@ -387,6 +387,7 @@ async function analyse(page, scr, phone) {
   for (const hd of document.querySelectorAll('h1, h2, h3, [role=heading]')) {
     if (MODAL && !MODAL.contains(hd)) continue
     if (!vis(hd) || hd.closest('button')) continue
+    if (hd.querySelector('[aria-expanded=false]')) continue
     let unit = hd
     for (let i = 0; i < 3 && unit.parentElement; i++) {
       const row = [...unit.parentElement.children].filter(vis)
