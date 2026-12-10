@@ -21,6 +21,7 @@ export const editor: LocaleResources['editor'] = {
   play: 'Сыграть',
   playFromHere: 'Играть отсюда',
   stop: 'Стоп',
+  statusBar: 'Строка состояния',
   editActs: 'Правка',
   undo: 'Отменить',
   arcGrip: 'Протяните к ноте: связующая или фразировочная лига',

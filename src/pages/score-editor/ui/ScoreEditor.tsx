@@ -37,7 +37,7 @@ import { EditorBand } from './EditorBand'
 import { EditorRail, PANEL_WIDTH } from './EditorRail'
 import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
 import { EditorPrint } from './EditorPrint'
-import { EditorToolbar } from './EditorToolbar'
+import { EditorToolbar, ZoomKeys } from './EditorToolbar'
 import type { EditorDraft } from '../model/editor-draft'
 import { EditActs } from './EditActs'
 import { EditorChordView } from './EditorChordView'
@@ -219,7 +219,7 @@ function EditorScreen({
                 </div>
               ) : (
                 <EditorToolbar
-                  zoom={zoom}
+                  zoom={rail ? null : zoom}
                   onExport={played ? () => setExporting(true) : undefined}
                   onPrint={() => setPrinting(true)}
                   notes={!rail}
@@ -227,7 +227,21 @@ function EditorScreen({
               )}
             </div>
           )}
-          <PlayerArea area="status">{idle ? <CaretLine /> : null}</PlayerArea>
+          <PlayerArea area="status">
+            {rail ? (
+              <div
+                role="toolbar"
+                aria-label={t('editor:statusBar')}
+                className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 shadow-[inset_0_1px_0_var(--color-border)]"
+              >
+                <div className="min-w-0 flex-1">{idle ? <CaretLine shown /> : null}</div>
+                <SheetLayoutTools />
+                {zoom ? <ZoomKeys zoom={zoom} /> : null}
+              </div>
+            ) : idle ? (
+              <CaretLine />
+            ) : null}
+          </PlayerArea>
           <div
             data-area="work"
             className={

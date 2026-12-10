@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [status] Dorico's status bar
-- Reached: the board's status bar drawn; next the app
+- Item: publish DORPROP2 and DORSTATUS
+- Reached: [status] built in the app; next the publish batch
 
 ## The owner's asks, verbatim (open)
 
@@ -41,7 +41,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-- [ ] [status] Dorico's status bar on the laptop (`APP_FLOW.md` status bar: view type, zoom, selection info): the board, then the app (the caret line, Page · Panorama and the zoom moved down from the toolbar).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library

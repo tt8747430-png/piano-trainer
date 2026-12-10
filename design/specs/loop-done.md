@@ -135,6 +135,8 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [status] Dorico's status bar on the laptop (`APP_FLOW.md` status bar: view type, zoom, selection info): the board, then the app (the caret line, Page · Panorama and the zoom moved down from the toolbar). Done (board c2f1c1cde; the app, this commit).
+
 - [x] [properties] Dorico's Properties panel in the lower zone (research: `ui-flow/APP_FLOW.md` §3.6,
       `PANELS_AND_BUTTONS.md` `lowerzone/propertiespanel`, the manual's Properties panel pages): an inspector for the
       selection, a switch per property, groups by the kind of item, the Local · Global scope; the board first on both

@@ -7,7 +7,7 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useStaffHeads } from '../model/use-staff-heads'
 import { useValueWord } from './use-value-word'
 
-export function CaretLine() {
+export function CaretLine({ shown = false }: { shown?: boolean }) {
   const { t } = useTranslation('editor')
   const { view } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
@@ -46,7 +46,11 @@ export function CaretLine() {
     ? `${placed} · ${t('caret.mode', { mode: t(`mode.${said.mode}`) })}`
     : placed
   return (
-    <p role="status" aria-live="polite" className="sr-only">
+    <p
+      role="status"
+      aria-live="polite"
+      className={shown ? 'truncate text-sm text-muted-foreground tabular-nums' : 'sr-only'}
+    >
       {text}
     </p>
   )

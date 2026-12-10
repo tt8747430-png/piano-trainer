@@ -257,7 +257,7 @@ async function analyse(page, scr, phone) {
     }
   }
   if (scr.w >= 700) {
-    const bottomOf = (el) => { let b = -1; for (const e of [el, ...el.querySelectorAll('*')]) { if (!vis(e) || e.closest('[data-float], [role=dialog], [role=toolbar], [role=status]')) continue; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; if (getComputedStyle(e).position === 'absolute' && e !== el) continue; b = Math.max(b, Math.min(r.bottom, scr.y + scr.h)) } return b }
+    const bottomOf = (el) => { let b = -1; for (const e of [el, ...el.querySelectorAll('*')]) { if (!vis(e) || e.closest('[data-float], [role=dialog], [role=toolbar], [role=status]')) continue; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; if (getComputedStyle(e).position === 'absolute' && e !== el) continue; let clip = scr.y + scr.h; for (let p = e.parentElement; p && p !== el.parentElement; p = p.parentElement) { const o = getComputedStyle(p); if (o.overflowY !== 'visible' || o.overflowX !== 'visible') clip = Math.min(clip, p.getBoundingClientRect().bottom) } b = Math.max(b, Math.min(r.bottom, clip)) } return b }
     const seen = new Set()
     for (const box of document.querySelectorAll('main, main *')) {
       if (!vis(box) || box.closest('nav, [role=dialog], [data-float]')) continue

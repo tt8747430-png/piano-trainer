@@ -19,6 +19,7 @@ export const editor = {
   play: 'Play',
   playFromHere: 'Play from here',
   stop: 'Stop',
+  statusBar: 'Status bar',
   editActs: 'Edit',
   undo: 'Undo',
   arcGrip: 'Drag to a note: a tie or a slur',

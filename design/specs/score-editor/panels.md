@@ -206,3 +206,11 @@ manual or the research: the rows of Dorico's Common group, so none is copied.
 - **Left out:** the Local · Global scope (the app has no per-layout overrides, so it would change nothing: no setting
   that shows no difference); Common and Cross staff (no reader of their state yet; they stay in the right-click menu).
 - **Kit:** the kit's `Switch` and `Segmented`, so the board's small switch gives way to the kit's.
+
+### Dorico's status bar on the laptop (built 2026-12-10)
+
+Read: `ui-flow/APP_FLOW.md`'s status bar (view type, zoom, selection info at the window's foot). The laptop editor
+ends in one band in the zone's tone, 48 high, under the rail, the music and the Notations panel: on the left the caret
+line (staff, bar and beat, the note or rest under it), the same line a screen reader hears; on the right Page view ·
+Panorama and the zoom (−, the percent, +), moved down from the toolbar, which keeps only edit acts. The phone keeps
+its view and zoom where they were. One zoom implementation (`ZoomKeys`), used by the toolbar under 1280 and the bar.

@@ -102,23 +102,7 @@ export function EditorToolbar({
       {zoom ? (
         <>
           <Sep />
-          {act(t('music:sheet.canvas.zoomOut'), <Minus aria-hidden />, zoom.zoomOut, [mod, '−'], {
-            when: zoom.least,
-            reason: t('reason.leastZoom'),
-          })}
-          <button
-            type="button"
-            aria-label={t('music:sheet.canvas.actual')}
-            title={tipWithKeys(t('music:sheet.canvas.actual'), [mod, '0'], mac)}
-            onClick={zoom.actual}
-            className="h-11 min-w-14 shrink-0 cursor-pointer rounded-control px-1 text-sm font-semibold tabular-nums hover:bg-muted"
-          >
-            {t('music:sheet.canvas.zoom', { percent: zoom.percent })}
-          </button>
-          {act(t('music:sheet.canvas.zoomIn'), <Plus aria-hidden />, zoom.zoomIn, [mod, '+'], {
-            when: zoom.most,
-            reason: t('reason.mostZoom'),
-          })}
+          <ZoomKeys zoom={zoom} />
         </>
       ) : null}
       {full ? (
@@ -147,5 +131,51 @@ export function EditorToolbar({
       {onExport ? act(t('songs:export.title'), <Download aria-hidden />, onExport) : null}
       {act(t('player:print'), <Printer aria-hidden />, onPrint, [mod, 'P'])}
     </div>
+  )
+}
+
+export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
+  const { t } = useTranslation(['editor', 'music'])
+  const mac = useShortcutsPlatform()
+  const { mod } = modifierCaps(mac)
+  const act = (
+    label: string,
+    icon: ReactNode,
+    onClick: () => void,
+    key: readonly string[],
+    disabled: { when: boolean; reason: string },
+  ) => (
+    <ToolKey
+      label={label}
+      tip={tipWithKeys(label, key, mac)}
+      tipSide="top"
+      disabled={disabled.when}
+      reason={disabled.reason}
+      onClick={onClick}
+      className={cn(ACT, 'text-foreground')}
+    >
+      {icon}
+    </ToolKey>
+  )
+  return (
+    <>
+      {act(t('music:sheet.canvas.zoomOut'), <Minus aria-hidden />, zoom.zoomOut, [mod, '−'], {
+        when: zoom.least,
+        reason: t('reason.leastZoom'),
+      })}
+      <button
+        type="button"
+        aria-label={t('music:sheet.canvas.actual')}
+        title={tipWithKeys(t('music:sheet.canvas.actual'), [mod, '0'], mac)}
+        onClick={zoom.actual}
+        className="h-11 min-w-14 shrink-0 cursor-pointer rounded-control px-1 text-sm font-semibold tabular-nums hover:bg-muted"
+      >
+        {t('music:sheet.canvas.zoom', { percent: zoom.percent })}
+      </button>
+      {act(t('music:sheet.canvas.zoomIn'), <Plus aria-hidden />, zoom.zoomIn, [mod, '+'], {
+        when: zoom.most,
+        reason: t('reason.mostZoom'),
+      })}
+    </>
   )
 }
