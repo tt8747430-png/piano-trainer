@@ -8,13 +8,12 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+## Changes
+
 - 2026-12-10 · 1cbf49669 · DORNAMES · Every name Dorico's: Jazz's sixteen from Bravura's brass marks, holds, clefs, octave lines, repeat endings, tremolos, key steps, Tonality System, line styles and attach choices · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 0e77f5878 · DORCTX · The score's right-click menu in Dorico's submenus: Paste Special, Notes, Accidentals, Stems and Beams, Rhythm, Noteheads, Voices, Fingering and Position · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · c76085498 · DORSTRIP · The laptop's right strip holds only Dorico's panels; Comments, Cues and Video panels added · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · d19477dbd · DORNTB · The Notes toolbox in Dorico's words with its options on a right-click; the panel's eight articulations column by column; Show all notes · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
-
-## Changes
-
 - 2026-12-10 · 9b6d919d6 · DORPTNAMES · Playing techniques' tooltips in Dorico's own words from its technique list · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · a033be60b · BRVALL · Every mark in Note, Pitch and Articulations from Bravura: durations, dots, rests, grace notes, every accidental, brass and string marks · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · 55465b90a · PHSTRIP · The phone's palette: the playing techniques' + and edit at 44, 12 above the first heading · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop

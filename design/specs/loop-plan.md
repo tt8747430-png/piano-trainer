@@ -24,10 +24,12 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1135 Dorico's technique names; next the port of the Dorico palette to the app (palette-categories, EditorPalette, en and ru)
+- Reached: v1136 the board checked against PALETTES.md: the Notes toolbox and panel in Dorico's words, the laptop strip only Dorico's panels (Comments, Cues, Video added), the right-click submenus, every name Dorico's; next the app port of both zones (left Notes toolbox and panel, right Notations panel with its strip), en and ru
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "check the paletes md to check whether you ported correctly" (read
+  `piano-data/research/dorico/palettes/PALETTES.md` against the boards and the app, fix every difference; first)
 - 2026-12-10: "also you didnt finish the doricos palete port right and left arent the same as the dorico does" (the
   app still has one long scroll in a left panel: port Dorico's two zones as the board draws them, the left Notes
   toolbox and Notes panel, the right Notations panel one at a time with its strip at the window's edge; first)
