@@ -37,6 +37,11 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - 2026-12-09: "also for the menus or features also read the flat release notes of the newes versions and plan them also or
   queue them also"
 
+- 2026-12-10: "and also can you add and check all the features for possibilities to make them also more intuitive by
+  copying the real life behaviours: drag the slur onto another notes to connect them or drag from the top of the leg
+  of the note to another top of the leg of tue notes to connect them like the 8th notes are connected and all such
+  intuitive things"
+
 ## Queue
 
 - [x] Instructions that stopped the loop: owner-way's "A loop never stops" names publishes, Artifact blocks and skill
@@ -70,6 +75,15 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   MuseScore (palette cell size, "Show names"), Dorico and Sibelius show theirs.
 - [x] The palette popped out into a floating window and back (full screen built, v1082; hide all is ⌘\ Fold, the rail being Dorico's mode strip; panels on the right as Flat and Dorico's right zone), as MuseScore's undockable palettes and Dorico's panels;
   then the layout's other questions (panel sides, widths, hide all panels, a full-screen score) asked of every editor.
+- [ ] Real-life gestures (owner, 2026-12-10), each researched in `sibelius/` score-interactions and drags,
+  `dorico/ui-flow`, MuseScore and Flat first, drawn, then built:
+  - [ ] a slur's end dragged onto another note re-attaches it there (MuseScore's slur end handles, Sibelius's
+    slur drags);
+  - [ ] a drag from one stem's tip to another's beams the notes between (as a pen draws a beam); a drag along a
+    beam's end breaks it;
+  - [ ] a tie drawn by dragging from a notehead to the next same pitch; a hairpin by dragging out from a note;
+  - [ ] a note dragged sideways moves it in time; a stem flicked up or down flips it;
+  - [ ] an audit of every feature for its pen-and-paper gesture, each found one queued here.
 - [ ] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words
   open on a click (typed popovers hold the value and a dynamic opens on a double-click, v1083; a section's free text left).
 - [ ] The chord popup: its chip row cut; the Section menu's blur; every popup walked (Tab, edges, phone).
