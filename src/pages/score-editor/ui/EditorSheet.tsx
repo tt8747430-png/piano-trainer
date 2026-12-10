@@ -52,6 +52,7 @@ import {
 } from '@/widgets/score-sheet'
 import { PageTextStyle, type TitlePlace } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { useGestureList } from '../model/use-gesture-list'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 import { PrintedEdit } from './PrintedEdit'
 import { ScoreMenu } from './ScoreMenu'
@@ -98,6 +99,7 @@ export function EditorSheet({
   room?: number | undefined
   onAnchor: (anchor: HTMLDivElement | null) => void
 }) {
+  useGestureList()
   const {
     store,
     heard,

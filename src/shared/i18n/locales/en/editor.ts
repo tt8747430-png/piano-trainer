@@ -746,6 +746,16 @@ export const editor = {
       cancel: 'Cancel',
     },
   },
+  gestures: {
+    group: 'On the score',
+    moveMark: 'Move a mark',
+    attachMark: 'Attach it to another note',
+    slurEnd: 'Move a slur’s end to a note',
+    beam: 'Beam notes together',
+    drag: 'Drag',
+    dragEnd: 'Drag its end',
+    stemToStem: 'Stem to stem',
+  },
   shortcuts: {
     group: 'Score editor',
     view: 'View',

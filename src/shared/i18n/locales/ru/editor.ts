@@ -758,6 +758,16 @@ export const editor: LocaleResources['editor'] = {
       cancel: 'Отмена',
     },
   },
+  gestures: {
+    group: 'На нотах',
+    moveMark: 'Сдвинуть обозначение',
+    attachMark: 'Прикрепить к другой ноте',
+    slurEnd: 'Перенести конец лиги на ноту',
+    beam: 'Объединить ноты ребром',
+    drag: 'Тянуть',
+    dragEnd: 'Тянуть за конец',
+    stemToStem: 'От штиля к штилю',
+  },
   shortcuts: {
     group: 'Редактор нот',
     view: 'Вид',

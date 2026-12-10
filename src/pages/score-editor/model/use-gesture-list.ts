@@ -1,0 +1,13 @@
+import { useTranslation } from 'react-i18next'
+import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+
+export function useGestureList(): void {
+  const { t } = useTranslation('editor')
+  const { shift } = modifierCaps(useShortcutsPlatform())
+  useShortcuts(t('gestures.group'), [
+    { label: t('gestures.moveMark'), shown: [t('gestures.drag')] },
+    { label: t('gestures.attachMark'), shown: [shift, t('gestures.drag')] },
+    { label: t('gestures.slurEnd'), shown: [t('gestures.dragEnd')] },
+    { label: t('gestures.beam'), shown: [t('gestures.stemToStem')] },
+  ])
+}
