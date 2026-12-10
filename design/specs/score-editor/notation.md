@@ -291,6 +291,13 @@ nothing. Stem tips come from Verovio's `g.stem` with a `g.flag`
 or inside a `g.beam` (`Column.tip`, `StemTips`). Keyboard shortcuts › On the score lists it, with Move a mark (Drag),
 Attach it to another note (⇧ Drag) and Move a slur's end to a note (Drag its end). Canvas v1085.
 
+The owner, 2026-12-10: "the drag this steam to another beam doesnt work … i though of something like this point for the
+drag the steam". The chosen note's stem tip shows that point: the same hollow ring as every other handle (8 across,
+1.5 in the selection's ink), on the board and in the app; other tips keep their dot on hover. Found broken: a drop on a
+stem with a quarter note, a longer note or a rest between did nothing and said nothing. It now changes nothing and says
+"A beam can't cross a quarter note, a longer note or a rest". On Cum va fi's piano part, arranged from its chords, a join
+between adjacent groups enabled Undo but changed no beam: to check (queued).
+
 ### Ties into each ending (2026-12-09)
 
 Flat's changelog (Nov 3, 2026): a note held at the end of a repeated passage is tied into each repeat ending, as most

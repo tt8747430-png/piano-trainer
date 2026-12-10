@@ -183,6 +183,7 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True, arc=F
                 if d < 4:
                     up = st < 4; sx = ex + (5.2 if up else -5.2) * s; ty = y + (-3.5 if up else 3.5) * sp
                     ln(f'M{sx:.1f} {y:.1f}V{ty:.1f}', 1.2, col)
+                    if arc and sel == (b, i): out.append(f'<g data-tip="Drag to another stem to beam, across the note to flip" style="cursor: crosshair"><circle cx="{sx:.1f}" cy="{ty:.1f}" r="{3.25 * s:.2f}" fill="#FEFDFB" stroke="{ACCENT}" stroke-width="1.5"></circle><circle cx="{sx:.1f}" cy="{ty:.1f}" r="{11 * s:.1f}" fill="transparent"></circle></g>')
                     if d == .5: out.append(f'<path d="M{sx:.1f} {ty:.1f}q{5 * s:.1f} {(6 if up else -6) * s:.1f} {4 * s:.1f} {(14 if up else -14) * s:.1f}" stroke="{col}" stroke-width="{1.6 * s:.1f}" fill="none"></path>')
                 i += 1
             if pno and piano:

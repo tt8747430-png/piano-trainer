@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/features/score-editor'
 import { followPointer, useLatestCallback } from '@/shared/lib'
 import type { StemSide, Tick } from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
+import { say } from '@/shared/ui'
 import { spaceOf, type Column, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetLineBars } from '../model/line-music'
 
@@ -23,12 +25,14 @@ export function StemTips({
   onBeam,
   onStem,
   onStemLength,
+  chosen,
 }: {
   layout: ScoreLayout
   line: SheetLineBars
   onBeam: (layer: NoteLayer, from: Tick, to: Tick | null) => void
   onStem: (layer: NoteLayer, at: Tick, side: StemSide, last?: Tick) => void
   onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined
+  chosen?: { readonly tick: Tick; readonly staff: StaffId } | null | undefined
 }) {
   const { t } = useTranslation('editor')
   const beamNow = useLatestCallback(onBeam)
@@ -100,6 +104,17 @@ export function StemTips({
           return
         }
         const [first, last] = from.tick < to.tick ? [from, to] : [to, from]
+        const blocked = (layout.columns ?? []).some(
+          (column) =>
+            column.staff === from.staff &&
+            column.tick > first.tick &&
+            column.tick < last.tick &&
+            !column.tip?.beams,
+        )
+        if (blocked) {
+          say(t('beamBlocked'))
+          return
+        }
         beamNow(staffLayer(from.staff), line.start + first.tick, line.start + last.tick)
       },
     )
@@ -205,7 +220,14 @@ export function StemTips({
             width: TIP,
             height: TIP,
           }}
-        />
+        >
+          {chosen && chosen.tick === column.tick && chosen.staff === column.staff ? (
+            <span
+              aria-hidden
+              className="absolute inset-[6px] rounded-pill border-[1.5px] border-ring bg-background"
+            />
+          ) : null}
+        </span>
       ))}
       {pen ? (
         <svg

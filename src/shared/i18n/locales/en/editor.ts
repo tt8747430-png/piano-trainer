@@ -23,6 +23,7 @@ export const editor = {
   undo: 'Undo',
   arcGrip: 'Drag to a note: a tie or a slur',
   hairpinGrip: 'Drag to a note: crescendo (Shift: diminuendo)',
+  beamBlocked: 'A beam can’t cross a quarter note, a longer note or a rest',
   stemTip: 'Drag to another stem to beam, across the note to flip',
   beamFlip: 'Drag across the notes to flip the beam',
   fullScreen: 'Full screen',

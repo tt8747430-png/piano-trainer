@@ -953,6 +953,11 @@ export function LineOverlay({
           onBeam={onBeam}
           onStem={onStem}
           onStemLength={onStemLength}
+          chosen={
+            caret !== null && caretStaff && caretOnNote && !marks?.chosen.length
+              ? { tick: caret, staff: caretStaff.staff }
+              : null
+          }
         />
       ) : null}
       {onArc && caret !== null && caretStaff && caretOnNote && !marks?.chosen.length ? (

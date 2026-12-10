@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · STEMRING · The chosen note's stem tip shows its drag point, the same hollow ring as the other handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
 - 2026-12-10 · 1672b6471 · GRIPS · The chosen note's < and > wedge grips and its arc grip removed (they read as printed marks); one hollow ring handle beside the head, Drag to a note: tie or slur, as a slur's own end handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
 
 ## Changes
