@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · REALIZE · Bars gains Realize chord symbols after Fill with slashes, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 2c7f45d06 · REALIZE · Bars gains Realize chord symbols after Fill with slashes, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 4ca324a5f · BOXED · Text gains Boxed text after Text, as Sibelius's Boxed text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
