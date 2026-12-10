@@ -1,0 +1,121 @@
+# Score editor: The toolbar, keys and menus
+
+The reasoning and history behind the rulings in [`../score-editor.md`](../score-editor.md), moved there unchanged on 2026-12-10; searched by heading, read for the item in hand.
+
+### R74, two modes, one menu, versions in the sidebar, one transport
+
+- **R74, two modes, one menu, versions in the sidebar, one transport** (owner, 2026-11-26; feedback-log "Player and editor together"). Why each place: Practice · Edit beside the title because Flat sets its mode in the title's group (the owner's Flat screenshots) and the owner ruled the switch stays in one place; a segmented control for two exclusive modes (Apple HIG, Segmented controls); Practice first because practice is the app's goal. The title's menu holds what acts on the whole song (Google Docs' File menu, Flat's title menu); the versions are content you switch between while working, so they sit in the sidebar's Song panel beside the music (Flat's and Dorico's panels, the owner's words). Record and Play at the editor bar's end, as Flat's top bar carries its playback. The transport one bar because three capsules of different fills read as three focus points (one honey control, DESIGN.md); flowkey's and Chordify's players use one bar. Replaces the version menu beside the name, Edit as its own button, the separate song acts menu and the three floating capsules.
+
+### R74, the song's acts in the name's menu
+
+- **R74, the song's acts in the name's menu** (owner, 2026-11-26: "fix the settings: it doenst make sense with this
+  window popup"): Share link, Export › (formats in a submenu), Print | Duplicate, Archive; a toast answers each,
+  Archive with Undo. No Settings row, no window over the Player.
+
+### The editor's ··· is Flat's ≡ menu
+
+- **The editor's ··· is Flat's ≡ menu** (owner, 2026-11-16: "new completely new design"; `flat-score-editor` 083–090):
+  headed by the song's name and its save status; one card of Credits, Instruments, Version history, Layout, Playback
+  sound, MIDI keyboard and Takes, each with its value; one of Export and Print; then Publish in Explore as its own card
+  (one line on what it means, Publish to the song's Publish page). Credits is a form (Title, Subtitle, Words, Music,
+  Arranged by, Copyright) with Save; Instruments lists each instrument with Solo and Show, and Add an instrument. The
+  same menu on the editor and a built-in song's draft. It replaces "Score settings".
+
+### The toolbar as Flat's essentials and actions, with a Lasso (2026-12-10)
+
+**Audit.** Flat's `essentials` bar (`FLAT_SETTINGS_TOOLS_FLOWS.md`, Top pill bars) holds durations, dot, tie, tuplets,
+rest, then voices, ♮ ♯ ♭, quarter tones and switchEnharmonic; its `actions` bar delete, undo and redo, then lasso,
+copy, cut, paste, the view and export. Ours lacked the voice, the enharmonic switch and the lasso. Quarter tones stay
+in Pitch and representation (Flat's is a dropdown of four, rarely used on a piano); Page · Panorama stays in View
+(the owner's ruling R74); the 32nd, 64th and breve stay in Note, past the toolbar's values, as before.
+**Built.** The input group reads rest, whole to sixteenth, dot, tie, triplet | Voice 2, ♮, ♯, ♭, Respell (⇧J); the
+two leave the palette (one way to each act), on the phone's input row too. The actions gain Lasso (Lucide
+`lasso-select`) before Select, as Flat's lasso before copy: pressed, the score takes a crosshair, a drag draws a dashed
+box in the selection's sky, and on release the notes and rests inside it are selected, from the first to the last on
+the staff most of them stand on, as Dorico's and Sibelius's marquee; then the Lasso lets go, so no click is trapped.
+Each bar reports what lies in the box (`lassoTarget` beside the palette drop's `noteDropTarget`); `LassoLayer` lies
+over the sheet only while the Lasso is pressed. Listed in Keyboard shortcuts › On the score.
+
+### Duplicate in the song's menu, / for Search (2026-12-09)
+
+Flat's changelog (Dec 2, 2026): the score title is a menu (credits, version history, import, duplicate, help) and / or
+Search at the rail's foot types a tool or an act. Checked against ours: the rail with Search and Shortcuts at its foot
+and the name as the menu were built (The bar, the menus and Credits); version history is the rail's Versions, import is
+Songs' +, help is Keyboard shortcuts. What was missing is built: Duplicate in the name menu before Share link, on the
+Player and the editor, phone and laptop ("… (copy) added to your songs", Undo), one `useDuplicateSong` shared with
+the song's Settings; and / opens Search beside ⌘K. Canvas v1078.
+
+### The score's menu by key (2026-12-09)
+
+Flat's changelog (Dec 1, 2026): Shift+F10 opens the context menu at the selection. ⇧F10, and the keyboard's Menu key,
+open the score's right-click menu at the chosen notes, or at the caret when none is chosen, with the item's acts
+(`ScoreMenu.tsx`, `fromKeys`); Esc closes it. Not while recording. Keyboard shortcuts › Editing lists Menu at the
+caret ⇧F10. Canvas v1077.
+
+### The palette's sections by key (2026-12-09)
+
+Flat's changelog (Dec 7, 2026): Ctrl+3, Ctrl+4 and Ctrl+5 open the articulations, ornaments and dynamics sections. Here
+⌘⌥1 to ⌘⌥9 (Ctrl+Alt on Windows; ⌥ and a digit alone are the app's places) open Note, Pitch, Articulations, Ornaments,
+Dynamics, Bars, Clef, Key and Time: the Notation panel opens on a laptop, the palette sheet on a phone, the section
+unfolds, scrolls to the top and its first key takes the focus. Listed under Palette sections in Keyboard shortcuts.
+Canvas v1072; app `use-section-keys.ts`, mounted by the rail and the palette sheet, which never stand together.
+
+### Score editor: what the Flat and Dorico research asks of it
+
+The findings built with no ruling in the feedback log, from r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`); the
+others are the log's "Loop round 61" rulings (Score editor).
+
+**Source.** `piano-data/research/flat/*.md` (Flat 26.11.0, read from its bundle), `piano-data/research/dorico/**`
+(Dorico 6.2.31), `piano-data/research/_shared/app-ready-data/`. Held against the editor as built
+(`src/pages/score-editor`, `src/widgets/score-sheet`, `src/widgets/mode-switch`, `src/features/score-editor`,
+`src/features/edit-piece`, labels from `src/shared/i18n/locales/en/editor.ts`) and the standing rulings
+(`.claude/skills/owner-way/references/feedback-log.md`: Score editor, Pickers and tempo, Player and editor together,
+Sheet, selection and playhead).
+
+**Scope.** Only what a piano learner's notation editor needs. Ranked by impact. Each item: the research, the editor
+today, the change. "Flat" = Flat's desktop editor; "Dorico" = Dorico's Write mode.
+
+### F3. Space plays from the caret, as in the Player (high) (built, be47399cb)
+
+- **Research.** Flat: Space play/stop, Shift+Space resume where stopped (`FLAT_PLAYER_AND_PIANO.md` §1.1;
+  `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.3 `togglePlayStopResume`). Dorico: Space start/stop, P play from selection
+  (`SHORTCUTS_BY_MODE.md`, Global).
+- **Change.** In the editor Space = "Play from here" / "Stop" (`togglePlay`), listed in the shortcuts sheet as "Play
+  from here, or stop", shown in the button's tooltip ("Play from here (Space)"). `EditorKeyboard` passes
+  `spacePedal={false}`; while a take records Space still stops it (`STOPS_A_TAKE`, unchanged).
+
+### Open from research
+
+From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 "Data to import":
+
+### The number pad (low) (built 2026-12-09)
+
+**Research.** Sibelius's keypad (`TAKEAWAYS.md` 14, Reference p.826): 1 32nd … 6 whole, 0 rest, . dot, Enter tie,
+7 8 9 ♮ ♯ ♭, / * − accent, staccato, tenuto. The number pad's keys clash with nothing here.
+**Built.** The number pad does exactly that beside the top row's digits; Shortcuts lists it on one line.
+
+### Right-click menus (built 2026-12-09)
+
+**Research.** Sibelius's `ITEM_CONTEXT_MENU` and `CREATE_CONTEXT_MENU`
+(`sibelius/score-editing/CONTEXT_MENUS_AND_INSPECTOR.md` §1–2: Copy, Voice, Hide or Show on a selection; Bar, Barline,
+Chord Symbol, Rehearsal Mark, Text on empty paper); MuseScore's and Dorico's context menus on the score. Owner,
+2026-12-09: "what about the right click menus also". Replaces the Decided-against row that kept it out for having its
+acts elsewhere: a direct way at the pointer is how every notation app edits, so both stay.
+**Built.** A right-click with the mouse on the score chooses what is under the pointer (unless it is already chosen)
+and opens a menu there, to the right of the pointer, shifted up to fit (`ScoreMenu.tsx`, the kit's dropdown with an
+anchor at the point). On a note or a mark: Cut, Copy, Paste · Semitone up, Semitone down, Octave up, Octave down,
+Enharmonic spelling · Tie, Voice 2, Flip, Hide · Delete, crimson, last. On blank paper: Paste · Chord symbol, Lyrics,
+Dynamic, Text, Rehearsal mark · Add bar after, Add bar at end, System break · Start repeat, End repeat. Each row
+carries its keys; a choice that cannot act greys (Copy with nothing at the caret, Paste with its reason). A touch keeps
+its hold-to-choose; while recording there is no menu.
+
+### Search runs every shortcut (built 2026-12-10)
+
+Search at the rail's foot (/, ⌘K) lists, after its Suggested acts, every shortcut the screen holds under Shortcuts
+(the keyboard glyph, its keys at the end), and Enter or a click runs it, as Dorico's Jump bar (J) runs any command
+by name (`dorico/piano-trainer-comparison`, M6). The rows are the screen's registered shortcuts (`useRunnableShortcuts`,
+the screen, view and app groups, never the piano's letters) and the editor's own key table, each row that is one
+tool running that tool (`actions.runTool`, the one `perform` the keys use) and Play from here, or stop the
+transport. Typing filters both groups; the list scrolls inside the card, the chosen row kept in view. A row a key
+range only names (1–7, ←→) is not listed. On the Player the same Search lists the Player's shortcuts. Board: the
+search card's Shortcuts group.

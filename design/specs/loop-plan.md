@@ -14,14 +14,17 @@ after every compaction, so the plan is read from the file, never from a summary.
    when a queue item is finished or about five lines are pending (owner, 2026-12-10: "do you really need to publish
    the artifact so often, don't you have it locally?"); then move the lines to Changes with the version.
 5. Port to the app from the board's code; `npm run typecheck`; check it in the browser at 402 and 1710.
-6. The spec section in `design/specs/<area>.md`, the one place a decision is written (owner, 2026-12-10: "write in
-   the one place spec"); Prettier on touched files.
+6. The decision written once (owner, 2026-12-10: "write in the one place spec"): its line in the area's index
+   (`design/specs/<area>.md`) and its section in the topic file (`design/specs/<area>/<topic>.md`); Prettier on touched
+   files.
 7. Commit by path, push to the session branch. One line, then the next item. Only "stop" ends the loop.
 
 ## Now
 
+- Area: `score-editor`
 - Item: the instructions refactored (`design/specs/instructions-refactor.md`), step 1 of 7.
-- Reached: `RULES.md` written and printed by the hook (step 2); next, the editor's spec split (step 3).
+- Reached: the editor's spec split into an index and topic files, the index printed by the hook (step 3); next, tags
+  and the read map (step 4).
 
 ## The owner's asks, verbatim (open)
 

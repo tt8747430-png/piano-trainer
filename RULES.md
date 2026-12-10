@@ -45,8 +45,8 @@ why. Changed in the same commit as its source.
 
 ## Writing it down
 
-- A decision is written once, in its area's spec (`design/specs/<area>.md`, The rulings as they stand), in the
-  owner's words; the feedback log is history, searched with grep, never read or added to. → owner-way
+- A decision is written once: one line in its area's index (`design/specs/<area>.md`) and its section in the topic
+  file (`design/specs/<area>/<topic>.md`), in the owner's words; nothing appended at the index's foot; the feedback log is history, searched with grep, never read or added to. → owner-way
 - No comments in code, tests, styles, config or generators. → CLAUDE.md
 - Every string in en and ru; the musician's term wins; no explanation line under a control (an ⓘ at most).
   → CLAUDE.md; ux-writing
