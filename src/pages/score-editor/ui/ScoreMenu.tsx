@@ -20,6 +20,9 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from '@/shared/ui/primitives/dropdown-menu'
 import { fieldOf } from '../model/fields'
 import { toolCaps, type Tool } from '../model/shortcuts'
@@ -118,6 +121,12 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   )
   const act = (action: EditorAction) => () => actions.dispatch(action)
   const field = (kind: Parameters<typeof fieldOf>[0]) => () => view.openField(fieldOf(kind))
+  const sub = (label: string, rows: ReactNode) => (
+    <DropdownMenuSub key={label}>
+      <DropdownMenuSubTrigger>{label}</DropdownMenuSubTrigger>
+      <DropdownMenuSubContent className="w-auto min-w-65">{rows}</DropdownMenuSubContent>
+    </DropdownMenuSub>
+  )
   const paste = item(
     t('paste'),
     act({ type: 'clip', edit: 'paste' }),
@@ -157,21 +166,58 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                 {item(t('cut'), act({ type: 'clip', edit: 'cut' }), keys(caps.mod, 'X'), !copies)}
                 {item(t('copy'), act({ type: 'clip', edit: 'copy' }), keys(caps.mod, 'C'), !copies)}
                 {paste}
-                {pasteScaled}
-                {item(t('swapClip'), act({ type: 'clip', edit: 'swap' }), undefined, !swaps)}
+                {sub(t('scoreMenu.pasteSpecial'), [
+                  ...pasteScaled,
+                  item(t('swapClip'), act({ type: 'clip', edit: 'swap' }), undefined, !swaps),
+                ])}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                {item(t('up'), act({ type: 'shift', semitones: 1 }), keys(caps.shift, '↑'))}
-                {item(t('down'), act({ type: 'shift', semitones: -1 }), keys(caps.shift, '↓'))}
-                {item(t('octaveUp'), act({ type: 'shift', semitones: 12 }), keys(caps.mod, '↑'))}
-                {item(t('octaveDown'), act({ type: 'shift', semitones: -12 }), keys(caps.mod, '↓'))}
-                {item(t('respell'), act({ type: 'respell' }), toolKeys('respell'))}
+                {sub(t('scoreMenu.notes'), [
+                  item(t('up'), act({ type: 'shift', semitones: 1 }), keys(caps.shift, '↑')),
+                  item(t('down'), act({ type: 'shift', semitones: -1 }), keys(caps.shift, '↓')),
+                  item(t('octaveUp'), act({ type: 'shift', semitones: 12 }), keys(caps.mod, '↑')),
+                  item(
+                    t('octaveDown'),
+                    act({ type: 'shift', semitones: -12 }),
+                    keys(caps.mod, '↓'),
+                  ),
+                  item(t('shortcuts.tie'), act({ type: 'tie' }), toolKeys('tie')),
+                  item(t('crossUp'), act({ type: 'cross', to: 'upper' })),
+                  item(t('crossDown'), act({ type: 'cross', to: 'lower' })),
+                ])}
+                {sub(t('scoreMenu.accidentals'), [
+                  item(t('respell'), act({ type: 'respell' }), toolKeys('respell')),
+                  item(t('courtesy'), act({ type: 'courtesy' })),
+                  item(t('removeAccidentals'), act({ type: 'removeAccidentals' })),
+                ])}
+                {sub(t('scoreMenu.stemsBeams'), [
+                  item(t('stemUp'), act({ type: 'stem', side: 'up' })),
+                  item(t('stemDown'), act({ type: 'stem', side: 'down' })),
+                  item(t('beams.join'), act({ type: 'beam', beam: 'join' })),
+                  item(t('beams.break'), act({ type: 'beam', beam: 'break' })),
+                  item(t('beams.start'), act({ type: 'beam', beam: 'start' })),
+                  item(t('beams.secondary'), act({ type: 'beam', beam: 'secondary' })),
+                  item(t('beams.auto'), act({ type: 'beam', beam: null })),
+                ])}
+                {sub(t('scoreMenu.rhythm'), [
+                  item(t('halve'), act({ type: 'scale', by: 0.5 })),
+                  item(t('double'), act({ type: 'scale', by: 2 })),
+                  item(t('regroup'), act({ type: 'regroup' })),
+                ])}
+                {sub(t('noteheads.label'), [
+                  item(t('noteheads.normal'), act({ type: 'notehead', head: null })),
+                  ...(['cross', 'slash', 'diamond', 'triangle', 'square'] as const).map((head) =>
+                    item(t(`noteheads.${head}`), act({ type: 'notehead', head })),
+                  ),
+                ])}
+                {sub(t('scoreMenu.voices'), [
+                  item(t('voice.two'), act({ type: 'voice' }), toolKeys('voiceTwo')),
+                  item(t('voice.exchange'), act({ type: 'exchangeVoices' })),
+                ])}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                {item(t('shortcuts.tie'), act({ type: 'tie' }), toolKeys('tie'))}
-                {item(t('voice.two'), act({ type: 'voice' }), toolKeys('voiceTwo'))}
                 {item(t('flip'), act({ type: 'flip' }), toolKeys('flip'))}
                 {item(t('hide'), act({ type: 'hide' }), toolKeys('hide'))}
               </DropdownMenuGroup>
