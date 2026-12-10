@@ -1232,6 +1232,10 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Scissors (built 2026-12-10)
+
+Dorico's Scissors (U) and Scissor With Multiple Splits (⌥U), `dorico/ui-flow/COMMANDS.md` `NoteInput.Scissor`. Dorico cuts at its grid caret; the app's caret stops at onsets, so its Scissors cut by the chosen value instead: Scissors (⇧U) cuts each chosen note once after the chosen value, Scissors, into the chosen value (⌥U) cuts it into that value throughout. The pieces are separate notes, sounded again, as Dorico's; the first keeps the note's marks, words and finger, the rest keep only what belongs to the pitch and the head (quarter tones, microtones, the natural signs, notehead, cue size, slashes, stem). Greyed with "Select notes longer than the chosen value." Cut already wears Lucide's scissors, so the keys draw a held line cut once, or into equal parts. Notes after Force duration; listed in Shortcuts. Board: the two tiles after Force duration and a Scissors row in the shortcuts card.
+
 #### Bar number (built 2026-12-10)
 
 Sibelius's Text › Bar number change, Dorico's bar number change, MuseScore's Measure properties › Add to measure number. Bars' key after Not counted shows the chosen bar's printed number with ▾; its popover's stepper (1 to 999) sets the number that bar prints, and the bars after it count on from there until the next change or movement. Set back to the number the bar would have, the change goes. A changed bar prints its number over the staff even mid-line, as the two editors show a change; the caret's "Bar n", the spoken bars and the Player count the same way. Saved as `No<n>` in the chart. Board: the tile after Not counted.

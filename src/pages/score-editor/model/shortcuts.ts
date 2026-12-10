@@ -44,6 +44,8 @@ export const TOOL_SHORTCUTS = {
   sixtyFourth: value(64, 7),
   rest: { code: 'Digit8', cap: '8', does: { type: 'rest' } },
   repeat: { code: 'KeyR', cap: 'R', shift: true, does: { type: 'repeat' } },
+  scissors: { code: 'KeyU', cap: 'U', shift: true, does: { type: 'scissors' } },
+  scissorsEvery: { code: 'KeyU', cap: 'U', alt: true, does: { type: 'scissors', every: true } },
   grace: { code: 'Digit9', cap: '9', does: { type: 'grace', kind: 'appoggiatura' } },
   acciaccatura: {
     code: 'Digit9',

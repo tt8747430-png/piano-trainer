@@ -27,6 +27,7 @@ import {
   canTie,
   carriesAccidental,
   carriesAccidentals,
+  canSplit,
   carriesQuarterTone,
   carriesMicrotone,
   carriesNaturalSign,
@@ -59,7 +60,7 @@ import {
   type QuarterAccidental,
   type Microtone,
 } from '@/shared/lib/music'
-import { TUPLET_COUNTS, type TupletCount } from '@/shared/lib/notation'
+import { ticksOf, TUPLET_COUNTS, type TupletCount } from '@/shared/lib/notation'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { VALUE_GLYPHS, VALUE_WORDS } from '../model/value-words'
@@ -456,6 +457,7 @@ function NoteBar() {
       {onStaff ? <FlagKey flag="cue" /> : null}
       {onStaff ? <FlagKey flag="laissezVibrer" /> : null}
       {onStaff ? <FlagKey flag="forced" /> : null}
+      {onStaff ? <ScissorsKeys /> : null}
       {onStaff && !toolbar ? <TieKey /> : null}
       <TupletsKey />
       {onStaff ? <GraceKeys /> : null}
@@ -524,6 +526,49 @@ function CourtesyKey() {
         (<Sharp />)
       </span>
     </PaletteKey>
+  )
+}
+
+function ScissorsKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const splits = useEditorState((state) =>
+    canSplit(spellNotes(state), ticksOf(state.value, state.draft.meter)),
+  )
+  const drawn = (path: string) => (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="size-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+    >
+      <path d={path} />
+    </svg>
+  )
+  return (
+    <>
+      <PaletteKey
+        label={t('scissors')}
+        tool="scissors"
+        disabled={!splits}
+        reason={t('reason.nothingToSplit')}
+        onClick={() => actions.dispatch({ type: 'scissors' })}
+      >
+        {drawn('M3 12h7.5M13.5 12H21M12 4v4M12 10v4M12 16v4')}
+      </PaletteKey>
+      <PaletteKey
+        label={t('scissorsEvery')}
+        tool="scissorsEvery"
+        disabled={!splits}
+        reason={t('reason.nothingToSplit')}
+        onClick={() => actions.dispatch({ type: 'scissors', every: true })}
+      >
+        {drawn('M3 12h4M10 12h4M17 12h4M8.5 6v12M15.5 6v12')}
+      </PaletteKey>
+    </>
   )
 }
 

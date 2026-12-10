@@ -201,6 +201,7 @@ export type EditorAction =
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'clearArticulations' }
   | { readonly type: 'removeAccidentals' }
+  | { readonly type: 'scissors'; readonly every?: true }
   | { readonly type: 'chooseMark'; readonly mark: MarkRef; readonly more?: boolean }
   | {
       readonly type: 'moveMark'

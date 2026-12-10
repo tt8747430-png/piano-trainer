@@ -16,6 +16,7 @@ import {
   type Key,
   type Letter,
   type Midi,
+  type NoteMarks,
   type QuarterAccidental,
   type Microtone,
   type QuarterTone,
@@ -757,3 +758,55 @@ export function tieOn(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Wr
 export const canTie = (draft: Draft, layer: NoteLayer, span: Tick | TickSpan): boolean =>
   tieNotes(draft, layer, span) !== draft ||
   (typeof span === 'number' && endingAt(draft, layer, span).length > 0 && span < totalTicks(draft))
+
+const HELD_MARKS = [
+  'quarter',
+  'microtone',
+  'natural',
+  'head',
+  'cue',
+  'slash',
+  'stem',
+  'uncautioned',
+] as const satisfies readonly (keyof NoteMarks)[]
+
+function cut(n: DraftNote, at: Tick): DraftNote[] {
+  const end = n.startTick + n.durationTicks
+  if (at <= n.startTick || at >= end) return [n]
+  const held = Object.fromEntries(
+    HELD_MARKS.flatMap((key) => (n.marks?.[key] === undefined ? [] : [[key, n.marks[key]]])),
+  )
+  const { marks: _marks, lyrics: _lyrics, finger: _finger, ...plain } = n
+  return [
+    { ...n, durationTicks: at - n.startTick },
+    {
+      ...plain,
+      startTick: at,
+      durationTicks: end - at,
+      ...(Object.keys(held).length > 0 ? { marks: held } : {}),
+    },
+  ]
+}
+
+export const canSplit = (notes: readonly DraftNote[], ticks: Tick): boolean =>
+  ticks > 0 && notes.some((n) => n.durationTicks > ticks)
+
+export function splitNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  ticks: Tick,
+  every: boolean,
+): Draft {
+  if (ticks <= 0) return draft
+  const chosen = new Set(notesOf(draft, layer).filter(isAt(where)))
+  const pieces = (n: DraftNote): DraftNote[] => {
+    const [first, rest] = cut(n, n.startTick + ticks)
+    return first && rest ? [first, ...(every ? pieces(rest) : [rest])] : [n]
+  }
+  return withNotes(
+    draft,
+    layer,
+    notesOf(draft, layer).flatMap((n) => (chosen.has(n) ? pieces(n) : [n])),
+  )
+}

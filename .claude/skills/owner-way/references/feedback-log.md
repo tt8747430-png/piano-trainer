@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Scissors (the loop, 2026-12-10, Dorico's U and ⌥U):** Notes' keys after Force duration cut the chosen notes after
+  the chosen value (⇧U) or into it (⌥U), as separate notes.
 - **Bar number (the loop, 2026-12-10, Sibelius's and Dorico's bar number change):** Bars' key after Not counted sets
   the number a bar prints; the bars after it count on from there.
 - **Auto beam (the loop, 2026-12-10, MuseScore's beam palette, Dorico's Reset Beaming):** the first beam key returns

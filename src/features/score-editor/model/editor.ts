@@ -80,6 +80,7 @@ import {
   respellNotes,
   courtesyNotes,
   removeAccidentals,
+  splitNotes,
   crossNotes,
   setDuration,
   setFingers,
@@ -739,6 +740,12 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           })
     case 'renameChord':
       return layer === 'chords' ? chordRenamed(state) : state
+    case 'scissors': {
+      if (layer === 'chords') return state
+      const ticks = ticksOf(state.value, draft.meter)
+      const next = splitNotes(draft, layer, spellSpan(state), ticks, action.every === true)
+      return commit(state, next, { struck: null, selection: state.selection })
+    }
     case 'removeAccidentals': {
       if (layer === 'chords') return state
       const next = removeAccidentals(draft, layer, spellSpan(state))

@@ -58,6 +58,7 @@ export {
   carriesMicrotone,
   carriesNaturalSign,
   carriesAccidentals,
+  canSplit,
   type NaturalSign,
   notesAt,
   rotatable,

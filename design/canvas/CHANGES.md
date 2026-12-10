@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · SCISSORS · Notes gains Scissors and Scissors, into the chosen value after Force duration; Shortcuts' Notes a Scissors row, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 74734aeed · BARNO · Bars gains Bar number after Not counted, as Sibelius's and Dorico's bar number change · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 

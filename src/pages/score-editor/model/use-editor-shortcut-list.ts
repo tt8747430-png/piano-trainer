@@ -39,6 +39,12 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.respell'), shown: keys('respell'), run: () => run.tool('respell') },
     { label: t('shortcuts.courtesy'), shown: keys('courtesy'), run: () => run.tool('courtesy') },
     { label: t('shortcuts.tie'), shown: keys('tie'), run: () => run.tool('tie') },
+    { label: t('scissors'), shown: keys('scissors'), run: () => run.tool('scissors') },
+    {
+      label: t('scissorsEvery'),
+      shown: keys('scissorsEvery'),
+      run: () => run.tool('scissorsEvery'),
+    },
     { label: t('shortcuts.tuplet'), shown: [shift, '2', '–', '8'] },
     {
       label: t('shortcuts.annotation'),
