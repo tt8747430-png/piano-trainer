@@ -364,4 +364,9 @@ as the board draws them; a group's fold is remembered (`PanelGroup`, only in the
 keys, the song's comments in score order, each its place, reply count and text; a click chooses it. A
 comment is kept on the song (`PiecesState.comments`, by piece, optional as `liveTempo` is): place (tick and staff),
 text up to 2000 characters, time, replies. The form is a dialog on a laptop and a page on a phone; closing it gives
-the focus back to what opened it, never to the title.
+the focus back to what opened it, never to the title. Its text field takes the focus as it opens.
+
+A comment is drawn on the score as Dorico draws it: a speech-bubble marker above its staff at its place (2.5
+spaces, the link colour, filled when chosen); a click chooses it and puts the caret there (`SheetCommentsShown`).
+While any modal dialog is open the editor's keys stay off, so letters typed before a field has the focus never write
+notes or rename the song.

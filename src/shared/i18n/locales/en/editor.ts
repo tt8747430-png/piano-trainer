@@ -1268,6 +1268,7 @@ export const editor = {
     staff: 'Staff',
   },
   comments: {
+    marker: 'Comment: {{text}}',
     title: 'Comments',
     create: 'Create comment',
     edit: 'Edit comment',

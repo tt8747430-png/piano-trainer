@@ -62,6 +62,7 @@ import type { PlayHandle } from '@/shared/api/audio'
 
 const OWN_KEYS =
   'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"], [role="listbox"], [role="menu"]'
+const MODAL_OPEN = '[data-slot="dialog-content"], [data-slot="alert-dialog-content"]'
 const OWN_ARROWS = '[role="radiogroup"], [role="slider"], [data-slot="keys-scroller"]'
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
 const STOPS_A_TAKE = new Set([' ', 'Escape'])
@@ -309,6 +310,7 @@ export function useScoreEditor(
     }
     if (!(event.target instanceof Element)) return
     if (event.target.closest(OWN_KEYS)) return
+    if (document.querySelector(MODAL_OPEN)) return
     if (ARROWS.has(event.key) && event.target.closest(OWN_ARROWS)) return
     if (
       event.key === ' ' &&

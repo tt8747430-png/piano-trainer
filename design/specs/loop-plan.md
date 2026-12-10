@@ -28,6 +28,19 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "even if it is line by line if we rewrite it to typescript from anotehr language it will count as our own
+  implementation" (answered: a translation stays a derivative work; declined; the clean-room engraver goes on)
+
+- 2026-12-10: "i want to rewrite it completely to typescript or to reimplement it into our app because then it would
+  not count as code of the steinberg" (answered: a line-by-line translation of decompiled code stays a derivative of
+  Steinberg's; the clean-room way is kept: behaviour, rules and values studied, written down, then our own TypeScript
+  engraver written from them, first as a layout pass over Verovio, then our own engraver where Verovio cannot)
+
+- 2026-12-10: "i want all the features that the dorico score and engraver has. find a posibility to port its engrave to
+  our app and use rea where possibel to direcly chekc the implementations" (an agent recovers Dorico's engraving rules
+  with REA at a larger budget into `ENGINE_ALGORITHMS.md` with a porting plan: Verovio options, our own layout pass,
+  or our own engraver; then the rules are built one by one)
+
 - 2026-12-10: "but i meant that you directly look at the code and implement and so on. implement the dorico editor with
   all its features and mode as preciselly into our app. and continue in loop and dont stop" (Dorico's binaries read
   with REA for how its modes, engraver and data work; our own code written from that; every Dorico feature and mode,
@@ -56,9 +69,9 @@ what the owner sees, then housekeeping, then what waits on the owner.
 - [ ] [dorico] Handles on slurs and ties (start, end, two control points) and beams (two end heights), each a stored
       delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
 - [ ] [flat] Touch: drag-to-add with a loupe and per-line haptic tick; two/three-finger tap undo/redo (phone).
+- [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item.
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
-- [ ] [palette] A comment drawn on the score (Dorico's marker above the staff, View › Show comments): board first.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library

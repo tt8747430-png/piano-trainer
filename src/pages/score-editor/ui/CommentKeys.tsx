@@ -174,6 +174,7 @@ function CommentLayer() {
       value={text}
       maxLength={COMMENT_TEXT_MAX}
       rows={5}
+      autoFocus
       onValue={setText}
     />
   )

@@ -1281,6 +1281,7 @@ export const editor: LocaleResources['editor'] = {
     staff: 'Нотоносец',
   },
   comments: {
+    marker: 'Комментарий: {{text}}',
     title: 'Комментарии',
     create: 'Добавить комментарий',
     edit: 'Изменить комментарий',

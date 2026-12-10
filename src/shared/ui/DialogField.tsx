@@ -10,6 +10,7 @@ export function DialogField({
   placeholder,
   maxLength,
   rows,
+  autoFocus = false,
 }: {
   label: string
   value: string
@@ -17,6 +18,7 @@ export function DialogField({
   placeholder?: string
   maxLength?: number
   rows?: number
+  autoFocus?: boolean
 }) {
   const id = useId()
   return (
@@ -28,6 +30,7 @@ export function DialogField({
         <textarea
           id={id}
           rows={rows}
+          autoFocus={autoFocus}
           value={value}
           placeholder={placeholder}
           maxLength={maxLength}
@@ -38,6 +41,7 @@ export function DialogField({
       ) : (
         <input
           id={id}
+          autoFocus={autoFocus}
           value={value}
           placeholder={placeholder}
           maxLength={maxLength}

@@ -8,7 +8,9 @@ import {
   type PointerEvent,
   type RefObject,
 } from 'react'
+import { MessageSquare } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { SheetCommentsShown } from '../model/sheet-comments'
 import { STAFF_SPACE } from '@/entities/piece'
 import { isHandLayer, staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
 import { followPointer, hasFinePointer } from '@/shared/lib'
@@ -72,7 +74,7 @@ import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
 import { StaffNames } from './StaffNames'
 import { useDragAlong } from './use-drag-along'
-import { around, ScoreTarget } from './ScoreTarget'
+import { around, reaching, ScoreTarget } from './ScoreTarget'
 import { useTouchTarget } from './use-touch-target'
 import { useShiftGrab } from './use-shift-grab'
 import { lassoTarget, nearestInBar, noteDropTarget } from './note-drop'
@@ -186,6 +188,7 @@ export function LineOverlay({
   }
   const barName = useBarName()
   const least = useTouchTarget()
+  const comments = use(SheetCommentsShown)
   const chordScale = useTextScale('chords')
   const printed = chordNames ? rowChords(layout, music.chords, labels * chordScale) : []
   const caretStaff = staffOfLayer(layout.staves, layer)
@@ -944,6 +947,38 @@ export function LineOverlay({
           onTap={(item) => onPlace(item.from, staffLayer(item.staff), false)}
         />
       ) : null}
+      {comments?.list
+        .filter((comment) => inLine(comment.at))
+        .map((comment) => {
+          const lines = staffOfLayer(layout.staves, staffLayer(comment.staff))
+          if (!lines) return null
+          const size = spaceOf(layout) * 2.5
+          const mark = {
+            left: xOfTick(comment.at) - size / 2,
+            top: lines.top - size * 1.6,
+            width: size,
+            height: size,
+          }
+          const chosen = comments.chosen === comment.id
+          return (
+            <Fragment key={comment.id}>
+              <span
+                aria-hidden
+                data-chosen={chosen || undefined}
+                className="pointer-events-none absolute z-20 grid place-items-center rounded-thumb bg-link/15 text-link data-chosen:bg-link data-chosen:text-background"
+                style={mark}
+              >
+                <MessageSquare className="size-[70%]" />
+              </span>
+              <ScoreTarget
+                name={t('comments.marker', { text: comment.text })}
+                box={reaching(mark, least)}
+                ring={mark}
+                onClick={() => comments.onChoose(comment.id)}
+              />
+            </Fragment>
+          )
+        })}
       {marks ? (
         <MarkTargets
           layout={layout}

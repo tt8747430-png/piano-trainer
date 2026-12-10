@@ -51,8 +51,12 @@ import {
   ScoreSheet,
   type EditPrinted,
   type SheetField,
+  SheetCommentsShown,
+  type SheetComments,
   type SheetMarks,
 } from '@/widgets/score-sheet'
+import { useCommentForm } from '../model/comment-form'
+import { useComments } from '../model/use-comments'
 import { PageTextStyle, say, type TitlePlace } from '@/shared/ui'
 import { shiftedLayout } from '../model/shifted-layout'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -405,6 +409,21 @@ export function EditorSheet({
     }),
     [mark, moreMarks, dispatch, draft],
   )
+  const comments = useComments()
+  const chosenComment = useCommentForm((state) => state.chosen)
+  const chooseComment = useCommentForm((state) => state.choose)
+  const sheetComments = useMemo<SheetComments>(
+    () => ({
+      list: comments,
+      chosen: chosenComment,
+      onChoose: (id) => {
+        chooseComment(id)
+        const comment = comments.find((each) => each.id === id)
+        if (comment) dispatch({ type: 'place', tick: comment.at, layer: staffLayer(comment.staff) })
+      },
+    }),
+    [comments, chosenComment, chooseComment, dispatch],
+  )
   return (
     <NoteRangesShown value={ranges}>
       <HiddenMarksShown value>
@@ -412,59 +431,61 @@ export function EditorSheet({
           <NotationStyleShown value={notationStyleOf(draft.layout)}>
             <ChordPrintStyle value={fullLayout(draft.layout).chordPrint}>
               <LabelShiftsShown value={draft.layout?.labelShifts ?? NO_SHIFTS}>
-                <ScoreMenu>
-                  <ScoreSheet
-                    draft={draft}
-                    caret={caret}
-                    playhead={playhead}
-                    chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
-                    grace={grace}
-                    layer={layer}
-                    selection={chosen}
-                    onPlace={onPlace}
-                    onReach={onReach}
-                    onDeselect={onDeselect}
-                    placesOf={placesOf}
-                    tapsOf={tapsOf}
-                    chordNames={view.chordNames}
-                    fingers={view.fingers}
-                    names={named}
-                    lyrics={view.lyrics}
-                    transposing={transposing}
-                    edit={editPrinted}
-                    view={view.layout}
-                    hidden={view.hidden}
-                    title={titleAt}
-                    covered={covered}
-                    onWrite={onWrite}
-                    onDrag={onDrag}
-                    onLengthen={onLengthen}
-                    onSpace={onSpace}
-                    onChordMove={onChordMove}
-                    onChordPlace={onChordPlace}
-                    canChordPlace={canChordPlace}
-                    onSyllableMove={onSyllableMove}
-                    onClefMove={onClefMove}
-                    onEndingStretch={onEndingStretch}
-                    onSectionMove={onSectionMove}
-                    onLabelShift={onLabelShift}
-                    onCopyTo={onCopyTo}
-                    onBeam={onBeam}
-                    onArc={onArc}
-                    onAccidOff={onAccidOff}
-                    onSwap={onSwap}
-                    onStem={onStem}
-                    onStemLength={onStemLength}
-                    onTupletSide={onTupletSide}
-                    onCross={onCross}
-                    onLineEnd={onLineEnd}
-                    onWedge={onWedge}
-                    field={view.field}
-                    fieldAnchor={onAnchor}
-                    onField={onField}
-                    marks={marks}
-                  />
-                </ScoreMenu>
+                <SheetCommentsShown value={sheetComments}>
+                  <ScoreMenu>
+                    <ScoreSheet
+                      draft={draft}
+                      caret={caret}
+                      playhead={playhead}
+                      chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
+                      grace={grace}
+                      layer={layer}
+                      selection={chosen}
+                      onPlace={onPlace}
+                      onReach={onReach}
+                      onDeselect={onDeselect}
+                      placesOf={placesOf}
+                      tapsOf={tapsOf}
+                      chordNames={view.chordNames}
+                      fingers={view.fingers}
+                      names={named}
+                      lyrics={view.lyrics}
+                      transposing={transposing}
+                      edit={editPrinted}
+                      view={view.layout}
+                      hidden={view.hidden}
+                      title={titleAt}
+                      covered={covered}
+                      onWrite={onWrite}
+                      onDrag={onDrag}
+                      onLengthen={onLengthen}
+                      onSpace={onSpace}
+                      onChordMove={onChordMove}
+                      onChordPlace={onChordPlace}
+                      canChordPlace={canChordPlace}
+                      onSyllableMove={onSyllableMove}
+                      onClefMove={onClefMove}
+                      onEndingStretch={onEndingStretch}
+                      onSectionMove={onSectionMove}
+                      onLabelShift={onLabelShift}
+                      onCopyTo={onCopyTo}
+                      onBeam={onBeam}
+                      onArc={onArc}
+                      onAccidOff={onAccidOff}
+                      onSwap={onSwap}
+                      onStem={onStem}
+                      onStemLength={onStemLength}
+                      onTupletSide={onTupletSide}
+                      onCross={onCross}
+                      onLineEnd={onLineEnd}
+                      onWedge={onWedge}
+                      field={view.field}
+                      fieldAnchor={onAnchor}
+                      onField={onField}
+                      marks={marks}
+                    />
+                  </ScoreMenu>
+                </SheetCommentsShown>
               </LabelShiftsShown>
             </ChordPrintStyle>
           </NotationStyleShown>
