@@ -434,6 +434,13 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### A tie dragged across its notes (2026-12-10)
+
+From the gesture audit (Sibelius N14, the tie's middle dragged): a tie, which no drag moved before, chosen and dragged
+more than 1.5 spaces toward the other side of its notes, flips there on release (`flip` on the chosen tie), one Undo.
+A slur keeps its free drag in both axes (MuseScore's), and Flip (X) turns it. Keyboard shortcuts › On the score lists
+Flip a tie · Drag it across the notes.
+
 #### A beam dragged across its notes (2026-12-10)
 
 From the gesture audit (Sibelius N8, the beam dragged; the stem flip for a whole beam): every beam of two or more notes

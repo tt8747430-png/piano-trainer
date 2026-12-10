@@ -777,6 +777,7 @@ export const editor = {
     tipAlong: 'Drag its tip along it',
     beamFlip: 'Flip a beam',
     acrossNotes: 'Drag it across the notes',
+    tieFlip: 'Flip a tie',
   },
   shortcuts: {
     group: 'Score editor',

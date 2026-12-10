@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · TIEFLIP · Keyboard shortcuts › On the score gains Flip a tie (Drag it across the notes) · EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-10 · BEAMFLIP · Keyboard shortcuts › On the score gains Flip a beam (Drag it across the notes), as Sibelius's beam drag and the stem flip for a whole beam · EditorLaptop, EditorDraftLaptop · **pending**
 
 - 2026-12-10 · STEMLEN · Keyboard shortcuts › On the score gains Lengthen or shorten a stem (Drag its tip along it), as Sibelius's stem-end drag · EditorLaptop, EditorDraftLaptop · **pending**

@@ -26,6 +26,7 @@ export interface SheetMarks {
   readonly onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => boolean
   readonly placeOf: (mark: MarkRef) => { readonly along: number; readonly by: number } | null
   readonly onPlace: (along: number, by: number, joins: boolean) => boolean
+  readonly onFlip: () => void
 }
 
 const REACH = 6
@@ -109,6 +110,7 @@ export function MarkTargets({
   const moveNow = useLatestCallback(marks.onMove)
   const stretchNow = useLatestCallback(marks.onStretch)
   const placeNow = useLatestCallback(marks.onPlace)
+  const flipNow = useLatestCallback(marks.onFlip)
   const zoomOf = (element: HTMLElement) => {
     const box = element.getBoundingClientRect()
     const laid = element.offsetWidth
@@ -142,6 +144,18 @@ export function MarkTargets({
           joined = placeNow(start.along + dx / half, start.by - dy / half, joined) || joined
         },
         () => undefined,
+      )
+      return
+    }
+    if (mark.kind.startsWith('tie') && mark.curve) {
+      const across = (3 * spaceOf(layout)) / 2
+      const side = mark.curve
+      followPointer(
+        () => undefined,
+        (ended) => {
+          const dy = (ended.clientY - y) / zoom
+          if (side === 'above' ? dy > across : dy < -across) flipNow()
+        },
       )
       return
     }

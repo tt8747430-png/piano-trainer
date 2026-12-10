@@ -789,6 +789,7 @@ export const editor: LocaleResources['editor'] = {
     tipAlong: 'Тянуть его конец вдоль штиля',
     beamFlip: 'Перевернуть ребро',
     acrossNotes: 'Протянуть его через ноты',
+    tieFlip: 'Перевернуть лигу',
   },
   shortcuts: {
     group: 'Редактор нот',

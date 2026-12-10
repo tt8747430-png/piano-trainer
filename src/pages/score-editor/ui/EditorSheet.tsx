@@ -333,6 +333,7 @@ export function EditorSheet({
         dispatch({ type: 'placeMark', along, by, joins })
         return true
       },
+      onFlip: () => dispatch({ type: 'flip' }),
       onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => {
         if (!mark) return false
         if (!joins && stretchMark(draft, { ...mark, tick: from }, end, to).draft === draft)
