@@ -1,10 +1,12 @@
 import { WandSparkles } from 'lucide-react'
-import { useState, type KeyboardEvent } from 'react'
+import { useId, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { chordAt, chordSuggestions, chordWrittenAt } from '@/features/score-editor'
 import {
   chordSymbol,
   NO_CHORD_ENTRY,
+  noteName,
+  spellChord,
   printedSymbol,
   readChordEntry,
   readChordSymbol,
@@ -16,6 +18,8 @@ import { wizardOf } from '../model/chord-wizard'
 import { useFieldText } from '../model/use-field-text'
 import { ChordWizard } from './ChordWizard'
 import { SheetField } from './SheetField'
+
+const SHOWN = 6
 
 export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
@@ -47,25 +51,43 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
     if (!write()) markWrong()
     else dispatch({ type: 'move', by, direction })
   }
-  const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
-    if (key === ' ') go(shiftKey ? -1 : 1)
-    else if (key === 'Tab') go(shiftKey ? -1 : 1, 'bar')
-    else return false
-    return true
-  }
   const choose = (chord: Chord) => {
     dispatch({ type: 'chord', chord })
     dispatch({ type: 'move', by: 'step', direction: 1 })
   }
-  const offered = chordSuggestions(draft, caret, text === shown ? '' : text)
+  const offered = chordSuggestions(draft, caret, text === shown ? '' : text).slice(0, SHOWN)
   const [wizard, setWizard] = useState(false)
+  const [active, setActive] = useState<number | null>(null)
+  const list = useId()
+  const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
+    if (!wizard && (key === 'ArrowDown' || key === 'ArrowUp') && offered.length > 0) {
+      const step = key === 'ArrowDown' ? 1 : -1
+      setActive((was) =>
+        was === null
+          ? step > 0
+            ? 0
+            : offered.length - 1
+          : (was + step + offered.length) % offered.length,
+      )
+    } else if (key === 'Enter' && active !== null && offered[active]) {
+      choose(offered[active])
+      setActive(null)
+    } else if (key === ' ') go(shiftKey ? -1 : 1)
+    else if (key === 'Tab') go(shiftKey ? -1 : 1, 'bar')
+    else return false
+    return true
+  }
+  const typeText = (next: string) => {
+    setActive(null)
+    setText(next)
+  }
   return (
     <SheetField
       kind="chord"
       anchor={anchor}
       label={t('chord.symbol')}
       text={text}
-      onText={setText}
+      onText={typeText}
       at={at}
       error={wrong ? t('chord.invalid') : undefined}
       onGo={go}
@@ -74,19 +96,6 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
         write()
         view.openField(null)
       }}
-      beside={
-        <button
-          type="button"
-          aria-label={t('chord.wizard')}
-          title={t('chord.wizard')}
-          aria-pressed={wizard}
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={() => setWizard(!wizard)}
-          className="grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground choice"
-        >
-          <WandSparkles aria-hidden className="size-5" />
-        </button>
-      }
     >
       {wizard ? (
         <ChordWizard
@@ -94,28 +103,48 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
           onChord={(chord) => setText(chordSymbol(chord))}
           onAdd={() => go(1)}
         />
-      ) : offered.length > 0 ? (
+      ) : (
         <div
-          role="group"
+          id={list}
+          role="listbox"
           aria-label={t('chord.suggested')}
-          className="flex max-h-41 max-w-[min(22rem,calc(100vw-2rem))] flex-wrap gap-1 overflow-y-auto overscroll-contain scrollbar-none"
+          className="flex w-56 flex-col"
         >
-          {offered.map((chord) => {
+          {offered.map((chord, index) => {
             const symbol = chordSymbol(chord)
+            const notes = spellChord(chord.root, chord.quality).map((tone) => noteName(tone.note))
             return (
               <button
                 key={symbol}
                 type="button"
+                role="option"
+                aria-selected={index === active}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => choose(chord)}
-                className="h-11 min-w-11 shrink-0 rounded-control border border-border bg-card px-2.5 font-display text-lg font-semibold whitespace-nowrap text-card-foreground transition-colors duration-200 ease-out hover:bg-chosen focus-visible:-outline-offset-3"
+                className="flex h-9 shrink-0 items-center justify-between gap-3 rounded-[0.625rem] px-2.5 text-left transition-colors duration-150 ease-out hover:bg-foreground/5 aria-selected:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
               >
-                {printedSymbol(symbol)}
+                <span className="font-display text-[0.9375rem] leading-none font-bold whitespace-nowrap text-foreground">
+                  {printedSymbol(symbol)}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {(chord.bass ? [noteName(chord.bass), ...notes] : notes).join(' ')}
+                </span>
               </button>
             )
           })}
         </div>
-      ) : null}
+      )}
+      <div aria-hidden className="mx-2.5 my-1 h-px shrink-0 bg-hairline" />
+      <button
+        type="button"
+        aria-pressed={wizard}
+        onPointerDown={(event) => event.preventDefault()}
+        onClick={() => setWizard(!wizard)}
+        className="flex h-9 shrink-0 items-center gap-2.5 rounded-[0.625rem] px-2.5 text-sm text-muted-foreground transition-colors duration-150 ease-out hover:bg-foreground/5 hover:text-foreground aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
+      >
+        <WandSparkles aria-hidden className="size-4" />
+        {wizard ? t('chord.suggestedBack') : t('chord.build')}
+      </button>
     </SheetField>
   )
 }

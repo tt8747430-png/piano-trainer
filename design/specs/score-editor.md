@@ -1242,14 +1242,24 @@ not edit it, and hid the tools they edit with.
 
 #### Chords typed in their own box (built 2026-12-10)
 
-Owner, 2026-12-10: "i dont like this addint chords palete, refactor it. i want to type direclty in the chord box and
-not in a separate box". A double click (or Enter on the chosen chord) turns the printed chord into its own text box:
-the same frame as when chosen, on the page's paper, in the chord's face, weight and size on screen, at its place
-(its own offset and the row's included), growing with the text. No card round it. The suggested chords and the chord
-wizard stand in a quiet strip under the box, one menu's paper and shadow. Enter keeps the chord and goes to the next
-place, as before. On a phone the docked field over the keyboard stays, so the typed text is never under the keys.
-Why the old one failed: a field in a card a little bigger than the chord, with its own grey border, sat over it, so
-the learner typed into a second box beside the one on the page.
+Owner, 2026-12-10: "i want to type direclty in the chord box and not in a separate box"; "i dont like this chords
+edit, make proper refactor with proper styles and layout, research for examples"; "i dont quite like the styles of the
+autocomplete and the text box". Sources: Flat's chord quick entry (`flat-score-editor` 062–063: the typed chord and
+its completion, Add, an expand to the Chord panel), Dorico's chord symbols popover (an autocomplete list under the
+field), MuseScore (typed on the score).
+
+- **The box:** a double click (or Enter on the chosen chord) turns the printed chord into its own text box at its
+  place, in its face, weight and size on screen, on the page's paper (`bg-card`), framed 1.5 in the ring colour,
+  corners 3; at least as wide as the printed chord, so the old one never shows past it, and growing as it is typed.
+  No card round it.
+- **The autocomplete:** 6 under it, a menu's paper, rows 36 (44 on touch): the chord in the score's bold serif at 15
+  at the left, its notes in soft 12 at the right (C E G B), the row ↑ ↓ reached marked by an 8% ink fill; Enter takes
+  it, else Enter keeps the typed chord and goes on. Under a hairline, "Build a chord…" in soft, opening the chord
+  builder in the list's place, its row then "Suggested chords" to go back.
+- On a phone the docked field over the keyboard stays, so the text is never under the keys.
+- Why the old ones failed: a field in a card bigger than the chord sat over it with its own grey border, then a wrap
+  of 44-tall bordered chips beside a lone wand button: two boxes for one chord, and suggestions with no hint of what
+  each chord holds.
 
 #### Chord symbols as text boxes (built 2026-12-10)
 

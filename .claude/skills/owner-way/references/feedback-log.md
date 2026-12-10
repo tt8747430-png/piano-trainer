@@ -9,6 +9,10 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **The chord autocomplete (owner, 2026-12-10: "make proper refactor with proper styles and layout"; "i dont quite
+  like the styles of the autocomplete and the text box"):** under the chord's own box, a list of chords with their
+  notes, ↑ ↓ and Enter, "Build a chord…" at its foot, as Dorico's popover and Flat's quick entry. Never bordered chip
+  walls, never a card wrapping the box and its list as one shape.
 - **Layout live (owner, 2026-12-10: "remove the preview and make proper implementation of the layout to be live"):**
   Layout keeps the toolbar, the editable page and the keys; no "Preview of your score", no thumbnail. Never call the
   live page a preview, or hide the tools for a panel.

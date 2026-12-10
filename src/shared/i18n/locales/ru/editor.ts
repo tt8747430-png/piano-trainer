@@ -743,6 +743,8 @@ export const editor: LocaleResources['editor'] = {
     suggested: 'Предложенные аккорды',
     invalid: 'Аккорд не распознан',
     delete: 'Удалить аккорд',
+    build: 'Собрать аккорд…',
+    suggestedBack: 'Предложенные аккорды',
     wizard: 'Конструктор аккорда',
     root: 'Основной тон',
     accidental: 'Знак альтерации основного тона',

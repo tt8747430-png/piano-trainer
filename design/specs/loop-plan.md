@@ -89,9 +89,11 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
       chords and the wizard refactored into a quiet strip under it.
 - [x] (2026-12-10) Layout live: no "Preview of your score" and no separate preview; with Layout open the
       score stays the editor's own page, editable, and every Layout choice shows on it at once.
-- [ ] (2026-12-10, first) The chord editing refactored from the references (Flat's chord quick entry and chord
+- [x] (2026-12-10) The chord editing refactored from the references (Flat's chord quick entry and chord
       panel, Dorico's chord symbols popover, MuseScore's and Sibelius's typed chords, Mobbin): its styles and layout
       redrawn on the board, then built.
+- [ ] (2026-12-10, first) Build a chord… restyled as Flat's Chord panel (`flat-score-editor` 045–061: Degree,
+      Quality, Degree mod., Inversion tabs; the chord shown large; Add), never the grid of heavy chips.
 - [ ] (2026-12-10, first) Tab walks the whole editor: every palette key, every printed text's target (the tempo word,
       the staff name), every panel fold reached with a ring that is never cut by a scroller or the panel's scrollbar,
       and tight to its thing (no huge ring round a staff name); `shots.mjs` TABS on the editor at both sizes.

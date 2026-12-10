@@ -141,7 +141,9 @@ export function SheetField({
   }
   const errorId = `${id}-error`
   const inPlace = kind === 'chord' && !docked && anchor !== null
-  const font = inPlace ? anchor.getBoundingClientRect().height : 0
+  const anchorBox = inPlace ? anchor.getBoundingClientRect() : null
+  const font = anchorBox?.height ?? 0
+  const least = anchorBox?.width ?? 0
   const extra = beside !== undefined || children !== undefined
   return (
     <Popover
@@ -162,7 +164,7 @@ export function SheetField({
           docked
             ? 'w-[calc(100vw-0.75rem)] max-w-none rounded-control p-2'
             : 'w-auto max-w-[min(24rem,calc(100vw-1rem))]',
-          inPlace && 'items-start gap-2 bg-transparent p-0 shadow-none ring-0 [box-shadow:none]',
+          inPlace && 'items-start gap-1.5 bg-transparent p-0 shadow-none! ring-0',
         )}
       >
         <div className={cn('flex items-center gap-1', inPlace && 'contents')}>
@@ -189,11 +191,14 @@ export function SheetField({
                 'rounded-[2px] border-0 bg-background shadow-none ring-[1.5px] ring-ring outline-none focus-visible:ring-[1.5px] focus-visible:ring-ring',
               FACES[kind],
               inPlace &&
-                'h-auto w-auto flex-none p-[3px] leading-none font-bold md:text-[length:inherit]',
+                'h-auto w-auto flex-none rounded-[3px] bg-card p-[3px] leading-none font-bold caret-foreground md:text-[length:inherit]',
             )}
             style={
               inPlace
-                ? { fontSize: font, width: `calc(${Math.max(2, text.length + 1)}ch + 6px)` }
+                ? {
+                    fontSize: font,
+                    width: `max(calc(${Math.max(2, text.length + 1)}ch + 6px), ${least + 6}px)`,
+                  }
                 : undefined
             }
           />
@@ -205,7 +210,7 @@ export function SheetField({
           </span>
         )}
         {inPlace && extra ? (
-          <div className="flex items-start gap-1 rounded-menu bg-background p-1.5 layer-shadow">
+          <div className="flex flex-col rounded-menu bg-background p-1 layer-shadow">
             {beside}
             {children}
           </div>

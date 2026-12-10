@@ -737,6 +737,8 @@ export const editor = {
     suggested: 'Suggested chords',
     invalid: 'Chord not recognised',
     delete: 'Delete chord',
+    build: 'Build a chord…',
+    suggestedBack: 'Suggested chords',
     wizard: 'Chord wizard',
     root: 'Root',
     accidental: 'Root accidental',
