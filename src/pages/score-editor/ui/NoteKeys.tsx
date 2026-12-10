@@ -7,6 +7,8 @@ import {
   RotateCw,
   ChevronDown,
   Merge,
+  Scissors,
+  ScissorsLineDashed,
   Split,
 } from 'lucide-react'
 import { use, useMemo } from 'react'
@@ -591,19 +593,6 @@ function ScissorsKeys() {
   const splits = useEditorState((state) =>
     canSplit(spellNotes(state), ticksOf(state.value, state.draft.meter)),
   )
-  const drawn = (path: string) => (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      className="size-6"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-    >
-      <path d={path} />
-    </svg>
-  )
   return (
     <>
       <PaletteKey
@@ -613,7 +602,7 @@ function ScissorsKeys() {
         reason={t('reason.nothingToSplit')}
         onClick={() => actions.dispatch({ type: 'scissors' })}
       >
-        {drawn('M3 12h7.5M13.5 12H21M12 4v4M12 10v4M12 16v4')}
+        <Scissors aria-hidden className="size-6" />
       </PaletteKey>
       <PaletteKey
         label={t('scissorsEvery')}
@@ -622,7 +611,7 @@ function ScissorsKeys() {
         reason={t('reason.nothingToSplit')}
         onClick={() => actions.dispatch({ type: 'scissors', every: true })}
       >
-        {drawn('M3 12h4M10 12h4M17 12h4M8.5 6v12M15.5 6v12')}
+        <ScissorsLineDashed aria-hidden className="size-6" />
       </PaletteKey>
     </>
   )

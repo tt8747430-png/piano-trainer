@@ -370,3 +370,10 @@ A comment is drawn on the score as Dorico draws it: a speech-bubble marker above
 spaces, the link colour, filled when chosen); a click chooses it and puts the caret there (`SheetCommentsShown`).
 While any modal dialog is open the editor's keys stay off, so letters typed before a field has the focus never write
 notes or rename the song.
+
+### The scissors keys drawn as scissors (owner, 2026-12-10)
+
+Owner: "what is with the icons like scissors what is wrong with this". The two Scissors keys were a dashed line
+crossed by short strokes, read as a plus and a sharp, nothing of a cut. Now lucide's Scissors (split the note at the
+caret) and Scissors-line-dashed (split it into the chosen value), the icon set the panel's other drawn acts use, at
+the keys' 24px.
