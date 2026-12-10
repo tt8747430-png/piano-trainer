@@ -162,7 +162,7 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
   arrangement is centered"; "make proper wordings not takes"). Sources: the owner's Flat 26.11 screenshots (measured:
   rail 64, panel 352, panel head 64, section rows 48 and a hairline, 16 inset, toolbar 56);
   `FLAT_UI_SHELL_AND_MOTION.md` §1.1–1.2 (the rail's registry: Notation, Instruments, Layout, Audio; Search and
-  Shortcuts at its foot as acts; the active entry again folds the panel; Layout hides the toolbar for its preview);
+  Shortcuts at its foot as acts; the active entry again folds the panel);
   `FLAT_SETTINGS_TOOLS_FLOWS.md` §1.3, §2.3.
   - **Bar:** ✕, then "Amazing Grace ▾" (the score's menu) and the Version and mode capsule beside it, as Flat's title,
     transport and Edit sit together; nothing centred, no pen, no ···, no status in the bar.
@@ -171,8 +171,7 @@ that is a real instrument (Flat's categories and tiles), not two toolbars and a 
     Credits page (THINGPAGE). Instruments, Layout and the sound are the rail's, so not here.
   - **Rail (76: its 12 labels need the room Flat's 11 do not):** Notation (the palette), Instruments (Voice, Piano:
     handle, Solo, Show, ···; New instrument, its list in the panel with Back), Layout (Pages, Staves, Hide empty
-    staves, Measures, Measure numbers, Chord symbols, Text styles, each folding in place; the toolbar and keys give way
-    to "Preview of your score" with zoom), Audio (Room: Off, Studio, Hall, Cathedral; Volume: Master, then each
+    staves, Measures, Measure numbers, Chord symbols, Text styles, each folding in place; the score beside it stays the live, editable page), Audio (Room: Off, Studio, Hall, Cathedral; Volume: Master, then each
     instrument's Solo, Mute and volume); Search (Flat's: a field over the score, Suggested acts) and Shortcuts.
   - **Gone:** Flat's legacy Document settings page drawn earlier this day (tabs Credits, Instruments, Layout, Takes and
     a preview), the toolbar's Palette switch (the rail folds the panel), the laptop ···. "Takes" is "Recordings"
@@ -1231,6 +1230,15 @@ Export lists Parts (.pdf) after Printable PDF, as MuseScore's part export and Do
 on their own A4 pages with the song's title, credits and layout, one PDF per part (`<song> - Organ.pdf`), zipped. An
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
+
+#### Layout live (built 2026-12-10)
+
+Owner, 2026-12-10: "why it says preview when i can edit all of this. remove the preview and make proper
+implementation of the layout to be live." With Layout open the editor stays whole: the toolbar, the score's page,
+editable, and the keys; each Layout choice shows on that page at once. Gone: "Preview of your score" over the page,
+the toolbar and keys hidden for it, and the page thumbnail at the panel's head (a second, smaller copy of the page
+beside the page itself). Why the old one failed: it called the live page a preview, so the learner thought they could
+not edit it, and hid the tools they edit with.
 
 #### Chords typed in their own box (built 2026-12-10)
 

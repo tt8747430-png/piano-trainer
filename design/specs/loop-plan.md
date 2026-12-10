@@ -85,7 +85,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] (2026-12-10) Chords typed in the chord's own box: a double click turns the printed chord into its
       text, typed in place in the score's face and size, the box growing with the text; no field card; the suggested
       chords and the wizard refactored into a quiet strip under it.
-- [ ] (2026-12-10, first) Layout live: no "Preview of your score" and no separate preview; with Layout open the
+- [x] (2026-12-10) Layout live: no "Preview of your score" and no separate preview; with Layout open the
       score stays the editor's own page, editable, and every Layout choice shows on it at once.
 - [ ] (2026-12-10, first) Tab walks the whole editor: every palette key, every printed text's target (the tempo word,
       the staff name), every panel fold reached with a ring that is never cut by a scroller or the panel's scrollbar,

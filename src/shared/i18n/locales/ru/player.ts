@@ -402,7 +402,6 @@ export const player: LocaleResources['player'] = {
     notation: 'Нотация',
     instruments: 'Инструменты',
     layout: 'Макет',
-    preview: 'Так выглядит ваша партитура',
     versions: 'Версии',
     view: 'Вид',
     audio: 'Звук',

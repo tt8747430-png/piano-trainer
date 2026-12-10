@@ -386,7 +386,6 @@ export const player = {
     notation: 'Notation',
     instruments: 'Instruments',
     layout: 'Layout',
-    preview: 'Preview of your score',
     versions: 'Versions',
     view: 'View',
     audio: 'Audio',

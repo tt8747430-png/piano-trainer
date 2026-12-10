@@ -399,15 +399,7 @@ POPI = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="curr
 POPBTN = f'<button type="button" aria-label="{{{{popL}}}}" aria-pressed="{{{{popP}}}}" data-tip="{{{{popL}}}}" onClick="{{{{togglePop}}}}" style="flex: none; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: transparent; color: #685E56; display: flex; align-items: center; justify-content: center; cursor: pointer">{POPI}</button>'
 _PANEL = (RAIL + f'<sc-if value="{{{{palOn}}}}" hint-placeholder-val="{{{{true}}}}"><aside aria-label="{{{{panelL}}}}" role="tabpanel" data-strip style="flex: none; width: {{{{pw}}}}px; min-height: 0; display: flex; flex-direction: column; background: {SHEET}; {{{{asidePos}}}}">'
           + _PIF('railSongOn', PANEL_SONG) + _PIF('railViewOn', PANEL_VIEW) + _PIF('railNotOn', PANEL_NOT, 'true') + _PIF('railInstOn', PANEL_INST) + _PIF('railLayOn', PANEL_LAY) + _PIF('railAudOn', PANEL_AUD) + f'</aside><sc-if value="{{{{docked}}}}" hint-placeholder-val="{{{{true}}}}">{VGRIP}</sc-if></sc-if>').replace('<button type="button" aria-label="Fold the panel"', POPBTN + '<button type="button" aria-label="Fold the panel"')
-PREVIEW = (f'<div class="nos" style="flex: 1; min-height: 0; overflow: auto; position: relative; background: {FILL}; display: flex; flex-direction: column; align-items: center; padding: 16px 32px 48px">'
-           f'<p style="margin: 0 0 24px; font-size: 14px; font-weight: 600; color: {SOFT}">Preview of your score</p>'
-           f'<div style="position: absolute; top: 12px; right: 24px; display: flex; border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}">' + TBTN('Zoom in', ZINI, 'zoomIn', 'Zoom in · ⌘+') + TBTN('Zoom out', ZOUTI, 'zoomOut', 'Zoom out · ⌘−') + '</div>'
-           f'<div style="zoom: 0.75">{A4PAGE(sel=None)}</div></div>')
-PREVIEW = VERPAGE(PREVIEW)
-elm4 = (elm4.replace(TOOLBAR_L, f'<sc-if value="{{{{notLayView}}}}" hint-placeholder-val="{{{{true}}}}">{TOOLBAR_L}</sc-if>', 1)
-        .replace(_PANELOLD, _PANEL, 1)
-        .replace(f'<div style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column">', f'<sc-if value="{{{{layView}}}}" hint-placeholder-val="{{{{false}}}}">{PREVIEW}</sc-if><sc-if value="{{{{notLayView}}}}" hint-placeholder-val="{{{{true}}}}"><div style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column">', 1)
-        .replace('</sc-if></div></div>', '</sc-if></div></sc-if></div>', 1))
+elm4 = elm4.replace(_PANELOLD, _PANEL, 1)
 LAPLAYERS = lambda sfx: (SELMENU() + SECMENU() + RENAMEDLG() + HISTVIEW() + HDRPOPS(False, 294, 470, 576)
                                      + POPOVER('exportOn', 'Export', EXPORTMENU, 'left: 400px; top: 300px', 300) + SEARCHCARD + KEYSCARD + CREDDLG())
 full_laptop('EditorLaptop', 'Score editor, laptop', SHOWSTATES() + CREDBTN(elm4), ED4L.replace("const M = 'music'", "const VIEW0 = 'page', FIT = (pal, pw) => (pal ? 1710 - 76 - pw - 76 : 1710 - 76 - 64) / 794; const M = 'music'", 1), LAPLAYERS('Laptop.dc.html') + POPOVER('gotoOn', 'Go to bar', GOTO_FIELD, 'left: 665px; top: 76px; transform: translateX(-50%)', 260) + TYPEPOPS('left: 1000px; top: 300px; transform: translateX(-50%)', 320))

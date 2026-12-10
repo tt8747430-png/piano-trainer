@@ -9,6 +9,9 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Layout live (owner, 2026-12-10: "remove the preview and make proper implementation of the layout to be live"):**
+  Layout keeps the toolbar, the editable page and the keys; no "Preview of your score", no thumbnail. Never call the
+  live page a preview, or hide the tools for a panel.
 - **Chords typed in their own box (owner, 2026-12-10: "i want to type direclty in the chord box and not in a separate
   box"):** the printed chord becomes its text box, in its own face and size, growing as it is typed; suggestions and
   the wizard in a strip under it. Never a field card laid over the chord.
@@ -84,7 +87,7 @@ owner's, typos fixed.
   dont like how this arrangement is centered"; "make proper wordings not takes"):** a rail beside one panel (Versions,
   View, Notation, Instruments, Layout, Audio; Search and Shortcuts at its foot). The song's name with ▾ is the score's
   menu: Credits, Transpose, Recordings, then after a hairline Share link, Export ›, Print, and Keyboard shortcuts. The
-  mode sits beside the name, never centred. Layout shows "Preview of your score". Flat's legacy Document settings page
+  mode sits beside the name, never centred. Flat's legacy Document settings page
   is not built. "Takes" is "Recordings" everywhere (a take, Recording 3; No recordings yet).
 - **No Done in the bar (owner, 2026-11-26: "and what is with this done button. why is it here"; "we are now on the
   player and editor not finished"):** the ink Done, which read as a save the app already makes and outshone the music,

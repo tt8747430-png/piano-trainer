@@ -114,7 +114,6 @@ function EditorScreen({
   const setSearch = useSetSearch<EditSearch>()
   const railPanel: RailPlace = shownPanel ?? 'notation'
   const rail = laptop && !done
-  const preview = rail && railPanel === 'layout'
   const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH)
   const [keysHeight, setKeysHeight] = useState(KEYS_HEIGHT)
   const [exporting, setExporting] = useState(false)
@@ -211,7 +210,7 @@ function EditorScreen({
               />
               {!laptop ? (
                 <EditActs phone />
-              ) : preview ? null : chords ? (
+              ) : chords ? (
                 <div
                   role="toolbar"
                   aria-label={t('editor:editActs')}
@@ -255,11 +254,6 @@ function EditorScreen({
               </aside>
             ) : null}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              {preview ? (
-                <p className="shrink-0 pt-4 text-center text-sm font-semibold text-muted-foreground">
-                  {t('rail.preview')}
-                </p>
-              ) : null}
               <div className="relative flex min-h-0 flex-1 flex-col">
                 <SheetToolsContext value={panel && !rail ? <SheetLayoutTools /> : null}>
                   <div className="min-h-0 flex-1">{music}</div>
@@ -286,19 +280,17 @@ function EditorScreen({
                 </div>
               </div>
               {rail ? (
-                preview ? null : (
-                  <>
-                    <ResizeGrip
-                      orientation="horizontal"
-                      label={t('editor:resize.keys')}
-                      value={keysHeight}
-                      min={KEYS_LEAST}
-                      max={KEYS_MOST}
-                      onChange={setKeysHeight}
-                    />
-                    <EditorKeyboard edge="inside" height={keysHeight} />
-                  </>
-                )
+                <>
+                  <ResizeGrip
+                    orientation="horizontal"
+                    label={t('editor:resize.keys')}
+                    value={keysHeight}
+                    min={KEYS_LEAST}
+                    max={KEYS_MOST}
+                    onChange={setKeysHeight}
+                  />
+                  <EditorKeyboard edge="inside" height={keysHeight} />
+                </>
               ) : panel ? (
                 <EditorKeyboard edge="right" />
               ) : null}

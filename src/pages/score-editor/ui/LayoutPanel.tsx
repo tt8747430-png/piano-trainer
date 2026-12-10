@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BARS_PER_LINE,
@@ -18,7 +18,6 @@ import {
   SYSTEM_SPACE,
   usePieces,
   usePiecesStoreApi,
-  useStaffNames,
   type PieceLayout,
 } from '@/entities/piece'
 import { setNewLayout } from '@/features/edit-piece'
@@ -38,33 +37,23 @@ import {
   BEAM_GROUPINGS,
   COURTESY_RULES,
   QUARTER_TONE_SIGNS,
-  pageLabels,
-  shortStaffName,
-  singleStaff,
   STAFF_NAME_FORMS,
   TUPLET_BRACKETS,
   TUPLET_NUMBERS,
-  type StaffId,
 } from '@/shared/lib/notation'
 import {
   CheckedRows,
   ConfirmDialog,
   Dropdown,
-  PageTextStyle,
   PanelFold,
   say,
   Segmented,
   Stepper,
-  useCreditSidesOf,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
-import { ScorePage, useStaffLabels } from '@/shared/ui/score'
-import { wholeScore } from '@/widgets/score-sheet'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { pageSetup } from '@/features/song-files'
-import { useStaffHeads } from '../model/use-staff-heads'
 
 const printedChords = (print: ChordPrint): string[] => [
   `C${print.majorSeventh}7`,
@@ -173,7 +162,7 @@ function MarginField({
 export function LayoutPanel() {
   const { t } = useTranslation(['editor', 'music'])
   const number = useNumber()
-  const { actions, view, meta } = useScoreEditorContext()
+  const { actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
   const layout = fullLayout(draft.layout)
   const pieces = usePiecesStoreApi()
@@ -186,21 +175,6 @@ export function LayoutPanel() {
   }
   const [open, setOpen] = useState<ReadonlySet<Group>>(new Set(['pages']))
   const [resetting, setResetting] = useState(false)
-  const score = useMemo(() => wholeScore(draft, view.lyrics), [draft, view.lyrics])
-  const heads = useStaffHeads()
-  const creditSides = useCreditSidesOf()
-  const names = useStaffNames(heads)
-  const staves: StaffId[] = [
-    ...heads.map((_, place) => singleStaff(place)),
-    ...(draft.leadSheet ? [] : (['treble', 'bass'] as const)),
-  ]
-  const kept = staves.filter((staff) => !view.hidden.includes(staff))
-  const drawn = kept.length > 0 ? kept : staves
-  const named = useStaffLabels(
-    drawn,
-    names.map((text) => (text === undefined ? undefined : { text, short: shortStaffName(text) })),
-  )
-  const labels = useMemo(() => pageLabels(named, layout.staffNames), [named, layout.staffNames])
   const set = (change: PieceLayout & { readonly barsPerLine?: number | undefined }) => {
     const next: { -readonly [K in keyof PieceLayout]: PieceLayout[K] } = {
       ...draft.layout,
@@ -269,22 +243,6 @@ export function LayoutPanel() {
         : number(value)
   return (
     <div className="flex flex-col gap-3">
-      <div className="pb-1">
-        <div className="mx-auto w-full max-w-36">
-          {score ? (
-            <PageTextStyle value={layout.text}>
-              <ScorePage
-                score={score}
-                staves={drawn}
-                labels={labels}
-                title={meta.title}
-                page={pageSetup(draft.layout)}
-                credits={creditSides(draft.header)}
-              />
-            </PageTextStyle>
-          ) : null}
-        </div>
-      </div>
       <div className="flex flex-col">
         {fold(
           'pages',
