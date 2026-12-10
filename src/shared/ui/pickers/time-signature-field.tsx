@@ -54,7 +54,7 @@ function TileGrid({ label, children }: { label: string; children: ReactNode }) {
       <div
         role="group"
         aria-label={label}
-        className="-me-px -mb-px grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] [&>button]:shadow-[inset_-1px_-1px_0_var(--color-hairline)]"
+        className="-me-px -mb-px grid grid-cols-[repeat(auto-fit,minmax(2.75rem,1fr))] [&>button]:shadow-[inset_-1px_-1px_0_var(--color-hairline)]"
       >
         {children}
       </div>

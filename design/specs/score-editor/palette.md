@@ -377,3 +377,11 @@ Owner: "what is with the icons like scissors what is wrong with this". The two S
 crossed by short strokes, read as a plus and a sharp, nothing of a cut. Now lucide's Scissors (split the note at the
 caret) and Scissors-line-dashed (split it into the chosen value), the icon set the panel's other drawn acts use, at
 the keys' 24px.
+
+### Every key's picture checked (owner, 2026-12-10)
+
+Owner: "chekc also all the icons". Every category walked at 1000 wide: Note, Accidentals and pitch, Articulations,
+Clef, Key and Time signature, Tempo, Dynamics, Ornaments, Barlines and repeats, Bars, Holds and pauses, Playing
+techniques, Lines, Comments. Two faults found and fixed: the Scissors keys (above), and the Time signature tiles,
+whose grid filled the row with empty tracks so a sixth, blank tile showed after ¢; the tiles now share the row
+(`auto-fit`). The rest draw what their names say.
