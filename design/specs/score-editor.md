@@ -1232,6 +1232,14 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Paste half duration, Paste double duration, Swap with clipboard (built 2026-12-10)
+
+MuseScore's Edit menu: the right-click menu holds Paste half duration and Paste double duration after Paste (on a
+note and on blank paper), and Swap with clipboard on a note: the copied notes pasted at half or twice their values,
+or put in place of the chosen notes while those go to the clipboard. No keys: MuseScore's ⌃⇧W is the browser's Close
+window. Half grey when a value would fall under the 64th; all grey where Paste is. `clip-edits.ts` (`scaled`,
+`canPasteScaled`, `canSwapClip`), `ClipEdit` `pasteHalf`, `pasteDouble`, `swap`, `ScoreMenu`.
+
 #### Natural sharp and Natural flat (built 2026-12-10)
 
 MuseScore's accidentals palette and Sibelius's keypad (Natural sharp, Natural flat): Pitch's keys after Triple sharp

@@ -8,7 +8,7 @@ export {
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
 } from './model/bar-marks'
-export { copyTarget, whyNoPaste } from './model/clip-edits'
+export { canPasteScaled, canSwapClip, copyTarget, whyNoPaste } from './model/clip-edits'
 export { chordSuggestions, movedChord } from './model/chords'
 export {
   isHandLayer,

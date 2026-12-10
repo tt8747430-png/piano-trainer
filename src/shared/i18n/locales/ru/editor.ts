@@ -134,6 +134,9 @@ export const editor: LocaleResources['editor'] = {
     voice2: 'Голос 2',
   },
   paste: 'Вставить',
+  pasteHalf: 'Вставить с половинными длительностями',
+  pasteDouble: 'Вставить с удвоенными длительностями',
+  swapClip: 'Обменять с буфером',
   clip: {
     nothing: 'У курсора нечего копировать',
     empty: 'Буфер обмена пуст',

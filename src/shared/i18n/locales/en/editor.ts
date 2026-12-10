@@ -132,6 +132,9 @@ export const editor = {
     voice2: 'Voice 2',
   },
   paste: 'Paste',
+  pasteHalf: 'Paste half duration',
+  pasteDouble: 'Paste double duration',
+  swapClip: 'Swap with clipboard',
   clip: {
     nothing: 'Nothing to copy at the caret',
     empty: 'The clipboard is empty',

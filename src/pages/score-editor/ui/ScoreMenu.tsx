@@ -5,6 +5,8 @@ import {
   copyTarget,
   notesOf,
   whyNoPaste,
+  canPasteScaled,
+  canSwapClip,
   type EditorAction,
   type EditorState,
 } from '@/features/score-editor'
@@ -61,6 +63,9 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const pointer = useRef('mouse')
   const copies = useEditorState(useShallow(copyTarget)) !== null
   const noPaste = useEditorState(whyNoPaste)
+  const halves = useEditorState((state) => canPasteScaled(state, 'pasteHalf'))
+  const doubles = useEditorState((state) => canPasteScaled(state, 'pasteDouble'))
+  const swaps = useEditorState(canSwapClip)
   const mac = useShortcutsPlatform()
   const caps = modifierCaps(mac)
   const recording = takes.stage !== 'idle'
@@ -115,6 +120,10 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     keys(caps.mod, 'V'),
     noPaste !== null,
   )
+  const pasteScaled = [
+    item(t('pasteHalf'), act({ type: 'clip', edit: 'pasteHalf' }), undefined, !halves),
+    item(t('pasteDouble'), act({ type: 'clip', edit: 'pasteDouble' }), undefined, !doubles),
+  ]
 
   return (
     <div
@@ -141,6 +150,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                 {item(t('cut'), act({ type: 'clip', edit: 'cut' }), keys(caps.mod, 'X'), !copies)}
                 {item(t('copy'), act({ type: 'clip', edit: 'copy' }), keys(caps.mod, 'C'), !copies)}
                 {paste}
+                {pasteScaled}
+                {item(t('swapClip'), act({ type: 'clip', edit: 'swap' }), undefined, !swaps)}
               </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
@@ -165,7 +176,10 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
             </>
           ) : (
             <>
-              <DropdownMenuGroup>{paste}</DropdownMenuGroup>
+              <DropdownMenuGroup>
+                {paste}
+                {pasteScaled}
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 {item(t('scoreMenu.chord'), field('chord'), toolKeys('chord'))}

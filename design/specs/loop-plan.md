@@ -160,3 +160,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Force duration (Dorico's O).
 - [x] Replay ⌥Space in the editor (Sibelius).
 - [x] Natural sharp and Natural flat (MuseScore, Sibelius).
+- [x] Paste half duration, Paste double duration, Swap with clipboard (MuseScore).

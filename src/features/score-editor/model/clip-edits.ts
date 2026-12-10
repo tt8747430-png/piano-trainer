@@ -62,6 +62,10 @@ function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
         selection: null,
       })
     }
+    case 'pasteHalf':
+    case 'pasteDouble':
+    case 'swap':
+      return state
     case 'paste': {
       if (state.clip?.kind !== 'bars') return state
       const next = pasteBars(draft, range.to, state.clip)
@@ -74,12 +78,54 @@ function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
   }
 }
 
+const SCALES = { pasteHalf: 0.5, pasteDouble: 2 } as const
+
+function scaled(clip: NotesClip, by: number): NotesClip | null {
+  const ticks = [clip.ticks, ...clip.notes.flatMap((n) => [n.startTick, n.durationTicks])]
+  if (!ticks.every((tick) => Number.isInteger(tick * by))) return null
+  return {
+    ...clip,
+    ticks: clip.ticks * by,
+    notes: clip.notes.map((n) => ({
+      ...n,
+      startTick: n.startTick * by,
+      durationTicks: n.durationTicks * by,
+    })),
+  }
+}
+
+function clipFor(state: EditorState, edit: 'paste' | keyof typeof SCALES): NotesClip | null {
+  if (state.clip?.kind !== 'notes') return null
+  return edit === 'paste' ? state.clip : scaled(state.clip, SCALES[edit])
+}
+
+export function canPasteScaled(state: EditorState, edit: keyof typeof SCALES): boolean {
+  return state.layer !== 'chords' && whyNoPaste(state) === null && clipFor(state, edit) !== null
+}
+
+export function canSwapClip(state: EditorState): boolean {
+  return (
+    state.layer !== 'chords' &&
+    whyNoPaste(state) === null &&
+    state.clip?.kind === 'notes' &&
+    copied(state, state.layer) !== null
+  )
+}
+
+function emptied(state: EditorState, layer: NoteLayer) {
+  const where = chosenSpan(state)
+  return typeof where !== 'number' && ('key' in where || 'picked' in where)
+    ? deleteNotes(state.draft, layer, where)
+    : takenAway(state, layer, where)
+}
+
 export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   const { draft, layer, caret } = state
   if (layer === 'chords') return barsClipped(state, edit)
-  if (edit === 'paste') {
-    if (state.clip?.kind !== 'notes') return state
-    const pasted = pasteNotes(draft, layer, caret, state.clip, state.mode === 'insert')
+  if (edit === 'paste' || edit === 'pasteHalf' || edit === 'pasteDouble') {
+    const clip = clipFor(state, edit)
+    if (!clip) return state
+    const pasted = pasteNotes(draft, layer, caret, clip, state.mode === 'insert')
     const span = { from: caret, to: pasted.end }
     return commit(state, pasted.draft, {
       caret: pasted.end,
@@ -92,12 +138,25 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   if (!clip) return state
   if (edit === 'copy') return { ...state, clip }
   const from = state.selection ? selectionSpan(state.selection).from : caret
-  const where = chosenSpan(state)
-  const next =
-    typeof where !== 'number' && ('key' in where || 'picked' in where)
-      ? deleteNotes(draft, layer, where)
-      : takenAway(state, layer, where)
-  return commit(state, next, { clip, caret: from, selection: null, chordNote: null, struck: null })
+  if (edit === 'swap') {
+    if (state.clip?.kind !== 'notes') return state
+    const pasted = pasteNotes(emptied(state, layer), layer, from, state.clip, false)
+    const span = { from, to: pasted.end }
+    return commit(state, pasted.draft, {
+      clip,
+      caret: pasted.end,
+      selection: { anchor: span, head: span },
+      chordNote: null,
+      struck: null,
+    })
+  }
+  return commit(state, emptied(state, layer), {
+    clip,
+    caret: from,
+    selection: null,
+    chordNote: null,
+    struck: null,
+  })
 }
 
 export function repeated(state: EditorState): EditorState {
