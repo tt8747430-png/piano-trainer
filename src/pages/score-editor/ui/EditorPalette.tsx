@@ -226,7 +226,14 @@ function Tools({ category }: { category: PaletteCategory }) {
     case 'time':
       return <TimePicker after={<FieldKey field="time" />} />
     case 'repeats':
-      return <RepeatKeys />
+      return (
+        <>
+          <RepeatKeys />
+          <KeyGrid>
+            <FieldKey field="repeats" />
+          </KeyGrid>
+        </>
+      )
     case 'text':
       return <TextKeys />
   }

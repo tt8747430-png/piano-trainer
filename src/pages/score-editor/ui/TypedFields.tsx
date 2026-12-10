@@ -24,7 +24,8 @@ import { SheetField } from './SheetField'
 import { tempoAtCaret } from './TempoPopover'
 
 type Typed = {
-  readonly kind: 'tempo' | 'key' | 'time' | 'section' | 'interval' | 'bars' | 'holds' | 'clef'
+  readonly kind:
+    'tempo' | 'key' | 'time' | 'section' | 'interval' | 'bars' | 'holds' | 'clef' | 'repeats'
   readonly shown: string
   readonly write: (text: string) => boolean
 }
@@ -235,4 +236,42 @@ export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
     return true
   }
   return <TypedField anchor={anchor} kind="clef" shown="" write={write} />
+}
+
+const TYPED_REPEATS: Readonly<Record<string, BarMarkChoice>> = {
+  '1': 'ending1',
+  '2': 'ending2',
+  '3': 'ending3',
+  '4': 'ending4',
+  dc: 'dc',
+  dcalfine: 'dc-fine',
+  dcalcoda: 'dc-coda',
+  ds: 'ds',
+  dsalfine: 'ds-fine',
+  dsalcoda: 'ds-coda',
+  segno: 'segno',
+  coda: 'coda',
+  tocoda: 'toCoda',
+  fine: 'fine',
+  '%': 'barRepeat1',
+  '%1': 'barRepeat1',
+  '%2': 'barRepeat2',
+  '%4': 'barRepeat4',
+}
+
+export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const write = (text: string) => {
+    const choice =
+      TYPED_REPEATS[
+        text
+          .trim()
+          .toLowerCase()
+          .replace(/[\s.-]+/g, '')
+      ]
+    if (!choice) return false
+    actions.dispatch({ type: 'barMarks', choice })
+    return true
+  }
+  return <TypedField anchor={anchor} kind="repeats" shown="" write={write} />
 }

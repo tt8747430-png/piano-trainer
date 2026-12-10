@@ -5,6 +5,7 @@ import { LyricsField } from './LyricsField'
 import {
   BarsField,
   ClefField,
+  RepeatsField,
   HoldsField,
   IntervalField,
   KeyField,
@@ -38,6 +39,8 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
       return <TimeField anchor={anchor} />
     case 'section':
       return <SectionWordsField anchor={anchor} />
+    case 'repeats':
+      return <RepeatsField anchor={anchor} />
     case 'clef':
       return <ClefField anchor={anchor} />
     case 'holds':

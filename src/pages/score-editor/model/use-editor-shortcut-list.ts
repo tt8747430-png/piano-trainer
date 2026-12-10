@@ -64,6 +64,11 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('insertScope'),
     },
     {
+      label: t('typed.repeats'),
+      shown: keys('typeRepeats'),
+      run: () => run.tool('typeRepeats'),
+    },
+    {
       label: t('typed.clef'),
       shown: keys('typeClef'),
       run: () => run.tool('typeClef'),

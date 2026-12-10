@@ -1266,3 +1266,11 @@ opens a field. A clef's name sets it on the caret's staff from the caret's bar (
 does: `treble`, `bass`, `alto`, `tenor`, `soprano`, `baritone`, `subbass`, with octaves as Dorico types them
 (`treble8va`, `treble8ba`, `treble15`, `bass8ba`, `bass15ma`) or as the picker names them; `g`, `f` and `c` are
 treble, bass and alto. One Undo each. Its words: "Type a clef".
+
+### Repeats typed, as Dorico's Repeats popover (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Repeats popover (Dorico's ⇧R; here ⇧⌥R, since ⇧R repeats the
+selection), or its key "D.C.…" under the Repeats keys: `1` to `4` an ending, `D.C.`, `D.C. al Fine`, `D.C. al
+Coda`, `D.S.` and its two, `segno`, `coda`, `to coda`, `fine`, and `%1`, `%2`, `%4` a bar repeat, each written
+as the Repeats keys write it, one Undo. Dots, spaces and case are ignored. Its words: "Type a repeat, ending or
+jump".

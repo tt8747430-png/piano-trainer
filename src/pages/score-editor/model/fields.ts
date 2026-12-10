@@ -47,6 +47,7 @@ export function fieldClosedBy(
     case 'time':
     case 'section':
     case 'bars':
+    case 'repeats':
       return null
     case 'clef':
       return layer === 'chords' ? 'staff' : null
