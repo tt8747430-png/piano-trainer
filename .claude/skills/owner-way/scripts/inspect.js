@@ -50,7 +50,7 @@
   }
   const hidden = (el) => el.closest('[aria-hidden="true"], [inert], .sr-only')
   const isKey = (el) => el.hasAttribute('data-midi') || /^[A-G]( sharp| flat)?\s?-?\d$|^Bar \d+|^Такт \d+/.test(el.getAttribute('aria-label') ?? '')
-  const inScore = (el) => el.closest('[data-slot="score"]') !== null
+  const inScore = (el) => el.closest('[data-slot="score"], [data-slot="sheet-line"] [data-slot$="-target"]:not([data-slot="chord-target"])') !== null
   const all = [...document.querySelectorAll('body *')]
   const texts = all.filter(
     (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && visible(el) && !hidden(el),
