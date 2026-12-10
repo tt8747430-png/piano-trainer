@@ -1295,3 +1295,10 @@ ignored. Its words: "Type a technique or pedal".
 
 `dorico/score-editing/EDITING_BY_OBJECT.md` §1: Dorico adds a rehearsal mark at the caret with ⇧A. Here ⇧A does
 it beside ⌥M, both in the shortcuts list on one row; the letter follows the marks before it.
+
+### Paste articulations, as Dorico's Paste Special (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §3, Paste Special › Paste Articulations: the menu's Paste special ›
+Paste articulations gives each note from the caret, over the copied passage's length, the articulations of the
+copied notes at the same place; a place the copy has none keeps its own. Pitches and rhythm stay. One Undo. Its
+words: "Paste articulations".

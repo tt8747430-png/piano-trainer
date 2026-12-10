@@ -11,6 +11,7 @@ export {
   type BarMarkChoice,
 } from './model/bar-marks'
 export {
+  canPasteArticulations,
   canPasteIntoVoice,
   canPasteScaled,
   canSwapClip,

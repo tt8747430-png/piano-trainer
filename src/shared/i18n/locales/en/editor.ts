@@ -216,6 +216,7 @@ export const editor = {
   pasteVoice1: 'Paste into voice 1',
   pasteVoice2: 'Paste into voice 2',
   pasteOssia: 'Paste as ossia',
+  pasteArticulations: 'Paste articulations',
   swapClip: 'Swap with clipboard',
   removeTime: 'Remove selected range',
   clip: {

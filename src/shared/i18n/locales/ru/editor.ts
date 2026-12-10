@@ -218,6 +218,7 @@ export const editor: LocaleResources['editor'] = {
   pasteVoice1: 'Вставить в голос 1',
   pasteVoice2: 'Вставить в голос 2',
   pasteOssia: 'Вставить как оссию',
+  pasteArticulations: 'Вставить артикуляцию',
   swapClip: 'Обменять с буфером',
   removeTime: 'Удалить выделенный отрезок',
   clip: {

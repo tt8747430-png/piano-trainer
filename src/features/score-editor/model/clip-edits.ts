@@ -5,6 +5,7 @@ import { chosenSpan, spellSpan, takenAway } from './chosen'
 import {
   clipFits,
   copyNotes,
+  pasteArticulations,
   pasteAsOssia,
   pasteIntoVoice,
   pasteNotes,
@@ -74,6 +75,7 @@ function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
     case 'pasteVoice1':
     case 'pasteVoice2':
     case 'pasteOssia':
+    case 'pasteArticulations':
     case 'swap':
       return state
     case 'paste': {
@@ -113,6 +115,9 @@ export function canPasteScaled(state: EditorState, edit: keyof typeof SCALES): b
   return state.layer !== 'chords' && whyNoPaste(state) === null && clipFor(state, edit) !== null
 }
 
+export const canPasteArticulations = (state: EditorState): boolean =>
+  state.layer !== 'chords' && whyNoPaste(state) === null && state.clip?.kind === 'notes'
+
 export const canPasteIntoVoice = (state: EditorState): boolean =>
   isHandLayer(state.layer) && whyNoPaste(state) === null && state.clip?.kind === 'notes'
 
@@ -141,6 +146,17 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
     const span = { from: caret, to: pasted.end }
     return commit(state, pasted.draft, {
       caret: pasted.end,
+      selection: { anchor: span, head: span },
+      chordNote: null,
+      struck: null,
+    })
+  }
+  if (edit === 'pasteArticulations') {
+    if (state.clip?.kind !== 'notes') return state
+    const pasted = pasteArticulations(draft, layer, caret, state.clip)
+    if (pasted.draft === draft) return state
+    const span = { from: caret, to: pasted.end }
+    return commit(state, pasted.draft, {
       selection: { anchor: span, head: span },
       chordNote: null,
       struck: null,

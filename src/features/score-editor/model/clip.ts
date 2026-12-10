@@ -102,3 +102,28 @@ export function pasteIntoVoice(
   )
   return { draft: withNotes(grown, layer, [...kept, ...written]), end }
 }
+
+export function pasteArticulations(
+  draft: Draft,
+  layer: NoteLayer,
+  at: Tick,
+  clip: NotesClip,
+): { readonly draft: Draft; readonly end: Tick } {
+  const end = at + clip.ticks
+  const notes = notesOf(draft, layer)
+  let changed = false
+  const next = notes.map((n) => {
+    if (n.startTick < at || n.startTick >= end) return n
+    const articulations = [
+      ...new Set(
+        clip.notes
+          .filter((each) => each.startTick === n.startTick - at)
+          .flatMap((each) => each.marks?.articulations ?? []),
+      ),
+    ]
+    if (articulations.length === 0) return n
+    changed = true
+    return { ...n, marks: { ...n.marks, articulations } }
+  })
+  return { draft: changed ? withNotes(draft, layer, next) : draft, end }
+}
