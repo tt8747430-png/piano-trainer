@@ -21,7 +21,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Item: the instructions refactored (`design/specs/instructions-refactor.md`), step 1 of 7.
-- Reached: the hook rewritten (`.claude/hooks/session-context.mjs`); next, `RULES.md` (step 2).
+- Reached: `RULES.md` written and printed by the hook (step 2); next, the editor's spec split (step 3).
 
 ## The owner's asks, verbatim (open)
 

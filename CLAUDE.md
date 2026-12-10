@@ -2,10 +2,12 @@
 
 Answer first, concisely, with no preamble or recap.
 
-**Read before anything, every time.** On session start, resume and after every compaction, read this file and the
-`owner-way` skill with its references in full, from the files, before any other work, then say which were read. Trust
-no summary, recap or note in their place, and check every claim about the repo or earlier work against the code, `git
-log` or the artifact. The session-context hook (`.claude/hooks/session-context.mjs`) prints the plan, the ledger and git's state.
+**What is in front of you, every time.** On session start, resume and after every compaction the session-context hook
+(`.claude/hooks/session-context.mjs`) prints `RULES.md` (every standing rule, one line each), the loop plan's Now, open
+asks and queue, the canvas ledger's Pending lines and git's state. Then read the area's rulings in its spec and what
+the item in hand needs: a rule's full text (its pointer in `RULES.md`), the research section by heading. Trust no
+summary, recap or memory over them, and check every claim about the repo or earlier work against the code, `git log`
+or the artifact.
 
 Piano Trainer is an offline-first PWA where a learner learns and writes music on one score. React 19, Vite, strict
 TypeScript, Feature-Sliced Design (lint-enforced), English and Russian, Supabase behind optional accounts, deployed on
