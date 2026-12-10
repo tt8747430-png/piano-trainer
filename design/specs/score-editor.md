@@ -1232,6 +1232,15 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Unroll repeats (built 2026-12-10)
+
+Barlines and repeats gains Unroll repeats after Play on pass, as MuseScore's Tools › Unroll repeats: the score is written
+out in the order it plays (repeats, 1st and 2nd endings, D.C., D.S., To Coda and Fine, from the same play order the
+Player follows), and the repeat signs, endings and jumps go. A bar played again keeps its notes, chords and pedal; a
+note with several verses takes the verse of its pass; a section's heading starts again with its copy, so a repeated
+verse reads Verse 1, Verse 2. A rehearsal mark, page break or movement stays on its first pass only; the final
+barline moves to the new last bar. The key is greyed with its reason while the song has no repeats; Undo takes it back.
+
 #### Figured bass (built 2026-12-10)
 
 Text gains Figured bass (⇧G) after Text, as MuseScore's Add › Text › Figured bass (Ctrl+G). The figures are typed in

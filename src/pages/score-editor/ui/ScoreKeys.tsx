@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import {
   BARLINE_CHOICES,
   chordToRename,
+  hasRepeats,
   JUMP_CHOICES,
   type BarMarkChoice,
 } from '@/features/score-editor'
@@ -77,7 +78,35 @@ export function RepeatKeys() {
       {signs.map(key)}
       {words.map(key)}
       <PassKeys />
+      <UnrollKey />
     </KeyGrid>
+  )
+}
+
+function UnrollKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const repeats = useEditorState((state) => hasRepeats(state.draft))
+  return (
+    <PaletteKey
+      label={t('bars.unroll')}
+      disabled={!repeats}
+      reason={t('reason.noRepeats')}
+      onClick={() => actions.dispatch({ type: 'bars', edit: 'unroll' })}
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className="size-6"
+      >
+        <path d="M3 6v12 M6 6v12 M8.5 10.5v.01 M8.5 13.5v.01 M12 12h9 M18 9l3 3-3 3" />
+      </svg>
+    </PaletteKey>
   )
 }
 

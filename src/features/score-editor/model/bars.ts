@@ -1,4 +1,4 @@
-import { beatsPerBar, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
+import { beatsPerBar, playOrder, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
 import { staffPlace } from '@/shared/lib/notation'
 import type { BarsClip } from './clip'
 import {
@@ -291,4 +291,122 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
     { bar: tail, newLine: false, newSection: null },
     ...slots.slice(placed.index + 1),
   ])
+}
+
+const REPEAT_MARKS = [
+  'repeatStart',
+  'times',
+  'ending',
+  'segno',
+  'coda',
+  'jump',
+  'fine',
+  'toCoda',
+] as const satisfies readonly (keyof DraftBar)[]
+
+export const hasRepeats = (draft: Draft): boolean =>
+  barsOf(draft).some(
+    ({ bar }) => bar.barline === 'repeat' || REPEAT_MARKS.some((key) => bar[key] !== undefined),
+  )
+
+function playedBar(bar: DraftBar, pass: number): DraftBar {
+  const {
+    repeatStart: _repeatStart,
+    times: _times,
+    ending: _ending,
+    segno: _segno,
+    coda: _coda,
+    jump: _jump,
+    fine: _fine,
+    toCoda: _toCoda,
+    barline,
+    rehearsalMark,
+    pageBreak,
+    movement,
+    ...rest
+  } = bar
+  const kept = barline === 'repeat' || barline === 'final' ? undefined : barline
+  return {
+    ...rest,
+    ...(kept && { barline: kept }),
+    ...(pass === 1 && rehearsalMark !== undefined && { rehearsalMark }),
+    ...(pass === 1 && pageBreak && { pageBreak }),
+    ...(pass === 1 && movement && { movement }),
+    chords: rest.chords.map((chord) => ({ ...chord })),
+  }
+}
+
+function passLyrics(n: DraftNote, pass: number): DraftNote {
+  if (!n.lyrics || n.lyrics.length < 2) return n
+  const { lyrics, ...rest } = n
+  const verse = lyrics[pass - 1] ?? null
+  return verse ? { ...rest, lyrics: [verse] } : rest
+}
+
+export function unrollRepeats(draft: Draft): Draft {
+  if (!hasRepeats(draft)) return draft
+  const placed = barsOf(draft)
+  const slots = slotsOf(draft)
+  const order = playOrder(placed.map(({ bar }) => bar))
+  const passes = new Map<number, number>()
+  const played = order.flatMap((written, i) => {
+    const slot = slots[written]
+    const from = placed[written]
+    if (!slot || !from) return []
+    const pass = (passes.get(written) ?? 0) + 1
+    passes.set(written, pass)
+    const newLine = i === 0 || slot.newLine
+    return [
+      {
+        written,
+        pass,
+        from: from.start,
+        slot: { ...slot, newLine, bar: playedBar(slot.bar, pass) },
+      },
+    ]
+  })
+  const ended = placed.at(-1)?.bar.barline === 'final'
+  const unrolled = played.map((each, i) =>
+    ended && i === played.length - 1
+      ? { ...each, slot: { ...each.slot, bar: { ...each.slot.bar, barline: 'final' as const } } }
+      : each,
+  )
+  const starts: Tick[] = []
+  unrolled.reduce((at, each) => {
+    starts.push(at)
+    return at + each.slot.bar.ticks
+  }, 0)
+  const moved = <T extends { readonly startTick: Tick }>(
+    items: readonly T[],
+    fit: (item: T, pass: number, end: Tick) => T,
+  ): T[] =>
+    unrolled.flatMap((each, i) => {
+      const end = each.from + each.slot.bar.ticks
+      const at = starts[i] ?? 0
+      return items
+        .filter((item) => item.startTick >= each.from && item.startTick < end)
+        .map((item) => ({
+          ...fit(item, each.pass, end),
+          startTick: item.startTick - each.from + at,
+        }))
+    })
+  const notes = (from: readonly DraftNote[]) =>
+    moved(from, (n, pass, end) => ({
+      ...passLyrics(n, pass),
+      durationTicks: Math.min(n.durationTicks, end - n.startTick),
+    }))
+  const pedal = moved(
+    draft.pedal.map((event) => ({ ...event, startTick: event.tick })),
+    (event) => event,
+  ).map(({ startTick, ...event }) => ({ ...event, tick: startTick }))
+  return versesInOrder({
+    ...withEveryStaff(
+      withSlots(
+        draft,
+        unrolled.map((each) => each.slot),
+      ),
+      (from) => notes(from),
+    ),
+    pedal,
+  })
 }

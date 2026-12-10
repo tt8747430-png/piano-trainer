@@ -4,6 +4,7 @@ import {
   insertBar,
   insertBarBefore,
   joinBars,
+  unrollRepeats,
   splitBar,
   toggleLine,
   type BarRange,
@@ -92,6 +93,8 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
       const next = joinBars(draft, range)
       return commit(state, next, { caret: startOf(next, range.from), selection: null })
     }
+    case 'unroll':
+      return commit(state, unrollRepeats(draft), { caret: 0, selection: null })
     case 'insertEnd': {
       const last = barsOf(draft).length - 1
       const next = insertBar(draft, last)

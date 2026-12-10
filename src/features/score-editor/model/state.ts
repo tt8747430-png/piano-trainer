@@ -103,7 +103,15 @@ export interface EditorState extends Snapshot {
 export type GraceKind = 'acciaccatura' | 'appoggiatura'
 
 export type BarEdit =
-  'insert' | 'insertBefore' | 'insertEnd' | 'delete' | 'split' | 'join' | 'newLine' | 'newSection'
+  | 'insert'
+  | 'insertBefore'
+  | 'insertEnd'
+  | 'delete'
+  | 'split'
+  | 'join'
+  | 'unroll'
+  | 'newLine'
+  | 'newSection'
 
 export type ClipEdit = 'copy' | 'cut' | 'paste'
 

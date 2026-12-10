@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Unroll repeats (the loop, 2026-12-10, MuseScore's Tools › Unroll repeats):** the score written out as the Player
+  plays it, repeat signs and jumps gone, each pass taking its verse; greyed while there are no repeats.
 - **Figured bass (the loop, 2026-12-10, MuseScore's Add › Text › Figured bass):** Text's ⇧G field over the chosen
   note, the figures stacked under the lowest staff, ♯ ♭ ♮ from # b n; editable where they print.
 - **The laptop editor as Flat's new editor: a rail, one panel, the name a menu (owner, 2026-11-26: "this now are the new
