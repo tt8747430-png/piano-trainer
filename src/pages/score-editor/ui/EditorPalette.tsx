@@ -502,10 +502,45 @@ export function PaletteSheet({
   )
 }
 
+function useDockedCategory(strip: RefObject<HTMLElement | null>) {
+  const [category, choose] = useCategory()
+  const motionOf = useScrollMotion()
+  const categories = openCategories(useEditorState((state) => state.layer))
+  useEffect(() => {
+    const element = strip.current
+    if (!element) return
+    const spy = () => {
+      const below = element.getBoundingClientRect().bottom + 8
+      const sections = [...document.querySelectorAll<HTMLElement>('[data-category]')]
+      const atTop = sections.findLast((section) => section.getBoundingClientRect().top <= below)
+      const found = atTop?.dataset['category']
+      if (isPaletteCategory(found) && categories.includes(found) && found !== category)
+        choose(found)
+    }
+    document.addEventListener('scroll', spy, { capture: true, passive: true })
+    return () => document.removeEventListener('scroll', spy, { capture: true })
+  }, [strip, category, categories, choose])
+  const jump = (next: PaletteCategory) => {
+    choose(next)
+    document
+      .querySelector<HTMLElement>(`[data-category="${next}"]`)
+      ?.scrollIntoView({ block: 'start', behavior: motionOf })
+  }
+  return [category, jump] as const
+}
+
 export function NotationSections() {
   const { takes } = useScoreEditorContext()
+  const strip = useRef<HTMLDivElement>(null)
+  const [category, jump] = useDockedCategory(strip)
   return (
     <MotionConfig reducedMotion="user">
+      <div
+        ref={strip}
+        className="sticky top-0 z-10 -mx-4 flex bg-background px-4 pt-1 pb-2 before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-background [&+fieldset_[data-category]]:scroll-mt-16"
+      >
+        <CategoryStrip current={category} onChoose={jump} />
+      </div>
       <fieldset disabled={takes.stage !== 'idle'} className="flex flex-col gap-5">
         <ToolbarHere value>
           <Laid>

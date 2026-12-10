@@ -7,14 +7,14 @@ export const PALETTE_CATEGORIES = [
   'notes',
   'pitch',
   'articulations',
-  'ornaments',
-  'dynamics',
-  'measures',
-  'tempo',
   'clef',
   'key',
   'time',
+  'tempo',
+  'dynamics',
+  'ornaments',
   'repeats',
+  'measures',
   'text',
 ] as const
 export type PaletteCategory = (typeof PALETTE_CATEGORIES)[number]

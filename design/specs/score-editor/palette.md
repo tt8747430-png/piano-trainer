@@ -23,3 +23,19 @@ words (dolce to loco). Each is drawn now in the app's order; Double, Final and S
 Barlines and repeats, where the app keeps them; "Straight" reads Straight eighths and "Tempo" Tempo change, the
 app's names. The Clef, Key and Time tables stay a sample on the board (the full tables are the app's, ruled "bare
 tables").
+
+### The palette in Dorico's order, with tabs on the laptop (2026-12-10)
+
+Owner: "The palette regrouped, as Dorico's panels, windows and tabs". Dorico's Write mode has two toolboxes
+(`dorico/palettes/PALETTES.md`, part A): the Notes toolbox on the left (durations, accidentals, articulations, slurs)
+and the Notations toolbox on the right, one panel at a time chosen by its tab (clefs, key signatures, time signatures,
+tempo, dynamics, ornaments, repeat structures, bars and barlines…). The palette now reads in that order: Recent, then
+the notes' own sections (Note, Pitch and representation, Articulations), then the notations as a score is read (Clef,
+Key signature, Time signature, Tempo, Dynamics, Ornaments, Barlines and repeats, Bars, Text) (`PALETTE_CATEGORIES`).
+The laptop's docked Notation panel gains the phone's category tabs (one `CategoryStrip`), pinned at the top of its
+scroll under Accompaniment: a tab jumps to its section, and the tab follows the section at the top as the panel
+scrolls. The panel keeps every section in one scroll, as before, so nothing is hidden behind a tab (the folds still
+close a section).
+
+- Why not Dorico's one panel at a time: the owner's rulings keep every key in view and greyed with its reason, never
+  hidden; a tab that showed one section alone would hide the rest.
