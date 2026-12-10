@@ -19,7 +19,7 @@ import {
   PLAY_PASSES,
   type PlayPass,
   TEMPO_WORDS,
-  isKoma,
+  isMicrotone,
 } from '@/shared/lib/music'
 import { pitchText } from './music'
 import { readPitch } from './note-text'
@@ -138,6 +138,7 @@ const TEMPO_WORD = 'tw:'
 const NUMERAL = 'rn:'
 const TEXT = 'txt:'
 const HEAD = 'head:'
+const MICROTONE = 'mt:'
 const HIDE = 'hide:'
 const PASS = 'pass:'
 const OFFSET = 'vo:'
@@ -285,9 +286,9 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'tiein') read = once('tieIn', true)
     else if (word === 'qtr^') read = once('quarter', 1)
     else if (word === 'qtrv') read = once('quarter', -1)
-    else if (word.startsWith('koma')) {
-      const koma = Number(word.slice(4))
-      read = isKoma(koma) && once('koma', koma)
+    else if (word.startsWith(MICROTONE)) {
+      const microtone = word.slice(MICROTONE.length)
+      read = isMicrotone(microtone) && once('microtone', microtone)
     } else if (word === 'beam') read = once('beam', 'join')
     else if (word === 'nobeam') read = once('beam', 'break')
     else if (word === 'beamstart') read = once('beam', 'start')
@@ -339,7 +340,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.beam && BEAM_WORDS[marks.beam],
     marks.head && `${HEAD}${marks.head}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
-    marks.koma && `koma${marks.koma}`,
+    marks.microtone && `${MICROTONE}${marks.microtone}`,
     marks.cue && 'cue',
     marks.laissezVibrer && 'lvtie',
     marks.tieIn && 'tiein',

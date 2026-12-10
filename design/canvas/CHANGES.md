@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · PERSIAN · Pitch gains Sori and Koron after the Turkish accidentals, as Dorico's 17-EDO Persian accidentals · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · 53f603fe9 · KOMAS · Pitch gains the Turkish (Arel-Ezgi-Uzdilek) accidentals after the quarter tones: koma, bakiye, küçük and büyük mücenneb, sharp and flat, as Dorico's 53-EDO Turkish set · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1095

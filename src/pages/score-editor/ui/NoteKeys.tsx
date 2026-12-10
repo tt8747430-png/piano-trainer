@@ -25,7 +25,7 @@ import {
   canTie,
   carriesAccidental,
   carriesQuarterTone,
-  carriesKoma,
+  carriesMicrotone,
   rotatable,
   chordToRespell,
   chosenNotes,
@@ -47,12 +47,12 @@ import {
   isCompound,
   NOTEHEADS,
   QUARTER_ACCIDENTALS,
-  TURKISH_ACCIDENTALS,
+  MICROTONES,
   type Accidental,
   type BeamMark,
   type Notehead,
   type QuarterAccidental,
-  type TurkishAccidental,
+  type Microtone,
 } from '@/shared/lib/music'
 import { TUPLET_COUNTS, type TupletCount } from '@/shared/lib/notation'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
@@ -210,7 +210,7 @@ function QuarterToneKeys() {
 
 const ACCIDENTAL_EM = 34
 
-const KOMA_GLYPHS: Readonly<Record<TurkishAccidental, SmuflName>> = {
+const MICROTONE_GLYPHS: Readonly<Record<Microtone, SmuflName>> = {
   'koma-sharp': 'accidentalKomaSharp',
   'bakiye-sharp': 'accidentalBakiyeSharp',
   'kucuk-mucenneb-sharp': 'accidentalKucukMucennebSharp',
@@ -219,28 +219,30 @@ const KOMA_GLYPHS: Readonly<Record<TurkishAccidental, SmuflName>> = {
   'bakiye-flat': 'accidentalBakiyeFlat',
   'kucuk-mucenneb-flat': 'accidentalKucukMucennebFlat',
   'buyuk-mucenneb-flat': 'accidentalBuyukMucennebFlat',
+  sori: 'accidentalSori',
+  koron: 'accidentalKoron',
 }
 
-function KomaKeys() {
+function MicrotoneKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const spelt = useEditorState((state) => spellNotes(state).length > 0)
   const carried = useEditorState(
     useShallow((state) => {
       const notes = spellNotes(state)
-      return TURKISH_ACCIDENTALS.map((kind) => carriesKoma(notes, kind))
+      return MICROTONES.map((kind) => carriesMicrotone(notes, kind))
     }),
   )
-  return TURKISH_ACCIDENTALS.map((kind, i) => (
+  return MICROTONES.map((kind, i) => (
     <PaletteKey
       key={kind}
       label={t(`accidentals.${kind}`)}
       pressed={carried[i] ?? false}
       disabled={!spelt}
       reason={t('reason.chooseNote')}
-      onClick={() => actions.dispatch({ type: 'koma', accidental: kind })}
+      onClick={() => actions.dispatch({ type: 'microtone', accidental: kind })}
     >
-      <PaletteGlyph smufl={KOMA_GLYPHS[kind]} em={ACCIDENTAL_EM} />
+      <PaletteGlyph smufl={MICROTONE_GLYPHS[kind]} em={ACCIDENTAL_EM} />
     </PaletteKey>
   ))
 }
@@ -1114,7 +1116,7 @@ export function PitchKeys() {
     <KeyGrid>
       <AccidentalKeys accidentals={DOUBLE_ACCIDENTALS} />
       <QuarterToneKeys />
-      <KomaKeys />
+      <MicrotoneKeys />
       {use(ToolbarHere) ? null : <RespellKey />}
       <CourtesyKey />
       {pairs.flatMap(({ by, up, down, move, size }) => [

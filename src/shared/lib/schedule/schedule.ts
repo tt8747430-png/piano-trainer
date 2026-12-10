@@ -2,7 +2,7 @@ import type { NoteHand, Performance, PerformanceNote } from '@/shared/lib/arrang
 import {
   isCompound,
   QUARTER_TONE_CENTS,
-  KOMA_CENTS,
+  MICROTONE_CENTS,
   swingOf,
   TICKS_PER_BEAT,
   type Midi,
@@ -272,7 +272,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
       ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
-      ...(n.marks?.koma ? { cents: n.marks.koma * KOMA_CENTS } : {}),
+      ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
     }
     const marks = n.startTick >= fromTick ? n.marks : undefined
     const to = glissTo[i]
@@ -390,7 +390,7 @@ export function beatGroupSounds(
         part: n.hand,
         ...(n.staff === undefined ? {} : { staff: n.staff }),
         ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
-        ...(n.marks?.koma ? { cents: n.marks.koma * KOMA_CENTS } : {}),
+        ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
       },
     ]
   })

@@ -426,6 +426,8 @@ export const editor = {
     'bakiye-flat': 'Bakiye flat',
     'kucuk-mucenneb-flat': 'Küçük mücenneb flat',
     'buyuk-mucenneb-flat': 'Büyük mücenneb flat',
+    sori: 'Sori',
+    koron: 'Koron',
   },
   layers: {
     chords: 'Chord symbols',

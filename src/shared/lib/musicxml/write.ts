@@ -23,8 +23,9 @@ import {
   type NoteMarks,
   type Notehead,
   type QuarterTone,
-  type Koma,
-  KOMA_CENTS,
+  type Microtone,
+  MICROTONE_CENTS,
+  MICROTONE_SMUFL,
   type Pedal,
   type TempoUnit,
   type Tick,
@@ -772,15 +773,15 @@ class PartWriter {
           'note',
           { 'time-only': marks?.passes?.join(',') },
           first ? '' : '<chord/>',
-          pitchXml(written.midi, written.spelled, marks?.quarter, marks?.koma),
+          pitchXml(written.midi, written.spelled, marks?.quarter, marks?.microtone),
           text('duration', length),
           ends ? tag('tie', { type: 'stop' }) : '',
           written.tie ? tag('tie', { type: 'start' }) : '',
           text('voice', voice),
           tag('type', marks?.cue ? { size: 'cue' } : {}, type),
           dots,
-          marks?.koma
-            ? tag('accidental', { smufl: KOMA_SMUFL[marks.koma] }, 'other')
+          marks?.microtone
+            ? tag('accidental', { smufl: MICROTONE_SMUFL[marks.microtone] }, 'other')
             : marks?.quarter
               ? text(
                   'accidental',
@@ -1073,24 +1074,20 @@ function pedalXml(kind: Pedal, offset: Tick, staff: number | undefined): string 
   )
 }
 
-const KOMA_SMUFL: Readonly<Record<Koma, string>> = {
-  1: 'accidentalKomaSharp',
-  4: 'accidentalBakiyeSharp',
-  5: 'accidentalKucukMucennebSharp',
-  8: 'accidentalBuyukMucennebSharp',
-  [-1]: 'accidentalKomaFlat',
-  [-4]: 'accidentalBakiyeFlat',
-  [-5]: 'accidentalKucukMucennebFlat',
-  [-8]: 'accidentalBuyukMucennebFlat',
-}
-
 const SEMITONE_CENTS = 100
 const ALTER_PLACES = 1e4
 
-function pitchXml(midi: Midi, spelled: SpelledNote, quarter?: QuarterTone, koma?: Koma): string {
+function pitchXml(
+  midi: Midi,
+  spelled: SpelledNote,
+  quarter?: QuarterTone,
+  microtone?: Microtone,
+): string {
   const alter =
     Math.round(
-      (spelled.accidental + (quarter ?? 0) / 2 + ((koma ?? 0) * KOMA_CENTS) / SEMITONE_CENTS) *
+      (spelled.accidental +
+        (quarter ?? 0) / 2 +
+        (microtone ? MICROTONE_CENTS[microtone] : 0) / SEMITONE_CENTS) *
         ALTER_PLACES,
     ) / ALTER_PLACES
   return tag(

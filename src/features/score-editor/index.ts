@@ -46,7 +46,7 @@ export {
   canTie,
   carriesAccidental,
   carriesQuarterTone,
-  carriesKoma,
+  carriesMicrotone,
   notesAt,
   rotatable,
   notesOf,

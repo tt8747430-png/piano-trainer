@@ -275,11 +275,6 @@ export const QUARTER_SPELLING: Readonly<
   'three-quarter-flat': { accidental: -1, quarter: -1 },
 }
 
-export const KOMAS = [1, 4, 5, 8, -1, -4, -5, -8] as const
-export type Koma = (typeof KOMAS)[number]
-export const KOMA_CENTS = 1200 / 53
-export const isKoma = (value: unknown): value is Koma => KOMAS.some((each) => each === value)
-
 export const TURKISH_ACCIDENTALS = [
   'koma-sharp',
   'bakiye-sharp',
@@ -290,16 +285,39 @@ export const TURKISH_ACCIDENTALS = [
   'kucuk-mucenneb-flat',
   'buyuk-mucenneb-flat',
 ] as const
-export type TurkishAccidental = (typeof TURKISH_ACCIDENTALS)[number]
-export const TURKISH_KOMAS: Readonly<Record<TurkishAccidental, Koma>> = {
-  'koma-sharp': 1,
-  'bakiye-sharp': 4,
-  'kucuk-mucenneb-sharp': 5,
-  'buyuk-mucenneb-sharp': 8,
-  'koma-flat': -1,
-  'bakiye-flat': -4,
-  'kucuk-mucenneb-flat': -5,
-  'buyuk-mucenneb-flat': -8,
+export const PERSIAN_ACCIDENTALS = ['sori', 'koron'] as const
+export const MICROTONES = [...TURKISH_ACCIDENTALS, ...PERSIAN_ACCIDENTALS] as const
+export type Microtone = (typeof MICROTONES)[number]
+export const isMicrotone = (value: unknown): value is Microtone =>
+  MICROTONES.some((each) => each === value)
+
+const TURKISH_COMMA = 1200 / 53
+const PERSIAN_STEP = 1200 / 17
+
+export const MICROTONE_CENTS: Readonly<Record<Microtone, number>> = {
+  'koma-sharp': TURKISH_COMMA,
+  'bakiye-sharp': 4 * TURKISH_COMMA,
+  'kucuk-mucenneb-sharp': 5 * TURKISH_COMMA,
+  'buyuk-mucenneb-sharp': 8 * TURKISH_COMMA,
+  'koma-flat': -TURKISH_COMMA,
+  'bakiye-flat': -4 * TURKISH_COMMA,
+  'kucuk-mucenneb-flat': -5 * TURKISH_COMMA,
+  'buyuk-mucenneb-flat': -8 * TURKISH_COMMA,
+  sori: PERSIAN_STEP,
+  koron: -PERSIAN_STEP,
+}
+
+export const MICROTONE_SMUFL: Readonly<Record<Microtone, string>> = {
+  'koma-sharp': 'accidentalKomaSharp',
+  'bakiye-sharp': 'accidentalBakiyeSharp',
+  'kucuk-mucenneb-sharp': 'accidentalKucukMucennebSharp',
+  'buyuk-mucenneb-sharp': 'accidentalBuyukMucennebSharp',
+  'koma-flat': 'accidentalKomaFlat',
+  'bakiye-flat': 'accidentalBakiyeFlat',
+  'kucuk-mucenneb-flat': 'accidentalKucukMucennebFlat',
+  'buyuk-mucenneb-flat': 'accidentalBuyukMucennebFlat',
+  sori: 'accidentalSori',
+  koron: 'accidentalKoron',
 }
 
 export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'bracketed'] as const
@@ -356,7 +374,7 @@ export interface NoteMarks {
   readonly beam?: BeamMark
   readonly head?: Notehead
   readonly quarter?: QuarterTone
-  readonly koma?: Koma
+  readonly microtone?: Microtone
   readonly cue?: true
   readonly laissezVibrer?: true
   readonly tieIn?: true

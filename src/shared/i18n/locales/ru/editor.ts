@@ -432,6 +432,8 @@ export const editor: LocaleResources['editor'] = {
     'bakiye-flat': 'Бемоль бакийе',
     'kucuk-mucenneb-flat': 'Бемоль кючюк мюдженнеб',
     'buyuk-mucenneb-flat': 'Бемоль бюйюк мюдженнеб',
+    sori: 'Сори',
+    koron: 'Корон',
   },
   layers: {
     chords: 'Аккордовые символы',

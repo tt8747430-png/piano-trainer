@@ -1199,22 +1199,24 @@ Sibelius's, Dorico's and MuseScore's lines: three octaves, written 36 semitones 
 Technique text, read from MusicXML's words "loco". Board: Pitch on Editor, EditorDraft, EditorLaptop,
 EditorDraftLaptop, which also drew 15ma and 15mb for the first time.
 
-#### Turkish accidentals (built 2026-12-10)
+#### Turkish and Persian accidentals (built 2026-12-10)
 
 Pitch, after the quarter tones, holds the Arel-Ezgi-Uzdilek accidentals of 53-EDO Turkish music, as Dorico's
 53-EDO Turkish accidental system (`accidentals.json`): Koma, Bakiye, Küçük mücenneb and Büyük mücenneb, sharp then
 flat, each a tile of its SMuFL sign (E440–E447) at the accidentals' size. A koma replaces the note's sharp, flat or
 quarter tone on its natural letter and toggles off when pressed again; it sounds 1, 4, 5 or 8 commas of 1200/53 cents
 from the natural, prints through Verovio (MEI `ks`, `bs`, `kms`, `bms` and the flats), and travels in MusicXML as its
-alter in semitones with `<accidental smufl="accidentalKomaSharp">other</accidental>`, read back the same. 17-ET stays
-in the plan.
+alter in semitones with `<accidental smufl="accidentalKomaSharp">other</accidental>`, read back the same. The
+17-EDO Persian Sori and Koron follow them, as Dorico's 17-EDO Persian system: a step of 1200/17 cents up or down,
+MEI `sori` and `koron`, SMuFL E461 and E460. All ten are one table in the kernel (`MICROTONES`, its cents, MEI and
+SMuFL), saved on the note as `mt:<kind>`.
 
 #### Quarter tones: Stein-Zimmermann or Arrows (built 2026-12-10)
 
 Layout › Accidentals ends in Quarter tones, Stein-Zimmermann (the default: the reversed flat, the one-stroke and
 three-stroke sharps) or Arrows (Gould's: a natural, sharp or flat with an arrow up or down), as Dorico's accidental
 systems for quarter tones (`accidentals.json`). The song's own, kept in its layout; Verovio draws both (MEI `nu`,
-`nd`, `su`, `sd`, `fu`, `fd`); the sound is unchanged. 53-ET Turkish is its own section above; 17-ET stays in the plan.
+`nd`, `su`, `sd`, `fu`, `fd`); the sound is unchanged. 53-ET Turkish and 17-ET Persian are their own section above.
 
 #### Parts (built 2026-12-10)
 
@@ -1765,7 +1767,7 @@ instrument offers the board's instruments in score order, Flute, Clarinet (at co
 an instrument wears the music glyph, a voice the microphone. A staff is known by its English name, so Viola and Alto,
 both Альт in Russian, stay apart. Organ, the board's two-staff instrument, is built (2026-12-10, below).
 `accidentals.json` (2026-12-10): its 12-tone western set adds Triple flat and Triple sharp after Double sharp, its
-Stein quarter tones were built; its Gould arrows, 17-ET and 53-ET Turkish signs are queued in `loop-plan.md`. `line-styles.json` (2026-12-10): its hooked lines are the three brackets after Slur; its plain lines, arrows and
+Stein quarter tones were built; its Gould arrows, 53-ET Turkish and 17-ET Persian signs were built after. `line-styles.json` (2026-12-10): its hooked lines are the three brackets after Slur; its plain lines, arrows and
 wavy lines follow them (Lines, below).
 
 ### 3. Rejected
