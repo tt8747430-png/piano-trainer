@@ -8,12 +8,11 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · a42c6e4a3 · ONESCRIPT · The draft's laptop board gains Go to bar and the panel's window states (Docked right, at the bottom, Floating, Maximised, View mode menu), as the editor's; one script for both sizes · EditorDraftLaptop · **pending**
-- 2026-12-10 · 2624ac734 · WINDOW · The panel as a window, as Rider's tool windows: Dock left, right, at the bottom, Float, Maximise and Hide from a View mode ⋮, Maximise beside Pop out while floating; wide places in columns (States: The panel docked right, at the bottom, floating, maximised, its View mode menu) · EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 9c805df61 · CHORDBUILD · Build a chord as Flat's Chord panel: Root, Quality and Bass tabs, quiet grids, Add (State: Build a chord) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-
 ## Changes
 
+- 2026-12-10 · a42c6e4a3 · ONESCRIPT · The draft's laptop board gains Go to bar and the panel's window states (Docked right, at the bottom, Floating, Maximised, View mode menu), as the editor's; one script for both sizes · EditorDraftLaptop · v1108
+- 2026-12-10 · 2624ac734 · WINDOW · The panel as a window, as Rider's tool windows: Dock left, right, at the bottom, Float, Maximise and Hide from a View mode ⋮, Maximise beside Pop out while floating; wide places in columns (States: The panel docked right, at the bottom, floating, maximised, its View mode menu) · EditorLaptop, EditorDraftLaptop · v1108
+- 2026-12-10 · 9c805df61 · CHORDBUILD · Build a chord as Flat's Chord panel: Root, Quality and Bass tabs, quiet grids, Add (State: Build a chord) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1108
 - 2026-12-10 · 4092beb5b · CHORDLIST · The typed chord's suggestions as an autocomplete list with each chord's notes and Build a chord… at its foot · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
 - 2026-12-10 · 6c76e2bf6 · LAYLIVE · Layout keeps the toolbar, the live page and the keys; "Preview of your score" gone · EditorLaptop, EditorDraftLaptop · v1107
 - 2026-12-10 · 2aa92a47d · CHORDTYPE · A chord symbol typed in its own box, growing with the text, the suggested chords in a strip under it (State: A chord symbol typed) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107

@@ -23,7 +23,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Area: `none`
 - Item: Instructions and tools refactor for speed (design/specs/instructions-refactor.md)
-- Reached: round four recorded (6be1dacb0); what is left is the owner's word or step 8
+- Reached: published v1108; instructions refactor finished (rounds one to four); next: the queue's top, hairpins and slurs
 
 ## The owner's asks, verbatim (open)
 
