@@ -26,6 +26,7 @@ export interface SheetGestures {
   readonly onBeam?: ((layer: NoteLayer, from: Tick, to: Tick | null) => void) | undefined
   readonly onArc?: ((layer: NoteLayer, from: Tick, to: Tick, tie: boolean) => void) | undefined
   readonly onSwap?: ((direction: -1 | 1, joins: boolean) => void) | undefined
+  readonly onCross?: ((to: 'upper' | 'lower', joins: boolean) => void) | undefined
   readonly onStem?: ((layer: NoteLayer, at: Tick, side: StemSide, last?: Tick) => void) | undefined
   readonly onStemLength?: ((layer: NoteLayer, at: Tick, by: number) => void) | undefined
   readonly onTupletSide?: ((layer: NoteLayer, at: Tick, side: CurveSide) => void) | undefined

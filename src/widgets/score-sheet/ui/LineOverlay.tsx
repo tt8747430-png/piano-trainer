@@ -1,8 +1,16 @@
 import type { SheetGestures } from '../model/gestures'
-import { Fragment, use, useRef, type MouseEvent, type PointerEvent, type RefObject } from 'react'
+import {
+  Fragment,
+  use,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { STAFF_SPACE } from '@/entities/piece'
-import { staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
+import { isHandLayer, staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
 import { followPointer, hasFinePointer } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
@@ -20,6 +28,7 @@ import {
   restKey,
   staffClefAt,
   type BeatMark,
+  type StaffId,
   type TimedMusic,
 } from '@/shared/lib/notation'
 import {
@@ -127,6 +136,7 @@ export function LineOverlay({
   onBeam,
   onArc,
   onSwap,
+  onCross,
   onStem,
   onStemLength,
   onTupletSide,
@@ -432,11 +442,34 @@ export function LineOverlay({
     y: number
     applied: number
     axis: 'pitch' | 'time' | null
+    stepped: boolean
+    crossing: 'upper' | 'lower' | null
   } | null>(null)
+  const [crossTo, setCrossTo] = useState<StaffId | null>(null)
+  const otherHand = (
+    event: PointerEvent<HTMLDivElement>,
+  ): { staff: StaffId; to: 'upper' | 'lower' } | null => {
+    if (!onCross || !caretStaff || !isHandLayer(layer)) return null
+    const sheet = event.currentTarget.offsetParent
+    if (!(sheet instanceof HTMLElement)) return null
+    const box = sheet.getBoundingClientRect()
+    const y = (event.clientY - box.top) / zoomOf(sheet, box)
+    const other: StaffId = caretStaff.staff === 'treble' ? 'bass' : 'treble'
+    const lines = layout.staves[other]
+    if (!lines || y < lines.top - spaceOf(layout) || y > lines.bottom + spaceOf(layout)) return null
+    return { staff: other, to: other === 'bass' ? 'lower' : 'upper' }
+  }
   const grip = {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
       event.currentTarget.setPointerCapture(event.pointerId)
-      drag.current = { x: event.clientX, y: event.clientY, applied: 0, axis: null }
+      drag.current = {
+        x: event.clientX,
+        y: event.clientY,
+        applied: 0,
+        axis: null,
+        stepped: false,
+        crossing: null,
+      }
     },
     onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
       const held = drag.current
@@ -450,10 +483,27 @@ export function LineOverlay({
       if (axis === null) return
       if (axis === 'pitch') {
         if (!onDrag) return
+        const across = otherHand(event)
+        if (across) {
+          if (held.applied !== 0) onDrag(-held.applied, true)
+          setCrossTo(across.staff)
+          drag.current = { ...held, axis, applied: 0, crossing: across.to }
+          return
+        }
+        if (held.crossing) setCrossTo(null)
         const steps = stepsDragged(dy, caretStaff)
-        if (steps === held.applied && held.axis) return
-        if (steps !== held.applied) onDrag(steps - held.applied, held.applied !== 0)
-        drag.current = { ...held, axis, applied: steps }
+        if (steps === held.applied && held.axis) {
+          if (held.crossing) drag.current = { ...held, crossing: null }
+          return
+        }
+        if (steps !== held.applied) onDrag(steps - held.applied, held.stepped)
+        drag.current = {
+          ...held,
+          axis,
+          applied: steps,
+          crossing: null,
+          stepped: held.stepped || steps !== held.applied,
+        }
         return
       }
       if (!onSwap) return
@@ -479,9 +529,13 @@ export function LineOverlay({
       drag.current = { ...held, axis, applied: held.applied + direction }
     },
     onPointerUp: () => {
+      const held = drag.current
+      if (held?.crossing) onCross?.(held.crossing, held.stepped)
+      setCrossTo(null)
       drag.current = null
     },
     onPointerCancel: () => {
+      setCrossTo(null)
       drag.current = null
     },
   }
@@ -568,6 +622,20 @@ export function LineOverlay({
           data-slot="field-anchor"
           className="pointer-events-none absolute"
           style={{ ...fieldBox }}
+        />
+      ) : null}
+      {crossTo && layout.staves[crossTo] ? (
+        <div
+          aria-hidden
+          data-slot="cross-to"
+          className="pointer-events-none absolute inset-x-0 z-20 rounded-control bg-ring/10"
+          style={{
+            top: (layout.staves[crossTo]?.top ?? 0) - spaceOf(layout),
+            height:
+              (layout.staves[crossTo]?.bottom ?? 0) -
+              (layout.staves[crossTo]?.top ?? 0) +
+              2 * spaceOf(layout),
+          }}
         />
       ) : null}
       {caret !== null && caretStaff && onDrag && caretOnNote ? (

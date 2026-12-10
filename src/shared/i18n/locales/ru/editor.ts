@@ -794,6 +794,8 @@ export const editor: LocaleResources['editor'] = {
     dragMiddle: 'Тянуть её середину',
     tupletFlip: 'Перевернуть триоль',
     numberAcross: 'Протянуть её цифру через ноты',
+    crossStaff: 'Перенести ноту на другой нотоносец',
+    ontoStaff: 'Протянуть её на тот нотоносец',
   },
   shortcuts: {
     group: 'Редактор нот',

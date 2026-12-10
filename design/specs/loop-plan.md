@@ -96,7 +96,7 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a tie dragged across its notes flips its arch (Sibelius N14) (v1088);
   - [x] a slur's middle knob dragged deepens or flattens its arch (v1088) (Sibelius L9's middle handles, MEI `bulge`);
   - [x] a tuplet's number dragged across its notes flips it (v1088) (Sibelius N20, MEI `bracket.place`);
-  - [ ] a note dragged onto the other hand's staff crosses it there (Dorico's cross-staff, Sibelius D0.6);
+  - [x] a note dragged onto the other hand's staff crosses it there (pending publish) (Dorico's cross-staff, Sibelius D0.6);
   - [ ] ⌥-drag copies a mark to where it is dropped (Sibelius ⌥-click, MuseScore ⌃⇧-drag);
   - [ ] a line's last bar dragged down to the next line moves it there (Sibelius Y2, the system's end handle).
 - [x] Every other printed text typed in place: a section's free text; the tempo typed in place; dynamics and words

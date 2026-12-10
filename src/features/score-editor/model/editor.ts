@@ -787,10 +787,12 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           })
     case 'cross':
       return isHandLayer(layer)
-        ? commit(state, crossNotes(draft, layer, spellSpan(state), action.to), {
-            struck: null,
-            selection: state.selection,
-          })
+        ? commit(
+            state,
+            crossNotes(draft, layer, spellSpan(state), action.to),
+            { struck: null, selection: state.selection },
+            action.joins ?? false,
+          )
         : state
     case 'fingers':
       return isHandLayer(layer)

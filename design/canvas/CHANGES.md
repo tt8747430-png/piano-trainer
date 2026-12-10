@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · CROSSDRAG · Keyboard shortcuts › On the score gains Cross a note to the other staff (Drag it onto that staff), as Dorico's cross-staff notes · EditorLaptop, EditorDraftLaptop · **pending**
+
 ## Changes
 
 - 2026-12-10 · TUPLETFLIP · Keyboard shortcuts › On the score gains Flip a tuplet (Drag its number across the notes), as Sibelius's tuplet drag · EditorLaptop, EditorDraftLaptop · v1088

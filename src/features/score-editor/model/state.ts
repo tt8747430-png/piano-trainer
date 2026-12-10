@@ -121,7 +121,7 @@ export type EditorAction =
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'mode'; readonly mode?: EditMode }
   | { readonly type: 'voice' }
-  | { readonly type: 'cross'; readonly to: CrossTo }
+  | { readonly type: 'cross'; readonly to: CrossTo; readonly joins?: boolean }
   | {
       readonly type: 'move'
       readonly by: CaretMove

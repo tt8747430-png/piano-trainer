@@ -297,6 +297,10 @@ export function EditorSheet({
     },
     [dispatch],
   )
+  const onCross = useCallback(
+    (to: 'upper' | 'lower', joins: boolean) => dispatch({ type: 'cross', to, joins }),
+    [dispatch],
+  )
   const onTupletSide = useCallback(
     (to: NoteLayer, at: Tick, side: CurveSide) => {
       dispatch({ type: 'place', tick: at, layer: to, extend: false })
@@ -405,6 +409,7 @@ export function EditorSheet({
                     onStem={onStem}
                     onStemLength={onStemLength}
                     onTupletSide={onTupletSide}
+                    onCross={onCross}
                     onWedge={onWedge}
                     field={view.field}
                     fieldAnchor={onAnchor}

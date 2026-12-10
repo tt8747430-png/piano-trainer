@@ -782,6 +782,8 @@ export const editor = {
     dragMiddle: 'Drag its middle',
     tupletFlip: 'Flip a tuplet',
     numberAcross: 'Drag its number across the notes',
+    crossStaff: 'Cross a note to the other staff',
+    ontoStaff: 'Drag it onto that staff',
   },
   shortcuts: {
     group: 'Score editor',
