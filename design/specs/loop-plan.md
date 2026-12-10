@@ -23,11 +23,13 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [engraving] Our own copy of Verovio, written up
-- Reached: tests agent running; lines, port and asks done; starting the write-up
+- Item: [palette] Dorico's palettes from reference-apps/dorico
+- Reached: reading the Dorico panel shots
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "this is wrong because the images are already in the referenced apps" (on the Dorico palettes item
+  said to wait for images: they are `piano-data/reference-apps/dorico`, 165 shots, the panels 128 to 165)
 - 2026-12-10: "and i added to you all the palete of the dorico and also the structures and groupings and all the
   windows and tabs and group them better like it does or make a more intuitive layout" · "i mean the images" (the
   images did not reach the session; asked again; meanwhile `research/dorico/palettes`, `ui-flow` and the Dorico
@@ -41,8 +43,9 @@ what the owner sees, then housekeeping, then what waits on the owner.
 - [ ] [tests] Bring the stale tests level: 16 in `ScoreEditorPage.test.tsx` (the phone's edit row now has Lasso and
       Select, and more), 3 staff-name tests in `ScoreSheet.test.tsx`, `remembered-views` "opens a page Practice explores";
       each fails on 0fa004d too, from earlier loop items run without tests.
-- [ ] [palette] Dorico's palettes and windows from the owner's images: waits for the images (they did not reach the
-      session); `research/dorico` is the source meanwhile.
+- [ ] [palette] Dorico's palettes, structures, groupings, windows and tabs, grouped as Dorico does or more intuitively,
+      from `piano-data/reference-apps/dorico` (the Write panels 128 to 165, the toolbox 114 to 124, the tour 028 to 036) and `research/dorico`: every Dorico panel and group set against our palette's categories, what is missing
+      or misplaced moved, on the board first, then the app.
 - [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
