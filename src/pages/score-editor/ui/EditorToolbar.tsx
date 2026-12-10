@@ -27,10 +27,12 @@ export function EditorToolbar({
   zoom,
   onExport,
   onPrint,
+  notes = true,
 }: {
   zoom: CanvasZoom | null
   onExport?: (() => void) | undefined
   onPrint: () => void
+  notes?: boolean
 }) {
   const { t } = useTranslation(['editor', 'music', 'common', 'songs', 'player'])
   const { folded, fold } = useFoldKeys()
@@ -74,25 +76,27 @@ export function EditorToolbar({
       aria-label={t('palette.groups.notation')}
       className="flex h-14 min-w-0 shrink-0 items-center gap-2 overflow-x-auto px-6 shadow-[inset_0_-1px_0_var(--color-border)] scrollbar-none"
     >
-      <PaletteFormContext value="toolbar">
-        <PaletteTipSide value="bottom">
-          <div
-            role="group"
-            aria-label={t('values.input')}
-            className="flex shrink-0 items-center rounded-card bg-muted p-0.5"
-          >
-            <RestKey />
-            <ValueKeys values={[1, 2, 4, 8, 16]} />
-            <DotKey />
-            <TieKey />
-            <TupletKey num={3} />
-            <Sep />
-            <VoiceTwoKey />
-            <AccidentalKeys />
-            <RespellKey />
-          </div>
-        </PaletteTipSide>
-      </PaletteFormContext>
+      {notes ? (
+        <PaletteFormContext value="toolbar">
+          <PaletteTipSide value="bottom">
+            <div
+              role="group"
+              aria-label={t('values.input')}
+              className="flex shrink-0 items-center rounded-card bg-muted p-0.5"
+            >
+              <RestKey />
+              <ValueKeys values={[1, 2, 4, 8, 16]} />
+              <DotKey />
+              <TieKey />
+              <TupletKey num={3} />
+              <Sep />
+              <VoiceTwoKey />
+              <AccidentalKeys />
+              <RespellKey />
+            </div>
+          </PaletteTipSide>
+        </PaletteFormContext>
+      ) : null}
       <span className="flex-1" />
       <EditActs />
       {zoom ? (

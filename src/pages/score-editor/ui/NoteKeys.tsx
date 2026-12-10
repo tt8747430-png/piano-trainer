@@ -364,6 +364,20 @@ function ModeKeys() {
   )
 }
 
+export function ToolboxKeys() {
+  return (
+    <>
+      <ModeKeys />
+      <DotKey />
+      <RestKey />
+      <TupletKey num={3} />
+      <GraceKeys />
+      <TieKey />
+      <ScissorsKeys />
+    </>
+  )
+}
+
 export function VoiceTwoKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()

@@ -21,7 +21,7 @@ export function ToolKey({
   tip?: string
   description?: string | undefined
   pressed?: boolean
-  tipSide?: 'top' | 'bottom'
+  tipSide?: 'top' | 'bottom' | 'right'
   reason?: string | undefined
 } & Omit<
   ComponentProps<typeof Button>,

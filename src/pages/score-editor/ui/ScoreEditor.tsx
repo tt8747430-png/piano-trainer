@@ -45,6 +45,7 @@ import { GoToBar } from './GoToBar'
 import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
 import { NotationsZone, PaletteSheet } from './EditorPalette'
+import { NotesZone } from './NotesZone'
 import { EditorSheet } from './EditorSheet'
 import { LassoLayer } from './LassoLayer'
 import { FieldDocked } from './field-docked'
@@ -220,6 +221,7 @@ function EditorScreen({
                   zoom={zoom}
                   onExport={played ? () => setExporting(true) : undefined}
                   onPrint={() => setPrinting(true)}
+                  notes={!rail}
                 />
               )}
             </div>
@@ -250,6 +252,7 @@ function EditorScreen({
                 <PaletteSheet docked folded={folded} onFold={fold} />
               </aside>
             ) : null}
+            {rail ? <NotesZone /> : null}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="relative flex min-h-0 flex-1 flex-col">
                 <SheetToolsContext value={panel && !rail ? <SheetLayoutTools /> : null}>

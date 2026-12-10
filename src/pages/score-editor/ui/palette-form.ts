@@ -12,7 +12,7 @@ export const ToolbarHere = createContext(false)
 
 export const RecentTools = createContext<readonly string[] | null>(null)
 
-export const PaletteTipSide = createContext<'top' | 'bottom'>('top')
+export const PaletteTipSide = createContext<'top' | 'bottom' | 'right'>('top')
 
 export function useKeyTip(label: string, tool?: Tool): string {
   const caps = modifierCaps(useShortcutsPlatform())

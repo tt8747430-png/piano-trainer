@@ -47,6 +47,8 @@ export const editor = {
   palette: {
     notations: 'Notations',
     notationsToolbox: 'Notations toolbox',
+    notesToolbox: 'Notes toolbox',
+    notesPanel: 'Notes panel',
     open: 'Open the palette',
     close: 'Fold the palette',
     categories: 'Palette categories',
