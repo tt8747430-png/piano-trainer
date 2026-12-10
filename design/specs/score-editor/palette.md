@@ -242,3 +242,10 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   Dorico's order (v1116), the same flow; each family ends in a + (New playing technique) and an edit button (Edit
   playing techniques). Strings shows what the shot shows (alla chitarra, a.s.t., arco, au talon, col legno battuto,
   col legno); Wind, Brass, the percussion families and Choral are folded in the shots and wait on the manual.
+- **Every playing-technique family (v1129):** shots 151 to 158 show them all. Dorico's order: Common, Keyboard (the
+  piano's own family, which Dorico lifts to the top and lists again at the foot; drawn once, at the top), Choral,
+  Strings, Guitar, Harp Pedals, Wind, Brass, Unpitched Percussion, Pitched Percussion. Every word is Dorico's, in its
+  order; every glyph is Bravura's, chosen by its shape in the shot and named by SMuFL's description (the names wait
+  on the manual's technique list). Harp Pedals is Dorico's pedal diagram: D C B | E F G A, each pedal a slot
+  stepping flat, natural, sharp on a click, then Create. Guitar, Harp Pedals and the two percussion families start
+  folded, as the shots first show them; a folded head's chevron points left (‹), as Dorico's, on every panel.

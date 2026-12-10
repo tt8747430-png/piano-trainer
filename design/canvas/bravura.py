@@ -202,8 +202,35 @@ def hook(n, up):
 for k, (n, up) in {'8va': ('8', True), '15ma': ('15', True), '22ma': ('22', True), '8vb': ('8', False), '15mb': ('15', False), '22mb': ('22', False)}.items():
     ICONS[k] = hook(n, up)
 OTTW = ['8va', '15ma', '22ma', '8vb', '15mb', '22mb']
+PTFAM = [
+    ('Choral', ['con bocca chiusa', 'vocalTongueFingerClickStockhausen', 'vocalMouthClosed', 'vocalMouthSlightlyOpen', 'vocalMouthOpen', 'vocalMouthWideOpen', 'vocalMouthPursed', 'vocalNasalVoice', 'vocalFingerClickStockhausen', 'vocalTongueClickStockhausen']),
+    ('Strings', ['alla chitarra', 'a.s.t.', 'arco', 'au talon', 'col legno battuto', 'col legno', 'col legno tratto', 'détaché', 'flautando', 'jeté', 'martelé', 'martellato', 'pizz.', 'p.s.t.', "punta d'arco", 'saltando', 'spicc.',
+                 'stringsJeteAbove', 'stringsBowBehindBridgeFourStrings', 'stringsBowBehindBridgeOneString', 'stringsBowBehindBridgeThreeStrings', 'stringsBowBehindBridgeTwoStrings', 'stringsBowOnTailpiece', 'stringsBowOnBridge', 'pluckedFingernailFlick', 'stringsChangeBowDirection',
+                 'stringsDownBowTurned', 'stringsFouette', 'stringsUpBowTurned', 'stringsHarmonic', 'stringsHalfHarmonic', 'pluckedLeftHandPizzicato', 'stringsDownBowTowardsBody', 'stringsDownBowAwayFromBody', 'stringsOverpressureDownBow', 'stringsMuteOn',
+                 'stringsOverpressurePossibileDownBow', 'stringsOverpressureUpBow', 'stringsOverpressurePossibileUpBow', 'stringsMuteOff', 'pluckedSnapPizzicatoAbove', 'stringsThumbPosition', 'stringsUpBow', 'sul pont.', 'sul tasto']),
+    ('Guitar', ['AH', 'guitarBarreFull', 'guitarBarreHalf', 'guitarClosePedal', 'guitarFadeIn', 'guitarFadeOut', 'guitarGolpe', 'guitarHalfOpenPedal', 'guitarOpenPedal', 'P.M.', 'guitarWideVibratoStroke'] + ['guitarString%d' % i for i in range(10)] + ['guitarStrumDown', 'guitarStrumUp', 'guitarVolumeSwell', 'NH', 'PH']),
+    ('Wind', ['aeolian', 'air', 'flt.', 'flz.', 'f.t.', 'frull.', 'key clicks', 'slap-tongue', 'whistle tone', 'windClosedHole', 'windMouthpiecePop', 'windSharpEmbouchure', 'windLessTightEmbouchure', 'windRimOnly', 'windTrillKey', 'windOpenHole', 'windReedPositionNormal', 'windReedPositionOut',
+              'windReedPositionIn', 'windRelaxedEmbouchure', 'windHalfClosedHole2', 'windFlatEmbouchure', 'windHalfClosedHole3', 'windVeryTightEmbouchure', 'windHalfClosedHole1', 'windThreeQuartersClosedHole', 'windMultiphonicsBlackStem', 'windWeakAirPressure', 'windStrongAirPressure', 'windTightEmbouchure']),
+    ('Brass', ['brassMuteHalfClosed', 'brassHarmonMuteClosed', 'brassHarmonMuteStemHalfLeft', 'brassHarmonMuteStemHalfRight', 'brassHarmonMuteStemOpen', 'brassMuteClosed', 'brassMuteOpen', 'brassValveTrill', 'harmon mute stem in', 'harmon mute stem out', 'harmon mute', 'bucket mute', 'cuivré', 'cup mute', 'open', 'plunger mute', 'stopped', 'straight mute']),
+    ('Unpitched Percussion', ['L', 'R', 'pictCenter2', 'pictCenter1', 'center', 'pictRimShotOnStem', 'pictOpenRimShot', 'pictChokeCymbal', 'pictScrapeAroundRim', 'pictRim1', 'pictRim2', 'pictRim3', 'pictEdgeOfCymbal', 'edge', 'pictCenter3', 'pictBellOfCymbal', 'pictStickShot', 'muffled', 'pictNormalPosition',
+                              'pictDamp1', 'pictOpen', 'pictDamp2', 'pictTurnRightStem', 'pictHalfOpen1', 'pictHalfOpen2', 'pictScrapeAroundRimClockwise', 'pictTurnLeftStem', 'pictTurnRightLeftStem', 'pictScrapeCenterToEdge', 'snares off', 'snares on', 'pictDamp3']),
+    ('Pitched Percussion', ['pictBeaterBow', 'pictBeaterMetalHammer', 'pictBeaterGuiroScraper', 'pictBeaterKnittingNeedle', 'pictBeaterSpoonWoodenMallet', 'p.d.l.t.', 'pictBeaterHardGlockenspielUp', 'pictBeaterSoftGlockenspielUp', 'pictBeaterSoftXylophoneUp', 'pictBeaterMediumXylophoneUp',
+                            'pictBeaterHardXylophoneUp', 'pictBeaterWoodXylophoneUp', 'pictBeaterBrassMalletsUp', 'pictBeaterSuperballUp', 'pictBeaterBox', 'pictBeaterSoftYarnUp', 'pictBeaterMediumYarnUp', 'pictBeaterHardYarnUp', 'pictBeaterWireBrushesUp', 'pictBeaterFingernails', 'pictBeaterFinger',
+                            'pictDeadNoteStem', 'pictBeaterTrianglePlain', 'pictSwishStem', 'pictBeaterTriangleUp', 'pictVibMotorOff', '½ Ped.', 'l.v.', 'motor off', 'motor on', 'Ped.', 'xylo']),
+]
+PTOUT = []
+for fam, items in PTFAM:
+    rows = []
+    for it in items:
+        if it in names:
+            k = 'pt_' + it
+            ICONS[k] = icon([(it, 0, 0)], box=16)
+            rows.append([k, '', names[it]['description']])
+        else:
+            rows.append(['pw_' + ''.join(c for c in it.lower() if c.isalnum()) + '_' + fam[:2].lower(), it, it])
+    PTOUT.append([fam, rows])
 STRIP = {'Clef': [('gClef', 0, 0)], 'Key': [('accidentalSharp', 0, 0.5), ('accidentalSharp', 1.1, -1)], 'Time': [('timeSig3', 0, 1), ('timeSig4', 0, -1)], 'Dynamics': [('dynamicForte', 0, 0)], 'Ornaments': [('ornamentTrill', 0, 0)], 'Holds and pauses': [('fermataAbove', 0, 0)], 'Pedals': [('stringsUpBow', 0, 0), ('stringsDownBow', 1.5, 0)], 'Tempo': [('metNoteQuarterUp', 0, 0)]}
 STRIPI = {k: icon(v, box=22) for k, v in STRIP.items()}
 WIDE = [t for t in ICONS if all(c in DYN for c in t)] + list(HP) + list(ORNW) + KEYW
-json.dump({'tiles': ICONS, 'strip': STRIPI, 'wide': WIDE + OTTW, 'clefs': CLEFW}, open(OUT, 'w'), separators=(',', ':'))
+json.dump({'tiles': ICONS, 'strip': STRIPI, 'wide': WIDE + OTTW, 'clefs': CLEFW, 'ptfam': PTOUT}, open(OUT, 'w'), separators=(',', ':'))
 print(len(ICONS), 'tiles', len(STRIPI), 'strip')
