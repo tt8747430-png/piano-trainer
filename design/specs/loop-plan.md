@@ -179,4 +179,14 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Extend and Shorten to next note (Dorico).
 - [x] Swap staves (Dorico).
 - [x] Reset positions over the chosen bars (MuseScore Ctrl+R).
+- [ ] Ossia (MuseScore's Add › Ossia, Dorico's Create Ossia Staff Above, Sibelius's Ossia Staff): a small staff
+      over the chosen bars of a staff with an alternative passage, printed and never played. Verovio 6.4.1 engraves
+      MEI `<ossia>` (tested 2026-12-10). Steps, one commit each:
+  - [ ] the kernel: `TimedMusic.ossia`, a measure's `ossia` per staff, `notate`, MEI `<ossia><oStaff>` with its own ids;
+  - [ ] the saved song: `PieceMusic.ossia` (a hand's text, `-` for a bar without), the chart's bars, `Draft.ossia`,
+        read and written;
+  - [ ] the editor's sheet and the Player's (the Performance carries it, the schedule ignores it);
+  - [ ] the commands, canvas first: Bars' Ossia (the chosen bars' notes copied over them), Swap with ossia (edit it
+        with every tool, then swap back), Remove ossia; the right-click menus' Paste as ossia;
+  - [ ] MusicXML has no ossia, so its export leaves it out; the spec says so.
 - Parked: MuseScore's per-bar Stretch ({ }): Verovio ignores a measure's width (tested 2026-12-10, identical note positions).
