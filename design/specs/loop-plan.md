@@ -70,14 +70,15 @@ what the owner sees, then housekeeping, then what waits on the owner.
 
 - [ ] [dorico] Handles on slurs and ties (start, end, two control points) and beams (two end heights), each a stored
       delta, nudged with ⌥-arrows, cleared by Reset appearance (`NOTE_ANATOMY_EDITING.md`); saved-data shape: owner.
-- [ ] [engrave] The editor's own page keeps the song's written lines, so the last-system balancing stays the exported
-      pages'; the 60% rule is on both (done).
 - [ ] [flat] Touch: the loupe over a note drag, and drag-to-add (Add note on drag): board first.
 - [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
       aligned (Align dynamics); stems are Verovio's 3.5 already; left: the 1.6-space floor (rare at piano density).
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
+      Checked built (2026-12-10): pedal retake (`change`), lock duration (Re-input pitches), caret across staves
+      (⌘⌥↑↓), bar number change, Align dynamics, trill line, Global insert scope. Next: half-pedal changes (Add
+      Change to 1/4…1, a pedal level on the event: saved data, owner), system text ⇧⌥X.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
