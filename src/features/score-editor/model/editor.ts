@@ -82,6 +82,7 @@ import {
   courtesyNotes,
   removeAccidentals,
   splitNotes,
+  meetNext,
   crossNotes,
   setDuration,
   setFingers,
@@ -745,6 +746,11 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       if (layer === 'chords') return state
       const ticks = ticksOf(state.value, draft.meter)
       const next = splitNotes(draft, layer, spellSpan(state), ticks, action.every === true)
+      return commit(state, next, { struck: null, selection: state.selection })
+    }
+    case 'meetNext': {
+      if (layer === 'chords') return state
+      const next = meetNext(draft, layer, spellSpan(state), action.fit)
       return commit(state, next, { struck: null, selection: state.selection })
     }
     case 'removeAccidentals': {

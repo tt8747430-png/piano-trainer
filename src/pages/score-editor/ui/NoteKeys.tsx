@@ -28,6 +28,7 @@ import {
   carriesAccidental,
   carriesAccidentals,
   canSplit,
+  canMeetNext,
   carriesQuarterTone,
   carriesMicrotone,
   carriesNaturalSign,
@@ -458,6 +459,7 @@ function NoteBar() {
       {onStaff ? <FlagKey flag="laissezVibrer" /> : null}
       {onStaff ? <FlagKey flag="forced" /> : null}
       {onStaff ? <ScissorsKeys /> : null}
+      {onStaff ? <MeetNextKeys /> : null}
       {onStaff && !toolbar ? <TieKey /> : null}
       <TupletsKey />
       {onStaff ? <GraceKeys /> : null}
@@ -567,6 +569,55 @@ function ScissorsKeys() {
         onClick={() => actions.dispatch({ type: 'scissors', every: true })}
       >
         {drawn('M3 12h4M10 12h4M17 12h4M8.5 6v12M15.5 6v12')}
+      </PaletteKey>
+    </>
+  )
+}
+
+function MeetNextKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const [extendable, shortenable] = useEditorState(
+    useShallow((state) =>
+      state.layer === 'chords'
+        ? [false, false]
+        : [
+            canMeetNext(state.draft, state.layer, spellNotes(state), 'extend'),
+            canMeetNext(state.draft, state.layer, spellNotes(state), 'shorten'),
+          ],
+    ),
+  )
+  const drawn = (path: string) => (
+    <svg
+      aria-hidden
+      viewBox="0 0 24 24"
+      className="size-6"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={path} />
+    </svg>
+  )
+  return (
+    <>
+      <PaletteKey
+        label={t('extendToNext')}
+        disabled={!extendable}
+        reason={t('reason.nothingToMeet')}
+        onClick={() => actions.dispatch({ type: 'meetNext', fit: 'extend' })}
+      >
+        {drawn('M3 12h13M13 8l4 4-4 4M20 5v14')}
+      </PaletteKey>
+      <PaletteKey
+        label={t('shortenToNext')}
+        disabled={!shortenable}
+        reason={t('reason.nothingToMeet')}
+        onClick={() => actions.dispatch({ type: 'meetNext', fit: 'shorten' })}
+      >
+        {drawn('M3 12h8M8 8l4 4-4 4M14 5v14M17 12h4')}
       </PaletteKey>
     </>
   )

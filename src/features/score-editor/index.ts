@@ -65,6 +65,7 @@ export {
   carriesNaturalSign,
   carriesAccidentals,
   canSplit,
+  canMeetNext,
   type NaturalSign,
   notesAt,
   rotatable,

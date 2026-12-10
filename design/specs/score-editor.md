@@ -1232,6 +1232,10 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Extend and Shorten to next note (built 2026-12-10)
+
+Dorico's Extend To Next Event and Shorten To Next Event (`dorico/ui-flow/COMMANDS.md`, `EventEdit.ExtendToNextEvent`, `EventEdit.ShortenToNextEvent`). Notes' keys after the Scissors: Extend to next note lengthens each chosen note to the next note of its own voice, filling the rest between, or to the end of its last bar when nothing follows; Shorten to next note cuts a note held past the next note of its voice back to where that note starts. A tie is one long note here, so an extended note crossing a barline prints tied. Greyed with "Select notes with a gap or another note after them." Undo takes it back. The icons draw a held line meeting a barline, and one pulled back to it. Board: the two tiles after the Scissors.
+
 #### Chord symbols from the notes (built 2026-12-10)
 
 Dorico's Generate Chord Symbols from Selection (`dorico/ui-flow/COMMANDS.md`), MuseScore's chord symbols from a selection. Bars' key after Realize chord symbols names the chord the chosen bars' notes make, beat by beat, across both staves and both hands, through the same naming the keys use when a chord is played into the chord row (`chordOfKeys`); a symbol is written only where the chord changes, and the chosen bars' old symbols give way to the new. Greyed with "Choose bars whose notes make a chord." The icon is Realize's notes with an arrow rising to the chord row. Undo takes it back. Board: the tile after Realize.

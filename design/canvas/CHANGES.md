@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · MEETNEXT · Notes gains Extend to next note and Shorten to next note after the Scissors, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 3adcb83c6 · CHORDNAMES · Bars gains Chord symbols from the notes after Realize chord symbols, as Dorico's Generate chord symbols · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · dc729fc21 · PASTEVOICE · The right-click menus gain Paste into voice 1 and Paste into voice 2 after Paste double duration, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 65457ad51 · SCISSORS · Notes gains Scissors and Scissors, into the chosen value after Force duration; Shortcuts' Notes a Scissors row, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**

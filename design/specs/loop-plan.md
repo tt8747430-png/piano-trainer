@@ -176,4 +176,5 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Scissors ⇧U and ⌥U (Dorico).
 - [x] Paste into voice 1 and 2 (Dorico).
 - [x] Chord symbols from the notes (Dorico's Generate Chord Symbols from Selection).
+- [x] Extend and Shorten to next note (Dorico).
 - Parked: MuseScore's per-bar Stretch ({ }): Verovio ignores a measure's width (tested 2026-12-10, identical note positions).

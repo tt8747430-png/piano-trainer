@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Extend and Shorten to next note (the loop, 2026-12-10, Dorico's Extend and Shorten To Next Event):** Notes'
+  keys after the Scissors fill the rest after the chosen notes, or cut a held note back to the next note of its voice.
 - **Chord symbols from the notes (the loop, 2026-12-10, Dorico's Generate Chord Symbols from Selection):** Bars'
   key after Realize chord symbols names the chosen bars' chords from their notes, beat by beat, where they change.
 - **Paste into voice 1 and 2 (the loop, 2026-12-10, Dorico's Paste Into Voice):** the right-click menus paste the

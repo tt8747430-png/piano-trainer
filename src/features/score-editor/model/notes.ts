@@ -28,7 +28,7 @@ import { staffPlace } from '@/shared/lib/notation'
 import { isHandLayer, type Draft, type DraftBar, type DraftNote, type NoteLayer } from './draft'
 import { insertBar } from './bars'
 import type { GraceKind, TickSpan } from './state'
-import { barsOf, keyAt, totalTicks } from './timeline'
+import { barAt, barsOf, keyAt, totalTicks } from './timeline'
 
 interface Written {
   readonly draft: Draft
@@ -808,5 +808,43 @@ export function splitNotes(
     draft,
     layer,
     notesOf(draft, layer).flatMap((n) => (chosen.has(n) ? pieces(n) : [n])),
+  )
+}
+
+export type NextNoteFit = 'extend' | 'shorten'
+
+function metEnd(draft: Draft, notes: readonly DraftNote[], n: DraftNote, fit: NextNoteFit): Tick {
+  const end = n.startTick + n.durationTicks
+  const next = notes
+    .filter((other) => other.voice === n.voice && other.startTick > n.startTick)
+    .reduce<Tick | null>(
+      (soonest, other) => Math.min(soonest ?? other.startTick, other.startTick),
+      null,
+    )
+  if (fit === 'shorten') return next !== null && next < end ? next : end
+  if (next !== null) return Math.max(next, end)
+  const last = barAt(draft, end - 1)
+  return Math.max(last.start + last.bar.ticks, end)
+}
+
+export const canMeetNext = (
+  draft: Draft,
+  layer: NoteLayer,
+  chosen: readonly DraftNote[],
+  fit: NextNoteFit,
+): boolean => {
+  const notes = notesOf(draft, layer)
+  return chosen.some((n) => metEnd(draft, notes, n, fit) !== n.startTick + n.durationTicks)
+}
+
+export function meetNext(draft: Draft, layer: NoteLayer, where: Where, fit: NextNoteFit): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = isAt(where)
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) =>
+      taken(n) ? { ...n, durationTicks: metEnd(draft, notes, n, fit) - n.startTick } : n,
+    ),
   )
 }

@@ -10,7 +10,7 @@ import type {
 } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
-import type { CrossTo, NaturalSign } from './notes'
+import type { CrossTo, NaturalSign, NextNoteFit } from './notes'
 import type { DurationScale } from './scale'
 import type { NoteFlag } from './stems'
 import type { HeaderField, PieceLayout, SectionKind, StaffName } from '@/entities/piece'
@@ -203,6 +203,7 @@ export type EditorAction =
   | { readonly type: 'clearArticulations' }
   | { readonly type: 'removeAccidentals' }
   | { readonly type: 'scissors'; readonly every?: true }
+  | { readonly type: 'meetNext'; readonly fit: NextNoteFit }
   | { readonly type: 'chooseMark'; readonly mark: MarkRef; readonly more?: boolean }
   | {
       readonly type: 'moveMark'
