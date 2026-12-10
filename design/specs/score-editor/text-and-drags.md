@@ -27,9 +27,9 @@ The reasoning and history behind the rulings in [`../score-editor.md`](../score-
 The owner: "find more opportunities for intuitive notations". Checked against MuseScore, Dorico, Flat and Sibelius
 (`piano-data/research/sibelius/score-editing/DRAG_INTERACTIONS.md`, the editors' manuals): a rest dragged up or down
 (Sibelius), a note dragged sideways in time (Dorico), a pedal line's ends to a note (Dorico, Sibelius), a mark
-⌥-dragged as a copy (MuseScore, Sibelius) and a tile dropped on a note (MuseScore) are all built above. Not built, as
-none of the four does it: a duration dropped on a note (each sets a value with a key or the toolbar on the chosen
-note) and an accidental dragged off its note (each toggles it with its key or button).
+⌥-dragged as a copy (MuseScore, Sibelius) and a tile dropped on a note (MuseScore) are all built above. A duration dropped on a note and an accidental dragged off its note are built too, though none
+of the four does either (owner, 2026-12-10: "this is not a reason to exclude features"): what competitors lack is no
+reason to leave a gesture out.
 
 ### A note dragged sideways moves in time (2026-12-10)
 

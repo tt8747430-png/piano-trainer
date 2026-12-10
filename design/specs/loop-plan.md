@@ -23,11 +23,13 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [drags][notation] A beam join on an arranged piano part
-- Reached: decide: route edits of copied tune notes to the melody layer, or print them not editable
+- Item: [drags][notation][canvas] A duration dropped on a note; an accidental dragged off
+- Reached: ask recorded; next: check the duration tiles' drop, build the accidental drag-off
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "this is not a reason to exclude features" (on my dropping a duration dropped on a note and an
+  accidental dragged off because none of the four editors has them)
 - 2026-12-10: "but i also mean the thing where they talk about the almost no loading time and very quick
   responsivenes" (pasted: Dennis Brotzky, "How's Linear so fast? A technical breakdown", performance.dev: the database
   in the browser, optimistic mutations, modern-only builds split per route and per package, modulepreload, a service
@@ -86,6 +88,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
+- [ ] [drags][notation][canvas] (2026-12-10, first) A duration tile dropped on a note gives it that length; an
+      accidental dragged off its note removes it (released more than a space away), one Undo each. Built though no
+      competitor has them: absence there is no reason to leave a gesture out.
 - [ ] [layout][notation] A font per text part, and sizes for chord symbols and tempo and expressions (the board's Text
       styles): a store shape change kept readable from today's saves, and each part's font and size given to the
       engraving (`textFamily`, Verovio's `harm` and `tempo` fonts).
@@ -109,6 +114,7 @@ after every compaction, so the plan is read from the file, never from a summary.
       `readDraft` fills unwritten bars from `performed` (`tune: false`), so an edit to a copied melody note lands on
       the draft's right-hand notes under it. Decide: route an edit of a copied tune note to the melody layer, or
       print the copied tune notes as not editable on the piano staff.
+
 - [ ] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
       text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
       a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart
