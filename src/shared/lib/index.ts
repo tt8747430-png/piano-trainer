@@ -105,6 +105,7 @@ export {
   LAPTOP,
   motionReduced,
   REDUCED_MOTION,
+  ROOMY,
   WIDE,
   useMediaQuery,
 } from './use-media-query'

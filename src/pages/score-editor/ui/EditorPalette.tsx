@@ -578,14 +578,19 @@ const FREE_COLUMNS_OF: Partial<Record<NotationCategory, FreeColumns>> = {
   dynamics: 3,
 }
 
-export function NotationsZone() {
+export function NotationsZone({
+  open,
+  onOpen,
+}: {
+  open: boolean
+  onOpen: (open: boolean) => void
+}) {
   const { t } = useTranslation('editor')
   const { takes, view, actions } = useScoreEditorContext()
   const [popovers, setPopovers] = useState(false)
   const settings = useSettingsStoreApi()
   const saved = useSettings(selectPaletteCategory)
   const category = isNotationCategory(saved) ? saved : 'clef'
-  const [open, setOpen] = useState(true)
   const strip = useRef<HTMLDivElement>(null)
   const roving = useRovingFocus(strip, true)
   const waits = useEditorState((state) =>
@@ -719,9 +724,9 @@ export function NotationsZone() {
                   title={name}
                   aria-selected={chosen}
                   onClick={() => {
-                    if (chosen) return setOpen(false)
+                    if (chosen) return onOpen(false)
                     setPaletteCategory(settings, each)
-                    setOpen(true)
+                    onOpen(true)
                   }}
                   className={cn(ZONE_KEY, 'aria-selected:bg-link aria-selected:text-background')}
                 >

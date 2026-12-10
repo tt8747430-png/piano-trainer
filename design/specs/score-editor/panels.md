@@ -215,3 +215,12 @@ line (staff, bar and beat, the note or rest under it), the same line a screen re
 Panorama and the zoom (−, the percent, +), moved down from the toolbar, which keeps only edit acts. The phone keeps
 its view and zoom where they were. One zoom implementation (`ZoomKeys`), used by the toolbar under 1280 and the bar. The percent opens Dorico's zoom menu (its Custom Zoom button, `APP_FLOW.md` §1): 50, 75, 100, 125, 150
 and 200%, the one in use ticked, then Fit width (⌘0); the wheel and ⌘± still zoom between them.
+
+### One side panel at a time under 1600 (built 2026-12-10)
+
+Measured at 1024×768: the rail's panel (352), the Notes zone (176), the Notations panel (320) and its strip left the
+music 40 wide. Dorico toggles its zones whole (`UX_PATTERNS.md` P21) and can close the side zones when another opens
+(`closeSidePanelsWhenLowerPanelOpened`). Under 100rem (`ROOMY`) the editor keeps one side panel open: the Notations
+panel starts folded behind its strip; opening it folds the rail's panel (`?panel=none`), and opening a rail place folds
+it again. From 1600 both stay open, as the board's 1710 draws them. Dorico's ⌘7 · ⌘8 · ⌘9 are the browser's tab keys,
+so each zone folds from its own control.

@@ -7,6 +7,7 @@ import { setPaletteFolded } from '@/features/set-preference'
 import {
   cn,
   LAPTOP,
+  ROOMY,
   useElementSize,
   useKeyboardHeight,
   useKeyboardTop,
@@ -110,11 +111,17 @@ function EditorScreen({
   })
   useAnswerRecord()
   const laptop = useMediaQuery(LAPTOP)
+  const roomy = useMediaQuery(ROOMY)
   const { panel: shownPanel, lower }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
   const railPanel: RailPlace = shownPanel ?? 'notation'
   const rail = laptop && !done
   const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH)
+  const [notationsOpen, setNotationsOpen] = useState(roomy || shownPanel === 'none')
+  const openNotations = (open: boolean) => {
+    setNotationsOpen(open)
+    if (open && !roomy) setSearch({ panel: 'none' })
+  }
   const [keysHeight, setKeysHeight] = useState(KEYS_HEIGHT)
   const [exporting, setExporting] = useState(false)
   const [printing, setPrinting] = useState(false)
@@ -256,7 +263,10 @@ function EditorScreen({
               <EditorRail
                 piece={played}
                 panel={railPanel}
-                onPanel={(next) => setSearch({ panel: next === 'notation' ? undefined : next })}
+                onPanel={(next) => {
+                  if (next !== 'none' && !roomy) setNotationsOpen(false)
+                  setSearch({ panel: next === 'notation' ? undefined : next })
+                }}
                 width={panelWidth}
                 onWidth={setPanelWidth}
               />
@@ -320,7 +330,7 @@ function EditorScreen({
                 <EditorKeyboard edge="right" />
               ) : null}
             </div>
-            {rail ? <NotationsZone /> : null}
+            {rail ? <NotationsZone open={notationsOpen} onOpen={openNotations} /> : null}
             {panel || typing || chords ? null : <PaletteSheet folded={folded} onFold={fold} />}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
           </div>

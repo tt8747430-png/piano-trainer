@@ -39,6 +39,7 @@ printed time and key signatures open their categories); the gear holds only what
 - R74, the phone as Flat's phone editor
 - R74, Page · Panorama moves to the View panel as a segmented switch
 - Dorico's status bar on the laptop: caret line, Page · Panorama, zoom (built 2026-12-10)
+- One side panel at a time under 1600 (built 2026-12-10)
 - R74, Song and View panels refactored
 - R74, Transpose in the band, the Section page gone
 - R74, the band as the owner's Flat 26.11 screenshots in the chat
