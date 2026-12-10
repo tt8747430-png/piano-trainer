@@ -8,13 +8,13 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · 4092beb5b · CHORDLIST · The typed chord's suggestions as an autocomplete list with each chord's notes and Build a chord… at its foot · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 6c76e2bf6 · LAYLIVE · Layout keeps the toolbar, the live page and the keys; "Preview of your score" gone · EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 2aa92a47d · CHORDTYPE · A chord symbol typed in its own box, growing with the text, the suggested chords in a strip under it (State: A chord symbol typed) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 56f2f59ad · CHORDBOX · The score's chord symbols as text boxes: chosen in a frame, dragged with the row and beat guides and a place tip (States: A chord symbol chosen, A chord symbol dragged) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
-- 2026-12-10 · 545087194 · FEATHER · Beams gain Feathered beam, accel. and rit. after Start secondary beam, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
+- 2026-12-10 · 4092beb5b · CHORDLIST · The typed chord's suggestions as an autocomplete list with each chord's notes and Build a chord… at its foot · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
+- 2026-12-10 · 6c76e2bf6 · LAYLIVE · Layout keeps the toolbar, the live page and the keys; "Preview of your score" gone · EditorLaptop, EditorDraftLaptop · v1107
+- 2026-12-10 · 2aa92a47d · CHORDTYPE · A chord symbol typed in its own box, growing with the text, the suggested chords in a strip under it (State: A chord symbol typed) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
+- 2026-12-10 · 56f2f59ad · CHORDBOX · The score's chord symbols as text boxes: chosen in a frame, dragged with the row and beat guides and a place tip (States: A chord symbol chosen, A chord symbol dragged) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
+- 2026-12-10 · 545087194 · FEATHER · Beams gain Feathered beam, accel. and rit. after Start secondary beam, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
 - 2026-12-10 · 97470e085 · TREM5 · Ornaments gain Tremolo, five strokes and Two-note tremolo, five strokes, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
 - 2026-12-10 · 333fc0c4a · OSSIA · Bars gains Ossia, Swap with ossia and Remove ossia after Reset positions; the right-click menus Paste as ossia, as MuseScore's, Dorico's and Sibelius's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
 - 2026-12-10 · 3c16f0259 · RESETBARS · Bars gains Reset positions after Chord symbols from the notes, as MuseScore's Reset shapes and positions · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
