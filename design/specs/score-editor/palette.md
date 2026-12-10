@@ -174,3 +174,24 @@ for (Clef, Key signature, Time signature, Tempo, Dynamics, Ornaments, Articulati
   PAGE; an open section's head a PAGE band across the panel, a closed one flat; controls raised in FILL; the number
   field sunk, SHEET with a LINE ring; Panels and Popovers in a FILL well; honey the one active colour. Our paper, desk
   and selection colours stay ours (DESIGN.md).
+
+- **Dorico's contrast, its icons and its layout (v1123; owner, 2026-12-10: "the contrast is not the same as with the
+  doricos colors", "the icons are still much more different then doricos icons", "the layout of the for example
+  dynamics is not the same ... make proper flexible and maintainable precise implementation of the dorico layout"):**
+  - Contrast: each tone keeps Dorico's luminance ratio to its panel body, in our warm hue against SHEET: strip
+    #F3EFEB (1.12), number field #EDE7E0 (1.20), an open section's head #EBE6DD (1.22), controls and chips #DACFC0
+    (1.51). Every active thing (strip tab, Panels or Popovers, a beat unit) is one blue, our LINK #356890 beside
+    Dorico's #295b82, with a white icon; honey stays the one act per screen (Von Restorff).
+  - Icons: drawn from Bravura, the SMuFL font Dorico draws them in (SIL Open Font Licence 1.1). `design/canvas/
+bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sharps, 3 over 4, forte, trill,
+    fermata and bowings; every dynamic, hairpin, fermata, breath mark and caesura tile. The app draws the same glyphs
+    from Verovio's Bravura when ported.
+  - Layout: no boxed grid. A section's items sit free on the panel, a set number to a row, from one table (`DCOLS`:
+    Immediate and Force three, Gradual two, Tremolos three, barlines and clefs four, Repeat Endings one, four
+    otherwise; words two); an item shows its fill only when chosen. Modifier chips are Dorico's small square-cornered
+    sans labels above the items.
+- **Dynamics complete (v1123):** shot 142: Immediate (subito, possibile, poco, molto, più, meno; pppp to ffff, three
+  to a row; Show More), Gradual (poco, molto, poco a poco, niente; both hairpins, cresc., dim., the two messa di voce
+  hairpins), Force/Intensity of Attack (fz, ffz, rfz, rffz, sfz, sffz, mfz, then our sf, rf, sfp, sfpp), Combined (a
+  subito chip; fp between two louder and softer steppers; swap). Type a dynamic goes, as Popovers holds it; fp and pf
+  are made in Combined. What Show More reveals is not in the shots; it waits on the manual's Dynamics panel page.

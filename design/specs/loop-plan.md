@@ -24,10 +24,16 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1122 Dorico's depths in the zone; next each panel's tile icons against its shot, then Lines (159, 160)
+- Reached: v1123 contrast, Bravura icons, free layout, Dynamics; next Ornaments (143, 144) icons and layout, then Lines
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "but the layout of the for example dynamics is not the same like the pppp or other on dorico are not like
+  in this grid like we do, make proper flexible and maintainable precise implementation of the dorico layout" (no
+  boxed grid: Dorico's items sit free on the panel, a set number to a row per section, from one table)
+- 2026-12-10: "but the contrast is not the same as with the doricos colors" and "but the icons are still much more
+  different then doricos icons" (the zone's tones at Dorico's contrast steps; the icons drawn from Bravura, the font
+  Dorico draws them in, whose glyph outlines Verovio ships)
 - 2026-12-10: "and check also how its styles work how colors are managed, all depths and other thigns" (Dorico's
   styles: its colours and how they are managed, its depths (zones, panels, section heads, tiles, active and hover
   states), measured from the shots and read in the research folder; next after the strip icons)
