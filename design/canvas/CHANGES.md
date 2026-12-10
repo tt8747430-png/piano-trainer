@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · GESTURES · Keyboard shortcuts gains On the score: Move a mark (Drag), Attach it to another note (⇧ Drag), Move a slur’s end to a note (Drag its end), Beam notes together (Stem to stem), the owner's ask for pen-and-paper gestures · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 
 
 
