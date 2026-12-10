@@ -213,7 +213,14 @@ function Tools({ category }: { category: PaletteCategory }) {
         </KeyGrid>
       )
     case 'clef':
-      return <ClefKeys />
+      return (
+        <>
+          <ClefKeys />
+          <KeyGrid>
+            <FieldKey field="clef" />
+          </KeyGrid>
+        </>
+      )
     case 'key':
       return <KeyPicker after={<FieldKey field="key" />} />
     case 'time':

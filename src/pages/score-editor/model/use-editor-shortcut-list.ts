@@ -64,6 +64,11 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('insertScope'),
     },
     {
+      label: t('typed.clef'),
+      shown: keys('typeClef'),
+      run: () => run.tool('typeClef'),
+    },
+    {
       label: t('typed.holds'),
       shown: keys('typeHolds'),
       run: () => run.tool('typeHolds'),

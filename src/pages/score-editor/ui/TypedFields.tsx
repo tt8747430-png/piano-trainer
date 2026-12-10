@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   beatUnit,
+  CLEFS,
+  type Clef,
   type Articulation,
   meterSymbol,
   parseTypedKey,
@@ -12,16 +14,17 @@ import {
   tempoMark,
   typedTempoSaid,
 } from '@/shared/lib/music'
-import { barAt, barsOf, meterAt, type BarMarkChoice } from '@/features/score-editor'
+import { barAt, barsOf, isHandLayer, meterAt, type BarMarkChoice } from '@/features/score-editor'
 import { localText, useLocale } from '@/shared/i18n'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { useClefAt } from '../model/use-clef-at'
 import { useKeyAt } from '../model/use-key-at'
 import { useSignatureFrom } from '../model/use-signature-from'
 import { SheetField } from './SheetField'
 import { tempoAtCaret } from './TempoPopover'
 
 type Typed = {
-  readonly kind: 'tempo' | 'key' | 'time' | 'section' | 'interval' | 'bars' | 'holds'
+  readonly kind: 'tempo' | 'key' | 'time' | 'section' | 'interval' | 'bars' | 'holds' | 'clef'
   readonly shown: string
   readonly write: (text: string) => boolean
 }
@@ -196,4 +199,40 @@ export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
     return true
   }
   return <TypedField anchor={anchor} kind="holds" shown="" write={write} />
+}
+
+const typedName = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, '')
+
+const TYPED_CLEFS: Readonly<Record<string, Clef>> = {
+  ...Object.fromEntries(CLEFS.map((clef) => [typedName(clef), clef])),
+  g: 'treble',
+  f: 'bass',
+  c: 'alto',
+  treble8ba: 'treble-8vb',
+  treble15: 'treble-15ma',
+  bass8ba: 'bass-8vb',
+  bass15: 'bass-15ma',
+}
+
+export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
+  const { actions } = useScoreEditorContext()
+  const { staff, bar, to, current } = useClefAt()
+  const write = (text: string) => {
+    const clef = TYPED_CLEFS[typedName(text)]
+    if (!clef || staff === null) return false
+    if (clef !== current || to !== undefined)
+      actions.dispatch({
+        type: 'clef',
+        staff,
+        clef,
+        bar,
+        ...(to !== undefined && isHandLayer(staff) ? { to } : {}),
+      })
+    return true
+  }
+  return <TypedField anchor={anchor} kind="clef" shown="" write={write} />
 }

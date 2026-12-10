@@ -170,6 +170,7 @@ export const editor = {
     },
   },
   typed: {
+    clef: 'Type a clef',
     holds: 'Type a fermata, breath or caesura',
     bars: 'Add or remove bars, or a barline',
     interval: 'Add an interval, or t to transpose',

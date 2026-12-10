@@ -1258,3 +1258,11 @@ final barline, through the bar marks the Barlines keys write. Its words: "Add or
 opens a field at the caret. `fermata`, `short fermata`, `long fermata`, `,` or `breath`, `//` or `caesura`,
 `thick caesura`, `short caesura` write that mark on the caret's note, as the Holds keys do, one Undo each. Its
 words: "Type a fermata, breath or caesura".
+
+### Clefs typed, as Dorico's ⇧C (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Clef popover: ⇧C (or its key "𝄞…" under the Clef picker)
+opens a field. A clef's name sets it on the caret's staff from the caret's bar (or the chosen bars), as the picker
+does: `treble`, `bass`, `alto`, `tenor`, `soprano`, `baritone`, `subbass`, with octaves as Dorico types them
+(`treble8va`, `treble8ba`, `treble15`, `bass8ba`, `bass15ma`) or as the picker names them; `g`, `f` and `c` are
+treble, bass and alto. One Undo each. Its words: "Type a clef".

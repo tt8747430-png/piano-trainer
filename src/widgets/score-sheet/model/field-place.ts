@@ -25,6 +25,7 @@ export type SheetField =
   | { readonly kind: 'interval' }
   | { readonly kind: 'bars' }
   | { readonly kind: 'holds' }
+  | { readonly kind: 'clef' }
 
 export interface FieldBox {
   readonly left: number
