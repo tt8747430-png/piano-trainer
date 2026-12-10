@@ -23,13 +23,13 @@ import {
 import { setNewLayout } from '@/features/edit-piece'
 import { useLocale } from '@/shared/i18n'
 import {
-  CREDIT_SIZES,
+  CREDIT_PT,
   flipped,
   TEXT_FONT_NAMES,
   TEXT_FONTS,
-  TITLE_SIZES,
-  WORD_SIZES,
-  type TextStyle,
+  TITLE_PT,
+  WORD_PT,
+  type PointRange,
 } from '@/shared/lib'
 import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/lib/music'
 import {
@@ -159,6 +159,122 @@ function MarginField({
   )
 }
 
+const stepped = (read: number, range: PointRange) =>
+  Math.round(
+    Math.min(range.max, Math.max(range.min, Math.round(read / range.step) * range.step)) * 100,
+  ) / 100
+
+function TypedNumber({
+  label,
+  unit,
+  value,
+  range,
+  onChange,
+}: {
+  label: string
+  unit: string
+  value: number
+  range: PointRange
+  onChange: (value: number) => void
+}) {
+  const [text, setText] = useState<string | null>(null)
+  const keep = () => {
+    if (text === null) return
+    const read = Number.parseFloat(text.replace(',', '.'))
+    if (Number.isFinite(read) && stepped(read, range) !== value) onChange(stepped(read, range))
+    setText(null)
+  }
+  return (
+    <>
+      <Input
+        aria-label={`${label}, ${unit}`}
+        inputMode="decimal"
+        enterKeyHint="done"
+        value={text ?? String(value)}
+        onChange={(event) => setText(event.target.value)}
+        onBlur={keep}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter') keep()
+        }}
+        className="h-10 w-16 shrink-0 text-right text-base tabular-nums pointer-coarse:h-11"
+      />
+      <span className="w-14 shrink-0 text-sm text-muted-foreground">{unit}</span>
+    </>
+  )
+}
+
+function NumberSlider({
+  label,
+  unit,
+  value,
+  range,
+  onChange,
+}: {
+  label: string
+  unit: string
+  value: number
+  range: PointRange
+  onChange: (value: number) => void
+}) {
+  const [held, setHeld] = useState<number | null>(null)
+  return (
+    <div role="group" aria-label={label} className="flex flex-col gap-1">
+      <div className="flex items-center gap-2">
+        <span className="min-w-0 flex-1">{label}</span>
+        <TypedNumber
+          key={held ?? value}
+          label={label}
+          unit={unit}
+          value={held ?? value}
+          range={range}
+          onChange={onChange}
+        />
+      </div>
+      <Slider
+        min={range.min}
+        max={range.max}
+        step={range.step}
+        value={held ?? value}
+        onValueChange={(next) => setHeld(next)}
+        onValueCommitted={(next) => {
+          setHeld(null)
+          if (next !== value) onChange(next)
+        }}
+      >
+        <SliderLabel className="sr-only">{label}</SliderLabel>
+      </Slider>
+    </div>
+  )
+}
+
+function FontSize({
+  label,
+  unit,
+  value,
+  range,
+  onChange,
+}: {
+  label: string
+  unit: string
+  value: number
+  range: PointRange
+  onChange: (value: number) => void
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex items-center gap-2">
+      <span className="min-w-0 flex-1">{label}</span>
+      <TypedNumber
+        key={value}
+        label={label}
+        unit={unit}
+        value={value}
+        range={range}
+        onChange={onChange}
+      />
+    </div>
+  )
+}
+
 export function LayoutPanel() {
   const { t } = useTranslation(['editor', 'music'])
   const number = useNumber()
@@ -214,27 +330,7 @@ export function LayoutPanel() {
       />
     </div>
   )
-  const sizeRow = <K extends 'title' | 'credits' | 'words'>(
-    part: K,
-    choices: readonly TextStyle[K][],
-  ) => (
-    <div className="flex flex-col gap-2">
-      <span aria-hidden className="font-semibold">
-        {t(`layout.textParts.${part}`)}
-      </span>
-      <Segmented
-        label={t(`layout.textParts.${part}`)}
-        value={layout.text[part]}
-        options={choices.map((each) => ({
-          value: each,
-          label: t('layout.points', { value: number(each) }),
-        }))}
-        onChange={(chosen) => set({ text: { ...layout.text, [part]: chosen } })}
-      />
-    </div>
-  )
   const mm = (value: number) => t('layout.mm', { value: number(value) })
-  const spaces = (value: number) => t('layout.spaces', { value: number(value) })
   const spacing = (value: number) =>
     value <= NOTE_SPACING.min + 10
       ? t('layout.compact')
@@ -302,25 +398,25 @@ export function LayoutPanel() {
           'staves',
           mm(layout.staffSize),
           <>
-            <LayoutSlider
+            <NumberSlider
               label={t('layout.staffSize')}
-              {...STAFF_MM}
+              unit={t('layout.units.mm')}
+              range={STAFF_MM}
               value={layout.staffSize}
-              shown={mm}
               onChange={(staffSize) => set({ staffSize })}
             />
-            <LayoutSlider
+            <NumberSlider
               label={t('layout.staffSpace')}
-              {...STAFF_SPACE}
+              unit={t('layout.units.spaces')}
+              range={STAFF_SPACE}
               value={layout.staffSpace}
-              shown={spaces}
               onChange={(staffSpace) => set({ staffSpace })}
             />
-            <LayoutSlider
+            <NumberSlider
               label={t('layout.systemSpace')}
-              {...SYSTEM_SPACE}
+              unit={t('layout.units.spaces')}
+              range={SYSTEM_SPACE}
               value={layout.systemSpace}
-              shown={spaces}
               onChange={(systemSpace) => set({ systemSpace })}
             />
           </>,
@@ -502,18 +598,43 @@ export function LayoutPanel() {
           'text',
           TEXT_FONT_NAMES[layout.text.font],
           <>
-            <span aria-hidden className="font-semibold">
-              {t('layout.textFont')}
-            </span>
-            <CheckedRows
+            <Dropdown
               label={t('layout.textFont')}
               value={layout.text.font}
               options={TEXT_FONTS.map((each) => ({ value: each, label: TEXT_FONT_NAMES[each] }))}
               onChange={(font) => set({ text: { ...layout.text, font } })}
             />
-            {sizeRow('title', TITLE_SIZES)}
-            {sizeRow('credits', CREDIT_SIZES)}
-            {sizeRow('words', WORD_SIZES)}
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm font-semibold text-muted-foreground">
+                {t('layout.textGroups.page')}
+              </legend>
+              <FontSize
+                label={t('layout.textParts.title')}
+                unit={t('layout.units.points')}
+                range={TITLE_PT}
+                value={layout.text.title}
+                onChange={(title) => set({ text: { ...layout.text, title } })}
+              />
+              <FontSize
+                label={t('layout.textParts.credits')}
+                unit={t('layout.units.points')}
+                range={CREDIT_PT}
+                value={layout.text.credits}
+                onChange={(credits) => set({ text: { ...layout.text, credits } })}
+              />
+            </fieldset>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm font-semibold text-muted-foreground">
+                {t('layout.textGroups.music')}
+              </legend>
+              <FontSize
+                label={t('layout.textParts.words')}
+                unit={t('layout.units.points')}
+                range={WORD_PT}
+                value={layout.text.words}
+                onChange={(words) => set({ text: { ...layout.text, words } })}
+              />
+            </fieldset>
           </>,
         )}
         {fold(

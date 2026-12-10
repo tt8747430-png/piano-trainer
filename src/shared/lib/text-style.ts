@@ -1,14 +1,21 @@
 export const TEXT_FONTS = ['serif', 'sans'] as const
 export type TextFont = (typeof TEXT_FONTS)[number]
-export const TITLE_SIZES = [24, 30, 36] as const
-export const CREDIT_SIZES = [11, 13, 15] as const
-export const WORD_SIZES = [11, 13, 15] as const
+export interface PointRange {
+  readonly min: number
+  readonly max: number
+  readonly step: number
+  readonly standard: number
+}
+
+export const TITLE_PT: PointRange = { min: 18, max: 48, step: 1, standard: 30 }
+export const CREDIT_PT: PointRange = { min: 8, max: 20, step: 0.5, standard: 13 }
+export const WORD_PT: PointRange = { min: 8, max: 20, step: 0.5, standard: 13 }
 
 export interface TextStyle {
   readonly font: TextFont
-  readonly title: (typeof TITLE_SIZES)[number]
-  readonly credits: (typeof CREDIT_SIZES)[number]
-  readonly words: (typeof WORD_SIZES)[number]
+  readonly title: number
+  readonly credits: number
+  readonly words: number
 }
 
 export const TEXT_STYLE: TextStyle = { font: 'serif', title: 30, credits: 13, words: 13 }

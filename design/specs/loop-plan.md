@@ -96,7 +96,7 @@ after every compaction, so the plan is read from the file, never from a summary.
       Sibelius before it is built: a duration tile dropped on a note changes its length; an accidental dragged off its
       note removes it; a rest dragged up or down; a note dragged sideways to the next beat; a pedal line's ends
       dragged (as a slur's); a tie made by dragging a note's ring onto the same pitch is already built.
-- [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
+
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
 - [ ] [drags][notation] A beam join on an arranged piano part (Cum va fi, bass, groups at 1045 and 1073 at 1710×1700)
       enables Undo but no beam changes; find where the mark goes and make it reach the notes shown. Found: the draft

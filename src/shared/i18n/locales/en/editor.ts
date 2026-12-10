@@ -284,7 +284,8 @@ export const editor = {
     pageSizeGroups: { iso: 'ISO', us: 'US', music: 'Music' },
     textFont: 'Font',
     textParts: { title: 'Title', credits: 'Credits', words: 'Words' },
-    points: '{{value}} pt',
+    textGroups: { page: 'On the page', music: 'In the music' },
+    units: { mm: 'mm', spaces: 'spaces', points: 'pt' },
     chordPrint: { majorSeventh: 'Major seventh', minor: 'Minor', diminished: 'Diminished' },
     pageNumbers: 'Page numbers',
     pageNumberChoices: { fromSecond: 'From page 2', none: 'None' },
@@ -294,7 +295,6 @@ export const editor = {
     mm: '{{value}} mm',
     staffSpace: 'Space between staves',
     systemSpace: 'Space between systems',
-    spaces: '{{value}} spaces',
     staffNames: {
       first: 'First system',
       later: 'Later systems',

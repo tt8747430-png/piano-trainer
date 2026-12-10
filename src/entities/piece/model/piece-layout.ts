@@ -1,11 +1,11 @@
 import { LABEL_REACH, type LabelShift, type LabelShifts } from '@/shared/lib/notation'
 import {
-  CREDIT_SIZES,
+  CREDIT_PT,
   isRecord,
   TEXT_FONTS,
   TEXT_STYLE,
-  TITLE_SIZES,
-  WORD_SIZES,
+  TITLE_PT,
+  WORD_PT,
   type TextStyle,
 } from '@/shared/lib'
 import {
@@ -214,9 +214,9 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
     const text = saved.text
     keep('text', {
       font: oneOf(TEXT_FONTS, text.font) ?? TEXT_STYLE.font,
-      title: oneOf(TITLE_SIZES, text.title) ?? TEXT_STYLE.title,
-      credits: oneOf(CREDIT_SIZES, text.credits) ?? TEXT_STYLE.credits,
-      words: oneOf(WORD_SIZES, text.words) ?? TEXT_STYLE.words,
+      title: inRange(text.title, TITLE_PT) ?? TEXT_STYLE.title,
+      credits: inRange(text.credits, CREDIT_PT) ?? TEXT_STYLE.credits,
+      words: inRange(text.words, WORD_PT) ?? TEXT_STYLE.words,
     })
   }
   if (isRecord(saved.staffNames)) {

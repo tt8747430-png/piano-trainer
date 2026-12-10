@@ -182,16 +182,17 @@ export { REST_MS, useRestingSave } from './use-resting-save'
 export { useDragSensors } from './use-drag-sensors'
 export { useLoaded, type Loaded } from './use-loaded'
 export {
-  CREDIT_SIZES,
+  CREDIT_PT,
   creditScale,
   TEXT_FONT_NAMES,
   TEXT_FONTS,
   TEXT_STYLE,
   textFamily,
-  TITLE_SIZES,
+  TITLE_PT,
   titleScale,
-  WORD_SIZES,
+  WORD_PT,
   wordScale,
+  type PointRange,
   type TextFont,
   type TextStyle,
 } from './text-style'

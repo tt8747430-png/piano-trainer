@@ -286,7 +286,8 @@ export const editor: LocaleResources['editor'] = {
     pageSizeGroups: { iso: 'ISO', us: 'США', music: 'Нотные' },
     textFont: 'Шрифт',
     textParts: { title: 'Заголовок', credits: 'Авторы', words: 'Слова' },
-    points: '{{value}} пт',
+    textGroups: { page: 'На странице', music: 'В нотах' },
+    units: { mm: 'мм', spaces: 'интерв.', points: 'пт' },
     chordPrint: { majorSeventh: 'Большой септаккорд', minor: 'Минор', diminished: 'Уменьшённый' },
     pageNumbers: 'Номера страниц',
     pageNumberChoices: { fromSecond: 'Со второй страницы', none: 'Нет' },
@@ -296,7 +297,6 @@ export const editor: LocaleResources['editor'] = {
     mm: '{{value}} мм',
     staffSpace: 'Расстояние между нотоносцами',
     systemSpace: 'Расстояние между системами',
-    spaces: '{{value}} интерв.',
     staffNames: {
       first: 'Первая система',
       later: 'Следующие системы',

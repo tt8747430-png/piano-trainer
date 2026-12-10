@@ -227,3 +227,10 @@ number field with its unit (64 wide, right-aligned, tabular) and a slider under 
 they print, On the page (Title, Credits) and In the music (Words, Chord symbols, Tempo and expressions), each a font
 field (a button opening the font list) and a size field in pt. One field style: 40 high, 10 round, the paper with a
 1 line, a 2 ink ring on focus.
+
+Ported to the app (2026-12-10): Staff size, Space between staves and Space between systems each a typed field (64
+wide, right-aligned, still numbers, 44 high on touch) with its unit in a fixed 56 column, so the fields line up, over
+its slider (`NumberSlider`, `LayoutPanel.tsx`). Text styles: the font a dropdown, then "On the page" (Title 18–48 pt,
+Credits 8–20 pt) and "In the music" (Words 8–20 pt), typed in points (`TITLE_PT`, `CREDIT_PT`, `WORD_PT`; every saved
+size is inside its range, so nothing saved changes). Waits on engraving: a font per part, and sizes for chord symbols
+and tempo and expressions.
