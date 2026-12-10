@@ -39,3 +39,11 @@ close a section).
 
 - Why not Dorico's one panel at a time: the owner's rulings keep every key in view and greyed with its reason, never
   hidden; a tab that showed one section alone would hide the rest.
+
+### Names never cut, signs never clipped (2026-12-10)
+
+Measured with names on, every key's parts against its own box: the sign column was 40 wide, so a word sign (poco rit.,
+molto accel., Larghissimo, D.C. al Fine, cantabile, Sostenuto pedal; 24 keys) ran out of its column over its name,
+and every name was cut with an ellipsis. The sign column now grows to its sign (at least 40), the name wraps onto a
+second line in the 44-high row and is never cut, and a word key keeps a whole row, as when names are off (`NAMED`,
+`palette-keys.tsx`). Names off, nothing overflows but the repeat signs' staff lines, drawn edge to edge on purpose.

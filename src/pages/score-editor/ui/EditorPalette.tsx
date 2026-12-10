@@ -291,6 +291,8 @@ const CATEGORY_SIGN: Record<
   text: { sign: 'Aa', face: 'sans' },
 }
 
+const MARK = 'absolute inset-0 rounded-thumb bg-card shadow-[0_1px_2px_rgba(51,41,33,.12)]'
+
 const FACE = {
   music: 'font-music text-[1.375rem]',
   term: 'font-display text-lg font-bold italic',
@@ -301,9 +303,11 @@ const FACE = {
 function CategoryStrip({
   current,
   onChoose,
+  glide = true,
 }: {
   current: PaletteCategory
   onChoose: (category: PaletteCategory) => void
+  glide?: boolean
 }) {
   const { t } = useTranslation('editor')
   const categories = openCategories(useEditorState((state) => state.layer)).filter(
@@ -344,13 +348,14 @@ function CategoryStrip({
             onClick={() => onChoose(category)}
             className="relative grid h-10 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out select-none before:absolute before:inset-x-0 before:-inset-y-0.5 before:content-[''] hover:text-foreground focus-visible:-outline-offset-3 aria-selected:text-foreground"
           >
-            {chosen ? (
+            {chosen && glide ? (
               <motion.span
                 layoutId="palette-category-mark"
                 transition={{ duration: SLIDE, ease: EASE }}
-                className="absolute inset-0 rounded-thumb bg-card shadow-[0_1px_2px_rgba(51,41,33,.12)]"
+                className={MARK}
               />
             ) : null}
+            {chosen && !glide ? <span className={MARK} /> : null}
             <span aria-hidden className={cn('relative', FACE[face])}>
               {sign}
             </span>
@@ -539,7 +544,7 @@ export function NotationSections() {
         ref={strip}
         className="sticky top-0 z-10 -mx-4 flex bg-background px-4 pt-1 pb-2 before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-background [&+fieldset_[data-category]]:scroll-mt-16"
       >
-        <CategoryStrip current={category} onChoose={jump} />
+        <CategoryStrip current={category} onChoose={jump} glide={false} />
       </div>
       <fieldset disabled={takes.stage !== 'idle'} className="flex flex-col gap-5">
         <ToolbarHere value>
