@@ -1061,7 +1061,7 @@ class Writer {
       )
     if (marks.text)
       controls.push(
-        `<dir ${own('text')} staff="${n}" ${ref} place="above">${marks.textBox ? `<rend rend="box">${escape(marks.text)}</rend>` : escape(marks.text)}</dir>`,
+        `<dir ${own('text')} staff="${marks.textSystem ? 1 : n}" ${ref} place="above">${marks.textBox ? `<rend rend="box">${escape(marks.text)}</rend>` : escape(marks.text)}</dir>`,
       )
     const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}`)
     if (ornament) controls.push(ornament)

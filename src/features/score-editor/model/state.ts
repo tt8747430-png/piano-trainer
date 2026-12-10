@@ -321,6 +321,7 @@ export type EditorAction =
   | { readonly type: 'barNumber'; readonly number: number }
   | { readonly type: 'rhythmSlash' }
   | { readonly type: 'textBox' }
+  | { readonly type: 'textSystem' }
   | { readonly type: 'implode' }
   | { readonly type: 'regroup' }
   | { readonly type: 'notehead'; readonly head: Notehead | null }

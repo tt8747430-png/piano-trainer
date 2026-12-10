@@ -139,6 +139,7 @@ export const TOOL_SHORTCUTS = {
   scrubOn: { code: 'BracketRight', cap: ']', shift: true, does: { type: 'scrub', direction: 1 } },
   mode: { code: 'KeyI', cap: 'I', does: { type: 'mode' } },
   insertScope: { code: 'KeyI', cap: 'I', alt: true, does: { type: 'insertScope' } },
+  textSystem: { code: 'KeyX', cap: 'X', shift: true, alt: true, does: { type: 'textSystem' } },
   voiceTwo: { code: 'KeyV', cap: 'V', shift: true, does: { type: 'voice' } },
   chord: { code: 'KeyK', cap: 'K', mod: true, does: { type: 'field', field: 'chord' } },
   lyrics: { code: 'KeyL', cap: 'L', mod: true, does: { type: 'field', field: 'lyrics' } },

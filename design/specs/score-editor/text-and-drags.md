@@ -435,3 +435,11 @@ drag of a note with a loupe, and turns a touch at the caret into a new note whil
   `leastZoom`; the phone page view scales its lines instead), the caret's line brought into view; turning it off
   fits the music again.
 - Words: "Add note on drag"; its status line "Touch the caret and drag to place a note". Russian in `ru` with them.
+
+### System text, as Dorico's (built 2026-12-11)
+
+`dorico/score-editing/TEXT_AND_CHORD_SYMBOLS.md`: system text belongs to the whole system, drawn above the top staff.
+Here it is the text at the caret made the system's (Dorico's "Change Text to System Text"): ⇧⌥X, the Text menu's
+System text, or its key beside Boxed text (disabled with no text there). It is drawn above the top staff wherever it
+was written, and saved as the word `systext` on the note's marks (an optional word: no version bump). Its words:
+"System text", "Текст системы".

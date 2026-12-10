@@ -342,6 +342,7 @@ export function TextKeys() {
       </KeysWait>
       <FieldKey field="text" />
       <TextBoxKey />
+      <SystemTextKey />
       <FieldKey field="figures" />
       <RehearsalKey />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
@@ -350,5 +351,28 @@ export function TextKeys() {
         ))}
       </KeysWait>
     </KeyGrid>
+  )
+}
+
+function SystemTextKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const written = useEditorState((state) => marksAt(state)?.text !== undefined)
+  const system = useEditorState((state) => marksAt(state)?.textSystem === true)
+  return (
+    <PaletteKey
+      label={t('words.system')}
+      disabled={!written}
+      reason={t('reason.noText')}
+      pressed={system}
+      onClick={() => actions.dispatch({ type: 'textSystem' })}
+    >
+      <span
+        aria-hidden
+        className="grid h-6 place-items-center border-t-[1.5px] border-current px-1 font-display text-[13px] italic"
+      >
+        Aa
+      </span>
+    </PaletteKey>
   )
 }

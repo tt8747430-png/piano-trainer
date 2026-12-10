@@ -471,6 +471,7 @@ export const editor: LocaleResources['editor'] = {
     text: 'Текст',
     figures: 'Цифрованный бас',
     boxed: 'Текст в рамке',
+    system: 'Текст системы',
     swingEighths: 'Свинг восьмыми',
     swingSixteenths: 'Свинг шестнадцатыми',
     straight: 'Ровные восьмые',

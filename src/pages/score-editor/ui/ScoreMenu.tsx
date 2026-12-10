@@ -271,6 +271,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                 {sub(t('scoreMenu.text'), [
                   item(t('words.text'), field('text'), toolKeys('annotation')),
                   item(t('words.boxed'), act({ type: 'textBox' })),
+                  item(t('words.system'), act({ type: 'textSystem' }), toolKeys('textSystem')),
                   item(t('words.figures'), field('figures')),
                 ])}
                 {sub(t('scoreMenu.voices'), [

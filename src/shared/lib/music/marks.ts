@@ -435,6 +435,7 @@ export interface NoteMarks {
   readonly figures?: string
   readonly text?: string
   readonly textBox?: true
+  readonly textSystem?: true
   readonly step?: string
   readonly stem?: StemSide
   readonly beam?: BeamMark

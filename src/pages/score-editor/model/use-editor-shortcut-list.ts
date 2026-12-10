@@ -63,6 +63,11 @@ export function useEditorShortcutList(run: {
       shown: keys('insertScope'),
       run: () => run.tool('insertScope'),
     },
+    {
+      label: t('words.system'),
+      shown: keys('textSystem'),
+      run: () => run.tool('textSystem'),
+    },
     { label: t('voice.two'), shown: keys('voiceTwo'), run: () => run.tool('voiceTwo') },
     { label: t('shortcuts.slur'), shown: keys('slur'), run: () => run.tool('slur') },
     { label: t('shortcuts.hairpins'), shown: keys('cresc', 'dim') },

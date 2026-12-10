@@ -207,7 +207,7 @@ function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal:
 
 type Words = Pick<
   NoteMarks,
-  'tempo' | 'tempoWord' | 'numeral' | 'nashville' | 'text' | 'textBox' | 'figures'
+  'tempo' | 'tempoWord' | 'numeral' | 'nashville' | 'text' | 'textBox' | 'textSystem' | 'figures'
 >
 const WORD_FIELDS = [
   'tempo',
@@ -216,6 +216,7 @@ const WORD_FIELDS = [
   'nashville',
   'text',
   'textBox',
+  'textSystem',
   'figures',
 ] as const satisfies readonly (keyof Words)[]
 
@@ -265,13 +266,18 @@ export const setTempoChange = (
 export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
   wordsOnFirst(draft, layer, span, (now) =>
     text.trim() === ''
-      ? { text: undefined, textBox: undefined }
-      : { text: text.trim(), textBox: now?.textBox },
+      ? { text: undefined, textBox: undefined, textSystem: undefined }
+      : { text: text.trim(), textBox: now?.textBox, textSystem: now?.textSystem },
   )
 
 export const toggleTextBox = (draft: Draft, layer: NoteLayer, span: Where) =>
   wordsOnFirst(draft, layer, span, (now) =>
     now?.text ? { textBox: now.textBox ? undefined : true } : {},
+  )
+
+export const toggleTextSystem = (draft: Draft, layer: NoteLayer, span: Where) =>
+  wordsOnFirst(draft, layer, span, (now) =>
+    now?.text ? { textSystem: now.textSystem ? undefined : true } : {},
   )
 
 export const setFigures = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>

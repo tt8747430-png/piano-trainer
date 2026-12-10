@@ -318,6 +318,7 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'cue') read = once('cue', true)
     else if (word === 'slash') read = once('slash', 'beat')
     else if (word === 'boxed') read = once('textBox', true)
+    else if (word === 'systext') read = once('textSystem', true)
     else if (word === 'rslash') read = once('slash', 'rhythm')
     else if (word === 'lvtie') read = once('laissezVibrer', true)
     else if (word === 'forced') read = once('forced', true)
@@ -410,6 +411,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.nashville && `${NASHVILLE}${marks.nashville}`,
     marks.text && `${TEXT}${encodeURIComponent(marks.text)}`,
     marks.textBox && 'boxed',
+    marks.textSystem && 'systext',
     marks.figures && `${FIGURES}${encodeURIComponent(marks.figures)}`,
     marks.hidden && marks.hidden.length > 0 && `${HIDE}${marks.hidden.join('+')}`,
     marks.passes && `${PASS}${marks.passes.join('+')}`,
