@@ -23,11 +23,12 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [score] Panorama on the canvas boards, as Sibelius
-- Reached: reading the boards' Panorama
+- Item: [tests] Bring the stale tests level
+- Reached: tests: an agent bringing the 15 editor tests, 3 staff-name tests and remembered-views level; queue prioritised
 
 ## The owner's asks, verbatim (open)
 
+- 2026-12-10: "what are you doinng right now and prioritize the things on the queue"
 - 2026-12-10: "wouldnt it be better to make our own engraver like the sibelius does to have more customisation ?"
 - 2026-12-10: "what does flat use?" (the libraries that draw and drive its score)
 - 2026-12-10: "what libraries does sibelius use or dorico use to draw the score and make it so interactive"
@@ -95,9 +96,24 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
+Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
+what the owner sees, then housekeeping, then what waits on the owner.
+
 - [ ] [tests] Bring the stale tests level: 16 in `ScoreEditorPage.test.tsx` (the phone's edit row now has Lasso and
       Select, and more), 3 staff-name tests in `ScoreSheet.test.tsx`, `remembered-views` "opens a page Practice explores";
       each fails on 0fa004d too, from earlier loop items run without tests.
+- [ ] [score][lines] The editor's boards and app screens at every device after Panorama and the palette's moves:
+      edge-lines on Editor, EditorLaptop, EditorDraft, EditorDraftLaptop (Page and Panorama, palette open, a sheet
+      open), the app at phone, phone-side, ipad, tablet and mac; each finding fixed on the board, then the app.
+- [ ] [score][port] Board against app after Panorama: the canvas's margin, numbers and paper value for value with the
+      app's (`owner-way`, Port from the board's code), Day and Night.
+- [ ] [plan] The open asks list kept true: each ask whose items are in `loop-done.md` moved out of "open", so the list
+      shows only what is still owed.
+- [ ] [engraving] Our own copy of Verovio, written up for the owner's word: what per-bar stretch and whole-line
+      re-engraving would need, the WebAssembly build, LGPL's terms, the cost against what mei.ts and the overlays
+      already give.
+- [ ] [palette] Dorico's palettes and windows from the owner's images: waits for the images (they did not reach the
+      session); `research/dorico` is the source meanwhile.
 - [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
