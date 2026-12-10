@@ -159,3 +159,4 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Exchange voices (MuseScore Exchange voice 1-2, Dorico Swap Voice Contents).
 - [x] Force duration (Dorico's O).
 - [x] Replay ⌥Space in the editor (Sibelius).
+- [x] Natural sharp and Natural flat (MuseScore, Sibelius).

@@ -377,7 +377,7 @@ export function toggleMicrotone(
       : note(n.spelled.letter, 0)
     const moved = n.midi + spelled.accidental - n.spelled.accidental
     if (moved < PIANO.from || moved > PIANO.to) return null
-    const { microtone: _microtone, quarter: _quarter, ...rest } = n.marks ?? {}
+    const { microtone: _microtone, quarter: _quarter, natural: _natural, ...rest } = n.marks ?? {}
     const marks = off ? rest : { ...rest, microtone }
     const { marks: _marks, ...plain } = n
     const next = { ...plain, midi: midi(moved), spelled }
@@ -388,8 +388,31 @@ export function toggleMicrotone(
 export const carriesMicrotone = (notes: readonly DraftNote[], microtone: Microtone): boolean =>
   notes.length > 0 && notes.every((n) => n.marks?.microtone === microtone)
 
+export type NaturalSign = 1 | -1
+
+export const carriesNaturalSign = (notes: readonly DraftNote[], sign: NaturalSign): boolean =>
+  notes.length > 0 && notes.every((n) => n.marks?.natural && n.spelled.accidental === sign)
+
+export function toggleNaturalSign(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  sign: NaturalSign,
+): Draft {
+  const off = carriesNaturalSign(notesOf(draft, layer).filter(isAt(where)), sign)
+  return changeAt(draft, layer, where, (n) => {
+    const spelled = off
+      ? letterInKey(n.spelled.letter, keyAt(draft, n.startTick))
+      : note(n.spelled.letter, sign)
+    const moved = n.midi + spelled.accidental - n.spelled.accidental
+    if (moved < PIANO.from || moved > PIANO.to) return null
+    const plain = withQuarter({ ...n, midi: midi(moved), spelled }, undefined)
+    return off ? plain : { ...plain, marks: { ...plain.marks, natural: true } }
+  })
+}
+
 function withQuarter(n: DraftNote, quarter: QuarterTone | undefined): DraftNote {
-  const { quarter: _quarter, microtone: _microtone, ...rest } = n.marks ?? {}
+  const { quarter: _quarter, microtone: _microtone, natural: _natural, ...rest } = n.marks ?? {}
   const marks = quarter ? { ...rest, quarter } : rest
   const { marks: _marks, ...plain } = n
   return Object.keys(marks).length > 0 ? { ...plain, marks } : plain

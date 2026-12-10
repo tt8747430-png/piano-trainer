@@ -780,16 +780,18 @@ class PartWriter {
           text('voice', voice),
           tag('type', marks?.cue ? { size: 'cue' } : {}, type),
           dots,
-          marks?.microtone
-            ? tag('accidental', { smufl: MICROTONE_SMUFL[marks.microtone] }, 'other')
-            : marks?.quarter
-              ? text(
-                  'accidental',
-                  QUARTER_XML[written.spelled.accidental]?.[marks.quarter] ?? 'natural',
-                )
-              : written.accidental === null
-                ? ''
-                : accidentalXml(written.accidental, written.courtesy),
+          marks?.natural && Math.abs(written.spelled.accidental) === 1
+            ? text('accidental', written.spelled.accidental > 0 ? 'natural-sharp' : 'natural-flat')
+            : marks?.microtone
+              ? tag('accidental', { smufl: MICROTONE_SMUFL[marks.microtone] }, 'other')
+              : marks?.quarter
+                ? text(
+                    'accidental',
+                    QUARTER_XML[written.spelled.accidental]?.[marks.quarter] ?? 'natural',
+                  )
+                : written.accidental === null
+                  ? ''
+                  : accidentalXml(written.accidental, written.courtesy),
           modification,
           marks?.slash === 'beat'
             ? text('stem', 'none')

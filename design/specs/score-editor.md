@@ -1232,6 +1232,14 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Natural sharp and Natural flat (built 2026-12-10)
+
+MuseScore's accidentals palette and Sibelius's keypad (Natural sharp, Natural flat): Pitch's keys after Triple sharp
+spell the chosen notes sharp or flat and print the older ♮♯ or ♮♭ before them, as a copyist cancelled a double
+accidental; pressed while every chosen note carries it, pressed again back to the key. Any other accidental, quarter
+tone or microtone replaces it. MEI `accid="ns"`/`"nf"`, MusicXML `natural-sharp`/`natural-flat` both ways, chart word
+`nat`. `notes.ts` (`toggleNaturalSign`, `carriesNaturalSign`), action `naturalSign`, `NoteKeys`' `NaturalSignKeys`.
+
 #### Replay in the editor (built 2026-12-10)
 
 Sibelius's Replay (⌥Space, Ref p.595): the editor plays again from where Play last started, the caret put back there,

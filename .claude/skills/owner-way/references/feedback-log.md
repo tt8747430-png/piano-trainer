@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Natural sharp and Natural flat (the loop, 2026-12-10, MuseScore's palette, Sibelius's keypad):** Pitch's keys
+  after Triple sharp print ♮♯ and ♮♭; MusicXML both ways.
 - **Replay in the editor (the loop, 2026-12-10, Sibelius's Replay):** ⌥Space plays again from where Play last
   started, as the Player's.
 - **Force duration (the loop, 2026-12-10, Dorico's Force duration):** Notes' toggle after Laissez vibrer tie writes

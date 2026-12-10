@@ -10,7 +10,7 @@ import type {
 } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { Voice } from './voices'
-import type { CrossTo } from './notes'
+import type { CrossTo, NaturalSign } from './notes'
 import type { DurationScale } from './scale'
 import type { NoteFlag } from './stems'
 import type { HeaderField, PieceLayout, SectionKind, StaffName } from '@/entities/piece'
@@ -194,6 +194,7 @@ export type EditorAction =
   | { readonly type: 'accidental'; readonly accidental: Accidental }
   | { readonly type: 'quarterTone'; readonly accidental: QuarterAccidental }
   | { readonly type: 'microtone'; readonly accidental: Microtone }
+  | { readonly type: 'naturalSign'; readonly sign: NaturalSign }
   | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'clearArticulations' }

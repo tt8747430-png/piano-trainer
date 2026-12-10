@@ -27,6 +27,8 @@ import {
   carriesAccidental,
   carriesQuarterTone,
   carriesMicrotone,
+  carriesNaturalSign,
+  type NaturalSign,
   rotatable,
   chordToRespell,
   chosenNotes,
@@ -181,6 +183,38 @@ const QUARTER_PATHS: Readonly<Record<QuarterAccidental, string>> = {
   'three-quarter-sharp': 'M7 4v16M12 4v16M17 4v16M5 10.5l14-3M5 15.5l14-3',
   'quarter-flat': 'M15 3v17c-4-1-7-3-7-5.5S12 11 15 13',
   'three-quarter-flat': 'M11 3v17c-4-1-6-3-6-5.5S9 11 11 13M13 3v17c4-1 6-3 6-5.5S15 11 13 13',
+}
+
+const NATURAL_SIGNS = [
+  { sign: 1, label: 'naturalSharp', path: 'M16 5v12M20 5v12M14 10.5l8-2M14 15.5l8-2' },
+  { sign: -1, label: 'naturalFlat', path: 'M16 4v15c3-1 5.5-2.5 5.5-4.6S19 11 16 12.6' },
+] as const satisfies readonly { sign: NaturalSign; label: string; path: string }[]
+
+function NaturalSignKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const spelt = useEditorState((state) => spellNotes(state).length > 0)
+  const carried = useEditorState(
+    useShallow((state) => {
+      const notes = spellNotes(state)
+      return NATURAL_SIGNS.map(({ sign }) => carriesNaturalSign(notes, sign))
+    }),
+  )
+  return NATURAL_SIGNS.map(({ sign, label, path }, i) => (
+    <PaletteKey
+      key={label}
+      label={t(`accidentals.${label}`)}
+      pressed={carried[i] ?? false}
+      disabled={!spelt}
+      reason={t('reason.chooseNote')}
+      onClick={() => actions.dispatch({ type: 'naturalSign', sign })}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none">
+        <path d="M5 4v13l5-1.5M10 7v13L5 21.5" stroke="currentColor" strokeWidth="1.6" />
+        <path d={path} stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    </PaletteKey>
+  ))
 }
 
 function QuarterToneKeys() {
@@ -1189,6 +1223,7 @@ export function PitchKeys() {
   return (
     <KeyGrid>
       <AccidentalKeys accidentals={DOUBLE_ACCIDENTALS} />
+      <NaturalSignKeys />
       <QuarterToneKeys />
       <MicrotoneKeys />
       {use(ToolbarHere) ? null : <RespellKey />}

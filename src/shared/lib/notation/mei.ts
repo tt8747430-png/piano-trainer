@@ -759,15 +759,17 @@ class Writer {
         `xml:id="${noteId}"`,
         `pname="${written.spelled.letter.toLowerCase()}"`,
         `oct="${written.octave}"`,
-        marks?.microtone
-          ? `accid="${MICROTONE_ACCID[marks.microtone]}"`
-          : marks?.quarter
-            ? `accid="${QUARTER_ACCID[this.options.style?.quarterTones ?? 'stein'][written.spelled.accidental][marks.quarter]}"`
-            : written.accidental !== null && !written.courtesy
-              ? `accid="${ACCID[written.accidental]}"`
-              : written.spelled.accidental !== 0
-                ? `accid.ges="${ACCID[written.spelled.accidental]}"`
-                : '',
+        marks?.natural && Math.abs(written.spelled.accidental) === 1
+          ? `accid="${written.spelled.accidental > 0 ? 'ns' : 'nf'}"`
+          : marks?.microtone
+            ? `accid="${MICROTONE_ACCID[marks.microtone]}"`
+            : marks?.quarter
+              ? `accid="${QUARTER_ACCID[this.options.style?.quarterTones ?? 'stein'][written.spelled.accidental][marks.quarter]}"`
+              : written.accidental !== null && !written.courtesy
+                ? `accid="${ACCID[written.accidental]}"`
+                : written.spelled.accidental !== 0
+                  ? `accid.ges="${ACCID[written.spelled.accidental]}"`
+                  : '',
         single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
         marks?.head ? ` ${HEAD_ATTRIBUTE[marks.head]}` : '',
         marks?.cue ? 'cue="true"' : '',

@@ -380,6 +380,7 @@ export interface NoteMarks {
   readonly head?: Notehead
   readonly quarter?: QuarterTone
   readonly microtone?: Microtone
+  readonly natural?: true
   readonly cue?: true
   readonly slash?: SlashKind
   readonly laissezVibrer?: true

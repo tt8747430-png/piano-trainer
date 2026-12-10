@@ -292,6 +292,7 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'lvtie') read = once('laissezVibrer', true)
     else if (word === 'forced') read = once('forced', true)
     else if (word === 'tiein') read = once('tieIn', true)
+    else if (word === 'nat') read = once('natural', true)
     else if (word === 'qtr^') read = once('quarter', 1)
     else if (word === 'qtrv') read = once('quarter', -1)
     else if (word.startsWith(MICROTONE)) {
@@ -349,6 +350,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.head && `${HEAD}${marks.head}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
     marks.microtone && `${MICROTONE}${marks.microtone}`,
+    marks.natural && 'nat',
     marks.cue && 'cue',
     marks.slash && (marks.slash === 'beat' ? 'slash' : 'rslash'),
     marks.laissezVibrer && 'lvtie',

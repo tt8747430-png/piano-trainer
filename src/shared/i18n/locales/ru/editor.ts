@@ -434,6 +434,8 @@ export const editor: LocaleResources['editor'] = {
     natural: 'Бекар',
     doubleSharp: 'Дубль-диез',
     tripleSharp: 'Трижды диез',
+    naturalSharp: 'Бекар-диез',
+    naturalFlat: 'Бекар-бемоль',
     tripleFlat: 'Трижды бемоль',
     doubleFlat: 'Дубль-бемоль',
     'quarter-sharp': 'Четвертитоновый диез',
