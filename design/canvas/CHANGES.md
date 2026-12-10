@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · UNCHASH · UNCOUNTED · Bars gains Not counted after New movement, as MuseScore's Exclude from measure count · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 37111dcee · UNCOUNTED · Bars gains Not counted after New movement, as MuseScore's Exclude from measure count · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · 0dda9265c · ENDTEXT · Credits gains Text after the music after Licence text, as MuseScore's text frame · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1099
