@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [tests][load] The full run's timeouts under load
-- Reached: started
+- Item: [dorico] Every Dorico mode and feature
+- Reached: system text built; next feature from EDITING_BY_OBJECT.md
 
 ## The owner's asks, verbatim (open)
 
@@ -74,8 +74,8 @@ what the owner sees, then housekeeping, then what waits on the owner.
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
       Checked built (2026-12-10): pedal retake (`change`), lock duration (Re-input pitches), caret across staves
-      (⌘⌥↑↓), bar number change, Align dynamics, trill line, Global insert scope. Next: half-pedal changes (Add
-      Change to 1/4…1, a pedal level on the event: saved data, owner), system text ⇧⌥X.
+      (⌘⌥↑↓), bar number change, Align dynamics, trill line, Global insert scope. System text ⇧⌥X built
+      2026-12-11. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
