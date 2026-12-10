@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · SLASHFILL · Bars gains Fill with slashes after Multi-bar rest, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+- 2026-12-10 · 99fa9972d · SLASHFILL · Bars gains Fill with slashes after Multi-bar rest, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 
 - 2026-12-10 · 221d24b43 · LYRICSTXT · Export gains Lyrics (.txt) after MIDI, as Sibelius's Export Lyrics · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1100
