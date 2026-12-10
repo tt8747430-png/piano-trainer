@@ -412,7 +412,7 @@ LASSOI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M7 22a5 
 LASSOB = (f'<button type="button" aria-label="Lasso" data-tip="Lasso · drag a box over the notes" aria-pressed="{{{{lassoOn}}}}" onClick="{{{{toggleLasso}}}}" style="flex: none; position: relative; width: 44px; height: 44px; border: 0; padding: 0; border-radius: 12px; background: {{{{lassoBg}}}}; color: {INK}; display: flex; align-items: center; justify-content: center">{LASSOI}</button>')
 TOOLBAR_L = (f'<div role="toolbar" aria-label="Notation" style="flex: none; height: 56px; box-sizing: border-box; padding: 0 24px; display: flex; align-items: center; gap: 8px; box-shadow: inset 0 -1px 0 {LINE}">'
 
-             + '<span style="flex: 1"></span>' + CLIP + LASSOB + SELB + TSEP + ZOOMG + FULLBTN + TSEP
+             + '<span style="flex: 1"></span>' + CLIP + LASSOB + SELB + TSEP + FULLBTN + TSEP
              + KEYSBTN + TSEP
              + TBTN('Export', f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M12 15V3M7 10l5 5 5-5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path></svg>', 'openExport', 'Export')
              + TBTN('Print', f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>', 'actPrint', 'Print · ⌘P') + '</div>')
@@ -715,12 +715,17 @@ LEFTZONE = (f'<div style="position: relative; flex: none; min-height: 0; display
             + f'<sc-if value="{{{{ntOptOn}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{ntOptClose}}}}" style="position: absolute; inset: 0; z-index: 30"></div><div role="menu" aria-label="{{{{ntOptL}}}}" style="position: absolute; left: 60px; {{{{ntOptTop}}}}; z-index: 31; min-width: 240px; padding: 6px; border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}, 0 12px 32px rgba(60,40,30,.18); display: flex; flex-direction: column"><sc-for list="{{{{ntOptRows}}}}" as="r" hint-placeholder-count="3"><button type="button" role="menuitemradio" aria-checked="{{{{r.on}}}}" onClick="{{{{r.pick}}}}" style="height: 40px; padding: 0 12px 0 8px; border: 0; border-radius: 8px; background: transparent; color: {INK}; display: flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; text-align: left"><span aria-hidden="true" style="width: 16px; flex: none">{{{{r.mark}}}}</span>{{{{r.o}}}}</button></sc-for></div></sc-if></div>')
 _PANEL = (RAIL + f'<sc-if value="{{{{palOn}}}}" hint-placeholder-val="{{{{true}}}}"><aside aria-label="{{{{panelL}}}}" role="tabpanel" data-strip data-win="{{{{winMode}}}}" style="flex: none; width: {{{{pw}}}}px; min-height: 0; display: flex; flex-direction: column; background: {SHEET}; {{{{asidePos}}}}">'
           + _PIF('railSongOn', PANEL_SONG) + _PIF('railViewOn', PANEL_VIEW) + _PIF('railNotOn', PANEL_NOT, 'true') + _PIF('railInstOn', PANEL_INST) + _PIF('railLayOn', PANEL_LAY) + _PIF('railAudOn', PANEL_AUD) + f'</aside><sc-if value="{{{{docked}}}}" hint-placeholder-val="{{{{true}}}}">{VGRIP}</sc-if></sc-if>').replace('<button type="button" aria-label="Fold the panel"', POPBTN + '<button type="button" aria-label="Fold the panel"')
+STATUSBAR = ('<div role="status" aria-label="Status bar" style="flex: none; height: 48px; box-sizing: border-box; padding: 0 16px 0 32px; display: flex; align-items: center; gap: 12px; background: #F3EFEB; box-shadow: inset 0 1px 0 ' + LINE + '">'
+             '<span style="flex: 1; min-width: 0; font-size: 13px; color: ' + SOFT + '; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums">{{noteL}} · {{whereL}}</span>'
+             '<div role="radiogroup" aria-label="View" style="flex: none; display: flex; gap: 2px; padding: 2px; border-radius: 12px; background: #DACFC0"><sc-for list="{{viewSeg}}" as="v" hint-placeholder-count="2"><button type="button" role="radio" aria-checked="{{v.on}}" onClick="{{v.pick}}" style="height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: {{v.bg}}; color: {{v.fg}}; font: inherit; font-size: 13px; font-weight: 600">{{v.l}}</button></sc-for></div>'
+             + TSEP + ZOOMG + '</div>')
+ED4 = ADDKEYS(ED4, "viewSeg: [['page', 'Page view'], ['pano', 'Panorama']].map(([k, l]) => { const on = view === k; return { l, on: on ? 'true' : 'false', bg: on ? '#356890' : 'transparent', fg: on ? '#FFFFFF' : '#332921', pick: () => set({ view: k }) }; }), ")
 elm4 = (TIP_CSS + EBAR('SongsLaptop.dc.html', 'PlayerLaptop.dc.html') + TOOLBAR_L
         + f'<div data-edgrid style="position: relative; flex: 1; min-height: 0; display: flex">' + _PANEL
         + LEFTZONE
         + f'<div style="flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column">'
         + SCOREAREA(DESK('32px') + PANO(1.15, '24px 32px'))
-        + LOWERZONE + '</div>' + NOTZONE + '</div>')
+        + LOWERZONE + '</div>' + NOTZONE + '</div>' + STATUSBAR)
 elm4 = VERPAGE(elm4.replace('<article aria-label="Page 1" ', '<article aria-label="Page 1" onContextMenu="{{openCtx}}" ', 1))
 LAPLAYERS = lambda sfx: (DOCKMENU() + SELCTXMENU() + SECMENU() + RENAMEDLG() + HISTVIEW() + HDRPOPS(False, 294, 470, 576)
                                      + POPOVER('exportOn', 'Export', EXPORTMENU, 'left: 400px; top: 300px', 300) + SEARCHCARD + KEYSCARD + CREDDLG())
