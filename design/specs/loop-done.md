@@ -135,6 +135,12 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [properties] Dorico's Properties panel in the lower zone (research: `ui-flow/APP_FLOW.md` §3.6,
+      `PANELS_AND_BUTTONS.md` `lowerzone/propertiespanel`, the manual's Properties panel pages): an inspector for the
+      selection, a switch per property, groups by the kind of item, the Local · Global scope; the board first on both
+      sizes, then the app over the editor's existing per-item actions.
+      Done: board v1137 and f658829ad; app 07738a1dd, fd58bae1a, 041b4793b.
+
 - [x] [palette] Dorico's palettes copied precisely (owner: groups, panel tabs, layout; the research folder and the
       documentation for every unknown icon, nothing dropped as unknown). Done on the boards: the regroup (v1112), the
       Notations panels one at a time from a vertical strip with Dorico's sections (v1113). Next, in order:

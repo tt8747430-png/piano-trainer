@@ -189,3 +189,20 @@ The page canvas pans itself (no native scroll), so the app-wide focus reveal cou
 the keys: Tab left the second line's Piano staves 148 under the canvas's edge, its ring cut (`shots.mjs`, laptop). The
 canvas now moves its own view to any control that takes the keyboard's focus inside it, the ring's 5 included
 (`RING_REACH`, one value with the app-wide reveal).
+
+### Dorico's Properties panel in the lower zone (2026-12-10)
+
+Read: the manual's Properties panel page whole (groups per notation item, only the groups in common for a mixed
+selection, Search, Show Active · All, Show Local only · Global only · All, Set local properties Locally · Globally, a
+switch per property); `ui-flow/APP_FLOW.md` §3.6 and `PANELS_AND_BUTTONS.md` `lowerzone/*` whole. Not found in the
+manual or the research: the rows of Dorico's Common group, so none is copied.
+
+- **Where:** the laptop's lower zone has Dorico's tabs, Keyboard · Properties (`?lower=properties`); the right-click
+  menu's Properties opens it. On a phone, Properties is a page in the ☰ menu, its groups stacked.
+- **What:** only what the editor reads per note, so every switch tells the truth: Notes and rests (Stem direction,
+  Notehead, Cue size, Force duration), Accidentals (Suppress courtesy accidental), Beams (Beam, Feathered beam), Ties
+  (Laissez vibrer tie). A switch on means the chosen notes carry the property; off clears it; on picks the first
+  choice. An on/off property is its switch alone. Search and Show All · Active filter the rows.
+- **Left out:** the Local · Global scope (the app has no per-layout overrides, so it would change nothing: no setting
+  that shows no difference); Common and Cross staff (no reader of their state yet; they stay in the right-click menu).
+- **Kit:** the kit's `Switch` and `Segmented`, so the board's small switch gives way to the kit's.

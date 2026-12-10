@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [properties] Dorico's Properties panel in the lower zone
-- Reached: v1137 the board has Properties on both sizes (the laptop's lower zone Keyboard · Properties, the phone's sheet from ☰ and the right-click menu); next the app port, then the spec
+- Item: (owner's queue waits on the owner) the score editor walked on both sizes for the next gap
+- Reached: [properties] done (board v1137, app 07738a1dd to 041b4793b); next look for the next gap against Dorico
 
 ## The owner's asks, verbatim (open)
 
@@ -41,10 +41,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-- [ ] [properties] Dorico's Properties panel in the lower zone (research: `ui-flow/APP_FLOW.md` §3.6,
-      `PANELS_AND_BUTTONS.md` `lowerzone/propertiespanel`, the manual's Properties panel pages): an inspector for the
-      selection, a switch per property, groups by the kind of item, the Local · Global scope; the board first on both
-      sizes, then the app over the editor's existing per-item actions.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
