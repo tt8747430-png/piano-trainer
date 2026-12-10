@@ -76,6 +76,7 @@ export const editor = {
     noArticulations: 'Select notes with articulations first.',
     noEquivalent: 'Select a chord symbol whose notes have another name.',
     noEmptyBar: 'Choose bars with no notes on this staff.',
+    noSecondVoice: 'Choose bars with a voice 2 on a piano staff.',
     noChordSymbols: 'Choose bars with chord symbols, on a staff.',
     noEmptyEnd: 'The song ends on a bar with music.',
     noText: 'Choose a note with text.',
@@ -618,7 +619,7 @@ export const editor = {
     nonuplet: 'Nonuplet',
   },
   rest: 'Rest',
-  voice: { two: 'Voice 2', second: 'voice 2' },
+  voice: { two: 'Voice 2', second: 'voice 2', exchange: 'Exchange voices' },
   mode: {
     replace: 'Replace',
     insert: 'Insert',

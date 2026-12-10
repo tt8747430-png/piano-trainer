@@ -17,6 +17,7 @@ import {
   flippable,
   canRegroup,
   canExplode,
+  canExchangeVoices,
   canImplode,
   canScale,
   flaggedAs,
@@ -318,6 +319,7 @@ function ModeKeys() {
         </PaletteKey>
       ))}
       {use(ToolbarHere) ? null : <VoiceTwoKey />}
+      <ExchangeVoicesKey />
     </>
   )
 }
@@ -340,6 +342,35 @@ export function VoiceTwoKey() {
         <rect x="13.4" y="1.5" width="1.4" height="7" />
         <Head cx={14} cy={15.5} soft />
         <rect x="10.1" y="15.5" width="1.4" height="7" opacity="0.45" />
+      </svg>
+    </PaletteKey>
+  )
+}
+
+function ExchangeVoicesKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const exchangeable = useEditorState(canExchangeVoices)
+  return (
+    <PaletteKey
+      label={t('voice.exchange')}
+      disabled={!exchangeable}
+      reason={t('reason.noSecondVoice')}
+      onClick={() => actions.dispatch({ type: 'exchangeVoices' })}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6">
+        <path
+          fill="currentColor"
+          d="M5.6 9.9c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9ZM12.4 18.9c-.5-1.1.6-2.4 2.3-3s3.3-.2 3.8.9-.6 2.4-2.3 3-3.3.2-3.8-.9Z"
+        />
+        <path
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          d="M11.7 9.3V2.5M12.6 18.4v-6M3 14.5h4.5l-1.6-1.6M21 7.5h-4.5l1.6 1.6"
+        />
       </svg>
     </PaletteKey>
   )

@@ -9,6 +9,8 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Exchange voices (the loop, 2026-12-10, MuseScore's Exchange voice 1-2, Dorico's Swap Voice Contents):** Notes'
+  key after Voice 2 swaps the chosen bars' two voices on the piano staff.
 - **Realize chord symbols (the loop, 2026-12-10, MuseScore's Tools):** Bars' key after Fill with slashes writes the
   chosen bars' chord symbols as close chords on the staff at the caret, each held to the next symbol.
 - **Boxed text (the loop, 2026-12-10, Sibelius's Boxed text, MuseScore's frame):** a toggle after Text that frames

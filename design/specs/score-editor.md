@@ -1232,6 +1232,13 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Exchange voices (built 2026-12-10)
+
+MuseScore's Exchange voice 1-2 and Dorico's Swap Voice Contents: Notes' key after Voice 2 turns the chosen bars'
+voice 1 on the piano staff at the caret into voice 2 and voice 2 into voice 1, so the held note under a moving tune
+can lead; stems and rests follow the voices. Greyed, "Choose bars with a voice 2 on a piano staff.", while those bars
+hold no second voice. `voices.ts` (`exchangeVoices`, `canExchangeVoices`), action `exchangeVoices`, `NoteKeys`.
+
 #### Realize chord symbols (built 2026-12-10)
 
 MuseScore's Tools › Realize chord symbols: Bars' key after Fill with slashes writes each chord symbol of the chosen
