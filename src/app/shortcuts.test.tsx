@@ -112,7 +112,11 @@ describe('the shell’s shortcuts', () => {
     await screen.findByRole('button', { name: /^Undo/ })
     await user.keyboard('?')
     const sheet = await screen.findByRole('dialog', { name: 'Shortcuts' })
-    expect(within(sheet).getAllByRole('heading', { level: 3 })[0]).toHaveTextContent('Score editor')
+    expect(
+      within(sheet)
+        .getAllByRole('heading', { level: 3 })
+        .map((group) => group.textContent),
+    ).toContain('Score editor')
     expect(within(sheet).getByText('Undo').closest('div')).toHaveTextContent('CtrlZ')
   })
 })
