@@ -285,8 +285,8 @@ describe('the spellings of other apps', () => {
     ['sus4(add13)', null],
     ['m7add4', null],
     ['maj7add6', null],
-    ['add13', null],
-    ['madd13', null],
+    ['add13', 'Cadd13'],
+    ['madd13', 'Cm(add13)'],
     ['m13+11', null],
   ])
 

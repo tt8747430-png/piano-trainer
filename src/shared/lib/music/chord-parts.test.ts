@@ -146,10 +146,10 @@ describe('partsOf', () => {
 })
 
 describe('CHORD_PARTS', () => {
-  it('makes 183 chords, each once', () => {
+  it('makes 187 chords, each once', () => {
     const suffixes = CHORD_PARTS.map((each) => buildChord(note('C'), each).suffix)
     expect(new Set(suffixes).size).toBe(suffixes.length)
-    expect(suffixes).toHaveLength(183)
+    expect(suffixes).toHaveLength(187)
   })
 
   it('holds only parts that fit', () => {
@@ -197,7 +197,7 @@ describe('what a triad and size offer', () => {
 
   it('takes a major 7th over a diminished triad as a 7th chord: °(maj7)', () => {
     expect(seventhsOf('dim', 7)).toEqual(['minor', 'diminished', 'major'])
-    expect(seventhsOf('dim', 9)).toEqual(['minor'])
+    expect(seventhsOf('dim', 9)).toEqual(['minor', 'diminished'])
   })
 })
 
@@ -212,7 +212,9 @@ describe('fitParts', () => {
       fitParts(parts({ size: 7, added: ['add6'], seventh: 'major', alterations: ['b9', 's11'] })),
     ).toEqual(parts({ size: 7, seventh: 'major', alterations: ['s11'] }))
     expect(fitParts(parts({ seventh: 'major', alterations: ['b9'] }))).toEqual(TRIAD)
-    expect(fitParts(parts({ triad: 'dim', size: 9, seventh: 'diminished' })).seventh).toBe('minor')
+    expect(fitParts(parts({ triad: 'dim', size: 9, seventh: 'diminished' })).seventh).toBe(
+      'diminished',
+    )
     expect(fitParts(parts({ triad: 'dim', added: ['add6'] })).added).toEqual([])
     expect(fitParts(parts({ size: 9, added: ['add13'] })).added).toEqual([])
   })
@@ -232,7 +234,7 @@ describe('what a chord may add', () => {
   it('offers a triad the tones dictionaries name, and a 7th chord the ones its stack skipped', () => {
     expect(addedOf(parts({}))).toEqual(['add2', 'add4', 'add6', 'add9', 'add11', 'addS11'])
     expect(addedOf(parts({ triad: 'min' }))).toEqual(['add2', 'add4', 'add6', 'add9', 'add11'])
-    expect(addedOf(parts({ triad: 'sus4' }))).toEqual(['add6', 'add9'])
+    expect(addedOf(parts({ triad: 'sus4' }))).toEqual(['add2', 'add6', 'add9'])
     expect(addedOf(parts({ triad: 'sus2' }))).toEqual(['add6'])
     expect(addedOf(parts({ triad: 'aug' }))).toEqual(['add9'])
     expect(addedOf(parts({ triad: 'dim' }))).toEqual([])

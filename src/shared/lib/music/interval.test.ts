@@ -50,8 +50,9 @@ describe('degreeLabel', () => {
     expect(degreeLabel(steps, semitones)).toBe(label)
   })
 
-  it('refuses a letter three semitones off its interval', () => {
-    expect(() => degreeLabel(2, 7)).toThrow(RangeError)
+  it('writes a letter three semitones off its interval with a triple sharp, and refuses four', () => {
+    expect(degreeLabel(2, 7)).toBe('#𝄪3')
+    expect(() => degreeLabel(2, 8)).toThrow(RangeError)
   })
 
   it('labels the named intervals by the same rule', () => {
