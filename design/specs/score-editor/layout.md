@@ -286,3 +286,10 @@ once unjustified to read each bar's natural width (`balance.ts`); if the last sy
 systems that can be re-broken evenly (smallest equal width that still gives the same number of systems) are re-broken
 so the last reaches 0.8 of the width, else 0.7, else 0.6, and the page is drawn again with those breaks. Fixed bars per
 system (Layout) is left as set.
+
+### Pages justified from 60% full, as Dorico's (built 2026-12-10)
+
+`ENGINE_ALGORITHMS.md` §3.4: a page's systems are spread down to its foot only when the page is already at least 60%
+full. Verovio's `justifyVertically` stretches every page, the last short one too, so the page is drawn as it is, each
+page's fill read from its lowest line (`pageFills`), and only when one qualifies drawn again justified, each page
+taken from the draw its fill calls for.

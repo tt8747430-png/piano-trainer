@@ -10,9 +10,9 @@ import {
   type HeadCredits,
 } from '@/shared/lib/notation'
 import type { ScoreLayout } from '../layout'
-import { balancedStarts } from './balance'
+import { balancedStarts, justifiable, pageFills } from './balance'
 import { engrave } from './engine'
-import type { PageSetup } from './toolkit'
+import type { EngraveOptions, PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
 import { glyphBox } from './svg-glyphs'
 import { drawSmuflDirs } from './svg-smufl-dirs'
@@ -200,13 +200,25 @@ const PER_MM = 100
 async function engraveBalanced(score: Score, options: PageDrawing): Promise<string[]> {
   const mei = pageMei(score, options)
   const { page } = options
-  if (page.systemBars) return engrave(mei, { scale: 1, page })
+  if (page.systemBars) return engraveFilled(mei, { scale: 1, page })
   const natural = await engrave(mei, { scale: 1, page, natural: true })
   const available = (page.width - page.margins.left - page.margins.right) * PER_MM
   const starts = balancedStarts(natural, available)
   return starts
-    ? engrave(pageMei(score, options, starts), { scale: 1, page, lines: true })
-    : engrave(mei, { scale: 1, page })
+    ? engraveFilled(pageMei(score, options, starts), { scale: 1, page, lines: true })
+    : engraveFilled(mei, { scale: 1, page })
+}
+
+async function engraveFilled(mei: string, options: EngraveOptions): Promise<string[]> {
+  const pages = await engrave(mei, options)
+  const { page } = options
+  if (!page) return pages
+  const fills = pageFills(pages, (page.height - page.margins.top - page.margins.bottom) * PER_MM)
+  if (!fills.some(justifiable)) return pages
+  const tall = await engrave(mei, { ...options, tall: true })
+  return tall.length === pages.length
+    ? pages.map((each, at) => (justifiable(fills[at] ?? 0) ? (tall[at] ?? each) : each))
+    : pages
 }
 
 export async function drawPage(

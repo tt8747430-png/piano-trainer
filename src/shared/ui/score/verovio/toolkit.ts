@@ -91,6 +91,7 @@ export interface EngraveOptions {
   readonly numbered?: boolean | undefined
   readonly natural?: boolean | undefined
   readonly lines?: boolean | undefined
+  readonly tall?: boolean | undefined
 }
 
 const SCALE_PER_ONE = 1000 / 18
@@ -155,6 +156,7 @@ export async function engraveMei(mei: string, options: EngraveOptions): Promise<
       ? {
           ...pageOptions(options.page),
           noJustification: options.natural === true,
+          justifyVertically: options.tall === true,
           ...(options.lines ? { breaks: 'line' } : {}),
         }
       : verovioOptions(options),
