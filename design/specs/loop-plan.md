@@ -112,7 +112,10 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Excuses in the spec built: 22ma and 22mb, Loco (15ma and 15mb were built); `accidentals.json` and
       `line-styles.json` taken; Low-CPU playback.
 - [x] Organ (a second braced staff, the board's two-staff instrument).
-- [ ] The 128th note (the tick grid doubled, every saved song kept).
+- [ ] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
+      5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
+      in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
+      finer grid would hide every learner's songs unless the stores learn to carry a save forward.
 - [x] `accidentals.json`: Triple flat and Triple sharp (the 12-ET set complete).
 - [x] `line-styles.json`: the hooked lines as Bracket, Dashed bracket, Dotted bracket after Slur (Verovio's bracketSpan).
 - [x] `line-styles.json`'s plain lines, arrows and wavy lines, drawn by the app over Verovio's page (draw.ts), as
