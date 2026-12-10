@@ -67,11 +67,13 @@ export function TimeSignatureTiles({
   onChange,
   barred = () => false,
   customize,
+  after,
 }: {
   value: TimeSignatureValue
   onChange: (value: TimeSignatureValue) => void
   barred?: (meter: Meter) => boolean
   customize: ReactNode
+  after?: ReactNode
 }) {
   const { t } = useTranslation('music')
   const name = useTileName()
@@ -88,7 +90,14 @@ export function TimeSignatureTiles({
   return (
     <div className="flex flex-col gap-2">
       <TileGrid label={t('timeField.label')}>{cells}</TileGrid>
-      {customize}
+      {after ? (
+        <div className="grid grid-cols-[auto_1fr] items-center gap-2">
+          {after}
+          {customize}
+        </div>
+      ) : (
+        customize
+      )}
     </div>
   )
 }

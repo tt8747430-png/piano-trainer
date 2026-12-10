@@ -177,23 +177,9 @@ function Tools({ category }: { category: PaletteCategory }) {
     case 'clef':
       return <ClefKeys />
     case 'key':
-      return (
-        <div className="flex flex-col gap-2">
-          <KeyPicker />
-          <KeyGrid>
-            <FieldKey field="key" />
-          </KeyGrid>
-        </div>
-      )
+      return <KeyPicker after={<FieldKey field="key" />} />
     case 'time':
-      return (
-        <div className="flex flex-col gap-2">
-          <TimePicker />
-          <KeyGrid>
-            <FieldKey field="time" />
-          </KeyGrid>
-        </div>
-      )
+      return <TimePicker after={<FieldKey field="time" />} />
     case 'repeats':
       return <RepeatKeys />
     case 'text':
@@ -241,7 +227,9 @@ function Sections() {
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
   const section = box.querySelector<HTMLElement>(`[data-category="${category}"]`)
-  return section ? section.offsetTop - box.offsetTop : null
+  return section
+    ? section.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
+    : null
 }
 
 function useSectionInSight(
@@ -251,16 +239,22 @@ function useSectionInSight(
 ) {
   const motionOf = useScrollMotion()
   const spied = useRef<PaletteCategory | null>(null)
+  const jumping = useRef(false)
   const categories = PALETTE_CATEGORIES
   useEffect(() => {
     const element = box.current
     if (!element || spied.current === category) return
     const top = sectionTop(element, category)
-    if (top !== null) element.scrollTo?.({ top, behavior: motionOf })
+    if (top === null || Math.abs(element.scrollTop - top) < 1) return
+    jumping.current = true
+    element.scrollTo?.({ top, behavior: motionOf })
   }, [box, category, motionOf])
+  const onScrollEnd = () => {
+    jumping.current = false
+  }
   const onScroll = () => {
     const element = box.current
-    if (!element) return
+    if (!element || jumping.current) return
     const atTop = categories.findLast((each) => {
       const top = sectionTop(element, each)
       return top !== null && top <= element.scrollTop + 8
@@ -270,7 +264,7 @@ function useSectionInSight(
       choose(atTop)
     }
   }
-  return onScroll
+  return { onScroll, onScrollEnd }
 }
 
 const CATEGORY_SIGN: Record<
@@ -431,7 +425,7 @@ export function PaletteSheet({
   const { takes } = useScoreEditorContext()
   const [category, choose] = useCategory()
   const box = useRef<HTMLDivElement>(null)
-  const onScroll = useSectionInSight(box, category, choose)
+  const { onScroll, onScrollEnd } = useSectionInSight(box, category, choose)
   const open = docked || !folded
   const openLabel = t(open ? 'palette.close' : 'palette.open')
   const recent = open && category === 'recent'
@@ -462,6 +456,7 @@ export function PaletteSheet({
               key="sections"
               ref={box}
               onScroll={onScroll}
+              onScrollEnd={onScrollEnd}
               initial={docked ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: FADE, ease: EASE }}
@@ -507,14 +502,34 @@ export function PaletteSheet({
   )
 }
 
+function listOf(section: HTMLElement): HTMLElement | null {
+  for (let at = section.parentElement; at; at = at.parentElement) {
+    const flow = getComputedStyle(at).overflowY
+    if (flow === 'auto' || flow === 'scroll') return at
+  }
+  return null
+}
+
 function useDockedCategory(strip: RefObject<HTMLElement | null>) {
   const [category, choose] = useCategory()
   const motionOf = useScrollMotion()
+  const jumping = useRef(false)
   const categories = PALETTE_CATEGORIES
   useEffect(() => {
     const element = strip.current
     if (!element) return
-    const spy = () => {
+    const landed = (event: Event) => {
+      const section = document.querySelector<HTMLElement>('[data-category]')
+      if (section && event.target === listOf(section)) jumping.current = false
+    }
+    const spy = (event: Event) => {
+      if (jumping.current) return
+      const scroller = event.target
+      const atEnd =
+        scroller instanceof HTMLElement &&
+        scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1
+      const shown = document.querySelector(`[data-category="${category}"]`)?.getBoundingClientRect()
+      if (atEnd && shown && shown.top < window.innerHeight) return
       const below = element.getBoundingClientRect().bottom + 8
       const sections = [...document.querySelectorAll<HTMLElement>('[data-category]')]
       const atTop = sections.findLast((section) => section.getBoundingClientRect().top <= below)
@@ -523,13 +538,25 @@ function useDockedCategory(strip: RefObject<HTMLElement | null>) {
         choose(found)
     }
     document.addEventListener('scroll', spy, { capture: true, passive: true })
-    return () => document.removeEventListener('scroll', spy, { capture: true })
+    document.addEventListener('scrollend', landed, { capture: true })
+    return () => {
+      document.removeEventListener('scroll', spy, { capture: true })
+      document.removeEventListener('scrollend', landed, { capture: true })
+    }
   }, [strip, category, categories, choose])
   const jump = (next: PaletteCategory) => {
     choose(next)
-    document
-      .querySelector<HTMLElement>(`[data-category="${next}"]`)
-      ?.scrollIntoView({ block: 'start', behavior: motionOf })
+    const section = document.querySelector<HTMLElement>(`[data-category="${next}"]`)
+    const list = section ? listOf(section) : null
+    if (!section || !list) return
+    const top =
+      section.getBoundingClientRect().top -
+      list.getBoundingClientRect().top +
+      list.scrollTop -
+      (Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0)
+    if (Math.abs(list.scrollTop - top) < 1) return
+    jumping.current = true
+    list.scrollTo({ top, behavior: motionOf })
   }
   return [category, jump] as const
 }
