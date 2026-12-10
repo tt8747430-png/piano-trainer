@@ -3,11 +3,13 @@ import type { StaffNote } from '@/entities/progress'
 
 const lineY = (step: number) => 48 - (step - 2) * 4
 const ACCIDENTAL_SIGNS: Readonly<Record<StaffNote['accidental'], string>> = {
+  [-3]: '♭𝄫',
   [-2]: '𝄫',
   [-1]: '♭',
   0: '',
   1: '♯',
   2: '𝄪',
+  3: '♯𝄪',
 }
 
 function StaffLines({ width, end }: { width: number; end: boolean }) {

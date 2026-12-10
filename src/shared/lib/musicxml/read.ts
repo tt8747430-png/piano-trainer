@@ -977,7 +977,7 @@ function readNote(
   const written = numberAt(pitch, 'alter') ?? 0
   const quarterTone = Math.round(written * 2) % 2 === 0 ? 0 : Math.sign(written)
   const alter = quarterTone === 0 ? Math.round(written) : Math.trunc(written)
-  const clamped = Math.max(-2, Math.min(2, alter))
+  const clamped = Math.max(-3, Math.min(3, alter))
   const accidental = isAccidental(clamped) ? clamped : 0
   const midi = (octave + 1) * 12 + (STEPS[step] ?? 0) + alter
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}

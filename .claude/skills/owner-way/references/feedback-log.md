@@ -226,6 +226,9 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **Triple flat and Triple sharp (2026-12-10, owner: "such exuses are not correct"):** Pitch's accidentals reach
+  three after Double sharp, as Dorico's and MuseScore's.
+
 - **22ma, 22mb and Loco (2026-12-10, owner: "such exuses are not correct"):** Pitch's octave lines reach three
   octaves after 15mb; loco is a technique word after ord.
 

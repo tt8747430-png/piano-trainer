@@ -206,18 +206,22 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
 }
 
 const ACCID: Readonly<Record<Accidental, string>> = {
+  [-3]: 'tf',
   [-2]: 'ff',
   [-1]: 'f',
   0: 'n',
   1: 's',
   2: 'x',
+  3: 'ts',
 }
 const QUARTER_ACCID: Readonly<Record<Accidental, Readonly<Record<QuarterTone, string>>>> = {
+  [-3]: { 1: 'tf', [-1]: 'tf' },
   [-2]: { 1: 'ffu', [-1]: 'ffd' },
   [-1]: { 1: 'fu', [-1]: '3qf' },
   0: { 1: '1qs', [-1]: '1qf' },
   1: { 1: '3qs', [-1]: 'sd' },
   2: { 1: 'xu', [-1]: 'xd' },
+  3: { 1: 'ts', [-1]: 'ts' },
 }
 const ARTIC: Readonly<Partial<Record<Articulation, string>>> = {
   staccato: 'stacc',

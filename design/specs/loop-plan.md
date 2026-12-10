@@ -111,4 +111,8 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - [x] Pan per part in Audio › Volume ported (StereoPanner, `sound.pans`, a slider per staff).
 - [ ] Excuses in the spec built: 15ma and 15mb at the octave lines, 22ma and 22mb, Loco; Organ (a second braced
       staff); `accidentals.json` and `line-styles.json` taken; the 128th note; Low-CPU playback.
+- [x] `accidentals.json`: Triple flat and Triple sharp (the 12-ET set complete).
+- [ ] `line-styles.json`: Dorico's lines (solid, dashed, arrows, hooks, wavy, wedges, brackets) as a Lines section,
+      as Dorico's Lines panel and MuseScore's Lines palette.
+- [ ] `accidentals.json`'s other systems: Gould's quarter-tone arrows, 17-ET, 53-ET Turkish (Dorico's).
 - [ ] Remaining research candidates: shape notes, Live Tempo, parts.

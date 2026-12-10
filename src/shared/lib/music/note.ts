@@ -3,7 +3,7 @@ import { midi, pitchClass, type Midi, type PitchClass } from './pitch'
 export const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const
 export type Letter = (typeof LETTERS)[number]
 
-const ACCIDENTALS = [-2, -1, 0, 1, 2] as const
+const ACCIDENTALS = [-3, -2, -1, 0, 1, 2, 3] as const
 export type Accidental = (typeof ACCIDENTALS)[number]
 export const isAccidental = (semitones: number): semitones is Accidental =>
   ACCIDENTALS.some((accidental) => accidental === semitones)
@@ -24,11 +24,13 @@ const NATURAL_PITCHES: Readonly<Record<Letter, number>> = {
 }
 
 const ACCIDENTAL_SIGNS: Readonly<Record<Accidental, string>> = {
+  [-3]: '♭𝄫',
   [-2]: '𝄫',
   [-1]: '♭',
   0: '',
   1: '#',
   2: '𝄪',
+  3: '#𝄪',
 }
 
 const ACCIDENTALS_WRITTEN = new Map<string, Accidental>([
@@ -43,6 +45,13 @@ const ACCIDENTALS_WRITTEN = new Map<string, Accidental>([
   ['##', 2],
   ['♯♯', 2],
   ['𝄪', 2],
+  ['bbb', -3],
+  ['♭♭♭', -3],
+  ['♭𝄫', -3],
+  ['###', 3],
+  ['♯♯♯', 3],
+  ['#𝄪', 3],
+  ['♯𝄪', 3],
 ])
 
 export const note = (letter: Letter, accidental: Accidental = 0): SpelledNote => ({

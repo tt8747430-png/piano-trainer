@@ -1014,11 +1014,13 @@ const QUARTER_XML: Readonly<Record<number, Readonly<Record<QuarterTone, string>>
 }
 
 const ACCIDENTALS: Readonly<Record<number, string>> = {
+  [-3]: 'triple-flat',
   [-2]: 'flat-flat',
   [-1]: 'flat',
   0: 'natural',
   1: 'sharp',
   2: 'double-sharp',
+  3: 'triple-sharp',
 }
 
 const accidentalXml = (accidental: number, courtesy?: true) =>

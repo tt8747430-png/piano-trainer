@@ -401,6 +401,8 @@ export const editor = {
     flat: 'Flat',
     natural: 'Natural',
     doubleSharp: 'Double sharp',
+    tripleSharp: 'Triple sharp',
+    tripleFlat: 'Triple flat',
     doubleFlat: 'Double flat',
     'quarter-sharp': 'Quarter sharp',
     'three-quarter-sharp': 'Three-quarter sharp',

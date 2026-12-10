@@ -34,16 +34,26 @@ const circleTonics = (minor: boolean): SpelledNote[] =>
 export const MAJOR_TONICS: readonly SpelledNote[] = circleTonics(false)
 export const MINOR_TONICS: readonly SpelledNote[] = circleTonics(true)
 
-const EN_SIGNS = { [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪' } as const
+const EN_SIGNS = { [-3]: '♭𝄫', [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪', 3: '♯𝄪' } as const
 const RU_LETTERS = { C: 'до', D: 'ре', E: 'ми', F: 'фа', G: 'соль', A: 'ля', B: 'си' } as const
 const RU_SIGNS = {
+  [-3]: '-трижды-бемоль',
   [-2]: '-дубль-бемоль',
   [-1]: '-бемоль',
   0: '',
   1: '-диез',
   2: '-дубль-диез',
+  3: '-трижды-диез',
 } as const
-const ID_SIGNS = { [-2]: '-double-flat', [-1]: '-flat', 0: '', 1: '-sharp', 2: '-double-sharp' }
+const ID_SIGNS = {
+  [-3]: '-triple-flat',
+  [-2]: '-double-flat',
+  [-1]: '-flat',
+  0: '',
+  1: '-sharp',
+  2: '-double-sharp',
+  3: '-triple-sharp',
+}
 
 export const enNote = (spelled: SpelledNote): string =>
   spelled.letter + EN_SIGNS[spelled.accidental]

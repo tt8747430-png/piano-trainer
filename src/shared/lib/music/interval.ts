@@ -75,7 +75,9 @@ export type IntervalName = keyof typeof INTERVALS
 function spelledOn(letter: Letter, pc: PitchClass): SpelledNote {
   const offset = pitchClass(pc - naturalPitch(letter))
   const accidental = offset > 5 ? offset - 12 : offset
-  return isAccidental(accidental) ? { letter, accidental } : plainSpelling(pc, accidental > 0)
+  return Math.abs(accidental) <= 2 && isAccidental(accidental)
+    ? { letter, accidental }
+    : plainSpelling(pc, accidental > 0)
 }
 
 export const spellAbove = (from: SpelledNote, interval: Interval): SpelledNote =>

@@ -210,6 +210,6 @@ const isStaffChord = (value: unknown): value is readonly StaffNote[] =>
       Number.isInteger(step) &&
       typeof accidental === 'number' &&
       Number.isInteger(accidental) &&
-      Math.abs(accidental) <= 2
+      Math.abs(accidental) <= 3
     )
   })

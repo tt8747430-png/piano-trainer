@@ -128,7 +128,7 @@ function Natural() {
 }
 
 const WRITTEN_ACCIDENTALS = [0, 1, -1] as const satisfies readonly Accidental[]
-const DOUBLE_ACCIDENTALS = [-2, 2] as const satisfies readonly Accidental[]
+const DOUBLE_ACCIDENTALS = [-2, 2, -3, 3] as const satisfies readonly Accidental[]
 
 export function AccidentalKeys({
   accidentals = WRITTEN_ACCIDENTALS,
@@ -150,6 +150,8 @@ export function AccidentalKeys({
     0: { label: t('accidentals.natural'), picture: <Natural />, tool: 'natural' },
     [-1]: { label: t('accidentals.flat'), picture: <Flat />, tool: 'flat' },
     [-2]: { label: t('accidentals.doubleFlat'), picture: <DoubleFlat />, tool: undefined },
+    [-3]: { label: t('accidentals.tripleFlat'), picture: <TripleFlat />, tool: undefined },
+    3: { label: t('accidentals.tripleSharp'), picture: <TripleSharp />, tool: undefined },
   } as const
   return accidentals.map((accidental, i) => {
     const { label, picture, tool } = keys[accidental]
@@ -581,6 +583,30 @@ function DoubleFlat() {
       <path d="M4.5 21.5c3.6-2.6 7.2-5.4 6.6-8.6-.5-2.4-3.2-2.5-6.6.6v1.9c2.4-2.2 4.2-2.4 4.5-.9.3 1.8-1.8 4-4.5 6z" />
       <rect x="12" y="2" width="1.5" height="20" />
       <path d="M13.5 21.5c3.6-2.6 7.2-5.4 6.6-8.6-.5-2.4-3.2-2.5-6.6.6v1.9c2.4-2.2 4.2-2.4 4.5-.9.3 1.8-1.8 4-4.5 6z" />
+    </svg>
+  )
+}
+
+function TripleSharp() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
+      <rect x="3.6" y="5" width="1" height="13" />
+      <rect x="7.6" y="4.3" width="1" height="13" />
+      <path d="M1.5 9.4 10.5 7.4v2L1.5 11.4zM1.5 13.6l9-2v2l-9 2z" />
+      <path d="M13 7.5h3l2 2 2-2h3v3l-2 2 2 2v3h-3l-2-2-2 2h-3v-3l2-2-2-2z" />
+    </svg>
+  )
+}
+
+function TripleFlat() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
+      {[1.5, 8.5, 15.5].map((x) => (
+        <g key={x} transform={`translate(${x} 0)`}>
+          <rect y="3" width="1.2" height="18" />
+          <path d="M1.2 20.6c2.8-2.2 5.6-4.6 5.1-7.3-.4-2-2.5-2.1-5.1.5v1.6c1.9-1.8 3.3-2 3.5-.8.3 1.5-1.4 3.4-3.5 5.1z" />
+        </g>
+      ))}
     </svg>
   )
 }

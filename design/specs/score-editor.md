@@ -1134,6 +1134,15 @@ Dynamic, Text, Rehearsal mark · Add bar after, Add bar at end, System break · 
 carries its keys; a choice that cannot act greys (Copy with nothing at the caret, Paste with its reason). A touch keeps
 its hold-to-choose; while recording there is no menu.
 
+#### Triple flat and Triple sharp (built 2026-12-10)
+
+Pitch holds Triple flat and Triple sharp after Double sharp (owner, 2026-12-09: "such exuses are not correct"; Dorico's
+`accidentals.json`, its 12-ET western set), as Dorico's and MuseScore's accidentals: the chosen notes take three flats
+or three sharps on their letter and sound three semitones off it. The kernel's accidental runs −3 to 3, spelled
+♭𝄫 and ♯𝄪 (the caret's line says D♯𝄪4), MEI's `tf` and `ts`, MusicXML's `triple-flat` and `triple-sharp` with an
+alter of ±3 both ways; interval spelling still stops at doubles, so no scale or chord is spelled with a triple. A saved
+run's staff note keeps ±3. Board: Pitch on Editor, EditorDraft, EditorLaptop, EditorDraftLaptop.
+
 #### 22ma, 22mb and Loco (built 2026-12-10)
 
 Pitch's octave lines run 8va, 8vb, 15ma, 15mb, then Ventiduesima alta (22ma) and Ventiduesima bassa (22mb) (owner,
@@ -1663,7 +1672,9 @@ instrument offers the board's instruments in score order, Flute, Clarinet (at co
 (treble 8vb), Violin, Viola (alto clef), Cello (bass clef), then Staff, each its Dorico clef and its name in en and ru;
 an instrument wears the music glyph, a voice the microphone. A staff is known by its English name, so Viola and Alto,
 both Альт in Russian, stay apart. Organ, the board's two-staff instrument, is next: it needs a second braced staff.
-Not yet taken: `accidentals.json`, `line-styles.json`.
+`accidentals.json` (2026-12-10): its 12-tone western set adds Triple flat and Triple sharp after Double sharp, its
+Stein quarter tones were built; its Gould arrows, 17-ET and 53-ET Turkish signs are queued in `loop-plan.md`. Not yet
+taken: `line-styles.json`.
 
 ### 3. Rejected
 

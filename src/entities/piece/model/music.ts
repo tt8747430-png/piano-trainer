@@ -154,11 +154,13 @@ export function keyText(key: Key): KeyText {
 }
 
 const ASCII_ACCIDENTALS: Readonly<Record<Accidental, string>> = {
+  [-3]: 'bbb',
   [-2]: 'bb',
   [-1]: 'b',
   0: '',
   1: '#',
   2: '##',
+  3: '###',
 }
 
 export const pitchText = (n: { readonly midi: Midi; readonly spelled: SpelledNote }): string =>

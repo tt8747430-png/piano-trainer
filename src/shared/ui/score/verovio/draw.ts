@@ -34,7 +34,7 @@ export interface DrawOptions {
 const SHRINK = 0.97
 const SHRINK_TRIES = 5
 
-const SIGN = { [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪' } as const
+const SIGN = { [-3]: '♭𝄫', [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪', 3: '♯𝄪' } as const
 
 export async function drawScore(
   score: Score,
