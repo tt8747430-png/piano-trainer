@@ -332,5 +332,8 @@ lays the laptop editor as the board and Dorico's Write mode do (`PALETTES.md` §
   three); the strips on the `zone` tone (#F3EFEB by day, Dorico's 1.12 step); the right-click Transformations (step,
   invert, retrograde, rotate, explode, implode), Rhythm's meet-the-next-note and slashes, Voices' swap staves. Walked
   with Tab: no ring cut.
-- The rail's Notes place still holds Accompaniment and the note sections until every one of them (pitch transforms,
-  text fields, flags, meet next) has a home in a zone or a menu; then it holds Accompaniment alone, as the board.
+- The rail's place holds Accompaniment alone (labelled Accomp., its tip the full word, as the board); every note tool
+  has a home: the Notes toolbox and panel, the Notations panels (octave lines under Clef, the further accidentals
+  under Key signature), Popovers (figured bass, rehearsal mark) and the right-click submenus (Chord symbols, Text,
+  Position, cue size, l.v., force duration, feathered beams). Recent goes on a laptop, as Dorico has none. The phone
+  keeps its one palette sheet.

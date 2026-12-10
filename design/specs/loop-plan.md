@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: the app's laptop zones as the board (2d5de9ef2 to 1ff1b82e2: both zones, right-click submenus and Transformations, Panels · Popovers, free tiles a set number to a row, Bravura strip tabs, link blue, zone tone); next the rail's place to Accompaniment alone once Text, flags, pitch extras and mark moves have a zone or menu home
+- Reached: the app's laptop editor as the board (2d5de9ef2 to 638c054ea): both zones, the rail holding Accompaniment alone, every note tool in a zone or menu; next the phone against the board, then the [text] model when the owner answers
 
 ## The owner's asks, verbatim (open)
 
