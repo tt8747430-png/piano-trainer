@@ -45,7 +45,7 @@ ED4 = js(r'''
     const REC = (st.recent ?? ['stacc', 'acc', 'slur', 'mf', 'p', 'chord', 'ped', '8va']).filter((id) => ALLT[id]).slice(0, 8).map((id) => ALLT[id]);
     const PALR = [['Recent', REC], ...PAL.map(([c, ts]) => [c, ts.filter((t) => !TBIDS.includes(t[0]))])];
     // each section titled by Flat's name, as the app (Flat's laptop panel, flat-score-editor 099, 121–125)
-    const TITLE = { Notes: 'Note', Pitch: 'Pitch and representation', Key: 'Key signature', Time: 'Time signature', Repeats: 'Barlines and repeats' };
+    const TITLE = { Notes: 'Note', Pitch: 'Accidentals and pitch', Key: 'Key signature', Time: 'Time signature', Repeats: 'Barlines and repeats' };
     // each group folds by its heading, as Dorico's panels (dorico 142: Immediate Dynamics ⌄)
     const shut = st.shut ?? [];
     // a category opens its section at the palette's top, as Flat's category bar scrolls its list (017); visible copy only

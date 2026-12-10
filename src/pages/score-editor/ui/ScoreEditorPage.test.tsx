@@ -242,28 +242,29 @@ describe('the score editor', () => {
         .map((tab) => tab.getAttribute('aria-label')),
     ).toEqual([
       'Note',
-      'Pitch and representation',
+      'Accidentals and pitch',
       'Articulations',
-      'Ornaments',
-      'Dynamics',
-      'Bars',
       'Clef',
       'Key signature',
       'Time signature',
+      'Tempo',
+      'Dynamics',
+      'Ornaments',
       'Barlines and repeats',
+      'Bars',
       'Text',
     ])
     expect(within(palette).queryByRole('region', { name: 'Note' })).not.toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Keyboard' })).toBeInTheDocument()
-    await user.click(within(kinds).getByRole('tab', { name: 'Pitch and representation' }))
-    expect(within(kinds).getByRole('tab', { name: 'Pitch and representation' })).toHaveAttribute(
+    await user.click(within(kinds).getByRole('tab', { name: 'Accidentals and pitch' }))
+    expect(within(kinds).getByRole('tab', { name: 'Accidentals and pitch' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
-    const pitch = within(palette).getByRole('region', { name: 'Pitch and representation' })
+    const pitch = within(palette).getByRole('region', { name: 'Accidentals and pitch' })
     expect(within(pitch).getByRole('button', { name: 'Octave up' })).toBeInTheDocument()
     expect(
-      within(pitch).getByRole('button', { name: 'Pitch and representation', expanded: true }),
+      within(pitch).getByRole('button', { name: 'Accidentals and pitch', expanded: true }),
     ).toBeInTheDocument()
     expect(settingsStore.getState().paletteFolded).toBe(false)
     expect(screen.queryByRole('group', { name: 'Keyboard' })).not.toBeInTheDocument()
@@ -272,7 +273,7 @@ describe('the score editor', () => {
       within(palette).getAllByRole('button', { name: 'Fold the palette' })[0] ?? palette,
     )
     expect(settingsStore.getState().paletteFolded).toBe(true)
-    expect(within(palette).queryByRole('region', { name: 'Pitch and representation' })).toBeNull()
+    expect(within(palette).queryByRole('region', { name: 'Accidentals and pitch' })).toBeNull()
     expect(within(palette).getByRole('group', { name: 'Note input' })).toBeInTheDocument()
   })
 
@@ -1321,7 +1322,7 @@ describe('the score editor', () => {
     expect(within(tuplets).getAllByRole('button')).toHaveLength(8)
     expect(within(tuplets).getByRole('button', { name: 'Triplet' })).toBeEnabled()
     await user.keyboard('{Escape}')
-    const pitch = await openCategory(user, 'Pitch and representation')
+    const pitch = await openCategory(user, 'Accidentals and pitch')
     expect(within(pitch).getByRole('button', { name: 'Enharmonic spelling' })).toHaveAttribute(
       'aria-disabled',
       'true',
@@ -1498,7 +1499,7 @@ describe('the score editor', () => {
       'aria-pressed',
       'true',
     )
-    await tapIn(user, 'Pitch and representation', 'Ottava alta (8va)')
+    await tapIn(user, 'Accidentals and pitch', 'Ottava alta (8va)')
     await tapIn(user, 'Dynamics', 'Forte')
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({

@@ -61,7 +61,7 @@ export const editor = {
     category: {
       recent: 'Recent',
       notes: 'Note',
-      pitch: 'Pitch and representation',
+      pitch: 'Accidentals and pitch',
       articulations: 'Articulations',
       ornaments: 'Ornaments',
       dynamics: 'Dynamics',

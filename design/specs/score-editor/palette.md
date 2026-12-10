@@ -56,3 +56,10 @@ greyed with its reason in each key's tip, "Choose a note on a staff." (`category
 sections that change notes still wait, off the chord row, with "Select one or more notes first." The picker cells
 (clefs, keys, times) take the same wait as the keys (`PickerCell` reads `KeysWait`), so the Clef grid greys rather
 than vanishing when no staff is chosen.
+
+### Accidentals and pitch (2026-12-10)
+
+"Pitch and representation" was Flat's own panel name; MuseScore's palette and Dorico's Notes panel call the same keys
+Accidentals, and most of the section is accidentals (then the step and octave moves, the ottavas and the noteheads).
+It reads "Accidentals and pitch" now ("Знаки альтерации и высота"); the other names already match what musicians look
+for (Clef, Key signature, Time signature, Tempo, Dynamics, Ornaments, Articulations, Barlines and repeats, Text).

@@ -63,7 +63,7 @@ export const editor: LocaleResources['editor'] = {
     category: {
       recent: 'Недавние',
       notes: 'Нота',
-      pitch: 'Высота и запись',
+      pitch: 'Знаки альтерации и высота',
       articulations: 'Штрихи',
       ornaments: 'Мелизмы',
       dynamics: 'Динамика',
