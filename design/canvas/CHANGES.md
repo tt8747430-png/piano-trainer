@@ -8,7 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
-- 2026-12-10 · HASH · ACCNAME · Pitch and representation renamed Accidentals and pitch, as MuseScore's and Dorico's Accidentals · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
+- 2026-12-10 · 0fe48a28c · ACCNAME · Pitch and representation renamed Accidentals and pitch, as MuseScore's and Dorico's Accidentals · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
 - 2026-12-10 · 2d5d2db3b · PALTABS · The palette in Dorico's order (Note, Pitch, Articulations, then Clef, Key, Time, Tempo, Dynamics, Ornaments, Barlines and repeats, Bars, Text) and the laptop's Notation panel gains the phone's category tabs, jumping to each section, as Dorico's Notations toolbox · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
 - 2026-12-10 · 91581280f · LAYFIELDS · Layout's Staves as number fields with units and sliders; Text styles grouped On the page and In the music, each a font field and a pt size field · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · **pending**
 
