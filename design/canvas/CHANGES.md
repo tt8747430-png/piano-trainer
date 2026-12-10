@@ -10,6 +10,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Changes
 
+- 2026-12-10 · 94d58be59 · DORBARS · Bars and Barlines as Dorico's: Insert Bars, Insert Bar Rest, the 12 barlines drawn on a staff; our bar tools as Edit Bars · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · b11d1a918 · DORTEMPO · Tempo as Dorico's: Used in This Flow, Tap Tempo, Absolute with its range, Gradual, Relative, Reset, Tempo Equation · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
 - 2026-12-10 · d5a9ca525 · DORCLEFS · Clefs as Dorico's: Common, Uncommon, Archaic, Octave Lines; each clef on a small staff in its place · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1117
 - 2026-12-10 · fb76aabbc · DORHOLDKB · Holds and pauses (8 fermatas, 4 breath marks, 5 caesuras) and Playing techniques › Keyboard as Dorico's full sets · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1116
