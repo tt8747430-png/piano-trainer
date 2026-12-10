@@ -112,7 +112,7 @@ export interface PrintedName {
 
 export type StaffLabels = Readonly<Partial<Record<SingleStaff | 'piano', PrintedName>>>
 
-export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs'>
+export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement'>
 
 function tupletLook(style: NotationStyle | undefined): string {
   const number =
@@ -171,6 +171,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   })
   const time = first?.time ?? null
   const continues =
+    first?.movement !== true &&
     timeBefore !== undefined &&
     time !== null &&
     timeBefore.count === time.count &&
@@ -338,7 +339,9 @@ const meterAttrs = (time: TimeSignature | null, score: Pick<Score, 'meter' | 'ti
 
 function changedAttrs(score: Score, measure: NextLine, before: NextLine): string {
   const time =
-    before.time.count !== measure.time.count || before.time.unit !== measure.time.unit
+    measure.movement === true ||
+    before.time.count !== measure.time.count ||
+    before.time.unit !== measure.time.unit
       ? ` ${meterAttrs(measure.time, score)}`
       : ''
   const keyOf = (m: NextLine) => keySignature(m.key ?? score.key)

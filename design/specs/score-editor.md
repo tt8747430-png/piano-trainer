@@ -1232,8 +1232,8 @@ Bars gains New movement after Page break, as Dorico's flows (Setup › Add Flow,
 M10: a method book's page of several exercises, a suite's movements). It marks the bar it is chosen on (never the
 song's first) and, turned on, ends the bar before with a final barline and starts a new line there; chosen again it
 takes the mark off and leaves the barline. A movement counts its bars from 1, as Dorico numbers each flow: the
-printed numbers (Verovio's `n`, the line's first number) restart, and its first line prints no number and the
-staves' full names, as the song's first line does. Playback leaves the Gap after final barlines between movements.
+printed numbers (Verovio's `n`, the line's first number) and the caret's "bar n" restart, and its first line prints
+no number, the staves' full names and the time signature again, as the song's first line does. Playback leaves the Gap after final barlines between movements.
 The mark is saved as `Mvt` among the bar's words. A movement's title is its section's heading, set by New section.
 Board: the Bars palette's `mvt` tile.
 

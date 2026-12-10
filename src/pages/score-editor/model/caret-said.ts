@@ -1,6 +1,7 @@
 import {
   draftPickup,
   barAt,
+  barsOf,
   chordAt,
   notesAt,
   notesOf,
@@ -11,7 +12,7 @@ import {
   type EditorState,
 } from '@/features/score-editor'
 import {
-  barNumber,
+  movementBarNumber,
   nameChords,
   printedChord,
   printedSymbol,
@@ -77,7 +78,14 @@ function placeSaid(
 ): CaretPlace {
   if (caret >= totalTicks(draft)) return { kind: 'end' }
   const { index, start } = barAt(draft, caret)
-  const at = { bar: barNumber(index, draftPickup(draft)), beat: beatOf(caret - start) }
+  const at = {
+    bar: movementBarNumber(
+      barsOf(draft).map((placed) => placed.bar),
+      index,
+      draftPickup(draft),
+    ),
+    beat: beatOf(caret - start),
+  }
   if (layer === 'chords') {
     const chord = chordAt(draft, caret)
     return chord ? { kind: 'at', ...at, what: printedChord(chord) } : { kind: 'noChord', ...at }
