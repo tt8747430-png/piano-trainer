@@ -33,6 +33,15 @@ for (const doc of docs) {
   }
 }
 
+const GONE = /`(\.scratch\/[^`]*|docs\/[^`]*)`/g
+for (const doc of docs.filter((each) => !/feedback-log|writing-skills/.test(each))) {
+  for (const line of read(doc).split('\n')) {
+    if (/Elsewhere|\bno\b|nothing|Task 2 from/i.test(line)) continue
+    for (const [, path] of line.matchAll(GONE))
+      problems.push(`${doc}: names ${path}, a folder this repo no longer has`)
+  }
+}
+
 const map = JSON.parse(read('design/specs/read-map.json')).tags
 for (const [tag, paths] of Object.entries(map)) {
   for (const entry of paths) {
