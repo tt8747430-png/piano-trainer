@@ -23,7 +23,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Area: `score-editor`
 - Item: [drags][notation] A beam join on an arranged piano part changes no beam
-- Reached: stem drag done (05a58b048); publishing; next: trace the join on Cum va fi's piano
+- Reached: traced: the printed piano is not the draft for chart songs (see queue); next: Layout's controls as text controls
 
 ## The owner's asks, verbatim (open)
 
@@ -67,7 +67,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Queue (open)
 
 - [ ] [drags][notation] A beam join on an arranged piano part (Cum va fi, bass, groups at 1045 and 1073 at 1710×1700)
-      enables Undo but no beam changes; find where the mark goes and make it reach the notes shown.
+      enables Undo but no beam changes; find where the mark goes and make it reach the notes shown. Found: the draft
+      (`readDraft`, 5040 ticks a beat) holds only rh notes at 25200 and 27720 (the second lasting to 35280), while the
+      score prints eighths at 30240: what the editor prints for this chart song is not the draft an edit changes.
 - [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
 - [ ] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
