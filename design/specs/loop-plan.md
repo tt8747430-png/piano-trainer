@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1126 Clefs and Holds; next Lines (159, 160), then Playing techniques and Bars' barline tiles against 147 and 149, 150
+- Reached: v1127 Lines; next Playing techniques (149, 150) and Text, then the left Notes toolbox (114 to 127)
 
 ## The owner's asks, verbatim (open)
 
@@ -76,7 +76,7 @@ what the owner sees, then housekeeping, then what waits on the owner.
   - [x] Tempo complete (138 to 141): tap tempo, the tempo-range slider, tempo equation, Dorico's 78 tempo words;
   - [x] Bars and barlines complete (147): insert bar rest, tick and short barlines;
   - [x] Repeat structures complete (145, 146): Dorico's tremolo set, numbered bar regions;
-  - [ ] Lines (159, 160): vertical lines, Dorico's line styles; Key signatures (135, 136): tonality systems;
+  - [x] Lines (159, 160): vertical lines, Dorico's line styles; Key signatures (135, 136): tonality systems;
   - [ ] the left Notes panel and Notes toolbox as Dorico's (114 to 127, 117), against our top bar;
   - [ ] Accompaniment out of every panel's head: its own place (decide from the rulings).
 - [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:

@@ -228,3 +228,12 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   opens them; Octave Lines are Bravura's 8, 15 and 22 with their hooks up and down, three to a row, then loco.
   Fermatas four to a row; every hold at its glyph's true size, so the breath comma stays small as in Dorico. A
   folded section's head carries a hairline, and the lines tool no longer reads a shut head as a heading.
+
+- **Lines complete (v1127):** shots 159 and 160. Horizontal: Start and End, each attached to a note, a barline or
+  the rhythmic grid (the grid chosen, as the shot), with the line between; then Dorico's 32 styles one to a row, each
+  drawn whole across the panel (two curved arrows; dashed with open and filled arrows; dotted with hooks, arrows and
+  bars; solid with the same; thick and very thick with bars; two waves; six wedges in three widths; three trill
+  lines); Edit line styles. Vertical: Dorico's 14, five to a row (both braces; dashed and solid lines with hooks,
+  brackets and arrows); Edit line styles. Our eight line tiles moved from Articulations are these styles now. The
+  style names are ours, read from their shapes, and the attachment names from the icons; both wait on the manual's
+  Lines panel page.
