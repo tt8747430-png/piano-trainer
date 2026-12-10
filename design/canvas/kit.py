@@ -448,13 +448,29 @@ LINKI = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="cur
 PG_W, PG_H, PG_M, PG_K = 794, 1123, 65, 26.5 / 32
 SECNAME = lambda: f'<button type="button" aria-label="Section: Verse" aria-haspopup="menu" data-tip="Section" onClick="{{{{openSec}}}}" style="position: relative; border: 0; padding: 15px 8px; margin: -15px -8px; background: transparent; font: inherit; color: inherit; cursor: pointer">Verse</button>'
 LINELABEL = lambda px, margin, edit=False: (f'<div style="margin: {margin}; font-family: {SERIF}; font-size: {px}px; font-weight: 700; color: {INK}">{SECNAME() if edit else "Verse"} <span style="font-weight: 400"><svg role="img" aria-label="quarter note" viewBox="0 0 8 16" width="{px * 7 / 13:.0f}" height="{px * 14 / 13:.0f}" style="vertical-align: -2px"><ellipse cx="3.4" cy="13" rx="3.3" ry="2.3" transform="rotate(-20 3.4 13)" fill="{INK}"/><rect x="5.8" y="0" width="1" height="12.6" fill="{INK}"/></svg> = 80</span></div>')
+def TEXTBOXES(geo):
+    W, H = geo['w'], geo['h']; ch = geo['chords']; B = '#356890'
+    wid = lambda c: 9.6 * len(c[1].rstrip('0123456789')) + 5.4 * (len(c[1]) - len(c[1].rstrip('0123456789')))
+    frame = lambda x, c, fill='none': f'<rect x="{x - 2.5:.1f}" y="{c[3] - 13:.1f}" width="{wid(c) + 5:.1f}" height="17" rx="1.5" fill="{fill}" stroke="{B}" stroke-width="1.5" vector-effect="non-scaling-stroke"></rect>'
+    text = lambda x, c: f'<text x="{x:.1f}" y="{c[3]:.1f}" font-size="15" font-weight="700" font-family="{SERIF}" fill="{INK}">' + re.sub(r'(\d+)', r'<tspan font-size="9.5" dy="-5">\1</tspan>', c[1]) + '</text>'
+    svg = lambda inner: f'<svg aria-hidden="true" viewBox="0 0 {W:.0f} {H:.0f}" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none">{inner}</svg>'
+    chosen = next((c for c in ch if c[0] == 3), ch[0])
+    c = next(c for c in ch if c[0] == 2); bar = next(g for g in geo['bars'] if g[0] == 2)
+    nx = bar[1] + (bar[2] - bar[1]) * 0.71; x = nx - wid(c) / 2
+    dash = 'stroke="' + B + '" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"'
+    drag = (f'<rect x="{c[2] - 2.5:.1f}" y="{c[3] - 13:.1f}" width="{wid(c) + 5:.1f}" height="17" rx="1.5" fill="rgba(53,104,144,.12)"></rect>'
+            f'<path d="M0 {c[3] + 1:.1f}H{W:.0f}" {dash}></path><path d="M{nx:.1f} {c[3] - 18:.1f}V{c[3] + 40:.1f}" {dash}></path>'
+            + frame(x, c, SHEET) + text(x, c))
+    tip = (f'<span aria-hidden="true" style="position: absolute; left: {(x - 2.5) / W * 100:.3f}%; top: {(c[3] - 13) / H * 100:.3f}%; transform: translateY(calc(-100% - 6px)); padding: 2px 6px; border-radius: 6px; background: {INK}; color: #FBF8F3; font: 600 11px/1.3 Instrument Sans, system-ui; white-space: nowrap; pointer-events: none">Bar {c[0]}, beat 3</span>')
+    return (f'<sc-if value="{{{{chordBoxOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(frame(chosen[2], chosen))}</sc-if>'
+            f'<sc-if value="{{{{chordDragOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(drag)}{tip}</sc-if>')
 def A4PAGE(credit='', sel=(3, 0), piano=True, pick=None, head=False):
     cw = PG_W - 2 * PG_M
     return (f'<article aria-label="Page 1" style="flex: none; position: relative; width: {PG_W}px; height: {PG_H}px; box-sizing: border-box; padding: {PG_M}px {PG_M}px 0; background: {SHEET}; box-shadow: 0 0 0 1px rgba(51,41,33,.06), 0 2px 4px rgba(51,41,33,.06), 0 12px 32px -16px rgba(51,41,33,.28); display: flex; flex-direction: column">'
             f'<h2 style="margin: 0; text-align: center; font-family: {SERIF}; font-size: 30px; font-weight: 400; line-height: 1.1; color: {INK}">Amazing Grace</h2>'
             f'<div style="margin: 16px 0 0; display: flex; justify-content: space-between; gap: 24px; font-family: {SERIF}; font-size: 13px; color: {INK}"><span>Words: John Newton</span><span style="text-align: right">Music: New Britain (American folk tune)' + (f'<br><i style="color: {SOFT}">{credit}</i>' if credit else '') + f'</span></div>'
             + LINELABEL(13, '16px 0 0', head is True) +
-            f'<div style="position: relative; margin: -8px 0 0">' + score_grand(cw / PG_K, [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], sel=sel, size=1.0, piano=piano, arc=head is True).replace(ACCENT, '#85B8DC') + (PICKLAYER(GEO['last'], pick) if pick else '') + (PLAYHEAD(GEO['last'], head == 'grips') if head else '') + '</div>'
+            f'<div style="position: relative; margin: -8px 0 0">' + score_grand(cw / PG_K, [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], sel=sel, size=1.0, piano=piano, arc=head is True).replace(ACCENT, '#85B8DC') + (PICKLAYER(GEO['last'], pick) if pick else '') + (PLAYHEAD(GEO['last'], head == 'grips') if head else '') + (TEXTBOXES(GEO['last']) if head is True else '') + '</div>'
             f'<p style="position: absolute; left: 0; right: 0; bottom: 32px; margin: 0; text-align: center; font-family: {SERIF}; font-size: 11px; color: {SOFT}">Public domain</p></article>')
 
 

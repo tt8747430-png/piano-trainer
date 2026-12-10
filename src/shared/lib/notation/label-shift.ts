@@ -16,6 +16,8 @@ export const labelKey = (label: { readonly section?: number }, bar: number): str
 
 export const CHORD_ROW = 'chords'
 
+export const chordKey = (tick: number): string => `chord${tick}`
+
 export const restKey = (staff: string, tick: number): string => `rest-${staff}-${tick}`
 
 export const REST_PLACE = /^rest-(\w+)-(\d+)$/

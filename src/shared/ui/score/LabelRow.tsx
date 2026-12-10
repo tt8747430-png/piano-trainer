@@ -12,7 +12,7 @@ import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
 import { LabelShiftsShown } from './label-shifts'
 import { spaceOf } from './selection'
-import { CHORD_ROW, labelKey } from '@/shared/lib/notation'
+import { CHORD_ROW, chordKey, labelKey } from '@/shared/lib/notation'
 import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
@@ -94,6 +94,7 @@ export function LabelRow({
   size = 1,
   printed = plain,
   bars,
+  from = 0,
   onGrab,
 }: {
   layout: ScoreLayout
@@ -106,6 +107,7 @@ export function LabelRow({
   size?: number
   printed?: PrintLabel
   bars?: readonly number[]
+  from?: number
   onGrab?: ((key: string, event: PointerEvent<HTMLSpanElement>) => void) | undefined
 }) {
   const barOf = (index: number) => bars?.[index] ?? index
@@ -155,25 +157,31 @@ export function LabelRow({
           </span>
         )
       })}
-      {shown.map(({ symbol, detail, x, size: px }, at) => (
-        <span
-          key={at}
-          aria-hidden
-          className="absolute bottom-0.5 font-display leading-none font-bold whitespace-nowrap"
-          style={{
-            left: x,
-            fontSize: px,
-            ...(shifts[CHORD_ROW] ? { translate: `0 ${shifts[CHORD_ROW].y * half}px` } : {}),
-          }}
-        >
-          <RowSymbol symbol={symbol} />
-          {detail ? (
-            <span className="ml-1 font-sans text-[0.7em] font-normal text-muted-foreground">
-              {detail}
-            </span>
-          ) : null}
-        </span>
-      ))}
+      {shown.map(({ symbol, detail, x, size: px, startTick }, at) => {
+        const own = shifts[chordKey(from + startTick)]
+        const x1 = (own?.x ?? 0) * half
+        const y1 = ((shifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half
+        return (
+          <span
+            key={at}
+            aria-hidden
+            data-slot="chord-symbol"
+            className="absolute bottom-0.5 font-display leading-none font-bold whitespace-nowrap"
+            style={{
+              left: x,
+              fontSize: px,
+              ...(x1 !== 0 || y1 !== 0 ? { translate: `${x1}px ${y1}px` } : {}),
+            }}
+          >
+            <RowSymbol symbol={symbol} />
+            {detail ? (
+              <span className="ml-1 font-sans text-[0.7em] font-normal text-muted-foreground">
+                {detail}
+              </span>
+            ) : null}
+          </span>
+        )
+      })}
     </div>
   )
 }

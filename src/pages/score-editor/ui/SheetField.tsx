@@ -171,6 +171,9 @@ export function SheetField({
             onKeyDown={onKeyDown}
             className={cn(
               'h-11 min-w-0 flex-1 rounded-control bg-card px-2 text-xl md:text-xl',
+              PLACES[kind] === ON &&
+                !docked &&
+                'rounded-[2px] border-0 bg-background shadow-none ring-[1.5px] ring-ring outline-none focus-visible:ring-[1.5px] focus-visible:ring-ring',
               FACES[kind],
             )}
           />

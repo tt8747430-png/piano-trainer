@@ -13,6 +13,7 @@ import {
   barAt,
   isHandLayer,
   movedChord,
+  movesChordAlone,
   movedClef,
   movedSyllable,
   moveMark,
@@ -34,6 +35,7 @@ import {
 } from '@/features/score-editor'
 import { midi, type CurveSide, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
 import {
+  chordKey,
   singleStaff,
   staffPlace,
   type LabelShifts,
@@ -205,6 +207,20 @@ export function EditorSheet({
     (from: Tick, to: Tick, joins: boolean) => {
       if (!joins && !movedChord(draft, from, to)) return false
       dispatch({ type: 'moveChord', from, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
+  const canChordPlace = useCallback(
+    (from: Tick, to: Tick) => movesChordAlone(draft, from, to),
+    [draft],
+  )
+  const onChordPlace = useCallback(
+    (from: Tick, to: Tick, x: number, y: number, joins: boolean) => {
+      if (to !== from && !movesChordAlone(draft, from, to)) return false
+      if (to !== from) dispatch({ type: 'moveChord', from, to, joins })
+      const cleared = shiftedLayout(draft.layout ?? {}, chordKey(from), 0, 0)
+      dispatch({ type: 'layout', layout: shiftedLayout(cleared, chordKey(to), x, y), joins: true })
       return true
     },
     [dispatch, draft],
@@ -405,6 +421,8 @@ export function EditorSheet({
                     onLengthen={onLengthen}
                     onSpace={onSpace}
                     onChordMove={onChordMove}
+                    onChordPlace={onChordPlace}
+                    canChordPlace={canChordPlace}
                     onSyllableMove={onSyllableMove}
                     onClefMove={onClefMove}
                     onEndingStretch={onEndingStretch}

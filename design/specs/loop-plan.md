@@ -73,9 +73,14 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - 2026-12-10: "and here why it says preview when i can edit all of this. remove the preview and make proper
   implementation of the layout to be live." (screenshot: Layout open, "Preview of your score" over the page, the
   score editable under it.)
+- 2026-12-10: "and i dont like this addint chords palete, refactor it. i want to type direclty in the chord box and
+  not in a separate box. i dont know but refactor it also."
 
 ## Queue
 
+- [ ] (2026-12-10, first) Chords typed in the chord's own box: a double click turns the printed chord into its
+      text, typed in place in the score's face and size, the box growing with the text; no field card; the suggested
+      chords and the wizard refactored into a quiet strip under it.
 - [ ] (2026-12-10, first) Layout live: no "Preview of your score" and no separate preview; with Layout open the
       score stays the editor's own page, editable, and every Layout choice shows on it at once.
 - [ ] (2026-12-10, first) Tab walks the whole editor: every palette key, every printed text's target (the tempo word,
@@ -87,6 +92,8 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
       under them, no second scrollbar).
 - [ ] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
+- [x] (2026-12-10) Chord symbols as text boxes (first part of the next item): a click chooses one in a frame, a
+      double click types it, a drag moves it freely with guides. The other texts follow in the item below.
 - [ ] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
       text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,
       a drag moves it freely both ways; while dragging, alignment guides and spacing arrows as PowerPoint's smart

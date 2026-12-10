@@ -85,6 +85,7 @@ export {
   restKey,
   REST_PLACE,
   CHORD_ROW,
+  chordKey,
   LABEL_REACH,
   labelKey,
   type LabelShift,

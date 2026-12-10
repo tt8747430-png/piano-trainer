@@ -1016,6 +1016,7 @@ export const editor: LocaleResources['editor'] = {
       barRepeat: 'Повтор такта',
       multiRest: 'Многотактовая пауза',
     },
+    placeAt: 'Такт {{bar}}, доля {{beat}}',
     markAt: '{{mark}}, такт {{bar}}',
     markStart: '{{mark}}: начало',
     markEnd: '{{mark}}: конец',

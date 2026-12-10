@@ -1232,6 +1232,31 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### Chord symbols as text boxes (built 2026-12-10)
+
+Owner, 2026-12-10: "these chords why so strange selection styles also i dont like this blue bar and when i click on
+it i wnat it to be selected like a text box and double click to edit the text … drag and drop freely both
+horizontally and vertically and also make something like help where to correctly place the things like this in
+powerpoint". Sources: PowerPoint's and Keynote's smart guides (the owner's screenshot: dashed alignment lines, spacing
+arrows); Sibelius `score-editing/TEXT_AND_CHORD_SYMBOLS.md` §5–6 (double-click or Return edits; a drag moves the text
+and "the attachment point is re-chosen if dragged far enough"; Reset Position puts it back).
+
+- **Chosen:** a click chooses the chord: a 1.5 frame in the ring colour round its text, 3 out, corners 2, no fill;
+  no caret line while a printed chord is chosen. The grey hover fill on its target is gone.
+- **Typed:** a double click (or Enter at the chosen chord) opens its text in place; the field is the same frame on
+  the page's paper, never the grey rounded box, and no caret bar stands beside it.
+- **Moved:** a drag moves the chord freely in both axes, the text itself following the pointer. Guides as
+  PowerPoint's, in the ring colour, dashed: the chord row's line when it is back on the row (snaps within 6), a
+  vertical line when its start or centre meets a beat's note (snaps), equal-gap arrows when it sits evenly between its
+  neighbours; a dark tip names the place ("Bar 2, beat 3"). Released on a beat that takes it without moving another
+  chord, it is attached there (Sibelius); else it keeps its beat and the offset alone. A bar's first chord stays on
+  beat 1 (the chart's rule), so it only shifts.
+- **Kept:** each chord's offset is the song's layout (`chord<tick>`, half spaces), shown in the Player and both
+  prints; one Undo; Reset positions clears it.
+- Why the old ones failed: the click opened a field straight away, so choosing and typing were one act and a chord
+  could not be moved without retyping; the caret's blue bar was an insertion point drawn beside a chosen thing; the
+  drag snapped sideways to beats and lifted the whole row, so one chord could never be placed.
+
 #### Feathered beams (built 2026-12-10)
 
 Sibelius's keypad (Feathered beam accel. and rit.), Dorico's and MuseScore's feathered beams. Beams' keys after the beam keys: Feathered beam, accel. and Feathered beam, rit., each a toggle on the chosen notes that clears the other (saved as `facc` and `frit`). The MEI beam carries `form="acc"` or `"rit"` and an id `feather-…`; Verovio 6.4.1 ignores `form` (tested: three groups drawn alike), so the app redraws the beam after engraving (`featherBeams`, `draw.ts`): the primary beam stays, the secondary segments go, and full-length beams fan from the primary at the slow end to their spread at the fast end, at least three beams. MusicXML writes no beams, so it carries none. Board: the two tiles after Start secondary beam.

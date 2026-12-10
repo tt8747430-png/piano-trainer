@@ -17,6 +17,9 @@ export interface SheetGestures {
   readonly onLengthen?: ((steps: number, joins: boolean) => void) | undefined
   readonly onSpace?: ((spaces: number, joins: boolean) => void) | undefined
   readonly onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
+  readonly canChordPlace?: ((from: Tick, to: Tick) => boolean) | undefined
+  readonly onChordPlace?:
+    ((from: Tick, to: Tick, x: number, y: number, joins: boolean) => boolean) | undefined
   readonly onSyllableMove?:
     ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
   readonly onClefMove?:

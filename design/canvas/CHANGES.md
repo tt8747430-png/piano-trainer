@@ -8,6 +8,7 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · HASH · CHORDBOX · The score's chord symbols as text boxes: chosen in a frame, dragged with the row and beat guides and a place tip (States: A chord symbol chosen, A chord symbol dragged) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 - 2026-12-10 · 545087194 · FEATHER · Beams gain Feathered beam, accel. and rit. after Start secondary beam, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 ## Changes
 

@@ -16,6 +16,7 @@ export function LineLabels({
   music,
   labels,
   bars,
+  from,
   onSectionMove,
   onLabelShift,
   headings,
@@ -28,6 +29,7 @@ export function LineLabels({
   music: TimedMusic
   labels: readonly BarLabel[]
   bars: readonly number[]
+  from: number
   onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
   onLabelShift?: OnLabelShift | undefined
   headings: readonly string[]
@@ -104,6 +106,7 @@ export function LineLabels({
       size={size}
       printed={printed}
       bars={bars}
+      from={from}
       onGrab={grab}
     />
   )

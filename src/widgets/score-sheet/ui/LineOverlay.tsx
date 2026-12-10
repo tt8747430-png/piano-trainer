@@ -18,6 +18,7 @@ import {
   keySignature,
   printedBar,
   printedChord,
+  TICKS_PER_BEAT,
   type Barline,
   type Midi,
   type Tick,
@@ -25,6 +26,7 @@ import {
 import {
   barMarkKey,
   CHORD_ROW,
+  chordKey,
   restKey,
   staffClefAt,
   type BeatMark,
@@ -60,6 +62,7 @@ import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
 import { AlongTargets } from './AlongTargets'
+import { ChordBoxes } from './ChordBoxes'
 import { StemTips } from './StemTips'
 import { ArcGrip } from './ArcGrip'
 import { WedgeGrips } from './WedgeGrips'
@@ -128,6 +131,8 @@ export function LineOverlay({
   onLengthen,
   onSpace,
   onChordMove,
+  onChordPlace,
+  canChordPlace,
   onSyllableMove,
   onClefMove,
   onEndingStretch,
@@ -215,6 +220,8 @@ export function LineOverlay({
       key: String(chord.startTick),
       from: line.start + chord.startTick,
       x: chord.x,
+      width: chord.width,
+      size: chord.size,
       box: {
         left,
         top: -row - (height - row) / 2 + (lineShifts[CHORD_ROW]?.y ?? 0) * (spaceOf(layout) / 2),
@@ -227,6 +234,20 @@ export function LineOverlay({
       }),
     }
   })
+  const chordChosen =
+    layer === 'chords' &&
+    caret !== null &&
+    field?.kind !== 'chord' &&
+    printed.some((chord) => chord.startTick === caret)
+      ? line.start + caret
+      : null
+  const placeAt = (tick: Tick) => {
+    const placed = line.bars.find(
+      (each) => tick >= each.start && tick < each.start + each.bar.ticks,
+    )
+    const beat = Math.round(((tick - (placed?.start ?? tick)) / TICKS_PER_BEAT + 1) * 100) / 100
+    return t('printed.placeAt', { bar: barAtTick(tick), beat })
+  }
   const syllables = layout.syllables ?? []
   const syllableItems = syllables.map((syllable) => ({
     key: `${syllable.verse} ${syllable.tick}`,
@@ -596,7 +617,7 @@ export function LineOverlay({
         data-slot="shadow-note"
         className="pointer-events-none absolute z-10 hidden -rotate-20 rounded-pill bg-foreground/30"
       />
-      {caret === null || selection ? null : (
+      {caret === null || selection || chordChosen !== null || field?.kind === 'chord' ? null : (
         <EditorCaret layout={layout} layer={layer} tick={caret} chords={chordRow(layout, row)} />
       )}
       {playhead ? (
@@ -615,6 +636,7 @@ export function LineOverlay({
         music={music}
         labels={line.labels}
         bars={line.bars.map((placed) => placed.index)}
+        from={line.start}
         onSectionMove={onSectionMove}
         onLabelShift={onLabelShift}
         headings={headings}
@@ -859,14 +881,20 @@ export function LineOverlay({
         )
       })}
       {onChordMove && chordNames ? (
-        <AlongTargets
-          slot="chord-target"
+        <ChordBoxes
           items={chordItems}
+          chosen={chordChosen}
           places={placesOf('chords').filter(inLine)}
           xOf={xOfTick}
-          onMove={(item, to, joins) => onChordMove(item.from, to, joins)}
-          onLift={onLabelShift ? (_item, by, joins) => liftLine(CHORD_ROW, by, joins) : undefined}
-          onTap={(item) => onField?.({ kind: 'chord' }, item.from, 'chords')}
+          half={spaceOf(layout) / 2}
+          rowLift={(lineShifts[CHORD_ROW]?.y ?? 0) * (spaceOf(layout) / 2)}
+          shiftOf={(from) => lineShifts[chordKey(from)]}
+          placeName={placeAt}
+          takes={(from, to) => canChordPlace?.(from, to) ?? false}
+          onPick={(item) => onPlace(item.from, 'chords', false)}
+          onEdit={(item) => onField?.({ kind: 'chord' }, item.from, 'chords')}
+          onShift={(key, x, y, joins) => onLabelShift?.(key, x, y, joins) ?? false}
+          onPlace={(from, to, x, y, joins) => onChordPlace?.(from, to, x, y, joins) ?? false}
         />
       ) : null}
       {onField ? (

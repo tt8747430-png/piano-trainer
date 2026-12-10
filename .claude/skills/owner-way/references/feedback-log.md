@@ -9,6 +9,10 @@ owner's, typos fixed.
 
 ### The bar, the menus and Credits
 
+- **Chord symbols as text boxes (owner, 2026-12-10: "selected like a text box and double click to edit … drag and
+  drop freely … like in powerpoint"):** a click frames the chord, a double click types it in place, a drag moves it
+  freely with PowerPoint's guides (row line, beat centre, even gaps) and a tip naming the place. Never again a click
+  that opens a field, a caret bar beside a chosen thing, or a grey box round typed text.
 - **Feathered beams (the loop, 2026-12-10, Sibelius's keypad, Dorico's, MuseScore's):** Beams' toggles fan a beam
   group for accel. or rit., drawn by the app as Verovio ignores the beam's form.
 - **Five-stroke tremolos (the loop, 2026-12-10, Sibelius's keypad):** Ornaments and the two-note tremolos run to five

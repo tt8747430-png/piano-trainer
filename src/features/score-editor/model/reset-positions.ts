@@ -43,7 +43,7 @@ export function positionsReset(draft: Draft, { from, to }: BarRange): Draft {
   const shifts = draft.layout?.labelShifts ?? {}
   const kept = Object.fromEntries(
     Object.entries(shifts).filter(([key]) => {
-      const [, , tick] = REST_PLACE.exec(key) ?? []
+      const [, , tick = /^chord(\d+)$/.exec(key)?.[1]] = REST_PLACE.exec(key) ?? []
       return !barKeys.has(key) && (tick === undefined || !inside(Number(tick)))
     }),
   )

@@ -17,7 +17,7 @@ export {
   copyTarget,
   whyNoPaste,
 } from './model/clip-edits'
-export { chordSuggestions, movedChord } from './model/chords'
+export { chordSuggestions, movedChord, movesChordAlone } from './model/chords'
 export {
   isHandLayer,
   layerStaff,

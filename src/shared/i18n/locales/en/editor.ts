@@ -1003,6 +1003,7 @@ export const editor = {
       barRepeat: 'Bar repeat',
       multiRest: 'Multi-bar rest',
     },
+    placeAt: 'Bar {{bar}}, beat {{beat}}',
     markAt: '{{mark}}, bar {{bar}}',
     markStart: '{{mark}} start',
     markEnd: '{{mark}} end',

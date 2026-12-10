@@ -83,10 +83,10 @@ ED4 = js(r'''
       redo: () => { const u = st.undone ?? []; if (!u.length) return; const x = u[u.length - 1]; set(x.r ? { rest: true, undone: u.slice(0, -1) } : { marks: [...marks, x.m], undone: u.slice(0, -1) }); },
       delNote: () => set({ rest: true, undone: [] }),
       doneOn: !!st.done, doneL: st.done ? st.done + ': tap the score where it goes' : '', clearDone: () => set({ done: null }),
-      moreOn: ['more', 'export'].includes(st.sheet), openMore: () => set({ sheet: 'more' }),
+      moreOn: ['more', 'export'].includes(st.sheet), openMore: () => set({ sheet: 'more' }), chordBoxOn: !!st.chordBox, chordDragOn: !!st.chordDrag,
       states: [['The palette open', open, { open: true }, { open: false }], ['A rest chosen', rest, { rest: true }, { rest: false }], ['Crossed to the lower staff', marks.includes('xdn'), { marks: [...marks, 'xdn'] }, { marks: marks.filter((m) => m !== 'xdn') }], ['Voice 2 on', voice, { voice: true }, { voice: false }],
         ['A clef waiting for its place', st.done === 'Treble clef', { done: 'Treble clef' }, { done: null }], ['The piano hidden', !keys, { keys: false }, { keys: true }], [VIEW0 === 'page' ? 'Panorama' : 'Page view', view !== VIEW0, { view: VIEW0 === 'page' ? 'pano' : 'page' }, { view: VIEW0 }], ['Zoom 150%', zoom === 150, { zoom: 150 }, { zoom: 100 }],
-        ['The menu open', st.sheet === 'more', { sheet: 'more' }, { sheet: null }]].map(([l, on2, o, off]) => ({ l, bg: on2 ? '#332921' : '#EEE9E2', pick: () => set(on2 ? off : o) })),
+        ['The menu open', st.sheet === 'more', { sheet: 'more' }, { sheet: null }], ['A chord symbol chosen', !!st.chordBox, { chordBox: true, chordDrag: false }, { chordBox: false }], ['A chord symbol dragged', !!st.chordDrag, { chordDrag: true, chordBox: false }, { chordDrag: false }]].map(([l, on2, o, off]) => ({ l, bg: on2 ? '#332921' : '#EEE9E2', pick: () => set(on2 ? off : o) })),
       kb: calmKeys(36, 84, edLit, 728, 112), kbL: calmKeys(36, 96, edLit, 1330, kh) };''')
 
 def EBAR(close_href, play_href):
@@ -218,7 +218,7 @@ PANO = lambda sc, pad: (f'<sc-if value="{{{{panoOn}}}}" hint-placeholder-val="{{
                         f'<div style="flex: none; padding: {pad}; zoom: {{{{zf}}}}">' + PANOSC(sc) + '</div></div></sc-if>')
 def PANOSC(sc, piano=True):
     s = score_grand(0, [list(range(13))], sel=(3, 0), size=1.0, natural=sc, piano=piano, arc=True).replace(ACCENT, '#85B8DC')
-    return LINELABEL(12 if sc < 1 else 14, '0 0 4px', True) + '<div style="position: relative">' + s + PLAYHEAD(GEO['last']) + '</div>'
+    return LINELABEL(12 if sc < 1 else 14, '0 0 4px', True) + '<div style="position: relative">' + s + PLAYHEAD(GEO['last']) + TEXTBOXES(GEO['last']) + '</div>'
 SCOREAREA = lambda inner: f'<div data-score style="flex: 1; min-height: 0; position: relative">{inner}</div>'
 VGRIP = (f'<div role="separator" aria-orientation="vertical" aria-label="Palette width" aria-valuenow="{{{{pw}}}}" aria-valuemin="280" aria-valuemax="520" tabindex="0" data-tip="Drag to resize" onPointerDown="{{{{dragPanel}}}}" onPointerMove="{{{{dragPanel}}}}" onKeyDown="{{{{keyPanel}}}}" '
          f'style="flex: none; position: relative; z-index: 5; width: 9px; margin: 0 -4px; cursor: col-resize; touch-action: none; display: flex; align-items: center; justify-content: center"><span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; left: 4px; width: 1px; background: {LINE}"></span><span aria-hidden="true" style="position: relative; width: 5px; height: 36px; border-radius: 3px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}"></span></div>')

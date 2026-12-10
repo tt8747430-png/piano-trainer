@@ -73,3 +73,14 @@ export function chordSuggestions(draft: Draft, tick: Tick, typed: string): Chord
   const start = comparable(typed)
   return [...offered].filter(([symbol]) => comparable(symbol).startsWith(start)).map(([, c]) => c)
 }
+
+const chordTicks = (draft: Draft): Tick[] =>
+  barsOf(draft).flatMap(({ bar, start }) => bar.chords.map((placed) => start + placed.at))
+
+export function movesChordAlone(draft: Draft, from: Tick, to: Tick): boolean {
+  const moved = movedChord(draft, from, to)
+  if (!moved || moved.at !== to) return false
+  const others = chordTicks(draft).filter((tick) => tick !== from)
+  const after = chordTicks(moved.draft).filter((tick) => tick !== to)
+  return others.length === after.length && others.every((tick, at) => tick === after[at])
+}
