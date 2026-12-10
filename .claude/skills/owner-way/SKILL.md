@@ -1,6 +1,6 @@
 ---
 name: owner-way
-description: Use at the start of every session in the piano-trainer repo, and whenever the owner sends feedback, screenshots, "continue", "improve", "review in a loop", "make it like Flat/Dorico/Chordify/Mindscape", asks for agents, rounds or mockups, asks why something takes long, or any screen is built or changed, even when they don't name the skill.
+description: Use in the piano-trainer repo by section, when a RULES.md line points here (the session-context hook prints those lines at every start), and whenever the owner sends feedback, screenshots, "continue", "improve", "review in a loop", "make it like Flat/Dorico/Chordify/Mindscape", asks for agents, rounds or mockups, asks why something takes long, or any screen is built or changed, even when they don't name the skill.
 ---
 
 # Working for the piano-trainer owner

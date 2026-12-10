@@ -15,7 +15,7 @@ Vercel.
 
 | Read                                                         | For                                                     |
 | ------------------------------------------------------------ | ------------------------------------------------------- |
-| [`owner-way`](.claude/skills/owner-way/SKILL.md)             | how the owner wants work run; at every session start    |
+| [`owner-way`](.claude/skills/owner-way/SKILL.md)             | how the owner wants work run; by section, from `RULES.md` |
 | [`seven-questions`](.claude/skills/seven-questions/SKILL.md) | every screen, before each publish and port; its Scan first too |
 | [`edge-lines`](.claude/skills/edge-lines/SKILL.md)           | every screen: lines drawn, cards, focus, by the laws    |
 | [PRODUCT.md](PRODUCT.md)                                     | who it is for, what it claims, what stays true          |

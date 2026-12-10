@@ -115,3 +115,15 @@ consolidate. what about updating to typescript 7 … how can you speed up the ar
   incremental. Not adopted yet: `typescript-eslint` 8.75 (its newest) accepts TypeScript below 6.1 only, so the lint
   would break; `CLAUDE.md` pins TypeScript 6 as the owner's major. The move waits for typescript-eslint's support,
   then is one change of its own.
+
+## Round four (owner, 2026-12-10: "the canvas generator and all of these python scripts … consolidate, merge, automate";
+
+"no we still refactor the instructions to speed up the development and designin g")
+
+- The canvas: `build.py` one ordered list; no absolute path (`CANVAS`, `REPO`); the runtime found on its own
+  (`checks/runtime.mjs`); `rebuild.sh` runs build, shadow, index, regress and the dead-patch check; dead patches and a
+  shadowed kit name removed; the editor's two sizes from one script (`LAP`, `EDSIZE`); `ADDKEYS` fails the build on a
+  missing marker.
+- The instructions: `RULES.md` never repeats `CLAUDE.md` (always loaded); the manual rebuild named nowhere; answered
+  asks moved out of the plan (the hook's context 32 → 31 KB); `owner-way` read by section from its `RULES.md`
+  pointers, not whole at every start (about 5k tokens a session).
