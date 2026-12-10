@@ -232,5 +232,14 @@ Ported to the app (2026-12-10): Staff size, Space between staves and Space betwe
 wide, right-aligned, still numbers, 44 high on touch) with its unit in a fixed 56 column, so the fields line up, over
 its slider (`NumberSlider`, `LayoutPanel.tsx`). Text styles: the font a dropdown, then "On the page" (Title 18–48 pt,
 Credits 8–20 pt) and "In the music" (Words 8–20 pt), typed in points (`TITLE_PT`, `CREDIT_PT`, `WORD_PT`; every saved
-size is inside its range, so nothing saved changes). Waits on engraving: a font per part, and sizes for chord symbols
-and tempo and expressions.
+size is inside its range, so nothing saved changes).
+
+Ported in full (2026-12-10): each of the five parts, Title, Credits, Words, Chord symbols (8–24 pt, 15) and Tempo and
+expressions (8–20 pt, 13), is a label over its own font pop-up (each name in its own face) and its size field, as the
+board's rows; the section's summary is the one font used, or "Mixed fonts". A layout saves `text` as one `{ font,
+size }` per part (`TEXT_POINTS`, `shared/lib/text-style.ts`); `savedLayout` still reads the older `{ font, title,
+credits, words }`, that font given to every part, so no saved choice is lost. The page carries `--<part>-font` and
+`--<part>-scale` (`usePageText`), set on the score, the page and each line's label row: the on-screen chord symbols and
+the tempo mark (`LabelRow`) and the editor's chord grips (`LineOverlay`) follow them; the engraved page scales
+`g.harm`, `g.tempo` and `g.dir` text by their part (`sizeMusicText`, `verovio/draw.ts`) and Verovio's lyrics by Words.
+The engraving imports `shared/lib/text-style` directly: the index pulls React into the engraving worker.

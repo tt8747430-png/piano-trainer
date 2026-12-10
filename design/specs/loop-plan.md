@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [drags][notation][canvas] A duration dropped on a note; an accidental dragged off
-- Reached: ask recorded; next: check the duration tiles' drop, build the accidental drag-off
+- Item: [layout][notation] A font per text part, and sizes for chord symbols and tempo and expressions
+- Reached: reading the store and engraving
 
 ## The owner's asks, verbatim (open)
 
@@ -88,9 +88,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-- [ ] [layout][notation] A font per text part, and sizes for chord symbols and tempo and expressions (the board's Text
-      styles): a store shape change kept readable from today's saves, and each part's font and size given to the
-      engraving (`textFamily`, Verovio's `harm` and `tempo` fonts).
 
 - [ ] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
       text box's frame, never the grey fill or the blue caret bar; a click chooses it, a double click edits its text,

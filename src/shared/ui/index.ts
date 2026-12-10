@@ -181,7 +181,7 @@ export { SheetPage } from './SheetPage'
 export { PHONE_PAGE_INSET, PHONE_PAGE_MOST, PhoneScorePage } from './PhoneScorePage'
 export { LINES_HEAD, SheetTitle, type TitlePlace } from './SheetTitle'
 export { PageCredits, SheetCredits, type CreditEdit } from './SheetCredits'
-export { PageTextStyle, usePageText } from './page-text'
+export { PageTextStyle, usePageText, useTextScale } from './page-text'
 export { OctaveShift, useOctaveShift } from './octave-shift'
 export { NoteSpelling, useNoteSpelling } from './note-spelling'
 export {

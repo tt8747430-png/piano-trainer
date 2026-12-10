@@ -59,7 +59,7 @@ export function SheetCredits({
       className={cn('flex flex-col gap-0.5', className)}
     >
       {subtitle ? (
-        <p className="text-center font-(family-name:--page-text-font) text-lg leading-6 text-balance wrap-break-word">
+        <p className="text-center font-(family-name:--credits-font) text-lg leading-6 text-balance wrap-break-word">
           <Subtitle text={subtitle} edit={edit} />
         </p>
       ) : null}
@@ -96,7 +96,7 @@ export function PageCredits({
     <div data-slot="sheet-credits" style={{ ...text, ...shift }} className="flex flex-col">
       {subtitle ? (
         <p
-          className="text-center font-(family-name:--page-text-font) text-lg leading-6 text-balance wrap-break-word"
+          className="text-center font-(family-name:--credits-font) text-lg leading-6 text-balance wrap-break-word"
           style={{ paddingTop: CREDITS_GAP }}
         >
           <Subtitle text={subtitle} edit={edit} />
@@ -105,10 +105,10 @@ export function PageCredits({
       {words.length + music.length > 0 || arranger ? (
         <div
           className={cn(
-            'flex justify-between font-(family-name:--page-text-font) text-foreground',
+            'flex justify-between font-(family-name:--credits-font) text-foreground',
             phone
-              ? 'gap-4 text-[calc(0.75rem*var(--credit-scale))]/[1.33]'
-              : 'gap-6 text-[calc(0.8125rem*var(--credit-scale))]/[1.385]',
+              ? 'gap-4 text-[calc(0.75rem*var(--credits-scale))]/[1.33]'
+              : 'gap-6 text-[calc(0.8125rem*var(--credits-scale))]/[1.385]',
           )}
           style={{ paddingTop: phone ? PHONE_HEAD_GAP : PAGE_HEAD_GAP }}
         >

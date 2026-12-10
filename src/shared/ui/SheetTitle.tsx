@@ -33,7 +33,7 @@ export function SheetTitle({
       data-slot="sheet-title"
       style={{ ...text, ...shift }}
       className={cn(
-        'font-(family-name:--page-text-font) leading-tight text-balance wrap-break-word outline-none',
+        'font-(family-name:--title-font) leading-tight text-balance wrap-break-word outline-none',
         PLACES[place],
       )}
     >

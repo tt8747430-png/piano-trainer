@@ -40,6 +40,9 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] [layout][notation] A font per text part, and sizes for chord symbols and tempo and expressions (the board's Text
+      styles): a store shape change kept readable from today's saves, and each part's font and size given to the
+      engraving (`textFamily`, Verovio's `harm` and `tempo` fonts).
 - [x] [drags][notation][canvas] (2026-12-10, first) A duration tile dropped on a note gives it that length; an
       accidental dragged off its note removes it (released more than a space away), one Undo each. Built though no
       competitor has them: absence there is no reason to leave a gesture out.

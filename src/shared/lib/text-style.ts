@@ -7,18 +7,31 @@ export interface PointRange {
   readonly standard: number
 }
 
-export const TITLE_PT: PointRange = { min: 18, max: 48, step: 1, standard: 30 }
-export const CREDIT_PT: PointRange = { min: 8, max: 20, step: 0.5, standard: 13 }
-export const WORD_PT: PointRange = { min: 8, max: 20, step: 0.5, standard: 13 }
+export const TEXT_PARTS = ['title', 'credits', 'words', 'chords', 'tempo'] as const
+export type TextPart = (typeof TEXT_PARTS)[number]
 
-export interface TextStyle {
-  readonly font: TextFont
-  readonly title: number
-  readonly credits: number
-  readonly words: number
+export const TEXT_POINTS: Readonly<Record<TextPart, PointRange>> = {
+  title: { min: 18, max: 48, step: 1, standard: 30 },
+  credits: { min: 8, max: 20, step: 0.5, standard: 13 },
+  words: { min: 8, max: 20, step: 0.5, standard: 13 },
+  chords: { min: 8, max: 24, step: 0.5, standard: 15 },
+  tempo: { min: 8, max: 20, step: 0.5, standard: 13 },
 }
 
-export const TEXT_STYLE: TextStyle = { font: 'serif', title: 30, credits: 13, words: 13 }
+export interface PartStyle {
+  readonly font: TextFont
+  readonly size: number
+}
+
+export type TextStyle = Readonly<Record<TextPart, PartStyle>>
+
+export const TEXT_STYLE: TextStyle = {
+  title: { font: 'serif', size: 30 },
+  credits: { font: 'serif', size: 13 },
+  words: { font: 'serif', size: 13 },
+  chords: { font: 'serif', size: 15 },
+  tempo: { font: 'serif', size: 13 },
+}
 
 export const TEXT_FONT_NAMES: Readonly<Record<TextFont, string>> = {
   serif: 'Iowan Old Style',
@@ -30,7 +43,7 @@ const FONT_FAMILIES: Readonly<Record<TextFont, string>> = {
   sans: 'var(--font-sans)',
 }
 
-export const textFamily = (style: TextStyle): string => FONT_FAMILIES[style.font]
-export const titleScale = (style: TextStyle): number => style.title / TEXT_STYLE.title
-export const creditScale = (style: TextStyle): number => style.credits / TEXT_STYLE.credits
-export const wordScale = (style: TextStyle): number => style.words / TEXT_STYLE.words
+export const fontFamily = (font: TextFont): string => FONT_FAMILIES[font]
+export const textFamily = (style: TextStyle, part: TextPart): string => fontFamily(style[part].font)
+export const textScale = (style: TextStyle, part: TextPart): number =>
+  style[part].size / TEXT_POINTS[part].standard

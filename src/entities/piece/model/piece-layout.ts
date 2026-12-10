@@ -1,11 +1,12 @@
 import { LABEL_REACH, type LabelShift, type LabelShifts } from '@/shared/lib/notation'
 import {
-  CREDIT_PT,
   isRecord,
   TEXT_FONTS,
+  TEXT_POINTS,
   TEXT_STYLE,
-  TITLE_PT,
-  WORD_PT,
+  type PartStyle,
+  type TextFont,
+  type TextPart,
   type TextStyle,
 } from '@/shared/lib'
 import {
@@ -156,6 +157,27 @@ export const STANDARD_LAYOUT: FullLayout = {
   staffNames: STAFF_NAMING,
 }
 
+function partStyleOf(saved: unknown, part: TextPart, font: TextFont | undefined): PartStyle {
+  const standard = TEXT_STYLE[part]
+  if (isRecord(saved))
+    return {
+      font: oneOf(TEXT_FONTS, saved.font) ?? standard.font,
+      size: inRange(saved.size, TEXT_POINTS[part]) ?? standard.size,
+    }
+  return { font: font ?? standard.font, size: inRange(saved, TEXT_POINTS[part]) ?? standard.size }
+}
+
+function textStyleOf(saved: Readonly<Record<string, unknown>>): TextStyle {
+  const font = oneOf(TEXT_FONTS, saved.font)
+  return {
+    title: partStyleOf(saved.title, 'title', font),
+    credits: partStyleOf(saved.credits, 'credits', font),
+    words: partStyleOf(saved.words, 'words', font),
+    chords: partStyleOf(saved.chords, 'chords', font),
+    tempo: partStyleOf(saved.tempo, 'tempo', font),
+  }
+}
+
 function inRange(value: unknown, range: Range): number | undefined {
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined
   const stepped = Math.round(value / range.step) * range.step
@@ -210,15 +232,7 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   }
   keep('hideEmpty', oneOf(HIDE_EMPTY, saved.hideEmpty))
   keep('font', oneOf(MUSIC_FONTS, saved.font))
-  if (isRecord(saved.text)) {
-    const text = saved.text
-    keep('text', {
-      font: oneOf(TEXT_FONTS, text.font) ?? TEXT_STYLE.font,
-      title: inRange(text.title, TITLE_PT) ?? TEXT_STYLE.title,
-      credits: inRange(text.credits, CREDIT_PT) ?? TEXT_STYLE.credits,
-      words: inRange(text.words, WORD_PT) ?? TEXT_STYLE.words,
-    })
-  }
+  if (isRecord(saved.text)) keep('text', textStyleOf(saved.text))
   if (isRecord(saved.staffNames)) {
     const names = saved.staffNames
     keep('staffNames', {

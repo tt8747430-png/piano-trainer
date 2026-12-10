@@ -2,7 +2,6 @@ import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Midi, Tick, TimeSignature } from '@/shared/lib/music'
 import type { NextLine, Score, StaffId, StaffLabels } from '@/shared/lib/notation'
-import { wordScale } from '@/shared/lib'
 import { PageTextStyle, usePageText } from '../page-text'
 import { useSameWhileEqual } from '../use-same-while-equal'
 import { drawnStaves } from './drawn-staves'
@@ -75,7 +74,7 @@ export function ScoreView({
   )
   const shownLabels = useSameWhileEqual(labels)
   const drawn = useSameWhileEqual(drawnStaves(score, staff, staves))
-  const words = wordScale(useContext(PageTextStyle))
+  const textStyle = useContext(PageTextStyle)
   const ranges = useContext(NoteRangesShown)
   const hiddenShown = useContext(HiddenMarksShown)
   const { beams, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones } =
@@ -104,7 +103,7 @@ export function ScoreView({
         labels: shownLabels,
         fill,
         gap,
-        words,
+        text: textStyle,
         style: { beams, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones },
       },
       stopped.signal,
@@ -129,7 +128,7 @@ export function ScoreView({
     shownLabels,
     fill,
     gap,
-    words,
+    textStyle,
     beams,
     tupletNumber,
     tupletBracket,

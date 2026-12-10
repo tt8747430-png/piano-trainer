@@ -46,6 +46,7 @@ import {
   type ScoreLayout,
   type SheetPoint,
 } from '@/shared/ui/score'
+import { useTextScale } from '@/shared/ui'
 import { layerAt, layerOfNote, staffOfLayer, type SheetLineBars } from '../model/line-music'
 import { chordRow, chosenBand } from '../model/chosen-band'
 import {
@@ -185,7 +186,8 @@ export function LineOverlay({
   }
   const barName = useBarName()
   const least = useTouchTarget()
-  const printed = chordNames ? rowChords(layout, music.chords, labels) : []
+  const chordScale = useTextScale('chords')
+  const printed = chordNames ? rowChords(layout, music.chords, labels * chordScale) : []
   const caretStaff = staffOfLayer(layout.staves, layer)
   const placeOf = (open: SheetField, at: Tick): FieldBox | null => {
     if (open.kind === 'chord') {

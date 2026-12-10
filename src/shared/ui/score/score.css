@@ -67,8 +67,11 @@
 [data-slot='score'] g.label tspan[font-style='italic'] {
   fill: var(--muted-foreground);
 }
-[data-slot='score'] :is(g.harm, g.dir, g.tempo) text {
-  font-family: var(--font-display);
+[data-slot='score'] g.harm text {
+  font-family: var(--chords-font, var(--font-display));
+}
+[data-slot='score'] :is(g.dir, g.tempo) text {
+  font-family: var(--tempo-font, var(--font-display));
 }
 [data-slot='score'] g.note.role-root .notehead use,
 [data-slot='score'] g.note.role-3rd .notehead use,
@@ -110,7 +113,7 @@
 }
 [data-slot='score'] g.verse text {
   fill: currentColor;
-  font-family: var(--page-text-font, var(--font-display));
+  font-family: var(--words-font, var(--font-display));
 }
 [data-slot='score'] g.note-chosen g.verse {
   color: var(--foreground);
@@ -123,8 +126,14 @@
   font-family: var(--font-sans);
   font-weight: 700;
 }
-[data-slot='score-page'] :is(g.pgHead, g.verse) text {
-  font-family: var(--page-text-font);
+[data-slot='score-page'] g.pgHead text {
+  font-family: var(--title-font);
+}
+[data-slot='score-page'] g.verse text {
+  font-family: var(--words-font);
+}
+[data-slot='score-page'] g.pgHead tspan.rend:is([text-anchor='start'], [text-anchor='end']) {
+  font-family: var(--credits-font);
 }
 [data-slot='score'] g.note.past-comfortable :is(.notehead use, .stem path, .accid use) {
   fill: var(--range-past-comfortable);

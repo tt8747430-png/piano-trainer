@@ -23,13 +23,16 @@ import {
 import { setNewLayout } from '@/features/edit-piece'
 import { useLocale } from '@/shared/i18n'
 import {
-  CREDIT_PT,
   flipped,
+  fontFamily,
   TEXT_FONT_NAMES,
   TEXT_FONTS,
-  TITLE_PT,
-  WORD_PT,
+  TEXT_PARTS,
+  TEXT_POINTS,
+  type PartStyle,
   type PointRange,
+  type TextPart,
+  type TextStyle,
 } from '@/shared/lib'
 import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/lib/music'
 import {
@@ -247,33 +250,55 @@ function NumberSlider({
   )
 }
 
-function FontSize({
-  label,
-  unit,
-  value,
-  range,
+const fontsUsed = (text: TextStyle): readonly string[] => [
+  ...new Set(TEXT_PARTS.map((part) => TEXT_FONT_NAMES[text[part].font])),
+]
+
+function TextPartRow({
+  part,
+  text,
   onChange,
 }: {
-  label: string
-  unit: string
-  value: number
-  range: PointRange
-  onChange: (value: number) => void
+  part: TextPart
+  text: TextStyle
+  onChange: (text: TextStyle) => void
 }) {
+  const { t } = useTranslation('editor')
+  const label = t(`layout.textParts.${part}`)
+  const style = text[part]
+  const setPart = (next: Partial<PartStyle>) => onChange({ ...text, [part]: { ...style, ...next } })
   return (
-    <div role="group" aria-label={label} className="flex items-center gap-2">
-      <span className="min-w-0 flex-1">{label}</span>
-      <TypedNumber
-        key={value}
-        label={label}
-        unit={unit}
-        value={value}
-        range={range}
-        onChange={onChange}
-      />
+    <div role="group" aria-label={label} className="flex flex-col gap-1.5 py-1">
+      <span>{label}</span>
+      <div className="flex items-center gap-2">
+        <Dropdown
+          bare
+          label={t('layout.textFont', { part: label })}
+          value={style.font}
+          options={TEXT_FONTS.map((each) => ({ value: each, label: TEXT_FONT_NAMES[each] }))}
+          face={(font) => (
+            <span className="font-normal" style={{ fontFamily: fontFamily(font) }}>
+              {TEXT_FONT_NAMES[font]}
+            </span>
+          )}
+          onChange={(font) => setPart({ font })}
+          className="min-w-0 flex-1"
+        />
+        <TypedNumber
+          key={style.size}
+          label={label}
+          unit={t('layout.units.points')}
+          value={style.size}
+          range={TEXT_POINTS[part]}
+          onChange={(size) => setPart({ size })}
+        />
+      </div>
     </div>
   )
 }
+
+const PAGE_PARTS = ['title', 'credits'] as const satisfies readonly TextPart[]
+const MUSIC_PARTS = ['words', 'chords', 'tempo'] as const satisfies readonly TextPart[]
 
 export function LayoutPanel() {
   const { t } = useTranslation(['editor', 'music'])
@@ -596,45 +621,30 @@ export function LayoutPanel() {
         )}
         {fold(
           'text',
-          TEXT_FONT_NAMES[layout.text.font],
+          fontsUsed(layout.text).length === 1
+            ? (fontsUsed(layout.text)[0] ?? '')
+            : t('layout.mixedFonts'),
           <>
-            <Dropdown
-              label={t('layout.textFont')}
-              value={layout.text.font}
-              options={TEXT_FONTS.map((each) => ({ value: each, label: TEXT_FONT_NAMES[each] }))}
-              onChange={(font) => set({ text: { ...layout.text, font } })}
-            />
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 text-sm font-semibold text-muted-foreground">
-                {t('layout.textGroups.page')}
-              </legend>
-              <FontSize
-                label={t('layout.textParts.title')}
-                unit={t('layout.units.points')}
-                range={TITLE_PT}
-                value={layout.text.title}
-                onChange={(title) => set({ text: { ...layout.text, title } })}
-              />
-              <FontSize
-                label={t('layout.textParts.credits')}
-                unit={t('layout.units.points')}
-                range={CREDIT_PT}
-                value={layout.text.credits}
-                onChange={(credits) => set({ text: { ...layout.text, credits } })}
-              />
-            </fieldset>
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 text-sm font-semibold text-muted-foreground">
-                {t('layout.textGroups.music')}
-              </legend>
-              <FontSize
-                label={t('layout.textParts.words')}
-                unit={t('layout.units.points')}
-                range={WORD_PT}
-                value={layout.text.words}
-                onChange={(words) => set({ text: { ...layout.text, words } })}
-              />
-            </fieldset>
+            {(
+              [
+                ['page', PAGE_PARTS],
+                ['music', MUSIC_PARTS],
+              ] as const
+            ).map(([group, parts]) => (
+              <fieldset key={group} className="flex flex-col gap-2">
+                <legend className="mb-1 text-sm font-semibold text-muted-foreground">
+                  {t(`layout.textGroups.${group}`)}
+                </legend>
+                {parts.map((part) => (
+                  <TextPartRow
+                    key={part}
+                    part={part}
+                    text={layout.text}
+                    onChange={(text) => set({ text })}
+                  />
+                ))}
+              </fieldset>
+            ))}
           </>,
         )}
         {fold(

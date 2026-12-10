@@ -16,6 +16,7 @@ import { CHORD_ROW, chordKey, labelKey } from '@/shared/lib/notation'
 import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
+import { usePageText, useTextScale } from '../page-text'
 
 const PHONE_LABEL_REM = 0.75
 const LABEL_REM = 0.875
@@ -73,10 +74,10 @@ function partsOf(
             key: 'tempo',
             node: print(
               { kind: 'tempo', tempo },
-              <>
+              <span className="font-(family-name:--tempo-font) text-[calc(1em*var(--tempo-scale,1))]">
                 <span className="font-music">{unitNote(tempoUnit ?? beatUnit(meter))}</span> ={' '}
                 {tempoMark(tempo, tempoUnit ?? beatUnit(meter), meter)}
-              </>,
+              </span>,
             ),
           },
         ]),
@@ -114,7 +115,8 @@ export function LabelRow({
   const labelRem = useMediaQuery(PHONE_UPRIGHT) ? PHONE_LABEL_REM : LABEL_REM
   const last = layout.measures.at(-1)
   const end = last ? last.x + last.width : layout.width
-  const shown = rowChords(layout, chords, size)
+  const text = usePageText()
+  const shown = rowChords(layout, chords, size * useTextScale('chords'))
   const shifts = use(LabelShiftsShown)
   const half = spaceOf(layout) / 2
   const said = layout.measures.map((measure, index) => {
@@ -123,7 +125,11 @@ export function LabelRow({
     return { measure, parts }
   })
   return (
-    <div data-slot="line-labels" className="absolute inset-x-0 bottom-full" style={{ height: row }}>
+    <div
+      data-slot="line-labels"
+      className="absolute inset-x-0 bottom-full"
+      style={{ ...text, height: row }}
+    >
       {said.map(({ measure, parts }, index) => {
         if (parts.length === 0) return null
         const next = said.find((other, at) => at > index && other.parts.length > 0)
@@ -166,7 +172,7 @@ export function LabelRow({
             key={at}
             aria-hidden
             data-slot="chord-symbol"
-            className="absolute bottom-0.5 font-display leading-none font-bold whitespace-nowrap"
+            className="absolute bottom-0.5 font-[family-name:var(--chords-font,var(--font-display))] leading-none font-bold whitespace-nowrap"
             style={{
               left: x,
               fontSize: px,

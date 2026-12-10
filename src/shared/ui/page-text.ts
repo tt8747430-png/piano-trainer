@@ -1,10 +1,10 @@
-import { createContext, useContext, type CSSProperties } from 'react'
+import { createContext, use, useContext, type CSSProperties } from 'react'
 import {
-  creditScale,
+  TEXT_PARTS,
   TEXT_STYLE,
   textFamily,
-  titleScale,
-  wordScale,
+  textScale,
+  type TextPart,
   type TextStyle,
 } from '@/shared/lib'
 
@@ -12,10 +12,12 @@ export const PageTextStyle = createContext<TextStyle>(TEXT_STYLE)
 
 export function usePageText(): CSSProperties {
   const style = useContext(PageTextStyle)
-  return {
-    '--page-text-font': textFamily(style),
-    '--title-scale': titleScale(style),
-    '--credit-scale': creditScale(style),
-    '--word-scale': wordScale(style),
-  }
+  return Object.fromEntries(
+    TEXT_PARTS.flatMap((part) => [
+      [`--${part}-font`, textFamily(style, part)],
+      [`--${part}-scale`, textScale(style, part)],
+    ]),
+  )
 }
+
+export const useTextScale = (part: TextPart): number => textScale(use(PageTextStyle), part)

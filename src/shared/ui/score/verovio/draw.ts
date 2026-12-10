@@ -1,3 +1,4 @@
+import { textScale, type TextStyle } from '@/shared/lib/text-style'
 import type { Midi, NoteSpeller, TimeSignature } from '@/shared/lib/music'
 import {
   scoreToMei,
@@ -29,7 +30,7 @@ export interface DrawOptions {
   readonly fill?: number | undefined
   readonly labels?: StaffLabels | undefined
   readonly gap?: number | undefined
-  readonly words?: number | undefined
+  readonly text?: TextStyle | undefined
   readonly style?: NotationStyle | undefined
 }
 
@@ -62,12 +63,13 @@ export async function drawScore(
       scale,
       braced: options.staves.length > 1,
       gap: options.gap,
-      words: options.words,
+      words: options.text && textScale(options.text, 'words'),
     })
     const sheet = host.ownerDocument.createElement('div')
     sheet.innerHTML = svg
     const element = sheet.querySelector('svg')
     if (!element) throw new Error('Verovio drew no score')
+    if (options.text) sizeMusicText(element, options.text)
     drawJazzMarks(element, score)
     centreFourBarRepeats(element)
     restyleLines(element)
@@ -143,16 +145,26 @@ function creditsAside(element: SVGSVGElement, credits: HeadCredits | undefined) 
   })
 }
 
+function scaleFontSizes(element: SVGSVGElement, selector: string, factor: number) {
+  if (factor === 1) return
+  for (const text of element.querySelectorAll(selector)) {
+    const size = text.getAttribute('font-size') ?? ''
+    const value = Number.parseFloat(size)
+    if (Number.isFinite(value))
+      text.setAttribute('font-size', `${value * factor}${size.replace(/^[\d.]+/, '')}`)
+  }
+}
+
+function sizeMusicText(element: SVGSVGElement, text: TextStyle) {
+  scaleFontSizes(element, 'g.harm [font-size]', textScale(text, 'chords'))
+  scaleFontSizes(element, ':is(g.tempo, g.dir) [font-size]', textScale(text, 'tempo'))
+}
+
 function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) {
   const { page } = options
   creditsAside(element, options.credits)
-  if (page.title !== 1)
-    for (const text of element.querySelectorAll('g.pgHead [font-size]')) {
-      const size = text.getAttribute('font-size') ?? ''
-      const value = Number.parseFloat(size)
-      if (Number.isFinite(value))
-        text.setAttribute('font-size', `${value * page.title}${size.replace(/^[\d.]+/, '')}`)
-    }
+  scaleFontSizes(element, 'g.pgHead [font-size]', textScale(page.text, 'title'))
+  sizeMusicText(element, page.text)
   drawJazzMarks(element, score)
   centreFourBarRepeats(element)
   restyleLines(element)
