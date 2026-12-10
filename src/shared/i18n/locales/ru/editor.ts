@@ -780,6 +780,8 @@ export const editor: LocaleResources['editor'] = {
     stemAcross: 'Перетащить через ноту',
     hairpin: 'Крещендо или диминуэндо',
     wedgeToNote: 'Протянуть вилочку к ноте',
+    tileToNote: 'Поставить знак на ноту',
+    tileDrag: 'Перетащить плитку на ноту',
   },
   shortcuts: {
     group: 'Редактор нот',

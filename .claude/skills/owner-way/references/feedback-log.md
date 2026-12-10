@@ -117,6 +117,7 @@ owner's, typos fixed.
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
 - **Publish in batches (owner, 2026-12-10: "do you really need to publish the artifact so often, don't you have it locally?"):** boards are checked locally from their shots; the canvas is published once a queue item is finished or about five ledger lines are pending, never after each change.
+- **A palette tile dragged onto a note (owner's ask, real-life gestures, 2026-12-10):** MuseScore's drag from the palette: the tile's face follows the pointer and, dropped on a note, chooses it and acts; a 350 ms hold on touch.
 - **Hairpins drawn out from a note (owner's ask, real-life gestures, 2026-12-10):** the chosen note's wedge grips under its staff, dragged to a note, draw a crescendo (<) or a diminuendo (>).
 - **A note dragged sideways (owner's ask, real-life gestures, 2026-12-10):** the chosen note's grip moves it in time past its neighbours; swapping no longer fails in parts with overlapping notes.
 - **Ties and slurs drawn as arcs (owner's ask, real-life gestures, 2026-12-10):** the chosen note's arc grip, dragged to a note, ties (next note, same pitch) or slurs.

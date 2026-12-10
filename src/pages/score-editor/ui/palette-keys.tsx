@@ -6,6 +6,7 @@ import { KeysWait, ToolKey } from '@/shared/ui'
 import type { PaletteCategory } from '../model/palette-categories'
 import type { Tool } from '../model/shortcuts'
 import { PaletteTipSide, RecentTools, useKeyTip, usePaletteForm } from './palette-form'
+import { useTileDrag } from './use-tile-drag'
 
 const PRESSED = 'aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed:hover:bg-muted'
 
@@ -98,32 +99,37 @@ export function PaletteKey({
   const tip = useKeyTip(label, tool)
   const tipSide = use(PaletteTipSide)
   const form = usePaletteForm()
+  const drag = useTileDrag(children)
   const name = id ?? tool
   const place = recent === null || name === undefined ? -1 : recent.indexOf(name)
   if (recent !== null && place < 0) return null
   return (
-    <ToolKey
-      label={label}
-      data-span={span}
-      tip={tip}
-      tipSide={tipSide}
-      className={cn(
-        form === 'toolbar' ? TOOLBAR_TILE : form === 'bar' ? BAR_TILE : cn(TILE, PRESSED),
-        span === 'wide' && WIDE,
-        className,
-      )}
-      style={recent === null ? undefined : { order: place }}
-      onClick={
-        onClick &&
-        ((event) => {
-          onClick(event)
-          if (name !== undefined && recent === null) notePaletteToolUsed(settings, name)
-        })
-      }
-      {...props}
-    >
-      {children}
-    </ToolKey>
+    <>
+      <ToolKey
+        label={label}
+        data-span={span}
+        tip={tip}
+        tipSide={tipSide}
+        className={cn(
+          form === 'toolbar' ? TOOLBAR_TILE : form === 'bar' ? BAR_TILE : cn(TILE, PRESSED),
+          span === 'wide' && WIDE,
+          className,
+        )}
+        style={recent === null ? undefined : { order: place }}
+        onClick={
+          onClick &&
+          ((event) => {
+            onClick(event)
+            if (name !== undefined && recent === null) notePaletteToolUsed(settings, name)
+          })
+        }
+        {...(onClick ? { onPointerDown: drag.onPointerDown } : {})}
+        {...props}
+      >
+        {children}
+      </ToolKey>
+      {drag.ghost}
+    </>
   )
 }
 
@@ -144,28 +150,33 @@ export function SignTile({
 >) {
   const tip = useKeyTip(label, tool)
   const wait = use(KeysWait)
+  const drag = useTileDrag(children)
   if (use(RecentTools) !== null) return null
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={wait === null ? tip : `${label}: ${wait}`}
-      aria-pressed={pressed}
-      aria-disabled={wait !== null || undefined}
-      data-span="wide"
-      {...props}
-      onClick={wait === null ? props.onClick : undefined}
-      className={cn(
-        'flex min-w-0 items-center justify-center px-1 text-foreground/80 transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:z-10 focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 disabled:hover:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent motion-reduce:transition-none',
-        TILE,
-        WIDE,
-        PRESSED,
-      )}
-    >
-      <span aria-hidden className="flex h-9 shrink-0 justify-center">
-        {children}
-      </span>
-    </button>
+    <>
+      <button
+        type="button"
+        aria-label={label}
+        title={wait === null ? tip : `${label}: ${wait}`}
+        aria-pressed={pressed}
+        aria-disabled={wait !== null || undefined}
+        data-span="wide"
+        {...(props.onClick ? { onPointerDown: drag.onPointerDown } : {})}
+        {...props}
+        onClick={wait === null ? props.onClick : undefined}
+        className={cn(
+          'flex min-w-0 items-center justify-center px-1 text-foreground/80 transition-colors duration-150 ease-out hover:bg-accent hover:text-foreground focus-visible:z-10 focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 disabled:hover:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent motion-reduce:transition-none',
+          TILE,
+          WIDE,
+          PRESSED,
+        )}
+      >
+        <span aria-hidden className="flex h-9 shrink-0 justify-center">
+          {children}
+        </span>
+      </button>
+      {drag.ghost}
+    </>
   )
 }
 

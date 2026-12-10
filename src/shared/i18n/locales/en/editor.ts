@@ -768,6 +768,8 @@ export const editor = {
     stemAcross: 'Drag it across the note',
     hairpin: 'Crescendo or diminuendo',
     wedgeToNote: 'Drag a wedge to a note',
+    tileToNote: 'Put a mark on a note',
+    tileDrag: 'Drag its tile to the note',
   },
   shortcuts: {
     group: 'Score editor',

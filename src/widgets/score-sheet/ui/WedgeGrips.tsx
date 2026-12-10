@@ -31,7 +31,10 @@ export function WedgeGrips({
   if (!lines) return null
   const space = spaceOf(layout)
   const centre = xAtTick(layout, caret)
-  const y = lines.bottom + 1.6 * space
+  const under = (layout.marks ?? [])
+    .filter((mark) => mark.staff === staff && mark.tick === caret && mark.top >= lines.bottom)
+    .reduce((lowest, mark) => Math.max(lowest, mark.bottom + 0.8 * space), 0)
+  const y = Math.max(lines.bottom + 1.6 * space, under)
   const wide = space
   const tall = 0.35 * space
   const onsets = (layout.columns ?? [])

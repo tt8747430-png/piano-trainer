@@ -87,14 +87,14 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
   - [x] a note dragged sideways moves it in time (pending publish);
   - [x] a stem dragged across its note flips it (pending publish);
   - [x] an audit of every feature for its pen-and-paper gesture (Sibelius `DRAG_INTERACTIONS.md` §0–6 against the
-    spec's built drags), each found one queued here:
-  - [ ] a palette tile dragged onto a note puts its mark there (MuseScore's drag from a palette; Flat and Dorico
-    apply to the selection);
+        spec's built drags), each found one queued here:
+  - [x] a palette tile dragged onto a note puts its mark there (pending publish) (MuseScore's drag from a palette; Flat and Dorico
+        apply to the selection);
   - [ ] a rest dragged up or down moves it on the staff (Sibelius N3, MEI `loc`);
   - [ ] a stem's tip dragged along its stem lengthens or shortens it (Sibelius N7, MEI `stem.len`);
   - [ ] a beam dragged across its notes flips its stems (Sibelius N8, the stem gesture for a whole beam);
   - [ ] a tie's or slur's middle dragged up or down flips or deepens its arch (Sibelius N14, L9; MEI `curvedir`,
-    `bulge`);
+        `bulge`);
   - [ ] a tuplet's number dragged across its notes flips it (Sibelius N20, MEI `bracket.place`);
   - [ ] a note dragged onto the other hand's staff crosses it there (Dorico's cross-staff, Sibelius D0.6);
   - [ ] ⌥-drag copies a mark to where it is dropped (Sibelius ⌥-click, MuseScore ⌃⇧-drag);

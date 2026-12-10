@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · TILEDROP · Keyboard shortcuts › On the score gains Put a mark on a note (Drag its tile to the note): any palette tile dragged onto a notehead chooses that note and applies the tile, as MuseScore's palette drag · EditorLaptop, EditorDraftLaptop · **pending**
+
 - 2026-12-10 · WEDGES · the chosen note carries two wedge grips under its staff, < before it and > after it (the selection's blue), "Drag to a note: crescendo" and "… diminuendo", and Keyboard shortcuts › On the score lists Crescendo or diminuendo (Drag a wedge to a note) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
 
 - 2026-12-10 · STEMFLIP · Keyboard shortcuts › On the score gains Flip a stem (Drag it across the note) · EditorLaptop, EditorDraftLaptop · **pending**

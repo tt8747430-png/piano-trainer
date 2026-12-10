@@ -434,6 +434,17 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### A palette tile dragged onto a note (2026-12-10)
+
+From the gesture audit (MuseScore drags a palette cell onto the score; Flat and Dorico apply to the selection): any
+palette tile, the toolbar's and the phone bar's too, dragged past 8 lifts a copy of its face (a 44 card with a soft
+shadow) that follows the pointer; released over a notehead, that note is chosen and the tile acts on it as a click
+would, its own Undo; released elsewhere, nothing. A tile greyed for want of a note still drags, so a mark goes straight
+onto any note. On touch the tile lifts after a 350 ms hold, so a swipe still scrolls the palette. Every bar's target
+registers its notes (`noteDropTarget`, `chooseNoteAt`), the tile's drag is `useTileDrag`. Keyboard shortcuts › On the
+score lists Put a mark on a note · Drag its tile to the note. The chosen note's wedge grips stand below any dynamic it
+carries, so they never cover it.
+
 #### Hairpins drawn from wedge grips (2026-12-10)
 
 The owner's pen-and-paper ask, as a pen draws a hairpin out from under a note: the chosen note carries two wedge grips

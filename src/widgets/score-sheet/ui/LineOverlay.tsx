@@ -61,6 +61,7 @@ import { useDragAlong } from './use-drag-along'
 import { around, ScoreTarget } from './ScoreTarget'
 import { useTouchTarget } from './use-touch-target'
 import { useShiftGrab } from './use-shift-grab'
+import { noteDropTarget } from './note-drop'
 
 const GRIP = { before: 14, after: 22, over: 16 } as const
 const CHORD_REACH = 3.5
@@ -748,6 +749,24 @@ export function LineOverlay({
             type="button"
             tabIndex={-1}
             aria-label={barName(printedBar(placed?.index ?? 0, line.pickup), chords.join(' '))}
+            ref={noteDropTarget((x, y, element) => {
+              const box = element.getBoundingClientRect()
+              const zoom = zoomOf(element, box)
+              const picked = pickAt(
+                layout,
+                measure.x + (x - box.left) / zoom,
+                (y - box.top) / zoom - row,
+              )
+              if (!picked) return false
+              onPlace(
+                line.start + picked.tick,
+                staffLayer(picked.staff),
+                false,
+                undefined,
+                picked.grace,
+              )
+              return true
+            })}
             onDoubleClick={write(index)}
             onMouseMove={hover(index)}
             onMouseLeave={hide}
