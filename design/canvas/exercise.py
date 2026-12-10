@@ -1,10 +1,4 @@
-EX68 = EX.replace("    return { ...common(st, set),", r'''    const marks = { 60: [ROLE[1], 'C'], 64: ['#F3D9A8', 'E'], 65: ['#F3D9A8', 'F'], 67: ['#F3D9A8', 'G'], 69: ['#F3D9A8', 'A'] };
-    const order = st.order ?? 'Circle of fifths';
-    return { ...common(st, set), kbE: calmKeys(55, 79, marks, 402, 150), kbLE: calmKeys(48, 96, marks, 1462, 180),
-      keyShort: NN[key], playing: !!st.playing, notPlaying: !st.playing, toggle: () => set({ playing: !st.playing }),
-      favFill: st.fav ? '#C2554A' : 'none', keysOn: st.sheet === 'keys', openKeys: () => set({ sheet: 'keys' }),
-      tgL: (st.tg ?? 108) + ' BPM', tgDn: () => set({ tg: Math.max(bpm, (st.tg ?? 108) - 4) }), tgUp: () => set({ tg: (st.tg ?? 108) + 4 }),
-      orderSeg: seg(['Circle of fifths', 'Chromatic'], order, (l) => set({ order: l })),''', 1)
+EX68 = ADDKEYS(EX, "kbE: calmKeys(55, 79, marks, 402, 150), kbLE: calmKeys(48, 96, marks, 1462, 180),\n      keyShort: NN[key], playing: !!st.playing, notPlaying: !st.playing, toggle: () => set({ playing: !st.playing }),\n      favFill: st.fav ? '#C2554A' : 'none', keysOn: st.sheet === 'keys', openKeys: () => set({ sheet: 'keys' }),\n      tgL: (st.tg ?? 108) + ' BPM', tgDn: () => set({ tg: Math.max(bpm, (st.tg ?? 108) - 4) }), tgUp: () => set({ tg: (st.tg ?? 108) + 4 }),\n      orderSeg: seg(['Circle of fifths', 'Chromatic'], order, (l) => set({ order: l })),", "    const marks = { 60: [ROLE[1], 'C'], 64: ['#F3D9A8', 'E'], 65: ['#F3D9A8', 'F'], 67: ['#F3D9A8', 'G'], 69: ['#F3D9A8', 'A'] };\n    const order = st.order ?? 'Circle of fifths';\n")
 assert EX68 != EX, 'EX return not found'
 TOP68 = TOP60.replace('Scales and keys</span>', 'Exercise</span>').replace('href="Main.dc.html" aria-label="Back to Practice"', 'href="FingerTechnique.dc.html" aria-label="Back to Finger technique"').replace(ROUND60("Settings", COG, "openSet"), '')
 TITLE68 = (f'<div style="flex: none; display: flex; flex-direction: column; gap: 4px">'

@@ -22,8 +22,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Area: `score-editor`
-- Item: Layout's controls as proper text controls, grouped.
-- Reached: laptop editor boards from one script (a42c6e4a3); next: the editor's eight key injections as one helper
+- Item: Hairpins and slurs redrawn so they do not mislead; then the stem drag to another beam
+- Reached: owner asked again (2026-12-10); moved to the top; research next
 
 ## The owner's asks, verbatim (open)
 
@@ -77,6 +77,10 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
+- [ ] [drags][notation][canvas][look] (first) Hairpins (crescendo, diminuendo) and slurs redrawn so they do not mislead: their look and their handles
+      researched in MuseScore, Dorico, Sibelius and Flat, then built.
+- [ ] [drags][canvas] (first) The stem drag to another beam fixed (it does not work), with a visible handle point at the stem's tip
+      to grab, as the owner drew.
 - [ ] [layout][words][canvas][look] (first) Layout's controls as proper text controls, grouped: Space between staves a real slider with its value,
       Text styles as font and size fields grouped by what they print; every Layout bug found fixed.
 - [ ] [text][drags][canvas][look] (2026-12-10, first) Text on the score as text boxes: a chord symbol (and every printed text) chosen shows a
@@ -89,10 +93,6 @@ after every compaction, so the plan is read from the file, never from a summary.
       Frescobaldi); groups named as musicians look for them; keys never hidden when nothing is chosen (greyed with
       their reason, in place); the Text section's names never cut and its glyphs never clipped; each choice and why
       written in the spec as rulings, with the old choices and why they failed, so they are not made again.
-- [ ] [drags][canvas] (first) The stem drag to another beam fixed (it does not work), with a visible handle point at the stem's tip
-      to grab, as the owner drew.
-- [ ] [drags][notation][canvas][look] (first) Hairpins (crescendo, diminuendo) and slurs redrawn so they do not mislead: their look and their handles
-      researched in MuseScore, Dorico, Sibelius and Flat, then built.
 - [ ] [notation][data] The 128th note (the tick grid doubled, every saved song kept). Waits for the owner's word on saved data:
       5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
       in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the

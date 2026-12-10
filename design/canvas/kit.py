@@ -299,6 +299,11 @@ def POPOVER(cond, title, body, pos='right: 40px; top: 64px', w=380, back='', h='
     return out.replace(f'<h2 style="margin: 0; font-size: 17px; font-weight: 600">{head or title}</h2>', f'<div style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px">{back}<h2 style="margin: 0; font-size: 17px; font-weight: 600">{head or title}</h2></div>', 1) if back else out
 
 
+def ADDKEYS(script, keys, before=''):
+    at = '    return { ...common(st, set),'
+    if at not in script: raise ValueError('ADDKEYS: the script has no ' + at.strip())
+    return script.replace(at, before + at + ' ' + keys, 1)
+
 def js(body):
     return 'class Component extends DCLogic {\n  renderVals() {\n    const st = this.state || {}; const set = (o) => this.setState(o && "toastT" in o ? { ...o, toastS: "sheet" in o ? o.sheet : ((this.state || {}).sheet ?? null) } : o);\n' + R41PRE + '\n' + body + '\n  }\n}\n'
 
