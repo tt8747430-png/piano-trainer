@@ -120,6 +120,11 @@ describe('the View’s views of the music (ADR 0108)', () => {
   it('opens every piece in the view last chosen', async () => {
     const storage = createMemoryStorage()
     const first = await inView('grid', '/play/bz5', { storage })
+    await waitFor(() =>
+      expect(
+        JSON.parse(storage.getItem(SETTINGS_STORAGE_KEY) ?? '{}').state?.scoreView?.music,
+      ).toBe('grid'),
+    )
     first.unmount()
     await renderApp('/play/silent', { storage })
     expect(await screen.findByRole('region', { name: 'Grid' })).toBeInTheDocument()

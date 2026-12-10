@@ -45,6 +45,7 @@ describe('the Player’s phone band and ☰ (items 24–26)', () => {
       'MIDI keyboard, Not connected',
       'Recordings, 0',
       'Annotate',
+      'Duplicate',
       'Share link',
       'Export',
       'Print',

@@ -42,7 +42,16 @@ describe('Settings › MIDI keyboard', () => {
     const sound = screen.getByRole('switch', { name: 'Sound from the app' })
     const was = settingsStore.getState().midi.sound
     await user.click(sound)
-    expect(settingsStore.getState().midi).toEqual({ input: true, device: null, sound: !was })
+    expect(settingsStore.getState().midi).toEqual({
+      input: true,
+      device: null,
+      sound: !was,
+      suspend: false,
+      softest: 0,
+      filterControllers: false,
+      chordWindow: 'normal',
+      commands: { next: null, play: null, previous: null, undo: null },
+    })
   })
 
   it('turns MIDI input off with the MIDI keyboard’s None: the keyboard is no longer heard, nor reconnected as the app opens', async () => {

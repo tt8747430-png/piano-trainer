@@ -87,17 +87,21 @@ describe('the acts on the music in ☰ (items 14, 25)', () => {
   it.each([
     ['a song', '/play/bz5'],
     ['a study', '/play/ex3'],
-  ])('lists what %s has: Annotate, then Share link, Export and Print', async (_music, path) => {
-    const user = userEvent.setup()
-    await renderApp(path)
-    const rows = menuRows(await openMenu(user))
-    expect(rows.slice(rows.indexOf('Annotate'))).toEqual([
-      'Annotate',
-      'Share link',
-      'Export',
-      'Print',
-    ])
-  })
+  ])(
+    'lists what %s has: Annotate, then Duplicate, Share link, Export and Print',
+    async (_music, path) => {
+      const user = userEvent.setup()
+      await renderApp(path)
+      const rows = menuRows(await openMenu(user))
+      expect(rows.slice(rows.indexOf('Annotate'))).toEqual([
+        'Annotate',
+        'Duplicate',
+        'Share link',
+        'Export',
+        'Print',
+      ])
+    },
+  )
 
   it('leaves a run its music alone: no More in its gear (the run boards)', async () => {
     const user = userEvent.setup()
@@ -132,7 +136,18 @@ describe('the acts on the music in ☰ (items 14, 25)', () => {
         .getAllByRole('button')
         .map((row) => row.textContent)
         .filter((row) => row !== ''),
-    ).toEqual(['MusicXML', 'Compressed MusicXML (.mxl)', 'MIDI'])
+    ).toEqual([
+      'Printable PDF (.pdf)',
+      '2-up (.pdf)',
+      'Booklet (.pdf)',
+      'MusicXML',
+      'Compressed MusicXML (.mxl)',
+      'MIDI',
+      'Audio (.wav)',
+      'Audio with click (.wav)',
+      'Graphics (.svg)',
+      'Image (.png)',
+    ])
   })
 
   it('shares an own song with its music, saying the link is copied where there is no share sheet', async () => {
