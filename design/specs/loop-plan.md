@@ -88,8 +88,14 @@ loop then works the queue top to bottom, one item a turn of the steps below, and
 - 2026-12-10: "write in the one place spec and do you really read the feedback in full and hold in memory because it
   is thousands of lines?" (done: decisions only in the spec; the log is history, grepped, never read whole)
 
+- 2026-12-10: "how would you refactor this list of items to read or compact or merge this and how would you refactor
+  the hook to read always the relevant things" · "imrpove also further and further refactor of these and better plan
+  and things like this"
+
 ## Queue
 
+- [ ] (2026-12-10, first) The instructions refactored, as `design/specs/instructions-refactor.md`, steps 1 to 7 in order,
+      one commit each; then the Layout item.
 - [x] (first) Speed: one reusable editor check script (`checks/editor.mjs`: modes, sizes, scroll and ring checks) instead of a scratch script per item; bug fixes with no look change go straight to the app, the canvas only for what changes the look.
 - [x] (2026-12-10) Chords typed in the chord's own box: a double click turns the printed chord into its
       text, typed in place in the score's face and size, the box growing with the text; no field card; the suggested
