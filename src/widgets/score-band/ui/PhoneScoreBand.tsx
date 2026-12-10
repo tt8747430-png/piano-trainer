@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useAllNotesOff } from '@/features/all-notes-off'
 import { selectSound, useSettings } from '@/entities/settings'
 import { MidiKeyboardRows, useMidiSummary } from '@/features/connect-midi'
 import { PianoKeysChoices, type PianoKeysShown } from '@/features/live-keyboard'
@@ -41,6 +42,7 @@ import {
   BalanceRow,
   RepeatsAfterJumpRow,
   LowCpuRow,
+  NotesOffRow,
   RepeatsRow,
   SpeedRow,
   TransposeRows,
@@ -121,6 +123,9 @@ export function PhoneScoreBand({
   const [page, setPage] = useState<Page | null>(null)
   const [from, setFrom] = useState<'menu' | 'options' | null>(null)
   const { metronome, setMetronome } = useMetronome(playback)
+  const notesOff = useAllNotesOff(() => {
+    if (playback.playing) playback.onPlay()
+  })
   const { master } = useSettings(selectSound)
   const open = (next: Page, came: 'menu' | 'options' | null) => {
     setMenuOpen(false)
@@ -200,6 +205,7 @@ export function PhoneScoreBand({
               <RepeatsRow />
               <RepeatsAfterJumpRow />
               <LowCpuRow />
+              <NotesOffRow onRun={notesOff} />
             </GroupRows>
             {audio ? (
               <PhonePageLinks label={titles.audio}>

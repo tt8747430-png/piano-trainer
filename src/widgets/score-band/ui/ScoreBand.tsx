@@ -2,6 +2,7 @@ import { Cable, ChevronDown, Minus, Plus, type LucideIcon } from 'lucide-react'
 import { type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import { useAllNotesOff } from '@/features/all-notes-off'
 import { MidiKeyboardRows } from '@/features/connect-midi'
 import { PianoKeysPopover, type PianoKeysShown } from '@/features/live-keyboard'
 import { setPlayback } from '@/features/set-preference'
@@ -18,6 +19,7 @@ import {
   BandPill,
   BandTransport,
   Dropdown,
+  GroupAction,
   GroupRow,
   GroupRows,
   GroupSwitch,
@@ -288,6 +290,19 @@ export function LowCpuRow() {
   )
 }
 
+export function NotesOffRow({ onRun }: { onRun: () => void }) {
+  const { t } = useTranslation('player')
+  const phone = useRowSurface() === 'sheet'
+  return (
+    <GroupAction
+      label={t('band.notesOff')}
+      tone="ink"
+      keys={phone ? undefined : t('band.notesOffKeys')}
+      onClick={onRun}
+    />
+  )
+}
+
 export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
   const { t } = useTranslation('player')
   const phone = useRowSurface() === 'sheet'
@@ -359,6 +374,9 @@ export function ScoreBand({
 }) {
   const { t } = useTranslation(['player', 'common'])
   const { metronome, cycleMetronome } = useMetronome(playback)
+  const notesOff = useAllNotesOff(() => {
+    if (playback.playing) playback.onPlay()
+  })
   const pop = (which: Popped) => ({
     open: popped === which,
     onOpenChange: (open: boolean) => onPopped(open ? which : null),
@@ -423,6 +441,7 @@ export function ScoreBand({
               <RepeatsRow />
               <RepeatsAfterJumpRow />
               <LowCpuRow />
+              <NotesOffRow onRun={notesOff} />
             </GroupRows>
           </PanelPopover>
         }

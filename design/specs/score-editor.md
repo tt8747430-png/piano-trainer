@@ -1226,6 +1226,14 @@ on their own A4 pages with the song's title, credits and layout, one PDF per par
 instrument is the piano's two staves, a braced pair (Organ) or a single staff; the row shows only when a song has
 two or more, in the Player's and the editor's export, the song's Settings and the library's Export.
 
+#### All notes off (built 2026-12-10)
+
+Playback options ends in All notes off, with ⇧O beside it on a laptop, as Sibelius's All Notes Off (Play ›
+Transport, ⇧O; `PIANO_TRAINER_VS_SIBELIUS.md` §3: "kills hanging notes"): it stops play, lifts every key still held
+(a stuck MIDI note, the typing piano) and every pedal down, and says "All notes off" in a toast. The Player and the
+editor share it through the band (`features/all-notes-off`); ⇧O works anywhere on either screen, the typing piano
+ignoring Shift.
+
 #### Live tempo's options (built 2026-12-10)
 
 A second card under Play live tempo holds Sibelius's Live Tempo Options (`sibelius/playback-and-midi/PLAYBACK.md`

@@ -211,11 +211,13 @@ export function GroupAction({
   onClick,
   tone = 'link',
   disabled = false,
+  keys,
 }: {
   label: string
   onClick: () => void
   tone?: keyof typeof ACTION_TONE
   disabled?: boolean
+  keys?: string | undefined
 }) {
   const row = useRow()
   return (
@@ -230,7 +232,14 @@ export function GroupAction({
         ACTION_TONE[tone],
       )}
     >
-      {label}
+      {keys ? (
+        <>
+          <span className="min-w-0 flex-1 text-start">{label}</span>
+          <kbd className="font-sans text-[0.8125rem] text-muted-foreground">{keys}</kbd>
+        </>
+      ) : (
+        label
+      )}
     </button>
   )
 }

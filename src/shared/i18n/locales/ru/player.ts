@@ -430,6 +430,8 @@ export const player: LocaleResources['player'] = {
     repeats: 'Играть повторы',
     repeatsAfterJump: 'Повторы после D.C. и D.S.',
     lowCpu: 'Экономное воспроизведение',
+    notesOff: 'Заглушить все ноты',
+    notesOffKeys: '⇧O',
     mode: 'Режим',
     record: 'Записать',
     stopRecording: 'Остановить запись',

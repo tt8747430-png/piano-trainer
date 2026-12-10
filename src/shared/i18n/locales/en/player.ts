@@ -414,6 +414,8 @@ export const player = {
     repeats: 'Play repeats',
     repeatsAfterJump: 'Repeats after D.C. and D.S.',
     lowCpu: 'Low-CPU playback',
+    notesOff: 'All notes off',
+    notesOffKeys: '⇧O',
     mode: 'Mode',
     record: 'Record',
     stopRecording: 'Stop recording',

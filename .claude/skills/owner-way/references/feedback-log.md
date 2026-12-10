@@ -238,6 +238,9 @@ owner's, typos fixed.
   after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
   song of two or more instruments.
 
+- **All notes off (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Playback options
+  ends in All notes off (⇧O), as Sibelius's, silencing every held key and pedal.
+
 - **Live tempo's options (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Count-in, Tap
   points (Beat · Half bar · Bar), Beat multiples and Sensitivity (Smooth to Follow) in a card before Record, as Sibelius's Live Tempo Options, saved
   with the song.
