@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
-import { createProgressStore } from '@/entities/progress'
+import { createProgressStore, PROGRESS_STORAGE_KEY } from '@/entities/progress'
 import { recordAnswer } from '@/features/record-answer'
 import { createMemoryStorage } from '@/shared/lib'
 import { scaleSkill } from '@/shared/lib/music'
@@ -28,6 +28,7 @@ describe('Check', () => {
     const progressStore = createProgressStore({ storage })
     for (let i = 0; i < 4; i++)
       recordAnswer(progressStore, { skill: scaleSkill('blues'), correct: true }, new Date())
+    await waitFor(() => expect(storage.getItem(PROGRESS_STORAGE_KEY)).toContain('blues'))
     await renderApp('/check?of=scale:blues', { storage })
     expect(await screen.findByRole('meter')).toHaveAttribute('aria-valuemax', '1')
   })

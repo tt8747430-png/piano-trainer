@@ -349,7 +349,7 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
     expect(screen.queryByRole('button', { name: /Public library/ })).not.toBeInTheDocument()
   })
 
-  it('imports a MIDI file from New as the learner’s song, opening its page (ADR 0107)', async () => {
+  it('imports a MIDI file from New, after its split point and quantize, as the learner’s song, opening its page (ADR 0107)', async () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/songs')
     await user.click(await screen.findByRole('button', { name: 'New' }))
@@ -359,6 +359,9 @@ describe('Songs: a song’s and a playlist’s actions (ADR 0106)', () => {
     ])
     choose(new File([midi], 'Tune.mid', { type: 'audio/midi' }))
     const sheet = await screen.findByRole('dialog', { name: 'Import' })
+    expect(await within(sheet).findByText('Split point')).toBeInTheDocument()
+    expect(piecesStore.getState().songs).toEqual([])
+    await user.click(within(sheet).getByRole('button', { name: 'Import' }))
     expect(await within(sheet).findByText('Everything in the file came in.')).toBeInTheDocument()
     expect(piecesStore.getState().songs).toMatchObject([{ id: 'my-1', title: 'Tune' }])
     await user.click(within(sheet).getByRole('button', { name: 'Open song' }))

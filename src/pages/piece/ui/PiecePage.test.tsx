@@ -156,7 +156,18 @@ describe('Piece', () => {
       within(within(sheet).getByRole('list', { name: 'Export' }))
         .getAllByRole('button')
         .map((row) => row.textContent),
-    ).toEqual(['MusicXML', 'Compressed MusicXML (.mxl)', 'MIDI'])
+    ).toEqual([
+      'Printable PDF (.pdf)',
+      '2-up (.pdf)',
+      'Booklet (.pdf)',
+      'MusicXML',
+      'Compressed MusicXML (.mxl)',
+      'MIDI',
+      'Audio (.wav)',
+      'Audio with click (.wav)',
+      'Graphics (.svg)',
+      'Image (.png)',
+    ])
   })
 
   it('keeps everything else in its Settings window, grouped: its place, its ways out (round 26)', async () => {
