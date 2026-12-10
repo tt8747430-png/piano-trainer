@@ -434,6 +434,14 @@ the pointer; dropped within 14 of a notehead on the same staff, it ties when tha
 and otherwise chooses the notes between and slurs them (`tie`, `line: 'slur'`), one Undo each; dropped elsewhere,
 nothing. Keyboard shortcuts › On the score lists Tie or slur · Drag the arc to a note (`ArcGrip`).
 
+#### A tuplet made from a chosen note (2026-12-10)
+
+Found in the loop: Triplet on a chosen quarter only shortened it to a triplet quarter, so the notes after it fell off
+the triplet grid and the bar printed dotted values under one 3. As Sibelius ("after selecting the first note, which must
+have the tuplet's unit length … the correct number of rests is created"): the chosen note becomes the group's first,
+and the rest of the group's span (the note's tuplet length times the tuplet's number, to the end of the music at most)
+is cleared to the tuplet's rests, one Undo. A passage of several chosen onsets only takes the tuplet value, as before.
+
 #### A line's end dragged (2026-12-10)
 
 From the gesture audit (Sibelius Y2, the system's right-end handle: "Pulled left, it … moves bars to the next system"):

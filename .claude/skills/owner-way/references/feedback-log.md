@@ -117,6 +117,7 @@ owner's, typos fixed.
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
 - **Publish in batches (owner, 2026-12-10: "do you really need to publish the artifact so often, don't you have it locally?"):** boards are checked locally from their shots; the canvas is published once a queue item is finished or about five ledger lines are pending, never after each change.
+- **A tuplet from a chosen note (the loop, 2026-12-10):** the note opens the group and the rest of its span becomes the tuplet's rests, as Sibelius; it no longer knocks the bar off the grid.
 - **A line's end dragged (owner's ask, real-life gestures, 2026-12-10):** left moves bars to the next line, right brings them back.
 - **A mark ⌥-dragged is copied (owner's ask, real-life gestures, 2026-12-10):** the copy lands on the note nearest the drop.
 - **A note dragged onto the other hand's staff (owner's ask, real-life gestures, 2026-12-10):** it crosses there at its own pitch, the other staff shaded while it hovers.

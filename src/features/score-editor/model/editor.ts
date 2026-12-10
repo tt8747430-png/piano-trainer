@@ -76,6 +76,8 @@ import {
   toggleAccidental,
   toggleQuarterTone,
   writeRest,
+  clearUnder,
+  withNotes,
 } from './notes'
 import { setTime } from './meters'
 import {
@@ -123,12 +125,23 @@ function valueChosen(state: EditorState, value: ChosenValue, joins = false): Edi
   if (state.layer === 'chords' || chosenNotes(state).length === 0)
     return { ...state, value, struck: null }
   const ticks = ticksOf(value, state.draft.meter)
-  return commit(
-    state,
-    setDuration(state.draft, state.layer, chosenSpan(state), ticks),
-    { value, struck: null, selection: state.selection },
-    joins,
-  )
+  const set = setDuration(state.draft, state.layer, chosenSpan(state), ticks)
+  const onsets = new Set(chosenNotes(state).map((n) => n.startTick))
+  const group = value.tuplet && onsets.size === 1 ? ticks * value.tuplet.num : 0
+  const filled =
+    group > ticks
+      ? withNotes(
+          set,
+          state.layer,
+          clearUnder(
+            set,
+            state.layer,
+            state.caret + ticks,
+            Math.min(state.caret + group, totalTicks(set)),
+          ),
+        )
+      : set
+  return commit(state, filled, { value, struck: null, selection: state.selection }, joins)
 }
 
 function accidentalMoved(state: EditorState, next: Draft): Partial<EditorState> {
