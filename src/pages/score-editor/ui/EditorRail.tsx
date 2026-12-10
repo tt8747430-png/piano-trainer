@@ -148,6 +148,7 @@ export function EditorRail({
           <RailButton
             key={place.panel}
             label={t(`rail.${place.panel}`)}
+            {...(place.panel === 'notation' ? { tip: t('editor:accompany.title') } : {})}
             icon={place.icon}
             selected={panel === place.panel}
             onClick={() => toggle(place.panel)}
@@ -165,7 +166,7 @@ export function EditorRail({
               <EditorView />
             </RailPanel>
           ) : panel === 'notation' ? (
-            <NotationPanel title={t('rail.notation')} onFold={fold} />
+            <NotationPanel title={t('editor:accompany.title')} onFold={fold} />
           ) : panel === 'instruments' ? (
             <InstrumentsPanel onFold={fold} />
           ) : panel === 'layout' ? (

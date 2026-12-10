@@ -27,7 +27,6 @@ import {
   type NotationCategory,
   categoryWait,
   NOTATION_CATEGORIES,
-  NOTES_CATEGORIES,
   PALETTE_CATEGORIES,
   RECENT_FROM,
   type PaletteCategory,
@@ -259,12 +258,8 @@ function Laid({ children }: { children: ReactNode }) {
   )
 }
 
-function Sections({
-  categories = PALETTE_CATEGORIES,
-}: {
-  categories?: readonly PaletteCategory[]
-}) {
-  return categories.map((category) => <Category key={category} category={category} />)
+function Sections() {
+  return PALETTE_CATEGORIES.map((category) => <Category key={category} category={category} />)
 }
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
@@ -344,15 +339,13 @@ function CategoryStrip({
   current,
   onChoose,
   glide = true,
-  among = PALETTE_CATEGORIES,
 }: {
   current: PaletteCategory
   onChoose: (category: PaletteCategory) => void
   glide?: boolean
-  among?: readonly PaletteCategory[]
 }) {
   const { t } = useTranslation('editor')
-  const categories = among.filter(
+  const categories = PALETTE_CATEGORIES.filter(
     (category): category is Exclude<PaletteCategory, 'recent'> => category !== 'recent',
   )
   const strip = useRef<HTMLDivElement>(null)
@@ -546,100 +539,6 @@ export function PaletteSheet({
           </div>
         </fieldset>
       </section>
-    </MotionConfig>
-  )
-}
-
-function listOf(section: HTMLElement): HTMLElement | null {
-  for (let at = section.parentElement; at; at = at.parentElement) {
-    const flow = getComputedStyle(at).overflowY
-    if (flow === 'auto' || flow === 'scroll') return at
-  }
-  return null
-}
-
-function useDockedCategory(
-  strip: RefObject<HTMLElement | null>,
-  categories: readonly PaletteCategory[],
-) {
-  const [saved, choose] = useCategory()
-  const category = categories.includes(saved) ? saved : (categories[0] ?? saved)
-  const motionOf = useScrollMotion()
-  const jumping = useRef(false)
-  useEffect(() => {
-    const element = strip.current
-    if (!element) return
-    const landed = (event: Event) => {
-      const section = (element.parentElement ?? document).querySelector<HTMLElement>(
-        '[data-category]',
-      )
-      if (section && event.target === listOf(section)) jumping.current = false
-    }
-    const spy = (event: Event) => {
-      if (jumping.current) return
-      const scroller = event.target
-      const atEnd =
-        scroller instanceof HTMLElement &&
-        scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1
-      const shown = (element.parentElement ?? document)
-        .querySelector(`[data-category="${category}"]`)
-        ?.getBoundingClientRect()
-      if (atEnd && shown && shown.top < window.innerHeight) return
-      const below = element.getBoundingClientRect().bottom + 8
-      const sections = [
-        ...(element.parentElement ?? document).querySelectorAll<HTMLElement>('[data-category]'),
-      ]
-      const atTop = sections.findLast((section) => section.getBoundingClientRect().top <= below)
-      const found = atTop?.dataset['category']
-      if (isPaletteCategory(found) && categories.includes(found) && found !== category)
-        choose(found)
-    }
-    document.addEventListener('scroll', spy, { capture: true, passive: true })
-    document.addEventListener('scrollend', landed, { capture: true })
-    return () => {
-      document.removeEventListener('scroll', spy, { capture: true })
-      document.removeEventListener('scrollend', landed, { capture: true })
-    }
-  }, [strip, category, categories, choose])
-  const jump = (next: PaletteCategory) => {
-    choose(next)
-    const section = (strip.current?.parentElement ?? document).querySelector<HTMLElement>(
-      `[data-category="${next}"]`,
-    )
-    const list = section ? listOf(section) : null
-    if (!section || !list) return
-    const top =
-      section.getBoundingClientRect().top -
-      list.getBoundingClientRect().top +
-      list.scrollTop -
-      (Number.parseFloat(getComputedStyle(section).scrollMarginTop) || 0)
-    if (Math.abs(list.scrollTop - top) < 1) return
-    jumping.current = true
-    list.scrollTo({ top, behavior: motionOf })
-  }
-  return [category, jump] as const
-}
-
-export function NotationSections({ children }: { children?: ReactNode }) {
-  const { takes } = useScoreEditorContext()
-  const strip = useRef<HTMLDivElement>(null)
-  const [category, jump] = useDockedCategory(strip, NOTES_CATEGORIES)
-  return (
-    <MotionConfig reducedMotion="user">
-      <div
-        ref={strip}
-        className="sticky top-0 z-10 -mx-4 flex bg-background px-4 pt-1 pb-2 before:absolute before:inset-x-0 before:-top-4 before:h-4 before:bg-background [&~fieldset_[data-category]]:scroll-mt-16"
-      >
-        <CategoryStrip current={category} onChoose={jump} glide={false} among={NOTES_CATEGORIES} />
-      </div>
-      {children}
-      <fieldset disabled={takes.stage !== 'idle'} className="flex flex-col gap-5">
-        <ToolbarHere value>
-          <Laid>
-            <Sections categories={NOTES_CATEGORIES} />
-          </Laid>
-        </ToolbarHere>
-      </fieldset>
     </MotionConfig>
   )
 }

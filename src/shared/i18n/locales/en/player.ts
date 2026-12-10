@@ -383,7 +383,7 @@ export const player = {
     },
   },
   rail: {
-    notation: 'Notes',
+    notation: 'Accomp.',
     instruments: 'Instruments',
     layout: 'Layout',
     versions: 'Versions',

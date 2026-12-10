@@ -39,14 +39,6 @@ export const NOTATION_CATEGORIES = [
 export type NotationCategory = (typeof NOTATION_CATEGORIES)[number]
 export const isNotationCategory = isOneOf(NOTATION_CATEGORIES)
 
-export const NOTES_CATEGORIES = [
-  'recent',
-  'notes',
-  'pitch',
-  'articulations',
-  'text',
-] as const satisfies readonly PaletteCategory[]
-
 const ANY_ROW: readonly PaletteCategory[] = [
   'recent',
   'notes',

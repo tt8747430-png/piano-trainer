@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectSectionFolded, useSettings } from '@/entities/settings'
 import { usePatternBook, type AccompanimentChoice, type PatternFit } from '@/entities/pattern'
 import {
   ACCOMPANY_SCOPES,
@@ -19,8 +18,6 @@ import {
   type FigureChange,
 } from '@/widgets/player-setup'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { FoldHead, NotationSections } from './EditorPalette'
-import { NamesKey } from './NamesKey'
 
 export function NotationPanel({ title, onFold }: { title: string; onFold: () => void }) {
   const { t } = useTranslation(['editor', 'player'])
@@ -31,7 +28,6 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
   const index = useEditorState((state) => barAt(state.draft, state.caret).index)
   const section = useEditorState((state) => barAt(state.draft, state.caret).section)
   const chorded = barsOf(draft).some((placed) => placed.bar.chords.length > 0)
-  const shut = useSettings(selectSectionFolded('palette.accompaniment'))
   const [scope, setScope] = useState<AccompanyScope>('bar')
   const [choice, setChoice] = useState<AccompanimentChoice>({
     pattern: draft.pattern,
@@ -76,26 +72,21 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
     )
   }
   return (
-    <SettingsPanelContext value={{ title, onFold, acts: <NamesKey /> }}>
+    <SettingsPanelContext value={{ title, onFold }}>
       <PlayerSetup figures={choice} fit={fit} onFigures={write}>
-        <NotationSections>
-          {chorded ? (
-            <section aria-label={t('accompany.title')} className="flex flex-col gap-2 pb-1">
-              <FoldHead fold="palette.accompaniment" title={t('accompany.title')} />
-              {shut ? null : (
-                <>
-                  <Segmented
-                    label={t('accompany.where')}
-                    value={scope}
-                    options={ACCOMPANY_SCOPES.map((each) => ({ value: each, label: name(each) }))}
-                    onChange={setScope}
-                  />
-                  <AccompanimentRows />
-                </>
-              )}
-            </section>
-          ) : null}
-        </NotationSections>
+        {chorded ? (
+          <div className="flex flex-col gap-2 pb-1">
+            <Segmented
+              label={t('accompany.where')}
+              value={scope}
+              options={ACCOMPANY_SCOPES.map((each) => ({ value: each, label: name(each) }))}
+              onChange={setScope}
+            />
+            <AccompanimentRows />
+          </div>
+        ) : (
+          <p className="text-base text-muted-foreground">{t('player:needs.chords')}</p>
+        )}
       </PlayerSetup>
     </SettingsPanelContext>
   )
