@@ -335,6 +335,8 @@ export const editor = {
     '8vb': 'Ottava bassa (8vb)',
     '15ma': 'Quindicesima alta (15ma)',
     '15mb': 'Quindicesima bassa (15mb)',
+    '22ma': 'Ventiduesima alta (22ma)',
+    '22mb': 'Ventiduesima bassa (22mb)',
     gliss: 'Glissando',
   },
   words: {
@@ -392,6 +394,7 @@ export const editor = {
     'tre-corde': 'Release the soft pedal',
     'sost-ped': 'Hold the notes down with the middle pedal',
     ord: 'Play normally again',
+    loco: 'Play at the written pitch again',
   },
   accidentals: {
     sharp: 'Sharp',
@@ -562,6 +565,7 @@ export const editor = {
     'tre-corde': 'Tre corde',
     'sost-ped': 'Sostenuto pedal',
     ord: 'Ordinario',
+    loco: 'Loco',
     pedalDown: 'Pedal down',
     pedalChange: 'Pedal change',
     pedalUp: 'Pedal up',

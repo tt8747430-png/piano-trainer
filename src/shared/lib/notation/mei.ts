@@ -359,7 +359,7 @@ const octaveLine = (
   xmlId: string,
   { id, line, last, vo, ho }: Omit<NonNullable<Open['octave']>, 'measure'>,
 ) =>
-  `<octave xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} dis="${line.startsWith('15') ? 15 : 8}" dis.place="${line === '8va' || line === '15ma' ? 'above' : 'below'}"/>`
+  `<octave xml:id="${xmlId}" staff="${staff}" startid="#${id}" endid="#${last}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} dis="${line.slice(0, -2)}" dis.place="${line.endsWith('a') ? 'above' : 'below'}"/>`
 
 function restRun(measures: readonly Measure[], index: number): number {
   const drawn = measures[index]?.drawn

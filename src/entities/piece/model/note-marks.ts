@@ -98,6 +98,7 @@ const EXPRESSION_WORDS: Readonly<Record<Expression, string>> = {
   'tre-corde': 'trecorde',
   'sost-ped': 'sostped',
   ord: 'ord',
+  loco: 'loco',
 }
 const OCTAVE_WORDS: readonly OctaveLine[] = OCTAVE_LINES
 const DYNAMIC_WORDS: readonly Dynamic[] = DYNAMICS

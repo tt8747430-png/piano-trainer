@@ -112,6 +112,8 @@ const LINE_ICONS = {
   '8vb': <OctaveLineGlyph line="8vb" />,
   '15ma': <OctaveLineGlyph line="15ma" />,
   '15mb': <OctaveLineGlyph line="15mb" />,
+  '22ma': <OctaveLineGlyph line="22ma" />,
+  '22mb': <OctaveLineGlyph line="22mb" />,
   gliss: (
     <Icon>
       <ellipse cx="4.5" cy="18" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />

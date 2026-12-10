@@ -341,6 +341,8 @@ export const editor: LocaleResources['editor'] = {
     '8vb': 'Оттава вниз (8vb)',
     '15ma': 'Две октавы вверх (15ma)',
     '15mb': 'Две октавы вниз (15mb)',
+    '22ma': 'Три октавы вверх (22ma)',
+    '22mb': 'Три октавы вниз (22mb)',
     gliss: 'Глиссандо',
   },
   words: {
@@ -398,6 +400,7 @@ export const editor: LocaleResources['editor'] = {
     'tre-corde': 'Снять левую педаль',
     'sost-ped': 'Держать звуки средней педалью',
     ord: 'Играть обычно',
+    loco: 'Снова на написанной высоте',
   },
   accidentals: {
     sharp: 'Диез',
@@ -568,6 +571,7 @@ export const editor: LocaleResources['editor'] = {
     'tre-corde': 'Tre corde',
     'sost-ped': 'Средняя педаль',
     ord: 'Ordinario',
+    loco: 'Loco',
     pedalDown: 'Нажать педаль',
     pedalChange: 'Смена педали',
     pedalUp: 'Снять педаль',

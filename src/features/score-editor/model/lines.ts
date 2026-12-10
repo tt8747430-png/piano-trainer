@@ -5,10 +5,21 @@ import { backFrom, notesOf, withNotes } from './notes'
 import type { EditorState, TickSpan } from './state'
 import { barAt } from './timeline'
 
-export const LINES = ['slur', 'cresc', 'dim', '8va', '8vb', '15ma', '15mb', 'gliss'] as const
+export const LINES = [
+  'slur',
+  'cresc',
+  'dim',
+  '8va',
+  '8vb',
+  '15ma',
+  '15mb',
+  '22ma',
+  '22mb',
+  'gliss',
+] as const
 export type Line = (typeof LINES)[number]
 
-const OCTAVES = ['8va', '8vb', '15ma', '15mb'] as const
+const OCTAVES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 type OctaveLineChoice = (typeof OCTAVES)[number]
 const isOctave = (line: Line): line is OctaveLineChoice => OCTAVES.some((octave) => octave === line)
 
@@ -106,7 +117,17 @@ export function lineOver(
   )
 }
 
-export const GROWING_LINES: readonly Line[] = ['slur', 'cresc', 'dim', '8va', '8vb', '15ma', '15mb']
+export const GROWING_LINES: readonly Line[] = [
+  'slur',
+  'cresc',
+  'dim',
+  '8va',
+  '8vb',
+  '15ma',
+  '15mb',
+  '22ma',
+  '22mb',
+]
 
 export function growFrom(state: EditorState): Tick | null {
   if (state.layer === 'chords' || state.selection) return null

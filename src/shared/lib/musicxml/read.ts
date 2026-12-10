@@ -228,6 +228,7 @@ const EXPRESSION_WORDS = new Map<string, Expression>([
   ['mano sinistra', 'ms'],
   ['laissez vibrer', 'lv'],
   ['ordinario', 'ord'],
+  ['loco', 'loco'],
   ['sostenuto pedal', 'sost-ped'],
 ])
 
@@ -840,9 +841,10 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const kind = child.attrs.type
           const size = Number(child.attrs.size ?? 8)
           if (kind === 'stop' || kind === 'continue') read.octave(undefined)
-          else if (size !== 8 && size !== 15) read.leave('marks')
+          else if (size === 22) read.octave(kind === 'down' ? '22ma' : '22mb')
           else if (size === 15) read.octave(kind === 'down' ? '15ma' : '15mb')
-          else read.octave(kind === 'down' ? '8va' : '8vb')
+          else if (size === 8) read.octave(kind === 'down' ? '8va' : '8vb')
+          else read.leave('marks')
           break
         }
         case 'pedal': {

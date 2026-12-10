@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-10 · OCTAVES · Pitch gains Quindicesima alta and bassa (15ma, 15mb, as the app already had) and Ventiduesima alta and bassa (22ma, 22mb) after the ottavas, as Sibelius's, Dorico's and MuseScore's octave lines · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · **pending**
+
 ## Changes
 
 - 2026-12-10 · PDF · one export list in the kit (EXPORT_LIST), opening on Printable PDF (.pdf), for the Player's menu and rows and the editor's Export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1092

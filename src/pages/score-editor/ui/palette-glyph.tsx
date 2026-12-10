@@ -36,6 +36,8 @@ const OCTAVE_MARKS = {
   '8vb': 'ottavaBassaVb',
   '15ma': 'quindicesimaAlta',
   '15mb': 'quindicesimaBassaMb',
+  '22ma': 'ventiduesimaAlta',
+  '22mb': 'ventiduesimaBassaMb',
 } as const satisfies Readonly<Record<string, SmuflName>>
 
 const OCTAVE_SPACE = 3.2

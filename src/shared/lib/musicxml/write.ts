@@ -292,7 +292,7 @@ const escapeText = (value: string) =>
 interface Open {
   slur: boolean
   hairpin: boolean
-  octave: false | 8 | 15
+  octave: false | 8 | 15 | 22
   gliss?: boolean
   tremolo?: number
 }
@@ -545,7 +545,7 @@ class PartWriter {
         out.push(
           direction(
             undefined,
-            tag('octave-shift', { type: 'stop', size: open.octave === 15 ? 15 : 8 }),
+            tag('octave-shift', { type: 'stop', size: open.octave }),
             staffXml(number),
           ),
         )
@@ -760,7 +760,7 @@ class PartWriter {
     this.open.set(staff, open)
     const out: string[] = []
     const below = 'below'
-    const size = marks?.octave?.startsWith('15') ? 15 : 8
+    const size = marks?.octave?.startsWith('22') ? 22 : marks?.octave?.startsWith('15') ? 15 : 8
     if (open.octave && (marks?.octave === undefined || size !== open.octave)) {
       out.push(
         direction(
@@ -772,7 +772,7 @@ class PartWriter {
       open.octave = false
     }
     if (marks?.octave && !open.octave) {
-      const up = marks.octave === '8va' || marks.octave === '15ma'
+      const up = marks.octave.endsWith('a')
       out.push(
         direction(
           up ? 'above' : 'below',

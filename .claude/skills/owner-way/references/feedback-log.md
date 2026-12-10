@@ -226,6 +226,9 @@ owner's, typos fixed.
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
 
+- **22ma, 22mb and Loco (2026-12-10, owner: "such exuses are not correct"):** Pitch's octave lines reach three
+  octaves after 15mb; loco is a technique word after ord.
+
 - **Pan per part (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** each staff's card in
   Audio › Volume has Pan under its level, L 100 to R 100 in tens, C in the middle, as every editor's mixer.
 

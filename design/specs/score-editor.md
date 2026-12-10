@@ -722,7 +722,7 @@ times are dragged anywhere on the page (8 px before a drag starts; a tap still o
 song's layout, beside the line labels' (`labelShifts`, keyed by the mark and its bar, as `rehearsal12`), in half staff
 spaces up to 80 either way; the drawn mark moves as a whole in the engraving (`placeBarMarks`), box and all, on the
 line view, the page view and the print, and its target follows. One Undo returns the drag. Verovio's own `ho`/`vo`
-were tried and left the rehearsal box behind, so they are not used for bar marks. An octave line (8va, 8vb, 15ma, 15mb) is dragged up
+were tried and left the rehearsal box behind, so they are not used for bar marks. An octave line (8va, 8vb, 15ma, 15mb, 22ma, 22mb) is dragged up
 or down as the marks are, its offset written on the engraved line; its ends stay on its notes, as Verovio places them.
 
 #### The palette's names on or off (2026-12-09)
@@ -906,7 +906,7 @@ From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/re
 | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `engraving-defaults-verovio.json`                    | Dorico 6's 21 line thicknesses in staff spaces, as Verovio's `engravingDefaults`; spacing `spacingStaff 12`, `spacingSystem 20` | `src/shared/ui/score/verovio/toolkit.ts` (the screen options at l.105-121 set `spacingSystem: 4`, Dorico's 10 spaces is 20); check every field against the installed Verovio types first |
 | `tempo-words.json`                                   | Each word's own BPM (Adagio 66, Andante 80, Moderato 108, Allegro 140, Presto 172…) where a word is chosen on the dial          | `src/shared/lib/music/tempo-words.ts`: a `bpm` per `TempoTerm`, used when the tempo ruler lands on a word (today the range's `from`)                                                     |
-| `clefs.json`, `octave-lines.json`                    | Names and octave transpositions to check ours (17 clefs, 4 octave lines)                                                        | `editor.clef.*`, `lines.*`; nothing to add for a pianist (22ma/22mb, Loco left out)                                                                                                      |
+| `clefs.json`, `octave-lines.json`                    | Names and octave transpositions to check ours (17 clefs, 4 octave lines)                                                        | `editor.clef.*`, `lines.*`; 22ma and 22mb added after 15mb, Loco a technique word (2026-12-10)                                                                                           |
 | `ornaments.json`                                     | `realisation` steps (Mordent `0,1`, Turn `1,0,-1`, Inverted turn `-1,0,1`)                                                      | a check of `src/shared/lib/schedule/marks.ts`'s ornament playback                                                                                                                        |
 
 #### Join beams and No beam (medium) (built 2026-12-09)
@@ -1133,6 +1133,16 @@ Enharmonic spelling · Tie, Voice 2, Flip, Hide · Delete, crimson, last. On bla
 Dynamic, Text, Rehearsal mark · Add bar after, Add bar at end, System break · Start repeat, End repeat. Each row
 carries its keys; a choice that cannot act greys (Copy with nothing at the caret, Paste with its reason). A touch keeps
 its hold-to-choose; while recording there is no menu.
+
+#### 22ma, 22mb and Loco (built 2026-12-10)
+
+Pitch's octave lines run 8va, 8vb, 15ma, 15mb, then Ventiduesima alta (22ma) and Ventiduesima bassa (22mb) (owner,
+2026-12-09: "such exuses are not correct"; the spec had left them out as "nothing to add for a pianist"), as
+Sibelius's, Dorico's and MuseScore's lines: three octaves, written 36 semitones from where they sound, Verovio's
+`dis="22"`, MusicXML's `octave-shift size="22"` both ways, the tiles Bravura's `ventiduesimaAlta` and
+`ventiduesimaBassaMb`. Loco joins the technique words after ord. ("Play at the written pitch again"), as Sibelius's
+Technique text, read from MusicXML's words "loco". Board: Pitch on Editor, EditorDraft, EditorLaptop,
+EditorDraftLaptop, which also drew 15ma and 15mb for the first time.
 
 #### Pan per part (built 2026-12-10)
 

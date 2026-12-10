@@ -79,7 +79,7 @@ export const ACCENTS = ['sf', 'sfz', 'sffz', 'fz', 'rf', 'rfz', 'fp', 'sfp', 'sf
 export const DYNAMICS = [...LEVELS, ...ACCENTS] as const
 export type Dynamic = (typeof DYNAMICS)[number]
 
-export const OCTAVE_LINES = ['8va', '8vb', '15ma', '15mb'] as const
+export const OCTAVE_LINES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 export type OctaveLine = (typeof OCTAVE_LINES)[number]
 
 export const HAIRPINS = ['cresc', 'dim', 'end'] as const
@@ -119,7 +119,18 @@ export const EXPRESSION_GROUPS = {
     'stringendo',
     'rubato',
   ],
-  technique: ['legato', 'simile', 'md', 'ms', 'lv', 'una-corda', 'tre-corde', 'sost-ped', 'ord'],
+  technique: [
+    'legato',
+    'simile',
+    'md',
+    'ms',
+    'lv',
+    'una-corda',
+    'tre-corde',
+    'sost-ped',
+    'ord',
+    'loco',
+  ],
 } as const
 export type ExpressionGroup = keyof typeof EXPRESSION_GROUPS
 export const EXPRESSION_GROUP_IDS = [
@@ -172,6 +183,7 @@ export const EXPRESSION_TEXT: Readonly<Record<Expression, string>> = {
   'tre-corde': 'tre corde',
   'sost-ped': 'Sost. Ped.',
   ord: 'ord.',
+  loco: 'loco',
 }
 
 export const SWING_STRENGTHS = ['light', 'medium', 'heavy', 'twoToOne', 'threeToOne'] as const
@@ -319,6 +331,8 @@ const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {
   '8vb': 12,
   '15ma': -24,
   '15mb': 24,
+  '22ma': -36,
+  '22mb': 36,
 }
 
 export const writtenShift = (marks: NoteMarks | undefined): number =>
