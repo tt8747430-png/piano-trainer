@@ -73,7 +73,14 @@ import {
 import { NamesKey } from './NamesKey'
 import { useSectionKeys } from './use-section-keys'
 import { KeyGrid, PaletteSection } from './palette-keys'
-import { ClefKeys, RepeatKeys, TempoKeys, TempoWordKeys, TextKeys } from './ScoreKeys'
+import {
+  ClefKeys,
+  FunctionSymbolKeys,
+  RepeatKeys,
+  TempoKeys,
+  TempoWordKeys,
+  TextKeys,
+} from './ScoreKeys'
 import { TimePicker } from './TimePicker'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -189,6 +196,12 @@ function Tools({ category }: { category: PaletteCategory }) {
               'line-wavy',
             ]}
           />
+        </KeyGrid>
+      )
+    case 'comments':
+      return (
+        <KeyGrid>
+          <FunctionSymbolKeys />
         </KeyGrid>
       )
     case 'dynamics':
@@ -332,6 +345,7 @@ const CATEGORY_SIGN: Record<
   holds: { sign: <SmuflGlyph names={['fermataAbove']} />, face: 'glyph' },
   techniques: { sign: '\u{1D1AB}\u{1D1AA}', face: 'music' },
   lines: { sign: '↗', face: 'sans' },
+  comments: { sign: 'T', face: 'serif' },
   text: { sign: 'Aa', face: 'sans' },
 }
 

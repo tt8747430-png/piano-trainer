@@ -108,6 +108,14 @@ const EXPRESSION_WORDS: Readonly<Record<Expression, string>> = {
   'sost-ped': 'sostped',
   ord: 'ord',
   loco: 'loco',
+  'fn-t': 'fnT',
+  'fn-s': 'fnS',
+  'fn-d': 'fnD',
+  'fn-tp': 'fnTp',
+  'fn-sp': 'fnSp',
+  'fn-dp': 'fnDp',
+  'fn-d7': 'fnD7',
+  'fn-dd': 'fnDD',
 }
 const OCTAVE_WORDS: readonly OctaveLine[] = OCTAVE_LINES
 const DYNAMIC_WORDS: readonly Dynamic[] = DYNAMICS

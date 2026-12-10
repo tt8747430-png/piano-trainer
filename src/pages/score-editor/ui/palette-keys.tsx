@@ -193,12 +193,14 @@ export function TermKey({
   term,
   meaning,
   tool,
+  upright = false,
   onClick,
 }: {
   label: string
   term: string
   meaning: string
   tool?: Tool
+  upright?: boolean
   onClick: () => void
 }) {
   return (
@@ -206,23 +208,33 @@ export function TermKey({
       label={label}
       tool={tool}
       description={meaning}
-      span="wide"
+      {...(!upright && { span: 'wide' as const })}
       onClick={onClick}
       className="whitespace-nowrap"
     >
-      <Printed text={term} />
+      <Printed text={term} upright={upright} />
     </PaletteKey>
   )
 }
 
-export function Printed({ text, music = false }: { text: string; music?: boolean }) {
+export function Printed({
+  text,
+  music = false,
+  upright = false,
+}: {
+  text: string
+  music?: boolean
+  upright?: boolean
+}) {
   return (
     <span
       className={cn(
         'text-center',
         music
           ? 'font-music text-3xl leading-none'
-          : 'font-display text-sm leading-tight font-semibold italic',
+          : upright
+            ? 'font-display text-lg leading-tight font-bold'
+            : 'font-display text-sm leading-tight font-semibold italic',
       )}
     >
       {text}

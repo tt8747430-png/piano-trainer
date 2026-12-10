@@ -158,17 +158,20 @@ export const EXPRESSION_GROUPS = {
     'ord',
     'loco',
   ],
+  function: ['fn-t', 'fn-s', 'fn-d', 'fn-tp', 'fn-sp', 'fn-dp', 'fn-d7', 'fn-dd'],
 } as const
 export type ExpressionGroup = keyof typeof EXPRESSION_GROUPS
 export const EXPRESSION_GROUP_IDS = [
   'character',
   'tempo',
   'technique',
+  'function',
 ] as const satisfies readonly ExpressionGroup[]
 export const EXPRESSIONS = [
   ...EXPRESSION_GROUPS.character,
   ...EXPRESSION_GROUPS.tempo,
   ...EXPRESSION_GROUPS.technique,
+  ...EXPRESSION_GROUPS.function,
 ] as const
 export type Expression = (typeof EXPRESSIONS)[number]
 export const EXPRESSION_TEXT: Readonly<Record<Expression, string>> = {
@@ -211,7 +214,18 @@ export const EXPRESSION_TEXT: Readonly<Record<Expression, string>> = {
   'sost-ped': 'Sost. Ped.',
   ord: 'ord.',
   loco: 'loco',
+  'fn-t': 'T',
+  'fn-s': 'S',
+  'fn-d': 'D',
+  'fn-tp': 'Tp',
+  'fn-sp': 'Sp',
+  'fn-dp': 'Dp',
+  'fn-d7': 'D⁷',
+  'fn-dd': 'DD',
 }
+const FUNCTION_SYMBOLS: ReadonlySet<Expression> = new Set(EXPRESSION_GROUPS.function)
+export const isUprightExpression = (expression: Expression): boolean =>
+  FUNCTION_SYMBOLS.has(expression)
 
 export const SWING_STRENGTHS = ['light', 'medium', 'heavy', 'twoToOne', 'threeToOne'] as const
 export type SwingStrength = (typeof SWING_STRENGTHS)[number]

@@ -18,6 +18,7 @@ export const PALETTE_CATEGORIES = [
   'holds',
   'techniques',
   'lines',
+  'comments',
   'text',
 ] as const
 export type PaletteCategory = (typeof PALETTE_CATEGORIES)[number]
@@ -35,6 +36,7 @@ export const NOTATION_CATEGORIES = [
   'holds',
   'techniques',
   'lines',
+  'comments',
 ] as const satisfies readonly PaletteCategory[]
 export type NotationCategory = (typeof NOTATION_CATEGORIES)[number]
 export const isNotationCategory = isOneOf(NOTATION_CATEGORIES)
@@ -58,6 +60,7 @@ export const RECENT_FROM: readonly PaletteCategory[] = [
   'holds',
   'techniques',
   'lines',
+  'comments',
   'text',
 ]
 
@@ -69,6 +72,7 @@ const ON_NOTES: readonly PaletteCategory[] = [
   'holds',
   'techniques',
   'lines',
+  'comments',
 ]
 
 export type CategoryWait = 'onStaff' | 'chooseNote'

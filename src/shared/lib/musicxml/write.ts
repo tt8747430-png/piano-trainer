@@ -1,6 +1,7 @@
 import {
   CLEF_FORMS,
   EXPRESSION_TEXT,
+  isUprightExpression,
   keySignature,
   C_MAJOR,
   letterIndex,
@@ -972,7 +973,10 @@ class PartWriter {
           'above',
           tag(
             'words',
-            { 'font-style': 'italic', ...shown('expression') },
+            {
+              'font-style': isUprightExpression(marks.expression) ? 'normal' : 'italic',
+              ...shown('expression'),
+            },
             escapeText(EXPRESSION_TEXT[marks.expression]),
           ),
           staffXml(number),

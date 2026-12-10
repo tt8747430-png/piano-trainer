@@ -1,6 +1,7 @@
 import {
   printedBarNumber,
   EXPRESSION_TEXT,
+  isUprightExpression,
   keySignature,
   transposedKey,
   type Key,
@@ -974,7 +975,7 @@ class Writer {
       )
     if (marks.expression)
       controls.push(
-        `<dir ${own('expression')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="italic">${escape(
+        `<dir ${own('expression')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="${isUprightExpression(marks.expression) ? 'normal' : 'italic'}">${escape(
           EXPRESSION_TEXT[marks.expression],
         )}</rend></dir>`,
       )

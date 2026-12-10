@@ -10,6 +10,7 @@ import {
 import {
   EXPRESSION_GROUP_IDS,
   EXPRESSION_GROUPS,
+  isUprightExpression,
   EXPRESSION_TEXT,
   type ExpressionGroup,
   TEMPO_TERMS,
@@ -30,7 +31,9 @@ import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
 import { marksAt } from './WordsFields'
 
-const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter((group) => group !== 'tempo')
+const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter(
+  (group) => group !== 'tempo' && group !== 'function',
+)
 
 export function ClefKeys() {
   const at = useClefAt()
@@ -189,9 +192,20 @@ function ExpressionKeys({ group }: { group: ExpressionGroup }) {
       label={t(`marks.${expression}`)}
       term={EXPRESSION_TEXT[expression]}
       meaning={t(`meaning.${expression}`)}
+      upright={isUprightExpression(expression)}
       onClick={() => actions.dispatch({ type: 'mark', mark: { kind: 'expression', expression } })}
     />
   ))
+}
+
+export function FunctionSymbolKeys() {
+  const { t } = useTranslation('editor')
+  const chosen = useNotesChosen()
+  return (
+    <KeysWait value={chosen ? null : t('reason.chooseNote')}>
+      <ExpressionKeys group="function" />
+    </KeysWait>
+  )
 }
 
 export function TempoKeys() {

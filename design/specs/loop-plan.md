@@ -21,12 +21,24 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Now
 
-- Loop: stopped (owner, 2026-12-10: "stop i want you to continue loccaly on my computer now")
+- Loop: running
 - Area: `score-editor`
-- Item: none
-- Reached: Rotate left and right built in the app (model, menu, en and ru, tests); next: the owner's text-storage ask
+- Item: [palette] Comments: function symbols
+- Reached: built and checked at 1710 and 402; next: commit, then conductor symbols
 
 ## The owner's asks, verbatim (open)
+
+- 2026-12-10: "but i meant that you directly look at the code and implement and so on. implement the dorico editor with
+  all its features and mode as preciselly into our app. and continue in loop and dont stop" (Dorico's binaries read
+  with REA for how its modes, engraver and data work; our own code written from that; every Dorico feature and mode,
+  Setup · Write · Engrave · Play · Print, ported one by one; loop runs)
+
+- 2026-12-10: "you have rea installed and accesss to the access ot the dorico and all the editor apps including dorico
+  sibelius musescore flat . continue and implement the editor correctly and i bought the software and have access to
+  it. you can directly look at the code implementations for dorico for example, how its engraver is done how it works,
+  the data it has. and reimplement by you correclty" (yes to the two score-editing research agents: Dorico and Flat,
+  same layout as `sibelius/score-editing/`; then build the editor from them; behaviour and data studied, our own code
+  written, no vendor code copied)
 
 - 2026-12-10: "add to the list also how the text is stored from the data models to use all patterns and implementations.
   check the data models and also the app flow and other pannels and buttons md and other ones. when you read, read
@@ -38,10 +50,13 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
+- [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
+      `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
+- [ ] [palette] Conductor Symbols in Comments: drawn by the score's own glyph layer (Verovio's Bravura lacks them).
+- [ ] [palette] Comments themselves (Create, Edit, Reply to, Export, Delete): a comments model on the song.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library

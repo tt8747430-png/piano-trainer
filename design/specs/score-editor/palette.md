@@ -344,3 +344,12 @@ The phone and tablet sheet (`PaletteSheet`) takes the laptop's free tiles: no bo
 to a row from the one table (`FREE_COLUMNS_OF`, dynamics three, four otherwise; `PickerFree` for Clef, Key and Time).
 Its section heads are the board's Dorico heads: an open one a `muted` band bleeding to the sheet's edges, a closed one
 a hairline under its name, 44 tall, the chevron at the right.
+
+### Comments: Dorico's function symbols (built 2026-12-10)
+
+The palette gains Dorico's Comments panel, after Lines, on both sizes. It holds Function Symbols as the board draws
+them: T, S, D, Tp, Sp, Dp, D⁷, DD, each named in full (Tonic … Double dominant) with its meaning in the tip. A symbol
+is an expression on the chosen note, printed upright, not italic (Verovio `rend fontstyle="normal"`, MusicXML
+`font-style="normal"`), and read back from MusicXML by its letters. Conductor Symbols wait: Verovio's bundled Bravura
+has no conductor glyphs (tested 2026-12-10, empty `symbol`), so they need the score's own glyph layer. Create,
+Edit, Reply to, Export and Delete Comment wait on a comments model.
