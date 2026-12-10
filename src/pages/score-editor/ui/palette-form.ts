@@ -10,6 +10,8 @@ export const usePaletteForm = (): PaletteForm => use(PaletteFormContext)
 
 export const ToolbarHere = createContext(false)
 
+export const FreeTiles = createContext(false)
+
 export const RecentTools = createContext<readonly string[] | null>(null)
 
 export const PaletteTipSide = createContext<'top' | 'bottom' | 'right'>('top')

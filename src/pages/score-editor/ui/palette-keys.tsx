@@ -5,7 +5,7 @@ import { cn } from '@/shared/lib'
 import { KeysWait, ToolKey } from '@/shared/ui'
 import type { PaletteCategory } from '../model/palette-categories'
 import type { Tool } from '../model/shortcuts'
-import { PaletteTipSide, RecentTools, useKeyTip, usePaletteForm } from './palette-form'
+import { FreeTiles, PaletteTipSide, RecentTools, useKeyTip, usePaletteForm } from './palette-form'
 import { useTileDrag } from './use-tile-drag'
 
 const PRESSED = 'aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed:hover:bg-muted'
@@ -61,6 +61,7 @@ export function KeyGrid({
 }) {
   const group = { role: label ? 'group' : undefined, 'aria-label': label }
   const inRecent = use(RecentTools) !== null
+  const free = use(FreeTiles)
   const names = useSettings(selectPaletteNames)
   return (
     <div
@@ -69,14 +70,16 @@ export function KeyGrid({
       className={
         inRecent
           ? 'contents'
-          : cn(
-              'grid overflow-hidden has-focus-visible:overflow-visible rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*]:rounded-none! [&>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
-              names
-                ? NAMED
-                : fit
-                  ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]'
-                  : 'grid-cols-8 pointer-coarse:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]',
-            )
+          : free && !names
+            ? 'grid grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))] gap-1 [&_button]:min-w-0! [&>[data-span=wide]]:col-span-2'
+            : cn(
+                'grid overflow-hidden has-focus-visible:overflow-visible rounded-control border border-hairline bg-card [&_button]:min-w-0! [&>*]:rounded-none! [&>*]:shadow-[1px_0_0_var(--color-hairline),0_1px_0_var(--color-hairline)]! [&>[data-span=wide]]:col-span-2',
+                names
+                  ? NAMED
+                  : fit
+                    ? 'grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]'
+                    : 'grid-cols-8 pointer-coarse:grid-cols-[repeat(auto-fill,minmax(2.75rem,1fr))]',
+              )
       }
     >
       {children}

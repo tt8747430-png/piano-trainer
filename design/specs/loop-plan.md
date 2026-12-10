@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [palette] Dorico's palettes copied precisely: groups, panel tabs, layout
-- Reached: v1136 the board checked against PALETTES.md: the Notes toolbox and panel in Dorico's words, the laptop strip only Dorico's panels (Comments, Cues, Video added), the right-click submenus, every name Dorico's; next the app port of both zones (left Notes toolbox and panel, right Notations panel with its strip), en and ru
+- Reached: the app has both zones on a laptop (2d5de9ef2 right Notations panel with its tab strip, 5b0a0388c left Notes toolbox and Notes panel) and the right-click submenus (ee000c6ea); next the right zone's tiles free on the panel as the board draws them, no boxed grid
 
 ## The owner's asks, verbatim (open)
 

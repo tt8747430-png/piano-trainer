@@ -57,7 +57,13 @@ import {
   ValueKeys,
   VoiceTwoKey,
 } from './NoteKeys'
-import { PaletteFormContext, PaletteTipSide, RecentTools, ToolbarHere } from './palette-form'
+import {
+  FreeTiles,
+  PaletteFormContext,
+  PaletteTipSide,
+  RecentTools,
+  ToolbarHere,
+} from './palette-form'
 import { NamesKey } from './NamesKey'
 import { useSectionKeys } from './use-section-keys'
 import { KeyGrid, PaletteSection } from './palette-keys'
@@ -659,15 +665,17 @@ export function NotationsZone() {
             disabled={takes.stage !== 'idle'}
             className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-4 pt-3 pb-6"
           >
-            <ToolbarHere value>
-              <Laid>
-                <PaletteSection category={category} title={title}>
-                  <KeysWait value={waits ? t(`reason.${waits}`) : null}>
-                    <Tools category={category} />
-                  </KeysWait>
-                </PaletteSection>
-              </Laid>
-            </ToolbarHere>
+            <FreeTiles value>
+              <ToolbarHere value>
+                <Laid>
+                  <PaletteSection category={category} title={title}>
+                    <KeysWait value={waits ? t(`reason.${waits}`) : null}>
+                      <Tools category={category} />
+                    </KeysWait>
+                  </PaletteSection>
+                </Laid>
+              </ToolbarHere>
+            </FreeTiles>
           </fieldset>
         </aside>
       ) : null}
