@@ -147,6 +147,10 @@
   --color-on-role: var(--on-role);
 }
 @theme {
+  --z-index-dock: 20;
+  --z-index-bar: 30;
+  --z-index-layer: 50;
+  --z-index-toast: 60;
   --radius-control: var(--radius);
   --radius-card: calc(var(--radius) + 2px);
   --radius-sheet: calc(var(--radius) + 10px);

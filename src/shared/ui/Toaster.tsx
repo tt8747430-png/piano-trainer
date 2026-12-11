@@ -45,7 +45,7 @@ export function Toaster() {
         <BaseToast.Viewport
           data-slot="toast-viewport"
           aria-label={t('notifications')}
-          className="pointer-events-none toast-column toast-foot z-60 print:hidden"
+          className="pointer-events-none toast-column toast-foot z-toast print:hidden"
         >
           <Toasts />
         </BaseToast.Viewport>

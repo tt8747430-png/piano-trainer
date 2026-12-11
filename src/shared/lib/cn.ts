@@ -22,6 +22,7 @@ export const cn = createCn({
       ],
       'font-size': [{ text: ['footnote', 'subhead', 'place', 'name'] }],
       duration: [{ duration: ['quick', 'move'] }],
+      z: [{ z: ['dock', 'bar', 'layer', 'toast'] }],
     },
   },
 })

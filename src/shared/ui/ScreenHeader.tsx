@@ -65,7 +65,7 @@ export function ScreenHeader({
       ref={bar}
       data-slot="screen-bar"
       className={cn(
-        'pointer-events-none sticky top-0 z-30 -mx-gutter -mt-safe px-gutter pt-safe *:pointer-events-auto lg:bg-background print:static print:mx-0 print:px-0',
+        'pointer-events-none sticky top-0 z-bar -mx-gutter -mt-safe px-gutter pt-safe *:pointer-events-auto lg:bg-background print:static print:mx-0 print:px-0',
         large && !back ? '' : column === true ? 'lg:pt-0' : 'lg:pr-7 lg:pl-11 lg:pt-0',
       )}
     >
