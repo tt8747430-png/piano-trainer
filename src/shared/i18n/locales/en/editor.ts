@@ -702,6 +702,7 @@ export const editor = {
   },
 
   caret: {
+    page: 'Page {{n}}',
     at: 'Bar {{bar}}, beat {{beat}} · {{what}}',
     notes: 'Bar {{bar}}, beat {{beat}} · {{what}} {{value}}',
     held: 'Bar {{bar}}, beat {{beat}} · {{what}} held',

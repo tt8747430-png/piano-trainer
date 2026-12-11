@@ -1,3 +1,4 @@
+import { useCaretPage } from '../model/use-caret-page'
 import { useTranslation } from 'react-i18next'
 import { isHandLayer, verseCount } from '@/features/edit-score'
 import { pitchClass, plainSpelling, writtenName } from '@/shared/lib/music'
@@ -49,7 +50,9 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
           : voice > 1 && isHandLayer(layer)
             ? `${layerName(layer)} · ${t('voice.numbered', { n: voice })}`
             : layerName(layer)
-  const placed = said.kind === 'end' ? where : `${part} · ${where}`
+  const page = useCaretPage()
+  const located = page === null ? where : `${t('caret.page', { n: page })} · ${where}`
+  const placed = said.kind === 'end' ? located : `${part} · ${located}`
   const inserting = insert && layer !== 'chords'
   const modes = [
     ...(inserting ? [everywhere ? t('mode.insertGlobal') : t('mode.insert')] : []),

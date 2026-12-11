@@ -53,7 +53,7 @@ after every compaction, so the plan is read from the file, never from a summary.
     Passes: 1 done (1031ace54); Dorico keys (5abcde9fa) and Dorico's Notes toolbox (0f2fae2b9) built; pass 2 done
     (5 reviews, ~50 findings fixed); pass 3 done (3bdf728f5, 873183b3e, f1be8844c; 5 reviews, ~56 findings); code
     review rounds 1 and 2 fixed (00f4be5cf); poco and molto on hairpins (13a429967). Left
-    from pass 3 (tempo qualifiers 7b87adc74, Tempo equation b263c475f, the fp builder 994548236, Whole page cb1b1a37f, Follow playhead done): the status bar's page
+    from pass 3 (tempo qualifiers 7b87adc74, Tempo equation b263c475f, the fp builder 994548236, Whole page cb1b1a37f, Follow playhead 870878e90, the status bar page done): the status bar's page
     number, Follow playhead and zoom's Whole page; a popover hairpin over a selection (opening a field clears it); atonal and open
     keys; additive meters kept as 2+3. Pass 4 after the consolidation plan. Left from pass 2: a selection over several staves (Dorico's ⇧↑↓ and
     ⌘⇧↑↓ outside note input), ⌥N/⌥M move to a staff, H hand tool, messa di voce down, Insert's Player and Global-bar

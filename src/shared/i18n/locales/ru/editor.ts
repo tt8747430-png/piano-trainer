@@ -713,6 +713,7 @@ export const editor: LocaleResources['editor'] = {
   },
 
   caret: {
+    page: 'Страница {{n}}',
     at: 'Такт {{bar}}, доля {{beat}} · {{what}}',
     notes: 'Такт {{bar}}, доля {{beat}} · {{what}} {{value}}',
     held: 'Такт {{bar}}, доля {{beat}} · {{what}} звучит',
