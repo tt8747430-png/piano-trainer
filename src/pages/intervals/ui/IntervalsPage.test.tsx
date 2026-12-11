@@ -6,6 +6,7 @@ import { untranslated } from '@/app/testing/untranslated'
 import type { Sound } from '@/shared/lib/schedule'
 import { pickIn } from '@/shared/test/pickers'
 import { stubResizeObserver } from '@/shared/test/resize'
+import { spokenName } from '@/shared/test/spoken-name'
 
 const timed = (sounds: readonly Sound[] = []) =>
   sounds.flatMap((sound) => (sound.kind === 'note' ? [[sound.midi, sound.at]] : []))
@@ -19,11 +20,7 @@ describe('Practice → Intervals', () => {
     await renderApp('/practice/intervals')
     await screen.findByRole('heading', { level: 1, name: 'Intervals' })
     const simple = within(tiles()).getByRole('region', { name: 'Simple' })
-    expect(
-      within(simple)
-        .getAllByRole('button')
-        .map((each) => each.getAttribute('aria-label')),
-    ).toEqual([
+    expect(within(simple).getAllByRole('button').map(spokenName)).toEqual([
       'Unison',
       'Minor second',
       'Major second',

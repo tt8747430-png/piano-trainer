@@ -38,7 +38,6 @@ export function IntervalTiles({
                     key={name}
                     type="button"
                     aria-pressed={on}
-                    aria-label={title}
                     title={title}
                     onClick={() => onPick(name)}
                     className={cn(
@@ -46,8 +45,11 @@ export function IntervalTiles({
                       on && 'bg-selected text-selected-foreground hover:bg-selected',
                     )}
                   >
-                    <span className="font-bold">{short}</span>
+                    <span aria-hidden className="font-bold">
+                      {short}
+                    </span>
                     <span
+                      aria-hidden
                       className={cn(
                         'text-xs/[normal] tabular-nums',
                         on ? 'opacity-70' : 'text-muted-foreground',
@@ -55,6 +57,7 @@ export function IntervalTiles({
                     >
                       {INTERVALS[name].semitones}
                     </span>
+                    <span className="sr-only">{title}</span>
                   </button>
                 )
               })}
