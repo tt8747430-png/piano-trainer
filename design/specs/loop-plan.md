@@ -25,24 +25,35 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
-- Item: score editor review loop, pass 3 (in the cloud): 5 reviewers running
-- Reached: Pass 4 round 1 fixed (8776a6772); round 2: phone parity of the editor's laptop-only controls
+- Item: the Dorico list, the 128th note (step 4 of the 2026-12-11 order)
+- Reached: the tick grid doubled to 10080 a beat (songs save beats, so no save step), 128 added to the kernel's note
+  values (the editor's second copy folded into it), 1 and Numpad1 write it, MusicXML `128th`; typecheck and lint
+  clean; the browser walk at 1710 and 402 next, then the commit
 
 ## The owner's asks, verbatim (open)
 
+- [x] (owner, 2026-12-11, first) "why does it take so long, and how much do you have until you begin with the
+      consolidation plan" then "then you should always update the loop plan" (answered: the consolidation plan is
+      done; the order's status below is kept current every step, not only Now)
 - [ ] (owner, 2026-12-11, first) "continue in loop and dont stop and then continue with the consolidation plan in loop
       and after that launch code review in at least two rounds and then continue with the implemntation of the features
       left and research then also the research folder"
-  - Order: (1) the score editor review loop's pass 3 to its commit; (2) the consolidation plan, item by item, in loop;
-  - Reached 2026-12-11: (1) done; (2) the parts that keep every pixel done (tokens to the same pixels, A1's section
-    kinds, B3 nine features, B2 twelve widgets, ActionRow into RowButton); left for canvas rounds: the kit (C) and the
-    tokens that change what is seen (D); left as their own projects: A1's progressions and chord sheets into
-    PieceMusic, A3 Collection, A5 ItemRef with A6/A8 content to the database (the /admin editor first), B1 routes.
-    (3) the code review's two rounds run now over everything since 6cdb563ed, as a check on (1) and (2); the
-    consolidation's canvas rounds follow.
-    (3) /code-review, at least two rounds, each fixed; (4) the Dorico features left (the list below), each after its
-    reference images; (5) research, and the research folder (`piano-data/research`) read for what is still unbuilt.
-- [ ] (owner, 2026-12-11, first) "continue now in the cloud" (the local session hit its 5-hour limit with pass 3's
+  - Status, kept current every step:
+    1. [x] The score editor review loop's pass 3, to its commit.
+    2. [x] The consolidation plan, in loop: every part that keeps every pixel (tokens to the same pixels, A1's section
+           kinds, B3 nine features, B2 twelve widgets, ActionRow into RowButton). Left for canvas rounds: the kit (C) and
+           the tokens that change what is seen (D); left as their own projects: A1's progressions and chord sheets into
+           PieceMusic, A3 Collection, A5 ItemRef with A6/A8, B1 routes.
+    3. [x] /code-review, two rounds, each fixed (00f4be5cf); pass 4's findings fixed (8776a6772).
+    4. [ ] The Dorico features left (the list below), each after its reference images. Done: Insert's Player scope,
+           the selection over several staves with its clipboard and touch ways in, Transform scale, Map pitches, a
+           dynamic's own words. Now: the 128th note. Next: group dynamics, beams, ornaments, selection handles, layout,
+           audio.
+    5. [x] Research and the research folder swept (a98f68f7a): the small items built (stuck keys, the scale finder,
+           the chord quiz's staff); the rest queued for a canvas round (daily goal, latency calibration, weakness
+           tracking, voicing library, rhythm taps, chord chart import, text size and motion, jam mode, mode guides,
+           microphone input, falling notes).
+- [x] (owner, 2026-12-11, first) "continue now in the cloud" (the local session hit its 5-hour limit with pass 3's
       five reviewers running; pass 3 restarts here from the beginning)
 - [ ] (owner, 2026-12-11, first) "review in loop the same way as implementation until i say stop. even if you
       thinkg you finihsed this area, you need to start from beginning and focus only on area i said: in this case the
@@ -77,7 +88,7 @@ after every compaction, so the plan is read from the file, never from a summary.
         excused and waiting lines (`loop-done.md` › [dorico]), each now built, its reference images looked at first:
     - [ ] Chord symbols: erase (a white box behind) and alignment per chord; polychords and modal chord symbols.
     - [ ] Text: paragraph styles stored as Dorico's, character styles inside one text.
-    - [ ] The 128th note (the tick grid doubled, saves carried forward).
+    - [ ] The 128th note (the tick grid doubled; songs save beats, so no save step): built, walk and commit next.
     - [ ] Dynamics: a dynamic's own free words (built); group dynamics (linked, as Dorico's groups).
     - [ ] Beams: centred beam, partial beam direction, fanned beams (drawn by us where Verovio cannot).
     - [ ] Ornaments and marks Verovio cannot draw: the slashed turn, Haydn's ornament, stress/unstress, split pedal,

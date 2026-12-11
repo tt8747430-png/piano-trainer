@@ -13,7 +13,7 @@ pointer after it is the full text, read when the item in hand needs it. A rule l
   `Loop: running`; a loop's start sets it (`now.mjs --loop running`), "stop" clears it. → owner-way, A loop never stops
 - No questions in a loop: research, decide, build, say it in one line. Security, secrets, accounts, hosting and
   installing outside skills stay the owner's, even in a loop. → owner-way, Whose decision
-- Every new ask goes verbatim into `design/specs/loop-plan.md` first, queued ahead ("first"); Now kept current; a
+- Every new ask goes verbatim into `design/specs/loop-plan.md` first, queued ahead ("first"); Now and each open ask's status kept current as every step ends (owner, 2026-12-11: "then you should always update the loop plan"); a
   committed item moves to `loop-done.md`. → loop-plan
 - The area the owner last named holds the loop until finished on both sizes. → owner-way, Loops
 - A review loop ("review in loop") works like a build loop and never finishes: review the named area as it stands,
