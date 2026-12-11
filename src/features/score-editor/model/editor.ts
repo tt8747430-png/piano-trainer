@@ -1028,9 +1028,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : state
     case 'fingers':
       return isHandLayer(layer)
-        ? commit(state, setFingers(draft, layer, fingerPlace(state), action.fingers), {
-            struck: null,
-          })
+        ? commit(
+            state,
+            setFingers(draft, layer, fingerPlace(state), action.fingers, action.swaps),
+            {
+              struck: null,
+            },
+          )
         : state
     case 'mark': {
       if (layer === 'chords') return state

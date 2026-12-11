@@ -185,6 +185,9 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
           continued: i > 0 || n.tiedFrom,
           ...(bar.start + piece.tick > n.start ? { into: bar.start + piece.tick - n.start } : {}),
           ...(n.finger && i === 0 && !n.tiedFrom ? { finger: n.finger } : {}),
+          ...(n.finger && n.marks?.fingerTo && i === 0 && !n.tiedFrom
+            ? { fingerTo: n.marks.fingerTo }
+            : {}),
           ...(n.cross ? { cross: true } : {}),
           ...(n.courtesy && i === 0 && !n.tiedFrom ? { courtesy: true } : {}),
           ...(n.marks?.uncautioned ? { uncautioned: true } : {}),
@@ -231,6 +234,7 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
                 accidental,
                 tie: draft.tie,
                 ...(draft.finger ? { finger: draft.finger } : {}),
+                ...(draft.fingerTo ? { fingerTo: draft.fingerTo } : {}),
                 ...(draft.cross ? { cross: true } : {}),
                 ...(draft.courtesy && accidental !== null ? { courtesy: true } : {}),
                 ...(draft.uncautioned ? { uncautioned: true } : {}),

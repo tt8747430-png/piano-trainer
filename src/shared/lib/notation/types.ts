@@ -82,6 +82,7 @@ export interface WrittenNote {
   readonly accidental: Accidental | null
   readonly tie: boolean
   readonly finger?: Finger
+  readonly fingerTo?: Finger
   readonly cross?: true
   readonly courtesy?: true
   readonly reminder?: true

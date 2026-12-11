@@ -1339,3 +1339,10 @@ has no way to hide one automatic accidental, so an exported file prints it (2026
 `dorico/score-editing/NOTE_INPUT.md` N1.9: with the caret locked, a note or rest written stays under the caret
 instead of moving it on, to try pitches in one place. ⇧⌥I or the lock key in the Notes toolbox; the caret line adds
 "Caret locked". Editor state only, not saved.
+
+### Finger substitution, as Dorico's `1-2` (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1 Fingering, §2 "Substitution": in the fingering field (⇧F) `1-2`
+gives a held note a change of finger, printed "1–2"; `1-2 3 5` fingers a chord with the substitution on its lowest
+note. The second finger is the note's mark `fingerTo` (saved `fto:<n>`, optional); the hands at the keys keep the
+first finger. One Undo.

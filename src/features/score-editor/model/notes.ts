@@ -747,13 +747,19 @@ export function setFingers(
   hand: HandId,
   where: Where,
   fingers: readonly Finger[],
+  swaps: readonly (Finger | null)[] = [],
 ): Draft {
   const fingered = fingeredNotes(draft, hand, where)
   return changeAt(draft, hand, where, (n) => {
-    const finger = fingers[fingered.indexOf(n)] ?? null
-    if ((n.finger ?? null) === finger) return n
-    const { finger: _old, ...rest } = n
-    return finger === null ? rest : { ...rest, finger }
+    const at = fingered.indexOf(n)
+    const finger = fingers[at] ?? null
+    const swap = finger === null ? null : (swaps[at] ?? null)
+    if ((n.finger ?? null) === finger && (n.marks?.fingerTo ?? null) === swap) return n
+    const { finger: _old, marks, ...rest } = n
+    const { fingerTo: _was, ...others } = marks ?? {}
+    const kept = swap === null ? others : { ...others, fingerTo: swap }
+    const noted = Object.keys(kept).length > 0 ? { ...rest, marks: kept } : rest
+    return finger === null ? noted : { ...noted, finger }
   })
 }
 

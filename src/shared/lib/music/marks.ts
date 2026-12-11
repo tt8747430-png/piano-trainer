@@ -1,6 +1,7 @@
 import type { TempoWord } from './tempo-words'
 import type { SpelledNote } from './note'
 import type { Midi } from './pitch'
+import type { Finger } from './fingering'
 
 export const ARTICULATIONS = [
   'staccato',
@@ -460,6 +461,7 @@ export interface NoteMarks {
   readonly noStem?: true
   readonly noHead?: true
   readonly noAccid?: true
+  readonly fingerTo?: Finger
   readonly uncautioned?: true
   readonly featherAccel?: true
   readonly featherRit?: true

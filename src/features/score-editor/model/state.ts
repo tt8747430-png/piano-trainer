@@ -221,7 +221,11 @@ export type EditorAction =
   | { readonly type: 'quarterTone'; readonly accidental: QuarterAccidental }
   | { readonly type: 'microtone'; readonly accidental: Microtone }
   | { readonly type: 'naturalSign'; readonly sign: NaturalSign }
-  | { readonly type: 'fingers'; readonly fingers: readonly Finger[] }
+  | {
+      readonly type: 'fingers'
+      readonly fingers: readonly Finger[]
+      readonly swaps?: readonly (Finger | null)[]
+    }
   | { readonly type: 'mark'; readonly mark: MarkChoice }
   | { readonly type: 'clearArticulations' }
   | { readonly type: 'removeAccidentals' }

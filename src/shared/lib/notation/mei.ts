@@ -839,7 +839,7 @@ class Writer {
       }
       if (this.options.fingers && written.finger !== undefined)
         controls.push(
-          `<fing xml:id="${markId(staff, event.tick, `finger${i}`)}" startid="#${noteId}" place="${below ? 'below' : 'above'}">${written.finger}</fing>`,
+          `<fing xml:id="${markId(staff, event.tick, `finger${i}`)}" startid="#${noteId}" place="${below ? 'below' : 'above'}">${written.finger}${written.fingerTo ? `–${written.fingerTo}` : ''}</fing>`,
         )
       const attrs = [
         `xml:id="${noteId}"`,

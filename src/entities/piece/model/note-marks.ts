@@ -16,6 +16,7 @@ import {
   readNashville,
   NOTEHEADS,
   INKS,
+  FINGERS,
   type SwingMark,
   TREMOLO_STROKES,
   PLAY_PASSES,
@@ -168,6 +169,7 @@ const TEXT = 'txt:'
 const FIGURES = 'fb:'
 const HEAD = 'head:'
 const INK = 'ink:'
+const FINGER_TO = 'fto:'
 const MICROTONE = 'mt:'
 const HIDE = 'hide:'
 const PASS = 'pass:'
@@ -354,6 +356,9 @@ export function readMarks(text: string): NoteMarks | null {
     } else if (word.startsWith(HIDE)) {
       const hidden = readHidden(word.slice(HIDE.length))
       read = hidden !== null && once('hidden', hidden)
+    } else if (word.startsWith(FINGER_TO)) {
+      const finger = FINGERS.find((each) => String(each) === word.slice(FINGER_TO.length))
+      read = finger !== undefined && once('fingerTo', finger)
     } else if (word.startsWith(INK)) {
       const ink = INKS.find((each) => each === word.slice(INK.length))
       read = ink !== undefined && once('ink', ink)
@@ -392,6 +397,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.beam && BEAM_WORDS[marks.beam],
     marks.head && `${HEAD}${marks.head}`,
     marks.ink && `${INK}${marks.ink}`,
+    marks.fingerTo && `${FINGER_TO}${marks.fingerTo}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
     marks.microtone && `${MICROTONE}${marks.microtone}`,
     marks.natural && 'nat',
