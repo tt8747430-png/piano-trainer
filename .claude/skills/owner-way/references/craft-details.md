@@ -44,7 +44,7 @@ What premium means here, one bold decision per round and looking at the app firs
 | Tables | Numbers aligned right; rows show hover; what can be pressed shows hover. |
 | Controls | No duplicates, no Apply: changes take effect live; a switch for on/off, checkboxes for several, a slider labelled at both ends. |
 | Phone | Type and targets are no smaller than on a laptop; one direction of scroll per section; no card in a card. |
-| Names | A control's spoken name holds the words it shows (axe `label-content-name-mismatch`, `npm run e2e`): a sign or glyph key (4/4, ♯) has its name as `sr-only` text, not an `aria-label`; a shown value is spoken as shown ("maj7, Chord type"); a card whose content is a chart is a stretched link over it; nothing pulses at half contrast but the skeleton itself. |
+| Names | A control's spoken name holds the words it shows (axe `label-content-name-mismatch`, `npm run e2e`): a sign or glyph key (4/4, ♯) has its name as `sr-only` text in a `relative` control (an unpositioned one lets the name widen a scroller), not an `aria-label`; a shown value is spoken as shown ("maj7, Chord type"); a card whose content is a chart is a stretched link over it; nothing pulses at half contrast but the skeleton itself. |
 
 ## Motion
 
