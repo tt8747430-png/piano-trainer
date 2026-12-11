@@ -128,6 +128,11 @@ const figuresOf = (text: string): string[] =>
     .filter(Boolean)
     .map((figure) => figure.replace(/[#bn]/g, (sign) => FIGURE_SIGNS[sign] ?? sign))
 
+const typed = (...kinds: readonly (string | false | undefined)[]): string => {
+  const kept = kinds.filter(Boolean)
+  return kept.length > 0 ? ` type="${kept.join(' ')}"` : ''
+}
+
 const HAIRPIN_WORDS = {
   plain: { cres: 'cresc.', dim: 'dim.' },
   poco: { cres: 'poco a poco cresc.', dim: 'poco a poco dim.' },
@@ -1042,7 +1047,7 @@ class Writer {
     }
     if (marks.dynamic)
       controls.push(
-        `<dynam ${own('dynamic')} staff="${n}" ${ref} place="below">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}</dynam>`,
+        `<dynam ${own('dynamic')}${marks.markSize ? ` type="size-${marks.markSize}"` : ''} staff="${n}" ${ref} place="below">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}</dynam>`,
       )
     const glyph = marks.expression && expressionGlyph(marks.expression)
     if (glyph)
@@ -1107,7 +1112,7 @@ class Writer {
       )
     if (marks.text)
       controls.push(
-        `<dir ${own('text')}${marks.textErase ? ' type="erase"' : ''} staff="${marks.textSystem ? 1 : n}" ${ref} place="${marks.textBelow ? 'below' : 'above'}">${boxed(styled(escape(marks.text), marks), marks.textBox)}</dir>`,
+        `<dir ${own('text')}${typed(marks.textErase && 'erase', marks.markSize && `size-${marks.markSize}`)} staff="${marks.textSystem ? 1 : n}" ${ref} place="${marks.textBelow ? 'below' : 'above'}">${boxed(styled(escape(marks.text), marks), marks.textBox)}</dir>`,
       )
     const upper = marks.trillAccidental ? ` accidupper="${TRILL_ACCID[marks.trillAccidental]}"` : ''
     const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}${upper}`)

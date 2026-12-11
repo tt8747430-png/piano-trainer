@@ -422,6 +422,8 @@ export {
   type TrillAccidental,
   FINAL_SPEEDS,
   NOTE_LEVELS,
+  MARK_SIZES,
+  type MarkSize,
   type NoteLevel,
   type FinalSpeed,
 } from './marks'

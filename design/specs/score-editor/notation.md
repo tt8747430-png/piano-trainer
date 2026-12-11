@@ -1498,3 +1498,9 @@ brackets need a field on the saved chart (the owner's word on saved data).
 `ENGINE_FROM_BINARY.md` §5 Notes, `kNoteVelocity`: one note louder or softer, to bring out a melody note. Properties ›
 Notes › Velocity, 50, 75, 125 or 150 % of what the dynamics give (saved `level:`), multiplied in `stressOf`, so the
 Player and the MIDI export both hear it. Relative, not Dorico's 0–127, so a later dynamic still shapes it.
+
+### One mark's size (built 2026-12-11)
+
+`ENGINE_FROM_BINARY.md` §4–5, `kEventScale`: one item drawn bigger or smaller. Properties › Common › Size, 75, 125,
+150 or 200 %, on a note's dynamic and text (saved `size:`). Verovio ignores a font size on a dynamic's glyph, so MEI
+gives the mark a `size-N` type and `score.css` scales the group about its own box.

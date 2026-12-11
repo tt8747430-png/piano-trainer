@@ -85,7 +85,7 @@ what the owner sees, then housekeeping, then what waits on the owner.
       partial beam direction and stress/unstress (MEI has neither). Chord symbols between the staves built 2026-12-11 (Layout › Chord symbols › Place). Molto and possibile built. From the
       `ENGINE_FROM_BINARY.md` audit, tempo changes approximate/text only built; next in order: the opening tempo's heading takes both, tempo range, note velocity built (text below
       the staff, verse numbers built), gradual dynamics as words (built), translation lyrics, per-tuplet number and bracket (built), editorial dynamic (built), parenthesised chord symbols (waits: saved chart), a dynamic's
-      free words (a text mark below covers it), centred beam, one mark's size. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
+      free words (a text mark below covers it), one mark's size (built), centred beam. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library

@@ -5,6 +5,7 @@ import type {
   TrillAccidental,
   FinalSpeed,
   NoteLevel,
+  MarkSize,
   Notehead,
   PedalEvent,
   PlayPass,
@@ -354,6 +355,7 @@ export type EditorAction =
   | { readonly type: 'trillAccidental'; readonly accidental: TrillAccidental | null }
   | { readonly type: 'finalSpeed'; readonly speed: FinalSpeed | null }
   | { readonly type: 'noteLevel'; readonly level: NoteLevel | null }
+  | { readonly type: 'markSize'; readonly size: MarkSize | null }
   | { readonly type: 'pass'; readonly pass: PlayPass }
   | { readonly type: 'flag'; readonly flag: NoteFlag }
   | { readonly type: 'chord'; readonly chord: Chord }

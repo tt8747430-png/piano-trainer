@@ -20,6 +20,7 @@ import {
   FERMATA_HOLDS,
   FINAL_SPEEDS,
   INKS,
+  MARK_SIZES,
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
@@ -68,6 +69,7 @@ const read = (state: EditorState) => {
   const trills = new Set(notes.map((n) => n.marks?.trillAccidental ?? null))
   const speeds = new Set(notes.map((n) => n.marks?.finalSpeed ?? null))
   const levels = new Set(notes.map((n) => n.marks?.level ?? null))
+  const sizes = new Set(notes.map((n) => n.marks?.markSize ?? null))
   const head = headOf(state)
   const mark = state.mark
   const placed = mark !== null && (mark.curve !== undefined || mark.kind === 'slur')
@@ -100,6 +102,8 @@ const read = (state: EditorState) => {
     tempoTextOnly: flaggedAs('tempoTextOnly')(state),
     speedSet: notes.some((n) => n.marks?.finalSpeed !== undefined),
     levelSet: notes.some((n) => n.marks?.level !== undefined),
+    sizeSet: notes.some((n) => n.marks?.markSize !== undefined),
+    size: sizes.size === 1 ? ([...sizes][0] ?? null) : null,
     level: levels.size === 1 ? ([...levels][0] ?? null) : null,
     speed: speeds.size === 1 ? ([...speeds][0] ?? null) : null,
     head: head === undefined ? null : head,
@@ -312,6 +316,19 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         flag('tieDashed', 'ties', t('dashedTie')),
         flag('niente', 'common', t('niente')),
         flag('dynamicEditorial', 'common', t('dynamicEditorial')),
+        {
+          id: 'markSize',
+          group: 'common',
+          label: t('markSize.label'),
+          active: now.sizeSet,
+          clear: { type: 'markSize', size: null },
+          value: now.size === null ? null : String(now.size),
+          choices: MARK_SIZES.map((size) => ({
+            value: String(size),
+            label: t('finalSpeed.percent', { percent: size }),
+            act: { type: 'markSize', size },
+          })),
+        },
         flag('hairpinWords', 'common', t('hairpinWords')),
         flag('pocoAPoco', 'common', t('pocoAPoco')),
         flag('fingerCautionary', 'notes', t('cautionaryFingering')),

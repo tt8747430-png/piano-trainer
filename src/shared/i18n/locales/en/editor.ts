@@ -901,6 +901,9 @@ export const editor = {
     natural: 'Natural',
   },
   trillUpper: 'Start on the upper note',
+  markSize: {
+    label: 'Size',
+  },
   noteLevel: {
     label: 'Velocity',
   },

@@ -88,6 +88,22 @@
   stroke: currentColor;
   stroke-width: 40px;
 }
+[data-slot='score'] :is(g.size-75, g.size-125, g.size-150, g.size-200) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-slot='score'] g.size-75 {
+  scale: 0.75;
+}
+[data-slot='score'] g.size-125 {
+  scale: 1.25;
+}
+[data-slot='score'] g.size-150 {
+  scale: 1.5;
+}
+[data-slot='score'] g.size-200 {
+  scale: 2;
+}
 [data-slot='score'] g.dir.erase text {
   paint-order: stroke;
   stroke: var(--card);

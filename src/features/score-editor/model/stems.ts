@@ -16,6 +16,7 @@ import {
   type TrillAccidental,
   type FinalSpeed,
   type NoteLevel,
+  type MarkSize,
 } from '@/shared/lib/music'
 import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes } from './chosen'
@@ -405,5 +406,31 @@ export function levelNotes(
     draft,
     layer,
     notes.map((n) => (taken.has(n) ? levelled(n) : n)),
+  )
+}
+
+export function sizeMarks(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  size: MarkSize | null,
+): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = new Set(
+    notes
+      .filter(isAt(where))
+      .filter((n) => n.marks?.dynamic !== undefined || n.marks?.text !== undefined),
+  )
+  if (taken.size === 0) return draft
+  const sized = (n: DraftNote): DraftNote => {
+    const { markSize: _was, ...rest } = n.marks ?? {}
+    const marks = size ? { ...rest, markSize: size } : rest
+    const { marks: _old, ...plain } = n
+    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+  }
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (taken.has(n) ? sized(n) : n)),
   )
 }
