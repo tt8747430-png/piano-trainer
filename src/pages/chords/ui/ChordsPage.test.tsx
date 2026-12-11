@@ -46,7 +46,7 @@ describe('Practice → Chords', () => {
     await renderApp('/practice/chords')
     expect(await named('Cmaj7')).toBeInTheDocument()
     expect(pickerValue('Root')).toBe('C')
-    expect(pickerValue('Chord type')).toBe('Cmaj7')
+    expect(pickerValue('Chord type')).toBe('maj7')
     expect(pickerValue('In the bass')).toBe('Root position')
   })
 

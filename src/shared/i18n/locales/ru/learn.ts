@@ -44,6 +44,7 @@ export const learn: LocaleResources['learn'] = {
     practised: '{{day}}: занимались',
     missed: '{{day}}: не занимались',
     rested: '{{day}}: день отдыха',
+    ahead: '{{day}}',
     previous: 'Предыдущий месяц',
     next: 'Следующий месяц',
   },

@@ -40,6 +40,7 @@ export const learn = {
     practised: '{{day}}: practised',
     missed: '{{day}}: not practised',
     rested: '{{day}}: rest day',
+    ahead: '{{day}}',
     previous: 'Previous month',
     next: 'Next month',
   },

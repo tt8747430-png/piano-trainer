@@ -405,7 +405,6 @@ function CategoryStrip({
             data-for={category}
             type="button"
             role="tab"
-            aria-label={name}
             title={name}
             aria-selected={chosen}
             onClick={() => onChoose(category)}
@@ -422,6 +421,7 @@ function CategoryStrip({
             <span aria-hidden className={cn('relative', FACE[face])}>
               {sign}
             </span>
+            <span className="sr-only">{name}</span>
           </button>
         )
       })}
@@ -709,7 +709,6 @@ export function NotationsZone({
                 <button
                   key={field}
                   type="button"
-                  aria-label={name}
                   title={name}
                   onClick={() => view.openField(fieldOf(field))}
                   className={ZONE_KEY}
@@ -717,12 +716,12 @@ export function NotationsZone({
                   <span aria-hidden className={FACE[face]}>
                     {sign}
                   </span>
+                  <span className="sr-only">{name}</span>
                 </button>
               )
             })}
             <button
               type="button"
-              aria-label={t('barline.rehearsalMark')}
               title={t('barline.rehearsalMark')}
               onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
               className={ZONE_KEY}
@@ -730,6 +729,7 @@ export function NotationsZone({
               <span aria-hidden className={FACE.sans}>
                 A
               </span>
+              <span className="sr-only">{t('barline.rehearsalMark')}</span>
             </button>
           </div>
         ) : (
@@ -750,7 +750,6 @@ export function NotationsZone({
                   key={each}
                   type="button"
                   role="tab"
-                  aria-label={name}
                   title={name}
                   aria-selected={chosen}
                   onClick={() => {
@@ -763,6 +762,7 @@ export function NotationsZone({
                   <span aria-hidden className={FACE[face]}>
                     {sign}
                   </span>
+                  <span className="sr-only">{name}</span>
                 </button>
               )
             })}

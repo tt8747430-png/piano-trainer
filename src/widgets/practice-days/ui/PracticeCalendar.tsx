@@ -87,7 +87,7 @@ export function PracticeCalendar({ title }: { title: string }) {
                         cell.practised && 'bg-practised-day',
                         cell.rested && 'ring-2 ring-practised-day ring-inset',
                         cell.today && 'ring-2 ring-played',
-                        cell.day > today && 'text-muted-foreground/60',
+                        cell.day > today && 'text-muted-foreground',
                       )}
                     >
                       <span aria-hidden>{dateOfDay(cell.day).getDate()}</span>
@@ -97,7 +97,9 @@ export function PracticeCalendar({ title }: { title: string }) {
                             ? 'days.practised'
                             : cell.rested
                               ? 'days.rested'
-                              : 'days.missed',
+                              : cell.day > today
+                                ? 'days.ahead'
+                                : 'days.missed',
                           { day: long.format(dateOfDay(cell.day)) },
                         )}
                       </span>

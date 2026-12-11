@@ -777,9 +777,8 @@ export function LineOverlay({
       {loupe ? <TouchLoupe at={loupe} /> : null}
       {onLineEnd && stacked.length > 0 ? (
         <span
-          role="presentation"
+          aria-hidden
           title={t('printed.lineEnd')}
-          aria-label={t('printed.lineEnd')}
           data-slot="line-end"
           className="group absolute z-30 grid cursor-ew-resize touch-none place-items-center"
           style={{

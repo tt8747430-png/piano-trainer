@@ -118,10 +118,13 @@ const shownText = (control: Element) => {
   return seen.textContent?.trim() ?? ''
 }
 
-const tabsIn = (strip: HTMLElement) =>
-  within(strip)
-    .getAllByRole('tab')
-    .map((tab) => tab.getAttribute('aria-label'))
+const spokenOf = (control: HTMLElement) =>
+  [...control.childNodes]
+    .filter((node) => !(node instanceof Element && node.hasAttribute('aria-hidden')))
+    .map((node) => node.textContent)
+    .join('')
+
+const tabsIn = (strip: HTMLElement) => within(strip).getAllByRole('tab').map(spokenOf)
 
 const typeInPlace = (field: HTMLElement, text: string) => {
   const typed = field.firstChild
@@ -239,11 +242,7 @@ describe('the score editor', () => {
       'aria-pressed',
       'false',
     )
-    expect(
-      within(kinds)
-        .getAllByRole('tab')
-        .map((tab) => tab.getAttribute('aria-label')),
-    ).toEqual([
+    expect(within(kinds).getAllByRole('tab').map(spokenOf)).toEqual([
       'Note',
       'Accidentals and pitch',
       'Articulations',
