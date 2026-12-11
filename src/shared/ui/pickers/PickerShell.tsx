@@ -47,6 +47,7 @@ export function PickerShell({
     )
   }
   const panel = { close: () => setOpen(false), start: { 'data-picker-start': id } }
+  const name = bare || title ? `${spoken}, ${label}` : `${label}: ${spoken}`
   const face = (
     <>
       {bare || title ? null : (
@@ -62,12 +63,12 @@ export function PickerShell({
       ) : (
         <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       )}
+      <span className="sr-only">{name}</span>
     </>
   )
   const trigger = ownTrigger ?? (
     <button
       type="button"
-      aria-label={bare || title ? `${spoken}, ${label}` : `${label}: ${spoken}`}
       aria-haspopup="dialog"
       className={cn(PICKER_TRIGGER, title && TITLE_PART, className)}
     />

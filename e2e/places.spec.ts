@@ -8,6 +8,7 @@ const PLACES = [
   { path: '/practice/chords', heading: 'Chords' },
   { path: '/practice/scales', heading: 'Scales and keys' },
   { path: '/practice/intervals', heading: 'Intervals' },
+  { path: '/practice/chord-finder', heading: 'Chord finder' },
   { path: '/profile/streak', heading: 'Streak' },
   { path: '/search', dialog: 'Search' },
   { path: '/settings/general', heading: 'General', laptopDialog: 'Settings' },
