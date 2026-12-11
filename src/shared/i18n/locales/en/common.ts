@@ -201,15 +201,10 @@ export const common = {
   },
   recorderSettings: {
     click: 'Click while recording',
-    clickInfo: 'A click on every beat, so what you play lands in the right bars.',
     metronome: 'Metronome',
     countIn: 'Start countdown',
     countIns: { '0': 'Off', '1': '1 bar', '2': '2 bars' },
-    countInInfo:
-      'Bars counted in before a recording. Off: the recording starts on your first note.',
     tune: 'Hear the other staves',
-    tuneInfo:
-      'The song’s staves over the piano play under your recording while you record. Shown where the song has them.',
   },
   midiSettings: {
     input: {

@@ -232,7 +232,6 @@ export const player = {
       info: 'Audible: one bar of clicks, its beats counted on screen. Silent: counted on screen only. Off: the music begins at once.',
       none: 'Off',
       audible: 'Audible',
-      visual: 'Silent',
     },
     keys: 'Show the keyboard',
   },
@@ -297,9 +296,7 @@ export const player = {
   sound: {
     title: 'Sound',
     countIn: 'Count-in',
-    countInInfo: 'A bar of clicks before the music starts, its beats counted down on the screen.',
     click: 'Metronome',
-    clickInfo: 'A click on every beat while the music plays.',
     volume: 'Volume',
     staves: 'Staves',
     recording: 'Recording',
