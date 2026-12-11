@@ -404,3 +404,12 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
 - [x] [tests][load] The full `npm run test` times out (15 s) in heavy page tests when the machine is busy: the
       same files pass alone. Every fault behind the 137 is fixed (2026-12-10). Left: whether the page tests' timeout
       or the run's workers should change, or the run be split; measured on a quiet machine first. Measured 2026-12-11: 857 s, 76 of 87 failures timeouts, every file passing alone; the page tests (dom) now get 30 s and hooks 20 s, the unit tests keep 15 s.
+- [x] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
+      done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
+      aligned (Align dynamics), stems 0.12 and articulations 0.5 (2026-12-11), chord symbols 1.5 above
+      (2026-12-11), hairpin pen 1/6 and system gap 10 (2026-12-11); beams measured within Dorico's slant table;
+      stems are Verovio's 3.5 already; staff text 2.5 needs our own placement (Verovio has no option); fixed gaps measured 2026-12-11: clef→key 1.05, key→time 1.00 spaces, Dorico's;
+      time→first note 1.54 holds the note's own leading space, so no margin matches Dorico's ½ cleanly (left as
+      Verovio's). The 1.6-space floor measured 2026-12-11: cum-va-fi's narrowest column gap is 2.37 spaces, so it never binds (the
+      1.05 gaps are seconds within a chord); dynamics: `dynamDist` 3 spaces built 2026-12-11 (bar 5's
+      mp 0.25 → 1.90 below its staff, between a piano's staves; where the staves are close it stays as far as room allows).

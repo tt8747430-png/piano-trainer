@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: attachment lines built; next: staff gap dragged per line
+- Reached: engrave item done; next: Dorico context-menu and Properties gaps
 
 ## The owner's asks, verbatim (open)
 
@@ -68,14 +68,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-- [ ] [engrave] Dorico's engraving rules from `ENGINE_ALGORITHMS.md`, by its porting plan, one rule an item:
-      done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
-      aligned (Align dynamics), stems 0.12 and articulations 0.5 (2026-12-11), chord symbols 1.5 above
-      (2026-12-11), hairpin pen 1/6 and system gap 10 (2026-12-11); beams measured within Dorico's slant table;
-      stems are Verovio's 3.5 already; staff text 2.5 needs our own placement (Verovio has no option); fixed gaps measured 2026-12-11: clef→key 1.05, key→time 1.00 spaces, Dorico's;
-      time→first note 1.54 holds the note's own leading space, so no margin matches Dorico's ½ cleanly (left as
-      Verovio's). Left: the 1.6-space floor (rare at piano density), dynamics: `dynamDist` 3 spaces built 2026-12-11 (bar 5's
-      mp 0.25 → 1.90 below its staff, between a piano's staves; where the staves are close it stays as far as room allows).
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
       Checked built (2026-12-10): pedal retake (`change`), lock duration (Re-input pitches), caret across staves
