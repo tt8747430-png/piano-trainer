@@ -23,6 +23,7 @@ import {
 } from '@/shared/lib/music'
 import { pedalSpanAt } from '@/shared/lib/schedule'
 import type { Draft, DraftNote, NoteLayer } from './draft'
+import type { WritableMarks } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import { chordAt, keyAt } from './timeline'
 
@@ -43,8 +44,6 @@ export type MarkChoice =
   | { readonly kind: 'pedal'; readonly pedal: Pedal; readonly level?: PedalLevel | 'full' }
   | { readonly kind: 'swing'; readonly swing: SwingMark }
   | { readonly kind: 'twoNoteTremolo'; readonly strokes: TremoloStrokes }
-
-type Writable = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
 
 export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean {
   switch (mark.kind) {
@@ -78,7 +77,7 @@ export function withMark(
   mark: MarkChoice,
   on: boolean,
 ): NoteMarks | undefined {
-  const next: Writable = { ...marks }
+  const next: WritableMarks = { ...marks }
   switch (mark.kind) {
     case 'articulation': {
       const rivals = on ? rivalsOf(mark.articulation) : [mark.articulation]
@@ -351,7 +350,7 @@ function wordsOnFirst(
     layer,
     notes.map((n) => {
       if (n.startTick !== first) return n
-      const next: Writable = { ...n.marks }
+      const next: WritableMarks = { ...n.marks }
       for (const key of Object.keys(change)) {
         const field = WORD_FIELDS.find((each) => each === key)
         if (field === undefined) continue

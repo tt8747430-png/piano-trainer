@@ -11,7 +11,7 @@ import {
 } from '@/shared/lib/music'
 import { draftPickup, newLine, type BarRange } from './bars'
 import { barsOf } from './timeline'
-import { withEveryStaff, type Draft, type DraftBar, type DraftNote } from './draft'
+import { byTime, withEveryStaff, type Draft, type DraftBar, type DraftNote } from './draft'
 import { withBar } from './notes'
 
 export const BARLINE_CHOICES = [
@@ -182,7 +182,7 @@ function copiedBar(draft: Draft, from: number, to: number): Draft {
       ...notes
         .filter((n) => inBar(n, source))
         .map(({ lyrics: _lyrics, ...n }) => movedNote(n, by, end)),
-    ].sort((a, b) => a.startTick - b.startTick || a.midi - b.midi),
+    ].sort(byTime),
   )
   return withBar(copied, to, (bar) => ({ ...bar, chords: source.bar.chords }))
 }

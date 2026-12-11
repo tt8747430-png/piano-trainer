@@ -1,5 +1,5 @@
 import { printedNote } from './chord-symbol'
-import { noteName, plainSpelling, type Letter, type SpelledNote } from './note'
+import { plainSpelling, writtenName, type Letter, type SpelledNote } from './note'
 import { midi, pitchClass, type Midi } from './pitch'
 
 export const MIDDLE_C: Midi = midi(60)
@@ -7,8 +7,6 @@ export const MIDDLE_C: Midi = midi(60)
 const BLACK = new Set([1, 3, 6, 8, 10])
 
 export const isBlackKey = (key: Midi): boolean => BLACK.has(pitchClass(key))
-
-export const octaveOf = (key: Midi): number => Math.floor(key / 12) - 1
 
 export const MIDDLE_C_NAMES = ['C3', 'C4', 'C5'] as const
 export type MiddleCName = (typeof MIDDLE_C_NAMES)[number]
@@ -32,8 +30,8 @@ export function noteSpeller(
   }
 }
 
-export const printedKeyName = (key: Midi, shift = 0): string =>
-  `${noteName(plainSpelling(pitchClass(key), true))}${octaveOf(key) + shift}`
+export const sharpKeyName = (key: Midi, shift = 0): string =>
+  writtenName(key, plainSpelling(pitchClass(key), true), shift)
 
 export interface KeyRange {
   readonly from: Midi

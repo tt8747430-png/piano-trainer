@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTakesStoreApi, type Take } from '@/entities/take'
 import { keepTakeBars } from '@/features/manage-takes'
-import { barNumber } from '@/shared/lib/music'
+import { printedBarNumber } from '@/shared/lib/music'
 import { ActionRow, ConfirmDialog, SettingsGroup, Stepper } from '@/shared/ui'
 import { wholeTake, type KeptBars } from '../model/kept-bars'
 
@@ -21,7 +21,7 @@ export function KeepBars({
   const store = useTakesStoreApi()
   const [asking, setAsking] = useState(false)
   const whole = wholeTake(take)
-  const said = (k: number) => barNumber(take.fromBar - 1 + k, pickup)
+  const said = (k: number) => printedBarNumber([], take.fromBar - 1 + k, pickup)
   const numbered = { first: said(kept.first), last: said(kept.last) }
   const keep = () => {
     keepTakeBars(store, take.id, kept.first, kept.last)
@@ -55,7 +55,7 @@ export function KeepBars({
             min={take.fromBar + whole.first}
             max={take.fromBar + whole.last}
             onChange={(bar) => row.set(bar - take.fromBar)}
-            format={(bar) => String(barNumber(bar - 1, pickup))}
+            format={(bar) => String(printedBarNumber([], bar - 1, pickup))}
             decrease={`${row.label} −`}
             increase={`${row.label} +`}
           />

@@ -269,6 +269,7 @@ export type EditorAction =
       readonly moves: readonly { readonly mark: MarkRef; readonly by: number }[]
     }
   | { readonly type: 'flip' }
+  | { readonly type: 'placement'; readonly side: CurveSide | null }
   | { readonly type: 'stem'; readonly side: StemSide }
   | { readonly type: 'stemLength'; readonly by: number; readonly joins?: boolean }
   | { readonly type: 'tupletSide'; readonly side: CurveSide }

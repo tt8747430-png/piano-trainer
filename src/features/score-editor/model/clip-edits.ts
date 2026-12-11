@@ -1,5 +1,6 @@
-import { barNumber, type NoteVoice, type Tick } from '@/shared/lib/music'
-import { copyBars, deleteBars, draftPickup, pasteBars } from './bars'
+import type { NoteVoice, Tick } from '@/shared/lib/music'
+import { barNumber } from './bar-marks'
+import { copyBars, deleteBars, pasteBars } from './bars'
 import { selectionSpan, startOf } from './caret-moves'
 import { chosenSpan, spellSpan, takenAway } from './chosen'
 import {
@@ -43,8 +44,7 @@ export function copyTarget(
   | null {
   if (state.layer === 'chords') {
     const { from, to } = chosenBars(state)
-    const pickup = draftPickup(state.draft)
-    return { kind: 'bars', from: barNumber(from, pickup), to: barNumber(to, pickup) }
+    return { kind: 'bars', from: barNumber(state.draft, from), to: barNumber(state.draft, to) }
   }
   const taken = copied(state, state.layer)
   return taken && { kind: 'notes', count: taken.notes.length }
@@ -146,10 +146,12 @@ const PASTE_VOICES: Partial<Readonly<Record<ClipEdit, NoteVoice>>> = {
   pasteVoice4: 4,
 }
 
+export const pasteVoiceOf = (edit: ClipEdit): NoteVoice | undefined => PASTE_VOICES[edit]
+
 export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   const { draft, layer, caret } = state
   if (layer === 'chords') return barsClipped(state, edit)
-  const voice = PASTE_VOICES[edit]
+  const voice = pasteVoiceOf(edit)
   if (voice !== undefined) {
     if (!isHandLayer(layer) || state.clip?.kind !== 'notes') return state
     const pasted = pasteIntoVoice(draft, layer, caret, state.clip, voice)

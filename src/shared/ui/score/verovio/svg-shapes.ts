@@ -1,5 +1,5 @@
 import { keySignature, letterIndex, signatureKey, type Key } from '@/shared/lib/music'
-import type { Score } from '@/shared/lib/notation'
+import { layerNumber, noteId, type Score } from '@/shared/lib/notation'
 
 const SVG = 'http://www.w3.org/2000/svg'
 const HALF_WIDTH = 106
@@ -58,12 +58,12 @@ function degrees(score: Score): Map<string, number> {
     key = measure.key ?? key
     const tonic = doLetter(key)
     for (const staff of score.staves)
-      for (const voice of measure.staves[staff] ?? [])
+      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
         for (const event of voice.events)
           if (event.kind === 'notes')
             event.notes.forEach((written, i) =>
               found.set(
-                `n-${staff}-${event.tick}-${i}`,
+                noteId(staff, event.tick, layerNumber(voice, v), i),
                 (letterIndex(written.spelled.letter) - tonic + 7) % 7,
               ),
             )

@@ -14,6 +14,7 @@ import {
   fitWidth,
   panBy,
   reveal,
+  swallowClick,
   useElementSize,
   useLatestCallback,
   zoomAt,
@@ -253,12 +254,7 @@ export function PageCanvas({
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     pointers.current.delete(event.pointerId)
     if (pointers.current.size > 0 || !dragging.current) return
-    const swallow = (click: MouseEvent) => {
-      click.stopPropagation()
-      click.preventDefault()
-    }
-    window.addEventListener('click', swallow, { capture: true, once: true })
-    setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
+    if (event.type !== 'pointercancel') swallowClick()
     dragging.current = false
   }
 

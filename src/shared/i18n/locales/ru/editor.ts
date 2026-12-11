@@ -123,6 +123,7 @@ export const editor: LocaleResources['editor'] = {
   },
   reason: {
     onStaff: 'Выберите ноту на нотном стане.',
+    onPianoStaff: 'Выберите ноту на фортепианном стане.',
     nothingToUndo: 'нечего отменить',
     nothingToRedo: 'нечего повторить',
     whileRecording: 'не во время записи',
@@ -198,6 +199,7 @@ export const editor: LocaleResources['editor'] = {
     key: 'Ввести тональность',
     time: 'Ввести размер',
     section: 'Слова раздела',
+    notKnown: 'Не распознано',
   },
   scoreMenu: {
     dynamics: 'Динамика',
@@ -468,8 +470,7 @@ export const editor: LocaleResources['editor'] = {
       none: 'Нет',
     },
     reset: 'Сбросить',
-    resetTitle: 'Сбросить вёрстку?',
-    resetBody: 'Вёрстка вернётся к той, что получают новые песни. Это действие можно отменить.',
+    resetDone: 'Вёрстка сброшена',
     useForNew: 'Для новых песен',
     usedForNew: 'Новые песни получат эту вёрстку',
   },
@@ -913,7 +914,6 @@ export const editor: LocaleResources['editor'] = {
   stemDown: 'Штиль вниз',
   flip: 'Перевернуть',
   hide: 'Скрыть',
-  show: 'Показать',
   moveMark: { up: 'Выше', down: 'Ниже', reset: 'Сбросить положение' },
   crossDown: 'На нижний нотоносец',
   beams: {
@@ -1242,6 +1242,9 @@ export const editor: LocaleResources['editor'] = {
     fingering: 'Ввести аппликатуру',
     undo: 'Отменить',
     redo: 'Повторить',
+    redoOther: 'Повторить (другая клавиша)',
+    rehearsalOther: 'Репетиционная цифра (другая клавиша)',
+    grid: 'Сделать ритмическую сетку крупнее или мельче',
     clip: 'Копировать, вырезать или вставить выделение',
   },
   roll: {

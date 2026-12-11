@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { DiagramChord } from '@/features/practice'
 import { cn } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
-import { barNumber, opensOnPickup, printedSymbol, type Tick } from '@/shared/lib/music'
+import { printedBarNumber, opensOnPickup, printedSymbol, type Tick } from '@/shared/lib/music'
 import { ChordDiagram } from '@/widgets/chord-diagrams'
 import type { ShownLine } from '../model/repeated-lines'
 import { ChordChip } from './ChordChip'
@@ -47,8 +47,11 @@ export function LyricRow({
         tabIndex={-1}
         aria-label={
           first === last
-            ? t('line.one', { n: barNumber(first, pickup) })
-            : t('line.many', { first: barNumber(first, pickup), last: barNumber(last, pickup) })
+            ? t('line.one', { n: printedBarNumber([], first, pickup) })
+            : t('line.many', {
+                first: printedBarNumber([], first, pickup),
+                last: printedBarNumber([], last, pickup),
+              })
         }
         aria-current={playing ? 'step' : undefined}
         onClick={() => onGo(line.from)}

@@ -20,6 +20,7 @@ export interface PartsParams {
 
 const ALTERATION_PARAM: Readonly<Record<Alteration, string>> = {
   b5: 'b5',
+  s5: '#5',
   b9: 'b9',
   s9: '#9',
   s11: '#11',

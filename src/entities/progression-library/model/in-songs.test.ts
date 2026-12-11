@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pieceById, PIECES, type Piece } from '@/entities/piece'
 import { testProgression, testSong } from '@/entities/piece/testing/test-pieces'
-import { barNumber, keySymbol, parseNumerals } from '@/shared/lib/music'
+import { printedBarNumber, keySymbol, parseNumerals } from '@/shared/lib/music'
 import { progressionPlaces, progressionsOf, songsWith } from './in-songs'
 
 const piece = (id: string): Piece => {
@@ -13,7 +13,7 @@ const numerals = (line: string) => parseNumerals(line) ?? []
 const places = (of: Piece, line: string, minor = false) =>
   progressionPlaces(of, numerals(line), minor).map(
     ({ bars, key, pickup }) =>
-      `${barNumber(bars.first, pickup)}-${barNumber(bars.last, pickup)} ${keySymbol(key)}`,
+      `${printedBarNumber([], bars.first, pickup)}-${printedBarNumber([], bars.last, pickup)} ${keySymbol(key)}`,
   )
 const ids = (of: Piece) => progressionsOf(of).map(({ progression }) => progression.id)
 

@@ -309,7 +309,9 @@ function useSectionInSight(
   const categories = PALETTE_CATEGORIES
   useEffect(() => {
     const element = box.current
-    if (!element || spied.current === category) return
+    const seen = spied.current === category
+    spied.current = null
+    if (!element || seen) return
     const top = sectionTop(element, category)
     if (top === null || Math.abs(element.scrollTop - top) < 1) return
     jumping.current = true
@@ -696,80 +698,82 @@ export function NotationsZone({
             </button>
           ))}
         </div>
-        {popovers ? (
-          <div
-            ref={strip}
-            role="toolbar"
-            aria-orientation="vertical"
-            aria-label={t('palette.popovers')}
-            {...roving}
-            className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
-          >
-            {POPOVERS.map(({ field, sign, face }) => {
-              const name = t(POPOVER_NAME[field])
-              return (
-                <button
-                  key={field}
-                  type="button"
-                  title={name}
-                  onClick={() => view.openField(fieldOf(field))}
-                  className={ZONE_KEY}
-                >
-                  <span aria-hidden className={FACE[face]}>
-                    {sign}
-                  </span>
-                  <span className="sr-only">{name}</span>
-                </button>
-              )
-            })}
-            <button
-              type="button"
-              title={t('barline.rehearsalMark')}
-              onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
-              className={ZONE_KEY}
+        <fieldset disabled={takes.stage !== 'idle'} className="contents">
+          {popovers ? (
+            <div
+              ref={strip}
+              role="toolbar"
+              aria-orientation="vertical"
+              aria-label={t('palette.popovers')}
+              {...roving}
+              className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
             >
-              <span aria-hidden className={FACE.sans}>
-                A
-              </span>
-              <span className="sr-only">{t('barline.rehearsalMark')}</span>
-            </button>
-          </div>
-        ) : (
-          <div
-            ref={strip}
-            role="tablist"
-            aria-orientation="vertical"
-            aria-label={t('palette.notationsToolbox')}
-            {...roving}
-            className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
-          >
-            {NOTATION_CATEGORIES.map((each) => {
-              const name = t(`palette.category.${each}`)
-              const { sign, face } = CATEGORY_SIGN[each]
-              const chosen = open && each === category
-              return (
-                <button
-                  key={each}
-                  type="button"
-                  role="tab"
-                  title={name}
-                  aria-selected={chosen}
-                  onClick={() => {
-                    if (chosen) return onOpen(false)
-                    setPaletteCategory(settings, each)
-                    onOpen(true)
-                  }}
-                  className={cn(ZONE_KEY, 'aria-selected:bg-link aria-selected:text-background')}
-                >
-                  <span aria-hidden className={FACE[face]}>
-                    {sign}
-                  </span>
-                  <span className="sr-only">{name}</span>
-                </button>
-              )
-            })}
-          </div>
-        )}
+              {POPOVERS.map(({ field, sign, face }) => {
+                const name = t(POPOVER_NAME[field])
+                return (
+                  <button
+                    key={field}
+                    type="button"
+                    title={name}
+                    onClick={() => view.openField(fieldOf(field))}
+                    className={ZONE_KEY}
+                  >
+                    <span aria-hidden className={FACE[face]}>
+                      {sign}
+                    </span>
+                    <span className="sr-only">{name}</span>
+                  </button>
+                )
+              })}
+              <button
+                type="button"
+                title={t('barline.rehearsalMark')}
+                onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
+                className={ZONE_KEY}
+              >
+                <span aria-hidden className={FACE.sans}>
+                  A
+                </span>
+                <span className="sr-only">{t('barline.rehearsalMark')}</span>
+              </button>
+            </div>
+          ) : (
+            <div
+              ref={strip}
+              role="tablist"
+              aria-orientation="vertical"
+              aria-label={t('palette.notationsToolbox')}
+              {...roving}
+              className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
+            >
+              {NOTATION_CATEGORIES.map((each) => {
+                const name = t(`palette.category.${each}`)
+                const { sign, face } = CATEGORY_SIGN[each]
+                const chosen = open && each === category
+                return (
+                  <button
+                    key={each}
+                    type="button"
+                    role="tab"
+                    title={name}
+                    aria-selected={chosen}
+                    onClick={() => {
+                      if (chosen) return onOpen(false)
+                      setPaletteCategory(settings, each)
+                      onOpen(true)
+                    }}
+                    className={cn(ZONE_KEY, 'aria-selected:bg-link aria-selected:text-background')}
+                  >
+                    <span aria-hidden className={FACE[face]}>
+                      {sign}
+                    </span>
+                    <span className="sr-only">{name}</span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+        </fieldset>
       </div>
     </>
   )
@@ -817,7 +821,9 @@ function Grip({
         setDragging(false)
       }}
       onClick={() => {
-        if (!moved.current) onFold(!folded)
+        const dragged = moved.current
+        moved.current = false
+        if (!dragged) onFold(!folded)
       }}
       className={cn(
         'group relative -mt-1 flex h-9 w-22 shrink-0 cursor-grab touch-none items-center justify-center self-center select-none data-dragging:cursor-grabbing',

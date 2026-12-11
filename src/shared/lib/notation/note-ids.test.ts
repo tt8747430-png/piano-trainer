@@ -26,9 +26,9 @@ describe('noteIds', () => {
       chords: [],
     })
     const ids = noteIds(score)
-    expect(ids.get(notePlace(2 * B, 72))).toEqual([`n-treble-${2 * B}-0`])
-    expect(ids.get(notePlace(0, 48))).toEqual(['n-bass-0-0'])
-    expect(ids.get(notePlace(0, 52))).toEqual(['n-bass-0-1'])
+    expect(ids.get(notePlace(2 * B, 72))).toEqual([`n-treble-${2 * B}-1-0`])
+    expect(ids.get(notePlace(0, 48))).toEqual(['n-bass-0-1-0'])
+    expect(ids.get(notePlace(0, 52))).toEqual(['n-bass-0-1-1'])
     expect(ids.get(notePlace(4 * B, 72))).toBeUndefined()
   })
 })

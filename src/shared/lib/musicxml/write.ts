@@ -17,25 +17,25 @@ import {
   SWING_TEXT,
   TICKS_PER_BEAT,
   writtenOctave,
-  type Articulation,
   type BracketLine,
   type Clef,
   type Jump,
+  JUMP_TEXT,
   type Midi,
   type SpelledNote,
   type NoteLyrics,
   type NoteMarks,
-  type Notehead,
+  type Ornament,
   type QuarterTone,
   type Microtone,
   MICROTONE_CENTS,
   MICROTONE_SMUFL,
-  type Pedal,
+  type PedalEvent,
   type TempoUnit,
   type Tick,
   type TimeSignature,
   fermataOf,
-  type Fermata,
+  tremoloStrokes,
   BAR_REPEATS,
   QUALIFIER_TEXT,
   qualifiesAfter,
@@ -59,6 +59,17 @@ import {
   type StaffId,
 } from '@/shared/lib/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
+import {
+  APP_FIELD,
+  ARTICULATION_XML,
+  CAESURA_XML,
+  DAMPER_PERCENT,
+  FERMATA_XML,
+  NOTEHEAD_XML,
+  ORNAMENT_XML,
+  TECHNICAL_XML,
+  TENTHS_PER_HALF_SPACE,
+} from './tables'
 import { tag, text } from './xml'
 
 export interface MusicXmlOptions {
@@ -118,8 +129,6 @@ function defaultsOf(page: NonNullable<MusicXmlOptions['page']>): string {
   )
 }
 
-export const APP_FIELD = 'piano-trainer'
-
 const TYPES: Readonly<Record<number, string>> = {
   0.5: 'breve',
   1: 'whole',
@@ -131,57 +140,8 @@ const TYPES: Readonly<Record<number, string>> = {
   64: '64th',
 }
 
-const ARTICULATIONS: Readonly<Partial<Record<string, string>>> = {
-  staccato: 'staccato',
-  staccatissimo: 'staccatissimo',
-  accent: 'accent',
-  tenuto: 'tenuto',
-  marcato: 'strong-accent',
-  portato: 'detached-legato',
-  breath: 'breath-mark',
-  caesura: 'caesura',
-  scoop: 'scoop',
-  plop: 'plop',
-  doit: 'doit',
-  fall: 'falloff',
-}
-
-const TECHNICAL: Readonly<Partial<Record<string, string>>> = {
-  upbow: 'up-bow',
-  downbow: 'down-bow',
-  stopped: 'stopped',
-  open: 'open',
-}
-
-const FERMATA_XML: Readonly<Record<Fermata, string>> = {
-  'fermata-short': 'angled',
-  fermata: 'normal',
-  'fermata-long': 'square',
-}
-
-const ORNAMENTS: Readonly<Record<string, string>> = {
-  trill: '<trill-mark/>',
-  mordent: '<inverted-mordent/>',
-  'long-mordent': '<inverted-mordent long="yes"/>',
-  'lower-mordent': '<mordent/>',
-  turn: '<turn/>',
-  'inverted-turn': '<inverted-turn/>',
-  'tremolo-1': '<tremolo type="single">1</tremolo>',
-  'tremolo-2': '<tremolo type="single">2</tremolo>',
-  'tremolo-3': '<tremolo type="single">3</tremolo>',
-  'tremolo-4': '<tremolo type="single">4</tremolo>',
-  'tremolo-5': '<tremolo type="single">5</tremolo>',
-  'buzz-roll': '<tremolo type="unmeasured">0</tremolo>',
-}
-
-export const JUMP_WORDS: Readonly<Record<Jump, { text: string; sound: Record<string, string> }>> = {
-  dc: { text: 'D.C.', sound: { dacapo: 'yes' } },
-  'dc-fine': { text: 'D.C. al Fine', sound: { dacapo: 'yes' } },
-  'dc-coda': { text: 'D.C. al Coda', sound: { dacapo: 'yes' } },
-  ds: { text: 'D.S.', sound: { dalsegno: 'segno' } },
-  'ds-fine': { text: 'D.S. al Fine', sound: { dalsegno: 'segno' } },
-  'ds-coda': { text: 'D.S. al Coda', sound: { dalsegno: 'segno' } },
-}
+const jumpSound = (jump: Jump): Record<string, string> =>
+  jump.startsWith('dc') ? { dacapo: 'yes' } : { dalsegno: 'segno' }
 
 const beatUnitXml = (unit: TempoUnit) =>
   text('beat-unit', TYPES[Number.parseInt(unit, 10)] ?? 'quarter') +
@@ -267,7 +227,7 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
         { id: part.id },
         part.printed
           ? text('part-name', part.name)
-          : tag('part-name', { 'print-object': 'no' }, escapeText(part.name)),
+          : text('part-name', part.name, { 'print-object': 'no' }),
         part.staves.length > 1
           ? tag('score-instrument', { id: `${part.id}-I1` }, text('instrument-name', part.name)) +
               tag(
@@ -281,13 +241,11 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
     )
     .join('')
   const creators = [
-    options.composer ? tag('creator', { type: 'composer' }, escapeText(options.composer)) : '',
-    options.lyricist ? tag('creator', { type: 'lyricist' }, escapeText(options.lyricist)) : '',
-    options.arranger ? tag('creator', { type: 'arranger' }, escapeText(options.arranger)) : '',
-    options.translator
-      ? tag('creator', { type: 'translator' }, escapeText(options.translator))
-      : '',
-    options.rights ? tag('rights', {}, escapeText(options.rights)) : '',
+    options.composer ? text('creator', options.composer, { type: 'composer' }) : '',
+    options.lyricist ? text('creator', options.lyricist, { type: 'lyricist' }) : '',
+    options.arranger ? text('creator', options.arranger, { type: 'arranger' }) : '',
+    options.translator ? text('creator', options.translator, { type: 'translator' }) : '',
+    options.rights ? text('rights', options.rights) : '',
   ].join('')
   const identification = tag(
     'identification',
@@ -301,14 +259,10 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
       tag('supports', { element: 'beam', type: 'yes' }),
       stemsSet(score) ? '' : tag('supports', { element: 'stem', type: 'no' }),
     ),
-    options.source ? tag('source', {}, escapeText(options.source)) : '',
+    options.source ? text('source', options.source) : '',
     options.appData === undefined
       ? ''
-      : tag(
-          'miscellaneous',
-          {},
-          tag('miscellaneous-field', { name: APP_FIELD }, escapeText(options.appData)),
-        ),
+      : tag('miscellaneous', {}, text('miscellaneous-field', options.appData, { name: APP_FIELD })),
   )
   const body = parts.map((part, index) =>
     new PartWriter(score, part, index === 0, index === parts.length - 1, options).write(),
@@ -328,9 +282,6 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
   ].join('\n')
 }
 
-const escapeText = (value: string) =>
-  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-
 const BRACKET_XML: Readonly<
   Record<BracketLine, { readonly type: string; readonly start: string; readonly stop: string }>
 > = {
@@ -346,6 +297,7 @@ const BRACKET_XML: Readonly<
 }
 
 interface Open {
+  readonly staff: StaffId
   slur: boolean
   hairpin: false | 'wedge' | 'dashes'
   octave: false | 8 | 15 | 22
@@ -354,19 +306,10 @@ interface Open {
   tremolo?: number
 }
 
-const HEAD_XML: Readonly<Record<Notehead, string>> = {
-  cross: 'x',
-  diamond: 'diamond',
-  slash: 'slash',
-  triangle: 'triangle',
-  square: 'square',
-  bracketed: 'normal',
-}
-
 class PartWriter {
   private readonly tied = new Map<StaffId, Map<number, Set<number>>>()
   private readonly carried = new Map<StaffId, Set<number>>()
-  private readonly open = new Map<StaffId, Open>()
+  private readonly open = new Map<number, Open>()
   private readonly held = new Map<number, number>()
   private readonly words = new Map<number, boolean>()
   private sung: string | undefined
@@ -479,12 +422,14 @@ class PartWriter {
     const measures = this.score.measures
     const repeatOf = (at: number) => measures[at]?.barRepeat
     const ended = BAR_REPEATS.some((length) => repeatOf(index - length) === length)
-    const styles = [
+    return [
       ended && !measure.barRepeat ? tag('measure-repeat', { type: 'stop' }) : '',
-      measure.barRepeat ? tag('measure-repeat', { type: 'start' }, String(measure.barRepeat)) : '',
+      measure.barRepeat ? text('measure-repeat', measure.barRepeat, { type: 'start' }) : '',
       measure.multiRest ? text('multiple-rest', measure.multiRest) : '',
-    ].filter(Boolean)
-    return styles.length > 0 ? tag('measure-style', {}, ...styles) : ''
+    ]
+      .filter(Boolean)
+      .map((style) => tag('measure-style', {}, style))
+      .join('')
   }
 
   private shift(): number {
@@ -566,24 +511,16 @@ class PartWriter {
   private headDirections(measure: Measure, index: number): string[] {
     const out: string[] = []
     const heading = this.options.headings?.find((each) => each.measure === index)
-    if (heading) out.push(direction('above', tag('rehearsal', {}, escapeText(heading.text))))
+    if (heading) out.push(direction('above', text('rehearsal', heading.text)))
     const letter = this.rehearsals.get(index)
     if (letter) out.push(direction('above', tag('rehearsal', { enclosure: 'square' }, letter)))
-    if (measure.tempo !== undefined) {
-      const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
-      const mark = tempoMark(measure.tempo, unit, this.score.meter)
-      const upTo = this.score.tempoTo
-      const perMinute =
-        upTo === undefined ? `${mark}` : `${mark}-${tempoMark(upTo, unit, this.score.meter)}`
-      const quarters = (measure.tempo * TICKS_PER_BEAT) / this.divisions
+    if (measure.tempo !== undefined)
       out.push(
-        direction(
-          'above',
-          tag('metronome', {}, beatUnitXml(unit), text('per-minute', perMinute)),
-          tag('sound', { tempo: round(quarters) }),
-        ),
+        this.tempo(measure.tempo, {
+          words: this.score.tempoText,
+          upTo: this.score.tempoTo,
+        }),
       )
-    }
     if (measure.segno) out.push(direction('above', '<segno/>', tag('sound', { segno: 'segno' })))
     if (measure.coda) out.push(direction('above', '<coda/>', tag('sound', { coda: 'coda' })))
     return out
@@ -591,22 +528,51 @@ class PartWriter {
 
   private endDirections(measure: Measure): string[] {
     const words = (value: string, sound: Record<string, string>) =>
-      direction(
-        'above',
-        tag('words', { 'font-style': 'italic' }, escapeText(value)),
-        tag('sound', sound),
-      )
+      direction('above', text('words', value, { 'font-style': 'italic' }), tag('sound', sound))
     return [
       measure.fine ? words('Fine', { fine: 'yes' }) : '',
       measure.toCoda ? words('To Coda', { tocoda: 'coda' }) : '',
-      measure.jump ? words(JUMP_WORDS[measure.jump].text, JUMP_WORDS[measure.jump].sound) : '',
+      measure.jump ? words(JUMP_TEXT[measure.jump], jumpSound(measure.jump)) : '',
     ].filter(Boolean)
+  }
+
+  private tempo(
+    tempo: number,
+    said: {
+      readonly words?: string | undefined
+      readonly upTo?: number | undefined
+      readonly approx?: true | undefined
+      readonly textOnly?: true | undefined
+      readonly shown?: Readonly<Record<string, string>>
+      readonly staff?: number | undefined
+    },
+  ): string {
+    const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
+    const mark = tempoMark(tempo, unit, this.score.meter)
+    const perMinute =
+      said.upTo === undefined
+        ? `${mark}`
+        : `${mark}-${tempoMark(said.upTo, unit, this.score.meter)}`
+    const type = (inside: string) => tag('direction-type', {}, inside)
+    const metronome =
+      said.words && said.textOnly
+        ? ''
+        : (said.approx ? type(text('words', 'c.')) : '') +
+          type(tag('metronome', said.shown ?? {}, beatUnitXml(unit), text('per-minute', perMinute)))
+    return tag(
+      'direction',
+      { placement: 'above' },
+      said.words ? type(text('words', said.words, { 'font-weight': 'bold' })) : '',
+      metronome,
+      staffXml(said.staff),
+      tag('sound', { tempo: round((tempo * TICKS_PER_BEAT) / this.divisions) }),
+    )
   }
 
   private closeAll(): string[] {
     const out: string[] = []
-    for (const [staff, open] of this.open) {
-      const number = this.staffNumber(staff)
+    for (const open of this.open.values()) {
+      const number = this.staffNumber(open.staff)
       if (open.octave)
         out.push(
           direction(
@@ -681,7 +647,7 @@ class PartWriter {
     const pedalsTo = (end: Tick, from: Tick) => {
       while (pedals[0] && pedals[0].tick < end) {
         const each = pedals.shift()
-        if (each) out.push(pedalXml(each.kind, each.tick - from, number))
+        if (each) out.push(pedalXml(each, each.tick - from, number))
       }
     }
     let at = measure.startTick
@@ -740,6 +706,7 @@ class PartWriter {
     const type = TYPES[event.duration.value] ?? 'quarter'
     const dots = '<dot/>'.repeat(event.duration.dots)
     const tupletIn = event.duration.tuplet
+    const usual = tupletIn === undefined || isUsualTuplet(tupletIn, this.score.meter)
     const modification = tupletIn
       ? tag(
           'time-modification',
@@ -768,7 +735,7 @@ class PartWriter {
                 {},
                 tag('tuplet', {
                   type: tuplet,
-                  ...tupletShown(this.options.style, undefined, normal === undefined),
+                  ...tupletShown(this.options.style, undefined, usual),
                 }),
               )
             : '',
@@ -777,7 +744,8 @@ class PartWriter {
     }
     const marks = event.marks
     const fermata = fermataOf(marks?.articulations)
-    const out: string[] = [...this.directions(marks, staff)]
+    const open = this.openOf(staff, voice)
+    const out: string[] = [...this.directions(marks, open)]
     for (const grace of marks?.grace ?? [])
       out.push(
         tag(
@@ -815,18 +783,18 @@ class PartWriter {
             })
           : '',
         marks?.laissezVibrer && !written.tie ? tag('tied', { type: 'let-ring' }) : '',
-        first ? this.slurs(marks, staff, number) : '',
+        first ? this.slurs(marks, open, voice) : '',
         first && tuplet
           ? tag('tuplet', {
               type: tuplet,
-              ...tupletShown(this.options.style, marks, normal === undefined),
+              ...tupletShown(this.options.style, marks, usual),
             })
           : '',
-        first ? this.glissando(marks, staff, number) : '',
-        first ? this.ornaments(marks, staff) : '',
+        first ? this.glissando(marks, open, voice) : '',
+        first ? this.ornaments(marks, open) : '',
         technicalXml(written.finger, first ? marks : undefined),
         first ? articulationsXml(marks) : '',
-        first && fermata ? tag('fermata', { type: 'upright' }, FERMATA_XML[fermata]) : '',
+        first && fermata ? text('fermata', FERMATA_XML[fermata], { type: 'upright' }) : '',
         marks?.arpeggio
           ? marks.arpeggio === 'nonarp'
             ? '<non-arpeggiate type="bottom"/>'
@@ -872,10 +840,10 @@ class PartWriter {
           marks?.slash ? text('notehead', 'slash') : '',
           marks?.noHead && !marks.slash ? text('notehead', 'none') : '',
           marks?.head && !marks.slash && !marks.noHead
-            ? tag(
+            ? text(
                 'notehead',
+                NOTEHEAD_XML[marks.head],
                 marks.head === 'bracketed' ? { parentheses: 'yes' } : {},
-                HEAD_XML[marks.head],
               )
             : '',
           number === undefined ? '' : text('staff', number),
@@ -888,10 +856,14 @@ class PartWriter {
     return out
   }
 
-  private directions(marks: NoteMarks | undefined, staff: StaffId): string[] {
-    const number = this.staffNumber(staff)
-    const open = this.open.get(staff) ?? { slur: false, hairpin: false, octave: false }
-    this.open.set(staff, open)
+  private openOf(staff: StaffId, voice: number): Open {
+    const open = this.open.get(voice) ?? { staff, slur: false, hairpin: false, octave: false }
+    this.open.set(voice, open)
+    return open
+  }
+
+  private directions(marks: NoteMarks | undefined, open: Open): string[] {
+    const number = this.staffNumber(open.staff)
     const out: string[] = []
     const below = 'below'
     const size = marks?.octave?.startsWith('22') ? 22 : marks?.octave?.startsWith('15') ? 15 : 8
@@ -987,42 +959,21 @@ class PartWriter {
         )
       open.hairpin = marks.hairpin === 'end' ? false : marks.hairpinWords ? 'dashes' : 'wedge'
     }
-    if (marks.tempo !== undefined) {
-      const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
-      const mark = tempoMark(marks.tempo, unit, this.score.meter)
-      const said = marks.tempoWord
-        ? tag(
-            'direction-type',
-            {},
-            tag(
-              'words',
-              { 'font-weight': 'bold' },
-              escapeText(marks.tempoWord[0]?.toUpperCase() + marks.tempoWord.slice(1)),
-            ),
-          )
-        : ''
+    if (marks.tempo !== undefined)
       out.push(
-        tag(
-          'direction',
-          { placement: 'above' },
-          said,
-          marks.tempoWord && marks.tempoTextOnly
-            ? ''
-            : tag(
-                'direction-type',
-                {},
-                tag('metronome', shown('tempo'), beatUnitXml(unit), text('per-minute', mark)),
-              ),
-          staffXml(number),
-          tag('sound', { tempo: round((marks.tempo * TICKS_PER_BEAT) / this.divisions) }),
-        ),
+        this.tempo(marks.tempo, {
+          words: marks.tempoWord && marks.tempoWord[0]?.toUpperCase() + marks.tempoWord.slice(1),
+          approx: marks.tempoApprox,
+          textOnly: marks.tempoTextOnly,
+          shown: shown('tempo'),
+          staff: number,
+        }),
       )
-    }
     if (marks.swing)
       out.push(
         direction(
           'above',
-          tag('words', shown('swing'), escapeText(SWING_TEXT[marks.swing])),
+          text('words', SWING_TEXT[marks.swing], shown('swing')),
           staffXml(number),
         ),
       )
@@ -1030,105 +981,79 @@ class PartWriter {
       out.push(
         direction(
           marks.textBelow ? 'below' : 'above',
-          tag(
-            'words',
-            {
-              ...shown('text'),
-              ...(marks.textBox ? { enclosure: 'rectangle' } : {}),
-              ...(marks.textBold ? { 'font-weight': 'bold' } : {}),
-              ...(marks.textItalic ? { 'font-style': 'italic' } : {}),
-              ...(marks.textUnderline ? { underline: 1 } : {}),
-              ...(marks.textStrike ? { 'line-through': 1 } : {}),
-            },
-            escapeText(marks.text),
-          ),
+          text('words', marks.text, {
+            ...shown('text'),
+            ...(marks.textBox ? { enclosure: 'rectangle' } : {}),
+            ...(marks.textBold ? { 'font-weight': 'bold' } : {}),
+            ...(marks.textItalic ? { 'font-style': 'italic' } : {}),
+            ...(marks.textUnderline ? { underline: 1 } : {}),
+            ...(marks.textStrike ? { 'line-through': 1 } : {}),
+          }),
           staffXml(number),
         ),
       )
     if (marks.numeral)
-      out.push(
-        direction(
-          'below',
-          tag('words', shown('numeral'), escapeText(marks.numeral)),
-          staffXml(number),
-        ),
-      )
+      out.push(direction('below', text('words', marks.numeral, shown('numeral')), staffXml(number)))
     if (marks.nashville)
       out.push(
-        direction(
-          'below',
-          tag('words', shown('nashville'), escapeText(marks.nashville)),
-          staffXml(number),
-        ),
+        direction('below', text('words', marks.nashville, shown('nashville')), staffXml(number)),
       )
     const glyph = marks.expression && expressionGlyph(marks.expression)
     if (glyph)
-      out.push(
-        direction('above', tag('symbol', shown('expression'), escapeText(glyph)), staffXml(number)),
-      )
+      out.push(direction('above', text('symbol', glyph, shown('expression')), staffXml(number)))
     else if (marks.expression)
       out.push(
         direction(
           'above',
-          tag(
-            'words',
-            {
-              'font-style': isUprightExpression(marks.expression) ? 'normal' : 'italic',
-              ...shown('expression'),
-            },
-            escapeText(EXPRESSION_TEXT[marks.expression]),
-          ),
+          text('words', EXPRESSION_TEXT[marks.expression], {
+            'font-style': isUprightExpression(marks.expression) ? 'normal' : 'italic',
+            ...shown('expression'),
+          }),
           staffXml(number),
         ),
       )
     return out
   }
 
-  private ornaments(marks: NoteMarks | undefined, staff: StaffId): string {
-    const open = this.open.get(staff)
-    const stop = open?.tremolo ? tag('tremolo', { type: 'stop' }, String(open.tremolo)) : ''
+  private ornaments(marks: NoteMarks | undefined, open: Open): string {
+    const stop = open.tremolo ? text('tremolo', open.tremolo, { type: 'stop' }) : ''
     const strokes = marks?.twoNoteTremolo
-    if (open) open.tremolo = strokes
+    open.tremolo = strokes
     const inside = [
       marks?.ornament === 'trill' && marks.trillUpper
         ? tag('trill-mark', { 'start-note': 'upper' })
         : marks?.ornament
-          ? (ORNAMENTS[marks.ornament] ?? '')
+          ? ornamentXml(marks.ornament)
           : '',
       marks?.ornament === 'trill' && marks.trillAccidental
-        ? tag('accidental-mark', { placement: 'above' }, marks.trillAccidental)
+        ? text('accidental-mark', marks.trillAccidental, { placement: 'above' })
         : '',
       stop,
-      strokes ? tag('tremolo', { type: 'start' }, String(strokes)) : '',
+      strokes ? text('tremolo', strokes, { type: 'start' }) : '',
     ].join('')
     return inside ? tag('ornaments', {}, inside) : ''
   }
 
-  private glissando(marks: NoteMarks | undefined, staff: StaffId, number: number | undefined) {
-    const open = this.open.get(staff)
-    if (!open) return ''
-    const n = number ?? 1
-    const stop = open.gliss ? tag('glissando', { type: 'stop', number: n }) : ''
+  private glissando(marks: NoteMarks | undefined, open: Open, voice: number) {
+    const stop = open.gliss ? tag('glissando', { type: 'stop', number: voice }) : ''
     open.gliss = marks?.glissando === true
     const start = open.gliss
-      ? tag('glissando', { type: 'start', number: n, 'line-type': 'wavy' })
+      ? tag('glissando', { type: 'start', number: voice, 'line-type': 'wavy' })
       : ''
     return stop + start
   }
 
-  private slurs(marks: NoteMarks | undefined, staff: StaffId, number: number | undefined): string {
-    const open = this.open.get(staff)
-    if (!open || !marks) return ''
+  private slurs(marks: NoteMarks | undefined, open: Open, voice: number): string {
+    if (!marks) return ''
     const out: string[] = []
-    const n = number ?? 1
     if (marks.slurEnd && open.slur) {
-      out.push(tag('slur', { type: 'stop', number: n }))
+      out.push(tag('slur', { type: 'stop', number: voice }))
       open.slur = false
     }
     if (marks.slurStart) {
       const placement = marks.slurStart === true ? {} : { placement: marks.slurStart }
       const line = marks.slurDashed ? { 'line-type': 'dashed' } : {}
-      out.push(tag('slur', { type: 'start', number: n, ...placement, ...line }))
+      out.push(tag('slur', { type: 'start', number: voice, ...placement, ...line }))
       open.slur = true
     }
     return out.join('')
@@ -1201,8 +1126,6 @@ function tupletShown(
   }
 }
 
-const TENTHS_PER_HALF_SPACE = 5
-
 const hairpinStop = (open: 'wedge' | 'dashes'): string =>
   tag(open === 'wedge' ? 'wedge' : 'dashes', { type: 'stop' })
 
@@ -1214,7 +1137,7 @@ function direction(
   return tag('direction', { placement }, tag('direction-type', {}, type), ...rest)
 }
 
-function pedalXml(kind: Pedal, offset: Tick, staff: number | undefined): string {
+function pedalXml({ kind, level }: PedalEvent, offset: Tick, staff: number | undefined): string {
   return direction(
     'below',
     tag('pedal', {
@@ -1223,6 +1146,7 @@ function pedalXml(kind: Pedal, offset: Tick, staff: number | undefined): string 
     }),
     offset === 0 ? '' : text('offset', offset),
     staffXml(staff),
+    level === undefined ? '' : tag('sound', { 'damper-pedal': level * DAMPER_PERCENT }),
   )
 }
 
@@ -1282,25 +1206,27 @@ function technicalXml(finger: number | undefined, marks: NoteMarks | undefined):
   const written = [
     ...(finger === undefined ? [] : [text('fingering', finger)]),
     ...(marks?.articulations ?? []).flatMap((articulation) => {
-      const name = TECHNICAL[articulation]
+      const name = TECHNICAL_XML[articulation]
       return name ? [`<${name}/>`] : []
     }),
   ]
   return written.length > 0 ? tag('technical', {}, ...written) : ''
 }
 
-const CAESURA_XML: Readonly<Partial<Record<Articulation, string>>> = {
-  'caesura-thick': 'thick',
-  'caesura-short': 'short',
-  'caesura-curved': 'curved',
-  'caesura-stroke': 'single',
+function ornamentXml(ornament: Ornament): string {
+  if (ornament === 'long-mordent') return tag('inverted-mordent', { long: 'yes' })
+  if (ornament === 'buzz-roll') return text('tremolo', 0, { type: 'unmeasured' })
+  const strokes = tremoloStrokes(ornament)
+  if (strokes) return text('tremolo', strokes, { type: 'single' })
+  const name = ORNAMENT_XML[ornament]
+  return name ? tag(name) : ''
 }
 
 function articulationsXml(marks: NoteMarks | undefined): string {
   const written = (marks?.articulations ?? []).flatMap((articulation) => {
     const shape = CAESURA_XML[articulation]
     if (shape) return [text('caesura', shape)]
-    const name = ARTICULATIONS[articulation]
+    const name = ARTICULATION_XML[articulation]
     return name
       ? [marks?.articSide ? `<${name} placement="${marks.articSide}"/>` : `<${name}/>`]
       : []

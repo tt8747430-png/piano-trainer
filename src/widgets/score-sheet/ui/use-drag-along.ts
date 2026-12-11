@@ -1,17 +1,8 @@
 import type { PointerEvent } from 'react'
-import { followPointer, useLatestCallback } from '@/shared/lib'
+import { followDrag, swallowClick, useLatestCallback, zoomOf } from '@/shared/lib'
 import { nearestPlace } from '../model/nearest'
 
 const SLIP = 8
-
-function swallowClick() {
-  const swallow = (event: MouseEvent) => {
-    event.stopPropagation()
-    event.preventDefault()
-  }
-  window.addEventListener('click', swallow, { capture: true, once: true })
-  setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
-}
 
 export function useDragAlong<Item extends { readonly from: number; readonly x: number }>({
   places,
@@ -34,16 +25,14 @@ export function useDragAlong<Item extends { readonly from: number; readonly x: n
   return (item) => (event) => {
     if (event.button !== 0) return
     event.stopPropagation()
-    const box = event.currentTarget.getBoundingClientRect()
-    const laid = event.currentTarget.offsetWidth
-    const zoom = laid > 0 && box.width > 0 ? box.width / laid : 1
+    const zoom = zoomOf(event.currentTarget)
     const x = event.clientX
     const y = event.clientY
     let at = item.from
     let moved = false
     let lifts = false
     let joins = false
-    followPointer(
+    followDrag(
       (event) => {
         const dx = (event.clientX - x) / zoom
         const dy = (event.clientY - y) / zoom
@@ -59,9 +48,9 @@ export function useDragAlong<Item extends { readonly from: number; readonly x: n
         joins = moveNow(item, to, joins) || joins
         at = to
       },
-      (event) => {
+      () => {
         if (moved) swallowClick()
-        else if (event.type === 'pointerup') onTap?.(item)
+        else onTap?.(item)
       },
     )
   }

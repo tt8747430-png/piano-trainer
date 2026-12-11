@@ -14,11 +14,6 @@ const SKILL_BY_ID = new Map<string, Skill>([
   ...SCALE_KINDS.map((scale) => [scaleSkill(scale), { kind: 'scale', scale }] as const),
 ])
 
-export const SKILLS: readonly SkillId[] = [
-  ...CHORD_QUALITIES.map(chordSkill),
-  ...SCALE_KINDS.map(scaleSkill),
-]
-
 export const isSkillId = (value: unknown): value is SkillId =>
   typeof value === 'string' && SKILL_BY_ID.has(value)
 

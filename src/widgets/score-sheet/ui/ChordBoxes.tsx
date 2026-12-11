@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react'
-import { followPointer, useLatestCallback } from '@/shared/lib'
+import { followDrag, swallowClick, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
-import { chordKey, LABEL_REACH, type LabelShift } from '@/shared/lib/notation'
+import { chordKey, labelReach, type LabelShift } from '@/shared/lib/notation'
 import { chordTop } from '../model/chord-top'
 import { nearestPlace } from '../model/nearest'
 import { ScoreTarget } from './ScoreTarget'
@@ -29,17 +29,6 @@ interface Guides {
   readonly lift: number
   readonly item: ChordBox
   readonly place: string
-}
-
-const reach = (by: number) => Math.max(-LABEL_REACH, Math.min(LABEL_REACH, Math.round(by)))
-
-function swallowClick() {
-  const swallow = (event: MouseEvent) => {
-    event.stopPropagation()
-    event.preventDefault()
-  }
-  window.addEventListener('click', swallow, { capture: true, once: true })
-  setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
 }
 
 function frameOf(item: ChordBox, left: number, lift: number, middle: number | null) {
@@ -91,9 +80,7 @@ export function ChordBoxes({
   const down = (item: ChordBox, at: number) => (event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
-    const rect = event.currentTarget.getBoundingClientRect()
-    const laid = event.currentTarget.offsetWidth
-    const zoom = laid > 0 && rect.width > 0 ? rect.width / laid : 1
+    const zoom = zoomOf(event.currentTarget)
     const startX = event.clientX
     const startY = event.clientY
     const was = shiftOf(item.from) ?? { x: 0, y: 0 }
@@ -107,7 +94,7 @@ export function ChordBoxes({
     let moved = false
     let joins = false
     let drop: { to: Tick; x: number; y: number } | null = null
-    followPointer(
+    followDrag(
       (move) => {
         const dx = (move.clientX - startX) / zoom
         const dy = (move.clientY - startY) / zoom
@@ -145,19 +132,20 @@ export function ChordBoxes({
         const to = snapped ?? nearNow(left - lead, item.from) ?? item.from
         drop = {
           to,
-          x: reach((left - (xOf(to) + lead)) / half),
-          y: reach(lift / half),
+          x: labelReach((left - (xOf(to) + lead)) / half),
+          y: labelReach(lift / half),
         }
-        joins = shiftNow(chordKey(item.from), reach((left - item.x) / half), drop.y, joins) || joins
+        joins =
+          shiftNow(chordKey(item.from), labelReach((left - item.x) / half), drop.y, joins) || joins
         setGuides({ row, at, gaps, left, lift, item, place: placeName(to) })
       },
-      (end) => {
-        setGuides(null)
+      () => {
         if (moved) {
           swallowClick()
           if (drop && drop.to !== item.from) placeNow(item.from, drop.to, drop.x, drop.y, joins)
-        } else if (end.type === 'pointerup') onPick(item)
+        } else onPick(item)
       },
+      () => setGuides(null),
     )
   }
   const chosenItem = guides ? null : items.find((item) => item.from === chosen)

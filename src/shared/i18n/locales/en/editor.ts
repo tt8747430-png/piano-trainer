@@ -121,6 +121,7 @@ export const editor = {
   },
   reason: {
     onStaff: 'Choose a note on a staff.',
+    onPianoStaff: 'Choose a note on a piano staff.',
     chooseNote: 'Select one or more notes first.',
     noArticulations: 'Select notes with articulations first.',
     noAccidentals: 'Select notes with accidentals first.',
@@ -196,6 +197,7 @@ export const editor = {
     key: 'Type a key',
     time: 'Type a time signature',
     section: 'Section words',
+    notKnown: 'Not recognised',
   },
   scoreMenu: {
     dynamics: 'Dynamics',
@@ -458,8 +460,7 @@ export const editor = {
       none: 'None',
     },
     reset: 'Reset',
-    resetTitle: 'Reset layout?',
-    resetBody: 'The layout will return to the one new songs use. You can undo this.',
+    resetDone: 'Layout reset',
     useForNew: 'Use for new songs',
     usedForNew: 'New songs will use this layout',
   },
@@ -903,7 +904,6 @@ export const editor = {
   stemDown: 'Stem down',
   flip: 'Flip',
   hide: 'Hide',
-  show: 'Show',
   moveMark: { up: 'Move up', down: 'Move down', reset: 'Reset position' },
   crossDown: 'Cross to lower staff',
   beams: {
@@ -1227,6 +1227,9 @@ export const editor = {
     fingering: 'Enter fingering',
     undo: 'Undo',
     redo: 'Redo',
+    redoOther: 'Redo (other key)',
+    rehearsalOther: 'Rehearsal mark (other key)',
+    grid: 'Make the rhythmic grid coarser or finer',
     clip: 'Copy, cut or paste the selection',
   },
   roll: {

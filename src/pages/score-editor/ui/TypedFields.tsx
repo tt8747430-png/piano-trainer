@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   beatUnit,
@@ -33,6 +32,7 @@ import { TUPLET_COUNTS } from '@/shared/lib/notation'
 import { localText, useLocale } from '@/shared/i18n'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useClefAt } from '../model/use-clef-at'
+import { useFieldText } from '../model/use-field-text'
 import { useKeyAt } from '../model/use-key-at'
 import { useSignatureFrom } from '../model/use-signature-from'
 import { SheetField } from './SheetField'
@@ -58,11 +58,17 @@ type Typed = {
   readonly hint?: string
 }
 
+const typedName = (text: string) =>
+  text
+    .trim()
+    .toLowerCase()
+    .replace(/[\s.-]+/g, '')
+
 function TypedField({ anchor, kind, shown, write, hint }: Typed & { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const { view } = useScoreEditorContext()
   const at = useEditorState((state) => `${state.layer} ${state.caret}`)
-  const [text, setText] = useState(shown)
+  const { text, setText, wrong, markWrong } = useFieldText(shown, at)
   const close = () => view.openField(null)
   return (
     <SheetField
@@ -72,10 +78,12 @@ function TypedField({ anchor, kind, shown, write, hint }: Typed & { anchor: HTML
       text={text}
       onText={setText}
       at={at}
+      error={wrong ? t('typed.notKnown') : undefined}
       maxLength={40}
       hint={hint}
       onGo={() => {
         if ((kind !== 'section' && text.trim() === '') || write(text)) close()
+        else markWrong()
       }}
       onClose={close}
     />
@@ -284,13 +292,7 @@ export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
-    const articulation =
-      TYPED_HOLDS[
-        text
-          .trim()
-          .toLowerCase()
-          .replace(/[\s-]+/g, '')
-      ]
+    const articulation = TYPED_HOLDS[typedName(text)]
     if (!articulation) return false
     actions.dispatch({ type: 'mark', mark: { kind: 'articulation', articulation } })
     return true
@@ -299,12 +301,6 @@ export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
     <TypedField anchor={anchor} kind="holds" shown="" write={write} hint={t('typedHint.holds')} />
   )
 }
-
-const typedName = (text: string) =>
-  text
-    .trim()
-    .toLowerCase()
-    .replace(/[\s-]+/g, '')
 
 const TYPED_CLEFS: Readonly<Record<string, Clef>> = {
   ...Object.fromEntries(CLEFS.map((clef) => [typedName(clef), clef])),
@@ -364,13 +360,7 @@ export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
-    const choice =
-      TYPED_REPEATS[
-        text
-          .trim()
-          .toLowerCase()
-          .replace(/[\s.-]+/g, '')
-      ]
+    const choice = TYPED_REPEATS[typedName(text)]
     if (!choice) return false
     actions.dispatch({ type: 'barMarks', choice })
     return true
@@ -418,13 +408,7 @@ export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
-    const action =
-      TYPED_ORNAMENTS[
-        text
-          .trim()
-          .toLowerCase()
-          .replace(/[\s.-]+/g, '')
-      ]
+    const action = TYPED_ORNAMENTS[typedName(text)]
     if (!action) return false
     actions.dispatch(action)
     return true
@@ -440,19 +424,13 @@ export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
   )
 }
 
-const techniqueName = (text: string) =>
-  text
-    .trim()
-    .toLowerCase()
-    .replace(/[\s.-]+/g, '')
-
 const TYPED_TECHNIQUES: Readonly<Record<string, EditorAction>> = {
   ...Object.fromEntries(
     EXPRESSIONS.flatMap((expression) => {
       const action = { type: 'mark', mark: { kind: 'expression', expression } }
       return [
-        [techniqueName(expression), action],
-        [techniqueName(EXPRESSION_TEXT[expression]), action],
+        [typedName(expression), action],
+        [typedName(EXPRESSION_TEXT[expression]), action],
       ]
     }),
   ),
@@ -472,7 +450,7 @@ export function TechniquesField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
-    const action = TYPED_TECHNIQUES[techniqueName(text)]
+    const action = TYPED_TECHNIQUES[typedName(text)]
     if (!action) return false
     actions.dispatch(action)
     return true

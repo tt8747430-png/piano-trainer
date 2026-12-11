@@ -35,9 +35,9 @@ import { lineEndMoved, setBarLengths } from './bars'
 import { fillSlashes } from './slashes'
 import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
-import { commit, undone, undoneTo } from './history'
+import { commit, dragBase, undone, undoneTo } from './history'
 import { keyPlayed } from './keys-played'
-import { editedInVoice, exchangeVoices, nextVoice, swapHands } from './voices'
+import { editedInVoice, editsAVoice, exchangeVoices, nextVoice, swapHands } from './voices'
 import { positionsReset } from './reset-positions'
 import { editOssia } from './ossia'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
@@ -57,10 +57,8 @@ import {
 } from './marks'
 import {
   copyMark,
-  flipArticulations,
-  flipSlur,
-  flipTie,
   lineEndOf,
+  markPlaced,
   markAnchor,
   marksLike,
   marksAt,
@@ -118,6 +116,7 @@ import {
   writeRest,
   clearUnder,
   withNotes,
+  type Where,
 } from './notes'
 import { setTime } from './meters'
 import {
@@ -157,7 +156,7 @@ import {
 } from './stems'
 import { passNotes } from './passes'
 import { swapped } from './swap'
-import { writeTake } from './take-edits'
+import { overdubVoice, writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
 import { withRatio } from './ratios'
 import { NOTE_VALUES, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
@@ -213,6 +212,45 @@ function accidentalMoved(state: EditorState, next: Draft): Partial<EditorState> 
     chosen &&
     notesAt(next, state.layer, state.caret).find((n) => n.spelled.letter === chosen.spelled.letter)
   return moved ? { chordNote: moved.midi } : {}
+}
+
+function noteEdit(
+  state: EditorState,
+  edit: (draft: Draft, layer: NoteLayer, where: Where) => Draft,
+  where: (state: EditorState) => Where = spellSpan,
+  joins = false,
+): EditorState {
+  if (state.layer === 'chords') return state
+  return commit(
+    state,
+    edit(state.draft, state.layer, where(state)),
+    { struck: null, selection: state.selection },
+    joins,
+  )
+}
+
+function accidentalEdit(
+  state: EditorState,
+  edit: (draft: Draft, layer: NoteLayer, where: Where) => Draft,
+): EditorState {
+  if (state.layer === 'chords') return state
+  const next = edit(state.draft, state.layer, spellSpan(state))
+  return commit(state, next, {
+    struck: null,
+    selection: state.selection,
+    ...accidentalMoved(state, next),
+  })
+}
+
+function markNudged(
+  state: EditorState,
+  mark: MarkRef,
+  action: EditorAction,
+  by: number | null,
+): EditorState {
+  if (!nudgeable(mark)) return noted({ ...state, mark: null }, action)
+  const moved = nudged(state.draft, mark, by)
+  return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
 }
 
 const ON_GRACE: ReadonlySet<EditorAction['type']> = new Set([
@@ -345,7 +383,7 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
       }
     case 'moveMark': {
       const joins = action.joins ?? false
-      const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+      const before = dragBase(state, joins)
       const layers = action.layers ?? { from: mark.layer, to: mark.layer }
       const moved = moveMark(
         before,
@@ -361,7 +399,7 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
     }
     case 'stretchMark': {
       const joins = action.joins ?? false
-      const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+      const before = dragBase(state, joins)
       const stretched = stretchMark(before, { ...mark, tick: action.from }, action.end, action.to)
       if (stretched.draft === before && !joins) return state
       return commit(
@@ -392,27 +430,24 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
     }
     case 'placeMark': {
       const joins = action.joins ?? false
-      const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+      const before = dragBase(state, joins)
       const moved = placedMark(before, mark, action.along, action.by)
       if (moved === before && !joins) return state
       return commit(state, moved, { mark, struck: null }, joins)
     }
     case 'nudge':
+      return markNudged(state, mark, action, action.by)
     case 'resetPosition':
+      return markNudged(state, mark, action, null)
     case 'step':
-    case 'shift': {
-      if (!nudgeable(mark)) return noted({ ...state, mark: null }, action)
-      const by =
-        action.type === 'nudge'
-          ? action.by
-          : action.type === 'step'
-            ? action.steps
-            : action.type === 'shift'
-              ? Math.sign(action.semitones) * (Math.abs(action.semitones) >= 12 ? 4 : 1)
-              : null
-      const moved = nudged(state.draft, mark, by)
-      return moved === state.draft ? state : commit(state, moved, { mark, struck: null })
-    }
+      return markNudged(state, mark, action, action.steps)
+    case 'shift':
+      return markNudged(
+        state,
+        mark,
+        action,
+        Math.sign(action.semitones) * (Math.abs(action.semitones) >= 12 ? 4 : 1),
+      )
     case 'offsets': {
       const moved = action.moves.reduce(
         (draft, { mark: each, by }) => nudged(draft, each, by),
@@ -430,15 +465,20 @@ function reduceChosen(state: EditorState, action: EditorAction): EditorState {
     }
     case 'flip': {
       const side = mark.curve === 'above' ? 'below' : 'above'
-      const flipped =
-        mark.kind === 'slur'
-          ? flipSlur(state.draft, mark, side)
-          : mark.kind.startsWith('tie')
-            ? flipTie(state.draft, mark, side)
-            : flipArticulations(state.draft, mark, side)
+      const flipped = markPlaced(state.draft, mark, side)
       return flipped === state.draft
         ? state
         : commit(state, flipped, { mark: { ...mark, curve: side }, struck: null })
+    }
+    case 'placement': {
+      const placed = markPlaced(state.draft, mark, action.side)
+      const { curve: _side, ...plain } = mark
+      return placed === state.draft
+        ? state
+        : commit(state, placed, {
+            mark: action.side === null ? plain : { ...mark, curve: action.side },
+            struck: null,
+          })
     }
     case 'repeat': {
       const to = markStep(state.draft, mark, 1)
@@ -509,7 +549,9 @@ function noted(state: EditorState, action: EditorAction): EditorState {
 }
 
 const voiced = (state: EditorState, action: EditorAction): EditorState =>
-  editedInVoice(state, action, reduced)
+  editsAVoice(action)
+    ? editedInVoice(state, (alone) => reduced(alone, action))
+    : reduced(state, action)
 
 function reduced(state: EditorState, action: EditorAction): EditorState {
   const { draft, layer, caret } = state
@@ -777,42 +819,14 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
               return moved < PIANO.from || moved > PIANO.to ? key : midi(moved)
             }),
           })
-    case 'accidental': {
-      if (layer === 'chords') return state
-      const next = toggleAccidental(draft, layer, spellSpan(state), action.accidental)
-      return commit(state, next, {
-        struck: null,
-        selection: state.selection,
-        ...accidentalMoved(state, next),
-      })
-    }
-    case 'quarterTone': {
-      if (layer === 'chords') return state
-      const next = toggleQuarterTone(draft, layer, spellSpan(state), action.accidental)
-      return commit(state, next, {
-        struck: null,
-        selection: state.selection,
-        ...accidentalMoved(state, next),
-      })
-    }
-    case 'naturalSign': {
-      if (layer === 'chords') return state
-      const next = toggleNaturalSign(draft, layer, spellSpan(state), action.sign)
-      return commit(state, next, {
-        struck: null,
-        selection: state.selection,
-        ...accidentalMoved(state, next),
-      })
-    }
-    case 'microtone': {
-      if (layer === 'chords') return state
-      const next = toggleMicrotone(draft, layer, spellSpan(state), action.accidental)
-      return commit(state, next, {
-        struck: null,
-        selection: state.selection,
-        ...accidentalMoved(state, next),
-      })
-    }
+    case 'accidental':
+      return accidentalEdit(state, (d, l, w) => toggleAccidental(d, l, w, action.accidental))
+    case 'quarterTone':
+      return accidentalEdit(state, (d, l, w) => toggleQuarterTone(d, l, w, action.accidental))
+    case 'naturalSign':
+      return accidentalEdit(state, (d, l, w) => toggleNaturalSign(d, l, w, action.sign))
+    case 'microtone':
+      return accidentalEdit(state, (d, l, w) => toggleMicrotone(d, l, w, action.accidental))
     case 'grace': {
       if (layer === 'chords') return state
       const graced = graceNotes(draft, layer, chosenSpan(state), action.kind)
@@ -823,46 +837,25 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       })
     }
     case 'respell':
-      return layer === 'chords'
-        ? chordRespelt(state)
-        : commit(state, respellNotes(draft, layer, spellSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return layer === 'chords' ? chordRespelt(state) : noteEdit(state, respellNotes)
     case 'renameChord':
       return layer === 'chords' ? chordRenamed(state) : state
     case 'chordLook':
       return layer === 'chords' ? chordLooked(state, action.look) : state
-    case 'scissors': {
-      if (layer === 'chords') return state
-      const ticks = ticksOf(state.value, draft.meter)
-      const next = splitNotes(draft, layer, spellSpan(state), ticks, action.every === true)
-      return commit(state, next, { struck: null, selection: state.selection })
-    }
-    case 'meetNext': {
-      if (layer === 'chords') return state
-      const next = meetNext(draft, layer, spellSpan(state), action.fit)
-      return commit(state, next, { struck: null, selection: state.selection })
-    }
-    case 'removeAccidentals': {
-      if (layer === 'chords') return state
-      const next = removeAccidentals(draft, layer, spellSpan(state))
-      return commit(state, next, {
-        struck: null,
-        selection: state.selection,
-        ...accidentalMoved(state, next),
-      })
-    }
+    case 'scissors':
+      return noteEdit(state, (d, l, w) =>
+        splitNotes(d, l, w, ticksOf(state.value, d.meter), action.every === true),
+      )
+    case 'meetNext':
+      return noteEdit(state, (d, l, w) => meetNext(d, l, w, action.fit))
+    case 'removeAccidentals':
+      return accidentalEdit(state, removeAccidentals)
     case 'courtesy':
-      return layer === 'chords'
-        ? state
-        : commit(state, courtesyNotes(draft, layer, spellSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, courtesyNotes)
     case 'hide':
       return layer === 'chords' ? chordLooked(state, 'hidden') : state
     case 'nudge':
+    case 'placement':
     case 'placeMark':
     case 'arch':
     case 'slurEnd':
@@ -874,19 +867,9 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : commit(state, reset, { struck: null, selection: state.selection })
     }
     case 'stem':
-      return layer === 'chords'
-        ? state
-        : commit(state, stemsTo(draft, layer, spellSpan(state), action.side), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => stemsTo(d, l, w, action.side))
     case 'tupletSide':
-      return layer === 'chords'
-        ? state
-        : commit(state, tupletSided(draft, layer, caret, action.side), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l) => tupletSided(d, l, caret, action.side))
     case 'beamEnd': {
       const raised = beamEndRaised(draft, action.layer, action.tick, action.end, action.by)
       return raised === draft && !action.joins
@@ -894,133 +877,46 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : commit(state, raised, { struck: null, selection: state.selection }, action.joins ?? false)
     }
     case 'stemLength':
-      return layer === 'chords'
-        ? state
-        : commit(
-            state,
-            stemLengthened(draft, layer, caret, action.by),
-            { struck: null, selection: state.selection },
-            action.joins ?? false,
-          )
+      return noteEdit(
+        state,
+        (d, l) => stemLengthened(d, l, caret, action.by),
+        spellSpan,
+        action.joins ?? false,
+      )
     case 'flip':
-      return layer === 'chords'
-        ? state
-        : commit(state, flipStems(draft, layer, spellSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, flipStems)
     case 'beam':
-      return layer === 'chords'
-        ? state
-        : commit(state, beamNotes(draft, layer, spellSpan(state), action.beam), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => beamNotes(d, l, w, action.beam))
     case 'intoKey':
-      return layer === 'chords'
-        ? state
-        : commit(state, notesIntoKey(draft, layer, spellSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, notesIntoKey)
     case 'invert':
-      return layer === 'chords'
-        ? state
-        : commit(state, invertNotes(draft, layer, spellSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, invertNotes)
     case 'textBox':
-      return layer === 'chords'
-        ? state
-        : commit(state, toggleTextBox(draft, layer, chosenSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, toggleTextBox, chosenSpan)
     case 'textStyle':
-      return layer === 'chords'
-        ? state
-        : commit(state, toggleTextStyle(draft, layer, chosenSpan(state), action.style), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => toggleTextStyle(d, l, w, action.style), chosenSpan)
     case 'textSystem':
-      return layer === 'chords'
-        ? state
-        : commit(state, toggleTextSystem(draft, layer, chosenSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, toggleTextSystem, chosenSpan)
     case 'rhythmSlash':
-      return layer === 'chords'
-        ? state
-        : commit(state, slashNotes(draft, layer, spellSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, slashNotes)
     case 'notehead':
-      return layer === 'chords'
-        ? state
-        : commit(state, headNotes(draft, layer, spellSpan(state), action.head), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => headNotes(d, l, w, action.head))
     case 'markSize':
-      return layer === 'chords'
-        ? state
-        : commit(state, sizeMarks(draft, layer, spellSpan(state), action.size), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => sizeMarks(d, l, w, action.size))
     case 'noteLevel':
-      return layer === 'chords'
-        ? state
-        : commit(state, levelNotes(draft, layer, spellSpan(state), action.level), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => levelNotes(d, l, w, action.level))
     case 'finalSpeed':
-      return layer === 'chords'
-        ? state
-        : commit(state, speedNotes(draft, layer, spellSpan(state), action.speed), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => speedNotes(d, l, w, action.speed))
     case 'trillAccidental':
-      return layer === 'chords'
-        ? state
-        : commit(state, trillNotes(draft, layer, spellSpan(state), action.accidental), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => trillNotes(d, l, w, action.accidental))
     case 'fermataHold':
-      return layer === 'chords'
-        ? state
-        : commit(state, holdFermatas(draft, layer, spellSpan(state), action.hold), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => holdFermatas(d, l, w, action.hold))
     case 'ink':
-      return layer === 'chords'
-        ? state
-        : commit(state, inkNotes(draft, layer, spellSpan(state), action.ink), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => inkNotes(d, l, w, action.ink))
     case 'pass':
-      return layer === 'chords'
-        ? state
-        : commit(state, passNotes(draft, layer, spellSpan(state), action.pass), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => passNotes(d, l, w, action.pass))
     case 'flag':
-      return layer === 'chords'
-        ? state
-        : commit(state, flagNotes(draft, layer, spellSpan(state), action.flag), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => flagNotes(d, l, w, action.flag))
     case 'requantize': {
       if (layer === 'chords') return state
       const span = state.selection ? selectionSpan(state.selection) : { from: 0, to: Infinity }
@@ -1030,19 +926,9 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : commit(state, snapped, { struck: null, selection: state.selection })
     }
     case 'regroup':
-      return layer === 'chords'
-        ? state
-        : commit(state, regroupNotes(draft, layer, spellSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, regroupNotes)
     case 'scale':
-      return layer === 'chords'
-        ? state
-        : commit(state, scaleNotes(draft, layer, spellSpan(state), action.by), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => scaleNotes(d, l, w, action.by))
     case 'barLength':
       return commit(state, setBarLengths(draft, chosenBars(state), action.units), {
         selection: state.selection,
@@ -1052,12 +938,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         selection: state.selection,
       })
     case 'slashes':
-      return layer === 'chords'
-        ? state
-        : commit(state, fillSlashes(draft, layer, chosenBars(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l) => fillSlashes(d, l, chosenBars(state)))
     case 'removeTime':
       return timeRemoved(state)
     case 'exchangeVoices':
@@ -1087,40 +968,15 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         selection: state.selection,
       })
     case 'realize':
-      return layer === 'chords'
-        ? state
-        : commit(state, realizeChords(draft, layer, chosenBars(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l) => realizeChords(d, l, chosenBars(state)))
     case 'explode':
-      return layer === 'chords'
-        ? state
-        : commit(state, explodeNotes(draft, layer, chordSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, explodeNotes, chordSpan)
     case 'implode':
-      return layer === 'chords'
-        ? state
-        : commit(state, implodeNotes(draft, layer, chordSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, implodeNotes, chordSpan)
     case 'rotate':
-      return layer === 'chords'
-        ? state
-        : commit(state, rotateNotes(draft, layer, spellSpan(state), action.by), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => rotateNotes(d, l, w, action.by))
     case 'retrograde':
-      return layer === 'chords'
-        ? state
-        : commit(state, retrogradeNotes(draft, layer, spellSpan(state)), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, retrogradeNotes)
     case 'cross':
       return isHandLayer(layer)
         ? commit(
@@ -1140,39 +996,24 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             },
           )
         : state
-    case 'mark': {
-      if (layer === 'chords') return state
-      return commit(state, markNotes(draft, layer, chosenSpan(state), action.mark), {
-        struck: null,
-        selection: state.selection,
-      })
-    }
-    case 'clearArticulations': {
-      if (layer === 'chords') return state
-      return commit(state, clearArticulations(draft, layer, chosenSpan(state)), {
-        struck: null,
-        selection: state.selection,
-      })
-    }
+    case 'mark':
+      return noteEdit(state, (d, l, w) => markNotes(d, l, w, action.mark), chosenSpan)
+    case 'clearArticulations':
+      return noteEdit(state, clearArticulations, chosenSpan)
     case 'numeral':
+      return noteEdit(state, toggleNumeral, chosenSpan)
     case 'nashville':
+      return noteEdit(state, toggleNashville, chosenSpan)
     case 'tempoChange':
+      return noteEdit(
+        state,
+        (d, l, w) => setTempoChange(d, l, w, action.tempo, action.word),
+        chosenSpan,
+      )
     case 'figures':
-    case 'text': {
-      if (layer === 'chords') return state
-      const span = chosenSpan(state)
-      const next =
-        action.type === 'numeral'
-          ? toggleNumeral(draft, layer, span)
-          : action.type === 'nashville'
-            ? toggleNashville(draft, layer, span)
-            : action.type === 'tempoChange'
-              ? setTempoChange(draft, layer, span, action.tempo, action.word)
-              : action.type === 'figures'
-                ? setFigures(draft, layer, span, action.text)
-                : setText(draft, layer, span, action.text)
-      return commit(state, next, { struck: null, selection: state.selection })
-    }
+      return noteEdit(state, (d, l, w) => setFigures(d, l, w, action.text), chosenSpan)
+    case 'text':
+      return noteEdit(state, (d, l, w) => setText(d, l, w, action.text), chosenSpan)
     case 'line': {
       if (layer === 'chords') return state
       const { growing } = state
@@ -1187,19 +1028,9 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       })
     }
     case 'lyricVerse':
-      return layer === 'chords'
-        ? state
-        : commit(state, versesMoved(draft, layer, spellSpan(state), action.by), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => versesMoved(d, l, w, action.by))
     case 'interval':
-      return layer === 'chords'
-        ? state
-        : commit(state, addInterval(draft, layer, spellSpan(state), action.steps), {
-            struck: null,
-            selection: state.selection,
-          })
+      return noteEdit(state, (d, l, w) => addInterval(d, l, w, action.steps))
     case 'tie': {
       if (layer === 'chords') return state
       if (state.selection)
@@ -1223,21 +1054,21 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return chordSet(state, action.chord)
     case 'stretchEnding': {
       const joins = action.joins ?? false
-      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const before = dragBase(state, joins)
       const stretched = stretchedEnding(before, action.bar, action.to)
       if (!stretched && !joins) return state
       return commit(state, stretched ?? before, { struck: null }, joins)
     }
     case 'moveClef': {
       const joins = action.joins ?? false
-      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const before = dragBase(state, joins)
       const moved = movedClef(before, action.hand, action.from, action.to)
       if (!moved && !joins) return state
       return commit(state, moved ?? before, { struck: null }, joins)
     }
     case 'moveSyllable': {
       const joins = action.joins ?? false
-      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const before = dragBase(state, joins)
       const moved = movedSyllable(before, action.verse, action.from, action.to)
       const at = moved ? action.to : action.from
       if (!moved && !joins) return state
@@ -1250,7 +1081,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     }
     case 'moveChord': {
       const joins = action.joins ?? false
-      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const before = dragBase(state, joins)
       const moved = movedChord(before, action.from, action.to)
       if (!moved)
         return joins
@@ -1261,7 +1092,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'take':
       return commit(
         state,
-        writeTake(draft, barAt(draft, caret).start, action.parts, action.pedal, action.overdub),
+        writeTake(
+          draft,
+          barAt(draft, caret).start,
+          action.parts,
+          action.pedal,
+          action.overdub ? overdubVoice(state.voice) : null,
+        ),
         {
           struck: null,
         },
@@ -1331,7 +1168,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return commit(state, joinSection(draft, action.section))
     case 'moveSection': {
       const joins = action.joins ?? false
-      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const before = dragBase(state, joins)
       const moved = moveSection(before, action.section, action.to)
       if (moved === before && !joins) return state
       return commit(state, moved, { struck: null }, joins)

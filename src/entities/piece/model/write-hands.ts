@@ -9,7 +9,7 @@ import {
 import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, voiceToken } from './parse-hands'
 import { pitchText } from './music'
 import { writeMarks } from './note-marks'
-import { beatsText } from './write-chart'
+import { beatsText } from './beats'
 
 const OTHER_VOICES = NOTE_VOICES.filter((voice): voice is OtherVoice => voice !== 1)
 

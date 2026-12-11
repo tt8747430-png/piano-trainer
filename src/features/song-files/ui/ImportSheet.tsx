@@ -1,6 +1,6 @@
 import { FileUp, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { midi, PIANO, printedKeyName } from '@/shared/lib/music'
+import { midi, PIANO, sharpKeyName } from '@/shared/lib/music'
 import type { NamedPart } from '@/shared/lib/musicxml'
 import {
   GroupRow,
@@ -229,7 +229,7 @@ function MidiChoice({
             value={choice.split}
             min={PIANO.from + 1}
             max={PIANO.to}
-            format={(key) => printedKeyName(midi(key), shift)}
+            format={(key) => sharpKeyName(midi(key), shift)}
             onChange={(key) => onChange({ ...choice, split: midi(key) })}
             decrease={t('import.midi.lower')}
             increase={t('import.midi.higher')}

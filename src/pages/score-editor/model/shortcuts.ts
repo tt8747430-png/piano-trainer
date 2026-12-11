@@ -1,5 +1,5 @@
 import type { CaretMove, ChosenValue, EditorAction, Layer } from '@/features/score-editor'
-import type { KeyPress } from '@/shared/lib/shortcuts'
+import { modifierCaps, type KeyPress } from '@/shared/lib/shortcuts'
 import type { TupletCount } from '@/shared/lib/notation'
 import type { SheetField } from '@/widgets/score-sheet'
 
@@ -19,6 +19,7 @@ interface ToolCombo {
 
 interface ToolShortcut extends ToolCombo {
   readonly does: EditorShortcut
+  readonly offMac?: ToolCombo
 }
 
 const tuplet = (num: TupletCount): ToolShortcut => ({
@@ -145,12 +146,19 @@ export const TOOL_SHORTCUTS = {
   scrubOn: { code: 'BracketRight', cap: ']', shift: true, does: { type: 'scrub', direction: 1 } },
   mode: { code: 'KeyI', cap: 'I', does: { type: 'mode' } },
   insertScope: { code: 'KeyI', cap: 'I', alt: true, does: { type: 'insertScope' } },
-  nextHere: { code: 'Tab', cap: 'Tab', alt: true, does: { type: 'markHere', direction: 1 } },
+  nextHere: {
+    code: 'Tab',
+    cap: 'Tab',
+    alt: true,
+    offMac: { code: 'Period', cap: '.', mod: true, alt: true },
+    does: { type: 'markHere', direction: 1 },
+  },
   previousHere: {
     code: 'Tab',
     cap: 'Tab',
     alt: true,
     shift: true,
+    offMac: { code: 'Comma', cap: ',', mod: true, alt: true },
     does: { type: 'markHere', direction: -1 },
   },
   bothStaves: { code: 'KeyB', cap: 'B', alt: true, shift: true, does: { type: 'bothStaves' } },
@@ -229,20 +237,21 @@ export const isTool = (name: string): name is Tool => Object.hasOwn(TOOL_SHORTCU
 
 const TOOLS: readonly ToolShortcut[] = Object.values(TOOL_SHORTCUTS)
 
+const pressed = (press: KeyPress, combo: ToolCombo): boolean =>
+  combo.code === press.code &&
+  (combo.shift === true) === press.shiftKey &&
+  (combo.alt === true) === press.altKey &&
+  (combo.mod === true) === (press.metaKey || press.ctrlKey)
+
 const toolOf = (press: KeyPress): ToolShortcut | undefined =>
   TOOLS.find(
-    (tool) =>
-      tool.code === press.code &&
-      (tool.shift === true) === press.shiftKey &&
-      (tool.alt === true) === press.altKey &&
-      (tool.mod === true) === (press.metaKey || press.ctrlKey),
+    (tool) => pressed(press, tool) || (tool.offMac !== undefined && pressed(press, tool.offMac)),
   )
 
-export function toolCaps(
-  tool: Tool,
-  caps: { readonly mod: string; readonly alt: string; readonly shift: string },
-): readonly string[] {
-  const combo: ToolCombo = TOOL_SHORTCUTS[tool]
+export function toolCaps(tool: Tool, mac: boolean): readonly string[] {
+  const shortcut: ToolShortcut = TOOL_SHORTCUTS[tool]
+  const combo = !mac && shortcut.offMac ? shortcut.offMac : shortcut
+  const caps = modifierCaps(mac)
   return [
     ...(combo.mod ? [caps.mod] : []),
     ...(combo.alt ? [caps.alt] : []),

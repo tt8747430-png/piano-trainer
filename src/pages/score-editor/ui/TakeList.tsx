@@ -1,8 +1,8 @@
 import { Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { takeSounds, type Take, type TakeId } from '@/entities/take'
-import { usePlayback } from '@/shared/lib/services'
+import type { Take, TakeId } from '@/entities/take'
 import { Said } from '@/shared/ui'
+import { useTakePlay } from '../model/use-take-play'
 import { TakeRow } from './TakeRow'
 
 export function TakeList({
@@ -19,7 +19,7 @@ export function TakeList({
   onPick?: (id: TakeId) => void
 }) {
   const { t } = useTranslation('editor')
-  const playback = usePlayback<TakeId>()
+  const play = useTakePlay()
   if (list.length === 0)
     return <Said icon={Music} title={t('recorder.none')} description={t('recorder.noneLine')} />
   return (
@@ -35,8 +35,8 @@ export function TakeList({
         <TakeRow
           key={take.id}
           take={take}
-          playing={playback.playing === take.id}
-          onPlay={() => playback.toggle(take.id, () => takeSounds(take))}
+          playing={play.playing?.id === take.id}
+          onPlay={() => (play.playing?.id === take.id ? play.stop() : play.playFrom(take, 0))}
           {...(picked ? { chosen: picked.has(take.id) } : {})}
           onChoose={() => onChoose(take.id)}
           {...(onPick && !picked

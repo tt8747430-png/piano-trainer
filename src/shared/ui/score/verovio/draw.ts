@@ -1,6 +1,8 @@
 import { textScale, type TextStyle } from '@/shared/lib/text-style'
 import type { Midi, NoteSpeller, TimeSignature } from '@/shared/lib/music'
 import {
+  layerNumber,
+  noteId,
   scoreToMei,
   type NotationStyle,
   type NextLine,
@@ -245,11 +247,11 @@ function withKeys(layout: ScoreLayout, score: Score): ScoreLayout {
   const keys = new Map<string, Midi[]>()
   for (const measure of score.measures)
     for (const staff of score.staves)
-      for (const voice of measure.staves[staff] ?? [])
+      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
         for (const event of voice.events)
           if (event.kind === 'notes')
             event.notes.forEach((written, i) => {
-              const id = `n-${staff}-${event.tick}-${i}`
+              const id = noteId(staff, event.tick, layerNumber(voice, v), i)
               keys.set(id, [...(keys.get(id) ?? []), written.midi])
             })
   const seen = new Map<string, number>()
@@ -272,11 +274,11 @@ function markPitchClasses(svg: SVGSVGElement, score: Score) {
   const classes = new Map<string, number>()
   for (const measure of score.measures)
     for (const staff of score.staves)
-      for (const voice of measure.staves[staff] ?? [])
+      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
         for (const event of voice.events)
           if (event.kind === 'notes')
             event.notes.forEach((written, i) =>
-              classes.set(`n-${staff}-${event.tick}-${i}`, written.midi % 12),
+              classes.set(noteId(staff, event.tick, layerNumber(voice, v), i), written.midi % 12),
             )
   for (const note of svg.querySelectorAll<SVGGElement>('g.note[id^="n-"]')) {
     const pitchClass = classes.get(note.id)
@@ -288,12 +290,12 @@ function nameHeads(svg: SVGSVGElement, score: Score, spell: NoteSpeller | undefi
   const names = new Map<string, string>()
   for (const measure of score.measures)
     for (const staff of score.staves)
-      for (const voice of measure.staves[staff] ?? [])
+      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
         for (const event of voice.events)
           if (event.kind === 'notes')
             event.notes.forEach((written, i) =>
               names.set(
-                `n-${staff}-${event.tick}-${i}`,
+                noteId(staff, event.tick, layerNumber(voice, v), i),
                 spell
                   ? spell(written.spelled)
                   : written.spelled.letter + SIGN[written.spelled.accidental],

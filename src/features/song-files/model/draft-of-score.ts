@@ -300,6 +300,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     ...(score.tempoUnit ? { tempoUnit: score.tempoUnit } : {}),
     tempo: opening,
     ...(tempoTo === undefined ? {} : { tempoTo }),
+    ...(score.tempoText ? { tempoText: score.tempoText } : {}),
     pattern,
     sections,
     staves,

@@ -16,7 +16,8 @@ import {
   type MarkRef,
   type EditorState,
 } from '@/features/score-editor'
-import { useSetSearch } from '@/shared/lib'
+import { useLongPress, useSetSearch } from '@/shared/lib'
+import { markIdsAt } from '@/shared/lib/notation'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
   DropdownMenu,
@@ -89,7 +90,11 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   )
   const align = () => {
     const drawn = dynamics.flatMap((mark) => {
-      const element = document.getElementById(`k-${layerStaff(mark.layer)}-${mark.tick}-dynamic`)
+      const element = document.querySelector(
+        markIdsAt(layerStaff(mark.layer), mark.tick, 'dynamic')
+          .map((id) => `[id="${id}"]`)
+          .join(', '),
+      )
       return element instanceof SVGGraphicsElement ? [{ mark, y: element.getBBox().y }] : []
     })
     const lowest = Math.max(...drawn.map(({ y }) => y))
@@ -109,17 +114,13 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const caps = modifierCaps(mac)
   const recording = takes.stage !== 'idle'
   const keys = (...parts: readonly string[]) => parts.join(mac ? '' : '+')
-  const toolKeys = (tool: Tool) => keys(...toolCaps(tool, caps))
+  const toolKeys = (tool: Tool) => keys(...toolCaps(tool, mac))
   const anchor = {
     getBoundingClientRect: () => DOMRect.fromRect({ x: at.x, y: at.y, width: 0, height: 0 }),
   }
 
-  const onContextMenu = (event: MouseEvent<HTMLDivElement>) => {
-    if (pointer.current === 'touch' || recording) return
-    const target = event.target
-    if (!(target instanceof Element) || target.closest('input, textarea, [role="dialog"]')) return
-    event.preventDefault()
-    const point = { x: event.clientX, y: event.clientY }
+  const openAt = (target: Element, point: Point) => {
+    if (recording || target.closest('input, textarea, [role="dialog"]')) return false
     if (!inside('[data-slot="notes-chosen"], .note-chosen', point)) {
       chooseUnder(target, point)
       if (view.field === null) view.openField(null)
@@ -127,6 +128,42 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     setAt(point)
     setThing(choosesThing(store.getState()))
     setOpen(true)
+    return true
+  }
+
+  const onContextMenu = (event: MouseEvent<HTMLDivElement>) => {
+    const target = event.target
+    if (!(target instanceof Element)) return
+    if (pointer.current === 'touch') {
+      if (!target.closest('input, textarea, [role="dialog"]')) event.preventDefault()
+      return
+    }
+    if (openAt(target, { x: event.clientX, y: event.clientY })) event.preventDefault()
+  }
+
+  const touched = useRef<{ readonly target: Element; readonly point: Point } | null>(null)
+  const held = useRef(false)
+  const press = useLongPress({
+    onLongPress: () => {
+      const at = touched.current
+      touched.current = null
+      if (at) held.current = openAt(at.target, at.point)
+    },
+  })
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!event.nativeEvent.isTrusted) return
+    pointer.current = event.pointerType
+    held.current = false
+    if (event.pointerType !== 'touch' || !event.isPrimary) return
+    if (!(event.target instanceof Element)) return
+    touched.current = { target: event.target, point: { x: event.clientX, y: event.clientY } }
+    press.onPointerDown(event)
+  }
+  const onClick = (event: MouseEvent<HTMLDivElement>) => {
+    if (!held.current || !event.nativeEvent.isTrusted) return
+    held.current = false
+    event.preventDefault()
+    event.stopPropagation()
   }
 
   const fromKeys = () => {
@@ -194,9 +231,11 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   return (
     <div
       className="contents"
-      onPointerDownCapture={(event: PointerEvent<HTMLDivElement>) => {
-        pointer.current = event.pointerType
-      }}
+      onPointerDownCapture={onPointerDown}
+      onPointerMoveCapture={press.onPointerMove}
+      onPointerUpCapture={press.onPointerUp}
+      onPointerCancelCapture={press.onPointerCancel}
+      onClickCapture={onClick}
       onContextMenu={onContextMenu}
     >
       {children}

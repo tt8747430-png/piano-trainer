@@ -7,7 +7,7 @@ import {
   replyToComment,
   restoreComments,
 } from '@/features/score-comments'
-import { layerStaff, type EditorState } from '@/features/score-editor'
+import { layerStaff, topStaff, type EditorState } from '@/features/score-editor'
 import {
   COMMENT_TEXT_MAX,
   commentsInOrder,
@@ -136,8 +136,9 @@ export function CommentDialog() {
   return form ? <CommentLayer key={form.kind} /> : null
 }
 
-function placeOf(state: Pick<EditorState, 'caret' | 'layer'>) {
-  return state.layer === 'chords' ? null : { at: state.caret, staff: layerStaff(state.layer) }
+function placeOf(state: Pick<EditorState, 'caret' | 'layer' | 'draft'>) {
+  const layer = state.layer === 'chords' ? topStaff(state.draft) : state.layer
+  return { at: state.caret, staff: layerStaff(layer) }
 }
 
 function CommentLayer() {
@@ -161,10 +162,7 @@ function CommentLayer() {
     if (!form || typed === '') return shut()
     if (form.kind === 'edit') editComment(store, meta.id, form.id, typed)
     else if (form.kind === 'reply') replyToComment(store, meta.id, form.id, typed)
-    else {
-      const place = placeOf(editor.getState())
-      if (place) choose(createComment(store, meta.id, place, typed))
-    }
+    else choose(createComment(store, meta.id, placeOf(editor.getState()), typed))
     shut()
   }
   const field = (

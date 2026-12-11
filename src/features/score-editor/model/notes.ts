@@ -25,10 +25,20 @@ import {
   type SpelledNote,
   type Tick,
 } from '@/shared/lib/music'
-import { HAND_IDS, type HandId } from '@/entities/piece'
+import type { HandId } from '@/entities/piece'
 import { staffPlace } from '@/shared/lib/notation'
-import { isHandLayer, type Draft, type DraftBar, type DraftNote, type NoteLayer } from './draft'
+import {
+  byTime,
+  everyNote,
+  isHandLayer,
+  withEveryStaff,
+  type Draft,
+  type DraftBar,
+  type DraftNote,
+  type NoteLayer,
+} from './draft'
 import { insertBar } from './bars'
+import { ratiosCarried, remarked, withNoteMark } from './note-marks'
 import type { GraceKind, TickSpan } from './state'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
 
@@ -41,7 +51,7 @@ export const notesOf = (draft: Draft, layer: NoteLayer): readonly DraftNote[] =>
   isHandLayer(layer) ? draft.hands[layer] : (draft.staves[staffPlace(layer)]?.notes ?? [])
 
 export function withNotes(draft: Draft, layer: NoteLayer, notes: readonly DraftNote[]): Draft {
-  const sorted = [...notes].sort((a, b) => a.startTick - b.startTick || a.midi - b.midi)
+  const sorted = [...notes].sort(byTime)
   const now = notesOf(draft, layer)
   if (sorted.length === now.length && sorted.every((n, i) => n === now[i])) return draft
   if (isHandLayer(layer)) return { ...draft, hands: { ...draft.hands, [layer]: sorted } }
@@ -108,19 +118,11 @@ function chordsShifted(draft: Draft, at: Tick, ticks: Tick): Draft {
 }
 
 function makeRoomEverywhere(draft: Draft, at: Tick, ticks: Tick): Draft {
-  const all = [
-    ...Object.values(draft.hands).flat(),
-    ...draft.staves.flatMap((staff) => staff.notes),
-  ]
-  const pushed = all.filter((n) => n.startTick >= at)
+  const pushed = everyNote(draft).filter((n) => n.startTick >= at)
   const end = Math.max(0, ...pushed.map((n) => n.startTick + n.durationTicks)) + ticks
   const grown = pushed.length > 0 && end > totalTicks(draft) ? reaching(draft, end - 1) : draft
-  const hands = { ...grown.hands }
-  for (const hand of HAND_IDS) hands[hand] = shifted(grown.hands[hand], at, ticks)
   return {
-    ...chordsShifted(grown, at, ticks),
-    hands,
-    staves: grown.staves.map((staff) => ({ ...staff, notes: shifted(staff.notes, at, ticks) })),
+    ...withEveryStaff(chordsShifted(grown, at, ticks), (notes) => shifted(notes, at, ticks)),
     pedal: grown.pedal.map((event) =>
       event.tick >= at ? { ...event, tick: event.tick + ticks } : event,
     ),
@@ -493,12 +495,13 @@ export function removeAccidentals(draft: Draft, layer: NoteLayer, where: Where):
   })
 }
 
-function withQuarter(n: DraftNote, quarter: QuarterTone | undefined): DraftNote {
-  const { quarter: _quarter, microtone: _microtone, natural: _natural, ...rest } = n.marks ?? {}
-  const marks = quarter ? { ...rest, quarter } : rest
-  const { marks: _marks, ...plain } = n
-  return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-}
+const withQuarter = (n: DraftNote, quarter: QuarterTone | undefined): DraftNote =>
+  remarked(n, (marks) => {
+    delete marks.microtone
+    delete marks.natural
+    if (quarter) marks.quarter = quarter
+    else delete marks.quarter
+  })
 
 export const shiftNotes = (
   draft: Draft,
@@ -596,16 +599,13 @@ export function retrogradeNotes(draft: Draft, layer: NoteLayer, where: Where): D
   if (taken.length < 2) return draft
   const start = Math.min(...taken.map((n) => n.startTick))
   const end = Math.max(...taken.map((n) => n.startTick + n.durationTicks))
-  const chosen = new Set(taken)
-  return withNotes(
-    draft,
-    layer,
-    notes.map((n) =>
-      chosen.has(n)
-        ? reversedSlur({ ...n, startTick: start + end - (n.startTick + n.durationTicks) })
-        : n,
-    ),
+  const moved = new Map(
+    taken.map((n) => [
+      n,
+      reversedSlur({ ...n, startTick: start + end - (n.startTick + n.durationTicks) }),
+    ]),
   )
+  return withNotes(draft, layer, ratiosCarried(draft.meter, notes, moved))
 }
 
 export const rotatable = (notes: readonly DraftNote[]): boolean =>
@@ -637,12 +637,8 @@ export function backFrom(draft: Draft, layer: NoteLayer, at: Tick): Tick | null 
   return before.length === 0 ? null : Math.max(...before.map((n) => n.startTick))
 }
 
-function withGrace(n: DraftNote, grace: readonly GraceNote[]): DraftNote {
-  const { grace: _grace, ...rest } = n.marks ?? {}
-  const marks = grace.length > 0 ? { ...rest, grace } : rest
-  const { marks: _marks, ...plain } = n
-  return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-}
+const withGrace = (n: DraftNote, grace: readonly GraceNote[]): DraftNote =>
+  withNoteMark(n, 'grace', grace.length > 0 ? grace : null)
 
 const ofKind = (grace: GraceNote, kind: GraceKind): GraceNote => {
   const { appoggiatura: _kind, ...note } = grace

@@ -3,12 +3,11 @@ import {
   PEDAL_LEVELS,
   PEDALS,
   pedalLine,
-  TICKS_PER_BEAT,
   type Pedal,
   type PedalEvent,
   type PedalLevel,
 } from '@/shared/lib/music'
-import { ticksIn } from './beats'
+import { beatsText, ticksIn } from './beats'
 import { ContentError } from './content-error'
 import type { PieceId } from './types'
 
@@ -42,18 +41,10 @@ export function readPedalLine(text: string | undefined, pieceId: PieceId): Pedal
   )
 }
 
-const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
-
-function beatText(tick: number): string {
-  if ((tick * 1000) % TICKS_PER_BEAT === 0) return String(tick / TICKS_PER_BEAT)
-  const common = gcd(tick, TICKS_PER_BEAT)
-  return `${tick / common}:${TICKS_PER_BEAT / common}`
-}
-
 export const writePedalLine = (events: readonly PedalEvent[]): string =>
   pedalLine(events)
     .map(
       ({ kind, tick, place, level }) =>
-        `${kind}${level === undefined ? '' : `~${level}`}@${beatText(tick)}${place ? `/${place.x},${place.y}` : ''}`,
+        `${kind}${level === undefined ? '' : `~${level}`}@${beatsText(tick)}${place ? `/${place.x},${place.y}` : ''}`,
     )
     .join(' ')

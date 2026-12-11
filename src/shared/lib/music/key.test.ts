@@ -9,7 +9,6 @@ import {
   parseKey,
   signatureKey,
   signatureNotes,
-  SIGNATURE_COUNTS,
   tonicSpelling,
   transposedKey,
   transposeNote,
@@ -208,11 +207,5 @@ describe('signatureKey (ADR 0115)', () => {
     expect(signatureKey(-3, false)).toEqual({ tonic: note('E', -1), minor: false })
     expect(signatureKey(7, false)).toEqual({ tonic: note('C', 1), minor: false })
     expect(signatureKey(-7, true)).toEqual({ tonic: note('A', -1), minor: true })
-  })
-
-  it('is the key whose signature it is, for each of the fifteen', () => {
-    for (const count of SIGNATURE_COUNTS)
-      for (const minor of [false, true])
-        expect(keySignature(signatureKey(count, minor))).toBe(count)
   })
 })

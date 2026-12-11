@@ -1,5 +1,7 @@
 import { parseKey, type Chord, type Key, type Meter, type Tick } from '@/shared/lib/music'
+import type { BarRange } from './bars'
 import type { Draft, DraftBar, DraftChord } from './draft'
+import type { TickSpan } from './state'
 
 export interface PlacedBar {
   readonly index: number
@@ -25,6 +27,13 @@ export function barsOf(draft: Draft): PlacedBar[] {
 
 export const startsIn = (tick: Tick, { start, bar }: PlacedBar): boolean =>
   tick >= start && tick < start + bar.ticks
+
+export function barsSpan(draft: Draft, { from, to }: BarRange): TickSpan | null {
+  const bars = barsOf(draft).slice(from, to + 1)
+  const first = bars[0]
+  const last = bars.at(-1)
+  return first && last ? { from: first.start, to: last.start + last.bar.ticks } : null
+}
 
 export const totalTicks = (draft: Draft): Tick =>
   draft.sections.reduce(

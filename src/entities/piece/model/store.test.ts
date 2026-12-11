@@ -4,6 +4,7 @@ import { createMemoryStorage } from '@/shared/lib'
 import type { PieceMusic } from './music'
 import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION } from './store'
 import { savedIn } from '@/shared/test/saved'
+import { TICKS_PER_BEAT } from '@/shared/lib/music'
 
 const restored = (state: unknown, version = PIECES_VERSION) => {
   const storage = createMemoryStorage()
@@ -120,7 +121,9 @@ describe('createPiecesStore', () => {
     expect(
       restored({ versions: { bz1: { ...MUSIC, tempoUnit: '32' } } }).versions.bz1,
     ).not.toHaveProperty('tempoUnit')
-    expect(restored({ versions: { bz1: { ...MUSIC, tempo: 46.51 } } }).versions).toEqual({})
+    expect(restored({ versions: { bz1: { ...MUSIC, tempo: 46.51 } } }).versions.bz1?.tempo).toBe(
+      Math.round(46.51 * TICKS_PER_BEAT) / TICKS_PER_BEAT,
+    )
   })
 
   it('keeps a chord symbol written in brackets and a hidden one', () => {
@@ -200,7 +203,7 @@ describe('createPiecesStore', () => {
     expect(sections?.map((section) => section.pattern)).toEqual(['M3', undefined, undefined])
   })
 
-  it('drops music that does not parse, or names an unknown pattern, meter, tempo or a key no signature writes', () => {
+  it('mends a tempo, pattern, key or staff it cannot read, drops music that still does not parse, and keeps each save it changes aside', () => {
     const versions = {
       bz1: MUSIC,
       bz2: { ...MUSIC, sections: [{ kind: 'verse', lines: ['Qm'] }] },
@@ -216,7 +219,22 @@ describe('createPiecesStore', () => {
       bz12: { ...MUSIC, sections: [{ kind: 'bridge', lines: ['C'] }] },
       bz13: 'Bm A G',
     }
-    expect(Object.keys(restored({ versions }).versions)).toEqual(['bz1'])
+    const storage = createMemoryStorage()
+    storage.setItem(
+      PIECES_STORAGE_KEY,
+      JSON.stringify({ state: { versions }, version: PIECES_VERSION }),
+    )
+    const read = createPiecesStore({ storage, otherTabs: new EventTarget() }).getState().versions
+    expect(Object.keys(read)).toEqual(['bz1', 'bz4', 'bz7', 'bz6', 'bz9', 'bz10', 'bz11'])
+    expect(read).toMatchObject({ bz6: { pattern: 'r1' }, bz9: { tempo: 300 }, bz10: { key: 'C' } })
+    const aside = JSON.parse(
+      storage.getItem(`${PIECES_STORAGE_KEY}.v${PIECES_VERSION}.unread`) ?? '[]',
+    )
+    expect(aside).toEqual(
+      Object.entries(versions)
+        .filter(([id]) => id !== 'bz1')
+        .map(([id, saved]) => ({ versions: { [id]: saved } })),
+    )
   })
 
   it('reads a save of its own version alone: one with voices or instruments is another shape (ADR 0114)', () => {
@@ -351,7 +369,7 @@ describe('createPiecesStore', () => {
     expect(restored({ versions }).versions).toEqual({})
   })
 
-  it('keeps a song with a title of 1 to 80 characters, an own id and when it came in, once', () => {
+  it('keeps a song with an own id and a title, cut to 80 characters, once, mending what it cannot read', () => {
     const songs = [
       { ...SONG, title: '  Morning  ' },
       { ...SONG, id: 'my-2', title: '   ' },
@@ -362,7 +380,13 @@ describe('createPiecesStore', () => {
       { ...SONG, id: 'my-6', added: 'yesterday' },
       { ...SONG, id: 'my-7', added: undefined },
     ]
-    expect(restored({ songs, nextSong: 9 }).songs).toEqual([SONG])
+    expect(restored({ songs, nextSong: 9 }).songs).toEqual([
+      SONG,
+      { ...SONG, id: 'my-3', title: 'x'.repeat(80) },
+      { ...SONG, id: 'my-5', tempo: 20 },
+      { ...SONG, id: 'my-6', added: new Date(0).toISOString() },
+      { ...SONG, id: 'my-7', added: new Date(0).toISOString() },
+    ])
   })
 
   it('keeps who published a song saved from the Public library, as long as a title at most', () => {

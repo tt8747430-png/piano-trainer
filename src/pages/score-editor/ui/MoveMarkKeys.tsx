@@ -15,7 +15,7 @@ export function MoveMarkKeys() {
     <>
       <PaletteKey
         label={t('moveMark.up')}
-        id="moveUp"
+        recentName="moveUp"
         disabled={!can}
         reason={t('reason.noMove')}
         onClick={() => actions.dispatch({ type: 'nudge', by: 1 })}
@@ -24,7 +24,7 @@ export function MoveMarkKeys() {
       </PaletteKey>
       <PaletteKey
         label={t('moveMark.down')}
-        id="moveDown"
+        recentName="moveDown"
         disabled={!can}
         reason={t('reason.noMove')}
         onClick={() => actions.dispatch({ type: 'nudge', by: -1 })}

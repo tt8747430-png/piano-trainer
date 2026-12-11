@@ -29,6 +29,7 @@ const SIGNS: readonly (readonly [string, string])[] = [
   ['♯', '#'],
   ['−', '-'],
   ['Δ', 'maj'],
+  ['^', 'maj'],
   ['△', 'maj'],
   ['ø', 'h'],
   ['º', '°'],
@@ -61,6 +62,7 @@ const ADDED_BY_NUMBER: ReadonlyMap<string, AddedTone> = new Map([
 
 const ALTERATION_OF: ReadonlyMap<string, Alteration> = new Map([
   ['b5', 'b5'],
+  ['#5', 's5'],
   ['b9', 'b9'],
   ['#9', 's9'],
   ['#11', 's11'],

@@ -5,8 +5,9 @@ import {
   printedNote,
   pitchClass,
   plainSpelling,
-  octaveOf,
+  writtenOctave,
   type NoteSpeller,
+  type SpelledNote,
   CHORD_ROLES,
   type ChordRole,
   type Midi,
@@ -73,7 +74,10 @@ function nameOf(
 ): string | undefined {
   if (namedKeys === 'none') return undefined
   const pc = pitchClass(key)
-  if (pc === 0) return `${spell({ letter: 'C', accidental: 0 })}${octaveOf(key) + shift}`
+  if (pc === 0) {
+    const c: SpelledNote = { letter: 'C', accidental: 0 }
+    return `${spell(c)}${writtenOctave(key, c) + shift}`
+  }
   return namedKeys === 'all' ? spell(plainSpelling(pc, true)) : undefined
 }
 

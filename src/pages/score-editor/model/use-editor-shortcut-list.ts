@@ -8,11 +8,11 @@ export function useEditorShortcutList(run: {
   readonly replay: () => void
 }): void {
   const { t } = useTranslation('editor')
-  const caps = modifierCaps(useShortcutsPlatform())
-  const { mod, alt, shift } = caps
+  const mac = useShortcutsPlatform()
+  const { mod, alt, shift } = modifierCaps(mac)
   const keys = (...tools: Tool[]) =>
     tools.flatMap((tool, i) => {
-      const each = toolCaps(tool, caps)
+      const each = toolCaps(tool, mac)
       return i === 0 ? each : each.slice(-1)
     })
   useShortcuts(t('shortcuts.group'), [
@@ -128,6 +128,9 @@ export function useEditorShortcutList(run: {
       shown: keys('typeMoveBy'),
       run: () => run.tool('typeMoveBy'),
     },
+    { label: t('typed.tempo'), shown: keys('typeTempo'), run: () => run.tool('typeTempo') },
+    { label: t('typed.key'), shown: keys('typeKey'), run: () => run.tool('typeKey') },
+    { label: t('typed.time'), shown: keys('typeTime'), run: () => run.tool('typeTime') },
     {
       label: t('words.system'),
       shown: keys('textSystem'),
@@ -147,9 +150,11 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.repeats'), shown: keys('repeatStart', 'repeatEnd') },
     {
       label: t('barline.rehearsalMark'),
-      shown: keys('rehearsalMark', 'rehearsalLetter'),
+      shown: keys('rehearsalMark'),
       run: () => run.tool('rehearsalMark'),
     },
+    { label: t('shortcuts.rehearsalOther'), shown: keys('rehearsalLetter') },
+    { label: t('shortcuts.grid'), shown: [alt, '[', ']'] },
     { label: t('shortcuts.keypad'), shown: [t('shortcuts.keypadKeys')] },
     { label: t('shortcuts.step'), shown: ['←', '→'] },
     { label: t('shortcuts.bar'), shown: [mod, '←', '→'] },
@@ -191,8 +196,11 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.chord'), shown: keys('chord'), run: () => run.tool('chord') },
     { label: t('shortcuts.lyrics'), shown: keys('lyrics'), run: () => run.tool('lyrics') },
     { label: t('shortcuts.fingering'), shown: keys('fingering'), run: () => run.tool('fingering') },
+    { label: t('words.dynamic'), shown: keys('dynamic'), run: () => run.tool('dynamic') },
+    { label: t('words.figures'), shown: keys('figures'), run: () => run.tool('figures') },
     { label: t('shortcuts.undo'), shown: [mod, 'Z'] },
     { label: t('shortcuts.redo'), shown: [shift, mod, 'Z'] },
+    { label: t('shortcuts.redoOther'), shown: [mac ? '⌃' : mod, 'Y'] },
     { label: t('shortcuts.clip'), shown: [mod, 'C', 'X', 'V'] },
   ])
 }

@@ -25,8 +25,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: d0e5975d-a26f-45df-a379-04abf078aef7
 - Area: `score-editor`
-- Item: review loop of the score editor, pass 1: fix all findings (6 fixers), then Dorico keys/letters switch, toolbox; then pass 2 from the beginning
-- Reached: pass 1 reviewed; fixers running
+- Item: review loop of the score editor, pass 1 committing; then Dorico keys with the letters switch and Dorico's toolbox; then pass 2 from the beginning
+- Reached: pass 1: 7 reviews, ~60 findings fixed by 6 fixers, lint and build clean, editor checked on laptop and phone
 
 ## The owner's asks, verbatim (open)
 

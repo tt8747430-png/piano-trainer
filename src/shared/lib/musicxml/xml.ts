@@ -1,3 +1,5 @@
+import { escapeXml } from '@/shared/lib/notation'
+
 export interface XmlElement {
   readonly name: string
   readonly attrs: Readonly<Record<string, string>>
@@ -163,26 +165,19 @@ export const numberAt = (element: XmlElement, ...path: string[]): number | undef
   return Number.isFinite(value) ? value : undefined
 }
 
-const escapeXml = (text: string): string =>
-  text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;')
+type Attributes = Readonly<Record<string, string | number | undefined>>
 
-export function tag(
-  name: string,
-  attrs: Readonly<Record<string, string | number | undefined>> = {},
-  ...body: readonly string[]
-): string {
-  const written = Object.entries(attrs)
+const attributesOf = (attrs: Attributes): string =>
+  Object.entries(attrs)
     .filter((entry): entry is [string, string | number] => entry[1] !== undefined)
     .map(([key, value]) => ` ${key}="${escapeXml(String(value))}"`)
     .join('')
+
+export function tag(name: string, attrs: Attributes = {}, ...body: readonly string[]): string {
+  const written = attributesOf(attrs)
   const inside = body.join('')
   return inside === '' ? `<${name}${written}/>` : `<${name}${written}>${inside}</${name}>`
 }
 
-export const text = (name: string, value: string | number): string =>
-  `<${name}>${escapeXml(String(value))}</${name}>`
+export const text = (name: string, value: string | number, attrs: Attributes = {}): string =>
+  `<${name}${attributesOf(attrs)}>${escapeXml(String(value))}</${name}>`

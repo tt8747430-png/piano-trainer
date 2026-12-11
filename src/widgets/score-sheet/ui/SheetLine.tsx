@@ -1,7 +1,7 @@
 import type { SheetGestures } from '../model/gestures'
 import { memo, useEffect, useRef } from 'react'
 import { layerStaff, type Layer } from '@/features/score-editor'
-import { markId, pedalId } from '@/shared/lib/notation'
+import { markIdsAt, pedalId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { beatGrid, type StaffId, type StaffLabels } from '@/shared/lib/notation'
 import { useElementSize } from '@/shared/lib'
@@ -74,10 +74,10 @@ export const SheetLine = memo(function SheetLine({
   const end = sheet.line.start + sheet.line.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
   const marksHere = (marks?.chosen ?? [])
     .filter((mark) => mark.tick >= sheet.line.start && mark.tick < end)
-    .map((mark) =>
+    .flatMap((mark) =>
       mark.kind === 'pedal'
-        ? pedalId(mark.tick - sheet.line.start)
-        : markId(layerStaff(mark.layer), mark.tick - sheet.line.start, mark.kind),
+        ? [pedalId(mark.tick - sheet.line.start)]
+        : markIdsAt(layerStaff(mark.layer), mark.tick - sheet.line.start, mark.kind),
     )
   const markHere = marksHere.length > 0 ? { from: 0, to: 0, marks: marksHere } : undefined
   const selected =

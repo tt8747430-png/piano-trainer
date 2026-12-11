@@ -1,5 +1,6 @@
 import type { Tick } from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
+import { ratiosCarried } from './note-marks'
 import { notesOf, withNotes } from './notes'
 import { barsOf, totalTicks } from './timeline'
 
@@ -54,19 +55,13 @@ export function swapped(
   const other = slots[index + direction]
   if (!chosen || !other || (chosen.notes.length === 0 && other.notes.length === 0)) return null
   const [first, second] = direction > 0 ? [chosen, other] : [other, chosen]
-  const moved = new Map<DraftNote, Tick>([
-    ...second.notes.map((n): [DraftNote, Tick] => [n, first.start]),
-    ...first.notes.map((n): [DraftNote, Tick] => [n, first.start + second.end - second.start]),
+  const later = first.start + second.end - second.start
+  const moved = new Map<DraftNote, DraftNote>([
+    ...second.notes.map((n): [DraftNote, DraftNote] => [n, { ...n, startTick: first.start }]),
+    ...first.notes.map((n): [DraftNote, DraftNote] => [n, { ...n, startTick: later }]),
   ])
   return {
-    draft: withNotes(
-      draft,
-      layer,
-      notes.map((n) => {
-        const to = moved.get(n)
-        return to === undefined ? n : { ...n, startTick: to }
-      }),
-    ),
-    tick: direction > 0 ? first.start + second.end - second.start : first.start,
+    draft: withNotes(draft, layer, ratiosCarried(draft.meter, notes, moved)),
+    tick: direction > 0 ? later : first.start,
   }
 }

@@ -1,4 +1,4 @@
-import type { HandId } from '@/entities/piece'
+import { HAND_IDS, type HandId } from '@/entities/piece'
 import {
   exchangedVoice,
   NOTE_VOICES,
@@ -6,11 +6,12 @@ import {
   voiceOf,
   type NoteVoice,
 } from '@/shared/lib/music'
-import { isHandLayer, type Draft, type DraftNote } from './draft'
+import { byTime, isHandLayer, type Draft, type DraftNote } from './draft'
 import type { BarRange } from './bars'
+import { pasteVoiceOf } from './clip-edits'
 import { chosenBars } from './form-edits'
-import type { EditorAction, EditorState } from './state'
-import { barsOf } from './timeline'
+import type { EditorAction, EditorState, Selection } from './state'
+import { barsOf, barsSpan, startsIn } from './timeline'
 
 const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'key',
@@ -28,11 +29,24 @@ const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'fingers',
   'mark',
   'line',
-  'syllable',
-  'verseText',
   'tie',
   'interval',
+  'value',
+  'dot',
+  'tuplet',
+  'lengthen',
+  'scale',
+  'scissors',
+  'meetNext',
+  'markStep',
+  'clip',
+  'explode',
+  'requantize',
 ])
+
+export const editsAVoice = (action: EditorAction): boolean =>
+  IN_A_VOICE.has(action.type) &&
+  !(action.type === 'clip' && pasteVoiceOf(action.edit) !== undefined)
 
 export function nextVoice(notes: readonly DraftNote[], voice: NoteVoice): NoteVoice {
   const written = Math.max(...notes.map(voiceOf), 1)
@@ -52,43 +66,58 @@ const withHand = (draft: Draft, hand: HandId, notes: readonly DraftNote[]): Draf
   hands: { ...draft.hands, [hand]: notes },
 })
 
-const byTime = (a: DraftNote, b: DraftNote) => a.startTick - b.startTick || a.midi - b.midi
+const KEEP_VOICE = { 1: 'voice1', 2: 'voice2', 3: 'voice3', 4: 'voice4' } as const
+
+function keptAsFirst(selection: Selection | null, voice: NoteVoice): Selection | null {
+  const keep = selection?.keep
+  if (!selection || keep === undefined) return selection
+  const swapped =
+    keep === KEEP_VOICE[voice] ? KEEP_VOICE[1] : keep === KEEP_VOICE[1] ? KEEP_VOICE[voice] : keep
+  return swapped === keep ? selection : { ...selection, keep: swapped }
+}
 
 export function editedInVoice(
   state: EditorState,
-  action: EditorAction,
-  edit: (state: EditorState, action: EditorAction) => EditorState,
+  edit: (state: EditorState) => EditorState,
 ): EditorState {
   const { draft, layer, voice } = state
-  if (!isHandLayer(layer) || !IN_A_VOICE.has(action.type)) return edit(state, action)
-  const notes = draft.hands[layer]
-  const other = notes.filter((n) => !inVoice(voice)(n))
-  if (voice === 1 && other.length === 0) return edit(state, action)
-  const alone = withHand(draft, layer, notes.filter(inVoice(voice)))
-  const next = edit({ ...state, draft: alone }, action)
-  if (next.draft === alone) return { ...next, draft }
-  const written = next.draft.hands[layer].map((n) => writtenIn(n, voice))
-  const merged = withHand(next.draft, layer, [...written, ...other].sort(byTime))
+  if (!isHandLayer(layer)) return edit(state)
+  const others = (hand: HandId) => draft.hands[hand].filter((n) => !inVoice(voice)(n))
+  if (voice === 1 && HAND_IDS.every((hand) => others(hand).length === 0)) return edit(state)
+  const alone: Draft = {
+    ...draft,
+    hands: {
+      rh: draft.hands.rh.filter(inVoice(voice)).map((n) => writtenIn(n, 1)),
+      lh: draft.hands.lh.filter(inVoice(voice)).map((n) => writtenIn(n, 1)),
+    },
+  }
+  const next = edit({ ...state, draft: alone, selection: keptAsFirst(state.selection, voice) })
+  const selection = keptAsFirst(next.selection, voice)
+  if (next.draft === alone) return { ...next, draft, selection }
+  const rejoined = (hand: HandId) =>
+    next.draft.hands[hand] === alone.hands[hand]
+      ? draft.hands[hand]
+      : [...next.draft.hands[hand].map((n) => writtenIn(n, voice)), ...others(hand)].sort(byTime)
+  const merged: Draft = { ...next.draft, hands: { rh: rejoined('rh'), lh: rejoined('lh') } }
   const pushed = next.past.length > state.past.length ? next.past.at(-1) : undefined
-  const past = pushed ? [...next.past.slice(0, -1), { ...pushed, draft }] : next.past
-  return { ...next, draft: merged, past }
+  const past = pushed
+    ? [...next.past.slice(0, -1), { ...pushed, draft, selection: state.selection }]
+    : next.past
+  return { ...next, draft: merged, selection, past }
 }
 
-const inBars = (draft: Draft, { from, to }: BarRange) => {
-  const bars = barsOf(draft).slice(from, to + 1)
-  const first = bars[0]
-  const last = bars.at(-1)
-  return (n: DraftNote) =>
-    first !== undefined &&
-    last !== undefined &&
-    n.startTick >= first.start &&
-    n.startTick < last.start + last.bar.ticks
+const inBars = (draft: Draft, range: BarRange) => {
+  const span = barsSpan(draft, range)
+  return (n: DraftNote) => span !== null && n.startTick >= span.from && n.startTick < span.to
 }
 
-export function exchangeVoices(draft: Draft, hand: HandId, range: BarRange): Draft {
-  const inside = inBars(draft, range)
+export function exchangeVoices(draft: Draft, hand: HandId, { from, to }: BarRange): Draft {
   const notes = draft.hands[hand]
-  if (!notes.some((n) => inside(n) && n.voice !== undefined)) return draft
+  const voiced = barsOf(draft)
+    .slice(from, to + 1)
+    .filter((placed) => notes.some((n) => n.voice !== undefined && startsIn(n.startTick, placed)))
+  if (voiced.length === 0) return draft
+  const inside = (n: DraftNote) => voiced.some((placed) => startsIn(n.startTick, placed))
   return withHand(
     draft,
     hand,

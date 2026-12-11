@@ -24,7 +24,7 @@ import { useExportItems, useSongFiles } from '@/features/song-files'
 import { useKeyName } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { transposedKey } from '@/shared/lib/music'
+import { sameKey, transposedKey, type Key } from '@/shared/lib/music'
 import type { MenuItem } from '@/shared/ui'
 import { fullLayout, type Piece } from '@/entities/piece'
 import type { DraftAct } from '@/features/edit-original'
@@ -92,14 +92,15 @@ export function EditorBand({
   const exportItemsOf = useExportItems()
   const sharing = played ? songToShare(played, meta.title, undefined) : null
   const duplicate = useDuplicateSong(played, meta.title)
-  const [by, setBy] = useState(0)
+  const [moved, setMoved] = useState<{ by: number; key: Key } | null>(null)
+  const by = moved && sameKey(moved.key, draftKey) ? moved.by : 0
   const moveBy = (next: number) => {
     actions.dispatch({
       type: 'transpose',
       semitones: next - by,
       applies: { key: true, chords: true },
     })
-    setBy(next)
+    setMoved({ by: next, key: transposedKey(draftKey, next - by) })
   }
   const practice = () =>
     void navigate({
@@ -264,7 +265,6 @@ export function EditorBand({
           transpose={transpose}
           mode="edit"
           onPractice={practice}
-          onEdit={() => undefined}
           waiting={waiting}
           keysShown={keysShown}
           onKeysShown={onKeysShown}
@@ -301,7 +301,6 @@ export function EditorBand({
       transpose={transpose}
       mode="edit"
       onPractice={practice}
-      onEdit={() => undefined}
       waiting={waiting}
       keysShown={keysShown}
       onKeysShown={onKeysShown}

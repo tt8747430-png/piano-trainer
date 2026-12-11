@@ -18,6 +18,7 @@ import {
   isMidi,
   isTempoUnit,
   JUMPS,
+  JUMP_TEXT,
   LETTERS,
   TREMOLO_STROKES,
   MULTI_REST,
@@ -27,11 +28,9 @@ import {
   readNashville,
   pedalLine,
   SWING_MARKS,
-  type Notehead,
   SWING_TEXT,
   signatureKey,
   transposedKey,
-  type Articulation,
   type BarMarks,
   type Chord,
   type ChordLook,
@@ -52,12 +51,13 @@ import {
   type Ornament,
   type Pedal,
   type PedalEvent,
+  PEDAL_LEVELS,
+  type PedalLevel,
   type SlurStart,
   type SpelledNote,
   type Syllable,
   type TempoUnit,
   type Tick,
-  type Fermata,
   BAR_REPEATS,
   PLAY_PASSES,
   type Microtone,
@@ -69,7 +69,17 @@ import {
 } from '@/shared/lib/music'
 import { isTupletRatio, isUsualTuplet, NOTE_VALUES } from '@/shared/lib/notation'
 import { harmonyLook, readHarmony } from './harmony'
-import { APP_FIELD, JUMP_WORDS } from './write'
+import {
+  APP_FIELD,
+  ARTICULATION_OF,
+  CAESURA_OF,
+  DAMPER_PERCENT,
+  FERMATA_OF,
+  NOTEHEAD_OF,
+  ORNAMENT_OF,
+  TECHNICAL_OF,
+  TENTHS_PER_HALF_SPACE,
+} from './tables'
 import {
   childAt,
   childOf,
@@ -143,6 +153,7 @@ export interface ReadScore {
   readonly tempo?: number
   readonly tempoTo?: number
   readonly tempoUnit?: TempoUnit
+  readonly tempoText?: string
   readonly parts: readonly ReadPart[]
   readonly staves: readonly ReadStaff[]
   readonly bars: readonly ReadBar[]
@@ -178,52 +189,6 @@ const TYPE_VALUES: Readonly<Record<string, string>> = {
   quarter: '4',
   eighth: '8',
   '16th': '16',
-}
-
-const CAESURA_OF: Readonly<Record<string, Articulation>> = {
-  thick: 'caesura-thick',
-  short: 'caesura-short',
-  curved: 'caesura-curved',
-  single: 'caesura-stroke',
-}
-
-const ARTICULATIONS: Readonly<Record<string, Articulation>> = {
-  staccato: 'staccato',
-  staccatissimo: 'staccatissimo',
-  spiccato: 'staccatissimo',
-  accent: 'accent',
-  tenuto: 'tenuto',
-  'strong-accent': 'marcato',
-  'detached-legato': 'portato',
-  'breath-mark': 'breath',
-  caesura: 'caesura',
-  scoop: 'scoop',
-  plop: 'plop',
-  doit: 'doit',
-  falloff: 'fall',
-}
-
-const TECHNICAL: Readonly<Partial<Record<string, Articulation>>> = {
-  'up-bow': 'upbow',
-  'down-bow': 'downbow',
-  stopped: 'stopped',
-  open: 'open',
-  'open-string': 'open',
-}
-
-const FERMATA_SHAPES: Readonly<Partial<Record<string, Fermata>>> = {
-  angled: 'fermata-short',
-  'double-angled': 'fermata-short',
-  square: 'fermata-long',
-  'double-square': 'fermata-long',
-}
-
-const ORNAMENTS: Readonly<Record<string, Ornament>> = {
-  'trill-mark': 'trill',
-  'inverted-mordent': 'mordent',
-  mordent: 'lower-mordent',
-  turn: 'turn',
-  'inverted-turn': 'inverted-turn',
 }
 
 const slurSide = (attrs: Readonly<Record<string, string>>): SlurStart =>
@@ -276,14 +241,6 @@ const EXPRESSION_WORDS = new Map<string, Expression>([
   ['sostenuto pedal', 'sost-ped'],
 ])
 
-const HEAD_OF: ReadonlyMap<string, Notehead> = new Map([
-  ['x', 'cross'],
-  ['diamond', 'diamond'],
-  ['slash', 'slash'],
-  ['triangle', 'triangle'],
-  ['square', 'square'],
-])
-
 const SWING_BY_TEXT = new Map(SWING_MARKS.map((swing) => [SWING_TEXT[swing], swing] as const))
 
 const TEMPO_CHANGE = { from: 20, to: 400 } as const
@@ -296,7 +253,7 @@ function normalWords(text: string): string {
 }
 
 const JUMP_BY_WORDS = new Map<string, Jump>(
-  JUMPS.map((jump) => [normalWords(JUMP_WORDS[jump].text), jump]),
+  JUMPS.map((jump) => [normalWords(JUMP_TEXT[jump]), jump]),
 )
 
 function partsOf(root: XmlElement): { id: string; measures: XmlElement[] }[] {
@@ -423,6 +380,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   let modeless: number | undefined
   let tempo: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   let current: { tempo: number; to?: number; unit?: TempoUnit } | undefined
+  let tempoText: string | undefined
   const firstKeyed = { done: false }
   const barAt = (index: number) => (bars[index] ??= {})
   let rounded = 0
@@ -610,7 +568,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 if (!gradualOpen.delete(staff)) return
                 pending.push({ staff, tick, marks: { hairpin: 'end' } })
               },
-              pedal: (kind) => pedal.push({ tick, kind }),
+              pedal: (kind, level) =>
+                pedal.push({ tick, kind, ...(level === undefined ? {} : { level }) }),
               octave: (line) => (line ? octave.set(staff, line) : octave.delete(staff)),
               bracket: (line, arrow) => {
                 if (line) {
@@ -640,6 +599,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 if (!tempo || !current) {
                   tempo = read
                   current = read
+                  tempoText = read.text
                 } else if (quarters(current) === quarters(read)) {
                   if (current === tempo && read.unit) tempo = current = read
                 } else {
@@ -653,6 +613,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                         tempo: beats,
                         ...(read.word ? { tempoWord: read.word } : {}),
                         ...(read.word && read.textOnly ? { tempoTextOnly: true } : {}),
+                        ...(read.approx ? { tempoApprox: true } : {}),
                       },
                     })
                   else leave('tempos')
@@ -819,6 +780,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     meter,
     ...(timeSymbol ? { timeSymbol: true } : {}),
     ...tempoOf(tempo, meter),
+    ...(tempoText ? { tempoText } : {}),
     parts,
     staves,
     bars: lengths.map((ticks, index) => ({
@@ -914,7 +876,7 @@ function bracketOf(form: string | undefined, end: string | undefined): BracketLi
 interface DirectionReader {
   readonly mark: (marks: NoteMarks) => void
   readonly gradualEnd: () => void
-  readonly pedal: (kind: Pedal) => void
+  readonly pedal: (kind: Pedal, level: PedalLevel | undefined) => void
   readonly octave: (line: OctaveLine | undefined) => void
   readonly bracket: (line: BracketLine | undefined, arrow: boolean) => void
   readonly bar: (marks: BarMarks) => void
@@ -924,17 +886,21 @@ interface DirectionReader {
     to?: number
     unit?: TempoUnit
     word?: TempoWord
+    text?: string
+    approx?: true
     textOnly?: true
   }) => void
   readonly leave: (kind: LeftOut) => void
 }
 
-const TENTHS_PER_HALF_SPACE = 5
+const APPROX_WORDS = 'c'
 
 function readDirection(direction: XmlElement, read: DirectionReader) {
   const sound = childOf(direction, 'sound')
   let tempoRead = false
   let said: TempoWord | undefined
+  let phrase: string | undefined
+  let approx = false
   let pendingMetronome: { tempo: number; to?: number; unit: TempoUnit } | undefined
   const namesTempo =
     sound?.attrs.tempo !== undefined ||
@@ -1001,9 +967,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
         }
         case 'pedal': {
           const kind = child.attrs.type
-          if (kind === 'start' || kind === 'resume') read.pedal('down')
-          else if (kind === 'stop' || kind === 'discontinue') read.pedal('up')
-          else if (kind === 'change') read.pedal('change')
+          const damper = Number(sound?.attrs['damper-pedal']) / DAMPER_PERCENT
+          const level = PEDAL_LEVELS.find((each) => each === damper)
+          if (kind === 'start' || kind === 'resume') read.pedal('down', level)
+          else if (kind === 'stop' || kind === 'discontinue') read.pedal('up', undefined)
+          else if (kind === 'change') read.pedal('change', level)
           break
         }
         case 'symbol': {
@@ -1034,7 +1002,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           else if (words === 'fine') read.bar({ fine: true })
           else if (words === 'to coda') read.bar({ toCoda: true })
           else if (namesTempo) {
-            said ??= TEMPO_WORDS.find((each) => each === words)
+            if (words === APPROX_WORDS) approx = true
+            else {
+              said ??= TEMPO_WORDS.find((each) => each === words)
+              phrase ??= written
+            }
             break
           } else if (swing) read.mark({ swing, ...unseen('swing') })
           else if (numeral) read.mark({ numeral: numeralText(numeral), ...unseen('numeral') })
@@ -1075,7 +1047,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
       }
     }
   }
-  const word = said ? { word: said } : {}
+  const word = {
+    ...(said ? { word: said } : {}),
+    ...(phrase ? { text: phrase } : {}),
+    ...(approx ? { approx: true as const } : {}),
+  }
   if (pendingMetronome) read.tempo({ ...pendingMetronome, ...word })
   const quarters = Number(sound?.attrs.tempo)
   if (!tempoRead && Number.isFinite(quarters) && quarters > 0)
@@ -1190,7 +1166,7 @@ function readNote(
   const head =
     childOf(note, 'notehead')?.attrs.parentheses === 'yes'
       ? 'bracketed'
-      : HEAD_OF.get(textAt(note, 'notehead') ?? '')
+      : NOTEHEAD_OF.get(textAt(note, 'notehead') ?? '')
   if (head === 'slash' && textAt(note, 'stem') === 'none') marks.slash = 'beat'
   else if (textAt(note, 'stem') === 'none') marks.noStem = true
   if (textAt(note, 'notehead') === 'none') marks.noHead = true
@@ -1237,8 +1213,8 @@ function readNote(
             if (typeof each === 'string') continue
             const articulation =
               each.name === 'caesura'
-                ? (CAESURA_OF[textOf(each)] ?? 'caesura')
-                : ARTICULATIONS[each.name]
+                ? (CAESURA_OF.get(textOf(each)) ?? 'caesura')
+                : ARTICULATION_OF.get(each.name)
             if (articulation)
               marks.articulations = [...new Set([...(marks.articulations ?? []), articulation])]
             else leftOut += 1
@@ -1248,7 +1224,7 @@ function readNote(
           marks.articulations = [
             ...new Set([
               ...(marks.articulations ?? []),
-              FERMATA_SHAPES[textOf(child)] ?? 'fermata',
+              FERMATA_OF.get(textOf(child)) ?? 'fermata',
             ]),
           ]
           break
@@ -1277,7 +1253,7 @@ function readNote(
                   ? tremoloOf(Number(textOf(each) || 3))
                   : each.name === 'inverted-mordent' && each.attrs.long === 'yes'
                     ? 'long-mordent'
-                    : ORNAMENTS[each.name]
+                    : ORNAMENT_OF.get(each.name)
             if (ornament && !marks.ornament) marks.ornament = ornament
             else if (each.name !== 'wavy-line') leftOut += 1
           }
@@ -1287,7 +1263,7 @@ function readNote(
             if (typeof each === 'string') continue
             const value = Number(textOf(each))
             const fingered = FINGERS.find((one) => one === value)
-            const technical = TECHNICAL[each.name]
+            const technical = TECHNICAL_OF.get(each.name)
             if (each.name === 'fingering' && fingered && finger === undefined) finger = fingered
             else if (technical)
               marks.articulations = [...new Set([...(marks.articulations ?? []), technical])]

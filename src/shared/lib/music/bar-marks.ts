@@ -76,26 +76,8 @@ export function barMarksOf(bar: BarMarks): BarMarks {
 }
 
 export function withoutBarMarks<B extends BarMarks>(bar: B): Omit<B, keyof BarMarks> {
-  const {
-    repeatStart: _repeatStart,
-    barline: _barline,
-    times: _times,
-    ending: _ending,
-    segno: _segno,
-    rehearsalMark: _rehearsalMark,
-    coda: _coda,
-    jump: _jump,
-    fine: _fine,
-    toCoda: _toCoda,
-    pageBreak: _pageBreak,
-    movement: _movement,
-    uncounted: _uncounted,
-    numberFrom: _numberFrom,
-    barRepeat: _barRepeat,
-    multiRest: _multiRest,
-    barFermata: _barFermata,
-    ...plain
-  } = bar
+  const plain = { ...bar }
+  MARK_KEYS.forEach((key) => delete plain[key])
   return plain
 }
 
@@ -192,3 +174,9 @@ export function printedBarNumber(
     if (!bars[at]?.uncounted && !(pickup && at === 0 && from === 0)) number += 1
   return Math.max(number, 1)
 }
+
+export const shownBarNumber = (
+  bars: readonly BarMarks[],
+  index: number,
+  pickup: boolean,
+): number | null => (pickup && index === 0 ? null : printedBarNumber(bars, index, pickup))

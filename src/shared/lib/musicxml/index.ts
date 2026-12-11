@@ -12,5 +12,6 @@ export {
   type ReadScore,
   type ReadStaff,
 } from './read'
-export { APP_FIELD, scoreToMusicXml, type MusicXmlOptions } from './write'
+export { scoreToMusicXml, type MusicXmlOptions } from './write'
+export { APP_FIELD } from './tables'
 export { XmlError } from './xml'

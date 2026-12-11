@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
 import { selectSongPlay, useProgress } from '@/entities/progress'
 import { cn, OPEN_PLAINLY } from '@/shared/lib'
-import { barNumber, barsCounted } from '@/shared/lib/music'
+import { printedBarNumber, barsCounted } from '@/shared/lib/music'
 import { ButtonLink } from '@/shared/ui'
 
 export function SongPlace({
@@ -56,7 +56,7 @@ export function SongPlace({
             render={from(play.at + 1)}
           >
             <Play aria-hidden className="fill-current" />
-            {t('place.continue', { bar: barNumber(play.at, pickup) })}
+            {t('place.continue', { bar: printedBarNumber([], play.at, pickup) })}
           </ButtonLink>
         ) : null}
         <ButtonLink
@@ -81,7 +81,7 @@ export function SongPlace({
             ? t('place.said', {
                 played: played.size,
                 total: barsCounted(bars, pickup),
-                next: barNumber(play.at, pickup),
+                next: printedBarNumber([], play.at, pickup),
               })
             : t('place.saidAll', { played: played.size, total: barsCounted(bars, pickup) })
         }

@@ -33,6 +33,7 @@ import {
   BAR_MARK_KINDS,
   barMarkKey,
   REST_PLACE,
+  restKey,
   isSingleStaff,
   isStaffId,
   PIANO_STAVES,
@@ -243,7 +244,7 @@ export function lineMusic(
         const [, staff, tick] = REST_PLACE.exec(key) ?? []
         const at = Number(tick)
         return staff !== undefined && at >= start && at < start + bar.ticks
-          ? [[`r-${staff}-${at - from}`, place]]
+          ? [[restKey(staff, at - from), place]]
           : []
       }),
     ])

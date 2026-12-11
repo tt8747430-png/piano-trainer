@@ -1,4 +1,4 @@
-export { shownRows } from './model/rows'
+export { shownRows, topStaff } from './model/rows'
 export { clefAt, movedClef } from './model/clefs'
 export { moveSection } from './model/sections'
 export {
@@ -112,6 +112,7 @@ export {
 export {
   hideable,
   isHidden,
+  markPlacement,
   nudgeable,
   offsetOf,
   tieEndKey,
@@ -136,15 +137,7 @@ export {
   verseText,
 } from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
-export {
-  beamedAs,
-  beamMarked,
-  canRegroup,
-  flaggedAs,
-  headOf,
-  flippable,
-  type NoteFlag,
-} from './model/stems'
+export { beamedAs, beamMarked, flaggedAs, headOf, flippable, type NoteFlag } from './model/stems'
 export { passesLimited, playedOnPass } from './model/passes'
 export { canScale, type DurationScale } from './model/scale'
 export { canExplode, canImplode } from './model/explode'

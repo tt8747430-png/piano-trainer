@@ -143,8 +143,10 @@ function performed(music: PieceMusic): Performance {
   return arrangePiece(piece, { ...ownChoice(piece), tune: true }, BUILT_IN_PATTERNS)
 }
 
-const inOrder = (notes: DraftNote[]): DraftNote[] =>
-  notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi)
+export const byTime = (a: DraftNote, b: DraftNote): number =>
+  a.startTick - b.startTick || a.midi - b.midi
+
+const inOrder = (notes: DraftNote[]): DraftNote[] => notes.sort(byTime)
 
 export function readDraft(music: PieceMusic): Draft {
   const key = parseKey(music.key)
@@ -344,17 +346,38 @@ export function musicToSave(draft: Draft): PieceMusic | null {
   }
 }
 
-export const withEveryStaff = (
-  draft: Draft,
-  change: (notes: readonly DraftNote[], layer: NoteLayer) => DraftNote[],
-): Draft => ({
-  ...draft,
-  staves: draft.staves.map((staff, place) => ({
-    ...staff,
-    notes: change(staff.notes, singleStaff(place)),
-  })),
-  hands: { rh: change(draft.hands.rh, 'rh'), lh: change(draft.hands.lh, 'lh') },
-})
+export const everyNote = (draft: Draft): readonly DraftNote[] => [
+  ...draft.hands.rh,
+  ...draft.hands.lh,
+  ...draft.staves.flatMap((staff) => staff.notes),
+  ...HAND_IDS.flatMap((hand) => draft.ossia?.[hand] ?? []),
+]
+
+type StaffChange = (notes: readonly DraftNote[], layer: NoteLayer, ossia: boolean) => DraftNote[]
+
+function ossiaChanged(draft: Draft, change: StaffChange): Pick<Draft, 'ossia'> {
+  const ossia = Object.fromEntries(
+    HAND_IDS.flatMap((hand) => {
+      const notes = draft.ossia?.[hand]
+      const changed = notes ? change(notes, hand, true) : []
+      return changed.length > 0 ? [[hand, changed]] : []
+    }),
+  )
+  return Object.keys(ossia).length > 0 ? { ossia } : {}
+}
+
+export function withEveryStaff(draft: Draft, change: StaffChange): Draft {
+  const { ossia: _was, ...rest } = draft
+  return {
+    ...rest,
+    staves: draft.staves.map((staff, place) => ({
+      ...staff,
+      notes: change(staff.notes, singleStaff(place), false),
+    })),
+    hands: { rh: change(draft.hands.rh, 'rh', false), lh: change(draft.hands.lh, 'lh', false) },
+    ...ossiaChanged(draft, change),
+  }
+}
 
 export const singleStaffOf = (
   draft: Pick<Draft, 'staves'>,

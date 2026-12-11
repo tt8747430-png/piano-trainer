@@ -10,8 +10,15 @@ import {
   type MarkRef,
   type NoteLayer,
 } from '@/features/score-editor'
-import { cn, followPointer, hasFinePointer, useLatestCallback } from '@/shared/lib'
-import { ARTICULATIONS, barNumber, type Tick } from '@/shared/lib/music'
+import {
+  cn,
+  followDrag,
+  followPointer,
+  hasFinePointer,
+  useLatestCallback,
+  zoomOf,
+} from '@/shared/lib'
+import { ARTICULATIONS, printedBarNumber, type Tick } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
@@ -175,7 +182,7 @@ export function MarkTargets({
     const at = line.start + tick
     const placed = line.bars.find((each) => at >= each.start && at < each.start + each.bar.ticks)
     const index = placed?.index ?? line.bars[0]?.index ?? 0
-    return line.numbers[index] ?? barNumber(index, line.pickup)
+    return line.numbers[index] ?? printedBarNumber([], index, line.pickup)
   }
   const refOf = (mark: Marked, tick: Tick): MarkRef => ({
     layer: staffLayer(mark.staff),
@@ -208,11 +215,6 @@ export function MarkTargets({
   const slurEndNow = useLatestCallback(marks.onSlurEnd)
   const copyNow = useLatestCallback(marks.onCopy)
   const removeNow = useLatestCallback(marks.onRemove)
-  const zoomOf = (element: HTMLElement) => {
-    const box = element.getBoundingClientRect()
-    const laid = element.offsetWidth
-    return laid > 0 && box.width > 0 ? box.width / laid : 1
-  }
   const down = (mark: Marked) => (event: PointerEvent<HTMLButtonElement>) => {
     if (event.button !== 0) return
     event.stopPropagation()
@@ -228,7 +230,7 @@ export function MarkTargets({
     const y = event.clientY
     const zoom = zoomOf(event.currentTarget)
     if (event.altKey && mark.kind !== 'pedal') {
-      followPointer(
+      followDrag(
         () => undefined,
         (ended) => {
           const dx = (ended.clientX - x) / zoom
@@ -300,7 +302,7 @@ export function MarkTargets({
     if (mark.kind.startsWith('tie') && mark.curve) {
       const across = (3 * spaceOf(layout)) / 2
       const side = mark.curve
-      followPointer(
+      followDrag(
         () => undefined,
         (ended) => {
           const dy = (ended.clientY - y) / zoom
@@ -343,7 +345,7 @@ export function MarkTargets({
     let at = nearest(mark, edgeOf(mark, end))
     let height = raised
     let joins = false
-    followPointer(
+    followDrag(
       (event) => {
         if (raised !== null) {
           const next = Math.round(raised - (event.clientY - y) / zoom / half)

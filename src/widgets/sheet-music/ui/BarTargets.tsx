@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useBarName } from '@/shared/i18n'
 import type { Performance } from '@/shared/lib/arrangement'
-import { opensOnPickup, printedBar, printedSymbol } from '@/shared/lib/music'
+import { opensOnPickup, printedSymbol, shownBarNumber } from '@/shared/lib/music'
 import { usePositionName } from '@/shared/ui'
 import { pickAt, useSheetChoice, type Picked, type ScoreLayout } from '@/shared/ui/score'
 import { chordPositions } from '../model/chord-positions'
@@ -55,7 +55,7 @@ export function BarTargets({
         return position ? `${symbol} ${positionName(position)}` : symbol
       })
       return barName(
-        printedBar(bar, opensOnPickup(performance.bars, performance.meter)),
+        shownBarNumber(performance.bars, bar, opensOnPickup(performance.bars, performance.meter)),
         chords.join(' '),
       )
     })

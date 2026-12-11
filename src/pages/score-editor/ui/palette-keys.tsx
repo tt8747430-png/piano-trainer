@@ -7,7 +7,7 @@ import {
 } from '@/entities/settings'
 import { notePaletteToolUsed, setSectionFolded } from '@/features/set-preference'
 import { cn } from '@/shared/lib'
-import { KeysWait, ToolKey } from '@/shared/ui'
+import { ToolKey } from '@/shared/ui'
 import type { PaletteCategory } from '../model/palette-categories'
 import type { Tool } from '../model/shortcuts'
 import { ChevronDown } from 'lucide-react'
@@ -108,20 +108,20 @@ export function KeyGrid({
 export function PaletteKey({
   label,
   tool,
-  id,
+  recentName,
   className,
   span,
   children,
   onClick,
   ...props
-}: ComponentProps<typeof ToolKey> & { tool?: Tool; id?: string; span?: 'wide' }) {
+}: ComponentProps<typeof ToolKey> & { tool?: Tool; recentName?: string; span?: 'wide' }) {
   const settings = useSettingsStoreApi()
   const recent = use(RecentTools)
   const tip = useKeyTip(label, tool)
   const tipSide = use(PaletteTipSide)
   const form = usePaletteForm()
   const drag = useTileDrag(children)
-  const name = id ?? tool
+  const name = recentName ?? tool
   const place = recent === null || name === undefined ? -1 : recent.indexOf(name)
   if (recent !== null && place < 0) return null
   return (
@@ -157,45 +157,33 @@ export function PaletteKey({
 export function SignTile({
   label,
   tool,
-  pressed,
   children,
+  onClick,
   ...props
-}: {
-  label: string
-  tool?: Tool | undefined
-  pressed?: boolean
-  children: ReactNode
-} & Omit<
-  ComponentProps<'button'>,
-  'aria-label' | 'aria-pressed' | 'title' | 'disabled' | 'children'
->) {
+}: Omit<ComponentProps<typeof ToolKey>, 'tip' | 'className'> & { tool?: Tool | undefined }) {
   const tip = useKeyTip(label, tool)
-  const wait = use(KeysWait)
   const drag = useTileDrag(children)
   if (use(RecentTools) !== null) return null
   return (
     <>
-      <button
-        type="button"
-        aria-label={label}
-        title={wait === null ? tip : `${label}: ${wait}`}
-        aria-pressed={pressed}
-        aria-disabled={wait !== null || undefined}
+      <ToolKey
+        label={label}
+        tip={tip}
         data-span="wide"
-        {...(props.onClick ? { onPointerDown: drag.onPointerDown } : {})}
-        {...props}
-        onClick={wait === null ? props.onClick : undefined}
+        {...(onClick ? { onPointerDown: drag.onPointerDown } : {})}
+        onClick={onClick}
         className={cn(
-          'flex min-w-0 items-center justify-center px-1 text-foreground/80 transition-colors duration-150 hover:duration-0 ease-out hover:bg-accent hover:text-foreground focus-visible:z-10 focus-visible:-outline-offset-3 disabled:text-muted-foreground/40 disabled:hover:bg-transparent aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent motion-reduce:transition-none',
+          'flex min-w-0 items-center justify-center px-1 text-foreground/80 hover:text-foreground focus-visible:z-10',
           TILE,
           WIDE,
           PRESSED,
         )}
+        {...props}
       >
         <span aria-hidden className="flex h-9 shrink-0 justify-center">
           {children}
         </span>
-      </button>
+      </ToolKey>
       {drag.ghost}
     </>
   )

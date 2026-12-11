@@ -30,6 +30,7 @@ import { useNotesChosen } from '../model/use-notes-chosen'
 import type { Tool } from '../model/shortcuts'
 import { KeyGrid, PaletteKey, SERIF_SIGN } from './palette-keys'
 import { LineKeys } from './LineKeys'
+import { Drawn } from './Drawn'
 
 const MUSIC = 'font-music text-3xl leading-none'
 const PRINTED = `${SERIF_SIGN} italic`
@@ -44,22 +45,28 @@ function OnHead({ mark }: { mark: string }) {
   )
 }
 
-function Drawn({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      aria-hidden
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-6"
-    >
-      {children}
-    </svg>
-  )
-}
+const JAZZ_HEAD = (
+  <path
+    d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
+    fill="currentColor"
+    stroke="none"
+  />
+)
+
+const TREMOLO_HEAD = (
+  <>
+    <ellipse
+      cx="9"
+      cy="18.5"
+      rx="3.6"
+      ry="2.6"
+      transform="rotate(-20 9 18.5)"
+      fill="currentColor"
+      stroke="none"
+    />
+    <path d="M12.3 18V3" strokeWidth="1.5" />
+  </>
+)
 
 const MORDENT = 'M3 15 L7 9 L10 14 L14 8 L17 13 L21 7'
 const LONG_MORDENT = 'M1 15 L4 10 L7 14 L10 9 L13 13 L16 8 L19 12 L23 7'
@@ -93,7 +100,7 @@ function MarkKey({
     <PaletteKey
       label={label}
       tool={tool}
-      id={Object.values(mark).join(':')}
+      recentName={Object.values(mark).join(':')}
       pressed={on}
       disabled={!chosen}
       reason={t('reason.chooseNote')}
@@ -113,7 +120,7 @@ function RemoveArticulationsKey() {
   return (
     <PaletteKey
       label={t('marks.removeArticulations')}
-      id="removeArticulations"
+      recentName="removeArticulations"
       pressed={false}
       disabled={!carried}
       reason={t('reason.noArticulations')}
@@ -250,41 +257,25 @@ export function JazzKeys() {
     <>
       <MarkKey mark={{ kind: 'articulation', articulation: 'scoop' }} label={t('marks.scoop')}>
         <Drawn>
-          <path
-            d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
-            fill="currentColor"
-            stroke="none"
-          />
+          {JAZZ_HEAD}
           <path d="M2.5 21c3 0 5-2.5 6.3-6.5" />
         </Drawn>
       </MarkKey>
       <MarkKey mark={{ kind: 'articulation', articulation: 'plop' }} label={t('marks.plop')}>
         <Drawn>
-          <path
-            d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
-            fill="currentColor"
-            stroke="none"
-          />
+          {JAZZ_HEAD}
           <path d="M2.5 3c3 0 5 3 6.3 8" />
         </Drawn>
       </MarkKey>
       <MarkKey mark={{ kind: 'articulation', articulation: 'doit' }} label={t('marks.doit')}>
         <Drawn>
-          <path
-            d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
-            fill="currentColor"
-            stroke="none"
-          />
+          {JAZZ_HEAD}
           <path d="M17 11.3c2-.5 3.8-2.5 4.5-8" />
         </Drawn>
       </MarkKey>
       <MarkKey mark={{ kind: 'articulation', articulation: 'fall' }} label={t('marks.fall')}>
         <Drawn>
-          <path
-            d="M9.1 14.6c-.6-1.4.8-3.1 2.9-3.8s4.2-.3 4.8 1.1-.8 3.1-2.9 3.8-4.2.3-4.8-1.1Z"
-            fill="currentColor"
-            stroke="none"
-          />
+          {JAZZ_HEAD}
           <path d="M17 14.3c2 .5 3.8 2.5 4.5 7.5" />
         </Drawn>
       </MarkKey>
@@ -334,16 +325,7 @@ export function OrnamentKeys() {
           label={t(`marks.tremolo${strokes}`)}
         >
           <Drawn>
-            <ellipse
-              cx="9"
-              cy="18.5"
-              rx="3.6"
-              ry="2.6"
-              transform="rotate(-20 9 18.5)"
-              fill="currentColor"
-              stroke="none"
-            />
-            <path d="M12.3 18V3" strokeWidth="1.5" />
+            {TREMOLO_HEAD}
             {Array.from({ length: strokes }, (_, i) => (
               <path
                 key={i}
@@ -356,16 +338,7 @@ export function OrnamentKeys() {
       ))}
       <MarkKey mark={{ kind: 'ornament', ornament: 'buzz-roll' }} label={t('marks.buzzRoll')}>
         <Drawn>
-          <ellipse
-            cx="9"
-            cy="18.5"
-            rx="3.6"
-            ry="2.6"
-            transform="rotate(-20 9 18.5)"
-            fill="currentColor"
-            stroke="none"
-          />
-          <path d="M12.3 18V3" strokeWidth="1.5" />
+          {TREMOLO_HEAD}
           <path d="M9.2 7.5h6.2l-6.2 5.6h6.2" strokeWidth="1.6" />
         </Drawn>
       </MarkKey>

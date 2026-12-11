@@ -106,7 +106,10 @@ const sameName = (a: StaffName | undefined, b: StaffName | undefined) =>
   typeof a === 'object' && typeof b === 'object' ? sameText(a, b) : a === b
 
 const sameStaff = (a: PieceStaff, b: PieceStaff) =>
-  sameName(a.name, b.name) && (a.clef ?? 'treble') === (b.clef ?? 'treble') && a.notes === b.notes
+  sameName(a.name, b.name) &&
+  (a.clef ?? 'treble') === (b.clef ?? 'treble') &&
+  (a.transposition ?? 0) === (b.transposition ?? 0) &&
+  a.notes === b.notes
 
 const sameSection = (a: Section, b: Section) =>
   a.kind === b.kind &&
@@ -123,6 +126,7 @@ const sameSection = (a: Section, b: Section) =>
 export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.title === b.title &&
   HEADER_FIELDS.every((field) => a.header?.[field] === b.header?.[field]) &&
+  a.header?.endText === b.header?.endText &&
   JSON.stringify(a.layout ?? {}) === JSON.stringify(b.layout ?? {}) &&
   a.key === b.key &&
   a.meter === b.meter &&

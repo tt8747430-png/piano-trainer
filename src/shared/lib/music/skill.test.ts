@@ -1,14 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { SKILLS, chordSkill, isSkillId, scaleSkill, skillOf } from './skill'
+import { chordSkill, isSkillId, scaleSkill, skillOf } from './skill'
 
 describe('skills', () => {
-  it('are one per chord quality, then one per scale kind', () => {
-    expect(SKILLS).toHaveLength(67)
-    expect(SKILLS[0]).toBe('chord:maj')
-    expect(SKILLS[46]).toBe('scale:major')
-    expect(new Set(SKILLS).size).toBe(67)
-  })
-
   it('read back what they name', () => {
     expect(skillOf(chordSkill('m7'))).toEqual({ kind: 'chord', quality: 'm7' })
     expect(skillOf(scaleSkill('harmonic'))).toEqual({ kind: 'scale', scale: 'harmonic' })

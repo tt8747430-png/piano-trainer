@@ -32,7 +32,7 @@ export const lookedSymbol = (text: string, look: ChordLook | undefined): string 
   look === 'bracketed' ? `(${text})` : text
 
 export const printedSymbol = (symbol: string): string =>
-  symbol.replaceAll('#', '♯').replace(/(?<=[A-G])b|b(?=\d)/g, '♭')
+  symbol.replaceAll('#', '♯').replace(/(?<=[A-G]b*)b|b(?=\d)/g, '♭')
 
 export interface SymbolParts {
   readonly root: string
@@ -55,22 +55,24 @@ export const CHORD_PRINT: ChordPrint = { majorSeventh: 'maj', minor: 'm', dimini
 
 const isOf = (choices: readonly string[], letters: string): boolean => choices.includes(letters)
 
+const AUGMENTED = '+'
+
+function styledLetters(letters: string, raised: string, print: ChordPrint): string {
+  const augmented = letters.startsWith(AUGMENTED) ? AUGMENTED : ''
+  if (isOf(MAJOR_SEVENTHS, letters.slice(augmented.length)) && /^\d/.test(raised))
+    return `${augmented}${print.majorSeventh}`
+  if (isOf(MINORS, letters)) return print.minor
+  if (isOf(DIMINISHEDS, letters)) return print.diminished
+  return letters
+}
+
 export function printedParts(symbol: string, print: ChordPrint = CHORD_PRINT): SymbolParts {
   const parts = symbolParts(symbol)
-  const { letters, raised } = parts
-  const styled =
-    isOf(MAJOR_SEVENTHS, letters) && raised.startsWith('7')
-      ? print.majorSeventh
-      : isOf(MINORS, letters)
-        ? print.minor
-        : isOf(DIMINISHEDS, letters)
-          ? print.diminished
-          : letters
-  return { ...parts, letters: styled }
+  return { ...parts, letters: styledLetters(parts.letters, parts.raised, print) }
 }
 
 export function symbolParts(symbol: string): SymbolParts {
-  const [chord = '', bass = ''] = printedSymbol(symbol).split('/')
+  const [chord = '', bass = ''] = printedSymbol(symbol).split(/\/(?=[A-G])/)
   const root = /^[A-G][♯♭𝄪𝄫]*/u.exec(chord)?.[0] ?? ''
   const quality = chord.slice(root.length)
   const [, letters = '', raised = ''] = /^([a-zA-Z°ø+]*?)((?:[♯♭]?\d|\(|sus|add|alt).*)?$/u.exec(

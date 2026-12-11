@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TEMPO_LADDER, TEMPO_TERMS, TEMPO_WORDS, tempoTerm, tempoWord } from './tempo-words'
+import { TEMPO_LADDER, TEMPO_TERMS, TEMPO_WORDS, tempoWord } from './tempo-words'
 
 describe('the tempo words', () => {
   it('gives every word a range, slowest first', () => {
@@ -28,7 +28,6 @@ describe('the tempo words', () => {
 
   it('names a tempo only by a word of the ladder, never by a shade between', () => {
     expect(TEMPO_LADDER.map((term) => term.word)).not.toContain('andantino')
-    expect(tempoTerm('andantino')).toEqual({ word: 'andantino', from: 80, to: 108 })
   })
 
   it('keeps the ladder’s steps apart enough to read on a ruler', () => {

@@ -4,7 +4,7 @@ import { selectIsLearned, selectPractised, selectSongPlay, useProgress } from '@
 import { pieceStepId } from '@/entities/step'
 import { useLocale } from '@/shared/i18n'
 import { daySaid, useNow } from '@/shared/lib'
-import { barNumber, barsCounted } from '@/shared/lib/music'
+import { printedBarNumber, barsCounted } from '@/shared/lib/music'
 
 export function useSongStanding(entry: Entry): { status: string; when: string | null } {
   const { t } = useTranslation(['songs', 'common'])
@@ -19,7 +19,7 @@ export function useSongStanding(entry: Entry): { status: string; when: string | 
     ? t('common:learned.done')
     : stopped
       ? t('continue.bar', {
-          bar: barNumber(stopped.at, stopped.pickup),
+          bar: printedBarNumber([], stopped.at, stopped.pickup),
           total: barsCounted(stopped.bars, stopped.pickup),
         })
       : at

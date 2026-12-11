@@ -13,21 +13,6 @@ export const METERS: readonly Meter[] = METER_UNITS.flatMap((unit) =>
   METER_COUNTS.map((count): Meter => `${count}/${unit}`),
 )
 
-export const COMMON_METERS: readonly Meter[] = [
-  '4/4',
-  '3/4',
-  '2/4',
-  '2/2',
-  '6/8',
-  '3/8',
-  '9/8',
-  '12/8',
-  '3/2',
-  '5/4',
-  '6/4',
-  '7/4',
-]
-
 export const isMeter = (value: unknown): value is Meter => {
   if (typeof value !== 'string') return false
   const match = /^([1-9]\d?)\/(1|2|4|8|16)$/.exec(value)
@@ -39,9 +24,9 @@ const PARTS = new Map<Meter, { readonly count: number; readonly unit: MeterUnit 
 export function meterParts(meter: Meter): { readonly count: number; readonly unit: MeterUnit } {
   const kept = PARTS.get(meter)
   if (kept) return kept
-  const [count, unit] = meter.split('/').map(Number)
-  const known = METER_UNITS.find((each) => each === unit)
-  const parts = { count: count ?? 4, unit: known ?? 4 }
+  const unit = METER_UNITS.find((each) => meter.endsWith(`/${each}`))
+  if (unit === undefined) throw new RangeError(`${meter} is not a meter`)
+  const parts = { count: Number(meter.slice(0, meter.indexOf('/'))), unit }
   PARTS.set(meter, parts)
   return parts
 }
@@ -165,12 +150,6 @@ export const opensOnPickup = (
   meter: Meter,
 ): boolean => beatsBefore(bars, 0, meter) > 0
 
-export const barNumber = (index: number, pickup: boolean): number =>
-  pickup ? Math.max(index, 1) : index + 1
-
-export const printedBar = (index: number, pickup: boolean): number | null =>
-  pickup && index === 0 ? null : barNumber(index, pickup)
-
 export const barsCounted = (count: number, pickup: boolean): number =>
   pickup ? Math.max(count - 1, 1) : count
 
@@ -214,20 +193,22 @@ export const tempoRange = (
 export const tempoOfMark = (mark: number, unit: TempoUnit, meter: Meter): number =>
   (mark * unitTicks(unit, meter)) / TICKS_PER_BEAT
 
-const UNIT_NOTES = new Map([
-  ['2', '\u{1D15E}'],
-  ['4', '\u{1D15F}'],
-  ['8', '\u{1D160}'],
-  ['16', '\u{1D161}'],
-])
+const HALF = '\u{1D15E}'
+const QUARTER = '\u{1D15F}'
+const EIGHTH = '\u{1D160}'
+const DOT = '\u{1D16D}'
 
-export function unitNote(unit: TempoUnit): string {
-  const note = UNIT_NOTES.get(unit.replace('.', '')) ?? '\u{1D15F}'
-  return unit.endsWith('.') ? `${note}\u{1D16D}` : note
+const UNIT_NOTES: Readonly<Record<TempoUnit, string>> = {
+  '2': HALF,
+  '2.': `${HALF}${DOT}`,
+  '4': QUARTER,
+  '4.': `${QUARTER}${DOT}`,
+  '8': EIGHTH,
+  '8.': `${EIGHTH}${DOT}`,
+  '16': '\u{1D161}',
 }
 
-export const tempoNote = (meter: Meter, unit?: TempoUnit): string =>
-  unitNote(unit ?? beatUnit(meter))
+export const unitNote = (unit: TempoUnit): string => UNIT_NOTES[unit]
 
 export interface TimeSignature {
   readonly count: number

@@ -22,7 +22,7 @@ export type Seventh = (typeof SEVENTHS)[number]
 export const ADDED_TONES = ['add2', 'add4', 'add6', 'add9', 'add11', 'addS11', 'add13'] as const
 export type AddedTone = (typeof ADDED_TONES)[number]
 
-export const ALTERATIONS = ['b5', 'b9', 's9', 's11', 'b13'] as const
+export const ALTERATIONS = ['b5', 's5', 'b9', 's9', 's11', 'b13'] as const
 export type Alteration = (typeof ALTERATIONS)[number]
 
 export interface ChordParts {
@@ -68,6 +68,7 @@ const ALTERED: Readonly<
   Record<Alteration, { readonly adds: IntervalName; readonly takes: IntervalName }>
 > = {
   b5: { adds: 'd5', takes: 'P5' },
+  s5: { adds: 'A5', takes: 'P5' },
   b9: { adds: 'm9', takes: 'M9' },
   s9: { adds: 'A9', takes: 'M9' },
   s11: { adds: 'A11', takes: 'P11' },
@@ -90,6 +91,7 @@ const ADDED_SYMBOL: Readonly<Record<AddedTone, string>> = {
 }
 export const ALTERATION_SIGN: Readonly<Record<Alteration, string>> = {
   b5: '♭5',
+  s5: '#5',
   b9: '♭9',
   s9: '#9',
   s11: '#11',
@@ -137,11 +139,15 @@ export function alterationsOf(parts: ChordParts): readonly Alteration[] {
   if (parts.triad === 'sus4') return parts.seventh === 'minor' ? ['b9'] : []
   if (parts.triad === 'min') {
     if (!plain || parts.seventh !== 'minor') return []
-    return parts.size === 7 ? ['b9'] : parts.size === 9 ? ['s11'] : []
+    return parts.size === 7 ? ['s5', 'b9', 'b13'] : parts.size === 9 ? ['s11'] : []
+  }
+  if (parts.triad === 'dim') {
+    return plain && parts.size === 7 && parts.seventh !== 'major' ? ['b9', 'b13'] : []
   }
   if (parts.triad !== 'maj' && parts.triad !== 'aug') return []
   if (parts.seventh === 'major') return parts.triad === 'maj' ? ['b5', 's11'] : ['s11']
-  return parts.triad === 'aug' ? ALTERATIONS.filter((each) => each !== 'b13') : ALTERATIONS
+  const dominant = ALTERATIONS.filter((each) => each !== 's5')
+  return parts.triad === 'aug' ? dominant.filter((each) => each !== 'b13') : dominant
 }
 
 const paired =
@@ -149,7 +155,10 @@ const paired =
   (a: T, b: T): boolean =>
     pairs.some(([first, second]) => (first === a && second === b) || (first === b && second === a))
 
-const clash = paired<Alteration>([['b5', 's11']])
+const clash = paired<Alteration>([
+  ['b5', 's11'],
+  ['s5', 'b13'],
+])
 
 const addedClash = paired<AddedTone>([
   ['add2', 'add9'],
@@ -196,7 +205,9 @@ export function fitParts(parts: ChordParts): ChordParts {
   )
   const noFifth = parts.noFifth === true && OMITS_FIFTH.includes(parts.triad)
   const fitted = { triad: parts.triad, size, seventh, added, alterations: [] }
-  const offered = alterationsOf(fitted).filter((each) => !(noFifth && each === 'b5'))
+  const offered = alterationsOf(fitted).filter(
+    (each) => !(noFifth && (each === 'b5' || each === 's5')),
+  )
   const alterations = firstKept(
     ALTERATIONS.filter((each) => parts.alterations.includes(each) && offered.includes(each)),
     clash,
@@ -206,38 +217,6 @@ export function fitParts(parts: ChordParts): ChordParts {
     alterations: alterations.filter((each) => !added.some((tone) => crosses(tone, each))),
     ...(noFifth ? { noFifth: true } : {}),
   }
-}
-
-const lastKept = <T>(
-  before: readonly T[],
-  chosen: readonly T[],
-  clashes: (a: T, b: T) => boolean,
-): { kept: T[]; fresh: T[] } => {
-  const fresh = chosen.filter((each) => !before.includes(each))
-  return {
-    kept: chosen.filter(
-      (each) => fresh.includes(each) || !fresh.some((other) => clashes(other, each)),
-    ),
-    fresh,
-  }
-}
-
-export function withAlterations(parts: ChordParts, chosen: readonly Alteration[]): ChordParts {
-  const { kept, fresh } = lastKept(parts.alterations, chosen, clash)
-  return fitParts({
-    ...parts,
-    added: parts.added.filter((tone) => !fresh.some((each) => crosses(tone, each))),
-    alterations: kept,
-  })
-}
-
-export function withAdded(parts: ChordParts, chosen: readonly AddedTone[]): ChordParts {
-  const { kept, fresh } = lastKept(parts.added, chosen, addedClash)
-  return fitParts({
-    ...parts,
-    added: kept,
-    alterations: parts.alterations.filter((each) => !fresh.some((tone) => crosses(tone, each))),
-  })
 }
 
 export function builtIntervals(parts: ChordParts): LabelledInterval[] {

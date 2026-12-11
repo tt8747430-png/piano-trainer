@@ -1,5 +1,5 @@
 import { createContext, use } from 'react'
-import { modifierCaps, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { toolCaps, type Tool } from '../model/shortcuts'
 
 type PaletteForm = 'grid' | 'bar' | 'toolbar'
@@ -20,6 +20,6 @@ export const RecentTools = createContext<readonly string[] | null>(null)
 export const PaletteTipSide = createContext<'top' | 'bottom' | 'right'>('top')
 
 export function useKeyTip(label: string, tool?: Tool): string {
-  const caps = modifierCaps(useShortcutsPlatform())
-  return tool ? `${label} (${toolCaps(tool, caps).join(' ')})` : label
+  const mac = useShortcutsPlatform()
+  return tool ? `${label} (${toolCaps(tool, mac).join(' ')})` : label
 }

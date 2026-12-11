@@ -1,5 +1,5 @@
 import { use, type PointerEvent } from 'react'
-import { followPointer } from '@/shared/lib'
+import { followDrag, swallowClick, zoomOf } from '@/shared/lib'
 import { LabelShiftsShown, spaceOf, type ScoreLayout } from '@/shared/ui/score'
 
 export type OnLabelShift = (key: string, x: number, y: number, joins: boolean) => boolean
@@ -14,15 +14,14 @@ export function useShiftGrab(
     if (event.button !== 0 || event.shiftKey) return
     event.stopPropagation()
     const element = event.currentTarget
-    const box = element.getBoundingClientRect()
-    const zoom = element.offsetWidth > 0 ? box.width / element.offsetWidth : 1
+    const zoom = zoomOf(element)
     const half = spaceOf(layout) / 2
     const start = shifts[key] ?? { x: 0, y: 0 }
     const x = event.clientX
     const y = event.clientY
     let held = false
     let joins = false
-    followPointer(
+    followDrag(
       (moved) => {
         const dx = (moved.clientX - x) / zoom
         const dy = (moved.clientY - y) / zoom
@@ -37,11 +36,7 @@ export function useShiftGrab(
           ) || joins
       },
       () => {
-        if (held)
-          window.addEventListener('click', (click) => click.stopPropagation(), {
-            capture: true,
-            once: true,
-          })
+        if (held) swallowClick()
       },
     )
   }

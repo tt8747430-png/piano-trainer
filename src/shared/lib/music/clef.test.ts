@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { CLEF_FORMS, clefGlyph, clefOctaves, CLEFS, clefsInForce, topLineStep } from './clef'
+import { CLEF_FORMS, clefGlyph, clefsInForce, topLineStep } from './clef'
 
 describe('clefsInForce', () => {
   it('holds each hand’s clef from the bar that changes it to the next change', () => {
@@ -28,7 +28,6 @@ describe('the clefs (ADR 0114)', () => {
   it('moves an octave clef’s notes an octave or two from where they are written', () => {
     expect(topLineStep('treble-8vb')).toBe(topLineStep('treble') - 7)
     expect(topLineStep('bass-15ma')).toBe(topLineStep('bass') + 14)
-    expect(CLEFS.map(clefOctaves).filter((octaves) => octaves !== 0)).toHaveLength(8)
   })
 
   it('draws each as one character of the music font', () => {

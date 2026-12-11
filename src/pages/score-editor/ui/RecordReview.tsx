@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HANDS } from '@/shared/lib/schedule'
 import { handsOf, quantise, type QuantiseChoice, type Take } from '@/entities/take'
-import { barAt, draftPickup, type TakeInto } from '@/features/score-editor'
-import { barNumber, MIDDLE_C, type Midi } from '@/shared/lib/music'
+import { barAt, barNumber, draftPickup, type TakeInto } from '@/features/score-editor'
+import { MIDDLE_C, type Midi } from '@/shared/lib/music'
 import { notate, singleStaff } from '@/shared/lib/notation'
 import { Dropdown, Labelled, sayUndo, Segmented, SettingsGroup, SwitchRow } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -31,18 +31,17 @@ const NOTATE_SWITCHES = [
 
 export function RecordReview({ take }: { take: Take }) {
   const { t } = useTranslation('editor')
-  const { takes, actions } = useScoreEditorContext()
+  const { store, takes, actions } = useScoreEditorContext()
   const key = useEditorState((state) => state.draft.key)
   const pickup = useEditorState((state) => draftPickup(state.draft))
-  const fromBar = barNumber(
-    useEditorState((state) => barAt(state.draft, state.caret).index),
-    pickup,
+  const fromBar = useEditorState((state) =>
+    barNumber(state.draft, barAt(state.draft, state.caret).index),
   )
   const staves = useStaffHeads()
   const leadSheet = useEditorState((state) => state.draft.leadSheet)
   const layerName = useLayerName(staves)
-  const play = useTakePlay(take)
-  const grids = reviewGrids(take.meter)
+  const play = useTakePlay()
+  const grids = useMemo(() => reviewGrids(take.meter), [take.meter])
   const [chosen, setChosen] = useState(EIGHTH)
   const grid = grids.find((each) => gridKey(each) === chosen) ?? grids[0]
   const [raw, setRaw] = useState(true)
@@ -57,10 +56,10 @@ export function RecordReview({ take }: { take: Take }) {
   const [overdub, setOverdub] = useState(false)
   const handSplit = automatic ? 'auto' : split
   const [into, setInto] = useState<TakeInto>(leadSheet ? singleStaff(0) : 'both')
-  const notes = useMemo(() => {
-    const snapped = reviewGrids(take.meter).find((each) => gridKey(each) === chosen)
-    return snapped ? quantise(take, snapped, notateChoice) : []
-  }, [take, chosen, notateChoice])
+  const notes = useMemo(
+    () => (grid ? quantise(take, grid, notateChoice) : []),
+    [take, grid, notateChoice],
+  )
   const handed = useMemo(() => handsOf(notes, handSplit), [notes, handSplit])
   const score = useMemo(
     () => notate(reviewMusic(notes, { key, meter: take.meter, split: handSplit })),
@@ -95,7 +94,7 @@ export function RecordReview({ take }: { take: Take }) {
           take={take}
           pickup={pickup}
           playing={play.playing}
-          onPlayFrom={play.playFrom}
+          onPlayFrom={(bar) => play.playFrom(take, bar)}
           quantised={handed}
           raw={raw}
           split={piano && !automatic ? { key: split, onChange: setSplit } : undefined}
@@ -163,6 +162,7 @@ export function RecordReview({ take }: { take: Take }) {
           title={t('recorder.writeFrom', { n: fromBar })}
           onClick={() => {
             if (!grid) return
+            const before = store.getState().draft
             const written = takes.write(take, {
               into,
               split: handSplit,
@@ -171,15 +171,18 @@ export function RecordReview({ take }: { take: Take }) {
               overdub,
             })
             if (!written) return
-            const from = barNumber(written.first, pickup)
-            const to = barNumber(written.last, pickup)
+            const { draft } = store.getState()
+            const from = barNumber(draft, written.first)
+            const to = barNumber(draft, written.last)
             const said = {
               count: from === to ? 1 : 2,
               bars: from === to ? `${from}` : `${from}–${to}`,
             }
-            sayUndo(t(overdub ? 'review.writtenVoice' : 'review.written', said), () =>
-              actions.dispatch({ type: 'undo' }),
-            )
+            sayUndo(t(overdub ? 'review.writtenVoice' : 'review.written', said), () => {
+              const { past } = store.getState()
+              const at = past.findLastIndex((snapshot) => snapshot.draft === before)
+              if (at >= 0) actions.dispatch({ type: 'undoTo', steps: past.length - at })
+            })
           }}
         >
           {t('review.save')}

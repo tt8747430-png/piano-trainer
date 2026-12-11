@@ -169,7 +169,7 @@ export function useScoreEditor(
   const takes = useEditorTakes(target.id, store, title)
   const recording = takes.stage !== 'idle'
 
-  const away = menu || creditsFrom !== null
+  const away = menu || creditsFrom !== null || (takes.open && !recording)
   const sound = usePlay()
   const hearing = useRef({ playing: false })
   const playingNow = playback.playing !== null

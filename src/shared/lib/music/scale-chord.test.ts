@@ -3,19 +3,7 @@ import { qualitySuffix, writtenSymbol } from './chord'
 import { noteName, note } from './note'
 import { pitchClass } from './pitch'
 import { SCALE_KINDS, scaleHasChords, scaleRootSpelling, spellScale } from './scale'
-import {
-  borrowedChords,
-  borrowedName,
-  CHORD_NOTES,
-  CHORD_SIZES,
-  ROMAN_NUMERALS,
-  romanFigure,
-  scaleChordAt,
-  scaleChordHolds,
-  scaleChords,
-  SIZE_NOTES,
-  STACK_SIZES,
-} from './scale-chord'
+import { CHORD_NOTES, ROMAN_NUMERALS, romanFigure, scaleChordAt, scaleChords } from './scale-chord'
 import { chordSymbol } from './chord'
 
 const symbols = (
@@ -137,20 +125,6 @@ describe('writtenSymbol', () => {
   })
 })
 
-describe('scaleChordHolds', () => {
-  it('holds a note when one of its tones is it, in any octave; a 13th holds the whole scale', () => {
-    const [tonic] = scaleChords(note('C'), 'major', 3)
-    if (!tonic) throw new Error('C major has a tonic chord')
-    expect(scaleChordHolds(tonic, pitchClass(4))).toBe(true)
-    expect(scaleChordHolds(tonic, pitchClass(2))).toBe(false)
-    const thirteenth = scaleChords(note('C'), 'major', 7)[3]
-    if (!thirteenth) throw new Error('C major has an F 13th')
-    for (const tone of spellScale(note('C'), 'major')) {
-      expect(scaleChordHolds(thirteenth, tone.pitchClass)).toBe(true)
-    }
-  })
-})
-
 describe('scaleChordAt', () => {
   const chart = (kind: Parameters<typeof scaleChordAt>[1], root = note('C')) =>
     [0, 1, 2, 3, 4, 5, 6]
@@ -166,76 +140,5 @@ describe('scaleChordAt', () => {
   it('plays a triad or a 7th chord as the scale stacks it', () => {
     expect(scaleChordAt(note('D'), 'dorian', 3, 3)).toEqual({ root: note('G'), quality: 'maj' })
     expect(scaleChordAt(note('D'), 'dorian', 3, 4)).toEqual({ root: note('G'), quality: 'd7' })
-  })
-})
-
-describe('borrowedChords', () => {
-  const written = (chords: readonly { roman: string }[]) => chords.map((chord) => chord.roman)
-  it('borrows ♭III, iv, ♭VI and ♭VII into a major key from its parallel minor', () => {
-    const chords = borrowedChords({ tonic: note('C'), minor: false }, 3)
-    expect(written(chords)).toEqual(['♭III', 'iv', '♭VI', '♭VII'])
-    expect(chords.map((chord) => writtenSymbol(chord))).toEqual(['E♭', 'Fm', 'A♭', 'B♭'])
-    expect(
-      borrowedChords({ tonic: note('C'), minor: false }, 4).map((c) => writtenSymbol(c)),
-    ).toEqual(['E♭maj7', 'Fm7', 'A♭maj7', 'B♭7'])
-  })
-
-  it('names a borrowed root plainly: E, A and B in D♭ major, never F♭, B𝄫 and C♭', () => {
-    const key = { tonic: note('D', -1), minor: false }
-    expect(borrowedChords(key, 3).map((chord) => writtenSymbol(chord))).toEqual([
-      'E',
-      'G♭m',
-      'A',
-      'B',
-    ])
-    expect(written(borrowedChords(key, 3))).toEqual(['♭III', 'iv', '♭VI', '♭VII'])
-    expect(borrowedChords(key, 3)[0]?.tones.map((tone) => noteName(tone.note))).toEqual([
-      'E',
-      'G#',
-      'B',
-    ])
-    expect(borrowedChords(key, 4).map((chord) => writtenSymbol(chord))).toEqual([
-      'Emaj7',
-      'G♭m7',
-      'Amaj7',
-      'B7',
-    ])
-  })
-
-  it('borrows the Picardy I and the Neapolitan ♭II into a minor key: its IV and V are its own (A43)', () => {
-    const chords = borrowedChords({ tonic: note('A'), minor: true }, 3)
-    expect(written(chords)).toEqual(['I', '♭II'])
-    expect(chords.map((chord) => chord.from)).toEqual(['major', 'phrygian'])
-    expect(chords.map((chord) => writtenSymbol(chord))).toEqual(['A', 'B♭'])
-  })
-
-  it('writes the Neapolitan by its letter, as the books do: C♭ in B♭ minor', () => {
-    const [, neapolitan] = borrowedChords({ tonic: note('B', -1), minor: true }, 3)
-    expect(neapolitan && writtenSymbol(neapolitan)).toBe('C♭')
-  })
-
-  it('names the borrowed chords the books name', () => {
-    const minor = { tonic: note('A'), minor: true }
-    const major = { tonic: note('C'), minor: false }
-    expect([0, 1].map((degree) => borrowedName(minor, degree))).toEqual(['picardy', 'neapolitan'])
-    expect([2, 3, 5, 6].map((degree) => borrowedName(major, degree))).toEqual([
-      undefined,
-      'minorPlagal',
-      undefined,
-      undefined,
-    ])
-  })
-})
-
-describe('STACK_SIZES', () => {
-  it('names a stack by its size, the progressions’ sizes among them', () => {
-    expect(CHORD_NOTES.map((notes) => STACK_SIZES[notes])).toEqual([
-      'triads',
-      'sevenths',
-      'ninths',
-      'elevenths',
-      'thirteenths',
-    ])
-    for (const size of CHORD_SIZES) expect(STACK_SIZES[SIZE_NOTES[size]]).toBe(size)
   })
 })

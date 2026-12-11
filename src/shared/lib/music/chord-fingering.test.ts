@@ -1,47 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { spellChord } from './chord'
 import { type ChordQuality } from './chord-quality'
-import { blockFingering, handFingers, placedFingering } from './chord-fingering'
-import { note, type SpelledNote } from './note'
+import { handFingers, placedFingering } from './chord-fingering'
+import { note } from './note'
 import { midi } from './pitch'
 import { voiceChord } from './voicing'
 
 const C4 = 60
 const keys = (...semitones: number[]) => semitones.map((each) => midi(C4 + each))
 const digits = (fingers: readonly number[]) => fingers.join('')
-
-const byInversion = (quality: ChordQuality, root: SpelledNote = note('C')) =>
-  blockFingering(spellChord(root, quality)).map(({ rh, lh }) => `${digits(rh)}/${digits(lh)}`)
-
-describe('blockFingering', () => {
-  it.each<[ChordQuality, string[]]>([
-    ['maj', ['135/531', '125/531', '135/521']],
-    ['min', ['135/531', '125/531', '135/521']],
-    ['dim', ['135/531', '125/531', '135/521']],
-    ['aug', ['135/531', '135/531', '135/531']],
-    ['sus4', ['135/521', '125/531', '125/521']],
-    ['sus2', ['125/531', '125/521', '135/521']],
-    ['five', ['15/51']],
-    ['maj7', ['1235/5321', '1245/5321', '1235/5321', '1235/5421']],
-    ['d7', ['1235/5321', '1245/5321', '1235/5321', '1235/5421']],
-    ['m7', ['1235/5321', '1245/5321', '1235/5321', '1235/5421']],
-    ['hd', ['1235/5321', '1245/5321', '1235/5321', '1235/5421']],
-    ['o7', ['1235/5321', '1235/5321', '1235/5321', '1235/5321']],
-    ['six', ['1245/5321', '1235/5321', '1235/5421', '1235/5321']],
-    ['add9', ['1235/5321', '1245/5321', '1345/5321', '1235/5431']],
-  ])('fingers %s in each inversion', (quality, rows) => {
-    expect(byInversion(quality)).toEqual(rows)
-  })
-
-  it('is the same shape on any root: D major as C major', () => {
-    expect(byInversion('maj', note('D'))).toEqual(byInversion('maj'))
-  })
-
-  it('fingers a chord of five notes or more by the hands that share it', () => {
-    expect(byInversion('maj9')).toEqual(['1235/5', '1235/5'])
-    expect(byInversion('n13')).toEqual(['1235/51', '1235/51'])
-  })
-})
 
 describe('handFingers', () => {
   it('spreads a hand over two keys by their distance', () => {

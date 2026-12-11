@@ -41,6 +41,7 @@ import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 import type { EditorPanel } from '../model/edit-search'
 import { useEditorStaves } from '../model/use-editor-staves'
+import { isNotationCategory } from '../model/palette-categories'
 import { NotationPanel } from './NotationPanel'
 import { InstrumentsPanel } from './InstrumentsPanel'
 import { LayoutPanel } from './LayoutPanel'
@@ -69,23 +70,33 @@ export function EditorRail({
   piece,
   panel,
   onPanel,
+  onNotations,
   width,
   onWidth,
 }: {
   piece: Piece | undefined
   panel: EditorPanel
   onPanel: (panel: EditorPanel) => void
+  onNotations: () => void
   width: number
   onWidth: (width: number) => void
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
-  const { actions } = useScoreEditorContext()
-  const caps = modifierCaps(useShortcutsPlatform())
+  const { actions, takes } = useScoreEditorContext()
   const mac = useShortcutsPlatform()
+  const caps = modifierCaps(mac)
+  const recording = takes.stage !== 'idle'
   const keys = (...each: string[]) => keysSaid(each, mac)
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const toggle = (place: Exclude<EditorPanel, 'none'>) => onPanel(panel === place ? 'none' : place)
-  useSectionKeys(() => onPanel('notation'))
+  useSectionKeys((category) => {
+    if (isNotationCategory(category)) return onNotations()
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>('[data-slot=notes-zone] button:not(:disabled)')
+        ?.focus({ preventScroll: true }),
+    )
+  })
   useShortcuts(t('shortcuts.panels'), [
     {
       label: t('common:foldPanel'),
@@ -94,7 +105,7 @@ export function EditorRail({
     },
   ])
   const clip = (edit: 'copy' | 'paste') => () => actions.dispatch({ type: 'clip', edit })
-  const acts: SearchedAct[] = [
+  const edits: SearchedAct[] = [
     {
       id: 'undo',
       label: t('editor:undo'),
@@ -123,6 +134,9 @@ export function EditorRail({
       keys: keys(caps.mod, 'V'),
       run: clip('paste'),
     },
+  ]
+  const acts: SearchedAct[] = [
+    ...(recording ? [] : edits),
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },
   ]
   const fold = () => onPanel('none')

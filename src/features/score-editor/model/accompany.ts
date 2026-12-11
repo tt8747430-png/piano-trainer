@@ -2,8 +2,8 @@ import type { AccompanimentChoice, PatternBook } from '@/entities/pattern'
 import type { ChartPiece } from '@/entities/piece'
 import { arrangePiece, ownChoice } from '@/features/practice'
 import type { Tick } from '@/shared/lib/music'
-import { playedNote, writeDraft, type Draft, type DraftNote } from './draft'
-import { barsOf } from './timeline'
+import { byTime, playedNote, writeDraft, type Draft, type DraftNote } from './draft'
+import { barsOf, barsSpan } from './timeline'
 
 export const ACCOMPANY_SCOPES = ['bar', 'phrase', 'song'] as const
 export type AccompanyScope = (typeof ACCOMPANY_SCOPES)[number]
@@ -15,18 +15,16 @@ export function scopeSpan(
 ): { readonly from: Tick; readonly to: Tick } {
   const bars = barsOf(draft)
   const here = bars[Math.min(Math.max(0, index), bars.length - 1)]
-  const kept =
+  const range =
     scope === 'song' || !here
-      ? bars
+      ? { from: 0, to: bars.length - 1 }
       : scope === 'phrase'
-        ? bars.filter((each) => each.section === here.section)
-        : [here]
-  const first = kept[0]
-  const last = kept[kept.length - 1]
-  return {
-    from: first?.start ?? 0,
-    to: last ? last.start + last.bar.ticks : 0,
-  }
+        ? {
+            from: bars.findIndex((each) => each.section === here.section),
+            to: bars.findLastIndex((each) => each.section === here.section),
+          }
+        : { from: here.index, to: here.index }
+  return barsSpan(draft, range) ?? { from: 0, to: 0 }
 }
 
 export function accompany(
@@ -46,7 +44,7 @@ export function accompany(
       ...played.notes
         .filter((n) => n.hand === id && inSpan(n.startTick))
         .map((n) => playedNote(n, to)),
-    ].sort((a, b) => a.startTick - b.startTick || a.midi - b.midi)
+    ].sort(byTime)
   return {
     ...draft,
     leadSheet: false,

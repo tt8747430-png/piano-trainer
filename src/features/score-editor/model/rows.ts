@@ -1,5 +1,5 @@
 import { singleStaff } from '@/shared/lib/notation'
-import type { Layer } from './draft'
+import type { Layer, NoteLayer } from './draft'
 
 type Rows = { readonly staves: readonly unknown[]; readonly leadSheet: boolean }
 
@@ -11,7 +11,7 @@ export function shownRows(draft: Rows): Layer[] {
   ]
 }
 
-export const topStaff = (draft: Rows): Layer =>
-  shownRows(draft).find((row) => row !== 'chords') ?? 'rh'
+export const topStaff = (draft: Rows): NoteLayer =>
+  shownRows(draft).find((row): row is NoteLayer => row !== 'chords') ?? 'rh'
 
 export const staffLeftFor = (draft: Rows): Layer => (draft.leadSheet ? topStaff(draft) : 'rh')

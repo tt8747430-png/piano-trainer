@@ -193,7 +193,7 @@ function ChordLookKey({ look }: { look: ChordLook }) {
   const { id, label } = CHORD_LOOK_KEYS[look]
   return (
     <PaletteKey
-      id={id}
+      recentName={id}
       label={t(label)}
       pressed={chosen?.look === look}
       disabled={chosen === undefined}
@@ -437,6 +437,7 @@ function SystemTextKey() {
   return (
     <PaletteKey
       label={t('words.system')}
+      tool="textSystem"
       disabled={!written}
       reason={t('reason.noText')}
       pressed={system}

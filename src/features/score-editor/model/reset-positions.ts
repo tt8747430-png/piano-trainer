@@ -3,7 +3,7 @@ import type { BarRange } from './bars'
 import type { Draft, DraftNote } from './draft'
 import { chosenBars } from './form-edits'
 import type { EditorState } from './state'
-import { barsOf } from './timeline'
+import { barsOf, barsSpan } from './timeline'
 
 function placedBack(n: DraftNote): DraftNote {
   if (n.marks?.offsets === undefined && n.marks?.shifts === undefined) return n
@@ -12,13 +12,10 @@ function placedBack(n: DraftNote): DraftNote {
   return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
 }
 
-export function positionsReset(draft: Draft, { from, to }: BarRange): Draft {
-  const bars = barsOf(draft).slice(from, to + 1)
-  const first = bars[0]
-  const last = bars.at(-1)
-  if (first === undefined || last === undefined) return draft
-  const end = last.start + last.bar.ticks
-  const inside = (tick: number) => tick >= first.start && tick < end
+export function positionsReset(draft: Draft, range: BarRange): Draft {
+  const span = barsSpan(draft, range)
+  if (span === null) return draft
+  const inside = (tick: number) => tick >= span.from && tick < span.to
   const back = (notes: readonly DraftNote[]) => {
     const next = notes.map((n) => (inside(n.startTick) ? placedBack(n) : n))
     return next.some((n, i) => n !== notes[i]) ? next : notes
@@ -35,10 +32,12 @@ export function positionsReset(draft: Draft, { from, to }: BarRange): Draft {
     return rest
   })
   const barKeys = new Set(
-    bars.flatMap(({ index }) => [
-      `b${index}`,
-      ...BAR_MARK_KINDS.map((kind) => barMarkKey(kind, index)),
-    ]),
+    barsOf(draft)
+      .slice(range.from, range.to + 1)
+      .flatMap(({ index }) => [
+        `b${index}`,
+        ...BAR_MARK_KINDS.map((kind) => barMarkKey(kind, index)),
+      ]),
   )
   const shifts = draft.layout?.labelShifts ?? {}
   const kept = Object.fromEntries(

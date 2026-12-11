@@ -97,6 +97,23 @@ function keepOtherVersion(storage: Storage, key: string, version: number) {
   if (storage.getItem(aside) === null) storage.setItem(aside, json)
 }
 
+function setAsideIn(storage: Storage, key: string, version: number) {
+  const aside = `${key}.v${version}.unread`
+  return (part: unknown) => {
+    const json = storage.getItem(aside)
+    let kept: unknown
+    try {
+      kept = json === null ? [] : JSON.parse(json)
+    } catch {
+      kept = [json]
+    }
+    const parts: unknown[] = Array.isArray(kept) ? kept : [kept]
+    const text = JSON.stringify(part)
+    if (parts.some((each) => JSON.stringify(each) === text)) return
+    storage.setItem(aside, JSON.stringify([...parts, part]))
+  }
+}
+
 export function createSavedStore<State>(
   {
     key,
@@ -109,13 +126,14 @@ export function createSavedStore<State>(
     key: string
     version: number
     initial: State
-    read: (saved: unknown, current: State) => State
+    read: (saved: unknown, current: State, setAside: (part: unknown) => void) => State
     write?: (state: State) => unknown
     steps?: SaveSteps
   },
   { storage = safeLocalStorage(), otherTabs = window, signal }: SavingOptions = {},
 ): StoreApi<State> {
   keepOtherVersion(storage, key, version)
+  const setAside = setAsideIn(storage, key, version)
   const store = createStore<State>()(
     persist<State, [], [], unknown>(() => initial, {
       name: key,
@@ -123,7 +141,7 @@ export function createSavedStore<State>(
       storage: savesIn(storage),
       partialize: write,
       migrate: (saved, from) => carryForward(saved, from, version, steps),
-      merge: (saved, current) => (saved === DISCARDED ? current : read(saved, current)),
+      merge: (saved, current) => (saved === DISCARDED ? current : read(saved, current, setAside)),
     }),
   )
   const reads = (from: number) => from === version || stepsBetween(from, version, steps) !== null

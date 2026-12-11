@@ -3,6 +3,7 @@ import { ON_THE_NOTE, type CurveSide } from '@/shared/lib/music'
 import {
   BAR_MARK_KINDS,
   isStaffId,
+  noteId,
   TUPLET_COUNTS,
   type BarMarkKind,
   type StaffId,
@@ -74,11 +75,12 @@ function sideOf(
 function sideOfNote(
   svg: SVGSVGElement,
   space: number,
-  staff: string,
+  staff: StaffId,
   tick: number,
+  layer: number,
   box: Extent,
 ): CurveSide | null {
-  const head = svg.querySelector(`#n-${staff}-${tick}-0 .notehead`)
+  const head = svg.querySelector(`#${noteId(staff, tick, layer, 0)} .notehead`)
   const at = head ? boxOf(head, space) : null
   if (!at) return null
   return box.top + box.bottom < at.top + at.bottom ? 'above' : 'below'
@@ -103,7 +105,8 @@ export function marksOf(
     const pedal = parts[0] === 'ped'
     const staff = pedal ? lowest : parts[1]
     const tick = Number(pedal ? parts[1] : parts[2])
-    const kind = pedal ? 'pedal' : parts.slice(3).join('-')
+    const layer = Number(parts[3])
+    const kind = pedal ? 'pedal' : parts.slice(4).join('-')
     const box = boxOf(group, space)
     if (!isStaffId(staff) || Number.isNaN(tick) || !kind || !box) return []
     const placed = at(box)
@@ -113,7 +116,7 @@ export function marksOf(
       (kind === 'slur' || /^tie\d+$/.test(kind)) && ends
         ? sideOf(group, ends)
         : ON_THE_NOTE.some((each) => each === kind)
-          ? sideOfNote(svg, space, staff, tick, box)
+          ? sideOfNote(svg, space, staff, tick, layer, box)
           : null
     return [
       {

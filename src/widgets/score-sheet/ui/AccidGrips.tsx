@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/features/score-editor'
-import { followPointer, useLatestCallback } from '@/shared/lib'
+import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
@@ -39,9 +39,7 @@ export function AccidGrips({
     if (event.button !== 0 || key === undefined) return
     event.stopPropagation()
     event.preventDefault()
-    const box = event.currentTarget.getBoundingClientRect()
-    const laid = event.currentTarget.offsetWidth
-    const zoom = laid > 0 && box.width > 0 ? box.width / laid : 1
+    const zoom = zoomOf(event.currentTarget)
     const x = event.clientX
     const y = event.clientY
     const glyph = accidOf(head)
@@ -49,17 +47,19 @@ export function AccidGrips({
       dx: (moved.clientX - x) / zoom,
       dy: (moved.clientY - y) / zoom,
     })
-    followPointer(
+    followDrag(
       (moved) => {
         glyph?.setAttribute('opacity', '0.3')
         setHeld({ id: head.id, ...by(moved) })
       },
       (ended) => {
+        const { dx, dy } = by(ended)
+        if (Math.hypot(dx, dy) < OFF) return
+        offNow(staffLayer(staff), line.start + caret, key)
+      },
+      () => {
         glyph?.removeAttribute('opacity')
         setHeld(null)
-        const { dx, dy } = by(ended)
-        if (ended.type === 'pointercancel' || Math.hypot(dx, dy) < OFF) return
-        offNow(staffLayer(staff), line.start + caret, key)
       },
     )
   }

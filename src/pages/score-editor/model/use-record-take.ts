@@ -17,18 +17,14 @@ export function useRecordTake(): RecordTake {
   const { takes, view } = useScoreEditorContext()
   const room = useTakes(selectRoomLeft) > 0
   const connected = isMidiConnected(useMidiConnection().connection)
-  const record = () => {
+  const starting = (start: () => void) => () => {
     if (!room) return say(t('recorder.full'))
     if (!connected) return say(t('recorder.needsMidi'))
     view.setMenu(false)
-    takes.record()
+    start()
   }
-  const recall = () => {
-    if (!room) return say(t('recorder.full'))
-    if (!connected) return say(t('recorder.needsMidi'))
-    view.setMenu(false)
-    takes.recall()
-  }
+  const record = starting(takes.record)
+  const recall = starting(takes.recall)
   return { connected, room, record, recall }
 }
 

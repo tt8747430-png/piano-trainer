@@ -128,6 +128,7 @@ export function SheetField({
   maxLength,
   hint,
   beside,
+  suggested,
   children,
 }: {
   kind: Kind
@@ -144,6 +145,7 @@ export function SheetField({
   maxLength?: number | undefined
   hint?: string | undefined
   beside?: ReactNode
+  suggested?: { list: string; active: string | undefined } | undefined
   children?: ReactNode
 }) {
   const id = useId()
@@ -229,6 +231,13 @@ export function SheetField({
               placeholder={docked ? label : hint}
               aria-invalid={error !== undefined}
               aria-errormessage={error === undefined ? undefined : errorId}
+              {...(suggested && {
+                role: 'combobox',
+                'aria-autocomplete': 'list' as const,
+                'aria-expanded': true,
+                'aria-controls': suggested.list,
+                'aria-activedescendant': suggested.active,
+              })}
               title={error}
               value={text}
               maxLength={maxLength}

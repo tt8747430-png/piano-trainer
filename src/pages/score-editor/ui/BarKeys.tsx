@@ -23,6 +23,7 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
 import type { Tool } from '../model/shortcuts'
 import { PaletteKey } from './palette-keys'
+import { Drawn } from './Drawn'
 import { BAR_NUMBERS } from '@/shared/lib/music'
 import { Stepper } from '@/shared/ui'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
@@ -86,18 +87,9 @@ export function BarKeys() {
         reason={t('reason.noEmptyEnd')}
         onClick={() => actions.dispatch({ type: 'bars', edit: 'trimEnd' })}
       >
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="size-6"
-        >
+        <Drawn width={1.5}>
           <path d="M3 6v12 M10 6v12 M21 6v12 M13.5 9.5l5 5 M18.5 9.5l-5 5" />
-        </svg>
+        </Drawn>
       </PaletteKey>
       {barKey('newLine')}
       <PaletteKey
@@ -106,70 +98,34 @@ export function BarKeys() {
         reason={t('reason.noSystemBreaks')}
         onClick={() => actions.dispatch({ type: 'bars', edit: 'removeLines' })}
       >
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="size-6"
-        >
+        <Drawn width={1.5}>
           <path d="M19 6v5a3 3 0 0 1-3 3H6 M9 11l-3 3 3 3 M4 20L20 4" />
-        </svg>
+        </Drawn>
       </PaletteKey>
       <PaletteKey
         label={t('barline.pageBreak')}
         onClick={() => actions.dispatch({ type: 'barMarks', choice: 'pageBreak' })}
       >
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="size-6"
-        >
+        <Drawn width={1.5}>
           <path d="M6 3h8l4 4v14H6z M14 3v4h4" />
           <path d="M15 11v4h-6 M11 13l-2 2 2 2" />
-        </svg>
+        </Drawn>
       </PaletteKey>
       <PaletteKey
         label={t('barline.movement')}
         onClick={() => actions.dispatch({ type: 'barMarks', choice: 'movement' })}
       >
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="size-6"
-        >
+        <Drawn width={1.5}>
           <path d="M4 5v14 M8 5v14 M13 12h7 M17 9l3 3-3 3" />
-        </svg>
+        </Drawn>
       </PaletteKey>
       <PaletteKey
         label={t('barline.uncounted')}
         onClick={() => actions.dispatch({ type: 'barMarks', choice: 'uncounted' })}
       >
-        <svg
-          aria-hidden
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="size-6"
-        >
+        <Drawn width={1.5}>
           <path d="M3 6 V18 M21 6 V18 M9 9 h3 v7 M9 16 h6 M6 19 L18 5" />
-        </svg>
+        </Drawn>
       </PaletteKey>
       <BarNumberKey />
       {barKey('newSection')}
@@ -254,18 +210,9 @@ export function BarKeys() {
           reason={t(reason)}
           onClick={() => actions.dispatch({ type: 'ossia', edit })}
         >
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            className="size-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
+          <Drawn width={1.5}>
             <path d={path} />
-          </svg>
+          </Drawn>
         </PaletteKey>
       ))}
     </>
@@ -300,25 +247,31 @@ const OSSIA_KEYS = [
 
 const MOST_UNITS = 32
 
-function BarLengthKey() {
-  const { t } = useTranslation('editor')
-  const { actions } = useScoreEditorContext()
-  const units = useEditorState(
-    (state) => barLength(state.draft, chosenBars(state).from)?.units ?? 4,
-  )
-  const unit = useEditorState((state) => barLength(state.draft, chosenBars(state).from)?.unit ?? 4)
-  const written = useEditorState(
-    (state) => barLength(state.draft, chosenBars(state).from)?.written ?? 4,
-  )
-  const label = t('bars.length')
+function StepperKey({
+  label,
+  pressed,
+  value,
+  min,
+  max,
+  format = String,
+  onChange,
+}: {
+  label: string
+  pressed: boolean
+  value: number
+  min: number
+  max: number
+  format?: (value: number) => string
+  onChange: (value: number) => void
+}) {
   return (
     <Popover>
       <PopoverTrigger
         render={
-          <PaletteKey label={label} pressed={units !== written}>
+          <PaletteKey label={label} pressed={pressed}>
             <span aria-hidden className="flex items-center gap-0.5">
               <span className="font-display text-[0.9375rem] leading-none font-semibold tabular-nums">
-                {units}/{unit}
+                {format(value)}
               </span>
               <ChevronDown className="size-3.5!" strokeWidth={2.5} />
             </span>
@@ -330,11 +283,11 @@ function BarLengthKey() {
           <span className="min-w-0">{label}</span>
           <Stepper
             label={label}
-            value={units}
-            min={1}
-            max={MOST_UNITS}
-            onChange={(next) => actions.dispatch({ type: 'barLength', units: next })}
-            format={(next) => `${next}/${unit}`}
+            value={value}
+            min={min}
+            max={max}
+            onChange={onChange}
+            format={format}
             decrease={`${label} −`}
             increase={`${label} +`}
           />
@@ -344,41 +297,41 @@ function BarLengthKey() {
   )
 }
 
+function BarLengthKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const length = useEditorState(
+    useShallow((state) => barLength(state.draft, chosenBars(state).from)),
+  )
+  const units = length?.units ?? 4
+  const unit = length?.unit ?? 4
+  return (
+    <StepperKey
+      label={t('bars.length')}
+      pressed={units !== (length?.written ?? 4)}
+      value={units}
+      min={1}
+      max={MOST_UNITS}
+      format={(next) => `${next}/${unit}`}
+      onChange={(next) => actions.dispatch({ type: 'barLength', units: next })}
+    />
+  )
+}
+
 function BarNumberKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const number = useEditorState((state) => barNumber(state.draft, chosenBars(state).from))
   const changed = useEditorState((state) => numberChanged(state.draft, chosenBars(state).from))
-  const label = t('bars.number')
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <PaletteKey label={label} pressed={changed}>
-            <span aria-hidden className="flex items-center gap-0.5">
-              <span className="font-display text-[0.9375rem] leading-none font-semibold tabular-nums">
-                {number}
-              </span>
-              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
-            </span>
-          </PaletteKey>
-        }
-      />
-      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
-        <div className="flex min-h-11 items-center justify-between gap-3">
-          <span className="min-w-0">{label}</span>
-          <Stepper
-            label={label}
-            value={number}
-            min={BAR_NUMBERS.from}
-            max={BAR_NUMBERS.to}
-            onChange={(next) => actions.dispatch({ type: 'barNumber', number: next })}
-            decrease={`${label} −`}
-            increase={`${label} +`}
-          />
-        </div>
-      </PopoverContent>
-    </Popover>
+    <StepperKey
+      label={t('bars.number')}
+      pressed={changed}
+      value={number}
+      min={BAR_NUMBERS.from}
+      max={BAR_NUMBERS.to}
+      onChange={(next) => actions.dispatch({ type: 'barNumber', number: next })}
+    />
   )
 }
 

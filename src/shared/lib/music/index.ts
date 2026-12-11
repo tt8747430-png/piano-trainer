@@ -1,6 +1,5 @@
 export { isMidi, midi, PITCH_CLASSES, pitchClass, type Midi, type PitchClass } from './pitch'
 export {
-  barNumber,
   barsCounted,
   barTicks,
   beatGrouping,
@@ -8,12 +7,10 @@ export {
   beatsBefore,
   beatStarts,
   beatsToTicks,
-  COMMON_METERS,
   eighthTicks,
   groupTicks,
   isCompound,
   opensOnPickup,
-  printedBar,
   isMeter,
   METER_COUNTS,
   METER_UNITS,
@@ -29,7 +26,6 @@ export {
   TEMPO_UNITS,
   tempoMark,
   tempoRange,
-  tempoNote,
   tempoOfMark,
   tempoUnitsFor,
   unitNote,
@@ -53,8 +49,7 @@ export {
   keyboardRange,
   keysAround,
   type KeysAround,
-  octaveOf,
-  printedKeyName,
+  sharpKeyName,
   MIDDLE_C_NAMES,
   octaveShift,
   type MiddleCName,
@@ -82,7 +77,6 @@ export {
   plainSpelling,
   rootSpelling,
   sameNote,
-  soundsAs,
   writtenName,
   writtenOctave,
   type Accidental,
@@ -106,7 +100,6 @@ export {
   keyParam,
   keySignature,
   signatureKey,
-  SIGNATURE_COUNTS,
   parseKey,
   signatureNotes,
   tonicSpelling,
@@ -170,8 +163,6 @@ export {
   seventhsOf,
   sizesOf,
   TRIADS,
-  withAdded,
-  withAlterations,
   type BuiltChord,
   type AddedTone,
   type Alteration,
@@ -225,10 +216,8 @@ export {
   type RoleOf,
   HARMONIC_FUNCTIONS,
   harmonicFunction,
-  isStrongMove,
   ROOT_STEPS,
   rootMove,
-  rootMoveText,
   type HarmonicFunction,
   type RootMove,
   type RootStep,
@@ -257,15 +246,12 @@ export {
   kindComingDown,
   keyMode,
   keyScale,
-  modesOfKey,
   relatedScale,
   relativeKey,
-  alteredFromMajor,
   characteristicDegree,
   COMPARED_SCALES,
   scaleDifferences,
   type ComparedScale,
-  scaleDegreeNames,
   scaleHasChords,
   scaleIntervals,
   scaleKey,
@@ -282,14 +268,12 @@ export {
   INVERSIONS,
   isInversion,
   lastInversion,
-  placeBorrowedChords,
   placeChord,
   placeScale,
   placeMinorKeyChords,
   MINOR_DOMINANTS,
   placeScaleChords,
   TWO_HANDS_FROM,
-  walkChords,
   type PlacedChord,
   type PlacedScaleChord,
   type Inversion,
@@ -297,7 +281,6 @@ export {
 } from './place'
 export {
   arpeggioFingering,
-  handPositions,
   FINGERINGS,
   FINGERS,
   fingeringsOf,
@@ -308,7 +291,7 @@ export {
   type Fingering,
   type Hand,
 } from './fingering'
-export { blockFingering, handFingers, placedFingering, type ChordFingers } from './chord-fingering'
+export { handFingers, placedFingering, type ChordFingers } from './chord-fingering'
 export {
   VOICINGS,
   voiceChord,
@@ -318,31 +301,18 @@ export {
   type VoicingBar,
 } from './voicing'
 export {
-  borrowedName,
   CHORD_NOTES,
   CHORD_SIZES,
   ROMAN_NUMERALS,
   SIZE_NOTES,
-  STACK_SIZES,
   scaleChordAt,
   scaleChords,
-  scaleChordHolds,
-  type BorrowedName,
   type ChordNotes,
   type ChordSize,
 } from './scale-chord'
-export {
-  availableTensions,
-  COLOUR_GROUPS,
-  colourNotes,
-  TENSION_CHORDS,
-  withColour,
-  type ColourGroup,
-  type ColourNote,
-  type TensionChord,
-} from './colour-notes'
-export { SKILLS, chordSkill, isSkillId, scaleSkill, skillOf, type SkillId } from './skill'
-export { CIRCLE_OF_FIFTHS, circleKey, randomKey, sameKey, type CircleRing } from './circle'
+export { availableTensions, TENSION_CHORDS, withColour, type TensionChord } from './colour-notes'
+export { chordSkill, isSkillId, scaleSkill, skillOf, type SkillId } from './skill'
+export { CIRCLE_OF_FIFTHS, circleKey, sameKey, type CircleRing } from './circle'
 export { keysHolding, type KeyHolding } from './keys-holding'
 export { keysOfChords, readInKey, type ChordReading, type KeyReading } from './key-of-chords'
 export { keyOfNotes } from './key-of-notes'
@@ -450,6 +420,7 @@ export {
   BARLINES,
   barMarksOf,
   printedBarNumber,
+  shownBarNumber,
   ENDINGS,
   JUMPS,
   MULTI_REST,
@@ -462,10 +433,10 @@ export {
   type Ending,
   type Jump,
 } from './bar-marks'
+export { JUMP_TEXT } from './jumps'
 export {
   CLEF_FORMS,
   clefGlyph,
-  clefOctaves,
   CLEFS,
   clefsInForce,
   HOME_CLEF,
@@ -479,20 +450,12 @@ export {
   TEMPO_LADDER,
   TEMPO_TERMS,
   TEMPO_WORDS,
-  tempoTerm,
   tempoWord,
   type TempoTerm,
   type TempoWord,
 } from './tempo-words'
-export {
-  DEGREE_NAMES,
-  degreeNames,
-  enharmonicKey,
-  neighbourKeys,
-  parallelKey,
-  type DegreeName,
-} from './key-relations'
-export { CHURCH_MODES, isMinorMode, modeKey, readInMode, type ChurchMode } from './modal'
+export { neighbourKeys } from './key-relations'
+export { CHURCH_MODES, isMinorMode, readInMode, type ChurchMode } from './modal'
 export { nashvilleNumber } from './nashville'
 export { randomProgression } from './progression-random'
 export { fingerPart, type PartNote } from './part-fingering'

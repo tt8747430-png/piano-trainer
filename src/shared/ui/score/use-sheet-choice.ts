@@ -1,4 +1,5 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
+import { swallowClick, zoomOf } from '@/shared/lib'
 
 export const HOLD_MS = 450
 const STILL_PX = 8
@@ -21,12 +22,6 @@ function barAt(x: number, y: number): number | null {
   const bar = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-choose-at]')
   const at = bar?.dataset.chooseAt
   return at === undefined ? null : Number(at)
-}
-
-function zoomOf(element: HTMLElement): number {
-  const box = element.getBoundingClientRect()
-  const laid = element.offsetWidth
-  return laid > 0 && box.width > 0 ? box.width / laid : 1
 }
 
 function pointIn(element: HTMLElement, origin: SheetPoint, x: number, y: number): SheetPoint {
@@ -58,23 +53,13 @@ export function useSheetChoice(choice: SheetChoice) {
   })
 
   const unswallow = useRef<(() => void) | null>(null)
-  const end = () => {
+  const end = (swallows = false) => {
     if (press.current) window.clearTimeout(press.current.timer)
     press.current = null
     if (choosing.current === null) return
     choosing.current = null
     document.removeEventListener('touchmove', hold)
-    const swallow = (click: globalThis.MouseEvent) => {
-      click.stopPropagation()
-      click.preventDefault()
-    }
-    window.addEventListener('click', swallow, { capture: true, once: true })
-    const release = () => {
-      window.removeEventListener('click', swallow, { capture: true })
-      unswallow.current = null
-    }
-    unswallow.current = release
-    window.setTimeout(release, 0)
+    if (swallows) unswallow.current = swallowClick()
   }
   useEffect(
     () => () => {
@@ -171,7 +156,7 @@ export function useSheetChoice(choice: SheetChoice) {
     },
     onPointerUp() {
       mouse.current = null
-      end()
+      end(true)
     },
     onPointerCancel() {
       mouse.current = null

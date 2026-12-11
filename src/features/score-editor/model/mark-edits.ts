@@ -10,6 +10,7 @@ import {
 } from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import type { MarkFilter, TickSpan } from './state'
+import { remarked, type WritableMarks } from './note-marks'
 import { notesOf, withNotes } from './notes'
 
 export interface MarkRef {
@@ -18,8 +19,6 @@ export interface MarkRef {
   readonly kind: string
   readonly curve?: CurveSide
 }
-
-type Writable = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
 
 const FIELDS = [
   'dynamic',
@@ -59,14 +58,7 @@ const MOVABLE = new Set<string>([
 
 export const movesAlong = (kind: string): boolean => MOVABLE.has(kind)
 
-function remarked(n: DraftNote, change: (marks: Writable) => void): DraftNote {
-  const marks: Writable = { ...n.marks }
-  change(marks)
-  const { marks: _old, ...note } = n
-  return Object.keys(marks).length > 0 ? { ...note, marks } : note
-}
-
-function without(marks: Writable, kind: string) {
+function without(marks: WritableMarks, kind: string) {
   const articulation = articulationOf(kind)
   if (articulation) {
     const kept = (marks.articulations ?? []).filter((each) => each !== articulation)
@@ -126,7 +118,7 @@ function unpedal(draft: Draft, tick: Tick): Draft {
   return { ...draft, pedal: pedalLine(draft.pedal.filter((each) => !gone.includes(each))) }
 }
 
-const tiedMidi = (kind: string): number | null => {
+export const tiedMidi = (kind: string): number | null => {
   const midi = /^tie(\d+)$/.exec(kind)?.[1]
   return midi === undefined ? null : Number(midi)
 }
@@ -192,8 +184,17 @@ export function unmark(draft: Draft, { layer, tick, kind }: MarkRef): Draft {
   )
 }
 
-function markOf(notes: readonly DraftNote[], tick: Tick, kind: string): Partial<Writable> {
-  const marks = notes.find((n) => n.startTick === tick && n.marks)?.marks
+function holdsKind(marks: NoteMarks, kind: string): boolean {
+  const articulation = articulationOf(kind)
+  if (articulation) return marks.articulations?.includes(articulation) === true
+  const field = fieldOf(kind)
+  return field !== undefined && marks[field] !== undefined
+}
+
+function markOf(notes: readonly DraftNote[], tick: Tick, kind: string): Partial<WritableMarks> {
+  const marks = notes.find(
+    (n) => n.startTick === tick && n.marks !== undefined && holdsKind(n.marks, kind),
+  )?.marks
   const articulation = articulationOf(kind)
   if (articulation)
     return marks?.articulations?.includes(articulation) ? { articulations: [articulation] } : {}
@@ -224,7 +225,7 @@ function repedal(draft: Draft, from: Tick, to: Tick): Draft {
   }
 }
 
-function laid(draft: Draft, layer: NoteLayer, to: Tick, carried: Partial<Writable>): Draft {
+function laid(draft: Draft, layer: NoteLayer, to: Tick, carried: Partial<WritableMarks>): Draft {
   const { articulations, ...rest } = carried
   return withNotes(
     draft,
@@ -249,7 +250,7 @@ function carriedTo(
   ref: MarkRef,
   to: Tick,
   layer: NoteLayer,
-): Partial<Writable> | null {
+): Partial<WritableMarks> | null {
   if (to === ref.tick && layer === ref.layer) return null
   if (!notesOf(draft, layer).some((n) => n.startTick === to)) return null
   const carried = markOf(notesOf(draft, ref.layer), ref.tick, ref.kind)
@@ -260,8 +261,6 @@ export const sameMark = (a: MarkRef, b: MarkRef): boolean =>
   a.kind === b.kind && a.tick === b.tick && (a.kind === 'pedal' || a.layer === b.layer)
 
 function startsOf(notes: readonly DraftNote[], kind: string): Tick[] {
-  const articulation = articulationOf(kind)
-  const field = fieldOf(kind)
   const onsets = [...new Set(notes.map((n) => n.startTick))].sort((a, b) => a - b)
   const carries = (at: Tick, has: (marks: NoteMarks) => boolean) =>
     notes.some((n) => n.startTick === at && n.marks !== undefined && has(n.marks))
@@ -275,12 +274,7 @@ function startsOf(notes: readonly DraftNote[], kind: string): Tick[] {
         carries(at, (m) => m[span] !== undefined) &&
         !spanRun(notes, onsets[i - 1] ?? -1, span).has(at),
     )
-  if (articulation)
-    return onsets.filter((at) =>
-      carries(at, (m) => m.articulations?.includes(articulation) === true),
-    )
-  if (field) return onsets.filter((at) => carries(at, (m) => m[field] !== undefined))
-  return []
+  return onsets.filter((at) => carries(at, (m) => holdsKind(m, kind)))
 }
 
 const NOTE_MARKS = [
@@ -366,7 +360,7 @@ export const lineEndOf = (draft: Draft, ref: MarkRef): Tick | null =>
   stretches(ref.kind) ? lineEnd(notesOf(draft, ref.layer), ref) : null
 
 function drawn(start: NoteMarks | undefined, kind: string, from: Tick, to: Tick) {
-  return (at: Tick, marks: Writable) => {
+  return (at: Tick, marks: WritableMarks) => {
     if (kind === 'slur') {
       if (at === from) marks.slurStart = start?.slurStart ?? true
       if (at === to) marks.slurEnd = true
@@ -471,6 +465,54 @@ export function flipSlur(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
           })
         : n,
     ),
+  )
+}
+
+export function markPlaced(draft: Draft, ref: MarkRef, side: CurveSide | null): Draft {
+  const tie = ref.kind.startsWith('tie')
+  if (side !== null)
+    return ref.kind === 'slur'
+      ? flipSlur(draft, ref, side)
+      : tie
+        ? flipTie(draft, ref, side)
+        : flipArticulations(draft, ref, side)
+  const notes = notesOf(draft, ref.layer)
+  const held = tie ? holding(notes, ref) : undefined
+  return withNotes(
+    draft,
+    ref.layer,
+    notes.map((n) => {
+      if (ref.kind === 'slur')
+        return n.startTick === ref.tick && n.marks?.slurStart
+          ? remarked(n, (marks) => {
+              marks.slurStart = true
+            })
+          : n
+      if (tie)
+        return n === held
+          ? remarked(n, (marks) => {
+              delete marks.tieSide
+            })
+          : n
+      return n.startTick === ref.tick && n.marks?.articSide
+        ? remarked(n, (marks) => {
+            delete marks.articSide
+          })
+        : n
+    }),
+  )
+}
+
+export function markPlacement(draft: Draft, ref: MarkRef): CurveSide | null {
+  const notes = notesOf(draft, ref.layer)
+  if (ref.kind === 'slur') {
+    const start = notes.find((n) => n.startTick === ref.tick && n.marks?.slurStart)?.marks
+      ?.slurStart
+    return start === undefined || start === true ? null : start
+  }
+  if (ref.kind.startsWith('tie')) return holding(notes, ref)?.marks?.tieSide ?? null
+  return (
+    notes.find((n) => n.startTick === ref.tick && n.marks?.articulations)?.marks?.articSide ?? null
   )
 }
 
@@ -615,19 +657,13 @@ export function slurEndRaised(draft: Draft, ref: MarkRef, end: MarkEnd, by: numb
   return y === offsetOf(draft, height) ? draft : withPlace(draft, height, 0, y)
 }
 
-const TIE_KIND = /^tie(\d+)$/
-
 export function tieEndKey(draft: Draft, ref: MarkRef, end: MarkEnd): MarkRef | null {
-  const midi = Number(TIE_KIND.exec(ref.kind)?.[1])
-  if (!Number.isFinite(midi)) return null
-  const held = notesOf(draft, ref.layer).find(
-    (n) => n.midi === midi && n.startTick <= ref.tick && ref.tick < n.startTick + n.durationTicks,
-  )
+  const held = holding(notesOf(draft, ref.layer), ref)
   if (!held) return null
   return {
     layer: ref.layer,
     tick: held.startTick,
-    kind: `tie${midi}-${ref.tick - held.startTick}-${end === 'start' ? 'h' : 't'}`,
+    kind: `tie${held.midi}-${ref.tick - held.startTick}-${end === 'start' ? 'h' : 't'}`,
   }
 }
 

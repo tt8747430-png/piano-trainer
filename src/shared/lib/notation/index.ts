@@ -50,8 +50,18 @@ export {
   BAR_MARK_KINDS,
   barMarkId,
   type BarMarkKind,
+  chordId,
+  graceId,
+  layerNumber,
   markId,
+  markIdsAt,
+  noteId,
   pedalId,
+  restId,
+  verseId,
+} from './ids'
+export { escapeXml } from './escape'
+export {
   scoreToMei,
   type NextLine,
   type PrintedName,
@@ -102,6 +112,7 @@ export {
   CHORD_ROW,
   chordKey,
   LABEL_REACH,
+  labelReach,
   labelKey,
   type LabelShift,
   type LabelShifts,

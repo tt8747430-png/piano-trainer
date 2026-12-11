@@ -151,11 +151,6 @@ export function plainRoot(spelled: SpelledNote): SpelledNote {
   return odd ? plainSpelling(pitchClassOf(spelled), spelled.accidental > 0) : spelled
 }
 
-export function soundsAs(spelled: SpelledNote): SpelledNote | undefined {
-  const plain = plainRoot(spelled)
-  return plain === spelled ? undefined : plain
-}
-
 export function rootSpelling(pc: PitchClass, preferSharps: boolean): SpelledNote {
   switch (pc) {
     case 1:

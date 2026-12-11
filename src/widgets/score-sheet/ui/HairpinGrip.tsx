@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/features/score-editor'
-import { followPointer, useLatestCallback } from '@/shared/lib'
+import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { spaceOf, xAtTick, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetLineBars } from '../model/line-music'
@@ -36,16 +36,13 @@ export function HairpinGrip({
     if (event.button !== 0) return
     event.stopPropagation()
     event.preventDefault()
-    const box = event.currentTarget.getBoundingClientRect()
-    const laid = event.currentTarget.offsetWidth
-    const zoom = laid > 0 && box.width > 0 ? box.width / laid : 1
+    const zoom = zoomOf(event.currentTarget)
     const x = event.clientX
     const at = (moved: globalThis.PointerEvent) => start + (moved.clientX - x) / zoom
     const wedgeOf = (moved: globalThis.PointerEvent): Wedge => (moved.shiftKey ? 'dim' : 'cresc')
-    followPointer(
+    followDrag(
       (moved) => setPen({ wedge: wedgeOf(moved), x: Math.max(start, at(moved)) }),
       (ended) => {
-        setPen(null)
         const drop = at(ended)
         const onto = onsets
           .filter((onset) => Math.abs(onset.x - drop) <= 2 * space)
@@ -58,6 +55,7 @@ export function HairpinGrip({
           wedgeOf(ended),
         )
       },
+      () => setPen(null),
     )
   }
   const shape = (wedge: Wedge, from: number, to: number) => {

@@ -206,20 +206,10 @@ export const EXPRESSION_GROUPS = {
   function: ['fn-t', 'fn-s', 'fn-d', 'fn-tp', 'fn-sp', 'fn-dp', 'fn-d7', 'fn-dd'],
 } as const
 export type ExpressionGroup = keyof typeof EXPRESSION_GROUPS
-export const EXPRESSION_GROUP_IDS = [
-  'character',
-  'tempo',
-  'technique',
-  'conductor',
-  'function',
-] as const satisfies readonly ExpressionGroup[]
-export const EXPRESSIONS = [
-  ...EXPRESSION_GROUPS.character,
-  ...EXPRESSION_GROUPS.tempo,
-  ...EXPRESSION_GROUPS.technique,
-  ...EXPRESSION_GROUPS.conductor,
-  ...EXPRESSION_GROUPS.function,
-] as const
+const isExpressionGroup = (key: string): key is ExpressionGroup => key in EXPRESSION_GROUPS
+export const EXPRESSION_GROUP_IDS: readonly ExpressionGroup[] =
+  Object.keys(EXPRESSION_GROUPS).filter(isExpressionGroup)
+export const EXPRESSIONS = Object.values(EXPRESSION_GROUPS).flat()
 export type Expression = (typeof EXPRESSIONS)[number]
 export const EXPRESSION_TEXT: Readonly<Record<Expression, string>> = {
   dolce: 'dolce',
@@ -332,10 +322,25 @@ const SWING_OF: Readonly<Record<SwingMark, { unit: SwingUnit; strength: SwingStr
 
 export const swingOf = (mark: SwingMark) => SWING_OF[mark]
 
+const SWING_MARK_OF: Readonly<Record<SwingUnit, Readonly<Record<SwingStrength, SwingMark>>>> = {
+  eighths: {
+    light: 'eighthsLight',
+    medium: 'eighths',
+    heavy: 'eighthsHeavy',
+    twoToOne: 'eighthsTwoToOne',
+    threeToOne: 'eighthsThreeToOne',
+  },
+  sixteenths: {
+    light: 'sixteenthsLight',
+    medium: 'sixteenths',
+    heavy: 'sixteenthsHeavy',
+    twoToOne: 'sixteenthsTwoToOne',
+    threeToOne: 'sixteenthsThreeToOne',
+  },
+}
+
 export const swingMark = (unit: SwingUnit, strength: SwingStrength): SwingMark =>
-  SWING_MARKS.find(
-    (mark) => SWING_OF[mark]?.unit === unit && SWING_OF[mark]?.strength === strength,
-  ) ?? unit
+  SWING_MARK_OF[unit][strength]
 
 const EIGHTHS = '\u{1D160}\u{1D160}'
 const SIXTEENTHS = '\u{1D161}\u{1D161}'

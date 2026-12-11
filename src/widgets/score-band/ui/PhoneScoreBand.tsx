@@ -315,7 +315,7 @@ export function PhoneScoreBand({
               {saveState}
             </p>
           ) : null}
-          {onEdit ? (
+          {onEdit || mode === 'edit' ? (
             <PhoneModes
               mode={mode}
               waiting={waiting}
@@ -323,10 +323,13 @@ export function PhoneScoreBand({
                 setMenuOpen(false)
                 onPractice()
               }}
-              onEdit={() => {
-                setMenuOpen(false)
-                onEdit()
-              }}
+              onEdit={
+                onEdit &&
+                (() => {
+                  setMenuOpen(false)
+                  onEdit()
+                })
+              }
             />
           ) : null}
           <div className="flex flex-col">

@@ -38,6 +38,7 @@ export function NotesZone() {
           </div>
           <div
             ref={panel}
+            data-slot="notes-zone"
             role="toolbar"
             aria-label={t('palette.notesPanel')}
             aria-orientation="vertical"

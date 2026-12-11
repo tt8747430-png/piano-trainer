@@ -9,12 +9,12 @@ import {
   type Key,
 } from '@/shared/lib/music'
 import type { ChartBar, HandNote, StaffNote } from '@/shared/lib/arrangement'
-import { readBeats, ticksIn } from './beats'
+import { beatsText, readBeats, ticksIn } from './beats'
 import { keyText, musicOf, pitchText, sameMusic } from './music'
 import { parseChart } from './parse-chart'
 import { parseStaff } from './parse-staff'
 import { testSong } from '../testing/test-pieces'
-import { beatsText, writeBar } from './write-chart'
+import { writeBar } from './write-chart'
 import { writeHand } from './write-hands'
 import { writeStaff } from './write-staff'
 

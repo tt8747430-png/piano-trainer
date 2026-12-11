@@ -480,7 +480,7 @@ export function ScoreBand({
           />
         </PanelPopover>
       </BandTransport>
-      {onEdit ? (
+      {onEdit || mode === 'edit' ? (
         <BandModes mode={mode} onPractice={onPractice} onEdit={onEdit} waiting={waiting} />
       ) : null}
       <span className="flex-1" />

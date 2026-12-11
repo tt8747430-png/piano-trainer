@@ -1,4 +1,11 @@
-import { reachOf, type NoteRange, type NoteRanges, type Score } from '@/shared/lib/notation'
+import {
+  layerNumber,
+  noteId,
+  reachOf,
+  type NoteRange,
+  type NoteRanges,
+  type Score,
+} from '@/shared/lib/notation'
 import type { Midi } from '@/shared/lib/music'
 
 const REACH_CLASS = { professional: 'past-comfortable', beyond: 'past-professional' } as const
@@ -9,11 +16,14 @@ export function markRanges(svg: Element, score: Score, ranges: NoteRanges): () =
     for (const staff of score.staves) {
       const range = ranges[staff]
       if (!range) continue
-      for (const voice of measure.staves[staff] ?? [])
+      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
         for (const event of voice.events)
           if (event.kind === 'notes')
             event.notes.forEach((written, i) =>
-              keys.set(`n-${staff}-${event.tick}-${i}`, { key: written.midi, range }),
+              keys.set(noteId(staff, event.tick, layerNumber(voice, v), i), {
+                key: written.midi,
+                range,
+              }),
             )
     }
   const marked: Element[] = []

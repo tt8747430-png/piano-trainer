@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   arpeggioFingering,
-  fingerCrossings,
-  handPositions,
   fingeringsOf,
   hasStandardFingering,
   ownFingering,
@@ -156,28 +154,6 @@ describe('the chromatic scale and the scales with no standard fingering', () => 
   })
 })
 
-describe('fingerCrossings', () => {
-  const crossed = (keys: readonly number[], fingers: string, hand: 'rh' | 'lh') =>
-    fingerCrossings(
-      keys.map(midi),
-      [...fingers].map((digit) => Number(digit) as Finger),
-      hand,
-    ).flatMap((crosses, i) => (crosses ? [i] : []))
-  const up = [60, 62, 64, 65, 67, 69, 71, 72]
-
-  it('marks where the thumb passes under and where a finger crosses over it', () => {
-    expect(crossed(up, '12312345', 'rh')).toEqual([3])
-    expect(crossed(up, '54321321', 'lh')).toEqual([5])
-    expect(crossed([...up].reverse(), '54321321', 'rh')).toEqual([5])
-    expect(crossed([...up].reverse(), '12312345', 'lh')).toEqual([3])
-  })
-
-  it('marks nothing in a five-finger position or on a repeated key', () => {
-    expect(crossed([60, 62, 64, 65, 67, 65, 64, 62], '12345432', 'rh')).toEqual([])
-    expect(crossed([60, 60, 62], '213', 'rh')).toEqual([])
-  })
-})
-
 describe('thumbFingering', () => {
   it('fingers every white-key major scale as it is taught, both hands', () => {
     for (const letter of LETTERS) {
@@ -306,29 +282,5 @@ describe('arpeggioFingering', () => {
         for (const hand of ['rh', 'lh'] as const)
           for (const finger of arpeggioFingering(arpeggio(root, steps, 3), hand))
             expect([1, 2, 3, 4, 5]).toContain(finger)
-  })
-})
-
-describe('handPositions (R29-P5)', () => {
-  it('splits C major’s right hand where the thumb passes under: 1 2 3 · 1 2 3 4 5', () => {
-    const keys = [60, 62, 64, 65, 67, 69, 71, 72].map(midi)
-    const fingers = [1, 2, 3, 1, 2, 3, 4, 5] as const
-    expect(
-      handPositions(keys, fingers, 'rh').map((position) => position.map((each) => each.finger)),
-    ).toEqual([
-      [1, 2, 3],
-      [1, 2, 3, 4, 5],
-    ])
-  })
-
-  it('splits its left hand where 3 crosses over the thumb: 5 4 3 2 1 · 3 2 1', () => {
-    const keys = [48, 50, 52, 53, 55, 57, 59, 60].map(midi)
-    const fingers = [5, 4, 3, 2, 1, 3, 2, 1] as const
-    expect(
-      handPositions(keys, fingers, 'lh').map((position) => position.map((each) => each.finger)),
-    ).toEqual([
-      [5, 4, 3, 2, 1],
-      [3, 2, 1],
-    ])
   })
 })

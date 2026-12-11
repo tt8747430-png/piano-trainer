@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next'
 import type { HandedNote, Take } from '@/entities/take'
 import { cn } from '@/shared/lib'
 import {
-  barNumber,
+  printedBarNumber,
   MIDDLE_C,
   midi,
   PIANO,
-  printedKeyName,
+  sharpKeyName,
   TICKS_PER_BEAT,
   type Hand,
   type Midi,
@@ -31,7 +31,7 @@ function SplitHandle({
 }) {
   const { t } = useTranslation('editor')
   const dragging = useRef(false)
-  const name = printedKeyName(split.key, useOctaveShift())
+  const name = sharpKeyName(split.key, useOctaveShift())
   const move = (key: number) => {
     const kept = Math.min(PIANO.to, Math.max(PIANO.from + 1, key))
     if (kept !== split.key) split.onChange(midi(kept))
@@ -135,7 +135,7 @@ export function TakeRoll({
       )?.hand ?? (key >= splitKey ? 'rh' : 'lh')
   const isKept = (bar: number) => !kept || (bar >= kept.first && bar <= kept.last)
   const playingAt = playing ? roll.bars[barIndexAt(roll, playing.fromMs)]?.number : undefined
-  const said = (number: number) => barNumber(number - 1, pickup)
+  const said = (number: number) => printedBarNumber([], number - 1, pickup)
   const playingBar = playingAt === undefined ? null : said(playingAt)
   return (
     <div className={cn('flex flex-col gap-2 card', bars ? 'p-3' : 'px-3 py-2')}>

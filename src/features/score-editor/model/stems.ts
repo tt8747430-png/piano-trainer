@@ -24,6 +24,8 @@ import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes } from './chosen'
 import { clefAt } from './clefs'
 import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
+import { tiedMidi } from './mark-edits'
+import { remarked, withNoteMark } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import type { EditorState } from './state'
 import { barAt, meterAt } from './timeline'
@@ -96,7 +98,7 @@ export function stemsTo(draft: Draft, layer: NoteLayer, where: Where, side: Stem
   return withNotes(
     draft,
     layer,
-    notes.map((n) => (set.has(n) ? { ...n, marks: { ...n.marks, stem: side } } : n)),
+    notes.map((n) => (set.has(n) ? withNoteMark(n, 'stem', side) : n)),
   )
 }
 
@@ -117,12 +119,8 @@ export function flipStems(draft: Draft, layer: NoteLayer, where: Where): Draft {
     draft,
     layer,
     notes.map((n) => {
-      if (!flipped.has(n)) return n
       const stem = flipped.get(n)
-      const { stem: _was, ...rest } = n.marks ?? {}
-      const marks = stem ? { ...rest, stem } : rest
-      const { marks: _old, ...plain } = n
-      return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+      return stem === undefined ? n : withNoteMark(n, 'stem', stem)
     }),
   )
 }
@@ -133,17 +131,28 @@ export function flippable(state: EditorState): boolean {
     return (
       mark.curve !== undefined &&
       (mark.kind === 'slur' ||
-        /^tie\d+$/.test(mark.kind) ||
+        tiedMidi(mark.kind) !== null ||
         ON_THE_NOTE.some((each) => each === mark.kind))
     )
   return spellNotes(state).length > 0
 }
 
-const withBeam = (n: DraftNote, beam: BeamMark | null): DraftNote => {
-  const { beam: _was, ...rest } = n.marks ?? {}
-  const marks = beam ? { ...rest, beam } : rest
-  const { marks: _old, ...plain } = n
-  return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+function markedWhere<K extends keyof NoteMarks>(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  key: K,
+  value: NoteMarks[K] | null,
+  carries: (n: DraftNote) => boolean = () => true,
+): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = new Set(notes.filter((n) => isAt(where)(n) && carries(n)))
+  if (taken.size === 0) return draft
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (taken.has(n) ? withNoteMark(n, key, value) : n)),
+  )
 }
 
 export function beamNotes(
@@ -152,17 +161,10 @@ export function beamNotes(
   where: Where,
   beam: BeamMark | null,
 ): Draft {
+  if (beam === null) return regroupNotes(draft, layer, where)
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
-  if (beam === null) {
-    const reset = new Set(taken)
-    return withNotes(
-      draft,
-      layer,
-      notes.map((n) => (reset.has(n) && n.marks?.beam ? withBeam(n, null) : n)),
-    )
-  }
   const first = Math.min(...taken.map((n) => n.startTick))
   const marked =
     beam === 'join' && taken.some((n) => n.startTick !== first)
@@ -173,7 +175,7 @@ export function beamNotes(
   return withNotes(
     draft,
     layer,
-    notes.map((n) => (chosen.has(n) ? withBeam(n, on ? null : beam) : n)),
+    notes.map((n) => (chosen.has(n) ? withNoteMark(n, 'beam', on ? null : beam) : n)),
   )
 }
 
@@ -182,12 +184,12 @@ export function slashNotes(draft: Draft, layer: NoteLayer, where: Where): Draft 
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
   const off = taken.every((n) => n.marks?.slash === 'rhythm')
-  const slashed = (n: DraftNote): DraftNote => {
-    const { slash: _was, head: _head, ...rest } = n.marks ?? {}
-    const marks = off ? rest : { ...rest, slash: 'rhythm' as const }
-    const { marks: _old, ...plain } = n
-    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-  }
+  const slashed = (n: DraftNote): DraftNote =>
+    remarked(n, (marks) => {
+      delete marks.head
+      if (off) delete marks.slash
+      else marks.slash = 'rhythm'
+    })
   const chosen = new Set(taken)
   return withNotes(
     draft,
@@ -196,46 +198,20 @@ export function slashNotes(draft: Draft, layer: NoteLayer, where: Where): Draft 
   )
 }
 
-export function headNotes(
+export const headNotes = (
   draft: Draft,
   layer: NoteLayer,
   where: Where,
   head: Notehead | null,
-): Draft {
-  const notes = notesOf(draft, layer)
-  const taken = new Set(notes.filter(isAt(where)))
-  if (taken.size === 0) return draft
-  const headed = (n: DraftNote): DraftNote => {
-    const { head: _was, ...rest } = n.marks ?? {}
-    const marks = head ? { ...rest, head } : rest
-    const { marks: _old, ...plain } = n
-    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-  }
-  return withNotes(
-    draft,
-    layer,
-    notes.map((n) => (taken.has(n) ? headed(n) : n)),
-  )
-}
+): Draft => markedWhere(draft, layer, where, 'head', head)
 
 export function headOf(state: EditorState): Notehead | null | undefined {
   const heads = new Set(spellNotes(state).map((n) => n.marks?.head ?? null))
   return heads.size === 1 ? [...heads][0] : undefined
 }
 
-export function regroupNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
-  const notes = notesOf(draft, layer)
-  const regrouped = new Set(notes.filter((n) => isAt(where)(n) && n.marks?.beam))
-  if (regrouped.size === 0) return draft
-  return withNotes(
-    draft,
-    layer,
-    notes.map((n) => (regrouped.has(n) ? withBeam(n, null) : n)),
-  )
-}
-
-export const canRegroup = (state: EditorState): boolean =>
-  spellNotes(state).some((n) => n.marks?.beam !== undefined)
+export const regroupNotes = (draft: Draft, layer: NoteLayer, where: Where): Draft =>
+  markedWhere(draft, layer, where, 'beam', null, (n) => n.marks?.beam !== undefined)
 
 export const beamMarked = (state: EditorState): boolean =>
   spellNotes(state).some((n) => n.marks?.beam !== undefined)
@@ -306,133 +282,60 @@ export const flaggedAs =
     return notes.length > 0 && notes.every((n) => n.marks?.[flag])
   }
 
-export function holdFermatas(
+export const holdFermatas = (
   draft: Draft,
   layer: NoteLayer,
   where: Where,
   hold: FermataHold | null,
-): Draft {
-  const notes = notesOf(draft, layer)
-  const taken = new Set(notes.filter(isAt(where)).filter((n) => fermataOf(n.marks?.articulations)))
-  if (taken.size === 0) return draft
-  const held = (n: DraftNote): DraftNote => {
-    const { fermataHold: _was, ...rest } = n.marks ?? {}
-    const marks = hold ? { ...rest, fermataHold: hold } : rest
-    const { marks: _old, ...plain } = n
-    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-  }
-  return withNotes(
-    draft,
-    layer,
-    notes.map((n) => (taken.has(n) ? held(n) : n)),
+): Draft =>
+  markedWhere(draft, layer, where, 'fermataHold', hold, (n) =>
+    Boolean(fermataOf(n.marks?.articulations)),
   )
-}
 
-export function trillNotes(
+export const trillNotes = (
   draft: Draft,
   layer: NoteLayer,
   where: Where,
   accidental: TrillAccidental | null,
-): Draft {
-  const notes = notesOf(draft, layer)
-  const taken = new Set(notes.filter(isAt(where)).filter((n) => n.marks?.ornament === 'trill'))
-  if (taken.size === 0) return draft
-  const trilled = (n: DraftNote): DraftNote => {
-    const { trillAccidental: _was, ...rest } = n.marks ?? {}
-    const marks = accidental ? { ...rest, trillAccidental: accidental } : rest
-    const { marks: _old, ...plain } = n
-    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-  }
-  return withNotes(
+): Draft =>
+  markedWhere(
     draft,
     layer,
-    notes.map((n) => (taken.has(n) ? trilled(n) : n)),
+    where,
+    'trillAccidental',
+    accidental,
+    (n) => n.marks?.ornament === 'trill',
   )
-}
 
-export function speedNotes(
+export const speedNotes = (
   draft: Draft,
   layer: NoteLayer,
   where: Where,
   speed: FinalSpeed | null,
-): Draft {
-  const notes = notesOf(draft, layer)
-  const taken = new Set(notes.filter(isAt(where)).filter((n) => n.marks?.expression !== undefined))
-  if (taken.size === 0) return draft
-  const sped = (n: DraftNote): DraftNote => {
-    const { finalSpeed: _was, ...rest } = n.marks ?? {}
-    const marks = speed ? { ...rest, finalSpeed: speed } : rest
-    const { marks: _old, ...plain } = n
-    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-  }
-  return withNotes(
-    draft,
-    layer,
-    notes.map((n) => (taken.has(n) ? sped(n) : n)),
-  )
-}
+): Draft =>
+  markedWhere(draft, layer, where, 'finalSpeed', speed, (n) => n.marks?.expression !== undefined)
 
-export function inkNotes(draft: Draft, layer: NoteLayer, where: Where, ink: Ink | null): Draft {
-  const notes = notesOf(draft, layer)
-  const taken = new Set(notes.filter(isAt(where)))
-  if (taken.size === 0) return draft
-  const inked = (n: DraftNote): DraftNote => {
-    const { ink: _was, ...rest } = n.marks ?? {}
-    const marks = ink ? { ...rest, ink } : rest
-    const { marks: _old, ...plain } = n
-    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-  }
-  return withNotes(
-    draft,
-    layer,
-    notes.map((n) => (taken.has(n) ? inked(n) : n)),
-  )
-}
+export const inkNotes = (draft: Draft, layer: NoteLayer, where: Where, ink: Ink | null): Draft =>
+  markedWhere(draft, layer, where, 'ink', ink)
 
-export function levelNotes(
+export const levelNotes = (
   draft: Draft,
   layer: NoteLayer,
   where: Where,
   level: NoteLevel | null,
-): Draft {
-  const notes = notesOf(draft, layer)
-  const taken = new Set(notes.filter(isAt(where)))
-  if (taken.size === 0) return draft
-  const levelled = (n: DraftNote): DraftNote => {
-    const { level: _was, ...rest } = n.marks ?? {}
-    const marks = level ? { ...rest, level } : rest
-    const { marks: _old, ...plain } = n
-    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-  }
-  return withNotes(
-    draft,
-    layer,
-    notes.map((n) => (taken.has(n) ? levelled(n) : n)),
-  )
-}
+): Draft => markedWhere(draft, layer, where, 'level', level)
 
-export function sizeMarks(
+export const sizeMarks = (
   draft: Draft,
   layer: NoteLayer,
   where: Where,
   size: MarkSize | null,
-): Draft {
-  const notes = notesOf(draft, layer)
-  const taken = new Set(
-    notes
-      .filter(isAt(where))
-      .filter((n) => n.marks?.dynamic !== undefined || n.marks?.text !== undefined),
-  )
-  if (taken.size === 0) return draft
-  const sized = (n: DraftNote): DraftNote => {
-    const { markSize: _was, ...rest } = n.marks ?? {}
-    const marks = size ? { ...rest, markSize: size } : rest
-    const { marks: _old, ...plain } = n
-    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-  }
-  return withNotes(
+): Draft =>
+  markedWhere(
     draft,
     layer,
-    notes.map((n) => (taken.has(n) ? sized(n) : n)),
+    where,
+    'markSize',
+    size,
+    (n) => n.marks?.dynamic !== undefined || n.marks?.text !== undefined,
   )
-}

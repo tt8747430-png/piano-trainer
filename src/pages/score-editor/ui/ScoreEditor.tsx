@@ -18,6 +18,8 @@ import {
 import {
   CanvasZoomHost,
   ResizeGrip,
+  Sheet,
+  SheetContent,
   SheetPill,
   SheetToolsContext,
   type CanvasZoom,
@@ -25,6 +27,7 @@ import {
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
 import { SheetLayoutTools } from '@/widgets/score-view-menu'
 import { ScoreEditorContext, useScoreEditorContext } from '../model/editor-context'
+import { useStavesFollowDraft } from '../model/use-editor-staves'
 import { useFingerTaps } from '@/shared/lib/finger-taps'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 import type { EditorTarget } from '../model/editor-target'
@@ -115,6 +118,7 @@ function EditorScreen({
     replay: editor.actions.replay,
   })
   useAnswerRecord()
+  useStavesFollowDraft()
   const laptop = useMediaQuery(LAPTOP)
   const roomy = useMediaQuery(ROOMY)
   const { panel: shownPanel, lower }: Partial<EditSearch> = useSearch({ strict: false })
@@ -274,6 +278,7 @@ function EditorScreen({
                   if (next !== 'none' && !roomy) setNotationsOpen(false)
                   setSearch({ panel: next === 'notation' ? undefined : next })
                 }}
+                onNotations={() => openNotations(true)}
                 width={panelWidth}
                 onWidth={setPanelWidth}
               />
@@ -350,6 +355,18 @@ function EditorScreen({
       <TakesPage />
       <CreditsForm />
       <CommentDialog />
+      {rail ? null : (
+        <Sheet
+          open={lower === 'properties'}
+          onOpenChange={(open) => {
+            if (!open) setSearch({ lower: undefined })
+          }}
+        >
+          <SheetContent title={t('editor:properties.label')}>
+            <PropertiesPanel stacked />
+          </SheetContent>
+        </Sheet>
+      )}
       {draft?.dialogs}
       <SongExportSheet piece={exporting ? (played ?? null) : null} onOpenChange={setExporting} />
       {printing ? <EditorPrint onDone={() => setPrinting(false)} /> : null}

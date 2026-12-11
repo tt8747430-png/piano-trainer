@@ -16,7 +16,6 @@ import {
   tempoUnitsFor,
   unitNote,
   unitTicks,
-  COMMON_METERS,
   isCompound,
   isMeter,
   meterBeats,
@@ -25,7 +24,6 @@ import {
   meterParts,
   METERS,
   meterSymbol,
-  tempoNote,
   TICKS_PER_BEAT,
   timeSignature,
   timeSignatureText,
@@ -65,7 +63,6 @@ describe('meters (ADR 0114)', () => {
     expect(METERS.slice(0, 2)).toEqual(['1/1', '2/1'])
     expect(METERS.at(-1)).toBe('16/16')
     expect(METERS.every(isMeter)).toBe(true)
-    expect(COMMON_METERS.every(isMeter)).toBe(true)
   })
 
   it('tells a meter from anything else', () => {
@@ -177,15 +174,6 @@ describe('meters (ADR 0114)', () => {
   })
 })
 
-describe('tempoNote', () => {
-  it('is a quarter in simple time and a dotted quarter in compound, the beat a tempo counts', () => {
-    expect(tempoNote('4/4')).toBe('\u{1D15F}')
-    expect(tempoNote('2/2')).toBe('\u{1D15F}')
-    expect(tempoNote('6/8')).toBe('\u{1D15F}\u{1D16D}')
-    expect(tempoNote('12/8')).toBe('\u{1D15F}\u{1D16D}')
-  })
-})
-
 describe('a tempo mark’s unit (ADR 0114)', () => {
   it('offers the meter’s beat first', () => {
     expect(tempoUnitsFor('4/4')).toEqual(['4', '4.', '8', '8.', '16'])
@@ -220,7 +208,6 @@ describe('a tempo mark’s unit (ADR 0114)', () => {
   it('prints a unit as its note, dotted where it is', () => {
     expect(unitNote('2')).toBe('\u{1D15E}')
     expect(unitNote('8.')).toBe('\u{1D160}\u{1D16D}')
-    expect(tempoNote('2/2', '2')).toBe('\u{1D15E}')
   })
 })
 

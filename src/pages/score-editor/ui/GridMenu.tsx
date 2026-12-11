@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { GRID_STEPS, GRID_VALUES } from '@/features/score-editor'
 import type { Tick } from '@/shared/lib/music'
-import { tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +24,7 @@ export function GridMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={t('grid.label', { value: word(grid) })}
-        title={tipWithKeys(t('grid.title'), ['⌥', '[', ']'], mac)}
+        title={tipWithKeys(t('grid.title'), [modifierCaps(mac).alt, '[', ']'], mac)}
         className="h-11 shrink-0 cursor-pointer rounded-control px-2 text-sm font-semibold hover:bg-muted"
       >
         {t('grid.short', { value: word(grid) })}

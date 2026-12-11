@@ -21,10 +21,15 @@ export function useModeTabs({
   mode: ScoreMode
   waiting?: string | undefined
   onPractice(): void
-  onEdit(): void
+  onEdit?: (() => void) | undefined
 }): { readonly label: string; readonly tabs: readonly ModeTab[] } {
   const { t } = useTranslation('common')
-  const tab = (which: ScoreMode, icon: LucideIcon, label: string, act: () => void): ModeTab => {
+  const tab = (
+    which: ScoreMode,
+    icon: LucideIcon,
+    label: string,
+    act: (() => void) | undefined,
+  ): ModeTab => {
     const chosen = mode === which
     const reason = which === 'practice' && !chosen ? waiting : undefined
     return { which, icon, label, chosen, reason, onClick: chosen || reason ? undefined : act }

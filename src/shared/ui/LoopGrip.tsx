@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
-import { barNumber } from '@/shared/lib/music'
+import { cn, swallowClick } from '@/shared/lib'
+import { printedBarNumber } from '@/shared/lib/music'
 
 const STEPS: Readonly<Record<string, number>> = {
   ArrowLeft: -1,
@@ -53,7 +53,9 @@ export function LoopGrip({
       aria-valuemin={pointerOnly ? undefined : min + 1}
       aria-valuemax={pointerOnly ? undefined : max + 1}
       aria-valuenow={pointerOnly ? undefined : bar + 1}
-      aria-valuetext={pointerOnly ? undefined : t('sheet.bar', { n: barNumber(bar, pickup) })}
+      aria-valuetext={
+        pointerOnly ? undefined : t('sheet.bar', { n: printedBarNumber([], bar, pickup) })
+      }
       data-grip={end}
       onKeyDown={(event) => {
         const step = STEPS[event.key]
@@ -81,10 +83,7 @@ export function LoopGrip({
         }
         const stop = (ended: PointerEvent) => {
           if (ended.pointerId !== id) return
-          window.addEventListener('click', (click) => click.stopPropagation(), {
-            capture: true,
-            once: true,
-          })
+          if (ended.type !== 'pointercancel') swallowClick()
           window.removeEventListener('pointermove', follow)
           window.removeEventListener('pointerup', stop)
           window.removeEventListener('pointercancel', stop)

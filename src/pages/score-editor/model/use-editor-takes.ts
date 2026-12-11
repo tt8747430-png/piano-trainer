@@ -10,11 +10,9 @@ import {
 } from '@/entities/settings'
 import {
   feedbackOf,
-  midiFile,
   quantise,
   quantisePedal,
   selectRoomLeft,
-  takeFileName,
   useTakesStoreApi,
   type Take,
   type TakeId,
@@ -37,13 +35,14 @@ import {
   type EditorStore,
   type TakeInto,
 } from '@/features/score-editor'
-import { downloadFile, useSetSearch } from '@/shared/lib'
+import { useSetSearch } from '@/shared/lib'
 import { TICKS_PER_BEAT } from '@/shared/lib/music'
 import type { Duration } from '@/shared/lib/notation'
 import type { GridBar } from '@/shared/lib/schedule'
 import type { EditSearch } from './edit-search'
 import { arrangeDraft } from './arrange-draft'
 import { hasTune, tuneOf } from './tune'
+import { downloadTake } from './use-take-download'
 
 interface WriteChoice {
   readonly into: TakeInto
@@ -195,7 +194,7 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
     recall,
     stop: recorder.stop,
     write,
-    download: (take) => downloadFile(midiFile(take), takeFileName(title, take.made), 'audio/midi'),
+    download: (take) => downloadTake(take, title),
     remove: (id) => deleteTake(takes, id),
   }
 }

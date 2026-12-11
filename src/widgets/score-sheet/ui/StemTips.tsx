@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/features/score-editor'
-import { followPointer, useLatestCallback } from '@/shared/lib'
+import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { StemSide, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import { say } from '@/shared/ui'
@@ -69,9 +69,7 @@ export function StemTips({
     if (event.button !== 0) return
     event.stopPropagation()
     event.preventDefault()
-    const box = event.currentTarget.getBoundingClientRect()
-    const laid = event.currentTarget.offsetWidth
-    const zoom = laid > 0 && box.width > 0 ? box.width / laid : 1
+    const zoom = zoomOf(event.currentTarget)
     const x = event.clientX
     const y = event.clientY
     const at = (moved: globalThis.PointerEvent) => ({
@@ -80,10 +78,9 @@ export function StemTips({
     })
     const layer = staffLayer(from.staff)
     const base = baseOf(from)
-    followPointer(
+    followDrag(
       (moved) => setPen({ from, ...at(moved) }),
       (ended) => {
-        setPen(null)
         const end = at(ended)
         const beamed = tips
           .filter((other) => other.staff === from.staff && other.tip.beam === from.tip.beam)
@@ -149,6 +146,7 @@ export function StemTips({
         }
         beamNow(staffLayer(from.staff), line.start + first.tick, line.start + last.tick)
       },
+      () => setPen(null),
     )
   }
   const beams = new Map<string, Tipped[]>()
@@ -168,19 +166,16 @@ export function StemTips({
       if (event.button !== 0 || !first || !last) return
       event.stopPropagation()
       event.preventDefault()
-      const box = event.currentTarget.getBoundingClientRect()
-      const laid = event.currentTarget.offsetWidth
-      const zoom = laid > 0 && box.width > 0 ? box.width / laid : 1
+      const zoom = zoomOf(event.currentTarget)
       const y = event.clientY
       const heads = headsOf(columns)
       const lowest = Math.max(...heads.map((head) => head.bottom))
       const highest = Math.min(...heads.map((head) => head.top))
       const middle = (first.tip.y + last.tip.y) / 2
       const at = (moved: globalThis.PointerEvent) => middle + (moved.clientY - y) / zoom
-      followPointer(
+      followDrag(
         (moved) => setLifted({ beam: key, y: at(moved) }),
         (ended) => {
-          setLifted(null)
           const end = at(ended)
           if (first.tip.up ? end <= lowest : end >= highest) return
           stemNow(
@@ -190,6 +185,7 @@ export function StemTips({
             line.start + last.tick,
           )
         },
+        () => setLifted(null),
       )
     }
   return (

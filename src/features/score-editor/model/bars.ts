@@ -9,6 +9,8 @@ import {
 import { staffPlace } from '@/shared/lib/notation'
 import type { BarsClip } from './clip'
 import {
+  byTime,
+  everyNote,
   isHandLayer,
   withEveryStaff,
   type Draft,
@@ -17,7 +19,7 @@ import {
   type NoteLayer,
 } from './draft'
 import { versesInOrder } from './sections'
-import { barsOf, sectionMeter } from './timeline'
+import { barsOf, barsSpan, sectionMeter } from './timeline'
 import { slotsOf, spliceAll, withSlots, type Slot } from './structure'
 
 export interface BarRange {
@@ -98,10 +100,10 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   )
 }
 
-export function copyBars(draft: Draft, { from, to }: BarRange): BarsClip {
-  const bars = barsOf(draft).slice(from, to + 1)
-  const start = bars[0]?.start ?? 0
-  const end = start + bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
+export function copyBars(draft: Draft, range: BarRange): BarsClip {
+  const span = barsSpan(draft, range)
+  const start = span?.from ?? 0
+  const end = span?.to ?? start
   const inside = (notes: readonly DraftNote[]) =>
     notes
       .filter((n) => n.startTick >= start && n.startTick < end)
@@ -112,7 +114,9 @@ export function copyBars(draft: Draft, { from, to }: BarRange): BarsClip {
       }))
   return {
     kind: 'bars',
-    bars: bars.map((placed) => placed.bar),
+    bars: barsOf(draft)
+      .slice(range.from, range.to + 1)
+      .map((placed) => placed.bar),
     staves: draft.staves.map((staff) => inside(staff.notes)),
     hands: { rh: inside(draft.hands.rh), lh: inside(draft.hands.lh) },
   }
@@ -123,10 +127,12 @@ export function pasteBars(draft: Draft, after: number, clip: BarsClip): Draft {
   const at = endOf(draft, after)
   const copied = (layer: NoteLayer): readonly DraftNote[] =>
     isHandLayer(layer) ? clip.hands[layer] : (clip.staves[staffPlace(layer)] ?? [])
-  return withEveryStaff(insertSlots(draft, after, clip.bars), (notes, layer) =>
-    [...notes, ...copied(layer).map((n) => ({ ...n, startTick: n.startTick + at }))].sort(
-      (a, b) => a.startTick - b.startTick || a.midi - b.midi,
-    ),
+  return withEveryStaff(insertSlots(draft, after, clip.bars), (notes, layer, ossia) =>
+    ossia
+      ? [...notes]
+      : [...notes, ...copied(layer).map((n) => ({ ...n, startTick: n.startTick + at }))].sort(
+          byTime,
+        ),
   )
 }
 
@@ -263,6 +269,7 @@ function withoutEnd(bar: DraftBar): DraftBar {
     jump: _jump,
     fine: _fine,
     toCoda: _toCoda,
+    barFermata: _barFermata,
     ...rest
   } = bar
   return rest
@@ -450,15 +457,9 @@ export function unrollRepeats(draft: Draft): Draft {
   })
 }
 
-const allNotes = (draft: Draft): readonly DraftNote[] => [
-  ...draft.hands.rh,
-  ...draft.hands.lh,
-  ...draft.staves.flatMap((staff) => staff.notes),
-]
-
 export function emptyTrailingBars(draft: Draft): BarRange | null {
   const placed = barsOf(draft)
-  const notes = allNotes(draft)
+  const notes = everyNote(draft)
   let from = placed.length
   while (from > 1) {
     const last = placed[from - 1]

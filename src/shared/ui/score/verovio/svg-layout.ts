@@ -1,4 +1,4 @@
-import type { MarkPlaces } from '@/shared/lib/notation'
+import { restKey, type MarkPlaces } from '@/shared/lib/notation'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Tick } from '@/shared/lib/music'
 import type { Extent, ScoreLayout } from '../layout'
@@ -131,7 +131,8 @@ export function placeBarMarks(
   }
   for (const rest of svg.querySelectorAll('g.rest[id^="r-"]')) {
     const measure = rest.closest('g.measure')?.id.replace('m-', '')
-    const place = measures[Number(measure)]?.places?.[rest.id]
+    const [, staff = '', tick] = rest.id.split('-')
+    const place = measures[Number(measure)]?.places?.[restKey(staff, Number(tick))]
     const use = rest.querySelector('use')
     const moved = use?.getAttribute('transform')
     if (place && use && moved)
@@ -145,7 +146,7 @@ export function placeBarMarks(
   }
   for (const verse of svg.querySelectorAll('g.verse[id^="v-"]')) {
     const measure = verse.closest('g.measure')?.id.replace('m-', '')
-    const place = measures[Number(measure)]?.places?.[`verse${verse.id.split('-')[3] ?? ''}`]
+    const place = measures[Number(measure)]?.places?.[`verse${verse.id.split('-')[4] ?? ''}`]
     if (place) verse.setAttribute('transform', `translate(0 ${place.y * half})`)
   }
 }

@@ -1,5 +1,5 @@
 import type { ChartBar, ChartChord } from '@/shared/lib/arrangement'
-import { ticksIn } from './beats'
+import { beatsText } from './beats'
 import { HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './parse-chart'
 import {
   beatsPerBar,
@@ -11,19 +11,6 @@ import {
   type Meter,
   type Tick,
 } from '@/shared/lib/music'
-
-const MOST_PLACES = 4
-
-export function beatsText(ticks: Tick): string {
-  const beats = ticks / TICKS_PER_BEAT
-  const places = Array.from({ length: MOST_PLACES + 1 }, (_, n) => n)
-  const digits = places.find((n) => ticksIn(Number(beats.toFixed(n))) === ticks)
-  if (digits !== undefined) return String(Number(beats.toFixed(digits))).replace(/^0\./, '.')
-  const divisor = gcd(ticks, TICKS_PER_BEAT)
-  return `${ticks / divisor}:${TICKS_PER_BEAT / divisor}`
-}
-
-const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
 
 const CHART_PLACES = 10
 

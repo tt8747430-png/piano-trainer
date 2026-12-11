@@ -11,8 +11,6 @@ import {
   partsOf,
   seventhsOf,
   sizesOf,
-  withAdded,
-  withAlterations,
   type ChordParts,
 } from './chord-parts'
 import { note, noteName } from './note'
@@ -146,10 +144,10 @@ describe('partsOf', () => {
 })
 
 describe('CHORD_PARTS', () => {
-  it('makes 187 chords, each once', () => {
+  it('makes 197 chords, each once', () => {
     const suffixes = CHORD_PARTS.map((each) => buildChord(note('C'), each).suffix)
     expect(new Set(suffixes).size).toBe(suffixes.length)
-    expect(suffixes).toHaveLength(187)
+    expect(suffixes).toHaveLength(197)
   })
 
   it('holds only parts that fit', () => {
@@ -174,7 +172,7 @@ describe('what a triad and size offer', () => {
     )
   })
 
-  it('alters a dominant every way, a major 7th by its ♭5 and #11, a 7sus4 by its ♭9, a minor 7th by its ♭9 and a minor 9th by its #11', () => {
+  it('alters a dominant every way, a major 7th by its ♭5 and #11, a 7sus4 by its ♭9, a minor 7th by its #5, ♭9 and ♭13 and a minor 9th by its #11', () => {
     expect(alterationsOf(parts({ size: 9 }))).toEqual(['b5', 'b9', 's9', 's11', 'b13'])
     expect(alterationsOf(parts({ triad: 'aug', size: 7 }))).toEqual(['b5', 'b9', 's9', 's11'])
     expect(alterationsOf(parts({ size: 7, seventh: 'major' }))).toEqual(['b5', 's11'])
@@ -182,7 +180,7 @@ describe('what a triad and size offer', () => {
     expect(alterationsOf(parts({ triad: 'sus4', size: 7 }))).toEqual(['b9'])
     expect(alterationsOf(parts({ triad: 'sus4', size: 13 }))).toEqual(['b9'])
     expect(alterationsOf(parts({ triad: 'sus4' }))).toEqual([])
-    expect(alterationsOf(parts({ triad: 'min', size: 7 }))).toEqual(['b9'])
+    expect(alterationsOf(parts({ triad: 'min', size: 7 }))).toEqual(['s5', 'b9', 'b13'])
     expect(alterationsOf(parts({ triad: 'min', size: 9 }))).toEqual(['s11'])
     expect(alterationsOf(parts({ triad: 'min', size: 11 }))).toEqual([])
     expect(alterationsOf(parts({ triad: 'min', size: 7, seventh: 'major' }))).toEqual([])
@@ -248,33 +246,6 @@ describe('what a chord may add', () => {
   })
 })
 
-describe('withAdded', () => {
-  it('keeps the one chosen last of the tones an octave apart', () => {
-    const second = parts({ added: ['add2', 'add6'] })
-    expect(withAdded(second, ['add2', 'add6', 'add9']).added).toEqual(['add6', 'add9'])
-    expect(withAdded(parts({ added: ['add11'] }), ['add11', 'addS11']).added).toEqual(['addS11'])
-    expect(withAdded(second, ['add6']).added).toEqual(['add6'])
-  })
-
-  it('takes an added 13th in place of a ♭13, and a ♭13 in place of it', () => {
-    const flat = parts({ size: 7, alterations: ['b9', 'b13'] })
-    expect(withAdded(flat, ['add13'])).toEqual(
-      parts({ size: 7, added: ['add13'], alterations: ['b9'] }),
-    )
-    const natural = parts({ size: 7, added: ['add13'] })
-    expect(withAlterations(natural, ['b13'])).toEqual(parts({ size: 7, alterations: ['b13'] }))
-  })
-})
-
-describe('withAlterations', () => {
-  it('keeps a ♭5 or a #11, the one chosen last: they are the same key', () => {
-    const flatFive = parts({ size: 7, alterations: ['b5', 'b9'] })
-    expect(withAlterations(flatFive, ['b5', 'b9', 's11']).alterations).toEqual(['b9', 's11'])
-    expect(withAlterations(flatFive, ['b9']).alterations).toEqual(['b9'])
-    expect(fitParts(parts({ size: 7, alterations: ['b5', 's11'] })).alterations).toEqual(['b5'])
-  })
-})
-
 describe('builtRootSpelling', () => {
   it('names a root sharp under a minor 3rd or a minor 9th, as the table’s chords', () => {
     expect(builtRootSpelling(pitchClass(1), parts({ triad: 'min', size: 13 }))).toEqual(
@@ -299,7 +270,7 @@ describe('builtRootSpelling', () => {
 describe('the builder’s alterations', () => {
   const ADDS = { b9: 13, s9: 15, s11: 18, b13: 20 } as const
 
-  it('are the available tensions of the 7th chord they alter, but for the ♭5, which alters the chord', () => {
+  it('are the available tensions of the 7th chord they alter, but for the ♭5 and #5, which alter the chord', () => {
     for (const triad of ['maj', 'aug', 'sus4'] as const) {
       for (const size of sizesOf(triad)) {
         if (size === 5) continue
@@ -310,7 +281,7 @@ describe('the builder’s alterations', () => {
           if (!base) throw new Error(`the table has no ${triad} ${seventh} 7th`)
           const tensions = availableTensions(base).map((tension) => tension.semitones)
           for (const alteration of alterationsOf(parts)) {
-            if (alteration === 'b5') continue
+            if (alteration === 'b5' || alteration === 's5') continue
             expect(tensions, `${triad} ${seventh} ${alteration}`).toContain(ADDS[alteration])
           }
         }

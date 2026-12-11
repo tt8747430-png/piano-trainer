@@ -6,7 +6,9 @@ const path = join(root, 'design/specs/loop-plan.md')
 const plan = existsSync(path) ? readFileSync(path, 'utf8') : ''
 const now = /## Now\n\n([\s\S]*?)\n\n## /.exec(plan)?.[1] ?? ''
 const field = (name) => new RegExp(`^- ${name}: (.*)$`, 'm').exec(now)?.[1]?.trim() ?? ''
+const input = JSON.parse(readFileSync(0, 'utf8') || '{}')
 if (field('Loop') !== 'running') process.exit(0)
+if (field('Session') && field('Session') !== input.session_id) process.exit(0)
 const queue = /## Queue \(open\)\n\n([\s\S]*?)(\n## |$)/.exec(plan)?.[1] ?? ''
 const next = /^- \[ \] (.*)$/m.exec(queue)?.[1] ?? 'the next open queue item'
 console.log(

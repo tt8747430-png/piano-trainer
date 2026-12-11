@@ -11,7 +11,7 @@ export function HideKey() {
   const hidden = useEditorState((state) => state.mark !== null && isHidden(state.draft, state.mark))
   return (
     <PaletteKey
-      label={hidden ? t('show') : t('hide')}
+      label={t('hide')}
       tool="hide"
       pressed={hidden}
       disabled={!can}

@@ -48,6 +48,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
     return true
   }
   const go = (direction: -1 | 1, by: 'step' | 'bar' = 'step') => {
+    setActive(null)
     if (!write()) markWrong()
     else dispatch({ type: 'move', by, direction })
   }
@@ -59,6 +60,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   const [wizard, setWizard] = useState(false)
   const [active, setActive] = useState<number | null>(null)
   const list = useId()
+  const optionId = (index: number) => `${list}-${index}`
   const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
     if (!wizard && (key === 'ArrowDown' || key === 'ArrowUp') && offered.length > 0) {
       const step = key === 'ArrowDown' ? 1 : -1
@@ -92,6 +94,14 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
       error={wrong ? t('chord.invalid') : undefined}
       onGo={go}
       onKey={onKey}
+      suggested={
+        wizard
+          ? undefined
+          : {
+              list,
+              active: active !== null && offered[active] ? optionId(active) : undefined,
+            }
+      }
       onClose={() => {
         write()
         view.openField(null)
@@ -116,6 +126,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
             return (
               <button
                 key={symbol}
+                id={optionId(index)}
                 type="button"
                 role="option"
                 aria-selected={index === active}

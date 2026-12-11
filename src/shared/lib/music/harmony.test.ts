@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { note } from './note'
-import { chordRole, harmonicFunction, isStrongMove, rootMove, rootMoveText } from './harmony'
+import { chordRole, harmonicFunction, rootMove } from './harmony'
 import { parseNumeral, type Numeral } from './numerals'
 
 const numeral = (text: string): Numeral => {
@@ -88,21 +88,6 @@ describe('rootMove', () => {
   it('names no move where the root keeps its letter', () => {
     expect(rootMove(note('C'), note('C'))).toBeNull()
     expect(rootMove(note('F'), note('F', 1))).toBeNull()
-  })
-
-  it('writes a move as an arrow and its number', () => {
-    expect(rootMoveText({ by: 'fifth', down: true })).toBe('↓5')
-    expect(rootMoveText({ by: 'third', down: false })).toBe('↑3')
-    expect(rootMoveText({ by: 'second', down: false })).toBe('↑2')
-  })
-
-  it('counts a 5th down, a 3rd down and a 2nd up as the strong moves', () => {
-    expect(isStrongMove({ by: 'fifth', down: true })).toBe(true)
-    expect(isStrongMove({ by: 'third', down: true })).toBe(true)
-    expect(isStrongMove({ by: 'second', down: false })).toBe(true)
-    expect(isStrongMove({ by: 'fifth', down: false })).toBe(false)
-    expect(isStrongMove({ by: 'third', down: false })).toBe(false)
-    expect(isStrongMove({ by: 'second', down: true })).toBe(false)
   })
 })
 

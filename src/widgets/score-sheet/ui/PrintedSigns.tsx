@@ -2,7 +2,7 @@ import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer } from '@/features/score-editor'
 import { hasFinePointer } from '@/shared/lib'
-import { barNumber } from '@/shared/lib/music'
+import { printedBarNumber } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { ScoreLayout } from '@/shared/ui/score'
 import { headTargets, signTargets, type EditPrinted, type Printed } from '../model/printed'
@@ -34,7 +34,7 @@ export function PrintedSigns({
   const [touch] = useState(() => !hasFinePointer())
   const name = (printed: Printed) => {
     const index = 'bar' in printed ? printed.bar : 0
-    const bar = numbers[index] ?? barNumber(index, pickup)
+    const bar = numbers[index] ?? printedBarNumber([], index, pickup)
     if (printed.kind === 'clef')
       return t('printed.clefAt', { staff: layerName(staffLayer(printed.staff)), bar })
     if (printed.kind === 'signs')

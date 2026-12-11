@@ -1,15 +1,17 @@
 import { createContext } from 'react'
-import { markId, type Score } from '@/shared/lib/notation'
+import { layerNumber, markId, type Score } from '@/shared/lib/notation'
 
 export const HiddenMarksShown = createContext(false)
 
 export function markHidden(svg: Element, score: Score, shown: boolean): () => void {
   const ids = score.measures.flatMap((measure) =>
     score.staves.flatMap((staff) =>
-      (measure.staves[staff] ?? []).flatMap((voice) =>
+      (measure.staves[staff] ?? []).flatMap((voice, v) =>
         voice.events.flatMap((event) =>
           event.kind === 'notes'
-            ? (event.marks?.hidden ?? []).map((kind) => markId(staff, event.tick, kind))
+            ? (event.marks?.hidden ?? []).map((kind) =>
+                markId(staff, event.tick, layerNumber(voice, v), kind),
+              )
             : [],
         ),
       ),

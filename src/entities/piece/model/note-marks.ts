@@ -3,12 +3,10 @@ import {
   OCTAVE_LINES,
   BRACKET_LINES,
   type Articulation,
-  type Dynamic,
   type Expression,
   type GraceNote,
   type Hairpin,
   type NoteMarks,
-  type OctaveLine,
   type BracketLine,
   type Ornament,
   type TupletRatio,
@@ -147,21 +145,13 @@ const EXPRESSION_WORDS: Readonly<Record<Expression, string>> = {
   'fn-d7': 'fnD7',
   'fn-dd': 'fnDD',
 }
-const OCTAVE_WORDS: readonly OctaveLine[] = OCTAVE_LINES
-const DYNAMIC_WORDS: readonly Dynamic[] = DYNAMICS
 
-const lookup = <K extends string>(words: Readonly<Record<K, string>>) => {
-  const isKind = (kind: string): kind is K => kind in words
-  return new Map(
-    Object.keys(words)
-      .filter(isKind)
-      .map((kind): [string, K] => [words[kind], kind]),
-  )
-}
-const ARTICULATION_BY_WORD = lookup(ARTICULATION_WORDS)
-const ORNAMENT_BY_WORD = lookup(ORNAMENT_WORDS)
-const HAIRPIN_BY_WORD = lookup(HAIRPIN_WORDS)
-const EXPRESSION_BY_WORD = lookup(EXPRESSION_WORDS)
+const keysOf = <K extends string>(words: Readonly<Record<K, string>>): K[] =>
+  Object.keys(words).filter((kind): kind is K => kind in words)
+
+const ARTICULATION_BY_WORD = new Map(
+  keysOf(ARTICULATION_WORDS).map((kind) => [ARTICULATION_WORDS[kind], kind] as const),
+)
 
 const GRACE = 'gr:'
 const GLISS = 'gliss'
@@ -176,8 +166,7 @@ const BRACKET_WORDS: Readonly<Record<BracketLine, string>> = {
   'line-wavy': 'ln~',
   'trill-line': 'tr~',
 }
-const BRACKET_BY_WORD = new Map(BRACKET_LINES.map((line) => [BRACKET_WORDS[line], line] as const))
-const TWO_NOTE_TREMOLO = /^ftrem([1-5])$/
+const TWO_NOTE_TREMOLO = 'ftrem'
 const TEMPO = 'tempo:'
 const TEMPO_WORD = 'tw:'
 const NUMERAL = 'rn:'
@@ -245,7 +234,6 @@ const SWING_WORDS: Readonly<Record<SwingMark, string>> = {
   sixteenthsThreeToOne: 'swing16fixed3',
   straight: 'straight',
 }
-const SWING_BY_WORD = lookup(SWING_WORDS)
 
 const TEMPO_RANGE = { from: 20, to: 400 } as const
 
@@ -282,6 +270,216 @@ const BEAM_WORDS = {
   secondary: 'beamsec',
 } as const
 
+type MarkKey = Exclude<keyof NoteMarks, 'articulations'>
+type MarkValue<K extends MarkKey> = NonNullable<NoteMarks[K]>
+type Once = <K extends MarkKey>(key: K, value: MarkValue<K>) => boolean
+
+interface MarkRow {
+  readonly words: ReadonlyMap<string, (once: Once) => boolean>
+  readonly prefixes: ReadonlyMap<string, (text: string, once: Once) => boolean>
+  readonly write: (marks: NoteMarks) => string | false | undefined
+}
+
+const spelled = <K extends MarkKey>(
+  key: K,
+  words: ReadonlyArray<readonly [string, MarkValue<K>]>,
+): MarkRow => ({
+  words: new Map(words.map(([word, value]) => [word, (once: Once) => once(key, value)])),
+  prefixes: new Map(),
+  write: (marks) => words.find(([, value]) => marks[key] === value)?.[0],
+})
+
+const spelledBy = <K extends MarkKey>(
+  key: K,
+  words: Readonly<Record<MarkValue<K> & string, string>>,
+  values: readonly (MarkValue<K> & string)[],
+): MarkRow =>
+  spelled(
+    key,
+    values.map((value) => [words[value], value] as const),
+  )
+
+const flag = (key: MarkKey, word: string): MarkRow => spelled(key, [[word, true]])
+
+const reading = <K extends MarkKey>(
+  key: K,
+  readers: Readonly<Record<string, (text: string) => MarkValue<K> | null | undefined>>,
+  write: (value: MarkValue<K>) => string | false,
+): MarkRow => ({
+  words: new Map(),
+  prefixes: new Map(
+    Object.entries(readers).map(([prefix, read]) => [
+      prefix,
+      (text: string, once: Once) => {
+        const value = read(text)
+        return value !== null && value !== undefined && once(key, value)
+      },
+    ]),
+  ),
+  write: (marks) => {
+    const value = marks[key]
+    return value ? write(value) : undefined
+  },
+})
+
+const prefixed = <K extends MarkKey>(
+  key: K,
+  prefix: string,
+  read: (text: string) => MarkValue<K> | null | undefined,
+  write: (value: MarkValue<K>) => string | false = (value) => `${prefix}${String(value)}`,
+): MarkRow => reading(key, { [prefix]: read }, write)
+
+const among =
+  <V>(values: readonly V[]) =>
+  (text: string): V | undefined =>
+    values.find((each) => String(each) === text)
+
+const offsetsText = (prefix: string) => (offsets: Readonly<Record<string, number>>) =>
+  Object.keys(offsets).length > 0 &&
+  `${prefix}${Object.entries(offsets)
+    .map(([kind, by]) => `${kind}=${by}`)
+    .join('+')}`
+
+const MARK_ROWS: readonly MarkRow[] = [
+  spelledBy('ornament', ORNAMENT_WORDS, keysOf(ORNAMENT_WORDS)),
+  spelled('arpeggio', [
+    ['arp', true],
+    ['arp^', 'up'],
+    ['arpv', 'down'],
+    ['nonarp', 'nonarp'],
+  ]),
+  spelled('slurStart', [
+    ['(', true],
+    ['(^', 'above'],
+    ['(v', 'below'],
+  ]),
+  flag('slurEnd', ')'),
+  spelled('stem', [
+    ['stem^', 'up'],
+    ['stemv', 'down'],
+  ]),
+  spelledBy('beam', BEAM_WORDS, keysOf(BEAM_WORDS)),
+  prefixed('head', HEAD, among(NOTEHEADS)),
+  prefixed('ink', INK, among(INKS)),
+  prefixed('dynamicQualifier', QUALIFIER, among(DYNAMIC_QUALIFIERS)),
+  prefixed('fermataHold', HOLD, among(FERMATA_HOLDS)),
+  prefixed('trillAccidental', TRILL, among(TRILL_ACCIDENTALS)),
+  flag('trillUpper', 'trupper'),
+  flag('tempoApprox', 'tapprox'),
+  flag('hairpinWords', 'hpwords'),
+  flag('tupletNoNumber', 'tupnonum'),
+  flag('dynamicEditorial', 'dyned'),
+  flag('tupletNoBracket', 'tupnobr'),
+  flag('pocoAPoco', 'hppoco'),
+  flag('tempoTextOnly', 'tword'),
+  prefixed('finalSpeed', FINAL, among(FINAL_SPEEDS)),
+  prefixed('level', LEVEL, among(NOTE_LEVELS)),
+  prefixed('markSize', SIZE, among(MARK_SIZES)),
+  prefixed('fingerTo', FINGER_TO, among(FINGERS)),
+  spelled('quarter', [
+    ['qtr^', 1],
+    ['qtrv', -1],
+  ]),
+  prefixed('microtone', MICROTONE, (text) => (isMicrotone(text) ? text : null)),
+  flag('natural', 'nat'),
+  flag('cue', 'cue'),
+  flag('mute', 'mute'),
+  spelled('slash', [
+    ['slash', 'beat'],
+    ['rslash', 'rhythm'],
+  ]),
+  flag('laissezVibrer', 'lvtie'),
+  flag('forced', 'forced'),
+  flag('noStem', 'nostem'),
+  flag('noHead', 'nohead'),
+  flag('slurDashed', 'slurdash'),
+  flag('tieDashed', 'tiedash'),
+  flag('niente', 'niente'),
+  flag('fingerCautionary', 'fcaut'),
+  flag('noAccid', 'noaccid'),
+  flag('uncautioned', 'unc'),
+  flag('featherAccel', 'facc'),
+  flag('featherRit', 'frit'),
+  flag('tieIn', 'tiein'),
+  spelled('articSide', [
+    ['art^', 'above'],
+    ['artv', 'below'],
+  ]),
+  spelled('tieSide', [
+    ['tie^', 'above'],
+    ['tiev', 'below'],
+  ]),
+  spelled('tupletSide', [
+    ['tup^', 'above'],
+    ['tupv', 'below'],
+  ]),
+  prefixed(
+    'ratio',
+    RATIO,
+    readRatio,
+    (ratio) => `${RATIO}${ratio.num}:${ratio.numbase}:${ratio.unit}`,
+  ),
+  spelled(
+    'octave',
+    OCTAVE_LINES.map((line) => [line, line] as const),
+  ),
+  spelledBy('bracket', BRACKET_WORDS, BRACKET_LINES),
+  flag('glissando', GLISS),
+  spelled(
+    'twoNoteTremolo',
+    TREMOLO_STROKES.map((strokes) => [`${TWO_NOTE_TREMOLO}${strokes}`, strokes] as const),
+  ),
+  spelled(
+    'dynamic',
+    DYNAMICS.map((dynamic) => [dynamic, dynamic] as const),
+  ),
+  spelledBy('hairpin', HAIRPIN_WORDS, keysOf(HAIRPIN_WORDS)),
+  spelledBy('expression', EXPRESSION_WORDS, keysOf(EXPRESSION_WORDS)),
+  reading(
+    'grace',
+    {
+      [GRACE]: readGrace,
+      [APPOGGIATURA]: (text) =>
+        readGrace(text)?.map((grace) => ({ ...grace, appoggiatura: true as const })),
+    },
+    (grace) => (grace[0]?.appoggiatura ? APPOGGIATURA : GRACE) + grace.map(pitchText).join('+'),
+  ),
+  prefixed('tempo', TEMPO, readTempo),
+  prefixed('tempoWord', TEMPO_WORD, among(TEMPO_WORDS)),
+  spelledBy('swing', SWING_WORDS, keysOf(SWING_WORDS)),
+  prefixed('numeral', NUMERAL, readNumeral),
+  prefixed('nashville', NASHVILLE, readNashville),
+  prefixed('text', TEXT, readText, (text) => `${TEXT}${encodeURIComponent(text)}`),
+  flag('textBox', 'boxed'),
+  flag('textBold', 'tbold'),
+  flag('textItalic', 'titalic'),
+  flag('textErase', 'terase'),
+  flag('textBelow', 'tbelow'),
+  flag('textUnderline', 'tunder'),
+  flag('textStrike', 'tstrike'),
+  flag('textSystem', 'systext'),
+  prefixed('figures', FIGURES, readText, (figures) => `${FIGURES}${encodeURIComponent(figures)}`),
+  prefixed(
+    'hidden',
+    HIDE,
+    readHidden,
+    (hidden) => hidden.length > 0 && `${HIDE}${hidden.join('+')}`,
+  ),
+  prefixed('passes', PASS, readPasses, (passes) => `${PASS}${passes.join('+')}`),
+  prefixed('offsets', OFFSET, readOffsets, offsetsText(OFFSET)),
+  prefixed('shifts', SHIFT, readOffsets, offsetsText(SHIFT)),
+]
+
+const WORD_READS = new Map(MARK_ROWS.flatMap((row) => [...row.words]))
+const PREFIX_READS = MARK_ROWS.flatMap((row) => [...row.prefixes])
+
+function readWord(word: string, once: Once): boolean {
+  const spelledRead = WORD_READS.get(word)
+  if (spelledRead) return spelledRead(once)
+  const found = PREFIX_READS.find(([prefix]) => word.startsWith(prefix))
+  return found !== undefined && found[1](word.slice(found[0].length), once)
+}
+
 export function readMarks(text: string): NoteMarks | null {
   const words = text.split(',').map((word) => word.trim())
   if (words.some((word) => word === '')) return null
@@ -289,266 +487,24 @@ export function readMarks(text: string): NoteMarks | null {
   const marks: {
     -readonly [K in keyof NoteMarks]: NoteMarks[K]
   } = {}
-  const once = <K extends keyof NoteMarks>(key: K, value: NoteMarks[K]): boolean => {
+  const once: Once = (key, value) => {
     if (marks[key] !== undefined) return false
     marks[key] = value
     return true
   }
   for (const word of words) {
     const articulation = ARTICULATION_BY_WORD.get(word)
-    const ornament = ORNAMENT_BY_WORD.get(word)
-    const hairpin = HAIRPIN_BY_WORD.get(word)
-    const octave = OCTAVE_WORDS.find((line) => line === word)
-    const bracket = BRACKET_BY_WORD.get(word)
-    const dynamic = DYNAMIC_WORDS.find((level) => level === word)
-    const expression = EXPRESSION_BY_WORD.get(word)
-    let read: boolean
-    if (articulation) {
-      read = !articulations.includes(articulation)
-      articulations.push(articulation)
-    } else if (ornament) read = once('ornament', ornament)
-    else if (hairpin) read = once('hairpin', hairpin)
-    else if (octave) read = once('octave', octave)
-    else if (bracket) read = once('bracket', bracket)
-    else if (dynamic) read = once('dynamic', dynamic)
-    else if (expression) read = once('expression', expression)
-    else if (word === 'arp') read = once('arpeggio', true)
-    else if (word === 'arp^') read = once('arpeggio', 'up')
-    else if (word === 'arpv') read = once('arpeggio', 'down')
-    else if (word === 'nonarp') read = once('arpeggio', 'nonarp')
-    else if (word === GLISS) read = once('glissando', true)
-    else if (TWO_NOTE_TREMOLO.test(word))
-      read = once(
-        'twoNoteTremolo',
-        TREMOLO_STROKES.find((strokes) => strokes === Number(word.slice('ftrem'.length))),
-      )
-    else if (SWING_BY_WORD.has(word)) read = once('swing', SWING_BY_WORD.get(word))
-    else if (word.startsWith(TEMPO)) {
-      const tempo = readTempo(word.slice(TEMPO.length))
-      read = tempo !== null && once('tempo', tempo)
-    } else if (word.startsWith(TEMPO_WORD)) {
-      const said = TEMPO_WORDS.find((each) => each === word.slice(TEMPO_WORD.length))
-      read = said !== undefined && once('tempoWord', said)
-    } else if (word.startsWith(NASHVILLE)) {
-      const nashville = readNashville(word.slice(NASHVILLE.length))
-      read = nashville !== null && once('nashville', nashville)
-    } else if (word.startsWith(NUMERAL)) {
-      const numeral = readNumeral(word.slice(NUMERAL.length))
-      read = numeral !== null && once('numeral', numeral)
-    } else if (word.startsWith(TEXT)) {
-      const text = readText(word.slice(TEXT.length))
-      read = text !== null && once('text', text)
-    } else if (word.startsWith(FIGURES)) {
-      const figures = readText(word.slice(FIGURES.length))
-      read = figures !== null && once('figures', figures)
-    } else if (word === '(') read = once('slurStart', true)
-    else if (word === '(^') read = once('slurStart', 'above')
-    else if (word === '(v') read = once('slurStart', 'below')
-    else if (word === ')') read = once('slurEnd', true)
-    else if (word === 'stem^') read = once('stem', 'up')
-    else if (word === 'art^') read = once('articSide', 'above')
-    else if (word === 'tie^') read = once('tieSide', 'above')
-    else if (word === 'tiev') read = once('tieSide', 'below')
-    else if (word === 'tup^') read = once('tupletSide', 'above')
-    else if (word === 'tupv') read = once('tupletSide', 'below')
-    else if (word.startsWith(RATIO)) {
-      const ratio = readRatio(word.slice(RATIO.length))
-      read = ratio !== null && once('ratio', ratio)
-    } else if (word === 'artv') read = once('articSide', 'below')
-    else if (word === 'stemv') read = once('stem', 'down')
-    else if (word === 'cue') read = once('cue', true)
-    else if (word === 'mute') read = once('mute', true)
-    else if (word === 'slash') read = once('slash', 'beat')
-    else if (word === 'boxed') read = once('textBox', true)
-    else if (word === 'tbold') read = once('textBold', true)
-    else if (word === 'titalic') read = once('textItalic', true)
-    else if (word === 'terase') read = once('textErase', true)
-    else if (word === 'tbelow') read = once('textBelow', true)
-    else if (word === 'tunder') read = once('textUnderline', true)
-    else if (word === 'tstrike') read = once('textStrike', true)
-    else if (word === 'systext') read = once('textSystem', true)
-    else if (word === 'rslash') read = once('slash', 'rhythm')
-    else if (word === 'lvtie') read = once('laissezVibrer', true)
-    else if (word === 'forced') read = once('forced', true)
-    else if (word === 'nostem') read = once('noStem', true)
-    else if (word === 'nohead') read = once('noHead', true)
-    else if (word === 'slurdash') read = once('slurDashed', true)
-    else if (word === 'tiedash') read = once('tieDashed', true)
-    else if (word === 'niente') read = once('niente', true)
-    else if (word === 'fcaut') read = once('fingerCautionary', true)
-    else if (word === 'trupper') read = once('trillUpper', true)
-    else if (word === 'tapprox') read = once('tempoApprox', true)
-    else if (word === 'hpwords') read = once('hairpinWords', true)
-    else if (word === 'tupnonum') read = once('tupletNoNumber', true)
-    else if (word === 'dyned') read = once('dynamicEditorial', true)
-    else if (word === 'tupnobr') read = once('tupletNoBracket', true)
-    else if (word === 'hppoco') read = once('pocoAPoco', true)
-    else if (word === 'tword') read = once('tempoTextOnly', true)
-    else if (word === 'noaccid') read = once('noAccid', true)
-    else if (word === 'unc') read = once('uncautioned', true)
-    else if (word === 'facc') read = once('featherAccel', true)
-    else if (word === 'frit') read = once('featherRit', true)
-    else if (word === 'tiein') read = once('tieIn', true)
-    else if (word === 'nat') read = once('natural', true)
-    else if (word === 'qtr^') read = once('quarter', 1)
-    else if (word === 'qtrv') read = once('quarter', -1)
-    else if (word.startsWith(MICROTONE)) {
-      const microtone = word.slice(MICROTONE.length)
-      read = isMicrotone(microtone) && once('microtone', microtone)
-    } else if (word === 'beam') read = once('beam', 'join')
-    else if (word === 'nobeam') read = once('beam', 'break')
-    else if (word === 'beamstart') read = once('beam', 'start')
-    else if (word === 'beamsec') read = once('beam', 'secondary')
-    else if (word.startsWith(SHIFT)) {
-      const shifts = readOffsets(word.slice(SHIFT.length))
-      read = shifts !== null && once('shifts', shifts)
-    } else if (word.startsWith(OFFSET)) {
-      const offsets = readOffsets(word.slice(OFFSET.length))
-      read = offsets !== null && once('offsets', offsets)
-    } else if (word.startsWith(PASS)) {
-      const passes = readPasses(word.slice(PASS.length))
-      read = passes !== null && once('passes', passes)
-    } else if (word.startsWith(HIDE)) {
-      const hidden = readHidden(word.slice(HIDE.length))
-      read = hidden !== null && once('hidden', hidden)
-    } else if (word.startsWith(FINGER_TO)) {
-      const finger = FINGERS.find((each) => String(each) === word.slice(FINGER_TO.length))
-      read = finger !== undefined && once('fingerTo', finger)
-    } else if (word.startsWith(FINAL)) {
-      const speed = FINAL_SPEEDS.find((each) => String(each) === word.slice(FINAL.length))
-      read = speed !== undefined && once('finalSpeed', speed)
-    } else if (word.startsWith(LEVEL)) {
-      const level = NOTE_LEVELS.find((each) => String(each) === word.slice(LEVEL.length))
-      read = level !== undefined && once('level', level)
-    } else if (word.startsWith(SIZE)) {
-      const size = MARK_SIZES.find((each) => String(each) === word.slice(SIZE.length))
-      read = size !== undefined && once('markSize', size)
-    } else if (word.startsWith(TRILL)) {
-      const accidental = TRILL_ACCIDENTALS.find((each) => each === word.slice(TRILL.length))
-      read = accidental !== undefined && once('trillAccidental', accidental)
-    } else if (word.startsWith(HOLD)) {
-      const hold = FERMATA_HOLDS.find((each) => String(each) === word.slice(HOLD.length))
-      read = hold !== undefined && once('fermataHold', hold)
-    } else if (word.startsWith(QUALIFIER)) {
-      const qualifier = DYNAMIC_QUALIFIERS.find((each) => each === word.slice(QUALIFIER.length))
-      read = qualifier !== undefined && once('dynamicQualifier', qualifier)
-    } else if (word.startsWith(INK)) {
-      const ink = INKS.find((each) => each === word.slice(INK.length))
-      read = ink !== undefined && once('ink', ink)
-    } else if (word.startsWith(HEAD)) {
-      const head = NOTEHEADS.find((each) => each === word.slice(HEAD.length))
-      read = head !== undefined && once('head', head)
-    } else if (word.startsWith(GRACE)) {
-      const grace = readGrace(word.slice(GRACE.length))
-      read = grace !== null && once('grace', grace)
-    } else if (word.startsWith(APPOGGIATURA)) {
-      const grace = readGrace(word.slice(APPOGGIATURA.length))
-      read =
-        grace !== null &&
-        once(
-          'grace',
-          grace.map((g) => ({ ...g, appoggiatura: true as const })),
-        )
-    } else read = false
-    if (!read) return null
+    if (articulation && articulations.includes(articulation)) return null
+    if (articulation) articulations.push(articulation)
+    else if (!readWord(word, once)) return null
   }
   return articulations.length > 0 ? { articulations, ...marks } : marks
 }
 
 export function writeMarks(marks: NoteMarks): string {
-  const graceText = (grace: readonly GraceNote[]) =>
-    (grace[0]?.appoggiatura ? APPOGGIATURA : GRACE) + grace.map(pitchText).join('+')
   return [
     ...(marks.articulations ?? []).map((articulation) => ARTICULATION_WORDS[articulation]),
-    marks.ornament && ORNAMENT_WORDS[marks.ornament],
-    marks.arpeggio &&
-      (marks.arpeggio === 'up'
-        ? 'arp^'
-        : marks.arpeggio === 'down'
-          ? 'arpv'
-          : marks.arpeggio === 'nonarp'
-            ? 'nonarp'
-            : 'arp'),
-    marks.slurStart &&
-      (marks.slurStart === 'above' ? '(^' : marks.slurStart === 'below' ? '(v' : '('),
-    marks.slurEnd && ')',
-    marks.stem && (marks.stem === 'up' ? 'stem^' : 'stemv'),
-    marks.beam && BEAM_WORDS[marks.beam],
-    marks.head && `${HEAD}${marks.head}`,
-    marks.ink && `${INK}${marks.ink}`,
-    marks.dynamicQualifier && `${QUALIFIER}${marks.dynamicQualifier}`,
-    marks.fermataHold && `${HOLD}${marks.fermataHold}`,
-    marks.trillAccidental && `${TRILL}${marks.trillAccidental}`,
-    marks.trillUpper && 'trupper',
-    marks.tempoApprox && 'tapprox',
-    marks.hairpinWords && 'hpwords',
-    marks.tupletNoNumber && 'tupnonum',
-    marks.dynamicEditorial && 'dyned',
-    marks.tupletNoBracket && 'tupnobr',
-    marks.pocoAPoco && 'hppoco',
-    marks.tempoTextOnly && 'tword',
-    marks.finalSpeed && `${FINAL}${marks.finalSpeed}`,
-    marks.level && `${LEVEL}${marks.level}`,
-    marks.markSize && `${SIZE}${marks.markSize}`,
-    marks.fingerTo && `${FINGER_TO}${marks.fingerTo}`,
-    marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
-    marks.microtone && `${MICROTONE}${marks.microtone}`,
-    marks.natural && 'nat',
-    marks.cue && 'cue',
-    marks.mute && 'mute',
-    marks.slash && (marks.slash === 'beat' ? 'slash' : 'rslash'),
-    marks.laissezVibrer && 'lvtie',
-    marks.forced && 'forced',
-    marks.noStem && 'nostem',
-    marks.noHead && 'nohead',
-    marks.slurDashed && 'slurdash',
-    marks.tieDashed && 'tiedash',
-    marks.niente && 'niente',
-    marks.fingerCautionary && 'fcaut',
-    marks.noAccid && 'noaccid',
-    marks.uncautioned && 'unc',
-    marks.featherAccel && 'facc',
-    marks.featherRit && 'frit',
-    marks.tieIn && 'tiein',
-    marks.articSide && (marks.articSide === 'above' ? 'art^' : 'artv'),
-    marks.tieSide && (marks.tieSide === 'above' ? 'tie^' : 'tiev'),
-    marks.tupletSide && (marks.tupletSide === 'above' ? 'tup^' : 'tupv'),
-    marks.ratio && `${RATIO}${marks.ratio.num}:${marks.ratio.numbase}:${marks.ratio.unit}`,
-    marks.octave,
-    marks.bracket && BRACKET_WORDS[marks.bracket],
-    marks.glissando && GLISS,
-    marks.twoNoteTremolo && `ftrem${marks.twoNoteTremolo}`,
-    marks.dynamic,
-    marks.hairpin && HAIRPIN_WORDS[marks.hairpin],
-    marks.expression && EXPRESSION_WORDS[marks.expression],
-    marks.grace && graceText(marks.grace),
-    marks.tempo !== undefined && `${TEMPO}${marks.tempo}`,
-    marks.tempoWord && `${TEMPO_WORD}${marks.tempoWord}`,
-    marks.swing && SWING_WORDS[marks.swing],
-    marks.numeral && `${NUMERAL}${marks.numeral}`,
-    marks.nashville && `${NASHVILLE}${marks.nashville}`,
-    marks.text && `${TEXT}${encodeURIComponent(marks.text)}`,
-    marks.textBox && 'boxed',
-    marks.textBold && 'tbold',
-    marks.textItalic && 'titalic',
-    marks.textErase && 'terase',
-    marks.textBelow && 'tbelow',
-    marks.textUnderline && 'tunder',
-    marks.textStrike && 'tstrike',
-    marks.textSystem && 'systext',
-    marks.figures && `${FIGURES}${encodeURIComponent(marks.figures)}`,
-    marks.hidden && marks.hidden.length > 0 && `${HIDE}${marks.hidden.join('+')}`,
-    marks.passes && `${PASS}${marks.passes.join('+')}`,
-    marks.offsets &&
-      Object.keys(marks.offsets).length > 0 &&
-      `${OFFSET}${Object.entries(marks.offsets)
-        .map(([kind, by]) => `${kind}=${by}`)
-        .join('+')}`,
-    marks.shifts &&
-      Object.keys(marks.shifts).length > 0 &&
-      `${SHIFT}${Object.entries(marks.shifts)
-        .map(([kind, by]) => `${kind}=${by}`)
-        .join('+')}`,
+    ...MARK_ROWS.map((row) => row.write(marks)),
   ]
     .filter((word): word is string => typeof word === 'string')
     .join(',')

@@ -15,12 +15,12 @@ import { AddOnDragShown } from '../model/add-on-drag'
 import { TouchLoupe, type LoupeAt } from './TouchLoupe'
 import { STAFF_SPACE } from '@/entities/piece'
 import { isHandLayer, staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
-import { doneTick, followPointer, hasFinePointer, stepTick } from '@/shared/lib'
+import { doneTick, followDrag, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
-  barNumber,
+  printedBarNumber,
   keySignature,
-  printedBar,
+  shownBarNumber,
   printedChord,
   TICKS_PER_BEAT,
   type Barline,
@@ -99,11 +99,6 @@ const LINE_END = 16
 type PrintedBarline = 'repeatStart' | 'repeatEnd' | Exclude<Barline, 'repeat'>
 const SHADOW_WIDTH = 1.3
 const AXIS_SLIP = 6
-
-function zoomOf(element: HTMLElement, box: DOMRect): number {
-  const laid = element.offsetWidth
-  return laid > 0 && box.width > 0 ? box.width / laid : 1
-}
 
 const PLACEABLE: ReadonlySet<string> = new Set([
   'rehearsal',
@@ -233,7 +228,7 @@ export function LineOverlay({
       (each) => tick >= each.start && tick < each.start + each.bar.ticks,
     )
     const index = placed?.index ?? line.bars[0]?.index ?? 0
-    return line.numbers[index] ?? barNumber(index, line.pickup)
+    return line.numbers[index] ?? printedBarNumber([], index, line.pickup)
   }
   const chordItems = printed.map((chord, at) => {
     const reach = Math.max(CHORD_REACH * chord.size, least)
@@ -796,7 +791,7 @@ export function LineOverlay({
             event.stopPropagation()
             const x = event.clientX
             const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
-            followPointer(
+            followDrag(
               () => undefined,
               (ended) => {
                 const dx = (ended.clientX - x) / zoom
@@ -852,7 +847,7 @@ export function LineOverlay({
         const bar = line.bars[sign.measure]?.index ?? 0
         const name = t('printed.markAt', {
           mark: t(`printed.barMark.${sign.kind}`),
-          bar: line.numbers[bar] ?? barNumber(bar, line.pickup),
+          bar: line.numbers[bar] ?? printedBarNumber([], bar, line.pickup),
         })
         return (
           <Fragment key={`${sign.measure} ${sign.kind}`}>
@@ -908,7 +903,7 @@ export function LineOverlay({
         return ends.map((end) => {
           const name = t('printed.markAt', {
             mark: t(`barline.${end.kind}`),
-            bar: line.numbers[placed.index] ?? barNumber(placed.index, line.pickup),
+            bar: line.numbers[placed.index] ?? printedBarNumber([], placed.index, line.pickup),
           })
           return (
             <Fragment key={`${placed.index} ${end.kind}`}>
@@ -957,7 +952,7 @@ export function LineOverlay({
               const zoom = zoomOf(event.currentTarget, box)
               const y = event.clientY
               const middle = (group.top + group.bottom) / 2
-              followPointer(
+              followDrag(
                 () => undefined,
                 (ended) => {
                   const end = middle + (ended.clientY - y) / zoom
@@ -1099,7 +1094,10 @@ export function LineOverlay({
             key={index}
             type="button"
             tabIndex={-1}
-            aria-label={barName(printedBar(placed?.index ?? 0, line.pickup), chords.join(' '))}
+            aria-label={barName(
+              shownBarNumber([], placed?.index ?? 0, line.pickup),
+              chords.join(' '),
+            )}
             ref={(element) => {
               noteDropTarget((x, y, target) => {
                 const box = target.getBoundingClientRect()

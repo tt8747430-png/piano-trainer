@@ -25,16 +25,54 @@ export function Sep() {
   return <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
 }
 
+export function UndoKeys({ phone = false, className }: { phone?: boolean; className: string }) {
+  const { t } = useTranslation('editor')
+  const { actions, takes } = useScoreEditorContext()
+  const recording = takes.stage !== 'idle'
+  const canUndo = useEditorState((state) => state.past.length > 0)
+  const canRedo = useEditorState((state) => state.future.length > 0)
+  const mac = useShortcutsPlatform()
+  const { mod, shift } = modifierCaps(mac)
+  const keys = [
+    {
+      edit: 'undo',
+      icon: <Undo2 aria-hidden />,
+      combo: [mod, 'Z'],
+      off: !canUndo,
+      none: 'reason.nothingToUndo',
+    },
+    {
+      edit: 'redo',
+      icon: <Redo2 aria-hidden />,
+      combo: [shift, mod, 'Z'],
+      off: !canRedo,
+      none: 'reason.nothingToRedo',
+    },
+  ] as const
+  return keys.map(({ edit, icon, combo, off, none }) => (
+    <ToolKey
+      key={edit}
+      label={t(edit)}
+      tip={phone ? t(edit) : tipWithKeys(t(edit), combo, mac)}
+      tipSide="bottom"
+      disabled={off || recording}
+      reason={t(recording ? 'reason.whileRecording' : none)}
+      onClick={() => actions.dispatch({ type: edit })}
+      className={className}
+    >
+      {icon}
+    </ToolKey>
+  ))
+}
+
 export function EditActs({ phone = false }: { phone?: boolean }) {
   const { t } = useTranslation('editor')
   const { actions, takes, view } = useScoreEditorContext()
   const recording = takes.stage !== 'idle'
-  const canUndo = useEditorState((state) => state.past.length > 0)
-  const canRedo = useEditorState((state) => state.future.length > 0)
   const copies = useEditorState(useShallow(copyTarget)) !== null
   const noPaste = useEditorState(whyNoPaste)
   const mac = useShortcutsPlatform()
-  const { mod, shift } = modifierCaps(mac)
+  const { mod } = modifierCaps(mac)
   const clip = (edit: 'copy' | 'cut' | 'paste') => actions.dispatch({ type: 'clip', edit })
   const act = (
     label: string,
@@ -63,20 +101,11 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
       ]),
     ],
     [
-      act(t('undo'), <Undo2 aria-hidden />, () => actions.dispatch({ type: 'undo' }), [mod, 'Z'], {
-        when: !canUndo || recording,
-        reason: t(recording ? 'reason.whileRecording' : 'reason.nothingToUndo'),
-      }),
-      act(
-        t('redo'),
-        <Redo2 aria-hidden />,
-        () => actions.dispatch({ type: 'redo' }),
-        [shift, mod, 'Z'],
-        {
-          when: !canRedo || recording,
-          reason: t(recording ? 'reason.whileRecording' : 'reason.nothingToRedo'),
-        },
-      ),
+      <UndoKeys
+        key="undo"
+        phone={phone}
+        className={cn(ACT, phone ? 'text-muted-foreground' : 'text-foreground')}
+      />,
     ],
     [
       act(t('copy'), <Copy aria-hidden />, () => clip('copy'), [mod, 'C'], {

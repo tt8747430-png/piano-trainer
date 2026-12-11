@@ -5,7 +5,7 @@ import { beatCells } from '@/features/practice'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
-import { barNumber, opensOnPickup, printedBar, type Tick } from '@/shared/lib/music'
+import { printedBarNumber, opensOnPickup, shownBarNumber, type Tick } from '@/shared/lib/music'
 import {
   chartBar,
   chartSections,
@@ -147,10 +147,10 @@ export function ChordChart({
               {bars ? (
                 <span className="text-sm text-muted-foreground tabular-nums">
                   {bars.first === bars.last
-                    ? t('barOne', { n: barNumber(bars.first, pickup) })
+                    ? t('barOne', { n: printedBarNumber([], bars.first, pickup) })
                     : t('barsFromTo', {
-                        first: barNumber(bars.first, pickup),
-                        last: barNumber(bars.last, pickup),
+                        first: printedBarNumber([], bars.first, pickup),
+                        last: printedBarNumber([], bars.last, pickup),
                       })}
                 </span>
               ) : null}
@@ -187,7 +187,7 @@ export function ChordChart({
                     tap === 'print' ? (
                       <PrintedBar
                         key={written}
-                        number={printedBar(written, pickup)}
+                        number={shownBarNumber([], written, pickup)}
                         symbols={symbols}
                         cells={cells}
                         notes={notes}
@@ -198,7 +198,7 @@ export function ChordChart({
                         key={written}
                         tap={tap}
                         bar={written}
-                        number={printedBar(written, pickup)}
+                        number={shownBarNumber([], written, pickup)}
                         symbols={symbols}
                         cells={cells}
                         notes={notes}
@@ -222,7 +222,7 @@ export function ChordChart({
                   aria-hidden
                   className="w-5 shrink-0 pt-[5px] text-right text-xs text-muted-foreground tabular-nums sm:w-6.5"
                 >
-                  {first ? printedBar(first.written, pickup) : null}
+                  {first ? shownBarNumber([], first.written, pickup) : null}
                 </span>
                 {cellsRow}
               </div>

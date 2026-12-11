@@ -46,11 +46,11 @@ describe('parseNumerals', () => {
     expect(numeralsLine(parseNumerals('bVII ii7 V7b9') ?? [])).toBe('♭VII – ii7 – V7♭9')
   })
 
-  it('reads a ♭9 written on a dominant 7th, and only there', () => {
+  it('reads a ♭9 written on a dominant or a diminished 7th, never on a minor numeral’s 7th', () => {
     expect((parseNumerals('V7♭9 I') ?? []).map(numeralText)).toEqual(['V7♭9', 'I'])
     expect(numeralsParam(parseNumerals('V7b9 i') ?? [])).toBe('V7b9-i')
     expect(parseNumerals('ii7♭9')).toBeNull()
-    expect(parseNumerals('vii°7♭9')).toBeNull()
+    expect((parseNumerals('vii°7♭9') ?? []).map(numeralText)).toEqual(['VII°7♭9'])
     expect(parseNumerals('IMaj7♭9')).toBeNull()
   })
 

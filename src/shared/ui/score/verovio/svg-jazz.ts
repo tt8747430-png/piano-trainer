@@ -1,5 +1,5 @@
 import { JAZZ_MARKS, type JazzMark } from '@/shared/lib/music'
-import type { Score } from '@/shared/lib/notation'
+import { layerNumber, markId, noteId, type Score } from '@/shared/lib/notation'
 import { numbers } from './svg-glyphs'
 
 const SVG = 'http://www.w3.org/2000/svg'
@@ -33,19 +33,22 @@ export function drawJazzMarks(svg: SVGSVGElement, score: Score) {
   }
   for (const measure of score.measures)
     for (const staff of score.staves)
-      for (const voice of measure.staves[staff] ?? [])
+      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
         for (const event of voice.events) {
           if (event.kind !== 'notes') continue
+          const layer = layerNumber(voice, v)
           for (const mark of JAZZ_MARKS) {
             if (!event.marks?.articulations?.includes(mark)) continue
             const heads = event.notes.flatMap((_, i) => {
-              const head = svg.querySelector(`#n-${staff}-${event.tick}-${i} .notehead use`)
+              const head = svg.querySelector(
+                `#${noteId(staff, event.tick, layer, i)} .notehead use`,
+              )
               const [x, y] = numbers(head?.getAttribute('transform') ?? null)
               return head && x !== undefined && y !== undefined ? [{ head, x, y }] : []
             })
             const first = heads[0]?.head.closest('g.note')
             if (!first) continue
-            const group = made('g', { id: `k-${staff}-${event.tick}-${mark}`, class: 'jazz' })
+            const group = made('g', { id: markId(staff, event.tick, layer, mark), class: 'jazz' })
             for (const { x, y } of heads)
               group.append(
                 made('path', {

@@ -12,7 +12,7 @@ import {
   useMediaQuery,
   useOnline,
 } from '@/shared/lib'
-import { printedKeyName, type Midi } from '@/shared/lib/music'
+import { sharpKeyName, type Midi } from '@/shared/lib/music'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
 import {
@@ -130,15 +130,15 @@ export function PianoSheet<R extends string>({
           <div className="flex items-center justify-between gap-3">
             <span className="text-base text-foreground">{t('pianoSheet.range')}</span>
             <span className="text-sm text-muted-foreground tabular-nums">
-              {printedKeyName(range.low, shift)} – {printedKeyName(range.high, shift)}
+              {sharpKeyName(range.low, shift)} – {sharpKeyName(range.high, shift)}
             </span>
           </div>
           <KeyStrip
             low={range.low}
             high={range.high}
             label={t('pianoSheet.rangeShown', {
-              from: printedKeyName(range.low, shift),
-              to: printedKeyName(range.high, shift),
+              from: sharpKeyName(range.low, shift),
+              to: sharpKeyName(range.high, shift),
             })}
             {...(range.move ? { move: range.move } : {})}
           />

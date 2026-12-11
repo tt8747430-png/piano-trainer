@@ -63,6 +63,6 @@ export function takenAway(state: EditorState, layer: NoteLayer, where: Tick | Ti
 export function shownValue(state: EditorState): ChosenValue | null {
   const [first] = chosenNotes(state)
   if (!first || state.layer === 'chords') return state.value
-  const within = ratioAt(state.draft, state.layer, first.startTick)
+  const within = ratioAt(state.draft, state.layer, first)
   return valueOf(first.durationTicks, state.draft.meter, within)
 }

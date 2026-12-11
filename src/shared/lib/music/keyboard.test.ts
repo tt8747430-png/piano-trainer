@@ -4,9 +4,8 @@ import {
   keyboardRange,
   MIDDLE_C,
   MIDDLE_OCTAVES,
-  octaveOf,
   PIANO,
-  printedKeyName,
+  sharpKeyName,
   rangeOf,
 } from './keyboard'
 import { midi } from './pitch'
@@ -72,10 +71,9 @@ describe('rangeOf', () => {
   })
 })
 
-describe('octaveOf and printedKeyName', () => {
-  it('names a key’s octave and prints its name, sharp on a black key', () => {
-    expect([midi(21), midi(59), midi(60), midi(108)].map(octaveOf)).toEqual([0, 3, 4, 8])
-    expect(printedKeyName(midi(61))).toBe('C#4')
-    expect(printedKeyName(midi(48))).toBe('C3')
+describe('sharpKeyName', () => {
+  it('prints a key’s name with its octave, sharp on a black key', () => {
+    expect(sharpKeyName(midi(61))).toBe('C#4')
+    expect(sharpKeyName(midi(48))).toBe('C3')
   })
 })

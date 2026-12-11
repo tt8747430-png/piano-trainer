@@ -23,12 +23,3 @@ export function circleKey(pc: PitchClass, minor: boolean): Key {
 
 export const sameKey = (a: Key, b: Key): boolean =>
   a.minor === b.minor && sameNote(a.tonic, b.tonic)
-
-export function randomKey(random: () => number, current: Key): Key {
-  const keys = CIRCLE_OF_FIFTHS.flatMap((place) => [place.major, place.minor]).filter(
-    (key) => !sameKey(key, current),
-  )
-  const picked = keys[Math.min(keys.length - 1, Math.floor(random() * keys.length))]
-  if (!picked) throw new RangeError('The circle has no other key')
-  return picked
-}

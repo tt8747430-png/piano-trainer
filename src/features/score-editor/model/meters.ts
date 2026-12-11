@@ -8,7 +8,9 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 import { setBarTicks, setPickup, setPickupTicks } from './bars'
-import type { Draft, DraftNote } from './draft'
+import { tempoUpTo } from '@/entities/piece'
+import { withEveryStaff, type Draft } from './draft'
+import { keptTempo, withTempo } from './settings'
 import { barsOf, sectionMeter } from './timeline'
 
 export const sameKind = (a: Meter, b: Meter): boolean => isCompound(a) === isCompound(b)
@@ -38,29 +40,33 @@ function rescaled(draft: Draft, meter: Meter): Draft | null {
     if (scaled % grid !== 0) whole = false
     return scaled
   }
-  const notes = (each: readonly DraftNote[]) =>
-    each.map((n) => ({
-      ...n,
-      startTick: scale(n.startTick),
-      durationTicks: scale(n.durationTicks),
-    }))
-  const next: Draft = {
-    ...draft,
-    tempo: draft.tempo * factor,
-    tempoUnit: draft.tempoUnit ?? beatUnit(draft.meter),
-    sections: draft.sections.map((section) => ({
-      ...section,
-      lines: section.lines.map((line) =>
-        line.map((bar) => ({
-          ...bar,
-          ticks: scale(bar.ticks),
-          chords: bar.chords.map((chord) => ({ ...chord, at: scale(chord.at) })),
-        })),
-      ),
-    })),
-    staves: draft.staves.map((staff) => ({ ...staff, notes: notes(staff.notes) })),
-    hands: { rh: notes(draft.hands.rh), lh: notes(draft.hands.lh) },
-  }
+  const tempo = keptTempo(draft.tempo * factor)
+  const tempoTo =
+    draft.tempoTo === undefined ? undefined : tempoUpTo(tempo, keptTempo(draft.tempoTo * factor))
+  const timed = withTempo(draft, tempo, tempoTo)
+  const next = withEveryStaff(
+    {
+      ...timed,
+      tempoUnit: draft.tempoUnit ?? beatUnit(draft.meter),
+      sections: draft.sections.map((section) => ({
+        ...section,
+        lines: section.lines.map((line) =>
+          line.map((bar) => ({
+            ...bar,
+            ticks: scale(bar.ticks),
+            chords: bar.chords.map((chord) => ({ ...chord, at: scale(chord.at) })),
+          })),
+        ),
+      })),
+      pedal: draft.pedal.map((event) => ({ ...event, tick: Math.round(event.tick * factor) })),
+    },
+    (notes) =>
+      notes.map((n) => ({
+        ...n,
+        startTick: scale(n.startTick),
+        durationTicks: scale(n.durationTicks),
+      })),
+  )
   return whole ? next : null
 }
 

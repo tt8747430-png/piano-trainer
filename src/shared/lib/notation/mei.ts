@@ -17,7 +17,7 @@ import {
   type Barline,
   type Clef,
   type CurveSide,
-  type Jump,
+  JUMP_TEXT,
   type NoteLyrics,
   type NoteMarks,
   type BracketLine,
@@ -49,13 +49,25 @@ import {
   type Measure,
   type Score,
   type ScoreEvent,
-  type ScoreVoice,
   type SingleStaff,
   type StaffId,
 } from './types'
 import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
 import { barStartOf, beamedStems, beamPlan, type NotationStyle } from './beams'
 import { isUsualTuplet, ticksOf } from './values'
+import { escapeXml } from './escape'
+import {
+  barMarkId,
+  chordId,
+  graceId,
+  layerNumber,
+  markId,
+  noteId,
+  pedalId,
+  restId,
+  verseId,
+  type BarMarkKind,
+} from './ids'
 
 const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
   cross: 'head.shape="x"',
@@ -68,32 +80,9 @@ const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
 
 const STEM_LENGTH = 7
 
-const layerOpen = (voice: ScoreVoice, index: number): string => {
-  const n = voice.voice ?? index + 1
-  return `<layer n="${n}"${n > 1 ? ` type="voice-${n}"` : ''}>`
-}
+const layerOpen = (n: number): string => `<layer n="${n}"${n > 1 ? ` type="voice-${n}"` : ''}>`
 
 const PEDAL_LEVEL_SIGNS: Readonly<Record<PedalLevel, string>> = { 0.25: '¼', 0.5: '½', 0.75: '¾' }
-
-export const pedalId = (tick: number): string => `ped-${tick}`
-export const BAR_MARK_KINDS = [
-  'rehearsal',
-  'segno',
-  'coda',
-  'times',
-  'fine',
-  'barFermata',
-  'toCoda',
-  'jump',
-  'ending',
-  'barRepeat',
-  'multiRest',
-] as const
-export type BarMarkKind = (typeof BAR_MARK_KINDS)[number]
-export const barMarkId = (measure: number, kind: BarMarkKind): string => `bm-${measure}-${kind}`
-export const markId = (staff: StaffId, tick: number, kind: string): string =>
-  `k-${staff}-${tick}-${kind}`
-const tickOfId = (id: string): number => Number(id.split('-')[2])
 
 interface MeiOptions {
   readonly title?: string
@@ -119,7 +108,7 @@ export interface HeadCredits {
 const composersOf = (credits: HeadCredits | undefined): string =>
   credits
     ? [...credits.words, ...credits.music, ...(credits.arranger ? [credits.arranger] : [])]
-        .map((line) => `<composer>${escape(line)}</composer>`)
+        .map((line) => `<composer>${escapeXml(line)}</composer>`)
         .join('')
     : ''
 
@@ -266,7 +255,7 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<mei xmlns="http://www.music-encoding.org/ns/mei" meiversion="5.0">',
-    `<meiHead><fileDesc><titleStmt><title>${escape(title)}</title>${composersOf(options.credits)}</titleStmt><pubStmt/></fileDesc></meiHead>`,
+    `<meiHead><fileDesc><titleStmt><title>${escapeXml(title)}</title>${composersOf(options.credits)}</titleStmt><pubStmt/></fileDesc></meiHead>`,
     '<music><body><mdiv><score>',
     scoreDef,
     `<section><sb/>${body.map((part) => (typeof part === 'string' ? part : part())).join('')}</section>`,
@@ -343,33 +332,22 @@ const FERMATA_SHAPE: Readonly<Record<Fermata, string>> = {
   'fermata-long': ' shape="square"',
 }
 const RIGHT: Readonly<Record<Barline, string>> = { double: 'dbl', final: 'end', repeat: 'rptend' }
-const JUMP_TEXT: Readonly<Record<Jump, string>> = {
-  dc: 'D.C.',
-  'dc-fine': 'D.C. al Fine',
-  'dc-coda': 'D.C. al Coda',
-  ds: 'D.S.',
-  'ds-fine': 'D.S. al Fine',
-  'ds-coda': 'D.S. al Coda',
-}
 
 const harmText = (
   { symbol, look }: { readonly symbol: string; readonly look?: ChordLook },
   print: ChordPrint | undefined,
 ): string => {
   const { root, letters, raised, bass } = printedParts(symbol, print)
-  const up = raised ? `<rend rend="sup">${escape(raised)}</rend>` : ''
-  return lookedSymbol(`${escape(root + letters)}${up}${escape(bass)}`, look)
+  const up = raised ? `<rend rend="sup">${escapeXml(raised)}</rend>` : ''
+  return lookedSymbol(`${escapeXml(root + letters)}${up}${escapeXml(bass)}`, look)
 }
 
-const escape = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-
 const words = (text: string | undefined) =>
-  text ? `<rend fontweight="bold">${escape(text)}</rend> ` : ''
+  text ? `<rend fontweight="bold">${escapeXml(text)}</rend> ` : ''
 
 const label = ({ text, short, placeholder }: PrintedName) =>
-  `${text ? `<label><rend fontsize="small"${placeholder ? ' fontstyle="italic"' : ''}>${escape(text)}</rend></label>` : ''}${
-    short ? `<labelAbbr><rend fontsize="small">${escape(short)}</rend></labelAbbr>` : ''
+  `${text ? `<label><rend fontsize="small"${placeholder ? ' fontstyle="italic"' : ''}>${escapeXml(text)}</rend></label>` : ''}${
+    short ? `<labelAbbr><rend fontsize="small">${escapeXml(short)}</rend></labelAbbr>` : ''
   }`
 
 const keySig = (fifths: number) =>
@@ -455,9 +433,20 @@ const fingered = (finger: number, to?: number, cautionary?: true): string => {
   return cautionary ? `(${said})` : said
 }
 
+interface Layer {
+  readonly staff: StaffId
+  readonly key: string
+  readonly n: number
+}
+
+interface Opened {
+  readonly id: string
+  readonly tick: number
+}
+
 interface Open {
-  slur?: {
-    readonly id: string
+  readonly layer: Layer
+  slur?: Opened & {
     readonly side: CurveSide | null
     readonly vo?: number
     readonly ho?: number
@@ -466,31 +455,28 @@ interface Open {
     readonly tail?: number
     readonly dashed?: true
   }
-  hairpin?: {
-    readonly id: string
+  hairpin?: Opened & {
     readonly form: 'cres' | 'dim'
     readonly niente?: true
     readonly words?: 'plain' | 'poco'
     readonly vo?: number
     readonly ho?: number
   }
-  octave?: {
-    readonly id: string
+  octave?: Opened & {
     readonly line: OctaveLine
     readonly measure: number
     readonly vo?: number
     readonly ho?: number
     last: string
   }
-  bracket?: {
-    readonly id: string
+  bracket?: Opened & {
     readonly line: BracketLine
     readonly measure: number
     readonly vo?: number
     readonly ho?: number
     last: string
   }
-  gliss?: string
+  gliss?: Opened
 }
 
 const BRACKET_FORMS: Readonly<Record<BracketLine, string>> = {
@@ -598,7 +584,7 @@ class Writer {
   private readonly carried = new Map<StaffId, Map<number, string>>()
   private readonly tieSides = new Map<string, CurveSide>()
   private readonly tieDashes = new Set<string>()
-  private readonly open = new Map<StaffId, Open>()
+  private readonly open = new Map<string, Open>()
   private readonly words = new Map<number, boolean>()
   private readonly numbered = new Set<number>()
   private readonly spans = new Map<number, string[]>()
@@ -652,8 +638,9 @@ class Writer {
       }
       const layers = (measure.staves[staff] ?? []).map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
-        const events = this.layer(voice.events, measure, staff, `${staff} ${v}`, stem, controls)
-        return `${layerOpen(voice, v)}${v === 0 ? clef : ''}${events}</layer>`
+        const layer = { staff, key: `${staff} ${v}`, n: layerNumber(voice, v) }
+        const events = this.layer(voice.events, measure, layer, stem, controls)
+        return `${layerOpen(layer.n)}${v === 0 ? clef : ''}${events}</layer>`
       })
       const written = `<staff n="${this.number(staff)}">${layers.join('') || '<layer n="1"/>'}</staff>`
       const over = ossia.get(staff)
@@ -678,16 +665,13 @@ class Writer {
           `<dir staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(place?.x ?? 0) - 4}" vo="${(place?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
         )
     }
-    if (measure.tempo !== undefined) {
-      const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
-      const mark = tempoMark(measure.tempo, unit, this.score.meter)
-      const said = tempoRange(measure.tempo, this.score.tempoTo, unit, this.score.meter)
-      const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
-      const value = unit.replace('.', '')
+    if (measure.tempo !== undefined)
       controls.push(
-        `<tempo staff="${top}" tstamp="1" mm="${mark}" mm.unit="${value}"${dots} place="above">${words(this.score.tempoText)}${unitNote(unit)} = ${said}</tempo>`,
+        this.tempo(measure.tempo, `staff="${top}" tstamp="1"`, {
+          words: this.score.tempoText,
+          upTo: this.score.tempoTo,
+        }),
       )
-    }
     const letter = this.rehearsals.get(index)
     if (letter)
       controls.push(
@@ -705,7 +689,7 @@ class Writer {
       `<dir xml:id="${barMarkId(index, kind)}" staff="${top}" tstamp="${end - 0.01}" place="above"><rend halign="right" fontstyle="italic">${text}</rend></dir>`
     if (last.barline === 'repeat' && last.times) controls.push(ending('times', `${last.times}×`))
     if (last.barFermata)
-      for (const staff of this.score.staves)
+      for (const staff of this.staves)
         controls.push(
           `<fermata xml:id="${barMarkId(index, 'barFermata')}-${this.number(staff)}" staff="${this.number(staff)}" tstamp="${end}" place="above"/>`,
         )
@@ -713,9 +697,9 @@ class Writer {
     if (last.toCoda) controls.push(ending('toCoda', 'To Coda 𝄌'))
     if (last.jump) controls.push(ending('jump', JUMP_TEXT[last.jump]))
     if (index === this.score.measures.length - 1)
-      for (const [staff, open] of this.open) {
-        if (open.octave) this.closeOctave(staff, open)
-        if (open.bracket) this.closeBracket(staff, open)
+      for (const open of this.open.values()) {
+        if (open.octave) this.closeOctave(open)
+        if (open.bracket) this.closeBracket(open)
       }
     return () =>
       `<measure ${attrs.join(' ')}>${staves.join('')}${controls.join('')}${(this.spans.get(index) ?? []).join('')}</measure>`
@@ -723,10 +707,10 @@ class Writer {
 
   private ossia(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
     this.ossiaWriter ??= new Writer(this.score, this.staves, this.options)
-    return this.ossiaWriter.oStaves(measure, index, controls)
+    return this.ossiaWriter.ossiaStaves(measure, index, controls)
   }
 
-  oStaves(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
+  ossiaStaves(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
     this.index = index
     const unitTicks = ticksOf({ value: measure.time.unit, dots: 0 }, this.score.meter)
     this.stamp = (tick: number) => 1 + (tick - measure.startTick) / unitTicks
@@ -738,7 +722,8 @@ class Writer {
       if (!voices || voices.length === 0) continue
       const layers = voices.map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
-        return `${layerOpen(voice, v)}${this.layer(voice.events, measure, staff, `${staff} ${v}`, stem, own)}</layer>`
+        const layer = { staff, key: `${staff} ${v}`, n: layerNumber(voice, v) }
+        return `${layerOpen(layer.n)}${this.layer(voice.events, measure, layer, stem, own)}</layer>`
       })
       written.set(staff, `<oStaff n="${this.number(staff)}">${prefixed(layers.join(''))}</oStaff>`)
     }
@@ -747,29 +732,23 @@ class Writer {
     return written
   }
 
-  private closeOctave(staff: StaffId, open: Open) {
+  private closeOctave(open: Open) {
     if (!open.octave) return
+    const { staff, n } = open.layer
     const lines = this.spans.get(open.octave.measure) ?? []
     lines.push(
-      octaveLine(
-        this.number(staff),
-        markId(staff, tickOfId(open.octave.id), 'octave'),
-        open.octave,
-      ),
+      octaveLine(this.number(staff), markId(staff, open.octave.tick, n, 'octave'), open.octave),
     )
     this.spans.set(open.octave.measure, lines)
     open.octave = undefined
   }
 
-  private closeBracket(staff: StaffId, open: Open) {
+  private closeBracket(open: Open) {
     if (!open.bracket) return
+    const { staff, n } = open.layer
     const lines = this.spans.get(open.bracket.measure) ?? []
     lines.push(
-      bracketLine(
-        this.number(staff),
-        markId(staff, tickOfId(open.bracket.id), 'bracket'),
-        open.bracket,
-      ),
+      bracketLine(this.number(staff), markId(staff, open.bracket.tick, n, 'bracket'), open.bracket),
     )
     this.spans.set(open.bracket.measure, lines)
     open.bracket = undefined
@@ -778,8 +757,7 @@ class Writer {
   private layer(
     events: readonly ScoreEvent[],
     measure: Measure,
-    staff: StaffId,
-    layer: string,
+    layer: Layer,
     stem: string,
     controls: string[],
   ): string {
@@ -805,7 +783,7 @@ class Writer {
           next?.kind === 'notes' &&
           next.marks?.beam === 'secondary' &&
           beams.some((beam) => beam.includes(index) && beam.includes(index + 1))
-        const own = this.event(as, staff, layer, stem, controls)
+        const own = this.event(as, layer, stem, controls)
         const written = splits
           ? own.replace(/<(chord|note)(?![^>]*grace=)\s/, '<$1 breaksec="1" ')
           : own
@@ -815,9 +793,9 @@ class Writer {
         const placed = side ? ` bracket.place="${side}" num.place="${side}"` : ''
         return [
           opens(tuplets, index) && tuplet
-            ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style, tupletMarks, isUsualTuplet(tuplet, this.score.meter))}${placed}>`
+            ? `<tuplet xml:id="tu-${layer.key.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style, tupletMarks, isUsualTuplet(tuplet, this.score.meter))}${placed}>`
             : '',
-          opens(beams, index) ? beamOpen(events, beams, index, layer) : '',
+          opens(beams, index) ? beamOpen(events, beams, index, layer.key) : '',
           paired.has(index) ? `<fTrem unitdur="${paired.get(index)?.unit}">` : '',
           written,
           paired.has(index - 1) ? '</fTrem>' : '',
@@ -840,23 +818,16 @@ class Writer {
     }
   }
 
-  private event(
-    event: ScoreEvent,
-    staff: StaffId,
-    layer: string,
-    stem: string,
-    controls: string[],
-  ): string {
-    const tied = this.tied.get(layer) ?? new Map<number, string>()
-    this.tied.set(layer, tied)
+  private event(event: ScoreEvent, layer: Layer, stem: string, controls: string[]): string {
+    const { staff, n: inLayer } = layer
+    const tied = this.tied.get(layer.key) ?? new Map<number, string>()
+    this.tied.set(layer.key, tied)
     const carried = this.carried.get(staff) ?? new Map<number, string>()
     const dots = event.duration.dots > 0 ? ` dots="${event.duration.dots}"` : ''
     const dur = `dur="${event.duration.value === 0.5 ? 'breve' : event.duration.value}"${dots}`
     if (event.kind === 'rest') {
       tied.clear()
-      return event.hidden
-        ? `<rest xml:id="h-${staff}-${event.tick}" ${dur} type="hidden"/>`
-        : `<rest xml:id="r-${staff}-${event.tick}" ${dur}/>`
+      return `<rest xml:id="${restId(staff, event.tick, inLayer, event.hidden)}" ${dur}${event.hidden ? ' type="hidden"' : ''}/>`
     }
     const marks = event.marks
     const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offsets?.stem ? ` stem.len="${STEM_LENGTH + marks.offsets.stem}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
@@ -864,18 +835,20 @@ class Writer {
       .flatMap((artic) =>
         ARTIC[artic]
           ? [
-              `<artic xml:id="${markId(staff, event.tick, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}${marks?.offsets?.[artic] ? ` vo="${marks.offsets[artic]}"` : ''}${marks?.shifts?.[artic] ? ` ho="${marks.shifts[artic]}"` : ''}/>`,
+              `<artic xml:id="${markId(staff, event.tick, inLayer, artic)}" artic="${ARTIC[artic]}"${marks?.articSide ? ` place="${marks.articSide}"` : ''}${marks?.offsets?.[artic] ? ` vo="${marks.offsets[artic]}"` : ''}${marks?.shifts?.[artic] ? ` ho="${marks.shifts[artic]}"` : ''}/>`,
             ]
           : [],
       )
       .join('')
     const single = event.notes.length === 1
-    const id = single ? `n-${staff}-${event.tick}-0` : `c-${staff}-${event.tick}`
+    const id = single ? noteId(staff, event.tick, inLayer, 0) : chordId(staff, event.tick, inLayer)
     const below = staff === 'bass'
-    const verses = event.lyrics ? this.verses(event.lyrics, `${staff}-${event.tick}`) : ''
+    const verses = event.lyrics
+      ? this.verses(event.lyrics, (verse) => verseId(staff, event.tick, inLayer, verse))
+      : ''
     const inside = artics + verses
     const notes = event.notes.map((written, i) => {
-      const noteId = `n-${staff}-${event.tick}-${i}`
+      const headId = noteId(staff, event.tick, inLayer, i)
       const from = tied.get(written.midi) ?? carried.get(written.midi)
       tied.delete(written.midi)
       carried.delete(written.midi)
@@ -886,24 +859,24 @@ class Writer {
       const raised = head || tail ? ` type="lift-${head}_${tail}"` : ''
       if (from)
         controls.push(
-          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}${raised}/>`,
+          `<tie xml:id="${markId(staff, event.tick, inLayer, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${headId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}${raised}/>`,
         )
       else if (marks?.tieIn)
         controls.push(
-          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" tstamp="0" endid="#${noteId}"${marks.tieSide ? ` curvedir="${marks.tieSide}"` : ''}/>`,
+          `<tie xml:id="${markId(staff, event.tick, inLayer, `tie${written.midi}`)}" staff="${this.number(staff)}" tstamp="0" endid="#${headId}"${marks.tieSide ? ` curvedir="${marks.tieSide}"` : ''}/>`,
         )
       if (written.tie) {
-        tied.set(written.midi, noteId)
-        if (side) this.tieSides.set(noteId, side)
-        if (marks?.tieDashed) this.tieDashes.add(noteId)
+        tied.set(written.midi, headId)
+        if (side) this.tieSides.set(headId, side)
+        if (marks?.tieDashed) this.tieDashes.add(headId)
       }
       if (this.options.fingers && written.finger !== undefined)
         controls.push(
-          `<fing xml:id="${markId(staff, event.tick, `finger${i}`)}" startid="#${noteId}" place="${below ? 'below' : 'above'}">${fingered(written.finger, written.fingerTo, marks?.fingerCautionary)}</fing>`,
+          `<fing xml:id="${markId(staff, event.tick, inLayer, `finger${i}`)}" startid="#${headId}" place="${below ? 'below' : 'above'}">${fingered(written.finger, written.fingerTo, marks?.fingerCautionary)}</fing>`,
         )
       const bracketedAccid = written.courtesy && written.accidental !== null && !marks?.noAccid
       const attrs = [
-        `xml:id="${noteId}"`,
+        `xml:id="${headId}"`,
         `pname="${written.spelled.letter.toLowerCase()}"`,
         `oct="${written.octave}"`,
         marks?.natural && Math.abs(written.spelled.accidental) === 1
@@ -938,15 +911,15 @@ class Writer {
     })
     const length = ticksOf(event.duration, this.score.meter)
     const after = this.stamp(event.tick + length)
-    this.marks(marks, id, staff, controls, after)
+    this.marks(marks, { id, tick: event.tick }, layer, controls, after)
     if (marks?.step)
       controls.push(
-        `<dir staff="${this.number(staff)}" tstamp="${this.stamp(event.tick + length / 2)}" place="below"><rend fontsize="small">${escape(marks.step)}</rend></dir>`,
+        `<dir staff="${this.number(staff)}" tstamp="${this.stamp(event.tick + length / 2)}" place="below"><rend fontsize="small">${escapeXml(marks.step)}</rend></dir>`,
       )
     const graces = (marks?.grace ?? [])
       .map(
         (grace, i) =>
-          `<note xml:id="g-${staff}-${event.tick}-${i}" grace="${grace.appoggiatura ? 'acc' : 'unacc'}" dur="8"${grace.appoggiatura ? '' : ' stem.mod="1slash"'} pname="${grace.spelled.letter.toLowerCase()}" oct="${octaveOf(
+          `<note xml:id="${graceId(staff, event.tick, inLayer, i)}" grace="${grace.appoggiatura ? 'acc' : 'unacc'}" dur="8"${grace.appoggiatura ? '' : ' stem.mod="1slash"'} pname="${grace.spelled.letter.toLowerCase()}" oct="${octaveOf(
             grace.midi,
             grace.spelled.accidental,
           )}"${grace.spelled.accidental !== 0 ? ` accid="${ACCID[grace.spelled.accidental]}"` : ''}/>`,
@@ -960,7 +933,7 @@ class Writer {
     )
   }
 
-  private verses(lyrics: NoteLyrics, at: string): string {
+  private verses(lyrics: NoteLyrics, idOf: (verse: number) => string): string {
     return lyrics
       .map((syllable, verse) => {
         if (!syllable) return ''
@@ -973,43 +946,66 @@ class Writer {
         this.numbered.add(verse)
         const label =
           first && (verse > 0 || lyrics.length > 1) ? `<label>${verse + 1}.</label>` : ''
-        return `<verse xml:id="v-${at}-${verse}" n="${verse + 1}" type="verse-${verse + 1}"${this.options.style?.lyricsPlace === 'above' ? ' place="above"' : ''}>${label}<syl${attrs}>${escape(syllable.text)}</syl></verse>`
+        return `<verse xml:id="${idOf(verse)}" n="${verse + 1}" type="verse-${verse + 1}"${this.options.style?.lyricsPlace === 'above' ? ' place="above"' : ''}>${label}<syl${attrs}>${escapeXml(syllable.text)}</syl></verse>`
       })
       .join('')
   }
 
+  private tempo(
+    tempo: number,
+    placed: string,
+    said: {
+      readonly words?: string | undefined
+      readonly upTo?: number | undefined
+      readonly approx?: true | undefined
+      readonly textOnly?: true | undefined
+    },
+  ): string {
+    const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
+    const mark = tempoMark(tempo, unit, this.score.meter)
+    const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
+    const metronome = `${said.approx ? 'c. ' : ''}${unitNote(unit)} = ${tempoRange(tempo, said.upTo, unit, this.score.meter)}`
+    const inside =
+      said.words && said.textOnly
+        ? `<rend fontweight="bold">${escapeXml(said.words)}</rend>`
+        : `${words(said.words)}${metronome}`
+    return `<tempo ${placed} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${inside}</tempo>`
+  }
+
   private marks(
     marks: NoteMarks | undefined,
-    id: string,
-    staff: StaffId,
+    at: Opened,
+    layer: Layer,
     controls: string[],
     after: number,
   ) {
-    const open = this.open.get(staff) ?? {}
-    this.open.set(staff, open)
+    const open = this.open.get(layer.key) ?? { layer }
+    this.open.set(layer.key, open)
+    const { staff } = layer
+    const { id, tick } = at
     const n = this.number(staff)
     const ref = `startid="#${id}"`
-    const tick = tickOfId(id)
+    const markOf = (from: Opened, kind: string) => markId(staff, from.tick, layer.n, kind)
     const own = (kind: string) => {
       const by = marks?.offsets?.[kind]
       const along = marks?.shifts?.[kind]
-      return `xml:id="${markId(staff, tick, kind)}"${by ? ` vo="${by}"` : ''}${along ? ` ho="${along}"` : ''}`
+      return `xml:id="${markOf(at, kind)}"${by ? ` vo="${by}"` : ''}${along ? ` ho="${along}"` : ''}`
     }
     const above = staff !== 'bass'
-    if (open.octave && marks?.octave !== open.octave.line) this.closeOctave(staff, open)
-    if (open.bracket && marks?.bracket !== open.bracket.line) this.closeBracket(staff, open)
+    if (open.octave && marks?.octave !== open.octave.line) this.closeOctave(open)
+    if (open.bracket && marks?.bracket !== open.bracket.line) this.closeBracket(open)
     if (open.gliss) {
       controls.push(
-        `<gliss xml:id="${markId(staff, tickOfId(open.gliss), 'glissando')}" staff="${n}" startid="#${open.gliss}" endid="#${id}"/>`,
+        `<gliss xml:id="${markOf(open.gliss, 'glissando')}" staff="${n}" startid="#${open.gliss.id}" endid="#${id}"/>`,
       )
       open.gliss = undefined
     }
-    if (marks?.glissando) open.gliss = id
+    if (marks?.glissando) open.gliss = at
     if (marks?.octave) {
       if (open.octave) open.octave.last = id
       else
         open.octave = {
-          id,
+          ...at,
           line: marks.octave,
           measure: this.index,
           last: id,
@@ -1021,7 +1017,7 @@ class Writer {
       if (open.bracket) open.bracket.last = id
       else
         open.bracket = {
-          id,
+          ...at,
           line: marks.bracket,
           measure: this.index,
           last: id,
@@ -1035,13 +1031,13 @@ class Writer {
       const { vo = 0, ho, head = 0, tail = 0 } = open.slur
       const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${ho ? ` startho="${ho}" endho="${ho}"` : ''}${open.slur.arch ? ` bulge="${open.slur.arch} 50"` : ''}`
       controls.push(
-        `<slur xml:id="${markId(staff, tickOfId(open.slur.id), 'slur')}" staff="${n}" startid="#${open.slur.id}" endid="#${id}"${side}${place}${open.slur.dashed ? ' lform="dashed"' : ''}/>`,
+        `<slur xml:id="${markOf(open.slur, 'slur')}" staff="${n}" startid="#${open.slur.id}" endid="#${id}"${side}${place}${open.slur.dashed ? ' lform="dashed"' : ''}/>`,
       )
       open.slur = undefined
     }
     if (marks.slurStart)
       open.slur = {
-        id,
+        ...at,
         side: marks.slurStart === true ? null : marks.slurStart,
         ...(marks.offsets?.slur ? { vo: marks.offsets.slur } : {}),
         ...(marks.shifts?.slur ? { ho: marks.shifts.slur } : {}),
@@ -1053,17 +1049,17 @@ class Writer {
     if (marks.hairpin) {
       if (open.hairpin?.words)
         controls.push(
-          `<dir xml:id="${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" type="hairpin-words" staff="${n}" place="below" startid="#${open.hairpin.id}" endid="#${id}" extender="true" lform="dashed"><rend fontstyle="italic">${HAIRPIN_WORDS[open.hairpin.words][open.hairpin.form]}</rend></dir>`,
+          `<dir xml:id="${markOf(open.hairpin, 'hairpin')}" type="hairpin-words" staff="${n}" place="below" startid="#${open.hairpin.id}" endid="#${id}" extender="true" lform="dashed"><rend fontstyle="italic">${HAIRPIN_WORDS[open.hairpin.words][open.hairpin.form]}</rend></dir>`,
         )
       else if (open.hairpin)
         controls.push(
-          `<hairpin xml:id="${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" staff="${n}" form="${open.hairpin.form}"${open.hairpin.niente ? ' niente="true"' : ''} startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}${open.hairpin.ho ? ` ho="${open.hairpin.ho}"` : ''}/>`,
+          `<hairpin xml:id="${markOf(open.hairpin, 'hairpin')}" staff="${n}" form="${open.hairpin.form}"${open.hairpin.niente ? ' niente="true"' : ''} startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}${open.hairpin.ho ? ` ho="${open.hairpin.ho}"` : ''}/>`,
         )
       open.hairpin =
         marks.hairpin === 'end'
           ? undefined
           : {
-              id,
+              ...at,
               form: marks.hairpin === 'cresc' ? 'cres' : 'dim',
               ...(marks.niente ? { niente: true as const } : {}),
               ...(marks.hairpinWords ? { words: marks.pocoAPoco ? 'poco' : 'plain' } : {}),
@@ -1082,7 +1078,7 @@ class Writer {
       )
     else if (marks.expression)
       controls.push(
-        `<dir ${own('expression')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="${isUprightExpression(marks.expression) ? 'normal' : 'italic'}">${escape(
+        `<dir ${own('expression')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="${isUprightExpression(marks.expression) ? 'normal' : 'italic'}">${escapeXml(
           EXPRESSION_TEXT[marks.expression],
         )}</rend></dir>`,
       )
@@ -1106,34 +1102,32 @@ class Writer {
       controls.push(
         `<arpeg ${own('arpeggio')} staff="${n}" plist="#${id}"${marks.arpeggio === true ? '' : ` order="${marks.arpeggio}"`}/>`,
       )
-    if (marks.tempo !== undefined) {
-      const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
-      const mark = tempoMark(marks.tempo, unit, this.score.meter)
-      const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
-      const word = marks.tempoWord && marks.tempoWord[0]?.toUpperCase() + marks.tempoWord.slice(1)
-      const metronome = `${marks.tempoApprox ? 'c. ' : ''}${unitNote(unit)} = ${mark}`
+    if (marks.tempo !== undefined)
       controls.push(
-        `<tempo ${own('tempo')} staff="${n}" ${ref} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${word && marks.tempoTextOnly ? `<rend fontweight="bold">${escape(word)}</rend>` : `${words(word)}${metronome}`}</tempo>`,
+        this.tempo(marks.tempo, `${own('tempo')} staff="${n}" ${ref}`, {
+          words: marks.tempoWord && marks.tempoWord[0]?.toUpperCase() + marks.tempoWord.slice(1),
+          approx: marks.tempoApprox,
+          textOnly: marks.tempoTextOnly,
+        }),
       )
-    }
     if (marks.swing)
       controls.push(
-        `<dir ${own('swing')} staff="${n}" ${ref} place="above"><rend fontweight="bold">${escape(SWING_TEXT[marks.swing])}</rend></dir>`,
+        `<dir ${own('swing')} staff="${n}" ${ref} place="above"><rend fontweight="bold">${escapeXml(SWING_TEXT[marks.swing])}</rend></dir>`,
       )
     if (marks.numeral)
       controls.push(
-        `<harm ${own('numeral')} staff="${n}" ${ref} place="below">${escape(marks.numeral)}</harm>`,
+        `<harm ${own('numeral')} staff="${n}" ${ref} place="below">${escapeXml(marks.numeral)}</harm>`,
       )
     if (marks.nashville)
       controls.push(
-        `<harm ${own('nashville')} staff="${n}" ${ref} place="below">${escape(marks.nashville)}</harm>`,
+        `<harm ${own('nashville')} staff="${n}" ${ref} place="below">${escapeXml(marks.nashville)}</harm>`,
       )
     if (marks.figures)
       controls.push(
         `<harm ${own('figures')} staff="${this.staves.length}" ${ref} place="below"><fb>${figuresOf(
           marks.figures,
         )
-          .map((figure) => `<f>${escape(figure)}</f>`)
+          .map((figure) => `<f>${escapeXml(figure)}</f>`)
           .join('')}</fb></harm>`,
       )
     if (marks.text)
@@ -1143,7 +1137,7 @@ class Writer {
           marks.textUnderline && 'underline',
           marks.textStrike && 'strike',
           marks.markSize && `size-${marks.markSize}`,
-        )} staff="${marks.textSystem ? 1 : n}" ${ref} place="${marks.textBelow ? 'below' : 'above'}">${boxed(styled(marks.text.split('\n').map(escape).join('<lb/>'), marks), marks.textBox)}</dir>`,
+        )} staff="${marks.textSystem ? 1 : n}" ${ref} place="${marks.textBelow ? 'below' : 'above'}">${boxed(styled(marks.text.split('\n').map(escapeXml).join('<lb/>'), marks), marks.textBox)}</dir>`,
       )
     const upper = marks.trillAccidental ? ` accidupper="${TRILL_ACCID[marks.trillAccidental]}"` : ''
     const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}${upper}`)

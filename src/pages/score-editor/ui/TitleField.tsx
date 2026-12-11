@@ -1,6 +1,6 @@
 import type { PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, followPointer } from '@/shared/lib'
+import { cn, followDrag, swallowClick, zoomOf } from '@/shared/lib'
 import { TITLE_MAX } from '@/entities/piece'
 import {
   hasCredits,
@@ -18,27 +18,19 @@ import { shiftedLayout } from '../model/shifted-layout'
 
 const DRAG_FROM = 8
 
-const swallowClick = () =>
-  window.addEventListener('click', (click) => click.stopPropagation(), {
-    capture: true,
-    once: true,
-  })
-
 function useHeadGrab(): (key: string) => (event: PointerEvent<HTMLElement>) => void {
   const { actions } = useScoreEditorContext()
   const layout = useEditorState((state) => state.draft.layout)
   return (key) => (event) => {
     if (event.button !== 0) return
     event.stopPropagation()
-    const element = event.currentTarget
-    const zoom =
-      element.offsetWidth > 0 ? element.getBoundingClientRect().width / element.offsetWidth : 1
+    const zoom = zoomOf(event.currentTarget)
     const start = layout?.labelShifts?.[key]?.y ?? 0
     const x = event.clientX
     const y = event.clientY
     let held = false
     let at = start
-    followPointer(
+    followDrag(
       (moved) => {
         if (!held && Math.hypot(moved.clientX - x, moved.clientY - y) < DRAG_FROM) return
         const next = Math.round(start + (moved.clientY - y) / zoom / HEAD_STEP)

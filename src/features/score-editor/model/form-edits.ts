@@ -19,7 +19,7 @@ import { chordLookToggled, setChord } from './chords'
 import { commit } from './history'
 import { newSection } from './sections'
 import type { BarEdit, EditorState, Selection } from './state'
-import { barAt, barsOf, chordPlacedAt, chordWrittenAt } from './timeline'
+import { barAt, barsOf, barsSpan, chordPlacedAt, chordWrittenAt } from './timeline'
 
 function selectedBars(draft: Draft, selection: Selection): BarRange {
   const { from, to } = selectionSpan(selection)
@@ -27,10 +27,8 @@ function selectedBars(draft: Draft, selection: Selection): BarRange {
 }
 
 export function barsChosen(draft: Draft, first: number, last: number): Selection {
-  const bars = barsOf(draft)
-  const start = bars[first]?.start ?? 0
-  const end = bars[last] ? bars[last].start + bars[last].bar.ticks : start
-  return { anchor: { from: start, to: end }, head: { from: start, to: end } }
+  const span = barsSpan(draft, { from: first, to: last }) ?? { from: 0, to: 0 }
+  return { anchor: span, head: span }
 }
 
 export function chosenBars(state: EditorState): BarRange {

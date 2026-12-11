@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/features/score-editor'
-import { followPointer, useLatestCallback } from '@/shared/lib'
+import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
@@ -42,19 +42,16 @@ export function ArcGrip({
     if (event.button !== 0) return
     event.stopPropagation()
     event.preventDefault()
-    const box = event.currentTarget.getBoundingClientRect()
-    const laid = event.currentTarget.offsetWidth
-    const zoom = laid > 0 && box.width > 0 ? box.width / laid : 1
+    const zoom = zoomOf(event.currentTarget)
     const x = event.clientX
     const y = event.clientY
     const at = (moved: globalThis.PointerEvent) => ({
       x: end.x + (moved.clientX - x) / zoom,
       y: end.y + (moved.clientY - y) / zoom,
     })
-    followPointer(
+    followDrag(
       (moved) => setPen(at(moved)),
       (ended) => {
-        setPen(null)
         const drop = at(ended)
         const onto = heads
           .filter((head) => head.tick !== caret)
@@ -74,6 +71,7 @@ export function ArcGrip({
         const [from, to] = onto.tick > caret ? [caret, onto.tick] : [onto.tick, caret]
         arcNow(staffLayer(staff), line.start + from, line.start + to, tie)
       },
+      () => setPen(null),
     )
   }
   const bend = pen ? (pen.x - start.x) / 4 : 0

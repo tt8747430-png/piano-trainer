@@ -16,13 +16,13 @@ const SECTION_KEYS: readonly PaletteCategory[] = [
   'time',
 ]
 
-export function useSectionKeys(show: () => void): void {
+export function useSectionKeys(show: (category: PaletteCategory) => void): void {
   const { t } = useTranslation('editor')
   const settings = useSettingsStoreApi()
   const open = (category: PaletteCategory) => {
     setSectionFolded(settings, `palette.${category}`, false)
     setPaletteCategory(settings, category)
-    show()
+    show(category)
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         const section = [

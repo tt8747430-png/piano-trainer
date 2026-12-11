@@ -97,6 +97,7 @@ function readBar(entry: string, bar: HandBar, hand: HandId, fail: Fail): HandNot
     const second = voice !== undefined
     const [, pitches = '', beatsText = '', atText, marksText] = TOKEN.exec(token) ?? unreadable()
     if (second && (atText === undefined || pitches === 'r')) unreadable()
+    if (pitches === 'r' && marksText !== undefined) unreadable()
     const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
     const beats = readBeats(beatsText)
     const durationTicks = beats === null ? null : ticksIn(beats)

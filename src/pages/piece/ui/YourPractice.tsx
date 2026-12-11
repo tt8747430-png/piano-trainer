@@ -9,7 +9,7 @@ import { nextStep, practiceSummary, useTakes, type NextStep } from '@/entities/t
 import { loopParam } from '@/features/practice'
 import { formatPercent, useLocale } from '@/shared/i18n'
 import type { Performance } from '@/shared/lib/arrangement'
-import { barNumber, opensOnPickup } from '@/shared/lib/music'
+import { printedBarNumber, opensOnPickup } from '@/shared/lib/music'
 import { ButtonLink, ProgressBar, SettingsGroup } from '@/shared/ui'
 import { monthDaySaid } from '@/shared/lib'
 
@@ -84,9 +84,9 @@ export function YourPractice({ piece, performance }: { piece: Piece; performance
                     >
                       <span className="sr-only">
                         {share === null
-                          ? t('practice.barNone', { bar: barNumber(bar, pickup) })
+                          ? t('practice.barNone', { bar: printedBarNumber([], bar, pickup) })
                           : t('practice.barSaid', {
-                              bar: barNumber(bar, pickup),
+                              bar: printedBarNumber([], bar, pickup),
                               percent: percent(Math.round(share * 100)),
                             })}
                       </span>
@@ -142,9 +142,9 @@ function StepLink({ piece, step, pickup }: { piece: Piece; step: NextStep; picku
     step.kind === 'tempo'
       ? t('practice.next.tempo', { speed })
       : step.bars.first === step.bars.last
-        ? t('practice.next.loopOne', { bar: barNumber(step.bars.first, pickup), speed })
+        ? t('practice.next.loopOne', { bar: printedBarNumber([], step.bars.first, pickup), speed })
         : t('practice.next.loop', {
-            bars: `${barNumber(step.bars.first, pickup)}–${barNumber(step.bars.last, pickup)}`,
+            bars: `${printedBarNumber([], step.bars.first, pickup)}–${printedBarNumber([], step.bars.last, pickup)}`,
             speed,
           })
   return (

@@ -2,20 +2,17 @@ import { describe, expect, it } from 'vitest'
 import { spellChord } from './chord'
 import { type ChordQuality } from './chord-quality'
 import { buildChord, CHORD_PARTS, type ChordParts } from './chord-parts'
-import { rangeOf } from './keyboard'
 import { note, type SpelledNote } from './note'
 import {
   chordInversions,
   fitChordInversion,
   fitInversion,
   lastInversion,
-  placeBorrowedChords,
   placeChord,
   placeScale,
   placeMinorKeyChords,
   placeScaleChords,
   TWO_HANDS_FROM,
-  walkChords,
 } from './place'
 import { CHORD_NOTES } from './scale-chord'
 import type { Tone } from './tone'
@@ -221,43 +218,6 @@ describe('placeScaleChords', () => {
 
   it('has none for a scale without seven notes', () => {
     expect(placeScaleChords(note('C'), 'blues', 3, 0)).toEqual([])
-  })
-})
-
-describe('placeBorrowedChords', () => {
-  it('stands each borrowed chord on its root’s key above the tonic', () => {
-    const chords = placeBorrowedChords({ tonic: note('C'), minor: false }, 3, 0)
-    expect(chords.map((c) => c.key)).toEqual([63, 65, 68, 70])
-    expect(keys(chords[1]?.tones ?? [])).toEqual([65, 68, 72])
-    expect(chords[3]?.numeral).toBe('♭VII')
-  })
-})
-
-describe('walkChords', () => {
-  it('goes up the seven chords, the tonic’s an octave up, and back down', () => {
-    const walk = walkChords(placeScaleChords(note('C'), 'major', 3, 0))
-    expect(walk.map((placed) => placed.numeral)).toEqual([
-      'I',
-      'ii',
-      'iii',
-      'IV',
-      'V',
-      'vi',
-      'vii°',
-      'I',
-      'vii°',
-      'vi',
-      'V',
-      'IV',
-      'iii',
-      'ii',
-      'I',
-    ])
-    expect(walk[7]?.tones.map((tone) => tone.midi)).toEqual([72, 76, 79])
-    expect(rangeOf(walk.flatMap((chord) => chord.tones.map((tone) => tone.midi)))).toEqual({
-      from: 60,
-      to: 79,
-    })
   })
 })
 

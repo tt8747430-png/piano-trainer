@@ -7,6 +7,9 @@ export type LabelShifts = Readonly<Record<string, LabelShift>>
 
 export const LABEL_REACH = 80
 
+export const labelReach = (by: number): number =>
+  Math.max(-LABEL_REACH, Math.min(LABEL_REACH, Math.round(by)))
+
 export type MarkPlaces = Readonly<Partial<Record<string, LabelShift>>>
 
 export const barMarkKey = (kind: string, bar: number): string => `${kind}${bar}`

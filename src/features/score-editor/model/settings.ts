@@ -90,13 +90,16 @@ export function transpose(draft: Draft, semitones: number, applies: TransposeApp
   }
 }
 
-function withTempo(draft: Draft, tempo: number, tempoTo: number | undefined): Draft {
+export const keptTempo = (tempo: number): number =>
+  Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, tempo))
+
+export function withTempo(draft: Draft, tempo: number, tempoTo: number | undefined): Draft {
   const { tempoTo: _was, ...rest } = draft
   return { ...rest, tempo, ...(tempoTo === undefined ? {} : { tempoTo }) }
 }
 
 export function setTempo(draft: Draft, tempo: number): Draft {
-  const kept = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, Math.round(tempo)))
+  const kept = keptTempo(Math.round(tempo))
   return kept === draft.tempo ? draft : withTempo(draft, kept, tempoUpTo(kept, draft.tempoTo))
 }
 
@@ -108,7 +111,7 @@ export function setTempoMark(
   to?: number | null,
 ): Draft {
   const beats = Math.round(tempoOfMark(mark, unit, draft.meter) * TICKS_PER_BEAT) / TICKS_PER_BEAT
-  const tempo = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, beats))
+  const tempo = keptTempo(beats)
   const { tempoUnit: _was, tempoText: _said, ...rest } = draft
   const words = text === undefined ? draft.tempoText : (text?.trim().slice(0, 40) ?? '')
   const upTo = tempoUpTo(

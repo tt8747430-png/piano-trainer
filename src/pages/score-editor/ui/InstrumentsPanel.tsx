@@ -3,17 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStaffNames, useStaffTitle } from '@/entities/piece'
 import { VOICE_IDS, VOICES } from '@/features/edit-piece'
-import {
-  allPlay,
-  isSolo,
-  movedStaves,
-  orderedStaves,
-  trackOf,
-  withShown,
-  withSolo,
-  withTrack,
-  type TrackId,
-} from '@/features/practice'
+import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/practice'
 import { localText, useLocale } from '@/shared/i18n'
 import { singleStaff } from '@/shared/lib/notation'
 import {
@@ -126,7 +116,6 @@ export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined
   const reorder = (order: readonly number[]) => {
     if (order.every((at, i) => at === i)) return
     actions.dispatch({ type: 'orderStaves', order })
-    setStaves(orderedStaves(staves, order))
   }
   const draft = store.getState().draft
   const offered = NEW_INSTRUMENTS.flatMap((instrument) => {
@@ -134,22 +123,16 @@ export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined
     return more ? [{ key: instrument, label: instrumentName(instrument), more }] : []
   })
   const remove = (target: Deleting) => {
-    const before = staves
-    if ('piano' in target) {
-      actions.dispatch({ type: 'piano', hidden: true })
-      setStaves(PIANO.reduce((kept, id) => withTrack(kept, id, { play: true, show: true }), staves))
-    } else {
-      actions.dispatch({ type: 'removeStaff', place: target.place })
-      setStaves(movedStaves(staves, target.place, null))
-    }
+    actions.dispatch(
+      'piano' in target
+        ? { type: 'piano', hidden: true }
+        : { type: 'removeStaff', place: target.place },
+    )
     sayUndo(
       'piano' in target
         ? t('instruments.pianoHidden')
         : t('instruments.deleted', { staff: target.name }),
-      () => {
-        actions.dispatch({ type: 'undo' })
-        setStaves(before)
-      },
+      () => actions.dispatch({ type: 'undo' }),
     )
   }
   const pick = (

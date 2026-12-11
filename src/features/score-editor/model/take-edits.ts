@@ -1,5 +1,14 @@
 import { handsOf, type HandSplit, type QuantisedNote } from '@/entities/take'
-import { pedalLine, type Hand, type PedalEvent, type Tick } from '@/shared/lib/music'
+import {
+  pedalLine,
+  voiceField,
+  voiceOf,
+  type Hand,
+  type NoteVoice,
+  type OtherVoice,
+  type PedalEvent,
+  type Tick,
+} from '@/shared/lib/music'
 import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
 import { notesOf, oneLine, reaching, spelledIn, withNotes } from './notes'
 import type { TickSpan } from './state'
@@ -35,19 +44,18 @@ const clearedIn = (notes: readonly DraftNote[], { from, to }: TickSpan): DraftNo
       : [n]
   })
 
-const VOICE_TWO: { readonly voice: 2 } = { voice: 2 }
+export const overdubVoice = (chosen: NoteVoice): OtherVoice => (chosen === 1 ? 2 : chosen)
 
-function keptUnder(notes: readonly DraftNote[], span: TickSpan, hands: boolean): DraftNote[] {
-  if (!hands) return [...notes]
-  const second = notes.filter((n) => n.voice === 2)
-  return [...notes.filter((n) => n.voice !== 2), ...clearedIn(second, span)]
+function keptUnder(notes: readonly DraftNote[], span: TickSpan, voice: NoteVoice): DraftNote[] {
+  const under = notes.filter((n) => voiceOf(n) === voice)
+  return [...notes.filter((n) => voiceOf(n) !== voice), ...clearedIn(under, span)]
 }
 
 function writePart(
   draft: Draft,
   { layer, notes }: TakePart,
   span: TickSpan,
-  overdub: boolean,
+  overdub: NoteVoice | null,
 ): Draft {
   const hands = isHandLayer(layer)
   const played = hands ? notes : oneLine(notes)
@@ -62,11 +70,16 @@ function writePart(
       startTick: at,
       durationTicks: n.durationTicks,
       ...(n.articulation || n.grace ? { marks } : {}),
-      ...(overdub && hands ? VOICE_TWO : {}),
+      ...(overdub !== null && hands ? voiceField(overdub) : {}),
     }
   })
   const before = notesOf(draft, layer)
-  const kept = overdub ? keptUnder(before, span, hands) : clearedIn(before, span)
+  const kept =
+    overdub === null
+      ? clearedIn(before, span)
+      : hands
+        ? keptUnder(before, span, overdub)
+        : [...before]
   return withNotes(draft, layer, [...kept, ...added])
 }
 
@@ -90,7 +103,7 @@ export function writeTake(
   from: Tick,
   parts: readonly TakePart[],
   pedal: readonly PedalEvent[] = [],
-  overdub = false,
+  overdub: NoteVoice | null = null,
 ): Draft {
   const notes = parts.flatMap((part) => part.notes)
   if (notes.length === 0) return draft
@@ -101,6 +114,6 @@ export function writeTake(
   const span = { from, to: lastBar.start + lastBar.bar.ticks }
   const written = parts.reduce((next, part) => writePart(next, part, span, overdub), grown)
   return parts.some((part) => isHandLayer(part.layer))
-    ? writePedal(written, pedal, span, overdub)
+    ? writePedal(written, pedal, span, overdub !== null)
     : written
 }

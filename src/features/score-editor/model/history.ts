@@ -37,6 +37,9 @@ export function commit(
   }
 }
 
+export const dragBase = (state: EditorState, joins: boolean): Draft =>
+  joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+
 export function undone(state: EditorState, direction: 'undo' | 'redo'): EditorState {
   const from = direction === 'undo' ? state.past : state.future
   const back = from.at(direction === 'undo' ? -1 : 0)

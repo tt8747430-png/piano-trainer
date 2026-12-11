@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
 import type { BarRange } from '@/features/practice'
 import { cn } from '@/shared/lib'
-import { barNumber, tempoWord } from '@/shared/lib/music'
+import { printedBarNumber, tempoWord } from '@/shared/lib/music'
 import { Sheet, SheetContent } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
@@ -71,10 +71,10 @@ export function PlayedThrough({
   }
   const range = (bars: BarRange) =>
     bars.first === bars.last
-      ? t('done.practiseBar', { first: barNumber(bars.first, pickup) })
+      ? t('done.practiseBar', { first: printedBarNumber([], bars.first, pickup) })
       : t('done.practiseBars', {
-          first: barNumber(bars.first, pickup),
-          last: barNumber(bars.last, pickup),
+          first: printedBarNumber([], bars.first, pickup),
+          last: printedBarNumber([], bars.last, pickup),
         })
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -111,8 +111,8 @@ export function PlayedThrough({
             {groups.map((group) => {
               const ringed = weak !== null && weak.first >= group.first && weak.first <= group.last
               const label = t('done.group', {
-                first: barNumber(group.first, pickup),
-                last: barNumber(group.last, pickup),
+                first: printedBarNumber([], group.first, pickup),
+                last: printedBarNumber([], group.last, pickup),
               })
               const slips = t('done.slips', { count: group.total })
               const pauses = group.pauses > 0 ? t('done.pauses', { count: group.pauses }) : null

@@ -1,4 +1,10 @@
-import { useState, type ReactNode } from 'react'
+import {
+  useState,
+  type ChangeEvent,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BARS_PER_LINE,
@@ -47,15 +53,7 @@ import {
   TUPLET_NUMBERS,
   LYRICS_PLACES,
 } from '@/shared/lib/notation'
-import {
-  CheckedRows,
-  ConfirmDialog,
-  Dropdown,
-  PanelFold,
-  say,
-  Segmented,
-  Stepper,
-} from '@/shared/ui'
+import { CheckedRows, Dropdown, PanelFold, sayUndo, Segmented, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -131,6 +129,26 @@ function LayoutSlider({
   )
 }
 
+function useTypedNumber(value: number, commit: (read: number) => void) {
+  const [text, setText] = useState<string | null>(null)
+  const keep = () => {
+    if (text === null) return
+    const read = Number.parseFloat(text.replace(',', '.'))
+    if (Number.isFinite(read)) commit(read)
+    setText(null)
+  }
+  return {
+    inputMode: 'decimal',
+    enterKeyHint: 'done',
+    value: text ?? String(value),
+    onChange: (event: ChangeEvent<HTMLInputElement>) => setText(event.target.value),
+    onBlur: keep,
+    onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
+      if (event.key === 'Enter') keep()
+    },
+  } as const
+}
+
 function MarginField({
   label,
   value,
@@ -140,26 +158,15 @@ function MarginField({
   value: number
   onChange: (value: number) => void
 }) {
-  const [text, setText] = useState<string | null>(null)
-  const keep = () => {
-    if (text === null) return
-    const read = Number.parseFloat(text.replace(',', '.'))
-    if (Number.isFinite(read)) onChange(Math.min(MARGIN_CM.max, Math.max(MARGIN_CM.min, read)))
-    setText(null)
-  }
+  const typed = useTypedNumber(value, (read) =>
+    onChange(Math.min(MARGIN_CM.max, Math.max(MARGIN_CM.min, read))),
+  )
   return (
     <label className="flex flex-col gap-1 text-sm text-muted-foreground">
       {label}
       <Input
         aria-label={label}
-        inputMode="decimal"
-        enterKeyHint="done"
-        value={text ?? String(value)}
-        onChange={(event) => setText(event.target.value)}
-        onBlur={keep}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') keep()
-        }}
+        {...typed}
         className="h-11 text-base text-foreground tabular-nums"
       />
     </label>
@@ -184,25 +191,15 @@ function TypedNumber({
   range: PointRange
   onChange: (value: number) => void
 }) {
-  const [text, setText] = useState<string | null>(null)
-  const keep = () => {
-    if (text === null) return
-    const read = Number.parseFloat(text.replace(',', '.'))
-    if (Number.isFinite(read) && stepped(read, range) !== value) onChange(stepped(read, range))
-    setText(null)
-  }
+  const typed = useTypedNumber(value, (read) => {
+    const next = stepped(read, range)
+    if (next !== value) onChange(next)
+  })
   return (
     <>
       <Input
         aria-label={`${label}, ${unit}`}
-        inputMode="decimal"
-        enterKeyHint="done"
-        value={text ?? String(value)}
-        onChange={(event) => setText(event.target.value)}
-        onBlur={keep}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') keep()
-        }}
+        {...typed}
         className="h-10 w-16 shrink-0 text-right text-base tabular-nums pointer-coarse:h-11"
       />
       <span className="w-14 shrink-0 text-sm text-muted-foreground">{unit}</span>
@@ -250,6 +247,17 @@ function NumberSlider({
       >
         <SliderLabel className="sr-only">{label}</SliderLabel>
       </Slider>
+    </div>
+  )
+}
+
+function TitledSegmented<V extends string>(props: ComponentProps<typeof Segmented<V>>) {
+  return (
+    <div className="flex flex-col gap-2">
+      <span aria-hidden className="font-semibold">
+        {props.label}
+      </span>
+      <Segmented {...props} />
     </div>
   )
 }
@@ -313,13 +321,12 @@ export function LayoutPanel() {
   const pieces = usePiecesStoreApi()
   const newLayout = usePieces((state) => state.newLayout)
   const isNewLayout = JSON.stringify(draft.layout ?? {}) === JSON.stringify(newLayout ?? {})
-  const useForNew = () => {
+  const keepForNew = () => {
     const was = newLayout
     setNewLayout(pieces, draft.layout)
-    say(t('layout.usedForNew'), { label: t('undo'), onClick: () => setNewLayout(pieces, was) })
+    sayUndo(t('layout.usedForNew'), () => setNewLayout(pieces, was))
   }
   const [open, setOpen] = useState<ReadonlySet<Group>>(new Set(['pages']))
-  const [resetting, setResetting] = useState(false)
   const set = (change: PieceLayout & { readonly barsPerLine?: number | undefined }) => {
     const next: { -readonly [K in keyof PieceLayout]: PieceLayout[K] } = {
       ...draft.layout,
@@ -327,6 +334,10 @@ export function LayoutPanel() {
     }
     if (next.barsPerLine === undefined) delete next.barsPerLine
     actions.dispatch({ type: 'layout', layout: next })
+  }
+  const reset = () => {
+    actions.dispatch({ type: 'layout', layout: newLayout ?? {} })
+    sayUndo(t('layout.resetDone'), () => actions.dispatch({ type: 'undo' }))
   }
   const toggle = (group: Group) => setOpen((was) => flipped(was, group))
   const fold = (group: Group, value: string, children: ReactNode) => (
@@ -344,20 +355,15 @@ export function LayoutPanel() {
     choices: readonly ChordPrint[K][],
     at: number,
   ) => (
-    <div className="flex flex-col gap-2">
-      <span aria-hidden className="font-semibold">
-        {t(`layout.chordPrint.${part}`)}
-      </span>
-      <Segmented
-        label={t(`layout.chordPrint.${part}`)}
-        value={layout.chordPrint[part]}
-        options={choices.map((each) => ({
-          value: each,
-          label: printedChords({ ...layout.chordPrint, [part]: each })[at] ?? each,
-        }))}
-        onChange={(chosen) => set({ chordPrint: { ...layout.chordPrint, [part]: chosen } })}
-      />
-    </div>
+    <TitledSegmented
+      label={t(`layout.chordPrint.${part}`)}
+      value={layout.chordPrint[part]}
+      options={choices.map((each) => ({
+        value: each,
+        label: printedChords({ ...layout.chordPrint, [part]: each })[at] ?? each,
+      }))}
+      onChange={(chosen) => set({ chordPrint: { ...layout.chordPrint, [part]: chosen } })}
+    />
   )
   const mm = (value: number) => t('layout.mm', { value: number(value) })
   const spacing = (value: number) =>
@@ -407,20 +413,15 @@ export function LayoutPanel() {
                 ))}
               </div>
             </fieldset>
-            <div className="flex flex-col gap-2">
-              <span aria-hidden className="font-semibold">
-                {t('layout.pageNumbers')}
-              </span>
-              <Segmented
-                label={t('layout.pageNumbers')}
-                value={layout.pageNumbers}
-                options={PAGE_NUMBERS.map((each) => ({
-                  value: each,
-                  label: t(`layout.pageNumberChoices.${each}`),
-                }))}
-                onChange={(pageNumbers) => set({ pageNumbers })}
-              />
-            </div>
+            <TitledSegmented
+              label={t('layout.pageNumbers')}
+              value={layout.pageNumbers}
+              options={PAGE_NUMBERS.map((each) => ({
+                value: each,
+                label: t(`layout.pageNumberChoices.${each}`),
+              }))}
+              onChange={(pageNumbers) => set({ pageNumbers })}
+            />
           </>,
         )}
         {fold(
@@ -471,20 +472,16 @@ export function LayoutPanel() {
           }),
           <>
             {(['first', 'later'] as const).map((system) => (
-              <div key={system} className="flex flex-col gap-2">
-                <span aria-hidden className="font-semibold">
-                  {t(`layout.staffNames.${system}`)}
-                </span>
-                <Segmented
-                  label={t(`layout.staffNames.${system}`)}
-                  value={layout.staffNames[system]}
-                  options={STAFF_NAME_FORMS.map((each) => ({
-                    value: each,
-                    label: t(`layout.staffNames.forms.${each}`),
-                  }))}
-                  onChange={(form) => set({ staffNames: { ...layout.staffNames, [system]: form } })}
-                />
-              </div>
+              <TitledSegmented
+                key={system}
+                label={t(`layout.staffNames.${system}`)}
+                value={layout.staffNames[system]}
+                options={STAFF_NAME_FORMS.map((each) => ({
+                  value: each,
+                  label: t(`layout.staffNames.forms.${each}`),
+                }))}
+                onChange={(form) => set({ staffNames: { ...layout.staffNames, [system]: form } })}
+              />
             ))}
           </>,
         )}
@@ -631,20 +628,15 @@ export function LayoutPanel() {
           'chords',
           printedChords(layout.chordPrint).join(', '),
           <>
-            <div className="flex flex-col gap-2">
-              <span aria-hidden className="font-semibold">
-                {t('layout.chordPlace')}
-              </span>
-              <Segmented
-                label={t('layout.chordPlace')}
-                value={layout.chordPlace}
-                options={CHORD_PLACES.map((each) => ({
-                  value: each,
-                  label: t(`layout.chordPlaceChoices.${each}`),
-                }))}
-                onChange={(chordPlace) => set({ chordPlace })}
-              />
-            </div>
+            <TitledSegmented
+              label={t('layout.chordPlace')}
+              value={layout.chordPlace}
+              options={CHORD_PLACES.map((each) => ({
+                value: each,
+                label: t(`layout.chordPlaceChoices.${each}`),
+              }))}
+              onChange={(chordPlace) => set({ chordPlace })}
+            />
             {printRow('majorSeventh', MAJOR_SEVENTHS, 0)}
             {printRow('minor', MINORS, 1)}
             {printRow('diminished', DIMINISHEDS, 2)}
@@ -653,20 +645,15 @@ export function LayoutPanel() {
         {fold(
           'lyrics',
           t(`layout.lyricsPlaceChoices.${layout.lyricsPlace}`),
-          <div className="flex flex-col gap-2">
-            <span aria-hidden className="font-semibold">
-              {t('layout.lyricsPlace')}
-            </span>
-            <Segmented
-              label={t('layout.lyricsPlace')}
-              value={layout.lyricsPlace}
-              options={LYRICS_PLACES.map((each) => ({
-                value: each,
-                label: t(`layout.lyricsPlaceChoices.${each}`),
-              }))}
-              onChange={(lyricsPlace) => set({ lyricsPlace })}
-            />
-          </div>,
+          <TitledSegmented
+            label={t('layout.lyricsPlace')}
+            value={layout.lyricsPlace}
+            options={LYRICS_PLACES.map((each) => ({
+              value: each,
+              label: t(`layout.lyricsPlaceChoices.${each}`),
+            }))}
+            onChange={(lyricsPlace) => set({ lyricsPlace })}
+          />,
         )}
         {fold(
           'text',
@@ -708,24 +695,13 @@ export function LayoutPanel() {
         )}
       </div>
       <div className="flex gap-2">
-        <Button variant="quiet" className="flex-1" disabled={isNewLayout} onClick={useForNew}>
+        <Button variant="quiet" className="flex-1" disabled={isNewLayout} onClick={keepForNew}>
           {t('layout.useForNew')}
         </Button>
-        <Button variant="quiet" disabled={isNewLayout} onClick={() => setResetting(true)}>
+        <Button variant="quiet" disabled={isNewLayout} onClick={reset}>
           {t('layout.reset')}
         </Button>
       </div>
-      <ConfirmDialog
-        open={resetting}
-        onOpenChange={setResetting}
-        title={t('layout.resetTitle')}
-        body={t('layout.resetBody')}
-        action={t('layout.reset')}
-        onConfirm={() => {
-          setResetting(false)
-          actions.dispatch({ type: 'layout', layout: newLayout ?? {} })
-        }}
-      />
     </div>
   )
 }

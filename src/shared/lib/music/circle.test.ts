@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CIRCLE_OF_FIFTHS, circleKey, randomKey } from './circle'
+import { CIRCLE_OF_FIFTHS, circleKey } from './circle'
 import { keySymbol } from './key'
-import { note } from './note'
 import { pitchClass } from './pitch'
 
 describe('CIRCLE_OF_FIFTHS', () => {
@@ -42,13 +41,5 @@ describe('circleKey', () => {
     expect(keySymbol(circleKey(pitchClass(3), true))).toBe('D#m')
     expect(keySymbol(circleKey(pitchClass(6), false))).toBe('F#')
     expect(keySymbol(circleKey(pitchClass(1), false))).toBe('D♭')
-  })
-})
-
-describe('randomKey', () => {
-  it('picks any of the 24 keys but the one shown', () => {
-    const c = { tonic: note('C'), minor: false }
-    expect(randomKey(() => 0, c)).toEqual({ tonic: note('A'), minor: true })
-    expect(randomKey(() => 0.9999, c)).toEqual({ tonic: note('D'), minor: true })
   })
 })

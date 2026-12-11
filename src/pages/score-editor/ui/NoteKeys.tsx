@@ -23,7 +23,6 @@ import {
   beamedAs,
   beamMarked,
   flippable,
-  canRegroup,
   canExplode,
   canExchangeVoices,
   canSwapHands,
@@ -178,7 +177,7 @@ export function AccidentalKeys({
         key={label}
         label={label}
         tool={tool}
-        id={`accidental${accidental}`}
+        recentName={`accidental${accidental}`}
         pressed={carried[i] ?? false}
         disabled={!spelt}
         reason={t('reason.chooseNote')}
@@ -357,7 +356,7 @@ function ModeKeys() {
           key={each}
           label={t(`mode.${each}`)}
           tool={each === 'chord' ? undefined : 'mode'}
-          id={`mode:${each}`}
+          recentName={`mode:${each}`}
           pressed={mode === each}
           onClick={() => actions.dispatch({ type: 'mode', mode: each })}
         >
@@ -413,7 +412,7 @@ function AddOnDragKey() {
   return (
     <PaletteKey
       label={t('addOnDrag')}
-      id="addOnDrag"
+      recentName="addOnDrag"
       pressed={on}
       onClick={() => actions.dispatch({ type: 'addOnDrag' })}
     >
@@ -1093,6 +1092,7 @@ function CrossKeys() {
       key={to}
       label={t(to === 'upper' ? 'crossUp' : 'crossDown')}
       disabled={!piano}
+      reason={t('reason.onPianoStaff')}
       onClick={() => actions.dispatch({ type: 'cross', to })}
     >
       <CrossIcon up={to === 'upper'} />
@@ -1155,7 +1155,7 @@ function RegroupKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const chosen = useEditorState((state) => spellNotes(state).length > 0)
-  const regroupable = useEditorState(canRegroup)
+  const regroupable = useEditorState(beamMarked)
   return (
     <PaletteKey
       label={t('regroup')}
@@ -1727,10 +1727,7 @@ export function PitchKeys() {
   ] as const
   return (
     <KeyGrid>
-      <AccidentalKeys accidentals={DOUBLE_ACCIDENTALS} />
-      <NaturalSignKeys />
-      <QuarterToneKeys />
-      <MicrotoneKeys />
+      <KeyAccidentalKeys />
       {use(ToolbarHere) ? null : <RespellKey />}
       <CourtesyKey />
       <RemoveAccidentalsKey />

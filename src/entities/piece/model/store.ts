@@ -8,6 +8,7 @@ import {
   isCount,
   isOneOf,
   isRecord,
+  plainText,
   savedObject,
   type SavingOptions,
 } from '@/shared/lib'
@@ -22,6 +23,7 @@ import {
 } from '@/shared/lib/music'
 import { barTicksOf, chartOf, stavesOf } from './chart'
 import { ContentError } from './content-error'
+import { NO_CHORD } from './parse-chart'
 import { readNote } from './song-facts'
 import { musicOf, type PieceMusic } from './music'
 import { readPedalLine, writePedalLine } from './pedal-line'
@@ -117,6 +119,11 @@ const isClef = isOneOf(CLEFS)
 const isText = (value: unknown): value is string => typeof value === 'string'
 const isLyricsStaff = (value: unknown, staves: number): value is LyricsStaff =>
   value === 'rh' || (isCount(value) && value < staves)
+const tempoWithin = (value: number): number =>
+  Math.min(
+    PIECE_TEMPO.max,
+    Math.max(PIECE_TEMPO.min, Math.round(value * TICKS_PER_BEAT) / TICKS_PER_BEAT),
+  )
 const isTempo = (value: unknown): value is number =>
   typeof value === 'number' &&
   Math.abs(value * TICKS_PER_BEAT - Math.round(value * TICKS_PER_BEAT)) < 1e-6 &&
@@ -281,19 +288,74 @@ export function readSharedSong(saved: unknown): SharedSong | null {
   return { title, music }
 }
 
-function songOf(saved: unknown): OwnSong | null {
-  if (!isRecord(saved) || !isOwnSongId(saved.id)) return null
-  const song = readSharedSong(saved)
-  if (!song) return null
+const MENDED = { key: 'C', meter: '4/4', tempo: 80, pattern: 'r1' } as const
+
+const NOTES_FIELDS = ['staves', 'leadSheet', 'hands', 'ossia', 'lyrics', 'lyricsOn'] as const
+
+function mended(saved: Record<string, unknown>): Record<string, unknown> {
+  const { key, meter, tempo, pattern, sections, staves } = saved
+  const read = Array.isArray(sections)
+    ? sections.flatMap((section) => (sectionOf(section) === null ? [] : [section]))
+    : []
+  return {
+    ...saved,
+    key: isKeyText(key) ? key : MENDED.key,
+    meter: isMeter(meter) ? meter : MENDED.meter,
+    tempo: typeof tempo === 'number' && Number.isFinite(tempo) ? tempoWithin(tempo) : MENDED.tempo,
+    pattern: isPatternId(pattern) ? pattern : MENDED.pattern,
+    sections: read.length > 0 ? read : [{ kind: 'verse', lines: [NO_CHORD] }],
+    staves: Array.isArray(staves) ? staves.filter((staff) => staffOf(staff) !== null) : undefined,
+  }
+}
+
+const withoutNotes = (saved: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(
+    Object.entries(saved).filter(([field]) => !NOTES_FIELDS.some((notes) => notes === field)),
+  )
+
+function mendedMusic(saved: Record<string, unknown>): PieceMusic | null {
+  const near = mended(saved)
+  const bare = withoutNotes(near)
+  return (
+    musicOfSaved(near) ??
+    musicOfSaved(bare) ??
+    musicOfSaved({ ...bare, sections: [{ kind: 'verse', lines: [NO_CHORD] }] })
+  )
+}
+
+type SetAside = (part: unknown) => void
+
+function versionOf(id: string, saved: unknown, setAside: SetAside): PieceMusic | null {
+  const music = musicOfSaved(saved)
+  if (music) return music
+  setAside({ versions: { [id]: saved } })
+  return isRecord(saved) ? musicOfSaved(mended(saved)) : null
+}
+
+function songOf(saved: unknown, setAside: SetAside): OwnSong | null {
+  if (!isRecord(saved)) {
+    setAside({ songs: [saved] })
+    return null
+  }
+  const named = isText(saved.title) ? songTitle(saved.title) : null
+  const title =
+    named ?? (isText(saved.title) ? songTitle(plainText(saved.title).slice(0, TITLE_MAX)) : null)
+  const whole = musicOfSaved(saved)
+  const added =
+    isText(saved.added) && !Number.isNaN(Date.parse(saved.added)) ? saved.added : undefined
+  if (!whole || named === null || added === undefined || !isOwnSongId(saved.id))
+    setAside({ songs: [saved] })
+  const music = whole ?? mendedMusic(saved)
+  if (!isOwnSongId(saved.id) || title === null || !music) return null
+  const { title: _title, ...kept } = music
   const author = isText(saved.author) ? saved.author.trim().slice(0, TITLE_MAX) : ''
   const note = readNote(saved.note)
   const publicId = isText(saved.publicId) ? saved.publicId.trim().slice(0, TITLE_MAX) : ''
-  if (!isText(saved.added) || Number.isNaN(Date.parse(saved.added))) return null
   return {
     id: saved.id,
-    title: song.title,
-    added: saved.added,
-    ...song.music,
+    title,
+    added: added ?? new Date(0).toISOString(),
+    ...kept,
     ...(author ? { author } : {}),
     ...(publicId ? { publicId } : {}),
     ...(note ? { note } : {}),
@@ -303,19 +365,24 @@ function songOf(saved: unknown): OwnSong | null {
 const same = <T>(read: T, held: T | undefined): T =>
   held !== undefined && JSON.stringify(held) === JSON.stringify(read) ? held : read
 
-function sanitize(persisted: unknown, current: PiecesState): PiecesState {
+function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside): PiecesState {
   const saved = savedObject<PiecesState>(persisted)
   const versions: Record<PieceId, PieceMusic> = {}
   if (isRecord(saved.versions)) {
     for (const [id, value] of Object.entries(saved.versions)) {
-      const music = musicOfSaved(value)
-      if (music && !isOwnSongId(id)) versions[id] = same(music, current.versions[id])
+      if (isOwnSongId(id)) continue
+      const music = versionOf(id, value, setAside)
+      if (music) versions[id] = same(music, current.versions[id])
     }
   }
   const seen = new Set<OwnSongId>()
   const songs = (Array.isArray(saved.songs) ? saved.songs : []).flatMap((value) => {
-    const song = songOf(value)
-    if (!song || seen.has(song.id)) return []
+    const song = songOf(value, setAside)
+    if (!song) return []
+    if (seen.has(song.id)) {
+      setAside({ songs: [value] })
+      return []
+    }
     seen.add(song.id)
     return [
       same(
