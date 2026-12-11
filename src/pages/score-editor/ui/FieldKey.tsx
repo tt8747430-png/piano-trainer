@@ -42,6 +42,7 @@ const KEYS = {
   },
   ornaments: { label: 'typed.ornaments', sign: 'tr…', face: SERIF_SIGN, tool: 'typeOrnaments' },
   repeats: { label: 'typed.repeats', sign: 'D.C.…', face: SERIF_SIGN, tool: 'typeRepeats' },
+  tuplet: { label: 'typed.tuplet', sign: '5:3…', face: SERIF_SIGN, tool: 'typeTuplet' },
   clef: { label: 'typed.clef', sign: '𝄞…', face: SERIF_SIGN, tool: 'typeClef' },
   holds: { label: 'typed.holds', sign: '𝄐…', face: SERIF_SIGN, tool: 'typeHolds' },
   bars: { label: 'typed.bars', sign: '+4…', face: SERIF_SIGN, tool: 'typeBars' },

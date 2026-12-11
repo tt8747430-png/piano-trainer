@@ -131,6 +131,14 @@ describe('createPiecesStore', () => {
     expect(restored({ versions: { bz1: broken } }).versions).toEqual({})
   })
 
+  it('keeps a tuplet’s own ratio, five eighths in the time of three, and drops one no tuplet has', () => {
+    const notes = 'C5/3:10[ratio:5:3:8] D5/3:10 E5/3:10 F5/3:10 G5/3:10'
+    const music = { ...MUSIC, staves: [{ notes }] }
+    expect(restored({ versions: { bz1: music } }).versions.bz1?.staves?.[0]?.notes).toBe(notes)
+    const broken = { ...MUSIC, staves: [{ notes: 'C5/1:2[ratio:4:2:8]' }] }
+    expect(restored({ versions: { bz1: broken } }).versions).toEqual({})
+  })
+
   it('keeps a tempo range’s upper value only above the tempo and within the tempo’s limits', () => {
     const read = (tempoTo: unknown) => restored({ versions: { bz1: { ...MUSIC, tempoTo } } })
     expect(read(64).versions.bz1).toMatchObject({ tempo: 56, tempoTo: 64 })

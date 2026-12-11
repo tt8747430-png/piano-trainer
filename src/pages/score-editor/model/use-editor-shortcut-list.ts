@@ -99,6 +99,11 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('typeRepeats'),
     },
     {
+      label: t('typed.tuplet'),
+      shown: keys('typeTuplet'),
+      run: () => run.tool('typeTuplet'),
+    },
+    {
       label: t('typed.clef'),
       shown: keys('typeClef'),
       run: () => run.tool('typeClef'),

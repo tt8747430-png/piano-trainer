@@ -90,3 +90,54 @@ describe('scoreToMusicXml’s chord symbols', () => {
     ])
   })
 })
+
+describe('scoreToMusicXml’s tuplet ratios', () => {
+  const B = beatsToTicks(1)
+  const quintuplet = (first: number): TimedMusic => {
+    const eighth = (3 * B) / 10
+    const starts = [0, 2 * eighth, 3 * eighth, 4 * eighth]
+    return {
+      ...twoBars('4/4'),
+      notes: starts.map((startTick, i) => ({
+        midi: midi(60),
+        spelled: note('C'),
+        hand: 'rh',
+        startTick,
+        durationTicks: i === 0 ? first : eighth,
+        ...(i === 0 ? { marks: { ratio: { num: 5, numbase: 3, unit: 8 } } } : {}),
+      })),
+    }
+  }
+
+  it('writes five eighths in the time of three with their ratio and base, read back the same (N3.6)', () => {
+    const music = quintuplet((6 * B) / 10)
+    const xml = scoreToMusicXml(notate(music))
+    expect(xml).toContain(
+      '<time-modification><actual-notes>5</actual-notes><normal-notes>3</normal-notes><normal-type>eighth</normal-type></time-modification>',
+    )
+    expect(xml).toMatch(/<tuplet type="start" show-number="both"\/>/)
+    const read = readMusicXml(xml)
+    expect(read.notes.map(({ startTick, durationTicks }) => [startTick, durationTicks])).toEqual(
+      music.notes.map(({ startTick, durationTicks }) => [startTick, durationTicks]),
+    )
+    expect(read.notes[0]?.marks?.ratio).toEqual({ num: 5, numbase: 3, unit: 8 })
+    expect(read.notes.slice(1).some((n) => n.marks?.ratio)).toBe(false)
+  })
+
+  it('keeps an ordinary triplet’s number alone and reads it back with no ratio of its own', () => {
+    const triplets: TimedMusic = {
+      ...twoBars('4/4'),
+      notes: [0, 1, 2].map((i) => ({
+        midi: midi(60),
+        spelled: note('C'),
+        hand: 'rh',
+        startTick: (i * B) / 3,
+        durationTicks: B / 3,
+      })),
+    }
+    const xml = scoreToMusicXml(notate(triplets))
+    expect(xml).toContain('show-number="actual"')
+    expect(xml).not.toContain('normal-type')
+    expect(readMusicXml(xml).notes.some((n) => n.marks?.ratio)).toBe(false)
+  })
+})

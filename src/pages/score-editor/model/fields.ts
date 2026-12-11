@@ -50,6 +50,7 @@ export function fieldClosedBy(
     case 'repeats':
       return null
     case 'clef':
+    case 'tuplet':
       return layer === 'chords' ? 'staff' : null
     case 'text':
     case 'figures':

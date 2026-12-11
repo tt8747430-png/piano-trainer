@@ -159,6 +159,7 @@ import { passNotes } from './passes'
 import { swapped } from './swap'
 import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
+import { withRatio } from './ratios'
 import { NOTE_VALUES, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
 
 function rowAfterRemoving(next: Draft, layer: Layer, place: number): Layer {
@@ -179,8 +180,13 @@ function valueChosen(state: EditorState, value: ChosenValue, joins = false): Edi
   if (state.layer === 'chords' || chosenNotes(state).length === 0)
     return { ...state, value, struck: null }
   const ticks = ticksOf(value, state.draft.meter)
-  const set = setDuration(state.draft, state.layer, chosenSpan(state), ticks)
   const onsets = new Set(chosenNotes(state).map((n) => n.startTick))
+  const set = withRatio(
+    setDuration(state.draft, state.layer, chosenSpan(state), ticks),
+    state.layer,
+    [...onsets],
+    value,
+  )
   const group = value.tuplet && onsets.size === 1 ? ticks * value.tuplet.num : 0
   const filled =
     group > ticks
@@ -536,7 +542,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       const value =
         action.type === 'dot'
           ? toggledDot(shown, draft.meter, action.dots)
-          : toggledTuplet(shown, action.num, draft.meter)
+          : toggledTuplet(shown, action.num, draft.meter, action.numbase)
       return value === shown ? state : valueChosen(state, value)
     }
     case 'insertScope':

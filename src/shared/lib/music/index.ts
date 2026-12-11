@@ -386,6 +386,7 @@ export {
   type GraceNote,
   type Hairpin,
   type NoteMarks,
+  type TupletRatio,
   type Arpeggio,
   type CurveSide,
   ON_THE_NOTE,

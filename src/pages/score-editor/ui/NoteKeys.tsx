@@ -886,6 +886,7 @@ function TupletsKey({ upright = false }: { upright?: boolean }) {
             {TUPLET_COUNTS.map((num) => (
               <TupletKey key={num} num={num} />
             ))}
+            <FieldKey field="tuplet" />
           </KeyGrid>
         </PaletteFormContext>
       </PopoverContent>

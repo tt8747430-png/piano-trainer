@@ -12,6 +12,7 @@ import {
   notesOf,
   type Where,
 } from './notes'
+import { ratioAt } from './ratios'
 import type { EditorState, TickSpan } from './state'
 import { valueOf, type ChosenValue } from './values'
 
@@ -61,5 +62,7 @@ export function takenAway(state: EditorState, layer: NoteLayer, where: Tick | Ti
 
 export function shownValue(state: EditorState): ChosenValue | null {
   const [first] = chosenNotes(state)
-  return first ? valueOf(first.durationTicks, state.draft.meter) : state.value
+  if (!first || state.layer === 'chords') return state.value
+  const within = ratioAt(state.draft, state.layer, first.startTick)
+  return valueOf(first.durationTicks, state.draft.meter, within)
 }

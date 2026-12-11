@@ -180,10 +180,12 @@ export const editor = {
     repeats: '1, D.C., %',
     ornaments: 'tr, arp, gliss',
     techniques: 'ped, *, legato',
+    tuplet: '3, 5:3, 7:6',
   },
   typed: {
     moveBy: 'Move by beats',
     techniques: 'Type a technique or pedal',
+    tuplet: 'Type a tuplet',
     ornaments: 'Type an ornament',
     repeats: 'Type a repeat, ending or jump',
     clef: 'Type a clef',
@@ -660,6 +662,7 @@ export const editor = {
     doubleDotted: 'double-dotted {{value}}',
     tripleDotted: 'triple-dotted {{value}}',
     tuplet: '{{value}} {{tuplet}}',
+    ratioTuplet: '{{value}} {{tuplet}} {{num}}:{{numbase}}',
     tuplets: {
       duplet: 'duplet',
       triplet: 'triplet',

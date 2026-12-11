@@ -470,11 +470,18 @@ export type PlayPass = (typeof PLAY_PASSES)[number]
 export const playsOnPass = (marks: NoteMarks | undefined, pass: number): boolean =>
   marks?.passes === undefined || marks.passes.some((each) => each === pass)
 
+export interface TupletRatio {
+  readonly num: number
+  readonly numbase: number
+  readonly unit: number
+}
+
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]
   readonly articSide?: CurveSide
   readonly tieSide?: CurveSide
   readonly tupletSide?: CurveSide
+  readonly ratio?: TupletRatio
   readonly ornament?: Ornament
   readonly arpeggio?: Arpeggio
   readonly slurStart?: SlurStart

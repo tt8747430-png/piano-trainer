@@ -55,6 +55,7 @@ const PLACES = {
   repeats: OVER,
   ornaments: OVER,
   techniques: OVER,
+  tuplet: OVER,
   staffName: ON,
 } as const satisfies Readonly<Record<Kind, object>>
 
@@ -77,6 +78,7 @@ const FACES = {
   repeats: 'w-36 text-center font-display font-semibold',
   ornaments: 'w-32 text-center font-display font-semibold',
   techniques: 'w-36 text-center font-display italic',
+  tuplet: 'w-24 text-center font-display font-semibold tabular-nums',
   staffName: 'w-44 font-display',
 } as const satisfies Readonly<Record<Kind, string>>
 
@@ -99,6 +101,7 @@ const INPUT_MODES = {
   repeats: 'text',
   ornaments: 'text',
   techniques: 'text',
+  tuplet: 'text',
   staffName: 'text',
 } as const satisfies Readonly<Record<Kind, 'text' | 'numeric'>>
 

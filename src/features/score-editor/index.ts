@@ -94,6 +94,7 @@ export {
   NOTE_VALUES,
   takesDot,
   takesTuplet,
+  tupletChosen,
   TUPLET_WORDS,
   valueOf,
   type ChosenValue,

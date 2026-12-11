@@ -30,6 +30,7 @@ export type SheetField =
   | { readonly kind: 'repeats' }
   | { readonly kind: 'ornaments' }
   | { readonly kind: 'techniques' }
+  | { readonly kind: 'tuplet' }
 
 export interface FieldBox {
   readonly left: number

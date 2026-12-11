@@ -182,10 +182,12 @@ export const editor: LocaleResources['editor'] = {
     repeats: '1, D.C., %',
     ornaments: 'tr, arp, gliss',
     techniques: 'ped, *, legato',
+    tuplet: '3, 5:3, 7:6',
   },
   typed: {
     moveBy: 'Сдвинуть на доли',
     techniques: 'Введите приём или педаль',
+    tuplet: 'Введите иррациональную группу',
     ornaments: 'Введите украшение',
     repeats: 'Введите повтор, вольту или переход',
     clef: 'Введите ключ',
@@ -670,6 +672,7 @@ export const editor: LocaleResources['editor'] = {
     doubleDotted: '{{value}} с двумя точками',
     tripleDotted: '{{value}} с тремя точками',
     tuplet: '{{value}} в {{tuplet}}',
+    ratioTuplet: '{{value}} в {{tuplet}} {{num}}:{{numbase}}',
     tuplets: {
       duplet: 'дуоли',
       triplet: 'триоли',

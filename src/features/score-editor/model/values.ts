@@ -1,5 +1,12 @@
 import type { Meter } from '@/shared/lib/music'
-import { ticksOf, tupletOf, type Duration, type TupletCount } from '@/shared/lib/notation'
+import {
+  isTupletRatio,
+  ticksOf,
+  tupletOf,
+  type Duration,
+  type Tuplet,
+  type TupletCount,
+} from '@/shared/lib/notation'
 
 export const NOTE_VALUES = [0.5, 1, 2, 4, 8, 16, 32, 64] as const
 
@@ -12,8 +19,20 @@ export interface ChosenValue extends Duration {
 export const takesDot = (value: ChosenValue['value'], meter: Meter, dots: Dots = 1): boolean =>
   Number.isInteger(ticksOf({ value, dots }, meter))
 
-export const takesTuplet = (value: ChosenValue['value'], num: number, meter: Meter): boolean => {
-  const tuplet = tupletOf(num, meter)
+export const tupletChosen = (num: number, meter: Meter, numbase?: number): Tuplet | null =>
+  numbase === undefined
+    ? tupletOf(num, meter)
+    : isTupletRatio(num, numbase)
+      ? { num, numbase }
+      : null
+
+export const takesTuplet = (
+  value: ChosenValue['value'],
+  num: number,
+  meter: Meter,
+  numbase?: number,
+): boolean => {
+  const tuplet = tupletChosen(num, meter, numbase)
   return tuplet !== null && Number.isInteger(ticksOf({ value, dots: 0, tuplet }, meter))
 }
 
@@ -26,7 +45,9 @@ export function withValue(
 ): ChosenValue {
   const { tuplet } = chosen
   if (tuplet) {
-    return takesTuplet(value, tuplet.num, meter) ? { value, dots: 0, tuplet } : { value, dots: 0 }
+    return takesTuplet(value, tuplet.num, meter, tuplet.numbase)
+      ? { value, dots: 0, tuplet }
+      : { value, dots: 0 }
   }
   return {
     value,
@@ -39,27 +60,51 @@ export function toggledDot(chosen: ChosenValue, meter: Meter, dots: Dots = 1): C
   return takesDot(chosen.value, meter, dots) ? { value: chosen.value, dots } : chosen
 }
 
-export function toggledTuplet(chosen: ChosenValue, num: TupletCount, meter: Meter): ChosenValue {
-  if (chosen.tuplet?.num === num) return { value: chosen.value, dots: 0 }
-  const tuplet = tupletOf(num, meter)
-  return tuplet && takesTuplet(chosen.value, num, meter)
+export function toggledTuplet(
+  chosen: ChosenValue,
+  num: TupletCount,
+  meter: Meter,
+  numbase?: number,
+): ChosenValue {
+  const tuplet = tupletChosen(num, meter, numbase)
+  if (
+    chosen.tuplet?.num === num &&
+    (numbase === undefined || tuplet?.numbase === chosen.tuplet.numbase)
+  )
+    return { value: chosen.value, dots: 0 }
+  return tuplet && takesTuplet(chosen.value, num, meter, numbase)
     ? { value: chosen.value, dots: 0, tuplet }
     : chosen
 }
 
-export function valueOf(ticks: number, meter: Meter): ChosenValue | null {
-  const tuplets = ([3, 5, 6, 7, 9, 2, 4, 8] as const).flatMap((num) => {
+const USUAL_FIRST = [3, 5, 6, 7, 9, 2, 4, 8] as const
+
+const usualTuplets = (meter: Meter): Tuplet[] =>
+  USUAL_FIRST.flatMap((num) => {
     const tuplet = tupletOf(num, meter)
     return tuplet ? [tuplet] : []
   })
+
+export function valueOf(
+  ticks: number,
+  meter: Meter,
+  ratio: Tuplet | null = null,
+): ChosenValue | null {
+  if (ratio) {
+    const inside = NOTE_VALUES.find(
+      (value) => ticksOf({ value, dots: 0, tuplet: ratio }, meter) === ticks,
+    )
+    if (inside !== undefined) return { value: inside, dots: 0, tuplet: ratio }
+  }
   for (const value of NOTE_VALUES) {
     for (const dots of [0, 1, 2, 3] as const) {
       const chosen = { value, dots }
       if (ticksOf(chosen, meter) === ticks) return chosen
     }
   }
+  const usual = usualTuplets(meter)
   for (const value of NOTE_VALUES) {
-    for (const tuplet of tuplets) {
+    for (const tuplet of usual) {
       const chosen = { value, dots: 0 as const, tuplet }
       if (ticksOf(chosen, meter) === ticks) return chosen
     }

@@ -54,7 +54,7 @@ import {
 } from './types'
 import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
 import { barStartOf, beamedStems, beamPlan, type NotationStyle } from './beams'
-import { ticksOf } from './values'
+import { isUsualTuplet, ticksOf } from './values'
 
 const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
   cross: 'head.shape="x"',
@@ -146,13 +146,16 @@ const HAIRPIN_WORDS = {
 
 export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement'>
 
-function tupletLook(style: NotationStyle | undefined, own: NoteMarks | undefined): string {
-  const number = own?.tupletNoNumber
-    ? ' num.visible="false"'
-    : style?.tupletNumber === 'ratio'
-      ? ' num.format="ratio"'
-      : style?.tupletNumber === 'none'
-        ? ' num.visible="false"'
+function tupletLook(
+  style: NotationStyle | undefined,
+  own: NoteMarks | undefined,
+  usual: boolean,
+): string {
+  const number =
+    own?.tupletNoNumber || style?.tupletNumber === 'none'
+      ? ' num.visible="false"'
+      : style?.tupletNumber === 'ratio' || !usual
+        ? ' num.format="ratio"'
         : ''
   const bracket = own?.tupletNoBracket
     ? ' bracket.visible="false"'
@@ -806,7 +809,7 @@ class Writer {
         const placed = side ? ` bracket.place="${side}" num.place="${side}"` : ''
         return [
           opens(tuplets, index) && tuplet
-            ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style, tupletMarks)}${placed}>`
+            ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style, tupletMarks, isUsualTuplet(tuplet, this.score.meter))}${placed}>`
             : '',
           opens(beams, index) ? beamOpen(events, beams, index, layer) : '',
           paired.has(index) ? `<fTrem unitdur="${paired.get(index)?.unit}">` : '',

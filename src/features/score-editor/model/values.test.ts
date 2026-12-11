@@ -13,4 +13,20 @@ describe('a length named as a note value', () => {
     const ticks = ticksOf({ value: 8, dots: 0, tuplet }, '4/4')
     expect(valueOf(ticks, '4/4')).toEqual({ value: 8, dots: 0, tuplet })
   })
+
+  it('names five eighths in the time of three by the ratio they stand in, and none outside one', () => {
+    expect(valueOf((3 * 5040) / 10, '4/4')).toBeNull()
+    expect(valueOf((3 * 5040) / 10, '4/4', { num: 5, numbase: 3 })).toEqual({
+      value: 8,
+      dots: 0,
+      tuplet: { num: 5, numbase: 3 },
+    })
+    const dottedSixteenth = ticksOf({ value: 16, dots: 1 }, '4/4')
+    expect(valueOf(dottedSixteenth, '4/4')).toEqual({ value: 16, dots: 1 })
+    expect(valueOf(dottedSixteenth, '4/4', { num: 4, numbase: 3 })).toEqual({
+      value: 8,
+      dots: 0,
+      tuplet: { num: 4, numbase: 3 },
+    })
+  })
 })

@@ -33,7 +33,18 @@ export {
   type Tuplet,
   type WrittenNote,
 } from './types'
-export { NOTE_VALUES, ticksOf, TUPLET_COUNTS, tupletOf, valuesOf, type TupletCount } from './values'
+export {
+  isTupletRatio,
+  isUsualTuplet,
+  NOTE_VALUES,
+  ratioWindow,
+  ticksOf,
+  TUPLET_BASES,
+  TUPLET_COUNTS,
+  tupletOf,
+  valuesOf,
+  type TupletCount,
+} from './values'
 export { labelLead, lineLead, measureWidths } from './measure-widths'
 export {
   BAR_MARK_KINDS,

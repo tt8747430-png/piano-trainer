@@ -197,6 +197,12 @@ export const TOOL_SHORTCUTS = {
     alt: true,
     does: { type: 'field', field: 'repeats' },
   },
+  typeTuplet: {
+    code: 'Semicolon',
+    cap: ';',
+    shift: true,
+    does: { type: 'field', field: 'tuplet' },
+  },
   typeClef: { code: 'KeyC', cap: 'C', shift: true, does: { type: 'field', field: 'clef' } },
   typeHolds: { code: 'KeyH', cap: 'H', shift: true, does: { type: 'field', field: 'holds' } },
   typeBars: { code: 'KeyB', cap: 'B', shift: true, does: { type: 'field', field: 'bars' } },

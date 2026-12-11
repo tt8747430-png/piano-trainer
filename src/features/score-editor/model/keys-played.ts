@@ -4,6 +4,7 @@ import { setChord } from './chords'
 import { commit } from './history'
 import { isHandLayer } from './draft'
 import { addToChord, insertNotes, notesAt, repitchNotes, writeNotes } from './notes'
+import { withRatio } from './ratios'
 import type { EditorState, Struck } from './state'
 import { barAt, totalTicks } from './timeline'
 
@@ -87,7 +88,7 @@ export function keyPlayed(
     state.mode === 'insert'
       ? insertNotes(draft, layer, caret, [key], ticks, state.insertScope === 'global')
       : writeNotes(draft, layer, caret, [key], ticks)
-  return commit(state, result.draft, {
+  return commit(state, withRatio(result.draft, layer, [caret], state.value), {
     caret: result.end,
     struck: { at: caret, time, keys: [key], layer, written: true },
   })

@@ -46,6 +46,7 @@ import {
   type Midi,
   type NoteLyrics,
   type NoteMarks,
+  type TupletRatio,
   type OctaveLine,
   type BracketLine,
   type Ornament,
@@ -66,6 +67,7 @@ import {
   QUALIFIER_TEXT,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
+import { isTupletRatio, isUsualTuplet, NOTE_VALUES } from '@/shared/lib/notation'
 import { harmonyLook, readHarmony } from './harmony'
 import { APP_FIELD, JUMP_WORDS } from './write'
 import {
@@ -661,7 +663,12 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             break
           }
           case 'note': {
-            const read = readNote(child, (duration) => exact(duration, divisions.value), quarter)
+            const read = readNote(
+              child,
+              (duration) => exact(duration, divisions.value),
+              quarter,
+              meter,
+            )
             if (read.kind === 'skip') {
               leave('notes')
               if (!read.chord && !read.grace) at += read.ticks
@@ -1130,6 +1137,19 @@ function noteTicks(
   return Math.abs(written - given) <= toTicks(1) ? written : given
 }
 
+function ratioOf(note: XmlElement, meter: Meter): TupletRatio | undefined {
+  const modification = childOf(note, 'time-modification')
+  const num = modification && numberAt(modification, 'actual-notes')
+  const numbase = modification && numberAt(modification, 'normal-notes')
+  const type = (modification && textAt(modification, 'normal-type')) ?? textAt(note, 'type') ?? ''
+  const quarters = TYPE_QUARTERS[type]
+  const unit =
+    quarters === undefined ? undefined : NOTE_VALUES.find((value) => value * quarters === 4)
+  if (num === undefined || numbase === undefined || unit === undefined) return undefined
+  if (!isTupletRatio(num, numbase) || isUsualTuplet({ num, numbase }, meter)) return undefined
+  return { num, numbase, unit }
+}
+
 const MICROTONE_OF_SMUFL: ReadonlyMap<string, Microtone> = new Map(
   MICROTONES.map((kind) => [MICROTONE_SMUFL[kind], kind]),
 )
@@ -1138,6 +1158,7 @@ function readNote(
   note: XmlElement,
   toTicks: (duration: number) => number,
   quarter: number,
+  meter: Meter,
 ): NoteRead {
   const chord = childOf(note, 'chord') !== undefined
   const graceElement = childOf(note, 'grace')
@@ -1200,6 +1221,11 @@ function readNote(
           if (child.attrs.type === 'stop') tieStop = true
           if (child.attrs.type === 'let-ring') marks.laissezVibrer = true
           break
+        case 'tuplet': {
+          const ratio = child.attrs.type === 'start' ? ratioOf(note, meter) : undefined
+          if (ratio) marks.ratio = ratio
+          break
+        }
         case 'slur':
           if (child.attrs.type === 'start') marks.slurStart = slurSide(child.attrs)
           if (child.attrs.type === 'start' && child.attrs['line-type'] === 'dashed')

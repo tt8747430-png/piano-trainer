@@ -136,3 +136,22 @@ describe('writeMarks', () => {
     expect(readMarks(marks ? writeMarks(marks) : '')).toEqual(marks)
   })
 })
+
+describe('a tuplet’s own ratio (N3.6)', () => {
+  it('reads and writes five in the time of three eighths, seven in six sixteenths, two in three', () => {
+    expect(readMarks('ratio:5:3:8')).toEqual({ ratio: { num: 5, numbase: 3, unit: 8 } })
+    expect(readMarks('ratio:7:6:16,acc')).toEqual({
+      articulations: ['accent'],
+      ratio: { num: 7, numbase: 6, unit: 16 },
+    })
+    expect(writeMarks({ ratio: { num: 2, numbase: 3, unit: 4 } })).toBe('ratio:2:3:4')
+    expect(readMarks(writeMarks({ ratio: { num: 4, numbase: 3, unit: 0.5 } }))).toEqual({
+      ratio: { num: 4, numbase: 3, unit: 0.5 },
+    })
+  })
+
+  it('reads no ratio that is no tuplet, no count past nine and no note value it cannot draw', () => {
+    for (const word of ['ratio:4:2:8', 'ratio:6:3:8', 'ratio:11:8:8', 'ratio:5:3:3', 'ratio:5:0:8'])
+      expect(readMarks(word)).toBeNull()
+  })
+})

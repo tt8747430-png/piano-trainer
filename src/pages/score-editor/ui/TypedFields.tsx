@@ -23,9 +23,13 @@ import {
   barsOf,
   isHandLayer,
   meterAt,
+  shownValue,
+  takesTuplet,
+  tupletChosen,
   type BarMarkChoice,
   type EditorAction,
 } from '@/features/score-editor'
+import { TUPLET_COUNTS } from '@/shared/lib/notation'
 import { localText, useLocale } from '@/shared/i18n'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useClefAt } from '../model/use-clef-at'
@@ -48,6 +52,7 @@ type Typed = {
     | 'repeats'
     | 'ornaments'
     | 'techniques'
+    | 'tuplet'
   readonly shown: string
   readonly write: (text: string) => boolean
   readonly hint?: string
@@ -176,6 +181,40 @@ export function IntervalField({ anchor }: { anchor: HTMLElement | null }) {
       shown=""
       write={write}
       hint={t('typedHint.interval')}
+    />
+  )
+}
+
+const TYPED_TUPLET = /^([2-9])(?::([1-9]))?$/
+
+export function TupletField({ anchor }: { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
+  const { actions, store } = useScoreEditorContext()
+  const shown = useEditorState((state) => {
+    const tuplet = shownValue(state)?.tuplet
+    return tuplet ? `${tuplet.num}:${tuplet.numbase}` : ''
+  })
+  const write = (text: string) => {
+    const [, num, numbase] = TYPED_TUPLET.exec(text.trim().replace(/\s+/g, '')) ?? []
+    const count = TUPLET_COUNTS.find((each) => String(each) === num)
+    if (count === undefined) return false
+    const state = store.getState()
+    const chosen = shownValue(state) ?? state.value
+    const meter = state.draft.meter
+    const base = numbase === undefined ? undefined : Number(numbase)
+    const tuplet = tupletChosen(count, meter, base)
+    if (!tuplet || !takesTuplet(chosen.value, count, meter, tuplet.numbase)) return false
+    if (chosen.tuplet?.num === tuplet.num && chosen.tuplet.numbase === tuplet.numbase) return true
+    actions.dispatch({ type: 'tuplet', num: count, numbase: tuplet.numbase })
+    return true
+  }
+  return (
+    <TypedField
+      anchor={anchor}
+      kind="tuplet"
+      shown={shown}
+      write={write}
+      hint={t('typedHint.tuplet')}
     />
   )
 }

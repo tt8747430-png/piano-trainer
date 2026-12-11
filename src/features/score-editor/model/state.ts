@@ -154,7 +154,7 @@ export type EditorAction =
   | { readonly type: 'layer'; readonly layer: Layer }
   | { readonly type: 'value'; readonly value: ChosenValue['value'] }
   | { readonly type: 'dot'; readonly dots?: Dots }
-  | { readonly type: 'tuplet'; readonly num: TupletCount }
+  | { readonly type: 'tuplet'; readonly num: TupletCount; readonly numbase?: number }
   | { readonly type: 'numeral' }
   | { readonly type: 'nashville' }
   | {

@@ -50,6 +50,8 @@ import {
   clefIn,
   respelledAccidentals,
   isSingleStaff,
+  isUsualTuplet,
+  NOTE_VALUES,
   ticksOf,
   type Measure,
   type Score,
@@ -649,6 +651,19 @@ class PartWriter {
       if (!tuplet || tuplet.length < 2) return undefined
       return tuplet[0] === index ? 'start' : tuplet.at(-1) === index ? 'stop' : undefined
     }
+    const normalOf = (index: number) => {
+      const ratio = events[index]?.duration.tuplet
+      const group = tuplets.find((each) => each.includes(index))
+      if (!ratio || !group || isUsualTuplet(ratio, this.score.meter)) return undefined
+      const whole = group.reduce(
+        (sum, at) => sum + (events[at] ? ticksOf(events[at].duration, this.score.meter) : 0),
+        0,
+      )
+      const unit = NOTE_VALUES.find(
+        (value) => ticksOf({ value, dots: 0 }, this.score.meter) * ratio.numbase === whole,
+      )
+      return unit === undefined ? undefined : TYPES[unit]
+    }
     const out: string[] = []
     const harmonies = chords ? [...measure.chords] : []
     const index = this.score.measures.indexOf(measure)
@@ -679,7 +694,14 @@ class PartWriter {
         )
       }
       pedalsTo(event.tick + length, event.tick)
-      out.push(...this.event(event, staff, voice, length, beamOf(index), tupletOf(index), whole))
+      out.push(
+        ...this.event(event, staff, voice, length, {
+          beam: beamOf(index),
+          tuplet: tupletOf(index),
+          normal: normalOf(index),
+          whole,
+        }),
+      )
       at = event.tick + length
     })
     pedalsTo(Infinity, at)
@@ -691,9 +713,17 @@ class PartWriter {
     staff: StaffId,
     voice: number,
     length: number,
-    beam: string | undefined,
-    tuplet: 'start' | 'stop' | undefined,
-    whole: boolean,
+    {
+      beam,
+      tuplet,
+      normal,
+      whole,
+    }: {
+      beam: string | undefined
+      tuplet: 'start' | 'stop' | undefined
+      normal: string | undefined
+      whole: boolean
+    },
   ): string[] {
     const number = this.staffNumber(staff)
     const key = `${staff} ${voice}`
@@ -711,6 +741,7 @@ class PartWriter {
           {},
           text('actual-notes', tupletIn.num),
           text('normal-notes', tupletIn.numbase),
+          normal ? text('normal-type', normal) : '',
         )
       : ''
     if (event.kind === 'rest') {
@@ -730,7 +761,10 @@ class PartWriter {
             ? tag(
                 'notations',
                 {},
-                tag('tuplet', { type: tuplet, ...tupletShown(this.options.style) }),
+                tag('tuplet', {
+                  type: tuplet,
+                  ...tupletShown(this.options.style, undefined, normal === undefined),
+                }),
               )
             : '',
         ),
@@ -778,7 +812,10 @@ class PartWriter {
         marks?.laissezVibrer && !written.tie ? tag('tied', { type: 'let-ring' }) : '',
         first ? this.slurs(marks, staff, number) : '',
         first && tuplet
-          ? tag('tuplet', { type: tuplet, ...tupletShown(this.options.style, marks) })
+          ? tag('tuplet', {
+              type: tuplet,
+              ...tupletShown(this.options.style, marks, normal === undefined),
+            })
           : '',
         first ? this.glissando(marks, staff, number) : '',
         first ? this.ornaments(marks, staff) : '',
@@ -1140,8 +1177,18 @@ const round = (value: number) => Math.round(value * 100) / 100
 
 const staffXml = (number: number | undefined) => (number === undefined ? '' : text('staff', number))
 
-function tupletShown(style: NotationStyle | undefined, own?: NoteMarks): Record<string, string> {
-  const number = own?.tupletNoNumber ? 'none' : (style?.tupletNumber ?? 'number')
+function tupletShown(
+  style: NotationStyle | undefined,
+  own: NoteMarks | undefined,
+  usual: boolean,
+): Record<string, string> {
+  const number = own?.tupletNoNumber
+    ? 'none'
+    : style?.tupletNumber === undefined || style.tupletNumber === 'number'
+      ? usual
+        ? 'number'
+        : 'ratio'
+      : style.tupletNumber
   const bracket = own?.tupletNoBracket ? 'never' : (style?.tupletBracket ?? 'auto')
   return {
     ...(bracket === 'auto' ? {} : { bracket: bracket === 'always' ? 'yes' : 'no' }),

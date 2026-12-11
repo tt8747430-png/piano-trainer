@@ -1599,3 +1599,25 @@ the bracket), MusicXML `<non-arpeggiate>` both ways, saved `nonarp`; it plays un
 
 A courtesy accidental writes its sounding accidental on the bracketed `<accid>` (`accid.ges` beside `enclose`),
 never also on the note: Verovio warned "Having both @accid or @accid.ges and <accid> child" 102 times a test run.
+
+### A tuplet's own ratio, Dorico's 5:3 (built 2026-12-11)
+
+`dorico/score-editing/NOTE_INPUT.md` §N3.6: Dorico's tuplet popover takes a ratio (`3:2`, `5:3`) on the value
+chosen. The editor's typed Tuplet field (Shift+;, as Dorico's `;` with the piano keeping the plain key; its key last
+in the Tuplets popover, "5:3…") takes `5:3`, `7:6`, `4:3`, `2:3` or a count alone (`5`, the meter's usual base, 5:4
+in 4/4), and shows the chosen tuplet as its ratio. Its words: "Type a tuplet", hint "3, 5:3, 7:6"; Russian "Введите
+иррациональную группу". The tuplet keys keep their usual base and toggle off any tuplet of their count. A ratio is
+2 to 9 in the time of 1 to 9 and never a power of two (4:2 is no tuplet); it is offered only on a value whose tuplet
+length lands on whole ticks (`TICKS_PER_BEAT` 5040 = 2⁴·3²·5·7): an eighth in 4/4 (2520 ticks) takes every ratio, a
+64th (315) none whose count's factors of two the base cannot cancel (no 8:3), and the field refuses those.
+
+Lengths alone cannot say a ratio (four eighths in the time of three last as dotted sixteenths), so a tuplet whose
+base is not the meter's usual one is a mark on the note that starts it, `ratio: { num, numbase, unit }`, written
+where the note is entered or a chosen note takes the value; each later note inside its span (`numbase` units) takes
+none, and the next note past it starts another. Saved as the mark word `ratio:5:3:8` beside the length (`C5/3:10[...]`,
+the length the exact ticks as ever), so the songs store went to version 20 with a step that carries version 19
+forward unchanged. The notation opens the tuplet's window from that note (`ratioWindow`) before any tuplet it finds
+from lengths; the MEI `<tuplet num="5" numbase="3" num.format="ratio">` prints 5:3, the usual ones keep their single
+number. MusicXML writes `<normal-type>` with the ratio and `show-number="both"`, and reads a tuplet start whose ratio
+is not the meter's usual back to the mark. The caret line says "eighth quintuplet 5:3". Not marked, so read from
+lengths as before: a tuplet that starts with a rest, and notes added in Chord mode or on both staves at once.

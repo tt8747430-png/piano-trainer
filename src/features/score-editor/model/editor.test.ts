@@ -496,6 +496,58 @@ describe('the editor', () => {
     expect(run(start(), { type: 'tuplet', num: 2 }).value.tuplet).toBeUndefined()
   })
 
+  it('takes a tuplet’s ratio as Dorico types it, 5:3, and keeps the palette’s key toggling it off', () => {
+    const eighth = run(start(), { type: 'value', value: 8 })
+    const ratio = run(eighth, { type: 'tuplet', num: 5, numbase: 3 })
+    expect(ratio.value).toEqual({ value: 8, dots: 0, tuplet: { num: 5, numbase: 3 } })
+    expect(run(ratio, { type: 'tuplet', num: 5, numbase: 4 }).value.tuplet).toEqual({
+      num: 5,
+      numbase: 4,
+    })
+    expect(run(ratio, { type: 'tuplet', num: 5 }).value).toEqual({ value: 8, dots: 0 })
+    expect(run(eighth, { type: 'tuplet', num: 4, numbase: 2 }).value).toEqual(eighth.value)
+    const sixtyFourth = run(start(), { type: 'value', value: 64 })
+    expect(run(sixtyFourth, { type: 'tuplet', num: 8, numbase: 3 }).value).toEqual(
+      sixtyFourth.value,
+    )
+  })
+
+  it('marks where a 5:3 tuplet starts, each five eighths a new one, saved and read back whole', () => {
+    const chosen = run(start(), { type: 'value', value: 8 }, { type: 'tuplet', num: 5, numbase: 3 })
+    const written = [60, 62, 64, 65, 67, 69].reduce(
+      (state, n, i) => run(state, key(n, i * 500)),
+      chosen,
+    )
+    const notes = staffNotes(written.draft)
+    expect(notes.map((n) => n.durationTicks)).toEqual(Array.from({ length: 6 }, () => (3 * B) / 10))
+    expect(notes.map((n) => n.marks?.ratio)).toEqual([
+      { num: 5, numbase: 3, unit: 8 },
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { num: 5, numbase: 3, unit: 8 },
+    ])
+    const saved = musicToSave(written.draft)
+    expect(saved?.staves?.[0]?.notes).toContain('[ratio:5:3:8]')
+    if (!saved) throw new Error('not saved')
+    expect(staffNotes(readDraft(saved))).toEqual(notes)
+    const second = run(written, { type: 'place', tick: (3 * B) / 10, layer: 'staff0' })
+    expect(shownValue(second)).toEqual({ value: 8, dots: 0, tuplet: { num: 5, numbase: 3 } })
+  })
+
+  it('names four eighths in the time of three by their tuplet, never as the dotted sixteenths they last', () => {
+    const chosen = run(start(), { type: 'value', value: 8 }, { type: 'tuplet', num: 4, numbase: 3 })
+    const written = [60, 62, 64, 65].reduce((state, n, i) => run(state, key(n, i * 500)), chosen)
+    const third = run(written, { type: 'place', tick: (3 * B) / 4, layer: 'staff0' })
+    expect(shownValue(third)).toEqual({ value: 8, dots: 0, tuplet: { num: 4, numbase: 3 } })
+    const plain = run(start(), { type: 'value', value: 16 }, { type: 'dot' }, key(60, 0))
+    expect(shownValue(run(plain, { type: 'place', tick: 0, layer: 'staff0' }))).toEqual({
+      value: 16,
+      dots: 1,
+    })
+  })
+
   it('writes rests, deletes, moves and respells the notes at the caret', () => {
     const written = run(start(), key(61, 0), { type: 'rest' })
     expect(shape(staffNotes(written.draft))).toEqual(['C#4@0/1'])

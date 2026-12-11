@@ -11,6 +11,7 @@ import {
   type OctaveLine,
   type BracketLine,
   type Ornament,
+  type TupletRatio,
   numeralText,
   parseNumeral,
   readNashville,
@@ -30,6 +31,7 @@ import {
   TEMPO_WORDS,
   isMicrotone,
 } from '@/shared/lib/music'
+import { isTupletRatio } from '@/shared/lib/notation'
 import { pitchText } from './music'
 import { readPitch } from './note-text'
 
@@ -196,6 +198,16 @@ const HIDE = 'hide:'
 const PASS = 'pass:'
 const OFFSET = 'vo:'
 const SHIFT = 'ho:'
+const RATIO = 'ratio:'
+const RATIO_PARTS = /^([2-9]):([1-9]):(0\.5|1|2|4|8|16|32|64)$/
+
+function readRatio(text: string): TupletRatio | null {
+  const [, num, numbase, unit] = RATIO_PARTS.exec(text) ?? []
+  if (num === undefined || numbase === undefined || unit === undefined) return null
+  return isTupletRatio(Number(num), Number(numbase))
+    ? { num: Number(num), numbase: Number(numbase), unit: Number(unit) }
+    : null
+}
 const OFFSET_PART = /^([a-z][a-z0-9-]*)=(-?\d{1,2})$/
 
 function readOffsets(text: string): Record<string, number> | null {
@@ -339,7 +351,10 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'tiev') read = once('tieSide', 'below')
     else if (word === 'tup^') read = once('tupletSide', 'above')
     else if (word === 'tupv') read = once('tupletSide', 'below')
-    else if (word === 'artv') read = once('articSide', 'below')
+    else if (word.startsWith(RATIO)) {
+      const ratio = readRatio(word.slice(RATIO.length))
+      read = ratio !== null && once('ratio', ratio)
+    } else if (word === 'artv') read = once('articSide', 'below')
     else if (word === 'stemv') read = once('stem', 'down')
     else if (word === 'cue') read = once('cue', true)
     else if (word === 'mute') read = once('mute', true)
@@ -498,6 +513,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.articSide && (marks.articSide === 'above' ? 'art^' : 'artv'),
     marks.tieSide && (marks.tieSide === 'above' ? 'tie^' : 'tiev'),
     marks.tupletSide && (marks.tupletSide === 'above' ? 'tup^' : 'tupv'),
+    marks.ratio && `${RATIO}${marks.ratio.num}:${marks.ratio.numbase}:${marks.ratio.unit}`,
     marks.octave,
     marks.bracket && BRACKET_WORDS[marks.bracket],
     marks.glissando && GLISS,

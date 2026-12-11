@@ -477,6 +477,44 @@ describe('scoreToMei, a note’s marks and the options', () => {
     expect(written.match(/num\.visible="false" bracket\.visible="false"/g)).toHaveLength(1)
   })
 
+  it('writes five eighths in the time of three as a 5:3 tuplet, its ratio shown, as Dorico (N3.6)', () => {
+    const fifth = (3 * B) / 10
+    const quintuplet = [0, 1, 2, 3, 4].map((at) => ({
+      ...c(at * fifth),
+      durationTicks: fifth,
+      ...(at === 0 ? { marks: { ratio: { num: 5, numbase: 3, unit: 8 } } } : {}),
+    }))
+    const written = scoreToMei(plain(quintuplet))
+    expect(written).toMatch(
+      /<tuplet xml:id="tu-treble-0-0-5" num="5" numbase="3" num\.format="ratio"><beam>(<note[^>]*dur="8"[^>]*\/>){5}<\/beam><\/tuplet>/,
+    )
+  })
+
+  it('writes four eighths in the time of three, which alone would read as dotted sixteenths (N3.6)', () => {
+    const quarter = (3 * B) / 8
+    const marked = [0, 1, 2, 3].map((at) => ({
+      ...c(at * quarter),
+      durationTicks: quarter,
+      ...(at === 0 ? { marks: { ratio: { num: 4, numbase: 3, unit: 8 } } } : {}),
+    }))
+    expect(scoreToMei(plain(marked))).toMatch(
+      /<tuplet [^>]*num="4" numbase="3" num\.format="ratio">/,
+    )
+    const unmarked = marked.map(({ marks: _marks, ...rest }) => rest)
+    expect(scoreToMei(plain(unmarked))).not.toContain('<tuplet')
+  })
+
+  it('keeps the usual base unlabelled: a marked 3:2 reads as an ordinary triplet', () => {
+    const triplets = [0, B / 3, (2 * B) / 3].map((tick) => ({
+      ...c(tick),
+      durationTicks: B / 3,
+      ...(tick === 0 ? { marks: { ratio: { num: 3, numbase: 2, unit: 8 } } } : {}),
+    }))
+    const written = scoreToMei(plain(triplets))
+    expect(written).toMatch(/<tuplet [^>]*num="3" numbase="2">/)
+    expect(written).not.toContain('num.format')
+  })
+
   it('prints no time signature where the music asks, as a question’s staff (A41)', () => {
     const question = notate(music([c(0)], { chords: [], timeHidden: true }))
     expect(question.timeHidden).toBe(true)

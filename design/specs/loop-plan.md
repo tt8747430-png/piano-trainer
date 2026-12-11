@@ -75,7 +75,7 @@ styles, the 128th note, then the `t()` rewrite.
 
 - [ ] [dorico-waits] What the Dorico audit left for the owner's word on saved data (owner, 2026-12-10, from
       [dorico]): per-chord hide and bracketed chord symbols (built 2026-12-11, `notation.md` › A chord symbol in brackets or hidden; erase and alignment left),
-      character styles in one text, half-pedal changes (built 2026-12-11, `notation.md` › Pedal level), a tempo range (built 2026-12-11, `notation.md` › Tempo range), tuplet ratios like 5:4 and voices 3–4. Not drawable in Verovio 6.4: fanned beams,
+      character styles in one text, half-pedal changes (built 2026-12-11, `notation.md` › Pedal level), a tempo range (built 2026-12-11, `notation.md` › Tempo range), tuplet ratios like 5:3 (built 2026-12-11, `notation.md` › A tuplet's own ratio) and voices 3–4. Not drawable in Verovio 6.4: fanned beams,
       the slashed turn, Haydn's ornament.
 - [ ] [tooling] A cold `tsc --noEmit` peaks near 2.3 GB (5.7 M instantiations, 5,693 files), at Node's default
       heap here: a run without the incremental cache, or two at once, can die out of memory. Measured 2026-12-11, the

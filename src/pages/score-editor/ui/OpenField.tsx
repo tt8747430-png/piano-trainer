@@ -15,6 +15,7 @@ import {
   SectionWordsField,
   TempoField,
   TimeField,
+  TupletField,
 } from './TypedFields'
 import { DynamicField, FiguresField, TextField } from './WordsFields'
 
@@ -44,6 +45,8 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
       return <SectionWordsField anchor={anchor} />
     case 'techniques':
       return <TechniquesField anchor={anchor} />
+    case 'tuplet':
+      return <TupletField anchor={anchor} />
     case 'ornaments':
       return <OrnamentsField anchor={anchor} />
     case 'repeats':
