@@ -1544,3 +1544,10 @@ allargando to 0.8, the others as rit.). Saved as their own words; an older save 
 
 Tempo primo joins the tempo words: it returns playback to the song's opening tempo, past any tempo mark since (a
 tempo returns only to the last mark). Saved `tprimo`.
+
+### Long mordent (built 2026-12-11)
+
+From Dorico's Ornaments panel (`palettes/PALETTES.md`): the long mordent (Pralltriller doubled), after the mordent
+in the Ornaments palette; typed `longmordent`. MEI `mordent form="upper" long="true"` (Verovio draws SMuFL E56E),
+MusicXML `<inverted-mordent long="yes"/>` both ways, saved `longmord`; it plays main, upper, main, upper, main in
+32nds. The slashed turn waits: Verovio 6.4 ignores `turn@slash` (checked from node).

@@ -352,6 +352,7 @@ const TYPED_ORNAMENTS: Readonly<Record<string, EditorAction>> = {
   trill: { type: 'mark', mark: { kind: 'ornament', ornament: 'trill' } },
   trillline: { type: 'line', line: 'trill-line' },
   mordent: { type: 'mark', mark: { kind: 'ornament', ornament: 'mordent' } },
+  longmordent: { type: 'mark', mark: { kind: 'ornament', ornament: 'long-mordent' } },
   invmordent: { type: 'mark', mark: { kind: 'ornament', ornament: 'lower-mordent' } },
   lowermordent: { type: 'mark', mark: { kind: 'ornament', ornament: 'lower-mordent' } },
   turn: { type: 'mark', mark: { kind: 'ornament', ornament: 'turn' } },

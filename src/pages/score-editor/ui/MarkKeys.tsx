@@ -61,6 +61,7 @@ function Drawn({ children }: { children: ReactNode }) {
 }
 
 const MORDENT = 'M3 15 L7 9 L10 14 L14 8 L17 13 L21 7'
+const LONG_MORDENT = 'M1 15 L4 10 L7 14 L10 9 L13 13 L16 8 L19 12 L23 7'
 
 const useMarkOn = (mark: MarkChoice): boolean =>
   useEditorState((state) => {
@@ -379,6 +380,11 @@ export function OrnamentKeys() {
       <MarkKey mark={{ kind: 'ornament', ornament: 'mordent' }} label={t('marks.mordent')}>
         <Drawn>
           <path d={MORDENT} />
+        </Drawn>
+      </MarkKey>
+      <MarkKey mark={{ kind: 'ornament', ornament: 'long-mordent' }} label={t('marks.longMordent')}>
+        <Drawn>
+          <path d={LONG_MORDENT} />
         </Drawn>
       </MarkKey>
       <MarkKey

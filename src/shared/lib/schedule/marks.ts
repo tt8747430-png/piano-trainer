@@ -194,11 +194,13 @@ function ornamented(main: NoteSound, marks: NoteMarks, timing: MarkTiming): Note
         ? Array.from({ length: strokes }, () => main.midi)
         : ornament === 'mordent'
           ? [main.midi, above, main.midi]
-          : ornament === 'lower-mordent'
-            ? [main.midi, below, main.midi]
-            : ornament === 'inverted-turn'
-              ? [below, main.midi, above, main.midi]
-              : [above, main.midi, below, main.midi]
+          : ornament === 'long-mordent'
+            ? [main.midi, above, main.midi, above, main.midi]
+            : ornament === 'lower-mordent'
+              ? [main.midi, below, main.midi]
+              : ornament === 'inverted-turn'
+                ? [below, main.midi, above, main.midi]
+                : [above, main.midi, below, main.midi]
   const fits = keys.slice(0, strokes)
   return fits.map((m, i) => ({
     ...main,

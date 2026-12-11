@@ -61,6 +61,7 @@ const ARTICULATION_WORDS: Readonly<Record<Articulation, string>> = {
 const ORNAMENT_WORDS: Readonly<Record<Ornament, string>> = {
   trill: 'tr',
   mordent: 'mord',
+  'long-mordent': 'longmord',
   'lower-mordent': 'lmord',
   turn: 'turn',
   'inverted-turn': 'iturn',

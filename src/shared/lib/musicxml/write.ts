@@ -160,6 +160,7 @@ const FERMATA_XML: Readonly<Record<Fermata, string>> = {
 const ORNAMENTS: Readonly<Record<string, string>> = {
   trill: '<trill-mark/>',
   mordent: '<inverted-mordent/>',
+  'long-mordent': '<inverted-mordent long="yes"/>',
   'lower-mordent': '<mordent/>',
   turn: '<turn/>',
   'inverted-turn': '<inverted-turn/>',

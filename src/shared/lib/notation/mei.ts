@@ -1136,6 +1136,8 @@ function ornamentOf(ornament: Ornament | undefined, staff: number, ref: string):
       return `<trill staff="${staff}" ${ref}/>`
     case 'mordent':
       return `<mordent staff="${staff}" ${ref} form="upper"/>`
+    case 'long-mordent':
+      return `<mordent staff="${staff}" ${ref} form="upper" long="true"/>`
     case 'lower-mordent':
       return `<mordent staff="${staff}" ${ref} form="lower"/>`
     case 'turn':

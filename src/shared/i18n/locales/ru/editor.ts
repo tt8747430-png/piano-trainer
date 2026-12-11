@@ -761,6 +761,7 @@ export const editor: LocaleResources['editor'] = {
     trill: 'Трель',
     mordent: 'Мордент',
     lowerMordent: 'Перечёркнутый мордент',
+    longMordent: 'Длинный мордент',
     turn: 'Группетто',
     invertedTurn: 'Обращённое группетто',
     tremolo1: 'Тремоло, одна черта (восьмые)',

@@ -751,6 +751,7 @@ export const editor = {
     trill: 'Trill',
     mordent: 'Mordent',
     lowerMordent: 'Lower mordent',
+    longMordent: 'Long mordent',
     turn: 'Turn',
     invertedTurn: 'Inverted turn',
     tremolo1: 'Tremolo, one stroke (8ths)',

@@ -71,6 +71,7 @@ export const caesuraOf = (articulations: readonly Articulation[] | undefined): C
 export const ORNAMENTS = [
   'trill',
   'mordent',
+  'long-mordent',
   'lower-mordent',
   'turn',
   'inverted-turn',
