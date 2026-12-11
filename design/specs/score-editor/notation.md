@@ -1361,3 +1361,10 @@ the gaps between notes, not stored items.
 starts and ends (the whole staff with nothing chosen) to the nearest step of the status bar's rhythmic grid, at
 least one step long; two notes of one pitch landing on one place become one. One Undo. Its words: "Snap to the
 grid". Dorico's dialog of options is the take review's quantise, which stays there.
+
+### Snap pitches to the key, from Dorico's Map Scale (built 2026-12-11)
+
+`dorico/score-editing/NOTE_INPUT.md` §7 names Transform › Map Scale; the research has no more on it. Here the menu's
+Notes › Snap pitches to the key moves each chosen note outside the key at its place (major, or natural minor) a
+semitone down to a key note, else up, and respells key notes written otherwise (B♯ in G major becomes C). One Undo.
+Its words: "Snap pitches to the key".

@@ -840,6 +840,7 @@ export const editor = {
   },
   regroup: 'Regroup rhythms',
   requantize: 'Snap to the grid',
+  intoKey: 'Snap pitches to the key',
   swing: {
     light: 'Light swing',
     medium: 'Medium swing',

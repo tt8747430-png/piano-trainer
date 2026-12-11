@@ -846,6 +846,7 @@ export const editor: LocaleResources['editor'] = {
   },
   regroup: 'Перегруппировать ритм',
   requantize: 'Выровнять по сетке',
+  intoKey: 'Привести ноты к тональности',
   swing: {
     light: 'Лёгкий свинг',
     medium: 'Средний свинг',

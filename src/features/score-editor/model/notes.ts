@@ -559,6 +559,24 @@ export function invertNotes(draft: Draft, layer: NoteLayer, where: Where): Draft
   })
 }
 
+function keyClasses(key: Key): ReadonlySet<number> {
+  return new Set(spellScale(key.tonic, keyScale(key)).map((tone) => tone.pitchClass))
+}
+
+export function notesIntoKey(draft: Draft, layer: NoteLayer, where: Where): Draft {
+  return changeAt(draft, layer, where, (n) => {
+    const inKey = keyClasses(keyAt(draft, n.startTick))
+    if (inKey.has(pitchClass(n.midi))) {
+      const own = spelledIn(draft, n.midi, n.startTick).spelled
+      return own.letter === n.spelled.letter && own.accidental === n.spelled.accidental
+        ? n
+        : { ...n, spelled: own }
+    }
+    const moved = [n.midi - 1, n.midi + 1].find((each) => inKey.has(pitchClass(midi(each))))
+    return moved === undefined ? n : { ...n, ...spelledIn(draft, midi(moved), n.startTick) }
+  })
+}
+
 const reversedSlur = (n: DraftNote): DraftNote => {
   const { slurStart, slurEnd, ...rest } = n.marks ?? {}
   const marks = {
