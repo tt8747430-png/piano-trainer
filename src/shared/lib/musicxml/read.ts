@@ -61,6 +61,7 @@ import {
   MICROTONE_SMUFL,
   DYNAMIC_QUALIFIERS,
   QUALIFIER_TEXT,
+  TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
 import { readHarmony } from './harmony'
 import { APP_FIELD, JUMP_WORDS } from './write'
@@ -1138,7 +1139,14 @@ function readNote(
           break
         case 'ornaments':
           for (const each of child.children) {
-            if (typeof each === 'string' || each.name === 'accidental-mark') continue
+            if (typeof each === 'string') continue
+            if (each.name === 'accidental-mark') {
+              const accidental = TRILL_ACCIDENTALS.find((one) => one === textOf(each).trim())
+              if (accidental) marks.trillAccidental = accidental
+              continue
+            }
+            if (each.name === 'trill-mark' && each.attrs['start-note'] === 'upper')
+              marks.trillUpper = true
             if (each.name === 'tremolo' && each.attrs.type === 'stop') continue
             if (each.name === 'tremolo' && each.attrs.type === 'start') {
               const strokes = Math.min(4, Math.max(1, Number(textOf(each) || 3)))

@@ -417,6 +417,8 @@ export {
   type DynamicQualifier,
   FERMATA_HOLDS,
   type FermataHold,
+  TRILL_ACCIDENTALS,
+  type TrillAccidental,
 } from './marks'
 export { pedalLine, type PedalEvent } from './pedal'
 export {

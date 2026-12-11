@@ -290,6 +290,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
     const to = glissTo[i]
     return markedSounds(sound, marks, {
       key: keyAt(performance, n.startTick),
+      spelled: n.spelled,
       thirtySecond,
       full,
       written: { seconds: till(written) - at(start), dotted: isDotted(n.durationTicks) },

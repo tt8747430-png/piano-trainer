@@ -1443,3 +1443,11 @@ note flag, Cautionary fingering (Notes toolbox, Properties › Notes), prints th
 Properties › Notes › Fermata length offers × 1.25, × 1.5, × 2 and × 3 for the chosen notes that carry a fermata,
 overriding the kind's own hold in playback (short 1.25, normal 1.5, long 2; `schedule/tempo-marks.ts`); Clear
 returns to the kind's. Saved word `fhold:<n>`. Nothing printed changes.
+
+### A trill's upper accidental and upper start, Dorico's (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §2 Ornament (trill): interval and Start on upper note. Here Properties
+› Notes › Trill accidental (Sharp, Flat, Natural) prints that accidental above the trill (MEI `accidupper`) and
+plays the upper note as the next letter with it (E with a sharp trills to F♯); with none the trill keeps the key's
+note. A flag, Start on the upper note, begins the alternation there. Saved words `tracc:<accidental>`, `trupper`;
+MusicXML `<accidental-mark placement="above">` and `<trill-mark start-note="upper">`, read back.

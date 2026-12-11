@@ -1019,7 +1019,14 @@ class PartWriter {
     const strokes = marks?.twoNoteTremolo
     if (open) open.tremolo = strokes
     const inside = [
-      marks?.ornament ? (ORNAMENTS[marks.ornament] ?? '') : '',
+      marks?.ornament === 'trill' && marks.trillUpper
+        ? tag('trill-mark', { 'start-note': 'upper' })
+        : marks?.ornament
+          ? (ORNAMENTS[marks.ornament] ?? '')
+          : '',
+      marks?.ornament === 'trill' && marks.trillAccidental
+        ? tag('accidental-mark', { placement: 'above' }, marks.trillAccidental)
+        : '',
       stop,
       strokes ? tag('tremolo', { type: 'start' }, String(strokes)) : '',
     ].join('')

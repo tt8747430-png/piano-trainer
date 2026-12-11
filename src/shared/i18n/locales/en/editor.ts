@@ -883,6 +883,13 @@ export const editor = {
     },
   },
   playOnPass: { label: 'Play on pass', pass: 'Pass {{pass}}' },
+  trillAccidental: {
+    label: 'Trill accidental',
+    sharp: 'Sharp',
+    flat: 'Flat',
+    natural: 'Natural',
+  },
+  trillUpper: 'Start on the upper note',
   fermataHold: {
     label: 'Fermata length',
     times: '× {{times}}',

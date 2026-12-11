@@ -18,6 +18,7 @@ import {
   INKS,
   DYNAMIC_QUALIFIERS,
   FERMATA_HOLDS,
+  TRILL_ACCIDENTALS,
   FINGERS,
   type SwingMark,
   TREMOLO_STROKES,
@@ -173,6 +174,7 @@ const HEAD = 'head:'
 const INK = 'ink:'
 const QUALIFIER = 'dq:'
 const HOLD = 'fhold:'
+const TRILL = 'tracc:'
 const FINGER_TO = 'fto:'
 const MICROTONE = 'mt:'
 const HIDE = 'hide:'
@@ -340,6 +342,7 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'tiedash') read = once('tieDashed', true)
     else if (word === 'niente') read = once('niente', true)
     else if (word === 'fcaut') read = once('fingerCautionary', true)
+    else if (word === 'trupper') read = once('trillUpper', true)
     else if (word === 'noaccid') read = once('noAccid', true)
     else if (word === 'unc') read = once('uncautioned', true)
     else if (word === 'facc') read = once('featherAccel', true)
@@ -370,6 +373,9 @@ export function readMarks(text: string): NoteMarks | null {
     } else if (word.startsWith(FINGER_TO)) {
       const finger = FINGERS.find((each) => String(each) === word.slice(FINGER_TO.length))
       read = finger !== undefined && once('fingerTo', finger)
+    } else if (word.startsWith(TRILL)) {
+      const accidental = TRILL_ACCIDENTALS.find((each) => each === word.slice(TRILL.length))
+      read = accidental !== undefined && once('trillAccidental', accidental)
     } else if (word.startsWith(HOLD)) {
       const hold = FERMATA_HOLDS.find((each) => String(each) === word.slice(HOLD.length))
       read = hold !== undefined && once('fermataHold', hold)
@@ -416,6 +422,8 @@ export function writeMarks(marks: NoteMarks): string {
     marks.ink && `${INK}${marks.ink}`,
     marks.dynamicQualifier && `${QUALIFIER}${marks.dynamicQualifier}`,
     marks.fermataHold && `${HOLD}${marks.fermataHold}`,
+    marks.trillAccidental && `${TRILL}${marks.trillAccidental}`,
+    marks.trillUpper && 'trupper',
     marks.fingerTo && `${FINGER_TO}${marks.fingerTo}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
     marks.microtone && `${MICROTONE}${marks.microtone}`,

@@ -13,6 +13,11 @@ import {
   type Midi,
   type NoteMarks,
   type TremoloStrokes,
+  LETTERS,
+  letterIndex,
+  note,
+  type SpelledNote,
+  type TrillAccidental,
 } from '@/shared/lib/music'
 import type { NoteSound } from './schedule'
 
@@ -60,6 +65,16 @@ interface MarkTiming {
   readonly written?: { readonly seconds: number; readonly dotted: boolean }
   readonly glissTo?: Midi
   readonly tremoloWith?: { readonly midi: Midi; readonly full: number }
+  readonly spelled?: SpelledNote
+}
+
+const ALTER = { sharp: 1, flat: -1, natural: 0 } as const
+
+function trillAbove(spelled: SpelledNote, from: Midi, accidental: TrillAccidental): Midi {
+  const letter = LETTERS[(letterIndex(spelled.letter) + 1) % LETTERS.length] ?? 'C'
+  const plain = pitchClassOf(note(letter))
+  const step = (plain - pitchClassOf(spelled) + 12) % 12
+  return midi(from + step + ALTER[accidental])
 }
 
 function neighbour(key: Key, from: Midi, step: 1 | -1): Midi {
@@ -117,7 +132,7 @@ export function markedSounds(
       at: main.at + taken,
       duration: Math.max(SHORTEST, main.duration - taken),
     }
-    return [...leans, ...ornamented(resolved, marks.ornament, timing)]
+    return [...leans, ...ornamented(resolved, marks, timing)]
   }
   const grace = (marks.grace ?? []).map((g, i, all): NoteSound => ({
     ...main,
@@ -131,7 +146,7 @@ export function markedSounds(
   const glissTo = timing.glissTo
   if (marks.glissando && glissTo !== undefined && glissTo !== main.midi)
     return [...grace, ...glissando(main, glissTo, timing)]
-  return [...grace, ...ornamented(main, marks.ornament, timing)]
+  return [...grace, ...ornamented(main, marks, timing)]
 }
 
 function glissando(main: NoteSound, to: Midi, { thirtySecond }: MarkTiming): NoteSound[] {
@@ -158,20 +173,22 @@ function twoNoteTremolo(
   }))
 }
 
-function ornamented(
-  main: NoteSound,
-  ornament: NoteMarks['ornament'],
-  { key, thirtySecond }: MarkTiming,
-): NoteSound[] {
+function ornamented(main: NoteSound, marks: NoteMarks, timing: MarkTiming): NoteSound[] {
+  const { ornament, trillAccidental, trillUpper } = marks
+  const { key, thirtySecond, spelled } = timing
   if (!ornament) return [main]
   const tremolo = rollStrokes(ornament)
   const stroke = tremolo ? thirtySecond * 2 ** (3 - tremolo) : thirtySecond
   const strokes = Math.max(1, Math.floor(main.duration / stroke + 1e-9))
-  const above = neighbour(key, main.midi, 1)
+  const above =
+    ornament === 'trill' && trillAccidental && spelled
+      ? trillAbove(spelled, main.midi, trillAccidental)
+      : neighbour(key, main.midi, 1)
+  const first = trillUpper ? 1 : 0
   const below = neighbour(key, main.midi, -1)
   const keys: readonly Midi[] =
     ornament === 'trill'
-      ? Array.from({ length: strokes }, (_, i) => (i % 2 === 0 ? main.midi : above))
+      ? Array.from({ length: strokes }, (_, i) => ((i + first) % 2 === 0 ? main.midi : above))
       : tremolo
         ? Array.from({ length: strokes }, () => main.midi)
         : ornament === 'mordent'

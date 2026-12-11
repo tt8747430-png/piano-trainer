@@ -16,7 +16,7 @@ import {
   type EditorState,
 } from '@/features/score-editor'
 import { cn } from '@/shared/lib'
-import { FERMATA_HOLDS, INKS } from '@/shared/lib/music'
+import { FERMATA_HOLDS, INKS, TRILL_ACCIDENTALS } from '@/shared/lib/music'
 import { Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -59,6 +59,7 @@ const read = (state: EditorState) => {
   const stems = new Set(notes.map((n) => n.marks?.stem ?? null))
   const inks = new Set(notes.map((n) => n.marks?.ink ?? null))
   const holds = new Set(notes.map((n) => n.marks?.fermataHold ?? null))
+  const trills = new Set(notes.map((n) => n.marks?.trillAccidental ?? null))
   const head = headOf(state)
   const mark = state.mark
   const placed = mark !== null && (mark.curve !== undefined || mark.kind === 'slur')
@@ -79,6 +80,9 @@ const read = (state: EditorState) => {
     ink: inks.size === 1 ? ([...inks][0] ?? null) : null,
     holdSet: notes.some((n) => n.marks?.fermataHold !== undefined),
     hold: holds.size === 1 ? ([...holds][0] ?? null) : null,
+    trillSet: notes.some((n) => n.marks?.trillAccidental !== undefined),
+    trill: trills.size === 1 ? ([...trills][0] ?? null) : null,
+    trillUpper: flaggedAs('trillUpper')(state),
     head: head === undefined ? null : head,
     cue: flaggedAs('cue')(state),
     forced: flaggedAs('forced')(state),
@@ -118,7 +122,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
       | 'slurDashed'
       | 'tieDashed'
       | 'niente'
-      | 'fingerCautionary',
+      | 'fingerCautionary'
+      | 'trillUpper',
     group: Group,
     label: string,
   ): Row => ({
@@ -228,6 +233,20 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
             act: { type: 'fermataHold', hold },
           })),
         },
+        {
+          id: 'trillAccidental',
+          group: 'notes',
+          label: t('trillAccidental.label'),
+          active: now.trillSet,
+          clear: { type: 'trillAccidental', accidental: null },
+          value: now.trill,
+          choices: TRILL_ACCIDENTALS.map((accidental) => ({
+            value: accidental,
+            label: t(`trillAccidental.${accidental}`),
+            act: { type: 'trillAccidental', accidental },
+          })),
+        },
+        flag('trillUpper', 'notes', t('trillUpper')),
         flag('cue', 'notes', t('cueSize')),
         flag('forced', 'notes', t('forceDuration')),
         flag('mute', 'notes', t('suppressPlayback')),

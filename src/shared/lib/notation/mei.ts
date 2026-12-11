@@ -418,6 +418,8 @@ const styled = (text: string, marks: NoteMarks): string => {
 
 const boxed = (text: string, box?: true): string => (box ? `<rend rend="box">${text}</rend>` : text)
 
+const TRILL_ACCID = { sharp: 's', flat: 'f', natural: 'n' } as const
+
 const fingered = (finger: number, to?: number, cautionary?: true): string => {
   const said = `${finger}${to ? `–${to}` : ''}`
   return cautionary ? `(${said})` : said
@@ -1086,7 +1088,8 @@ class Writer {
       controls.push(
         `<dir ${own('text')}${marks.textErase ? ' type="erase"' : ''} staff="${marks.textSystem ? 1 : n}" ${ref} place="above">${boxed(styled(escape(marks.text), marks), marks.textBox)}</dir>`,
       )
-    const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}`)
+    const upper = marks.trillAccidental ? ` accidupper="${TRILL_ACCID[marks.trillAccidental]}"` : ''
+    const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}${upper}`)
     if (ornament) controls.push(ornament)
   }
 }

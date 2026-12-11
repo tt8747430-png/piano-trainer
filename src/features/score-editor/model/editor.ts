@@ -146,6 +146,7 @@ import {
   headNotes,
   inkNotes,
   holdFermatas,
+  trillNotes,
   regroupNotes,
   slashNotes,
   stemsTo,
@@ -948,6 +949,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, headNotes(draft, layer, spellSpan(state), action.head), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'trillAccidental':
+      return layer === 'chords'
+        ? state
+        : commit(state, trillNotes(draft, layer, spellSpan(state), action.accidental), {
             struck: null,
             selection: state.selection,
           })

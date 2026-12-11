@@ -893,6 +893,13 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   playOnPass: { label: 'Играть на проходе', pass: 'Проход {{pass}}' },
+  trillAccidental: {
+    label: 'Знак у трели',
+    sharp: 'Диез',
+    flat: 'Бемоль',
+    natural: 'Бекар',
+  },
+  trillUpper: 'Начинать с верхней ноты',
   fermataHold: {
     label: 'Длина ферматы',
     times: '× {{times}}',

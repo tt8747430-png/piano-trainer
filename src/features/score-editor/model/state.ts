@@ -2,6 +2,7 @@ import type {
   CurveSide,
   Ink,
   FermataHold,
+  TrillAccidental,
   Notehead,
   PedalEvent,
   PlayPass,
@@ -348,6 +349,7 @@ export type EditorAction =
   | { readonly type: 'notehead'; readonly head: Notehead | null }
   | { readonly type: 'ink'; readonly ink: Ink | null }
   | { readonly type: 'fermataHold'; readonly hold: FermataHold | null }
+  | { readonly type: 'trillAccidental'; readonly accidental: TrillAccidental | null }
   | { readonly type: 'pass'; readonly pass: PlayPass }
   | { readonly type: 'flag'; readonly flag: NoteFlag }
   | { readonly type: 'chord'; readonly chord: Chord }

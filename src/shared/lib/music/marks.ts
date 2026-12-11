@@ -399,6 +399,9 @@ export type SlashKind = (typeof SLASH_KINDS)[number]
 
 export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'bracketed'] as const
 export type Notehead = (typeof NOTEHEADS)[number]
+export const TRILL_ACCIDENTALS = ['sharp', 'flat', 'natural'] as const
+export type TrillAccidental = (typeof TRILL_ACCIDENTALS)[number]
+
 export const FERMATA_HOLDS = [1.25, 1.5, 2, 3] as const
 export type FermataHold = (typeof FERMATA_HOLDS)[number]
 
@@ -471,6 +474,8 @@ export interface NoteMarks {
   readonly head?: Notehead
   readonly ink?: Ink
   readonly fermataHold?: FermataHold
+  readonly trillAccidental?: TrillAccidental
+  readonly trillUpper?: true
   readonly quarter?: QuarterTone
   readonly microtone?: Microtone
   readonly natural?: true

@@ -13,6 +13,7 @@ import {
   type Tick,
   fermataOf,
   type FermataHold,
+  type TrillAccidental,
 } from '@/shared/lib/music'
 import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes } from './chosen'
@@ -252,6 +253,7 @@ export const NOTE_FLAGS = [
   'tieDashed',
   'niente',
   'fingerCautionary',
+  'trillUpper',
   'featherAccel',
   'featherRit',
 ] as const
@@ -311,6 +313,28 @@ export function holdFermatas(
     draft,
     layer,
     notes.map((n) => (taken.has(n) ? held(n) : n)),
+  )
+}
+
+export function trillNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  accidental: TrillAccidental | null,
+): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = new Set(notes.filter(isAt(where)).filter((n) => n.marks?.ornament === 'trill'))
+  if (taken.size === 0) return draft
+  const trilled = (n: DraftNote): DraftNote => {
+    const { trillAccidental: _was, ...rest } = n.marks ?? {}
+    const marks = accidental ? { ...rest, trillAccidental: accidental } : rest
+    const { marks: _old, ...plain } = n
+    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+  }
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (taken.has(n) ? trilled(n) : n)),
   )
 }
 

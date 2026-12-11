@@ -575,6 +575,7 @@ function NoteBar() {
       {onStaff ? <FlagKey flag="tieDashed" /> : null}
       {onStaff ? <FlagKey flag="niente" /> : null}
       {onStaff ? <FlagKey flag="fingerCautionary" /> : null}
+      {onStaff ? <FlagKey flag="trillUpper" /> : null}
       {onStaff ? <ScissorsKeys /> : null}
       {onStaff ? <MeetNextKeys /> : null}
       {onStaff && !toolbar ? <TieKey /> : null}
@@ -1223,11 +1224,35 @@ const FLAG_LABEL = {
   tieDashed: 'dashedTie',
   niente: 'niente',
   fingerCautionary: 'cautionaryFingering',
+  trillUpper: 'trillUpper',
   featherAccel: 'beams.featherAccel',
   featherRit: 'beams.featherRit',
 } as const
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  trillUpper: (
+    <>
+      <text
+        x="7"
+        y="13"
+        textAnchor="middle"
+        fontSize="10"
+        fontStyle="italic"
+        fontWeight="700"
+        fill="currentColor"
+      >
+        tr
+      </text>
+      <path
+        d="M13 18l3-6 3 6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </>
+  ),
   fingerCautionary: (
     <>
       <path
