@@ -2,7 +2,14 @@ import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fullLayout, PIECE_TEMPO, TEMPO_LOOKS, type TempoLook } from '@/entities/piece'
 import { notesOf, type EditorState } from '@/features/score-editor'
-import { beatUnit, tempoMark, tempoUnitsFor, type Meter, type TempoUnit } from '@/shared/lib/music'
+import {
+  beatUnit,
+  tempoMark,
+  tempoUnitsFor,
+  unitNote,
+  type Meter,
+  type TempoUnit,
+} from '@/shared/lib/music'
 import { Segmented } from '@/shared/ui/Segmented'
 import { Button } from '@/shared/ui/primitives/button'
 import { TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
@@ -88,7 +95,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
               label:
                 each === 'words'
                   ? words
-                  : `${each === 'approx' ? 'c. ' : ''}${t('tempo.mark', { bpm: value.mark })}`,
+                  : `${each === 'approx' ? 'c. ' : ''}${unitNote(value.unit)} = ${value.mark}`,
             }))}
             onChange={setLook}
           />

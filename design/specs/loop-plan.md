@@ -88,7 +88,11 @@ what the owner sees, then housekeeping, then what waits on the owner.
       translation verses, one tuplet's number or bracket hidden, editorial dynamic, one mark's size. Not built:
       tempo range (rare for a learner, a second tempo on the mark), centred beam (Verovio centres a cross-staff
       beam itself), a dynamic's free words (a text mark below covers them). Waits: parenthesised chord symbols
-      (a field on the saved chart). Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
+      (a field on the saved chart). From the context menu, drag, text and algorithm audit
+      (2026-12-11), next in order: lyrics placed above the staff, a whole verse typed or pasted at once (Edit
+      line of lyrics), multi-line text (Return a new line), underline/strikethrough/super/subscript text, chord
+      generation every bar, show all handles, crosshairs while dragging, polychords and modal chord symbols.
+      Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
