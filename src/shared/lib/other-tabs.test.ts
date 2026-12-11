@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { followOtherTabs } from './other-tabs'
 
-const SAVE = { key: 'pt-progress', version: 2 }
+const SAVE = { key: 'pt-progress', reads: (version: number) => version === 2 }
 
 const saved = (key: string | null, newValue: string | null) =>
   new StorageEvent('storage', { key, newValue })

@@ -12,6 +12,24 @@ export interface SavingOptions {
 
 const DISCARDED = Symbol('discarded')
 
+export type SaveSteps = Readonly<Record<number, (saved: unknown) => unknown>>
+
+function stepsBetween(from: number, to: number, steps: SaveSteps) {
+  if (!Number.isInteger(from) || from >= to) return null
+  const between = []
+  for (let version = from; version < to; version += 1) {
+    const step = steps[version]
+    if (!step) return null
+    between.push(step)
+  }
+  return between
+}
+
+export function carryForward(saved: unknown, from: number, to: number, steps: SaveSteps) {
+  const between = stepsBetween(from, to, steps)
+  return between ? between.reduce((state, step) => step(state), saved) : DISCARDED
+}
+
 const waiting = new Map<Storage, Map<string, unknown>>()
 const SAVE_AFTER_MS = 150
 let flushQueued = false
@@ -86,12 +104,14 @@ export function createSavedStore<State>(
     initial,
     read,
     write = (state) => state,
+    steps = {},
   }: {
     key: string
     version: number
     initial: State
     read: (saved: unknown, current: State) => State
     write?: (state: State) => unknown
+    steps?: SaveSteps
   },
   { storage = safeLocalStorage(), otherTabs = window, signal }: SavingOptions = {},
 ): StoreApi<State> {
@@ -102,10 +122,11 @@ export function createSavedStore<State>(
       version,
       storage: savesIn(storage),
       partialize: write,
-      migrate: () => DISCARDED,
+      migrate: (saved, from) => carryForward(saved, from, version, steps),
       merge: (saved, current) => (saved === DISCARDED ? current : read(saved, current)),
     }),
   )
-  followOtherTabs(store.persist, { key, version }, otherTabs, signal)
+  const reads = (from: number) => from === version || stepsBetween(from, version, steps) !== null
+  followOtherTabs(store.persist, { key, reads }, otherTabs, signal)
   return store
 }

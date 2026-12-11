@@ -50,9 +50,10 @@ This file is a map. A component's detail belongs in its area's spec; nothing goe
 - **One implementation of a thing,** used everywhere. A changed pattern changes everywhere it occurs.
 - **New code copies the nearest slice's shape.** Writes are feature commands, reads are selectors, pure logic is in
   `shared/lib` or `entities/*/model` with a colocated test.
-- **Saved stores read one version and lose none.** Every store is a `createSavedStore`. A shape change bumps the
-  version; the save of the other version is kept as it was under `<key>.v<version>`, locally and from the cloud, never
-  written over.
+- **Saved stores carry a save forward and lose none** (owner, 2026-12-11). Every store is a `createSavedStore`. A shape
+  change bumps the version and adds the store's step from the old version (`steps`, one pure function a version, with
+  its test), so a learner's older save is read into the new shape; the save of the other version is still kept as it
+  was under `<key>.v<version>`, locally and from the cloud, never written over.
 - **Staged work is deliberate.** Never `checkout`, `restore`, `stash` or `reset` the owner's work unprompted. Stage by
   path, never `git add .`.
 - **Secrets and config never enter git.** Config is Vercel's environment variables, `.env.local` on a machine, names in

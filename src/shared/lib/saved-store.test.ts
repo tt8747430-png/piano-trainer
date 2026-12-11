@@ -32,6 +32,23 @@ function counter(storage = createMemoryStorage(), signal?: AbortSignal) {
   return { storage, store, savedElsewhere }
 }
 
+const STEPS = {
+  1: (saved: unknown) => (isRecord(saved) ? { count: saved.tally } : saved),
+}
+
+function carried(storage = createMemoryStorage()) {
+  const otherTabs = new EventTarget()
+  const store = createSavedStore(
+    { key: KEY, version: 2, initial: { count: 0 }, read, steps: STEPS },
+    { storage, otherTabs },
+  )
+  const savedElsewhere = (state: unknown, version: number) =>
+    otherTabs.dispatchEvent(
+      new StorageEvent('storage', { key: KEY, newValue: save(storage, state, version) }),
+    )
+  return { storage, store, savedElsewhere }
+}
+
 describe('createSavedStore', () => {
   it('saves its state under its key, in its version', () => {
     const { storage, store } = counter()
@@ -145,5 +162,29 @@ describe('createSavedStore', () => {
       state: { count: 5, more: true },
       version: 3,
     })
+  })
+
+  it('carries an older save forward through its steps, keeping the old save aside as it was', () => {
+    const storage = createMemoryStorage()
+    const old = save(storage, { tally: 4 }, 1)
+    expect(carried(storage).store.getState()).toEqual({ count: 4 })
+    expect(savedIn(storage, `${KEY}.v1`)).toBe(old)
+    expect(JSON.parse(savedIn(storage, KEY) ?? 'null')).toEqual({
+      state: { count: 4 },
+      version: 2,
+    })
+  })
+
+  it.each([0, 3])('starts empty over a version-%i save no step reaches', (version) => {
+    const storage = createMemoryStorage()
+    save(storage, { tally: 4, count: 4 }, version)
+    expect(carried(storage).store.getState()).toEqual({ count: 0 })
+    expect(savedIn(storage, `${KEY}.v${version}`)).not.toBeNull()
+  })
+
+  it('carries forward an older save another tab wrote', () => {
+    const { store, savedElsewhere } = carried()
+    savedElsewhere({ tally: 7 }, 1)
+    expect(store.getState()).toEqual({ count: 7 })
   })
 })

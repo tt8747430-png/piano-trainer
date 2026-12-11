@@ -68,13 +68,10 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-**One decision unlocks three items** ([dorico-waits], [text], [notation][data]): each changes a saved store's shape,
-and today a version bump sets the old save aside under `<key>.v<old>` and starts empty (`saved-store.ts`, `migrate:
-() => DISCARDED`), so the learner sees their songs vanish until read again. Recommended: stores carry a save forward,
-one pure step per version (`v63 → v64`) with a test each, the old save still kept under `<key>.v<old>` as the rule
-asks. With that ruled, the three are built in order: Dorico's chord and pedal fields (additive), text styles, the
-128th note's doubled grid. The other two waits are separate: [tooling] (the `t()` selector rewrite) and [keys] (the
-preset turning the typing piano off).
+**Ruled (owner, 2026-12-11):** saved data — "Carry forward (Recommended)": each store gets one pure step per version
+with a test, the old save still kept under `<key>.v<old>`; built (`createSavedStore`'s `steps`). Other waits — "t()
+selector rewrite" goes ahead; the Dorico key preset stays parked. Order now: Dorico's chord and pedal fields, text
+styles, the 128th note, then the `t()` rewrite.
 
 - [ ] [dorico-waits] What the Dorico audit left for the owner's word on saved data (owner, 2026-12-10, from
       [dorico]): per-chord hide/erase/alignment and parenthesised chord symbols (a field on the saved chart),
