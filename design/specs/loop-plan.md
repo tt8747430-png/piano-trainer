@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: engrave item done; next: Dorico context-menu and Properties gaps
+- Reached: final speed built; next: partial beam direction, chord symbols below
 
 ## The owner's asks, verbatim (open)
 
@@ -79,10 +79,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
       dynamics (Align dynamics covers it). From the layout and selection audit, built 2026-12-11: ⌥Tab through the marks at one
       place, Select only a kind of mark, Move by beats, Undo to, attachment lines. Waits: staff and note spacing
       dragged per line (Verovio spaces the whole song; needs our own system layout).
-      Next, from the note and object audit (2026-12-11): dashed slurs and ties, subito and
-      poco/più dynamics, hairpin niente and dashed, rest height, trill interval and upper start, a rit.'s final
-      speed, chord symbols below the staff, per-text bold/italic, erased background behind text, cautionary
-      fingering, split pedal line, fermata length, partial beam direction, stress and unstress. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
+      From the note and object audit, built 2026-12-11: dashed slurs and ties, sub./poco/più/meno
+      dynamics, niente, trill accidental and upper start, final speed, bold/italic/erased text, cautionary
+      fingering, fermata length. Not buildable: rest height (rests are gaps, not stored), split pedal (no form),
+      partial beam direction and stress/unstress (MEI has neither). Next: chord symbols between the staves. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
