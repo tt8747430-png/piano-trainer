@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: editor both-size walk and code cleanup (queue waits on the owner)
-- Reached: editor finished on both sizes; cleanup done; full test 8073/8073 on half the cores, coverage gate met, e2e 34/34; every queue item waits on the owner
+- Item: waiting on the owner: every queue item needs a decision on saved data or conventions
+- Reached: every route walked on both sizes; tests, coverage, e2e, build green; walker fixes committed
 
 ## The owner's asks, verbatim (open)
 
