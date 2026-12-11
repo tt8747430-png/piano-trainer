@@ -45,7 +45,6 @@ import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/files'
 import { CaretLine } from './CaretLine'
 import { CaretClock } from './CaretClock'
-import { FollowPlayheadSwitch } from './FollowPlayheadSwitch'
 import { PointerTools } from './PointerTools'
 import { CommentDialog } from './CommentKeys'
 import { useCommentShortcuts } from '../model/use-comments'
@@ -269,7 +268,6 @@ function EditorScreen({
                 {idle ? (
                   <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
                 ) : null}
-                <FollowPlayheadSwitch />
                 <PointerTools hand={hand} onHand={setHand} />
                 <GridMenu />
                 <SheetLayoutTools />

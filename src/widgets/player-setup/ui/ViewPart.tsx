@@ -36,6 +36,8 @@ function usePart(part: SheetPart): readonly [boolean, (on: boolean) => void] {
       return [view.outOfRange, (outOfRange) => setScoreView(store, { outOfRange })]
     case 'transposing':
       return [view.transposing, (transposing) => setScoreView(store, { transposing })]
+    case 'followPlayhead':
+      return [view.followPlayhead, (followPlayhead) => setScoreView(store, { followPlayhead })]
     case 'hearNotes':
       return [view.hearNotes, (hearNotes) => setScoreView(store, { hearNotes })]
     case 'hearChord':

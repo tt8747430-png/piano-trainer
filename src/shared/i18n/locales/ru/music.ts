@@ -274,6 +274,7 @@ export const music: LocaleResources['music'] = {
       voiceColours: 'Цвета голосов',
       annotations: 'Ваши пометки',
       outOfRange: 'Ноты вне диапазона',
+      followPlayhead: 'Следовать за воспроизведением',
       transposing: 'Транспонирующая партитура',
       hearNotes: 'Звучание нот при правке',
       hearChord: 'Звучание всего аккорда',
