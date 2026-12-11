@@ -79,6 +79,30 @@ const BARLINES = {
       {thick(MID + 5)}
     </>
   ),
+  repeatBoth: (
+    <>
+      {dots(MID - 8)}
+      {thin(MID - 3.5)}
+      {thick(MID + 1)}
+      {thin(MID + 5.5)}
+      {dots(MID + 10)}
+    </>
+  ),
+  heavy: thick(MID),
+  dashed: (
+    <line x1={MID} x2={MID} y1={TOP} y2={TOP + 4 * SPACE} strokeWidth="1.2" strokeDasharray="3 2" />
+  ),
+  dotted: (
+    <line
+      x1={MID}
+      x2={MID}
+      y1={TOP + 0.6}
+      y2={TOP + 4 * SPACE}
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeDasharray="0 3"
+    />
+  ),
   repeatTimes: (
     <>
       {dots(MID - 4)}

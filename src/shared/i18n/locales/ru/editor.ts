@@ -306,6 +306,7 @@ export const editor: LocaleResources['editor'] = {
     heavy: 'Толстая тактовая черта',
     repeatStart: 'Начало повтора',
     repeatEnd: 'Конец повтора',
+    repeatBoth: 'Конец и начало повтора',
     ending1: '1-я вольта',
     ending2: '2-я вольта',
     repeatTimes: 'Повтор ×N (каждое нажатие добавляет повтор, до девяти)',

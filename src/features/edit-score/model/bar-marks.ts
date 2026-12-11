@@ -17,6 +17,7 @@ import { withBar } from './notes'
 export const BARLINE_CHOICES = [
   'repeatStart',
   'repeatEnd',
+  'repeatBoth',
   'repeatTimes',
   'ending1',
   'ending2',
@@ -24,6 +25,9 @@ export const BARLINE_CHOICES = [
   'ending4',
   'double',
   'final',
+  'heavy',
+  'dashed',
+  'dotted',
   'plain',
 ] as const
 export const JUMP_CHOICES = ['segno', 'coda', 'toCoda', 'fine', ...JUMPS] as const
@@ -40,6 +44,9 @@ const BARLINE_OF: Partial<Record<BarMarkChoice, Barline>> = {
   repeatEnd: 'repeat',
   double: 'double',
   final: 'final',
+  heavy: 'heavy',
+  dashed: 'dashed',
+  dotted: 'dotted',
 }
 const ENDING_OF: Partial<Record<BarMarkChoice, Ending>> = {
   ending1: 1,
@@ -113,6 +120,14 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
     return marked.sections === draft.sections || !barMarkOn(marked, from, 'pageBreak')
       ? marked
       : newLine(marked, from)
+  }
+  if (choice === 'repeatBoth') {
+    const next = barsOf(draft)[to + 1]
+    const on = barsOf(draft)[to]?.bar.barline === 'repeat' && next?.bar.repeatStart === true
+    const ended = withBar(draft, to, (bar) => withMark(bar, 'barline', on ? undefined : 'repeat'))
+    return next
+      ? withBar(ended, to + 1, (bar) => withMark(bar, 'repeatStart', on ? undefined : true))
+      : ended
   }
   if (choice === 'repeatTimes')
     return withBar(draft, to, (bar) => {

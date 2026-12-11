@@ -299,6 +299,7 @@ export const editor = {
     heavy: 'Thick barline',
     repeatStart: 'Start repeat',
     repeatEnd: 'End repeat',
+    repeatBoth: 'End and start repeat',
     ending1: '1st ending',
     ending2: '2nd ending',
     repeatTimes: 'Repeat ×N (each tap adds a repetition, up to nine)',
