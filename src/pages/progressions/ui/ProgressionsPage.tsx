@@ -8,7 +8,7 @@ import { BackButton, type MenuAction } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { NewProgressionSheet } from '@/widgets/document'
 import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/practice-library'
-import { KeepProgressionSheet } from '@/widgets/progression-explorer'
+import { KeepProgressionSheet } from '@/widgets/explorer'
 import { useProgressionLibrary } from '../model/use-progression-library'
 
 const NEW_LINE = { name: '', line: 'I-V-vi-IV', key: keyParam(C_MAJOR) }

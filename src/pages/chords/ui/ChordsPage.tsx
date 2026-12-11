@@ -10,7 +10,7 @@ import { useMidiSummary, PianoSheet, useFoldKeys } from '@/features/playback'
 import { setChords, setScoreView } from '@/features/preferences'
 import { CHORD_RANGES, useSetSearch } from '@/shared/lib'
 import { BackButton, RoundButton, ScreenHeader, KeysIcon } from '@/shared/ui'
-import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/chord-explorer'
+import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/explorer'
 import { StepPanel } from '@/widgets/document'
 
 export function ChordsPage() {

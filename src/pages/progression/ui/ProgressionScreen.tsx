@@ -18,7 +18,7 @@ import {
   KeepProgressionSheet,
   ProgressionExplorer,
   type ProgressionsView,
-} from '@/widgets/progression-explorer'
+} from '@/widgets/explorer'
 import { ProgressionSettings } from './ProgressionSettings'
 
 type ShownProgression =

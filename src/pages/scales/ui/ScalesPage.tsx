@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { BackButton, ScreenHeader } from '@/shared/ui'
-import { ScaleExplorer, type ScaleView } from '@/widgets/scale-explorer'
+import { ScaleExplorer, type ScaleView } from '@/widgets/explorer'
 import { GearButton, PianoButton } from '@/widgets/practice-pages'
 import { StepPanel } from '@/widgets/document'
 

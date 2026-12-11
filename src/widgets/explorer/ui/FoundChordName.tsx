@@ -28,7 +28,7 @@ function Named({ name, line, quiet = false }: { name: ReactNode; line?: string; 
   )
 }
 
-export function ChordName({
+export function FoundChordName({
   finding,
   keys,
   reading,

@@ -23,7 +23,7 @@ import { ToolPage } from '@/widgets/tool-page'
 import { scaleOverlay } from '../model/scale-overlay'
 import {
   ChordKeys,
-  ChordName,
+  FoundChordName,
   ChordNotes,
   ChordReadings,
   ChordTrail,
@@ -31,7 +31,7 @@ import {
   readingMarks,
   useChordNumeral,
   useKeysHolding,
-} from '@/widgets/chord-finder'
+} from '@/widgets/explorer'
 import type { ChordFinderView } from '../model/chord-finder-view'
 import { useChordFinder } from '../model/use-chord-finder'
 import { ChordFinderSettings } from './ChordFinderSettings'
@@ -157,7 +157,7 @@ export function ChordFinderPage() {
       }
     >
       <div aria-live="polite" className="flex flex-col gap-3">
-        <ChordName
+        <FoundChordName
           finding={finding}
           keys={keys}
           reading={finder.reading}

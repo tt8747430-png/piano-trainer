@@ -46,7 +46,7 @@ import { PatternPieces, PatternStaff, usePatternSample } from '@/widgets/pattern
 import { EntryRow } from '@/widgets/piece-list'
 import { useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@/shared/lib/music'
-import { ProgressionPractice } from '@/widgets/progression-explorer'
+import { ProgressionPractice } from '@/widgets/explorer'
 import { PatternPublishWindow } from './PatternPublishWindow'
 
 const FOLDED = 5

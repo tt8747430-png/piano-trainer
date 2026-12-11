@@ -38,7 +38,7 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/widgets/practice-pages'
-import { typedSearch } from '@/widgets/progression-explorer'
+import { typedSearch } from '@/widgets/explorer'
 
 export const INDEX_KINDS = [
   'pages',

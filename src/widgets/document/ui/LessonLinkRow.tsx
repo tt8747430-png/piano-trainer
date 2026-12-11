@@ -13,7 +13,7 @@ import {
 import { qualityParams } from '@/shared/lib'
 import { RowLink, TileMark } from '@/shared/ui'
 import { linkTile } from '../model/link-tile'
-import { typedSearch } from '@/widgets/progression-explorer'
+import { typedSearch } from '@/widgets/explorer'
 
 function LinkTile({ target }: { target: LessonLink }) {
   return <TileMark large {...linkTile(target)} />

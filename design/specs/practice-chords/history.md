@@ -4,7 +4,7 @@ Moved unchanged from [`../practice-chords.md`](../practice-chords.md); searched 
 
 ## Today
 
-`src/pages/chords/ui/ChordsPage.tsx` → `widgets/chord-explorer` (`ChordHead`, `ChordBuilder`, `VoicingField`,
+`src/pages/chords/ui/ChordsPage.tsx` → `widgets/explorer` (`ChordHead`, `ChordBuilder`, `VoicingField`,
 `TopNote`, `ChordSheet`, `ChordFingering`, `ColourNotes`, `ChordPractice`), strings in `practice.ts` `chords.*`.
 Root, Chord and Voicing as selects with ⓘ, a size strip (Triad … 13th), Inversion and Hands, a fingering table, colour
 notes, "In the Player" rows, Play and Arpeggio floating over the content, finger numbers on the keys
@@ -320,7 +320,7 @@ lowest note as root, then lists slash chords; "This chord could not be identifie
 #### 1.2 What ours does today
 
 `src/shared/lib/music/chord-finder.ts` (`nameChords`, re-exported at `index.ts:165`). Callers:
-`widgets/chord-finder/model/finding.ts:64` (the Chord finder, all readings shown as chips, `ChordName.tsx:145-168`),
+`widgets/explorer/model/finding.ts:64` (the Chord finder, all readings shown as chips, `ChordName.tsx:145-168`),
 `features/playback/ui/HeldChord.tsx:20` (first reading only), `features/edit-score/model/keys-played.ts:14`
 (first reading the parser can read back).
 

@@ -3,7 +3,7 @@ import { A4_RANGE, selectTuner, useSettings, useSettingsStoreApi } from '@/entit
 import { setTunerA4 } from '@/features/preferences'
 import { GroupRow, GroupRows, Stepper } from '@/shared/ui'
 import { ToolPage } from '@/widgets/tool-page'
-import { TunerReadout } from '@/widgets/tuner'
+import { TunerReadout } from '@/widgets/explorer'
 
 export function TunerPage() {
   const { t } = useTranslation(['practice', 'player'])

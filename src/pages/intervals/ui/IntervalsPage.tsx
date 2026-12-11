@@ -2,7 +2,7 @@ import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { BackButton, ScreenHeader } from '@/shared/ui'
-import { IntervalExplorer, type IntervalView } from '@/widgets/interval-explorer'
+import { IntervalExplorer, type IntervalView } from '@/widgets/explorer'
 import { PianoButton, SettingsGear } from '@/widgets/practice-pages'
 import { IntervalSettings } from './IntervalSettings'
 

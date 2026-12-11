@@ -15,7 +15,7 @@ import {
   libraryView,
   progressionSearch,
   type ProgressionSearch,
-} from '@/widgets/progression-explorer'
+} from '@/widgets/explorer'
 import { ProgressionScreen } from './ProgressionScreen'
 
 export function ProgressionPage() {

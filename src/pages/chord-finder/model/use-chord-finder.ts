@@ -20,7 +20,7 @@ import {
   type ChordLog,
   type ChordSource,
   type Finding,
-} from '@/widgets/chord-finder'
+} from '@/widgets/explorer'
 import type { ChordFinderView } from './chord-finder-view'
 
 interface ChordFinder {
